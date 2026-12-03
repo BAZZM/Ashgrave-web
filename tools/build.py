@@ -17,7 +17,8 @@ unless --looktest is given, and the look test then falls back to flat (tex_kit.g
 
 The rig (docs/RIG_PLAN.md stages R1 and R2) is left out of the release pack too: everything under assets/rig/ (remaps and
 imported meshes, clips, atlas), the KayKit probe's imports under assets/kaykit/, and the rig scripts (RIG_SCRIPTS) are
-left out unless --looktest or --rig is given (--rig keeps the look-test textures out). The game code that switches to the rig
+left out unless --looktest or --rig is given (--rig keeps the look-test textures out, all but the detail grain the
+Cinderlight rig shader reads: RIG_TEXTURES). The game code that switches to the rig
 (fighter_visual.gd) is in the release pack but loads nothing of it without the flag and the files. To ship the rig, make
 rig_paths() return an empty set.
 """
@@ -35,7 +36,9 @@ ALIGN = 16
 TEX_DIR = "assets/textures/"
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
-RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd"}
+RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
+               "scripts/rig_proof.gd"}
+RIG_TEXTURES = {"packed/detail"}  # the tiling grain the Cinderlight rig shader reads at Full quality (docs/CHAR_PROOF.md): in a --rig pack, not in the release pack
 
 
 def pad(n: int, to: int) -> int:
@@ -58,19 +61,19 @@ def rig_paths(probe_only: bool = False) -> set:
     return out if probe_only else out | RIG_SCRIPTS
 
 
-def look_test_only() -> set:
+def look_test_only(with_rig: bool = False) -> set:
     """Pack paths of the imported textures the real game does not use: their .import remap and imported (.ctex) files."""
     out = set()
     for imp in (GAME / TEX_DIR).rglob("*.import"):
         rel = imp.relative_to(GAME / TEX_DIR).as_posix()[: -len(".png.import")]
-        if rel in SHIPPED_TEXTURES:
+        if rel in SHIPPED_TEXTURES or (with_rig and rel in RIG_TEXTURES):
             continue
         out |= import_paths(imp)
     return out
 
 
 def build_pack(with_looktest: bool = False, with_rig: bool = False) -> bytes:
-    skip = (set() if with_looktest else look_test_only()) | (set() if with_looktest or with_rig else rig_paths())
+    skip = (set() if with_looktest else look_test_only(with_rig)) | (set() if with_looktest or with_rig else rig_paths())
     if with_rig and not with_looktest:
         skip |= rig_paths(probe_only=True)  # the rig pack leaves the probe's imports out
     files = sorted(

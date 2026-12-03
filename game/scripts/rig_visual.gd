@@ -78,8 +78,102 @@ void fragment() {
 }
 "
 
+## The Cinderlight fighter shader (docs/ART_BIBLE.md section 4, docs/FIDELITY.md 2.1 item 4): one shader and one atlas for
+## every skin. The atlas alpha is a class per swatch (tools/pack_characters.py CLASS_CODES): emissive 20, skin 60, cloth 120,
+## leather 170, keep 190, bone 210, mail 235, plate 255. Plate and mail take `metal`, cloth takes `cloth`, bone takes `bone`,
+## leather is pulled into the soot range, keep is the colour as painted, an emissive swatch is `fire` times its grey
+## (an eye-line, a coal, a seam). Roughness and metallic are constants per class: no maps. The ember edge is the engine's
+## rim term, which only shows where a light falls. `detail` (Full quality only) is the tiling grain map
+## (packed/detail: R steel plate, G chainmail, B gambeson, A cloth), read through the second UV set, a box projection
+## of the rest pose, so it does not swim; `bump` turns the same grain into relief from its screen-space slope, which
+## needs no tangents and no second texture. `sway` moves a cloak by its height. `sil` draws the figure black (the
+## silhouette measure of tools/proof_shots.py sil).
+const CINDER_SHADER := "
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
+uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
+uniform float detail_k = 0.0;
+uniform float bump = 0.0;
+uniform vec4 metal : source_color = vec4(0.27, 0.26, 0.29, 1.0);
+uniform vec4 cloth : source_color = vec4(0.35, 0.12, 0.07, 1.0);
+uniform vec4 bone : source_color = vec4(0.45, 0.43, 0.39, 1.0);
+uniform vec4 fire : source_color = vec4(1.0, 0.42, 0.12, 1.0);
+uniform float fire_k = 3.0;
+uniform float lift = 0.42;
+uniform float face_shade = 0.12;
+uniform float rim_amount = 1.0;
+uniform float sway = 0.0;
+uniform float sil = 0.0;
+uniform vec4 flash : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec4 tell : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+void vertex() {
+	if (sway > 0.0) {
+		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
+		w *= w;
+		VERTEX.z -= (0.5 + 0.5 * sin(TIME * 1.7 + VERTEX.x * 3.0)) * 0.12 * w * sway;
+		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
+	}
+}
+void fragment() {
+	vec4 t = texture(atlas, UV);
+	float a = t.a;
+	float emi = 1.0 - step(0.157, a);
+	float skin = step(0.157, a) * (1.0 - step(0.35, a));
+	float clo = step(0.35, a) * (1.0 - step(0.57, a));
+	float lea = step(0.57, a) * (1.0 - step(0.71, a));
+	float kee = step(0.71, a) * (1.0 - step(0.78, a));
+	float bon = step(0.78, a) * (1.0 - step(0.87, a));
+	float mai = step(0.87, a) * (1.0 - step(0.96, a));
+	float pla = step(0.96, a);
+	vec3 c = t.rgb;
+	float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	float met = pla + mai;
+	vec3 alb = c * kee;
+	alb += metal.rgb * clamp(lum / 0.36, 0.35, 1.25) * (pla + mai * 0.75);
+	alb += cloth.rgb * clamp(lum / 0.3, 0.45, 1.3) * clo;
+	alb += bone.rgb * clamp(lum / 0.7, 0.35, 1.2) * bon;
+	alb += mix(vec3(lum), c, 0.3) * 0.45 * lea;
+	alb += c * face_shade * skin;
+	if (detail_k > 0.0) {
+		vec4 g = texture(detail, UV2 * 2.0);
+		float gv = g.r * pla + g.g * mai + g.b * (clo + lea) + g.a * bon + 0.5 * (kee + skin + emi);
+		alb *= mix(1.0, 0.5 + gv, detail_k);
+		if (bump > 0.0) {
+			// Relief from the grain's slope across the screen (no tangents: Mikkelsen's surface-gradient bump).
+			vec3 dpx = dFdx(VERTEX);
+			vec3 dpy = dFdy(VERTEX);
+			vec3 r1 = cross(dpy, NORMAL);
+			vec3 r2 = cross(NORMAL, dpx);
+			float det = dot(dpx, r1);
+			vec3 grad = sign(det) * (dFdx(gv) * r1 + dFdy(gv) * r2);
+			NORMAL = normalize(abs(det) * NORMAL - bump * grad);
+		}
+	}
+	ALBEDO = alb;
+	METALLIC = 0.1 + 0.12 * met;
+	ROUGHNESS = 0.85 - 0.13 * pla - 0.05 * mai + 0.1 * clo;
+	EMISSION = alb * lift * (1.0 - 0.85 * skin) + fire.rgb * lum * fire_k * emi + flash.rgb + tell.rgb * 2.5;
+	RIM = rim_amount * (1.0 - emi);
+	RIM_TINT = 0.75;
+	if (sil > 0.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(0.0);
+		RIM = 0.0;
+		SPECULAR = 0.0;
+		ROUGHNESS = 1.0;
+		METALLIC = 0.0;
+	}
+}
+"
+const OWN_GEAR := "ashgrave.glb"
+const DETAIL := "res://assets/textures/packed/detail.png"
+
 static var _lib: AnimationLibrary
 static var _mat: ShaderMaterial
+static var _cinder_mat: ShaderMaterial
+static var _own := {}
+static var _detail: Texture2D
 static var _bases := {}
 static var _loose := {}
 static var loads := 0  # resources loaded by the static caches (the rig check proves it stays flat)
@@ -110,6 +204,18 @@ var _body_mat: ShaderMaterial
 var _weapon_mat: ShaderMaterial
 var _tip: Node3D
 var _head_bone := -1
+## Cinderlight (the Stage 3 proof): set by _build when FighterVisual.proof() holds. See rig_looks.gd cinder().
+var _cinder := false
+var _rig_kind := "hero"
+var _lvl := 0
+var _cloak_mat: ShaderMaterial
+var _spine_bone := -1
+var _spine_off := Quaternion.IDENTITY
+var _hunch := 0.0
+var _arm := 1.0
+var _arm_bones: Array[int] = []
+var _clash := 1.4
+var _idle: StringName = Clips.IDLE
 var _chest_off := Quaternion.IDENTITY  # the chest yaw last added on top of the clip (undone before the next advance)
 var _chest_bone := -1
 var _hand_bone := -1
@@ -144,8 +250,11 @@ static func allowed() -> bool:
 static func release() -> void:
 	_lib = null
 	_mat = null
+	_cinder_mat = null
+	_detail = null
 	_bases.clear()
 	_loose.clear()
+	_own.clear()
 
 
 static func library() -> AnimationLibrary:
@@ -171,6 +280,41 @@ static func material() -> ShaderMaterial:
 			_mat.set_shader_parameter(k, Color.BLACK)
 		_mat.set_shader_parameter("tint", Color.WHITE)
 	return _mat
+
+
+## The Cinderlight material every rig copies. The detail grain is set per rig (Full quality only), not here.
+static func cinder_material() -> ShaderMaterial:
+	if _cinder_mat == null:
+		var sh := Shader.new()
+		sh.code = CINDER_SHADER
+		loads += 2
+		_cinder_mat = ShaderMaterial.new()
+		_cinder_mat.shader = sh
+		_cinder_mat.set_shader_parameter("atlas", load(DIR + "atlas.png"))
+		for k in ["flash", "tell"]:
+			_cinder_mat.set_shader_parameter(k, Color.BLACK)
+	return _cinder_mat
+
+
+## The tiling grain (0.33 MB with its mipmaps): loaded at Full quality only and dropped again at Safe.
+static func _detail_tex() -> Texture2D:
+	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args():
+		_detail = null
+	elif _detail == null and ResourceLoader.exists(DETAIL):
+		loads += 1
+		_detail = load(DETAIL)
+	return _detail
+
+
+## A piece of Ashgrave's own gear (ashgrave.glb, tools/make_gear.py).
+static func _own_mesh(name_: String) -> Mesh:
+	if _own.is_empty():
+		loads += 1
+		var g: Node = (load(DIR + OWN_GEAR) as PackedScene).instantiate()
+		for mi in g.find_children("*", "MeshInstance3D"):
+			_own[str(mi.name)] = (mi as MeshInstance3D).mesh
+		g.free()
+	return _own.get(name_)
 
 
 static func _base(name_: String) -> PackedScene:
@@ -203,6 +347,8 @@ func configure(cfg: Dictionary) -> void:
 	_gear = cfg.get("gear", {})
 	_eq = cfg.get("eq", {})
 	_head_scale = cfg.get("head", _head_scale)
+	_rig_kind = cfg.get("rig", "hero" if style == "hero" else _rig_kind)
+	_lvl = int(cfg.get("lvl", 0))
 	var s: float = cfg.get("scale", absf(scale.y))
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)
 	if is_inside_tree():
@@ -247,6 +393,11 @@ func _build() -> void:
 	_skinned.clear()
 	_rigid.clear()
 	_weapon = null
+	_cloak_mat = null
+	_cinder = FighterVisual.proof()
+	if _cinder:
+		_build_cinder()
+		return
 	var look := _look()
 	_rig = _base(look.base).instantiate()
 	_rig.rotation.y = PI  # glTF faces +Z; fighters face -Z
@@ -314,6 +465,14 @@ func _build() -> void:
 	_weapon_mat.set_shader_parameter("tint", look.get("weapon_tint", tint))
 	_weapon_mat.set_shader_parameter("glow", look.get("glow", Color.BLACK))
 	_rig.scale = Vector3(float(look.get("bulk", 1.0)), 1.0, float(look.get("bulk", 1.0)))
+	_hunch = 0.0
+	_arm = 1.0
+	_clash = 1.4
+	_idle = Clips.IDLE
+	_start_player()
+
+
+func _start_player() -> void:
 	_ap = AnimationPlayer.new()
 	_ap.name = "Anim"
 	_rig.add_child(_ap)
@@ -322,11 +481,102 @@ func _build() -> void:
 	_ap.add_animation_library(&"", library())
 	_build_trail()
 	_chest_off = Quaternion.IDENTITY
+	_spine_off = Quaternion.IDENTITY
 	_segs.clear()
 	_seg = {}
 	_action = &""
 	play(&"idle")
 	tick(0.0)
+
+
+## The Cinderlight figure (the Stage 3 proof): a KayKit body with every KayKit gear piece taken off and Ashgrave's own
+## hung on the bones, in at most three materials that share one shader and one atlas (body and gear; weapon; cloak).
+func _build_cinder() -> void:
+	var look: Dictionary = RigLooks.cinder({"rig": _rig_kind, "over": _over, "eq": _eq, "body": body_color, "accent": accent_color, "lvl": _lvl}, has_shield)
+	look.merge(_gear, true)
+	_rig = _base(look.base).instantiate()
+	_rig.rotation.y = PI
+	add_child(_rig)
+	_sk = _rig.find_children("*", "Skeleton3D")[0]
+	var rig_node := _sk.get_parent()
+	for c in rig_node.get_children():
+		if c != _sk and c.get_child_count() == 0 and not (c is MeshInstance3D):
+			c.free()
+	_body_mat = cinder_material().duplicate() as ShaderMaterial
+	_weapon_mat = cinder_material().duplicate() as ShaderMaterial
+	for n in _sk.get_children():
+		if n is MeshInstance3D:
+			var mi := n as MeshInstance3D
+			if mi.name == "Head" and not look.own_head:
+				mi.free()  # under a closed helm: not drawn, not skinned
+				continue
+			mi.material_override = _body_mat
+			_skinned.append(mi)
+		elif n is BoneAttachment3D:
+			n.free()  # KayKit's own swords, shields, helmet and cape
+	_head_bone = _sk.find_bone("head")
+	_chest_bone = _sk.find_bone("chest")
+	_hand_bone = _sk.find_bone("hand.r")
+	_spine_bone = _sk.find_bone("spine")
+	_arm_bones = [_sk.find_bone("upperarm.l"), _sk.find_bone("upperarm.r")]
+	var atts := {}
+	for part in look.parts:
+		var mesh := _own_mesh(part[0])
+		if mesh == null:
+			continue
+		var at: Array = RigLooks.CINDER_AT[part[1]]
+		if not atts.has(at[0]):
+			atts[at[0]] = _on_bone(at[0], "Own_" + str(at[0]).replace(".", "_"))
+		var mi2 := MeshInstance3D.new()
+		mi2.name = part[0]
+		mi2.mesh = mesh
+		mi2.transform = at[1]
+		mi2.material_override = _body_mat
+		(atts[at[0]] as Node3D).add_child(mi2)
+		_rigid.append(mi2)
+		match part[1]:
+			"weapon":
+				mi2.material_override = _weapon_mat
+				_weapon = mi2
+				_tip = Node3D.new()
+				_tip.position = mi2.transform * Vector3(0, mesh.get_aabb().end.y, 0)
+				(atts[at[0]] as Node3D).add_child(_tip)
+			"cloak":
+				_cloak_mat = cinder_material().duplicate() as ShaderMaterial
+				_cloak_mat.set_shader_parameter("sway", 1.0)
+				mi2.material_override = _cloak_mat
+				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			"coal":
+				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var det := _detail_tex()
+	var args := OS.get_cmdline_user_args()
+	for m in [_body_mat, _weapon_mat, _cloak_mat]:
+		if m == null:
+			continue
+		m.set_shader_parameter("metal", look.metal)
+		m.set_shader_parameter("cloth", look.cloth)
+		m.set_shader_parameter("bone", look.bone)
+		m.set_shader_parameter("fire", look.fire)
+		m.set_shader_parameter("fire_k", look.fire_k)
+		m.set_shader_parameter("face_shade", 0.12)
+		m.set_shader_parameter("detail", det)
+		m.set_shader_parameter("detail_k", 0.3 if det != null else 0.0)
+		m.set_shader_parameter("bump", 0.02 if det != null and "--proof-bump" in args else 0.0)
+		m.set_shader_parameter("sil", 1.0 if "--proof-sil" in args else 0.0)
+	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
+	_head_scale = float(look.head)
+	_hunch = float(look.hunch)
+	_arm = float(look.arm)
+	_clash = float(look.clash)
+	_idle = Clips.IDLE
+	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
+	_start_player()
+
+
+## The duel's sparks, numbers and camera aim here. A KayKit figure's head is the top half of it, so the base formula
+## (1.4 up) lands in the face: the Cinderlight rows give a chest height per body.
+func get_clash_point() -> Vector3:
+	return global_position + Vector3(0, _clash * scale.y, 0)
 
 
 ## The hero's gear KayKit has no (or no packed) mesh for, and the back and belt items: built here from MeshKit and the
@@ -592,6 +842,12 @@ func _offsets(dt: float) -> void:
 		_sk.set_bone_pose_rotation(_chest_bone, _chest_off * _sk.get_bone_pose_rotation(_chest_bone))
 	if _head_scale != 1.0:
 		_sk.set_bone_pose_scale(_head_bone, Vector3.ONE * _head_scale)
+	if _hunch != 0.0 and _spine_bone >= 0:
+		_spine_off = Quaternion(Vector3.RIGHT, deg_to_rad(_hunch))
+		_sk.set_bone_pose_rotation(_spine_bone, _spine_off * _sk.get_bone_pose_rotation(_spine_bone))
+	if _arm != 1.0:
+		for b in _arm_bones:
+			_sk.set_bone_pose_scale(b, Vector3.ONE * _arm)
 
 
 ## Take the last chest yaw off again, so a clip without a chest track (stripped as constant on import)
@@ -600,6 +856,9 @@ func _undo_offsets() -> void:
 	if _chest_off != Quaternion.IDENTITY:
 		_sk.set_bone_pose_rotation(_chest_bone, _chest_off.inverse() * _sk.get_bone_pose_rotation(_chest_bone))
 		_chest_off = Quaternion.IDENTITY
+	if _spine_off != Quaternion.IDENTITY:
+		_sk.set_bone_pose_rotation(_spine_bone, _spine_off.inverse() * _sk.get_bone_pose_rotation(_spine_bone))
+		_spine_off = Quaternion.IDENTITY
 
 
 func _yaw(to: float, over: float, back := -1.0) -> void:

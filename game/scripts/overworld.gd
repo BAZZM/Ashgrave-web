@@ -355,6 +355,15 @@ func _looktest_setup() -> void:
 			print("LOOKTEST hero mesh below ground: %s y=%.2f..%.2f size=%s" % [n.name, mb.position.y, mb.end.y, mb.size])
 	if mode != "compare":
 		hero.visible = false
+	if mode.begins_with("proof"):
+		# The Stage 3 proof's scenes (docs/CHAR_PROOF.md): `--looktest=proof-NAME --rig --look=a`, in a `tools/build.py --rig` pack.
+		if not FighterVisual.proof() or not ResourceLoader.exists("res://scripts/rig_proof.gd"):
+			push_warning("LOOKTEST proof: needs --rig --look=a and a pack built with tools/build.py --rig")
+			return
+		var pr: Node3D = load("res://scripts/rig_proof.gd").new()
+		root.add_child(pr)
+		pr.call("setup", mode, _looktest_seek)
+		return
 	if mode.begins_with("rig") or mode.begins_with("ph-perf"):
 		# RigVisual (docs/RIG_PLAN.md R1): loaded only here, so a normal start never touches it.
 		if not ResourceLoader.exists("res://scripts/rig_looktest.gd"):
@@ -491,7 +500,7 @@ func duel_done(won: bool, d: Duel) -> void:
 ## Put the hero's visual back the way the switch says (the rig, or the primitive hero), keeping its place: used when the
 ## quality level changes and around duels (duels stay on PlaceholderVisual until stage R3). Frees the old one at once.
 func hero_swap(rig: bool, deferred := false) -> void:
-	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()):
+	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()) or (not rig and FighterVisual.proof()):
 		return  # already the kind asked for (or the rig is not wanted)
 	var old := hero
 	if _bot != "":

@@ -206,16 +206,28 @@ func _ready() -> void:
 			def = EnemyDef.make_wild(Run.encounter.wild)
 		else:
 			def = EnemyDef.make_encounter(Run.encounter.get("kind", "guardian"), int(Run.data.floor), int(Run.data.loop))
+		var wild := String(Run.encounter.get("wild", ""))
+		if FighterVisual.proof():
+			# The Stage 3 proof (docs/CHAR_PROOF.md): the heir, and a foe the proof has a figure for, are rigs here too.
+			player = FighterVisual.rig_in_place(player, FighterVisual.hero_cfg().merged({"shield": true}))
+			if FighterVisual.foe_is_rig(wild):
+				enemy = FighterVisual.rig_in_place(enemy, (def.look as Dictionary).merged({"rig": wild}))
 		foes = [{"node": enemy, "def": def, "enc": Run.encounter}]
-		player.configure(Run.look())
-		enemy.configure(def.look)
+		if player is PlaceholderVisual:
+			player.configure(Run.look())
+		if enemy is PlaceholderVisual:
+			enemy.configure(def.look)
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--pack="):
 				for i in int(a.trim_prefix("--pack=")):
-					var extra := preload("res://scenes/placeholder_fighter.tscn").instantiate() as FighterVisual
-					add_child(extra)
 					var d2 := EnemyDef.make_wild(Run.encounter.get("wild", "thrall"))
-					extra.configure(d2.look)
+					var extra: FighterVisual
+					if FighterVisual.foe_is_rig(wild):
+						extra = FighterVisual.add_foe(self, wild, d2.look)
+					else:
+						extra = preload("res://scenes/placeholder_fighter.tscn").instantiate() as FighterVisual
+						add_child(extra)
+						extra.configure(d2.look)
 					foes.append({"node": extra, "def": d2, "enc": Run.encounter})
 	else:
 		enemy = foes[0].node

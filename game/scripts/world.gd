@@ -532,7 +532,7 @@ func _walkable(p: Vector3) -> bool:
 ## anything else of the hero's) across: used when the quality changes and around duels (duels stay on PlaceholderVisual until
 ## stage R3). Frees the old one at once, or at the end of the frame when a duel that is ending may still read it.
 func hero_swap(rig: bool, deferred := false) -> void:
-	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()):
+	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()) or (not rig and FighterVisual.proof()):
 		return  # already the kind asked for (or the rig is not wanted)
 	var old := hero
 	var nh: FighterVisual = FighterVisual.make_hero() if rig else PlaceholderVisual.new()

@@ -22,10 +22,8 @@ func _check_surroundings(delta: float) -> void:
 		var d: float = Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
 		if e.type == "foe":
 			if e.node == null and d < 60.0:
-				var v := PlaceholderVisual.new()
-				ow.add_child(v)
 				var f: Dictionary = Land.FOES[e.wild]
-				v.configure(EnemyDef.make_wild(e.wild).look)
+				var v := FighterVisual.add_foe(ow, e.wild, EnemyDef.make_wild(e.wild).look)
 				v.position = e.pos
 				e.node = v
 			elif e.node != null and d > 75.0:
@@ -33,7 +31,7 @@ func _check_surroundings(delta: float) -> void:
 				e.node = null
 			if e.node == null:
 				continue
-			var v2: PlaceholderVisual = e.node
+			var v2: FighterVisual = e.node
 			var home_d: float = (e.pos as Vector3).distance_to(e.home)
 			var walking := 0.0
 			if d < 11.0 and home_d < 30.0 and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
