@@ -31,6 +31,7 @@ const pct = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) =>
   const args = ['--perflog', '--soak=audit', `--audit=stutter,${o.scen}`, ...SHOT];
   if (o.scen === 'run' || o.scen === 'travel') args.push('--at=0,34');
   else if (o.scen === 'duel') args.push('--at=-120,20');
+  else if (o.scen === 'cross') args.push('--at=126,-14');
   else args.push('--at=0,34');
   const seeded = o.scen === 'tower';
   const r = await runPage({

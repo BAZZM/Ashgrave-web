@@ -470,16 +470,16 @@ func _scen_run() -> void:
 	Engine.time_scale = 1.0
 
 
-## One sprint across chunk boundaries on open ground (x = 25 is clear of the village walls the straight line along x = 0 hits), north
-## then back south: about 400 m, ten boundaries each way. Pace on, so each frame is one 60 Hz step of game time whatever it costs here.
+## One sprint along the east-north road (start at 126,-14 with --at, open ground: a straight line out of the village runs into its
+## walls) to the north and back: 160 m each way, four chunk boundaries each way. Pace on, so each frame is one 60 Hz step of game
+## time whatever it costs here.
 func _scen_cross() -> void:
 	_pace_on = true
-	_ev("approach")
-	await _go([Vector3(25, 0, 20)], 1.0, 12.0)
+	_land()._bot = "gather"  # foes neither chase nor start a duel (overworld_interact.gd); their figures still spawn within 60 m
 	_ev("cross_north")
-	await _go([Vector3(25, 0, -200)], 1.0, 30.0)
+	await _go([Vector3(132, 0, -90), Vector3(124, 0, -170)], 1.0, 40.0)
 	_ev("cross_south")
-	await _go([Vector3(25, 0, 20)], 1.0, 30.0)
+	await _go([Vector3(132, 0, -90), Vector3(126, 0, -14)], 1.0, 40.0)
 	var ow := _land()
 	if ow != null:
 		ow.stick = Vector2.ZERO
