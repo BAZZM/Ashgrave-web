@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "game"
 SRC = ROOT / "assets_src"
-DEFAULT_GODOT = "/home/claude/godot/Godot_v4.4.1-stable_linux.x86_64"
+DEFAULT_GODOT = "/home/claude/godot/Godot_v4.5.2-stable_linux.x86_64"
 # Import options that differ from Godot's defaults, by assets_src/ prefix. The rig meshes need no LODs (characters
 # are small on screen), no separate shadow meshes and no tangents (no normal maps): less buffer memory on the phone.
 PARAMS = {"rig/": {".glb": ["meshes/ensure_tangents=false", "meshes/generate_lods=false", "meshes/create_shadow_meshes=false"]}}

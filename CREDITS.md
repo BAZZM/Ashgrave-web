@@ -4,7 +4,7 @@ Ashgrave is built with the following. Full licence notices are in
 `THIRD_PARTY_NOTICES.md`; the complete asset inventory is in `docs/ASSETS.md`.
 
 ## Engine
-- Godot Engine 4.4.1, (c) 2014-present Godot Engine contributors, (c) 2007-2014
+- Godot Engine 4.5.2, (c) 2014-present Godot Engine contributors, (c) 2007-2014
   Juan Linietsky, Ariel Manzur. MIT licence. https://godotengine.org
 - Godot logo (web splash), (c) 2017 Andrea Calabro, CC BY 4.0.
 

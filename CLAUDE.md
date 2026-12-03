@@ -1,6 +1,6 @@
 # Ashgrave
 
-A Godot 4.4.1 web game. This repo is both the source and the published site:
+A Godot 4.5.2 web game. This repo is both the source and the published site:
 the built files sit at the repo root, so whatever is on `main` is what players
 load (the `.nojekyll` file and root layout point to GitHub Pages from `main`;
 the Pages settings themselves have not been checked from here).
@@ -22,7 +22,7 @@ where work is integrated, and that file says who owns which files.
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
   `.wasm` only so the host serves it. Generated; never edit by hand.
 - `part0.wasm`–`part2.wasm`, `index.js`, `index.audio*.js` — the stock Godot
-  4.4.1 web engine (no threads), split in three. `index.html` stitches the
+  4.5.2 web engine (no threads), split in three. `index.html` stitches the
   parts back together and maps `index.pck` to the current `game_<hash>.wasm`.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
