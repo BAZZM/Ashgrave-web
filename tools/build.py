@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Pack game/ into the data file the web page loads.
 
-Writes game_<hash>.wasm (a Godot 4.4 pack, despite the extension) at the repo
+Writes game_<hash>.wasm (a Godot 4.5 pack, despite the extension) at the repo
 root, points index.html at it, and removes the previous pack. The engine itself
-(part0-2.wasm) is the stock Godot 4.4.1 web build and is not rebuilt here.
+(part0-2.wasm) is the stock Godot 4.5.2 web build and is not rebuilt here.
 
     python3 tools/build.py                # build the release pack
     python3 tools/build.py --check        # exit 1 if the committed pack is stale
@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "game"
 INDEX = ROOT / "index.html"
-GODOT_VERSION = (4, 4, 1)
+GODOT_VERSION = (4, 5, 2)
 ALIGN = 16
 TEX_DIR = "assets/textures/"
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
