@@ -1,6 +1,8 @@
 class_name PlaceholderVisual
 extends FighterVisual
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 const BladeTrail := preload("res://scripts/blade_trail.gd")
 
 @export var body_color := Color(0.5, 0.53, 0.6)
@@ -85,6 +87,9 @@ func configure(cfg: Dictionary) -> void:
 	style = cfg.get("style", style)
 	body_color = cfg.get("body", body_color)
 	accent_color = cfg.get("accent", accent_color)
+	if Look.on() and cfg.has("body"):  # debug art-direction looks (--look=)
+		body_color = Look.tint(body_color, "body", style == "hero")
+		accent_color = Look.tint(accent_color, "accent", style == "hero")
 	_over = cfg.get("over", {})
 	var s: float = cfg.get("scale", absf(scale.y))
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)
@@ -125,6 +130,8 @@ func _metal(color: Color, rough := METAL_ROUGH, metallic := METAL_METALLIC) -> S
 	m.rim_tint = RIM_TINT
 	m.emission_enabled = true
 	m.emission = color.lerp(Color.WHITE, 0.3) * FIGHTER_LIFT
+	if Look.on():
+		Look.fighter_mat(m)
 	return m
 
 
@@ -162,6 +169,8 @@ func _build() -> void:
 	_feet_follow = false
 	var st: Dictionary = (STYLES.get(style, STYLES.hero) as Dictionary).duplicate()
 	st.merge(_over, true)
+	if Look.on():
+		Look.style(st, style)
 	_bulk = st.bulk
 	_hunch = st.get("hunch", 0.0)
 	var b := _bulk
@@ -175,6 +184,8 @@ func _build() -> void:
 	glow.albedo_color = Color.BLACK
 	glow.emission_enabled = true
 	glow.emission = accent_color if style != "hero" else Color(0.5, 0.75, 1.0)
+	if Look.on():
+		glow.emission = Look.eye(glow.emission, style == "hero")
 	glow.emission_energy_multiplier = 3.5 if style != "hero" else 0.6
 
 	_body = Node3D.new()
@@ -227,6 +238,7 @@ func _build() -> void:
 				_part(anchor, MeshKit.horn(Vector3.ZERO, dir * 0.26, Vector3.ZERO, 0.045), Vector3(0.05 * side, 0.08, (k - 1) * 0.1), dark)
 
 	var head_y := 0.78
+	var head_from := _torso.get_child_count()
 	match st.helm:
 		"great":
 			_part(_torso, MeshKit.lathe([[0.0, 0.47], [0.1, 0.46], [0.175, 0.4], [0.195, 0.28], [0.19, 0.12], [0.175, 0.02], [0.2, -0.03], [0.0, -0.03]], 16, 0.95, 1.05), Vector3(0, head_y, 0), _armour)
@@ -258,6 +270,9 @@ func _build() -> void:
 			_part(_torso, MeshKit.horn(Vector3.ZERO, Vector3(0, 0.18, 0), Vector3.ZERO, 0.03, 3),
 				Vector3(cos(a) * 0.17, head_y + 0.38, sin(a) * 0.18), trim)
 
+	if Look.on():
+		Look.scale_head(_torso, head_from, head_y)
+		_body.scale = Vector3(1.0, Look.height(), 1.0)
 	var cape_len: float = st.get("cape", 0.0)
 	if cape_len > 0.0:
 		var cape := QuadMesh.new()
@@ -345,6 +360,7 @@ func _build() -> void:
 			PackedFloat32Array([0.04 * b, 0.075 * b, 0.065 * b, 0.02]), 8, 1.0, 0.8)
 		_feet[side] = _free_part(boot, _armour)
 
+	Look.dress(self, _torso, style == "hero", b, accent_color)
 	_trail = BladeTrail.new()
 	add_child(_trail)
 	_torso.rotation_degrees.x = -_hunch

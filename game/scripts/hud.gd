@@ -1,6 +1,8 @@
 class_name Hud
 extends Control
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 const SWIPE_MIN := 60.0
 const BTN := 160.0
 const GOLD := Color(1.0, 0.84, 0.55)
@@ -287,13 +289,20 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	if zoom != 1.0:
 		draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
 		p -= pos
-	draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
-	draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	if Look.on():
+		draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Look.ui_outline(Color(0, 0, 0, color.a * 0.8)))
+		draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
+	else:
+		draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
+		draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	if zoom != 1.0:
 		draw_set_transform(Vector2.ZERO)
 
 
 func _bar(r: Rect2, frac: float, lag: float, fill: Color, trim := true) -> void:
+	if Look.on():
+		_look_bar(r, frac, lag, Look.ui_fill(fill), trim)
+		return
 	draw_rect(r.grow(3), Color(0, 0, 0, 0.65))
 	draw_rect(r, Color(0.1, 0.1, 0.12, 0.9))
 	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(lag, 0, 1), r.size.y)), Color(1, 1, 1, 0.55))
@@ -304,6 +313,50 @@ func _bar(r: Rect2, frac: float, lag: float, fill: Color, trim := true) -> void:
 		draw_rect(r.grow(3), Color(GOLD.r, GOLD.g, GOLD.b, 0.55), false, 1.5)
 
 
+## The bars of an art-direction look (debug, --look=): Cinderlight's burning wick, the Ash Ledger's ruled tally, Hearth and Hoar's banked glow.
+func _look_bar(r: Rect2, frac: float, lag: float, fill: Color, trim: bool) -> void:
+	var f := clampf(frac, 0.0, 1.0)
+	var fr := Rect2(r.position, Vector2(r.size.x * f, r.size.y))
+	var lr := Rect2(r.position, Vector2(r.size.x * clampf(lag, 0.0, 1.0), r.size.y))
+	var frame := Look.ui("frame", Color.WHITE)
+	match Look.id():
+		"a":
+			# A wick: a thin dark line that burns down from the right; the live end is an ember.
+			var mid := Rect2(r.position + Vector2(0, r.size.y * 0.25), Vector2(r.size.x, r.size.y * 0.5))
+			draw_rect(mid.grow(2), Color(0, 0, 0, 0.7))
+			draw_rect(mid, Look.ui("track", Color.WHITE))
+			draw_rect(Rect2(mid.position, Vector2(lr.size.x, mid.size.y)), Color(1.0, 0.5, 0.15, 0.5))
+			draw_rect(Rect2(mid.position, Vector2(fr.size.x, mid.size.y)), fill)
+			if trim:
+				draw_line(Vector2(r.position.x - 6, r.end.y + 4), Vector2(r.end.x + 6, r.end.y + 4), Color(frame.r, frame.g, frame.b, 0.9), 1.5)
+			if f > 0.0 and f < 1.0:
+				var tip := Vector2(fr.end.x, r.position.y + r.size.y * 0.5)
+				draw_circle(tip, r.size.y * 0.55, Color(1.0, 0.45, 0.1, 0.35))
+				_diamond(tip, r.size.y * 0.42, Color(1.0, 0.8, 0.45))
+		"b":
+			# A ruled line in the ledger: ink fill on paper, a tally stroke every tenth.
+			draw_rect(r, Look.ui("panel", Color.WHITE))
+			draw_rect(lr, Color(0.64, 0.15, 0.11, 0.35))
+			draw_rect(fr, fill)
+			draw_rect(r, frame, false, 2.0)
+			if trim:
+				for i in range(1, 10):
+					var x := r.position.x + r.size.x * i / 10.0
+					draw_line(Vector2(x - 2, r.end.y + 2), Vector2(x + 2, r.end.y + 9), frame, 1.5)
+		"c":
+			# Banked fire: a rounded bar with a soft halo; it dims as it empties.
+			var rad := r.size.y * 0.5
+			draw_rect(r.grow(5), Color(fill.r, fill.g, fill.b, 0.08 + 0.1 * f))
+			draw_circle(Vector2(r.position.x, r.position.y + rad), rad, Look.ui("track", Color.WHITE))
+			draw_circle(Vector2(r.end.x, r.position.y + rad), rad, Look.ui("track", Color.WHITE))
+			draw_rect(r, Look.ui("track", Color.WHITE))
+			draw_rect(lr, Color(1, 1, 1, 0.4))
+			draw_rect(fr, fill)
+			draw_circle(Vector2(r.position.x, r.position.y + rad), rad, fill)
+			if f > 0.0:
+				draw_circle(Vector2(fr.end.x, r.position.y + rad), rad, fill.lightened(0.35))
+
+
 func _diamond(c: Vector2, r: float, col: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
 
@@ -311,6 +364,16 @@ func _diamond(c: Vector2, r: float, col: Color) -> void:
 func _disc(r: Rect2, active: bool, tint: Color) -> Vector2:
 	var c := r.get_center()
 	var rad := minf(r.size.x, r.size.y) * 0.5
+	if Look.on():
+		var panel := Look.ui("panel", Color.WHITE)
+		var frame := Look.ui("frame", Color.WHITE)
+		draw_circle(c, rad, Color(panel.r, panel.g, panel.b, 0.75 if Look.id() == "b" else 0.45))
+		if active:
+			draw_circle(c, rad, Color(tint.r, tint.g, tint.b, 0.3))
+		draw_arc(c, rad, 0, TAU, 48, frame, 2.0 if Look.id() == "a" else 3.0, true)
+		if Look.id() == "a":
+			draw_arc(c, rad - 6.0, 0, TAU, 48, Color(frame.r, frame.g, frame.b, 0.4), 1.0, true)
+		return c
 	draw_circle(c, rad, Color(0, 0, 0, 0.28))
 	draw_circle(c, rad, Color(tint.r, tint.g, tint.b, 0.42 if active else 0.14))
 	draw_arc(c, rad, 0, TAU, 48, Color(tint.r, tint.g, tint.b, 0.95 if active else 0.55), 3.0, true)

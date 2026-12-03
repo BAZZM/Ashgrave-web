@@ -1,5 +1,7 @@
 extends Node
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 ## Art Bible section 4 (G1): the sky is always overcast, so there is no blue noon. Each table below is
 ## [night, dusk, day]; `light` (0 to 1, from the time of day) runs night -> dusk at DUSK_AT -> day.
 const DUSK_AT := 0.35
@@ -139,6 +141,7 @@ func _apply_light(k: float) -> void:
 	_sky.sky_horizon_color = fog
 	_sky.ground_horizon_color = fog
 	_sky.ground_bottom_color = fog.darkened(0.5)
+	Look.env(self)  # debug art-direction looks (--look=); does nothing without the argument
 
 
 func _tick_weather(delta: float) -> void:

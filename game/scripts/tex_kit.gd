@@ -1,4 +1,7 @@
 extends RefCounted
+
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 ## Texture kit (lane G2, docs/TEXTURE_LOOK.md): shared, cached materials and shader strings that put the
 ## owner's textures on the world in one of three colour treatments. The real game uses GRAIN for ground and water
 ## only (overworld_terrain.gd, lane G3); everything else here is for the debug look-test scene
@@ -138,6 +141,9 @@ static func water_ready() -> bool:
 
 ## The palette dictionary of the real game's ground and water materials (one material of each serves every region).
 static func world_pal() -> Dictionary:
+	if Look.on():  # debug art-direction looks (--look=)
+		return {"path": Look.tint(PATH_LIGHT, "ground"), "path_ash": Look.tint(PATH_ASH, "ground"), "mud": Look.tint(Land.SHORE_COLOR, "ground"),
+			"fog": WORLD_FOG, "deep": Look.tint(WATER_DEEP, "prop"), "shallow": Look.tint(WATER_SHALLOW, "prop")}
 	return {"path": PATH_LIGHT, "path_ash": PATH_ASH, "mud": Land.SHORE_COLOR, "fog": WORLD_FOG, "deep": WATER_DEEP, "shallow": WATER_SHALLOW}
 
 

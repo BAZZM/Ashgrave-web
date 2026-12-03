@@ -1,6 +1,8 @@
 class_name Overworld
 extends Node3D
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 const OverworldTerrain := preload("res://scripts/overworld_terrain.gd")
 const OverworldPlaces := preload("res://scripts/overworld_places.gd")
 const OverworldSky := preload("res://scripts/overworld_sky.gd")
@@ -186,6 +188,7 @@ func _ready() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	places._spawn_walkers()
 	sky._build_rain()
+	Look.fx(self)  # debug art-direction looks (--look=)
 	started = Run.title_seen
 	if Run.resumed:
 		Run.resumed = false
@@ -423,6 +426,7 @@ func _collect_ents() -> void:
 func _process(delta: float) -> void:
 	if hero == null:
 		return
+	Look.tick(self)  # debug art-direction looks (--look=); does nothing without the argument
 	remotes._publish(delta)
 	if duel != null:
 		return

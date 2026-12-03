@@ -37,6 +37,9 @@ const GOLDEN := {
 	"g4a-close": {"at": Vector2(-100, 40), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 	"g4a-node": {"at": Vector2(-100, 40), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true, "node": "oak"},
 	"g4a-node-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true, "node": "pine"},
+	# Lane B1 (docs/art/DIRECTIONS.md): the comparison view for the art directions: the heir on the north road, the ash line and the Ashgrave.
+	"b1-land": {"at": Vector2(0, -80), "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 10.5, -40.0), "hud": false},
+	"b1-vale": {"at": Vector2(0, 34), "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.5, "cam": Vector3(2.4, 1.9, 6.5), "look": Vector3(-1.0, 4.0, -40.0), "hud": false},
 	"g4a-close-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 }
 var golden := ""
@@ -273,7 +276,8 @@ func _g3_tick() -> void:
 	ow.hero.rotation.y = _g3_yaw
 	var foe := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 3.2)
 	ow.mover._update_camera(1.0)
-	ow.duels._start_duel(foe)
+	# Deferred (lane B1): started inside this frame's step, the rest of the step moved the hero again, now in the duel's frame, and it left the picture.
+	ow.duels._start_duel.call_deferred(foe)
 
 
 func _take_shot_if_due() -> void:
@@ -972,10 +976,14 @@ func _ar_manual(lane: Dictionary) -> void:
 func _ar_foe(pos: Vector3) -> Dictionary:
 	var v := PlaceholderVisual.new()
 	ow.add_child(v)
-	v.configure(EnemyDef.make_wild("thrall").look)
+	var wild := "thrall"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--g3foe="):  # debug (lane B1): which land foe the --g3duel fight is against
+			wild = a.trim_prefix("--g3foe=")
+	v.configure(EnemyDef.make_wild(wild).look)
 	pos.y = Land.walk_height(pos.x, pos.z)
 	v.position = pos
-	return {"id": "agreal_foe", "type": "foe", "kind": "wild", "wild": "thrall", "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
+	return {"id": "agreal_foe", "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
 		"node": v, "label": "Test", "height": 2.4}
 
 
