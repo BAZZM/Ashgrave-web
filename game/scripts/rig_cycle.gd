@@ -1,6 +1,6 @@
 extends Node
 ## Debug only (--rigcycle=N, tools/check.js `rig-cycle`): enters and leaves the land and the tower N times each and prints the
-## counts a leak would move after each arrival, so a run with --rig and one without can be compared. Not in the release pack.
+## counts a leak would move after each arrival (at Full, at Safe, and in the classic look, which must not load the rig).
 
 const RigCheck := preload("res://scripts/rig_check.gd")
 static var n := 0

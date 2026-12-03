@@ -8,12 +8,11 @@
 //                                       run one client with those game args and print its console
 //
 // Environment: PIN_UPDATE=1 rewrites tools/pins/*.json from this build (the `pin-` scenarios), BUDGET_PRINT=1 prints the
-// `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part, AG_LOOK=a
-// runs every client in that art-direction look (the default run has none),
+// `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part,
+// AG_LOOK=classic runs every client in the look before Build 22 (?look=classic; the default is Cinderlight) and AG_RIG=0
+// draws Cinderlight on the old primitive figures (?rig=0), for measuring one against the other,
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
-// --rig runs every scenario's game with `--rig` (the hero as RigVisual; needs a `python3 tools/build.py --looktest` pack, see the
-// `rig` scenario).
 // Options: --jobs=N (scenarios run at once, default 1), --verbose (print every game
 // console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --shots=DIR (probe).
 //
@@ -58,7 +57,7 @@ for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
   if (a === '--verbose') opts.verbose = true;
   else if (a === '--list') opts.list = true;
-  else if (a === '--rig') opts.rig = true;
+  else if (a === '--rig') { /* since Build 22 the rig is the default: accepted and ignored */ }
   else if (a === '--probe') opts.probe = process.argv[++i] || '';
   else if (a.startsWith('--jobs=')) opts.jobs = Math.max(1, Number(a.slice(7)));
   else if (a.startsWith('--shots=')) opts.shots = a.slice(8);
@@ -376,9 +375,12 @@ class Client {
     // ?quality=safe|full for this session (a client's own .quality, else AG_QUALITY for every client).
     const quality = this.quality || process.env.AG_QUALITY;
     if (quality) q.set('quality', quality);
-    // AG_LOOK=a runs every client in an art-direction look (?look=a; docs/ART_BIBLE.md), for measuring it with `budget`.
-    if (process.env.AG_LOOK) q.set('look', process.env.AG_LOOK);
-    for (const a of opts.rig && !gameArgs.includes('--rig') ? [...gameArgs, '--rig'] : gameArgs) q.append('arg', a);
+    // AG_LOOK=classic|b|c runs every client in that look (?look=; docs/ART_BIBLE.md), AG_RIG=0 without the rig, for
+    // measuring with `budget`. A client's own .look wins (the `classic` scenario).
+    const look = this.look || process.env.AG_LOOK;
+    if (look) q.set('look', look);
+    if (process.env.AG_RIG) q.set('rig', process.env.AG_RIG);
+    for (const a of gameArgs) q.append('arg', a);
     this.t0 = Date.now();
     await this.page.goto(`${base}/index.html?${q}`);
   }
@@ -468,11 +470,11 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
     const problem = verify && verify(c.lines);
     if (problem) { ok = false; notes.push(problem); }
   }
-  if (ok && heroIsRig && opts.rig) {
-    // With --rig the hero must BE the rig (a release pack without the assets passes the flag and shows the primitive hero).
+  if (ok && heroIsRig) {
+    // The hero must BE the rig (a pack without the rig assets would quietly show the primitive hero).
     const hl = c.lines.filter((l) => /^(LAND|WORLD) /.test(l));
     const bad = hl.find((l) => !/ hero=rig\b/.test(l));
-    if (!hl.length || bad) { ok = false; notes.push(`--rig given but the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
+    if (!hl.length || bad) { ok = false; notes.push(`the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
   }
   notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, 150)}`));
   return { ok, notes };
@@ -986,24 +988,27 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // Godot 4.5.2 (lane F1, 3 Dec 2026): the engine holds 3-8 MB more in malloc at every stop, so every malloc limit was set again
 // by the same rule from three runs on 4.5.2; so were the three video limits whose reading rose (the tower at both sizes, the
 // Full pack duel). The other video limits, the draw calls and the 96 MB memory size stay. The engine download limit fell.
+// Build 22 (lane J1, 3 Dec 2026): Cinderlight and the rigged characters became the default, so every limit was set again by
+// the same rule from three runs of that build (docs/PERF_BUDGET.md, "Build 22"): draw calls fell to between a third and
+// two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
-  download: { pack: 3.40, engine: 9.00, total: 12.50 },
+  download: { pack: 4.85, engine: 9.00, total: 13.95 },
   runs: [
     {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: {
-        'title': [66, 21.5, 430], 'land-village': [71, 24, 530], 'land-meadow': [72, 23.5, 250], 'land-forest': [70, 23, 300],
-        'land-marsh': [70, 23, 500], 'land-quarry': [71, 23.5, 410], 'land-ruins': [77, 29, 290], 'land-ashlands': [77, 28.5, 190],
-        'duel-solo': [79, 28, 700], 'tower': [60, 18, 720], 'duel-pack': [67, 22.5, 410],
+        'title': [68, 24, 190], 'land-village': [74, 27.5, 240], 'land-meadow': [75, 27.5, 170], 'land-forest': [73, 25.5, 150],
+        'land-marsh': [73, 26, 200], 'land-quarry': [73, 26, 210], 'land-ruins': [80, 30.5, 130], 'land-ashlands': [80, 29.5, 110],
+        'duel-solo': [81, 30, 360], 'tower': [65, 21, 220], 'duel-pack': [72, 25, 270],
       },
     },
     {
       name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
-        'title': [66, 15.5, 270], 'land-village': [71, 18, 430], 'land-meadow': [72, 18, 310], 'land-forest': [70, 17.5, 260],
-        'land-marsh': [70, 17.5, 310], 'land-quarry': [70, 17.5, 300], 'land-ruins': [78, 22.5, 190], 'land-ashlands': [76, 23, 140],
-        'duel-solo': [78, 22, 630], 'tower': [60, 12, 370], 'duel-pack': [66, 16.5, 370],
+        'title': [67, 17.5, 160], 'land-village': [73, 21, 240], 'land-meadow': [73, 21, 190], 'land-forest': [71, 20, 120],
+        'land-marsh': [72, 20, 170], 'land-quarry': [72, 20, 230], 'land-ruins': [80, 25.5, 120], 'land-ashlands': [79, 25, 110],
+        'duel-solo': [80, 25, 320], 'tower': [62, 14.5, 140], 'duel-pack': [69, 19.5, 220],
       },
     },
   ],
@@ -1056,7 +1061,7 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
   const d = downloadSizes();
   if (d.missing.length || !d.packFile) { ok = false; notes.push(`FAIL: download: ${d.packFile ? '' : 'index.html names no pack; '}missing ${d.missing.join(', ') || 'nothing'}`); }
   line(d.pack / M <= BUDGET.download.pack, `download, the pack ${d.packFile} (gzip)`, (d.pack / M).toFixed(2), BUDGET.download.pack.toFixed(2), 'MB');
-  line(d.engine / M <= BUDGET.download.engine, 'download, the engine part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
+  line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
   line(d.total / M <= BUDGET.download.total, `download, every file (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
   // BUDGET_ONLY=download stops here (no browser); BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
   if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
@@ -1167,10 +1172,11 @@ function pinCheck(name, got, notes) {
   return ok;
 }
 // One page with the pin bot; returns what it wrote, by pin name.
-async function pinRun(ctx, args, seconds, notes) {
+async function pinRun(ctx, args, seconds, notes, look) {
   const relay = await ctx.newRelay();
   const c = await ctx.client('pin');
   c.quality = 'full';
+  if (look) c.look = look;
   await c.start(ctx.base, args, [relay.url]);
   const r = await waitUntil([c], () => c.find(/^PIN finished/), seconds);
   notes.push(...errorNotes([c]));
@@ -1188,15 +1194,19 @@ scenario('pin-content', 'content tables (items, quests, skills, recipes, shop, l
   return { ok: ok && clean, notes };
 });
 
-scenario('pin-figures', 'the character builder: every figure\'s nodes, meshes, materials and poses match tools/pins/figures.json; material and mesh objects do not rise', async (ctx) => {
+// Since Build 22 the game's figures are rigs; PlaceholderVisual, which this pin describes, draws only the fallback look
+// (?look=classic, kept for one release). The pin runs in that look, so figures.json is the file Build 21 had: it proves
+// the fallback's figures are the ones players knew. The rigs are covered by `rig` (the contract) and by `pin-scenes`
+// (every drawn surface of three views, villagers and the heir among them).
+scenario('pin-figures', 'the fallback look\'s character builder (?look=classic): every figure\'s nodes, meshes, materials and poses match tools/pins/figures.json; material and mesh objects do not rise', async (ctx) => {
   const notes = [];
-  const { got, clean } = await pinRun(ctx, ['--pin=figures'], 300, notes);
+  const { got, clean } = await pinRun(ctx, ['--pin=figures'], 300, notes, 'classic');
   const ok = pinCheck('figures', got.figures, notes);
   return { ok: ok && clean, notes };
 });
 
 const PIN_SCENES = ['g3-hearthvale', 'g3-greywood', 'tower-hall'];
-scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full: drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
+scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (Cinderlight, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const g of PIN_SCENES) {
@@ -1465,22 +1475,10 @@ scenario('quest-save', 'saves from earlier builds keep their quest progress step
 scenario('pvp', 'two players duel through one relay', (ctx) => pvp(ctx, 1), true);
 scenario('pvp-2relay', 'two players duel through the same two relays, duplicates dropped', (ctx) => pvp(ctx, 2), true);
 
-// ---- 7. RigVisual contract (docs/RIG_PLAN.md R1; debug scene, the game itself does not use it yet; the release
-// pack leaves the rig out, so this needs `python3 tools/build.py --looktest` first)
-
-// The look test runs the check on its own 240 Hz clock (not frames), so the timings below do not
-// depend on how slowly software WebGL draws.
-// Whether the pack index.html points at holds the rig (a release pack leaves it out; then the scenario is skipped, not failed).
-function packHasRig() {
-  try {
-    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    const name = /game_[0-9a-f]{10}\.wasm/.exec(html)[0];
-    return fs.readFileSync(path.join(ROOT, name)).includes('scripts/rig_check.gd');
-  } catch (e) { return false; }
-}
-
-scenario('rig', 'RigVisual (a `tools/build.py --looktest` pack; skipped on a release pack): every contract action lands its key pose on time (section play, blends, reverse), contact 0.05 s after strike, windup tips on their sides, gear follows the hand, bases agree, caches load once and nothing leaks, walking after an action, texture budget', async (ctx) => {
-  if (!packHasRig()) return { ok: true, skipped: true, notes: ['skipped: this pack holds no rig (release pack); build with `python3 tools/build.py --looktest` to run it'] };
+// ---- 7. RigVisual contract (docs/RIG_PLAN.md R1, docs/CHAR_PROOF.md): since Build 22 the rig is every figure of the
+// default look, so this runs on the release pack. The look test runs the check on its own 240 Hz clock (not frames),
+// so the timings below do not depend on how slowly software WebGL draws.
+scenario('rig', 'RigVisual, the figures of the default look: every contract action lands its key pose on time (section play, blends, reverse), contact 0.05 s after strike, windup tips on their sides, gear follows the hand, the five bodies agree, caches load once and nothing leaks, walking after an action, texture budget', async (ctx) => {
   let seen = [];
   const res = await solo(ctx, {
     args: ['--looktest=rig-check'], finish: /^LOOKTEST rig-check ok=/, seconds: 180,
@@ -1493,11 +1491,11 @@ scenario('rig', 'RigVisual (a `tools/build.py --looktest` pack; skipped on a rel
       if (bad.length) return `late or missed key poses: ${bad.slice(0, 3).join(' | ')}`;
       const fails = rc.filter((l) => /^RIGCHECK FAIL/.test(l));
       if (fails.length) return fails.slice(0, 3).join(' | ');
-      if (!lines.some((l) => /^RIGCHECK /.test(l))) return 'no RIGCHECK lines: is this a `tools/build.py --looktest` pack?';
+      if (!lines.some((l) => /^RIGCHECK /.test(l))) return 'no RIGCHECK lines: does this pack hold the rig?';
       const contacts = rc.filter((l) => /^RIGCHECK contact /.test(l));
       if (contacts.length < 4 || contacts.some((l) => !/ ok$/.test(l))) return `strike contact: ${contacts.join(' | ')}`;
       for (const want of [/^RIGCHECK windup_distinct /, /^RIGCHECK windup_side screen LEFT=true .*RIGHT=true .*OVER=true .*THRUST=true/, /^RIGCHECK clash_point /,
-        /^RIGCHECK unknown_action ignored=true/, /^RIGCHECK meshkit_blade /, /^RIGCHECK skeleton_blade attached=true/, /^RIGCHECK bases_agree /,
+        /^RIGCHECK unknown_action ignored=true/, /^RIGCHECK own_blade attached=true/, /^RIGCHECK thrall_blade attached=true/, /^RIGCHECK bases_agree /,
         /^RIGCHECK caches /, /^RIGCHECK budget /, /^RIGCHECK leak_after_rebuilds /, /^RIGCHECK leak_after_release /, /^RIGCHECK natural /, /^RIGCHECK done ok=true/, /^LOOKTEST rig-check ok=true/]) {
         if (!lineOf(lines, want)) return `missing ${want}`;
       }
@@ -1505,27 +1503,25 @@ scenario('rig', 'RigVisual (a `tools/build.py --looktest` pack; skipped on a rel
       if (!wd || Number(wd[1]) < 0.25) return `windup hand positions too close: ${lineOf(lines, /^RIGCHECK windup_distinct /)}`;
       const wa = rc.filter((l) => /^RIGCHECK walk_after /.test(l));
       if (wa.length < 3 || wa.some((l) => !/ ok$/.test(l))) return `walking after an action: ${wa.join(' | ')}`;
-      const cp = /max_distance=([\d.]+)/.exec(lineOf(lines, /^RIGCHECK clash_point /));
-      if (!cp || Number(cp[1]) > 0.3) return `clash point off: ${lineOf(lines, /^RIGCHECK clash_point /)}`;
       return null;
     },
   });
   // The figures the plan asked for, so a pass also shows them.
   const shown = [];
-  for (const re of [/^LOOKTEST rig-check /, /^RIGCHECK windup_side /, /^RIGCHECK windup_distinct /, /^RIGCHECK meshkit_blade /, /^RIGCHECK skeleton_blade /,
-    /^RIGCHECK bases_agree /, /^RIGCHECK caches/, /^RIGCHECK budget /, /^RIGCHECK leak_/, /^RIGCHECK natural /, /^RIGCHECK gait speed/, /^RIGCHECK walk_after /, /^RIGCHECK done /]) shown.push(...seen.filter((l) => re.test(l)));
+  for (const re of [/^LOOKTEST rig-check /, /^RIGCHECK windup_side /, /^RIGCHECK windup_distinct /, /^RIGCHECK own_blade /, /^RIGCHECK thrall_blade /,
+    /^RIGCHECK bases_agree /, /^RIGCHECK clash_point /, /^RIGCHECK caches/, /^RIGCHECK budget /, /^RIGCHECK leak_/, /^RIGCHECK natural /, /^RIGCHECK gait speed/, /^RIGCHECK walk_after /, /^RIGCHECK done /]) shown.push(...seen.filter((l) => re.test(l)));
   return { ok: res.ok, notes: [...res.notes, ...shown.map((l) => `saw: ${l.slice(0, 150)}`)] };
 });
 
-// ---- 8. The rig in the world (docs/RIG_R2.md): the hero is a RigVisual only with the flag, at Full quality, with the assets in
-// the pack; entering and leaving the land and the tower leaks nothing. Needs a `--looktest` pack like `rig`.
-scenario('rig-cycle', 'the hero is the rig with --rig and the primitive one without it or at Safe quality (and then no rig resource is loaded); six scene changes between land and tower leak nothing (skipped on a release pack)', async (ctx) => {
-  if (!packHasRig()) return { ok: true, skipped: true, notes: ['skipped: this pack holds no rig (release pack); build with `python3 tools/build.py --looktest`'] };
+// ---- 8. The rig in the world: the hero is a RigVisual at Full and at Safe quality (the phone gets the new characters
+// too); entering and leaving the land and the tower leaks nothing; and the classic look never loads the rig.
+scenario('rig-cycle', 'the hero is the rig at Full and at Safe quality and the primitive one in the classic look (which loads no rig script); six scene changes between land and tower leak nothing', async (ctx) => {
   const notes = [];
-  const run = async (label, args, quality) => {
+  const run = async (label, args, quality, look) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client(label);
     if (quality) c.quality = quality;
+    if (look) c.look = look;
     c.stopRe = /^RIGCYCLE done/;
     await c.start(ctx.base, args, [relay.url]);
     const r = await waitUntil([c], () => c.find(/^RIGCYCLE done/), 150);
@@ -1540,48 +1536,50 @@ scenario('rig-cycle', 'the hero is the rig with --rig and the primitive one with
     notes.push(...errs);
     return rows;
   };
-  const off = await run('off', ['--rigcycle=3']);
-  const on = await run('rig', ['--rigcycle=3', '--rig']);
-  const safe = await run('safe', ['--rigcycle=2', '--rig'], 'safe');
-  const safeOff = await run('safe-off', ['--rigcycle=2'], 'safe');
+  const on = await run('full', ['--rigcycle=3'], 'full');
+  const safe = await run('safe', ['--rigcycle=3'], 'safe');
+  const off = await run('classic', ['--rigcycle=2'], 'full', 'classic');
   let ok = notes.length === 0;
   const bad = (m) => { ok = false; notes.push(m); };
-  if (off.length !== 6 || on.length !== 6 || safe.length !== 4 || safeOff.length !== 4) bad(`rows: off ${off.length}, rig ${on.length}, safe ${safe.length}, safe-off ${safeOff.length}`);
+  if (off.length !== 4 || on.length !== 6 || safe.length !== 6) bad(`rows: classic ${off.length}, full ${on.length}, safe ${safe.length}`);
   else {
-    if (off.some((r) => r.hero !== 'primitive' || r.loaded)) bad('without --rig the hero is not primitive or the rig script was loaded');
-    if (on.some((r) => r.hero !== 'rig' || !r.loaded)) bad('with --rig the hero is not the rig in land and tower');
-    if (safe.some((r) => r.hero !== 'primitive' || r.loaded)) bad('at Safe quality the hero is not primitive or the rig script was loaded');
-    // Safe with the flag holds what the flagless game holds: no rig resource.
-    for (let i = 0; i < 4; i++) if (safe[i].resources !== safeOff[i].resources || safe[i].tex !== safeOff[i].tex) bad(`safe with --rig holds more than safe without it at arrival ${i + 1}: resources ${safe[i].resources} vs ${safeOff[i].resources}, tex ${safe[i].tex} vs ${safeOff[i].tex}`);
+    if (off.some((r) => r.hero !== 'primitive' || r.loaded)) bad('in the classic look the hero is not primitive or the rig script was loaded');
+    if (on.some((r) => r.hero !== 'rig' || !r.loaded)) bad('at Full the hero is not the rig in land and tower');
+    if (safe.some((r) => r.hero !== 'rig' || !r.loaded)) bad('at Safe the hero is not the rig in land and tower');
     // Land arrivals 3 and 5, tower arrivals 4 and 6, against the first visit that settled (the very first visit makes a few lazy
-    // resources in the flagless game too): nothing grows.
-    for (const [a, b] of [[2, 4], [3, 5]]) {
-      const x = on[a], y = on[b];
-      if (y.resources > x.resources || y.tex > x.tex || y.orphans > x.orphans || y.nodes > x.nodes + 5 || y.objects > x.objects + 40 || y.vid > x.vid + 65536) bad(`rig run grows between arrival ${a + 1} and ${b + 1}: ${JSON.stringify(x)} -> ${JSON.stringify(y)}`);
+    // resources): nothing grows, at either level.
+    for (const [n, rows] of [['full', on], ['safe', safe]]) for (const [a, b] of [[2, 4], [3, 5]]) {
+      const x = rows[a], y = rows[b];
+      if (y.resources > x.resources || y.tex > x.tex || y.orphans > x.orphans || y.nodes > x.nodes + 5 || y.objects > x.objects + 40 || y.vid > x.vid + 65536) bad(`${n} run grows between arrival ${a + 1} and ${b + 1}: ${JSON.stringify(x)} -> ${JSON.stringify(y)}`);
     }
   }
-  for (const [n, rows] of [['off', off], ['rig', on], ['safe', safe], ['safe-off', safeOff]]) for (const r of rows.slice(0, 2)) notes.push(`saw: ${n} ${r.scene} hero=${r.hero} rig_loaded=${r.loaded} objects=${r.objects} resources=${r.resources} nodes=${r.nodes} tex=${r.tex} vid=${r.vid} draws=${r.draws}`);
+  for (const [n, rows] of [['classic', off], ['full', on], ['safe', safe]]) for (const r of rows.slice(0, 2)) notes.push(`saw: ${n} ${r.scene} hero=${r.hero} rig_loaded=${r.loaded} objects=${r.objects} resources=${r.resources} nodes=${r.nodes} tex=${r.tex} vid=${r.vid} draws=${r.draws}`);
   return { ok, notes };
 }, true);
 
-// ---- 9. A tower duel with the flag: the hero is the primitive one during the duel and the rig after it, one hero in the tree
-// throughout (world.gd hero_swap; the lantern goes across both ways).
-scenario('rig-tower-duel', 'with --rig, a tower duel is fought by the primitive hero and the rig is back after it; one hero in the tree at every swap (skipped on a pack without the rig)', async (ctx) => {
-  if (!packHasRig()) return { ok: true, skipped: true, notes: ['skipped: this pack holds no rig (build with `--rig` or `--looktest`)'] };
-  return solo(ctx, {
-    args: ['--autoplay=tour', '--rig'], finish: /^WORLD tier=2 /, fail: /^TOUR hero fell/, seconds: 240, heroIsRig: true,
-    verify: (lines) => {
-      const sw = lines.filter((l) => /^HERO swap tower /.test(l));
-      if (sw.length < 2) return `expected tower hero swaps, saw ${sw.length}`;
-      if (sw.some((l) => !/ heroes=1$/.test(l))) return `not exactly one hero in the tree: ${sw.find((l) => !/ heroes=1$/.test(l))}`;
-      for (let i = 0; i < sw.length; i++) {
-        const want = i % 2 === 0 ? 'primitive' : 'rig';
-        if (!new RegExp(` hero=${want} `).test(sw[i])) return `swap ${i + 1} should be ${want}: ${sw[i]}`;
-      }
-      // A guardian duel that is won reloads the scene (the new hero is built by the switch), so the last swap may be the primitive one.
-      return null;
-    },
-  });
+// ---- 9. The fallback: `?look=classic` is the game as it looked up to Build 21 (kept for one release). It must load, show
+// the primitive hero and fight a duel to a result.
+scenario('classic', 'the fallback look (?look=classic, kept for one release): the land loads with the primitive hero and a bot wins a duel in it', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [label, args, finish, want] of [
+    ['land', ['--autoplay=pvp_a'], /^LAND /, / hero=primitive\b/],
+    ['duel', ['--autoplay=x', '--wild=thrall'], /^RESULT /, /^RESULT win Field Thrall /]]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(label);
+    c.look = 'classic';
+    c.stopRe = finish;
+    await c.start(ctx.base, args, [relay.url]);
+    const r = await waitUntil([c], () => c.find(finish), 150);
+    const line = c.find(finish);
+    notes.push(...errorNotes([c]));
+    if (r !== 'ok' || !line) { ok = false; notes.push(`${label}: no line matching ${finish} (${r})`); }
+    else if (!want.test(line)) { ok = false; notes.push(`${label}: wanted ${want}, saw: ${line}`); }
+    else notes.push(`saw: ${line.slice(0, 150)}`);
+    if (c.errors.length) ok = false;
+    await c.close();
+  }
+  return { ok, notes };
 }, true);
 
 // ---------------------------------------------------------------- main

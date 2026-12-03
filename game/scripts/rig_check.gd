@@ -200,8 +200,6 @@ func run() -> bool:
 				_say("windup %d held at %.2f s: pose error %.4f" % [s[1], s[2], held])
 				if held > 0.004:
 					_fail("windup %d not held at the strike (%.4f)" % [s[1], held])
-		ph.play(s[0], s[1], s[2])
-		clash = maxf(clash, rig.get_clash_point().distance_to(ph.get_clash_point()))
 
 	_say("dbg1 " + fmt(delta(snap(), base)))
 	# 2. Windup directions: weapon hand and tip at the end of each windup, in the fighter's frame
@@ -233,24 +231,26 @@ func run() -> bool:
 	if windup_end.size() != 4 or mind < 0.25:
 		_fail("windup hand positions too close (min %.3f u)" % mind)
 
-	# 3. get_clash_point() against PlaceholderVisual at the same place and scale.
-	# (a fresh one: reconfiguring the one that played would free parts its own tweens still target)
+	# 3. get_clash_point(): where the duel's sparks, numbers and camera aim. On a Cinderlight figure it is the chest
+	# (rig.json's `clash` per body; a KayKit head is the top half of the figure, so PlaceholderVisual's 1.4 would be the
+	# face): between the hips and the head, on the figure's own axis, at either scale.
 	ph.free()
-	ph = PlaceholderVisual.new()
-	ph.has_shield = true
-	_parent.add_child(ph)
-	ph.visible = false
+	var clash_ok := true
 	for sc in [1.0, 1.45]:
 		rig.configure({"style": "hero", "shield": true, "scale": sc})
-		ph.configure({"style": "hero", "scale": sc})
 		rig.position = Vector3(1.2, 0.3, -2.5)
-		ph.position = rig.position
-		clash = maxf(clash, rig.get_clash_point().distance_to(ph.get_clash_point()))
+		rig.play(&"idle")
+		rig.call("tick", 0.1)
+		var cp: Vector3 = rig.get_clash_point() - rig.global_position
+		var hips_y: float = (rig.call("debug_bone", "hips") as Vector3).y * sc
+		var head_y2: float = (rig.call("debug_bone", "head") as Vector3).y * sc
+		clash = cp.y / sc
+		if cp.y <= hips_y or cp.y >= head_y2 or Vector2(cp.x, cp.z).length() > 0.01:
+			clash_ok = false
+			_fail("clash point (%.2f, %.2f, %.2f) at scale %.2f is not between the hips (%.2f) and the head (%.2f)" % [cp.x, cp.y, cp.z, sc, hips_y, head_y2])
 	rig.configure(cfg)
 	rig.position = Vector3.ZERO
-	_say("clash_point max_distance=%.4f" % clash)
-	if clash > 0.3:
-		_fail("clash point %.3f u from PlaceholderVisual" % clash)
+	_say("clash_point height=%.2f between_hips_and_head=%s" % [clash, clash_ok])
 
 	_say("dbg3 " + fmt(delta(snap(), base)))
 	# 4. Unknown actions change nothing.
@@ -294,84 +294,79 @@ func run() -> bool:
 	rig.rotation = Vector3.ZERO
 	holder.free()
 
-	# 6. A MeshKit blade on handslot.r follows the hand through a swing.
-	var mk := _make({"style": "hero", "gear": {"sword": "meshkit"}}, Vector3(4, 0, 0))
-	mk.play(&"slash", 1, 0.35)
-	var dmin := INF
-	var dmax := 0.0
-	var path := 0.0
-	var lag := 0.0
-	mk.call("debug_sync_attachments")
-	var prev: Vector3 = mk.call("debug_tip_global")
-	var blade: Node3D = mk.find_child("MeshKitBlade", true, false)
-	var tip_local: Vector3 = (blade.get_child(0) as Node3D).position + Vector3(0, 1.2, 0)
-	for k in 120:
-		mk.call("tick", DT)
-		mk.call("debug_sync_attachments")
-		var tip: Vector3 = blade.global_transform * tip_local  # the attached node itself
-		var hand: Vector3 = mk.to_global(mk.call("debug_bone", "handslot.r"))
-		var dd := tip.distance_to(hand)
-		lag = maxf(lag, tip.distance_to(mk.call("debug_tip_global")))
-		dmin = minf(dmin, dd)
-		dmax = maxf(dmax, dd)
-		path += tip.distance_to(prev)
-		prev = tip
-	_say("meshkit_blade tip_to_handslot min=%.4f max=%.4f tip_path=%.2f u node_vs_bone=%.4f" % [dmin, dmax, path, lag])
-	if dmax - dmin > 0.002 or path < 1.0:
-		_fail("MeshKit blade does not follow the hand (spread %.4f, path %.2f)" % [dmax - dmin, path])
-	mk.free()
+	# 6 and 7. Ashgrave's own weapon on handslot.r follows the hand through a swing: the heir's blade, and the Field
+	# Thrall's billhook on the skeleton body. The piece itself (the node on the bone attachment) is measured, against the bone.
+	for spec in [["own_blade", {"style": "hero", "shield": true}], ["thrall_blade", {"style": "skeleton", "rig": "thrall"}]]:
+		var mk := _make(spec[1], Vector3(4, 0, 0))
+		mk.play(&"slash", 1, 0.35)
+		var att: Node3D = mk.find_child("Own_handslot_r", true, false)
+		var blade: MeshInstance3D = null
+		if att != null:
+			for c in att.get_children():
+				if c is MeshInstance3D:
+					blade = c
+		var dmin := INF
+		var dmax := 0.0
+		var path := 0.0
+		var lag := 0.0
+		if blade != null:
+			var tip_local: Vector3 = blade.transform * Vector3(0, blade.mesh.get_aabb().end.y, 0)
+			mk.call("debug_sync_attachments")
+			var prev: Vector3 = mk.call("debug_tip_global")
+			for k in 120:
+				mk.call("tick", DT)
+				mk.call("debug_sync_attachments")
+				var tip: Vector3 = att.global_transform * tip_local  # the attached node itself
+				var hand: Vector3 = mk.to_global(mk.call("debug_bone", "handslot.r"))
+				var dd := tip.distance_to(hand)
+				lag = maxf(lag, tip.distance_to(mk.call("debug_tip_global")))
+				dmin = minf(dmin, dd)
+				dmax = maxf(dmax, dd)
+				path += tip.distance_to(prev)
+				prev = tip
+		_say("%s attached=%s tip_to_handslot min=%.4f max=%.4f tip_path=%.2f u node_vs_bone=%.4f" % [spec[0], blade != null, dmin, dmax, path, lag])
+		# The spread is not zero: a figure's bulk and height scale its body unevenly, so a turning blade's length reads
+		# up to 1% longer or shorter. A blade that did not follow would spread by its whole path.
+		if blade == null or dmax - dmin > 0.02 or path < 1.0 or lag > 0.002:
+			_fail("%s does not follow the hand (spread %.4f, path %.2f, node against bone %.4f)" % [spec[0], dmax - dmin, path, lag])
+		mk.free()
 
-	# 7. Skeleton_Blade (KayKit skeleton gear from its own file) on handslot.r of the skeleton warrior.
-	var sb := _make({"style": "skeleton"}, Vector3(-4, 0, 0))
-	sb.play(&"slash", 1, 0.35)
-	var sb_node: Node3D = sb.find_child("Skeleton_Blade", true, false)
-	var sb_spread := [INF, 0.0]
-	var sb_path := 0.0
-	sb.call("debug_sync_attachments")
-	var sb_prev: Vector3 = sb.call("debug_tip_global")
-	for k in 120:
-		sb.call("tick", DT)
-		sb.call("debug_sync_attachments")
-		var tip2: Vector3 = sb_node.to_global((sb_node.get_child(1) as Node3D).position) if sb_node != null else Vector3.ZERO
-		var hand2: Vector3 = sb.to_global(sb.call("debug_bone", "handslot.r"))
-		sb_spread[0] = minf(sb_spread[0], tip2.distance_to(hand2))
-		sb_spread[1] = maxf(sb_spread[1], tip2.distance_to(hand2))
-		sb_path += tip2.distance_to(sb_prev)
-		sb_prev = tip2
-	_say("skeleton_blade attached=%s tip_to_handslot min=%.4f max=%.4f tip_path=%.2f u" % [sb_node != null, sb_spread[0], sb_spread[1], sb_path])
-	if sb_node == null or sb_spread[1] - sb_spread[0] > 0.002 or sb_path < 1.0:
-		_fail("Skeleton_Blade does not follow the hand")
-
-	# 8. The bases agree: knight and skeleton warrior posed from the same clip times put every deform bone
-	# within 1 mm (toe bones and the IK/control helpers excluded: the plan found the toes differ).
-	var kn: FighterVisual = _make({"style": "hero"}, Vector3(0, 0, 10))
-	sb.position = Vector3(0, 0, 10)
-	sb.rotation = Vector3.ZERO
-	var sk: Skeleton3D = kn.find_children("*", "Skeleton3D", true, false)[0]
-	var sk2: Skeleton3D = sb.find_children("*", "Skeleton3D", true, false)[0]
+	# 8. The five bodies agree: one figure on each KayKit body, with its proportions taken off (head, bulk, height, hunch,
+	# arms: debug_plain), posed from the same clip times, puts every deform bone within 1 mm of the knight's (toe bones and
+	# the IK/control helpers excluded: the plan found the toes differ). So one set of clips serves all five.
+	var bodies := [["knight", {"style": "hero"}], ["skeleton_warrior", {"rig": "thrall"}], ["rogue", {"rig": "bandit"}], ["barbarian", {"rig": "brute"}], ["mage", {"rig": "hexer"}]]
+	var figs: Array = []
+	for b in bodies:
+		var f: FighterVisual = _make(b[1], Vector3(0, 0, 10))
+		f.call("debug_plain")
+		figs.append(f)
+	var sk: Skeleton3D = figs[0].find_children("*", "Skeleton3D", true, false)[0]
 	var worst := 0.0
 	var worst_bone := ""
 	var n_bones := 0
 	for clip in [Clips.IDLE, Clips.SLICE, Clips.CHOP, Clips.STAB, Clips.WALK, Clips.DEATH, Clips.HIT_HEAVY]:
 		var len3: float = RigVisual.library().get_animation(clip).length
 		for f in [0.0, 0.3, 0.6, 0.9]:
-			kn.call("debug_pose", clip, len3 * f)
-			sb.call("debug_pose", clip, len3 * f)
-			n_bones = 0
-			for bi in sk.get_bone_count():
-				var bn := sk.get_bone_name(bi)
-				if bn.begins_with("toes") or "IK" in bn or bn.begins_with("control") or sk2.find_bone(bn) < 0:
-					continue
-				n_bones += 1
-				var d3: float = (kn.call("debug_bone", bn) as Vector3).distance_to(sb.call("debug_bone", bn))
-				if d3 > worst:
-					worst = d3
-					worst_bone = "%s %s@%.2f" % [bn, clip, len3 * f]
-	_say("bases_agree knight_vs_skeleton_warrior bones=%d worst=%.5f m (%s)" % [n_bones, worst, worst_bone])
-	if worst > 0.001:
-		_fail("bases disagree by %.4f m at %s" % [worst, worst_bone])
-	sb.free()
-	kn.free()
+			for g in figs:
+				g.call("debug_pose", clip, len3 * f)
+			for fi in range(1, figs.size()):
+				var sk2: Skeleton3D = figs[fi].find_children("*", "Skeleton3D", true, false)[0]
+				var n := 0
+				for bi in sk.get_bone_count():
+					var bn := sk.get_bone_name(bi)
+					if bn.begins_with("toes") or "IK" in bn or bn.begins_with("control") or sk2.find_bone(bn) < 0:
+						continue
+					n += 1
+					var d3: float = (figs[0].call("debug_bone", bn) as Vector3).distance_to(figs[fi].call("debug_bone", bn))
+					if d3 > worst:
+						worst = d3
+						worst_bone = "%s %s %s@%.2f" % [bodies[fi][0], bn, clip, len3 * f]
+				n_bones = n if n_bones == 0 else mini(n_bones, n)
+	_say("bases_agree five_bodies bones=%d worst=%.5f m (%s)" % [n_bones, worst, worst_bone])
+	if worst > 0.001 or n_bones < 20:
+		_fail("bases disagree by %.4f m at %s (%d bones compared)" % [worst, worst_bone, n_bones])
+	for g in figs:
+		g.free()
 
 	_say("dbg8 " + fmt(delta(snap(), base)))
 	# 9. The static caches: rebuilding and creating rigs loads nothing again, and nothing leaks (objects, resources, nodes,
@@ -379,10 +374,10 @@ func run() -> bool:
 	var loads0: int = RigVisual.loads
 	before_rebuilds = snap()
 	for k in 20:
-		rig.configure({"style": "skeleton" if k % 2 else "hero", "shield": true})
-		var tmp := _make({"style": "knight", "shield": true}, Vector3(8, 0, 0))
+		rig.configure({"style": "skeleton", "rig": "thrall"} if k % 2 else {"style": "hero", "rig": "hero", "shield": true})
+		var tmp := _make({"style": "knight", "rig": "keeper", "shield": true}, Vector3(8, 0, 0))
 		tmp.free()
-	rig.configure(cfg)
+	rig.configure({"style": "hero", "rig": "hero", "shield": true})
 	_say("caches loads_before=%d loads_after=%d (20 rebuilds, 20 new rigs)" % [loads0, RigVisual.loads])
 	if RigVisual.loads != loads0:
 		_fail("a rig resource was loaded again (%d -> %d)" % [loads0, RigVisual.loads])
@@ -426,9 +421,9 @@ func leak_after_rebuilds() -> bool:
 	return ok
 
 
-## The Safe path: free every rig and call RigVisual.release() (what quality Safe does), then build one rig, free it and release
+## Free every rig and call RigVisual.release() (what frees the rig's caches), then build one rig, free it and release
 ## again. That whole cycle must leave the counts exactly as it found them (objects, resources, nodes, orphan nodes, texture and
-## video memory): a Safe session holds no rig resource. Against the counts from before the first rig, resources and texture
+## video memory): the caches hold nothing behind. Against the counts from before the first rig, resources and texture
 ## memory must also be back (the objects and nodes of the other fighters in this scene differ, so those are not compared).
 func leak_after_release() -> bool:
 	for v in [rig, ref]:

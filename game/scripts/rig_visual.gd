@@ -1,82 +1,25 @@
 extends FighterVisual
-## A fighter built on KayKit's shared 41-joint skeleton (docs/RIG_PLAN.md, stage R1).
+## A fighter built on KayKit's shared 41-joint skeleton (docs/RIG_PLAN.md, docs/CHAR_PROOF.md): a KayKit body under
+## Ashgrave's own gear, in Cinderlight. Since Build 22 this is every figure of the game in the default look.
 ## Same contract as PlaceholderVisual (fighter_visual.gd): the duel code decides everything and
 ## calls play() with its own durations; this only shows it, landing each key pose when asked.
-## Nothing in the game creates one yet: only the --looktest=rig debug scene does. No class_name:
-## load with preload("res://scripts/rig_visual.gd").
+## No class_name: FighterVisual loads it (the classic look never does).
 ##
-## Shared by every instance: the AnimationLibrary (anims.glb, loaded once), the meshes, the atlas and the
-## shader. Per instance: two small ShaderMaterials made from the shared one (body and gear: tint, flash;
-## weapon: tint, tell). Not instance uniforms: on the web renderer their buffer ran out (4096 slots, the
+## Shared by every instance: the AnimationLibrary (anims.glb, loaded once), the bodies, the gear meshes in use, the
+## atlas and the shader. Per instance: small ShaderMaterials made from the shared one (body and gear; weapon: tell;
+## cloak; spell focus). Not instance uniforms: on the web renderer their buffer ran out (4096 slots, the
 ## rig check hit "Too many instances using shader instance variables"). Also per instance: the skeleton and its
 ## AnimationPlayer, which runs in manual mode and is advanced by tick() from _process.
 ##
-## Rules for the stages that put it in the game (R2 on): create one only when RigVisual.allowed() (quality
-## "models"; Safe has none) and use PlaceholderVisual otherwise; nothing here uses physics (Build 19 stops
-## the physics servers). Meshes, gear, clips, atlas and shader are loaded once per run (static caches).
+## Nothing here uses physics (Build 19 stops the physics servers). The older KayKit-geared look of stages R1 and R2
+## (its shader, its gear table and gear.glb) was dropped with Build 22.
 
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
 const BladeTrail := preload("res://scripts/blade_trail.gd")
 const DIR := "res://assets/rig/"
-const TIP_1H := 1.41  # 1H_Sword: tip along its bone's +Y (mesh AABB end)
-const TIP_SKELETON_BLADE := 1.17  # Skeleton_Blade mesh AABB end (Skeleton_Blade.gltf)
-## Loose gear in gear.glb (tools/pack_characters.py GEAR), hung on a bone at run time.
-const LOOSE := {"Skeleton_Blade": {"bone": "handslot.r", "tip": TIP_SKELETON_BLADE}, "Dagger": {"bone": "handslot.r", "tip": -1.0}}
-
-## Style -> base character and gear. The `gear` key of configure() overrides any of these.
-const LOOKS := {
-	"hero": {"base": "knight", "sword": "1H_Sword", "shield": "Badge_Shield", "helmet": true, "cape": true},
-	"knight": {"base": "knight", "sword": "1H_Sword", "shield": "Rectangle_Shield", "helmet": true, "cape": false},
-	"sentinel": {"base": "knight", "sword": "1H_Sword", "shield": "Rectangle_Shield", "helmet": true, "cape": true},
-	"duelist": {"base": "knight", "sword": "1H_Sword", "shield": "", "helmet": false, "cape": false},
-	"skeleton": {"base": "skeleton_warrior", "sword": "Skeleton_Blade", "shield": "", "helmet": true, "cape": false},
-	"brute": {"base": "skeleton_warrior", "sword": "meshkit", "shield": "", "helmet": true, "cape": false},
-	"boss": {"base": "knight", "sword": "2H_Sword", "shield": "Spike_Shield", "helmet": true, "cape": true},
-}
-const SHIELDS := ["Badge_Shield", "Rectangle_Shield", "Round_Shield", "Spike_Shield"]
-const SWORDS := ["1H_Sword", "2H_Sword"]
-const HELMETS := ["Knight_Helmet", "Skeleton_Warrior_Helmet"]
-## Emission lift: PlaceholderVisual uses 0.5; on the KayKit atlas that washed the steel out to near white
-## (knight on grass 1.76x the ground); 0.32 measured 1.20x. 0.45 keeps some of the steel's blue at 1.5x or more.
-const FACE_SHADE := 0.4  # albedo of the face swatches (their lift is cut too): faces in shadow
-const LIFT := 0.45
 const CHEST_YAW := 20.0
 const HIT_YAW := 16.0
-
-const SHADER := "
-shader_type spatial;
-render_mode cull_disabled;
-uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
-uniform float rim_amount = 0.35;
-uniform float metallic_k = 0.35;
-uniform float lift = 0.5;
-uniform float face_shade = 0.4;
-uniform vec4 tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform vec4 cloth : source_color = vec4(0.15, 0.3, 0.75, 1.0);
-uniform vec4 glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-uniform vec4 flash : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-uniform vec4 tell : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-void fragment() {
-	// The atlas alpha is a class mask per swatch (tools/pack_characters.py): 60 face skin, 120 cloth, 190 keep, 255 metal.
-	vec4 t = texture(atlas, UV);
-	vec3 c = t.rgb;
-	float face = 1.0 - smoothstep(0.30, 0.40, t.a);
-	float clo = smoothstep(0.30, 0.40, t.a) * (1.0 - smoothstep(0.55, 0.65, t.a));
-	float met = smoothstep(0.87, 0.95, t.a);
-	float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-	vec3 alb = mix(c, c * tint.rgb, met);
-	alb = mix(alb, cloth.rgb * clamp(lum / 0.34, 0.4, 1.6), clo);
-	alb *= mix(1.0, face_shade, face);  // faces in shadow (owner decision, 13 Nov)
-	ALBEDO = alb;
-	METALLIC = met * metallic_k;
-	ROUGHNESS = mix(0.85, 0.45, met);
-	// The same lift and rim as PlaceholderVisual (Build 16 lighting: fighters read at 1.5x the ground or more); a face gets little lift.
-	EMISSION = mix(alb, vec3(1.0), 0.3) * lift * mix(1.0, 0.15, face) + flash.rgb + tell.rgb * 2.5 + glow.rgb * met * lum * 0.8;  // rune glow rides the blade's own shading, so steel stays steel
-	RIM = rim_amount;
-	RIM_TINT = 0.3;
-}
-"
 
 ## The Cinderlight fighter shader (docs/ART_BIBLE.md section 4, docs/FIDELITY.md 2.1 item 4): one shader and one atlas for
 ## every skin. The atlas alpha is a class per swatch (tools/pack_characters.py CLASS_CODES): emissive 20, skin 60, cloth 120,
@@ -151,11 +94,14 @@ void fragment() {
 			NORMAL = normalize(abs(det) * NORMAL - bump * grad);
 		}
 	}
+	// A bare face is plain (docs/ART_BIBLE.md section 1): KayKit's brows, mouth and cheeks are shapes in the mesh, so
+	// they showed faintly in the shading. Skin is lit as one plane that faces the viewer, and takes no edge light.
+	NORMAL = normalize(mix(NORMAL, vec3(0.0, 0.0, 1.0), skin * 0.92));
 	ALBEDO = alb;
 	METALLIC = 0.1 + 0.12 * met;
 	ROUGHNESS = 0.85 - 0.13 * pla - 0.05 * mai + 0.1 * clo;
 	EMISSION = alb * lift * (1.0 - 0.85 * skin) + fire.rgb * lum * fire_k * emi + flash.rgb + tell.rgb * 2.5;
-	RIM = rim_amount * (1.0 - emi);
+	RIM = rim_amount * (1.0 - emi) * (1.0 - skin);
 	RIM_TINT = 0.75;
 	if (sil > 0.5) {
 		ALBEDO = vec3(0.0);
@@ -172,15 +118,12 @@ const RELIEF := 0.02  # the relief finish: how hard the grain bends the light
 const DETAIL := "res://assets/textures/packed/detail.png"
 
 static var _lib: AnimationLibrary
-static var _mat: ShaderMaterial
 static var _cinder_mat: ShaderMaterial
 static var _own := {}
 static var _bare_of := {}  # base name -> a figure never in the tree (_bare)
 static var _own_src: Node  # ashgrave.glb, open for the rest of this frame (_own_mesh)
 static var _merged_cache := {}
 static var _detail: Texture2D
-static var _bases := {}
-static var _loose := {}
 static var loads := 0  # resources loaded by the static caches (the rig check proves it stays flat)
 
 @export var has_shield := false
@@ -193,11 +136,10 @@ var manual_clock := false
 var _over := {}
 var _gear := {}
 var _eq := {}
-var _mapped := {}
 var _speed := 0.0  # measured ground speed (u/s) of this node
 var _gp := Vector3.INF
 var _owed := 0.0  # time skipped while hidden or off screen
-## The owner's decision (docs/DECISIONS.md, 13 Nov): KayKit heads at 0.85, faces in shadow.
+## The head bone's scale: rig.json gives it per figure (the heir 0.68).
 var _head_scale := 0.85
 var _rig: Node3D
 var _sk: Skeleton3D
@@ -209,8 +151,6 @@ var _body_mat: ShaderMaterial
 var _weapon_mat: ShaderMaterial
 var _tip: Node3D
 var _head_bone := -1
-## Cinderlight (the Stage 3 proof): set by _build when FighterVisual.proof() holds. See rig_looks.gd cinder().
-var _cinder := false
 var _rig_kind := "hero"
 var _lvl := 0
 var _cloak_mat: ShaderMaterial
@@ -247,20 +187,12 @@ var _trail_time := 0.0
 var _trail_color := Color(1, 0.9, 0.7)
 
 
-## Whether the game may build one (quality "models"); a caller falls back to PlaceholderVisual otherwise.
-static func allowed() -> bool:
-	return Run.quality_allows("models")
-
-
 ## Free the four static caches (clips, meshes, gear, atlas and shader). Call it when quality drops to Safe, once the rigs are
 ## gone (a rig that is still alive keeps what it uses until it is freed): the game then holds no rig resource.
 static func release() -> void:
 	_lib = null
-	_mat = null
 	_cinder_mat = null
 	_detail = null
-	_bases.clear()
-	_loose.clear()
 	_own.clear()
 	_own_close()
 	for k in _bare_of:
@@ -278,20 +210,6 @@ static func library() -> AnimationLibrary:
 		for n in _lib.get_animation_list():
 			_lib.get_animation(n).loop_mode = Animation.LOOP_LINEAR if StringName(n) in Clips.LOOPS else Animation.LOOP_NONE
 	return _lib
-
-
-static func material() -> ShaderMaterial:
-	if _mat == null:
-		var sh := Shader.new()
-		sh.code = SHADER
-		loads += 2
-		_mat = ShaderMaterial.new()
-		_mat.shader = sh
-		_mat.set_shader_parameter("atlas", load(DIR + "atlas.png"))
-		for k in ["flash", "tell"]:
-			_mat.set_shader_parameter(k, Color.BLACK)
-		_mat.set_shader_parameter("tint", Color.WHITE)
-	return _mat
 
 
 ## The Cinderlight material every rig copies. The detail grain is set per rig (Full quality only), not here.
@@ -327,7 +245,9 @@ static func _own_mesh(name_: String) -> Mesh:
 		if _own_src == null:
 			loads += 1
 			_own_src = (load(DIR + OWN_GEAR) as PackedScene).instantiate()
-			(Engine.get_main_loop() as SceneTree).process_frame.connect(_own_close, CONNECT_ONE_SHOT)
+			var pf := (Engine.get_main_loop() as SceneTree).process_frame
+			if not pf.is_connected(_own_close):  # release() may have closed it earlier in this frame
+				pf.connect(_own_close, CONNECT_ONE_SHOT)
 		var mi := _own_src.find_child(name_, true, false) as MeshInstance3D
 		_own[name_] = mi.mesh if mi != null else null
 	return _own[name_]
@@ -337,13 +257,6 @@ static func _own_close() -> void:
 	if _own_src != null:
 		_own_src.free()
 		_own_src = null
-
-
-static func _base(name_: String) -> PackedScene:
-	if not _bases.has(name_):
-		loads += 1
-		_bases[name_] = load(DIR + name_ + ".glb")
-	return _bases[name_]
 
 
 ## A base with KayKit's own swords, shields, helmet and cape taken off, kept as a figure to copy and not as the file's
@@ -362,16 +275,6 @@ static func _bare(name_: String) -> Node:
 				c.free()
 		_bare_of[name_] = rig
 	return _bare_of[name_]
-
-
-static func _loose_mesh(name_: String) -> Mesh:
-	if _loose.is_empty():
-		loads += 1
-		var g: Node = (load(DIR + "gear.glb") as PackedScene).instantiate()
-		for mi in g.find_children("*", "MeshInstance3D"):
-			_loose[str(mi.name)] = (mi as MeshInstance3D).mesh
-		g.free()
-	return _loose.get(name_)
 
 
 func _ready() -> void:
@@ -393,18 +296,6 @@ func configure(cfg: Dictionary) -> void:
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)
 	if is_inside_tree():
 		_build()
-
-
-func _look() -> Dictionary:
-	var look: Dictionary = (LOOKS.get(style, LOOKS.hero) as Dictionary).duplicate()
-	if style == "hero":
-		# The hero follows what is equipped (rig_looks.gd); other styles keep the LOOKS table until R4.
-		_mapped = RigLooks.map({"over": _over, "eq": _eq, "body": body_color, "accent": accent_color}, has_shield)
-		look.merge(_mapped, true)
-	look.merge(_gear, true)
-	if style != "hero" and not has_shield and not _gear.has("shield"):
-		look.shield = ""
-	return look
 
 
 func _notification(what: int) -> void:
@@ -437,82 +328,7 @@ func _build() -> void:
 	_cloak_mat = null
 	_focus_mat = null
 	_odd = int(get_instance_id() % 2)
-	_cinder = FighterVisual.proof()
-	if _cinder:
-		_build_cinder()
-		return
-	var look := _look()
-	_rig = _base(look.base).instantiate()
-	_rig.rotation.y = PI  # glTF faces +Z; fighters face -Z
-	add_child(_rig)
-	_sk = _rig.find_children("*", "Skeleton3D")[0]
-	var rig_node := _sk.get_parent()
-	for c in rig_node.get_children():
-		if c != _sk and c.get_child_count() == 0 and not (c is MeshInstance3D):
-			c.free()  # the body parts the pack tool merged leave empty nodes
-	_body_mat = material().duplicate() as ShaderMaterial  # shares the shader and the atlas
-	_weapon_mat = material().duplicate() as ShaderMaterial
-	var mat := _body_mat
-	for n in _sk.get_children():
-		if n is MeshInstance3D:
-			var mi := n as MeshInstance3D
-			mi.material_override = mat
-			_skinned.append(mi)
-		elif n is BoneAttachment3D:
-			var att := n as BoneAttachment3D
-			var mi2 := att.get_child(0) as MeshInstance3D
-			var keep := false
-			if att.name in SWORDS:
-				keep = look.sword == att.name
-			elif att.name in SHIELDS:
-				keep = look.shield == att.name
-			elif att.name in HELMETS:
-				keep = look.helmet is bool and look.helmet or str(look.helmet) == att.name
-			elif att.name == "Knight_Cape":
-				keep = look.cape
-			if not keep:
-				att.free()
-				continue
-			mi2.material_override = mat
-			mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if att.name == "Knight_Cape" else mi2.cast_shadow
-			_rigid.append(mi2)
-			if att.name in SHIELDS and look.get("shield_scale", 1.0) != 1.0:
-				mi2.scale *= float(look.shield_scale)
-			if att.name in SWORDS:
-				mi2.material_override = _weapon_mat
-				_weapon = mi2
-				_tip = Node3D.new()
-				_tip.position = mi2.transform * Vector3(0, TIP_1H * (1.25 if att.name == "2H_Sword" else 1.0), 0)
-				att.add_child(_tip)
-	if look.sword == "meshkit":
-		_attach_blade(1.2, 0.1)
-	elif LOOSE.has(look.sword):
-		_attach_loose(look.sword, _weapon_mat)
-	_head_bone = _sk.find_bone("head")
-	_chest_bone = _sk.find_bone("chest")
-	_hand_bone = _sk.find_bone("hand.r")
-	_extras(look)
-	# Colours: a mapped (hero) look brings its own steel tint, accent and weapon tint; other styles get the old hue steer.
-	var tint: Color = look.get("metal", Color.WHITE)
-	if not look.has("metal"):
-		var bc := body_color.lightened(0.25)
-		tint = Color.WHITE.lerp(bc / maxf(maxf(bc.r, bc.g), maxf(bc.b, 0.01)), 0.5)
-	var rim: float = PlaceholderVisual.RIM_HERO if style == "hero" else (PlaceholderVisual.RIM_ENEMY if absf(scale.y) >= PlaceholderVisual.ENEMY_MIN_SCALE else PlaceholderVisual.RIM_OTHER)
-	for m in [_body_mat, _weapon_mat]:
-		m.set_shader_parameter("rim_amount", rim)
-		m.set_shader_parameter("metallic_k", PlaceholderVisual.METAL_METALLIC)
-		m.set_shader_parameter("lift", LIFT)
-		m.set_shader_parameter("face_shade", _face_shade())
-		m.set_shader_parameter("cloth", look.get("cloth", accent_color))
-	_body_mat.set_shader_parameter("tint", tint)
-	_weapon_mat.set_shader_parameter("tint", look.get("weapon_tint", tint))
-	_weapon_mat.set_shader_parameter("glow", look.get("glow", Color.BLACK))
-	_rig.scale = Vector3(float(look.get("bulk", 1.0)), 1.0, float(look.get("bulk", 1.0)))
-	_hunch = 0.0
-	_arm = 1.0
-	_clash = 1.4
-	_idle = Clips.IDLE
-	_start_player()
+	_build_cinder()
 
 
 func _start_player() -> void:
@@ -727,144 +543,12 @@ func get_clash_point() -> Vector3:
 	return global_position + Vector3(0, _clash * scale.y, 0)
 
 
-## The hero's gear KayKit has no (or no packed) mesh for, and the back and belt items: built here from MeshKit and the
-## gear.glb meshes, hung on bone attachments (head, chest, hips) so they follow the animation. Offsets are in the bone's frame.
-func _extras(look: Dictionary) -> void:
-	var steel := StandardMaterial3D.new()  # code-built steel: the same family as PlaceholderVisual's metal
-	steel.albedo_color = (look.get("metal", Color.WHITE) as Color) * Color(0.62, 0.65, 0.72)
-	steel.metallic = PlaceholderVisual.METAL_METALLIC
-	steel.roughness = 0.45
-	steel.cull_mode = BaseMaterial3D.CULL_DISABLED
-	steel.rim_enabled = true
-	steel.rim = 0.9
-	steel.emission_enabled = true
-	steel.emission = steel.albedo_color * 0.4
-	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = (look.get("cloth", accent_color) as Color).darkened(0.2)
-	cloth.roughness = 0.9
-	cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-	cloth.emission_enabled = true
-	cloth.emission = cloth.albedo_color * 0.3
-	# The great helm and the hood use KayKit's helmet for now (the code-built shapes were closed capsules; a later stage models
-	# them). The fin crests that helmet.
-	if look.get("fin", false):
-		var h := _on_bone("head", "Fin")
-		_mesh_on(h, MeshKit.lathe([[0.0, 0.0], [0.05, 0.03], [0.16, 0.16], [0.1, 0.3], [0.0, 0.36]], 10, 0.14, 1.3), Vector3(0, 1.2, 0.1), steel, 1.7)
-	if look.get("spikes", false):
-		var dark := StandardMaterial3D.new()
-		dark.albedo_color = Color(0.12, 0.12, 0.14)
-		dark.metallic = 0.3
-		dark.roughness = 0.6
-		for side in ["l", "r"]:
-			var a := _on_bone("upperarm." + side, "Spikes" + side)
-			var sg := 1.0 if side == "l" else -1.0
-			for k in 3:
-				var dir := Vector3(sg * 0.5, 0.85, (k - 1) * 0.5).normalized()
-				_mesh_on(a, MeshKit.horn(Vector3.ZERO, dir * 0.3, Vector3.ZERO, 0.05), Vector3(0, 0.12, (k - 1) * 0.1), dark, 1.6)
-	if look.get("back_blade", false):
-		var a2 := _on_bone("chest", "BackBlade")
-		var m := MeshInstance3D.new()
-		m.mesh = _loose_mesh("Dagger")
-		m.material_override = _weapon_mat
-		m.transform = Transform3D(Basis.from_euler(Vector3(0, 0, deg_to_rad(-30))) * Basis(Vector3.UP, PI), Vector3(0.15, 0.05, -0.5))
-		a2.add_child(m)
-		_rigid.append(m)
-	if look.get("back_crossbow", false):
-		var a3 := _on_bone("chest", "BackCrossbow")
-		var m2 := MeshInstance3D.new()
-		m2.mesh = _loose_mesh("Crossbow")
-		m2.material_override = _body_mat
-		m2.transform = Transform3D(Basis.from_euler(Vector3(deg_to_rad(90), 0, deg_to_rad(20))) * 0.7, Vector3(-0.05, 0.1, -0.55))
-		a3.add_child(m2)
-		_rigid.append(m2)
-	if look.get("knife_belt", false):
-		var a4 := _on_bone("hips", "KnifeBelt")
-		for k in 3:
-			_mesh_on(a4, MeshKit.blade(0.2, 0.035, 0.012, 0.07), Vector3(-0.2 + k * 0.2, -0.1, 0.45), steel, 2.0)
-	var focus: Color = look.get("focus", Color.BLACK)
-	if focus != Color.BLACK:
-		var a5 := _on_bone("hips", "SpellOrb")
-		var fm := StandardMaterial3D.new()
-		fm.albedo_color = Color.BLACK
-		fm.emission_enabled = true
-		fm.emission = focus
-		fm.emission_energy_multiplier = 4.0
-		var sph := SphereMesh.new()
-		sph.radius = 0.07
-		sph.height = 0.14
-		_mesh_on(a5, sph, Vector3(0.55, 0.0, 0.1), fm, 2.2)
-
-
-## FACE_SHADE, or the debug `--faceshade=N` (tools/r2_shots.js head-dark: the owner compares a darker face).
-static func _face_shade() -> float:
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--faceshade="):
-			return float(a.trim_prefix("--faceshade="))
-	return FACE_SHADE
-
-
 func _on_bone(bone: String, name_: String) -> BoneAttachment3D:
 	var att := BoneAttachment3D.new()
 	att.name = name_
 	att.bone_name = bone
 	_sk.add_child(att)
 	return att
-
-
-func _mesh_on(att: Node3D, mesh: Mesh, pos: Vector3, mat: Material, k: float) -> void:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.scale = Vector3.ONE * k
-	mi.material_override = mat
-	att.add_child(mi)
-	_rigid.append(mi)
-
-
-## Gear from gear.glb on its bone, placed as KayKit places 1H_Sword on handslot.r (0.033 up, turned 180 degrees).
-func _attach_loose(name_: String, mat: Material) -> void:
-	var spec: Dictionary = LOOSE[name_]
-	var att := BoneAttachment3D.new()
-	att.name = name_
-	att.bone_name = spec.bone
-	_sk.add_child(att)
-	var mi := MeshInstance3D.new()
-	mi.mesh = _loose_mesh(name_)
-	mi.material_override = mat
-	mi.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0333, 0))
-	att.add_child(mi)
-	_rigid.append(mi)
-	_weapon = mi
-	_tip = Node3D.new()
-	var tip_y: float = spec.tip if spec.tip > 0.0 else mi.mesh.get_aabb().end.y
-	_tip.position = mi.transform * Vector3(0, tip_y, 0)
-	att.add_child(_tip)
-
-
-## A non-KayKit weapon on the right-hand slot: a MeshKit blade on handslot.r (the bone 1H_Sword hangs from).
-func _attach_blade(length: float, width: float) -> void:
-	var att := BoneAttachment3D.new()
-	att.name = "MeshKitBlade"
-	att.bone_name = "handslot.r"
-	_sk.add_child(att)
-	var bm := StandardMaterial3D.new()
-	bm.albedo_color = Color(0.82, 0.84, 0.88)
-	bm.metallic = 0.85
-	bm.roughness = 0.25
-	bm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var blade := MeshInstance3D.new()
-	blade.mesh = MeshKit.blade(length, width, 0.03 + width * 0.12, width * 2.2)
-	blade.material_override = bm
-	blade.position = Vector3(0, 0.12, 0)
-	att.add_child(blade)
-	var grip := MeshInstance3D.new()
-	grip.mesh = MeshKit.lathe([[0.0, -0.17], [0.022, -0.16], [0.027, -0.02], [0.022, 0.1], [0.0, 0.11]], 8)
-	grip.material_override = bm
-	att.add_child(grip)
-	_weapon = blade
-	_tip = Node3D.new()
-	_tip.position = Vector3(0, 0.12 + length, 0)
-	att.add_child(_tip)
 
 
 func _build_trail() -> void:
@@ -881,7 +565,7 @@ func _process(delta: float) -> void:
 		_owed = minf(_owed + delta, 0.5)
 		_gp = Vector3.INF
 		return
-	if _cinder and not _lod(delta):
+	if not _lod(delta):
 		return
 	tick(delta + _owed)
 	_owed = 0.0
@@ -1035,7 +719,9 @@ func _track_speed(dt: float) -> void:
 func _locomotion() -> void:
 	var moving := _walk > 0.05 and _action == &"idle"
 	var v := _speed if _speed > 0.3 else _walk * _pace * Clips.WALK_REF
-	var vs := v / maxf(absf(scale.y), 0.1)  # in this rig's own units
+	# In this rig's own units. A figure's bulk also scales its stride (the body is scaled along its facing too), so a
+	# broad figure takes fewer steps for the same ground: without it the heir's feet slid 20% (the rig check's gait rows).
+	var vs := v / maxf(absf(scale.y) * (absf(_rig.scale.z) if _rig != null else 1.0), 0.1)
 	var want: StringName = &""
 	if moving:
 		want = Clips.RUN if vs >= Clips.RUN_AT * (0.85 if _loco == Clips.RUN else 1.0) else Clips.WALK
@@ -1286,6 +972,20 @@ func debug_tip_global() -> Vector3:
 	var att := _tip.get_parent() as BoneAttachment3D
 	var i := _sk.find_bone(att.bone_name)
 	return _sk.global_transform * _sk.get_bone_global_pose(i) * _tip.position
+
+
+## Debug (the rig check's bases_agree): this figure with its proportions taken off, so two bodies can be compared bone for bone.
+func debug_plain() -> void:
+	_undo_offsets()
+	_head_scale = 1.0
+	_hunch = 0.0
+	_arm = 1.0
+	_rig.scale = Vector3.ONE
+	if _head_bone >= 0:
+		_sk.set_bone_pose_scale(_head_bone, Vector3.ONE)
+	for b in _arm_bones:
+		if b >= 0:
+			_sk.set_bone_pose_scale(b, Vector3.ONE)
 
 
 ## Move the bone attachments now (they follow the skeleton once per frame on their own).

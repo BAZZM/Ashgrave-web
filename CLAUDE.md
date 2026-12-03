@@ -19,6 +19,13 @@ where work is integrated, and that file says who owns which files.
   - `game/project.godot` — project settings and the `Online` autoload.
   - `game/scenes/*.tscn.remap`, `game/.godot/` — scenes, sounds and the font in
     Godot's already-imported binary form. Treat these as fixed assets.
+  - `game/assets/rig/`, `game/data/rig.json`, `game/scripts/rig_*.gd` — the
+    characters (KayKit bodies under Ashgrave's own gear; `docs/CHAR_PROOF.md`).
+    Since Build 22 they and the Cinderlight look (`docs/ART_BIBLE.md`) are the
+    default. `?look=classic` on the page URL (`--look=classic` as a game
+    argument) gives the look and figures before Build 22; it is kept for one
+    release as a fallback. Delete it, with `placeholder_visual.gd`'s share of
+    the game, in the release after Build 22 if the owner agrees.
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
   `.wasm` only so the host serves it. Generated; never edit by hand.
 - `e452-part0.wasm`–`e452-part2.wasm`, `engine452.js`, `engine452.audio*.js` —
@@ -27,9 +34,6 @@ where work is integrated, and that file says who owns which files.
   `game_<hash>.wasm`. The engine's file names carry its version so a browser
   never mixes a cached old engine file with new ones; give the next engine new
   names the same way.
-- `part0.wasm`–`part2.wasm`, `index.js`, `index.audio*.js` — the old 4.4.1
-  engine, kept for one release only so a page cached from Build 20 still loads.
-  Delete them in the release after Build 21.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.

@@ -71,8 +71,8 @@ in `slots` order: what wearing anything in that slot shows (`hero_look.slots`), 
 
 ## The rigged figures (`rig.json`, lane I1)
 
-Read only when the proof is on (`--rig` with `--look=a`, or `?rig=1&look=a`, on a `--rig` pack); the release pack
-does not hold the file, and `FighterVisual.proof()` is false without it.
+Since Build 22 the release pack holds it and it is read in the default look; the classic look
+(`?look=classic`) never reads it.
 
 A figure's row: `base` (one of `bases`), `own_head` (false hides the kit head under a closed helm), `head`, `bulk`,
 `tall` (scales against the kit body), `hunch` (degrees), `arm` (reach, for the trail), `clash` (the hit sound's

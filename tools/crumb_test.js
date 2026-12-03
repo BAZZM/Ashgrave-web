@@ -84,7 +84,7 @@ async function openPage(ctx, base, viewport, extra = [], opts = {}) {
     if (/SCRIPT ERROR|Parse Error/.test(t)) errors.push(t.slice(0, 300));
   });
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 300)));
-  if (opts.hang) await page.route('**/part2.wasm', () => {});
+  if (opts.hang) await page.route('**/*part2.wasm', () => {});
   if (opts.hidden) await page.addInitScript(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); });
   await page.setViewportSize(viewport);
   const q = new URLSearchParams({ relay: 'ws://127.0.0.1:1' });

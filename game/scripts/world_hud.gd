@@ -444,7 +444,7 @@ func _press_screen(pos: Vector2) -> void:
 		return
 	if screen == "shop" and _sell_rect().has_point(pos):
 		sell_mode = not sell_mode
-		_say("Tap gear you own to sell it." if sell_mode else "Buying and equipping.")
+		_say(Look.tap("Tap gear you own to sell it.") if sell_mode else "Buying and equipping.")
 		return
 	var tabs := _tabs()
 	for i in tabs.size():
@@ -904,7 +904,7 @@ func _draw_skills(s: Vector2) -> void:
 	_text("SKILLS", p.position + Vector2(28, 60), 38, GOLD, false)
 	_box(_perk_button(), Run.perk_points() > 0)
 	_text("PERKS (%d to spend)" % Run.perk_points(), _perk_button().get_center() + Vector2(0, 7), 18, Color.WHITE)
-	_text("Combat %d     Total level %d     Tap to close" % [Run.combat_level(), Run.total_level()], Vector2(p.end.x - 300, p.position.y + 54), 20, Color(1, 1, 1, 0.75))
+	_text(Look.tap("Combat %d     Total level %d     Tap to close") % [Run.combat_level(), Run.total_level()], Vector2(p.end.x - 300, p.position.y + 54), 20, Color(1, 1, 1, 0.75))
 	var ids: Array = Craft.SKILLS.keys()
 	var w := (p.size.x - 60.0) / 5.0 - 10.0
 	for i in ids.size():
@@ -945,7 +945,7 @@ func _draw_talk(s: Vector2) -> void:
 		_box(cr, true)
 		_text(choices[i][0], cr.get_center() + Vector2(0, 7), 19, Color.WHITE, true, cr.size.x - 24)
 	if choices.is_empty():
-		_text("Tap to continue" if not last else "Tap to close", Vector2(p.end.x - 110, p.end.y - 16), 15, Color(1, 1, 1, 0.5 + 0.3 * sin(_clock * 4.0)))
+		_text(Look.tap("Tap to continue" if not last else "Tap to close"), Vector2(p.end.x - 110, p.end.y - 16), 15, Color(1, 1, 1, 0.5 + 0.3 * sin(_clock * 4.0)))
 
 
 ## Width of the dialogue text: the whole box, or the left part when choices stand on the right.
@@ -1137,7 +1137,7 @@ func _draw_players(s: Vector2) -> void:
 	_text("ONLINE: ON" if Online.enabled else "ONLINE: OFF", _toggle_rect().get_center() + Vector2(0, 7), 17, Color.WHITE)
 	var status := "Not connected."
 	if Online.connected:
-		status = "You are %s.  Record %d wins, %d losses.  Walk up to a player and tap DUEL. In the Ashlands anyone may attack, and the loser pays." % [Online.my_name, Run.data.pvp_w, Run.data.pvp_l]
+		status = Look.tap("You are %s.  Record %d wins, %d losses.  Walk up to a player and tap DUEL. In the Ashlands anyone may attack, and the loser pays.") % [Online.my_name, Run.data.pvp_w, Run.data.pvp_l]
 	elif Online.enabled:
 		status = "Joining the shared world through %s ... If this never connects, your network may be blocking the relay." % Online.relay.get_slice("/", 2)
 	var y := p.position.y + 104.0
@@ -1160,7 +1160,7 @@ func _draw_players(s: Vector2) -> void:
 			where = "%s, %d m away%s" % [Land.BIOMES[Land.biome(float(q.x), float(q.z))].name, int(Vector2(float(q.x) - world.hero_pos.x, float(q.z) - world.hero_pos.z).length()),
 				", fighting" if q.get("d", false) else ""]
 		_text(where, r.position + Vector2(590, 33), 18, Color(1, 1, 1, 0.8), false, r.size.x - 610)
-	_text("Shared through a public relay: names and positions are visible to anyone on it.  Tap outside the buttons to close.", Vector2(p.get_center().x, p.end.y - 18), 15, Color(1, 1, 1, 0.55), true, p.size.x - 60)
+	_text(Look.tap("Shared through a public relay: names and positions are visible to anyone on it.  Tap outside the buttons to close."), Vector2(p.get_center().x, p.end.y - 18), 15, Color(1, 1, 1, 0.55), true, p.size.x - 60)
 
 
 func _draw_perks(s: Vector2) -> void:
@@ -1180,8 +1180,8 @@ func _draw_perks(s: Vector2) -> void:
 		_box(r, have)
 		_text(info.name, Vector2(r.get_center().x, r.position.y + 40), 24, GOLD if have else Color(1, 1, 1, 0.9 if open_now else 0.4))
 		_text(info.desc, Vector2(r.get_center().x, r.position.y + 74), 17, Color(1, 1, 1, 0.8 if open_now else 0.35), true, r.size.x - 20)
-		_text("LEARNED" if have else ("TAP TO LEARN" if open_now else "LOCKED"), Vector2(r.get_center().x, r.position.y + 110), 15, Color(0.5, 1.0, 0.6) if have else Color(1, 1, 1, 0.6))
-	_text(_note if _note_age < 2.5 else "Tap outside a perk to close", Vector2(p.get_center().x, p.end.y - 18), 17, Color(1, 1, 1, 0.85))
+		_text("LEARNED" if have else (Look.tap("TAP TO LEARN") if open_now else "LOCKED"), Vector2(r.get_center().x, r.position.y + 110), 15, Color(0.5, 1.0, 0.6) if have else Color(1, 1, 1, 0.6))
+	_text(_note if _note_age < 2.5 else Look.tap("Tap outside a perk to close"), Vector2(p.get_center().x, p.end.y - 18), 17, Color(1, 1, 1, 0.85))
 
 
 func _draw_list(s: Vector2) -> void:
@@ -1215,7 +1215,7 @@ func _draw_list(s: Vector2) -> void:
 			_box(r)
 			var info: Dictionary = Craft.MATS[row]
 			_text("%s  x%d" % [info.name, Run.mat(row)], r.position + Vector2(14, 34), 20, GOLD, false, r.size.x - 28)
-			_text("Tap to sell up to 5 at %d gold each" % info.price, r.position + Vector2(14, 64), 14, Color(1, 1, 1, 0.75), false, r.size.x - 28)
+			_text(Look.tap("Tap to sell up to 5 at %d gold each") % info.price, r.position + Vector2(14, 64), 14, Color(1, 1, 1, 0.75), false, r.size.x - 28)
 	var foot := "%d gold" % Run.data.gold
 	if crafting:
 		foot = "Tools: %s axe, %s pick.   Arrows %d.   Flasks %d." % [Craft.TOOL_NAMES[int(Run.data.tools.axe)], Craft.TOOL_NAMES[int(Run.data.tools.pick)], Run.mat("arrow"), Run.data.potions]
@@ -1280,7 +1280,7 @@ func _draw_land_map(s: Vector2) -> void:
 	var p := _panel()
 	_box(p)
 	_text("THE LAND", p.position + Vector2(28, 60), 38, GOLD, false)
-	_text("Tap a place to travel. Tap elsewhere to close.", Vector2((p.position.x + 250 + p.end.x - 470) * 0.5, p.position.y + 54), 18, Color(1, 1, 1, 0.6), true, p.end.x - 470 - p.position.x - 260)
+	_text(Look.tap("Tap a place to travel. Tap elsewhere to close."), Vector2((p.position.x + 250 + p.end.x - 470) * 0.5, p.position.y + 54), 18, Color(1, 1, 1, 0.6), true, p.end.x - 470 - p.position.x - 260)
 	_draw_unstuck()
 	var tex: ImageTexture = Overworld.build_map()
 	var xf := _map_xform()
@@ -1313,7 +1313,7 @@ func _draw_map(s: Vector2) -> void:
 	var p := _panel()
 	_box(p)
 	_text("THE TOWER", p.position + Vector2(28, 60), 38, GOLD, false)
-	_text("Tap to close", Vector2(p.end.x - 530, p.position.y + 54), 18, Color(1, 1, 1, 0.6))
+	_text(Look.tap("Tap to close"), Vector2(p.end.x - 530, p.position.y + 54), 18, Color(1, 1, 1, 0.6))
 	_draw_unstuck()
 
 	for t in range(1, Run.FLOORS + 1):

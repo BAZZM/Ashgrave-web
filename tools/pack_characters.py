@@ -419,8 +419,8 @@ def main() -> int:
         print("%-22s %8d B  %d meshes, no clips, no image  (raw %d B)" % (name + ".glb", (out / (name + ".glb")).stat().st_size, n, (src / f).stat().st_size))
     n = pack_anims(src / ANIM_SOURCE, out / "anims.glb")
     print("%-22s %8d B  %d clips" % ("anims.glb", (out / "anims.glb").stat().st_size, n))
-    n = pack_gear(src, out / "gear.glb")
-    print("%-22s %8d B  %d meshes" % ("gear.glb", (out / "gear.glb").stat().st_size, n))
+    # gear.glb (GEAR: KayKit's Skeleton_Blade, Dagger and Crossbow) was worn only by the R1/R2 rig look, dropped with
+    # Build 22: it is no longer written (pack_gear is kept for whoever needs a loose KayKit piece again).
     pack_atlas(src, out / "atlas.png", args.slot)
     print("%-22s %8d B  %dx%d" % ("atlas.png", (out / "atlas.png").stat().st_size, args.slot * 2, args.slot * 2))
     return 0

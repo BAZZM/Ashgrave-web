@@ -296,11 +296,11 @@ stops goes over a limit. The limits live in one table, `BUDGET` in `tools/check.
 the page fetches is read from the repo and compressed with gzip level 6 each, which is what the Pages host serves. The
 pack is the one `index.html` names, so build first.
 
-| What | Now | Limit | Margin |
+| What | Now (Build 22 candidate) | Limit | Margin |
 |---|---|---|---|
-| the pack `game_<hash>.wasm` | 3.18 MB | 3.40 MB | 0.22 MB: room for scripts and small textures, not for a set of character models |
-| the engine `part0-2.wasm` | 8.94 MB | 9.00 MB | none meant: it only changes with an engine upgrade |
-| every file | 12.22 MB | 12.50 MB | the two above plus 0.10 MB of page, loader, splash and worklets |
+| the pack `game_<hash>.wasm` | 4.64 MB | 4.85 MB | 0.21 MB, as before: room for scripts and small textures, not for another set of models |
+| the engine `e452-part0-2.wasm` | 8.94 MB | 9.00 MB | none meant: it only changes with an engine upgrade |
+| every file | 13.68 MB | 13.95 MB | the two above plus 0.10 MB of page, loader, splash and worklets |
 
 **Memory and draw calls.** The survey bot (`--soak=survey`, the tool behind `docs/audit/PERF.md` section 3) stops at the
 title, in Hearthvale, in each of the six land biomes, 6 game seconds into a wild duel in the Meadows, in the tower at
@@ -311,17 +311,21 @@ the bytes malloc has in use inside the wasm memory (`mused`, read as `perf-soak`
 
 | Stop | Full 817x645: now | limit | Safe 844x390@2: now | limit |
 |---|---|---|---|---|
-| title | 61.4, 19.5, 342 | 66, 21.5, 430 | 61.2, 13.5, 216 | 66, 15.5, 270 |
-| land-village | 66.6, 21.7, 424 | 71, 24, 530 | 66.5, 15.8, 339 | 71, 18, 430 |
-| land-meadow | 67.7, 21.4, 196 | 72, 23.5, 250 | 67.5, 15.7, 244 | 72, 18, 310 |
-| land-forest | 65.3, 21.0, 236 | 70, 23, 300 | 65.1, 15.4, 207 | 70, 17.5, 260 |
-| land-marsh | 65.5, 21.0, 397 | 70, 23, 500 | 65.3, 15.4, 243 | 70, 17.5, 310 |
-| land-quarry | 66.1, 21.6, 329 | 71, 23.5, 410 | 65.9, 15.5, 237 | 70, 17.5, 300 |
-| land-ruins | 71.4, 25.8, 232 | 77, 29, 290 | 72.3, 19.5, 148 | 78, 22.5, 190 |
-| land-ashlands | 71.5, 25.4, 148 | 77, 28.5, 190 | 71.0, 19.6, 108 | 76, 23, 140 |
-| duel-solo | 74.5, 25.7, 560 | 79, 28, 700 | 73.8, 19.8, 498 | 78, 22, 630 |
-| tower | 55.5, 15.7, 576 | 60, 18, 720 | 55.3, 10.0, 289 | 60, 12, 370 |
-| duel-pack | 62.8, 20.5, 325 | 67, 22.5, 410 | 61.5, 14.4, 292 | 66, 16.5, 370 |
+| title | 63.5, 21.8, 149 | 68, 24, 190 | 62.9, 15.3, 124 | 67, 17.5, 160 |
+| land-village | 69.6, 25.1, 187 | 74, 27.5, 240 | 68.1, 18.8, 187 | 73, 21, 240 |
+| land-meadow | 70.1, 25.1, 132 | 75, 27.5, 170 | 68.6, 19.0, 150 | 73, 21, 190 |
+| land-forest | 68.5, 23.5, 115 | 73, 25.5, 150 | 67.0, 17.6, 94 | 71, 20, 120 |
+| land-marsh | 68.6, 23.7, 155 | 73, 26, 200 | 67.2, 17.8, 132 | 72, 20, 170 |
+| land-quarry | 69.0, 24.0, 168 | 73, 26, 210 | 67.6, 17.6, 181 | 72, 20, 230 |
+| land-ruins | 74.7, 27.1, 104 | 80, 30.5, 130 | 74.6, 22.2, 89 | 80, 25.5, 120 |
+| land-ashlands | 74.5, 26.2, 88 | 80, 29.5, 110 | 73.8, 21.7, 84 | 79, 25, 110 |
+| duel-solo | 76.4, 27.6, 283 | 81, 30, 360 | 75.8, 23.0, 249 | 80, 25, 320 |
+| tower | 60.3, 18.6, 170 | 65, 21, 220 | 57.8, 12.2, 105 | 62, 14.5, 140 |
+| duel-pack | 67.5, 23.0, 215 | 72, 25, 270 | 64.8, 17.2, 169 | 69, 19.5, 220 |
+
+"Now" is the Build 22 candidate (Cinderlight and the rigged characters as the default; see "Build 22" below): the
+highest of three runs of this scenario on that build, 3 Dec 2026. The paragraph that follows describes how the
+Build 21 figures were read, and is kept for the spreads it records.
 
 "Now", since the move to Godot 4.5.2 (see "Godot 4.5.2" below): malloc in use is the highest of three runs of this
 scenario on 4.5.2. Video is the 4.5.2 reading where it rose above the 4.4.1 one (the tower at both sizes, the Full
@@ -341,9 +345,9 @@ failure is a real change: 4 MB of malloc is about what a wild duel adds to the l
 one 817x645 render target, or a 512 px texture with mipmaps and a half.
 
 Also checked: **the wasm memory size never passes 96 MB** in either run. It is 95.8 MB today (one 16 MB step above
-the 80 MB of a plain title), with 74.5 MB in use at the highest stop on Godot 4.5.2 (67 MB on 4.4.1), so the next
-step, to 112 MB, fails the build, and it is nearer than it was: about 21 MB of the memory is free at the worst stop
-where 29 MB was.
+the 80 MB of a plain title), with 76.4 MB in use at the highest stop of the Build 22 candidate (one run of an
+earlier pack read 79.8; 74.5 on Build 21, 67 MB on Godot 4.4.1), so the next step, to 112 MB, fails the build, and it
+is nearer than it was: 16 to 19 MB of the memory is free at the worst stop where 21 MB was on Build 21.
 The engine never gives a step back, which is why this one has no margin.
 
 A stop can be lost when a foe catches the bot there (in `PERF.md` the Ashlands were lost at one size). Up to two
@@ -377,6 +381,46 @@ identical). Three runs of `BUDGET_PRINT=1 node tools/check.js budget` on 4.5.2, 
 - **Draw calls: unchanged.** The readings are the same within the run-to-run spread.
 - **Memory size: still 96 MB**, and still 95.8 MB in all six runs, but with less to spare (above).
 
+### Build 22 (lane J1, 3 Dec 2026): which limits moved and why
+
+Cinderlight (`docs/ART_BIBLE.md`) and the rigged characters (`docs/CHAR_PROOF.md`) became the default look, so the
+survey now measures a different game. Every limit was set again by the unchanged rule from the highest of three runs
+of `BUDGET_PRINT=1 node tools/check.js budget` on the candidate; the tables above hold the readings and the limits.
+Against the Build 21 readings (the tables as they stood before this section):
+
+- **Draw calls: every limit lowered, to between 31% and 79% of what it was.** A rig is at most eight draws where a
+  code-built figure was about forty. Readings: title 342 to 149 at Full and 216 to 124 at Safe, Hearthvale 424 to
+  187 and 339 to 187, the wild duel 560 to 283 and 498 to 249, the tower 576 to 170 and 289 to 105, the pack duel 325
+  to 215 and 292 to 169. The three stops Cinderlight took over their draw limits while the figures were code-built
+  (`docs/ART_BIBLE.md` section 11: the title, and both duels at Full) are now at 35 to 52% of those old limits.
+- **Video memory: every limit raised, by 1 to 4 MB at Full and by 2 to 3 MB at Safe.** Readings rose by 1.9 to
+  3.7 MB at Full (the Old Ruins and the Ashlands, which spread, 0.8 to 1.3) and by 1.8 to 3.3 MB at Safe. Most of
+  it is the five KayKit bodies' vertex buffers (about 0.45 MB a body: every land stop holds all five, the tower
+  two or three) and each skinned figure's own copy of its vertices; 0.2 to 0.9 MB is the look itself (ash, the
+  column, sky and edge shaders); the atlas is 0.25 MB and the grain 0.33 MB (Full only). The same build with the
+  code-built figures (`AG_RIG=0`, one run) reads 1.6 to 2.9 MB lower at Safe at the stops that do not spread, and
+  2.0 to 3.3 MB lower at Full: inside the gates the owner accepted with the proof (`docs/FIDELITY.md` 1.6: +3 MB
+  Safe, +8 MB Full), by 0.1 MB at the Safe meadow.
+- **malloc in use: every limit raised, by 1 to 5 MB** (Safe: +1 to +3; Full: +2 to +3, the tower and the pack duel
+  +5). Readings rose by 1.1 to 3.3 MB at Safe and by 1.9 to 4.8 MB at Full. With the code-built figures the same
+  build reads within 0.7 MB of these at the stops that do not spread (the rigs themselves cost malloc almost
+  nothing; a pack duel about 2 MB), so this is the look's tables,
+  shaders and particles, the scripts and data added since Build 21, and at Full the plain body face (a second set
+  of glyph textures). Two savings were made so the Full duels and tower need no more than the rule gives: draw
+  calls (above), and the duel HUD's plain face is drawn at four sizes, three of which the land HUD has already made
+  (`Hud._body_size`): with seven sizes the Full tower read 61.8 to 63.7 MB and 19.1 to 20.1 MB of video, with four
+  60.3 and 18.6. Without that the limit of the Full tower would have been 68.
+- **Without a limit raise, eight Full stops and eight Safe stops fail on video, and the Full tower (60.3 against
+  60) and Full pack duel (67.5 against 67) on malloc as well.** No reading at Safe passed its old malloc limit. The
+  raises are the rule applied to what the new default measures, not room to grow into, and they need the
+  orchestrator's agreement like any raise.
+- **The pack: limit 3.40 -> 4.85 MB** (4.64 MB now, 3.18 on Build 21): +1.46 MB of gzip, which is the five bodies,
+  the clips, Ashgrave's 73 gear meshes, the detail grain and `rig.json` (`docs/CHAR_PROOF.md` 6.4 measured +1.55 with
+  `gear.glb`, which is gone). **Every file: 12.50 -> 13.95 MB** (13.68 now). The engine limit stays.
+- **Memory size: still 96 MB**, and still 95.8 MB in every run.
+- The Safe pack duel takes its "now" from an earlier pack of the same day (64.8 and 17.2; the three final runs read
+  63.3 and 15.7): that stop spreads by 1.5 MB with the moment of the fight.
+
 Not covered by this scenario: the Chromium process sizes and the WebGL allocations Godot does not count (shadow maps;
 `tools/audit/perf_survey.js` reads those), 1920x1080, and any phone. The figures are software-WebGL readings on a
 desktop browser told to be phone-shaped.
@@ -392,8 +436,8 @@ Each file has two parts. `look` must match letter for letter. `cost` may fall an
 | Scenario | File | `look`: what must stay the same | `cost`: what may only fall |
 |---|---|---|---|
 | `pin-content` (11 s) | `content.json` | Every data constant of the content scripts (items, crafting, land, tower themes, story, combat tuning, quests, the new save, NPC looks, character styles); and, read through the game's own functions: each item's info, description, look on the hero and upgrade prices, the smith's stock with buy and sell prices, recipes by skill, the xp table, the 26 quests merged as the game runs them and their order, and **every enemy the game can build**: `EnemyDef.make_for` for floors 1-6 at loops 0-2 (and the usurper variant), `make_encounter` for guardian, elite and lesser on tiers 1-5 at loops 0-1, `make_wild` for the 9 land foes, each with its stats, look and every attack of every combo | nothing |
-| `pin-figures` (13 s) | `figures.json` | The character builder, for 51 figures (an unconfigured one, the hero in the starting kit and with each other item, the 9 wild foes, the 15 tower foes, the 7 villagers): nodes by class, every mesh and every material in use with the number of surfaces using it, 28 poses (each action of `play()` half way and at rest, and three walk phases) as a hash of every part's place to 0.01 with the blade tip in clear, what `flash` and `set_tell` do to the glow, and that they do not touch a second figure built the same way | material objects, mesh objects and nodes, summed over the figures |
-| `pin-scenes` (33 s) | `scene-g3-hearthvale.json`, `scene-g3-greywood.json`, `scene-tower-hall.json` | Three fixed views at Full (the golden shots of those names: a fixed place and time of day): nodes by class, every drawn surface by mesh and by material, lights, MultiMesh instance count | material objects, mesh objects, nodes; draw calls, objects drawn and primitives of the frame (these three may read 5% higher without failing) |
+| `pin-figures` (13 s) | `figures.json` | Since Build 22 this runs in the fallback look (`?look=classic`), whose figures these are; the file is the one Build 21 had. The character builder, for 51 figures (an unconfigured one, the hero in the starting kit and with each other item, the 9 wild foes, the 15 tower foes, the 7 villagers): nodes by class, every mesh and every material in use with the number of surfaces using it, 28 poses (each action of `play()` half way and at rest, and three walk phases) as a hash of every part's place to 0.01 with the blade tip in clear, what `flash` and `set_tell` do to the glow, and that they do not touch a second figure built the same way | material objects, mesh objects and nodes, summed over the figures |
+| `pin-scenes` (33 s) | `scene-g3-hearthvale.json`, `scene-g3-greywood.json`, `scene-tower-hall.json` | Re-made for Build 22 (Cinderlight, rigs). Three fixed views at Full (the golden shots of those names: a fixed place and time of day): nodes by class, every drawn surface by mesh and by material, lights, MultiMesh instance count | material objects, mesh objects, nodes; draw calls, objects drawn and primitives of the frame (these three may read 5% higher without failing) |
 
 A material is written as its class and every stored property that differs from a new material of that class (for a
 shader material: a hash of the shader code and its uniform values). So two materials that draw alike have the same
@@ -420,5 +464,17 @@ kept apart in the text (3 against 3.0), so tables that come back from a JSON fil
 
 What the pins do not cover: pixels (colours as lit, shadows, the terrain and water shaders' output; the Golden Shots
 of `tools/shots.js` are for the eye), geometry beyond vertex counts and bounds, motion between the pinned poses, the
-duel and HUD logic (the bot scenarios cover those), the tower's wall layout (`tower-walls`), and the rig (`--rig`,
-flag-only). Scenes other than the three views are covered only through the figures and the content.
+duel and HUD logic (the bot scenarios cover those), the tower's wall layout (`tower-walls`), and the rigged figures
+one by one (`rig` checks their contract; only those that stand in the three views are in a pin). Scenes other than the
+three views are covered only through the figures and the content.
+
+**Build 22 (lane J1, 3 Dec 2026): what happened to the pins.** `content.json` and `figures.json` are untouched: the
+content did not change, and the code-built figures of the fallback look are exactly Build 21's. The three scene files
+were re-made with `PIN_UPDATE=1 node tools/check.js pin` once the default look was final, because the default game is
+now Cinderlight with rigs; a second run against the new files passes. Their costs, old to new:
+
+| View | draw calls | material objects | mesh objects | nodes | primitives |
+|---|---|---|---|---|---|
+| Hearthvale | 760 to 196 | 111 to 46 | 196 to 121 | 948 to 624 | 199,250 to 122,883 |
+| Greywood | 250 to 144 | 84 to 37 | 162 to 91 | 861 to 623 | 76,686 to 62,787 |
+| The tower hall | 426 to 127 | 54 to 27 | 110 to 62 | 305 to 164 | 147,016 to 111,102 |
