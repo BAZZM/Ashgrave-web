@@ -13,12 +13,53 @@ extends Node3D
 ##                  where the heir stands; the duel camera with the figure where the foe stands),
 ##                  `--proof-pose=idle|over|right|left|thrust` (a wind-up held at its end), `--proof-part=Brand`
 ##                  (only the meshes whose name starts so: a weapon alone).
+##   proof-line     the roll-out's cast in a row (docs/CHAR_PROOF.md section 6). `--proof-row=sets|kit|arms-a|arms-b|wild|
+##                  guardians|elites|lessers|folk-a|folk-b`, or `--proof-figs=a,b,c` (any names fig() takes).
+##                  `--proof-pose=` as below; `--proof-mann` draws today's mannequins of the same looks.
+##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
+##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
+##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
+##                  Prints `PROOF crowd ...` (how many figure-frames animated, sat out or were not drawn).
 ## Every scene prints `PROOF ready NAME` when its picture can be taken, and `PROOF tris ...` with what is drawn.
 
 const RigVisual := preload("res://scripts/rig_visual.gd")
 const Look := preload("res://scripts/look.gd")
 const SUB := 1.0 / 60.0
+const RigLooks := preload("res://scripts/rig_looks.gd")
 const WARDEN := {"weapon": "wardens_brand", "helm": "watchers_helm", "armour": "wardens_plate", "shield": "tower_shield", "ring": "", "ranged": "", "spell": ""}
+const DUELIST := {"weapon": "twin_fangs", "helm": "duelists_hood", "armour": "duelists_leathers", "shield": "buckler", "ring": "", "ranged": "", "spell": ""}
+## The heir in named kits: `weapon/helm/armour/shield/ranged/spell` (empty keeps the starting item), then `@level`.
+const KITS := {
+	"start": "", "warden": "wardens_brand/watchers_helm/wardens_plate/tower_shield", "duelist": "twin_fangs/duelists_hood/duelists_leathers/buckler",
+	"hunter": "frostbite_pair/duelists_hood/duelists_leathers/buckler/hunters_bow@2", "knives": "iron_longsword/plain_sallet/worn_plate/heater/throwing_knives/ember_bolt@2",
+	"pyreknight": "pyre_greatsword/watchers_helm/wardens_plate/tower_shield//frost_bind@2", "storm": "stormcleaver/plain_sallet/worn_plate/buckler//ward@2",
+}
+const ROWS := {
+	"sets": ["start", "warden", "duelist"],
+	"kit": ["hunter", "knives", "pyreknight", "storm"],
+	"arms-a": ["w:iron_longsword@0", "w:iron_longsword@1", "w:iron_longsword@2", "w:wardens_brand@0", "w:wardens_brand@1", "w:wardens_brand@2", "w:twin_fangs@0", "w:twin_fangs@1", "w:twin_fangs@2"],
+	"arms-b": ["w:frostbite_pair@0", "w:frostbite_pair@1", "w:frostbite_pair@2", "w:pyre_greatsword@0", "w:pyre_greatsword@1", "w:pyre_greatsword@2", "w:stormcleaver@0", "w:stormcleaver@1", "w:stormcleaver@2"],
+	"wild": ["thrall", "bandit", "poacher", "wight", "hexer", "brute", "keeper", "seer", "pyre"],
+	"guardians": ["guardian1", "guardian2", "guardian3", "guardian4", "guardian5"],
+	"elites": ["elite1", "elite2", "elite3", "elite4", "elite5"],
+	"lessers": ["lesser1", "lesser2", "lesser3", "lesser4", "lesser5"],
+	"folk-a": ["npc_elder", "npc_alchemist", "npc_fisher", "npc_ranger", "npc_nan", "npc_oswin"],
+	"folk-b": ["npc_villager0", "npc_villager1", "npc_villager2", "npc_smith", "npc_store", "npc_task"],
+}
+## The crowded land: who stands where, seen from behind the heir (x to the right, z away from the camera is negative).
+const CROWD := [
+	["start", 0.0, 0.0], ["thrall", -2.6, -4.2], ["bandit", 2.4, -5.0], ["wight", 0.4, -7.6],
+	["npc_elder", -4.6, -6.4], ["npc_fisher", 4.8, -7.4], ["npc_villager0", -1.6, -10.4], ["npc_villager1", 3.0, -11.0],
+	["warden", -3.4, -1.6], ["duelist", 3.6, -2.2], ["hunter", -6.2, -9.6], ["knives", 6.6, -10.6],
+	["npc_nan", -7.6, -13.0], ["npc_smith", 0.6, -13.6], ["npc_villager2", 6.0, -14.6], ["npc_store", -3.6, -15.6],
+	["pyreknight", 1.6, -17.0], ["storm", -1.2, -4.0],
+]
+## The other looks the land gives its people, as overworld_places.gd builds them (smith, store, notice board).
+const TRADE_LOOKS := {
+	"smith": {"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)},
+	"store": {"style": "duelist", "scale": 1.0, "body": Color(0.5, 0.42, 0.3), "accent": Color(0.3, 0.6, 0.3)},
+	"task": {"style": "sentinel", "scale": 1.05, "body": Color(0.3, 0.3, 0.36), "accent": Color(0.8, 0.25, 0.2)},
+}
 ## The duel's own numbers (duel.gd CAM_POS, CAM_LOOK, 55 degrees; duel_stage.gd PLAYER_STAND, FOE_STAND) and the land
 ## camera's (overworld_hero.gd: 6.6 behind, 3.3 up less Look.cam_drop, aimed 1.6 up plus Look.cam_lift, 60 degrees).
 const DUEL_CAM := Vector3(0.55, 1.9, 4.4)
@@ -31,19 +72,47 @@ var _args := {}
 var _cam: Camera3D
 var _name := ""
 var _frames := 0
+var _crowd := false
 
 
+## The look of anyone in the game: a land foe's id, `guardianN` / `eliteN` / `lesserN` (a tower foe of tier N),
+## `npc_ID`, the heir in a kit of KITS, `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
+## starting set with that weapon).
 static func fig(which: String) -> Dictionary:
-	if which == "thrall":
-		var c: Dictionary = (EnemyDef.make_wild("thrall").look as Dictionary).duplicate()
-		c["rig"] = "thrall"
+	if RigLooks.has_figure(which):
+		var c: Dictionary
+		if Land.FOES.has(which):
+			c = (EnemyDef.make_wild(which).look as Dictionary).duplicate(true)
+		elif which.begins_with("npc_"):
+			var id := which.trim_prefix("npc_")
+			var places: GDScript = load("res://scripts/overworld_places.gd")
+			var looks: Dictionary = places.get_script_constant_map().NPC_LOOKS
+			if TRADE_LOOKS.has(id):
+				c = (TRADE_LOOKS[id] as Dictionary).duplicate(true)
+			elif id.begins_with("villager"):
+				c = Look.npc((looks.villager as Dictionary).duplicate(true), "villager", int(id.trim_prefix("villager")))
+			else:
+				c = Look.npc((looks[id] as Dictionary).duplicate(true), id)
+		else:
+			var tier := int(which.right(1))
+			c = (EnemyDef.make_encounter(which.left(which.length() - 1), tier, 0).look as Dictionary).duplicate(true)
+		c["rig"] = which
 		return c
 	var eq: Dictionary = Items.STARTING.duplicate()
 	var lvl := 0
-	if which != "start":
-		eq = WARDEN.duplicate()
+	var kit: String = KITS.get(which, "")
 	if which.begins_with("brand"):
-		lvl = int(which.trim_prefix("brand"))
+		kit = KITS.warden + "@" + which.trim_prefix("brand")
+	elif which.begins_with("w:"):
+		kit = which.trim_prefix("w:")
+	if kit.contains("@"):
+		lvl = int(kit.get_slice("@", 1))
+		kit = kit.get_slice("@", 0)
+	var slots := ["weapon", "helm", "armour", "shield", "ranged", "spell"]
+	var ids := kit.split("/")
+	for i in mini(ids.size(), slots.size()):
+		if ids[i] != "":
+			eq[slots[i]] = ids[i]
 	var c2 := Items.hero_look(eq, {eq.weapon: lvl})
 	c2["eq"] = eq
 	c2["lvl"] = lvl
@@ -78,6 +147,37 @@ func setup(mode: String, _seek: float) -> void:
 			var t := _add("thrall", Vector3(1.0, 0, 0), PI - 0.3 + yaw)
 			t.scale = Vector3.ONE * 1.1
 			_aim(Vector3(0, 1.5, 5.8), Vector3(0, 1.1, 0), 36.0)
+		"proof-line":
+			var names: Array = ROWS.get(String(_args.get("row", "sets")), ROWS.sets)
+			if _args.has("figs"):
+				names = Array(String(_args.figs).split(","))
+			var mann := "--proof-mann" in OS.get_cmdline_user_args()
+			var widest := 1.0
+			for nm in names:
+				widest = maxf(widest, float(fig(nm).get("scale", 1.0)))
+			var step := 2.15 * widest
+			var x0 := -0.5 * step * (names.size() - 1)
+			_stage()
+			for i in names.size():
+				var r4 := _add(("mann-" if mann else "") + String(names[i]), STAGE + Vector3(x0 + step * i, 0, 0), PI + yaw + 0.25)
+				_pose(r4, String(_args.get("pose", "idle")))
+			var half := 0.5 * step * names.size() + 0.3
+			var view := get_viewport().get_visible_rect().size
+			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
+			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
+			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+		"proof-crowd":
+			var n := int(_args.get("n", "18"))
+			var mann2 := "--proof-mann" in OS.get_cmdline_user_args()
+			var who: Array = CROWD.duplicate()
+			if n <= 12:  # the phone's crowd: the heir, 3 foes, 4 villagers, 4 players
+				who = who.slice(0, 12)
+			RigVisual.half_rate = "--proof-fullrate" not in OS.get_cmdline_user_args()
+			for w in who:
+				var r5 := _add(("mann-" if mann2 else "") + String(w[0]), Vector3(w[1], 0, w[2]), 0.0 if w[0] == "start" else PI + sin(float(w[1])) * 0.8, false)
+				r5.call("set_walk", 0.0)
+			_aim(Vector3(0, 3.3 - Look.cam_drop(), 6.6), Vector3(0, 1.6 + Look.cam_lift(), 0), 60.0)
+			_crowd = true
 		"proof-sil":
 			var which := String(_args.get("fig", "start"))
 			var view := String(_args.get("view", "land"))
@@ -128,21 +228,23 @@ func setup(mode: String, _seek: float) -> void:
 	print("PROOF tris scene=%s figures=%d triangles=%d meshes=%d" % [mode, rigs.size(), tris, draws])
 
 
-func _add(which: String, pos: Vector3, yaw: float) -> Node3D:
+func _add(which: String, pos: Vector3, yaw: float, frozen := true) -> Node3D:
 	var mann := which.begins_with("mann-")
 	var r: FighterVisual = PlaceholderVisual.new() if mann else RigVisual.new()
+	var cfg := fig(which.trim_prefix("mann-"))
 	r.set_meta("fig", which)
-	r.set("manual_clock", true)
+	r.set("manual_clock", frozen)
 	if mann:  # the mannequin builds itself on entering the tree
-		r.set("has_shield", true)
+		r.set("has_shield", cfg.get("style", "") == "hero")
 		add_child(r)
-	r.configure(fig(which.trim_prefix("mann-")))
+	r.configure(cfg)
 	if not mann:
 		add_child(r)
 	r.position = pos
 	r.rotation.y = yaw
 	rigs.append(r)
-	_tick(r, 0.5)
+	if frozen:
+		_tick(r, 0.5)
 	return r
 
 
@@ -167,6 +269,24 @@ func _aim(pos: Vector3, look: Vector3, fov: float) -> void:
 	_cam.position = pos
 	_cam.look_at(get_parent().to_global(look))
 	_cam.fov = fov
+
+
+## A bare soot floor high above the land, so nothing of the village stands in a line-up's picture.
+const STAGE := Vector3(0, 70, 0)
+
+
+func _stage() -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("#2E2A29")
+	m.roughness = 1.0
+	var floor_ := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(400, 400)
+	floor_.mesh = q
+	floor_.material_override = m
+	floor_.rotation.x = -PI / 2
+	floor_.position = STAGE
+	add_child(floor_)
 
 
 ## White behind and under the figure, unlit and unfogged, so a threshold finds the outline.
@@ -199,3 +319,9 @@ func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames == 12:
 		print("PROOF ready %s" % _name)
+	if _crowd and _frames % 60 == 0:
+		var st: Dictionary = RigVisual.stat
+		print("PROOF crowd figures=%d frames=60 animated=%d sat_out=%d not_drawn=%d half_rate=%s" % [rigs.size(), st.ticks, st.skips, st.hidden, RigVisual.half_rate])
+		st.ticks = 0
+		st.skips = 0
+		st.hidden = 0

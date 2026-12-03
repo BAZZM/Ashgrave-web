@@ -206,7 +206,7 @@ func _ready() -> void:
 			def = EnemyDef.make_wild(Run.encounter.wild)
 		else:
 			def = EnemyDef.make_encounter(Run.encounter.get("kind", "guardian"), int(Run.data.floor), int(Run.data.loop))
-		var wild := String(Run.encounter.get("wild", ""))
+		var wild := FighterVisual.encounter_key(Run.encounter)
 		if FighterVisual.proof():
 			# The Stage 3 proof (docs/CHAR_PROOF.md): the heir, and a foe the proof has a figure for, are rigs here too.
 			player = FighterVisual.rig_in_place(player, FighterVisual.hero_cfg().merged({"shield": true}))

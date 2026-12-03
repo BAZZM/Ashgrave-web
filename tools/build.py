@@ -37,7 +37,8 @@ TEX_DIR = "assets/textures/"
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
-               "scripts/rig_proof.gd"}
+               "scripts/rig_proof.gd",
+               "data/rig.json"}  # who wears what on the rig (docs/CONTENT_DATA.md): read only with both flags
 RIG_TEXTURES = {"packed/detail"}  # the tiling grain the Cinderlight rig shader reads at Full quality (docs/CHAR_PROOF.md): in a --rig pack, not in the release pack
 
 

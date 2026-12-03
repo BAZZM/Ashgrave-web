@@ -35,7 +35,7 @@ static func info(id: String) -> Dictionary:
 
 ## The ranged weapon's name: the rigged hero carries a crossbow, the primitive hero a bow (display text only; the id is the same).
 static func bow_name() -> String:
-	return "Hunter's Crossbow" if FighterVisual.rig_wanted() else "Hunter's Bow"
+	return "Hunter's Crossbow" if FighterVisual.rig_wanted() and not FighterVisual.proof() else "Hunter's Bow"  # the Cinderlight rig carries a bow of its own
 
 
 static func slot_of(id: String) -> String:

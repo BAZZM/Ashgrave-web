@@ -56,6 +56,26 @@ BASES = {
                           "Skeleton_Warrior_LegLeft", "Skeleton_Warrior_LegRight", "Skeleton_Warrior_Cloak",
                           "Skeleton_Warrior_Jaw", "Skeleton_Warrior_Eyes"], "Skeleton_Warrior_Head"),
 }
+# The roll-out's bodies (docs/CHAR_PROOF.md section 6): one KayKit base per body type. These three have no sheet of their
+# own in the atlas (it stays 256 px): every triangle is moved onto a swatch of Ashgrave's own sheet (REMAP), which keeps the
+# gradient down each swatch and gives each a material class. Their KayKit gear (knives, axes, hats, capes) is left out: a
+# Cinderlight figure wears Ashgrave's own.
+BASES.update({
+    "rogue": (ADV + "Rogue.glb", "rogue", ["Rogue_Body", "Rogue_ArmLeft", "Rogue_ArmRight", "Rogue_LegLeft", "Rogue_LegRight"], "Rogue_Head"),
+    "barbarian": (ADV + "Barbarian.glb", "barbarian",
+                  ["Barbarian_Body", "Barbarian_ArmLeft", "Barbarian_ArmRight", "Barbarian_LegLeft", "Barbarian_LegRight"], "Barbarian_Head"),
+    "mage": (ADV + "Mage.glb", "mage", ["Mage_Body", "Mage_ArmLeft", "Mage_ArmRight", "Mage_LegLeft", "Mage_LegRight"], "Mage_Head"),
+})
+# (swatch column, row) of the KayKit sheet -> swatch of Ashgrave's sheet (tools/make_gear.py SWATCHES). Read off the
+# triangles that use each swatch, 3 Dec 2026. Eyes go to skin: a villager's face is plain (docs/ART_BIBLE.md section 1).
+REMAP = {
+    "rogue": {(0, 0): "skin", (1, 0): "hair", (2, 0): "skin", (3, 0): "iron", (5, 0): "leather", (6, 0): "leather", (0, 1): "cloth_dk", (1, 1): "cloak",
+              (7, 1): "leather", (5, 2): "leather", (3, 2): "strap"},
+    "barbarian": {(0, 0): "skin", (1, 0): "hair", (2, 0): "skin", (3, 0): "iron", (6, 0): "leather", (7, 0): "fur", (0, 1): "cloth_dk", (1, 1): "cloth_dk",
+                  (2, 1): "fur_tip", (7, 1): "linen", (7, 2): "linen", (3, 2): "strap"},
+    "mage": {(0, 0): "skin", (1, 0): "hair", (2, 0): "skin", (3, 0): "linen", (4, 0): "linen", (5, 0): "leather", (0, 1): "cloth_dk", (1, 1): "cloak",
+             (7, 1): "char", (0, 2): "linen", (2, 2): "linen", (7, 2): "skin", (3, 2): "strap"},
+}
 ANIM_SOURCE = SKE + "Skeleton_Warrior.glb"
 # Exactly the clips of RIG_PLAN section 3 that the contract actions and locomotion use.
 CLIPS = ["Idle", "Idle_Combat", "Walking_A", "Running_A", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop",
@@ -162,9 +182,28 @@ def box_uv(pos, nor):
     return np.where((ax == 0)[:, None], pos[:, [2, 1]], np.where((ax == 1)[:, None], pos[:, [0, 2]], pos[:, [0, 1]])).astype(np.float32)
 
 
+def remap_uv(uv, table, name):
+    """UVs on a KayKit sheet (8 x 4 swatches) -> the same height within the mapped swatch of Ashgrave's own sheet."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # under python -I the script folder is not on the path
+    from make_gear import SW, SLOT  # make_gear imports this module: import late
+    col = np.clip((uv[:, 0] * 8).astype(int), 0, 7)
+    row = np.clip((uv[:, 1] * 4).astype(int), 0, 3)
+    t = np.clip(uv[:, 1] * 4 - row, 0.0, 1.0)
+    out = np.zeros_like(uv, dtype=np.float32)
+    for c, r in sorted(set(zip(col.tolist(), row.tolist()))):
+        if (c, r) not in table:
+            raise SystemExit("%s: swatch %s is used and has no entry in REMAP" % (name, (c, r)))
+        i = SW[table[(c, r)]]
+        m = (col == c) & (row == r)
+        out[m, 0] = ((i % 8 + 0.5) / 8.0 + SLOT[0]) / 2.0
+        out[m, 1] = ((i // 8 + 0.12 + 0.76 * t[m]) / 4.0 + SLOT[1]) / 2.0
+    return out
+
+
 def pack_base(src, name, tex, body_parts, head_part, out_path):
     j, b = read_glb(src)
-    slot = TEXTURES[tex][1]
+    table = REMAP.get(name)
+    slot = None if table else TEXTURES[tex][1]
     o = Out()
     by_name = {n.get("name"): i for i, n in enumerate(j["nodes"])}
     new_meshes = []
@@ -179,7 +218,8 @@ def pack_base(src, name, tex, body_parts, head_part, out_path):
         attrs = {}
         attrs["POSITION"] = o.add(arrays["POSITION"], "VEC3", 5126, 34962, True)
         attrs["NORMAL"] = o.add(arrays["NORMAL"], "VEC3", 5126, 34962)
-        attrs["TEXCOORD_0"] = o.add(slot_uv(arrays["TEXCOORD_0"], slot), "VEC2", 5126, 34962)
+        uv0 = remap_uv(arrays["TEXCOORD_0"], table, name) if table else slot_uv(arrays["TEXCOORD_0"], slot)
+        attrs["TEXCOORD_0"] = o.add(uv0, "VEC2", 5126, 34962)
         attrs["TEXCOORD_1"] = o.add(box_uv(arrays["POSITION"], arrays["NORMAL"]), "VEC2", 5126, 34962)
         if "JOINTS_0" in arrays:
             attrs["JOINTS_0"] = o.add(arrays["JOINTS_0"], "VEC4", 5123, 34962)
@@ -202,7 +242,7 @@ def pack_base(src, name, tex, body_parts, head_part, out_path):
 
     # Rigid gear (children of bone nodes): one mesh each, UVs moved to the slot.
     for i, n in enumerate(j["nodes"]):
-        if "mesh" in n and "skin" not in n:
+        if "mesh" in n and "skin" not in n and not table:
             arrays, idx = prim_arrays(n["mesh"])
             mesh_map[i] = emit(arrays, idx, n["name"])
 
@@ -217,8 +257,10 @@ def pack_base(src, name, tex, body_parts, head_part, out_path):
                 else:
                     n["mesh"] = body if n["name"] == body_parts[0] else head
                     n["name"] = "Body" if n["name"] == body_parts[0] else "Head"
-            else:
+            elif i in mesh_map:
                 n["mesh"] = mesh_map[i]
+            else:
+                n.pop("mesh")  # a remapped base carries no KayKit gear
         nodes.append(n)
     # The emptied part nodes stay as empty children of Rig, so node indices (skin joints, scene) stay valid.
     skins = []
@@ -366,7 +408,7 @@ def main() -> int:
     ap.add_argument("--src", default="/home/claude/assets_src/kaykit")
     ap.add_argument("--out", default=str(ROOT / "assets_src" / "rig"))
     ap.add_argument("--slot", type=int, default=128, help="pixels per character texture in the atlas (128: the whole atlas is 256 px, 0.26 MB, the plan's budget)")
-    ap.add_argument("--bases", default="knight,skeleton_warrior")
+    ap.add_argument("--bases", default="knight,skeleton_warrior,rogue,barbarian,mage")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

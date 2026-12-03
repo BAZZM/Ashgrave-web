@@ -431,17 +431,13 @@ func _spawn_entities() -> void:
 				if Run.is_slain(e.id):
 					continue
 				var def := EnemyDef.make_encounter(e.kind, tier, int(Run.data.loop))
-				var v := PlaceholderVisual.new()
-				add_child(v)
-				v.configure(def.look)
+				var v := FighterVisual.add_foe(self, FighterVisual.tower_key(e.kind, tier), def.look)
 				v.rotation.y = PI
 				node = v
 				e.label = def.display_name
 				e.height = 2.1 * float(def.look.scale)
 			"smith":
-				var s := PlaceholderVisual.new()
-				add_child(s)
-				s.configure({"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)})
+				var s := FighterVisual.add_foe(self, "npc_smith", {"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)})
 				s.rotation.y = PI * 0.5 * Tiers.mirror(tier)
 				node = s
 				e.label = "The Smith"

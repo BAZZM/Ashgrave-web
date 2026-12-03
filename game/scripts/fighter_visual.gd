@@ -40,8 +40,7 @@ func get_clash_point() -> Vector3:
 static var _rig_flag := -1
 static var _rig_script: GDScript
 static var _proof := -1
-## The land foes the Stage 3 proof has a rigged figure for (docs/CHAR_PROOF.md). The roll-out (R4) makes this every foe, by data.
-const PROOF_FOES := ["thrall"]
+static var _looks: GDScript
 
 
 static func rig_flag() -> bool:
@@ -62,7 +61,7 @@ static func rig_flag() -> bool:
 ## a rig, and both wear Cinderlight. Without both flags nothing here changes anything.
 static func proof() -> bool:
 	if _proof < 0:
-		_proof = 1 if rig_flag() and Looks.cinder() and ResourceLoader.exists("res://scripts/rig_visual.gd") and ResourceLoader.exists("res://assets/rig/ashgrave.glb") else 0
+		_proof = 1 if rig_flag() and Looks.cinder() and ResourceLoader.exists("res://scripts/rig_visual.gd") and ResourceLoader.exists("res://assets/rig/ashgrave.glb") and FileAccess.file_exists("res://data/rig.json") else 0
 	return _proof == 1
 
 
@@ -95,23 +94,49 @@ static func _new_rig() -> FighterVisual:
 	return _rig_script.new()
 
 
-## Whether a land foe is drawn as a rig (only in the proof, and only the foes it has a figure for).
-static func foe_is_rig(wild: String) -> bool:
-	return wild in PROOF_FOES and proof()
+## Whether a figure is drawn as a rig: only with both flags, and only when game/data/rig.json has a row under `key`.
+## Keys: a land foe's id ("thrall"), a tower foe's kind and tier (tower_key()), a person of the vale ("npc_elder").
+static func foe_is_rig(key: String) -> bool:
+	if key == "" or not proof():
+		return false
+	if _looks == null:
+		_looks = load("res://scripts/rig_looks.gd") as GDScript
+	return bool(_looks.call(&"has_figure", key))
 
 
-## A land foe's visual, added to `parent` and configured with its look: the primitive figure, or in the proof a rig.
-static func add_foe(parent: Node, wild: String, look: Dictionary) -> FighterVisual:
-	if foe_is_rig(wild):
+## The rig.json key of a tower foe: its kind ("guardian", "elite", "lesser") and the tier, 1 to 5.
+static func tower_key(kind: String, tier: int) -> String:
+	return "%s%d" % [kind if kind in ["elite", "lesser"] else "guardian", clampi(tier, 1, 5)]
+
+
+## The rig.json key of the foe of an encounter (Run.encounter): a land foe's id, or tower_key().
+static func encounter_key(enc: Dictionary) -> String:
+	if enc.has("wild"):
+		return String(enc.wild)
+	return tower_key(String(enc.get("kind", "guardian")), int(Run.data.floor))
+
+
+## A figure's visual, added to `parent` and configured with its look: the primitive figure, or with both flags a rig
+## (docs/CHAR_PROOF.md). `key` as foe_is_rig() takes it.
+static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisual:
+	if foe_is_rig(key):
 		var r := _new_rig()
 		var c := look.duplicate()
-		c["rig"] = wild
+		c["rig"] = key
 		r.configure(c)  # before it is in the tree, so it builds once
 		parent.add_child(r)
 		return r
 	var v := PlaceholderVisual.new()
 	parent.add_child(v)
 	v.configure(look)
+	return v
+
+
+## Another player's figure: with both flags a rig dressed by what they have equipped, else the primitive figure.
+static func add_player(parent: Node) -> FighterVisual:
+	var v: FighterVisual = _new_rig() if proof() else PlaceholderVisual.new()
+	v.set("has_shield", true)
+	parent.add_child(v)
 	return v
 
 
