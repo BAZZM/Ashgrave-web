@@ -626,6 +626,11 @@ func _quest_tick() -> void:
 		Run.title_seen = true
 		print("QBOT tower tier=%d relic=%s guardian_slain=%s" % [w.tier, str(Run.data.relics), str(Run.is_slain("t1_guardian"))])
 	QBot.qb_poll()
+	# `--seed=die`, the first visit: the hero has to fall here, so this visit's duels are not defended. Left to the plain
+	# bot, a fresh hero wins tier 1 (the tour scenario relies on that), and the death the scenario checks never came.
+	if Engine.has_meta("qb_died") and not Engine.has_meta("qb_died_checked") and w.duel != null and w.duel._bot != "idle":
+		w.duel._bot = "idle"
+		print("QBOT tower: not defending (the death case)")
 	if phase == "reloading":
 		return
 	if "--reload" in OS.get_cmdline_user_args() and Run.data.relics.has(1) and QBot.qb_rl_count() == 2:
