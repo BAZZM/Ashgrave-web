@@ -1,0 +1,3 @@
+variant,window,godot_tex,godot_video,godot_buf,wasm_heap,wasm_in_use,gl_textures_page,gl_buffers_page
+tuned,817x645,8158642,8830058,671416,33554432,15289992,17393295,737182
+tuned,1920x1080,20450047,21121463,671416,33554432,15289984,37627155,737182

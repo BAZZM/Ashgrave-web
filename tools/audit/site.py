@@ -111,6 +111,18 @@ func _ready() -> void:
 	vp.scaling_3d_scale = clampf(clampf(640.0 / maxf(px, 1.0), 0.45, 1.0), 0.3, 1.0)
 	RenderingServer.directional_shadow_atlas_set_size(1024, true)
 	print("AUDIT tuned scale=%.3f window=%s" % [vp.scaling_3d_scale, str(sz)])
+
+
+var _n := 0
+
+
+func _process(_d: float) -> void:
+	_n += 1
+	if _n % 120 == 0 and _n >= 240:
+		print("AUDIT tuned_monitors tex=%d vid=%d buf=%d draw=%d prim=%d nodes=%d" % [
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+			Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
 """
 
 LOADER_SCENE = """[gd_scene load_steps=2 format=3]

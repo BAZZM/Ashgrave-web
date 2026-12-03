@@ -333,7 +333,8 @@ func _track() -> void:
 		if e.type == "foe" and e.node != null:
 			f += 1
 	var q: int = ow.terrain._queue.size() + (0 if ow.terrain._job.is_empty() else 1)
-	_delta_info = "chunks=%d(%+d) foes=%d(%+d) queue=%d" % [c, c - _last_chunks, f, f - _last_foes, q]
+	var hc: Vector2i = ow.terrain._chunk_of(ow.hero_pos)
+	_delta_info = "chunks=%d(%+d) foes=%d(%+d) queue=%d hero_chunk=%d,%d" % [c, c - _last_chunks, f, f - _last_foes, q, hc.x, hc.y]
 	_last_chunks = c
 	_last_foes = f
 
@@ -411,6 +412,8 @@ func _stutter() -> void:
 			await _scen_travel()
 		"micro":
 			await _scen_micro()
+		"cross":
+			await _scen_cross()
 	_ev("end")
 	print("AUDIT ready stutter ", scen)
 
@@ -463,6 +466,25 @@ func _scen_run() -> void:
 		ow.stick = Vector2.ZERO
 	_ev("stand")
 	await _sleep_real(6.0)
+	_pace_on = false
+	Engine.time_scale = 1.0
+
+
+## One sprint across chunk boundaries on open ground (x = 25 is clear of the village walls the straight line along x = 0 hits), north
+## then back south: about 400 m, ten boundaries each way. Pace on, so each frame is one 60 Hz step of game time whatever it costs here.
+func _scen_cross() -> void:
+	_pace_on = true
+	_ev("approach")
+	await _go([Vector3(25, 0, 20)], 1.0, 12.0)
+	_ev("cross_north")
+	await _go([Vector3(25, 0, -200)], 1.0, 30.0)
+	_ev("cross_south")
+	await _go([Vector3(25, 0, 20)], 1.0, 30.0)
+	var ow := _land()
+	if ow != null:
+		ow.stick = Vector2.ZERO
+	_ev("stand")
+	await _sleep_real(4.0)
 	_pace_on = false
 	Engine.time_scale = 1.0
 
