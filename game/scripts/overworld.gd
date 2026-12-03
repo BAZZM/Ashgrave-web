@@ -497,37 +497,11 @@ func duel_done(won: bool, d: Duel) -> void:
 	duels.duel_done(won, d)
 
 
-## Put the hero's visual back the way the switch says (the rig, or the primitive hero), keeping its place: used when the
-## quality level changes and around duels (duels stay on PlaceholderVisual until stage R3). Frees the old one at once.
-func hero_swap(rig: bool, deferred := false) -> void:
-	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()) or (not rig and FighterVisual.proof()):
-		return  # already the kind asked for (or the rig is not wanted)
-	var old := hero
-	if _bot != "":
-		print("HERO swap rig=%s deferred=%s" % [rig, deferred])
-	var nh: FighterVisual = FighterVisual.make_hero() if rig else PlaceholderVisual.new()
-	if not rig:
-		nh.set("has_shield", true)
-	FighterVisual.add_hero(self, nh)
-	nh.transform = old.transform
-	hero = nh
-	if old.get_parent() != null:
-		old.get_parent().remove_child(old)
-	if deferred:
-		old.queue_free()  # a duel that is ending may still read its `player` this frame
-	else:
-		old.free()
-	if not rig and not FighterVisual.rig_wanted():
-		FighterVisual.release_rig()
-
-
-## The level changed: a hero that was a rig under Full becomes the primitive hero under Safe (and the caches are freed).
+## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func hero_follow_quality() -> void:
 	if Run.quality_rev == _hero_rev:
 		return
 	_hero_rev = Run.quality_rev
-	if hero != null and not (hero is PlaceholderVisual) and not FighterVisual.rig_wanted():
-		hero_swap(false)
 	if not Run.quality_allows("models"):
 		FighterVisual.release_rig()
 

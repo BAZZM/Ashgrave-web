@@ -14,6 +14,7 @@ extends FighterVisual
 ## Nothing here uses physics (Build 19 stops the physics servers). The older KayKit-geared look of stages R1 and R2
 ## (its shader, its gear table and gear.glb) was dropped with Build 22.
 
+const Looks := preload("res://scripts/look.gd")
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
 const BladeTrail := preload("res://scripts/blade_trail.gd")
@@ -124,6 +125,7 @@ static var _bare_of := {}  # base name -> a figure never in the tree (_bare)
 static var _own_src: Node  # ashgrave.glb, open for the rest of this frame (_own_mesh)
 static var _merged_cache := {}
 static var _detail: Texture2D
+static var _shed_rev := 0  # Run.quality_rev when shed() last went through the caches
 static var loads := 0  # resources loaded by the static caches (the rig check proves it stays flat)
 
 @export var has_shield := false
@@ -154,6 +156,8 @@ var _head_bone := -1
 var _rig_kind := "hero"
 var _lvl := 0
 var _cloak_mat: ShaderMaterial
+var _mats: Array = []  # every material of this figure (body, weapon, cloak, focus)
+var _q_rev := -1  # Run.quality_rev when the grain was last set (_apply_grain)
 var _focus_mat: ShaderMaterial
 var _odd := 0  # which of every two frames a far figure animates on
 var _spine_bone := -1
@@ -438,11 +442,8 @@ func _build_cinder() -> void:
 			mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		(atts[bone] as Node3D).add_child(mi2)
 		_rigid.append(mi2)
-	var det := _detail_tex()
-	var args := OS.get_cmdline_user_args()
-	# The relief finish (the owner's sign-off of 3 Dec 2026): on a desktop at Full quality only. Full is where the grain is;
-	# a touch device gets the grain without the relief. `--proof-nobump` is for the side-by-side picture.
-	var relief: bool = det != null and not Looks.touch() and "--proof-nobump" not in args
+	_mats = mats
+	var sil := 1.0 if "--proof-sil" in OS.get_cmdline_user_args() else 0.0
 	for m in mats:
 		m.set_shader_parameter("metal", look.metal)
 		m.set_shader_parameter("cloth", look.cloth)
@@ -450,10 +451,8 @@ func _build_cinder() -> void:
 		m.set_shader_parameter("skin_c", look.skin)
 		m.set_shader_parameter("fire", look.fire)
 		m.set_shader_parameter("fire_k", look.fire_k)
-		m.set_shader_parameter("detail", det)
-		m.set_shader_parameter("detail_k", 0.3 if det != null else 0.0)
-		m.set_shader_parameter("bump", RELIEF if relief else 0.0)
-		m.set_shader_parameter("sil", 1.0 if "--proof-sil" in args else 0.0)
+		m.set_shader_parameter("sil", sil)
+	_apply_grain()
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:
 		_weapon_mat.set_shader_parameter("fire", look.weapon_fire)
@@ -467,6 +466,41 @@ func _build_cinder() -> void:
 	_idle = Clips.IDLE
 	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
 	_start_player()
+
+
+## The grain and the relief finish on this figure's materials, by the quality in force: when it is built, and again from
+## _process when the level has changed, so a drop to Safe takes the grain off the figures that are standing there (and
+## the texture goes once the last of them has) without waiting for the next scene.
+## The relief (the owner's sign-off of 3 Dec 2026): on a desktop at Full quality only. Full is where the grain is;
+## a hand-held device gets the grain without the relief. `--proof-nobump` is for the side-by-side picture.
+func _apply_grain() -> void:
+	_q_rev = Run.quality_rev
+	var det := _detail_tex()
+	var relief: bool = det != null and not Looks.handheld() and "--proof-nobump" not in OS.get_cmdline_user_args()
+	for m in _mats:
+		m.set_shader_parameter("detail", det)
+		m.set_shader_parameter("detail_k", 0.3 if det != null else 0.0)
+		m.set_shader_parameter("bump", RELIEF if relief else 0.0)
+
+
+## Quality is Safe (FighterVisual.release_rig): drop the grain and, once for each change of level, the gear meshes and
+## merged sets that no figure wears now (each sits in video memory; a later figure that wants one opens the file
+## again). What a standing figure wears is kept, so nothing is ever held twice.
+static func shed() -> void:
+	_detail_tex()
+	if _shed_rev == Run.quality_rev:
+		return
+	_shed_rev = Run.quality_rev
+	var n := 0
+	for cache in [_own, _merged_cache]:
+		for k in cache.keys():
+			var m: Mesh = cache[k]
+			# 2: the cache's reference and `m`
+			if m == null or m.get_reference_count() <= 2:
+				cache.erase(k)
+				n += 1
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--qswitch=")):  # debug (perf.gd)
+		print("RIG shed dropped=%d kept=%d grain=%s" % [n, _own.size() + _merged_cache.size(), _detail != null])
 
 
 ## Several pieces of Ashgrave's gear, each with its place on the bone, as one mesh (kept: a set is merged once).
@@ -557,6 +591,8 @@ func _build_trail() -> void:
 
 
 func _process(delta: float) -> void:
+	if _q_rev != Run.quality_rev and _body_mat != null:
+		_apply_grain()
 	if manual_clock or _ap == null:
 		return
 	# Hidden or off screen: nothing to see, so no pose is computed. The time is owed (a windup that began off screen still

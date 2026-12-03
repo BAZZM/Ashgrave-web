@@ -1,7 +1,9 @@
 class_name FighterVisual
 extends Node3D
 
-const Looks := preload("res://scripts/look.gd")  # (PlaceholderVisual has its own `Look`)
+# look.gd is not preloaded here: a preload of it in this class made the engine hold a second compiled copy of that
+# script (one more object and 1.5 MB of malloc from the title on, in every look; docs/PERF_BUDGET.md "Build 22").
+# proof() asks for it once with load(), which returns the copy every other script preloads.
 
 
 func play(_action: StringName, _dir: int = 0, _duration: float = 0.3) -> void:
@@ -59,7 +61,7 @@ static func rig_flag() -> bool:
 ## Whether figures are rigs: Cinderlight, the rig not switched off, and a pack that holds the rig and Ashgrave's gear.
 static func proof() -> bool:
 	if _proof < 0:
-		_proof = 1 if rig_flag() and Looks.cinder() and ResourceLoader.exists("res://scripts/rig_visual.gd") and ResourceLoader.exists("res://assets/rig/ashgrave.glb") and FileAccess.file_exists("res://data/rig.json") else 0
+		_proof = 1 if rig_flag() and bool((load("res://scripts/look.gd") as GDScript).call(&"cinder")) and ResourceLoader.exists("res://scripts/rig_visual.gd") and ResourceLoader.exists("res://assets/rig/ashgrave.glb") and FileAccess.file_exists("res://data/rig.json") else 0
 	return _proof == 1
 
 
@@ -165,9 +167,12 @@ static func hero_cfg() -> Dictionary:
 	return c
 
 
-## Kept for callers: the rig stays loaded at every quality level (the phone gets the new characters too), so nothing is freed.
+## Quality fell to Safe (the menu, or the terrain and the worlds following Run.quality_rev). The rig stays loaded at every
+## level (the phone gets the new characters too), so this frees only what Safe does not draw or nobody wears: the grain,
+## and cached gear no figure holds (RigVisual.shed). Does nothing before the first rig is made, and in the classic look.
 static func release_rig() -> void:
-	pass
+	if _rig_script != null:
+		_rig_script.call(&"shed")
 
 
 ## Debug (tools/check.js `rig-cycle`): `--rigcycle=N` adds the scene-cycling counter to the scene that made its hero.
