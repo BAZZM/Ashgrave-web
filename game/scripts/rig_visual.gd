@@ -17,6 +17,7 @@ extends FighterVisual
 
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
+const BladeTrail := preload("res://scripts/blade_trail.gd")
 const DIR := "res://assets/rig/"
 const TIP_1H := 1.41  # 1H_Sword: tip along its bone's +Y (mesh AABB end)
 const TIP_SKELETON_BLADE := 1.17  # Skeleton_Blade mesh AABB end (Skeleton_Blade.gltf)
@@ -128,9 +129,7 @@ var _pace := 1.0
 var _loco := &""
 var _flash_tw: Tween
 var _tell_tw: Tween
-var _trail: MultiMeshInstance3D
-var _trail_mm: MultiMesh
-var _trail_pts: Array = []
+var _trail: BladeTrail
 var _trail_time := 0.0
 var _trail_color := Color(1, 0.9, 0.7)
 
@@ -247,7 +246,6 @@ func _build() -> void:
 	_trail = null
 	_skinned.clear()
 	_rigid.clear()
-	_trail_pts.clear()
 	_weapon = null
 	var look := _look()
 	_rig = _base(look.base).instantiate()
@@ -472,23 +470,7 @@ func _attach_blade(length: float, width: float) -> void:
 
 
 func _build_trail() -> void:
-	_trail_mm = MultiMesh.new()
-	_trail_mm.transform_format = MultiMesh.TRANSFORM_3D
-	_trail_mm.use_colors = true
-	_trail_mm.mesh = QuadMesh.new()
-	_trail_mm.instance_count = 11
-	_trail_mm.visible_instance_count = 0
-	_trail = MultiMeshInstance3D.new()
-	_trail.multimesh = _trail_mm
-	_trail.top_level = true
-	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var tm := StandardMaterial3D.new()
-	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tm.vertex_color_use_as_albedo = true
-	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_trail.material_override = tm
+	_trail = BladeTrail.new()
 	add_child(_trail)
 
 
@@ -856,35 +838,13 @@ func _swing_trail(color: Color, t := 0.22) -> void:
 
 
 func _update_trail(delta: float) -> void:
-	if _tip == null:
+	if _tip == null or _trail == null:
 		return
-	var base := _tip.get_parent() as Node3D
-	if _trail_time > 0.0:
+	var swinging := _trail_time > 0.0
+	if swinging:
 		_trail_time -= delta
-		_trail_pts.append([base.global_position.lerp(_tip.global_position, 0.25), _tip.global_position])
-		if _trail_pts.size() > 12:
-			_trail_pts.pop_front()
-	elif not _trail_pts.is_empty():
-		_trail_pts.pop_front()
-	var n := _trail_pts.size()
-	if n < 2:
-		if _trail_mm.visible_instance_count != 0:
-			_trail_mm.visible_instance_count = 0
-		return
-	_trail_mm.visible_instance_count = n - 1
-	for i in n - 1:
-		var a0: Vector3 = _trail_pts[i][0]
-		var a1: Vector3 = _trail_pts[i][1]
-		var b0: Vector3 = _trail_pts[i + 1][0]
-		var b1: Vector3 = _trail_pts[i + 1][1]
-		var x := (b0 + b1 - a0 - a1) * 0.5
-		var y := (a1 + b1 - a0 - b0) * 0.5
-		var z := x.cross(y)
-		z = z.normalized() * 0.001 if z.length() > 1e-06 else Vector3(0, 0, 0.001)
-		_trail_mm.set_instance_transform(i, Transform3D(Basis(x, y, z), (a0 + a1 + b0 + b1) * 0.25))
-		var col := _trail_color
-		col.a = 0.7 * float(i + 1) / float(n - 1)
-		_trail_mm.set_instance_color(i, col)
+	_trail.color = _trail_color
+	_trail.feed((_tip.get_parent() as Node3D).global_position, _tip.global_position, swinging, delta)
 
 
 # ---------------------------------------------------------------- debug (look test and rig-contract only)
