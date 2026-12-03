@@ -101,5 +101,33 @@ def sizes(files):
         print("| **total** | **%s** | **%s** | **%s** |" % (f(t[0], nd=2), f(t[1], nd=2), f(t[2], nd=2)))
 
 
+def compare(files):
+    """Engines side by side: LABEL=FILE.json pairs (survey files of the same sizes/quality), selected phases."""
+    data = {}
+    labels = []
+    for arg in files:
+        lab, fn = arg.split("=", 1)
+        labels.append(lab)
+        for r in json.load(open(fn))["runs"]:
+            for x in r["rows"]:
+                data.setdefault((view(r["view"]), r["quality"], x["phase"], lab), []).append(x)
+    keys = sorted({(k[0], k[1]) for k in data})
+    cols = [("mused", 1, "malloc in use"), ("vid", 1, "Godot video"), ("glTex", 1, "GL tex"), ("renderer_main", 0, "renderer"),
+            ("gpu", 0, "GPU proc"), ("draw", None, "draws"), ("worklets", None, "audio worklets made")]
+    for v, q in keys:
+        print("\n#### %s, %s: %s\n" % (v, q, " / ".join(labels)))
+        print("| phase | " + " | ".join(c[2] for c in cols) + " |")
+        print("|---|" + "---|" * len(cols))
+        for ph in ["title", "land-village", "land-forest", "land-ruins", "duel-solo", "tower", "duel-pack"]:
+            cells = []
+            for k, nd, _ in cols:
+                vals = []
+                for lab in labels:
+                    m = med([x.get(k) for x in data.get((v, q, ph, lab), [])])
+                    vals.append("-" if m is None else ("%.0f" % m if nd is None else f(m, nd=nd)))
+                cells.append(" / ".join(vals))
+            print("| %s | %s |" % (ph, " | ".join(cells)))
+
+
 if __name__ == "__main__":
-    {"survey": survey, "idle": idle, "load": load, "sizes": sizes}[sys.argv[1]](sys.argv[2:])
+    {"survey": survey, "idle": idle, "load": load, "sizes": sizes, "compare": compare}[sys.argv[1]](sys.argv[2:])
