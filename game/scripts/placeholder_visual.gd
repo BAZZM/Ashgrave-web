@@ -1,6 +1,8 @@
 class_name PlaceholderVisual
 extends FighterVisual
 
+const BladeTrail := preload("res://scripts/blade_trail.gd")
+
 @export var body_color := Color(0.5, 0.53, 0.6)
 @export var accent_color := Color(0.85, 0.35, 0.12)
 @export var has_shield := false
@@ -40,8 +42,7 @@ var _tw: Tween
 var _glow_tw: Tween
 var _flash_tw: Tween
 var _fall_tw: Tween
-var _trail: MultiMeshInstance3D
-var _trail_mm: MultiMesh
+var _trail: BladeTrail
 static var _cloth_shader: Shader
 
 ## Art Bible sections 5 and 7 (G1). Metal reads as its own colour, not a mirrored sky.
@@ -64,7 +65,6 @@ var _rim_amt := RIM_OTHER
 ## Spheres and tori shared by every figure, by size. The engine's defaults (64 x 32 segments, 4096
 ## triangles each, even for a 4 cm pommel) cost about 0.1 MB of vertex buffer per part per figure.
 static var _prims := {}
-var _trail_pts: Array = []
 var _trail_time := 0.0
 var _trail_color := Color(1, 0.9, 0.7)
 var _breath := 0.0
@@ -159,7 +159,6 @@ func _build() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
-	_trail_pts.clear()
 	_feet_follow = false
 	var st: Dictionary = (STYLES.get(style, STYLES.hero) as Dictionary).duplicate()
 	st.merge(_over, true)
@@ -346,23 +345,7 @@ func _build() -> void:
 			PackedFloat32Array([0.04 * b, 0.075 * b, 0.065 * b, 0.02]), 8, 1.0, 0.8)
 		_feet[side] = _free_part(boot, _armour)
 
-	_trail_mm = MultiMesh.new()
-	_trail_mm.transform_format = MultiMesh.TRANSFORM_3D
-	_trail_mm.use_colors = true
-	_trail_mm.mesh = QuadMesh.new()
-	_trail_mm.instance_count = 11
-	_trail_mm.visible_instance_count = 0
-	_trail = MultiMeshInstance3D.new()
-	_trail.multimesh = _trail_mm
-	_trail.top_level = true
-	_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var tm := StandardMaterial3D.new()
-	tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tm.vertex_color_use_as_albedo = true
-	tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	tm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_trail.material_override = tm
+	_trail = BladeTrail.new()
 	add_child(_trail)
 	_torso.rotation_degrees.x = -_hunch
 	_solve()
@@ -481,32 +464,11 @@ func _solve() -> void:
 
 
 func _update_trail(delta: float) -> void:
-	if _trail_time > 0.0:
+	var swinging := _trail_time > 0.0
+	if swinging:
 		_trail_time -= delta
-		_trail_pts.append([_sword.global_position.lerp(_tip.global_position, 0.25), _tip.global_position])
-		if _trail_pts.size() > 12:
-			_trail_pts.pop_front()
-	elif not _trail_pts.is_empty():
-		_trail_pts.pop_front()
-	var n := _trail_pts.size()
-	if n < 2:
-		if _trail_mm.visible_instance_count != 0:
-			_trail_mm.visible_instance_count = 0
-		return
-	_trail_mm.visible_instance_count = n - 1
-	for i in n - 1:
-		var a0: Vector3 = _trail_pts[i][0]
-		var a1: Vector3 = _trail_pts[i][1]
-		var b0: Vector3 = _trail_pts[i + 1][0]
-		var b1: Vector3 = _trail_pts[i + 1][1]
-		var x := (b0 + b1 - a0 - a1) * 0.5
-		var y := (a1 + b1 - a0 - b0) * 0.5
-		var z := x.cross(y)
-		z = z.normalized() * 0.001 if z.length() > 1e-06 else Vector3(0, 0, 0.001)
-		_trail_mm.set_instance_transform(i, Transform3D(Basis(x, y, z), (a0 + a1 + b0 + b1) * 0.25))
-		var col := _trail_color
-		col.a = 0.7 * float(i + 1) / float(n - 1)
-		_trail_mm.set_instance_color(i, col)
+	_trail.color = _trail_color
+	_trail.feed(_sword.global_position, _tip.global_position, swinging, delta)
 
 
 func _pose(sword_rot: Vector3, sword_pos: Vector3, torso_rot: Vector3, t: float,
