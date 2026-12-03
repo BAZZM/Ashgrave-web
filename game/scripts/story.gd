@@ -1,9 +1,11 @@
 class_name Story
 extends RefCounted
 
-const Act1 := preload("res://scripts/quest_data_act1.gd")
-const Act2 := preload("res://scripts/quest_data_act2.gd")
-const Side := preload("res://scripts/quest_data_side.gd")
+## The story tables of the quest files (game/data/quests_*.json, read through Content): each holds `lore`,
+## `barks` and `idle` beside its quests.
+static var Act1: Dictionary = Content.file("quests_act1")
+static var Act2: Dictionary = Content.file("quests_act2")
+static var Side: Dictionary = Content.file("quests_side")
 
 const INSCRIPTIONS := {
 	1: ["Here the oath was first spoken. Here it is still owed.", "Ash keeps what fire forgets.", "Your father's name is on this gate. So is his father's."],
@@ -48,7 +50,7 @@ static func inscription(tier: int, bloodline: int) -> String:
 
 
 static func bark(enemy_name: String, moment: String, met_before := false) -> String:
-	var b: Dictionary = BARKS.get(enemy_name, Act1.BARKS.get(enemy_name, Act2.BARKS.get(enemy_name, {})))
+	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, {})))
 	if moment == "intro" and met_before and b.has("again"):
 		return b.again
 	var v: Variant = b.get(moment, "")
@@ -76,7 +78,7 @@ static func lore_entry(id: String) -> Dictionary:
 		return {"name": "Inscription: %s" % Tiers.THEMES.get(t, {}).get("name", "the tower"), "text": pool[n % pool.size()]}
 	if id.begins_with("relic"):
 		return RELICS.get(int(id.substr(5)), {"name": id, "text": ""})
-	for src in [Act1.LORE, Act2.LORE, Side.LORE]:
+	for src in [Act1.lore, Act2.lore, Side.lore]:
 		if src.has(id):
 			return src[id]
 	return {"name": id, "text": ""}

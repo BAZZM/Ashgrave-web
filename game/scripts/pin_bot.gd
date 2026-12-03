@@ -16,11 +16,25 @@ extends Node
 ## new material of that class, so two materials that draw alike have the same text however many objects they are.
 ## The text is handed to the page (window.__pin) and the line "PIN done NAME" says it is there.
 
-const CONTENT_SCRIPTS := ["items", "craft", "land", "tiers", "story", "combat_tune", "quests", "quest_data_core", "quest_data_act1",
-	"quest_data_act2", "quest_data_side", "run", "overworld_places", "placeholder_visual"]
+const CONTENT_SCRIPTS := ["items", "craft", "land", "tiers", "story", "combat_tune", "quests", "run", "overworld_places", "placeholder_visual"]
 ## Tables that have moved out of a script's constants keep their place in the pin: name them here ("items": ["WEAPONS"])
 ## and they are read with script.get(NAME), so the text stays the same when a table becomes data loaded at run time.
-const MOVED := {}
+## (Lane E1: these are now read from game/data/*.json through Content and handed out by the same scripts.)
+const MOVED := {
+	"items": ["SLOTS", "STARTING", "WEAPONS", "ARMOUR", "RANGED", "SPELLS", "SETS", "ELEMENT_COLORS", "UPGRADE_MAX", "FLASK_PRICE", "MAX_FLASKS"],
+	"craft": ["SKILLS", "COMBAT", "MAX_LEVEL", "PERKS", "MATS", "RECIPES", "TOOL_NAMES"],
+	"land": ["FOES"],
+	"tiers": ["LESSER_NAMES"],
+	"quests": ["NPCS", "MAIN", "SMALL_TALK"],
+}
+## Scripts that are gone, their tables now whole data files: pinned script name -> {pinned constant: [file, key]},
+## read with Content. (The four quest files' QUESTS were never pinned here: they are pinned merged, as "quests".)
+const GONE := {
+	"quest_data_core": {},
+	"quest_data_act1": {"LORE": ["quests_act1", "lore"], "BARKS": ["quests_act1", "barks"], "IDLE": ["quests_act1", "idle"]},
+	"quest_data_act2": {"LORE": ["quests_act2", "lore"], "BARKS": ["quests_act2", "barks"], "IDLE": ["quests_act2", "idle"]},
+	"quest_data_side": {"LORE": ["quests_side", "lore"], "BARKS": ["quests_side", "barks"], "IDLE": ["quests_side", "idle"]},
+}
 ## Actions PlaceholderVisual.play() knows, with the directions that change the pose.
 const ACTIONS := [[&"idle", 0], [&"taunt", 0], [&"windup", 0], [&"windup", 1], [&"windup", 2], [&"windup", 3], [&"feint", 0], [&"strike", 0],
 	[&"strike", 1], [&"strike", 2], [&"strike", 3], [&"stagger", 0], [&"broken", 0], [&"hit", 0], [&"guard", 0], [&"slash", 0], [&"slash", 1],
@@ -184,11 +198,15 @@ func _content() -> Dictionary:
 		var t := {}
 		var consts := scr.get_script_constant_map()
 		for k in consts:
-			# The four quest files' QUESTS are pinned merged, as the game runs them ("quests" below), not once more here.
-			if _is_data(consts[k]) and not (k == "QUESTS" and s.begins_with("quest_data_")):
+			if _is_data(consts[k]):
 				t[k] = consts[k]
 		for k in MOVED.get(s, []):
 			t[k] = scr.get(k)
+		tables[s] = t
+	for s in GONE:
+		var t := {}
+		for k in GONE[s]:
+			t[k] = Content.file(GONE[s][k][0])[GONE[s][k][1]]
 		tables[s] = t
 	out["tables"] = tables
 	# 2. What the game reads through its own functions (this part must survive any move of the tables).

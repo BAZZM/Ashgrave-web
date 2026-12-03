@@ -1,21 +1,13 @@
 class_name Quests
 extends RefCounted
 
-## Quests as data. The tables live in quest_data_core.gd (the five that shipped first),
-## quest_data_act1.gd (Act 1, pasted from docs/story/ACT1.md), quest_data_act2.gd (Act 2 part one,
-## docs/story/ACT2.md) and quest_data_side.gd (side quests, docs/story/SIDE_QUESTS.md); the schema is
-## docs/STORY_BIBLE.md section 9. This file only runs them. A quest's save entry stays {step, count, done}.
+## Quests as data. The tables are JSON files in game/data/, read through Content: quests_core.json (the five
+## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
+## docs/story/ACT2.md) and quests_side.json (side quests, docs/story/SIDE_QUESTS.md); quests.json holds the
+## NPC names, the main line and the villagers' small talk. The schema is docs/STORY_BIBLE.md section 9.
+## This file only runs them. A quest's save entry stays {step, count, done}.
 
-const CoreData := preload("res://scripts/quest_data_core.gd")
-const Act1Data := preload("res://scripts/quest_data_act1.gd")
-const Act2Data := preload("res://scripts/quest_data_act2.gd")
-const SideData := preload("res://scripts/quest_data_side.gd")
-
-const NPCS := {
-	"smith": "Brannoc the Smith", "elder": "Elder Maren", "alchemist": "Sister Wren",
-	"fisher": "Old Tam", "ranger": "Warden Isolde", "villager": "Villager",
-	"nan": "Nan Harrow", "oswin": "Keeper Oswin",
-}
+static var NPCS: Dictionary = Content.dict("quests", "npcs")
 
 const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper"}
 
@@ -26,23 +18,14 @@ static var rev := 0
 ## Quests that advanced this session, latest first (the tracker shows these first).
 static var recent: Array = []
 ## The main line: shown ahead of side quests when nothing has advanced yet (after a reload).
-const MAIN := ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter"]
-
-const SMALL_TALK := [
-	"The tower was quieter when I was young. Or I was.",
-	"Tam at the lake says the pike are biting.",
-	"Brannoc will forge anything if you bring the ore.",
-	"Do not go into Mirefen without a flask or two.",
-	"They say the stones east of the bridge hum at night.",
-]
+static var MAIN: Array = Content.list("quests", "main")
+static var SMALL_TALK: Array = Content.list("quests", "small_talk")
 
 
 static func _build() -> Dictionary:
 	var all := {}
-	all.merge(CoreData.QUESTS)
-	all.merge(Act1Data.QUESTS)
-	all.merge(Act2Data.QUESTS)
-	all.merge(SideData.QUESTS)
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side"]:
+		all.merge(Content.dict(f, "quests"))
 	return all
 
 
@@ -366,11 +349,11 @@ static func talk(npc: String) -> Dictionary:
 ## What an NPC says with nothing asked: the first of Act 2's and the side quests' idle variants that matches,
 ## else Act 1's (an empty result falls through to the villagers' small talk).
 static func idle_lines(npc: String) -> Array:
-	for src in [Act2Data.IDLE, SideData.IDLE]:
-		var l := lines(src.get(npc, ""))
+	for f in ["quests_act2", "quests_side"]:
+		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
-	return lines(Act1Data.IDLE.get(npc, ""))
+	return lines(Content.dict("quests_act1", "idle").get(npc, ""))
 
 
 static func act(action: String) -> Array:

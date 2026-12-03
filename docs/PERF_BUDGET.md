@@ -386,6 +386,9 @@ kept apart in the text (3 against 3.0), so tables that come back from a JSON fil
 - A content table that moves out of a script's constants (Stage 4 item 3) would drop out of the `tables` part of
   `content.json`. Name it in `MOVED` in `pin_bot.gd` (script and constant name) and it is read with
   `script.get(NAME)` instead, from wherever the script now keeps it, under the same key: the file must not change.
+  A script that is gone altogether (the four `quest_data_*.gd`, lane E1) is named in `GONE` with the data file and
+  key each of its pinned constants is now read from. Lane E1 moved the items, crafting, skills, foes and quests to
+  `game/data/*.json` this way (`docs/CONTENT_DATA.md`) with `content.json` unchanged.
 
 What the pins do not cover: pixels (colours as lit, shadows, the terrain and water shaders' output; the Golden Shots
 of `tools/shots.js` are for the eye), geometry beyond vertex counts and bounds, motion between the pinned poses, the

@@ -1,6 +1,6 @@
 # Ashgrave side quests, part one
 
-As built (`game/scripts/quest_data_side.gd`). Layout and rules as `ACT2.md`. Nine quests, all written to the
+As built (`game/data/quests_side.json` since lane E1; before that `game/scripts/quest_data_side.gd`). Layout and rules as `ACT2.md`. Nine quests, all written to the
 review's rewrite notes. Every flag a quest writes is read in this slice; the table in section 2 says where.
 
 ## 1. Order of play

@@ -28,185 +28,117 @@ var enraged_combos: Array = []
 var look := {}
 
 
+## The foes are data: game/data/foes.json (docs/CONTENT_DATA.md). "tower" holds the five archetypes with their
+## attack patterns and how loops, tiers and the elite and lesser variants scale them; "wild" the land's foes
+## (Land.FOES) and "ranged" what an archer or a caster swaps in. The functions below only read it.
+const DIRS := {"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "O": AttackDef.Dir.OVER, "T": AttackDef.Dir.THRUST}
+
+
+## Combos from data. Each combo is a list of attacks, each attack [direction, windup, damage as a multiple of
+## `d`, flags]: direction is L, R, O(ver) or T(hrust); flags, when given, hold h(eavy) and f(eint).
+static func _combos(spec: Array, d: float) -> Array:
+	var out: Array = []
+	for combo in spec:
+		var c: Array = []
+		for a in combo:
+			c.append(AttackDef.make(DIRS[a[0]], a[1], d * float(a[2]), a[3] if a.size() > 3 else ""))
+		out.append(c)
+	return out
+
+
 static func make_for(floor_n: int, loop: int) -> EnemyDef:
 	var e := EnemyDef.new()
-	var L := AttackDef.Dir.LEFT
-	var R := AttackDef.Dir.RIGHT
-	var O := AttackDef.Dir.OVER
-	var T := AttackDef.Dir.THRUST
-	var m := AttackDef.make
-	var d := 15.0
-	match floor_n:
-		1:
-			e.display_name = "The Cinder Warden"
-			e.title = "Guardian of the first stair"
-			e.max_hp = 230.0
-			e.look = {"style": "knight", "scale": 1.45, "body": Color(0.42, 0.36, 0.38), "accent": Color(0.85, 0.3, 0.1)}
-			e.combos = [
-				[m.call(L, 1.0, d)], [m.call(R, 1.0, d)], [m.call(O, 1.15, d * 1.3)],
-				[m.call(L, 0.95, d), m.call(R, 0.75, d)],
-				[m.call(T, 1.1, d * 1.2)],
-			]
-			e.enraged_combos = [
-				[m.call(R, 0.9, d), m.call(O, 0.8, d * 1.3)],
-				[m.call(L, 0.85, d), m.call(R, 0.65, d), m.call(O, 0.8, d * 1.3)],
-			]
-		2:
-			e.display_name = "Ashbound Duelist"
-			e.title = "She has never been touched"
-			e.max_hp = 200.0
-			e.speed = 1.22
-			e.idle_gap = 0.8
-			e.stagger_time = 1.2
-			d = 12.0
-			e.look = {"style": "duelist", "scale": 1.45, "body": Color(0.5, 0.48, 0.42), "accent": Color(0.2, 0.55, 0.5)}
-			e.combos = [
-				[m.call(L, 0.9, d), m.call(R, 0.6, d)],
-				[m.call(R, 0.9, d), m.call(L, 0.6, d)],
-				[m.call(L, 1.0, d, "f")], [m.call(R, 1.0, d, "f")],
-				[m.call(T, 0.95, d * 1.2), m.call(L, 0.6, d)],
-				[m.call(L, 0.85, d), m.call(R, 0.55, d), m.call(L, 0.55, d)],
-			]
-			e.enraged_combos = [
-				[m.call(R, 0.8, d), m.call(L, 0.5, d), m.call(R, 0.5, d), m.call(T, 0.7, d * 1.2)],
-				[m.call(O, 1.0, d * 1.3, "f"), m.call(L, 0.55, d)],
-			]
-		3:
-			e.display_name = "Gravemaul"
-			e.title = "The weight of the mountain"
-			e.max_hp = 360.0
-			e.speed = 0.88
-			e.idle_gap = 1.3
-			e.winded_time = 1.5
-			e.break_per_parry = 26.0
-			d = 21.0
-			e.look = {"style": "brute", "scale": 1.85, "body": Color(0.3, 0.27, 0.25), "accent": Color(0.55, 0.15, 0.6)}
-			e.combos = [
-				[m.call(O, 1.3, d * 1.5, "h")],
-				[m.call(L, 1.1, d)], [m.call(R, 1.1, d)],
-				[m.call(L, 1.1, d), m.call(O, 1.0, d * 1.5, "h")],
-				[m.call(T, 1.2, d * 1.2)],
-			]
-			e.enraged_combos = [
-				[m.call(R, 1.0, d), m.call(L, 0.8, d), m.call(O, 1.0, d * 1.5, "h")],
-				[m.call(L, 1.1, d, "hf")],
-			]
-		4:
-			e.display_name = "Keeper of the Grave Gate"
-			e.title = "None have passed"
-			e.max_hp = 320.0
-			e.speed = 1.1
-			d = 18.0
-			e.look = {"style": "sentinel", "scale": 1.55, "body": Color(0.22, 0.25, 0.36), "accent": Color(0.85, 0.72, 0.3)}
-			e.combos = [
-				[m.call(L, 0.95, d), m.call(R, 0.7, d)],
-				[m.call(O, 1.1, d * 1.4, "h")],
-				[m.call(R, 1.0, d, "f"), m.call(L, 0.6, d)],
-				[m.call(T, 1.0, d * 1.2), m.call(O, 0.8, d * 1.3)],
-				[m.call(L, 0.9, d), m.call(L, 0.7, d), m.call(R, 0.6, d)],
-			]
-			e.enraged_combos = [
-				[m.call(R, 0.8, d), m.call(L, 0.6, d), m.call(T, 0.7, d * 1.2), m.call(O, 0.8, d * 1.4, "h")],
-				[m.call(O, 1.0, d * 1.3, "f"), m.call(R, 0.6, d), m.call(L, 0.55, d)],
-			]
-		_:
-			e.display_name = "The Hollow Regent"
-			e.title = "King of ash, lord of nothing"
-			var usurper: bool = Run.data.get("flags", {}).has("throne")
-			e.max_hp = 460.0
-			e.speed = 1.15
-			e.idle_gap = 0.9
-			e.break_per_parry = 26.0
-			d = 20.0
-			e.look = {"style": "boss", "scale": 1.75, "body": Color(0.14, 0.13, 0.17), "accent": Color(1.0, 0.45, 0.1)}
-			if usurper:
-				var mine := Run.look()
-				e.display_name = "The Usurper King"
-				e.look = {"style": "boss", "scale": 1.75, "body": mine.body, "accent": mine.accent}
-			e.combos = [
-				[m.call(L, 0.9, d), m.call(R, 0.65, d), m.call(O, 0.8, d * 1.4)],
-				[m.call(O, 1.15, d * 1.6, "h")],
-				[m.call(T, 0.95, d * 1.2), m.call(L, 0.6, d)],
-				[m.call(R, 1.0, d, "f"), m.call(L, 0.55, d), m.call(R, 0.55, d)],
-				[m.call(L, 0.95, d, "h"), m.call(T, 0.8, d * 1.2)],
-			]
-			e.enraged_combos = [
-				[m.call(L, 0.75, d), m.call(R, 0.55, d), m.call(L, 0.55, d), m.call(R, 0.55, d), m.call(O, 0.8, d * 1.6, "h")],
-				[m.call(T, 0.8, d * 1.2), m.call(T, 0.7, d * 1.2), m.call(O, 0.9, d * 1.4, "f")],
-			]
-	e.weak = ["frost", "storm", "ember", "frost", "storm"][clampi(floor_n, 1, 5) - 1]
-	e.resist = ["ember", "frost", "storm", "ember", "ember"][clampi(floor_n, 1, 5) - 1]
+	var tower := Content.dict("foes", "tower")
+	var arches: Array = tower.archetypes
+	# Floors past the fourth (and any other number) are the last archetype.
+	var last := floor_n < 1 or floor_n >= arches.size()
+	var a: Dictionary = arches[arches.size() - 1] if last else arches[floor_n - 1]
+	e.display_name = a.name
+	e.title = a.title
+	for k in a.stats:
+		e.set(k, a.stats[k])
+	e.look = (a.look as Dictionary).duplicate(true)
+	if last and Run.data.get("flags", {}).has(tower.usurper.flag):
+		var mine := Run.look()
+		e.display_name = tower.usurper.name
+		e.look = {"style": a.look.style, "scale": a.look.scale, "body": mine.body, "accent": mine.accent}
+	var d: float = a.damage
+	e.combos = _combos(a.combos, d)
+	e.enraged_combos = _combos(a.enraged, d)
+	var by_floor: Dictionary = arches[clampi(floor_n, 1, arches.size()) - 1]
+	e.weak = by_floor.weak
+	e.resist = by_floor.resist
 
-	var hp_mul := 1.35 * (1.0 + 0.3 * loop)
-	var dmg_mul := 1.0 + 0.2 * loop
+	var lp: Dictionary = tower.loop
+	var hp_mul: float = lp.hp * (1.0 + lp.hp_per_loop * loop)
+	var dmg_mul: float = 1.0 + lp.dmg_per_loop * loop
 	e.max_hp *= hp_mul
-	e.speed = minf(e.speed + 0.05 * loop, 1.7)
-	for pool in [e.combos, e.enraged_combos]:
-		for c in pool:
-			for a in c:
-				a.damage *= dmg_mul
+	e.speed = minf(e.speed + lp.speed_per_loop * loop, lp.speed_max)
+	_scale_damage(e, dmg_mul)
 	return e
 
 
 static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 	var e: EnemyDef
+	var tower := Content.dict("foes", "tower")
 	match kind_s:
 		"elite":
-			var arche: int = [2, 3, 4, 1, 4][tier - 1]
+			var el: Dictionary = tower.elite
+			var arche: int = el.archetype[tier - 1]
 			e = make_for(arche, loop)
-			e.display_name = "Sworn " + ["Blade", "Maul", "Keeper", "Warden", "Keeper"][tier - 1]
+			e.display_name = el.names[tier - 1]
 			e.title = ""
-			e.max_hp *= 0.7
-			_scale_damage(e, 1.0 + 0.12 * (tier - arche))
-			e.look.scale = float(e.look.scale) * 0.9
+			e.max_hp *= el.hp
+			_scale_damage(e, el.dmg + el.dmg_per_tier * (tier - arche))
+			e.look.scale = float(e.look.scale) * el.look_scale
 		"lesser":
-			var arche2: int = [1, 1, 2, 2, 1][tier - 1]
+			var le: Dictionary = tower.lesser
+			var arche2: int = le.archetype[tier - 1]
 			e = make_for(arche2, loop)
-			e.display_name = Tiers.LESSER_NAMES[tier - 1]
+			e.display_name = le.names[tier - 1]
 			e.title = ""
-			e.max_hp *= 0.38
+			e.max_hp *= le.hp
 			e.enraged_combos = []
-			_scale_damage(e, 0.8 + 0.1 * (tier - arche2))
+			_scale_damage(e, le.dmg + le.dmg_per_tier * (tier - arche2))
 			var th: Dictionary = Tiers.THEMES[tier]
-			e.look = {"style": "knight" if arche2 == 1 else "duelist", "scale": 1.15, "body": (th.stone as Color).lightened(0.15), "accent": th.light}
+			e.look = {"style": le.styles[tier - 1], "scale": le.scale, "body": (th.stone as Color).lightened(le.lighten), "accent": th.light}
 		_:
 			e = make_for(tier, loop)
 	e.kind = kind_s
 
-	e.max_hp *= 1.5 + 0.45 * (tier - 1)
-	_scale_damage(e, 1.25 + 0.3 * (tier - 1))
+	var en: Dictionary = tower.encounter
+	e.max_hp *= en.hp + en.hp_per_tier * (tier - 1)
+	_scale_damage(e, en.dmg + en.dmg_per_tier * (tier - 1))
 	return e
 
 
 static func make_wild(id: String) -> EnemyDef:
 	var f: Dictionary = Land.FOES[id]
+	var rules := Content.dict("foes", "wild_rules")
 	var e := make_for(int(f.arche), 0)
 	e.display_name = f.name
 	e.title = ""
 	e.kind = "wild"
 	e.max_hp *= float(f.hp)
 	_scale_damage(e, float(f.dmg))
-	if int(f.level) < 20:
+	if int(f.level) < int(rules.enrage_level):
 		e.enraged_combos = []
 	e.look = {"style": f.style, "scale": f.scale, "body": f.body, "accent": f.accent}
-	var d := 14.0 * float(f.dmg)
-	var T := AttackDef.Dir.THRUST
-	var O := AttackDef.Dir.OVER
-	match f.get("ranged", ""):
-		"archer":
-			e.ranged = true
-			e.title = "archer"
-			e.look["over"] = {"back_bow": true, "blade": [0.7, 0.05]}
-			e.combos = [[AttackDef.make(T, 1.0, d)], [AttackDef.make(T, 0.9, d), AttackDef.make(T, 0.6, d)],
-				[AttackDef.make(T, 0.8, d), AttackDef.make(T, 0.55, d), AttackDef.make(T, 0.55, d)]]
-			e.enraged_combos = []
-		"caster":
-			e.ranged = true
-			e.title = "caster"
-			e.look["over"] = {"focus": f.accent, "cape": 1.0, "blade": [1.2, 0.035], "runes": true, "rune_color": f.accent}
-			e.combos = [[AttackDef.make(O, 1.15, d * 1.3, "h")], [AttackDef.make(O, 1.25, d * 1.3, "hf")],
-				[AttackDef.make(T, 0.95, d), AttackDef.make(O, 0.8, d * 1.3, "h")]]
-			e.enraged_combos = [[AttackDef.make(O, 0.9, d * 1.3, "h"), AttackDef.make(O, 0.8, d * 1.3, "h")]]
+	var kind_r: String = f.get("ranged", "")
+	if kind_r != "":
+		# An archer or a caster: its own title, look and attacks in place of the archetype's.
+		var r: Dictionary = Content.dict("foes", "ranged")[kind_r]
+		var d: float = rules.ranged_damage * float(f.dmg)
+		e.ranged = true
+		e.title = r.title
+		var over: Dictionary = (r.over as Dictionary).duplicate(true)
+		for k in over:
+			# "@accent": that colour of this foe.
+			if over[k] is String and (over[k] as String).begins_with("@"):
+				over[k] = f[(over[k] as String).substr(1)]
+		e.look["over"] = over
+		e.combos = _combos(r.combos, d)
+		e.enraged_combos = _combos(r.enraged, d)
 	return e
 
 
