@@ -11,8 +11,8 @@ fetched again at the 4.5.2-stable tag on 3 Dec 2026 and is identical to the 4.4.
 
 ## 1. Godot Engine 4.5.2 (stock web export template)
 
-Shipped as `part0.wasm`, `part1.wasm`, `part2.wasm` (one split engine binary),
-`index.js`, `index.audio.worklet.js`, `index.audio.position.worklet.js`.
+Shipped as `e452-part0.wasm`, `e452-part1.wasm`, `e452-part2.wasm` (one split engine binary),
+`engine452.js`, `engine452.audio.worklet.js`, `engine452.audio.position.worklet.js`.
 
 Licence: MIT. Text from
 https://github.com/godotengine/godot/blob/4.5.2-stable/LICENSE.txt
@@ -184,3 +184,24 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+---
+
+## 3. KayKit character bodies and animation clips
+
+Shipped since Build 22 inside the game pack as the imported forms of `game/assets/rig/knight.glb`, `rogue.glb`,
+`barbarian.glb`, `mage.glb`, `skeleton_warrior.glb` (five bodies: meshes and the shared 41-joint skeleton),
+`anims.glb` (the animation clips) and three of the four 128 px slots of `atlas.png` (the Knight, Rogue and Skeleton
+texture sheets). All are repacked from the originals by `tools/pack_characters.py`; `docs/ASSETS.md` records how, from
+which commits and on which dates. The gear on the figures (`ashgrave.glb`) and the fourth atlas slot are the project's
+own work.
+
+Sources: KayKit Character Pack: Adventures 1.0,
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0, and KayKit Character Pack: Skeletons 1.0,
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0, both by Kay Lousberg (KayKit).
+
+Licence: CC0 1.0 Universal, a public domain dedication
+(https://creativecommons.org/publicdomain/zero/1.0/). Each repository's `LICENSE.txt` says "License: (Creative Commons
+Zero, CC0)"; it was read on 12 Nov 2026 in both repositories and again on 3 Dec 2026 in the Adventures one
+(`docs/ASSETS.md`). CC0 asks for no notice and no attribution; this entry is here so that the list of what ships is
+complete, and `CREDITS.md` names the author as thanks.

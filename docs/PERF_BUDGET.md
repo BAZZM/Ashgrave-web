@@ -324,8 +324,10 @@ the bytes malloc has in use inside the wasm memory (`mused`, read as `perf-soak`
 | duel-pack | 67.5, 23.0, 215 | 72, 25, 270 | 64.8, 17.2, 169 | 69, 19.5, 220 |
 
 "Now" is the Build 22 candidate (Cinderlight and the rigged characters as the default; see "Build 22" below): the
-highest of three runs of this scenario on that build, 3 Dec 2026. The paragraph that follows describes how the
-Build 21 figures were read, and is kept for the spreads it records.
+highest of three runs of this scenario on that build, 3 Dec 2026. Lane K1 then took 1.5 MB of malloc off every stop
+(a script that was held twice; "Build 22" below): the malloc figures in this table were read before that and are
+about 1.5 MB above what the build reads now (title: 62.0 at Full, 61.4 at Safe). The limits were left as they are.
+The paragraph that follows describes how the Build 21 figures were read, and is kept for the spreads it records.
 
 "Now", since the move to Godot 4.5.2 (see "Godot 4.5.2" below): malloc in use is the highest of three runs of this
 scenario on 4.5.2. Video is the 4.5.2 reading where it rose above the 4.4.1 one (the tower at both sizes, the Full
@@ -404,12 +406,30 @@ Against the Build 21 readings (the tables as they stood before this section):
 - **malloc in use: every limit raised, by 1 to 5 MB** (Safe: +1 to +3; Full: +2 to +3, the tower and the pack duel
   +5). Readings rose by 1.1 to 3.3 MB at Safe and by 1.9 to 4.8 MB at Full. With the code-built figures the same
   build reads within 0.7 MB of these at the stops that do not spread (the rigs themselves cost malloc almost
-  nothing; a pack duel about 2 MB), so this is the look's tables,
-  shaders and particles, the scripts and data added since Build 21, and at Full the plain body face (a second set
-  of glyph textures). Two savings were made so the Full duels and tower need no more than the rule gives: draw
-  calls (above), and the duel HUD's plain face is drawn at four sizes, three of which the land HUD has already made
-  (`Hud._body_size`): with seven sizes the Full tower read 61.8 to 63.7 MB and 19.1 to 20.1 MB of video, with four
-  60.3 and 18.6. Without that the limit of the Full tower would have been 68.
+  nothing; a pack duel about 2 MB). What the rise was made of, as first written here ("the look's tables, shaders and
+  particles, the scripts and data added since Build 21, and at Full the plain body face"), was wrong in its largest
+  part: see the correction below. Two savings were made so the Full duels and tower need no more than the rule gives:
+  draw calls (above), and the duel HUD's plain face is drawn at four sizes, three of which the land HUD has already
+  made (`Hud._body_size`): with seven sizes the Full tower read 61.8 to 63.7 MB and 19.1 to 20.1 MB of video, with
+  four 60.3 and 18.6. Without that the limit of the Full tower would have been 68.
+- **Correction (lane K1, 3 Dec 2026): 1.5 MB of that malloc was one script held twice, and is gone.** A review found
+  the candidate in the fallback look (`AG_LOOK=classic`: the same figures, objects, resources and video memory as
+  Build 21) holding 1.93 MB (2,019,072 bytes) more malloc than Build 21 at every stop: at the Full title 65,868,064 bytes against
+  63,848,992, in Hearthvale 71,353,528 against 69,334,968, the same to within 1 KB on a second run of each. It is not
+  the size of the pack (Build 21 with 1,630,196 bytes of padding added to its pack, which makes it the candidate's size, reads 63,850,504) and not the rig's files
+  (the candidate packed without `assets/rig/`, `rig.json` and the rig scripts reads 65,861,288). It was one line:
+  `fighter_visual.gd`, a script with a class name that every figure extends, had gained a `preload` of `look.gd`.
+  With that line the engine counts one object more (2,816 against 2,815 at the classic title) and holds 1.48 MB more,
+  which fits a second compiled copy of `look.gd` (1,000 lines and the palette tables), though the copy was not shown
+  directly; the same preload in other scripts with a class name (`land.gd`, tried) costs nothing, so it is not a
+  rule about class names. `FighterVisual.proof()` now asks for the script with `load()` once, and `rig_visual.gd`,
+  which no class names, has the preload. After: classic title 64,296,264 (-1.50 MB), Hearthvale 69,781,728; the
+  default look at Full, title 65,050,008 against 66,610,344 (-1.49 MB), Hearthvale 71,386,608 against 72,945,064; so
+  every stop of every look is about 1.5 MB lower than the tables above say. What is left of the classic look's rise
+  over Build 21 is 0.43 MB: 0.27 MB goes when Build 21's `hud.gd` is put back (the duel HUD's desktop layout and
+  plain face are code and constants that load in every look), 0.02 MB with its `duel.gd`, and the remaining 0.14 MB
+  is spread over the other scripts that changed and was not traced further. The limits were not lowered here
+  (a lowering wants three runs and the rule; the readings of one full run after the fix are in the lane's report).
 - **Without a limit raise, eight Full stops and eight Safe stops fail on video, and the Full tower (60.3 against
   60) and Full pack duel (67.5 against 67) on malloc as well.** No reading at Safe passed its old malloc limit. The
   raises are the rule applied to what the new default measures, not room to grow into, and they need the
