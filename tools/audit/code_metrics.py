@@ -286,7 +286,7 @@ LABEL = {}
 rows = []
 for f in files:
     L = src[f]
-    total = len(L)
+    total = len(L) - (1 if L and L[-1] == "" else 0)   # as `wc -l` counts
     blank = sum(1 for l in L if not l.strip())
     comment = sum(1 for l in L if l.strip().startswith("#"))
     fs = [x for x in funcs if x["script"] == f]
@@ -449,6 +449,74 @@ print(f"funcs > 60 lines: {tot('funcs_over_60')}; typed locals {tot('local_vars_
       f"params typed {tot('params_typed')} / untyped {tot('params_untyped')}; returns typed {tot('returns_typed')} / untyped {tot('returns_untyped')}")
 print(f"material/mesh .new sites: {tot('mat_sites')} / {tot('mesh_sites')}; load()/preload sites {tot('load_sites')}; tweens {tot('tween_sites')}; lambdas {tot('lambda_sites')}")
 print(f"hot functions: {tot('hot_funcs')} ({tot('hot_lines')} lines); alloc sites in them {tot('hot_alloc_sites')}, .new {tot('hot_new')}, dict-key {tot('hot_dict_key')}")
+RESP = {
+ "anim_pack_visual.gd": "Dead. Would map animation-pack clips to figure actions; nothing instantiates it.",
+ "arena.gd": "Backdrop, sky and lights of the standalone duel scene (`duel.tscn`), reached only by test flags.",
+ "attack_def.gd": "One enemy attack (direction, windup, damage, flags) as a Resource.",
+ "combat_tune.gd": "Combat feel and rule numbers (`B1`, 80 keys) and sound layers as constant tables.",
+ "craft.gd": "Skills, materials, recipes, perks as constants; xp curve; craft rules and checks.",
+ "duel.gd": "Duel scene root: all duel state, player input, parry/slash/damage rules, rewards, result, hand-back.",
+ "duel_bot.gd": "Duel test robots (solo and PvP) and screenshot timing.",
+ "duel_enemy.gd": "Enemy state machine, combo choice, how a strike resolves, side foes in a pack.",
+ "duel_fx.gd": "Duel camera, shake, sparks, hit-stop, slow motion, vibration.",
+ "duel_posture.gd": "Posture, break and execution rules for both sides.",
+ "duel_pvp.gd": "Player-versus-player turn protocol over the relay.",
+ "duel_stage.gd": "Places the duel in the host world; seats side foes; switches target.",
+ "enemy_def.gd": "Enemy definition plus the builders of enemy stats and attack patterns, in code, by tier and wild kind.",
+ "fighter_visual.gd": "Base class every figure implements, plus the rig on/off switch and the hero factory.",
+ "hud.gd": "Duel HUD: bars, tells, buttons, swipe input, result screen.",
+ "items.gd": "Item tables (weapons, armour, ranged, spells, sets) and the hero's look from gear.",
+ "land.gd": "The open land as data and pure functions: biomes, river, lake, roads, heights, colours, places, foes, gather nodes.",
+ "mesh_kit.gd": "Mesh builders (lathe, tube, blade, horn, shield) with a result cache, and `merge`.",
+ "online.gd": "Autoload: MQTT relay connections over WebSocket, presence, direct messages.",
+ "overworld.gd": "Land scene root and state bus: setup, per-frame order, biome change, periodic save, map texture, look-test and asset-test code.",
+ "overworld_bot.gd": "Land test robots (tour, gather, golden shots, agility, quest robots) and screenshot timing.",
+ "overworld_duels.gd": "Starting land duels (pack grouping), cleanup, the PvP handshake and aftermath.",
+ "overworld_hero.gd": "Hero movement, dash, sub-stepping, unstick, follow camera, stat refresh.",
+ "overworld_interact.gd": "What is near the hero each frame, foe spawn and chase, prompt, interact, gathering, beasts, taskmaster.",
+ "overworld_kit.gd": "Static prop mesh and material cache (`mat`, `mesh`) and the `_part` helper.",
+ "overworld_places.gd": "Village and places built in code: houses, stalls, NPC figures, stations, tower gate, walkers.",
+ "overworld_remote.gd": "Publishing our position; showing, easing and removing other players.",
+ "overworld_sky.gd": "Sky, sun, ambient light and fog by time of day and biome; rain.",
+ "overworld_terrain.gd": "Chunk streaming, ground and water meshes, scatter, gather nodes, spawn records, collision (`_blocked`).",
+ "overworld_travel.gd": "Fast travel between discovered places (markers, jump, arrival, refusal rules); has its own `_process`.",
+ "perf.gd": "Autoload: crash breadcrumb and death diagnosis, restart banner, performance overlay, debug dumps, physics-server workaround.",
+ "placeholder_visual.gd": "The code-built character: body, limbs by IK, weapons, trails, animation by tweens (`_build` 211 lines).",
+ "quality.gd": "The two quality levels (full, safe) and what each switches.",
+ "quest_data_act1.gd": "Act 1 quests, lore, barks, idle talk as one constant table.",
+ "quest_data_act2.gd": "Act 2 part one quests, lore, barks, idle talk as constant tables.",
+ "quest_data_core.gd": "The five quests that shipped before Act 1, as constant data.",
+ "quest_data_side.gd": "Side quests and idle talk as constant tables.",
+ "quests.gd": "Runs quest data: steps, NPC talk, kill and reach hooks, tracker, journal text.",
+ "rig_check.gd": "Automated checks of the KayKit rig (clips, bones, poses), run by the bot suite.",
+ "rig_clips.gd": "Rig clip names and action-to-clip tables.",
+ "rig_cycle.gd": "Debug counter that cycles scenes to test rig release.",
+ "rig_looks.gd": "Maps the game's look data to what the rig shows (sword, shield, armour).",
+ "rig_looktest.gd": "Debug scene showing the rig at several framings.",
+ "rig_visual.gd": "KayKit rig figure (glb, atlas, clips, gear), flag-only, parallel to `placeholder_visual`.",
+ "run.gd": "The save and character progress: data, migrate, stats, skills, perks, rewards, quality setting, session state.",
+ "sfx.gd": "Sound effects pool, layered stacks, the ambience loop.",
+ "soak_bot.gd": "Long-run memory soak robot and debug switches.",
+ "story.gd": "Inscriptions, enemy barks, heir letters, relics, lore backfill.",
+ "tex_kit.gd": "Shader strings and cached materials for ground, water, trees (used) and look-test surfaces (not used in play).",
+ "tex_looktest.gd": "Debug scene comparing texture treatments.",
+ "tiers.gd": "Tower tier themes and room rectangles, as data and a few functions.",
+ "world.gd": "The tower scene root: tier geometry, entities, movement, camera, duels, interact (unsplit).",
+ "world_bot.gd": "Tower test robots and wall checks.",
+ "world_hud.gd": "HUD for land and tower plus bag, shop, lists, skills, quests, map, players, talk, perks screens.",
+}
+if "--table" in sys.argv:       # the table in docs/audit/CODE.md section 1
+    by = {r["script"]: r for r in rows}
+    print("| Script | Lines | Fns | Longest | Flags | Responsible for | In: scripts / refs | Out: scripts / refs |")
+    print("|---|---:|---:|---:|---|---|---:|---:|")
+    for r in sorted(rows, key=lambda r: -r["lines"]):
+        f = r["script"]
+        flags = ("T" if r["tooling_or_debug"] else "") + ("D" if f.startswith("quest_data") or f in ("combat_tune.gd", "tiers.gd") else "") \
+            + ("R" if f in ("rig_visual.gd", "rig_clips.gd", "rig_looks.gd") else "") + ("S" if r["compiled_at_startup"] else "") + ("." if not r["in_release_pack"] else "")
+        print(f"| `{f}` | {r['lines']:,} | {r['funcs']} | {r['longest_func']} | {flags} | {RESP.get(f, '')} | {r['reached_by_scripts']} / {r['reached_by_sites']} | {r['reaches_into_scripts']} / {r['reaches_into_sites']} |")
+if "--members" in sys.argv:    # what other scripts reach for most in each widely-used script
+    for t in ("duel.gd", "overworld.gd", "run.gd", "land.gd", "items.gd", "world_hud.gd", "hud.gd"):
+        print(t, ", ".join(f"{k} {n}" for k, n in members[t].most_common(14)))
 if "--top" in sys.argv:
     for x in sorted(funcs, key=lambda x: -x["length"])[:40]:
         print(f'{x["length"]:5d} {x["script"]}:{x["name"]}')
