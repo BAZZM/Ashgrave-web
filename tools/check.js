@@ -175,12 +175,22 @@ function dlmallocStateAddr() {
       } else if (id === 10) code = st;
       p = st + len;
     }
-    if (mallocIx < 0 || code < 0) return _gmAddr;
+    if (code < 0) return _gmAddr;
+    // Engines that do not export malloc (Godot 4.7's web build): the one function body with dlmalloc's prologue (a stack
+    // frame, then `if (bytes <= 244)` reading gm->smallmap) is the same function the export named in 4.4 and 4.5.
+    let target = mallocIx >= 0 ? mallocIx - nimp : -1;
     p = code;
     const n = u();
+    if (target < 0) {
+      const hits = [];
+      for (let i = 0; i < n; i++) { const sz = u(); const st = p; if (/^01..7f230041106b22..2400(0240)+200041f4014d0440/.test(b.slice(st, st + 48).toString('hex'))) hits.push(i); p = st + sz; }
+      if (hits.length !== 1) return _gmAddr;
+      target = hits[0];
+      p = code; u();
+    }
     for (let i = 0; i < n; i++) {
       const sz = u(); const st = p;
-      if (i === mallocIx - nimp) {
+      if (i === target) {
         const nl = u(); for (let j = 0; j < nl; j++) { u(); p++; }
         // Only the opcodes that occur before the first load in dlmalloc's prologue need decoding.
         for (let k = 0; k < 200 && p < st + sz; k++) {
