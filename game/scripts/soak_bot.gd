@@ -340,6 +340,11 @@ func _main() -> void:
 		print("SOAK done title only")
 		get_tree().quit()
 		return
+	if "--soak=survey" in OS.get_cmdline_user_args():
+		await _survey()
+		print("SOAK done survey")
+		get_tree().quit()
+		return
 	_land().begin()
 	print("SOAK start biomes=%s" % [_waypoints().size()])
 	# --soak-cycles=N plays more cycles than the minimum (longer soaks resolve slower growth).
@@ -748,3 +753,120 @@ func _mesh_bytes(m: Mesh) -> int:
 			var a := m.surface_get_arrays(i)
 			b += (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 32 + (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() * 4 if a.size() > 0 else 0
 	return b
+
+
+## Memory survey (debug, --soak=survey; tools/audit/perf_survey.js): one "SURVEY phase=..." line at the title, standing
+## in the village and in each of the six land biomes, in the middle of a wild duel, in the tower (tier 2) and in the middle
+## of a pack duel there. Each line holds readings() plus render objects, draw calls and primitives averaged over 8 frames;
+## then it waits about 2 real seconds so the page can read its own figures (audio, WebGL, Pss).
+func _survey() -> void:
+	await _survey_line("title")
+	_land().begin()
+	var spots := {"village": Land.START}
+	var z := Land.Z_MIN + 20.0
+	while z < Land.Z_MAX - 20.0:
+		var x := -Land.X_MAX + 20.0
+		while x < Land.X_MAX - 20.0:
+			var b := Land.biome(x, z)
+			if not spots.has(b) and not Land.is_water(x, z) and Land.road_dist(x, z) > 6.0:
+				spots[b] = Vector3(x, 0, z)
+			x += 37.0
+		z += 37.0
+	for b in ["village", "meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]:
+		if not spots.has(b):
+			print("SURVEY skip land-%s (no spot)" % b)
+			continue
+		for attempt in 3:
+			doing = "survey " + b
+			var ow := _land()
+			if ow == null:
+				return
+			_put(ow, spots[b])
+			await _wait(6.0)
+			if _in_duel():
+				# A foe caught the hero: fight it out and stand there again.
+				await _finish_duel()
+				await _until(func(): return _land() != null and not _in_duel(), 120.0)
+				continue
+			await _survey_line("land-" + b)
+			break
+	# A wild duel in the Meadows: the reading is taken 6 game seconds in.
+	want_bot = "soak"
+	var ow2 := _land()
+	_put(ow2, spots.get("meadow", Land.START))
+	await _wait(1.0)
+	ow2 = _land()
+	var e := _foe_near(ow2, spots.get("meadow", Land.START)) if ow2 != null and not _in_duel() else {}
+	if _in_duel() or not e.is_empty():
+		if not _in_duel():
+			_put(ow2, (e.pos as Vector3) + Vector3(7, 0, 0))
+			await _until(func(): return _land() == null or e.node != null or _in_duel(), 10.0)
+		if not _in_duel() and e.node != null and _land() != null:
+			_land().duels._start_duel(e)
+		if await _until(func(): return _in_duel(), 10.0):
+			await _wait(6.0)
+			if _in_duel():
+				await _survey_line("duel-solo")
+		await _finish_duel()
+	else:
+		print("SURVEY skip duel-solo (no foe)")
+	await _until(func(): return _land() != null and not _in_duel(), 120.0)
+	await _wait(2.0)
+	# Into the tower by its gate, then tier 2 and a pack duel there.
+	var ow3 := _land()
+	_put(ow3, Vector3(Land.TOWER_GATE.x, 0, Land.TOWER_GATE.y + 3.0))
+	ow3._collect_ents()
+	for t0 in ow3.ents:
+		if t0.type == "tower":
+			ow3.near = t0
+	ow3.interaction.interact()
+	if not await _until(func(): return _tower() != null, 120.0):
+		print("SURVEY skip tower (did not load)")
+		return
+	await _wait(2.0)
+	var t := _tower()
+	t._travel(2, "entrance")
+	var old := t.get_instance_id()
+	if not await _until(func(): return _tower() != null and _tower().get_instance_id() != old, 120.0):
+		print("SURVEY skip tower (tier 2 did not load)")
+		return
+	await _wait(2.0)
+	await _survey_line("tower")
+	t = _tower()
+	var first := {}
+	var second := {}
+	for f in t.ents:
+		if f.type == "foe" and f.kind != "guardian" and f.node != null:
+			if first.is_empty():
+				first = f
+			elif second.is_empty():
+				second = f
+	if first.is_empty() or second.is_empty():
+		print("SURVEY skip duel-pack (no two foes)")
+		return
+	second.pos = (first.pos as Vector3) + Vector3(2.0, 0, 0)
+	(second.node as Node3D).position = second.pos
+	t._start_duel(first)
+	if await _until(func(): return _in_duel(), 10.0):
+		await _wait(6.0)
+		if _in_duel():
+			await _survey_line("duel-pack")
+
+
+func _survey_line(name: String) -> void:
+	await _frames(3)
+	var sum := [0, 0, 0]
+	for i in 8:
+		await get_tree().process_frame
+		sum[0] += _mon(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		sum[1] += _mon(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+		sum[2] += _mon(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	var sc := get_tree().current_scene
+	var hp: Variant = sc.get("hero_pos") if sc != null else null
+	var where := Land.biome(hp.x, hp.z) if hp is Vector3 and sc is Overworld else "-"
+	print("SURVEY phase=%s biome=%s draw8=%d obj8=%d prim8=%d fps=%d %s" % [name, where, sum[0] / 8, sum[1] / 8, sum[2] / 8,
+		int(Engine.get_frames_per_second()), readings()])
+	# About 2 real seconds while the page reads its own figures (the game runs on).
+	var end := Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < end:
+		await get_tree().process_frame
