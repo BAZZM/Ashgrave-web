@@ -11,7 +11,8 @@ const THEMES := {
 	5: {"name": "The Pyre Court", "amb": Color("#4A2E2A"), "stone": Color(0.14, 0.12, 0.14), "light": Color("#FFB84D"), "sky_top": Color(0.04, 0.01, 0.02), "sky_low": Color(0.5, 0.2, 0.08), "fog": Color(0.16, 0.07, 0.05), "wall": 6.0, "special": "throne"},
 }
 
-const LESSER_NAMES := ["Ash Thrall", "Cistern Lurker", "Forge Hand", "Rook Sentry", "Pyre Guard"]
+## The lesser foe of each tier, by name: data, beside the other tower foes in game/data/foes.json.
+static var LESSER_NAMES: Array = Content.dict("foes", "tower").lesser.names
 const ENTRANCE := Vector3(0, 0, 2.0)
 const EXIT := Vector3(0, 0, -44.5)
 

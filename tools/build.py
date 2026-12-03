@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Pack game/ into the data file the web page loads.
 
-Writes game_<hash>.wasm (a Godot 4.4 pack, despite the extension) at the repo
+Writes game_<hash>.wasm (a Godot 4.5 pack, despite the extension) at the repo
 root, points index.html at it, and removes the previous pack. The engine itself
-(part0-2.wasm) is the stock Godot 4.4.1 web build and is not rebuilt here.
+(e452-part0-2.wasm, engine452.js and its worklets) is the stock Godot 4.5.2 web build and is not rebuilt here.
 
     python3 tools/build.py                # build the release pack
     python3 tools/build.py --check        # exit 1 if the committed pack is stale
@@ -31,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "game"
 INDEX = ROOT / "index.html"
-GODOT_VERSION = (4, 4, 1)
+GODOT_VERSION = (4, 5, 2)
 ALIGN = 16
 TEX_DIR = "assets/textures/"
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
@@ -108,7 +108,7 @@ def main() -> int:
     html = INDEX.read_text()
     current = re.search(r"game_[0-9a-f]{10}\.wasm", html).group(0)
     new_html = html.replace(current, name)
-    new_html, n = re.subn(r'"index\.pck":\d+', '"index.pck":%d' % len(pack), new_html)
+    new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)
     assert n == 1, "index.html no longer has the pack size in GODOT_CONFIG"
 
     if "--check" in sys.argv:

@@ -151,7 +151,7 @@ const MEMFLAGS = ['--enable-precise-memory-info', '--js-flags=--expose-gc'];
 // sound ever ends, and the engine keeps a copy of every sound played (a headless artifact, not the game's).
 const AUDIO_ON = ['--autoplay-policy=no-user-gesture-required'];
 
-// Finer wasm heap reading than the 16 MB memory size. The engine (part0-2.wasm, stock Godot 4.4.1) allocates with
+// Finer wasm heap reading than the 16 MB memory size. The engine (part0-2.wasm, stock Godot 4.5.2) allocates with
 // emscripten's dlmalloc and exports `malloc`; the first `i32.const X; i32.load` in malloc's body reads
 // gm->smallmap, so X is the address of dlmalloc's malloc_state. Found once per run from the wasm file itself (no
 // hard-coded address); null if the pattern is not there (another engine build), and the columns then read '-'.
@@ -160,7 +160,7 @@ function dlmallocStateAddr() {
   if (_gmAddr !== undefined) return _gmAddr;
   _gmAddr = null;
   try {
-    const b = Buffer.concat(['part0.wasm', 'part1.wasm', 'part2.wasm'].map((f) => fs.readFileSync(path.join(ROOT, f))));
+    const b = Buffer.concat(['e452-part0.wasm', 'e452-part1.wasm', 'e452-part2.wasm'].map((f) => fs.readFileSync(path.join(ROOT, f))));
     let p = 8;
     const u = () => { let r = 0, s = 0, x; do { x = b[p++]; r += (x & 0x7f) * 2 ** s; s += 7; } while (x & 0x80); return r; };
     const sl = () => { let r = 0, s = 0, x; do { x = b[p++]; r |= (x & 0x7f) << s; s += 7; } while (x & 0x80); if (s < 32 && (x & 0x40)) r |= -1 << s; return r; };
@@ -983,24 +983,27 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // Limits: the highest of the PERF.md median and three 3 Dec 2026 runs of this scenario, plus 4 MB (malloc in use, rounded
 // up to a whole MB), plus 2 MB (video, rounded up to 0.5) or times 1.25 (draw calls, rounded up to 10); the Old Ruins and
 // the Ashlands get 5 and 3 MB (their readings spread more). The doc says how to change them. MB = 1048576.
+// Godot 4.5.2 (lane F1, 3 Dec 2026): the engine holds 3-8 MB more in malloc at every stop, so every malloc limit was set again
+// by the same rule from three runs on 4.5.2; so were the three video limits whose reading rose (the tower at both sizes, the
+// Full pack duel). The other video limits, the draw calls and the 96 MB memory size stay. The engine download limit fell.
 const BUDGET = {
-  download: { pack: 3.40, engine: 9.15, total: 12.65 },
+  download: { pack: 3.40, engine: 9.00, total: 12.50 },
   runs: [
     {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: {
-        'title': [62, 21.5, 430], 'land-village': [66, 24, 530], 'land-meadow': [67, 23.5, 250], 'land-forest': [65, 23, 300],
-        'land-marsh': [65, 23, 500], 'land-quarry': [65, 23.5, 410], 'land-ruins': [71, 29, 290], 'land-ashlands': [70, 28.5, 190],
-        'duel-solo': [71, 28, 700], 'tower': [58, 17, 720], 'duel-pack': [62, 21, 410],
+        'title': [66, 21.5, 430], 'land-village': [71, 24, 530], 'land-meadow': [72, 23.5, 250], 'land-forest': [70, 23, 300],
+        'land-marsh': [70, 23, 500], 'land-quarry': [71, 23.5, 410], 'land-ruins': [77, 29, 290], 'land-ashlands': [77, 28.5, 190],
+        'duel-solo': [79, 28, 700], 'tower': [60, 18, 720], 'duel-pack': [67, 22.5, 410],
       },
     },
     {
       name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
-        'title': [62, 15.5, 270], 'land-village': [66, 18, 430], 'land-meadow': [67, 18, 310], 'land-forest': [64, 17.5, 260],
-        'land-marsh': [65, 17.5, 310], 'land-quarry': [65, 17.5, 300], 'land-ruins': [70, 22.5, 190], 'land-ashlands': [69, 23, 140],
-        'duel-solo': [71, 22, 630], 'tower': [58, 11.5, 370], 'duel-pack': [63, 16.5, 370],
+        'title': [66, 15.5, 270], 'land-village': [71, 18, 430], 'land-meadow': [72, 18, 310], 'land-forest': [70, 17.5, 260],
+        'land-marsh': [70, 17.5, 310], 'land-quarry': [70, 17.5, 300], 'land-ruins': [78, 22.5, 190], 'land-ashlands': [76, 23, 140],
+        'duel-solo': [78, 22, 630], 'tower': [60, 12, 370], 'duel-pack': [66, 16.5, 370],
       },
     },
   ],
@@ -1013,8 +1016,8 @@ const BUDGET = {
 function downloadSizes() {
   const zlib = require('zlib');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const files = new Set(['index.html', 'index.js', 'index.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js']);
-  for (const m of html.matchAll(/"(part\d+\.wasm)"/g)) files.add(m[1]);
+  const files = new Set(['index.html', 'engine452.js', 'index.png', 'engine452.audio.worklet.js', 'engine452.audio.position.worklet.js']);
+  for (const m of html.matchAll(/"([\w-]*part\d+\.wasm)"/g)) files.add(m[1]);
   const pack = (/realFetch\("(game_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   if (pack) files.add(pack);
   const out = { pack: 0, engine: 0, total: 0, raw: 0, packFile: pack || null, missing: [] };
@@ -1026,7 +1029,7 @@ function downloadSizes() {
     out.total += gz;
     out.raw += b.length;
     if (f === pack) out.pack += gz;
-    else if (/^part\d+\.wasm$/.test(f)) out.engine += gz;
+    else if (/^[\w-]*part\d+\.wasm$/.test(f)) out.engine += gz;
   }
   return out;
 }

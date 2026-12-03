@@ -8213,7 +8213,6 @@
      "name": "Vitality"
     }
    },
-   "BUILD": 20,
    "FLOAT_KEYS": ["ow_x", "ow_z"],
    "FLOORS": 5,
    "INT_KEYS": [

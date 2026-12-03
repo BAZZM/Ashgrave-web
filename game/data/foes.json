@@ -1,0 +1,123 @@
+{
+ "$float": ["hp", "dmg", "scale", "damage", "max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry", "combos", "enraged",
+  "hp_per_loop", "dmg_per_loop", "speed_per_loop", "speed_max", "hp_per_tier", "dmg_per_tier", "look_scale", "lighten", "cape", "blade"],
+
+ "tower": {
+  "loop": {"hp": 1.35, "hp_per_loop": 0.3, "dmg_per_loop": 0.2, "speed_per_loop": 0.05, "speed_max": 1.7},
+  "encounter": {"hp": 1.5, "hp_per_tier": 0.45, "dmg": 1.25, "dmg_per_tier": 0.3},
+  "elite": {"archetype": [2, 3, 4, 1, 4], "names": ["Sworn Blade", "Sworn Maul", "Sworn Keeper", "Sworn Warden", "Sworn Keeper"], "hp": 0.7, "dmg": 1.0, "dmg_per_tier": 0.12, "look_scale": 0.9},
+  "lesser": {"archetype": [1, 1, 2, 2, 1], "names": ["Ash Thrall", "Cistern Lurker", "Forge Hand", "Rook Sentry", "Pyre Guard"], "styles": ["knight", "knight", "duelist", "duelist", "knight"], "hp": 0.38, "dmg": 0.8, "dmg_per_tier": 0.1, "scale": 1.15, "lighten": 0.15},
+  "usurper": {"flag": "throne", "name": "The Usurper King"},
+  "archetypes": [
+   {
+    "name": "The Cinder Warden", "title": "Guardian of the first stair", "weak": "frost", "resist": "ember",
+    "stats": {"max_hp": 230.0},
+    "look": {"style": "knight", "scale": 1.45, "body": {"$color": [0.42, 0.36, 0.38]}, "accent": {"$color": [0.85, 0.3, 0.1]}},
+    "damage": 15.0,
+    "combos": [
+     [["L", 1.0, 1.0]], [["R", 1.0, 1.0]], [["O", 1.15, 1.3]],
+     [["L", 0.95, 1.0], ["R", 0.75, 1.0]],
+     [["T", 1.1, 1.2]]
+    ],
+    "enraged": [
+     [["R", 0.9, 1.0], ["O", 0.8, 1.3]],
+     [["L", 0.85, 1.0], ["R", 0.65, 1.0], ["O", 0.8, 1.3]]
+    ]
+   },
+   {
+    "name": "Ashbound Duelist", "title": "She has never been touched", "weak": "storm", "resist": "frost",
+    "stats": {"max_hp": 200.0, "speed": 1.22, "idle_gap": 0.8, "stagger_time": 1.2},
+    "look": {"style": "duelist", "scale": 1.45, "body": {"$color": [0.5, 0.48, 0.42]}, "accent": {"$color": [0.2, 0.55, 0.5]}},
+    "damage": 12.0,
+    "combos": [
+     [["L", 0.9, 1.0], ["R", 0.6, 1.0]],
+     [["R", 0.9, 1.0], ["L", 0.6, 1.0]],
+     [["L", 1.0, 1.0, "f"]], [["R", 1.0, 1.0, "f"]],
+     [["T", 0.95, 1.2], ["L", 0.6, 1.0]],
+     [["L", 0.85, 1.0], ["R", 0.55, 1.0], ["L", 0.55, 1.0]]
+    ],
+    "enraged": [
+     [["R", 0.8, 1.0], ["L", 0.5, 1.0], ["R", 0.5, 1.0], ["T", 0.7, 1.2]],
+     [["O", 1.0, 1.3, "f"], ["L", 0.55, 1.0]]
+    ]
+   },
+   {
+    "name": "Gravemaul", "title": "The weight of the mountain", "weak": "ember", "resist": "storm",
+    "stats": {"max_hp": 360.0, "speed": 0.88, "idle_gap": 1.3, "winded_time": 1.5, "break_per_parry": 26.0},
+    "look": {"style": "brute", "scale": 1.85, "body": {"$color": [0.3, 0.27, 0.25]}, "accent": {"$color": [0.55, 0.15, 0.6]}},
+    "damage": 21.0,
+    "combos": [
+     [["O", 1.3, 1.5, "h"]],
+     [["L", 1.1, 1.0]], [["R", 1.1, 1.0]],
+     [["L", 1.1, 1.0], ["O", 1.0, 1.5, "h"]],
+     [["T", 1.2, 1.2]]
+    ],
+    "enraged": [
+     [["R", 1.0, 1.0], ["L", 0.8, 1.0], ["O", 1.0, 1.5, "h"]],
+     [["L", 1.1, 1.0, "hf"]]
+    ]
+   },
+   {
+    "name": "Keeper of the Grave Gate", "title": "None have passed", "weak": "frost", "resist": "ember",
+    "stats": {"max_hp": 320.0, "speed": 1.1},
+    "look": {"style": "sentinel", "scale": 1.55, "body": {"$color": [0.22, 0.25, 0.36]}, "accent": {"$color": [0.85, 0.72, 0.3]}},
+    "damage": 18.0,
+    "combos": [
+     [["L", 0.95, 1.0], ["R", 0.7, 1.0]],
+     [["O", 1.1, 1.4, "h"]],
+     [["R", 1.0, 1.0, "f"], ["L", 0.6, 1.0]],
+     [["T", 1.0, 1.2], ["O", 0.8, 1.3]],
+     [["L", 0.9, 1.0], ["L", 0.7, 1.0], ["R", 0.6, 1.0]]
+    ],
+    "enraged": [
+     [["R", 0.8, 1.0], ["L", 0.6, 1.0], ["T", 0.7, 1.2], ["O", 0.8, 1.4, "h"]],
+     [["O", 1.0, 1.3, "f"], ["R", 0.6, 1.0], ["L", 0.55, 1.0]]
+    ]
+   },
+   {
+    "name": "The Hollow Regent", "title": "King of ash, lord of nothing", "weak": "storm", "resist": "ember",
+    "stats": {"max_hp": 460.0, "speed": 1.15, "idle_gap": 0.9, "break_per_parry": 26.0},
+    "look": {"style": "boss", "scale": 1.75, "body": {"$color": [0.14, 0.13, 0.17]}, "accent": {"$color": [1.0, 0.45, 0.1]}},
+    "damage": 20.0,
+    "combos": [
+     [["L", 0.9, 1.0], ["R", 0.65, 1.0], ["O", 0.8, 1.4]],
+     [["O", 1.15, 1.6, "h"]],
+     [["T", 0.95, 1.2], ["L", 0.6, 1.0]],
+     [["R", 1.0, 1.0, "f"], ["L", 0.55, 1.0], ["R", 0.55, 1.0]],
+     [["L", 0.95, 1.0, "h"], ["T", 0.8, 1.2]]
+    ],
+    "enraged": [
+     [["L", 0.75, 1.0], ["R", 0.55, 1.0], ["L", 0.55, 1.0], ["R", 0.55, 1.0], ["O", 0.8, 1.6, "h"]],
+     [["T", 0.8, 1.2], ["T", 0.7, 1.2], ["O", 0.9, 1.4, "f"]]
+    ]
+   }
+  ]
+ },
+
+ "wild": {
+  "thrall": {"name": "Field Thrall", "arche": 1, "hp": 0.36, "dmg": 0.7, "level": 2, "style": "knight", "scale": 1.1, "body": {"$color": [0.5, 0.48, 0.4]}, "accent": {"$color": [0.7, 0.6, 0.2]}, "drop": "bone"},
+  "bandit": {"name": "Greywood Bandit", "arche": 2, "hp": 0.5, "dmg": 0.85, "level": 8, "style": "duelist", "scale": 1.15, "body": {"$color": [0.3, 0.36, 0.26]}, "accent": {"$color": [0.5, 0.75, 0.3]}, "drop": "hide"},
+  "wight": {"name": "Bog Wight", "arche": 4, "hp": 0.5, "dmg": 1.0, "level": 16, "style": "sentinel", "scale": 1.2, "body": {"$color": [0.22, 0.32, 0.3]}, "accent": {"$color": [0.4, 0.9, 0.7]}, "drop": "bone"},
+  "brute": {"name": "Stone Brute", "arche": 3, "hp": 0.6, "dmg": 1.0, "level": 24, "style": "brute", "scale": 1.5, "body": {"$color": [0.45, 0.42, 0.38]}, "accent": {"$color": [0.8, 0.5, 0.2]}, "drop": "hide"},
+  "keeper": {"name": "Ruin Keeper", "arche": 4, "hp": 1.0, "dmg": 1.45, "level": 38, "style": "knight", "scale": 1.4, "body": {"$color": "#A89F8A"}, "accent": {"$color": "#C9A24B"}, "drop": "cinder"},
+  "poacher": {"name": "Greywood Poacher", "arche": 2, "hp": 0.4, "dmg": 0.85, "level": 12, "style": "duelist", "scale": 1.1, "body": {"$color": [0.36, 0.3, 0.2]}, "accent": {"$color": [0.6, 0.5, 0.2]}, "drop": "hide", "ranged": "archer"},
+  "hexer": {"name": "Mire Hexer", "arche": 4, "hp": 0.42, "dmg": 1.05, "level": 20, "style": "duelist", "scale": 1.15, "body": {"$color": [0.28, 0.2, 0.34]}, "accent": {"$color": [0.75, 0.4, 1.0]}, "drop": "bone", "ranged": "caster"},
+  "seer": {"name": "Ruin Seer", "arche": 4, "hp": 0.8, "dmg": 1.5, "level": 40, "style": "duelist", "scale": 1.3, "body": {"$color": "#6A5A7A"}, "accent": {"$color": "#BF99FF"}, "drop": "cinder", "ranged": "caster"},
+  "pyre": {"name": "Pyre Guard", "arche": 5, "hp": 0.75, "dmg": 1.6, "level": 46, "style": "boss", "scale": 1.3, "body": {"$color": "#7A4030"}, "accent": {"$color": "#FF731A"}, "drop": "cinder"}
+ },
+ "wild_rules": {"enrage_level": 20, "ranged_damage": 14.0},
+ "ranged": {
+  "archer": {
+   "title": "archer",
+   "over": {"back_bow": true, "blade": [0.7, 0.05]},
+   "combos": [[["T", 1.0, 1.0]], [["T", 0.9, 1.0], ["T", 0.6, 1.0]], [["T", 0.8, 1.0], ["T", 0.55, 1.0], ["T", 0.55, 1.0]]],
+   "enraged": []
+  },
+  "caster": {
+   "title": "caster",
+   "over": {"focus": "@accent", "cape": 1.0, "blade": [1.2, 0.035], "runes": true, "rune_color": "@accent"},
+   "combos": [[["O", 1.15, 1.3, "h"]], [["O", 1.25, 1.3, "hf"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"]]],
+   "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.8, 1.3, "h"]]]
+  }
+ }
+}

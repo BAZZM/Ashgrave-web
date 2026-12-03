@@ -1,6 +1,6 @@
 # Ashgrave
 
-A Godot 4.4.1 web game. This repo is both the source and the published site:
+A Godot 4.5.2 web game. This repo is both the source and the published site:
 the built files sit at the repo root, so whatever is on `main` is what players
 load (the `.nojekyll` file and root layout point to GitHub Pages from `main`;
 the Pages settings themselves have not been checked from here).
@@ -13,14 +13,23 @@ where work is integrated, and that file says who owns which files.
 - `game/` — the game's source, laid out exactly as the engine sees `res://`.
   - `game/scripts/*.gd` — all gameplay code. Almost everything, including
     meshes and UI, is built in code here.
+  - `game/data/*.json` — content (items, crafting, skills, foes, quests),
+    read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
+    checked offline by `python3 tools/content_lint.py`.
   - `game/project.godot` — project settings and the `Online` autoload.
   - `game/scenes/*.tscn.remap`, `game/.godot/` — scenes, sounds and the font in
     Godot's already-imported binary form. Treat these as fixed assets.
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
   `.wasm` only so the host serves it. Generated; never edit by hand.
-- `part0.wasm`–`part2.wasm`, `index.js`, `index.audio*.js` — the stock Godot
-  4.4.1 web engine (no threads), split in three. `index.html` stitches the
-  parts back together and maps `index.pck` to the current `game_<hash>.wasm`.
+- `e452-part0.wasm`–`e452-part2.wasm`, `engine452.js`, `engine452.audio*.js` —
+  the stock Godot 4.5.2 web engine (no threads), split in three. `index.html`
+  stitches the parts back together and maps `engine452.pck` to the current
+  `game_<hash>.wasm`. The engine's file names carry its version so a browser
+  never mixes a cached old engine file with new ones; give the next engine new
+  names the same way.
+- `part0.wasm`–`part2.wasm`, `index.js`, `index.audio*.js` — the old 4.4.1
+  engine, kept for one release only so a page cached from Build 20 still loads.
+  Delete them in the release after Build 21.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.

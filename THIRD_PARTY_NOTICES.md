@@ -4,17 +4,18 @@ Ashgrave ships the third-party components listed below. This file carries the
 notices their licences require. The full inventory of every asset is in
 `docs/ASSETS.md`. Credits for people are in `CREDITS.md`.
 
-Texts below were fetched verbatim from GitHub on 12 Nov 2026, not written from memory.
+Texts below were fetched verbatim from GitHub on 12 Nov 2026, not written from memory. The Godot licence text was
+fetched again at the 4.5.2-stable tag on 3 Dec 2026 and is identical to the 4.4.1-stable text.
 
 ---
 
-## 1. Godot Engine 4.4.1 (stock web export template)
+## 1. Godot Engine 4.5.2 (stock web export template)
 
 Shipped as `part0.wasm`, `part1.wasm`, `part2.wasm` (one split engine binary),
 `index.js`, `index.audio.worklet.js`, `index.audio.position.worklet.js`.
 
 Licence: MIT. Text from
-https://github.com/godotengine/godot/blob/4.4.1-stable/LICENSE.txt
+https://github.com/godotengine/godot/blob/4.5.2-stable/LICENSE.txt
 
 ```
 Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
@@ -48,12 +49,12 @@ its copyright holders and its licence in its own file, which is thousands of
 lines long, so it is referenced here rather than copied:
 
 - Component list and copyright notices:
-  https://github.com/godotengine/godot/blob/4.4.1-stable/COPYRIGHT.txt
+  https://github.com/godotengine/godot/blob/4.5.2-stable/COPYRIGHT.txt
 - Licence texts of those components:
-  https://github.com/godotengine/godot/blob/4.4.1-stable/LICENSE.txt and
-  https://github.com/godotengine/godot/tree/4.4.1-stable/licenses
+  https://github.com/godotengine/godot/blob/4.5.2-stable/LICENSE.txt and
+  https://github.com/godotengine/godot/tree/4.5.2-stable/licenses
 - Contributor list (AUTHORS.md):
-  https://github.com/godotengine/godot/blob/4.4.1-stable/AUTHORS.md
+  https://github.com/godotengine/godot/blob/4.5.2-stable/AUTHORS.md
 
 TODO (owner decision): Godot's licence terms expect these component notices to
 reach players. Decide whether the in-game credits screen should include Godot's

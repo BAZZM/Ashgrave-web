@@ -3,16 +3,16 @@
 baselines and the Stage 1 option A engine test (docs/audit/PERF.md, docs/audit/ENGINE_UPGRADE.md).
 The repo root is never touched.
 
-    python3 tools/audit/stage_site.py OUT --engine=repo|DIR --pack=game|empty|mesh|FILE [--pack-version=4.4.1]
+    python3 tools/audit/stage_site.py OUT --engine=repo|DIR --pack=game|empty|mesh|FILE [--pack-version=4.5.2]
 
---engine: `repo` keeps the repo's engine (part0-2.wasm, index.js, worklets: stock 4.4.1). A DIR is an unpacked
+--engine: `repo` keeps the repo's engine (part0-2.wasm, index.js, worklets: stock 4.5.2). A DIR is an unpacked
   web_nothreads_release.zip (godot.js, godot.wasm, godot.audio*.worklet.js; tools/audit/get_templates.py makes one);
   its wasm is split into 15 MiB parts like the repo's, so index.html is used unchanged apart from the sizes and the pack name.
 --pack: `game` packs game/ exactly as tools/build.py does (release pack). `empty` is a minimal project: project.godot with the
   game's display and rendering settings and a main scene holding one Node whose script prints the Godot monitors ("BASE ...")
   every 2 s. `mesh` is the same plus a Camera3D, a DirectionalLight3D with shadows and one BoxMesh. A FILE is used as is.
 --with-tools: also copy tools/ into OUT (node_modules linked), so `node OUT/tools/check.js` runs the bots against the staged site.
---pack-version: the engine version written in the pack header (build.py writes 4.4.1; newer engines read older packs).
+--pack-version: the engine version written in the pack header (build.py writes 4.5.2; an engine reads packs of its own minor version or older, so give 4.4.1 when staging a 4.4.1 engine).
 """
 import hashlib
 import importlib.util
@@ -137,7 +137,7 @@ def main():
     if ROOT in out.parents or out == ROOT:
         print("OUT must be outside the repository")
         return 2
-    version = tuple(int(x) for x in opt.get("pack-version", "4.4.1").split("."))
+    version = tuple(int(x) for x in opt.get("pack-version", "4.5.2").split("."))
     engine = opt.get("engine", "repo")
     kind = opt.get("pack", "game")
     if out.exists():

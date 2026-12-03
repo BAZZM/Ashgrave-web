@@ -81,7 +81,7 @@ async function startRelay() {
 function dlmallocStateAddr(dir) {
   let b;
   try {
-    const parts = ['part0.wasm', 'part1.wasm', 'part2.wasm'].map((f) => path.join(dir, f));
+    const parts = ['e452-part0.wasm', 'e452-part1.wasm', 'e452-part2.wasm'].map((f) => path.join(dir, f));
     b = fs.existsSync(parts[0]) ? Buffer.concat(parts.map((f) => fs.readFileSync(f))) : fs.readFileSync(path.join(dir, 'index.wasm'));
   } catch (e) { return null; }
   let p = 8;
@@ -454,7 +454,7 @@ async function load(base, relayUrl, view) {
 // application/wasm type; Pages does not serve brotli, so brotli is the bound a better host would give).
 function downloadSizes(dir) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
-  const files = new Set(['index.html', 'index.js', 'index.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js']);
+  const files = new Set(['index.html', 'engine452.js', 'index.png', 'engine452.audio.worklet.js', 'engine452.audio.position.worklet.js']);
   for (const m of html.matchAll(/"((?:part\d|game_[0-9a-f]+|index)\.(?:wasm|pck))"/g)) files.add(m[1]);
   for (const m of html.matchAll(/realFetch\("([^"]+)"/g)) files.add(m[1]);
   const out = [];

@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Check the content data files (game/data/*.json) without running the game.
+
+    python3 tools/content_lint.py
+
+Exit 1 with one line per problem: a file that is not JSON, a "$float" list that is not a list of keys, an id that
+points at nothing (a recipe's material, a foe's drop, a quest's giver), a malformed attack. It does not replace
+`node tools/check.js pin-content`, which compares what the game actually reads; it catches slips sooner.
+The files and their conventions are described in docs/CONTENT_DATA.md.
+"""
+import json
+import sys
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / "game" / "data"
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side"]
+STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
+STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
+bad = []
+
+
+def err(msg):
+    bad.append(msg)
+
+
+def walk(v, where, f):
+    """Tagged values are well formed and no other key starts with "$"."""
+    if isinstance(v, dict):
+        if "$color" in v:
+            c = v["$color"]
+            ok = len(v) == 1 and ((isinstance(c, str) and c.startswith("#") and len(c) in (7, 9))
+                                  or (isinstance(c, list) and len(c) in (3, 4) and all(isinstance(x, (int, float)) for x in c)))
+            if not ok:
+                err("%s: %s: bad $color %r" % (f, where, v))
+            return
+        if "$vec2" in v:
+            if len(v) != 1 or not (isinstance(v["$vec2"], list) and len(v["$vec2"]) == 2):
+                err("%s: %s: bad $vec2 %r" % (f, where, v))
+            return
+        for k, x in v.items():
+            if k.startswith("$"):
+                err("%s: %s: unknown key %s" % (f, where, k))
+            walk(x, "%s.%s" % (where, k), f)
+    elif isinstance(v, list):
+        for i, x in enumerate(v):
+            walk(x, "%s[%d]" % (where, i), f)
+
+
+def combos(spec, where):
+    if not isinstance(spec, list):
+        return err("foes: %s is not a list of combos" % where)
+    for i, combo in enumerate(spec):
+        if not isinstance(combo, list) or not combo:
+            err("foes: %s[%d] is not a list of attacks" % (where, i))
+            continue
+        for a in combo:
+            ok = (isinstance(a, list) and len(a) in (3, 4) and a[0] in ("L", "R", "O", "T") and all(isinstance(x, (int, float)) and x > 0 for x in a[1:3])
+                  and (len(a) == 3 or (isinstance(a[3], str) and set(a[3]) <= set("hf"))))
+            if not ok:
+                err("foes: %s[%d]: bad attack %r (want [L|R|O|T, windup, damage multiple, optional flags of h and f])" % (where, i, a))
+
+
+def main():
+    d = {}
+    for name in FILES:
+        path = DATA / (name + ".json")
+        try:
+            d[name] = json.loads(path.read_text())
+        except (OSError, ValueError) as e:
+            err("%s.json: %s" % (name, e))
+            continue
+        fl = d[name].pop("$float", [])
+        if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
+            err("%s.json: \"$float\" must be a list of key names" % name)
+        walk(d[name], "", name)
+    for p in sorted(DATA.glob("*.json")):
+        if p.stem not in FILES:
+            err("%s: not a file tools/content_lint.py knows; add it to FILES" % p.name)
+    if bad:
+        return report()
+
+    items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
+    tables = ["weapons", "armour", "ranged", "spells"]
+    all_items = {}
+    for t in tables:
+        for iid, row in items[t].items():
+            if iid in all_items:
+                err("items: %s is in both %s and %s" % (iid, all_items[iid], t))
+            all_items[iid] = t
+            slot = "weapon" if t == "weapons" else row.get("slot")
+            if slot not in items["slots"]:
+                err("items: %s has slot %r, not one of slots" % (iid, slot))
+            if "name" not in row:
+                err("items: %s has no name" % iid)
+            if row.get("set", "") not in ("", *items["sets"]):
+                err("items: %s is of set %r, which is not in sets" % (iid, row["set"]))
+    for iid, row in items["weapons"].items():
+        if row.get("family") not in items["families"]:
+            err("items: weapon %s has family %r, not in families" % (iid, row.get("family")))
+        if row.get("element", "") not in ("", *items["element_colors"]):
+            err("items: weapon %s has element %r, not in element_colors" % (iid, row.get("element")))
+    for slot, iid in items["starting"].items():
+        if slot not in items["slots"] or (iid != "" and iid not in all_items):
+            err("items: starting %s: %r is not a slot and an item" % (slot, iid))
+    hl = items["hero_look"]
+    for iid, row in hl["items"].items():
+        if iid not in all_items:
+            err("items: hero_look.items has %s, which is not an item" % iid)
+        for k, v in row.get("over", {}).items():
+            if isinstance(v, str) and v.startswith("@") and v[1:] not in items["element_colors"]:
+                err("items: hero_look.items.%s.%s: %s is not an element" % (iid, k, v))
+    for slot in hl["slots"]:
+        if slot not in items["slots"]:
+            err("items: hero_look.slots has %s, which is not a slot" % slot)
+
+    mats = craft["materials"]
+    for i, r in enumerate(craft["recipes"]):
+        at = "crafting: recipe %d (%s)" % (i, r.get("name"))
+        if r.get("skill") not in skills["skills"]:
+            err("%s: skill %r is not in skills.json" % (at, r.get("skill")))
+        for m in r.get("in", {}):
+            if m not in mats:
+                err("%s: input %s is not a material" % (at, m))
+        out = r.get("out", {})
+        if "item" in out and out["item"] not in all_items:
+            err("%s: makes %s, which is not an item" % (at, out["item"]))
+        if "mat" in out and out["mat"] not in mats:
+            err("%s: makes %s, which is not a material" % (at, out["mat"]))
+        if not ({"item", "mat", "tool", "flask"} & set(out)):
+            err("%s: makes nothing (out needs item, mat, tool or flask)" % at)
+    for s in skills["combat"]:
+        if s not in skills["skills"]:
+            err("skills: combat has %s, which is not a skill" % s)
+    for pid, p in skills["perks"].items():
+        if p.get("needs", "") not in ("", *skills["perks"]):
+            err("skills: perk %s needs %r, which is not a perk" % (pid, p.get("needs")))
+
+    tower = foes["tower"]
+    n_arch = len(tower["archetypes"])
+    for i, a in enumerate(tower["archetypes"]):
+        at = "tower.archetypes[%d]" % i
+        for k in ("name", "title", "weak", "resist", "stats", "look", "damage", "combos", "enraged"):
+            if k not in a:
+                err("foes: %s has no %s" % (at, k))
+        for k in a.get("stats", {}):
+            if k not in STATS:
+                err("foes: %s.stats.%s is not a stat of enemy_def.gd" % (at, k))
+        combos(a.get("combos"), at + ".combos")
+        combos(a.get("enraged"), at + ".enraged")
+        if not a.get("combos"):
+            err("foes: %s has no combos" % at)
+    for kind in ("elite", "lesser"):
+        row = tower[kind]
+        if not (len(row["archetype"]) == len(row["names"]) and all(1 <= x <= n_arch for x in row["archetype"])):
+            err("foes: tower.%s: archetype and names must be one per tier, archetypes from 1 to %d" % (kind, n_arch))
+    if len(tower["lesser"]["styles"]) != len(tower["lesser"]["names"]):
+        err("foes: tower.lesser: styles must be one per tier")
+    for fid, f in foes["wild"].items():
+        if not 1 <= f.get("arche", 0) <= n_arch:
+            err("foes: wild %s: arche %r is not an archetype" % (fid, f.get("arche")))
+        if f.get("drop", "") not in ("", *mats):
+            err("foes: wild %s drops %r, which is not a material" % (fid, f.get("drop")))
+        if f.get("ranged", "") not in ("", *foes["ranged"]):
+            err("foes: wild %s is ranged %r, which is not in ranged" % (fid, f.get("ranged")))
+    for rid, r in foes["ranged"].items():
+        combos(r.get("combos"), "ranged.%s.combos" % rid)
+        combos(r.get("enraged"), "ranged.%s.enraged" % rid)
+
+    all_quests = {}
+    lore = set()
+    for name in FILES[5:]:
+        for qid in d[name]["quests"]:
+            if qid in all_quests:
+                err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
+            all_quests[qid] = name
+        lore |= set(d[name].get("lore", {}))
+    npcs = quests["npcs"]
+    for qid in quests["main"]:
+        if qid not in all_quests:
+            err("quests: main has %s, which is not a quest" % qid)
+    for name in FILES[5:]:
+        for qid, q in d[name]["quests"].items():
+            at = "%s: %s" % (name, qid)
+            if q.get("giver") not in npcs:
+                err("%s: giver %r is not in quests.json npcs" % (at, q.get("giver")))
+            for req in q.get("requires", []):
+                r = req.lstrip("!")
+                if r.startswith("quest:") and r[6:] not in all_quests:
+                    err("%s: requires %s, which is not a quest" % (at, req))
+            if not q.get("steps"):
+                err("%s: no steps" % at)
+            for i, s in enumerate(q.get("steps", [])):
+                st = "%s step %d" % (at, i)
+                if s.get("do") not in STEP_KINDS:
+                    err("%s: do %r is not one of %s" % (st, s.get("do"), sorted(STEP_KINDS)))
+                if "to" in s and s["to"] not in npcs:
+                    err("%s: to %r is not an npc" % (st, s["to"]))
+                for m in s.get("mats", {}):
+                    if m not in mats:
+                        err("%s: %s is not a material" % (st, m))
+                for f in s.get("foes", []):
+                    if f not in foes["wild"]:
+                        err("%s: %s is not a wild foe" % (st, f))
+                for c in s.get("choices", []):
+                    if not (isinstance(c, list) and len(c) == 2):
+                        err("%s: a choice is [label, value]: %r" % (st, c))
+            rw = q.get("reward", {})
+            for sk in rw.get("xp", {}):
+                if sk not in skills["skills"]:
+                    err("%s: reward xp in %s, which is not a skill" % (at, sk))
+            if "item" in rw and rw["item"] not in all_items:
+                err("%s: reward item %s is not an item" % (at, rw["item"]))
+            for m in rw.get("mats", {}):
+                if m not in mats:
+                    err("%s: reward material %s is not a material" % (at, m))
+            for lid in rw.get("lore", []):
+                if lid not in lore:
+                    err("%s: reward lore %s is in no lore table" % (at, lid))
+    return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
+
+
+def report(*counts):
+    for b in bad:
+        print("FAIL: " + b)
+    if bad:
+        print("%d problem(s) in game/data" % len(bad))
+        return 1
+    print("ok: game/data is consistent (%d items, %d recipes, %d foes, %d quests)" % counts)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

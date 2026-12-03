@@ -299,8 +299,8 @@ pack is the one `index.html` names, so build first.
 | What | Now | Limit | Margin |
 |---|---|---|---|
 | the pack `game_<hash>.wasm` | 3.18 MB | 3.40 MB | 0.22 MB: room for scripts and small textures, not for a set of character models |
-| the engine `part0-2.wasm` | 9.07 MB | 9.15 MB | none meant: it only changes with an engine upgrade |
-| every file | 12.36 MB | 12.65 MB | the two above plus 0.11 MB of page, loader, splash and worklets |
+| the engine `part0-2.wasm` | 8.94 MB | 9.00 MB | none meant: it only changes with an engine upgrade |
+| every file | 12.22 MB | 12.50 MB | the two above plus 0.10 MB of page, loader, splash and worklets |
 
 **Memory and draw calls.** The survey bot (`--soak=survey`, the tool behind `docs/audit/PERF.md` section 3) stops at the
 title, in Hearthvale, in each of the six land biomes, 6 game seconds into a wild duel in the Meadows, in the tower at
@@ -311,23 +311,28 @@ the bytes malloc has in use inside the wasm memory (`mused`, read as `perf-soak`
 
 | Stop | Full 817x645: now | limit | Safe 844x390@2: now | limit |
 |---|---|---|---|---|
-| title | 57.6, 19.4, 342 | 62, 21.5, 430 | 57.4, 13.5, 216 | 62, 15.5, 270 |
-| land-village | 61.4, 21.7, 424 | 66, 24, 530 | 61.2, 15.8, 339 | 66, 18, 430 |
-| land-meadow | 62.6, 21.3, 196 | 67, 23.5, 250 | 62.3, 15.7, 244 | 67, 18, 310 |
-| land-forest | 60.1, 20.8, 236 | 65, 23, 300 | 59.9, 15.4, 207 | 64, 17.5, 260 |
-| land-marsh | 60.3, 20.8, 397 | 65, 23, 500 | 60.1, 15.4, 243 | 65, 17.5, 310 |
-| land-quarry | 60.9, 21.4, 329 | 65, 23.5, 410 | 60.7, 15.5, 237 | 65, 17.5, 300 |
-| land-ruins | 65.5, 25.8, 232 | 71, 29, 290 | 64.9, 19.5, 148 | 70, 22.5, 190 |
-| land-ashlands | 64.2, 25.4, 148 | 70, 28.5, 190 | 64.0, 19.6, 108 | 69, 23, 140 |
-| duel-solo | 67.0, 25.7, 560 | 71, 28, 700 | 66.8, 19.8, 498 | 71, 22, 630 |
-| tower | 53.8, 14.8, 576 | 58, 17, 720 | 53.6, 9.4, 289 | 58, 11.5, 370 |
-| duel-pack | 57.8, 19.0, 325 | 62, 21, 410 | 58.1, 14.4, 292 | 63, 16.5, 370 |
+| title | 61.4, 19.5, 342 | 66, 21.5, 430 | 61.2, 13.5, 216 | 66, 15.5, 270 |
+| land-village | 66.6, 21.7, 424 | 71, 24, 530 | 66.5, 15.8, 339 | 71, 18, 430 |
+| land-meadow | 67.7, 21.4, 196 | 72, 23.5, 250 | 67.5, 15.7, 244 | 72, 18, 310 |
+| land-forest | 65.3, 21.0, 236 | 70, 23, 300 | 65.1, 15.4, 207 | 70, 17.5, 260 |
+| land-marsh | 65.5, 21.0, 397 | 70, 23, 500 | 65.3, 15.4, 243 | 70, 17.5, 310 |
+| land-quarry | 66.1, 21.6, 329 | 71, 23.5, 410 | 65.9, 15.5, 237 | 70, 17.5, 300 |
+| land-ruins | 71.4, 25.8, 232 | 77, 29, 290 | 72.3, 19.5, 148 | 78, 22.5, 190 |
+| land-ashlands | 71.5, 25.4, 148 | 77, 28.5, 190 | 71.0, 19.6, 108 | 76, 23, 140 |
+| duel-solo | 74.5, 25.7, 560 | 79, 28, 700 | 73.8, 19.8, 498 | 78, 22, 630 |
+| tower | 55.5, 15.7, 576 | 60, 18, 720 | 55.3, 10.0, 289 | 60, 12, 370 |
+| duel-pack | 62.8, 20.5, 325 | 67, 22.5, 410 | 61.5, 14.4, 292 | 66, 16.5, 370 |
 
-"Now" is the highest of four readings: the `PERF.md` median (two runs on 81eceaa) and three runs of this scenario on
-a4b3ac9. They agree within 1.1 MB of malloc in use and 0.9 MB of video, except in the Safe pack duel (1.7 MB of video)
-and at the Old Ruins and the Ashlands, which spread by up to 2.2 MB of malloc and 2.4 MB of video (the Ruins' extra
-render targets, `PERF.md` section 3, are there in some readings and not in others). Draw calls agree within 25 except
-in the duels, where the reading depends on the moment of the fight (Safe duel-solo: 413 to 498).
+"Now", since the move to Godot 4.5.2 (see "Godot 4.5.2" below): malloc in use is the highest of three runs of this
+scenario on 4.5.2. Video is the 4.5.2 reading where it rose above the 4.4.1 one (the tower at both sizes, the Full
+pack duel, the Full title by 0.1) and otherwise the 4.4.1 figure the limit was set from; draw calls are the 4.4.1
+figures. The 4.4.1 figures were the highest of four readings: the `PERF.md` median (two runs on 81eceaa) and three
+runs of this scenario on a4b3ac9. They agree within 1.1 MB of malloc in use and 0.9 MB of video, except in the Safe
+pack duel (1.7 MB of video) and at the Old Ruins and the Ashlands, which spread by up to 2.2 MB of malloc and 2.4 MB
+of video (the Ruins' extra render targets, `PERF.md` section 3, are there in some readings and not in others). Draw
+calls agree within 25 except in the duels, where the reading depends on the moment of the fight (Safe duel-solo: 413
+to 498). On 4.5.2 the three runs agree within 0.1 MB of malloc outside the Ruins, the Ashlands and the duels (up to
+2.7 MB there).
 
 **The rule for a limit**: malloc in use, now + 4 MB, rounded up to a whole MB (about 6%); video, now + 2 MB, rounded up
 to 0.5 (about 10% at Full, 13% at Safe); draw calls, now x 1.25, rounded up to 10. The Old Ruins and the Ashlands get
@@ -336,7 +341,9 @@ failure is a real change: 4 MB of malloc is about what a wild duel adds to the l
 one 817x645 render target, or a 512 px texture with mipmaps and a half.
 
 Also checked: **the wasm memory size never passes 96 MB** in either run. It is 95.8 MB today (one 16 MB step above
-the 80 MB of a plain title), with 67 MB in use at the highest stop, so the next step, to 112 MB, fails the build.
+the 80 MB of a plain title), with 74.5 MB in use at the highest stop on Godot 4.5.2 (67 MB on 4.4.1), so the next
+step, to 112 MB, fails the build, and it is nearer than it was: about 21 MB of the memory is free at the worst stop
+where 29 MB was.
 The engine never gives a step back, which is why this one has no margin.
 
 A stop can be lost when a foe catches the bot there (in `PERF.md` the Ashlands were lost at one size). Up to two
@@ -348,6 +355,27 @@ update this table in the same commit. Raise it only as a decision: a lane that n
 texture set) says in its report what it adds and what it measured, and the limit moves with the orchestrator's
 agreement, by the measured amount plus the same margin. Never raise a limit to make a failing run pass. The 128 MB
 heap ceiling and the per-cycle growth limits of `perf-soak` are separate and unchanged.
+
+### Godot 4.5.2 (lane F1, 3 Dec 2026): which limits moved and why
+
+The engine went from stock 4.4.1 to stock 4.5.2 with no change to the game (the pins of the next section are
+identical). Three runs of `BUDGET_PRINT=1 node tools/check.js budget` on 4.5.2, against the 4.4.1 figures above:
+
+- **Engine download: limit 9.15 -> 9.00 MB** (lowered). `part0-2.wasm` is 38.05 MB raw where it was 43.70, and 8.94 MB
+  in gzip where it was 9.07: the newer binary is smaller but compresses less. **Every file: 12.65 -> 12.50 MB**
+  (12.22 MB now, 12.36 before), still the pack limit plus the engine limit plus 0.10 MB. The pack limit stays (the
+  pack is the same size; only the version in its header changed).
+- **malloc in use: every limit raised, by 2 MB (the tower) to 8 MB.** 4.5.2 holds more inside the wasm memory at every stop: +1.7 MB
+  in the tower, +3.8 at the title, +5.1 to +5.3 on the land, +5.9 to +7.5 at the Ruins, the Ashlands and the wild
+  duel, +3.4 to +5.0 in the pack duel. With the old limits 8 of the 11 stops failed at each size, by up to 3.5 MB.
+  `docs/audit/ENGINE_UPGRADE.md` measured the same (+4-8 MB) and found about 2 MB of it in an empty project. The
+  new limits are the new readings under the unchanged rule. This is the engine's cost, accepted with the platform
+  decision of 3 Dec 2026 (`docs/DECISIONS.md`); it is not room for the game to grow into.
+- **Video: three limits raised**, where the reading rose: the tower 17 -> 18 MB at Full (14.8 -> 15.7, the same in all
+  three runs) and 11.5 -> 12 at Safe (9.4 -> 10.0), and the Full pack duel 21 -> 22.5 (one run read 20.5; the other
+  two 18.9, as before). The other video limits stay: their readings are within 0.2 MB of 4.4.1 or below it.
+- **Draw calls: unchanged.** The readings are the same within the run-to-run spread.
+- **Memory size: still 96 MB**, and still 95.8 MB in all six runs, but with less to spare (above).
 
 Not covered by this scenario: the Chromium process sizes and the WebGL allocations Godot does not count (shadow maps;
 `tools/audit/perf_survey.js` reads those), 1920x1080, and any phone. The figures are software-WebGL readings on a
@@ -386,6 +414,9 @@ kept apart in the text (3 against 3.0), so tables that come back from a JSON fil
 - A content table that moves out of a script's constants (Stage 4 item 3) would drop out of the `tables` part of
   `content.json`. Name it in `MOVED` in `pin_bot.gd` (script and constant name) and it is read with
   `script.get(NAME)` instead, from wherever the script now keeps it, under the same key: the file must not change.
+  A script that is gone altogether (the four `quest_data_*.gd`, lane E1) is named in `GONE` with the data file and
+  key each of its pinned constants is now read from. Lane E1 moved the items, crafting, skills, foes and quests to
+  `game/data/*.json` this way (`docs/CONTENT_DATA.md`) with `content.json` unchanged.
 
 What the pins do not cover: pixels (colours as lit, shadows, the terrain and water shaders' output; the Golden Shots
 of `tools/shots.js` are for the eye), geometry beyond vertex counts and bounds, motion between the pinned poses, the
