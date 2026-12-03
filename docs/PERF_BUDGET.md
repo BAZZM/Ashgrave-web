@@ -286,3 +286,108 @@ Measured in headless Chromium, 844x390 at dpr 3, `--perflog`, MB (bytes / 1,048,
 | duel | 10.9 / 30.7 | 3.4 / 23.3 | 1.5 / 21.3 |
 
 Saves about 13 MB of video memory on the title and land and 9 MB in a duel. Not measured: the 2.1 MB step the soak shows part-way through some runs (the extra buffer); with 1,024 items an extra buffer costs 0.13 MB. The iPhone's real saving is unproven (software GL here).
+
+## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
+
+`node tools/check.js budget` (about 3 minutes; part of the full run) fails when the download or the memory at fixed
+stops goes over a limit. The limits live in one table, `BUDGET` in `tools/check.js`. MB is 1,048,576 bytes.
+
+**Download** (no browser; `BUDGET_ONLY=download node tools/check.js budget` runs just this, in a second). Every file
+the page fetches is read from the repo and compressed with gzip level 6 each, which is what the Pages host serves. The
+pack is the one `index.html` names, so build first.
+
+| What | Now | Limit | Margin |
+|---|---|---|---|
+| the pack `game_<hash>.wasm` | 3.18 MB | 3.40 MB | 0.22 MB: room for scripts and small textures, not for a set of character models |
+| the engine `part0-2.wasm` | 9.07 MB | 9.15 MB | none meant: it only changes with an engine upgrade |
+| every file | 12.36 MB | 12.65 MB | the two above plus 0.11 MB of page, loader, splash and worklets |
+
+**Memory and draw calls.** The survey bot (`--soak=survey`, the tool behind `docs/audit/PERF.md` section 3) stops at the
+title, in Hearthvale, in each of the six land biomes, 6 game seconds into a wild duel in the Meadows, in the tower at
+tier 2 and 6 s into a pack duel there. Two runs: **817x645 at Full**, and **844x390 at device pixel ratio 2 at Safe**
+(a phone-shaped page; Safe caps the ratio at 1.5, so the canvas is 1266x585). At every stop three figures are read:
+the bytes malloc has in use inside the wasm memory (`mused`, read as `perf-soak` reads it), Godot's video memory
+(textures plus buffers), and draw calls (mean of 8 frames). Limits as [malloc in use MB, video MB, draw calls]:
+
+| Stop | Full 817x645: now | limit | Safe 844x390@2: now | limit |
+|---|---|---|---|---|
+| title | 57.6, 19.4, 342 | 62, 21.5, 430 | 57.4, 13.5, 216 | 62, 15.5, 270 |
+| land-village | 61.4, 21.7, 424 | 66, 24, 530 | 61.2, 15.8, 339 | 66, 18, 430 |
+| land-meadow | 62.6, 21.3, 196 | 67, 23.5, 250 | 62.3, 15.7, 244 | 67, 18, 310 |
+| land-forest | 60.1, 20.8, 236 | 65, 23, 300 | 59.9, 15.4, 207 | 64, 17.5, 260 |
+| land-marsh | 60.3, 20.8, 397 | 65, 23, 500 | 60.1, 15.4, 243 | 65, 17.5, 310 |
+| land-quarry | 60.9, 21.4, 329 | 65, 23.5, 410 | 60.7, 15.5, 237 | 65, 17.5, 300 |
+| land-ruins | 65.5, 25.8, 232 | 71, 29, 290 | 64.9, 19.5, 148 | 70, 22.5, 190 |
+| land-ashlands | 64.2, 25.4, 148 | 70, 28.5, 190 | 64.0, 19.6, 108 | 69, 23, 140 |
+| duel-solo | 67.0, 25.7, 560 | 71, 28, 700 | 66.8, 19.8, 498 | 71, 22, 630 |
+| tower | 53.8, 14.8, 576 | 58, 17, 720 | 53.6, 9.4, 289 | 58, 11.5, 370 |
+| duel-pack | 57.8, 19.0, 325 | 62, 21, 410 | 58.1, 14.4, 292 | 63, 16.5, 370 |
+
+"Now" is the highest of four readings: the `PERF.md` median (two runs on 81eceaa) and three runs of this scenario on
+a4b3ac9. They agree within 1.1 MB of malloc in use and 0.9 MB of video, except in the Safe pack duel (1.7 MB of video)
+and at the Old Ruins and the Ashlands, which spread by up to 2.2 MB of malloc and 2.4 MB of video (the Ruins' extra
+render targets, `PERF.md` section 3, are there in some readings and not in others). Draw calls agree within 25 except
+in the duels, where the reading depends on the moment of the fight (Safe duel-solo: 413 to 498).
+
+**The rule for a limit**: malloc in use, now + 4 MB, rounded up to a whole MB (about 6%); video, now + 2 MB, rounded up
+to 0.5 (about 10% at Full, 13% at Safe); draw calls, now x 1.25, rounded up to 10. The Old Ruins and the Ashlands get
+5 MB and 3 MB instead, for the spread above. Elsewhere the margins are several times the run-to-run spread, so a
+failure is a real change: 4 MB of malloc is about what a wild duel adds to the land it sits in, and 2 MB of video is
+one 817x645 render target, or a 512 px texture with mipmaps and a half.
+
+Also checked: **the wasm memory size never passes 96 MB** in either run. It is 95.8 MB today (one 16 MB step above
+the 80 MB of a plain title), with 67 MB in use at the highest stop, so the next step, to 112 MB, fails the build.
+The engine never gives a step back, which is why this one has no margin.
+
+A stop can be lost when a foe catches the bot there (in `PERF.md` the Ashlands were lost at one size). Up to two
+stops may be missing, never the title, Hearthvale or the tower; a missing stop is listed, not failed.
+
+**Changing a limit.** Lower it when a lane has made a saving: run `BUDGET_PRINT=1 node tools/check.js budget`, which
+prints each run's readings in the shape of the table in `check.js`, apply the rule above to the new readings, and
+update this table in the same commit. Raise it only as a decision: a lane that needs more (new character models, a
+texture set) says in its report what it adds and what it measured, and the limit moves with the orchestrator's
+agreement, by the measured amount plus the same margin. Never raise a limit to make a failing run pass. The 128 MB
+heap ceiling and the per-cycle growth limits of `perf-soak` are separate and unchanged.
+
+Not covered by this scenario: the Chromium process sizes and the WebGL allocations Godot does not count (shadow maps;
+`tools/audit/perf_survey.js` reads those), 1920x1080, and any phone. The figures are software-WebGL readings on a
+desktop browser told to be phone-shaped.
+
+## Behaviour pins for the Stage 4 refactors (`check.js pin`, lane D1, 3 Dec 2026)
+
+Stage 4 must not change behaviour. Three scenarios (`node tools/check.js pin`, about one minute for all three) make
+the game write a description of itself and compare it with a file in `tools/pins/`. The writer is
+`game/scripts/pin_bot.gd`, loaded only when a `--pin=` argument is given.
+
+Each file has two parts. `look` must match letter for letter. `cost` may fall and must not rise.
+
+| Scenario | File | `look`: what must stay the same | `cost`: what may only fall |
+|---|---|---|---|
+| `pin-content` (11 s) | `content.json` | Every data constant of the content scripts (items, crafting, land, tower themes, story, combat tuning, quests, the new save, NPC looks, character styles); and, read through the game's own functions: each item's info, description, look on the hero and upgrade prices, the smith's stock with buy and sell prices, recipes by skill, the xp table, the 26 quests merged as the game runs them and their order, and **every enemy the game can build**: `EnemyDef.make_for` for floors 1-6 at loops 0-2 (and the usurper variant), `make_encounter` for guardian, elite and lesser on tiers 1-5 at loops 0-1, `make_wild` for the 9 land foes, each with its stats, look and every attack of every combo | nothing |
+| `pin-figures` (13 s) | `figures.json` | The character builder, for 51 figures (an unconfigured one, the hero in the starting kit and with each other item, the 9 wild foes, the 15 tower foes, the 7 villagers): nodes by class, every mesh and every material in use with the number of surfaces using it, 28 poses (each action of `play()` half way and at rest, and three walk phases) as a hash of every part's place to 0.01 with the blade tip in clear, what `flash` and `set_tell` do to the glow, and that they do not touch a second figure built the same way | material objects, mesh objects and nodes, summed over the figures |
+| `pin-scenes` (33 s) | `scene-g3-hearthvale.json`, `scene-g3-greywood.json`, `scene-tower-hall.json` | Three fixed views at Full (the golden shots of those names: a fixed place and time of day): nodes by class, every drawn surface by mesh and by material, lights, MultiMesh instance count | material objects, mesh objects, nodes; draw calls, objects drawn and primitives of the frame (these three may read 5% higher without failing) |
+
+A material is written as its class and every stored property that differs from a new material of that class (for a
+shader material: a hash of the shader code and its uniform values). So two materials that draw alike have the same
+text however many objects they are, and the shared-material lane (Stage 4 item 2) should end with `look` unchanged
+and `material_objects` lower: 469 over the 51 figures and 111 in Hearthvale today. A mesh is written the same way
+(a primitive's properties, or an array mesh's vertex and index counts and bounds). Whole numbers and fractions are
+kept apart in the text (3 against 3.0), so tables that come back from a JSON file as fractions show up.
+
+**How to use them in a lane.** Before touching a system, run its pin and see it pass. After the change:
+
+- `look` identical: the pin proves the refactor changed nothing it describes. Say so in the lane report.
+- `cost` fell: run `PIN_UPDATE=1 node tools/check.js pin-figures` (or `pin`), commit the file, and report the old and
+  new numbers.
+- `look` differs: the game changed. The scenario prints the first eight differences and leaves the new text in the
+  system temp folder (`ashgrave-pins/NAME.json`) to diff. Either fix the refactor, or, if the change is meant (a new
+  item, a retuned foe), update the file with `PIN_UPDATE=1` in the commit that makes the change and name it in the
+  report. A pin file must never change in a commit that claims to change no behaviour.
+- A content table that moves out of a script's constants (Stage 4 item 3) would drop out of the `tables` part of
+  `content.json`. Name it in `MOVED` in `pin_bot.gd` (script and constant name) and it is read with
+  `script.get(NAME)` instead, from wherever the script now keeps it, under the same key: the file must not change.
+
+What the pins do not cover: pixels (colours as lit, shadows, the terrain and water shaders' output; the Golden Shots
+of `tools/shots.js` are for the eye), geometry beyond vertex counts and bounds, motion between the pinned poses, the
+duel and HUD logic (the bot scenarios cover those), the tower's wall layout (`tower-walls`), and the rig (`--rig`,
+flag-only). Scenes other than the three views are covered only through the figures and the content.

@@ -24,6 +24,8 @@ where work is integrated, and that file says who owns which files.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
+- `tools/pins/*.json` — what the `pin` scenarios compare the game against.
+  Written by `PIN_UPDATE=1 node tools/check.js pin`; never edit by hand.
 
 ## Working on the game
 
@@ -53,6 +55,13 @@ node tools/check.js
 `node tools/check.js load pvp` runs only the scenarios whose names start with
 those words, and `--list` shows them all. `--probe "--autoplay=x --wild=thrall"`
 runs one client and prints its console, for trying bot modes.
+
+Two kinds of scenario guard a refactor (both explained at the end of
+`docs/PERF_BUDGET.md`). `budget` fails when the download or the memory at
+fixed stops passes a limit. `pin` (three scenarios, about a minute) compares
+the game's content tables, enemies, character builder and three scenes with
+the files in `tools/pins/`; a change that is meant to alter nothing must leave
+those files alone.
 
 Commit the source change together with the new `game_<hash>.wasm` and the
 `index.html` change that `build.py` makes. `python3 tools/build.py --check`

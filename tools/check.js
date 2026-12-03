@@ -7,6 +7,10 @@
 //   node tools/check.js --probe "--autoplay=x --wild=thrall"
 //                                       run one client with those game args and print its console
 //
+// Environment: PIN_UPDATE=1 rewrites tools/pins/*.json from this build (the `pin-` scenarios), BUDGET_PRINT=1 prints the
+// `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part,
+// AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
+//
 // --rig runs every scenario's game with `--rig` (the hero as RigVisual; needs a `python3 tools/build.py --looktest` pack, see the
 // `rig` scenario).
 // Options: --jobs=N (scenarios run at once, default 1), --verbose (print every game
@@ -965,6 +969,236 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
   }
   return { ok, notes };
 }, true);
+
+// ---- 4e. budgets (docs/PERF_BUDGET.md, "Budgets that fail the build"): download size and memory at fixed phases
+
+// Download: every file the page fetches, gzip level 6 each (what the Pages host serves), from the repo files; the pack is
+// the one index.html names. Memory: the survey bot (`--soak=survey`, soak_bot.gd; the tool behind docs/audit/PERF.md)
+// stops at the title, in Hearthvale and the six biomes, in a wild duel, in the tower (tier 2) and in a pack duel, and
+// prints the engine's monitors; this scenario reads, per stop, the bytes malloc has in use (mused, as perf-soak), Godot's
+// video memory (textures + buffers) and the draw calls (mean of 8 frames), and the wasm memory size over the whole run.
+// Limits: the highest of the PERF.md median and three 3 Dec 2026 runs of this scenario, plus 4 MB (malloc in use, rounded
+// up to a whole MB), plus 2 MB (video, rounded up to 0.5) or times 1.25 (draw calls, rounded up to 10); the Old Ruins and
+// the Ashlands get 5 and 3 MB (their readings spread more). The doc says how to change them. MB = 1048576.
+const BUDGET = {
+  download: { pack: 3.40, engine: 9.15, total: 12.65 },
+  runs: [
+    {
+      name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
+      // stop: [malloc in use MB, Godot video MB, draw calls]
+      phases: {
+        'title': [62, 21.5, 430], 'land-village': [66, 24, 530], 'land-meadow': [67, 23.5, 250], 'land-forest': [65, 23, 300],
+        'land-marsh': [65, 23, 500], 'land-quarry': [65, 23.5, 410], 'land-ruins': [71, 29, 290], 'land-ashlands': [70, 28.5, 190],
+        'duel-solo': [71, 28, 700], 'tower': [58, 17, 720], 'duel-pack': [62, 21, 410],
+      },
+    },
+    {
+      name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
+      phases: {
+        'title': [62, 15.5, 270], 'land-village': [66, 18, 430], 'land-meadow': [67, 18, 310], 'land-forest': [64, 17.5, 260],
+        'land-marsh': [65, 17.5, 310], 'land-quarry': [65, 17.5, 300], 'land-ruins': [70, 22.5, 190], 'land-ashlands': [69, 23, 140],
+        'duel-solo': [71, 22, 630], 'tower': [58, 11.5, 370], 'duel-pack': [63, 16.5, 370],
+      },
+    },
+  ],
+  // A run must reach these stops; the others can be lost to a foe catching the bot (as in PERF.md) and are then only noted,
+  // but no more than two may be missing.
+  required: ['title', 'land-village', 'tower'],
+  maxMissing: 2,
+};
+
+function downloadSizes() {
+  const zlib = require('zlib');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const files = new Set(['index.html', 'index.js', 'index.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js']);
+  for (const m of html.matchAll(/"(part\d+\.wasm)"/g)) files.add(m[1]);
+  const pack = (/realFetch\("(game_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
+  if (pack) files.add(pack);
+  const out = { pack: 0, engine: 0, total: 0, raw: 0, packFile: pack || null, missing: [] };
+  for (const f of files) {
+    const fp = path.join(ROOT, f);
+    if (!fs.existsSync(fp)) { out.missing.push(f); continue; }
+    const b = fs.readFileSync(fp);
+    const gz = zlib.gzipSync(b, { level: 6 }).length;
+    out.total += gz;
+    out.raw += b.length;
+    if (f === pack) out.pack += gz;
+    else if (/^part\d+\.wasm$/.test(f)) out.engine += gz;
+  }
+  return out;
+}
+
+function surveyRows(lines) {
+  const rows = {};
+  for (const l of lines) {
+    if (!l.startsWith('SURVEY phase=')) continue;
+    const kv = {};
+    for (const part of l.slice(7).split(' ')) {
+      const e = part.indexOf('=');
+      if (e > 0) kv[part.slice(0, e)] = isNaN(Number(part.slice(e + 1))) ? part.slice(e + 1) : Number(part.slice(e + 1));
+    }
+    rows[kv.phase] = kv;
+  }
+  return rows;
+}
+
+scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and a phone-shaped Safe page, malloc in use, video memory and draw calls under the limits in docs/PERF_BUDGET.md', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const M = 1048576;
+  const line = (good, what, got, limit, unit) => { if (!good) ok = false; notes.push(`${good ? 'ok ' : 'BAD'} ${what}: ${got} ${unit} (limit ${limit})`); };
+  const d = downloadSizes();
+  if (d.missing.length || !d.packFile) { ok = false; notes.push(`FAIL: download: ${d.packFile ? '' : 'index.html names no pack; '}missing ${d.missing.join(', ') || 'nothing'}`); }
+  line(d.pack / M <= BUDGET.download.pack, `download, the pack ${d.packFile} (gzip)`, (d.pack / M).toFixed(2), BUDGET.download.pack.toFixed(2), 'MB');
+  line(d.engine / M <= BUDGET.download.engine, 'download, the engine part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
+  line(d.total / M <= BUDGET.download.total, `download, every file (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
+  // BUDGET_ONLY=download stops here (no browser); BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
+  if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
+  for (const run of BUDGET.runs) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(run.name, run.view);
+    c.quality = run.quality;
+    c.stopRe = /^SOAK (done|fail)/;
+    await c.start(ctx.base, ['--soak=survey'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), 1200);
+    notes.push(...errorNotes([c]));
+    if (r !== 'ok' || c.find(/^SOAK fail/)) { ok = false; notes.push(`FAIL: ${run.name}: the survey did not finish (${c.find(/^SOAK fail/) || r})`); }
+    const rows = surveyRows(c.lines);
+    await c.close();
+    const missing = Object.keys(run.phases).filter((p) => !rows[p]);
+    const lost = missing.filter((p) => BUDGET.required.includes(p));
+    if (lost.length || missing.length > BUDGET.maxMissing) { ok = false; notes.push(`FAIL: ${run.name}: no reading at ${missing.join(', ')}`); }
+    else if (missing.length) notes.push(`note ${run.name}: no reading at ${missing.join(', ')} (the bot was caught there; allowed)`);
+    notes.push(`${run.name}:  stop        in use MB (limit)  video MB (limit)  draws (limit)  nodes`);
+    let peak = 0;
+    const bad = [];
+    for (const [p, lim] of Object.entries(run.phases)) {
+      const g = rows[p];
+      if (!g) continue;
+      peak = Math.max(peak, g.heap || 0);
+      const got = [typeof g.mused === 'number' ? g.mused / M : NaN, g.vid / M, g.draw8];
+      const over = got.map((v, i) => !(v <= lim[i]));
+      ['malloc in use', 'video memory', 'draw calls'].forEach((k, i) => { if (over[i]) bad.push(`${p}: ${k} ${i < 2 ? got[i].toFixed(1) + ' MB' : got[i]}, limit ${lim[i]}`); });
+      const cell = (i) => `${(i < 2 ? got[i].toFixed(1) : String(got[i])).padStart(6)} (${String(lim[i]).padStart(4)})${over[i] ? '!' : ' '}`;
+      notes.push(`  ${over.some(Boolean) ? 'BAD' : 'ok '} ${p.padEnd(14)} ${cell(0)}     ${cell(1)}    ${cell(2)}  ${g.nc}`);
+    }
+    if (process.env.BUDGET_PRINT) notes.push(`  readings: ${JSON.stringify(Object.fromEntries(Object.keys(run.phases).filter((p) => rows[p]).map((p) => [p, [Number((rows[p].mused / M).toFixed(1)), Number((rows[p].vid / M).toFixed(1)), rows[p].draw8]])))}`);
+    if (Object.values(rows).some((g) => typeof g.mused !== 'number')) { ok = false; notes.push(`FAIL: ${run.name}: no malloc reading (other engine files? see dlmallocStateAddr)`); }
+    line(peak / M <= run.heap, `${run.name}: wasm memory size, peak`, (peak / M).toFixed(0), run.heap, 'MB');
+    if (bad.length) { ok = false; notes.push(`FAIL: ${run.name}: ${bad.length} reading(s) over the limit (marked ! above): ${bad.slice(0, 4).join('; ')}${bad.length > 4 ? '; ...' : ''}`); }
+  }
+  return { ok, notes };
+}, true);
+
+// ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
+
+// Each pin is a text the game writes about itself, in two parts. `look` must match the pinned file letter for letter (the
+// content tables and every enemy the game can build; every figure's nodes, meshes, materials and poses; a scene's drawn
+// surfaces by mesh and material). `cost` (separate material and mesh objects, nodes, draw calls) may fall and must not
+// rise. A refactor that is meant to change nothing leaves `look` alone; one that shares materials or meshes lowers `cost`.
+//   PIN_UPDATE=1 node tools/check.js pin     rewrite tools/pins/*.json from this build (after reading the differences:
+//                                            a changed `look` is a changed game, and belongs in the lane report)
+// On a mismatch the new text is left in the system temp folder (ashgrave-pins/NAME.json) to diff against the pinned one.
+const PIN_DIR = path.join(ROOT, 'tools', 'pins');
+// Share by which a cost may read higher without failing: the per-frame counts move a little with what is in view.
+const PIN_COST_SLACK = { draw_calls: 0.05, objects_drawn: 0.05, primitives: 0.05 };
+
+function pinCompose(look, cost) { return `{"cost": ${JSON.stringify(JSON.parse(cost))},\n"look": ${look}\n}\n`; }
+function pinSplit(text) {
+  const nl = text.indexOf('\n');
+  return { cost: JSON.parse(text.slice('{"cost": '.length, nl - 1)), look: text.slice(nl + 1 + '"look": '.length, text.length - 3) };
+}
+// Up to `max` places where two parsed texts differ, as "path: old -> new".
+function pinDiff(a, b, max = 8) {
+  const out = [];
+  const show = (v) => (v === undefined ? '(absent)' : JSON.stringify(v).slice(0, 90));
+  const walk = (x, y, at) => {
+    if (out.length >= max) return;
+    if (x && y && typeof x === 'object' && typeof y === 'object' && Array.isArray(x) === Array.isArray(y)) {
+      for (const k of [...new Set([...Object.keys(x), ...Object.keys(y)])]) walk(x[k], y[k], at ? `${at}.${k}` : k);
+    } else if (JSON.stringify(x) !== JSON.stringify(y)) out.push(`${at}: ${show(x)} -> ${show(y)}`);
+  };
+  walk(a, b, '');
+  return out;
+}
+function pinCheck(name, got, notes) {
+  if (!got || typeof got.look !== 'string') { notes.push(`FAIL: ${name}: the game wrote no pin text`); return false; }
+  const file = path.join(PIN_DIR, `${name}.json`);
+  const text = pinCompose(got.look, got.cost);
+  if (process.env.PIN_UPDATE) {
+    fs.mkdirSync(PIN_DIR, { recursive: true });
+    const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text;
+    if (!same) fs.writeFileSync(file, text);
+    notes.push(`${name}: ${same ? 'unchanged' : 'written to tools/pins/' + name + '.json'} (${text.length} bytes)`);
+    return true;
+  }
+  if (!fs.existsSync(file)) { notes.push(`FAIL: ${name}: no pinned file tools/pins/${name}.json (PIN_UPDATE=1 writes it)`); return false; }
+  const old = pinSplit(fs.readFileSync(file, 'utf8'));
+  const cost = JSON.parse(got.cost);
+  let ok = true;
+  if (old.look !== got.look) {
+    ok = false;
+    const dir = path.join(require('os').tmpdir(), 'ashgrave-pins');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, `${name}.json`), text);
+    let diffs = [];
+    try { diffs = pinDiff(JSON.parse(old.look), JSON.parse(got.look)); } catch (e) { diffs = [`not JSON: ${e.message}`]; }
+    if (!diffs.length) {
+      // Same values to JSON: a whole number became a fraction or the other way (3 against 3.0), which the text keeps apart.
+      const a = old.look.split('\n'), b = got.look.split('\n');
+      const i = a.findIndex((l, k) => l !== b[k]);
+      diffs = [`number type or layout only, first at line ${i + 1}: ${String(a[i]).trim().slice(0, 80)} -> ${String(b[i]).trim().slice(0, 80)}`];
+    }
+    notes.push(`FAIL: ${name}: look differs from tools/pins/${name}.json (new text: ${path.join(dir, name + '.json')})`, ...diffs.map((d) => `      ${d}`));
+  } else notes.push(`ok  ${name}: look identical (${got.look.length} bytes)`);
+  for (const [k, was] of Object.entries(old.cost)) {
+    const now = cost[k];
+    const lim = was * (1 + (PIN_COST_SLACK[k] || 0));
+    if (!(now <= lim)) { ok = false; notes.push(`FAIL: ${name}: cost ${k} rose: ${was} -> ${now}`); }
+    else if (now < was * (1 - (PIN_COST_SLACK[k] || 0))) notes.push(`note ${name}: cost ${k} fell: ${was} -> ${now} (PIN_UPDATE=1 keeps the gain)`);
+    else notes.push(`ok  ${name}: cost ${k} ${now} (pinned ${was})`);
+  }
+  return ok;
+}
+// One page with the pin bot; returns what it wrote, by pin name.
+async function pinRun(ctx, args, seconds, notes) {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('pin');
+  c.quality = 'full';
+  await c.start(ctx.base, args, [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^PIN finished/), seconds);
+  notes.push(...errorNotes([c]));
+  if (r !== 'ok') notes.push(`FAIL: no "PIN finished" within ${seconds}s (${r}) for ${args.join(' ')}`);
+  const got = r === 'ok' ? await c.page.evaluate(() => window.__pin || {}).catch(() => ({})) : {};
+  const clean = r === 'ok' && c.errors.length === 0;
+  await c.close();
+  return { got, clean };
+}
+
+scenario('pin-content', 'content tables (items, quests, skills, recipes, shop, land, tower, tuning) and every enemy the game builds match tools/pins/content.json', async (ctx) => {
+  const notes = [];
+  const { got, clean } = await pinRun(ctx, ['--pin=content'], 180, notes);
+  const ok = pinCheck('content', got.content, notes);
+  return { ok: ok && clean, notes };
+});
+
+scenario('pin-figures', 'the character builder: every figure\'s nodes, meshes, materials and poses match tools/pins/figures.json; material and mesh objects do not rise', async (ctx) => {
+  const notes = [];
+  const { got, clean } = await pinRun(ctx, ['--pin=figures'], 300, notes);
+  const ok = pinCheck('figures', got.figures, notes);
+  return { ok: ok && clean, notes };
+});
+
+const PIN_SCENES = ['g3-hearthvale', 'g3-greywood', 'tower-hall'];
+scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full: drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const g of PIN_SCENES) {
+    const { got, clean } = await pinRun(ctx, [`--golden=${g}`, '--pin=scene'], 240, notes);
+    ok = pinCheck(`scene-${g}`, got[`scene-${g}`], notes) && clean && ok;
+  }
+  return { ok, notes };
+});
 
 // ---- 5 and 6. two players
 
