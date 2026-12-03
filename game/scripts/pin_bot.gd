@@ -198,7 +198,7 @@ func _content() -> Dictionary:
 		var t := {}
 		var consts := scr.get_script_constant_map()
 		for k in consts:
-			if _is_data(consts[k]):
+			if _is_data(consts[k]) and not (s == "run" and k == "BUILD"):  # the build number changes every release
 				t[k] = consts[k]
 		for k in MOVED.get(s, []):
 			t[k] = scr.get(k)

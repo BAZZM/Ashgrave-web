@@ -160,7 +160,7 @@ function dlmallocStateAddr() {
   if (_gmAddr !== undefined) return _gmAddr;
   _gmAddr = null;
   try {
-    const b = Buffer.concat(['part0.wasm', 'part1.wasm', 'part2.wasm'].map((f) => fs.readFileSync(path.join(ROOT, f))));
+    const b = Buffer.concat(['e452-part0.wasm', 'e452-part1.wasm', 'e452-part2.wasm'].map((f) => fs.readFileSync(path.join(ROOT, f))));
     let p = 8;
     const u = () => { let r = 0, s = 0, x; do { x = b[p++]; r += (x & 0x7f) * 2 ** s; s += 7; } while (x & 0x80); return r; };
     const sl = () => { let r = 0, s = 0, x; do { x = b[p++]; r |= (x & 0x7f) << s; s += 7; } while (x & 0x80); if (s < 32 && (x & 0x40)) r |= -1 << s; return r; };
@@ -1016,8 +1016,8 @@ const BUDGET = {
 function downloadSizes() {
   const zlib = require('zlib');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  const files = new Set(['index.html', 'index.js', 'index.png', 'index.audio.worklet.js', 'index.audio.position.worklet.js']);
-  for (const m of html.matchAll(/"(part\d+\.wasm)"/g)) files.add(m[1]);
+  const files = new Set(['index.html', 'engine452.js', 'index.png', 'engine452.audio.worklet.js', 'engine452.audio.position.worklet.js']);
+  for (const m of html.matchAll(/"([\w-]*part\d+\.wasm)"/g)) files.add(m[1]);
   const pack = (/realFetch\("(game_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   if (pack) files.add(pack);
   const out = { pack: 0, engine: 0, total: 0, raw: 0, packFile: pack || null, missing: [] };
@@ -1029,7 +1029,7 @@ function downloadSizes() {
     out.total += gz;
     out.raw += b.length;
     if (f === pack) out.pack += gz;
-    else if (/^part\d+\.wasm$/.test(f)) out.engine += gz;
+    else if (/^[\w-]*part\d+\.wasm$/.test(f)) out.engine += gz;
   }
   return out;
 }

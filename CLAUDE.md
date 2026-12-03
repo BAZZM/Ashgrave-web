@@ -21,9 +21,15 @@ where work is integrated, and that file says who owns which files.
     Godot's already-imported binary form. Treat these as fixed assets.
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
   `.wasm` only so the host serves it. Generated; never edit by hand.
-- `part0.wasm`–`part2.wasm`, `index.js`, `index.audio*.js` — the stock Godot
-  4.5.2 web engine (no threads), split in three. `index.html` stitches the
-  parts back together and maps `index.pck` to the current `game_<hash>.wasm`.
+- `e452-part0.wasm`–`e452-part2.wasm`, `engine452.js`, `engine452.audio*.js` —
+  the stock Godot 4.5.2 web engine (no threads), split in three. `index.html`
+  stitches the parts back together and maps `engine452.pck` to the current
+  `game_<hash>.wasm`. The engine's file names carry its version so a browser
+  never mixes a cached old engine file with new ones; give the next engine new
+  names the same way.
+- `part0.wasm`–`part2.wasm`, `index.js`, `index.audio*.js` — the old 4.4.1
+  engine, kept for one release only so a page cached from Build 20 still loads.
+  Delete them in the release after Build 21.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
