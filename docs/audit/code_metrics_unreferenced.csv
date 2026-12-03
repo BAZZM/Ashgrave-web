@@ -8,7 +8,9 @@ run.gd,func,add_boon,418,0,0,0
 run.gd,func,roll_boons,423,0,0,0
 run.gd,func,add_xp,436,0,0,0
 soak_bot.gd,var,_said_phase,26,0,0,0
+hud.gd,func,_draw_title,404,2,2,0
 overworld_hero.gd,func,sprinting,164,1,0,0
+rig_visual.gd,func,allowed,139,1,1,0
 rig_visual.gd,func,debug_key,893,2,0,0
 rig_visual.gd,func,debug_state,897,4,0,0
 rig_visual.gd,func,debug_bone,903,11,0,0

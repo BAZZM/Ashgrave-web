@@ -22,7 +22,27 @@ def strip(line):
 
 files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(G, "*.gd")))
 src = {f: open(os.path.join(G, f), encoding="utf-8").read().split("\n") for f in files}
-code = {f: [strip(l) for l in src[f]] for f in files}
+def strip_file(lines):
+    """strip() per line, but text inside triple-quoted strings (the GLSL blocks) is blanked and flagged."""
+    out, flags, inside = [], [], False
+    for l in lines:
+        flags.append(inside)             # True: this line starts inside a triple-quoted string
+        res, rest = "", l
+        while True:
+            if inside:
+                k = rest.find('"""')
+                if k < 0: rest = ""; break
+                rest = rest[k + 3:]; inside = False; res += '""'
+            else:
+                k = rest.find('"""')
+                if k < 0: res += strip(rest); rest = ""; break
+                res += strip(rest[:k]) + '""'
+                rest = rest[k + 3:]; inside = True
+        out.append(res)
+    return out, flags
+code, in_str = {}, {}
+for f in files:
+    code[f], in_str[f] = strip_file(src[f])
 
 # ---- name -> script tables ------------------------------------------------------------------
 class_of = {}
@@ -62,7 +82,7 @@ for f in files:
         e = len(lines)
         for j in range(s + 1, len(lines)):
             L = lines[j]
-            if L and not L[0].isspace() and not L.startswith("#"):
+            if L and not in_str[f][j] and not L[0].isspace() and not L.startswith("#"):
                 e = j
                 break
         # trim trailing blanks/comments
@@ -271,7 +291,7 @@ for f in files:
     comment = sum(1 for l in L if l.strip().startswith("#"))
     fs = [x for x in funcs if x["script"] == f]
     # top-level state: vars and consts
-    top_vars = sum(1 for l in L if re.match(r'(@\w+\s+)*var ', l))
+    top_vars = sum(1 for l in L if re.match(r'(@\w+\s+)*(static\s+)?var ', l))
     top_consts = sum(1 for l in L if l.startswith("const "))
     # typed decls across whole file (locals included)
     vt = sum(x["vars_typed"] for x in fs); vu = sum(x["vars_untyped"] for x in fs)
@@ -280,7 +300,7 @@ for f in files:
     # top-level var typing
     tvt = tvu = 0
     for l in L:
-        m = re.match(r'(?:@\w+\s+)*var\s+\w+\s*(:=|:\s*[\w\.\[\]]+|=)?', l)
+        m = re.match(r'(?:@\w+\s+)*(?:static\s+)?var\s+\w+\s*(:=|:\s*[\w\.\[\]]+|=)?', l)
         if m:
             k = m.group(1) or ""
             if k.startswith(":"): tvt += 1
@@ -409,6 +429,13 @@ for f in files:
         own = wc(name, alltext[f]) - 1
         if total <= 0 or (f in RUNTIME and runtime <= 0):
             dead_rows.append([f, kind, name, line, total, runtime, own])
+        elif kind == "func" and total > 0:
+            # same name defined in several scripts (hud._draw_title / world_hud._draw_title): count this script's own
+            # bare uses (calls, Callable references) and `.name` / "name" uses in other scripts separately
+            own_bare = len(re.findall(r'(?<![\w.])' + re.escape(name) + r'(?![\w])', alltext[f])) - 1
+            elsewhere = sum(len(re.findall(r'(?:\.|")' + re.escape(name) + r'(?![\w])', alltext[g])) for g in files if g != f)
+            if own_bare <= 0 and elsewhere == 0:
+                dead_rows.append([f, kind, name, line, total, runtime, own])
 with open(os.path.join(OUT, "code_metrics_unreferenced.csv"), "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["script", "kind", "name", "line", "mentions_anywhere", "mentions_outside_tooling", "mentions_in_own_script"])
     for r in sorted(dead_rows, key=lambda r: (r[4] > 0, r[0], r[3])): w.writerow(r)
