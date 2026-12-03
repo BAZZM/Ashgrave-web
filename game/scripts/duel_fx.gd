@@ -1,5 +1,7 @@
 extends Node
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 const Tune := preload("res://scripts/combat_tune.gd")
 
 var d: Duel
@@ -93,7 +95,7 @@ func _update_camera(delta: float) -> void:
 	d.cam.look_at(d.to_global(d._look + sway))
 	d.cam.h_offset = d._cam_offset_x + _kick.x + randf_range(-1, 1) * d._shake * 0.12
 	d.cam.v_offset = _kick.y + randf_range(-1, 1) * d._shake * 0.12
-	d.cam.fov = move_toward(d.cam.fov, fov_base, real * 30.0)
+	d.cam.fov = move_toward(d.cam.fov, Look.fov(fov_base, d.get_viewport().get_visible_rect().size), real * 30.0)
 
 
 ## A short camera push toward the swipe direction (v in screen terms).

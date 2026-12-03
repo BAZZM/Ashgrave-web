@@ -1,5 +1,7 @@
 extends Node
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 const Kit := preload("res://scripts/overworld_kit.gd")
 const TexKit := preload("res://scripts/tex_kit.gd")
 const LOAD_R := 2
@@ -36,11 +38,11 @@ var _remesh: Array = []
 var _tex_state := false
 const WATER_N := 32
 ## Debug: `--flatground` keeps the flat look at Full quality (before pictures; docs/TEXTURE_LOOK.md).
-var _flat_debug := "--flatground" in OS.get_cmdline_user_args()
+var _flat_debug := "--flatground" in OS.get_cmdline_user_args() or Look.flat_world()
 ## Debug (lane G4a): `--flattrees` keeps flat trees at Full quality (before pictures). Foliage cutout cards on broadleaf canopies are built
 ## but OFF in the shipped game (`--cards` turns them on): they cost little (+5 draws, +0.7% primitives in Greywood) but, as isolated sprays,
 ## they read as detached tufts floating off the canopy (docs/TEXTURE_LOOK.md); their texture (packed/foliage) is not in the release pack.
-var _flat_trees := "--flattrees" in OS.get_cmdline_user_args()
+var _flat_trees := "--flattrees" in OS.get_cmdline_user_args() or Look.flat_world()
 var _cards_on := "--cards" in OS.get_cmdline_user_args()
 
 
@@ -203,7 +205,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 			var x := origin.x + ix * step
 			var z := origin.y + iz * step
 			var b := Land.biome(x, z)
-			var base: Color = TexKit.TINT_GRAIN.get(b, Land.BIOMES[b].ground)
+			var base: Color = Look.tint(TexKit.TINT_GRAIN.get(b, Land.BIOMES[b].ground), "ground", false, b)
 			cols[i] = base.darkened(0.12 * (0.5 + 0.5 * sin(x * 0.7 + sin(z * 0.9)) * sin(z * 0.6)))
 			var p := Vector2(x, z)
 			var rd := 9999.0
@@ -232,9 +234,10 @@ func _trees_textured() -> bool:
 
 
 func _ground_material(textured: bool) -> Material:
-	if textured:
-		return TexKit.terrain(TexKit.GRAIN, TexKit.world_pal())
-	return Kit.mat("ground", Color.WHITE, 0.95, 0.0, true)
+	var gm: Material = TexKit.terrain(TexKit.GRAIN, TexKit.world_pal()) if textured else Kit.mat("ground", Color.WHITE, 0.95, 0.0, true)
+	if Look.id() == "c":
+		gm.next_pass = Look.hoar_cap()  # debug look: frost on the ground outside the lantern's reach
+	return gm
 
 
 ## Textured water for the chunk (TexKit GRAIN): the baked shallow factor is 1 at the shore line and falls to 0 within about 1.2 m of water depth; WATER_N cells a side keep that band narrow without many triangles.
@@ -520,7 +523,7 @@ func _scatter(multi: Dictionary, mesh_key: String, mat_key: String, tint: Color,
 		multi[key] = [[], [], Kit.mat("mm_" + mat_key, Color.WHITE, 0.9, 0.0, true), tk]
 	var basis := Basis(Vector3.UP, spin).scaled(Vector3(size, size * squash, size))
 	multi[key][0].append(Transform3D(basis, Vector3(p.x, Land.height(p.x, p.y) - 0.05, p.y)))
-	multi[key][1].append(tint)
+	multi[key][1].append(Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop")) if Look.on() else tint)
 
 
 func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: String, p: Vector2, spin: float, size: float, rng: RandomNumberGenerator) -> void:

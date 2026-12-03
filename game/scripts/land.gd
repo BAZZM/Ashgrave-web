@@ -1,6 +1,8 @@
 class_name Land
 extends RefCounted
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 const X_MAX := 220.0
 const Z_MIN := -262.0
 const Z_MAX := 200.0
@@ -221,7 +223,7 @@ static func ground_color_with(x: float, z: float, b: String, segs: Array) -> Col
 	var wd := minf(river_dist(x, z) - 5.0, lake_dist(x, z) - LAKE_R + 3.0)
 	if wd < 3.0:
 		c = c.lerp(SHORE_COLOR, smoothstep(3.0, 0.0, wd))
-	return c
+	return Look.tint(c, "ground", false, b)
 
 
 static func foe_for(b: String, roll: float) -> String:

@@ -88,7 +88,7 @@ func _take_shot_if_due() -> void:
 			# Lane G3 (tools/g3_shots.js): freeze, say "G3SHOT full" for the picture, wait for the page to ask, hide both fighters
 			# (and so their shadows) and say "G3SHOT empty": the same frame without them, to measure the ground behind them.
 			Engine.time_scale = 0.0
-			d.hud.visible = false
+			d.hud.visible = "--g3hud" in OS.get_cmdline_user_args()  # debug (lane B1): keep the HUD in the frozen frame
 			for i in 3:
 				await RenderingServer.frame_post_draw
 			print("G3SHOT full")

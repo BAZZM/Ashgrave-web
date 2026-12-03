@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+
 static var _meshes := {}
 static var _mats := {}
 
@@ -17,13 +19,14 @@ const PALETTE := {
 static func mat(key: String, color: Color, rough := 0.9, glow := 0.0, tinted := false) -> StandardMaterial3D:
 	if not _mats.has(key):
 		var m := StandardMaterial3D.new()
-		m.albedo_color = PALETTE.get(key, color)
+		m.albedo_color = PALETTE.get(key, color) if tinted else Look.kit_tint(key, PALETTE.get(key, color), glow)
 		m.roughness = rough
 		m.vertex_color_use_as_albedo = tinted
 		if glow > 0.0:
 			m.emission_enabled = true
 			m.emission = m.albedo_color
 			m.emission_energy_multiplier = glow
+		Look.kit_finish(key, m)
 		_mats[key] = m
 	return _mats[key]
 
@@ -76,8 +79,8 @@ static func mesh(key: String) -> Mesh:
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
 			m = MeshKit.merge([[
-				[mesh("trunk"), Transform3D.IDENTITY, Color(0.3, 0.2, 0.12)],
-				[mesh("pine" if pine else "oak"), Transform3D.IDENTITY, Color(0.1, 0.3, 0.2) if pine else Color(0.3, 0.5, 0.14)]]], true)
+				[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
+				[mesh("pine" if pine else "oak"), Transform3D.IDENTITY, Look.tint(Color(0.1, 0.3, 0.2) if pine else Color(0.3, 0.5, 0.14), "leaf")]]], true)
 		# A gatherable rock: the rock (surface 0) and its five ore crystals (surface 1).
 		"node_copper", "node_iron", "node_ember":
 			var ores: Array = []
