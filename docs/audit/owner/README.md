@@ -1,0 +1,10 @@
+# Evidence from the owner's own devices
+
+Phone testing is off (owner, 3 Dec 2026). Desktop screenshots and readouts stand in
+for it. Desktop shows how the game looks, runs and how much memory the tab uses; it
+cannot show whether an iPhone still reloads, because desktop browsers have no
+comparable memory cap.
+
+| File | When | What | Readout (`?perf=1`) |
+|---|---|---|---|
+| `desktop-01-victory-greywood-night.png` | 3 Dec 2026 | Victory screen after a duel in Greywood at night, Build 20, desktop browser, window 817x645 (nearly square; the game frames for a wide phone) | 60 fps; frame avg 16.7 ms, p95 18.0, worst 29.0; stutter in the last 60 s: 4 frames over 50 ms, 3 over 100 ms; draw calls 299, objects 640, primitives 84,724; nodes 1,308; texture memory 18 MB, video memory 21 MB, wasm heap 95 MB; marks: chunk builds of 18.0, 10.0 and 8.0 ms and one "terrain frame" of 156.0 ms; one logged note, "hidden 40m duel Greywood 115MB" (the tab went away while hidden: not a crash; heap was 115 MB at the time) |
