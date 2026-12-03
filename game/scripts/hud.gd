@@ -81,6 +81,23 @@ func _rects() -> Dictionary:
 	}
 
 
+## Where a press lands: `_rects`, with the discs where they are drawn. On a desktop (`_desk`) they are drawn at half
+## size in a cluster at the foot of the screen, and their click areas go with them (a little larger than the disc).
+func _hit_rects() -> Dictionary:
+	var r := _rects()
+	if not _desk():
+		return r
+	var off := _desk_origin()
+	for key in DESK_KEYS:
+		var rr: Rect2 = r[key]
+		r[key] = Rect2(off + rr.position * DESK_K, rr.size * DESK_K).grow(6.0)
+	return r
+
+
+func _desk_origin() -> Vector2:
+	return Vector2(size.x * 0.5 * (1.0 - DESK_K), size.y * (1.0 - DESK_K) - 34.0)
+
+
 func _alert_rect(i: int) -> Rect2:
 	var o: Dictionary = duel.others[i]
 	var x := 250.0 if float(o.side) < 0.0 else size.x - 250.0 - 96.0
@@ -146,7 +163,7 @@ func _on_press(index: int, pos: Vector2) -> void:
 	if _result_shown:
 		_press_result(pos)
 		return
-	var r := _rects()
+	var r := _hit_rects()
 	if duel.paused:
 		var m := _menu_rects()
 		if m[0].has_point(pos) or r.pause.has_point(pos):
@@ -290,7 +307,17 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	if zoom != 1.0:
 		draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
 		p -= pos
-	if Look.on():
+	if Look.cinder():
+		# Small text is in the plain face, as in the menus (docs/ART_BIBLE.md section 7): Cinzel's small capitals do not
+		# read at 15 to 24 px, least of all on the half-size desktop discs. Figures too: Cinzel's 1 reads as a capital I.
+		var f := _face(text, font_size)
+		if f != _font:
+			font_size = _body_size(font_size)
+			w = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			p = (pos if zoom == 1.0 else Vector2.ZERO) - (Vector2(w * 0.5, 0) if centered else Vector2.ZERO)
+		draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Look.ui_outline(Color(0, 0, 0, color.a * 0.8)))
+		draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
+	elif Look.on():
 		draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Look.ui_outline(Color(0, 0, 0, color.a * 0.8)))
 		draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
 	else:
@@ -298,6 +325,39 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 		draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	if zoom != 1.0:
 		draw_set_transform(Vector2.ZERO)
+
+
+## The face a text is drawn in: Cinzel, or in Cinderlight the plain face for body sizes and for figures.
+func _face(text: String, font_size: int) -> Font:
+	if not Look.cinder():
+		return _font
+	return LookUi.body(_font) if text.is_valid_int() else LookUi.font(_font, font_size)
+
+
+## The plain face is drawn at four sizes only. Every size of a face is its own set of glyph textures, with a second set
+## for its outline: the seven sizes the duel HUD asks for cost 1 to 2 MB at Full from the first duel on (the `budget`
+## stops after a duel, docs/PERF_BUDGET.md "Build 22"). 13, 15 and 20 are sizes the land HUD has made already.
+static func _body_size(font_size: int) -> int:
+	if font_size <= 14:
+		return 13
+	if font_size <= 17:
+		return 15
+	return 20 if font_size <= 20 else 22
+
+
+## A row's panel in Cinderlight at alpha `a` (LookUi.box when opaque).
+func _row_box(r: Rect2, lit: bool, a: float) -> void:
+	if a >= 0.999:
+		LookUi.box(self, r, lit)
+		return
+	# fading in (the result's rows): the same block, by hand, at `a`
+	var c := LookUi.SOOT_LIT if lit else LookUi.SOOT
+	draw_rect(r, Color(c.r, c.g, c.b, 0.9 * a))
+	draw_line(r.position, Vector2(r.end.x, r.position.y), Color(LookUi.IRON.r, LookUi.IRON.g, LookUi.IRON.b, 0.9 * a), 1.0)
+	var rule := LookUi.EMBER if lit else LookUi.RULE
+	draw_line(Vector2(r.position.x, r.end.y - 1.0), Vector2(r.end.x, r.end.y - 1.0), Color(rule.r, rule.g, rule.b, (1.0 if lit else 0.7) * a), 2.0 if lit else 1.0)
+	if lit:
+		LookUi.coal(self, Vector2(r.end.x - 3.0, r.end.y - 1.0), 3.5, a)
 
 
 func _bar(r: Rect2, frac: float, lag: float, fill: Color, trim := true) -> void:
@@ -448,13 +508,13 @@ func _draw() -> void:
 		if duel.can_spare:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
-			_text("OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
+			_text("OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
 	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "":
 		_text("STRIKE!", Vector2(s.x * 0.5, s.y * 0.22), 30, Color(1, 0.95, 0.75, 0.85))
 
-	if _caption != "" and _caption_age < 4.5 and not _result_shown:
+	if _caption != "" and _caption_age < 4.5 and not _result_shown and not duel.paused:
 		var ca := clampf(minf(_caption_age * 3.0, (4.5 - _caption_age) * 2.0), 0.0, 1.0)
-		var cw := _font.get_string_size(_caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 60.0
+		var cw := _face(_caption, 22).get_string_size("\"" + _caption + "\"", HORIZONTAL_ALIGNMENT_LEFT, -1, _body_size(22) if Look.cinder() else 22).x + 48.0
 		draw_rect(Rect2(s.x * 0.5 - cw * 0.5, s.y * 0.66 - 30, cw, 44), Color(0, 0, 0, 0.55 * ca))
 		_text("\"" + _caption + "\"", Vector2(s.x * 0.5, s.y * 0.66), 22, Color(1, 0.95, 0.85, ca))
 	if _result_shown:
@@ -516,7 +576,7 @@ func _draw_meters(s: Vector2) -> void:
 
 
 ## Mouse and keyboard (a look, no touch screen): the thumb discs are drawn at half size in a cluster at the foot of the
-## screen, each with its key, clear of the fighters. Their touch areas (`_rects`) do not move.
+## screen, each with its key, clear of the fighters. Their click areas move with them (`_hit_rects`).
 const DESK_K := 0.5
 const DESK_KEYS := {"dodge_l": "A", "dodge_r": "D", "block": "SPACE", "flask": "Q", "super": "F", "ranged": "R", "spell": "C"}
 
@@ -532,7 +592,7 @@ func _desk_end(r: Dictionary) -> void:
 		if (key == "spell" and duel.spell_id == "") or (key == "ranged" and duel.ranged_id == "") or (key in ["super", "flask", "spell", "ranged"] and not duel.pvp.is_empty()):
 			continue
 		var rr: Rect2 = r[key]
-		var c := Vector2(size.x * 0.5 * (1.0 - DESK_K), size.y * (1.0 - DESK_K) - 34.0) + Vector2(rr.get_center().x, rr.end.y) * DESK_K + Vector2(0, 4)
+		var c := _desk_origin() + Vector2(rr.get_center().x, rr.end.y) * DESK_K + Vector2(0, 4)
 		var t: String = DESK_KEYS[key]
 		var w := body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
@@ -543,7 +603,7 @@ func _draw_buttons() -> void:
 	var r := _rects()
 	var desk := _desk()
 	if desk:
-		draw_set_transform(Vector2(size.x * 0.5 * (1.0 - DESK_K), size.y * (1.0 - DESK_K) - 34.0), 0.0, Vector2(DESK_K, DESK_K))
+		draw_set_transform(_desk_origin(), 0.0, Vector2(DESK_K, DESK_K))
 	var can_dodge: bool = duel.dodge_charges >= 1.0
 	var dcol := Color(0.7, 0.85, 1.0) if can_dodge else Color(0.5, 0.5, 0.55)
 	var cl := _disc(r.dodge_l, duel.p_state == Duel.PState.DODGE and duel.dodge_dir < 0, dcol)
@@ -573,6 +633,8 @@ func _draw_buttons() -> void:
 		var pc2: Vector2 = r.pause.get_center()
 		draw_rect(Rect2(pc2 + Vector2(-13, -15), Vector2(8, 30)), Color(1, 1, 1, 0.6))
 		draw_rect(Rect2(pc2 + Vector2(5, -15), Vector2(8, 30)), Color(1, 1, 1, 0.6))
+		if desk:
+			_text("P", pc2 + Vector2(0, 40), 13, Color(1, 1, 1, 0.7))
 		return
 	var full: bool = duel.super_meter >= 100.0
 	var glow := 0.5 + 0.5 * sin(_clock * 8.0) if full else 0.0
@@ -625,6 +687,8 @@ func _draw_buttons() -> void:
 	var pc: Vector2 = r.pause.get_center()
 	draw_rect(Rect2(pc + Vector2(-13, -15), Vector2(8, 30)), Color(1, 1, 1, 0.6))
 	draw_rect(Rect2(pc + Vector2(5, -15), Vector2(8, 30)), Color(1, 1, 1, 0.6))
+	if desk:
+		_text("P", pc + Vector2(0, 40), 13, Color(1, 1, 1, 0.7))
 
 
 func _draw_telegraph(s: Vector2) -> void:
@@ -673,14 +737,17 @@ func _draw_tutorial(s: Vector2) -> void:
 		"dodge":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
-			msg = "RED BLADE CANNOT BE PARRIED: TAP DODGE"
+			msg = "RED BLADE CANNOT BE PARRIED: DODGE WITH A OR D" if _desk() else "RED BLADE CANNOT BE PARRIED: TAP DODGE"
 		"strike":
 			msg = "SWIPE BACK AND FORTH TO STRIKE"
 		"execute":
 			msg = "THE GOLD BAR IS FULL: ONE SWIPE EXECUTES"
 	var w := _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 60.0
-	draw_rect(Rect2(c.x - w * 0.5, c.y - 38, w, 56), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(c.x - w * 0.5, c.y - 38, w, 56), Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
+	if Look.cinder():
+		LookUi.box(self, Rect2(c.x - w * 0.5, c.y - 38, w, 56), true)
+	else:
+		draw_rect(Rect2(c.x - w * 0.5, c.y - 38, w, 56), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(c.x - w * 0.5, c.y - 38, w, 56), Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
 	_text(msg, c, 28, Color.WHITE)
 
 
@@ -691,10 +758,15 @@ func _draw_pause(s: Vector2) -> void:
 	var m := _menu_rects()
 	for i in 3:
 		var r: Rect2 = m[i]
-		draw_rect(r, Color(0.12, 0.11, 0.1, 0.9))
-		draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
+		if Look.cinder():
+			LookUi.box(self, r, i == 0)
+		else:
+			draw_rect(r, Color(0.12, 0.11, 0.1, 0.9))
+			draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
 		_text(labels[i], r.get_center() + Vector2(0, 10), 28, Color.WHITE)
 	var y := s.y * 0.3 + 3 * 78.0 + 40.0
+	if _desk():
+		_text("P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]
@@ -750,10 +822,13 @@ func _draw_result(s: Vector2) -> void:
 		var g: Array = gains[i]
 		var ga := clampf((_result_age - 0.3 - i * 0.12) * 4.0, 0.0, 1.0)
 		var row := Rect2(s.x * 0.5 - 300, gy + i * 50.0, 600, 42)
-		draw_rect(row, Color(0.1, 0.09, 0.08, 0.9 * ga))
-		draw_rect(row, Color(GOLD.r, GOLD.g, GOLD.b, (0.9 if g[3] else 0.35) * ga), false, 2.0)
+		if Look.cinder():
+			_row_box(row, bool(g[3]), ga)
+		else:
+			draw_rect(row, Color(0.1, 0.09, 0.08, 0.9 * ga))
+			draw_rect(row, Color(GOLD.r, GOLD.g, GOLD.b, (0.9 if g[3] else 0.35) * ga), false, 2.0)
 		_text(g[0], row.position + Vector2(18, 29), 22, Color(GOLD.r, GOLD.g, GOLD.b, ga), false)
 		_text("+%d XP" % g[1], row.position + Vector2(250, 29), 20, Color(1, 1, 1, ga), false)
 		_text(("LEVEL %d!" if g[3] else "Level %d") % g[2], row.position + Vector2(430, 29), 20, Color(0.5, 1.0, 0.6, ga) if g[3] else Color(1, 1, 1, ga * 0.7), false)
 	if _result_age > 0.8:
-		_text("TAP TO CONTINUE", Vector2(s.x * 0.5, s.y * 0.92), 30, Color(1, 1, 1, 0.6 + 0.4 * sin(_clock * 4.0)))
+		_text("CLICK, OR PRESS ENTER" if _desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, s.y * 0.92), 30, Color(1, 1, 1, 0.6 + 0.4 * sin(_clock * 4.0)))

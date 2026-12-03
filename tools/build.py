@@ -7,20 +7,18 @@ root, points index.html at it, and removes the previous pack. The engine itself
 
     python3 tools/build.py                # build the release pack
     python3 tools/build.py --check        # exit 1 if the committed pack is stale
-    python3 tools/build.py --looktest     # a test pack that also holds the look-test-only textures and the rig (never commit its output)
-    python3 tools/build.py --rig          # a test pack with the rig (R2: the hero as RigVisual behind --rig / ?rig=1) but not the look-test textures
+    python3 tools/build.py --looktest     # a test pack that also holds the look-test-only textures and the KayKit probe (never commit its output)
 
 The release pack holds only the textures the real game samples (SHIPPED_TEXTURES: the ground and water grain packs,
-the ripple map and the tree grains). The other imported textures under game/assets/textures/ (walls, wood, bark, leaf, armour, banner,
-the colour sources) are used only by the debug look-test scene; their .import files and imported forms are left out
-unless --looktest is given, and the look test then falls back to flat (tex_kit.gd).
+the ripple map and the tree grains; RIG_TEXTURES: the detail grain the characters' shader tiles at Full quality). The
+other imported textures under game/assets/textures/ (walls, wood, bark, leaf, armour, banner, the colour sources) are
+used only by the debug look-test scene; their .import files and imported forms are left out unless --looktest is
+given, and the look test then falls back to flat (tex_kit.gd).
 
-The rig (docs/RIG_PLAN.md stages R1 and R2) is left out of the release pack too: everything under assets/rig/ (remaps and
-imported meshes, clips, atlas), the KayKit probe's imports under assets/kaykit/, and the rig scripts (RIG_SCRIPTS) are
-left out unless --looktest or --rig is given (--rig keeps the look-test textures out, all but the detail grain the
-Cinderlight rig shader reads: RIG_TEXTURES). The game code that switches to the rig
-(fighter_visual.gd) is in the release pack but loads nothing of it without the flag and the files. To ship the rig, make
-rig_paths() return an empty set.
+Since Build 22 the characters ship: everything under assets/rig/, data/rig.json and the rig scripts, with the scripts of the
+`rig`, `rig-cycle` checks (rig_check.gd, rig_looktest.gd, rig_cycle.gd, rig_proof.gd: 0.02 MB in gzip) so the release
+pack is the pack that is tested. The KayKit probe's imports under assets/kaykit/ stay out unless --looktest is given.
+`--rig` is accepted and ignored (it used to make the test pack with the rig).
 """
 import hashlib
 import re
@@ -39,7 +37,7 @@ RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's 
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
                "scripts/rig_proof.gd",
                "data/rig.json"}  # who wears what on the rig (docs/CONTENT_DATA.md): read only with both flags
-RIG_TEXTURES = {"packed/detail"}  # the tiling grain the Cinderlight rig shader reads at Full quality (docs/CHAR_PROOF.md): in a --rig pack, not in the release pack
+RIG_TEXTURES = {"packed/detail"}  # the tiling grain the Cinderlight rig shader reads at Full quality (docs/CHAR_PROOF.md)
 
 
 def pad(n: int, to: int) -> int:
@@ -73,10 +71,11 @@ def look_test_only(with_rig: bool = False) -> set:
     return out
 
 
-def build_pack(with_looktest: bool = False, with_rig: bool = False) -> bytes:
-    skip = (set() if with_looktest else look_test_only(with_rig)) | (set() if with_looktest or with_rig else rig_paths())
-    if with_rig and not with_looktest:
-        skip |= rig_paths(probe_only=True)  # the rig pack leaves the probe's imports out
+def build_pack(with_looktest: bool = False) -> bytes:
+    # Build 22: the rig is the game's figures, so every pack holds it and the grain its shader reads (RIG_TEXTURES).
+    skip = set() if with_looktest else look_test_only(True)
+    if not with_looktest:
+        skip |= rig_paths(probe_only=True)  # only the look test uses the KayKit probe's imports
     files = sorted(
         (p.relative_to(GAME).as_posix(), p.read_bytes())
         for p in GAME.rglob("*")
@@ -104,7 +103,7 @@ def build_pack(with_looktest: bool = False, with_rig: bool = False) -> bytes:
 
 
 def main() -> int:
-    pack = build_pack("--looktest" in sys.argv, "--rig" in sys.argv)
+    pack = build_pack("--looktest" in sys.argv)
     name = "game_%s.wasm" % hashlib.sha1(pack).hexdigest()[:10]
     html = INDEX.read_text()
     current = re.search(r"game_[0-9a-f]{10}\.wasm", html).group(0)

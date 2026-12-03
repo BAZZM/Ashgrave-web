@@ -6,10 +6,13 @@ Lane G1, 3 Dec 2026. The owner picked direction A of `docs/art/DIRECTIONS.md` on
 This file replaces the bible of 13 Nov, which is kept as `docs/ART_BIBLE_V1.md`; code comments that cite "Art Bible
 section N (G1)" mean that older file. Where the two disagree, this one wins.
 
-**Status.** Everything here that is marked *built* runs today behind a flag: `--look=a` in the game arguments, or
-`?look=a` on the page URL. Without the flag the game is unchanged (the `pin` scenarios pass untouched). The first
-build that turns the look on for everyone waits for the owner (`docs/ORCHESTRATION_3.md`, "Working with the owner").
-Rows marked *spec* are rules for later lanes and are not built.
+**Status.** Since the Build 22 candidate (lane J1, 3 Dec 2026) everything here that is marked *built* is the game's
+default look, with the characters of `docs/CHAR_PROOF.md`. `?look=classic` on the page URL (`--look=classic` in the
+game arguments) gives the look before it and is kept for one release as a fallback. Build 22 is the first restyled
+build and is not released without the owner's go (`docs/ORCHESTRATION_3.md`, "Working with the owner").
+Rows marked *spec* are rules for later lanes and are not built. Sections 11 and 12 were measured and drawn while the
+look was still behind `?look=a` with the code-built figures; the Build 22 numbers are in `docs/PERF_BUDGET.md` and
+the Build 22 pictures in `docs/art/build22/`.
 
 Colours are sRGB hex. S and V are HSV saturation and value, 0 to 1. A ref px is a pixel of the 1280x720 UI viewport.
 The numbers live in two scripts: `game/scripts/look.gd` (world, light, figures) and `game/scripts/look_ui.gd` (menus).
@@ -237,9 +240,9 @@ screen (1920x1080) are both first-class. The phone is a supported lower-quality 
 |---|---|---|
 | Duel camera | Keeps the 16:9 horizontal angle and lets the vertical angle grow in a narrower window (55 degrees at 16:9, 72 at 817x645, capped at 82), so both fighters are in frame at any shape | *built* (`Look.fov`, B1) |
 | Land camera | 0.5 m lower, aim 0.7 m higher: the horizon sits near the middle of the frame, not in the top fifth | *built* |
-| Input | Mouse and keyboard first. Thumb controls (the stick, DASH, the act disc) are drawn only when the device's main pointer is a finger (`Look.touch`: a touch screen whose primary pointer is coarse). In a duel on desktop the dodge, block, flask, SURGE, shot and spell discs shrink to half size in a cluster at the foot of the screen, each with its key under it | *built*; the duel discs' click areas have not moved with them |
+| Input | Mouse and keyboard first. Thumb controls (the stick, DASH, the act disc) are drawn only when the device's main pointer is a finger (`Look.touch`: a touch screen whose primary pointer is coarse). In a duel on desktop the dodge, block, flask, SURGE, shot and spell discs shrink to half size in a cluster at the foot of the screen, each with its key under it, and a click lands where the disc is drawn (`Hud._hit_rects`) | *built* |
 | Key hints | In place of a thumb button: the key in an iron ring and the word beside it, low and centred (E); the dash pips and "SHIFT dash" bottom left; a small key letter on BAG, MAP, SKILLS, QUESTS (I, M, K, J) | *built* |
-| Duel hints | A, D, SPACE, Q, F, R, C under their discs | *built*; P for pause *spec* |
+| Duel hints | A, D, SPACE, Q, F, R, C under their discs, P under the pause mark; the prompts say "click" and name the key where a phone's say "tap" (`Look.tap`) | *built* |
 | UI scale | The UI scales with window height today (1280x720 stretched). Cap the scale at 1.25 on windows taller than 900 px; anchor bars to a centred column no wider than 900 ref px | *spec* |
 | Text | Nothing is drawn across a fighter or the heir. Region banners sit in the top fifth | title *built*; banners *spec* |
 
@@ -371,21 +374,27 @@ python3 tools/cinderlight_shots.py pack /tmp/cl
 | Menus, title, land HUD | `look_ui.gd`; hooks in `world_hud.gd` (`_text`, `_box`, `_diamond`, `_draw_title`, `_draw_explore`, `_draw_dash`) |
 | Duel HUD | `Look.ui*` hooks in `hud.gd` (B1) |
 
-Not restyled, in rough order of how much they show:
+Not restyled, in rough order of how much they show (the list as it stands in the Build 22 candidate):
 
-1. **Foe bodies.** Still the five mannequin styles, recoloured. The silhouette rules of section 3 are Stage 3's.
-2. **The duel HUD's small text** is still Cinzel, and on desktop the half-size discs keep their old click areas.
-3. **Motion** (all of section 8), **the burn-down death**, ember hit sparks, footfall ash.
-4. **Result, death, pause, dialogue, craft, perks and players screens:** they take the panel, text and colour rules
-   through the shared helpers, and were not laid out or checked one by one. The tower's and the duel scene's titles.
-5. **Props of the land** (houses, stalls, shrine, standing stones): one soot recipe everywhere, not per region; no
-   new shapes. Villagers still carry swords.
-6. **The rigged characters** (`--rig`, flag-only): untouched by the look.
-7. **Sound.** Nothing.
-8. **The body font** is the engine's fallback, not Alegreya Sans; no icons.
-9. **UI scale cap and bar column** on large windows; overlapping map and world labels (bugs listed in
-   `docs/audit/VISUAL.md` section 7).
-10. **Looks B and C** are as lane B1 left them and can be removed when the owner approves the first restyled build.
+1. **Motion** (all of section 8), **the burn-down death**, ember hit sparks, footfall ash. Not built. One cheap part
+   was: a broad figure's stride now follows its bulk, so the heir's feet slide 10% of his speed where they slid 20%.
+2. **Props of the land** (houses, stalls, shrine, standing stones): one soot recipe everywhere, not per region; no
+   new shapes.
+3. **Sound.** Nothing.
+4. **The body font** is the engine's fallback, not Alegreya Sans; no icons. At Safe every text is Cinzel (a second
+   face is a second set of glyph textures).
+5. **UI scale cap and bar column** on large windows; region banners still sit across the middle of the frame; the
+   overlapping map and world labels (bugs listed in `docs/audit/VISUAL.md` section 7). The tower's and the stand-alone
+   duel scene's titles.
+6. **Looks B and C** are as lane B1 left them and can be removed when the owner approves the first restyled build;
+   so can the classic look, one release later.
+
+Done since this list was first written (lanes H1, I1 and J1): foe bodies, villagers and other players are the
+characters of `docs/CHAR_PROOF.md` (no villager carries a sword); the duel HUD's small text is in the plain face and
+its desktop discs are clicked where they are drawn; the result, death and pause screens, the tutorial hint and the
+caption take the soot panel and the ember rule in place of gold boxes (dialogue, craft, perks and players already
+did, and were checked one by one for Build 22: `docs/art/build22/`); a villager's bare face is plain, with none of
+the KayKit features showing through.
 
 ## 14. For the owner to look at before the first restyled build
 

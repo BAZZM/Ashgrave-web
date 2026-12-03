@@ -1,7 +1,7 @@
 class_name FighterVisual
 extends Node3D
 
-const Looks := preload("res://scripts/look.gd")  # (PlaceholderVisual has its own `Look`) the proof needs Cinderlight (--look=a); off without the argument
+const Looks := preload("res://scripts/look.gd")  # (PlaceholderVisual has its own `Look`)
 
 
 func play(_action: StringName, _dir: int = 0, _duration: float = 0.3) -> void:
@@ -32,11 +32,12 @@ func get_clash_point() -> Vector3:
 	return global_position + Vector3(0, 1.4 * scale.y, 0)
 
 
-# ---------------------------------------------------------------- the rig switch (docs/RIG_R2.md)
-# The hero is a RigVisual (KayKit) only when ALL hold: the flag is given (`--rig` as a user arg, or `?rig=1` in the page URL),
-# the quality level allows models (not Safe), and the rig is in the pack. Otherwise it is the PlaceholderVisual, exactly as
-# before. The quality gate comes first: Safe never loads the rig script or any rig asset. Nothing here names the rig script
-# in a preload, so without the flag it is never loaded.
+# ---------------------------------------------------------------- the rig switch (docs/CHAR_PROOF.md)
+# Since Build 22 every figure is a RigVisual (a KayKit body under Ashgrave's own gear) when the look is Cinderlight, the
+# default, at Full and at Safe quality alike. The primitive figures (PlaceholderVisual) are drawn in the classic look
+# (`--look=classic`, `?look=classic`), in looks b and c, with `--rig=off` (`?rig=0`: Cinderlight on the old figures, for
+# measuring one against the other), and in a pack built without the rig. Nothing here names the rig script in a preload,
+# so the classic look never loads it.
 static var _rig_flag := -1
 static var _rig_script: GDScript
 static var _proof := -1
@@ -45,20 +46,17 @@ static var _looks: GDScript
 
 static func rig_flag() -> bool:
 	if _rig_flag < 0:
-		_rig_flag = 0
-		if "--rig" in OS.get_cmdline_user_args():
-			_rig_flag = 1
+		_rig_flag = 1
+		if "--rig=off" in OS.get_cmdline_user_args():
+			_rig_flag = 0
 		elif OS.has_feature("web"):
 			var v: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('rig') || ''", true)
-			if v is String and v in ["1", "true", "on"]:
-				_rig_flag = 1
+			if v is String and v in ["0", "off", "false"]:
+				_rig_flag = 0
 	return _rig_flag == 1
 
 
-## The Stage 3 proof (docs/CHAR_PROOF.md, docs/FIDELITY.md section 3): the rig flag together with Cinderlight (`--look=a` or
-## `?look=a`), in a pack that holds the rig and Ashgrave's own gear. Then the heir is the rig in duels too and at Safe
-## quality (the owner's decision of 3 Dec: the phone gets the new characters if they fit its budget), the Field Thrall is
-## a rig, and both wear Cinderlight. Without both flags nothing here changes anything.
+## Whether figures are rigs: Cinderlight, the rig not switched off, and a pack that holds the rig and Ashgrave's gear.
 static func proof() -> bool:
 	if _proof < 0:
 		_proof = 1 if rig_flag() and Looks.cinder() and ResourceLoader.exists("res://scripts/rig_visual.gd") and ResourceLoader.exists("res://assets/rig/ashgrave.glb") and FileAccess.file_exists("res://data/rig.json") else 0
@@ -66,13 +64,7 @@ static func proof() -> bool:
 
 
 static func rig_wanted() -> bool:
-	if not rig_flag():
-		return false
-	if proof():
-		return true
-	if not Run.quality_allows("models"):
-		return false
-	return ResourceLoader.exists("res://scripts/rig_visual.gd") and ResourceLoader.exists("res://assets/rig/knight.glb")
+	return proof()
 
 
 ## A new hero visual for the world or the tower, carrying a shield: a RigVisual when rig_wanted(), else a PlaceholderVisual.
@@ -81,8 +73,6 @@ static func make_hero() -> FighterVisual:
 	if rig_wanted():
 		v = _new_rig()
 	else:
-		if not Run.quality_allows("models"):
-			release_rig()
 		v = PlaceholderVisual.new()
 	v.set("has_shield", true)
 	return v
@@ -94,7 +84,7 @@ static func _new_rig() -> FighterVisual:
 	return _rig_script.new()
 
 
-## Whether a figure is drawn as a rig: only with both flags, and only when game/data/rig.json has a row under `key`.
+## Whether a figure is drawn as a rig: only when proof() holds and game/data/rig.json has a row under `key`.
 ## Keys: a land foe's id ("thrall"), a tower foe's kind and tier (tower_key()), a person of the vale ("npc_elder").
 static func foe_is_rig(key: String) -> bool:
 	if key == "" or not proof():
@@ -116,7 +106,7 @@ static func encounter_key(enc: Dictionary) -> String:
 	return tower_key(String(enc.get("kind", "guardian")), int(Run.data.floor))
 
 
-## A figure's visual, added to `parent` and configured with its look: the primitive figure, or with both flags a rig
+## A figure's visual, added to `parent` and configured with its look: a rig, or the primitive figure in the classic look
 ## (docs/CHAR_PROOF.md). `key` as foe_is_rig() takes it.
 static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisual:
 	if foe_is_rig(key):
@@ -132,7 +122,7 @@ static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisua
 	return v
 
 
-## Another player's figure: with both flags a rig dressed by what they have equipped, else the primitive figure.
+## Another player's figure: a rig dressed by what they have equipped, or the primitive figure in the classic look.
 static func add_player(parent: Node) -> FighterVisual:
 	var v: FighterVisual = _new_rig() if proof() else PlaceholderVisual.new()
 	v.set("has_shield", true)
@@ -140,7 +130,7 @@ static func add_player(parent: Node) -> FighterVisual:
 	return v
 
 
-## The proof, in the stand-alone duel scene: put a rig where the scene's primitive fighter `old` stands (same parent, place and
+## In the stand-alone duel scene: put a rig where the scene's primitive fighter `old` stands (same parent, place and
 ## name) and free `old`. `cfg` is what configure() gets.
 static func rig_in_place(old: FighterVisual, cfg: Dictionary) -> FighterVisual:
 	var r := _new_rig()
@@ -175,12 +165,9 @@ static func hero_cfg() -> Dictionary:
 	return c
 
 
-## Free the rig's static caches (clips, meshes, gear, atlas, shader) and the script itself, once no rig is alive: called when
-## quality drops to Safe, where TexKit.clear() is. A no-op when the rig was never loaded.
+## Kept for callers: the rig stays loaded at every quality level (the phone gets the new characters too), so nothing is freed.
 static func release_rig() -> void:
-	if _rig_script != null and not proof():  # the proof keeps the rig at Safe
-		_rig_script.call(&"release")
-		_rig_script = null
+	pass
 
 
 ## Debug (tools/check.js `rig-cycle`): `--rigcycle=N` adds the scene-cycling counter to the scene that made its hero.

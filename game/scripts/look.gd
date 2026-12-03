@@ -2,8 +2,9 @@ extends RefCounted
 
 ## The art directions as switchable looks (lane B1, docs/art/DIRECTIONS.md). `--look=a` Cinderlight, the direction the
 ## owner picked (docs/ART_BIBLE.md; lane G1 took it to the whole game), `--look=b` The Ash Ledger, `--look=c` Hearth and
-## Hoar (kept as B1 left them). On the web `?look=a` on the page URL does the same. With neither, every function here
-## returns its input (or does nothing), so normal play is the game as it was.
+## Hoar (kept as B1 left them). On the web `?look=b` on the page URL does the same. Since Build 22 Cinderlight is the
+## default; `--look=classic` (`?look=classic`) gives the look before it, in which every function here returns its input
+## (or does nothing). The classic look is kept for one release as a fallback.
 ##
 ## What a look changes: the palette of the ground, trees, props and fighters (`tint`), the sky, fog and lights (`env`),
 ## a fighter's proportions, edge treatment and gear silhouette (`style`, `dress`), ambient effects (`fx`, `tick`),
@@ -11,6 +12,8 @@ extends RefCounted
 ## Nothing here loads a texture or any other imported asset.
 
 const NAMES := {"a": "Cinderlight", "b": "The Ash Ledger", "c": "Hearth and Hoar"}
+## `--look=classic` (or `?look=classic`): the game as it looked up to Build 21, kept for one release as a fallback.
+const CLASSIC := ["classic", "off", "0"]
 const EMBER := Color("#FF6A1E")
 const BONE := Color("#CFC6B4")
 const SOOT := Color("#161417")
@@ -65,13 +68,16 @@ static var _focus_set := -1.0
 static func id() -> String:
 	if not _read:
 		_read = true
+		var want := ""
 		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--look=") and NAMES.has(a.trim_prefix("--look=")):
-				_id = a.trim_prefix("--look=")
-		if _id == "" and OS.has_feature("web"):
+			if a.begins_with("--look="):
+				want = a.trim_prefix("--look=")
+		if want == "" and OS.has_feature("web"):
 			var q: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('look') || ''", true)
-			if q is String and NAMES.has(q):
-				_id = q
+			if q is String:
+				want = q
+		# Build 22: Cinderlight is the game. The look before it stays for one release as a fallback.
+		_id = "" if want in CLASSIC else (want if NAMES.has(want) else "a")
 	return _id
 
 
@@ -100,6 +106,14 @@ static func touch() -> bool:
 			var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
 			_touch = int(v) if (v is int or v is float) else 0
 	return _touch == 1
+
+
+## A prompt's wording for the device: on a desktop (no touch screen) "tap" reads "click". Call it on the game's own
+## prompts only, never on a player's or a quest's text.
+static func tap(text: String) -> String:
+	if touch():
+		return text
+	return text.replace("TAP", "CLICK").replace("Tap", "Click").replace(" tap ", " click ")
 
 
 ## Textured ground and trees are kept in Cinderlight and Hearth and Hoar; the Ash Ledger is flat colour only.

@@ -2,7 +2,10 @@
 
 Lane `lane/h1-char-proof`, 3 Dec 2026. This is the proof step that `docs/FIDELITY.md` section 3 defines, built on
 the owner's decisions of 3 Dec: Cinderlight, KayKit bodies under Ashgrave's own gear, and the phone gets them too
-if they fit the Safe budget. Nothing here is in the release pack or changes play without the flag.
+if they fit the Safe budget. Sections 1 to 6 are the record of the proof and the roll-out, when all of it sat behind
+two flags and outside the release pack. **Section 7 is how it stands now:** since the Build 22 candidate these
+characters are the game's default figures and there is no flag (the `--rig` pack, `?rig=1&look=a` and the R2
+behaviour those sections mention are gone).
 
 Pictures: `docs/art/proof/` (one sheet: `docs/art/proof/contact-sheet.webp`).
 
@@ -349,3 +352,27 @@ Not run with the roll-out on: the quest bots, `quality` and the pins (which desc
    `?rig=1&look=a`, now also in Hearthvale's square.
 5. The three new KayKit files were fetched one by one from the repository's `main` branch; pin their commit in
    docs/ASSETS.md at the next repack.
+
+## 7. The Build 22 candidate: the characters as the default (lane J1, 3 Dec 2026)
+
+Everything section 6.7 item 3 asked for before a release. Pictures: `docs/art/build22/`. Not released: the first
+restyled build waits for the owner.
+
+| What | How it stands |
+|---|---|
+| The switch | `FighterVisual.proof()` is true in Cinderlight, which is now the default look (`Look.id`), when the pack holds the rig: at Full and at Safe. `?look=classic` (`--look=classic`) gives the code-built figures in the old look, kept for one release; `?rig=0` (`--rig=off`) gives Cinderlight on the code-built figures, for measuring one against the other (`AG_RIG=0` in `check.js`). `?rig=1` and `?look=a` are no longer needed and do nothing |
+| The pack | `tools/build.py` puts `assets/rig/`, `data/rig.json`, `packed/detail` and the rig scripts in every pack, the four debug scripts (`rig_check`, `rig_looktest`, `rig_cycle`, `rig_proof`: 0.02 MB in gzip) among them, so the pack that is tested is the pack that ships. `--rig` is accepted and ignored |
+| The older `--rig` look (R1, R2) | Dropped: its shader, the `LOOKS` table, `rig_looks.map`, the code-built fin, spikes, knife belt and orb, the MeshKit and Skeleton_Blade weapons, the swap to the code-built hero for a duel and the release of the rig at Safe are out of `rig_visual.gd`, `rig_looks.gd` and `fighter_visual.gd` (about 400 lines). `gear.glb` (KayKit's Skeleton_Blade, Dagger and Crossbow) is removed from the repo and `tools/pack_characters.py` no longer writes it. Still in `knight.glb` and `skeleton_warrior.glb`: KayKit's own swords, shields, helmets and cape (under 0.1 MB of download). The game frees them when it opens a body (`RigVisual._bare`), so they cost no memory; taking them out of the files needs the raw KayKit packs and a re-import, which this lane did not have |
+| `check.js rig` | Runs on the release pack and checks the Cinderlight figures: the 32 actions and their key poses as before; the heir's blade and the Thrall's billhook follow the hand (was: a MeshKit blade and KayKit's Skeleton_Blade); one figure on each of the five bodies, proportions off, agrees with the knight to 1 mm over 21 bones (was: knight against skeleton warrior); the clash point lies between the hips and the head at two scales (was: within 0.3 of the code-built figure's, which a rig.json `clash` per body no longer is); 20 rebuilds and 20 extra rigs load nothing again and leak nothing |
+| `check.js rig-cycle` | The hero is the rig at Full and at Safe in the land and the tower, six scene changes leak nothing at either level, and the classic look shows the code-built hero and never loads the rig script |
+| `check.js classic` (new; `rig-tower-duel` is gone with the swap it tested) | The fallback loads the land with the code-built hero and a bot wins a duel in it |
+| Quest bots with the characters on | `act1`, `act2`, `act2-keep`, `act1-reload`, `act1-die`, `act1-vet`, `duel-touch`, `quest-save` pass in the full run (section 6.6 had not run them) |
+| Pins | `pin-content` is untouched (the content did not change). `pin-figures` now runs in the classic look and its file is untouched: the fallback's figures are Build 21's. `pin-scenes` was re-made: the three views now hold rigs (`docs/PERF_BUDGET.md`) |
+| Budgets | Three runs with the characters on; every limit that moved is in `docs/PERF_BUDGET.md`, "Build 22" |
+| Feet | The stride follows a figure's bulk (`_locomotion`): the heir's planted foot slid 20 to 23% of his speed at a run and now slides 9 to 12% (the rig check's gait rows; its limit is 15%) |
+| Faces | Skin is lit as one plane that faces the viewer and takes no edge light, so KayKit's brows, mouth and cheeks, which are shapes in the mesh, no longer show faintly on a bare face. Hair, a beard and brows in the hair colour stay |
+
+Still open from section 6.7: the villager triangle ceiling (11 of 12 over), the Safe crowd's primitives, the weapon
+families' whole-figure silhouettes, nine meshes on an heir with bow, knives or focus, a lighter far mesh, the KayKit
+commits to pin in `docs/ASSETS.md`, and everything that needs the owner's machine (a duel from the link, frame rate).
+The download and Safe video memory are answered by measurement in `docs/PERF_BUDGET.md`.
