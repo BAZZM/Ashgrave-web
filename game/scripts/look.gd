@@ -62,6 +62,9 @@ static var _a_lift := 1.0
 static var _a_first := true
 static var _focus := 0.0
 static var _touch := -1
+static var _hand := -1
+static var _held := {}
+static var _touch_at := -100000
 static var _focus_set := -1.0
 
 
@@ -95,17 +98,50 @@ static func lean() -> bool:
 	return not Run.quality_allows("textures")
 
 
-## Whether to draw thumb controls. Desktop is mouse and keyboard first: a look hides them unless the device has a touch screen.
+## A hand-held device: a touch screen that is the main pointer (a phone, a tablet). Fixed for the session; what a figure
+## may cost goes by this (RigVisual's relief finish), not by which controls are showing.
+static func handheld() -> bool:
+	if _hand < 0:
+		_hand = 1 if DisplayServer.is_touchscreen_available() else 0
+		if OS.has_feature("web"):
+			# A desktop browser can report touch events without a touch screen; ask what the main pointer is.
+			var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
+			_hand = int(v) if (v is int or v is float) else 0
+	return _hand == 1
+
+
+## Whether to draw thumb controls. A look starts with them on a hand-held device and without them on a desktop (mouse and
+## keyboard first), and then follows the hands (saw): a touch-screen laptop or a tablet with a keyboard gets the thumb
+## controls at the first touch and the desktop layout back when the mouse or a key is used.
 static func touch() -> bool:
 	if not on():
 		return true
 	if _touch < 0:
-		_touch = 1 if DisplayServer.is_touchscreen_available() else 0
-		if OS.has_feature("web"):
-			# A desktop browser can report touch events without a touch screen; ask what the main pointer is.
-			var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
-			_touch = int(v) if (v is int or v is float) else 0
+		_touch = 1 if handheld() else 0
 	return _touch == 1
+
+
+## Every input event, from the HUDs' _input (before they act on it, so a first touch already lands on the thumb layout).
+## A real touch turns the thumb controls on. A key press or the mouse moving turns them off, but not while a finger is
+## down nor in the second after a touch (a browser may follow a touch with mouse events of its own). A mouse button
+## changes nothing: the press that follows must land on the layout it was aimed at. Events the engine makes up (a touch
+## from the mouse, the mouse from a touch) are told by their device and ignored.
+static func saw(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_held[event.index] = true
+		else:
+			_held.erase(event.index)
+		_touch = 1
+		_touch_at = Time.get_ticks_msec()
+	elif event is InputEventScreenDrag:
+		_touch = 1
+		_touch_at = Time.get_ticks_msec()
+	elif (event is InputEventKey and event.pressed) or event is InputEventMouseMotion:
+		if _held.is_empty() and Time.get_ticks_msec() - _touch_at > 1000:
+			_touch = 0
 
 
 ## A prompt's wording for the device: on a desktop (no touch screen) "tap" reads "click". Call it on the game's own

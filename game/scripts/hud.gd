@@ -124,6 +124,7 @@ func _card_rects(n: int) -> Array:
 
 
 func _input(event: InputEvent) -> void:
+	Look.saw(event)
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_on_press(event.index, event.position)

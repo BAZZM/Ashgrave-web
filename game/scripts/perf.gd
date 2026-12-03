@@ -88,6 +88,11 @@ var _q_deaths := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
+	# Every HUD reads touches, and project.godot asks the engine to make one from each mouse click. The engine drops that
+	# setting when the browser has touch events at all, so on a touch-screen laptop the mouse clicked nothing. Asked for
+	# again here. A real touch is not doubled: the mouse events the engine makes from a touch are marked and never turned
+	# back into touches, and the engine cancels the ones the browser would send after a touch.
+	Input.emulate_touch_from_mouse = true
 	# The game has no physics bodies, areas, shapes or queries, but the physics servers still step every tick, and
 	# on this web engine the stepping grows the heap (about 16 KB every 64 ticks, never freed: docs/PERF_BUDGET.md,
 	# "Leak hunt, part 2"). Stopping them changes nothing on screen. --physics-on (debug) keeps them running.

@@ -194,6 +194,7 @@ func _close_rect() -> Rect2:
 
 
 func _input(event: InputEvent) -> void:
+	Look.saw(event)
 	# The duel has its own buttons, some where ours are: while it runs, or while this HUD is hidden, ignore taps.
 	if not is_visible_in_tree() or world.duel != null:
 		if event is InputEventScreenTouch and not event.pressed:
@@ -282,6 +283,10 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if _caption != "" and pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3:
 		_caption_age = 99.0
+		return
+	# Mouse and keyboard: the prompt at the foot of the screen ("E TALK") is a button too (under a caption, the first press clears the caption).
+	if not Look.touch() and world.gather_progress < 0.0 and world.prompt() != "" and LookUi.prompt_rect(size, _font, world.prompt()).grow(12.0).has_point(pos):
+		world.interact()
 		return
 	var b := _buttons()
 	if b.skills.has_point(pos):

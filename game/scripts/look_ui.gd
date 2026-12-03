@@ -89,6 +89,12 @@ static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String
 	hud.draw_string(bf, Vector2(s.x - bw - 28.0, s.y - 24.0), build, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(DIM.r, DIM.g, DIM.b, 0.8))
 
 
+## Where the action prompt is drawn (prompt): a click or a tap on it does what the key does.
+static func prompt_rect(s: Vector2, f: Font, text: String) -> Rect2:
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	return Rect2(s.x * 0.5 - w * 0.5 - 52.0, s.y - 118.0, w + 58.0, 44.0)
+
+
 ## The action prompt without a thumb button: the key in an iron ring and the word beside it, low and centred.
 static func prompt(hud: Control, s: Vector2, f: Font, text: String, sealed: bool, clock: float) -> void:
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
