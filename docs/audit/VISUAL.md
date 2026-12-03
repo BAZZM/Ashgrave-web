@@ -1,228 +1,358 @@
-# Stage 0 visual audit
+# Visual audit: what makes Ashgrave look generic (Build 20, `dev`)
 
-Lane B1, 3 Dec 2026. Every picture here was taken from the `dev` build (81eceaa, Build 20 plus the flag-only rig work)
-in headless Chromium at the owner's two desktop sizes, **817x645** (the small, nearly square window) and **1920x1080**,
-and at phone size (844x390) only where the phone differs. Full quality, fresh save. I looked at every picture; the
-sheets in `docs/audit/visual/` are the ones the notes below point at. The owner's own screenshots
-(`docs/audit/owner/`) agree with these in every respect that both show.
+Stage 0 critique for the art-direction stage. Based on all 91 pictures in `docs/audit/shots/` and the owner's two desktop shots in `docs/audit/owner/` (cited as `owner/...`). Every picture was opened and looked at. Colours given as `#hex` were measured from the pictures (average of a patch); S is saturation (how colourful, 0 to 1), V is brightness (0 to 1). Nothing here comes from the code or from what the docs say should be there.
 
-How to retake them: `python3 tools/build.py`, then `node tools/look_shots.js --jobs=FILE.json --out=DIR` (a job is a
-window size, game arguments and what to wait for; the header of the tool has the format), and
-`python3 tools/look_sheet.py sheet ...` for the sheets. The game arguments used are the existing debug ones:
-`--golden=<name>`, `--shot-when=<screen>`, `--at=X,Z`, `--wild=<foe>`, `--kind=guardian --floor=N`, `--pack=2`,
-`--goldequip=<items>`, `--g3duel=YAW` (with two additions from this lane: `--g3foe=<foe>` and `--g3hud`).
+## 1. Verdict
 
-Limits of these pictures: the test browser draws with a software renderer, so edges are a little rougher than on a
-real GPU; nothing was looked at on a phone; the arena behind every foe in sheet 04 is the Ash Gate's, because the
-debug arguments that pick the foe are read after the arena is built (the tower's own tiers are in sheet 05).
+**The owner is right.** With the HUD hidden, no picture says "Ashgrave" except the ones that happen to include the tower, and those say "a game with a tower in fog". The four causes, biggest first:
 
-## The verdict in ten lines
+1. **Everyone is the same mannequin knight (about 40% of the problem).** The hero, the villagers, all nine wild foes and every tower foe are one jointed figure made of balls and tubes with a bucket helmet, recoloured, with two or three bolt-ons (horns, shoulder spikes, a cape). A "bandit", a "poacher", a "seer" and a "bog wight" are all knights in plate (`foe-bandit`, `foe-poacher`, `foe-seer`, `foe-wight`). The hero is a silver knight with a blue shield and a blue plume, the most common hero in the genre (`hero-starting-gear`). The duel is the game and the fighters fill the frame, so this weighs most.
+2. **The light and the sky are a default (about 25%).** The day sky is one flat grey card with no cloud, sun, gradient or horizon: `#898F8D` in four different places (`land-02-meadows-wide-nohud`, `land-08-lake-shore-nohud`, `land-09-tower-road-wide-nohud`, and `#90908D` in `land-01-hearthvale-wide-nohud`). One colourless light; shadows are the same hue as the lit ground, only darker (grass lit `#557254`, shaded `#384E3D` in `land-03-greywood-wide-nohud`). The air is empty: not one particle of ash, dust, mist or ember in any land or tower picture.
+3. **The world is made of first-draft shapes (about 20%).** Houses are a box with a roof, a dark rectangle for a door and a flat white square for a window (`land-01b-village-wall-nohud`). Trees are a ball on a stick or three stacked cones (`land-03-greywood-wide-nohud`, `land-03b-greywood-conifers-nohud`). Ruins are grey blocks (`land-06-ruins-play`). The tower inside is box corridors (`tower-01-tier1`). Nothing is built in a way only this game would build it.
+4. **The menus are the stock "dark fantasy" kit (about 15%).** One font (Cinzel, a Roman-inscription face) in small capitals for everything, near-black panels with a one-pixel gold line, no icons, no pictures of items, no ornament but a diamond (`menu-skills`, `menu-craft`, `menu-bag`).
 
-1. **One composition everywhere.** Every region is a flat, single-colour ground plane under grey fog with small props
-   scattered on it. Regions differ by ground tint and by which lathe-turned prop is scattered. Hide the place name and
-   Hearthvale, the Meadows and Mirefen are the same picture.
-2. **The Ashgrave, the game's one landmark, cannot be seen.** From the village it is a faint grey rectangle; from
-   the Meadows it is fogged out; its pyre (a small orange ball at the top) is cropped by the camera at every distance.
-   Nothing in a land screenshot says "there is a burning tower north of here".
-3. **The hero is a toy knight.** Silver plate, blue cape, blue plume, heater shield: the default "knight" of any
-   low-poly kit, and brighter and cleaner than anything else on screen. No ash, no fire, no family.
-4. **Every foe is the same mannequin recoloured.** Nine land foes and all the tower's guards, elites and guardians come from five body
-   styles; four foes (Bandit, Poacher, Hexer, Seer) are one silhouette in four colours. Horns are the only shape
-   that separates a boss from a grunt.
-5. **Lighting is the engine's default overcast.** One dim key, flat ambient, grey distance fog. No light has a source
-   you can point at except the tower's torches. The fire the story is about lights nothing.
-6. **Colour has no rule the eye can read.** Grass green, sky grey, UI gold, hero blue, enemy trails yellow, telegraph
-   orange, purple warnings. Fire-orange, the one colour the fiction owns, is spent on touch-button rings and hit text.
-7. **The UI is black boxes with a 1 px gold line and one all-caps display font, down to about 10 px.** It could be any dark-fantasy
-   mobile game. Body text in Cinzel small caps is hard to read at both desktop sizes.
-8. **It is laid out for a phone held sideways, on a desktop.** In the 817x645 window the duel camera crops the hero
-   off the left edge, and a joystick, DASH, dodge, block and flask buttons sit over the scene at thumb size although
-   the owner plays with keys and a mouse.
-9. **Almost nothing moves or is left behind.** No ash in the air (in a land named for it), no smoke, no embers
-   outside the arena, no footprints, no weather except occasional rain. Hits have sparks; deaths have nothing of the
-   world's fiction in them.
-10. **What is worth keeping:** the overcast premise, the hidden faces, the telegraph ring's clarity, the code-built
-    helm and gear system (five gear sets already change the silhouette), the tower tiers' strong single-hue lighting,
-    and the tone of the writing, which the pictures do not yet live up to.
+### Against the November art bible
 
-## Sheet by sheet
+| The bible meant | The pictures show |
+|---|---|
+| "Ash and ember": dim, low-colour world; fire, gold and blood carry the colour | Day land is mid-grey, not dim (Hearthvale picture averages V 0.50). Fire appears only as a few small glows. Greywood's canopy is S 0.62, the most colourful thing in the world, against a cap of 0.50. No ash is visible anywhere. As an intent it is also the standard dark-fantasy palette. |
+| "Chunky form, quiet grain"; no bare single-colour surface wider than 2 m | Forms are raw primitives, not bevelled. Grain exists on the ground and tree canopies only. Every house wall and every tower wall is one bare colour (`land-01b-village-wall-nohud`, `tower-02-tier2`). |
+| "Fighters read first" | Met. The hero is the lightest shape in every picture (helm `#C7A9A2`, V 0.78, on a floor of V 0.36 in `duel-02-windup-nohud`). The cost: he looks like white plastic. |
+| Every structure has base, body and cap; trees lean and have a broken canopy | Not met. Houses have no base; trees are one upright ball. |
+| Grunts hunched; elites carry one silhouette signature; boss two | Grunts stand upright like the hero. The floor-1 elite is slimmer and plainer than the grunt (`tower-foe-elite` against `tower-foe-lesser`). The boss does have two (`tower-foe-boss-f5`). |
+| Each screenshot names its region by colour alone | Fails for Hearthvale against the Meadows; close to failing for Old Ruins against Ashlands (section 4). |
+| Gold-on-black Cinzel UI, "no textures"; blue-heraldry knight; skeleton grunts; horned elites | These intentions were themselves genre defaults. Meeting them could not have produced a distinct look. |
 
-### 01 and 02: the land (`visual/01-land-817.webp`, `visual/02-land-1920.webp`)
+## 2. The squint test
 
-Hearthvale, the Meadows (standing stones), Greywood, Mirefen, the Scar, the Old Ruins, the Ashlands, the bridge; then
-1920x1080 of the same, the water edge, a house wall, the ground at a grazing angle.
+"If someone saw only this picture, what says Ashgrave?"
 
-Generic:
-- **Ground.** A plane with a faint grain. No paths worn by use, no fields, no fences, no walls, no graves, no stream
-  banks; the road is a brown smear blended into the grass. The Scar is brown ground with brown boulders; the Ruins
-  are grey ground with grey boxes; the Ashlands are grey ground with black spikes.
-- **Props.** Every tree is the same lathe ball on a stick (oak) or cone (pine); the dead trees of the Ashlands and
-  the Ruins are the same spike. Houses are a box, a pyramid roof, a door rectangle and one white glowing square for a
-  window (`gold-wall-close`): the least finished thing in the game, and it is the home the story is fought for.
-  The hearth, the object the whole oath is about, is a yellow ball on a grey disc.
-- **Fog and sky.** Flat grey to the horizon in every region by day. The sky has no cloud shape, no direction, no
-  light in it. "Always overcast" reads as "no sky was made", not as a choice.
-- **Light.** Trees cast hard shadows from a sun the sky does not show. Fires (hearth, fisher's fire) light a
-  2 m patch of grass and nothing else.
-- **Scale and density.** At 1920x1080 the emptiness shows: a wide green floor with eight objects on it.
-- **Greywood** is the best of the regions (dense trunks, real shadow shapes, a darker floor), and still reads as
-  "low-poly forest" because the canopy green is the kit green.
+| HUD-free pictures | Answer |
+|---|---|
+| Village, Meadows, Greywood, lake (`land-01-hearthvale-wide-nohud`, `land-01b`, `land-02-meadows-wide-nohud`, `land-03-*`, `land-03b-*`, `land-08-lake-shore-nohud`, `quality-village-*`) | **Nothing.** Any low-poly starter project. |
+| Views with the tower (`land-01c-trail-nohud`, `land-02b-meadows-graze-nohud`, `land-09-tower-road-wide-nohud`) | The tower: a pale shaft with a flared head, fading into fog. It is a featureless cylinder and a common motif, but it is the one recurring landmark. |
+| `land-07-ashlands-wide-nohud` | The only land picture with a mood of its own: black leaning spikes, a dark tapered tower, a sky that goes from mauve to rust at the horizon. The door is still a flat orange rectangle. |
+| Arena duels (`duel-02-windup-nohud`, all `foe-*`, all `tower-foe-*`, `quality-duel-*`) | Almost nothing: toy knights in a purple drum with square pillars. The nearest thing to a signature is the hero's hooked blue plume and striped, ragged-hemmed cloak. |
+| `tower-06-hall-nohud` | Nothing specific. A pleasant warm-torch, cool-floor dungeon corridor. |
+| Hero gear (`hero-*`) | Nothing. A silver knight in a grey village. |
+| Rig probe (`rig-01`, `rig-04`, `rig-05`, `rig-06`) | These say **KayKit** outright: the opposite of the goal. |
 
-Worth keeping:
-- The textured ground and tree grain are quiet and do not fight the shapes.
-- Greywood's shadow pattern; the Ashlands' ember-lit dead trees and ember veins (small, but the only place the
-  land glows); Mirefen's reeds and warm road against cold ground.
-- Region fog colours already differ slightly; the idea of a colour script per region is right, it is only too timid.
+## 3. By group
 
-### 03: the hero and the people (`visual/03-hero-npc.webp`)
+### Land regions
 
-The hero in starting gear, the Warden set, the Duelist set, a greatsword build, a storm build; Elder Maren, the
-Smith, the Trader, Sister Wren, Old Tam, Warden Isolde as the player meets them.
+*Reads as generic*
+- **Sky:** a flat colour, identical across four places (section 1). Only the Ashlands sky has a gradient.
+- **Light:** colourless. Hard, long shadows (`land-03-greywood-play`, `land-09-tower-gate-play`) under a sky with no sun: the two contradict each other, so the overcast reads as "no sky was made" rather than weather.
+- **Houses:** box, roof, rectangle door, glowing square window that is the brightest thing in frame (`land-01b-village-wall-nohud`). No timber, stone, thatch, eaves or base.
+- **Trees:** ball-on-stick with a leaf print that repeats like wallpaper (top right of `land-03-greywood-wide-nohud`); pines are stacked cones. Both are the first tree in any asset pack.
+- **Pick-ups:** marigolds are bright yellow T-shaped pegs (`land-02b-meadows-graze-nohud`); ashwood is a yellow blob on a spike (`land-06-ruins-play`). They read as markers left in the world, not as plants.
+- **Surfaces:** the ground has a noisy grass texture and nothing standing on it has any, so objects look pasted on.
+- **Camera:** in every play picture the horizon is in the top third and the lower 60% is empty ground (`land-05-scar-play`, `land-07-ashlands-play`).
+- **Phone size:** foes and villagers at play distance are about 50 px tall in these pictures, so about 25 at phone width. They are identified by their name labels, not their shapes (`land-05-scar-play`, `land-04-mirefen-play`).
+- **Greywood is not grey:** canopy `#235420`, S 0.62.
 
-Generic:
-- Starting hero: chrome-white armour that mirrors nothing, royal blue shield with a pale boss, blue cape. This is the
-  figure on the title screen and in every land screenshot.
-- Proportions are a toy soldier's: ball joints at elbow, knee and fist; sausage limbs; a round helm. Nothing is
-  exaggerated on purpose, so nothing is remembered.
-- The people of the vale are the same armoured mannequin at 60% brightness with a floating name. Elder Maren, two
-  hundred years old and the centre of the plot, cannot be told from a guard at 817x645. Nobody has a robe, a
-  stoop, a tool, a child, an age.
-- Faces: a helm with a glowing slit on everyone, villagers included. On fighters this is a signature; on a
-  fisherman it is a missing character.
+*Has character worth keeping*
+- The tower seen from far off as a ghost in the fog (`land-09-tower-road-wide-nohud`), and its huge diagonal shadow at the gate (`land-09-tower-gate-play`).
+- The Ashlands kit: black leaning spikes, rust horizon (`land-07-ashlands-wide-nohud`).
+- Firelight pooling warm on the ground round the Hearth and the fisher's fire (`land-01-hearthvale-play`, `land-08-lake-shore-play`): the only place where light has colour.
+- Old Ruins is nearly monochrome and the bone-coloured Keepers stand out against it (`land-06-ruins-play`).
+- Mirefen's spear-like reeds and leaning stakes give it a vertical rhythm (`land-04-mirefen-play`).
 
-Worth keeping:
-- Gear already changes the silhouette: the Warden set (dark plate, spikes, tower shield, fin helm, orange) and the
-  Duelist set (bare-headed leather, buckler, half cape) are told apart at a glance, and blades change length and
-  colour. The system is right; the default set is the weak one.
-- The cape and tabard cloth shader (it sways and has a ragged hem) is the one material with character.
+### Tower
 
-### 04: foes (`visual/04-foes.webp`)
+*Reads as generic*
+- Tiers 1, 2, 3 and 5 are the same corridor from the same spot with the light colour changed (`tower-01`, `-02`, `-03`, `-05`). Walls are bare flat planes; the only prop is a pillar.
+- "Ash Gate" has no ash. The Foundry's lava is two yellow strips that look like road markings (`tower-03-tier3`).
+- The Rookery is an open-topped maze of low blue boxes: it looks like a level blockout (`tower-04-tier4`).
+- Lamps are a ball on a stick (`tower-06-hall-nohud`).
 
-Field Thrall, Greywood Bandit, Greywood Poacher, Bog Wight, Mire Hexer, Stone Brute, Ruin Keeper, Ruin Seer, Pyre
-Guard; an Ash Thrall, a Sworn Maul; the five guardians (Cinder Warden, Ashbound Duelist, Gravemaul, Keeper of the
-Grave Gate, the Hollow Regent). All at the wind-up of an attack, HUD on.
+*Worth keeping*
+- Colour per tier names tiers 2, 3 and 4 at a glance (teal, red, blue-violet).
+- The leaning, faceted pillars with flared feet (`tower-06-hall-nohud`): the one piece of architecture with attitude.
+- Warm torch pool on the wall (`#6D3217`) against a cool lilac floor (`#655860`) in `tower-06-hall-nohud`: the game's only two-colour lighting.
+- The red banner at the end of the corridor as a goal marker.
 
-Generic:
-- Five bodies: knight (Thrall, Ruin Keeper, Ash Thrall, Cinder Warden), duelist (Bandit, Poacher, Hexer, Seer,
-  Ashbound Duelist), brute (Stone Brute, Sworn Maul, Gravemaul), sentinel (Bog Wight, Keeper of the Grave Gate),
-  boss (Pyre Guard, Hollow Regent). A bog-dead wight and a tower gatekeeper are the same model; a hexer is a bandit
-  in purple.
-- The dead (Thrall, Wight), the living (Bandit, Poacher), the stone (Brute) and the burning (Pyre Guard) are all
-  polished plate armour. Nothing is rotten, drowned, cracked, charred or on fire.
-- The Hollow Regent, the child-king at the top of the story, is a horned armour with a cape: the stock final boss.
-  The Drowned Crown is child-sized; the figure is not.
-- The strike trail is a flat yellow wedge (large on the Maul and Gravemaul) with no relation to the weapon's element.
+### Duels
 
-Worth keeping:
-- Scale steps (1.1 to 1.5) do read; the Brute's bulk and hunch is the one body with posture.
-- The eye-slit glow in the enemy's accent colour is a good, cheap identity mark.
-- The telegraph (ring that closes, arrow, DODGE / CANNOT BLOCK) is clear at every size. Keep its logic; restyle its
-  line weight and colour.
+*Reads as generic*
+- **Arena:** a dark drum, square pillars, two glowing balls. It says nothing about where the fight is.
+- **Close-ups show the construction.** The finisher camera goes in until the helmet is plainly a cylinder, the shoulder a sphere and the plume a gold lump, in glossy plastic with pink-white highlights (`duel-03-execute-moment`, `duel-tower-03-execute-guardian`). The moment meant to look best is where the models look worst.
+- **Effects:** the death burst is large flat cream squares, like confetti (`duel-tower-06-guardian-finisher`). During a windup the sword turns solid flat yellow (`foe-thrall`). No trail, spark or impact effect appears in any captured frame.
+- **Land duels:** the foe stands against a blank grey house wall and the hero is not in the picture at all (`duel-land-01-stance`).
+- **Prompt pile-up:** "SWIPE TO EXECUTE", a tutorial box and the block button all sit on the foe at the key moment (`duel-tower-03-execute-guardian`).
 
-### 05: duels in the arena, the result screen, the tower (`visual/05-duel-tower.webp`)
+*Worth keeping*
+- Over-the-shoulder framing with the hero large in the near corner (`duel-02-windup-nohud`).
+- Lilac floor with long pillar shadows and warm edges on the pillars (same picture).
+- The letterbox bars and the dying lines: "...cold again...", "He will be glad of you. That is the horror of it." (`duel-04-finisher`, `duel-tower-06-guardian-finisher`). The writing has a voice; the pictures do not yet.
+- The orange ring-and-arrow tell reads clearly at phone size (`duel-01-windup-hud`).
+- The beaten foe as a heap of empty plates (`duel-06-result-win`).
 
-Solo duel at 1920x1080 and phone size; a pack duel (three Thralls) at both desktop sizes; the Keeper of the Grave
-Gate at 1920x1080; the victory screen; the tower hall and three tiers with the HUD.
+### Hero and gear
 
-Generic:
-- The arena is a disc with ten square pillars and five glowing balls for torches, the same in every tier. It has no
-  door, no stair, no sign of whose hall it is.
-- In the pack duel the two waiting foes are the same model as the one being fought, in the same pose.
-- The tower interior is boxes with one hue per tier. Corridors have no ceiling detail, no doors, no stairs, no
-  inscriptions on the walls although the text has them.
-- The victory screen is centred text on a dimmed frame with one outlined row. Nothing of the bloodline, the count,
-  the letters: the story's best device (the ledger of heirs) never appears on a screen.
+*Reads as generic*
+- Silver knight, blue kite shield, blue plume (`hero-starting-gear`). Smooth egg helmet, ball joints: an artist's mannequin in armour.
+- **Warden's plate** makes him charcoal with orange trim and a red tabard: now he looks like a tower guardian (`hero-gear-warden-plate` beside `tower-foe-guardian-f1`). Only a thin blue visor band still says "hero".
+- **Duelist's leathers** read as an undressed wooden dummy: bare tan body, mint straps, bald head. No hood is visible and "Twin Fangs" shows one blade (`hero-gear-duelist-leathers`).
+- **Hunter's bow:** no visible change (`hero-gear-hunter-bow` is the same picture as `hero-starting-gear` but for one small brown shape on the cloak).
+- Elder Maren is the same silver knight with the same striped cloak, so the quest-giver looks like a second hero (`land-01-hearthvale-play`). The smith is a gold knight (`hero-front-close-starting`).
 
-Worth keeping:
-- **The tower's light is the best lighting in the game**: one saturated hue per tier (rust, teal, slate blue), deep
-  shadow, a visible light source. This is the only place the game already looks like somewhere.
-- Warm torch against cool moonlight in the arena; the drifting embers.
-- At 16:9 the over-the-shoulder duel framing is good: hero's back as a dark frame, foe lit in the centre.
+*Worth keeping*
+- The hooked blue plume (`duel-02-windup-nohud`) and the striped cloak with a torn hem, which reads from behind at play distance in every land picture.
+- Adult proportions. They are not KayKit's.
+- Warden's plate does change the outline (spiked shoulder, slab shield): proof that gear can.
 
-### 06: screens (`visual/06-menus.webp`, `visual/title-1920.webp`)
+### Wild foes
 
-Title, map, skills, quests, gear, the Smith's shop, crafting, the trader, perks, players, a conversation.
+*Reads as generic*
+- Two bodies only. Heavy: thrall, keeper, wight, brute, pyre. Slim: bandit, poacher, hexer, seer. Within each body the difference is colour.
+- All wear closed helms and plate whatever their name. Nothing says poacher, hexer or seer.
+- Thrall and keeper are the same figure in tan and in cream (`foe-thrall`, `foe-keeper`). Hexer and seer are the same figure in two pinks (`foe-hexer`, `foe-seer`).
 
-Generic:
-- One font, Cinzel 700, for everything, in all capitals, down to rows of stats and recipes about 10 px tall at 817x645. It is a title
-  face; as body text it is a wall of small caps.
-- Frames are a black rectangle with a 1 px gold line; buttons are the same rectangle. No icons anywhere: gear,
-  skills, materials and quests are text rows.
-- The map is a blurred colour blob per region with labels on top; "Hearthvale" and "Hearth" overlap (also in the
-  owner's shot). It is the one screen that could carry the world's history and it is a debug view.
-- The title is the word ASHGRAVE in gold over the hero standing in a field. The tower is not in it.
-- Layout: panels are anchored for 1280x720. At 817x645 the gear panel leaves the model squeezed at the left and at
-  1920x1080 everything is simply larger; nothing uses the extra room.
+*Worth keeping*
+- Brute (bulk, horns, shoulder spikes) and pyre (wide bull horns, crown spikes, glowing chest disc) have outlines of their own (`foe-brute`, `foe-pyre`).
+- The lit visor slit on every foe.
 
-Worth keeping:
-- Gold on near-black is legible and the place-name banner entrance ("HEARTHVALE") has presence.
-- The gear screen showing the hero turning beside the list is the right idea.
-- The dry voice of the text ("Before I send you north, ask Brannoc what came back down the stair").
+### Tower foes
 
-### 07: duels on the land, where most fights happen (`visual/07-landduel.webp`, `visual/landduel-greywood-817.webp`, `visual/landduel-greywood-1920.webp`)
+*Reads as generic*
+- Same two bodies. `tower-foe-elite-f4` and `tower-foe-guardian-f1` are nearly the same picture (grey, orange trim, red tabard).
+- The floor-1 elite is slim, plain and wears the hero's cyan plume and cyan visor (`tower-foe-elite`).
 
-Bandit in Greywood at all three sizes; Thrall in Hearthvale, Pyre Guard in the Ashlands, Bog Wight in Mirefen,
-Stone Brute in the Scar, Ruin Keeper in the Ruins at 817x645.
+*Worth keeping*
+- The boss (`tower-foe-boss-f5`): black, long horns, crown, cape, glowing disc, oversized blade. The strongest character silhouette in the set.
+- The floor-3 guardian's bulk (`tower-foe-guardian-f3`).
 
-Generic:
-- A land duel is the land with two figures closer to the camera. No ring, no change of light, no weather, no sound
-  made visible; the fight has no stage.
-- The silver hero against grey fog and the grey-green foe against green trees: the two fighters are the least
-  saturated things in a Greywood frame.
+### Rig probe (planned KayKit characters, not shipped)
 
-Worth keeping: the fight happening where you met the foe, with deer still walking in the background, is a real
-strength. A direction should light the fight, not move it.
+*Reads as generic*
+- `rig-01` and `rig-04` are stock KayKit: big-headed knight, horned skeleton, barrel, brick wall, in the kit's own colours. Anyone who knows the pack will name it.
+- The head is close to half the figure's height and the face is open, lit and cartoon (`rig-05-hero-as-rig-village`, `rig-06-hero-as-rig-gear`). Neither "faces in shadow" nor "smaller heads" is visible.
+- The code-built greatsword is a flat pale slab longer than the character is tall (`rig-06`); it does not match the kit's bevelled style.
 
-### 08: the rigged hero behind `--rig` (`visual/08-rig.webp`)
+*Worth keeping*
+- Bevelled, chunky forms hold up at small size far better than the mannequin.
+- The skeleton's glowing eyes (`rig-01`).
 
-The KayKit knight with the game's gear mapping (stages R1 and R2, off by default).
+### Menus and HUD (detail in section 7)
 
-- Seen in the same three golden cameras as the code-built hero, it is a rounder, smoother version of the same
-  figure: white plate, blue heater shield, blue plume, and a pale blue band for a visor where the code-built helm
-  has a dark slit. The limbs are fuller and the hands and feet larger; the read is still "starter knight from a
-  low-poly pack", and shown without the HUD nothing in it says Ashgrave. That is the test in the owner's brief, and
-  the rig alone does not pass it.
-- The blue visor band is a step back from the shadowed slit: it gives the helm a friendly face.
-- These are stills; I did not judge its animation.
-- If a direction is chosen that keeps rigged characters, the pack body needs new proportions, new materials and
-  new gear silhouettes, not a tint.
+*Generic:* one font, black boxes, gold hairlines, no icons. *Keep:* the gold diamond used consistently as a mark; the quality of the words (`menu-dialogue`, `menu-quests`).
 
-## Desktop framing (the owner's main way to play)
+### Desktop framing (detail in section 7)
 
-| Problem | Where it shows | Cause | Fix a direction should carry |
+*Generic:* it is the phone layout stretched. *Keep:* nothing specific to desktop.
+
+## 4. Do the regions look different from each other?
+
+| Place | Sky | Ground | Shapes | Fog |
+|---|---|---|---|---|
+| Hearthvale | `#90908D` flat grey | `#66723E` green | box houses, ball trees | neutral grey |
+| Meadows, lake | `#898F8D` flat grey | `#52633C` green | ball trees, yellow pegs | neutral grey |
+| Greywood | `#506663` grey-teal | `#567355` cool green | ball trees, cone pines | grey-teal |
+| Mirefen | `#6F7672` grey | `#413E2E` olive-brown | reeds, stakes | grey |
+| The Scar | `#777370` grey | `#4F4539` brown | boulders | grey-brown |
+| Old Ruins | `#696A6F` grey | `#3A3B3D` neutral grey | blocks, black spikes | grey |
+| Ashlands | `#504549` mauve, rust horizon | `#5C5351` warm grey | black spikes, boulders, tower | mauve-brown |
+| Tower 1 / 2 / 3 / 4 / 5 | none | wall hue orange / teal / red / blue-violet / amber | same corridor (4 is an open maze) | dark |
+
+Fog behaves the same everywhere; only its tint changes.
+
+**Hard to tell apart**
+- **Hearthvale and the Meadows:** same sky, same grass, same trees. Only the houses differ.
+- **Old Ruins and Ashlands:** both are grey ground with black leaning spikes and boulders. The difference is a slight warm tint and whether the tower is in frame (`land-06-ruins-play`, `land-07-ashlands-play`).
+- **The Scar and Ashlands:** both bare brown-grey ground with boulders. The Scar lacks the spikes.
+- **Tower tier 1 and tier 5:** wall hue 16° against 23°, same layout (`tower-01-tier1`, `tower-05-tier5`).
+
+**Distinct:** Greywood (by colour), Mirefen (by reeds), tiers 2, 3 and 4 (by colour).
+
+## 5. Do the characters look different from each other?
+
+| Who | By outline at play distance | By colour only | Not at all |
 |---|---|---|---|
-| Hero cropped off the left edge in a duel | `landduel-greywood-817`, owner's `desktop-03` | The duel camera keeps a 55 degree vertical field of view; the hero stands 36 degrees left of the view axis, inside the 43 degree half-width of a 16:9 window and outside the 33 degree half-width of an 817x645 one | Keep the 16:9 horizontal angle and let the vertical angle grow in narrower windows (done in the debug looks, `Look.fov`: 72 degrees at 817x645; both fighters are in frame, see `docs/art/`) |
-| Thumb-sized touch buttons on a desktop | every HUD picture | The HUD always draws the joystick, DASH, dodge, block, flask and SURGE discs at 88+ px | Draw them only when the last input was a touch; show small key hints for keys and mouse |
-| The HUD scales with window height only | 1920x1080 pictures: top bars and 170 px discs | 1280x720 design size stretched | Cap the UI scale on large windows; anchor bars to a centred column of fixed width |
-| The land camera shows mostly ground | every land picture at both sizes | Follow camera pitched down at a flat plane; the horizon sits in the top fifth | Lower the pitch a few degrees and raise the look-at point so the sky and the tower are in frame while walking |
-| The tower's top is never on screen | `gold-road-wide`, Ashlands pictures | Same camera; the pyre is at 116 m | Any direction that uses the pyre as a signature needs it visible: a column of light, a lit sky, or both |
-| The title's text sits on the hero | `06-menus` title at both sizes: TAP TO BEGIN is drawn across the hero's legs, the BLOODLINE / COMBAT line just above the plume | Fixed centred layout over a centred figure | Put the figure off centre (or the text in a column beside it) and put the tower behind |
-| Phone (Safe) | `01` village at 844x390 | The same picture, smaller; flat ground and flat trees at Safe | Any direction must survive flat colour: the look cannot depend on textures |
+| Wild foes | brute, pyre; wight (its ear-like helm plates) just | bandit against poacher (olive, brown); thrall against keeper (tan, cream) | hexer against seer |
+| Tower foes | boss f5, guardian f3 | lesser f1, lesser f4, elite f1 | elite f4 against guardian f1 |
+| Hero gear | Warden's plate | Duelist's leathers (also loses the cloak) | Hunter's bow |
 
-## The three existing signatures
+**Is the hero identifiable as the hero?** By colour, yes: he is the only white figure. By shape, no. Elder Maren shares his armour and cloak, the floor-1 elite shares his plume colour, and in Warden's plate he shares the tower guards' colours.
 
-**Always-overcast sky: keep, and sharpen hard.** It is the best-founded choice in the game: the Burning left the
-sky closed (Story Bible, section 2). Today it is drawn as an empty grey gradient, which reads as a missing sky. A
-closed sky needs to be *about* something: cloud with weight and direction, and the one thing under it that makes
-light, the pyre. Whichever direction is picked, the sky should show where the Ashgrave is from anywhere on the map.
-Drop the idea that overcast means grey: it means no sun, which leaves the fire as the only warm light there is.
+## 6. Existing deliberate choices under review
 
-**Faces in shadow: keep for fighters, sharpen; drop for the people of the vale.** On an heir and on a guardian a
-closed helm fits the fiction exactly (guardians treat the heirs as "one person in a new face"; thirty heirs, one
-armour reforged). It should become deliberate: the helm's inside is black, and the only thing in it is a line of
-light whose colour says what the wearer is. But a helm on the Elder, the Smith, the fisherman and Sister Wren
-throws away the only six characters the land has. Villagers need hoods, hats, hair, a bare head in profile; their
-faces can stay simple or turned away, not armoured.
+**Always-overcast sky. Reads as a limitation.** It is a blank card, the same colour in four places, with hard sun shadows underneath. An overcast that was a signature would have something in it. The one sky that reads as chosen is the Ashlands' (`land-07-ashlands-wide-nohud`). The owner's night picture (`owner/desktop-01-victory-greywood-night`) has more atmosphere than any day picture: black trees on deep blue. My view: keep a closed sky as an idea, but as it stands there is nothing to keep; it has to be made, and the hard shadows have to agree with it.
 
-**Heads at 85%: undecided by itself; it must follow the direction.** It only exists on the flag-only KayKit rig,
-where it makes the toy proportions a little more adult and nothing more. It is too small a change to be a
-signature: nobody will notice 85%. Either go far enough to be a style (around 80%, on taller or heavier bodies, as
-directions A and C in `docs/art/DIRECTIONS.md` do) or go the other way and make the helm the largest, most readable
-shape on the figure (direction B, 112%). Keeping 85% on stock KayKit bodies is the one option I would drop.
+**Faces in shadow. Half works.** On the shipped figures there are no faces: every fighter is a closed helm with a lit slit (white, yellow, cyan, pink). That is consistent and it is the nearest thing to a character rule the game has (`foe-bandit`, `tower-foe-boss-f5`). But villagers and the hero are faceless too, so the whole cast reads as mannequins and the village cannot be told from a war band (`land-01-hearthvale-wide-nohud`). On the rig the rule is simply absent (`rig-05`). My view: sharpen it for foes (the lit slit is the keeper), and decide separately whether villagers should share it.
 
-## What this means for Stage 2
+**Heads at 85%. Not visible.** It applies only to the rig, and in `rig-05` and `rig-06` the head is still the biggest shape on the figure, with a cartoon face. I cannot confirm from the pictures that the reduction was applied. Either way a 15% change does not alter the read: it is still a KayKit figure. My view: drop it as a signature. If head size is to matter, it needs a change large enough to see.
 
-The look is generic for reasons that cost almost no memory to change: where the light comes from, what colour is
-allowed where, what the sky shows, how a figure's edge is drawn, what hangs in the air, and what the hero carries.
-None of the findings above needs a bigger texture or a denser mesh. `docs/art/DIRECTIONS.md` takes three different
-answers to those questions and renders each on the same two scenes.
+## 7. Menus, HUD and type
+
+### Generic (for the art stage)
+
+- **Type:** Cinzel small capitals for titles, buttons, body text and numbers alike. Long text in capitals is slow to read (`menu-dialogue`). The numeral 1 looks like a capital I: the skills screen is fifteen boxes each showing "I" (`menu-skills`). The smallest lines (recipe ingredients in `menu-craft`, "60 XP to next" in `menu-skills`, the stats row in `duel-06-result-win`) are about 11 px tall in the picture, so about 6 at phone width.
+- **Frames:** near-black rectangle, one-pixel gold line, square corners. No material, no corner detail.
+- **Icons:** none in any menu. Items, skills and perks are words only. The duel buttons have four simple line icons (chevrons, shield, flask, arrow) that match nothing else.
+- **Two button styles:** black rectangles on land (`land-01-hearthvale-play`), thin-ringed circles in duels (`duel-01-windup-hud`); DASH is a black square, PICK a gold-ringed circle (`land-02-meadows-play`).
+- **Map:** a blurry low-resolution block picture, like debug output (`menu-map`).
+- **Title:** the wordmark over an ordinary view of the village (`menu-00-title`).
+- **Screen use:** controls and HUD cover roughly a tenth of the screen. Placement is the issue, not area: the flask button sits on the hero's back and the block button on the foe's legs (`duel-01-windup-hud`).
+- **Dialogue:** the box covers the lower half of the screen and the hero; the speaker is a small figure off to one side (`menu-dialogue`).
+
+### Broken (bugs to fix now)
+
+1. **Desktop duels crop the hero off the left edge** at 817x645, with the flask button on top of what is left (`desktop-817-03-duel-stance`, `desktop-817-04-duel-strike`, `desktop-817-05-result-victory`, `owner/desktop-03-duel-greywood-bandit`, `owner/desktop-01-victory-greywood-night`).
+2. **Touch controls on desktop at phone proportions.** At 1920x1080 each dodge circle is about 250 px across and the joystick and DASH are drawn on land (`desktop-1920-03-duel-stance`, `desktop-1920-01-village-play`). No keyboard or mouse hints appear in any picture.
+3. **Map labels overprint:** "Hearthvale", "Hearth" and the player marker are on top of each other (`menu-map`, both `desktop-*-06-map`). At 817x645 the map also covers the start of the "GPU textures" line and butts the buttons (`desktop-817-06-map`).
+4. **Debug text on a player screen:** "GPU textures: S3TC ETC2 ASTC BPTC" on the map, beside QUALITY and UNSTUCK (`menu-map`).
+5. **World labels pile up:** "Iron rock" twice over itself (`land-05-scar-play`); "Ruin Ke / Ruin Keeper Lv 38 / Old chest" in a heap (`land-06-ruins-play`).
+6. **Pause screen:** the Flurry arrows overprint into a blot, the Tempest arrows are out of line, and the combo list sits on the touch buttons (`duel-08-pause`).
+7. **Bag at 817x645:** the item name shrinks to tiny while "EQUIPPED" stays large; the hero preview is cut by the panel (`desktop-817-07-bag`).
+8. **Gear that does not show:** Hunter's bow; the Duelist's hood; the second blade of Twin Fangs (`hero-gear-*`).
+9. **A hollow tube with an open end** stands in the finisher close-up (`duel-04-finisher`, lower centre).
+10. **Land duel without the hero in frame** (`duel-land-01-stance`, `duel-land-02-windup-tell`). The owner's land duel does show him, at the edge, so this may be a capture quirk.
+11. **Region banner** is drawn across the tower and across tree canopies (`land-01-hearthvale-play`, `land-03-greywood-play`). `SHOTS.md` says the banner is cut in half by the stats in `land-04-mirefen-play`; I do not see that there. It also says "GREYWOOD" is cut from the enemy name at 817x645; in `desktop-817-03` and `-04` the full name shows.
+12. **Rig only:** a grey wedge hangs from the top of the sky where the tower should be (`rig-05-hero-as-rig-village`). I cannot tell whether it is the tower or a glitch.
+
+## 8. What already points somewhere
+
+Observations only. Each is visible in the pictures named.
+
+- **The tower on every horizon**, pale in fog with a flared head, and black with a long shadow up close (`land-09-tower-road-wide-nohud`, `land-09-tower-gate-play`).
+- **Fire is the only colour in the land.** Hearths, the fisher's fire and windows glow; warm light pools on the ground round them (`land-01-hearthvale-play`, `land-08-lake-shore-play`).
+- **The lit visor slit.** Every fighter's eye-line is a glowing bar, coloured by type.
+- **Hollow armour.** Beaten foes are a heap of empty plates, and their last words are about cold and light (`duel-06-result-win`, `duel-04-finisher`, `duel-land-01-stance`).
+- **Stripes and torn hems.** Every cloak and tabard, hero and foe, is vertically striped with a ragged edge. It is the one repeated cloth motif.
+- **Things lean.** Tower pillars, ashland spikes, mire stakes and the tower's own walls all tilt or taper (`tower-06-hall-nohud`, `land-07-ashlands-wide-nohud`, `land-04-mirefen-play`).
+- **Black spikes on grey ground** in the Ashlands and Old Ruins.
+- **One colour per tower tier.**
+- **The gold diamond:** currency, bar ends, dodge charges, the title rule.
+- **Night:** flat black tree shapes on deep blue (`owner/desktop-01-victory-greywood-night`).
+- **Ash:** named everywhere (Ashgrave, Ash Gate, Ashlands, ashwood, Ash Thrall), shown nowhere.
+
+## 9. Cheap levers that are unused or underused
+
+| Lever | State today | Picture |
+|---|---|---|
+| Custom shaders | Not visible on any wall, prop or character; surfaces look like stock materials | `land-01b-village-wall-nohud` |
+| Colour grading | None visible: day scenes sit in a mid-grey band with no dark point and no tint | `land-01-hearthvale-wide-nohud` |
+| Fog and light design | Fog is present but neutral and even; light has no colour outside the tower | `land-09-tower-road-wide-nohud` |
+| Rim and outline | A pale edge shows on arena fighters but reads as plastic gloss; no outline; nothing on land | `duel-02-windup-nohud`, `land-03-greywood-play` |
+| Vertex colour (colour painted per corner of a model, for gradients) | Absent: each part is one flat colour | `hero-starting-gear` |
+| Particles | Absent on land and in the tower; a few specks and square confetti in duels | `land-07-ashlands-wide-nohud`, `duel-tower-06-guardian-finisher` |
+| Palette-swap materials | Overused: recolouring is the only thing that separates most foes | `foe-thrall` against `foe-keeper` |
+| Redesigned UI | Untouched default | `menu-skills` |
+| Bespoke hero gear silhouettes | Weak: one of three gear sets changes the outline | `hero-gear-warden-plate` against `hero-gear-hunter-bow` |
+
+Full and Safe quality differ only by ground grain and cast shadows (`quality-village-full`, `quality-village-safe`), and not visibly at all in a duel (`quality-duel-*`). The Full look has very little in it to lose.
+
+## 10. Gaps in the evidence
+
+- **No dusk, night or rain** from the capture tool. One owner night shot, very dark. The lighting critique is about day only.
+- **No hit, parry, stun or element effect was caught**, and no swing trail. "Missing effects" means missing from these frames; some may exist in play. The owner's report of large orange diamonds on a swing is not in any filed picture.
+- **Software rendering.** The owner's real-GPU day duel (`owner/desktop-03-duel-greywood-bandit`) matches the captures in colour, sky and flatness, so I trust the day critique. Gloss and shadow softness may differ a little on a real GPU.
+- **Stills only:** nothing here judges animation, cloth movement or camera motion.
+- **Mirefen, the Scar and Old Ruins** have only HUD-on play views, no wide or HUD-free picture.
+- **Wild foes are shown only in the arena**, not under their own region's light, and all at the windup pose.
+- **Fresh save:** level 1 and an empty bag, so the menus are shown nearly empty. The "JOINING" button and the Players panel reflect the test set-up's dead relay.
+- **Rig:** taken from a throwaway build; two close-ups failed; the planned recolouring is not visible. My view of the rig look is provisional.
+- **Not shot:** boar, defeat screen, tower map, pack fights, player-against-player duels.
+- **Phone size** is judged by halving these pictures, not on a phone.
+
+Unsure: whether the Duelist's hood and second blade exist but are hidden by the angle; whether land duels really frame the hero out (item 10 in section 7); what the grey wedge in `rig-05` is.
+
+## 11. Appendix: per-picture notes
+
+| File | Reads generic | Worth keeping |
+|---|---|---|
+| `land-01-hearthvale-wide-nohud` | Flat grey sky; box houses; silver knight | nothing |
+| `land-01-hearthvale-play` | Empty lower half; Maren is a second hero; banner over tower | Warm light pool round the Hearth |
+| `land-01b-village-wall-nohud` | Bare grey box, rectangle door, white square window | nothing |
+| `land-01c-trail-nohud` | Ball trees, blank sky | Tower fading into fog at the end of the trail |
+| `land-02-meadows-play` | Same as Hearthvale without houses; yellow peg flowers | nothing |
+| `land-02-meadows-wide-nohud` | Blank sky fills over half the frame | nothing |
+| `land-02b-meadows-graze-nohud` | Peg flowers read as markers | Tower's flared head above the tree line |
+| `land-03-greywood-play` | Saturated ball trees; canopy hides banner | Dappled shadow pattern on the ground |
+| `land-03-greywood-wide-nohud` | Leaf print repeats like wallpaper; cone pines | Cooler sky sets it apart from the village |
+| `land-03b-greywood-conifers-nohud` | Stock stacked-cone pines | nothing |
+| `land-04-mirefen-play` | Foe is a tiny figure known only by its label | Reeds and leaning stakes |
+| `land-05-scar-play` | Brown ground, lumps for rocks; labels overprint | nothing |
+| `land-06-ruins-play` | Ruins are grey blocks; label heap | Near-monochrome ground; pale Keepers stand out |
+| `land-07-ashlands-play` | Door is a flat orange rectangle; empty foreground | Black spikes; tower as a dark mass |
+| `land-07-ashlands-wide-nohud` | Flat door; featureless tower wall | Rust-horizon sky, spikes, tower: the best land picture |
+| `land-08-lake-shore-nohud` | Blank sky; flat white ring on the water | Muted grey-teal water |
+| `land-08-lake-shore-play` | Fire is a glowing ball, half under the DASH button | Warm fire glow on the bank |
+| `land-09-tower-gate-play` | Flat orange door with a text label | Tower's diagonal shadow across the ground |
+| `land-09-tower-road-wide-nohud` | Blank sky, bare meadow | Ghost tower with flared head: the game's one landmark |
+| `tower-01-tier1` | Bare box corridor; no ash at "Ash Gate" | Warm wall against cool floor |
+| `tower-02-tier2` | Tier 1 with teal light | Teal names the tier at once |
+| `tower-03-tier3` | Lava is two yellow road stripes | Red names the tier |
+| `tower-04-tier4` | Looks like a level blockout | Blue-violet names the tier |
+| `tower-05-tier5` | Hard to tell from tier 1 | nothing |
+| `tower-06-hall-nohud` | Ball-on-stick lamp; bare walls | Leaning faceted pillars; torch pool on the wall |
+| `duel-01-windup-hud` | Flask button on the hero, block button on the foe | Clear ring-and-arrow tell |
+| `duel-02-windup-nohud` | Toy knights in a purple drum | Over-the-shoulder framing; hooked plume; long shadows |
+| `duel-03-execute-moment` | Close-up shows cylinder helm and sphere shoulder; prompt on the foe's face | Letterbox bars |
+| `duel-04-finisher` | Plastic gloss; hollow tube in view | The dying line |
+| `duel-06-result-win` | Stock gold-on-black result text | Foe as a heap of empty plates |
+| `duel-08-pause` | Plain boxes; combo arrows overprint | nothing |
+| `duel-09-opening-stance-bandit` | "Bandit" is a knight in olive | Lit white visor slit |
+| `duel-10-enemy-strike-bandit` | Thrust has no trail or effect | nothing |
+| `duel-11-hero-down-after-hits` | Fallen hero is a jumble of parts | nothing |
+| `duel-land-01-stance` | Foe against a blank grey wall; hero absent | The foe's spoken line |
+| `duel-land-02-windup-tell` | Same blank wall | Tell stays readable on a bright backdrop |
+| `duel-tower-03-execute-guardian` | Three layers of prompt over a plastic close-up | Orange trim glow |
+| `duel-tower-06-guardian-finisher` | Square confetti particles | The dying line |
+| `foe-thrall` | Tan mannequin knight; sword goes flat yellow | Striped tabard |
+| `foe-bandit` | Slim mannequin in olive | Visor slit |
+| `foe-wight` | Heavy mannequin in green | Ear-like helm plates give a hint of outline |
+| `foe-brute` | Flat pink slab for a blade | Bulk, horns and spikes read at a glance |
+| `foe-keeper` | Thrall in cream | Pale tone suits the Ruins |
+| `foe-poacher` | Bandit in brown | nothing |
+| `foe-hexer` | Slim mannequin in pink; nothing says magic but a white ball | nothing |
+| `foe-seer` | Same as hexer | nothing |
+| `foe-pyre` | Same body as the rest | Bull horns, crown, glowing chest disc |
+| `tower-foe-lesser` | Thrall in dark iron | Orange trim on dark metal |
+| `tower-foe-elite` | Plainer than the grunt; wears the hero's cyan | nothing |
+| `tower-foe-guardian-f1` | A slightly larger grunt | nothing |
+| `tower-foe-lesser-f4` | Slim mannequin in grey | nothing |
+| `tower-foe-elite-f4` | Same as guardian f1 | nothing |
+| `tower-foe-guardian-f3` | Flat yellow wedge for a swing | Sheer size |
+| `tower-foe-boss-f5` | Same plastic gloss | Best silhouette in the game |
+| `hero-starting-gear` | Stock silver-and-blue knight | Kite shield; cloak hem |
+| `hero-front-close-starting` | Not close; mannequin joints; gold-knight smith | Tower behind the hero |
+| `hero-gear-warden-plate` | Looks like a tower guard | Spiked shoulder and slab shield change the outline |
+| `hero-gear-duelist-leathers` | Bare wooden dummy; no hood; one blade | Round buckler differs from the kite |
+| `hero-gear-hunter-bow` | No visible change | nothing |
+| `rig-01-knight-skeleton-wide` | Stock KayKit set and characters | Bevelled forms; skeleton's lit eyes |
+| `rig-04-knight-swing` | Same | Same |
+| `rig-05-hero-as-rig-village` | Big-headed cartoon knight, lit face; grey wedge in sky | Readable hands and helm shape |
+| `rig-06-hero-as-rig-gear` | Slab sword bigger than the figure; cartoon face | nothing |
+| `menu-00-title` | Wordmark over an ordinary village view | Gold rule with diamond |
+| `menu-bag` | Text-only item; mostly empty panel | Hero preview beside the list |
+| `menu-craft` | Fifteen text boxes; tiny lines | Item names |
+| `menu-dialogue` | Box covers hero and half the screen; all capitals | The writing |
+| `menu-map` | Blurry block map; labels overprint; debug text | Region shapes are readable |
+| `menu-perks` | Nine text boxes | nothing |
+| `menu-players` | Empty black panel | nothing |
+| `menu-quests` | Text rows | Quest titles |
+| `menu-shop` | Text-only goods | Green and red stat changes read quickly |
+| `menu-skills` | Fifteen identical boxes showing "I" | nothing |
+| `quality-village-full` | Same as `land-01-hearthvale-wide-nohud` | nothing |
+| `quality-village-safe` | Flat ground, no shadows | nothing |
+| `quality-duel-full` | Same as `foe-thrall` | nothing |
+| `quality-duel-safe` | No visible difference from Full | nothing |
+| `desktop-817-01-village-play` | Phone HUD on a desktop | Layout holds at this shape |
+| `desktop-817-02-greywood-play` | Canopy hides the banner; joystick shown | nothing |
+| `desktop-817-03-duel-stance` | Hero cropped to a sliver; flask on top | nothing |
+| `desktop-817-04-duel-strike` | Same crop | nothing |
+| `desktop-817-05-result-victory` | Hero cropped at the edge | nothing |
+| `desktop-817-06-map` | Map crowds the header; labels overprint | nothing |
+| `desktop-817-07-bag` | Item name shrunk; hero cut by panel | nothing |
+| `desktop-1920-01-village-play` | Phone HUD scaled up; joystick on desktop | nothing |
+| `desktop-1920-02-greywood-play` | Same | nothing |
+| `desktop-1920-03-duel-stance` | 250 px touch circles; flask on hero | Fighters read well at this size |
+| `desktop-1920-04-duel-strike` | Same; small "STRIKE!" | nothing |
+| `desktop-1920-05-result-victory` | Stock result text | nothing |
+| `desktop-1920-06-map` | Small map in a wide empty panel; debug text | nothing |
+| `desktop-1920-07-bag` | Mostly empty panel | Hero preview is large and clear |
+| `owner/desktop-01-victory-greywood-night` | Hero cropped; text dim; readout covers the foe | Black trees on deep blue |
+| `owner/desktop-03-duel-greywood-bandit` | Hero cropped; phone buttons; ball trees | Duel set in the region, not the drum |

@@ -1,7 +1,7 @@
 # Platform decision (Stage 1)
 
 3 Dec 2026. Evidence from `docs/audit/PERF.md` (Stage 0 memory and performance), `docs/audit/ENGINE_UPGRADE.md`
-(option A tested), `docs/audit/VISUAL.md` and `docs/art/DIRECTIONS.md` (what the look needs). All measurements come from
+(option A tested), `docs/audit/VISUAL_B1.md` and `docs/art/DIRECTIONS.md` (what the look needs). All measurements come from
 headless Chromium with software WebGL on a machine with no GPU; no phone and no Safari were available (phone testing is
 off, DECISIONS 3 Dec), so every phone figure below is an estimate and says so.
 
