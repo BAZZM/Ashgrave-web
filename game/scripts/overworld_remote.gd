@@ -45,9 +45,7 @@ func _tick_remote(delta: float) -> void:
 		if not ow._remote.has(id):
 			if target.distance_to(ow.hero_pos) > 95.0:
 				continue
-			var v := PlaceholderVisual.new()
-			v.has_shield = true
-			ow.add_child(v)
+			var v := FighterVisual.add_player(ow)
 			v.position = target
 			ow._remote[id] = {"id": id, "type": "player", "pos": target, "node": v, "label": "", "height": 2.4, "eq": ""}
 			changed = true
@@ -60,11 +58,14 @@ func _tick_remote(delta: float) -> void:
 				var item := String((p.eq as Dictionary).get(slot, eq[slot]))
 				if item == "" or (Items.exists(item) and Items.slot_of(item) == slot):
 					eq[slot] = item
-			(e.node as PlaceholderVisual).configure(Items.hero_look(eq, {eq.weapon: int(p.get("up", 0))}))
+			var c := Items.hero_look(eq, {eq.weapon: int(p.get("up", 0))})
+			c["eq"] = eq  # a rig maps gear by item; the primitive figure ignores it
+			c["lvl"] = int(p.get("up", 0))
+			(e.node as FighterVisual).configure(c)
 		e.label = "%s  Lv %d  (%d-%d)" % [String(p.get("n", "?")).left(16), int(p.get("cl", 1)), int(p.get("w", 0)), int(p.get("l", 0))]
 		e.busy = p.get("d", false)
 		e.zone = p.get("zone", false)
-		var node: PlaceholderVisual = e.node
+		var node: FighterVisual = e.node
 		if node.get_parent() != ow:
 			continue
 		var gap := Vector3(target.x - e.pos.x, 0, target.z - e.pos.z)

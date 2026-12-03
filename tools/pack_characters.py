@@ -13,10 +13,16 @@ into assets_src/rig/ (git-ignored; tools/import_assets.py turns it into res://as
                CLIPS and no mesh: imported once, its AnimationLibrary is shared by every RigVisual.
   gear.glb     loose gear from other files (GEAR), each a plain mesh at the origin with its UVs in its
                texture's atlas slot: RigVisual hangs them on a bone at run time (Skeleton_Blade on handslot.r).
-  atlas.png    one atlas for every character: each pack texture (1024 px) scaled to SLOT px into its slot. The alpha
-               channel is a class mask, one class per swatch (8 x 4 swatches per slot, classified from the swatch's
-               colour with CLASS_OVERRIDES): 60 face skin, 120 cloth (takes the accent), 190 keep (the atlas colour),
-               255 metal (takes the steel tint). The shader reads it (docs/RIG_R2.md).
+  atlas.png    one atlas for every character: each pack texture (1024 px) scaled to SLOT px into its slot, and Ashgrave's
+               own swatch sheet (tools/make_gear.py writes it; run that first) in slot (1, 0). The alpha channel is a
+               class mask, one class per swatch (8 x 4 swatches per slot; CLASS_CODES): 20 emissive, 60 skin, 120 cloth
+               (takes the identity colour), 170 leather, 190 keep (the atlas colour), 210 bone, 235 mail, 255 plate
+               (takes the metal tint). KayKit's swatches are classed by hand in SWATCH_CLASS (each sheet checked against
+               the triangles that use it), anything not listed from its colour. Both shaders read it: the R2 shader
+               knows four classes (face under 0.35, cloth to 0.6, metal over 0.9), the Cinderlight one all eight.
+
+Every mesh also gets a second UV set: a box projection of the rest pose in model units (one tile per unit), which the
+Cinderlight shader uses for the tiling detail grain so the grain does not swim when the figure moves (docs/FIDELITY.md 2.1).
 
 Also strips the sideways travel of root and hips (0.69 u) from Dodge_Left/Right (the duel tweens the node itself).
 Prints sizes. Needs numpy and Pillow.
@@ -37,7 +43,7 @@ SKE = "KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeleton
 # Atlas slots (column, row). Slot 1,1 is the skeleton texture, shared by every skeleton.
 TEXTURES = {
     "knight": (ADV + "knight_texture.png", (0, 0)),
-    "barbarian": (ADV + "barbarian_texture.png", (1, 0)),
+    "ashgrave": ("_work/ashgrave_swatches.png", (1, 0)),  # Ashgrave's own sheet (make_gear.py), read from --out; no packed mesh used the Barbarian's
     "rogue": (ADV + "rogue_texture.png", (0, 1)),
     "skeleton": (SKE + "skeleton_texture.png", (1, 1)),
 }
@@ -50,9 +56,29 @@ BASES = {
                           "Skeleton_Warrior_LegLeft", "Skeleton_Warrior_LegRight", "Skeleton_Warrior_Cloak",
                           "Skeleton_Warrior_Jaw", "Skeleton_Warrior_Eyes"], "Skeleton_Warrior_Head"),
 }
+# The roll-out's bodies (docs/CHAR_PROOF.md section 6): one KayKit base per body type. These three have no sheet of their
+# own in the atlas (it stays 256 px): every triangle is moved onto a swatch of Ashgrave's own sheet (REMAP), which keeps the
+# gradient down each swatch and gives each a material class. Their KayKit gear (knives, axes, hats, capes) is left out: a
+# Cinderlight figure wears Ashgrave's own.
+BASES.update({
+    "rogue": (ADV + "Rogue.glb", "rogue", ["Rogue_Body", "Rogue_ArmLeft", "Rogue_ArmRight", "Rogue_LegLeft", "Rogue_LegRight"], "Rogue_Head"),
+    "barbarian": (ADV + "Barbarian.glb", "barbarian",
+                  ["Barbarian_Body", "Barbarian_ArmLeft", "Barbarian_ArmRight", "Barbarian_LegLeft", "Barbarian_LegRight"], "Barbarian_Head"),
+    "mage": (ADV + "Mage.glb", "mage", ["Mage_Body", "Mage_ArmLeft", "Mage_ArmRight", "Mage_LegLeft", "Mage_LegRight"], "Mage_Head"),
+})
+# (swatch column, row) of the KayKit sheet -> swatch of Ashgrave's sheet (tools/make_gear.py SWATCHES). Read off the
+# triangles that use each swatch, 3 Dec 2026. Eyes go to skin: a villager's face is plain (docs/ART_BIBLE.md section 1).
+REMAP = {
+    "rogue": {(0, 0): "skin", (1, 0): "hair", (2, 0): "skin", (3, 0): "iron", (5, 0): "leather", (6, 0): "leather", (0, 1): "cloth_dk", (1, 1): "cloak",
+              (7, 1): "leather", (5, 2): "leather", (3, 2): "strap"},
+    "barbarian": {(0, 0): "skin", (1, 0): "hair", (2, 0): "skin", (3, 0): "iron", (6, 0): "leather", (7, 0): "fur", (0, 1): "cloth_dk", (1, 1): "cloth_dk",
+                  (2, 1): "fur_tip", (7, 1): "linen", (7, 2): "linen", (3, 2): "strap"},
+    "mage": {(0, 0): "skin", (1, 0): "hair", (2, 0): "skin", (3, 0): "linen", (4, 0): "linen", (5, 0): "leather", (0, 1): "cloth_dk", (1, 1): "cloak",
+             (7, 1): "char", (0, 2): "linen", (2, 2): "linen", (7, 2): "skin", (3, 2): "strap"},
+}
 ANIM_SOURCE = SKE + "Skeleton_Warrior.glb"
 # Exactly the clips of RIG_PLAN section 3 that the contract actions and locomotion use.
-CLIPS = ["Idle", "Walking_A", "Running_A", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop",
+CLIPS = ["Idle", "Idle_Combat", "Walking_A", "Running_A", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop",
          "1H_Melee_Attack_Stab", "Blocking", "Block_Hit", "Hit_A", "Hit_B", "PickUp", "Death_A",
          "Dodge_Left", "Dodge_Right", "Taunt", "Cheer"]
 NO_SIDEWAYS = {"Dodge_Left", "Dodge_Right"}
@@ -61,10 +87,20 @@ ADV_ASSETS = ADV.replace("Characters/gltf/", "Assets/gltf/")
 GEAR = {"Skeleton_Blade": (SKE.replace("Characters/gltf/", "Assets/gltf/") + "Skeleton_Blade.gltf", "skeleton"),
         "Dagger": (ADV_ASSETS + "dagger.gltf", "rogue"),  # twin_fangs, frostbite_pair (docs/RIG_PLAN.md section 2: Knife)
         "Crossbow": (ADV_ASSETS + "crossbow_2handed.gltf", "rogue")}  # the Hunter's Crossbow on the back
-CLASS_FACE, CLASS_CLOTH, CLASS_KEEP, CLASS_METAL = 60, 120, 190, 255
-# (texture, swatch column, swatch row) -> class, where the colour rule is wrong (6,1 is the shields' face: it takes the accent, as the code hero's blue shield did). Checked against the knight's Head mesh
-# (swatches 0-2 of row 0: skin, tan, black) and its body (steel plates, the red tabard and cape, brown leather).
-CLASS_OVERRIDES = {("knight", 6, 1): CLASS_CLOTH, ("knight", 0, 0): CLASS_FACE, ("knight", 1, 0): CLASS_FACE, ("knight", 2, 0): CLASS_KEEP}
+CLASS_CODES = {"emissive": 20, "skin": 60, "cloth": 120, "leather": 170, "keep": 190, "bone": 210, "mail": 235, "plate": 255}
+CLASS_FACE, CLASS_CLOTH, CLASS_KEEP, CLASS_METAL = CLASS_CODES["skin"], CLASS_CODES["cloth"], CLASS_CODES["keep"], CLASS_CODES["plate"]
+# (texture, swatch column, swatch row) -> class. Read off the triangles that use each swatch (3 Dec 2026):
+# knight: head 0,0 skin, 1,0 hair and brows, 2,0 eyes; plates 3,0 4,0 7,0; mail 2,1 and 7,1 (the dark steel of the legs and
+# skirt); leather 5,0 6,0 5,1; the red tabard and cape 0,1 and 2,2, the white trim 1,1; sword and shield steel 3,1; gold 4,1;
+# 6,1 is the shields' face (it takes the identity colour, as the code hero's blue shield did).
+# skeleton: bone 1,1; armour 3,0 4,0 3,1; leather and wraps 6,0 7,0 6,2; the cloak 2,2; the eyes 7,3.
+SWATCH_CLASS = {
+    "knight": {(0, 0): "skin", (1, 0): "skin", (2, 0): "keep", (3, 0): "plate", (4, 0): "plate", (5, 0): "leather", (6, 0): "leather", (7, 0): "plate",
+               (0, 1): "cloth", (1, 1): "cloth", (2, 1): "mail", (3, 1): "plate", (4, 1): "plate", (5, 1): "leather", (6, 1): "cloth", (7, 1): "mail",
+               (2, 2): "cloth"},
+    "skeleton": {(1, 1): "bone", (3, 0): "plate", (4, 0): "plate", (3, 1): "plate", (6, 0): "leather", (7, 0): "leather", (6, 2): "leather",
+                 (2, 0): "keep", (2, 2): "cloth", (7, 3): "emissive"},
+}
 
 CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
@@ -140,9 +176,34 @@ def slot_uv(uv, slot, cols=2, rows=2):
     return np.stack([(uv[:, 0] + slot[0]) / cols, (uv[:, 1] + slot[1]) / rows], 1)
 
 
+def box_uv(pos, nor):
+    """A box projection: each vertex takes the two position axes across its normal's main axis (model units)."""
+    ax = np.argmax(np.abs(nor), axis=1)
+    return np.where((ax == 0)[:, None], pos[:, [2, 1]], np.where((ax == 1)[:, None], pos[:, [0, 2]], pos[:, [0, 1]])).astype(np.float32)
+
+
+def remap_uv(uv, table, name):
+    """UVs on a KayKit sheet (8 x 4 swatches) -> the same height within the mapped swatch of Ashgrave's own sheet."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # under python -I the script folder is not on the path
+    from make_gear import SW, SLOT  # make_gear imports this module: import late
+    col = np.clip((uv[:, 0] * 8).astype(int), 0, 7)
+    row = np.clip((uv[:, 1] * 4).astype(int), 0, 3)
+    t = np.clip(uv[:, 1] * 4 - row, 0.0, 1.0)
+    out = np.zeros_like(uv, dtype=np.float32)
+    for c, r in sorted(set(zip(col.tolist(), row.tolist()))):
+        if (c, r) not in table:
+            raise SystemExit("%s: swatch %s is used and has no entry in REMAP" % (name, (c, r)))
+        i = SW[table[(c, r)]]
+        m = (col == c) & (row == r)
+        out[m, 0] = ((i % 8 + 0.5) / 8.0 + SLOT[0]) / 2.0
+        out[m, 1] = ((i // 8 + 0.12 + 0.76 * t[m]) / 4.0 + SLOT[1]) / 2.0
+    return out
+
+
 def pack_base(src, name, tex, body_parts, head_part, out_path):
     j, b = read_glb(src)
-    slot = TEXTURES[tex][1]
+    table = REMAP.get(name)
+    slot = None if table else TEXTURES[tex][1]
     o = Out()
     by_name = {n.get("name"): i for i, n in enumerate(j["nodes"])}
     new_meshes = []
@@ -157,7 +218,9 @@ def pack_base(src, name, tex, body_parts, head_part, out_path):
         attrs = {}
         attrs["POSITION"] = o.add(arrays["POSITION"], "VEC3", 5126, 34962, True)
         attrs["NORMAL"] = o.add(arrays["NORMAL"], "VEC3", 5126, 34962)
-        attrs["TEXCOORD_0"] = o.add(slot_uv(arrays["TEXCOORD_0"], slot), "VEC2", 5126, 34962)
+        uv0 = remap_uv(arrays["TEXCOORD_0"], table, name) if table else slot_uv(arrays["TEXCOORD_0"], slot)
+        attrs["TEXCOORD_0"] = o.add(uv0, "VEC2", 5126, 34962)
+        attrs["TEXCOORD_1"] = o.add(box_uv(arrays["POSITION"], arrays["NORMAL"]), "VEC2", 5126, 34962)
         if "JOINTS_0" in arrays:
             attrs["JOINTS_0"] = o.add(arrays["JOINTS_0"], "VEC4", 5123, 34962)
             attrs["WEIGHTS_0"] = o.add(arrays["WEIGHTS_0"], "VEC4", 5126, 34962)
@@ -179,7 +242,7 @@ def pack_base(src, name, tex, body_parts, head_part, out_path):
 
     # Rigid gear (children of bone nodes): one mesh each, UVs moved to the slot.
     for i, n in enumerate(j["nodes"]):
-        if "mesh" in n and "skin" not in n:
+        if "mesh" in n and "skin" not in n and not table:
             arrays, idx = prim_arrays(n["mesh"])
             mesh_map[i] = emit(arrays, idx, n["name"])
 
@@ -194,8 +257,10 @@ def pack_base(src, name, tex, body_parts, head_part, out_path):
                 else:
                     n["mesh"] = body if n["name"] == body_parts[0] else head
                     n["name"] = "Body" if n["name"] == body_parts[0] else "Head"
-            else:
+            elif i in mesh_map:
                 n["mesh"] = mesh_map[i]
+            else:
+                n.pop("mesh")  # a remapped base carries no KayKit gear
         nodes.append(n)
     # The emptied part nodes stay as empty children of Rig, so node indices (skin joints, scene) stay valid.
     skins = []
@@ -222,7 +287,8 @@ def pack_gear(src, out_path):
         idx = acc(j, b, p["indices"])[0].reshape(-1, 1)
         attrs = {"POSITION": o.add(a["POSITION"], "VEC3", 5126, 34962, True),
                  "NORMAL": o.add(a["NORMAL"], "VEC3", 5126, 34962),
-                 "TEXCOORD_0": o.add(slot_uv(a["TEXCOORD_0"], TEXTURES[tex][1]), "VEC2", 5126, 34962)}
+                 "TEXCOORD_0": o.add(slot_uv(a["TEXCOORD_0"], TEXTURES[tex][1]), "VEC2", 5126, 34962),
+                 "TEXCOORD_1": o.add(box_uv(a["POSITION"], a["NORMAL"]), "VEC2", 5126, 34962)}
         ii = o.add(idx, "SCALAR", 5125 if idx.max() > 65535 else 5123, 34963)
         meshes.append({"name": name, "primitives": [{"attributes": attrs, "indices": ii, "material": 0}]})
         nodes.append({"name": name, "mesh": len(meshes) - 1})
@@ -302,27 +368,38 @@ def classify(name, im):
             lum = float(m @ np.array([0.2126, 0.7152, 0.0722]))
             hue = np.degrees(np.arctan2(np.sqrt(3) * (m[1] - m[2]), 2 * m[0] - m[1] - m[2])) % 360
             if name == "skeleton":
-                k = CLASS_KEEP  # bone, cloth and gear all keep their colour until the skeletons get masks (R4)
+                k = CLASS_KEEP
             elif sat < 0.25 and lum > 0.1:
                 k = CLASS_METAL
             elif sat > 0.6 and (hue < 8 or hue > 340):  # red only: brown leather (hue 14-18) keeps its colour
                 k = CLASS_CLOTH
             else:
                 k = CLASS_KEEP
-            out[r, c] = CLASS_OVERRIDES.get((name, c, r), k)
+            by_hand = SWATCH_CLASS.get(name, {}).get((c, r))
+            out[r, c] = CLASS_CODES[by_hand] if by_hand else k
     return out
 
 
 def pack_atlas(src, out_path, slot_px):
     atlas = Image.new("RGBA", (slot_px * 2, slot_px * 2), (0, 0, 0, 255))
     for name, (path, (cx, cy)) in TEXTURES.items():
+        if name == "ashgrave":
+            # Ashgrave's own sheet comes with its classes in the alpha (tools/make_gear.py).
+            own = Path(out_path).parent / path
+            if not own.is_file():
+                raise SystemExit("%s is missing: run tools/make_gear.py first" % own)
+            im = Image.open(own).convert("RGBA")
+            if im.size != (slot_px, slot_px):
+                im = im.resize((slot_px, slot_px), Image.NEAREST)
+            atlas.paste(im, (cx * slot_px, cy * slot_px))
+            continue
         full = Image.open(Path(src) / path).convert("RGBA")
         im = full.resize((slot_px, slot_px), Image.LANCZOS)
         cls = classify(name, full)
         alpha = np.kron(cls, np.ones((slot_px // 4, slot_px // 8), np.uint8))
         im.putalpha(Image.fromarray(alpha))
         atlas.paste(im, (cx * slot_px, cy * slot_px))
-        print("  %-10s classes (rows of 8 swatches; 60 face 120 cloth 190 keep 255 metal): %s" % (name, " | ".join(" ".join("%3d" % v for v in row) for row in cls)))
+        print("  %-10s classes (rows of 8 swatches; %s): %s" % (name, " ".join("%d %s" % (v, k) for k, v in CLASS_CODES.items()), " | ".join(" ".join("%3d" % v for v in row) for row in cls)))
     atlas.save(out_path, optimize=True)
 
 
@@ -331,7 +408,7 @@ def main() -> int:
     ap.add_argument("--src", default="/home/claude/assets_src/kaykit")
     ap.add_argument("--out", default=str(ROOT / "assets_src" / "rig"))
     ap.add_argument("--slot", type=int, default=128, help="pixels per character texture in the atlas (128: the whole atlas is 256 px, 0.26 MB, the plan's budget)")
-    ap.add_argument("--bases", default="knight,skeleton_warrior")
+    ap.add_argument("--bases", default="knight,skeleton_warrior,rogue,barbarian,mage")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

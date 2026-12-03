@@ -56,7 +56,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--godot", default=os.environ.get("GODOT", DEFAULT_GODOT))
     args = ap.parse_args()
-    sources = sorted(p for p in SRC.rglob("*") if p.is_file() and p.suffix.lower() in RAW) if SRC.is_dir() else []
+    # A folder whose name starts with _ holds working files and raw packs, never sources (assets_src/_packs, rig/_work).
+    sources = sorted(p for p in SRC.rglob("*") if p.is_file() and p.suffix.lower() in RAW
+                     and not any(part.startswith("_") for part in p.relative_to(SRC).parts[:-1])) if SRC.is_dir() else []
     if not sources:
         print("no sources in assets_src/; nothing to import")
         return 0

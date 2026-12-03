@@ -980,13 +980,11 @@ func _ar_manual(lane: Dictionary) -> void:
 
 
 func _ar_foe(pos: Vector3) -> Dictionary:
-	var v := PlaceholderVisual.new()
-	ow.add_child(v)
 	var wild := "thrall"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--g3foe="):  # debug (lane B1): which land foe the --g3duel fight is against
 			wild = a.trim_prefix("--g3foe=")
-	v.configure(EnemyDef.make_wild(wild).look)
+	var v := FighterVisual.add_foe(ow, wild, EnemyDef.make_wild(wild).look)
 	pos.y = Land.walk_height(pos.x, pos.z)
 	v.position = pos
 	return {"id": "agreal_foe", "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),

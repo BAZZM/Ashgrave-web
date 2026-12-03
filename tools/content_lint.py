@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig"]
+RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
+RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 bad = []
@@ -168,7 +170,7 @@ def main():
 
     all_quests = {}
     lore = set()
-    for name in FILES[5:]:
+    for name in FILES[5:9]:
         for qid in d[name]["quests"]:
             if qid in all_quests:
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
@@ -178,7 +180,7 @@ def main():
     for qid in quests["main"]:
         if qid not in all_quests:
             err("quests: main has %s, which is not a quest" % qid)
-    for name in FILES[5:]:
+    for name in FILES[5:9]:
         for qid, q in d[name]["quests"].items():
             at = "%s: %s" % (name, qid)
             if q.get("giver") not in npcs:
@@ -216,7 +218,65 @@ def main():
             for lid in rw.get("lore", []):
                 if lid not in lore:
                     err("%s: reward lore %s is in no lore table" % (at, lid))
+    rig(d["rig"], items, foes)
     return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
+
+
+def rig(r, items, foes):
+    """rig.json: who wears what on the rigged figures (docs/CONTENT_DATA.md). Every item, foe and villager has an entry,
+    and every piece named is one tools/make_gear.py writes."""
+    import re
+    src = (Path(__file__).resolve().parent / "make_gear.py").read_text()
+    pieces = set(re.findall(r'^    "(\w+)": \(', src, re.M))
+    for stem in re.findall(r'\*\*\{"(\w+)%d" % i:', src):
+        pieces |= {"%s%d" % (stem, i) for i in range(3)}
+
+    def part(p, where):
+        if not (isinstance(p, list) and len(p) in (2, 3) and p[0] in pieces and p[1] in RIG_SLOTS and (len(p) == 2 or isinstance(p[2], (int, float)))):
+            err("rig: %s: %r is not [piece of make_gear.py, slot, optional scale]" % (where, p))
+
+    h = r["hero"]
+    if h["body"].get("base") not in r["bases"]:
+        err("rig: hero.body.base is not one of bases")
+    for iid in items["weapons"]:
+        stem = h["weapons"].get(iid)
+        if stem is None or any("%s%d" % (stem, i) not in pieces for i in range(items["upgrade_max"] + 1)):
+            err("rig: hero.weapons has no piece at every upgrade level for %s" % iid)
+    for iid, row in items["armour"].items():
+        table = {"helm": "helms", "shield": "shields", "armour": "armour"}.get(row["slot"])
+        if table is None:
+            continue
+        got = h[table].get(iid)
+        if got is None:
+            err("rig: hero.%s has no entry for %s" % (table, iid))
+        elif table == "armour":
+            for k in ("mantle", "cloak"):
+                if got.get(k) not in pieces:
+                    err("rig: hero.armour.%s.%s is not a piece" % (iid, k))
+        elif got not in pieces:
+            err("rig: hero.%s.%s: %s is not a piece" % (table, iid, got))
+    for iid in items["ranged"]:
+        part(h["ranged"].get(iid), "hero.ranged." + iid)
+    for k in ("back_blade", "spell", "coal"):
+        part(h.get(k), "hero." + k)
+    want = list(foes["wild"]) + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    for key in want:
+        if key not in r["figures"]:
+            err("rig: figures has no row for %s" % key)
+    for key, row in r["figures"].items():
+        if key not in want:
+            err("rig: figures.%s is nobody in the game" % key)
+        if row.get("base") not in r["bases"]:
+            err("rig: figures.%s: base %r is not one of bases" % (key, row.get("base")))
+        for k in ("head", "bulk", "tall", "hunch", "arm", "clash"):
+            if not isinstance(row.get(k), (int, float)):
+                err("rig: figures.%s has no number %s" % (key, k))
+        if row.get("fire", "eye") not in ("eye", "accent", "none"):
+            err("rig: figures.%s: fire is eye, accent or none" % key)
+        for p in row.get("parts", []):
+            part(p, "figures." + key)
+        if key.startswith("npc_") and any(p[1] == "weapon" and p[0] not in ("WalkStaff", "Hammer", "Rod") for p in row.get("parts", [])):
+            err("rig: figures.%s carries a weapon; the people of the vale carry tools only" % key)
 
 
 def report(*counts):

@@ -58,12 +58,10 @@ func _build_tower() -> void:
 
 func _spawn_walkers() -> void:
 	for i in WALK_LOOPS.size():
-		var wv := PlaceholderVisual.new()
-		ow.add_child(wv)
 		var look: Dictionary = NPC_LOOKS.villager.duplicate()
 		look.body = [Color(0.5, 0.42, 0.34), Color(0.36, 0.4, 0.5), Color(0.45, 0.5, 0.36)][i]
 		look = Look.npc(look, "villager", i)
-		wv.configure(look)
+		var wv := FighterVisual.add_foe(ow, "npc_villager%d" % i, look)
 		var start: Vector2 = WALK_LOOPS[i][0]
 		ow._walkers.append({"id": "villager", "type": "npc", "pos": Vector3(start.x, Land.walk_height(start.x, start.y), start.y), "label": "Villager",
 			"height": 2.2, "node": wv, "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
@@ -101,9 +99,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 				"store": {"style": "duelist", "scale": 1.0, "body": Color(0.5, 0.42, 0.3), "accent": Color(0.3, 0.6, 0.3)},
 				"task": {"style": "sentinel", "scale": 1.05, "body": Color(0.3, 0.3, 0.36), "accent": Color(0.8, 0.25, 0.2)},
 			} [pl.type]
-			var v := PlaceholderVisual.new()
-			n.add_child(v)
-			v.configure(look)
+			var v := FighterVisual.add_foe(n, "npc_" + String(pl.type), look)
 			v.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
 			var stall := BoxMesh.new()
 			stall.size = Vector3(2.6, 1.0, 0.9)
@@ -153,9 +149,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		"tower":
 			e.height = 4.0
 		"npc":
-			var nv := PlaceholderVisual.new()
-			n.add_child(nv)
-			nv.configure(Look.npc(NPC_LOOKS[pl.id], pl.id))
+			var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
 			nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
 		"spot":
 			match pl.id:
@@ -195,7 +189,7 @@ func _fire_light(n: Node3D) -> void:
 
 func _tick_walkers(delta: float) -> void:
 	for w in ow._walkers:
-		var v: PlaceholderVisual = w.node
+		var v: FighterVisual = w.node
 		if float(w.pause) > 0.0 or ow.hud.screen == "talk":
 			w.pause = float(w.pause) - delta
 			v.set_walk(0.0)

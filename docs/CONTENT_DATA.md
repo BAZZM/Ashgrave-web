@@ -17,6 +17,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
+| `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
 
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
 caller changed. What `Content` returns is read-only all the way down, as the constants were.
@@ -68,6 +69,24 @@ element, else `runes.rune_color`; power `rune_power + rune_power_per_upgrade * l
 in `slots` order: what wearing anything in that slot shows (`hero_look.slots`), then the item's own row in
 `hero_look.items` (`body`, `accent`, and `over` keys; `"@ember"` is that element's colour).
 
+## The rigged figures (`rig.json`, lane I1)
+
+Read only when the proof is on (`--rig` with `--look=a`, or `?rig=1&look=a`, on a `--rig` pack); the release pack
+does not hold the file, and `FighterVisual.proof()` is false without it.
+
+A figure's row: `base` (one of `bases`), `own_head` (false hides the kit head under a closed helm), `head`, `bulk`,
+`tall` (scales against the kit body), `hunch` (degrees), `arm` (reach, for the trail), `clash` (the hit sound's
+weight), `rust` (0 to 1, how far plate goes to rust), `fire` (`eye`, `accent` or `none`: where the figure's one
+warm light sits) with `fire_k`, `face` and `skin` (colours), and `parts`: a list of
+`[piece, slot]` or `[piece, slot, scale]`. A piece is a mesh name of `tools/make_gear.py`; a slot is one of
+`weapon`, `offhand`, `shield`, `helm`, `mantle`, `back`, `cloak`, `coal`, `belt`, `focus` (`rig_looks.gd`
+`CINDER_AT` says which bone and where). The hero's tables map an item id to a piece: `weapons` to a stem that
+exists at every upgrade level (`Brand` is `Brand0`, `Brand1`, `Brand2`), `helms` and `shields` to a piece,
+`armour` to a `mantle` and a `cloak`, `ranged` and `spell` to a part.
+
+A new item needs its row here or the lint fails; a new foe likewise. A piece that does not exist yet is added to
+`tools/make_gear.py` and the assets rebuilt (docs/CHAR_PROOF.md section 5).
+
 ## Not moved, and why
 
 - **Tower themes and layouts** (`tiers.gd`, `world.gd`): themes have number keys and belong with the layouts,
@@ -82,7 +101,9 @@ in `slots` order: what wearing anything in that slot shows (`hero_look.slots`), 
 ## Checking a change
 
 - `python3 tools/content_lint.py`: every file parses; ids point at things that exist (recipe inputs and
-  outputs, drops, quest givers and requirements, hero-look rows, archetype numbers); attacks are well formed.
+  outputs, drops, quest givers and requirements, hero-look rows, archetype numbers); attacks are well formed;
+  `rig.json` has a row for every item, foe and villager, names only pieces `tools/make_gear.py` writes, and gives
+  no villager a weapon.
 - `node tools/check.js pin-content`: fails on any change to what the game reads. A change that is meant (a new
   item, a retuned foe) updates the pin in the same commit (`PIN_UPDATE=1`), as `PERF_BUDGET.md` says.
 - A file that is missing or not valid JSON logs `Content: cannot read ...` as a script error, which `smoke.js`

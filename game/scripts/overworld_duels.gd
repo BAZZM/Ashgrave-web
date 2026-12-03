@@ -102,8 +102,8 @@ func _pvp_done(won: bool, d: Duel) -> void:
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	var e: Dictionary = ow._remote.get(d.pvp.id, {})
 	if not e.is_empty() and is_instance_valid(e.node):
-		(e.node as PlaceholderVisual).play(&"idle")
-		(e.node as PlaceholderVisual).rotation = Vector3.ZERO
+		(e.node as FighterVisual).play(&"idle")
+		(e.node as FighterVisual).rotation = Vector3.ZERO
 	if won or not d.pvp.zone:
 		ow.hero_pos = ow.hero.global_position
 	else:
@@ -212,7 +212,7 @@ func _start_pvp(id: String, who: String, card: Dictionary, i_go_first: bool, zon
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var e: Dictionary = ow._remote[id]
-	(e.node as PlaceholderVisual).set_walk(0.0)
+	(e.node as FighterVisual).set_walk(0.0)
 	ow.duel = Duel.new()
 	ow.duel.host = ow
 	ow.duel.player = ow.hero

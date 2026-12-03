@@ -431,17 +431,13 @@ func _spawn_entities() -> void:
 				if Run.is_slain(e.id):
 					continue
 				var def := EnemyDef.make_encounter(e.kind, tier, int(Run.data.loop))
-				var v := PlaceholderVisual.new()
-				add_child(v)
-				v.configure(def.look)
+				var v := FighterVisual.add_foe(self, FighterVisual.tower_key(e.kind, tier), def.look)
 				v.rotation.y = PI
 				node = v
 				e.label = def.display_name
 				e.height = 2.1 * float(def.look.scale)
 			"smith":
-				var s := PlaceholderVisual.new()
-				add_child(s)
-				s.configure({"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)})
+				var s := FighterVisual.add_foe(self, "npc_smith", {"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)})
 				s.rotation.y = PI * 0.5 * Tiers.mirror(tier)
 				node = s
 				e.label = "The Smith"
@@ -532,7 +528,7 @@ func _walkable(p: Vector3) -> bool:
 ## anything else of the hero's) across: used when the quality changes and around duels (duels stay on PlaceholderVisual until
 ## stage R3). Frees the old one at once, or at the end of the frame when a duel that is ending may still read it.
 func hero_swap(rig: bool, deferred := false) -> void:
-	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()):
+	if hero == null or (hero is PlaceholderVisual) != rig or (rig and not FighterVisual.rig_wanted()) or (not rig and FighterVisual.proof()):
 		return  # already the kind asked for (or the rig is not wanted)
 	var old := hero
 	var nh: FighterVisual = FighterVisual.make_hero() if rig else PlaceholderVisual.new()
