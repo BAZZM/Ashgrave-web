@@ -106,7 +106,7 @@ function dlmallocStateAddr() {
 // ---------------------------------------------------------------- init script (runs in the page before anything else)
 
 function instrument(gmAddr) {
-  const A = window.__audit = { frames: [], all: [], grows: [], log: [], wasm: [], audio: { bytes: 0, n: 0, buffers: [] }, fr: { n: 0, sum: 0, max: 0, bins: {} }, dur: { n: 0, sum: 0, max: 0, bins: {} } };
+  const A = window.__audit = { frames: [], all: [], grows: [], log: [], wasm: [], audio: { bytes: 0, n: 0, buffers: [], refs: [] }, fr: { n: 0, sum: 0, max: 0, bins: {} }, dur: { n: 0, sum: 0, max: 0, bins: {} } };
   const now = () => performance.now();
   // ---- console: every line with the page clock
   for (const k of ['log', 'info', 'warn', 'error']) {
@@ -139,11 +139,11 @@ function instrument(gmAddr) {
       const dec = B.decodeAudioData;
       B.decodeAudioData = function () {
         const r = dec.apply(this, arguments);
-        if (r && r.then) r.then((b) => { A.audio.n++; const by = b.length * b.numberOfChannels * 4; A.audio.bytes += by; A.audio.buffers.push([b.duration, b.numberOfChannels, b.sampleRate, by]); }).catch(() => {});
+        if (r && r.then) r.then((b) => { A.audio.n++; const by = b.length * b.numberOfChannels * 4; A.audio.bytes += by; A.audio.buffers.push([b.duration, b.numberOfChannels, b.sampleRate, by]); A.audio.refs.push([new WeakRef(b), by, b.duration, b.sampleRate]); }).catch(() => {});
         return r;
       };
       const cb = B.createBuffer;
-      B.createBuffer = function (ch, len) { const b = cb.apply(this, arguments); A.audio.n++; A.audio.bytes += ch * len * 4; A.audio.buffers.push([len / (arguments[2] || 44100), ch, arguments[2], ch * len * 4]); return b; };
+      B.createBuffer = function (ch, len) { const b = cb.apply(this, arguments); A.audio.n++; A.audio.bytes += ch * len * 4; A.audio.buffers.push([len / (arguments[2] || 44100), ch, arguments[2], ch * len * 4]); A.audio.refs.push([new WeakRef(b), ch * len * 4, len / (arguments[2] || 44100), arguments[2]]); return b; };
     }
   } catch (e) { /* ignore */ }
   // ---- WebGL2
@@ -329,7 +329,10 @@ function instrument(gmAddr) {
     return 'other';
   };
   A.read = function () {
-    const out = { heap: mem ? mem.buffer.byteLength : null, gl: {}, audio: { bytes: A.audio.bytes, n: A.audio.n } };
+    try { if (window.gc) { window.gc(); window.gc(); } } catch (e) { /* ignore */ }
+    let liveBy = 0, liveN = 0; const live = [];
+    for (const r of A.audio.refs) { if (r[0].deref()) { liveBy += r[1]; liveN++; live.push([+r[2].toFixed(2), r[3], r[1]]); } }
+    const out = { heap: mem ? mem.buffer.byteLength : null, gl: {}, audio: { bytes: A.audio.bytes, n: A.audio.n, live_bytes: liveBy, live_n: liveN, live } };
     out.malloc = window.__agm();
     const cls = {};
     let nb = 0;
@@ -344,7 +347,7 @@ function instrument(gmAddr) {
       tops.push([by, t.target, t.fmt, t.w, t.h]);
     }
     tops.sort((x, y) => y[0] - x[0]);
-    out.gl.textures = texTotal; out.gl.texture_count = ntex; out.gl.top_textures = tops.slice(0, 14);
+    out.gl.textures = texTotal; out.gl.texture_count = ntex; out.gl.top_textures = tops.slice(0, 30);
     let rb = 0; for (const r of G.rbo.values()) rb += r.size;
     out.gl.renderbuffers = rb;
     out.gl.programs = G.progs.size; out.gl.links = G.links; out.gl.linkMs = G.linkMs; out.gl.compileMs = G.compileMs; out.gl.paramMs = G.paramMs; out.gl.shaders = G.shaders;

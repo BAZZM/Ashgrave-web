@@ -338,20 +338,47 @@ func _track() -> void:
 	_last_foes = f
 
 
+var _t_proc0 := 0
+var _t_pre := 0
+var _t_post := 0
+var _hooked := false
+
+
+func _hook() -> void:
+	_hooked = true
+	RenderingServer.frame_pre_draw.connect(_on_pre)
+	RenderingServer.frame_post_draw.connect(_on_post)
+
+
+func _on_pre() -> void:
+	_t_pre = Time.get_ticks_usec()
+
+
+func _on_post() -> void:
+	_t_post = Time.get_ticks_usec()
+
+
+## Per frame: `script` = from the start of this node's _process (it runs before the scene's) to the engine's frame_pre_draw: every
+## _process of the scene, deferred calls and the free queue; `draw` = frame_pre_draw to frame_post_draw: the engine's drawing and
+## its GL calls (a blocking shader link lands here). A frame is reported when its script part was 6 ms or more.
 func _process(_d: float) -> void:
 	if mode != "stutter":
 		return
+	if not _hooked:
+		_hook()
 	var now := Time.get_ticks_usec()
 	if _real_last > 0:
 		var dt := float(now - _real_last) / 1000000.0
-		_real_avg = lerpf(_real_avg, clampf(dt, 0.004, 1.0), 0.15)
+		_real_avg = lerpf(_real_avg, clampf(dt, 0.004, 2.0), 0.5)
 		_track()
-		var proc := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-		if proc >= 8.0:
-			print("AUDIT slow proc=%.1f phys=%.1f real=%.1f ev=%s %s" % [proc, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, dt * 1000.0, _ev_name, _delta_info])
+		var script_ms := float(_t_pre - _t_proc0) / 1000.0
+		var draw_ms := float(_t_post - _t_pre) / 1000.0
+		if script_ms >= 6.0 and _t_pre > _t_proc0:
+			print("AUDIT slow script=%.1f draw=%.1f real=%.1f ev=%s %s" % [script_ms, draw_ms, dt * 1000.0, _ev_name, _delta_info])
 	_real_last = now
+	_t_proc0 = now
 	if _pace_on:
-		Engine.time_scale = clampf((1.0 / 60.0) / _real_avg, 0.02, 1.0)
+		Engine.time_scale = clampf((1.0 / 60.0) / _real_avg, 0.004, 1.0)
 
 
 func _ev(name: String) -> void:
@@ -365,7 +392,12 @@ func _stutter() -> void:
 		print("AUDIT fail no land")
 		return
 	Run.data.visited = ["camp_fire", "scar_anvil", "shrine", "altar", "circle", "watch", "tower"]
+	Run.data.tutorial_done = true
+	Run.data.skills_seeded = true
+	_land().begin()
 	await _sleep_real(3.0)
+	var ow0 := _land()
+	print("AUDIT state started=%s screen='%s' leaving=%s bot='%s' pos=%s" % [ow0.started, ow0.hud.screen, ow0._leaving, ow0._bot, ow0.hero_pos])
 	match scen:
 		"run":
 			await _scen_run()
@@ -400,6 +432,8 @@ func _go(pts: Array, mag: float, max_s: float) -> void:
 			var r := Vector3(cos(ow.cam_yaw), 0, -sin(ow.cam_yaw))
 			ow.stick = Vector2(d.dot(r), -d.dot(f)) * mag
 			frames += 1
+			if frames % 180 == 1:
+				print("AUDIT pos %s stick=%s to=%.1f speed_chunks=%d" % [ow.hero_pos, ow.stick, to.length(), ow._chunks.size()])
 			await get_tree().process_frame
 	var ow2 := _land()
 	if ow2 != null:
@@ -412,7 +446,7 @@ func _scen_run() -> void:
 	_ev("idle")
 	await _sleep_real(10.0)
 	_ev("walk")
-	await _go([Vector3(0, 0, -14)], 0.5, 15.0)
+	await _go([Vector3(0, 0, -14)], 0.75, 20.0)
 	_ev("run")
 	await _go([Vector3(0, 0, -60)], 0.85, 12.0)
 	_ev("sprint")

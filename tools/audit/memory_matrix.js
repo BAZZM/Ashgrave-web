@@ -45,7 +45,7 @@ async function one(sitesDir, name, quality, win) {
   const w = WINDOWS[win];
   const r = await runPage({
     site: path.join(sitesDir, c.site), args: c.args, viewport: w.vp, dpr: w.dpr, quality,
-    until: (lines) => lines.some((l) => c.ready.test(l)), settleS: c.settle || 5, maxSeconds: 300, init: c.seed,
+    until: (lines) => lines.some((l) => c.ready.test(l)), settleS: c.settle || 5, maxSeconds: 600, init: c.seed,
   });
   const rows = r.rows.slice(-3);
   const m = (k) => (rows.length ? median(rows.map((x) => x[k])) : null);
@@ -64,7 +64,7 @@ async function one(sitesDir, name, quality, win) {
     gl_tex_calls: g.textures, gl_tex_count: g.texture_count, gl_renderbuf: g.renderbuffers,
     gl_vertex_static: bufs.vertex_static || 0, gl_vertex_dynamic: bufs.vertex_dynamic || 0, gl_index: bufs.index || 0, gl_uniform: bufs.uniform || 0, gl_other_buf: bufs.other || 0, gl_buf_count: g.buffer_count,
     programs: g.programs, link_wait_ms: Math.round(g.paramMs || 0),
-    audio_bytes: rd.audio && rd.audio.bytes, js_heap: rd.js && rd.js[0], canvas: rd.canvas && rd.canvas.join('x'), dpr_seen: rd.dpr,
+    audio_bytes: rd.audio && rd.audio.bytes, audio_live_bytes: rd.audio && rd.audio.live_bytes, audio_live_n: rd.audio && rd.audio.live_n, audio_created_n: rd.audio && rd.audio.n, js_heap: rd.js && rd.js[0], canvas: rd.canvas && rd.canvas.join('x'), dpr_seen: rd.dpr,
     pss_renderer: r.pss.renderer, pss_gpu: r.pss['gpu-process'], pss_browser: r.pss.browser, pss_utility: r.pss.utility,
     shadow_draw_on: sh && Number(sh[1]), shadow_draw_off: sh && Number(sh[2]), shadow_obj_on: sh && Number(sh[3]), shadow_obj_off: sh && Number(sh[4]), shadow_prim_on: sh && Number(sh[5]), shadow_prim_off: sh && Number(sh[6]),
     census_nodes: cs && Number(cs[1]), meshinst: cs && Number(cs[2]), multimesh: cs && Number(cs[3]), mm_instances: cs && Number(cs[4]), unique_meshes: cs && Number(cs[5]),
