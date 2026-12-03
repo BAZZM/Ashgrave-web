@@ -1,0 +1,33 @@
+group,name,files,raw_bytes,gzip6_bytes,gzip9_bytes,brotli5_bytes,brotli11_bytes
+download,"index.html",1,11624,4765,4764,4406,3925
+download,"index.js",1,317142,80759,80554,76099,68663
+download,"index.png",1,21443,19474,19459,19636,19366
+download,"part0.wasm",1,15728640,3456719,3445463,2780467,2306257
+download,"part1.wasm",1,15728640,2756557,2745144,1978011,1656284
+download,"part2.wasm",1,12241910,3301081,3292075,2828081,2438363
+download,"index.audio.worklet.js",1,7298,2202,2195,2103,1820
+download,"index.audio.position.worklet.js",1,3149,1243,1236,1163,936
+download,"game_23d1a2c7cf.wasm",1,3860474,3314195,3313892,3313357,3289317
+download,"engine as one stream (part0+1+2)",1,43699190,9512130,9481133,7543557,6294625
+download,"TOTAL fetched (parts as served)",9,47920320,12936995,12904782,11003323,9784931
+pack,"textures (imported .ctex)",5,2884012,2884347,2884347,2883916,2883882
+pack,"scripts (.gd source)",49,739511,244071,243884,236211,214931
+pack,"audio",9,192830,180539,180539,179381,177740
+pack,"font",1,16054,16039,16039,15863,15821
+pack,"project and engine caches",4,9424,5024,5014,4797,4717
+pack,"import remaps",16,6439,4060,4060,3618,3600
+pack,"scenes (packed .scn)",5,3723,1811,1811,1664,1551
+pack,"scenes (remap / text)",5,507,557,557,449,488
+pack,"header, directory, 16-byte alignment",0,7974,,,,
+pack_file,".godot/imported/assettest_test_albedo.png-cff343faeec44b73fbeda44c8f8a115f.ctex",1,554,446,,,
+pack_file,".godot/imported/ripple.png-5169d68e1d5a36e31fe7f89043f97e36.ctex",1,122238,121879,,,
+pack_file,".godot/imported/terrain_a.png-e4ee665bbbe91e2b8a66fe6521e3adb9.ctex",1,1333486,1333881,,,
+pack_file,".godot/imported/terrain_b.png-fe2c18e8de04e1649ba2eca75d5c16c7.ctex",1,1173504,1173843,,,
+pack_file,".godot/imported/trees.png-3dd765a2ac9ca4603315e66e652a25e1.ctex",1,254230,254298,,,
+pack_file,"scripts/overworld_bot.gd",1,80013,23239,,,
+pack_file,"scripts/world_hud.gd",1,49210,14701,,,
+pack_file,"scripts/tex_kit.gd",1,39110,11620,,,
+pack_file,"scripts/perf.gd",1,37784,13036,,,
+pack_file,"scripts/world.gd",1,31366,10761,,,
+pack_file,"scripts/overworld_terrain.gd",1,28716,9451,,,
+pack,"whole pack as one stream",94,3860474,3314195,3313892,3313357,3289317
