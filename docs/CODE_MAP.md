@@ -66,12 +66,13 @@ Their logic now lives in part scripts:
 | `world_hud.gd` | HUD for both the land and the tower: stick, prompts, labels, and the bag, shop, skills, quests, map, players and craft screens. Unsplit and touched by most tracks. | Shared |
 | `tiers.gd` | Tower tier layouts, themes and entities as data. | World |
 | `land.gd` | The land as data and functions: biomes, river, lake, roads, heights, colours, places, foes. | World (heights/colours: Smoothness, Visual) |
-| `quests.gd` | Quest steps, NPC talk, kill/reach hooks. | World |
+| `content.gd` | Reads the content data files (`game/data/*.json`: items, crafting, skills, foes, quests) once each and hands them out read-only. See `docs/CONTENT_DATA.md`. | Shared |
+| `quests.gd` | Quest steps, NPC talk, kill/reach hooks. Runs the quests of `game/data/quests_*.json`. | World |
 | `story.gd` | Inscriptions, enemy barks, heir letters. | World |
 | `run.gd` | The save and character progress (`Run`): stats, skills, items, rewards. Save format only grows. | Shared |
-| `items.gd` | Item tables and hero look from gear. | Battle (weapons), World |
-| `craft.gd` | Skills, XP curve, recipes. | World |
-| `enemy_def.gd`, `attack_def.gd` | Enemy and attack definitions (combos, timings, damage). | Battle |
+| `items.gd` | Items and the hero's look from gear, read from `game/data/items.json`. | Battle (weapons), World |
+| `craft.gd` | Skills, XP curve, recipes, read from `game/data/skills.json` and `crafting.json`. | World |
+| `enemy_def.gd`, `attack_def.gd` | Builds enemies and their attacks (combos, timings, damage) from `game/data/foes.json`. | Battle |
 | `placeholder_visual.gd`, `fighter_visual.gd`, `anim_pack_visual.gd` | Character models built in code and their animation; `FighterVisual` is the interface the duel uses. | Smoothness (mesh count), Battle (animation feel) |
 | `mesh_kit.gd` | Static mesh builders (lathe, tube, horn, blades). | Shared |
 | `online.gd` | Autoload: relay connections, presence, direct messages. Message format must stay compatible. | Battle (PvP), Smoothness |

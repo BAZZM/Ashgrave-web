@@ -1,6 +1,6 @@
 # Ashgrave Act 2, part one: The Drowned Crown
 
-This is the text of part one exactly as built (`game/scripts/quest_data_act2.gd`, merged by `quests.gd`). It
+This is the text of part one exactly as built (`game/data/quests_act2.json` since lane E1; before that `game/scripts/quest_data_act2.gd`; merged by `quests.gd`). It
 follows `docs/story/ACT1.md` in layout and `docs/STORY_BIBLE.md` section 9 in schema. Every block is valid
 JSON. It was written from the editor's review (`docs/story/REVIEW_S3.md`); where the bible and the review
 disagree the bible wins, and the cases are in `OWNER_QUESTIONS.md`.

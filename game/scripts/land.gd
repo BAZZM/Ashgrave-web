@@ -45,18 +45,8 @@ const BIOMES := {
 const ROAD_COLOR := Color("#8A7552")
 const SHORE_COLOR := Color("#5A5238")
 
-const FOES := {
-	"thrall": {"name": "Field Thrall", "arche": 1, "hp": 0.36, "dmg": 0.7, "level": 2, "style": "knight", "scale": 1.1, "body": Color(0.5, 0.48, 0.4), "accent": Color(0.7, 0.6, 0.2), "drop": "bone"},
-	"bandit": {"name": "Greywood Bandit", "arche": 2, "hp": 0.5, "dmg": 0.85, "level": 8, "style": "duelist", "scale": 1.15, "body": Color(0.3, 0.36, 0.26), "accent": Color(0.5, 0.75, 0.3), "drop": "hide"},
-	"wight": {"name": "Bog Wight", "arche": 4, "hp": 0.5, "dmg": 1.0, "level": 16, "style": "sentinel", "scale": 1.2, "body": Color(0.22, 0.32, 0.3), "accent": Color(0.4, 0.9, 0.7), "drop": "bone"},
-	"brute": {"name": "Stone Brute", "arche": 3, "hp": 0.6, "dmg": 1.0, "level": 24, "style": "brute", "scale": 1.5, "body": Color(0.45, 0.42, 0.38), "accent": Color(0.8, 0.5, 0.2), "drop": "hide"},
-	"keeper": {"name": "Ruin Keeper", "arche": 4, "hp": 1.0, "dmg": 1.45, "level": 38, "style": "knight", "scale": 1.4, "body": Color("#A89F8A"), "accent": Color("#C9A24B"), "drop": "cinder"},
-
-	"poacher": {"name": "Greywood Poacher", "arche": 2, "hp": 0.4, "dmg": 0.85, "level": 12, "style": "duelist", "scale": 1.1, "body": Color(0.36, 0.3, 0.2), "accent": Color(0.6, 0.5, 0.2), "drop": "hide", "ranged": "archer"},
-	"hexer": {"name": "Mire Hexer", "arche": 4, "hp": 0.42, "dmg": 1.05, "level": 20, "style": "duelist", "scale": 1.15, "body": Color(0.28, 0.2, 0.34), "accent": Color(0.75, 0.4, 1.0), "drop": "bone", "ranged": "caster"},
-	"seer": {"name": "Ruin Seer", "arche": 4, "hp": 0.8, "dmg": 1.5, "level": 40, "style": "duelist", "scale": 1.3, "body": Color("#6A5A7A"), "accent": Color("#BF99FF"), "drop": "cinder", "ranged": "caster"},
-	"pyre": {"name": "Pyre Guard", "arche": 5, "hp": 0.75, "dmg": 1.6, "level": 46, "style": "boss", "scale": 1.3, "body": Color("#7A4030"), "accent": Color("#FF731A"), "drop": "cinder"},
-}
+## The land's foes are data: the "wild" table of game/data/foes.json (docs/CONTENT_DATA.md).
+static var FOES: Dictionary = Content.dict("foes", "wild")
 
 const NODES := {
 	"oak": {"skill": "woodcutting", "level": 1, "mat": "oak_log", "xp": 22, "charges": 4, "verb": "CHOP", "label": "Oak", "tool": "axe"},

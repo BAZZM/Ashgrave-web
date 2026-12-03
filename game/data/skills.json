@@ -1,0 +1,33 @@
+{
+ "skills": {
+  "blade": {"name": "Blade", "group": "Combat"},
+  "guard": {"name": "Guard", "group": "Combat"},
+  "archery": {"name": "Archery", "group": "Combat"},
+  "sorcery": {"name": "Sorcery", "group": "Combat"},
+  "vitality": {"name": "Vitality", "group": "Combat"},
+  "slaying": {"name": "Slaying", "group": "Combat"},
+  "mining": {"name": "Mining", "group": "Gathering"},
+  "woodcutting": {"name": "Woodcutting", "group": "Gathering"},
+  "fishing": {"name": "Fishing", "group": "Gathering"},
+  "foraging": {"name": "Foraging", "group": "Gathering"},
+  "smithing": {"name": "Smithing", "group": "Making"},
+  "cooking": {"name": "Cooking", "group": "Making"},
+  "alchemy": {"name": "Alchemy", "group": "Making"},
+  "fletching": {"name": "Fletching", "group": "Making"},
+  "agility": {"name": "Agility", "group": "Other"}
+ },
+ "combat": ["blade", "guard", "archery", "sorcery", "vitality"],
+ "max_level": 99,
+ "xp_curve": {"square": 40, "linear": 20},
+ "perks": {
+  "b1": {"tree": "Blade", "name": "Heavy Hand", "desc": "+10% cut damage", "needs": ""},
+  "b2": {"tree": "Blade", "name": "Opening", "desc": "Parried foes stay open longer", "needs": "b1"},
+  "b3": {"tree": "Blade", "name": "Bloodletting", "desc": "Combo enders heal 5 health", "needs": "b2"},
+  "g1": {"tree": "Guard", "name": "Bulwark", "desc": "+15 shield", "needs": ""},
+  "g2": {"tree": "Guard", "name": "Light Feet", "desc": "+1 dodge charge", "needs": "g1"},
+  "g3": {"tree": "Guard", "name": "Riposte", "desc": "Perfect parries land a free cut", "needs": "g2"},
+  "a1": {"tree": "Hunter and Arcane", "name": "Deep Quiver", "desc": "+1 sidearm shot each fight", "needs": ""},
+  "a2": {"tree": "Hunter and Arcane", "name": "Wellspring", "desc": "Mana fills 30% faster", "needs": "a1"},
+  "a3": {"tree": "Hunter and Arcane", "name": "Kindling", "desc": "Surge fills 25% faster", "needs": "a2"}
+ }
+}

@@ -1233,19 +1233,19 @@ func _qb_audit() -> void:
 					_qb_check_line(l, false, "%s reply" % id)
 					n += 1
 	for tbl in [Story.Act1, Story.Act2, Story.Side]:
-		for npc in tbl.IDLE:
-			for l in _qb_lines_of(tbl.IDLE[npc]):
+		for npc in tbl.idle:
+			for l in _qb_lines_of(tbl.idle[npc]):
 				_qb_check_line(l, false, "idle " + npc)
 				n += 1
-		for nm in tbl.BARKS:
-			for m in tbl.BARKS[nm]:
-				for l in _qb_lines_of(tbl.BARKS[nm][m]):
+		for nm in tbl.barks:
+			for m in tbl.barks[nm]:
+				for l in _qb_lines_of(tbl.barks[nm][m]):
 					if l.length() > 60:
 						_qb_text_fail("bark", l, nm)
 					n += 1
-		for lid in tbl.LORE:
-			if _qb_rows(tbl.LORE[lid].text, 17, jw) > 3:
-				_qb_text_fail("lore", tbl.LORE[lid].text, lid)
+		for lid in tbl.lore:
+			if _qb_rows(tbl.lore[lid].text, 17, jw) > 3:
+				_qb_text_fail("lore", tbl.lore[lid].text, lid)
 	print("TEXT audited %d lines" % n)
 
 

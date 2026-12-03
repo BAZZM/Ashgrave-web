@@ -1,0 +1,20 @@
+{
+ "npcs": {
+  "smith": "Brannoc the Smith",
+  "elder": "Elder Maren",
+  "alchemist": "Sister Wren",
+  "fisher": "Old Tam",
+  "ranger": "Warden Isolde",
+  "villager": "Villager",
+  "nan": "Nan Harrow",
+  "oswin": "Keeper Oswin"
+ },
+ "main": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter"],
+ "small_talk": [
+  "The tower was quieter when I was young. Or I was.",
+  "Tam at the lake says the pike are biting.",
+  "Brannoc will forge anything if you bring the ore.",
+  "Do not go into Mirefen without a flask or two.",
+  "They say the stones east of the bridge hum at night."
+ ]
+}
