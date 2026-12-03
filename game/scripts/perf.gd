@@ -126,6 +126,11 @@ func _ready() -> void:
 		if a == "--soak" or a.begins_with("--soak="):
 			add_child(load("res://scripts/soak_bot.gd").new())
 			break
+	# Behaviour pins (tools/check.js pin-content, pin-figures, pin-scenes), debug only.
+	for a in args:
+		if a.begins_with("--pin="):
+			add_child(load("res://scripts/pin_bot.gd").new())
+			break
 	if on:
 		_enable()
 	elif logging:
