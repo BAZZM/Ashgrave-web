@@ -13,6 +13,9 @@ where work is integrated, and that file says who owns which files.
 - `game/` — the game's source, laid out exactly as the engine sees `res://`.
   - `game/scripts/*.gd` — all gameplay code. Almost everything, including
     meshes and UI, is built in code here.
+  - `game/data/*.json` — content (items, crafting, skills, foes, quests),
+    read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
+    checked offline by `python3 tools/content_lint.py`.
   - `game/project.godot` — project settings and the `Online` autoload.
   - `game/scenes/*.tscn.remap`, `game/.godot/` — scenes, sounds and the font in
     Godot's already-imported binary form. Treat these as fixed assets.
