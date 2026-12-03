@@ -539,7 +539,7 @@ static func build_map() -> ImageTexture:
 				var z := Land.Z_MIN + py * 4.0 + 2.0
 				var c := Land.ground_color(x, z).lightened(0.12)
 				if Land.is_water(x, z):
-					c = Color(0.2, 0.42, 0.6)
+					c = Look.tint(Color(0.2, 0.42, 0.6), "prop") if Look.cinder() else Color(0.2, 0.42, 0.6)
 				img.set_pixel(px, py, c)
 		map_tex = ImageTexture.create_from_image(img)
 	return map_tex

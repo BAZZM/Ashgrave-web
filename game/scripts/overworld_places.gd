@@ -1,6 +1,7 @@
 extends Node
 
 const Kit := preload("res://scripts/overworld_kit.gd")
+const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const NPC_LOOKS := {
 	"elder": {"style": "sentinel", "scale": 0.95, "body": Color(0.5, 0.48, 0.52), "accent": Color(0.75, 0.75, 0.9), "over": {"cape": 1.1, "wings": false}},
 	"alchemist": {"style": "duelist", "scale": 0.95, "body": Color(0.3, 0.4, 0.32), "accent": Color(0.4, 0.9, 0.5), "over": {"focus": Color(0.4, 1.0, 0.5), "cape": 0.9}},
@@ -61,6 +62,7 @@ func _spawn_walkers() -> void:
 		ow.add_child(wv)
 		var look: Dictionary = NPC_LOOKS.villager.duplicate()
 		look.body = [Color(0.5, 0.42, 0.34), Color(0.36, 0.4, 0.5), Color(0.45, 0.5, 0.36)][i]
+		look = Look.npc(look, "villager", i)
 		wv.configure(look)
 		var start: Vector2 = WALK_LOOPS[i][0]
 		ow._walkers.append({"id": "villager", "type": "npc", "pos": Vector3(start.x, Land.walk_height(start.x, start.y), start.y), "label": "Villager",
@@ -153,7 +155,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		"npc":
 			var nv := PlaceholderVisual.new()
 			n.add_child(nv)
-			nv.configure(NPC_LOOKS[pl.id])
+			nv.configure(Look.npc(NPC_LOOKS[pl.id], pl.id))
 			nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
 		"spot":
 			match pl.id:

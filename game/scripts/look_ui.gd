@@ -1,0 +1,115 @@
+extends RefCounted
+
+## Cinderlight's menus, title and land HUD (docs/ART_BIBLE.md section 7), drawn for `world_hud.gd` when `--look=a` is on.
+## Every function draws on the HUD control it is handed, inside that control's `_draw`. Nothing here runs without the look.
+##
+## The rules: bone text on soot; no gold boxes, a panel is a block of soot with an iron hairline, and the one that is
+## lit (chosen, equipped, live) has an ember rule along its foot with a coal burning at the end of it; titles stay in
+## Cinzel (carved stone), anything read at length or small is in the engine's plain face.
+
+const Look := preload("res://scripts/look.gd")
+
+const SOOT := Color("#141214")
+const SOOT_LIT := Color("#2A1A14")
+const IRON := Color("#3A3436")
+const RULE := Color("#7A3A1C")
+const EMBER := Color("#FF6A1E")
+const BONE := Color("#CFC6B4")
+const DIM := Color("#8C857A")
+## Text at or under this size is body text.
+const BODY_MAX := 24
+
+
+## The face for a size: Cinzel (the HUD's font) for titles, the engine's plain face (Open Sans) for body text.
+static func font(title_font: Font, font_size: int) -> Font:
+	return body(title_font) if font_size <= BODY_MAX else title_font
+
+
+## The body face. At Safe quality it is the title face: a second face is a second set of glyph textures, and the phone
+## gets nothing that adds memory (0.7 to 1.7 MB at Full, docs/ART_BIBLE.md section 11; `--look-onefont` does the same at Full).
+static func body(title_font: Font) -> Font:
+	return title_font if (Look.lean() or "--look-onefont" in OS.get_cmdline_user_args()) else ThemeDB.fallback_font
+
+
+static func box(hud: Control, r: Rect2, lit: bool) -> void:
+	var big := r.size.x > 500.0 and r.size.y > 300.0
+	hud.draw_rect(r, Color(SOOT_LIT.r, SOOT_LIT.g, SOOT_LIT.b, 0.95) if lit else Color(SOOT.r, SOOT.g, SOOT.b, 0.93 if big else 0.86))
+	hud.draw_line(r.position, Vector2(r.end.x, r.position.y), Color(IRON.r, IRON.g, IRON.b, 0.9), 1.0)
+	var foot := r.end.y - 1.0
+	if big:
+		# A screen's panel: one ember hairline under the title band, burning at its left end.
+		var y := r.position.y + 78.0
+		hud.draw_line(Vector2(r.position.x + 20.0, y), Vector2(r.end.x - 20.0, y), Color(RULE.r, RULE.g, RULE.b, 0.9), 1.5)
+		coal(hud, Vector2(r.position.x + 20.0, y), 4.0)
+		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), Color(IRON.r, IRON.g, IRON.b, 0.9), 1.0)
+	elif lit:
+		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), EMBER, 2.0)
+		coal(hud, Vector2(r.end.x - 3.0, foot), 3.5)
+	else:
+		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), Color(RULE.r, RULE.g, RULE.b, 0.7), 1.0)
+
+
+## A live coal: the look's one mark (the lit end of a rule, a currency dot, a place on the map).
+static func coal(hud: Control, c: Vector2, rad: float, a := 1.0) -> void:
+	hud.draw_circle(c, rad * 2.4, Color(EMBER.r, EMBER.g, EMBER.b, 0.16 * a))
+	hud.draw_circle(c, rad, Color(EMBER.r, EMBER.g, EMBER.b, a))
+	hud.draw_circle(c, rad * 0.45, Color(1.0, 0.86, 0.6, a))
+
+
+## The title: the name set high and to the side the heir is not on, so nothing is written across the figure, over the
+## northward view (the Ashgrave and its column of light are the picture). `lines`: the bloodline line, the build line.
+static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String, build: String) -> void:
+	var wide := s.x >= s.y * 1.5
+	var size := int(clampf(s.x * 0.085, 64.0, 132.0))
+	var name_w := f.get_string_size("ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var x := s.x * 0.06 if wide else (s.x - name_w) * 0.5
+	var y := s.y * 0.2 if wide else s.y * 0.17
+	# A band of soot behind the name only, fading down: the view stays clear.
+	for i in 8:
+		hud.draw_rect(Rect2(0, i * s.y * 0.04, s.x, s.y * 0.04 + 1.0), Color(0.03, 0.03, 0.04, 0.5 * (1.0 - i / 8.0)))
+	hud.draw_string_outline(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0, 0, 0, 0.7))
+	hud.draw_string(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, BONE)
+	var ry := y + size * 0.2
+	hud.draw_line(Vector2(x, ry), Vector2(x + name_w, ry), Color(RULE.r, RULE.g, RULE.b, 0.95), 2.0)
+	# The rule burns from its right end like a wick.
+	var burn := 0.75 + 0.25 * sin(clock * 5.0) * sin(clock * 1.7)
+	hud.draw_line(Vector2(x + name_w * 0.7, ry), Vector2(x + name_w, ry), Color(EMBER.r, EMBER.g, EMBER.b, 0.7 * burn), 2.0)
+	coal(hud, Vector2(x + name_w, ry), 5.0, burn)
+	var bf := body(f)
+	hud.draw_string_outline(bf, Vector2(x + 2.0, ry + 36.0), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0, 0, 0, 0.7))
+	hud.draw_string(bf, Vector2(x + 2.0, ry + 36.0), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(DIM.r, DIM.g, DIM.b, 0.95))
+	var go := "TAP TO BEGIN" if Look.touch() else "CLICK, OR PRESS ENTER"
+	var gw := f.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+	var gx := x if wide else (s.x - gw) * 0.5
+	var gy := s.y * 0.9
+	var a := 0.6 + 0.4 * sin(clock * 3.0)
+	hud.draw_string_outline(f, Vector2(gx, gy), go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0, 0, 0, 0.7 * a))
+	hud.draw_string(f, Vector2(gx, gy), go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(BONE.r, BONE.g, BONE.b, a))
+	var bw := bf.get_string_size(build, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	hud.draw_string(bf, Vector2(s.x - bw - 28.0, s.y - 24.0), build, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(DIM.r, DIM.g, DIM.b, 0.8))
+
+
+## The action prompt without a thumb button: the key in an iron ring and the word beside it, low and centred.
+static func prompt(hud: Control, s: Vector2, f: Font, text: String, sealed: bool, clock: float) -> void:
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	var c := Vector2(s.x * 0.5 - w * 0.5 - 30.0, s.y - 96.0)
+	var tint := Color(0.85, 0.25, 0.2) if sealed else EMBER
+	hud.draw_circle(c, 22.0, Color(SOOT.r, SOOT.g, SOOT.b, 0.8))
+	hud.draw_arc(c, 22.0, 0, TAU, 32, Color(tint.r, tint.g, tint.b, 0.7 + 0.3 * sin(clock * 5.0)), 2.0, true)
+	var bf := body(f)
+	var kw := bf.get_string_size("E", HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	hud.draw_string(bf, c + Vector2(-kw * 0.5, 8.0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BONE)
+	hud.draw_string_outline(f, c + Vector2(36.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8))
+	hud.draw_string(f, c + Vector2(36.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BONE)
+
+
+## Gathering without a thumb button: a wick that burns across as the work is done.
+static func gather(hud: Control, s: Vector2, f: Font, text: String, frac: float) -> void:
+	var w := 260.0
+	var a := Vector2(s.x * 0.5 - w * 0.5, s.y - 84.0)
+	hud.draw_line(a, a + Vector2(w, 0), Color(IRON.r, IRON.g, IRON.b, 0.9), 2.0)
+	hud.draw_line(a, a + Vector2(w * clampf(frac, 0.0, 1.0), 0), EMBER, 2.0)
+	coal(hud, a + Vector2(w * clampf(frac, 0.0, 1.0), 0), 4.0)
+	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
+	hud.draw_string_outline(f, Vector2(s.x * 0.5 - tw * 0.5, a.y - 16.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8))
+	hud.draw_string(f, Vector2(s.x * 0.5 - tw * 0.5, a.y - 16.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BONE)

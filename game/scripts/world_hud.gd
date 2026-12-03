@@ -1,6 +1,8 @@
 class_name WorldHud
 extends Control
 
+const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
+const LookUi := preload("res://scripts/look_ui.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const SLOT_NAMES := {"weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
 
@@ -555,6 +557,9 @@ func _process(delta: float) -> void:
 
 
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, max_w := -1.0) -> void:
+	if Look.cinder():
+		_text_look(text, pos, font_size, color, centered, max_w)
+		return
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 	var zoom := 1.0
@@ -564,6 +569,22 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
 	draw_string_outline(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6, Color(0, 0, 0, color.a * 0.8))
 	draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+	draw_set_transform(Vector2.ZERO)
+
+
+## `_text` in Cinderlight: bone and ember-gold for white and gold, the plain face for body sizes.
+func _text_look(text: String, pos: Vector2, font_size: int, color: Color, centered: bool, max_w: float) -> void:
+	var f := LookUi.font(_font, font_size)
+	if text.is_valid_int():
+		f = LookUi.body(_font)  # figures: Cinzel's 1 reads as a capital I
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var zoom := 1.0
+	if max_w > 0.0 and w > max_w:
+		zoom = max_w / w
+	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
+	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
+	draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Color(0, 0, 0, color.a * 0.8))
+	draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -586,17 +607,23 @@ func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width
 
 
 func _box(r: Rect2, lit := false) -> void:
+	if Look.cinder():
+		LookUi.box(self, r, lit)
+		return
 	draw_rect(r, Color(0.16, 0.13, 0.09, 0.96) if lit else Color(0.09, 0.08, 0.08, 0.94))
 	draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.95 if lit else 0.45), false, 2.0)
 
 
 func _diamond(c: Vector2, r: float, col: Color) -> void:
+	if Look.cinder():
+		col = Look.ui_text(col)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
 
 
 func _draw() -> void:
 	var s := size
-	draw_texture_rect(_vignette, Rect2(Vector2.ZERO, s), false)
+	if not Look.cinder():  # the look darkens the frame's edge itself (Look._veil)
+		draw_texture_rect(_vignette, Rect2(Vector2.ZERO, s), false)
 	if not world.started:
 		_draw_title(s)
 		return
@@ -613,6 +640,13 @@ func _draw() -> void:
 
 
 func _draw_title(s: Vector2) -> void:
+	if Look.cinder():
+		var dd: Dictionary = Run.data
+		var stats := "Bloodline %d     Combat %d     Total level %d" % [dd.bloodline, Run.combat_level(), Run.total_level()]
+		if int(dd.loop) > 0:
+			stats += "     Ascension %d" % dd.loop
+		LookUi.title(self, s, _font, _clock, stats, "Build %d" % Run.BUILD)
+		return
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
 	_text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
 	draw_line(Vector2(s.x * 0.5 - 260, s.y * 0.4), Vector2(s.x * 0.5 + 260, s.y * 0.4), Color(GOLD.r, GOLD.g, GOLD.b, 0.6), 2.0)
@@ -657,6 +691,8 @@ func _draw_explore(s: Vector2) -> void:
 	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
 		_box(b[key])
 		_text(key.to_upper(), (b[key] as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
+		if not Look.touch():
+			_text({"bag": "I", "map": "M", "skills": "K", "quests": "J"}[key], Vector2((b[key] as Rect2).end.x - 12, (b[key] as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
 	if world.is_land:
 		_box(b.online, Online.connected and Online.count() > 0)
 		var net := "OFFLINE"
@@ -666,11 +702,18 @@ func _draw_explore(s: Vector2) -> void:
 
 	var base := _stick_origin if _stick_touch != -1 else Vector2(170, s.y - 170)
 	var alpha := 0.75 if _stick_touch != -1 else 0.3
-	draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
-	draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
+	if Look.touch():
+		draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
+		draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
 
 	var prompt: String = world.prompt()
-	if prompt != "":
+	if not Look.touch():
+		# Mouse and keyboard: no thumb buttons; the key and the word, low and centred.
+		if world.gather_progress >= 0.0:
+			LookUi.gather(self, s, _font, world.gather_label, world.gather_progress)
+		elif prompt != "":
+			LookUi.prompt(self, s, _font, prompt, prompt == "SEALED", _clock)
+	elif prompt != "":
 		var c: Vector2 = (b.act as Rect2).get_center()
 		var sealed: bool = prompt == "SEALED"
 		var tint := Color(1.0, 0.3, 0.25) if sealed else GOLD
@@ -679,7 +722,7 @@ func _draw_explore(s: Vector2) -> void:
 		draw_arc(c, 85.0, 0, TAU, 48, tint, 4.0, true)
 		_text(prompt, c + Vector2(0, 10), 28, Color.WHITE)
 
-	if world.gather_progress >= 0.0:
+	if world.gather_progress >= 0.0 and Look.touch():
 		var gc: Vector2 = (b.act as Rect2).get_center()
 		draw_circle(gc, 85.0, Color(0, 0, 0, 0.4))
 		draw_arc(gc, 85.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(world.gather_progress, 0.0, 1.0), 48, GOLD, 8.0, true)
@@ -748,6 +791,18 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 
 ## The dash button and its pips (one diamond per pip, the next one filling as it recharges).
 func _draw_dash(r: Rect2) -> void:
+	if not Look.touch():
+		# Mouse and keyboard: the dash pips and the key, bottom left, no button.
+		var px: float = world.mover.dash_pips()
+		var n: int = int(world.mover.dash_pip_max())
+		for i in n:
+			var pc := Vector2(52.0 + i * 22.0, size.y - 44.0)
+			_diamond(pc, 7.0, Color(0.25, 0.22, 0.2, 0.8))
+			var fl := clampf(px - i, 0.0, 1.0)
+			if fl > 0.0:
+				_diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
+		_text("SHIFT  dash", Vector2(52.0 + n * 22.0 + 4.0, size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
+		return
 	var can: bool = world.mover.dash_ready()
 	_box(r, world.mover.dashing())
 	if not can and not world.mover.dashing():
@@ -1232,8 +1287,8 @@ func _draw_land_map(s: Vector2) -> void:
 	var k: float = xf.k
 	var msize: Vector2 = xf.msize
 	var origin: Vector2 = xf.origin
-	draw_texture_rect(tex, Rect2(origin, msize), false)
-	draw_rect(Rect2(origin, msize), Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
+	draw_texture_rect(tex, Rect2(origin, msize), false, Color(0.78, 0.72, 0.66) if Look.cinder() else Color.WHITE)
+	draw_rect(Rect2(origin, msize), Look.ui_text(Color(GOLD.r, GOLD.g, GOLD.b, 0.6)) if Look.cinder() else Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
 	var at := func(x: float, z: float) -> Vector2: return origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * k
 	for label in [["Hearthvale", 0, 20], ["Greywood", -140, 0], ["Mirefen", -110, 140], ["The Scar", 150, 20], ["Lake Aren", 126, 132],
 			["Old Ruins", 150, -190], ["Ashlands", -40, -170], ["Meadows", 30, 110]]:

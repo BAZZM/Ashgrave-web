@@ -40,6 +40,12 @@ const GOLDEN := {
 	# Lane B1 (docs/art/DIRECTIONS.md): the comparison view for the art directions: the heir on the north road, the ash line and the Ashgrave.
 	"b1-land": {"at": Vector2(0, -80), "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 10.5, -40.0), "hud": false},
 	"b1-vale": {"at": Vector2(0, 34), "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.5, "cam": Vector3(2.4, 1.9, 6.5), "look": Vector3(-1.0, 4.0, -40.0), "hud": false},
+	# Lane G1 (docs/ART_BIBLE.md): the regions b1-land and b1-vale do not cover, each framed toward the Ashgrave (`rot` turns the view to it).
+	"cl-meadow": {"at": Vector2(24, -34), "rot": 0.118, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
+	"cl-forest": {"at": Vector2(-112, 40), "rot": -0.385, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
+	"cl-marsh": {"at": Vector2(-60, 120), "rot": -0.167, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
+	"cl-quarry": {"at": Vector2(196, 30), "rot": 0.635, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
+	"cl-ruins": {"at": Vector2(150, -170), "rot": 1.156, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
 	"g4a-close-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 }
 var golden := ""
