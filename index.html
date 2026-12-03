@@ -180,7 +180,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "index.pck") return realFetch("game_23d1a2c7cf.wasm", {cache: "no-cache"});
+    if (name === "index.pck") return realFetch("game_99c7c21d88.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
