@@ -1,5 +1,7 @@
 extends Node
 
+const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
+
 ## ---- World agility (docs/COMBAT_RULES.md section 6). Every number a phone playtest may want
 ## to change is in this block. Units: u (world units), seconds, degrees.
 ## Speeds at full stick, before the road bonus and the agility skill.
@@ -583,7 +585,7 @@ func _update_camera(delta: float) -> void:
 func _camera(delta: float) -> void:
 	var showcase: bool = ow.hud != null and ow.hud.screen in ["bag", "shop"]
 	var moving: bool = ow.started and ow.hud != null and ow.hud.screen == "" and not ow._leaving
-	var yaw := ow.cam_yaw + (PI + 0.55 + sin(ow._t * 0.25) * 0.35 if not ow.started else 0.0)
+	var yaw := ow.cam_yaw + (Look.title_yaw(ow._t) if not ow.started else 0.0)
 	var back := Vector3(sin(yaw), 0, cos(yaw))
 	# Look-ahead: the view leans toward where the hero is going.
 	var ahead := (_vel * LOOK_TIME).limit_length(LOOK_MAX) if moving and not showcase else Vector2.ZERO
@@ -605,10 +607,10 @@ func _camera(delta: float) -> void:
 	if moving and not showcase and _dash_age < FOV_DASH_IN + FOV_DASH_OUT:
 		kick = _dash_age / FOV_DASH_IN if _dash_age < FOV_DASH_IN else 1.0 - (_dash_age - FOV_DASH_IN) / FOV_DASH_OUT
 	var d := 3.3 if showcase else lerpf(CAM_DIST, CAM_DIST_SPRINT, sprint)
-	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3, 0)
+	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3 - Look.cam_drop(), 0)
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))
-	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6, 0))
+	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6 + Look.cam_lift(), 0))
 	ow.cam.fov = lerpf(lerpf(FOV, FOV_SPRINT, sprint), FOV_DASH, kick)
 	ow.cam.h_offset = lerpf(ow.cam.h_offset, 1.45 if showcase else 0.0, clampf(delta * 8.0, 0.0, 1.0))
 	if ow._show_light:

@@ -1,8 +1,9 @@
 extends RefCounted
 
-## Debug only (lane B1, docs/art/DIRECTIONS.md): the three candidate art directions as switchable looks.
-## `--look=a` Cinderlight, `--look=b` The Ash Ledger, `--look=c` Hearth and Hoar. With no `--look` argument every
-## function here returns its input (or does nothing), so normal play is the game as it was.
+## The art directions as switchable looks (lane B1, docs/art/DIRECTIONS.md). `--look=a` Cinderlight, the direction the
+## owner picked (docs/ART_BIBLE.md; lane G1 took it to the whole game), `--look=b` The Ash Ledger, `--look=c` Hearth and
+## Hoar (kept as B1 left them). On the web `?look=a` on the page URL does the same. With neither, every function here
+## returns its input (or does nothing), so normal play is the game as it was.
 ##
 ## What a look changes: the palette of the ground, trees, props and fighters (`tint`), the sky, fog and lights (`env`),
 ## a fighter's proportions, edge treatment and gear silhouette (`style`, `dress`), ambient effects (`fx`, `tick`),
@@ -24,11 +25,41 @@ const LAMP := {"a": [2.2, 6.5], "c": [4.5, 13.0]}
 const SPOT := {"village": Color("#B9893A"), "meadow": Color("#8C9A4A"), "forest": Color("#4F6B4A"), "marsh": Color("#3F7A78"),
 	"quarry": Color("#A0603A"), "ruins": Color("#6A6488"), "ashlands": Color("#C4521E")}
 
+## Cinderlight, hand-set per region (docs/ART_BIBLE.md section 2). ground: the soot the land is made of; shade: canopies and
+## whatever stands against the sky; stone: rock and built stone; accent: the one hue the region is allowed besides ember,
+## spent on lit things only; fog: the smoke; sky: the cold light of the closed sky there; lift: how much of that light
+## reaches the ground (Hearthvale is the one place the fire keeps bright).
+const CINDER := {
+	"village": {"ground": Color("#5E5843"), "shade": Color("#2A2620"), "stone": Color("#59544C"), "accent": Color("#FFCC66"), "fog": Color("#3E3428"), "sky": Color("#7A746A"), "lift": 1.5},
+	"meadow": {"ground": Color("#484A3D"), "shade": Color("#22211E"), "stone": Color("#4A4945"), "accent": Color("#B8A65A"), "fog": Color("#302D29"), "sky": Color("#4C4E56"), "lift": 1.0},
+	"forest": {"ground": Color("#30362F"), "shade": Color("#141614"), "stone": Color("#3A3D3A"), "accent": Color("#FF6A1E"), "fog": Color("#1D211E"), "sky": Color("#3A4240"), "lift": 0.85},
+	"marsh": {"ground": Color("#353A38"), "shade": Color("#161A1A"), "stone": Color("#3C4140"), "accent": Color("#4FA89A"), "fog": Color("#222B2A"), "sky": Color("#3C4A4A"), "lift": 0.9},
+	"quarry": {"ground": Color("#4A4540"), "shade": Color("#1E1C1B"), "stone": Color("#57514B"), "accent": Color("#E0762A"), "fog": Color("#2F2A26"), "sky": Color("#4E4A48"), "lift": 1.0},
+	"ruins": {"ground": Color("#3E3F45"), "shade": Color("#18191D"), "stone": Color("#55565E"), "accent": Color("#CFC6B4"), "fog": Color("#24252C"), "sky": Color("#444858"), "lift": 0.95},
+	"ashlands": {"ground": Color("#3A3636"), "shade": Color("#120F10"), "stone": Color("#2C2829"), "accent": Color("#FF6A1E"), "fog": Color("#2C1B16"), "sky": Color("#3A3436"), "lift": 0.8},
+}
+## Cinderlight inside the Ashgrave: each tier is the pyre seen through something. stone, the tier's own light, smoke, and
+## the flat light in the air. Tier 4 stands open under the lit cloud.
+const CINDER_TIERS := {
+	1: {"stone": Color("#2B2829"), "light": Color("#FF6A1E"), "fog": Color("#1C1310"), "amb": Color("#3D3234"), "sky_top": Color("#0B0A0C"), "sky_low": Color("#2A1A14")},
+	2: {"stone": Color("#1F2729"), "light": Color("#4FC2B0"), "fog": Color("#0D1718"), "amb": Color("#25383A"), "sky_top": Color("#060A0B"), "sky_low": Color("#10201F")},
+	3: {"stone": Color("#2B201C"), "light": Color("#FF4A10"), "fog": Color("#26110A"), "amb": Color("#43281F"), "sky_top": Color("#0C0605"), "sky_low": Color("#3A1408")},
+	4: {"stone": Color("#3B3C43"), "light": Color("#B9C4DC"), "fog": Color("#23242C"), "amb": Color("#474C5E"), "sky_top": Color("#121116"), "sky_low": Color("#2B2523")},
+	5: {"stone": Color("#1B1718"), "light": Color("#FFC46A"), "fog": Color("#2C150C"), "amb": Color("#4C3026"), "sky_top": Color("#0C0607"), "sky_low": Color("#40180A")},
+}
+
 static var _read := false
 static var _id := ""
 static var _mats := {}
 static var _shaders := {}
 static var _nodes := {}
+static var _a_fog := Color("#302D29")
+static var _a_sky := Color("#4C4E56")
+static var _a_lift := 1.0
+static var _a_first := true
+static var _focus := 0.0
+static var _touch := -1
+static var _focus_set := -1.0
 
 
 static func id() -> String:
@@ -37,11 +68,38 @@ static func id() -> String:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--look=") and NAMES.has(a.trim_prefix("--look=")):
 				_id = a.trim_prefix("--look=")
+		if _id == "" and OS.has_feature("web"):
+			var q: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('look') || ''", true)
+			if q is String and NAMES.has(q):
+				_id = q
 	return _id
 
 
 static func on() -> bool:
 	return id() != ""
+
+
+## Cinderlight, the picked direction.
+static func cinder() -> bool:
+	return id() == "a"
+
+
+## Safe quality (the phone): the look keeps its colours, lights and sky and drops what costs draws or particles.
+static func lean() -> bool:
+	return not Run.quality_allows("textures")
+
+
+## Whether to draw thumb controls. Desktop is mouse and keyboard first: a look hides them unless the device has a touch screen.
+static func touch() -> bool:
+	if not on():
+		return true
+	if _touch < 0:
+		_touch = 1 if DisplayServer.is_touchscreen_available() else 0
+		if OS.has_feature("web"):
+			# A desktop browser can report touch events without a touch screen; ask what the main pointer is.
+			var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
+			_touch = int(v) if (v is int or v is float) else 0
+	return _touch == 1
 
 
 ## Textured ground and trees are kept in Cinderlight and Hearth and Hoar; the Ash Ledger is flat colour only.
@@ -56,7 +114,7 @@ static func flat_world() -> bool:
 static func tint(c: Color, kind: String, hero := false, biome := "") -> Color:
 	match id():
 		"a":
-			return _tint_a(c, kind, hero)
+			return _tint_a(c, kind, hero, biome)
 		"b":
 			return _tint_b(c, kind, hero, biome)
 		"c":
@@ -68,17 +126,35 @@ static func _hsv(c: Color, s_mul: float, v_mul: float) -> Color:
 	return Color.from_hsv(c.h, clampf(c.s * s_mul, 0.0, 1.0), clampf(c.v * v_mul, 0.0, 1.0), c.a)
 
 
-## Cinderlight: a soot-grey world; only fire keeps its colour.
-static func _tint_a(c: Color, kind: String, hero: bool) -> Color:
+## Cinderlight: a soot-grey world; only fire keeps its colour. With a region, the hand-set palette of CINDER.
+static func _tint_a(c: Color, kind: String, hero: bool, biome := "") -> Color:
+	var pal: Dictionary = CINDER.get(biome, {})
 	match kind:
 		"glow":
 			return Color.from_hsv(0.055, 0.9, maxf(c.v, 0.9), c.a)
 		"ground":
-			return _hsv(c, 0.28, 0.82).lerp(Color("#2E2B2E"), 0.2)
+			if pal.is_empty():
+				return _hsv(c, 0.28, 0.82).lerp(Color("#2E2B2E"), 0.2)
+			# The region's soot, carrying how much lighter or darker today's colour is than the region's own (roads, shores).
+			var base: Color = Land.BIOMES[biome].ground
+			var g: Color = pal.ground
+			var k := clampf(c.get_luminance() / maxf(base.get_luminance(), 0.01), 0.7, 1.45)
+			var o := Color(g.r * k, g.g * k, g.b * k, c.a)
+			return o.lerp(_hsv(c, 0.3, 0.8), 0.2 if k > 1.08 else 0.0)
 		"leaf":
-			return _hsv(c, 0.3, 0.42).lerp(Color("#1E1C20"), 0.3)
+			if pal.is_empty():
+				return _hsv(c, 0.3, 0.42).lerp(Color("#1E1C20"), 0.3)
+			var sh: Color = pal.shade
+			return sh.lerp(_hsv(c, 0.3, 0.42), 0.35).lerp(pal.accent, 0.1 if biome in ["meadow", "marsh"] else 0.0)
 		"bark":
-			return _hsv(c, 0.3, 0.5)
+			if pal.is_empty():
+				return _hsv(c, 0.3, 0.5)
+			return (pal.shade as Color).lerp(_hsv(c, 0.3, 0.5), 0.5)
+		"stone":
+			if pal.is_empty():
+				return _hsv(c, 0.25, 0.62)
+			var st: Color = pal.stone
+			return st.lerp(_hsv(c, 0.2, 0.62), 0.35)
 		"body":
 			return Color("#45434A") if hero else _hsv(c, 0.25, 0.72)
 		"accent":
@@ -298,17 +374,24 @@ static func env(sky: Node) -> void:
 	var p := {}
 	match id():
 		"a":
-			sun.light_color = Color("#A9B4CC")
-			sun.light_energy *= 0.5
+			# The region's smoke and skylight ease in as the heir crosses a border (at once on the first frame).
+			var pal: Dictionary = CINDER[ow._biome if CINDER.has(ow._biome) else "village"]
+			var kk := 1.0 if _a_first else 0.04
+			_a_first = false
+			_a_fog = _a_fog.lerp(pal.fog, kk)
+			_a_sky = _a_sky.lerp(pal.sky, kk)
+			_a_lift = lerpf(_a_lift, float(pal.lift), kk)
+			sun.light_color = Color("#A9B4CC").lerp(_a_sky, 0.35)
+			sun.light_energy *= 0.62 * _a_lift
 			sun.rotation_degrees.x = -62.0
-			e.ambient_light_color = Color("#3F4250").lerp(bio.amb, 0.15)
-			e.ambient_light_energy *= 0.8
-			var fog := Color("#2B2523").lerp((bio.fog as Color) * 0.35, 0.3).lerp(Color("#5A2E1A"), 0.25 * near)
+			e.ambient_light_color = _a_sky
+			e.ambient_light_energy *= 1.0 * _a_lift
+			var fog := _a_fog.lerp(Color("#5A2E1A"), 0.25 * near)
 			e.fog_light_color = fog
 			e.fog_density = 0.009
 			e.fog_sky_affect = 0.12
 			p = {"top": Color("#121116"), "horizon": fog, "glow": Color("#FF5A14"), "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
-				"glow_power": 9.0, "glow_amount": 0.3 + 0.75 * near, "cloud": Color("#241F23"), "cloud_amount": 0.8}
+				"glow_power": 9.0, "glow_amount": 0.2 + 0.85 * pow(near, 1.5), "cloud": Color("#241F23").lerp(_a_sky, 0.25), "cloud_amount": 0.8}
 		"b":
 			sun.light_color = Color("#FFF7EA")
 			sun.light_energy = 0.6
@@ -345,7 +428,7 @@ static func env(sky: Node) -> void:
 	if pyre != null and is_instance_valid(pyre):
 		# Light travelling from the tower's crown toward the hero, low over the land.
 		pyre.look_at_from_position(Vector3.ZERO, -tdir + Vector3(0, -0.2, 0))
-		pyre.light_energy = (0.5 + 0.9 * near) if id() == "a" else 0.18 + 0.25 * near
+		pyre.light_energy = (0.15 + 1.1 * near * near) if id() == "a" else 0.18 + 0.25 * near
 	if _mats.has("rim"):
 		(_mats.rim as ShaderMaterial).set_shader_parameter("pyre_dir", (tdir + Vector3(0, 0.25, 0)).normalized())
 
@@ -356,6 +439,9 @@ static func env(sky: Node) -> void:
 static func fx(ow: Node3D) -> void:
 	if not on():
 		return
+	_a_first = true
+	_focus = 0.0
+	_focus_set = -1.0
 	if id() in ["a", "c"]:
 		var pyre := DirectionalLight3D.new()
 		pyre.light_color = Color("#FF6A22") if id() == "a" else Color("#FFA860")
@@ -376,9 +462,13 @@ static func fx(ow: Node3D) -> void:
 		lamp.shadow_enabled = false
 		ow.add_child(lamp)
 		_nodes["lamp"] = lamp
+	ow.add_child(_veil())
+
+
+## The frame's edge, darkened (multiplied over the scene, under the HUD; it reads nothing from the screen, so no buffer).
+static func _veil() -> CanvasLayer:
 	var layer := CanvasLayer.new()
 	layer.layer = 0
-	ow.add_child(layer)
 	var veil := ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -408,6 +498,8 @@ void fragment() {
 	vm.set_shader_parameter("grain", 0.1 if id() == "b" else 0.0)
 	veil.material = vm
 	layer.add_child(veil)
+	_nodes["veil"] = vm
+	return layer
 
 
 ## The pyre's column: light standing from the tower's crown into the cloud, seen from anywhere on the land.
@@ -455,6 +547,8 @@ void fragment() {
 static func _ash(_ow: Node3D) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.amount = {"a": 220, "b": 70, "c": 260} [id()]
+	if cinder() and lean():
+		p.amount = 90
 	p.lifetime = 7.0
 	p.preprocess = 7.0
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -507,6 +601,17 @@ static func tick(ow: Node3D) -> void:
 		lamp.light_energy = float(LAMP[id()][0]) + sin(Time.get_ticks_msec() * 0.011) * 0.12 + sin(Time.get_ticks_msec() * 0.0237) * 0.08
 		if _mats.has("hoar"):
 			(_mats.hoar as ShaderMaterial).set_shader_parameter("warm_at", ow.hero.global_position)
+	if cinder():
+		# A duel closes the frame in: the edge darkens and the coal burns up, so the two fighters are the lit thing.
+		var want := 1.0 if ow.duel != null else 0.0
+		_focus = move_toward(_focus, want, 0.03)
+		var vm: ShaderMaterial = _nodes.get("veil")
+		if vm != null and _focus != _focus_set:
+			_focus_set = _focus
+			vm.set_shader_parameter("reach", lerpf(0.95, 0.78, _focus))
+		if lamp != null and is_instance_valid(lamp):
+			lamp.light_energy *= 1.0 + 0.3 * _focus
+			lamp.omni_range = float(LAMP.a[1]) + 2.5 * _focus
 
 
 # ---------------------------------------------------------------- fighters
@@ -570,7 +675,14 @@ static func fighter_mat(m: StandardMaterial3D) -> void:
 			m.roughness = 0.85
 			m.rim = 0.25
 			m.emission = m.albedo_color * 0.42
-			m.next_pass = ember_rim()
+			# The ember edge is the engine's own rim term, which only shows where a light falls: the pyre light and the coal
+			# are the warm lights, so the edge sits on the side that faces the fire. (Lane B1 drew it as a second pass,
+			# `ember_rim`, which doubled every fighter's draw calls; `--look-rim` brings that back for comparison.)
+			m.rim_enabled = true
+			m.rim = 1.0
+			m.rim_tint = 0.75
+			if "--look-rim" in OS.get_cmdline_user_args():
+				m.next_pass = ember_rim()
 		"b":
 			m.metallic = 0.0
 			m.roughness = 1.0
@@ -715,7 +827,8 @@ static func ui(role: String, c: Color) -> Color:
 	match id():
 		"a":
 			t = {"gold": Color("#E8A45A"), "text": BONE, "hp": Color("#D8D0C0"), "foe_hp": Color("#E0521A"), "posture": Color("#FFB040"),
-				"guard": Color("#8E96A8"), "track": Color("#0E0D0F"), "frame": Color("#7A3A1C"), "panel": Color("#141214")}
+				"guard": Color("#8E96A8"), "track": Color("#0E0D0F"), "frame": Color("#7A3A1C"), "panel": Color("#141214"),
+				"lit": Color("#2A1A14"), "ember": EMBER, "dim": Color("#8C857A")}
 		"b":
 			t = {"gold": INK, "text": INK, "hp": Color("#3B3736"), "foe_hp": OATH_RED, "posture": Color("#B9893A"),
 				"guard": Color("#5A6470"), "track": Color("#E6DFCF"), "frame": INK, "panel": PAPER}
@@ -752,3 +865,144 @@ static func ui_fill(c: Color) -> Color:
 	if c.g > 0.6:
 		return ui("posture", c)
 	return ui("foe_hp", c)
+
+
+# ---------------------------------------------------------------- Cinderlight beyond the land (lane G1)
+
+## A tower tier's theme (`Tiers.THEMES`) in the look.
+static func theme(th: Dictionary, tier: int) -> Dictionary:
+	if not cinder() or not CINDER_TIERS.has(tier):
+		return th
+	var o := th.duplicate()
+	o.merge(CINDER_TIERS[tier], true)
+	return o
+
+
+## The standalone arena's theme for a duel on the land: the region's soot under the lit cloud.
+static func arena_theme(th: Dictionary, biome: String) -> Dictionary:
+	if not cinder():
+		return th
+	var pal: Dictionary = CINDER.get(biome, CINDER.meadow)
+	var o := th.duplicate()
+	o.merge({"sky_top": Color("#121116"), "sky_low": pal.fog, "fog": pal.fog, "amb": pal.sky, "stone": pal.ground, "light": EMBER, "key": EMBER}, true)
+	return o
+
+
+## An emissive colour inside the tower: cold blue lights (the relic) go bone-pale; a tier's own light and fire pass.
+static func glow(c: Color) -> Color:
+	if cinder() and c.s > 0.25 and c.h > 0.5 and c.h < 0.72:
+		return BONE
+	return c
+
+
+## Indoors and in the arena, after the camera exists: the frame's edge, ash in the air about the camera, and which way
+## the ember edge faces (up the stair, toward the pyre). `open_sky`: the tier stands under the cloud (the Rookery, a land arena).
+static func indoors(scene: Node3D, cam: Node3D, env: Environment, open_sky: bool, rising := false, at := Vector3(0, 2.5, -7.0)) -> void:
+	if not cinder():
+		return
+	scene.add_child(_veil())
+	if _mats.has("rim"):
+		(_mats.rim as ShaderMaterial).set_shader_parameter("pyre_dir", Vector3(0.0, 0.45, -1.0).normalized())
+	var ash := _ash(scene)
+	ash.amount = 40 if lean() else 110
+	ash.emission_box_extents = Vector3(9, 4, 9)
+	ash.position = at
+	if rising:
+		# Near a fire the air goes up, not down: the flakes are sparks.
+		ash.direction = Vector3(0.1, 1, 0.1)
+		ash.gravity = Vector3(0.05, 0.22, 0.0)
+	cam.add_child(ash)
+	_nodes.erase("ash")  # it rides the camera; `tick` is the land's
+	if open_sky and env != null and env.sky != null:
+		var sm := ShaderMaterial.new()
+		sm.shader = _sky_shader()
+		var p := {"top": Color("#121116"), "horizon": env.fog_light_color, "glow": Color("#FF5A14"), "glow_dir": Vector3(0.0, 0.5, -1.0).normalized(),
+			"glow_power": 5.0, "glow_amount": 1.0, "cloud": Color("#241F23"), "cloud_amount": 0.8}
+		for k in p:
+			sm.set_shader_parameter(k, p[k])
+		env.sky.sky_material = sm
+
+
+## The light the heir carries indoors: the coal, not a white lantern.
+static func coal(l: OmniLight3D) -> void:
+	if not cinder():
+		return
+	l.light_color = Color("#FF8A3A")
+	l.light_energy = 1.9
+	l.omni_range = 7.5
+	l.position = Vector3(-0.35, 1.3, -0.3)
+
+
+## The land camera: how far the eye drops and the aim rises, so the sky and the pyre's column are in the walking frame.
+static func cam_drop() -> float:
+	return 0.5 if cinder() else 0.0
+
+
+static func cam_lift() -> float:
+	return 0.7 if cinder() else 0.0
+
+
+## The title's camera: behind the heir, looking north to the Ashgrave (today's looks the heir in the face, tower behind the lens).
+static func title_yaw(t: float) -> float:
+	if cinder():
+		return 0.42 + sin(t * 0.2) * 0.12
+	return PI + 0.55 + sin(t * 0.25) * 0.35
+
+
+# ---------------------------------------------------------------- the people of the vale (Cinderlight)
+
+## Villagers are never helmed: a hood, a hat, a scarf or a bare head. Old Oswin keeps his helm (he was a guard of the stair).
+const CINDER_NPC := {"elder": "hood", "alchemist": "hood", "fisher": "hat", "ranger": "hood", "nan": "scarf", "villager": "bare"}
+const CINDER_SKIN := [Color("#7A6252"), Color("#6A5548"), Color("#84705E"), Color("#5E4A3E")]
+const CINDER_HAIR := [Color("#1E1A18"), Color("#3A3632"), Color("#6E6A64"), Color("#2A201A")]
+
+
+## An NPC's look (`OverworldPlaces.NPC_LOOKS`) in the look. `n` varies the walkers.
+static func npc(look: Dictionary, npc_id: String, n := 0) -> Dictionary:
+	if not cinder() or not CINDER_NPC.has(npc_id):
+		return look
+	var o := look.duplicate(true)
+	var over: Dictionary = o.get("over", {})
+	over["helm"] = CINDER_NPC[npc_id] if npc_id != "villager" else ["bare", "hat", "scarf"][n % 3]
+	over["head_n"] = n + npc_id.length()
+	for k in ["plume", "fin", "wings"]:
+		over[k] = false
+	o["over"] = over
+	return o
+
+
+static func _flat(c: Color) -> StandardMaterial3D:
+	var key := "flat|" + c.to_html()
+	if not _mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.roughness = 1.0
+		m.metallic = 0.0
+		m.emission_enabled = true
+		m.emission = c * 0.3
+		_mats[key] = m
+	return _mats[key]
+
+
+## Builds a villager's head in place of a helm; false when the style asks for a helm (then the caller builds it as before).
+static func head(torso: Node3D, st: Dictionary, head_y: float, cloth_c: Color) -> bool:
+	var kind: String = st.get("helm", "")
+	if not cinder() or kind not in ["hood", "hat", "scarf", "bare"]:
+		return false
+	var n := int(st.get("head_n", 0))
+	var skin := _flat(CINDER_SKIN[n % CINDER_SKIN.size()] * (0.45 if kind == "hood" else 1.0))
+	var hair := _flat(CINDER_HAIR[(n / 2) % CINDER_HAIR.size()])
+	var wrap := _flat(_hsv(cloth_c, 0.6, 0.55))
+	var at := Vector3(0, head_y, 0)
+	_part(torso, MeshKit.lathe([[0.0, 0.37], [0.09, 0.35], [0.15, 0.27], [0.16, 0.17], [0.135, 0.06], [0.08, 0.0], [0.0, -0.02]], 12, 0.92, 1.06), at, skin)
+	match kind:
+		"bare":
+			_part(torso, MeshKit.lathe([[0.0, 0.39], [0.1, 0.37], [0.165, 0.28], [0.172, 0.18], [0.16, 0.13]], 12, 0.94, 1.0), at + Vector3(0, 0, 0.03), hair)
+		"hood":
+			_part(torso, MeshKit.lathe([[0.0, 0.44], [0.11, 0.42], [0.2, 0.31], [0.225, 0.16], [0.21, 0.0], [0.27, -0.08], [0.2, -0.11]], 12, 0.95, 1.0), at + Vector3(0, 0, 0.055), wrap)
+		"hat":
+			_part(torso, MeshKit.lathe([[0.0, 0.25], [0.37, 0.24], [0.38, 0.26], [0.17, 0.31], [0.15, 0.36], [0.08, 0.45], [0.0, 0.46]], 12), at + Vector3(0, 0.03, 0.0), _flat(Color("#3A332A")))
+			_part(torso, MeshKit.lathe([[0.0, 0.3], [0.168, 0.28], [0.172, 0.16], [0.16, 0.12]], 12, 0.94, 1.0), at + Vector3(0, 0, 0.035), hair)
+		"scarf":
+			_part(torso, MeshKit.lathe([[0.0, 0.4], [0.12, 0.37], [0.18, 0.26], [0.19, 0.12], [0.17, -0.02], [0.2, -0.08]], 12, 0.95, 1.0), at + Vector3(0, 0, 0.045), wrap)
+	return true

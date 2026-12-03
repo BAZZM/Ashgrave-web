@@ -1,6 +1,7 @@
 class_name World
 extends Node3D
 
+const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const SPEED := 4.6
 const GoldenBot := preload("res://scripts/overworld_bot.gd")
 const WallBot := preload("res://scripts/world_bot.gd")
@@ -120,7 +121,7 @@ func _ready() -> void:
 	Run.apply_web_settings(get_viewport())
 
 	tier = int(Run.data.floor)
-	theme = Tiers.THEMES[tier]
+	theme = Look.theme(Tiers.THEMES[tier], tier)
 	rects = Tiers.rects(tier)
 	_build_env()
 	_build_geometry()
@@ -149,12 +150,14 @@ func _ready() -> void:
 	lantern.light_color = Color(1.0, 0.92, 0.8)
 	lantern.light_energy = 1.3
 	lantern.omni_range = 7.0
+	Look.coal(lantern)
 	hero.add_child(lantern)
 
 	cam = Camera3D.new()
 	cam.fov = 60.0
 	add_child(cam)
 	cam.make_current()
+	Look.indoors(self, cam, get_meta("look_env") if has_meta("look_env") else null, theme.special == "open", theme.special in ["forge", "throne"])
 
 	_show_light = OmniLight3D.new()
 	_show_light.position = Vector3(-0.6, 0.6, 0.2)
@@ -219,6 +222,8 @@ func _build_env() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
+	if Look.on():
+		set_meta("look_env", env)
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-52, 140, 0)
 	moon.light_color = Color(0.7, 0.78, 1.0)
@@ -242,6 +247,7 @@ func _mesh(mesh: Mesh, pos: Vector3, mat: Material, parent: Node3D = null, rot :
 
 func _glow_mat(c: Color, energy := 3.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
+	c = Look.glow(c)
 	m.albedo_color = c
 	m.emission_enabled = true
 	m.emission = c
@@ -412,11 +418,11 @@ func _gate(pos: Vector3, sealed: bool) -> Node3D:
 
 func _spawn_entities() -> void:
 	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(0.9, 0.7, 0.3)
+	gold.albedo_color = Look.tint(Color(0.9, 0.7, 0.3), "prop")
 	gold.metallic = 0.9
 	gold.roughness = 0.3
 	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.19, 0.1)
+	wood.albedo_color = Look.tint(Color(0.3, 0.19, 0.1), "bark")
 	for src in Tiers.entities(tier):
 		var e: Dictionary = src.duplicate()
 		var node: Node3D = null
@@ -479,7 +485,7 @@ func _spawn_entities() -> void:
 				_mesh(MeshKit.lathe([[0.4, 0.0], [0.3, 0.1], [0.25, 0.7], [0.32, 0.8]], 8), Vector3.ZERO, _stone, node)
 				var rl := OmniLight3D.new()
 				rl.position = Vector3(0, 1.4, 0)
-				rl.light_color = Color(0.6, 0.85, 1.0)
+				rl.light_color = Look.glow(Color(0.6, 0.85, 1.0))
 				rl.light_energy = 1.6
 				rl.omni_range = 6.0
 				node.add_child(rl)

@@ -8,7 +8,8 @@
 //                                       run one client with those game args and print its console
 //
 // Environment: PIN_UPDATE=1 rewrites tools/pins/*.json from this build (the `pin-` scenarios), BUDGET_PRINT=1 prints the
-// `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part,
+// `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part, AG_LOOK=a
+// runs every client in that art-direction look (the default run has none),
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
 // --rig runs every scenario's game with `--rig` (the hero as RigVisual; needs a `python3 tools/build.py --looktest` pack, see the
@@ -375,6 +376,8 @@ class Client {
     // ?quality=safe|full for this session (a client's own .quality, else AG_QUALITY for every client).
     const quality = this.quality || process.env.AG_QUALITY;
     if (quality) q.set('quality', quality);
+    // AG_LOOK=a runs every client in an art-direction look (?look=a; docs/ART_BIBLE.md), for measuring it with `budget`.
+    if (process.env.AG_LOOK) q.set('look', process.env.AG_LOOK);
     for (const a of opts.rig && !gameArgs.includes('--rig') ? [...gameArgs, '--rig'] : gameArgs) q.append('arg', a);
     this.t0 = Date.now();
     await this.page.goto(`${base}/index.html?${q}`);

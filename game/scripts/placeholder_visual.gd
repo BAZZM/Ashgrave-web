@@ -239,17 +239,18 @@ func _build() -> void:
 
 	var head_y := 0.78
 	var head_from := _torso.get_child_count()
-	match st.helm:
-		"great":
-			_part(_torso, MeshKit.lathe([[0.0, 0.47], [0.1, 0.46], [0.175, 0.4], [0.195, 0.28], [0.19, 0.12], [0.175, 0.02], [0.2, -0.03], [0.0, -0.03]], 16, 0.95, 1.05), Vector3(0, head_y, 0), _armour)
-			_part(_torso, MeshKit.lathe([[0.2, 0.25], [0.205, 0.27], [0.2, 0.29]], 16, 0.95, 1.05), Vector3(0, head_y, 0), trim)
-		"pot":
-			_part(_torso, MeshKit.lathe([[0.0, 0.42], [0.14, 0.4], [0.21, 0.3], [0.22, 0.14], [0.24, 0.0], [0.2, -0.03], [0.0, -0.03]], 14), Vector3(0, head_y, 0), _armour)
-		_:
-			_part(_torso, MeshKit.lathe([[0.0, 0.46], [0.09, 0.44], [0.17, 0.36], [0.19, 0.24], [0.185, 0.14], [0.21, 0.08], [0.13, 0.0], [0.0, -0.02]], 16, 0.92, 1.12), Vector3(0, head_y, 0), _armour)
-	var slit := BoxMesh.new()
-	slit.size = Vector3(0.25, 0.035, 0.08)
-	_part(_torso, slit, Vector3(0, head_y + 0.25, -0.175), glow)
+	if not (Look.on() and Look.head(_torso, st, head_y, accent_color)):  # a look may give a villager a head, not a helm
+		match st.helm:
+			"great":
+				_part(_torso, MeshKit.lathe([[0.0, 0.47], [0.1, 0.46], [0.175, 0.4], [0.195, 0.28], [0.19, 0.12], [0.175, 0.02], [0.2, -0.03], [0.0, -0.03]], 16, 0.95, 1.05), Vector3(0, head_y, 0), _armour)
+				_part(_torso, MeshKit.lathe([[0.2, 0.25], [0.205, 0.27], [0.2, 0.29]], 16, 0.95, 1.05), Vector3(0, head_y, 0), trim)
+			"pot":
+				_part(_torso, MeshKit.lathe([[0.0, 0.42], [0.14, 0.4], [0.21, 0.3], [0.22, 0.14], [0.24, 0.0], [0.2, -0.03], [0.0, -0.03]], 14), Vector3(0, head_y, 0), _armour)
+			_:
+				_part(_torso, MeshKit.lathe([[0.0, 0.46], [0.09, 0.44], [0.17, 0.36], [0.19, 0.24], [0.185, 0.14], [0.21, 0.08], [0.13, 0.0], [0.0, -0.02]], 16, 0.92, 1.12), Vector3(0, head_y, 0), _armour)
+		var slit := BoxMesh.new()
+		slit.size = Vector3(0.25, 0.035, 0.08)
+		_part(_torso, slit, Vector3(0, head_y + 0.25, -0.175), glow)
 	if st.get("fin", false):
 		_part(_torso, MeshKit.lathe([[0.0, 0.0], [0.05, 0.03], [0.16, 0.16], [0.1, 0.3], [0.0, 0.36]], 10, 0.14, 1.3), Vector3(0, head_y + 0.36, 0.03), trim)
 	if st.get("plume", false):

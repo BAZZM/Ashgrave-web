@@ -2,6 +2,7 @@ class_name Hud
 extends Control
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+const LookUi := preload("res://scripts/look_ui.gd")
 
 const SWIPE_MIN := 60.0
 const BTN := 160.0
@@ -514,8 +515,35 @@ func _draw_meters(s: Vector2) -> void:
 		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 190, s.y * 0.3), 38, Color(1.0, 0.9, 0.5))
 
 
+## Mouse and keyboard (a look, no touch screen): the thumb discs are drawn at half size in a cluster at the foot of the
+## screen, each with its key, clear of the fighters. Their touch areas (`_rects`) do not move.
+const DESK_K := 0.5
+const DESK_KEYS := {"dodge_l": "A", "dodge_r": "D", "block": "SPACE", "flask": "Q", "super": "F", "ranged": "R", "spell": "C"}
+
+
+func _desk() -> bool:
+	return Look.cinder() and not Look.touch()
+
+
+func _desk_end(r: Dictionary) -> void:
+	draw_set_transform(Vector2.ZERO)
+	var body := LookUi.body(_font)
+	for key in DESK_KEYS:
+		if (key == "spell" and duel.spell_id == "") or (key == "ranged" and duel.ranged_id == "") or (key in ["super", "flask", "spell", "ranged"] and not duel.pvp.is_empty()):
+			continue
+		var rr: Rect2 = r[key]
+		var c := Vector2(size.x * 0.5 * (1.0 - DESK_K), size.y * (1.0 - DESK_K) - 34.0) + Vector2(rr.get_center().x, rr.end.y) * DESK_K + Vector2(0, 4)
+		var t: String = DESK_KEYS[key]
+		var w := body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string_outline(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
+		draw_string(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.ui("text", Color(1, 1, 1, 0.85)))
+
+
 func _draw_buttons() -> void:
 	var r := _rects()
+	var desk := _desk()
+	if desk:
+		draw_set_transform(Vector2(size.x * 0.5 * (1.0 - DESK_K), size.y * (1.0 - DESK_K) - 34.0), 0.0, Vector2(DESK_K, DESK_K))
 	var can_dodge: bool = duel.dodge_charges >= 1.0
 	var dcol := Color(0.7, 0.85, 1.0) if can_dodge else Color(0.5, 0.5, 0.55)
 	var cl := _disc(r.dodge_l, duel.p_state == Duel.PState.DODGE and duel.dodge_dir < 0, dcol)
@@ -535,6 +563,8 @@ func _draw_buttons() -> void:
 		cb + Vector2(0, 28), cb + Vector2(-22, 4), cb + Vector2(-22, -24)]), sc, 5.0, true)
 
 	if not duel.pvp.is_empty():
+		if desk:
+			_desk_end(r)
 		var mine: bool = duel.pvp_turn == "attack"
 		var hint := "YOUR ATTACK: SWIPE LEFT, RIGHT, DOWN OR UP" if mine else "DEFEND: PARRY, DODGE OR BLOCK"
 		_text(hint, Vector2(size.x * 0.5, 130), 22, Color(1.0, 0.85, 0.5) if mine else Color(0.65, 0.85, 1.0))
@@ -574,6 +604,8 @@ func _draw_buttons() -> void:
 		_arrow(crg + Vector2(-4, 4), Vector2(0.7, -0.7), Color(1, 1, 1, 0.85 if has else 0.3), 44.0, 5.0)
 		_text(str(duel.shots), crg + Vector2(36, -22), 22, Color(1, 1, 1, 0.9))
 
+	if desk:
+		_desk_end(r)
 	for i in duel.others.size():
 		var o: Dictionary = duel.others[i]
 		var ar := _alert_rect(i)

@@ -1,5 +1,7 @@
 extends Node3D
 
+const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
+
 ## Art Bible section 4, Duel column (G1). Tower arenas use the tier theme; the outdoor arena uses the
 ## region's own colours under the same overcast sky as the land.
 const MOON_ENERGY := 0.25
@@ -31,6 +33,9 @@ func _ready() -> void:
 		fog_c.a = 1.0
 		th = {"sky_top": OUTDOOR_SKY_TOP, "sky_low": fog_c, "fog": fog_c, "amb": bio.amb,
 			"stone": (bio.ground as Color), "light": Color(1.0, 0.75, 0.45), "key": bio.key}
+		th = Look.arena_theme(th, Run.encounter.get("biome", "meadow"))
+	else:
+		th = Look.theme(th, int(Run.data.floor))
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = th.sky_top
 	sky_mat.sky_horizon_color = th.sky_low
@@ -81,6 +86,12 @@ func _ready() -> void:
 	rim.light_energy = RIM_ENERGY
 	rim.omni_range = 10.0
 	add_child(rim)
+	if Look.cinder():
+		# The same three lights as the land: the closed sky, the pyre behind the foe, the coal at the heir's hip.
+		moon.light_color = Color("#A9B4CC")
+		fill.light_color = Color("#FF8A3A")
+		fill.light_energy = FILL_ENERGY * 0.8
+		rim.light_color = Color("#FF6A22")
 
 	var stone := StandardMaterial3D.new()
 	stone.albedo_color = th.stone
@@ -151,6 +162,7 @@ func _ready() -> void:
 	q.material = em
 	embers.mesh = q
 	add_child(embers)
+	Look.indoors(self, self, env, outdoor, false, Vector3(0, 2.5, 0))
 
 
 func _mesh(mesh: Mesh, pos: Vector3, mat: Material) -> void:
