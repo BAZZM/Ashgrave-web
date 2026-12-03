@@ -175,6 +175,8 @@ static var _lib: AnimationLibrary
 static var _mat: ShaderMaterial
 static var _cinder_mat: ShaderMaterial
 static var _own := {}
+static var _bare_of := {}  # base name -> a figure never in the tree (_bare)
+static var _own_src: Node  # ashgrave.glb, open for the rest of this frame (_own_mesh)
 static var _merged_cache := {}
 static var _detail: Texture2D
 static var _bases := {}
@@ -260,6 +262,10 @@ static func release() -> void:
 	_bases.clear()
 	_loose.clear()
 	_own.clear()
+	_own_close()
+	for k in _bare_of:
+		(_bare_of[k] as Node).free()
+	_bare_of.clear()
 	_merged_cache.clear()
 
 
@@ -313,14 +319,24 @@ static func _detail_tex() -> Texture2D:
 
 
 ## A piece of Ashgrave's own gear (ashgrave.glb, tools/make_gear.py).
+## Only the pieces somebody wears are kept: the file holds 73 and a scene shows a dozen, and every mesh that is kept
+## sits in video memory (0.9 MB for the lot, which Safe's allowance has no room for). The file is opened again for a
+## piece not seen before, and stays open until the frame ends so one figure's pieces cost one read.
 static func _own_mesh(name_: String) -> Mesh:
-	if _own.is_empty():
-		loads += 1
-		var g: Node = (load(DIR + OWN_GEAR) as PackedScene).instantiate()
-		for mi in g.find_children("*", "MeshInstance3D"):
-			_own[str(mi.name)] = (mi as MeshInstance3D).mesh
-		g.free()
-	return _own.get(name_)
+	if not _own.has(name_):
+		if _own_src == null:
+			loads += 1
+			_own_src = (load(DIR + OWN_GEAR) as PackedScene).instantiate()
+			(Engine.get_main_loop() as SceneTree).process_frame.connect(_own_close, CONNECT_ONE_SHOT)
+		var mi := _own_src.find_child(name_, true, false) as MeshInstance3D
+		_own[name_] = mi.mesh if mi != null else null
+	return _own[name_]
+
+
+static func _own_close() -> void:
+	if _own_src != null:
+		_own_src.free()
+		_own_src = null
 
 
 static func _base(name_: String) -> PackedScene:
@@ -328,6 +344,24 @@ static func _base(name_: String) -> PackedScene:
 		loads += 1
 		_bases[name_] = load(DIR + name_ + ".glb")
 	return _bases[name_]
+
+
+## A base with KayKit's own swords, shields, helmet and cape taken off, kept as a figure to copy and not as the file's
+## scene: the Cinderlight figures wear none of them, and held in the scene their meshes would sit in video memory.
+static func _bare(name_: String) -> Node:
+	if not _bare_of.has(name_):
+		loads += 1
+		var rig: Node = (load(DIR + name_ + ".glb") as PackedScene).instantiate()
+		rig.scene_file_path = ""
+		var sk: Node = rig.find_children("*", "Skeleton3D")[0]
+		for c in sk.get_parent().get_children():
+			if c != sk and c.get_child_count() == 0 and not (c is MeshInstance3D):
+				c.free()
+		for c in sk.get_children():
+			if c is BoneAttachment3D:
+				c.free()
+		_bare_of[name_] = rig
+	return _bare_of[name_]
 
 
 static func _loose_mesh(name_: String) -> Mesh:
@@ -504,14 +538,10 @@ func _start_player() -> void:
 func _build_cinder() -> void:
 	var look: Dictionary = RigLooks.cinder({"rig": _rig_kind, "over": _over, "eq": _eq, "body": body_color, "accent": accent_color, "lvl": _lvl}, has_shield)
 	look.merge(_gear, true)
-	_rig = _base(look.base).instantiate()
+	_rig = _bare(look.base).duplicate(DUPLICATE_SIGNALS | DUPLICATE_GROUPS | DUPLICATE_SCRIPTS)
 	_rig.rotation.y = PI
 	add_child(_rig)
-	_sk = _rig.find_children("*", "Skeleton3D")[0]
-	var rig_node := _sk.get_parent()
-	for c in rig_node.get_children():
-		if c != _sk and c.get_child_count() == 0 and not (c is MeshInstance3D):
-			c.free()
+	_sk = _rig.find_children("*", "Skeleton3D", true, false)[0]
 	_body_mat = cinder_material().duplicate() as ShaderMaterial
 	_weapon_mat = cinder_material().duplicate() as ShaderMaterial
 	var mats: Array = [_body_mat, _weapon_mat]
@@ -523,8 +553,6 @@ func _build_cinder() -> void:
 				continue
 			mi.material_override = _body_mat
 			_skinned.append(mi)
-		elif n is BoneAttachment3D:
-			n.free()  # KayKit's own swords, shields, helmet and cape
 	_head_bone = _sk.find_bone("head")
 	_chest_bone = _sk.find_bone("chest")
 	_hand_bone = _sk.find_bone("hand.r")
