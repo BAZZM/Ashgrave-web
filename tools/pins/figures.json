@@ -1,4 +1,4 @@
-{"cost": {"material_objects":469,"mesh_objects":1427,"nodes":2304},
+{"cost": {"material_objects":462,"material_objects_all_figures":291,"mesh_objects":1427,"nodes":2304,"shared_materials_figures_leave_after_sweep":0},
 "look": {
  "figures": {
   "default (no configure, shield)": {

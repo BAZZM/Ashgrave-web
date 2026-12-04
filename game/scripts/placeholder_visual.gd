@@ -2,6 +2,7 @@ class_name PlaceholderVisual
 extends FighterVisual
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there (keys `fig|...`)
 
 const BladeTrail := preload("res://scripts/blade_trail.gd")
 
@@ -45,7 +46,6 @@ var _glow_tw: Tween
 var _flash_tw: Tween
 var _fall_tw: Tween
 var _trail: BladeTrail
-static var _cloth_shader: Shader
 
 ## Art Bible sections 5 and 7 (G1). Metal reads as its own colour, not a mirrored sky.
 const METAL_ROUGH := 0.45
@@ -120,30 +120,34 @@ static func _torus(inner: float, outer: float) -> TorusMesh:
 	return _prims[key]
 
 
-func _metal(color: Color, rough := METAL_ROUGH, metallic := METAL_METALLIC) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = color
-	m.metallic = metallic
-	m.roughness = rough
-	m.rim_enabled = true
-	m.rim = _rim_amt
-	m.rim_tint = RIM_TINT
-	m.emission_enabled = true
-	m.emission = color.lerp(Color.WHITE, 0.3) * FIGHTER_LIFT
+## A fighter's metal, shared: one material for every part of every figure that asks for the same colour, finish, rim
+## and sides. Never change what this returns; a part whose material changes takes `_metal_own`.
+func _metal(color: Color, rough := METAL_ROUGH, metallic := METAL_METALLIC, two_sided := false) -> StandardMaterial3D:
+	var key := "fig|" + Mats.short("%s|%s|%s|%s|%s" % [var_to_str(color), rough, metallic, _rim_amt, two_sided])
+	if not Mats.has(key):
+		Mats.put(key, _metal_own(color, rough, metallic, two_sided))
+	return Mats.peek(key)
+
+
+## The same metal as this figure's own object: the armour (`flash` lights it) and the blade (`set_tell` glows it).
+func _metal_own(color: Color, rough := METAL_ROUGH, metallic := METAL_METALLIC, two_sided := false) -> StandardMaterial3D:
+	var m := Mats.fresh({"albedo_color": color, "metallic": metallic, "roughness": rough, "rim_enabled": true, "rim": _rim_amt, "rim_tint": RIM_TINT,
+		"emission_enabled": true, "emission": color.lerp(Color.WHITE, 0.3) * FIGHTER_LIFT})
 	if Look.on():
 		Look.fighter_mat(m)
+	if two_sided:
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return m
+
+
+## A glowing part (eye slit, runes, a focus, a ring), shared.
+func _lit(albedo: Color, emission: Color, energy: float) -> StandardMaterial3D:
+	return Mats.std({"albedo_color": albedo, "emission_enabled": true, "emission": emission, "emission_energy_multiplier": energy})
 
 
 func _cloth(color: Color) -> ShaderMaterial:
-	if _cloth_shader == null:
-		_cloth_shader = Shader.new()
-		_cloth_shader.code = "\nshader_type spatial;\nrender_mode cull_disabled;\nuniform vec4 tint : source_color = vec4(0.3, 0.1, 0.1, 1.0);\nuniform float sway = 0.06;\nvoid vertex() {\n\tfloat w = UV.y * UV.y;\n\tVERTEX.z += (sin(TIME * 2.3 + UV.x * 5.0 + UV.y * 4.0) * sway + sway) * w;\n\tVERTEX.x += sin(TIME * 1.7 + UV.y * 6.0) * sway * 0.5 * w;\n}\nvoid fragment() {\n\tfloat fold = 0.82 + 0.18 * sin(UV.x * 34.0 + sin(UV.y * 5.0));\n\tfloat edge = smoothstep(1.0, 0.82, UV.y + 0.06 * sin(UV.x * 40.0));\n\tALBEDO = tint.rgb * fold;\n\tROUGHNESS = 0.95;\n\tif (edge < 0.5) { discard; }\n}\n"
+	return Mats.shaded("cloth", {"tint": color})
 
-	var m := ShaderMaterial.new()
-	m.shader = _cloth_shader
-	m.set_shader_parameter("tint", color)
-	return m
 
 
 func _part(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
@@ -177,23 +181,19 @@ func _build() -> void:
 	var slim: bool = st.get("slim", false)
 
 	_rim_amt = RIM_HERO if style == "hero" else (RIM_ENEMY if absf(scale.y) >= ENEMY_MIN_SCALE else RIM_OTHER)
-	_armour = _metal(body_color)
+	_armour = _metal_own(body_color)
 	var trim := _metal(accent_color.lerp(Color(1.0, 0.8, 0.4), 0.35), TRIM_ROUGH, TRIM_METALLIC)
 	var dark := _metal(body_color.darkened(0.6), 0.75, 0.3)
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color.BLACK
-	glow.emission_enabled = true
-	glow.emission = accent_color if style != "hero" else Color(0.5, 0.75, 1.0)
+	var glow_c := accent_color if style != "hero" else Color(0.5, 0.75, 1.0)
 	if Look.on():
-		glow.emission = Look.eye(glow.emission, style == "hero")
-	glow.emission_energy_multiplier = 3.5 if style != "hero" else 0.6
+		glow_c = Look.eye(glow_c, style == "hero")
+	var glow := _lit(Color.BLACK, glow_c, 3.5 if style != "hero" else 0.6)
 
 	_body = Node3D.new()
 	add_child(_body)
 
 	_part(_body, MeshKit.lathe([[0.0, HIP_Y - 0.12], [0.17 * b, HIP_Y - 0.1], [0.2 * b, HIP_Y + 0.04], [0.0, HIP_Y + 0.08]], 12, 1.0, 0.8), Vector3.ZERO, dark)
-	var fauld := _metal(body_color.darkened(0.15))
-	fauld.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var fauld := _metal(body_color.darkened(0.15), METAL_ROUGH, METAL_METALLIC, true)
 	_part(_body, MeshKit.lathe([[0.215 * b, HIP_Y + 0.07], [0.25 * b, HIP_Y - 0.02], [0.31 * b, HIP_Y - 0.2], [0.33 * b, HIP_Y - 0.3]], 14, 1.0, 0.82), Vector3.ZERO, fauld)
 	var belt := _torus(0.2 * b, 0.25 * b)
 	_part(_body, belt, Vector3(0, HIP_Y + 0.06, 0), trim).scale = Vector3(1, 0.7, 0.82)
@@ -291,8 +291,7 @@ func _build() -> void:
 	_build_weapon(st, trim, dark, glow)
 
 	if st.get("back_blade", false):
-		var bm := _metal(st.get("blade_tint", Color(0.86, 0.88, 0.92)), BLADE_ROUGH, BLADE_METALLIC)
-		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var bm := _metal(st.get("blade_tint", Color(0.86, 0.88, 0.92)), BLADE_ROUGH, BLADE_METALLIC, true)
 		_part(_torso, MeshKit.blade(0.82, 0.06, 0.035, 0.14), Vector3(-0.12, 0.05, 0.24 * b), bm, Vector3(0, 0, -28))
 		_part(_torso, MeshKit.lathe([[0.0, -0.16], [0.025, -0.15], [0.025, 0.0], [0.0, 0.01]], 6), Vector3(-0.12, 0.05, 0.24 * b), dark, Vector3(0, 0, -28))
 	if st.get("back_bow", false):
@@ -304,11 +303,7 @@ func _build() -> void:
 			_part(_body, MeshKit.blade(0.2, 0.035, 0.012, 0.07), Vector3(0.1 + k * 0.07, HIP_Y - 0.16, -0.2 * b), _metal(Color(0.85, 0.87, 0.9), BLADE_ROUGH, BLADE_METALLIC), Vector3(180, 0, 0))
 	if st.has("focus"):
 		var orb := _sphere(0.07, 0.14)
-		var fm := StandardMaterial3D.new()
-		fm.albedo_color = Color.BLACK
-		fm.emission_enabled = true
-		fm.emission = st.focus
-		fm.emission_energy_multiplier = 4.0
+		var fm := _lit(Color.BLACK, st.focus, 4.0)
 		_part(_body, orb, Vector3(-0.26 * b, HIP_Y - 0.05, -0.12), fm)
 
 	_off = Node3D.new()
@@ -319,10 +314,8 @@ func _build() -> void:
 		_shield = Node3D.new()
 		_shield.position = SHIELD_REST
 		_body.add_child(_shield)
-		var sm := _metal(accent_color.darkened(0.25), 0.45, 0.6)
-		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var rimm := _metal(Color(0.8, 0.78, 0.7))
-		rimm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var sm := _metal(accent_color.darkened(0.25), 0.45, 0.6, true)
+		var rimm := _metal(Color(0.8, 0.78, 0.7), METAL_ROUGH, METAL_METALLIC, true)
 		match st.get("shield_kind", "heater"):
 			"buckler":
 				_part(_shield, MeshKit.lathe([[0.0, 0.07], [0.12, 0.05], [0.27, 0.0]], 16), Vector3.ZERO, sm, Vector3(-90, 0, 0))
@@ -350,12 +343,7 @@ func _build() -> void:
 		var fist := _sphere(ar * 1.2, ar * 2.4)
 		var fist_mat: Material = _armour
 		if side > 0.0 and st.has("ring_glow"):
-			var rg := StandardMaterial3D.new()
-			rg.albedo_color = body_color
-			rg.emission_enabled = true
-			rg.emission = st.ring_glow
-			rg.emission_energy_multiplier = 2.5
-			fist_mat = rg
+			fist_mat = _lit(body_color, st.ring_glow, 2.5)
 		_joints["hd%d" % side] = _free_part(fist, fist_mat)
 		var boot := MeshKit.tube(PackedVector3Array([Vector3(0, 0.05, 0.1), Vector3(0, 0.06, 0.02), Vector3(0, 0.05, -0.16), Vector3(0, 0.03, -0.24)]),
 			PackedFloat32Array([0.04 * b, 0.075 * b, 0.065 * b, 0.02]), 8, 1.0, 0.8)
@@ -375,8 +363,7 @@ func _build_weapon(st: Dictionary, trim: Material, dark: Material, glow: Materia
 	_body.add_child(_sword)
 	var length: float = st.blade[0]
 	var width: float = st.blade[1]
-	_blade_mat = _metal(st.get("blade_tint", Color(0.86, 0.88, 0.92)), BLADE_ROUGH, BLADE_METALLIC)
-	_blade_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_blade_mat = _metal_own(st.get("blade_tint", Color(0.86, 0.88, 0.92)), BLADE_ROUGH, BLADE_METALLIC, true)
 	_blade_mat.emission_enabled = true
 	_blade_mat.emission = Color.BLACK
 	_blade_mat.emission_energy_multiplier = 2.5
@@ -389,12 +376,7 @@ func _build_weapon(st: Dictionary, trim: Material, dark: Material, glow: Materia
 		strip.size = Vector3(0.025, length * 0.6, 0.05)
 		var rune: Material = glow
 		if st.has("rune_color"):
-			var rm := StandardMaterial3D.new()
-			rm.albedo_color = Color.BLACK
-			rm.emission_enabled = true
-			rm.emission = st.rune_color
-			rm.emission_energy_multiplier = float(st.get("rune_power", 3.0))
-			rune = rm
+			rune = _lit(Color.BLACK, st.rune_color, float(st.get("rune_power", 3.0)))
 		_part(_sword, strip, Vector3(0, 0.12 + length * 0.36, 0), rune)
 
 	var gw := maxf(width * 1.9, 0.16)

@@ -23,6 +23,7 @@ extends Node3D
 ## Every scene prints `PROOF ready NAME` when its picture can be taken, and `PROOF tris ...` with what is drawn.
 
 const RigVisual := preload("res://scripts/rig_visual.gd")
+const Mats := preload("res://scripts/mats.gd")
 const Look := preload("res://scripts/look.gd")
 const SUB := 1.0 / 60.0
 const RigLooks := preload("res://scripts/rig_looks.gd")
@@ -195,10 +196,7 @@ func setup(mode: String, _seek: float) -> void:
 			var part := String(_args.get("part", ""))
 			var black: StandardMaterial3D = null
 			if which.begins_with("mann-") and "--proof-sil" in OS.get_cmdline_user_args():
-				black = StandardMaterial3D.new()
-				black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-				black.albedo_color = Color.BLACK
-				black.disable_fog = true
+				black = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "albedo_color": Color.BLACK, "disable_fog": true})
 			for mi in r2.find_children("*", "MeshInstance3D", true, false):
 				if part != "" and not String(mi.name).begins_with(part):
 					(mi as MeshInstance3D).visible = false
@@ -276,9 +274,7 @@ const STAGE := Vector3(0, 70, 0)
 
 
 func _stage() -> void:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#2E2A29")
-	m.roughness = 1.0
+	var m := Mats.fresh({"albedo_color": Color("#2E2A29"), "roughness": 1.0})
 	var floor_ := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(400, 400)
@@ -291,11 +287,8 @@ func _stage() -> void:
 
 ## White behind and under the figure, unlit and unfogged, so a threshold finds the outline.
 func _backdrop(at: Vector3) -> void:
-	var white := StandardMaterial3D.new()
-	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	white.albedo_color = Color.WHITE
-	white.disable_fog = true
-	white.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var white := Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "albedo_color": Color.WHITE, "disable_fog": true,
+		"cull_mode": BaseMaterial3D.CULL_DISABLED})
 	var floor_ := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(60, 60)

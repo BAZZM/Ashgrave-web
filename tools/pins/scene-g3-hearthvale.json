@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":196,"material_objects":46,"mesh_objects":121,"nodes":624,"objects_drawn":196,"primitives":122883},
+{"cost": {"draw_calls":196,"material_objects":43,"mesh_objects":121,"nodes":624,"objects_drawn":196,"primitives":122883},
 "look": {
  "legend": {
   "01bafacd": "ArrayMesh{v121 i600 AABB(80.0, -2.1, 80.0; 40.0, 2.68, 40.0)}",

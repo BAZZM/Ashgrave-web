@@ -2,6 +2,7 @@ class_name World
 extends Node3D
 
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const SPEED := 4.6
 const GoldenBot := preload("res://scripts/overworld_bot.gd")
 const WallBot := preload("res://scripts/world_bot.gd")
@@ -246,13 +247,8 @@ func _mesh(mesh: Mesh, pos: Vector3, mat: Material, parent: Node3D = null, rot :
 
 
 func _glow_mat(c: Color, energy := 3.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
 	c = Look.glow(c)
-	m.albedo_color = c
-	m.emission_enabled = true
-	m.emission = c
-	m.emission_energy_multiplier = energy
-	return m
+	return Mats.std({"albedo_color": c, "emission_enabled": true, "emission": c, "emission_energy_multiplier": energy})
 
 
 func _torch(pos: Vector3, energy := LIGHT_TORCH_ENERGY, rng := LIGHT_TORCH_RANGE) -> void:
@@ -271,12 +267,8 @@ func _torch(pos: Vector3, energy := LIGHT_TORCH_ENERGY, rng := LIGHT_TORCH_RANGE
 
 
 func _build_geometry() -> void:
-	_stone = StandardMaterial3D.new()
-	_stone.albedo_color = theme.stone
-	_stone.roughness = 0.92
-	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = (theme.stone as Color).lightened(0.08)
-	floor_mat.roughness = 0.85
+	_stone = Mats.std({"albedo_color": theme.stone, "roughness": 0.92})
+	var floor_mat := Mats.std({"albedo_color": (theme.stone as Color).lightened(0.08), "roughness": 0.85})
 	var wall_h: float = theme.wall
 	var wall_xf: Array = []
 	for i in rects.size():
@@ -312,11 +304,7 @@ func _build_geometry() -> void:
 		_torch(p)
 	match theme.special:
 		"water":
-			var water := StandardMaterial3D.new()
-			water.albedo_color = Color(0.1, 0.4, 0.42, 0.45)
-			water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			water.metallic = 0.6
-			water.roughness = 0.08
+			var water := Mats.std({"albedo_color": Color(0.1, 0.4, 0.42, 0.45), "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "metallic": 0.6, "roughness": 0.08})
 			for r2 in [rects[2], rects[8]]:
 				var pm := PlaneMesh.new()
 				pm.size = (r2 as Rect2).size
@@ -405,11 +393,8 @@ func _gate(pos: Vector3, sealed: bool) -> Node3D:
 	var lintel := BoxMesh.new()
 	lintel.size = Vector3(4.6, 0.7, 0.9)
 	_mesh(lintel, Vector3(0, 4.3, 0), _stone, g)
-	var veil := StandardMaterial3D.new()
-	veil.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	veil.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	veil.albedo_color = Color(1.0, 0.15, 0.1, 0.55) if sealed else Color(1.0, 0.85, 0.5, 0.3)
-	veil.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var veil := Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
+		"albedo_color": Color(1.0, 0.15, 0.1, 0.55) if sealed else Color(1.0, 0.85, 0.5, 0.3), "cull_mode": BaseMaterial3D.CULL_DISABLED})
 	var q := QuadMesh.new()
 	q.size = Vector2(2.7, 3.9)
 	_mesh(q, Vector3(0, 1.95, 0), veil, g)
@@ -417,12 +402,8 @@ func _gate(pos: Vector3, sealed: bool) -> Node3D:
 
 
 func _spawn_entities() -> void:
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Look.tint(Color(0.9, 0.7, 0.3), "prop")
-	gold.metallic = 0.9
-	gold.roughness = 0.3
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Look.tint(Color(0.3, 0.19, 0.1), "bark")
+	var gold := Mats.std({"albedo_color": Look.tint(Color(0.9, 0.7, 0.3), "prop"), "metallic": 0.9, "roughness": 0.3})
+	var wood := Mats.std({"albedo_color": Look.tint(Color(0.3, 0.19, 0.1), "bark")})
 	for src in Tiers.entities(tier):
 		var e: Dictionary = src.duplicate()
 		var node: Node3D = null

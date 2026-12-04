@@ -1,6 +1,7 @@
 extends Node3D
 
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 ## Art Bible section 4, Duel column (G1). Tower arenas use the tier theme; the outdoor arena uses the
 ## region's own colours under the same overcast sky as the land.
@@ -93,12 +94,8 @@ func _ready() -> void:
 		fill.light_energy = FILL_ENERGY * 0.8
 		rim.light_color = Color("#FF6A22")
 
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = th.stone
-	stone.roughness = 0.9
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = (th.stone as Color).darkened(0.45)
-	dark.roughness = 1.0
+	var stone := Mats.std({"albedo_color": th.stone, "roughness": 0.9})
+	var dark := Mats.std({"albedo_color": (th.stone as Color).darkened(0.45), "roughness": 1.0})
 
 	var floor_mesh := CylinderMesh.new()
 	floor_mesh.top_radius = 9.0
@@ -113,11 +110,7 @@ func _ready() -> void:
 	inlay.radial_segments = 48
 	_mesh(inlay, Vector3(0, 0.01, 0), dark)
 
-	var ember := StandardMaterial3D.new()
-	ember.albedo_color = th.light
-	ember.emission_enabled = true
-	ember.emission = th.light
-	ember.emission_energy_multiplier = 3.0
+	var ember := Mats.std({"albedo_color": th.light, "emission_enabled": true, "emission": th.light, "emission_energy_multiplier": 3.0})
 	for i in (0 if outdoor else 10):
 		var a := TAU * i / 10.0 + 0.3
 		var p := Vector3(cos(a) * 7.5, 0, sin(a) * 7.5)
@@ -155,11 +148,7 @@ func _ready() -> void:
 	embers.initial_velocity_max = 0.6
 	var q := QuadMesh.new()
 	q.size = Vector2(0.035, 0.035)
-	var em := StandardMaterial3D.new()
-	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	em.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	em.albedo_color = Color(1.0, 0.55, 0.2)
-	q.material = em
+	q.material = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "billboard_mode": BaseMaterial3D.BILLBOARD_PARTICLES, "albedo_color": Color(1.0, 0.55, 0.2)})
 	embers.mesh = q
 	add_child(embers)
 	Look.indoors(self, self, env, outdoor, false, Vector3(0, 2.5, 0))

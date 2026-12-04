@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":144,"material_objects":37,"mesh_objects":91,"nodes":623,"objects_drawn":144,"primitives":62787},
+{"cost": {"draw_calls":144,"material_objects":36,"mesh_objects":91,"nodes":623,"objects_drawn":144,"primitives":62787},
 "look": {
  "legend": {
   "030293e2": "StandardMaterial3D{albedo_color=Color(0.248, 0.2449, 0.2418, 1.0) roughness=0.9}",

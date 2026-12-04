@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there (keys `look|...`)
+
 ## The art directions as switchable looks (lane B1, docs/art/DIRECTIONS.md). `--look=a` Cinderlight, the direction the
 ## owner picked (docs/ART_BIBLE.md; lane G1 took it to the whole game), `--look=b` The Ash Ledger, `--look=c` Hearth and
 ## Hoar (kept as B1 left them). On the web `?look=b` on the page URL does the same. Since Build 22 Cinderlight is the
@@ -53,8 +55,6 @@ const CINDER_TIERS := {
 
 static var _read := false
 static var _id := ""
-static var _mats := {}
-static var _shaders := {}
 static var _nodes := {}
 static var _a_fog := Color("#302D29")
 static var _a_sky := Color("#4C4E56")
@@ -280,123 +280,22 @@ static func kit_finish(key: String, m: StandardMaterial3D) -> void:
 
 # ---------------------------------------------------------------- shaders
 
-static func _shader(key: String, code: String) -> Shader:
-	if not _shaders.has(key):
-		var s := Shader.new()
-		s.code = code
-		_shaders[key] = s
-	return _shaders[key]
-
+# The programs' sources are in mats.gd.
 
 ## The Ash Ledger's ink line: the mesh again, pushed out along its normals, back faces only. The width grows with
 ## distance (up to `far_k` times) so the line stays about as thick on screen.
 static func outline(width: float, far_k: float) -> ShaderMaterial:
-	var key := "outline|%.3f|%.1f" % [width, far_k]
-	if not _mats.has(key):
-		var m := ShaderMaterial.new()
-		m.shader = _shader("outline", """
-shader_type spatial;
-render_mode unshaded, cull_front;
-uniform vec3 ink : source_color = vec3(0.1, 0.09, 0.09);
-uniform float width = 0.015;
-uniform float far_k = 6.0;
-void vertex() {
-	float d = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	float s = length(MODEL_MATRIX[1].xyz);
-	VERTEX += NORMAL * width * clamp(d * 0.12, 1.0, far_k) / max(s, 0.001);
-}
-void fragment() {
-	ALBEDO = ink;
-}
-""")
-		m.set_shader_parameter("ink", INK)
-		m.set_shader_parameter("width", width)
-		m.set_shader_parameter("far_k", far_k)
-		_mats[key] = m
-	return _mats[key]
+	return Mats.shaded("outline", {"ink": INK, "width": width, "far_k": far_k}, "look|outline|%.3f|%.1f" % [width, far_k])
 
 
 ## Cinderlight's edge: every fighter is edged in ember light on the side that faces the pyre.
 static func ember_rim() -> ShaderMaterial:
-	if not _mats.has("rim"):
-		var m := ShaderMaterial.new()
-		m.shader = _shader("rim", """
-shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never;
-uniform vec3 col : source_color = vec3(1.0, 0.42, 0.12);
-uniform vec3 pyre_dir = vec3(0.0, 0.2, -1.0);
-uniform float power = 2.4;
-varying vec3 wn;
-void vertex() {
-	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-}
-void fragment() {
-	float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), 2.2);
-	float n = 0.12 + 0.88 * smoothstep(-0.5, 0.6, dot(normalize(wn), normalize(pyre_dir)));
-	ALBEDO = col * f * n * power;
-}
-""")
-		_mats["rim"] = m
-	return _mats["rim"]
+	return Mats.shaded("rim", {}, "look|rim")
 
 
 ## Hearth and Hoar: hoar frost settles on whatever faces up; warm light melts it (it fades inside the lantern's reach).
 static func hoar_cap() -> ShaderMaterial:
-	if not _mats.has("hoar"):
-		var m := ShaderMaterial.new()
-		m.shader = _shader("hoar", """
-shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never;
-uniform vec3 col : source_color = vec3(0.62, 0.72, 0.86);
-uniform vec3 warm_at = vec3(0.0);
-uniform float warm_r = 7.0;
-varying vec3 wn;
-varying vec3 wp;
-void vertex() {
-	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
-void fragment() {
-	float up = smoothstep(0.35, 0.9, normalize(wn).y);
-	float cold = smoothstep(warm_r * 0.5, warm_r * 1.3, distance(wp, warm_at));
-	ALBEDO = col * up * cold * 0.42;
-}
-""")
-		_mats["hoar"] = m
-	return _mats["hoar"]
-
-
-static func _sky_shader() -> Shader:
-	return _shader("sky", """
-shader_type sky;
-uniform vec3 top : source_color = vec3(0.1);
-uniform vec3 horizon : source_color = vec3(0.3);
-uniform vec3 glow : source_color = vec3(1.0, 0.4, 0.1);
-uniform vec3 glow_dir = vec3(0.0, 0.25, -1.0);
-uniform float glow_power = 6.0;
-uniform float glow_amount = 1.0;
-uniform vec3 cloud : source_color = vec3(0.2);
-uniform float cloud_amount = 0.5;
-float bands(vec2 p) {
-	float v = sin(p.x * 1.3 + sin(p.y * 0.7) * 1.6) * 0.5 + sin(p.y * 2.1 + sin(p.x * 0.9) * 1.2) * 0.3 + sin((p.x + p.y) * 3.7) * 0.2;
-	return v * 0.5 + 0.5;
-}
-void sky() {
-	vec3 d = normalize(EYEDIR);
-	float h = clamp(d.y, 0.0, 1.0);
-	vec3 c = mix(horizon, top, pow(h, 0.45));
-	vec2 p = d.xz / max(d.y + 0.12, 0.08);
-	float cl = smoothstep(0.45, 0.8, bands(p * 1.4)) * smoothstep(0.02, 0.25, d.y);
-	c = mix(c, cloud, cl * cloud_amount);
-	float g = pow(max(dot(d, normalize(glow_dir)), 0.0), glow_power);
-	// The pyre lights the cloud from below: strongest low over the tower, and brighter on the cloud bands.
-	c += glow * g * glow_amount * (0.4 + 0.85 * cl) * (1.0 - 0.6 * h);
-	if (d.y < 0.0) {
-		c = mix(horizon, horizon * 0.5, clamp(-d.y * 3.0, 0.0, 1.0));
-	}
-	COLOR = c;
-}
-""")
+	return Mats.shaded("hoar", {}, "look|hoar")
 
 
 # ---------------------------------------------------------------- sky, fog and light (the land)
@@ -410,8 +309,7 @@ static func env(sky: Node) -> void:
 	var ow: Node3D = sky.ow
 	var bio: Dictionary = Land.BIOMES[ow._biome if ow._biome != "" else "village"]
 	if not _nodes.has("sky") or e.sky.sky_material != _nodes.sky:
-		var sm := ShaderMaterial.new()
-		sm.shader = _sky_shader()
+		var sm := Mats.fresh_shaded("sky")  # its own: `env` sets it every frame
 		e.sky.sky_material = sm
 		_nodes["sky"] = sm
 		_nodes["sky_sig"] = ""
@@ -479,8 +377,8 @@ static func env(sky: Node) -> void:
 		# Light travelling from the tower's crown toward the hero, low over the land.
 		pyre.look_at_from_position(Vector3.ZERO, -tdir + Vector3(0, -0.2, 0))
 		pyre.light_energy = (0.15 + 1.1 * near * near) if id() == "a" else 0.18 + 0.25 * near
-	if _mats.has("rim"):
-		(_mats.rim as ShaderMaterial).set_shader_parameter("pyre_dir", (tdir + Vector3(0, 0.25, 0)).normalized())
+	if Mats.has("look|rim"):
+		(Mats.peek("look|rim") as ShaderMaterial).set_shader_parameter("pyre_dir", (tdir + Vector3(0, 0.25, 0)).normalized())
 
 
 # ---------------------------------------------------------------- ambient effects (the land)
@@ -522,30 +420,9 @@ static func _veil() -> CanvasLayer:
 	var veil := ColorRect.new()
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var vm := ShaderMaterial.new()
-	vm.shader = _shader("veil", """
-shader_type canvas_item;
-render_mode blend_mul;
-uniform vec3 edge : source_color = vec3(0.5);
-uniform float reach = 0.9;
-uniform float grain = 0.0;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-void fragment() {
-	vec2 q = UV - 0.5;
-	float v = smoothstep(0.25, reach, length(q * vec2(1.0, 1.15)));
-	vec3 c = mix(vec3(1.0), edge, v);
-	// Paper tooth: a fixed fine speckle and faint laid lines (no screen read, so no extra buffer).
-	vec2 px = floor(FRAGCOORD.xy * 0.5);
-	float g = hash(px) * 0.6 + hash(floor(px * 0.25)) * 0.4;
-	float laid = 0.5 + 0.5 * sin(FRAGCOORD.y * 0.9);
-	c *= 1.0 - grain * (g * 0.8 + laid * 0.2);
-	COLOR = vec4(c, 1.0);
-}
-""")
 	var edge_c: Color = {"a": Color("#3A2A24"), "b": Color("#CFC5B2"), "c": Color("#4A5670")} [id()]
-	vm.set_shader_parameter("edge", edge_c)
-	vm.set_shader_parameter("reach", 0.95 if id() == "a" else 1.05)
-	vm.set_shader_parameter("grain", 0.1 if id() == "b" else 0.0)
+	# Its own: `tick` closes it in during a duel.
+	var vm := Mats.fresh_shaded("veil", {"edge": edge_c, "reach": 0.95 if id() == "a" else 1.05, "grain": 0.1 if id() == "b" else 0.0})
 	veil.material = vm
 	layer.add_child(veil)
 	_nodes["veil"] = vm
@@ -556,31 +433,7 @@ void fragment() {
 static func _beacon() -> Node3D:
 	var n := Node3D.new()
 	n.position = Vector3(Land.TOWER.x, 0.0, Land.TOWER.y)
-	var m := ShaderMaterial.new()
-	m.shader = _shader("beacon", """
-shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled;
-uniform vec3 col : source_color = vec3(1.0, 0.4, 0.1);
-uniform float power = 1.0;
-void vertex() {
-	// Turn the card about its upright axis to face the camera.
-	vec3 base = MODEL_MATRIX[3].xyz;
-	vec3 to_cam = CAMERA_POSITION_WORLD - base;
-	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), vec3(to_cam.x, 0.0, to_cam.z)));
-	vec3 world = base + right * VERTEX.x + vec3(0.0, VERTEX.y, 0.0);
-	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
-}
-void fragment() {
-	float x = abs(UV.x - 0.5) * 2.0;
-	float core = pow(1.0 - x, 6.0);
-	float halo = pow(1.0 - x, 1.6) * 0.35;
-	float up = 1.0 - UV.y;
-	float fade = smoothstep(0.0, 0.08, up) * (0.35 + 0.65 * smoothstep(1.0, 0.25, up));
-	ALBEDO = col * (core + halo) * fade * power;
-}
-""")
-	m.set_shader_parameter("col", Color("#FF5A14") if id() == "a" else Color("#FFA050"))
-	m.set_shader_parameter("power", 1.5 if id() == "a" else 0.9)
+	var m := Mats.shaded("beacon", {"col": Color("#FF5A14") if id() == "a" else Color("#FFA050"), "power": 1.5 if id() == "a" else 0.9})
 	var q := QuadMesh.new()
 	q.size = Vector2(70.0, 420.0)
 	var mi := MeshInstance3D.new()
@@ -612,13 +465,11 @@ static func _ash(_ow: Node3D) -> CPUParticles3D:
 	p.scale_amount_max = 1.6
 	var q := QuadMesh.new()
 	q.size = Vector2(0.035, 0.035) if id() != "b" else Vector2(0.07, 0.035)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_color = {"a": Color("#8A817A"), "b": INK, "c": Color("#DCE4F0")} [id()]
+	var mp := {"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "billboard_mode": BaseMaterial3D.BILLBOARD_PARTICLES,
+		"albedo_color": {"a": Color("#8A817A"), "b": INK, "c": Color("#DCE4F0")} [id()]}
 	if id() == "a":
 		# One flake in six is a live spark.
-		m.vertex_color_use_as_albedo = true
+		mp["vertex_color_use_as_albedo"] = true
 		var g := Gradient.new()
 		g.set_offset(0, 0.0)
 		g.set_color(0, Color(0.55, 0.52, 0.5))
@@ -626,8 +477,8 @@ static func _ash(_ow: Node3D) -> CPUParticles3D:
 		g.add_point(0.84, Color(2.2, 0.7, 0.15))
 		g.set_color(g.get_point_count() - 1, Color(2.2, 0.7, 0.15))
 		p.color_initial_ramp = g
-		m.albedo_color = Color.WHITE
-	q.material = m
+		mp["albedo_color"] = Color.WHITE
+	q.material = Mats.std(mp)
 	p.mesh = q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_nodes["ash"] = p
@@ -649,8 +500,8 @@ static func tick(ow: Node3D) -> void:
 		var hb: Basis = ow.hero.global_transform.basis
 		lamp.global_position = ow.hero.global_position + hb.orthonormalized() * (Vector3(-0.24, 2.6, 0.2) if id() == "c" else Vector3(-0.35, 1.2, -0.3))
 		lamp.light_energy = float(LAMP[id()][0]) + sin(Time.get_ticks_msec() * 0.011) * 0.12 + sin(Time.get_ticks_msec() * 0.0237) * 0.08
-		if _mats.has("hoar"):
-			(_mats.hoar as ShaderMaterial).set_shader_parameter("warm_at", ow.hero.global_position)
+		if Mats.has("look|hoar"):
+			(Mats.peek("look|hoar") as ShaderMaterial).set_shader_parameter("warm_at", ow.hero.global_position)
 	if cinder():
 		# A duel closes the frame in: the edge darkens and the coal burns up, so the two fighters are the lit thing.
 		var want := 1.0 if ow.duel != null else 0.0
@@ -769,66 +620,32 @@ static func dress(v: Node3D, torso: Node3D, hero: bool, bulk: float, accent: Col
 	match id():
 		"a":
 			# A coal carried at the hip in an iron cage: the heir is the only warm thing between the hearth and the pyre.
-			var coal := StandardMaterial3D.new()
-			coal.albedo_color = Color.BLACK
-			coal.emission_enabled = true
-			coal.emission = EMBER
-			coal.emission_energy_multiplier = 4.0
+			var coal := Mats.std({"albedo_color": Color.BLACK, "emission_enabled": true, "emission": EMBER, "emission_energy_multiplier": 4.0})
 			var s := SphereMesh.new()
 			s.radius = 0.07
 			s.height = 0.14
 			s.radial_segments = 8
 			s.rings = 4
 			_part(torso, s, Vector3(-0.27 * bulk, -0.02, -0.1), coal)
-			var cage := StandardMaterial3D.new()
-			cage.albedo_color = Color("#1A181A")
+			var cage := Mats.std({"albedo_color": Color("#1A181A")})
 			_part(torso, MeshKit.lathe([[0.0, -0.11], [0.095, -0.09], [0.1, -0.07], [0.0, -0.07]], 6), Vector3(-0.27 * bulk, -0.02, -0.1), cage)
 			_part(torso, MeshKit.lathe([[0.0, 0.1], [0.1, 0.08], [0.095, 0.06], [0.0, 0.06]], 6), Vector3(-0.27 * bulk, -0.02, -0.1), cage)
 		"b":
 			# The line's banner on a back pole: the names, carried up the stair. It is the one red mark on the page.
-			var pole := StandardMaterial3D.new()
-			pole.albedo_color = Color("#2B2624")
-			pole.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-			pole.next_pass = outline(0.016, 5.0)
+			var pole := Mats.std({"albedo_color": Color("#2B2624"), "diffuse_mode": BaseMaterial3D.DIFFUSE_TOON, "next_pass": outline(0.016, 5.0)})
 			_part(torso, MeshKit.lathe([[0.022, 0.0], [0.02, 1.75], [0.05, 1.8], [0.0, 1.9]], 6), Vector3(0.12, 0.1, 0.24 * bulk), pole, Vector3(-6, 0, 0))
-			var cloth := ShaderMaterial.new()
-			cloth.shader = _shader("banner", """
-shader_type spatial;
-render_mode cull_disabled, unshaded;
-uniform vec3 tint : source_color = vec3(0.64, 0.15, 0.11);
-uniform vec3 ink : source_color = vec3(0.1, 0.09, 0.09);
-void vertex() {
-	float w = UV.y;
-	VERTEX.z += sin(TIME * 2.1 + UV.y * 5.0) * 0.05 * w;
-	VERTEX.x += sin(TIME * 1.6 + UV.y * 4.0) * 0.03 * w;
-}
-void fragment() {
-	// A swallow-tailed pennon ruled like a ledger page: thirty lines, one hand.
-	float tail = abs(UV.x - 0.5) * 2.0;
-	if (UV.y > 0.78 + 0.22 * tail) { discard; }
-	float rule = step(0.72, fract(UV.y * 15.0)) * step(0.16, UV.x) * step(UV.x, 0.84) * step(UV.y, 0.72);
-	float edge = step(UV.x, 0.06) + step(0.94, UV.x) + step(UV.y, 0.03);
-	ALBEDO = mix(tint, ink, clamp(rule * 0.75 + edge, 0.0, 1.0));
-}
-""")
-			cloth.set_shader_parameter("tint", OATH_RED)
+			var cloth := Mats.shaded("banner", {"tint": OATH_RED})
 			var q := QuadMesh.new()
 			q.size = Vector2(0.34, 1.0)
 			q.subdivide_depth = 8
 			_part(torso, q, Vector3(0.12 + 0.19, 1.3, 0.24 * bulk + 0.16), cloth, Vector3(-6, 0, 0))
 		"c":
 			# The hearth's coal in a lantern on a crook over the shoulder: the light the heir walks in.
-			var iron := StandardMaterial3D.new()
-			iron.albedo_color = Color("#2A2C34")
-			iron.roughness = 0.7
+			var iron := Mats.std({"albedo_color": Color("#2A2C34"), "roughness": 0.7})
 			var crook := MeshKit.tube(PackedVector3Array([Vector3(0, 0.0, 0), Vector3(0, 1.5, 0.04), Vector3(-0.05, 1.78, 0.02), Vector3(-0.22, 1.86, -0.04), Vector3(-0.34, 1.76, -0.08)]),
 				PackedFloat32Array([0.022, 0.02, 0.018, 0.016, 0.012]), 6)
 			_part(torso, crook, Vector3(0.1, 0.1, 0.25 * bulk), iron)
-			var flame := StandardMaterial3D.new()
-			flame.albedo_color = Color.BLACK
-			flame.emission_enabled = true
-			flame.emission = AMBER
-			flame.emission_energy_multiplier = 2.2
+			var flame := Mats.std({"albedo_color": Color.BLACK, "emission_enabled": true, "emission": AMBER, "emission_energy_multiplier": 2.2})
 			var at := Vector3(0.1 - 0.34, 0.1 + 1.6, 0.25 * bulk - 0.08)
 			_part(torso, MeshKit.lathe([[0.0, -0.1], [0.06, -0.08], [0.075, 0.0], [0.05, 0.09], [0.0, 0.12]], 6), at, flame)
 			_part(torso, MeshKit.lathe([[0.0, 0.11], [0.09, 0.1], [0.03, 0.17], [0.0, 0.2]], 6), at, iron)
@@ -951,8 +768,8 @@ static func indoors(scene: Node3D, cam: Node3D, env: Environment, open_sky: bool
 	if not cinder():
 		return
 	scene.add_child(_veil())
-	if _mats.has("rim"):
-		(_mats.rim as ShaderMaterial).set_shader_parameter("pyre_dir", Vector3(0.0, 0.45, -1.0).normalized())
+	if Mats.has("look|rim"):
+		(Mats.peek("look|rim") as ShaderMaterial).set_shader_parameter("pyre_dir", Vector3(0.0, 0.45, -1.0).normalized())
 	var ash := _ash(scene)
 	ash.amount = 40 if lean() else 110
 	ash.emission_box_extents = Vector3(9, 4, 9)
@@ -964,13 +781,9 @@ static func indoors(scene: Node3D, cam: Node3D, env: Environment, open_sky: bool
 	cam.add_child(ash)
 	_nodes.erase("ash")  # it rides the camera; `tick` is the land's
 	if open_sky and env != null and env.sky != null:
-		var sm := ShaderMaterial.new()
-		sm.shader = _sky_shader()
 		var p := {"top": Color("#121116"), "horizon": env.fog_light_color, "glow": Color("#FF5A14"), "glow_dir": Vector3(0.0, 0.5, -1.0).normalized(),
 			"glow_power": 5.0, "glow_amount": 1.0, "cloud": Color("#241F23"), "cloud_amount": 0.8}
-		for k in p:
-			sm.set_shader_parameter(k, p[k])
-		env.sky.sky_material = sm
+		env.sky.sky_material = Mats.shaded("sky", p)
 
 
 ## The light the heir carries indoors: the coal, not a white lantern.
@@ -1022,16 +835,7 @@ static func npc(look: Dictionary, npc_id: String, n := 0) -> Dictionary:
 
 
 static func _flat(c: Color) -> StandardMaterial3D:
-	var key := "flat|" + c.to_html()
-	if not _mats.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = c
-		m.roughness = 1.0
-		m.metallic = 0.0
-		m.emission_enabled = true
-		m.emission = c * 0.3
-		_mats[key] = m
-	return _mats[key]
+	return Mats.std({"albedo_color": c, "roughness": 1.0, "metallic": 0.0, "emission_enabled": true, "emission": c * 0.3}, "look|flat|" + c.to_html())
 
 
 ## Builds a villager's head in place of a helm; false when the style asks for a helm (then the caller builds it as before).

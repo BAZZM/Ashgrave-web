@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 ## Texture kit (lane G2, docs/TEXTURE_LOOK.md): shared, cached materials and shader strings that put the
 ## owner's textures on the world in one of three colour treatments. The real game uses GRAIN for ground and water
@@ -20,6 +21,7 @@ const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--l
 ## StandardMaterial3D's albedo_color behaves in the Compatibility renderer (measured: a flat plaster wall and a
 ## textured one only agree in mean brightness this way), so a textured surface has the mean colour of the flat one.
 ## Shaders are strings, one per (kind, treatment), cached; materials are cached by kind, treatment and colours.
+## Both live in the material library (mats.gd): the shader sources there, the materials under keys that start `tex|`.
 
 const FLAT := 0
 const GRAIN := 1
@@ -100,8 +102,9 @@ const WORLD_FOG := Color("#6E7470")      # the ramp mixes 10% of this into the d
 const TINT_GRAIN := {"forest": Color("#566253"), "ashlands": Color("#605C5B"), "village": Color("#596635"), "meadow": Color("#4A5831")}
 
 static var _tex := {}
-static var _shaders := {}
-static var _mats := {}
+static var _card_mesh: ArrayMesh
+## What this kit's keys start with in the material library.
+const K := "tex|"
 ## Paths loaded so far (for the memory report).
 static var loaded := []
 
@@ -147,30 +150,10 @@ static func world_pal() -> Dictionary:
 	return {"path": PATH_LIGHT, "path_ash": PATH_ASH, "mud": Land.SHORE_COLOR, "fog": WORLD_FOG, "deep": WATER_DEEP, "shallow": WATER_SHALLOW}
 
 
-static func _shader(key: String, code: String) -> Shader:
-	if not _shaders.has(key):
-		var s := Shader.new()
-		s.code = code
-		_shaders[key] = s
-	return _shaders[key]
-
-
-static func _sm(shader: Shader) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = shader
-	return m
-
-
 ## Today's flat material: albedo colour, or the mesh's vertex colour when `vertex_colour`.
 static func flat_mat(color: Color, vertex_colour := false, rough := 0.9, glow := 0.0) -> StandardMaterial3D:
 	var key := "flat|%s|%s|%s" % [color.to_html(), vertex_colour, rough]
-	if not _mats.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = color
-		m.roughness = rough
-		m.vertex_color_use_as_albedo = vertex_colour
-		_mats[key] = m
-	return _mats[key]
+	return Mats.std({"albedo_color": color, "roughness": rough, "vertex_color_use_as_albedo": vertex_colour}, K + key)
 
 
 ## Raw colour as a vec3: the terrain's convention (today's vertex colours are used as they are).
@@ -178,112 +161,9 @@ static func _vec(c: Color) -> Vector3:
 	return Vector3(c.r, c.g, c.b)
 
 
-## Shared GLSL: the ramp (GRAIN), the grade (SOURCE), the macro noise (both).
-const COMMON := """
-const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
-vec3 ramp(vec3 tint, float g, float d, vec3 fog) {
-	float dd = d + (max(tint.r, max(tint.g, tint.b)) < 0.25 ? 0.10 : 0.0);
-	vec3 light = tint * (1.0 + dd);
-	vec3 dark = mix(tint * (1.0 - dd), fog, 0.10);
-	return mix(dark, light, g);
-}
-// p = (desaturation, k toward the palette, contrast). cn: the texel's chroma (colour divided by its luminance),
-// desaturated; gain: brightness against the texture's own mean, softened by `contrast` and clamped. k = 0 keeps the
-// source's hue at the palette's brightness; k = 1 is the palette hue (tint) with only the texture's local variation.
-vec3 grade(vec3 c, vec3 mean_c, vec3 tint, vec3 p) {
-	float l = max(dot(c, LUMA), 1e-4);
-	float lm = dot(mean_c, LUMA);
-	vec3 cn = mix(c / l, vec3(1.0), p.x);
-	vec3 mn = mix(mean_c / lm, vec3(1.0), p.x);
-	vec3 hue = clamp(cn / mn, vec3(0.6), vec3(1.6));
-	float gain = clamp(1.0 + (l / lm - 1.0) * p.z, 0.3, 1.8);
-	return gain * mix(cn * dot(tint, LUMA), tint * hue, p.y);
-}
-float macro(vec2 p) {
-	return 1.0 + 0.08 * (0.5 * sin(p.x * 0.1698 + sin(p.y * 0.1131) * 1.7) + 0.5 * sin(p.y * 0.1698 + sin(p.x * 0.0905) * 1.3));
-}
-float both(float a, float b) {
-	return clamp(0.5 + ((a - 0.5) + (b - 0.5)) * 0.7071, 0.0, 1.0);
-}
-"""
-
-const SAMP_REPEAT := ": filter_linear_mipmap_anisotropic, repeat_enable"
-## No `source_color` hint on the colour textures: the stored values are used undecoded on every device, like the palette
-## colours, so the means in TEX_MEAN hold wherever the sampler would otherwise decide per device.
-const SAMP_REPEAT_SRGB := ": filter_linear_mipmap_anisotropic, repeat_enable"
-
-
 ## ---- terrain: world-space, four layers by per-vertex weights --------------------------------------------
 ## Vertex data (build_ground): COLOR.rgb = the biome tint, UV = (path weight, mud weight), UV2 = (forest weight, Ashlands weight).
 ## GRAIN reads terrain_a and terrain_b twice (two scales) = 4 reads; SOURCE reads grass, forest floor, trail, mud once = 4.
-static func _terrain_code(t: int) -> String:
-	var head := "shader_type spatial;\nrender_mode specular_disabled;\n" + COMMON + """
-varying vec3 wp;
-uniform vec3 path_col;
-uniform vec3 path_ash;
-uniform vec3 mud_col;
-uniform vec3 fog_col;
-uniform float tile = 4.0;
-uniform float tile2 = 9.2;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-"""
-	if t == GRAIN:
-		return head + """
-uniform sampler2D tex_a""" + SAMP_REPEAT + """;
-uniform sampler2D tex_b""" + SAMP_REPEAT + """;
-uniform float d_base = 0.18;
-uniform float d_forest = 0.20;
-uniform float d_path = 0.28;
-uniform float d_path_edge = 0.18;
-uniform float d_mud = 0.20;
-uniform float d_ash = 0.12;
-uniform float cap_ash = 0.62;
-// Vertex data (TexKit.build_ground): COLOR = the region's ground tint, UV = (trail weight, mud weight),
-// UV2 = (forest-floor weight, Ashlands weight). The trail is its own colour (path_col, or path_ash in the Ashlands) with grain: its depth is
-// d_path at the trail's middle and falls to d_path_edge at its edges; the Ashlands use their own trail colour, a shallower
-// ground grain (d_ash) and no grain highlights above cap_ash (the pale scratch lines of the forest-floor map read as frost).
-void fragment() {
-	vec2 p = wp.xz;
-	vec2 u1 = p / tile;
-	vec2 u2 = (mat2(vec2(0.866, -0.5), vec2(0.5, 0.866)) * p) / tile2 + vec2(0.37, 0.61);
-	vec4 a1 = texture(tex_a, u1); vec4 a2 = texture(tex_a, u2);
-	vec4 b1 = texture(tex_b, u1); vec4 b2 = texture(tex_b, u2);
-	float nm = smoothstep(0.35, 0.65, 0.5 + 0.5 * sin(p.x * 0.071 + sin(p.y * 0.053) * 2.0) * sin(p.y * 0.047 + 1.0));
-	float g_grass = both(mix(a1.r, a1.g, nm), mix(a2.r, a2.g, nm));
-	float ash = UV2.y;
-	float g_forest = both(b1.r, b2.r);
-	g_forest = mix(g_forest, min(g_forest, cap_ash), ash);
-	float g_path = both(a1.b, a2.b);
-	float g_mud = both(a1.a, a2.a);
-	vec3 tint = COLOR.rgb;
-	vec3 col = mix(ramp(tint, g_grass, d_base, fog_col), ramp(tint, g_forest, mix(d_forest, d_ash, ash), fog_col), UV2.x);
-	float dp = mix(d_path_edge, d_path, UV.x);
-	vec3 pcol = ramp(mix(path_col, path_ash, ash), g_path, dp, fog_col);
-	col = mix(col, pcol, UV.x);
-	col = mix(col, ramp(mud_col, g_mud, d_mud, fog_col), UV.y);
-	ALBEDO = col * macro(p);
-	ROUGHNESS = 1.0;
-}
-"""
-	return head + """
-uniform sampler2D t_grass""" + SAMP_REPEAT_SRGB + """;
-uniform sampler2D t_forest""" + SAMP_REPEAT_SRGB + """;
-uniform sampler2D t_path""" + SAMP_REPEAT_SRGB + """;
-uniform sampler2D t_mud""" + SAMP_REPEAT_SRGB + """;
-uniform vec3 m_grass; uniform vec3 m_forest; uniform vec3 m_path; uniform vec3 m_mud;
-uniform vec3 g_grass; uniform vec3 g_forest; uniform vec3 g_path; uniform vec3 g_mud;
-void fragment() {
-	vec2 p = wp.xz;
-	vec2 q = p + 1.3 * vec2(sin(p.y * 0.31), sin(p.x * 0.27));
-	vec2 u = q / tile;
-	vec3 tint = COLOR.rgb;
-	vec3 col = mix(grade(texture(t_grass, u).rgb, m_grass, tint, g_grass), grade(texture(t_forest, u).rgb, m_forest, tint, g_forest), UV2.x);
-	col = mix(col, grade(texture(t_path, u).rgb, m_path, path_col, g_path), UV.x);
-	col = mix(col, grade(texture(t_mud, u).rgb, m_mud, mud_col, g_mud), UV.y);
-	ALBEDO = col * macro(p);
-	ROUGHNESS = 1.0;
-}
-"""
 
 
 static func _g(name: String) -> Vector3:
@@ -298,14 +178,14 @@ static func _m(name: String) -> Vector3:
 ## pal: {path: Color, mud: Color, fog: Color, path_ash: Color (optional)}. The mesh must come from build_ground().
 static func terrain(t: int, pal: Dictionary) -> Material:
 	var key := "terrain|%d|%s|%s|%s|%s" % [t, pal.path.to_html(), pal.mud.to_html(), pal.fog.to_html(), pal.get("path_ash", pal.path).to_html()]
-	if _mats.has(key):
-		return _mats[key]
+	if Mats.has(K + key):
+		return Mats.peek(K + key)
 	var m: Material
 	var a: Texture2D = tex("packed/terrain_a") if t == GRAIN else (tex("ground/grass_lush") if t == SOURCE else null)
 	if t == FLAT or a == null:
 		m = flat_mat(Color.WHITE, true, 0.95)
 	else:
-		var sm := _sm(_shader("terrain%d" % t, _terrain_code(t)))
+		var sm := Mats.fresh_shaded("terrain%d" % t)
 		sm.set_shader_parameter("path_col", _vec(pal.path))
 		sm.set_shader_parameter("path_ash", _vec(pal.get("path_ash", pal.path)))
 		sm.set_shader_parameter("mud_col", _vec(pal.mud))
@@ -328,7 +208,7 @@ static func terrain(t: int, pal: Dictionary) -> Material:
 				sm.set_shader_parameter("m_" + pair[0], _m(pair[1]))
 				sm.set_shader_parameter("g_" + pair[0], _g(pair[1]))
 		m = sm
-	_mats[key] = m
+	Mats.put(K + key, m)
 	return m
 
 
@@ -358,96 +238,19 @@ static func build_ground(origin: Vector2, size: Vector2, n: Vector2i, f: Callabl
 
 ## ---- water: two scrolling samples, deep to shallow by a baked shore factor -----------------------------
 ## Vertex data (build_water): UV.x = shallow factor 0 (deep) .. 1 (at the shore). No depth or screen texture.
-static func _water_code(t: int) -> String:
-	var head := "shader_type spatial;\nrender_mode specular_disabled, cull_back;\n" + COMMON + """
-varying vec3 wp;
-uniform vec3 deep_col;
-uniform vec3 shallow_col;
-uniform vec3 fog_col;
-uniform float tile = 4.0;
-uniform float tile2 = 6.5;
-uniform float a_deep = 0.80;
-uniform float a_shallow = 0.72;
-uniform float time_override = -1.0;
-uniform float ripple_k = 0.15;
-uniform sampler2D ripple""" + SAMP_REPEAT + """;
-void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-"""
-	var body := """
-	float T = time_override < 0.0 ? TIME : time_override;
-	vec2 p = wp.xz;
-	// Two ripple samples turned to different non-right angles against each other and to the texture's own diagonal
-	// (its lines run at 45 degrees; two samples 20 degrees apart made a regular crosshatch, which stretched to horizontal
-	// stripes on far water). The normals are turned back with their samples. Ripples fade out by 15 m from the camera.
-	const float A1 = -0.35;
-	const float A2 = 0.12;
-	mat2 r1 = mat2(vec2(cos(A1), -sin(A1)), vec2(sin(A1), cos(A1)));
-	mat2 r2 = mat2(vec2(cos(A2), -sin(A2)), vec2(sin(A2), cos(A2)));
-	vec2 d1 = vec2(0.94, 0.34) * 0.04 * T;
-	vec2 d2 = vec2(0.77, 0.64) * 0.025 * T;
-	vec2 pr = r2 * (p * vec2(1.0, 1.0));
-	vec2 pq = r1 * p;
-	float dist = length(VERTEX);
-	float rf = 1.0 - smoothstep(6.0, 15.0, dist);
-	vec2 n1 = (texture(ripple, (pq + d1) / 3.0).rg - 0.5) * 2.0 * r1;
-	vec2 n2 = (texture(ripple, (pr + d2) / 4.7).ba - 0.5) * 2.0 * r2;
-	vec2 nxy = (n1 + n2) * ripple_k * rf;
-	vec3 nw = normalize(vec3(-nxy.x, 1.0, -nxy.y));
-	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
-	// Shallow tint only at the shore: the baked factor reaches 1 at the shore line and 0 about a metre out.
-	float s = smoothstep(0.35, 0.95, clamp(UV.x, 0.0, 1.0));
-	float farf = smoothstep(10.0, 40.0, dist);
-	ALPHA = mix(mix(a_deep, a_shallow, s), 0.92, farf);
-	ROUGHNESS = mix(0.10, 0.35, farf);
-	METALLIC = 0.0;
-	SPECULAR = 0.25 * (1.0 - 0.8 * farf);
-"""
-	if t == GRAIN:
-		return head + """
-uniform sampler2D tex_b""" + SAMP_REPEAT + """;
-uniform float d = 0.15;
-void fragment() {
-""" + body + """
-	vec2 w1 = (pq + d1) / tile;
-	vec2 w2 = (pr + d2) / tile2;
-	vec4 b1 = texture(tex_b, w1); vec4 b2 = texture(tex_b, w2);
-	float gf = 1.0 - smoothstep(25.0, 60.0, dist);   // far water: the mean, not a pattern
-	float g_deep = mix(0.5, both(b1.b, b2.b), gf);
-	float g_sh = mix(0.5, both(b1.g, b2.g), gf);
-	ALBEDO = mix(ramp(deep_col, g_deep, d, fog_col), ramp(shallow_col, g_sh, d, fog_col), s) * (1.0 - 0.12 - 0.40 * farf);
-}
-"""
-	return head + """
-uniform sampler2D t_deep""" + SAMP_REPEAT_SRGB + """;
-uniform sampler2D t_shallow""" + SAMP_REPEAT_SRGB + """;
-uniform vec3 m_deep; uniform vec3 m_shallow; uniform vec3 g_deep; uniform vec3 g_shallow;
-void fragment() {
-""" + body + """
-	vec2 w1 = (p + d1) / tile;
-	vec2 w2 = (pr + d2) / tile2;
-	vec3 cd = 0.5 * (texture(t_deep, w1).rgb + texture(t_deep, w2).rgb);
-	vec3 cs = texture(t_shallow, w1).rgb;
-	ALBEDO = mix(grade(cd, m_deep, deep_col, g_deep), grade(cs, m_shallow, shallow_col, g_shallow), s);
-}
-"""
 
 
 ## pal: {deep: Color, shallow: Color, fog: Color}. FLAT is today's translucent plane.
 static func water(t: int, pal: Dictionary) -> Material:
 	var key := "water|%d|%s|%s" % [t, pal.deep.to_html(), pal.shallow.to_html()]
-	if _mats.has(key):
-		return _mats[key]
+	if Mats.has(K + key):
+		return Mats.peek(K + key)
 	var m: Material
 	var a: Texture2D = tex("packed/ripple") if t != FLAT else null
 	if t == FLAT or a == null:
-		var fm := StandardMaterial3D.new()
-		fm.albedo_color = Color(0.12, 0.32, 0.42, 0.72)
-		fm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		fm.metallic = 0.5
-		fm.roughness = 0.08
-		m = fm
+		m = Mats.fresh({"albedo_color": Color(0.12, 0.32, 0.42, 0.72), "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "metallic": 0.5, "roughness": 0.08})
 	else:
-		var sm := _sm(_shader("water%d" % t, _water_code(t)))
+		var sm := Mats.fresh_shaded("water%d" % t)
 		sm.set_shader_parameter("ripple", a)
 		sm.set_shader_parameter("deep_col", _vec(pal.deep))
 		sm.set_shader_parameter("shallow_col", _vec(pal.shallow))
@@ -465,7 +268,7 @@ static func water(t: int, pal: Dictionary) -> Material:
 			sm.set_shader_parameter("g_deep", _g("water_deep"))
 			sm.set_shader_parameter("g_shallow", _g("water_shallow"))
 		m = sm
-	_mats[key] = m
+	Mats.put(K + key, m)
 	return m
 
 
@@ -492,39 +295,6 @@ static func build_water(origin: Vector2, size: float, n: int, y: float, f: Calla
 ## ---- triplanar solids: walls, wood, bark, canopy ---------------------------------------------------------
 ## Object-space triplanar (a rotated house keeps its courses level), texture-up = object up. `hard` picks the
 ## dominant axis (1 read: right for boxes); otherwise three reads blended by the normal (trunks, lathe canopies).
-static func _tri_code(t: int, hard: bool) -> String:
-	var head := "shader_type spatial;\nrender_mode specular_disabled;\n" + COMMON + """
-varying vec3 lp;
-varying vec3 ln;
-varying vec3 wp;
-uniform vec3 tint;
-uniform vec3 fog_col;
-uniform float tile = 4.0;
-uniform float k_rough = 0.9;
-void vertex() { lp = VERTEX; ln = NORMAL; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-"""
-	var w := "vec3 w = abs(ln);\n"
-	var sample_gr := ""
-	var sample_src := ""
-	if hard:
-		w += "\tbool bx = w.x > w.y && w.x > w.z;\n\tbool by = !bx && w.y > w.z;\n\tvec2 uvh = (bx ? lp.zy : (by ? lp.xz : lp.xy)) / tile;\n"
-		sample_gr = "float g = dot(texture(tex, uvh), mask);\n"
-		sample_src = "vec3 c = texture(tex, uvh).rgb;\n"
-	else:
-		w += "\tw = pow(w, vec3(4.0)); w /= (w.x + w.y + w.z);\n"
-		sample_gr = "float g = dot(texture(tex, lp.zy / tile), mask) * w.x + dot(texture(tex, lp.xz / tile), mask) * w.y + dot(texture(tex, lp.xy / tile), mask) * w.z;\n"
-		sample_src = "vec3 c = texture(tex, lp.zy / tile).rgb * w.x + texture(tex, lp.xz / tile).rgb * w.y + texture(tex, lp.xy / tile).rgb * w.z;\n"
-	if t == GRAIN:
-		return head + "uniform sampler2D tex" + SAMP_REPEAT + ";\nuniform vec4 mask;\nuniform float d = 0.25;\nvoid fragment() {\n\t" + w + "\t" + sample_gr + """
-	ALBEDO = ramp(tint, g, d, fog_col) * macro(wp.xz);
-	ROUGHNESS = k_rough;
-}
-"""
-	return head + "uniform sampler2D tex" + SAMP_REPEAT_SRGB + ";\nuniform vec3 mean_c;\nuniform vec3 grd;\nvoid fragment() {\n\t" + w + "\t" + sample_src + """
-	ALBEDO = grade(c, mean_c, tint, grd) * macro(wp.xz);
-	ROUGHNESS = k_rough;
-}
-"""
 
 
 ## kind: stone, cobble, planks, bark_dec, bark_pine, leaf_broad, leaf_pine.
@@ -542,15 +312,15 @@ const SOLIDS := {
 ## d_scale: the Art Bible's "half d" for kit buildings is passed as 0.5.
 static func solid(kind: String, t: int, tint: Color, fog: Color, d_scale := 1.0) -> Material:
 	var key := "solid|%s|%d|%s|%s|%s" % [kind, t, tint.to_html(), fog.to_html(), d_scale]
-	if _mats.has(key):
-		return _mats[key]
+	if Mats.has(K + key):
+		return Mats.peek(K + key)
 	var def: Dictionary = SOLIDS[kind]
 	var m: Material
 	var a: Texture2D = tex(def.pack if t == GRAIN else def.src) if t != FLAT else null
 	if t == FLAT or a == null:
 		m = flat_mat(tint)
 	else:
-		var sm := _sm(_shader("tri%d%s" % [t, "h" if def.hard else "b"], _tri_code(t, def.hard)))
+		var sm := Mats.fresh_shaded("tri%d%s" % [t, "h" if def.hard else "b"])
 		sm.set_shader_parameter("tex", a)
 		sm.set_shader_parameter("tint", _vec(tint))
 		sm.set_shader_parameter("fog_col", _vec(fog))
@@ -562,47 +332,18 @@ static func solid(kind: String, t: int, tint: Color, fog: Color, d_scale := 1.0)
 			sm.set_shader_parameter("mean_c", _m(def.key))
 			sm.set_shader_parameter("grd", _g(def.key))
 		m = sm
-	_mats[key] = m
+	Mats.put(K + key, m)
 	return m
 
 
 ## ---- foliage cutout cards: alpha scissor, no blending ----------------------------------------------------
-static func _card_code(t: int) -> String:
-	var head := "shader_type spatial;\nrender_mode specular_disabled, cull_disabled;\n" + COMMON + """
-uniform vec3 tint;
-uniform vec3 fog_col;
-"""
-	if t == GRAIN:
-		return head + "uniform sampler2D tex" + SAMP_REPEAT + """;
-uniform vec4 lmask;
-uniform vec4 amask;
-uniform float d = 0.25;
-void fragment() {
-	vec4 v = texture(tex, UV);
-	ALPHA = dot(v, amask);
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALBEDO = ramp(tint, dot(v, lmask), d, fog_col);
-	ROUGHNESS = 1.0;
-}
-"""
-	return head + "uniform sampler2D tex" + SAMP_REPEAT_SRGB + """;
-uniform vec3 mean_c;
-uniform vec3 grd;
-void fragment() {
-	vec4 v = texture(tex, UV);
-	ALPHA = v.a;
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALBEDO = grade(v.rgb, mean_c, tint, grd);
-	ROUGHNESS = 1.0;
-}
-"""
 
 
 ## kind: leaf_broad or leaf_pine. Use on QuadMesh cards (UV 0..1).
 static func cards(kind: String, t: int, tint: Color, fog: Color) -> Material:
 	var key := "cards|%s|%d|%s" % [kind, t, tint.to_html()]
-	if _mats.has(key):
-		return _mats[key]
+	if Mats.has(K + key):
+		return Mats.peek(K + key)
 	var def: Dictionary = SOLIDS[kind]
 	var broad := kind == "leaf_broad"
 	var m: Material
@@ -610,7 +351,7 @@ static func cards(kind: String, t: int, tint: Color, fog: Color) -> Material:
 	if t == FLAT or a == null:
 		m = null
 	else:
-		var sm := _sm(_shader("card%d" % t, _card_code(t)))
+		var sm := Mats.fresh_shaded("card%d" % t)
 		sm.set_shader_parameter("tex", a)
 		sm.set_shader_parameter("tint", _vec(tint))
 		sm.set_shader_parameter("fog_col", _vec(fog))
@@ -622,7 +363,7 @@ static func cards(kind: String, t: int, tint: Color, fog: Color) -> Material:
 			sm.set_shader_parameter("mean_c", _m(def.key))
 			sm.set_shader_parameter("grd", _g(def.key))
 		m = sm
-	_mats[key] = m
+	Mats.put(K + key, m)
 	return m
 
 
@@ -652,45 +393,18 @@ static func cards_ready() -> bool:
 	return tex("packed/foliage") != null
 
 
-static func _tree_code() -> String:
-	return "shader_type spatial;\nrender_mode specular_disabled;\n" + COMMON + """
-varying vec3 lp;
-varying vec3 ln;
-varying vec3 wp;
-uniform vec3 fog_col;
-uniform sampler2D tex""" + SAMP_REPEAT + """;
-uniform vec4 mask_a;
-uniform vec4 mask_b;
-uniform float node = 0.0;
-uniform float tile_a = 2.0;
-uniform float tile_b = 0.9;
-uniform float d_a = 0.25;
-uniform float d_b = 0.25;
-void vertex() { lp = VERTEX; ln = NORMAL; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
-void fragment() {
-	vec3 tint = COLOR.rgb;
-	bool crown = node > 0.5 && tint.g > tint.r;
-	vec4 m = crown ? mask_b : mask_a;
-	float t = crown ? tile_b : tile_a;
-	float dd = crown ? d_b : d_a;
-	vec3 w = pow(abs(ln), vec3(4.0)); w /= (w.x + w.y + w.z);
-	float g = dot(texture(tex, lp.zy / t), m) * w.x + dot(texture(tex, lp.xz / t), m) * w.y + dot(texture(tex, lp.xy / t), m) * w.z;
-	ALBEDO = ramp(tint, g, dd, fog_col) * macro(wp.xz);
-	ROUGHNESS = 0.9;
-}
-"""
 
 
 ## The shared GRAIN material of a kind of tree (TREE_KINDS), or null when the level forbids textures or the pack lacks them.
 static func tree_mat(kind: String) -> Material:
 	var key := "tree|" + kind
-	if _mats.has(key):
-		return _mats[key]
+	if Mats.has(K + key):
+		return Mats.peek(K + key)
 	var a: Texture2D = tex("packed/trees")
 	if a == null:
 		return null
 	var def: Array = TREE_KINDS[kind]
-	var sm := _sm(_shader("tree", _tree_code()))
+	var sm := Mats.fresh_shaded("tree")
 	sm.set_shader_parameter("tex", a)
 	sm.set_shader_parameter("fog_col", _vec(WORLD_FOG))
 	sm.set_shader_parameter("mask_a", def[0])
@@ -702,38 +416,28 @@ static func tree_mat(kind: String) -> Material:
 	sm.set_shader_parameter("tile_b", TILE_TREE_LEAF)
 	sm.set_shader_parameter("d_a", D_CANOPY_TREE if leaf else D_BARK_TREE)
 	sm.set_shader_parameter("d_b", D_CANOPY_TREE)
-	_mats[key] = sm
+	Mats.put(K + key, sm)
 	return sm
 
 
 ## Cutout-card material for broadleaf canopies: the tint is the instance colour. Sampled from packed/foliage (lum R, alpha B).
 static func tree_cards_mat() -> Material:
-	if _mats.has("tree|cards"):
-		return _mats["tree|cards"]
+	if Mats.has(K + "tree|cards"):
+		return Mats.peek(K + "tree|cards")
 	var a: Texture2D = tex("packed/foliage")
 	if a == null:
 		return null
-	var sm := _sm(_shader("treecard", "shader_type spatial;\nrender_mode specular_disabled, cull_disabled;\n" + COMMON + """
-uniform vec3 fog_col;
-uniform sampler2D tex""" + SAMP_REPEAT + """;
-void fragment() {
-	vec4 v = texture(tex, UV);
-	ALPHA = v.b;
-	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	ALBEDO = ramp(COLOR.rgb * 0.9, v.r, 0.25, fog_col);
-	ROUGHNESS = 1.0;
-}
-"""))
+	var sm := Mats.fresh_shaded("treecard")
 	sm.set_shader_parameter("tex", a)
 	sm.set_shader_parameter("fog_col", _vec(WORLD_FOG))
-	_mats["tree|cards"] = sm
+	Mats.put(K + "tree|cards", sm)
 	return sm
 
 
 ## One mesh of six cards around a broadleaf canopy (shared by every oak; one instance per tree, scaled and turned with it).
 static func tree_cards_mesh() -> ArrayMesh:
-	if _mats.has("tree|cardmesh"):
-		return _mats["tree|cardmesh"]
+	if _card_mesh != null:
+		return _card_mesh
 	var vs := PackedVector3Array()
 	var ns := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -759,58 +463,13 @@ static func tree_cards_mesh() -> ArrayMesh:
 	arr[Mesh.ARRAY_INDEX] = idx
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	_mats["tree|cardmesh"] = m
+	_card_mesh = m
 	return m
 
 
 ## ---- fighter armour: palette colour plus a small tiling detail overlay ----------------------------------
 ## Object-space (rest pose) coordinates, so the overlay rides with each rigid part and does not swim. Keeps the
 ## fighters' rim and self-light exactly as placeholder_visual.gd's _metal() sets them.
-static func _armour_code(t: int) -> String:
-	var head := "shader_type spatial;\n" + "render_mode specular_disabled;\n" + COMMON + """
-varying vec3 lp;
-varying vec3 ln;
-uniform vec3 base_col;
-uniform vec3 emit_col;
-uniform vec3 fog_col;
-uniform float tile = 0.5;
-uniform float metal = 0.35;
-uniform float rough = 0.45;
-uniform float rim_amt = 0.9;
-uniform float rim_tint = 0.3;
-void vertex() { lp = VERTEX; ln = NORMAL; }
-"""
-	var tri := """
-	vec3 w = pow(abs(ln), vec3(4.0)); w /= (w.x + w.y + w.z);
-"""
-	if t == GRAIN:
-		return head + "uniform sampler2D tex" + SAMP_REPEAT + """;
-uniform vec4 mask;
-uniform float d = 0.3;
-void fragment() {""" + tri + """
-	float g = dot(texture(tex, lp.zy / tile), mask) * w.x + dot(texture(tex, lp.xz / tile), mask) * w.y + dot(texture(tex, lp.xy / tile), mask) * w.z;
-	ALBEDO = ramp(base_col, g, d, fog_col);
-	METALLIC = metal;
-	ROUGHNESS = clamp(rough + (g - 0.5) * 0.24, 0.05, 1.0);
-	RIM = rim_amt;
-	RIM_TINT = rim_tint;
-	EMISSION = emit_col;
-}
-"""
-	return head + "uniform sampler2D tex" + SAMP_REPEAT_SRGB + """;
-uniform vec3 mean_c;
-uniform vec3 grd;
-void fragment() {""" + tri + """
-	vec3 c = texture(tex, lp.zy / tile).rgb * w.x + texture(tex, lp.xz / tile).rgb * w.y + texture(tex, lp.xy / tile).rgb * w.z;
-	float l = dot(c, LUMA);
-	ALBEDO = grade(c, mean_c, base_col, grd);
-	METALLIC = metal;
-	ROUGHNESS = clamp(rough + (l / max(dot(mean_c, LUMA), 0.01) - 1.0) * 0.12, 0.05, 1.0);
-	RIM = rim_amt;
-	RIM_TINT = rim_tint;
-	EMISSION = emit_col;
-}
-"""
 
 
 const ARMOUR := {
@@ -829,7 +488,7 @@ static func armour(kind: String, t: int, old: StandardMaterial3D, d: float, fog:
 	var a: Texture2D = tex("packed/detail" if t == GRAIN else def.src)
 	if a == null:
 		return old
-	var sm := _sm(_shader("armour%d" % t, _armour_code(t)))
+	var sm := Mats.fresh_shaded("armour%d" % t)
 	sm.set_shader_parameter("tex", a)
 	sm.set_shader_parameter("base_col", _vec(old.albedo_color))
 	sm.set_shader_parameter("emit_col", _vec(old.emission) * old.emission_energy_multiplier)
@@ -849,53 +508,20 @@ static func armour(kind: String, t: int, old: StandardMaterial3D, d: float, fog:
 
 
 ## ---- banner cloth: used once (UV placed), never tiled; sways like the fighters' cloth ------------------
-static func _banner_code(t: int) -> String:
-	var head := "shader_type spatial;\nrender_mode cull_disabled, specular_disabled;\n" + COMMON + """
-uniform vec3 dark_col;
-uniform vec3 light_col;
-uniform float sway = 0.05;
-uniform float time_override = -1.0;
-// The banner is 0.8 x 2.2 m: show the 512 px cloth once, cropped to that aspect (never tiled), not stretched.
-const vec2 CROP = vec2(1.0, 0.364);
-const vec2 OFF = vec2(0.0, 0.30);
-void vertex() {
-	float T = time_override < 0.0 ? TIME : time_override;
-	float w = UV.y * UV.y;
-	VERTEX.z += (sin(T * 1.9 + UV.x * 4.0 + UV.y * 3.0) * sway) * w;
-	VERTEX.x += sin(T * 1.4 + UV.y * 5.0) * sway * 0.4 * w;
-}
-"""
-	if t == GRAIN:
-		return head + "uniform sampler2D tex" + SAMP_REPEAT.replace(", repeat_enable", ", repeat_disable") + """;
-void fragment() {
-	float g = texture(tex, OFF + UV * CROP).a;
-	ALBEDO = mix(dark_col, light_col, g);
-	ROUGHNESS = 0.9;
-}
-"""
-	return head + "uniform sampler2D tex" + SAMP_REPEAT_SRGB.replace(", repeat_enable", ", repeat_disable") + """;
-uniform vec3 mean_c;
-uniform vec3 grd;
-void fragment() {
-	vec3 c = texture(tex, OFF + UV * CROP).rgb;
-	ALBEDO = grade(c, mean_c, dark_col, grd);
-	ROUGHNESS = 0.9;
-}
-"""
 
 
 ## dark: the heraldry colour (GRAIN: dark end of the ramp; SOURCE: the colour the cloth is graded toward);
 ## light: Brass (GRAIN only).
 static func banner(t: int, dark: Color, light: Color) -> Material:
 	var key := "banner|%d|%s|%s" % [t, dark.to_html(), light.to_html()]
-	if _mats.has(key):
-		return _mats[key]
+	if Mats.has(K + key):
+		return Mats.peek(K + key)
 	var m: Material
 	var a: Texture2D = tex("packed/detail" if t == GRAIN else "cloth/heraldic_cloth") if t != FLAT else null
 	if t == FLAT or a == null:
 		m = flat_mat(dark, false, 0.9)
 	else:
-		var sm := _sm(_shader("banner%d" % t, _banner_code(t)))
+		var sm := Mats.fresh_shaded("banner%d" % t)
 		sm.set_shader_parameter("tex", a)
 		sm.set_shader_parameter("dark_col", _vec(dark))
 		sm.set_shader_parameter("light_col", _vec(light))
@@ -903,13 +529,13 @@ static func banner(t: int, dark: Color, light: Color) -> Material:
 			sm.set_shader_parameter("mean_c", _m("heraldic_cloth"))
 			sm.set_shader_parameter("grd", _g("heraldic_cloth"))
 		m = sm
-	_mats[key] = m
+	Mats.put(K + key, m)
 	return m
 
 
 ## Free everything cached (the look test calls this when it ends; textures are released with their last user).
 static func clear() -> void:
-	_mats.clear()
-	_shaders.clear()
+	Mats.release(K)
+	_card_mesh = null
 	_tex.clear()
 	loaded.clear()
