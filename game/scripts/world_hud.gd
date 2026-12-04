@@ -33,6 +33,7 @@ var screen := ""
 var craft_skill := "smithing"
 var page := 0
 var tab := "weapon"
+var build := Run.BUILD  # the build number on the title; pin_bot fixes it so a release does not change the pins
 
 var _font: Font
 var _stick_touch := -1

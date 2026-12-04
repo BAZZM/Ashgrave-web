@@ -702,8 +702,14 @@ func _hud_pin() -> void:
 	w.cam.current = true
 	var hud := WorldHud.new()
 	hud.world = w
+	hud.build = 23  # the pins were made on Build 23; the number on the title is not behaviour
 	vp.add_child(hud)
 	hud.set_process(false)
+	# Its own copy of the font with an empty glyph cache: the pixels of text depend on where each glyph sits in the
+	# cache, which otherwise depends on what the game drew before the pin (such as the build number on the title).
+	if hud._font is FontFile:
+		hud._font = hud._font.duplicate()
+		hud._font.clear_cache()
 	var look := {}
 	var touches: Array = [1, 0] if Look.on() else [1]
 	var shots := {}

@@ -62,7 +62,7 @@ func draw_title(s: Vector2) -> void:
 		var stats := "Bloodline %d     Combat %d     Total level %d" % [dd.bloodline, Run.combat_level(), Run.total_level()]
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
-		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % Run.BUILD)
+		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % h.build)
 		return
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
 	h._text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
@@ -74,7 +74,7 @@ func draw_title(s: Vector2) -> void:
 		line += "     Ascension %d" % d.loop
 	h._text(line, Vector2(s.x * 0.5, s.y * 0.48), 24, Color(1, 1, 1, 0.8))
 	h._text("TAP TO BEGIN", Vector2(s.x * 0.5, s.y * 0.74), 36, Color(1, 1, 1, 0.55 + 0.45 * sin(h._clock * 3.0)))
-	h._text("Build %d" % Run.BUILD, Vector2(s.x - 110, s.y - 30), 18, Color(1, 1, 1, 0.6))
+	h._text("Build %d" % h.build, Vector2(s.x - 110, s.y - 30), 18, Color(1, 1, 1, 0.6))
 
 
 func draw(s: Vector2) -> void:
