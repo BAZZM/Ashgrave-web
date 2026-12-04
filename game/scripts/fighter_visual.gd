@@ -175,6 +175,22 @@ static func release_rig() -> void:
 		_rig_script.call(&"shed")
 
 
+## For the land and the tower alike: once the quality level has changed since `rev` (a Run.quality_rev), at Safe let the
+## figures go of what Safe does not draw. Returns the revision now followed.
+static func follow_quality(rev: int) -> int:
+	if Run.quality_rev == rev:
+		return rev
+	if not Run.quality_allows("models"):
+		release_rig()
+	return Run.quality_rev
+
+
+## The hero's gear changed (the bag, the smith, a recipe, a quest): dress it again, with a flash.
+static func redress(v: FighterVisual) -> void:
+	v.configure(hero_cfg())
+	v.flash(Color(1.0, 0.85, 0.5))
+
+
 ## Debug (tools/check.js `rig-cycle`): `--rigcycle=N` adds the scene-cycling counter to the scene that made its hero.
 static func debug_cycle(scene: Node) -> void:
 	for a in OS.get_cmdline_user_args():

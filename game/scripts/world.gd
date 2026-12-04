@@ -169,12 +169,7 @@ func _ready() -> void:
 	cam.add_child(_show_light)
 	add_child(Sfx.new())
 
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	hud = WorldHud.new()
-	hud.world = self
-	layer.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud = WorldHud.attach(self)
 	started = Run.title_seen
 	_update_camera(1.0)
 	if _bot == "tour":
@@ -507,11 +502,7 @@ func _walkable(p: Vector3) -> bool:
 
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func _hero_follow_quality() -> void:
-	if Run.quality_rev == _hero_rev:
-		return
-	_hero_rev = Run.quality_rev
-	if not Run.quality_allows("models"):
-		FighterVisual.release_rig()
+	_hero_rev = FighterVisual.follow_quality(_hero_rev)
 
 
 func _process(delta: float) -> void:
@@ -535,11 +526,7 @@ func _process(delta: float) -> void:
 			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		_update_camera(delta)
 		return
-	var input := stick
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): input.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): input.y += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): input.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): input.x += 1.0
+	var input := WorldHud.move_keys(stick)
 	var dir := Vector3.ZERO
 	if _bot == "tour":
 		dir = _bot_dir()
@@ -842,8 +829,7 @@ func interact() -> void:
 
 
 func refresh_hero() -> void:
-	hero.configure(FighterVisual.hero_cfg())
-	hero.flash(Color(1.0, 0.85, 0.5))
+	FighterVisual.redress(hero)
 
 
 func _remove(e: Dictionary) -> void:

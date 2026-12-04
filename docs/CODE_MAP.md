@@ -63,7 +63,9 @@ Their logic now lives in part scripts:
 | File | Responsible for | Track |
 |---|---|---|
 | `world.gd` | The tower interior (class `World`): tiers, movement, entities, duels hosted inside it. Unsplit. | Shared (World, Traversal, Battle) |
-| `world_hud.gd` | HUD for both the land and the tower: stick, prompts, labels, and the bag, shop, skills, quests, map, players and craft screens. Unsplit and touched by most tracks. | Shared |
+| `world_hud.gd` | HUD for both the land and the tower (class `WorldHud`): its state, input (keys, taps, stick and look drag), the drawing primitives (`_text`, `_box`, `_diamond`, `_wrap`), which screen draws, and the names the robots read (`_buttons`, `_press`, `_talk`, `choice_center`, `journal_check`, ...). `WorldHud.attach(host)` puts it on a world; `WorldHud.move_keys(stick)` is the walking keys both worlds read. Menu screens are redrawn only when what they show changes (`STILL`, `_still_key`). Split by lane N2; pinned by `pin-hud`. | Shared |
+| `world_hud_explore.gd` | The title and the exploring screen: labels over figures, place and purse, buttons, stick, prompt, gathering, xp pops, banner, quest tracker, caption, dash. | Shared |
+| `world_hud_talk.gd`, `world_hud_gear.gd`, `world_hud_craft.gd`, `world_hud_skills.gd`, `world_hud_journal.gd`, `world_hud_players.gd`, `world_hud_map.gd` | One screen each (conversation; bag and smith; crafting station and trader; skills and perks; quest journal; players online; land and tower map with Unstuck and Quality): its layout, taps and drawing. Parts hold the HUD as `h` and no state of their own beyond layout caches. | Shared |
 | `tiers.gd` | Tower tier layouts, themes and entities as data. | World |
 | `land.gd` | The land as data and functions: biomes, river, lake, roads, heights, colours, places, foes. | World (heights/colours: Smoothness, Visual) |
 | `content.gd` | Reads the content data files (`game/data/*.json`: items, crafting, skills, foes, quests) once each and hands them out read-only. See `docs/CONTENT_DATA.md`. | Shared |
