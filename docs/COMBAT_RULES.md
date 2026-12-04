@@ -206,6 +206,18 @@ Camera distance, FOV | 6.6 u, 60° | sprinting 7.4 u, 66°; dash 70° (0.15 s in
 Dash button: 130 px square at (width−380, height−180), key Shift, pips above. World pips
 use `dodge_max` and `dodge_regen`; duels still start full. Nothing new goes on the relay.
 
+Jump (Build 23 candidate): Space on the land (E and Enter still act), a JUMP button 130 px
+square at (width−380, height−370) on touch. Height grows with the speed at take-off: 1.2 u
+standing, 3 u at a run (9.5 u/s), 11 u at a full sprint (12.5 u/s), so a run-up clears the
+tallest tree (about 8.6 u). Gravity 32 u/s², so a sprint jump lasts about 1.65 s and covers
+about 20 u. In the air the hero keeps the take-off speed and turns at 120°/s; no dash, no
+second jump, no prompt or gathering. With the feet 1.6 u or more above the ground, trees,
+rocks, walls, chests and stations do not block and no foe can start a duel; houses, towers,
+water, the tower ground and the map's edges always block, so a jump crosses no river and
+leaves no bounds. Coming down inside a trunk or rock steps the hero off it. No fall damage.
+The camera pulls back 0.25 u per unit of height (max 3 u). The relay state gains an optional
+`h` (feet height while airborne); older builds ignore it. Checked by `check.js jump`.
+
 ## 7. Enemies
 
 Enemies use the same rows and rules; a combo is a list of rows. An existing `AttackDef`

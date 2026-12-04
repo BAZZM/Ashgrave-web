@@ -69,6 +69,8 @@ func _init(owner_world: Overworld) -> void:
 			_qb_pick = int(a.trim_prefix("--pick="))
 	agility = "--agility" in OS.get_cmdline_user_args()
 	agreal = "--agility-real" in OS.get_cmdline_user_args()
+	if "--jump-test" in OS.get_cmdline_user_args():
+		jumptest = preload("res://scripts/jump_bot.gd").new(self, owner_world)
 
 
 func _walk_to(target: Vector3, delta: float) -> Vector3:
@@ -634,6 +636,7 @@ func agility_input(dt: float) -> Vector2:
 ## numbers are game time and do not depend on how fast the machine draws. Prints "AGREAL <name> k=v".
 const AR_FPS := [60, 30, 20]
 var agreal := false
+var jumptest: RefCounted = null  # jump_bot.gd, `--jump-test`
 var _ar_on := false
 var _ar_in := false
 var _ar_surr := false
@@ -674,6 +677,10 @@ func _process(_delta: float) -> void:
 		_ar_started = true
 		_ar_on = true
 		_ar_main()
+	if jumptest != null and not _ar_started and ow.hero != null and ow.started and ow.hud != null and ow.duel == null:
+		_ar_started = true
+		_ar_on = true
+		jumptest.run()
 
 
 func _ar_say(name: String, kv: String) -> void:

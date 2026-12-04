@@ -32,6 +32,10 @@ const DODGE_L := &"Dodge_Left"
 const DODGE_R := &"Dodge_Right"
 const TAUNT := &"Taunt"
 const CHEER := &"Cheer"
+## Jump (anims.glb has no jump clips, and adding one needs the editor): the air pose is the run
+## held mid-stride at JUMP_POSE; the landing plays the pick-up crouch back up from LAND_FROM.
+const JUMP_POSE := 0.25
+const LAND_FROM := 0.3
 const LOOPS := [IDLE, WALK, RUN, BLOCKING]
 
 ## Key clip times (pose the action is read by) for the one-shot actions.

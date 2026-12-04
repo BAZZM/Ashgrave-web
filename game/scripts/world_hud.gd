@@ -96,6 +96,7 @@ func _buttons() -> Dictionary:
 	return {
 		"act": Rect2(s.x - 230, s.y - 220, 170, 170),
 		"dash": Rect2(s.x - 380, s.y - 180, 130, 130),
+		"jump": Rect2(s.x - 380, s.y - 370, 130, 130),
 		"bag": Rect2(s.x - 150, 26, 100, 60),
 		"map": Rect2(s.x - 262, 26, 100, 60),
 		"skills": Rect2(s.x - 394, 26, 120, 60),
@@ -224,6 +225,8 @@ func _input(event: InputEvent) -> void:
 			KEY_E, KEY_SPACE, KEY_ENTER:
 				if not world.started:
 					world.begin()
+				elif event.keycode == KEY_SPACE and world.is_land and screen == "":
+					world.mover.try_jump()  # on the land Space jumps; E and Enter still act
 				elif screen == "":
 					world.interact()
 			KEY_SHIFT:
@@ -280,6 +283,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if world.is_land and _buttons().dash.has_point(pos):
 		world.mover.try_dash()
+		return
+	if world.is_land and Look.touch() and _buttons().jump.has_point(pos):
+		world.mover.try_jump()
 		return
 	if _caption != "" and pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3:
 		_caption_age = 99.0
@@ -806,8 +812,9 @@ func _draw_dash(r: Rect2) -> void:
 			var fl := clampf(px - i, 0.0, 1.0)
 			if fl > 0.0:
 				_diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
-		_text("SHIFT  dash", Vector2(52.0 + n * 22.0 + 4.0, size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
+		_text("SHIFT  dash     SPACE  jump (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
 		return
+	_draw_jump(_buttons().jump)
 	var can: bool = world.mover.dash_ready()
 	_box(r, world.mover.dashing())
 	if not can and not world.mover.dashing():
@@ -821,6 +828,15 @@ func _draw_dash(r: Rect2) -> void:
 		var fill := clampf(pips - i, 0.0, 1.0)
 		if fill > 0.0:
 			_diamond(c, 7.0 * (0.4 + 0.6 * fill), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fill))
+
+
+## The jump button (touch), above DASH. Lit in the air; dim while a jump cannot start.
+func _draw_jump(r: Rect2) -> void:
+	var can: bool = world.mover.jump_ready()
+	_box(r, world.mover.airborne())
+	if not can and not world.mover.airborne():
+		draw_rect(r, Color(0, 0, 0, 0.45))
+	_text("JUMP", r.get_center() + Vector2(0, 8), 22, Color(1, 1, 1, 1.0 if can else 0.5))
 
 
 func _draw_gear(s: Vector2) -> void:
