@@ -730,3 +730,43 @@ unchanged. No limit was raised.
 comments out is the same walk and would be a smaller saving. The other tooling compiled only on request already was
 (`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
 (`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.
+
+## Instancing of repeated props (lane O1, 4 Dec 2026)
+
+The scatter (trees, dead trees, rocks, reeds, ruin walls) was already one MultiMesh per chunk and kind. What was still
+one MeshInstance3D each is now an instance of a MultiMesh too, with the same transforms and materials:
+
+- **Gatherable nodes** (`overworld_terrain.gd`): trees, ore rocks, herbs, the ashwood and what they leave (stump, bare
+  rock), fishing ripples, and the bridge rails: one MultiMesh per chunk for each mesh, material and shadow setting
+  (`_inst`, built in `STEP_BATCH`). A node keeps its anchor Node3D (`e.node`) but no "full" and "empty" nodes;
+  `show_node(e, full)` packs the shown instances first and sets `visible_instance_count`, so what is hidden is not
+  drawn. Collisions, entities and respawn are unchanged.
+- **Houses and place stones** (`overworld_places.gd`): walls, roof, door and window of each house, the stepping stones
+  and the standing-stone circle are instances of the same per-chunk batches.
+- **The tower** (`world.gd`): the columns, one batch per room, so each room is still culled on its own. The torches
+  stay a node each but share one post mesh and one orb mesh. Batched, the posts were lit a few levels darker in the
+  tower-hall golden shot (one batch spanning a tower with 11 lights; the renderer's limit of 8 lights per object is
+  the likely cause), and the 4,000-triangle orbs were drawn whether in view or not (the hall's primitives rose from
+  111k to 151k). The same limit is why a chunk's batches are safe: no chunk has more than 8 lights in reach.
+- Not instanced: the beasts (they move), chests (removed when opened), the stations, braziers, shrines and the watch
+  tower (one of each), and the floor slabs of the tower (one each, different sizes).
+
+The scene pins changed by design and were re-made (`PIN_UPDATE=1`) in a separate commit after the content and figure
+pins passed unchanged. Old to new:
+
+| View | draw calls | mesh objects | nodes | primitives |
+|---|---|---|---|---|
+| Hearthvale | 196 to 184 | 121 to 108 | 624 to 460 | 122,883 to 127,303 |
+| Greywood | 144 to 125 | 91 to 85 | 623 to 426 | 62,787 to 63,751 |
+| The tower hall | 127 to 121 | 62 to 56 | 164 to 158 | 111,102 to 112,002 |
+
+Primitives rise a little (within the pin's 5%): a chunk's batch is culled whole, so a node just outside the view is
+drawn with its chunk. Survey stops (`BUDGET_PRINT=1 node tools/check.js budget`, one run before and one after), draw
+calls at Full / Safe: title 149 to 143 / 124 to 115, Hearthvale 186 to 186 / 185 to 177, the Meadows 132 to 127 / 146
+to 136, the marsh 150 to 144 / 132 to 125, the quarry 167 to 154 / 181 to 158, the forest, Ruins and Ashlands the
+same (within 1), the wild duel 285 to 272 / 247 to 234, the tower 170 to 164 / 105 to 101, the pack duel 214 to 197 /
+169 to 166. Frames per second read 4 to 8 at every stop before and after (software WebGL; no difference to measure).
+Malloc in use the same within 0.2 MB outside the stops that spread; video the same to within 10 KB except the tower
+(18.6 to 18.1 MB at Full, 12.2 to 11.8 at Safe: the seven torch posts and seven orbs now share one mesh each). The pack is 4.59 MB in gzip,
+as before. Limits unchanged. Golden shots before and after (g3 views, regions, road, tower hall, house wall) differ
+only by the run-to-run noise of the ash, the lantern's flicker and the hero's idle.
