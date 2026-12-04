@@ -6,6 +6,7 @@ const FLOORS := 5
 
 const BUILD := 22
 
+## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
 const BOONS := {
 	"edge": {"name": "Keen Edge", "desc": "+15% sword damage", "max": 6},
 	"vitality": {"name": "Vitality", "desc": "+20 maximum health", "max": 6},
@@ -24,7 +25,6 @@ static var no_save := false
 
 
 static var encounter := {}
-static var session_slain: Array = []
 static var spawn: Variant = "entrance"
 static var captions: Array = []
 static var xp_log: Array = []
@@ -411,36 +411,18 @@ static func save() -> void:
 		f.close()
 
 
+## True when the game was started with an argument that begins with one of `prefixes`. Only tests pass arguments (the
+## page passes none), so this is how a scene decides whether to load its test robots at all.
+static func args_ask(prefixes: Array) -> bool:
+	for a in OS.get_cmdline_user_args():
+		for p: String in prefixes:
+			if a.begins_with(p):
+				return true
+	return false
+
+
 static func boon(id: String) -> int:
 	return int(data.boons.get(id, 0))
-
-
-static func add_boon(id: String) -> void:
-	data.boons[id] = boon(id) + 1
-	save()
-
-
-static func roll_boons() -> Array:
-	var pool: Array = []
-	for id in BOONS:
-		if boon(id) < int(BOONS[id].max):
-			pool.append(id)
-	pool.shuffle()
-	return pool.slice(0, 3)
-
-
-static func xp_needed() -> int:
-	return 80 + 40 * int(data.level)
-
-
-static func add_xp(amount: int) -> int:
-	var gained := 0
-	data.xp += amount
-	while data.xp >= xp_needed():
-		data.xp -= xp_needed()
-		data.level += 1
-		gained += 1
-	return gained
 
 
 static func skill_xp(id: String) -> int:

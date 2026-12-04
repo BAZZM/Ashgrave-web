@@ -998,17 +998,17 @@ const BUDGET = {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: {
-        'title': [68, 24, 190], 'land-village': [74, 27.5, 240], 'land-meadow': [75, 27.5, 170], 'land-forest': [73, 25.5, 150],
-        'land-marsh': [73, 26, 200], 'land-quarry': [73, 26, 210], 'land-ruins': [80, 30.5, 130], 'land-ashlands': [80, 29.5, 110],
-        'duel-solo': [81, 30, 360], 'tower': [65, 21, 220], 'duel-pack': [72, 25, 270],
+        'title': [61, 24, 190], 'land-village': [67, 27.5, 240], 'land-meadow': [67, 27.5, 170], 'land-forest': [66, 25.5, 150],
+        'land-marsh': [66, 26, 200], 'land-quarry': [66, 26, 210], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
+        'duel-solo': [74, 30, 360], 'tower': [58, 21, 220], 'duel-pack': [63, 25, 270],
       },
     },
     {
       name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
-        'title': [67, 17.5, 160], 'land-village': [73, 21, 240], 'land-meadow': [73, 21, 190], 'land-forest': [71, 20, 120],
-        'land-marsh': [72, 20, 170], 'land-quarry': [72, 20, 230], 'land-ruins': [80, 25.5, 120], 'land-ashlands': [79, 25, 110],
-        'duel-solo': [80, 25, 320], 'tower': [62, 14.5, 140], 'duel-pack': [69, 19.5, 220],
+        'title': [60, 17.5, 160], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 120],
+        'land-marsh': [64, 20, 170], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
+        'duel-solo': [71, 25, 320], 'tower': [55, 14.5, 140], 'duel-pack': [62, 19.5, 220],
       },
     },
   ],

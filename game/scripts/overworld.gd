@@ -10,7 +10,6 @@ const OverworldHero := preload("res://scripts/overworld_hero.gd")
 const OverworldInteract := preload("res://scripts/overworld_interact.gd")
 const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
-const OverworldBot := preload("res://scripts/overworld_bot.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 
 var is_land := true
@@ -62,7 +61,10 @@ var mover: OverworldHero
 var interaction: OverworldInteract
 var remotes: OverworldRemote
 var duels: OverworldDuels
-var bots: OverworldBot
+## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
+## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
+var bots: Node
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel="]
 var travel: OverworldTravel
 
 
@@ -78,10 +80,12 @@ func _ready() -> void:
 	interaction = OverworldInteract.new(self)
 	remotes = OverworldRemote.new(self)
 	duels = OverworldDuels.new(self)
-	bots = OverworldBot.new(self)
+	if Run.args_ask(BOT_ARGS):
+		bots = (load("res://scripts/overworld_bot.gd") as GDScript).new(self)
 	travel = OverworldTravel.new(self)
-	for part in [terrain, places, sky, mover, interaction, remotes, duels, bots, travel]:
-		add_child(part)
+	for part: Node in [terrain, places, sky, mover, interaction, remotes, duels, bots, travel]:
+		if part != null:
+			add_child(part)
 	Run.ensure_loaded()
 	var at := ""
 	var direct_duel := false
@@ -196,7 +200,7 @@ func _ready() -> void:
 
 	terrain._update_chunks(true)
 	# A saved spot can lie in a tree or a house (all chunks around it are built just above).
-	if bots.golden == "" and _assettest == null and _shot_path == "":
+	if (bots == null or bots.golden == "") and _assettest == null and _shot_path == "":
 		mover.settle_position("load")
 		Run.data.ow_x = hero_pos.x
 		Run.data.ow_z = hero_pos.z
@@ -443,12 +447,14 @@ func _process(delta: float) -> void:
 	hero_follow_quality()
 	_t += delta
 	sky._day = fmod(sky._day + delta / 480.0, 1.0)
-	bots._take_shot_if_due()
+	if bots != null:
+		bots._take_shot_if_due()
 	terrain._update_chunks()
 	sky._apply_light(clampf(delta * 0.8, 0.0, 1.0))
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
-		bots.golden_pose()
+		if bots != null:
+			bots.golden_pose()
 		if hud.screen in ["bag", "shop"]:
 			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		mover._update_camera(delta)

@@ -86,7 +86,12 @@ Commit the source change together with the new `game_<hash>.wasm` and the
 tells you whether the committed pack matches `game/`.
 
 Scripts ship as plain text and the engine compiles them on load, so no Godot
-install is needed to build. A script with a parse error only fails when the
+install is needed to build. `build.py` packs them without their full-line
+comments (the engine keeps a loaded script's text in memory); line numbers stay
+the same, and `python3 tools/build.py --stripcheck` proves nothing else changed.
+The test robots (`*_bot.gd`) are in the pack but are loaded only when a game
+argument asks for one: keep it so (`load()` at the point of use, never
+`preload`), as `docs/PERF_BUDGET.md`, "Leaner scripts", explains. A script with a parse error only fails when the
 game first loads it, so run the smoke test and exercise the feature you touched.
 
 ## Things to know

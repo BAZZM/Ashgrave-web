@@ -113,16 +113,6 @@ func _menu_rects() -> Array:
 	return out
 
 
-func _card_rects(n: int) -> Array:
-	var s := size
-	var w := minf(310.0, (s.x - 120.0) / 3.0 - 20.0)
-	var total := n * w + (n - 1) * 24.0
-	var out := []
-	for i in n:
-		out.append(Rect2(s.x * 0.5 - total * 0.5 + i * (w + 24.0), s.y * 0.56, w, 190))
-	return out
-
-
 func _input(event: InputEvent) -> void:
 	Look.saw(event)
 	if event is InputEventScreenTouch:
@@ -524,19 +514,6 @@ func _draw() -> void:
 		_draw_buttons()
 		if duel.paused:
 			_draw_pause(s)
-
-
-func _draw_title(s: Vector2) -> void:
-	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.25))
-	_text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
-	draw_line(Vector2(s.x * 0.5 - 260, s.y * 0.4), Vector2(s.x * 0.5 + 260, s.y * 0.4), Color(GOLD.r, GOLD.g, GOLD.b, 0.6), 2.0)
-	_diamond(Vector2(s.x * 0.5, s.y * 0.4), 8.0, GOLD)
-	var d: Dictionary = Run.data
-	var line := "Bloodline %d     Level %d     Stair %d of %d" % [d.bloodline, d.level, d.floor, Run.FLOORS]
-	if int(d.loop) > 0:
-		line += "     Ascension %d" % d.loop
-	_text(line, Vector2(s.x * 0.5, s.y * 0.48), 24, Color(1, 1, 1, 0.8))
-	_text("TAP TO BEGIN", Vector2(s.x * 0.5, s.y * 0.74), 36, Color(1, 1, 1, 0.55 + 0.45 * sin(_clock * 3.0)))
 
 
 func _draw_meters(s: Vector2) -> void:

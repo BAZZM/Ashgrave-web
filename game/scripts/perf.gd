@@ -27,7 +27,6 @@ const FONT_SIZE := 16
 ## script at the top of index.html, window.__ag) keeps the clean-exit flags and is the
 ## only place that reads and classifies the previous run's crumb, so a death during the
 ## engine download is covered too; this file writes the in-game fields and reports.
-const CRUMB_KEY := "ashgrave_crumb"
 const CRUMB_LOG_KEY := "ashgrave_crumb_log"
 const CRUMB_EVERY := 4.0
 const CRUMB_LOG_KEEP := 5

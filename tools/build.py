@@ -7,6 +7,7 @@ root, points index.html at it, and removes the previous pack. The engine itself
 
     python3 tools/build.py                # build the release pack
     python3 tools/build.py --check        # exit 1 if the committed pack is stale
+    python3 tools/build.py --keep-comments  # a pack with the scripts' comment lines left in (for measuring; never commit)
     python3 tools/build.py --looktest     # a test pack that also holds the look-test-only textures and the KayKit probe (never commit its output)
 
 The release pack holds only the textures the real game samples (SHIPPED_TEXTURES: the ground and water grain packs,
@@ -14,6 +15,9 @@ the ripple map and the tree grains; RIG_TEXTURES: the detail grain the character
 other imported textures under game/assets/textures/ (walls, wood, bark, leaf, armour, banner, the colour sources) are
 used only by the debug look-test scene; their .import files and imported forms are left out unless --looktest is
 given, and the look test then falls back to flat (tex_kit.gd).
+
+Scripts are packed without their full-line comments (strip_comments; the source under game/ is never changed):
+`python3 tools/build.py --stripcheck` proves each packed script differs from its source only by comment lines made empty.
 
 Since Build 22 the characters ship: everything under assets/rig/, data/rig.json and the rig scripts, with the scripts of the
 `rig`, `rig-cycle` checks (rig_check.gd, rig_looktest.gd, rig_cycle.gd, rig_proof.gd: 0.02 MB in gzip) so the release
@@ -71,13 +75,61 @@ def look_test_only(with_rig: bool = False) -> set:
     return out
 
 
+def strip_comments(text: str) -> str:
+    """A script as it is packed: every full-line `#` comment made an empty line. Line numbers stay as they are, so an
+    error in the game still names the source's line. Nothing else changes: a comment after code on its line stays, and so
+    does every line that begins or continues inside a string (shader source in mats.gd has lines that start with `#` or
+    `//`), which is why this walks the text as GDScript reads it (", ', their triple forms, backslash escapes) instead
+    of matching lines. `##` doc comments go too: only the editor reads them. Why: the engine keeps a loaded script's
+    source in memory, four bytes a character (docs/PERF_BUDGET.md, "Leaner scripts")."""
+    out = []
+    quote = ""  # the delimiter of the string the walk is inside, "" when in code
+    joined = False  # the line before ended with a backslash in code: this line continues it
+    for line in text.split("\n"):
+        if not quote and not joined and line.lstrip(" \t").startswith("#"):
+            out.append("\r" if line.endswith("\r") else "")
+            continue
+        out.append(line)
+        i, n = 0, len(line)
+        joined = False
+        while i < n:
+            c = line[i]
+            if quote:
+                if c == "\\":
+                    i += 2
+                    continue
+                if line.startswith(quote, i):
+                    i += len(quote)
+                    quote = ""
+                    continue
+            elif c == "#":
+                break
+            elif c in "\"'":
+                quote = c * 3 if line.startswith(c * 3, i) else c
+                i += len(quote)
+                continue
+            elif c == "\\" and not line[i + 1:].strip():
+                joined = True
+            i += 1
+    assert not quote, "strip_comments: a string never closes"
+    return "\n".join(out)
+
+
+def packed_bytes(path: Path) -> bytes:
+    """What goes into the pack for a file under game/: scripts without their comment lines, everything else as it is."""
+    data = path.read_bytes()
+    if path.suffix == ".gd" and "--keep-comments" not in sys.argv:
+        return strip_comments(data.decode("utf-8")).encode("utf-8")
+    return data
+
+
 def build_pack(with_looktest: bool = False) -> bytes:
     # Build 22: the rig is the game's figures, so every pack holds it and the grain its shader reads (RIG_TEXTURES).
     skip = set() if with_looktest else look_test_only(True)
     if not with_looktest:
         skip |= rig_paths(probe_only=True)  # only the look test uses the KayKit probe's imports
     files = sorted(
-        (p.relative_to(GAME).as_posix(), p.read_bytes())
+        (p.relative_to(GAME).as_posix(), packed_bytes(p))
         for p in GAME.rglob("*")
         if p.is_file() and p.relative_to(GAME).as_posix() not in skip
     )
@@ -102,7 +154,43 @@ def build_pack(with_looktest: bool = False) -> bytes:
     return head + b"\0" * (base - len(head)) + blob
 
 
+def strip_check() -> int:
+    """Prove the stripping on every script: same line count, every changed line was a comment line and is now empty, and
+    no such line lies inside a string by a second, independent reading of the text."""
+    bad = 0
+    lines_blanked = chars = 0
+    for p in sorted(GAME.rglob("*.gd")):
+        src = p.read_text()
+        out = strip_comments(src)
+        a, b = src.split("\n"), out.split("\n")
+        if len(a) != len(b):
+            print("%s: line count changed" % p.name)
+            bad += 1
+            continue
+        changed = [i for i, (x, y) in enumerate(zip(a, b)) if x != y]
+        for i in changed:
+            if b[i].strip("\r") or not a[i].lstrip(" \t").startswith("#"):
+                print("%s:%d: changed, and not a comment line made empty" % (p.name, i + 1))
+                bad += 1
+        lines_blanked += len(changed)
+        chars += len(src) - len(out)
+        # Second reading, made another way (one pattern over the whole text): no blanked line may hold part of a string.
+        inside = set()
+        for m in re.finditer(r'''"""(?:\\.|[^\\])*?"""|\'\'\'(?:\\.|[^\\])*?\'\'\'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|#[^\n]*''', src, re.S):
+            if not m.group(0).startswith("#"):
+                first = src.count("\n", 0, m.start())
+                inside.update(range(first, first + m.group(0).count("\n") + 1))
+        for i in changed:
+            if i in inside:
+                print("%s:%d: a blanked line is inside a string" % (p.name, i + 1))
+                bad += 1
+    print("%d comment lines made empty, %d characters; %s" % (lines_blanked, chars, "ok" if not bad else "%d problems" % bad))
+    return 1 if bad else 0
+
+
 def main() -> int:
+    if "--stripcheck" in sys.argv:
+        return strip_check()
     pack = build_pack("--looktest" in sys.argv)
     name = "game_%s.wasm" % hashlib.sha1(pack).hexdigest()[:10]
     html = INDEX.read_text()

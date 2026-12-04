@@ -24,7 +24,6 @@ var want_bot := "soak"
 var peak_heap := 0
 var _last_heap := 0
 var _results: Array = []
-var _said_phase := {}
 var _fx: Sfx
 var _noeval := "--soak-noeval" in OS.get_cmdline_user_args()
 var _hist := "--soak-hist" in OS.get_cmdline_user_args() and not _noeval

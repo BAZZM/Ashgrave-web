@@ -73,7 +73,7 @@ Their logic now lives in part scripts:
 | `items.gd` | Items and the hero's look from gear, read from `game/data/items.json`. | Battle (weapons), World |
 | `craft.gd` | Skills, XP curve, recipes, read from `game/data/skills.json` and `crafting.json`. | World |
 | `enemy_def.gd`, `attack_def.gd` | Builds enemies and their attacks (combos, timings, damage) from `game/data/foes.json`. | Battle |
-| `placeholder_visual.gd`, `fighter_visual.gd`, `anim_pack_visual.gd` | Character models built in code and their animation; `FighterVisual` is the interface the duel uses. | Smoothness (mesh count), Battle (animation feel) |
+| `placeholder_visual.gd`, `fighter_visual.gd` | Character models built in code and their animation; `FighterVisual` is the interface the duel uses. | Smoothness (mesh count), Battle (animation feel) |
 | `mesh_kit.gd` | Static mesh builders (lathe, tube, horn, blades). | Shared |
 | `mats.gd` | The material and shader library: every `StandardMaterial3D`, `ShaderMaterial` and `Shader` is made here (shared by parameters, or one's own with `fresh` / `copy`), every shader's source is in it, and `sweep` / `release` unload. No other script calls `.new()` on a material or a shader (but `anim_pack_visual.gd`, which nothing loads). `docs/PERF_BUDGET.md`, "The material library". | Shared |
 | `online.gd` | Autoload: relay connections, presence, direct messages. Message format must stay compatible. | Battle (PvP), Smoothness |

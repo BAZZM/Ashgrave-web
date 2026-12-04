@@ -74,7 +74,7 @@ func _process(_delta: float) -> void:
 		# The land is ready when its golden shot says so (chunks built); the tower a second after it loads.
 		var ready := false
 		if sc is Overworld:
-			ready = (sc as Overworld).bots._g_said
+			ready = (sc as Overworld).bots != null and (sc as Overworld).bots._g_said
 		elif sc is World:
 			ready = (sc as World).hero != null and _frames > 60
 		_settled = _settled + 1 if ready else 0
