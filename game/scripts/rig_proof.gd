@@ -27,8 +27,6 @@ const Mats := preload("res://scripts/mats.gd")
 const Look := preload("res://scripts/look.gd")
 const SUB := 1.0 / 60.0
 const RigLooks := preload("res://scripts/rig_looks.gd")
-const WARDEN := {"weapon": "wardens_brand", "helm": "watchers_helm", "armour": "wardens_plate", "shield": "tower_shield", "ring": "", "ranged": "", "spell": ""}
-const DUELIST := {"weapon": "twin_fangs", "helm": "duelists_hood", "armour": "duelists_leathers", "shield": "buckler", "ring": "", "ranged": "", "spell": ""}
 ## The heir in named kits: `weapon/helm/armour/shield/ranged/spell` (empty keeps the starting item), then `@level`.
 const KITS := {
 	"start": "", "warden": "wardens_brand/watchers_helm/wardens_plate/tower_shield", "duelist": "twin_fangs/duelists_hood/duelists_leathers/buckler",

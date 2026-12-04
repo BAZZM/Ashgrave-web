@@ -506,7 +506,7 @@ finding 8): `Kit.mat`, `TexKit.flat_mat` and its shader materials, `Look`'s, `Wo
 for every torch and every tier), and `PlaceholderVisual._metal` (new for every call, shared with no other figure).
 Shader sources were strings in four scripts. Now `mats.gd` makes every
 material and every shader, and holds every shader's source; no other script calls `.new()` on one
-(`anim_pack_visual.gd`, which nothing loads, still does).
+(`anim_pack_visual.gd`, which nothing loaded, did; lane M1 deleted it).
 
 **Two kinds of material.**
 
