@@ -736,3 +736,54 @@ unchanged. No limit was raised.
 comments out is the same walk and would be a smaller saving. The other tooling compiled only on request already was
 (`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
 (`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.
+
+## The HUD split (lane N2, 4 Dec 2026)
+
+Stage 4 item 4. `world_hud.gd` (1,354 lines) is now a hub of 430 lines (state, input, the drawing primitives, which
+screen draws, every name a robot reads) and eight screen parts loaded with it by `preload`, as the land's and the
+duel's parts are: `world_hud_explore.gd` (240: title and exploring), `_talk` (92), `_gear` (222: bag and smith),
+`_craft` (103: crafting station and trader), `_skills` (78: skills and perks), `_journal` (151), `_players` (73) and
+`_map` (194: both maps, Unstuck, Quality). The parts are `RefCounted` objects that draw on the hub inside its `_draw`
+(as `look_ui.gd` already did), so the scene has no new node. What was the same code in `world.gd` and the land is in
+one place: `WorldHud.attach` (the HUD's canvas layer), `WorldHud.move_keys` (the walking keys, also in
+`overworld_hero.gd`), `FighterVisual.follow_quality` and `FighterVisual.redress`.
+
+**Redrawing.** The HUD used to queue a redraw every frame on every screen. The seven menu screens with nothing that
+moves by itself (bag, smith, crafting, trader, skills, perks, journal) are now drawn again only when what they read
+changes: `_still_key` (screen, size, tab, page, sell mode, skill, journal page, the note while it shows, touch or
+mouse wording, quality revision, quest revision and a hash of `Run.data`, which every figure on those screens comes
+from). The exploring screen, the title, a conversation, the players and both maps still redraw every frame: labels
+follow the camera, prompts and markers breathe, other players move.
+
+**The proof.** `pin-hud` (above, in "Behaviour pins") was added in the commit before the split and passes against the
+same files after it: every screen's pixels in both looks, what taps, keys and the stick do, and (`live`) that a
+change made while a menu is open shows exactly as a fresh drawing of it would. `pin-content`, `pin-figures` and
+`pin-scenes` are identical too; no file under `tools/pins/` changed with the split.
+
+**What it measures.** Malloc in use, MB; "before" one run of `BUDGET_PRINT=1 node tools/check.js budget` on the
+lane's pin commit (the game of dev 422333d), "after" the higher of two runs on the split:
+
+| Stop | Full before | Full after | Safe before | Safe after |
+|---|---|---|---|---|
+| title | 56.2 | 54.6 | 55.5 | 54.0 |
+| land-village | 62.2 | 60.6 | 60.7 | 59.2 |
+| land-meadow | 62.7 | 61.2 | 61.2 | 59.7 |
+| land-forest | 61.1 | 59.6 | 59.7 | 58.1 |
+| land-marsh | 61.3 | 59.7 | 59.8 | 58.3 |
+| land-quarry | 61.7 | 60.2 | 60.3 | 58.7 |
+| tower | 53.1 | 51.6 | 50.5 | 49.0 |
+| duel-pack | 58.4 | 56.9 | 56.0 | 54.5 |
+
+About **1.6 MB less at every stop that does not spread** (title at Full 58,901,824 to 57,289,528 bytes, the same in
+both runs after), though the parts add 8 script resources and 229 lines. The cause was not isolated; the HUD's
+drawing at those stops is the same (pinned), so it is what the engine keeps for the scripts. The Ruins, the
+Ashlands and the duels spread as before. Video memory and draw calls are unchanged. The wasm memory at Full peaked
+at 80 MB in one of the two runs after (96 in the other and before). Download: the pack 4,810,509 to 4,816,924 bytes
+in gzip (most of it the pin robot, which a player never compiles). Load time (page opened to the loading overlay
+gone, headless Chromium with software GL from localhost, 8 loads each, interleaved): 10.88 s mean before, 11.04 s
+after, within the 1.9 s spread of either. No limit was changed.
+
+**Not done.** `duel.gd` (937 lines) was not split: no pin holds the duel's logic (the duel scenarios play it to a
+result), and pinning it is a lane of its own (a fixed-seed duel stepped frame by frame). `world.gd` and the land's
+parts differ more than they agree (camera, movement, duel start and end, entities): only the code that was the same
+line for line moved.
