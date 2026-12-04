@@ -4,7 +4,7 @@ extends RefCounted
 const SAVE_PATH := "user://save.json"
 const FLOORS := 5
 
-const BUILD := 22
+const BUILD := 23
 
 ## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
 const BOONS := {
