@@ -311,19 +311,24 @@ the bytes malloc has in use inside the wasm memory (`mused`, read as `perf-soak`
 
 | Stop | Full 817x645: now | limit | Safe 844x390@2: now | limit |
 |---|---|---|---|---|
-| title | 63.5, 21.8, 149 | 68, 24, 190 | 62.9, 15.3, 124 | 67, 17.5, 160 |
-| land-village | 69.6, 25.1, 187 | 74, 27.5, 240 | 68.1, 18.8, 187 | 73, 21, 240 |
-| land-meadow | 70.1, 25.1, 132 | 75, 27.5, 170 | 68.6, 19.0, 150 | 73, 21, 190 |
-| land-forest | 68.5, 23.5, 115 | 73, 25.5, 150 | 67.0, 17.6, 94 | 71, 20, 120 |
-| land-marsh | 68.6, 23.7, 155 | 73, 26, 200 | 67.2, 17.8, 132 | 72, 20, 170 |
-| land-quarry | 69.0, 24.0, 168 | 73, 26, 210 | 67.6, 17.6, 181 | 72, 20, 230 |
-| land-ruins | 74.7, 27.1, 104 | 80, 30.5, 130 | 74.6, 22.2, 89 | 80, 25.5, 120 |
-| land-ashlands | 74.5, 26.2, 88 | 80, 29.5, 110 | 73.8, 21.7, 84 | 79, 25, 110 |
-| duel-solo | 76.4, 27.6, 283 | 81, 30, 360 | 75.8, 23.0, 249 | 80, 25, 320 |
-| tower | 60.3, 18.6, 170 | 65, 21, 220 | 57.8, 12.2, 105 | 62, 14.5, 140 |
-| duel-pack | 67.5, 23.0, 215 | 72, 25, 270 | 64.8, 17.2, 169 | 69, 19.5, 220 |
+| title | 56.2, 21.8, 149 | 61, 24, 190 | 55.5, 15.3, 124 | 60, 17.5, 160 |
+| land-village | 62.2, 25.1, 187 | 67, 27.5, 240 | 60.7, 18.8, 187 | 65, 21, 240 |
+| land-meadow | 62.7, 25.1, 132 | 67, 27.5, 170 | 61.2, 19.0, 150 | 66, 21, 190 |
+| land-forest | 61.1, 23.5, 115 | 66, 25.5, 150 | 59.7, 17.6, 94 | 64, 20, 120 |
+| land-marsh | 61.3, 23.7, 155 | 66, 26, 200 | 59.8, 17.8, 132 | 64, 20, 170 |
+| land-quarry | 61.7, 24.0, 168 | 66, 26, 210 | 60.3, 17.6, 181 | 65, 20, 230 |
+| land-ruins | 67.4, 27.1, 104 | 73, 30.5, 130 | 64.1, 22.2, 89 | 70, 25.5, 120 |
+| land-ashlands | 67.2, 26.2, 88 | 73, 29.5, 110 | 65.0, 21.7, 84 | 70, 25, 110 |
+| duel-solo | 69.1, 27.6, 283 | 74, 30, 360 | 66.8, 23.0, 249 | 71, 25, 320 |
+| tower | 53.1, 18.6, 170 | 58, 21, 220 | 50.5, 12.2, 105 | 55, 14.5, 140 |
+| duel-pack | 58.4, 23.0, 215 | 63, 25, 270 | 57.6, 17.2, 169 | 62, 19.5, 220 |
 
-"Now" is the Build 22 candidate (Cinderlight and the rigged characters as the default; see "Build 22" below): the
+**Malloc in use, "now" and limit, are lane M1's (4 Dec 2026; "Leaner scripts" at the end of this file)**: the
+highest of two runs on that lane, about 5.9 MB under what the same stops read before it, and each limit is the rule
+below applied to that reading (7 MB lower at most stops). Video and draw calls did not move and their columns are as
+they were. The next two paragraphs describe how the figures before that were read.
+
+"Now" was the Build 22 candidate (Cinderlight and the rigged characters as the default; see "Build 22" below): the
 highest of three runs of this scenario on that build, 3 Dec 2026. Lane K1 then took 1.5 MB of malloc off every stop
 (a script that was held twice; "Build 22" below): the malloc figures in this table were read before that and are
 about 1.5 MB above what the build reads now (title: 62.0 at Full, 61.4 at Safe). The limits were left as they are.
@@ -631,3 +636,97 @@ the same for every figure: sharing them between figures of the same look would t
 figure of a pack, and needs `RigVisual.shed()` to sweep them (they hold the grain texture, which must go at Safe).
 The body and weapon copies could be shared until the first `flash` or `set_tell` and copied then; that is a change to
 when objects are made in a fight, and was left alone.
+
+## Leaner scripts (lane M1, 4 Dec 2026)
+
+Stage 4 item 7 and part of item 5: what a script costs in memory, and three changes that take it away. None changes
+what the game does: the three pins are identical, and no file under `tools/pins/` changed.
+
+**1. Scripts are packed without their comment lines.** The engine keeps the text of every loaded script (lane L1
+measured it, above). `tools/build.py` now makes every full-line `#` comment an empty line in the copy it packs
+(`strip_comments`); the source under `game/` is never touched, and line numbers stay the same, so an error in the
+game still names the source's line. What it leaves alone: a comment after code on its line, and every line that
+begins or continues inside a string. That matters for `mats.gd`, whose shader sources are strings of several lines
+with `//` comments and could hold a line that starts with `#`: the function walks the text as GDScript reads it
+(`"`, `'`, their triple forms, backslash escapes), it does not match lines. `##` comments go too: nothing in the
+game reads a script's text or its documentation (no `source_code`, no file read of `res://scripts`), and the
+export template holds no documentation system. `python3 tools/build.py --stripcheck` proves it for every script: the
+line count is the same, every changed line was a comment line and is now empty, and by a second reading of the text
+made another way (one pattern over the whole file) no changed line lies inside a string (47 strings of several lines
+in `mats.gd`, 510 lines; none touched). The same was checked on the bytes of the built pack: 57 scripts, 1,447 lines
+made empty, 129,114 characters; the other 73 files identical to their sources. `--keep-comments` builds a pack with
+them left in, for measuring.
+
+**2. Dead code removed** (each name searched as a whole word in `game/`, `tools/` and `index.html`; no script
+builds a method name from text, `docs/audit/CODE.md` section 9): `anim_pack_visual.gd` (90 lines, and its entry in
+`game/.godot/global_script_class_cache.cfg`); `Run.add_boon`, `roll_boons`, `add_xp`, `xp_needed` and
+`session_slain`; `Hud._card_rects` and `Hud._draw_title` (the duel HUD's old title; the land's HUD has its own);
+`Perf.CRUMB_KEY`; in the tooling, `overworld_bot.qb_say` and `_qb_mats`, `soak_bot._said_phase`, `rig_proof.WARDEN`
+and `DUELIST`. 155 lines. Kept on purpose: `Run.BOONS`, which nothing reads but `pin-content` holds (and `Run.boon`,
+which still counts an old save's); everything the robots or a debug argument use (the 15 symbols
+`code_metrics_unreferenced.csv` lists as mentioned only by tooling, the standalone duel scene and `arena.gd`, which
+the `duel-*` scenarios play, `--assettest` and its 3 KB import); `?look=classic`, the looks `b` and `c` and
+`placeholder_visual.gd`, which are the owner's to decide. No imported asset in the pack is unused.
+
+**3. The test robots are not compiled in a player's session.** `overworld.gd`, `duel.gd` and `world.gd` held
+`overworld_bot.gd` (2,170 lines), `duel_bot.gd` and `world_bot.gd` through `const X := preload(...)`, so every
+session compiled the first two before the title and the third on entering the tower (`CODE.md` finding 3). They are
+now `load()`ed where they are used, on `fighter_visual.gd`'s model:
+
+- `Overworld.bots` and `Duel.bots` are plain `Node`s, null unless a game argument asks for a robot
+  (`Run.args_ask(BOT_ARGS)`; the page passes no arguments, only tests do). Every call into them outside a branch
+  that such an argument opens asks `bots != null` first. The land's list is `--autoplay=`, `--golden=`,
+  `--questbot=`, `--agility`, `--shot=`, `--g3duel=`; the duel's is `--autoplay=`, `--golden=`, `--shot=`,
+  `--hold=`. **A new test argument that needs a robot must be added to the list.**
+- A test that sets `Duel._bot` itself (`soak_bot.gd`, `world_bot.gd`) gets the duel's robot through
+  `Duel._need_bots()`, which loads it on first use.
+- `world.gd` loads `world_bot.gd` and `overworld_bot.gd` in the argument branches that use them.
+
+The scripts stay in the pack, so the bot suite still runs on the release pack. The survey behind `check.js budget`
+(`--soak=survey`) names none of the land's arguments, so its stops now read what a player's session holds (its
+duels load `duel_bot.gd`, 7 KB, which a player's do not). Scripts compiled before the title: 43 (645 KB of source)
+to 41 (556 KB), none of them tooling (`code_metrics.csv`, `compiled_at_startup`).
+
+**What it measures.** Malloc in use at the budget stops, MB of 1,048,576 bytes. "Before" is one run of
+`BUDGET_PRINT=1 node tools/check.js budget` on the lane's base (c4a79ad); "comments" one run with change 1 alone;
+"after" the higher of two runs with all three (one inside the lane's full `check.js` run):
+
+| Stop | Full 817x645: before | comments | after | Safe 844x390@2: before | comments | after |
+|---|---|---|---|---|---|---|
+| title | 62.11 | 61.42 | 56.17 | 61.45 | 60.77 | 55.51 |
+| land-village | 68.12 | 67.44 | 62.18 | 66.68 | 65.99 | 60.74 |
+| land-meadow | 68.65 | 67.96 | 62.71 | 67.18 | 66.49 | 61.24 |
+| land-forest | 67.07 | 66.35 | 61.13 | 65.58 | 64.89 | 59.67 |
+| land-marsh | 67.20 | 66.49 | 61.26 | 65.72 | 65.04 | 59.81 |
+| land-quarry | 67.64 | 66.93 | 61.70 | 66.18 | 65.49 | 60.26 |
+| land-ruins | 72.76 | 72.05 | 67.39 | 69.99 | 69.30 | 64.12 |
+| land-ashlands | 72.61 | 71.89 | 67.24 | 70.81 | 70.13 | 64.96 |
+| duel-solo | 74.53 | 73.81 | 69.13 | 72.66 | 71.97 | 66.83 |
+| tower | 58.98 | 58.29 | 53.11 | 56.41 | 55.72 | 50.54 |
+| duel-pack | 66.09 | 65.42 | 58.41 | 63.45 | 62.79 | 57.59 |
+
+- Comment lines: **0.69 MB** off every stop (title at Full 65,128,824 to 64,407,400 bytes; lane L1 measured 0.56 MB
+  on its base, for 123,413 characters).
+- The robots (with the dead code, which is too small to see): **5.25 MB** off every stop (title at Full 64,407,400
+  to 58,900,288 bytes). That is far more than their text (89 KB of source, about 0.35 MB at four bytes a character): the
+  rest is what the compiler builds from 2,350 lines, 99 functions and their constant tables. Not broken down
+  further.
+- Together **5.94 MB at every stop that does not spread** (title, Hearthvale, the Meadows, the forest, the marsh, the
+  quarry, the tower: the same to 0.03 MB in both runs and at both sizes). The Ruins, the Ashlands and the duels
+  spread from run to run as before; they read 5.4 to 7.7 MB lower.
+- Video memory is the same to the byte at the stops that do not spread; draw calls and material objects are the
+  same; nodes are one fewer (the robot's node).
+- **The wasm memory at Safe no longer takes the step from 80 to 96 MB**: its peak was 80 MB in both runs after
+  (96 in both before); the highest stop there has 66.8 MB in use. At Full the peak is still 96 MB (69.1 MB in use
+  at the highest stop). The 96 MB limit was left for both; lowering Safe's to 80 would guard the step, and is the
+  orchestrator's to decide on more than two runs.
+- Download: the pack 4.64 to 4.59 MB in gzip, every file 13.68 to 13.63 MB.
+
+The malloc limits were lowered by the rule (now + 4 MB, 5 MB at the Ruins and the Ashlands, rounded up), in the
+table of "Budgets that fail the build" and in `tools/check.js`; video, draw-call, download and heap limits are
+unchanged. No limit was raised.
+
+**Not done.** Comments after code on a line, and indentation, are also text the engine keeps; taking trailing
+comments out is the same walk and would be a smaller saving. The other tooling compiled only on request already was
+(`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
+(`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.
