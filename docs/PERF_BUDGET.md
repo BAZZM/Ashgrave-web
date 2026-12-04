@@ -463,6 +463,7 @@ Each file has two parts. `look` must match letter for letter. `cost` may fall an
 | `pin-content` (11 s) | `content.json` | Every data constant of the content scripts (items, crafting, land, tower themes, story, combat tuning, quests, the new save, NPC looks, character styles); and, read through the game's own functions: each item's info, description, look on the hero and upgrade prices, the smith's stock with buy and sell prices, recipes by skill, the xp table, the 26 quests merged as the game runs them and their order, and **every enemy the game can build**: `EnemyDef.make_for` for floors 1-6 at loops 0-2 (and the usurper variant), `make_encounter` for guardian, elite and lesser on tiers 1-5 at loops 0-1, `make_wild` for the 9 land foes, each with its stats, look and every attack of every combo | nothing |
 | `pin-figures` (13 s) | `figures.json` | Since Build 22 this runs in the fallback look (`?look=classic`), whose figures these are; the file is the one Build 21 had. The character builder, for 51 figures (an unconfigured one, the hero in the starting kit and with each other item, the 9 wild foes, the 15 tower foes, the 7 villagers): nodes by class, every mesh and every material in use with the number of surfaces using it, 28 poses (each action of `play()` half way and at rest, and three walk phases) as a hash of every part's place to 0.01 with the blade tip in clear, what `flash` and `set_tell` do to the glow, and that they do not touch a second figure built the same way | material objects, mesh objects and nodes, summed over the figures |
 | `pin-scenes` (33 s) | `scene-g3-hearthvale.json`, `scene-g3-greywood.json`, `scene-tower-hall.json` | Re-made for Build 22 (Cinderlight, rigs). Three fixed views at Full (the golden shots of those names: a fixed place and time of day): nodes by class, every drawn surface by mesh and by material, lights, MultiMesh instance count | material objects, mesh objects, nodes; draw calls, objects drawn and primitives of the frame (these three may read 5% higher without failing) |
+| `pin-hud` (90 s, lane N2) | `hud.json`, `hud-classic.json` | The land's and the tower's HUD (`world_hud.gd`) on a stand-in world (`HudWorld` in `pin_bot.gd`: fixed figures, camera, save, players and relay), in the default look and in `?look=classic`: 33 screens and states (title, explore on the land and in the tower, talk, bag, smith, crafting, trader, skills, perks, journal, players, both maps) at 1280x720 and 960x540, with and without thumb controls, each as an MD5 of its pixels; what a tap does at every point of a 40 px grid on 19 of them (screen, tab, page, note, stick, save changes, calls into the world); every key on 8 screens; the thumb stick and look drag; what the robots read off it; and that a change made while a menu is open shows on the next frames exactly as a fresh drawing does (`live`) | nothing |
 
 A material is written as its class and every stored property that differs from a new material of that class (for a
 shader material: a hash of the shader code and its uniform values). So two materials that draw alike have the same
@@ -487,9 +488,14 @@ kept apart in the text (3 against 3.0), so tables that come back from a JSON fil
   key each of its pinned constants is now read from. Lane E1 moved the items, crafting, skills, foes and quests to
   `game/data/*.json` this way (`docs/CONTENT_DATA.md`) with `content.json` unchanged.
 
+`pin-hud` is the one pin that reads pixels: the HUD is drawn in a SubViewport of its own (2D only, no lighting) and
+read back, so it depends on the renderer `check.js` runs (headless Chromium's software GL). Two runs on one machine
+agree to the byte; on a machine whose GL draws text or curves differently every hash would move at once, which is
+a different machine, not a changed HUD (the tap, key and helper parts do not depend on it).
+
 What the pins do not cover: pixels (colours as lit, shadows, the terrain and water shaders' output; the Golden Shots
 of `tools/shots.js` are for the eye), geometry beyond vertex counts and bounds, motion between the pinned poses, the
-duel and HUD logic (the bot scenarios cover those), the tower's wall layout (`tower-walls`), and the rigged figures
+duel logic and the HUD in a running game (the bot scenarios cover those; `pin-hud` pins the HUD on its stand-in world), the tower's wall layout (`tower-walls`), and the rigged figures
 one by one (`rig` checks their contract; only those that stand in the three views are in a pin). Scenes other than the
 three views are covered only through the figures and the content.
 
