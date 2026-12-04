@@ -1080,7 +1080,7 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
     const lost = missing.filter((p) => BUDGET.required.includes(p));
     if (lost.length || missing.length > BUDGET.maxMissing) { ok = false; notes.push(`FAIL: ${run.name}: no reading at ${missing.join(', ')}`); }
     else if (missing.length) notes.push(`note ${run.name}: no reading at ${missing.join(', ')} (the bot was caught there; allowed)`);
-    notes.push(`${run.name}:  stop        in use MB (limit)  video MB (limit)  draws (limit)  nodes`);
+    notes.push(`${run.name}:  stop        in use MB (limit)  video MB (limit)  draws (limit)  nodes  materials`);
     let peak = 0;
     const bad = [];
     for (const [p, lim] of Object.entries(run.phases)) {
@@ -1091,9 +1091,12 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
       const over = got.map((v, i) => !(v <= lim[i]));
       ['malloc in use', 'video memory', 'draw calls'].forEach((k, i) => { if (over[i]) bad.push(`${p}: ${k} ${i < 2 ? got[i].toFixed(1) + ' MB' : got[i]}, limit ${lim[i]}`); });
       const cell = (i) => `${(i < 2 ? got[i].toFixed(1) : String(got[i])).padStart(6)} (${String(lim[i]).padStart(4)})${over[i] ? '!' : ' '}`;
-      notes.push(`  ${over.some(Boolean) ? 'BAD' : 'ok '} ${p.padEnd(14)} ${cell(0)}     ${cell(1)}    ${cell(2)}  ${g.nc}`);
+      notes.push(`  ${over.some(Boolean) ? 'BAD' : 'ok '} ${p.padEnd(14)} ${cell(0)}     ${cell(1)}    ${cell(2)}  ${String(g.nc).padStart(5)}  ${g.mats === undefined ? '' : String(g.mats).padStart(5)}`);
     }
     if (process.env.BUDGET_PRINT) notes.push(`  readings: ${JSON.stringify(Object.fromEntries(Object.keys(run.phases).filter((p) => rows[p]).map((p) => [p, [Number((rows[p].mused / M).toFixed(1)), Number((rows[p].vid / M).toFixed(1)), rows[p].draw8]])))}`);
+    // Not limited, for a lane's before and after: bytes of malloc in use, bytes of video memory, resources alive, and the
+    // separate material objects the scene draws with (`mats`, soak_bot.gd).
+    if (process.env.BUDGET_PRINT) notes.push(`  detail [malloc bytes, video bytes, resources, materials]: ${JSON.stringify(Object.fromEntries(Object.keys(run.phases).filter((p) => rows[p]).map((p) => [p, [rows[p].mused, rows[p].vid, rows[p].res, rows[p].mats]])))}`);
     if (Object.values(rows).some((g) => typeof g.mused !== 'number')) { ok = false; notes.push(`FAIL: ${run.name}: no malloc reading (other engine files? see dlmallocStateAddr)`); }
     line(peak / M <= run.heap, `${run.name}: wasm memory size, peak`, (peak / M).toFixed(0), run.heap, 'MB');
     if (bad.length) { ok = false; notes.push(`FAIL: ${run.name}: ${bad.length} reading(s) over the limit (marked ! above): ${bad.slice(0, 4).join('; ')}${bad.length > 4 ? '; ...' : ''}`); }

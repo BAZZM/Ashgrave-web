@@ -1,6 +1,7 @@
 extends Node
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 const Tune := preload("res://scripts/combat_tune.gd")
 
@@ -120,11 +121,7 @@ func _make_sparks(color := Color(1.0, 0.85, 0.5), size := 0.05, amount := 28) ->
 	p.gravity = Vector3(0, -9, 0)
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_color = color
-	q.material = m
+	q.material = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "billboard_mode": BaseMaterial3D.BILLBOARD_PARTICLES, "albedo_color": color})
 	p.mesh = q
 	return p
 

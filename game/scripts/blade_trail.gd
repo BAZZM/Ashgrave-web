@@ -1,4 +1,5 @@
 extends MeshInstance3D
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 ## The streak a blade leaves in the air during a swing.
 ##
 ## A fighter feeds it the blade's two ends every frame. Between two frames the
@@ -40,13 +41,9 @@ func _init() -> void:
 	mesh = _im
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.vertex_color_use_as_albedo = true
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material_override = m
+	# One material for every trail: the colour is in the vertices.
+	material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "vertex_color_use_as_albedo": true,
+		"transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "blend_mode": BaseMaterial3D.BLEND_MODE_ADD, "cull_mode": BaseMaterial3D.CULL_DISABLED})
 
 
 func clear() -> void:

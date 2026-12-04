@@ -13,6 +13,11 @@ where work is integrated, and that file says who owns which files.
 - `game/` — the game's source, laid out exactly as the engine sees `res://`.
   - `game/scripts/*.gd` — all gameplay code. Almost everything, including
     meshes and UI, is built in code here.
+  - `game/scripts/mats.gd` — the one place a material or a shader is made, and
+    where every shader's source is. Ask it (`Mats.std`, `Mats.shaded`) rather
+    than calling `StandardMaterial3D.new()`; a material that one figure or one
+    scene changes takes `Mats.fresh` or `Mats.copy`. Explained in
+    `docs/PERF_BUDGET.md`, "The material library".
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.

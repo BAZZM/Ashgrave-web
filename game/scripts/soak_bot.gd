@@ -1,4 +1,5 @@
 extends Node
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 ## Memory soak bot (tools/check.js scenario `perf-soak`), started by perf.gd for the user arg
 ## `--soak`. Lives under the Perf autoload, so it survives every scene change, and plays the real
 ## journey through the game's own functions, in cycles:
@@ -149,6 +150,15 @@ func _servers_active(which: PackedStringArray, on: bool) -> void:
 
 
 func _pin_materials() -> void:
+	var found := _tree_materials()
+	for id in found:
+		if not _pinned.has(id):
+			_pinned[id] = found[id]
+
+
+## Every material object something in the tree draws with (id -> material), second passes included.
+func _tree_materials() -> Dictionary:
+	var found := {}
 	var stack: Array = [get_tree().root]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
@@ -177,8 +187,10 @@ func _pin_materials() -> void:
 		if n is CanvasItem:
 			mats.append((n as CanvasItem).material)
 		for m in mats:
-			if m != null and not _pinned.has(m.get_instance_id()):
-				_pinned[m.get_instance_id()] = m
+			while m != null and not found.has(m.get_instance_id()):
+				found[m.get_instance_id()] = m
+				m = (m as Material).next_pass
+	return found
 
 
 func _heap() -> int:
@@ -205,7 +217,7 @@ func readings() -> String:
 		_mon(Performance.OBJECT_ORPHAN_NODE_COUNT), _mon(Performance.OBJECT_RESOURCE_COUNT),
 		_mon(Performance.RENDER_TEXTURE_MEM_USED), _mon(Performance.RENDER_BUFFER_MEM_USED), _mon(Performance.RENDER_VIDEO_MEM_USED),
 		_mon(Performance.MEMORY_STATIC), _mon(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), _mon(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
-		MeshKit._cache.size(), Kit._meshes.size() + Kit._mats.size(), str(chunks.size()) if chunks is Dictionary else "-", save_len,
+		MeshKit._cache.size(), Kit._meshes.size() + Mats.count("kit|"), str(chunks.size()) if chunks is Dictionary else "-", save_len,
 		Run.captions.size(), (Run.data.slain as Array).size()] + _mallinfo()
 
 
@@ -864,8 +876,8 @@ func _survey_line(name: String) -> void:
 	var sc := get_tree().current_scene
 	var hp: Variant = sc.get("hero_pos") if sc != null else null
 	var where := Land.biome(hp.x, hp.z) if hp is Vector3 and sc is Overworld else "-"
-	print("SURVEY phase=%s biome=%s draw8=%d obj8=%d prim8=%d fps=%d %s" % [name, where, sum[0] / 8, sum[1] / 8, sum[2] / 8,
-		int(Engine.get_frames_per_second()), readings()])
+	print("SURVEY phase=%s biome=%s draw8=%d obj8=%d prim8=%d fps=%d %s mats=%d" % [name, where, sum[0] / 8, sum[1] / 8, sum[2] / 8,
+		int(Engine.get_frames_per_second()), readings(), _tree_materials().size()])
 	# About 2 real seconds while the page reads its own figures (the game runs on).
 	var end := Time.get_ticks_msec() + 2000
 	while Time.get_ticks_msec() < end:

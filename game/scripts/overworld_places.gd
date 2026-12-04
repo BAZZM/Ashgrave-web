@@ -2,6 +2,7 @@ extends Node
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const NPC_LOOKS := {
 	"elder": {"style": "sentinel", "scale": 0.95, "body": Color(0.5, 0.48, 0.52), "accent": Color(0.75, 0.75, 0.9), "over": {"cape": 1.1, "wings": false}},
 	"alchemist": {"style": "duelist", "scale": 0.95, "body": Color(0.3, 0.4, 0.32), "accent": Color(0.4, 0.9, 0.5), "over": {"focus": Color(0.4, 1.0, 0.5), "cape": 0.9}},
@@ -46,11 +47,8 @@ func _build_tower() -> void:
 	var lintel := BoxMesh.new()
 	lintel.size = Vector3(9.0, 1.4, 1.8)
 	Kit._part(ow, lintel, g + Vector3(0, 8.4, -5), dark)
-	var veil := StandardMaterial3D.new()
-	veil.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	veil.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	veil.albedo_color = Color(1.0, 0.45, 0.15, 0.4)
-	veil.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var veil := Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
+		"albedo_color": Color(1.0, 0.45, 0.15, 0.4), "cull_mode": BaseMaterial3D.CULL_DISABLED})
 	var q := QuadMesh.new()
 	q.size = Vector2(5.4, 7.6)
 	Kit._part(ow, q, g + Vector3(0, 3.8, -5), veil)

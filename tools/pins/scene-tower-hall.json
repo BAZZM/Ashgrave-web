@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":127,"material_objects":27,"mesh_objects":62,"nodes":164,"objects_drawn":127,"primitives":111102},
+{"cost": {"draw_calls":127,"material_objects":21,"mesh_objects":62,"nodes":164,"objects_drawn":127,"primitives":111102},
 "look": {
  "legend": {
   "03fafba9": "BoxMesh{size=Vector3(6.0, 0.5, 4.0)}",

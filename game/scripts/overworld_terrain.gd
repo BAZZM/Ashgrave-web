@@ -1,6 +1,7 @@
 extends Node
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const TexKit := preload("res://scripts/tex_kit.gd")
@@ -255,14 +256,7 @@ func _water_mesh(origin: Vector2) -> ArrayMesh:
 
 
 func _flat_water_material() -> Material:
-	if not Kit._mats.has("water"):
-		var wm := StandardMaterial3D.new()
-		wm.albedo_color = Color(0.12, 0.32, 0.42, 0.72)
-		wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		wm.metallic = 0.5
-		wm.roughness = 0.08
-		Kit._mats["water"] = wm
-	return Kit._mats["water"]
+	return Mats.std({"albedo_color": Color(0.12, 0.32, 0.42, 0.72), "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "metallic": 0.5, "roughness": 0.08}, "kit|water")
 
 
 func _step_water() -> void:

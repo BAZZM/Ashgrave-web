@@ -498,3 +498,136 @@ now Cinderlight with rigs; a second run against the new files passes. Their cost
 | Hearthvale | 760 to 196 | 111 to 46 | 196 to 121 | 948 to 624 | 199,250 to 122,883 |
 | Greywood | 250 to 144 | 84 to 37 | 162 to 91 | 861 to 623 | 76,686 to 62,787 |
 | The tower hall | 426 to 127 | 54 to 27 | 110 to 62 | 305 to 164 | 147,016 to 111,102 |
+
+## The material library (`game/scripts/mats.gd`, lane L1, 4 Dec 2026)
+
+Stage 4 item 2. Before it, five factories made materials with their own caches or none (`docs/audit/CODE.md`
+finding 8): `Kit.mat`, `TexKit.flat_mat` and its shader materials, `Look`'s, `World._glow_mat` and the tower's (new
+for every torch and every tier), and `PlaceholderVisual._metal` (new for every call, shared with no other figure).
+Shader sources were strings in four scripts. Now `mats.gd` makes every
+material and every shader, and holds every shader's source; no other script calls `.new()` on one
+(`anim_pack_visual.gd`, which nothing loads, still does).
+
+**Two kinds of material.**
+
+- *Shared*: `Mats.std(props)` for a `StandardMaterial3D`, `Mats.shaded(shader, params)` for a `ShaderMaterial`. One
+  object for each set of parameters, kept in the library and handed to everyone who asks for the same again, whichever
+  script asks. A caller that already had its own keys keeps them (`Kit.mat("wood", ...)` is still "the first colour
+  asked for under `wood`"); the material is then filed under the key and under its properties, so two keys with the
+  same properties are one object. A material that takes more than a property list to make is filed with `has` /
+  `put` / `peek`. **A shared material must never be changed after it is made**: everything that draws with it would
+  change. Two are changed on purpose, for everything at once: `look|rim` (the pyre's direction; only with
+  `--look-rim`) and `look|hoar` (where the lantern is; only in the look `c`).
+- *Own*: `Mats.fresh(props)`, `Mats.fresh_shaded(shader, params)`, `Mats.copy(material)`. A new object each call, not
+  kept by the library, for whatever one figure or one scene changes while it lives. Every such site was found before
+  the change (a search for every write to a material property or shader uniform outside the line that makes it):
+
+  | Owner | Material | What changes it |
+  |---|---|---|
+  | `placeholder_visual.gd` | `_armour` (body, forearms, shins, knees, fists, boots) | `flash`: emission, a 0.18 s tween |
+  | `placeholder_visual.gd` | `_blade_mat` | `set_tell` and the swing glow: emission, tweened |
+  | `rig_visual.gd` | `_body_mat`, a copy of the shared Cinderlight material | `flash` (the `flash` uniform); the grain with the quality level |
+  | `rig_visual.gd` | `_weapon_mat`, a copy | `set_tell` (the `tell` uniform); the grain |
+  | `rig_visual.gd` | `_cloak_mat`, `_focus_mat`, copies | the grain with the quality level only (see "Not done") |
+  | `look.gd` | the land's sky | every frame (`env`) |
+  | `look.gd` | the frame's veil | `reach`, as a duel closes the frame in (`tick`) |
+  | `overworld_kit.gd` | every kit material in the looks `b` and `c` | the ink line and the frost pass are added after it is made |
+
+  Instance uniforms were not an option for the rigs: `rig_visual.gd` records that the web renderer's buffer for
+  them ran out, and a changed shader would change every scene pin.
+
+**Keys** start with their owner: `kit|` (the land's kit), `tex|` (the texture kit), `look|`, `fig|` (the code-built
+figures' metal), and `std|` / `sh|` for materials known by their properties alone (the tower, the arena, gates, rain,
+sparks, trails, glowing parts). A key made from properties is 16 hex digits of an MD5, not the text: a key is kept
+as text at four bytes a character.
+
+**Unloading (for Stage 4 item 1, assets per biome).** Nothing is dropped unless asked, so a material made once is
+there for the rest of the session, as the kit's and the texture kit's already were. The hook:
+
+- `Mats.sweep(prefix = "")` forgets every shared material that nothing outside the library uses now, then every shader
+  that no material left uses. Call it once a biome's or a scene's nodes are freed (after the frame ends, when
+  `queue_free` has run): what the next place still draws with stays, the rest goes and is made again when asked for.
+  A second pass is held by its first pass, so a pair goes over two calls.
+- `Mats.release(prefix = "")` forgets them whether they are in use or not (users keep theirs alive until they go).
+  `TexKit.clear()` and `RigVisual.release()` call these for their own.
+- `Mats.count(prefix)` and `Mats.stats()` (keys, shared objects, shaders, objects made, requests served from the
+  library) are for reports; `perf-soak`'s `kit=` figure reads `count("kit|")`.
+
+`pin-figures` proves the hook: it sweeps, counts the library's keys, builds and frees the 51 figures (269 keys
+then), waits a frame, sweeps again and pins the difference in keys (`shared_materials_figures_leave_after_sweep`):
+0, with 153 swept.
+
+**What it measures.** `look` is identical in all three pins (and `content.json` is untouched), so every material that
+was drawn is drawn with the same properties, shader text and uniform values. The costs, before to after:
+
+| Pin | `material_objects` | draw calls |
+|---|---|---|
+| `figures.json` (51 code-built figures, the fallback look), summed figure by figure | 469 to 462 | not measured |
+| the same, counted once over all the figures (`material_objects_all_figures`, new) | 469 to 291 | |
+| `scene-g3-hearthvale.json` | 46 to 43 | 196 to 196 |
+| `scene-g3-greywood.json` | 37 to 36 | 144 to 144 |
+| `scene-tower-hall.json` | 27 to 21 | 127 to 127 |
+
+Of the 291, 102 are the 51 figures' own armour and blade. What is left to share in Hearthvale
+(`node tools/check.js --probe "--golden=g3-hearthvale --pin=scene --pin-dups"` prints materials that draw alike and
+are separate objects): three pairs of rig materials with the same values. By the code these are the body and the
+weapon material of three armed figures (a figure whose weapon has no fire of its own gives both the same values),
+which cannot be one object while `flash` lights the one and `set_tell` the other. Draw calls did not move in any
+pin: fewer objects is less to keep, not fewer draws.
+
+At the budget stops (one run of `BUDGET_PRINT=1 node tools/check.js budget` on the lane's base, 397aed2, and one on
+the lane, taken from the lane's full `check.js` run; `materials` is new in that table: the separate material objects the tree draws with at the stop, second
+passes, sky and veil included, read by `soak_bot.gd`):
+
+| Stop (Full 817x645) | material objects | malloc in use MB | video MB | draw calls |
+|---|---|---|---|---|
+| title | 67 to 54 | 62.04 to 62.11 (+0.07) | 21.83 to 21.83 | 149 to 149 |
+| land-village | 88 to 69 | 68.08 to 68.12 (+0.04) | 25.13 to 25.13 | 187 to 187 |
+| land-meadow | 98 to 77 | 68.62 to 68.65 (+0.03) | 25.09 to 25.09 | 132 to 132 |
+| land-forest | 58 to 50 | 66.95 to 67.07 (+0.11) | 23.51 to 23.51 | 114 to 115 |
+| land-marsh | 56 to 47 | 67.09 to 67.20 (+0.11) | 23.70 to 23.70 | 150 to 152 |
+| land-quarry | 62 to 53 | 67.54 to 67.64 (+0.11) | 24.03 to 24.03 | 167 to 168 |
+| land-ruins | 62 to 51 | 72.09 to 71.48 (-0.62) | 26.81 to 25.73 | 103 to 104 |
+| land-ashlands | 42 to 38 | 71.89 to 72.57 (+0.68) | 25.98 to 26.23 | 88 to 90 |
+| duel-solo | 82 to 68 | 73.85 to 74.48 (+0.63) | 27.36 to 27.63 | 283 to 286 |
+| tower | 44 to 32 | 58.84 to 58.98 (+0.14) | 18.62 to 18.62 | 170 to 170 |
+| duel-pack | 46 to 34 | 65.98 to 64.28 (-1.71) | 22.98 to 21.65 | 216 to 204 |
+
+| Stop (Safe 844x390@2) | material objects | malloc in use MB | video MB | draw calls |
+|---|---|---|---|---|
+| title | 67 to 52 | 61.38 to 61.45 (+0.07) | 15.33 to 15.33 | 124 to 124 |
+| land-village | 88 to 67 | 66.64 to 66.68 (+0.04) | 18.76 to 18.76 | 185 to 187 |
+| land-meadow | 95 to 72 | 67.15 to 67.18 (+0.03) | 18.95 to 18.95 | 148 to 146 |
+| land-forest | 55 to 45 | 65.49 to 65.61 (+0.12) | 17.59 to 17.59 | 93 to 94 |
+| land-marsh | 53 to 42 | 65.64 to 65.75 (+0.11) | 17.79 to 17.79 | 131 to 132 |
+| land-quarry | 62 to 51 | 66.09 to 66.20 (+0.11) | 17.62 to 17.62 | 180 to 181 |
+| land-ruins | 62 to 50 | 71.53 to 70.01 (-1.52) | 20.64 to 19.64 | 88 to 89 |
+| land-ashlands | 39 to - | (no reading in one of the runs) | | |
+| duel-solo | 79 to 74 | 74.29 to 73.15 (-1.14) | 22.97 to 22.43 | 248 to 244 |
+| tower | 44 to 32 | 56.26 to 56.41 (+0.15) | 12.25 to 12.25 | 105 to 105 |
+| duel-pack | 46 to 34 | 61.78 to 61.89 (+0.11) | 15.65 to 15.65 | 167 to 167 |
+
+Video memory is the same to the byte wherever the stop does not spread, and draw calls are inside their spread. The
+Ruins, the Ashlands and the duels spread by megabytes from run to run (above); their differences here are that.
+
+**malloc in use rose by 0.03 to 0.15 MB at the stops that do not spread**, and it is known what of: almost all of it is the
+text of `mats.gd` that was not text before. A script's source costs memory in the game for as long as the script is
+loaded, comments included: taking the 7,117 characters of comment lines out of `mats.gd` lowered the title by
+132,224 bytes (to 45 KB under the base), and the same done to every script of the base (123,413 characters of
+full-line comments blanked, line numbers kept) lowered the title from 65,054,176 to 64,463,640 bytes and Hearthvale
+from 71,390,552 to 70,799,480 (0.56 MB each; malloc in use repeats to within 3 KB between runs at these stops). So
+the header of `mats.gd` is short and this section is where the library is explained. The tower reads a little more
+than the land does (+0.14 and +0.15 MB against +0.03 to +0.12 on the land) because the land's rain, gate, beacon and ash materials, which were new objects on each
+visit and went with the land, now stay in the library, and the shader variants they use with them; `Mats.sweep()` on
+leaving would give that back at the price of making them again on return. No limit was raised or lowered.
+
+**Found, not done (for the orchestrator): blanking comment lines when `tools/build.py` packs the scripts** would take
+about 0.56 MB of malloc off every stop (measured above on the base; more where more scripts are loaded), for no change
+to the game: the largest saving this lane saw, and outside it (every script's packed text changes, and `build.py
+--check` with it).
+
+**Not done.** A rig's cloak and focus materials are still copies though nothing changes them but the grain, which is
+the same for every figure: sharing them between figures of the same look would take a material or two off each
+figure of a pack, and needs `RigVisual.shed()` to sweep them (they hold the grain texture, which must go at Safe).
+The body and weapon copies could be shared until the first `flash` or `set_tell` and copied then; that is a change to
+when objects are made in a fight, and was left alone.

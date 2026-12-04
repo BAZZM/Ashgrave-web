@@ -15,6 +15,7 @@ extends FighterVisual
 ## (its shader, its gear table and gear.glb) was dropped with Build 22.
 
 const Looks := preload("res://scripts/look.gd")
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
 const BladeTrail := preload("res://scripts/blade_trail.gd")
@@ -22,98 +23,7 @@ const DIR := "res://assets/rig/"
 const CHEST_YAW := 20.0
 const HIT_YAW := 16.0
 
-## The Cinderlight fighter shader (docs/ART_BIBLE.md section 4, docs/FIDELITY.md 2.1 item 4): one shader and one atlas for
-## every skin. The atlas alpha is a class per swatch (tools/pack_characters.py CLASS_CODES): emissive 20, skin 60, cloth 120,
-## leather 170, keep 190, bone 210, mail 235, plate 255. Plate and mail take `metal`, cloth takes `cloth`, bone takes `bone`,
-## leather is pulled into the soot range, keep is the colour as painted, skin is `skin_c` (a fighter's is in the dark, a
-## villager's is one of the art bible's four tones), an emissive swatch is `fire` times its grey
-## (an eye-line, a coal, a seam). Roughness and metallic are constants per class: no maps. The ember edge is the engine's
-## rim term, which only shows where a light falls. `detail` (Full quality only) is the tiling grain map
-## (packed/detail: R steel plate, G chainmail, B gambeson, A cloth), read through the second UV set, a box projection
-## of the rest pose, so it does not swim; `bump` turns the same grain into relief from its screen-space slope, which
-## needs no tangents and no second texture. `sway` moves a cloak by its height. `sil` draws the figure black (the
-## silhouette measure of tools/proof_shots.py sil).
-const CINDER_SHADER := "
-shader_type spatial;
-render_mode cull_disabled;
-uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
-uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
-uniform float detail_k = 0.0;
-uniform float bump = 0.0;
-uniform vec4 metal : source_color = vec4(0.27, 0.26, 0.29, 1.0);
-uniform vec4 cloth : source_color = vec4(0.35, 0.12, 0.07, 1.0);
-uniform vec4 bone : source_color = vec4(0.45, 0.43, 0.39, 1.0);
-uniform vec4 fire : source_color = vec4(1.0, 0.42, 0.12, 1.0);
-uniform float fire_k = 3.0;
-uniform float lift = 0.42;
-uniform vec4 skin_c : source_color = vec4(0.115, 0.09, 0.07, 1.0);
-uniform float rim_amount = 1.0;
-uniform float sway = 0.0;
-uniform float sil = 0.0;
-uniform vec4 flash : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-uniform vec4 tell : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-void vertex() {
-	if (sway > 0.0) {
-		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
-		w *= w;
-		VERTEX.z -= (0.5 + 0.5 * sin(TIME * 1.7 + VERTEX.x * 3.0)) * 0.12 * w * sway;
-		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
-	}
-}
-void fragment() {
-	vec4 t = texture(atlas, UV);
-	float a = t.a;
-	float emi = 1.0 - step(0.157, a);
-	float skin = step(0.157, a) * (1.0 - step(0.35, a));
-	float clo = step(0.35, a) * (1.0 - step(0.57, a));
-	float lea = step(0.57, a) * (1.0 - step(0.71, a));
-	float kee = step(0.71, a) * (1.0 - step(0.78, a));
-	float bon = step(0.78, a) * (1.0 - step(0.87, a));
-	float mai = step(0.87, a) * (1.0 - step(0.96, a));
-	float pla = step(0.96, a);
-	vec3 c = t.rgb;
-	float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-	float met = pla + mai;
-	vec3 alb = c * kee;
-	alb += metal.rgb * clamp(lum / 0.36, 0.35, 1.25) * (pla + mai * 0.75);
-	alb += cloth.rgb * clamp(lum / 0.3, 0.45, 1.3) * clo;
-	alb += bone.rgb * clamp(lum / 0.7, 0.35, 1.2) * bon;
-	alb += mix(vec3(lum), c, 0.3) * 0.45 * lea;
-	alb += skin_c.rgb * (lum / 0.6) * skin;
-	if (detail_k > 0.0) {
-		vec4 g = texture(detail, UV2 * 2.0);
-		float gv = g.r * pla + g.g * mai + g.b * (clo + lea) + g.a * bon + 0.5 * (kee + skin + emi);
-		alb *= mix(1.0, 0.5 + gv, detail_k);
-		if (bump > 0.0) {
-			// Relief from the grain's slope across the screen (no tangents: Mikkelsen's surface-gradient bump).
-			vec3 dpx = dFdx(VERTEX);
-			vec3 dpy = dFdy(VERTEX);
-			vec3 r1 = cross(dpy, NORMAL);
-			vec3 r2 = cross(NORMAL, dpx);
-			float det = dot(dpx, r1);
-			vec3 grad = sign(det) * (dFdx(gv) * r1 + dFdy(gv) * r2);
-			NORMAL = normalize(abs(det) * NORMAL - bump * grad);
-		}
-	}
-	// A bare face is plain (docs/ART_BIBLE.md section 1): KayKit's brows, mouth and cheeks are shapes in the mesh, so
-	// they showed faintly in the shading. Skin is lit as one plane that faces the viewer, and takes no edge light.
-	NORMAL = normalize(mix(NORMAL, vec3(0.0, 0.0, 1.0), skin * 0.92));
-	ALBEDO = alb;
-	METALLIC = 0.1 + 0.12 * met;
-	ROUGHNESS = 0.85 - 0.13 * pla - 0.05 * mai + 0.1 * clo;
-	EMISSION = alb * lift * (1.0 - 0.85 * skin) + fire.rgb * lum * fire_k * emi + flash.rgb + tell.rgb * 2.5;
-	RIM = rim_amount * (1.0 - emi) * (1.0 - skin);
-	RIM_TINT = 0.75;
-	if (sil > 0.5) {
-		ALBEDO = vec3(0.0);
-		EMISSION = vec3(0.0);
-		RIM = 0.0;
-		SPECULAR = 0.0;
-		ROUGHNESS = 1.0;
-		METALLIC = 0.0;
-	}
-}
-"
+## The Cinderlight fighter shader (docs/ART_BIBLE.md section 4): its source and what its uniforms mean are in mats.gd, `CINDER`.
 const OWN_GEAR := "ashgrave.glb"
 const RELIEF := 0.02  # the relief finish: how hard the grain bends the light
 const DETAIL := "res://assets/textures/packed/detail.png"
@@ -196,6 +106,7 @@ var _trail_color := Color(1, 0.9, 0.7)
 static func release() -> void:
 	_lib = null
 	_cinder_mat = null
+	Mats.sweep("rig|")  # and the shader, once no rig's material uses it
 	_detail = null
 	_own.clear()
 	_own_close()
@@ -219,14 +130,8 @@ static func library() -> AnimationLibrary:
 ## The Cinderlight material every rig copies. The detail grain is set per rig (Full quality only), not here.
 static func cinder_material() -> ShaderMaterial:
 	if _cinder_mat == null:
-		var sh := Shader.new()
-		sh.code = CINDER_SHADER
 		loads += 2
-		_cinder_mat = ShaderMaterial.new()
-		_cinder_mat.shader = sh
-		_cinder_mat.set_shader_parameter("atlas", load(DIR + "atlas.png"))
-		for k in ["flash", "tell"]:
-			_cinder_mat.set_shader_parameter(k, Color.BLACK)
+		_cinder_mat = Mats.fresh_shaded("cinder", {"atlas": load(DIR + "atlas.png"), "flash": Color.BLACK, "tell": Color.BLACK})
 	return _cinder_mat
 
 
@@ -362,8 +267,9 @@ func _build_cinder() -> void:
 	_rig.rotation.y = PI
 	add_child(_rig)
 	_sk = _rig.find_children("*", "Skeleton3D", true, false)[0]
-	_body_mat = cinder_material().duplicate() as ShaderMaterial
-	_weapon_mat = cinder_material().duplicate() as ShaderMaterial
+	# Their own: `flash` lights the body material and `set_tell` the weapon's, one figure at a time.
+	_body_mat = Mats.copy(cinder_material()) as ShaderMaterial
+	_weapon_mat = Mats.copy(cinder_material()) as ShaderMaterial
 	var mats: Array = [_body_mat, _weapon_mat]
 	for n in _sk.get_children():
 		if n is MeshInstance3D:
@@ -428,13 +334,13 @@ func _build_cinder() -> void:
 			"offhand":
 				mi2.material_override = _weapon_mat
 			"cloak":
-				_cloak_mat = cinder_material().duplicate() as ShaderMaterial
+				_cloak_mat = Mats.copy(cinder_material()) as ShaderMaterial
 				_cloak_mat.set_shader_parameter("sway", 1.0)
 				mats.append(_cloak_mat)
 				mi2.material_override = _cloak_mat
 				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			"focus":
-				_focus_mat = cinder_material().duplicate() as ShaderMaterial
+				_focus_mat = Mats.copy(cinder_material()) as ShaderMaterial
 				mats.append(_focus_mat)
 				mi2.material_override = _focus_mat
 				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
