@@ -342,11 +342,11 @@ func _refresh_stats(delta: float) -> void:
 
 
 func _move_hero(delta: float) -> void:
-	if ow.bots.agreal_intercept(delta):
+	if ow.bots != null and ow.bots.agreal_intercept(delta):
 		return
 	var raw := delta
 	_safety_net()
-	var scripted: bool = ow.bots.agility_active()
+	var scripted: bool = ow.bots != null and ow.bots.agility_active()
 	if ow._bot != "" and not scripted:
 		_move_bot(delta)  # the old bots keep the whole frame, as they always did
 		return

@@ -5,7 +5,7 @@ duel_bot.gd,duel.gd,149
 overworld_bot.gd,run.gd,136
 overworld_hero.gd,overworld.gd,134
 hud.gd,duel.gd,132
-duel_pvp.gd,duel.gd,120
+duel_pvp.gd,duel.gd,121
 duel_posture.gd,duel.gd,103
 overworld_terrain.gd,land.gd,102
 world_hud.gd,run.gd,102
@@ -15,11 +15,11 @@ rig_visual.gd,rig_clips.gd,79
 duel_fx.gd,duel.gd,76
 world_hud.gd,overworld.gd,76
 overworld_interact.gd,overworld.gd,75
-duel.gd,run.gd,66
+duel.gd,run.gd,67
 duel_stage.gd,duel.gd,66
 overworld_interact.gd,run.gd,63
 overworld_bot.gd,quests.gd,60
-overworld.gd,run.gd,50
+overworld.gd,run.gd,51
 tex_looktest.gd,tex_kit.gd,48
 overworld_places.gd,overworld_kit.gd,47
 overworld_bot.gd,land.gd,46
@@ -125,6 +125,7 @@ duel_bot.gd,run.gd,6
 enemy_def.gd,attack_def.gd,6
 look.gd,land.gd,6
 overworld_bot.gd,world_hud.gd,6
+overworld_hero.gd,overworld_bot.gd,6
 overworld_interact.gd,overworld_hero.gd,6
 overworld_kit.gd,look.gd,6
 overworld_places.gd,overworld.gd,6
@@ -166,7 +167,6 @@ fighter_visual.gd,placeholder_visual.gd,4
 overworld_bot.gd,overworld_interact.gd,4
 overworld_bot.gd,story.gd,4
 overworld_duels.gd,land.gd,4
-overworld_hero.gd,overworld_bot.gd,4
 overworld_hero.gd,look.gd,4
 overworld_places.gd,fighter_visual.gd,4
 overworld_remote.gd,items.gd,4
@@ -177,7 +177,6 @@ rig_proof.gd,attack_def.gd,4
 run.gd,quests.gd,4
 soak_bot.gd,overworld_kit.gd,4
 story.gd,quests.gd,4
-world.gd,world_bot.gd,4
 world_bot.gd,duel.gd,4
 craft.gd,items.gd,3
 duel.gd,duel_fx.gd,3
@@ -185,7 +184,6 @@ duel.gd,duel_posture.gd,3
 duel.gd,duel_enemy.gd,3
 duel.gd,duel_stage.gd,3
 duel.gd,duel_pvp.gd,3
-duel.gd,duel_bot.gd,3
 duel.gd,craft.gd,3
 duel.gd,story.gd,3
 duel_enemy.gd,run.gd,3
@@ -197,7 +195,6 @@ overworld.gd,overworld_hero.gd,3
 overworld.gd,overworld_interact.gd,3
 overworld.gd,overworld_remote.gd,3
 overworld.gd,overworld_duels.gd,3
-overworld.gd,overworld_bot.gd,3
 overworld.gd,overworld_travel.gd,3
 overworld_duels.gd,combat_tune.gd,3
 overworld_hero.gd,duel.gd,3
@@ -208,6 +205,7 @@ overworld_terrain.gd,perf.gd,3
 overworld_travel.gd,quests.gd,3
 overworld_travel.gd,overworld_terrain.gd,3
 perf.gd,duel.gd,3
+pin_bot.gd,overworld.gd,3
 pin_bot.gd,tiers.gd,3
 placeholder_visual.gd,blade_trail.gd,3
 rig_visual.gd,blade_trail.gd,3
@@ -228,6 +226,7 @@ duel_enemy.gd,enemy_def.gd,2
 duel_fx.gd,look.gd,2
 duel_fx.gd,mats.gd,2
 duel_posture.gd,duel_enemy.gd,2
+duel_posture.gd,duel_bot.gd,2
 duel_pvp.gd,run.gd,2
 duel_stage.gd,duel_fx.gd,2
 duel_stage.gd,fighter_visual.gd,2
@@ -243,6 +242,7 @@ overworld.gd,online.gd,2
 overworld_bot.gd,overworld_sky.gd,2
 overworld_duels.gd,overworld_remote.gd,2
 overworld_hero.gd,overworld_duels.gd,2
+overworld_interact.gd,overworld_bot.gd,2
 overworld_interact.gd,fighter_visual.gd,2
 overworld_interact.gd,overworld_duels.gd,2
 overworld_interact.gd,story.gd,2
@@ -258,7 +258,6 @@ overworld_terrain.gd,mats.gd,2
 overworld_terrain.gd,overworld_places.gd,2
 overworld_travel.gd,duel.gd,2
 overworld_travel.gd,overworld_hero.gd,2
-pin_bot.gd,overworld.gd,2
 pin_bot.gd,world.gd,2
 pin_bot.gd,quests.gd,2
 pin_bot.gd,story.gd,2
@@ -281,7 +280,6 @@ tex_kit.gd,land.gd,2
 world.gd,world_hud.gd,2
 world.gd,online.gd,2
 world.gd,items.gd,2
-world.gd,overworld_bot.gd,2
 world.gd,enemy_def.gd,2
 world_hud.gd,duel.gd,2
 fighter_visual.gd,rig_visual.gd,2
@@ -296,8 +294,6 @@ duel_bot.gd,duel_fx.gd,1
 duel_enemy.gd,items.gd,1
 duel_fx.gd,duel_stage.gd,1
 duel_posture.gd,duel_pvp.gd,1
-duel_posture.gd,duel_bot.gd,1
-duel_pvp.gd,duel_bot.gd,1
 duel_pvp.gd,duel_enemy.gd,1
 duel_stage.gd,run.gd,1
 duel_stage.gd,duel_posture.gd,1
@@ -310,7 +306,6 @@ overworld.gd,placeholder_visual.gd,1
 overworld_bot.gd,enemy_def.gd,1
 overworld_bot.gd,fighter_visual.gd,1
 overworld_duels.gd,enemy_def.gd,1
-overworld_interact.gd,overworld_bot.gd,1
 overworld_interact.gd,enemy_def.gd,1
 overworld_interact.gd,craft.gd,1
 overworld_interact.gd,overworld_terrain.gd,1
@@ -345,11 +340,15 @@ world.gd,placeholder_visual.gd,1
 world.gd,quests.gd,1
 world_hud.gd,story.gd,1
 world_hud.gd,tiers.gd,1
+duel.gd,duel_bot.gd,1
 fighter_visual.gd,look.gd,1
 fighter_visual.gd,rig_looks.gd,1
 overworld.gd,tex_looktest.gd,1
+overworld.gd,overworld_bot.gd,1
 perf.gd,soak_bot.gd,1
 perf.gd,pin_bot.gd,1
 pin_bot.gd,overworld_places.gd,1
 rig_proof.gd,overworld_places.gd,1
+world.gd,world_bot.gd,1
+world.gd,overworld_bot.gd,1
 world_hud.gd,tex_kit.gd,1

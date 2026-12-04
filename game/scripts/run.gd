@@ -411,6 +411,16 @@ static func save() -> void:
 		f.close()
 
 
+## True when the game was started with an argument that begins with one of `prefixes`. Only tests pass arguments (the
+## page passes none), so this is how a scene decides whether to load its test robots at all.
+static func args_ask(prefixes: Array) -> bool:
+	for a in OS.get_cmdline_user_args():
+		for p: String in prefixes:
+			if a.begins_with(p):
+				return true
+	return false
+
+
 static func boon(id: String) -> int:
 	return int(data.boons.get(id, 0))
 

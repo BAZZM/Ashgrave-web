@@ -4,8 +4,8 @@ extends Node3D
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const SPEED := 4.6
-const GoldenBot := preload("res://scripts/overworld_bot.gd")
-const WallBot := preload("res://scripts/world_bot.gd")
+## The test robots are loaded where an argument asks for one, so a player's session never compiles them.
+const WALL_BOT := "res://scripts/world_bot.gd"
 ## Longest single move test (units): about one 60 fps walking step (4.6 / 60), so a long
 ## frame moves the hero as that many short frames would. That is well under the thinnest
 ## blocked strip between walkable areas (0.5, on tier 2), so a long frame cannot carry the
@@ -96,16 +96,16 @@ func _ready() -> void:
 		elif a.begins_with("--shot-when="):
 			_shot_when = a.trim_prefix("--shot-when=")
 		elif a.begins_with("--golden="):
-			GoldenBot.golden_world(self, a.trim_prefix("--golden="))
+			(load("res://scripts/overworld_bot.gd") as GDScript).call(&"golden_world", self, a.trim_prefix("--golden="))
 		elif a.begins_with("--towerbot="):
-			_wbot = WallBot.new(self, a.trim_prefix("--towerbot="))
+			_wbot = (load(WALL_BOT) as GDScript).new(self, a.trim_prefix("--towerbot="))
 		elif a.begins_with("--questbot=") and a.trim_prefix("--questbot=") == "save":
 			# A save made inside the tower: report it (world_bot.gd, mode save) and stop.
-			_wbot = WallBot.new(self, "save")
+			_wbot = (load(WALL_BOT) as GDScript).new(self, "save")
 			direct_duel = false
 		elif a.begins_with("--questbot=") and a.trim_prefix("--questbot=") == "act1":
 			# The quest bot (world_bot.gd, mode act1) drives the tower with the tour bot's movement.
-			_wbot = WallBot.new(self, "act1")
+			_wbot = (load(WALL_BOT) as GDScript).new(self, "act1")
 			direct_duel = false
 			quest_run = true
 	if quest_run:

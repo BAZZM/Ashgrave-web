@@ -264,7 +264,12 @@ for f in files:
 # class_name, alias or preload (the engine compiles a script's dependencies with it). The other scenes (duel, world,
 # arena, placeholder_fighter) load later; their closures are reported separately.
 static_edges = collections.defaultdict(set)
+# Since lane M1 the test robots are held as plain Nodes (`var bots: Node` in overworld.gd and duel.gd), so `ow.bots.x`
+# and `d.bots.x` name nothing the compiler follows: only a preload alias (world_bot.gd's QBot) still pulls one in.
+BOT_PARTS = {"overworld_bot.gd", "duel_bot.gd"}
 for (a, t), n in edges.items():
+    if t in BOT_PARTS and t not in alias[a].values():
+        continue
     if lazy.get((a, t), 0) < n:
         static_edges[a].add(t)
 def closure(roots):
