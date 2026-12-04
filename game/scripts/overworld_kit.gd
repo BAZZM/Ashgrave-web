@@ -71,6 +71,14 @@ static func mesh(key: String) -> Mesh:
 			var h := BoxMesh.new()
 			h.size = Vector3(7.0, 3.2, 6.0)
 			m = h
+		"door":
+			var d := BoxMesh.new()
+			d.size = Vector3(1.1, 2.0, 0.1)
+			m = d
+		"window":
+			var w := BoxMesh.new()
+			w.size = Vector3(0.9, 0.8, 0.1)
+			m = w
 		# A gatherable tree: trunk and crown in one surface with baked colours.
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
