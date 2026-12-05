@@ -264,7 +264,12 @@ for f in files:
 # class_name, alias or preload (the engine compiles a script's dependencies with it). The other scenes (duel, world,
 # arena, placeholder_fighter) load later; their closures are reported separately.
 static_edges = collections.defaultdict(set)
+# Since lane M1 the test robots are held as plain Nodes (`var bots: Node` in overworld.gd and duel.gd), so `ow.bots.x`
+# and `d.bots.x` name nothing the compiler follows: only a preload alias (world_bot.gd's QBot) still pulls one in.
+BOT_PARTS = {"overworld_bot.gd", "duel_bot.gd"}
 for (a, t), n in edges.items():
+    if t in BOT_PARTS and t not in alias[a].values():
+        continue
     if lazy.get((a, t), 0) < n:
         static_edges[a].add(t)
 def closure(roots):
@@ -450,7 +455,6 @@ print(f"funcs > 60 lines: {tot('funcs_over_60')}; typed locals {tot('local_vars_
 print(f"material/mesh .new sites: {tot('mat_sites')} / {tot('mesh_sites')}; load()/preload sites {tot('load_sites')}; tweens {tot('tween_sites')}; lambdas {tot('lambda_sites')}")
 print(f"hot functions: {tot('hot_funcs')} ({tot('hot_lines')} lines); alloc sites in them {tot('hot_alloc_sites')}, .new {tot('hot_new')}, dict-key {tot('hot_dict_key')}")
 RESP = {
- "anim_pack_visual.gd": "Dead. Would map animation-pack clips to figure actions; nothing instantiates it.",
  "arena.gd": "Backdrop, sky and lights of the standalone duel scene (`duel.tscn`), reached only by test flags.",
  "attack_def.gd": "One enemy attack (direction, windup, damage, flags) as a Resource.",
  "combat_tune.gd": "Combat feel and rule numbers (`B1`, 80 keys) and sound layers as constant tables.",

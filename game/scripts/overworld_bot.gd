@@ -70,7 +70,7 @@ func _init(owner_world: Overworld) -> void:
 	agility = "--agility" in OS.get_cmdline_user_args()
 	agreal = "--agility-real" in OS.get_cmdline_user_args()
 	if "--jump-test" in OS.get_cmdline_user_args():
-		jumptest = preload("res://scripts/jump_bot.gd").new(self, owner_world)
+		jumptest = (load("res://scripts/jump_bot.gd") as GDScript).new(self, owner_world)
 
 
 func _walk_to(target: Vector3, delta: float) -> Vector3:
@@ -1134,10 +1134,6 @@ func _ar_xp(lane: Dictionary) -> void:
 ## business). It prints QUEST lines (start, step, done), CHECK and TEXT lines, and ACT1 DONE or ACT1 FAIL.
 ## `--questbot=save` loads whatever save the page has (a fixture) and prints QSAVE lines, see _qs_main.
 
-static func qb_say(line: String) -> void:
-	print(line)
-
-
 static func qb_fail(msg: String) -> void:
 	Engine.set_meta("qb_fails", int(Engine.get_meta("qb_fails", 0)) + 1)
 	print("ACT1 FAIL %s" % msg)
@@ -1455,11 +1451,6 @@ func _qb_kill(wilds: Array, done: Callable) -> void:
 				await _qb_frames(1)
 	if not done.call():
 		qb_fail("kills not completed for %s" % str(wilds))
-
-
-func _qb_mats(m: Dictionary) -> void:
-	for k in m:
-		Run.add_mat(k, int(m[k]))
 
 
 func _qb_cook() -> void:

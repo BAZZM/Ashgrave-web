@@ -1,6 +1,7 @@
 extends Node
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 ## Art Bible section 4 (G1): the sky is always overcast, so there is no blue noon. Each table below is
 ## [night, dusk, day]; `light` (0 to 1, from the time of day) runs night -> dusk at DUSK_AT -> day.
@@ -93,12 +94,8 @@ func _build_rain() -> void:
 	_rain.initial_velocity_max = 26.0
 	var drop := QuadMesh.new()
 	drop.size = Vector2(0.02, 0.55)
-	var dm := StandardMaterial3D.new()
-	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	dm.albedo_color = Color(0.8, 0.88, 1.0, 0.45)
-	drop.material = dm
+	drop.material = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "billboard_mode": BaseMaterial3D.BILLBOARD_FIXED_Y,
+		"transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "albedo_color": Color(0.8, 0.88, 1.0, 0.45)})
 	_rain.mesh = drop
 	_rain.emitting = false
 	ow.add_child(_rain)

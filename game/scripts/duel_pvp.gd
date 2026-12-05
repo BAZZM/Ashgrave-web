@@ -77,7 +77,7 @@ func _pvp_tick(delta: float) -> void:
 		if (d.pvp_left <= 0 and _pvp_cool <= -0.9) or _pvp_idle > 6.0:
 			_pvp_their_turn()
 	if d._bot == "pvp":
-		d.bots._pvp_bot()
+		d._need_bots()._pvp_bot()
 
 
 func _begin_defence(incoming: AttackDef) -> void:

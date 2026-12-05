@@ -30,14 +30,16 @@ const DuelPosture := preload("res://scripts/duel_posture.gd")
 const DuelEnemy := preload("res://scripts/duel_enemy.gd")
 const DuelStage := preload("res://scripts/duel_stage.gd")
 const DuelPvp := preload("res://scripts/duel_pvp.gd")
-const DuelBot := preload("res://scripts/duel_bot.gd")
 
 var fx: DuelFx
 var posture: DuelPosture
 var ai: DuelEnemy
 var stage: DuelStage
 var pvp_net: DuelPvp
-var bots: DuelBot
+## The test robots (duel_bot.gd), or null: loaded when an argument of BOT_ARGS is given, or when a test sets `_bot`
+## itself (soak_bot.gd, world_bot.gd), so a player's session never compiles the script. See _need_bots.
+var bots: Node
+const BOT_ARGS := ["--autoplay=", "--golden=", "--shot=", "--hold="]
 
 var host: Node3D
 var player: FighterVisual
@@ -152,9 +154,10 @@ func _ready() -> void:
 	ai = DuelEnemy.new(self)
 	stage = DuelStage.new(self)
 	pvp_net = DuelPvp.new(self)
-	bots = DuelBot.new(self)
-	for part in [fx, posture, ai, stage, pvp_net, bots]:
+	for part in [fx, posture, ai, stage, pvp_net]:
 		add_child(part)
+	if Run.args_ask(BOT_ARGS):
+		_need_bots()
 	randomize()
 	Run.ensure_loaded()
 	for a in OS.get_cmdline_user_args():
@@ -351,11 +354,19 @@ func begin() -> void:
 	tw.tween_property(self, "cinematic", 0.0, 0.5)
 
 
+func _need_bots() -> Node:
+	if bots == null:
+		bots = (load("res://scripts/duel_bot.gd") as GDScript).new(self)
+		add_child(bots)
+	return bots
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	fx._update_camera(delta)
-	bots._take_shot_if_due()
-	bots._hold_check()
+	if bots != null:
+		bots._take_shot_if_due()
+		bots._hold_check()
 	if not started or result != "":
 		return
 	if Time.get_ticks_msec() < _hold_until:
@@ -366,7 +377,7 @@ func _process(delta: float) -> void:
 	ai._tick_enemy(delta)
 	ai._tick_others(delta)
 	if _bot != "":
-		bots._tick_bot()
+		_need_bots()._tick_bot()
 
 
 func _tick_player(delta: float) -> void:

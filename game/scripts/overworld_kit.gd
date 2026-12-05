@@ -2,8 +2,9 @@ extends RefCounted
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 
+const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there (keys `kit|...`)
+
 static var _meshes := {}
-static var _mats := {}
 
 ## Art Bible section 3 palette (G1): the colour a material key gets whatever the caller asked for, so
 ## houses, bridges and chests (built in several files) agree. Keys not listed keep their own colour.
@@ -17,30 +18,25 @@ const PALETTE := {
 
 
 static func mat(key: String, color: Color, rough := 0.9, glow := 0.0, tinted := false) -> StandardMaterial3D:
-	if not _mats.has(key):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = PALETTE.get(key, color) if tinted else Look.kit_tint(key, PALETTE.get(key, color), glow)
-		m.roughness = rough
-		m.vertex_color_use_as_albedo = tinted
+	# One material per key: the colour and the rest are those of the first call for it.
+	if not Mats.has("kit|" + key):
+		var c: Color = PALETTE.get(key, color) if tinted else Look.kit_tint(key, PALETTE.get(key, color), glow)
+		var p := {"albedo_color": c, "roughness": rough, "vertex_color_use_as_albedo": tinted}
 		if glow > 0.0:
-			m.emission_enabled = true
-			m.emission = m.albedo_color
-			m.emission_energy_multiplier = glow
-		Look.kit_finish(key, m)
-		_mats[key] = m
-	return _mats[key]
+			p.merge({"emission_enabled": true, "emission": c, "emission_energy_multiplier": glow})
+		if Look.id() in ["b", "c"]:
+			# These two looks change the material afterwards (the ink line; frost on the ground): the key's own object.
+			var m := Mats.fresh(p)
+			Look.kit_finish(key, m)
+			Mats.put("kit|" + key, m)
+		else:
+			Mats.std(p, "kit|" + key)
+	return Mats.peek("kit|" + key)
 
 
 ## Material for meshes whose colours are baked into their vertices (`MeshKit.merge`).
 static func baked_mat() -> StandardMaterial3D:
-	if not _mats.has("baked"):
-		var m := StandardMaterial3D.new()
-		m.albedo_color = Color.WHITE
-		m.roughness = 0.9
-		m.vertex_color_use_as_albedo = true
-		m.vertex_color_is_srgb = true
-		_mats["baked"] = m
-	return _mats["baked"]
+	return Mats.std({"albedo_color": Color.WHITE, "roughness": 0.9, "vertex_color_use_as_albedo": true, "vertex_color_is_srgb": true}, "kit|baked")
 
 
 const ORE_COLORS := {"copper": Color(0.9, 0.5, 0.25), "iron": Color(0.6, 0.68, 0.8), "ember": Color(1.0, 0.3, 0.08)}

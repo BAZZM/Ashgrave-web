@@ -12,7 +12,7 @@ func _init(owner_world: Overworld) -> void:
 
 
 func _check_surroundings(delta: float) -> void:
-	if ow.bots.agreal_hold():
+	if ow.bots != null and ow.bots.agreal_hold():
 		return
 	ow.near = {}
 	var best := 3.0

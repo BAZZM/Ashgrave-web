@@ -311,19 +311,24 @@ the bytes malloc has in use inside the wasm memory (`mused`, read as `perf-soak`
 
 | Stop | Full 817x645: now | limit | Safe 844x390@2: now | limit |
 |---|---|---|---|---|
-| title | 63.5, 21.8, 149 | 68, 24, 190 | 62.9, 15.3, 124 | 67, 17.5, 160 |
-| land-village | 69.6, 25.1, 187 | 74, 27.5, 240 | 68.1, 18.8, 187 | 73, 21, 240 |
-| land-meadow | 70.1, 25.1, 132 | 75, 27.5, 170 | 68.6, 19.0, 150 | 73, 21, 190 |
-| land-forest | 68.5, 23.5, 115 | 73, 25.5, 150 | 67.0, 17.6, 94 | 71, 20, 120 |
-| land-marsh | 68.6, 23.7, 155 | 73, 26, 200 | 67.2, 17.8, 132 | 72, 20, 170 |
-| land-quarry | 69.0, 24.0, 168 | 73, 26, 210 | 67.6, 17.6, 181 | 72, 20, 230 |
-| land-ruins | 74.7, 27.1, 104 | 80, 30.5, 130 | 74.6, 22.2, 89 | 80, 25.5, 120 |
-| land-ashlands | 74.5, 26.2, 88 | 80, 29.5, 110 | 73.8, 21.7, 84 | 79, 25, 110 |
-| duel-solo | 76.4, 27.6, 283 | 81, 30, 360 | 75.8, 23.0, 249 | 80, 25, 320 |
-| tower | 60.3, 18.6, 170 | 65, 21, 220 | 57.8, 12.2, 105 | 62, 14.5, 140 |
-| duel-pack | 67.5, 23.0, 215 | 72, 25, 270 | 64.8, 17.2, 169 | 69, 19.5, 220 |
+| title | 56.2, 21.8, 149 | 61, 24, 190 | 55.5, 15.3, 124 | 60, 17.5, 160 |
+| land-village | 62.2, 25.1, 187 | 67, 27.5, 240 | 60.7, 18.8, 187 | 65, 21, 240 |
+| land-meadow | 62.7, 25.1, 132 | 67, 27.5, 170 | 61.2, 19.0, 150 | 66, 21, 190 |
+| land-forest | 61.1, 23.5, 115 | 66, 25.5, 150 | 59.7, 17.6, 94 | 64, 20, 120 |
+| land-marsh | 61.3, 23.7, 155 | 66, 26, 200 | 59.8, 17.8, 132 | 64, 20, 170 |
+| land-quarry | 61.7, 24.0, 168 | 66, 26, 210 | 60.3, 17.6, 181 | 65, 20, 230 |
+| land-ruins | 67.4, 27.1, 104 | 73, 30.5, 130 | 64.1, 22.2, 89 | 70, 25.5, 120 |
+| land-ashlands | 67.2, 26.2, 88 | 73, 29.5, 110 | 65.0, 21.7, 84 | 70, 25, 110 |
+| duel-solo | 69.1, 27.6, 283 | 74, 30, 360 | 66.8, 23.0, 249 | 71, 25, 320 |
+| tower | 53.1, 18.6, 170 | 58, 21, 220 | 50.5, 12.2, 105 | 55, 14.5, 140 |
+| duel-pack | 58.4, 23.0, 215 | 63, 25, 270 | 57.6, 17.2, 169 | 62, 19.5, 220 |
 
-"Now" is the Build 22 candidate (Cinderlight and the rigged characters as the default; see "Build 22" below): the
+**Malloc in use, "now" and limit, are lane M1's (4 Dec 2026; "Leaner scripts" at the end of this file)**: the
+highest of two runs on that lane, about 5.9 MB under what the same stops read before it, and each limit is the rule
+below applied to that reading (7 MB lower at most stops). Video and draw calls did not move and their columns are as
+they were. The next two paragraphs describe how the figures before that were read.
+
+"Now" was the Build 22 candidate (Cinderlight and the rigged characters as the default; see "Build 22" below): the
 highest of three runs of this scenario on that build, 3 Dec 2026. Lane K1 then took 1.5 MB of malloc off every stop
 (a script that was held twice; "Build 22" below): the malloc figures in this table were read before that and are
 about 1.5 MB above what the build reads now (title: 62.0 at Full, 61.4 at Safe). The limits were left as they are.
@@ -498,3 +503,230 @@ now Cinderlight with rigs; a second run against the new files passes. Their cost
 | Hearthvale | 760 to 196 | 111 to 46 | 196 to 121 | 948 to 624 | 199,250 to 122,883 |
 | Greywood | 250 to 144 | 84 to 37 | 162 to 91 | 861 to 623 | 76,686 to 62,787 |
 | The tower hall | 426 to 127 | 54 to 27 | 110 to 62 | 305 to 164 | 147,016 to 111,102 |
+
+## The material library (`game/scripts/mats.gd`, lane L1, 4 Dec 2026)
+
+Stage 4 item 2. Before it, five factories made materials with their own caches or none (`docs/audit/CODE.md`
+finding 8): `Kit.mat`, `TexKit.flat_mat` and its shader materials, `Look`'s, `World._glow_mat` and the tower's (new
+for every torch and every tier), and `PlaceholderVisual._metal` (new for every call, shared with no other figure).
+Shader sources were strings in four scripts. Now `mats.gd` makes every
+material and every shader, and holds every shader's source; no other script calls `.new()` on one
+(`anim_pack_visual.gd`, which nothing loaded, did; lane M1 deleted it).
+
+**Two kinds of material.**
+
+- *Shared*: `Mats.std(props)` for a `StandardMaterial3D`, `Mats.shaded(shader, params)` for a `ShaderMaterial`. One
+  object for each set of parameters, kept in the library and handed to everyone who asks for the same again, whichever
+  script asks. A caller that already had its own keys keeps them (`Kit.mat("wood", ...)` is still "the first colour
+  asked for under `wood`"); the material is then filed under the key and under its properties, so two keys with the
+  same properties are one object. A material that takes more than a property list to make is filed with `has` /
+  `put` / `peek`. **A shared material must never be changed after it is made**: everything that draws with it would
+  change. Two are changed on purpose, for everything at once: `look|rim` (the pyre's direction; only with
+  `--look-rim`) and `look|hoar` (where the lantern is; only in the look `c`).
+- *Own*: `Mats.fresh(props)`, `Mats.fresh_shaded(shader, params)`, `Mats.copy(material)`. A new object each call, not
+  kept by the library, for whatever one figure or one scene changes while it lives. Every such site was found before
+  the change (a search for every write to a material property or shader uniform outside the line that makes it):
+
+  | Owner | Material | What changes it |
+  |---|---|---|
+  | `placeholder_visual.gd` | `_armour` (body, forearms, shins, knees, fists, boots) | `flash`: emission, a 0.18 s tween |
+  | `placeholder_visual.gd` | `_blade_mat` | `set_tell` and the swing glow: emission, tweened |
+  | `rig_visual.gd` | `_body_mat`, a copy of the shared Cinderlight material | `flash` (the `flash` uniform); the grain with the quality level |
+  | `rig_visual.gd` | `_weapon_mat`, a copy | `set_tell` (the `tell` uniform); the grain |
+  | `rig_visual.gd` | `_cloak_mat`, `_focus_mat`, copies | the grain with the quality level only (see "Not done") |
+  | `look.gd` | the land's sky | every frame (`env`) |
+  | `look.gd` | the frame's veil | `reach`, as a duel closes the frame in (`tick`) |
+  | `overworld_kit.gd` | every kit material in the looks `b` and `c` | the ink line and the frost pass are added after it is made |
+
+  Instance uniforms were not an option for the rigs: `rig_visual.gd` records that the web renderer's buffer for
+  them ran out, and a changed shader would change every scene pin.
+
+**Keys** start with their owner: `kit|` (the land's kit), `tex|` (the texture kit), `look|`, `fig|` (the code-built
+figures' metal), and `std|` / `sh|` for materials known by their properties alone (the tower, the arena, gates, rain,
+sparks, trails, glowing parts). A key made from properties is 16 hex digits of an MD5, not the text: a key is kept
+as text at four bytes a character.
+
+**Unloading (for Stage 4 item 1, assets per biome).** Nothing is dropped unless asked, so a material made once is
+there for the rest of the session, as the kit's and the texture kit's already were. The hook:
+
+- `Mats.sweep(prefix = "")` forgets every shared material that nothing outside the library uses now, then every shader
+  that no material left uses. Call it once a biome's or a scene's nodes are freed (after the frame ends, when
+  `queue_free` has run): what the next place still draws with stays, the rest goes and is made again when asked for.
+  A second pass is held by its first pass, so a pair goes over two calls.
+- `Mats.release(prefix = "")` forgets them whether they are in use or not (users keep theirs alive until they go).
+  `TexKit.clear()` and `RigVisual.release()` call these for their own.
+- `Mats.count(prefix)` and `Mats.stats()` (keys, shared objects, shaders, objects made, requests served from the
+  library) are for reports; `perf-soak`'s `kit=` figure reads `count("kit|")`.
+
+`pin-figures` proves the hook: it sweeps, counts the library's keys, builds and frees the 51 figures (269 keys
+then), waits a frame, sweeps again and pins the difference in keys (`shared_materials_figures_leave_after_sweep`):
+0, with 153 swept.
+
+**What it measures.** `look` is identical in all three pins (and `content.json` is untouched), so every material that
+was drawn is drawn with the same properties, shader text and uniform values. The costs, before to after:
+
+| Pin | `material_objects` | draw calls |
+|---|---|---|
+| `figures.json` (51 code-built figures, the fallback look), summed figure by figure | 469 to 462 | not measured |
+| the same, counted once over all the figures (`material_objects_all_figures`, new) | 469 to 291 | |
+| `scene-g3-hearthvale.json` | 46 to 43 | 196 to 196 |
+| `scene-g3-greywood.json` | 37 to 36 | 144 to 144 |
+| `scene-tower-hall.json` | 27 to 21 | 127 to 127 |
+
+Of the 291, 102 are the 51 figures' own armour and blade. What is left to share in Hearthvale
+(`node tools/check.js --probe "--golden=g3-hearthvale --pin=scene --pin-dups"` prints materials that draw alike and
+are separate objects): three pairs of rig materials with the same values. By the code these are the body and the
+weapon material of three armed figures (a figure whose weapon has no fire of its own gives both the same values),
+which cannot be one object while `flash` lights the one and `set_tell` the other. Draw calls did not move in any
+pin: fewer objects is less to keep, not fewer draws.
+
+At the budget stops (one run of `BUDGET_PRINT=1 node tools/check.js budget` on the lane's base, 397aed2, and one on
+the lane, taken from the lane's full `check.js` run; `materials` is new in that table: the separate material objects the tree draws with at the stop, second
+passes, sky and veil included, read by `soak_bot.gd`):
+
+| Stop (Full 817x645) | material objects | malloc in use MB | video MB | draw calls |
+|---|---|---|---|---|
+| title | 67 to 54 | 62.04 to 62.11 (+0.07) | 21.83 to 21.83 | 149 to 149 |
+| land-village | 88 to 69 | 68.08 to 68.12 (+0.04) | 25.13 to 25.13 | 187 to 187 |
+| land-meadow | 98 to 77 | 68.62 to 68.65 (+0.03) | 25.09 to 25.09 | 132 to 132 |
+| land-forest | 58 to 50 | 66.95 to 67.07 (+0.11) | 23.51 to 23.51 | 114 to 115 |
+| land-marsh | 56 to 47 | 67.09 to 67.20 (+0.11) | 23.70 to 23.70 | 150 to 152 |
+| land-quarry | 62 to 53 | 67.54 to 67.64 (+0.11) | 24.03 to 24.03 | 167 to 168 |
+| land-ruins | 62 to 51 | 72.09 to 71.48 (-0.62) | 26.81 to 25.73 | 103 to 104 |
+| land-ashlands | 42 to 38 | 71.89 to 72.57 (+0.68) | 25.98 to 26.23 | 88 to 90 |
+| duel-solo | 82 to 68 | 73.85 to 74.48 (+0.63) | 27.36 to 27.63 | 283 to 286 |
+| tower | 44 to 32 | 58.84 to 58.98 (+0.14) | 18.62 to 18.62 | 170 to 170 |
+| duel-pack | 46 to 34 | 65.98 to 64.28 (-1.71) | 22.98 to 21.65 | 216 to 204 |
+
+| Stop (Safe 844x390@2) | material objects | malloc in use MB | video MB | draw calls |
+|---|---|---|---|---|
+| title | 67 to 52 | 61.38 to 61.45 (+0.07) | 15.33 to 15.33 | 124 to 124 |
+| land-village | 88 to 67 | 66.64 to 66.68 (+0.04) | 18.76 to 18.76 | 185 to 187 |
+| land-meadow | 95 to 72 | 67.15 to 67.18 (+0.03) | 18.95 to 18.95 | 148 to 146 |
+| land-forest | 55 to 45 | 65.49 to 65.61 (+0.12) | 17.59 to 17.59 | 93 to 94 |
+| land-marsh | 53 to 42 | 65.64 to 65.75 (+0.11) | 17.79 to 17.79 | 131 to 132 |
+| land-quarry | 62 to 51 | 66.09 to 66.20 (+0.11) | 17.62 to 17.62 | 180 to 181 |
+| land-ruins | 62 to 50 | 71.53 to 70.01 (-1.52) | 20.64 to 19.64 | 88 to 89 |
+| land-ashlands | 39 to - | (no reading in one of the runs) | | |
+| duel-solo | 79 to 74 | 74.29 to 73.15 (-1.14) | 22.97 to 22.43 | 248 to 244 |
+| tower | 44 to 32 | 56.26 to 56.41 (+0.15) | 12.25 to 12.25 | 105 to 105 |
+| duel-pack | 46 to 34 | 61.78 to 61.89 (+0.11) | 15.65 to 15.65 | 167 to 167 |
+
+Video memory is the same to the byte wherever the stop does not spread, and draw calls are inside their spread. The
+Ruins, the Ashlands and the duels spread by megabytes from run to run (above); their differences here are that.
+
+**malloc in use rose by 0.03 to 0.15 MB at the stops that do not spread**, and it is known what of: almost all of it is the
+text of `mats.gd` that was not text before. A script's source costs memory in the game for as long as the script is
+loaded, comments included: taking the 7,117 characters of comment lines out of `mats.gd` lowered the title by
+132,224 bytes (to 45 KB under the base), and the same done to every script of the base (123,413 characters of
+full-line comments blanked, line numbers kept) lowered the title from 65,054,176 to 64,463,640 bytes and Hearthvale
+from 71,390,552 to 70,799,480 (0.56 MB each; malloc in use repeats to within 3 KB between runs at these stops). So
+the header of `mats.gd` is short and this section is where the library is explained. The tower reads a little more
+than the land does (+0.14 and +0.15 MB against +0.03 to +0.12 on the land) because the land's rain, gate, beacon and ash materials, which were new objects on each
+visit and went with the land, now stay in the library, and the shader variants they use with them; `Mats.sweep()` on
+leaving would give that back at the price of making them again on return. No limit was raised or lowered.
+
+**Found, not done (for the orchestrator): blanking comment lines when `tools/build.py` packs the scripts** would take
+about 0.56 MB of malloc off every stop (measured above on the base; more where more scripts are loaded), for no change
+to the game: the largest saving this lane saw, and outside it (every script's packed text changes, and `build.py
+--check` with it).
+
+**Not done.** A rig's cloak and focus materials are still copies though nothing changes them but the grain, which is
+the same for every figure: sharing them between figures of the same look would take a material or two off each
+figure of a pack, and needs `RigVisual.shed()` to sweep them (they hold the grain texture, which must go at Safe).
+The body and weapon copies could be shared until the first `flash` or `set_tell` and copied then; that is a change to
+when objects are made in a fight, and was left alone.
+
+## Leaner scripts (lane M1, 4 Dec 2026)
+
+Stage 4 item 7 and part of item 5: what a script costs in memory, and three changes that take it away. None changes
+what the game does: the three pins are identical, and no file under `tools/pins/` changed.
+
+**1. Scripts are packed without their comment lines.** The engine keeps the text of every loaded script (lane L1
+measured it, above). `tools/build.py` now makes every full-line `#` comment an empty line in the copy it packs
+(`strip_comments`); the source under `game/` is never touched, and line numbers stay the same, so an error in the
+game still names the source's line. What it leaves alone: a comment after code on its line, and every line that
+begins or continues inside a string. That matters for `mats.gd`, whose shader sources are strings of several lines
+with `//` comments and could hold a line that starts with `#`: the function walks the text as GDScript reads it
+(`"`, `'`, their triple forms, backslash escapes), it does not match lines. `##` comments go too: nothing in the
+game reads a script's text or its documentation (no `source_code`, no file read of `res://scripts`), and the
+export template holds no documentation system. `python3 tools/build.py --stripcheck` proves it for every script: the
+line count is the same, every changed line was a comment line and is now empty, and by a second reading of the text
+made another way (one pattern over the whole file) no changed line lies inside a string (47 strings of several lines
+in `mats.gd`, 510 lines; none touched). The same was checked on the bytes of the built pack: 57 scripts, 1,447 lines
+made empty, 129,114 characters; the other 73 files identical to their sources. `--keep-comments` builds a pack with
+them left in, for measuring.
+
+**2. Dead code removed** (each name searched as a whole word in `game/`, `tools/` and `index.html`; no script
+builds a method name from text, `docs/audit/CODE.md` section 9): `anim_pack_visual.gd` (90 lines, and its entry in
+`game/.godot/global_script_class_cache.cfg`); `Run.add_boon`, `roll_boons`, `add_xp`, `xp_needed` and
+`session_slain`; `Hud._card_rects` and `Hud._draw_title` (the duel HUD's old title; the land's HUD has its own);
+`Perf.CRUMB_KEY`; in the tooling, `overworld_bot.qb_say` and `_qb_mats`, `soak_bot._said_phase`, `rig_proof.WARDEN`
+and `DUELIST`. 155 lines. Kept on purpose: `Run.BOONS`, which nothing reads but `pin-content` holds (and `Run.boon`,
+which still counts an old save's); everything the robots or a debug argument use (the 15 symbols
+`code_metrics_unreferenced.csv` lists as mentioned only by tooling, the standalone duel scene and `arena.gd`, which
+the `duel-*` scenarios play, `--assettest` and its 3 KB import); `?look=classic`, the looks `b` and `c` and
+`placeholder_visual.gd`, which are the owner's to decide. No imported asset in the pack is unused.
+
+**3. The test robots are not compiled in a player's session.** `overworld.gd`, `duel.gd` and `world.gd` held
+`overworld_bot.gd` (2,170 lines), `duel_bot.gd` and `world_bot.gd` through `const X := preload(...)`, so every
+session compiled the first two before the title and the third on entering the tower (`CODE.md` finding 3). They are
+now `load()`ed where they are used, on `fighter_visual.gd`'s model:
+
+- `Overworld.bots` and `Duel.bots` are plain `Node`s, null unless a game argument asks for a robot
+  (`Run.args_ask(BOT_ARGS)`; the page passes no arguments, only tests do). Every call into them outside a branch
+  that such an argument opens asks `bots != null` first. The land's list is `--autoplay=`, `--golden=`,
+  `--questbot=`, `--agility`, `--shot=`, `--g3duel=`; the duel's is `--autoplay=`, `--golden=`, `--shot=`,
+  `--hold=`. **A new test argument that needs a robot must be added to the list.**
+- A test that sets `Duel._bot` itself (`soak_bot.gd`, `world_bot.gd`) gets the duel's robot through
+  `Duel._need_bots()`, which loads it on first use.
+- `world.gd` loads `world_bot.gd` and `overworld_bot.gd` in the argument branches that use them.
+
+The scripts stay in the pack, so the bot suite still runs on the release pack. The survey behind `check.js budget`
+(`--soak=survey`) names none of the land's arguments, so its stops now read what a player's session holds (its
+duels load `duel_bot.gd`, 7 KB, which a player's do not). Scripts compiled before the title: 43 (645 KB of source)
+to 41 (556 KB), none of them tooling (`code_metrics.csv`, `compiled_at_startup`).
+
+**What it measures.** Malloc in use at the budget stops, MB of 1,048,576 bytes. "Before" is one run of
+`BUDGET_PRINT=1 node tools/check.js budget` on the lane's base (c4a79ad); "comments" one run with change 1 alone;
+"after" the higher of two runs with all three (one inside the lane's full `check.js` run):
+
+| Stop | Full 817x645: before | comments | after | Safe 844x390@2: before | comments | after |
+|---|---|---|---|---|---|---|
+| title | 62.11 | 61.42 | 56.17 | 61.45 | 60.77 | 55.51 |
+| land-village | 68.12 | 67.44 | 62.18 | 66.68 | 65.99 | 60.74 |
+| land-meadow | 68.65 | 67.96 | 62.71 | 67.18 | 66.49 | 61.24 |
+| land-forest | 67.07 | 66.35 | 61.13 | 65.58 | 64.89 | 59.67 |
+| land-marsh | 67.20 | 66.49 | 61.26 | 65.72 | 65.04 | 59.81 |
+| land-quarry | 67.64 | 66.93 | 61.70 | 66.18 | 65.49 | 60.26 |
+| land-ruins | 72.76 | 72.05 | 67.39 | 69.99 | 69.30 | 64.12 |
+| land-ashlands | 72.61 | 71.89 | 67.24 | 70.81 | 70.13 | 64.96 |
+| duel-solo | 74.53 | 73.81 | 69.13 | 72.66 | 71.97 | 66.83 |
+| tower | 58.98 | 58.29 | 53.11 | 56.41 | 55.72 | 50.54 |
+| duel-pack | 66.09 | 65.42 | 58.41 | 63.45 | 62.79 | 57.59 |
+
+- Comment lines: **0.69 MB** off every stop (title at Full 65,128,824 to 64,407,400 bytes; lane L1 measured 0.56 MB
+  on its base, for 123,413 characters).
+- The robots (with the dead code, which is too small to see): **5.25 MB** off every stop (title at Full 64,407,400
+  to 58,900,288 bytes). That is far more than their text (89 KB of source, about 0.35 MB at four bytes a character): the
+  rest is what the compiler builds from 2,350 lines, 99 functions and their constant tables. Not broken down
+  further.
+- Together **5.94 MB at every stop that does not spread** (title, Hearthvale, the Meadows, the forest, the marsh, the
+  quarry, the tower: the same to 0.03 MB in both runs and at both sizes). The Ruins, the Ashlands and the duels
+  spread from run to run as before; they read 5.4 to 7.7 MB lower.
+- Video memory is the same to the byte at the stops that do not spread; draw calls and material objects are the
+  same; nodes are one fewer (the robot's node).
+- **The wasm memory at Safe no longer takes the step from 80 to 96 MB**: its peak was 80 MB in both runs after
+  (96 in both before); the highest stop there has 66.8 MB in use. At Full the peak is still 96 MB (69.1 MB in use
+  at the highest stop). The 96 MB limit was left for both; lowering Safe's to 80 would guard the step, and is the
+  orchestrator's to decide on more than two runs.
+- Download: the pack 4.64 to 4.59 MB in gzip, every file 13.68 to 13.63 MB.
+
+The malloc limits were lowered by the rule (now + 4 MB, 5 MB at the Ruins and the Ashlands, rounded up), in the
+table of "Budgets that fail the build" and in `tools/check.js`; video, draw-call, download and heap limits are
+unchanged. No limit was raised.
+
+**Not done.** Comments after code on a line, and indentation, are also text the engine keeps; taking trailing
+comments out is the same walk and would be a smaller saving. The other tooling compiled only on request already was
+(`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
+(`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.

@@ -16,6 +16,7 @@ extends Node
 ## new material of that class, so two materials that draw alike have the same text however many objects they are.
 ## The text is handed to the page (window.__pin) and the line "PIN done NAME" says it is there.
 
+const Mats := preload("res://scripts/mats.gd")
 const CONTENT_SCRIPTS := ["items", "craft", "land", "tiers", "story", "combat_tune", "quests", "run", "overworld_places", "placeholder_visual"]
 ## Tables that have moved out of a script's constants keep their place in the pin: name them here ("items": ["WEAPONS"])
 ## and they are read with script.get(NAME), so the text stays the same when a table becomes data loaded at run time.
@@ -73,7 +74,7 @@ func _process(_delta: float) -> void:
 		# The land is ready when its golden shot says so (chunks built); the tower a second after it loads.
 		var ready := false
 		if sc is Overworld:
-			ready = (sc as Overworld).bots._g_said
+			ready = (sc as Overworld).bots != null and (sc as Overworld).bots._g_said
 		elif sc is World:
 			ready = (sc as World).hero != null and _frames > 60
 		_settled = _settled + 1 if ready else 0
@@ -89,6 +90,13 @@ func _process(_delta: float) -> void:
 		_send("content", _j(_content(), ""), "{}")
 	if "figures" in _modes:
 		var f := _figures()
+		# The library's unload hook (mats.gd): with every figure gone (the parts a figure rebuilt go when the frame ends),
+		# a sweep leaves what the scene behind was using before the first figure was built, and nothing of the figures'.
+		await get_tree().process_frame
+		var held: int = Mats.count()
+		var swept: int = Mats.sweep()
+		f.cost["shared_materials_figures_leave_after_sweep"] = Mats.count() - _keys_before
+		print("PIN sweep: %d keys before the figures, %d with them, %d swept, %d left, %s" % [_keys_before, held, swept, Mats.count(), Mats.stats()])
 		_send("figures", _j(f.look, ""), _j(f.cost, ""))
 	print("PIN finished")
 
@@ -363,6 +371,24 @@ static func _add(d: Dictionary, k: String, n := 1) -> void:
 	d[k] = int(d.get(k, 0)) + n
 
 
+## Every material object a census has met, kept alive so each is counted once: over all the figures (a material two
+## figures share is one here and two in `material_objects`, which is summed figure by figure), or over a scene.
+var _seen_mats := {}
+var _keys_before := 0  # shared materials in the library before the figures pin built its first figure
+
+
+## `--pin-dups`: print the materials that draw alike and are separate objects (what is left to share).
+func _print_dups() -> void:
+	if "--pin-dups" not in OS.get_cmdline_user_args():
+		return
+	var by_text := {}
+	for m in _seen_mats:
+		by_text[_seen_mats[m]] = int(by_text.get(_seen_mats[m], 0)) + 1
+	for k in by_text:
+		if int(by_text[k]) > 1:
+			print("PIN dup x%d %s" % [by_text[k], str(_legend.get(k, k)).left(700)])
+
+
 ## Everything drawn under `root`: nodes by class, surfaces by mesh and by material, counts of separate objects.
 func _census(root: Node) -> Dictionary:
 	var nodes := {}
@@ -392,6 +418,7 @@ func _census(root: Node) -> Dictionary:
 				_add(mats, _material(m))
 				if m != null:
 					mat_objs[m.get_instance_id()] = true
+					_seen_mats[m] = _material(m)
 			if n.material_overlay != null:
 				_add(mats, "overlay " + _material(n.material_overlay))
 		elif n is MultiMeshInstance3D and n.multimesh != null and n.multimesh.mesh != null:
@@ -406,6 +433,7 @@ func _census(root: Node) -> Dictionary:
 				_add(mats, "x " + _material(m2))
 				if m2 != null:
 					mat_objs[m2.get_instance_id()] = true
+					_seen_mats[m2] = _material(m2)
 		elif n is CPUParticles3D:
 			_add(meshes, "p " + _mesh(n.mesh))
 			_add(mats, "p " + _material(n.material_override))
@@ -474,6 +502,8 @@ func _figures() -> Dictionary:
 	add_child(holder)
 	var look := {}
 	var cost := {"nodes": 0, "material_objects": 0, "mesh_objects": 0}
+	Mats.sweep()
+	_keys_before = Mats.count()
 	for spec in _figure_list():
 		var v := PlaceholderVisual.new()
 		v.has_shield = spec[2]
@@ -526,6 +556,10 @@ func _figures() -> Dictionary:
 		holder.remove_child(twin)
 		twin.free()
 	holder.queue_free()
+	cost["material_objects_all_figures"] = _seen_mats.size()
+	_print_dups()
+	_seen_mats.clear()
+	_mat_sig.clear()
 	return {"look": {"figures": look, "legend": _legend}, "cost": cost}
 
 
@@ -539,6 +573,7 @@ func _run_scene(sc: Node) -> void:
 		sum[1] += int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
 		sum[2] += int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	var c := _census(sc)
+	_print_dups()
 	var look: Dictionary = c.look
 	look["multimesh_instances"] = c.instances
 	look["legend"] = _legend
