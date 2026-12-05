@@ -669,7 +669,8 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	chunk.ents.append(e)
 
 
-func _blocked(p: Vector3) -> bool:
+## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).
+func _blocked(p: Vector3, min_r := 0.0) -> bool:
 	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z):
 		return true
 	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
@@ -681,6 +682,6 @@ func _blocked(p: Vector3) -> bool:
 			if ch == null:
 				continue
 			for o in ch.obstacles:
-				if Vector2(p.x - o.x, p.z - o.y).length() < float(o.z) + 0.35:
+				if float(o.z) >= min_r and Vector2(p.x - o.x, p.z - o.y).length() < float(o.z) + 0.35:
 					return true
 	return false

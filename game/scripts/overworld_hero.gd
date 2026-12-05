@@ -91,6 +91,24 @@ const UNSTUCK_FIGHT := 10.0
 const UNSTUCK_CHASE := 11.0
 ## How fast the camera's sprint widening (field of view, distance) follows, per second.
 const CAM_SPRINT_EASE := 8.0
+## Jump. The height (feet above the ground at take-off, units) grows with the speed at take-off:
+## JUMP_STAND standing, JUMP_RUN at RUN_SPEED, JUMP_TOP at SPRINT_SPEED (a full run-up). The
+## tallest tree is about 8.6 u, so a sprint jump clears every tree. JUMP_GRAVITY in u/s squared.
+const JUMP_STAND := 1.2
+const JUMP_RUN := 3.0
+const JUMP_TOP := 11.0
+const JUMP_GRAVITY := 32.0
+## In the air the hero keeps the take-off speed and turns at most JUMP_TURN degrees per second.
+const JUMP_TURN := 120.0
+## With the feet at least JUMP_CLEAR units above the ground, low obstacles (trees, rocks, walls,
+## chests, stations: radius under JUMP_TALL_R) no longer block. Houses and towers (JUMP_TALL_R and
+## up), water, the tower ground and the edge of the map always block, so a jump crosses no river
+## and leaves no bounds.
+const JUMP_CLEAR := 1.6
+const JUMP_TALL_R := 2.5
+## Camera while airborne: extra distance back per unit of height, and its cap.
+const CAM_AIR_BACK := 0.25
+const CAM_AIR_MAX := 3.0
 
 ## Walking speed of the old bots (tour, gather), which still move the old way.
 const SPEED := 5.0
@@ -135,6 +153,14 @@ var _dash_moved := 0.0
 var xp_dist := 0.0
 var _cam_sprint := 0.0
 var _unstuck_at := -99.0
+## Jump state: _air is true from take-off to landing; _air_y is the feet height (world y), _vy the
+## vertical speed. jump_count and jump_peak (highest feet height above the ground, last jump) are for tests.
+var _air := false
+var _air_y := 0.0
+var _vy := 0.0
+var jump_count := 0
+var jump_peak := 0.0
+var land_nudges := 0
 
 
 func _init(owner_world: Overworld) -> void:
@@ -160,7 +186,48 @@ func dash_pip_max() -> float:
 
 
 func dash_ready() -> bool:
-	return _dash_t < 0.0 and _lock <= 0.0 and _pips >= DASH_COST and _can_move()
+	return _dash_t < 0.0 and _lock <= 0.0 and _pips >= DASH_COST and _can_move() and not _air
+
+
+func airborne() -> bool:
+	return _air
+
+
+## Feet height above the ground under the hero (0 on the ground).
+func lift() -> float:
+	if not _air:
+		return 0.0
+	return maxf(_air_y - Land.walk_height(ow.hero_pos.x, ow.hero_pos.z), 0.0)
+
+
+## High enough that low obstacles and foes are passed over (no duel starts, no prompt shows).
+func aloft() -> bool:
+	return _air and lift() >= JUMP_CLEAR
+
+
+func jump_ready() -> bool:
+	return not _air and _dash_t < 0.0 and _can_move() and ow._gather.is_empty()
+
+
+## The take-off height for a speed (units per second).
+func jump_height(spd: float) -> float:
+	if spd <= RUN_SPEED:
+		return lerpf(JUMP_STAND, JUMP_RUN, clampf(spd / RUN_SPEED, 0.0, 1.0))
+	return lerpf(JUMP_RUN, JUMP_TOP, clampf((spd - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED), 0.0, 1.0))
+
+
+## Jump: higher the faster the hero is going (a full sprint clears the trees). Returns whether it started.
+func try_jump() -> bool:
+	if not jump_ready():
+		return false
+	var h := jump_height(_spd / maxf(_agi, 0.01))
+	_air = true
+	_air_y = maxf(ow.hero_pos.y, Land.walk_height(ow.hero_pos.x, ow.hero_pos.z))
+	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
+	jump_count += 1
+	jump_peak = 0.0
+	ow.hero.play(&"jump")
+	return true
 
 
 func sprinting() -> bool:
@@ -190,6 +257,8 @@ func reset_motion() -> void:
 	_amount = 0.0
 	_pace = 1.0
 	_dash_moved = 0.0
+	_air = false
+	_vy = 0.0
 
 
 ## ---- Blocked space. The land builds its obstacles chunk by chunk, so a test against a chunk that
@@ -252,9 +321,10 @@ func _free_target(here: Vector3, min_r := 0.0) -> Vector3:
 	return Land.START
 
 
-## Per frame: a hero in blocked space (or water, or out of bounds) is moved out.
+## Per frame: a hero in blocked space (or water, or out of bounds) is moved out. Not in the air:
+## a jump passes over low obstacles, and its landing moves the hero off one (_land_clear).
 func _safety_net() -> void:
-	if ow.duel != null or not chunks_ready(ow.hero_pos):
+	if ow.duel != null or _air or not chunks_ready(ow.hero_pos):
 		return
 	if ow.terrain._blocked(ow.hero_pos):
 		_relocate(_free_target(ow.hero_pos), "auto")
@@ -378,7 +448,10 @@ func _move_hero(delta: float) -> void:
 		if ow.look_cool <= 0.0:
 			ow.cam_yaw = lerp_angle(ow.cam_yaw, ow.hero_yaw, minf(delta * 1.1, 1.0))
 		ow._stuck = ow._stuck + delta if _f_moved < _f_want * 0.3 else 0.0
-	ow.hero_pos.y = lerpf(ow.hero_pos.y, Land.walk_height(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
+	if _air:
+		ow.hero_pos.y = _air_y
+	else:
+		ow.hero_pos.y = lerpf(ow.hero_pos.y, Land.walk_height(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
 	ow.hero.set_walk(1.0 if _dash_t >= 0.0 else clampf(_spd / WALK_SPEED, 0.0, 1.0))
 	ow.hero.set_pace(_pace)
 	ow.hero.position = ow.hero_pos
@@ -407,6 +480,9 @@ func _step(dt: float, stick: Vector2) -> void:
 		_in_dir = want_dir
 	if _dash_t >= 0.0:
 		_step_dash(dt)
+		return
+	if _air:
+		_step_air(dt, has_input, want_dir)
 		return
 	if has_input:
 		ow._gather = {}
@@ -500,15 +576,75 @@ func _try_move(step: Vector3, stop_on_block := false) -> float:
 func _advance(v: Vector3) -> bool:
 	if v == Vector3.ZERO:
 		return true
-	if not ow.terrain._blocked(ow.hero_pos + v):
+	if not _hit(ow.hero_pos + v):
 		ow.hero_pos += v
 		return true
 	var h := v * 0.5
 	for k in 3:
-		if not ow.terrain._blocked(ow.hero_pos + h):
+		if not _hit(ow.hero_pos + h):
 			ow.hero_pos += h
 		h *= 0.5
 	return false
+
+
+## Whether the hero may not stand at p: blocked space, but in the air with the feet JUMP_CLEAR or
+## more above the ground at p, only the tall things (houses, towers), water and the map's edges.
+func _hit(p: Vector3) -> bool:
+	if _air and _air_y - Land.walk_height(p.x, p.z) >= JUMP_CLEAR:
+		return ow.terrain._blocked(p, JUMP_TALL_R)
+	return ow.terrain._blocked(p)
+
+
+## One slice in the air: keep the take-off speed, turn a little toward the stick, fall, land.
+func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
+	if has_input:
+		var want_yaw := atan2(-want_dir.x, -want_dir.z)
+		var r := deg_to_rad(JUMP_TURN) * dt
+		ow.hero_yaw += clampf(angle_difference(ow.hero_yaw, want_yaw), -r, r)
+	var fwd := Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
+	var step := fwd * _spd * dt
+	var moved := _try_move(step)
+	if step.length() > 0.0001 and moved < step.length() * SLIDE_BLOCK_FRAC:
+		_spd = move_toward(_spd, moved / dt, BLOCK_DECEL * dt)
+	_f_want += moved
+	_f_moved += moved
+	_vel = Vector2(fwd.x, fwd.z) * _spd
+	var counted := minf(moved, XP_SPEED_CAP * dt)
+	_walked += counted
+	xp_dist += counted
+	_vy -= JUMP_GRAVITY * dt
+	_air_y += _vy * dt
+	var ground := Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
+	jump_peak = maxf(jump_peak, _air_y - ground)
+	if _air_y <= ground:
+		_air_y = ground
+		if _vy <= 0.0:
+			_land()
+	elif _air_y - ground < JUMP_CLEAR:
+		_land_clear()
+	ow.hero_pos.y = _air_y
+
+
+## Coming down below JUMP_CLEAR inside a low obstacle (a tree trunk, a rock): step off it to the
+## nearest free point (a short move: these are at most about 2 units across).
+func _land_clear() -> void:
+	if not chunks_ready(ow.hero_pos) or not ow.terrain._blocked(ow.hero_pos):
+		return
+	var q: Variant = find_free(ow.hero_pos)
+	if q == null:
+		return
+	ow.hero_pos.x = q.x
+	ow.hero_pos.z = q.z
+	land_nudges += 1
+
+
+func _land() -> void:
+	_air = false
+	_vy = 0.0
+	ow.hero_pos.y = _air_y
+	if chunks_ready(ow.hero_pos) and ow.terrain._blocked(ow.hero_pos):
+		_land_clear()
+	ow.hero.play(&"land")
 
 
 func _dash_ease(u: float) -> float:
@@ -606,7 +742,7 @@ func _camera(delta: float) -> void:
 	var kick := 0.0
 	if moving and not showcase and _dash_age < FOV_DASH_IN + FOV_DASH_OUT:
 		kick = _dash_age / FOV_DASH_IN if _dash_age < FOV_DASH_IN else 1.0 - (_dash_age - FOV_DASH_IN) / FOV_DASH_OUT
-	var d := 3.3 if showcase else lerpf(CAM_DIST, CAM_DIST_SPRINT, sprint)
+	var d := 3.3 if showcase else lerpf(CAM_DIST, CAM_DIST_SPRINT, sprint) + minf(lift() * CAM_AIR_BACK, CAM_AIR_MAX)
 	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3 - Look.cam_drop(), 0)
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))

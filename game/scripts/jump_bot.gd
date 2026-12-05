@@ -1,0 +1,289 @@
+extends RefCounted
+## ---- Jump test (tools/check.js scenario `jump`): `--autoplay=gather --jump-test`. The land keeps
+## all its obstacles; the game's own movement (_move_hero) is stepped by hand like the agility-real
+## test (overworld_bot.gd), so every number is game time. Prints "JUMP <name> k=v" per case and
+## "JUMP done" at the end ("JUMP fail ..." if a case cannot be set up).
+
+var bots
+var ow
+
+
+func _init(owner_bots, owner_world) -> void:
+	bots = owner_bots
+	ow = owner_world
+
+
+func _say(name: String, kv: String) -> void:
+	print("JUMP %s %s" % [name, kv])
+
+
+## Free ground (no obstacle, water, road or tower) for `length` units from o along d, 2.5 u wide.
+func _clear(o: Vector3, d: Vector3, length: float) -> bool:
+	var q := 0.0
+	while q <= length:
+		var p := o + d * q
+		if not (bots._ar_free_disc(p, 2.5) and bots._ag_ok(p)):
+			return false
+		q += 2.0
+	return true
+
+
+## The land streams in around the hero, so a lane is first checked on the map alone (water, road,
+## tower), then the hero is put at its middle to build the land there and the obstacles are checked.
+func _lane(length: float) -> Dictionary:
+	var origins: Array = []
+	for x in range(-120, 121, 10):
+		for z in range(-60, 120, 10):
+			origins.append(Vector3(x, 0, z))
+	origins.sort_custom(func(a, b): return a.distance_to(Land.START) < b.distance_to(Land.START))
+	var tries := 0
+	for o in origins:
+		for k in 8:
+			var dir := Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0))
+			if not _map_ok(o, dir, length):
+				continue
+			if _clear(o, dir, length):
+				return {"o": o, "d": dir}
+			tries += 1
+			if tries > 60:
+				return {}
+			var mid: Vector3 = o + dir * (length * 0.5)
+			bots._ar_put(mid)
+			await bots._ar_ready(mid)
+			if _clear(o, dir, length):
+				return {"o": o, "d": dir}
+	return {}
+
+
+func _map_ok(o: Vector3, d: Vector3, length: float) -> bool:
+	var q := 0.0
+	while q <= length:
+		if not bots._ag_ok(o + d * q):
+			return false
+		q += 2.0
+	return true
+
+
+## Run with the stick held forward for `secs`, jump, and hold on until landed. Returns what happened.
+func _run_jump(o: Vector3, d: Vector3, secs: float, fps: int, jump_at := -1.0, watch := Vector3.INF) -> Dictionary:
+	var m = ow.mover
+	bots._ar_put(o, atan2(-d.x, -d.z))
+	await bots._ar_ready(o)
+	var stick := Vector2(0, -1) if secs > 0.0 or jump_at >= 0.0 else Vector2.ZERO
+	var dt := 1.0 / float(fps)
+	bots._ar_step(dt, Vector2.ZERO, true)  # the first step after a put resets the motion (a moved hero)
+	var t := 0.0
+	# Run up: for `secs`, or until `jump_at` units along d.
+	while t < 20.0:
+		var s: float = (ow.hero_pos - o).dot(d)
+		if jump_at >= 0.0 and s >= jump_at:
+			break
+		if jump_at < 0.0 and t >= secs - 1e-6:
+			break
+		bots._ar_step(dt, stick, true)
+		t += dt
+		if int(t / dt) % 60 == 0:
+			await bots._ar_frame()
+	var spd: float = m.speed()
+	var sprint: bool = m.sprinting()
+	var p0: Vector3 = ow.hero_pos
+	var ok: bool = m.try_jump()
+	var air := 0.0
+	var max_lift := 0.0
+	var over := -1.0  # feet height above the ground when closest (in plan) to `watch`
+	var best := INF
+	var blocked_in_air := false
+	var in_water := false
+	var n := 0
+	while ok and m.airborne() and air < 6.0:
+		bots._ar_step(dt, stick, true)
+		air += dt
+		n += 1
+		max_lift = maxf(max_lift, m.lift())
+		if watch != Vector3.INF:
+			var g := Vector2(ow.hero_pos.x - watch.x, ow.hero_pos.z - watch.z).length()
+			if g < best:
+				best = g
+				over = m.lift() if m.airborne() else 0.0
+		if Land.is_water(ow.hero_pos.x, ow.hero_pos.z) or not Land.in_bounds(ow.hero_pos.x, ow.hero_pos.z):
+			in_water = true
+		if m.airborne() and m.lift() < m.JUMP_CLEAR and ow.terrain._blocked(ow.hero_pos):
+			blocked_in_air = true
+		if ow.duel != null:
+			break
+		if n % 60 == 0:
+			await bots._ar_frame()
+	return {"ok": ok, "spd": spd, "sprint": sprint, "air": air, "peak": m.jump_peak, "lift": max_lift, "dist": Vector2(ow.hero_pos.x - p0.x, ow.hero_pos.z - p0.z).length(),
+		"landed": not m.airborne(), "blocked": ow.terrain._blocked(ow.hero_pos), "y_ok": absf(ow.hero_pos.y - Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)) < 0.05,
+		"over": over, "best": best, "water": in_water, "blocked_in_air": blocked_in_air, "s": (ow.hero_pos - o).dot(d)}
+
+
+func run() -> void:
+	Engine.time_scale = 1.0
+	for sk in Craft.COMBAT:
+		Run.data.skills[sk] = Craft.xp_for(45)
+	await bots._ar_ready(ow.hero_pos)
+	await bots._ar_frame()
+	var lane: Dictionary = await _lane(60.0)
+	if lane.is_empty():
+		print("JUMP fail no free lane")
+		ow.get_tree().quit()
+		return
+	var o: Vector3 = lane.o
+	var d: Vector3 = lane.d
+	if "--jump-shot" in OS.get_cmdline_user_args():
+		await _shot()
+		return
+	_say("lane", "x=%.0f z=%.0f dir=%.2f,%.2f" % [o.x, o.z, d.x, d.z])
+	var m = ow.mover
+	# 1. Standing, running and sprinting jumps on open ground, at 60 and 20 fps.
+	for fps in [60, 20]:
+		for kind in ["stand", "run", "sprint"]:
+			var secs: float = {"stand": 0.0, "run": 0.7, "sprint": 2.6}[kind]
+			var r: Dictionary = await _run_jump(o, d, secs, fps)
+			_say(kind, "fps=%d ok=%s speed=%.2f sprinting=%s peak=%.2f air=%.2f dist=%.2f landed=%s blocked=%s y_ok=%s" % [
+				fps, r.ok, r.spd, r.sprint, r.peak, r.air, r.dist, r.landed, r.blocked, r.y_ok])
+	# 2. Over a real tree after a full run-up; and the same run without a jump stops at it.
+	var tree: Dictionary = await _find_tree()
+	if tree.is_empty():
+		_say("tree", "missing=true")
+	else:
+		var to: Vector3 = tree.start
+		var td: Vector3 = tree.d
+		var at: Vector3 = tree.at
+		var dist_to: float = (at - to).dot(td)
+		var r2: Dictionary = await _run_jump(to, td, 0.0, 60, dist_to - 10.0, at)
+		_say("tree", "r=%.2f ok=%s speed=%.2f peak=%.2f over=%.2f closest=%.2f past=%.2f landed=%s blocked=%s blocked_in_air=%s" % [
+			tree.r, r2.ok, r2.spd, r2.peak, r2.over, r2.best, r2.s - dist_to, r2.landed, r2.blocked, r2.blocked_in_air])
+		# Without the jump: the trunk still stops the hero.
+		bots._ar_put(to, atan2(-td.x, -td.z))
+		await bots._ar_ready(to)
+		var t3 := 0.0
+		while t3 < 6.0 and (ow.hero_pos - to).dot(td) < dist_to + 5.0:
+			bots._ar_step(1.0 / 60.0, Vector2(0, -1), true)
+			t3 += 1.0 / 60.0
+		_say("tree_ground", "stopped_short=%s s=%.2f tree_at=%.2f" % [(ow.hero_pos - to).dot(td) < dist_to, (ow.hero_pos - to).dot(td), dist_to])
+	# 3. A sprint jump at the lake: never over the water.
+	var sh: Dictionary = await _find_shore()
+	if not sh.is_empty():
+		var r3: Dictionary = await _run_jump(sh.o, sh.d, 0.0, 60, 31.0)
+		_say("water", "ok=%s peak=%.2f in_water=%s landed=%s blocked=%s past_shore=%.2f" % [r3.ok, r3.peak, r3.water, r3.landed, r3.blocked, r3.s - 34.0])
+	else:
+		_say("water", "missing=true")
+	# 4. Over a foe: no duel while high, and none after landing out of reach.
+	var keep: String = ow._bot
+	ow._bot = "jumptest"  # the gather bot is never attacked; this name is
+	ow.duels.last_fight_t = -99.0
+	var foe: Dictionary = bots._ar_foe(o + d * 34.0)
+	ow.ents.append(foe)
+	var r4: Dictionary = await _run_jump(o, d, 0.0, 60, 25.0, o + d * 34.0)
+	var duel := ow.duel != null
+	ow.ents.erase(foe)
+	if is_instance_valid(foe.node):
+		(foe.node as Node).queue_free()
+	ow._bot = keep
+	_say("foe", "ok=%s over=%.2f closest=%.2f duel=%s landed=%s" % [r4.ok, r4.over, r4.best, duel, r4.landed])
+	if duel:
+		print("JUMP fail a duel started over the foe")
+		ow.get_tree().quit()
+		return
+	# 5. No jump during a dash or in the air; no dash in the air; the figure takes its air pose.
+	bots._ar_put(o, atan2(-d.x, -d.z))
+	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
+	var dash_ok: bool = m.try_dash()
+	var jump_in_dash: bool = m.try_jump()
+	bots._ar_put(o, atan2(-d.x, -d.z))
+	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
+	m.try_jump()
+	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
+	_say("anim", "action_in_air=%s" % (String(ow.hero.get("_action")) if "_action" in ow.hero else "none"))
+	_say("rules", "dash=%s jump_in_dash=%s jump_in_air=%s dash_in_air=%s prompt_in_air=%s" % [dash_ok, jump_in_dash, m.try_jump(), m.try_dash(), ow.prompt()])
+	bots._ar_put(o, atan2(-d.x, -d.z))
+	print("JUMP done")
+	ow.get_tree().quit()
+
+
+## A tree (a low obstacle about 0.4 to 0.75 u across) with 36 u of clear run-up before it and
+## clear ground 4 to 22 u past it, nearest the start.
+func _find_tree() -> Dictionary:
+	var found: Array = bots._ar_obstacles(Land.START, 150.0)
+	found.sort_custom(func(a, b): return Vector2(a.o.x, a.o.y).distance_to(Vector2(Land.START.x, Land.START.z)) < Vector2(b.o.x, b.o.y).distance_to(Vector2(Land.START.x, Land.START.z)))
+	var tries := 0
+	for e in found:
+		var ob: Vector3 = e.o
+		if ob.z < 0.4 or ob.z > 0.75:
+			continue
+		var at := Vector3(ob.x, 0, ob.y)
+		tries += 1
+		if tries > 40:
+			break
+		bots._ar_put(at - Vector3(0, 0, 0))
+		await bots._ar_ready(at)
+		for k in 8:
+			var dir := Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0))
+			var start := at - dir * 40.0
+			if _clear(start, dir, 36.0) and _clear(at + dir * 4.0, dir, 18.0):
+				return {"at": at, "d": dir, "start": start, "r": ob.z}
+	return {}
+
+
+## A straight 32 u run-up on clear land that meets water (a river or the lake) 32 to 36 u out.
+func _find_shore() -> Dictionary:
+	var tries := 0
+	for x in range(-200, 201, 8):
+		for z in range(-240, 181, 8):
+			var o := Vector3(x, 0, z)
+			for k in 8:
+				var dir := Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0))
+				var w := o + dir * 34.0
+				if not (Land.in_bounds(w.x, w.z) and Land.is_water(w.x, w.z)) or Land.is_water(o.x + dir.x * 31.0, o.z + dir.z * 31.0):
+					continue
+				if not _map_ok(o, dir, 30.0):
+					continue
+				if _clear(o, dir, 30.0):
+					return {"o": o, "d": dir}
+				tries += 1
+				if tries > 30:
+					return {}
+				var mid := o + dir * 16.0
+				bots._ar_put(mid)
+				await bots._ar_ready(mid)
+				if _clear(o, dir, 30.0):
+					return {"o": o, "d": dir}
+	return {}
+
+
+## Debug (`--jump-shot`, with `check.js --probe ... --shots=DIR`): a sprint jump over a tree played
+## in step with the frames, frozen over the tree with the camera to the side, for a picture.
+func _shot() -> void:
+	var tree: Dictionary = await _find_tree()
+	if tree.is_empty():
+		print("JUMP fail no tree")
+		return
+	var to: Vector3 = tree.start
+	var td: Vector3 = tree.d
+	var at: Vector3 = tree.at
+	var m = ow.mover
+	bots._ar_put(to, atan2(-td.x, -td.z))
+	await bots._ar_ready(to)
+	var dt := 1.0 / 60.0
+	bots._ar_step(dt, Vector2.ZERO)
+	while (ow.hero_pos - to).dot(td) < (at - to).dot(td) - 10.0:
+		bots._ar_step(dt, Vector2(0, -1))
+		await bots._ar_frame()
+	m.try_jump()
+	while m.airborne() and (ow.hero_pos - to).dot(td) < (at - to).dot(td) - 0.5:
+		bots._ar_step(dt, Vector2(0, -1))
+		await bots._ar_frame()
+	print("JUMP shot lift=%.2f" % m.lift())
+	var side := td.cross(Vector3.UP).normalized()
+	var base := Vector3(at.x, Land.height(at.x, at.z), at.z)
+	if "--jump-close" in OS.get_cmdline_user_args():
+		base = ow.hero_pos - Vector3(0, 1.0, 0)
+	while true:
+		ow.sky._day = 0.25
+		m._cam_done = true  # this frame's camera is set here
+		ow.cam.position = (ow.hero_pos + base) * 0.5 + side * (6.0 if "--jump-close" in OS.get_cmdline_user_args() else 22.0) - td * 6.0 + Vector3(0, 1.0, 0)
+		ow.cam.look_at((ow.hero_pos + base) * 0.5)
+		ow.cam.fov = 60.0
+		await bots._ar_frame()

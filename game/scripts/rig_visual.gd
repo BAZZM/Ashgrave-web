@@ -790,6 +790,16 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		&"death":
 			_glow_tell(Color.BLACK, 0.1)
 			_one_shot(Clips.DEATH, 0.0, Clips.KEY[&"death"], Clips.AT[&"death"], Clips.BLEND, true)
+		&"jump":
+			# Held until "land" (overworld_hero.gd).
+			_yaw(0.0, 0.1)
+			var pose := _hold_of(Clips.RUN, Clips.JUMP_POSE)
+			pose.blend = 0.12
+			_run([pose])
+			_key = {"clip": Clips.RUN, "t": Clips.JUMP_POSE, "at": 0.12, "yaw": 0.0}
+		&"land":
+			_run([_seg_of(Clips.PICKUP, Clips.LAND_FROM, 0.0, Clips.LAND_FROM / 0.22, Clips.BLEND_FAST), _loop_of(_idle, 1.0, 0.15)])
+			_key = {"clip": Clips.PICKUP, "t": Clips.LAND_FROM, "at": 0.0, "yaw": 0.0}
 		&"victory":
 			_one_shot(Clips.CHEER, 0.0, Clips.KEY[&"victory"], Clips.AT[&"victory"], Clips.BLEND, true)
 			var pump := _seg_of(Clips.CHEER, Clips.KEY[&"victory"], 1.0, 1.0, 0.0)
