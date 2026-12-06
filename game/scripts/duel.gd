@@ -872,12 +872,13 @@ func _finish() -> void:
 
 
 func _bank_kill() -> void:
-	slain.append({"node": enemy, "def": def, "enc": _enc})
 	var bonus: int = int(stats.best_combo) * 2 if others.is_empty() else 0
 	if stats.hits_taken == 0 and others.is_empty():
 		bonus += 10
 	Run.encounter = _enc
-	var r := Run.on_win(bonus)
+	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
+	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
+	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", [])})
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)

@@ -5,7 +5,7 @@
 
  "hero": {
   "body": {"base": "knight", "head": 0.68, "bulk": 1.1, "tall": 0.96, "hunch": 4.0, "arm": 1.0, "clash": 1.1},
-  "weapons": {"iron_longsword": "Longsword", "wardens_brand": "Brand", "twin_fangs": "Fang", "frostbite_pair": "Frost", "pyre_greatsword": "Pyre", "stormcleaver": "Storm"},
+  "weapons": {"iron_longsword": "Longsword", "wardens_brand": "Brand", "twin_fangs": "Fang", "frostbite_pair": "Frost", "pyre_greatsword": "Pyre", "stormcleaver": "Storm", "ballad_breaker": ["Maul"]},
   "back_blade": ["BackSheath", "back"],
   "helms": {"plain_sallet": "Sallet", "watchers_helm": "GreatHelm", "duelists_hood": "Hood"},
   "shields": {"heater": "Heater", "buckler": "Buckler", "tower_shield": "TowerShield"},

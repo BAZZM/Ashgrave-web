@@ -244,6 +244,13 @@ func _content() -> Dictionary:
 	out["shop"] = {"stock": stock, "flask_price": Items.FLASK_PRICE, "max_flasks": Items.MAX_FLASKS,
 		"materials_sell": Craft.MATS.keys().map(func(m): return [m, int(Craft.MATS[m].price)])}
 	out["new_save"] = Run.defaults()
+	# The drop tables (loot.json) and, for each table, ten seeded rolls (first kill, then not): what the rolls make of them.
+	var loot: GDScript = load("res://scripts/loot.gd")
+	var rolls := {}
+	for t in Content.dict("loot", "tables"):
+		loot.reseed(44)
+		rolls[t] = range(10).map(func(i): return loot.roll(t, i == 0))
+	out["loot"] = {"data": Content.file("loot"), "rolls": rolls}
 	out["hero_look_start"] = Items.hero_look(Items.STARTING)
 	var skills := {}
 	for sk in Craft.SKILLS:

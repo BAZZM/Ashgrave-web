@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig", "art"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig", "art", "loot"]
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
 RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
@@ -221,6 +221,7 @@ def main():
                     err("%s: reward lore %s is in no lore table" % (at, lid))
     rig(d["rig"], items, foes)
     art(d["art"], all_items, mats)
+    loot(d["loot"], all_items, mats, d["art"], foes)
     return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
 
 
@@ -242,6 +243,10 @@ def rig(r, items, foes):
         err("rig: hero.body.base is not one of bases")
     for iid in items["weapons"]:
         stem = h["weapons"].get(iid)
+        if isinstance(stem, list):  # one piece at every level: ["Maul"]
+            if not (len(stem) == 1 and stem[0] in pieces):
+                err("rig: hero.weapons.%s: %r is not [a piece of make_gear.py]" % (iid, stem))
+            continue
         if stem is None or any("%s%d" % (stem, i) not in pieces for i in range(items["upgrade_max"] + 1)):
             err("rig: hero.weapons has no piece at every upgrade level for %s" % iid)
     for iid, row in items["armour"].items():
@@ -309,6 +314,75 @@ def art(a, all_items, mats):
             err("art: game/art/%s: only .webp files from tools/art_prep.py go there" % f.name)
         elif f.stem not in known:
             err("art: game/art/%s: no row of art.json, frame or logo names it (a typo in the id?)" % f.name)
+
+
+def loot(lt, all_items, mats, art, foes):
+    """loot.json (docs/CONTENT_DATA.md, "Loot"): rarities and their chances, kinds, pools and tables. Every id is an item or a
+    material, every rarity one of `rarities`, every pool a table names exists, and every wild foe has a table or a drop."""
+    rar = lt.get("rarities", [])
+    if rar != art.get("rarities"):
+        err("loot: rarities must be the same list as art.json's")
+    for r in rar:
+        if not isinstance(lt.get("chances", {}).get(r), float) or not 0.0 < lt["chances"][r] <= 1.0:
+            err("loot: chances.%s must be a fraction above 0" % r)
+        if r not in lt.get("colors", {}):
+            err("loot: colors has no %s" % r)
+    kinds = lt.get("kinds", {})
+    for k in ("mob", "elite", "boss"):
+        if k not in kinds or not isinstance(kinds[k].get("rolls"), int):
+            err("loot: kinds.%s needs whole rolls" % k)
+    ids = set(all_items) | set(mats)
+
+    def entry(e, where):
+        if not (isinstance(e, list) and len(e) in (2, 3) and e[0] in ids and e[1] in rar and (len(e) == 2 or (isinstance(e[2], int) and e[2] > 0))):
+            err("loot: %s: %r is not [item or material, rarity, optional whole weight]" % (where, e))
+
+    pools = lt.get("pools", {})
+    for pid, pool in pools.items():
+        if not pool:
+            err("loot: pools.%s is empty" % pid)
+        for i, e in enumerate(pool):
+            entry(e, "pools.%s[%d]" % (pid, i))
+    for tid, t in lt.get("tables", {}).items():
+        at = "tables." + tid
+        if t.get("kind") not in kinds:
+            err("loot: %s: kind %r is not in kinds" % (at, t.get("kind")))
+        for p in t.get("pools", []):
+            if p not in pools:
+                err("loot: %s: pool %r is not in pools" % (at, p))
+        if "signature" in t and t.get("kind") != "boss":
+            err("loot: %s: only a boss has a signature" % at)
+        for i, e in enumerate(t.get("signature", [])):
+            entry(e, "%s.signature[%d]" % (at, i))
+        if not isinstance(t.get("gold", 0), int):
+            err("loot: %s: gold must be whole" % at)
+        for i, e in enumerate(t.get("entries", [])):
+            w = "%s.entries[%d]" % (at, i)
+            one = e.get("one_of", [e.get("id")])
+            if not one or any(x not in ids for x in one):
+                err("loot: %s: id or one_of must name items or materials" % w)
+            if e.get("rarity") not in rar:
+                err("loot: %s: rarity %r is not one of rarities" % (w, e.get("rarity")))
+            if not e.get("first") and not (isinstance(e.get("chance"), float) and 0.0 < e["chance"] <= 1.0):
+                err("loot: %s: needs a chance (a fraction) or first: true" % w)
+            if set(e) - {"id", "one_of", "rarity", "chance", "first", "n"}:
+                err("loot: %s: unknown keys %s" % (w, sorted(set(e) - {"id", "one_of", "rarity", "chance", "first", "n"})))
+        if not (t.get("pools") or t.get("signature") or t.get("entries")):
+            err("loot: %s drops nothing" % at)
+    for fid, f in foes["wild"].items():
+        if fid not in lt.get("tables", {}) and not f.get("drop"):
+            err("loot: wild foe %s has no table and no drop" % fid)
+    for wid, w in lt.get("weapons", {}).items():
+        if wid not in all_items:
+            err("loot: weapons.%s is not an item" % wid)
+        if w.get("rarity") not in rar:
+            err("loot: weapons.%s: rarity %r is not one of rarities" % (wid, w.get("rarity")))
+        elif w["rarity"] != art.get("icons", {}).get(wid, {}).get("rarity", w["rarity"]):
+            err("loot: weapons.%s is %s, art.json says %s" % (wid, w["rarity"], art["icons"][wid]["rarity"]))
+        if w["rarity"] in ("uncommon", "rare", "legendary") and "a" not in w:
+            err("loot: weapons.%s: an %s weapon needs its colour a" % (wid, w["rarity"]))
+        if w["rarity"] == "legendary" and not all(k in w for k in ("b", "c", "glow")):
+            err("loot: weapons.%s: a legendary weapon needs a, b, c and glow" % wid)
 
 
 def report(*counts):

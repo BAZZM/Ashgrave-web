@@ -54,6 +54,8 @@ func duel_done(won: bool, d: Duel) -> void:
 		_pvp_done(won, d)
 		return
 	for rec in d.slain:
+		if not (rec.get("loot", []) as Array).is_empty() and is_instance_valid(rec.node):
+			ow.lay_loot((rec.node as Node3D).global_position, rec.loot)
 		for e in _duel_ents:
 			if e.node == rec.node:
 				for k in ow._chunks:
