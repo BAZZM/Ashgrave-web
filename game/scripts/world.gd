@@ -26,6 +26,8 @@ const LIGHT_TORCH_RANGE := 7.0
 const PROMPTS := {"chest": "OPEN", "smith": "TRADE", "brazier": "REST", "relic": "TAKE", "exit": "ASCEND", "entry": "DESCEND"}
 
 var is_land := false
+## The scene's effects (footsteps).
+var sfx: Sfx
 var gather_progress := -1.0
 var gather_label := ""
 var duel: Duel
@@ -167,7 +169,8 @@ func _ready() -> void:
 	_show_light.omni_range = 7.0
 	_show_light.visible = false
 	cam.add_child(_show_light)
-	add_child(Sfx.new())
+	sfx = Sfx.new()
+	add_child(sfx)
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -176,6 +179,10 @@ func _ready() -> void:
 	layer.add_child(hud)
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	started = Run.title_seen
+	if started:
+		Music.set_region("tower")
+	else:
+		Music.title("tower")
 	_update_camera(1.0)
 	if _bot == "tour":
 		print("WORLD tier=%d loop=%d bloodline=%d combat=%d gold=%d hero=%s" % [tier, Run.data.loop, Run.data.bloodline, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
@@ -193,6 +200,7 @@ func begin() -> void:
 		return
 	started = true
 	Run.title_seen = true
+	Music.set_region("tower")
 	Run.captions.append(Story.inscription(tier, int(Run.data.bloodline)))
 	Story.read_inscription(tier, int(Run.data.bloodline))
 	Run.save()
@@ -557,6 +565,9 @@ func _process(delta: float) -> void:
 		if look_cool <= 0.0:
 			cam_yaw = lerp_angle(cam_yaw, hero_yaw, minf(delta * 1.1, 1.0))
 	_guard(delta, amount > 0.05, was)
+	var walked := Vector2(hero_pos.x - was.x, hero_pos.z - was.z).length()
+	if sfx.stride(walked, walked / maxf(delta, 0.001)):
+		sfx.step("stone", walked / maxf(delta, 0.001))
 	hero.set_walk(amount)
 	hero.position = hero_pos
 	hero.rotation.y = hero_yaw

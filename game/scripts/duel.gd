@@ -343,6 +343,7 @@ func begin() -> void:
 		hud.banner(_start_note, Color(0.6, 1.0, 0.6), 1.6)
 	e_state = EState.INTRO
 	e_timer = 2.0
+	Music.duel_start(def, _enc)
 	enemy.play(&"taunt")
 	sfx.play("break", -8.0, 0.0)
 	hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
@@ -886,6 +887,7 @@ func _bank_kill() -> void:
 
 func _end(outcome: String) -> void:
 	result = "pending"
+	Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
 	if outcome == "win":
 		reward.flawless = stats.hits_taken == 0 and pvp.is_empty()

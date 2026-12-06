@@ -31,6 +31,11 @@ where work is integrated, and that file says who owns which files.
     argument) gives the look and figures before Build 22; it is kept for one
     release as a fallback. Delete it, with `placeholder_visual.gd`'s share of
     the game, in the release after Build 22 if the owner agrees.
+- `audio/music/`, `audio/amb/` — music and ambience beds (.ogg and .m4a), outside the pack: the page
+  streams them in `<audio>` elements, driven by the `Music` autoload (`game/scripts/music.gd`).
+  Short effects are `game/audio/sfx/*.ogg` in the pack, loaded by `game/scripts/sfx.gd`. All are made by
+  `tools/audio/music.py` and `tools/audio/sfx.py` (file contract in `tools/audio/CONTRACT.md`); re-run
+  those rather than editing the files.
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
   `.wasm` only so the host serves it. Generated; never edit by hand.
 - `e452-part0.wasm`–`e452-part2.wasm`, `engine452.js`, `engine452.audio*.js` —
