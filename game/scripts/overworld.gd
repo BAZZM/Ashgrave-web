@@ -66,6 +66,8 @@ var duels: OverworldDuels
 var bots: Node
 const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel="]
 var travel: OverworldTravel
+## The scene's effects (footsteps and the like, from mover).
+var sfx: Sfx
 
 
 func _ready() -> void:
@@ -182,13 +184,18 @@ func _ready() -> void:
 	_show_light.omni_range = 7.0
 	_show_light.visible = false
 	cam.add_child(_show_light)
-	add_child(Sfx.new())
+	sfx = Sfx.new()
+	add_child(sfx)
 
 	hud = WorldHud.attach(self)
 	places._spawn_walkers()
 	sky._build_rain()
 	Look.fx(self)  # debug art-direction looks (--look=)
 	started = Run.title_seen
+	if started:
+		Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
+	else:
+		Music.title(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.resumed:
 		Run.resumed = false
 		Run.captions.append("Picked up where you left off.")
@@ -413,6 +420,7 @@ func begin() -> void:
 		return
 	started = true
 	Run.title_seen = true
+	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Hearthvale. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
@@ -463,6 +471,7 @@ func _process(delta: float) -> void:
 		_biome = b
 		theme.name = place_name()
 		hud.announce(theme.name)
+		Music.set_region(b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 

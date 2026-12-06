@@ -110,6 +110,9 @@ func _menu_rects() -> Array:
 	var out := []
 	for i in 3:
 		out.append(Rect2(s.x * 0.5 - w * 0.5, s.y * 0.3 + i * 78.0, w, 62))
+	# Row 4, two halves: the music level and the effects level (music.gd).
+	for i in 2:
+		out.append(Rect2(s.x * 0.5 - w * 0.5 + i * (w * 0.5 + 5.0), s.y * 0.3 + 3 * 78.0, w * 0.5 - 5.0, 62))
 	return out
 
 
@@ -166,6 +169,10 @@ func _on_press(index: int, pos: Vector2) -> void:
 			Run.data.sound = not Run.data.sound
 			AudioServer.set_bus_mute(0, not Run.data.sound)
 			Run.save()
+		elif m[3].has_point(pos):
+			Music.cycle_music()
+		elif m[4].has_point(pos):
+			Music.cycle_sfx()
 		return
 	for i in duel.others.size():
 		if _alert_rect(i).grow(14).has_point(pos):
@@ -732,17 +739,18 @@ func _draw_tutorial(s: Vector2) -> void:
 func _draw_pause(s: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.72))
 	_text("PAUSED", Vector2(s.x * 0.5, s.y * 0.2), 60, GOLD)
-	var labels := ["RESUME", "GUIDE ARROWS: %s" % ("ON" if Run.data.assist else "OFF"), "SOUND: %s" % ("ON" if Run.data.sound else "OFF")]
+	var labels := ["RESUME", "GUIDE ARROWS: %s" % ("ON" if Run.data.assist else "OFF"), "SOUND: %s" % ("ON" if Run.data.sound else "OFF"),
+		"MUSIC: " + Music.level_name(Music.music_level), "EFFECTS: " + Music.level_name(Music.sfx_level)]
 	var m := _menu_rects()
-	for i in 3:
+	for i in m.size():
 		var r: Rect2 = m[i]
 		if Look.cinder():
 			LookUi.box(self, r, i == 0)
 		else:
 			draw_rect(r, Color(0.12, 0.11, 0.1, 0.9))
 			draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
-		_text(labels[i], r.get_center() + Vector2(0, 10), 28, Color.WHITE)
-	var y := s.y * 0.3 + 3 * 78.0 + 40.0
+		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i < 3 else 22, Color.WHITE)
+	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
 		_text("P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))

@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const shot = process.argv[2] || path.join(os.tmpdir(), 'ashgrave-smoke.png');
 const query = process.argv[3] || '';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
 
 const server = http.createServer((req, res) => {
   const file = path.join(ROOT, path.normalize(decodeURIComponent(req.url.split('?')[0])));
