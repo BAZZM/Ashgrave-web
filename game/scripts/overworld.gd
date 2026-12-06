@@ -13,7 +13,7 @@ const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 
 var is_land := true
-var theme := {"name": "Hearthvale", "special": "open"}
+var theme := {"name": "Emberthwaite", "special": "open"}
 var tier := 0
 var hero: FighterVisual
 var _hero_rev := 0
@@ -419,13 +419,13 @@ func begin() -> void:
 	started = true
 	Run.title_seen = true
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
-		Run.captions.append("Hearthvale. The tower stands to the north. You will need to be far stronger before you climb it.")
+		Run.captions.append("Emberthwaite. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
 	Run.save()
 
 
 func place_name() -> String:
-	return Land.BIOMES[_biome].name if _biome != "" else "Hearthvale"
+	return Land.BIOMES[_biome].name if _biome != "" else "Emberthwaite"
 
 
 func _collect_ents() -> void:

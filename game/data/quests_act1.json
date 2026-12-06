@@ -65,14 +65,14 @@
    ],
    "accept": "I will bring it.",
    "decline": "Not now.",
-   "steps": [{"do": "bring", "to": "smith", "mats": {"bone": 2}, "text": "Bring Brannoc 2 old bones. Field Thralls in the Meadows carry them.", "track": "Bring Brannoc 2 old bones"}],
+   "steps": [{"do": "bring", "to": "smith", "mats": {"bone": 2}, "text": "Bring Brannoc 2 old bones. Field Thralls in the Pale Acres carry them.", "track": "Bring Brannoc 2 old bones"}],
    "finish": [
     "Burnt through. This did not die this year, or this age. This died in the Burning.",
     "They are not hunting. They walk south each night, toward the hearth, the way a cold man walks toward a window.",
     "I will tell Maren. Maren will say what Maren always says. Leave them be."
    ],
    "reward": {"gold": 40, "xp": {"slaying": 80, "smithing": 60}},
-   "journal": "The thralls of the Meadows are the dead of the Burning. They walk south toward the hearth and stop at the edge of its light."
+   "journal": "The thralls of the Pale Acres are the dead of the Burning. They walk south toward the hearth and stop at the edge of its light."
   },
   "a1_tam": {
    "name": "Sixty Winters",
@@ -87,7 +87,7 @@
     {
      "do": "reach",
      "place": "circle",
-     "text": "Stand in the standing stones, west of the Fisher's fire.",
+     "text": "Stand in the standing stones, west of Tam's Fire.",
      "track": "Stand in the standing stones",
      "say": ["The hum is not in the stones. It comes up through your boots, and it comes from the north."]
     },
@@ -126,7 +126,7 @@
     {
      "do": "reach",
      "place": "watch",
-     "text": "Find the fallen watchtower in Greywood, north-east of Warden Isolde.",
+     "text": "Find the fallen watchtower in Gibbet Wood, north-east of Warden Isolde.",
      "track": "Find the fallen watchtower",
      "say": ["Cut in the stump, small and neat: ISOLDE. Through it, one deep stroke from a different knife."]
     },
@@ -174,7 +174,7 @@
     {
      "do": "talk",
      "to": "alchemist",
-     "text": "Return to Sister Wren in Hearthvale.",
+     "text": "Return to Sister Wren in Emberthwaite.",
      "track": "Return to Sister Wren",
      "say": ["Sisters, once. They dug until the water took them, and after. That is what an oath does with a person."]
     }
@@ -252,7 +252,7 @@
     {
      "do": "choose",
      "to": "elder",
-     "text": "Go down to Hearthvale and tell Elder Maren what you found.",
+     "text": "Go down to Emberthwaite and tell Elder Maren what you found.",
      "track": "Tell Maren what you found",
      "say": ["You came back down. No one who faced the Warden has, in all my years. The tablet, then the Warden. What did he say?"],
      "choices": [["Tell Maren everything.", "all"], ["Keep back the Warden's words.", "keep"]],
@@ -276,8 +276,8 @@
   "Field Thrall": {"intro": ["...south...", "...a light...", ""], "death": "...cold again..."},
   "Bog Wight": {"intro": ["...deeper...", "...almost through...", ""], "death": "...Sister... is it out?..."},
   "Mire Hexer": {"intro": ["The shrine gave freely. I only took more.", "Wren sent you. She sends everyone."], "enrage": "It was ours before it was hers!", "death": "...ask her... what the cisterns cost..."},
-  "Greywood Bandit": {"intro": ["Purse first. Then we can both go home.", "The warden cannot be everywhere. You can."], "death": "...she will only... get up again..."},
-  "Greywood Poacher": {"intro": ["Deer do not carry coin. You do.", ""], "death": "...the tally... burn it..."}
+  "Gibbet Wood Bandit": {"intro": ["Purse first. Then we can both go home.", "The warden cannot be everywhere. You can."], "death": "...she will only... get up again..."},
+  "Gibbet Wood Poacher": {"intro": ["Deer do not carry coin. You do.", ""], "death": "...the tally... burn it..."}
  },
  "idle": {
   "elder": {
@@ -290,7 +290,7 @@
    ],
    "else": "The hearth is lit. That is all the news I trust."
   },
-  "alchemist": {"if": [["bloodline>=2", "Another cloak for the shelf. I folded it myself."]], "else": "Marigold for one flask. Bogroot for two. The mire is generous to the patient."},
+  "alchemist": {"if": [["bloodline>=2", "Another cloak for the shelf. I folded it myself."]], "else": "Hearthbloom for one flask. Bogroot for two. The mire is generous to the patient."},
   "fisher": {"if": [["bloodline>=2", "A new face and the same cast. I have stopped being surprised."]], "else": "The pike are biting. They do not care who climbs."},
   "ranger": {"if": [["bloodline>=2", "You went, then. And here you are again, with someone else's eyes."]], "else": "One warden. Count the trees and tell me if it is enough."},
   "villager": {

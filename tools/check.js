@@ -524,7 +524,7 @@ scenario('duel-loss', 'an idle bot loses a standalone duel', (ctx) => solo(ctx, 
 
 scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
-  verify: expectResult(/^RESULT win Greywood Bandit /),
+  verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {

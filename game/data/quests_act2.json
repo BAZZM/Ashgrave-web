@@ -28,7 +28,7 @@
     {
      "do": "talk",
      "to": "alchemist",
-     "text": "Return to Sister Wren in Hearthvale.",
+     "text": "Return to Sister Wren in Emberthwaite.",
      "track": "Return to Sister Wren",
      "say": [
       "Worn bright, and never let out. Years on one small head. Think on that as you climb. I have.",
@@ -81,10 +81,10 @@
      "if": [["flag:a2_ending=keep", "Whatever it asked, it asked about the oath. I did not write it. I swore it, and I counted."]],
      "else": "As to the ending, I did not write the oath. I swore it, and I counted. I never asked what else the words would bear."
     },
-    "A Keeper at the altar in the Old Ruins still talks. Ask him the wording, and tell me what he says."
+    "A Keeper at the altar in Kingsrubble still talks. Ask him the wording, and tell me what he says."
    ],
    "reward": {"gold": 60, "xp": {"vitality": 120}},
-   "journal": "Maren did not write the oath. A Keeper at the altar in the Old Ruins still talks, and holds the wording."
+   "journal": "Maren did not write the oath. A Keeper at the altar in Kingsrubble still talks, and holds the wording."
   },
   "a2_mark": {
    "name": "The Maker's Mark",
@@ -121,7 +121,7 @@
      "do": "bring",
      "to": "smith",
      "mats": {"ember_ore": 3},
-     "text": "Bring Brannoc 3 ember ore. Mining 40 is needed; ember veins lie in the Ashlands and the Ruins.",
+     "text": "Bring Brannoc 3 ember ore. Mining 40 is needed; ember veins lie in the Ashlands and Kingsrubble.",
      "track": "Bring Brannoc 3 ember ore",
      "say": []
     }
@@ -152,7 +152,7 @@
      "do": "kill",
      "foes": ["keeper"],
      "need": 2,
-     "text": "Defeat 2 Ruin Keepers in the Old Ruins.",
+     "text": "Defeat 2 Ruin Keepers in Kingsrubble.",
      "track": "Defeat 2 Ruin Keepers",
      "say": ["It stops in the middle of a word. The word was the oath's."]
     },
@@ -195,21 +195,21 @@
     {
      "do": "find",
      "relic": 4,
-     "text": "You hold the Rook's Letter, taken from the Rookery up the fourth stair.",
+     "text": "You hold the Rook's Letter, taken from the Unsent Roost up the fourth stair.",
      "track": "Find the Rook's Letter",
      "say": ["It is still tied for a rook's leg. The roost above it is empty, and has been for an age."]
     },
     {
      "do": "win",
      "tier": 4,
-     "text": "Defeat the Keeper of the Grave Gate, guardian of the Rookery.",
+     "text": "Defeat the Keeper of the Grave Gate, guardian of the Unsent Roost.",
      "track": "Defeat the Keeper",
      "say": ["Behind her gate, a row of graves, each the length of a sword. The last one is open."]
     },
     {
      "do": "choose",
      "to": "elder",
-     "text": "Take the Rook's Letter down to Elder Maren in Hearthvale.",
+     "text": "Take the Rook's Letter down to Elder Maren in Emberthwaite.",
      "track": "Take the letter to Maren",
      "say": ["You have come down with paper in your hand. Not a sword, not a ring. Paper.", "If it is for me, give it, or read it to me. If it is not, say so, and I will not ask what it holds."],
      "choices": [["Read the letter aloud to Maren.", "read"], ["Hand the letter to Maren.", "give"], ["Keep the letter.", "keep"]],

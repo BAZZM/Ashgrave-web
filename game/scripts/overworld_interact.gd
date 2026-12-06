@@ -136,7 +136,7 @@ func interact() -> void:
 					if int(Run.data.potions) < 2:
 						Run.data.potions = 2
 					Run.captions.append("The standing stones hum underfoot. You feel rested; your flasks are full.")
-				"watch": Run.captions.append("A watchtower, long fallen. From its stump you can see the whole of Greywood.")
+				"watch": Run.captions.append("A watchtower, long fallen. From its stump you can see the whole of Gibbet Wood.")
 				"shrine": Run.captions.append("A shrine of marsh-stone. A green light burns in it.")
 				"altar": Run.captions.append("The broken altar. Thirty names are cut into its side, all in one hand.")
 		"station":
@@ -233,14 +233,14 @@ func _task_talk() -> void:
 		var f: Dictionary = Land.FOES[pick]
 		Run.data.task = {"foe": pick, "need": 3, "have": 0, "gold": int(f.level) * 12 + 40, "xp": int(f.level) * 14 + 40}
 		var where := Land.region_of(pick)
-		Run.captions.append("Taskmaster: \"Bring down three of the %ss in %s. There is %d gold in it.\"" % [f.name, where, Run.data.task.gold])
+		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d gold in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):
 		Run.data.gold += int(task.gold)
 		Run.train("slaying", int(task.xp))
-		Run.captions.append("Taskmaster: \"Clean work. Here is your %d gold. Come back for another.\"" % task.gold)
+		Run.captions.append("Tallyman: \"Clean work. Here is your %d gold. Come back for another.\"" % task.gold)
 		Run.data.task = {}
 	else:
-		Run.captions.append("Taskmaster: \"%d of %d %ss so far. Keep at it.\"" % [task.have, task.need, Land.FOES[task.foe].name])
+		Run.captions.append("Tallyman: \"%d of %d %ss so far. Keep at it.\"" % [task.have, task.need, Land.FOES[task.foe].name])
 
 
 func _tick_beast(e: Dictionary, d: float, delta: float) -> void:
