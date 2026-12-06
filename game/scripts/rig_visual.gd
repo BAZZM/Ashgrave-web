@@ -132,12 +132,14 @@ static func cinder_material() -> ShaderMaterial:
 	if _cinder_mat == null:
 		loads += 2
 		_cinder_mat = Mats.fresh_shaded("cinder", {"atlas": load(DIR + "atlas.png"), "flash": Color.BLACK, "tell": Color.BLACK})
+		if Mats.cel():
+			_cinder_mat.next_pass = Looks.hull()  # the ink contour (docs/ART_BIBLE_CEL.md); every copy carries it
 	return _cinder_mat
 
 
 ## The tiling grain (0.33 MB with its mipmaps): loaded at Full quality only and dropped again at Safe.
 static func _detail_tex() -> Texture2D:
-	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args():
+	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args() or Mats.cel():
 		_detail = null
 	elif _detail == null and ResourceLoader.exists(DETAIL):
 		loads += 1
@@ -336,6 +338,8 @@ func _build_cinder() -> void:
 			"cloak":
 				_cloak_mat = Mats.copy(cinder_material()) as ShaderMaterial
 				_cloak_mat.set_shader_parameter("sway", 1.0)
+				if Mats.cel():
+					_cloak_mat.next_pass = Looks.hull(1.0)
 				mats.append(_cloak_mat)
 				mi2.material_override = _cloak_mat
 				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -358,6 +362,8 @@ func _build_cinder() -> void:
 		m.set_shader_parameter("fire", look.fire)
 		m.set_shader_parameter("fire_k", look.fire_k)
 		m.set_shader_parameter("sil", sil)
+		if look.has("rim"):
+			m.set_shader_parameter("rim_c", look.rim)
 	_apply_grain()
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:

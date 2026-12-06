@@ -14,6 +14,7 @@ extends RefCounted
 static var _mats := {}  # key -> Material (or null: "there is none", TexKit.cards)
 static var _shaders := {}  # name -> Shader
 static var made := 0  # material objects made through the library, shared or own
+static var _cel := -1  # the ink-and-cel look (`--look=cel`): -1 not read yet
 static var served := 0  # requests answered with a shared material that already existed
 
 
@@ -23,7 +24,7 @@ static var served := 0  # requests answered with a shared material that already 
 static func shader(name: String) -> Shader:
 	if not _shaders.has(name):
 		var s := Shader.new()
-		s.code = code(name)
+		s.code = cel_code(name) if cel() and CEL_OF.has(name) else code(name)
 		_shaders[name] = s
 	return _shaders[name]
 
@@ -42,6 +43,7 @@ static func code(name: String) -> String:
 		"cinder": return CINDER
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
+		"celhull": return CELHULL
 	var t := int(name.trim_suffix("h").trim_suffix("b").right(1))
 	if name.begins_with("terrain"):
 		return _terrain_code(t)
@@ -69,6 +71,8 @@ static func fresh(props := {}) -> StandardMaterial3D:
 		if not (k in m):
 			push_error("Mats: StandardMaterial3D has no property " + str(k))
 		m.set(k, props[k])
+	if cel():
+		_cel_std(m)
 	return m
 
 
@@ -86,6 +90,101 @@ static func fresh_shaded(shader_name: String, params := {}) -> ShaderMaterial:
 static func copy(m: Material) -> Material:
 	made += 1
 	return m.duplicate()
+
+
+# ---------------------------------------------------------------- the ink-and-cel look (docs/ART_BIBLE_CEL.md)
+
+## The palette of docs/ART_BIBLE_CEL.md: ink, deep ash, ash grey, bone; blood red and ember the only accents; gold for the
+## hottest flame. Greys are given at the luminance they have, so `cel_grey` maps each one to itself.
+const CEL_INK := Color("#0E0C0B")
+const CEL_DEEP := Color("#3A3633")
+const CEL_ASH := Color("#8A8580")
+const CEL_BONE := Color("#E8E0CF")
+const CEL_BLOOD := Color("#B3121B")
+const CEL_EMBER := Color("#FF6A1A")
+const CEL_GOLD := Color("#F2B33D")
+## The programs that have a cel version (`cel_code`); the rest are the same in every look.
+const CEL_OF := {"sky": true, "beacon": true, "cinder": true}
+
+
+## Whether the game runs in the ink-and-cel look: `--look=cel`, or `?look=cel` on the page. Read once. Every material the
+## library makes then takes the look (`_cel_std`, `cel_code`), so no other script has to ask.
+static func cel() -> bool:
+	if _cel < 0:
+		var want := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--look="):
+				want = a.trim_prefix("--look=")
+		if want == "" and OS.has_feature("web"):
+			var q: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('look') || ''", true)
+			if q is String:
+				want = q
+		_cel = 1 if want == "cel" else 0
+	return _cel == 1
+
+
+## A grey of the palette with the luminance of `l` (ink below, bone above), carried between the four greys.
+static func cel_grey(l: float) -> Color:
+	var stops := [CEL_INK, CEL_DEEP, CEL_ASH, CEL_BONE]
+	var prev: Color = stops[0]
+	if l <= prev.get_luminance():
+		return prev
+	for i in range(1, stops.size()):
+		var c: Color = stops[i]
+		if l <= c.get_luminance():
+			return prev.lerp(c, (l - prev.get_luminance()) / (c.get_luminance() - prev.get_luminance()))
+		prev = c
+	return CEL_BONE
+
+
+## Any colour in the palette: a strong red is blood, a strong orange ember (gold when it is the brightest yellow),
+## anything else the grey of its luminance. Alpha is kept.
+static func cel_color(c: Color) -> Color:
+	var o: Color
+	if c.s > 0.5 and c.v > 0.3 and (c.h < 0.035 or c.h > 0.93):
+		o = CEL_BLOOD if c.v > 0.45 else CEL_BLOOD.darkened(0.45)
+	elif c.s > 0.5 and c.v > 0.6 and c.h < 0.16:
+		o = CEL_EMBER
+	else:
+		o = cel_grey(c.get_luminance())
+	o.a = c.a
+	return o
+
+
+## A StandardMaterial3D in the look: toon diffuse with a hard terminator, no specular but a hard highlight on metal (the
+## third tone), no rim, the palette; an emission that only lifts the shadow (dull, or the albedo's own hue) is dropped,
+## because it would fill the shadow tone. Unshaded materials (effects, particles) take the palette only.
+static func _cel_std(m: StandardMaterial3D) -> void:
+	if not m.vertex_color_use_as_albedo:
+		m.albedo_color = cel_color(m.albedo_color)
+	if m.emission_enabled:
+		var e := m.emission * m.emission_energy_multiplier
+		if e.get_luminance() < 0.35 or (m.emission.s < 0.3 and e.get_luminance() < 0.8):
+			m.emission_enabled = false
+		else:
+			# A light is one flat colour: its emission alone, at full strength and no more (no blown-out white).
+			m.emission = cel_color(m.emission)
+			m.emission_energy_multiplier = 1.0
+			m.albedo_color = Color(0.0, 0.0, 0.0, m.albedo_color.a)
+	if m.vertex_color_use_as_albedo:
+		m.vertex_color_is_srgb = true  # the looks' vertex colours are palette colours, written as seen
+	if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+		return
+	var metal := m.metallic > 0.45
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.specular_mode = BaseMaterial3D.SPECULAR_TOON if metal else BaseMaterial3D.SPECULAR_DISABLED
+	m.metallic = 0.0
+	m.roughness = 0.12 if metal else 0.0
+	m.rim_enabled = false
+	m.clearcoat_enabled = false
+
+
+static func cel_code(name: String) -> String:
+	match name:
+		"sky": return SKY_CEL
+		"beacon": return BEACON_CEL
+		"cinder": return CINDER_CEL
+	return code(name)
 
 
 # ---------------------------------------------------------------- shared materials
@@ -859,3 +958,192 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+
+
+# ---------------------------------------------------------------- shader sources: the ink-and-cel look (docs/ART_BIBLE_CEL.md)
+
+## The palette's four greys as a ramp by luminance (GLSL; `Mats.cel_grey`).
+const CEL_RAMP := """
+vec3 cel_grey(float l) {
+	const vec3 INK = vec3(0.0549, 0.0471, 0.0431);
+	const vec3 DEEP = vec3(0.2275, 0.2118, 0.2);
+	const vec3 ASH = vec3(0.5412, 0.5216, 0.502);
+	const vec3 BONE = vec3(0.9098, 0.8784, 0.8118);
+	if (l < 0.2143) { return mix(INK, DEEP, clamp((l - 0.0484) / 0.1659, 0.0, 1.0)); }
+	if (l < 0.5243) { return mix(DEEP, ASH, (l - 0.2143) / 0.31); }
+	return mix(ASH, BONE, clamp((l - 0.5243) / 0.356, 0.0, 1.0));
+}
+"""
+
+
+## The ink contour (inverted hull): the mesh again, pushed out, back faces only. `width` is metres at 6.7 m from the
+## camera and grows with distance up to `far_k` times, so the line keeps about its weight on screen. `radial` 0 pushes
+## along the normals (smooth figures); 1 pushes away from the mesh's origin, which keeps the hull closed round a box or
+## a lathe with hard edges, whose split normals would open gaps at every corner. `sway` follows a cloak's sway as the
+## cinder program moves it.
+const CELHULL := """
+shader_type spatial;
+render_mode unshaded, cull_front, shadows_disabled, fog_disabled, depth_draw_never;
+uniform vec3 ink : source_color = vec3(0.0549, 0.0471, 0.0431);
+uniform float width = 0.03;
+uniform float far_k = 4.0;
+uniform float sway = 0.0;
+uniform float radial = 0.0;
+void vertex() {
+	if (sway > 0.0) {
+		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
+		w *= w;
+		VERTEX.z -= (0.5 + 0.5 * sin(TIME * 1.7 + VERTEX.x * 3.0)) * 0.12 * w * sway;
+		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
+	}
+	float d = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	float s = length(MODEL_MATRIX[1].xyz);
+	vec3 dir = NORMAL;
+	if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
+		dir = normalize(mix(NORMAL, normalize(VERTEX), radial));
+	}
+	VERTEX += dir * width * clamp(d * 0.15, 1.0, far_k) / max(s, 0.001);
+}
+void fragment() {
+	ALBEDO = ink;
+}
+"""
+
+
+## The cel sky: a two-band overcast (the horizon's ash, the top's deeper ash), hard-edged cloud shapes and the pyre's
+## glow on the cloud as two hard rings. Same uniforms as SKY.
+const SKY_CEL := """
+shader_type sky;
+uniform vec3 top : source_color = vec3(0.1);
+uniform vec3 horizon : source_color = vec3(0.3);
+uniform vec3 glow : source_color = vec3(1.0, 0.4, 0.1);
+uniform vec3 glow_dir = vec3(0.0, 0.25, -1.0);
+uniform float glow_power = 6.0;
+uniform float glow_amount = 1.0;
+uniform vec3 cloud : source_color = vec3(0.2);
+uniform float cloud_amount = 0.5;
+float bands(vec2 p) {
+	float v = sin(p.x * 1.3 + sin(p.y * 0.7) * 1.6) * 0.5 + sin(p.y * 2.1 + sin(p.x * 0.9) * 1.2) * 0.3 + sin((p.x + p.y) * 3.7) * 0.2;
+	return v * 0.5 + 0.5;
+}
+void sky() {
+	vec3 d = normalize(EYEDIR);
+	float h = clamp(d.y, 0.0, 1.0);
+	vec3 c = mix(horizon, top, step(0.2, h + 0.03 * sin(d.x * 9.0 + d.z * 7.0)));
+	vec2 p = d.xz / max(d.y + 0.12, 0.08);
+	float cl = step(0.62, bands(p * 1.4)) * step(0.05, d.y);
+	c = mix(c, cloud, cl * cloud_amount);
+	float g = pow(max(dot(d, normalize(glow_dir)), 0.0), glow_power) * glow_amount;
+	// The pyre lights the cloud from below: the cloud shapes near it turn ember, in two hard steps.
+	c = mix(c, mix(c, glow, 0.55), step(0.22, g) * cl);
+	c = mix(c, glow, step(0.6, g) * cl);
+	if (d.y < 0.0) {
+		c = horizon;
+	}
+	COLOR = c;
+}
+"""
+
+
+## The pyre's column in the cel look: a flat flame, gold core and ember tongues with hard edges, drawn over (not added to)
+## the sky. Same uniforms and turn as BEACON.
+const BEACON_CEL := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
+uniform vec3 col : source_color = vec3(1.0, 0.4, 0.1);
+uniform float power = 1.0;
+void vertex() {
+	vec3 base = MODEL_MATRIX[3].xyz;
+	vec3 to_cam = CAMERA_POSITION_WORLD - base;
+	vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), vec3(to_cam.x, 0.0, to_cam.z)));
+	vec3 world = base + right * VERTEX.x + vec3(0.0, VERTEX.y, 0.0);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0);
+}
+void fragment() {
+	float x = abs(UV.x - 0.5) * 2.0;
+	float up = 1.0 - UV.y;
+	float tongue = 0.1 * sin(up * 23.0 - TIME * 4.0) + 0.06 * sin(up * 51.0 + TIME * 6.3);
+	float reach = mix(0.42, 0.04, smoothstep(0.0, 0.85, up));
+	float band = step(x, reach + tongue);
+	float core = step(x, reach * 0.4 + tongue * 0.5) * step(up, 0.55);
+	ALBEDO = mix(col, vec3(0.949, 0.702, 0.239), core);
+	ALPHA = band * step(0.01, up) * clamp(power, 0.0, 1.0);
+}
+"""
+
+
+## The rigged figures in the cel look: the cinder program's classes and uniforms, drawn as flat palette colours with two
+## tones (light() below: lit or not, hard) and a third, a hard highlight, on plate and mail only. `rim_c`: the hard rim
+## on the right of the figure (ember for the heir, blood for a foe, none for the vale's people). No grain, no lift.
+const CINDER_CEL := "
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D atlas : source_color, filter_linear, repeat_disable;
+uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
+uniform float detail_k = 0.0;
+uniform float bump = 0.0;
+uniform vec4 metal : source_color = vec4(0.27, 0.26, 0.29, 1.0);
+uniform vec4 cloth : source_color = vec4(0.35, 0.12, 0.07, 1.0);
+uniform vec4 bone : source_color = vec4(0.45, 0.43, 0.39, 1.0);
+uniform vec4 fire : source_color = vec4(1.0, 0.42, 0.12, 1.0);
+uniform float fire_k = 3.0;
+uniform float lift = 0.42;
+uniform vec4 skin_c : source_color = vec4(0.115, 0.09, 0.07, 1.0);
+uniform float rim_amount = 1.0;
+uniform vec4 rim_c : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float sway = 0.0;
+uniform float sil = 0.0;
+uniform vec4 flash : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec4 tell : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+" + CEL_RAMP + "
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+void vertex() {
+	if (sway > 0.0) {
+		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
+		w *= w;
+		VERTEX.z -= (0.5 + 0.5 * sin(TIME * 1.7 + VERTEX.x * 3.0)) * 0.12 * w * sway;
+		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
+	}
+}
+void fragment() {
+	vec4 t = texture(atlas, UV);
+	float a = t.a;
+	float emi = 1.0 - step(0.157, a);
+	float skin = step(0.157, a) * (1.0 - step(0.35, a));
+	float clo = step(0.35, a) * (1.0 - step(0.57, a));
+	float lea = step(0.57, a) * (1.0 - step(0.71, a));
+	float kee = step(0.71, a) * (1.0 - step(0.78, a));
+	float bon = step(0.78, a) * (1.0 - step(0.87, a));
+	float mai = step(0.87, a) * (1.0 - step(0.96, a));
+	float pla = step(0.96, a);
+	float lum = dot(t.rgb, LUMA);
+	float met = pla + mai;
+	// Each class one flat colour, with one step down where the painted swatch is dark (a strap, a rivet, a fold).
+	vec3 alb = cel_grey(lum) * kee;
+	alb += cel_grey(dot(metal.rgb, LUMA) * mix(0.7, 1.2, step(0.3, lum))) * met;
+	alb += cloth.rgb * mix(0.75, 1.0, step(0.25, lum)) * clo;
+	alb += cel_grey(mix(0.5, 0.78, step(0.5, lum))) * bon;
+	alb += cel_grey(mix(0.16, 0.3, step(0.3, lum))) * lea;
+	alb += cel_grey(clamp(dot(skin_c.rgb, LUMA) * 1.4 + 0.3, 0.0, 0.88)) * skin;
+	NORMAL = normalize(mix(NORMAL, vec3(0.0, 0.0, 1.0), skin * 0.92));
+	float edge = step(0.66, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * step(0.3, NORMAL.x) * (1.0 - emi);
+	ALBEDO = alb;
+	METALLIC = 0.0;
+	SPECULAR = 0.0;
+	ROUGHNESS = 1.0 - 0.7 * met;
+	EMISSION = fire.rgb * min(fire_k, 1.6) * emi + rim_c.rgb * edge * rim_amount + flash.rgb + tell.rgb * 2.5;
+	if (sil > 0.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = vec3(0.0);
+		ROUGHNESS = 1.0;
+	}
+}
+void light() {
+	float lit = step(0.02, dot(NORMAL, LIGHT)) * step(0.5, ATTENUATION);
+	DIFFUSE_LIGHT += LIGHT_COLOR * lit / PI;
+	if (ROUGHNESS < 0.6) {
+		float hv = dot(NORMAL, normalize(LIGHT + VIEW));
+		SPECULAR_LIGHT += LIGHT_COLOR * step(0.95, hv) * lit * 0.45 / PI;
+	}
+}
+"

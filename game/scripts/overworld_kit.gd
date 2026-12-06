@@ -24,6 +24,8 @@ static func mat(key: String, color: Color, rough := 0.9, glow := 0.0, tinted := 
 		var p := {"albedo_color": c, "roughness": rough, "vertex_color_use_as_albedo": tinted}
 		if glow > 0.0:
 			p.merge({"emission_enabled": true, "emission": c, "emission_energy_multiplier": glow})
+		if key == "tower" and Look.cel():
+			p["disable_fog"] = true  # the cel look: the Ashgrave stands black against the sky from anywhere
 		if Look.id() in ["b", "c"]:
 			# These two looks change the material afterwards (the ink line; frost on the ground): the key's own object.
 			var m := Mats.fresh(p)
