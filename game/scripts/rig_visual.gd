@@ -75,6 +75,9 @@ var _spine_off := Quaternion.IDENTITY
 var _hunch := 0.0
 var _arm := 1.0
 var _arm_bones: Array[int] = []
+## A figure's own build (rig.json "shape"): [bone index, scale] set on top of every clip, so a foe's arms, legs and
+## trunk can be longer, thicker or thinner than the KayKit body's. Empty for the heir and the people of the vale.
+var _shape: Array = []
 var _clash := 1.4
 var _idle: StringName = Clips.IDLE
 var _chest_off := Quaternion.IDENTITY  # the chest yaw last added on top of the clip (undone before the next advance)
@@ -371,7 +374,36 @@ func _build_cinder() -> void:
 	_clash = float(look.clash)
 	_idle = Clips.IDLE
 	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
+	_shape_from(look.get("shape", {}))
 	_start_player()
+
+
+## The bone scales of rig.json's "shape" (docs/CONTENT_DATA.md): a bone named without its side (`upperleg`) is both
+## sides. A scale is one number or [x, y, z] in the bone's own frame (y runs along the bone). A child bone inherits it,
+## so `upperleg` [1, 1.3, 1] makes the whole leg longer. The figure is then raised by what longer legs add (or lowered
+## by what shorter ones take), measured in the rest pose, so its feet stay on the ground.
+func _shape_from(shape: Dictionary) -> void:
+	_shape.clear()
+	_rig.position.y = 0.0
+	if shape.is_empty():
+		return
+	for name_ in shape:
+		var v: Variant = shape[name_]
+		var sc := Vector3(v[0], v[1], v[2]) if v is Array else Vector3.ONE * float(v)
+		for side in ["", ".l", ".r"]:
+			var b := _sk.find_bone(String(name_) + side)
+			if b >= 0 and (side != "" or _sk.find_bone(String(name_) + ".l") < 0):
+				_shape.append([b, sc])
+	var toe := _sk.find_bone("toes.l")
+	if toe < 0:
+		return
+	_sk.reset_bone_poses()
+	var y0 := _sk.get_bone_global_pose(toe).origin.y
+	for s in _shape:
+		_sk.set_bone_pose_scale(s[0], s[1])
+	var y1 := _sk.get_bone_global_pose(toe).origin.y
+	_sk.reset_bone_poses()
+	_rig.position.y = (y0 - y1) * _rig.scale.y
 
 
 ## The grain and the relief finish on this figure's materials, by the quality in force: when it is built, and again from
@@ -624,6 +656,9 @@ func _offsets(dt: float) -> void:
 	if _arm != 1.0:
 		for b in _arm_bones:
 			_sk.set_bone_pose_scale(b, Vector3.ONE * _arm)
+	for s in _shape:
+		var b: int = s[0]
+		_sk.set_bone_pose_scale(b, s[1] * (_arm if b in _arm_bones else 1.0) * (_head_scale if b == _head_bone else 1.0))
 
 
 ## Take the last chest yaw off again, so a clip without a chest track (stripped as constant on import)
@@ -932,6 +967,10 @@ func debug_plain() -> void:
 	_head_scale = 1.0
 	_hunch = 0.0
 	_arm = 1.0
+	for s in _shape:
+		_sk.set_bone_pose_scale(s[0], Vector3.ONE)
+	_shape.clear()
+	_rig.position.y = 0.0
 	_rig.scale = Vector3.ONE
 	if _head_bone >= 0:
 		_sk.set_bone_pose_scale(_head_bone, Vector3.ONE)

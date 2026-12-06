@@ -58,6 +58,7 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		for k in ["base", "head", "bulk", "tall", "hunch", "arm", "clash"]:
 			out[k] = row[k]
 		out.own_head = bool(row.get("own_head", false))
+		out.shape = row.get("shape", {})
 		out.parts = (row.parts as Array).duplicate()
 		out.metal = Look.tint(body, "body", false).lerp(RUST, float(row.get("rust", 0.0)))
 		out.cloth = Look.cloth(accent, false) * 0.62  # lit cloth reads brighter than the soot range allows (V 0.45 at most)

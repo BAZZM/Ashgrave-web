@@ -1188,7 +1188,20 @@ def build(parts):
     return [np.concatenate(a) for a in (P, N, UV, UV2, I)]
 
 
+def extra_pieces():
+    """Pieces kept in their own files, tools/gear_*.py (one per group of figures, so several lanes can add gear at
+    once): each defines PIECES like the table above and may use every helper here (`from make_gear import *`)."""
+    import importlib
+    for f in sorted(Path(__file__).resolve().parent.glob("gear_*.py")):
+        mod = importlib.import_module(f.stem)
+        for k, v in mod.PIECES.items():
+            if k in PIECES:
+                raise SystemExit("%s: piece %s is already in PIECES" % (f.name, k))
+            PIECES[k] = v
+
+
 def write_glb(path):
+    extra_pieces()
     o = Out()
     meshes, nodes, rows = [], [], []
     for name, (fn, bone) in PIECES.items():

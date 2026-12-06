@@ -227,6 +227,8 @@ def rig(r, items, foes):
     and every piece named is one tools/make_gear.py writes."""
     import re
     src = (Path(__file__).resolve().parent / "make_gear.py").read_text()
+    for extra in sorted((Path(__file__).resolve().parent).glob("gear_*.py")):  # make_gear.extra_pieces
+        src += "\n" + extra.read_text()
     pieces = set(re.findall(r'^    "(\w+)": \(', src, re.M))
     for stem in re.findall(r'\*\*\{"(\w+)%d" % i:', src):
         pieces |= {"%s%d" % (stem, i) for i in range(3)}
@@ -271,6 +273,9 @@ def rig(r, items, foes):
         for k in ("head", "bulk", "tall", "hunch", "arm", "clash"):
             if not isinstance(row.get(k), (int, float)):
                 err("rig: figures.%s has no number %s" % (key, k))
+        sh = row.get("shape", {})
+        if not isinstance(sh, dict) or any(not (isinstance(v, (int, float)) or (isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) for x in v))) for v in sh.values()):
+            err("rig: figures.%s: shape maps a bone to a number or [x, y, z]" % key)
         if row.get("fire", "eye") not in ("eye", "accent", "none"):
             err("rig: figures.%s: fire is eye, accent or none" % key)
         for p in row.get("parts", []):

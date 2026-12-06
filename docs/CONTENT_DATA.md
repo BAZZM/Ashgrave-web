@@ -78,14 +78,17 @@ A figure's row: `base` (one of `bases`), `own_head` (false hides the kit head un
 `tall` (scales against the kit body), `hunch` (degrees), `arm` (reach, for the trail), `clash` (the hit sound's
 weight), `rust` (0 to 1, how far plate goes to rust), `fire` (`eye`, `accent` or `none`: where the figure's one
 warm light sits) with `fire_k`, `face` and `skin` (colours), and `parts`: a list of
-`[piece, slot]` or `[piece, slot, scale]`. A piece is a mesh name of `tools/make_gear.py`; a slot is one of
+`[piece, slot]` or `[piece, slot, scale]`. A foe may add `shape`: KayKit bone names (`upperleg`, `lowerleg`,
+`upperarm`, `lowerarm`, `hand`, `spine`, `chest`, `hips`, `head`; a name without `.l`/`.r` is both sides) mapped to a
+scale, one number or `[x, y, z]` in the bone's frame (y along the bone). A child bone inherits it; the figure is lifted
+or lowered so its feet stay on the ground (`RigVisual._shape_from`). Raise `clash` with the chest when legs grow. A piece is a mesh name of `tools/make_gear.py`; a slot is one of
 `weapon`, `offhand`, `shield`, `helm`, `mantle`, `back`, `cloak`, `coal`, `belt`, `focus` (`rig_looks.gd`
 `CINDER_AT` says which bone and where). The hero's tables map an item id to a piece: `weapons` to a stem that
 exists at every upgrade level (`Brand` is `Brand0`, `Brand1`, `Brand2`), `helms` and `shields` to a piece,
 `armour` to a `mantle` and a `cloak`, `ranged` and `spell` to a part.
 
 A new item needs its row here or the lint fails; a new foe likewise. A piece that does not exist yet is added to
-`tools/make_gear.py` and the assets rebuilt (docs/CHAR_PROOF.md section 5).
+`tools/make_gear.py` (or a `tools/gear_*.py` module of its own) and the assets rebuilt (docs/CHAR_PROOF.md section 5).
 
 ## Not moved, and why
 
