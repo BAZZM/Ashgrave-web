@@ -340,7 +340,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 	ow.add_child(root)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(k.x * 7919 + 13, k.y * 104729 + 7))
-	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "origin": origin, "trees": []}, "multi": {}, "rng": rng,
+	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "origin": origin, "trees": []}, "multi": {}, "parts": {}, "rng": rng,
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if not Land.in_bounds(clampf(centre.x, -Land.X_MAX - 30, Land.X_MAX + 30), centre.y) and absf(centre.x) > Land.X_MAX + 30:
@@ -392,10 +392,10 @@ func _do_step(step: Array) -> void:
 			var deck := BoxMesh.new()
 			deck.size = Vector3(Land.BRIDGE.size.x, 0.4, Land.BRIDGE.size.y)
 			Kit._part(root, deck, Vector3(Land.BRIDGE.get_center().x, 0.55, Land.BRIDGE.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+			var rail := BoxMesh.new()
+			rail.size = Vector3(Land.BRIDGE.size.x, 0.15, 0.15)
 			for side in [-1.0, 1.0]:
-				var rail := BoxMesh.new()
-				rail.size = Vector3(Land.BRIDGE.size.x, 0.15, 0.15)
-				Kit._part(root, rail, Vector3(Land.BRIDGE.get_center().x, 1.6, Land.BRIDGE.get_center().y + side * (Land.BRIDGE.size.y * 0.5 - 0.1)), Kit.mat("wood", Color.WHITE))
+				_inst(rail, Kit.mat("wood", Color.WHITE), Transform3D(Basis.IDENTITY, Vector3(Land.BRIDGE.get_center().x, 1.6, Land.BRIDGE.get_center().y + side * (Land.BRIDGE.size.y * 0.5 - 0.1))))
 		STEP_BATCH:
 			_step_batch()
 		STEP_WATER:
@@ -505,6 +505,77 @@ func _step_batch() -> void:
 					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_job.chunk.trees.append({"node": mmi, "kind": tk, "flat": data[2]})
 		root.add_child(mmi)
+	for gk in _job.parts:
+		var g: Dictionary = _job.parts[gk]
+		var pm := MultiMesh.new()
+		pm.transform_format = MultiMesh.TRANSFORM_3D
+		pm.mesh = g.mesh
+		pm.instance_count = (g.xf as Array).size()
+		g.mm = pm
+		_fill(g)
+		var pmi := MultiMeshInstance3D.new()
+		pmi.multimesh = pm
+		pmi.material_override = g.mat
+		if not g.shadow:
+			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if g.tree != "":
+			_job.chunk.trees.append({"node": pmi, "kind": g.tree, "flat": Kit.baked_mat()})
+		root.add_child(pmi)
+
+
+## Lane O1: the meshes of gatherable nodes, fishing spots, houses and the stones of places are not a MeshInstance3D each
+## but instances of one MultiMesh per chunk for each mesh, material and shadow setting (made in STEP_BATCH; the scatter's
+## own batches are above). `xf` is the world transform a MeshInstance3D would have had. Returns a handle for show_parts (and show_node).
+## tree_kind: a gatherable tree's TexKit kind while it wears the textured material (its batch then follows the quality level).
+func _inst(m: Mesh, mat: Material, xf: Transform3D, shadow := true, tree_kind := "") -> Array:
+	var parts: Dictionary = _job.parts
+	var gk := "%d|%d|%d|%s" % [m.get_instance_id(), mat.get_instance_id() if mat != null else 0, int(shadow), tree_kind]
+	if not parts.has(gk):
+		parts[gk] = {"mesh": m, "mat": mat, "shadow": shadow, "tree": tree_kind, "xf": [], "on": [], "mm": null}
+	var g: Dictionary = parts[gk]
+	g.xf.append(xf)
+	g.on.append(true)
+	return [g, g.xf.size() - 1]
+
+
+## The transform a MeshInstance3D under `parent_xf` gets from Kit._part(parent, m, pos, mat, rot, scl).
+static func part_xf(parent_xf: Transform3D, pos: Vector3, rot := Vector3.ZERO, scl := Vector3.ONE) -> Transform3D:
+	var rad := Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z))
+	return parent_xf * Transform3D(Basis.from_euler(rad) * Basis.from_scale(scl), pos)
+
+
+## Show or hide instances made by _inst. Shown instances are packed at the front and only they are drawn
+## (visible_instance_count), so a hidden one costs nothing, as a hidden MeshInstance3D did.
+static func show_parts(handles: Array, on: bool) -> void:
+	for h in handles:
+		(h[0].on as Array)[h[1]] = on
+	for h in handles:
+		_fill(h[0])
+
+
+static func _fill(g: Dictionary) -> void:
+	var mm: MultiMesh = g.mm
+	if mm == null:
+		return
+	var xf: Array = g.xf
+	var on: Array = g.on
+	var at := 0
+	for i in xf.size():
+		if on[i]:
+			mm.set_instance_transform(at, xf[i])
+			at += 1
+	var shown := at
+	for i in xf.size():
+		if not on[i]:
+			mm.set_instance_transform(at, xf[i])
+			at += 1
+	mm.visible_instance_count = shown
+
+
+## A gatherable node full (its plant, tree, rock or ripples) or spent (stump, bare rock, nothing).
+static func show_node(e: Dictionary, full: bool) -> void:
+	show_parts(e.get("show", []), full)
+	show_parts(e.get("spent", []), not full)
 
 
 ## tree_kind (TexKit.TREE_KINDS, or "cards"): the shared textured material this kind of tree takes at Full quality; its own batch then.
@@ -600,42 +671,38 @@ func _add_node(chunk: Dictionary, eid: String, node_id: String, pos: Vector3, si
 	var n := Node3D.new()
 	n.position = pos
 	chunk.root.add_child(n)
-	var full := Node3D.new()
-	var empty := Node3D.new()
-	n.add_child(full)
-	n.add_child(empty)
+	var at := Transform3D(Basis.IDENTITY, pos)
+	var full: Array = []
+	var empty: Array = []
 	var radius := 0.6
 	match def.skill:
 		"woodcutting":
 			var bark := Kit.mat("bark_solo", Color(0.3, 0.2, 0.12))
 			if node_id == "ashwood":
-				Kit._part(full, Kit.mesh("dead"), Vector3.ZERO, Kit.mat("ashbark", Color(0.2, 0.12, 0.1)), Vector3.ZERO, Vector3.ONE * size * 1.2)
-				Kit._part(full, Kit.mesh("ore"), Vector3(0, 2.2 * size, 0), Kit.mat("ashglow", Color(1.0, 0.4, 0.1), 0.5, 3.0), Vector3.ZERO, Vector3(2, 3, 2))
+				full.append(_inst(Kit.mesh("dead"), Kit.mat("ashbark", Color(0.2, 0.12, 0.1)), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * size * 1.2)))
+				full.append(_inst(Kit.mesh("ore"), Kit.mat("ashglow", Color(1.0, 0.4, 0.1), 0.5, 3.0), part_xf(at, Vector3(0, 2.2 * size, 0), Vector3.ZERO, Vector3(2, 3, 2))))
 			else:
 				# Trunk and crown are one mesh (one draw instead of two).
 				var tk := "node_pine" if node_id == "pine" else "node_oak"
 				var tm: Material = TexKit.tree_mat(tk) if _trees_textured() else null
-				var tmi := Kit._part(full, Kit.mesh(tk), Vector3.ZERO, tm if tm != null else Kit.baked_mat(), Vector3.ZERO, Vector3.ONE * size)
-				if tm != null:
-					chunk.trees.append({"node": tmi, "kind": tk, "flat": Kit.baked_mat()})
-			Kit._part(empty, Kit.mesh("stump"), Vector3.ZERO, bark)
+				full.append(_inst(Kit.mesh(tk), tm if tm != null else Kit.baked_mat(), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * size), true, tk if tm != null else ""))
+			empty.append(_inst(Kit.mesh("stump"), bark, at))
 		"mining":
 			radius = 1.1
 			# Rock and ore crystals are one mesh with two surfaces (two draws instead of six).
-			Kit._part(full, Kit.mesh("node_" + node_id), Vector3.ZERO, null)
-			Kit._part(empty, Kit.mesh("rock"), Vector3.ZERO, Kit.mat("stone_solo", Color(0.4, 0.38, 0.36)), Vector3.ZERO, Vector3(1.1, 1.2, 1.1))
+			full.append(_inst(Kit.mesh("node_" + node_id), null, at))
+			empty.append(_inst(Kit.mesh("rock"), Kit.mat("stone_solo", Color(0.4, 0.38, 0.36)), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3(1.1, 1.2, 1.1))))
 		"foraging":
 			radius = 0.0
 			var hc: Color = {"marigold": Color(1.0, 0.8, 0.15), "bogroot": Color(0.6, 0.35, 0.8), "ashbloom": Color(1.0, 0.45, 0.15)} [node_id]
 			var hm := Kit.mat("herb_" + node_id, hc, 0.6, 2.5 if node_id == "ashbloom" else 0.4)
 			# Three sprigs in one mesh. Too small to cast a shadow anyone would see.
-			Kit._part(full, Kit.mesh("node_herb"), Vector3.ZERO, hm).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			full.append(_inst(Kit.mesh("node_herb"), hm, at, false))
 	var e := {"id": eid, "type": "node", "node_id": node_id, "pos": pos, "label": def.label, "height": 1.2 if def.skill == "foraging" else 3.2,
-		"node": n, "full": full, "empty": empty, "charges": int(def.charges), "depleted": false}
+		"node": n, "show": full, "spent": empty, "charges": int(def.charges), "depleted": false}
 	if not Run.respawn_due(eid):
 		e.depleted = true
-	full.visible = not e.depleted
-	empty.visible = e.depleted
+	show_node(e, not e.depleted)
 	chunk.ents.append(e)
 	if radius > 0.0:
 		chunk.obstacles.append(Vector3(pos.x, pos.z, radius))
@@ -656,16 +723,14 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	n.position = Vector3(spot.x, Land.WATER_Y + 0.05, spot.y)
 	chunk.root.add_child(n)
 	var rm := Kit.mat("ripple", Color(0.75, 0.9, 1.0), 0.3, 1.2)
-	Kit._part(n, Kit.mesh("ripple"), Vector3.ZERO, rm)
-	Kit._part(n, Kit.mesh("ripple"), Vector3.ZERO, rm, Vector3.ZERO, Vector3(1.8, 1, 1.8))
+	var ripples: Array = [_inst(Kit.mesh("ripple"), rm, n.transform), _inst(Kit.mesh("ripple"), rm, part_xf(n.transform, Vector3.ZERO, Vector3.ZERO, Vector3(1.8, 1, 1.8)))]
 	var node_id := Land.fish_at(p.x, p.y)
 	var pos := Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
 	var e := {"id": eid, "type": "node", "node_id": node_id, "pos": pos, "label": Land.NODES[node_id].label, "height": 1.6,
-		"node": n, "full": n, "empty": Node3D.new(), "charges": int(Land.NODES[node_id].charges), "depleted": false}
-	n.add_child(e.empty)
+		"node": n, "show": ripples, "spent": [], "charges": int(Land.NODES[node_id].charges), "depleted": false}
 	if not Run.respawn_due(eid):
 		e.depleted = true
-		n.visible = false
+	show_node(e, not e.depleted)
 	chunk.ents.append(e)
 
 

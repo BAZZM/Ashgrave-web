@@ -1,0 +1,222 @@
+extends RefCounted
+
+## The bag and the smith on the HUD (world_hud.gd, screens "bag" and "shop"): gear by slot as cards, equipping,
+## buying, selling (40% of the price), honing the weapon, flasks; the hero's combat figures beside it.
+
+const Look := preload("res://scripts/look.gd")
+const GOLD := Color(1.0, 0.84, 0.55)
+const SLOT_NAMES := {"weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
+
+var h: WorldHud
+
+
+func _init(hud: WorldHud) -> void:
+	h = hud
+
+
+func _tabs() -> Array:
+	var out: Array = Items.SLOTS.duplicate()
+	if h.screen == "shop":
+		out.append("supplies")
+	return out
+
+
+func _tab_rect(i: int) -> Rect2:
+	var p := h._panel()
+	return Rect2(p.position.x + 16, p.position.y + 88 + i * 54.0, 150, 46)
+
+
+func _items() -> Array:
+	if h.tab == "supplies":
+		return ["flask"]
+	var out: Array = []
+	for id in Items.for_slot(h.tab):
+		if h.screen == "shop" or Run.data.inventory.has(id):
+			out.append(id)
+	return out
+
+
+func _card_rect(i: int) -> Rect2:
+	var p := h._panel()
+	var avail := p.size.x - 200.0
+	var cols := 2 if avail >= 540.0 else 1
+	var w := (avail - 14.0 * (cols - 1)) / cols
+	return Rect2(p.position.x + 182 + (i % cols) * (w + 14.0), p.position.y + 88 + (i / cols) * 104.0, w, 96)
+
+
+func _sell_rect() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.end.x - 470, p.position.y + 14, 170, 56)
+
+
+func press(pos: Vector2) -> void:
+	if h._close_rect().has_point(pos):
+		h._close()
+		return
+	if h.screen == "shop" and _sell_rect().has_point(pos):
+		h.sell_mode = not h.sell_mode
+		h._say(Look.tap("Tap gear you own to sell it.") if h.sell_mode else "Buying and equipping.")
+		return
+	var tabs := _tabs()
+	for i in tabs.size():
+		if _tab_rect(i).has_point(pos):
+			h.tab = tabs[i]
+			return
+	var items := _items()
+	for i in items.size():
+		if _card_rect(i).has_point(pos):
+			_use(items[i])
+			return
+
+
+func _use(id: String) -> void:
+	var tab := h.tab
+	if id == "flask":
+		if int(Run.data.potions) >= Items.MAX_FLASKS:
+			h._say("You can carry no more flasks.")
+		elif int(Run.data.gold) < Items.FLASK_PRICE:
+			h._say("Not enough gold.")
+		else:
+			Run.data.gold -= Items.FLASK_PRICE
+			Run.data.potions += 1
+			Run.save()
+		return
+	if not Run.data.inventory.has(id):
+		var price := int(Items.info(id).price)
+		if int(Run.data.gold) < price:
+			h._say("Not enough gold.")
+			return
+		Run.data.gold -= price
+		Run.add_item(id)
+		Run.equip(id)
+		h._say("Bought and equipped.")
+		h.world.refresh_hero()
+		return
+	if Run.data.equipped.get(tab, "") != id:
+		if h.sell_mode and h.screen == "shop":
+			if Items.STARTING.values().has(id):
+				h._say("Nobody wants that old thing.")
+				return
+			var price := int(int(Items.info(id).price) * 0.4)
+			Run.data.inventory.erase(id)
+			Run.data.gold += price
+			Run.save()
+			h._say("Sold for %d gold." % price)
+			return
+		Run.equip(id)
+		h._say("Equipped.")
+		h.world.refresh_hero()
+		return
+
+	if tab == "weapon" and h.screen == "shop":
+		var lvl := Run.upgrade_level(id)
+		if lvl >= Items.UPGRADE_MAX:
+			h._say("This blade can be honed no further.")
+			return
+		var cost := Items.upgrade_price(id, lvl)
+		if int(Run.data.gold) < cost:
+			h._say("Not enough gold to hone it.")
+			return
+		Run.data.gold -= cost
+		Run.data.upgrades[id] = lvl + 1
+		Run.save()
+		h._say("Honed. The runes burn brighter.")
+		h.world.refresh_hero()
+	elif Items.STARTING[tab] == "":
+		Run.data.equipped[tab] = ""
+		Run.save()
+		h._say("Removed.")
+		h.world.refresh_hero()
+
+
+func _compare(id: String) -> Array:
+	var out: Array = []
+	if Items.slot_of(id) in ["ranged", "spell"]:
+		return out
+	var now := Run.stats()
+	var then := Run.stats_with(id)
+	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["dodge_max", "DODGE", 1.0],
+			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0]]:
+		var diff: float = (float(then[row[0]]) - float(now[row[0]])) * float(row[2])
+		if absf(diff) >= 0.5:
+			out.append(["%s%d %s" % ["+" if diff > 0.0 else "", int(round(diff)), row[1]], diff > 0.0])
+	return out
+
+
+func draw(s: Vector2) -> void:
+	var screen := h.screen
+	var tab := h.tab
+	var sell_mode := h.sell_mode
+	var p := h._panel()
+	h._box(p)
+	h._text("THE SMITH" if screen == "shop" else "YOUR GEAR", p.position + Vector2(20, 56), 36, GOLD, false)
+	h._diamond(Vector2(p.end.x - 270, p.position.y + 44), 9.0, Color(1.0, 0.8, 0.3))
+	h._text("%d gold" % Run.data.gold, Vector2(p.end.x - 250, p.position.y + 52), 24, Color(1.0, 0.85, 0.4), false, 160.0)
+	h._close_button(h._close_rect())
+	if screen == "shop":
+		h._box(_sell_rect(), sell_mode)
+		h._text("SELLING" if sell_mode else "SELL GEAR", _sell_rect().get_center() + Vector2(0, 7), 17, Color.WHITE)
+	var tabs := _tabs()
+	for i in tabs.size():
+		var tr := _tab_rect(i)
+		h._box(tr, tabs[i] == tab)
+		h._text(SLOT_NAMES[tabs[i]], tr.get_center() + Vector2(0, 7), 18, Color.WHITE)
+		if tabs[i] != "supplies" and Run.data.equipped.get(tabs[i], "") != "":
+			h._diamond(Vector2(tr.end.x - 12, tr.position.y + 12), 5.0, GOLD)
+	var items := _items()
+	if items.is_empty():
+		h._text("Nothing here yet. The Smith sells these.", Vector2(p.position.x + 182 + (p.size.x - 200) * 0.5, p.position.y + 150), 20, Color(1, 1, 1, 0.6))
+	for i in items.size():
+		var r := _card_rect(i)
+		var id: String = items[i]
+		if id == "flask":
+			h._box(r)
+			h._text("Flask", r.position + Vector2(16, 34), 22, GOLD, false)
+			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130)
+			h._text("%d G" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
+			continue
+		var info := Items.info(id)
+		var owned: bool = Run.data.inventory.has(id)
+		var equipped: bool = Run.data.equipped.get(tab, "") == id
+		var lvl := Run.upgrade_level(id)
+		h._box(r, equipped)
+		h._text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, r.size.x - 150)
+		h._text(Items.describe(id), r.position + Vector2(16, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 140)
+		if not equipped:
+			var x := r.position.x + 16
+			for tok in _compare(id):
+				var tw := h._font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				if x + tw > r.end.x - 12:
+					break
+				h._text(tok[0], Vector2(x, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if tok[1] else Color(1.0, 0.45, 0.4), false)
+				x += tw + 14.0
+		if tab == "weapon" and owned and Run.mastery_level(id) > 0:
+			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - 64, r.position.y + 60), 13, Color(0.6, 0.9, 1.0))
+		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d G" % info.price)
+		if sell_mode and screen == "shop" and owned and not equipped:
+			status = "SELL %d" % int(int(info.price) * 0.4)
+		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
+		h._text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
+		if equipped and tab == "weapon" and screen == "shop" and lvl < Items.UPGRADE_MAX:
+			var cost := Items.upgrade_price(id, lvl)
+			h._text("HONE %d G" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
+
+	var foot := ""
+	var counts := Run.set_counts()
+	for set_id in counts:
+		foot += "%s set %d of 3: %s.   " % [Items.SETS[set_id].name, counts[set_id], Items.SETS[set_id].desc]
+	if h._note_age < 2.5:
+		foot = h._note
+	if foot != "":
+		h._text(foot, Vector2(p.position.x + 182 + (p.size.x - 200) * 0.5, p.end.y - 20), 17, Color(1, 1, 1, 0.9), true, p.size.x - 220)
+
+	var st := Run.stats()
+	var lx := 44.0
+	var ly := s.y - 190.0
+	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 196), Color(0, 0, 0, 0.5))
+	h._text("COMBAT %d" % Run.combat_level(), Vector2(lx, ly), 24, GOLD, false)
+	var rows := [["Health", "%d" % st.max_hp], ["Cut damage", "%.1f" % st.damage], ["Cuts a second", "%.1f" % (1.0 / float(st.slash_lock))],
+		["Shield", "%d" % st.shield_max], ["Dodge charges", "%d" % st.dodge_max]]
+	for i in rows.size():
+		h._text(rows[i][0], Vector2(lx, ly + 32 + i * 26.0), 17, Color(1, 1, 1, 0.75), false)
+		h._text(rows[i][1], Vector2(lx + 210, ly + 32 + i * 26.0), 17, Color.WHITE, false)

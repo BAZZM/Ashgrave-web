@@ -7,6 +7,9 @@ extends Node
 ##                   make_wild, per tier, kind and wild id), as one canonical text.
 ##   --pin=figures   PlaceholderVisual: for every figure the game configures (the hero in each piece of gear, each wild
 ##                   foe, each tower foe, each villager), its nodes by class, meshes, materials and a set of poses.
+##   --pin=hud       the land's and the tower's HUD (world_hud.gd) on a stand-in world: every screen drawn at two sizes
+##                   (and with and without thumb controls in Cinderlight) as a hash of its pixels, and what a tap on a
+##                   grid of points, the keys and the thumb stick do on each screen.
 ##   --pin=scene     the scene on screen (with `--golden=NAME`: a fixed place and time of day): nodes by class, and every
 ##                   drawn surface by mesh and by material, plus the draw calls of the frame.
 ##
@@ -17,6 +20,7 @@ extends Node
 ## The text is handed to the page (window.__pin) and the line "PIN done NAME" says it is there.
 
 const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
 const CONTENT_SCRIPTS := ["items", "craft", "land", "tiers", "story", "combat_tune", "quests", "run", "overworld_places", "placeholder_visual"]
 ## Tables that have moved out of a script's constants keep their place in the pin: name them here ("items": ["WEAPONS"])
 ## and they are read with script.get(NAME), so the text stays the same when a table becomes data loaded at run time.
@@ -88,6 +92,8 @@ func _process(_delta: float) -> void:
 	_done = true
 	if "content" in _modes:
 		_send("content", _j(_content(), ""), "{}")
+	if "hud" in _modes:
+		await _hud_pin()
 	if "figures" in _modes:
 		var f := _figures()
 		# The library's unload hook (mats.gd): with every figure gone (the parts a figure rebuilt go when the frame ends),
@@ -587,3 +593,548 @@ func _run_scene(sc: Node) -> void:
 			name = "scene-" + a.trim_prefix("--golden=")
 	_send(name, _j(look, ""), _j(cost, ""))
 	print("PIN finished")
+
+
+# ---------------------------------------------------------------- hud
+
+## The world the HUD is handed: what world_hud.gd reads of the land (Overworld) and the tower (World), fixed. Every call
+## the HUD makes into it is written down.
+class HudMover extends RefCounted:
+	var calls: Array
+	func _init(log: Array) -> void:
+		calls = log
+	func manual_unstuck() -> Dictionary:
+		calls.append("mover.manual_unstuck")
+		return {"msg": "Pinned: unstuck."}
+	func try_dash() -> void:
+		calls.append("mover.try_dash")
+	func dash_pips() -> float:
+		return 1.4
+	func dash_pip_max() -> int:
+		return 3
+	func dash_ready() -> bool:
+		return true
+	func dashing() -> bool:
+		return false
+	func try_jump() -> bool:
+		calls.append("mover.try_jump")
+		return true
+	func jump_ready() -> bool:
+		return true
+	func airborne() -> bool:
+		return false
+
+
+class HudTravel extends RefCounted:
+	var calls: Array
+	func _init(log: Array) -> void:
+		calls = log
+	func markers() -> Array:
+		return [{"id": "hearth", "label": "Hearthvale", "pos": Vector2(0, 20), "ok": false}, {"id": "shrine", "label": "The Shrine", "pos": Vector2(-120, 60), "ok": true},
+			{"id": "watch", "label": "The Watch", "pos": Vector2(140, -40), "ok": true}]
+	func request(id: String) -> String:
+		calls.append("travel.request " + id)
+		return "Pinned: no travel to %s." % id
+
+
+class HudWorld extends Node3D:
+	var calls: Array = []
+	var duel: Variant = null
+	var stick := Vector2.ZERO
+	var cam_yaw := 0.0
+	var look_cool := 0.0
+	var started := true
+	var is_land := true
+	var mover: HudMover
+	var travel: HudTravel
+	var gather_progress := -1.0
+	var gather_label := ""
+	var ents: Array = []
+	var hero_pos := Vector3(0, 0, 20)
+	var cam: Camera3D
+	var tier := 3
+	var rects: Array = [Rect2(-6, -6, 12, 12), Rect2(-3, 6, 6, 18), Rect2(-10, 24, 20, 14)]
+	var prompt_text := ""
+	func _init() -> void:
+		mover = HudMover.new(calls)
+		travel = HudTravel.new(calls)
+	func begin() -> void:
+		calls.append("begin")
+	func interact() -> void:
+		calls.append("interact")
+	func prompt() -> String:
+		return prompt_text
+	func place_name() -> String:
+		return "Hearthvale" if is_land else "The Ember Halls"
+	func refresh_hero() -> void:
+		calls.append("refresh_hero")
+	func pvp_answer(action: String) -> void:
+		calls.append("pvp_answer " + action)
+	func unstuck() -> void:
+		calls.append("unstuck")
+
+
+const HUD_SIZES := [Vector2i(1280, 720), Vector2i(960, 540)]
+## Screens drawn, by name (see _hud_case).
+const HUD_CASES := ["title", "explore", "explore-busy", "explore-sealed", "explore-gather", "explore-stick", "explore-tower", "explore-tower-busy",
+	"talk", "talk-choices", "bag", "bag-armour", "bag-ring", "bag-note", "shop", "shop-sell", "shop-supplies", "craft", "craft-more", "craft-other",
+	"store", "store-empty", "skills", "perks", "perks-note", "quests", "quests-next", "players-off", "players-joining", "players-on",
+	"players-alone", "map", "map-tower"]
+## Screens tapped on a grid of points.
+const HUD_TAPS := ["title", "explore", "explore-busy", "explore-tower", "talk", "talk-choices", "bag", "shop", "shop-sell", "shop-supplies", "craft",
+	"craft-more", "store", "skills", "perks", "quests", "players-on", "map", "map-tower"]
+const HUD_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_SHIFT, KEY_I, KEY_M, KEY_K, KEY_J, KEY_ESCAPE, KEY_A]
+const HUD_ALPHABET := "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+var _hud_base := {}
+var _hud_legend := {}
+
+
+func _hud_pin() -> void:
+	var keep := {"data": Run.data, "captions": Run.captions.duplicate(), "xp_log": Run.xp_log.duplicate(), "recent": Quests.recent.duplicate(),
+		"touch": Look._touch, "gpu": Run._gpu_line, "on": [Online.enabled, Online.connected, Online.relay, Online.my_name, Online.players]}
+	Online.set_process(false)
+	Run._gpu_line = "GPU textures: S3TC ETC2"
+	_hud_base = _hud_save()
+	var vp := SubViewport.new()
+	vp.own_world_3d = true
+	vp.transparent_bg = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var w := HudWorld.new()
+	w.cam = Camera3D.new()
+	vp.add_child(w.cam)
+	w.cam.position = w.hero_pos + Vector3(0, 6, 9)
+	w.cam.look_at(w.hero_pos + Vector3(0, 1, 0))
+	w.cam.current = true
+	var hud := WorldHud.new()
+	hud.world = w
+	hud.build = 23  # the pins were made on Build 23; the number on the title is not behaviour
+	vp.add_child(hud)
+	hud.set_process(false)
+	# Its own copy of the font with an empty glyph cache: the pixels of text depend on where each glyph sits in the
+	# cache, which otherwise depends on what the game drew before the pin (such as the build number on the title).
+	if hud._font is FontFile:
+		hud._font = hud._font.duplicate()
+		hud._font.clear_cache()
+	var look := {}
+	var touches: Array = [1, 0] if Look.on() else [1]
+	var shots := {}
+	for sz in HUD_SIZES:
+		vp.size = sz
+		hud.position = Vector2.ZERO
+		hud.size = Vector2(sz)
+		for t in touches:
+			for c in HUD_CASES:
+				_hud_case(hud, w, c, t)
+				shots["%dx%d %s %s" % [sz.x, sz.y, "touch" if t == 1 else "desk", c]] = await _hud_shot(vp, hud)
+	look["shots"] = shots
+	vp.size = HUD_SIZES[0]
+	hud.size = Vector2(HUD_SIZES[0])
+	look["helpers"] = _hud_helpers(hud, w)
+	look["taps"] = _hud_taps(hud, w)
+	look["keys"] = _hud_keys(hud, w)
+	look["thumbs"] = _hud_thumbs(hud, w)
+	look["live"] = await _hud_live(vp, hud, w)
+	look["tap_legend"] = _hud_legend.keys()
+	vp.queue_free()
+	w.free()
+	Run.data = keep.data
+	Run.captions = keep.captions
+	Run.xp_log = keep.xp_log
+	Quests.recent = keep.recent
+	Quests.touch()
+	Look._touch = keep.touch
+	Run._gpu_line = keep.gpu
+	Online.enabled = keep.on[0]
+	Online.connected = keep.on[1]
+	Online.relay = keep.on[2]
+	Online.my_name = keep.on[3]
+	Online.players = keep.on[4]
+	Online.set_process(true)
+	_send("hud", _j(look, ""), "{}")
+
+
+## A fixed save to draw: some gear of every slot, gold, materials, skills, a hunt, one quest done and one under way, one
+## piece of lore.
+func _hud_save() -> Dictionary:
+	Run.data = Run.defaults()
+	Run._migrate()
+	var d: Dictionary = Run.data
+	d.gold = 640
+	d.potions = 2
+	for slot in Items.SLOTS:
+		var ids: Array = Items.for_slot(slot)
+		for i in mini(2, ids.size()):
+			if not d.inventory.has(ids[i]):
+				d.inventory.append(ids[i])
+	var weapons: Array = Items.for_slot("weapon")
+	if weapons.size() > 1:
+		d.equipped["weapon"] = weapons[1]
+	d.upgrades[d.equipped["weapon"]] = 1
+	d.mastery[d.equipped["weapon"]] = 400
+	var n := 0
+	for m in Craft.MATS:
+		d.mats[m] = 3 + n % 7
+		n += 1
+	n = 0
+	for sk in Craft.SKILLS:
+		d.skills[sk] = Craft.xp_for(1 + (n * 7) % 23) + 15 * n
+		n += 1
+	d.skills["smithing"] = Craft.xp_for(16) + 40
+	d.tools = {"axe": 1, "pick": 2}
+	d.task = {"foe": Land.FOES.keys()[0], "have": 2, "need": 5}
+	var qs: Array = Quests.ids()
+	d.quests[qs[0]] = {"step": 0, "count": 0, "done": true}
+	d.quests[qs[1]] = {"step": 0, "count": 0, "done": false}
+	d.lore = ["relic1"]
+	d.unlocked = 3
+	d.slain = ["t1_guardian"]
+	d.relics = [1, 2.0]
+	d.pvp_w = 4
+	d.pvp_l = 2
+	return d.duplicate(true)
+
+
+func _hud_reset(hud: WorldHud, w: HudWorld) -> void:
+	Run.data = _hud_base.duplicate(true)
+	Run.captions.clear()
+	Run.xp_log.clear()
+	Quests.recent = [Quests.ids()[1]]
+	Quests.touch()
+	Online.enabled = true
+	Online.connected = false
+	Online.relay = "wss://relay.example:8081/mqtt"
+	Online.my_name = "Pinwright"
+	Online.players = {}
+	w.calls.clear()
+	w.duel = null
+	w.stick = Vector2.ZERO
+	w.cam_yaw = 0.0
+	w.look_cool = 0.0
+	w.started = true
+	w.is_land = true
+	w.gather_progress = -1.0
+	w.gather_label = ""
+	w.tier = 3
+	w.prompt_text = ""
+	w.ents = _hud_ents(w, true)
+	hud.screen = ""
+	hud.craft_skill = "smithing"
+	hud.page = 0
+	hud.tab = "weapon"
+	hud.sell_mode = false
+	hud._stick_touch = -1
+	hud._stick_origin = Vector2.ZERO
+	hud._look_touch = -1
+	hud._caption = ""
+	hud._caption_age = 0.0
+	hud._clock = 1.25
+	hud._note = ""
+	hud._note_age = 9.0
+	hud._pops = []
+	hud._talk = {}
+	hud._banner = ""
+	hud._banner_age = 9.0
+	hud._unstuck_wait = 0.0
+	hud._jr_page = 0
+
+
+func _hud_ents(w: HudWorld, land: bool) -> Array:
+	var h := w.hero_pos
+	if not land:
+		return [{"type": "foe", "kind": "guardian", "label": "The Warden", "id": "t3_guardian", "pos": h + Vector3(2, 0, -6)},
+			{"type": "foe", "kind": "elite", "label": "Ash Knight", "id": "e1", "pos": h + Vector3(-4, 0, -3)},
+			{"type": "foe", "kind": "lesser", "label": "Cinder Rat", "id": "l1", "pos": h + Vector3(3, 0, 2)},
+			{"type": "smith", "label": "Smith", "id": "smith", "pos": h + Vector3(-2, 0, 3)},
+			{"type": "chest", "label": "Chest", "id": "c1", "pos": h + Vector3(5, 0, -1)},
+			{"type": "relic", "label": "Relic", "id": "r1", "pos": h + Vector3(-6, 0, 1)},
+			{"type": "brazier", "label": "Brazier", "id": "b1", "pos": h + Vector3(1, 0, 5)},
+			{"type": "exit", "label": "Stairs", "id": "exit", "pos": h + Vector3(0, 0, -9)},
+			{"type": "entry", "label": "Door", "id": "entry", "pos": h + Vector3(0, 0, 8)}]
+	var npcs: Array = Quests.NPCS.keys()
+	var wilds: Array = Land.FOES.keys()
+	return [{"type": "npc", "label": "Old Maren", "id": npcs[0], "pos": h + Vector3(-3, 0, -4)},
+		{"type": "npc", "label": "Bram", "id": npcs[1], "pos": h + Vector3(4, 0, -2), "height": 2.4},
+		{"type": "smith", "label": "Smith", "id": "smith", "pos": h + Vector3(1, 0, -8)},
+		{"type": "foe", "kind": "wild", "wild": wilds[0], "label": "Wild one", "id": "w0", "pos": h + Vector3(-8, 0, -12)},
+		{"type": "foe", "kind": "wild", "wild": wilds[wilds.size() - 1], "label": "Wild two", "id": "w1", "pos": h + Vector3(9, 0, -14)},
+		{"type": "player", "label": "Other", "id": "p1", "pos": h + Vector3(2, 0, -18)},
+		{"type": "tree", "label": "Oak", "id": "t1", "pos": h + Vector3(-1, 0, -20)},
+		{"type": "npc", "label": "Behind", "id": npcs[2], "pos": h + Vector3(0, 0, 12)},
+		{"type": "npc", "label": "Far", "id": npcs[3], "pos": h + Vector3(0, 0, -40)}]
+
+
+func _hud_case(hud: WorldHud, w: HudWorld, c: String, t: int) -> void:
+	_hud_reset(hud, w)
+	Look._touch = t
+	match c:
+		"title":
+			w.started = false
+		"explore":
+			pass
+		"explore-busy", "explore-tower-busy":
+			if c == "explore-tower-busy":
+				w.is_land = false
+				w.ents = _hud_ents(w, false)
+			w.prompt_text = "TALK"
+			hud._pops = [{"text": "+40 Woodcutting XP", "age": 0.4}, {"text": "+12 Blade XP", "age": 0.1}, {"text": "waiting", "age": -0.2}]
+			hud._banner = "THE MEADOWS"
+			hud._banner_age = 1.0
+			hud._caption = "A long caption that wraps over more than one line of the screen, so the box has to grow to hold it all."
+			hud._caption_age = 0.2
+			Online.connected = true
+			Online.players = {"a": {"n": "Ash"}, "b": {"n": "Bee"}}
+		"explore-sealed":
+			w.prompt_text = "SEALED"
+		"explore-gather":
+			w.gather_progress = 0.45
+			w.gather_label = "CHOPPING"
+		"explore-stick":
+			hud._stick_touch = 2
+			hud._stick_origin = Vector2(200, hud.size.y - 150)
+			w.stick = Vector2(0.5, -0.3)
+			Online.enabled = false
+		"explore-tower":
+			w.is_land = false
+			w.ents = _hud_ents(w, false)
+			w.prompt_text = "OPEN"
+		"talk", "talk-choices":
+			hud.talk({"name": "Old Maren", "lines": ["The first line is short.", "The second line is a good deal longer and has to wrap when the choices stand beside it, which they do.",
+				"Last."], "choices": [["Show me your wares", "shop"], ["Duel me", "pvp:accept"], ["Farewell", "bye"]] if c == "talk-choices" else []})
+			if c == "talk-choices":
+				hud._talk.i = 2
+		"bag", "bag-armour", "bag-ring", "bag-note":
+			hud.open("bag")
+			hud.tab = {"bag": "weapon", "bag-armour": "armour", "bag-ring": "ring", "bag-note": "weapon"}[c]
+			if c == "bag-note":
+				hud._say("Equipped.")
+			if c == "bag-ring":
+				Run.data.inventory = Run.data.inventory.filter(func(id): return Items.slot_of(id) != "ring")
+				Run.data.equipped["ring"] = ""
+		"shop", "shop-sell", "shop-supplies":
+			hud.open("shop")
+			hud.sell_mode = c == "shop-sell"
+			if c == "shop-supplies":
+				hud.tab = "supplies"
+		"craft", "craft-more", "craft-other":
+			hud.open_craft("smithing" if c != "craft-other" else _hud_other_craft())
+			if c == "craft-more":
+				hud.page = 1
+		"store", "store-empty":
+			hud.open("store")
+			if c == "store-empty":
+				Run.data.mats = {}
+		"skills":
+			hud.open("skills")
+		"perks", "perks-note":
+			hud.open("perks")
+			if c == "perks-note":
+				hud._say("Learn a thing first.")
+		"quests", "quests-next":
+			hud.open("quests")
+			if c == "quests-next":
+				hud._jr_page = 1
+		"players-off", "players-joining", "players-on", "players-alone":
+			hud.open("players")
+			Online.enabled = c != "players-off"
+			Online.connected = c in ["players-on", "players-alone"]
+			if c == "players-on":
+				Online.players = {"a": {"n": "Ashwalker", "cl": 31, "w": 3, "l": 1, "x": -100.0, "z": 60.0}, "b": {"n": "A very long name indeed", "cl": 7, "tw": true},
+					"c": {"n": "Fighter", "cl": 12, "x": 140.0, "z": -40.0, "d": true}, "d": {}}
+		"map":
+			hud.open("map")
+		"map-tower":
+			w.is_land = false
+			w.ents = _hud_ents(w, false)
+			hud.open("map")
+
+
+## A crafting skill other than smithing that has recipes (the first in the table).
+func _hud_other_craft() -> String:
+	for sk in Craft.SKILLS:
+		if sk != "smithing" and not Craft.recipes_for(sk).is_empty():
+			return sk
+	return "smithing"
+
+
+func _hud_shot(vp: SubViewport, hud: WorldHud) -> String:
+	hud.queue_redraw()
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	var hc := HashingContext.new()
+	hc.start(HashingContext.HASH_MD5)
+	hc.update(img.get_data())
+	return "%dx%d %s" % [img.get_width(), img.get_height(), hc.finish().hex_encode()]
+
+
+## What the HUD did: its screen and the state of that screen, what the save gained or lost, and the calls into the world.
+## A stick put down where the tap was reads "@tap", so a tap grid's codes stay few.
+func _hud_outcome(hud: WorldHud, w: HudWorld, at := Vector2(-1, -1)) -> String:
+	var lines: Array = hud._talk.get("lines", [""])
+	var parts: PackedStringArray = [hud.screen, hud.tab, str(hud.page), "sell" if hud.sell_mode else "", hud.craft_skill, str(hud._jr_page),
+		hud._note if hud._note_age < 2.5 else "", str(hud._stick_touch), str(hud._look_touch), "@tap" if hud._stick_origin == at else _vec(hud._stick_origin), "cap" + _f(hud._caption_age),
+		str(hud._talk.get("i", "")), str(lines[0]).left(12), _vec(w.stick), _f(w.cam_yaw), _f(w.look_cool), _f(hud._unstuck_wait)]
+	if Run.data.hash() != _hud_base.hash():
+		for k in Run.data:
+			if str(Run.data[k]) != str(_hud_base.get(k)):
+				parts.append("%s=%s" % [k, str(Run.data[k]).left(160)])
+	parts.append(",".join(PackedStringArray(w.calls)))
+	parts.append(",".join(PackedStringArray(Run.captions)))
+	parts.append("online" if Online.enabled else "offline")
+	return "|".join(parts)
+
+
+func _hud_code(sig: String) -> String:
+	if not _hud_legend.has(sig):
+		_hud_legend[sig] = _hud_legend.size()
+	var i: int = _hud_legend[sig]
+	var n := HUD_ALPHABET.length()
+	return HUD_ALPHABET[i / n] + HUD_ALPHABET[i % n] if i < n * n else "##"
+
+
+## Each screen tapped at a grid of points 40 px apart, each tap on a fresh copy of the screen; two letters a tap, an
+## index into tap_legend. The buttons that reach outside the game are left out ("--"): RENAME and ONLINE (players) and
+## QUALITY (map).
+func _hud_taps(hud: WorldHud, w: HudWorld) -> Dictionary:
+	var out := {}
+	var s := hud.size
+	for c in HUD_TAPS:
+		var rows: PackedStringArray = []
+		for y in range(20, int(s.y), 40):
+			var row := ""
+			for x in range(20, int(s.x), 40):
+				if c.begins_with("players") and y < 110 and x > s.x - 500:
+					row += "--"
+					continue
+				if c.begins_with("map") and y < 125 and x > s.x - 510 and x < s.x - 260:
+					row += "--"
+					continue
+				_hud_case(hud, w, c, 1)
+				hud._press(0, Vector2(x, y))
+				row += _hud_code(_hud_outcome(hud, w, Vector2(x, y)))
+			rows.append(row)
+		out[c] = rows
+	return out
+
+
+func _hud_key(code: Key) -> InputEventKey:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.pressed = true
+	return e
+
+
+## Every key the HUD knows (and one it does not) on each screen it can be pressed on; a key while a duel runs; the
+## tower's Unstuck twice in a row.
+func _hud_keys(hud: WorldHud, w: HudWorld) -> Dictionary:
+	var out := {}
+	for c in ["title", "explore", "explore-tower", "bag", "map", "skills", "quests", "talk"]:
+		var row: Array = []
+		for k in HUD_KEYS:
+			_hud_case(hud, w, c, 0)
+			hud._input(_hud_key(k))
+			row.append(_hud_outcome(hud, w))
+		out[c] = row
+	_hud_case(hud, w, "explore", 0)
+	w.duel = w
+	hud._input(_hud_key(KEY_I))
+	out["in-duel"] = _hud_outcome(hud, w)
+	_hud_case(hud, w, "map-tower", 1)
+	var p := Rect2(50, 30, hud.size.x - 100, hud.size.y - 60)
+	var unstuck := Rect2(p.end.x - 190, p.position.y + 4, 170, 84).get_center()
+	hud._press(0, unstuck)
+	var first := _hud_outcome(hud, w)
+	hud.open("map")
+	hud._press(0, unstuck)
+	out["unstuck-twice"] = [first, _hud_outcome(hud, w)]
+	return out
+
+
+func _hud_touch(index: int, pressed: bool, pos: Vector2) -> InputEventScreenTouch:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.pressed = pressed
+	e.position = pos
+	return e
+
+
+func _hud_drag(index: int, pos: Vector2, rel: Vector2) -> InputEventScreenDrag:
+	var e := InputEventScreenDrag.new()
+	e.index = index
+	e.position = pos
+	e.relative = rel
+	return e
+
+
+## The thumb stick and the look drag (touch and drag events), in order on one screen.
+func _hud_thumbs(hud: WorldHud, w: HudWorld) -> Array:
+	_hud_case(hud, w, "explore", 1)
+	var out: Array = []
+	var evs: Array = [_hud_touch(0, true, Vector2(150, 560)), _hud_drag(0, Vector2(210, 520), Vector2(60, -40)), _hud_touch(1, true, Vector2(900, 300)),
+		_hud_drag(1, Vector2(930, 300), Vector2(30, 0)), _hud_drag(0, Vector2(400, 560), Vector2(190, 40)), _hud_touch(0, false, Vector2(400, 560)),
+		_hud_touch(1, false, Vector2(930, 300))]
+	for e in evs:
+		hud._input(e)
+		out.append(_hud_outcome(hud, w))
+	# A release while a duel runs still lets go of the stick.
+	hud._input(_hud_touch(0, true, Vector2(150, 560)))
+	w.duel = w
+	hud._input(_hud_touch(0, false, Vector2(150, 560)))
+	out.append(_hud_outcome(hud, w))
+	return out
+
+
+## What the robots read off the HUD (overworld_bot.gd, world_bot.gd).
+func _hud_helpers(hud: WorldHud, w: HudWorld) -> Dictionary:
+	_hud_case(hud, w, "talk-choices", 1)
+	var out := {}
+	out["buttons"] = hud._buttons()
+	out["tracker_lines"] = hud.tracker_lines()
+	out["journal_check"] = hud.journal_check()
+	out["journal_pages"] = hud.journal_pages()
+	out["rows_for"] = [hud.rows_for("A line of words that is long enough to wrap at least once in the box.", 22, 300.0), hud.rows_for("Short.", 22, 300.0)]
+	out["text_width"] = hud.text_width("ASHGRAVE", 30)
+	out["talk_width"] = [hud.talk_width(true), hud.talk_width(false)]
+	out["choice_center"] = [hud.choice_center(0), hud.choice_center(2)]
+	return out
+
+
+## The HUD as the game runs it (its own _process): a change made while a screen is open shows on the next frames
+## exactly as a fresh drawing of the same state does.
+func _hud_live(vp: SubViewport, hud: WorldHud, w: HudWorld) -> Dictionary:
+	var out := {}
+	for c in ["bag", "shop", "craft", "store", "skills", "perks", "quests", "bag-note"]:
+		_hud_case(hud, w, c, 1)
+		hud.set_process(true)
+		for i in 3:
+			await RenderingServer.frame_post_draw
+		match c:
+			"bag", "shop":
+				Run.data.gold = int(Run.data.gold) + 37
+				Run.data.potions = 3
+			"craft", "store":
+				Run.data.mats[Craft.MATS.keys()[0]] = 1
+			"skills", "perks":
+				Run.data.skills["smithing"] = int(Run.data.skills.get("smithing", 0)) + 5000
+				Run.data.perks[Craft.PERKS.keys()[0]] = true
+			"quests":
+				Run.data.quests[Quests.ids()[2]] = {"step": 0, "count": 0, "done": false}
+				Quests.touch()
+			"bag-note":
+				hud._note_age = 2.4
+		var waited := 0
+		while (hud._note_age < 2.6 or waited < 4) and waited < 600:
+			await RenderingServer.frame_post_draw
+			waited += 1
+		hud.set_process(false)
+		var live := vp.get_texture().get_image()
+		var hc := HashingContext.new()
+		hc.start(HashingContext.HASH_MD5)
+		hc.update(live.get_data())
+		var a := hc.finish().hex_encode()
+		hud._clock = 1.25
+		var b: String = (await _hud_shot(vp, hud)).get_slice(" ", 1)
+		out[c] = "same" if a == b else "differs"
+	return out

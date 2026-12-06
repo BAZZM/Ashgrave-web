@@ -1,5 +1,7 @@
 # Ashgrave: identity, fidelity and code-health programme
 
+> **6 Dec 2026: the game is now called BONSAI BADMEN 44** (owner's decision, `docs/DECISIONS.md`). "Ashgrave" below means the same game; the repository name and the site address stay as they are for now.
+
 The owner's brief of 2 Dec 2026, saved as given. Where it conflicts with
 `docs/ORCHESTRATION_2.md`, this file wins; the conflicts are listed in
 `docs/DECISIONS.md` under 2 Dec 2026.

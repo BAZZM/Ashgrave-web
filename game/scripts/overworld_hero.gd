@@ -435,11 +435,7 @@ func _move_hero(delta: float) -> void:
 	_refresh_stats(delta)
 	var keys := Vector2.ZERO
 	if not scripted:
-		keys = ow.stick
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): keys.y -= 1.0
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): keys.y += 1.0
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): keys.x -= 1.0
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): keys.x += 1.0
+		keys = WorldHud.move_keys(ow.stick)
 	_f_moved = 0.0
 	_f_want = 0.0
 	var n := clampi(ceili(delta / (1.0 / 60.0 if scripted else MAX_STEP)), 1, 120)

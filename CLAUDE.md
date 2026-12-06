@@ -1,5 +1,7 @@
 # Ashgrave
 
+> **6 Dec 2026: the game is now called BONSAI BADMEN 44** (owner's decision, `docs/DECISIONS.md`). "Ashgrave" below means the same game; the repository name and the site address stay as they are for now.
+
 A Godot 4.5.2 web game. This repo is both the source and the published site:
 the built files sit at the repo root, so whatever is on `main` is what players
 load (the `.nojekyll` file and root layout point to GitHub Pages from `main`;

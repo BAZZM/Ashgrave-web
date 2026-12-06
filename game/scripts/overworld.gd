@@ -187,12 +187,7 @@ func _ready() -> void:
 	sfx = Sfx.new()
 	add_child(sfx)
 
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	hud = WorldHud.new()
-	hud.world = self
-	layer.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud = WorldHud.attach(self)
 	places._spawn_walkers()
 	sky._build_rain()
 	Look.fx(self)  # debug art-direction looks (--look=)
@@ -514,16 +509,11 @@ func duel_done(won: bool, d: Duel) -> void:
 
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func hero_follow_quality() -> void:
-	if Run.quality_rev == _hero_rev:
-		return
-	_hero_rev = Run.quality_rev
-	if not Run.quality_allows("models"):
-		FighterVisual.release_rig()
+	_hero_rev = FighterVisual.follow_quality(_hero_rev)
 
 
 func refresh_hero() -> void:
-	hero.configure(FighterVisual.hero_cfg())
-	hero.flash(Color(1.0, 0.85, 0.5))
+	FighterVisual.redress(hero)
 
 
 static func build_map() -> ImageTexture:

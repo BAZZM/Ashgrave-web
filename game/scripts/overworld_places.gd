@@ -65,19 +65,14 @@ func _spawn_walkers() -> void:
 			"height": 2.2, "node": wv, "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
 
 
+## A house is four instances of the chunk's batches (lane O1: ow.terrain._inst), placed as the parts of one turned node were.
 func _add_house(chunk: Dictionary, h: Vector2) -> void:
-	var n := Node3D.new()
-	n.position = Vector3(h.x, Land.height(h.x, h.y), h.y)
-	n.rotation.y = atan2(Land.VILLAGE.x - h.x, Land.VILLAGE.y - h.y)
-	chunk.root.add_child(n)
-	Kit._part(n, Kit.mesh("house"), Vector3(0, 1.6, 0), Kit.mat("plaster", Color(0.62, 0.56, 0.45)))
-	Kit._part(n, Kit.mesh("roof"), Vector3(0, 3.2, 0), Kit.mat("thatch", Color(0.4, 0.22, 0.14)), Vector3(0, 45, 0), Vector3(1.0, 1.0, 0.86))
-	var door := BoxMesh.new()
-	door.size = Vector3(1.1, 2.0, 0.1)
-	Kit._part(n, door, Vector3(0, 1.0, 3.02), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
-	var win := BoxMesh.new()
-	win.size = Vector3(0.9, 0.8, 0.1)
-	Kit._part(n, win, Vector3(2.2, 1.8, 3.02), Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0))
+	var t: Node = ow.terrain
+	var at := Transform3D(Basis(Vector3.UP, atan2(Land.VILLAGE.x - h.x, Land.VILLAGE.y - h.y)), Vector3(h.x, Land.height(h.x, h.y), h.y))
+	t._inst(Kit.mesh("house"), Kit.mat("plaster", Color(0.62, 0.56, 0.45)), t.part_xf(at, Vector3(0, 1.6, 0)))
+	t._inst(Kit.mesh("roof"), Kit.mat("thatch", Color(0.4, 0.22, 0.14)), t.part_xf(at, Vector3(0, 3.2, 0), Vector3(0, 45, 0), Vector3(1.0, 1.0, 0.86)))
+	t._inst(Kit.mesh("door"), Kit.mat("wood", Color(0.34, 0.22, 0.12)), t.part_xf(at, Vector3(0, 1.0, 3.02)))
+	t._inst(Kit.mesh("window"), Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), t.part_xf(at, Vector3(2.2, 1.8, 3.02)))
 	chunk.obstacles.append(Vector3(h.x, h.y, 4.4))
 
 
@@ -139,7 +134,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		"stones":
 			e.height = 1.5
 			for i in 5:
-				Kit._part(n, Kit.mesh("rock"), Vector3(4.0 + i * 3.4, Land.WATER_Y - 0.35 - pos.y, sin(i * 1.7) * 0.8), stone, Vector3.ZERO, Vector3(0.9, 0.5, 0.9))
+				ow.terrain._inst(Kit.mesh("rock"), stone, ow.terrain.part_xf(n.transform, Vector3(4.0 + i * 3.4, Land.WATER_Y - 0.35 - pos.y, sin(i * 1.7) * 0.8), Vector3.ZERO, Vector3(0.9, 0.5, 0.9)))
 
 			var far := Vector3(Land.river_x(Land.STONES_Z) + 9.0, 0, Land.STONES_Z)
 			far.y = Land.walk_height(far.x, far.z)
@@ -164,7 +159,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 				"circle":
 					for i in 9:
 						var a := TAU * i / 9.0
-						Kit._part(n, Kit.mesh("rock"), Vector3(cos(a) * 5.0, 0, sin(a) * 5.0), stone, Vector3(0, rad_to_deg(a), 0), Vector3(0.7, 2.6 + (i % 3) * 0.5, 0.5))
+						ow.terrain._inst(Kit.mesh("rock"), stone, ow.terrain.part_xf(n.transform, Vector3(cos(a) * 5.0, 0, sin(a) * 5.0), Vector3(0, rad_to_deg(a), 0), Vector3(0.7, 2.6 + (i % 3) * 0.5, 0.5)))
 				"watch":
 					var tw := BoxMesh.new()
 					tw.size = Vector3(4.0, 7.0, 4.0)

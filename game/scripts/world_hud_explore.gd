@@ -1,0 +1,254 @@
+extends RefCounted
+
+## The HUD's title and its screen while exploring (world_hud.gd): labels over figures, the place and the purse, the
+## buttons, the thumb stick, the action prompt, gathering, xp pops, the banner, the quest tracker, the caption and the
+## dash. Drawn every frame: the labels follow the camera and the prompt breathes.
+
+const Look := preload("res://scripts/look.gd")
+const LookUi := preload("res://scripts/look_ui.gd")
+const GOLD := Color(1.0, 0.84, 0.55)
+const KIND_COLORS := {"guardian": Color(1.0, 0.35, 0.25), "elite": Color(1.0, 0.65, 0.25), "lesser": Color(0.95, 0.9, 0.8)}
+const KEYS := {"bag": "I", "map": "M", "skills": "K", "quests": "J"}
+
+var h: WorldHud
+## Cached layout (rebuilt when the state it comes from changes, never per frame).
+var _trk: Array = []
+var _trk_rev := -1
+var _mk := {}
+var _mk_rev := -1
+
+
+func _init(hud: WorldHud) -> void:
+	h = hud
+
+
+## A tap while exploring (no screen open).
+func press(index: int, pos: Vector2) -> void:
+	var world := h.world
+	var size := h.size
+	if world.is_land and h._buttons().dash.has_point(pos):
+		world.mover.try_dash()
+		return
+	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos):
+		world.mover.try_jump()
+		return
+	if h._caption != "" and pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3:
+		h._caption_age = 99.0
+		return
+	# Mouse and keyboard: the prompt at the foot of the screen ("E TALK") is a button too (under a caption, the first press clears the caption).
+	if not Look.touch() and world.gather_progress < 0.0 and world.prompt() != "" and LookUi.prompt_rect(size, h._font, world.prompt()).grow(12.0).has_point(pos):
+		world.interact()
+		return
+	var b := h._buttons()
+	if b.skills.has_point(pos):
+		h.open("skills")
+	elif world.is_land and b.quests.has_point(pos):
+		h.open("quests")
+	elif world.is_land and b.online.has_point(pos):
+		h.open("players")
+	elif b.bag.has_point(pos):
+		h.open("bag")
+	elif b.map.has_point(pos):
+		h.open("map")
+	elif world.prompt() != "" and b.act.has_point(pos):
+		world.interact()
+	elif pos.x < size.x * 0.45 and h._stick_touch == -1:
+		h._stick_touch = index
+		h._stick_origin = pos
+	elif h._look_touch == -1:
+		h._look_touch = index
+
+
+func draw_title(s: Vector2) -> void:
+	if Look.cinder():
+		var dd: Dictionary = Run.data
+		var stats := "Bloodline %d     Combat %d     Total level %d" % [dd.bloodline, Run.combat_level(), Run.total_level()]
+		if int(dd.loop) > 0:
+			stats += "     Ascension %d" % dd.loop
+		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % h.build)
+		return
+	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
+	h._text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
+	h.draw_line(Vector2(s.x * 0.5 - 260, s.y * 0.4), Vector2(s.x * 0.5 + 260, s.y * 0.4), Color(GOLD.r, GOLD.g, GOLD.b, 0.6), 2.0)
+	h._diamond(Vector2(s.x * 0.5, s.y * 0.4), 8.0, GOLD)
+	var d: Dictionary = Run.data
+	var line := "Bloodline %d     Combat %d     Total level %d" % [d.bloodline, Run.combat_level(), Run.total_level()]
+	if int(d.loop) > 0:
+		line += "     Ascension %d" % d.loop
+	h._text(line, Vector2(s.x * 0.5, s.y * 0.48), 24, Color(1, 1, 1, 0.8))
+	h._text("TAP TO BEGIN", Vector2(s.x * 0.5, s.y * 0.74), 36, Color(1, 1, 1, 0.55 + 0.45 * sin(h._clock * 3.0)))
+	h._text("Build %d" % h.build, Vector2(s.x - 110, s.y - 30), 18, Color(1, 1, 1, 0.6))
+
+
+func draw(s: Vector2) -> void:
+	var world := h.world
+	var reach := 22.0 if world.is_land else 11.0
+	for e in world.ents:
+		var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
+		var d: float = (e.pos as Vector3).distance_to(world.hero_pos)
+		if d > reach or world.cam.is_position_behind(wp):
+			continue
+		var col := Color(1, 1, 1, 0.8)
+		if e.type == "player":
+			col = Color(0.55, 0.9, 1.0)
+		if e.type == "foe":
+			col = KIND_COLORS.get(e.kind, Color(0.95, 0.9, 0.8))
+			if e.kind == "wild":
+				var gap: int = int(Land.FOES[e.wild].level) - Run.combat_level()
+				col = Color(1.0, 0.35, 0.3) if gap > 8 else (Color(1.0, 0.85, 0.4) if gap > -4 else Color(0.5, 1.0, 0.55))
+		col.a = clampf((reach - d) / 4.0, 0.0, 1.0)
+		h._text(e.label, world.cam.unproject_position(wp), 20, col)
+		if e.type in ["npc", "smith"] and _marked(e.id):
+			h._text("!", world.cam.unproject_position(wp) + Vector2(0, -26), 38, Color(1.0, 0.85, 0.3, col.a))
+
+	h._text(world.place_name(), Vector2(56, 52), 30, GOLD, false)
+	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
+	if not world.is_land:
+		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()]
+	h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
+	h._diamond(Vector2(68, 106), 9.0, Color(1.0, 0.8, 0.3))
+	h._text("%d gold     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
+
+	var b := h._buttons()
+	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
+		h._box(b[key])
+		h._text(key.to_upper(), (b[key] as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
+		if not Look.touch():
+			h._text(KEYS[key], Vector2((b[key] as Rect2).end.x - 12, (b[key] as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
+	if world.is_land:
+		h._box(b.online, Online.connected and Online.count() > 0)
+		var net := "OFFLINE"
+		if Online.enabled:
+			net = "ONLINE %d" % (Online.count() + 1) if Online.connected else "JOINING"
+		h._text(net, (b.online as Rect2).get_center() + Vector2(0, 8), 20, Color(0.6, 0.95, 1.0) if Online.connected else Color(1, 1, 1, 0.6))
+
+	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
+	var alpha := 0.75 if h._stick_touch != -1 else 0.3
+	if Look.touch():
+		h.draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
+		h.draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
+
+	var prompt: String = world.prompt()
+	if not Look.touch():
+		# Mouse and keyboard: no thumb buttons; the key and the word, low and centred.
+		if world.gather_progress >= 0.0:
+			LookUi.gather(h, s, h._font, world.gather_label, world.gather_progress)
+		elif prompt != "":
+			LookUi.prompt(h, s, h._font, prompt, prompt == "SEALED", h._clock)
+	elif prompt != "":
+		var c: Vector2 = (b.act as Rect2).get_center()
+		var sealed: bool = prompt == "SEALED"
+		var tint := Color(1.0, 0.3, 0.25) if sealed else GOLD
+		h.draw_circle(c, 85.0, Color(0, 0, 0, 0.4))
+		h.draw_circle(c, 85.0, Color(tint.r, tint.g, tint.b, 0.2 + 0.1 * sin(h._clock * 5.0)))
+		h.draw_arc(c, 85.0, 0, TAU, 48, tint, 4.0, true)
+		h._text(prompt, c + Vector2(0, 10), 28, Color.WHITE)
+
+	if world.gather_progress >= 0.0 and Look.touch():
+		var gc: Vector2 = (b.act as Rect2).get_center()
+		h.draw_circle(gc, 85.0, Color(0, 0, 0, 0.4))
+		h.draw_arc(gc, 85.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(world.gather_progress, 0.0, 1.0), 48, GOLD, 8.0, true)
+		h._text(world.gather_label, gc + Vector2(0, 10), 26, Color.WHITE)
+	for i in h._pops.size():
+		var pp: Dictionary = h._pops[i]
+		if pp.age < 0.0:
+			continue
+		h._text(pp.text, Vector2(s.x * 0.5, s.y * 0.4 - pp.age * 70.0), 26, Color(0.6, 1.0, 0.65, clampf(1.6 - pp.age, 0.0, 1.0)))
+	if h._banner_age < 3.0 and h._banner != "":
+		var ba := clampf(minf(h._banner_age * 2.0, 3.0 - h._banner_age), 0.0, 1.0)
+		h._text(h._banner, Vector2(s.x * 0.5, s.y * 0.24), 60, Color(GOLD.r, GOLD.g, GOLD.b, ba))
+	if _trk_rev != Quests.rev:
+		_trk_rev = Quests.rev
+		_trk = h.tracker_lines()
+	var qy := 166.0 if world.is_land and not Run.data.task.is_empty() else 140.0
+	for line in _trk:
+		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, 520.0)
+		qy += 22.0
+	if world.is_land and not Run.data.task.is_empty():
+		var tk: Dictionary = Run.data.task
+		h._text("Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need], Vector2(58, 140), 17, Color(1, 1, 1, 0.75), false)
+
+	if h._caption != "":
+		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
+		var cap := _caption_place(s, b)
+		h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width)
+	if world.is_land:
+		_draw_dash(b.dash)
+
+
+## The names over villagers near the hero, behind an open conversation.
+func draw_near_names() -> void:
+	var world := h.world
+	for e in world.ents:
+		if e.type in ["npc", "smith"] and (e.pos as Vector3).distance_to(world.hero_pos) < 6.0:
+			var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
+			if not world.cam.is_position_behind(wp):
+				h._text(e.label, world.cam.unproject_position(wp), 20, Color(1, 1, 1, 0.8))
+
+
+## Whether an NPC carries the "!" (cached; rebuilt when quest state changes).
+func _marked(npc: String) -> bool:
+	if _mk_rev != Quests.rev:
+		_mk_rev = Quests.rev
+		_mk.clear()
+	if not _mk.has(npc):
+		_mk[npc] = Quests.marker(npc) != ""
+	return _mk[npc]
+
+
+## Where the caption goes: the bottom centre, but never over the DASH button (land). It takes the
+## space between the stick and DASH if that is wide enough, else it sits above DASH and its pips.
+func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
+	var width := minf(s.x * 0.56, 760.0)
+	var pos := Vector2(s.x * 0.5, s.y * 0.84)
+	if not h.world.is_land:
+		return {"pos": pos, "width": width}
+	var dash: Rect2 = b.dash
+	var left := 270.0
+	var right := dash.position.x - 16.0
+	if absf(pos.x - dash.get_center().x) - width * 0.5 - 24.0 >= dash.size.x * 0.5:
+		return {"pos": pos, "width": width}
+	if right - left >= 360.0:
+		return {"pos": Vector2((left + right) * 0.5 + 12.0, pos.y), "width": minf(width, right - left - 48.0)}
+	return {"pos": Vector2(pos.x, dash.position.y - 70.0), "width": width}
+
+
+## The dash button and its pips (one diamond per pip, the next one filling as it recharges).
+func _draw_dash(r: Rect2) -> void:
+	var mover: Variant = h.world.mover
+	if not Look.touch():
+		# Mouse and keyboard: the dash pips and the key, bottom left, no button.
+		var px: float = mover.dash_pips()
+		var n: int = int(mover.dash_pip_max())
+		for i in n:
+			var pc := Vector2(52.0 + i * 22.0, h.size.y - 44.0)
+			h._diamond(pc, 7.0, Color(0.25, 0.22, 0.2, 0.8))
+			var fl := clampf(px - i, 0.0, 1.0)
+			if fl > 0.0:
+				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
+		h._text("SHIFT  dash     SPACE  jump (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
+		return
+	_draw_jump(h._buttons().jump)
+	var can: bool = mover.dash_ready()
+	h._box(r, mover.dashing())
+	if not can and not mover.dashing():
+		h.draw_rect(r, Color(0, 0, 0, 0.45))
+	h._text("DASH", r.get_center() + Vector2(0, 8), 22, Color(1, 1, 1, 1.0 if can else 0.5))
+	var pips: float = mover.dash_pips()
+	var pmax: int = int(mover.dash_pip_max())
+	for i in pmax:
+		var c := Vector2(r.get_center().x + (i - (pmax - 1) * 0.5) * 22.0, r.position.y - 16.0)
+		h._diamond(c, 7.0, Color(0.25, 0.22, 0.2, 0.8))
+		var fill := clampf(pips - i, 0.0, 1.0)
+		if fill > 0.0:
+			h._diamond(c, 7.0 * (0.4 + 0.6 * fill), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fill))
+
+
+## The jump button (touch), above DASH. Lit in the air; dim while a jump cannot start.
+func _draw_jump(r: Rect2) -> void:
+	var mover: Variant = h.world.mover
+	var can: bool = mover.jump_ready()
+	h._box(r, mover.airborne())
+	if not can and not mover.airborne():
+		h.draw_rect(r, Color(0, 0, 0, 0.45))
+	h._text("JUMP", r.get_center() + Vector2(0, 8), 22, Color(1, 1, 1, 1.0 if can else 0.5))

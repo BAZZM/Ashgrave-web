@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":127,"material_objects":21,"mesh_objects":62,"nodes":164,"objects_drawn":127,"primitives":111102},
+{"cost": {"draw_calls":121,"material_objects":21,"mesh_objects":56,"nodes":158,"objects_drawn":121,"primitives":112002},
 "look": {
  "legend": {
   "03fafba9": "BoxMesh{size=Vector3(6.0, 0.5, 4.0)}",
@@ -78,7 +78,7 @@
   "255b1851": 11,
   "345f89ba": 1,
   "41f8790c": 2,
-  "742d5877": 23,
+  "742d5877": 15,
   "75e6a884": 4,
   "8be2457e": 1,
   "93859f25": 1,
@@ -89,12 +89,11 @@
   "f29df7ed": 1,
   "fd17610e": 1,
   "p none": 1,
-  "x 742d5877": 1
+  "x 742d5877": 3
  },
  "meshes": {
   "03fafba9": 2,
   "05bd9188": 1,
-  "0d3741ec": 8,
   "11db06b3": 1,
   "17bc2c51": 2,
   "1ac51f60": 1,
@@ -138,9 +137,10 @@
   "f2319cd6": 1,
   "f335ac1c": 2,
   "p b701f6cf": 1,
-  "x 0d2a23f0": 1
+  "x 0d2a23f0": 1,
+  "x 0d3741ec": 2
  },
- "multimesh_instances": 44,
+ "multimesh_instances": 52,
  "nodes": {
   "AnimationPlayer": 5,
   "AudioStreamPlayer": 13,
@@ -151,14 +151,14 @@
   "ColorRect": 1,
   "Control": 1,
   "DirectionalLight3D": 1,
-  "MeshInstance3D": 78,
-  "MultiMeshInstance3D": 1,
+  "MeshInstance3D": 70,
+  "MultiMeshInstance3D": 3,
   "Node": 1,
   "Node3D": 25,
   "OmniLight3D": 11,
   "Skeleton3D": 5,
   "WorldEnvironment": 1
  },
- "surfaces": 74
+ "surfaces": 68
 }
 }

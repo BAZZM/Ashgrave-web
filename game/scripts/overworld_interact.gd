@@ -60,8 +60,7 @@ func _check_surroundings(delta: float) -> void:
 			if e.depleted and Run.respawn_due(e.id):
 				e.depleted = false
 				e.charges = int(Land.NODES[e.node_id].charges)
-				(e.full as Node3D).visible = true
-				(e.empty as Node3D).visible = false
+				ow.terrain.show_node(e, true)
 			if not e.depleted and d < best:
 				best = d
 				ow.near = e
@@ -214,8 +213,7 @@ func _tick_gather(delta: float) -> void:
 	if e.charges <= 0:
 		e.depleted = true
 		Run.set_respawn(e.id, 45000 if def.skill == "foraging" else 60000)
-		(e.full as Node3D).visible = false
-		(e.empty as Node3D).visible = true
+		ow.terrain.show_node(e, false)
 		ow._gather = {}
 		ow.gather_progress = -1.0
 		ow.hero.play(&"idle")
