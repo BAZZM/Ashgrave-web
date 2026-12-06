@@ -356,6 +356,11 @@ func _main() -> void:
 		print("SOAK done survey")
 		get_tree().quit()
 		return
+	if "--soak=regions" in OS.get_cmdline_user_args():
+		await _regions()
+		print("SOAK done regions")
+		get_tree().quit()
+		return
 	_land().begin()
 	print("SOAK start biomes=%s" % [_waypoints().size()])
 	# --soak-cycles=N plays more cycles than the minimum (longer soaks resolve slower growth).
@@ -862,6 +867,124 @@ func _survey() -> void:
 		await _wait(6.0)
 		if _in_duel():
 			await _survey_line("duel-pack")
+
+
+## Region round trips (debug, --soak=regions; tools/check.js `budget-regions`): Hearthvale, then ROUNDS times the Old Ruins,
+## the Ashlands, Greywood and back to Hearthvale, one "REGIONS stop=..." line of readings() at each; then the tower (tier 1)
+## and back to Hearthvale and the Ruins. The same memory must come back on each return, and (with the registry) a region's
+## assets must be gone once the hero has left it (docs/PERF_BUDGET.md, "Per-region loading").
+const ROUNDS := 4
+
+
+var _spot := {}
+
+
+## Up to 12 candidate spots per biome, on land and off the road; Hearthvale's is the start.
+func _region_spots() -> Dictionary:
+	var spots := {"village": [Land.START]}
+	var z := Land.Z_MIN + 20.0
+	while z < Land.Z_MAX - 20.0:
+		var x := -Land.X_MAX + 20.0
+		while x < Land.X_MAX - 20.0:
+			var b := Land.biome(x, z)
+			if b != "village" and not Land.is_water(x, z) and Land.road_dist(x, z) > 6.0:
+				if not spots.has(b):
+					spots[b] = []
+				if (spots[b] as Array).size() < 12:
+					spots[b].append(Vector3(x, 0, z))
+			x += 37.0
+		z += 37.0
+	return spots
+
+
+## Stand in biome `b` for 6 game seconds and print one line. The first time, the first candidate with no foe within 24 m
+## is chosen and kept for every round (a duel would add its own memory to the reading); a foe that still catches the hero
+## is fought, and the stop is tried again.
+func _region_stop(b: String, round: int, spots: Dictionary) -> bool:
+	for attempt in 4:
+		doing = "regions %s %d" % [b, round]
+		var ow := _land()
+		if ow == null:
+			await _until(func(): return _land() != null and not _in_duel(), 120.0)
+			ow = _land()
+			if ow == null:
+				return false
+		if not _spot.has(b):
+			for p in spots[b]:
+				_put(ow, p)
+				ow._collect_ents()
+				var e := _foe_near(ow, ow.hero_pos)
+				_spot[b] = p
+				if e.is_empty() or (e.pos as Vector3).distance_to(ow.hero_pos) > 24.0:
+					break
+		_put(ow, _spot[b])
+		await _wait(6.0)
+		if _in_duel():
+			await _finish_duel()
+			await _until(func(): return _land() != null and not _in_duel(), 120.0)
+			continue
+		await _frames(3)
+		var hp := _land().hero_pos
+		print("REGIONS stop=%s round=%d biome=%s %s%s" % [b, round, Land.biome(hp.x, hp.z), readings(), _region_held()])
+		return true
+	print("REGIONS skip stop=%s round=%d (caught)" % [b, round])
+	return false
+
+
+## What the per-region registry holds, by region (" held=land:9,ruins:2 users=..."), when the build has one.
+func _region_held() -> String:
+	if "--soak-detail" in OS.get_cmdline_user_args():
+		# Debug: what the static caches hold, and the renderer's textures by kind.
+		var rv: Script = load("res://scripts/rig_visual.gd")
+		var tk: Script = load("res://scripts/tex_kit.gd")
+		var by := {}
+		for k in Mats._mats:
+			var p := str(k).get_slice("|", 0)
+			by[p] = int(by.get(p, 0)) + 1
+		print("REGIONDETAIL own=%d merged=%d bare=%d mats=%s shaders=%d kit=%d meshkit=%d tex=%s rtex=%d rbuf=%d" % [(rv.get("_own") as Dictionary).size(),
+			(rv.get("_merged_cache") as Dictionary).size(), (rv.get("_bare_of") as Dictionary).size(), str(by).replace(" ", ""), Mats._shaders.size(),
+			Kit._meshes.size(), MeshKit._cache.size(), str(tk.get("loaded")).replace(" ", ""), _mon(Performance.RENDER_TEXTURE_MEM_USED) / 1024,
+			_mon(Performance.RENDER_BUFFER_MEM_USED) / 1024])
+	if not ResourceLoader.exists("res://scripts/regions.gd"):
+		return ""
+	var r: Script = load("res://scripts/regions.gd")
+	return " held=%s users=%d assets=%d" % [r.call("summary"), r.call("user_count"), r.call("asset_count")]
+
+
+func _regions() -> void:
+	_land().begin()
+	var spots := _region_spots()
+	for b in ["village", "ruins", "ashlands", "forest"]:
+		if not spots.has(b):
+			_fail("no spot for " + b)
+			return
+	await _region_stop("village", 0, spots)
+	for r in range(1, ROUNDS + 1):
+		for b in ["ruins", "ashlands", "forest", "village"]:
+			await _region_stop(b, r, spots)
+	# Into the tower by its gate (tier 1), then out again to the land.
+	var ow := _land()
+	_put(ow, Vector3(Land.TOWER_GATE.x, 0, Land.TOWER_GATE.y + 3.0))
+	ow._collect_ents()
+	for t0 in ow.ents:
+		if t0.type == "tower":
+			ow.near = t0
+	ow.interaction.interact()
+	if not await _until(func(): return _tower() != null, 120.0):
+		_fail("tower did not load")
+		return
+	await _wait(4.0)
+	await _frames(3)
+	print("REGIONS stop=tower round=%d biome=- %s%s" % [ROUNDS + 1, readings(), _region_held()])
+	_tower()._leaving = true
+	Run.data.in_tower = false
+	Run.save()
+	get_tree().change_scene_to_file.call_deferred("res://scenes/overworld.tscn")
+	if not await _until(func(): return _land() != null, 120.0):
+		_fail("land did not load after the tower")
+		return
+	for b in ["village", "ruins", "village"]:
+		await _region_stop(b, ROUNDS + 1, spots)
 
 
 func _survey_line(name: String) -> void:

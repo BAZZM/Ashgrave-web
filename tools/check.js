@@ -1160,6 +1160,83 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
   return { ok, notes };
 }, true);
 
+// Region round trips (docs/PERF_BUDGET.md, "Per-region loading"; soak_bot.gd `--soak=regions`), at 817x645 Full: Hearthvale,
+// then four rounds of the Old Ruins, the Ashlands, Greywood and Hearthvale, then the tower and back (spots with no foe near,
+// so no duel adds its own memory). No leak: at every stop, each round after the second (the first with every region seen)
+// reads no more than the second round there plus REGION_TOL (malloc in use MB, video MB). With the registry (game/scripts/
+// regions.gd, `held=` region:users): back home, each return to Hearthvale reads no more than the first Hearthvale reading
+// plus REGION_HOME (what the far regions loaded is gone again); in Hearthvale no user of the far regions, in the tower no
+// user of the land, and the same users at a stop on every round.
+const REGION_TOL = [1.0, 0.25];
+const REGION_HOME = [1.5, 0.25];
+const REGION_FAR = ['ruins', 'ashlands', 'forest'];
+
+function regionRows(lines) {
+  const rows = [];
+  for (const l of lines) {
+    if (!l.startsWith('REGIONS stop=')) continue;
+    const kv = {};
+    for (const part of l.slice(8).split(' ')) {
+      const e = part.indexOf('=');
+      if (e > 0) kv[part.slice(0, e)] = isNaN(Number(part.slice(e + 1))) ? part.slice(e + 1) : Number(part.slice(e + 1));
+    }
+    kv.heldMap = {};
+    if (typeof kv.held === 'string') for (const p of kv.held.split(',')) { const [k, n] = p.split(':'); if (k) kv.heldMap[k] = Number(n); }
+    rows.push(kv);
+  }
+  return rows;
+}
+
+scenario('budget-regions', 'region round trips: memory returns to the same level on coming back to a region (four rounds of Ruins, Ashlands, Greywood, Hearthvale, then the tower and back), and the region registry holds only what the hero is near', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const M = 1048576;
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('regions', { width: 817, height: 645, dpr: 1, audio: true });
+  c.quality = 'full';
+  c.stopRe = /^SOAK (done|fail)/;
+  await c.start(ctx.base, ['--soak=regions'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), 1500);
+  notes.push(...errorNotes([c]));
+  if (r !== 'ok' || c.find(/^SOAK fail/)) { ok = false; notes.push(`FAIL: the round trips did not finish (${c.find(/^SOAK fail/) || r})`); }
+  const rows = regionRows(c.lines);
+  const skips = c.lines.filter((l) => l.startsWith('REGIONS skip'));
+  await c.close();
+  if (skips.length > 2) { ok = false; notes.push(`FAIL: ${skips.length} stops lost to foes (at most 2)`); }
+  const fig = (g) => [typeof g.mused === 'number' ? g.mused / M : NaN, g.vid / M];
+  if (rows.some((g) => typeof g.mused !== 'number')) { ok = false; notes.push('FAIL: no malloc reading'); }
+  const first = {};
+  const home = rows.find((g) => g.stop === 'village' && g.round === 0);
+  if (!home) { ok = false; notes.push('FAIL: no first reading in Hearthvale'); }
+  notes.push('  stop       round  in use MB  video MB  resources  held');
+  for (const g of rows) {
+    const [mu, vi] = fig(g);
+    const bad = [];
+    const f = first[g.stop];
+    if (g.round >= 2 && g.stop !== 'tower') {
+      if (!f) first[g.stop] = g;
+      else {
+        const [mu0, vi0] = fig(f);
+        if (!(mu <= mu0 + REGION_TOL[0])) bad.push(`malloc ${mu.toFixed(1)} > round ${f.round} ${mu0.toFixed(1)} + ${REGION_TOL[0]}`);
+        if (!(vi <= vi0 + REGION_TOL[1])) bad.push(`video ${vi.toFixed(2)} > round ${f.round} ${vi0.toFixed(2)} + ${REGION_TOL[1]}`);
+        if (typeof g.held === 'string' && f.held !== g.held) bad.push(`registry holds ${g.held}, round ${f.round} held ${f.held}`);
+      }
+    }
+    if (g.stop === 'village' && g.round >= 1 && home && typeof g.held === 'string') {
+      const [mh, vh] = fig(home);
+      if (!(mu <= mh + REGION_HOME[0])) bad.push(`malloc ${mu.toFixed(1)} > first Hearthvale ${mh.toFixed(1)} + ${REGION_HOME[0]}`);
+      if (!(vi <= vh + REGION_HOME[1])) bad.push(`video ${vi.toFixed(2)} > first Hearthvale ${vh.toFixed(2)} + ${REGION_HOME[1]}`);
+    }
+    if (typeof g.held === 'string') {
+      if (g.stop === 'village') for (const far of REGION_FAR) if (g.heldMap[far]) bad.push(`registry still holds ${g.heldMap[far]} of ${far}`);
+      if (g.stop === 'tower') for (const [k, n] of Object.entries(g.heldMap)) if (k !== 'tower' && k !== '-' && n) bad.push(`registry holds ${n} of ${k} in the tower`);
+    }
+    if (bad.length) ok = false;
+    notes.push(`  ${bad.length ? 'BAD' : 'ok '} ${String(g.stop).padEnd(9)} ${String(g.round).padStart(2)}  ${mu.toFixed(2).padStart(8)}  ${vi.toFixed(2).padStart(8)}  ${String(g.res).padStart(8)}  ${g.held || ''}${bad.length ? '  ' + bad.join('; ') : ''}`);
+  }
+  return { ok, notes };
+}, true);
+
 // ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
 
 // Each pin is a text the game writes about itself, in two parts. `look` must match the pinned file letter for letter (the
