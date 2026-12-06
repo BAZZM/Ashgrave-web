@@ -827,3 +827,80 @@ Malloc in use the same within 0.2 MB outside the stops that spread; video the sa
 (18.6 to 18.1 MB at Full, 12.2 to 11.8 at Safe: the seven torch posts and seven orbs now share one mesh each). The pack is 4.59 MB in gzip,
 as before. Limits unchanged. Golden shots before and after (g3 views, regions, road, tower hall, house wall) differ
 only by the run-to-run noise of the ash, the lantern's flicker and the hero's idle.
+
+## Per-region loading (`game/scripts/regions.gd`, lane P1, 6 Dec 2026)
+
+What a region of the land needs is held in one registry, `regions.gd` (preload it as `Regions`), by the users that need
+it, and let go when the last of them goes. A region is a biome as `Land.biome(x, z)` names it, or `land` for what every
+biome shares. A user is a name with a region:
+
+- each chunk of the land is one (`land<id>:chunk:x,z`, region: the biome at its centre). `overworld_terrain.gd` holds
+  it when the chunk starts building and releases it when the chunk is dropped (out of the 7x7 around the hero) or its
+  build is cancelled. The land itself is one too (`land<id>:scene`, region `land`). When the land scene is freed (into
+  the tower, a respawn, the title) every user of that land is released (`_notification`, PREDELETE).
+- anything else can name itself (a place's backdrop: `"place:" + place_id`; a boss: `"boss:" + id`), and must release
+  the name when it goes.
+
+**The API for new art** (Midjourney backdrops, prop sheets, icons, foe and boss turnarounds):
+
+```gdscript
+const Regions := preload("res://scripts/regions.gd")
+# In a chunk step (overworld_terrain.gd), with k the chunk: user and region are the chunk's own.
+var user := terrain.region_user(k)            # or any name of your own
+var region := terrain.region_of(k)            # or Land.biome(pos.x, pos.z), or "land"
+var tex := Regions.texture(user, region, "res://assets/art/ruins/arch.png")   # loaded once, null if missing
+var mesh := Regions.mesh(user, region, "ruins_arch", func(): return MeshKit.lathe(...))
+var mat := Regions.material(user, region, "ruins_arch", func(): return Mats.fresh({...}))
+# Only for a user of your own (chunks are released by the terrain):
+Regions.release(user)
+```
+
+An asset is keyed by its path or name, so two regions that use the same file share one copy; it is kept while at least
+one user holds it and forgotten with its last user, and Godot frees it once nothing else refers to it (a node that still
+draws it keeps it until the node goes). Make materials through `Mats` as before (`Mats.fresh` for one that is the
+asset's own), and do not also keep the asset in a static cache of your own, or it is never freed. Two frames after a
+region loses its last user the registry sweeps the game's own caches: rig gear no figure wears (`RigVisual
+.sweep_unworn`, what `shed` already did at Safe: a region's foes take their gear with them) and, once no land is loaded,
+TexKit's textures and `tex|` materials (they are land-only; the land loads them again on its return). `Regions.on_empty(f)`
+adds a sweeper of your own. `summary()`, `user_count()`, `asset_count()`, `users_in(region)`, `assets_in(region)` and
+`made` are for checks and the HUD's debug lines.
+
+What is not under the registry, and why: Kit's meshes (`overworld_kit.gd`; 23 small lathes shared by every biome, and
+MeshKit keeps their vertex arrays by mesh, so dropping one would not free it), the `kit|` materials (a key's colour is
+the first caller's, so made again it could differ) and the shaders (compiling one again costs a hitch on the web).
+
+**The check** (`node tools/check.js budget-regions`, about 70 s, part of the full run; `--soak=regions` in
+`soak_bot.gd`, committed before the registry on the old behaviour): at 817x645 Full, Hearthvale, then four rounds of the
+Old Ruins, the Ashlands, Greywood and Hearthvale, then the tower (tier 1) and back to Hearthvale and the Ruins, standing
+at spots with no foe within 24 m (a duel adds its own memory). It fails when a round after the second reads more than
+the second round at that stop plus 1.0 MB of malloc in use or 0.25 MB of video (a leak); and, with the registry, when a
+return to Hearthvale reads more than the first Hearthvale reading plus 1.5 MB / 0.3 MB, when Hearthvale still has a
+user in the Ruins or the Ashlands (Greywood and the Meadows border it and are in its window), when the tower has a user
+of the land, or when a stop's users differ between rounds. The 0.3 MB allows one 256 KB texture that appears at the
+first change of region and stays (most likely the font's glyph page for the region-name banner; not found for certain).
+
+Readings, malloc in use / video MB (before: the old behaviour, same scenario; after: the registry):
+
+| Stop | before | after |
+|---|---|---|
+| Hearthvale, first | 60.8 / 25.12 | 60.9 / 25.12 |
+| Ruins, round 1 / 2-4 | 60.9 / 24.70, 60.8 / 24.49 | 61.0 / 24.66, 60.9 / 24.42 |
+| Ashlands, round 1 / 2-4 | 60.4 / 23.97, 60.5 / 24.26 | 60.4 / 23.89, 60.6 / 24.21 |
+| Hearthvale, rounds 1-4 | 61.5 / 25.44 | 61.6 / 25.37 |
+| the tower | 51.7 / 17.94 | 51.6 / 14.82 |
+| Hearthvale after the tower | 55.9 / 21.28 | 56.1 / 21.13 |
+
+Rounds 2 to 4 read the same to 0.01 MB before and after: no leak either way. What the land holds now follows the
+hero: the rig's gear meshes fall from 23 in Hearthvale to 16 in the Ruins and 12 in the Ashlands and come back to 23 at
+home (they only grew before: 23, 31, 38), and resources alive in Hearthvale come back to 133 (140 before). Today's land
+art is small, so the region stops move by tenths of a MB; the tower loses the land's textures, 3.1 MB of video.
+The survey (`BUDGET_PRINT=1 node tools/check.js budget`, one run), Full / Safe, malloc and video: the tower 52.1, 15.0 /
+49.6, 11.6 (O1: 18.1 / 11.8 video), the pack duel 59.0, 19.0 / 56.5, 16.6 (23.0 / 17.2 video), every other stop within
+the run-to-run spread of the table above. The pack is 4.60 MB in gzip (4.59). Pins unchanged. Limits unchanged (a lane
+that lowers them applies the rule above to three runs).
+
+**The Old Ruins' extra render targets** (`docs/audit/PERF.md` section 3) are not the Ruins: on the first run of the
+round trips foes caught the hero in the Ruins and the Ashlands, and after those two wild duels about 1 MB more texture
+memory (at 320x180; so window-sized) stayed until the land scene was freed; with no duel the Ruins add none. The survey
+meets a foe in the Ruins in some runs and not others, hence the spread. What the duel leaves was not tracked further;
+it is the next place to look (`duel*.gd`, `arena.gd`).

@@ -5,6 +5,7 @@ const Mats := preload("res://scripts/mats.gd")  # every material and shader is m
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const TexKit := preload("res://scripts/tex_kit.gd")
+const Regions := preload("res://scripts/regions.gd")  # per-region loading: each chunk is a user of its biome (docs/PERF_BUDGET.md)
 const LOAD_R := 2
 ## Script time one frame may spend building terrain while the hero walks. A chunk is
 ## built in small steps (ground, each row of scatter, each house or place, the batches);
@@ -31,6 +32,8 @@ var _queue: Array = []
 ## The chunk being built, if any: {k, origin, root, chunk, multi, rng, steps, next, usec}.
 ## It joins ow._chunks only when whole, so nothing else ever sees half a chunk.
 var _job: Dictionary = {}
+## This land's prefix for its users in Regions.
+var _rid := ""
 var _warmed := false
 ## Textured ground and water (lane G3): on while Run.quality_allows("textures") and the textures exist. A change of quality
 ## level (Run.quality_rev) re-meshes the loaded chunks one per frame; the textures are released after the last swap to flat.
@@ -50,10 +53,27 @@ var _cards_on := "--cards" in OS.get_cmdline_user_args()
 func _init(owner_world: Overworld) -> void:
 	ow = owner_world
 	_q_rev = Run.quality_rev
+	# This land and each of its chunks are users in Regions; a land being freed lets go of all of them (_notification).
+	_rid = "land%d:" % get_instance_id()
+	Regions.hold(_rid + "scene", "land")
 	# Safe chosen in the tower (no terrain was there to follow it): do not keep the textures from an earlier land visit.
 	if not Run.quality_allows("textures"):
 		TexKit.clear()
 		FighterVisual.release_rig()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		Regions.release_all(_rid)
+
+
+## The chunk's name in Regions, and its region: the biome at its centre.
+func region_user(k: Vector2i) -> String:
+	return "%schunk:%d,%d" % [_rid, k.x, k.y]
+
+
+func region_of(k: Vector2i) -> String:
+	return Land.biome((k.x + 0.5) * Land.CHUNK, (k.y + 0.5) * Land.CHUNK)
 
 
 func _chunk_of(p: Vector3) -> Vector2i:
@@ -75,6 +95,7 @@ func _update_chunks(build_all := false) -> void:
 	var c := _chunk_of(ow.hero_pos)
 	if not _job.is_empty() and not _in_range(_job.k, c):
 		(_job.root as Node).queue_free()
+		Regions.release(region_user(_job.k))
 		_job = {}
 	for dx in range(-LOAD_R, LOAD_R + 1):
 		for dz in range(-LOAD_R, LOAD_R + 1):
@@ -107,6 +128,7 @@ func _update_chunks(build_all := false) -> void:
 					(e.node as Node).queue_free()
 			(ow._chunks[k3].root as Node).queue_free()
 			ow._chunks.erase(k3)
+			Regions.release(region_user(k3))
 			changed = true
 	if changed or build_all:
 		ow._collect_ents()
@@ -334,6 +356,7 @@ func _follow_quality(build_all: bool) -> void:
 
 
 func _start_chunk(k: Vector2i) -> Dictionary:
+	Regions.hold(region_user(k), region_of(k))
 	var origin := Vector2(k.x * Land.CHUNK, k.y * Land.CHUNK)
 	var root := Node3D.new()
 	root.visible = false
