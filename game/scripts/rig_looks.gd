@@ -73,6 +73,13 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		out.fire_k = float(row.get("fire_k", 1.0))
 		if row.has("face"):
 			out.skin = Look.CINDER_SKIN[int(row.get("skin", 0)) % Look.CINDER_SKIN.size()] * float(row.face)
+		if Look.cel():
+			# Blood red marks a foe (its cloth and the rim on its edge); the people of the vale are greys with no rim.
+			var vale := kind.begins_with("npc_")
+			out.cloth = Look.cel_grey_of(accent, 0.75) if vale else Look.cloth(accent, false)
+			out.rim = Color.BLACK if vale else Look.cel_rim(false)
+			if String(row.get("fire", "eye")) == "accent":
+				out.fire = Look.cel_rim(true)  # the Sworn: ember in the eye-slits, whatever the tier's own colour
 		return out
 	# The heir: dark iron, a fur mantle, a burnt cloak to the calf, the coal at the left hip, one ember line in the helm.
 	var hero: Dictionary = data().hero
@@ -125,6 +132,8 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 	out.cloth = Look.cloth(accent, true)
 	out.fire = Look.EMBER
 	out.fire_k = 1.05
+	if Look.cel():
+		out.rim = Look.cel_rim(true)
 	# A tier is shape plus how much fire it holds: a blade's seam burns brighter with each level, in its element's colour
 	# (ember unless the weapon is frost or storm).
 	out.weapon_fire_k = 0.9 + 0.35 * lvl
