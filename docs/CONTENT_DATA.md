@@ -17,6 +17,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
+| `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
 | `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
 
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
@@ -87,6 +88,28 @@ exists at every upgrade level (`Brand` is `Brand0`, `Brand1`, `Brand2`), `helms`
 A new item needs its row here or the lint fails; a new foe likewise. A piece that does not exist yet is added to
 `tools/make_gear.py` and the assets rebuilt (docs/CHAR_PROOF.md section 5).
 
+## Item art (`art.json`, Midjourney lane 1)
+
+`icons` has one row per item (the four tables of `items.json`), per material (`crafting.json`) and for `"flask"`
+(the smith's healing flask): `{"icon": "icon_<id>", "rarity": "common" | "uncommon" | "rare" | "legendary"}`.
+`icon` names the file `game/art/<icon>.webp`; `rarity` picks the frame drawn behind it, `game/art/frame_<rarity>.webp`.
+`rarities` is that list of four, in order. Nothing else in the game reads the rarity: it is the frame's colour only.
+A row whose file does not exist yet is the normal case: the slot draws what it drew before (docs/ASSET_PIPELINE.md,
+"2D art from Midjourney"). The game reads the file only through `Art`, so `pin-content` does not see it.
+
+The icon ids are the brief's (section 6.5: `icon_<item id>`); the flask is the brief's `icon_hearth_draught`.
+Tools (axes, picks) have no row and no icon. **Rarity** comes from the brief where it gives one (its weapon table:
+the eight weapons and ranged weapons, so the Hunter's Bow and the Throwing Knives are common though they cost
+money). Elsewhere it was derived from the price, once, and written into the file, where the owner can change any row:
+
+- armour, shields, rings and spells: the starting kit (price 0) common, under 400 gold uncommon, 400 and over rare;
+- materials: under 15 gold common, under 40 uncommon, 40 and over rare (so ore, logs, bone and hide are common and
+  ember ore, cinder shards and ashbloom uncommon, as the brief's drop tables have them);
+- the flask: common.
+
+Nothing is legendary yet (the brief's legendary items, Ballad-Breaker and the Molten crown, are not in the game).
+A new item needs its row here or the lint fails, as in `rig.json`.
+
 ## Not moved, and why
 
 - **Tower themes and layouts** (`tiers.gd`, `world.gd`): themes have number keys and belong with the layouts,
@@ -103,7 +126,8 @@ A new item needs its row here or the lint fails; a new foe likewise. A piece tha
 - `python3 tools/content_lint.py`: every file parses; ids point at things that exist (recipe inputs and
   outputs, drops, quest givers and requirements, hero-look rows, archetype numbers); attacks are well formed;
   `rig.json` has a row for every item, foe and villager, names only pieces `tools/make_gear.py` writes, and gives
-  no villager a weapon.
+  no villager a weapon; `art.json` has a row for every item, material and the flask, with an `icon_` id and one of
+  the four rarities, and every file in `game/art/` is a `.webp` that a row, a frame or the logo names.
 - `node tools/check.js pin-content`: fails on any change to what the game reads. A change that is meant (a new
   item, a retuned foe) updates the pin in the same commit (`PIN_UPDATE=1`), as `PERF_BUDGET.md` says.
 - A file that is missing or not valid JSON logs `Content: cannot read ...` as a script error, which `smoke.js`

@@ -3,6 +3,7 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
+const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const GOLD := Color(1.0, 0.84, 0.55)
 const SLOT_NAMES := {"weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
 
@@ -43,6 +44,11 @@ var _banner_age := 9.0
 ## Tower only: seconds until the Unstuck entry may be used again (the land keeps its own in the mover).
 var _unstuck_wait := 0.0
 const UNSTUCK_WAIT := 10.0
+## The title logo is kept at most this wide in memory (drawn at up to about 640).
+const LOGO_PX := 768
+## The screen whose icons are cached (Art): they are released when it closes or changes, the logo once play begins.
+var _art_screen := ""
+var _art_title := false
 
 
 func _ready() -> void:
@@ -557,6 +563,14 @@ func _process(delta: float) -> void:
 	for p in _pops:
 		p.age += delta
 	_pops = _pops.filter(func(p): return p.age < 1.6)
+	if screen != _art_screen:
+		if Art.cached() > 0:
+			Art.release("icon_")
+			Art.release("frame_")
+		_art_screen = screen
+	if _art_title and world.started:
+		Art.release("ui_logo")
+		_art_title = false
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0
@@ -656,10 +670,18 @@ func _draw_title(s: Vector2) -> void:
 		var stats := "Bloodline %d     Combat %d     Total level %d" % [dd.bloodline, Run.combat_level(), Run.total_level()]
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
-		LookUi.title(self, s, _font, _clock, stats, "Build %d" % Run.BUILD)
+		_art_title = true
+		LookUi.title(self, s, _font, _clock, stats, "Build %d" % Run.BUILD, Art.tex("ui_logo", LOGO_PX))
 		return
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
-	_text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
+	_art_title = true
+	var logo: Texture2D = Art.tex("ui_logo", LOGO_PX)
+	if logo != null:
+		var lw := minf(minf(640.0, s.x * 0.6), (s.y * 0.38 - 12.0) * logo.get_width() / logo.get_height())
+		var lh := lw * logo.get_height() / logo.get_width()
+		draw_texture_rect(logo, Rect2(s.x * 0.5 - lw * 0.5, s.y * 0.38 - lh, lw, lh), false)
+	else:
+		_text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
 	draw_line(Vector2(s.x * 0.5 - 260, s.y * 0.4), Vector2(s.x * 0.5 + 260, s.y * 0.4), Color(GOLD.r, GOLD.g, GOLD.b, 0.6), 2.0)
 	_diamond(Vector2(s.x * 0.5, s.y * 0.4), 8.0, GOLD)
 	var d: Dictionary = Run.data
@@ -867,8 +889,9 @@ func _draw_gear(s: Vector2) -> void:
 		var id: String = items[i]
 		if id == "flask":
 			_box(r)
-			_text("Flask", r.position + Vector2(16, 34), 22, GOLD, false)
-			_text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130)
+			var fx := _card_icon(id, r)
+			_text("Flask", r.position + Vector2(16 + fx, 34), 22, GOLD, false)
+			_text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16 + fx, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130 - fx)
 			_text("%d G" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
 			continue
 		var info := Items.info(id)
@@ -876,23 +899,32 @@ func _draw_gear(s: Vector2) -> void:
 		var equipped: bool = Run.data.equipped.get(tab, "") == id
 		var lvl := Run.upgrade_level(id)
 		_box(r, equipped)
-		_text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, r.size.x - 150)
-		_text(Items.describe(id), r.position + Vector2(16, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 140)
+		# With an icon (Art) the card is laid out again: the icon at the left with the status on a band across its foot,
+		# and the name, description and comparison beside it at their own sizes. Without one, as it always was.
+		var ix := _card_icon(id, r)
+		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
+		var name_w := r.size.x - 24 - ix - (72.0 if mastery else 0.0) if ix > 0.0 else r.size.x - 150
+		_text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
+		_text(Items.describe(id), r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix if ix > 0.0 else r.size.x - 140)
 		if not equipped:
-			var x := r.position.x + 16
+			var x := r.position.x + 16 + ix
 			for tok in _compare(id):
 				var tw := _font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 				if x + tw > r.end.x - 12:
 					break
 				_text(tok[0], Vector2(x, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if tok[1] else Color(1.0, 0.45, 0.4), false)
 				x += tw + 14.0
-		if tab == "weapon" and owned and Run.mastery_level(id) > 0:
-			_text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - 64, r.position.y + 60), 13, Color(0.6, 0.9, 1.0))
+		if mastery:
+			_text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - (44 if ix > 0.0 else 64), r.position.y + (30 if ix > 0.0 else 60)), 13, Color(0.6, 0.9, 1.0))
 		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d G" % info.price)
 		if sell_mode and screen == "shop" and owned and not equipped:
 			status = "SELL %d" % int(int(info.price) * 0.4)
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
-		_text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
+		if ix > 0.0:
+			draw_rect(Rect2(r.position + Vector2(8, 70), Vector2(80, 20)), Color(0, 0, 0, 0.72))
+			_text(status, r.position + Vector2(48, 86), 15, sc, true, 76.0)
+		else:
+			_text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
 		if equipped and tab == "weapon" and screen == "shop" and lvl < Items.UPGRADE_MAX:
 			var cost := Items.upgrade_price(id, lvl)
 			_text("HONE %d G" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
@@ -1228,21 +1260,45 @@ func _draw_list(s: Vector2) -> void:
 		if crafting:
 			var why := Craft.blocker(row)
 			_box(r, why == "")
-			_text(Craft.label(row), r.position + Vector2(14, 30), 20, GOLD if why == "" else Color(1, 1, 1, 0.75), false, r.size.x - 110)
+			var cx := _row_icon(_made_by(row), r)
+			_text(Craft.label(row), r.position + Vector2(14 + cx, 30), 20, GOLD if why == "" else Color(1, 1, 1, 0.75), false, r.size.x - 110 - cx)
 			_text("Lv %d" % row.level, Vector2(r.end.x - 44, r.position.y + 30), 17, Color(0.5, 1.0, 0.6) if Run.skill(craft_skill) >= int(row.level) else Color(1.0, 0.45, 0.4))
-			_text(Craft.inputs_text(row), r.position + Vector2(14, 56), 14, Color(1, 1, 1, 0.8), false, r.size.x - 28)
-			_text("MAKE   +%d XP" % row.xp if why == "" else why, r.position + Vector2(14, 80), 14, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.6, 0.5), false, r.size.x - 28)
+			_text(Craft.inputs_text(row), r.position + Vector2(14 + cx, 56), 14, Color(1, 1, 1, 0.8), false, r.size.x - 28 - cx)
+			_text("MAKE   +%d XP" % row.xp if why == "" else why, r.position + Vector2(14 + cx, 80), 14, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.6, 0.5), false, r.size.x - 28 - cx)
 		else:
 			_box(r)
 			var info: Dictionary = Craft.MATS[row]
-			_text("%s  x%d" % [info.name, Run.mat(row)], r.position + Vector2(14, 34), 20, GOLD, false, r.size.x - 28)
-			_text(Look.tap("Tap to sell up to 5 at %d gold each") % info.price, r.position + Vector2(14, 64), 14, Color(1, 1, 1, 0.75), false, r.size.x - 28)
+			var mx := _row_icon(row, r)
+			_text("%s  x%d" % [info.name, Run.mat(row)], r.position + Vector2(14 + mx, 34), 20, GOLD, false, r.size.x - 28 - mx)
+			_text(Look.tap("Tap to sell up to 5 at %d gold each") % info.price, r.position + Vector2(14 + mx, 64), 14, Color(1, 1, 1, 0.75), false, r.size.x - 28 - mx)
 	var foot := "%d gold" % Run.data.gold
 	if crafting:
 		foot = "Tools: %s axe, %s pick.   Arrows %d.   Flasks %d." % [Craft.TOOL_NAMES[int(Run.data.tools.axe)], Craft.TOOL_NAMES[int(Run.data.tools.pick)], Run.mat("arrow"), Run.data.potions]
 	if _note_age < 2.5:
 		foot = _note
 	_text(foot, Vector2(p.get_center().x, p.end.y - 20), 18, Color(1, 1, 1, 0.9), true, p.size.x - 80)
+
+
+## An item card's icon (Art): frame and icon at the card's left, and how far its text moves right; 0 and nothing
+## drawn when the item has no art, so the card looks as it did.
+func _card_icon(id: String, r: Rect2) -> float:
+	return 84.0 if Art.draw_item(self, id, Rect2(r.position + Vector2(8, 8), Vector2(80, 80))) else 0.0
+
+
+func _row_icon(id: String, r: Rect2) -> float:
+	return 66.0 if id != "" and Art.draw_item(self, id, Rect2(r.position + Vector2(6, 13), Vector2(64, 64))) else 0.0
+
+
+## What a recipe makes, as an art.json key: an item, a material or "flask" ("" for a tool, which has no icon).
+static func _made_by(r: Dictionary) -> String:
+	var out: Dictionary = r.out
+	if out.has("item"):
+		return out.item
+	if out.has("mat"):
+		return out.mat
+	if out.has("flask"):
+		return "flask"
+	return ""
 
 
 func _map_xform() -> Dictionary:

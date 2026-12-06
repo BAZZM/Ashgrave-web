@@ -9,11 +9,12 @@ points at nothing (a recipe's material, a foe's drop, a quest's giver), a malfor
 The files and their conventions are described in docs/CONTENT_DATA.md.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig", "art"]
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
 RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
@@ -219,6 +220,7 @@ def main():
                 if lid not in lore:
                     err("%s: reward lore %s is in no lore table" % (at, lid))
     rig(d["rig"], items, foes)
+    art(d["art"], all_items, mats)
     return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
 
 
@@ -277,6 +279,36 @@ def rig(r, items, foes):
             part(p, "figures." + key)
         if key.startswith("npc_") and any(p[1] == "weapon" and p[0] not in ("WalkStaff", "Hammer", "Rod") for p in row.get("parts", [])):
             err("rig: figures.%s carries a weapon; the people of the vale carry tools only" % key)
+
+
+def art(a, all_items, mats):
+    """art.json: every item, material and the flask has an icon row; a row's icon is an icon_ id and its rarity one of
+    `rarities`; every file in game/art/ is a .webp that some row, a rarity frame or the logo names."""
+    rar = a.get("rarities", [])
+    if rar != ["common", "uncommon", "rare", "legendary"]:
+        err("art: rarities must be common, uncommon, rare, legendary (one frame_<rarity> each)")
+    icons = a.get("icons", {})
+    keys = set(all_items) | set(mats) | {"flask"}
+    for k in sorted(keys - set(icons)):
+        err("art: icons has no row for %s (every item, material and \"flask\" needs one)" % k)
+    for k, row in icons.items():
+        if k not in keys:
+            err("art: icons.%s is not an item, a material or \"flask\"" % k)
+            continue
+        if not (isinstance(row, dict) and set(row) == {"icon", "rarity"}):
+            err("art: icons.%s must be {\"icon\": ..., \"rarity\": ...}" % k)
+            continue
+        if not (isinstance(row["icon"], str) and re.fullmatch(r"icon_[a-z0-9_]+", row["icon"])):
+            err("art: icons.%s: icon %r is not an icon_ id" % (k, row["icon"]))
+        if row["rarity"] not in rar:
+            err("art: icons.%s: rarity %r is not one of rarities" % (k, row["rarity"]))
+    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo"}
+    art_dir = DATA.parent / "art"
+    for f in sorted(art_dir.iterdir()) if art_dir.is_dir() else []:
+        if f.suffix != ".webp":
+            err("art: game/art/%s: only .webp files from tools/art_prep.py go there" % f.name)
+        elif f.stem not in known:
+            err("art: game/art/%s: no row of art.json, frame or logo names it (a typo in the id?)" % f.name)
 
 
 def report(*counts):

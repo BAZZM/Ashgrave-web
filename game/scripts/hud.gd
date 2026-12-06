@@ -3,6 +3,7 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
+const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; nothing drawn when a file is missing
 
 const SWIPE_MIN := 60.0
 const BTN := 160.0
@@ -316,6 +317,26 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 		draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	if zoom != 1.0:
 		draw_set_transform(Vector2.ZERO)
+
+
+## The loot's icons (Art), in a row after the centred loot line; nothing when no drop has one. Drops are held by
+## their names (Run.on_win), so the material is found by its name.
+func _drop_icons(drops: Array, line: String, at: Vector2, a: float) -> void:
+	if drops.is_empty():
+		return
+	var f := _face(line, 26)
+	var x := at.x + f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 26 if f == _font else _body_size(26)).x * 0.5 + 14.0
+	for d in drops:
+		for m in Craft.MATS:
+			if Craft.MATS[m].name == d:
+				if Art.draw_item(self, m, Rect2(x, at.y - 38.0, 52, 52), a):
+					x += 58.0
+				break
+
+
+func _exit_tree() -> void:
+	Art.release("icon_")
+	Art.release("frame_")
 
 
 ## The face a text is drawn in: Cinzel, or in Cinderlight the plain face for body sizes and for figures.
@@ -786,6 +807,7 @@ func _draw_result(s: Vector2) -> void:
 		if rw.get("flawless", false):
 			loot += "     Flawless"
 		_text(loot, Vector2(s.x * 0.5, y + 56), 26, Color(1.0, 0.88, 0.5, a))
+		_drop_icons(rw.get("drops", []), loot, Vector2(s.x * 0.5, y + 56), a)
 	elif duel.was_in_tower:
 		_text("YOU HAVE FALLEN", Vector2(s.x * 0.5, y), 68, Color(0.9, 0.3, 0.25, a))
 		_text("Bloodline %d takes up the sword. Your skills and gear endure." % Run.data.bloodline, Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
