@@ -16,6 +16,7 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
+const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const Explore := preload("res://scripts/world_hud_explore.gd")
 const Talk := preload("res://scripts/world_hud_talk.gd")
 const Gear := preload("res://scripts/world_hud_gear.gd")
@@ -54,6 +55,9 @@ var _banner_age := 9.0
 ## Tower only: seconds until the Unstuck entry may be used again (the land keeps its own in the mover).
 var _unstuck_wait := 0.0
 const UNSTUCK_WAIT := 10.0
+## The screen whose icons are cached (Art): they are released when it closes or changes, the title's art once play begins.
+var _art_screen := ""
+var _art_title := false
 ## What a still screen showed when it was last drawn (see STILL).
 var _drawn_key: Array = []
 
@@ -272,6 +276,14 @@ func _process(delta: float) -> void:
 	for p in _pops:
 		p.age += delta
 	_pops = _pops.filter(func(p): return p.age < 1.6)
+	if screen != _art_screen:
+		if Art.cached() > 0:
+			Art.release("icon_")
+			Art.release("frame_")
+		_art_screen = screen
+	if _art_title and world.started:
+		Art.release("ui_title")
+		_art_title = false
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0

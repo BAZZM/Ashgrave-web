@@ -1084,6 +1084,7 @@ function downloadSizes() {
   for (const m of html.matchAll(/"([\w-]*part\d+\.wasm)"/g)) files.add(m[1]);
   const pack = (/realFetch\("(game_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   if (pack) files.add(pack);
+  for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
   const out = { pack: 0, engine: 0, total: 0, raw: 0, packFile: pack || null, missing: [] };
   for (const f of files) {
     const fp = path.join(ROOT, f);

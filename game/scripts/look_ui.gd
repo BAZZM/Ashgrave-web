@@ -58,7 +58,7 @@ static func coal(hud: Control, c: Vector2, rad: float, a := 1.0) -> void:
 
 ## The title: the name set high and to the side the heir is not on, so nothing is written across the figure, over the
 ## northward view (the Ashgrave and its column of light are the picture). `lines`: the bloodline line, the build line.
-static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String, build: String) -> void:
+static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String, build: String, logo: Texture2D = null) -> void:
 	var wide := s.x >= s.y * 1.5
 	var size := int(clampf(s.x * 0.085, 64.0, 132.0))
 	var name_w := f.get_string_size("ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
@@ -67,8 +67,14 @@ static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String
 	# A band of soot behind the name only, fading down: the view stays clear.
 	for i in 8:
 		hud.draw_rect(Rect2(0, i * s.y * 0.04, s.x, s.y * 0.04 + 1.0), Color(0.03, 0.03, 0.04, 0.5 * (1.0 - i / 8.0)))
-	hud.draw_string_outline(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0, 0, 0, 0.7))
-	hud.draw_string(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, BONE)
+	if logo != null:  # the painted logo (ui_logo, art.gd) in the name's place, as wide as the name, standing on its line
+		var base := y + size * 0.12
+		var lw := minf(name_w, (base - 12.0) * logo.get_width() / logo.get_height())  # never above the top of the frame
+		var lh := lw * logo.get_height() / logo.get_width()
+		hud.draw_texture_rect(logo, Rect2(x, base - lh, lw, lh), false)
+	else:
+		hud.draw_string_outline(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0, 0, 0, 0.7))
+		hud.draw_string(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, BONE)
 	var ry := y + size * 0.2
 	hud.draw_line(Vector2(x, ry), Vector2(x + name_w, ry), Color(RULE.r, RULE.g, RULE.b, 0.95), 2.0)
 	# The rule burns from its right end like a wick.

@@ -48,6 +48,22 @@ Nothing here has been ingested. Rows move up to the table above only when the fi
 | KayKit | Characters, shared rig, building kits | KayKit (exact pack pages to be recorded at ingest) | not recorded; read it from the pack page at ingest | CC0 per owner decision of 12 Nov 2026; not verified per pack | PLANNED. Verify each pack's licence page when picked |
 | Replacement sounds | Replace the nine current sounds | Candidates in `docs/shortlists/AUDIO.md` | per shortlist | per shortlist | PLANNED. Owner picks |
 
+## Midjourney art (2D: icons, frames, logo, splash)
+
+Rows for pictures made in Midjourney follow one convention, so they can be checked together:
+
+- **Files**: `game/art/<id>.webp` (icons, frames, logo) and `loading/<id>.webp` (splash, the page's logo), made by
+  `tools/art_prep.py` from the pick (docs/ASSET_PIPELINE.md, "2D art from Midjourney"). The full-size pick stays out
+  of git, in `/mnt/project-files/midjourney/picks/<id>.png`.
+- **Source**: Midjourney, Standard plan, model niji 8. The prompt, the date and the job link for each file are in
+  `/mnt/project-files/midjourney/PROMPT_LOG.md`; the row names the id, which is the key there.
+- **Author**: generated with Midjourney by the owner (say who ran the prompt and the date).
+- **Licence**: Midjourney's Terms of Service, which on a paid plan let the subscriber use what they make commercially
+  (state the date the terms were read and what they said; if not read, write "not verified"). Say it is AI-generated,
+  as the texture rows do.
+- **Where used**: the slot (docs/ASSET_PIPELINE.md table) and the item ids, or "loading screen".
+- **Status**: OK once the row is complete. One row may cover a set made together (the four frames, one sheet of eight).
+
 ## How to add a row
 
 1. The row goes into this file BEFORE the asset enters the project: files, what, source URL, author, licence, date, where used, status.

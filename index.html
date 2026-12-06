@@ -117,6 +117,19 @@ body {
 	image-rendering: pixelated;
 }
 
+/* The loading logo over the splash (ui_logo; tools/build.py sets its src, or hides it, from what is in loading/). */
+#status-logo {
+	position: absolute;
+	top: 5%;
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(60vw, 640px);
+}
+
+#status-logo[hidden] {
+	display: none;
+}
+
 #status-progress, #status-notice {
 	display: none;
 }
@@ -162,6 +175,7 @@ body {
 
 		<div id="status">
 			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<img id="status-logo" alt="" hidden>
 			<progress id="status-progress"></progress>
 			<div id="status-notice"></div>
 		</div>
