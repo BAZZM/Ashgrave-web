@@ -29,6 +29,9 @@ func press(index: int, pos: Vector2) -> void:
 	if world.is_land and h._buttons().dash.has_point(pos):
 		world.mover.try_dash()
 		return
+	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos):
+		world.mover.try_jump()
+		return
 	if h._caption != "" and pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3:
 		h._caption_age = 99.0
 		return
@@ -223,8 +226,9 @@ func _draw_dash(r: Rect2) -> void:
 			var fl := clampf(px - i, 0.0, 1.0)
 			if fl > 0.0:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
-		h._text("SHIFT  dash", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
+		h._text("SHIFT  dash     SPACE  jump (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
 		return
+	_draw_jump(h._buttons().jump)
 	var can: bool = mover.dash_ready()
 	h._box(r, mover.dashing())
 	if not can and not mover.dashing():
@@ -238,3 +242,13 @@ func _draw_dash(r: Rect2) -> void:
 		var fill := clampf(pips - i, 0.0, 1.0)
 		if fill > 0.0:
 			h._diamond(c, 7.0 * (0.4 + 0.6 * fill), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fill))
+
+
+## The jump button (touch), above DASH. Lit in the air; dim while a jump cannot start.
+func _draw_jump(r: Rect2) -> void:
+	var mover: Variant = h.world.mover
+	var can: bool = mover.jump_ready()
+	h._box(r, mover.airborne())
+	if not can and not mover.airborne():
+		h.draw_rect(r, Color(0, 0, 0, 0.45))
+	h._text("JUMP", r.get_center() + Vector2(0, 8), 22, Color(1, 1, 1, 1.0 if can else 0.5))

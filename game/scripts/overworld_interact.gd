@@ -51,7 +51,7 @@ func _check_surroundings(delta: float) -> void:
 			v2.set_walk(walking)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes():
+			if d < 2.5 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft():
 				ow.duels._start_duel(e)
 				return
 		elif e.type == "beast":
@@ -85,7 +85,7 @@ func _check_surroundings(delta: float) -> void:
 
 
 func prompt() -> String:
-	if ow.near.is_empty() or not ow._gather.is_empty():
+	if ow.near.is_empty() or not ow._gather.is_empty() or ow.mover.airborne():
 		return ""
 	if ow.near.type == "node":
 		return Land.NODES[ow.near.node_id].verb
@@ -97,7 +97,7 @@ func prompt() -> String:
 
 
 func interact() -> void:
-	if ow.near.is_empty() or ow._leaving:
+	if ow.near.is_empty() or ow._leaving or ow.mover.airborne():
 		return
 	var e := ow.near
 	match e.type:

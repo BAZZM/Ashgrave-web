@@ -149,6 +149,7 @@ func _buttons() -> Dictionary:
 	return {
 		"act": Rect2(s.x - 230, s.y - 220, 170, 170),
 		"dash": Rect2(s.x - 380, s.y - 180, 130, 130),
+		"jump": Rect2(s.x - 380, s.y - 370, 130, 130),
 		"bag": Rect2(s.x - 150, 26, 100, 60),
 		"map": Rect2(s.x - 262, 26, 100, 60),
 		"skills": Rect2(s.x - 394, 26, 120, 60),
@@ -205,6 +206,8 @@ func _input(event: InputEvent) -> void:
 			KEY_E, KEY_SPACE, KEY_ENTER:
 				if not world.started:
 					world.begin()
+				elif event.keycode == KEY_SPACE and world.is_land and screen == "":
+					world.mover.try_jump()  # on the land Space jumps; E and Enter still act
 				elif screen == "":
 					world.interact()
 			KEY_SHIFT:

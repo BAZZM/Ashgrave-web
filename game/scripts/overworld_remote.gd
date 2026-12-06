@@ -24,7 +24,7 @@ func _publish(delta: float) -> void:
 	# Keyed on how the hero is actually moving (a dash, or a slide after the stick is let go,
 	# counts), so a wait set while standing still ends as soon as the hero moves. One more packet
 	# goes out soon after the hero comes to rest.
-	var moving: bool = ow.mover.speed() > MOVING_SPEED or ow.mover.dashing() or ow.stick.length() > 0.1 or ow._bot != ""
+	var moving: bool = ow.mover.speed() > MOVING_SPEED or ow.mover.dashing() or ow.mover.airborne() or ow.stick.length() > 0.1 or ow._bot != ""
 	if moving or _was_moving:
 		_pub_t = minf(_pub_t, PUBLISH_FAST)
 	_was_moving = moving
@@ -73,7 +73,9 @@ func _tick_remote(delta: float) -> void:
 			e.pos = target
 		elif gap.length() > 0.05:
 			e.pos += gap * minf(delta * 7.0, 1.0)
-		e.pos.y = Land.walk_height(e.pos.x, e.pos.z)
+		# "h": feet height above the ground while jumping (Build 23 on; older builds never send it).
+		e.lift = lerpf(float(e.get("lift", 0.0)), maxf(float(p.get("h", 0.0)), 0.0), minf(delta * 7.0, 1.0))
+		e.pos.y = Land.walk_height(e.pos.x, e.pos.z) + e.lift
 		node.position = e.pos
 		node.rotation.y = lerp_angle(node.rotation.y, float(p.get("yw", 0.0)), minf(delta * 8.0, 1.0))
 		node.set_walk(clampf(gap.length() * 1.2, 0.0, 1.0))
@@ -97,6 +99,9 @@ func _tick_remote(delta: float) -> void:
 
 
 func _my_state() -> Dictionary:
-	return {"x": snappedf(ow.hero_pos.x, 0.01), "z": snappedf(ow.hero_pos.z, 0.01), "yw": snappedf(ow.hero_yaw, 0.01),
+	var st := {"x": snappedf(ow.hero_pos.x, 0.01), "z": snappedf(ow.hero_pos.z, 0.01), "yw": snappedf(ow.hero_yaw, 0.01),
 		"cl": Run.combat_level(), "eq": Run.data.equipped, "up": Run.upgrade_level(Run.data.equipped.weapon),
 		"w": Run.data.pvp_w, "l": Run.data.pvp_l, "d": ow.duel != null, "tw": false, "zone": ow.in_zone()}
+	if ow.mover.airborne():
+		st.h = snappedf(ow.mover.lift(), 0.1)  # an extra key: older builds ignore it
+	return st

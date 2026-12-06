@@ -696,6 +696,62 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
   return { ok: ok && c.errors.length === 0, notes };
 }, true);
 
+// ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
+// keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
+scenario('jump', 'world jump: height grows with the run-up, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^JUMP (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--jump-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^JUMP (done|fail)/), 420);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no JUMP done within 420s (${r})`); return { ok: false, notes }; }
+  if (c.find(/^JUMP fail/)) return { ok: false, notes: [...notes, c.find(/^JUMP fail/)] };
+  const a = {};
+  for (const l of c.lines) {
+    const m = /^JUMP (\w+) (.*)$/.exec(l);
+    if (!m) continue;
+    const kv = {};
+    for (const part of m[2].split(' ')) { const e = part.indexOf('='); if (e > 0) kv[part.slice(0, e)] = part.slice(e + 1); }
+    (a[m[1]] = a[m[1]] || []).push(kv);
+  }
+  const rows = [];
+  const row = (label, spec, got, good) => rows.push([label, spec, String(got), !!good]);
+  const n = Number;
+  for (const kind of ['stand', 'run', 'sprint']) {
+    const [lo, hi] = { stand: [1.0, 1.35], run: [2.7, 3.2], sprint: [10.5, 11.3] }[kind];
+    for (const j of a[kind] || []) {
+      row(`${kind} jump at ${j.fps} fps: peak (u above the ground)`, `${lo} to ${hi}`, j.peak, j.ok === 'true' && n(j.peak) >= lo && n(j.peak) <= hi);
+      row(`  ... landed on free ground at ground height`, 'true', `landed=${j.landed} blocked=${j.blocked} y_ok=${j.y_ok}`, j.landed === 'true' && j.blocked === 'false' && j.y_ok === 'true');
+    }
+    row(`${kind} rows present`, '2', (a[kind] || []).length, (a[kind] || []).length === 2);
+  }
+  const t = (a.tree || [])[0] || {};
+  if (t.missing) row('jump over a tree', 'a tree with a clear run-up exists', 'missing', false);
+  else {
+    row('sprint jump over a tree: feet above the ground over the trunk (u)', '>= 8.6 (tallest tree)', t.over, n(t.over) >= 8.6);
+    row('  ... passed the tree and landed free', 'past > 4, landed, not blocked', `past=${t.past} landed=${t.landed} blocked=${t.blocked}`, n(t.past) > 4 && t.landed === 'true' && t.blocked === 'false' && t.blocked_in_air === 'false');
+    const g = (a.tree_ground || [])[0] || {};
+    row('the same run without a jump still stops at the trunk', 'stopped', g.stopped_short, g.stopped_short === 'true');
+  }
+  const w = (a.water || [])[0] || {};
+  if (w.missing) row('sprint jump at the lake', 'a shore with a clear run-up exists', 'missing', false);
+  else row('sprint jump at the lake: never over water, lands on the shore', 'in_water=false, landed, not blocked', `in_water=${w.in_water} landed=${w.landed} blocked=${w.blocked}`, w.in_water === 'false' && w.landed === 'true' && w.blocked === 'false');
+  const f = (a.foe || [])[0] || {};
+  row('sprint jump over a foe: no duel', 'duel=false, high over it', `duel=${f.duel} over=${f.over}`, f.duel === 'false' && n(f.over) >= 2);
+  const an = (a.anim || [])[0] || {};
+  row('the hero figure takes the air pose on a jump', 'jump', an.action_in_air, an.action_in_air === 'jump');
+  const ru = (a.rules || [])[0] || {};
+  row('no jump in a dash or in the air, no dash or prompt in the air', 'dash=true, others false/empty', `dash=${ru.dash} jump_in_dash=${ru.jump_in_dash} jump_in_air=${ru.jump_in_air} dash_in_air=${ru.dash_in_air} prompt="${ru.prompt_in_air}"`,
+    ru.dash === 'true' && ru.jump_in_dash === 'false' && ru.jump_in_air === 'false' && ru.dash_in_air === 'false' && ru.prompt_in_air === '');
+  let ok = true;
+  for (const [label, spec, got, good] of rows) {
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  }
+  return { ok: ok && c.errors.length === 0, notes };
+}, true);
+
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
 // the hero is put in a tree, a rock, a house and the tower base, slid along a house wall, dashed at
 // obstacles, run through a duel next to an obstacle, and the manual Unstuck is tried. Slices of

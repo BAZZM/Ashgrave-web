@@ -616,6 +616,13 @@ class HudMover extends RefCounted:
 		return true
 	func dashing() -> bool:
 		return false
+	func try_jump() -> bool:
+		calls.append("mover.try_jump")
+		return true
+	func jump_ready() -> bool:
+		return true
+	func airborne() -> bool:
+		return false
 
 
 class HudTravel extends RefCounted:
