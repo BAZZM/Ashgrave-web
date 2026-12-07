@@ -3,6 +3,8 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
+const HudRead := preload("res://scripts/hud_read.gd")
+const Tune := preload("res://scripts/combat_tune.gd")
 
 const SWIPE_MIN := 60.0
 const BTN := 160.0
@@ -32,6 +34,12 @@ var _p_hp_lag := 1.0
 var _clock := 0.0
 var _caption := ""
 var _caption_age := 0.0
+## The parry window just opened (1 to 0): HudRead.tell flashes.
+var _win_flash := 0.0
+## Gestures (the default; Run.data.buttons brings the dodge and block buttons back): index -> {"at", "ms", "moved",
+## "mode"}. A press that stays still is a tap (dodge to that side of the screen) when it lifts before
+## Tune.READ.hold_time, a block while it is held past it; one that moves is a swipe.
+var _gest := {}
 
 
 func _ready() -> void:
@@ -111,11 +119,18 @@ func _menu_rects() -> Array:
 	var w := 420.0
 	var out := []
 	for i in 3:
-		out.append(Rect2(s.x * 0.5 - w * 0.5, s.y * 0.3 + i * 78.0, w, 62))
+		out.append(Rect2(s.x * 0.5 - w * 0.5, s.y * 0.3 + i * 78.0, w if i != 1 else w * 0.5 - 5.0, 62))
 	# Row 4, two halves: the music level and the effects level (music.gd).
 	for i in 2:
 		out.append(Rect2(s.x * 0.5 - w * 0.5 + i * (w * 0.5 + 5.0), s.y * 0.3 + 3 * 78.0, w * 0.5 - 5.0, 62))
+	# Row 2's right half: gestures or buttons.
+	out.append(Rect2(s.x * 0.5 + 5.0, s.y * 0.3 + 78.0, w * 0.5 - 5.0, 62))
 	return out
+
+
+## Fight controls: gestures (default) or the old dodge and block buttons.
+func _buttons() -> bool:
+	return bool(Run.data.get("buttons", false))
 
 
 func _input(event: InputEvent) -> void:
@@ -126,6 +141,8 @@ func _input(event: InputEvent) -> void:
 		else:
 			_on_release(event.index)
 	elif event is InputEventScreenDrag:
+		if _gest.has(event.index) and (event.position - (_gest[event.index].at as Vector2)).length() >= float(Tune.READ.tap_move):
+			_gest[event.index].moved = true
 		if event.index == _swipe_touch and not duel.paused:
 			_trail.append({"p": event.position, "t": 0.0})
 			var v: Vector2 = event.position - _swipe_start
@@ -171,6 +188,9 @@ func _on_press(index: int, pos: Vector2) -> void:
 			Run.data.sound = not Run.data.sound
 			AudioServer.set_bus_mute(0, not Run.data.sound)
 			Run.save()
+		elif m[5].has_point(pos):
+			Run.data["buttons"] = not _buttons()
+			Run.save()
 		elif m[3].has_point(pos):
 			Music.cycle_music()
 		elif m[4].has_point(pos):
@@ -182,11 +202,11 @@ func _on_press(index: int, pos: Vector2) -> void:
 			return
 	if r.pause.has_point(pos):
 		duel.set_paused(true)
-	elif r.dodge_l.has_point(pos):
+	elif _buttons() and r.dodge_l.has_point(pos):
 		duel.input_dodge(-1)
-	elif r.dodge_r.has_point(pos):
+	elif _buttons() and r.dodge_r.has_point(pos):
 		duel.input_dodge(1)
-	elif r.block.has_point(pos):
+	elif _buttons() and r.block.has_point(pos):
 		_block_touch = index
 		duel.input_block(true)
 	elif r.super.has_point(pos):
@@ -197,11 +217,14 @@ func _on_press(index: int, pos: Vector2) -> void:
 		duel.input_spell()
 	elif duel.ranged_id != "" and r.ranged.has_point(pos):
 		duel.input_ranged()
-	elif _swipe_touch == -1:
-		_swipe_touch = index
-		_swipe_start = pos
-		_trail.clear()
-		_trail.append({"p": pos, "t": 0.0})
+	else:
+		if not _buttons():
+			_gest[index] = {"at": pos, "ms": Time.get_ticks_msec(), "moved": false, "mode": ""}
+		if _swipe_touch == -1:
+			_swipe_touch = index
+			_swipe_start = pos
+			_trail.clear()
+			_trail.append({"p": pos, "t": 0.0})
 
 
 func _press_result(_pos: Vector2) -> void:
@@ -215,6 +238,28 @@ func _on_release(index: int) -> void:
 		duel.input_block(false)
 	if index == _swipe_touch:
 		_swipe_touch = -1
+	if _gest.has(index):
+		var g: Dictionary = _gest[index]
+		_gest.erase(index)
+		if g.mode == "" and not g.moved and not duel.paused:
+			duel.input_dodge(-1 if (g.at as Vector2).x < size.x * 0.5 else 1)
+
+
+## Gestures: a still press held past Tune.READ.hold_time starts a block (until it lifts).
+func _tick_gestures() -> void:
+	var now := Time.get_ticks_msec()
+	for index in _gest:
+		var g: Dictionary = _gest[index]
+		if g.mode == "" and not g.moved and now - int(g.ms) >= int(float(Tune.READ.hold_time) * 1000.0):
+			g.mode = "block"
+			if _block_touch == -1 and not duel.paused:
+				_block_touch = index
+				duel.input_block(true)
+
+
+## The parry window opened (duel_fx.gd window_open).
+func window_flash() -> void:
+	_win_flash = 1.0
 
 
 func banner(text: String, color: Color, life := 0.8) -> void:
@@ -293,6 +338,9 @@ func _process(delta: float) -> void:
 	_hurt = move_toward(_hurt, 0.0, real * 2.5)
 	_edge = move_toward(_edge, 0.0, real * 2.8)
 	_pulse = move_toward(_pulse, 0.0, real * 2.0)
+	_win_flash = move_toward(_win_flash, 0.0, real * 4.0)
+	if not _gest.is_empty():
+		_tick_gestures()
 	_caption_age += real
 	if _result_shown:
 		_result_age += real
@@ -462,6 +510,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0.8, 0.05, 0.05, _hurt * 0.35))
 	if _edge > 0.0:
 		draw_texture_rect(_edge_tex, Rect2(Vector2.ZERO, s), false, Color(_edge_col.r, _edge_col.g, _edge_col.b, _edge))
+	if duel.panel != null and duel.panel.on and not _result_shown:
+		HudRead.panel(self, duel, s)
+		_draw_banners(s)
+		return
 	var bars: float = duel.cinematic * s.y * 0.1
 	if bars > 0.5:
 		draw_rect(Rect2(0, 0, s.x, bars), Color.BLACK)
@@ -489,6 +541,11 @@ func _draw() -> void:
 		fc.a = 1.0 - k * k
 		_text(f.text, f.pos + Vector2(0, -70.0 * k), 54 if f.big else 34, fc)
 
+	_draw_banners(s)
+	_draw_prompts(s, ui)
+
+
+func _draw_banners(s: Vector2) -> void:
 	var by := s.y * 0.3
 	for b in _banners:
 		var k2: float = b.age / b.life
@@ -497,6 +554,8 @@ func _draw() -> void:
 		_text(b.text, Vector2(s.x * 0.5, by), 52, bc, true, 0.96 + 0.35 * (1.0 - minf(b.age * 8.0, 1.0)))
 		by += 62.0
 
+
+func _draw_prompts(s: Vector2, ui: float) -> void:
 	var exec_ready: bool = (duel.e_state == Duel.EState.OPEN and duel.open_reason == "posture" and duel.result == "") \
 		or (not duel.pvp.is_empty() and Time.get_ticks_msec() < duel.pvp_exec_until and duel.result == "")
 	if exec_ready:
@@ -506,7 +565,7 @@ func _draw() -> void:
 		var pulse := 0.6 + 0.4 * sin(_clock * 12.0)
 		_text("SWIPE TO FINISH", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1, 0.9, 0.6, pulse))
 		if duel.can_spare:
-			_text("OR HOLD BLOCK TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
+			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
 			_text("OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
 	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "":
@@ -593,10 +652,12 @@ func _draw_buttons() -> void:
 		draw_set_transform(_desk_origin(), 0.0, Vector2(DESK_K, DESK_K))
 	var can_dodge: bool = duel.dodge_charges >= 1.0
 	var dcol := Color(0.7, 0.85, 1.0) if can_dodge else Color(0.5, 0.5, 0.55)
-	var cl := _disc(r.dodge_l, duel.p_state == Duel.PState.DODGE and duel.dodge_dir < 0, dcol)
-	_chevrons(cl, -1.0, Color(1, 1, 1, 0.85 if can_dodge else 0.35))
-	var cr := _disc(r.dodge_r, duel.p_state == Duel.PState.DODGE and duel.dodge_dir > 0, dcol)
-	_chevrons(cr, 1.0, Color(1, 1, 1, 0.85 if can_dodge else 0.35))
+	var gest := not _buttons()
+	# Gestures: no discs, only faint marks where they were (the charges, and the block state).
+	var cl: Vector2 = r.dodge_l.get_center() if gest else _disc(r.dodge_l, duel.p_state == Duel.PState.DODGE and duel.dodge_dir < 0, dcol)
+	_chevrons(cl, -1.0, Color(1, 1, 1, (0.4 if gest else 0.85) if can_dodge else 0.2))
+	var cr: Vector2 = r.dodge_r.get_center() if gest else _disc(r.dodge_r, duel.p_state == Duel.PState.DODGE and duel.dodge_dir > 0, dcol)
+	_chevrons(cr, 1.0, Color(1, 1, 1, (0.4 if gest else 0.85) if can_dodge else 0.2))
 	for side in [cl, cr]:
 		for i in duel.dodge_max:
 			var filled: bool = duel.dodge_charges >= i + 1
@@ -604,8 +665,10 @@ func _draw_buttons() -> void:
 				Color(0.6, 0.9, 1.0) if filled else Color(1, 1, 1, 0.2))
 
 	var has_shield: bool = duel.shield > 0.0
-	var cb := _disc(r.block, duel.blocking, Color(0.5, 0.7, 1.0) if has_shield else Color(0.6, 0.35, 0.3))
+	var cb: Vector2 = r.block.get_center() if gest else _disc(r.block, duel.blocking, Color(0.5, 0.7, 1.0) if has_shield else Color(0.6, 0.35, 0.3))
 	var sc := Color(1, 1, 1, 0.85 if has_shield else 0.35)
+	if gest:
+		sc = Color(0.6, 0.8, 1.0, 0.9) if duel.blocking else Color(1, 1, 1, 0.3 if has_shield else 0.12)
 	draw_polyline(PackedVector2Array([cb + Vector2(-22, -24), cb + Vector2(22, -24), cb + Vector2(22, 4),
 		cb + Vector2(0, 28), cb + Vector2(-22, 4), cb + Vector2(-22, -24)]), sc, 5.0, true)
 
@@ -681,6 +744,17 @@ func _draw_buttons() -> void:
 func _draw_telegraph(s: Vector2) -> void:
 	if not Run.data.assist and not duel.tutorial:
 		return
+	HudRead.tell(self, duel, s, _clock, _win_flash)
+	HudRead.riposte(self, duel, s, _clock)
+	# Once per save, the first seven seconds of a fight (not in `flags`, which are quest state).
+	if not _buttons() and duel.started and duel.stats.time < 7.0 and not Run.data.get("gesture_hint", false):
+		_text("SWIPE TO STRIKE AND PARRY.  TAP A SIDE TO DODGE.  HOLD TO BLOCK.", Vector2(s.x * 0.5, s.y * 0.86), 22, Color(1, 1, 1, 0.85))
+	elif not Run.data.get("gesture_hint", false) and duel.stats.time >= 7.0:
+		Run.data["gesture_hint"] = true
+
+
+## The telegraph before 7 Dec (a ring and an arrow in the middle of the screen); kept for reference, not drawn.
+func _draw_telegraph_ring(s: Vector2) -> void:
 	if duel.e_state != Duel.EState.WINDUP:
 		return
 	var c := s * Vector2(0.5, 0.42)
@@ -724,7 +798,7 @@ func _draw_tutorial(s: Vector2) -> void:
 		"dodge":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
-			msg = "RED BLADE CANNOT BE PARRIED: DODGE WITH A OR D" if _desk() else "RED BLADE CANNOT BE PARRIED: TAP DODGE"
+			msg = "RED BLADE CANNOT BE PARRIED: DODGE WITH A OR D" if _desk() else ("RED BLADE CANNOT BE PARRIED: TAP DODGE" if _buttons() else "RED BLADE CANNOT BE PARRIED: TAP LEFT OR RIGHT TO DODGE")
 		"strike":
 			msg = "SWIPE BACK AND FORTH TO STRIKE"
 		"execute":
@@ -741,8 +815,9 @@ func _draw_tutorial(s: Vector2) -> void:
 func _draw_pause(s: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.72))
 	_text("PAUSED", Vector2(s.x * 0.5, s.y * 0.2), 60, GOLD)
-	var labels := ["RESUME", "GUIDE ARROWS: %s" % ("ON" if Run.data.assist else "OFF"), "SOUND: %s" % ("ON" if Run.data.sound else "OFF"),
-		"MUSIC: " + Music.level_name(Music.music_level), "EFFECTS: " + Music.level_name(Music.sfx_level)]
+	var labels := ["RESUME", "ARROWS: %s" % ("ON" if Run.data.assist else "OFF"), "SOUND: %s" % ("ON" if Run.data.sound else "OFF"),
+		"MUSIC: " + Music.level_name(Music.music_level), "EFFECTS: " + Music.level_name(Music.sfx_level),
+		"CONTROLS: " + ("BUTTONS" if _buttons() else "GESTURES")]
 	var m := _menu_rects()
 	for i in m.size():
 		var r: Rect2 = m[i]
@@ -751,7 +826,7 @@ func _draw_pause(s: Vector2) -> void:
 		else:
 			draw_rect(r, Color(0.12, 0.11, 0.1, 0.9))
 			draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
-		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i < 3 else 22, Color.WHITE)
+		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i in [0, 2] else (18 if i in [1, 5] else 22), Color.WHITE)
 	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
 		_text("P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))

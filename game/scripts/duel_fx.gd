@@ -254,11 +254,21 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		_slow(float(Tune.B1.perfect_slow), float(Tune.B1.perfect_slow_time))
 		d.hud.edge_flash(Tune.B1.perfect_edge)
 		d.hud.posture_pulse()
+		d.panel.show_panel(mid)
+		if d.pvp.is_empty():
+			_hitstop(float(Tune.READ.panel_freeze))
 	else:
 		d.cam.fov = float(Tune.B1.parry_fov)
 		d.sfx.play("clang")
 		_burst(mid, 28)
 		_slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
+
+
+## The parry window opens on the attack winding up: a high "ting" and a short buzz, so it can be parried by ear.
+func window_open() -> void:
+	d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db), 0.02, float(Tune.READ.ting_pitch))
+	_buzz(int(Tune.READ.ting_buzz))
+	d.hud.window_flash()
 
 
 ## The foe's posture bar fills.

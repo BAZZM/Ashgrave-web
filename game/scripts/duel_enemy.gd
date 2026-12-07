@@ -4,6 +4,8 @@ const Tune := preload("res://scripts/combat_tune.gd")
 
 var d: Duel
 var _feinted := false
+## The window-open cue has sounded for this attack.
+var _rung := false
 
 
 func _init(owner_duel: Duel) -> void:
@@ -116,9 +118,12 @@ func _tick_enemy(delta: float) -> void:
 				d._feint_hold = 0.42 / d.e_speed
 				d.enemy.play(&"feint", 0, d._feint_hold)
 				return
-			if d.tutorial and d.combo.size() == 1 and not d._tutorial_slowed and d.e_timer <= d.parry_window * 0.85:
+			if d.tutorial and d.combo.size() == 1 and not d._tutorial_slowed and d.e_timer <= d.window() * 0.85:
 				d._tutorial_slowed = true
 				d.fx._slow(0.07, 4.0)
+			if not _rung and d.cur_attack.dir != AttackDef.Dir.THRUST and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
+				_rung = true
+				d.fx.window_open()
 			if d.e_timer <= 0.0:
 				_resolve_strike()
 		Duel.EState.RECOVER:
@@ -167,6 +172,7 @@ func _to_idle(gap: float) -> void:
 	d.e_state = Duel.EState.IDLE
 	d.e_timer = gap
 	d.open_reason = ""
+	d.riposte = ""
 	if d.tutorial_hint == "strike" or d.tutorial_hint == "execute":
 		d.tutorial_hint = ""
 	d.enemy.play(&"idle")
@@ -178,6 +184,7 @@ func _begin_attack() -> void:
 	d.e_timer = d.cur_attack.windup / (d.e_speed * (0.8 if d.chill > 0.0 else 1.0))
 	d.windup_total = d.e_timer
 	_feinted = false
+	_rung = false
 	d._feint_hold = 0.0
 	d._tutorial_slowed = false
 	d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
@@ -192,6 +199,7 @@ func _open(duration: float, reason: String) -> void:
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
+	d.riposte = ""
 	d.slash_seq.clear()
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	d.enemy.play(&"broken" if reason in ["broken", "posture"] else &"stagger")
