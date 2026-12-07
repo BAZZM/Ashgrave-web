@@ -26,14 +26,36 @@ func _tick_others(delta: float) -> void:
 			o.timer = 0.6
 			continue
 		o.tell = 1.25
-		node.play(&"windup", AttackDef.Dir.THRUST, 1.25)
+		# An archer draws its bow and a caster raises its hand; the rest wind up a thrust.
+		match _side_kind(o):
+			"bow":
+				node.play(&"aim", 0, 1.0)
+			"cast":
+				node.play(&"cast", 1, 1.0)
+			_:
+				node.play(&"windup", AttackDef.Dir.THRUST, 1.25)
 		node.set_tell(Color(1.0, 0.15, 0.1), 0.6)
 		d.sfx.play("tell", -8.0, 0.02)
 
 
+## "bow" for a side foe that is an archer, "cast" for a caster, "" for the rest (EnemyDef.ranged, its look's "over").
+static func _side_kind(o: Dictionary) -> String:
+	var e := o.def as EnemyDef
+	if e == null or not e.ranged:
+		return ""
+	var over: Dictionary = e.look.get("over", {})
+	return "bow" if over.get("back_bow", false) else ("cast" if over.has("runes") else "")
+
+
 func _side_strike(o: Dictionary) -> void:
 	var node: FighterVisual = o.node
-	node.play(&"strike", AttackDef.Dir.THRUST, 0.1)
+	match _side_kind(o):
+		"bow":
+			node.play(&"shoot", 0, 0.05)
+		"cast":
+			node.play(&"cast", 0, 0.05)
+		_:
+			node.play(&"strike", AttackDef.Dir.THRUST, 0.1)
 	node.set_tell(Color.BLACK, 0.2)
 	o.timer = randf_range(3.5, 5.0) if (o.def as EnemyDef).ranged else randf_range(6.0, 9.0)
 	d.get_tree().create_timer(0.45).timeout.connect(func():
