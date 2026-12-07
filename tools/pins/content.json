@@ -4203,7 +4203,7 @@
     {
      "do": "talk",
      "say": ["Sisters, once. They dug until the water took them, and after. That is what an oath does with a person."],
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -4316,7 +4316,7 @@
      "say": [
       "You came back down. No one who faced the Warden has, in all my years. The tablet, then the Warden. What did he say?"
      ],
-     "text": "Go down to Emberthwaite and tell Elder Maren what you found.",
+     "text": "Go down to Ballusbag and tell Elder Maren what you found.",
      "to": "elder",
      "track": "Tell Maren what you found"
     }
@@ -4603,7 +4603,7 @@
       "Worn bright, and never let out. Years on one small head. Think on that as you climb. I have.",
       "My order dug as far as a sluice and stopped. It opens with a key, and I want that key more than I wanted the crown."
      ],
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -4694,7 +4694,7 @@
       "You have come down with paper in your hand. Not a sword, not a ring. Paper.",
       "If it is for me, give it, or read it to me. If it is not, say so, and I will not ask what it holds."
      ],
-     "text": "Take the Rook's Letter down to Elder Maren in Emberthwaite.",
+     "text": "Take the Rook's Letter down to Elder Maren in Ballusbag.",
      "to": "elder",
      "track": "Take the letter to Maren"
     }
@@ -5320,7 +5320,7 @@
     },
     {
      "do": "talk",
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -5410,7 +5410,7 @@
      ],
      "do": "choose",
      "say": [
-      "Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Emberthwaite are on it.",
+      "Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Ballusbag are on it.",
       "They will have offered you coin to lose it. What did you do?"
      ],
      "text": "Return to Warden Isolde at the end of the forest road.",
@@ -5435,7 +5435,7 @@
     }
    ],
    "giver": "villager",
-   "journal": "Emberthwaite leaves bread out for the heirs. Maren did not ask for it, and did not ask the village to stop.",
+   "journal": "Ballusbag leaves bread out for the heirs. Maren did not ask for it, and did not ask the village to stop.",
    "name": "Hearth Bread",
    "offer": [
     "My mother left bread on the hearthstone for the heirs going north. So do I. It never gets eaten.",
@@ -5521,7 +5521,7 @@
       "Gone down clean. I thought the reeds would catch it. Look at the shelf. It holds one cloak more than you have dead.",
       "New wool, cut to your shoulders. I did not ask. Do not look at it like that."
      ],
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -5603,7 +5603,7 @@
    "name": "Sore but Whole",
    "offer": [
     "I have stopped looking at the faces of the bandits on my road. I had begun to know them.",
-    "Put three down. Then go to Emberthwaite and ask who woke on the hearthstone at dawn. Do not say why you ask."
+    "Put three down. Then go to Ballusbag and ask who woke on the hearthstone at dawn. Do not say why you ask."
    ],
    "order": 540,
    "requires": ["quest:a1_stair", "quest:a1_struck"],
@@ -5629,7 +5629,7 @@
       "Three of them, at dawn, sore as if they had fallen off a roof. Strangers. They asked the way to Gibbet Wood and would not wait for bread.",
       "They had a look about them. Like someone I know. I could not say who."
      ],
-     "text": "Ask a villager in Emberthwaite who woke on the hearthstone at dawn.",
+     "text": "Ask a villager in Ballusbag who woke on the hearthstone at dawn.",
      "to": "villager",
      "track": "Ask who woke on the hearthstone"
     },
@@ -5927,7 +5927,7 @@
     {
      "do": "talk",
      "say": ["The Fence's venison? Best in the vale, and half the price. Nobody asks where a bargain comes from."],
-     "text": "Ask a villager in Emberthwaite what the vale thinks of the Fence's venison.",
+     "text": "Ask a villager in Ballusbag what the vale thinks of the Fence's venison.",
      "to": "villager",
      "track": "Ask what the vale thinks"
     },
@@ -7717,7 +7717,7 @@
      "fog": "Color(0.5686, 0.5569, 0.5216, 1.0)",
      "ground": "Color(0.3686, 0.4196, 0.2196, 1.0)",
      "key": "Color(1.0, 0.8863, 0.7216, 1.0)",
-     "name": "Emberthwaite"
+     "name": "Ballusbag"
     }
    },
    "BRIDGE": "Rect2(66.0, -6.0, 28.0, 6.0)",

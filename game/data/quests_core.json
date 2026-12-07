@@ -54,7 +54,7 @@
      "to": "ranger",
      "text": "Return to Warden Isolde at the end of the forest road.",
      "track": "Return to Warden Isolde",
-     "say": ["Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Emberthwaite are on it.", "They will have offered you coin to lose it. What did you do?"],
+     "say": ["Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Ballusbag are on it.", "They will have offered you coin to lose it. What did you do?"],
      "choices": [["I kept the tally. Here it is.", "tally"], ["I took their coin. The tally burned.", "bribe"]]
     }
    ],
@@ -85,7 +85,7 @@
      "say": ["You pour the draught over the stone. Something in the reeds takes notice."]
     },
     {"do": "kill", "foes": ["hexer"], "need": 1, "text": "Defeat a Mire Hexer. Dodge its bolts, or parry at the last instant to send one back.", "track": "Defeat a Mire Hexer"},
-    {"do": "talk", "to": "alchemist", "text": "Return to Sister Wren in Emberthwaite.", "track": "Return to Sister Wren"}
+    {"do": "talk", "to": "alchemist", "text": "Return to Sister Wren in Ballusbag.", "track": "Return to Sister Wren"}
    ],
    "finish": ["It burns again; I felt it from here.", "The hexers stole their craft from that shrine. Take a little of it back: this binds a foe in frost."],
    "reward": {"gold": 120, "xp": {"alchemy": 300, "sorcery": 200}, "item": "frost_bind"}

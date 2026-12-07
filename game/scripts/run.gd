@@ -554,7 +554,7 @@ static func on_lose() -> void:
 		data.tower_slain = []
 		spawn = "entrance"
 	else:
-		captions.append("You wake by the hearth in Emberthwaite, sore but whole.")
+		captions.append("You wake by the hearth in Ballusbag, sore but whole.")
 	data.in_tower = false
 	data.ow_x = Land.START.x
 	data.ow_z = Land.START.z
