@@ -500,6 +500,23 @@ func _swing_trail(color: Color, t := 0.22) -> void:
 func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 	if _body == null:
 		return
+	# The rig's clip-only actions, in the poses this figure has (rig_visual.gd play()).
+	match action:
+		&"aim":
+			action = &"windup"
+			dir = AttackDef.Dir.THRUST
+		&"shoot", &"cast":
+			action = &"slash"
+			dir = 3
+			duration = minf(duration, 0.15)
+		&"leap":
+			action = &"strike"
+			dir = AttackDef.Dir.OVER
+		&"dodge":
+			if absi(dir) == 2:
+				dir = 0
+		&"jump", &"land":
+			return
 	match action:
 		&"idle", &"recover":
 			_rise()

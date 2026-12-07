@@ -29,7 +29,8 @@ for (const a of process.argv.slice(2)) {
 }
 if (out === ROOT || out.startsWith(ROOT + path.sep)) { console.error('out must be outside the repo'); process.exit(2); }
 // Keep in step with SHOTS in rig_looktest.gd.
-const SHOTS = ['idle', 'slash', 'windup-over', 'parry', 'stagger', 'death', 'walk', 'lum-knight', 'lum-knight_empty'];
+const SHOTS = ['idle', 'slash', 'windup-over', 'parry', 'stagger', 'death', 'dodge-forward', 'dodge-back', 'jump-air', 'land',
+  'leap-top', 'leap-slam', 'bow-aim', 'bow-shoot', 'knife-throw', 'spell-bolt', 'spell-raise', 'walk', 'lum-knight', 'lum-knight_empty'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
