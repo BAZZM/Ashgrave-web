@@ -136,6 +136,8 @@ func announce(text: String) -> void:
 
 
 func open(which: String) -> void:
+	if which != screen and which != "talk":
+		Sfx.ui("ui_open")
 	screen = which
 	page = 0
 	_jr_page = 0
@@ -227,6 +229,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _close() -> void:
+	if screen != "" and screen != "talk":
+		Sfx.ui("ui_close")
 	screen = ""
 
 
@@ -237,6 +241,8 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "talk":
 		talker.press(pos)
 		return
+	if screen != "":
+		Sfx.ui("ui_click")
 	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
 		open("perks")
 		return

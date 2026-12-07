@@ -823,6 +823,7 @@ func interact() -> void:
 		"chest":
 			Run.data.opened.append(e.id)
 			Run.data.gold += int(e.gold)
+			Sfx.ui("coin")
 			var msg := "The chest holds %d gold" % e.gold
 			var item: String = e.get("item", "")
 			if item != "" and not Run.data.inventory.has(item):
@@ -840,6 +841,7 @@ func interact() -> void:
 				Run.captions.append("The fire is warm. There is nothing more it can give you.")
 		"relic":
 			Run.data.relics.append(tier)
+			Sfx.ui("bell")
 			var rel: Dictionary = Story.RELICS[tier]
 			Run.captions.append("%s. %s" % [rel.name, rel.text])
 			Story.found("relic%d" % tier)
@@ -859,6 +861,7 @@ func interact() -> void:
 				_leaving = true
 				Run.data.in_tower = false
 				Run.save()
+				Sfx.ui("door")
 				get_tree().change_scene_to_file.call_deferred("res://scenes/overworld.tscn")
 				return
 	Run.save()

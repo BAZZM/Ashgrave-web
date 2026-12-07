@@ -89,6 +89,7 @@ func _use(id: String) -> void:
 		Run.data.gold -= price
 		Run.add_item(id)
 		Run.equip(id)
+		Sfx.ui("coin")
 		h._say("Bought and equipped.")
 		h.world.refresh_hero()
 		return
@@ -100,6 +101,7 @@ func _use(id: String) -> void:
 			var price := int(int(Items.info(id).price) * 0.4)
 			Run.data.inventory.erase(id)
 			Run.data.gold += price
+			Sfx.ui("coin")
 			Run.save()
 			h._say("Sold for %d gold." % price)
 			return
