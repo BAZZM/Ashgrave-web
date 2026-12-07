@@ -4,6 +4,7 @@ extends RefCounted
 ## buying, selling (40% of the price), honing the weapon, flasks; the hero's combat figures beside it.
 
 const Look := preload("res://scripts/look.gd")
+const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const GOLD := Color(1.0, 0.84, 0.55)
 const SLOT_NAMES := {"weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
 
@@ -31,7 +32,8 @@ func _items() -> Array:
 		return ["flask"]
 	var out: Array = []
 	for id in Items.for_slot(h.tab):
-		if h.screen == "shop" or Run.data.inventory.has(id):
+		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock.
+		if Run.data.inventory.has(id) or (h.screen == "shop" and not Items.info(id).get("loot", false)):
 			out.append(id)
 	return out
 
@@ -89,6 +91,7 @@ func _use(id: String) -> void:
 		Run.data.gold -= price
 		Run.add_item(id)
 		Run.equip(id)
+		Sfx.ui("coin")
 		h._say("Bought and equipped.")
 		h.world.refresh_hero()
 		return
@@ -100,6 +103,7 @@ func _use(id: String) -> void:
 			var price := int(int(Items.info(id).price) * 0.4)
 			Run.data.inventory.erase(id)
 			Run.data.gold += price
+			Sfx.ui("coin")
 			Run.save()
 			h._say("Sold for %d gold." % price)
 			return
@@ -171,8 +175,9 @@ func draw(s: Vector2) -> void:
 		var id: String = items[i]
 		if id == "flask":
 			h._box(r)
-			h._text("Flask", r.position + Vector2(16, 34), 22, GOLD, false)
-			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130)
+			var fx := _card_icon(id, r)
+			h._text("Flask", r.position + Vector2(16 + fx, 34), 22, GOLD, false)
+			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16 + fx, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130 - fx)
 			h._text("%d G" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
 			continue
 		var info := Items.info(id)
@@ -180,23 +185,32 @@ func draw(s: Vector2) -> void:
 		var equipped: bool = Run.data.equipped.get(tab, "") == id
 		var lvl := Run.upgrade_level(id)
 		h._box(r, equipped)
-		h._text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, r.size.x - 150)
-		h._text(Items.describe(id), r.position + Vector2(16, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 140)
+		# With an icon (Art) the card is laid out again: the icon at the left with the status on a band across its foot,
+		# and the name, description and comparison beside it at their own sizes. Without one, as it always was.
+		var ix := _card_icon(id, r)
+		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
+		var name_w := r.size.x - 24 - ix - (72.0 if mastery else 0.0) if ix > 0.0 else r.size.x - 150
+		h._text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
+		h._text(Items.describe(id), r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix if ix > 0.0 else r.size.x - 140)
 		if not equipped:
-			var x := r.position.x + 16
+			var x := r.position.x + 16 + ix
 			for tok in _compare(id):
 				var tw := h._font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 				if x + tw > r.end.x - 12:
 					break
 				h._text(tok[0], Vector2(x, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if tok[1] else Color(1.0, 0.45, 0.4), false)
 				x += tw + 14.0
-		if tab == "weapon" and owned and Run.mastery_level(id) > 0:
-			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - 64, r.position.y + 60), 13, Color(0.6, 0.9, 1.0))
+		if mastery:
+			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - (44 if ix > 0.0 else 64), r.position.y + (30 if ix > 0.0 else 60)), 13, Color(0.6, 0.9, 1.0))
 		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d G" % info.price)
 		if sell_mode and screen == "shop" and owned and not equipped:
 			status = "SELL %d" % int(int(info.price) * 0.4)
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
-		h._text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
+		if ix > 0.0:
+			h.draw_rect(Rect2(r.position + Vector2(8, 70), Vector2(80, 20)), Color(0, 0, 0, 0.72))
+			h._text(status, r.position + Vector2(48, 86), 15, sc, true, 76.0)
+		else:
+			h._text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
 		if equipped and tab == "weapon" and screen == "shop" and lvl < Items.UPGRADE_MAX:
 			var cost := Items.upgrade_price(id, lvl)
 			h._text("HONE %d G" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
@@ -220,3 +234,9 @@ func draw(s: Vector2) -> void:
 	for i in rows.size():
 		h._text(rows[i][0], Vector2(lx, ly + 32 + i * 26.0), 17, Color(1, 1, 1, 0.75), false)
 		h._text(rows[i][1], Vector2(lx + 210, ly + 32 + i * 26.0), 17, Color.WHITE, false)
+
+
+## An item card's icon (Art): frame and icon at the card's left, and how far its text moves right; 0 and nothing
+## drawn when the item has no art, so the card looks as it did.
+func _card_icon(id: String, r: Rect2) -> float:
+	return 84.0 if Art.draw_item(h, id, Rect2(r.position + Vector2(8, 8), Vector2(80, 80))) else 0.0

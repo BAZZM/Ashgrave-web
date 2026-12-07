@@ -52,6 +52,12 @@ static func inscription(tier: int, bloodline: int) -> String:
 
 static func bark(enemy_name: String, moment: String, met_before := false) -> String:
 	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, {})))
+	if b.is_empty():
+		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd).
+		var roam := Content.dict("foes", "roaming")
+		for id in roam:
+			if roam[id].get("name", "") == enemy_name:
+				b = roam[id].get("barks", {})
 	if moment == "intro" and met_before and b.has("again"):
 		return b.again
 	var v: Variant = b.get(moment, "")

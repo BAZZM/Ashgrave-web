@@ -122,27 +122,42 @@ const B1 := {
 ## (run.gd) times a multiplier from `easy` at the start to `hard` at the end of progress, times `kind`.
 ## Not in player-vs-player, where both sides keep the plain window.
 const READ := {
-	easy = 1.6,                 # window multiplier at the start of progress
-	hard = 1.0,                 # ...and at the end of it
+	## window multiplier at the start of progress
+	easy = 1.6,
+	## ...and at the end of it
+	hard = 1.0,
 	kind = {"wild": 1.0, "lesser": 1.0, "elite": 0.93, "guardian": 0.85},
-	wild_levels = [2, 46],      # wild foes: progress runs over these levels
-	loop_step = 0.25,           # tower: progress added per loop (floors give the rest)
-	touch_bonus = 0.04,         # seconds added to the window on a touch screen (screens add input lag)
-	max_of_windup = 0.6,        # the window is at most this share of the attack's windup
-	perfect_of_window = 0.45,   # the perfect window is at most this share of the window
-	ting_sound = "tell",        # the "ting" when the window opens: the windup's glint, louder and higher
+	## wild foes: progress runs over these levels
+	wild_levels = [2, 46],
+	## tower: progress added per loop (floors give the rest)
+	loop_step = 0.25,
+	## seconds added to the window on a touch screen (screens add input lag)
+	touch_bonus = 0.04,
+	## the window is at most this share of the attack's windup
+	max_of_windup = 0.6,
+	## the perfect window is at most this share of the window
+	perfect_of_window = 0.45,
+	## the "ting" when the window opens: the windup's glint, louder and higher
+	ting_sound = "tell",
 	ting_db = -3.0,
 	ting_pitch = 1.3,
-	ting_buzz = 18,             # ms of vibration with it (phones)
-	panel_time = 0.3,           # real seconds of the red silhouette panel on a perfect parry
-	panel_freeze = 0.26,        # the duel freezes this long under it (not in player-vs-player)
+	## ms of vibration with it (phones)
+	ting_buzz = 18,
+	## real seconds of the red silhouette panel on a perfect parry
+	panel_time = 0.3,
+	## the duel freezes this long under it (not in player-vs-player)
+	panel_freeze = 0.26,
 	panel_red = Color(0.74, 0.05, 0.04),
 	panel_ink = Color(0.02, 0.015, 0.015),
-	calm_saturation = 0.15,     # reduce flashing: the freeze drains the colour instead (no red, no bars)
+	## reduce flashing: the freeze drains the colour instead (no red, no bars)
+	calm_saturation = 0.15,
 	calm_brightness = 0.85,
-	riposte_mult = 2.0,         # a riposte is a cut at this many times the damage, counted as a chain ender
-	hold_time = 0.2,            # gestures: a still press held this long blocks
-	tap_move = 28.0,            # ...a press that moves less than this (screen units) and lifts sooner is a tap: a dodge
+	## a riposte is a cut at this many times the damage, counted as a chain ender
+	riposte_mult = 2.0,
+	## gestures: a still press held this long blocks
+	hold_time = 0.2,
+	## ...a press that moves less than this (screen units) and lifts sooner is a tap: a dodge
+	tap_move = 28.0,
 }
 
 ## Sound layers: lists of [sound, volume dB, pitch, delay s, pitch jitter].

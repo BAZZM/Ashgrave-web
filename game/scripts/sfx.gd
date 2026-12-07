@@ -15,6 +15,18 @@ const MOVE_DB := {"step": -17.0, "jump": -15.0, "land": -14.0, "land_heavy": -9.
 static var _streams := {}
 ## name -> the file names of it and its variants, read once from DIR.
 static var _files := {}
+## The players of ui(): under the Music autoload, so a sound started just before a scene change is not cut.
+static var _ui_players: Array[AudioStreamPlayer] = []
+static var _ui_next := 0
+static var _last_pick := {}
+## name -> when ui() last played it (ms). A name is not restarted within UI_GAP_MS: a burst of taps or rewards in one
+## moment (or the pin bot's thousands of taps in a frame) would otherwise pile up playbacks faster than the mixer
+## frees them, and on the web that ran the memory out.
+static var _ui_ms := {}
+const UI_GAP_MS := 60
+## Levels (dB) of the sounds outside a duel's blows (ui()).
+const UI_DB := {"ui_click": -16.0, "ui_open": -14.0, "ui_close": -15.0, "coin": -10.0, "pickup": -10.0, "craft": -8.0,
+	"quest": -7.0, "level_up": -6.0, "door": -8.0, "bell": -8.0}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 
@@ -24,10 +36,20 @@ var ambience := true
 var _move: AudioStreamPlayer
 var _layer_ms := {}
 var _stride := 0.0
-var _last_pick := {}
 
 
 func _ready() -> void:
+	_read_files()
+	if ambience:
+		_move = AudioStreamPlayer.new()
+		add_child(_move)
+	for i in int(Tune.B1.sfx_pool):
+		var p := AudioStreamPlayer.new()
+		add_child(p)
+		_players.append(p)
+
+
+static func _read_files() -> void:
 	if _files.is_empty():
 		for f in DirAccess.get_files_at(DIR):
 			if not f.ends_with(".ogg"):
@@ -39,17 +61,10 @@ func _ready() -> void:
 			if not _files.has(base):
 				_files[base] = []
 			(_files[base] as Array).append(f)
-	if ambience:
-		_move = AudioStreamPlayer.new()
-		add_child(_move)
-	for i in int(Tune.B1.sfx_pool):
-		var p := AudioStreamPlayer.new()
-		add_child(p)
-		_players.append(p)
 
 
 ## The stream for a name (a random variant when it has several), or null. Loads each file once per run.
-func _stream(sound: String) -> AudioStream:
+static func _stream(sound: String) -> AudioStream:
 	if not _streams.has(sound):
 		var list: Array = []
 		for f: String in _files.get(sound, []):
@@ -92,11 +107,37 @@ func act(sound: String) -> void:
 	move(sound, float(MOVE_DB.get(sound, -12.0)))
 
 
-func _start(p: AudioStreamPlayer, s: AudioStream, volume_db: float, pitch_jitter: float, pitch: float) -> void:
+static func _start(p: AudioStreamPlayer, s: AudioStream, volume_db: float, pitch_jitter: float, pitch: float) -> void:
 	p.stream = s
 	p.volume_db = volume_db
 	p.pitch_scale = maxf(pitch + randf_range(-pitch_jitter, pitch_jitter), 0.1)
 	p.play()
+
+
+## A sound outside the blows of a duel (menus, gold, crafting, quests, levels, doors, bells) at its UI_DB level,
+## from any script: Sfx.ui("coin"). It plays on players kept under the Music autoload, so it carries over a
+## scene change. Does nothing before Music is in the tree.
+static func ui(sound: String, volume_db := INF) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host: Node = tree.root.get_node_or_null("Music") if tree != null else null
+	if host == null:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(_ui_ms.get(sound, -100000)) < UI_GAP_MS:
+		return
+	_ui_ms[sound] = now
+	if _ui_players.is_empty():
+		for i in 3:
+			var p := AudioStreamPlayer.new()
+			host.add_child(p)
+			_ui_players.append(p)
+	_read_files()
+	var s := _stream(sound)
+	if s == null:
+		return
+	var pl := _ui_players[_ui_next]
+	_ui_next = (_ui_next + 1) % _ui_players.size()
+	_start(pl, s, float(UI_DB.get(sound, -10.0)) if volume_db == INF else volume_db, 0.04, 1.0)
 
 
 ## Footsteps by distance walked: true once a stride is done. The stride grows with speed (u/s), so the

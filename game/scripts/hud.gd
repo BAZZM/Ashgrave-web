@@ -3,8 +3,8 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
-const HudRead := preload("res://scripts/hud_read.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
+const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; nothing drawn when a file is missing
 
 const SWIPE_MIN := 60.0
 const BTN := 160.0
@@ -34,7 +34,7 @@ var _p_hp_lag := 1.0
 var _clock := 0.0
 var _caption := ""
 var _caption_age := 0.0
-## The parry window just opened (1 to 0): HudRead.tell flashes.
+## The parry window just opened (1 to 0): duel_read.gd tell() flashes.
 var _win_flash := 0.0
 ## Gestures (the default; Run.data.buttons brings the dodge and block buttons back): index -> {"at", "ms", "moved",
 ## "mode"}. A press that stays still is a tap (dodge to that side of the screen) when it lifts before
@@ -261,6 +261,16 @@ func _tick_gestures() -> void:
 				duel.input_block(true)
 
 
+## duel_read.gd (its static drawing), loaded at the first blow it draws (not at all in a fight without one).
+var _read_script: GDScript
+
+
+func _read() -> GDScript:
+	if _read_script == null:
+		_read_script = load("res://scripts/duel_read.gd")
+	return _read_script
+
+
 ## The parry window opened (duel_fx.gd window_open).
 func window_flash() -> void:
 	_win_flash = 1.0
@@ -377,6 +387,26 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 		draw_string(_font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 	if zoom != 1.0:
 		draw_set_transform(Vector2.ZERO)
+
+
+## The loot's icons (Art), in a row after the centred loot line; nothing when no drop has one. Drops are held by
+## their names (Run.on_win), so the material is found by its name.
+func _drop_icons(drops: Array, line: String, at: Vector2, a: float) -> void:
+	if drops.is_empty():
+		return
+	var f := _face(line, 26)
+	var x := at.x + f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 26 if f == _font else _body_size(26)).x * 0.5 + 14.0
+	for d in drops:
+		for m in Craft.MATS:
+			if Craft.MATS[m].name == d:
+				if Art.draw_item(self, m, Rect2(x, at.y - 38.0, 52, 52), a):
+					x += 58.0
+				break
+
+
+func _exit_tree() -> void:
+	Art.release("icon_")
+	Art.release("frame_")
 
 
 ## The face a text is drawn in: Cinzel, or in Cinderlight the plain face for body sizes and for figures.
@@ -515,7 +545,7 @@ func _draw() -> void:
 	if _edge > 0.0:
 		draw_texture_rect(_edge_tex, Rect2(Vector2.ZERO, s), false, Color(_edge_col.r, _edge_col.g, _edge_col.b, _edge))
 	if duel.panel != null and duel.panel.on and not duel.panel.calm and not _result_shown:
-		HudRead.panel(self, duel, s)
+		_read().panel(self, duel, s)
 		_draw_banners(s)
 		return
 	var bars: float = duel.cinematic * s.y * 0.1
@@ -748,37 +778,14 @@ func _draw_buttons() -> void:
 func _draw_telegraph(s: Vector2) -> void:
 	if not Run.data.assist and not duel.tutorial:
 		return
-	HudRead.tell(self, duel, s, _clock, _win_flash)
-	HudRead.riposte(self, duel, s, _clock)
+	if duel.e_state == Duel.EState.WINDUP or duel.riposte != "":
+		_read().tell(self, duel, s, _clock, _win_flash)
+		_read().riposte(self, duel, s, _clock)
 	# Once per save, the first seven seconds of a fight (not in `flags`, which are quest state).
 	if not _buttons() and duel.started and duel.stats.time < 7.0 and not Run.data.get("gesture_hint", false):
 		_text("SWIPE TO STRIKE AND PARRY.  TAP A SIDE TO DODGE.  HOLD TO BLOCK.", Vector2(s.x * 0.5, s.y * 0.86), 22, Color(1, 1, 1, 0.85))
 	elif not Run.data.get("gesture_hint", false) and duel.stats.time >= 7.0:
 		Run.data["gesture_hint"] = true
-
-
-## The telegraph before 7 Dec (a ring and an arrow in the middle of the screen); kept for reference, not drawn.
-func _draw_telegraph_ring(s: Vector2) -> void:
-	if duel.e_state != Duel.EState.WINDUP:
-		return
-	var c := s * Vector2(0.5, 0.42)
-	var left: float = duel.e_timer
-	var a: AttackDef = duel.cur_attack
-	var thrust := a.dir == AttackDef.Dir.THRUST
-	var in_window: bool = left <= duel.parry_window and not thrust
-	var col: Color = Color(1.0, 1.0, 0.85) if in_window else duel.tell_color()
-
-	var k := clampf(left / duel.windup_total, 0.0, 1.0)
-	draw_arc(c, 46.0, 0, TAU, 48, Color(col.r, col.g, col.b, 0.5), 3.0, true)
-	draw_arc(c, 46.0 + 130.0 * k, 0, TAU, 64, col, 6.0 if in_window else 3.0, true)
-	if thrust:
-		_text("!", c + Vector2(0, 22), 64, col)
-		_text("DODGE", c + Vector2(0, 112), 24, col)
-		return
-
-	_arrow(c, [Vector2.LEFT, Vector2.RIGHT, Vector2.UP][a.dir], col)
-	if a.heavy:
-		_text("CANNOT BLOCK", c + Vector2(0, 112), 22, duel.tell_color())
 
 
 func _draw_tutorial(s: Vector2) -> void:
@@ -792,17 +799,12 @@ func _draw_tutorial(s: Vector2) -> void:
 			if duel.e_state != Duel.EState.WINDUP:
 				return
 			var word: String = ["LEFT", "RIGHT", "UP"][duel.cur_attack.dir]
-			var now: bool = duel.e_timer <= duel.parry_window
-			msg = "NOW! SWIPE %s" % word if now else "WAIT FOR THE RING, THEN SWIPE %s" % word
-			if now:
-				var d: Vector2 = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP][duel.cur_attack.dir]
-				var ph := fmod(_clock * 1.6, 1.0)
-				var gc := s * Vector2(0.5, 0.42) + d * (ph - 0.5) * 300.0
-				draw_circle(gc, 26.0, Color(1, 1, 1, 0.75 * (1.0 - ph)))
+			var now: bool = duel.e_timer <= duel.window()
+			msg = "NOW! SWIPE %s" % word if now else "WAIT FOR THE ARROW TO TURN WHITE, THEN SWIPE %s" % word
 		"dodge":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
-			msg = "RED BLADE CANNOT BE PARRIED: DODGE WITH A OR D" if _desk() else ("RED BLADE CANNOT BE PARRIED: TAP DODGE" if _buttons() else "RED BLADE CANNOT BE PARRIED: TAP LEFT OR RIGHT TO DODGE")
+			msg = "RED BLADE CANNOT BE PARRIED: DODGE WITH A OR D" if _desk() else "RED BLADE CANNOT BE PARRIED: TAP A SIDE TO DODGE"
 		"strike":
 			msg = "SWIPE BACK AND FORTH TO STRIKE"
 		"execute":
@@ -876,6 +878,7 @@ func _draw_result(s: Vector2) -> void:
 		if rw.get("flawless", false):
 			loot += "     Flawless"
 		_text(loot, Vector2(s.x * 0.5, y + 56), 26, Color(1.0, 0.88, 0.5, a))
+		_drop_icons(rw.get("drops", []), loot, Vector2(s.x * 0.5, y + 56), a)
 	elif duel.was_in_tower:
 		_text("YOU HAVE FALLEN", Vector2(s.x * 0.5, y), 68, Color(0.9, 0.3, 0.25, a))
 		_text("Bloodline %d takes up the sword. Your skills and gear endure." % Run.data.bloodline, Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))

@@ -568,7 +568,7 @@ opponent (`EnemyDef.new()`) still works.
 
 ## 5. Reading the foe (7 Dec 2026, after the owner's answers)
 
-Built ahead of Build 2, in `Tune.READ` (combat_tune.gd), duel_panel.gd and hud_read.gd. Not in player-vs-player
+Built ahead of Build 2, in `Tune.READ` (combat_tune.gd) and duel_read.gd (loaded only when a fight draws or needs it). Not in player-vs-player
 except the pictures: the windows there stay as they were, so both sides play the same rules.
 
 - **Window by foe.** The player's parry window (run.gd) times a multiplier: 1.6 at the start of progress to 1.0 at

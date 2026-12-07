@@ -177,6 +177,76 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		chunk.obstacles.append(Vector3(p.x, p.y, 0.9))
 
 
+## Phase 1 of the Ballusbag plan (plans/SKIPTON_PLAN.md): the town wall and its gate towers, the keep, the market
+## stalls and the canal lock, as instances of the chunk's batches. A piece belongs to the chunk holding its centre.
+func _add_town(chunk: Dictionary, rect: Rect2) -> void:
+	var t: Node = ow.terrain
+	var blk := Kit.mesh("block")
+	var stone := Kit.mat("wallstone", Color("#6E6A62"))
+	var dark := stone  # one stone batch per chunk: every extra material is another draw call (village limit 240)
+	var wood := Kit.mat("wood", Color(0.34, 0.22, 0.12))
+	var red := Kit.mat("cloth_red", Color("#8E2A22"))
+	var put := func(p: Vector2, yaw: float, size: Vector3, bottom: float, m: Material) -> void:
+		t._inst(blk, m, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(p.x, bottom + size.y * 0.5, p.y)))
+	var gates: Array = Land.GATES.duplicate()
+	gates.sort()
+	for i in gates.size():
+		var a0: float = float(gates[i]) + Land.GATE_HALF
+		var a1: float = (float(gates[i + 1]) if i + 1 < gates.size() else float(gates[0]) + TAU) - Land.GATE_HALF
+		var n := maxi(1, ceili((a1 - a0) * Land.WALL_R / 4.0))
+		var step := (a1 - a0) / n
+		for j in n:
+			var a := a0 + step * (j + 0.5)
+			var p := Land.VILLAGE + Vector2(cos(a), sin(a)) * Land.WALL_R
+			if not rect.has_point(p):
+				continue
+			var tng := Vector2(-sin(a), cos(a))
+			var yaw := -a - PI * 0.5
+			var y := Land.height(p.x, p.y) - 0.5
+			var length := step * Land.WALL_R + 0.3
+			put.call(p, yaw, Vector3(length, 3.6, 1.2), y, stone)
+			for side in [-0.25, 0.25]:
+				put.call(p + tng * length * side, yaw, Vector3(0.9, 0.8, 1.3), y + 3.6, stone)
+		for a in [a0, a1]:
+			var q := Land.VILLAGE + Vector2(cos(a), sin(a)) * Land.WALL_R
+			if not rect.has_point(q):
+				continue
+			var qy := Land.height(q.x, q.y) - 0.5
+			put.call(q, -a, Vector3(3.0, 6.5, 3.0), qy, stone)
+			put.call(q, -a, Vector3(3.6, 0.6, 3.6), qy + 6.5, dark)
+			chunk.obstacles.append(Vector3(q.x, q.y, 1.6))
+	if rect.has_point(Land.KEEP):
+		var k := Land.KEEP
+		var ky := Land.height(k.x, k.y) - 0.5
+		put.call(k, 0.0, Vector3(11, 8, 11), ky, dark)
+		for cx in [-1.0, 1.0]:
+			for cz in [-1.0, 1.0]:
+				put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.2, 10.5, 3.2), ky, dark)
+				put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.8, 0.6, 3.8), ky + 10.5, stone)
+		put.call(k + Vector2(0, 5.6), 0.0, Vector3(2.2, 3.2, 0.3), ky + 0.5, wood)
+		put.call(k + Vector2(0, 5.65), 0.0, Vector3(1.6, 3.4, 0.1), ky + 4.2, red)
+		chunk.obstacles.append(Vector3(k.x, k.y, 7.0))
+	for i in Land.STALLS.size():
+		var sp: Vector2 = Land.STALLS[i]
+		if not rect.has_point(sp):
+			continue
+		var sy := Land.height(sp.x, sp.y)
+		var back := 1.0 if sp.x < 0.0 else -1.0
+		put.call(sp, 0.0, Vector3(1.2, 0.9, 2.6), sy, wood)
+		for pz in [-1.3, 1.3]:
+			put.call(sp + Vector2(-back * 0.8, pz), 0.0, Vector3(0.2, 2.6, 0.2), sy, wood)
+			put.call(sp + Vector2(back * 0.6, pz), 0.0, Vector3(0.2, 2.2, 0.2), sy, wood)
+		put.call(sp, 0.0, Vector3(1.9, 0.15, 3.0), sy + 2.4, red)
+		chunk.obstacles.append(Vector3(sp.x, sp.y, 1.4))
+	var lock := Vector2(Land.LOCK_X, 72)
+	if rect.has_point(lock):
+		for gx in [-5.0, 5.0]:
+			put.call(lock + Vector2(gx, 0), 0.0, Vector3(0.5, 2.6, 9.0), Land.WATER_Y - 1.4, wood)
+			put.call(lock + Vector2(gx, -7.0), 0.0, Vector3(0.3, 0.3, 5.0), 1.1, wood)
+		for gz in [-4.6, 4.6]:
+			put.call(lock + Vector2(0, gz), 0.0, Vector3(12.0, 2.6, 0.8), -1.6, stone)
+
+
 func _fire_light(n: Node3D) -> void:
 	var l := OmniLight3D.new()
 	l.position = Vector3(0, 1.6, 0)

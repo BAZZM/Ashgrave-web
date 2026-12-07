@@ -244,6 +244,13 @@ func _content() -> Dictionary:
 	out["shop"] = {"stock": stock, "flask_price": Items.FLASK_PRICE, "max_flasks": Items.MAX_FLASKS,
 		"materials_sell": Craft.MATS.keys().map(func(m): return [m, int(Craft.MATS[m].price)])}
 	out["new_save"] = Run.defaults()
+	# The drop tables (loot.json) and, for each table, ten seeded rolls (first kill, then not): what the rolls make of them.
+	var loot: GDScript = load("res://scripts/loot.gd")
+	var rolls := {}
+	for t in Content.dict("loot", "tables"):
+		loot.reseed(44)
+		rolls[t] = range(10).map(func(i): return loot.roll(t, i == 0))
+	out["loot"] = {"data": Content.file("loot"), "rolls": rolls}
 	out["hero_look_start"] = Items.hero_look(Items.STARTING)
 	var skills := {}
 	for sk in Craft.SKILLS:
@@ -1008,10 +1015,10 @@ func _hud_taps(hud: WorldHud, w: HudWorld) -> Dictionary:
 				if c.begins_with("players") and y < 110 and x > s.x - 500:
 					row += "--"
 					continue
-				if c.begins_with("map") and y < 125 and x > s.x - 510 and x < s.x - 260:
+				_hud_case(hud, w, c, 1)
+				if c.begins_with("map") and hud._tap(hud.map._quality_rect()).grow(2).has_point(Vector2(x, y)):
 					row += "--"
 					continue
-				_hud_case(hud, w, c, 1)
 				hud._press(0, Vector2(x, y))
 				row += _hud_code(_hud_outcome(hud, w, Vector2(x, y)))
 			rows.append(row)
@@ -1042,8 +1049,7 @@ func _hud_keys(hud: WorldHud, w: HudWorld) -> Dictionary:
 	hud._input(_hud_key(KEY_I))
 	out["in-duel"] = _hud_outcome(hud, w)
 	_hud_case(hud, w, "map-tower", 1)
-	var p := Rect2(50, 30, hud.size.x - 100, hud.size.y - 60)
-	var unstuck := Rect2(p.end.x - 190, p.position.y + 4, 170, 84).get_center()
+	var unstuck: Vector2 = hud.map._unstuck_rect().get_center()
 	hud._press(0, unstuck)
 	var first := _hud_outcome(hud, w)
 	hud.open("map")

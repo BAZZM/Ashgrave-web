@@ -23,6 +23,11 @@ Since Build 22 the characters ship: everything under assets/rig/, data/rig.json 
 `rig`, `rig-cycle` checks (rig_check.gd, rig_looktest.gd, rig_cycle.gd, rig_proof.gd: 0.02 MB in gzip) so the release
 pack is the pack that is tested. The KayKit probe's imports under assets/kaykit/ stay out unless --looktest is given.
 `--rig` is accepted and ignored (it used to make the test pack with the rig).
+
+2D art (tools/art_prep.py; docs/ASSET_PIPELINE.md, "2D art from Midjourney"): game/art/*.webp is packed as it is, like
+every plain file under game/, and read by game/scripts/art.gd. The loading screen's splash and logo live outside the
+pack in loading/; this script points index.html's splash at them when they exist (splash_html), and --check counts
+that as part of being up to date.
 """
 import hashlib
 import re
@@ -188,6 +193,21 @@ def strip_check() -> int:
     return 1 if bad else 0
 
 
+PAGE_ART = ROOT / "loading"  # the loading screen's art (tools/art_prep.py writes it; never packed: the page shows it before the pack loads)
+
+
+def splash_html(html: str) -> str:
+    """The loading screen's pictures in index.html: loading/ui_splash.webp in place of index.png and loading/ui_logo.webp
+    over it, each only when the file is there (so the page never asks for a file that is missing)."""
+    splash = "loading/ui_splash.webp" if (PAGE_ART / "ui_splash.webp").is_file() else "index.png"
+    html, n = re.subn(r'(<img id="status-splash"[^>]*?) src="[^"]*"', lambda m: '%s src="%s"' % (m.group(1), splash), html)
+    assert n == 1, "index.html no longer has the splash <img id=\"status-splash\" ... src=...>"
+    logo = '<img id="status-logo" alt="" src="loading/ui_logo.webp">' if (PAGE_ART / "ui_logo.webp").is_file() else '<img id="status-logo" alt="" hidden>'
+    html, n = re.subn(r'<img id="status-logo"[^>]*>', lambda m: logo, html)
+    assert n == 1, "index.html no longer has <img id=\"status-logo\">"
+    return html
+
+
 def main() -> int:
     if "--stripcheck" in sys.argv:
         return strip_check()
@@ -196,11 +216,12 @@ def main() -> int:
     html = INDEX.read_text()
     current = re.search(r"game_[0-9a-f]{10}\.wasm", html).group(0)
     new_html = html.replace(current, name)
+    new_html = splash_html(new_html)
     new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)
     assert n == 1, "index.html no longer has the pack size in GODOT_CONFIG"
 
     if "--check" in sys.argv:
-        ok = current == name and (ROOT / name).is_file() and (ROOT / name).read_bytes() == pack
+        ok = current == name and (ROOT / name).is_file() and (ROOT / name).read_bytes() == pack and splash_html(html) == html
         print("up to date" if ok else "stale: run tools/build.py")
         return 0 if ok else 1
 

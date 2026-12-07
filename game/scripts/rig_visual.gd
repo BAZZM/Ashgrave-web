@@ -78,6 +78,9 @@ var _arm_bones: Array[int] = []
 ## A figure's own build (rig.json "shape"): [bone index, scale] set on top of every clip, so a foe's arms, legs and
 ## trunk can be longer, thicker or thinner than the KayKit body's. Empty for the heir and the people of the vale.
 var _shape: Array = []
+## On a reshaped figure, the gear hung on its bones: [node, its place on the attachment, bone index]. A bone scaled
+## unevenly (a long thin arm) shears what hangs below it as the joints turn; _unshear() keeps these pieces rigid.
+var _hung: Array = []
 var _clash := 1.4
 var _idle: StringName = Clips.IDLE
 var _chest_off := Quaternion.IDENTITY  # the chest yaw last added on top of the clip (undone before the next advance)
@@ -135,12 +138,14 @@ static func cinder_material() -> ShaderMaterial:
 	if _cinder_mat == null:
 		loads += 2
 		_cinder_mat = Mats.fresh_shaded("cinder", {"atlas": load(DIR + "atlas.png"), "flash": Color.BLACK, "tell": Color.BLACK})
+		if Mats.cel():
+			_cinder_mat.next_pass = Looks.hull()  # the ink contour (docs/ART_BIBLE_CEL.md); every copy carries it
 	return _cinder_mat
 
 
 ## The tiling grain (0.33 MB with its mipmaps): loaded at Full quality only and dropped again at Safe.
 static func _detail_tex() -> Texture2D:
-	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args():
+	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args() or Mats.cel():
 		_detail = null
 	elif _detail == null and ResourceLoader.exists(DETAIL):
 		loads += 1
@@ -339,6 +344,8 @@ func _build_cinder() -> void:
 			"cloak":
 				_cloak_mat = Mats.copy(cinder_material()) as ShaderMaterial
 				_cloak_mat.set_shader_parameter("sway", 1.0)
+				if Mats.cel():
+					_cloak_mat.next_pass = Looks.hull(1.0)
 				mats.append(_cloak_mat)
 				mi2.material_override = _cloak_mat
 				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -361,10 +368,20 @@ func _build_cinder() -> void:
 		m.set_shader_parameter("fire", look.fire)
 		m.set_shader_parameter("fire_k", look.fire_k)
 		m.set_shader_parameter("sil", sil)
+		if look.has("rim"):
+			m.set_shader_parameter("rim_c", look.rim)
 	_apply_grain()
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:
 		_weapon_mat.set_shader_parameter("fire", look.weapon_fire)
+	var wr: Dictionary = look.get("weapon_rar", {})
+	if not wr.is_empty():
+		_weapon_mat.set_shader_parameter("rar", float(wr.rar))
+		_weapon_mat.set_shader_parameter("rar_a", wr.a)
+		_weapon_mat.set_shader_parameter("rar_b", wr.b)
+		_weapon_mat.set_shader_parameter("rar_c", wr.c)
+		_weapon_mat.set_shader_parameter("rar_glow", wr.glow)
+		_weapon_mat.set_shader_parameter("rar_span", wr.span)
 	if _focus_mat != null:
 		_focus_mat.set_shader_parameter("fire", look.get("focus_fire", look.fire))
 		_focus_mat.set_shader_parameter("fire_k", 1.6)
@@ -374,7 +391,17 @@ func _build_cinder() -> void:
 	_clash = float(look.clash)
 	_idle = Clips.IDLE
 	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
+	if String(look.get("dress", "")) != "":
+		# A figure whose own gear is built in code (rig.json `dress`: game/scripts/<dress>_look.gd), hung on this body's bones
+		# in its body material, so it takes the same shading, colours, flash and ink contour as the rest of it.
+		(load("res://scripts/%s_look.gd" % look.dress) as GDScript).call(&"dress", self, _sk, _body_mat)
 	_shape_from(look.get("shape", {}))
+	_hung.clear()
+	if not _shape.is_empty():
+		for att in atts.values():
+			var b := _sk.find_bone((att as BoneAttachment3D).bone_name)
+			for c in (att as Node3D).get_children():
+				_hung.append([c, (c as Node3D).transform, b])
 	_start_player()
 
 
@@ -404,6 +431,22 @@ func _shape_from(shape: Dictionary) -> void:
 	var y1 := _sk.get_bone_global_pose(toe).origin.y
 	_sk.reset_bone_poses()
 	_rig.position.y = (y0 - y1) * _rig.scale.y
+
+
+## Gear on a reshaped figure stays rigid: each hung piece is given the part of its bone's frame that is not a rotation
+## and one even scale (the shear that uneven bone and body scales make as the joints turn) taken off again. The figure's
+## own scale (bulk, tall) is counted in, so in the world the piece only turns and moves with the bone.
+func _unshear() -> void:
+	if _hung.is_empty():
+		return
+	for h in _hung:
+		var n: Node3D = h[0]
+		if not is_instance_valid(n):
+			continue
+		var m: Basis = _rig.basis * _sk.get_bone_global_pose(h[2]).basis
+		var k := pow(absf(m.determinant()), 1.0 / 3.0)
+		var fix := m.inverse() * m.orthonormalized().scaled(Vector3.ONE * k)
+		n.transform = Transform3D(fix, Vector3.ZERO) * (h[1] as Transform3D)
 
 
 ## The grain and the relief finish on this figure's materials, by the quality in force: when it is built, and again from
@@ -631,6 +674,7 @@ func tick(dt: float) -> void:
 		_next()
 	_locomotion()
 	_offsets(dt)
+	_unshear()
 	_update_trail(dt)
 
 
@@ -1015,6 +1059,10 @@ func debug_plain() -> void:
 	for s in _shape:
 		_sk.set_bone_pose_scale(s[0], Vector3.ONE)
 	_shape.clear()
+	for h in _hung:
+		if is_instance_valid(h[0]):
+			(h[0] as Node3D).transform = h[1]
+	_hung.clear()
 	_rig.position.y = 0.0
 	_rig.scale = Vector3.ONE
 	if _head_bone >= 0:
