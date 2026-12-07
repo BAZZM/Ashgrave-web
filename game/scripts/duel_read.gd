@@ -195,7 +195,7 @@ static func tell(hud: Control, duel: Duel, s: Vector2, clock: float, flash: floa
 		var k := clampf(1.0 - left / maxf(duel.windup_total, 0.01), 0.0, 1.0)
 		for side in [-1.0, 1.0]:
 			hud._chevrons(c + Vector2(side * (90.0 + 40.0 * k), 0), side, Color(BLOOD, 0.55 + 0.45 * k))
-		hud._text("DODGE", c + Vector2(0, 74), 26, BLOOD)
+		hud._text("SLAM: DODGE" if a.slam else "DODGE", c + Vector2(0, 74), 26, BLOOD)
 		return
 	var d: Vector2 = DIRS["LRU"[a.dir]]
 	var tail := c - d * LENGTH * 0.5

@@ -527,6 +527,11 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
+scenario('duel-slam', 'a foe that only leaps and slams (red circle at the feet): the bot dodges every slam and wins', (ctx) => solo(ctx, {
+  args: ['--autoplay=x', '--wild=thrall', '--slam'], finish: /^RESULT /, seconds: 150,
+  verify: (lines) => (lines.some((l) => /^SLAM dodged/.test(l)) ? null : 'no SLAM dodged line') || expectResult(/^RESULT win .* hits_taken=0 /)(lines),
+}));
+
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));

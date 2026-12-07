@@ -587,3 +587,7 @@ except the pictures: the windows there stay as they were, so both sides play the
 - **Gestures.** Swipe strikes and parries; a still tap dodges to that side of the screen; a still press held 0.2 s
   blocks until it lifts. Surge, flask, spell, ranged and pause stay buttons. The pause menu's CONTROLS switch
   (saved as `buttons`) brings back the dodge and block buttons. Keys are unchanged.
+- **Jamsheed's slam.** An attack with flag `s` (foes.json; `AttackDef.slam`) is a leap: the foe plays the leap clip, a
+  red circle (Tune.READ `slam_radius`) marks where it lands and the tell reads "SLAM: DODGE". It cannot be parried or
+  blocked; landing in the circle hits for `slam_impact` times the damage. A dodge leaves the foe winded for
+  `slam_open` s. Jamsheed has one slam combo, two when enraged. Test aid: `--slam` (duel-slam scenario).

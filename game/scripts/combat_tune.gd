@@ -154,6 +154,11 @@ const READ := {
 	calm_brightness = 0.85,
 	## a riposte is a cut at this many times the damage, counted as a chain ender
 	riposte_mult = 2.0,
+	## A slam (attack flag "s"): the warning circle's radius at the player's feet, the landing's, and how long the foe
+	## stays open after the player dodges it (it has to get up).
+	slam_radius = 1.8,
+	slam_impact = 2.2,
+	slam_open = 1.2,
 	## gestures: a still press held this long blocks
 	hold_time = 0.2,
 	## ...a press that moves less than this (screen units) and lifts sooner is a tap: a dodge

@@ -59,9 +59,9 @@ def combos(spec, where):
             continue
         for a in combo:
             ok = (isinstance(a, list) and len(a) in (3, 4) and a[0] in ("L", "R", "O", "T") and all(isinstance(x, (int, float)) and x > 0 for x in a[1:3])
-                  and (len(a) == 3 or (isinstance(a[3], str) and set(a[3]) <= set("hf"))))
+                  and (len(a) == 3 or (isinstance(a[3], str) and set(a[3]) <= set("hfs"))))
             if not ok:
-                err("foes: %s[%d]: bad attack %r (want [L|R|O|T, windup, damage multiple, optional flags of h and f])" % (where, i, a))
+                err("foes: %s[%d]: bad attack %r (want [L|R|O|T, windup, damage multiple, optional flags of h, f and s])" % (where, i, a))
 
 
 def main():
