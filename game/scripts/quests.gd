@@ -270,6 +270,7 @@ static func _advance(id: String, choice := "") -> Array:
 static func _complete(id: String) -> Array:
 	var q: Dictionary = QUESTS[id]
 	state(id).done = true
+	Sfx.ui("quest")
 	var r: Dictionary = q.reward
 	var got: Array = []
 	if r.has("gold"):

@@ -470,6 +470,7 @@ static func train(id: String, amount: int) -> bool:
 	var after := skill(id)
 	if after > before:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
+		Sfx.ui("level_up")
 		return true
 	return false
 
