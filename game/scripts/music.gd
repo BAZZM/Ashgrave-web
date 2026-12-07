@@ -34,6 +34,8 @@ var _region := ""
 ## "title", "duel" or "" (exploring): set_region changes only the bed while it is not "".
 var _mode := ""
 var _muted := false
+## The track playing (or coming in after a stinger).
+var _track := ""
 
 const JS := """
 (function(){
@@ -131,6 +133,7 @@ func _js(call: String) -> void:
 
 
 func play_track(track: String, fade := FADE) -> void:
+	_track = track
 	_js("track(%s,%s)" % [JSON.stringify(track), fade])
 
 
@@ -139,6 +142,7 @@ func play_track(track: String, fade := FADE) -> void:
 func stinger(sting: String, then := "", seconds := 8.0) -> void:
 	if then == "" and _mode == "":
 		then = EXPLORE
+	_track = then
 	_js("sting(%s,%s,%s)" % [JSON.stringify(sting), JSON.stringify(then), seconds])
 
 
@@ -174,11 +178,26 @@ func duel_start(def: Object, enc: Dictionary) -> void:
 	var style := str((look as Dictionary).get("style", "")) if look is Dictionary else ""
 	var who := (str(enc.get("wild", "")) + " " + str(enc.get("id", "")) + " " + str(def.get("display_name"))).to_lower()
 	if "jamsheed" in who:
-		stinger("boss_intro", "jamsheed", 6.0)
+		if _track != "jamsheed":  # engage() already brought it in at his leap
+			stinger("boss_intro", "jamsheed", 6.0)
 	elif kind == "guardian" or style == "boss":
 		play_track("boss", FADE_DUEL)
 	else:
 		play_track("fight", FADE_DUEL)
+
+
+## A fight comes before its duel (Jamsheed's leap, jamsheed.gd): the stinger, then the foe's track, held through the duel
+## (duel_start keeps it) until duel_end, or disengage() if no duel follows.
+func engage(sting: String, track: String) -> void:
+	_mode = "duel"
+	if enabled:
+		stinger(sting, track, 6.0)
+
+
+func disengage() -> void:
+	if _mode == "duel":
+		_mode = ""
+		play_track(EXPLORE)
 
 
 ## A duel is over: its stinger, then the place's music again.

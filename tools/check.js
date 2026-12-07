@@ -752,6 +752,89 @@ scenario('jump', 'world jump: height grows with the run-up, a sprint clears the 
   return { ok: ok && c.errors.length === 0, notes };
 }, true);
 
+// ---- 4b3. Jamsheed, the roaming boss: `--autoplay=gather --jamsheed=now --jam-bot=MODE` (game/scripts/jamsheed.gd,
+// jamsheed_bot.gd), in Greywood. Two runs: `dodge-win` runs out of the red circle and wins the duel, `stand-lose` takes the
+// slam and loses. Each must: spawn him in a pine, draw the warning at least leap.warn (1.2 s of game time) before the
+// impact, start the duel (boss music in the first run, played with --music), and give the land back afterwards (the hero
+// walks, the HUD is up, he is gone). JAM_SHOTS=DIR also takes pictures of the first run at 817x645 in the cel look: perched,
+// the warning, the impact and the duel (the game all but stops time at each beat, `--jam-hold`).
+function parseJam(lines) {
+  const out = {};
+  for (const l of lines) {
+    const m = /^JAM (\w+) ?(.*)$/.exec(l);
+    if (!m) continue;
+    const kv = {};
+    for (const part of m[2].split(' ')) { const e = part.indexOf('='); if (e > 0) kv[part.slice(0, e)] = part.slice(e + 1); }
+    (out[m[1]] = out[m[1]] || []).push(kv);
+  }
+  return out;
+}
+
+scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.2 s before he lands, the duel starts (his music), the land comes back after a win and after a loss', async (ctx) => {
+  const notes = [];
+  const rows = [];
+  const row = (label, spec, got, good) => rows.push([label, spec, String(got), !!good]);
+  const shots = process.env.JAM_SHOTS || '';
+  for (const mode of ['dodge-win', 'stand-lose']) {
+    const relay = await ctx.newRelay();
+    const pics = shots && mode === 'dodge-win';
+    const c = await ctx.client(mode, pics ? { width: 817, height: 645, dpr: 1, audio: true } : { width: VW, height: VH, dpr: opts.dpr, audio: true });
+    if (pics) c.look = 'cel';
+    c.stopRe = /^JAM done/;
+    const args = ['--autoplay=gather', '--at=-112,40', '--jamsheed=now', `--jam-bot=${mode}`, '--music'];
+    if (pics) args.push('--jam-hold=6');
+    await c.start(ctx.base, args, [relay.url]);
+    let music = '';
+    let taken = 0;
+    const end = Date.now() + 300 * 1000;
+    while (Date.now() < end && !c.find(/^JAM done/) && !c.errors.length) {
+      await sleep(250);
+      if (pics) {
+        const want = c.lines.filter((l) => /^JAM shot /.test(l));
+        while (taken < want.length) {
+          const beat = want[taken].slice(9).trim();
+          taken++;
+          await sleep(beat === 'duel' ? 300 : 1200);
+          fs.mkdirSync(shots, { recursive: true });
+          await c.page.screenshot({ path: path.join(shots, `jamsheed-${taken}-${beat}.png`) }).catch(() => {});
+        }
+      }
+      // His music from the leap on: the boss_intro stinger, then the "jamsheed" track, through the duel.
+      if (music !== 'jamsheed' && c.find(/^JAM warn/) && !c.find(/^RESULT/)) {
+        const st = await c.page.evaluate(() => { try { return JSON.parse(window.__mus.state()); } catch (e) { return null; } }).catch(() => null);
+        if (st && st.music === 'jamsheed') music = 'jamsheed';
+        else if (st && !music && st.v.some((v) => v[0] === 'sting' && /boss_intro$/.test(v[1]) && v[2])) music = 'boss_intro';
+      }
+    }
+    notes.push(...errorNotes([c]));
+    const a = parseJam(c.lines);
+    const one = (k) => (a[k] || [])[0] || {};
+    const n = Number;
+    row(`${mode}: he appears in a pine`, 'in_tree=true', one('spawn').in_tree, one('spawn').in_tree === 'true');
+    const w = one('warn');
+    const im = one('impact');
+    row(`${mode}: warning circle, then impact (game s)`, `>= ${w.warn || 1.2} between`, `${(n(im.t) - n(w.t)).toFixed(2)}`, a.warn && a.impact && c.lines.findIndex((l) => /^JAM warn/.test(l)) < c.lines.findIndex((l) => /^JAM impact/.test(l)) && n(im.t) - n(w.t) >= n(w.warn) - 0.05);
+    row(`${mode}: the slam`, mode === 'dodge-win' ? 'hit=false (ran clear)' : 'hit=true', `hit=${im.hit} dist=${im.dist}`, im.hit === (mode === 'dodge-win' ? 'false' : 'true'));
+    const du = one('duel');
+    row(`${mode}: the duel starts`, mode === 'dodge-win' ? 'full health' : 'down a quarter', `hp=${du.hp} of ${du.max}`, a.duel && (mode === 'dodge-win' ? n(du.hp) === n(du.max) : n(du.hp) < n(du.max)));
+    const res = lineOf(c.lines, /^RESULT \w+ Jamsheed/) || '';
+    row(`${mode}: the duel ends`, mode === 'dodge-win' ? 'win' : 'loss', res.slice(0, 40), res.startsWith(mode === 'dodge-win' ? 'RESULT win' : 'RESULT lose'));
+    if (mode === 'dodge-win') row('his music from the leap', 'boss_intro stinger, then jamsheed', music, music === 'jamsheed' || music === 'boss_intro');
+    const af = one('after');
+    row(`${mode}: after the duel`, 'hud up, no duel', `won=${af.won} state=${af.state} hud=${af.hud} duel=${af.duel}`, af.hud === 'true' && af.duel === 'false');
+    const dn = one('done');
+    row(`${mode}: the land plays on`, 'hero walks, hud up, Jamsheed gone', `moved=${dn.moved} hud=${dn.hud} jam=${dn.jam}`, n(dn.moved) > 1 && dn.hud === 'true' && dn.jam === 'none');
+    if (pics) row('pictures', '4 beats', taken, taken >= 4);
+    await c.close();
+  }
+  let ok = notes.length === 0;
+  for (const [label, spec, got, good] of rows) {
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  }
+  return { ok, notes };
+}, true);
+
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
 // the hero is put in a tree, a rock, a house and the tower base, slid along a house wall, dashed at
 // obstacles, run through a duel next to an obstacle, and the manual Unstuck is tried. Slices of

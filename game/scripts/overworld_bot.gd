@@ -73,6 +73,9 @@ func _init(owner_world: Overworld) -> void:
 	agreal = "--agility-real" in OS.get_cmdline_user_args()
 	if "--jump-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/jump_bot.gd") as GDScript).new(self, owner_world)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--jam-bot="):
+			jambot = (load("res://scripts/jamsheed_bot.gd") as GDScript).new(self, owner_world, a.trim_prefix("--jam-bot="))
 
 
 func _walk_to(target: Vector3, delta: float) -> Vector3:
@@ -86,6 +89,10 @@ func _walk_to(target: Vector3, delta: float) -> Vector3:
 
 
 func _bot_dir(delta: float) -> Vector3:
+	if jambot != null:
+		if Engine.time_scale > 1.5:
+			Engine.time_scale = 1.0  # the leap is timed in game time; at 4x it is a frame or two on a slow test machine
+		return jambot.dir(delta)
 	if questbot != "":
 		return Vector3.ZERO
 	if ow._bot.begins_with("pvp"):
@@ -639,6 +646,7 @@ func agility_input(dt: float) -> Vector2:
 const AR_FPS := [60, 30, 20]
 var agreal := false
 var jumptest: RefCounted = null  # jump_bot.gd, `--jump-test`
+var jambot: RefCounted = null  # jamsheed_bot.gd, `--jam-bot=MODE`
 var _ar_on := false
 var _ar_in := false
 var _ar_surr := false

@@ -88,6 +88,8 @@ func duel_done(won: bool, d: Duel) -> void:
 	Run.save()
 	if ow._bot == "tour" and not won:
 		print("TOUR hero fell in the land")
+	if ow.jam != null:
+		ow.jam.duel_done(won, d)
 
 
 ## The duel's stand point is not checked against the land; make sure the hero is not left in it.
