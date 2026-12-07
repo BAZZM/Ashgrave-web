@@ -450,8 +450,11 @@ static func env(sky: Node) -> void:
 			e.fog_sky_affect = 0.1
 			p = {"top": Color("#1E2538"), "horizon": fog_c, "glow": Color("#FFA050"), "glow_dir": (tdir + Vector3(0, 0.3, 0)).normalized(),
 				"glow_power": 24.0, "glow_amount": 0.5 + 0.7 * near, "cloud": Color("#3A435A"), "cloud_amount": 0.8}
+	if _cel:
+		_sky_art(sky, ow._biome, p)
+		_post(ow.get_viewport().get_camera_3d())
 	# The sky is only redrawn when a value changes by a visible amount (each change rebuilds its reflection map).
-	var sig := "%s|%.2f|%.2f|%.1f|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html()]
+	var sig := "%s|%.2f|%.2f|%.1f|%s|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(), str(p.get("pano_on", 0.0))]
 	if sig != _nodes.sky_sig:
 		_nodes.sky_sig = sig
 		for k in p:
@@ -484,6 +487,89 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	e.fog_sky_affect = 0.0
 	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_EMBER, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
 		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud": pal.cloud, "cloud_amount": 0.85}
+
+
+## The cel look's painted skies (option 2 of 7 Dec 2026, docs/ART_TO_3D.md): which place painting is wrapped round the
+## horizon in each region, the sky's colour above it, and how high the painting reaches. The files are in the site's
+## art/ folder, outside the pack (streamed on the web, like the cutscene stills); a region without one keeps the drawn sky.
+const SKY_ART := {
+	"village": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"meadow": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"forest": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
+	"marsh": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
+	"quarry": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"ruins": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
+}
+const SKY_STREAM := "art/"
+static var _sky_tex := {}
+static var _sky_http: HTTPRequest
+static var _sky_wanted := ""
+
+
+## Put the region's painting in the sky parameters `p` once it has arrived (asks for it the first time).
+static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
+	var row: Dictionary = SKY_ART.get(biome, {})
+	if row.is_empty():
+		return
+	var t: Texture2D = _sky_tex.get(row.file)
+	if t == null:
+		_sky_fetch(sky, row.file)
+		return
+	p["pano"] = t
+	p["pano_on"] = 1.0
+	p["pano_h"] = row.h
+	p["top"] = row.top
+	p["horizon"] = (p.horizon as Color).darkened(0.55)
+	p["cloud_amount"] = 0.0
+
+
+static func _sky_fetch(sky: Node, file: String) -> void:
+	if _sky_tex.has(file) or _sky_wanted != "":
+		return
+	if not OS.has_feature("web"):
+		var b := FileAccess.get_file_as_bytes("res://art/%s.webp" % file)  # a desktop build packs them
+		_sky_set(file, b)
+		return
+	_sky_wanted = file
+	if _sky_http == null or not is_instance_valid(_sky_http):
+		_sky_http = HTTPRequest.new()
+		sky.add_child(_sky_http)
+		_sky_http.request_completed.connect(func(res: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+			var f := _sky_wanted
+			_sky_wanted = ""
+			_sky_set(f, body if res == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()))
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(SKY_STREAM + file + ".webp"), true))
+	if _sky_http.request(url) != OK:
+		_sky_wanted = ""
+		_sky_set(file, PackedByteArray())
+
+
+static func _sky_set(file: String, bytes: PackedByteArray) -> void:
+	var img := Image.new()
+	if bytes.is_empty() or img.load_webp_from_buffer(bytes) != OK:
+		_sky_tex[file] = null  # missing: the drawn sky stays
+		return
+	_sky_tex[file] = ImageTexture.create_from_image(img)
+
+
+## The ink pass (Mats POST_CEL) on the camera that draws the land: one quad, made once per camera.
+static func _post(cam: Camera3D) -> void:
+	if cam == null or cam.has_node("CelPost"):
+		return
+	var q := MeshInstance3D.new()
+	q.name = "CelPost"
+	var m := QuadMesh.new()
+	q.mesh = m
+	q.custom_aabb = AABB(Vector3(-1e5, -1e5, -1e5), Vector3(2e5, 2e5, 2e5))
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# The full pass reads the frame back, which the web engine can only do at a 3D scale of 1 (Quality.apply).
+	var full := not OS.has_feature("web") or cam.get_viewport().scaling_3d_scale >= 0.999
+	var mat := Mats.shaded("post" if full else "postsnow", {}, "look|post" if full else "look|postsnow")
+	mat.render_priority = 127
+	q.material_override = mat
+	cam.add_child(q)
+	q.position = Vector3(0, 0, -1)
 
 
 ## Turn the key light so it falls from the upper left of what `cam` sees, a little from in front (by the camera's turn

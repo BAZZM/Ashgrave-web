@@ -1,4 +1,5 @@
 extends RefCounted
+const Mats := preload("res://scripts/mats.gd")
 ## Quality levels: what each level turns off or lowers. Pure data and appliers: it does not read the
 ## save (Run does: Run.quality_level(), Run.quality_allows("textures")), so there is no load cycle.
 ##
@@ -61,6 +62,9 @@ static func apply(vp: Viewport, level: String) -> void:
 		var px := float(mini(sz.x, sz.y))
 		vp.msaa_3d = Viewport.MSAA_DISABLED
 		var scale := clampf(clampf(640.0 / maxf(px, 1.0), 0.45, 1.0) * float(value(level, "scale_k", 1.0)), 0.3, 1.0)
+		# The cel look's ink pass needs a 3D scale of 1 (look.gd `_post`): a scale close to it is taken up to 1.
+		if scale >= 0.85 and Mats.cel():
+			scale = 1.0
 		if not is_equal_approx(vp.scaling_3d_scale, scale):
 			vp.scaling_3d_scale = scale
 		# With shadows off the atlas is released (size 0), not left allocated. The pixel-ratio cap (dpr_cap) is read by
