@@ -10,7 +10,7 @@ const Mats := preload("res://scripts/mats.gd")
 const Art := preload("res://scripts/art.gd")
 const Loot := preload("res://scripts/loot.gd")
 const Look := preload("res://scripts/look.gd")
-## Until lane mj7 (effects) is merged, its loot_beam is the stand-in in loot_fx.gd (see there).
+## loot_fx.gd draws the glow and beam (the effects script's in the cel look).
 const Fx := preload("res://scripts/loot_fx.gd")
 
 const PICK_R := 1.5

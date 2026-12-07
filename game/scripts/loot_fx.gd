@@ -1,13 +1,13 @@
 extends RefCounted
-## STAND-IN for lane mj7's `Fx.loot_beam(parent, pos, rarity)` until that lane is merged: same name, same arguments, same
-## job (the glow on the ground under a drop and the beam over it, coloured by rarity). overworld_loot.gd calls it as
-## `Fx.loot_beam` through `const Fx := preload("res://scripts/loot_fx.gd")`; on merge, drop that const (so `Fx` is the
-## effects lane's class) and delete this file.
+## The glow and beam over a drop, coloured by rarity: `loot_beam(parent, pos, rarity)`, called by overworld_loot.gd.
+## In the ink-and-cel look it is the effects script's (fx.gd: an inked column of rising streaks and a turning ring at its
+## foot, ash grey, bone, blood, ember gold). The other looks keep the soft glow below.
 ## Common: a grey glow on the ground only. Uncommon, rare, legendary: a beam, taller with the rarity.
 ## Shared meshes and one material per rarity and part (Mats.put/peek), so a hundred drops cost no new resources.
 
 const Mats := preload("res://scripts/mats.gd")
 const Loot := preload("res://scripts/loot.gd")
+const Fx := preload("res://scripts/fx.gd")
 
 const BEAM_H := {"common": 0.0, "uncommon": 1.6, "rare": 2.8, "legendary": 4.4}
 
@@ -16,6 +16,8 @@ static var _beam: CylinderMesh
 
 
 static func loot_beam(parent: Node3D, pos: Vector3, rarity: String) -> Node3D:
+	if Mats.cel():
+		return Fx.loot_beam(parent, pos, rarity)
 	if _disc == null:
 		_disc = QuadMesh.new()
 		_disc.size = Vector2(1.5, 1.5)

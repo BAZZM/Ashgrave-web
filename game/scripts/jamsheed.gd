@@ -17,7 +17,7 @@ extends RefCounted
 ## makes every roll in his regions come up (at any level), `--jamsheed=off` stops the random spawn; `--jam-hold=SECONDS` (screenshots) all but stops time for that long at each beat and says "JAM shot
 ## <beat>". With a bot running it prints "JAM ..." lines (tools/check.js `jamsheed`).
 
-const Fx := preload("res://scripts/jamsheed_fx.gd")  # stand-in for the effects lane's Fx.slam_warning / Fx.slam_impact
+const Fx := preload("res://scripts/jamsheed_fx.gd")  # the slam warning and impact (fx.gd's in the cel look)
 const ID := "jamsheed"
 ## A pine of the land is the "pine" mesh (overworld_kit.gd, 6.6 u at size 1) and stands in the obstacle list as a circle of
 ## radius 0.55 * size (overworld_terrain.gd _place).

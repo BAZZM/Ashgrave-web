@@ -288,9 +288,13 @@ def rig(r, items, foes):
             err("rig: figures.%s carries a weapon; the people of the vale carry tools only" % key)
 
 
+# The effect shapes game/scripts/fx.gd draws (tools/fx_prep.py makes them); no data row names them.
+FX_ART = {"fx_hit_slash", "fx_heavy_slash", "fx_blood", "fx_parry", "fx_ember_bolt"}
+
+
 def art(a, all_items, mats, extra=frozenset()):
     """art.json: every item, material and the flask has an icon row; a row's icon is an icon_ id and its rarity one of
-    `rarities`; every file in game/art/ is a .webp that some row, a rarity frame or the logo names."""
+    `rarities`; every file in game/art/ is a .webp that some row, a rarity frame, the logo or FX_ART names."""
     rar = a.get("rarities", [])
     if rar != ["common", "uncommon", "rare", "legendary"]:
         err("art: rarities must be common, uncommon, rare, legendary (one frame_<rarity> each)")
@@ -309,7 +313,7 @@ def art(a, all_items, mats, extra=frozenset()):
             err("art: icons.%s: icon %r is not an icon_ id" % (k, row["icon"]))
         if row["rarity"] not in rar:
             err("art: icons.%s: rarity %r is not one of rarities" % (k, row["rarity"]))
-    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo", "ui_title_backdrop"} | set(extra)
+    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo", "ui_title_backdrop"} | FX_ART | set(extra)
     art_dir = DATA.parent / "art"
     for f in sorted(art_dir.iterdir()) if art_dir.is_dir() else []:
         if f.suffix != ".webp":

@@ -58,7 +58,7 @@ static func slash(parent: Node, pos: Vector3, screen_dir: Vector2, heavy := fals
 
 ## Blood out of a wound at `pos`, thrown along `dir` (world space; zero: everywhere). `amount` 1 a cut, 2 a heavy one.
 static func blood(parent: Node, pos: Vector3, dir := Vector3.ZERO, amount := 1.0) -> void:
-	var c := _card(parent, "fx_blood", pos + dir * 0.25, 1.4 + 0.5 * amount, 1.0)
+	var c := _card(parent, "fx_blood", pos + dir * 0.35, 0.85 + 0.35 * amount, 1.0)
 	if c != null:
 		var m: ShaderMaterial = c.get_meta("m")
 		m.set_shader_parameter("spin", randf() * TAU)
@@ -90,13 +90,14 @@ static func parry(parent: Node, pos: Vector3, perfect := false) -> void:
 	p.restart()
 
 
-## A ring of force running out over the ground from `pos` to `radius`.
-static func shockwave(parent: Node, pos: Vector3, radius := 2.5) -> void:
+## A ring of force running out over the ground from `pos` to `radius`; returns the (pooled) ring.
+static func shockwave(parent: Node, pos: Vector3, radius := 2.5) -> Node3D:
 	var r := _ring(parent, pos, radius)
 	var m: ShaderMaterial = r.get_meta("m")
 	m.set_shader_parameter("mode", 0.0)
 	m.set_shader_parameter("core", BONE)
 	_play(r, 0.5)
+	return r
 
 
 ## Puffs of dust round `pos` (a landing, a slam).
@@ -119,13 +120,14 @@ static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: flo
 	return r
 
 
-## The slam lands at `pos`: a shockwave out to `radius`, dust round it and stones thrown up.
-static func slam_impact(parent: Node, pos: Vector3, radius: float) -> void:
-	shockwave(parent, pos, radius * 1.3)
+## The slam lands at `pos`: a shockwave out to `radius`, dust round it and stones thrown up. Returns the shockwave.
+static func slam_impact(parent: Node, pos: Vector3, radius: float) -> Node3D:
+	var ring := shockwave(parent, pos, radius * 1.3)
 	land_dust(parent, pos, radius * 0.7)
 	var p := _emit(parent, "debris", pos + Vector3(0, 0.1, 0))
 	p.emission_sphere_radius = radius * 0.4
 	p.restart()
+	return ring
 
 
 ## The fallen go to ash: grey flakes rise off a body `height` tall standing at `pos` (its feet), dust at its feet.
@@ -250,7 +252,8 @@ static func hush(parent: Node, pos: Vector3, radius := 2.2) -> void:
 
 
 ## A column of light over loot at `pos`, in the frame colour of `rarity` (common, uncommon, rare, legendary): ash grey,
-## bone, blood, ember gold. Stays until freed (it is the caller's node; free it when the loot is taken).
+## bone, blood, ember gold. `pos` is in the parent's space (as loot_fx.gd's). Stays until freed (it is the caller's node;
+## free it when the loot is taken). Shared mesh and one material per rarity and part: a hundred drops make nothing new.
 static func loot_beam(parent: Node, pos: Vector3, rarity := "common") -> Node3D:
 	var c: Color = RARITY.get(rarity, ASH)
 	var root := Node3D.new()
@@ -271,8 +274,8 @@ static func loot_beam(parent: Node, pos: Vector3, rarity := "common") -> Node3D:
 	foot.position.y = 0.04
 	foot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(foot)
+	root.position = pos
 	parent.add_child(root)
-	root.global_position = pos
 	return root
 
 

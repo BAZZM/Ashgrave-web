@@ -1,13 +1,13 @@
 extends RefCounted
-## STAND-IN for the effects lane (lane/mj7-fx), which is building `Fx.slam_warning(parent, pos, radius, seconds)` and
-## `Fx.slam_impact(parent, pos, radius)` in its own effects script. Same names and arguments, so jamsheed.gd needs only its
-## preload swapped to that script when it is merged; this file can then go.
-##
-## slam_warning: a blood-red ink ring on the ground at `pos`, `radius` wide, filling inward with red until `seconds` have
+## Jamsheed's slam marks: `slam_warning(parent, pos, radius, seconds)` and `slam_impact(parent, pos, radius)`.
+## In the ink-and-cel look both are the effects script's (fx.gd: a pooled blood ring that fills and flickers toward the
+## blow; a shockwave, dust and thrown stones). The other looks keep the first drawing below:
+## slam_warning: a blood-red ring on the ground at `pos`, `radius` wide, filling inward with red until `seconds` have
 ## passed, then gone. slam_impact: a shockwave ring of ink and ash out past `radius`, a pale flash and flying stones.
-## Both are added under `parent` and free themselves.
+## Both are added under `parent` and free themselves (the cel look's are pooled and hide themselves).
 
 const Mats := preload("res://scripts/mats.gd")
+const Fx := preload("res://scripts/fx.gd")
 const BLOOD := Color("#B3121B")
 const INK := Color("#0E0C0B")
 const ASH := Color("#8A8580")
@@ -48,6 +48,8 @@ static func _disc(mat: Material) -> MeshInstance3D:
 
 
 static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: float) -> Node3D:
+	if Mats.cel():
+		return Fx.slam_warning(parent, pos, radius, seconds)
 	var root := Node3D.new()
 	root.name = "SlamWarning"
 	parent.add_child(root)
@@ -67,6 +69,8 @@ static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: flo
 
 
 static func slam_impact(parent: Node, pos: Vector3, radius: float) -> Node3D:
+	if Mats.cel():
+		return Fx.slam_impact(parent, pos, radius)
 	var root := Node3D.new()
 	root.name = "SlamImpact"
 	parent.add_child(root)
