@@ -116,6 +116,7 @@ static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: flo
 	m.set_shader_parameter("mode", 1.0)
 	m.set_shader_parameter("core", BONE)
 	m.set_shader_parameter("body", BLOOD)
+	r.global_position.y += 0.1 + radius * 0.06  # over the bumps of the land round it
 	_play(r, maxf(seconds, 0.05))
 	return r
 
@@ -123,6 +124,7 @@ static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: flo
 ## The slam lands at `pos`: a shockwave out to `radius`, dust round it and stones thrown up. Returns the shockwave.
 static func slam_impact(parent: Node, pos: Vector3, radius: float) -> Node3D:
 	var ring := shockwave(parent, pos, radius * 1.3)
+	ring.global_position.y += 0.1 + radius * 0.06
 	land_dust(parent, pos, radius * 0.7)
 	var p := _emit(parent, "debris", pos + Vector3(0, 0.1, 0))
 	p.emission_sphere_radius = radius * 0.4
@@ -260,7 +262,7 @@ static func loot_beam(parent: Node, pos: Vector3, rarity := "common") -> Node3D:
 	var beam := MeshInstance3D.new()
 	var cyl := _beam_mesh()
 	beam.mesh = cyl
-	var core := GOLD.lightened(0.5) if rarity == "legendary" else BONE
+	var core := GOLD.lightened(0.5) if rarity == "legendary" else (ASH.lightened(0.35) if rarity == "common" else BONE)
 	beam.material_override = Mats.shaded("fxbeam", {"body": c, "core": core}, "fx|beam|" + rarity)
 	var tall := 4.5 if rarity == "legendary" else (3.5 if rarity == "rare" else 2.6)
 	beam.scale = Vector3(1, tall, 1)
