@@ -9,7 +9,7 @@
 //
 // Environment: PIN_UPDATE=1 rewrites tools/pins/*.json from this build (the `pin-` scenarios), BUDGET_PRINT=1 prints the
 // `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part,
-// AG_LOOK=classic runs every client in the look before Build 22 (?look=classic; the default is Cinderlight) and AG_RIG=0
+// AG_LOOK=classic runs every client in the look before Build 22 (?look=classic; the default is the cel look since Build 26, AG_LOOK=a plain Cinderlight) and AG_RIG=0
 // draws Cinderlight on the old primitive figures (?rig=0), for measuring one against the other,
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
@@ -1100,7 +1100,9 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
       if (!rest.length) { ok = false; notes.push(`FAIL: ${level} ${what}: no PERFLOG lines`); await c.close(); continue; }
       const wrong = rest.filter((x) => x.q !== level || x.textures !== (level === 'full' ? 1 : 0) || x.models !== (level === 'full' ? 1 : 0) || (level === 'safe' && x.texheld !== 0));
       // Full on land holds the ground grain (2 maps) and the tree grain (lane G4a) at least; Safe holds nothing (checked above).
-      const heldLow = level === 'full' && what === 'land' ? rest.filter((x) => x.texheld < 3) : [];
+      // The ink-and-cel look (the default since Build 26) draws ground and trees flat, with no grain: only other looks hold them.
+      const celLook = ['', 'cel'].includes(process.env.AG_LOOK || '');
+      const heldLow = level === 'full' && what === 'land' && !celLook ? rest.filter((x) => x.texheld < 3) : [];
       const scene = rest.filter((x) => x.dirlights > 0);
       const want = 1.0; // safe keeps the full render scale and sky radiance (see docs/PERF_BUDGET.md); its levers are the cap and shadows
       const badScale = rest.filter((x) => Math.abs(x.scale3d - want) > 0.011);
@@ -1409,7 +1411,7 @@ scenario('pin-hud', 'the land and tower HUD (world_hud.gd) on a stand-in world: 
 });
 
 const PIN_SCENES = ['g3-hearthvale', 'g3-greywood', 'tower-hall'];
-scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (Cinderlight, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
+scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (the cel look since Build 26, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const g of PIN_SCENES) {

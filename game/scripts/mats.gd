@@ -113,7 +113,8 @@ const CEL_GOLD := Color("#F2B33D")
 const CEL_OF := {"sky": true, "beacon": true, "cinder": true}
 
 
-## Whether the game runs in the ink-and-cel look: `--look=cel`, or `?look=cel` on the page. Read once. Every material the
+## Whether the game runs in the ink-and-cel look: the default since Build 26 (`--look=cel` / `?look=cel` still name it;
+## `--look=a` gives plain Cinderlight, `--look=classic` the look before Build 22). Read once. Every material the
 ## library makes then takes the look (`_cel_std`, `cel_code`), so no other script has to ask.
 static func cel() -> bool:
 	if _cel < 0:
@@ -125,7 +126,7 @@ static func cel() -> bool:
 			var q: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('look') || ''", true)
 			if q is String:
 				want = q
-		_cel = 1 if want == "cel" else 0
+		_cel = 1 if want in ["", "cel"] else 0
 	return _cel == 1
 
 
