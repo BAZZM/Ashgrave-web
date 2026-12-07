@@ -65,6 +65,10 @@ static func mesh(key: String) -> Mesh:
 		"reed": m = MeshKit.lathe([[0.05, 0.0], [0.035, 1.3], [0.07, 1.45], [0.0, 1.7]], 4)
 		"herb": m = MeshKit.lathe([[0.0, 0.0], [0.05, 0.05], [0.03, 0.34], [0.17, 0.42], [0.0, 0.5]], 6)
 		"roof": m = MeshKit.lathe([[5.6, 0.0], [0.0, 2.9]], 4)
+		"block":
+			var bk := BoxMesh.new()
+			bk.size = Vector3.ONE
+			m = bk
 		"wall":
 			var b := BoxMesh.new()
 			b.size = Vector3(3.2, 3.0, 0.9)
