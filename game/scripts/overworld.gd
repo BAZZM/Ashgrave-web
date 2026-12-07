@@ -11,6 +11,7 @@ const OverworldInteract := preload("res://scripts/overworld_interact.gd")
 const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
 
 var is_land := true
 var theme := {"name": "Hearthvale", "special": "open"}
@@ -212,6 +213,7 @@ func _ready() -> void:
 		_assettest_setup()
 	if _looktest != null:
 		_looktest_setup()
+	Cutscene.play_asked(self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
 	if _bot != "":
 		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
 
@@ -421,6 +423,8 @@ func begin() -> void:
 	started = true
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
+	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
+		Cutscene.event("new_game")  # the prologue's waking, once, for a new save
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Hearthvale. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")

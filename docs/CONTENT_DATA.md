@@ -18,6 +18,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
+| `cutscenes.json` | `sequences` (cutscenes: shots of stills with drift and caption lines), `hooks` (which story event plays which), `cards` (the boss title cards) | `cutscene.gd` (`Cutscene.play`, `Cutscene.event`, `Cutscene.boss_card`); section "Cutscenes" below |
 | `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
 
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
@@ -109,6 +110,64 @@ money). Elsewhere it was derived from the price, once, and written into the file
 
 Nothing is legendary yet (the brief's legendary items, Ballad-Breaker and the Molten crown, are not in the game).
 A new item needs its row here or the lint fails, as in `rig.json`.
+## Cutscenes (`cutscenes.json`, lane mj8)
+
+A **sequence** (`sequences.<id>`) has a `title` (the journal's replay list shows it), optionally a `sting` (a music
+stinger of `audio/music/`, played as it starts, e.g. `boss_intro`) and `shots`. A **shot** is:
+
+- `image`: a still's id. `game/scripts/cutscene.gd` reads `res://art/<id>.webp` (the pack, through `Art.tex`) if it is
+  there, else fetches `art/<id>.webp` from the site root while the cutscene plays (the stills do not fit the pack's
+  download limit; see below). A shot waits up to 2.5 s for its picture, then plays on without it.
+- `seconds`: how long the shot holds (1.5 to 20); its caption lines share it equally, one on screen at a time.
+- `drift`: `{"from": [x, y, zoom], "to": [x, y, zoom]}`. x and y (0 to 1) are the point of the picture held at the centre
+  of the window, zoom (1 to 1.6) is times the size that just covers the window; the camera eases from one to the other
+  over the shot (a slow Ken Burns move; a point near an edge is held as near as the picture allows).
+- `sound`: an effect of `game/audio/sfx/` played at the cut (`slam`, `bell`, `whoosh`, `leap`, `door`, `finish`,
+  `spell_hush`, `spell_fire`...).
+- `lines`: `[{"who": "Old Hobb", "say": "..."}]`; `who` is optional (no speaker: narration). 160 characters at most
+  (the brief's limit for a talk line).
+
+`hooks` maps a story event to a sequence; each plays once per save (seen ids are kept in the save under `flags.cuts`, a
+list, so older builds load the save unchanged) and never under a test argument (`Music.QUIET_ARGS`), so no bot waits on
+one. The events the game sends:
+
+| Event | Sent by | Today |
+|---|---|---|
+| `new_game` | `overworld.gd` `begin()`, when the save has no quest and bloodline 1 | `wake` (the prologue) |
+| `step:<quest>:<n>` | `quests.gd` `_advance`, as step n (from 0) of that quest is done | `step:oath:1` (the broken altar) plays `oath` |
+| `before:<name>` | `duel.gd` `_ready`: played before the duel begins (nothing moves until it ends); matched in either case inside the foe's name | `The Hollow Regent` plays `pyre_court`; `Jamsheed` plays `jamsheed` |
+| `beat:<name>` | `duel.gd` `_end`, for every foe beaten | `Keeper of the Grave Gate` plays `widow` |
+| `ending:finish`, `ending:spare`, `ending:throne` | `duel.gd`: how the Hollow Regent was left when the heir had the choice (every relic) | `end_finish`, `end_spare`, `end_throne` |
+
+Sequences that `beat:`, `step:` and the rest queue (`Cutscene.waiting`) are played by the land or tower HUD
+(`world_hud.gd`) once the hero is free (no screen open, no duel), with the game paused under them; the endings and the
+widow play after the scene reloads. `raid` and `rite` (Act 3) have no hook yet: the game has no Act 3.
+
+`cards.bosses` maps the name a foe shows to its title card: `id` (short, for `--cutscene=card:<id>`), `portrait` (an
+art id), `name` (big lettering) and `title` (the line under it). A duel against any foe with a row shows its card
+for `cards.seconds` instead of the name banner (not in a player duel, not under a test argument). `cards.card` is the
+slash picture, `cards.sound` the effect at the card. Every guardian, the usurper, and three bosses the game does not
+have yet (the Drowned Abbess, the Unburied King, Jamsheed) have rows.
+
+**Seeing them.** The game argument `--cutscene=wake` (after `"--"` in `GODOT_CONFIG.args`; check.js's
+`--probe "--cutscene=wake"` passes it) plays a sequence over the title; `--cutscene=wake,card:regent` plays several in turn;
+`--cutscene=card` with a duel's bot arguments puts the card in that duel. Seen cutscenes are listed in the journal under
+CUTSCENES (tap one to watch it again). `node tools/check.js cutscene` plays a sequence and two cards under the bot and a
+guardian duel with its card, and checks that each ends by itself and lets its pictures go (CUT_SHOTS=DIR saves
+screenshots).
+
+**Files and bytes.** `tools/cut_prep.py` makes them (docstring). The 15 stills (1280 wide, quality 70) are 1.40 MB,
+more than the pack's room under its 4.85 MB gzip limit (4.56 MB before them), so all 15 live at the site root in
+`art/`, fetched only while a cutscene shows them, like the music (check.js `budget` reports them as "streamed later",
+limit 2 MB). In the pack: the card's slash (29 KB) and the six guardians' portraits (88 KB, 288 px), which a duel shows
+at once. A still copied into `game/art/` is read from the pack first, with no code change.
+
+**Memory.** At most two stills are decoded at once (during the 0.6 s cross-fade; about 2.75 MB of texture each at 1280
+wide, 960 at Safe quality); fetched bytes and textures are dropped when the cutscene ends. The words are set in a copy
+of the face (`_font()`), whose glyph textures (about 10 MB at the card's 94 px letters) go with it.
+
+**The face.** Every word is set in `cutscene.gd` `_font()`: `look_ui.gd` `brush_font()` when that function exists,
+else Cinzel. Swapping the face is one line there.
 
 ## Not moved, and why
 
@@ -123,7 +182,8 @@ A new item needs its row here or the lint fails, as in `rig.json`.
 
 ## Checking a change
 
-- `python3 tools/content_lint.py`: every file parses; ids point at things that exist (recipe inputs and
+- `python3 tools/content_lint.py`: every file parses; `cutscenes.json`'s shots, hooks and cards are well formed and its
+  pictures exist (in `game/art/` or `art/`); ids point at things that exist (recipe inputs and
   outputs, drops, quest givers and requirements, hero-look rows, archetype numbers); attacks are well formed;
   `rig.json` has a row for every item, foe and villager, names only pieces `tools/make_gear.py` writes, and gives
   no villager a weapon; `art.json` has a row for every item, material and the flask, with an `icon_` id and one of

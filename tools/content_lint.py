@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig", "art"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig", "art", "cutscenes"]
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
 RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
@@ -220,7 +220,8 @@ def main():
                 if lid not in lore:
                     err("%s: reward lore %s is in no lore table" % (at, lid))
     rig(d["rig"], items, foes)
-    art(d["art"], all_items, mats)
+    art(d["art"], all_items, mats, cutscene_art(d["cutscenes"]))
+    cutscenes(d["cutscenes"], all_quests, foes)
     return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
 
 
@@ -281,7 +282,7 @@ def rig(r, items, foes):
             err("rig: figures.%s carries a weapon; the people of the vale carry tools only" % key)
 
 
-def art(a, all_items, mats):
+def art(a, all_items, mats, extra=frozenset()):
     """art.json: every item, material and the flask has an icon row; a row's icon is an icon_ id and its rarity one of
     `rarities`; every file in game/art/ is a .webp that some row, a rarity frame or the logo names."""
     rar = a.get("rarities", [])
@@ -302,13 +303,75 @@ def art(a, all_items, mats):
             err("art: icons.%s: icon %r is not an icon_ id" % (k, row["icon"]))
         if row["rarity"] not in rar:
             err("art: icons.%s: rarity %r is not one of rarities" % (k, row["rarity"]))
-    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo", "ui_title_backdrop"}
+    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo", "ui_title_backdrop"} | set(extra)
     art_dir = DATA.parent / "art"
     for f in sorted(art_dir.iterdir()) if art_dir.is_dir() else []:
         if f.suffix != ".webp":
             err("art: game/art/%s: only .webp files from tools/art_prep.py go there" % f.name)
         elif f.stem not in known:
             err("art: game/art/%s: no row of art.json, frame or logo names it (a typo in the id?)" % f.name)
+SFX = Path(__file__).resolve().parent.parent / "game" / "audio" / "sfx"
+MUSIC = Path(__file__).resolve().parent.parent / "audio" / "music"
+
+
+def cutscene_art(c):
+    """The picture ids cutscenes.json names (stills, the card, portraits): what may sit in game/art/ or art/ for it."""
+    ids = {sh.get("image") for sq in c.get("sequences", {}).values() for sh in sq.get("shots", [])}
+    cards = c.get("cards", {})
+    ids |= {cards.get("card")} | {r.get("portrait") for r in cards.get("bosses", {}).values()}
+    return {i for i in ids if isinstance(i, str)}
+
+
+def cutscenes(c, all_quests, foes):
+    """cutscenes.json: shots are well formed (image, seconds, drift points, caption lines of at most 160 characters,
+    a sound that is a game/audio/sfx file); hooks name a sequence and an event the game sends; cards name a boss the game
+    shows or one the brief has; every picture named is a file in game/art/ (the pack) or art/ (the site root)."""
+    root = DATA.parent.parent
+    sfx = {f.stem.rsplit("_", 1)[0] if f.stem.rsplit("_", 1)[-1].isdigit() else f.stem for f in SFX.glob("*.ogg")}
+    seqs = c.get("sequences", {})
+    for sid, sq in seqs.items():
+        if not isinstance(sq.get("title"), str):
+            err("cutscenes: %s has no title" % sid)
+        if sq.get("sting") and not (MUSIC / (sq["sting"] + ".ogg")).exists():
+            err("cutscenes: %s: sting %r is not in audio/music/" % (sid, sq["sting"]))
+        shots = sq.get("shots", [])
+        if not shots:
+            err("cutscenes: %s has no shots" % sid)
+        for n, sh in enumerate(shots):
+            w = "cutscenes: %s shot %d" % (sid, n)
+            if set(sh) - {"image", "seconds", "drift", "sound", "lines"}:
+                err("%s: unknown keys %s" % (w, sorted(set(sh) - {"image", "seconds", "drift", "sound", "lines"})))
+            if not (isinstance(sh.get("seconds"), (int, float)) and 1.5 <= sh["seconds"] <= 20):
+                err("%s: seconds must be 1.5 to 20" % w)
+            for k in ("from", "to"):
+                pt = sh.get("drift", {}).get(k)
+                if not (isinstance(pt, list) and len(pt) == 3 and 0 <= pt[0] <= 1 and 0 <= pt[1] <= 1 and 1 <= pt[2] <= 1.6):
+                    err("%s: drift.%s must be [x 0-1, y 0-1, zoom 1-1.6]" % (w, k))
+            if sh.get("sound") and sh["sound"] not in sfx:
+                err("%s: sound %r is not in game/audio/sfx/" % (w, sh["sound"]))
+            for ln in sh.get("lines", []):
+                if not (isinstance(ln, dict) and isinstance(ln.get("say"), str) and set(ln) <= {"who", "say"}):
+                    err("%s: a line is {\"who\": optional, \"say\": text}" % w)
+                elif len(ln["say"]) > 160:
+                    err("%s: line over 160 characters: %s..." % (w, ln["say"][:40]))
+    for key, sid in c.get("hooks", {}).items():
+        if sid not in seqs:
+            err("cutscenes: hook %s names no sequence %r" % (key, sid))
+        kind, _, rest = key.partition(":")
+        if kind == "step" and rest.rsplit(":", 1)[0] not in all_quests:
+            err("cutscenes: hook %s: no such quest" % key)
+        elif kind not in ("new_game", "step", "before", "beat", "ending") or (kind == "ending" and rest not in ("finish", "spare", "throne")):
+            err("cutscenes: hook %s is not an event the game sends (new_game, step:, before:, beat:, ending:finish|spare|throne)" % key)
+    names = {a["name"] for a in foes["tower"]["archetypes"]} | {foes["tower"]["usurper"]["name"]}
+    bosses = c.get("cards", {}).get("bosses", {})
+    for n in sorted(names - set(bosses)):
+        err("cutscenes: cards.bosses has no row for the guardian %s" % n)
+    for n, r in bosses.items():
+        if set(r) != {"id", "portrait", "name", "title"}:
+            err("cutscenes: cards.bosses.%s must have id, portrait, name, title" % n)
+    for i in sorted(cutscene_art(c)):
+        if not ((root / "game" / "art" / (i + ".webp")).exists() or (root / "art" / (i + ".webp")).exists()):
+            err("cutscenes: picture %s is in neither game/art/ nor art/ (tools/cut_prep.py)" % i)
 
 
 def report(*counts):

@@ -26,6 +26,7 @@ const SkillsPart := preload("res://scripts/world_hud_skills.gd")
 const Journal := preload("res://scripts/world_hud_journal.gd")
 const Players := preload("res://scripts/world_hud_players.gd")
 const MapPart := preload("res://scripts/world_hud_map.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
 const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "quests"]
@@ -286,6 +287,8 @@ func _process(delta: float) -> void:
 		Art.release("ui_title")
 		Brush.release()
 		_art_title = false
+	if Cutscene.waiting != "" and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
+		Cutscene.play_waiting(world)  # a story beat the game reached (cutscene.gd): played once the hero is free
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0
