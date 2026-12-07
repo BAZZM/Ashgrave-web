@@ -38,11 +38,11 @@ func _next_rect() -> Rect2:
 
 func press(pos: Vector2) -> void:
 	_refresh()
-	if _close_rect().has_point(pos) or not h._panel().has_point(pos):
+	if h._tap(_close_rect()).has_point(pos) or not h._panel().has_point(pos):
 		h._close()
-	elif _prev_rect().has_point(pos):
+	elif h._tap(_prev_rect()).has_point(pos):
 		h._jr_page = maxi(h._jr_page - 1, 0)
-	elif _next_rect().has_point(pos):
+	elif h._tap(_next_rect()).has_point(pos):
 		h._jr_page = mini(h._jr_page + 1, _pages.size() - 1)
 	else:
 		# A seen cutscene's card (the CUTSCENES list): watch it again.

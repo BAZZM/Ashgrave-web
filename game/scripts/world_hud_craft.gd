@@ -36,7 +36,7 @@ func _page_rect() -> Rect2:
 
 
 func press(pos: Vector2) -> void:
-	if h._close_rect().has_point(pos):
+	if h._tap(h._close_rect()).has_point(pos):
 		h._close()
 		return
 	var rows := _rows()

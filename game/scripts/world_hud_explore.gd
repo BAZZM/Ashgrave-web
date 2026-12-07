@@ -44,15 +44,15 @@ func press(index: int, pos: Vector2) -> void:
 		world.interact()
 		return
 	var b := h._buttons()
-	if b.skills.has_point(pos):
+	if h._tap(b.skills).has_point(pos):
 		h.open("skills")
-	elif world.is_land and b.quests.has_point(pos):
+	elif world.is_land and h._tap(b.quests).has_point(pos):
 		h.open("quests")
-	elif world.is_land and b.online.has_point(pos):
+	elif world.is_land and h._tap(b.online).has_point(pos):
 		h.open("players")
-	elif b.bag.has_point(pos):
+	elif h._tap(b.bag).has_point(pos):
 		h.open("bag")
-	elif b.map.has_point(pos):
+	elif h._tap(b.map).has_point(pos):
 		h.open("map")
 	elif world.prompt() != "" and b.act.has_point(pos):
 		world.interact()

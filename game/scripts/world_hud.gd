@@ -176,6 +176,12 @@ func _panel() -> Rect2:
 	return Rect2(size.x * 0.36, 24, size.x * 0.64 - 40, size.y - 48)
 
 
+## Where a tap counts for a small button: on a touch screen a little beyond what is drawn (the HUD is 1280x720 shrunk
+## to the phone, so a 60-unit button is only about 32 CSS pixels tall there).
+func _tap(r: Rect2, pad := 14.0) -> Rect2:
+	return r.grow_individual(pad * 0.4, pad * 1.6, pad * 0.4, pad * 1.6) if Look.touch() else r
+
+
 func _close_rect() -> Rect2:
 	var p := _panel()
 	return Rect2(p.end.x - 76, p.position.y + 12, 60, 60)
@@ -237,7 +243,7 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "talk":
 		talker.press(pos)
 		return
-	if screen == "skills" and skills.perk_button().has_point(pos):
+	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
 		open("perks")
 		return
 	if screen == "perks":
