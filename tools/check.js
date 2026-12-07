@@ -1131,6 +1131,7 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // the same rule from three runs of that build (docs/PERF_BUDGET.md, "Build 22"): draw calls fell to between a third and
 // two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
+  // 7 Dec 2026 (owner, card): tower and pack-duel malloc limits +3 MB at both sizes (the art build, PR 11, raised them about 3 MB).
   // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
   download: { pack: 5.10, engine: 9.00, total: 14.25 },
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
@@ -1146,7 +1147,7 @@ const BUDGET = {
       phases: {
         'title': [61, 24, 190], 'land-village': [67, 27.5, 240], 'land-meadow': [67, 27.5, 170], 'land-forest': [66, 25.5, 150],
         'land-marsh': [66, 26, 200], 'land-quarry': [66, 26, 210], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
-        'duel-solo': [74, 30, 360], 'tower': [58, 21, 220], 'duel-pack': [63, 25, 270],
+        'duel-solo': [74, 30, 360], 'tower': [61, 21, 220], 'duel-pack': [66, 25, 270],
       },
     },
     {
@@ -1154,7 +1155,7 @@ const BUDGET = {
       phases: {
         'title': [60, 17.5, 160], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 120],
         'land-marsh': [64, 20, 170], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [55, 14.5, 140], 'duel-pack': [62, 19.5, 220],
+        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 140], 'duel-pack': [65, 19.5, 220],
       },
     },
   ],
