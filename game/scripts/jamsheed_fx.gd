@@ -7,7 +7,7 @@ extends RefCounted
 ## Both are added under `parent` and free themselves (the cel look's are pooled and hide themselves).
 
 const Mats := preload("res://scripts/mats.gd")
-const Fx := preload("res://scripts/fx.gd")
+static var Fx: GDScript = load("res://scripts/fx.gd") if Mats.cel() else null  # the cel look's effects, loaded only in that look (its code costs memory)
 const BLOOD := Color("#B3121B")
 const INK := Color("#0E0C0B")
 const ASH := Color("#8A8580")

@@ -49,12 +49,13 @@ static func data() -> Dictionary:
 
 
 ## Entering region `b`: one roll. Returns a new Jamsheed when he is there, else null.
-static func roll(world: Overworld, b: String) -> RefCounted:
+## `rolled`: the level and the chance were already passed (overworld.gd rolls them before loading this script).
+static func roll(world: Overworld, b: String, rolled := false) -> RefCounted:
 	var sp: Dictionary = data().spawn
 	var always := "--jamsheed=always" in OS.get_cmdline_user_args()  # test: every roll in his regions comes up, at any level
 	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at:
 		return null
-	if not always and (Run.combat_level() < int(sp.min_combat) or randf() >= float(sp.chance)):
+	if not always and not rolled and (Run.combat_level() < int(sp.min_combat) or randf() >= float(sp.chance)):
 		return null
 	# Never in a test run (bots, shots, pins) unless asked for with --jamsheed=.
 	if "--jamsheed=off" in OS.get_cmdline_user_args() or (Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="])):

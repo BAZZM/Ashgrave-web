@@ -7,7 +7,7 @@ extends RefCounted
 
 const Mats := preload("res://scripts/mats.gd")
 const Loot := preload("res://scripts/loot.gd")
-const Fx := preload("res://scripts/fx.gd")
+static var Fx: GDScript = load("res://scripts/fx.gd") if Mats.cel() else null  # the cel look's effects, loaded only in that look (its code costs memory)
 
 const BEAM_H := {"common": 0.0, "uncommon": 1.6, "rare": 2.8, "legendary": 4.4}
 

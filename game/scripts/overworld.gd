@@ -491,8 +491,11 @@ func _process(delta: float) -> void:
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
-			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
+		var jsp: Dictionary = Content.dict("foes", "roaming").jamsheed.spawn
+		# His script (with his effects) is loaded only when the roll comes up: its code stays in memory once loaded.
+		if jam == null and b in (jsp.regions as Array) and ("--jamsheed=always" in OS.get_cmdline_user_args()
+				or (Run.combat_level() >= int(jsp.min_combat) and randf() < float(jsp.chance))):
+			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b, true)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 
