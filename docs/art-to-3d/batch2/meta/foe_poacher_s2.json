@@ -1,0 +1,93 @@
+{
+ "id": "foe_poacher_s2",
+ "base_id": "foe_poacher",
+ "category": "enemy",
+ "priority": 1,
+ "source_picture": "inputs2/foe_poacher.jpg",
+ "original_art": "foe_poacher_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T19:21:42",
+ "seed": 2,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 426072,
+  "raw": 18098,
+  "hi": 33055,
+  "web": 6373
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\hi\\foe_poacher_s2.glb",
+   "objects": 1,
+   "faces_in": 33109,
+   "pieces": 4,
+   "large_pieces": 2,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 54,
+   "non_manifold_edges": 5,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 33055,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.128,
+    0.901
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\web\\foe_poacher_s2.glb",
+   "objects": 1,
+   "faces_in": 6396,
+   "pieces": 5,
+   "large_pieces": 3,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 23,
+   "non_manifold_edges": 56,
+   "non_manifold_fraction": 0.0058,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6373,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.129,
+    0.901
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 259.2
+}

@@ -1,0 +1,93 @@
+{
+ "id": "boss_unburied_king_s1",
+ "base_id": "boss_unburied_king",
+ "category": "boss",
+ "priority": 1,
+ "source_picture": "inputs2/boss_unburied_king.jpg",
+ "original_art": "boss_unburied_king_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T18:20:42",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 630392,
+  "raw": 23834,
+  "hi": 29564,
+  "web": 5692
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 4,
+  "loose_bits": 3,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\hi\\boss_unburied_king_s1.glb",
+   "objects": 1,
+   "faces_in": 29606,
+   "pieces": 5,
+   "large_pieces": 1,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 42,
+   "non_manifold_edges": 10,
+   "non_manifold_fraction": 0.0002,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 29564,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.24,
+    1.36
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\web\\boss_unburied_king_s1.glb",
+   "objects": 1,
+   "faces_in": 5693,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 1,
+   "non_manifold_edges": 26,
+   "non_manifold_fraction": 0.003,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5692,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.249,
+    1.36
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 289.9
+}

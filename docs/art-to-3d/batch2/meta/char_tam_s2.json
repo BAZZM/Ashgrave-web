@@ -1,0 +1,93 @@
+{
+ "id": "char_tam_s2",
+ "base_id": "char_tam",
+ "category": "character",
+ "priority": 1,
+ "source_picture": "inputs2/char_tam.jpg",
+ "original_art": "char_tam_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T18:44:29",
+ "seed": 2,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 666448,
+  "raw": 26545,
+  "hi": 30884,
+  "web": 5940
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 7,
+  "loose_bits": 6,
+  "open_edge_fraction": 0.0001,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\hi\\char_tam_s2.glb",
+   "objects": 1,
+   "faces_in": 31102,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 218,
+   "non_manifold_edges": 22,
+   "non_manifold_fraction": 0.0005,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 30884,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.157,
+    1.202
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\web\\char_tam_s2.glb",
+   "objects": 1,
+   "faces_in": 5991,
+   "pieces": 9,
+   "large_pieces": 1,
+   "loose_bits_removed": 8,
+   "loose_faces_removed": 51,
+   "non_manifold_edges": 59,
+   "non_manifold_fraction": 0.0066,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5940,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.149,
+    1.203
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 276.0
+}

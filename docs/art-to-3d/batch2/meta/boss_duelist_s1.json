@@ -1,0 +1,93 @@
+{
+ "id": "boss_duelist_s1",
+ "base_id": "boss_duelist",
+ "category": "boss",
+ "priority": 1,
+ "source_picture": "inputs2/boss_duelist.jpg",
+ "original_art": "boss_duelist_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T19:26:01",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 440888,
+  "raw": 17885,
+  "hi": 31478,
+  "web": 6004
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 2,
+  "open_edge_fraction": 0.0001,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\hi\\boss_duelist_s1.glb",
+   "objects": 1,
+   "faces_in": 31928,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 450,
+   "non_manifold_edges": 7,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 31478,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.18,
+    1.562
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\web\\boss_duelist_s1.glb",
+   "objects": 1,
+   "faces_in": 6097,
+   "pieces": 5,
+   "large_pieces": 1,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 93,
+   "non_manifold_edges": 52,
+   "non_manifold_fraction": 0.0058,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6004,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.177,
+    1.557
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 262.4
+}

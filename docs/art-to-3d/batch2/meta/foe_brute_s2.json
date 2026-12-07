@@ -1,0 +1,93 @@
+{
+ "id": "foe_brute_s2",
+ "base_id": "foe_brute",
+ "category": "enemy",
+ "priority": 1,
+ "source_picture": "inputs2/foe_brute.jpg",
+ "original_art": "foe_brute_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T18:53:55",
+ "seed": 2,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 907686,
+  "raw": 27655,
+  "hi": 23690,
+  "web": 4601
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 5,
+  "loose_bits": 3,
+  "open_edge_fraction": 0.0001,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\hi\\foe_brute_s2.glb",
+   "objects": 1,
+   "faces_in": 23690,
+   "pieces": 2,
+   "large_pieces": 2,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 7,
+   "non_manifold_fraction": 0.0002,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 23690,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.486,
+    1.162
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\web\\foe_brute_s2.glb",
+   "objects": 1,
+   "faces_in": 4601,
+   "pieces": 2,
+   "large_pieces": 2,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 5,
+   "non_manifold_fraction": 0.0007,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 4601,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.487,
+    1.167
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 293.5
+}

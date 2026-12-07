@@ -1,0 +1,93 @@
+{
+ "id": "boss_regent_s1",
+ "base_id": "boss_regent",
+ "category": "boss",
+ "priority": 1,
+ "source_picture": "inputs2/boss_regent.jpg",
+ "original_art": "boss_regent_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T18:10:09",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 540200,
+  "raw": 22181,
+  "hi": 31886,
+  "web": 6203
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\hi\\boss_regent_s1.glb",
+   "objects": 1,
+   "faces_in": 32008,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 122,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 31886,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.164,
+    1.043
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch2\\web\\boss_regent_s1.glb",
+   "objects": 1,
+   "faces_in": 6229,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 26,
+   "non_manifold_edges": 11,
+   "non_manifold_fraction": 0.0012,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6203,
+   "height_m": 1.799,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.164,
+    1.042
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 316.2
+}
