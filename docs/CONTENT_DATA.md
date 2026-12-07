@@ -81,7 +81,15 @@ warm light sits) with `fire_k`, `face` and `skin` (colours), and `parts`: a list
 `[piece, slot]` or `[piece, slot, scale]`. A foe may add `shape`: KayKit bone names (`upperleg`, `lowerleg`,
 `upperarm`, `lowerarm`, `hand`, `spine`, `chest`, `hips`, `head`; a name without `.l`/`.r` is both sides) mapped to a
 scale, one number or `[x, y, z]` in the bone's frame (y along the bone). A child bone inherits it; the figure is lifted
-or lowered so its feet stay on the ground (`RigVisual._shape_from`). Raise `clash` with the chest when legs grow. A piece is a mesh name of `tools/make_gear.py`; a slot is one of
+or lowered so its feet stay on the ground (`RigVisual._shape_from`). Raise `clash` with the chest when legs grow.
+
+Kits: the top-level `kits` table holds named sets of the same fields (a build's `base`, proportions and `shape`, a
+faction's helm and mantle, colours). A row lists the kits it wears under `kits` and adds its own fields; kits apply in
+order, then the row, and a later layer replaces a field, a `shape` bone, or the earlier parts in the same slot
+(`rig_looks.gd` `figure()`). This is how characters are built from swappable parts on the one shared skeleton, so a
+skin or a character creator is a choice of kits: the Sworn elites share `sworn` (helm, sun mantle, plate) and differ in
+build and weapon. A kit wears no other kit. `tools/make_gear.py` writes only the pieces some row or kit names (`--all`
+for every piece). A piece is a mesh name of `tools/make_gear.py`; a slot is one of
 `weapon`, `offhand`, `shield`, `helm`, `mantle`, `back`, `cloak`, `coal`, `belt`, `focus` (`rig_looks.gd`
 `CINDER_AT` says which bone and where). The hero's tables map an item id to a piece: `weapons` to a stem that
 exists at every upgrade level (`Brand` is `Brand0`, `Brand1`, `Brand2`), `helms` and `shields` to a piece,

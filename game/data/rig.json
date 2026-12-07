@@ -19,6 +19,11 @@
   "coal": ["CoalCage", "coal"]
  },
 
+ "kits": {
+  "sworn": {"base": "knight", "head": 0.56, "rust": 0.92, "fire": "accent", "fire_k": 1.2,
+   "parts": [["TSwornHelm", "helm"], ["TSunMantle", "mantle"]]}
+ },
+
  "figures": {
   "thrall": {"base": "skeleton_warrior", "own_head": true, "head": 0.72, "bulk": 0.82, "tall": 1.1, "hunch": 24.0, "arm": 1.4, "clash": 1.3, "rust": 0.5, "fire": "eye", "fire_k": 1.3,
    "shape": {"spine": [0.8, 1.15, 0.8], "upperarm": [0.75, 1.5, 0.75], "lowerarm": [0.85, 1.45, 0.85], "hand": [1.4, 0.5, 1.4], "upperleg": [0.8, 1.8, 0.8], "lowerleg": [0.85, 1.3, 0.85]},
@@ -64,21 +69,21 @@
    "shape": {"chest": 1.1, "head": 0.9, "upperleg": [1.1, 1.15, 1.1], "lowerleg": [1.1, 1.15, 1.1]},
    "parts": [["G5RegentCleaver", "weapon", 0.8], ["G5FlameCrown", "helm"], ["G5BonePauldrons", "mantle"], ["G5SpotCape", "cloak"]]},
 
-  "elite1": {"base": "knight", "head": 0.56, "bulk": 0.94, "tall": 1.0, "hunch": 3.0, "arm": 1.15, "clash": 1.4, "rust": 0.92, "fire": "accent", "fire_k": 1.2,
+  "elite1": {"kits": ["sworn"], "bulk": 0.94, "tall": 1.0, "hunch": 3.0, "arm": 1.15, "clash": 1.4,
    "shape": {"upperleg": [0.9, 1.4, 0.9], "lowerleg": [0.9, 1.3, 0.9], "spine": [0.9, 1.3, 0.9], "upperarm": [0.9, 1.25, 0.9], "lowerarm": [1, 1.2, 1], "hand": [1, 0.83, 1]},
-   "parts": [["TSwornGreatsword", "weapon"], ["TSwornHelm", "helm"], ["TSunMantle", "mantle"], ["TSwornSkirt", "belt"]]},
-  "elite2": {"base": "knight", "head": 0.54, "bulk": 1.32, "tall": 1.0, "hunch": 7.0, "arm": 1.15, "clash": 1.35, "rust": 0.92, "fire": "accent", "fire_k": 1.2,
+   "parts": [["TSwornGreatsword", "weapon"], ["TSwornSkirt", "belt"]]},
+  "elite2": {"kits": ["sworn"], "head": 0.54, "bulk": 1.32, "tall": 1.0, "hunch": 7.0, "arm": 1.15, "clash": 1.35,
    "shape": {"upperleg": [1.1, 1.3, 1.1], "lowerleg": [1.1, 1.2, 1.1], "spine": [1.0, 1.2, 1.0], "chest": [1.15, 1.0, 1.1], "upperarm": [1.1, 1.2, 1.1]},
-   "parts": [["TSwornMaul", "weapon"], ["TSunShield", "shield"], ["TSwornHelm", "helm"], ["TSunMantleHeavy", "mantle"], ["TSwornSkirt", "belt"]]},
-  "elite3": {"base": "knight", "head": 0.56, "bulk": 0.9, "tall": 1.0, "hunch": 5.0, "arm": 1.1, "clash": 1.4, "rust": 0.92, "fire": "accent", "fire_k": 1.2,
+   "parts": [["TSwornMaul", "weapon"], ["TSunShield", "shield"], ["TSunMantleHeavy", "mantle"], ["TSwornSkirt", "belt"]]},
+  "elite3": {"kits": ["sworn"], "bulk": 0.9, "tall": 1.0, "hunch": 5.0, "arm": 1.1, "clash": 1.4,
    "shape": {"upperleg": [0.85, 1.4, 0.85], "lowerleg": [0.85, 1.35, 0.85], "spine": [0.85, 1.3, 0.85], "upperarm": [0.85, 1.25, 0.85], "lowerarm": [0.9, 1.2, 0.9], "hand": [1.1, 0.83, 1.1]},
-   "parts": [["TSwornSword", "weapon"], ["TSwornDagger", "offhand"], ["TSwornHelm", "helm"], ["TSunMantle", "mantle"], ["TSwornSkirt", "belt"]]},
-  "elite4": {"base": "knight", "head": 0.56, "bulk": 1.0, "tall": 1.0, "hunch": 6.0, "arm": 1.2, "clash": 1.45, "rust": 0.92, "fire": "accent", "fire_k": 1.3,
+   "parts": [["TSwornSword", "weapon"], ["TSwornDagger", "offhand"], ["TSwornSkirt", "belt"]]},
+  "elite4": {"kits": ["sworn"], "bulk": 1.0, "tall": 1.0, "hunch": 6.0, "arm": 1.2, "clash": 1.45, "fire_k": 1.3,
    "shape": {"upperleg": [0.9, 1.45, 0.9], "lowerleg": [0.9, 1.35, 0.9], "spine": [0.9, 1.35, 0.9], "upperarm": [0.9, 1.25, 0.9], "lowerarm": [1, 1.2, 1], "hand": [1, 0.83, 1]},
-   "parts": [["TBellStaff", "weapon"], ["TSwornHelmTall", "helm"], ["TSunMantle", "mantle"], ["TSwornCloak", "cloak"]]},
-  "elite5": {"base": "knight", "head": 0.56, "bulk": 0.96, "tall": 1.0, "hunch": 9.0, "arm": 1.1, "clash": 1.35, "rust": 0.92, "fire": "accent", "fire_k": 1.2,
+   "parts": [["TBellStaff", "weapon"], ["TSwornHelmTall", "helm"], ["TSwornCloak", "cloak"]]},
+  "elite5": {"kits": ["sworn"], "bulk": 0.96, "tall": 1.0, "hunch": 9.0, "arm": 1.1, "clash": 1.35,
    "shape": {"upperleg": [0.9, 1.3, 0.9], "lowerleg": [0.9, 1.3, 0.9], "spine": [0.9, 1.25, 0.9], "upperarm": [0.9, 1.25, 0.9], "lowerarm": [0.9, 1.2, 0.9], "hand": [1.1, 0.83, 1.1]},
-   "parts": [["TSwornSword", "weapon"], ["TSwornDagger", "offhand"], ["TSwornHelm", "helm"], ["TSunMantle", "mantle"], ["TSwornCloak", "cloak"]]},
+   "parts": [["TSwornSword", "weapon"], ["TSwornDagger", "offhand"], ["TSwornCloak", "cloak"]]},
 
   "lesser1": {"base": "skeleton_warrior", "own_head": true, "head": 0.68, "bulk": 0.84, "tall": 1.0, "hunch": 18.0, "arm": 1.25, "clash": 1.25, "rust": 0.9, "fire": "accent", "fire_k": 1.1,
    "shape": {"upperleg": [0.85, 1.25, 0.85], "lowerleg": [0.85, 1.2, 0.85], "spine": [0.85, 1.15, 0.85], "upperarm": [0.8, 1.35, 0.8], "lowerarm": [0.8, 1.35, 0.8], "hand": [1.2, 0.75, 1.2]},
