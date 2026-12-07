@@ -12,6 +12,8 @@ extends Node3D
 ##   rig-shots      knight and skeleton warrior, each from the front and three-quarter, frozen in SHOTS one
 ##                  after another (tools/rig_shots.js advances with window.__lt_next), then the knight alone
 ##                  and the empty ground for the luminance measure (tools/g3_measure.py).
+##   rig-lineup     foes side by side in the game's own looks and scales, idling (tools/foe_lineup.js):
+##                  --lineup=thrall,bandit,guardian3 (rig.json keys), --lineup-yaw=DEG turns them, --lineup-pose=slash|windup
 
 const RigVisual := preload("res://scripts/rig_visual.gd")
 const RigCheck := preload("res://scripts/rig_check.gd")
@@ -120,6 +122,8 @@ func setup(p_mode: String, p_seek: float) -> void:
 		cam.look_at(to_global(Vector3(0, 0.95, -1.0)))
 		cam.make_current()
 		_shot_go(0)
+	elif mode == "rig-lineup":
+		_lineup()
 	elif mode == "rig18":
 		mode = "rig-perf=18"
 	if mode.begins_with("rig-perf=") or mode.begins_with("ph-perf="):
@@ -172,7 +176,7 @@ func _process(delta: float) -> void:
 		_perf_tick(delta)
 	if _shot >= 0:
 		_shot_poll(delta)
-	if not _frozen and not rigs.is_empty() and (_seq or mode.begins_with("rig-heads") or mode.begins_with("rig-gear")):
+	if not _frozen and not rigs.is_empty() and (_seq or mode.begins_with("rig-heads") or mode.begins_with("rig-gear") or mode == "rig-lineup"):
 		_advance(minf(delta, 0.1))
 
 
@@ -270,3 +274,52 @@ func _perf_tick(delta: float) -> void:
 			int(Performance.get_monitor(Performance.MEMORY_STATIC)),
 			int(JavaScriptBridge.eval("window.__ag ? window.__ag.heap() : -1", true)) if OS.has_feature("web") else -1])
 		_perf_n = -1
+
+
+# ---- rig-lineup: foes in a row, each in the look and scale the game gives it
+
+func _lineup() -> void:
+	var keys: Array = []
+	var yaw := 0.0
+	var pose := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lineup="):
+			keys = Array(a.trim_prefix("--lineup=").split(","))
+		elif a.begins_with("--lineup-yaw="):
+			yaw = deg_to_rad(float(a.trim_prefix("--lineup-yaw=")))
+		elif a.begins_with("--lineup-pose="):
+			pose = a.trim_prefix("--lineup-pose=")
+	var looks: Array = []
+	var top := 1.0
+	for key in keys:
+		var look: Dictionary
+		if key.begins_with("guardian") or key.begins_with("elite") or key.begins_with("lesser"):
+			var kind: String = key.rstrip("0123456789")
+			look = EnemyDef.make_encounter("boss" if kind == "guardian" else kind, int(key.trim_prefix(kind)), 0).look
+		elif key.begins_with("npc_"):
+			look = {"style": "knight"}
+		else:
+			look = EnemyDef.make_wild(key).look
+		looks.append(look)
+		top = maxf(top, float(look.get("scale", 1.0)))
+	var gap := 2.0 * top
+	var x0 := -gap * (keys.size() - 1) / 2.0
+	for i in keys.size():
+		var key: String = keys[i]
+		var look: Dictionary = looks[i]
+		var r: FighterVisual = FighterVisual.add_foe(self, key, look)
+		r.set("manual_clock", true)
+		r.position = Vector3(x0 + gap * i, 0, -2.0)
+		r.rotation.y = PI + yaw
+		rigs.append(r)
+		if pose != "":
+			r.play(StringName(pose), 2 if pose == "windup" else 1, 1.0)
+	var cam := Camera3D.new()
+	cam.fov = 40.0
+	add_child(cam)
+	var w := gap * keys.size()
+	var dist := maxf(w * 0.85, 3.6 * top)
+	cam.position = Vector3(0, 1.3 * top, dist - 2.0)
+	cam.look_at(to_global(Vector3(0, 1.15 * top, -2.0)))
+	cam.make_current()
+	print("LOOKTEST lineup %s" % ",".join(keys))
