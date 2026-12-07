@@ -17,6 +17,7 @@ extends Control
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
+const Brush := preload("res://scripts/brush.gd")  # the title's brush face
 const Explore := preload("res://scripts/world_hud_explore.gd")
 const Talk := preload("res://scripts/world_hud_talk.gd")
 const Gear := preload("res://scripts/world_hud_gear.gd")
@@ -283,6 +284,7 @@ func _process(delta: float) -> void:
 		_art_screen = screen
 	if _art_title and world.started:
 		Art.release("ui_title")
+		Brush.release()
 		_art_title = false
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()

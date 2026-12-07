@@ -302,7 +302,7 @@ def art(a, all_items, mats):
             err("art: icons.%s: icon %r is not an icon_ id" % (k, row["icon"]))
         if row["rarity"] not in rar:
             err("art: icons.%s: rarity %r is not one of rarities" % (k, row["rarity"]))
-    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo"}
+    known = {r["icon"] for r in icons.values() if isinstance(r, dict) and "icon" in r} | {"frame_" + r for r in rar} | {"ui_logo", "ui_title_backdrop"}
     art_dir = DATA.parent / "art"
     for f in sorted(art_dir.iterdir()) if art_dir.is_dir() else []:
         if f.suffix != ".webp":

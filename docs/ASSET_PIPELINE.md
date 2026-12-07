@@ -75,17 +75,31 @@ of an A must clear). An outline with a gap lets the fill in: lower `--tol` or cl
 distance from the ground colour and have the ground taken out of their colour, so no white rim remains; colour is
 bled into the clear pixels and kept (WebP `exact`) so filtering shows no halo. A 1024 px pick takes about a second.
 
+**What the integration lane added (7 Dec 2026).** `--px N` (icons and frames are shipped at 128 px, the size
+`Art.ICON_PX` decodes them at: a 256 px file is about 11 KB, a 128 px one about 4 KB), `--holes-min F` (enclosed
+ground pieces of at least F of the picture also go: a ring's hole, not a highlight; `--holes` takes every near-white
+pixel, the bone band of the Oath ring too), and the id `ui_title_backdrop` (cut like the logo, to `game/art/` only).
+Sheets that are not an even grid were cut by object and frames with filled centres had their centres cleared by
+the lane's own scripts (docs/ASSETS.md, the integration rows). Icons for items that are not in the game yet wait in
+`tools/art_ready/` (not packed, not downloaded): move one into `game/art/` and add its art.json row when its item
+arrives (the lint fails on a file in `game/art/` that no row names).
+
+**The brush face.** `const Brush := preload("res://scripts/brush.gd")`, `Brush.font()`: "Badmen Brush" (a renamed
+Latin subset of Shojumaru, OFL), read from `res://fonts/badmen_brush.ttf` at run time into a `FontFile` (no import);
+never null (Cinzel, then the engine's face, without the file). For big lettering only: each size drawn is its own set
+of glyph textures. `Brush.release()` lets it go (the land HUD does when play begins).
+
 **Where the art shows, and what is there without it.** Every slot draws exactly what it drew before when its file
 is missing (so the `pin` scenarios cannot see this work); art can arrive one file at a time.
 
 | Slot | Code | With art |
 |---|---|---|
-| Gear and the smith's cards (`bag`, `shop`, supplies' flask) | `world_hud.gd` `_draw_gear`, `_card_icon` | The rarity frame and icon, 80 px, at the card's left; the status (price, EQUIP, EQUIPPED, SELL) on a band across the icon's foot, so the name and description keep their size beside it |
-| Crafting rows | `world_hud.gd` `_draw_list`, `_row_icon`, `_made_by` | What the recipe makes (item, material or flask; tools have no icon), 64 px at the left |
+| Gear and the smith's cards (`bag`, `shop`, supplies' flask) | `world_hud_gear.gd` `draw`, `_card_icon` | The rarity frame and icon, 80 px, at the card's left; the status (price, EQUIP, EQUIPPED, SELL) on a band across the icon's foot, so the name and description keep their size beside it |
+| Crafting rows | `world_hud_craft.gd` `draw`, `_row_icon`, `_made_by` | What the recipe makes (item, material or flask; tools have no icon), 64 px at the left |
 | The trader's sell list | same | The material's icon, 64 px |
 | Loot after a won duel | `hud.gd` `_draw_result`, `_drop_icons` | The drops' icons, 52 px, after the loot line (drops are held by name, so the material is found by its name) |
-| Title logo | `world_hud.gd` `_draw_title`, `look_ui.gd` `title` | `ui_logo` in the place of the word ASHGRAVE, as wide as the word, kept below the top edge |
-| Loading screen | `index.html`, `tools/build.py` `splash_html` | `loading/ui_splash.webp` in place of `index.png`, `loading/ui_logo.webp` over it (top, at most 640 px wide) |
+| Title | `world_hud_explore.gd` `draw_title`, `look_ui.gd` `title`, `name_card` | `ui_title_backdrop` (bone paper strip, red stroke, bonsai) across the top with BONSAI BADMEN 44 drawn on it in the brush face (`brush.gd`); without the file the words stand alone in bone with an ink edge. Decoded at 1024 px, 768 at Safe; released when play begins. (`ui_logo` is not used: its lettering is gibberish) |
+| Loading screen | `index.html`, `tools/build.py` `splash_html` | `loading/ui_splash.webp` in place of `index.png` (the title card and words are baked into it), `loading/ui_logo.webp` over it if one is ever made |
 
 **Memory.** Icons and frames are decoded at 128 px (`Art.ICON_PX`: 64 KB of texture each, the HUD draws them at 52-80
 px of a 1280x720 canvas) and the logo at 768 px (about 1 MB of texture for a 768x318 logo). The land HUD releases icons and

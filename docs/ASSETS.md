@@ -64,6 +64,28 @@ Rows for pictures made in Midjourney follow one convention, so they can be check
 - **Where used**: the slot (docs/ASSET_PIPELINE.md table) and the item ids, or "loading screen".
 - **Status**: OK once the row is complete. One row may cover a set made together (the four frames, one sheet of eight).
 
+### Rows (integration lane mj4, 7 Dec 2026)
+
+Midjourney rows: Source Midjourney web, Standard plan, model niji 8 (`/mnt/project-files/midjourney/PROMPT_LOG.md`,
+keyed by the id; picks of 6 Dec 2026). Author: generated with Midjourney by the owner, 6 Dec 2026; AI-generated.
+Licence: Midjourney Terms of Service, **not verified** by this lane (the prompt log says the Standard plan allows
+commercial use and that the images are public on midjourney.com). Prepared by `tools/art_prep.py` (lossy WebP
+quality 78; icons and frames 128 px) and the lane's own crops described below.
+
+| Files | What | Pick (id in PROMPT_LOG) | Where used | Bytes | Status |
+|---|---|---|---|---|---|
+| `game/art/icon_<id>.webp` for the 22 items of `items.json` (iron_longsword, wardens_brand, twin_fangs, frostbite_pair, pyre_greatsword, stormcleaver, throwing_knives, hunters_bow, plain_sallet, watchers_helm, duelists_hood, worn_plate, wardens_plate, duelists_leathers, heater, buckler, tower_shield, ember_ring, oath_ring, ember_bolt, frost_bind, ward) | Item icons, 128 px | `icon_<id>` (one pick each). The rings and the bow had their enclosed ground cleared (`--holes-min 0.01`; the Oath ring also `--tol 8`, its band is near-white) | Gear and smith cards, crafting rows (art.json) | about 4 KB each | OK |
+| `game/art/icon_<id>.webp` for the 22 materials and `icon_hearth_draught` (the flask) | Material, meal and supply icons, 128 px | Cut from `iconsheet_ores_wood`, `iconsheet_fish_plants_food`, `iconsheet_meals_supplies` by object (the fish sheet is not an even grid). `icon_pine_log` is the oak log mirrored: the ores sheet has one dark log and an unasked-for black lump in place of the pine log (the lump is not used) | Crafting and trader rows, duel loot | about 4 KB each | OK; `icon_pine_log` is a stand-in until a pine log is drawn |
+| `game/art/frame_{common,uncommon,rare,legendary}.webp` | Rarity frames, 128 px | Cut from `frames_rarity_set` (four on one picture). The picks have filled centres (grey, white, red, black): the centre was cut out and given back as a faint wash of its colour (legendary's black as ember gold), so the rarity reads on the dark HUD | Behind every icon (art.json rarity) | 4-6 KB each | OK |
+| `game/art/ui_title_backdrop.webp` | The title card, 1024x246: the pick's white ground turned bone (#E8E0CF) with ragged top and bottom edges and dry-brush ends (lane script), the red stroke and bonsai as drawn | `ui_title_backdrop` (3:1, textless) | Title screen behind the words BONSAI BADMEN 44 drawn in-engine (`look_ui.gd` `name_card`) | 34 KB | OK |
+| `loading/ui_splash.webp` | Loading screen, 1451x816, quality 62, with the title card and the words baked in (same layout as the title) | `ui_splash`. Its own painted "LOADING" bar sits under the page's real progress bar | `index.html` splash (`tools/build.py` `splash_html`) | 92 KB | OK |
+| `tools/art_ready/icon_<id>.webp` (36: 14 single icons for items not in the game yet, 16 enemy-loot and 5 relic icons cut from `iconsheet_enemy_loot_1`, `_2`, `iconsheet_relics` in the brief's order, and `icon_gold`) | Ready icons whose items do not exist yet | the brief's ids | Nothing yet: not packed, not downloaded. Move one into `game/art/` with its art.json row when its item enters the game | 169 KB in all | WAITING for the items |
+| not used | `ui_slot` (a plain black square with a brushed border: the frames already do its job), `ui_logo` and `ui_boss_card` (gibberish lettering) | | | | Not used |
+
+| Files | What it is | Source URL | Author | Licence | Date added / checked | Where used | Status |
+|---|---|---|---|---|---|---|---|
+| `game/fonts/badmen_brush.ttf` (30,036 bytes; 18.6 KB in gzip) and `game/fonts/badmen_brush_OFL.txt` | "Badmen Brush": Shojumaru Regular subset to ASCII and a few marks (U+0020-007E, U+00A0, U+00B7, dashes, curly quotes, the ellipsis) by fontTools `pyftsubset`, no hinting, family renamed | https://github.com/google/fonts/tree/main/ofl/shojumaru (`Shojumaru-Regular.ttf`, `OFL.txt`, `METADATA.pb` read 7 Dec 2026; upstream https://github.com/googlefonts/shojumaru) | Brian J. Bonislawsky DBA Astigmatic (AOETI) | SIL OFL 1.1, Reserved Font Name "Shojumaru" (read in the OFL.txt): a modified version (the subset) must not use that name, hence "Badmen Brush"; the licence ships beside the font | Added 7 Dec 2026 | The title (`brush.gd`, `look_ui.gd` `name_card`), the baked loading splash; for any big lettering (`Brush.font()`) | OK, NOTICE in `THIRD_PARTY_NOTICES.md` section 5 and `CREDITS.md` |
+
 ## How to add a row
 
 1. The row goes into this file BEFORE the asset enters the project: files, what, source URL, author, licence, date, where used, status.
