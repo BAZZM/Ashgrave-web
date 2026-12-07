@@ -397,15 +397,6 @@ static func shed() -> void:
 	if _shed_rev == Run.quality_rev:
 		return
 	_shed_rev = Run.quality_rev
-	var n := sweep_unworn()
-	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--qswitch=")):  # debug (perf.gd)
-		print("RIG shed dropped=%d kept=%d grain=%s" % [n, _own.size() + _merged_cache.size(), _detail != null])
-
-
-## Forget the gear meshes and merged sets no figure wears now (a later figure that wants one opens the file again).
-## Returns how many went. Called by shed() and when a region of the land loses its last chunk (Regions), so the foes
-## of a region left behind do not keep their gear in video memory.
-static func sweep_unworn() -> int:
 	var n := 0
 	for cache in [_own, _merged_cache]:
 		for k in cache.keys():
@@ -414,7 +405,8 @@ static func sweep_unworn() -> int:
 			if m == null or m.get_reference_count() <= 2:
 				cache.erase(k)
 				n += 1
-	return n
+	if Array(OS.get_cmdline_user_args()).any(func(a: String) -> bool: return a.begins_with("--qswitch=")):  # debug (perf.gd)
+		print("RIG shed dropped=%d kept=%d grain=%s" % [n, _own.size() + _merged_cache.size(), _detail != null])
 
 
 ## Several pieces of Ashgrave's gear, each with its place on the bone, as one mesh (kept: a set is merged once).

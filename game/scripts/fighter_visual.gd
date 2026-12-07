@@ -175,12 +175,6 @@ static func release_rig() -> void:
 		_rig_script.call(&"shed")
 
 
-## A region of the land lost its last chunk (Regions): forget the rig gear no figure wears now, at any quality level.
-static func sweep_rig() -> void:
-	if _rig_script != null:
-		_rig_script.call(&"sweep_unworn")
-
-
 ## For the land and the tower alike: once the quality level has changed since `rev` (a Run.quality_rev), at Safe let the
 ## figures go of what Safe does not draw. Returns the revision now followed.
 static func follow_quality(rev: int) -> int:

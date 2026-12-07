@@ -859,41 +859,46 @@ An asset is keyed by its path or name, so two regions that use the same file sha
 one user holds it and forgotten with its last user, and Godot frees it once nothing else refers to it (a node that still
 draws it keeps it until the node goes). Make materials through `Mats` as before (`Mats.fresh` for one that is the
 asset's own), and do not also keep the asset in a static cache of your own, or it is never freed. Two frames after a
-region loses its last user the registry sweeps the game's own caches: rig gear no figure wears (`RigVisual
-.sweep_unworn`, what `shed` already did at Safe: a region's foes take their gear with them) and, once no land is loaded,
-TexKit's textures and `tex|` materials (they are land-only; the land loads them again on its return). `Regions.on_empty(f)`
+region loses its last user the registry runs its sweepers: once no land is loaded (the tower), it drops TexKit's
+textures and `tex|` materials (they are land-only; the land loads them again on its return). `Regions.on_empty(f)`
 adds a sweeper of your own. `summary()`, `user_count()`, `asset_count()`, `users_in(region)`, `assets_in(region)` and
 `made` are for checks and the HUD's debug lines.
 
 What is not under the registry, and why: Kit's meshes (`overworld_kit.gd`; 23 small lathes shared by every biome, and
 MeshKit keeps their vertex arrays by mesh, so dropping one would not free it), the `kit|` materials (a key's colour is
-the first caller's, so made again it could differ) and the shaders (compiling one again costs a hitch on the web).
+the first caller's, so made again it could differ), the shaders (compiling one again costs a hitch on the web) and the
+rig's gear cache (`RigVisual._own`, `_merged_cache`: about 0.07 MB of a region's foe gear stays after leaving it). A
+first version forgot the gear no figure wears whenever a region emptied (as `shed` does at Safe); the next foes then
+opened the gear file again while their chunk was building, chunks came in more slowly, and `jump`'s lake search ran out
+of tries. Foe turnarounds from the art thread should come in through `Regions` instead.
 
 **The check** (`node tools/check.js budget-regions`, about 70 s, part of the full run; `--soak=regions` in
 `soak_bot.gd`, committed before the registry on the old behaviour): at 817x645 Full, Hearthvale, then four rounds of the
 Old Ruins, the Ashlands, Greywood and Hearthvale, then the tower (tier 1) and back to Hearthvale and the Ruins, standing
 at spots with no foe within 24 m (a duel adds its own memory). It fails when a round after the second reads more than
 the second round at that stop plus 1.0 MB of malloc in use or 0.25 MB of video (a leak); and, with the registry, when a
-return to Hearthvale reads more than the first Hearthvale reading plus 1.5 MB / 0.3 MB, when Hearthvale still has a
+return to Hearthvale reads more than the first Hearthvale reading plus 1.5 MB / 0.4 MB, when Hearthvale still has a
 user in the Ruins or the Ashlands (Greywood and the Meadows border it and are in its window), when the tower has a user
-of the land, or when a stop's users differ between rounds. The 0.3 MB allows one 256 KB texture that appears at the
-first change of region and stays (most likely the font's glyph page for the region-name banner; not found for certain).
+of the land, or when a stop's users differ between rounds. The 0.4 MB of video allows one 256 KB texture that appears at
+the first change of region and stays (most likely the font's glyph page for the region-name banner; not found for
+certain) and the 0.07 MB of foe gear above; art held through `Regions` gets no allowance.
 
 Readings, malloc in use / video MB (before: the old behaviour, same scenario; after: the registry):
 
 | Stop | before | after |
 |---|---|---|
 | Hearthvale, first | 60.8 / 25.12 | 60.9 / 25.12 |
-| Ruins, round 1 / 2-4 | 60.9 / 24.70, 60.8 / 24.49 | 61.0 / 24.66, 60.9 / 24.42 |
-| Ashlands, round 1 / 2-4 | 60.4 / 23.97, 60.5 / 24.26 | 60.4 / 23.89, 60.6 / 24.21 |
-| Hearthvale, rounds 1-4 | 61.5 / 25.44 | 61.6 / 25.37 |
-| the tower | 51.7 / 17.94 | 51.6 / 14.82 |
-| Hearthvale after the tower | 55.9 / 21.28 | 56.1 / 21.13 |
+| Ruins, round 1 / 2-4 | 60.9 / 24.70, 60.8 / 24.49 | 61.0 / 24.70, 60.9 / 24.49 |
+| Ashlands, round 1 / 2-4 | 60.4 / 23.97, 60.5 / 24.26 | 60.5 / 23.97, 60.6 / 24.26 |
+| Hearthvale, rounds 1-4 | 61.5 / 25.44 | 61.6 / 25.44 |
+| the tower | 51.7 / 17.94 | 51.6 / 14.94 |
+| Hearthvale after the tower | 55.9 / 21.28 | 56.1 / 21.28 |
 
-Rounds 2 to 4 read the same to 0.01 MB before and after: no leak either way. What the land holds now follows the
-hero: the rig's gear meshes fall from 23 in Hearthvale to 16 in the Ruins and 12 in the Ashlands and come back to 23 at
-home (they only grew before: 23, 31, 38), and resources alive in Hearthvale come back to 133 (140 before). Today's land
-art is small, so the region stops move by tenths of a MB; the tower loses the land's textures, 3.1 MB of video.
+Rounds 2 to 4 read the same to 0.01 MB before and after: no leak either way. Today's land art is small and shared by
+every biome, so the land stops do not move: what the registry proves there is that the users follow the hero (the Ruins
+and the Ashlands have none in Hearthvale, the land has none in the tower) and that nothing builds up over round trips.
+The tower loses the land's textures, 3.0 MB of video. The large win is for the art to come: what it acquires per
+region goes with the region's last chunk.
 The survey (`BUDGET_PRINT=1 node tools/check.js budget`, one run), Full / Safe, malloc and video: the tower 52.1, 15.0 /
 49.6, 11.6 (O1: 18.1 / 11.8 video), the pack duel 59.0, 19.0 / 56.5, 16.6 (23.0 / 17.2 video), every other stop within
 the run-to-run spread of the table above. The pack is 4.60 MB in gzip (4.59). Pins unchanged. Limits unchanged (a lane

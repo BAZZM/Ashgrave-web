@@ -1168,7 +1168,7 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
 // plus REGION_HOME (what the far regions loaded is gone again); in Hearthvale no user in the Ruins or the Ashlands, in the tower no
 // user of the land, and the same users at a stop on every round.
 const REGION_TOL = [1.0, 0.25];
-const REGION_HOME = [1.5, 0.3];  // video: a 256 KB texture made on the first region change (likely the banner's glyph page) stays
+const REGION_HOME = [1.5, 0.4];  // video: a 256 KB texture made on the first region change (likely the banner's glyph page) and the foes' gear (0.07 MB) stay
 const REGION_FAR = ['ruins', 'ashlands'];  // Greywood borders Hearthvale: its chunks are in the window there
 
 function regionRows(lines) {

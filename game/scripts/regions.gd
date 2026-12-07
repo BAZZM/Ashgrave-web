@@ -11,8 +11,8 @@ extends RefCounted
 ##
 ## An asset is kept while at least one user holds it and forgotten with its last user; Godot frees it once nothing else
 ## refers to it (a node that still draws it keeps it until the node goes). When a region loses its last user the
-## sweepers run two frames later (after the freed nodes are gone): they drop what the game's own caches keep but no
-## figure uses (RigVisual's gear, the land's textures). Static, like the other kits: preload it as `Regions`.
+## sweepers run two frames later (after the freed nodes are gone); with no land left they drop the land's textures
+## (TexKit). Static, like the other kits: preload it as `Regions`.
 
 const TexKit := preload("res://scripts/tex_kit.gd")
 
@@ -116,10 +116,10 @@ static func _sweep_tick() -> void:
 			f.call()
 
 
-## The game's own caches: the rig gear no figure wears (the foes of a region left behind), and, once no land is loaded
-## (the tower), the land's textures and their materials (TexKit; the land loads them again when it comes back).
+## The game's own caches: once no land is loaded (the tower), the land's textures and their materials (TexKit; the land
+## loads them again when it comes back). The rig's gear cache is left alone: forgetting what no figure wears made the
+## next foes of a region open the gear file again while their chunk builds (jump's lake search timed out on it).
 static func _sweep_game() -> void:
-	FighterVisual.sweep_rig()
 	if users_in("land") == 0:
 		TexKit.clear()
 
