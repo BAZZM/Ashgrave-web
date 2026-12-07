@@ -25,6 +25,7 @@ const COMBOS := [
 ]
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Look := preload("res://scripts/look.gd")
 const DuelFx := preload("res://scripts/duel_fx.gd")
 const DuelPosture := preload("res://scripts/duel_posture.gd")
 const DuelEnemy := preload("res://scripts/duel_enemy.gd")
@@ -37,6 +38,7 @@ var posture: DuelPosture
 var ai: DuelEnemy
 var stage: DuelStage
 var pvp_net: DuelPvp
+var panel: Node
 ## The test robots (duel_bot.gd), or null: loaded when an argument of BOT_ARGS is given, or when a test sets `_bot`
 ## itself (soak_bot.gd, world_bot.gd), so a player's session never compiles the script. See _need_bots.
 var bots: Node
@@ -66,6 +68,11 @@ var player_max_hp := 100.0
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
+## The perfect part of the window; both are set for this foe by `_tune_reading`. Read them through
+## `window()` and `perfect_window()`, which keep them inside the current attack's windup.
+var perfect_parry := PERFECT_PARRY
+## After a perfect parry: the letter of the counter swipe the ink arrow shows ("" when none).
+var riposte := ""
 var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
@@ -268,6 +275,7 @@ func _ready() -> void:
 	shield_max = ps.shield_max
 	surge_rate = ps.surge_rate
 	parry_window = ps.parry_window
+	_tune_reading()
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
 	leech = ps.leech
@@ -428,6 +436,48 @@ func _player_ready() -> void:
 	_buf.kind = ""
 
 
+## The red panel of a perfect parry (duel_read.gd), made the first time one is needed: a fight with none
+## never loads it (docs/PERF_BUDGET.md, "Leaner scripts").
+func show_panel(mid: Vector3) -> void:
+	if panel == null:
+		panel = (load("res://scripts/duel_read.gd") as GDScript).new(self)
+		add_child(panel)
+	panel.show_panel(mid)
+
+
+## The parry window for this foe (Tune.READ): generous early, tighter with progress, stricter for bosses, a
+## little wider on a touch screen. Player-vs-player keeps the plain window on both sides.
+func _tune_reading() -> void:
+	if not pvp.is_empty():
+		return
+	var r: Dictionary = Tune.READ
+	var prog := 0.0
+	if def.kind == "wild" and Land.FOES.has(String(_enc.get("wild", ""))):
+		var lv: Array = r.wild_levels
+		prog = inverse_lerp(float(lv[0]), float(lv[1]), float(Land.FOES[_enc.wild].level))
+	else:
+		prog = inverse_lerp(1.0, float(Run.FLOORS), float(Run.data.floor)) + float(r.loop_step) * int(Run.data.loop)
+	var k := lerpf(float(r.easy), float(r.hard), clampf(prog, 0.0, 1.0)) * float((r.kind as Dictionary).get(def.kind, 1.0))
+	parry_window *= k
+	perfect_parry = PERFECT_PARRY * k
+	if Look.touch():
+		parry_window += float(r.touch_bonus)
+		perfect_parry += float(r.touch_bonus) * 0.5
+
+
+## The parry window for the attack now winding up.
+## A feint's window opens only after the feint (at 45% of the windup left).
+func window() -> float:
+	var share := float(Tune.READ.max_of_windup)
+	if cur_attack != null and cur_attack.feint:
+		share = minf(share, 0.4)
+	return minf(parry_window, windup_total * share)
+
+
+func perfect_window() -> float:
+	return minf(perfect_parry, window() * float(Tune.READ.perfect_of_window))
+
+
 func switch_target(i: int) -> void:
 	stage.switch_target(i)
 
@@ -531,10 +581,14 @@ func input_swipe(v: Vector2) -> void:
 		EState.OPEN:
 			if open_reason == "posture":
 				posture.execute(v, letter, anim_dir)
+			elif riposte != "" and letter == riposte:
+				riposte = ""
+				_slash_hit(v, letter, anim_dir, "RIPOSTE")
 			else:
+				riposte = ""
 				_slash_hit(v, letter, anim_dir)
 		EState.WINDUP:
-			if cur_attack.dir != AttackDef.Dir.THRUST and e_timer <= parry_window and _parry_matches(letter):
+			if cur_attack.dir != AttackDef.Dir.THRUST and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
 				_parry(-1 if letter == "L" else 1)
 			else:
 				_whiff(anim_dir)
@@ -572,7 +626,7 @@ func _whiff(anim_dir: int) -> void:
 
 
 func _parry(side: int) -> void:
-	var perfect := e_timer <= PERFECT_PARRY and not _tutorial_slowed
+	var perfect := e_timer <= perfect_window() and not _tutorial_slowed
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
@@ -606,18 +660,25 @@ func _parry(side: int) -> void:
 	if not posture.e_gain(gain):
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)
 		ai._open(def.stagger_time + (0.5 if perfect else 0.0) + (0.35 if Run.perk("b2") else 0.0), "parry")
+		# The counter: the swipe back the other way (an overhead is answered from below).
+		if perfect:
+			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
 	if perfect and Run.perk("g3"):
 		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
 		e_hp = maxf(e_hp - slash_damage * 1.5, 1.0)
 
 
-func _slash_hit(v: Vector2, letter: String, anim_dir: int) -> void:
+## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
+func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var dmg := slash_damage * (1.0 + 0.04 * hit_combo)
 	if open_reason == "broken":
 		dmg *= 1.25
 	slash_seq.append(letter)
-	var bonus := ""
-	for c in COMBOS:
+	var bonus := named
+	if named != "":
+		dmg *= float(Tune.READ.riposte_mult)
+		slash_seq.clear()
+	for c in (COMBOS if named == "" else []):
 		var seq: Array = c.seq
 		if slash_seq.size() >= seq.size() and slash_seq.slice(-seq.size()) == seq:
 			var mult := float(c.mult)
@@ -637,7 +698,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int) -> void:
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
 	if bonus != "" and Run.perk("b3"):
 		p_hp = minf(p_hp + 5.0, player_max_hp)
-	if bonus != "" and family == "twin":
+	if bonus != "" and named == "" and family == "twin":
 		dmg *= 1.5
 	hit_combo += 1
 	stats.best_combo = maxi(stats.best_combo, hit_combo)

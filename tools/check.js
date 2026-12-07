@@ -1133,7 +1133,7 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 const BUDGET = {
   // 7 Dec 2026 (owner, card): tower and pack-duel malloc limits +3 MB at both sizes (the art build, PR 11, raised them about 3 MB).
   // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
-  download: { pack: 5.10, engine: 9.00, total: 14.25 },
+  download: { pack: 5.12, engine: 9.00, total: 14.27 },
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },

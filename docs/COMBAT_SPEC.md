@@ -563,3 +563,27 @@ opponent (`EnemyDef.new()`) still works.
    lunge when you swipe from too far away. The alternative, tap the screen to
    step in and keep only a back button, frees space but risks accidental steps
    from short swipes.
+
+---
+
+## 5. Reading the foe (7 Dec 2026, after the owner's answers)
+
+Built ahead of Build 2, in `Tune.READ` (combat_tune.gd) and duel_read.gd (loaded only when a fight draws or needs it). Not in player-vs-player
+except the pictures: the windows there stay as they were, so both sides play the same rules.
+
+- **Window by foe.** The player's parry window (run.gd) times a multiplier: 1.6 at the start of progress to 1.0 at
+  the end (wild foes by level 2 to 46; the tower by floor, plus a quarter per loop), times 0.93 for elites and 0.85
+  for guardians. Touch screens add 0.04 s. The window is at most 60% of the windup (40% for a feint, so it opens after
+  the feint), and the perfect part at most 45% of the window. Read through `Duel.window()` and `perfect_window()`.
+- **Ink tell.** A brush arrow over the foe shows the swipe that parries: it fills during the windup, turns white and
+  pulses when the window opens, with a blood-red core in the perfect part. Ember: heavy (no block). Red marks and
+  DODGE: a thrust. A "ting" (the tell glint, louder and higher) and an 18 ms buzz mark the window opening. The pause
+  menu's ARROWS switch hides the arrow (the sound stays).
+- **Red panel.** Every perfect parry: 0.3 s of the two fighters in black on red, black bars, a bone star where the
+  blades met; the duel freezes under it (not in player-vs-player). Visual only. Pause menu FLASHING: REDUCED (save
+  key `calm`) swaps it for the freeze with the colour drained (Tune.READ calm_*), no red, bars or gold edge.
+- **Riposte.** After a perfect parry that does not break posture, an arrow shows the counter swipe (back the other
+  way; an overhead is answered from below). Following it is a cut at 2x damage that counts as a chain ender.
+- **Gestures.** Swipe strikes and parries; a still tap dodges to that side of the screen; a still press held 0.2 s
+  blocks until it lifts. Surge, flask, spell, ranged and pause stay buttons. The pause menu's CONTROLS switch
+  (saved as `buttons`) brings back the dodge and block buttons. Keys are unchanged.
