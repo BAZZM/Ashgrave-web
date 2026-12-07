@@ -50,7 +50,7 @@ func _sell_rect() -> Rect2:
 
 
 func press(pos: Vector2) -> void:
-	if h._close_rect().has_point(pos):
+	if h._tap(h._close_rect()).has_point(pos):
 		h._close()
 		return
 	if h.screen == "shop" and _sell_rect().has_point(pos):
