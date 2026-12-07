@@ -1,0 +1,117 @@
+{
+ "batch": 3,
+ "items": [
+  {
+   "id": "wpn_pyre_greatsword",
+   "category": "weapon",
+   "input": "inputs3/wpn_pyre_greatsword.jpg",
+   "source": "midjourney:d93be2d2-912f-4a8d-85e8-ba57be95ca61/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "hand_slot",
+   "note": ""
+  },
+  {
+   "id": "wpn_ballad_breaker",
+   "category": "weapon",
+   "input": "inputs3/wpn_ballad_breaker.jpg",
+   "source": "midjourney:74850e77-a1be-4b64-9a6e-a8ce4636ef6f/0_2",
+   "seeds": [
+    1
+   ],
+   "rig": "hand_slot",
+   "note": ""
+  },
+  {
+   "id": "wpn_warden_bell_mace",
+   "category": "weapon",
+   "input": "inputs3/wpn_warden_bell_mace.jpg",
+   "source": "midjourney:9ef5ca84-726f-4a9e-8981-9db77c4d06bb/0_1",
+   "seeds": [
+    1
+   ],
+   "rig": "hand_slot",
+   "note": ""
+  },
+  {
+   "id": "wpn_ember_glass_blade",
+   "category": "weapon",
+   "input": "inputs3/wpn_ember_glass_blade.jpg",
+   "source": "midjourney:9e3ab3b4-9be1-4455-9a4d-699654231f43/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "hand_slot",
+   "note": ""
+  },
+  {
+   "id": "wpn_throwing_knives",
+   "category": "weapon",
+   "input": "inputs3/wpn_throwing_knives.jpg",
+   "source": "midjourney:ee89eb71-f31d-42e8-ac4e-c099c5dd7dab/0_2",
+   "seeds": [
+    1
+   ],
+   "rig": "hand_slot",
+   "note": ""
+  },
+  {
+   "id": "wpn_hush",
+   "category": "weapon",
+   "input": "inputs3/wpn_hush.jpg",
+   "source": "midjourney:80bbcc06-17b6-4303-9a51-8b90f614fc3a/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "hand_slot",
+   "note": ""
+  },
+  {
+   "id": "gear_watchers_helm",
+   "category": "gear",
+   "input": "inputs3/gear_watchers_helm.jpg",
+   "source": "midjourney:abf3dae2-f5af-4078-a9dd-23db92fe34fa/0_2",
+   "seeds": [
+    1
+   ],
+   "rig": "head_slot",
+   "note": ""
+  },
+  {
+   "id": "gear_molten_crown",
+   "category": "gear",
+   "input": "inputs3/gear_molten_crown.jpg",
+   "source": "midjourney:904a98d4-c11e-41c9-bee6-379227e2441a/0_2",
+   "seeds": [
+    1
+   ],
+   "rig": "head_slot",
+   "note": ""
+  },
+  {
+   "id": "char_heir_apose",
+   "category": "character",
+   "input": "inputs3/char_heir_apose.jpg",
+   "source": "midjourney:b9ae29cf-64e1-4d77-85d7-ce0f921cb9e4/0_2",
+   "seeds": [
+    1,
+    2
+   ],
+   "rig": "kaykit",
+   "note": "char inputs already cropped to front view + padded square"
+  },
+  {
+   "id": "char_jamsheed_apose",
+   "category": "character",
+   "input": "inputs3/char_jamsheed_apose.jpg",
+   "source": "midjourney:4ac59fec-6203-4e47-acdb-4ae7414ab4e0/0_1",
+   "seeds": [
+    1,
+    2
+   ],
+   "rig": "kaykit",
+   "note": "char inputs already cropped to front view + padded square"
+  }
+ ]
+}
