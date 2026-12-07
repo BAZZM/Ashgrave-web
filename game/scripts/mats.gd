@@ -1185,7 +1185,7 @@ void light() {
 "
 
 
-# ---------------------------------------------------------------- shader sources: effects (fx.gd, docs/FX.md)
+# ---------------------------------------------------------------- shader sources: effects (fx.gd)
 
 ## A card drawn by thresholds: `shape` is an intensity map (tools/fx_prep.py). Below `lo` nothing, then the ink rim, the
 ## body colour, and the core where the map is hottest. `t` (0..1, the effect's life) wipes the shape in along u, then

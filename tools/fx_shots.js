@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Strips of the cel look's effects (docs/FX.md): for each effect, plays it again and again in a held duel
+// Strips of the cel look's effects (game/scripts/fx.gd): for each effect, plays it again and again in a held duel
 // (`--fxshow=<fx>`, duel_bot.gd), each time stopping time a little later, and saves OUT/<fx>-<n>.png at every stop.
 //
 //   node tools/fx_shots.js --out=DIR [--fx=cut,heavy,...] [--frames=8] [--conc=2] [--w=817 --h=645]

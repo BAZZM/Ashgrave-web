@@ -4,7 +4,7 @@ const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--l
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 const Tune := preload("res://scripts/combat_tune.gd")
-const Fx := preload("res://scripts/fx.gd")  # the cel look's effects (docs/FX.md); the other looks keep the sparks alone
+const Fx := preload("res://scripts/fx.gd")  # the cel look's effects; the other looks keep the sparks alone
 
 ## The ink-and-cel look: cuts, blood, parries, spells and deaths draw Fx's effects too.
 var cel := false

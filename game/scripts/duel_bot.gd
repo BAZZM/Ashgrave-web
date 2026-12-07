@@ -61,7 +61,7 @@ func _golden_tick() -> void:
 		print("GOLDEN ready ", _gname)
 
 
-## Effects on show (docs/FX.md; tools/fx_shots.js): `--fxshow=cut` (or heavy, hurt, parry, perfect, break, slam,
+## Effects on show (fx.gd; tools/fx_shots.js): `--fxshow=cut` (or heavy, hurt, parry, perfect, break, slam,
 ## death, bolt, frost, ward, hush, loot) holds the fight after its opening and plays the effect again 1.5 s after each stop;
 ## play n stops time FXSTEP * (n - 1) s into the effect and prints "FXSHOW hold <n>": tools/fx_shots.js takes a strip.
 const Fx := preload("res://scripts/fx.gd")

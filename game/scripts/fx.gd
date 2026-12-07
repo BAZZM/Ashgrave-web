@@ -1,5 +1,8 @@
 extends RefCounted
-## Animated effects in the ink-and-cel style (docs/FX.md). No class_name: `const Fx := preload("res://scripts/fx.gd")`.
+## Animated effects in the ink-and-cel style. No class_name: `const Fx := preload("res://scripts/fx.gd")`.
+## Used in the cel look only (duel_fx.gd, jamsheed_fx.gd, loot_fx.gd ask Mats.cel()); the other looks keep their own.
+## To see them: `--look=cel --wild=thrall --autoplay=idle --fxshow=<cut|heavy|hurt|parry|perfect|break|slam|death|bolt|
+## frost|ward|hush|loot>` (duel_bot.gd), or `node tools/fx_shots.js --out=DIR` for strips of every one.
 ## Every call takes the node to draw under and a position in world space; nothing here changes gameplay.
 ## Nodes are pooled per kind (a few each, kept under the last parent asked for), and each pooled card, ring and dome has
 ## its own material made once with the node: a hit sets uniforms, it makes nothing. Shapes: tools/fx_prep.py.

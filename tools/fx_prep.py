@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut the effect shapes the game animates out of the Midjourney fx picks (docs/FX.md).
+"""Cut the effect shapes the game animates out of the Midjourney fx picks (game/scripts/fx.gd).
 
 The fx picks are sheets of small stills on black. The game needs one shape from a few of them, as an intensity map:
 black is nothing, the faint glow round a shape is its ink rim, the body its accent colour, the hottest part its core.
