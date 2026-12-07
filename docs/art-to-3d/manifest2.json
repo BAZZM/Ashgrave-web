@@ -1,0 +1,126 @@
+{
+ "note": "Redo batch 2 (7 Dec evening): wider, square-padded crops; try seeds 1 and 2, keep both for review. Skipped: foe_lurker (creature, not humanoid).",
+ "items": [
+  {
+   "id": "char_jamsheed",
+   "category": "character",
+   "priority": 0,
+   "input": "inputs2/char_jamsheed.jpg",
+   "source": "char_jamsheed.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "boss_regent",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs2/boss_regent.jpg",
+   "source": "boss_regent_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "boss_unburied_king",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs2/boss_unburied_king.jpg",
+   "source": "boss_unburied_king_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "char_gaz",
+   "category": "character",
+   "priority": 1,
+   "input": "inputs2/char_gaz.jpg",
+   "source": "char_gaz_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "char_tam",
+   "category": "character",
+   "priority": 1,
+   "input": "inputs2/char_tam.jpg",
+   "source": "char_tam_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "foe_brute",
+   "category": "enemy",
+   "priority": 1,
+   "input": "inputs2/foe_brute.jpg",
+   "source": "foe_brute_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "foe_glass_golem",
+   "category": "enemy",
+   "priority": 1,
+   "input": "inputs2/foe_glass_golem.jpg",
+   "source": "foe_glass_golem_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "foe_hexer",
+   "category": "enemy",
+   "priority": 1,
+   "input": "inputs2/foe_hexer.jpg",
+   "source": "foe_hexer_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "foe_poacher",
+   "category": "enemy",
+   "priority": 1,
+   "input": "inputs2/foe_poacher.jpg",
+   "source": "foe_poacher_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "boss_duelist",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs2/boss_duelist.jpg",
+   "source": "boss_duelist_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "char_precentor",
+   "category": "character",
+   "priority": 1,
+   "input": "inputs2/char_precentor.jpg",
+   "source": "char_precentor_turnaround.png",
+   "seeds": [
+    1,
+    2
+   ]
+  }
+ ]
+}
