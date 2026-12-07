@@ -61,7 +61,94 @@ func _golden_tick() -> void:
 		print("GOLDEN ready ", _gname)
 
 
+## Effects on show (docs/FX.md; tools/fx_shots.js): `--fxshow=cut` (or heavy, hurt, parry, perfect, break, slam,
+## death, bolt, frost, ward, hush, loot) holds the fight after its opening and plays the effect again 1.5 s after each stop;
+## play n stops time FXSTEP * (n - 1) s into the effect and prints "FXSHOW hold <n>": tools/fx_shots.js takes a strip.
+const Fx := preload("res://scripts/fx.gd")
+const FXSTEP := 0.05
+var fxshow := ""
+var _fx_next := 0
+var _fx_n := 0
+
+
+func fxshow_begin(what: String) -> void:
+	golden_begin("")
+	golden = ""
+	fxshow = what
+	d._base_time = 1.0
+
+
+func _fxshow_tick() -> void:
+	if not d.started or d.cinematic > 0.0 or d.e_state == Duel.EState.INTRO:
+		return
+	var now := Time.get_ticks_msec()
+	d._hold_until = now + 60000
+	if now < _fx_next:
+		return
+	_fx_next = now + 600000
+	_fx_n += 1
+	d.hud.visible = false
+	Fx.clear()
+	d.fx._restore_time()
+	d._base_time = 0.05
+	Engine.time_scale = 0.05
+	var foe := d.enemy.get_clash_point()
+	var hero := d.player.get_clash_point()
+	# Frame n stops time FXSTEP * (n - 1) seconds of game time after the effect starts and prints "FXSHOW hold n".
+	var n := _fx_n
+	var step: float = {"death": 0.14, "frost": 0.08, "ward": 0.08, "loot": 0.2, "slam": 0.07}.get(fxshow, FXSTEP)
+	d.get_tree().create_timer(step * float(n - 1) + 0.001).timeout.connect(func():
+		Engine.time_scale = 0.0
+		_fx_next = Time.get_ticks_msec() + 1500
+		print("FXSHOW hold ", n))
+	print("FXSHOW go ", _fx_n)
+	match fxshow:
+		"cut", "heavy":
+			var v := Vector2(1, -0.35) if _fx_n % 2 == 1 else Vector2(-1, -0.2)
+			d.player.play(&"slash", 1 if v.x > 0 else -1, 0.1)
+			d.enemy.play(&"hit", 1, 0.12)
+			d.fx.cel_cut(foe, v, fxshow == "heavy")
+		"hurt":
+			d.enemy.play(&"slash", 1, 0.1)
+			d.player.play(&"hit", 1, 0.15)
+			d.fx.cel_cut(hero, Vector2(-1, 0.25), false, true)
+		"parry", "perfect":
+			d.player.play(&"parry", 1)
+			Fx.parry(d, hero.lerp(foe, 0.6), fxshow == "perfect")
+			if fxshow == "perfect":
+				Fx.shockwave(d, d.fx.cel_feet(d.player).lerp(d.fx.cel_feet(d.enemy), 0.6), 1.6)
+		"break":
+			Fx.shockwave(d, d.fx.cel_feet(d.enemy), 2.2)
+			Fx.land_dust(d, d.fx.cel_feet(d.enemy), 0.8)
+		"slam":
+			var at := d.fx.cel_feet(d.enemy).lerp(d.fx.cel_feet(d.player), 0.5)
+			Fx.slam_warning(d, at, 1.6, 0.21)
+			d.get_tree().create_timer(0.21).timeout.connect(func(): Fx.slam_impact(d, at, 1.6))
+		"death":
+			d.fx.cel_cut(foe, Vector2(1, -0.3), true)
+			d.get_tree().create_timer(0.05).timeout.connect(func(): Fx.death_ash(d, d.fx.cel_feet(d.enemy)))
+		"bolt":
+			Fx.ember_bolt(d, hero + Vector3(0, 0.2, 0), foe)
+		"frost":
+			Fx.frost_bind(d, d.fx.cel_feet(d.enemy), 0.4)
+		"ward":
+			Fx.ward(d, d.fx.cel_feet(d.player), true)
+			d.get_tree().create_timer(0.3).timeout.connect(func(): Fx.ward(d, d.fx.cel_feet(d.player), false))
+		"hush":
+			Fx.hush(d, d.fx.cel_feet(d.enemy), 2.2)
+		"loot":
+			if _fx_n == 1:
+				var base := d.fx.cel_feet(d.enemy) + Vector3(0.6, 0, 0.9)
+				var i := 0
+				for r in ["common", "uncommon", "rare", "legendary"]:
+					Fx.loot_beam(d, base + Vector3(0.9 * i, 0, -0.5 * i), r)
+					i += 1
+
+
 func _take_shot_if_due() -> void:
+	if fxshow != "":
+		_fxshow_tick()
+		return
 	if golden != "":
 		_golden_tick()
 		return

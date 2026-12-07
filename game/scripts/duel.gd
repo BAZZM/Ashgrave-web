@@ -39,7 +39,7 @@ var pvp_net: DuelPvp
 ## The test robots (duel_bot.gd), or null: loaded when an argument of BOT_ARGS is given, or when a test sets `_bot`
 ## itself (soak_bot.gd, world_bot.gd), so a player's session never compiles the script. See _need_bots.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--shot=", "--hold="]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--shot=", "--hold=", "--fxshow="]
 
 var host: Node3D
 var player: FighterVisual
@@ -190,6 +190,8 @@ func _ready() -> void:
 			_hold_for = a.trim_prefix("--hold=").split(",")
 		elif a.begins_with("--golden="):
 			bots.golden_begin(a.trim_prefix("--golden="))
+		elif a.begins_with("--fxshow="):
+			bots.fxshow_begin(a.trim_prefix("--fxshow="))
 		elif a.begins_with("--shot="):
 			_shot_path = a.trim_prefix("--shot=")
 			Run.no_save = true
@@ -318,6 +320,8 @@ func _ready() -> void:
 	add_child(sparks)
 	sparks2 = fx._make_sparks(Color(1.0, 0.95, 0.75), 0.07, 28)
 	add_child(sparks2)
+	if fx.cel:
+		DuelFx.Fx.warm(self, enemy.get_clash_point())
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -432,6 +436,8 @@ func _hurt(dmg: float, dir: int) -> void:
 		hud.banner("WARDED", Color(0.6, 0.75, 1.0), 0.6)
 		sfx.play("clang", -4.0)
 		fx._burst(player.get_clash_point() + Vector3(0, 0, -0.5), 20)
+		if fx.cel:
+			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
 	p_hp -= dmg
 	hit_combo = 0
@@ -446,6 +452,7 @@ func _hurt(dmg: float, dir: int) -> void:
 		sfx.play("hurt")
 	hud.hurt_flash()
 	hud.enemy_streak(dir)
+	fx.cel_cut(player.get_clash_point(), [Vector2(1, 0.25), Vector2(-1, 0.25), Vector2(0.15, 1), Vector2(0.3, 0.3)][clampi(dir, 0, 3)], dmg >= player_max_hp * float(Tune.B1.hurt_big_frac), true)
 	player.flash(Color(1, 0.2, 0.15))
 	player.play(&"hit", [-1, 1].pick_random(), 0.15)
 	fx._hitstop(0.07)
@@ -720,6 +727,9 @@ func input_super() -> void:
 	_shake = 1.2
 	cam.fov = 47.0
 	fx._burst(enemy.get_clash_point(), 28)
+	if fx.cel:
+		DuelFx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
+		DuelFx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
 	enemy.flash(Color(1.0, 0.6, 0.2))
 	fx._slow(0.3, 0.35)
 	fx._buzz(80)
@@ -773,6 +783,8 @@ func input_spell() -> void:
 			hud.banner("EMBER BOLT", Items.ELEMENT_COLORS.ember, 0.8)
 			enemy.flash(Items.ELEMENT_COLORS.ember)
 			fx._burst(enemy.get_clash_point(), 28)
+			if fx.cel:
+				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
 			var dmg := 42.0 * spell_mult * (1.3 if def.weak == "ember" else (0.75 if def.resist == "ember" else 1.0))
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
@@ -781,6 +793,8 @@ func input_spell() -> void:
 			hud.banner("FROST BIND", Items.ELEMENT_COLORS.frost, 0.8)
 			enemy.flash(Items.ELEMENT_COLORS.frost)
 			chill = 9.0
+			if fx.cel:
+				DuelFx.Fx.frost_bind(self, fx.cel_feet(enemy), 1.8)
 			if _tutorial_slowed:
 				fx._restore_time()
 			ai._open(1.8, "parry")
@@ -789,6 +803,8 @@ func input_spell() -> void:
 			hud.banner("WARD", Color(0.6, 0.75, 1.0), 0.8)
 			player.flash(Color(0.5, 0.65, 1.0))
 			warded = true
+			if fx.cel:
+				DuelFx.Fx.ward(self, fx.cel_feet(player), true)
 
 
 func spare() -> void:
@@ -851,6 +867,12 @@ func _finish() -> void:
 	fx._burst(enemy.get_clash_point(), 28)
 	fx._burst2(enemy.get_clash_point(), 28)
 	hud.slash_streak(Vector2(1, -0.3), true)
+	if fx.cel:
+		fx.cel_cut(enemy.get_clash_point(), Vector2(1, -0.3), true)
+		var fallen := enemy
+		get_tree().create_timer(0.5).timeout.connect(func():
+			if is_instance_valid(fallen) and is_instance_valid(self):
+				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
 	hud.caption(Story.bark(def.display_name, "death"))
 	_bank_kill()
 	fx.deciding_blow()
@@ -928,6 +950,8 @@ func _end(outcome: String) -> void:
 func proceed(_unused: String) -> void:
 	Engine.time_scale = 1.0 if _bot == "" else _base_time
 	get_tree().paused = false
+	if fx.cel:
+		DuelFx.Fx.release()
 	if host == null:
 		get_tree().change_scene_to_file(Run.home_scene())
 		return

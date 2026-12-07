@@ -44,6 +44,12 @@ static func code(name: String) -> String:
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
 		"celhull": return CELHULL
+		"fxcard": return FXCARD
+		"fxdot": return FXDOT
+		"fxring": return FXRING
+		"fxdome": return FXDOME
+		"fxbeam": return FXBEAM
+		"fxtrail": return FXTRAIL
 	var t := int(name.trim_suffix("h").trim_suffix("b").right(1))
 	if name.begins_with("terrain"):
 		return _terrain_code(t)
@@ -1147,3 +1153,215 @@ void light() {
 	}
 }
 "
+
+
+# ---------------------------------------------------------------- shader sources: effects (fx.gd, docs/FX.md)
+
+## A card drawn by thresholds: `shape` is an intensity map (tools/fx_prep.py). Below `lo` nothing, then the ink rim, the
+## body colour, and the core where the map is hottest. `t` (0..1, the effect's life) wipes the shape in along u, then
+## raises `lo` through value noise so the shape breaks up and goes. Faces the camera, turned by `spin` in the screen.
+const FXCARD := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
+uniform sampler2D shape : hint_default_white, filter_linear, repeat_disable;
+uniform vec4 core : source_color = vec4(0.91, 0.878, 0.812, 1.0);
+uniform vec4 body : source_color = vec4(0.702, 0.071, 0.106, 1.0);
+uniform vec4 ink : source_color = vec4(0.055, 0.047, 0.043, 1.0);
+uniform float t = 1.0;
+uniform float wipe = 1.0;
+uniform float grow = 0.0;
+uniform float spin = 0.0;
+uniform float flip = 0.0;
+uniform float push = 0.5;
+uniform float rim = 0.1;
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5453);
+	float b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7))) * 43758.5453);
+	float c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+	float d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(127.1, 311.7))) * 43758.5453);
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+void vertex() {
+	float k = clamp(t * 4.0, 0.0, 1.0);
+	float g = mix(1.0 - grow, 1.0, 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k));
+	float sc = length(MODEL_MATRIX[0].xyz);
+	vec2 p = VERTEX.xy * g * sc;
+	float c = cos(spin);
+	float s = sin(spin);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	VERTEX = vec3(c * p.x - s * p.y, s * p.x + c * p.y, push);
+}
+void fragment() {
+	vec2 uv = UV;
+	if (flip > 0.5) { uv.y = 1.0 - uv.y; }
+	float v = texture(shape, uv).r;
+	if (wipe > 0.5) {
+		float head = smoothstep(0.0, 0.32, t) * 1.25;
+		float tail = (t - 0.3) * 1.5;
+		v *= smoothstep(tail, tail + 0.18, uv.x) * smoothstep(head, head - 0.05, uv.x);
+	}
+	float e = smoothstep(0.25, 1.0, t);
+	float lo = rim + e * (0.45 + 0.5 * vnoise(uv * vec2(9.0, 5.0)));
+	if (v < lo) { discard; }
+	vec3 col = ink.rgb;
+	if (v > lo + 0.1) { col = body.rgb; }
+	if (v > max(lo + 0.28, 0.82)) { col = core.rgb; }
+	ALBEDO = col;
+}
+"""
+
+
+## Particles (CPUParticles3D) in the look: each faces the camera and is a flat shape with an ink rim, in the particle's
+## colour (written as seen), shrinking to nothing over its life. `shape` 0 a disc (blood, dust), 1 a long diamond
+## (sparks, embers), 2 a turned square (ash flakes, debris).
+const FXDOT := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
+uniform float shape = 0.0;
+uniform vec4 ink : source_color = vec4(0.055, 0.047, 0.043, 1.0);
+varying float life;
+void vertex() {
+	life = 1.0 - INSTANCE_CUSTOM.y;
+	mat4 w = mat4(normalize(INV_VIEW_MATRIX[0]), normalize(INV_VIEW_MATRIX[1]), normalize(INV_VIEW_MATRIX[2]), MODEL_MATRIX[3]);
+	float a = INSTANCE_CUSTOM.x;
+	w = w * mat4(vec4(cos(a), -sin(a), 0.0, 0.0), vec4(sin(a), cos(a), 0.0, 0.0), vec4(0.0, 0.0, 1.0, 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+	MODELVIEW_MATRIX = VIEW_MATRIX * w * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float d = length(p);
+	if (shape > 1.5) { d = abs(p.x) + abs(p.y); }
+	else if (shape > 0.5) { d = abs(p.x) * 2.2 + abs(p.y) * 0.8; }
+	float r = sqrt(clamp(life, 0.0, 1.0));
+	if (d > r) { discard; }
+	vec3 c = COLOR.rgb;
+	c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+	ALBEDO = d > r - 0.3 ? ink.rgb : c;
+}
+"""
+
+
+## A flat disc on the ground (a PlaneMesh, radius 1 = the node's scale). `mode` 0: the shockwave, a bone band with ink
+## edges running out and thinning over `t`; 1: the slam warning, a blood rim that flickers faster toward the blow and a
+## darker fill growing from the centre with `t`; 2: the hush, a blood ring closing in with spokes; 3: the loot beam's
+## foot, a ring turning with TIME.
+const FXRING := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
+uniform vec4 core : source_color = vec4(0.91, 0.878, 0.812, 1.0);
+uniform vec4 body : source_color = vec4(0.702, 0.071, 0.106, 1.0);
+uniform vec4 ink : source_color = vec4(0.055, 0.047, 0.043, 1.0);
+uniform float t = 1.0;
+uniform float mode = 0.0;
+float band(float r, float at, float w) { return step(at - w, r) * step(r, at + w); }
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float n = 0.5 + 0.5 * sin(a * 7.0 + 1.3) * sin(a * 3.0 - 0.4);
+	vec3 col = vec3(0.0);
+	bool on = false;
+	if (mode < 0.5) {
+		float e = 1.0 - (1.0 - t) * (1.0 - t);
+		float at = 0.12 + 0.82 * e;
+		float w = 0.09 * (1.0 - t) + 0.01;
+		if (r > at - w - 0.035 && r < at + w + 0.035 && n > t * 1.1 - 0.15) {
+			on = true;
+			col = band(r, at, w) > 0.5 ? core.rgb : ink.rgb;
+		}
+	} else if (mode < 1.5) {
+		float pulse = step(0.5, fract(TIME * mix(2.0, 9.0, t)));
+		if (r < 1.0) {
+			if (r > 0.9) { on = true; col = ink.rgb; }
+			else if (r > 0.8) { on = true; col = mix(body.rgb, core.rgb, pulse * 0.35); }
+			else if (r > 0.76) { on = true; col = ink.rgb; }
+			else if (r < t * 0.76) { on = true; col = body.rgb * 0.55; if (r > t * 0.76 - 0.03) { col = ink.rgb; } }
+			else if (fract((p.x + p.y) * 6.0) < 0.18) { on = true; col = body.rgb * 0.8; }
+		}
+	} else if (mode < 2.5) {
+		float at = 1.0 - t * 0.9;
+		float spoke = step(0.93, fract(a * 2.5465));
+		if (band(r, at, 0.05) > 0.5) { on = true; col = body.rgb; }
+		else if (band(r, at, 0.08) > 0.5) { on = true; col = ink.rgb; }
+		else if (r > at && r < 1.0 && spoke > 0.5 && t < 0.8) { on = true; col = body.rgb; }
+	} else {
+		float spin = fract(a / 6.2832 * 6.0 - TIME * 0.6);
+		if (r < 0.95 && r > 0.7) { on = true; col = spin < 0.5 ? body.rgb : ink.rgb; if (r > 0.88 || r < 0.76) { col = ink.rgb; } }
+		else if (r < 0.32) { on = true; col = r > 0.26 ? ink.rgb : core.rgb; }
+	}
+	if (!on) { discard; }
+	ALBEDO = col;
+}
+"""
+
+
+## The ward: a hemisphere of bars (a SphereMesh half, radius = the node's scale) rising from the ground over `t` 0..0.4,
+## standing, then breaking from the top when `t` passes 0.7.
+const FXDOME := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
+uniform vec4 core : source_color = vec4(0.91, 0.878, 0.812, 1.0);
+uniform vec4 body : source_color = vec4(1.0, 0.416, 0.102, 1.0);
+uniform vec4 ink : source_color = vec4(0.055, 0.047, 0.043, 1.0);
+uniform float t = 1.0;
+varying vec3 lp;
+void vertex() { lp = VERTEX; }
+void fragment() {
+	float h = clamp(lp.y, 0.0, 1.0);
+	float a = atan(lp.z, lp.x) / 6.2832 + 0.5;
+	float rise = smoothstep(0.0, 0.4, t) * 1.05;
+	float fall = smoothstep(0.7, 1.0, t) * 1.1;
+	if (h > rise || h > 1.0 - fall) { discard; }
+	float bar = fract(a * 16.0);
+	float w = 0.1 + 0.06 * (1.0 - h);
+	bool ring = h < 0.06 || abs(h - 0.55) < 0.025;
+	if (!(bar < w || ring)) { discard; }
+	vec3 col = (bar < w * 0.35 || ring) ? core.rgb : body.rgb;
+	if (bar > w - 0.025 && !ring) { col = ink.rgb; }
+	ALBEDO = col;
+}
+"""
+
+
+## The loot beam: an open cylinder (height 1 = the node's y scale) of streaks in the rarity's colour rising and gone
+## toward the top, with an ink edge on each streak.
+const FXBEAM := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
+uniform vec4 core : source_color = vec4(0.91, 0.878, 0.812, 1.0);
+uniform vec4 body : source_color = vec4(0.541, 0.522, 0.502, 1.0);
+uniform vec4 ink : source_color = vec4(0.055, 0.047, 0.043, 1.0);
+varying vec3 lp;
+void vertex() { lp = VERTEX; }
+void fragment() {
+	float h = clamp(lp.y + 0.5, 0.0, 1.0);
+	float a = atan(lp.z, lp.x) / 6.2832 + 0.5;
+	float lane = floor(a * 7.0);
+	float s = fract(a * 7.0);
+	float w = mix(0.55, 0.06, h);
+	float flow = fract(h * 2.5 - TIME * 0.7 + lane * 0.37);
+	if (s > w || flow > 0.8 - h * 0.5) { discard; }
+	vec3 col = s < w * 0.45 ? core.rgb : body.rgb;
+	if (s > w - 0.06 || flow < 0.05) { col = ink.rgb; }
+	ALBEDO = col;
+}
+"""
+
+
+## The blade's streak in the cel look (blade_trail.gd): the vertex alpha runs from 0 at the inner edge to the point's
+## freshness at the tip, so a threshold leaves a crisp bone smear with an ink lip that thins toward the tip with age.
+const FXTRAIL := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
+uniform vec4 ink : source_color = vec4(0.055, 0.047, 0.043, 1.0);
+void fragment() {
+	float a = COLOR.a;
+	if (a < 0.4) { discard; }
+	vec3 c = COLOR.rgb;
+	c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+	ALBEDO = a < 0.52 ? ink.rgb : c;
+}
+"""

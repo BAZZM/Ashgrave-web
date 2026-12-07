@@ -4,6 +4,10 @@ const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--l
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Fx := preload("res://scripts/fx.gd")  # the cel look's effects (docs/FX.md); the other looks keep the sparks alone
+
+## The ink-and-cel look: cuts, blood, parries, spells and deaths draw Fx's effects too.
+var cel := false
 
 var d: Duel
 
@@ -27,6 +31,7 @@ var _slow_scale := 1.0
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+	cel = Mats.cel()
 
 
 # ---------------------------------------------------------------- camera
@@ -121,6 +126,12 @@ func _make_sparks(color := Color(1.0, 0.85, 0.5), size := 0.05, amount := 28) ->
 	p.gravity = Vector3(0, -9, 0)
 	var q := QuadMesh.new()
 	q.size = Vector2(size, size)
+	if cel:
+		q.size = Vector2(size, size) * 2.6
+		q.material = Fx.dot_material(1.0)
+		p.color = Mats.CEL_GOLD if color.b > 0.6 else Mats.CEL_EMBER
+		p.mesh = q
+		return p
 	q.material = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "billboard_mode": BaseMaterial3D.BILLBOARD_PARTICLES, "albedo_color": color})
 	p.mesh = q
 	return p
@@ -139,6 +150,22 @@ func _burst2(pos: Vector3, amount: int) -> void:
 	d.sparks2.initial_velocity_max = 4.0 + amount * 0.14
 	d.sparks2.restart()
 	d.sparks2.emitting = true
+
+
+## The cel look's effects. Positions are in world space; the swipe `v` in screen axes.
+func cel_cut(at: Vector3, v: Vector2, heavy: bool, on_hero := false) -> void:
+	if not cel:
+		return
+	Fx.slash(d, at, v, heavy, on_hero)
+	var b := d.cam.global_basis
+	var n := v.normalized()
+	Fx.blood(d, at, (b.x * n.x - b.y * n.y + b.z * 0.4).normalized(), 2.0 if heavy else 1.0)
+
+
+func cel_feet(n: Node3D) -> Vector3:
+	var p := n.global_position
+	p.y = d.stage._ground(p)
+	return p
 
 
 func _buzz(ms: int) -> void:
@@ -223,6 +250,7 @@ func cut_landed(v: Vector2, letter: String, ender: bool) -> void:
 	_recoil(letter)
 	_kick_toward(v)
 	d.hud.slash_streak(v, ender)
+	cel_cut(d.enemy.get_clash_point(), v, ender)
 	if ender:
 		d._shake = maxf(d._shake, float(Tune.B1.ender_shake))
 		d.cam.fov = float(Tune.B1.ender_fov)
@@ -245,6 +273,10 @@ func cut_landed(v: Vector2, letter: String, ender: bool) -> void:
 func parried(perfect: bool, mid: Vector3) -> void:
 	d._shake = maxf(d._shake, float(Tune.B1.parry_shake))
 	_buzz(40)
+	if cel:
+		Fx.parry(d, mid, perfect)
+		if perfect:
+			Fx.shockwave(d, cel_feet(d.player).lerp(cel_feet(d.enemy), 0.6), 1.6)
 	if perfect:
 		d.cam.fov = float(Tune.B1.perfect_fov)
 		d.sfx.layer("L3")
@@ -265,6 +297,9 @@ func parried(perfect: bool, mid: Vector3) -> void:
 func posture_broken() -> void:
 	d.sfx.layer("L4")
 	d.hud.posture_pulse()
+	if cel:
+		Fx.shockwave(d, cel_feet(d.enemy), 2.2)
+		Fx.land_dust(d, cel_feet(d.enemy), 0.8)
 	_hitstop(float(Tune.B1.break_freeze))
 	_slow(float(Tune.B1.break_slow), float(Tune.B1.break_slow_time))
 	_burst2(d.enemy.get_clash_point(), 20)
