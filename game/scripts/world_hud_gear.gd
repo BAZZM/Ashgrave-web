@@ -172,8 +172,10 @@ func draw(s: Vector2) -> void:
 		if id == "flask":
 			h._box(r)
 			h._text("Flask", r.position + Vector2(16, 34), 22, GOLD, false)
-			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130)
-			h._text("%d G" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
+			# With raised text (touch) the price moves up beside the name so the line below can take the card's width.
+			var big := Look.big_text()
+			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - (32 if big else 130))
+			h._text("%d G" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + (34 if big else 54)), 20, Color(1.0, 0.85, 0.4))
 			continue
 		var info := Items.info(id)
 		var owned: bool = Run.data.inventory.has(id)
@@ -181,16 +183,18 @@ func draw(s: Vector2) -> void:
 		var lvl := Run.upgrade_level(id)
 		h._box(r, equipped)
 		h._text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, r.size.x - 150)
-		h._text(Items.describe(id), r.position + Vector2(16, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 140)
+		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
+		# With raised text (touch) the description takes the card's width unless Mastery stands at its right.
+		h._text(Items.describe(id), r.position + Vector2(16, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - (32 if Look.big_text() and not mastery else 140))
 		if not equipped:
 			var x := r.position.x + 16
 			for tok in _compare(id):
-				var tw := h._font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				var tw := h._font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, Look.text_size(15)).x
 				if x + tw > r.end.x - 12:
 					break
 				h._text(tok[0], Vector2(x, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if tok[1] else Color(1.0, 0.45, 0.4), false)
 				x += tw + 14.0
-		if tab == "weapon" and owned and Run.mastery_level(id) > 0:
+		if mastery:
 			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - 64, r.position.y + 60), 13, Color(0.6, 0.9, 1.0))
 		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d G" % info.price)
 		if sell_mode and screen == "shop" and owned and not equipped:

@@ -70,4 +70,11 @@ func draw(s: Vector2) -> void:
 			where = "%s, %d m away%s" % [Land.BIOMES[Land.biome(float(q.x), float(q.z))].name, int(Vector2(float(q.x) - hero.x, float(q.z) - hero.z).length()),
 				", fighting" if q.get("d", false) else ""]
 		h._text(where, r.position + Vector2(590, 33), 18, Color(1, 1, 1, 0.8), false, r.size.x - 610)
-	h._text(Look.tap("Shared through a public relay: names and positions are visible to anyone on it.  Tap outside the buttons to close."), Vector2(p.get_center().x, p.end.y - 18), 15, Color(1, 1, 1, 0.55), true, p.size.x - 60)
+	var foot := Look.tap("Shared through a public relay: names and positions are visible to anyone on it.  Tap outside the buttons to close.")
+	if Look.big_text():
+		# Raised text (touch) does not fit on one line: two, the last where the one line stands.
+		var rows := h._wrap(foot, 15, p.size.x - 60.0)
+		for i in rows.size():
+			h._text(rows[i], Vector2(p.get_center().x, p.end.y - 18 - (rows.size() - 1 - i) * 26.0), 15, Color(1, 1, 1, 0.55), true, p.size.x - 60)
+	else:
+		h._text(foot, Vector2(p.get_center().x, p.end.y - 18), 15, Color(1, 1, 1, 0.55), true, p.size.x - 60)

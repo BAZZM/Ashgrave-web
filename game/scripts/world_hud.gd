@@ -302,7 +302,10 @@ func _still_key() -> Array:
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
+## Every text of the land's HUD: `font_size` is a desktop size, raised on a touch screen (Look.text_size); a text given
+## `max_w` is shrunk to fit it.
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, max_w := -1.0) -> void:
+	font_size = Look.text_size(font_size)
 	if Look.cinder():
 		_text_look(text, pos, font_size, color, centered, max_w)
 		return
@@ -336,7 +339,7 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 
 func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float) -> void:
 	var lines := _wrap(text, font_size, width)
-	var lh := font_size * 1.35
+	var lh := Look.text_size(font_size) * 1.35
 	var top := center.y - (lines.size() - 1) * lh * 0.5
 	draw_rect(Rect2(center.x - width * 0.5 - 24, top - lh, width + 48, lines.size() * lh + lh * 0.7), Color(0, 0, 0, 0.62 * color.a))
 	for i in lines.size():
@@ -426,7 +429,9 @@ func journal_pages() -> int:
 	return journal.pages()
 
 
+## `text` in lines no wider than `width` at `font_size` as _text draws it (raised on a touch screen).
 func _wrap(text: String, font_size: int, width: float) -> Array:
+	font_size = Look.text_size(font_size)
 	var lines: Array = []
 	var cur := ""
 	for word in text.split(" "):

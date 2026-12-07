@@ -3,6 +3,7 @@ extends RefCounted
 ## The quest journal on the HUD (world_hud.gd, screen "quests"): every act's quests as cards (under way, offered,
 ## done), then the lore found, in pages that fit the panel. The page on show is the HUD's `_jr_page`.
 
+const Look := preload("res://scripts/look.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const GAP := 10.0
 
@@ -13,6 +14,7 @@ var _entries: Array = []
 var _pages: Array = []
 var _rev := -1
 var _size := Vector2.ZERO
+var _row_h := 22.0  # a card's line of text: taller where text is raised on a touch screen (Look.text_size)
 
 
 func _init(hud: WorldHud) -> void:
@@ -45,10 +47,12 @@ func press(pos: Vector2) -> void:
 
 
 func _refresh() -> void:
-	if _rev == Quests.rev and _size == h.size and not _entries.is_empty():
+	var row_h := 25.0 if Look.big_text() else 22.0
+	if _rev == Quests.rev and _size == h.size and _row_h == row_h and not _entries.is_empty():
 		return
 	_rev = Quests.rev
 	_size = h.size
+	_row_h = row_h
 	var p := h._panel()
 	var w := p.size.x - 48.0 - 40.0
 	_entries = []
@@ -101,7 +105,7 @@ func _refresh() -> void:
 
 func _card(title: String, status: String, detail: String, w: float, lit_title: bool, lit: bool) -> Dictionary:
 	var rows := h._wrap(detail, 17, w)
-	return {"title": title, "status": status, "rows": rows.slice(0, 3), "over": rows.size() > 3, "h": 54.0 + minf(rows.size(), 3) * 22.0, "gold": lit_title, "lit": lit}
+	return {"title": title, "status": status, "rows": rows.slice(0, 3), "over": rows.size() > 3, "h": 54.0 + minf(rows.size(), 3) * _row_h, "gold": lit_title, "lit": lit}
 
 
 ## Journal cards whose text would not fit (the quest bot fails on any).
@@ -140,7 +144,7 @@ func draw(s: Vector2) -> void:
 			var wy := r.position.y + 62.0
 			for row in e.rows:
 				h._text(row, Vector2(r.position.x + 18, wy), 17, Color(1, 1, 1, 0.85), false)
-				wy += 22.0
+				wy += _row_h
 		y += e.h + GAP
 	if _pages.size() > 1:
 		h._text("Page %d of %d" % [page + 1, _pages.size()], Vector2(p.get_center().x, p.end.y - 40), 20, Color(1, 1, 1, 0.7))

@@ -119,7 +119,7 @@ func _draw_unstuck() -> void:
 		var parts := gpu.split(": ")
 		for i in parts.size():
 			var line: String = parts[i] + (":" if i < parts.size() - 1 else "")
-			var lw := h._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+			var lw := h._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, Look.text_size(18)).x
 			h._text(line, Vector2(pr.end.x - 24.0 - lw, pr.position.y + 118.0 + 24.0 * i), 18, Color(1, 1, 1, 0.85), false)
 
 

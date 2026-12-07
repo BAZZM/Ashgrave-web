@@ -295,6 +295,7 @@ func _process(delta: float) -> void:
 
 
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, zoom := 1.0) -> void:
+	font_size = Look.text_size(font_size)
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var p := pos - Vector2(w * 0.5, 0) if centered else pos
 	if zoom != 1.0:

@@ -144,6 +144,22 @@ static func saw(event: InputEvent) -> void:
 			_touch = 0
 
 
+## The smallest text size, in HUD units, with the thumb controls on. The HUD is 1280x720 shrunk to the phone (a unit is
+## 0.52 to 0.57 CSS pixels on a phone held sideways), so 20 units is about 11 CSS pixels: the least that reads there.
+const TOUCH_TEXT_MIN := 20
+
+
+## Whether small text is raised to TOUCH_TEXT_MIN: with the thumb controls on. The fallback look always draws the thumb
+## layout, so there it goes by the device instead and a desktop keeps its sizes.
+static func big_text() -> bool:
+	return touch() if on() else handheld()
+
+
+## A text size for the device: on a touch screen no smaller than TOUCH_TEXT_MIN, on a desktop as asked.
+static func text_size(font_size: int) -> int:
+	return TOUCH_TEXT_MIN if font_size < TOUCH_TEXT_MIN and big_text() else font_size
+
+
 ## A prompt's wording for the device: on a desktop (no touch screen) "tap" reads "click". Call it on the game's own
 ## prompts only, never on a player's or a quest's text.
 static func tap(text: String) -> String:
