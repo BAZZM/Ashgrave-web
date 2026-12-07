@@ -86,6 +86,8 @@ func _rects() -> Dictionary:
 func _hit_rects() -> Dictionary:
 	var r := _rects()
 	if not _desk():
+		if Look.touch():
+			r.pause = (r.pause as Rect2).grow(14.0)  # 64 units is about 34 CSS pixels on a phone
 		return r
 	var off := _desk_origin()
 	for key in DESK_KEYS:
