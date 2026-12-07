@@ -17,6 +17,7 @@ const STEP_PLACE := 3
 const STEP_BRIDGE := 4
 const STEP_BATCH := 5
 const STEP_WATER := 6
+const STEP_TOWN := 7
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -215,7 +216,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 				var d: Vector2 = seg[1] - a
 				var t := clampf((p - a).dot(d) / d.length_squared(), 0.0, 1.0)
 				rd = minf(rd, p.distance_to(a + d * t))
-			var wd := minf(Land.river_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
+			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
 			uv[i] = Vector2(smoothstep(4.2, 1.4, rd) if rd < 4.2 else 0.0, smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0)
 			uv2[i] = Vector2(0.0 if b in ["village", "meadow"] else 1.0, 1.0 if b == "ashlands" else 0.0)
 			verts[i] = Vector3(x, Land.height_in(x, z, b), z)
@@ -246,7 +247,7 @@ func _water_mesh(origin: Vector2) -> ArrayMesh:
 	return TexKit.build_water(origin, Land.CHUNK, WATER_N, Land.WATER_Y, func(x: float, z: float) -> float:
 		# Cheap answers where the depth is known without the height: in the river's or the lake's deep middle (deep), and away
 		# from both (land, which the ground hides anyway).
-		var rd := Land.river_dist(x, z)
+		var rd := Land.water_dist(x, z)
 		var ld := Land.lake_dist(x, z)
 		if rd < 2.5 or ld < Land.LAKE_R - 7.0:
 			return 0.0
@@ -389,13 +390,18 @@ func _do_step(step: Array) -> void:
 		STEP_PLACE:
 			ow.places._add_place(chunk, step[1])
 		STEP_BRIDGE:
+			var br: Rect2 = Land.BRIDGES[int(step[1])]
 			var deck := BoxMesh.new()
-			deck.size = Vector3(Land.BRIDGE.size.x, 0.4, Land.BRIDGE.size.y)
-			Kit._part(root, deck, Vector3(Land.BRIDGE.get_center().x, 0.55, Land.BRIDGE.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+			deck.size = Vector3(br.size.x, 0.4, br.size.y)
+			Kit._part(root, deck, Vector3(br.get_center().x, 0.55, br.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
 			var rail := BoxMesh.new()
-			rail.size = Vector3(Land.BRIDGE.size.x, 0.15, 0.15)
+			var along_x := br.size.x >= br.size.y
+			rail.size = Vector3(br.size.x, 0.15, 0.15) if along_x else Vector3(0.15, 0.15, br.size.y)
 			for side in [-1.0, 1.0]:
-				_inst(rail, Kit.mat("wood", Color.WHITE), Transform3D(Basis.IDENTITY, Vector3(Land.BRIDGE.get_center().x, 1.6, Land.BRIDGE.get_center().y + side * (Land.BRIDGE.size.y * 0.5 - 0.1))))
+				var off := Vector3(0, 0, side * (br.size.y * 0.5 - 0.1)) if along_x else Vector3(side * (br.size.x * 0.5 - 0.1), 0, 0)
+				_inst(rail, Kit.mat("wood", Color.WHITE), Transform3D(Basis.IDENTITY, Vector3(br.get_center().x, 1.6, br.get_center().y) + off))
+		STEP_TOWN:
+			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
 			_step_batch()
 		STEP_WATER:
@@ -410,7 +416,7 @@ func _step_ground() -> void:
 	_tex_state = _tex_state or textured or _trees_textured()
 	_job.chunk.tex = textured
 	_job.chunk.ground = Kit._part(root, _ground_mesh(origin, textured), Vector3.ZERO, _ground_material(textured))
-	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
+	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
 		else:
@@ -427,8 +433,11 @@ func _step_ground() -> void:
 	for pl in Land.PLACES:
 		if rect.has_point(pl.pos):
 			steps.append([STEP_PLACE, pl])
-	if rect.has_point(Land.BRIDGE.get_center()):
-		steps.append([STEP_BRIDGE])
+	for bi in Land.BRIDGES.size():
+		if rect.has_point((Land.BRIDGES[bi] as Rect2).get_center()):
+			steps.append([STEP_BRIDGE, bi])
+	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)):
+		steps.append([STEP_TOWN])
 	steps.append([STEP_BATCH])
 
 
@@ -453,6 +462,8 @@ func _step_row(cz: int) -> void:
 		var b := Land.biome(p.x, p.y)
 		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y):
 			continue
+		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
+			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue
 		var crowded := false
@@ -462,7 +473,7 @@ func _step_row(cz: int) -> void:
 		if crowded:
 			continue
 
-		var bank := minf(Land.river_dist(p.x, p.y) - 5.0, Land.lake_dist(p.x, p.y) - Land.LAKE_R + 3.0)
+		var bank := minf(Land.water_dist(p.x, p.y) - 5.0, Land.lake_dist(p.x, p.y) - Land.LAKE_R + 3.0)
 		if bank < 0.0:
 			continue
 		if bank < 4.0:
@@ -716,9 +727,15 @@ func _build_beast(kind: String) -> Node3D:
 
 func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	var to_water := Vector2(Land.river_x(p.y) - p.x, 0).normalized()
+	var reach := 5.0
+	var cd := Land.canal_dist(p.x, p.y)
+	if cd * Land.CANAL_K < Land.river_dist(p.x, p.y):
+		to_water = (Land.canal_point(p) - p).normalized()
+		reach = minf(5.0, cd)
 	if Land.lake_dist(p.x, p.y) < Land.LAKE_R + 10.0:
 		to_water = (Land.LAKE - p).normalized()
-	var spot := p + to_water * 5.0
+		reach = 5.0
+	var spot := p + to_water * reach
 	var n := Node3D.new()
 	n.position = Vector3(spot.x, Land.WATER_Y + 0.05, spot.y)
 	chunk.root.add_child(n)
@@ -736,7 +753,7 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 
 ## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).
 func _blocked(p: Vector3, min_r := 0.0) -> bool:
-	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z):
+	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z) or Land.wall_hit(p.x, p.z):
 		return true
 	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
 		return true

@@ -23,9 +23,32 @@ const ROADS := [
 	[Vector2(0, 16), Vector2(60, -3), Vector2(100, -3), Vector2(126, -14)],
 	[Vector2(126, -14), Vector2(132, -90), Vector2(124, -170)],
 	[Vector2(0, 20), Vector2(-70, 6), Vector2(-150, -10)],
-	[Vector2(0, 24), Vector2(-30, 90), Vector2(-90, 140)],
-	[Vector2(8, 30), Vector2(70, 90), Vector2(89, 114)],
+	[Vector2(0, 24), Vector2(-20, 58), Vector2(-20, 84), Vector2(-90, 140)],
+	[Vector2(8, 30), Vector2(46, 58), Vector2(46, 80), Vector2(70, 90), Vector2(89, 114)],
+	[Vector2(-110, 67), Vector2(-70, 64), Vector2(-30, 63.5), Vector2(-20, 63.5)],
 ]
+
+## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
+## Ballusbag basin and into the river. Water within about 4 m of the line (or of the basin's ellipse).
+const CANAL := [Vector2(-112, 76), Vector2(-70, 72), Vector2(-30, 71), Vector2(24, 74), Vector2(75, 64), Vector2(99, 55)]
+const BASIN := Vector2(24, 74)
+const BASIN_AXES := Vector2(12, 4)
+## A canal distance counts this many times a river distance, so the river's carve, shore and bank rules give a narrower cut.
+const CANAL_K := 1.5
+## Walkable decks over water: the river bridge (BRIDGE, kept first), the south-west and south-east road bridges over the
+## canal, the lock's footbridge and the basin jetty. Their deck height is 0.75, or the ground where that is higher.
+const BRIDGES := [BRIDGE, Rect2(-23, 63.5, 6, 16), Rect2(43, 61.7, 6, 16), Rect2(-72, 64, 4, 16), Rect2(20, 63, 4, 9)]
+const LOCK_X := -70.0
+
+## The town wall: a ring around Ballusbag with a gap at each road and at the quay. GATES are angles atan2(z - 20, x).
+const WALL_R := 46.0
+const WALL_HALF := 0.9
+const GATE_HALF := 0.1
+const GATES := [-1.5708, -0.3896, -2.9442, 2.0217, 0.7069, 1.0721]
+const KEEP := Vector2(-22, -14)
+const STALLS := [Vector2(-7, -2), Vector2(7, -2), Vector2(-7, -10), Vector2(7, -10)]
+## District names shown on the map, with where each label sits.
+const DISTRICTS := [["Market", 0, -6], ["Castle Ward", -22, -24], ["Craft Ward", -26, 14], ["Canal Ward", 24, 88], ["Residential", 18, 40]]
 
 ## Region colour scripts, Art Bible section 3 (G1). Colours are sRGB hex. ground: vertex colour of the
 ## terrain; fog: fog and horizon colour; key: sun colour by day; amb: flat ambient colour.
@@ -95,7 +118,7 @@ const PLACES := [
 	{"id": "watch", "type": "spot", "pos": Vector2(-64, -72), "label": "Fallen watchtower", "r": 5.0},
 ]
 
-const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-4, 52), Vector2(22, 50), Vector2(-34, 20)]
+const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-4, 52), Vector2(22, 50), Vector2(-34, 20), Vector2(8, 59)]
 
 
 static func river_x(z: float) -> float:
@@ -110,14 +133,68 @@ static func lake_dist(x: float, z: float) -> float:
 	return Vector2(x, z).distance_to(LAKE)
 
 
+## Distance to the canal's water line (the polyline or the basin's ellipse), 0 inside the basin. Far from it: 9999.
+static func canal_dist(x: float, z: float) -> float:
+	if x < -130.0 or x > 115.0 or z < 35.0 or z > 100.0:
+		return 9999.0
+	var p := Vector2(x, z)
+	var best := 9999.0
+	for i in CANAL.size() - 1:
+		var a: Vector2 = CANAL[i]
+		var b: Vector2 = CANAL[i + 1]
+		var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + (b - a) * t))
+	var e := ((p - BASIN) / BASIN_AXES).length()
+	return minf(best, maxf(0.0, (e - 1.0) * BASIN_AXES.y))
+
+
+## The nearest point of the canal's water line to p (for facing the water).
+static func canal_point(p: Vector2) -> Vector2:
+	var best := BASIN
+	var bd := p.distance_to(BASIN) - BASIN_AXES.y
+	for i in CANAL.size() - 1:
+		var a: Vector2 = CANAL[i]
+		var b: Vector2 = CANAL[i + 1]
+		var q: Vector2 = a + (b - a) * clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		if p.distance_to(q) < bd:
+			bd = p.distance_to(q)
+			best = q
+	return best
+
+
+## River distance, or the canal's scaled by CANAL_K where that is nearer: what the carve, shore and banks follow.
+static func water_dist(x: float, z: float) -> float:
+	return minf(river_dist(x, z), canal_dist(x, z) * CANAL_K)
+
+
+static func bridge_at(x: float, z: float) -> int:
+	var p := Vector2(x, z)
+	for i in BRIDGES.size():
+		if (BRIDGES[i] as Rect2).has_point(p):
+			return i
+	return -1
+
+
 static func on_bridge(x: float, z: float) -> bool:
-	return BRIDGE.has_point(Vector2(x, z))
+	return bridge_at(x, z) >= 0
+
+
+## True on the town wall's line, except in a gate.
+static func wall_hit(x: float, z: float) -> bool:
+	var d := Vector2(x, z).distance_to(VILLAGE)
+	if absf(d - WALL_R) > WALL_HALF:
+		return false
+	var a := atan2(z - VILLAGE.y, x - VILLAGE.x)
+	for g in GATES:
+		if absf(angle_difference(a, float(g))) < GATE_HALF:
+			return false
+	return true
 
 
 static func is_water(x: float, z: float) -> bool:
 	if on_bridge(x, z):
 		return false
-	if river_dist(x, z) > 10.0 and lake_dist(x, z) > LAKE_R + 4.0:
+	if water_dist(x, z) > 10.0 and lake_dist(x, z) > LAKE_R + 4.0:
 		return false
 	return height(x, z) < WATER_Y + 0.15
 
@@ -170,14 +247,17 @@ static func height_in(x: float, z: float, b: String) -> float:
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
-	h = lerpf(-1.9, h, smoothstep(3.0, 9.0, river_dist(x, z)))
+	h = lerpf(-1.9, h, smoothstep(3.0, 9.0, water_dist(x, z)))
 	h = lerpf(-2.1, h, smoothstep(LAKE_R - 6.0, LAKE_R + 3.0, lake_dist(x, z)))
 	return h
 
 
 static func walk_height(x: float, z: float) -> float:
-	if on_bridge(x, z):
+	var bi := bridge_at(x, z)
+	if bi == 0:
 		return 0.75
+	if bi > 0:
+		return maxf(height(x, z), 0.75)
 	return maxf(height(x, z), WATER_Y)
 
 
@@ -216,7 +296,7 @@ static func ground_color_with(x: float, z: float, b: String, segs: Array) -> Col
 		rd = minf(rd, p.distance_to(a + d * t))
 	if rd < 3.2:
 		c = c.lerp(ROAD_COLOR, smoothstep(3.2, 1.2, rd))
-	var wd := minf(river_dist(x, z) - 5.0, lake_dist(x, z) - LAKE_R + 3.0)
+	var wd := minf(water_dist(x, z) - 5.0, lake_dist(x, z) - LAKE_R + 3.0)
 	if wd < 3.0:
 		c = c.lerp(SHORE_COLOR, smoothstep(3.0, 0.0, wd))
 	return Look.tint(c, "ground", false, b)

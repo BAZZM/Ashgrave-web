@@ -365,6 +365,8 @@ func agility_active() -> bool:
 func _ag_ok(p: Vector3) -> bool:
 	if not Land.in_bounds(p.x, p.z) or Vector2(p.x, p.z).distance_to(Land.TOWER) < 45.0:
 		return false
+	if absf(Vector2(p.x, p.z).distance_to(Land.VILLAGE) - Land.WALL_R) < 3.0:
+		return false  # the town wall (Land.wall_hit) is thinner than the 4 u between samples
 	return not Land.is_water(p.x, p.z) and Land.road_dist(p.x, p.z) > 6.0
 
 
@@ -1029,6 +1031,16 @@ func _ar_duels() -> void:
 		var k: Vector2i = ow.terrain._chunk_of(Vector3(o.x, 0, o.y))
 		if absi(k.x - here.x) <= 1 and absi(k.y - here.y) <= 1:
 			picks.append(o)
+	var has_tree := false
+	for o in picks:
+		has_tree = has_tree or float(o.z) <= 0.8
+	if not has_tree:
+		# The town wall and the canal keep scatter off the ring round the start: take a tree at the forest edge instead.
+		var edge := Vector3(-66, 0, 2)
+		_ar_put(edge)
+		await _ar_ready(edge)
+		for e in _ar_obstacles(edge, 30.0):
+			picks.append(e.o)
 	var want := {"tree": [0.0, 0.8], "house": [4.35, 4.45]}
 	for kind in ["tree", "house"]:
 		var o_found = null
