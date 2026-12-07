@@ -71,7 +71,7 @@ const [VW, VH] = opts.viewport.split('x').map(Number);
 
 // ---------------------------------------------------------------- servers
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
 
 // Serves the repo root. Each `arg=` query parameter on index.html becomes one
 // game user arg, written into GODOT_CONFIG by this server (not by the browser,
@@ -1049,6 +1049,9 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
   download: { pack: 4.85, engine: 9.00, total: 13.95 },
+  // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
+  // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
+  audio: { perFormat: 7.0 },
   runs: [
     {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
@@ -1095,6 +1098,24 @@ function downloadSizes() {
   return out;
 }
 
+// The streamed music and beds under audio/, by format (raw bytes; files fetched only when a track plays).
+function audioSizes() {
+  const out = { ogg: 0, m4a: 0, files: 0 };
+  const walk = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fp = path.join(dir, e.name);
+      if (e.isDirectory()) walk(fp);
+      else {
+        const ext = path.extname(e.name).slice(1);
+        if (ext in out) { out[ext] += fs.statSync(fp).size; out.files++; }
+      }
+    }
+  };
+  walk(path.join(ROOT, 'audio'));
+  return out;
+}
+
 function surveyRows(lines) {
   const rows = {};
   for (const l of lines) {
@@ -1119,6 +1140,10 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
   line(d.pack / M <= BUDGET.download.pack, `download, the pack ${d.packFile} (gzip)`, (d.pack / M).toFixed(2), BUDGET.download.pack.toFixed(2), 'MB');
   line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
   line(d.total / M <= BUDGET.download.total, `download, every file (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
+  const au = audioSizes();
+  for (const f of ['ogg', 'm4a']) {
+    line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');
+  }
   // BUDGET_ONLY=download stops here (no browser); BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
   if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
   for (const run of BUDGET.runs) {
