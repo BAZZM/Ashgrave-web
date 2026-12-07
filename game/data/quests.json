@@ -7,7 +7,13 @@
   "ranger": "Warden Isolde",
   "villager": "Villager",
   "nan": "Nan Harrow",
-  "oswin": "Keeper Oswin"
+  "oswin": "Keeper Oswin",
+  "hobb": "Old Hobb",
+  "ketch": "Brother Ketch",
+  "dunn": "Ledger Dunn",
+  "tyler": "Tyler",
+  "kayleigh": "Kayleigh",
+  "daz": "Daz the Pedlar"
  },
  "main": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter"],
  "small_talk": [

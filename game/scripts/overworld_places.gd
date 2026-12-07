@@ -10,6 +10,12 @@ const NPC_LOOKS := {
 	"ranger": {"style": "duelist", "scale": 1.05, "body": Color(0.26, 0.34, 0.22), "accent": Color(0.6, 0.45, 0.2), "over": {"back_bow": true, "cape": 0.9}},
 	"nan": {"style": "duelist", "scale": 0.94, "body": Color(0.36, 0.4, 0.22), "accent": Color(0.8, 0.66, 0.2), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
 	"oswin": {"style": "knight", "scale": 1.12, "body": Color("#A89F8A"), "accent": Color("#C9A24B"), "over": {"fin": false, "cape": 0.7}},
+	"hobb": {"style": "duelist", "scale": 0.88, "body": Color("#4A4238"), "accent": Color("#B8622A"), "over": {"plume": false, "half_cape": false, "cape": 0.5}},
+	"kayleigh": {"style": "duelist", "scale": 0.72, "body": Color("#5A5048"), "accent": Color("#D9742B"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"ketch": {"style": "duelist", "scale": 0.96, "body": Color("#8A8478"), "accent": Color("#B08A3E"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"dunn": {"style": "duelist", "scale": 1.04, "body": Color("#2E2A28"), "accent": Color("#9E1F1F"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
+	"tyler": {"style": "duelist", "scale": 0.9, "body": Color("#5C2626"), "accent": Color("#C9B79A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"daz": {"style": "duelist", "scale": 1.0, "body": Color("#5E5236"), "accent": Color("#C9A24B"), "over": {"plume": false, "half_cape": false}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [

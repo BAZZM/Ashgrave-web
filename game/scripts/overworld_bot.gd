@@ -1233,7 +1233,7 @@ func _qb_audit() -> void:
 				for l in _qb_lines_of(st.reply[k]):
 					_qb_check_line(l, false, "%s reply" % id)
 					n += 1
-	for tbl in [Story.Act1, Story.Act2, Story.Side]:
+	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast]:
 		for npc in tbl.idle:
 			for l in _qb_lines_of(tbl.idle[npc]):
 				_qb_check_line(l, false, "idle " + npc)
@@ -1882,6 +1882,12 @@ const Q2_SEEN := [
 ]
 
 
+## The new cast's quests and their givers, in play order (docs/story/CAST.md).
+const CAST_QUESTS := [["cast_beds", "hobb"], ["cast_bells", "ketch"], ["cast_page", "dunn"], ["cast_hush", "tyler"],
+	["cast_glowy", "kayleigh"], ["cast_cart", "daz"]]
+const CAST_NPCS := ["hobb", "ketch", "dunn", "tyler", "kayleigh", "daz"]
+
+
 func _q2_check_seen() -> void:
 	var seen: Array = Engine.get_meta("q2_seen", []).duplicate()
 	for id in Quests.ids():
@@ -1948,6 +1954,11 @@ func _q2_main() -> void:
 	await _q2_do("side_hexer", "")
 	await _q2_do("side_cloaks", "alchemist")
 	await _q2_do("side_lie", "fisher")
+	# The new cast of the lore brief (quests_cast.json): counted apart from Act 2's, so they fail by name.
+	for row in CAST_QUESTS:
+		await _q2_do(row[0], row[1])
+	qb_check(Run.data.lore.has("tally_page"), "cast_page put tally_page in the lore save key")
+	print("CAST done=%s" % str(CAST_QUESTS.filter(func(r): return _qb_state(r[0]) == 99).map(func(r): return r[0])))
 	# Orders that the story depends on.
 	_q2_before("done:a2_ending", "start:a2_rune")
 	_q2_before("done:a2_rune", "start:side_lie")
@@ -1956,7 +1967,7 @@ func _q2_main() -> void:
 	_q2_before("start:a2_ending", "start:a2_letter")
 	_q2_before("done:a2_ending", "done:a2_letter")
 	# Idle talk, so that the lines that read a choice are shown.
-	for npc in ["elder", "alchemist", "villager", "ranger", "nan", "oswin", "fisher", "smith"]:
+	for npc in ["elder", "alchemist", "villager", "ranger", "nan", "oswin", "fisher", "smith"] + CAST_NPCS:
 		await _q2_talk(npc)
 	_q2_check_seen()
 	_q2_end(kind)
