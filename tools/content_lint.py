@@ -13,9 +13,10 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "rig"]
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
-RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task"]
+RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
+            "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 bad = []
@@ -170,7 +171,7 @@ def main():
 
     all_quests = {}
     lore = set()
-    for name in FILES[5:9]:
+    for name in FILES[5:10]:
         for qid in d[name]["quests"]:
             if qid in all_quests:
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
@@ -180,7 +181,7 @@ def main():
     for qid in quests["main"]:
         if qid not in all_quests:
             err("quests: main has %s, which is not a quest" % qid)
-    for name in FILES[5:9]:
+    for name in FILES[5:10]:
         for qid, q in d[name]["quests"].items():
             at = "%s: %s" % (name, qid)
             if q.get("giver") not in npcs:

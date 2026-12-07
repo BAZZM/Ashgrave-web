@@ -4118,7 +4118,13 @@
   "side_trader",
   "side_cloaks",
   "side_hexer",
-  "side_lie"
+  "side_lie",
+  "cast_beds",
+  "cast_bells",
+  "cast_page",
+  "cast_hush",
+  "cast_glowy",
+  "cast_cart"
  ],
  "quests": {
   "a1_bone": {
@@ -4813,6 +4819,376 @@
      "text": "Return to Keeper Oswin and say what you read.",
      "to": "oswin",
      "track": "Return to Keeper Oswin"
+    }
+   ]
+  },
+  "cast_beds": {
+   "accept": "Aye, I'll fetch it.",
+   "act": 2,
+   "decline": "Not now, Hobb.",
+   "finish": [
+    {
+     "else": "There. 'The last un', in chalk. First barrow I've ever filled. Bloody hell. Feels like church.",
+     "if": [
+      [
+       "flag:cast_beds=mine",
+       "There. Thy name in chalk. First rain'll have it off. Tower doesn't care, but I do, a bit. Don't tell nobody."
+      ]
+     ]
+    }
+   ],
+   "giver": "hobb",
+   "journal": {
+    "else": "Old Hobb has dug thirty-one barrows and filled none. He chalked the thirtieth heir's as 'the last un', and filled it.",
+    "if": [
+     [
+      "flag:cast_beds=mine",
+      "Old Hobb has dug thirty-one barrows and filled none. He chalked your own name on the first with bone in it."
+     ]
+    ]
+   },
+   "name": "Thirty-One Beds",
+   "offer": [
+    "Thirty-one. Tha's late. Kettle's been on since the last un.",
+    "I've dug every one of thy lot a bed and filled none of 'em. Tower keeps the bodies. I keep the shovel.",
+    "Bring us three old bone off them thralls in the Pale Acres. Summat should go in a barrow, even if it's not the right summat."
+   ],
+   "order": 600,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 30,
+    "xp": {
+     "slaying": 80
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["thrall"],
+     "need": 3,
+     "say": ["It falls face down toward the hearth, the way they all fall."],
+     "text": "Defeat 3 Field Thralls in the Pale Acres for Old Hobb's barrow.",
+     "track": "Defeat 3 Field Thralls"
+    },
+    {
+     "do": "bring",
+     "mats": {
+      "bone": 3
+     },
+     "say": ["Ta. Not thine, these, but they'll do. Nobody checks a barrow, pet. That's the beauty of 'em."],
+     "text": "Bring Old Hobb 3 old bone, at the barrows by the hearth.",
+     "to": "hobb",
+     "track": "Bring Hobb 3 old bone"
+    },
+    {
+     "choices": [
+      ["Put my name on it.", "mine"],
+      ["Put the thirtieth's name.", "last"]
+     ],
+     "do": "choose",
+     "reply": {
+      "last": ["Aye. Somebody should've. I never knew their name, so it's 'the last un'. They'd not have minded. Probably."],
+      "mine": [
+       "Bold. Most of thy lot can't stand to look at their own bed. Tha'll sleep in it one day or tha won't. Either way it's dug."
+      ]
+     },
+     "say": ["Right. Stone wants a name. Thine, or the last un's? I've chalk for one, not both."],
+     "text": "Tell Old Hobb whose name to chalk on the barrow.",
+     "to": "hobb",
+     "track": "Name the barrow"
+    }
+   ]
+  },
+  "cast_bells": {
+   "accept": "I'll go and look.",
+   "act": 2,
+   "decline": "Not tonight.",
+   "finish": ["Here. Ring that if owt grabs thee. It won't help, but it's well loud."],
+   "giver": "ketch",
+   "journal": {
+    "else": "Brother Ketch let a brazier go out to see what the dead would do. They came to it. He lit it again.",
+    "if": [
+     [
+      "flag:cast_bells=dark",
+      "Brother Ketch let a brazier go out to see what the dead would do. They came to it. He is leaving it dark."
+     ]
+    ]
+   },
+   "name": "Bells at Dusk",
+   "offer": [
+    "Bells at dusk, bells at dawn, and the dead still get up for a piss at midnight.",
+    "Warden's creed: let the dead sleep, let the fire eat, ask nowt. I've got questions, me.",
+    "Brazier by the standing stones went out three nights back. I might've let it. Go and see what's walkin' there, and put it down."
+   ],
+   "order": 610,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 40,
+    "xp": {
+     "agility": 40,
+     "slaying": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "circle",
+     "say": [
+      "The brazier is cold. Round it the grass is trodden flat in a ring, as if something walked it all night and never left."
+     ],
+     "text": "Go to the standing stones in the Pale Acres, where Brother Ketch's brazier went out.",
+     "track": "Visit the standing stones"
+    },
+    {
+     "do": "kill",
+     "foes": ["thrall"],
+     "need": 2,
+     "say": ["The last one goes down with a hand out to the dead brazier, like a man warming himself at nothing."],
+     "text": "Defeat 2 Field Thralls drawn to the cold brazier.",
+     "track": "Defeat 2 Field Thralls"
+    },
+    {
+     "choices": [
+      ["Light it again.", "light"],
+      ["Leave it dark.", "dark"]
+     ],
+     "do": "choose",
+     "reply": {
+      "dark": ["Ha! Proper. I'll leave it out and keep a tally. If the dead want the fire, I want to know what for."],
+      "light": ["Aye. Fair. Creed wins again. I'll light it, ring the bloody bell and pretend I never asked owt."]
+     },
+     "say": [
+      "Well? Do I light it again, or leave it dark and see what else turns up? I've a match and a guilty conscience."
+     ],
+     "text": "Tell Brother Ketch whether to light the brazier again.",
+     "to": "ketch",
+     "track": "Tell Ketch about the brazier"
+    }
+   ]
+  },
+  "cast_cart": {
+   "accept": "I'll fetch your stash.",
+   "act": 2,
+   "decline": "Not today, Daz.",
+   "finish": ["Jamsheed? Aye, seen him. Took a hat off me. Didn't pay. I didn't ask him to."],
+   "giver": "daz",
+   "journal": "Daz the Pedlar's stash was under the fallen watchtower. The crown was tin. The glass was real, and still warm.",
+   "name": "Fell Off a Cart",
+   "offer": [
+    "Ey, ey, lit one. Genuine Crown shard, this. Fell off a cart. A royal cart.",
+    "Thing is, bandits had the rest of the cart. My stash is up the fallen watchtower in Gibbet Wood, and they're sat on it.",
+    "Shift three of 'em and fetch what's left. I'll see thee right. I don't do refunds, mind. I do disappearin'."
+   ],
+   "order": 650,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 75,
+    "mats": {
+     "cinder": 4
+    },
+    "xp": {
+     "slaying": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["bandit"],
+     "need": 3,
+     "say": ["This one wears three hats, one on top of the other. None of them fits."],
+     "text": "Defeat 3 Gibbet Wood Bandits sitting on Daz's stash.",
+     "track": "Defeat 3 bandits"
+    },
+    {
+     "do": "reach",
+     "place": "watch",
+     "say": [
+      "Under the fallen beams: a sack of odd boots, a dented crown made of tin, and four shards of black glass, still warm."
+     ],
+     "text": "Search the fallen watchtower in Gibbet Wood for Daz's stash.",
+     "track": "Search the fallen watchtower"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Me crown! ...Me tin crown. Aye, well, the real one's at home. Keep the glass, it's no good to me. Hot goods. Literally."
+     ],
+     "text": "Bring Daz the Pedlar what is left of his stash.",
+     "to": "daz",
+     "track": "Return Daz's stash"
+    }
+   ]
+  },
+  "cast_glowy": {
+   "accept": "I'll get the salve.",
+   "act": 2,
+   "decline": "Not now, Kayleigh.",
+   "finish": [
+    {
+     "else": "If I'm the next one, will you leave us your sword? Only jokin'. Mostly.",
+     "if": [
+      ["flag:cast_glowy=tell", "Tell him it stings, an' all. Maybe he'll care."]
+     ]
+    }
+   ],
+   "giver": "kayleigh",
+   "journal": {
+    "else": "Kayleigh, a child of Emberthwaite, has the Cinderlight. You promised not to tell Maren.",
+    "if": [
+     ["flag:cast_glowy=tell", "Kayleigh, a child of Emberthwaite, has the Cinderlight. You said Maren should know."]
+    ]
+   },
+   "name": "The Glowy Thing",
+   "offer": [
+    "Are you the lit one? Me mam says you'll be dead by Tuesday.",
+    "I can do the glowy thing an' all. Look. ...It stings a bit.",
+    "Sister Wren does a salve for burns. Fetch her three hearthbloom for it? Don't say who it's for."
+   ],
+   "order": 640,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 20,
+    "xp": {
+     "alchemy": 60,
+     "foraging": 40
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "marigold": 3
+     },
+     "say": [
+      "Hearthbloom for a burn. I will not ask whose. Wrists, and the throat. Tell her thin, twice a day, and to keep her sleeves down."
+     ],
+     "text": "Bring Sister Wren 3 hearthbloom for a burn salve.",
+     "to": "alchemist",
+     "track": "Bring Wren 3 hearthbloom"
+    },
+    {
+     "choices": [
+      ["I won't tell him.", "secret"],
+      ["Maren should know.", "tell"]
+     ],
+     "do": "choose",
+     "reply": {
+      "secret": ["Swear? On thy blood? ...Ha, that's well dark, sorry. Ta, lit one. You're alright, you."],
+      "tell": ["You're a grass. ...He'll find out anyway, won't he. They always do. Go on, then. Tell him I'm not scared."]
+     },
+     "say": ["Smells minging. ...Oh. Oh, that's better. Don't tell Maren. He'll send me up the tower next."],
+     "text": "Take the salve back to Kayleigh in Emberthwaite.",
+     "to": "kayleigh",
+     "track": "Take Kayleigh the salve"
+    }
+   ]
+  },
+  "cast_hush": {
+   "accept": "I'll clear the way.",
+   "act": 2,
+   "decline": "Not my problem.",
+   "finish": [
+    "One more thing. In a fight the cantors don't sing. They hum: 'Hush. Hush. The last verse wakes.' Over and over. Thought you should know."
+   ],
+   "giver": "tyler",
+   "journal": {
+    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Emberthwaite.",
+    "if": [
+     [
+      "flag:cast_hush=back",
+      "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. He has gone back to the Choir to listen for you."
+     ]
+    ]
+   },
+   "name": "The Full Stop",
+   "offer": [
+    "He says the king's only sleepin', yeah? And the story's got no endin'. He says you're the full stop. Dunno what that means. Well creepy.",
+    "He wants your blood. Not all of it. Well. Most of it.",
+    "Look, I'm not sewin' me gob shut for nobody. Keepers stand guard round the altar. Put three down and I can leg it while he's hummin'."
+   ],
+   "order": 630,
+   "requires": ["quest:a1_stair", "quest:oath"],
+   "reward": {
+    "gold": 90,
+    "xp": {
+     "slaying": 150
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["keeper"],
+     "need": 3,
+     "say": ["Red thread is wound round its gauntlet a hundred times, the kind a choir uses to keep a mouth shut."],
+     "text": "Defeat 3 Ruin Keepers around the broken altar in Kingsrubble.",
+     "track": "Defeat 3 Ruin Keepers"
+    },
+    {
+     "choices": [
+      ["Run to Emberthwaite. Ask for Old Hobb.", "vale"],
+      ["Go back and listen for me.", "back"]
+     ],
+     "do": "choose",
+     "reply": {
+      "back": ["Spyin'? On him? ...Buzzin'. Terrified, but buzzin'. I'll hum when he hums and tell you what it's about."],
+      "vale": ["Emberthwaite? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."]
+     },
+     "say": ["Right, that's them sorted. Where am I goin', then? I've never been anywhere he didn't send me."],
+     "text": "Tell Tyler where to run.",
+     "to": "tyler",
+     "track": "Tell Tyler where to run"
+    }
+   ]
+  },
+  "cast_page": {
+   "accept": "Deal. Three poachers.",
+   "act": 2,
+   "decline": "Keep your book.",
+   "finish": [
+    "Every heir who ran was brought back alive. That is more than the stair promised them. I did not say I liked the sum."
+   ],
+   "giver": "dunn",
+   "journal": "Ledger Dunn sold you your own page of the Tallymen's book. Every hunt for an heir who ran was paid for in Maren's hand.",
+   "name": "Page Four Hundred and Eleven",
+   "offer": [
+    "Every kill's a line, every line's a coin, and every coin's owed somebody, la.",
+    "Your name's on page four hundred and eleven. Want to buy it? Mates' rates.",
+    "Poachers in Gibbet Wood owe the book and won't pay. Close three of their lines and the page is yours. Book takes payment in kind."
+   ],
+   "order": 620,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 60,
+    "lore": ["tally_page"],
+    "xp": {
+     "slaying": 100
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["poacher"],
+     "need": 3,
+     "say": ["Under its coat it carries a strip of ledger: rows of red tally marks, and no names."],
+     "text": "Defeat 3 Gibbet Wood Poachers who owe the Tallymen.",
+     "track": "Defeat 3 poachers"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Three lines closed. Lovely. Here's your page, signed and all. Now read the bottom, la. Who paid for the hunts?",
+      "Same hand, every page, two hundred years. Your elder writes lovely."
+     ],
+     "text": "Collect your page from Ledger Dunn on the Gibbet Wood road.",
+     "to": "dunn",
+     "track": "Collect your page from Dunn"
+    },
+    {
+     "do": "talk",
+     "say": ["Yes. That is my hand. The Tallymen are paid from the hearth's purse to bring back the ones who run."],
+     "text": "Show Elder Maren the page from the Tallymen's ledger.",
+     "to": "elder",
+     "track": "Show Maren the ledger page"
     }
    ]
   },
@@ -7726,6 +8102,48 @@
      "type": "npc"
     },
     {
+     "id": "hobb",
+     "label": "Old Hobb",
+     "pos": "Vector2(-8.0, 24.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "kayleigh",
+     "label": "Kayleigh",
+     "pos": "Vector2(-14.0, 30.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "ketch",
+     "label": "Brother Ketch",
+     "pos": "Vector2(36.0, 58.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "dunn",
+     "label": "Ledger Dunn",
+     "pos": "Vector2(-100.0, 6.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "tyler",
+     "label": "Tyler",
+     "pos": "Vector2(104.0, -172.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "daz",
+     "label": "Daz the Pedlar",
+     "pos": "Vector2(52.0, 4.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
      "id": "shrine",
      "label": "Mire shrine",
      "pos": "Vector2(-92.0, 143.0)",
@@ -7787,6 +8205,27 @@
      "scale": 0.95,
      "style": "duelist"
     },
+    "daz": {
+     "accent": "Color(0.7882, 0.6353, 0.2941, 1.0)",
+     "body": "Color(0.3686, 0.3216, 0.2118, 1.0)",
+     "over": {
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
+     "style": "duelist"
+    },
+    "dunn": {
+     "accent": "Color(0.6196, 0.1216, 0.1216, 1.0)",
+     "body": "Color(0.1804, 0.1647, 0.1569, 1.0)",
+     "over": {
+      "cape": 1.1,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.04,
+     "style": "duelist"
+    },
     "elder": {
      "accent": "Color(0.75, 0.75, 0.9, 1.0)",
      "body": "Color(0.5, 0.48, 0.52, 1.0)",
@@ -7804,6 +8243,39 @@
       "plume": false
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "hobb": {
+     "accent": "Color(0.7216, 0.3843, 0.1647, 1.0)",
+     "body": "Color(0.2902, 0.2588, 0.2196, 1.0)",
+     "over": {
+      "cape": 0.5,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.88,
+     "style": "duelist"
+    },
+    "kayleigh": {
+     "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
+     "body": "Color(0.3529, 0.3137, 0.2824, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.72,
+     "style": "duelist"
+    },
+    "ketch": {
+     "accent": "Color(0.6902, 0.5412, 0.2431, 1.0)",
+     "body": "Color(0.5412, 0.5176, 0.4706, 1.0)",
+     "over": {
+      "cape": 0.9,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
      "style": "duelist"
     },
     "nan": {
@@ -7835,6 +8307,17 @@
       "cape": 0.9
      },
      "scale": 1.05,
+     "style": "duelist"
+    },
+    "tyler": {
+     "accent": "Color(0.7882, 0.7176, 0.6039, 1.0)",
+     "body": "Color(0.3608, 0.149, 0.149, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.9,
      "style": "duelist"
     },
     "villager": {
@@ -8159,12 +8642,18 @@
    "MAIN": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter"],
    "NPCS": {
     "alchemist": "Sister Wren",
+    "daz": "Daz the Pedlar",
+    "dunn": "Ledger Dunn",
     "elder": "Elder Maren",
     "fisher": "Old Tam",
+    "hobb": "Old Hobb",
+    "kayleigh": "Kayleigh",
+    "ketch": "Brother Ketch",
     "nan": "Nan Harrow",
     "oswin": "Keeper Oswin",
     "ranger": "Warden Isolde",
     "smith": "Brannoc the Smith",
+    "tyler": "Tyler",
     "villager": "Villager"
    },
    "SMALL_TALK": [

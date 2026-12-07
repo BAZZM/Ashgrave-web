@@ -1405,10 +1405,13 @@ function act2Verify(want) {
     if (!order('a2_ending', 'a2_rune')) return 'a2_rune finished before a2_ending';
     if (!order('side_thralls', 'side_marigold')) return 'side_marigold finished before side_thralls';
     if (!order('a2_rune', 'side_lie')) return 'side_lie finished before a2_rune';
+    // The new cast (quests_cast.json, docs/story/CAST.md): all six, after Act 2's.
+    const cast = lines.filter((l) => /^QUEST done cast_/.test(l)).map((l) => l.split(' ')[2]);
+    if (cast.length !== 6) return `cast quests done: ${cast.join(', ') || 'none'} (want 6)`;
     return null;
   };
 }
-scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence', async (ctx) => {
+scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence; then the six of the new cast', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const pick of [0, 1]) {

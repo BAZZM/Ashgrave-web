@@ -94,6 +94,18 @@
    "parts": [["Hammer", "weapon"], ["Apron", "mantle"]]},
   "npc_store": {"base": "mage", "own_head": true, "face": 0.8, "skin": 0, "head": 0.8, "bulk": 1.08, "tall": 0.97, "hunch": 4.0, "arm": 1.0, "clash": 1.15, "fire": "none",
    "parts": [["FeltCap", "helm"], ["Satchel", "belt"]]},
+  "npc_hobb": {"base": "mage", "own_head": true, "face": 0.8, "skin": 0, "head": 0.84, "bulk": 0.96, "tall": 0.9, "hunch": 18.0, "arm": 1.0, "clash": 1.1, "fire": "none",
+   "parts": [["WalkStaff", "weapon"], ["Shawl", "mantle"]]},
+  "npc_kayleigh": {"base": "rogue", "own_head": true, "face": 0.45, "skin": 1, "head": 0.92, "bulk": 0.9, "tall": 0.74, "hunch": 2.0, "arm": 1.0, "clash": 1.0, "fire": "none",
+   "parts": [["Scarf", "helm"], ["Cloak", "cloak"]]},
+  "npc_ketch": {"base": "mage", "own_head": true, "face": 0.45, "skin": 3, "head": 0.8, "bulk": 0.96, "tall": 0.99, "hunch": 3.0, "arm": 1.0, "clash": 1.15, "fire": "none",
+   "parts": [["WalkStaff", "weapon"], ["Shawl", "mantle"], ["RagCape", "cloak"]]},
+  "npc_dunn": {"base": "rogue", "own_head": true, "face": 0.6, "skin": 0, "head": 0.78, "bulk": 0.9, "tall": 1.06, "hunch": 4.0, "arm": 1.0, "clash": 1.15, "fire": "none",
+   "parts": [["WideHat", "helm"], ["Cloak", "cloak"], ["Satchel", "belt"]]},
+  "npc_tyler": {"base": "rogue", "own_head": true, "face": 0.6, "skin": 2, "head": 0.82, "bulk": 0.92, "tall": 0.93, "hunch": 6.0, "arm": 1.0, "clash": 1.1, "fire": "none",
+   "parts": [["OpenHood", "helm"], ["RagCape", "cloak"]]},
+  "npc_daz": {"base": "barbarian", "own_head": true, "face": 0.8, "skin": 1, "head": 0.78, "bulk": 1.1, "tall": 0.95, "hunch": 7.0, "arm": 1.0, "clash": 1.15, "fire": "none",
+   "parts": [["FeltCap", "helm"], ["Satchel", "belt"], ["Satchel", "back"]]},
   "npc_task": {"base": "rogue", "own_head": true, "face": 0.45, "skin": 2, "head": 0.8, "bulk": 1.05, "tall": 1.0, "hunch": 3.0, "arm": 1.0, "clash": 1.15, "fire": "none",
    "parts": [["OpenHood", "helm"], ["RagCape", "cloak"]]}
  }
