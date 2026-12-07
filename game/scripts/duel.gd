@@ -726,7 +726,7 @@ func _parry(side: int) -> void:
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
 			e_hp = maxf(e_hp - sd, 1.0)
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
-	if cur_attack.heavy and def.kind in Tune.READ.lock_kinds and not tutorial and not posture.e_gain(gain * 0.5):
+	if cur_attack.heavy and shooter == "" and def.kind in Tune.READ.lock_kinds and not tutorial and not posture.e_gain(gain * 0.5):
 		_lock_start(perfect)
 	elif not posture.e_gain(gain):
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)

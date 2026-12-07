@@ -599,3 +599,7 @@ except the pictures: the windows there stay as they were, so both sides play the
   OVERPOWERED: 40 posture and 1.6 s open (broken). At 0, or behind at the end, the player is DRIVEN BACK and takes
   0.6x the blow. Holding still doesn't block while locked. Checked by `duel-lock` (`--heavy` makes the foe swing
   only heavy overheads). Not in player-vs-player.
+- **Jamsheed's slam.** An attack with flag `s` (foes.json; `AttackDef.slam`) is a leap: the foe plays the leap clip, a
+  red circle (Tune.READ `slam_radius`) marks where it lands and the tell reads "SLAM: DODGE". It cannot be parried or
+  blocked; landing in the circle hits for `slam_impact` times the damage. A dodge leaves the foe winded for
+  `slam_open` s. Jamsheed has one slam combo, two when enraged. Test aid: `--slam` (duel-slam scenario).
