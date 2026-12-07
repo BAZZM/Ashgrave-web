@@ -14,9 +14,12 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `items.json` | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
 | `crafting.json` | `materials` (name, sell price, `meal` healing), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
 | `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve`, `perks` | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
-| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
+| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
+| `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
+| `cutscenes.json` | `sequences` (cutscenes: shots of stills with drift and caption lines), `hooks` (which story event plays which), `cards` (the boss title cards) | `cutscene.gd` (`Cutscene.play`, `Cutscene.event`, `Cutscene.boss_card`); section "Cutscenes" below |
+| `loot.json` | Drop tables: `rarities` and their `chances`, `colors`, `kinds` (mob, elite, boss), the eight shared `pools`, a table per foe in `tables`, and the weapons' rarity colours (`weapons`) | `loot.gd` (`Loot.roll`, `roll_kill`, `grant`, `weapon_look`); section "Loot" below |
 | `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
 
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
@@ -56,10 +59,83 @@ or both. A **combo** is a list of attacks, and `combos` / `enraged` are lists of
   times `dmg + dmg_per_tier * (tier - archetype)`. A lesser foe has no enraged combos and takes its colours
   from the tier's theme (`tiers.gd`).
 - `tower.usurper`: the last archetype's name, and the hero's own colours, when the save holds that flag.
-- `wild`: `arche` (archetype borrowed), `hp` and `dmg` (multiples of it), `level`, look, `drop`, and
+- `wild`: `arche` (archetype borrowed), `hp` and `dmg` (multiples of it), `level`, look, `drop` (used only when the foe
+  has no table in `loot.json`), and
   optionally `ranged`: `archer` or `caster`, which swaps in the title, `over` look and combos of that entry in
   `ranged` (base damage `wild_rules.ranged_damage * dmg`; `"@accent"` means the foe's own accent colour).
   A wild foe under `wild_rules.enrage_level` has no enraged combos.
+
+## Roaming bosses (`foes.json`, `roaming`; lane mj5)
+
+`roaming.jamsheed` is Jamsheed, the RPG Slayer (`game/scripts/jamsheed.gd`; the owner's brief, section 5). Not in
+`wild`, so the land's foe tables, the taskmaster and the `pin-content` pin do not see him.
+
+- The duel: `arche` (the archetype he borrows stats from), `hp` and `dmg` (multiples of it), `damage` (base damage of his
+  own `combos` and `enraged`, written as everywhere else in this file), `level`, `name`, `title`, and his look (`style`,
+  `scale`, `body`, `accent`; the rigged figure is `figures.jamsheed` in `rig.json`, whose `dress` names the script that
+  builds his own gear in code, `jamsheed_look.gd`). He fights on boss rules (kind `guardian`).
+- `spawn`: `regions` (biome ids of `land.gd`), `chance` (per entry into one of them), `min_combat` (the hero's combat
+  level), `cooldown` (seconds before he can come back after he has been met), `perch` (seconds he waits in the pine before
+  he leaps), `tree_near` / `tree_far` (how far from the hero the pine he waits in may be), `leave` (he gives up past it).
+- `leap`: `warn` (seconds between the red warning circle and his landing, at least 1: lint), `radius` (of the circle),
+  `arc` (height of the leap above the straight line), `slam_damage` (share of health a hero still in the circle starts
+  the duel without), `settle` (seconds between the landing and the duel).
+- `gold` (always), `drop` (the old single drop, 70% as for every land foe) and `drops`, the brief's table as written:
+  `item` (an id, or a list to pick one from), `rarity`, `chance` (0 to 1, or `"first kill"`), `note`, and `new: true` for
+  items the game does not have yet (the loot lane's) or `lore: true` for the first-kill ledger page (a caption for now).
+  `jamsheed.gd` `reward()` rolls the rows whose items exist and skips the `new` ones; the loot lane's multi-drop tables can
+  take this list over as it stands.
+- `barks`: `intro` (first duel), `again` (later ones), `enrage`, `death` (beaten, in the duel), `leap`, `kills`, `leaves`
+  (after a win, in the land), `perched`, `slammed`, `dodged`, `first_kill`. `Story.bark` reads them by his `name`.
+
+`python3 tools/content_lint.py` checks the entry (archetype, combos, drop, regions against `land.gd`, the numbers, the
+drop rows' ids or their `new` / `lore` mark, the barks the game needs). Test hooks: `--jamsheed=now`, `always`, `off`,
+and the `jamsheed` scenario of `tools/check.js` (`jamsheed.gd`'s header).
+## Loot (`loot.json`, lane mj6)
+
+The owner's brief, section 5 ("Rarity and roll rules", "The shared loot pools", "Every enemy and its table", "Who shares
+what"), as data. Read by `game/scripts/loot.gd` (no class_name: `const Loot := preload("res://scripts/loot.gd")`).
+
+- `rarities`: common, uncommon, rare, legendary (the same list as `art.json`'s). `chances`: the chance of each rarity on one
+  pool roll (50%, 15%, 3%, 0.5%). `colors`: the glow on the ground and the pop-up (ash grey, bone, blood red, ember gold).
+- `kinds`: `rolls` (rolls on each pool), `rare_k` (rare and legendary chances times this: an elite doubles them); a
+  `boss` also has `first_chance` (its first signature item on the first kill) and `after` (every signature item's chance
+  on any other kill, and the chance of the other signature items on the first).
+- `pools`: lists of `[id, rarity]` or `[id, rarity, weight]`. One roll on a pool picks a rarity by `chances`, then one entry
+  of that rarity by weight (1 if none); no entry of that rarity means nothing. The same rarity of one item can differ by
+  pool (ember ore is common in Ash, uncommon in Forge): the entry's rarity is the drop's rarity (its glow).
+- `tables`: one per foe, by id: wild foes by their `foes.json` id, tower foes as `lesser1`-`5`, `elite1`-`5`,
+  `guardian1`-`5` (kind and tier, as `rig.json`) and `usurper` (the throne flag's last guardian). A table has `kind`,
+  `pools`, and optionally `signature` (a boss: `[id, rarity]` list, the first one guaranteed on the first kill), `gold`
+  (added to the kill's gold) and `entries`: `{"id"` or `"one_of": [ids], "rarity", "chance"` or `"first": true` (first
+  kill only), optional `"n"}`. A table may exist before its foe does: the brief's fifteen new foes and bosses
+  (`ash_wolf` ... `unburied_king`) and Jamsheed (`jamsheed`) have theirs already; rolling one needs only the id.
+- A foe with no table keeps the old rule: its `foes.json` `drop`, 70% of the time, common.
+- `weapons`: a weapon's rarity (must match `art.json`) and colours for the cel look: `a` (uncommon: the muted tint on the
+  hilt's metal; rare: the blade's colour; legendary: the base), legendary `b` and `c` (the two oil hues) and `glow` (the
+  core and the seam), and `span` `[hilt top, blade top]` along the piece's own Y (default `[0.05, 1.6]`). Read by
+  `Loot.weapon_look`, handed by `rig_looks.gd` to the weapon's material, drawn by `Mats.CINDER_CEL` (`rar_*` uniforms).
+
+**When the loot is rolled.** `Run.on_win` rolls the kill's table (`Loot.roll_kill`, which also records the table's first
+kill in the save's `looted` list). In the tower the drops go straight to the bag and the result screen lists them; on
+the land (a Duel whose host has `lay_loot`) they lie on the ground where the foe fell (`overworld_loot.gd`) and walking
+over one picks it up (`Loot.grant`) with a pop-up. Gear already owned is sold on the spot at 40%. Ground loot goes when
+the hero enters another region or after 5 minutes; the pickups are pooled.
+
+**Seeds.** One RandomNumberGenerator; `--loot-seed=N` fixes it, and any test-robot argument fixes it to 44, so bots drop
+the same things every run.
+
+**Mapped and new ids.** The brief's plain-words loot became materials in `crafting.json` (with `art.json` icon rows; no
+picture files yet, so the ground shows a shape): `grave_dust`, `tally_page`, `red_thread`, `warden_bell`, `wolf_fang`,
+`drowned_rosary`, `bell_bronze`, `broken_blade`, `choir_fork`, `rook_feather`, `ember_glass`, `lung_pipe`, `cinder_vial`,
+`wolf_pelt` (the brief's wolf-pelt cloak, as a pelt until there is a cloak slot), `crown_shard`, `ember_glass_blade` (a
+material until there is a weapon for it). One new weapon: `ballad_breaker`, Jamsheed's maul (legendary, 1%; `"loot":
+true` keeps it out of the smith's stock; on the rig it is the `Maul` piece, written in `rig.json` as `["Maul"]`, one piece
+at every level). **Not in the tables yet** (no item exists and none is cheap to add): the Warden bell-mace, Maker's
+hammer, Mourning crown helm, Abbess's bell shield, sluice key, Tallyman's hook, the Great Ledger, Lung-pipe mask helm,
+Hush, Choir robes, Molten crown, Slayer's Mantle, Treetop boots, and the Usurper's ember-gold copy of the best weapon.
+The brief's gold rule (level x 2, plus or minus half) is not applied: the game's gold per kill is unchanged; only a
+table's `gold` (Jamsheed's 500) is added.
 
 ## The hero's look (`items.json`, `hero_look`)
 
@@ -87,6 +163,86 @@ exists at every upgrade level (`Brand` is `Brand0`, `Brand1`, `Brand2`), `helms`
 A new item needs its row here or the lint fails; a new foe likewise. A piece that does not exist yet is added to
 `tools/make_gear.py` and the assets rebuilt (docs/CHAR_PROOF.md section 5).
 
+## Item art (`art.json`, Midjourney lane 1)
+
+`icons` has one row per item (the four tables of `items.json`), per material (`crafting.json`) and for `"flask"`
+(the smith's healing flask): `{"icon": "icon_<id>", "rarity": "common" | "uncommon" | "rare" | "legendary"}`.
+`icon` names the file `game/art/<icon>.webp`; `rarity` picks the frame drawn behind it, `game/art/frame_<rarity>.webp`.
+`rarities` is that list of four, in order. Nothing else in the game reads the rarity: it is the frame's colour only.
+A row whose file does not exist yet is the normal case: the slot draws what it drew before (docs/ASSET_PIPELINE.md,
+"2D art from Midjourney"). The game reads the file only through `Art`, so `pin-content` does not see it.
+
+The icon ids are the brief's (section 6.5: `icon_<item id>`); the flask is the brief's `icon_hearth_draught`.
+Tools (axes, picks) have no row and no icon. **Rarity** comes from the brief where it gives one (its weapon table:
+the eight weapons and ranged weapons, so the Hunter's Bow and the Throwing Knives are common though they cost
+money). Elsewhere it was derived from the price, once, and written into the file, where the owner can change any row:
+
+- armour, shields, rings and spells: the starting kit (price 0) common, under 400 gold uncommon, 400 and over rare;
+- materials: under 15 gold common, under 40 uncommon, 40 and over rare (so ore, logs, bone and hide are common and
+  ember ore, cinder shards and ashbloom uncommon, as the brief's drop tables have them);
+- the flask: common.
+
+Nothing is legendary yet (the brief's legendary items, Ballad-Breaker and the Molten crown, are not in the game).
+A new item needs its row here or the lint fails, as in `rig.json`.
+## Cutscenes (`cutscenes.json`, lane mj8)
+
+A **sequence** (`sequences.<id>`) has a `title` (the journal's replay list shows it), optionally a `sting` (a music
+stinger of `audio/music/`, played as it starts, e.g. `boss_intro`) and `shots`. A **shot** is:
+
+- `image`: a still's id. `game/scripts/cutscene.gd` reads `res://art/<id>.webp` (the pack, through `Art.tex`) if it is
+  there, else fetches `art/<id>.webp` from the site root while the cutscene plays (the stills do not fit the pack's
+  download limit; see below). A shot waits up to 2.5 s for its picture, then plays on without it.
+- `seconds`: how long the shot holds (1.5 to 20); its caption lines share it equally, one on screen at a time.
+- `drift`: `{"from": [x, y, zoom], "to": [x, y, zoom]}`. x and y (0 to 1) are the point of the picture held at the centre
+  of the window, zoom (1 to 1.6) is times the size that just covers the window; the camera eases from one to the other
+  over the shot (a slow Ken Burns move; a point near an edge is held as near as the picture allows).
+- `sound`: an effect of `game/audio/sfx/` played at the cut (`slam`, `bell`, `whoosh`, `leap`, `door`, `finish`,
+  `spell_hush`, `spell_fire`...).
+- `lines`: `[{"who": "Old Hobb", "say": "..."}]`; `who` is optional (no speaker: narration). 160 characters at most
+  (the brief's limit for a talk line).
+
+`hooks` maps a story event to a sequence; each plays once per save (seen ids are kept in the save under `flags.cuts`, a
+list, so older builds load the save unchanged) and never under a test argument (`Music.QUIET_ARGS`), so no bot waits on
+one. The events the game sends:
+
+| Event | Sent by | Today |
+|---|---|---|
+| `new_game` | `overworld.gd` `begin()`, when the save has no quest and bloodline 1 | `wake` (the prologue) |
+| `step:<quest>:<n>` | `quests.gd` `_advance`, as step n (from 0) of that quest is done | `step:oath:1` (the broken altar) plays `oath` |
+| `before:<name>` | `duel.gd` `_ready`: played before the duel begins (nothing moves until it ends); matched in either case inside the foe's name | `The Hollow Regent` plays `pyre_court`; `Jamsheed` plays `jamsheed` |
+| `beat:<name>` | `duel.gd` `_end`, for every foe beaten | `Keeper of the Grave Gate` plays `widow` |
+| `ending:finish`, `ending:spare`, `ending:throne` | `duel.gd`: how the Hollow Regent was left when the heir had the choice (every relic) | `end_finish`, `end_spare`, `end_throne` |
+
+Sequences that `beat:`, `step:` and the rest queue (`Cutscene.waiting`) are played by the land or tower HUD
+(`world_hud.gd`) once the hero is free (no screen open, no duel), with the game paused under them; the endings and the
+widow play after the scene reloads. `raid` and `rite` (Act 3) have no hook yet: the game has no Act 3.
+
+`cards.bosses` maps the name a foe shows to its title card: `id` (short, for `--cutscene=card:<id>`), `portrait` (an
+art id), `name` (big lettering) and `title` (the line under it). A duel against any foe with a row shows its card
+for `cards.seconds` instead of the name banner (not in a player duel, not under a test argument). `cards.card` is the
+slash picture, `cards.sound` the effect at the card. Every guardian, the usurper, and three bosses the game does not
+have yet (the Drowned Abbess, the Unburied King, Jamsheed) have rows.
+
+**Seeing them.** The game argument `--cutscene=wake` (after `"--"` in `GODOT_CONFIG.args`; check.js's
+`--probe "--cutscene=wake"` passes it) plays a sequence over the title; `--cutscene=wake,card:regent` plays several in turn;
+`--cutscene=card` with a duel's bot arguments puts the card in that duel. Seen cutscenes are listed in the journal under
+CUTSCENES (tap one to watch it again). `node tools/check.js cutscene` plays a sequence and two cards under the bot and a
+guardian duel with its card, and checks that each ends by itself and lets its pictures go (CUT_SHOTS=DIR saves
+screenshots).
+
+**Files and bytes.** `tools/cut_prep.py` makes them (docstring). The 15 stills (1280 wide, quality 70) are 1.40 MB,
+more than the pack's room under its 4.85 MB gzip limit (4.56 MB before them), so all 15 live at the site root in
+`art/`, fetched only while a cutscene shows them, like the music (check.js `budget` reports them as "streamed later",
+limit 2 MB). In the pack: the card's slash (29 KB) and the six guardians' portraits (88 KB, 288 px), which a duel shows
+at once. A still copied into `game/art/` is read from the pack first, with no code change.
+
+**Memory.** At most two stills are decoded at once (during the 0.6 s cross-fade; about 2.75 MB of texture each at 1280
+wide, 960 at Safe quality); fetched bytes and textures are dropped when the cutscene ends. The words are set in a copy
+of the face (`_font()`), whose glyph textures (about 10 MB at the card's 94 px letters) go with it.
+
+**The face.** Every word is set in `cutscene.gd` `_font()`: `look_ui.gd` `brush_font()` when that function exists,
+else Cinzel. Swapping the face is one line there.
+
 ## Not moved, and why
 
 - **Tower themes and layouts** (`tiers.gd`, `world.gd`): themes have number keys and belong with the layouts,
@@ -100,10 +256,14 @@ A new item needs its row here or the lint fails; a new foe likewise. A piece tha
 
 ## Checking a change
 
-- `python3 tools/content_lint.py`: every file parses; ids point at things that exist (recipe inputs and
+- `python3 tools/content_lint.py`: every file parses; `cutscenes.json`'s shots, hooks and cards are well formed and its
+  pictures exist (in `game/art/` or `art/`); ids point at things that exist (recipe inputs and
+- `python3 tools/content_lint.py`: every file parses; `loot.json`'s pools, tables and weapons name items and materials
+  that exist, with rarities of the list, chances that are fractions, and every wild foe has a table or a drop; ids point at things that exist (recipe inputs and
   outputs, drops, quest givers and requirements, hero-look rows, archetype numbers); attacks are well formed;
   `rig.json` has a row for every item, foe and villager, names only pieces `tools/make_gear.py` writes, and gives
-  no villager a weapon.
+  no villager a weapon; `art.json` has a row for every item, material and the flask, with an `icon_` id and one of
+  the four rarities, and every file in `game/art/` is a `.webp` that a row, a frame or the logo names.
 - `node tools/check.js pin-content`: fails on any change to what the game reads. A change that is meant (a new
   item, a retuned foe) updates the pin in the same commit (`PIN_UPDATE=1`), as `PERF_BUDGET.md` says.
 - A file that is missing or not valid JSON logs `Content: cannot read ...` as a script error, which `smoke.js`

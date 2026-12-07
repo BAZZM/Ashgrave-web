@@ -368,6 +368,14 @@ func _build_cinder() -> void:
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:
 		_weapon_mat.set_shader_parameter("fire", look.weapon_fire)
+	var wr: Dictionary = look.get("weapon_rar", {})
+	if not wr.is_empty():
+		_weapon_mat.set_shader_parameter("rar", float(wr.rar))
+		_weapon_mat.set_shader_parameter("rar_a", wr.a)
+		_weapon_mat.set_shader_parameter("rar_b", wr.b)
+		_weapon_mat.set_shader_parameter("rar_c", wr.c)
+		_weapon_mat.set_shader_parameter("rar_glow", wr.glow)
+		_weapon_mat.set_shader_parameter("rar_span", wr.span)
 	if _focus_mat != null:
 		_focus_mat.set_shader_parameter("fire", look.get("focus_fire", look.fire))
 		_focus_mat.set_shader_parameter("fire_k", 1.6)
@@ -377,6 +385,10 @@ func _build_cinder() -> void:
 	_clash = float(look.clash)
 	_idle = Clips.IDLE
 	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
+	if String(look.get("dress", "")) != "":
+		# A figure whose own gear is built in code (rig.json `dress`: game/scripts/<dress>_look.gd), hung on this body's bones
+		# in its body material, so it takes the same shading, colours, flash and ink contour as the rest of it.
+		(load("res://scripts/%s_look.gd" % look.dress) as GDScript).call(&"dress", self, _sk, _body_mat)
 	_start_player()
 
 

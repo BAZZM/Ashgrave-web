@@ -16,6 +16,8 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
+const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
+const Brush := preload("res://scripts/brush.gd")  # the title's brush face
 const Explore := preload("res://scripts/world_hud_explore.gd")
 const Talk := preload("res://scripts/world_hud_talk.gd")
 const Gear := preload("res://scripts/world_hud_gear.gd")
@@ -24,6 +26,7 @@ const SkillsPart := preload("res://scripts/world_hud_skills.gd")
 const Journal := preload("res://scripts/world_hud_journal.gd")
 const Players := preload("res://scripts/world_hud_players.gd")
 const MapPart := preload("res://scripts/world_hud_map.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
 const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "quests"]
@@ -54,6 +57,9 @@ var _banner_age := 9.0
 ## Tower only: seconds until the Unstuck entry may be used again (the land keeps its own in the mover).
 var _unstuck_wait := 0.0
 const UNSTUCK_WAIT := 10.0
+## The screen whose icons are cached (Art): they are released when it closes or changes, the title's art once play begins.
+var _art_screen := ""
+var _art_title := false
 ## What a still screen showed when it was last drawn (see STILL).
 var _drawn_key: Array = []
 
@@ -170,6 +176,12 @@ func _panel() -> Rect2:
 	return Rect2(size.x * 0.36, 24, size.x * 0.64 - 40, size.y - 48)
 
 
+## Where a tap counts for a small button: on a touch screen a little beyond what is drawn (the HUD is 1280x720 shrunk
+## to the phone, so a 60-unit button is only about 32 CSS pixels tall there).
+func _tap(r: Rect2, pad := 14.0) -> Rect2:
+	return r.grow_individual(pad * 0.4, pad * 1.6, pad * 0.4, pad * 1.6) if Look.touch() else r
+
+
 func _close_rect() -> Rect2:
 	var p := _panel()
 	return Rect2(p.end.x - 76, p.position.y + 12, 60, 60)
@@ -231,7 +243,7 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "talk":
 		talker.press(pos)
 		return
-	if screen == "skills" and skills.perk_button().has_point(pos):
+	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
 		open("perks")
 		return
 	if screen == "perks":
@@ -272,6 +284,17 @@ func _process(delta: float) -> void:
 	for p in _pops:
 		p.age += delta
 	_pops = _pops.filter(func(p): return p.age < 1.6)
+	if screen != _art_screen:
+		if Art.cached() > 0:
+			Art.release("icon_")
+			Art.release("frame_")
+		_art_screen = screen
+	if _art_title and world.started:
+		Art.release("ui_title")
+		Brush.release()
+		_art_title = false
+	if Cutscene.waiting != "" and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
+		Cutscene.play_waiting(world)  # a story beat the game reached (cutscene.gd): played once the hero is free
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0

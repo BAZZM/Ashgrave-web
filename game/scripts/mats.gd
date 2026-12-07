@@ -1101,9 +1101,17 @@ uniform float sway = 0.0;
 uniform float sil = 0.0;
 uniform vec4 flash : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 tell : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float rar = 0.0;
+uniform vec4 rar_a : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec4 rar_b : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec4 rar_c : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec4 rar_glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec2 rar_span = vec2(0.05, 1.6);
+varying float rar_y;
 " + CEL_RAMP + "
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 void vertex() {
+	rar_y = VERTEX.y;
 	if (sway > 0.0) {
 		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
 		w *= w;
@@ -1131,13 +1139,35 @@ void fragment() {
 	alb += cel_grey(mix(0.5, 0.78, step(0.5, lum))) * bon;
 	alb += cel_grey(mix(0.16, 0.3, step(0.3, lum))) * lea;
 	alb += cel_grey(clamp(dot(skin_c.rgb, LUMA) * 1.4 + 0.3, 0.0, 0.88)) * skin;
+	// A weapon's rarity (loot.json, weapons; only the weapon's material sets rar). Along the piece's own Y the hilt is
+	// below rar_span.x. Uncommon: one muted tint on the metal of the hilt (pommel, guard). Rare: one bold colour over the
+	// blade's metal. Legendary: everything above the hilt black-based, with bands of two hues that shift along the blade
+	// and with the view (oil on steel), and its core lit in the glow colour.
+	vec3 rar_e = vec3(0.0);
+	if (rar > 0.5) {
+		float blade = step(rar_span.x, rar_y);
+		float tone = mix(0.68, 1.0, step(0.3, lum));
+		if (rar < 1.5) {
+			alb = mix(alb, rar_a.rgb * tone, met * (1.0 - blade));
+		} else if (rar < 2.5) {
+			alb = mix(alb, rar_a.rgb * tone, met * blade);
+		} else {
+			float hard = (met + kee + bon) * blade;
+			float k = clamp((rar_y - rar_span.x) / max(rar_span.y - rar_span.x, 0.01), 0.0, 1.0);
+			float face = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+			vec3 oil = fract(k * 2.2 + face * 0.9) < 0.5 ? rar_b.rgb : rar_c.rgb;
+			vec3 rc = mix(rar_a.rgb, oil * tone, step(0.7, fract(k * 3.0 + face * 0.6)));
+			alb = mix(alb, rc, hard);
+			rar_e = rar_glow.rgb * step(0.82, face) * hard * 0.55;
+		}
+	}
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 0.0, 1.0), skin * 0.92));
 	float edge = step(0.66, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * step(0.3, NORMAL.x) * (1.0 - emi);
 	ALBEDO = alb;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0 - 0.7 * met;
-	EMISSION = fire.rgb * min(fire_k, 1.6) * emi + rim_c.rgb * edge * rim_amount + flash.rgb + tell.rgb * 2.5;
+	EMISSION = fire.rgb * min(fire_k, 1.6) * emi + rim_c.rgb * edge * rim_amount + flash.rgb + tell.rgb * 2.5 + rar_e;
 	if (sil > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(0.0);

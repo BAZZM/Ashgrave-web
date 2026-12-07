@@ -30,6 +30,7 @@ const DuelPosture := preload("res://scripts/duel_posture.gd")
 const DuelEnemy := preload("res://scripts/duel_enemy.gd")
 const DuelStage := preload("res://scripts/duel_stage.gd")
 const DuelPvp := preload("res://scripts/duel_pvp.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
 
 var fx: DuelFx
 var posture: DuelPosture
@@ -89,6 +90,8 @@ var spell_mult := 1.0
 var mana_rate := 4.5
 var _start_note := ""
 var spared := false
+## How the last guardian was left (finish, spare or throne), for the ending's cutscene; "" otherwise.
+var _ending := ""
 var was_in_tower := false
 
 var started := false
@@ -332,7 +335,12 @@ func _ready() -> void:
 
 	enemy.play(&"idle")
 	player.play(&"idle")
-	begin()
+	# A story beat before this fight (cutscene.gd): nothing moves until begin(), so the duel simply waits for it.
+	var pre := Cutscene.before_duel(def.display_name) if pvp.is_empty() else ""
+	if pre != "":
+		Cutscene.play(self, pre, begin, false)
+	else:
+		begin()
 
 
 func begin() -> void:
@@ -350,7 +358,9 @@ func begin() -> void:
 	Music.duel_start(def, _enc)
 	enemy.play(&"taunt")
 	sfx.play("break", -8.0, 0.0)
-	hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
+	# A boss's title card (cutscene.gd) stands in for the name banner.
+	if not pvp.is_empty() or Cutscene.boss_card(self, def.display_name, Callable(), Cutscene.card_asked()) == null:
+		hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fx._cam_to(CAM_POS, CAM_LOOK, 1.6)
@@ -813,6 +823,7 @@ func spare() -> void:
 	e_state = EState.DEAD
 	fx._restore_time()
 	spared = true
+	_ending = "spare"
 	player.play(&"idle")
 	enemy.play(&"broken")
 	sfx.play("finish", 0.0, 0.0)
@@ -827,6 +838,7 @@ func take_throne() -> void:
 	if e_state != EState.FINISHER or def.display_name not in ["The Hollow Regent", "The Usurper King"]:
 		return
 	Run.data.flags["throne"] = true
+	_ending = "throne"
 	Run.data.cinders += 2
 	Run.captions.append("You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.")
 	hud.caption("Long may you burn.")
@@ -874,6 +886,8 @@ func _finish() -> void:
 			if is_instance_valid(fallen) and is_instance_valid(self):
 				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
 	hud.caption(Story.bark(def.display_name, "death"))
+	if _ending == "" and can_spare and def.display_name == "The Hollow Regent":
+		_ending = "finish"
 	_bank_kill()
 	fx.deciding_blow()
 	# The push-in, freeze and slow motion take about 1.1 s of real time; then the camera eases back.
@@ -894,12 +908,13 @@ func _finish() -> void:
 
 
 func _bank_kill() -> void:
-	slain.append({"node": enemy, "def": def, "enc": _enc})
 	var bonus: int = int(stats.best_combo) * 2 if others.is_empty() else 0
 	if stats.hits_taken == 0 and others.is_empty():
 		bonus += 10
 	Run.encounter = _enc
-	var r := Run.on_win(bonus)
+	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
+	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
+	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", [])})
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)
@@ -911,6 +926,11 @@ func _end(outcome: String) -> void:
 	result = "pending"
 	Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
+	if outcome == "win" and pvp.is_empty():
+		for rec in slain:
+			Cutscene.event("beat:" + str(rec.def.display_name))
+		if _ending != "":
+			Cutscene.event("ending:" + _ending)
 	if outcome == "win":
 		reward.flawless = stats.hits_taken == 0 and pvp.is_empty()
 		reward.spared = spared

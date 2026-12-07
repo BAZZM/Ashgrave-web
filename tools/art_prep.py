@@ -12,13 +12,15 @@ game/art/, which tools/build.py packs as it is.
     options: --tol N (how far from the ground colour still counts as ground, 0-255, default 38),
              --holes / --no-holes (also remove ground colour enclosed by the outline: the logo's letter counters;
              on by default for ui_logo only), --out DIR (write there instead of game/ and the page's loading/ folder: for trying things out),
-             --quality N (WebP quality, default 85)
+             --quality N (WebP quality, default 85), --px N (icon and frame side, default 256; the game ships 128,
+             the size Art.ICON_PX decodes them at, so a bigger file only costs download)
 
 What each kind of id gets (from its prefix; brief section 1, 6.5 and 6.7):
 
     icon_*      ground removed, trimmed, fitted inside 224 px and centred on 256 x 256 (16 px margin)  -> game/art/
     frame_*     ground removed outside AND inside the border (the centre must be clear), 256 x 256        -> game/art/
     ui_logo     ground removed, trimmed, kept in proportion, at most 1024 wide                          -> game/art/ and loading/
+    ui_title_backdrop  as ui_logo, but to game/art/ only (the title's backdrop; the words are drawn in-engine)
     ui_splash   nothing removed (opaque), cropped to 16:9 from the centre, 1920 x 1080                   -> loading/ only
     anything else is refused.
 
@@ -55,7 +57,9 @@ def kind_of(art_id: str) -> str:
         return "frame"
     if art_id in ("ui_logo", "ui_splash"):
         return art_id[3:]
-    raise SystemExit("%s: unknown kind of id (want icon_*, frame_*, ui_logo or ui_splash)" % art_id)
+    if art_id == "ui_title_backdrop":
+        return "logo"  # cut out like the logo (holes cleared), but only for the game: the page has its own splash
+    raise SystemExit("%s: unknown kind of id (want icon_*, frame_*, ui_logo, ui_title_backdrop or ui_splash)" % art_id)
 
 
 def ground_colour(rgb: np.ndarray) -> np.ndarray:
@@ -64,8 +68,9 @@ def ground_colour(rgb: np.ndarray) -> np.ndarray:
     return np.median(edge, axis=0)
 
 
-def components_reached(cand: np.ndarray, seeds: np.ndarray) -> np.ndarray:
-    """The pixels of `cand` 4-connected to a pixel of `seeds & cand`. Labels runs of `cand` row by row and joins runs
+def components_reached(cand: np.ndarray, seeds: np.ndarray, min_area: int = 0) -> np.ndarray:
+    """The pixels of `cand` 4-connected to a pixel of `seeds & cand` (and, with min_area, every component of at least
+    that many pixels: an enclosed hole big enough to be ground, not a highlight). Labels runs of `cand` row by row and joins runs
     that overlap between neighbouring rows (union-find over runs: a 2048 px picture has a few thousand runs)."""
     h, w = cand.shape
     pad = np.zeros((h, w + 2), np.int8)
@@ -101,13 +106,16 @@ def components_reached(cand: np.ndarray, seeds: np.ndarray) -> np.ndarray:
     np.cumsum(seeds & cand, axis=1, out=cum[:, 1:])
     seeded = cum[rs, ce] - cum[rs, cs] > 0
     keep = np.isin(roots, np.unique(roots[seeded]))
+    if min_area > 0:
+        area = np.bincount(roots, weights=(ce - cs), minlength=len(rs))
+        keep |= area[roots] >= min_area
     out = np.zeros((h, w), bool)
     for k in np.nonzero(keep)[0]:
         out[rs[k], cs[k]:ce[k]] = True
     return out
 
 
-def remove_ground(img: Image.Image, tol: float, seed_centre: bool, holes: bool = False) -> Image.Image:
+def remove_ground(img: Image.Image, tol: float, seed_centre: bool, holes: bool = False, holes_min: float = 0.0) -> Image.Image:
     rgba = np.asarray(img.convert("RGBA"), dtype=np.float32)
     rgb = rgba[..., :3]
     bg = ground_colour(rgb)
@@ -118,7 +126,7 @@ def remove_ground(img: Image.Image, tol: float, seed_centre: bool, holes: bool =
     seeds[0, :] = seeds[-1, :] = seeds[:, 0] = seeds[:, -1] = True
     if seed_centre:
         seeds[h // 2 - h // 16: h // 2 + h // 16, w // 2 - w // 16: w // 2 + w // 16] = True
-    ground = cand.copy() if holes else components_reached(cand, seeds)
+    ground = cand.copy() if holes else components_reached(cand, seeds, round(holes_min * h * w))
     fg = ~ground
     # Soft edge: foreground pixels within 2 px of the ground fade by their distance from the ground colour, between
     # tol and 3 x tol, and lose the ground's share of their colour (colour to alpha).
@@ -190,12 +198,15 @@ def fit_splash(img: Image.Image) -> Image.Image:
     return img.crop((x, y, x + tw, y + th))
 
 
+HOLES_MIN = 0.0  # --holes-min: enclosed ground pieces of at least this share of the picture go too (a ring's hole)
+
+
 def prep(img: Image.Image, art_id: str, tol: float, holes=None) -> Image.Image:
     kind = kind_of(art_id)
     if kind == "splash":
         return fit_splash(img)
     holes = kind == "logo" if holes is None else holes
-    cut = trim(remove_ground(img, tol, seed_centre=(kind == "frame"), holes=holes))
+    cut = trim(remove_ground(img, tol, seed_centre=(kind == "frame"), holes=holes, holes_min=HOLES_MIN))
     if kind == "icon":
         out = fit_icon(cut)
     elif kind == "frame":
@@ -218,6 +229,8 @@ def save(img: Image.Image, art_id: str, out_dir, quality: int) -> None:
         dests = [Path(out_dir)]
     else:
         dests = {"icon": [GAME_ART], "frame": [GAME_ART], "logo": [GAME_ART, PAGE_ART], "splash": [PAGE_ART]}[kind]
+        if art_id == "ui_title_backdrop":
+            dests = [GAME_ART]
     for d in dests:
         d.mkdir(parents=True, exist_ok=True)
         p = d / (art_id + ".webp")
@@ -235,6 +248,7 @@ def open_pick(path: str) -> Image.Image:
 
 
 def main() -> int:
+    global ICON, MARGIN, HOLES_MIN
     argv = sys.argv[1:]
     sheet = bool(argv) and argv[0] == "sheet"
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -247,7 +261,12 @@ def main() -> int:
     ap.add_argument("--no-holes", dest="holes", action="store_false", help="keep enclosed ground colour (ui_logo removes it by default)")
     ap.add_argument("--out")
     ap.add_argument("--quality", type=int, default=85)
+    ap.add_argument("--px", type=int, default=ICON)
+    ap.add_argument("--holes-min", type=float, default=0.0, help="also remove enclosed ground pieces of at least this share of the picture (0.01: a ring's hole, not a highlight)")
     a = ap.parse_args(argv[1:] if sheet else argv)
+    HOLES_MIN = a.holes_min
+    MARGIN = round(MARGIN * a.px / ICON)
+    ICON = a.px
     if sheet:
         if len(a.files) != 1 or not a.grid or not a.ids:
             raise SystemExit("sheet mode: one file, --grid COLSxROWS and --ids")

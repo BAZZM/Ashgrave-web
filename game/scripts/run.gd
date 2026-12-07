@@ -32,6 +32,7 @@ static var resumed := false
 
 
 const Quality := preload("res://scripts/quality.gd")
+const Loot := preload("res://scripts/loot.gd")
 ## Set for this session only by ?quality=safe|full on the page address (or --quality=safe as a user arg):
 ## it wins over the saved level and is never saved.
 static var quality_override := ""
@@ -103,10 +104,21 @@ static func quality_choice() -> String:
 	return quality_override if quality_override != "" else quality_saved()
 
 
+## A phone or tablet (the same test as Look.handheld(), which run.gd cannot name: Look depends on Run).
+static func _handheld() -> bool:
+	if not DisplayServer.is_touchscreen_available():
+		return false
+	if not OS.has_feature("web"):
+		return true
+	var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
+	return (v is int or v is float) and int(v) == 1
+
+
 ## The level in the save (ignores the session override).
 static func quality_saved() -> String:
 	ensure_loaded()
-	var q := str(data.settings.get("quality", Quality.DEFAULT))
+	# A phone or tablet starts in safe (3 Dec: the phone is the lower-quality mode); the player can still pick Full.
+	var q := str(data.settings.get("quality", "safe" if _handheld() else Quality.DEFAULT))
 	# A level this build does not know (a later build's) is read as the nearest safe choice, and left stored untouched.
 	return q if Quality.valid(q) else "safe"
 
@@ -178,6 +190,8 @@ static func defaults() -> Dictionary:
 		"pid": "", "pname": "", "online": true, "pvp_w": 0, "pvp_l": 0,
 
 		"settings": {},
+
+		"looted": [],
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
@@ -484,14 +498,17 @@ static func set_bonus(set_id: String) -> bool:
 	return int(set_counts().get(set_id, 0)) >= 3
 
 
-static func on_win(bonus_gold: int) -> Dictionary:
-	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": []}
+## A kill's reward. Its loot is rolled on the foe's table (loot.gd); with `ground` (a land fight, whose host lays the loot
+## on the ground for the hero to pick up) it is handed back as `ground` and not yet in the bag, else it is granted here.
+## `drops` lists the names either way, for the result screen.
+static func on_win(bonus_gold: int, ground := false) -> Dictionary:
+	if encounter.get("kind", "") == "jamsheed":
+		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
+	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
-		var f: Dictionary = Land.FOES[encounter.wild]
-		out.gold = int(6 + int(f.level) * 1.6) + bonus_gold
-		if randf() < 0.7:
-			add_mat(f.drop, 1)
-			out.drops.append(Craft.MATS[f.drop].name)
+		var f: Dictionary = Land.FOES.get(encounter.wild, {})
+		out.gold = int(6 + int(f.get("level", 1)) * 1.6) + bonus_gold
+		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
 		Quests.on_kill(encounter.wild)
 		if data.task.get("foe", "") == encounter.wild and int(data.task.have) < int(data.task.need):
@@ -507,6 +524,7 @@ static func on_win(bonus_gold: int) -> Dictionary:
 	var tier := int(data.floor)
 	out.kind = kind
 	out.gold = int(60 * tier * (1 + int(data.loop)) * {"lesser": 0.5, "elite": 1.0, "guardian": 1.6} [kind]) + bonus_gold
+	_loot(Loot.tower_table(kind, tier), out, false)
 	data.gold += int(out.gold)
 	data.kills += 1
 	if kind == "lesser":
@@ -532,6 +550,17 @@ static func on_win(bonus_gold: int) -> Dictionary:
 	Quests.sync()
 	save()
 	return out
+
+
+static func _loot(table: String, out: Dictionary, ground: bool) -> void:
+	var l := Loot.roll_kill(table)
+	out.gold += int(l.gold)
+	for d: Dictionary in l.drops:
+		out.drops.append(Loot.label(d))
+		if ground:
+			out.ground.append(d)
+		else:
+			Loot.grant(d)
 
 
 static func on_lose() -> void:

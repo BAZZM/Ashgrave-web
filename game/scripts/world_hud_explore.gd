@@ -6,6 +6,10 @@ extends RefCounted
 
 const Look := preload("res://scripts/look.gd")
 const LookUi := preload("res://scripts/look_ui.gd")
+const Art := preload("res://scripts/art.gd")  # the title backdrop (ui_title_backdrop), read at run time; null when missing
+## The title backdrop is kept at most this wide in memory (drawn at up to about 1180 px); 768 at Safe quality (the phone).
+const BACKDROP_PX := 1024
+const BACKDROP_PX_SAFE := 768
 const GOLD := Color(1.0, 0.84, 0.55)
 const KIND_COLORS := {"guardian": Color(1.0, 0.35, 0.25), "elite": Color(1.0, 0.65, 0.25), "lesser": Color(0.95, 0.9, 0.8)}
 const KEYS := {"bag": "I", "map": "M", "skills": "K", "quests": "J"}
@@ -40,15 +44,15 @@ func press(index: int, pos: Vector2) -> void:
 		world.interact()
 		return
 	var b := h._buttons()
-	if b.skills.has_point(pos):
+	if h._tap(b.skills).has_point(pos):
 		h.open("skills")
-	elif world.is_land and b.quests.has_point(pos):
+	elif world.is_land and h._tap(b.quests).has_point(pos):
 		h.open("quests")
-	elif world.is_land and b.online.has_point(pos):
+	elif world.is_land and h._tap(b.online).has_point(pos):
 		h.open("players")
-	elif b.bag.has_point(pos):
+	elif h._tap(b.bag).has_point(pos):
 		h.open("bag")
-	elif b.map.has_point(pos):
+	elif h._tap(b.map).has_point(pos):
 		h.open("map")
 	elif world.prompt() != "" and b.act.has_point(pos):
 		world.interact()
@@ -65,10 +69,15 @@ func draw_title(s: Vector2) -> void:
 		var stats := "Bloodline %d     Combat %d     Total level %d" % [dd.bloodline, Run.combat_level(), Run.total_level()]
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
-		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % h.build)
+		h._art_title = true
+		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % h.build, Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
 		return
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
-	h._text("ASHGRAVE", Vector2(s.x * 0.5, s.y * 0.36), 120, GOLD)
+	h._art_title = true
+	var bd: Texture2D = Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX)
+	var cw := minf(s.x * 0.86, s.y * 1.5)
+	var ch := cw * (bd.get_height() / float(bd.get_width()) if bd != null else 0.24)
+	LookUi.name_card(h, s, s.y * 0.38 - ch, cw, bd)
 	h.draw_line(Vector2(s.x * 0.5 - 260, s.y * 0.4), Vector2(s.x * 0.5 + 260, s.y * 0.4), Color(GOLD.r, GOLD.g, GOLD.b, 0.6), 2.0)
 	h._diamond(Vector2(s.x * 0.5, s.y * 0.4), 8.0, GOLD)
 	var d: Dictionary = Run.data

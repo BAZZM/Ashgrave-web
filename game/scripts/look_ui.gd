@@ -8,6 +8,7 @@ extends RefCounted
 ## Cinzel (carved stone), anything read at length or small is in the engine's plain face.
 
 const Look := preload("res://scripts/look.gd")
+const Brush := preload("res://scripts/brush.gd")
 
 const SOOT := Color("#141214")
 const SOOT_LIT := Color("#2A1A14")
@@ -18,6 +19,11 @@ const BONE := Color("#CFC6B4")
 const DIM := Color("#8C857A")
 ## Text at or under this size is body text.
 const BODY_MAX := 24
+## The game's name, drawn in the brush face over the title backdrop (name_card).
+const NAME := "BONSAI BADMEN"
+const NUMBER := "44"
+const INK := Color("#0E0C0B")
+const BLOOD := Color("#B3121B")
 
 
 ## The face for a size: Cinzel (the HUD's font) for titles, the engine's plain face (Open Sans) for body text.
@@ -56,31 +62,54 @@ static func coal(hud: Control, c: Vector2, rad: float, a := 1.0) -> void:
 	hud.draw_circle(c, rad * 0.45, Color(1.0, 0.86, 0.6, a))
 
 
-## The title: the name set high and to the side the heir is not on, so nothing is written across the figure, over the
-## northward view (the Ashgrave and its column of light are the picture). `lines`: the bloodline line, the build line.
-static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String, build: String) -> void:
-	var wide := s.x >= s.y * 1.5
-	var size := int(clampf(s.x * 0.085, 64.0, 132.0))
-	var name_w := f.get_string_size("ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	var x := s.x * 0.06 if wide else (s.x - name_w) * 0.5
-	var y := s.y * 0.2 if wide else s.y * 0.17
-	# A band of soot behind the name only, fading down: the view stays clear.
+## The game's name as a card: the title backdrop (ui_title_backdrop, art.gd: a bone paper strip with a red brush stroke
+## and a bonsai) `width` wide with its top at `top`, centred, and BONSAI BADMEN in ink with 44 in blood red on it, in the
+## brush face (brush.gd). Without the backdrop the words stand alone in bone with an ink edge. Returns the card's rect.
+static func name_card(hud: CanvasItem, s: Vector2, top: float, width: float, backdrop: Texture2D) -> Rect2:
+	var f := Brush.font()
+	var h := width * (backdrop.get_height() / float(backdrop.get_width()) if backdrop != null else 0.24)
+	var r := Rect2((s.x - width) * 0.5, top, width, h)
+	if backdrop != null:
+		hud.draw_texture_rect(backdrop, r, false)
+	var size := maxi(16, int(width * 0.072))
+	var w1 := f.get_string_size(NAME + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var w2 := f.get_string_size(NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	# Centred a little left of the middle, standing on the stroke: the bonsai keeps the right end.
+	var x := r.position.x + width * 0.45 - (w1 + w2) * 0.5
+	var y := r.position.y + h * 0.56
+	if backdrop != null:
+		hud.draw_string(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
+	else:
+		hud.draw_string_outline(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(4, size / 14), INK)
+		hud.draw_string(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, BONE)
+	hud.draw_string_outline(f, Vector2(x + w1, y), NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(3, size / 24), INK)
+	hud.draw_string(f, Vector2(x + w1, y), NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size, BLOOD)
+	return r
+
+
+## The title: the name card across the top over the northward view (the Ashgrave and its column of light are the
+## picture), the bloodline line under it. `stats`: the bloodline line; `build`: the build line.
+static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String, build: String, backdrop: Texture2D = null) -> void:
+	# A band of soot behind the card only, fading down: the view stays clear.
 	for i in 8:
 		hud.draw_rect(Rect2(0, i * s.y * 0.04, s.x, s.y * 0.04 + 1.0), Color(0.03, 0.03, 0.04, 0.5 * (1.0 - i / 8.0)))
-	hud.draw_string_outline(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0, 0, 0, 0.7))
-	hud.draw_string(f, Vector2(x, y), "ASHGRAVE", HORIZONTAL_ALIGNMENT_LEFT, -1, size, BONE)
-	var ry := y + size * 0.2
-	hud.draw_line(Vector2(x, ry), Vector2(x + name_w, ry), Color(RULE.r, RULE.g, RULE.b, 0.95), 2.0)
-	# The rule burns from its right end like a wick.
-	var burn := 0.75 + 0.25 * sin(clock * 5.0) * sin(clock * 1.7)
-	hud.draw_line(Vector2(x + name_w * 0.7, ry), Vector2(x + name_w, ry), Color(EMBER.r, EMBER.g, EMBER.b, 0.7 * burn), 2.0)
-	coal(hud, Vector2(x + name_w, ry), 5.0, burn)
+	var card := name_card(hud, s, s.y * 0.03, minf(s.x * 0.92, s.y * 1.7), backdrop)
 	var bf := body(f)
-	hud.draw_string_outline(bf, Vector2(x + 2.0, ry + 36.0), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0, 0, 0, 0.7))
-	hud.draw_string(bf, Vector2(x + 2.0, ry + 36.0), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(DIM.r, DIM.g, DIM.b, 0.95))
+	var sw := bf.get_string_size(stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+	var x := (s.x - sw) * 0.5
+	var ry := card.end.y + 22.0
+	# A plate of soot under the line, so it reads over a bright view too (the cel look's snow-pale ground).
+	hud.draw_rect(Rect2(x - 18.0, ry - 22.0, sw + 36.0, 42.0), Color(SOOT.r, SOOT.g, SOOT.b, 0.6))
+	# The rule under the bloodline line burns from its right end like a wick.
+	hud.draw_line(Vector2(x, ry + 12.0), Vector2(x + sw, ry + 12.0), Color(RULE.r, RULE.g, RULE.b, 0.95), 2.0)
+	var burn := 0.75 + 0.25 * sin(clock * 5.0) * sin(clock * 1.7)
+	hud.draw_line(Vector2(x + sw * 0.7, ry + 12.0), Vector2(x + sw, ry + 12.0), Color(EMBER.r, EMBER.g, EMBER.b, 0.7 * burn), 2.0)
+	coal(hud, Vector2(x + sw, ry + 12.0), 5.0, burn)
+	hud.draw_string_outline(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0, 0, 0, 0.7))
+	hud.draw_string(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(BONE.r, BONE.g, BONE.b, 0.95))
 	var go := "TAP TO BEGIN" if Look.touch() else "CLICK, OR PRESS ENTER"
 	var gw := f.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-	var gx := x if wide else (s.x - gw) * 0.5
+	var gx := (s.x - gw) * 0.5
 	var gy := s.y * 0.9
 	var a := 0.6 + 0.4 * sin(clock * 3.0)
 	hud.draw_string_outline(f, Vector2(gx, gy), go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0, 0, 0, 0.7 * a))

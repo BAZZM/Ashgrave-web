@@ -11,6 +11,8 @@ const OverworldInteract := preload("res://scripts/overworld_interact.gd")
 const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
+const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
 var theme := {"name": "Hearthvale", "special": "open"}
@@ -66,8 +68,12 @@ var duels: OverworldDuels
 var bots: Node
 const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel="]
 var travel: OverworldTravel
+## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
+var loot: OverworldLoot
 ## The scene's effects (footsteps and the like, from mover).
 var sfx: Sfx
+## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
+var jam: RefCounted
 
 
 func _ready() -> void:
@@ -212,6 +218,9 @@ func _ready() -> void:
 		_assettest_setup()
 	if _looktest != null:
 		_looktest_setup()
+	Cutscene.play_asked(self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
+	if Run.args_ask(["--jamsheed=now"]):
+		jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"forced", self)
 	if _bot != "":
 		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
 
@@ -421,6 +430,8 @@ func begin() -> void:
 	started = true
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
+	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
+		Cutscene.event("new_game")  # the prologue's waking, once, for a new save
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Hearthvale. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
@@ -466,12 +477,22 @@ func _process(delta: float) -> void:
 	mover._update_camera(delta)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
+	if jam != null and duel == null:
+		jam.tick(delta)
+		if jam.get("state") == "gone":
+			jam = null
+	if loot != null:
+		loot.tick(delta)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
+		if loot != null:
+			loot.clear()
 		_biome = b
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
+		if jam == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 
@@ -501,6 +522,13 @@ func interact() -> void:
 
 func pvp_answer(action: String, card := {}) -> void:
 	duels.pvp_answer(action, card)
+
+
+## Lay a kill's loot (loot.gd drops) on the ground around `at`.
+func lay_loot(at: Vector3, drops: Array) -> void:
+	if loot == null:
+		loot = OverworldLoot.new(self)
+	loot.drop(at, drops)
 
 
 func duel_done(won: bool, d: Duel) -> void:

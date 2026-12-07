@@ -45,6 +45,23 @@
     "bone": {"icon": "icon_bone", "rarity": "common"},
     "hide": {"icon": "icon_hide", "rarity": "common"},
     "cinder": {"icon": "icon_cinder", "rarity": "uncommon"},
-    "flask": {"icon": "icon_hearth_draught", "rarity": "common"}
+    "flask": {"icon": "icon_hearth_draught", "rarity": "common"},
+    "grave_dust": {"icon": "icon_grave_dust", "rarity": "common"},
+    "tally_page": {"icon": "icon_tally_page", "rarity": "common"},
+    "red_thread": {"icon": "icon_red_thread", "rarity": "common"},
+    "warden_bell": {"icon": "icon_warden_bell", "rarity": "uncommon"},
+    "wolf_fang": {"icon": "icon_wolf_fang", "rarity": "uncommon"},
+    "drowned_rosary": {"icon": "icon_drowned_rosary", "rarity": "uncommon"},
+    "bell_bronze": {"icon": "icon_bell_bronze", "rarity": "uncommon"},
+    "broken_blade": {"icon": "icon_broken_blade", "rarity": "uncommon"},
+    "choir_fork": {"icon": "icon_choir_fork", "rarity": "uncommon"},
+    "rook_feather": {"icon": "icon_rook_feather", "rarity": "uncommon"},
+    "ember_glass": {"icon": "icon_ember_glass", "rarity": "uncommon"},
+    "lung_pipe": {"icon": "icon_lung_pipe", "rarity": "uncommon"},
+    "cinder_vial": {"icon": "icon_cinder_vial", "rarity": "rare"},
+    "wolf_pelt": {"icon": "icon_wolf_pelt", "rarity": "rare"},
+    "crown_shard": {"icon": "icon_crown_shard", "rarity": "rare"},
+    "ember_glass_blade": {"icon": "icon_ember_glass_blade", "rarity": "rare"},
+    "ballad_breaker": {"icon": "icon_ballad_breaker", "rarity": "legendary"}
   }
 }
