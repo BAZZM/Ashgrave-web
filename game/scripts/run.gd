@@ -4,7 +4,7 @@ extends RefCounted
 const SAVE_PATH := "user://save.json"
 const FLOORS := 5
 
-const BUILD := 23
+const BUILD := 25
 
 ## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
 const BOONS := {
@@ -103,10 +103,21 @@ static func quality_choice() -> String:
 	return quality_override if quality_override != "" else quality_saved()
 
 
+## A phone or tablet (the same test as Look.handheld(), which run.gd cannot name: Look depends on Run).
+static func _handheld() -> bool:
+	if not DisplayServer.is_touchscreen_available():
+		return false
+	if not OS.has_feature("web"):
+		return true
+	var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
+	return (v is int or v is float) and int(v) == 1
+
+
 ## The level in the save (ignores the session override).
 static func quality_saved() -> String:
 	ensure_loaded()
-	var q := str(data.settings.get("quality", Quality.DEFAULT))
+	# A phone or tablet starts in safe (3 Dec: the phone is the lower-quality mode); the player can still pick Full.
+	var q := str(data.settings.get("quality", "safe" if _handheld() else Quality.DEFAULT))
 	# A level this build does not know (a later build's) is read as the nearest safe choice, and left stored untouched.
 	return q if Quality.valid(q) else "safe"
 

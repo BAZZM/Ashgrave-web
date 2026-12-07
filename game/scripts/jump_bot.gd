@@ -240,8 +240,8 @@ func _find_shore() -> Dictionary:
 					continue
 				if not _map_ok(o, dir, 30.0):
 					continue
-				if _clear(o, dir, 30.0):
-					return {"o": o, "d": dir}
+				# Judged only once the land there is built: what is already built depends on where earlier steps left
+				# the hero, which made the search change from run to run.
 				tries += 1
 				if tries > 30:
 					return {}

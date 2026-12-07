@@ -23,7 +23,7 @@ function heap(){try{if(mem){return mem.buffer.byteLength;}}catch(e){}return -1;}
 // In safe quality the cap is lower (SAFE_DPR_CAP). It is read here, before the engine starts, from ?quality= or from the
 // small key 'ashgrave_quality' that the game writes whenever the level changes, so it applies from the first frame; a change
 // of level made in the game takes effect at the next launch.
-var DPR_CAP=2,SAFE_DPR_CAP=1.5,dpd=null;try{var ql=new URLSearchParams(location.search).get('quality')||(ls&&ls.getItem('ashgrave_quality'))||'';if(ql==='safe'){DPR_CAP=SAFE_DPR_CAP;}}catch(e){}
+var DPR_CAP=2,SAFE_DPR_CAP=1.5,dpd=null;try{var ql=new URLSearchParams(location.search).get('quality')||(ls&&ls.getItem('ashgrave_quality'))||'';if(ql==='safe'||(!ql&&matchMedia('(pointer:coarse)').matches)){DPR_CAP=SAFE_DPR_CAP;}}catch(e){}
 try{dpd=Object.getOwnPropertyDescriptor(window,'devicePixelRatio')||Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window),'devicePixelRatio');
 if(dpd&&dpd.get){Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return Math.min(dpd.get.call(window)||1,DPR_CAP);}});}}catch(e){}
 function rdpr(){try{return dpd&&dpd.get?dpd.get.call(window):(window.devicePixelRatio||1);}catch(e){return 1;}}
@@ -180,7 +180,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_f7d9fe75c5.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_ec1035a139.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -193,12 +193,12 @@ body {
 </script>
 <style>
 #rotate{display:none;position:fixed;inset:0;z-index:10;background:#000;color:#eec;font:600 20px sans-serif;align-items:center;justify-content:center;text-align:center;padding:24px}
-@media (orientation:portrait){#rotate{display:flex}}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
 html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#000}
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5484432,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5509518,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -252,6 +252,25 @@ const engine = new Engine(GODOT_CONFIG);
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
+	// The engine needs WebAssembly SIMD (Safari 16.4 / iOS 16.4 or newer); say so plainly instead of a compile error.
+	try {
+		if (!WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))) {
+			missing.push('WebAssembly SIMD: update to iOS 16.4 / Safari 16.4 or newer, or a current Chrome or Firefox');
+		}
+	} catch (e) { /* no WebAssembly at all: getMissingFeatures already lists it */ }
+	// A phone can drop the graphics context while the tab is in the background. Instead of the engine's
+	// "WebGL context lost" alert, reload once the page is visible again (the game saves every few seconds).
+	(function () {
+		const nativeAlert = window.alert.bind(window);
+		window.alert = function (msg) {
+			if (String(msg).indexOf('WebGL context lost') === -1) { nativeAlert(msg); return; }
+			let last = 0;
+			try { last = Number(sessionStorage.getItem('ag_ctx_reload') || 0); } catch (e) { /* ignore */ }
+			if (Date.now() - last < 60000) { nativeAlert(msg); return; } // a second loss within a minute: no reload loop
+			const go = function () { try { sessionStorage.setItem('ag_ctx_reload', String(Date.now())); } catch (e) { /* ignore */ } location.reload(); };
+			if (document.visibilityState === 'visible') { go(); } else { document.addEventListener('visibilitychange', function v() { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', v); go(); } }); }
+		};
+	}());
 
 	if (missing.length !== 0) {
 		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {

@@ -1264,6 +1264,18 @@ scenario('pin-figures', 'the fallback look\'s character builder (?look=classic):
   return { ok: ok && clean, notes };
 });
 
+// The land's and the tower's HUD (world_hud.gd, lane N2): every screen drawn on a stand-in world, as a hash of its pixels,
+// and what taps, keys and the thumb stick do on each, in the default look (hud.json) and in the fallback (hud-classic.json).
+scenario('pin-hud', 'the land and tower HUD (world_hud.gd) on a stand-in world: every screen\'s pixels at two sizes, and what taps, keys and the stick do, match tools/pins/hud*.json in both looks', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [name, look] of [['hud', null], ['hud-classic', 'classic']]) {
+    const { got, clean } = await pinRun(ctx, ['--pin=hud'], 240, notes, look);
+    ok = pinCheck(name, got.hud, notes) && clean && ok;
+  }
+  return { ok, notes };
+});
+
 const PIN_SCENES = ['g3-hearthvale', 'g3-greywood', 'tower-hall'];
 scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (Cinderlight, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
   const notes = [];

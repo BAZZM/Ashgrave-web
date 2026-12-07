@@ -1,0 +1,78 @@
+extends RefCounted
+
+## Skills and perks on the HUD (world_hud.gd, screens "skills" and "perks"): every skill's level and progress, and the
+## perk trees (one point per four combat levels and per weapon mastery level).
+
+const Look := preload("res://scripts/look.gd")
+const GOLD := Color(1.0, 0.84, 0.55)
+
+var h: WorldHud
+
+
+func _init(hud: WorldHud) -> void:
+	h = hud
+
+
+## The PERKS button on the skills screen.
+func perk_button() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.position.x + 190, p.position.y + 18, 230, 56)
+
+
+func _perk_rect(i: int) -> Rect2:
+	var p := h._panel()
+	var w := (p.size.x - 60.0) / 3.0 - 12.0
+	return Rect2(p.position.x + 24 + (i / 3) * (w + 18.0), p.position.y + 150 + (i % 3) * 150.0, w, 132)
+
+
+func press_perks(pos: Vector2) -> void:
+	var ids: Array = Craft.PERKS.keys()
+	for i in ids.size():
+		if _perk_rect(i).has_point(pos):
+			h._say(Run.buy_perk(ids[i]))
+			return
+	h._close()
+
+
+func draw_skills(s: Vector2) -> void:
+	var p := h._shade(s)
+	h._text("SKILLS", p.position + Vector2(28, 60), 38, GOLD, false)
+	h._box(perk_button(), Run.perk_points() > 0)
+	h._text("PERKS (%d to spend)" % Run.perk_points(), perk_button().get_center() + Vector2(0, 7), 18, Color.WHITE)
+	h._text(Look.tap("Combat %d     Total level %d     Tap to close") % [Run.combat_level(), Run.total_level()], Vector2(p.end.x - 300, p.position.y + 54), 20, Color(1, 1, 1, 0.75))
+	var ids: Array = Craft.SKILLS.keys()
+	var w := (p.size.x - 60.0) / 5.0 - 10.0
+	for i in ids.size():
+		var id: String = ids[i]
+		var r := Rect2(p.position.x + 24 + (i % 5) * (w + 12.0), p.position.y + 96 + (i / 5) * 178.0, w, 164)
+		var lvl := Run.skill(id)
+		h._box(r, lvl > 1)
+		h._text(Craft.SKILLS[id].name, Vector2(r.get_center().x, r.position.y + 34), 22, GOLD, true, r.size.x - 16)
+		h._text(Craft.SKILLS[id].group, Vector2(r.get_center().x, r.position.y + 56), 13, Color(1, 1, 1, 0.5))
+		h._text(str(lvl), Vector2(r.get_center().x, r.position.y + 112), 52, Color.WHITE)
+		var lo := Craft.xp_for(lvl)
+		var hi := Craft.xp_for(lvl + 1)
+		var frac := clampf(float(Run.skill_xp(id) - lo) / float(hi - lo), 0.0, 1.0)
+		var bar := Rect2(r.position.x + 14, r.end.y - 30, r.size.x - 28, 8)
+		h.draw_rect(bar, Color(0, 0, 0, 0.6))
+		h.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color(0.5, 0.9, 0.5))
+		h._text("%d XP to next" % (hi - Run.skill_xp(id)), Vector2(r.get_center().x, r.end.y - 6), 12, Color(1, 1, 1, 0.6))
+
+
+func draw_perks(s: Vector2) -> void:
+	var p := h._shade(s)
+	h._text("PERKS", p.position + Vector2(28, 60), 38, GOLD, false)
+	h._text("%d to spend.  One point per four combat levels, and one per weapon mastery level." % Run.perk_points(), Vector2(p.get_center().x + 80, p.position.y + 54), 17, Color(1, 1, 1, 0.75), true, p.size.x - 320)
+	var ids: Array = Craft.PERKS.keys()
+	for i in ids.size():
+		var info: Dictionary = Craft.PERKS[ids[i]]
+		var r := _perk_rect(i)
+		if i % 3 == 0:
+			h._text(info.tree.to_upper(), Vector2(r.get_center().x, r.position.y - 16), 20, GOLD)
+		var have := Run.perk(ids[i])
+		var open_now: bool = info.needs == "" or Run.perk(info.needs)
+		h._box(r, have)
+		h._text(info.name, Vector2(r.get_center().x, r.position.y + 40), 24, GOLD if have else Color(1, 1, 1, 0.9 if open_now else 0.4))
+		h._text(info.desc, Vector2(r.get_center().x, r.position.y + 74), 17, Color(1, 1, 1, 0.8 if open_now else 0.35), true, r.size.x - 20)
+		h._text("LEARNED" if have else (Look.tap("TAP TO LEARN") if open_now else "LOCKED"), Vector2(r.get_center().x, r.position.y + 110), 15, Color(0.5, 1.0, 0.6) if have else Color(1, 1, 1, 0.6))
+	h._text(h._note if h._note_age < 2.5 else Look.tap("Tap outside a perk to close"), Vector2(p.get_center().x, p.end.y - 18), 17, Color(1, 1, 1, 0.85))
