@@ -12,6 +12,7 @@ const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 const Cutscene := preload("res://scripts/cutscene.gd")
+const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
 var theme := {"name": "Hearthvale", "special": "open"}
@@ -67,6 +68,8 @@ var duels: OverworldDuels
 var bots: Node
 const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel="]
 var travel: OverworldTravel
+## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
+var loot: OverworldLoot
 ## The scene's effects (footsteps and the like, from mover).
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
@@ -478,8 +481,12 @@ func _process(delta: float) -> void:
 		jam.tick(delta)
 		if jam.get("state") == "gone":
 			jam = null
+	if loot != null:
+		loot.tick(delta)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
+		if loot != null:
+			loot.clear()
 		_biome = b
 		theme.name = place_name()
 		hud.announce(theme.name)
@@ -515,6 +522,13 @@ func interact() -> void:
 
 func pvp_answer(action: String, card := {}) -> void:
 	duels.pvp_answer(action, card)
+
+
+## Lay a kill's loot (loot.gd drops) on the ground around `at`.
+func lay_loot(at: Vector3, drops: Array) -> void:
+	if loot == null:
+		loot = OverworldLoot.new(self)
+	loot.drop(at, drops)
 
 
 func duel_done(won: bool, d: Duel) -> void:

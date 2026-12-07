@@ -1600,6 +1600,18 @@ scenario('duel-touch', 'taps during a duel next to a quest NPC change no quest s
   },
 }));
 
+// Drop tables and ground loot (game/scripts/loot.gd, overworld_loot.gd; docs/CONTENT_DATA.md "Loot"): seeded rolls repeat,
+// the brief's chances hold, boss and Jamsheed tables; then real land fights whose drops lie on the ground in their
+// table's rarity, are picked up by walking onto them, and survive a save and a load.
+scenario('loot', 'kills drop from their tables onto the ground in the right rarity; walking over picks them up into the bag and the save', (ctx) => solo(ctx, {
+  args: ['--autoplay=gather', '--questbot=loot', '--loot-seed=7'], finish: /^LOOTBOT (DONE|FAILED)/, seconds: 600,
+  verify: (lines) => {
+    const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
+    if (bad.length) return bad.slice(0, 3).join(' | ');
+    return lines.some((l) => /^LOOTBOT DONE/.test(l)) ? null : 'the loot bot did not finish';
+  },
+}));
+
 // Loads saves from other builds (hand-made then exported from Build 13: tools/fixtures/old-*.json; and played ones
 // from the act1-reload run: played-*.json) and checks that each quest is at the same step with the same text, that
 // the open old quests can be finished by walking, talking and fighting as a player does (with gold and items paid),

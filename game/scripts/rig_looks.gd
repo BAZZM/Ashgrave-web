@@ -4,6 +4,7 @@ extends RefCounted
 ## fighter_visual.gd, so the classic look never loads this.
 
 const Look := preload("res://scripts/look.gd")
+const Loot := preload("res://scripts/loot.gd")
 const SHIELD_OF_KIND := {"heater": "heater", "buckler": "buckler", "tower": "tower_shield"}
 
 
@@ -98,8 +99,9 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		var len_: float = (over.blade as Array)[0]
 		family = "greatsword" if len_ > 1.3 else ("twin" if len_ < 0.95 else "longsword")
 		wid = {"longsword": "iron_longsword", "twin": "twin_fangs", "greatsword": "pyre_greatsword"}[family]
-	var blade_: String = (hero.weapons as Dictionary).get(wid, "Longsword")
-	parts.append(["%s%d" % [blade_, lvl], "weapon"])
+	var blade_: Variant = (hero.weapons as Dictionary).get(wid, "Longsword")
+	# A list is one piece at every level (["Maul"]), a name a stem with a piece per level ("Brand" is Brand0..Brand2).
+	parts.append([str(blade_[0]) if blade_ is Array else "%s%d" % [blade_, lvl], "weapon"])
 	if family == "twin":
 		parts.append(hero.back_blade)  # the pair's second blade rides on the back: the left hand holds the shield
 	var sid: String = eq.get("shield", "")
@@ -140,4 +142,9 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 	out.weapon_fire_k = 0.9 + 0.35 * lvl
 	if wid != "" and Items.WEAPONS.has(wid) and String(Items.WEAPONS[wid].element) not in ["", "ember"]:
 		out.weapon_fire = Items.ELEMENT_COLORS.get(String(Items.WEAPONS[wid].element), Look.EMBER)
+	# The cel look colours a weapon by its rarity (loot.json "weapons", Mats.CINDER_CEL's rar_* uniforms).
+	if Look.cel() and wid != "":
+		out.weapon_rar = Loot.weapon_look(wid)
+		if int(out.weapon_rar.get("rar", 0)) >= 3:
+			out.weapon_fire = out.weapon_rar.glow
 	return out

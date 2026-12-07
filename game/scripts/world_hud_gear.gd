@@ -32,7 +32,8 @@ func _items() -> Array:
 		return ["flask"]
 	var out: Array = []
 	for id in Items.for_slot(h.tab):
-		if h.screen == "shop" or Run.data.inventory.has(id):
+		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock.
+		if Run.data.inventory.has(id) or (h.screen == "shop" and not Items.info(id).get("loot", false)):
 			out.append(id)
 	return out
 
