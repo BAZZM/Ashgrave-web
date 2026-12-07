@@ -232,11 +232,7 @@ static func _attach(host: Node, c: Node) -> void:
 static func _font() -> Font:
 	if _font_cache != null:
 		return _font_cache
-	var src: Font = null
-	for m in (LookUi as GDScript).get_script_method_list():
-		if m.name == "brush_font":
-			src = (LookUi as GDScript).call("brush_font")
-			break
+	var src: Font = (load("res://scripts/brush.gd") as GDScript).call("font")
 	if src == null:
 		src = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
 	_font_cache = src
