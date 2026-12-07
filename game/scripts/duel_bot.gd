@@ -206,12 +206,12 @@ func _read_shot() -> void:
 	var w := d._shot_when
 	if "--calm" in OS.get_cmdline_user_args():
 		Run.data["calm"] = true
-	if d.e_state == Duel.EState.WINDUP and d.cur_attack.dir != AttackDef.Dir.THRUST and not d.cur_attack.feint:
+	if d.e_state == Duel.EState.WINDUP and (d.cur_attack.dir != AttackDef.Dir.THRUST or d.shot() != "") and not d.cur_attack.feint:
 		if w == "tell" and d.e_timer <= d.window() * 0.92:
 			_freeze_for_shot(w)
 		elif w != "tell" and d.e_timer <= d.window() and d.p_state == Duel.PState.READY:
 			d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
-			d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][d.cur_attack.dir] * 100.0)
+			d.input_swipe((Vector2(0, -1) if d.shot() != "" else [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][d.cur_attack.dir]) * 100.0)
 			if w == "panel" and d.panel != null and d.panel.on:
 				d.panel._token += 1  # keep it up
 				_freeze_for_shot(w)
