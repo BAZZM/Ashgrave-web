@@ -54,6 +54,8 @@ func duel_done(won: bool, d: Duel) -> void:
 		_pvp_done(won, d)
 		return
 	for rec in d.slain:
+		if not (rec.get("loot", []) as Array).is_empty() and is_instance_valid(rec.node):
+			ow.lay_loot((rec.node as Node3D).global_position, rec.loot)
 		for e in _duel_ents:
 			if e.node == rec.node:
 				for k in ow._chunks:
@@ -88,6 +90,8 @@ func duel_done(won: bool, d: Duel) -> void:
 	Run.save()
 	if ow._bot == "tour" and not won:
 		print("TOUR hero fell in the land")
+	if ow.jam != null:
+		ow.jam.duel_done(won, d)
 
 
 ## The duel's stand point is not checked against the land; make sure the hero is not left in it.

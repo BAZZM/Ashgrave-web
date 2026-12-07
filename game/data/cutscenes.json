@@ -1,0 +1,158 @@
+{
+  "$float": ["seconds", "from", "to"],
+  "sequences": {
+    "wake": {
+      "title": "The Barrow",
+      "shots": [
+        {"image": "cut_wake_1", "seconds": 8.0, "drift": {"from": [0.5, 0.62, 1.16], "to": [0.5, 0.38, 1.02]}, "sound": "slam",
+         "lines": [
+           {"say": "Ash falls on the barrow by the hearth. It has fallen for two hundred years."},
+           {"say": "Then a hand comes up through the dirt, lit at the wrist like a coal."}
+         ]},
+        {"image": "cut_wake_2", "seconds": 8.0, "drift": {"from": [0.42, 0.5, 1.02], "to": [0.55, 0.45, 1.14]}, "sound": "bell",
+         "lines": [
+           {"who": "Old Hobb", "say": "Thirty-one. Tha's late. Kettle's been on since the last un."},
+           {"who": "Old Hobb", "say": "Up tha gets, love. Elder's waiting on thee, and he'll look at thee like a debt."}
+         ]}
+      ]
+    },
+    "oath": {
+      "title": "The Oath",
+      "shots": [
+        {"image": "cut_cinderfall", "seconds": 8.0, "drift": {"from": [0.3, 0.5, 1.12], "to": [0.7, 0.5, 1.12]}, "sound": "slam",
+         "lines": [
+           {"say": "Two hundred years back, the king dug for deeper ore, and the seam woke."},
+           {"say": "Fire up the shafts and down from the sky, a year of it. The Cinderfall."}
+         ]},
+        {"image": "cut_oath", "seconds": 9.0, "drift": {"from": [0.2, 0.4, 1.18], "to": [0.62, 0.55, 1.04]}, "sound": "bell",
+         "lines": [
+           {"say": "A crowned lad went up the tower to tend it. His brother carried one coal down the hill."},
+           {"say": "WHILE ONE OF US TENDS THE FIRE, NONE OF US NEED BURN."},
+           {"say": "Under it, scratched later: A lie."}
+         ]}
+      ]
+    },
+    "jamsheed": {
+      "title": "The Unlit Road",
+      "sting": "boss_intro",
+      "shots": [
+        {"image": "cut_jamsheed_1", "seconds": 5.5, "drift": {"from": [0.5, 0.7, 1.04], "to": [0.5, 0.35, 1.2]}, "sound": "leap",
+         "lines": [
+           {"say": "The ash wolves scatter. Summat's up the pine."},
+           {"who": "Jamsheed", "say": "Look up, lit one!"}
+         ]},
+        {"image": "cut_jamsheed_2", "seconds": 4.5, "drift": {"from": [0.5, 0.35, 1.0], "to": [0.5, 0.62, 1.16]}, "sound": "whoosh",
+         "lines": [
+           {"who": "Jamsheed", "say": "EY UP. Thirty of thy blood I've folded like a chip paper. Tha's thirty-one? Reet."}
+         ]},
+        {"image": "cut_jamsheed_3", "seconds": 7.0, "drift": {"from": [0.5, 0.5, 1.22], "to": [0.5, 0.5, 1.02]}, "sound": "slam",
+         "lines": [
+           {"who": "Jamsheed", "say": "I am the Unlit Road. Breaker of Ballads. Last page of every hero's song."},
+           {"who": "Jamsheed", "say": "And tha's stood on me shadow, dickhead."}
+         ]}
+      ]
+    },
+    "widow": {
+      "title": "The Widow of the Tower",
+      "shots": [
+        {"image": "cut_widow", "seconds": 11.0, "drift": {"from": [0.5, 0.55, 1.02], "to": [0.52, 0.3, 1.2]}, "sound": "bell",
+         "lines": [
+           {"who": "The Widow", "say": "Kneel, heir. Not to me. To the hole I dug beneath thy feet."},
+           {"who": "The Widow", "say": "My husband wanted deeper ore. I wanted him to have it. Between us we set the sky on fire."},
+           {"who": "The Widow", "say": "The oath? I wrote it. Every bloody word. A good lie wants good grammar."}
+         ]}
+      ]
+    },
+    "pyre_court": {
+      "title": "The Pyre Court",
+      "shots": [
+        {"image": "cut_pyre_court", "seconds": 8.5, "drift": {"from": [0.35, 0.5, 1.15], "to": [0.62, 0.42, 1.04]}, "sound": "door",
+         "lines": [
+           {"say": "The top of the stair. The pyre that has never once gone out."},
+           {"who": "The Hollow Regent", "say": "Brother? ...No. Another one. Always another bloody one."}
+         ]}
+      ]
+    },
+    "raid": {
+      "title": "The Ashborn Raid",
+      "shots": [
+        {"image": "cut_raid", "seconds": 8.5, "drift": {"from": [0.3, 0.5, 1.14], "to": [0.6, 0.45, 1.04]}, "sound": "slam",
+         "lines": [
+           {"say": "Night. The Ashborn come over Hearthvale's fence for the coal."},
+           {"who": "Big Gaz Cindermouth", "say": "Howay, lit one! Your little hearth's been keepin' warm what's ours. We're havin' it."}
+         ]}
+      ]
+    },
+    "rite": {
+      "title": "The Choir's Rite",
+      "shots": [
+        {"image": "cut_rite", "seconds": 8.5, "drift": {"from": [0.5, 0.4, 1.04], "to": [0.45, 0.58, 1.18]}, "sound": "spell_hush",
+         "lines": [
+           {"who": "Tyler, the Hush-Boy", "say": "He says the king's only sleepin', yeah? And the story's got no endin'. He says you're the full stop."},
+           {"who": "The Choir", "say": "Hush. Hush. The last verse wakes."}
+         ]},
+        {"image": "cut_king", "seconds": 8.0, "drift": {"from": [0.5, 0.65, 1.2], "to": [0.5, 0.4, 1.02]}, "sound": "slam",
+         "lines": [
+           {"who": "The Unburied King", "say": "WHO WAKES THE KING OF ASH?"},
+           {"who": "The Unburied King", "say": "...Is this it? Is this my kingdom? A shed and some sheep?"}
+         ]}
+      ]
+    },
+    "end_finish": {
+      "title": "Ending: Finish Him",
+      "shots": [
+        {"image": "cut_end_finish", "seconds": 10.0, "drift": {"from": [0.3, 0.45, 1.16], "to": [0.62, 0.55, 1.02]}, "sound": "finish",
+         "lines": [
+           {"say": "Behind thee the armour stands back up. Truly hollow now. The pyre still burns."},
+           {"who": "Elder Maren", "say": "Tha reached the top, and it still burns."}
+         ]}
+      ]
+    },
+    "end_spare": {
+      "title": "Ending: Spare Him",
+      "shots": [
+        {"image": "cut_end_spare", "seconds": 10.0, "drift": {"from": [0.5, 0.5, 1.2], "to": [0.5, 0.48, 1.02]}, "sound": "bell",
+         "lines": [
+           {"say": "Ansel sleeps at last. The pyre goes dark, and the door stays open."},
+           {"say": "For the first time in two hundred years, none of the blood is owed to it."}
+         ]}
+      ]
+    },
+    "end_throne": {
+      "title": "Ending: Take the Throne",
+      "shots": [
+        {"image": "cut_end_throne", "seconds": 10.0, "drift": {"from": [0.5, 0.4, 1.02], "to": [0.66, 0.7, 1.22]}, "sound": "spell_fire",
+         "lines": [
+           {"say": "The crown sits warm. The fire leans toward thee, like it leaned toward him."},
+           {"say": "Far below, at the gate, summat small looks up. Long may tha burn."}
+         ]}
+      ]
+    }
+  },
+  "hooks": {
+    "new_game": "wake",
+    "step:oath:1": "oath",
+    "before:Jamsheed": "jamsheed",
+    "before:The Hollow Regent": "pyre_court",
+    "beat:Keeper of the Grave Gate": "widow",
+    "ending:finish": "end_finish",
+    "ending:spare": "end_spare",
+    "ending:throne": "end_throne"
+  },
+  "cards": {
+    "card": "ui_boss_card",
+    "seconds": 2.4,
+    "sound": "slam",
+    "bosses": {
+      "The Cinder Warden": {"id": "cinder_warden", "portrait": "portrait_cinder_warden", "name": "THE CINDER WARDEN", "title": "First of the Stair, Keeper of the Ash Gate"},
+      "Ashbound Duelist": {"id": "duelist", "portrait": "portrait_duelist", "name": "ASHBOUND DUELIST", "title": "First of the Blood, Never Once Touched"},
+      "Gravemaul": {"id": "gravemaul", "portrait": "portrait_gravemaul", "name": "GRAVEMAUL", "title": "Made of the Broken, Weight of the Thirty"},
+      "Keeper of the Grave Gate": {"id": "widow", "portrait": "portrait_widow", "name": "KEEPER OF THE GRAVE GATE", "title": "Veiled Queen of the Rookery, None Have Passed"},
+      "The Hollow Regent": {"id": "regent", "portrait": "portrait_regent", "name": "THE HOLLOW REGENT", "title": "King of Ash, Lord of Nothing, Keeper of the Pyre"},
+      "The Usurper King": {"id": "usurper", "portrait": "portrait_usurper", "name": "THE USURPER KING", "title": "Thy Own Face, Thy Own Crown, Long May It Burn"},
+      "The Drowned Abbess": {"id": "abbess", "portrait": "portrait_abbess", "name": "THE DROWNED ABBESS", "title": "Bell of the Mire, Mother of the Drowned"},
+      "The Unburied King": {"id": "unburied_king", "portrait": "portrait_unburied_king", "name": "THE UNBURIED KING", "title": "Father of Ash, Digger of the Deep, Always Deeper"},
+      "Jamsheed": {"id": "jamsheed", "portrait": "portrait_jamsheed", "name": "JAMSHEED", "title": "The RPG Slayer, Breaker of Ballads, the Unlit Road"}
+    }
+  }
+}

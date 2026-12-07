@@ -75,6 +75,12 @@ var _spine_off := Quaternion.IDENTITY
 var _hunch := 0.0
 var _arm := 1.0
 var _arm_bones: Array[int] = []
+## A figure's own build (rig.json "shape"): [bone index, scale] set on top of every clip, so a foe's arms, legs and
+## trunk can be longer, thicker or thinner than the KayKit body's. Empty for the heir and the people of the vale.
+var _shape: Array = []
+## On a reshaped figure, the gear hung on its bones: [node, its place on the attachment, bone index]. A bone scaled
+## unevenly (a long thin arm) shears what hangs below it as the joints turn; _unshear() keeps these pieces rigid.
+var _hung: Array = []
 var _clash := 1.4
 var _idle: StringName = Clips.IDLE
 var _chest_off := Quaternion.IDENTITY  # the chest yaw last added on top of the clip (undone before the next advance)
@@ -132,12 +138,14 @@ static func cinder_material() -> ShaderMaterial:
 	if _cinder_mat == null:
 		loads += 2
 		_cinder_mat = Mats.fresh_shaded("cinder", {"atlas": load(DIR + "atlas.png"), "flash": Color.BLACK, "tell": Color.BLACK})
+		if Mats.cel():
+			_cinder_mat.next_pass = Looks.hull()  # the ink contour (docs/ART_BIBLE_CEL.md); every copy carries it
 	return _cinder_mat
 
 
 ## The tiling grain (0.33 MB with its mipmaps): loaded at Full quality only and dropped again at Safe.
 static func _detail_tex() -> Texture2D:
-	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args():
+	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args() or Mats.cel():
 		_detail = null
 	elif _detail == null and ResourceLoader.exists(DETAIL):
 		loads += 1
@@ -336,6 +344,8 @@ func _build_cinder() -> void:
 			"cloak":
 				_cloak_mat = Mats.copy(cinder_material()) as ShaderMaterial
 				_cloak_mat.set_shader_parameter("sway", 1.0)
+				if Mats.cel():
+					_cloak_mat.next_pass = Looks.hull(1.0)
 				mats.append(_cloak_mat)
 				mi2.material_override = _cloak_mat
 				mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -358,10 +368,20 @@ func _build_cinder() -> void:
 		m.set_shader_parameter("fire", look.fire)
 		m.set_shader_parameter("fire_k", look.fire_k)
 		m.set_shader_parameter("sil", sil)
+		if look.has("rim"):
+			m.set_shader_parameter("rim_c", look.rim)
 	_apply_grain()
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:
 		_weapon_mat.set_shader_parameter("fire", look.weapon_fire)
+	var wr: Dictionary = look.get("weapon_rar", {})
+	if not wr.is_empty():
+		_weapon_mat.set_shader_parameter("rar", float(wr.rar))
+		_weapon_mat.set_shader_parameter("rar_a", wr.a)
+		_weapon_mat.set_shader_parameter("rar_b", wr.b)
+		_weapon_mat.set_shader_parameter("rar_c", wr.c)
+		_weapon_mat.set_shader_parameter("rar_glow", wr.glow)
+		_weapon_mat.set_shader_parameter("rar_span", wr.span)
 	if _focus_mat != null:
 		_focus_mat.set_shader_parameter("fire", look.get("focus_fire", look.fire))
 		_focus_mat.set_shader_parameter("fire_k", 1.6)
@@ -371,7 +391,62 @@ func _build_cinder() -> void:
 	_clash = float(look.clash)
 	_idle = Clips.IDLE
 	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
+	if String(look.get("dress", "")) != "":
+		# A figure whose own gear is built in code (rig.json `dress`: game/scripts/<dress>_look.gd), hung on this body's bones
+		# in its body material, so it takes the same shading, colours, flash and ink contour as the rest of it.
+		(load("res://scripts/%s_look.gd" % look.dress) as GDScript).call(&"dress", self, _sk, _body_mat)
+	_shape_from(look.get("shape", {}))
+	_hung.clear()
+	if not _shape.is_empty():
+		for att in atts.values():
+			var b := _sk.find_bone((att as BoneAttachment3D).bone_name)
+			for c in (att as Node3D).get_children():
+				_hung.append([c, (c as Node3D).transform, b])
 	_start_player()
+
+
+## The bone scales of rig.json's "shape" (docs/CONTENT_DATA.md): a bone named without its side (`upperleg`) is both
+## sides. A scale is one number or [x, y, z] in the bone's own frame (y runs along the bone). A child bone inherits it,
+## so `upperleg` [1, 1.3, 1] makes the whole leg longer. The figure is then raised by what longer legs add (or lowered
+## by what shorter ones take), measured in the rest pose, so its feet stay on the ground.
+func _shape_from(shape: Dictionary) -> void:
+	_shape.clear()
+	_rig.position.y = 0.0
+	if shape.is_empty():
+		return
+	for name_ in shape:
+		var v: Variant = shape[name_]
+		var sc := Vector3(v[0], v[1], v[2]) if v is Array else Vector3.ONE * float(v)
+		for side in ["", ".l", ".r"]:
+			var b := _sk.find_bone(String(name_) + side)
+			if b >= 0 and (side != "" or _sk.find_bone(String(name_) + ".l") < 0):
+				_shape.append([b, sc])
+	var toe := _sk.find_bone("toes.l")
+	if toe < 0:
+		return
+	_sk.reset_bone_poses()
+	var y0 := _sk.get_bone_global_pose(toe).origin.y
+	for s in _shape:
+		_sk.set_bone_pose_scale(s[0], s[1])
+	var y1 := _sk.get_bone_global_pose(toe).origin.y
+	_sk.reset_bone_poses()
+	_rig.position.y = (y0 - y1) * _rig.scale.y
+
+
+## Gear on a reshaped figure stays rigid: each hung piece is given the part of its bone's frame that is not a rotation
+## and one even scale (the shear that uneven bone and body scales make as the joints turn) taken off again. The figure's
+## own scale (bulk, tall) is counted in, so in the world the piece only turns and moves with the bone.
+func _unshear() -> void:
+	if _hung.is_empty():
+		return
+	for h in _hung:
+		var n: Node3D = h[0]
+		if not is_instance_valid(n):
+			continue
+		var m: Basis = _rig.basis * _sk.get_bone_global_pose(h[2]).basis
+		var k := pow(absf(m.determinant()), 1.0 / 3.0)
+		var fix := m.inverse() * m.orthonormalized().scaled(Vector3.ONE * k)
+		n.transform = Transform3D(fix, Vector3.ZERO) * (h[1] as Transform3D)
 
 
 ## The grain and the relief finish on this figure's materials, by the quality in force: when it is built, and again from
@@ -599,6 +674,7 @@ func tick(dt: float) -> void:
 		_next()
 	_locomotion()
 	_offsets(dt)
+	_unshear()
 	_update_trail(dt)
 
 
@@ -624,6 +700,9 @@ func _offsets(dt: float) -> void:
 	if _arm != 1.0:
 		for b in _arm_bones:
 			_sk.set_bone_pose_scale(b, Vector3.ONE * _arm)
+	for s in _shape:
+		var b: int = s[0]
+		_sk.set_bone_pose_scale(b, s[1] * (_arm if b in _arm_bones else 1.0) * (_head_scale if b == _head_bone else 1.0))
 
 
 ## Take the last chest yaw off again, so a clip without a chest track (stripped as constant on import)
@@ -782,8 +861,9 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_glow_tell(Color.BLACK, 0.1)
 			_one_shot(Clips.PICKUP, 0.0, Clips.KEY[&"broken"], Clips.AT[&"broken"], Clips.BLEND, true)
 		&"dodge":
-			var clip := Clips.DODGE_R if dir > 0 else Clips.DODGE_L
-			var sp2: float = 0.4 / Clips.DODGE_TIME
+			# dir: -1 left, 1 right (the duel's side steps), 2 forward (the overworld dash), -2 back.
+			var clip := Clips.DODGE_F if dir == 2 else (Clips.DODGE_B if dir == -2 else (Clips.DODGE_R if dir > 0 else Clips.DODGE_L))
+			var sp2: float = 0.4 / (Clips.DODGE_TIME if absi(dir) < 2 else maxf(duration, 0.1))
 			_yaw(0.0, 0.1)
 			_run([_seg_of(clip, 0.0, 0.4, sp2, Clips.BLEND_FAST), _loop_of(_idle, 1.0, 0.15)])
 			_key = {"clip": clip, "t": Clips.AT[&"dodge"] * sp2, "at": Clips.AT[&"dodge"], "yaw": 0.0}
@@ -791,15 +871,59 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_glow_tell(Color.BLACK, 0.1)
 			_one_shot(Clips.DEATH, 0.0, Clips.KEY[&"death"], Clips.AT[&"death"], Clips.BLEND, true)
 		&"jump":
-			# Held until "land" (overworld_hero.gd).
+			# The take-off, then the air loop until "land" (overworld_hero.gd).
 			_yaw(0.0, 0.1)
-			var pose := _hold_of(Clips.RUN, Clips.JUMP_POSE)
-			pose.blend = 0.12
-			_run([pose])
-			_key = {"clip": Clips.RUN, "t": Clips.JUMP_POSE, "at": 0.12, "yaw": 0.0}
+			var up: float = Clips.JUMP_TO - Clips.JUMP_FROM
+			_run([_seg_of(Clips.JUMP_START, Clips.JUMP_FROM, Clips.JUMP_TO, up / 0.12, Clips.BLEND_FAST), _loop_of(Clips.JUMP_AIR, 1.0, 0.15)])
+			_key = {"clip": Clips.JUMP_START, "t": Clips.JUMP_TO, "at": 0.12, "yaw": 0.0}
 		&"land":
-			_run([_seg_of(Clips.PICKUP, Clips.LAND_FROM, 0.0, Clips.LAND_FROM / 0.22, Clips.BLEND_FAST), _loop_of(_idle, 1.0, 0.15)])
-			_key = {"clip": Clips.PICKUP, "t": Clips.LAND_FROM, "at": 0.0, "yaw": 0.0}
+			var down: float = Clips.LAND_TO - Clips.LAND_FROM
+			_run([_seg_of(Clips.JUMP_LAND, Clips.LAND_FROM, Clips.LAND_TO, down / 0.22, Clips.BLEND_FAST), _loop_of(_idle, 1.0, 0.15)])
+			_key = {"clip": Clips.JUMP_LAND, "t": Clips.LAND_TO, "at": 0.22, "yaw": 0.0}
+		&"leap":
+			# Jamsheed's leap-and-slam: the blade and the feet come down `duration` seconds from now (the whole run-up of
+			# the clip, crouch and arc, is fitted into it), then the clip's own recovery at 1x and idle.
+			var tl := maxf(duration, 0.2)
+			_yaw(0.0, 0.1)
+			_glow_tell(Color.BLACK, 0.2)
+			var len_l: float = library().get_animation(Clips.LEAP).length
+			_run([_seg_of(Clips.LEAP, 0.0, Clips.LEAP_IMPACT, Clips.LEAP_IMPACT / tl, Clips.BLEND),
+				_seg_of(Clips.LEAP, Clips.LEAP_IMPACT, len_l, 1.0, 0.0), _loop_of(_idle, 1.0, 0.25)])
+			_key = {"clip": Clips.LEAP, "t": Clips.LEAP_IMPACT, "at": tl, "yaw": 0.0}
+		&"aim":
+			# Draw the bow over `duration` and hold it drawn until "shoot" (or anything else).
+			var ta := maxf(duration, 0.05)
+			_yaw(0.0, 0.1)
+			var drawn := _hold_of(Clips.AIM, Clips.AIM_DRAWN)
+			_run([_seg_of(Clips.AIM, 0.0, Clips.AIM_DRAWN, Clips.AIM_DRAWN / ta, Clips.BLEND), drawn])
+			_key = {"clip": Clips.AIM, "t": Clips.AIM_DRAWN, "at": ta, "yaw": 0.0}
+		&"shoot":
+			# dir 0: loose an arrow (from the drawn bow, or draw-and-loose); dir 1: throw a knife. The shot leaves `duration`
+			# seconds from now.
+			var ts := maxf(duration, 0.02)
+			_yaw(0.0, 0.1)
+			var c2: StringName = Clips.THROW if dir == 1 else Clips.SHOOT
+			var k3: float = Clips.THROW_KEY if dir == 1 else Clips.SHOOT_KEY
+			var f3: float = Clips.THROW_FROM if dir == 1 else 0.0
+			if dir != 1 and _action == &"aim":
+				f3 = Clips.SHOOT_KEY - 0.02  # already drawn: just the release
+			_run([_seg_of(c2, f3, k3, (k3 - f3) / ts, Clips.BLEND_FAST),
+				_seg_of(c2, k3, library().get_animation(c2).length, 1.4, 0.0), _loop_of(_idle, 1.0, 0.2)])
+			_key = {"clip": c2, "t": k3, "at": ts, "yaw": 0.0}
+		&"cast":
+			# dir 0: a bolt thrown from the hand (it leaves `duration` seconds from now); dir 1: a hand raised overhead (a
+			# ward, a rune held up), up in `duration`, held a beat, then lowered.
+			var tc := maxf(duration, 0.02)
+			_yaw(0.0, 0.1)
+			if dir == 1:
+				_run([_seg_of(Clips.RAISE, 0.0, Clips.RAISE_KEY, Clips.RAISE_KEY / tc, Clips.BLEND_FAST),
+					_seg_of(Clips.RAISE, Clips.RAISE_KEY, Clips.RAISE_DOWN, 2.5, 0.0),
+					_seg_of(Clips.RAISE, Clips.RAISE_DOWN, library().get_animation(Clips.RAISE).length, 1.4, 0.0), _loop_of(_idle, 1.0, 0.2)])
+				_key = {"clip": Clips.RAISE, "t": Clips.RAISE_KEY, "at": tc, "yaw": 0.0}
+			else:
+				_run([_seg_of(Clips.CAST, 0.0, Clips.CAST_KEY, Clips.CAST_KEY / tc, Clips.BLEND_FAST),
+					_seg_of(Clips.CAST, Clips.CAST_KEY, library().get_animation(Clips.CAST).length, 1.2, 0.0), _loop_of(_idle, 1.0, 0.2)])
+				_key = {"clip": Clips.CAST, "t": Clips.CAST_KEY, "at": tc, "yaw": 0.0}
 		&"victory":
 			_one_shot(Clips.CHEER, 0.0, Clips.KEY[&"victory"], Clips.AT[&"victory"], Clips.BLEND, true)
 			var pump := _seg_of(Clips.CHEER, Clips.KEY[&"victory"], 1.0, 1.0, 0.0)
@@ -932,6 +1056,14 @@ func debug_plain() -> void:
 	_head_scale = 1.0
 	_hunch = 0.0
 	_arm = 1.0
+	for s in _shape:
+		_sk.set_bone_pose_scale(s[0], Vector3.ONE)
+	_shape.clear()
+	for h in _hung:
+		if is_instance_valid(h[0]):
+			(h[0] as Node3D).transform = h[1]
+	_hung.clear()
+	_rig.position.y = 0.0
 	_rig.scale = Vector3.ONE
 	if _head_bone >= 0:
 		_sk.set_bone_pose_scale(_head_bone, Vector3.ONE)

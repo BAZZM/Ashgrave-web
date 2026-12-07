@@ -17,6 +17,7 @@ const STEP_PLACE := 3
 const STEP_BRIDGE := 4
 const STEP_BATCH := 5
 const STEP_WATER := 6
+const STEP_TOWN := 7
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -215,7 +216,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 				var d: Vector2 = seg[1] - a
 				var t := clampf((p - a).dot(d) / d.length_squared(), 0.0, 1.0)
 				rd = minf(rd, p.distance_to(a + d * t))
-			var wd := minf(Land.river_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
+			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
 			uv[i] = Vector2(smoothstep(4.2, 1.4, rd) if rd < 4.2 else 0.0, smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0)
 			uv2[i] = Vector2(0.0 if b in ["village", "meadow"] else 1.0, 1.0 if b == "ashlands" else 0.0)
 			verts[i] = Vector3(x, Land.height_in(x, z, b), z)
@@ -246,7 +247,7 @@ func _water_mesh(origin: Vector2) -> ArrayMesh:
 	return TexKit.build_water(origin, Land.CHUNK, WATER_N, Land.WATER_Y, func(x: float, z: float) -> float:
 		# Cheap answers where the depth is known without the height: in the river's or the lake's deep middle (deep), and away
 		# from both (land, which the ground hides anyway).
-		var rd := Land.river_dist(x, z)
+		var rd := Land.water_dist(x, z)
 		var ld := Land.lake_dist(x, z)
 		if rd < 2.5 or ld < Land.LAKE_R - 7.0:
 			return 0.0
@@ -340,7 +341,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 	ow.add_child(root)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(k.x * 7919 + 13, k.y * 104729 + 7))
-	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "origin": origin, "trees": []}, "multi": {}, "rng": rng,
+	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "origin": origin, "trees": []}, "multi": {}, "parts": {}, "rng": rng,
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if not Land.in_bounds(clampf(centre.x, -Land.X_MAX - 30, Land.X_MAX + 30), centre.y) and absf(centre.x) > Land.X_MAX + 30:
@@ -389,13 +390,18 @@ func _do_step(step: Array) -> void:
 		STEP_PLACE:
 			ow.places._add_place(chunk, step[1])
 		STEP_BRIDGE:
+			var br: Rect2 = Land.BRIDGES[int(step[1])]
 			var deck := BoxMesh.new()
-			deck.size = Vector3(Land.BRIDGE.size.x, 0.4, Land.BRIDGE.size.y)
-			Kit._part(root, deck, Vector3(Land.BRIDGE.get_center().x, 0.55, Land.BRIDGE.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+			deck.size = Vector3(br.size.x, 0.4, br.size.y)
+			Kit._part(root, deck, Vector3(br.get_center().x, 0.55, br.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+			var rail := BoxMesh.new()
+			var along_x := br.size.x >= br.size.y
+			rail.size = Vector3(br.size.x, 0.15, 0.15) if along_x else Vector3(0.15, 0.15, br.size.y)
 			for side in [-1.0, 1.0]:
-				var rail := BoxMesh.new()
-				rail.size = Vector3(Land.BRIDGE.size.x, 0.15, 0.15)
-				Kit._part(root, rail, Vector3(Land.BRIDGE.get_center().x, 1.6, Land.BRIDGE.get_center().y + side * (Land.BRIDGE.size.y * 0.5 - 0.1)), Kit.mat("wood", Color.WHITE))
+				var off := Vector3(0, 0, side * (br.size.y * 0.5 - 0.1)) if along_x else Vector3(side * (br.size.x * 0.5 - 0.1), 0, 0)
+				_inst(rail, Kit.mat("wood", Color.WHITE), Transform3D(Basis.IDENTITY, Vector3(br.get_center().x, 1.6, br.get_center().y) + off))
+		STEP_TOWN:
+			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
 			_step_batch()
 		STEP_WATER:
@@ -410,7 +416,7 @@ func _step_ground() -> void:
 	_tex_state = _tex_state or textured or _trees_textured()
 	_job.chunk.tex = textured
 	_job.chunk.ground = Kit._part(root, _ground_mesh(origin, textured), Vector3.ZERO, _ground_material(textured))
-	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
+	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
 		else:
@@ -427,8 +433,11 @@ func _step_ground() -> void:
 	for pl in Land.PLACES:
 		if rect.has_point(pl.pos):
 			steps.append([STEP_PLACE, pl])
-	if rect.has_point(Land.BRIDGE.get_center()):
-		steps.append([STEP_BRIDGE])
+	for bi in Land.BRIDGES.size():
+		if rect.has_point((Land.BRIDGES[bi] as Rect2).get_center()):
+			steps.append([STEP_BRIDGE, bi])
+	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)):
+		steps.append([STEP_TOWN])
 	steps.append([STEP_BATCH])
 
 
@@ -453,6 +462,8 @@ func _step_row(cz: int) -> void:
 		var b := Land.biome(p.x, p.y)
 		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y):
 			continue
+		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
+			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue
 		var crowded := false
@@ -462,7 +473,7 @@ func _step_row(cz: int) -> void:
 		if crowded:
 			continue
 
-		var bank := minf(Land.river_dist(p.x, p.y) - 5.0, Land.lake_dist(p.x, p.y) - Land.LAKE_R + 3.0)
+		var bank := minf(Land.water_dist(p.x, p.y) - 5.0, Land.lake_dist(p.x, p.y) - Land.LAKE_R + 3.0)
 		if bank < 0.0:
 			continue
 		if bank < 4.0:
@@ -505,6 +516,77 @@ func _step_batch() -> void:
 					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_job.chunk.trees.append({"node": mmi, "kind": tk, "flat": data[2]})
 		root.add_child(mmi)
+	for gk in _job.parts:
+		var g: Dictionary = _job.parts[gk]
+		var pm := MultiMesh.new()
+		pm.transform_format = MultiMesh.TRANSFORM_3D
+		pm.mesh = g.mesh
+		pm.instance_count = (g.xf as Array).size()
+		g.mm = pm
+		_fill(g)
+		var pmi := MultiMeshInstance3D.new()
+		pmi.multimesh = pm
+		pmi.material_override = g.mat
+		if not g.shadow:
+			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if g.tree != "":
+			_job.chunk.trees.append({"node": pmi, "kind": g.tree, "flat": Kit.baked_mat()})
+		root.add_child(pmi)
+
+
+## Lane O1: the meshes of gatherable nodes, fishing spots, houses and the stones of places are not a MeshInstance3D each
+## but instances of one MultiMesh per chunk for each mesh, material and shadow setting (made in STEP_BATCH; the scatter's
+## own batches are above). `xf` is the world transform a MeshInstance3D would have had. Returns a handle for show_parts (and show_node).
+## tree_kind: a gatherable tree's TexKit kind while it wears the textured material (its batch then follows the quality level).
+func _inst(m: Mesh, mat: Material, xf: Transform3D, shadow := true, tree_kind := "") -> Array:
+	var parts: Dictionary = _job.parts
+	var gk := "%d|%d|%d|%s" % [m.get_instance_id(), mat.get_instance_id() if mat != null else 0, int(shadow), tree_kind]
+	if not parts.has(gk):
+		parts[gk] = {"mesh": m, "mat": mat, "shadow": shadow, "tree": tree_kind, "xf": [], "on": [], "mm": null}
+	var g: Dictionary = parts[gk]
+	g.xf.append(xf)
+	g.on.append(true)
+	return [g, g.xf.size() - 1]
+
+
+## The transform a MeshInstance3D under `parent_xf` gets from Kit._part(parent, m, pos, mat, rot, scl).
+static func part_xf(parent_xf: Transform3D, pos: Vector3, rot := Vector3.ZERO, scl := Vector3.ONE) -> Transform3D:
+	var rad := Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z))
+	return parent_xf * Transform3D(Basis.from_euler(rad) * Basis.from_scale(scl), pos)
+
+
+## Show or hide instances made by _inst. Shown instances are packed at the front and only they are drawn
+## (visible_instance_count), so a hidden one costs nothing, as a hidden MeshInstance3D did.
+static func show_parts(handles: Array, on: bool) -> void:
+	for h in handles:
+		(h[0].on as Array)[h[1]] = on
+	for h in handles:
+		_fill(h[0])
+
+
+static func _fill(g: Dictionary) -> void:
+	var mm: MultiMesh = g.mm
+	if mm == null:
+		return
+	var xf: Array = g.xf
+	var on: Array = g.on
+	var at := 0
+	for i in xf.size():
+		if on[i]:
+			mm.set_instance_transform(at, xf[i])
+			at += 1
+	var shown := at
+	for i in xf.size():
+		if not on[i]:
+			mm.set_instance_transform(at, xf[i])
+			at += 1
+	mm.visible_instance_count = shown
+
+
+## A gatherable node full (its plant, tree, rock or ripples) or spent (stump, bare rock, nothing).
+static func show_node(e: Dictionary, full: bool) -> void:
+	show_parts(e.get("show", []), full)
+	show_parts(e.get("spent", []), not full)
 
 
 ## tree_kind (TexKit.TREE_KINDS, or "cards"): the shared textured material this kind of tree takes at Full quality; its own batch then.
@@ -600,42 +682,38 @@ func _add_node(chunk: Dictionary, eid: String, node_id: String, pos: Vector3, si
 	var n := Node3D.new()
 	n.position = pos
 	chunk.root.add_child(n)
-	var full := Node3D.new()
-	var empty := Node3D.new()
-	n.add_child(full)
-	n.add_child(empty)
+	var at := Transform3D(Basis.IDENTITY, pos)
+	var full: Array = []
+	var empty: Array = []
 	var radius := 0.6
 	match def.skill:
 		"woodcutting":
 			var bark := Kit.mat("bark_solo", Color(0.3, 0.2, 0.12))
 			if node_id == "ashwood":
-				Kit._part(full, Kit.mesh("dead"), Vector3.ZERO, Kit.mat("ashbark", Color(0.2, 0.12, 0.1)), Vector3.ZERO, Vector3.ONE * size * 1.2)
-				Kit._part(full, Kit.mesh("ore"), Vector3(0, 2.2 * size, 0), Kit.mat("ashglow", Color(1.0, 0.4, 0.1), 0.5, 3.0), Vector3.ZERO, Vector3(2, 3, 2))
+				full.append(_inst(Kit.mesh("dead"), Kit.mat("ashbark", Color(0.2, 0.12, 0.1)), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * size * 1.2)))
+				full.append(_inst(Kit.mesh("ore"), Kit.mat("ashglow", Color(1.0, 0.4, 0.1), 0.5, 3.0), part_xf(at, Vector3(0, 2.2 * size, 0), Vector3.ZERO, Vector3(2, 3, 2))))
 			else:
 				# Trunk and crown are one mesh (one draw instead of two).
 				var tk := "node_pine" if node_id == "pine" else "node_oak"
 				var tm: Material = TexKit.tree_mat(tk) if _trees_textured() else null
-				var tmi := Kit._part(full, Kit.mesh(tk), Vector3.ZERO, tm if tm != null else Kit.baked_mat(), Vector3.ZERO, Vector3.ONE * size)
-				if tm != null:
-					chunk.trees.append({"node": tmi, "kind": tk, "flat": Kit.baked_mat()})
-			Kit._part(empty, Kit.mesh("stump"), Vector3.ZERO, bark)
+				full.append(_inst(Kit.mesh(tk), tm if tm != null else Kit.baked_mat(), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * size), true, tk if tm != null else ""))
+			empty.append(_inst(Kit.mesh("stump"), bark, at))
 		"mining":
 			radius = 1.1
 			# Rock and ore crystals are one mesh with two surfaces (two draws instead of six).
-			Kit._part(full, Kit.mesh("node_" + node_id), Vector3.ZERO, null)
-			Kit._part(empty, Kit.mesh("rock"), Vector3.ZERO, Kit.mat("stone_solo", Color(0.4, 0.38, 0.36)), Vector3.ZERO, Vector3(1.1, 1.2, 1.1))
+			full.append(_inst(Kit.mesh("node_" + node_id), null, at))
+			empty.append(_inst(Kit.mesh("rock"), Kit.mat("stone_solo", Color(0.4, 0.38, 0.36)), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3(1.1, 1.2, 1.1))))
 		"foraging":
 			radius = 0.0
 			var hc: Color = {"marigold": Color(1.0, 0.8, 0.15), "bogroot": Color(0.6, 0.35, 0.8), "ashbloom": Color(1.0, 0.45, 0.15)} [node_id]
 			var hm := Kit.mat("herb_" + node_id, hc, 0.6, 2.5 if node_id == "ashbloom" else 0.4)
 			# Three sprigs in one mesh. Too small to cast a shadow anyone would see.
-			Kit._part(full, Kit.mesh("node_herb"), Vector3.ZERO, hm).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			full.append(_inst(Kit.mesh("node_herb"), hm, at, false))
 	var e := {"id": eid, "type": "node", "node_id": node_id, "pos": pos, "label": def.label, "height": 1.2 if def.skill == "foraging" else 3.2,
-		"node": n, "full": full, "empty": empty, "charges": int(def.charges), "depleted": false}
+		"node": n, "show": full, "spent": empty, "charges": int(def.charges), "depleted": false}
 	if not Run.respawn_due(eid):
 		e.depleted = true
-	full.visible = not e.depleted
-	empty.visible = e.depleted
+	show_node(e, not e.depleted)
 	chunk.ents.append(e)
 	if radius > 0.0:
 		chunk.obstacles.append(Vector3(pos.x, pos.z, radius))
@@ -649,29 +727,33 @@ func _build_beast(kind: String) -> Node3D:
 
 func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	var to_water := Vector2(Land.river_x(p.y) - p.x, 0).normalized()
+	var reach := 5.0
+	var cd := Land.canal_dist(p.x, p.y)
+	if cd * Land.CANAL_K < Land.river_dist(p.x, p.y):
+		to_water = (Land.canal_point(p) - p).normalized()
+		reach = minf(5.0, cd)
 	if Land.lake_dist(p.x, p.y) < Land.LAKE_R + 10.0:
 		to_water = (Land.LAKE - p).normalized()
-	var spot := p + to_water * 5.0
+		reach = 5.0
+	var spot := p + to_water * reach
 	var n := Node3D.new()
 	n.position = Vector3(spot.x, Land.WATER_Y + 0.05, spot.y)
 	chunk.root.add_child(n)
 	var rm := Kit.mat("ripple", Color(0.75, 0.9, 1.0), 0.3, 1.2)
-	Kit._part(n, Kit.mesh("ripple"), Vector3.ZERO, rm)
-	Kit._part(n, Kit.mesh("ripple"), Vector3.ZERO, rm, Vector3.ZERO, Vector3(1.8, 1, 1.8))
+	var ripples: Array = [_inst(Kit.mesh("ripple"), rm, n.transform), _inst(Kit.mesh("ripple"), rm, part_xf(n.transform, Vector3.ZERO, Vector3.ZERO, Vector3(1.8, 1, 1.8)))]
 	var node_id := Land.fish_at(p.x, p.y)
 	var pos := Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
 	var e := {"id": eid, "type": "node", "node_id": node_id, "pos": pos, "label": Land.NODES[node_id].label, "height": 1.6,
-		"node": n, "full": n, "empty": Node3D.new(), "charges": int(Land.NODES[node_id].charges), "depleted": false}
-	n.add_child(e.empty)
+		"node": n, "show": ripples, "spent": [], "charges": int(Land.NODES[node_id].charges), "depleted": false}
 	if not Run.respawn_due(eid):
 		e.depleted = true
-		n.visible = false
+	show_node(e, not e.depleted)
 	chunk.ents.append(e)
 
 
 ## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).
 func _blocked(p: Vector3, min_r := 0.0) -> bool:
-	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z):
+	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z) or Land.wall_hit(p.x, p.z):
 		return true
 	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
 		return true

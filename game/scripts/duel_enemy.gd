@@ -4,6 +4,8 @@ const Tune := preload("res://scripts/combat_tune.gd")
 
 var d: Duel
 var _feinted := false
+## The window-open cue has sounded for this attack.
+var _rung := false
 
 
 func _init(owner_duel: Duel) -> void:
@@ -26,14 +28,36 @@ func _tick_others(delta: float) -> void:
 			o.timer = 0.6
 			continue
 		o.tell = 1.25
-		node.play(&"windup", AttackDef.Dir.THRUST, 1.25)
+		# An archer draws its bow and a caster raises its hand; the rest wind up a thrust.
+		match _side_kind(o):
+			"bow":
+				node.play(&"aim", 0, 1.0)
+			"cast":
+				node.play(&"cast", 1, 1.0)
+			_:
+				node.play(&"windup", AttackDef.Dir.THRUST, 1.25)
 		node.set_tell(Color(1.0, 0.15, 0.1), 0.6)
 		d.sfx.play("tell", -8.0, 0.02)
 
 
+## "bow" for a side foe that is an archer, "cast" for a caster, "" for the rest (EnemyDef.ranged, its look's "over").
+static func _side_kind(o: Dictionary) -> String:
+	var e := o.def as EnemyDef
+	if e == null or not e.ranged:
+		return ""
+	var over: Dictionary = e.look.get("over", {})
+	return "bow" if over.get("back_bow", false) else ("cast" if over.has("runes") else "")
+
+
 func _side_strike(o: Dictionary) -> void:
 	var node: FighterVisual = o.node
-	node.play(&"strike", AttackDef.Dir.THRUST, 0.1)
+	match _side_kind(o):
+		"bow":
+			node.play(&"shoot", 0, 0.05)
+		"cast":
+			node.play(&"cast", 0, 0.05)
+		_:
+			node.play(&"strike", AttackDef.Dir.THRUST, 0.1)
 	node.set_tell(Color.BLACK, 0.2)
 	o.timer = randf_range(3.5, 5.0) if (o.def as EnemyDef).ranged else randf_range(6.0, 9.0)
 	d.get_tree().create_timer(0.45).timeout.connect(func():
@@ -94,9 +118,12 @@ func _tick_enemy(delta: float) -> void:
 				d._feint_hold = 0.42 / d.e_speed
 				d.enemy.play(&"feint", 0, d._feint_hold)
 				return
-			if d.tutorial and d.combo.size() == 1 and not d._tutorial_slowed and d.e_timer <= d.parry_window * 0.85:
+			if d.tutorial and d.combo.size() == 1 and not d._tutorial_slowed and d.e_timer <= d.window() * 0.85:
 				d._tutorial_slowed = true
 				d.fx._slow(0.07, 4.0)
+			if not _rung and d.cur_attack.dir != AttackDef.Dir.THRUST and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
+				_rung = true
+				d.fx.window_open()
 			if d.e_timer <= 0.0:
 				_resolve_strike()
 		Duel.EState.RECOVER:
@@ -145,6 +172,7 @@ func _to_idle(gap: float) -> void:
 	d.e_state = Duel.EState.IDLE
 	d.e_timer = gap
 	d.open_reason = ""
+	d.riposte = ""
 	if d.tutorial_hint == "strike" or d.tutorial_hint == "execute":
 		d.tutorial_hint = ""
 	d.enemy.play(&"idle")
@@ -156,6 +184,7 @@ func _begin_attack() -> void:
 	d.e_timer = d.cur_attack.windup / (d.e_speed * (0.8 if d.chill > 0.0 else 1.0))
 	d.windup_total = d.e_timer
 	_feinted = false
+	_rung = false
 	d._feint_hold = 0.0
 	d._tutorial_slowed = false
 	d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
@@ -170,6 +199,7 @@ func _open(duration: float, reason: String) -> void:
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
+	d.riposte = ""
 	d.slash_seq.clear()
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	d.enemy.play(&"broken" if reason in ["broken", "posture"] else &"stagger")

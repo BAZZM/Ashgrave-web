@@ -23,21 +23,44 @@ const ROADS := [
 	[Vector2(0, 16), Vector2(60, -3), Vector2(100, -3), Vector2(126, -14)],
 	[Vector2(126, -14), Vector2(132, -90), Vector2(124, -170)],
 	[Vector2(0, 20), Vector2(-70, 6), Vector2(-150, -10)],
-	[Vector2(0, 24), Vector2(-30, 90), Vector2(-90, 140)],
-	[Vector2(8, 30), Vector2(70, 90), Vector2(89, 114)],
+	[Vector2(0, 24), Vector2(-20, 58), Vector2(-20, 84), Vector2(-90, 140)],
+	[Vector2(8, 30), Vector2(46, 58), Vector2(46, 80), Vector2(70, 90), Vector2(89, 114)],
+	[Vector2(-110, 67), Vector2(-70, 64), Vector2(-30, 63.5), Vector2(-20, 63.5)],
 ]
+
+## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
+## Ballusbag basin and into the river. Water within about 4 m of the line (or of the basin's ellipse).
+const CANAL := [Vector2(-112, 76), Vector2(-70, 72), Vector2(-30, 71), Vector2(24, 74), Vector2(75, 64), Vector2(99, 55)]
+const BASIN := Vector2(24, 74)
+const BASIN_AXES := Vector2(12, 4)
+## A canal distance counts this many times a river distance, so the river's carve, shore and bank rules give a narrower cut.
+const CANAL_K := 1.5
+## Walkable decks over water: the river bridge (BRIDGE, kept first), the south-west and south-east road bridges over the
+## canal, the lock's footbridge and the basin jetty. Their deck height is 0.75, or the ground where that is higher.
+const BRIDGES := [BRIDGE, Rect2(-23, 63.5, 6, 16), Rect2(43, 61.7, 6, 16), Rect2(-72, 64, 4, 16), Rect2(20, 63, 4, 9)]
+const LOCK_X := -70.0
+
+## The town wall: a ring around Ballusbag with a gap at each road and at the quay. GATES are angles atan2(z - 20, x).
+const WALL_R := 46.0
+const WALL_HALF := 0.9
+const GATE_HALF := 0.1
+const GATES := [-1.5708, -0.3896, -2.9442, 2.0217, 0.7069, 1.0721]
+const KEEP := Vector2(-22, -14)
+const STALLS := [Vector2(-7, -2), Vector2(7, -2), Vector2(-7, -10), Vector2(7, -10)]
+## District names shown on the map, with where each label sits.
+const DISTRICTS := [["Market", 0, -6], ["Castle Ward", -22, -24], ["Craft Ward", -26, 14], ["Canal Ward", 24, 88], ["Residential", 18, 40]]
 
 ## Region colour scripts, Art Bible section 3 (G1). Colours are sRGB hex. ground: vertex colour of the
 ## terrain; fog: fog and horizon colour; key: sun colour by day; amb: flat ambient colour.
 ## The Meadows, The Scar and The Old Ruins have no bible row: the Meadows sit a little cooler than
 ## Hearthvale, the Scar is Hearthvale's earth with the green taken out, the Ruins are a grey-blue stone.
 const BIOMES := {
-	"village": {"name": "Hearthvale", "ground": Color("#5E6B38"), "fog": Color("#918E85"), "key": Color("#FFE2B8"), "amb": Color("#8795A8"), "foe": ""},
-	"meadow": {"name": "The Meadows", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "beast": "deer"},
-	"forest": {"name": "Greywood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "alt": "poacher", "beast": "deer"},
+	"village": {"name": "Ballusbag", "ground": Color("#5E6B38"), "fog": Color("#918E85"), "key": Color("#FFE2B8"), "amb": Color("#8795A8"), "foe": ""},
+	"meadow": {"name": "The Pale Acres", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "beast": "deer"},
+	"forest": {"name": "Gibbet Wood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "alt": "poacher", "beast": "deer"},
 	"marsh": {"name": "Mirefen", "ground": Color("#4A4634"), "fog": Color("#66756E"), "key": Color("#E6E2D0"), "amb": Color("#6A7C82"), "foe": "wight", "alt": "hexer", "beast": "boar"},
-	"quarry": {"name": "The Scar", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute"},
-	"ruins": {"name": "The Old Ruins", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
+	"quarry": {"name": "The Delf", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute"},
+	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
 	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre"},
 }
 
@@ -58,7 +81,7 @@ const NODES := {
 	"trout": {"skill": "fishing", "level": 1, "mat": "trout", "xp": 26, "charges": 6, "verb": "FISH", "label": "Trout run", "tool": ""},
 	"pike": {"skill": "fishing", "level": 20, "mat": "pike", "xp": 65, "charges": 6, "verb": "FISH", "label": "Pike shallows", "tool": ""},
 	"cinderfish": {"skill": "fishing", "level": 45, "mat": "cinderfish", "xp": 150, "charges": 5, "verb": "FISH", "label": "Cinderfish pool", "tool": ""},
-	"marigold": {"skill": "foraging", "level": 1, "mat": "marigold", "xp": 20, "charges": 1, "verb": "PICK", "label": "Marigold", "tool": ""},
+	"marigold": {"skill": "foraging", "level": 1, "mat": "marigold", "xp": 20, "charges": 1, "verb": "PICK", "label": "Hearthbloom", "tool": ""},
 	"bogroot": {"skill": "foraging", "level": 20, "mat": "bogroot", "xp": 60, "charges": 1, "verb": "PICK", "label": "Bogroot", "tool": ""},
 	"ashbloom": {"skill": "foraging", "level": 40, "mat": "ashbloom", "xp": 140, "charges": 1, "verb": "PICK", "label": "Ashbloom", "tool": ""},
 }
@@ -66,15 +89,15 @@ const NODES := {
 const PLACES := [
 	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "The Smith", "r": 4.0},
 	{"id": "anvil", "type": "station", "skill": "smithing", "pos": Vector2(-19, 13), "label": "Anvil", "r": 2.0},
-	{"id": "range", "type": "station", "skill": "cooking", "pos": Vector2(14, 6), "label": "Cooking fire", "r": 2.5},
+	{"id": "range", "type": "station", "skill": "cooking", "pos": Vector2(14, 6), "label": "Scran Fire", "r": 2.5},
 	{"id": "alchemy", "type": "station", "skill": "alchemy", "pos": Vector2(20, 22), "label": "Alchemy table", "r": 2.5},
 	{"id": "fletch", "type": "station", "skill": "fletching", "pos": Vector2(-22, 28), "label": "Fletching bench", "r": 2.5},
-	{"id": "store", "type": "store", "pos": Vector2(12, 36), "label": "Trader", "r": 3.0},
-	{"id": "task", "type": "task", "pos": Vector2(-8, 40), "label": "Taskmaster", "r": 3.0},
+	{"id": "store", "type": "store", "pos": Vector2(12, 36), "label": "The Fence", "r": 3.0},
+	{"id": "task", "type": "task", "pos": Vector2(-8, 40), "label": "Tally Post", "r": 3.0},
 	{"id": "hearth", "type": "brazier", "pos": Vector2(0, 22), "label": "Hearth", "r": 3.0},
-	{"id": "camp_fire", "type": "station", "skill": "cooking", "pos": Vector2(85, 110), "label": "Fisher's fire", "r": 3.0},
+	{"id": "camp_fire", "type": "station", "skill": "cooking", "pos": Vector2(85, 110), "label": "Tam's Fire", "r": 3.0},
 	{"id": "scar_anvil", "type": "station", "skill": "smithing", "pos": Vector2(132, -22), "label": "Quarry anvil", "r": 3.0},
-	{"id": "stones", "type": "stones", "pos": Vector2(60, -150), "label": "Stepping stones", "r": 3.0},
+	{"id": "stones", "type": "stones", "pos": Vector2(60, -150), "label": "Slippy Stones", "r": 3.0},
 	{"id": "tower", "type": "tower", "pos": TOWER_GATE, "label": "The Ashgrave", "r": 8.0},
 
 	{"id": "elder", "type": "npc", "pos": Vector2(5, 27), "label": "Elder Maren", "r": 2.5},
@@ -83,13 +106,19 @@ const PLACES := [
 	{"id": "ranger", "type": "npc", "pos": Vector2(-146, -7), "label": "Warden Isolde", "r": 3.0},
 	{"id": "nan", "type": "npc", "pos": Vector2(-50, 4), "label": "Nan Harrow", "r": 2.5},
 	{"id": "oswin", "type": "npc", "pos": Vector2(116, -166), "label": "Keeper Oswin", "r": 2.5},
+	{"id": "hobb", "type": "npc", "pos": Vector2(-8, 24), "label": "Old Hobb", "r": 2.5},
+	{"id": "kayleigh", "type": "npc", "pos": Vector2(-14, 30), "label": "Kayleigh", "r": 2.5},
+	{"id": "ketch", "type": "npc", "pos": Vector2(36, 58), "label": "Brother Ketch", "r": 2.5},
+	{"id": "dunn", "type": "npc", "pos": Vector2(-100, 6), "label": "Ledger Dunn", "r": 2.5},
+	{"id": "tyler", "type": "npc", "pos": Vector2(104, -172), "label": "Tyler", "r": 2.5},
+	{"id": "daz", "type": "npc", "pos": Vector2(52, 4), "label": "Daz the Pedlar", "r": 2.5},
 	{"id": "shrine", "type": "spot", "pos": Vector2(-92, 143), "label": "Mire shrine", "r": 4.0},
 	{"id": "altar", "type": "spot", "pos": Vector2(126, -174), "label": "Broken altar", "r": 4.0},
 	{"id": "circle", "type": "spot", "pos": Vector2(44, 104), "label": "Standing stones", "r": 7.0},
 	{"id": "watch", "type": "spot", "pos": Vector2(-64, -72), "label": "Fallen watchtower", "r": 5.0},
 ]
 
-const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-4, 52), Vector2(22, 50), Vector2(-34, 20)]
+const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-4, 52), Vector2(22, 50), Vector2(-34, 20), Vector2(8, 59)]
 
 
 static func river_x(z: float) -> float:
@@ -104,14 +133,68 @@ static func lake_dist(x: float, z: float) -> float:
 	return Vector2(x, z).distance_to(LAKE)
 
 
+## Distance to the canal's water line (the polyline or the basin's ellipse), 0 inside the basin. Far from it: 9999.
+static func canal_dist(x: float, z: float) -> float:
+	if x < -130.0 or x > 115.0 or z < 35.0 or z > 100.0:
+		return 9999.0
+	var p := Vector2(x, z)
+	var best := 9999.0
+	for i in CANAL.size() - 1:
+		var a: Vector2 = CANAL[i]
+		var b: Vector2 = CANAL[i + 1]
+		var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + (b - a) * t))
+	var e := ((p - BASIN) / BASIN_AXES).length()
+	return minf(best, maxf(0.0, (e - 1.0) * BASIN_AXES.y))
+
+
+## The nearest point of the canal's water line to p (for facing the water).
+static func canal_point(p: Vector2) -> Vector2:
+	var best := BASIN
+	var bd := p.distance_to(BASIN) - BASIN_AXES.y
+	for i in CANAL.size() - 1:
+		var a: Vector2 = CANAL[i]
+		var b: Vector2 = CANAL[i + 1]
+		var q: Vector2 = a + (b - a) * clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		if p.distance_to(q) < bd:
+			bd = p.distance_to(q)
+			best = q
+	return best
+
+
+## River distance, or the canal's scaled by CANAL_K where that is nearer: what the carve, shore and banks follow.
+static func water_dist(x: float, z: float) -> float:
+	return minf(river_dist(x, z), canal_dist(x, z) * CANAL_K)
+
+
+static func bridge_at(x: float, z: float) -> int:
+	var p := Vector2(x, z)
+	for i in BRIDGES.size():
+		if (BRIDGES[i] as Rect2).has_point(p):
+			return i
+	return -1
+
+
 static func on_bridge(x: float, z: float) -> bool:
-	return BRIDGE.has_point(Vector2(x, z))
+	return bridge_at(x, z) >= 0
+
+
+## True on the town wall's line, except in a gate.
+static func wall_hit(x: float, z: float) -> bool:
+	var d := Vector2(x, z).distance_to(VILLAGE)
+	if absf(d - WALL_R) > WALL_HALF:
+		return false
+	var a := atan2(z - VILLAGE.y, x - VILLAGE.x)
+	for g in GATES:
+		if absf(angle_difference(a, float(g))) < GATE_HALF:
+			return false
+	return true
 
 
 static func is_water(x: float, z: float) -> bool:
 	if on_bridge(x, z):
 		return false
-	if river_dist(x, z) > 10.0 and lake_dist(x, z) > LAKE_R + 4.0:
+	if water_dist(x, z) > 10.0 and lake_dist(x, z) > LAKE_R + 4.0:
 		return false
 	return height(x, z) < WATER_Y + 0.15
 
@@ -164,14 +247,17 @@ static func height_in(x: float, z: float, b: String) -> float:
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
-	h = lerpf(-1.9, h, smoothstep(3.0, 9.0, river_dist(x, z)))
+	h = lerpf(-1.9, h, smoothstep(3.0, 9.0, water_dist(x, z)))
 	h = lerpf(-2.1, h, smoothstep(LAKE_R - 6.0, LAKE_R + 3.0, lake_dist(x, z)))
 	return h
 
 
 static func walk_height(x: float, z: float) -> float:
-	if on_bridge(x, z):
+	var bi := bridge_at(x, z)
+	if bi == 0:
 		return 0.75
+	if bi > 0:
+		return maxf(height(x, z), 0.75)
 	return maxf(height(x, z), WATER_Y)
 
 
@@ -210,7 +296,7 @@ static func ground_color_with(x: float, z: float, b: String, segs: Array) -> Col
 		rd = minf(rd, p.distance_to(a + d * t))
 	if rd < 3.2:
 		c = c.lerp(ROAD_COLOR, smoothstep(3.2, 1.2, rd))
-	var wd := minf(river_dist(x, z) - 5.0, lake_dist(x, z) - LAKE_R + 3.0)
+	var wd := minf(water_dist(x, z) - 5.0, lake_dist(x, z) - LAKE_R + 3.0)
 	if wd < 3.0:
 		c = c.lerp(SHORE_COLOR, smoothstep(3.0, 0.0, wd))
 	return Look.tint(c, "ground", false, b)

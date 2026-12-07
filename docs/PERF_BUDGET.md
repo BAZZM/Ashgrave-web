@@ -463,6 +463,7 @@ Each file has two parts. `look` must match letter for letter. `cost` may fall an
 | `pin-content` (11 s) | `content.json` | Every data constant of the content scripts (items, crafting, land, tower themes, story, combat tuning, quests, the new save, NPC looks, character styles); and, read through the game's own functions: each item's info, description, look on the hero and upgrade prices, the smith's stock with buy and sell prices, recipes by skill, the xp table, the 26 quests merged as the game runs them and their order, and **every enemy the game can build**: `EnemyDef.make_for` for floors 1-6 at loops 0-2 (and the usurper variant), `make_encounter` for guardian, elite and lesser on tiers 1-5 at loops 0-1, `make_wild` for the 9 land foes, each with its stats, look and every attack of every combo | nothing |
 | `pin-figures` (13 s) | `figures.json` | Since Build 22 this runs in the fallback look (`?look=classic`), whose figures these are; the file is the one Build 21 had. The character builder, for 51 figures (an unconfigured one, the hero in the starting kit and with each other item, the 9 wild foes, the 15 tower foes, the 7 villagers): nodes by class, every mesh and every material in use with the number of surfaces using it, 28 poses (each action of `play()` half way and at rest, and three walk phases) as a hash of every part's place to 0.01 with the blade tip in clear, what `flash` and `set_tell` do to the glow, and that they do not touch a second figure built the same way | material objects, mesh objects and nodes, summed over the figures |
 | `pin-scenes` (33 s) | `scene-g3-hearthvale.json`, `scene-g3-greywood.json`, `scene-tower-hall.json` | Re-made for Build 22 (Cinderlight, rigs). Three fixed views at Full (the golden shots of those names: a fixed place and time of day): nodes by class, every drawn surface by mesh and by material, lights, MultiMesh instance count | material objects, mesh objects, nodes; draw calls, objects drawn and primitives of the frame (these three may read 5% higher without failing) |
+| `pin-hud` (90 s, lane N2) | `hud.json`, `hud-classic.json` | The land's and the tower's HUD (`world_hud.gd`) on a stand-in world (`HudWorld` in `pin_bot.gd`: fixed figures, camera, save, players and relay), in the default look and in `?look=classic`: 33 screens and states (title, explore on the land and in the tower, talk, bag, smith, crafting, trader, skills, perks, journal, players, both maps) at 1280x720 and 960x540, with and without thumb controls, each as an MD5 of its pixels; what a tap does at every point of a 40 px grid on 19 of them (screen, tab, page, note, stick, save changes, calls into the world); every key on 8 screens; the thumb stick and look drag; what the robots read off it; and that a change made while a menu is open shows on the next frames exactly as a fresh drawing does (`live`) | nothing |
 
 A material is written as its class and every stored property that differs from a new material of that class (for a
 shader material: a hash of the shader code and its uniform values). So two materials that draw alike have the same
@@ -487,9 +488,14 @@ kept apart in the text (3 against 3.0), so tables that come back from a JSON fil
   key each of its pinned constants is now read from. Lane E1 moved the items, crafting, skills, foes and quests to
   `game/data/*.json` this way (`docs/CONTENT_DATA.md`) with `content.json` unchanged.
 
+`pin-hud` is the one pin that reads pixels: the HUD is drawn in a SubViewport of its own (2D only, no lighting) and
+read back, so it depends on the renderer `check.js` runs (headless Chromium's software GL). Two runs on one machine
+agree to the byte; on a machine whose GL draws text or curves differently every hash would move at once, which is
+a different machine, not a changed HUD (the tap, key and helper parts do not depend on it).
+
 What the pins do not cover: pixels (colours as lit, shadows, the terrain and water shaders' output; the Golden Shots
 of `tools/shots.js` are for the eye), geometry beyond vertex counts and bounds, motion between the pinned poses, the
-duel and HUD logic (the bot scenarios cover those), the tower's wall layout (`tower-walls`), and the rigged figures
+duel logic and the HUD in a running game (the bot scenarios cover those; `pin-hud` pins the HUD on its stand-in world), the tower's wall layout (`tower-walls`), and the rigged figures
 one by one (`rig` checks their contract; only those that stand in the three views are in a pin). Scenes other than the
 three views are covered only through the figures and the content.
 
@@ -730,3 +736,94 @@ unchanged. No limit was raised.
 comments out is the same walk and would be a smaller saving. The other tooling compiled only on request already was
 (`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
 (`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.
+
+## The HUD split (lane N2, 4 Dec 2026)
+
+Stage 4 item 4. `world_hud.gd` (1,354 lines) is now a hub of 430 lines (state, input, the drawing primitives, which
+screen draws, every name a robot reads) and eight screen parts loaded with it by `preload`, as the land's and the
+duel's parts are: `world_hud_explore.gd` (240: title and exploring), `_talk` (92), `_gear` (222: bag and smith),
+`_craft` (103: crafting station and trader), `_skills` (78: skills and perks), `_journal` (151), `_players` (73) and
+`_map` (194: both maps, Unstuck, Quality). The parts are `RefCounted` objects that draw on the hub inside its `_draw`
+(as `look_ui.gd` already did), so the scene has no new node. What was the same code in `world.gd` and the land is in
+one place: `WorldHud.attach` (the HUD's canvas layer), `WorldHud.move_keys` (the walking keys, also in
+`overworld_hero.gd`), `FighterVisual.follow_quality` and `FighterVisual.redress`.
+
+**Redrawing.** The HUD used to queue a redraw every frame on every screen. The seven menu screens with nothing that
+moves by itself (bag, smith, crafting, trader, skills, perks, journal) are now drawn again only when what they read
+changes: `_still_key` (screen, size, tab, page, sell mode, skill, journal page, the note while it shows, touch or
+mouse wording, quality revision, quest revision and a hash of `Run.data`, which every figure on those screens comes
+from). The exploring screen, the title, a conversation, the players and both maps still redraw every frame: labels
+follow the camera, prompts and markers breathe, other players move.
+
+**The proof.** `pin-hud` (above, in "Behaviour pins") was added in the commit before the split and passes against the
+same files after it: every screen's pixels in both looks, what taps, keys and the stick do, and (`live`) that a
+change made while a menu is open shows exactly as a fresh drawing of it would. `pin-content`, `pin-figures` and
+`pin-scenes` are identical too; no file under `tools/pins/` changed with the split.
+
+**What it measures.** Malloc in use, MB; "before" one run of `BUDGET_PRINT=1 node tools/check.js budget` on the
+lane's pin commit (the game of dev 422333d), "after" the higher of two runs on the split:
+
+| Stop | Full before | Full after | Safe before | Safe after |
+|---|---|---|---|---|
+| title | 56.2 | 54.6 | 55.5 | 54.0 |
+| land-village | 62.2 | 60.6 | 60.7 | 59.2 |
+| land-meadow | 62.7 | 61.2 | 61.2 | 59.7 |
+| land-forest | 61.1 | 59.6 | 59.7 | 58.1 |
+| land-marsh | 61.3 | 59.7 | 59.8 | 58.3 |
+| land-quarry | 61.7 | 60.2 | 60.3 | 58.7 |
+| tower | 53.1 | 51.6 | 50.5 | 49.0 |
+| duel-pack | 58.4 | 56.9 | 56.0 | 54.5 |
+
+About **1.6 MB less at every stop that does not spread** (title at Full 58,901,824 to 57,289,528 bytes, the same in
+both runs after), though the parts add 8 script resources and 229 lines. The cause was not isolated; the HUD's
+drawing at those stops is the same (pinned), so it is what the engine keeps for the scripts. The Ruins, the
+Ashlands and the duels spread as before. Video memory and draw calls are unchanged. The wasm memory at Full peaked
+at 80 MB in one of the two runs after (96 in the other and before). Download: the pack 4,810,509 to 4,816,924 bytes
+in gzip (most of it the pin robot, which a player never compiles). Load time (page opened to the loading overlay
+gone, headless Chromium with software GL from localhost, 8 loads each, interleaved): 10.88 s mean before, 11.04 s
+after, within the 1.9 s spread of either. No limit was changed.
+
+**Not done.** `duel.gd` (937 lines) was not split: no pin holds the duel's logic (the duel scenarios play it to a
+result), and pinning it is a lane of its own (a fixed-seed duel stepped frame by frame). `world.gd` and the land's
+parts differ more than they agree (camera, movement, duel start and end, entities): only the code that was the same
+line for line moved.
+
+## Instancing of repeated props (lane O1, 4 Dec 2026)
+
+The scatter (trees, dead trees, rocks, reeds, ruin walls) was already one MultiMesh per chunk and kind. What was still
+one MeshInstance3D each is now an instance of a MultiMesh too, with the same transforms and materials:
+
+- **Gatherable nodes** (`overworld_terrain.gd`): trees, ore rocks, herbs, the ashwood and what they leave (stump, bare
+  rock), fishing ripples, and the bridge rails: one MultiMesh per chunk for each mesh, material and shadow setting
+  (`_inst`, built in `STEP_BATCH`). A node keeps its anchor Node3D (`e.node`) but no "full" and "empty" nodes;
+  `show_node(e, full)` packs the shown instances first and sets `visible_instance_count`, so what is hidden is not
+  drawn. Collisions, entities and respawn are unchanged.
+- **Houses and place stones** (`overworld_places.gd`): walls, roof, door and window of each house, the stepping stones
+  and the standing-stone circle are instances of the same per-chunk batches.
+- **The tower** (`world.gd`): the columns, one batch per room, so each room is still culled on its own. The torches
+  stay a node each but share one post mesh and one orb mesh. Batched, the posts were lit a few levels darker in the
+  tower-hall golden shot (one batch spanning a tower with 11 lights; the renderer's limit of 8 lights per object is
+  the likely cause), and the 4,000-triangle orbs were drawn whether in view or not (the hall's primitives rose from
+  111k to 151k). The same limit is why a chunk's batches are safe: no chunk has more than 8 lights in reach.
+- Not instanced: the beasts (they move), chests (removed when opened), the stations, braziers, shrines and the watch
+  tower (one of each), and the floor slabs of the tower (one each, different sizes).
+
+The scene pins changed by design and were re-made (`PIN_UPDATE=1`) in a separate commit after the content and figure
+pins passed unchanged. Old to new:
+
+| View | draw calls | mesh objects | nodes | primitives |
+|---|---|---|---|---|
+| Hearthvale | 196 to 184 | 121 to 108 | 624 to 460 | 122,883 to 127,303 |
+| Greywood | 144 to 125 | 91 to 85 | 623 to 426 | 62,787 to 63,751 |
+| The tower hall | 127 to 121 | 62 to 56 | 164 to 158 | 111,102 to 112,002 |
+
+Primitives rise a little (within the pin's 5%): a chunk's batch is culled whole, so a node just outside the view is
+drawn with its chunk. Survey stops (`BUDGET_PRINT=1 node tools/check.js budget`, one run before and one after), draw
+calls at Full / Safe: title 149 to 143 / 124 to 115, Hearthvale 186 to 186 / 185 to 177, the Meadows 132 to 127 / 146
+to 136, the marsh 150 to 144 / 132 to 125, the quarry 167 to 154 / 181 to 158, the forest, Ruins and Ashlands the
+same (within 1), the wild duel 285 to 272 / 247 to 234, the tower 170 to 164 / 105 to 101, the pack duel 214 to 197 /
+169 to 166. Frames per second read 4 to 8 at every stop before and after (software WebGL; no difference to measure).
+Malloc in use the same within 0.2 MB outside the stops that spread; video the same to within 10 KB except the tower
+(18.6 to 18.1 MB at Full, 12.2 to 11.8 at Safe: the seven torch posts and seven orbs now share one mesh each). The pack is 4.59 MB in gzip,
+as before. Limits unchanged. Golden shots before and after (g3 views, regions, road, tower hall, house wall) differ
+only by the run-to-run noise of the ash, the lantern's flicker and the hero's idle.

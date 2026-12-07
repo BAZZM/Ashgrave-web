@@ -2681,7 +2681,7 @@
      "LEFT windup=0.55 damage=10.2 recover=0.35"
     ]
    ],
-   "display_name": "Greywood Bandit",
+   "display_name": "Gibbet Wood Bandit",
    "enraged_combos": [],
    "idle_gap": 0.8,
    "kind": "wild",
@@ -2876,7 +2876,7 @@
      "THRUST windup=0.55 damage=11.9 recover=0.35"
     ]
    ],
-   "display_name": "Greywood Poacher",
+   "display_name": "Gibbet Wood Poacher",
    "enraged_combos": [],
    "idle_gap": 0.8,
    "kind": "wild",
@@ -3109,6 +3109,48 @@
   "style": "hero"
  },
  "items": {
+  "ballad_breaker": {
+   "describe": "Heavy cuts, 200% damage",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.14, 0.13, 0.15, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.14, 0.13, 0.15, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.7,
+    "damage": 2.0,
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.36,
+    "loot": true,
+    "name": "Ballad-Breaker",
+    "price": 2400,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [1440, 2880]
+  },
   "buckler": {
    "describe": "35 shield, wide perfect block, Duelist set",
    "exists": true,
@@ -3973,7 +4015,15 @@
  "items_by_slot": [
   [
    "weapon",
-   ["iron_longsword", "wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver"]
+   [
+    "iron_longsword",
+    "wardens_brand",
+    "twin_fangs",
+    "frostbite_pair",
+    "pyre_greatsword",
+    "stormcleaver",
+    "ballad_breaker"
+   ]
   ],
   [
    "helm",
@@ -4010,14 +4060,14 @@
   "village": ["", "", "", "", "", "", "", "", "", ""]
  },
  "land_region_of_foe": [
-  ["thrall", "The Meadows"],
-  ["bandit", "Greywood"],
+  ["thrall", "The Pale Acres"],
+  ["bandit", "Gibbet Wood"],
   ["wight", "Mirefen"],
-  ["brute", "The Scar"],
-  ["keeper", "The Old Ruins"],
-  ["poacher", "Greywood"],
+  ["brute", "The Delf"],
+  ["keeper", "Kingsrubble"],
+  ["poacher", "Gibbet Wood"],
   ["hexer", "Mirefen"],
-  ["seer", "The Old Ruins"],
+  ["seer", "Kingsrubble"],
   ["pyre", "The Ashlands"]
  ],
  "level_for_xp": [
@@ -4032,11 +4082,4975 @@
   [1000000, 99],
   [20000000, 99]
  ],
+ "loot": {
+  "data": {
+   "chances": {
+    "common": 0.5,
+    "legendary": 0.005,
+    "rare": 0.03,
+    "uncommon": 0.15
+   },
+   "colors": {
+    "common": "Color(0.5412, 0.5216, 0.502, 1.0)",
+    "legendary": "Color(0.949, 0.702, 0.2392, 1.0)",
+    "rare": "Color(0.702, 0.0706, 0.1059, 1.0)",
+    "uncommon": "Color(0.9098, 0.8784, 0.8118, 1.0)"
+   },
+   "kinds": {
+    "boss": {
+     "after": 0.25,
+     "first_chance": 1.0,
+     "rare_k": 1.0,
+     "rolls": 2
+    },
+    "elite": {
+     "rare_k": 2.0,
+     "rolls": 2
+    },
+    "mob": {
+     "rare_k": 1.0,
+     "rolls": 1
+    }
+   },
+   "pools": {
+    "ash": [
+     ["cinder", "common"],
+     ["ember_ore", "common"],
+     ["ember_glass", "uncommon"],
+     ["lung_pipe", "uncommon"],
+     ["ember_glass_blade", "rare"]
+    ],
+    "beast": [
+     ["raw_meat", "common"],
+     ["hide", "common"],
+     ["wolf_fang", "uncommon"],
+     ["wolf_pelt", "rare"]
+    ],
+    "forge": [
+     ["iron_ore", "common"],
+     ["ember_ore", "uncommon"],
+     ["broken_blade", "uncommon"],
+     ["wardens_plate", "rare"]
+    ],
+    "grave": [
+     ["bone", "common"],
+     ["grave_dust", "common"],
+     ["warden_bell", "uncommon"],
+     ["cinder_vial", "rare"]
+    ],
+    "mire": [
+     ["bogroot", "common"],
+     ["drowned_rosary", "uncommon"],
+     ["bell_bronze", "uncommon"],
+     ["frost_bind", "rare"]
+    ],
+    "outlaw": [
+     ["hide", "common"],
+     ["tally_page", "common"],
+     ["arrow", "common"],
+     ["throwing_knives", "rare"],
+     ["hunters_bow", "rare"]
+    ],
+    "ruin": [
+     ["cinder", "common"],
+     ["red_thread", "common"],
+     ["choir_fork", "uncommon"],
+     ["crown_shard", "rare"],
+     ["ember_bolt", "rare"]
+    ],
+    "sworn": [
+     ["broken_blade", "common"],
+     ["cinder", "common"],
+     ["rook_feather", "uncommon"],
+     ["watchers_helm", "rare"],
+     ["tower_shield", "rare"],
+     ["oath_ring", "rare"]
+    ]
+   },
+   "rarities": ["common", "uncommon", "rare", "legendary"],
+   "tables": {
+    "ash_wolf": {
+     "kind": "mob",
+     "pools": ["beast"]
+    },
+    "ashborn_bruiser": {
+     "kind": "mob",
+     "pools": ["ash", "forge"]
+    },
+    "ashborn_raider": {
+     "kind": "mob",
+     "pools": ["ash"]
+    },
+    "bandit": {
+     "kind": "mob",
+     "pools": ["outlaw"]
+    },
+    "barrow_knight": {
+     "kind": "mob",
+     "pools": ["grave", "sworn"]
+    },
+    "bell_wraith": {
+     "kind": "mob",
+     "pools": ["grave", "mire"]
+    },
+    "big_gaz": {
+     "kind": "boss",
+     "pools": ["ash"],
+     "signature": [
+      ["ember_glass_blade", "rare"]
+     ]
+    },
+    "brute": {
+     "kind": "mob",
+     "pools": ["forge"]
+    },
+    "choir_cantor": {
+     "kind": "mob",
+     "pools": ["ruin"]
+    },
+    "choir_penitent": {
+     "kind": "mob",
+     "pools": ["ruin"]
+    },
+    "drowned_abbess": {
+     "kind": "boss",
+     "pools": ["mire", "grave"],
+     "signature": [
+      ["bell_bronze", "uncommon"]
+     ]
+    },
+    "elite1": {
+     "kind": "elite",
+     "pools": ["sworn"]
+    },
+    "elite2": {
+     "kind": "elite",
+     "pools": ["sworn", "forge"]
+    },
+    "elite3": {
+     "kind": "elite",
+     "pools": ["sworn"]
+    },
+    "elite4": {
+     "kind": "elite",
+     "pools": ["sworn"]
+    },
+    "elite5": {
+     "kind": "elite",
+     "pools": ["sworn"]
+    },
+    "glass_golem": {
+     "kind": "mob",
+     "pools": ["ash", "forge"]
+    },
+    "guardian1": {
+     "kind": "boss",
+     "pools": ["sworn"],
+     "signature": [
+      ["wardens_brand", "uncommon"]
+     ]
+    },
+    "guardian2": {
+     "kind": "boss",
+     "pools": ["sworn", "mire"],
+     "signature": [
+      ["twin_fangs", "uncommon"],
+      ["duelists_hood", "uncommon"],
+      ["buckler", "uncommon"]
+     ]
+    },
+    "guardian3": {
+     "kind": "boss",
+     "pools": ["sworn", "forge"],
+     "signature": [
+      ["pyre_greatsword", "rare"]
+     ]
+    },
+    "guardian4": {
+     "kind": "boss",
+     "pools": ["sworn"],
+     "signature": [
+      ["oath_ring", "uncommon"]
+     ]
+    },
+    "guardian5": {
+     "kind": "boss",
+     "pools": ["sworn", "grave"],
+     "signature": [
+      ["stormcleaver", "rare"],
+      ["ember_ring", "uncommon"]
+     ]
+    },
+    "hexer": {
+     "kind": "mob",
+     "pools": ["mire"]
+    },
+    "jamsheed": {
+     "entries": [
+      {
+       "first": true,
+       "id": "tally_page",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.1,
+       "one_of": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver"],
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.01,
+       "id": "ballad_breaker",
+       "rarity": "legendary"
+      },
+      {
+       "chance": 0.25,
+       "id": "cinder_vial",
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500,
+     "kind": "boss",
+     "pools": ["beast", "outlaw"]
+    },
+    "keeper": {
+     "kind": "mob",
+     "pools": ["ruin"]
+    },
+    "ledger_dunn": {
+     "kind": "boss",
+     "pools": ["outlaw"],
+     "signature": [
+      ["tally_page", "common"]
+     ]
+    },
+    "lesser1": {
+     "kind": "mob",
+     "pools": ["grave"]
+    },
+    "lesser2": {
+     "kind": "mob",
+     "pools": ["grave", "mire"]
+    },
+    "lesser3": {
+     "kind": "mob",
+     "pools": ["forge"]
+    },
+    "lesser4": {
+     "kind": "mob",
+     "pools": ["sworn"]
+    },
+    "lesser5": {
+     "kind": "mob",
+     "pools": ["ash"]
+    },
+    "poacher": {
+     "kind": "mob",
+     "pools": ["outlaw", "beast"]
+    },
+    "precentor": {
+     "kind": "boss",
+     "pools": ["ruin"],
+     "signature": [
+      ["choir_fork", "uncommon"]
+     ]
+    },
+    "pyre": {
+     "kind": "mob",
+     "pools": ["ash"]
+    },
+    "seer": {
+     "kind": "mob",
+     "pools": ["ruin"]
+    },
+    "tallyman": {
+     "kind": "mob",
+     "pools": ["outlaw"]
+    },
+    "thrall": {
+     "kind": "mob",
+     "pools": ["grave"]
+    },
+    "unburied_king": {
+     "kind": "boss",
+     "pools": ["ruin", "grave"],
+     "signature": [
+      ["crown_shard", "rare"]
+     ]
+    },
+    "usurper": {
+     "kind": "boss",
+     "pools": ["sworn"]
+    },
+    "wight": {
+     "kind": "mob",
+     "pools": ["grave", "mire"]
+    }
+   },
+   "weapons": {
+    "ballad_breaker": {
+     "a": "Color(0.0549, 0.0471, 0.0431, 1.0)",
+     "b": "Color(0.1843, 0.7882, 0.6588, 1.0)",
+     "c": "Color(0.7529, 0.2941, 0.8471, 1.0)",
+     "glow": "Color(0.949, 0.702, 0.2392, 1.0)",
+     "rarity": "legendary",
+     "span": [0.95, 1.6]
+    },
+    "frostbite_pair": {
+     "a": "Color(0.3725, 0.8471, 0.9412, 1.0)",
+     "rarity": "rare"
+    },
+    "iron_longsword": {
+     "rarity": "common"
+    },
+    "pyre_greatsword": {
+     "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
+     "rarity": "rare"
+    },
+    "stormcleaver": {
+     "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
+     "rarity": "rare"
+    },
+    "twin_fangs": {
+     "a": "Color(0.549, 0.4157, 0.3529, 1.0)",
+     "rarity": "uncommon",
+     "span": [0.12, 1.0]
+    },
+    "wardens_brand": {
+     "a": "Color(0.6902, 0.4784, 0.2039, 1.0)",
+     "rarity": "uncommon",
+     "span": [0.17, 1.52]
+    }
+   }
+  },
+  "rolls": {
+   "ash_wolf": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "ashborn_bruiser": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "ashborn_raider": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "bandit": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "throwing_knives",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "barrow_knight": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "watchers_helm",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "bell_wraith": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "big_gaz": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 2,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "brute": [
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "choir_cantor": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "choir_penitent": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "drowned_abbess": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "elite1": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "watchers_helm",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "elite2": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 2,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "elite3": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "watchers_helm",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "elite4": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "watchers_helm",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "elite5": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "watchers_helm",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "glass_golem": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "guardian1": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_brand",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_brand",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_brand",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "wardens_brand",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "guardian2": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "twin_fangs",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "buckler",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "frost_bind",
+       "n": 2,
+       "rarity": "rare"
+      },
+      {
+       "id": "duelists_hood",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "duelists_hood",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "twin_fangs",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "guardian3": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "pyre_greatsword",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "pyre_greatsword",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "guardian4": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "guardian5": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "stormcleaver",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "stormcleaver",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "ember_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "hexer": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "jamsheed": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "arrow",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    }
+   ],
+   "keeper": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "ledger_dunn": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "tally_page",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "lesser1": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "lesser2": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "lesser3": [
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "lesser4": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "lesser5": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "poacher": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "precentor": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 2,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "pyre": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "seer": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "tallyman": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "throwing_knives",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "thrall": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "unburied_king": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "warden_bell",
+       "n": 2,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 2,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 2,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "usurper": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "wight": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ]
+  }
+ },
  "new_save": {
   "assist": true,
   "best_floor": 1,
   "bloodline": 1,
   "boons": {},
+  "buttons": false,
+  "calm": false,
   "cinders": 0,
   "equipped": {
    "armour": "worn_plate",
@@ -4049,12 +9063,14 @@
   },
   "flags": {},
   "floor": 1,
+  "gesture_hint": false,
   "gold": 0,
   "in_tower": false,
   "inventory": ["iron_longsword", "plain_sallet", "worn_plate", "heater"],
   "kills": 0,
   "level": 1,
   "loop": 0,
+  "looted": [],
   "lore": [],
   "mastery": {},
   "mats": {},
@@ -4118,7 +9134,13 @@
   "side_trader",
   "side_cloaks",
   "side_hexer",
-  "side_lie"
+  "side_lie",
+  "cast_beds",
+  "cast_bells",
+  "cast_page",
+  "cast_hush",
+  "cast_glowy",
+  "cast_cart"
  ],
  "quests": {
   "a1_bone": {
@@ -4131,7 +9153,7 @@
     "I will tell Maren. Maren will say what Maren always says. Leave them be."
    ],
    "giver": "smith",
-   "journal": "The thralls of the Meadows are the dead of the Burning. They walk south toward the hearth and stop at the edge of its light.",
+   "journal": "The thralls of the Pale Acres are the dead of the Burning. They walk south toward the hearth and stop at the edge of its light.",
    "name": "What Walks South",
    "offer": [
     "Since the forge was lit, the field thralls come closer at night. They stand at the edge of the light and do nothing.",
@@ -4152,7 +9174,7 @@
      "mats": {
       "bone": 2
      },
-     "text": "Bring Brannoc 2 old bones. Field Thralls in the Meadows carry them.",
+     "text": "Bring Brannoc 2 old bones. Field Thralls in the Pale Acres carry them.",
      "to": "smith",
      "track": "Bring Brannoc 2 old bones"
     }
@@ -4197,7 +9219,7 @@
     {
      "do": "talk",
      "say": ["Sisters, once. They dug until the water took them, and after. That is what an oath does with a person."],
-     "text": "Return to Sister Wren in Hearthvale.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -4310,7 +9332,7 @@
      "say": [
       "You came back down. No one who faced the Warden has, in all my years. The tablet, then the Warden. What did he say?"
      ],
-     "text": "Go down to Hearthvale and tell Elder Maren what you found.",
+     "text": "Go down to Ballusbag and tell Elder Maren what you found.",
      "to": "elder",
      "track": "Tell Maren what you found"
     }
@@ -4355,7 +9377,7 @@
      "do": "reach",
      "place": "watch",
      "say": ["Cut in the stump, small and neat: ISOLDE. Through it, one deep stroke from a different knife."],
-     "text": "Find the fallen watchtower in Greywood, north-east of Warden Isolde.",
+     "text": "Find the fallen watchtower in Gibbet Wood, north-east of Warden Isolde.",
      "track": "Find the fallen watchtower"
     },
     {
@@ -4403,7 +9425,7 @@
      "do": "reach",
      "place": "circle",
      "say": ["The hum is not in the stones. It comes up through your boots, and it comes from the north."],
-     "text": "Stand in the standing stones, west of the Fisher's fire.",
+     "text": "Stand in the standing stones, west of Tam's Fire.",
      "track": "Stand in the standing stones"
     },
     {
@@ -4497,10 +9519,10 @@
       ]
      ]
     },
-    "A Keeper at the altar in the Old Ruins still talks. Ask him the wording, and tell me what he says."
+    "A Keeper at the altar in Kingsrubble still talks. Ask him the wording, and tell me what he says."
    ],
    "giver": "elder",
-   "journal": "Maren did not write the oath. A Keeper at the altar in the Old Ruins still talks, and holds the wording.",
+   "journal": "Maren did not write the oath. A Keeper at the altar in Kingsrubble still talks, and holds the wording.",
    "name": "No Ending",
    "order": 210,
    "requires": ["quest:a1_stair", "tier:2"],
@@ -4597,7 +9619,7 @@
       "Worn bright, and never let out. Years on one small head. Think on that as you climb. I have.",
       "My order dug as far as a sluice and stopped. It opens with a key, and I want that key more than I wanted the crown."
      ],
-     "text": "Return to Sister Wren in Hearthvale.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -4653,13 +9675,13 @@
      "do": "find",
      "relic": 4,
      "say": ["It is still tied for a rook's leg. The roost above it is empty, and has been for an age."],
-     "text": "You hold the Rook's Letter, taken from the Rookery up the fourth stair.",
+     "text": "You hold the Rook's Letter, taken from the Unsent Roost up the fourth stair.",
      "track": "Find the Rook's Letter"
     },
     {
      "do": "win",
      "say": ["Behind her gate, a row of graves, each the length of a sword. The last one is open."],
-     "text": "Defeat the Keeper of the Grave Gate, guardian of the Rookery.",
+     "text": "Defeat the Keeper of the Grave Gate, guardian of the Unsent Roost.",
      "tier": 4,
      "track": "Defeat the Keeper"
     },
@@ -4688,7 +9710,7 @@
       "You have come down with paper in your hand. Not a sword, not a ring. Paper.",
       "If it is for me, give it, or read it to me. If it is not, say so, and I will not ask what it holds."
      ],
-     "text": "Take the Rook's Letter down to Elder Maren in Hearthvale.",
+     "text": "Take the Rook's Letter down to Elder Maren in Ballusbag.",
      "to": "elder",
      "track": "Take the letter to Maren"
     }
@@ -4749,7 +9771,7 @@
       "ember_ore": 3
      },
      "say": [],
-     "text": "Bring Brannoc 3 ember ore. Mining 40 is needed; ember veins lie in the Ashlands and the Ruins.",
+     "text": "Bring Brannoc 3 ember ore. Mining 40 is needed; ember veins lie in the Ashlands and Kingsrubble.",
      "to": "smith",
      "track": "Bring Brannoc 3 ember ore"
     }
@@ -4794,7 +9816,7 @@
      "foes": ["keeper"],
      "need": 2,
      "say": ["It stops in the middle of a word. The word was the oath's."],
-     "text": "Defeat 2 Ruin Keepers in the Old Ruins.",
+     "text": "Defeat 2 Ruin Keepers in Kingsrubble.",
      "track": "Defeat 2 Ruin Keepers"
     },
     {
@@ -4813,6 +9835,376 @@
      "text": "Return to Keeper Oswin and say what you read.",
      "to": "oswin",
      "track": "Return to Keeper Oswin"
+    }
+   ]
+  },
+  "cast_beds": {
+   "accept": "Aye, I'll fetch it.",
+   "act": 2,
+   "decline": "Not now, Hobb.",
+   "finish": [
+    {
+     "else": "There. 'The last un', in chalk. First barrow I've ever filled. Bloody hell. Feels like church.",
+     "if": [
+      [
+       "flag:cast_beds=mine",
+       "There. Thy name in chalk. First rain'll have it off. Tower doesn't care, but I do, a bit. Don't tell nobody."
+      ]
+     ]
+    }
+   ],
+   "giver": "hobb",
+   "journal": {
+    "else": "Old Hobb has dug thirty-one barrows and filled none. He chalked the thirtieth heir's as 'the last un', and filled it.",
+    "if": [
+     [
+      "flag:cast_beds=mine",
+      "Old Hobb has dug thirty-one barrows and filled none. He chalked your own name on the first with bone in it."
+     ]
+    ]
+   },
+   "name": "Thirty-One Beds",
+   "offer": [
+    "Thirty-one. Tha's late. Kettle's been on since the last un.",
+    "I've dug every one of thy lot a bed and filled none of 'em. Tower keeps the bodies. I keep the shovel.",
+    "Bring us three old bone off them thralls in the Pale Acres. Summat should go in a barrow, even if it's not the right summat."
+   ],
+   "order": 600,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 30,
+    "xp": {
+     "slaying": 80
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["thrall"],
+     "need": 3,
+     "say": ["It falls face down toward the hearth, the way they all fall."],
+     "text": "Defeat 3 Field Thralls in the Pale Acres for Old Hobb's barrow.",
+     "track": "Defeat 3 Field Thralls"
+    },
+    {
+     "do": "bring",
+     "mats": {
+      "bone": 3
+     },
+     "say": ["Ta. Not thine, these, but they'll do. Nobody checks a barrow, pet. That's the beauty of 'em."],
+     "text": "Bring Old Hobb 3 old bone, at the barrows by the hearth.",
+     "to": "hobb",
+     "track": "Bring Hobb 3 old bone"
+    },
+    {
+     "choices": [
+      ["Put my name on it.", "mine"],
+      ["Put the thirtieth's name.", "last"]
+     ],
+     "do": "choose",
+     "reply": {
+      "last": ["Aye. Somebody should've. I never knew their name, so it's 'the last un'. They'd not have minded. Probably."],
+      "mine": [
+       "Bold. Most of thy lot can't stand to look at their own bed. Tha'll sleep in it one day or tha won't. Either way it's dug."
+      ]
+     },
+     "say": ["Right. Stone wants a name. Thine, or the last un's? I've chalk for one, not both."],
+     "text": "Tell Old Hobb whose name to chalk on the barrow.",
+     "to": "hobb",
+     "track": "Name the barrow"
+    }
+   ]
+  },
+  "cast_bells": {
+   "accept": "I'll go and look.",
+   "act": 2,
+   "decline": "Not tonight.",
+   "finish": ["Here. Ring that if owt grabs thee. It won't help, but it's well loud."],
+   "giver": "ketch",
+   "journal": {
+    "else": "Brother Ketch let a brazier go out to see what the dead would do. They came to it. He lit it again.",
+    "if": [
+     [
+      "flag:cast_bells=dark",
+      "Brother Ketch let a brazier go out to see what the dead would do. They came to it. He is leaving it dark."
+     ]
+    ]
+   },
+   "name": "Bells at Dusk",
+   "offer": [
+    "Bells at dusk, bells at dawn, and the dead still get up for a piss at midnight.",
+    "Warden's creed: let the dead sleep, let the fire eat, ask nowt. I've got questions, me.",
+    "Brazier by the standing stones went out three nights back. I might've let it. Go and see what's walkin' there, and put it down."
+   ],
+   "order": 610,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 40,
+    "xp": {
+     "agility": 40,
+     "slaying": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "circle",
+     "say": [
+      "The brazier is cold. Round it the grass is trodden flat in a ring, as if something walked it all night and never left."
+     ],
+     "text": "Go to the standing stones in the Pale Acres, where Brother Ketch's brazier went out.",
+     "track": "Visit the standing stones"
+    },
+    {
+     "do": "kill",
+     "foes": ["thrall"],
+     "need": 2,
+     "say": ["The last one goes down with a hand out to the dead brazier, like a man warming himself at nothing."],
+     "text": "Defeat 2 Field Thralls drawn to the cold brazier.",
+     "track": "Defeat 2 Field Thralls"
+    },
+    {
+     "choices": [
+      ["Light it again.", "light"],
+      ["Leave it dark.", "dark"]
+     ],
+     "do": "choose",
+     "reply": {
+      "dark": ["Ha! Proper. I'll leave it out and keep a tally. If the dead want the fire, I want to know what for."],
+      "light": ["Aye. Fair. Creed wins again. I'll light it, ring the bloody bell and pretend I never asked owt."]
+     },
+     "say": [
+      "Well? Do I light it again, or leave it dark and see what else turns up? I've a match and a guilty conscience."
+     ],
+     "text": "Tell Brother Ketch whether to light the brazier again.",
+     "to": "ketch",
+     "track": "Tell Ketch about the brazier"
+    }
+   ]
+  },
+  "cast_cart": {
+   "accept": "I'll fetch your stash.",
+   "act": 2,
+   "decline": "Not today, Daz.",
+   "finish": ["Jamsheed? Aye, seen him. Took a hat off me. Didn't pay. I didn't ask him to."],
+   "giver": "daz",
+   "journal": "Daz the Pedlar's stash was under the fallen watchtower. The crown was tin. The glass was real, and still warm.",
+   "name": "Fell Off a Cart",
+   "offer": [
+    "Ey, ey, lit one. Genuine Crown shard, this. Fell off a cart. A royal cart.",
+    "Thing is, bandits had the rest of the cart. My stash is up the fallen watchtower in Gibbet Wood, and they're sat on it.",
+    "Shift three of 'em and fetch what's left. I'll see thee right. I don't do refunds, mind. I do disappearin'."
+   ],
+   "order": 650,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 75,
+    "mats": {
+     "cinder": 4
+    },
+    "xp": {
+     "slaying": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["bandit"],
+     "need": 3,
+     "say": ["This one wears three hats, one on top of the other. None of them fits."],
+     "text": "Defeat 3 Gibbet Wood Bandits sitting on Daz's stash.",
+     "track": "Defeat 3 bandits"
+    },
+    {
+     "do": "reach",
+     "place": "watch",
+     "say": [
+      "Under the fallen beams: a sack of odd boots, a dented crown made of tin, and four shards of black glass, still warm."
+     ],
+     "text": "Search the fallen watchtower in Gibbet Wood for Daz's stash.",
+     "track": "Search the fallen watchtower"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Me crown! ...Me tin crown. Aye, well, the real one's at home. Keep the glass, it's no good to me. Hot goods. Literally."
+     ],
+     "text": "Bring Daz the Pedlar what is left of his stash.",
+     "to": "daz",
+     "track": "Return Daz's stash"
+    }
+   ]
+  },
+  "cast_glowy": {
+   "accept": "I'll get the salve.",
+   "act": 2,
+   "decline": "Not now, Kayleigh.",
+   "finish": [
+    {
+     "else": "If I'm the next one, will you leave us your sword? Only jokin'. Mostly.",
+     "if": [
+      ["flag:cast_glowy=tell", "Tell him it stings, an' all. Maybe he'll care."]
+     ]
+    }
+   ],
+   "giver": "kayleigh",
+   "journal": {
+    "else": "Kayleigh, a child of Ballusbag, has the Cinderlight. You promised not to tell Maren.",
+    "if": [
+     ["flag:cast_glowy=tell", "Kayleigh, a child of Ballusbag, has the Cinderlight. You said Maren should know."]
+    ]
+   },
+   "name": "The Glowy Thing",
+   "offer": [
+    "Are you the lit one? Me mam says you'll be dead by Tuesday.",
+    "I can do the glowy thing an' all. Look. ...It stings a bit.",
+    "Sister Wren does a salve for burns. Fetch her three hearthbloom for it? Don't say who it's for."
+   ],
+   "order": 640,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 20,
+    "xp": {
+     "alchemy": 60,
+     "foraging": 40
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "marigold": 3
+     },
+     "say": [
+      "Hearthbloom for a burn. I will not ask whose. Wrists, and the throat. Tell her thin, twice a day, and to keep her sleeves down."
+     ],
+     "text": "Bring Sister Wren 3 hearthbloom for a burn salve.",
+     "to": "alchemist",
+     "track": "Bring Wren 3 hearthbloom"
+    },
+    {
+     "choices": [
+      ["I won't tell him.", "secret"],
+      ["Maren should know.", "tell"]
+     ],
+     "do": "choose",
+     "reply": {
+      "secret": ["Swear? On thy blood? ...Ha, that's well dark, sorry. Ta, lit one. You're alright, you."],
+      "tell": ["You're a grass. ...He'll find out anyway, won't he. They always do. Go on, then. Tell him I'm not scared."]
+     },
+     "say": ["Smells minging. ...Oh. Oh, that's better. Don't tell Maren. He'll send me up the tower next."],
+     "text": "Take the salve back to Kayleigh in Ballusbag.",
+     "to": "kayleigh",
+     "track": "Take Kayleigh the salve"
+    }
+   ]
+  },
+  "cast_hush": {
+   "accept": "I'll clear the way.",
+   "act": 2,
+   "decline": "Not my problem.",
+   "finish": [
+    "One more thing. In a fight the cantors don't sing. They hum: 'Hush. Hush. The last verse wakes.' Over and over. Thought you should know."
+   ],
+   "giver": "tyler",
+   "journal": {
+    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Ballusbag.",
+    "if": [
+     [
+      "flag:cast_hush=back",
+      "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. He has gone back to the Choir to listen for you."
+     ]
+    ]
+   },
+   "name": "The Full Stop",
+   "offer": [
+    "He says the king's only sleepin', yeah? And the story's got no endin'. He says you're the full stop. Dunno what that means. Well creepy.",
+    "He wants your blood. Not all of it. Well. Most of it.",
+    "Look, I'm not sewin' me gob shut for nobody. Keepers stand guard round the altar. Put three down and I can leg it while he's hummin'."
+   ],
+   "order": 630,
+   "requires": ["quest:a1_stair", "quest:oath"],
+   "reward": {
+    "gold": 90,
+    "xp": {
+     "slaying": 150
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["keeper"],
+     "need": 3,
+     "say": ["Red thread is wound round its gauntlet a hundred times, the kind a choir uses to keep a mouth shut."],
+     "text": "Defeat 3 Ruin Keepers around the broken altar in Kingsrubble.",
+     "track": "Defeat 3 Ruin Keepers"
+    },
+    {
+     "choices": [
+      ["Run to Ballusbag. Ask for Old Hobb.", "vale"],
+      ["Go back and listen for me.", "back"]
+     ],
+     "do": "choose",
+     "reply": {
+      "back": ["Spyin'? On him? ...Buzzin'. Terrified, but buzzin'. I'll hum when he hums and tell you what it's about."],
+      "vale": ["Ballusbag? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."]
+     },
+     "say": ["Right, that's them sorted. Where am I goin', then? I've never been anywhere he didn't send me."],
+     "text": "Tell Tyler where to run.",
+     "to": "tyler",
+     "track": "Tell Tyler where to run"
+    }
+   ]
+  },
+  "cast_page": {
+   "accept": "Deal. Three poachers.",
+   "act": 2,
+   "decline": "Keep your book.",
+   "finish": [
+    "Every heir who ran was brought back alive. That is more than the stair promised them. I did not say I liked the sum."
+   ],
+   "giver": "dunn",
+   "journal": "Ledger Dunn sold you your own page of the Tallymen's book. Every hunt for an heir who ran was paid for in Maren's hand.",
+   "name": "Page Four Hundred and Eleven",
+   "offer": [
+    "Every kill's a line, every line's a coin, and every coin's owed somebody, la.",
+    "Your name's on page four hundred and eleven. Want to buy it? Mates' rates.",
+    "Poachers in Gibbet Wood owe the book and won't pay. Close three of their lines and the page is yours. Book takes payment in kind."
+   ],
+   "order": 620,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 60,
+    "lore": ["tally_page"],
+    "xp": {
+     "slaying": 100
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["poacher"],
+     "need": 3,
+     "say": ["Under its coat it carries a strip of ledger: rows of red tally marks, and no names."],
+     "text": "Defeat 3 Gibbet Wood Poachers who owe the Tallymen.",
+     "track": "Defeat 3 poachers"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Three lines closed. Lovely. Here's your page, signed and all. Now read the bottom, la. Who paid for the hunts?",
+      "Same hand, every page, two hundred years. Your elder writes lovely."
+     ],
+     "text": "Collect your page from Ledger Dunn on the Gibbet Wood road.",
+     "to": "dunn",
+     "track": "Collect your page from Dunn"
+    },
+    {
+     "do": "talk",
+     "say": ["Yes. That is my hand. The Tallymen are paid from the hearth's purse to bring back the ones who run."],
+     "text": "Show Elder Maren the page from the Tallymen's ledger.",
+     "to": "elder",
+     "track": "Show Maren the ledger page"
     }
    ]
   },
@@ -4844,7 +10236,7 @@
       "copper_ore": 4,
       "oak_log": 2
      },
-     "text": "Bring Brannoc 4 copper ore and 2 oak logs. Copper rock lies in the Meadows and the Scar; oaks grow everywhere.",
+     "text": "Bring Brannoc 4 copper ore and 2 oak logs. Copper rock lies in the Pale Acres and the Delf; oaks grow everywhere.",
      "to": "smith",
      "track": "Bring Brannoc 4 copper, 2 oak"
     }
@@ -4887,7 +10279,7 @@
      "mats": {
       "meal_trout": 1
      },
-     "text": "Cook a trout on the Fisher's fire and bring it to Old Tam.",
+     "text": "Cook a trout on Tam's Fire and bring it to Old Tam.",
      "to": "fisher",
      "track": "Bring Old Tam a grilled trout"
     }
@@ -4944,7 +10336,7 @@
     },
     {
      "do": "talk",
-     "text": "Return to Sister Wren in Hearthvale.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -4960,7 +10352,7 @@
    "name": "The First Oath",
    "offer": [
     "You have the look of your line. They all came to me before they went north.",
-    "Before you climb, see what you are climbing for. Stand at the tower gate. Then find the broken altar in the Old Ruins, where the oath was first sworn."
+    "Before you climb, see what you are climbing for. Stand at the tower gate. Then find the broken altar in Kingsrubble, where the oath was first sworn."
    ],
    "order": 100,
    "requires": [],
@@ -4984,7 +10376,7 @@
      "say": [
       "Under the moss: 'While one of us tends the fire, none of us need burn.' Below it, a second line, scratched later: 'A lie.'"
      ],
-     "text": "Find the broken altar in the Old Ruins, north-east beyond the river.",
+     "text": "Find the broken altar in Kingsrubble, north-east beyond the river.",
      "track": "Find the broken altar"
     },
     {
@@ -5007,9 +10399,9 @@
    "act": 1,
    "finish": ["The forest remembers who stood for it."],
    "giver": "ranger",
-   "name": "Poachers in Greywood",
+   "name": "Poachers in Gibbet Wood",
    "offer": [
-    "Greywood was a king's forest once. Now it is bandits and poachers, and I am one warden.",
+    "Gibbet Wood was a king's forest once. Now it is bandits and poachers, and I am one warden.",
     "Put down three of them. Bandit or poacher, I am not particular."
    ],
    "order": 35,
@@ -5024,7 +10416,7 @@
      "do": "kill",
      "foes": ["bandit", "poacher"],
      "need": 3,
-     "text": "Defeat 3 bandits or poachers in Greywood.",
+     "text": "Defeat 3 bandits or poachers in Gibbet Wood.",
      "track": "Defeat 3 bandits or poachers"
     },
     {
@@ -5034,7 +10426,7 @@
      ],
      "do": "choose",
      "say": [
-      "Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Hearthvale are on it.",
+      "Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Ballusbag are on it.",
       "They will have offered you coin to lose it. What did you do?"
      ],
      "text": "Return to Warden Isolde at the end of the forest road.",
@@ -5059,7 +10451,7 @@
     }
    ],
    "giver": "villager",
-   "journal": "Hearthvale leaves bread out for the heirs. Maren did not ask for it, and did not ask the village to stop.",
+   "journal": "Ballusbag leaves bread out for the heirs. Maren did not ask for it, and did not ask the village to stop.",
    "name": "Hearth Bread",
    "offer": [
     "My mother left bread on the hearthstone for the heirs going north. So do I. It never gets eaten.",
@@ -5106,7 +10498,7 @@
    "name": "Wren's Cloaks",
    "offer": [
     "The moth has found my shelf, and it has started on the oldest cloak.",
-    "Bring me four marigold. Laid in the wool, it keeps the moth out. The cloaks are all that shelf has to keep."
+    "Bring me four hearthbloom. Laid in the wool, it keeps the moth out. The cloaks are all that shelf has to keep."
    ],
    "order": 560,
    "requires": ["quest:a1_stair", "quest:a1_diggers", "!active:side_hexer"],
@@ -5126,9 +10518,9 @@
       "Good. Between the folds, so. Now the part I cannot do myself. Take the newest cloak to the shrine and lay it in the water.",
       "The fen has no graves to give. The shrine is the nearest it comes."
      ],
-     "text": "Bring Sister Wren 4 marigold. It grows on open ground in the Meadows.",
+     "text": "Bring Sister Wren 4 hearthbloom. It grows on open ground in the Pale Acres.",
      "to": "alchemist",
-     "track": "Bring Wren 4 marigold"
+     "track": "Bring Wren 4 hearthbloom"
     },
     {
      "do": "reach",
@@ -5145,7 +10537,7 @@
       "Gone down clean. I thought the reeds would catch it. Look at the shelf. It holds one cloak more than you have dead.",
       "New wool, cut to your shoulders. I did not ask. Do not look at it like that."
      ],
-     "text": "Return to Sister Wren in Hearthvale.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
     }
@@ -5223,11 +10615,11 @@
     "I refused the oath, and they took the road after me. That is what refusing costs. It is always another."
    ],
    "giver": "ranger",
-   "journal": "Bandits put down in Greywood wake by the hearthstone. They have your jaw, and Isolde has stopped looking.",
+   "journal": "Bandits put down in Gibbet Wood wake by the hearthstone. They have your jaw, and Isolde has stopped looking.",
    "name": "Sore but Whole",
    "offer": [
     "I have stopped looking at the faces of the bandits on my road. I had begun to know them.",
-    "Put three down. Then go to Hearthvale and ask who woke on the hearthstone at dawn. Do not say why you ask."
+    "Put three down. Then go to Ballusbag and ask who woke on the hearthstone at dawn. Do not say why you ask."
    ],
    "order": 540,
    "requires": ["quest:a1_stair", "quest:a1_struck"],
@@ -5244,16 +10636,16 @@
      "foes": ["bandit"],
      "need": 3,
      "say": ["He drops his knife and looks at your face. Not afraid. Only trying to place it."],
-     "text": "Defeat 3 Greywood Bandits.",
-     "track": "Defeat 3 Greywood Bandits"
+     "text": "Defeat 3 Gibbet Wood Bandits.",
+     "track": "Defeat 3 Gibbet Wood Bandits"
     },
     {
      "do": "talk",
      "say": [
-      "Three of them, at dawn, sore as if they had fallen off a roof. Strangers. They asked the way to Greywood and would not wait for bread.",
+      "Three of them, at dawn, sore as if they had fallen off a roof. Strangers. They asked the way to Gibbet Wood and would not wait for bread.",
       "They had a look about them. Like someone I know. I could not say who."
      ],
-     "text": "Ask a villager in Hearthvale who woke on the hearthstone at dawn.",
+     "text": "Ask a villager in Ballusbag who woke on the hearthstone at dawn.",
      "to": "villager",
      "track": "Ask who woke on the hearthstone"
     },
@@ -5328,9 +10720,9 @@
    "act": 2,
    "decline": "Not now.",
    "finish": [
-    "Marigold on this side of the stake, ashbloom on that. I did not choose where the line falls. I only mark it.",
+    "Hearthbloom on this side of the stake, ashbloom on that. I did not choose where the line falls. I only mark it.",
     {
-     "else": "The buried ones lie where I put them. It is the one thing in the Meadows I have managed to keep still.",
+     "else": "The buried ones lie where I put them. It is the one thing in the Pale Acres I have managed to keep still.",
      "if": [
       [
        "flag:side_thralls=burn",
@@ -5340,7 +10732,7 @@
     }
    ],
    "giver": "nan",
-   "journal": "Nan stakes where marigold stops. The line moves a row nearer the hearth each year. Tam grew beans past the stones.",
+   "journal": "Nan stakes where hearthbloom stops. The line moves a row nearer the hearth each year. Tam grew beans past the stones.",
    "name": "The Last Stake",
    "offer": [
     {
@@ -5352,8 +10744,8 @@
       ]
      ]
     },
-    "I drive a stake wherever marigold stops. Every year it stops a row nearer the hearth, and ashbloom starts.",
-    "Bring me three marigold for the last stake. Then ask Tam how far the warm reached when he was young."
+    "I drive a stake wherever hearthbloom stops. Every year it stops a row nearer the hearth, and ashbloom starts.",
+    "Bring me three hearthbloom for the last stake. Then ask Tam how far the warm reached when he was young."
    ],
    "order": 530,
    "requires": ["quest:a1_stair", "quest:side_thralls"],
@@ -5370,9 +10762,9 @@
       "marigold": 3
      },
      "say": ["Set at the last stake. If they take, the line holds a year. If they do not, I drive another stake."],
-     "text": "Bring Nan Harrow 3 marigold. It grows on open ground in the Meadows.",
+     "text": "Bring Nan Harrow 3 hearthbloom. It grows on open ground in the Pale Acres.",
      "to": "nan",
-     "track": "Bring Nan 3 marigold"
+     "track": "Bring Nan 3 hearthbloom"
     },
     {
      "do": "talk",
@@ -5410,7 +10802,7 @@
    "name": "The Mine Road",
    "offer": [
     "The brutes have the mine road. I want iron and cannot get to it.",
-    "Put three down on the Scar road. Bring me four iron ore from the rock they stand on. It wants a practised pick."
+    "Put three down on the Delf road. Bring me four iron ore from the rock they stand on. It wants a practised pick."
    ],
    "order": 510,
    "requires": ["quest:a1_stair", "quest:a1_bone"],
@@ -5427,7 +10819,7 @@
      "foes": ["brute"],
      "need": 3,
      "say": ["A mark is struck into its back, small and deep. It is the mark under the grip of your own sword."],
-     "text": "Defeat 3 Stone Brutes on the mine road in the Scar.",
+     "text": "Defeat 3 Stone Brutes on the mine road in the Delf.",
      "track": "Defeat 3 Stone Brutes"
     },
     {
@@ -5436,7 +10828,7 @@
       "iron_ore": 4
      },
      "say": [],
-     "text": "Bring Brannoc 4 iron ore. Mining 15 is needed; iron rock lies in the Scar.",
+     "text": "Bring Brannoc 4 iron ore. Mining 15 is needed; iron rock lies in the Delf.",
      "to": "smith",
      "track": "Bring Brannoc 4 iron ore"
     }
@@ -5488,7 +10880,7 @@
      "foes": ["thrall"],
      "need": 3,
      "say": ["It goes down between two furrows, face to the vale, as if it had been walking home."],
-     "text": "Defeat 3 Field Thralls in the Meadows.",
+     "text": "Defeat 3 Field Thralls in the Pale Acres.",
      "track": "Defeat 3 Field Thralls"
     },
     {
@@ -5533,10 +10925,10 @@
     }
    ],
    "giver": "ranger",
-   "journal": "The Trader's name was on the poachers' tally. You and Isolde settled what was to be done with it.",
-   "name": "Trader's Tally",
+   "journal": "The Fence's name was on the poachers' tally. You and Isolde settled what was to be done with it.",
+   "name": "The Fence's Tally",
    "offer": [
-    "The tally you gave me has a name I have kept quiet about. The Trader's. He bought the deer, and sold them back to the vale.",
+    "The tally you gave me has a name I have kept quiet about. The Fence's. He bought the deer, and sold them back to the vale.",
     "I can post it or I can hold it. Ask the vale what it thinks of his venison. Then tell me which."
    ],
    "order": 550,
@@ -5550,15 +10942,15 @@
    "steps": [
     {
      "do": "talk",
-     "say": ["The Trader's venison? Best in the vale, and half the price. Nobody asks where a bargain comes from."],
-     "text": "Ask a villager in Hearthvale what the vale thinks of the Trader's venison.",
+     "say": ["The Fence's venison? Best in the vale, and half the price. Nobody asks where a bargain comes from."],
+     "text": "Ask a villager in Ballusbag what the vale thinks of the Fence's venison.",
      "to": "villager",
      "track": "Ask what the vale thinks"
     },
     {
      "choices": [
       ["Post it on the hearthstone.", "post"],
-      ["Hold it over the Trader.", "hold"]
+      ["Hold it over the Fence.", "hold"]
      ],
      "do": "choose",
      "reply": {
@@ -5568,7 +10960,7 @@
       "post": ["Then the vale reads what it has been eating. They will not thank me. They will not thank anyone."]
      },
      "say": ["Two uses for a list of names. Nail it where the vale can read it, or keep it and let him know we have it."],
-     "text": "Tell Warden Isolde: post the tally, or hold it over the Trader.",
+     "text": "Tell Warden Isolde: post the tally, or hold it over the Fence.",
      "to": "ranger",
      "track": "Post the tally or hold it"
     }
@@ -5579,7 +10971,7 @@
   "agility": [],
   "alchemy": [
    {
-    "inputs": "0/2 Marigold",
+    "inputs": "0/2 Hearthbloom",
     "name": "Flask",
     "recipe": {
      "in": {
@@ -5611,7 +11003,7 @@
     }
    },
    {
-    "inputs": "0/1 Ashbloom,  0/2 Marigold",
+    "inputs": "0/1 Ashbloom,  0/2 Hearthbloom",
     "name": "Surge tonic",
     "recipe": {
      "in": {
@@ -5667,7 +11059,7 @@
     }
    },
    {
-    "inputs": "0/1 Raw pike,  0/1 Marigold",
+    "inputs": "0/1 Raw pike,  0/1 Hearthbloom",
     "name": "Pike stew",
     "recipe": {
      "in": {
@@ -6132,7 +11524,23 @@
    ["meal_meat", 16],
    ["bone", 5],
    ["hide", 7],
-   ["cinder", 18]
+   ["cinder", 18],
+   ["grave_dust", 5],
+   ["tally_page", 3],
+   ["red_thread", 6],
+   ["warden_bell", 30],
+   ["wolf_fang", 24],
+   ["drowned_rosary", 30],
+   ["bell_bronze", 32],
+   ["broken_blade", 20],
+   ["choir_fork", 34],
+   ["rook_feather", 26],
+   ["ember_glass", 36],
+   ["lung_pipe", 30],
+   ["cinder_vial", 120],
+   ["wolf_pelt", 90],
+   ["crown_shard", 150],
+   ["ember_glass_blade", 180]
   ],
   "max_flasks": 3,
   "stock": [
@@ -6175,6 +11583,13 @@
     "buy": 1200,
     "id": "stormcleaver",
     "sell": 480,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2400,
+    "id": "ballad_breaker",
+    "sell": 960,
     "starting": false,
     "tab": "weapon"
    },
@@ -6453,6 +11868,34 @@
      ["hit", 2.0, 0.7, 0.0, 0.0],
      ["break", -6.0, 0.9, 0.06, 0.0]
     ]
+   },
+   "READ": {
+    "calm_brightness": 0.85,
+    "calm_saturation": 0.15,
+    "easy": 1.6,
+    "hard": 1.0,
+    "hold_time": 0.2,
+    "kind": {
+     "elite": 0.93,
+     "guardian": 0.85,
+     "lesser": 1.0,
+     "wild": 1.0
+    },
+    "loop_step": 0.25,
+    "max_of_windup": 0.6,
+    "panel_freeze": 0.26,
+    "panel_ink": "Color(0.02, 0.015, 0.015, 1.0)",
+    "panel_red": "Color(0.74, 0.05, 0.04, 1.0)",
+    "panel_time": 0.3,
+    "perfect_of_window": 0.45,
+    "riposte_mult": 2.0,
+    "tap_move": 28.0,
+    "ting_buzz": 18,
+    "ting_db": -3.0,
+    "ting_pitch": 1.3,
+    "ting_sound": "tell",
+    "touch_bonus": 0.04,
+    "wild_levels": [2, 46]
    }
   },
   "craft": {
@@ -6470,6 +11913,10 @@
      "name": "Ashbloom",
      "price": 24
     },
+    "bell_bronze": {
+     "name": "Bell bronze",
+     "price": 32
+    },
     "bogroot": {
      "name": "Bogroot",
      "price": 9
@@ -6478,9 +11925,21 @@
      "name": "Old bone",
      "price": 5
     },
+    "broken_blade": {
+     "name": "Broken heir blade",
+     "price": 20
+    },
+    "choir_fork": {
+     "name": "Bone tuning fork",
+     "price": 34
+    },
     "cinder": {
      "name": "Cinder shard",
      "price": 18
+    },
+    "cinder_vial": {
+     "name": "Cinderlight vial",
+     "price": 120
     },
     "cinderfish": {
      "name": "Raw cinderfish",
@@ -6490,9 +11949,29 @@
      "name": "Copper ore",
      "price": 4
     },
+    "crown_shard": {
+     "name": "Crown shard",
+     "price": 150
+    },
+    "drowned_rosary": {
+     "name": "Drowned rosary",
+     "price": 30
+    },
+    "ember_glass": {
+     "name": "Ember-glass shard",
+     "price": 36
+    },
+    "ember_glass_blade": {
+     "name": "Ember-glass blade",
+     "price": 180
+    },
     "ember_ore": {
      "name": "Ember ore",
      "price": 28
+    },
+    "grave_dust": {
+     "name": "Grave dust",
+     "price": 5
     },
     "hide": {
      "name": "Rough hide",
@@ -6502,8 +11981,12 @@
      "name": "Iron ore",
      "price": 10
     },
+    "lung_pipe": {
+     "name": "Lung-pipe",
+     "price": 30
+    },
     "marigold": {
-     "name": "Marigold",
+     "name": "Hearthbloom",
      "price": 3
     },
     "meal_cinder": {
@@ -6542,6 +12025,18 @@
      "name": "Raw meat",
      "price": 6
     },
+    "red_thread": {
+     "name": "Red thread",
+     "price": 6
+    },
+    "rook_feather": {
+     "name": "Rook feather",
+     "price": 26
+    },
+    "tally_page": {
+     "name": "Tally page",
+     "price": 3
+    },
     "tonic": {
      "name": "Surge tonic",
      "price": 40
@@ -6549,6 +12044,18 @@
     "trout": {
      "name": "Raw trout",
      "price": 4
+    },
+    "warden_bell": {
+     "name": "Cracked Warden bell",
+     "price": 30
+    },
+    "wolf_fang": {
+     "name": "Ash-wolf fang",
+     "price": 24
+    },
+    "wolf_pelt": {
+     "name": "Wolf pelt",
+     "price": 90
     }
    },
    "MAX_LEVEL": 99,
@@ -7215,6 +12722,17 @@
    },
    "UPGRADE_MAX": 2,
    "WEAPONS": {
+    "ballad_breaker": {
+     "break_mult": 1.7,
+     "damage": 2.0,
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.36,
+     "loot": true,
+     "name": "Ballad-Breaker",
+     "price": 2400,
+     "window": 0.04
+    },
     "frostbite_pair": {
      "break_mult": 0.9,
      "damage": 0.82,
@@ -7278,6 +12796,8 @@
    }
   },
   "land": {
+   "BASIN": "Vector2(24.0, 74.0)",
+   "BASIN_AXES": "Vector2(12.0, 4.0)",
    "BIOMES": {
     "ashlands": {
      "amb": "Color(0.4, 0.3961, 0.3961, 1.0)",
@@ -7297,7 +12817,7 @@
      "fog": "Color(0.2902, 0.3725, 0.3294, 1.0)",
      "ground": "Color(0.2667, 0.3529, 0.251, 1.0)",
      "key": "Color(0.8667, 0.9098, 0.7686, 1.0)",
-     "name": "Greywood"
+     "name": "Gibbet Wood"
     },
     "marsh": {
      "alt": "hexer",
@@ -7316,7 +12836,7 @@
      "fog": "Color(0.5333, 0.5529, 0.5216, 1.0)",
      "ground": "Color(0.3529, 0.4196, 0.2353, 1.0)",
      "key": "Color(0.9608, 0.902, 0.7686, 1.0)",
-     "name": "The Meadows"
+     "name": "The Pale Acres"
     },
     "quarry": {
      "amb": "Color(0.4667, 0.4431, 0.4314, 1.0)",
@@ -7324,7 +12844,7 @@
      "fog": "Color(0.4627, 0.4392, 0.4157, 1.0)",
      "ground": "Color(0.3529, 0.3216, 0.2824, 1.0)",
      "key": "Color(0.9412, 0.8863, 0.7843, 1.0)",
-     "name": "The Scar"
+     "name": "The Delf"
     },
     "ruins": {
      "alt": "seer",
@@ -7333,7 +12853,7 @@
      "fog": "Color(0.3725, 0.3765, 0.4078, 1.0)",
      "ground": "Color(0.3098, 0.3098, 0.2902, 1.0)",
      "key": "Color(0.851, 0.8667, 0.902, 1.0)",
-     "name": "The Old Ruins"
+     "name": "Kingsrubble"
     },
     "village": {
      "amb": "Color(0.5294, 0.5843, 0.6588, 1.0)",
@@ -7341,11 +12861,34 @@
      "fog": "Color(0.5686, 0.5569, 0.5216, 1.0)",
      "ground": "Color(0.3686, 0.4196, 0.2196, 1.0)",
      "key": "Color(1.0, 0.8863, 0.7216, 1.0)",
-     "name": "Hearthvale"
+     "name": "Ballusbag"
     }
    },
    "BRIDGE": "Rect2(66.0, -6.0, 28.0, 6.0)",
+   "BRIDGES": [
+    "Rect2(66.0, -6.0, 28.0, 6.0)",
+    "Rect2(-23.0, 63.5, 6.0, 16.0)",
+    "Rect2(43.0, 61.7, 6.0, 16.0)",
+    "Rect2(-72.0, 64.0, 4.0, 16.0)",
+    "Rect2(20.0, 63.0, 4.0, 9.0)"
+   ],
+   "CANAL": [
+    "Vector2(-112.0, 76.0)",
+    "Vector2(-70.0, 72.0)",
+    "Vector2(-30.0, 71.0)",
+    "Vector2(24.0, 74.0)",
+    "Vector2(75.0, 64.0)",
+    "Vector2(99.0, 55.0)"
+   ],
+   "CANAL_K": 1.5,
    "CHUNK": 40.0,
+   "DISTRICTS": [
+    ["Market", 0, -6],
+    ["Castle Ward", -22, -24],
+    ["Craft Ward", -26, 14],
+    ["Canal Ward", 24, 88],
+    ["Residential", 18, 40]
+   ],
    "FOES": {
     "bandit": {
      "accent": "Color(0.5, 0.75, 0.3, 1.0)",
@@ -7355,7 +12898,7 @@
      "drop": "hide",
      "hp": 0.5,
      "level": 8,
-     "name": "Greywood Bandit",
+     "name": "Gibbet Wood Bandit",
      "scale": 1.15,
      "style": "duelist"
     },
@@ -7404,7 +12947,7 @@
      "drop": "hide",
      "hp": 0.4,
      "level": 12,
-     "name": "Greywood Poacher",
+     "name": "Gibbet Wood Poacher",
      "ranged": "archer",
      "scale": 1.1,
      "style": "duelist"
@@ -7459,6 +13002,8 @@
      "style": "sentinel"
     }
    },
+   "GATES": [-1.5708, -0.3896, -2.9442, 2.0217, 0.7069, 1.0721],
+   "GATE_HALF": 0.1,
    "HOUSES": [
     "Vector2(-26.0, 0.0)",
     "Vector2(26.0, -2.0)",
@@ -7466,10 +13011,13 @@
     "Vector2(-30.0, 40.0)",
     "Vector2(-4.0, 52.0)",
     "Vector2(22.0, 50.0)",
-    "Vector2(-34.0, 20.0)"
+    "Vector2(-34.0, 20.0)",
+    "Vector2(8.0, 59.0)"
    ],
+   "KEEP": "Vector2(-22.0, -14.0)",
    "LAKE": "Vector2(126.0, 132.0)",
    "LAKE_R": 38.0,
+   "LOCK_X": -70.0,
    "NODES": {
     "ashbloom": {
      "charges": 1,
@@ -7543,7 +13091,7 @@
     },
     "marigold": {
      "charges": 1,
-     "label": "Marigold",
+     "label": "Hearthbloom",
      "level": 1,
      "mat": "marigold",
      "skill": "foraging",
@@ -7610,7 +13158,7 @@
     },
     {
      "id": "range",
-     "label": "Cooking fire",
+     "label": "Scran Fire",
      "pos": "Vector2(14.0, 6.0)",
      "r": 2.5,
      "skill": "cooking",
@@ -7634,14 +13182,14 @@
     },
     {
      "id": "store",
-     "label": "Trader",
+     "label": "The Fence",
      "pos": "Vector2(12.0, 36.0)",
      "r": 3.0,
      "type": "store"
     },
     {
      "id": "task",
-     "label": "Taskmaster",
+     "label": "Tally Post",
      "pos": "Vector2(-8.0, 40.0)",
      "r": 3.0,
      "type": "task"
@@ -7655,7 +13203,7 @@
     },
     {
      "id": "camp_fire",
-     "label": "Fisher's fire",
+     "label": "Tam's Fire",
      "pos": "Vector2(85.0, 110.0)",
      "r": 3.0,
      "skill": "cooking",
@@ -7671,7 +13219,7 @@
     },
     {
      "id": "stones",
-     "label": "Stepping stones",
+     "label": "Slippy Stones",
      "pos": "Vector2(60.0, -150.0)",
      "r": 3.0,
      "type": "stones"
@@ -7726,6 +13274,48 @@
      "type": "npc"
     },
     {
+     "id": "hobb",
+     "label": "Old Hobb",
+     "pos": "Vector2(-8.0, 24.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "kayleigh",
+     "label": "Kayleigh",
+     "pos": "Vector2(-14.0, 30.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "ketch",
+     "label": "Brother Ketch",
+     "pos": "Vector2(36.0, 58.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "dunn",
+     "label": "Ledger Dunn",
+     "pos": "Vector2(-100.0, 6.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "tyler",
+     "label": "Tyler",
+     "pos": "Vector2(104.0, -172.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "daz",
+     "label": "Daz the Pedlar",
+     "pos": "Vector2(52.0, 4.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
      "id": "shrine",
      "label": "Mire shrine",
      "pos": "Vector2(-92.0, 143.0)",
@@ -7759,17 +13349,27 @@
     ["Vector2(0.0, 16.0)", "Vector2(60.0, -3.0)", "Vector2(100.0, -3.0)", "Vector2(126.0, -14.0)"],
     ["Vector2(126.0, -14.0)", "Vector2(132.0, -90.0)", "Vector2(124.0, -170.0)"],
     ["Vector2(0.0, 20.0)", "Vector2(-70.0, 6.0)", "Vector2(-150.0, -10.0)"],
-    ["Vector2(0.0, 24.0)", "Vector2(-30.0, 90.0)", "Vector2(-90.0, 140.0)"],
-    ["Vector2(8.0, 30.0)", "Vector2(70.0, 90.0)", "Vector2(89.0, 114.0)"]
+    ["Vector2(0.0, 24.0)", "Vector2(-20.0, 58.0)", "Vector2(-20.0, 84.0)", "Vector2(-90.0, 140.0)"],
+    [
+     "Vector2(8.0, 30.0)",
+     "Vector2(46.0, 58.0)",
+     "Vector2(46.0, 80.0)",
+     "Vector2(70.0, 90.0)",
+     "Vector2(89.0, 114.0)"
+    ],
+    ["Vector2(-110.0, 67.0)", "Vector2(-70.0, 64.0)", "Vector2(-30.0, 63.5)", "Vector2(-20.0, 63.5)"]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
+   "STALLS": ["Vector2(-7.0, -2.0)", "Vector2(7.0, -2.0)", "Vector2(-7.0, -10.0)", "Vector2(7.0, -10.0)"],
    "START": "Vector3(0.0, 0.0, 34.0)",
    "STONES_Z": -150.0,
    "TOWER": "Vector2(0.0, -236.0)",
    "TOWER_GATE": "Vector2(0.0, -212.0)",
    "VILLAGE": "Vector2(0.0, 20.0)",
    "VILLAGE_R": 44.0,
+   "WALL_HALF": 0.9,
+   "WALL_R": 46.0,
    "WATER_Y": -0.55,
    "X_MAX": 220.0,
    "Z_MAX": 200.0,
@@ -7785,6 +13385,27 @@
       "focus": "Color(0.4, 1.0, 0.5, 1.0)"
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "daz": {
+     "accent": "Color(0.7882, 0.6353, 0.2941, 1.0)",
+     "body": "Color(0.3686, 0.3216, 0.2118, 1.0)",
+     "over": {
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
+     "style": "duelist"
+    },
+    "dunn": {
+     "accent": "Color(0.6196, 0.1216, 0.1216, 1.0)",
+     "body": "Color(0.1804, 0.1647, 0.1569, 1.0)",
+     "over": {
+      "cape": 1.1,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.04,
      "style": "duelist"
     },
     "elder": {
@@ -7804,6 +13425,39 @@
       "plume": false
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "hobb": {
+     "accent": "Color(0.7216, 0.3843, 0.1647, 1.0)",
+     "body": "Color(0.2902, 0.2588, 0.2196, 1.0)",
+     "over": {
+      "cape": 0.5,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.88,
+     "style": "duelist"
+    },
+    "kayleigh": {
+     "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
+     "body": "Color(0.3529, 0.3137, 0.2824, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.72,
+     "style": "duelist"
+    },
+    "ketch": {
+     "accent": "Color(0.6902, 0.5412, 0.2431, 1.0)",
+     "body": "Color(0.5412, 0.5176, 0.4706, 1.0)",
+     "over": {
+      "cape": 0.9,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
      "style": "duelist"
     },
     "nan": {
@@ -7835,6 +13489,17 @@
       "cape": 0.9
      },
      "scale": 1.05,
+     "style": "duelist"
+    },
+    "tyler": {
+     "accent": "Color(0.7882, 0.7176, 0.6039, 1.0)",
+     "body": "Color(0.3608, 0.149, 0.149, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.9,
      "style": "duelist"
     },
     "villager": {
@@ -7947,11 +13612,11 @@
      "death": "...cold again...",
      "intro": ["...south...", "...a light...", ""]
     },
-    "Greywood Bandit": {
+    "Gibbet Wood Bandit": {
      "death": "...she will only... get up again...",
      "intro": ["Purse first. Then we can both go home.", "The warden cannot be everywhere. You can."]
     },
-    "Greywood Poacher": {
+    "Gibbet Wood Poacher": {
      "death": "...the tally... burn it...",
      "intro": ["Deer do not carry coin. You do.", ""]
     },
@@ -7968,7 +13633,7 @@
    },
    "IDLE": {
     "alchemist": {
-     "else": "Marigold for one flask. Bogroot for two. The mire is generous to the patient.",
+     "else": "Hearthbloom for one flask. Bogroot for two. The mire is generous to the patient.",
      "if": [
       ["bloodline>=2", "Another cloak for the shelf. I folded it myself."]
      ]
@@ -8115,7 +13780,7 @@
      "if": [
       [
        "quest:side_marigold",
-       "The last stake holds. Marigold on this side, ashbloom on that. Mind the line when you cross it."
+       "The last stake holds. Hearthbloom on this side, ashbloom on that. Mind the line when you cross it."
       ]
      ]
     },
@@ -8139,7 +13804,7 @@
       ],
       [
        "flag:side_trader=hold",
-       "The Trader has been very kind to everyone this week. Free weight on the scale. I do not trust it."
+       "The Fence has been very kind to everyone this week. Free weight on the scale. I do not trust it."
       ],
       [
        "quest:side_bread",
@@ -8159,12 +13824,18 @@
    "MAIN": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter"],
    "NPCS": {
     "alchemist": "Sister Wren",
+    "daz": "Daz the Pedlar",
+    "dunn": "Ledger Dunn",
     "elder": "Elder Maren",
     "fisher": "Old Tam",
+    "hobb": "Old Hobb",
+    "kayleigh": "Kayleigh",
+    "ketch": "Brother Ketch",
     "nan": "Nan Harrow",
     "oswin": "Keeper Oswin",
     "ranger": "Warden Isolde",
     "smith": "Brannoc the Smith",
+    "tyler": "Tyler",
     "villager": "Villager"
    },
    "SMALL_TALK": [
@@ -8328,7 +13999,7 @@
      "amb": "Color(0.3529, 0.2667, 0.2588, 1.0)",
      "fog": "Color(0.13, 0.09, 0.09, 1.0)",
      "light": "Color(1.0, 0.55, 0.25, 1.0)",
-     "name": "Ash Gate",
+     "name": "The Bone Gate",
      "sky_low": "Color(0.32, 0.18, 0.14, 1.0)",
      "sky_top": "Color(0.03, 0.03, 0.07, 1.0)",
      "special": "",
@@ -8339,7 +14010,7 @@
      "amb": "Color(0.1804, 0.2902, 0.302, 1.0)",
      "fog": "Color(0.05, 0.12, 0.13, 1.0)",
      "light": "Color(0.4, 0.85, 0.8, 1.0)",
-     "name": "The Cisterns",
+     "name": "The Sumps",
      "sky_low": "Color(0.08, 0.2, 0.22, 1.0)",
      "sky_top": "Color(0.01, 0.03, 0.05, 1.0)",
      "special": "water",
@@ -8361,7 +14032,7 @@
      "amb": "Color(0.3529, 0.3725, 0.4784, 1.0)",
      "fog": "Color(0.2, 0.2, 0.28, 1.0)",
      "light": "Color(0.7, 0.8, 1.0, 1.0)",
-     "name": "The Rookery",
+     "name": "The Unsent Roost",
      "sky_low": "Color(0.45, 0.4, 0.5, 1.0)",
      "sky_top": "Color(0.05, 0.08, 0.2, 1.0)",
      "special": "open",
@@ -8372,7 +14043,7 @@
      "amb": "Color(0.2902, 0.1804, 0.1647, 1.0)",
      "fog": "Color(0.16, 0.07, 0.05, 1.0)",
      "light": "Color(1.0, 0.7216, 0.302, 1.0)",
-     "name": "The Pyre Court",
+     "name": "The Undying Pyre",
      "sky_low": "Color(0.5, 0.2, 0.08, 1.0)",
      "sky_top": "Color(0.04, 0.01, 0.02, 1.0)",
      "special": "throne",

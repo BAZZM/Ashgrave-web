@@ -3,9 +3,12 @@ extends RefCounted
 
 ## Quests as data. The tables are JSON files in game/data/, read through Content: quests_core.json (the five
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
-## docs/story/ACT2.md) and quests_side.json (side quests, docs/story/SIDE_QUESTS.md); quests.json holds the
+## docs/story/ACT2.md), quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
+## new cast of the lore brief, docs/story/CAST.md); quests.json holds the
 ## NPC names, the main line and the villagers' small talk. The schema is docs/STORY_BIBLE.md section 9.
 ## This file only runs them. A quest's save entry stays {step, count, done}.
+
+const Cutscene := preload("res://scripts/cutscene.gd")
 
 static var NPCS: Dictionary = Content.dict("quests", "npcs")
 
@@ -24,7 +27,7 @@ static var SMALL_TALK: Array = Content.list("quests", "small_talk")
 
 static func _build() -> Dictionary:
 	var all := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast"]:
 		all.merge(Content.dict(f, "quests"))
 	return all
 
@@ -245,6 +248,7 @@ static func sync() -> void:
 ## then, if that was the last step, the quest's closing lines.
 static func _advance(id: String, choice := "") -> Array:
 	var st := step(id)
+	Cutscene.event("step:%s:%d" % [id, int(state(id).step)])  # a story beat with a cutscene (cutscenes.json hooks)
 	var said: Array
 	if st.do == "choose":
 		said = lines(st.get("reply", {}).get(choice, []))
@@ -266,6 +270,7 @@ static func _advance(id: String, choice := "") -> Array:
 static func _complete(id: String) -> Array:
 	var q: Dictionary = QUESTS[id]
 	state(id).done = true
+	Sfx.ui("quest")
 	var r: Dictionary = q.reward
 	var got: Array = []
 	if r.has("gold"):
@@ -349,7 +354,7 @@ static func talk(npc: String) -> Dictionary:
 ## What an NPC says with nothing asked: the first of Act 2's and the side quests' idle variants that matches,
 ## else Act 1's (an empty result falls through to the villagers' small talk).
 static func idle_lines(npc: String) -> Array:
-	for f in ["quests_act2", "quests_side"]:
+	for f in ["quests_act2", "quests_side", "quests_cast"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l

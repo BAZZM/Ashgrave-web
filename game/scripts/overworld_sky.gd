@@ -133,7 +133,7 @@ func _apply_light(k: float) -> void:
 	_env.fog_density = lerpf(FOG_DENSITY, RAIN_FOG_DENSITY, _wet)
 	_env.fog_sky_affect = lerpf(FOG_SKY_AFFECT, RAIN_FOG_SKY_AFFECT, _wet)
 	var sky_top: Color = _key(SKY_TOP, light)
-	sky_top = sky_top.lerp(_r_fog * 0.9, 0.35 * day_w)  # the sky takes a little of the region fog: Hearthvale warm
+	sky_top = sky_top.lerp(_r_fog * 0.9, 0.35 * day_w)  # the sky takes a little of the region fog: Ballusbag warm
 	_sky.sky_top_color = sky_top.lerp(RAIN_SKY_TOP, _wet * clampf(light * 2.0, 0.0, 1.0))
 	_sky.sky_horizon_color = fog
 	_sky.ground_horizon_color = fog

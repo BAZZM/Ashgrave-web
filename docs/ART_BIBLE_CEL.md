@@ -1,0 +1,254 @@
+# Ashgrave Art Bible: the ink-and-cel look (`--look=cel`)
+
+Lane mj2, 6 Dec 2026. The owner's brief of 6 Dec (section 1, "The style, for every asset") replaces Cinderlight with an
+original 2000s action-anime cel style: bold black ink outlines, flat two-tone shading, a black, bone and ash world cut
+with blood red and ember orange. This document is how the game draws it in 3D. It is a **look beside the others, not
+the default**: `?look=cel` on the page URL, `--look=cel` as a game argument. Without it nothing changes (the three
+`pin` scenarios and `budget` pass unchanged).
+
+Pictures: `/mnt/project-files/mj-implement/lane2/` (each view as `<view>-default.png` and `<view>-cel.png`, three
+`-cel-safe.png`, and `contact-sheet.jpg` with default on the left and cel on the right).
+
+## 1. How it is built
+
+The cel look runs on Cinderlight's frame: `Look.id()` is still `"a"` and `Look.cinder()` is true, so the cameras, the
+villagers' heads, the tower tiers, the pyre's column and the ash keep working; `Look.cel()` says the frame wears the cel
+palette, light and line. The shading itself is made in the material library:
+
+- `Mats.cel()` reads `--look=cel` / `?look=cel` once. While it is true, **every `StandardMaterial3D` the library makes**
+  (`Mats.fresh`, so `std` too) passes through `Mats._cel_std`, and **three programs have cel versions** (`Mats.CEL_OF`:
+  `sky`, `beacon`, `cinder`; `Mats.cel_code`). No other script has to ask, so the tower, the arena, effects, gates,
+  ore and trails are in the look without hooks of their own.
+- `Look` supplies the palettes (`CEL`, `CEL_KIT`, `CEL_TIERS`, `_tint_cel`), the light (`_env_cel`, `_key_at`,
+  `_indoors_cel`), the ash, and the ink line (`hull`, `hull_prop`, `_ink`).
+
+| Part | Code |
+|---|---|
+| The flag | `Mats.cel()`, `Look.cel()` |
+| Shading of every standard material | `Mats._cel_std`, `Mats.cel_color`, `Mats.cel_grey` |
+| The figures (rigs) | `Mats.CINDER_CEL` (chosen for the program `cinder`); `RigLooks.cinder` adds `rim`, `RigVisual` sets `rim_c` and the hull |
+| Sky, column | `Mats.SKY_CEL`, `Mats.BEACON_CEL` |
+| Ink line | `Mats.CELHULL`; `Look.hull`, `Look.hull_prop`, `Look._ink`, `Look._inkable` |
+| Region and tier palettes | `Look.CEL`, `Look.CEL_KIT`, `Look.CEL_TIERS`, `Look._tint_cel`, `Look.theme`, `Look.arena_theme` |
+| Light, fog, sky values | `Look._env_cel` (land), `Look._indoors_cel` (tower, arena), `Look._key_at` |
+| Ash | `Look._ash` (cel branch) |
+| Golden view of the Ashlands themselves | `cl-ashlands` in `overworld_bot.gd` (`b1-land` stands in the Meadows) |
+
+## 2. The ink line: inverted hull, and why
+
+**Method.** Every inked mesh is drawn a second time, pushed outward and with only its back faces showing
+(`Mats.CELHULL`, unshaded ink `#0E0C0B`, no fog, no depth write, so it casts no shadow and costs no shadow draw).
+
+- **Figures**: the rigs' shared material carries the hull as its `next_pass` (`RigVisual.cinder_material`), so every
+  copy (body, weapon, cloak) has it; the cloak's hull sways with the cloak (`Look.hull(1.0)`). Width 0.034 m at up to
+  6.7 m from the camera, growing with distance up to 3.5 times so it keeps its weight on screen: about 2% of a figure's
+  height at the normal view (the brief's thick outer contour). Pushed along the (smooth) normals.
+- **Everything built** (houses, trees, rocks, the tower's walls and pillars, the arena): from the moment a land, the
+  tower or an arena is built, every solid mesh that enters the tree gets the hull as its `material_overlay`
+  (`Look._ink`, through `SceneTree.node_added`; shared materials are not touched). Width 0.05 m, up to 6 times with
+  distance. Pushed away from the mesh's origin (`radial = 1`), because boxes and the lathes of `MeshKit` have split
+  normals and a hull along them opens a gap at every corner. Not inked (`_inkable`): the ground, water, glass and
+  anything transparent, unshaded or glowing, a mesh over 60 m across (a whole floor), and a mesh under 1 m (a cup, a
+  pebble: the two tones carry it and the line would cost a draw for a few pixels).
+
+**The screen-space line was tried first and does not work here.** A full-screen card reading the depth buffer
+(`hint_depth_texture`, a depth-edge test on the inverse view depth) is the cheap way to ink everything in one draw. In
+the Compatibility renderer on WebGL2 (headless Chromium) the engine cannot make the buffer it copies depth into: every
+frame logs `Could not create 3D back buffers, status: 36054` (`render_scene_buffers_gles3.cpp`) and
+`glTexImage2D: Invalid combination of format, type and internalFormat`, and the card draws nothing. It would also cost
+a render target of the canvas size (about 2 MB at 817x645) and break the rule that Safe reads no screen. So the line is
+geometry, at the price of draws (section 6).
+
+**Not done: thin inner lines.** The hull only draws contours. Creases inside a figure or a house would need a second
+test (a screen pass, which fails as above, or line meshes per model); the flat two tones and the hard terminator carry
+the form instead.
+
+## 3. Palette and how every colour is mapped
+
+The brief's palette, as constants in `mats.gd`: ink `#0E0C0B` (`CEL_INK`), deep ash `#3A3633` (`CEL_DEEP`), ash grey
+`#8A8580` (`CEL_ASH`), bone `#E8E0CF` (`CEL_BONE`), blood red `#B3121B` (`CEL_BLOOD`), ember orange `#FF6A1A`
+(`CEL_EMBER`), ember gold `#F2B33D` (`CEL_GOLD`).
+
+**Any colour** (`Mats.cel_color`), used for every standard material's albedo and glow:
+
+- strongly red (S > 0.5, V > 0.3, hue within 0.035 of red): blood red (darkened 45% when V < 0.45);
+- strongly orange or yellow (S > 0.5, V > 0.6, hue < 0.16): ember;
+- anything else: the grey of the palette with the same luminance (`cel_grey`: a ramp through ink, deep ash, ash
+  grey and bone, each placed at its own luminance, so a palette grey maps to itself). Skin, wood, leather and cloth
+  become warm greys this way; no other hue survives.
+
+**A glow** (emission) is one flat colour: kept only when it is a real light (bright, or saturated), mapped as above, at
+energy 1 over a black albedo, so a fire or a window is ember, not a blown-out white. Cinderlight's "lift" emission
+(a dull copy of the albedo that fills the shadow) is dropped.
+
+**Hand-set colours** (`look.gd`), all greys of the palette or between two:
+
+| Region (`Look.CEL`) | ground (lit) | canopies | stone | fog / horizon | sky top | cloud | pyre glow on cloud |
+|---|---|---|---|---|---|---|---|
+| Hearthvale | `#DCD4C4` | `#2A2624` | `#A8A29A` | `#B4AEA4` | `#6E6964` | `#3A3633` | 0.8 |
+| Meadows | `#C8C1B3` | `#2E2A28` | `#9C968E` | `#A8A39A` | `#64605B` | `#3A3633` | 0.7 |
+| Greywood | `#9A958E` | `#151312` | `#8A8580` | `#6E6A65` | `#3A3633` | `#1E1B1A` | 0.6 |
+| Mirefen | `#8A8580` | `#1E1B1A` | `#7A7570` | `#7E7A75` | `#4A4642` | `#2A2725` | 0.6 |
+| The Scar | `#B8B1A6` | `#262220` | `#A09A92` | `#A09A92` | `#5A5550` | `#3A3633` | 0.8 |
+| Old Ruins | `#A8A29A` | `#1E1B1A` | `#8A8580` | `#8A8580` | `#4A4642` | `#262220` | 0.8 |
+| Ashlands | `#5A5550` | `#0E0C0B` | `#3A3633` | `#4A3E3A` | `#1E1A19` | `#0E0C0B` | 1.3 |
+
+Ash lies on everything, so the vale is nearly bone and darkens toward the burned north. Roads and shores keep how much
+lighter or darker they are than their region's ground. Bark is deep ash (ink in Greywood and the Ashlands).
+
+Buildings (`Look.CEL_KIT`): walls deep ash `#3A3633`, timber `#1E1B1A`, roofs grey-white with settled ash `#CFC7B8`
+(the Hearthvale reference grid: dark houses under white roofs), gold trim ember gold. The Ashgrave is ink and takes no
+fog, so it stands black against the sky from anywhere.
+
+The tower (`Look.CEL_TIERS`): stone ash grey (tier 1), darker in the Cisterns and the Foundry, pale in the Rookery,
+dark in the Pyre Court; each tier's own light is ember (gold at the Pyre Court); the Cisterns' teal and the Rookery's
+blue become bone.
+
+**Figures** (`Mats.CINDER_CEL`, the rig program's classes): each class one flat colour with one step down where the
+painted swatch is dark (a strap, a rivet, a fold). Plate and mail: the grey of the figure's metal colour; bone: ash grey
+to bone; leather: deep ash; skin: a warm grey from the skin's own luminance (the vale's people light, fighters dark);
+cloth: what `RigLooks` gives it. Who is who:
+
+| | cloth | rim (right edge) | eye-slit / seam |
+|---|---|---|---|
+| The heir (and other players) | near-ink `#2A2624` | ember | ember |
+| Land foes | blood red | blood red | bone |
+| The Sworn (tower guards) | blood red | blood red | ember |
+| People of the vale | the grey of their own colour | none | none |
+
+Weapons keep their element's colour (frost, storm) as the brief allows; a tell or a swing glow keeps its gameplay colour.
+
+## 4. Shading and light
+
+**Two tones.** Standard materials are `DIFFUSE_TOON` with roughness 0 (a hard terminator), no specular, no rim, metallic
+0 (`Mats._cel_std`). Metal (metallic over 0.45 before the change) keeps a `SPECULAR_TOON` highlight at roughness 0.12:
+the brief's third tone, on metal only. The figures' program has its own `light()`: lit or not (N·L > 0.02, and
+shadow), a hard highlight on plate and mail, no fall-off. Shadows are hard (`SHADOW_QUALITY_HARD`, blur 0).
+
+**One light.** The key comes from the upper left of the frame and a little from in front, always: it turns with the
+camera's heading (`Look._key_at`, every frame on the land and indoors), so the second tone sits on the right and below in
+every shot. Lit tone = albedo x (shadow light + key), shadow tone = albedo x shadow light; with `CEL_AMB` 0.31 and
+`CEL_KEY` 0.3 (as measured on screen, below) bone in shadow reads as ash grey and ash grey as deep ash, so the palette's
+steps are the shading's steps. White light, linear tone mapping.
+
+Measured on screen (817x645, headless Chromium): the Hearthvale ground, `#DCD4C4`, reads 238 lit and 126 in shadow. The
+web renderer lights a directional light that casts no shadow about 3.7 times dimmer than one that does (ground 163
+against 238, walls 106 against 152, figures 29 against 38 before the correction), so where the key casts none (Safe) its
+energy is raised by `CEL_UNSHADOWED` = 3.7; after it Safe reads 237 / 170 / 48 against Full's 238 / 167 / 38.
+
+**The rim.** A hard band on the right-hand silhouette of every figure (view-space normal facing right and away), ember on
+the heir, blood red on foes: the brief's "red or ember rim light from behind right". It is drawn by the figures' program
+(no light, no pass). The world takes no rim.
+
+**No lamps.** Omni and spot lights (fires, torches, the coal, the arena's fill and rim) light nothing in this look
+(`light_cull_mask = 0`, `Look._ink`): their fall-off would be a gradient on every wall. A fire is its own flat ember
+colour. The heir's carried coal is off on the land and indoors. This also saves the renderer a pass per lamp.
+
+**Sky and air.** The sky (`SKY_CEL`) is two flat bands (horizon ash below, deeper ash above, with a slightly wavy edge),
+hard-edged cloud shapes, and the pyre lighting the cloud near the tower in two hard steps of ember. Fog is light
+(0.0042 on the land, at most 0.008 indoors) and does not touch the sky; the ink line takes no fog. The frame's edge
+(Cinderlight's veil) is not drawn.
+
+**The column** (`BEACON_CEL`): a flat flame with a gold core and ember tongues, hard edges, drawn over the sky rather
+than added to it.
+
+**Ash** always falls: bone-white flecks with one in three ash grey (0.04 m), 220 on the land and 110 indoors at Full,
+90 and 40 at Safe. They are see-through so they never get ink.
+
+**Textures are off** (`Look.flat_world()` is true): the ground and trees take the flat path, and the figures drop the
+grain and relief. Grain fights the flat style, and dropping it gives back video memory (section 6).
+
+## 5. Safe quality
+
+Safe keeps the palette, the two tones, the rim, the sky, the column and the ash (fewer flecks). It has no shadows (as
+always at Safe), so the second tone comes only from the terminator; the key is raised so the lit tone matches Full.
+**Only the figures are inked at Safe** (the props' overlay costs a draw per mesh). Nothing at either level adds a
+texture, a viewport or a screen read.
+
+## 6. What it costs
+
+`BUDGET_PRINT=1 node tools/check.js budget` (default) and `AG_LOOK=cel BUDGET_PRINT=1 node tools/check.js budget`
+on this branch, one run each, 6 Dec 2026 (the method and limits: `docs/PERF_BUDGET.md`, "Budgets that fail the
+build"). Each cell: default, then cel. MB is 1,048,576 bytes. **Bold**: over the default look's limit.
+
+**817x645, Full**
+
+| Stop | malloc in use, MB | video memory, MB | draw calls (limit) |
+|---|---|---|---|
+| title | 56.8, 56.6 | 21.8, 17.4 | 149, **230** (190) |
+| land-village | 62.8, 62.7 | 25.1, 20.7 | 187, **261** (240) |
+| land-meadow | 63.3, 63.2 | 25.1, 20.8 | 130, **188** (170) |
+| land-forest | 61.7, 61.6 | 23.5, 19.5 | 114, 136 (150) |
+| land-marsh | 61.8, 61.8 | 23.7, 19.7 | 148, **210** (200) |
+| land-quarry | 62.3, 62.2 | 24.0, 19.5 | 167, **233** (210) |
+| land-ruins | 66.2, 66.7 | 25.7, 21.2 | 103, 123 (130) |
+| land-ashlands | 67.3, 65.9 | 26.2, 20.6 | 88, 101 (110) |
+| duel-solo | 69.2, 67.8 | 27.6, 21.8 | 280, 274 (360) |
+| tower | 53.7, 53.6 | 18.6, 14.6 | 170, **231** (220) |
+| duel-pack | 59.0, 60.7 | 21.6, 19.0 | 216, 254 (270) |
+
+**844x390 at pixel ratio 2, Safe**
+
+| Stop | malloc in use, MB | video memory, MB | draw calls (limit) |
+|---|---|---|---|
+| title | 56.1, 56.1 | 15.3, 15.0 | 124, 152 (160) |
+| land-village | 61.3, 61.3 | 18.8, 18.4 | 185, 214 (240) |
+| land-meadow | 61.8, 61.8 | 19.0, 18.6 | 146, 162 (190) |
+| land-forest | 60.3, 60.3 | 17.6, 17.3 | 94, 111 (120) |
+| land-marsh | 60.4, 60.4 | 17.8, 17.5 | 132, 147 (170) |
+| land-quarry | 60.9, 60.8 | 17.6, 17.3 | 181, 190 (230) |
+| land-ruins | 68.0, 66.3 | 22.2, 20.3 | 88, 98 (120) |
+| land-ashlands | 67.2, 67.2 | 21.5, 21.4 | 83, 89 (110) |
+| duel-solo | 69.1, 69.1 | 22.7, 22.6 | 237, 276 (320) |
+| tower | 51.1, 51.1 | 12.2, 11.9 | 105, 135 (140) |
+| duel-pack | 56.6, 58.2 | 15.7, 16.9 | 168, 192 (220) |
+
+The wasm memory stays at 96 MB in both looks at both levels. The pack grows by 20.7 KB raw, 0.005 MB gzipped (4.596
+against 4.591 MB; the limit is 4.85), all of it script text.
+
+What the numbers say:
+
+- **Malloc**: the same within the run-to-run spread at every stop.
+- **Video memory: 2.6 to 5.8 MB less at Full** (no grain textures on the ground, trees and figures, no relief), the
+  same within 0.4 MB at Safe, where those were already off.
+- **Draw calls: up by 15 to 60% at Full**, and six stops pass the default look's limits (by 10 to 40 draws, the title by
+  40). The line is geometry: each inked mesh is drawn twice. Where they go, from `--perfdump` in Hearthvale (147 draws
+  default, 222 cel): figures 37 to 56 and the hero 12 to 19 (their hulls), houses and props 27 to 41, trees and
+  rocks 15 to 30, gathering nodes 23 to 34; shadows 40 to 45 (the hull casts none). The land duel reads about the same
+  (280, 274: the lamps' extra passes are gone), the pack duel 38 more. **At Safe every stop is within its limit** (+6 to +39 draws: the
+  figures' hulls).
+- If the cel look becomes the default, either the Full draw limits of those six stops move by the measured amount under
+  the rule in `PERF_BUDGET.md` (the orchestrator's call), or the line is thinned: ink only what is within, say, 40 m
+  (a second, nearer copy of each chunk's props), or no line on gathering nodes and rocks.
+
+Not measured: a real GPU (frame time), a phone, 1920x1080.
+
+## 7. Known ugly spots
+
+1. **Hull artefacts.** Pushing from a mesh's origin closes the line round boxes and lathes, but on merged meshes (a
+   house built of several parts) and long thin ones the line is uneven: thick on one side, thin on another. Far away
+   the line can be heavier than the object (thin poles, fence rails).
+2. **No inner lines** (section 2). Figures read as a contour and two flat tones; a helm's visor or a belt shows only as a
+   darker swatch.
+3. **The ground is one flat tone.** Vertex colours cannot change with a hard edge, so the ground's own patches are
+   smooth; there is no ink on it and no ash piles or dirt marks, which the Hearthvale reference has. The fog at the far
+   edge is a soft gradient (aerial perspective) against the brief's "no soft gradients".
+4. **The key turns with the camera**, so shadows swing when the camera turns (most visible on the title, which orbits).
+5. **Fires are flat ember balls** (the hearth, the tower's bowls); there is no flame shape yet. The column is the one
+   drawn flame.
+6. **The HUD and menus are Cinderlight's** (lane 1 owns 2D art), so the duel bars and frames are still the soot-and-
+   ember style over a bone-and-ink world.
+7. **The tower hall** reads as grey boxes: its walls are big flat planes with lines only at their edges.
+8. **Safe's second tone** is weaker without shadows: a figure's own shadow on the ground is gone, only the terminator is
+   left.
+
+## 8. To see it
+
+```bash
+python3 tools/build.py
+python3 tools/cinderlight_shots.py jobs OUT.json --look=cel --sizes=817x645
+node tools/look_shots.js --jobs=OUT.json --out=DIR --conc=2
+```
+
+`tools/cinderlight_shots.py jobs OUT.json --look=cel` makes the golden list in this look; `--golden=cl-ashlands` is the
+Ashlands view. `AG_LOOK=cel node tools/check.js budget` measures it.

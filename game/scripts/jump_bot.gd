@@ -57,9 +57,11 @@ func _lane(length: float) -> Dictionary:
 
 func _map_ok(o: Vector3, d: Vector3, length: float) -> bool:
 	var q := 0.0
+	var h0 := Land.walk_height(o.x, o.z)
 	while q <= length:
-		if not bots._ag_ok(o + d * q):
-			return false
+		var p := o + d * q
+		if not bots._ag_ok(p) or absf(Land.walk_height(p.x, p.z) - h0) > 0.35:
+			return false  # level ground: the peak is measured above the ground (the lanes in town were flat; outside it is not)
 		q += 2.0
 	return true
 
@@ -175,10 +177,22 @@ func run() -> void:
 	ow._bot = "jumptest"  # the gather bot is never attacked; this name is
 	ow.duels.last_fight_t = -99.0
 	var foe: Dictionary = bots._ar_foe(o + d * 34.0)
+	# The lane can lie outside the town now (its wall and the canal take the old spot): set the land's own foes aside.
+	# (ow.ents is rebuilt from the chunks as they load, so the foes are moved, not removed, and put back after.)
+	var wild: Array = []
+	for ck in ow._chunks:
+		for e in ow._chunks[ck].ents:
+			if e.get("type", "") == "foe":
+				wild.append([e, e.pos, e.home])
+				e.pos = Vector3(0, 0, 5000)
+				e.home = e.pos
 	ow.ents.append(foe)
 	var r4: Dictionary = await _run_jump(o, d, 0.0, 60, 25.0, o + d * 34.0)
 	var duel := ow.duel != null
 	ow.ents.erase(foe)
+	for w in wild:
+		w[0].pos = w[1]
+		w[0].home = w[2]
 	if is_instance_valid(foe.node):
 		(foe.node as Node).queue_free()
 	ow._bot = keep
@@ -214,6 +228,14 @@ func _find_tree() -> Dictionary:
 		if ob.z < 0.4 or ob.z > 0.75:
 			continue
 		var at := Vector3(ob.x, 0, ob.y)
+		var any_lane := false  # on the map alone first (water, roads, the town wall), so a load is spent only on a likely tree
+		for k in 8:
+			var d0 := Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0))
+			if _map_ok(at - d0 * 40.0, d0, 36.0) and _map_ok(at + d0 * 4.0, d0, 18.0):
+				any_lane = true
+				break
+		if not any_lane:
+			continue
 		tries += 1
 		if tries > 40:
 			break
@@ -240,8 +262,8 @@ func _find_shore() -> Dictionary:
 					continue
 				if not _map_ok(o, dir, 30.0):
 					continue
-				if _clear(o, dir, 30.0):
-					return {"o": o, "d": dir}
+				# Judged only once the land there is built: what is already built depends on where earlier steps left
+				# the hero, which made the search change from run to run.
 				tries += 1
 				if tries > 30:
 					return {}

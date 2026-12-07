@@ -25,21 +25,24 @@ const COMBOS := [
 ]
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Look := preload("res://scripts/look.gd")
 const DuelFx := preload("res://scripts/duel_fx.gd")
 const DuelPosture := preload("res://scripts/duel_posture.gd")
 const DuelEnemy := preload("res://scripts/duel_enemy.gd")
 const DuelStage := preload("res://scripts/duel_stage.gd")
 const DuelPvp := preload("res://scripts/duel_pvp.gd")
+const Cutscene := preload("res://scripts/cutscene.gd")
 
 var fx: DuelFx
 var posture: DuelPosture
 var ai: DuelEnemy
 var stage: DuelStage
 var pvp_net: DuelPvp
+var panel: Node
 ## The test robots (duel_bot.gd), or null: loaded when an argument of BOT_ARGS is given, or when a test sets `_bot`
 ## itself (soak_bot.gd, world_bot.gd), so a player's session never compiles the script. See _need_bots.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--shot=", "--hold="]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--shot=", "--hold=", "--fxshow="]
 
 var host: Node3D
 var player: FighterVisual
@@ -65,6 +68,11 @@ var player_max_hp := 100.0
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
+## The perfect part of the window; both are set for this foe by `_tune_reading`. Read them through
+## `window()` and `perfect_window()`, which keep them inside the current attack's windup.
+var perfect_parry := PERFECT_PARRY
+## After a perfect parry: the letter of the counter swipe the ink arrow shows ("" when none).
+var riposte := ""
 var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
@@ -89,6 +97,8 @@ var spell_mult := 1.0
 var mana_rate := 4.5
 var _start_note := ""
 var spared := false
+## How the last guardian was left (finish, spare or throne), for the ending's cutscene; "" otherwise.
+var _ending := ""
 var was_in_tower := false
 
 var started := false
@@ -190,6 +200,8 @@ func _ready() -> void:
 			_hold_for = a.trim_prefix("--hold=").split(",")
 		elif a.begins_with("--golden="):
 			bots.golden_begin(a.trim_prefix("--golden="))
+		elif a.begins_with("--fxshow="):
+			bots.fxshow_begin(a.trim_prefix("--fxshow="))
 		elif a.begins_with("--shot="):
 			_shot_path = a.trim_prefix("--shot=")
 			Run.no_save = true
@@ -263,6 +275,7 @@ func _ready() -> void:
 	shield_max = ps.shield_max
 	surge_rate = ps.surge_rate
 	parry_window = ps.parry_window
+	_tune_reading()
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
 	leech = ps.leech
@@ -318,6 +331,8 @@ func _ready() -> void:
 	add_child(sparks)
 	sparks2 = fx._make_sparks(Color(1.0, 0.95, 0.75), 0.07, 28)
 	add_child(sparks2)
+	if fx.cel:
+		DuelFx.Fx.warm(self, enemy.get_clash_point())
 
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -328,7 +343,12 @@ func _ready() -> void:
 
 	enemy.play(&"idle")
 	player.play(&"idle")
-	begin()
+	# A story beat before this fight (cutscene.gd): nothing moves until begin(), so the duel simply waits for it.
+	var pre := Cutscene.before_duel(def.display_name) if pvp.is_empty() else ""
+	if pre != "":
+		Cutscene.play(self, pre, begin, false)
+	else:
+		begin()
 
 
 func begin() -> void:
@@ -343,9 +363,12 @@ func begin() -> void:
 		hud.banner(_start_note, Color(0.6, 1.0, 0.6), 1.6)
 	e_state = EState.INTRO
 	e_timer = 2.0
+	Music.duel_start(def, _enc)
 	enemy.play(&"taunt")
 	sfx.play("break", -8.0, 0.0)
-	hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
+	# A boss's title card (cutscene.gd) stands in for the name banner.
+	if not pvp.is_empty() or Cutscene.boss_card(self, def.display_name, Callable(), Cutscene.card_asked()) == null:
+		hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fx._cam_to(CAM_POS, CAM_LOOK, 1.6)
@@ -413,6 +436,48 @@ func _player_ready() -> void:
 	_buf.kind = ""
 
 
+## The red panel of a perfect parry (duel_read.gd), made the first time one is needed: a fight with none
+## never loads it (docs/PERF_BUDGET.md, "Leaner scripts").
+func show_panel(mid: Vector3) -> void:
+	if panel == null:
+		panel = (load("res://scripts/duel_read.gd") as GDScript).new(self)
+		add_child(panel)
+	panel.show_panel(mid)
+
+
+## The parry window for this foe (Tune.READ): generous early, tighter with progress, stricter for bosses, a
+## little wider on a touch screen. Player-vs-player keeps the plain window on both sides.
+func _tune_reading() -> void:
+	if not pvp.is_empty():
+		return
+	var r: Dictionary = Tune.READ
+	var prog := 0.0
+	if def.kind == "wild" and Land.FOES.has(String(_enc.get("wild", ""))):
+		var lv: Array = r.wild_levels
+		prog = inverse_lerp(float(lv[0]), float(lv[1]), float(Land.FOES[_enc.wild].level))
+	else:
+		prog = inverse_lerp(1.0, float(Run.FLOORS), float(Run.data.floor)) + float(r.loop_step) * int(Run.data.loop)
+	var k := lerpf(float(r.easy), float(r.hard), clampf(prog, 0.0, 1.0)) * float((r.kind as Dictionary).get(def.kind, 1.0))
+	parry_window *= k
+	perfect_parry = PERFECT_PARRY * k
+	if Look.touch():
+		parry_window += float(r.touch_bonus)
+		perfect_parry += float(r.touch_bonus) * 0.5
+
+
+## The parry window for the attack now winding up.
+## A feint's window opens only after the feint (at 45% of the windup left).
+func window() -> float:
+	var share := float(Tune.READ.max_of_windup)
+	if cur_attack != null and cur_attack.feint:
+		share = minf(share, 0.4)
+	return minf(parry_window, windup_total * share)
+
+
+func perfect_window() -> float:
+	return minf(perfect_parry, window() * float(Tune.READ.perfect_of_window))
+
+
 func switch_target(i: int) -> void:
 	stage.switch_target(i)
 
@@ -431,6 +496,8 @@ func _hurt(dmg: float, dir: int) -> void:
 		hud.banner("WARDED", Color(0.6, 0.75, 1.0), 0.6)
 		sfx.play("clang", -4.0)
 		fx._burst(player.get_clash_point() + Vector3(0, 0, -0.5), 20)
+		if fx.cel:
+			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
 	p_hp -= dmg
 	hit_combo = 0
@@ -445,6 +512,7 @@ func _hurt(dmg: float, dir: int) -> void:
 		sfx.play("hurt")
 	hud.hurt_flash()
 	hud.enemy_streak(dir)
+	fx.cel_cut(player.get_clash_point(), [Vector2(1, 0.25), Vector2(-1, 0.25), Vector2(0.15, 1), Vector2(0.3, 0.3)][clampi(dir, 0, 3)], dmg >= player_max_hp * float(Tune.B1.hurt_big_frac), true)
 	player.flash(Color(1, 0.2, 0.15))
 	player.play(&"hit", [-1, 1].pick_random(), 0.15)
 	fx._hitstop(0.07)
@@ -513,10 +581,14 @@ func input_swipe(v: Vector2) -> void:
 		EState.OPEN:
 			if open_reason == "posture":
 				posture.execute(v, letter, anim_dir)
+			elif riposte != "" and letter == riposte:
+				riposte = ""
+				_slash_hit(v, letter, anim_dir, "RIPOSTE")
 			else:
+				riposte = ""
 				_slash_hit(v, letter, anim_dir)
 		EState.WINDUP:
-			if cur_attack.dir != AttackDef.Dir.THRUST and e_timer <= parry_window and _parry_matches(letter):
+			if cur_attack.dir != AttackDef.Dir.THRUST and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
 				_parry(-1 if letter == "L" else 1)
 			else:
 				_whiff(anim_dir)
@@ -554,7 +626,7 @@ func _whiff(anim_dir: int) -> void:
 
 
 func _parry(side: int) -> void:
-	var perfect := e_timer <= PERFECT_PARRY and not _tutorial_slowed
+	var perfect := e_timer <= perfect_window() and not _tutorial_slowed
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
@@ -588,18 +660,25 @@ func _parry(side: int) -> void:
 	if not posture.e_gain(gain):
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)
 		ai._open(def.stagger_time + (0.5 if perfect else 0.0) + (0.35 if Run.perk("b2") else 0.0), "parry")
+		# The counter: the swipe back the other way (an overhead is answered from below).
+		if perfect:
+			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
 	if perfect and Run.perk("g3"):
 		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
 		e_hp = maxf(e_hp - slash_damage * 1.5, 1.0)
 
 
-func _slash_hit(v: Vector2, letter: String, anim_dir: int) -> void:
+## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
+func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var dmg := slash_damage * (1.0 + 0.04 * hit_combo)
 	if open_reason == "broken":
 		dmg *= 1.25
 	slash_seq.append(letter)
-	var bonus := ""
-	for c in COMBOS:
+	var bonus := named
+	if named != "":
+		dmg *= float(Tune.READ.riposte_mult)
+		slash_seq.clear()
+	for c in (COMBOS if named == "" else []):
 		var seq: Array = c.seq
 		if slash_seq.size() >= seq.size() and slash_seq.slice(-seq.size()) == seq:
 			var mult := float(c.mult)
@@ -619,7 +698,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int) -> void:
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
 	if bonus != "" and Run.perk("b3"):
 		p_hp = minf(p_hp + 5.0, player_max_hp)
-	if bonus != "" and family == "twin":
+	if bonus != "" and named == "" and family == "twin":
 		dmg *= 1.5
 	hit_combo += 1
 	stats.best_combo = maxi(stats.best_combo, hit_combo)
@@ -719,6 +798,9 @@ func input_super() -> void:
 	_shake = 1.2
 	cam.fov = 47.0
 	fx._burst(enemy.get_clash_point(), 28)
+	if fx.cel:
+		DuelFx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
+		DuelFx.Fx.shockwave(self, fx.cel_feet(enemy), 2.6)
 	enemy.flash(Color(1.0, 0.6, 0.2))
 	fx._slow(0.3, 0.35)
 	fx._buzz(80)
@@ -738,7 +820,7 @@ func input_ranged() -> void:
 		Run.add_mat("arrow", -1)
 	p_state = PState.SWING
 	p_timer = 0.35
-	player.play(&"slash", 3, 0.12)
+	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
 	sfx.play("whoosh", -3.0, 0.2)
 	hud.shot_streak()
 	fx._burst(enemy.get_clash_point(), 12)
@@ -764,7 +846,10 @@ func input_spell() -> void:
 		return
 	mana = 0.0
 	stats.casts += 1
-	sfx.play("break", -2.0, 0.1)
+	if p_state == PState.READY and not blocking:
+		player.play(&"cast", 1 if spell_id == "ward" else 0, 0.12)
+	sfx.play("break", -9.0, 0.1)
+	sfx.play({"ember_bolt": "spell_fire", "frost_bind": "spell_frost", "ward": "spell_ward"}.get(spell_id, "spell_hush"), -2.0, 0.04)
 	_shake = maxf(_shake, 0.8)
 	cam.fov = 50.0
 	match spell_id:
@@ -772,6 +857,8 @@ func input_spell() -> void:
 			hud.banner("EMBER BOLT", Items.ELEMENT_COLORS.ember, 0.8)
 			enemy.flash(Items.ELEMENT_COLORS.ember)
 			fx._burst(enemy.get_clash_point(), 28)
+			if fx.cel:
+				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
 			var dmg := 42.0 * spell_mult * (1.3 if def.weak == "ember" else (0.75 if def.resist == "ember" else 1.0))
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
@@ -780,6 +867,8 @@ func input_spell() -> void:
 			hud.banner("FROST BIND", Items.ELEMENT_COLORS.frost, 0.8)
 			enemy.flash(Items.ELEMENT_COLORS.frost)
 			chill = 9.0
+			if fx.cel:
+				DuelFx.Fx.frost_bind(self, fx.cel_feet(enemy), 1.8)
 			if _tutorial_slowed:
 				fx._restore_time()
 			ai._open(1.8, "parry")
@@ -788,6 +877,8 @@ func input_spell() -> void:
 			hud.banner("WARD", Color(0.6, 0.75, 1.0), 0.8)
 			player.flash(Color(0.5, 0.65, 1.0))
 			warded = true
+			if fx.cel:
+				DuelFx.Fx.ward(self, fx.cel_feet(player), true)
 
 
 func spare() -> void:
@@ -796,6 +887,7 @@ func spare() -> void:
 	e_state = EState.DEAD
 	fx._restore_time()
 	spared = true
+	_ending = "spare"
 	player.play(&"idle")
 	enemy.play(&"broken")
 	sfx.play("finish", 0.0, 0.0)
@@ -810,6 +902,7 @@ func take_throne() -> void:
 	if e_state != EState.FINISHER or def.display_name not in ["The Hollow Regent", "The Usurper King"]:
 		return
 	Run.data.flags["throne"] = true
+	_ending = "throne"
 	Run.data.cinders += 2
 	Run.captions.append("You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.")
 	hud.caption("Long may you burn.")
@@ -850,7 +943,15 @@ func _finish() -> void:
 	fx._burst(enemy.get_clash_point(), 28)
 	fx._burst2(enemy.get_clash_point(), 28)
 	hud.slash_streak(Vector2(1, -0.3), true)
+	if fx.cel:
+		fx.cel_cut(enemy.get_clash_point(), Vector2(1, -0.3), true)
+		var fallen := enemy
+		get_tree().create_timer(0.5).timeout.connect(func():
+			if is_instance_valid(fallen) and is_instance_valid(self):
+				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
 	hud.caption(Story.bark(def.display_name, "death"))
+	if _ending == "" and can_spare and def.display_name == "The Hollow Regent":
+		_ending = "finish"
 	_bank_kill()
 	fx.deciding_blow()
 	# The push-in, freeze and slow motion take about 1.1 s of real time; then the camera eases back.
@@ -871,12 +972,13 @@ func _finish() -> void:
 
 
 func _bank_kill() -> void:
-	slain.append({"node": enemy, "def": def, "enc": _enc})
 	var bonus: int = int(stats.best_combo) * 2 if others.is_empty() else 0
 	if stats.hits_taken == 0 and others.is_empty():
 		bonus += 10
 	Run.encounter = _enc
-	var r := Run.on_win(bonus)
+	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
+	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
+	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", [])})
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)
@@ -886,7 +988,13 @@ func _bank_kill() -> void:
 
 func _end(outcome: String) -> void:
 	result = "pending"
+	Music.duel_end(outcome == "win")
 	was_in_tower = Run.data.in_tower
+	if outcome == "win" and pvp.is_empty():
+		for rec in slain:
+			Cutscene.event("beat:" + str(rec.def.display_name))
+		if _ending != "":
+			Cutscene.event("ending:" + _ending)
 	if outcome == "win":
 		reward.flawless = stats.hits_taken == 0 and pvp.is_empty()
 		reward.spared = spared
@@ -926,6 +1034,8 @@ func _end(outcome: String) -> void:
 func proceed(_unused: String) -> void:
 	Engine.time_scale = 1.0 if _bot == "" else _base_time
 	get_tree().paused = false
+	if fx.cel:
+		DuelFx.Fx.release()
 	if host == null:
 		get_tree().change_scene_to_file(Run.home_scene())
 		return

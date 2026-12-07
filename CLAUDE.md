@@ -1,5 +1,7 @@
 # Ashgrave
 
+> **6 Dec 2026: the game is now called BONSAI BADMEN 44** (owner's decision, `docs/DECISIONS.md`). "Ashgrave" below means the same game; the repository name and the site address stay as they are for now.
+
 A Godot 4.5.2 web game. This repo is both the source and the published site:
 the built files sit at the repo root, so whatever is on `main` is what players
 load (the `.nojekyll` file and root layout point to GitHub Pages from `main`;
@@ -31,6 +33,13 @@ where work is integrated, and that file says who owns which files.
     argument) gives the look and figures before Build 22; it is kept for one
     release as a fallback. Delete it, with `placeholder_visual.gd`'s share of
     the game, in the release after Build 22 if the owner agrees.
+  - `game/art/` — 2D art (Midjourney icons, rarity frames, title backdrop) as plain WebP made by `tools/art_prep.py`, read at run time by `game/scripts/art.gd`; `game/fonts/badmen_brush.ttf` is the title's brush face (`game/scripts/brush.gd`). `docs/ASSET_PIPELINE.md`.
+- `audio/music/`, `audio/amb/` — music and ambience beds (.ogg and .m4a), outside the pack: the page
+  streams them in `<audio>` elements, driven by the `Music` autoload (`game/scripts/music.gd`).
+  Short effects are `game/audio/sfx/*.ogg` in the pack, loaded by `game/scripts/sfx.gd`. All are made by
+  `tools/audio/music.py` and `tools/audio/sfx.py` (file contract in `tools/audio/CONTRACT.md`); re-run
+  those rather than editing the files.
+- `loading/` — the loading screen's splash (WebP), outside the pack; `tools/build.py` points `index.html` at it.
 - `game_<hash>.wasm` — the built game data: a Godot pack of `game/`, named
   `.wasm` only so the host serves it. Generated; never edit by hand.
 - `e452-part0.wasm`–`e452-part2.wasm`, `engine452.js`, `engine452.audio*.js` —

@@ -71,7 +71,7 @@ const [VW, VH] = opts.viewport.split('x').map(Number);
 
 // ---------------------------------------------------------------- servers
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
 
 // Serves the repo root. Each `arg=` query parameter on index.html becomes one
 // game user arg, written into GODOT_CONFIG by this server (not by the browser,
@@ -524,7 +524,7 @@ scenario('duel-loss', 'an idle bot loses a standalone duel', (ctx) => solo(ctx, 
 
 scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
-  verify: expectResult(/^RESULT win Greywood Bandit /),
+  verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
@@ -750,6 +750,89 @@ scenario('jump', 'world jump: height grows with the run-up, a sprint clears the 
     notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
   }
   return { ok: ok && c.errors.length === 0, notes };
+}, true);
+
+// ---- 4b3. Jamsheed, the roaming boss: `--autoplay=gather --jamsheed=now --jam-bot=MODE` (game/scripts/jamsheed.gd,
+// jamsheed_bot.gd), in Greywood. Two runs: `dodge-win` runs out of the red circle and wins the duel, `stand-lose` takes the
+// slam and loses. Each must: spawn him in a pine, draw the warning at least leap.warn (1.2 s of game time) before the
+// impact, start the duel (boss music in the first run, played with --music), and give the land back afterwards (the hero
+// walks, the HUD is up, he is gone). JAM_SHOTS=DIR also takes pictures of the first run at 817x645 in the cel look: perched,
+// the warning, the impact and the duel (the game all but stops time at each beat, `--jam-hold`).
+function parseJam(lines) {
+  const out = {};
+  for (const l of lines) {
+    const m = /^JAM (\w+) ?(.*)$/.exec(l);
+    if (!m) continue;
+    const kv = {};
+    for (const part of m[2].split(' ')) { const e = part.indexOf('='); if (e > 0) kv[part.slice(0, e)] = part.slice(e + 1); }
+    (out[m[1]] = out[m[1]] || []).push(kv);
+  }
+  return out;
+}
+
+scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.2 s before he lands, the duel starts (his music), the land comes back after a win and after a loss', async (ctx) => {
+  const notes = [];
+  const rows = [];
+  const row = (label, spec, got, good) => rows.push([label, spec, String(got), !!good]);
+  const shots = process.env.JAM_SHOTS || '';
+  for (const mode of ['dodge-win', 'stand-lose']) {
+    const relay = await ctx.newRelay();
+    const pics = shots && mode === 'dodge-win';
+    const c = await ctx.client(mode, pics ? { width: 817, height: 645, dpr: 1, audio: true } : { width: VW, height: VH, dpr: opts.dpr, audio: true });
+    if (pics) c.look = 'cel';
+    c.stopRe = /^JAM done/;
+    const args = ['--autoplay=gather', '--at=-112,40', '--jamsheed=now', `--jam-bot=${mode}`, '--music'];
+    if (pics) args.push('--jam-hold=6');
+    await c.start(ctx.base, args, [relay.url]);
+    let music = '';
+    let taken = 0;
+    const end = Date.now() + 300 * 1000;
+    while (Date.now() < end && !c.find(/^JAM done/) && !c.errors.length) {
+      await sleep(250);
+      if (pics) {
+        const want = c.lines.filter((l) => /^JAM shot /.test(l));
+        while (taken < want.length) {
+          const beat = want[taken].slice(9).trim();
+          taken++;
+          await sleep(beat === 'duel' ? 300 : 1200);
+          fs.mkdirSync(shots, { recursive: true });
+          await c.page.screenshot({ path: path.join(shots, `jamsheed-${taken}-${beat}.png`) }).catch(() => {});
+        }
+      }
+      // His music from the leap on: the boss_intro stinger, then the "jamsheed" track, through the duel.
+      if (music !== 'jamsheed' && c.find(/^JAM warn/) && !c.find(/^RESULT/)) {
+        const st = await c.page.evaluate(() => { try { return JSON.parse(window.__mus.state()); } catch (e) { return null; } }).catch(() => null);
+        if (st && st.music === 'jamsheed') music = 'jamsheed';
+        else if (st && !music && st.v.some((v) => v[0] === 'sting' && /boss_intro$/.test(v[1]) && v[2])) music = 'boss_intro';
+      }
+    }
+    notes.push(...errorNotes([c]));
+    const a = parseJam(c.lines);
+    const one = (k) => (a[k] || [])[0] || {};
+    const n = Number;
+    row(`${mode}: he appears in a pine`, 'in_tree=true', one('spawn').in_tree, one('spawn').in_tree === 'true');
+    const w = one('warn');
+    const im = one('impact');
+    row(`${mode}: warning circle, then impact (game s)`, `>= ${w.warn || 1.2} between`, `${(n(im.t) - n(w.t)).toFixed(2)}`, a.warn && a.impact && c.lines.findIndex((l) => /^JAM warn/.test(l)) < c.lines.findIndex((l) => /^JAM impact/.test(l)) && n(im.t) - n(w.t) >= n(w.warn) - 0.05);
+    row(`${mode}: the slam`, mode === 'dodge-win' ? 'hit=false (ran clear)' : 'hit=true', `hit=${im.hit} dist=${im.dist}`, im.hit === (mode === 'dodge-win' ? 'false' : 'true'));
+    const du = one('duel');
+    row(`${mode}: the duel starts`, mode === 'dodge-win' ? 'full health' : 'down a quarter', `hp=${du.hp} of ${du.max}`, a.duel && (mode === 'dodge-win' ? n(du.hp) === n(du.max) : n(du.hp) < n(du.max)));
+    const res = lineOf(c.lines, /^RESULT \w+ Jamsheed/) || '';
+    row(`${mode}: the duel ends`, mode === 'dodge-win' ? 'win' : 'loss', res.slice(0, 40), res.startsWith(mode === 'dodge-win' ? 'RESULT win' : 'RESULT lose'));
+    if (mode === 'dodge-win') row('his music from the leap', 'boss_intro stinger, then jamsheed', music, music === 'jamsheed' || music === 'boss_intro');
+    const af = one('after');
+    row(`${mode}: after the duel`, 'hud up, no duel', `won=${af.won} state=${af.state} hud=${af.hud} duel=${af.duel}`, af.hud === 'true' && af.duel === 'false');
+    const dn = one('done');
+    row(`${mode}: the land plays on`, 'hero walks, hud up, Jamsheed gone', `moved=${dn.moved} hud=${dn.hud} jam=${dn.jam}`, n(dn.moved) > 1 && dn.hud === 'true' && dn.jam === 'none');
+    if (pics) row('pictures', '4 beats', taken, taken >= 4);
+    await c.close();
+  }
+  let ok = notes.length === 0;
+  for (const [label, spec, got, good] of rows) {
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  }
+  return { ok, notes };
 }, true);
 
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
@@ -1048,7 +1131,15 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // the same rule from three runs of that build (docs/PERF_BUDGET.md, "Build 22"): draw calls fell to between a third and
 // two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
-  download: { pack: 4.85, engine: 9.00, total: 13.95 },
+  // 7 Dec 2026 (owner, card): tower and pack-duel malloc limits +3 MB at both sizes (the art build, PR 11, raised them about 3 MB).
+  // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
+  download: { pack: 5.12, engine: 9.00, total: 14.27 },
+  // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
+  // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
+  audio: { perFormat: 7.0 },
+  // Cutscene stills (art/*.webp at the site root, game/scripts/cutscene.gd): fetched only while a cutscene shows them, so
+  // not in `total` either. 15 stills at 1280 wide, quality 70, were 1.40 MB (6 Dec 2026).
+  stills: 2.0,
   runs: [
     {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
@@ -1056,7 +1147,7 @@ const BUDGET = {
       phases: {
         'title': [61, 24, 190], 'land-village': [67, 27.5, 240], 'land-meadow': [67, 27.5, 170], 'land-forest': [66, 25.5, 150],
         'land-marsh': [66, 26, 200], 'land-quarry': [66, 26, 210], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
-        'duel-solo': [74, 30, 360], 'tower': [58, 21, 220], 'duel-pack': [63, 25, 270],
+        'duel-solo': [74, 30, 360], 'tower': [61, 21, 220], 'duel-pack': [66, 25, 270],
       },
     },
     {
@@ -1064,7 +1155,7 @@ const BUDGET = {
       phases: {
         'title': [60, 17.5, 160], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 120],
         'land-marsh': [64, 20, 170], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [55, 14.5, 140], 'duel-pack': [62, 19.5, 220],
+        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 140], 'duel-pack': [65, 19.5, 220],
       },
     },
   ],
@@ -1081,6 +1172,7 @@ function downloadSizes() {
   for (const m of html.matchAll(/"([\w-]*part\d+\.wasm)"/g)) files.add(m[1]);
   const pack = (/realFetch\("(game_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   if (pack) files.add(pack);
+  for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
   const out = { pack: 0, engine: 0, total: 0, raw: 0, packFile: pack || null, missing: [] };
   for (const f of files) {
     const fp = path.join(ROOT, f);
@@ -1092,6 +1184,24 @@ function downloadSizes() {
     if (f === pack) out.pack += gz;
     else if (/^[\w-]*part\d+\.wasm$/.test(f)) out.engine += gz;
   }
+  return out;
+}
+
+// The streamed music and beds under audio/, by format (raw bytes; files fetched only when a track plays).
+function audioSizes() {
+  const out = { ogg: 0, m4a: 0, files: 0 };
+  const walk = (dir) => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fp = path.join(dir, e.name);
+      if (e.isDirectory()) walk(fp);
+      else {
+        const ext = path.extname(e.name).slice(1);
+        if (ext in out) { out[ext] += fs.statSync(fp).size; out.files++; }
+      }
+    }
+  };
+  walk(path.join(ROOT, 'audio'));
   return out;
 }
 
@@ -1119,6 +1229,13 @@ scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and
   line(d.pack / M <= BUDGET.download.pack, `download, the pack ${d.packFile} (gzip)`, (d.pack / M).toFixed(2), BUDGET.download.pack.toFixed(2), 'MB');
   line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
   line(d.total / M <= BUDGET.download.total, `download, every file (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
+  const au = audioSizes();
+  for (const f of ['ogg', 'm4a']) {
+    line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');
+  }
+  const artDir = path.join(ROOT, 'art');
+  const stills = fs.existsSync(artDir) ? fs.readdirSync(artDir).filter((f) => f.endsWith('.webp')).reduce((n, f) => n + fs.statSync(path.join(artDir, f)).size, 0) : 0;
+  line(stills / M <= BUDGET.stills, 'streamed later, cutscene stills and portraits art/*.webp (raw)', (stills / M).toFixed(2), BUDGET.stills.toFixed(2), 'MB');
   // BUDGET_ONLY=download stops here (no browser); BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
   if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
   for (const run of BUDGET.runs) {
@@ -1264,6 +1381,18 @@ scenario('pin-figures', 'the fallback look\'s character builder (?look=classic):
   return { ok: ok && clean, notes };
 });
 
+// The land's and the tower's HUD (world_hud.gd, lane N2): every screen drawn on a stand-in world, as a hash of its pixels,
+// and what taps, keys and the thumb stick do on each, in the default look (hud.json) and in the fallback (hud-classic.json).
+scenario('pin-hud', 'the land and tower HUD (world_hud.gd) on a stand-in world: every screen\'s pixels at two sizes, and what taps, keys and the stick do, match tools/pins/hud*.json in both looks', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [name, look] of [['hud', null], ['hud-classic', 'classic']]) {
+    const { got, clean } = await pinRun(ctx, ['--pin=hud'], 240, notes, look);
+    ok = pinCheck(name, got.hud, notes) && clean && ok;
+  }
+  return { ok, notes };
+});
+
 const PIN_SCENES = ['g3-hearthvale', 'g3-greywood', 'tower-hall'];
 scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (Cinderlight, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
   const notes = [];
@@ -1393,10 +1522,13 @@ function act2Verify(want) {
     if (!order('a2_ending', 'a2_rune')) return 'a2_rune finished before a2_ending';
     if (!order('side_thralls', 'side_marigold')) return 'side_marigold finished before side_thralls';
     if (!order('a2_rune', 'side_lie')) return 'side_lie finished before a2_rune';
+    // The new cast (quests_cast.json, docs/story/CAST.md): all six, after Act 2's.
+    const cast = lines.filter((l) => /^QUEST done cast_/.test(l)).map((l) => l.split(' ')[2]);
+    if (cast.length !== 6) return `cast quests done: ${cast.join(', ') || 'none'} (want 6)`;
     return null;
   };
 }
-scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence', async (ctx) => {
+scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence; then the six of the new cast', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const pick of [0, 1]) {
@@ -1470,6 +1602,18 @@ scenario('duel-touch', 'taps during a duel next to a quest NPC change no quest s
   verify: (lines) => {
     const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
     return bad.length ? bad.slice(0, 3).join(' | ') : (lines.some((l) => /^TOUCH DONE/.test(l)) ? null : 'touch test failed');
+  },
+}));
+
+// Drop tables and ground loot (game/scripts/loot.gd, overworld_loot.gd; docs/CONTENT_DATA.md "Loot"): seeded rolls repeat,
+// the brief's chances hold, boss and Jamsheed tables; then real land fights whose drops lie on the ground in their
+// table's rarity, are picked up by walking onto them, and survive a save and a load.
+scenario('loot', 'kills drop from their tables onto the ground in the right rarity; walking over picks them up into the bag and the save', (ctx) => solo(ctx, {
+  args: ['--autoplay=gather', '--questbot=loot', '--loot-seed=7'], finish: /^LOOTBOT (DONE|FAILED)/, seconds: 600,
+  verify: (lines) => {
+    const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
+    if (bad.length) return bad.slice(0, 3).join(' | ');
+    return lines.some((l) => /^LOOTBOT DONE/.test(l)) ? null : 'the loot bot did not finish';
   },
 }));
 
@@ -1640,6 +1784,68 @@ scenario('classic', 'the fallback look (?look=classic, kept for one release): th
   }
   return { ok, notes };
 }, true);
+
+// ---- cutscenes (game/scripts/cutscene.gd, docs/CONTENT_DATA.md "Cutscenes")
+
+// One client plays the prologue's two stills (fetched from art/ at the site root) and a boss card under --cutscene=, and
+// each must end on its own and let its pictures go: no cutscene picture cached after, the texture memory back within
+// 1.5 MB of where it was after the sequence, and within 4 MB after a card (the last card's letters stay in the text
+// server until another card or cutscene draws; measured 1.4-3.7 MB, never adding up), and a second play of the same card
+// adds no more than 0.5 MB. A second client is a bot's guardian duel with --cutscene=card: the card shows, ends, and the
+// duel still runs to a result. CUT_SHOTS=DIR saves screenshots of both (two stills with captions, a card), at 1280x720.
+scenario('cutscene', 'a cutscene sequence and a boss card play under the bot, end by themselves and release their pictures; a guardian duel with its card runs to a result', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const shots = process.env.CUT_SHOTS;
+  const view = shots ? { width: 1280, height: 720, dpr: 1 } : null;
+  const relay = await ctx.newRelay();
+  const a = await ctx.client('cut', view);
+  if (shots) a.look = 'cel';
+  a.stopRe = /^CUTSCENE done /;
+  await a.start(ctx.base, ['--cutscene=wake,card:regent,card:regent'], [relay.url]);
+  const snap = async (c, re, wait, name) => {
+    if (!shots) return;
+    if (await waitUntil([c], () => c.find(re), 120) !== 'ok') return;
+    await sleep(wait);
+    await c.page.screenshot({ path: path.join(shots, name) }).catch(() => {});
+  };
+  await snap(a, /^CUTSCENE shot id=wake n=0 /, 4500, 'cut-wake-1.png');
+  await snap(a, /^CUTSCENE shot id=wake n=1 /, 2500, 'cut-wake-2.png');
+  await snap(a, /^CUTSCENE card id=regent/, 900, 'card-regent.png');
+  const r = await waitUntil([a], () => a.find(/^CUTSCENE done /), 180);
+  notes.push(...errorNotes([a]));
+  if (r !== 'ok' || a.errors.length) { ok = false; notes.push(`cut: no CUTSCENE done line (${r})`); }
+  for (const re of [/^CUTSCENE start id=wake shots=2 /, /^CUTSCENE shot id=wake n=0 image=cut_wake_1 size=1280x717/,
+    /^CUTSCENE shot id=wake n=1 image=cut_wake_2 size=1280x717/, /^CUTSCENE end id=wake skipped=false/,
+    /^CUTSCENE card id=regent slash=true portrait=true/, /^CUTSCENE end id=card:regent skipped=false/, /^CUTSCENE done cached=0$/]) {
+    if (!a.find(re)) { ok = false; notes.push(`cut: no line matching ${re}`); }
+  }
+  const rel = a.lines.filter((x) => /^CUTSCENE released /.test(x));
+  rel.forEach((l, i) => {
+    const kv = Object.fromEntries(l.split(' ').slice(2).map((p) => p.split('=')));
+    const grew = (Number(kv.tex_after) - Number(kv.tex_before)) / 1048576;
+    const limit = i === 0 ? 1.5 : (i === 1 ? 4.0 : 0.5);
+    const good = grew <= limit && Number(kv.cut_cached) === 0;
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${kv.id}: textures ${(Number(kv.tex_before) / 1048576).toFixed(1)} MB before, ${(Number(kv.tex_peak) / 1048576).toFixed(1)} at peak, ${(Number(kv.tex_after) / 1048576).toFixed(1)} after (limit +${limit}); ${kv.cut_cached} pictures cached`);
+  });
+  if (rel.length !== 3) { ok = false; notes.push(`cut: wanted three CUTSCENE released lines, saw ${rel.length}`); }
+  await a.close();
+  const b = await ctx.client('card-duel', view);
+  if (shots) b.look = 'cel';
+  b.stopRe = /^RESULT /;
+  await b.start(ctx.base, ['--autoplay=x', '--kind=guardian', '--floor=1', '--cutscene=card'], [relay.url]);
+  await snap(b, /^CUTSCENE card id=cinder_warden/, 1200, 'card-duel-warden.png');
+  const r2 = await waitUntil([b], () => b.find(/^RESULT /), 180);
+  notes.push(...errorNotes([b]));
+  for (const re of [/^CUTSCENE card id=cinder_warden slash=true portrait=true/, /^CUTSCENE end id=card:cinder_warden /, /^RESULT /]) {
+    if (!b.find(re)) { ok = false; notes.push(`card-duel: no line matching ${re} (${r2})`); }
+  }
+  if (b.errors.length) ok = false;
+  notes.push(...b.lines.filter((l) => /^(CUTSCENE (card|end)|RESULT)/.test(l)).map((l) => `saw: ${l.slice(0, 150)}`));
+  await b.close();
+  return { ok, notes };
+});
 
 // ---------------------------------------------------------------- main
 

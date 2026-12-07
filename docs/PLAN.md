@@ -1,5 +1,7 @@
 # Ashgrave: from OK to amazing
 
+> **6 Dec 2026: the game is now called BONSAI BADMEN 44** (owner's decision, `docs/DECISIONS.md`). "Ashgrave" below means the same game; the repository name and the site address stay as they are for now.
+
 The working plan for orchestrated development. The orchestrator (the main
 Claude session) owns this file; subagents read it and report back, they do not
 edit it.

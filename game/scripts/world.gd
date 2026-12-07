@@ -19,13 +19,15 @@ const STUCK_AFTER := 0.5
 const LIGHT_AMBIENT := 0.4
 const LIGHT_FOG_DENSITY := 0.03
 const LIGHT_MOON := 0.35
-const LIGHT_MOON_OPEN := 0.6  # the Rookery, which is open to the sky
+const LIGHT_MOON_OPEN := 0.6  # the Unsent Roost, which is open to the sky
 const LIGHT_SHADOW_DISTANCE := 24.0
 const LIGHT_TORCH_ENERGY := 2.8
 const LIGHT_TORCH_RANGE := 7.0
 const PROMPTS := {"chest": "OPEN", "smith": "TRADE", "brazier": "REST", "relic": "TAKE", "exit": "ASCEND", "entry": "DESCEND"}
 
 var is_land := false
+## The scene's effects (footsteps).
+var sfx: Sfx
 var gather_progress := -1.0
 var gather_label := ""
 var duel: Duel
@@ -167,15 +169,15 @@ func _ready() -> void:
 	_show_light.omni_range = 7.0
 	_show_light.visible = false
 	cam.add_child(_show_light)
-	add_child(Sfx.new())
+	sfx = Sfx.new()
+	add_child(sfx)
 
-	var layer := CanvasLayer.new()
-	add_child(layer)
-	hud = WorldHud.new()
-	hud.world = self
-	layer.add_child(hud)
-	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud = WorldHud.attach(self)
 	started = Run.title_seen
+	if started:
+		Music.set_region("tower")
+	else:
+		Music.title("tower")
 	_update_camera(1.0)
 	if _bot == "tour":
 		print("WORLD tier=%d loop=%d bloodline=%d combat=%d gold=%d hero=%s" % [tier, Run.data.loop, Run.data.bloodline, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
@@ -193,6 +195,7 @@ func begin() -> void:
 		return
 	started = true
 	Run.title_seen = true
+	Music.set_region("tower")
 	Run.captions.append(Story.inscription(tier, int(Run.data.bloodline)))
 	Story.read_inscription(tier, int(Run.data.bloodline))
 	Run.save()
@@ -251,13 +254,38 @@ func _glow_mat(c: Color, energy := 3.0) -> StandardMaterial3D:
 	return Mats.std({"albedo_color": c, "emission_enabled": true, "emission": c, "emission_energy_multiplier": energy})
 
 
-func _torch(pos: Vector3, energy := LIGHT_TORCH_ENERGY, rng := LIGHT_TORCH_RANGE) -> void:
+## One MultiMeshInstance3D drawing `mesh` at each of `at` (lane O1: the columns, one batch per room).
+func _batch(mesh: Mesh, at: Array, mat: Material) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = at.size()
+	for i in at.size():
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, at[i]))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	add_child(mmi)
+	return mmi
+
+
+## Torches: a MeshInstance3D each for the post and the orb (one mesh of each shared by all), and a light each. Not
+## batched (lane O1): one batch spanning the tower lit the posts differently (a few levels darker in the tower-hall
+## golden shot; most likely the renderer's limit of 8 lights per object against the tower's 11), and the orbs are
+## 4,000 triangles each, best culled one by one.
+func _torches(spots: Array) -> void:
 	var post := MeshKit.lathe([[0.12, 0.0], [0.05, 0.1], [0.045, 1.9], [0.16, 2.0], [0.2, 2.15]], 8)
-	_mesh(post, pos, _stone)
 	var orb := SphereMesh.new()
 	orb.radius = 0.14
 	orb.height = 0.28
-	_mesh(orb, pos + Vector3(0, 2.25, 0), _glow_mat(theme.light))
+	var glow := _glow_mat(theme.light)
+	for p: Vector3 in spots:
+		_mesh(post, p, _stone)
+		_mesh(orb, p + Vector3(0, 2.25, 0), glow)
+		_torch_light(p)
+
+
+func _torch_light(pos: Vector3, energy := LIGHT_TORCH_ENERGY, rng := LIGHT_TORCH_RANGE) -> void:
 	var l := OmniLight3D.new()
 	l.position = pos + Vector3(0, 2.5, 0)
 	l.light_color = theme.light
@@ -298,10 +326,10 @@ func _build_geometry() -> void:
 
 	if theme.special != "open":
 		var col := MeshKit.lathe([[0.55, 0.0], [0.5, 0.25], [0.36, 0.4], [0.33, wall_h - 0.5], [0.5, wall_h - 0.2], [0.55, wall_h]], 10)
-		for p in [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4), Vector3(-7, 0, -33), Vector3(7, 0, -33), Vector3(-7, 0, -43), Vector3(7, 0, -43)]:
-			_mesh(col, p, _stone)
-	for p in [Vector3(-6, 0, 0), Vector3(6, 0, -3), Vector3(-4.5, 0, -21.5), Vector3(4.5, 0, -14.5), Vector3(-8, 0, -38), Vector3(8, 0, -38), Vector3(-15 * m, 0, -15)]:
-		_torch(p)
+		# Two batches, the hall's four and the far room's four, so each is still culled with its room.
+		_batch(col, [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4)], _stone)
+		_batch(col, [Vector3(-7, 0, -33), Vector3(7, 0, -33), Vector3(-7, 0, -43), Vector3(7, 0, -43)], _stone)
+	_torches([Vector3(-6, 0, 0), Vector3(6, 0, -3), Vector3(-4.5, 0, -21.5), Vector3(4.5, 0, -14.5), Vector3(-8, 0, -38), Vector3(8, 0, -38), Vector3(-15 * m, 0, -15)])
 	match theme.special:
 		"water":
 			var water := Mats.std({"albedo_color": Color(0.1, 0.4, 0.42, 0.45), "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "metallic": 0.6, "roughness": 0.08})
@@ -507,11 +535,7 @@ func _walkable(p: Vector3) -> bool:
 
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func _hero_follow_quality() -> void:
-	if Run.quality_rev == _hero_rev:
-		return
-	_hero_rev = Run.quality_rev
-	if not Run.quality_allows("models"):
-		FighterVisual.release_rig()
+	_hero_rev = FighterVisual.follow_quality(_hero_rev)
 
 
 func _process(delta: float) -> void:
@@ -535,11 +559,7 @@ func _process(delta: float) -> void:
 			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		_update_camera(delta)
 		return
-	var input := stick
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): input.y -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): input.y += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): input.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): input.x += 1.0
+	var input := WorldHud.move_keys(stick)
 	var dir := Vector3.ZERO
 	if _bot == "tour":
 		dir = _bot_dir()
@@ -557,6 +577,9 @@ func _process(delta: float) -> void:
 		if look_cool <= 0.0:
 			cam_yaw = lerp_angle(cam_yaw, hero_yaw, minf(delta * 1.1, 1.0))
 	_guard(delta, amount > 0.05, was)
+	var walked := Vector2(hero_pos.x - was.x, hero_pos.z - was.z).length()
+	if sfx.stride(walked, walked / maxf(delta, 0.001)):
+		sfx.step("stone", walked / maxf(delta, 0.001))
 	hero.set_walk(amount)
 	hero.position = hero_pos
 	hero.rotation.y = hero_yaw
@@ -800,6 +823,7 @@ func interact() -> void:
 		"chest":
 			Run.data.opened.append(e.id)
 			Run.data.gold += int(e.gold)
+			Sfx.ui("coin")
 			var msg := "The chest holds %d gold" % e.gold
 			var item: String = e.get("item", "")
 			if item != "" and not Run.data.inventory.has(item):
@@ -817,6 +841,7 @@ func interact() -> void:
 				Run.captions.append("The fire is warm. There is nothing more it can give you.")
 		"relic":
 			Run.data.relics.append(tier)
+			Sfx.ui("bell")
 			var rel: Dictionary = Story.RELICS[tier]
 			Run.captions.append("%s. %s" % [rel.name, rel.text])
 			Story.found("relic%d" % tier)
@@ -836,14 +861,14 @@ func interact() -> void:
 				_leaving = true
 				Run.data.in_tower = false
 				Run.save()
+				Sfx.ui("door")
 				get_tree().change_scene_to_file.call_deferred("res://scenes/overworld.tscn")
 				return
 	Run.save()
 
 
 func refresh_hero() -> void:
-	hero.configure(FighterVisual.hero_cfg())
-	hero.flash(Color(1.0, 0.85, 0.5))
+	FighterVisual.redress(hero)
 
 
 func _remove(e: Dictionary) -> void:

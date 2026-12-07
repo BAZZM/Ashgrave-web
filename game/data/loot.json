@@ -1,0 +1,85 @@
+{
+ "$float": ["chance", "chances", "rare_k", "after", "first_chance", "span"],
+
+ "rarities": ["common", "uncommon", "rare", "legendary"],
+ "chances": {"common": 0.5, "uncommon": 0.15, "rare": 0.03, "legendary": 0.005},
+ "colors": {"common": {"$color": "#8A8580"}, "uncommon": {"$color": "#E8E0CF"}, "rare": {"$color": "#B3121B"}, "legendary": {"$color": "#F2B33D"}},
+ "kinds": {
+  "mob": {"rolls": 1, "rare_k": 1.0},
+  "elite": {"rolls": 2, "rare_k": 2.0},
+  "boss": {"rolls": 2, "rare_k": 1.0, "first_chance": 1.0, "after": 0.25}
+ },
+
+ "pools": {
+  "grave": [["bone", "common"], ["grave_dust", "common"], ["warden_bell", "uncommon"], ["cinder_vial", "rare"]],
+  "beast": [["raw_meat", "common"], ["hide", "common"], ["wolf_fang", "uncommon"], ["wolf_pelt", "rare"]],
+  "outlaw": [["hide", "common"], ["tally_page", "common"], ["arrow", "common"], ["throwing_knives", "rare"], ["hunters_bow", "rare"]],
+  "mire": [["bogroot", "common"], ["drowned_rosary", "uncommon"], ["bell_bronze", "uncommon"], ["frost_bind", "rare"]],
+  "forge": [["iron_ore", "common"], ["ember_ore", "uncommon"], ["broken_blade", "uncommon"], ["wardens_plate", "rare"]],
+  "ruin": [["cinder", "common"], ["red_thread", "common"], ["choir_fork", "uncommon"], ["crown_shard", "rare"], ["ember_bolt", "rare"]],
+  "ash": [["cinder", "common"], ["ember_ore", "common"], ["ember_glass", "uncommon"], ["lung_pipe", "uncommon"], ["ember_glass_blade", "rare"]],
+  "sworn": [["broken_blade", "common"], ["cinder", "common"], ["rook_feather", "uncommon"], ["watchers_helm", "rare"], ["tower_shield", "rare"], ["oath_ring", "rare"]]
+ },
+
+ "tables": {
+  "thrall": {"kind": "mob", "pools": ["grave"]},
+  "bandit": {"kind": "mob", "pools": ["outlaw"]},
+  "poacher": {"kind": "mob", "pools": ["outlaw", "beast"]},
+  "wight": {"kind": "mob", "pools": ["grave", "mire"]},
+  "hexer": {"kind": "mob", "pools": ["mire"]},
+  "brute": {"kind": "mob", "pools": ["forge"]},
+  "keeper": {"kind": "mob", "pools": ["ruin"]},
+  "seer": {"kind": "mob", "pools": ["ruin"]},
+  "pyre": {"kind": "mob", "pools": ["ash"]},
+
+  "ash_wolf": {"kind": "mob", "pools": ["beast"]},
+  "barrow_knight": {"kind": "mob", "pools": ["grave", "sworn"]},
+  "tallyman": {"kind": "mob", "pools": ["outlaw"]},
+  "bell_wraith": {"kind": "mob", "pools": ["grave", "mire"]},
+  "choir_cantor": {"kind": "mob", "pools": ["ruin"]},
+  "choir_penitent": {"kind": "mob", "pools": ["ruin"]},
+  "ashborn_raider": {"kind": "mob", "pools": ["ash"]},
+  "ashborn_bruiser": {"kind": "mob", "pools": ["ash", "forge"]},
+  "glass_golem": {"kind": "mob", "pools": ["ash", "forge"]},
+
+  "lesser1": {"kind": "mob", "pools": ["grave"]},
+  "lesser2": {"kind": "mob", "pools": ["grave", "mire"]},
+  "lesser3": {"kind": "mob", "pools": ["forge"]},
+  "lesser4": {"kind": "mob", "pools": ["sworn"]},
+  "lesser5": {"kind": "mob", "pools": ["ash"]},
+  "elite1": {"kind": "elite", "pools": ["sworn"]},
+  "elite2": {"kind": "elite", "pools": ["sworn", "forge"]},
+  "elite3": {"kind": "elite", "pools": ["sworn"]},
+  "elite4": {"kind": "elite", "pools": ["sworn"]},
+  "elite5": {"kind": "elite", "pools": ["sworn"]},
+  "guardian1": {"kind": "boss", "pools": ["sworn"], "signature": [["wardens_brand", "uncommon"]]},
+  "guardian2": {"kind": "boss", "pools": ["sworn", "mire"], "signature": [["twin_fangs", "uncommon"], ["duelists_hood", "uncommon"], ["buckler", "uncommon"]]},
+  "guardian3": {"kind": "boss", "pools": ["sworn", "forge"], "signature": [["pyre_greatsword", "rare"]]},
+  "guardian4": {"kind": "boss", "pools": ["sworn"], "signature": [["oath_ring", "uncommon"]]},
+  "guardian5": {"kind": "boss", "pools": ["sworn", "grave"], "signature": [["stormcleaver", "rare"], ["ember_ring", "uncommon"]]},
+  "usurper": {"kind": "boss", "pools": ["sworn"]},
+
+  "drowned_abbess": {"kind": "boss", "pools": ["mire", "grave"], "signature": [["bell_bronze", "uncommon"]]},
+  "ledger_dunn": {"kind": "boss", "pools": ["outlaw"], "signature": [["tally_page", "common"]]},
+  "big_gaz": {"kind": "boss", "pools": ["ash"], "signature": [["ember_glass_blade", "rare"]]},
+  "precentor": {"kind": "boss", "pools": ["ruin"], "signature": [["choir_fork", "uncommon"]]},
+  "unburied_king": {"kind": "boss", "pools": ["ruin", "grave"], "signature": [["crown_shard", "rare"]]},
+
+  "jamsheed": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "entries": [
+   {"id": "tally_page", "rarity": "common", "first": true},
+   {"one_of": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver"], "rarity": "rare", "chance": 0.1},
+   {"id": "ballad_breaker", "rarity": "legendary", "chance": 0.01},
+   {"id": "cinder_vial", "rarity": "rare", "chance": 0.25}
+  ]}
+ },
+
+ "weapons": {
+  "iron_longsword": {"rarity": "common"},
+  "wardens_brand": {"rarity": "uncommon", "a": {"$color": "#B07A34"}, "span": [0.17, 1.52]},
+  "twin_fangs": {"rarity": "uncommon", "a": {"$color": "#8C6A5A"}, "span": [0.12, 1.0]},
+  "frostbite_pair": {"rarity": "rare", "a": {"$color": "#5FD8F0"}},
+  "pyre_greatsword": {"rarity": "rare", "a": {"$color": "#B3121B"}},
+  "stormcleaver": {"rarity": "rare", "a": {"$color": "#7B4DDB"}},
+  "ballad_breaker": {"rarity": "legendary", "a": {"$color": "#0E0C0B"}, "b": {"$color": "#2FC9A8"}, "c": {"$color": "#C04BD8"}, "span": [0.95, 1.6], "glow": {"$color": "#F2B33D"}}
+ }
+}

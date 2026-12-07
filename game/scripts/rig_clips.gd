@@ -32,11 +32,39 @@ const DODGE_L := &"Dodge_Left"
 const DODGE_R := &"Dodge_Right"
 const TAUNT := &"Taunt"
 const CHEER := &"Cheer"
-## Jump (anims.glb has no jump clips, and adding one needs the editor): the air pose is the run
-## held mid-stride at JUMP_POSE; the landing plays the pick-up crouch back up from LAND_FROM.
-const JUMP_POSE := 0.25
-const LAND_FROM := 0.3
-const LOOPS := [IDLE, WALK, RUN, BLOCKING]
+## The forward and back dodges (the overworld dash, a back-step): KayKit's rolls with their ground travel taken out.
+const DODGE_F := &"Dodge_Forward"
+const DODGE_B := &"Dodge_Backward"
+## Jump: the take-off from the bottom of the crouch (JUMP_FROM, the feet leave at 0.3) to the tuck (JUMP_TO), then the
+## air loop until "land"; the landing plays the crouch from LAND_FROM to LAND_TO and goes back to the legs' own clip.
+const JUMP_START := &"Jump_Start"
+const JUMP_AIR := &"Jump_Idle"
+const JUMP_LAND := &"Jump_Land"
+const JUMP_FROM := 0.27
+const JUMP_TO := 0.45
+const LAND_FROM := 0.05
+const LAND_TO := 0.4
+## Jamsheed's leap-and-slam (1H_Melee_Attack_Jump_Chop, 1.33 s, ground travel taken out): crouch to 0.1, feet leave
+## at 0.2, top of the arc 0.45, the blade comes down and the feet land at LEAP_IMPACT, back to stand by 1.3.
+const LEAP := &"1H_Melee_Attack_Jump_Chop"
+const LEAP_IMPACT := 0.733
+## Bow: AIM draws (string at the cheek at AIM_DRAWN) and holds; SHOOT looses at SHOOT_KEY. THROW (throwing knives)
+## winds back from THROW_FROM and the hand is out in front at THROW_KEY.
+const AIM := &"2H_Ranged_Aiming"
+const AIM_DRAWN := 0.267
+const SHOOT := &"2H_Ranged_Shoot"
+const SHOOT_KEY := 0.30
+const THROW := &"Throw"
+const THROW_FROM := 0.40
+const THROW_KEY := 0.70
+## Spells: CAST throws the right hand out (the bolt leaves at CAST_KEY); RAISE lifts it overhead (a ward, a rune held
+## up: RAISE_KEY) and lowers it from RAISE_DOWN.
+const CAST := &"Spellcast_Shoot"
+const CAST_KEY := 0.233
+const RAISE := &"Spellcast_Raise"
+const RAISE_KEY := 0.567
+const RAISE_DOWN := 1.467
+const LOOPS := [IDLE, WALK, RUN, BLOCKING, JUMP_AIR]
 
 ## Key clip times (pose the action is read by) for the one-shot actions.
 const KEY := {
