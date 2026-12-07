@@ -2321,7 +2321,11 @@ func _lt_main() -> void:
 		print("LOOT duel %d drops=%s ground=%d" % [duels, str(names), live.size() - n0])
 		qb_check(live.size() - n0 == names.size(), "duel %d: every drop lies on the ground (%d)" % [duels, names.size()])
 		for k: Dictionary in live:
-			qb_check(_lt_rar_ok("thrall", k.d.id, k.d.rarity), "%s on the ground is %s, as the Grave pool says" % [k.d.id, k.d.rarity])
+			# A thrall fight can pull in a pack nearby (bandits by the town wall): any table killed so far may have dropped it.
+			var ok_rar := false
+			for tb: String in Run.data.get("looted", ["thrall"]):
+				ok_rar = ok_rar or _lt_rar_ok(tb, k.d.id, k.d.rarity)
+			qb_check(ok_rar, "%s on the ground is %s, as the tables of the foes slain say" % [k.d.id, k.d.rarity])
 			qb_check((k.pos as Vector3).distance_to(ow.hero_pos) < 16.0 and (k.node as Node3D).visible, "%s lies where the fight was, visible" % k.d.id)
 		laid += live.size()
 		while ow.loot != null and not ow.loot.live.is_empty():
@@ -2346,12 +2350,12 @@ func _lt_main() -> void:
 	Run.save()
 	Run.loaded = false
 	Run.ensure_loaded()
-	qb_check(str(Run.data.mats) == str(mats1) and (Run.data.looted as Array).has("thrall"), "the bag and the first kills survive a save and a load")
+	qb_check(Run.data.mats == mats1 and (Run.data.looted as Array).has("thrall"), "the bag and the first kills survive a save and a load")
 	Run.data.erase("looted")
 	Run.save()
 	Run.loaded = false
 	Run.ensure_loaded()
-	qb_check(Run.data.get("looted") is Array and str(Run.data.mats) == str(mats1), "an old save without looted loads")
+	qb_check(Run.data.get("looted") is Array and Run.data.mats == mats1, "an old save without looted loads")
 	Run.no_save = keep_ns
 	# 4. A region change clears the ground; the nodes are kept for the next drops.
 	ow.lay_loot(ow.hero_pos + Vector3(4, 0, 0), [{"id": "bone", "n": 1, "rarity": "common"}])
