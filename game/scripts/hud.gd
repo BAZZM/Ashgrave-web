@@ -793,7 +793,7 @@ func _draw_result(s: Vector2) -> void:
 		_text("Bloodline %d takes up the sword. Your skills and gear endure." % Run.data.bloodline, Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	else:
 		_text("DEFEATED", Vector2(s.x * 0.5, y), 68, Color(0.9, 0.3, 0.25, a))
-		_text("You are carried back to Emberthwaite. Nothing is lost.", Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
+		_text("You are carried back to Ballusbag. Nothing is lost.", Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	_text(stat_line, Vector2(s.x * 0.5, y + 100), 18, Color(1, 1, 1, a * 0.6))
 
 	var gains: Array = rw.get("gains", [])
