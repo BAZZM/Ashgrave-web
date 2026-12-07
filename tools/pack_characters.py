@@ -24,7 +24,7 @@ into assets_src/rig/ (git-ignored; tools/import_assets.py turns it into res://as
 Every mesh also gets a second UV set: a box projection of the rest pose in model units (one tile per unit), which the
 Cinderlight shader uses for the tiling detail grain so the grain does not swim when the figure moves (docs/FIDELITY.md 2.1).
 
-Also strips the sideways travel of root and hips (0.69 u) from Dodge_Left/Right (the duel tweens the node itself).
+Also strips the ground travel of root and hips from the dodges and the leap (NO_SIDEWAYS: the game moves the node itself).
 Prints sizes. Needs numpy and Pillow.
 """
 import argparse
@@ -80,8 +80,14 @@ ANIM_SOURCE = SKE + "Skeleton_Warrior.glb"
 # Exactly the clips of RIG_PLAN section 3 that the contract actions and locomotion use.
 CLIPS = ["Idle", "Idle_Combat", "Walking_A", "Running_A", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Chop",
          "1H_Melee_Attack_Stab", "Blocking", "Block_Hit", "Hit_A", "Hit_B", "PickUp", "Death_A",
-         "Dodge_Left", "Dodge_Right", "Taunt", "Cheer"]
-NO_SIDEWAYS = {"Dodge_Left", "Dodge_Right"}
+         "Dodge_Left", "Dodge_Right", "Taunt", "Cheer",
+         # 6 Dec: the forward and back dodges (the overworld dash), the jump in three parts, Jamsheed's leap-and-slam,
+         # the bow (aim, shoot), the thrown knife, and the two casts (a bolt from the hand, a raised ward).
+         "Dodge_Forward", "Dodge_Backward", "Jump_Start", "Jump_Idle", "Jump_Land", "1H_Melee_Attack_Jump_Chop",
+         "2H_Ranged_Aiming", "2H_Ranged_Shoot", "Throw", "Spellcast_Shoot", "Spellcast_Raise"]
+# Clips whose root and hips travel along the ground is taken out: the game moves the node itself (the duel's side
+# step, the overworld dash, Jamsheed's leap), so the body must stay over it. Height (the leap's arc) is kept.
+NO_SIDEWAYS = {"Dodge_Left", "Dodge_Right", "Dodge_Forward", "Dodge_Backward", "1H_Melee_Attack_Jump_Chop"}
 # Loose gear (.gltf with its .bin): name -> (source, texture slot).
 ADV_ASSETS = ADV.replace("Characters/gltf/", "Assets/gltf/")
 GEAR = {"Skeleton_Blade": (SKE.replace("Characters/gltf/", "Assets/gltf/") + "Skeleton_Blade.gltf", "skeleton"),
@@ -409,10 +415,15 @@ def main() -> int:
     ap.add_argument("--out", default=str(ROOT / "assets_src" / "rig"))
     ap.add_argument("--slot", type=int, default=128, help="pixels per character texture in the atlas (128: the whole atlas is 256 px, 0.26 MB, the plan's budget)")
     ap.add_argument("--bases", default="knight,skeleton_warrior,rogue,barbarian,mage")
+    ap.add_argument("--anims-only", action="store_true", help="write anims.glb alone (bodies and atlas untouched)")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     src = Path(args.src)
+    if args.anims_only:
+        n = pack_anims(src / ANIM_SOURCE, out / "anims.glb")
+        print("%-22s %8d B  %d clips" % ("anims.glb", (out / "anims.glb").stat().st_size, n))
+        return 0
     for name in args.bases.split(","):
         f, tex, body, head = BASES[name]
         n = pack_base(src / f, name, tex, body, head, out / (name + ".glb"))

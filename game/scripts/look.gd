@@ -815,7 +815,8 @@ static func title_yaw(t: float) -> float:
 # ---------------------------------------------------------------- the people of the vale (Cinderlight)
 
 ## Villagers are never helmed: a hood, a hat, a scarf or a bare head. Old Oswin keeps his helm (he was a guard of the stair).
-const CINDER_NPC := {"elder": "hood", "alchemist": "hood", "fisher": "hat", "ranger": "hood", "nan": "scarf", "villager": "bare"}
+const CINDER_NPC := {"elder": "hood", "alchemist": "hood", "fisher": "hat", "ranger": "hood", "nan": "scarf", "villager": "bare",
+	"hobb": "bare", "kayleigh": "scarf", "ketch": "bare", "dunn": "hat", "tyler": "hood", "daz": "hat"}
 const CINDER_SKIN := [Color("#7A6252"), Color("#6A5548"), Color("#84705E"), Color("#5E4A3E")]
 const CINDER_HAIR := [Color("#1E1A18"), Color("#3A3632"), Color("#6E6A64"), Color("#2A201A")]
 

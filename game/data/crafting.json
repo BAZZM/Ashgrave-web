@@ -9,7 +9,7 @@
   "trout": {"name": "Raw trout", "price": 4},
   "pike": {"name": "Raw pike", "price": 11},
   "cinderfish": {"name": "Raw cinderfish", "price": 26},
-  "marigold": {"name": "Marigold", "price": 3},
+  "marigold": {"name": "Hearthbloom", "price": 3},
   "bogroot": {"name": "Bogroot", "price": 9},
   "ashbloom": {"name": "Ashbloom", "price": 24},
   "meal_trout": {"name": "Grilled trout", "price": 9, "meal": 20},

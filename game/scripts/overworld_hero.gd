@@ -399,6 +399,7 @@ func try_dash() -> bool:
 	_dash_moved = 0.0
 	_dash_dir = _in_dir if _amount > 0.05 else Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
 	ow.hero_yaw = atan2(-_dash_dir.x, -_dash_dir.z)
+	ow.hero.play(&"dodge", 2, DASH_TIME + 0.1)
 	ow._gather = {}
 	ow.gather_progress = -1.0
 	if ow.sfx != null:

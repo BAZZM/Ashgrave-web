@@ -13,9 +13,10 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "rig"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "rig"]
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
-RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task"]
+RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
+            "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 bad = []
@@ -170,7 +171,7 @@ def main():
 
     all_quests = {}
     lore = set()
-    for name in FILES[5:9]:
+    for name in FILES[5:10]:
         for qid in d[name]["quests"]:
             if qid in all_quests:
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
@@ -180,7 +181,7 @@ def main():
     for qid in quests["main"]:
         if qid not in all_quests:
             err("quests: main has %s, which is not a quest" % qid)
-    for name in FILES[5:9]:
+    for name in FILES[5:10]:
         for qid, q in d[name]["quests"].items():
             at = "%s: %s" % (name, qid)
             if q.get("giver") not in npcs:
@@ -227,6 +228,8 @@ def rig(r, items, foes):
     and every piece named is one tools/make_gear.py writes."""
     import re
     src = (Path(__file__).resolve().parent / "make_gear.py").read_text()
+    for extra in sorted((Path(__file__).resolve().parent).glob("gear_*.py")):  # make_gear.extra_pieces
+        src += "\n" + extra.read_text()
     pieces = set(re.findall(r'^    "(\w+)": \(', src, re.M))
     for stem in re.findall(r'\*\*\{"(\w+)%d" % i:', src):
         pieces |= {"%s%d" % (stem, i) for i in range(3)}
@@ -263,7 +266,31 @@ def rig(r, items, foes):
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)
-    for key, row in r["figures"].items():
+    kits = r.get("kits", {})
+
+    def resolve(row):  # rig_looks.gd figure(): kits in order, then the row
+        out, shape, parts = {}, {}, []
+        for layer in [kits.get(k, {}) for k in row.get("kits", [])] + [row]:
+            for k, v in layer.items():
+                if k == "shape":
+                    shape.update(v)
+                elif k == "parts":
+                    slots = {p[1] for p in v if isinstance(p, list) and len(p) > 1}
+                    parts = [q for q in parts if q[1] not in slots] + list(v)
+                elif k != "kits":
+                    out[k] = v
+        out["shape"], out["parts"] = shape, parts
+        return out
+    for name, kit in kits.items():
+        if "kits" in kit:
+            err("rig: kits.%s: a kit does not wear other kits" % name)
+        for p in kit.get("parts", []):
+            part(p, "kits." + name)
+    for key, raw in r["figures"].items():
+        for k in raw.get("kits", []):
+            if k not in kits:
+                err("rig: figures.%s wears kit %r, which kits does not have" % (key, k))
+        row = resolve(raw)
         if key not in want:
             err("rig: figures.%s is nobody in the game" % key)
         if row.get("base") not in r["bases"]:
@@ -271,6 +298,9 @@ def rig(r, items, foes):
         for k in ("head", "bulk", "tall", "hunch", "arm", "clash"):
             if not isinstance(row.get(k), (int, float)):
                 err("rig: figures.%s has no number %s" % (key, k))
+        sh = row.get("shape", {})
+        if not isinstance(sh, dict) or any(not (isinstance(v, (int, float)) or (isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) for x in v))) for v in sh.values()):
+            err("rig: figures.%s: shape maps a bone to a number or [x, y, z]" % key)
         if row.get("fire", "eye") not in ("eye", "accent", "none"):
             err("rig: figures.%s: fire is eye, accent or none" % key)
         for p in row.get("parts", []):

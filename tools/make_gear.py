@@ -1188,10 +1188,49 @@ def build(parts):
     return [np.concatenate(a) for a in (P, N, UV, UV2, I)]
 
 
-def write_glb(path):
+def extra_pieces():
+    """Pieces kept in their own files, tools/gear_*.py (one per group of figures, so several lanes can add gear at
+    once): each defines PIECES like the table above and may use every helper here (`from make_gear import *`)."""
+    import importlib
+    for f in sorted(Path(__file__).resolve().parent.glob("gear_*.py")):
+        mod = importlib.import_module(f.stem)
+        for k, v in mod.PIECES.items():
+            if k in PIECES:
+                raise SystemExit("%s: piece %s is already in PIECES" % (f.name, k))
+            PIECES[k] = v
+
+
+def worn():
+    """Every piece game/data/rig.json names (the heir's tables and the figures' parts; a weapon stem stands for its levels)."""
+    import json
+    rig = json.loads((ROOT / "game" / "data" / "rig.json").read_text())
+    names = set()
+
+    def walk(x):
+        if isinstance(x, str):
+            names.add(x)
+        elif isinstance(x, list):
+            for i in x:
+                walk(i)
+        elif isinstance(x, dict):
+            for v in x.values():
+                walk(v)
+    walk(rig["hero"])
+    walk(rig["figures"])
+    walk(rig.get("kits", {}))
+    return {k for k in PIECES if k in names or k.rstrip("0123456789") in names}
+
+
+def write_glb(path, every=False):
+    extra_pieces()
+    # Only what someone wears goes in the file (every vertex is download): a piece no row names any more stays in the
+    # source, ready for a row that wants it again, and --all writes it too.
+    keep = set(PIECES) if every else worn()
     o = Out()
     meshes, nodes, rows = [], [], []
     for name, (fn, bone) in PIECES.items():
+        if name not in keep:
+            continue
         pos, nor, uv, uv2, idx = build(fn())
         attrs = {"POSITION": o.add(pos, "VEC3", 5126, 34962, True), "NORMAL": o.add(nor, "VEC3", 5126, 34962),
                  "TEXCOORD_0": o.add(uv, "VEC2", 5126, 34962), "TEXCOORD_1": o.add(uv2, "VEC2", 5126, 34962)}
@@ -1224,10 +1263,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "assets_src" / "rig"))
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--all", action="store_true", help="also the pieces no row of rig.json names")
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    rows = write_glb(out / "ashgrave.glb")
+    rows = write_glb(out / "ashgrave.glb", args.all)
     (out / "_work").mkdir(exist_ok=True)
     write_sheet(out / "_work" / "ashgrave_swatches.png")  # a folder starting with _ is not imported (tools/import_assets.py)
     print("%-22s %8d B  %d pieces, %d triangles in all" % ("ashgrave.glb", (out / "ashgrave.glb").stat().st_size, len(rows), sum(r[2] for r in rows)))

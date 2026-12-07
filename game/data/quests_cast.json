@@ -1,0 +1,546 @@
+{
+ "quests": {
+  "cast_beds": {
+   "name": "Thirty-One Beds",
+   "act": 2,
+   "order": 600,
+   "giver": "hobb",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Thirty-one. Tha's late. Kettle's been on since the last un.",
+    "I've dug every one of thy lot a bed and filled none of 'em. Tower keeps the bodies. I keep the shovel.",
+    "Bring us three old bone off them thralls in the Pale Acres. Summat should go in a barrow, even if it's not the right summat."
+   ],
+   "accept": "Aye, I'll fetch it.",
+   "decline": "Not now, Hobb.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "thrall"
+     ],
+     "need": 3,
+     "text": "Defeat 3 Field Thralls in the Pale Acres for Old Hobb's barrow.",
+     "track": "Defeat 3 Field Thralls",
+     "say": [
+      "It falls face down toward the hearth, the way they all fall."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "hobb",
+     "mats": {
+      "bone": 3
+     },
+     "text": "Bring Old Hobb 3 old bone, at the barrows by the hearth.",
+     "track": "Bring Hobb 3 old bone",
+     "say": [
+      "Ta. Not thine, these, but they'll do. Nobody checks a barrow, pet. That's the beauty of 'em."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "hobb",
+     "text": "Tell Old Hobb whose name to chalk on the barrow.",
+     "track": "Name the barrow",
+     "say": [
+      "Right. Stone wants a name. Thine, or the last un's? I've chalk for one, not both."
+     ],
+     "choices": [
+      [
+       "Put my name on it.",
+       "mine"
+      ],
+      [
+       "Put the thirtieth's name.",
+       "last"
+      ]
+     ],
+     "reply": {
+      "mine": [
+       "Bold. Most of thy lot can't stand to look at their own bed. Tha'll sleep in it one day or tha won't. Either way it's dug."
+      ],
+      "last": [
+       "Aye. Somebody should've. I never knew their name, so it's 'the last un'. They'd not have minded. Probably."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:cast_beds=mine",
+       "There. Thy name in chalk. First rain'll have it off. Tower doesn't care, but I do, a bit. Don't tell nobody."
+      ]
+     ],
+     "else": "There. 'The last un', in chalk. First barrow I've ever filled. Bloody hell. Feels like church."
+    }
+   ],
+   "reward": {
+    "gold": 30,
+    "xp": {
+     "slaying": 80
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:cast_beds=mine",
+      "Old Hobb has dug thirty-one barrows and filled none. He chalked your own name on the first with bone in it."
+     ]
+    ],
+    "else": "Old Hobb has dug thirty-one barrows and filled none. He chalked the thirtieth heir's as 'the last un', and filled it."
+   }
+  },
+  "cast_bells": {
+   "name": "Bells at Dusk",
+   "act": 2,
+   "order": 610,
+   "giver": "ketch",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Bells at dusk, bells at dawn, and the dead still get up for a piss at midnight.",
+    "Warden's creed: let the dead sleep, let the fire eat, ask nowt. I've got questions, me.",
+    "Brazier by the standing stones went out three nights back. I might've let it. Go and see what's walkin' there, and put it down."
+   ],
+   "accept": "I'll go and look.",
+   "decline": "Not tonight.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "circle",
+     "text": "Go to the standing stones in the Pale Acres, where Brother Ketch's brazier went out.",
+     "track": "Visit the standing stones",
+     "say": [
+      "The brazier is cold. Round it the grass is trodden flat in a ring, as if something walked it all night and never left."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "thrall"
+     ],
+     "need": 2,
+     "text": "Defeat 2 Field Thralls drawn to the cold brazier.",
+     "track": "Defeat 2 Field Thralls",
+     "say": [
+      "The last one goes down with a hand out to the dead brazier, like a man warming himself at nothing."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "ketch",
+     "text": "Tell Brother Ketch whether to light the brazier again.",
+     "track": "Tell Ketch about the brazier",
+     "say": [
+      "Well? Do I light it again, or leave it dark and see what else turns up? I've a match and a guilty conscience."
+     ],
+     "choices": [
+      [
+       "Light it again.",
+       "light"
+      ],
+      [
+       "Leave it dark.",
+       "dark"
+      ]
+     ],
+     "reply": {
+      "light": [
+       "Aye. Fair. Creed wins again. I'll light it, ring the bloody bell and pretend I never asked owt."
+      ],
+      "dark": [
+       "Ha! Proper. I'll leave it out and keep a tally. If the dead want the fire, I want to know what for."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "Here. Ring that if owt grabs thee. It won't help, but it's well loud."
+   ],
+   "reward": {
+    "gold": 40,
+    "xp": {
+     "slaying": 60,
+     "agility": 40
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:cast_bells=dark",
+      "Brother Ketch let a brazier go out to see what the dead would do. They came to it. He is leaving it dark."
+     ]
+    ],
+    "else": "Brother Ketch let a brazier go out to see what the dead would do. They came to it. He lit it again."
+   }
+  },
+  "cast_page": {
+   "name": "Page Four Hundred and Eleven",
+   "act": 2,
+   "order": 620,
+   "giver": "dunn",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Every kill's a line, every line's a coin, and every coin's owed somebody, la.",
+    "Your name's on page four hundred and eleven. Want to buy it? Mates' rates.",
+    "Poachers in Gibbet Wood owe the book and won't pay. Close three of their lines and the page is yours. Book takes payment in kind."
+   ],
+   "accept": "Deal. Three poachers.",
+   "decline": "Keep your book.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "poacher"
+     ],
+     "need": 3,
+     "text": "Defeat 3 Gibbet Wood Poachers who owe the Tallymen.",
+     "track": "Defeat 3 poachers",
+     "say": [
+      "Under its coat it carries a strip of ledger: rows of red tally marks, and no names."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "dunn",
+     "text": "Collect your page from Ledger Dunn on the Gibbet Wood road.",
+     "track": "Collect your page from Dunn",
+     "say": [
+      "Three lines closed. Lovely. Here's your page, signed and all. Now read the bottom, la. Who paid for the hunts?",
+      "Same hand, every page, two hundred years. Your elder writes lovely."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "elder",
+     "text": "Show Elder Maren the page from the Tallymen's ledger.",
+     "track": "Show Maren the ledger page",
+     "say": [
+      "Yes. That is my hand. The Tallymen are paid from the hearth's purse to bring back the ones who run."
+     ]
+    }
+   ],
+   "finish": [
+    "Every heir who ran was brought back alive. That is more than the stair promised them. I did not say I liked the sum."
+   ],
+   "reward": {
+    "gold": 60,
+    "xp": {
+     "slaying": 100
+    },
+    "lore": [
+     "tally_page"
+    ]
+   },
+   "journal": "Ledger Dunn sold you your own page of the Tallymen's book. Every hunt for an heir who ran was paid for in Maren's hand."
+  },
+  "cast_hush": {
+   "name": "The Full Stop",
+   "act": 2,
+   "order": 630,
+   "giver": "tyler",
+   "requires": [
+    "quest:a1_stair",
+    "quest:oath"
+   ],
+   "offer": [
+    "He says the king's only sleepin', yeah? And the story's got no endin'. He says you're the full stop. Dunno what that means. Well creepy.",
+    "He wants your blood. Not all of it. Well. Most of it.",
+    "Look, I'm not sewin' me gob shut for nobody. Keepers stand guard round the altar. Put three down and I can leg it while he's hummin'."
+   ],
+   "accept": "I'll clear the way.",
+   "decline": "Not my problem.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "keeper"
+     ],
+     "need": 3,
+     "text": "Defeat 3 Ruin Keepers around the broken altar in Kingsrubble.",
+     "track": "Defeat 3 Ruin Keepers",
+     "say": [
+      "Red thread is wound round its gauntlet a hundred times, the kind a choir uses to keep a mouth shut."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "tyler",
+     "text": "Tell Tyler where to run.",
+     "track": "Tell Tyler where to run",
+     "say": [
+      "Right, that's them sorted. Where am I goin', then? I've never been anywhere he didn't send me."
+     ],
+     "choices": [
+      [
+       "Run to Emberthwaite. Ask for Old Hobb.",
+       "vale"
+      ],
+      [
+       "Go back and listen for me.",
+       "back"
+      ]
+     ],
+     "reply": {
+      "vale": [
+       "Emberthwaite? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."
+      ],
+      "back": [
+       "Spyin'? On him? ...Buzzin'. Terrified, but buzzin'. I'll hum when he hums and tell you what it's about."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "One more thing. In a fight the cantors don't sing. They hum: 'Hush. Hush. The last verse wakes.' Over and over. Thought you should know."
+   ],
+   "reward": {
+    "gold": 90,
+    "xp": {
+     "slaying": 150
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:cast_hush=back",
+      "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. He has gone back to the Choir to listen for you."
+     ]
+    ],
+    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Emberthwaite."
+   }
+  },
+  "cast_glowy": {
+   "name": "The Glowy Thing",
+   "act": 2,
+   "order": 640,
+   "giver": "kayleigh",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Are you the lit one? Me mam says you'll be dead by Tuesday.",
+    "I can do the glowy thing an' all. Look. ...It stings a bit.",
+    "Sister Wren does a salve for burns. Fetch her three hearthbloom for it? Don't say who it's for."
+   ],
+   "accept": "I'll get the salve.",
+   "decline": "Not now, Kayleigh.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "alchemist",
+     "mats": {
+      "marigold": 3
+     },
+     "text": "Bring Sister Wren 3 hearthbloom for a burn salve.",
+     "track": "Bring Wren 3 hearthbloom",
+     "say": [
+      "Hearthbloom for a burn. I will not ask whose. Wrists, and the throat. Tell her thin, twice a day, and to keep her sleeves down."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "kayleigh",
+     "text": "Take the salve back to Kayleigh in Emberthwaite.",
+     "track": "Take Kayleigh the salve",
+     "say": [
+      "Smells minging. ...Oh. Oh, that's better. Don't tell Maren. He'll send me up the tower next."
+     ],
+     "choices": [
+      [
+       "I won't tell him.",
+       "secret"
+      ],
+      [
+       "Maren should know.",
+       "tell"
+      ]
+     ],
+     "reply": {
+      "secret": [
+       "Swear? On thy blood? ...Ha, that's well dark, sorry. Ta, lit one. You're alright, you."
+      ],
+      "tell": [
+       "You're a grass. ...He'll find out anyway, won't he. They always do. Go on, then. Tell him I'm not scared."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:cast_glowy=tell",
+       "Tell him it stings, an' all. Maybe he'll care."
+      ]
+     ],
+     "else": "If I'm the next one, will you leave us your sword? Only jokin'. Mostly."
+    }
+   ],
+   "reward": {
+    "gold": 20,
+    "xp": {
+     "alchemy": 60,
+     "foraging": 40
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:cast_glowy=tell",
+      "Kayleigh, a child of Emberthwaite, has the Cinderlight. You said Maren should know."
+     ]
+    ],
+    "else": "Kayleigh, a child of Emberthwaite, has the Cinderlight. You promised not to tell Maren."
+   }
+  },
+  "cast_cart": {
+   "name": "Fell Off a Cart",
+   "act": 2,
+   "order": 650,
+   "giver": "daz",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Ey, ey, lit one. Genuine Crown shard, this. Fell off a cart. A royal cart.",
+    "Thing is, bandits had the rest of the cart. My stash is up the fallen watchtower in Gibbet Wood, and they're sat on it.",
+    "Shift three of 'em and fetch what's left. I'll see thee right. I don't do refunds, mind. I do disappearin'."
+   ],
+   "accept": "I'll fetch your stash.",
+   "decline": "Not today, Daz.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "bandit"
+     ],
+     "need": 3,
+     "text": "Defeat 3 Gibbet Wood Bandits sitting on Daz's stash.",
+     "track": "Defeat 3 bandits",
+     "say": [
+      "This one wears three hats, one on top of the other. None of them fits."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "watch",
+     "text": "Search the fallen watchtower in Gibbet Wood for Daz's stash.",
+     "track": "Search the fallen watchtower",
+     "say": [
+      "Under the fallen beams: a sack of odd boots, a dented crown made of tin, and four shards of black glass, still warm."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "daz",
+     "text": "Bring Daz the Pedlar what is left of his stash.",
+     "track": "Return Daz's stash",
+     "say": [
+      "Me crown! ...Me tin crown. Aye, well, the real one's at home. Keep the glass, it's no good to me. Hot goods. Literally."
+     ]
+    }
+   ],
+   "finish": [
+    "Jamsheed? Aye, seen him. Took a hat off me. Didn't pay. I didn't ask him to."
+   ],
+   "reward": {
+    "gold": 75,
+    "xp": {
+     "slaying": 60
+    },
+    "mats": {
+     "cinder": 4
+    }
+   },
+   "journal": "Daz the Pedlar's stash was under the fallen watchtower. The crown was tin. The glass was real, and still warm."
+  }
+ },
+ "lore": {
+  "tally_page": {
+   "name": "Page Four Hundred and Eleven",
+   "text": "A Tallymen's ledger page with your name, a price, and thirty names above it, crossed out. At the foot of every hunt: paid, by the Hearth."
+  }
+ },
+ "barks": {},
+ "idle": {
+  "hobb": {
+   "if": [
+    [
+     "quest:cast_page",
+     "Don't look at the elder like that. He's not wicked, love. He's just skint of better ideas."
+    ],
+    [
+     "quest:cast_beds",
+     "Cinderlight, they call it. Pretty name for a fuse."
+    ]
+   ],
+   "else": "Thirty-one. Tha's late. Kettle's been on since the last un."
+  },
+  "ketch": {
+   "if": [
+    [
+     "flag:cast_bells=dark",
+     "Two more out this week. Dead came up, stood about, went home. Nobody's told the abbot. Nobody's tellin' him."
+    ],
+    [
+     "flag:cast_bells=light",
+     "Brazier's lit. Dead stay down. Creed's happy. I'm not, but the creed is."
+    ]
+   ],
+   "else": "Ey up, lit one. Mind the barrows. Some of 'em are only restin'."
+  },
+  "dunn": {
+   "if": [
+    [
+     "quest:cast_page",
+     "Your page is closed, la. Don't go openin' another. Interest is murder."
+    ]
+   ],
+   "else": "Toll's a copper, lit one. Or a finger. Book's not fussy."
+  },
+  "tyler": {
+   "if": [
+    [
+     "flag:cast_hush=vale",
+     "Just gettin' me stuff, then I'm off to Hobb's. He says ta-ra. He doesn't. He can't. But he would."
+    ],
+    [
+     "flag:cast_hush=back",
+     "He's hummin' about a throne and a kid. Dunno which kid. I'm listenin'."
+    ]
+   ],
+   "else": "He says hello. He doesn't. Gob's sewn shut. But he means it, I reckon."
+  },
+  "kayleigh": {
+   "if": [
+    [
+     "flag:cast_glowy=tell",
+     "Maren came round. Stood in the door. Didn't say owt. Me mam made tea."
+    ],
+    [
+     "flag:cast_glowy=secret",
+     "Salve's nearly gone. Me wrists don't glow as much. Or I'm just not lookin'."
+    ]
+   ],
+   "else": "Are you the lit one? Me mam says you'll be dead by Tuesday."
+  },
+  "daz": {
+   "if": [
+    [
+     "quest:cast_cart",
+     "New stock in. Don't ask where from. A royal cart, probably."
+    ]
+   ],
+   "else": "I don't do refunds. I do disappearin'."
+  }
+ }
+}
