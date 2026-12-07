@@ -32,12 +32,12 @@ const ROADS := [
 ## The Meadows, The Scar and The Old Ruins have no bible row: the Meadows sit a little cooler than
 ## Hearthvale, the Scar is Hearthvale's earth with the green taken out, the Ruins are a grey-blue stone.
 const BIOMES := {
-	"village": {"name": "Hearthvale", "ground": Color("#5E6B38"), "fog": Color("#918E85"), "key": Color("#FFE2B8"), "amb": Color("#8795A8"), "foe": ""},
-	"meadow": {"name": "The Meadows", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "beast": "deer"},
-	"forest": {"name": "Greywood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "alt": "poacher", "beast": "deer"},
+	"village": {"name": "Ballusbag", "ground": Color("#5E6B38"), "fog": Color("#918E85"), "key": Color("#FFE2B8"), "amb": Color("#8795A8"), "foe": ""},
+	"meadow": {"name": "The Pale Acres", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "beast": "deer"},
+	"forest": {"name": "Gibbet Wood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "alt": "poacher", "beast": "deer"},
 	"marsh": {"name": "Mirefen", "ground": Color("#4A4634"), "fog": Color("#66756E"), "key": Color("#E6E2D0"), "amb": Color("#6A7C82"), "foe": "wight", "alt": "hexer", "beast": "boar"},
-	"quarry": {"name": "The Scar", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute"},
-	"ruins": {"name": "The Old Ruins", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
+	"quarry": {"name": "The Delf", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute"},
+	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
 	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre"},
 }
 
@@ -58,7 +58,7 @@ const NODES := {
 	"trout": {"skill": "fishing", "level": 1, "mat": "trout", "xp": 26, "charges": 6, "verb": "FISH", "label": "Trout run", "tool": ""},
 	"pike": {"skill": "fishing", "level": 20, "mat": "pike", "xp": 65, "charges": 6, "verb": "FISH", "label": "Pike shallows", "tool": ""},
 	"cinderfish": {"skill": "fishing", "level": 45, "mat": "cinderfish", "xp": 150, "charges": 5, "verb": "FISH", "label": "Cinderfish pool", "tool": ""},
-	"marigold": {"skill": "foraging", "level": 1, "mat": "marigold", "xp": 20, "charges": 1, "verb": "PICK", "label": "Marigold", "tool": ""},
+	"marigold": {"skill": "foraging", "level": 1, "mat": "marigold", "xp": 20, "charges": 1, "verb": "PICK", "label": "Hearthbloom", "tool": ""},
 	"bogroot": {"skill": "foraging", "level": 20, "mat": "bogroot", "xp": 60, "charges": 1, "verb": "PICK", "label": "Bogroot", "tool": ""},
 	"ashbloom": {"skill": "foraging", "level": 40, "mat": "ashbloom", "xp": 140, "charges": 1, "verb": "PICK", "label": "Ashbloom", "tool": ""},
 }
@@ -66,15 +66,15 @@ const NODES := {
 const PLACES := [
 	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "The Smith", "r": 4.0},
 	{"id": "anvil", "type": "station", "skill": "smithing", "pos": Vector2(-19, 13), "label": "Anvil", "r": 2.0},
-	{"id": "range", "type": "station", "skill": "cooking", "pos": Vector2(14, 6), "label": "Cooking fire", "r": 2.5},
+	{"id": "range", "type": "station", "skill": "cooking", "pos": Vector2(14, 6), "label": "Scran Fire", "r": 2.5},
 	{"id": "alchemy", "type": "station", "skill": "alchemy", "pos": Vector2(20, 22), "label": "Alchemy table", "r": 2.5},
 	{"id": "fletch", "type": "station", "skill": "fletching", "pos": Vector2(-22, 28), "label": "Fletching bench", "r": 2.5},
-	{"id": "store", "type": "store", "pos": Vector2(12, 36), "label": "Trader", "r": 3.0},
-	{"id": "task", "type": "task", "pos": Vector2(-8, 40), "label": "Taskmaster", "r": 3.0},
+	{"id": "store", "type": "store", "pos": Vector2(12, 36), "label": "The Fence", "r": 3.0},
+	{"id": "task", "type": "task", "pos": Vector2(-8, 40), "label": "Tally Post", "r": 3.0},
 	{"id": "hearth", "type": "brazier", "pos": Vector2(0, 22), "label": "Hearth", "r": 3.0},
-	{"id": "camp_fire", "type": "station", "skill": "cooking", "pos": Vector2(85, 110), "label": "Fisher's fire", "r": 3.0},
+	{"id": "camp_fire", "type": "station", "skill": "cooking", "pos": Vector2(85, 110), "label": "Tam's Fire", "r": 3.0},
 	{"id": "scar_anvil", "type": "station", "skill": "smithing", "pos": Vector2(132, -22), "label": "Quarry anvil", "r": 3.0},
-	{"id": "stones", "type": "stones", "pos": Vector2(60, -150), "label": "Stepping stones", "r": 3.0},
+	{"id": "stones", "type": "stones", "pos": Vector2(60, -150), "label": "Slippy Stones", "r": 3.0},
 	{"id": "tower", "type": "tower", "pos": TOWER_GATE, "label": "The Ashgrave", "r": 8.0},
 
 	{"id": "elder", "type": "npc", "pos": Vector2(5, 27), "label": "Elder Maren", "r": 2.5},
@@ -83,6 +83,12 @@ const PLACES := [
 	{"id": "ranger", "type": "npc", "pos": Vector2(-146, -7), "label": "Warden Isolde", "r": 3.0},
 	{"id": "nan", "type": "npc", "pos": Vector2(-50, 4), "label": "Nan Harrow", "r": 2.5},
 	{"id": "oswin", "type": "npc", "pos": Vector2(116, -166), "label": "Keeper Oswin", "r": 2.5},
+	{"id": "hobb", "type": "npc", "pos": Vector2(-8, 24), "label": "Old Hobb", "r": 2.5},
+	{"id": "kayleigh", "type": "npc", "pos": Vector2(-14, 30), "label": "Kayleigh", "r": 2.5},
+	{"id": "ketch", "type": "npc", "pos": Vector2(36, 58), "label": "Brother Ketch", "r": 2.5},
+	{"id": "dunn", "type": "npc", "pos": Vector2(-100, 6), "label": "Ledger Dunn", "r": 2.5},
+	{"id": "tyler", "type": "npc", "pos": Vector2(104, -172), "label": "Tyler", "r": 2.5},
+	{"id": "daz", "type": "npc", "pos": Vector2(52, 4), "label": "Daz the Pedlar", "r": 2.5},
 	{"id": "shrine", "type": "spot", "pos": Vector2(-92, 143), "label": "Mire shrine", "r": 4.0},
 	{"id": "altar", "type": "spot", "pos": Vector2(126, -174), "label": "Broken altar", "r": 4.0},
 	{"id": "circle", "type": "spot", "pos": Vector2(44, 104), "label": "Standing stones", "r": 7.0},

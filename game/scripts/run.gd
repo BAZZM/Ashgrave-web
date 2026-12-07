@@ -514,7 +514,7 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 		if data.task.get("foe", "") == encounter.wild and int(data.task.have) < int(data.task.need):
 			data.task.have = int(data.task.have) + 1
 			if int(data.task.have) >= int(data.task.need):
-				captions.append("Hunt complete. Return to the Taskmaster.")
+				captions.append("Hunt complete. Return to the Tally Post.")
 		data.gold += int(out.gold)
 		data.kills += 1
 		save()
@@ -572,7 +572,7 @@ static func on_lose() -> void:
 		data.tower_slain = []
 		spawn = "entrance"
 	else:
-		captions.append("You wake by the hearth in Hearthvale, sore but whole.")
+		captions.append("You wake by the hearth in Ballusbag, sore but whole.")
 	data.in_tower = false
 	data.ow_x = Land.START.x
 	data.ow_z = Land.START.z

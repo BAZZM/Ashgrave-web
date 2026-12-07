@@ -136,8 +136,8 @@ func _draw_land(s: Vector2) -> void:
 	h.draw_texture_rect(tex, Rect2(origin, msize), false, Color(0.78, 0.72, 0.66) if Look.cinder() else Color.WHITE)
 	h.draw_rect(Rect2(origin, msize), Look.ui_text(Color(GOLD.r, GOLD.g, GOLD.b, 0.6)) if Look.cinder() else Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
 	var at := func(x: float, z: float) -> Vector2: return origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * k
-	for label in [["Hearthvale", 0, 20], ["Greywood", -140, 0], ["Mirefen", -110, 140], ["The Scar", 150, 20], ["Lake Aren", 126, 132],
-			["Old Ruins", 150, -190], ["Ashlands", -40, -170], ["Meadows", 30, 110]]:
+	for label in [["Ballusbag", 0, 20], ["Gibbet Wood", -140, 0], ["Mirefen", -110, 140], ["The Delf", 150, 20], ["Lake Aren", 126, 132],
+			["Kingsrubble", 150, -190], ["Ashlands", -40, -170], ["Pale Acres", 30, 110]]:
 		h._text(label[0], at.call(float(label[1]), float(label[2])), 15, Color(1, 1, 1, 0.9))
 	h._diamond(at.call(Land.TOWER.x, Land.TOWER.y), 9.0, Color(1.0, 0.4, 0.15))
 	h._text("The Ashgrave", at.call(Land.TOWER.x, Land.TOWER.y - 16.0), 15, Color(1.0, 0.6, 0.3))

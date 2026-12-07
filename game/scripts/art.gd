@@ -10,7 +10,7 @@ extends RefCounted
 
 const DIR := "res://art/"
 ## The size icons and frames are kept at in memory (the files are 256 px; the HUD draws them at 64-80 px).
-const ICON_PX := 128
+const ICON_PX := 96
 
 static var _cache := {}
 

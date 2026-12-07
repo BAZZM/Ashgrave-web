@@ -759,7 +759,7 @@ func input_ranged() -> void:
 		Run.add_mat("arrow", -1)
 	p_state = PState.SWING
 	p_timer = 0.35
-	player.play(&"slash", 3, 0.12)
+	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
 	sfx.play("whoosh", -3.0, 0.2)
 	hud.shot_streak()
 	fx._burst(enemy.get_clash_point(), 12)
@@ -785,6 +785,8 @@ func input_spell() -> void:
 		return
 	mana = 0.0
 	stats.casts += 1
+	if p_state == PState.READY and not blocking:
+		player.play(&"cast", 1 if spell_id == "ward" else 0, 0.12)
 	sfx.play("break", -2.0, 0.1)
 	_shake = maxf(_shake, 0.8)
 	cam.fov = 50.0

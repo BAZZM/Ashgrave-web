@@ -15,7 +15,7 @@ const Cutscene := preload("res://scripts/cutscene.gd")
 const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
-var theme := {"name": "Hearthvale", "special": "open"}
+var theme := {"name": "Ballusbag", "special": "open"}
 var tier := 0
 var hero: FighterVisual
 var _hero_rev := 0
@@ -433,13 +433,13 @@ func begin() -> void:
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
 		Cutscene.event("new_game")  # the prologue's waking, once, for a new save
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
-		Run.captions.append("Hearthvale. The tower stands to the north. You will need to be far stronger before you climb it.")
+		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
 	Run.save()
 
 
 func place_name() -> String:
-	return Land.BIOMES[_biome].name if _biome != "" else "Hearthvale"
+	return Land.BIOMES[_biome].name if _biome != "" else "Ballusbag"
 
 
 func _collect_ents() -> void:

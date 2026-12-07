@@ -229,7 +229,7 @@ func _leap() -> void:
 	_to = ow.hero_pos
 	_to.y = Land.walk_height(_to.x, _to.z)
 	_face_hero()
-	fig.play(&"windup", AttackDef.Dir.OVER, float(lp.warn))
+	fig.play(&"leap", 0, float(lp.warn))  # the leap-and-slam clip (rig_clips.gd Clips.LEAP): its slam lands as he does
 	Fx.slam_warning(ow, _to, float(lp.radius), float(lp.warn))
 	ow.hud.announce("JAMSHEED")
 	_say_now(String(data().barks.leap))

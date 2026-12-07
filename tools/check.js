@@ -524,7 +524,7 @@ scenario('duel-loss', 'an idle bot loses a standalone duel', (ctx) => solo(ctx, 
 
 scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
-  verify: expectResult(/^RESULT win Greywood Bandit /),
+  verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
@@ -1131,7 +1131,8 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // the same rule from three runs of that build (docs/PERF_BUDGET.md, "Build 22"): draw calls fell to between a third and
 // two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
-  download: { pack: 4.85, engine: 9.00, total: 13.95 },
+  // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
+  download: { pack: 5.00, engine: 9.00, total: 14.10 },
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
@@ -1520,10 +1521,13 @@ function act2Verify(want) {
     if (!order('a2_ending', 'a2_rune')) return 'a2_rune finished before a2_ending';
     if (!order('side_thralls', 'side_marigold')) return 'side_marigold finished before side_thralls';
     if (!order('a2_rune', 'side_lie')) return 'side_lie finished before a2_rune';
+    // The new cast (quests_cast.json, docs/story/CAST.md): all six, after Act 2's.
+    const cast = lines.filter((l) => /^QUEST done cast_/.test(l)).map((l) => l.split(' ')[2]);
+    if (cast.length !== 6) return `cast quests done: ${cast.join(', ') || 'none'} (want 6)`;
     return null;
   };
 }
-scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence', async (ctx) => {
+scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence; then the six of the new cast', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const pick of [0, 1]) {

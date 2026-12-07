@@ -46,6 +46,36 @@ static func has_figure(key: String) -> bool:
 	return (data().get("figures", {}) as Dictionary).has(key)
 
 
+## A figure's row with its kits worn under it (docs/CONTENT_DATA.md, "Kits"): rig.json "kits" are named sets of fields,
+## `shape` bones and parts that rows share, so a body, an outfit or a faction's gear is written once and a figure (or a
+## later skin) is a list of kits plus what is its own. Kits apply in order, then the row: a field is replaced, a shape
+## bone is replaced, a part replaces the part of an earlier kit in the same slot.
+static func figure(kind: String) -> Dictionary:
+	var row: Dictionary = data().figures[kind]
+	if not row.has("kits"):
+		return row
+	var kits: Dictionary = data().get("kits", {})
+	var out := {}
+	var shape := {}
+	var parts: Array = []
+	for layer in (row.kits as Array).map(func(k: String) -> Dictionary: return kits[k]) + [row]:
+		for k in layer:
+			match k:
+				"kits":
+					pass
+				"shape":
+					shape.merge(layer.shape, true)
+				"parts":
+					var slots: Array = (layer.parts as Array).map(func(p: Array) -> String: return p[1])
+					parts = parts.filter(func(q: Array) -> bool: return q[1] not in slots)
+					parts.append_array(layer.parts)
+				_:
+					out[k] = layer[k]
+	out.shape = shape
+	out.parts = parts
+	return out
+
+
 ## What RigVisual shows under Cinderlight. `cfg` as map() takes it, plus `rig` (which figure: "hero", or a key of
 ## rig.json's "figures") and `lvl` (the weapon's upgrade level). Returns the base, whether KayKit's own head is drawn,
 ## the pieces as [mesh, slot, scale], the shader's colours and the proportions.
@@ -55,10 +85,11 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 	var accent: Color = cfg.get("accent", Color(0.15, 0.3, 0.75))
 	var out := {"cinder": true, "bone": SOOT_BONE, "skin": SHADOW_SKIN, "weapon_fire": null}
 	if kind != "hero" and has_figure(kind):
-		var row: Dictionary = data().figures[kind]
+		var row: Dictionary = figure(kind)
 		for k in ["base", "head", "bulk", "tall", "hunch", "arm", "clash"]:
 			out[k] = row[k]
 		out.own_head = bool(row.get("own_head", false))
+		out.shape = row.get("shape", {})
 		out.parts = (row.parts as Array).duplicate()
 		out.dress = String(row.get("dress", ""))  # gear built in code on top (rig_visual.gd _build_cinder), e.g. jamsheed_look.gd
 		out.metal = Look.tint(body, "body", false).lerp(RUST, float(row.get("rust", 0.0)))
