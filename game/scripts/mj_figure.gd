@@ -123,7 +123,7 @@ func _ready_bytes() -> void:
 		var m := mi as MeshInstance3D
 		var src := m.get_active_material(0) as BaseMaterial3D
 		var tex: Texture2D = src.albedo_texture if src != null else null
-		var mat := Mats.fresh({"albedo_texture": tex, "cull_mode": BaseMaterial3D.CULL_DISABLED})
+		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
 		if Mats.cel():
 			mat.next_pass = Looks.hull(0.0)
 		m.material_override = mat

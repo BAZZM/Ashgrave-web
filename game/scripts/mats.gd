@@ -44,6 +44,7 @@ static func code(name: String) -> String:
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
 		"celhull": return CELHULL
+		"mjcel": return MJCEL.replace("//RAMP", CEL_RAMP)
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
 		"fxring": return FXRING
@@ -988,6 +989,29 @@ vec3 cel_grey(float l) {
 ## along the normals (smooth figures); 1 pushes away from the mesh's origin, which keeps the hull closed round a box or
 ## a lathe with hard edges, whose split normals would open gaps at every corner. `sway` follows a cloak's sway as the
 ## cinder program moves it.
+## The Midjourney-art figures (`?figures=mj`, mj_figure.gd): the image-to-3D texture read blurred (a coarse mip, so the
+## projection's speckle becomes broad patches), snapped to four flat bands of the cel palette, with its strong reds kept
+## as blood red; toon light. `flash` as the figures' hit flash.
+const MJCEL := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_toon, specular_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform float blur = 2.5;
+uniform vec4 flash : source_color = vec4(0.0);
+//RAMP
+void fragment() {
+	vec3 c = textureLod(tex, UV, blur).rgb;
+	float l = dot(c, vec3(0.299, 0.587, 0.114));
+	float b = l < 0.05 ? 0.06 : (l < 0.16 ? 0.25 : (l < 0.4 ? 0.55 : 0.9));
+	vec3 col = cel_grey(b);
+	if (c.r > 0.12 && c.r > c.g * 1.8 && c.r > c.b * 1.6) {
+		col = vec3(0.5, 0.02, 0.03);
+	}
+	ALBEDO = mix(col, flash.rgb, flash.a);
+	ROUGHNESS = 1.0;
+}
+"""
+
 const CELHULL := """
 shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, fog_disabled, depth_draw_never;
