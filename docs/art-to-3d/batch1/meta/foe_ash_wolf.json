@@ -1,0 +1,92 @@
+{
+ "id": "foe_ash_wolf",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_ash_wolf.jpg",
+ "original_art": "foe_ash_wolf_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T05:49:47",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 405324,
+  "raw": 14402,
+  "hi": 28167,
+  "web": 5384
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 2,
+  "open_edge_fraction": 0.002,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_ash_wolf.glb",
+   "objects": 1,
+   "faces_in": 28235,
+   "pieces": 5,
+   "large_pieces": 1,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 68,
+   "non_manifold_edges": 92,
+   "non_manifold_fraction": 0.0022,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 28167,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.555,
+    0.519
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_ash_wolf.glb",
+   "objects": 1,
+   "faces_in": 5389,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 5,
+   "non_manifold_edges": 66,
+   "non_manifold_fraction": 0.0082,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5384,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.554,
+    0.517
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 243.1
+}

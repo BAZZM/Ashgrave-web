@@ -1,0 +1,92 @@
+{
+ "id": "char_heir",
+ "category": "character",
+ "priority": 0,
+ "source_picture": "inputs/char_heir.jpg",
+ "original_art": "char_heir.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T03:54:00",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 352980,
+  "raw": 13471,
+  "hi": 30110,
+  "web": 5857
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\char_heir.glb",
+   "objects": 1,
+   "faces_in": 30124,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 14,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 30110,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.202,
+    0.553
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\char_heir.glb",
+   "objects": 1,
+   "faces_in": 5857,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 10,
+   "non_manifold_fraction": 0.0011,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5857,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.201,
+    0.556
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 258.2
+}

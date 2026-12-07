@@ -1,0 +1,92 @@
+{
+ "id": "char_precentor",
+ "category": "character",
+ "priority": 1,
+ "source_picture": "inputs/char_precentor.jpg",
+ "original_art": "char_precentor_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T04:34:24",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 488342,
+  "raw": 20220,
+  "hi": 32046,
+  "web": 6256
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 11,
+  "loose_bits": 8,
+  "open_edge_fraction": 0.0019,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\char_precentor.glb",
+   "objects": 1,
+   "faces_in": 32559,
+   "pieces": 9,
+   "large_pieces": 3,
+   "loose_bits_removed": 6,
+   "loose_faces_removed": 513,
+   "non_manifold_edges": 104,
+   "non_manifold_fraction": 0.0022,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 32046,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.627,
+    1.206
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\char_precentor.glb",
+   "objects": 1,
+   "faces_in": 6319,
+   "pieces": 8,
+   "large_pieces": 4,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 63,
+   "non_manifold_edges": 88,
+   "non_manifold_fraction": 0.0094,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6256,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.626,
+    1.206
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 259.5
+}

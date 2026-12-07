@@ -1,0 +1,92 @@
+{
+ "id": "icon_ember_ring",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_ember_ring.jpg",
+ "original_art": "icon_ember_ring.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T07:50:53",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 961116,
+  "raw": 25092,
+  "hi": 20116,
+  "web": 2223
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 2,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_ember_ring.glb",
+   "objects": 1,
+   "faces_in": 20116,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 1,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 20116,
+   "height_m": 0.998,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.857,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_ember_ring.glb",
+   "objects": 1,
+   "faces_in": 2223,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 4,
+   "non_manifold_fraction": 0.0012,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 2223,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.86,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 250.8
+}

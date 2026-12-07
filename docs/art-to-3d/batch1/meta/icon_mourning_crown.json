@@ -1,0 +1,92 @@
+{
+ "id": "icon_mourning_crown",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_mourning_crown.jpg",
+ "original_art": "icon_mourning_crown.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T08:26:49",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 954000,
+  "raw": 47209,
+  "hi": 38311,
+  "web": 4359
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 10,
+  "loose_bits": 9,
+  "open_edge_fraction": 0.0001,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_mourning_crown.glb",
+   "objects": 1,
+   "faces_in": 38333,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 22,
+   "non_manifold_edges": 34,
+   "non_manifold_fraction": 0.0006,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38311,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.996,
+    0.687
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_mourning_crown.glb",
+   "objects": 1,
+   "faces_in": 4365,
+   "pieces": 3,
+   "large_pieces": 2,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 6,
+   "non_manifold_edges": 46,
+   "non_manifold_fraction": 0.0071,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 4359,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.991,
+    0.689
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 243.0
+}

@@ -1,0 +1,92 @@
+{
+ "id": "foe_ashborn_bruiser",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_ashborn_bruiser.jpg",
+ "original_art": "foe_ashborn_bruiser_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T05:53:50",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 512636,
+  "raw": 16639,
+  "hi": 25478,
+  "web": 4955
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_ashborn_bruiser.glb",
+   "objects": 1,
+   "faces_in": 25478,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 1,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 25478,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.782,
+    1.039
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_ashborn_bruiser.glb",
+   "objects": 1,
+   "faces_in": 4955,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 9,
+   "non_manifold_fraction": 0.0012,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 4955,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.787,
+    1.042
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 244.4
+}

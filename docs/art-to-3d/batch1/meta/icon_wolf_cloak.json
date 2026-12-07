@@ -1,0 +1,92 @@
+{
+ "id": "icon_wolf_cloak",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_wolf_cloak.jpg",
+ "original_art": "icon_wolf_cloak.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T09:25:37",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 848932,
+  "raw": 41976,
+  "hi": 38513,
+  "web": 3856
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 9,
+  "loose_bits": 7,
+  "open_edge_fraction": 0.0002,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_wolf_cloak.glb",
+   "objects": 1,
+   "faces_in": 38513,
+   "pieces": 2,
+   "large_pieces": 2,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 26,
+   "non_manifold_fraction": 0.0005,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38513,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.897,
+    0.991
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_wolf_cloak.glb",
+   "objects": 1,
+   "faces_in": 3862,
+   "pieces": 4,
+   "large_pieces": 3,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 6,
+   "non_manifold_edges": 76,
+   "non_manifold_fraction": 0.0132,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 3856,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.895,
+    0.993
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 242.8
+}

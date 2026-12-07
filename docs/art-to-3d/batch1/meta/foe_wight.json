@@ -1,0 +1,92 @@
+{
+ "id": "foe_wight",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_wight.jpg",
+ "original_art": "foe_wight_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T07:13:37",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 581896,
+  "raw": 16686,
+  "hi": 22411,
+  "web": 4352
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 2,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_wight.glb",
+   "objects": 1,
+   "faces_in": 22435,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 24,
+   "non_manifold_edges": 4,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 22411,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.042,
+    1.275
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_wight.glb",
+   "objects": 1,
+   "faces_in": 4365,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 13,
+   "non_manifold_edges": 13,
+   "non_manifold_fraction": 0.002,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 4352,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.042,
+    1.274
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 249.7
+}

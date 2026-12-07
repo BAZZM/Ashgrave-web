@@ -1,0 +1,92 @@
+{
+ "id": "foe_sworn",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_sworn.jpg",
+ "original_art": "foe_sworn_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T07:01:34",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 406754,
+  "raw": 15033,
+  "hi": 28747,
+  "web": 5673
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 4,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_sworn.glb",
+   "objects": 1,
+   "faces_in": 28761,
+   "pieces": 4,
+   "large_pieces": 3,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 14,
+   "non_manifold_edges": 5,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 28747,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.792,
+    0.49
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_sworn.glb",
+   "objects": 1,
+   "faces_in": 5674,
+   "pieces": 4,
+   "large_pieces": 3,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 1,
+   "non_manifold_edges": 16,
+   "non_manifold_fraction": 0.0019,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5673,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.793,
+    0.493
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 239.7
+}

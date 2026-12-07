@@ -1,0 +1,92 @@
+{
+ "id": "icon_hush",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_hush.jpg",
+ "original_art": "icon_hush.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T08:08:39",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 205120,
+  "raw": 10204,
+  "hi": 38880,
+  "web": 1908
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_hush.glb",
+   "objects": 1,
+   "faces_in": 38880,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38880,
+   "height_m": 0.042,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.0,
+    0.659
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_hush.glb",
+   "objects": 1,
+   "faces_in": 1908,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 1,
+   "non_manifold_fraction": 0.0003,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1908,
+   "height_m": 0.042,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.0,
+    0.659
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 212.4
+}

@@ -1,0 +1,25 @@
+# TRELLIS overnight batch ledger
+
+- 2026-12-07 03:52 — run finished: done 1, failed 0, skipped 0, elapsed 5 min
+- 2026-12-07 04:17 — item 5/85: done 5, failed 0, skipped (already done) 0, elapsed 23 min
+- 2026-12-07 04:38 — item 10/85: done 10, failed 0, skipped (already done) 0, elapsed 45 min
+- 2026-12-07 05:00 — item 15/85: done 15, failed 0, skipped (already done) 0, elapsed 67 min
+- 2026-12-07 05:21 — item 20/85: done 20, failed 0, skipped (already done) 0, elapsed 87 min
+- 2026-12-07 05:41 — item 25/85: done 25, failed 0, skipped (already done) 0, elapsed 108 min
+- 2026-12-07 06:01 — item 30/85: done 30, failed 0, skipped (already done) 0, elapsed 128 min
+- 2026-12-07 06:21 — item 35/85: done 35, failed 0, skipped (already done) 0, elapsed 148 min
+- 2026-12-07 06:41 — item 40/85: done 40, failed 0, skipped (already done) 0, elapsed 167 min
+- 2026-12-07 07:01 — item 45/85: done 45, failed 0, skipped (already done) 0, elapsed 188 min
+- 2026-12-07 07:22 — item 50/85: done 50, failed 0, skipped (already done) 0, elapsed 208 min
+- 2026-12-07 07:44 — item 55/85: done 55, failed 0, skipped (already done) 0, elapsed 230 min
+- 2026-12-07 08:01 — item 60/85: done 60, failed 0, skipped (already done) 0, elapsed 248 min
+- 2026-12-07 08:19 — item 65/85: done 65, failed 0, skipped (already done) 0, elapsed 266 min
+- 2026-12-07 08:38 — item 70/85: done 70, failed 0, skipped (already done) 0, elapsed 284 min
+- 2026-12-07 08:55 — item 75/85: done 75, failed 0, skipped (already done) 0, elapsed 301 min
+- 2026-12-07 09:14 — item 80/85: done 80, failed 0, skipped (already done) 0, elapsed 320 min
+- 2026-12-07 09:29 — item 85/85: done 84, failed 1, skipped (already done) 0, elapsed 336 min
+- 2026-12-07 09:29 — run finished: done 84, failed 1, skipped 0, elapsed 336 min
+- 2026-12-07 09:30 — run finished: done 0, failed 1, skipped 84, elapsed 0 min
+- 2026-12-07 09:31 — run finished: done 0, failed 1, skipped 84, elapsed 0 min
+- 2026-12-07 17:35 — run finished: done 0, failed 1, skipped 0, elapsed 0 min
+- 2026-12-07 17:43 — run finished: done 1, failed 0, skipped 0, elapsed 6 min

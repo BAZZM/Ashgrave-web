@@ -1,0 +1,92 @@
+{
+ "id": "icon_frostbite_pair",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_frostbite_pair.jpg",
+ "original_art": "icon_frostbite_pair.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T07:58:39",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 235584,
+  "raw": 6838,
+  "hi": 24156,
+  "web": 1046
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_frostbite_pair.glb",
+   "objects": 1,
+   "faces_in": 24156,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 24156,
+   "height_m": 0.997,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.259,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_frostbite_pair.glb",
+   "objects": 1,
+   "faces_in": 1046,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 1,
+   "non_manifold_fraction": 0.0006,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1046,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.259,
+    0.996
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 200.2
+}

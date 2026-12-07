@@ -1,0 +1,92 @@
+{
+ "id": "icon_slayers_mantle",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_slayers_mantle.jpg",
+ "original_art": "icon_slayers_mantle.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T08:41:36",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 673344,
+  "raw": 32191,
+  "hi": 37301,
+  "web": 2902
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 7,
+  "loose_bits": 6,
+  "open_edge_fraction": 0.0002,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_slayers_mantle.glb",
+   "objects": 1,
+   "faces_in": 37301,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 29,
+   "non_manifold_fraction": 0.0005,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 37301,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.909,
+    0.572
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_slayers_mantle.glb",
+   "objects": 1,
+   "faces_in": 2922,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 20,
+   "non_manifold_edges": 36,
+   "non_manifold_fraction": 0.0083,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 2902,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.9,
+    0.564
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 234.0
+}

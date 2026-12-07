@@ -1,0 +1,92 @@
+{
+ "id": "foe_seer",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_seer.jpg",
+ "original_art": "foe_seer_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T06:57:22",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 672008,
+  "raw": 33174,
+  "hi": 29223,
+  "web": 7266
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 12,
+  "loose_bits": 9,
+  "open_edge_fraction": 0.0017,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_seer.glb",
+   "objects": 1,
+   "faces_in": 29382,
+   "pieces": 7,
+   "large_pieces": 3,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 159,
+   "non_manifold_edges": 87,
+   "non_manifold_fraction": 0.002,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 29223,
+   "height_m": 1.78,
+   "min_height": 0.0196,
+   "footprint_m": [
+    1.215,
+    1.223
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_seer.glb",
+   "objects": 1,
+   "faces_in": 7284,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 18,
+   "non_manifold_edges": 78,
+   "non_manifold_fraction": 0.0072,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 7266,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.202,
+    1.213
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 252.1
+}

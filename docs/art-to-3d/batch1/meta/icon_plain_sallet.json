@@ -1,0 +1,92 @@
+{
+ "id": "icon_plain_sallet",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_plain_sallet.jpg",
+ "original_art": "icon_plain_sallet.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T08:34:26",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 669356,
+  "raw": 32378,
+  "hi": 37816,
+  "web": 3211
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_plain_sallet.glb",
+   "objects": 1,
+   "faces_in": 37816,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 37816,
+   "height_m": 0.927,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.792,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_plain_sallet.glb",
+   "objects": 1,
+   "faces_in": 3211,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 3,
+   "non_manifold_fraction": 0.0006,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 3211,
+   "height_m": 0.928,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.793,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 235.3
+}

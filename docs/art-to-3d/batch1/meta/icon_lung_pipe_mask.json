@@ -1,0 +1,92 @@
+{
+ "id": "icon_lung_pipe_mask",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_lung_pipe_mask.jpg",
+ "original_art": "icon_lung_pipe_mask.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T08:15:26",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 963656,
+  "raw": 36086,
+  "hi": 28874,
+  "web": 3480
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_lung_pipe_mask.glb",
+   "objects": 1,
+   "faces_in": 28874,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 28874,
+   "height_m": 0.979,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.926,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_lung_pipe_mask.glb",
+   "objects": 1,
+   "faces_in": 3480,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0004,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 3480,
+   "height_m": 0.979,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.931,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 251.3
+}

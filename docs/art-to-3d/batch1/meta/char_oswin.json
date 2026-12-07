@@ -1,0 +1,92 @@
+{
+ "id": "char_oswin",
+ "category": "character",
+ "priority": 2,
+ "source_picture": "inputs/char_oswin.jpg",
+ "original_art": "char_oswin_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T05:33:45",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 743848,
+  "raw": 32941,
+  "hi": 34512,
+  "web": 6213
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\char_oswin.glb",
+   "objects": 1,
+   "faces_in": 34521,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 9,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 34512,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.331,
+    1.192
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\char_oswin.glb",
+   "objects": 1,
+   "faces_in": 6223,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 10,
+   "non_manifold_edges": 49,
+   "non_manifold_fraction": 0.0053,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6213,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.331,
+    1.192
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 261.7
+}

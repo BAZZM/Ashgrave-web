@@ -1,0 +1,92 @@
+{
+ "id": "foe_choir_penitent",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_choir_penitent.jpg",
+ "original_art": "foe_choir_penitent_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T06:21:49",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 364568,
+  "raw": 12635,
+  "hi": 27473,
+  "web": 5285
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 2,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_choir_penitent.glb",
+   "objects": 1,
+   "faces_in": 27531,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 58,
+   "non_manifold_edges": 5,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 27473,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.12,
+    1.209
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_choir_penitent.glb",
+   "objects": 1,
+   "faces_in": 5297,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 12,
+   "non_manifold_edges": 35,
+   "non_manifold_fraction": 0.0044,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5285,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.119,
+    1.208
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 234.6
+}

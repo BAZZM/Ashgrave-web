@@ -1,0 +1,92 @@
+{
+ "id": "icon_ballad_breaker",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_ballad_breaker.jpg",
+ "original_art": "icon_ballad_breaker.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T07:22:15",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 271924,
+  "raw": 10571,
+  "hi": 29690,
+  "web": 1467
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 5,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_ballad_breaker.glb",
+   "objects": 1,
+   "faces_in": 30406,
+   "pieces": 15,
+   "large_pieces": 5,
+   "loose_bits_removed": 10,
+   "loose_faces_removed": 716,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 29690,
+   "height_m": 0.578,
+   "min_height": 0.1026,
+   "footprint_m": [
+    0.842,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_ballad_breaker.glb",
+   "objects": 1,
+   "faces_in": 1522,
+   "pieces": 12,
+   "large_pieces": 3,
+   "loose_bits_removed": 9,
+   "loose_faces_removed": 55,
+   "non_manifold_edges": 4,
+   "non_manifold_fraction": 0.0018,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1467,
+   "height_m": 0.559,
+   "min_height": 0.0453,
+   "footprint_m": [
+    0.828,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 233.6
+}

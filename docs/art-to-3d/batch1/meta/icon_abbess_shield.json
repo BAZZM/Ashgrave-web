@@ -1,0 +1,92 @@
+{
+ "id": "icon_abbess_shield",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_abbess_shield.jpg",
+ "original_art": "icon_abbess_shield.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T07:17:46",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 810520,
+  "raw": 28980,
+  "hi": 27744,
+  "web": 2765
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 2,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_abbess_shield.glb",
+   "objects": 1,
+   "faces_in": 27847,
+   "pieces": 5,
+   "large_pieces": 2,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 103,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 27744,
+   "height_m": 0.881,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.996,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_abbess_shield.glb",
+   "objects": 1,
+   "faces_in": 2765,
+   "pieces": 2,
+   "large_pieces": 2,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 3,
+   "non_manifold_fraction": 0.0007,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 2765,
+   "height_m": 0.881,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.996,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 268.8
+}

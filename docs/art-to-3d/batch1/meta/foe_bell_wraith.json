@@ -1,0 +1,92 @@
+{
+ "id": "foe_bell_wraith",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_bell_wraith.jpg",
+ "original_art": "foe_bell_wraith_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T06:09:52",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 613960,
+  "raw": 26501,
+  "hi": 37666,
+  "web": 6644
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 5,
+  "loose_bits": 4,
+  "open_edge_fraction": 0.0001,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_bell_wraith.glb",
+   "objects": 1,
+   "faces_in": 37740,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 74,
+   "non_manifold_edges": 11,
+   "non_manifold_fraction": 0.0002,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 37666,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.467,
+    0.967
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_bell_wraith.glb",
+   "objects": 1,
+   "faces_in": 6667,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 23,
+   "non_manifold_edges": 49,
+   "non_manifold_fraction": 0.0049,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6644,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.471,
+    0.969
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 248.5
+}

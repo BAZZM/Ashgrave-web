@@ -1,0 +1,92 @@
+{
+ "id": "boss_cinder_warden",
+ "category": "boss",
+ "priority": 1,
+ "source_picture": "inputs/boss_cinder_warden.jpg",
+ "original_art": "boss_cinder_warden_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T04:08:18",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 727176,
+  "raw": 36048,
+  "hi": 38496,
+  "web": 7588
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\boss_cinder_warden.glb",
+   "objects": 1,
+   "faces_in": 38656,
+   "pieces": 5,
+   "large_pieces": 1,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 160,
+   "non_manifold_edges": 8,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38496,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.325,
+    1.111
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\boss_cinder_warden.glb",
+   "objects": 1,
+   "faces_in": 7615,
+   "pieces": 5,
+   "large_pieces": 1,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 27,
+   "non_manifold_edges": 19,
+   "non_manifold_fraction": 0.0017,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 7588,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.327,
+    1.113
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 280.0
+}

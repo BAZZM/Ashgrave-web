@@ -1,0 +1,92 @@
+{
+ "id": "icon_treetop_boots",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_treetop_boots.jpg",
+ "original_art": "icon_treetop_boots.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T08:58:45",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 1503372,
+  "raw": 74969,
+  "hi": 38682,
+  "web": 7203
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 10,
+  "loose_bits": 8,
+  "open_edge_fraction": 0.0001,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_treetop_boots.glb",
+   "objects": 1,
+   "faces_in": 38688,
+   "pieces": 3,
+   "large_pieces": 2,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 6,
+   "non_manifold_edges": 25,
+   "non_manifold_fraction": 0.0004,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38682,
+   "height_m": 0.985,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.901,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_treetop_boots.glb",
+   "objects": 1,
+   "faces_in": 7203,
+   "pieces": 2,
+   "large_pieces": 2,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 34,
+   "non_manifold_fraction": 0.0032,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 7203,
+   "height_m": 0.985,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.903,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 292.9
+}

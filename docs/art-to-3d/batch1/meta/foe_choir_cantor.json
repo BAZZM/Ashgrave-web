@@ -1,0 +1,92 @@
+{
+ "id": "foe_choir_cantor",
+ "category": "enemy",
+ "priority": 3,
+ "source_picture": "inputs/foe_choir_cantor.jpg",
+ "original_art": "foe_choir_cantor_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T06:17:42",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 630472,
+  "raw": 25758,
+  "hi": 31935,
+  "web": 6221
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\foe_choir_cantor.glb",
+   "objects": 1,
+   "faces_in": 31935,
+   "pieces": 2,
+   "large_pieces": 2,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 5,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 31935,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.065,
+    1.042
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\foe_choir_cantor.glb",
+   "objects": 1,
+   "faces_in": 6229,
+   "pieces": 4,
+   "large_pieces": 2,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 8,
+   "non_manifold_edges": 15,
+   "non_manifold_fraction": 0.0016,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 6221,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.07,
+    1.046
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 246.6
+}

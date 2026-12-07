@@ -1,0 +1,92 @@
+{
+ "id": "char_dunn",
+ "category": "character",
+ "priority": 2,
+ "source_picture": "inputs/char_dunn.jpg",
+ "original_art": "char_dunn_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T04:56:20",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 507284,
+  "raw": 18678,
+  "hi": 28769,
+  "web": 5557
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 1,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\char_dunn.glb",
+   "objects": 1,
+   "faces_in": 28991,
+   "pieces": 8,
+   "large_pieces": 2,
+   "loose_bits_removed": 6,
+   "loose_faces_removed": 222,
+   "non_manifold_edges": 4,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 28769,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.122,
+    1.053
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\char_dunn.glb",
+   "objects": 1,
+   "faces_in": 5587,
+   "pieces": 6,
+   "large_pieces": 2,
+   "loose_bits_removed": 4,
+   "loose_faces_removed": 30,
+   "non_manifold_edges": 17,
+   "non_manifold_fraction": 0.002,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5557,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.123,
+    1.054
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 255.8
+}

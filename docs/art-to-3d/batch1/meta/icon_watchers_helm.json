@@ -1,0 +1,92 @@
+{
+ "id": "icon_watchers_helm",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_watchers_helm.jpg",
+ "original_art": "icon_watchers_helm.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T09:21:45",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 696470,
+  "raw": 33584,
+  "hi": 37546,
+  "web": 3292
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_watchers_helm.glb",
+   "objects": 1,
+   "faces_in": 37546,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 37546,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.957,
+    0.602
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_watchers_helm.glb",
+   "objects": 1,
+   "faces_in": 3292,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 3292,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.961,
+    0.601
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 231.7
+}

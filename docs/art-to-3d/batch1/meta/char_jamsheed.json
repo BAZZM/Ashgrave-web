@@ -1,0 +1,92 @@
+{
+ "id": "char_jamsheed",
+ "category": "character",
+ "priority": 0,
+ "source_picture": "inputs/char_jamsheed.jpg",
+ "original_art": "char_jamsheed.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T03:58:18",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 1316846,
+  "raw": 65327,
+  "hi": 38551,
+  "web": 7436
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 17,
+  "loose_bits": 16,
+  "open_edge_fraction": 0.0004,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\char_jamsheed.glb",
+   "objects": 1,
+   "faces_in": 38563,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 12,
+   "non_manifold_edges": 51,
+   "non_manifold_fraction": 0.0009,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38551,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.817,
+    1.76
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\char_jamsheed.glb",
+   "objects": 1,
+   "faces_in": 7456,
+   "pieces": 3,
+   "large_pieces": 1,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 20,
+   "non_manifold_edges": 71,
+   "non_manifold_fraction": 0.0064,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 7436,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.812,
+    1.761
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 329.7
+}

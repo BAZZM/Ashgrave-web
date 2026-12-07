@@ -1,0 +1,92 @@
+{
+ "id": "icon_twin_fangs",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_twin_fangs.jpg",
+ "original_art": "icon_twin_fangs.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T09:03:38",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 444020,
+  "raw": 13562,
+  "hi": 24090,
+  "web": 1274
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_twin_fangs.glb",
+   "objects": 1,
+   "faces_in": 24110,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 20,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 24090,
+   "height_m": 0.811,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.977,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_twin_fangs.glb",
+   "objects": 1,
+   "faces_in": 1274,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 6,
+   "non_manifold_fraction": 0.0031,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1274,
+   "height_m": 0.81,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.975,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 211.2
+}

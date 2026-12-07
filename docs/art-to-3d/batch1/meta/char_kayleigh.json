@@ -1,0 +1,92 @@
+{
+ "id": "char_kayleigh",
+ "category": "character",
+ "priority": 2,
+ "source_picture": "inputs/char_kayleigh.jpg",
+ "original_art": "char_kayleigh_turnaround.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T05:13:17",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 451976,
+  "raw": 16150,
+  "hi": 35868,
+  "web": 5490
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\char_kayleigh.glb",
+   "objects": 1,
+   "faces_in": 35872,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 4,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 35868,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.928,
+    0.857
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\char_kayleigh.glb",
+   "objects": 1,
+   "faces_in": 5490,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 3,
+   "non_manifold_fraction": 0.0004,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5490,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.929,
+    0.86
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 243.3
+}

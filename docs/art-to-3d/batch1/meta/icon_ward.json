@@ -1,0 +1,92 @@
+{
+ "id": "icon_ward",
+ "category": "weapon_or_gear",
+ "priority": 5,
+ "source_picture": "inputs/icon_ward.jpg",
+ "original_art": "icon_ward.png",
+ "provider": "TRELLIS (local, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T09:07:09",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 823108,
+  "raw": 39166,
+  "hi": 36225,
+  "web": 3690
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 4,
+  "loose_bits": 2,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\hi\\icon_ward.glb",
+   "objects": 1,
+   "faces_in": 37047,
+   "pieces": 10,
+   "large_pieces": 2,
+   "loose_bits_removed": 8,
+   "loose_faces_removed": 822,
+   "non_manifold_edges": 8,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 36225,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.982,
+    0.996
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\web\\icon_ward.glb",
+   "objects": 1,
+   "faces_in": 3792,
+   "pieces": 13,
+   "large_pieces": 2,
+   "loose_bits_removed": 11,
+   "loose_faces_removed": 102,
+   "non_manifold_edges": 66,
+   "non_manifold_fraction": 0.012,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 3690,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.977,
+    0.996
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 241.0
+}
