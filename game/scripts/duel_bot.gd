@@ -2,6 +2,7 @@ extends Node
 
 var d: Duel
 var _bot_decided := false
+var _heavy_set := false
 
 ## Golden Shots (tools/shots.js): `--golden=duel-mid` / `duel-hud` play a fixed fresh-save duel at a
 ## slowed pace (fine time steps on a slow machine), then stop time at the same moment of the
@@ -154,6 +155,9 @@ func _take_shot_if_due() -> void:
 		return
 	if d._shot_path == "":
 		return
+	if d._shot_when in ["tell", "panel", "riposte"]:
+		_read_shot()
+		return
 	var due := false
 	match d._shot_when:
 		"title": due = d._t > 1.0
@@ -196,6 +200,36 @@ func _take_shot_if_due() -> void:
 		d.get_tree().quit()
 
 
+## Pictures of the readable parry (7 Dec): `--shot=x --shot-when=tell|panel|riposte` against a plain attack. tell: the
+## arrow just after the window opens; panel: a perfect parry's red panel, held; riposte: the counter arrow after it.
+## Prints DUELSHOT <when> and freezes the duel, for the page to take the picture.
+func _read_shot() -> void:
+	var w := d._shot_when
+	if "--calm" in OS.get_cmdline_user_args():
+		Run.data["calm"] = true
+	if d.e_state == Duel.EState.WINDUP and d.cur_attack.dir != AttackDef.Dir.THRUST and not d.cur_attack.feint:
+		if w == "tell" and d.e_timer <= d.window() * 0.92:
+			_freeze_for_shot(w)
+		elif w != "tell" and d.e_timer <= d.window() and d.p_state == Duel.PState.READY:
+			d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
+			d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][d.cur_attack.dir] * 100.0)
+			if w == "panel" and d.panel != null and d.panel.on:
+				d.panel._token += 1  # keep it up
+				_freeze_for_shot(w)
+	elif w == "riposte" and d.riposte != "" and (d.panel == null or not d.panel.on) and d.e_state == Duel.EState.OPEN:
+		_freeze_for_shot(w)
+
+
+func _freeze_for_shot(w: String) -> void:
+	d._shot_path = ""
+	d._hold_until = Time.get_ticks_msec() + 60000
+	d.fx._restore_time()
+	Engine.time_scale = 0.0
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	print("DUELSHOT " + w)
+
+
 ## Test aid for looking at a moment in screenshots: `--hold=exec,fin,stun,push` stops the
 ## game's logic for 5 s of real time when the posture bar fills, when the killing blow
 ## lands and (push) freezes everything just after the deciding swipe. Prints DUELHOLD <what>.
@@ -230,6 +264,11 @@ func hold_now(what: String) -> void:
 func _tick_bot() -> void:
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
+	if not _heavy_set and "--heavy" in OS.get_cmdline_user_args():
+		# Test aid (duel-lock): the foe only swings heavy overheads, so a blade lock comes every time.
+		_heavy_set = true
+		d.def.combos = [[AttackDef.make(AttackDef.Dir.OVER, 1.2, 15.0, "h")]]
+		d.def.enraged_combos = []
 	if d.p_hp < d.player_max_hp * 0.4:
 		d.input_potion()
 	if d.mana >= 100.0:

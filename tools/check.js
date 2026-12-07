@@ -527,6 +527,11 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
+scenario('duel-lock', 'a guardian\'s heavy blow, parried, binds the blades; the bot drags and overpowers it, and wins', (ctx) => solo(ctx, {
+  args: ['--autoplay=x', '--kind=guardian', '--floor=3', '--skills=20', '--heavy'], finish: /^RESULT /, seconds: 200,
+  verify: (lines) => (lines.some((l) => /^LOCK won/.test(l)) ? null : 'no LOCK won line') || expectResult(/^RESULT win Gravemaul /)(lines),
+}));
+
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));
