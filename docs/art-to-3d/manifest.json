@@ -1,0 +1,685 @@
+{
+ "note": "Overnight TRELLIS batch, 7 Dec 2026. Front view = left third of each turnaround. Props are sheets (several per picture) and are not in this batch.",
+ "items": [
+  {
+   "id": "char_heir",
+   "category": "character",
+   "priority": 0,
+   "input": "inputs/char_heir.jpg",
+   "source": "char_heir.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_jamsheed",
+   "category": "character",
+   "priority": 0,
+   "input": "inputs/char_jamsheed.jpg",
+   "source": "char_jamsheed.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_abbess",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_abbess.jpg",
+   "source": "boss_abbess_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_cinder_warden",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_cinder_warden.jpg",
+   "source": "boss_cinder_warden_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_duelist",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_duelist.jpg",
+   "source": "boss_duelist_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_gravemaul",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_gravemaul.jpg",
+   "source": "boss_gravemaul_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_regent",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_regent.jpg",
+   "source": "boss_regent_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_unburied_king",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_unburied_king.jpg",
+   "source": "boss_unburied_king_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "boss_usurper",
+   "category": "boss",
+   "priority": 1,
+   "input": "inputs/boss_usurper.jpg",
+   "source": "boss_usurper_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_precentor",
+   "category": "character",
+   "priority": 1,
+   "input": "inputs/char_precentor.jpg",
+   "source": "char_precentor_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_widow",
+   "category": "character",
+   "priority": 1,
+   "input": "inputs/char_widow.jpg",
+   "source": "char_widow_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_brannoc",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_brannoc.jpg",
+   "source": "char_brannoc_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_corbie",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_corbie.jpg",
+   "source": "char_corbie_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_daz",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_daz.jpg",
+   "source": "char_daz_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_dunn",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_dunn.jpg",
+   "source": "char_dunn_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_gaz",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_gaz.jpg",
+   "source": "char_gaz_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_hobb",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_hobb.jpg",
+   "source": "char_hobb_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_isolde",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_isolde.jpg",
+   "source": "char_isolde_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_kayleigh",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_kayleigh.jpg",
+   "source": "char_kayleigh_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_ketch",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_ketch.jpg",
+   "source": "char_ketch_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_mag",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_mag.jpg",
+   "source": "char_mag_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_maren",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_maren.jpg",
+   "source": "char_maren_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_nan",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_nan.jpg",
+   "source": "char_nan_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_oswin",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_oswin.jpg",
+   "source": "char_oswin_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_tam",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_tam.jpg",
+   "source": "char_tam_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_tyler",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_tyler.jpg",
+   "source": "char_tyler_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "char_wren",
+   "category": "character",
+   "priority": 2,
+   "input": "inputs/char_wren.jpg",
+   "source": "char_wren_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_ash_wolf",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_ash_wolf.jpg",
+   "source": "foe_ash_wolf_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_ashborn_bruiser",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_ashborn_bruiser.jpg",
+   "source": "foe_ashborn_bruiser_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_ashborn_raider",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_ashborn_raider.jpg",
+   "source": "foe_ashborn_raider_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_bandit",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_bandit.jpg",
+   "source": "foe_bandit_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_barrow_knight",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_barrow_knight.jpg",
+   "source": "foe_barrow_knight_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_bell_wraith",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_bell_wraith.jpg",
+   "source": "foe_bell_wraith_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_brute",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_brute.jpg",
+   "source": "foe_brute_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_choir_cantor",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_choir_cantor.jpg",
+   "source": "foe_choir_cantor_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_choir_penitent",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_choir_penitent.jpg",
+   "source": "foe_choir_penitent_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_forge_hand",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_forge_hand.jpg",
+   "source": "foe_forge_hand_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_glass_golem",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_glass_golem.jpg",
+   "source": "foe_glass_golem_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_hexer",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_hexer.jpg",
+   "source": "foe_hexer_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_keeper",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_keeper.jpg",
+   "source": "foe_keeper_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_lurker",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_lurker.jpg",
+   "source": "foe_lurker_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_poacher",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_poacher.jpg",
+   "source": "foe_poacher_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_pyre",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_pyre.jpg",
+   "source": "foe_pyre_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_rook_sentry",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_rook_sentry.jpg",
+   "source": "foe_rook_sentry_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_seer",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_seer.jpg",
+   "source": "foe_seer_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_sworn",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_sworn.jpg",
+   "source": "foe_sworn_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_tallyman",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_tallyman.jpg",
+   "source": "foe_tallyman_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_thrall",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_thrall.jpg",
+   "source": "foe_thrall_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "foe_wight",
+   "category": "enemy",
+   "priority": 3,
+   "input": "inputs/foe_wight.jpg",
+   "source": "foe_wight_turnaround.png",
+   "rig": "humanoid?"
+  },
+  {
+   "id": "icon_abbess_shield",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_abbess_shield.jpg",
+   "source": "icon_abbess_shield.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_ballad_breaker",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_ballad_breaker.jpg",
+   "source": "icon_ballad_breaker.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_buckler",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_buckler.jpg",
+   "source": "icon_buckler.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_choir_robes",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_choir_robes.jpg",
+   "source": "icon_choir_robes.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_duelists_hood",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_duelists_hood.jpg",
+   "source": "icon_duelists_hood.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_duelists_leathers",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_duelists_leathers.jpg",
+   "source": "icon_duelists_leathers.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_ember_bolt",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_ember_bolt.jpg",
+   "source": "icon_ember_bolt.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_ember_glass_blade",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_ember_glass_blade.jpg",
+   "source": "icon_ember_glass_blade.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_ember_ring",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_ember_ring.jpg",
+   "source": "icon_ember_ring.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_frost_bind",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_frost_bind.jpg",
+   "source": "icon_frost_bind.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_frostbite_pair",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_frostbite_pair.jpg",
+   "source": "icon_frostbite_pair.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_heater",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_heater.jpg",
+   "source": "icon_heater.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_hunters_bow",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_hunters_bow.jpg",
+   "source": "icon_hunters_bow.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_hush",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_hush.jpg",
+   "source": "icon_hush.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_iron_longsword",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_iron_longsword.jpg",
+   "source": "icon_iron_longsword.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_lung_pipe_mask",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_lung_pipe_mask.jpg",
+   "source": "icon_lung_pipe_mask.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_makers_hammer",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_makers_hammer.jpg",
+   "source": "icon_makers_hammer.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_molten_crown",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_molten_crown.jpg",
+   "source": "icon_molten_crown.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_mourning_crown",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_mourning_crown.jpg",
+   "source": "icon_mourning_crown.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_oath_ring",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_oath_ring.jpg",
+   "source": "icon_oath_ring.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_plain_sallet",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_plain_sallet.jpg",
+   "source": "icon_plain_sallet.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_pyre_greatsword",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_pyre_greatsword.jpg",
+   "source": "icon_pyre_greatsword.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_slayers_mantle",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_slayers_mantle.jpg",
+   "source": "icon_slayers_mantle.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_stormcleaver",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_stormcleaver.jpg",
+   "source": "icon_stormcleaver.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_tallymans_hook",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_tallymans_hook.jpg",
+   "source": "icon_tallymans_hook.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_throwing_knives",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_throwing_knives.jpg",
+   "source": "icon_throwing_knives.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_tower_shield",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_tower_shield.jpg",
+   "source": "icon_tower_shield.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_treetop_boots",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_treetop_boots.jpg",
+   "source": "icon_treetop_boots.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_twin_fangs",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_twin_fangs.jpg",
+   "source": "icon_twin_fangs.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_ward",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_ward.jpg",
+   "source": "icon_ward.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_warden_bell_mace",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_warden_bell_mace.jpg",
+   "source": "icon_warden_bell_mace.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_wardens_brand",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_wardens_brand.jpg",
+   "source": "icon_wardens_brand.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_wardens_plate",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_wardens_plate.jpg",
+   "source": "icon_wardens_plate.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_watchers_helm",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_watchers_helm.jpg",
+   "source": "icon_watchers_helm.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_wolf_cloak",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_wolf_cloak.jpg",
+   "source": "icon_wolf_cloak.png",
+   "rig": "none"
+  },
+  {
+   "id": "icon_worn_plate",
+   "category": "weapon_or_gear",
+   "priority": 5,
+   "input": "inputs/icon_worn_plate.jpg",
+   "source": "icon_worn_plate.png",
+   "rig": "none"
+  }
+ ]
+}
