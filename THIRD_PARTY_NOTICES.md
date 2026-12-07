@@ -205,3 +205,32 @@ Licence: CC0 1.0 Universal, a public domain dedication
 Zero, CC0)"; it was read on 12 Nov 2026 in both repositories and again on 3 Dec 2026 in the Adventures one
 (`docs/ASSETS.md`). CC0 asks for no notice and no attribution; this entry is here so that the list of what ships is
 complete, and `CREDITS.md` names the author as thanks.
+
+## 4. Soundfonts used to render the game's music and some effects
+
+The game's music (`audio/music/`) and parts of its effects (`game/audio/sfx/`) are rendered from
+these soundfonts by `tools/audio/`. The soundfonts themselves are not shipped.
+
+MuseScore_General (MIT; parts PD or CC0). Adaptation for MuseScore_General Copyright (c) 2018-2021
+S. Christian Collins. Contains: MuseScore Drumline samples (CC0) by S. Christian Collins and Amir Oosman;
+Splendid Grand piano (public domain); Versilian Community Sample Library cymbals (CC0) by Sam Gossner;
+VSCO 2.1.1 Community Edition strings (CC0) by Sam Gossner, Simon Dalzell, Elan Hickler. Fluid (R3) Mono GM
+soundfont (MIT): mono version Copyright (c) 2014-2017 Michael Cowgill; Temple Blocks Copyright (c) 2002
+Ethan Winer; Drumline Cymbals Copyright (c) 2016 Michael Schorsch.
+
+Fluid (R3) GM SoundFont (MIT): Copyright (c) 2000-2002, 2008 Frank Wen.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR
+THE USE OR OTHER DEALINGS IN THE SOFTWARE.

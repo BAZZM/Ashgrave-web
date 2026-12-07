@@ -161,6 +161,10 @@ var _vy := 0.0
 var jump_count := 0
 var jump_peak := 0.0
 var land_nudges := 0
+## Highest feet height (world y) of the jump in progress, for the landing sound; a fall longer than
+## HEAVY_FALL units lands heavy (a sprint jump does, a run jump does not).
+var _fall_top := 0.0
+const HEAVY_FALL := 5.0
 
 
 func _init(owner_world: Overworld) -> void:
@@ -226,7 +230,10 @@ func try_jump() -> bool:
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
 	jump_count += 1
 	jump_peak = 0.0
+	_fall_top = _air_y
 	ow.hero.play(&"jump")
+	if ow.sfx != null:
+		ow.sfx.act("jump")
 	return true
 
 
@@ -394,6 +401,8 @@ func try_dash() -> bool:
 	ow.hero_yaw = atan2(-_dash_dir.x, -_dash_dir.z)
 	ow._gather = {}
 	ow.gather_progress = -1.0
+	if ow.sfx != null:
+		ow.sfx.act("dash")
 	return true
 
 
@@ -535,6 +544,8 @@ func _step(dt: float, stick: Vector2) -> void:
 	var moved := _try_move(step)
 	_f_want += target * dt
 	_f_moved += moved
+	if ow.sfx != null and ow.sfx.stride(moved, _spd):
+		ow.sfx.step(surface(), _spd)
 	if step.length() > 0.0001 and moved < step.length() * SLIDE_BLOCK_FRAC:
 		# Mostly blocked: bleed the speed (by time, not by frame), and lose a sprint.
 		_spd = move_toward(_spd, moved / dt, BLOCK_DECEL * dt)
@@ -610,6 +621,7 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	xp_dist += counted
 	_vy -= JUMP_GRAVITY * dt
 	_air_y += _vy * dt
+	_fall_top = maxf(_fall_top, _air_y)
 	var ground := Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	jump_peak = maxf(jump_peak, _air_y - ground)
 	if _air_y <= ground:
@@ -641,6 +653,23 @@ func _land() -> void:
 	if chunks_ready(ow.hero_pos) and ow.terrain._blocked(ow.hero_pos):
 		_land_clear()
 	ow.hero.play(&"land")
+	if ow.sfx != null:
+		ow.sfx.act("land_heavy" if _fall_top - _air_y > HEAVY_FALL else "land")
+
+
+## What the feet are on, for the footsteps: the bridge is wood, the village and stony lands are stone,
+## a road is dirt, the rest grass or dirt by the land.
+func surface() -> String:
+	var x := ow.hero_pos.x
+	var z := ow.hero_pos.z
+	if Land.on_bridge(x, z):
+		return "wood"
+	var b := Land.biome(x, z)
+	if b in ["village", "quarry", "ruins"]:
+		return "stone"
+	if b in ["forest", "ashlands"] or Land.road_dist(x, z) < ROAD_WIDTH + 0.6:
+		return "dirt"
+	return "grass"
 
 
 func _dash_ease(u: float) -> float:
