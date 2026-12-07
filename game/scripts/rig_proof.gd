@@ -82,6 +82,8 @@ static func fig(which: String) -> Dictionary:
 		var c: Dictionary
 		if Land.FOES.has(which):
 			c = (EnemyDef.make_wild(which).look as Dictionary).duplicate(true)
+		elif Content.dict("foes", "roaming").has(which):
+			c = ((load("res://scripts/%s.gd" % which) as GDScript).call(&"look") as Dictionary).duplicate(true)
 		elif which.begins_with("npc_"):
 			var id := which.trim_prefix("npc_")
 			var places: GDScript = load("res://scripts/overworld_places.gd")

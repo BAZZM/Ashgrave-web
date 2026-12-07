@@ -43,6 +43,7 @@ Their logic now lives in part scripts:
 | `overworld_remote.gd` | Publishing our position to the relay and showing other players: spawning, easing toward their last position, despawning. Also the `pvp_a` test bot's auto-challenge. | Smoothness |
 | `overworld_duels.gd` | Starting a duel against wild foes (pack grouping), cleaning up after it, the PvP handshake (challenge/attack/accept/decline/busy messages) and the PvP aftermath. | Battle |
 | `overworld_sky.gd` | Sky, sun, ambient light and fog by time of day and biome, rain and its fog. | Visual |
+| `jamsheed.gd` | Jamsheed, the rare roaming boss: the spawn roll on entering a region, waiting in a pine, the leap with its warning circle and shockwave, his duel, his reward (`Run.on_win` hands a Jamsheed encounter to `reward()`). Not a node: `ow.jam` while he is about. `jamsheed_look.gd` builds his gear in code on the rig; `jamsheed_fx.gd` is a stand-in for the effects lane's `Fx.slam_warning` / `Fx.slam_impact`; `jamsheed_bot.gd` is the `jamsheed` check's bot. | World (lane mj5) |
 | `overworld_bot.gd` | Test bots in the land (`tour`, `gather`) and screenshot timing for `--shot`. | Shared (tooling; whoever changes what a bot relies on) |
 
 ## Duel (the directional fight)

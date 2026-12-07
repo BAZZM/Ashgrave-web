@@ -8,6 +8,8 @@ extends RefCounted
 ## NPC names, the main line and the villagers' small talk. The schema is docs/STORY_BIBLE.md section 9.
 ## This file only runs them. A quest's save entry stays {step, count, done}.
 
+const Cutscene := preload("res://scripts/cutscene.gd")
+
 static var NPCS: Dictionary = Content.dict("quests", "npcs")
 
 const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper"}
@@ -246,6 +248,7 @@ static func sync() -> void:
 ## then, if that was the last step, the quest's closing lines.
 static func _advance(id: String, choice := "") -> Array:
 	var st := step(id)
+	Cutscene.event("step:%s:%d" % [id, int(state(id).step)])  # a story beat with a cutscene (cutscenes.json hooks)
 	var said: Array
 	if st.do == "choose":
 		said = lines(st.get("reply", {}).get(choice, []))

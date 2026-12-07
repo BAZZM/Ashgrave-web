@@ -4,6 +4,7 @@ extends RefCounted
 ## fighter_visual.gd, so the classic look never loads this.
 
 const Look := preload("res://scripts/look.gd")
+const Loot := preload("res://scripts/loot.gd")
 const SHIELD_OF_KIND := {"heater": "heater", "buckler": "buckler", "tower": "tower_shield"}
 
 
@@ -90,6 +91,7 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		out.own_head = bool(row.get("own_head", false))
 		out.shape = row.get("shape", {})
 		out.parts = (row.parts as Array).duplicate()
+		out.dress = String(row.get("dress", ""))  # gear built in code on top (rig_visual.gd _build_cinder), e.g. jamsheed_look.gd
 		out.metal = Look.tint(body, "body", false).lerp(RUST, float(row.get("rust", 0.0)))
 		out.cloth = Look.cloth(accent, false) * 0.62  # lit cloth reads brighter than the soot range allows (V 0.45 at most)
 		# The line of light in a helm says what the wearer is: bone-pale for the land's dead ("eye"), the tier's own light
@@ -104,6 +106,13 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		out.fire_k = float(row.get("fire_k", 1.0))
 		if row.has("face"):
 			out.skin = Look.CINDER_SKIN[int(row.get("skin", 0)) % Look.CINDER_SKIN.size()] * float(row.face)
+		if Look.cel():
+			# Blood red marks a foe (its cloth and the rim on its edge); the people of the vale are greys with no rim.
+			var vale := kind.begins_with("npc_")
+			out.cloth = Look.cel_grey_of(accent, 0.75) if vale else Look.cloth(accent, false)
+			out.rim = Color.BLACK if vale else Look.cel_rim(false)
+			if String(row.get("fire", "eye")) == "accent":
+				out.fire = Look.cel_rim(true)  # the Sworn: ember in the eye-slits, whatever the tier's own colour
 		return out
 	# The heir: dark iron, a fur mantle, a burnt cloak to the calf, the coal at the left hip, one ember line in the helm.
 	var hero: Dictionary = data().hero
@@ -121,8 +130,9 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		var len_: float = (over.blade as Array)[0]
 		family = "greatsword" if len_ > 1.3 else ("twin" if len_ < 0.95 else "longsword")
 		wid = {"longsword": "iron_longsword", "twin": "twin_fangs", "greatsword": "pyre_greatsword"}[family]
-	var blade_: String = (hero.weapons as Dictionary).get(wid, "Longsword")
-	parts.append(["%s%d" % [blade_, lvl], "weapon"])
+	var blade_: Variant = (hero.weapons as Dictionary).get(wid, "Longsword")
+	# A list is one piece at every level (["Maul"]), a name a stem with a piece per level ("Brand" is Brand0..Brand2).
+	parts.append([str(blade_[0]) if blade_ is Array else "%s%d" % [blade_, lvl], "weapon"])
 	if family == "twin":
 		parts.append(hero.back_blade)  # the pair's second blade rides on the back: the left hand holds the shield
 	var sid: String = eq.get("shield", "")
@@ -156,9 +166,16 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 	out.cloth = Look.cloth(accent, true)
 	out.fire = Look.EMBER
 	out.fire_k = 1.05
+	if Look.cel():
+		out.rim = Look.cel_rim(true)
 	# A tier is shape plus how much fire it holds: a blade's seam burns brighter with each level, in its element's colour
 	# (ember unless the weapon is frost or storm).
 	out.weapon_fire_k = 0.9 + 0.35 * lvl
 	if wid != "" and Items.WEAPONS.has(wid) and String(Items.WEAPONS[wid].element) not in ["", "ember"]:
 		out.weapon_fire = Items.ELEMENT_COLORS.get(String(Items.WEAPONS[wid].element), Look.EMBER)
+	# The cel look colours a weapon by its rarity (loot.json "weapons", Mats.CINDER_CEL's rar_* uniforms).
+	if Look.cel() and wid != "":
+		out.weapon_rar = Loot.weapon_look(wid)
+		if int(out.weapon_rar.get("rar", 0)) >= 3:
+			out.weapon_fire = out.weapon_rar.glow
 	return out

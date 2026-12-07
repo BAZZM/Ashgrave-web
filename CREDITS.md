@@ -11,6 +11,9 @@ Ashgrave is built with the following. Full licence notices are in
 ## Font
 - Cinzel, (c) 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel).
   SIL Open Font License 1.1.
+- Badmen Brush (the title face of BONSAI BADMEN 44): a Latin subset of Shojumaru, (c) 2012 Brian J. Bonislawsky
+  DBA Astigmatic (AOETI), with Reserved Font Name "Shojumaru" (https://github.com/googlefonts/shojumaru). SIL Open
+  Font License 1.1; renamed because it is modified (subset). Licence text: `game/fonts/badmen_brush_OFL.txt`.
 
 ## Characters
 - KayKit Character Pack: Adventures 1.0 and KayKit Character Pack: Skeletons 1.0, by Kay Lousberg
