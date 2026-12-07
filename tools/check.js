@@ -1048,7 +1048,8 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 // the same rule from three runs of that build (docs/PERF_BUDGET.md, "Build 22"): draw calls fell to between a third and
 // two thirds, video rose by 1.3 to 3.4 MB (five skinned bodies), malloc in use by 1 to 3 MB; the pack grew by 1.46 MB.
 const BUDGET = {
-  download: { pack: 4.85, engine: 9.00, total: 13.95 },
+  // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
+  download: { pack: 5.00, engine: 9.00, total: 14.10 },
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
