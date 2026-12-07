@@ -1,7 +1,8 @@
 extends RefCounted
 
 ## The map on the HUD (world_hud.gd, screen "map"): the land's (tap a discovered place to travel, overworld_travel.gd)
-## or the tower's (its tiers and the rooms of this one); on both, Unstuck and Quality at the top right.
+## or the tower's (its tiers and the rooms of this one); on both, the close X at the top right like every full-panel
+## screen, and Quality and Unstuck left of it with a clear gap (a missed X must not free the hero).
 
 const Look := preload("res://scripts/look.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
@@ -14,18 +15,43 @@ func _init(hud: WorldHud) -> void:
 	h = hud
 
 
-## The Unstuck entry: top right of the map screen, so it is two taps (MAP, then UNSTUCK) and never
-## on the main HUD.
+## The gap between Unstuck and the close X (WorldHud._close_rect): taps there close the map, like the X.
+const X_GAP := 70.0
+
+
+## The Unstuck entry: on the map screen, left of the close X with a clear gap, so it is two taps (MAP, then UNSTUCK)
+## and never on the main HUD, and a tap meant for the X does not land on it.
 func _unstuck_rect() -> Rect2:
-	var p := h._panel()
-	return Rect2(p.end.x - 190, p.position.y + 4, 170, 84)
+	var x := h._close_rect()
+	return Rect2(x.position.x - X_GAP - 170, x.position.y, 170, x.size.y)
 
 
 ## The Quality entry: left of Unstuck on the map screen (two taps: MAP, then QUALITY). One tap switches
 ## between Full and Safe: safe applies its cheap levers at once (resolution at the next launch), Full waits for the next launch. The button names the level chosen.
 func _quality_rect() -> Rect2:
+	var u := _unstuck_rect()
+	return Rect2(u.position.x - 20 - 230, u.position.y, 230, u.size.y)
+
+
+## The hint line ("Tap ... to close") between the title and the buttons: its centre and its widest.
+func _hint(title_w: float) -> Array:
 	var p := h._panel()
-	return Rect2(p.end.x - 450, p.position.y + 4, 230, 84)
+	var a := p.position.x + 28 + title_w + 20
+	var b := _quality_rect().position.x - 20
+	return [Vector2((a + b) * 0.5, p.position.y + 54), b - a]
+
+
+## Debug readouts on the map (the GPU texture formats) only with --debug or ?debug on the page URL.
+static var _debug := -1
+
+
+static func debug() -> bool:
+	if _debug < 0:
+		_debug = 1 if "--debug" in OS.get_cmdline_user_args() else 0
+		if _debug == 0 and OS.has_feature("web"):
+			var q: Variant = JavaScriptBridge.eval("(function(){var v=new URLSearchParams(location.search).get('debug');return v===null||v==='0'?'':'1'})()", true)
+			_debug = 1 if q is String and q == "1" else 0
+	return _debug == 1
 
 
 func toggle_quality() -> void:
@@ -61,14 +87,16 @@ func _do_unstuck() -> void:
 func press(pos: Vector2) -> bool:
 	var q := _quality_rect()
 	var u := _unstuck_rect()
-	if q.has_point(pos):
+	if h._close_rect().has_point(pos):
+		return false  # the X: the HUD closes the map
+	if h._tap(q).has_point(pos):
 		toggle_quality()
 		return true
-	if not u.has_point(pos) and Rect2(q.position, Vector2(u.end.x - q.position.x, q.size.y)).has_point(pos):
-		return true  # the gap between the two buttons does nothing (a miss closes the map)
-	if u.has_point(pos):
+	if h._tap(u).has_point(pos):
 		_do_unstuck()
 		return true
+	if Rect2(q.position, Vector2(u.end.x - q.position.x, q.size.y)).has_point(pos):
+		return true  # the gap between the two buttons does nothing (a miss elsewhere closes the map)
 	return h.world.is_land and _press_land(pos)
 
 
@@ -105,16 +133,17 @@ func _press_land(pos: Vector2) -> bool:
 
 
 func _draw_unstuck() -> void:
+	h._close_button(h._close_rect())
 	var r := _unstuck_rect()
 	h._box(r)
 	h._text("UNSTUCK", r.get_center() + Vector2(0, 8), 22, Color.WHITE)
 	var q := _quality_rect()
 	h._box(q)
 	h._text("QUALITY: %s" % Run.quality_choice().to_upper(), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
-	# Which compressed texture formats this GPU has (web only; nothing elsewhere): the owner reads it out for the walls-and-wood decision.
-	var gpu := Run.gpu_textures()
+	# Which compressed texture formats this GPU has (web only; nothing elsewhere), for debugging only (--debug, ?debug).
+	var gpu := Run.gpu_textures() if debug() else ""
 	if gpu != "":
-		# Two 18 px lines, right-aligned under the buttons (clear of the land map, which ends left of them).
+		# Two 18 px lines, right-aligned under the X (clear of the land map, which ends left of them).
 		var pr := h._panel()
 		var parts := gpu.split(": ")
 		for i in parts.size():
@@ -126,7 +155,8 @@ func _draw_unstuck() -> void:
 func _draw_land(s: Vector2) -> void:
 	var p := h._shade(s)
 	h._text("THE LAND", p.position + Vector2(28, 60), 38, GOLD, false)
-	h._text(Look.tap("Tap a place to travel. Tap elsewhere to close."), Vector2((p.position.x + 250 + p.end.x - 470) * 0.5, p.position.y + 54), 18, Color(1, 1, 1, 0.6), true, p.end.x - 470 - p.position.x - 260)
+	var hint := _hint(200.0)
+	h._text(Look.tap("Tap a place to travel. Tap elsewhere to close."), hint[0], 18, Color(1, 1, 1, 0.6), true, hint[1])
 	_draw_unstuck()
 	var tex: ImageTexture = Overworld.build_map()
 	var xf := _map_xform()
@@ -158,7 +188,8 @@ func draw(s: Vector2) -> void:
 		return
 	var p := h._shade(s)
 	h._text("THE TOWER", p.position + Vector2(28, 60), 38, GOLD, false)
-	h._text(Look.tap("Tap to close"), Vector2(p.end.x - 530, p.position.y + 54), 18, Color(1, 1, 1, 0.6))
+	var hint := _hint(220.0)
+	h._text(Look.tap("Tap to close"), hint[0], 18, Color(1, 1, 1, 0.6), true, hint[1])
 	_draw_unstuck()
 
 	for t in range(1, Run.FLOORS + 1):

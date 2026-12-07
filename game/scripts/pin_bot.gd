@@ -1008,10 +1008,10 @@ func _hud_taps(hud: WorldHud, w: HudWorld) -> Dictionary:
 				if c.begins_with("players") and y < 110 and x > s.x - 500:
 					row += "--"
 					continue
-				if c.begins_with("map") and y < 125 and x > s.x - 510 and x < s.x - 260:
+				_hud_case(hud, w, c, 1)
+				if c.begins_with("map") and hud._tap(hud.map._quality_rect()).grow(2).has_point(Vector2(x, y)):
 					row += "--"
 					continue
-				_hud_case(hud, w, c, 1)
 				hud._press(0, Vector2(x, y))
 				row += _hud_code(_hud_outcome(hud, w, Vector2(x, y)))
 			rows.append(row)
@@ -1042,8 +1042,7 @@ func _hud_keys(hud: WorldHud, w: HudWorld) -> Dictionary:
 	hud._input(_hud_key(KEY_I))
 	out["in-duel"] = _hud_outcome(hud, w)
 	_hud_case(hud, w, "map-tower", 1)
-	var p := Rect2(50, 30, hud.size.x - 100, hud.size.y - 60)
-	var unstuck := Rect2(p.end.x - 190, p.position.y + 4, 170, 84).get_center()
+	var unstuck: Vector2 = hud.map._unstuck_rect().get_center()
 	hud._press(0, unstuck)
 	var first := _hud_outcome(hud, w)
 	hud.open("map")
