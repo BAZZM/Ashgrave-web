@@ -1,0 +1,42 @@
+{
+  "ashlands": {
+    "seconds": 30.0,
+    "loop": true,
+    "what": "dry hot wind, deep far rumbles, ember crackle, a lone crow and hawk"
+  },
+  "forest": {
+    "seconds": 33.994,
+    "loop": true,
+    "what": "wind in leaves, many birds, a cuckoo, a woodpecker"
+  },
+  "marsh": {
+    "seconds": 30.0,
+    "loop": true,
+    "what": "water lapping and bubbles, croaking frogs, reed warblers, low wind"
+  },
+  "meadow": {
+    "seconds": 30.0,
+    "loop": true,
+    "what": "open wind in grass, crickets, larks, a dove, a rare hawk"
+  },
+  "quarry": {
+    "seconds": 28.003,
+    "loop": true,
+    "what": "bright open wind, far pick clinks with a wall echo, pebble trickles, wrens, a crow"
+  },
+  "ruins": {
+    "seconds": 31.997,
+    "loop": true,
+    "what": "hollow singing wind, distant creaks, settling stones, a crow"
+  },
+  "tower": {
+    "seconds": 35.991,
+    "loop": true,
+    "what": "hollow low drone and room tone, echoing drips, a steady leak"
+  },
+  "village": {
+    "seconds": 31.997,
+    "loop": true,
+    "what": "gentle wind, soft fire crackle, a few birds, a far smith"
+  }
+}
