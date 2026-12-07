@@ -33,7 +33,7 @@
     }
    ],
    "reward": {"gold": 25, "xp": {"cooking": 60}},
-   "journal": "Emberthwaite leaves bread out for the heirs. Maren did not ask for it, and did not ask the village to stop."
+   "journal": "Ballusbag leaves bread out for the heirs. Maren did not ask for it, and did not ask the village to stop."
   },
   "side_mine": {
    "name": "The Mine Road",
@@ -179,7 +179,7 @@
    "requires": ["quest:a1_stair", "quest:a1_struck"],
    "offer": [
     "I have stopped looking at the faces of the bandits on my road. I had begun to know them.",
-    "Put three down. Then go to Emberthwaite and ask who woke on the hearthstone at dawn. Do not say why you ask."
+    "Put three down. Then go to Ballusbag and ask who woke on the hearthstone at dawn. Do not say why you ask."
    ],
    "accept": "I will go.",
    "decline": "Not now.",
@@ -195,7 +195,7 @@
     {
      "do": "talk",
      "to": "villager",
-     "text": "Ask a villager in Emberthwaite who woke on the hearthstone at dawn.",
+     "text": "Ask a villager in Ballusbag who woke on the hearthstone at dawn.",
      "track": "Ask who woke on the hearthstone",
      "say": [
       "Three of them, at dawn, sore as if they had fallen off a roof. Strangers. They asked the way to Gibbet Wood and would not wait for bread.",
@@ -233,7 +233,7 @@
     {
      "do": "talk",
      "to": "villager",
-     "text": "Ask a villager in Emberthwaite what the vale thinks of the Fence's venison.",
+     "text": "Ask a villager in Ballusbag what the vale thinks of the Fence's venison.",
      "track": "Ask what the vale thinks",
      "say": ["The Fence's venison? Best in the vale, and half the price. Nobody asks where a bargain comes from."]
     },
@@ -290,7 +290,7 @@
     {
      "do": "talk",
      "to": "alchemist",
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "track": "Return to Sister Wren",
      "say": [
       "Gone down clean. I thought the reeds would catch it. Look at the shelf. It holds one cloak more than you have dead.",

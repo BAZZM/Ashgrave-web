@@ -174,7 +174,7 @@
     {
      "do": "talk",
      "to": "alchemist",
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "track": "Return to Sister Wren",
      "say": ["Sisters, once. They dug until the water took them, and after. That is what an oath does with a person."]
     }
@@ -252,7 +252,7 @@
     {
      "do": "choose",
      "to": "elder",
-     "text": "Go down to Emberthwaite and tell Elder Maren what you found.",
+     "text": "Go down to Ballusbag and tell Elder Maren what you found.",
      "track": "Tell Maren what you found",
      "say": ["You came back down. No one who faced the Warden has, in all my years. The tablet, then the Warden. What did he say?"],
      "choices": [["Tell Maren everything.", "all"], ["Keep back the Warden's words.", "keep"]],

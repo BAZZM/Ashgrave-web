@@ -28,7 +28,7 @@
     {
      "do": "talk",
      "to": "alchemist",
-     "text": "Return to Sister Wren in Emberthwaite.",
+     "text": "Return to Sister Wren in Ballusbag.",
      "track": "Return to Sister Wren",
      "say": [
       "Worn bright, and never let out. Years on one small head. Think on that as you climb. I have.",
@@ -209,7 +209,7 @@
     {
      "do": "choose",
      "to": "elder",
-     "text": "Take the Rook's Letter down to Elder Maren in Emberthwaite.",
+     "text": "Take the Rook's Letter down to Elder Maren in Ballusbag.",
      "track": "Take the letter to Maren",
      "say": ["You have come down with paper in your hand. Not a sword, not a ring. Paper.", "If it is for me, give it, or read it to me. If it is not, say so, and I will not ask what it holds."],
      "choices": [["Read the letter aloud to Maren.", "read"], ["Hand the letter to Maren.", "give"], ["Keep the letter.", "keep"]],
