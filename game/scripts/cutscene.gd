@@ -200,7 +200,7 @@ static func play_asked(host: Node) -> void:
 
 static func _play_list(host: Node, list: Array) -> void:
 	if list.is_empty():
-		print("CUTSCENE done cached=%d" % Art.cached())
+		print("CUTSCENE done cached=%d" % _cut_cached())
 		return
 	var id: String = list[0]
 	var rest := list.slice(1)
@@ -410,8 +410,14 @@ func _finish() -> void:
 		done.call()
 
 
+## The pictures a cutscene or card may have left in Art's cache (the title's backdrop is the title screen's own: it
+## holds it until play begins, cutscene or not).
 static func _cut_cached() -> int:
-	return Art.cached()
+	var n := 0
+	for key in Art._cache:
+		if Art._cache[key] != null and not (key as String).begins_with("ui_title"):
+			n += 1
+	return n
 
 
 func _process(_delta: float) -> void:

@@ -4,7 +4,7 @@
     python3 -I tools/cut_prep.py still /path/picks/cut_wake_1.png [...]       # 1280 wide, quality 70 -> art/<id>.webp
     python3 -I tools/cut_prep.py card /path/picks/ui_boss_card_v2.png          # white keyed to alpha, 960 wide -> game/art/ui_boss_card.webp
     python3 -I tools/cut_prep.py portrait /path/picks/boss_regent_portrait.png regent [--stream]
-                                                                                # 288 px square, quality 70 -> game/art/portrait_<id>.webp
+                                                                                # 288 px square, quality 70 -> art/portrait_<id>.webp (moved out of the pack 7 Dec: download limit)
 
 Where the files go. The stills (about 1.4 MB for 15) do not fit the pack's download limit, so they live at the site
 root in art/ and the page fetches each one only when a cutscene shows it (game/scripts/cutscene.gd); a still copied into
