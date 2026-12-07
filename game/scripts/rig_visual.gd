@@ -58,6 +58,7 @@ var _sk: Skeleton3D
 var _ap: AnimationPlayer
 var _skinned: Array[GeometryInstance3D] = []
 var _rigid: Array[GeometryInstance3D] = []
+var _mj: Node3D  # the Midjourney-art figure worn over this one (`?figures=mj`, mj_figure.gd), or null
 var _weapon: GeometryInstance3D
 var _body_mat: ShaderMaterial
 var _weapon_mat: ShaderMaterial
@@ -178,6 +179,20 @@ static func _own_close() -> void:
 
 ## A base with KayKit's own swords, shields, helmet and cape taken off, kept as a figure to copy and not as the file's
 ## scene: the Cinderlight figures wear none of them, and held in the scene their meshes would sit in video memory.
+## Whether `?figures=mj` / `--figures=mj` is on (read once; mj_figure.gd is loaded only then).
+static var _mj_flag := -1
+static func _mj_on() -> bool:
+	if _mj_flag < 0:
+		var want := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--figures="):
+				want = a.trim_prefix("--figures=")
+		if want == "" and OS.has_feature("web"):
+			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
+		_mj_flag = 1 if want == "mj" else 0
+	return _mj_flag == 1
+
+
 static func _bare(name_: String) -> Node:
 	if not _bare_of.has(name_):
 		loads += 1
@@ -402,6 +417,14 @@ func _build_cinder() -> void:
 			var b := _sk.find_bone((att as BoneAttachment3D).bone_name)
 			for c in (att as Node3D).get_children():
 				_hung.append([c, (c as Node3D).transform, b])
+	_mj = null
+	var mj_id := ""
+	if _mj_on():
+		mj_id = (load("res://scripts/mj_figure.gd") as GDScript).call(&"wanted", _rig_kind)
+	if mj_id != "":
+		_mj = (load("res://scripts/mj_figure.gd") as GDScript).new()
+		_rig.add_child(_mj)
+		_mj.call(&"setup", self, _sk, mj_id)
 	_start_player()
 
 
@@ -675,6 +698,8 @@ func tick(dt: float) -> void:
 	_locomotion()
 	_offsets(dt)
 	_unshear()
+	if _mj != null:
+		_mj.call(&"sync")
 	_update_trail(dt)
 
 
