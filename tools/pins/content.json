@@ -5033,9 +5033,9 @@
    ],
    "giver": "kayleigh",
    "journal": {
-    "else": "Kayleigh, a child of Emberthwaite, has the Cinderlight. You promised not to tell Maren.",
+    "else": "Kayleigh, a child of Ballusbag, has the Cinderlight. You promised not to tell Maren.",
     "if": [
-     ["flag:cast_glowy=tell", "Kayleigh, a child of Emberthwaite, has the Cinderlight. You said Maren should know."]
+     ["flag:cast_glowy=tell", "Kayleigh, a child of Ballusbag, has the Cinderlight. You said Maren should know."]
     ]
    },
    "name": "The Glowy Thing",
@@ -5077,7 +5077,7 @@
       "tell": ["You're a grass. ...He'll find out anyway, won't he. They always do. Go on, then. Tell him I'm not scared."]
      },
      "say": ["Smells minging. ...Oh. Oh, that's better. Don't tell Maren. He'll send me up the tower next."],
-     "text": "Take the salve back to Kayleigh in Emberthwaite.",
+     "text": "Take the salve back to Kayleigh in Ballusbag.",
      "to": "kayleigh",
      "track": "Take Kayleigh the salve"
     }
@@ -5092,7 +5092,7 @@
    ],
    "giver": "tyler",
    "journal": {
-    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Emberthwaite.",
+    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Ballusbag.",
     "if": [
      [
       "flag:cast_hush=back",
@@ -5125,13 +5125,13 @@
     },
     {
      "choices": [
-      ["Run to Emberthwaite. Ask for Old Hobb.", "vale"],
+      ["Run to Ballusbag. Ask for Old Hobb.", "vale"],
       ["Go back and listen for me.", "back"]
      ],
      "do": "choose",
      "reply": {
       "back": ["Spyin'? On him? ...Buzzin'. Terrified, but buzzin'. I'll hum when he hums and tell you what it's about."],
-      "vale": ["Emberthwaite? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."]
+      "vale": ["Ballusbag? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."]
      },
      "say": ["Right, that's them sorted. Where am I goin', then? I've never been anywhere he didn't send me."],
      "text": "Tell Tyler where to run.",

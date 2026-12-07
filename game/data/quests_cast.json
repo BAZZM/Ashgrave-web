@@ -281,7 +281,7 @@
      ],
      "choices": [
       [
-       "Run to Emberthwaite. Ask for Old Hobb.",
+       "Run to Ballusbag. Ask for Old Hobb.",
        "vale"
       ],
       [
@@ -291,7 +291,7 @@
      ],
      "reply": {
       "vale": [
-       "Emberthwaite? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."
+       "Ballusbag? Proper beds and that? ...Aye. Alright. If Hobb's got a kettle, I'm sold."
       ],
       "back": [
        "Spyin'? On him? ...Buzzin'. Terrified, but buzzin'. I'll hum when he hums and tell you what it's about."
@@ -315,7 +315,7 @@
       "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. He has gone back to the Choir to listen for you."
      ]
     ],
-    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Emberthwaite."
+    "else": "Tyler speaks for the Precentor of the Quiet Choir, who wants your blood. You told him to run to Ballusbag."
    }
   },
   "cast_glowy": {
@@ -349,7 +349,7 @@
     {
      "do": "choose",
      "to": "kayleigh",
-     "text": "Take the salve back to Kayleigh in Emberthwaite.",
+     "text": "Take the salve back to Kayleigh in Ballusbag.",
      "track": "Take Kayleigh the salve",
      "say": [
       "Smells minging. ...Oh. Oh, that's better. Don't tell Maren. He'll send me up the tower next."
@@ -396,10 +396,10 @@
     "if": [
      [
       "flag:cast_glowy=tell",
-      "Kayleigh, a child of Emberthwaite, has the Cinderlight. You said Maren should know."
+      "Kayleigh, a child of Ballusbag, has the Cinderlight. You said Maren should know."
      ]
     ],
-    "else": "Kayleigh, a child of Emberthwaite, has the Cinderlight. You promised not to tell Maren."
+    "else": "Kayleigh, a child of Ballusbag, has the Cinderlight. You promised not to tell Maren."
    }
   },
   "cast_cart": {
