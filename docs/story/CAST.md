@@ -6,18 +6,18 @@ one side quest each. Data: `game/data/quests_cast.json` (quests, lore, idle line
 Voice: only these new characters speak broad northern (the brief's voice rules, 160 characters a line). Anything the
 existing cast says inside these quests (Sister Wren in `cast_glowy`, Elder Maren in `cast_page`) stays in their dry
 voice. Narration (`say` on kill and reach steps) stays plain. Place names follow the owner's approved Places batch
-(Emberthwaite, the Pale Acres, Gibbet Wood, Kingsrubble, hearthbloom), even where the map still shows the old ones
+(Ballusbag, the Pale Acres, Gibbet Wood, Kingsrubble, hearthbloom), even where the map still shows the old ones
 until that batch merges.
 
 ## Who stands where
 
 | Key | Name | Where | Quest |
 |---|---|---|---|
-| `hobb` | Old Hobb, the Gravekeeper | Emberthwaite, by the hearth (-8, 24) | `cast_beds` Thirty-One Beds |
+| `hobb` | Old Hobb, the Gravekeeper | Ballusbag, by the hearth (-8, 24) | `cast_beds` Thirty-One Beds |
 | `ketch` | Brother Ketch, Ember Warden | Pale Acres, on the road to Tam (36, 58) | `cast_bells` Bells at Dusk |
 | `dunn` | Ledger Dunn, Head Tallyman | Gibbet Wood road (-100, 6) | `cast_page` Page Four Hundred and Eleven |
 | `tyler` | Tyler, the Hush-Boy (speaks for the Precentor) | Kingsrubble, by the broken altar (104, -172) | `cast_hush` The Full Stop |
-| `kayleigh` | Kayleigh, a lit child | Emberthwaite (-14, 30) | `cast_glowy` The Glowy Thing |
+| `kayleigh` | Kayleigh, a lit child | Ballusbag (-14, 30) | `cast_glowy` The Glowy Thing |
 | `daz` | Daz the Pedlar | Pale Acres, east road (52, 4) | `cast_cart` Fell Off a Cart |
 
 Names are keyed: a rename changes `quests.json` `npcs` and the `label` in `land.gd` `PLACES`, nothing else. Looks:
@@ -31,7 +31,7 @@ Each idle line changes once their quest is done, and on the choice made.
 
 - `cast_beds`: `mine` / `last`: whose name Hobb chalks on the first filled barrow.
 - `cast_bells`: `light` / `dark`: Ketch relights the brazier or keeps letting them go out.
-- `cast_hush`: `vale` / `back`: Tyler runs to Emberthwaite, or goes back to the Choir to spy. (Brief: "can be turned".)
+- `cast_hush`: `vale` / `back`: Tyler runs to Ballusbag, or goes back to the Choir to spy. (Brief: "can be turned".)
 - `cast_glowy`: `secret` / `tell`: whether Maren is to learn Kayleigh is lit. (Brief: she may be the thirty-second heir.)
 - `cast_page` gives the lore entry `tally_page`: the ledger shows the Hearth paid for every hunt (brief, Act 2.3).
 
