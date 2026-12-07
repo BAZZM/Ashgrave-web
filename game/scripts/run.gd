@@ -172,7 +172,7 @@ static func defaults() -> Dictionary:
 	return {
 		"bloodline": 1, "loop": 0, "floor": 1, "level": 1, "xp": 0,
 		"best_floor": 1, "kills": 0, "boons": {},
-		"tutorial_done": false, "assist": true, "sound": true,
+		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false,
 
 		"version": SAVE_VERSION, "gold": 0, "cinders": 0,
 		"inventory": Items.STARTING.values().filter(func(x): return x != ""),
