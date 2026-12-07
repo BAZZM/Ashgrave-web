@@ -2,6 +2,7 @@ extends Node
 
 var d: Duel
 var _bot_decided := false
+var _heavy_set := false
 
 ## Golden Shots (tools/shots.js): `--golden=duel-mid` / `duel-hud` play a fixed fresh-save duel at a
 ## slowed pace (fine time steps on a slow machine), then stop time at the same moment of the
@@ -263,6 +264,11 @@ func hold_now(what: String) -> void:
 func _tick_bot() -> void:
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
+	if not _heavy_set and "--heavy" in OS.get_cmdline_user_args():
+		# Test aid (duel-lock): the foe only swings heavy overheads, so a blade lock comes every time.
+		_heavy_set = true
+		d.def.combos = [[AttackDef.make(AttackDef.Dir.OVER, 1.2, 15.0, "h")]]
+		d.def.enraged_combos = []
 	if d.p_hp < d.player_max_hp * 0.4:
 		d.input_potion()
 	if d.mana >= 100.0:

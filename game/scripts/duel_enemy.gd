@@ -139,6 +139,12 @@ func _tick_enemy(delta: float) -> void:
 					_open(d.def.winded_time / d.e_speed, "winded")
 		Duel.EState.OPEN:
 			d.e_timer -= delta
+			if d.open_reason == "lock":
+				if d.e_timer <= 0.0:
+					d._lock_end(d.lock >= 0.5)
+				else:
+					d.lock_tick(delta)
+				return
 			if d.e_timer <= 0.0:
 				if d.open_reason == "posture":
 					d.posture.execution_missed()
@@ -173,6 +179,7 @@ func _to_idle(gap: float) -> void:
 	d.e_timer = gap
 	d.open_reason = ""
 	d.riposte = ""
+	d.lock = -1.0
 	if d.tutorial_hint == "strike" or d.tutorial_hint == "execute":
 		d.tutorial_hint = ""
 	d.enemy.play(&"idle")
@@ -203,6 +210,8 @@ func _open(duration: float, reason: String) -> void:
 	d.e_timer = duration
 	d.open_reason = reason
 	d.riposte = ""
+	if reason != "lock":
+		d.lock = -1.0
 	d.slash_seq.clear()
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	d.enemy.play(&"broken" if reason in ["broken", "posture"] else &"stagger")

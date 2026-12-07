@@ -235,6 +235,22 @@ static func riposte(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
 	hud._text("RIPOSTE", c + Vector2(0, 78 if d.y >= 0.0 else -78), 26, BONE)
 
 
+## Blade lock: the balance as a bar over the bound blades (the foe's red from the left, your bone from the right),
+## and what to do.
+static func lock_bar(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
+	if duel.lock < 0.0:
+		return
+	var c := anchor(duel, s)
+	var w := 380.0
+	var r := Rect2(c.x - w * 0.5, c.y - 14.0, w, 28.0)
+	var x := r.position.x + w * (1.0 - clampf(duel.lock, 0.0, 1.0))
+	hud.draw_rect(r.grow(5.0), INK)
+	hud.draw_rect(Rect2(r.position, Vector2(x - r.position.x, r.size.y)), BLOOD)
+	hud.draw_rect(Rect2(Vector2(x, r.position.y), Vector2(r.end.x - x, r.size.y)), BONE)
+	hud.draw_rect(Rect2(x - 4.0, r.position.y - 10.0, 8.0, r.size.y + 20.0), Color.WHITE.lerp(EMBER, 0.5 + 0.5 * sin(clock * 20.0)))
+	hud._text("DRAG TO PUSH", c + Vector2(0, 62), 26, BONE)
+
+
 ## The red panel's overlay: black bars, a bone star where the blades met, one slash through it.
 static func panel(hud: Control, duel: Duel, s: Vector2) -> void:
 	var p = duel.panel
