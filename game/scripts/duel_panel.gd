@@ -5,6 +5,8 @@ extends Node
 ## How: the fighters' meshes join visual layer PANEL_LAYER and get a black unshaded overlay; the duel camera shows
 ## only that layer, over a plain red background. Their own materials are never touched (rig_visual.gd tweens
 ## them), and every layer and overlay is put back as it was. Visual only: nothing here changes the fight.
+## Reduce flashing (pause menu, save key `calm`): no red and no bars, only the freeze with the colour drained
+## from the scene (the world's environment, copied, with saturation and brightness turned down).
 
 const Mats := preload("res://scripts/mats.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
@@ -14,6 +16,8 @@ const PANEL_LAYER := 1 << 19
 
 var d: Duel
 var on := false
+## This panel is the reduced one (no red, no bars).
+var calm := false
 ## Where the blades met, in screen space (for the HUD's star).
 var at := Vector2.ZERO
 var age := 0.0
@@ -21,6 +25,7 @@ var _saved: Array = []
 var _cam_mask := 0
 var _cam_env: Environment
 var _env: Environment
+var _calm_env: Environment
 var _token := 0
 
 
@@ -44,18 +49,44 @@ func _environment() -> Environment:
 	return _env
 
 
+## The scene's own environment with the colour drained; null when there is none to copy.
+func _calm_environment() -> Environment:
+	var base: Environment = d.cam.environment
+	if base == null and d.get_viewport().world_3d != null:
+		base = d.get_viewport().world_3d.environment
+	if base == null:
+		var we := d.get_viewport().find_child("*WorldEnvironment*", true, false)
+		if we is WorldEnvironment:
+			base = (we as WorldEnvironment).environment
+	if base == null:
+		return null
+	if _calm_env == null or _calm_env.get_meta("from", null) != base:
+		_calm_env = base.duplicate() as Environment
+		_calm_env.set_meta("from", base)
+		_calm_env.adjustment_enabled = true
+		_calm_env.adjustment_saturation = float(Tune.READ.calm_saturation)
+		_calm_env.adjustment_brightness = float(Tune.READ.calm_brightness)
+	return _calm_env
+
+
 ## `mid`: the clash point in world space.
 func show_panel(mid: Vector3) -> void:
 	if d.cam == null or d.player == null or d.enemy == null:
 		return
 	if not on:
 		_saved.clear()
-		for f in [d.player, d.enemy]:
-			_ink_all(f)
+		calm = bool(Run.data.get("calm", false))
 		_cam_mask = d.cam.cull_mask
 		_cam_env = d.cam.environment
-		d.cam.cull_mask = PANEL_LAYER
-		d.cam.environment = _environment()
+		if calm:
+			var grey := _calm_environment()
+			if grey != null:
+				d.cam.environment = grey
+		else:
+			for f in [d.player, d.enemy]:
+				_ink_all(f)
+			d.cam.cull_mask = PANEL_LAYER
+			d.cam.environment = _environment()
 		on = true
 	at = d.cam.unproject_position(mid) if not d.cam.is_position_behind(mid) else d.get_viewport().get_visible_rect().size * 0.5
 	age = 0.0

@@ -580,7 +580,8 @@ except the pictures: the windows there stay as they were, so both sides play the
   DODGE: a thrust. A "ting" (the tell glint, louder and higher) and an 18 ms buzz mark the window opening. The pause
   menu's ARROWS switch hides the arrow (the sound stays).
 - **Red panel.** Every perfect parry: 0.3 s of the two fighters in black on red, black bars, a bone star where the
-  blades met; the duel freezes under it (not in player-vs-player). Visual only.
+  blades met; the duel freezes under it (not in player-vs-player). Visual only. Pause menu FLASHING: REDUCED (save
+  key `calm`) swaps it for the freeze with the colour drained (Tune.READ calm_*), no red, bars or gold edge.
 - **Riposte.** After a perfect parry that does not break posture, an arrow shows the counter swipe (back the other
   way; an overhead is answered from below). Following it is a cut at 2x damage that counts as a chain ender.
 - **Gestures.** Swipe strikes and parries; a still tap dodges to that side of the screen; a still press held 0.2 s

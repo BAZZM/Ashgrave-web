@@ -4038,6 +4038,7 @@
   "bloodline": 1,
   "boons": {},
   "buttons": false,
+  "calm": false,
   "cinders": 0,
   "equipped": {
    "armour": "worn_plate",
@@ -6833,6 +6834,8 @@
     ]
    },
    "READ": {
+    "calm_brightness": 0.85,
+    "calm_saturation": 0.15,
     "easy": 1.6,
     "hard": 1.0,
     "hold_time": 0.2,

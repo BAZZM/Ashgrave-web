@@ -252,7 +252,8 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		_burst2(mid, int(Tune.B1.perfect_sparks))
 		_hitstop(float(Tune.B1.perfect_freeze))
 		_slow(float(Tune.B1.perfect_slow), float(Tune.B1.perfect_slow_time))
-		d.hud.edge_flash(Tune.B1.perfect_edge)
+		if not bool(Run.data.get("calm", false)):
+			d.hud.edge_flash(Tune.B1.perfect_edge)
 		d.hud.posture_pulse()
 		d.panel.show_panel(mid)
 		if d.pvp.is_empty():

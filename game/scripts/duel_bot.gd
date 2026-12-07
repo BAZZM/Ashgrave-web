@@ -117,6 +117,8 @@ func _take_shot_if_due() -> void:
 ## Prints DUELSHOT <when> and freezes the duel, for the page to take the picture.
 func _read_shot() -> void:
 	var w := d._shot_when
+	if "--calm" in OS.get_cmdline_user_args():
+		Run.data["calm"] = true
 	if d.e_state == Duel.EState.WINDUP and d.cur_attack.dir != AttackDef.Dir.THRUST and not d.cur_attack.feint:
 		if w == "tell" and d.e_timer <= d.window() * 0.92:
 			_freeze_for_shot(w)
