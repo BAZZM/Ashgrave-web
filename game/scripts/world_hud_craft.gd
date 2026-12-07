@@ -53,6 +53,7 @@ func press(pos: Vector2) -> void:
 			if why != "":
 				h._say(why + ".")
 			elif Craft.make(row):
+				Sfx.ui("craft")
 				h._say("Made: %s." % Craft.label(row))
 				if row.out.has("item"):
 					Run.equip(row.out.item)
@@ -62,6 +63,7 @@ func press(pos: Vector2) -> void:
 			var gold := n * int(Craft.MATS[row].price)
 			Run.add_mat(row, -n)
 			Run.data.gold += gold
+			Sfx.ui("coin")
 			Run.save()
 			h._say("Sold %d for %d gold." % [n, gold])
 		return

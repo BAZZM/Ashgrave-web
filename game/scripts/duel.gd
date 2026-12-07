@@ -787,7 +787,8 @@ func input_spell() -> void:
 	stats.casts += 1
 	if p_state == PState.READY and not blocking:
 		player.play(&"cast", 1 if spell_id == "ward" else 0, 0.12)
-	sfx.play("break", -2.0, 0.1)
+	sfx.play("break", -9.0, 0.1)
+	sfx.play({"ember_bolt": "spell_fire", "frost_bind": "spell_frost", "ward": "spell_ward"}.get(spell_id, "spell_hush"), -2.0, 0.04)
 	_shake = maxf(_shake, 0.8)
 	cam.fov = 50.0
 	match spell_id:
