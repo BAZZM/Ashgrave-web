@@ -139,6 +139,13 @@ func _draw_land(s: Vector2) -> void:
 	for label in [["Ballusbag", 0, 20], ["Gibbet Wood", -140, 0], ["Mirefen", -110, 140], ["The Delf", 150, 20], ["Lake Aren", 126, 132],
 			["Kingsrubble", 150, -190], ["Ashlands", -40, -170], ["Pale Acres", 30, 110]]:
 		h._text(label[0], at.call(float(label[1]), float(label[2])), 15, Color(1, 1, 1, 0.9))
+	var gates: Array = Land.GATES.duplicate()
+	gates.sort()
+	for i in gates.size():
+		var a1: float = float(gates[i + 1]) if i + 1 < gates.size() else float(gates[0]) + TAU
+		h.draw_arc(at.call(Land.VILLAGE.x, Land.VILLAGE.y), Land.WALL_R * k, float(gates[i]) + Land.GATE_HALF, a1 - Land.GATE_HALF, 16, Color(0.85, 0.8, 0.7, 0.8), 2.0)
+	for d in Land.DISTRICTS:
+		h._text(d[0], at.call(float(d[1]), float(d[2])), 11, Color(1, 1, 1, 0.6))
 	h._diamond(at.call(Land.TOWER.x, Land.TOWER.y), 9.0, Color(1.0, 0.4, 0.15))
 	h._text("The Ashgrave", at.call(Land.TOWER.x, Land.TOWER.y - 16.0), 15, Color(1.0, 0.6, 0.3))
 	for m in h.world.travel.markers():
