@@ -154,6 +154,9 @@ func _take_shot_if_due() -> void:
 		return
 	if d._shot_path == "":
 		return
+	if d._shot_when in ["tell", "panel", "riposte"]:
+		_read_shot()
+		return
 	var due := false
 	match d._shot_when:
 		"title": due = d._t > 1.0
@@ -194,6 +197,36 @@ func _take_shot_if_due() -> void:
 		await RenderingServer.frame_post_draw
 		d.get_viewport().get_texture().get_image().save_png(path)
 		d.get_tree().quit()
+
+
+## Pictures of the readable parry (7 Dec): `--shot=x --shot-when=tell|panel|riposte` against a plain attack. tell: the
+## arrow just after the window opens; panel: a perfect parry's red panel, held; riposte: the counter arrow after it.
+## Prints DUELSHOT <when> and freezes the duel, for the page to take the picture.
+func _read_shot() -> void:
+	var w := d._shot_when
+	if "--calm" in OS.get_cmdline_user_args():
+		Run.data["calm"] = true
+	if d.e_state == Duel.EState.WINDUP and (d.cur_attack.dir != AttackDef.Dir.THRUST or d.shot() != "") and not d.cur_attack.feint:
+		if w == "tell" and d.e_timer <= d.window() * 0.92:
+			_freeze_for_shot(w)
+		elif w != "tell" and d.e_timer <= d.window() and d.p_state == Duel.PState.READY:
+			d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
+			d.input_swipe((Vector2(0, -1) if d.shot() != "" else [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][d.cur_attack.dir]) * 100.0)
+			if w == "panel" and d.panel != null and d.panel.on:
+				d.panel._token += 1  # keep it up
+				_freeze_for_shot(w)
+	elif w == "riposte" and d.riposte != "" and (d.panel == null or not d.panel.on) and d.e_state == Duel.EState.OPEN:
+		_freeze_for_shot(w)
+
+
+func _freeze_for_shot(w: String) -> void:
+	d._shot_path = ""
+	d._hold_until = Time.get_ticks_msec() + 60000
+	d.fx._restore_time()
+	Engine.time_scale = 0.0
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	print("DUELSHOT " + w)
 
 
 ## Test aid for looking at a moment in screenshots: `--hold=exec,fin,stun,push` stops the
@@ -249,7 +282,11 @@ func _tick_bot() -> void:
 	match d.e_state:
 		Duel.EState.WINDUP:
 			var dd := d.cur_attack.dir
-			if d._bot == "dodge" or dd == AttackDef.Dir.THRUST:
+			if d._bot == "perfect" and d.shot() != "" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
+				# Test bot: sends every shot back (a swipe up inside the perfect window).
+				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
+				d.input_swipe(Vector2(0, -1))
+			elif d._bot == "dodge" or dd == AttackDef.Dir.THRUST:
 				if d.e_timer <= 0.12 and d._feint_hold <= 0.0:
 					d.input_dodge(1 if dd == AttackDef.Dir.LEFT else -1)
 			elif d._bot == "perfect" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:

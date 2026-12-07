@@ -121,7 +121,7 @@ func _tick_enemy(delta: float) -> void:
 			if d.tutorial and d.combo.size() == 1 and not d._tutorial_slowed and d.e_timer <= d.window() * 0.85:
 				d._tutorial_slowed = true
 				d.fx._slow(0.07, 4.0)
-			if not _rung and d.cur_attack.dir != AttackDef.Dir.THRUST and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
+			if not _rung and (d.cur_attack.dir != AttackDef.Dir.THRUST or d.shot() != "") and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
 				_rung = true
 				d.fx.window_open()
 			if d.e_timer <= 0.0:
@@ -187,7 +187,10 @@ func _begin_attack() -> void:
 	_rung = false
 	d._feint_hold = 0.0
 	d._tutorial_slowed = false
-	d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
+	match d.shot():
+		"bow": d.enemy.play(&"aim", 0, d.e_timer)
+		"cast": d.enemy.play(&"cast", 1, d.e_timer)
+		_: d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
 	d.enemy.set_tell(d.tell_color(), d.e_timer * 0.6)
 	d.sfx.play("tell", -14.0, 0.02)
 
@@ -219,7 +222,12 @@ func _dodge_avoids(dir: int) -> bool:
 
 func _resolve_strike() -> void:
 	var a := d.cur_attack
-	d.enemy.play(&"strike", a.dir, 0.1)
+	var shooter := d.shot()
+	if shooter == "":
+		d.enemy.play(&"strike", a.dir, 0.1)
+	else:
+		d.enemy.play(&"shoot" if shooter == "bow" else &"cast", 0, 0.05)
+		d.fx.shot_flies(d.enemy.get_clash_point(), d.player.get_clash_point(), shooter)
 	d.e_state = Duel.EState.RECOVER
 	d.e_timer = 0.35 / d.e_speed
 	if d._tutorial_slowed:
