@@ -1161,18 +1161,19 @@ const BUDGET = {
     {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
       // stop: [malloc in use MB, Godot video MB, draw calls]
+      // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
       phases: {
-        'title': [61, 24, 190], 'land-village': [67, 27.5, 240], 'land-meadow': [67, 27.5, 170], 'land-forest': [66, 25.5, 150],
-        'land-marsh': [66, 26, 200], 'land-quarry': [66, 26, 210], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
-        'duel-solo': [74, 30, 360], 'tower': [61, 21, 220], 'duel-pack': [66, 25, 270],
+        'title': [61, 24, 290], 'land-village': [67, 27.5, 320], 'land-meadow': [67, 27.5, 210], 'land-forest': [66, 25.5, 160],
+        'land-marsh': [66, 26, 230], 'land-quarry': [66, 26, 240], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
+        'duel-solo': [74, 30, 360], 'tower': [61, 21, 260], 'duel-pack': [66, 25, 270],
       },
     },
     {
       name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
-        'title': [60, 17.5, 160], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 120],
+        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 130],
         'land-marsh': [64, 20, 170], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 140], 'duel-pack': [65, 19.5, 220],
+        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 155], 'duel-pack': [65, 19.5, 220],
       },
     },
   ],
