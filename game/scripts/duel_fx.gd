@@ -295,6 +295,14 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		_slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
 
 
+## A shot in flight (`kind` "bow" or "cast"): the ember bolt in the cel look, a streak of sparks in the others.
+func shot_flies(from: Vector3, to: Vector3, kind: String) -> void:
+	if cel and kind == "cast":
+		Fx.ember_bolt(d, from, to, 0.18)
+	else:
+		_burst(to, 10)
+
+
 ## The parry window opens on the attack winding up: a high "ting" and a short buzz, so it can be parried by ear.
 func window_open() -> void:
 	d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db), 0.02, float(Tune.READ.ting_pitch))

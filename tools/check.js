@@ -527,6 +527,11 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
+scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
+  args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
+  verify: expectResult(/^RESULT win .* perfect=[1-9]\d* .* hits_taken=0 /),
+}));
+
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));

@@ -588,7 +588,7 @@ func input_swipe(v: Vector2) -> void:
 				riposte = ""
 				_slash_hit(v, letter, anim_dir)
 		EState.WINDUP:
-			if cur_attack.dir != AttackDef.Dir.THRUST and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
+			if (cur_attack.dir != AttackDef.Dir.THRUST or shot() != "") and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
 				_parry(-1 if letter == "L" else 1)
 			else:
 				_whiff(anim_dir)
@@ -605,7 +605,20 @@ func input_swipe(v: Vector2) -> void:
 					enemy.play(&"idle"))
 
 
+## "bow" when the blow winding up is an archer's arrow, "cast" when it is a caster's bolt (its heavy blow), else "".
+## A shot is deflected by a swipe up, at it; a perfect one sends it back (Tune.READ.deflect_mult).
+func shot() -> String:
+	if not pvp.is_empty() or cur_attack == null or not def.ranged:
+		return ""
+	var k := DuelEnemy._side_kind({"def": def})
+	if (k == "bow" and cur_attack.dir == AttackDef.Dir.THRUST) or (k == "cast" and cur_attack.heavy):
+		return k
+	return ""
+
+
 func _parry_matches(letter: String) -> bool:
+	if shot() != "":
+		return letter == "U"
 	match cur_attack.dir:
 		AttackDef.Dir.LEFT: return letter == "L"
 		AttackDef.Dir.RIGHT: return letter == "R"
@@ -646,10 +659,13 @@ func _parry(side: int) -> void:
 	mana = minf(mana + 10.0, 100.0)
 	if leech > 0.0:
 		p_hp = minf(p_hp + leech, player_max_hp)
-	if def.title == "caster" and cur_attack.heavy:
-		var back := cur_attack.damage * 1.5
-		hud.float_text("REFLECTED %d" % int(back), enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.8, 0.6, 1.0), true)
+	var shooter := shot()
+	if shooter != "":
+		# Deflected: the shot goes back at the foe, harder when perfect (a caster's bolt always did 1.5x).
+		var back := cur_attack.damage * (float(Tune.READ.deflect_mult) if perfect else (1.5 if shooter == "cast" else 0.5))
+		hud.float_text(("RETURNED %d" if perfect else "DEFLECTED %d") % int(back), enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.8, 0.6, 1.0) if shooter == "cast" else Color(1.0, 0.95, 0.8), true)
 		e_hp = maxf(e_hp - back, 1.0)
+		fx.shot_flies(player.get_clash_point(), enemy.get_clash_point(), shooter)
 	if perfect:
 		stats.perfect += 1
 		if element == "storm":
@@ -661,7 +677,7 @@ func _parry(side: int) -> void:
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)
 		ai._open(def.stagger_time + (0.5 if perfect else 0.0) + (0.35 if Run.perk("b2") else 0.0), "parry")
 		# The counter: the swipe back the other way (an overhead is answered from below).
-		if perfect:
+		if perfect and shooter == "":
 			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
 	if perfect and Run.perk("g3"):
 		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)

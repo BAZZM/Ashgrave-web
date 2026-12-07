@@ -154,6 +154,8 @@ const READ := {
 	calm_brightness = 0.85,
 	## a riposte is a cut at this many times the damage, counted as a chain ender
 	riposte_mult = 2.0,
+	## a perfectly deflected shot goes back at this many times its damage (a plain deflect: half, a bolt 1.5)
+	deflect_mult = 2.5,
 	## gestures: a still press held this long blocks
 	hold_time = 0.2,
 	## ...a press that moves less than this (screen units) and lifts sooner is a tap: a dodge

@@ -587,3 +587,8 @@ except the pictures: the windows there stay as they were, so both sides play the
 - **Gestures.** Swipe strikes and parries; a still tap dodges to that side of the screen; a still press held 0.2 s
   blocks until it lifts. Surge, flask, spell, ranged and pause stay buttons. The pause menu's CONTROLS switch
   (saved as `buttons`) brings back the dodge and block buttons. Keys are unchanged.
+- **Deflecting shots** (7 Dec, after PR 21). An archer's arrow (its thrust) and a caster's bolt (its heavy blow)
+  are `Duel.shot()`: the foe aims (`aim`) or raises its hand (`cast`, 1) during the windup and shoots or casts on
+  the strike. A swipe up inside the window deflects it (half its damage back; a caster's bolt 1.5x, as before); a
+  perfect one sends it back at `Tune.READ.deflect_mult` (2.5x) with the red panel, and no riposte arrow. Dodging
+  still works. The arrow over the foe points up and says DEFLECT. Checked by `duel-deflect` (perfect bot, poacher).
