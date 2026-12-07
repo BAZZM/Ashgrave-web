@@ -191,13 +191,14 @@ static func tell(hud: Control, duel: Duel, s: Vector2, clock: float, flash: floa
 	var left: float = duel.e_timer
 	var win: float = duel.window()
 	var feint: bool = duel._feint_hold > 0.0
-	if a.dir == AttackDef.Dir.THRUST:
+	var shooter := duel.shot()
+	if a.dir == AttackDef.Dir.THRUST and shooter == "":
 		var k := clampf(1.0 - left / maxf(duel.windup_total, 0.01), 0.0, 1.0)
 		for side in [-1.0, 1.0]:
 			hud._chevrons(c + Vector2(side * (90.0 + 40.0 * k), 0), side, Color(BLOOD, 0.55 + 0.45 * k))
-		hud._text("DODGE", c + Vector2(0, 74), 26, BLOOD)
+		hud._text("SLAM: DODGE" if a.slam else "DODGE", c + Vector2(0, 74), 26, BLOOD)
 		return
-	var d: Vector2 = DIRS["LRU"[a.dir]]
+	var d: Vector2 = DIRS["U" if shooter != "" else "LRU"[a.dir]]
 	var tail := c - d * LENGTH * 0.5
 	var tip := c + d * LENGTH * 0.5
 	var open := left <= win and not feint
@@ -214,7 +215,9 @@ static func tell(hud: Control, duel: Duel, s: Vector2, clock: float, flash: floa
 			brush(hud, tail.lerp(tip, 0.15), tail.lerp(tip, 0.8), WIDTH * 0.35, BLOOD, 0.0)
 		if flash > 0.0:
 			hud.draw_arc(c, 40.0 + 140.0 * (1.0 - flash), 0, TAU, 48, Color(BONE, flash), 4.0, true)
-	if a.heavy:
+	if shooter != "":
+		hud._text("DEFLECT", c + Vector2(0, 70), 26, BONE)
+	elif a.heavy:
 		hud._text("NO BLOCK", c + Vector2(0, 70), 26, EMBER)
 
 
@@ -230,6 +233,22 @@ static func riposte(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
 	brush(hud, tail, tip, WIDTH * 1.1, BONE)
 	brush(hud, tail.lerp(tip, 0.1), tail.lerp(tip, 0.85), WIDTH * 0.4, BLOOD, 0.0)
 	hud._text("RIPOSTE", c + Vector2(0, 78 if d.y >= 0.0 else -78), 26, BONE)
+
+
+## Blade lock: the balance as a bar over the bound blades (the foe's red from the left, your bone from the right),
+## and what to do.
+static func lock_bar(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
+	if duel.lock < 0.0:
+		return
+	var c := anchor(duel, s)
+	var w := 380.0
+	var r := Rect2(c.x - w * 0.5, c.y - 14.0, w, 28.0)
+	var x := r.position.x + w * (1.0 - clampf(duel.lock, 0.0, 1.0))
+	hud.draw_rect(r.grow(5.0), INK)
+	hud.draw_rect(Rect2(r.position, Vector2(x - r.position.x, r.size.y)), BLOOD)
+	hud.draw_rect(Rect2(Vector2(x, r.position.y), Vector2(r.end.x - x, r.size.y)), BONE)
+	hud.draw_rect(Rect2(x - 4.0, r.position.y - 10.0, 8.0, r.size.y + 20.0), Color.WHITE.lerp(EMBER, 0.5 + 0.5 * sin(clock * 20.0)))
+	hud._text("DRAG TO PUSH", c + Vector2(0, 62), 26, BONE)
 
 
 ## The red panel's overlay: black bars, a bone star where the blades met, one slash through it.

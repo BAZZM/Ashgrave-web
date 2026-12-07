@@ -254,7 +254,7 @@ func _tick_gestures() -> void:
 	var now := Time.get_ticks_msec()
 	for index in _gest:
 		var g: Dictionary = _gest[index]
-		if g.mode == "" and not g.moved and now - int(g.ms) >= int(float(Tune.READ.hold_time) * 1000.0):
+		if g.mode == "" and not g.moved and duel.lock < 0.0 and now - int(g.ms) >= int(float(Tune.READ.hold_time) * 1000.0):
 			g.mode = "block"
 			if _block_touch == -1 and not duel.paused:
 				_block_touch = index
@@ -602,7 +602,7 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
 			_text("OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
-	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "":
+	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "" and duel.lock < 0.0:
 		_text("STRIKE!", Vector2(s.x * 0.5, s.y * 0.22), 30, Color(1, 0.95, 0.75, 0.85))
 
 	if _caption != "" and _caption_age < 4.5 and not _result_shown and not duel.paused:
@@ -778,9 +778,10 @@ func _draw_buttons() -> void:
 func _draw_telegraph(s: Vector2) -> void:
 	if not Run.data.assist and not duel.tutorial:
 		return
-	if duel.e_state == Duel.EState.WINDUP or duel.riposte != "":
+	if duel.e_state == Duel.EState.WINDUP or duel.riposte != "" or duel.lock >= 0.0:
 		_read().tell(self, duel, s, _clock, _win_flash)
 		_read().riposte(self, duel, s, _clock)
+		_read().lock_bar(self, duel, s, _clock)
 	# Once per save, the first seven seconds of a fight (not in `flags`, which are quest state).
 	if not _buttons() and duel.started and duel.stats.time < 7.0 and not Run.data.get("gesture_hint", false):
 		_text("SWIPE TO STRIKE AND PARRY.  TAP A SIDE TO DODGE.  HOLD TO BLOCK.", Vector2(s.x * 0.5, s.y * 0.86), 22, Color(1, 1, 1, 0.85))

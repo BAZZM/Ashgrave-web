@@ -7,7 +7,7 @@ const Mats := preload("res://scripts/mats.gd")  # every material and shader is m
 ## Hoar (kept as B1 left them). On the web `?look=b` on the page URL does the same. Since Build 22 Cinderlight is the
 ## default; `--look=classic` (`?look=classic`) gives the look before it, in which every function here returns its input
 ## (or does nothing). The classic look is kept for one release as a fallback.
-## `--look=cel` (`?look=cel`) is the ink-and-cel look of the owner's brief of 6 Dec 2026 (docs/ART_BIBLE_CEL.md): it runs on
+## Since Build 26 the default is `--look=cel` (`?look=cel`; `--look=a` gives plain Cinderlight), the ink-and-cel look of the owner's brief of 6 Dec 2026 (docs/ART_BIBLE_CEL.md): it runs on
 ## Cinderlight's frame (`id()` is "a", `cinder()` true) with its own palette, light and ink line (`cel()`); the shading
 ## itself is made in mats.gd (`Mats.cel`), so every material the game makes takes it.
 ##
@@ -138,7 +138,7 @@ static func cinder() -> bool:
 	return id() == "a"
 
 
-## The ink-and-cel look (`--look=cel`, `?look=cel`; docs/ART_BIBLE_CEL.md). `cinder()` is true in it too.
+## The ink-and-cel look (the default since Build 26; `--look=cel`, `?look=cel`; docs/ART_BIBLE_CEL.md). `cinder()` is true in it too.
 static func cel() -> bool:
 	id()
 	return _cel

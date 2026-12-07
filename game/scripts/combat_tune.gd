@@ -154,6 +154,25 @@ const READ := {
 	calm_brightness = 0.85,
 	## a riposte is a cut at this many times the damage, counted as a chain ender
 	riposte_mult = 2.0,
+	## a perfectly deflected shot goes back at this many times its damage (a plain deflect: half, a bolt 1.5)
+	deflect_mult = 2.5,
+	## Blade lock: an elite's or a guardian's heavy blow, parried, binds the blades. The balance starts here (higher
+	## after a perfect parry), each drag the player makes pushes it up, the foe pushes it down per game second (times
+	## its speed); at 1 the foe is overpowered, at 0 or when the time runs out on the foe's side the player is driven back.
+	lock_kinds = ["elite", "guardian"],
+	lock_start = 0.5,
+	lock_perfect = 0.65,
+	lock_push = 0.09,
+	lock_drain = 0.45,
+	lock_time = 3.0,
+	lock_posture = 40.0,
+	lock_open = 1.6,
+	lock_lose = 0.6,
+	## A slam (attack flag "s"): the warning circle's radius at the player's feet, the landing's, and how long the foe
+	## stays open after the player dodges it (it has to get up).
+	slam_radius = 1.8,
+	slam_impact = 2.2,
+	slam_open = 1.2,
 	## gestures: a still press held this long blocks
 	hold_time = 0.2,
 	## ...a press that moves less than this (screen units) and lifts sooner is a tap: a dodge

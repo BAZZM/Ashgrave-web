@@ -45,7 +45,7 @@ Keys keep their order in the file, and the game lists things in that order (item
 ## Foes (`foes.json`)
 
 An **attack** is `[direction, windup, damage, flags]`: direction `L`, `R`, `O` (overhead) or `T` (thrust);
-windup in seconds; damage as a multiple of the foe's base `damage`; flags, if any, `h` (heavy), `f` (feint)
+windup in seconds; damage as a multiple of the foe's base `damage`; flags, if any, `h` (heavy), `f` (feint), `s` (a leap and ground slam: a red circle at the player's feet, dodge only; use it on a `T` attack)
 or both. A **combo** is a list of attacks, and `combos` / `enraged` are lists of combos.
 
 - `tower.archetypes`: the five guardians in floor order. `stats` overrides any of `max_hp`, `speed`,
