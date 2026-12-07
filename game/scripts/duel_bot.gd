@@ -22,7 +22,7 @@ func _pvp_bot() -> void:
 		d.pvp_net._pvp_attack(["L", "R", "D", "U"].pick_random())
 	elif d.pvp_turn == "attack" and d.pvp_net._pvp_cool <= 0.0 and d.pvp_left > 0 and d.p_state == Duel.PState.READY and d.e_state != Duel.EState.WINDUP:
 		d.pvp_net._pvp_attack(["L", "R", "D", "U"].pick_random())
-	elif d.e_state == Duel.EState.WINDUP and d.e_timer <= d.parry_window * 0.6 and d.p_state == Duel.PState.READY and not _bot_decided:
+	elif d.e_state == Duel.EState.WINDUP and d.e_timer <= d.window() * 0.6 and d.p_state == Duel.PState.READY and not _bot_decided:
 		_bot_decided = true
 		if randf() < 0.45 and d.cur_attack.dir != AttackDef.Dir.THRUST:
 			d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][d.cur_attack.dir])
@@ -252,11 +252,11 @@ func _tick_bot() -> void:
 			if d._bot == "dodge" or dd == AttackDef.Dir.THRUST:
 				if d.e_timer <= 0.12 and d._feint_hold <= 0.0:
 					d.input_dodge(1 if dd == AttackDef.Dir.LEFT else -1)
-			elif d._bot == "perfect" and d.e_timer <= d.parry_window and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
+			elif d._bot == "perfect" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				# Test bot: lands every parry inside the perfect window (the plain bot almost never does).
-				d.e_timer = minf(d.e_timer, Duel.PERFECT_PARRY * 0.5)
+				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
-			elif d._bot != "perfect" and d.e_timer <= d.parry_window * 0.6 and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
+			elif d._bot != "perfect" and d.e_timer <= d.window() * 0.6 and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
 		Duel.EState.OPEN, Duel.EState.FINISHER:
 			if d.p_state == Duel.PState.READY:
