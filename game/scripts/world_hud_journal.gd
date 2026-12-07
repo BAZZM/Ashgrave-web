@@ -3,6 +3,7 @@ extends RefCounted
 ## The quest journal on the HUD (world_hud.gd, screen "quests"): every act's quests as cards (under way, offered,
 ## done), then the lore found, in pages that fit the panel. The page on show is the HUD's `_jr_page`.
 
+const Cutscene := preload("res://scripts/cutscene.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const GAP := 10.0
 
@@ -13,6 +14,7 @@ var _entries: Array = []
 var _pages: Array = []
 var _rev := -1
 var _size := Vector2.ZERO
+var _cuts := 0
 
 
 func _init(hud: WorldHud) -> void:
@@ -42,12 +44,34 @@ func press(pos: Vector2) -> void:
 		h._jr_page = maxi(h._jr_page - 1, 0)
 	elif h._tap(_next_rect()).has_point(pos):
 		h._jr_page = mini(h._jr_page + 1, _pages.size() - 1)
+	else:
+		# A seen cutscene's card (the CUTSCENES list): watch it again.
+		for i in _pages[h._jr_page]:
+			var e: Dictionary = _entries[i]
+			if e.has("cut") and _card_rect(i).has_point(pos):
+				h._close()
+				Cutscene.play(h.world, e.cut)
+				return
+
+
+## Where entry `i` of the page on show is drawn (the same walk as draw()).
+func _card_rect(index: int) -> Rect2:
+	var p := h._panel()
+	var y := p.position.y + 100.0
+	for i in _pages[h._jr_page]:
+		var e: Dictionary = _entries[i]
+		if i == index:
+			return Rect2(p.position.x + 24, y, p.size.x - 48, e.h)
+		y += e.h + GAP
+	return Rect2()
 
 
 func _refresh() -> void:
-	if _rev == Quests.rev and _size == h.size and not _entries.is_empty():
+	var cuts := Cutscene.seen_list().size()
+	if _rev == Quests.rev and _size == h.size and _cuts == cuts and not _entries.is_empty():
 		return
 	_rev = Quests.rev
+	_cuts = cuts
 	_size = h.size
 	var p := h._panel()
 	var w := p.size.x - 48.0 - 40.0
@@ -86,6 +110,15 @@ func _refresh() -> void:
 		for lid in Run.data.lore:
 			var le := Story.lore_entry(lid)
 			_entries.append(_card(le.name, "", le.text, w, true, false))
+	if cuts > 0:
+		_entries.append({"head": "CUTSCENES", "h": 44.0})
+		for cid in Cutscene.seen_list():
+			var sq := Cutscene.sequence(str(cid))
+			if not sq.is_empty():
+				var e := _card(str(sq.get("title", cid)), "", "Tap to watch it again.", w, true, false)
+				e.cut = str(cid)
+				e.h = 76.0
+				_entries.append(e)
 	_pages = [[]]
 	var room := p.size.y - 100.0 - 80.0
 	var used := 0.0

@@ -8,7 +8,8 @@
   "twin_fangs": {"name": "Twin Fangs", "family": "twin", "element": "", "damage": 0.72, "lock": 0.16, "window": -0.05, "break_mult": 0.9, "price": 450},
   "frostbite_pair": {"name": "Frostbite Pair", "family": "twin", "element": "frost", "damage": 0.82, "lock": 0.16, "window": -0.05, "break_mult": 0.9, "price": 900},
   "pyre_greatsword": {"name": "Pyre Greatsword", "family": "greatsword", "element": "ember", "damage": 1.6, "lock": 0.34, "window": 0.05, "break_mult": 1.4, "price": 600},
-  "stormcleaver": {"name": "Stormcleaver", "family": "greatsword", "element": "storm", "damage": 1.8, "lock": 0.34, "window": 0.05, "break_mult": 1.4, "price": 1200}
+  "stormcleaver": {"name": "Stormcleaver", "family": "greatsword", "element": "storm", "damage": 1.8, "lock": 0.34, "window": 0.05, "break_mult": 1.4, "price": 1200},
+  "ballad_breaker": {"name": "Ballad-Breaker", "family": "greatsword", "element": "", "damage": 2.0, "lock": 0.36, "window": 0.04, "break_mult": 1.7, "price": 2400, "loot": true}
  },
  "armour": {
   "plain_sallet": {"name": "Plain Sallet", "slot": "helm", "set": "", "price": 0},
@@ -59,6 +60,7 @@
    "frostbite_pair": {"over": {"blade_tint": {"$color": [0.7, 0.9, 1.0]}}},
    "pyre_greatsword": {"over": {"blade_tint": {"$color": [0.35, 0.3, 0.3]}}},
    "stormcleaver": {"over": {"blade_tint": {"$color": [0.75, 0.7, 1.0]}}},
+   "ballad_breaker": {"over": {"blade_tint": {"$color": [0.14, 0.13, 0.15]}}},
    "watchers_helm": {"over": {"helm": "great", "fin": true, "plume": false}},
    "duelists_hood": {"over": {"plume": false, "half_cape": true}},
    "wardens_plate": {"body": {"$color": [0.2, 0.2, 0.24]}, "accent": {"$color": [0.95, 0.35, 0.08]}, "over": {"bulk": 1.14, "tabard": true, "spikes": true}},

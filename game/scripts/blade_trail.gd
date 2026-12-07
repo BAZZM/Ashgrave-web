@@ -41,7 +41,10 @@ func _init() -> void:
 	mesh = _im
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	# One material for every trail: the colour is in the vertices.
+	# One material for every trail: the colour is in the vertices. In the cel look a crisp smear with an ink lip.
+	if Mats.cel():
+		material_override = Mats.shaded("fxtrail", {}, "fx|trail")
+		return
 	material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "vertex_color_use_as_albedo": true,
 		"transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "blend_mode": BaseMaterial3D.BLEND_MODE_ADD, "cull_mode": BaseMaterial3D.CULL_DISABLED})
 
@@ -109,12 +112,17 @@ func _redraw() -> void:
 		while j < n and not bool(_pts[j][3]):
 			j += 1
 		if j - i >= 2:
+			var col := color
+			var top := ALPHA
+			if Mats.cel():
+				col = Mats.cel_color(color)
+				top = 1.0
 			_im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 			for p in range(i, j):
 				var fresh := clampf(1.0 - (_clock - float(_pts[p][2])) / LIFE, 0.0, 1.0)
-				_im.surface_set_color(Color(color.r, color.g, color.b, 0.0))
+				_im.surface_set_color(Color(col.r, col.g, col.b, 0.0))
 				_im.surface_add_vertex(_pts[p][0])
-				_im.surface_set_color(Color(color.r, color.g, color.b, ALPHA * fresh))
+				_im.surface_set_color(Color(col.r, col.g, col.b, top * fresh))
 				_im.surface_add_vertex(_pts[p][1])
 			_im.surface_end()
 			_drawn = true

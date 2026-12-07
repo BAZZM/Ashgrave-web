@@ -46,6 +46,8 @@ const GOLDEN := {
 	"cl-marsh": {"at": Vector2(-60, 120), "rot": -0.167, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
 	"cl-quarry": {"at": Vector2(196, 30), "rot": 0.635, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
 	"cl-ruins": {"at": Vector2(150, -170), "rot": 1.156, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
+	# Lane mj2 (docs/ART_BIBLE_CEL.md): the Ashlands themselves (b1-land stands in the Meadows below them).
+	"cl-ashlands": {"at": Vector2(-30, -150), "rot": -0.12, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 9.0, -40.0), "hud": false},
 	"g4a-close-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 }
 var golden := ""
@@ -71,6 +73,9 @@ func _init(owner_world: Overworld) -> void:
 	agreal = "--agility-real" in OS.get_cmdline_user_args()
 	if "--jump-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/jump_bot.gd") as GDScript).new(self, owner_world)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--jam-bot="):
+			jambot = (load("res://scripts/jamsheed_bot.gd") as GDScript).new(self, owner_world, a.trim_prefix("--jam-bot="))
 
 
 func _walk_to(target: Vector3, delta: float) -> Vector3:
@@ -84,6 +89,10 @@ func _walk_to(target: Vector3, delta: float) -> Vector3:
 
 
 func _bot_dir(delta: float) -> Vector3:
+	if jambot != null:
+		if Engine.time_scale > 1.5:
+			Engine.time_scale = 1.0  # the leap is timed in game time; at 4x it is a frame or two on a slow test machine
+		return jambot.dir(delta)
 	if questbot != "":
 		return Vector3.ZERO
 	if ow._bot.begins_with("pvp"):
@@ -639,6 +648,7 @@ func agility_input(dt: float) -> Vector2:
 const AR_FPS := [60, 30, 20]
 var agreal := false
 var jumptest: RefCounted = null  # jump_bot.gd, `--jump-test`
+var jambot: RefCounted = null  # jamsheed_bot.gd, `--jam-bot=MODE`
 var _ar_on := false
 var _ar_in := false
 var _ar_surr := false
@@ -669,6 +679,10 @@ func _process(_delta: float) -> void:
 				_qt_main()
 			elif questbot == "act2":
 				_q2_main()
+			elif questbot == "loot":
+				_lt_main()
+			elif questbot.begins_with("loot-shot-"):
+				_lt_shot(questbot.trim_prefix("loot-shot-"))
 			elif questbot.begins_with("shot-"):
 				_qshot_main(questbot.trim_prefix("shot-"))
 			else:
@@ -1457,6 +1471,7 @@ func _qb_kill(wilds: Array, done: Callable) -> void:
 		ow.duels._start_duel(f)
 		await _ar_wait_duel()
 		await _qb_frames(2)
+		await _lt_collect()
 		if "--reload" in OS.get_cmdline_user_args() and qb_rl_count() == 1 and _qb_state("poach") == 0 and int(Quests.state("poach").get("count", 0)) >= 1:
 			qb_reload("midkill")
 			while true:
@@ -2198,4 +2213,198 @@ func _qshot_main(which: String) -> void:
 				await _qb_frames(1)
 			ow.hud._caption_age = 0.4
 	await _qb_frames(6)
+	print("SHOT ready %s" % which)
+
+
+## ---- Loot (tools/check.js scenario `loot`, docs/CONTENT_DATA.md "Loot"): `--autoplay=gather --questbot=loot`, with
+## `--loot-seed=N` for the land fights. Checks that rolls repeat with the seed, the tables of a boss, of Jamsheed (a
+## table with no foe yet) and of a tower guardian, then fights Field Thralls on the land until three drops have been
+## picked up: each drop lies on the ground near the fight in a rarity its table gives it, walking onto it puts it in the
+## bag, and the bag survives a save and a load (an old save without "looted" loads too). Prints CHECK lines and
+## "LOOTBOT DONE" or "LOOTBOT FAILED n".
+## Walk onto every drop on the ground (the quest bots' kills: their bone and hide lie there since the loot lane).
+func _lt_collect() -> void:
+	var guard := 0
+	while ow.loot != null and not ow.loot.live.is_empty() and guard < 20:
+		guard += 1
+		var k: Dictionary = ow.loot.live[0]
+		_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+		await _qb_frames(3)
+
+
+func _lt_has(drops: Array, id: String) -> bool:
+	for d: Dictionary in drops:
+		if d.id == id:
+			return true
+	return false
+
+
+func _lt_rar_ok(table: String, id: String, rarity: String) -> bool:
+	var lt := Content.file("loot")
+	var t: Dictionary = lt.tables[table]
+	for p in t.get("pools", []):
+		for e: Array in lt.pools[p]:
+			if e[0] == id and e[1] == rarity:
+				return true
+	for e: Array in t.get("signature", []):
+		if e[0] == id and e[1] == rarity:
+			return true
+	for e: Dictionary in t.get("entries", []):
+		if e.rarity == rarity and (e.get("id", "") == id or (e.get("one_of", []) as Array).has(id)):
+			return true
+	return false
+
+
+func _lt_main() -> void:
+	var L: GDScript = load("res://scripts/loot.gd")
+	var seed_ := 7
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--loot-seed="):
+			seed_ = int(a.trim_prefix("--loot-seed="))
+	# 1. The rolls.
+	L.reseed(11)
+	var a1: Array = []
+	for i in 60:
+		a1.append(L.roll("thrall", false))
+	L.reseed(11)
+	var a2: Array = []
+	for i in 60:
+		a2.append(L.roll("thrall", false))
+	qb_check(str(a1) == str(a2), "loot rolls repeat with the seed")
+	var n := {"common": 0, "uncommon": 0, "rare": 0, "legendary": 0}
+	var bad := 0
+	for i in 4000:
+		for d: Dictionary in L.roll("thrall", false).drops:
+			n[d.rarity] += 1
+			bad += 0 if _lt_rar_ok("thrall", d.id, d.rarity) else 1
+	print("LOOT thrall x4000 common=%d uncommon=%d rare=%d legendary=%d" % [n.common, n.uncommon, n.rare, n.legendary])
+	qb_check(bad == 0 and absf(n.common / 4000.0 - 0.5) < 0.04 and absf(n.uncommon / 4000.0 - 0.15) < 0.03 and absf(n.rare / 4000.0 - 0.03) < 0.015,
+		"thrall drops: rarities as the brief's chances (50%, 15%, 3%) and only what the Grave pool holds")
+	var j: Dictionary = L.roll("jamsheed", true)
+	qb_check(int(j.gold) == 500 and _lt_has(j.drops, "tally_page"), "jamsheed (a table with no foe yet): 500 gold and his tally page on the first kill")
+	qb_check(not _lt_has(L.roll("jamsheed", false).drops, "tally_page"), "jamsheed: no tally page after the first kill")
+	qb_check(_lt_has(L.roll(L.tower_table("guardian", 1), true).drops, "wardens_brand"), "the Cinder Warden's first kill drops Warden's Brand")
+	qb_check(L.roll("nobody_yet", true).drops.is_empty(), "a foe with no table and no drop drops nothing")
+	var e2 := 0
+	for i in 400:
+		e2 += (L.roll("elite2", false).drops as Array).size()
+	print("LOOT elite2 x400 drops=%d" % e2)
+	# 2. On the land.
+	L.reseed(seed_)
+	var mats0 := (Run.data.mats as Dictionary).duplicate()
+	var picked := 0
+	var laid := 0
+	var duels := 0
+	var spots := _qb_spots(["thrall"])
+	var si := 0
+	while picked < 3 and duels < 16:
+		var f := _qb_foe(["thrall"])
+		if f.is_empty():
+			var c: Vector3 = spots[si % spots.size()]
+			si += 1
+			_ar_put(c)
+			await _ar_ready(c)
+			await _qb_frames(8)
+			continue
+		_ar_put((f.pos as Vector3) + Vector3(0, 0, 3.0))
+		await _qb_frames(2)
+		if f.node == null or not is_instance_valid(f.node):
+			continue
+		var n0: int = ow.loot.live.size() if ow.loot != null else 0
+		ow.duels._start_duel(f)
+		var rw: Dictionary = ow.duel.reward
+		duels += 1
+		await _ar_wait_duel()
+		await _qb_frames(2)
+		var live: Array = ow.loot.live if ow.loot != null else []
+		var names: Array = rw.get("drops", [])
+		print("LOOT duel %d drops=%s ground=%d" % [duels, str(names), live.size() - n0])
+		qb_check(live.size() - n0 == names.size(), "duel %d: every drop lies on the ground (%d)" % [duels, names.size()])
+		for k: Dictionary in live:
+			qb_check(_lt_rar_ok("thrall", k.d.id, k.d.rarity), "%s on the ground is %s, as the Grave pool says" % [k.d.id, k.d.rarity])
+			qb_check((k.pos as Vector3).distance_to(ow.hero_pos) < 16.0 and (k.node as Node3D).visible, "%s lies where the fight was, visible" % k.d.id)
+		laid += live.size()
+		while ow.loot != null and not ow.loot.live.is_empty():
+			var k: Dictionary = ow.loot.live[0]
+			var before := Run.mat(k.d.id)
+			var owned: bool = Run.data.inventory.has(k.d.id)
+			_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+			await _qb_frames(3)
+			qb_check(not ow.loot.live.has(k), "walking onto %s picks it up" % k.d.id)
+			if Craft.MATS.has(k.d.id):
+				qb_check(Run.mat(k.d.id) == before + int(k.d.n), "%s is in the bag (%d)" % [k.d.id, Run.mat(k.d.id)])
+			else:
+				qb_check(owned or Run.data.inventory.has(k.d.id), "%s is in the inventory" % k.d.id)
+			picked += 1
+	qb_check(picked >= 3, "three drops picked up in %d fights (%d laid)" % [duels, laid])
+	qb_check((Run.data.looted as Array).has("thrall"), "the save marks the thrall table's first kill")
+	# 3. The save keeps it; a save from before loot (no "looted") loads.
+	var mats1 := (Run.data.mats as Dictionary).duplicate()
+	qb_check(str(mats1) != str(mats0), "the bag changed: %s" % str(mats1))
+	var keep_ns := Run.no_save
+	Run.no_save = false
+	Run.save()
+	Run.loaded = false
+	Run.ensure_loaded()
+	qb_check(str(Run.data.mats) == str(mats1) and (Run.data.looted as Array).has("thrall"), "the bag and the first kills survive a save and a load")
+	Run.data.erase("looted")
+	Run.save()
+	Run.loaded = false
+	Run.ensure_loaded()
+	qb_check(Run.data.get("looted") is Array and str(Run.data.mats) == str(mats1), "an old save without looted loads")
+	Run.no_save = keep_ns
+	# 4. A region change clears the ground; the nodes are kept for the next drops.
+	ow.lay_loot(ow.hero_pos + Vector3(4, 0, 0), [{"id": "bone", "n": 1, "rarity": "common"}])
+	var pool: int = ow.loot.root.get_child_count()
+	ow.loot.clear()
+	ow.lay_loot(ow.hero_pos + Vector3(4, 0, 0), [{"id": "bone", "n": 1, "rarity": "common"}])
+	qb_check(ow.loot.live.size() == 1 and ow.loot.root.get_child_count() == pool, "after a region change the ground is clear and a new drop reuses a pooled pickup")
+	var fails := int(Engine.get_meta("qb_fails", 0))
+	print("LOOTBOT DONE" if fails == 0 else "LOOTBOT FAILED %d" % fails)
+	ow.get_tree().quit()
+
+
+## Screens for the lane's pictures (tools/loot_shots.js): `--questbot=loot-shot-<ground|popup|rare|legendary>`, best with
+## `--look=cel`. Prints "SHOT ready <name>".
+func _lt_shot(which: String) -> void:
+	Engine.time_scale = 1.0
+	var at := Land.START + Vector3(3, 0, -8)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--loot-at="):
+			var pp := a.trim_prefix("--loot-at=").split(",")
+			at = Vector3(float(pp[0]), 0, float(pp[1]))
+	await _ar_ready(at)
+	_ar_put(at)
+	await _qb_frames(10)
+	var fwd := Vector3(-sin(ow.cam_yaw), 0, -cos(ow.cam_yaw))
+	var side := Vector3(fwd.z, 0, -fwd.x)
+	match which:
+		"ground":
+			var row := [["bone", "common"], ["warden_bell", "uncommon"], ["crown_shard", "rare"], ["ballad_breaker", "legendary"]]
+			for i in row.size():
+				ow.lay_loot(at + fwd * (3.0 + 1.2 * i) + side * (1.6 + float(i) * 1.7), [{"id": row[i][0], "n": 1, "rarity": row[i][1]}])
+			await _qb_frames(30)
+		"popup":
+			ow.lay_loot(at + fwd * 1.6, [{"id": "crown_shard", "n": 1, "rarity": "rare"}])
+			ow.lay_loot(at + fwd * 5.0 + side * 2.0, [{"id": "cinder_vial", "n": 1, "rarity": "rare"}, {"id": "bone", "n": 1, "rarity": "common"}])
+			await _qb_frames(4)
+			_ar_put(at + fwd * 1.6, ow.cam_yaw)
+			await _qb_frames(3)
+		"rare", "legendary", "uncommon":
+			var wid: String = {"rare": "stormcleaver", "legendary": "ballad_breaker", "uncommon": "wardens_brand"}[which]
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("--loot-weapon="):
+					wid = a.trim_prefix("--loot-weapon=")
+			Run.data.inventory.append(wid)
+			Run.equip(wid)
+			ow.refresh_hero()
+			await _qb_frames(10)
+			var yaw := ow.cam_yaw
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("--loot-yaw="):
+					yaw += float(a.trim_prefix("--loot-yaw="))
+			ow.hero_yaw = yaw
+			ow.hero.rotation.y = yaw
+			ow.hero.play(&"taunt")
+			await _qb_frames(30)
 	print("SHOT ready %s" % which)
