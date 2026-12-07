@@ -899,8 +899,8 @@ every biome, so the land stops do not move: what the registry proves there is th
 and the Ashlands have none in Hearthvale, the land has none in the tower) and that nothing builds up over round trips.
 The tower loses the land's textures, 3.0 MB of video. The large win is for the art to come: what it acquires per
 region goes with the region's last chunk.
-The survey (`BUDGET_PRINT=1 node tools/check.js budget`, one run), Full / Safe, malloc and video: the tower 52.1, 15.0 /
-49.6, 11.6 (O1: 18.1 / 11.8 video), the pack duel 59.0, 19.0 / 56.5, 16.6 (23.0 / 17.2 video), every other stop within
+The survey (`BUDGET_PRINT=1 node tools/check.js budget`, one run), Full / Safe, malloc and video: the tower 52.1, 15.1 /
+49.7, 11.8 (O1: 18.1 / 11.8 video; Safe loads no land textures), the pack duel 57.3, 17.8 / 56.5, 16.7 (23.0 / 17.2 video), every other stop within
 the run-to-run spread of the table above. The pack is 4.60 MB in gzip (4.59). Pins unchanged. Limits unchanged (a lane
 that lowers them applies the rule above to three runs).
 
@@ -909,3 +909,13 @@ round trips foes caught the hero in the Ruins and the Ashlands, and after those 
 memory (at 320x180; so window-sized) stayed until the land scene was freed; with no duel the Ruins add none. The survey
 meets a foe in the Ruins in some runs and not others, hence the spread. What the duel leaves was not tracked further;
 it is the next place to look (`duel*.gd`, `arena.gd`).
+
+**Status / what's left (lane P1, 7 Dec 2026).** Done: the registry and its API, chunks and the land as users, the
+land's textures dropped in the tower, `budget-regions` (committed first on the old behaviour), this section. Checked on
+the final build: `pin` (4), `budget`, `budget-regions`, `jump`, `perf-soak` (js growth 9.9 MB per cycle, limit 10:
+near its limit, as it has read before), `act1`/`act2` and their variants, `duel-touch`; the rest of the suite (load,
+duels, tower, tour, gather, agility, quality, rig-cycle) passed on the build before the last fix, which only removed
+the rig sweep. Not done: no art is wired in (the art thread does that through `Regions.texture/mesh/material`); the
+duel's leftover render targets above; an allowance-free home check needs the glyph page and foe gear explained or
+moved under the registry. To resume: run the whole `node tools/check.js` in two halves (names from `--list`), and when
+the first art lands, add its count to the round-trip check (`assets=` is already printed at every stop).
