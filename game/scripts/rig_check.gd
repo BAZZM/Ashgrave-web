@@ -320,6 +320,7 @@ func run() -> bool:
 			for k in 120:
 				mk.call("tick", DT)
 				mk.call("debug_sync_attachments")
+				tip_local = blade.transform * Vector3(0, blade.mesh.get_aabb().end.y, 0)  # a reshaped figure re-places it each tick (RigVisual._unshear)
 				var tip: Vector3 = att.global_transform * tip_local  # the attached node itself
 				var hand: Vector3 = mk.to_global(mk.call("debug_bone", "handslot.r"))
 				var dd := tip.distance_to(hand)
