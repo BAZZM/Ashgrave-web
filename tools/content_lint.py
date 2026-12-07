@@ -165,6 +165,7 @@ def main():
             err("foes: wild %s drops %r, which is not a material" % (fid, f.get("drop")))
         if f.get("ranged", "") not in ("", *foes["ranged"]):
             err("foes: wild %s is ranged %r, which is not in ranged" % (fid, f.get("ranged")))
+    roaming(foes, mats, items, n_arch)
     for rid, r in foes["ranged"].items():
         combos(r.get("combos"), "ranged.%s.combos" % rid)
         combos(r.get("enraged"), "ranged.%s.enraged" % rid)
@@ -262,7 +263,7 @@ def rig(r, items, foes):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)
@@ -372,6 +373,54 @@ def cutscenes(c, all_quests, foes):
     for i in sorted(cutscene_art(c)):
         if not ((root / "game" / "art" / (i + ".webp")).exists() or (root / "art" / (i + ".webp")).exists()):
             err("cutscenes: picture %s is in neither game/art/ nor art/ (tools/cut_prep.py)" % i)
+def roaming(foes, mats, items, n_arch):
+    """foes.json `roaming` (the rare roaming bosses, jamsheed.gd): archetype, combos, drop, spawn regions (biomes of
+    land.gd), leap numbers, the drop table (ids that exist, or marked `new` for items not in the game yet) and barks."""
+    import re
+    src = (Path(__file__).resolve().parent.parent / "game" / "scripts" / "land.gd").read_text()
+    biomes = set(re.findall(r'^\t"(\w+)": \{"name"', src, re.M))
+    known = set(mats) | set(items["weapons"]) | set(items["armour"])
+    for rid, f in foes.get("roaming", {}).items():
+        at = "foes: roaming %s" % rid
+        if not 1 <= f.get("arche", 0) <= n_arch:
+            err("%s: arche %r is not an archetype" % (at, f.get("arche")))
+        if f.get("drop", "") not in ("", *mats):
+            err("%s drops %r, which is not a material" % (at, f.get("drop")))
+        for k in ("name", "title", "style"):
+            if not isinstance(f.get(k), str):
+                err("%s has no %s" % (at, k))
+        for k in ("hp", "dmg", "level", "scale", "damage", "gold"):
+            if not isinstance(f.get(k), (int, float)):
+                err("%s has no number %s" % (at, k))
+        combos(f.get("combos"), "roaming.%s.combos" % rid)
+        combos(f.get("enraged"), "roaming.%s.enraged" % rid)
+        sp = f.get("spawn", {})
+        for b in sp.get("regions", []):
+            if b not in biomes:
+                err("%s: spawn region %r is not a biome of land.gd" % (at, b))
+        if not 0.0 <= sp.get("chance", -1) <= 1.0:
+            err("%s: spawn.chance must be from 0 to 1" % at)
+        for k in ("min_combat", "cooldown", "perch", "tree_near", "tree_far", "leave"):
+            if not isinstance(sp.get(k), (int, float)):
+                err("%s: spawn has no number %s" % (at, k))
+        for k in ("warn", "radius", "arc", "slam_damage", "settle"):
+            if not isinstance(f.get("leap", {}).get(k), (int, float)):
+                err("%s: leap has no number %s" % (at, k))
+        if f.get("leap", {}).get("warn", 0) < 1.0:
+            err("%s: leap.warn under 1 s leaves no fair time to dodge" % at)
+        for i, row in enumerate(f.get("drops", [])):
+            ids = row.get("item") if isinstance(row.get("item"), list) else [row.get("item")]
+            ch = row.get("chance")
+            if not (ch == "first kill" or (isinstance(ch, (int, float)) and 0.0 <= ch <= 1.0)):
+                err("%s: drops[%d].chance is a number from 0 to 1 or \"first kill\"" % (at, i))
+            if row.get("rarity") not in ("common", "uncommon", "rare", "legendary"):
+                err("%s: drops[%d].rarity %r" % (at, i, row.get("rarity")))
+            for iid in ids:
+                if iid not in known and not row.get("new") and not row.get("lore"):
+                    err("%s: drops[%d]: %r is not an item or material (mark it new or lore)" % (at, i, iid))
+        for k in ("intro", "leap", "death", "kills"):
+            if not isinstance(f.get("barks", {}).get(k), str):
+                err("%s: barks has no %s" % (at, k))
 
 
 def report(*counts):

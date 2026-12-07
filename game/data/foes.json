@@ -119,5 +119,40 @@
    "combos": [[["O", 1.15, 1.3, "h"]], [["O", 1.25, 1.3, "hf"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"]]],
    "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.8, 1.3, "h"]]]
   }
+ },
+
+ "roaming": {
+  "jamsheed": {
+   "name": "Jamsheed", "title": "the RPG Slayer", "arche": 3, "hp": 0.7, "dmg": 0.9, "level": 30,
+   "style": "brute", "scale": 1.6, "body": {"$color": "#3A3633"}, "accent": {"$color": "#B3121B"},
+   "damage": 21.0,
+   "combos": [[["O", 1.25, 1.5, "h"]], [["R", 1.05, 1.0], ["O", 0.95, 1.5, "h"]], [["L", 1.1, 1.0, "f"], ["R", 0.8, 1.0]], [["T", 1.15, 1.3, "h"]], [["L", 1.0, 1.0], ["L", 0.75, 1.0]]],
+   "enraged": [[["O", 0.95, 1.5, "h"], ["T", 0.8, 1.3, "h"]], [["R", 0.9, 1.0, "f"], ["L", 0.7, 1.0], ["O", 0.85, 1.5, "h"]]],
+   "drop": "hide",
+   "spawn": {"regions": ["forest", "meadow", "ashlands"], "chance": 0.05, "min_combat": 12, "cooldown": 600, "perch": 2.5, "tree_near": 9.0, "tree_far": 24.0, "leave": 60.0},
+   "leap": {"warn": 1.2, "radius": 3.2, "arc": 3.5, "slam_damage": 0.25, "settle": 0.9},
+   "gold": 500,
+   "drops": [
+    {"item": "tally_page", "rarity": "common", "chance": "first kill", "lore": true, "note": "Tally page with the player's name (lore)"},
+    {"item": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver"], "rarity": "rare", "chance": 0.1, "note": "A broken hero weapon from his belt"},
+    {"item": "slayers_mantle", "rarity": "rare", "chance": 0.05, "new": true, "note": "Slayer's Mantle, armour"},
+    {"item": "treetop_boots", "rarity": "rare", "chance": 0.05, "new": true, "note": "Treetop boots, more jump height"},
+    {"item": "ballad_breaker", "rarity": "legendary", "chance": 0.01, "new": true, "note": "Ballad-Breaker, his maul"},
+    {"item": "cinder_vial", "rarity": "rare", "chance": 0.25, "new": true, "note": "Cinderlight vial"}
+   ],
+   "barks": {
+    "intro": "EY UP. Thirty of thy blood I've folded like a chip paper. Tha's thirty-one? Reet. Let's 'ave thee.",
+    "again": "I am the Unlit Road. Breaker of Ballads. Last page of every hero's song. And tha's stood on me shadow, dickhead.",
+    "leap": "Look up, lit one!",
+    "enrage": "Is that it? Me nan swings harder.",
+    "death": "Ha! Tha's got summat after all. I'll be back for it.",
+    "leaves": "He laughs: \"Never lost a duel I meant to win.\" Then he is gone, up the trees.",
+    "kills": "Another verse ended. Nowt personal.",
+    "perched": "Something heavy shifts in the top of a pine.",
+    "slammed": "The ground cracks under you. You go down to one knee.",
+    "dodged": "The ground cracks where you stood.",
+    "first_kill": "He leaves a Tallyman ledger page behind: your name, a price, and thirty names above it, all crossed out."
+   }
+  }
  }
 }

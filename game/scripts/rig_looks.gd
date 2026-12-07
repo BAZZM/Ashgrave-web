@@ -59,6 +59,7 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 			out[k] = row[k]
 		out.own_head = bool(row.get("own_head", false))
 		out.parts = (row.parts as Array).duplicate()
+		out.dress = String(row.get("dress", ""))  # gear built in code on top (rig_visual.gd _build_cinder), e.g. jamsheed_look.gd
 		out.metal = Look.tint(body, "body", false).lerp(RUST, float(row.get("rust", 0.0)))
 		out.cloth = Look.cloth(accent, false) * 0.62  # lit cloth reads brighter than the soot range allows (V 0.45 at most)
 		# The line of light in a helm says what the wearer is: bone-pale for the land's dead ("eye"), the tier's own light

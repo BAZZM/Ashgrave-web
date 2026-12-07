@@ -377,6 +377,10 @@ func _build_cinder() -> void:
 	_clash = float(look.clash)
 	_idle = Clips.IDLE
 	_rig.scale = Vector3(float(look.bulk), float(look.tall), float(look.bulk))
+	if String(look.get("dress", "")) != "":
+		# A figure whose own gear is built in code (rig.json `dress`: game/scripts/<dress>_look.gd), hung on this body's bones
+		# in its body material, so it takes the same shading, colours, flash and ink contour as the rest of it.
+		(load("res://scripts/%s_look.gd" % look.dress) as GDScript).call(&"dress", self, _sk, _body_mat)
 	_start_player()
 
 

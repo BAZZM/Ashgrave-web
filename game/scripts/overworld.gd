@@ -69,6 +69,8 @@ const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--sh
 var travel: OverworldTravel
 ## The scene's effects (footsteps and the like, from mover).
 var sfx: Sfx
+## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
+var jam: RefCounted
 
 
 func _ready() -> void:
@@ -214,6 +216,8 @@ func _ready() -> void:
 	if _looktest != null:
 		_looktest_setup()
 	Cutscene.play_asked(self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
+	if Run.args_ask(["--jamsheed=now"]):
+		jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"forced", self)
 	if _bot != "":
 		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
 
@@ -470,12 +474,18 @@ func _process(delta: float) -> void:
 	mover._update_camera(delta)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
+	if jam != null and duel == null:
+		jam.tick(delta)
+		if jam.get("state") == "gone":
+			jam = null
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		_biome = b
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
+		if jam == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 

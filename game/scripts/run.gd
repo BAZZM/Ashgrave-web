@@ -485,6 +485,8 @@ static func set_bonus(set_id: String) -> bool:
 
 
 static func on_win(bonus_gold: int) -> Dictionary:
+	if encounter.get("kind", "") == "jamsheed":
+		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": []}
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES[encounter.wild]

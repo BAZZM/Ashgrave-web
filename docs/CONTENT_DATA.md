@@ -14,7 +14,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `items.json` | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
 | `crafting.json` | `materials` (name, sell price, `meal` healing), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
 | `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve`, `perks` | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
-| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
+| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
@@ -62,6 +62,33 @@ or both. A **combo** is a list of attacks, and `combos` / `enraged` are lists of
   optionally `ranged`: `archer` or `caster`, which swaps in the title, `over` look and combos of that entry in
   `ranged` (base damage `wild_rules.ranged_damage * dmg`; `"@accent"` means the foe's own accent colour).
   A wild foe under `wild_rules.enrage_level` has no enraged combos.
+
+## Roaming bosses (`foes.json`, `roaming`; lane mj5)
+
+`roaming.jamsheed` is Jamsheed, the RPG Slayer (`game/scripts/jamsheed.gd`; the owner's brief, section 5). Not in
+`wild`, so the land's foe tables, the taskmaster and the `pin-content` pin do not see him.
+
+- The duel: `arche` (the archetype he borrows stats from), `hp` and `dmg` (multiples of it), `damage` (base damage of his
+  own `combos` and `enraged`, written as everywhere else in this file), `level`, `name`, `title`, and his look (`style`,
+  `scale`, `body`, `accent`; the rigged figure is `figures.jamsheed` in `rig.json`, whose `dress` names the script that
+  builds his own gear in code, `jamsheed_look.gd`). He fights on boss rules (kind `guardian`).
+- `spawn`: `regions` (biome ids of `land.gd`), `chance` (per entry into one of them), `min_combat` (the hero's combat
+  level), `cooldown` (seconds before he can come back after he has been met), `perch` (seconds he waits in the pine before
+  he leaps), `tree_near` / `tree_far` (how far from the hero the pine he waits in may be), `leave` (he gives up past it).
+- `leap`: `warn` (seconds between the red warning circle and his landing, at least 1: lint), `radius` (of the circle),
+  `arc` (height of the leap above the straight line), `slam_damage` (share of health a hero still in the circle starts
+  the duel without), `settle` (seconds between the landing and the duel).
+- `gold` (always), `drop` (the old single drop, 70% as for every land foe) and `drops`, the brief's table as written:
+  `item` (an id, or a list to pick one from), `rarity`, `chance` (0 to 1, or `"first kill"`), `note`, and `new: true` for
+  items the game does not have yet (the loot lane's) or `lore: true` for the first-kill ledger page (a caption for now).
+  `jamsheed.gd` `reward()` rolls the rows whose items exist and skips the `new` ones; the loot lane's multi-drop tables can
+  take this list over as it stands.
+- `barks`: `intro` (first duel), `again` (later ones), `enrage`, `death` (beaten, in the duel), `leap`, `kills`, `leaves`
+  (after a win, in the land), `perched`, `slammed`, `dodged`, `first_kill`. `Story.bark` reads them by his `name`.
+
+`python3 tools/content_lint.py` checks the entry (archetype, combos, drop, regions against `land.gd`, the numbers, the
+drop rows' ids or their `new` / `lore` mark, the barks the game needs). Test hooks: `--jamsheed=now`, `always`, `off`,
+and the `jamsheed` scenario of `tools/check.js` (`jamsheed.gd`'s header).
 
 ## The hero's look (`items.json`, `hero_look`)
 
