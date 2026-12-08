@@ -1,0 +1,125 @@
+{
+ "batch": 4,
+ "items": [
+  {
+   "id": "char_jamsheed_apose2",
+   "category": "character",
+   "input": "inputs4/char_jamsheed_apose2.jpg",
+   "source": "midjourney:26ef0141-643f-4cb9-b50e-bfaf190a0f73/0_1",
+   "seeds": [
+    1,
+    2
+   ],
+   "rig": "kaykit",
+   "note": "new A-pose art, both arms in frame, no belt weapon; replaces char_jamsheed_apose"
+  },
+  {
+   "id": "foe_thrall_apose",
+   "category": "character",
+   "input": "inputs4/foe_thrall_apose.jpg",
+   "source": "midjourney:7f3427fc-29b5-4495-a326-651191bc47e0/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "thrall",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_bandit_apose",
+   "category": "character",
+   "input": "inputs4/foe_bandit_apose.jpg",
+   "source": "midjourney:33dbe53e-c96f-47e0-9955-2b9dafbc891c/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "bandit",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_wight_apose",
+   "category": "character",
+   "input": "inputs4/foe_wight_apose.jpg",
+   "source": "midjourney:4420a25f-7975-4138-9c4e-226771b65528/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "wight",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_brute_apose",
+   "category": "character",
+   "input": "inputs4/foe_brute_apose.jpg",
+   "source": "midjourney:1fff3036-84e4-4d7d-90bc-67719f34dd84/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "brute",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_keeper_apose",
+   "category": "character",
+   "input": "inputs4/foe_keeper_apose.jpg",
+   "source": "midjourney:be973812-7a19-40c9-9e87-c17d4f5c7c58/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "keeper",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_poacher_apose",
+   "category": "character",
+   "input": "inputs4/foe_poacher_apose.jpg",
+   "source": "midjourney:beeae837-3af4-4937-aa2f-ee7b35fb1adc/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "poacher",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_hexer_apose",
+   "category": "character",
+   "input": "inputs4/foe_hexer_apose.jpg",
+   "source": "midjourney:4b325797-0aa3-46ea-b999-d9af3faaffab/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "hexer",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_seer_apose",
+   "category": "character",
+   "input": "inputs4/foe_seer_apose.jpg",
+   "source": "midjourney:0a889885-5797-4208-bfcc-940915eed355/0_0",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "seer",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  },
+  {
+   "id": "foe_pyre_apose",
+   "category": "character",
+   "input": "inputs4/foe_pyre_apose.jpg",
+   "source": "midjourney:bac5a3bf-103c-4d5e-9818-99719500a97a/0_1",
+   "seeds": [
+    1
+   ],
+   "rig": "kaykit",
+   "game_kind": "pyre",
+   "note": "front view cropped from turnaround sheet, padded square 1024"
+  }
+ ]
+}
