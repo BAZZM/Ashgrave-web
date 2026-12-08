@@ -28,6 +28,8 @@ var _pairs: PackedInt32Array = []
 var _hm := -1
 var _hk := -1
 var _ratio := 1.0
+var _arms: PackedInt32Array = []  # upperarm.l, lowerarm.l, upperarm.r, lowerarm.r on the model
+var _dbg := 0
 var _fit := 1.0  # model skeleton units -> KayKit skeleton units
 var _mrest := Vector3.ZERO
 var _krest := Vector3.ZERO
@@ -103,6 +105,8 @@ func _ready_bytes() -> void:
 		if j >= 0:
 			_pairs.append(i)
 			_pairs.append(j)
+	for bn in ["upperarm.l", "lowerarm.l", "upperarm.r", "lowerarm.r"]:
+		_arms.append(_msk.find_bone(bn))
 	_mrest = _msk.get_bone_rest(_hm).origin
 	_krest = _kk.get_bone_rest(_hk).origin
 	_ratio = _mrest.y / maxf(_krest.y, 0.001)  # hips movement: KayKit's skeleton units to the model's
@@ -129,6 +133,8 @@ func _ready_bytes() -> void:
 		m.material_override = mat
 	_take_over()
 	sync()
+	if "--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir":
+		_stage()
 	print("MJ figure on %s: %d bones copied, hip ratio %.2f, fit %.3f" % [_id, _pairs.size() / 2, _ratio, _fit])
 
 
@@ -193,3 +199,54 @@ func sync() -> void:
 	for p in range(0, _pairs.size(), 2):
 		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
+	if not _arms.has(-1):
+		_arms_in()
+
+
+## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
+## turned in, in the front plane, by what its angle from straight down exceeds ARM_OUT (up to ARM_MAX), so an arm already
+## by the side is left alone and a raised arm (a swing, a cast) is only trimmed.
+const ARM_OUT := 18.0
+const ARM_MAX := 38.0
+func _arms_in() -> void:
+	for side in 2:
+		var ua := _arms[side * 2]
+		var la := _arms[side * 2 + 1]
+		var a := _msk.get_bone_global_pose(ua).origin
+		var d := _msk.get_bone_global_pose(la).origin - a
+		var out := rad_to_deg(atan2(absf(d.x), -d.y))  # 0: hanging straight down; 90: straight out
+		if _dbg % 120 == 0 and side == 0 and "--mjdebug" in OS.get_cmdline_user_args():
+			print("MJ arms %s out=%.1f d=%s" % [_id, out, d])
+		var turn := clampf(out - ARM_OUT, 0.0, ARM_MAX)
+		if turn <= 0.0 or d.y > 0.0 or "--mjnoarm" in OS.get_cmdline_user_args():
+			continue
+		var sgn := -signf(d.x)  # towards the body
+		var parent := _msk.get_bone_parent(ua)
+		var pb := _msk.get_bone_global_pose(parent).basis.orthonormalized() if parent >= 0 else Basis.IDENTITY
+		var r := Basis(Vector3(0, 0, 1), deg_to_rad(turn) * sgn)
+		var local := Basis(_msk.get_bone_pose_rotation(ua))
+		_msk.set_bone_pose_rotation(ua, (pb.inverse() * r * pb * local).get_rotation_quaternion())
+	_dbg += 1
+
+
+## Debug (`--mjstage`): a camera in front of the hero, for side-by-side pictures (check.js --probe --shots). With
+## `--mjwalk` the figure walks on the spot.
+func _stage() -> void:
+	var cam := Camera3D.new()
+	cam.name = "MJStage"
+	cam.fov = 35.0
+	_rv.add_child(cam)
+	cam.position = Vector3(0, 1.1, -4.2) if "--mjback" not in OS.get_cmdline_user_args() else Vector3(0, 1.1, 4.2)
+	cam.look_at(_rv.to_global(Vector3(0, 0.9, 0)))
+	cam.make_current()
+	if "--mjwalk" in OS.get_cmdline_user_args():
+		_rv.call(&"set_walk", 1.0)
+	var t := Timer.new()
+	t.wait_time = 0.2
+	t.autostart = true
+	add_child(t)
+	t.timeout.connect(func() -> void:
+		if is_instance_valid(cam):
+			cam.make_current()
+			if "--mjwalk" in OS.get_cmdline_user_args():
+				_rv.call(&"set_walk", 1.0))
