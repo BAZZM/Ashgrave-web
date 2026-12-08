@@ -1,0 +1,44 @@
+{
+ "batch": 5,
+ "items": [
+  {
+   "id": "boss_cinder_warden_apose",
+   "category": "character",
+   "input": "inputs5/boss_cinder_warden_apose.jpg",
+   "source": "midjourney:e517e81c-302c-4fd7-8239-4f0f6cbef01a/0_0",
+   "seeds": [
+    1,
+    2
+   ],
+   "rig": "kaykit",
+   "game_kind": "guardian1",
+   "note": "The Cinder Warden (tower tier 1); weapon-free A-pose front view cropped from turnaround sheet"
+  },
+  {
+   "id": "boss_duelist_apose",
+   "category": "character",
+   "input": "inputs5/boss_duelist_apose.jpg",
+   "source": "midjourney:eaf7f244-363c-4086-b9e8-f55343ca5547/0_3",
+   "seeds": [
+    1,
+    2
+   ],
+   "rig": "kaykit",
+   "game_kind": "guardian2",
+   "note": "Ashbound Duelist (tower tier 2); weapon-free A-pose front view cropped from turnaround sheet"
+  },
+  {
+   "id": "boss_regent_apose",
+   "category": "character",
+   "input": "inputs5/boss_regent_apose.jpg",
+   "source": "midjourney:87491a03-9a8b-4e96-b257-a87b4c10273f/0_0",
+   "seeds": [
+    1,
+    2
+   ],
+   "rig": "kaykit",
+   "game_kind": "guardian5",
+   "note": "The Hollow Regent (tower tier 5; not a rig in the game yet); weapon-free A-pose front view cropped from turnaround sheet"
+  }
+ ]
+}
