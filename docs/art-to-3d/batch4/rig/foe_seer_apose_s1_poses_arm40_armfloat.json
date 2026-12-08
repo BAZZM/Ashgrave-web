@@ -1,22 +1,38 @@
 {
  "Idle": {
   "l": {
-   "side_m": 0.369,
-   "gap_to_torso_m": 0.066
+   "side_m": 0.357,
+   "gap_to_torso_m": 0.122
   },
   "r": {
    "side_m": 0.34,
-   "gap_to_torso_m": 0.126
-  }
+   "gap_to_torso_m": 0.127
+  },
+  "cloth_move_p95_m": 0.045,
+  "cloth_move_max_m": 0.086
  },
  "Walking_A": {
   "l": {
-   "side_m": 0.432,
-   "gap_to_torso_m": 0.032
+   "side_m": 0.399,
+   "gap_to_torso_m": 0.028
   },
   "r": {
    "side_m": 0.495,
-   "gap_to_torso_m": 0.168
-  }
+   "gap_to_torso_m": 0.157
+  },
+  "cloth_move_p95_m": 0.081,
+  "cloth_move_max_m": 0.186
+ },
+ "Running_A": {
+  "l": {
+   "side_m": 0.381,
+   "gap_to_torso_m": 0.141
+  },
+  "r": {
+   "side_m": 0.381,
+   "gap_to_torso_m": 0.092
+  },
+  "cloth_move_p95_m": 0.141,
+  "cloth_move_max_m": 0.246
  }
 }

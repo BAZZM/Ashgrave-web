@@ -1,0 +1,13 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\rigwork\\p1\\foe_brute_apose_s1_cel_before.glb",
+ "box": {
+  "abs_x_gt": 0.3,
+  "z_between": [
+   0.28,
+   0.47
+  ]
+ },
+ "vertices_in": 23943,
+ "deleted": 685,
+ "tris_out": 7746
+}

@@ -5,9 +5,11 @@
    "gap_to_torso_m": 0.22
   },
   "r": {
-   "side_m": 0.362,
-   "gap_to_torso_m": 0.169
-  }
+   "side_m": 0.345,
+   "gap_to_torso_m": 0.215
+  },
+  "cloth_move_p95_m": 0.049,
+  "cloth_move_max_m": 0.075
  },
  "Walking_A": {
   "l": {
@@ -15,8 +17,22 @@
    "gap_to_torso_m": 0.166
   },
   "r": {
-   "side_m": 0.491,
-   "gap_to_torso_m": 0.158
-  }
+   "side_m": 0.451,
+   "gap_to_torso_m": 0.268
+  },
+  "cloth_move_p95_m": 0.058,
+  "cloth_move_max_m": 0.228
+ },
+ "Running_A": {
+  "l": {
+   "side_m": 0.447,
+   "gap_to_torso_m": 0.239
+  },
+  "r": {
+   "side_m": 0.304,
+   "gap_to_torso_m": 0.188
+  },
+  "cloth_move_p95_m": 0.163,
+  "cloth_move_max_m": 0.234
  }
 }

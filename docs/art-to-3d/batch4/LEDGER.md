@@ -6,3 +6,4 @@
 - 2026-12-08 02:21 — run finished: done 0, failed 0, skipped 11, elapsed 0 min
 - 2026-12-08 02:22 — run finished: done 0, failed 0, skipped 11, elapsed 0 min
 - 2026-12-08 — batch 4 post-processing (cel, rig, poses) done for 11 items. Credits: 0 (local GPU and Blender only, no paid APIs).
+- 2026-12-08 — batch 4 polish 1 (re-rig, calm cloth, brute chains trimmed, re-rendered). Credits: 0 (local Blender only).

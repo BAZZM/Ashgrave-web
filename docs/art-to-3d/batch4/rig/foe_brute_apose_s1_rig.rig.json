@@ -5,21 +5,24 @@
  "mirrored": false,
  "no_weapon": true,
  "arm_centreline": true,
+ "calm_cloth": true,
+ "arm_cone_sides": "",
  "log": [
-  "merged UV-seam vertices: 23943 -> 3954",
-  "model: 7999 faces, 3954 verts, height 1.800 m, feet at z=0.000",
+  "merged UV-seam vertices: 23184 -> 3840",
+  "model: 7746 faces, 3840 verts, height 1.800 m, feet at z=0.000",
   "legs at x +0.090H / -0.090H, shin footprint radius 0.080H / 0.080H",
   "shoulders at x +-0.240H / 0.240H",
   "arm depth y -0.114 / -0.234 m (torso -0.030 m)",
   "arm l: shoulder half-width 0.394H, outline slope -0.277, arm 15 deg from vertical",
   "arm r: outline reaches 0.41H, arms already out (T-pose)",
-  "arm l (centreline): hand end at x +0.348H z 0.350H, arm length 0.439H, 14 deg from vertical, 807 arm-cluster vertices",
-  "arm r (centreline): hand end at x -0.348H z 0.350H, arm length 0.442H, 14 deg from vertical, 887 arm-cluster vertices",
+  "arm l (centreline): hand end at x +0.377H z 0.470H, arm length 0.340H, 24 deg from vertical, 731 arm-cluster vertices",
+  "arm r (centreline): hand end at x -0.355H z 0.471H, arm length 0.326H, 21 deg from vertical, 799 arm-cluster vertices",
   "automatic weights: {'FINISHED'}",
   "heat weighting covered every vertex",
-  "arm surface distance (median, of H): {'l': np.float64(0.111), 'r': np.float64(0.1091)}; cloak threshold 0.155H / 0.153H",
-  "polish 1: 923 arm-cluster vertices on their own chain, 140 mantle vertices to chest/spine, 0 skirt vertices below 0.57H taken off the arms",
-  "cloth reweighting: 1328 robe vertices from the legs to hips/spine, 288 cloak vertices from the arms to chest/spine, 120 hand/weapon vertices kept, 2001 smoothed",
+  "arm surface distance (median, of H): {'l': np.float64(0.0951), 'r': np.float64(0.0984)}; cloak threshold 0.133H / 0.138H",
+  "polish 1: 832 arm-cluster vertices on their own chain, 133 mantle vertices to chest/spine, 0 skirt vertices below 0.57H taken off the arms",
+  "calm cloth: 1436 below-waist cloth vertices with leg weight capped (30%, upper leg only), 23 cloak vertices behind the trunk on hips/spine/chest only",
+  "cloth reweighting: 1328 robe vertices from the legs to hips/spine, 371 cloak vertices from the arms to chest/spine, 49 hand/weapon vertices kept, 2069 smoothed",
   "mesh baked into KayKit's T-pose (arms raised from the model's pose)",
   "KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 3.58e-07",
   "exported out/batch4/rig/foe_brute_apose_s1_rig.glb: 41 joints (names match KayKit: True), largest local-rotation difference from KayKit 1.10e-05"
@@ -38,19 +41,19 @@
   },
   "arm_dir": {
    "l": [
-    0.246,
-    0.06,
-    -0.967
+    0.402,
+    -0.182,
+    -0.897
    ],
    "r": [
-    -0.243,
-    0.133,
-    -0.961
+    -0.353,
+    -0.075,
+    -0.933
    ]
   }
  },
  "weights": {
-  "vertices": 3954,
+  "vertices": 3840,
   "heat_missed_vertices": 0,
   "envelope_fallback_by_bone": {},
   "bones_with_weight": [
@@ -77,27 +80,32 @@
   ],
   "belt_prop_vertices": 0,
   "polish1": {
-   "arm_cluster_vertices": 923,
-   "mantle_vertices": 140,
+   "arm_cluster_vertices": 832,
+   "mantle_vertices": 133,
    "skirt_vertices_off_arms": 0,
    "waist_fraction": 0.57
   },
+  "calm_cloth": {
+   "below_waist_cloth_vertices": 1436,
+   "behind_trunk_vertices": 23,
+   "leg_cap": "1.0 at the leg surface -> 0.3 at +0.02H -> 0 at +0.10H, upper leg only"
+  },
   "cloth": {
    "leg_cloth_vertices": 1328,
-   "arm_cloth_vertices": 288,
-   "protected_hand_vertices": 120,
-   "smoothed_vertices": 2001
+   "arm_cloth_vertices": 371,
+   "protected_hand_vertices": 49,
+   "smoothed_vertices": 2069
   }
  },
  "arm_thickness": {
-  "l": 0.111,
-  "r": 0.1091
+  "l": 0.0951,
+  "r": 0.0984
  },
  "export": {
   "joints": 41,
   "joint_names_match_kaykit": true,
   "max_local_rotation_difference_vs_kaykit": 1.1e-05,
   "animations": 0,
-  "faces": 7999
+  "faces": 7746
  }
 }

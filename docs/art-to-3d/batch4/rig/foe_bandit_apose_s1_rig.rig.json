@@ -5,6 +5,8 @@
  "mirrored": false,
  "no_weapon": true,
  "arm_centreline": true,
+ "calm_cloth": true,
+ "arm_cone_sides": "",
  "log": [
   "merged UV-seam vertices: 23953 -> 3977",
   "model: 7999 faces, 3977 verts, height 1.800 m, feet at z=0.000",
@@ -19,6 +21,7 @@
   "heat weighting covered every vertex",
   "arm surface distance (median, of H): {'l': np.float64(0.034), 'r': np.float64(0.0331)}; cloak threshold 0.060H / 0.060H",
   "polish 1: 661 arm-cluster vertices on their own chain, 160 mantle vertices to chest/spine, 168 skirt vertices below 0.57H taken off the arms",
+  "calm cloth: 1977 below-waist cloth vertices with leg weight capped (30%, upper leg only), 23 cloak vertices behind the trunk on hips/spine/chest only",
   "cloth reweighting: 1285 robe vertices from the legs to hips/spine, 169 cloak vertices from the arms to chest/spine, 347 hand/weapon vertices kept, 1818 smoothed",
   "mesh baked into KayKit's T-pose (arms raised from the model's pose)",
   "KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 1.19e-07",
@@ -81,6 +84,11 @@
    "mantle_vertices": 160,
    "skirt_vertices_off_arms": 168,
    "waist_fraction": 0.57
+  },
+  "calm_cloth": {
+   "below_waist_cloth_vertices": 1977,
+   "behind_trunk_vertices": 23,
+   "leg_cap": "1.0 at the leg surface -> 0.3 at +0.02H -> 0 at +0.10H, upper leg only"
   },
   "cloth": {
    "leg_cloth_vertices": 1285,
