@@ -996,13 +996,13 @@ const MJCEL := """
 shader_type spatial;
 render_mode cull_disabled, diffuse_toon, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
-uniform float blur = 2.5;
+uniform float blur = 1.0;
 uniform vec4 flash : source_color = vec4(0.0);
 //RAMP
 void fragment() {
 	vec3 c = textureLod(tex, UV, blur).rgb;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	float b = l < 0.05 ? 0.06 : (l < 0.16 ? 0.25 : (l < 0.4 ? 0.55 : 0.9));
+	float b = l < 0.05 ? 0.06 : (l < 0.16 ? 0.25 : (l < 0.5 ? 0.55 : 0.88));
 	vec3 col = cel_grey(b);
 	if (c.r > 0.12 && c.r > c.g * 1.8 && c.r > c.b * 1.6) {
 		col = vec3(0.5, 0.02, 0.03);

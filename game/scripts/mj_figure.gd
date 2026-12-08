@@ -14,15 +14,18 @@ const Mats := preload("res://scripts/mats.gd")
 const Looks := preload("res://scripts/look.gd")
 const DIR := "models/"
 const FIGURES := {"hero": "char_heir", "jamsheed": "char_jamsheed"}
+## The weapon each figure holds while the flag is on (`--mjweapon=NAME` changes the hero's): models/wpn_NAME.glb, its grip
+## and blade axis in models/weapons.json (made from the batch's meta).
+const WEAPONS := {"char_heir": "pyre_greatsword", "char_jamsheed": "warden_bell_mace"}
 const HANDS := ["hand.r", "hand.l", "handslot.r", "handslot.l"]
 
 static var _flag := -1
+static var _waiting := {}  # file -> callables waiting for it
 static var _bytes := {}  # id -> PackedByteArray (empty: missing)
 
 var _rv: Node3D  # the RigVisual
 var _kk: Skeleton3D
 var _id := ""
-var _http: HTTPRequest
 var _msk: Skeleton3D
 var _pairs: PackedInt32Array = []
 var _hm := -1
@@ -56,40 +59,73 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	_kk = kk
 	_id = id
 	name = "MJ_" + id
-	if _bytes.has(_id):
-		_ready_bytes.call_deferred()
+	_get(_id + ".glb", _ready_bytes)
+
+
+## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
+func _get(file: String, done: Callable) -> void:
+	if _bytes.has(file):
+		done.call_deferred()
 		return
 	if not OS.has_feature("web"):
-		var f := FileAccess.open("res://../" + DIR + _id + ".glb", FileAccess.READ)
-		_bytes[_id] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
-		_ready_bytes.call_deferred()
+		var f := FileAccess.open("res://../" + DIR + file, FileAccess.READ)
+		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
+		done.call_deferred()
 		return
-	_http = HTTPRequest.new()
-	add_child(_http)
-	_http.request_completed.connect(_fetched)
-	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + _id + ".glb"), true))
-	if _http.request(url) != OK:
-		_fetched(HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray())
-
-
-func _fetched(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
-	_bytes[_id] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
-	_http.queue_free()
-	_http = null
-	_ready_bytes()
-
-
-func _ready_bytes() -> void:
-	var b: PackedByteArray = _bytes.get(_id, PackedByteArray())
-	if b.is_empty() or not is_instance_valid(_kk):
-		push_warning("MJ figure: no model %s; the KayKit figure stays" % _id)
+	# Figures are rebuilt (a duel's configure), so the request lives on the tree's root, not on this node, and the callbacks
+	# of figures freed meanwhile are skipped.
+	if _waiting.has(file):
+		(_waiting[file] as Array).append(done)
 		return
+	_waiting[file] = [done]
+	var http := HTTPRequest.new()
+	get_tree().root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
+	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		_bytes[file] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
+		http.queue_free()
+		for cb in _waiting.get(file, []):
+			if (cb as Callable).is_valid():
+				(cb as Callable).call()
+		_waiting.erase(file))
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
+	(func() -> void:
+		if http.request(url) != OK:
+			http.queue_free()
+			_bytes[file] = PackedByteArray()
+			for cb in _waiting.get(file, []):
+				if (cb as Callable).is_valid():
+					(cb as Callable).call()
+			_waiting.erase(file)).call_deferred()
+
+
+## A glTF from the cache as a scene, or null.
+static func _scene(file: String) -> Node3D:
+	var b: PackedByteArray = _bytes.get(file, PackedByteArray())
+	if b.is_empty():
+		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	if doc.append_from_buffer(b, "", st) != OK:
-		push_warning("MJ figure: %s is not a readable glTF" % _id)
+		return null
+	return doc.generate_scene(st) as Node3D
+
+
+## The cel material for one of these models' meshes (their texture read through the mjcel shader, ink contour).
+static func _cel(m: MeshInstance3D) -> void:
+	var src := m.get_active_material(0) as BaseMaterial3D
+	var mat := Mats.fresh_shaded("mjcel", {"tex": src.albedo_texture if src != null else null})
+	if Mats.cel():
+		mat.next_pass = Looks.hull(0.0)
+	m.material_override = mat
+
+
+func _ready_bytes() -> void:
+	if not is_instance_valid(_kk):
 		return
-	var scene := doc.generate_scene(st) as Node3D
+	var scene := _scene(_id + ".glb")
+	if scene == null:
+		push_warning("MJ figure: no model %s; the KayKit figure stays" % _id)
+		return
 	var found := scene.find_children("*", "Skeleton3D", true, false)
 	if found.is_empty():
 		scene.free()
@@ -120,19 +156,33 @@ func _ready_bytes() -> void:
 	# Scaled so the model stands as tall as the KayKit figure it replaces (KayKit's big head and short legs put its hips
 	# far lower, so the hips alone would make the model too small).
 	var mh := _height(scene, rel.affine_inverse())
-	var kh := _height(_kk, Transform3D.IDENTITY)
-	_fit = kh / mh if mh > 0.01 and kh > 0.01 else 1.0 / _ratio
+	_fit = HEIGHT / mh if mh > 0.01 else 1.0 / _ratio
 	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		var src := m.get_active_material(0) as BaseMaterial3D
-		var tex: Texture2D = src.albedo_texture if src != null else null
-		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
-		if Mats.cel():
-			mat.next_pass = Looks.hull(0.0)
-		m.material_override = mat
+		_cel(mi)
 	_take_over()
 	sync()
+	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
+		_get("weapons.json", _weapon_table)
+	elif WEAPONS.has(_id):
+		# No game weapon in the hand (Jamsheed's gear is built by his dress script): a stand-in where the game puts one.
+		var att := BoneAttachment3D.new()
+		att.name = "MJHand"
+		_msk.add_child(att)
+		att.bone_name = "handslot.r" if _msk.find_bone("handslot.r") >= 0 else "hand.r"
+		var holder := Node3D.new()
+		holder.scale = Vector3.ONE / _fit
+		att.add_child(holder)
+		var stand := MeshInstance3D.new()
+		stand.name = "MJStandIn"
+		var box := BoxMesh.new()
+		box.size = Vector3(0.05, STAND_IN_LEN, 0.05)
+		stand.mesh = box
+		stand.visible = false
+		stand.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0333, 0))
+		holder.add_child(stand)
+		_stand_in = stand
+		_get("weapons.json", _weapon_table)
 	if "--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir":
 		_stage()
 	print("MJ figure on %s: %d bones copied, hip ratio %.2f, fit %.3f" % [_id, _pairs.size() / 2, _ratio, _fit])
@@ -177,6 +227,9 @@ func _take_over() -> void:
 			holder.scale = Vector3.ONE / _fit
 			for k in att.get_children():
 				moved.append(k)
+				# The art's figures carry no shield: the off hand's shield is left hidden.
+				if att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
+					(k as GeometryInstance3D).visible = false
 				att.remove_child(k)
 				holder.add_child(k)
 			var na := BoneAttachment3D.new()
@@ -236,7 +289,7 @@ func _stage() -> void:
 	cam.name = "MJStage"
 	cam.fov = 35.0
 	_rv.add_child(cam)
-	cam.position = Vector3(0, 1.1, -4.2) if "--mjback" not in OS.get_cmdline_user_args() else Vector3(0, 1.1, 4.2)
+	cam.position = Vector3(0, 1.3, -7.0) if "--mjback" not in OS.get_cmdline_user_args() else Vector3(0, 1.3, 7.0)
 	cam.look_at(_rv.to_global(Vector3(0, 0.9, 0)))
 	cam.make_current()
 	if "--mjwalk" in OS.get_cmdline_user_args():
@@ -250,3 +303,56 @@ func _stage() -> void:
 			cam.make_current()
 			if "--mjwalk" in OS.get_cmdline_user_args():
 				_rv.call(&"set_walk", 1.0))
+
+
+func _weapon_name() -> String:
+	if _id == "char_heir":
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--mjweapon="):
+				return a.trim_prefix("--mjweapon=")
+	return WEAPONS[_id]
+
+
+func _weapon_table() -> void:
+	if "--mjdebug" in OS.get_cmdline_user_args():
+		print("MJ weapon table for %s" % _id)
+	var b: PackedByteArray = _bytes.get("weapons.json", PackedByteArray())
+	var t: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
+	if not (t is Dictionary) or not (t as Dictionary).has(_weapon_name()):
+		print("MJ weapon table: %d bytes, no row for %s" % [b.size(), _weapon_name()])
+		return
+	_wrow = t[_weapon_name()]
+	_get("wpn_%s.glb" % _weapon_name(), _weapon_model)
+
+
+var _wrow := {}
+var _stand_in: MeshInstance3D
+## How tall a model stands, in KayKit skeleton units (the hero in its gear), before rig.json's per-figure scales.
+const HEIGHT := 2.2
+const WEAPON_SIZE := 0.8  # the art's weapons against the game's own blade length
+const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
+
+
+## The game's own weapon is hidden and the model takes its place in the hand: its grip on the old weapon's origin, its
+## blade along the old one's (+Y), as long as the old blade.
+func _weapon_model() -> void:
+	var old := _rv.get(&"_weapon") as MeshInstance3D
+	if old == null:
+		old = _stand_in
+	var scene := _scene("wpn_%s.glb" % _weapon_name())
+	if scene == null or not is_instance_valid(old):
+		print("MJ weapon %s: model %s, hand %s" % [_weapon_name(), scene != null, is_instance_valid(old)])
+		return
+	var g := Vector3(_wrow.grip[0], _wrow.grip[1], _wrow.grip[2])
+	var ax := Vector3(_wrow.axis[0], _wrow.axis[1], _wrow.axis[2]).normalized()
+	var k := WEAPON_SIZE * old.mesh.get_aabb().end.y / maxf(float(_wrow.tip) + float(_wrow.butt), 0.01)
+	var rot := Basis(Quaternion(ax, Vector3.UP))
+	var holder := Node3D.new()
+	holder.name = "MJWeapon"
+	holder.transform = old.transform * Transform3D(rot.scaled(Vector3.ONE * k), rot * (-g) * k)
+	old.get_parent().add_child(holder)
+	holder.add_child(scene)
+	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		_cel(mi)
+	old.visible = false
+	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
