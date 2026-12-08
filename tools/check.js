@@ -1902,7 +1902,7 @@ async function main() {
       await c.start(page.url, opts.probe.split(/\s+/).filter(Boolean), [relay.url]);
       const end = Date.now() + opts.timeout * 1000;
       for (let n = 0; Date.now() < end; n++) {
-        await sleep(20000);
+        await sleep(Number(process.env.PROBE_SHOT_MS) || 20000);  // PROBE_SHOT_MS: picture interval
         if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `probe-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
       }
       console.log('relay counts', relay.counts, 'errors', c.errors);

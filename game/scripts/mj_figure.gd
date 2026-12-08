@@ -13,7 +13,9 @@ extends Node3D
 const Mats := preload("res://scripts/mats.gd")
 const Looks := preload("res://scripts/look.gd")
 const DIR := "models/"
-const FIGURES := {"hero": "char_heir", "jamsheed": "char_jamsheed"}
+const FIGURES := {"hero": "char_heir", "jamsheed": "char_jamsheed", "thrall": "foe_thrall", "bandit": "foe_bandit",
+	"wight": "foe_wight", "brute": "foe_brute", "keeper": "foe_keeper", "poacher": "foe_poacher", "hexer": "foe_hexer",
+	"seer": "foe_seer", "pyre": "foe_pyre"}
 ## The weapon each figure holds while the flag is on (`--mjweapon=NAME` changes the hero's): models/wpn_NAME.glb, its grip
 ## and blade axis in models/weapons.json (made from the batch's meta).
 const WEAPONS := {"char_heir": "pyre_greatsword", "char_jamsheed": "warden_bell_mace"}
@@ -183,7 +185,7 @@ func _ready_bytes() -> void:
 		holder.add_child(stand)
 		_stand_in = stand
 		_get("weapons.json", _weapon_table)
-	if "--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir":
+	if ("--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir") or ("--mjstage=" + _id) in OS.get_cmdline_user_args():
 		_stage()
 	print("MJ figure on %s: %d bones copied, hip ratio %.2f, fit %.3f" % [_id, _pairs.size() / 2, _ratio, _fit])
 
@@ -261,7 +263,7 @@ func sync() -> void:
 ## by the side is left alone and a raised arm (a swing, a cast) is only trimmed.
 const ARM_OUT := 18.0
 const ARM_MAX := 38.0
-const ARM_MAX_OF := {"char_jamsheed": 48.0}  # a figure whose art holds its hands wider
+const ARM_MAX_OF := {"char_jamsheed": 40.0}  # a figure whose art holds its hands wider
 func _arms_in() -> void:
 	for side in 2:
 		var ua := _arms[side * 2]
@@ -283,15 +285,16 @@ func _arms_in() -> void:
 	_dbg += 1
 
 
-## Debug (`--mjstage`): a camera in front of the hero, for side-by-side pictures (check.js --probe --shots). With
+## Debug (`--mjstage`, or `--mjstage=ID` for another figure such as foe_bandit): a camera in front of the hero, for side-by-side pictures (check.js --probe --shots). With
 ## `--mjwalk` the figure walks on the spot.
 func _stage() -> void:
 	var cam := Camera3D.new()
 	cam.name = "MJStage"
-	cam.fov = 35.0
+	cam.fov = 35.0 if _id == "char_heir" else 45.0
 	_rv.add_child(cam)
-	cam.position = Vector3(0, 1.3, -7.0) if "--mjback" not in OS.get_cmdline_user_args() else Vector3(0, 1.3, 7.0)
-	cam.look_at(_rv.to_global(Vector3(0, 0.9, 0)))
+	var d := 7.0 if _id == "char_heir" else 5.0  # a foe in the duel ring: walls and pillars a few metres behind
+	cam.position = Vector3(0, 1.3, -d) if "--mjback" not in OS.get_cmdline_user_args() else Vector3(0, 1.3, d)
+	cam.look_at(_rv.to_global(Vector3(0, 0.9 if _id == "char_heir" else 1.1, 0)))
 	cam.make_current()
 	if "--mjwalk" in OS.get_cmdline_user_args():
 		_rv.call(&"set_walk", 1.0)
