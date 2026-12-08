@@ -261,6 +261,7 @@ func sync() -> void:
 ## by the side is left alone and a raised arm (a swing, a cast) is only trimmed.
 const ARM_OUT := 18.0
 const ARM_MAX := 38.0
+const ARM_MAX_OF := {"char_jamsheed": 48.0}  # a figure whose art holds its hands wider
 func _arms_in() -> void:
 	for side in 2:
 		var ua := _arms[side * 2]
@@ -270,7 +271,7 @@ func _arms_in() -> void:
 		var out := rad_to_deg(atan2(absf(d.x), -d.y))  # 0: hanging straight down; 90: straight out
 		if _dbg % 120 == 0 and side == 0 and "--mjdebug" in OS.get_cmdline_user_args():
 			print("MJ arms %s out=%.1f d=%s" % [_id, out, d])
-		var turn := clampf(out - ARM_OUT, 0.0, ARM_MAX)
+		var turn := clampf(out - ARM_OUT, 0.0, float(ARM_MAX_OF.get(_id, ARM_MAX)))
 		if turn <= 0.0 or d.y > 0.0 or "--mjnoarm" in OS.get_cmdline_user_args():
 			continue
 		var sgn := -signf(d.x)  # towards the body
@@ -329,7 +330,7 @@ var _wrow := {}
 var _stand_in: MeshInstance3D
 ## How tall a model stands, in KayKit skeleton units (the hero in its gear), before rig.json's per-figure scales.
 const HEIGHT := 2.2
-const WEAPON_SIZE := 0.8  # the art's weapons against the game's own blade length
+const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
 const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
 
 
