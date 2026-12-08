@@ -15,7 +15,7 @@ const Looks := preload("res://scripts/look.gd")
 const DIR := "models/"
 const FIGURES := {"hero": "char_heir", "jamsheed": "char_jamsheed", "thrall": "foe_thrall", "bandit": "foe_bandit",
 	"wight": "foe_wight", "brute": "foe_brute", "keeper": "foe_keeper", "poacher": "foe_poacher", "hexer": "foe_hexer",
-	"seer": "foe_seer", "pyre": "foe_pyre"}
+	"seer": "foe_seer", "pyre": "foe_pyre", "guardian1": "boss_cinder_warden", "guardian2": "boss_duelist", "guardian5": "boss_regent"}
 ## The weapon each figure holds while the flag is on (`--mjweapon=NAME` changes the hero's): models/wpn_NAME.glb, its grip
 ## and blade axis in models/weapons.json (made from the batch's meta).
 const WEAPONS := {"char_heir": "pyre_greatsword", "char_jamsheed": "warden_bell_mace"}

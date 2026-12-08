@@ -43,7 +43,17 @@ static func data() -> Dictionary:
 
 ## Whether rig.json has a figure under this key.
 static func has_figure(key: String) -> bool:
-	return (data().get("figures", {}) as Dictionary).has(key)
+	return (data().get("figures", {}) as Dictionary).has(key) or _mj_extra().has(key)
+
+
+## Test flag `?figures=mj` only (mj_figure.gd): tower bosses with a Midjourney body but no rig.json row yet get a stand-in
+## row here (the Hollow Regent, tier 5), so they are rigs the MJ body can follow. Without the flag: none.
+static func _mj_extra() -> Dictionary:
+	if not bool((load("res://scripts/rig_visual.gd") as GDScript).call(&"_mj_on")):
+		return {}
+	var row: Dictionary = (data().figures.guardian1 as Dictionary).duplicate(true)
+	row["parts"] = [["KingSword", "weapon"]]
+	return {"guardian5": row}
 
 
 ## A figure's row with its kits worn under it (docs/CONTENT_DATA.md, "Kits"): rig.json "kits" are named sets of fields,
@@ -51,7 +61,7 @@ static func has_figure(key: String) -> bool:
 ## later skin) is a list of kits plus what is its own. Kits apply in order, then the row: a field is replaced, a shape
 ## bone is replaced, a part replaces the part of an earlier kit in the same slot.
 static func figure(kind: String) -> Dictionary:
-	var row: Dictionary = data().figures[kind]
+	var row: Dictionary = data().figures[kind] if (data().figures as Dictionary).has(kind) else _mj_extra()[kind]
 	if not row.has("kits"):
 		return row
 	var kits: Dictionary = data().get("kits", {})
