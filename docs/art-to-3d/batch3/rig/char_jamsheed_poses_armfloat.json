@@ -1,22 +1,22 @@
 {
  "Idle": {
   "l": {
-   "side_m": 0.734,
-   "gap_to_torso_m": 0.26
+   "side_m": 0.693,
+   "gap_to_torso_m": 0.066
   },
   "r": {
-   "side_m": 0.653,
-   "gap_to_torso_m": 0.142
+   "side_m": 0.59,
+   "gap_to_torso_m": 0.238
   }
  },
  "Walking_A": {
   "l": {
-   "side_m": 0.693,
-   "gap_to_torso_m": 0.178
+   "side_m": 0.643,
+   "gap_to_torso_m": 0.05
   },
   "r": {
-   "side_m": 0.706,
-   "gap_to_torso_m": 0.226
+   "side_m": 0.65,
+   "gap_to_torso_m": 0.37
   }
  }
 }

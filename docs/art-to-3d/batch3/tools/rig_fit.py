@@ -39,10 +39,11 @@ KNIGHT = os.environ.get("KAYKIT_KNIGHT", os.path.join(
 args = sys.argv[sys.argv.index("--") + 1:]
 MIRROR = "--mirror" in args
 NO_WEAPON = "--no-weapon" in args  # figure drawn without a weapon: only the hand itself keeps hand weights
-args = [a for a in args if a not in ("--mirror", "--no-weapon")]
+CENTRE = "--arm-centreline" in args  # fit each arm to its own mesh (needs arms clear of the body below the shoulder)
+args = [a for a in args if a not in ("--mirror", "--no-weapon", "--arm-centreline")]
 MODEL, OUT = args[0], args[1]
 REPORT = args[2] if len(args) > 2 else os.path.splitext(OUT)[0] + ".rig.json"
-rep = {"model": MODEL, "out": OUT, "kaykit": os.path.relpath(KNIGHT, ROOT), "mirrored": MIRROR, "no_weapon": NO_WEAPON, "log": []}
+rep = {"model": MODEL, "out": OUT, "kaykit": os.path.relpath(KNIGHT, ROOT), "mirrored": MIRROR, "no_weapon": NO_WEAPON, "arm_centreline": CENTRE, "log": []}
 
 
 def log(msg):
@@ -166,6 +167,7 @@ log(f"arm depth y {arm_y['l']:+.3f} / {arm_y['r']:+.3f} m (torso {yc:+.3f} m)")
 
 # arm direction from the outline below the shoulder: outer x per slice, fitted to a line
 ARM_LEN = 0.42 * H  # shoulder to the end of the hand
+arm_len = {"l": ARM_LEN, "r": ARM_LEN}
 arm_dir = {}
 for s, sgn in (("l", 1), ("r", -1)):
     if half_w[s] > 0.40 * H:  # a T-pose arm reaches ~0.5H; held weapons and fur can pass 0.3H
@@ -185,7 +187,7 @@ for s, sgn in (("l", 1), ("r", -1)):
     d = Vector((sgn * math.sin(math.radians(ang)), 0, -math.cos(math.radians(ang))))
     arm_dir[s] = d
     log(f"arm {s}: shoulder half-width {half_w[s]/H:.3f}H, outline slope {slope:.3f}, arm {ang:.0f} deg from vertical")
-if NO_WEAPON and not os.environ.get("RIG_NO_SYM") and "l" in arm_dir and "r" in arm_dir:
+if NO_WEAPON and not CENTRE and not os.environ.get("RIG_NO_SYM") and "l" in arm_dir and "r" in arm_dir:
     # A-pose art is symmetric; a cloak or sleeve widens one side's outline, so the narrower side is the truer
     # shoulder: use its shoulder width, arm angle and arm depth for both sides
     n = min(("l", "r"), key=lambda k: half_w[k])
@@ -195,6 +197,50 @@ if NO_WEAPON and not os.environ.get("RIG_NO_SYM") and "l" in arm_dir and "r" in 
     arm_dir[o] = Vector((-arm_dir[n].x, arm_dir[n].y, arm_dir[n].z))
     log(f"symmetric arms from the narrower side ({n}): shoulder {shoulder_x[n]/H:.3f}H, "
         f"arm {math.degrees(math.atan2(abs(arm_dir[n].x), -arm_dir[n].z)):.0f} deg from vertical")
+# --arm-centreline: the forearm and hand hang clear of the body, so in each height slice they are the outer cluster
+# beyond the widest gap in |x|. The arm runs from the shoulder to the lowest point of that cluster (the hand's end).
+ARM_CLUSTER = {}
+BELT_PROP = {}
+if CENTRE:
+    sides = os.environ.get("RIG_CENTRE_SIDES", "lr")  # sides to fit; any other side mirrors a fitted one
+    for s_, sg in (("l", 1), ("r", -1)):
+        parts = []
+        for f in np.arange(0.35, 0.66, 0.025):
+            p = sl(f, f + 0.05)  # overlapping slices
+            p = p[p[:, 0] * sg > 0]
+            if len(p) < 10:
+                continue
+            ax_ = np.abs(p[:, 0])
+            o = np.argsort(ax_)
+            g = np.diff(ax_[o])
+            i = int(g.argmax())
+            if g[i] > 0.04 * H and ax_[o][i + 1] > 0.15 * H and len(o) - i - 1 >= 5:
+                parts.append(p[o[i + 1:]])
+        if len(parts) < 3:
+            log(f"arm {s_}: no clear arm cluster, keeping the outline fit")
+            continue
+        cl = np.concatenate(parts)
+        if s_ not in sides:  # this side's outer cluster is not an arm (e.g. a sheathed weapon at the belt): pin it to the hips
+            BELT_PROP[s_] = cl
+            log(f"side {s_}: outer cluster of {len(cl)} vertices treated as a belt prop (hips), arm mirrored instead")
+            continue
+        zlow = cl[:, 2].min()
+        tip = cl[cl[:, 2] < zlow + 0.05 * H].mean(0)
+        tip[2] = zlow
+        arm_y[s_] = float(cl[:, 1].mean())
+        sh_ = Vector((sg * shoulder_x[s_], arm_y[s_], shoulder_z))
+        v_ = Vector(tip[:]) - sh_
+        arm_len[s_] = v_.length
+        arm_dir[s_] = v_.normalized()
+        ARM_CLUSTER[s_] = cl
+        log(f"arm {s_} (centreline): hand end at x {tip[0]/H:+.3f}H z {(zlow - zmin)/H:.3f}H, arm length {v_.length/H:.3f}H, "
+            f"{math.degrees(math.atan2(abs(v_.x), -v_.z)):.0f} deg from vertical, {len(cl)} arm-cluster vertices")
+if CENTRE and len(ARM_CLUSTER) == 1:
+    n_ = next(iter(ARM_CLUSTER))
+    o_ = "r" if n_ == "l" else "l"
+    shoulder_x[o_], arm_y[o_], arm_len[o_] = shoulder_x[n_], arm_y[n_], arm_len[n_]
+    arm_dir[o_] = Vector((-arm_dir[n_].x, arm_dir[n_].y, arm_dir[n_].z))
+    log(f"arm {o_}: mirrored from the centreline fit of arm {n_}")
 rep["fit"] = {"H": round(H, 4), "torso_y": round(yc, 4), "leg_x": {k: round(v, 4) for k, v in lx.items()},
               "shoulder_half_width": {k: round(v, 4) for k, v in half_w.items()},
               "arm_dir": {k: [round(x, 3) for x in v] for k, v in arm_dir.items()}}
@@ -208,7 +254,7 @@ def arm_targets(s, direction):
     """Arm joint heads along `direction` with KayKit's segment proportions, scaled to ARM_LEN."""
     k0 = K[f"upperarm.{s}"]
     kl = (K[f"hand.{s}"] - k0).length + 0.112  # KayKit hand bone is 0.112 long
-    sc = ARM_LEN / kl
+    sc = arm_len[s] / kl
     t = {}
     # KayKit T-pose arm, scaled, then rotated from its own direction to `direction`
     kdir = Vector((1 if s == "l" else -1, 0, 0))
@@ -404,6 +450,57 @@ for _ in range(3):
     np.add.at(acc, E[:, 1], Wt[E[:, 0]])
     nb = acc / np.maximum(deg, 1)[:, None]
     Wt[ring] = 0.5 * Wt[ring] + 0.5 * nb[ring]
+if NO_WEAPON:
+    chain = {s_: [col[f"{b}.{s_}"] for b in ("upperarm", "lowerarm", "wrist", "hand")] for s_ in ("l", "r")}
+    d_hand = np.min([D[f"{b}.{s_}"] for s_ in ("l", "r") for b in ("wrist", "hand")], axis=0)
+    # 1. arm-cluster vertices (centreline fit) weigh only on their own arm chain
+    in_arm = np.zeros(nV, bool)
+    for s_, cl in ARM_CLUSTER.items():
+        key = {tuple(np.round(c, 6)) for c in cl}
+        m_ = np.array([tuple(np.round(c, 6)) in key for c in P])
+        in_arm |= m_
+        ch = chain[s_]
+        tot = Wt[m_][:, ch].sum(1)
+        keep = Wt[m_][:, ch]
+        nearest = np.argmin(np.stack([D[DEFORM[i]][m_] for i in ch], 1), 1)
+        fill = np.zeros_like(keep)
+        fill[np.arange(len(nearest)), nearest] = 1
+        keep = np.where(tot[:, None] > 0.05, keep, fill)
+        Wt[m_] = 0
+        Wt[np.ix_(np.nonzero(m_)[0], ch)] = keep
+    # 2. mantle/fur near the shoulder with arm weights but off the arm itself -> chest/spine
+    mantle = np.zeros(nV, bool)
+    for s_ in ARM_CLUSTER:
+        sh_ = np.array(POSED[f"upperarm.{s_}"][:])
+        near = np.linalg.norm(P - sh_, axis=1) < 0.12 * H
+        mantle |= near & ~in_arm & (Wt[:, chain[s_]].sum(1) > 0.05) & (D[f"upperarm.{s_}"] > 0.06 * H)
+    up_ = np.clip((Zf - 0.65) / 0.10, 0, 1)
+    Wt[mantle] = 0
+    Wt[mantle, col["chest"]] = up_[mantle]
+    Wt[mantle, col["spine"]] = 1 - up_[mantle]
+    # 3. skirt: below the waist nothing but the hand itself may weigh on an arm (hips + that side's upper leg)
+    waist = (T["hips"].z - zmin) / H + 0.05
+    arm_cols = chain["l"] + chain["r"]
+    skirt = (Zf < waist) & (Wt[:, arm_cols].sum(1) > 0.01) & (d_hand > 0.05 * H) & ~in_arm
+    moved = Wt[skirt][:, arm_cols].sum(1)
+    Wt[np.ix_(np.nonzero(skirt)[0], arm_cols)] = 0
+    sk_l = skirt & (P[:, 0] >= 0)
+    sk_r = skirt & (P[:, 0] < 0)
+    Wt[skirt, col["hips"]] += 0.7 * moved
+    Wt[sk_l, col["upperleg.l"]] += 0.3 * moved[P[skirt, 0] >= 0]
+    Wt[sk_r, col["upperleg.r"]] += 0.3 * moved[P[skirt, 0] < 0]
+    # 4. belt props found on a side whose arm was mirrored: hips only
+    prop = np.zeros(nV, bool)
+    for s_, cl in BELT_PROP.items():
+        key = {tuple(np.round(c, 6)) for c in cl}
+        prop |= np.array([tuple(np.round(c, 6)) in key for c in P])
+    Wt[prop] = 0
+    Wt[prop, col["hips"]] = 1
+    rep["weights"]["belt_prop_vertices"] = int(prop.sum())
+    rep["weights"]["polish1"] = {"arm_cluster_vertices": int(in_arm.sum()), "mantle_vertices": int(mantle.sum()),
+                                 "skirt_vertices_off_arms": int(skirt.sum()), "waist_fraction": round(float(waist), 3)}
+    log(f"polish 1: {int(in_arm.sum())} arm-cluster vertices on their own chain, {int(mantle.sum())} mantle vertices to chest/spine, "
+        f"{int(skirt.sum())} skirt vertices below {waist:.2f}H taken off the arms")
 Wt[Wt < 0.01] = 0
 Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-9)
 for n, i in col.items():

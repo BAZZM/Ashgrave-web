@@ -4,6 +4,7 @@
  "kaykit": "kaykit\\addons\\kaykit_character_pack_adventures\\Characters\\gltf\\Knight.glb",
  "mirrored": false,
  "no_weapon": true,
+ "arm_centreline": true,
  "log": [
   "merged UV-seam vertices: 23961 -> 3937",
   "model: 7999 faces, 3937 verts, height 1.800 m, feet at z=0.000",
@@ -12,11 +13,14 @@
   "arm depth y -0.169 / -0.240 m (torso +0.128 m)",
   "arm l: shoulder half-width 0.307H, outline slope -0.103, arm 6 deg from vertical",
   "arm r: shoulder half-width 0.234H, outline slope -0.486, arm 26 deg from vertical",
-  "symmetric arms from the narrower side (r): shoulder 0.175H, arm 26 deg from vertical",
+  "side l: outer cluster of 67 vertices treated as a belt prop (hips), arm mirrored instead",
+  "arm r (centreline): hand end at x -0.306H z 0.437H, arm length 0.362H, 21 deg from vertical, 202 arm-cluster vertices",
+  "arm l: mirrored from the centreline fit of arm r",
   "automatic weights: {'FINISHED'}",
   "heat weighting covered every vertex",
-  "arm surface distance (median, of H): {'l': np.float64(0.0752), 'r': np.float64(0.0581)}; cloak threshold 0.105H / 0.081H",
-  "cloth reweighting: 1295 robe vertices from the legs to hips/spine, 848 cloak vertices from the arms to chest/spine, 1 hand/weapon vertices kept, 2657 smoothed",
+  "arm surface distance (median, of H): {'l': np.float64(0.1039), 'r': np.float64(0.0507)}; cloak threshold 0.145H / 0.071H",
+  "polish 1: 130 arm-cluster vertices on their own chain, 10 mantle vertices to chest/spine, 77 skirt vertices below 0.57H taken off the arms",
+  "cloth reweighting: 1403 robe vertices from the legs to hips/spine, 635 cloak vertices from the arms to chest/spine, 60 hand/weapon vertices kept, 2470 smoothed",
   "mesh baked into KayKit's T-pose (arms raised from the model's pose)",
   "KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 3.58e-07",
   "exported out/batch3/rig/char_jamsheed.glb: 41 joints (names match KayKit: True), largest local-rotation difference from KayKit 1.10e-05"
@@ -35,14 +39,14 @@
   },
   "arm_dir": {
    "l": [
-    0.437,
-    0.0,
-    -0.899
+    0.36,
+    -0.051,
+    -0.931
    ],
    "r": [
-    -0.437,
-    0.0,
-    -0.899
+    -0.36,
+    -0.051,
+    -0.931
    ]
   }
  },
@@ -72,16 +76,23 @@
    "wrist.l",
    "wrist.r"
   ],
+  "belt_prop_vertices": 45,
+  "polish1": {
+   "arm_cluster_vertices": 130,
+   "mantle_vertices": 10,
+   "skirt_vertices_off_arms": 77,
+   "waist_fraction": 0.57
+  },
   "cloth": {
-   "leg_cloth_vertices": 1295,
-   "arm_cloth_vertices": 848,
-   "protected_hand_vertices": 1,
-   "smoothed_vertices": 2657
+   "leg_cloth_vertices": 1403,
+   "arm_cloth_vertices": 635,
+   "protected_hand_vertices": 60,
+   "smoothed_vertices": 2470
   }
  },
  "arm_thickness": {
-  "l": 0.0752,
-  "r": 0.0581
+  "l": 0.1039,
+  "r": 0.0507
  },
  "export": {
   "joints": 41,

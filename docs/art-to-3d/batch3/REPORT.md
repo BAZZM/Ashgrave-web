@@ -103,3 +103,36 @@ rig/*_poses_arm35.png and brings the hands to the sides in idle, walk and run.
 - The bind (T-pose) column always looks wrong for cloaked figures (cloak follows the raised arms); the game never shows the bind pose.
 - Godot: keep only the rotation tracks of the KayKit clips (plus hips position, scaled): the clips' constant position tracks would snap
   the fitted joints back to the knight's proportions.
+
+## Polish 1 (rigs re-exported: rig/char_heir.glb, rig/char_jamsheed.glb, same 8k cel meshes)
+
+rig_fit.py additions (only with `--no-weapon`):
+- Skirt: below the waist (hips height + 0.05H) only the hand itself (within 0.05H of the wrist/hand bones) may weigh on an arm;
+  every other vertex there moves its arm weight to hips (70%) and that side's upper leg (30%). Heir: 611 vertices moved.
+- `--arm-centreline`: below the shoulder the forearm and hand hang clear of the body, so in each 0.05H slice they are the outer
+  cluster past the widest gap in |x|. The arm runs from the shoulder to the lowest point of that cluster, with its own length.
+  Those vertices weigh only on their own arm chain, and mantle/fur within 0.12H of the shoulder that is off the arm goes to chest/spine.
+  `RIG_CENTRE_SIDES=r` fits one side and mirrors it; the other side's outer cluster is treated as a belt prop and pinned to the hips.
+
+Heir (`--no-weapon`, symmetric arms): no skirt piece follows a hand in walk, run or slash any more. The flap at hip height on the
+figure's right is part of the coat in the art and now stays with the hips.
+
+Jamsheed (`--no-weapon --arm-centreline`, RIG_CENTRE_SIDES=r): the right arm is fitted to its own mesh (hand end at 0.44H,
+arm 0.36H long, 21 deg from vertical) and is now bound cleanly: it hangs and swings with the clips. The left side cannot be fitted:
+**the input picture cuts off his left arm at the frame edge** and he still wears a sheathed sword at the belt, so TRELLIS invented a
+flat left arm, and what sticks out on that side at 0.55H is the sheath. The left arm is mirrored from the right, and the sheath is
+pinned to the hips (67 vertices), so no sheath swings with the hand, but the invented left arm still looks like a dark stretched
+limb. **Fix: new art for Jamsheed with both arms fully in frame and no belt weapon.**
+
+Hand-to-body gap (m, left / right), Walking_A mid-stride:
+
+| figure | as exported | with the 35 deg in-game arm correction |
+|---|---|---|
+| heir v3 | 0.34 / 0.28 | 0.27 / 0.20 |
+| heir polish 1 | 0.32 / 0.27 | 0.21 / 0.21 |
+| Jamsheed v3 | 0.18 / 0.23 | 0.10 / 0.12 |
+| Jamsheed polish 1 | 0.05 / 0.37 | 0.11 / 0.37 |
+
+Jamsheed's right gap grew because his right hand is now bound where the art draws it, wide of the body (0.31H out); the v3 number was
+smaller only because his hand mesh was not following the hand bone. A larger correction (about 45 deg) would suit him; the heir
+is right at 35 deg.
