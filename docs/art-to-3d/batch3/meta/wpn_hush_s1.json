@@ -1,0 +1,106 @@
+{
+ "id": "wpn_hush_s1",
+ "base_id": "wpn_hush",
+ "category": "weapon",
+ "priority": null,
+ "source_picture": "inputs3/wpn_hush.jpg",
+ "original_art": "midjourney:80bbcc06-17b6-4303-9a51-8b90f614fc3a/0_0",
+ "source": "midjourney:80bbcc06-17b6-4303-9a51-8b90f614fc3a/0_0",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T21:32:29",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 42206,
+  "raw": 1558,
+  "hi": 34130,
+  "web": 1432
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\wpn_hush_s1.glb",
+   "objects": 1,
+   "faces_in": 34130,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 34130,
+   "height_m": 0.1,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.139,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\web\\wpn_hush_s1.glb",
+   "objects": 1,
+   "faces_in": 1432,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1432,
+   "height_m": 0.1,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.141,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 419.1,
+ "length_m": 1.0,
+ "grip": [
+  -0.0028,
+  0.0513,
+  0.3989
+ ],
+ "grip_note": "glTF space (Y up), file units. Longest axis by PCA; hilt end = the thinner end (cross-section 0.033 vs 0.033); grip = centroid 5-15% in from it. Not scaled: the batch normalised the bounding box's longest side to 1 m.",
+ "longest_axis": [
+  -0.0045,
+  0.0041,
+  1.0
+ ]
+}

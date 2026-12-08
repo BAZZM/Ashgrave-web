@@ -1,0 +1,106 @@
+{
+ "id": "wpn_throwing_knives_s1",
+ "base_id": "wpn_throwing_knives",
+ "category": "weapon",
+ "priority": null,
+ "source_picture": "inputs3/wpn_throwing_knives.jpg",
+ "original_art": "midjourney:ee89eb71-f31d-42e8-ac4e-c099c5dd7dab/0_2",
+ "source": "midjourney:ee89eb71-f31d-42e8-ac4e-c099c5dd7dab/0_2",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T21:25:27",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 117600,
+  "raw": 5191,
+  "hi": 35376,
+  "web": 1709
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\wpn_throwing_knives_s1.glb",
+   "objects": 1,
+   "faces_in": 35484,
+   "pieces": 4,
+   "large_pieces": 3,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 108,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 35376,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.845,
+    0.08
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\web\\wpn_throwing_knives_s1.glb",
+   "objects": 1,
+   "faces_in": 1714,
+   "pieces": 5,
+   "large_pieces": 3,
+   "loose_bits_removed": 2,
+   "loose_faces_removed": 5,
+   "non_manifold_edges": 5,
+   "non_manifold_fraction": 0.002,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1709,
+   "height_m": 1.0,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.846,
+    0.081
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 422.0,
+ "length_m": 0.8541,
+ "grip": [
+  0.3482,
+  0.7517,
+  -0.0017
+ ],
+ "grip_note": "glTF space (Y up), file units. Longest axis by PCA; hilt end = the thinner end (cross-section 0.254 vs 0.285); grip = centroid 5-15% in from it. Not scaled: the batch normalised the bounding box's longest side to 1 m.",
+ "longest_axis": [
+  0.9978,
+  0.0667,
+  -0.0005
+ ]
+}

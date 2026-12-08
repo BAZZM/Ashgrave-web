@@ -1,0 +1,94 @@
+{
+ "id": "gear_molten_crown_s1",
+ "base_id": "gear_molten_crown",
+ "category": "gear",
+ "priority": null,
+ "source_picture": "inputs3/gear_molten_crown.jpg",
+ "original_art": "midjourney:904a98d4-c11e-41c9-bee6-379227e2441a/0_2",
+ "source": "midjourney:904a98d4-c11e-41c9-bee6-379227e2441a/0_2",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T21:49:26",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 671764,
+  "raw": 18860,
+  "hi": 22028,
+  "web": 1730
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 2,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\gear_molten_crown_s1.glb",
+   "objects": 1,
+   "faces_in": 22028,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 22028,
+   "height_m": 0.827,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.979,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\web\\gear_molten_crown_s1.glb",
+   "objects": 1,
+   "faces_in": 1747,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 17,
+   "non_manifold_edges": 18,
+   "non_manifold_fraction": 0.007,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 1730,
+   "height_m": 0.826,
+   "min_height": 0.0,
+   "footprint_m": [
+    0.98,
+    1.0
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 614.0
+}

@@ -1,0 +1,94 @@
+{
+ "id": "gear_watchers_helm_s1",
+ "base_id": "gear_watchers_helm",
+ "category": "gear",
+ "priority": null,
+ "source_picture": "inputs3/gear_watchers_helm.jpg",
+ "original_art": "midjourney:abf3dae2-f5af-4078-a9dd-23db92fe34fa/0_2",
+ "source": "midjourney:abf3dae2-f5af-4078-a9dd-23db92fe34fa/0_2",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-07T21:39:28",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 915906,
+  "raw": 45641,
+  "hi": 38842,
+  "web": 4465
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\gear_watchers_helm_s1.glb",
+   "objects": 1,
+   "faces_in": 38847,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 5,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 38842,
+   "height_m": 0.997,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.0,
+    0.971
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\web\\gear_watchers_helm_s1.glb",
+   "objects": 1,
+   "faces_in": 4467,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 2,
+   "non_manifold_edges": 26,
+   "non_manifold_fraction": 0.0039,
+   "uvs": true,
+   "texture": [
+    256,
+    256
+   ],
+   "faces_out": 4465,
+   "height_m": 0.999,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.0,
+    0.972
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "gear longest side 1.0 m",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 598.1
+}
