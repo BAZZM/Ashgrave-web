@@ -1,0 +1,22 @@
+{
+ "Idle": {
+  "l": {
+   "side_m": 0.424,
+   "gap_to_torso_m": 0.186
+  },
+  "r": {
+   "side_m": 0.409,
+   "gap_to_torso_m": 0.198
+  }
+ },
+ "Walking_A": {
+  "l": {
+   "side_m": 0.478,
+   "gap_to_torso_m": 0.141
+  },
+  "r": {
+   "side_m": 0.518,
+   "gap_to_torso_m": 0.267
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_pyre_apose_s1.glb",
+ "tris_in": 38198,
+ "tris_out": 8000,
+ "colours_rgb": [
+  [
+   9,
+   9,
+   12
+  ],
+  [
+   32,
+   31,
+   47
+  ],
+  [
+   126,
+   127,
+   138
+  ],
+  [
+   190,
+   191,
+   193
+  ],
+  [
+   71,
+   70,
+   87
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

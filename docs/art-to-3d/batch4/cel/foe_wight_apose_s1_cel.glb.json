@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_wight_apose_s1.glb",
+ "tris_in": 28187,
+ "tris_out": 7999,
+ "colours_rgb": [
+  [
+   19,
+   21,
+   31
+  ],
+  [
+   53,
+   55,
+   63
+  ],
+  [
+   93,
+   96,
+   107
+  ],
+  [
+   179,
+   177,
+   176
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

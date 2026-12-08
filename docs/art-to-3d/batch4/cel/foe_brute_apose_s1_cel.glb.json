@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_brute_apose_s1.glb",
+ "tris_in": 23331,
+ "tris_out": 7999,
+ "colours_rgb": [
+  [
+   25,
+   26,
+   29
+  ],
+  [
+   63,
+   67,
+   72
+  ],
+  [
+   109,
+   107,
+   101
+  ],
+  [
+   239,
+   238,
+   234
+  ],
+  [
+   166,
+   162,
+   155
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

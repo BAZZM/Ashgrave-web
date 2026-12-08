@@ -1,0 +1,94 @@
+{
+ "id": "foe_thrall_apose_s1",
+ "base_id": "foe_thrall_apose",
+ "category": "character",
+ "priority": null,
+ "source_picture": "inputs4/foe_thrall_apose.jpg",
+ "original_art": "midjourney:7f3427fc-29b5-4495-a326-651191bc47e0/0_0",
+ "source": "midjourney:7f3427fc-29b5-4495-a326-651191bc47e0/0_0",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-08T01:38:57",
+ "seed": 1,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 304884,
+  "raw": 10467,
+  "hi": 27064,
+  "web": 5332
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 3,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_thrall_apose_s1.glb",
+   "objects": 1,
+   "faces_in": 27086,
+   "pieces": 4,
+   "large_pieces": 3,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 22,
+   "non_manifold_edges": 0,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 27064,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.317,
+    0.589
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\web\\foe_thrall_apose_s1.glb",
+   "objects": 1,
+   "faces_in": 5336,
+   "pieces": 4,
+   "large_pieces": 3,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 4,
+   "non_manifold_edges": 1,
+   "non_manifold_fraction": 0.0001,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5332,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.314,
+    0.59
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 269.3
+}

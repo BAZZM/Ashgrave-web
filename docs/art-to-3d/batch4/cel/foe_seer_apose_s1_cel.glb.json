@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_seer_apose_s1.glb",
+ "tris_in": 32129,
+ "tris_out": 7999,
+ "colours_rgb": [
+  [
+   7,
+   7,
+   14
+  ],
+  [
+   46,
+   46,
+   61
+  ],
+  [
+   78,
+   77,
+   96
+  ],
+  [
+   196,
+   195,
+   195
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

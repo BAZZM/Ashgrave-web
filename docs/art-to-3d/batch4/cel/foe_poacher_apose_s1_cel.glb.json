@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_poacher_apose_s1.glb",
+ "tris_in": 30673,
+ "tris_out": 7999,
+ "colours_rgb": [
+  [
+   30,
+   32,
+   41
+  ],
+  [
+   64,
+   66,
+   79
+  ],
+  [
+   139,
+   137,
+   140
+  ],
+  [
+   214,
+   213,
+   212
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

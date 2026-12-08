@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_hexer_apose_s1.glb",
+ "tris_in": 38496,
+ "tris_out": 7999,
+ "colours_rgb": [
+  [
+   20,
+   23,
+   30
+  ],
+  [
+   53,
+   55,
+   64
+  ],
+  [
+   105,
+   106,
+   111
+  ],
+  [
+   172,
+   173,
+   175
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_keeper_apose_s1.glb",
+ "tris_in": 27754,
+ "tris_out": 8000,
+ "colours_rgb": [
+  [
+   18,
+   20,
+   27
+  ],
+  [
+   34,
+   41,
+   50
+  ],
+  [
+   93,
+   98,
+   104
+  ],
+  [
+   180,
+   182,
+   182
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

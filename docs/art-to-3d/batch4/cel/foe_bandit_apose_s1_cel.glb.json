@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch4\\hi\\foe_bandit_apose_s1.glb",
+ "tris_in": 26183,
+ "tris_out": 7999,
+ "colours_rgb": [
+  [
+   28,
+   30,
+   42
+  ],
+  [
+   55,
+   57,
+   71
+  ],
+  [
+   117,
+   115,
+   118
+  ],
+  [
+   182,
+   181,
+   181
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}
