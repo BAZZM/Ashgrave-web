@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\wpn_warden_bell_mace_s1.glb",
+ "tris_in": 24634,
+ "tris_out": 2000,
+ "colours_rgb": [
+  [
+   19,
+   17,
+   13
+  ],
+  [
+   58,
+   59,
+   53
+  ],
+  [
+   150,
+   110,
+   26
+  ],
+  [
+   186,
+   154,
+   52
+  ],
+  [
+   86,
+   53,
+   12
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

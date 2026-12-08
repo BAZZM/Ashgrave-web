@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\gear_molten_crown_s1.glb",
+ "tris_in": 22028,
+ "tris_out": 2000,
+ "colours_rgb": [
+  [
+   4,
+   3,
+   3
+  ],
+  [
+   40,
+   27,
+   27
+  ],
+  [
+   114,
+   111,
+   111
+  ],
+  [
+   240,
+   240,
+   240
+  ],
+  [
+   172,
+   21,
+   3
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

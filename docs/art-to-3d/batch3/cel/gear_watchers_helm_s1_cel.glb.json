@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch3\\hi\\gear_watchers_helm_s1.glb",
+ "tris_in": 38842,
+ "tris_out": 2000,
+ "colours_rgb": [
+  [
+   6,
+   6,
+   6
+  ],
+  [
+   28,
+   28,
+   29
+  ],
+  [
+   61,
+   63,
+   64
+  ],
+  [
+   113,
+   112,
+   113
+  ],
+  [
+   140,
+   26,
+   22
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

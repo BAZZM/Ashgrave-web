@@ -1,0 +1,529 @@
+"""Fit the KayKit humanoid skeleton to a TRELLIS figure and skin it (headless Blender).
+
+    blender -b --factory-startup -P rig_fit.py -- MODEL.glb OUT.glb [REPORT.json] [--mirror]
+
+--mirror flips the model left-to-right first (for art that holds its weapon in the left hand: KayKit's one-hand
+clips swing the right hand).
+
+MODEL.glb: one figure, 1.8 m tall (any height works), feet on y=0, facing +Z in glTF (-Y in Blender).
+OUT.glb:   the figure skinned to KayKit's armature (41 bones, KayKit names, hierarchy and bone frames),
+           rest pose = KayKit's T-pose, no animations, +Y up.
+
+How:
+ 1. KayKit's Knight.glb is imported with bone_heuristic=BLENDER, so each Blender bone's frame is exactly the
+    glTF node's frame and the export writes KayKit's own local rotations back. Only the meshes go; the armature stays.
+ 2. Joint positions are measured on the model (fractions of its height H; legs and shoulders from mesh slices;
+    arm direction from the outline of the arm below the shoulder).
+ 3. A plain helper armature with the same deform-bone names is built in the model's own pose (arms as they hang)
+    and the mesh is skinned to it with Automatic Weights (vertices heat weighting misses get envelope-style
+    weights from the nearest bones, logged).
+ 4. The helper's arms are posed into KayKit's T-pose and that deformation is applied to the mesh, so the mesh's
+    bind pose is the T-pose that KayKit's clips are authored against.
+ 5. KayKit's bones are moved (translation only: rotation and roll untouched) onto the fitted T-pose joints, the
+    mesh is bound to them with the weights from step 3, and the result is exported.
+"""
+import json
+import math
+import os
+import struct
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+KNIGHT = os.environ.get("KAYKIT_KNIGHT", os.path.join(
+    ROOT, "kaykit", "addons", "kaykit_character_pack_adventures", "Characters", "gltf", "Knight.glb"))
+
+args = sys.argv[sys.argv.index("--") + 1:]
+MIRROR = "--mirror" in args
+NO_WEAPON = "--no-weapon" in args  # figure drawn without a weapon: only the hand itself keeps hand weights
+args = [a for a in args if a not in ("--mirror", "--no-weapon")]
+MODEL, OUT = args[0], args[1]
+REPORT = args[2] if len(args) > 2 else os.path.splitext(OUT)[0] + ".rig.json"
+rep = {"model": MODEL, "out": OUT, "kaykit": os.path.relpath(KNIGHT, ROOT), "mirrored": MIRROR, "no_weapon": NO_WEAPON, "log": []}
+
+
+def log(msg):
+    print("[rig_fit]", msg, flush=True)
+    rep["log"].append(msg)
+
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+
+# ---------- 1. KayKit armature
+bpy.ops.import_scene.gltf(filepath=KNIGHT, bone_heuristic="BLENDER")
+R = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+for o in list(bpy.context.scene.objects):
+    if o is not R:
+        bpy.data.objects.remove(o, do_unlink=True)
+for m in list(bpy.data.meshes):
+    bpy.data.meshes.remove(m)
+bpy.ops.object.select_all(action="DESELECT")
+R.select_set(True)
+bpy.context.view_layer.objects.active = R
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+R.animation_data_clear()
+K = {b.name: Vector(b.head_local) for b in R.data.bones}  # KayKit rest heads (armature space = world)
+KPAR = {b.name: (b.parent.name if b.parent else None) for b in R.data.bones}
+rep["bones"] = len(K)
+
+# ---------- 2. model
+before = set(bpy.context.scene.objects)
+bpy.ops.import_scene.gltf(filepath=MODEL)
+meshes = [o for o in bpy.context.scene.objects if o not in before and o.type == "MESH"]
+for o in list(bpy.context.scene.objects):
+    if o not in before and o.type != "MESH":
+        o.select_set(False)
+bpy.ops.object.select_all(action="DESELECT")
+for o in meshes:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = meshes[0]
+for o in meshes:
+    if o.parent:
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = mw
+if len(meshes) > 1:
+    bpy.ops.object.join()
+M = bpy.context.view_layer.objects.active
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+for o in list(bpy.context.scene.objects):
+    if o not in (R, M):
+        bpy.data.objects.remove(o, do_unlink=True)
+M.name = "Figure"
+if MIRROR:
+    M.scale.x = -1
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+# glTF splits vertices at UV seams; heat weighting needs one connected surface. Blender keeps UVs per face
+# corner, so merging the split vertices loses nothing (the exporter splits them again).
+import bmesh
+bm = bmesh.new()
+bm.from_mesh(M.data)
+nv = len(bm.verts)
+bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+bm.to_mesh(M.data)
+bm.free()
+log(f"merged UV-seam vertices: {nv} -> {len(M.data.vertices)}")
+if MIRROR:
+    log("mirrored left-to-right (X scaled by -1, normals recalculated outward) so the held weapon is in the right hand")
+
+V = np.array([v.co[:] for v in M.data.vertices])
+zmin, zmax = V[:, 2].min(), V[:, 2].max()
+H = zmax - zmin
+log(f"model: {len(M.data.polygons)} faces, {len(V)} verts, height {H:.3f} m, feet at z={zmin:.3f}")
+
+
+def sl(z0, z1):
+    return V[(V[:, 2] >= zmin + z0 * H) & (V[:, 2] <= zmin + z1 * H)]
+
+
+def z(f):
+    return zmin + f * H
+
+
+# torso depth centre: median y of the core of the 0.45-0.75H band
+core = sl(0.45, 0.75)
+core = core[np.abs(core[:, 0]) < 0.08 * H]
+yc = float(np.median(core[:, 1])) if len(core) else 0.0
+
+# legs: x centres of each side of the 0.15H slice (shins and boots, below most robes), hip half-width 0.06-0.09H
+legs = sl(0.13, 0.17)
+lx, legy, foot_r = {}, {}, {}
+for side, sgn in (("l", 1), ("r", -1)):
+    pts = legs[legs[:, 0] * sgn > 0.01 * H]
+    lx[side] = sgn * float(np.clip(np.median(np.abs(pts[:, 0])) if len(pts) else 0.075 * H, 0.06 * H, 0.09 * H))
+    legy[side] = float(np.median(pts[:, 1])) if len(pts) else yc
+    d = np.hypot(pts[:, 0] - lx[side], pts[:, 1] - legy[side]) if len(pts) else np.array([0.05 * H])
+    foot_r[side] = float(np.clip(np.percentile(d, 80), 0.03 * H, 0.08 * H))  # footprint radius of the shin slice
+log(f"legs at x {lx['l']/H:+.3f}H / {lx['r']/H:+.3f}H, shin footprint radius {foot_r['l']/H:.3f}H / {foot_r['r']/H:.3f}H")
+
+# shoulders: widest extent of 0.70-0.80H
+sh = sl(0.70, 0.80)
+half_w = {"l": float(np.percentile(sh[sh[:, 0] > 0][:, 0], 99)), "r": float(-np.percentile(sh[sh[:, 0] < 0][:, 0], 1))}
+arm_r = 0.035 * H
+shoulder_z = z(0.775)
+# shoulder joint inset from the outline by the arm radius (wider figures have thicker arms)
+shoulder_x = {s: float(np.clip(half_w[s] - max(arm_r, 0.25 * half_w[s]), 0.09 * H, 0.24 * H)) for s in ("l", "r")}
+if os.environ.get("RIG_SHOULDER_X"):  # override (fraction of H), e.g. a shorter clavicle for slim figures
+    shoulder_x = {k: float(os.environ["RIG_SHOULDER_X"]) * H for k in shoulder_x}
+log(f"shoulders at x +-{shoulder_x['l']/H:.3f}H / {shoulder_x['r']/H:.3f}H")
+
+# arm depth per side: capes behind the body drag the torso median back, so take the arm band's own depth,
+# biased to the front (the arm hangs in front of any cape)
+arm_y = {}
+for s_, sg in (("l", 1), ("r", -1)):
+    band = sl(0.45, 0.72)
+    ax = np.abs(band[:, 0])
+    pts = band[(band[:, 0] * sg > 0) & (ax > shoulder_x[s_] - 0.05 * H) & (ax < shoulder_x[s_] + 0.08 * H)]
+    arm_y[s_] = float((np.percentile(pts[:, 1], 5) + np.percentile(pts[:, 1], 50)) / 2) if len(pts) > 10 else yc
+log(f"arm depth y {arm_y['l']:+.3f} / {arm_y['r']:+.3f} m (torso {yc:+.3f} m)")
+
+# arm direction from the outline below the shoulder: outer x per slice, fitted to a line
+ARM_LEN = 0.42 * H  # shoulder to the end of the hand
+arm_dir = {}
+for s, sgn in (("l", 1), ("r", -1)):
+    if half_w[s] > 0.40 * H:  # a T-pose arm reaches ~0.5H; held weapons and fur can pass 0.3H
+        arm_dir[s] = Vector((sgn, 0, 0))
+        log(f"arm {s}: outline reaches {half_w[s]/H:.2f}H, arms already out (T-pose)")
+        continue
+    zs, xs = [], []
+    for f in np.arange(0.55, 0.74, 0.02):  # above the hands, so a held weapon does not steer the fit
+        p = sl(f, f + 0.02)
+        p = p[p[:, 0] * sgn > 0]
+        if len(p) > 5:
+            zs.append(z(f + 0.01))
+            xs.append(float(np.percentile(np.abs(p[:, 0]), 98)))
+    slope = np.polyfit(zs, xs, 1)[0] if len(zs) >= 3 else 0.0  # d|x|/dz along the outline (negative = flares out going down)
+    ang = math.degrees(math.atan(max(0.0, -slope)))
+    ang = float(np.clip(ang, 5.0, 60.0))
+    d = Vector((sgn * math.sin(math.radians(ang)), 0, -math.cos(math.radians(ang))))
+    arm_dir[s] = d
+    log(f"arm {s}: shoulder half-width {half_w[s]/H:.3f}H, outline slope {slope:.3f}, arm {ang:.0f} deg from vertical")
+if NO_WEAPON and not os.environ.get("RIG_NO_SYM") and "l" in arm_dir and "r" in arm_dir:
+    # A-pose art is symmetric; a cloak or sleeve widens one side's outline, so the narrower side is the truer
+    # shoulder: use its shoulder width, arm angle and arm depth for both sides
+    n = min(("l", "r"), key=lambda k: half_w[k])
+    o = "r" if n == "l" else "l"
+    shoulder_x[o] = shoulder_x[n]
+    arm_y[o] = arm_y[n]
+    arm_dir[o] = Vector((-arm_dir[n].x, arm_dir[n].y, arm_dir[n].z))
+    log(f"symmetric arms from the narrower side ({n}): shoulder {shoulder_x[n]/H:.3f}H, "
+        f"arm {math.degrees(math.atan2(abs(arm_dir[n].x), -arm_dir[n].z)):.0f} deg from vertical")
+rep["fit"] = {"H": round(H, 4), "torso_y": round(yc, 4), "leg_x": {k: round(v, 4) for k, v in lx.items()},
+              "shoulder_half_width": {k: round(v, 4) for k, v in half_w.items()},
+              "arm_dir": {k: [round(x, 3) for x in v] for k, v in arm_dir.items()}}
+
+# ---------- targets
+ARM = ["upperarm", "lowerarm", "wrist", "hand", "handslot"]
+LEG = ["upperleg", "lowerleg", "foot", "toes"]
+
+
+def arm_targets(s, direction):
+    """Arm joint heads along `direction` with KayKit's segment proportions, scaled to ARM_LEN."""
+    k0 = K[f"upperarm.{s}"]
+    kl = (K[f"hand.{s}"] - k0).length + 0.112  # KayKit hand bone is 0.112 long
+    sc = ARM_LEN / kl
+    t = {}
+    # KayKit T-pose arm, scaled, then rotated from its own direction to `direction`
+    kdir = Vector((1 if s == "l" else -1, 0, 0))
+    rot = kdir.rotation_difference(direction).to_matrix()
+    base = Vector((shoulder_x[s] if s == "l" else -shoulder_x[s], arm_y[s], shoulder_z))
+    for b in ARM:
+        t[f"{b}.{s}"] = base + rot @ ((K[f"{b}.{s}"] - k0) * sc)
+    return t, sc
+
+
+T = {}  # final T-pose targets for the deform bones
+T["root"] = Vector((0, 0, zmin))
+T["hips"] = Vector((0, yc, z(0.52)))
+T["spine"] = Vector((0, yc, z(0.60)))
+T["chest"] = Vector((0, yc, z(0.70)))
+T["head"] = Vector((0, yc, z(0.84)))
+arm_scale = {}
+for s in ("l", "r"):
+    t, arm_scale[s] = arm_targets(s, Vector((1 if s == "l" else -1, 0, 0)))
+    T.update(t)
+    x = lx[s]
+    ly = legy[s]
+    T[f"upperleg.{s}"] = Vector((x, ly, z(0.50)))
+    T[f"lowerleg.{s}"] = Vector((x, ly, z(0.27)))
+    T[f"foot.{s}"] = Vector((x, ly, z(0.05)))
+    T[f"toes.{s}"] = Vector((x, ly - 0.07 * H, z(0.012)))
+POSED = dict(T)  # same joints in the model's own arm pose
+for s in ("l", "r"):
+    POSED.update(arm_targets(s, arm_dir[s])[0])
+
+DEFORM = ["hips", "spine", "chest", "head"] + [f"{b}.{s}" for s in ("l", "r") for b in ARM[:-1] + LEG]
+TAIL = {"hips": "spine", "spine": "chest", "chest": "head"}
+for s in ("l", "r"):
+    TAIL.update({f"upperarm.{s}": f"lowerarm.{s}", f"lowerarm.{s}": f"wrist.{s}", f"wrist.{s}": f"hand.{s}",
+                 f"upperleg.{s}": f"lowerleg.{s}", f"lowerleg.{s}": f"foot.{s}", f"foot.{s}": f"toes.{s}"})
+
+
+def tail_of(name, J):
+    if name in TAIL:
+        return J[TAIL[name]]
+    if name == "head":
+        return Vector((0, yc, zmax))
+    if name.startswith("hand."):
+        s = name[-1]
+        return J[name] + (J[name] - J[f"wrist.{s}"]).normalized() * 0.05 * H
+    if name.startswith("toes."):
+        return J[name] + Vector((0, -0.05 * H, 0))
+    raise KeyError(name)
+
+
+# ---------- 3. helper armature in the model's pose, automatic weights
+wa = bpy.data.armatures.new("W")
+W = bpy.data.objects.new("W", wa)
+bpy.context.scene.collection.objects.link(W)
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = W
+W.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+for n in DEFORM:
+    eb = wa.edit_bones.new(n)
+    eb.head, eb.tail = POSED[n], tail_of(n, POSED)
+for n in DEFORM:
+    p = KPAR[n]
+    while p and p not in DEFORM:
+        p = KPAR[p]
+    if p:
+        wa.edit_bones[n].parent = wa.edit_bones[p]
+bpy.ops.object.mode_set(mode="OBJECT")
+
+bpy.ops.object.select_all(action="DESELECT")
+M.select_set(True)
+W.select_set(True)
+bpy.context.view_layer.objects.active = W
+res = bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+log(f"automatic weights: {res}")
+
+# vertices heat weighting left empty -> envelope-style weights from the two nearest bone segments
+vg = {g.index: g.name for g in M.vertex_groups}
+segs = {n: (POSED[n], tail_of(n, POSED)) for n in DEFORM}
+
+
+def seg_dist(p, a, b):
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+    return (a + ab * t - p).length
+
+
+empty = [v.index for v in M.data.vertices if sum(g.weight for g in v.groups) < 1e-4]
+per_bone_empty = {}
+for i in empty:
+    p = M.data.vertices[i].co
+    d = sorted((seg_dist(p, a, b), n) for n, (a, b) in segs.items())[:2]
+    w0, w1 = 1 / (d[0][0] + 1e-4) ** 2, 1 / (d[1][0] + 1e-4) ** 2
+    for (dist, n), w in ((d[0], w0), (d[1], w1)):
+        g = M.vertex_groups.get(n) or M.vertex_groups.new(name=n)
+        g.add([i], w / (w0 + w1), "REPLACE")
+        per_bone_empty[n] = per_bone_empty.get(n, 0) + 1
+rep["weights"] = {"vertices": len(M.data.vertices), "heat_missed_vertices": len(empty),
+                  "envelope_fallback_by_bone": per_bone_empty}
+if empty:
+    log(f"heat weighting missed {len(empty)} of {len(M.data.vertices)} vertices; envelope weights used there: {per_bone_empty}")
+else:
+    log("heat weighting covered every vertex")
+bones_with_weight = sorted({vg_name for v in M.data.vertices for g in v.groups for vg_name in [M.vertex_groups[g.group].name] if g.weight > 0.01})
+rep["weights"]["bones_with_weight"] = bones_with_weight
+missing = [n for n in DEFORM if n not in bones_with_weight]
+if missing:
+    log(f"deform bones with no weight at all: {missing}")
+
+# ---------- 3b. cloth: robe/cloak vertices that heat weighting gave to the legs or arms go to hips/spine/chest
+for n in DEFORM:
+    if M.vertex_groups.get(n) is None:
+        M.vertex_groups.new(name=n)
+col = {n: i for i, n in enumerate(DEFORM)}
+nV = len(M.data.vertices)
+Wt = np.zeros((nV, len(DEFORM)))
+for v in M.data.vertices:
+    for g in v.groups:
+        nm = M.vertex_groups[g.group].name
+        if nm in col:
+            Wt[v.index, col[nm]] = g.weight
+Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-9)
+P = np.array([v.co[:] for v in M.data.vertices])
+Zf = (P[:, 2] - zmin) / H
+
+
+def segd(a, b):
+    a, b = np.array(a[:]), np.array(b[:])
+    ab = b - a
+    t = np.clip(((P - a) @ ab) / max(ab @ ab, 1e-9), 0, 1)
+    return np.linalg.norm(a + t[:, None] * ab - P, axis=1)
+
+
+D = {n: segd(*segs[n]) for n in DEFORM}
+legb = {s: [f"upperleg.{s}", f"lowerleg.{s}", f"foot.{s}"] for s in ("l", "r")}
+d_leg_s = {s: np.min([D[n] for n in legb[s]], axis=0) for s in ("l", "r")}
+d_leg = np.minimum(d_leg_s["l"], d_leg_s["r"])
+near_l = d_leg_s["l"] <= d_leg_s["r"]
+d_foot = np.minimum(D["foot.l"], D["foot.r"])
+armb = [f"{b}.{s}" for s in ("l", "r") for b in ("upperarm", "lowerarm", "wrist", "hand")]
+d_arm = np.min([D[n] for n in armb], axis=0)
+armw = sum(Wt[:, col[n]] for n in armb)
+handw = sum(Wt[:, col[f"{b}.{s}"]] for s in ("l", "r") for b in ("wrist", "hand"))
+protect = handw > 0.5  # hands and whatever they hold
+if NO_WEAPON:  # nothing held: robe beside the hand is not the hand
+    d_hand = np.min([D[f"{b}.{s}"] for s in ("l", "r") for b in ("wrist", "hand")], axis=0)
+    protect &= d_hand < 0.06 * H
+hor = {s: np.hypot(P[:, 0] - lx[s], P[:, 1] - legy[s]) for s in ("l", "r")}
+outside_fp = (Zf < 0.35) & (hor["l"] > 1.5 * foot_r["l"]) & (hor["r"] > 1.5 * foot_r["r"])
+
+# arm thickness per side (bulky figures have arms far thicker than 0.06H): cloak = further than 0.06H or 1.4x the
+# arm's own typical surface distance, whichever is larger
+arm_thr = np.full(nV, 0.06 * H)
+for s_ in ("l", "r"):
+    side_b = [f"{b}.{s_}" for b in ("upperarm", "lowerarm", "wrist", "hand")]
+    sw = sum(Wt[:, col[n]] for n in side_b)
+    ds = np.min([D[n] for n in side_b], axis=0)
+    core_d = ds[sw > 0.9]
+    thick = float(np.percentile(core_d, 50)) if len(core_d) > 20 else 0.04 * H
+    arm_thr[sw > 0] = max(0.06 * H, 1.4 * thick)
+    rep.setdefault("arm_thickness", {})[s_] = round(thick / H, 4)
+log(f"arm surface distance (median, of H): {rep['arm_thickness']}; cloak threshold "
+    f"{max(0.06, 1.4 * rep['arm_thickness']['l']):.3f}H / {max(0.06, 1.4 * rep['arm_thickness']['r']):.3f}H")
+arm_cloth = (armw > 0.3) & (d_arm > arm_thr) & ~protect
+leg_cloth = ((Zf < 0.55) & ((d_leg > 0.07 * H) | outside_fp) & ~protect & ~arm_cloth
+             & ~((armw > 0.5) & (d_arm < arm_thr)) & (d_foot > 0.04 * H))
+
+up = np.clip((Zf - 0.60) / 0.10, 0, 1)  # arm cloak: chest above 0.7H, spine 0.6H, hips below 0.5H
+low = np.clip((0.60 - Zf) / 0.10, 0, 1)
+Wt[arm_cloth] = 0
+Wt[arm_cloth, col["chest"]] = up[arm_cloth]
+Wt[arm_cloth, col["spine"]] = (1 - up - low)[arm_cloth]
+Wt[arm_cloth, col["hips"]] = low[arm_cloth]
+
+sp = 0.5 * np.clip((Zf - 0.45) / 0.10, 0, 1)  # robe: hips, with spine near the waist
+wl = 0.5 * np.clip(1 - (d_leg - 0.05 * H) / (0.05 * H), 0, 1)  # upper leg only within ~0.05H of the leg surface
+Wt[leg_cloth] = 0
+Wt[leg_cloth, col["hips"]] = ((1 - sp) * (1 - wl))[leg_cloth]
+Wt[leg_cloth, col["spine"]] = (sp * (1 - wl))[leg_cloth]
+for s, m in (("l", near_l), ("r", ~near_l)):
+    Wt[leg_cloth & m, col[f"upperleg.{s}"]] = wl[leg_cloth & m]
+
+# smooth the changed region plus one ring around it, 3 passes
+E = np.array([e.vertices[:] for e in M.data.edges])
+region = arm_cloth | leg_cloth
+ring = region.copy()
+ring[E[region[E[:, 0]], 1]] = True
+ring[E[region[E[:, 1]], 0]] = True
+deg = np.bincount(E.ravel(), minlength=nV).astype(float)
+for _ in range(3):
+    acc = np.zeros_like(Wt)
+    np.add.at(acc, E[:, 0], Wt[E[:, 1]])
+    np.add.at(acc, E[:, 1], Wt[E[:, 0]])
+    nb = acc / np.maximum(deg, 1)[:, None]
+    Wt[ring] = 0.5 * Wt[ring] + 0.5 * nb[ring]
+Wt[Wt < 0.01] = 0
+Wt /= np.maximum(Wt.sum(1, keepdims=True), 1e-9)
+for n, i in col.items():
+    g = M.vertex_groups[n]
+    g.remove(list(range(nV)))
+    nz = np.nonzero(Wt[:, i])[0]
+    for vi in nz:
+        g.add([int(vi)], float(Wt[vi, i]), "REPLACE")
+if os.environ.get("RIG_DEBUG"):
+    for zr in ((0.35, 0.45), (0.45, 0.55), (0.55, 0.65), (0.65, 0.75)):
+        m = (P[:, 0] < -0.15 * H) & (Zf >= zr[0]) & (Zf < zr[1])
+        tot = Wt[m].sum(0)
+        top = sorted(((round(float(tot[i] / max(m.sum(), 1)), 2), n) for n, i in col.items()), reverse=True)[:4]
+        log(f"DEBUG x<-0.15H z{zr}: {int(m.sum())} verts, robe {int((m & leg_cloth).sum())}, cloak {int((m & arm_cloth).sum())}, top {top}")
+    log(f"DEBUG posed lowerarm.r {POSED['lowerarm.r'][:]}, hand.r {POSED['hand.r'][:]}")
+rep["weights"]["cloth"] = {"leg_cloth_vertices": int(leg_cloth.sum()), "arm_cloth_vertices": int(arm_cloth.sum()),
+                           "protected_hand_vertices": int(protect.sum()), "smoothed_vertices": int(ring.sum())}
+log(f"cloth reweighting: {int(leg_cloth.sum())} robe vertices from the legs to hips/spine, "
+    f"{int(arm_cloth.sum())} cloak vertices from the arms to chest/spine, {int(protect.sum())} hand/weapon vertices kept, "
+    f"{int(ring.sum())} smoothed")
+
+# ---------- 4. pose the helper's arms into the T-pose and bake that into the mesh
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = W
+W.select_set(True)
+bpy.ops.object.mode_set(mode="POSE")
+for s in ("l", "r"):
+    pb = W.pose.bones[f"upperarm.{s}"]
+    q = arm_dir[s].rotation_difference(Vector((1 if s == "l" else -1, 0, 0))).to_matrix().to_4x4()
+    piv = POSED[f"upperarm.{s}"]
+    pb.matrix = Matrix.Translation(piv) @ q @ Matrix.Translation(-piv) @ pb.matrix
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.view_layer.update()
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = M
+M.select_set(True)
+mod = next(m for m in M.modifiers if m.type == "ARMATURE")
+bpy.ops.object.modifier_apply(modifier=mod.name)
+mw = M.matrix_world.copy()
+M.parent = None
+M.matrix_world = mw
+bpy.data.objects.remove(W, do_unlink=True)
+log("mesh baked into KayKit's T-pose (arms raised from the model's pose)")
+
+# ---------- 5. move KayKit's bones onto the fitted T-pose joints (translation only)
+DEF_SET = set(DEFORM) | {"root", "handslot.l", "handslot.r"}
+gscale = H / (K["head"].z + 0.25)  # rough KayKit-to-model scale for the IK/control bones
+
+
+def target_for(name):
+    if name in T:
+        return T[name]
+    # IK / control bones: keep their offset from the nearest deform joint, scaled
+    anchor = min((n for n in T), key=lambda n: (K[n] - K[name]).length)
+    s = arm_scale.get(name[-1], gscale) if "arm" in anchor or "hand" in anchor or "wrist" in anchor else gscale
+    return T[anchor] + (K[name] - K[anchor]) * s
+
+
+bpy.ops.object.select_all(action="DESELECT")
+bpy.context.view_layer.objects.active = R
+R.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+eb = R.data.edit_bones
+rolls_before = {b.name: (b.matrix.to_3x3().copy()) for b in eb}
+for b in eb:
+    b.use_connect = False
+moves = {b.name: target_for(b.name) - b.head for b in eb}
+for b in eb:
+    b.translate(moves[b.name])
+rot_err = max(max(abs(x) for row in (rolls_before[b.name] - b.matrix.to_3x3()) for x in row) for b in eb)
+bpy.ops.object.mode_set(mode="OBJECT")
+log(f"KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: {rot_err:.2e}")
+
+# bind
+bpy.ops.object.select_all(action="DESELECT")
+M.parent = R
+mod = M.modifiers.new("Armature", "ARMATURE")
+mod.object = R
+for g in list(M.vertex_groups):
+    if g.name not in R.data.bones:
+        M.vertex_groups.remove(g)
+
+# ---------- export
+bpy.ops.object.select_all(action="DESELECT")
+R.select_set(True)
+M.select_set(True)
+bpy.context.view_layer.objects.active = R
+os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_yup=True,
+                          export_animations=False, export_skins=True, export_apply=False)
+
+
+# ---------- check: exported bone rotations equal KayKit's
+def glb_json(p):
+    with open(p, "rb") as f:
+        f.read(12)
+        n, _ = struct.unpack("<I4s", f.read(8))
+        return json.loads(f.read(n))
+
+
+def joints(p):
+    g = glb_json(p)
+    skin = g["skins"][0]
+    out = {}
+    for j in skin["joints"]:
+        nd = g["nodes"][j]
+        out[nd["name"]] = (nd.get("rotation", [0, 0, 0, 1]), nd.get("translation", [0, 0, 0]))
+    return out, g
+
+
+kj, _ = joints(KNIGHT)
+oj, og = joints(OUT)
+qdiff = 0.0
+for n, (q, _) in oj.items():
+    if n in kj:
+        a, b = np.array(q), np.array(kj[n][0])
+        qdiff = max(qdiff, float(min(np.abs(a - b).max(), np.abs(a + b).max())))
+rep["export"] = {"joints": len(oj), "joint_names_match_kaykit": sorted(oj) == sorted(kj),
+                 "max_local_rotation_difference_vs_kaykit": round(qdiff, 6),
+                 "animations": len(og.get("animations", [])), "faces": len(M.data.polygons)}
+log(f"exported {OUT}: {len(oj)} joints (names match KayKit: {sorted(oj) == sorted(kj)}), "
+    f"largest local-rotation difference from KayKit {qdiff:.2e}")
+json.dump(rep, open(REPORT, "w"), indent=1)

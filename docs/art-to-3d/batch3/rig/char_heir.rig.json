@@ -1,0 +1,93 @@
+{
+ "model": "out/batch3/cel/char_heir_apose_s1_cel.glb",
+ "out": "out/batch3/rig/char_heir.glb",
+ "kaykit": "kaykit\\addons\\kaykit_character_pack_adventures\\Characters\\gltf\\Knight.glb",
+ "mirrored": false,
+ "no_weapon": true,
+ "log": [
+  "merged UV-seam vertices: 23964 -> 4012",
+  "model: 8000 faces, 4012 verts, height 1.800 m, feet at z=0.000",
+  "legs at x +0.090H / -0.062H, shin footprint radius 0.080H / 0.080H",
+  "shoulders at x +-0.205H / 0.112H",
+  "arm depth y -0.118 / -0.096 m (torso +0.019 m)",
+  "arm l: shoulder half-width 0.273H, outline slope -0.354, arm 19 deg from vertical",
+  "arm r: shoulder half-width 0.150H, outline slope -0.605, arm 31 deg from vertical",
+  "symmetric arms from the narrower side (r): shoulder 0.112H, arm 31 deg from vertical",
+  "automatic weights: {'FINISHED'}",
+  "heat weighting covered every vertex",
+  "arm surface distance (median, of H): {'l': np.float64(0.0828), 'r': np.float64(0.05)}; cloak threshold 0.116H / 0.070H",
+  "cloth reweighting: 1008 robe vertices from the legs to hips/spine, 907 cloak vertices from the arms to chest/spine, 0 hand/weapon vertices kept, 2395 smoothed",
+  "mesh baked into KayKit's T-pose (arms raised from the model's pose)",
+  "KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 2.38e-07",
+  "exported out/batch3/rig/char_heir.glb: 41 joints (names match KayKit: True), largest local-rotation difference from KayKit 1.09e-05"
+ ],
+ "bones": 41,
+ "fit": {
+  "H": 1.8,
+  "torso_y": 0.0185,
+  "leg_x": {
+   "l": 0.162,
+   "r": -0.1119
+  },
+  "shoulder_half_width": {
+   "l": 0.4921,
+   "r": 0.2692
+  },
+  "arm_dir": {
+   "l": [
+    0.518,
+    0.0,
+    -0.856
+   ],
+   "r": [
+    -0.518,
+    0.0,
+    -0.856
+   ]
+  }
+ },
+ "weights": {
+  "vertices": 4012,
+  "heat_missed_vertices": 0,
+  "envelope_fallback_by_bone": {},
+  "bones_with_weight": [
+   "chest",
+   "foot.l",
+   "foot.r",
+   "hand.l",
+   "hand.r",
+   "head",
+   "hips",
+   "lowerarm.l",
+   "lowerarm.r",
+   "lowerleg.l",
+   "lowerleg.r",
+   "spine",
+   "toes.l",
+   "toes.r",
+   "upperarm.l",
+   "upperarm.r",
+   "upperleg.l",
+   "upperleg.r",
+   "wrist.l",
+   "wrist.r"
+  ],
+  "cloth": {
+   "leg_cloth_vertices": 1008,
+   "arm_cloth_vertices": 907,
+   "protected_hand_vertices": 0,
+   "smoothed_vertices": 2395
+  }
+ },
+ "arm_thickness": {
+  "l": 0.0828,
+  "r": 0.05
+ },
+ "export": {
+  "joints": 41,
+  "joint_names_match_kaykit": true,
+  "max_local_rotation_difference_vs_kaykit": 1.1e-05,
+  "animations": 0,
+  "faces": 8000
+ }
+}
