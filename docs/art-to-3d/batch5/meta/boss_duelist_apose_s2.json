@@ -1,0 +1,94 @@
+{
+ "id": "boss_duelist_apose_s2",
+ "base_id": "boss_duelist_apose",
+ "category": "character",
+ "priority": null,
+ "source_picture": "inputs5/boss_duelist_apose.jpg",
+ "original_art": "midjourney:eaf7f244-363c-4086-b9e8-f55343ca5547/0_3",
+ "source": "midjourney:eaf7f244-363c-4086-b9e8-f55343ca5547/0_3",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-08T03:35:03",
+ "seed": 2,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 318372,
+  "raw": 12050,
+  "hi": 29854,
+  "web": 5848
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 1,
+  "loose_bits": 0,
+  "open_edge_fraction": 0.0,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\hi\\boss_duelist_apose_s2.glb",
+   "objects": 1,
+   "faces_in": 29860,
+   "pieces": 2,
+   "large_pieces": 1,
+   "loose_bits_removed": 1,
+   "loose_faces_removed": 6,
+   "non_manifold_edges": 2,
+   "non_manifold_fraction": 0.0,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 29854,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.362,
+    0.708
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\web\\boss_duelist_apose_s2.glb",
+   "objects": 1,
+   "faces_in": 5848,
+   "pieces": 1,
+   "large_pieces": 1,
+   "loose_bits_removed": 0,
+   "loose_faces_removed": 0,
+   "non_manifold_edges": 10,
+   "non_manifold_fraction": 0.0011,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 5848,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.364,
+    0.708
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 280.7
+}

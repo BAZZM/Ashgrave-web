@@ -1,0 +1,14 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\cel\\boss_duelist_apose_s1_cel_longribbons.glb",
+ "ground": false,
+ "box": {
+  "abs_x_gt": 0.28,
+  "z_between": [
+   0.0,
+   0.4
+  ]
+ },
+ "vertices_in": 23961,
+ "deleted": 1348,
+ "tris_out": 7518
+}

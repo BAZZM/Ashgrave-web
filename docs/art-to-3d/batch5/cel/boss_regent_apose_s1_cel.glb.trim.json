@@ -1,0 +1,14 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\cel\\boss_regent_apose_s1_cel_untrimmed.glb",
+ "ground": true,
+ "box": {
+  "abs_x_gt": 0.0,
+  "z_between": [
+   -1.0,
+   0.005
+  ]
+ },
+ "vertices_in": 23960,
+ "deleted": 0,
+ "tris_out": 8000
+}

@@ -1,0 +1,33 @@
+{
+ "in": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\hi\\boss_cinder_warden_apose_s1.glb",
+ "tris_in": 38227,
+ "tris_out": 8000,
+ "colours_rgb": [
+  [
+   11,
+   12,
+   14
+  ],
+  [
+   25,
+   28,
+   33
+  ],
+  [
+   105,
+   105,
+   109
+  ],
+  [
+   165,
+   165,
+   165
+  ],
+  [
+   55,
+   56,
+   63
+  ]
+ ],
+ "texture": "512 px PNG, 5 colours, 5 px mode filter"
+}

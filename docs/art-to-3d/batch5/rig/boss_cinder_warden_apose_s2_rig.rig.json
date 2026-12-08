@@ -1,0 +1,111 @@
+{
+ "model": "out/batch5/cel/boss_cinder_warden_apose_s2_cel.glb",
+ "out": "out/batch5/rig/boss_cinder_warden_apose_s2_rig.glb",
+ "kaykit": "kaykit\\addons\\kaykit_character_pack_adventures\\Characters\\gltf\\Knight.glb",
+ "mirrored": false,
+ "no_weapon": true,
+ "arm_centreline": true,
+ "calm_cloth": true,
+ "arm_cone_sides": "",
+ "log": [
+  "merged UV-seam vertices: 22943 -> 3708",
+  "model: 7659 faces, 3708 verts, height 1.790 m, feet at z=0.010",
+  "legs at x +0.090H / -0.090H, shin footprint radius 0.080H / 0.080H",
+  "shoulders at x +-0.205H / 0.135H",
+  "arm depth y -0.172 / -0.155 m (torso -0.264 m)",
+  "arm l: shoulder half-width 0.273H, outline slope -0.886, arm 42 deg from vertical",
+  "arm r: shoulder half-width 0.179H, outline slope -1.158, arm 49 deg from vertical",
+  "arm l (centreline): hand end at x +0.382H z 0.520H, arm length 0.312H, 35 deg from vertical, 222 arm-cluster vertices",
+  "arm r (centreline): hand end at x -0.369H z 0.456H, arm length 0.396H, 36 deg from vertical, 259 arm-cluster vertices",
+  "automatic weights: {'FINISHED'}",
+  "heat weighting covered every vertex",
+  "arm surface distance (median, of H): {'l': np.float64(0.0706), 'r': np.float64(0.0555)}; cloak threshold 0.099H / 0.078H",
+  "polish 1: 278 arm-cluster vertices on their own chain, 182 mantle vertices to chest/spine, 99 skirt vertices below 0.57H taken off the arms",
+  "calm cloth: 1699 below-waist cloth vertices with leg weight capped (30%, upper leg only), 254 cloak vertices behind the trunk on hips/spine/chest only",
+  "cloth reweighting: 792 robe vertices from the legs to hips/spine, 1001 cloak vertices from the arms to chest/spine, 126 hand/weapon vertices kept, 2281 smoothed",
+  "mesh baked into KayKit's T-pose (arms raised from the model's pose)",
+  "KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 3.58e-07",
+  "exported out/batch5/rig/boss_cinder_warden_apose_s2_rig.glb: 41 joints (names match KayKit: True), largest local-rotation difference from KayKit 1.09e-05"
+ ],
+ "bones": 41,
+ "fit": {
+  "H": 1.7904,
+  "torso_y": -0.2637,
+  "leg_x": {
+   "l": 0.1611,
+   "r": -0.1611
+  },
+  "shoulder_half_width": {
+   "l": 0.4884,
+   "r": 0.3213
+  },
+  "arm_dir": {
+   "l": [
+    0.569,
+    -0.099,
+    -0.816
+   ],
+   "r": [
+    -0.593,
+    -0.01,
+    -0.805
+   ]
+  }
+ },
+ "weights": {
+  "vertices": 3708,
+  "heat_missed_vertices": 0,
+  "envelope_fallback_by_bone": {},
+  "bones_with_weight": [
+   "chest",
+   "foot.l",
+   "foot.r",
+   "hand.l",
+   "hand.r",
+   "head",
+   "hips",
+   "lowerarm.l",
+   "lowerarm.r",
+   "lowerleg.l",
+   "lowerleg.r",
+   "spine",
+   "toes.l",
+   "toes.r",
+   "upperarm.l",
+   "upperarm.r",
+   "upperleg.l",
+   "upperleg.r",
+   "wrist.l",
+   "wrist.r"
+  ],
+  "belt_prop_vertices": 0,
+  "polish1": {
+   "arm_cluster_vertices": 278,
+   "mantle_vertices": 182,
+   "skirt_vertices_off_arms": 99,
+   "waist_fraction": 0.57
+  },
+  "calm_cloth": {
+   "below_waist_cloth_vertices": 1699,
+   "behind_trunk_vertices": 254,
+   "leg_cap": "1.0 at the leg surface -> 0.3 at +0.02H -> 0 at +0.10H, upper leg only"
+  },
+  "cloth": {
+   "leg_cloth_vertices": 792,
+   "arm_cloth_vertices": 1001,
+   "protected_hand_vertices": 126,
+   "smoothed_vertices": 2281
+  }
+ },
+ "arm_thickness": {
+  "l": 0.0706,
+  "r": 0.0555
+ },
+ "export": {
+  "joints": 41,
+  "joint_names_match_kaykit": true,
+  "max_local_rotation_difference_vs_kaykit": 1.1e-05,
+  "animations": 0,
+  "faces": 7659
+ }
+}

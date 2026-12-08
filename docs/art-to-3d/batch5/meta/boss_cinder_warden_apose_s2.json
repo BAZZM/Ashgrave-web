@@ -1,0 +1,94 @@
+{
+ "id": "boss_cinder_warden_apose_s2",
+ "base_id": "boss_cinder_warden_apose",
+ "category": "character",
+ "priority": null,
+ "source_picture": "inputs5/boss_cinder_warden_apose.jpg",
+ "original_art": "midjourney:e517e81c-302c-4fd7-8239-4f0f6cbef01a/0_0",
+ "source": "midjourney:e517e81c-302c-4fd7-8239-4f0f6cbef01a/0_0",
+ "provider": "trellis-local (TRELLIS, MIT)",
+ "credits": 0,
+ "licence": "MIT model; output owned by the owner",
+ "date": "2026-12-08T03:24:51",
+ "seed": 2,
+ "settings": {
+  "precision": "fp16",
+  "ss_steps": 12,
+  "ss_cfg": 7.5,
+  "slat_steps": 12,
+  "slat_cfg": 3.0
+ },
+ "triangles": {
+  "trellis_mesh_before_simplify": 849812,
+  "raw": 41569,
+  "hi": 37960,
+  "web": 7284
+ },
+ "qc": "pass",
+ "qc_notes": [],
+ "qc_stats": {
+  "pieces": 20,
+  "loose_bits": 19,
+  "open_edge_fraction": 0.0005,
+  "uvs": true,
+  "texture": [
+   2048,
+   2048
+  ]
+ },
+ "blender_qc": {
+  "hi": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\hi\\boss_cinder_warden_apose_s2.glb",
+   "objects": 1,
+   "faces_in": 37974,
+   "pieces": 4,
+   "large_pieces": 1,
+   "loose_bits_removed": 3,
+   "loose_faces_removed": 14,
+   "non_manifold_edges": 62,
+   "non_manifold_fraction": 0.0011,
+   "uvs": true,
+   "texture": [
+    2048,
+    2048
+   ],
+   "faces_out": 37960,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.49,
+    1.424
+   ],
+   "qc": "pass",
+   "reasons": []
+  },
+  "web": {
+   "input": "C:\\Users\\basim\\dev\\trellis\\out\\batch5\\web\\boss_cinder_warden_apose_s2.glb",
+   "objects": 1,
+   "faces_in": 7325,
+   "pieces": 13,
+   "large_pieces": 2,
+   "loose_bits_removed": 11,
+   "loose_faces_removed": 41,
+   "non_manifold_edges": 142,
+   "non_manifold_fraction": 0.013,
+   "uvs": true,
+   "texture": [
+    512,
+    512
+   ],
+   "faces_out": 7284,
+   "height_m": 1.8,
+   "min_height": 0.0,
+   "footprint_m": [
+    1.493,
+    1.422
+   ],
+   "qc": "pass",
+   "reasons": []
+  }
+ },
+ "scale_note": "figures 1.8 m tall",
+ "orientation": "Y up, feet on y=0, front faces +Z (check preview/ID.png: left=front, right=back)",
+ "seconds": 322.0
+}
