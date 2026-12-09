@@ -587,3 +587,19 @@ except the pictures: the windows there stay as they were, so both sides play the
 - **Gestures.** Swipe strikes and parries; a still tap dodges to that side of the screen; a still press held 0.2 s
   blocks until it lifts. Surge, flask, spell, ranged and pause stay buttons. The pause menu's CONTROLS switch
   (saved as `buttons`) brings back the dodge and block buttons. Keys are unchanged.
+- **Deflecting shots** (7 Dec, after PR 21). An archer's arrow (its thrust) and a caster's bolt (its heavy blow)
+  are `Duel.shot()`: the foe aims (`aim`) or raises its hand (`cast`, 1) during the windup and shoots or casts on
+  the strike. A swipe up inside the window deflects it (half its damage back; a caster's bolt 1.5x, as before); a
+  perfect one sends it back at `Tune.READ.deflect_mult` (2.5x) with the red panel, and no riposte arrow. Dodging
+  still works. The arrow over the foe points up and says DEFLECT. Checked by `duel-deflect` (perfect bot, poacher).
+- **Blade lock** (7 Dec, after PR 21). An elite's or a guardian's heavy blow, parried, binds the blades instead of
+  the usual stagger (`Tune.READ.lock_*`, foe OPEN with reason "lock"). A bar over the blades holds the balance:
+  0.5 to start (0.65 after a perfect parry). Every drag (any swipe; a held finger dragged keeps firing them) pushes
+  +0.09; the foe pushes back 0.45 a game second, times its speed. At 1, or ahead when 3 s run out, the foe is
+  OVERPOWERED: 40 posture and 1.6 s open (broken). At 0, or behind at the end, the player is DRIVEN BACK and takes
+  0.6x the blow. Holding still doesn't block while locked. Checked by `duel-lock` (`--heavy` makes the foe swing
+  only heavy overheads). Not in player-vs-player.
+- **Jamsheed's slam.** An attack with flag `s` (foes.json; `AttackDef.slam`) is a leap: the foe plays the leap clip, a
+  red circle (Tune.READ `slam_radius`) marks where it lands and the tell reads "SLAM: DODGE". It cannot be parried or
+  blocked; landing in the circle hits for `slam_impact` times the damage. A dodge leaves the foe winded for
+  `slam_open` s. Jamsheed has one slam combo, two when enraged. Test aid: `--slam` (duel-slam scenario).

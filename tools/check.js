@@ -9,7 +9,7 @@
 //
 // Environment: PIN_UPDATE=1 rewrites tools/pins/*.json from this build (the `pin-` scenarios), BUDGET_PRINT=1 prints the
 // `budget` scenario's readings in the shape of its limits table, BUDGET_ONLY=download skips its browser part,
-// AG_LOOK=classic runs every client in the look before Build 22 (?look=classic; the default is Cinderlight) and AG_RIG=0
+// AG_LOOK=classic runs every client in the look before Build 22 (?look=classic; the default is the cel look since Build 26, AG_LOOK=a plain Cinderlight) and AG_RIG=0
 // draws Cinderlight on the old primitive figures (?rig=0), for measuring one against the other,
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
@@ -525,6 +525,21 @@ scenario('duel-loss', 'an idle bot loses a standalone duel', (ctx) => solo(ctx, 
 scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
+}));
+
+scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
+  args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
+  verify: expectResult(/^RESULT win .* perfect=[1-9]\d* .* hits_taken=0 /),
+}));
+
+scenario('duel-lock', 'a guardian\'s heavy blow, parried, binds the blades; the bot drags and overpowers it, and wins', (ctx) => solo(ctx, {
+  args: ['--autoplay=x', '--kind=guardian', '--floor=3', '--skills=20', '--heavy'], finish: /^RESULT /, seconds: 200,
+  verify: (lines) => (lines.some((l) => /^LOCK won/.test(l)) ? null : 'no LOCK won line') || expectResult(/^RESULT win Gravemaul /)(lines),
+}));
+
+scenario('duel-slam', 'a foe that only leaps and slams (red circle at the feet): the bot dodges every slam and wins', (ctx) => solo(ctx, {
+  args: ['--autoplay=x', '--wild=thrall', '--slam'], finish: /^RESULT /, seconds: 150,
+  verify: (lines) => (lines.some((l) => /^SLAM dodged/.test(l)) ? null : 'no SLAM dodged line') || expectResult(/^RESULT win .* hits_taken=0 /)(lines),
 }));
 
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
@@ -1085,7 +1100,9 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
       if (!rest.length) { ok = false; notes.push(`FAIL: ${level} ${what}: no PERFLOG lines`); await c.close(); continue; }
       const wrong = rest.filter((x) => x.q !== level || x.textures !== (level === 'full' ? 1 : 0) || x.models !== (level === 'full' ? 1 : 0) || (level === 'safe' && x.texheld !== 0));
       // Full on land holds the ground grain (2 maps) and the tree grain (lane G4a) at least; Safe holds nothing (checked above).
-      const heldLow = level === 'full' && what === 'land' ? rest.filter((x) => x.texheld < 3) : [];
+      // The ink-and-cel look (the default since Build 26) draws ground and trees flat, with no grain: only other looks hold them.
+      const celLook = ['', 'cel'].includes(process.env.AG_LOOK || '');
+      const heldLow = level === 'full' && what === 'land' && !celLook ? rest.filter((x) => x.texheld < 3) : [];
       const scene = rest.filter((x) => x.dirlights > 0);
       const want = 1.0; // safe keeps the full render scale and sky radiance (see docs/PERF_BUDGET.md); its levers are the cap and shadows
       const badScale = rest.filter((x) => Math.abs(x.scale3d - want) > 0.011);
@@ -1144,18 +1161,19 @@ const BUDGET = {
     {
       name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
       // stop: [malloc in use MB, Godot video MB, draw calls]
+      // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
       phases: {
-        'title': [61, 24, 190], 'land-village': [67, 27.5, 240], 'land-meadow': [67, 27.5, 170], 'land-forest': [66, 25.5, 150],
-        'land-marsh': [66, 26, 200], 'land-quarry': [66, 26, 210], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
-        'duel-solo': [74, 30, 360], 'tower': [61, 21, 220], 'duel-pack': [66, 25, 270],
+        'title': [61, 24, 290], 'land-village': [67, 27.5, 320], 'land-meadow': [67, 27.5, 210], 'land-forest': [66, 25.5, 160],
+        'land-marsh': [66, 26, 230], 'land-quarry': [66, 26, 240], 'land-ruins': [73, 30.5, 130], 'land-ashlands': [73, 29.5, 110],
+        'duel-solo': [74, 30, 360], 'tower': [61, 21, 260], 'duel-pack': [66, 25, 270],
       },
     },
     {
       name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
-        'title': [60, 17.5, 160], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 120],
+        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 130],
         'land-marsh': [64, 20, 170], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 140], 'duel-pack': [65, 19.5, 220],
+        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 155], 'duel-pack': [65, 19.5, 220],
       },
     },
   ],
@@ -1394,7 +1412,7 @@ scenario('pin-hud', 'the land and tower HUD (world_hud.gd) on a stand-in world: 
 });
 
 const PIN_SCENES = ['g3-hearthvale', 'g3-greywood', 'tower-hall'];
-scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (Cinderlight, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
+scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the default look (the cel look since Build 26, rigs): drawn surfaces by mesh and material match tools/pins/scene-*.json; objects and draw calls do not rise', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const g of PIN_SCENES) {

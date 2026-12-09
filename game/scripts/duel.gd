@@ -73,6 +73,8 @@ var parry_window := 0.3
 var perfect_parry := PERFECT_PARRY
 ## After a perfect parry: the letter of the counter swipe the ink arrow shows ("" when none).
 var riposte := ""
+## Blade lock: the balance (0 to 1) while the blades are bound, -1 when they are not (Tune.READ lock_*).
+var lock := -1.0
 var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
@@ -445,6 +447,55 @@ func show_panel(mid: Vector3) -> void:
 	panel.show_panel(mid)
 
 
+## A heavy blow parried: the blades bind. Drag to push (any swipe); the foe pushes back (duel_enemy.gd OPEN).
+func _lock_start(perfect: bool) -> void:
+	var r: Dictionary = Tune.READ
+	lock = float(r.lock_perfect if perfect else r.lock_start)
+	ai._open(float(r.lock_time), "lock")
+	riposte = ""
+	enemy.play(&"guard")
+	player.play(&"block")
+	hud.banner("BLADE LOCK", Color(1.0, 0.85, 0.6), 0.8)
+	sfx.layer("L3")
+	# A quarter of the way in, narrower: close enough to feel it, clear of a big foe's body.
+	var look := to_local(enemy.get_clash_point())
+	fx._cam_to(CAM_POS.lerp(look, 0.25), look, 0.25, 46.0)
+
+
+func _lock_push() -> void:
+	lock += float(Tune.READ.lock_push)
+	sfx.play("clang", -8.0, 0.04, 0.8 + 0.6 * lock)
+	fx._burst(player.get_clash_point().lerp(enemy.get_clash_point(), 0.6), 6)
+	_shake = maxf(_shake, 0.3)
+	fx._buzz(12)
+	if lock >= 1.0:
+		_lock_end(true)
+
+
+## Each game frame while locked (duel_enemy.gd): the foe pushes back.
+func lock_tick(delta: float) -> void:
+	lock -= float(Tune.READ.lock_drain) * e_speed * delta
+	if lock <= 0.0:
+		_lock_end(false)
+
+
+func _lock_end(won: bool) -> void:
+	lock = -1.0
+	if _bot != "":
+		print("LOCK %s" % ("won" if won else "lost"))
+	fx._cam_release()
+	if won:
+		hud.banner("OVERPOWERED", Color(1.0, 0.75, 0.3), 0.8)
+		sfx.layer("L4")
+		fx._burst2(enemy.get_clash_point(), 24)
+		if not posture.e_gain(float(Tune.READ.lock_posture)):
+			ai._open(float(Tune.READ.lock_open), "broken")
+	else:
+		hud.banner("DRIVEN BACK", Color(1.0, 0.35, 0.25), 0.8)
+		ai._to_idle(def.idle_gap / e_speed)
+		_hurt(cur_attack.damage * float(Tune.READ.lock_lose), cur_attack.dir)
+
+
 ## The parry window for this foe (Tune.READ): generous early, tighter with progress, stricter for bosses, a
 ## little wider on a touch screen. Player-vs-player keeps the plain window on both sides.
 func _tune_reading() -> void:
@@ -579,7 +630,9 @@ func input_swipe(v: Vector2) -> void:
 		EState.FINISHER:
 			_finish()
 		EState.OPEN:
-			if open_reason == "posture":
+			if open_reason == "lock":
+				_lock_push()
+			elif open_reason == "posture":
 				posture.execute(v, letter, anim_dir)
 			elif riposte != "" and letter == riposte:
 				riposte = ""
@@ -588,7 +641,7 @@ func input_swipe(v: Vector2) -> void:
 				riposte = ""
 				_slash_hit(v, letter, anim_dir)
 		EState.WINDUP:
-			if cur_attack.dir != AttackDef.Dir.THRUST and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
+			if (cur_attack.dir != AttackDef.Dir.THRUST or shot() != "") and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
 				_parry(-1 if letter == "L" else 1)
 			else:
 				_whiff(anim_dir)
@@ -605,7 +658,20 @@ func input_swipe(v: Vector2) -> void:
 					enemy.play(&"idle"))
 
 
+## "bow" when the blow winding up is an archer's arrow, "cast" when it is a caster's bolt (its heavy blow), else "".
+## A shot is deflected by a swipe up, at it; a perfect one sends it back (Tune.READ.deflect_mult).
+func shot() -> String:
+	if not pvp.is_empty() or cur_attack == null or not def.ranged:
+		return ""
+	var k := DuelEnemy._side_kind({"def": def})
+	if (k == "bow" and cur_attack.dir == AttackDef.Dir.THRUST) or (k == "cast" and cur_attack.heavy):
+		return k
+	return ""
+
+
 func _parry_matches(letter: String) -> bool:
+	if shot() != "":
+		return letter == "U"
 	match cur_attack.dir:
 		AttackDef.Dir.LEFT: return letter == "L"
 		AttackDef.Dir.RIGHT: return letter == "R"
@@ -646,10 +712,13 @@ func _parry(side: int) -> void:
 	mana = minf(mana + 10.0, 100.0)
 	if leech > 0.0:
 		p_hp = minf(p_hp + leech, player_max_hp)
-	if def.title == "caster" and cur_attack.heavy:
-		var back := cur_attack.damage * 1.5
-		hud.float_text("REFLECTED %d" % int(back), enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.8, 0.6, 1.0), true)
+	var shooter := shot()
+	if shooter != "":
+		# Deflected: the shot goes back at the foe, harder when perfect (a caster's bolt always did 1.5x).
+		var back := cur_attack.damage * (float(Tune.READ.deflect_mult) if perfect else (1.5 if shooter == "cast" else 0.5))
+		hud.float_text(("RETURNED %d" if perfect else "DEFLECTED %d") % int(back), enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.8, 0.6, 1.0) if shooter == "cast" else Color(1.0, 0.95, 0.8), true)
 		e_hp = maxf(e_hp - back, 1.0)
+		fx.shot_flies(player.get_clash_point(), enemy.get_clash_point(), shooter)
 	if perfect:
 		stats.perfect += 1
 		if element == "storm":
@@ -657,11 +726,13 @@ func _parry(side: int) -> void:
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
 			e_hp = maxf(e_hp - sd, 1.0)
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
-	if not posture.e_gain(gain):
+	if cur_attack.heavy and shooter == "" and def.kind in Tune.READ.lock_kinds and not tutorial and not posture.e_gain(gain * 0.5):
+		_lock_start(perfect)
+	elif not posture.e_gain(gain):
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)
 		ai._open(def.stagger_time + (0.5 if perfect else 0.0) + (0.35 if Run.perk("b2") else 0.0), "parry")
 		# The counter: the swipe back the other way (an overhead is answered from below).
-		if perfect:
+		if perfect and shooter == "":
 			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
 	if perfect and Run.perk("g3"):
 		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)

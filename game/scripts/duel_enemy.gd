@@ -121,7 +121,7 @@ func _tick_enemy(delta: float) -> void:
 			if d.tutorial and d.combo.size() == 1 and not d._tutorial_slowed and d.e_timer <= d.window() * 0.85:
 				d._tutorial_slowed = true
 				d.fx._slow(0.07, 4.0)
-			if not _rung and d.cur_attack.dir != AttackDef.Dir.THRUST and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
+			if not _rung and (d.cur_attack.dir != AttackDef.Dir.THRUST or d.shot() != "") and (_feinted or not d.cur_attack.feint) and d.e_timer <= d.window():
 				_rung = true
 				d.fx.window_open()
 			if d.e_timer <= 0.0:
@@ -139,6 +139,12 @@ func _tick_enemy(delta: float) -> void:
 					_open(d.def.winded_time / d.e_speed, "winded")
 		Duel.EState.OPEN:
 			d.e_timer -= delta
+			if d.open_reason == "lock":
+				if d.e_timer <= 0.0:
+					d._lock_end(d.lock >= 0.5)
+				else:
+					d.lock_tick(delta)
+				return
 			if d.e_timer <= 0.0:
 				if d.open_reason == "posture":
 					d.posture.execution_missed()
@@ -173,6 +179,7 @@ func _to_idle(gap: float) -> void:
 	d.e_timer = gap
 	d.open_reason = ""
 	d.riposte = ""
+	d.lock = -1.0
 	if d.tutorial_hint == "strike" or d.tutorial_hint == "execute":
 		d.tutorial_hint = ""
 	d.enemy.play(&"idle")
@@ -187,9 +194,27 @@ func _begin_attack() -> void:
 	_rung = false
 	d._feint_hold = 0.0
 	d._tutorial_slowed = false
-	d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
+	if d.cur_attack.slam:
+		d.enemy.play(&"leap", 0, d.e_timer)
+		_slam_fx().slam_warning(d, _slam_at(), float(Tune.READ.slam_radius), d.e_timer)
+	else:
+		match d.shot():
+			"bow": d.enemy.play(&"aim", 0, d.e_timer)
+			"cast": d.enemy.play(&"cast", 1, d.e_timer)
+			_: d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
 	d.enemy.set_tell(d.tell_color(), d.e_timer * 0.6)
 	d.sfx.play("tell", -14.0, 0.02)
+
+
+## jamsheed_fx.gd (the slam's circle and landing), loaded at the first slam: most fights have none.
+func _slam_fx() -> GDScript:
+	return load("res://scripts/jamsheed_fx.gd")
+
+
+## Where the slam lands: on the player, drawn a little toward the foe so the circle shows in front of the camera.
+func _slam_at() -> Vector3:
+	var p := d.player.global_position
+	return p.lerp(Vector3(d.enemy.global_position.x, p.y, d.enemy.global_position.z), 0.3)
 
 
 func _open(duration: float, reason: String) -> void:
@@ -200,6 +225,8 @@ func _open(duration: float, reason: String) -> void:
 	d.e_timer = duration
 	d.open_reason = reason
 	d.riposte = ""
+	if reason != "lock":
+		d.lock = -1.0
 	d.slash_seq.clear()
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	d.enemy.play(&"broken" if reason in ["broken", "posture"] else &"stagger")
@@ -219,7 +246,17 @@ func _dodge_avoids(dir: int) -> bool:
 
 func _resolve_strike() -> void:
 	var a := d.cur_attack
-	d.enemy.play(&"strike", a.dir, 0.1)
+	var shooter := d.shot()
+	if a.slam:
+		_slam_fx().slam_impact(d, _slam_at(), float(Tune.READ.slam_impact))
+		d.sfx.play("slam", 0.0, 0.05)
+		d._shake = maxf(d._shake, 1.1)
+		d.fx._buzz(70)
+	elif shooter == "":
+		d.enemy.play(&"strike", a.dir, 0.1)
+	else:
+		d.enemy.play(&"shoot" if shooter == "bow" else &"cast", 0, 0.05)
+		d.fx.shot_flies(d.enemy.get_clash_point(), d.player.get_clash_point(), shooter)
 	d.e_state = Duel.EState.RECOVER
 	d.e_timer = 0.35 / d.e_speed
 	if d._tutorial_slowed:
@@ -238,6 +275,11 @@ func _resolve_strike() -> void:
 				var rd := d.slash_damage * 2.0
 				d.hud.float_text("RIPOSTE %d" % int(rd), d.enemy.get_clash_point(), Color(0.4, 0.9, 0.8), true)
 				d.e_hp = maxf(d.e_hp - rd, 1.0)
+		if a.slam:
+			d.hud.banner("SLAM DODGED", Color(1.0, 0.85, 0.6), 0.6)
+			if d._bot != "":
+				print("SLAM dodged")
+			_open(float(Tune.READ.slam_open) / d.e_speed, "winded")
 		return
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1

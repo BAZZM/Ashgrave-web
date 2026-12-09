@@ -14,6 +14,9 @@ enum Dir {LEFT, RIGHT, OVER, THRUST}
 
 @export var feint := false
 
+## A leap and a ground slam (flag "s"): a red circle at the player's feet while it winds up; dodge it.
+@export var slam := false
+
 
 static func make(d: Dir, windup_s: float, dmg: float, flags := "") -> AttackDef:
 	var a := AttackDef.new()
@@ -22,4 +25,5 @@ static func make(d: Dir, windup_s: float, dmg: float, flags := "") -> AttackDef:
 	a.damage = dmg
 	a.heavy = flags.contains("h")
 	a.feint = flags.contains("f")
+	a.slam = flags.contains("s")
 	return a
