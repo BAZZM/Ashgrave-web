@@ -22,6 +22,11 @@ const WEAPONS := {"char_heir": "pyre_greatsword", "char_jamsheed": "warden_bell_
 const HANDS := ["hand.r", "hand.l", "handslot.r", "handslot.l"]
 
 static var _flag := -1
+## `?figures=slim`: the game's own figures on a slim, adult-proportioned body (models/base_slim.glb, a CC0 mannequin on
+## KayKit's skeleton) with their gear re-hung on it and the clips refitted to it (models/anims_slim.glb).
+static var _slim := false
+const SLIM := {"hero": "base_slim"}
+const SLIM_BODY := Color(0.11, 0.105, 0.1)
 static var _waiting := {}  # file -> callables waiting for it
 static var _bytes := {}  # id -> PackedByteArray (empty: missing)
 static var _lib_mj: AnimationLibrary  # models/anims_mj.glb as the game's clip library, once read (null: not there)
@@ -29,6 +34,13 @@ static var _lib_tried := false
 ## anims_mj.glb's walk and run cover less ground per cycle than KayKit's (its anims_mj.json, planted-foot speeds).
 const MJ_WALK_NATURAL := 0.54
 const MJ_RUN_NATURAL := 1.9
+## anims_slim.glb's loops in the slim body's metres (its anims_slim.json): planted-foot speeds.
+const SLIM_WALK := 1.21
+const SLIM_RUN := 1.62
+
+
+static func _lib_file() -> String:
+	return "anims_slim.glb" if _slim else "anims_mj.glb"
 
 var _rv: Node3D  # the RigVisual
 var _kk: Skeleton3D
@@ -55,7 +67,10 @@ static func wanted(rig_kind: String) -> String:
 				want = a.trim_prefix("--figures=")
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
-		_flag = 1 if want == "mj" else 0
+		_flag = 1 if want in ["mj", "slim"] else 0
+		_slim = want == "slim"
+	if _slim:
+		return SLIM.get(rig_kind, "")
 	if _flag == 1 and not FIGURES.has(rig_kind):
 		print("MJ figure: none for rig kind %s" % rig_kind)
 	return FIGURES.get(rig_kind, "") if _flag == 1 else ""
@@ -68,7 +83,7 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	name = "MJ_" + id
 	_get(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
-		_get("anims_mj.glb", _anims_ready)
+		_get(_lib_file(), _anims_ready)
 
 
 ## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
@@ -81,14 +96,14 @@ func _anims_ready() -> void:
 		_lib_tried = true
 		_lib_mj = _read_lib()
 		if _lib_mj != null:
-			print("MJ clips: %d from anims_mj.glb" % _lib_mj.get_animation_list().size())
+			print("MJ clips: %d from %s" % [_lib_mj.get_animation_list().size(), _lib_file()])
 	var ap: AnimationPlayer = _rv.get(&"_ap")
 	if _lib_mj == null or ap == null:
 		return
 	ap.remove_animation_library(&"")
 	ap.add_animation_library(&"", _lib_mj)
-	_rv.set(&"walk_natural", MJ_WALK_NATURAL)
-	_rv.set(&"run_natural", MJ_RUN_NATURAL)
+	_rv.set(&"walk_natural", SLIM_WALK * _fit if _slim else MJ_WALK_NATURAL)
+	_rv.set(&"run_natural", SLIM_RUN * _fit if _slim else MJ_RUN_NATURAL)
 	var seg: Dictionary = _rv.get(&"_seg")
 	if not seg.is_empty():
 		_rv.call(&"_start", seg)
@@ -96,7 +111,7 @@ func _anims_ready() -> void:
 
 ## The clips of anims_mj.glb with their tracks pointed where the KayKit library's point, and the same loop modes.
 static func _read_lib() -> AnimationLibrary:
-	var scene := _scene("anims_mj.glb")
+	var scene := _scene(_lib_file())
 	if scene == null:
 		return null
 	var players := scene.find_children("*", "AnimationPlayer", true, false)
@@ -184,7 +199,12 @@ static func _cel(m: MeshInstance3D) -> void:
 	if "--mjsharp" not in OS.get_cmdline_user_args():
 		_smooth(m)
 	var src := m.get_active_material(0) as BaseMaterial3D
-	var mat := Mats.fresh_shaded("mjcel", {"tex": src.albedo_texture if src != null else null})
+	var tex: Texture2D = src.albedo_texture if src != null else null
+	if tex == null or _slim:  # a plain body: one colour (the slim body is the clothes' dark under the gear)
+		var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
+		img.fill(SLIM_BODY if _slim else (src.albedo_color if src != null else Color.GRAY))
+		tex = ImageTexture.create_from_image(img)
+	var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
 	if Mats.cel():
 		mat.next_pass = Looks.hull(0.0)
 	m.material_override = mat
@@ -217,6 +237,9 @@ func _ready_bytes() -> void:
 	_mrest = _msk.get_bone_rest(_hm).origin
 	_krest = _kk.get_bone_rest(_hk).origin
 	_ratio = _mrest.y / maxf(_krest.y, 0.001)  # hips movement: KayKit's skeleton units to the model's
+	if _slim:  # anims_slim's hips move in the slim body's own metres
+		_krest = _mrest
+		_ratio = 1.0
 	# The model's skeleton sits where KayKit's does, scaled so the two hips are the same height.
 	var rel := Transform3D.IDENTITY
 	var n: Node = _msk
@@ -292,15 +315,15 @@ func _kk_rel() -> Transform3D:
 func _take_over() -> void:
 	var moved: Array = []
 	for c in _kk.get_children():
-		if c is BoneAttachment3D and (c as BoneAttachment3D).bone_name in HANDS:
+		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or _slim):
 			var att := c as BoneAttachment3D
 			var holder := Node3D.new()
 			holder.name = "Scale"
-			holder.scale = Vector3.ONE / _fit
+			holder.scale = Vector3.ONE * _gear_k(att) / _fit
 			for k in att.get_children():
 				moved.append(k)
 				# The art's figures carry no shield: the off hand's shield is left hidden.
-				if att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
+				if not _slim and att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
 					(k as GeometryInstance3D).visible = false
 				att.remove_child(k)
 				holder.add_child(k)
@@ -314,7 +337,42 @@ func _take_over() -> void:
 		if hung[i][0] in moved:
 			hung.remove_at(i)
 	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
-		(g as GeometryInstance3D).visible = false
+		if not (_slim and moved.has(g)):
+			(g as GeometryInstance3D).visible = false
+
+
+## Slim body: how much a piece of gear hung on `att`'s bone shrinks from KayKit's chibi body to the slim one (KayKit's
+## head and chest are big, its limbs short), from the slim body's sizes in metres (docs/art-to-3d/basebody/REPORT.md):
+## a helm about 1.3 heads tall, a mantle or cloak as wide as the shoulders, a belt as wide as the hips. Hands keep their
+## size (a weapon is a weapon).
+func _gear_k(att: BoneAttachment3D) -> float:
+	if not _slim or att.bone_name in HANDS:
+		return 1.0
+	var box := AABB()
+	var first := true
+	for g in att.find_children("*", "GeometryInstance3D", true, false):
+		var b := (g as GeometryInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		return 1.0
+	var want := 0.0  # metres on the slim body
+	var have := 0.0  # the piece's own size, KayKit skeleton units
+	match String(att.bone_name).trim_suffix(".l").trim_suffix(".r"):
+		"head":
+			want = 0.243 * 1.3
+			have = box.size.y
+		"chest", "spine":
+			want = 0.50
+			have = box.size.x
+		"hips":
+			want = 0.34
+			have = box.size.x
+		_:
+			return 0.75
+	if have < 0.01:
+		return 1.0
+	return clampf(want * _fit / have, 0.25, 1.5)
 
 
 ## Copy KayKit's pose onto the model: every bone's rotation, and the hips' movement scaled to the model.
