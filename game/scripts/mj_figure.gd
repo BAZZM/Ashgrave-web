@@ -332,6 +332,11 @@ func _take_over() -> void:
 			_msk.add_child(na)
 			na.bone_name = att.bone_name
 			na.add_child(holder)
+			if _slim and att.bone_name == "chest":
+				_seat(holder)
+			if "--mjdebug" in OS.get_cmdline_user_args():
+				for k in holder.get_children():
+					print("MJ gear on %s: %s k=%.2f" % [att.bone_name, k.name, holder.scale.x * _fit])
 	var hung: Array = _rv.get(&"_hung")
 	for i in range(hung.size() - 1, -1, -1):
 		if hung[i][0] in moved:
@@ -365,9 +370,9 @@ func _gear_k(att: BoneAttachment3D) -> float:
 		"chest", "spine":
 			want = 0.50
 			have = box.size.x
-		"hips":
-			want = 0.34
-			have = box.size.x
+		"hips":  # a lantern or a pouch at the hip: about a forearm long
+			want = 0.24
+			have = maxf(box.size.x, maxf(box.size.y, box.size.z))
 		_:
 			return 0.75
 	if have < 0.01:
@@ -564,4 +569,21 @@ func _springs() -> void:
 	_msk.add_child(sim)
 	if _dbg > 0 or "--mjdebug" in OS.get_cmdline_user_args():
 		print("MJ springs on %s: %d cloth chains" % [_id, n])
+
+
+## Slim body: KayKit's chest bone is long (its chest and neck are big), so a mantle or cloak hung there sits up around
+## the helm on the slim body. Each is moved down its bone until its top is at the neck (the head bone's root).
+func _seat(holder: Node3D) -> void:
+	var hb := _msk.find_bone("head")
+	if hb < 0:
+		return
+	var neck := _msk.get_bone_rest(hb).origin.y  # model units, along the chest bone
+	var top := -INF
+	for k in holder.get_children():
+		if k is GeometryInstance3D:
+			var b := (k as Node3D).transform * (k as GeometryInstance3D).get_aabb()
+			top = maxf(top, b.end.y)
+	if top == -INF:
+		return
+	holder.position.y = neck + 0.02 - top * holder.scale.y
 
