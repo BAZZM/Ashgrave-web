@@ -1,0 +1,55 @@
+21:57:24 | INFO: Data are loaded, start creating Blender stuff
+21:57:24 | INFO: Blender create Mesh node Cube.125
+21:57:24 | INFO: Blender create Mesh node Cube.126
+21:57:24 | INFO: Blender create Mesh node PrototypePete_body.020
+21:57:24 | INFO: Blender create Mesh node PrototypePete_head.001
+21:57:24 | INFO: Blender create Mesh node Cube.128
+21:57:24 | INFO: Blender create Mesh node Cube.127
+21:57:24 | INFO: Blender create Mesh node Cube.003
+21:57:24 | INFO: Blender create Mesh node Cylinder.280
+21:57:24 | INFO: Blender create Mesh node Cylinder.005
+21:57:24 | INFO: Blender create Mesh node Cylinder.010
+21:57:24 | INFO: Blender create Mesh node Cylinder.022
+21:57:24 | INFO: Blender create Mesh node Cube.11839
+21:57:24 | INFO: Blender create Mesh node Cube.12993
+21:57:24 | INFO: Blender create Mesh node Cube.124
+21:57:24 | INFO: Blender create Mesh node Plane.004
+21:57:27 | INFO: glTF import finished in 3.52s
+21:57:27 | INFO: Data are loaded, start creating Blender stuff
+21:57:27 | INFO: Blender create Mesh node geometry_0
+21:57:27 | INFO: glTF import finished in 0.15s
+[rig_fit] merged UV-seam vertices: 23888 -> 3977
+[rig_fit] model: 7999 faces, 3977 verts, height 1.800 m, feet at z=0.000
+[rig_fit] legs at x +0.090H / -0.090H, shin footprint radius 0.080H / 0.050H
+[rig_fit] shoulders at x +-0.197H / 0.175H
+[rig_fit] arm depth y -0.067 / -0.013 m (torso +0.104 m)
+[rig_fit] arm l: shoulder half-width 0.263H, outline slope -0.726, arm 36 deg from vertical
+[rig_fit] arm r: shoulder half-width 0.233H, outline slope -0.842, arm 40 deg from vertical
+[rig_fit] arm l (centreline): hand end at x +0.335H z 0.508H, arm length 0.301H, 27 deg from vertical, 639 arm-cluster vertices
+[rig_fit] arm r (centreline): hand end at x -0.333H z 0.508H, arm length 0.311H, 31 deg from vertical, 620 arm-cluster vertices
+[rig_fit] automatic weights: {'FINISHED'}
+[rig_fit] heat weighting covered every vertex
+[rig_fit] arm surface distance (median, of H): {'l': np.float64(0.034), 'r': np.float64(0.0331)}; cloak threshold 0.060H / 0.060H
+[rig_fit] polish 1: 661 arm-cluster vertices on their own chain, 160 mantle vertices to chest/spine, 168 skirt vertices below 0.57H taken off the arms
+[rig_fit] calm cloth: 1977 below-waist cloth vertices with leg weight capped (30%, upper leg only), 23 cloak vertices behind the trunk on hips/spine/chest only
+FBX version: 7400
+[rig_fit] UniRig weights on 2129 of 3977 vertices (cloth kept on calm-cloth/chains); 28 UniRig bones mapped onto 18 KayKit bones; match distance p95 0.0000H
+[rig_fit] cloth chain back: 4 bones from 0.56H to 0.12H under hips, 448 vertices
+[rig_fit] cloth chain front: 4 bones from 0.56H to 0.00H under hips, 550 vertices (mean upper-leg share kept 0.18)
+[rig_fit] cloth chain left: 4 bones from 0.55H to 0.00H under hips, 318 vertices (mean upper-leg share kept 0.32)
+[rig_fit] cloth chain right: 4 bones from 0.56H to 0.00H under hips, 532 vertices (mean upper-leg share kept 0.27)
+[rig_fit] cloth reweighting: 1285 robe vertices from the legs to hips/spine, 169 cloak vertices from the arms to chest/spine, 347 hand/weapon vertices kept, 1818 smoothed
+[rig_fit] mesh baked into KayKit's T-pose (arms raised from the model's pose)
+[rig_fit] KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 1.19e-07
+[rig_fit] outline normals: one normal per position for 3977 positions (3977 vertices; 0 fell back to radial)
+INFO Draco is available, use library at C:\Users\basim\dev\trellis\blender\blender-5.2.5-windows-x64\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Users\basim\dev\trellis\blender\blender-5.2.5-windows-x64\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+21:57:29 | INFO: Starting glTF 2.0 export
+21:57:29 | INFO: Extracting primitive: geometry_0
+21:57:29 | INFO: Primitives created: 1
+21:57:30 | INFO: Finished glTF 2.0 export in 0.38216614723205566 s
+
+[rig_fit] exported out/pilot2/rig/foe_bandit_apose_s1_rig_unirig.glb: 57 joints (names match KayKit: False), largest local-rotation difference from KayKit 1.10e-05
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 01:34:44)
+
+Blender quit

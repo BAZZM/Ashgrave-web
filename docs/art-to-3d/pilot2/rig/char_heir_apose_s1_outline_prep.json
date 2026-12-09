@@ -1,0 +1,10 @@
+{
+ "triangles_in": 8000,
+ "pieces_in": 3,
+ "pieces_removed": 0,
+ "triangles_removed": 0,
+ "seam_vertices_welded": 19952,
+ "holes_filled": 0,
+ "boundary_edges_left": 72,
+ "triangles_out": 8000
+}

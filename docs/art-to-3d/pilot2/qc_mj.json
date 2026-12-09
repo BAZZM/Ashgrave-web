@@ -1,0 +1,282 @@
+{
+ "1H_Melee_Attack_Chop": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": 0.099
+  },
+  "hand_in_body_frames": 0
+ },
+ "1H_Melee_Attack_Jump_Chop": {
+  "frames": 41,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 1.04,
+   "r": 2.192
+  },
+  "hand_in_body_frames": 0
+ },
+ "1H_Melee_Attack_Slice_Horizontal": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 5.174,
+   "r": 1.926
+  },
+  "hand_in_body_frames": 0
+ },
+ "1H_Melee_Attack_Stab": {
+  "frames": 49,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.009,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "2H_Ranged_Aiming": {
+  "frames": 49,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "2H_Ranged_Shoot": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Block_Hit": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 17,
+  "foot_slide_max_u_per_s": {
+   "l": 0.008,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Blocking": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 33,
+  "foot_slide_max_u_per_s": {
+   "l": 0.002,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Cheer": {
+  "frames": 51,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.01,
+   "r": 0.009
+  },
+  "hand_in_body_frames": 0
+ },
+ "Death_A": {
+  "frames": 25,
+  "knee_flip_frames": 8,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.649,
+   "r": 0.402
+  },
+  "hand_in_body_frames": 0
+ },
+ "Dodge_Backward": {
+  "frames": 13,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": null,
+   "r": 1.626
+  },
+  "hand_in_body_frames": 0
+ },
+ "Dodge_Forward": {
+  "frames": 13,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.516,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Dodge_Left": {
+  "frames": 13,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": null,
+   "r": 0.495
+  },
+  "hand_in_body_frames": 0
+ },
+ "Dodge_Right": {
+  "frames": 13,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.562,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Hit_A": {
+  "frames": 21,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Hit_B": {
+  "frames": 27,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Idle": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Idle_Combat": {
+  "frames": 129,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Jump_Idle": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": null,
+   "r": 0.008
+  },
+  "hand_in_body_frames": 0
+ },
+ "Jump_Land": {
+  "frames": 21,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.012,
+   "r": 0.199
+  },
+  "hand_in_body_frames": 0
+ },
+ "Jump_Start": {
+  "frames": 19,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.056,
+   "r": 0.085
+  },
+  "hand_in_body_frames": 0
+ },
+ "PickUp": {
+  "frames": 40,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 10,
+  "foot_slide_max_u_per_s": {
+   "l": 0.002,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Running_A": {
+  "frames": 25,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 3.049,
+   "r": 2.841
+  },
+  "hand_in_body_frames": 0
+ },
+ "Spellcast_Raise": {
+  "frames": 64,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.001,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Spellcast_Shoot": {
+  "frames": 29,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Taunt": {
+  "frames": 32,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.0,
+   "r": null
+  },
+  "hand_in_body_frames": 0
+ },
+ "Throw": {
+  "frames": 42,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.131,
+   "r": 0.248
+  },
+  "hand_in_body_frames": 0
+ },
+ "Walking_A": {
+  "frames": 33,
+  "knee_flip_frames": 0,
+  "elbow_flip_frames": 0,
+  "foot_slide_max_u_per_s": {
+   "l": 0.594,
+   "r": 0.639
+  },
+  "hand_in_body_frames": 0
+ }
+}

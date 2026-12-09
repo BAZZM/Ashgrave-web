@@ -1,0 +1,187 @@
+{
+ "model": "out/pilot2/rig/char_heir_apose_s1_prep.glb",
+ "out": "out/pilot2/rig/char_heir_apose_s1_rig_unirig.glb",
+ "kaykit": "kaykit\\addons\\kaykit_character_pack_adventures\\Characters\\gltf\\Knight.glb",
+ "mirrored": false,
+ "no_weapon": true,
+ "arm_centreline": true,
+ "calm_cloth": true,
+ "arm_cone_sides": "",
+ "log": [
+  "merged UV-seam vertices: 23912 -> 4012",
+  "model: 8000 faces, 4012 verts, height 1.800 m, feet at z=0.000",
+  "legs at x +0.090H / -0.062H, shin footprint radius 0.080H / 0.080H",
+  "shoulders at x +-0.205H / 0.112H",
+  "arm depth y -0.118 / -0.096 m (torso +0.019 m)",
+  "arm l: shoulder half-width 0.273H, outline slope -0.354, arm 19 deg from vertical",
+  "arm r: shoulder half-width 0.150H, outline slope -0.605, arm 31 deg from vertical",
+  "arm l (centreline): hand end at x +0.316H z 0.524H, arm length 0.275H, 24 deg from vertical, 156 arm-cluster vertices",
+  "arm r (centreline): hand end at x -0.235H z 0.520H, arm length 0.284H, 26 deg from vertical, 216 arm-cluster vertices",
+  "automatic weights: {'FINISHED'}",
+  "heat weighting covered every vertex",
+  "arm surface distance (median, of H): {'l': np.float64(0.0284), 'r': np.float64(0.0307)}; cloak threshold 0.060H / 0.060H",
+  "polish 1: 205 arm-cluster vertices on their own chain, 81 mantle vertices to chest/spine, 170 skirt vertices below 0.57H taken off the arms",
+  "calm cloth: 1903 below-waist cloth vertices with leg weight capped (30%, upper leg only), 167 cloak vertices behind the trunk on hips/spine/chest only",
+  "UniRig weights on 1930 of 4012 vertices (cloth kept on calm-cloth/chains); 39 UniRig bones mapped onto 17 KayKit bones; match distance p95 0.0000H",
+  "cloth chain back: 4 bones from 0.56H to 0.03H under hips, 420 vertices",
+  "cloth chain front: 4 bones from 0.56H to 0.00H under hips, 451 vertices (mean upper-leg share kept 0.14)",
+  "cloth chain left: 4 bones from 0.56H to 0.00H under hips, 874 vertices (mean upper-leg share kept 0.04)",
+  "cloth chain right: 4 bones from 0.55H to 0.00H under hips, 337 vertices (mean upper-leg share kept 0.16)",
+  "cloth reweighting: 1281 robe vertices from the legs to hips/spine, 1177 cloak vertices from the arms to chest/spine, 173 hand/weapon vertices kept, 2809 smoothed",
+  "mesh baked into KayKit's T-pose (arms raised from the model's pose)",
+  "KayKit bones moved onto the fitted joints; largest change to any bone's rotation matrix: 2.38e-07",
+  "outline normals: one normal per position for 4012 positions (4012 vertices; 0 fell back to radial)",
+  "exported out/pilot2/rig/char_heir_apose_s1_rig_unirig.glb: 57 joints (names match KayKit: False), largest local-rotation difference from KayKit 1.10e-05"
+ ],
+ "bones": 41,
+ "fit": {
+  "H": 1.8,
+  "torso_y": 0.0185,
+  "leg_x": {
+   "l": 0.162,
+   "r": -0.1119
+  },
+  "shoulder_half_width": {
+   "l": 0.4921,
+   "r": 0.2692
+  },
+  "arm_dir": {
+   "l": [
+    0.404,
+    -0.015,
+    -0.915
+   ],
+   "r": [
+    -0.433,
+    -0.021,
+    -0.901
+   ]
+  }
+ },
+ "weights": {
+  "vertices": 4012,
+  "heat_missed_vertices": 0,
+  "envelope_fallback_by_bone": {},
+  "bones_with_weight": [
+   "chest",
+   "foot.l",
+   "foot.r",
+   "hand.l",
+   "hand.r",
+   "head",
+   "hips",
+   "lowerarm.l",
+   "lowerarm.r",
+   "lowerleg.l",
+   "lowerleg.r",
+   "spine",
+   "toes.l",
+   "toes.r",
+   "upperarm.l",
+   "upperarm.r",
+   "upperleg.l",
+   "upperleg.r",
+   "wrist.l",
+   "wrist.r"
+  ],
+  "belt_prop_vertices": 0,
+  "polish1": {
+   "arm_cluster_vertices": 205,
+   "mantle_vertices": 81,
+   "skirt_vertices_off_arms": 170,
+   "waist_fraction": 0.57
+  },
+  "calm_cloth": {
+   "below_waist_cloth_vertices": 1903,
+   "behind_trunk_vertices": 167,
+   "leg_cap": "1.0 at the leg surface -> 0.3 at +0.02H -> 0 at +0.10H, upper leg only"
+  },
+  "unirig": {
+   "file": "heir_skin.fbx",
+   "unirig_bones": 39,
+   "vertices_taken": 1930,
+   "match_distance_p95_H": 0.0,
+   "bone_map": {
+    "bone_0": "spine",
+    "bone_1": "spine",
+    "bone_2": "chest",
+    "bone_3": "chest",
+    "bone_4": "head",
+    "bone_5": "head",
+    "bone_6": "upperarm.l",
+    "bone_7": "upperarm.l",
+    "bone_8": "lowerarm.l",
+    "bone_9": "wrist.l",
+    "bone_11": "wrist.l",
+    "bone_12": "wrist.l",
+    "bone_13": "hand.l",
+    "bone_14": "hand.l",
+    "bone_15": "hand.l",
+    "bone_16": "hand.l",
+    "bone_17": "hand.l",
+    "bone_18": "hand.l",
+    "bone_19": "chest",
+    "bone_20": "chest",
+    "bone_21": "lowerarm.r",
+    "bone_22": "lowerarm.r",
+    "bone_23": "lowerarm.r",
+    "bone_24": "wrist.r",
+    "bone_25": "wrist.r",
+    "bone_26": "wrist.r",
+    "bone_27": "hand.r",
+    "bone_28": "hand.r",
+    "bone_29": "hand.r",
+    "bone_30": "hand.r",
+    "bone_31": "hand.r",
+    "bone_32": "upperleg.l",
+    "bone_33": "lowerleg.l",
+    "bone_34": "toes.l",
+    "bone_35": "toes.l",
+    "bone_36": "upperleg.r",
+    "bone_37": "lowerleg.r",
+    "bone_38": "foot.r",
+    "bone_39": "toes.r"
+   }
+  },
+  "cloth_chains": [
+   "cloth_back_1",
+   "cloth_back_2",
+   "cloth_back_3",
+   "cloth_back_4",
+   "cloth_front_1",
+   "cloth_front_2",
+   "cloth_front_3",
+   "cloth_front_4",
+   "cloth_left_1",
+   "cloth_left_2",
+   "cloth_left_3",
+   "cloth_left_4",
+   "cloth_right_1",
+   "cloth_right_2",
+   "cloth_right_3",
+   "cloth_right_4"
+  ],
+  "cloth": {
+   "leg_cloth_vertices": 1281,
+   "arm_cloth_vertices": 1177,
+   "protected_hand_vertices": 173,
+   "smoothed_vertices": 2809
+  }
+ },
+ "arm_thickness": {
+  "l": 0.0284,
+  "r": 0.0307
+ },
+ "outline_normals": {
+  "positions": 4012,
+  "vertices": 4012,
+  "degenerate_positions": 0
+ },
+ "export": {
+  "joints": 57,
+  "joint_names_match_kaykit": false,
+  "max_local_rotation_difference_vs_kaykit": 1.1e-05,
+  "animations": 0,
+  "faces": 8000
+ }
+}
