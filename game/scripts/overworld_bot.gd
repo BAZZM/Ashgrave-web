@@ -73,6 +73,8 @@ func _init(owner_world: Overworld) -> void:
 	agreal = "--agility-real" in OS.get_cmdline_user_args()
 	if "--jump-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/jump_bot.gd") as GDScript).new(self, owner_world)
+	if "--build-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/build_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--jam-bot="):
 			jambot = (load("res://scripts/jamsheed_bot.gd") as GDScript).new(self, owner_world, a.trim_prefix("--jam-bot="))
@@ -647,7 +649,7 @@ func agility_input(dt: float) -> Vector2:
 ## numbers are game time and do not depend on how fast the machine draws. Prints "AGREAL <name> k=v".
 const AR_FPS := [60, 30, 20]
 var agreal := false
-var jumptest: RefCounted = null  # jump_bot.gd, `--jump-test`
+var jumptest: RefCounted = null  # jump_bot.gd, `--jump-test` (or build_bot.gd, `--build-test`)
 var jambot: RefCounted = null  # jamsheed_bot.gd, `--jam-bot=MODE`
 var _ar_on := false
 var _ar_in := false

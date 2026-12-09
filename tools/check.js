@@ -713,6 +713,24 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
 
 // ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
 // keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
+scenario('build', 'home building: a one-cell house goes up by the rules (costs, refusals), blocks, lets the hero in by its door, survives a save and comes down for its materials', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^BUILD (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--build-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^BUILD (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no BUILD done within 300s (${r})`); return { ok: false, notes }; }
+  if (c.find(/^BUILD fail/)) return { ok: false, notes: [...notes, c.find(/^BUILD fail/)] };
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^BUILD \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
 scenario('jump', 'world jump: height grows with the run-up, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

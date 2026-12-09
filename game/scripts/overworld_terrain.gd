@@ -755,6 +755,8 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 func _blocked(p: Vector3, min_r := 0.0) -> bool:
 	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z) or Land.wall_hit(p.x, p.z):
 		return true
+	if ow.build != null and ow.build.blocks(p.x, p.z, min_r > 0.0):
+		return true
 	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
 		return true
 	var c := _chunk_of(p)
