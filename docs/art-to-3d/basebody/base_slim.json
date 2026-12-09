@@ -1,0 +1,538 @@
+{
+ "source_body": "Quaternius Universal Animation Library (UAL1.glb) 'Mannequin', CC0",
+ "source_skeleton": "KayKit Character Pack Skeletons, Skeleton_Warrior.glb, CC0",
+ "options": {
+  "head": 0.87,
+  "slim": 0.92,
+  "tris": 4500
+ },
+ "bone_offsets_from_parent": {
+  "hips": {
+   "parent": "root",
+   "kaykit_m": 0.4057,
+   "new_m": 0.9181,
+   "ratio": 2.263
+  },
+  "spine": {
+   "parent": "hips",
+   "kaykit_m": 0.192,
+   "new_m": 0.2617,
+   "ratio": 1.363
+  },
+  "chest": {
+   "parent": "spine",
+   "kaykit_m": 0.375,
+   "new_m": 0.1413,
+   "ratio": 0.377
+  },
+  "upperarm.l": {
+   "parent": "chest",
+   "kaykit_m": 0.2509,
+   "new_m": 0.2374,
+   "ratio": 0.946
+  },
+  "lowerarm.l": {
+   "parent": "upperarm.l",
+   "kaykit_m": 0.2419,
+   "new_m": 0.2744,
+   "ratio": 1.135
+  },
+  "wrist.l": {
+   "parent": "lowerarm.l",
+   "kaykit_m": 0.26,
+   "new_m": 0.2726,
+   "ratio": 1.048
+  },
+  "hand.l": {
+   "parent": "wrist.l",
+   "kaykit_m": 0.0738,
+   "new_m": 0.04,
+   "ratio": 0.542
+  },
+  "handslot.l": {
+   "parent": "hand.l",
+   "kaykit_m": 0.112,
+   "new_m": 0.0592,
+   "ratio": 0.528
+  },
+  "upperarm.r": {
+   "parent": "chest",
+   "kaykit_m": 0.2509,
+   "new_m": 0.2374,
+   "ratio": 0.946
+  },
+  "lowerarm.r": {
+   "parent": "upperarm.r",
+   "kaykit_m": 0.2419,
+   "new_m": 0.2744,
+   "ratio": 1.135
+  },
+  "wrist.r": {
+   "parent": "lowerarm.r",
+   "kaykit_m": 0.26,
+   "new_m": 0.2726,
+   "ratio": 1.048
+  },
+  "hand.r": {
+   "parent": "wrist.r",
+   "kaykit_m": 0.0738,
+   "new_m": 0.04,
+   "ratio": 0.542
+  },
+  "handslot.r": {
+   "parent": "hand.r",
+   "kaykit_m": 0.112,
+   "new_m": 0.0592,
+   "ratio": 0.528
+  },
+  "head": {
+   "parent": "chest",
+   "kaykit_m": 0.2688,
+   "new_m": 0.1729,
+   "ratio": 0.643
+  },
+  "upperleg.l": {
+   "parent": "hips",
+   "kaykit_m": 0.2052,
+   "new_m": 0.104,
+   "ratio": 0.507
+  },
+  "lowerleg.l": {
+   "parent": "upperleg.l",
+   "kaykit_m": 0.2271,
+   "new_m": 0.4003,
+   "ratio": 1.763
+  },
+  "foot.l": {
+   "parent": "lowerleg.l",
+   "kaykit_m": 0.1494,
+   "new_m": 0.4295,
+   "ratio": 2.874
+  },
+  "toes.l": {
+   "parent": "foot.l",
+   "kaykit_m": 0.1657,
+   "new_m": 0.1733,
+   "ratio": 1.046
+  },
+  "upperleg.r": {
+   "parent": "hips",
+   "kaykit_m": 0.2052,
+   "new_m": 0.104,
+   "ratio": 0.507
+  },
+  "lowerleg.r": {
+   "parent": "upperleg.r",
+   "kaykit_m": 0.2271,
+   "new_m": 0.4003,
+   "ratio": 1.763
+  },
+  "foot.r": {
+   "parent": "lowerleg.r",
+   "kaykit_m": 0.1494,
+   "new_m": 0.4295,
+   "ratio": 2.874
+  },
+  "toes.r": {
+   "parent": "foot.r",
+   "kaykit_m": 0.1657,
+   "new_m": 0.1733,
+   "ratio": 1.046
+  }
+ },
+ "weights": {
+  "map": {
+   "DEF-hips": {
+    "hips": 1
+   },
+   "DEF-spine.001": {
+    "hips": 0.5,
+    "spine": 0.5
+   },
+   "DEF-spine.002": {
+    "spine": 1
+   },
+   "DEF-spine.003": {
+    "chest": 1
+   },
+   "DEF-neck": {
+    "chest": 0.4,
+    "head": 0.6
+   },
+   "DEF-head": {
+    "head": 1
+   },
+   "root": {
+    "hips": 1
+   },
+   "DEF-shoulder.L": {
+    "chest": 0.6,
+    "upperarm.l": 0.4
+   },
+   "DEF-upper_arm.L": {
+    "upperarm.l": 1
+   },
+   "DEF-forearm.L": {
+    "lowerarm.l": 1
+   },
+   "DEF-hand.L": {
+    "hand.l": 1
+   },
+   "DEF-thigh.L": {
+    "upperleg.l": 1
+   },
+   "DEF-shin.L": {
+    "lowerleg.l": 1
+   },
+   "DEF-foot.L": {
+    "foot.l": 1
+   },
+   "DEF-toe.L": {
+    "toes.l": 1
+   },
+   "DEF-f_index.01.L": {
+    "hand.l": 1
+   },
+   "DEF-f_index.02.L": {
+    "hand.l": 1
+   },
+   "DEF-f_index.03.L": {
+    "hand.l": 1
+   },
+   "DEF-f_middle.01.L": {
+    "hand.l": 1
+   },
+   "DEF-f_middle.02.L": {
+    "hand.l": 1
+   },
+   "DEF-f_middle.03.L": {
+    "hand.l": 1
+   },
+   "DEF-f_pinky.01.L": {
+    "hand.l": 1
+   },
+   "DEF-f_pinky.02.L": {
+    "hand.l": 1
+   },
+   "DEF-f_pinky.03.L": {
+    "hand.l": 1
+   },
+   "DEF-f_ring.01.L": {
+    "hand.l": 1
+   },
+   "DEF-f_ring.02.L": {
+    "hand.l": 1
+   },
+   "DEF-f_ring.03.L": {
+    "hand.l": 1
+   },
+   "DEF-thumb.01.L": {
+    "hand.l": 1
+   },
+   "DEF-thumb.02.L": {
+    "hand.l": 1
+   },
+   "DEF-thumb.03.L": {
+    "hand.l": 1
+   },
+   "DEF-shoulder.R": {
+    "chest": 0.6,
+    "upperarm.r": 0.4
+   },
+   "DEF-upper_arm.R": {
+    "upperarm.r": 1
+   },
+   "DEF-forearm.R": {
+    "lowerarm.r": 1
+   },
+   "DEF-hand.R": {
+    "hand.r": 1
+   },
+   "DEF-thigh.R": {
+    "upperleg.r": 1
+   },
+   "DEF-shin.R": {
+    "lowerleg.r": 1
+   },
+   "DEF-foot.R": {
+    "foot.r": 1
+   },
+   "DEF-toe.R": {
+    "toes.r": 1
+   },
+   "DEF-f_index.01.R": {
+    "hand.r": 1
+   },
+   "DEF-f_index.02.R": {
+    "hand.r": 1
+   },
+   "DEF-f_index.03.R": {
+    "hand.r": 1
+   },
+   "DEF-f_middle.01.R": {
+    "hand.r": 1
+   },
+   "DEF-f_middle.02.R": {
+    "hand.r": 1
+   },
+   "DEF-f_middle.03.R": {
+    "hand.r": 1
+   },
+   "DEF-f_pinky.01.R": {
+    "hand.r": 1
+   },
+   "DEF-f_pinky.02.R": {
+    "hand.r": 1
+   },
+   "DEF-f_pinky.03.R": {
+    "hand.r": 1
+   },
+   "DEF-f_ring.01.R": {
+    "hand.r": 1
+   },
+   "DEF-f_ring.02.R": {
+    "hand.r": 1
+   },
+   "DEF-f_ring.03.R": {
+    "hand.r": 1
+   },
+   "DEF-thumb.01.R": {
+    "hand.r": 1
+   },
+   "DEF-thumb.02.R": {
+    "hand.r": 1
+   },
+   "DEF-thumb.03.R": {
+    "hand.r": 1
+   }
+  },
+  "unmapped_groups": [],
+  "zero_weight_vertices": 0
+ },
+ "measure_note": "chin found at 1.550 m (before the head scale: 1.550 m)",
+ "measure": {
+  "height_m": 1.7928,
+  "head_height_m (chin to crown)": 0.2428,
+  "heads_tall": 7.38,
+  "shoulder_joint_width_m": 0.3838,
+  "shoulder_outer_width_m": 0.375,
+  "hips_height_m": 0.9167,
+  "kaykit_hips_height_m": 0.4057,
+  "hips_scale_vs_kaykit": 2.2598,
+  "arm_length_shoulder_to_wrist_m": 0.547,
+  "leg_length_hip_to_ankle_m": 0.8292,
+  "triangles": 4499,
+  "vertices": 2372
+ },
+ "joints_world_m": {
+  "IK-foot.l": [
+   0.089,
+   0.0358,
+   0.1037
+  ],
+  "IK-foot.r": [
+   -0.089,
+   0.0358,
+   0.1037
+  ],
+  "IK-toe.l": [
+   0.089,
+   0.2538,
+   -0.1604
+  ],
+  "IK-toe.r": [
+   -0.089,
+   0.2538,
+   -0.1604
+  ],
+  "chest": [
+   0.0,
+   0.0049,
+   1.3148
+  ],
+  "control-foot-roll.l": [
+   0.089,
+   -0.1132,
+   0.0152
+  ],
+  "control-foot-roll.r": [
+   -0.089,
+   -0.1132,
+   0.0152
+  ],
+  "control-heel-roll.l": [
+   0.089,
+   0.2538,
+   -0.1604
+  ],
+  "control-heel-roll.r": [
+   -0.089,
+   0.2538,
+   -0.1604
+  ],
+  "control-toe-roll.l": [
+   0.089,
+   -0.444,
+   0.0152
+  ],
+  "control-toe-roll.r": [
+   -0.089,
+   -0.444,
+   0.0152
+  ],
+  "elbowIK.l": [
+   0.4663,
+   0.6977,
+   1.4408
+  ],
+  "elbowIK.r": [
+   -0.4663,
+   0.6977,
+   1.4408
+  ],
+  "foot.l": [
+   0.089,
+   0.0358,
+   0.1037
+  ],
+  "foot.r": [
+   -0.089,
+   0.0358,
+   0.1037
+  ],
+  "hand.l": [
+   0.7789,
+   0.0654,
+   1.4408
+  ],
+  "hand.r": [
+   -0.7789,
+   0.0654,
+   1.4408
+  ],
+  "handIK.l": [
+   0.7389,
+   0.0654,
+   1.4408
+  ],
+  "handIK.r": [
+   -0.7389,
+   0.0654,
+   1.4408
+  ],
+  "handslot.l": [
+   0.8289,
+   0.0554,
+   1.4108
+  ],
+  "handslot.r": [
+   -0.8289,
+   0.0554,
+   1.4108
+  ],
+  "head": [
+   0.0,
+   0.0105,
+   1.4876
+  ],
+  "heelIK.l": [
+   0.089,
+   0.0358,
+   0.1037
+  ],
+  "heelIK.r": [
+   -0.089,
+   0.0358,
+   0.1037
+  ],
+  "hips": [
+   0.0,
+   0.0501,
+   0.9167
+  ],
+  "kneeIK.l": [
+   0.089,
+   -1.1748,
+   0.6049
+  ],
+  "kneeIK.r": [
+   -0.089,
+   -1.1748,
+   0.6049
+  ],
+  "lowerarm.l": [
+   0.4663,
+   0.0701,
+   1.4408
+  ],
+  "lowerarm.r": [
+   -0.4663,
+   0.0701,
+   1.4408
+  ],
+  "lowerleg.l": [
+   0.089,
+   0.0014,
+   0.5318
+  ],
+  "lowerleg.r": [
+   -0.089,
+   0.0014,
+   0.5318
+  ],
+  "root": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "spine": [
+   0.0,
+   0.0004,
+   1.1736
+  ],
+  "toes.l": [
+   0.089,
+   -0.1132,
+   0.0152
+  ],
+  "toes.r": [
+   -0.089,
+   -0.1132,
+   0.0152
+  ],
+  "upperarm.l": [
+   0.1919,
+   0.0654,
+   1.4408
+  ],
+  "upperarm.r": [
+   -0.1919,
+   0.0654,
+   1.4408
+  ],
+  "upperleg.l": [
+   0.089,
+   -0.0014,
+   0.9321
+  ],
+  "upperleg.r": [
+   -0.089,
+   -0.0014,
+   0.9321
+  ],
+  "wrist.l": [
+   0.7389,
+   0.0654,
+   1.4408
+  ],
+  "wrist.r": [
+   -0.7389,
+   0.0654,
+   1.4408
+  ]
+ },
+ "export": {
+  "joints": 41,
+  "rest_rotation_change": 3.5762786865234375e-07
+ }
+}

@@ -27,6 +27,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.abspath(sys.argv[sys.argv.index("--") + 1])
 REP = os.path.abspath(sys.argv[sys.argv.index("--") + 2]) if len(sys.argv) > sys.argv.index("--") + 2 else OUT + ".json"
 SKW = os.path.join(ROOT, "kaykit_skel", "addons", "kaykit_character_pack_skeletons", "Characters", "gltf", "Skeleton_Warrior.glb")
+TARGET = os.environ.get("TARGET_RIG")  # another rig with KayKit's bones and rest orientations (e.g. base_slim.glb)
 FPS = 30
 SRC_FPS = 24  # glTF import turns seconds into frames at the scene's default 24 fps
 
@@ -87,8 +88,13 @@ def imp(path):
     return arm, {a.name: a for a in bpy.data.actions if a not in before_a}
 
 
-K, K_ACTS = imp(SKW)  # the target (keyed) and also the KayKit clip source
-KREF, KREF_ACTS = imp(SKW)
+KREF, KREF_ACTS = imp(SKW)  # KayKit's clips: lengths and the clips kept from KayKit
+if TARGET:
+    K, _ = imp(TARGET)
+    K_ACTS = KREF_ACTS
+else:
+    K, _ = imp(SKW)  # the target (keyed)
+    K_ACTS = KREF_ACTS
 U1, U1_ACTS = imp(os.path.join(ROOT, "ual", "UAL1.glb"))
 U2, U2_ACTS = imp(os.path.join(ROOT, "ual", "UAL2.glb"))
 for a in (K, KREF, U1, U2):
@@ -134,6 +140,7 @@ for arm, col in ((U1, 0), (U2, 1)):
     th, ft = MAP["upperleg.l"][col], MAP["foot.l"][col]
     U_REST[col]["_leg"] = (arm.data.bones[th].head_local - arm.data.bones[ft].head_local).length * arm.matrix_world.to_scale()[0]
 K_HIPS_REST = K.matrix_world @ K.data.bones["hips"].head_local
+KREF_HIPS_REST = KREF.matrix_world @ KREF.data.bones["hips"].head_local
 LEGLEN = {s_: ((K.data.bones[f"lowerleg.{s_}"].head_local - K.data.bones[f"upperleg.{s_}"].head_local).length,
                (K.data.bones[f"foot.{s_}"].head_local - K.data.bones[f"lowerleg.{s_}"].head_local).length) for s_ in "lr"}
 K_ANKLE_REST = {s_: K.matrix_world @ K.data.bones[f"foot.{s_}"].head_local for s_ in "lr"}
@@ -284,6 +291,7 @@ for name, spec in SPEC.items():
             wr = {nm: KMW @ rot3(KREF.pose.bones[nm].matrix) for nm in K_BONES
                   if nm != "root" and not any(x in nm for x in ("IK", "control"))}
             hp = KREF.matrix_world @ KREF.pose.bones["hips"].head
+            hp = K_HIPS_REST + (hp - KREF_HIPS_REST) * (K_HIPS_REST.z / KREF_HIPS_REST.z)  # KayKit hips motion, scaled to the target
             if h0 is None:
                 h0 = hp.copy()
             if spec.get("strip"):

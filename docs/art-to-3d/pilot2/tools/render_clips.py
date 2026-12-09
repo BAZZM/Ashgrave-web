@@ -40,6 +40,8 @@ A = next(o for o in sc.objects if o.type == "ARMATURE")
 ad = A.animation_data or A.animation_data_create()
 # hips movement is in KayKit units (hips 0.406 above the root); the game scales it to the figure: do the same
 HS = (A.data.bones["hips"].head_local - A.data.bones["root"].head_local).length / 0.406 if "hips" in A.data.bones else 1.0
+if "--anim-units" in a:  # the clip file is already in this rig's units (e.g. anims_slim on base_slim)
+    HS = 1.0
 
 if OUTLINE > 0:
     # the game's outline: a copy of the surface pushed out along the vertex normals, flipped, drawn black, back faces
@@ -80,7 +82,7 @@ cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 sc.collection.objects.link(cam)
 sc.camera = cam
 cam.data.type = "ORTHO"
-cam.data.ortho_scale = 2.6
+cam.data.ortho_scale = float(a[a.index("--ortho") + 1]) if "--ortho" in a else 2.6
 # ground line
 bpy.ops.mesh.primitive_plane_add(size=3, location=(0, 0, 0))
 yaw = math.radians(YAW)

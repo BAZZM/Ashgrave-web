@@ -1,0 +1,221 @@
+{
+ "fps": 30,
+ "clips": {
+  "Idle": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Idle_Loop (UAL1, 2.500 s)",
+   "warp": "loop: 1 source cycle(s) of 2.500 s in 1.0667 s",
+   "hips_scale": 1.0
+  },
+  "Idle_Combat": {
+   "length_s": 4.2667,
+   "frames": 129,
+   "source": "Sword_Idle (UAL1, 1.667 s)",
+   "warp": "loop: 3 source cycle(s) of 1.667 s in 4.2667 s",
+   "hips_scale": 1.0
+  },
+  "Walking_A": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Walk_Loop (UAL1, 1.333 s)",
+   "warp": "loop: 1 source cycle(s) of 1.333 s in 1.0667 s",
+   "hips_scale": 1.0,
+   "planted_foot_speed_u_per_s": 1.21,
+   "kaykit_planted_foot_speed_u_per_s": 1.072
+  },
+  "Running_A": {
+   "length_s": 0.8,
+   "frames": 25,
+   "source": "Jog_Fwd_Loop (UAL1, 0.933 s)",
+   "warp": "loop: 1 source cycle(s) of 0.933 s in 0.8000 s",
+   "hips_scale": 1.0,
+   "planted_foot_speed_u_per_s": 1.618,
+   "kaykit_planted_foot_speed_u_per_s": 2.426
+  },
+  "1H_Melee_Attack_Slice_Horizontal": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Sword_Attack (UAL1, 1.533 s)",
+   "keys": [
+    {
+     "kind": "peak",
+     "target_s": 0.255,
+     "source_s": 0.392
+    }
+   ],
+   "warp": "piecewise linear 0.000<-0.000, 0.255<-0.392, 1.067<-1.533",
+   "hips_scale": 1.0
+  },
+  "1H_Melee_Attack_Chop": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "KayKit (no UAL counterpart), resampled"
+  },
+  "1H_Melee_Attack_Stab": {
+   "length_s": 1.6,
+   "frames": 49,
+   "source": "Punch_Cross (UAL1, 1.000 s)",
+   "keys": [
+    {
+     "kind": "reach",
+     "target_s": 0.44,
+     "source_s": 0.298
+    }
+   ],
+   "warp": "piecewise linear 0.000<-0.000, 0.440<-0.298, 1.600<-1.000",
+   "hips_scale": 1.0
+  },
+  "Blocking": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Idle_Shield_Loop (UAL2, 2.500 s)",
+   "warp": "loop: 1 source cycle(s) of 2.500 s in 1.0667 s",
+   "hips_scale": 1.0
+  },
+  "Block_Hit": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Shield_OneShot (UAL2, 0.833 s)",
+   "keys": [
+    {
+     "kind": "peak",
+     "target_s": 0.133,
+     "source_s": 0.099
+    }
+   ],
+   "warp": "piecewise linear 0.000<-0.000, 0.133<-0.099, 1.067<-0.833",
+   "hips_scale": 1.0
+  },
+  "Hit_A": {
+   "length_s": 0.6667,
+   "frames": 21,
+   "source": "Hit_Chest (UAL1, 0.333 s)",
+   "warp": "piecewise linear 0.000<-0.000, 0.667<-0.333",
+   "hips_scale": 1.0
+  },
+  "Hit_B": {
+   "length_s": 0.8667,
+   "frames": 27,
+   "source": "Hit_Head (UAL1, 0.433 s)",
+   "warp": "piecewise linear 0.000<-0.000, 0.867<-0.433",
+   "hips_scale": 1.0
+  },
+  "PickUp": {
+   "length_s": 1.3,
+   "frames": 40,
+   "source": "PickUp_Table (UAL1, 0.833 s)",
+   "warp": "piecewise linear 0.000<-0.000, 1.300<-0.833",
+   "hips_scale": 1.0
+  },
+  "Death_A": {
+   "length_s": 0.8,
+   "frames": 25,
+   "source": "Death01 (UAL1, 2.400 s)",
+   "keys": [
+    {
+     "kind": "hips_low",
+     "target_s": 0.533,
+     "source_s": 0.938
+    }
+   ],
+   "warp": "piecewise linear 0.000<-0.000, 0.533<-0.938, 0.800<-2.400",
+   "hips_scale": 1.0
+  },
+  "Dodge_Left": {
+   "length_s": 0.4,
+   "frames": 13,
+   "source": "KayKit (no UAL counterpart), resampled"
+  },
+  "Dodge_Right": {
+   "length_s": 0.4,
+   "frames": 13,
+   "source": "KayKit (no UAL counterpart), resampled"
+  },
+  "Taunt": {
+   "length_s": 1.0333,
+   "frames": 32,
+   "source": "Punch_Enter (UAL1, 0.867 s)",
+   "warp": "piecewise linear 0.000<-0.000, 1.033<-0.867",
+   "hips_scale": 1.0
+  },
+  "Cheer": {
+   "length_s": 1.6667,
+   "frames": 51,
+   "source": "Dance_Loop (UAL1, 1.000 s)",
+   "warp": "piecewise linear 0.000<-0.000, 1.667<-1.000",
+   "hips_scale": 1.0
+  },
+  "Dodge_Forward": {
+   "length_s": 0.4,
+   "frames": 13,
+   "source": "KayKit (no UAL counterpart), resampled"
+  },
+  "Dodge_Backward": {
+   "length_s": 0.4,
+   "frames": 13,
+   "source": "KayKit (no UAL counterpart), resampled"
+  },
+  "Jump_Start": {
+   "length_s": 0.6,
+   "frames": 19,
+   "source": "Jump_Start (UAL1, 1.333 s)",
+   "warp": "piecewise linear 0.000<-0.000, 0.600<-1.333",
+   "hips_scale": 1.0
+  },
+  "Jump_Idle": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Jump_Loop (UAL1, 2.500 s)",
+   "warp": "loop: 1 source cycle(s) of 2.500 s in 1.0667 s",
+   "hips_scale": 1.0
+  },
+  "Jump_Land": {
+   "length_s": 0.6667,
+   "frames": 21,
+   "source": "Jump_Land (UAL1, 1.267 s)",
+   "warp": "piecewise linear 0.000<-0.000, 0.667<-1.267",
+   "hips_scale": 1.0
+  },
+  "1H_Melee_Attack_Jump_Chop": {
+   "length_s": 1.3333,
+   "frames": 41,
+   "source": "KayKit (no UAL counterpart), resampled"
+  },
+  "2H_Ranged_Aiming": {
+   "length_s": 1.6,
+   "frames": 49,
+   "source": "Pistol_Idle_Loop (UAL1, 1.667 s)",
+   "warp": "loop: 1 source cycle(s) of 1.667 s in 1.6000 s",
+   "hips_scale": 1.0
+  },
+  "2H_Ranged_Shoot": {
+   "length_s": 1.0667,
+   "frames": 33,
+   "source": "Pistol_Shoot (UAL1, 0.633 s)",
+   "warp": "piecewise linear 0.000<-0.000, 1.067<-0.633",
+   "hips_scale": 1.0
+  },
+  "Throw": {
+   "length_s": 1.3667,
+   "frames": 42,
+   "source": "OverhandThrow (UAL2, 1.333 s)",
+   "warp": "piecewise linear 0.000<-0.000, 1.367<-1.333",
+   "hips_scale": 1.0
+  },
+  "Spellcast_Shoot": {
+   "length_s": 0.9333,
+   "frames": 29,
+   "source": "Spell_Simple_Shoot (UAL1, 0.500 s)",
+   "warp": "piecewise linear 0.000<-0.000, 0.933<-0.500",
+   "hips_scale": 1.0
+  },
+  "Spellcast_Raise": {
+   "length_s": 2.1,
+   "frames": 64,
+   "source": "Spell_Simple_Enter (UAL1, 0.533 s) + Spell_Simple_Idle_Loop (UAL1, 2.100 s)",
+   "warp": "piecewise linear 0.000<-0.000, 2.100<-2.633",
+   "hips_scale": 1.0
+  }
+ }
+}
