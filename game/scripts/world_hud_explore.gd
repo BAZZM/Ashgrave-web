@@ -115,8 +115,8 @@ func draw(s: Vector2) -> void:
 	if not world.is_land:
 		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()]
 	h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
-	h._diamond(Vector2(68, 106), 9.0, Color(1.0, 0.8, 0.3))
-	h._text("%d gold     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
+	h._garlic(Vector2(68, 106), 11.0)
+	h._text("%d garlic     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
 
 	var b := h._buttons()
 	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):

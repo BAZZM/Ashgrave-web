@@ -111,7 +111,7 @@ func _pvp_done(won: bool, d: Duel) -> void:
 	else:
 		ow.hero_pos = Land.START
 		ow.cam_yaw = 0.0
-		Run.captions.append("You wake by the hearth. %s took %d of your gold." % [d.pvp.name, int(d.reward.get("lost_gold", 0))])
+		Run.captions.append("You wake by the hearth. %s took %d of your garlic." % [d.pvp.name, int(d.reward.get("lost_gold", 0))])
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos
 	_land_free("duel")
