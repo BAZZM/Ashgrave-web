@@ -114,6 +114,8 @@ static func _scene(file: String) -> Node3D:
 
 ## The cel material for one of these models' meshes (their texture read through the mjcel shader, ink contour).
 static func _cel(m: MeshInstance3D) -> void:
+	if "--mjsharp" not in OS.get_cmdline_user_args():
+		_smooth(m)
 	var src := m.get_active_material(0) as BaseMaterial3D
 	var mat := Mats.fresh_shaded("mjcel", {"tex": src.albedo_texture if src != null else null})
 	if Mats.cel():
@@ -360,3 +362,33 @@ func _weapon_model() -> void:
 		_cel(mi)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
+
+
+## The ink outline pushes a copy of the mesh out along its normals; the generated meshes split their normals at every seam
+## and shard, so the copy tears into spikes. Here every vertex at one place gets the average normal of that place (and the
+## cel light reads the same calmer normals). `--mjsharp` keeps the model's own normals, for comparison.
+static func _smooth(m: MeshInstance3D) -> void:
+	var src := m.mesh as ArrayMesh
+	if src == null:
+		return
+	var out := ArrayMesh.new()
+	for si in src.get_surface_count():
+		var arr := src.surface_get_arrays(si)
+		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		if nor.size() != pos.size():
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr)
+			continue
+		var sum := {}
+		for i in pos.size():
+			var k := pos[i].snapped(Vector3.ONE * 0.0005)
+			sum[k] = sum.get(k, Vector3.ZERO) + nor[i]
+		for i in pos.size():
+			var n: Vector3 = sum[pos[i].snapped(Vector3.ONE * 0.0005)]
+			nor[i] = n.normalized() if n.length_squared() > 1e-12 else nor[i]
+		arr[Mesh.ARRAY_NORMAL] = nor
+		arr[Mesh.ARRAY_TANGENT] = null
+		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr)
+		out.surface_set_material(si, src.surface_get_material(si))
+	m.mesh = out
+
