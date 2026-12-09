@@ -24,6 +24,8 @@ const HANDS := ["hand.r", "hand.l", "handslot.r", "handslot.l"]
 static var _flag := -1
 static var _waiting := {}  # file -> callables waiting for it
 static var _bytes := {}  # id -> PackedByteArray (empty: missing)
+static var _lib_mj: AnimationLibrary  # models/anims_mj.glb as the game's clip library, once read (null: not there)
+static var _lib_tried := false
 
 var _rv: Node3D  # the RigVisual
 var _kk: Skeleton3D
@@ -62,6 +64,66 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	_id = id
 	name = "MJ_" + id
 	_get(_id + ".glb", _ready_bytes)
+	if "--mjkaykit" not in OS.get_cmdline_user_args():
+		_get("anims_mj.glb", _anims_ready)
+
+
+## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
+## real proportions and timed to the same key seconds (rig_clips.gd). When it is there it replaces the KayKit library on
+## this figure's player, so the fight code runs unchanged; the arm correction is then off. `--mjkaykit`: KayKit's clips.
+func _anims_ready() -> void:
+	if not is_instance_valid(_rv):
+		return
+	if not _lib_tried:
+		_lib_tried = true
+		_lib_mj = _read_lib()
+		if _lib_mj != null:
+			print("MJ clips: %d from anims_mj.glb" % _lib_mj.get_animation_list().size())
+	var ap: AnimationPlayer = _rv.get(&"_ap")
+	if _lib_mj == null or ap == null:
+		return
+	ap.remove_animation_library(&"")
+	ap.add_animation_library(&"", _lib_mj)
+	var seg: Dictionary = _rv.get(&"_seg")
+	if not seg.is_empty():
+		_rv.call(&"_start", seg)
+
+
+## The clips of anims_mj.glb with their tracks pointed where the KayKit library's point, and the same loop modes.
+static func _read_lib() -> AnimationLibrary:
+	var scene := _scene("anims_mj.glb")
+	if scene == null:
+		return null
+	var players := scene.find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		scene.free()
+		return null
+	var src := (players[0] as AnimationPlayer).get_animation_library(&"")
+	var kk: AnimationLibrary = (load("res://scripts/rig_visual.gd") as GDScript).call(&"library")
+	var base := ""
+	for n in kk.get_animation_list():
+		var a := kk.get_animation(n)
+		if a.get_track_count() > 0:
+			base = String(a.track_get_path(0)).get_slice(":", 0)
+			break
+	var out := AnimationLibrary.new()
+	for n in src.get_animation_list():
+		if not kk.has_animation(n):
+			continue
+		var a := src.get_animation(n).duplicate(true) as Animation
+		for t in a.get_track_count():
+			var path := String(a.track_get_path(t))
+			a.track_set_path(t, NodePath(base + ":" + path.get_slice(":", 1)))
+		a.loop_mode = kk.get_animation(n).loop_mode
+		out.add_animation(n, a)
+	scene.free()
+	var missing := kk.get_animation_list().size() - out.get_animation_list().size()
+	if missing > 0:  # a clip anims_mj.glb lacks: KayKit's own
+		for n in kk.get_animation_list():
+			if not out.has_animation(n):
+				out.add_animation(n, kk.get_animation(n))
+		print("MJ clips: %d taken from KayKit" % missing)
+	return out
 
 
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
@@ -256,7 +318,7 @@ func sync() -> void:
 	for p in range(0, _pairs.size(), 2):
 		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
-	if not _arms.has(-1):
+	if not _arms.has(-1) and _lib_mj == null:
 		_arms_in()
 
 
