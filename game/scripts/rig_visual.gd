@@ -59,6 +59,9 @@ var _ap: AnimationPlayer
 var _skinned: Array[GeometryInstance3D] = []
 var _rigid: Array[GeometryInstance3D] = []
 var _mj: Node3D  # the Midjourney-art figure worn over this one (`?figures=mj`, mj_figure.gd), or null
+## Ground speeds of the walk and run loops (Clips; mj_figure.gd sets its own clips' speeds).
+var walk_natural: float = Clips.WALK_NATURAL
+var run_natural: float = Clips.RUN_NATURAL
 var _weapon: GeometryInstance3D
 var _body_mat: ShaderMaterial
 var _weapon_mat: ShaderMaterial
@@ -779,9 +782,9 @@ func _locomotion() -> void:
 		else:
 			_start(_loop_of(want, 1.0, 0.2))
 	if want == Clips.WALK:
-		_ap.speed_scale = clampf(vs / Clips.WALK_NATURAL, 0.1, 12.0)
+		_ap.speed_scale = clampf(vs / walk_natural, 0.1, 12.0)
 	elif want == Clips.RUN:
-		_ap.speed_scale = clampf(vs / Clips.RUN_NATURAL, 0.1, 12.0)
+		_ap.speed_scale = clampf(vs / run_natural, 0.1, 12.0)
 
 
 # ---------------------------------------------------------------- the contract

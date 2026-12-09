@@ -26,6 +26,9 @@ static var _waiting := {}  # file -> callables waiting for it
 static var _bytes := {}  # id -> PackedByteArray (empty: missing)
 static var _lib_mj: AnimationLibrary  # models/anims_mj.glb as the game's clip library, once read (null: not there)
 static var _lib_tried := false
+## anims_mj.glb's walk and run cover less ground per cycle than KayKit's (its anims_mj.json, planted-foot speeds).
+const MJ_WALK_NATURAL := 0.54
+const MJ_RUN_NATURAL := 1.9
 
 var _rv: Node3D  # the RigVisual
 var _kk: Skeleton3D
@@ -84,6 +87,8 @@ func _anims_ready() -> void:
 		return
 	ap.remove_animation_library(&"")
 	ap.add_animation_library(&"", _lib_mj)
+	_rv.set(&"walk_natural", MJ_WALK_NATURAL)
+	_rv.set(&"run_natural", MJ_RUN_NATURAL)
 	var seg: Dictionary = _rv.get(&"_seg")
 	if not seg.is_empty():
 		_rv.call(&"_start", seg)
@@ -227,6 +232,7 @@ func _ready_bytes() -> void:
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi)
 	_take_over()
+	_springs()
 	sync()
 	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
 		_get("weapons.json", _weapon_table)
@@ -453,4 +459,51 @@ static func _smooth(m: MeshInstance3D) -> void:
 		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr)
 		out.surface_set_material(si, src.surface_get_material(si))
 	m.mesh = out
+
+
+## Cloth chains (bones cloth_<panel>_1..4 under the hips, laid in by the rigging step) swing on Godot's spring bones, kept
+## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
+const CLOTH_PANELS := ["back", "front", "left", "right"]
+func _springs() -> void:
+	if "--mjnospring" in OS.get_cmdline_user_args():
+		return
+	var sim := SpringBoneSimulator3D.new()
+	var n := 0
+	for p in CLOTH_PANELS:
+		var root := "cloth_%s_1" % p
+		if _msk.find_bone(root) < 0:
+			continue
+		var last := 1
+		while _msk.find_bone("cloth_%s_%d" % [p, last + 1]) >= 0:
+			last += 1
+		sim.setting_count = n + 1
+		sim.set_root_bone_name(n, root)
+		sim.set_end_bone_name(n, "cloth_%s_%d" % [p, last])
+		sim.set_extend_end_bone(n, true)
+		sim.set_end_bone_length(n, 0.08)
+		sim.set_stiffness(n, 1.2)
+		sim.set_drag(n, 0.5)
+		sim.set_gravity(n, 1.5)
+		sim.set_radius(n, 0.03)
+		n += 1
+	if n == 0:
+		sim.free()
+		return
+	for leg in ["upperleg.l", "upperleg.r", "lowerleg.l", "lowerleg.r"]:
+		var b := _msk.find_bone(leg)
+		if b < 0:
+			continue
+		var len := 0.4
+		for c in _msk.get_bone_children(b):
+			len = _msk.get_bone_rest(c).origin.length()
+			break
+		var cap := SpringBoneCollisionCapsule3D.new()
+		cap.bone_name = leg
+		cap.radius = len * 0.22
+		cap.height = len + cap.radius * 2.0
+		cap.position_offset = Vector3(0, len * 0.5, 0)
+		sim.add_child(cap)
+	_msk.add_child(sim)
+	if _dbg > 0 or "--mjdebug" in OS.get_cmdline_user_args():
+		print("MJ springs on %s: %d cloth chains" % [_id, n])
 
