@@ -73,7 +73,7 @@ const MJ_GAITS := [{"clip": "Walking_A", "natural": 0.54}, {"clip": "Running_A",
 ## the foot down 17% of the time) and Sprint_A in 0.53 s (1.8 m a step), which is a person's sprint.
 const SLIM_GAITS := [{"clip": "Walking_A", "natural": 1.3}, {"clip": "Jog_A", "natural": 3.0, "touch": 0.962}, {"clip": "Sprint_A", "natural": 6.8, "touch": 0.971}]
 ## Loops a library may have beyond KayKit's clip names: they are taken too (gaits).
-const LOOPS_MORE := ["Jog_A", "Sprint_A"]
+const LOOPS_MORE := ["Jog_A", "Sprint_A", "Sprint_B"]
 ## A copy of anims_slim.glb from before Jog_A and Sprint_A (a cached file): its two loops at their true speeds.
 const SLIM_GAITS_OLD := [{"clip": "Walking_A", "natural": 1.3}, {"clip": "Running_A", "natural": 6.9}]
 ## Above the top gait: `over` is full at this many times its top, and the lean then. Sprint_A already leans 12 degrees more than
@@ -193,6 +193,10 @@ func _give_gaits() -> void:
 		var r: Dictionary = g.duplicate()
 		if top_run and g.clip == "Sprint_A":
 			r = SLIM_GAITS_OLD[1].duplicate()
+		# Sprint_B: the same sprint held more upright (60% of the lean, head level); `--mjgait=a` keeps Sprint_A to compare.
+		if g.clip == "Sprint_A" and not top_run and _arg("mjgait") != "a" and _lib_mj.has_animation(&"Sprint_B"):
+			r.clip = "Sprint_B"
+			r.touch = 0.938
 		r.natural = float(g.natural) * _fit
 		rows.append(r)
 	_rv.call(&"set_gaits", Gait.call(&"gaits", rows, -1.0, SLIM_OVER_FULL, SLIM_LEAN))
