@@ -1,14 +1,20 @@
 {
  "licence": "Own work (procedural geometry in this script) over the CC0 Quaternius UAL mannequin base body on the CC0 KayKit skeleton",
  "source_body": "base_slim.glb",
+ "slimming": {
+  "chest_shoulder_width": -0.12,
+  "arm_girth": -0.15,
+  "front_relief_smoothing_iters": 10,
+  "max_vertex_move_m": 0.0537
+ },
  "body_faces": {
   "boot": 326,
-  "cowl": 107,
-  "face": 38,
+  "cowl": 80,
+  "face": 32,
   "glove": 1924,
-  "hood": 110,
-  "scarf": 491,
-  "shirt": 663,
+  "hood": 106,
+  "mask": 37,
+  "shirt": 1154,
   "toecap": 34,
   "trousers": 630,
   "wrap": 176
@@ -30,45 +36,51 @@
   "cloth_front_2",
   "cloth_front_3",
   "cloth_front_4",
+  "cloth_scarf_1",
+  "cloth_scarf_2",
   "cloth_mantle_1",
   "cloth_mantle_2",
   "cloth_mantle_3"
  ],
- "triangles": 6615,
- "vertices": 4002,
+ "triangles": 7511,
+ "vertices": 4505,
  "materials": {
   "cloth_slate": {
    "hex": "#5C6576",
-   "triangles": 856
+   "triangles": 863
   },
   "cloth_navy": {
    "hex": "#1E2433",
-   "triangles": 1293
+   "triangles": 1784
   },
   "cloth_bone": {
    "hex": "#DAD5C8",
-   "triangles": 1230
+   "triangles": 1290
   },
   "steel": {
    "hex": "#C2C5C9",
-   "triangles": 426
+   "triangles": 486
   },
   "ember": {
    "hex": "#FF6A1A",
    "triangles": 38
   },
   "skin": {
-   "hex": "#2B211D",
-   "triangles": 38
+   "hex": "#4A3730",
+   "triangles": 40
   },
   "leather": {
    "hex": "#1C1B1F",
-   "triangles": 2734
+   "triangles": 2844
+  },
+  "shadow": {
+   "hex": "#121317",
+   "triangles": 166
   }
  },
  "bones": {
   "kaykit": 41,
-  "total": 60,
+  "total": 62,
   "kaykit_rest_change": 0.0
  }
 }

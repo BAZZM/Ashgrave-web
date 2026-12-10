@@ -1,4 +1,49 @@
-# Heir's clothes on the slim base body — first pass
+# Heir's clothes on the slim base body
+
+## Second pass (v2) — what changed
+
+`heir_slim.glb` / `.json` are now v2. The first-pass images stay in `qc/` under their old names, next to the `_v2` ones.
+
+1. **Leaner build, on the mesh only.** The bones, rest pose and height are unchanged (rest change 0.0, checked).
+   - Chest and shoulders are 12% narrower: the chest/spine-weighted skin, from the lower ribs up.
+   - Upper arm and forearm girth is 15% less, about each arm's own axis.
+   - The pec and ab relief is relaxed by 10 rounds of masked Laplacian smoothing on the front of the torso.
+   - The largest vertex move is 5.4 cm.
+   - The fitted garments are rebuilt on the slimmed body.
+2. **The scarf is a loose drape**, no longer a shell. It is a 40×7 grid wrapped round the neck. It hangs in a V to the sternum at the front, over both shoulders, and lower behind.
+   - It stands 3–6 cm off the body, with fold ripples (7 and 13 per turn) and a torn edge.
+   - Weights come from the nearest body face, interpolated (a data transfer). The front end blends into a new chain, `cloth_scarf_1..2` (parent `chest`).
+3. **The face is no longer a visor.**
+   - An inward-facing hood lining in a new `shadow` material sits inside the hood, so the opening falls off to near black.
+   - A lower face wrap (slate) covers the nose and mouth, with a straight top edge under the eyes.
+   - Between them is a small eye-band grid on the face, rigid to `head`: dark skin over the nose bridge and cheekbones, with the eye sockets and brow in shadow.
+   - The rest of the body is fully covered, so all the body's own faces are now deleted.
+4. **The mantle hangs down the outside of the left upper arm.** It is a torn bone-white sleeve with slate patches, under the pauldron and reaching just past the elbow.
+   - Its hem is ragged.
+   - Weights: `upperarm.l` (from 100% at the top to 40% at the hem) plus `cloth_mantle_1..3`, now parented to `upperarm.l`. It follows the arm even with no springs.
+5. **A sheathed blade lies across the back** on the cross strap: a dark leather sheath from behind the left shoulder to above the right hip, with a steel hilt and guard above the left shoulder. It is rigid, 100% `chest`.
+   - In the first version the tip reached the hip's side and poked out in the walk and run. I shortened it to end at z 1.00, inside the body's outline.
+
+**v2 numbers:**
+- 7,511 triangles (budget 9,000).
+- 62 bones: the 41 KayKit bones unchanged, plus 21 cloth bones (front, back, left and right 1–4; scarf 1–2; mantle 1–3).
+- Materials: `cloth_slate`, `cloth_navy`, `cloth_bone`, `steel`, `ember`, `skin`, `leather`, `shadow`.
+  - `leather` (straps, boots, gloves, the sheath) and `shadow` (the hood lining, the eye sockets and brow) are additions to the brief's list.
+
+**v2 QC:**
+- `qc/turnaround_vs_art_v2.png`
+- `qc/clips_sheet_v2.png` (idle, walk, run and chop, 4 frames each)
+- `qc/face_closeup_v2.png`
+
+**Still open after v2:**
+- The drape's shoulder parts are fairly flat shelves. They read as cloth from the front, less so from the side.
+- The eye band is blocky up close. At game distance it reads as a shadowed face.
+- The deepest run back-kick can still show the boot through the back hem. The game's springs are not checked.
+- The gloves still use about 1,900 of the triangles. Decimating the hands is the cheapest way to free budget.
+
+---
+
+# First pass (v1)
 
 `heir_slim.glb` is the slim base body (`../basebody/base_slim.glb`) dressed as the heir from
 `../inputs3/char_heir_apose.jpg`. The clothes are all procedural Blender geometry made by

@@ -55,7 +55,8 @@ def lin(h):
 
 
 COLOURS = {"cloth_slate": "#5C6576", "cloth_navy": "#1E2433", "cloth_bone": "#DAD5C8", "steel": "#C2C5C9",
-           "ember": "#FF6A1A", "skin": "#2B211D", "leather": "#1C1B1F"}  # skin: the face, deep in the hood's shadow
+           "ember": "#FF6A1A", "skin": "#4A3730", "leather": "#1C1B1F",
+           "shadow": "#121317"}  # skin: a hint at the nose bridge; shadow: the hood's lining and the eye band
 MAT = {}
 for n, h in COLOURS.items():
     m = bpy.data.materials.new(n)
@@ -88,9 +89,39 @@ for v in M.data.vertices:
     for e in v.groups:
         VW[v.index, e.group] = e.weight
 P = np.array([v.co[:] for v in M.data.vertices])
+gi = {n: i for i, n in enumerate(GN)}
+BV = {n: A.data.bones[n].head_local.copy() for n in KAYKIT_BONES}  # armature at identity: these are world
+
+# ---- a lean rogue, not a bodybuilder: slimmed on the mesh only (bones, rest pose and height unchanged)
+P0 = P.copy()
+clip01 = lambda x: np.clip(x, 0.0, 1.0)
+# 1) chest and shoulders 12% narrower (chest/spine-weighted skin, from the lower ribs up)
+trunk = clip01(VW[:, gi["chest"]] + VW[:, gi["spine"]] + 0.5 * VW[:, gi["head"]] * (P[:, 2] < 1.56))
+P[:, 0] *= 1.0 - 0.12 * trunk * clip01((P[:, 2] - 1.10) / 0.15)
+# 2) upper arm and forearm girth -15%, about the arm's own axis (the T-pose arm lies along X)
+for sd, sg in (("l", 1.0), ("r", -1.0)):
+    wa = clip01(sum(VW[:, gi[f"{b}.{sd}"]] for b in ("upperarm", "lowerarm", "wrist")))
+    ax_ = np.array([BV[f"upperarm.{sd}"].y, BV[f"upperarm.{sd}"].z])
+    on = (sg * P[:, 0] > 0.15)
+    k = 1.0 - 0.15 * wa * on
+    P[:, 1:3] = ax_ + (P[:, 1:3] - ax_) * k[:, None]
+# 3) shallower pec and ab relief: relax the front of the torso (Laplacian smoothing, masked)
+nbr = [[] for _ in range(nV)]
+for e in M.data.edges:
+    a_, b_ = e.vertices
+    nbr[a_].append(b_); nbr[b_].append(a_)
+front = clip01((0.03 - P[:, 1]) / 0.04) * clip01((P[:, 2] - 1.02) / 0.06) * clip01((1.44 - P[:, 2]) / 0.05) \
+    * clip01((0.19 - np.abs(P[:, 0])) / 0.04) * trunk.clip(0.3, 1)
+for _ in range(10):
+    avg = np.array([P[n_].mean(0) if n_ else P[i_] for i_, n_ in enumerate(nbr)])
+    P += 0.5 * front[:, None] * (avg - P)
+rep["slimming"] = {"chest_shoulder_width": -0.12, "arm_girth": -0.15, "front_relief_smoothing_iters": 10,
+                   "max_vertex_move_m": round(float(np.linalg.norm(P - P0, axis=1).max()), 4)}
+for v in M.data.vertices:
+    v.co = Vector(P[v.index])
+M.data.update()
 NRM = np.array([v.normal[:] for v in M.data.vertices])
 FC = np.array([p.center[:] for p in M.data.polygons])
-gi = {n: i for i, n in enumerate(GN)}
 
 
 def face_dom(p):
@@ -99,7 +130,6 @@ def face_dom(p):
 
 
 FDOM = [face_dom(p) for p in M.data.polygons]
-BV = {n: A.data.bones[n].head_local.copy() for n in KAYKIT_BONES}  # armature at identity: these are world
 assert A.matrix_world == Matrix.Identity(4) and M.matrix_world == Matrix.Identity(4)
 
 # ---------------------------------------------------------------- classify the body's faces
@@ -111,8 +141,10 @@ for i, p in enumerate(M.data.polygons):
     side = "l" if x > 0 else "r"
     ax = abs(x)
     if d == "head" or (z > 1.56 and ax < 0.11):
-        if y < -0.035 and 1.625 < z < 1.765 and ax < 0.062:
-            cls[i] = "face"
+        if y < -0.035 and 1.675 <= z < 1.765 and ax < 0.062:
+            cls[i] = "face"  # the eye band: left as the body, in shadow, a hint of skin at the nose bridge
+        elif y < -0.02 and 1.56 < z < 1.675 and ax < 0.075:
+            cls[i] = "mask"  # the scarf pulled up over nose and mouth
         elif z < 1.625:
             cls[i] = "cowl"
         else:
@@ -122,7 +154,7 @@ for i, p in enumerate(M.data.polygons):
     elif d.startswith(("lowerarm", "wrist")) and ax > 0.50:
         cls[i] = "wrap"
     elif d.startswith(("upperarm", "lowerarm", "wrist")):
-        cls[i] = "scarf" if (ax < 0.30 and z > 1.39) else "shirt"
+        cls[i] = "shirt"
     elif d.startswith(("foot", "toes")) or (d.startswith("lowerleg") and z < 0.27):
         cls[i] = "toecap" if (y < -0.165 and z < 0.10) else "boot"
     elif d.startswith(("upperleg", "lowerleg")) or z < 0.93:
@@ -134,7 +166,7 @@ for i, p in enumerate(M.data.polygons):
         edge += 0.025 * math.sin(ang * 7.0) + rng.uniform(-0.015, 0.015)
         if abs(ang) > 2.2:
             edge -= 0.03
-        cls[i] = "scarf" if (z > edge and ax < 0.30) or z > 1.47 else "shirt"
+        cls[i] = "shirt"  # the loose scarf drape (built below) covers the top
         if z < 0.93:
             cls[i] = "trousers"
 
@@ -145,7 +177,7 @@ la, lb = np.array([0.15, 1.47]), np.array([-0.15, 0.98])
 def dline(x, z):
     p_ = np.array([x, z]); t = np.clip((p_ - la) @ (lb - la) / ((lb - la) @ (lb - la)), 0, 1)
     return np.linalg.norm(p_ - (la + t * (lb - la)))
-strap = [i for i in range(nF) if FDOM[i] in ("hips", "spine", "chest") and cls[i] in ("shirt", "scarf")
+strap = [i for i in range(nF) if FDOM[i] in ("hips", "spine", "chest") and cls[i] == "shirt"
          and dline(FC[i][0], FC[i][2]) < 0.028]
 rep["body_faces"] = {k: cls.count(k) for k in sorted(set(cls))}
 log(f"body faces by garment: {rep['body_faces']}")
@@ -160,10 +192,25 @@ def new_obj(name, me):
     return o
 
 
-BODY_BVH = BVHTree.FromPolygons([tuple(p_) for p_ in P], [tuple(p_.vertices) for p_ in M.data.polygons])
+BODY_POLYS = [tuple(p_.vertices) for p_ in M.data.polygons]
+BODY_BVH = BVHTree.FromPolygons([tuple(p_) for p_ in P], BODY_POLYS)
 
 
-def shell(name, faces, offset, mat_of_face, rigid=None, push=None, smooth=0, clear=None):
+def body_weights(co):
+    """Skin weights at the nearest point of the body surface (nearest face, interpolated): a data transfer."""
+    loc, _, fi, _ = BODY_BVH.find_nearest(co)
+    vs = BODY_POLYS[fi]
+    w = poly_3d_calc([Vector(P[v]) for v in vs], loc)
+    return sum(wi * VW[v] for wi, v in zip(w, vs))
+
+
+def wrap_out(co, off):
+    """The point `off` outside the body surface nearest to co."""
+    loc, nrm, _, _ = BODY_BVH.find_nearest(co)
+    return loc + nrm * off
+
+
+def shell(name, faces, offset, mat_of_face, rigid=None, push=None, smooth=0, clear=None, flat_top=None):
     """Copy body faces `faces`, push each vertex out along the body normal by offset (+ push(v) extra). `smooth`
     relaxes the copy (cloth does not show every muscle), then `clear` puts back any vertex nearer the skin than that."""
     keep = set(faces)
@@ -185,6 +232,10 @@ def shell(name, faces, offset, mat_of_face, rigid=None, push=None, smooth=0, cle
     for _ in range(smooth):
         bmesh.ops.smooth_vert(bm_, verts=[v for v in bm_.verts if not v.is_boundary], factor=0.5,
                               use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    if flat_top:  # a straight top edge (the face wrap's line under the eyes), not the body's face-by-face stair
+        for v in bm_.verts:
+            if v.is_boundary and v.co.z > flat_top - 0.07:
+                v.co.z = flat_top
     if clear:
         for v in bm_.verts:
             loc, nrm, _, _ = BODY_BVH.find_nearest(v.co)
@@ -226,10 +277,16 @@ def hood_push(co, s_):
     return co
 parts.append(shell("hood", faces_of("hood"), lambda s_: 0.044 + 0.012 * max(0.0, P[s_][2] - 1.70) / 0.1,
                    "cloth_slate", push=hood_push, smooth=3, clear=0.035))
+# the hood's lining: a second, closer shell, dark, facing inward, so the opening falls off into shadow
+lining = shell("hood_lining", faces_of("hood"), lambda s_: 0.030 + 0.012 * max(0.0, P[s_][2] - 1.70) / 0.1,
+               "shadow", push=hood_push, smooth=3, clear=0.022)
+for p_ in lining.data.polygons:
+    p_.flip()
+parts.append(lining)
 parts.append(shell("cowl", faces_of("cowl"), 0.032, "cloth_slate", smooth=3, clear=0.024))
-# the scarf hangs off the body: thicker toward its torn edge, so it reads as cloth over the shoulders
-parts.append(shell("scarf", faces_of("scarf"), lambda s_: 0.034 + 0.03 * float(np.clip((1.45 - P[s_][2]) / 0.2, 0, 1)), "cloth_slate",
-                   smooth=8, clear=0.028))
+# the lower face wrap: the scarf over nose and mouth, standing off the face so it reads as cloth
+parts.append(shell("mask", faces_of("mask"), lambda s_: 0.026 + 0.012 * float(np.clip((1.66 - P[s_][2]) / 0.08, 0, 1)),
+                   "cloth_slate", smooth=8, clear=0.018, flat_top=1.676))
 parts.append(shell("shirt", faces_of("shirt"), 0.010, "cloth_navy", smooth=3, clear=0.007))
 wrapf = faces_of("wrap")
 ember = set(rng.sample(wrapf, max(1, len(wrapf) * 22 // 100)))
@@ -356,48 +413,135 @@ parts.append(skirt_panel("skirt_right", D(-100), D(-34), ZHEM + 0.04, "cloth_bon
 parts.append(skirt_panel("skirt_back", D(104), D(256), ZHEM - 0.02, "cloth_bone", "cloth_back", 0.6))
 parts.append(skirt_panel("apron", D(-9), D(9), 0.62, "leather", "cloth_front", 0.0, apron=True))
 
-# mantle: torn cloth hanging behind the left shoulder to the waist, flaring outward
+# ---- the scarf: a big loose drape round the neck, over both shoulders, hanging in a V to the sternum
+def drape():
+    ncol, nrow = 40, 7
+    rows = []
+    reach = [nrow - rng.choice((0, 0, 1, 1, 2)) for _ in range(ncol)]  # torn edge: columns of random length
+    for r in range(nrow + 1):
+        t = r / nrow
+        row = []
+        for c in range(ncol + 1):
+            th = 2 * math.pi * c / ncol  # 0 = front, +pi/2 = his left
+            fr, bk, sd = max(0.0, math.cos(th)), max(0.0, -math.cos(th)), math.sin(th) ** 2
+            drop = 0.30 * fr ** 3 + 0.10 * sd + 0.20 * bk ** 2  # V to the sternum, short over the shoulders
+            rad = 0.085 + t * (0.15 * sd + 0.11 * fr + 0.12 * bk)
+            z = 1.565 - t * drop - 0.03 * t * sd
+            p_ = Vector((math.sin(th) * rad, -math.cos(th) * rad * 0.95 + 0.012, z))
+            # stands 3-6 cm off the body; thick folds running down the cloth
+            off = 0.030 + 0.030 * t + 0.014 * t * math.sin(7 * th + 1.3) + 0.006 * math.sin(13 * th)
+            row.append(wrap_out(p_, off))
+        rows.append(row)
+    o = grid_obj("scarf", rows, lambda r, c: "cloth_slate", keep_face=lambda r, c: r < reach[c])
+    # weld the seam at the back
+    bm_ = bmesh.new(); bm_.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm_, verts=bm_.verts[:], dist=1e-4)
+    bm_.to_mesh(o.data); bm_.free()
+    # weights: the body's at the nearest skin; the front end blends into a short chain
+    j = [Vector((0.0, -0.20, 1.44)), Vector((0.0, -0.215, 1.35)), Vector((0.0, -0.22, 1.26))]
+    CHAINS.append(("cloth_scarf_1", j[0], j[1], "chest"))
+    CHAINS.append(("cloth_scarf_2", j[1], j[2], "cloth_scarf_1"))
+    co = np.array([v.co[:] for v in o.data.vertices])
+    bw = np.array([body_weights(Vector(c_)) for c_ in co])
+    ang = np.arctan2(co[:, 0], -co[:, 1])
+    f = np.clip(np.cos(ang), 0, 1) ** 3 * np.clip((1.47 - co[:, 2]) / 0.12, 0, 1)
+    u = np.clip((1.44 - co[:, 2]) / 0.18, 0, 1)
+    final = {GN[k]: bw[:, k] * (1 - f) for k in range(len(GN)) if bw[:, k].max() > 1e-4}
+    final["cloth_scarf_1"] = f * (1 - u)
+    final["cloth_scarf_2"] = f * u
+    CH_W.append((o, final))
+    return o
+
+
+parts.append(drape())
+
+
+# ---- the mantle: torn bone-white cloth down the outside of the left upper arm, from under the pauldron to the elbow
 def mantle():
-    cols, nrow = 7, 9
-    hem = [0.98 + rng.uniform(-0.06, 0.05) for _ in range(cols + 1)]
+    ua_, el_ = BV["upperarm.l"], BV["lowerarm.l"]
+    seg, nrow = 12, 8
+    x0, x1 = ua_.x + 0.03, el_.x + 0.05
+    ends = [x1 + rng.uniform(-0.06, 0.04) + (0.03 if c % 3 == 1 else 0.0) for c in range(seg + 1)]
     rows = []
     for r in range(nrow + 1):
         t = r / nrow
         row = []
-        for c in range(cols + 1):
-            uu = c / cols
-            z = 1.47 + (hem[c] - 1.47) * t
-            x = 0.06 + 0.22 * uu + 0.05 * t * uu
-            y = 0.150 - 0.05 * uu * uu + 0.03 * t + 0.01 * math.sin(c * 1.7)
-            if t == 0:  # top edge sits on the scarf over the shoulder blade
-                y = 0.13 + 0.02 * uu
-            row.append(Vector((x, y, z)))
+        for c in range(seg + 1):
+            a_ = D(-115) + D(230) * c / seg  # 0 = top of the T-pose arm = the outside once the arm is down
+            x = x0 + (ends[c] - x0) * t
+            rad = 0.078 + 0.050 * t + 0.008 * math.sin(c * 2.1 + r)
+            p_ = Vector((x, ua_.y + math.sin(a_) * rad, ua_.z + math.cos(a_) * rad))
+            loc, nrm, _, _ = BODY_BVH.find_nearest(p_)
+            if (p_ - loc).dot(nrm) < 0.022:
+                p_ = loc + nrm * 0.022
+            row.append(p_)
         rows.append(row)
-    tear = {c: nrow - rng.choice((0, 1, 1, 2)) for c in range(cols)}
-    o = grid_obj("mantle", rows, lambda r, c: "cloth_slate" if (r > 5 and rng.random() < 0.45) else "cloth_bone",
+    tear = {c: nrow - rng.choice((0, 0, 1, 2)) for c in range(seg)}
+    o = grid_obj("mantle", rows, lambda r, c: "cloth_slate" if (r > 4 and rng.random() < 0.4) else "cloth_bone",
                  keep_face=lambda r, c: r < tear[c])
-    joints = [Vector((0.20, 0.16 + 0.02 * j, 1.47 - (1.47 - 0.98) * j / 3)) for j in range(4)]
-    for j in range(3):
-        CHAINS.append((f"cloth_mantle_{j + 1}", joints[j], joints[j + 1], "chest" if j == 0 else f"cloth_mantle_{j}"))
+    js = [Vector((x0 + (x1 - x0) * k / 3, ua_.y, ua_.z + 0.095)) for k in range(4)]
+    for k in range(3):
+        CHAINS.append((f"cloth_mantle_{k + 1}", js[k], js[k + 1], "upperarm.l" if k == 0 else f"cloth_mantle_{k}"))
     co = np.array([v.co[:] for v in o.data.vertices])
-    u = np.clip((1.47 - co[:, 2]) / 0.49, 0, 1.3) * 3
-    top = np.clip(1 - (1.47 - co[:, 2]) / 0.08, 0, 1)
+    u = np.clip((co[:, 0] - x0) / (x1 - x0), 0, 1.2)
+    arm = 1.0 - 0.6 * np.clip(u, 0, 1)  # always partly on the arm, so it follows it with no springs running
     ws, tot = {}, np.zeros(len(co))
-    for j in range(3):
-        w = np.clip(1 - np.abs(u - (j + 0.5)), 0, 1)
-        if j == 0:
-            w = np.where(u < 0.5, 1.0, w)
-        if j == 2:
-            w = np.where(u > 2.5, 1.0, w)
-        ws[f"cloth_mantle_{j + 1}"] = w; tot += w
-    final = {"chest": top * 0.8, "upperarm.l": top * 0.2}
-    for k, w in ws.items():
-        final[k] = w / np.maximum(tot, 1e-9) * (1 - top)
+    for k in range(3):
+        w = np.clip(1 - np.abs(u * 3 - (k + 0.5)), 0, 1)
+        if k == 0:
+            w = np.where(u * 3 < 0.5, 1.0, w)
+        if k == 2:
+            w = np.where(u * 3 > 2.5, 1.0, w)
+        ws[f"cloth_mantle_{k + 1}"] = w; tot += w
+    final = {"upperarm.l": arm}
+    for k_, w in ws.items():
+        final[k_] = w / np.maximum(tot, 1e-9) * (1 - arm)
     CH_W.append((o, final))
     return o
 
 
 parts.append(mantle())
+
+
+# ---- a sheathed blade across the back on the cross strap: hilt over the left shoulder, tip at the right hip
+def sheath():
+    top, tip = (0.12, 1.40), (-0.12, 1.00)
+    nseg = 8
+    pts = []
+    for k in range(nseg + 1):
+        t = k / nseg
+        x, z = top[0] + (tip[0] - top[0]) * t, top[1] + (tip[1] - top[1]) * t
+        loc, nrm, _, _ = BODY_BVH.ray_cast(Vector((x, 0.6, z)), Vector((0, -1, 0)))
+        y = (loc.y if loc else 0.12) + 0.058
+        pts.append(Vector((x, y, z)))
+    d = (pts[-1] - pts[0]).normalized()
+    side = d.cross(Vector((0, 1, 0))).normalized()
+    up = Vector((0, 1, 0))
+    rows = []
+    for k, c_ in enumerate(pts):
+        w = 0.030 * (1.0 - 0.45 * k / nseg)
+        ring = []
+        for a_ in range(6):
+            an = 2 * math.pi * a_ / 6
+            ring.append(c_ + side * math.cos(an) * w + up * math.sin(an) * 0.014)
+        ring.append(ring[0].copy())
+        rows.append(ring)
+    sh = grid_obj("sheath", rows, lambda r, c: "leather")
+    # hilt: guard, grip and pommel above the sheath's mouth (steel), pointing up over the left shoulder
+    hp = []
+    for k, (l_, w) in enumerate(((0.0, 0.07), (0.012, 0.07), (0.016, 0.016), (0.13, 0.014), (0.135, 0.026), (0.16, 0.022))):
+        c_ = pts[0] - d * l_
+        ring = [c_ + side * math.cos(2 * math.pi * a_ / 6) * w + up * math.sin(2 * math.pi * a_ / 6) * min(w, 0.018)
+                for a_ in range(6)]
+        ring.append(ring[0].copy())
+        hp.append(ring)
+    hilt = grid_obj("hilt", hp, lambda r, c: "steel")
+    for o in (sh, hilt):
+        o.vertex_groups["chest"].add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+    return [sh, hilt]
+
+
+parts += sheath()
 
 
 # ---------------------------------------------------------------- rigid steel
@@ -459,19 +603,42 @@ for s_ in "lr":
     o.vertex_groups[f"lowerleg.{s_}"].add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
     parts.append(o)
 
+# ---- the eye band: a small grid laid on the face between the face wrap and the hood (rigid to the head):
+#      dark skin across the nose bridge and cheekbones, the eye sockets and the brow in shadow
+def eye_band():
+    xs = [-0.062 + 0.124 * k / 10 for k in range(11)]
+    zs = [1.668, 1.684, 1.700, 1.716, 1.732, 1.748]
+    def on_face(x, z):  # straight back onto the face (nearest-point would bunch every vertex onto the nose)
+        loc, _, _, _ = BODY_BVH.ray_cast(Vector((x, -0.4, z)), Vector((0, 1, 0)))
+        return loc + Vector((0, -0.004, 0))
+    rows = [[on_face(x, z) for x in xs] for z in zs]
+
+    def mat(r, c):
+        xc, zc = (xs[c] + xs[c + 1]) / 2, (zs[r] + zs[r + 1]) / 2
+        if zc > 1.728 or abs(xc) > 0.050:
+            return "shadow"
+        if 0.010 < abs(xc) < 0.044 and 1.690 < zc < 1.722:
+            return "shadow"
+        return "skin"
+    o = grid_obj("eye_band", rows, mat)
+    o.vertex_groups["head"].add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+    return o
+
+
+parts.append(eye_band())
+
 # ---------------------------------------------------------------- body: keep only the face (in the hood's shadow)
 bm = bmesh.new()
 bm.from_mesh(M.data)
 bm.faces.ensure_lookup_table()
-bmesh.ops.delete(bm, geom=[f for f in bm.faces if cls[f.index] != "face"], context="FACES")
+bmesh.ops.delete(bm, geom=bm.faces[:], context="FACES")  # all covered; the eye band is its own small grid
 bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
 bm.to_mesh(M.data)
 bm.free()
 M.data.materials.clear()
 for m in MNAMES:
     M.data.materials.append(MAT[m])
-for p in M.data.polygons:
-    p.material_index = MNAMES.index("skin")
+
 
 # ---------------------------------------------------------------- chain bones
 bpy.context.view_layer.objects.active = A
