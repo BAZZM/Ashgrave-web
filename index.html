@@ -197,7 +197,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_4ddfffdc1f.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_b723fbcc70.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -215,7 +215,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":3232574,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":3233614,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -327,14 +327,15 @@ const engine = new Engine(GODOT_CONFIG);
 		// beside the game pack only on the Full tier AND in such a look (?look=a, ?look=classic...; a --look= game argument
 		// wins over the URL, as in mats.gd cel()). It is handed to the engine as desk.pck, which the game mounts
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
-		var DESK="desk_121752d754.wasm",DESK_SIZE=3190626;
+		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
+		var DESK="desk_1f05d74548.wasm",DESK_SIZE=3190962,DESK_ALL=0;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;
 			for (var gi = 0; gi < user.length; gi++) { if (String(user[gi]).indexOf('--look=') === 0) { lookWant = String(user[gi]).slice(7); } }
 			if (!lookWant) { lookWant = new URLSearchParams(location.search).get('look') || ''; }
 		} catch (e) {}
-		if (DESK && window.__ag && window.__ag.tier === 'full' && lookWant !== '' && lookWant !== 'cel') {
+		if (DESK && window.__ag && window.__ag.tier === 'full' && (DESK_ALL || (lookWant !== '' && lookWant !== 'cel'))) {
 			try { engine.config.fileSizes[DESK] = DESK_SIZE; } catch (e) {}
 			var deskP = engine.preloadFile(DESK, 'desk.pck').catch(function (e) { console.warn('desktop add-on not loaded', e); });
 			var start0 = engine.start;
