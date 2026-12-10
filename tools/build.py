@@ -41,6 +41,7 @@ INDEX = ROOT / "index.html"
 GODOT_VERSION = (4, 5, 2)
 ALIGN = 16
 TEX_DIR = "assets/textures/"
+DESK_DIR = "desk/"  # desktop-only assets: all of it goes in the add-on (addon_paths)
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
@@ -136,6 +137,11 @@ def addon_paths() -> set:
         rel = imp.relative_to(GAME / TEX_DIR).as_posix()[: -len(".png.import")]
         if rel in SHIPPED_TEXTURES or rel in RIG_TEXTURES:
             out |= import_paths(imp)
+    # The desktop folder (game/desk/): every file under it, and the imported forms its .import files name, goes in the
+    # add-on with no list to edit. Load from it only through Quality.desk() (docs/PERF_BUDGET.md, "Tier-aware assets").
+    for f in (GAME / DESK_DIR).rglob("*") if (GAME / DESK_DIR).is_dir() else []:
+        if f.is_file():
+            out |= import_paths(f) if f.suffix == ".import" else {f.relative_to(GAME).as_posix()}
     return out
 
 
@@ -236,18 +242,23 @@ def main() -> int:
     dname = "desk_%s.wasm" % hashlib.sha1(desk).hexdigest()[:10] if desk else ""
     html = INDEX.read_text()
     current = re.search(r"game_[0-9a-f]{10}\.wasm", html).group(0)
-    m = re.search(r'var DESK="(desk_[0-9a-f]{10}\.wasm|)",DESK_SIZE=\d+;', html)
+    m = re.search(r'var DESK="(desk_[0-9a-f]{10}\.wasm|)",DESK_SIZE=\d+,DESK_ALL=[01];', html)
     assert m, "index.html no longer names the desktop add-on (var DESK=...)"
     dcurrent = m.group(1)
     new_html = html.replace(current, name)
-    new_html = new_html.replace(m.group(0), 'var DESK="%s",DESK_SIZE=%d;' % (dname, len(desk)))
+    # DESK_ALL: game/desk/ holds an asset (anything but its README), which every look may use, so the page fetches the
+    # add-on on the Full tier whatever the look; with 0 only a non-cel look fetches it (the textures alone are look-bound).
+    desk_all = any(f.is_file() and f.name != "README.txt" for f in (GAME / DESK_DIR).rglob("*")) if (GAME / DESK_DIR).is_dir() else False
+    new_html = new_html.replace(m.group(0), 'var DESK="%s",DESK_SIZE=%d,DESK_ALL=%d;' % (dname, len(desk), int(desk_all)))
     new_html = splash_html(new_html)
     new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)
     assert n == 1, "index.html no longer has the pack size in GODOT_CONFIG"
 
     if "--check" in sys.argv:
-        ok = current == name and (ROOT / name).is_file() and (ROOT / name).read_bytes() == pack and splash_html(html) == html
-        ok = ok and dcurrent == dname and (not dname or (ROOT / dname).read_bytes() == desk)
+        # The page must be exactly what a build would write (pack names and sizes, the add-on's name, size and DESK_ALL),
+        # and both packs present with the bytes a build makes; a missing file reads as stale.
+        same = lambda f, b: (ROOT / f).is_file() and (ROOT / f).read_bytes() == b
+        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk))
         print("up to date" if ok else "stale: run tools/build.py")
         return 0 if ok else 1
 

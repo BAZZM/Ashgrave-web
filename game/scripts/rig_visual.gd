@@ -498,7 +498,14 @@ static func _merged(list: Array) -> Mesh:
 		for p in list:
 			var m := _own_mesh(p[0])
 			if m != null:
-				st.append_from(m, 0, p[1])
+				# A piece already carries its ink normals in CUSTOM0 as signed bytes (_ink_normals), which SurfaceTool
+				# cannot read back ("Extracting Byte/Half formats is not supported"): merge a copy without them. The
+				# merged mesh gets its own below, worked out after each piece is in its place.
+				var arr := m.surface_get_arrays(0)
+				arr[Mesh.ARRAY_CUSTOM0] = null
+				var plain := ArrayMesh.new()
+				plain.add_surface_from_arrays(m.surface_get_primitive_type(0), arr)
+				st.append_from(plain, 0, p[1])
 				any = true
 		loads += 1
 		_merged_cache[key] = _ink_normals(st.commit()) if any else null
