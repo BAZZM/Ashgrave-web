@@ -174,6 +174,7 @@ func _buttons() -> Dictionary:
 		"skills": Rect2(s.x - 394, 26, 120, 60),
 		"quests": Rect2(s.x - 536, 26, 130, 60),
 		"online": Rect2(s.x - 716, 26, 168, 60),
+		"build": Rect2(s.x - 846, 26, 118, 60),
 	}
 
 
@@ -242,7 +243,39 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
-			KEY_ESCAPE: _close()
+			KEY_ESCAPE:
+				if screen == "" and _builder() != null and _builder().active:
+					_builder().toggle()
+				_close()
+			KEY_B:
+				if screen == "" and world.is_land and world.has_method("builder") and world.started:
+					world.builder().toggle()
+			KEY_X:
+				if screen == "" and _builder() != null and _builder().active:
+					_builder().remove()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+				if screen == "" and _builder() != null and _builder().active:
+					_builder().pick = _builder().ORDER[event.keycode - KEY_1]
+
+
+## The land's home building (overworld_build.gd) once loaded, or null (not yet used; the tower; the pin's stand-in world).
+func _builder() -> Variant:
+	return world.get("build") if world.is_land else null
+
+
+## Whether this world can build at all (the land; not the pin's stand-in world).
+func _can_build() -> bool:
+	return world.is_land and world.has_method("builder")
+
+
+## The piece bar shown while building: one box per piece, under the top buttons.
+func _build_bar() -> Array:
+	var n := 9  # overworld_build.gd ORDER
+	var w := minf(96.0, (size.x - 440.0) / n - 8.0)
+	var out: Array = []
+	for i in n:
+		out.append(Rect2(size.x - 24 - (n - i) * (w + 8.0), 100, w, 52))
+	return out
 
 
 func _close() -> void:

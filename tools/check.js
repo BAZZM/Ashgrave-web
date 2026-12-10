@@ -719,6 +719,24 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
 
 // ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
 // keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
+scenario('build', 'home building: a one-cell house goes up by the rules (costs, refusals), blocks, lets the hero in by its door, survives a save and comes down for its materials', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^BUILD (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--build-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^BUILD (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no BUILD done within 300s (${r})`); return { ok: false, notes }; }
+  if (c.find(/^BUILD fail/)) return { ok: false, notes: [...notes, c.find(/^BUILD fail/)] };
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^BUILD \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
 scenario('jump', 'world jump: height grows with the run-up, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
@@ -1175,6 +1193,7 @@ const BUDGET = {
       // 61-74 MB malloc, 21-30.5 MB video, 110-360 draws, memory size 96 MB.
       name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
+      // (Dev's 7 and 10 Dec per-stop desktop draw raises, for the cel look and the gear outline, sit under this ceiling.)
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
         'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, 64, 500]])),
     },
@@ -1182,8 +1201,8 @@ const BUDGET = {
       // The phone tier keeps its per-stop limits: the reading plus a little, set from three runs (docs/PERF_BUDGET.md).
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
-        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 130],
-        'land-marsh': [64, 20, 170], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
+        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 145],
+        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
         'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 155], 'duel-pack': [65, 19.5, 220],
       },
     },

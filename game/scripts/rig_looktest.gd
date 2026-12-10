@@ -13,7 +13,7 @@ extends Node3D
 ##                  after another (tools/rig_shots.js advances with window.__lt_next), then the knight alone
 ##                  and the empty ground for the luminance measure (tools/g3_measure.py).
 ##   rig-lineup     foes side by side in the game's own looks and scales, idling (tools/foe_lineup.js):
-##                  --lineup=thrall,bandit,guardian3 (rig.json keys), --lineup-yaw=DEG turns them, --lineup-pose=slash|windup
+##                  --lineup=thrall,bandit,guardian3 (rig.json keys; "hero" is the heir), --lineup-yaw=DEG turns them, --lineup-pose=slash|windup
 
 const RigVisual := preload("res://scripts/rig_visual.gd")
 const RigCheck := preload("res://scripts/rig_check.gd")
@@ -293,7 +293,9 @@ func _lineup() -> void:
 	var top := 1.0
 	for key in keys:
 		var look: Dictionary
-		if key.begins_with("guardian") or key.begins_with("elite") or key.begins_with("lesser"):
+		if key == "hero":
+			look = FighterVisual.hero_cfg().merged({"shield": true})
+		elif key.begins_with("guardian") or key.begins_with("elite") or key.begins_with("lesser"):
 			var kind: String = key.rstrip("0123456789")
 			look = EnemyDef.make_encounter("boss" if kind == "guardian" else kind, int(key.trim_prefix(kind)), 0).look
 		elif key.begins_with("npc_"):
@@ -307,7 +309,13 @@ func _lineup() -> void:
 	for i in keys.size():
 		var key: String = keys[i]
 		var look: Dictionary = looks[i]
-		var r: FighterVisual = FighterVisual.add_foe(self, key, look)
+		var r: FighterVisual
+		if key == "hero":  # the heir, as the duel builds it
+			r = FighterVisual._new_rig()
+			r.configure(look)
+			add_child(r)
+		else:
+			r = FighterVisual.add_foe(self, key, look)
 		r.set("manual_clock", true)
 		r.position = Vector3(x0 + gap * i, 0, -2.0)
 		r.rotation.y = PI + yaw
