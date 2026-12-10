@@ -461,6 +461,12 @@ func _build_cinder() -> void:
 		_rig.add_child(_mj)
 		_mj.call(&"setup", self, _sk, mj_id)
 	_start_player()
+	# Debug (`--aura=LEVEL`, `--aura=auto`): the sorcery aura on the hero (mod_aura.gd, loaded only then). A rebuild
+	# replaces the one it has.
+	if _rig_kind == "hero":
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--aura="):
+				(load("res://scripts/mod_aura.gd") as GDScript).call(&"attach_arg", self, a.trim_prefix("--aura="), _clash * 2.4)
 
 
 ## The bone scales of rig.json's "shape" (docs/CONTENT_DATA.md): a bone named without its side (`upperleg`) is both
