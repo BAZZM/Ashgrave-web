@@ -1004,12 +1004,16 @@ void vertex() {
 		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
 	}
 	float d = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	float s = length(MODEL_MATRIX[1].xyz);
 	vec3 dir = dot(CUSTOM0.xyz, CUSTOM0.xyz) > 0.25 ? CUSTOM0.xyz : NORMAL;  // CUSTOM0: one smoothed normal per place (rig_visual.gd _ink_normals)
+	// The push is worked out in world space and taken back, so a box scaled unevenly (a wall cap 3.8 x 0.6 x 3.8, a
+	// roof) gets the same line all round; the old push in the mesh's own space stretched with the scale into slabs.
+	mat3 m = mat3(MODEL_MATRIX);
+	mat3 mi = inverse(m);
+	vec3 wdir = normalize(transpose(mi) * dir);
 	if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
-		dir = normalize(mix(NORMAL, normalize(VERTEX), radial));
+		wdir = normalize(mix(normalize(transpose(mi) * NORMAL), normalize(m * VERTEX), radial));
 	}
-	VERTEX += dir * width * clamp(d * 0.15, 1.0, far_k) / max(s, 0.001);
+	VERTEX += mi * wdir * width * clamp(d * 0.15, 1.0, far_k);
 }
 void fragment() {
 	ALBEDO = ink;

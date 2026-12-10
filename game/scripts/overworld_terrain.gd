@@ -37,6 +37,7 @@ var _warmed := false
 ## level (Run.quality_rev) re-meshes the loaded chunks one per frame; the textures are released after the last swap to flat.
 var _q_rev := -1
 var _remesh: Array = []
+var _recolour: Array = []
 var _tex_state := false
 const WATER_N := 32
 ## Debug: `--flatground` keeps the flat look at Full quality (before pictures; docs/TEXTURE_LOOK.md).
@@ -207,7 +208,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 			var x := origin.x + ix * step
 			var z := origin.y + iz * step
 			var b := Land.biome(x, z)
-			var base: Color = Look.tint(TexKit.TINT_GRAIN.get(b, Land.BIOMES[b].ground), "ground", false, b)
+			var base: Color = Look.tint(Land.healed(b, TexKit.TINT_GRAIN.get(b, Land.BIOMES[b].ground)), "ground", false, b)
 			cols[i] = base.darkened(0.12 * (0.5 + 0.5 * sin(x * 0.7 + sin(z * 0.9)) * sin(z * 0.6)))
 			var p := Vector2(x, z)
 			var rd := 9999.0
@@ -265,6 +266,11 @@ func _step_water() -> void:
 	_job.chunk.water = Kit._part(_job.root, _water_mesh(origin), Vector3.ZERO, TexKit.water(TexKit.GRAIN, TexKit.world_pal()))
 
 
+## BOOOKINESS rose: re-colour the loaded ground (one chunk a frame, through _follow_quality). Trees follow as chunks reload.
+func recolour() -> void:
+	_recolour = ow._chunks.keys()
+
+
 ## Put a chunk's ground and water (if any) into the current look.
 func _apply_look(chunk: Dictionary, textured: bool) -> void:
 	var origin: Vector2 = chunk.origin
@@ -314,6 +320,10 @@ func _follow_quality(build_all: bool) -> void:
 		_q_rev = Run.quality_rev
 		_remesh = ow._chunks.keys()
 	var want := _textured()
+	if not _recolour.is_empty():
+		var kr: Vector2i = _recolour.pop_back()
+		if ow._chunks.has(kr) and ow._chunks[kr].has("ground") and is_instance_valid(ow._chunks[kr].ground):
+			_apply_look(ow._chunks[kr], bool(ow._chunks[kr].get("tex", false)))
 	var want_any := want or _trees_textured()  # the textures are held while ground or trees use them (debug flags can split the two)
 	if _remesh.is_empty():
 		if _tex_state and not want_any:
@@ -615,6 +625,12 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 				_scatter(multi, "cards", "leaf", leaf, p, spin, size, 1.0, "cards")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.55 * size))
 		"dead":
+			# BOOOKINESS: a third of the dead trees live again per level (picked by place, not by the roll, so the rest stays put).
+			if b in Land.HEAL and fposmod(sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453, 1.0) < Land.heal(b):
+				_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_dec")
+				_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
+				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
+				return
 			_scatter(multi, "dead", "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":

@@ -64,6 +64,29 @@ const BIOMES := {
 	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre"},
 }
 
+## BOOOKINESS (overworld_booky.gd): each region's level 0-3, set when the land loads and as it rises.
+## A level moves the ground toward HEAL (warmer, greener) and the sky toward Ballusbag's, a third per level,
+## and calms the region's foes (NOTICE: how near a foe spots you, by level; 0 = never starts a fight).
+static var booky := {}
+const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
+const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48")}
+const NOTICE := [11.0, 8.0, 5.0, 0.0]
+const LEASH := [30.0, 22.0, 15.0, 0.0]
+
+
+static func heal(b: String) -> float:
+	return float(booky.get(b, 0)) / 3.0
+
+
+static func healed(b: String, c: Color) -> Color:
+	return c.lerp(HEAL[b], heal(b)) if HEAL.has(b) and booky.get(b, 0) > 0 else c
+
+
+## The aggro level of a region's foes: the Ashlands always fight.
+static func calm_level(b: String) -> int:
+	return 0 if b == "ashlands" else int(booky.get(b, 0))
+
 ## Road and shore blends in ground_color_with: Dirt trail light (bible 2.1) and a muddy shore.
 const ROAD_COLOR := Color("#8A7552")
 const SHORE_COLOR := Color("#5A5238")
@@ -284,7 +307,7 @@ static func road_segments_near(box: Rect2, margin: float) -> Array:
 ## ground_color() for a point whose biome the caller already has, with the road segments
 ## that can matter (road_segments_near of a box holding the point and a margin of 3.2).
 static func ground_color_with(x: float, z: float, b: String, segs: Array) -> Color:
-	var c: Color = BIOMES[b].ground
+	var c: Color = healed(b, BIOMES[b].ground)
 	var n := 0.5 + 0.5 * sin(x * 0.7 + sin(z * 0.9)) * sin(z * 0.6)
 	c = c.darkened(0.12 * n)
 	var p := Vector2(x, z)

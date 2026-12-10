@@ -1,7 +1,7 @@
 extends Node
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT"}
 
 var ow: Overworld
 var _reached := ""
@@ -34,10 +34,14 @@ func _check_surroundings(delta: float) -> void:
 			var v2: FighterVisual = e.node
 			var home_d: float = (e.pos as Vector3).distance_to(e.home)
 			var walking := 0.0
-			if d < 11.0 and home_d < 30.0 and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			var calm := Land.calm_level(e.get("biome", ""))
+			if calm >= 3 and d < best:
+				best = d
+				ow.near = e
+			if d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
-				e.pos += to.normalized() * 2.6 * delta
+				e.pos += to.normalized() * (2.6 - 0.2 * calm) * delta
 				v2.rotation.y = atan2(-to.x, -to.z)
 				walking = 0.7
 			elif home_d > 1.0 and d > 16.0:
@@ -51,7 +55,7 @@ func _check_surroundings(delta: float) -> void:
 			v2.set_walk(walking)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft():
+			if d < 2.5 and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft():
 				ow.duels._start_duel(e)
 				return
 		elif e.type == "beast":
@@ -126,6 +130,8 @@ func interact() -> void:
 			ow.hud.talk(words)
 		"beast":
 			_shoot(e)
+		"foe":
+			ow.duels._start_duel(e)
 		"player":
 			ow.duels._challenge(e)
 			return
@@ -239,6 +245,10 @@ func _task_talk() -> void:
 		Run.data.gold += int(task.gold)
 		Sfx.ui("coin")
 		Run.train("slaying", int(task.xp))
+		var hr: String = ow.booky.foe_region(task.foe)
+		if hr != "":
+			var bk: Array = Run.data.bk.get(hr, [0, 0])
+			Run.data.bk[hr] = [int(bk[0]), int(bk[1]) + 1]
 		Run.captions.append("Tallyman: \"Clean work. Here is your %d garlic. Come back for another.\"" % task.gold)
 		Run.data.task = {}
 	else:

@@ -215,6 +215,8 @@ static func defaults() -> Dictionary:
 		"looted": [],
 
 		"builds": [],
+
+		"bk": {},
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
@@ -535,6 +537,10 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
 		Quests.on_kill(encounter.wild)
+		var bkr: String = encounter.get("biome", "")
+		if bkr != "":
+			var bk: Array = data.bk.get(bkr, [0, 0])
+			data.bk[bkr] = [int(bk[0]) + 1, int(bk[1])]
 		if data.task.get("foe", "") == encounter.wild and int(data.task.have) < int(data.task.need):
 			data.task.have = int(data.task.have) + 1
 			if int(data.task.have) >= int(data.task.need):
