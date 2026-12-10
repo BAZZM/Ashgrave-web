@@ -105,6 +105,29 @@
    "cloth_brute_b_l_2",
    "cloth_brute_b_c_1",
    "cloth_brute_b_c_2",
+   "cloth_guardian2_sw_1",
+   "cloth_guardian2_sw_2",
+   "cloth_guardian2_sw_3",
+   "cloth_guardian2_sw_4",
+   "cloth_guardian2_loin_1",
+   "cloth_guardian2_loin_2",
+   "cloth_guardian2_loin_3",
+   "cloth_guardian2_back_1",
+   "cloth_guardian2_back_2",
+   "cloth_guardian2_back_3",
+   "cloth_guardian2_back_4",
+   "cloth_guardian2_fl_1",
+   "cloth_guardian2_fl_2",
+   "cloth_guardian2_fl_3",
+   "cloth_guardian2_fl_4",
+   "cloth_guardian2_fr_1",
+   "cloth_guardian2_fr_2",
+   "cloth_guardian2_fr_3",
+   "cloth_guardian2_fr_4",
+   "cloth_guardian2_sn_1",
+   "cloth_guardian2_sn_2",
+   "cloth_guardian2_sn_3",
+   "cloth_guardian2_sn_4",
    "cloth_hexer_cape_1",
    "cloth_hexer_cape_2",
    "cloth_hexer_cape_3",
@@ -145,6 +168,16 @@
    "cloth_keeper_sheath_1",
    "cloth_keeper_sheath_2",
    "cloth_keeper_sheath_3",
+   "cloth_poacher_cape_1",
+   "cloth_poacher_cape_2",
+   "cloth_poacher_cape_3",
+   "cloth_poacher_cape_4",
+   "cloth_poacher_loin_1",
+   "cloth_poacher_loin_2",
+   "cloth_poacher_loin_3",
+   "cloth_poacher_rag_1",
+   "cloth_poacher_rag_2",
+   "cloth_poacher_rag_3",
    "cloth_pyre_f_1",
    "cloth_pyre_f_2",
    "cloth_pyre_f_3",
@@ -1648,6 +1681,357 @@
    "equip_key": "hair.cloak"
   },
   {
+   "file": "head_guardian2_wraps.glb",
+   "slot": "head",
+   "layer": "underclothes",
+   "tris": 335,
+   "verts": 263,
+   "bytes": 65628,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_white",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian2_head_lines"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.underclothes"
+  },
+  {
+   "file": "neck_guardian2_hood.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 710,
+   "verts": 483,
+   "bytes": 76936,
+   "bones_weighted": [
+    "chest",
+    "cloth_guardian2_sw_1",
+    "cloth_guardian2_sw_2",
+    "cloth_guardian2_sw_3",
+    "cloth_guardian2_sw_4",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [
+    "cloth_guardian2_sw_1",
+    "cloth_guardian2_sw_2",
+    "cloth_guardian2_sw_3",
+    "cloth_guardian2_sw_4"
+   ],
+   "materials": [
+    "cloth_white",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_guardian2_chest.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 956,
+   "verts": 647,
+   "bytes": 111792,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_dark",
+    "cloth_navy",
+    "cloth_slate",
+    "cloth_white",
+    "ember",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_guardian2_wraps.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 1162,
+   "verts": 840,
+   "bytes": 115792,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_white",
+    "iron_black",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "hands_guardian2_wraps.glb",
+   "slot": "hands",
+   "layer": "underclothes",
+   "tris": 480,
+   "verts": 365,
+   "bytes": 38628,
+   "bones_weighted": [
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_white"
+   ],
+   "hides_regions": [
+    "hands"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hands.underclothes"
+  },
+  {
+   "file": "legs_guardian2_wraps.glb",
+   "slot": "legs",
+   "layer": "underclothes",
+   "tris": 1110,
+   "verts": 824,
+   "bytes": 89916,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_white",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.underclothes"
+  },
+  {
+   "file": "feet_guardian2_wraps.glb",
+   "slot": "feet",
+   "layer": "underclothes",
+   "tris": 476,
+   "verts": 304,
+   "bytes": 51920,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_white",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "skirt_guardian2_loin.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 778,
+   "verts": 530,
+   "bytes": 67916,
+   "bones_weighted": [
+    "cloth_guardian2_back_1",
+    "cloth_guardian2_back_2",
+    "cloth_guardian2_back_3",
+    "cloth_guardian2_back_4",
+    "cloth_guardian2_fl_1",
+    "cloth_guardian2_fl_2",
+    "cloth_guardian2_fl_3",
+    "cloth_guardian2_fl_4",
+    "cloth_guardian2_fr_1",
+    "cloth_guardian2_fr_2",
+    "cloth_guardian2_fr_3",
+    "cloth_guardian2_fr_4",
+    "cloth_guardian2_loin_1",
+    "cloth_guardian2_loin_2",
+    "cloth_guardian2_loin_3",
+    "cloth_guardian2_sn_1",
+    "cloth_guardian2_sn_2",
+    "cloth_guardian2_sn_3",
+    "cloth_guardian2_sn_4",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_guardian2_back_1",
+    "cloth_guardian2_back_2",
+    "cloth_guardian2_back_3",
+    "cloth_guardian2_back_4",
+    "cloth_guardian2_fl_1",
+    "cloth_guardian2_fl_2",
+    "cloth_guardian2_fl_3",
+    "cloth_guardian2_fl_4",
+    "cloth_guardian2_fr_1",
+    "cloth_guardian2_fr_2",
+    "cloth_guardian2_fr_3",
+    "cloth_guardian2_fr_4",
+    "cloth_guardian2_loin_1",
+    "cloth_guardian2_loin_2",
+    "cloth_guardian2_loin_3",
+    "cloth_guardian2_sn_1",
+    "cloth_guardian2_sn_2",
+    "cloth_guardian2_sn_3",
+    "cloth_guardian2_sn_4"
+   ],
+   "materials": [
+    "cloth_navy",
+    "cloth_white"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
    "file": "head_hexer_hood.glb",
    "slot": "head",
    "layer": "cloak",
@@ -2609,6 +2993,335 @@
    "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
    "hides_slots": [],
    "equip_key": "shoulder_r.armour"
+  },
+  {
+   "file": "head_poacher_hood.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 649,
+   "verts": 400,
+   "bytes": 76136,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "antler_dark",
+    "cloth_white",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "poacher_antler.l",
+    "poacher_tine0.l",
+    "poacher_tine1.l",
+    "poacher_tine2.l",
+    "poacher_tine3.l",
+    "poacher_antler.r",
+    "poacher_tine0.r",
+    "poacher_tine1.r",
+    "poacher_tine2.r",
+    "poacher_tine3.r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "neck_poacher_mantle.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 1396,
+   "verts": 866,
+   "bytes": 158504,
+   "bones_weighted": [
+    "chest",
+    "cloth_poacher_cape_1",
+    "cloth_poacher_cape_2",
+    "cloth_poacher_cape_3",
+    "cloth_poacher_cape_4",
+    "head",
+    "hips",
+    "lowerarm.l",
+    "lowerarm.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_poacher_cape_1",
+    "cloth_poacher_cape_2",
+    "cloth_poacher_cape_3",
+    "cloth_poacher_cape_4"
+   ],
+   "materials": [
+    "bone_ivory",
+    "cloth_navy",
+    "cloth_slate",
+    "cloth_white",
+    "shadow",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "poacher_clasp.l",
+    "poacher_clasp_eye.l",
+    "poacher_clasp.r",
+    "poacher_clasp_eye.r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_poacher_tunic.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 1104,
+   "verts": 656,
+   "bytes": 154036,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "antler_dark",
+    "cloth_white",
+    "leather",
+    "leather_brown",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "poacher_pendant",
+    "poacher_pouch",
+    "poacher_pouch_flap",
+    "poacher_quiver",
+    "poacher_arrow0",
+    "poacher_fletch0",
+    "poacher_arrow1",
+    "poacher_fletch1",
+    "poacher_arrow2",
+    "poacher_fletch2",
+    "poacher_arrow3",
+    "poacher_fletch3",
+    "poacher_bow",
+    "poacher_bowstring"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_poacher_wraps.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 822,
+   "verts": 544,
+   "bytes": 77144,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_slate",
+    "cloth_white",
+    "leather"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "legs_poacher_leggings.glb",
+   "slot": "legs",
+   "layer": "underclothes",
+   "tris": 630,
+   "verts": 344,
+   "bytes": 47080,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.underclothes"
+  },
+  {
+   "file": "feet_poacher_wraps.glb",
+   "slot": "feet",
+   "layer": "underclothes",
+   "tris": 528,
+   "verts": 366,
+   "bytes": 48584,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_white",
+    "leather"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "skirt_poacher_loin.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 390,
+   "verts": 277,
+   "bytes": 42072,
+   "bones_weighted": [
+    "cloth_poacher_loin_1",
+    "cloth_poacher_loin_2",
+    "cloth_poacher_loin_3",
+    "cloth_poacher_rag_1",
+    "cloth_poacher_rag_2",
+    "cloth_poacher_rag_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_poacher_loin_1",
+    "cloth_poacher_loin_2",
+    "cloth_poacher_loin_3",
+    "cloth_poacher_rag_1",
+    "cloth_poacher_rag_2",
+    "cloth_poacher_rag_3"
+   ],
+   "materials": [
+    "cloth_slate",
+    "cloth_white"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
   },
   {
    "file": "head_pyre_helm.glb",
@@ -4134,6 +4847,23 @@
    ],
    "default_build": {}
   },
+  "guardian2": {
+   "pieces": [
+    "head_guardian2_wraps",
+    "neck_guardian2_hood",
+    "torso_guardian2_chest",
+    "arms_guardian2_wraps",
+    "hands_guardian2_wraps",
+    "legs_guardian2_wraps",
+    "feet_guardian2_wraps",
+    "skirt_guardian2_loin"
+   ],
+   "default_build": {
+    "lean": 0.8,
+    "narrow_waist": 0.3
+   },
+   "scale": 1.15
+  },
   "hexer": {
    "pieces": [
     "head_hexer_hood",
@@ -4181,6 +4911,21 @@
    "default_build": {
     "bulk": 0.4,
     "broad": 0.3
+   }
+  },
+  "poacher": {
+   "pieces": [
+    "head_poacher_hood",
+    "neck_poacher_mantle",
+    "torso_poacher_tunic",
+    "arms_poacher_wraps",
+    "legs_poacher_leggings",
+    "feet_poacher_wraps",
+    "skirt_poacher_loin"
+   ],
+   "default_build": {
+    "lean": 0.5,
+    "broad": 0.2
    }
   },
   "pyre": {
@@ -4383,6 +5128,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -8.8,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -25.1,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": -1.0,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": -4.9,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": -5.9,
+     "verts_inside": 12,
+     "verts_under_2mm": 21
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 4.1,
      "verts_inside": 0,
@@ -4480,6 +5260,36 @@
     },
     "shoulder_r_plate_pauldron": {
      "min_clearance_mm": 12.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 14.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": -1.3,
+     "verts_inside": 3,
+     "verts_under_2mm": 7
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": -4.9,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": -5.6,
+     "verts_inside": 11,
+     "verts_under_2mm": 15
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -4760,6 +5570,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -2.1,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -26.5,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": -2.5,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": -6.5,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": -5.6,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 3.6,
      "verts_inside": 0,
@@ -4859,6 +5704,36 @@
      "min_clearance_mm": 30.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 5.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 9.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": -4.5,
+     "verts_inside": 5,
+     "verts_under_2mm": 7
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": -6.5,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 0.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
     },
     "head_pyre_helm": {
      "min_clearance_mm": 21.8,
@@ -5137,6 +6012,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -3.8,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -25.0,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": -2.6,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": -6.2,
+     "verts_inside": 4,
+     "verts_under_2mm": 8
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 4.0,
      "verts_inside": 0,
@@ -5234,6 +6144,36 @@
     },
     "shoulder_r_plate_pauldron": {
      "min_clearance_mm": 19.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 13.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": -6.2,
+     "verts_inside": 4,
+     "verts_under_2mm": 8
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -5514,6 +6454,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -4.7,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -25.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": -4.2,
+     "verts_inside": 2,
+     "verts_under_2mm": 6
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": -2.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 3.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 3.2,
      "verts_inside": 0,
@@ -5611,6 +6586,36 @@
     },
     "shoulder_r_plate_pauldron": {
      "min_clearance_mm": 27.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 10.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": -4.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": -2.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": 4.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -5891,6 +6896,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -8.0,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -24.6,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": -4.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": 2.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 8
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 4.8,
      "verts_inside": 0,
@@ -5990,6 +7030,36 @@
      "min_clearance_mm": 21.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 12.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": -5.2,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": 2.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": -3.8,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 0.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
     },
     "head_pyre_helm": {
      "min_clearance_mm": 21.8,
@@ -6268,6 +7338,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -4.1,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -25.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": 4.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 9
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": -4.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 4.0,
      "verts_inside": 0,
@@ -6365,6 +7470,36 @@
     },
     "shoulder_r_plate_pauldron": {
      "min_clearance_mm": 29.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": 5.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": -4.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -6645,6 +7780,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -7.9,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -25.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": -2.6,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 8
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": -6.6,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 4.6,
      "verts_inside": 0,
@@ -6744,6 +7914,36 @@
      "min_clearance_mm": 16.9,
      "verts_inside": 0,
      "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 12.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": -2.6,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": -7.1,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 0.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
     },
     "head_pyre_helm": {
      "min_clearance_mm": 21.8,
@@ -7022,6 +8222,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian2_wraps": {
+     "min_clearance_mm": -4.1,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian2_hood": {
+     "min_clearance_mm": -25.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian2_chest": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian2_wraps": {
+     "min_clearance_mm": 4.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian2_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 4
+    },
+    "legs_guardian2_wraps": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian2_wraps": {
+     "min_clearance_mm": 3.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_hexer_hood": {
      "min_clearance_mm": 4.0,
      "verts_inside": 0,
@@ -7119,6 +8354,36 @@
     },
     "shoulder_r_plate_pauldron": {
      "min_clearance_mm": 30.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_hood": {
+     "min_clearance_mm": 5.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_poacher_mantle": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_poacher_tunic": {
+     "min_clearance_mm": 6.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_poacher_wraps": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_poacher_leggings": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_poacher_wraps": {
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },

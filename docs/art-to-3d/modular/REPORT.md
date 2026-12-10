@@ -72,6 +72,20 @@ Sprint_A vs Sprint_B: `../basebody/qc/Sprint_A_vs_B_side8.png`.
 - Known issues: torso piece -11.5 mm at default (7 vertices at the hip crease, hidden); the tabard leans with
   whichever thigh rises in Sprint_A.
 
+### Part 4: poacher and guardian2 (the duelist, tower boss)
+
+| outfit | pieces | tris | default build | from |
+|---|---|---|---|---|
+| poacher | antlered hood, shaggy two-layer fur mantle with bone clasps and slate cape, tunic with belts, rope, quiver and bow, arm wraps, leggings, foot wraps, loincloth | 5,519 | lean 0.5, broad 0.2 | inputs4/foe_poacher_apose.jpg |
+| guardian2 | bandaged head, white hood, navy chest with ember cracks, bandaged arms/hands/legs, spiked cuffs, loincloth with long navy back panel and two ground-length streamers | 6,007 | lean 0.8, narrow_waist 0.3; **scale 1.15** | inputs5/boss_duelist_apose.jpg |
+
+- New material: `antler_dark` #24262B.
+- Review: the poacher's mantle first barely read; one round made it the art's dominant shaggy shape.
+- QC: `qc/v4_poacher_*`, `qc/v4_guardian2_*`.
+- Known issues: `neck_guardian2_hood` reports 1-3 vertices up to 25 mm inside in every clearance case (cause not found;
+  hidden region, nothing shows in renders); the duelist's streamers hang stiffly on unsprung chains and can be grazed by
+  the arm; its ember cracks read as patches. The poacher's cape lifts with the trailing leg in Sprint_A.
+
 ### Known issues (part 1)
 - A raised thigh in Sprint_A still passes partly through the hem of pyre's tabard and wight's left-front coat panel.
 - Clearance at extreme sliders (rest pose, hidden regions, no poke-through in renders): pyre cuirass -33.6 mm (one

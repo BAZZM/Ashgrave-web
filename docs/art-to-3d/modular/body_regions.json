@@ -4581,6 +4581,11 @@
     "face_upper",
     "face_lower"
    ],
+   "head_guardian2_wraps": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_hexer_hood": [
     "head_top",
     "face_upper",
@@ -4594,6 +4599,11 @@
    "head_plate_sallet": [
     "head_top",
     "face_upper"
+   ],
+   "head_poacher_hood": [
+    "head_top",
+    "face_upper",
+    "face_lower"
    ],
    "head_pyre_helm": [
     "head_top",
@@ -4625,10 +4635,16 @@
    "neck_brute_collar": [
     "neck"
    ],
+   "neck_guardian2_hood": [
+    "neck"
+   ],
    "neck_hexer_cape": [
     "neck"
    ],
    "neck_keeper_mantle": [
+    "neck"
+   ],
+   "neck_poacher_mantle": [
     "neck"
    ],
    "neck_pyre_gorget": [
@@ -4658,6 +4674,9 @@
    "torso_brute_slab": [
     "torso"
    ],
+   "torso_guardian2_chest": [
+    "torso"
+   ],
    "torso_hexer_tunic": [
     "torso"
    ],
@@ -4665,6 +4684,9 @@
     "torso"
    ],
    "torso_plate_cuirass": [
+    "torso"
+   ],
+   "torso_poacher_tunic": [
     "torso"
    ],
    "torso_pyre_cuirass": [
@@ -4693,6 +4715,10 @@
     "upper_arms",
     "forearms"
    ],
+   "arms_guardian2_wraps": [
+    "upper_arms",
+    "forearms"
+   ],
    "arms_hexer_sleeves": [
     "upper_arms",
     "forearms"
@@ -4702,6 +4728,10 @@
     "forearms"
    ],
    "arms_plate_vambraces": [
+    "forearms"
+   ],
+   "arms_poacher_wraps": [
+    "upper_arms",
     "forearms"
    ],
    "arms_pyre_braces": [
@@ -4731,6 +4761,9 @@
    "hands_brute_gauntlets": [
     "hands"
    ],
+   "hands_guardian2_wraps": [
+    "hands"
+   ],
    "hands_hexer_bare": [
     "hands"
    ],
@@ -4757,6 +4790,9 @@
    "legs_brute_pillars": [
     "legs"
    ],
+   "legs_guardian2_wraps": [
+    "legs"
+   ],
    "legs_hexer_wraps": [
     "legs"
    ],
@@ -4764,6 +4800,9 @@
     "legs"
    ],
    "legs_plate_greaves": [
+    "legs"
+   ],
+   "legs_poacher_leggings": [
     "legs"
    ],
    "legs_pyre_greaves": [
@@ -4789,6 +4828,9 @@
    "feet_brute_stone": [
     "feet"
    ],
+   "feet_guardian2_wraps": [
+    "feet"
+   ],
    "feet_hexer_boots": [
     "feet"
    ],
@@ -4796,6 +4838,9 @@
     "feet"
    ],
    "feet_plate_sabatons": [
+    "feet"
+   ],
+   "feet_poacher_wraps": [
     "feet"
    ],
    "feet_pyre_sabatons": [
@@ -4815,8 +4860,10 @@
    "skirt_heir_tabard": [],
    "skirt_bandit_tunic": [],
    "skirt_brute_tassets": [],
+   "skirt_guardian2_loin": [],
    "skirt_hexer_robe": [],
    "skirt_keeper_tabard": [],
+   "skirt_poacher_loin": [],
    "skirt_pyre_tabard": [],
    "skirt_seer_gown": [],
    "skirt_thrall_rags": [],
