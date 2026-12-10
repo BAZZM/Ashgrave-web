@@ -67,13 +67,25 @@ node tools/smoke.js
 ```
 
 For anything beyond a small edit, also run the bot checks. They play solo
-duels, a tower run, gathering and two-player duels as pass/fail scenarios
-(about 8 minutes, exit 1 on any failure) against a local relay, never the
-public ones. Install their dependencies once:
+duels, a tower run, gathering, the story and two-player duels as pass/fail
+scenarios (exit 1 on any failure) against a local relay, never the public ones.
+Install their dependencies once:
 
 ```bash
 cd tools && npm ci
 ```
+
+Every PR runs the quick tier (about 5 minutes: load, the fights, the pins,
+download size, two-player, the figures and the fallback look):
+
+```bash
+node tools/check.js --quick
+```
+
+Add the scenarios your change touches by name (`--quick act1 loot`), and
+`budget` by name when you add art, shaders or scripts that load at the start
+(the quick tier checks only download size). The whole run (39 scenarios,
+about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash
 node tools/check.js
