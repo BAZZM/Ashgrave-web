@@ -24,10 +24,10 @@ const WALK_LOOPS := [
 	[Vector2(-24, 14), Vector2(-28, 30), Vector2(-12, 46), Vector2(-4, 20)],
 ]
 ## Ballusbag's stone pieces (lane town), each one block of the chunk's batches: [where, size, bottom, kind]. kind: s stone,
-## t thatch, w wood, r red cloth, g a lit window; with ^ a gable roof (size: length, rise, width); with a the bottom is a
-## height and the piece is canal-side, built with the basin's chunk, which draws the town's stone, wood and windows
-## already (the wharf's own chunk would draw three batches more), otherwise it is over the ground. The church and its tower, the market cross, the
-## wharf, warehouses and narrowboats.
+## t thatch, w wood, r red cloth (the church's glass too: the stalls' batch, not a window batch of its own); with ^ a gable
+## roof (size: length, rise, width); with a the bottom is a height and the piece is canal-side, built with the basin's
+## chunk, which draws the town's stone, wood and thatch already (the wharf's own chunk would draw three batches more),
+## otherwise it is over the ground. The church and its tower, the market cross, the wharf, warehouses and narrowboats.
 const TOWN_BLOCKS := [
 	[Vector2(10.5, -14.5), Vector3(4.4, 13, 4.4), -0.3, "s"], [Vector2(10.5, -14.5), Vector3(4.9, 0.5, 4.9), 12.5, "s"],
 	[Vector2(8.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"], [Vector2(12.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"],
@@ -38,10 +38,10 @@ const TOWN_BLOCKS := [
 	[Vector2(12.75, -14.5), Vector3(0.2, 1.8, 0.9), 9.0, "w"], [Vector2(10.5, -16.75), Vector3(0.9, 1.8, 0.2), 9.0, "w"],
 	[Vector2(10.5, -12.25), Vector3(0.9, 1.8, 0.2), 9.0, "w"],
 	[Vector2(16.7, -14.5), Vector3(8, 6, 6.5), -0.3, "s"], [Vector2(16.7, -14.5), Vector3(8.4, 3.0, 7.1), 5.7, "s^"],
-	[Vector2(14.2, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "g"], [Vector2(16.7, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "g"],
-	[Vector2(19.2, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "g"],
+	[Vector2(14.2, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "r"], [Vector2(16.7, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "r"],
+	[Vector2(19.2, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "r"],
 	[Vector2(22.4, -14.5), Vector3(3.4, 5, 5), -0.3, "s"], [Vector2(22.4, -14.5), Vector3(3.6, 2.3, 5.6), 4.7, "s^"],
-	[Vector2(24.13, -14.5), Vector3(0.1, 2.0, 1.0), 1.6, "g"],
+	[Vector2(24.13, -14.5), Vector3(0.1, 2.0, 1.0), 1.6, "r"],
 	[Vector2(-3.6, -6), Vector3(3.0, 0.4, 3.0), -0.2, "s"], [Vector2(-3.6, -6), Vector3(2.2, 0.4, 2.2), 0.2, "s"],
 	[Vector2(-3.6, -6), Vector3(1.4, 0.4, 1.4), 0.6, "s"], [Vector2(-3.6, -6), Vector3(0.45, 3.4, 0.45), 1.0, "s"],
 	[Vector2(-3.6, -6), Vector3(0.9, 0.6, 0.9), 4.4, "s"], [Vector2(-3.6, -6), Vector3(1.1, 0.22, 0.22), 5.3, "s"],
@@ -337,7 +337,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(lock + Vector2(0, gz), 0.0, Vector3(12.0, 2.6, 0.8), -1.6, stone)
 	for row in Land.TERRACES:
 		_terrace(chunk, rect, row)
-	var mats := {"s": stone, "t": Kit.mat("thatch", Color(0.4, 0.22, 0.14)), "w": wood, "r": red, "g": Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)}
+	var mats := {"s": stone, "t": Kit.mat("thatch", Color(0.4, 0.22, 0.14)), "w": wood, "r": red}
 	for b in TOWN_BLOCKS:
 		var p: Vector2 = b[0]
 		var k: String = b[3]
@@ -347,8 +347,6 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
 		if "^" in k:
 			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
-		elif k == "g":
-			t._inst(Kit.mesh("window"), mats.g, Transform3D(Basis.from_scale(size / Vector3(0.9, 0.8, 0.1)), Vector3(p.x, y + size.y * 0.5, p.y)))
 		else:
 			put.call(p, 0.0, size, y, mats[k[0]])
 	for o in TOWN_SOLID:
