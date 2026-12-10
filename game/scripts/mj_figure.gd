@@ -29,6 +29,7 @@ static var _slim := false
 ## what the hands hold is re-hung; each cloth keeps its own flat colour.
 static var _dressed := false
 const DRESSED := {"hero": "heir_slim"}
+const DRESSED_TONE := {"cloth_slate": 0.4, "skin": 0.5, "steel": 0.6, "shadow": 0.5}
 const SLIM := {"hero": "base_slim"}
 const SLIM_BODY := Color(0.11, 0.105, 0.1)
 static var _waiting := {}  # file -> callables waiting for it
@@ -209,7 +210,10 @@ static func _cel(m: MeshInstance3D) -> void:
 		var tex: Texture2D = src.albedo_texture if src != null else null
 		if tex == null or (_slim and not _dressed):  # a plain colour (the bare slim body is the clothes' dark under the gear)
 			var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
-			img.fill(SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY))
+			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
+			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
+				col = col * DRESSED_TONE.get(src.resource_name, 1.0)
+			img.fill(col)
 			tex = ImageTexture.create_from_image(img)
 		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
 		if Mats.cel():
