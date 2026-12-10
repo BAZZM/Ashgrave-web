@@ -147,7 +147,7 @@ static func cinder_material() -> ShaderMaterial:
 static func _detail_tex() -> Texture2D:
 	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args() or Mats.cel():
 		_detail = null
-	elif _detail == null and ResourceLoader.exists(DETAIL):
+	elif _detail == null and Run.Quality.addon() and ResourceLoader.exists(DETAIL):
 		loads += 1
 		_detail = load(DETAIL)
 	return _detail
