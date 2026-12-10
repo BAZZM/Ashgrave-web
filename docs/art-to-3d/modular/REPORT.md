@@ -38,6 +38,27 @@ Batch 4 is pushed in reviewed parts; later parts add the remaining foes and the 
 `qc/v4_fix_thrall_face.png`, `qc/v4_fix_vambrace_run.png`, `qc/v4_fix_skirts_sprint.png` (before/after rows).
 Sprint_A vs Sprint_B: `../basebody/qc/Sprint_A_vs_B_side8.png`.
 
+### Part 2: brute, hexer, seer (+ a material fix)
+
+| outfit | pieces | tris | default build | from |
+|---|---|---|---|---|
+| brute | stone helm, collar, chest slab with chains, 2 boulder pauldrons, stone arms with hanging chains, gauntlets, pillar legs, stone feet, shard kilt | 5,354 | bulk 1.4, heavy 1.0, broad 1.3, thick_arms 1.2; **scale 1.1** | inputs4/foe_brute_apose.jpg |
+| hexer | peaked hood with veil, long torn cape, tunic with bones and herb bag, sleeves, hands, robe (3 front columns), leg wraps, boots | 5,931 | lean 0.8 | inputs4/foe_hexer_apose.jpg |
+| seer | cream hood with bandaged face, mantle with ragged overcloak, corset bodice, flared sleeves, gloves, floor-length gown, hose, bare feet | 5,441 | lean 0.7 | inputs4/foe_seer_apose.jpg |
+
+- New materials: `stone_pale` #E4E0D8, `stone_grey` #868991, `iron_black` #1D1E23, `blood_dark` #7A1A14 (brute);
+  `bone_ivory` #E8E0CA (hexer); `robe_charcoal` #3B4050, `brass_dark` #5E5838, `paper_bone` #E9E1CC (seer).
+- **Material fix:** bandit and thrall both defined `cloth_ash` with different colours (#B4B2AC / #4A5560), so the
+  thrall's dark shorts were built light grey. The thrall's is now `cloth_soot` #4A5560. Set builders now must not
+  redefine an existing material name.
+- Review rounds: hexer/seer front panels showed their rim edge-on in side view (now curve back round the thigh);
+  hexer cape hem widened past the elbows.
+- QC: `qc/v4_brute_vs_art.png`, `qc/v4_brute_walk_sprint.png`, `qc/v4_hexer_*`, `qc/v4_seer_*`.
+- Known issues: the brute's "MASONIK" lettering is left out; its rigid stones sit up to -27 mm at lean 1 and the
+  shard kilt sticks out a little in Sprint_A. The seer's floor-length gown is passed through by the raised and the
+  back-kicked leg in Sprint_A (hexer's robe less so). Hexer veil reads slightly beaked in 3/4; seer hood has a mild
+  peak.
+
 ### Known issues (part 1)
 - A raised thigh in Sprint_A still passes partly through the hem of pyre's tabard and wight's left-front coat panel.
 - Clearance at extreme sliders (rest pose, hidden regions, no poke-through in renders): pyre cuirass -33.6 mm (one

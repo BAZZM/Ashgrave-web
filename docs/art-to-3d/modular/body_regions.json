@@ -4576,11 +4576,26 @@
     "face_upper",
     "face_lower"
    ],
+   "head_brute_helm": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_hexer_hood": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_plate_sallet": [
     "head_top",
     "face_upper"
    ],
    "head_pyre_helm": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_seer_hood": [
     "head_top",
     "face_upper",
     "face_lower"
@@ -4602,7 +4617,16 @@
    "neck_bandit_scarf": [
     "neck"
    ],
+   "neck_brute_collar": [
+    "neck"
+   ],
+   "neck_hexer_cape": [
+    "neck"
+   ],
    "neck_pyre_gorget": [
+    "neck"
+   ],
+   "neck_seer_mantle": [
     "neck"
    ],
    "neck_thrall_scarf": [
@@ -4623,10 +4647,19 @@
    "torso_bandit_tunic": [
     "torso"
    ],
+   "torso_brute_slab": [
+    "torso"
+   ],
+   "torso_hexer_tunic": [
+    "torso"
+   ],
    "torso_plate_cuirass": [
     "torso"
    ],
    "torso_pyre_cuirass": [
+    "torso"
+   ],
+   "torso_seer_bodice": [
     "torso"
    ],
    "torso_thrall_tunic": [
@@ -4645,10 +4678,22 @@
     "upper_arms",
     "forearms"
    ],
+   "arms_brute_stone": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_hexer_sleeves": [
+    "upper_arms",
+    "forearms"
+   ],
    "arms_plate_vambraces": [
     "forearms"
    ],
    "arms_pyre_braces": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_seer_sleeves": [
     "upper_arms",
     "forearms"
    ],
@@ -4668,7 +4713,16 @@
    "hands_bandit_gloves": [
     "hands"
    ],
+   "hands_brute_gauntlets": [
+    "hands"
+   ],
+   "hands_hexer_bare": [
+    "hands"
+   ],
    "hands_pyre_gauntlets": [
+    "hands"
+   ],
+   "hands_seer_gloves": [
     "hands"
    ],
    "hands_thrall_bare": [
@@ -4685,10 +4739,19 @@
    "legs_bandit_trousers": [
     "legs"
    ],
+   "legs_brute_pillars": [
+    "legs"
+   ],
+   "legs_hexer_wraps": [
+    "legs"
+   ],
    "legs_plate_greaves": [
     "legs"
    ],
    "legs_pyre_greaves": [
+    "legs"
+   ],
+   "legs_seer_hose": [
     "legs"
    ],
    "legs_thrall_shorts": [
@@ -4705,10 +4768,19 @@
    "feet_bandit_wraps": [
     "feet"
    ],
+   "feet_brute_stone": [
+    "feet"
+   ],
+   "feet_hexer_boots": [
+    "feet"
+   ],
    "feet_plate_sabatons": [
     "feet"
    ],
    "feet_pyre_sabatons": [
+    "feet"
+   ],
+   "feet_seer_bare": [
     "feet"
    ],
    "feet_thrall_bare": [
@@ -4721,14 +4793,23 @@
   "skirt": {
    "skirt_heir_tabard": [],
    "skirt_bandit_tunic": [],
+   "skirt_brute_tassets": [],
+   "skirt_hexer_robe": [],
    "skirt_pyre_tabard": [],
+   "skirt_seer_gown": [],
    "skirt_thrall_rags": [],
    "skirt_wight_coat": []
   },
   "shoulder_l": {
    "shoulder_l_heir_pauldron": [],
+   "shoulder_l_brute_boulder": [],
    "shoulder_l_plate_pauldron": [],
    "shoulder_l_pyre_pauldron": []
+  },
+  "shoulder_r": {
+   "shoulder_r_brute_boulder": [],
+   "shoulder_r_plate_pauldron": [],
+   "shoulder_r_pyre_pauldron": []
   },
   "face": {
    "head_face_base": [
@@ -4743,10 +4824,6 @@
    "hair_topknot": [
     "head_top"
    ]
-  },
-  "shoulder_r": {
-   "shoulder_r_plate_pauldron": [],
-   "shoulder_r_pyre_pauldron": []
   }
  },
  "hides_slots_rule": "a piece listing hides_slots (e.g. a hood or helm hiding 'hair') hides any equipped piece in those slots"

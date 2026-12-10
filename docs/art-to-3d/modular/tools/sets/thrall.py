@@ -36,7 +36,7 @@ def _mat(n, hexc):
 
 _mat("skin_pale", "#A2AEBC")      # the thrall's grey-blue skin
 _mat("skin_dusk", "#4F5C6C")      # the shadowed face, between the ribs
-_mat("cloth_ash", "#4A5560")      # the ragged shorts
+_mat("cloth_soot", "#4A5560")     # the ragged shorts (was cloth_ash, which bandit.py sets light grey)
 _mat("stone", "#A39C92")
 _mat("cloth_linen", "#ECEBE6")      # the tunic: a starker white than cloth_bone, as in the art          # the shackle discs
 
@@ -600,7 +600,7 @@ def _short_off(s_):
 
 
 th_shorts = _reclear(shell(_T + "shorts", _faces(("legs",), _short_keep), _short_off,
-                  lambda fi: "shadow" if (FC[fi][2] < 0.62 and _rng.random() < 0.06) else "cloth_ash",
+                  lambda fi: "shadow" if (FC[fi][2] < 0.62 and _rng.random() < 0.06) else "cloth_soot",
                   smooth=2, clear=0.009), 0.009)
 th_legskin = _reclear(shell(_T + "leg_skin", _faces(("legs",), lambda i: FC[i][2] < 0.70), 0.005, "skin_pale",
                                   clear=0.004), 0.004)
