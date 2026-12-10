@@ -35,6 +35,14 @@ const DRESSED := {"hero": "heir_slim"}
 static var _mod := false
 static var _outfit := "heir"
 static var _build := {}
+## `?outfit=` named one of OUTFITS: it is worn whatever is equipped (testing).
+static var _outfit_forced := false
+## `--mjlevels=blade:99,guard:50` (`?mjlevels=`): skill levels to show instead of the save's, for pictures.
+static var _fake_levels := {}
+## The build sliders run 0..1 from the hero's skills, times this. The body's shapes are subtle today (useful to about
+## 2.5); when the asset makes 1.0 the full shape, set this to 1.0.
+const BUILD_GAIN := 2.5
+const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
 const MOD := {"hero": "mod_body"}
 const OUTFITS := {
 	"heir": ["head_heir_hood", "neck_heir_scarf", "torso_heir_shirt", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
@@ -90,7 +98,12 @@ static func wanted(rig_kind: String) -> String:
 		_mod = want == "mod"
 		if _mod:
 			var o := _arg("outfit")
+			_outfit_forced = OUTFITS.has(o)
 			_outfit = o if OUTFITS.has(o) else "heir"
+			for kv in _arg("mjlevels").split(",", false):
+				var lv := kv.split(":")
+				if lv.size() == 2:
+					_fake_levels[lv[0]] = lv[1].to_int()
 			for kv in _arg("build").split(",", false):
 				var two := kv.split(":")
 				if two.size() == 2:
@@ -304,7 +317,7 @@ func _ready_bytes() -> void:
 		_cel(mi)
 	_take_over()
 	if _mod:
-		_get("mod_manifest.json", _wear)
+		_get("mod_manifest.json", _wear_table)
 	else:
 		_springs()
 	sync()
@@ -652,6 +665,11 @@ func _seat(holder: Node3D) -> void:
 var _mod_left := 0
 var _mod_hide := {}
 var _mod_meshes: Array = []
+func _wear_table() -> void:
+	if is_instance_valid(_msk):
+		_get("mod_wear.json", _wear)
+
+
 func _wear() -> void:
 	if not is_instance_valid(_msk):
 		return
@@ -660,7 +678,7 @@ func _wear() -> void:
 	if man is Dictionary:
 		for pc in (man as Dictionary).get("pieces", []):
 			hides[str(pc.get("file", "")).trim_suffix(".glb")] = pc.get("hides_regions", [])
-	var pieces: Array = OUTFITS[_outfit]
+	var pieces := _outfit_pieces()
 	_mod_left = pieces.size()
 	for pc in pieces:
 		for r in hides.get(pc, []):
@@ -668,6 +686,99 @@ func _wear() -> void:
 		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
 	if pieces.is_empty():
 		_worn()
+
+
+## The pieces to wear. models/mod_wear.json (outside the pack, like the manifest) gives a default piece list for each
+## body slot, then what the equipped items change, slot by slot: `kinds` rows first (an item slot whose id holds one of
+## `id_has`, or whose look has one of the `look` values, as Items.hero_look gives `helm: great`), then `items` rows by
+## exact id. `?outfit=NAME`, or no table, wears OUTFITS instead.
+var _wear_src := ""
+func _outfit_pieces() -> Array:
+	_wear_src = "outfit " + _outfit
+	if _outfit_forced:
+		return OUTFITS[_outfit]
+	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	if not (t is Dictionary) or not ((t as Dictionary).get("default") is Dictionary):
+		return OUTFITS[_outfit]
+	var by_slot := {}
+	for sl in t.default:
+		by_slot[sl] = _as_list(t.default[sl])
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var over: Dictionary = _rv.get(&"_over") if _rv.get(&"_over") is Dictionary else {}
+	var why: PackedStringArray = []
+	for row_ in t.get("kinds", []):
+		if not (row_ is Dictionary):
+			continue
+		var row := row_ as Dictionary
+		var id := str(eq.get(str(row.get("slot", "")), ""))
+		var hit := false
+		for part in _as_list(row.get("id_has", [])):
+			hit = hit or (id != "" and id.contains(str(part)))
+		var looks: Variant = row.get("look", {})
+		if looks is Dictionary:
+			for k in looks:
+				hit = hit or (over.has(k) and str(over[k]) in _as_list(looks[k]))
+		if hit and row.get("wear") is Dictionary:
+			for sl in row.wear:
+				by_slot[sl] = _as_list(row.wear[sl])
+			why.append("%s kind" % row.get("slot", "?"))
+	var items: Variant = t.get("items", {})
+	if items is Dictionary:
+		for item_slot in eq:
+			var w: Variant = (items as Dictionary).get(str(eq[item_slot]))
+			if w is Dictionary:
+				for sl in w:
+					by_slot[sl] = _as_list(w[sl])
+				why.append(str(eq[item_slot]))
+	var out: Array = []
+	for sl in by_slot:
+		for pc in by_slot[sl]:
+			if not out.has(pc):
+				out.append(pc)
+	_wear_src = "wear table (%s)" % (", ".join(why) if not why.is_empty() else "defaults")
+	return out
+
+
+static func _as_list(v: Variant) -> Array:
+	if v is Array:
+		return v
+	return [] if v == null or str(v) == "" else [v]
+
+
+## The build sliders for this figure: `?build=` as given (testing); else, for the player's own hero, from the skill
+## levels (Run.skill, or `--mjlevels=`), each as 0..1 of the way from level 1 to the top level:
+##   thick_arms = blade, heavy = guard, broad = (blade + guard) / 2, lean = 0.6 archery + 0.4 agility, bulk = vitality,
+##   narrow_waist = agility; each held to 0..1, then times BUILD_GAIN.
+## Any other figure on this body (another player in the land) has no levels here and stays at rest.
+func _stat_build() -> Dictionary:
+	if not _build.is_empty():
+		return _build
+	var out := {}
+	if not _is_me():
+		return out
+	var top := maxi(Craft.MAX_LEVEL, 2)
+	var lv := {}
+	for sk in ["blade", "guard", "archery", "vitality", "agility"]:
+		var level: int = int(_fake_levels[sk]) if _fake_levels.has(sk) else Run.skill(sk)
+		lv[sk] = clampf(float(level - 1) / float(top - 1), 0.0, 1.0)
+	var raw := {
+		"thick_arms": lv.blade,
+		"heavy": lv.guard,
+		"broad": 0.5 * lv.blade + 0.5 * lv.guard,
+		"lean": 0.6 * lv.archery + 0.4 * lv.agility,
+		"bulk": lv.vitality,
+		"narrow_waist": lv.agility,
+	}
+	for k in SHAPES:
+		out[k] = snappedf(clampf(float(raw[k]), 0.0, 1.0) * BUILD_GAIN, 0.001)
+	return out
+
+
+## Whether this figure is the player's own hero: the hero body wearing exactly what the save has equipped (the rig is
+## not told whose figure it draws; another player in the very same gear would pass too).
+func _is_me() -> bool:
+	var eq: Variant = _rv.get(&"_eq")
+	return _id == MOD.hero and eq is Dictionary and not (eq as Dictionary).is_empty() and eq == Run.data.equipped
 
 
 func _piece(file: String) -> void:
@@ -748,11 +859,216 @@ func _worn() -> void:
 			mi.mesh = out
 			_cel_mats(mi)
 		_mod_meshes.append(mi)
+	if "--mjnomerge" not in OS.get_cmdline_user_args():
+		_merge()
+	var build := _stat_build()
 	for mi_ in _mod_meshes:
 		var mi := mi_ as MeshInstance3D
-		for k in _build:
+		for k in build:
 			var bi := mi.find_blend_shape_by_name(k)
 			if bi >= 0:
-				mi.set_blend_shape_value(bi, _build[k])
+				mi.set_blend_shape_value(bi, build[k])
 	_springs()
-	print("MJ modular %s: outfit %s, %d meshes, build %s" % [_id, _outfit, _mod_meshes.size(), _build])
+	print("MJ modular %s: %s, %d meshes, build %s" % [_id, _wear_src, _mod_meshes.size(), build])
+
+
+## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with
+## a surface for each material (by name and colour; the body's hide_<region> skin surfaces count as one), on one Skin, so
+## the figure draws a surface (and its ink hull) per material, not per piece and material. The build sliders are kept:
+## each shape's arrays are joined in the same order. A mesh whose shapes differ from the first one's, or that is not
+## plain skinned triangles, is left as it was. `--mjnomerge`: no joining, to compare.
+func _merge() -> void:
+	var dbg := "--mjdebug" in OS.get_cmdline_user_args()
+	var wide := 4  # bone weights a vertex: 8 if any mesh has 8
+	var before := 0
+	for mi_ in _mod_meshes:
+		var mi := mi_ as MeshInstance3D
+		if not mi.visible or mi.mesh == null:
+			continue
+		before += mi.mesh.get_surface_count()
+		for si in mi.mesh.get_surface_count():
+			if (mi.mesh as ArrayMesh).surface_get_format(si) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS:
+				wide = 8
+	var shapes: PackedStringArray = []
+	var mode := -1
+	var groups := {}  # key -> the joined arrays of one surface
+	var binds: Array = []  # [bone name, bind pose]
+	var bind_at := {}  # bone name -> indices into binds
+	var taken: Array = []
+	for mi_ in _mod_meshes:
+		var mi := mi_ as MeshInstance3D
+		var src := mi.mesh as ArrayMesh
+		if not mi.visible or src == null or src.get_surface_count() == 0:
+			continue
+		var names: PackedStringArray = []
+		for bi in src.get_blend_shape_count():
+			names.append(src.get_blend_shape_name(bi))
+		if mode < 0:
+			shapes = names
+			mode = src.blend_shape_mode
+		var parts := _merge_parts(mi, src) if names == shapes and src.blend_shape_mode == mode and mi.skin != null else []
+		if parts.is_empty():
+			if dbg:
+				print("MJ merge: %s left out (shapes %s)" % [mi.name, names])
+			continue
+		# This mesh's binds in the joined Skin: a bone met before with the same bind pose is the same bind.
+		var remap: PackedInt32Array = []
+		for i in mi.skin.get_bind_count():
+			var bn := mi.skin.get_bind_name(i)
+			if bn == &"":
+				bn = _msk.get_bone_name(mi.skin.get_bind_bone(i))
+			var pose := mi.skin.get_bind_pose(i)
+			var at := -1
+			for c in bind_at.get(bn, []):
+				if (binds[c][1] as Transform3D).is_equal_approx(pose):
+					at = c
+			if at < 0:
+				at = binds.size()
+				binds.append([bn, pose])
+				bind_at[bn] = (bind_at.get(bn, []) as Array) + [at]
+			remap.append(at)
+		for part in parts:
+			var key: String = part[0]
+			var arr: Array = part[2]
+			var bs: Array = part[3]
+			if not groups.has(key):
+				var blank: Array = []
+				for s in shapes.size():
+					blank.append([PackedVector3Array(), PackedVector3Array()])
+				groups[key] = {"mat": part[1], "src": part[4], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
+					"has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
+			var g: Dictionary = groups[key]
+			var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var n := pos.size()
+			var base: int = (g.pos as PackedVector3Array).size()
+			var gp: PackedVector3Array = g.pos
+			gp.append_array(pos)
+			g.pos = gp
+			var gn: PackedVector3Array = g.nor
+			gn.append_array(nor)
+			g.nor = gn
+			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			if uv.size() == n:
+				g.has_uv = true
+			else:
+				uv = PackedVector2Array()
+				uv.resize(n)
+			var gu: PackedVector2Array = g.uv
+			gu.append_array(uv)
+			g.uv = gu
+			var bones: PackedInt32Array = PackedInt32Array(arr[Mesh.ARRAY_BONES])
+			var weights: PackedFloat32Array = PackedFloat32Array(arr[Mesh.ARRAY_WEIGHTS])
+			var per := bones.size() / n
+			var ob := PackedInt32Array()
+			var ow := PackedFloat32Array()
+			ob.resize(n * wide)
+			ow.resize(n * wide)
+			for v in n:
+				for j in per:
+					var wt := weights[v * per + j]
+					ob[v * wide + j] = remap[bones[v * per + j]] if wt > 0.0 else 0
+					ow[v * wide + j] = wt
+			var gb: PackedInt32Array = g.bones
+			gb.append_array(ob)
+			g.bones = gb
+			var gw: PackedFloat32Array = g.w
+			gw.append_array(ow)
+			g.w = gw
+			var gi: PackedInt32Array = g.idx
+			if arr[Mesh.ARRAY_INDEX] != null:
+				for ix in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
+					gi.append(ix + base)
+			else:
+				for ix in n:
+					gi.append(ix + base)
+			g.idx = gi
+			for s in shapes.size():
+				var sp: PackedVector3Array = g.bs[s][0]
+				sp.append_array(bs[s][Mesh.ARRAY_VERTEX])
+				g.bs[s][0] = sp
+				var sn: PackedVector3Array = g.bs[s][1]
+				sn.append_array(bs[s][Mesh.ARRAY_NORMAL])
+				g.bs[s][1] = sn
+		taken.append(mi)
+	if taken.size() < 2:
+		if dbg:
+			print("MJ merge: nothing to join (%d meshes fit)" % taken.size())
+		return
+	var out := ArrayMesh.new()
+	for sn in shapes:
+		out.add_blend_shape(sn)
+	out.blend_shape_mode = mode as Mesh.BlendShapeMode
+	var joined := MeshInstance3D.new()
+	joined.name = "MJMerged"
+	var mats: Array = []
+	for key in groups:
+		var g: Dictionary = groups[key]
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = g.pos
+		arr[Mesh.ARRAY_NORMAL] = g.nor
+		if g.has_uv:
+			arr[Mesh.ARRAY_TEX_UV] = g.uv
+		arr[Mesh.ARRAY_BONES] = g.bones
+		arr[Mesh.ARRAY_WEIGHTS] = g.w
+		arr[Mesh.ARRAY_INDEX] = g.idx
+		var bs: Array = []
+		for s in shapes.size():
+			var one: Array = []
+			one.resize(Mesh.ARRAY_MAX)
+			one[Mesh.ARRAY_VERTEX] = g.bs[s][0]
+			one[Mesh.ARRAY_NORMAL] = g.bs[s][1]
+			bs.append(one)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
+		out.surface_set_material(mats.size(), g.src)
+		mats.append(g.mat)
+	var skin := Skin.new()
+	for b in binds:
+		skin.add_named_bind(b[0], b[1])
+	joined.mesh = out
+	for si in mats.size():
+		joined.set_surface_override_material(si, mats[si])
+	_msk.add_child(joined)
+	joined.skin = skin
+	joined.skeleton = joined.get_path_to(_msk)
+	var left := 0
+	for mi in taken:
+		_mod_meshes.erase(mi)
+		(mi as Node).get_parent().remove_child(mi)
+		(mi as Node).free()
+	for mi_ in _mod_meshes:
+		if (mi_ as MeshInstance3D).visible and (mi_ as MeshInstance3D).mesh != null:
+			left += (mi_ as MeshInstance3D).mesh.get_surface_count()
+	_mod_meshes.append(joined)
+	if dbg:
+		print("MJ merge %s: %d meshes joined, surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
+			_id, taken.size(), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
+
+
+## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, its own material];
+## empty when the mesh cannot be joined (not triangles, no bones, or a shape without its own points and normals).
+func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
+	var parts: Array = []
+	for si in src.get_surface_count():
+		if src.surface_get_primitive_type(si) != Mesh.PRIMITIVE_TRIANGLES:
+			return []
+		var arr := src.surface_get_arrays(si)
+		var bs := src.surface_get_blend_shape_arrays(si)
+		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		if n == 0 or arr[Mesh.ARRAY_BONES] == null or arr[Mesh.ARRAY_WEIGHTS] == null or arr[Mesh.ARRAY_NORMAL] == null:
+			return []
+		if (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != n or bs.size() != src.get_blend_shape_count():
+			return []
+		for b in bs:
+			if (b as Array)[Mesh.ARRAY_VERTEX] == null or ((b as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() != n:
+				return []
+			if (b as Array)[Mesh.ARRAY_NORMAL] == null or ((b as Array)[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != n:
+				return []
+		var own := src.surface_get_material(si) as BaseMaterial3D
+		var key := "?%d" % mi.get_instance_id()
+		if own != null:
+			var nm := "hide" if own.resource_name.begins_with("hide_") else own.resource_name
+			key = "%s|%s|%d" % [nm, own.albedo_color.to_html(), own.albedo_texture.get_instance_id() if own.albedo_texture != null else 0]
+		parts.append([key, mi.get_active_material(si), arr, bs, own])
+	return parts
