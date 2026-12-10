@@ -36,6 +36,11 @@ const WAIT_MAX := 2.5
 
 ## A sequence a game event asked for, played by the land or tower HUD as soon as the hero is free (world_hud.gd).
 static var waiting := ""
+
+
+## What is waiting, for Run.cutscene_waiting() (which cannot read a static variable through the script object).
+static func pending() -> String:
+	return waiting
 static var _font_cache: Font
 
 signal finished

@@ -423,8 +423,8 @@ func _crumb_data() -> Dictionary:
 	var sc := get_tree().current_scene
 	if sc == null:
 		return d
-	var duel: Variant = sc if sc is Duel else sc.get("duel")
-	if sc is Duel:
+	var duel: Variant = sc if Run.is_duel(sc) else sc.get("duel")
+	if Run.is_duel(sc):
 		d.mode = "duel"
 	elif sc.get("is_land") != null:
 		var pos: Variant = sc.get("hero_pos")
@@ -438,7 +438,7 @@ func _crumb_data() -> Dictionary:
 			d.mode = "tower"
 			d.tier = int(sc.get("tier"))
 			d.place = "Tier %d" % d.tier
-	if duel is Duel and is_instance_valid(duel):
+	if Run.is_duel(duel):
 		d.mode = "duel"
 		var def: Variant = duel.get("def")
 		var pv: Variant = duel.get("pvp")

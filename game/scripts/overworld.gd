@@ -11,7 +11,7 @@ const OverworldInteract := preload("res://scripts/overworld_interact.gd")
 const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
-const Cutscene := preload("res://scripts/cutscene.gd")
+
 const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
@@ -31,7 +31,7 @@ var hud: WorldHud
 var started := false
 var gather_progress := -1.0
 var gather_label := ""
-var duel: Duel
+var duel = null  # a Duel (duel.gd), untyped so the duel's scripts compile at the first fight, not at the title (10 Dec)
 var _walkers: Array = []
 var _remote := {}
 
@@ -218,11 +218,12 @@ func _ready() -> void:
 		_assettest_setup()
 	if _looktest != null:
 		_looktest_setup()
-	Cutscene.play_asked(self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
+	if Run.args_ask(["--cutscene="]):
+		Run.cutscene().call(&"play_asked", self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
 	if Run.args_ask(["--jamsheed=now"]):
 		jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"forced", self)
 	if _bot != "":
-		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
+		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if FighterVisual.is_placeholder(hero) else "rig"])
 
 
 func _assettest_setup() -> void:
@@ -431,7 +432,7 @@ func begin() -> void:
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
-		Cutscene.event("new_game")  # the prologue's waking, once, for a new save
+		Run.cutscene().call(&"event", "new_game")  # the prologue's waking, once, for a new save
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
@@ -531,7 +532,7 @@ func lay_loot(at: Vector3, drops: Array) -> void:
 	loot.drop(at, drops)
 
 
-func duel_done(won: bool, d: Duel) -> void:
+func duel_done(won: bool, d) -> void:
 	duels.duel_done(won, d)
 
 

@@ -321,7 +321,7 @@ func _start_duel() -> void:
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z
 	Run.save()
-	ow.duel = Duel.new()
+	ow.duel = Run.new_duel()
 	ow.duel.host = ow
 	ow.duel.player = ow.hero
 	ow.duel.foes = [{"node": fig, "def": make_def(), "enc": {"id": ID, "kind": ID}}]
@@ -339,7 +339,7 @@ func _start_duel() -> void:
 
 
 ## overworld_duels.gd duel_done, after its own clean-up (the hero is back in the land, the figure back under it).
-func duel_done(won: bool, _d: Duel) -> void:
+func duel_done(won: bool, _d) -> void:
 	if state != "duel":
 		# Some other fight broke in while he was coming down: he is gone for now.
 		if state in ["air", "landed"]:

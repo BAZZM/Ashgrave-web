@@ -44,6 +44,30 @@ static var quality_rev := 0
 static var _q_held_safe := false
 
 
+## The cutscene player (cutscene.gd, 690 lines), loaded at first use: a story beat (Quests, a new game), a duel or the
+## journal. Until then nothing can be waiting, so the HUD's every-frame question loads nothing (10 Dec, phone tier).
+const CUTSCENE := "res://scripts/cutscene.gd"
+
+
+static func cutscene() -> GDScript:
+	return load(CUTSCENE) as GDScript
+
+
+static func cutscene_waiting() -> bool:
+	return ResourceLoader.has_cached(CUTSCENE) and str(cutscene().call(&"pending")) != ""
+
+
+## A new duel (duel.gd), loaded by path: naming the class Duel in a script compiles the whole duel (its HUD, foes, effects:
+## about 3,000 lines, a few MB of malloc) when that script loads, which for the land means at the title (10 Dec, phone tier).
+static func new_duel() -> Node3D:
+	return (load("res://scripts/duel.gd") as GDScript).new()
+
+
+## True for a duel scene (duel.gd), without naming the class (see new_duel).
+static func is_duel(n: Variant) -> bool:
+	return n is Node and is_instance_valid(n) and (n as Node).get_script() != null and ((n as Node).get_script() as Script).resource_path == "res://scripts/duel.gd"
+
+
 static func apply_web_settings(vp: Viewport) -> void:
 	quality_apply(vp)
 
