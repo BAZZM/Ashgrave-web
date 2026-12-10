@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":307,"material_objects":51,"mesh_objects":126,"nodes":514,"objects_drawn":307,"primitives":234550},
+{"cost": {"draw_calls":307,"material_objects":51,"mesh_objects":126,"nodes":514,"objects_drawn":307,"primitives":234102},
 "look": {
  "legend": {
   "01bafacd": "ArrayMesh{v121 i600 AABB(80.0, -2.1, 80.0; 40.0, 2.68, 40.0)}",
@@ -283,7 +283,7 @@
   "x ecb5671d": 4,
   "x fe139d7b": 10
  },
- "multimesh_instances": 833,
+ "multimesh_instances": 821,
  "nodes": {
   "AnimationPlayer": 15,
   "AudioStreamPlayer": 13,
