@@ -7,7 +7,7 @@ extends RefCounted
 
 const Mats := preload("res://scripts/mats.gd")
 const Loot := preload("res://scripts/loot.gd")
-const Fx := preload("res://scripts/fx.gd")
+const FX := "res://scripts/fx.gd"  # loaded at the first drop, not at the title (10 Dec, phone tier: 630 lines)
 
 const BEAM_H := {"common": 0.0, "uncommon": 1.6, "rare": 2.8, "legendary": 4.4}
 
@@ -17,7 +17,7 @@ static var _beam: CylinderMesh
 
 static func loot_beam(parent: Node3D, pos: Vector3, rarity: String) -> Node3D:
 	if Mats.cel():
-		return Fx.loot_beam(parent, pos, rarity)
+		return (load(FX) as GDScript).call(&"loot_beam", parent, pos, rarity)
 	if _disc == null:
 		_disc = QuadMesh.new()
 		_disc.size = Vector2(1.5, 1.5)

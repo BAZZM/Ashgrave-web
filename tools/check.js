@@ -737,6 +737,23 @@ scenario('build', 'home building: a one-cell house goes up by the rules (costs, 
   return { ok, notes };
 });
 
+scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WELL BOOKY to FUCKING CHILLINGGGGG (banner, healed ground, Kingsrubble capped); calm foes do not start fights, a FIGHT the player picks still does', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^CLEANSE (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--cleanse-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^CLEANSE (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no CLEANSE done within 300s (${r})`); return { ok: false, notes }; }
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^CLEANSE \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
 scenario('jump', 'world jump: height grows with the run-up, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
@@ -1174,7 +1191,11 @@ scenario('quality', 'safe mode: land, tower duel, duel and tower play clean with
 const BUDGET = {
   // 7 Dec 2026 (owner, card): tower and pack-duel malloc limits +3 MB at both sizes (the art build, PR 11, raised them about 3 MB).
   // 7 Dec 2026 (owner): pack 4.85 -> 5.00 MB and total 13.95 -> 14.10, for the distinct foe bodies and the Build 25 art (docs/DECISIONS.md).
-  download: { pack: 5.12, engine: 9.00, total: 14.27 },
+  // 10 Dec 2026 (owner, card: two tiers; docs/PERF_BUDGET.md, "Two tiers"): the pack was split. Every device downloads the
+  // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
+  // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
+  // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, deskTotal: 19.75 },
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
@@ -1183,18 +1204,21 @@ const BUDGET = {
   stills: 2.0,
   runs: [
     {
-      name: 'full 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 96,
+      // The desktop tier (10 Dec 2026, owner: "one that can use what's needed"): one roomy ceiling for every stop instead
+      // of the reading plus a little, so desktop features stop competing with the phone's limits. What it still catches:
+      // a runaway (a leak shows in perf-soak, whose growth gates are the same for both tiers). Before: per-stop limits
+      // 61-74 MB malloc, 21-30.5 MB video, 110-360 draws, memory size 96 MB.
+      name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
-      // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
-      // 10 Dec 2026 (owner, card): Full ruins 150, ashlands 130, Safe marsh 190 and forest 145 for the gear outline (PR 34, about +12 draws a stop).
-      phases: {
-        'title': [61, 24, 290], 'land-village': [67, 27.5, 320], 'land-meadow': [67, 27.5, 210], 'land-forest': [66, 25.5, 160],
-        'land-marsh': [66, 26, 230], 'land-quarry': [66, 26, 240], 'land-ruins': [73, 30.5, 150], 'land-ashlands': [73, 29.5, 130],
-        'duel-solo': [74, 30, 360], 'tower': [61, 21, 260], 'duel-pack': [66, 25, 270],
-      },
+      phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
+        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, 64, 500]])),
     },
     {
-      name: 'safe 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
+      // The phone tier keeps its per-stop limits: the reading plus a little, set from three runs (docs/PERF_BUDGET.md).
+      // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
+      // 10 Dec 2026 (owner, card): marsh 190 and forest 145 for the gear outline (PR 34, about +12 draws a stop); the Full
+      // limits raised on the same card (ruins 150, ashlands 130) are now under the desktop tier's one ceiling.
+      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
       phases: {
         'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 145],
         'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
@@ -1216,7 +1240,13 @@ function downloadSizes() {
   const pack = (/realFetch\("(game_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   if (pack) files.add(pack);
   for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
-  const out = { pack: 0, engine: 0, total: 0, raw: 0, packFile: pack || null, missing: [] };
+  const desk = (/var DESK="(desk_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
+  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, packFile: pack || null, deskFile: desk || null, missing: [] };
+  if (desk) {
+    const fp = path.join(ROOT, desk);
+    if (fs.existsSync(fp)) out.addon = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
+    else out.missing.push(desk);
+  }
   for (const f of files) {
     const fp = path.join(ROOT, f);
     if (!fs.existsSync(fp)) { out.missing.push(f); continue; }
@@ -1262,16 +1292,18 @@ function surveyRows(lines) {
   return rows;
 }
 
-scenario('budget', 'download size (gzip) and, at fixed stops at 817x645 Full and a phone-shaped Safe page, malloc in use, video memory and draw calls under the limits in docs/PERF_BUDGET.md', async (ctx) => {
+scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645 Full (desktop tier) and a phone-shaped Safe page (phone tier), malloc in use, video memory and draw calls under the limits in docs/PERF_BUDGET.md', async (ctx) => {
   const notes = [];
   let ok = true;
   const M = 1048576;
   const line = (good, what, got, limit, unit) => { if (!good) ok = false; notes.push(`${good ? 'ok ' : 'BAD'} ${what}: ${got} ${unit} (limit ${limit})`); };
   const d = downloadSizes();
   if (d.missing.length || !d.packFile) { ok = false; notes.push(`FAIL: download: ${d.packFile ? '' : 'index.html names no pack; '}missing ${d.missing.join(', ') || 'nothing'}`); }
-  line(d.pack / M <= BUDGET.download.pack, `download, the pack ${d.packFile} (gzip)`, (d.pack / M).toFixed(2), BUDGET.download.pack.toFixed(2), 'MB');
+  line(d.pack / M <= BUDGET.download.pack, `download, the core pack ${d.packFile} (gzip)`, (d.pack / M).toFixed(2), BUDGET.download.pack.toFixed(2), 'MB');
   line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
-  line(d.total / M <= BUDGET.download.total, `download, every file (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
+  line(d.total / M <= BUDGET.download.total, `download, phone tier: every file but the add-on (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
+  line(d.addon / M <= BUDGET.download.addon, `download, desktop add-on ${d.deskFile || '(none)'} (gzip)`, (d.addon / M).toFixed(2), BUDGET.download.addon.toFixed(2), 'MB');
+  line((d.total + d.addon) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file and the add-on (gzip)', ((d.total + d.addon) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');

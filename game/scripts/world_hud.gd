@@ -19,14 +19,14 @@ const LookUi := preload("res://scripts/look_ui.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const Brush := preload("res://scripts/brush.gd")  # the title's brush face
 const Explore := preload("res://scripts/world_hud_explore.gd")
-const Talk := preload("res://scripts/world_hud_talk.gd")
-const Gear := preload("res://scripts/world_hud_gear.gd")
-const CraftList := preload("res://scripts/world_hud_craft.gd")
-const SkillsPart := preload("res://scripts/world_hud_skills.gd")
-const Journal := preload("res://scripts/world_hud_journal.gd")
-const Players := preload("res://scripts/world_hud_players.gd")
-const MapPart := preload("res://scripts/world_hud_map.gd")
-const Cutscene := preload("res://scripts/cutscene.gd")
+
+
+
+
+
+
+
+
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
 const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "quests"]
@@ -64,13 +64,30 @@ var _art_title := false
 var _drawn_key: Array = []
 
 var explore: Explore
-var talker: Talk
-var gear: Gear
-var lists: CraftList
-var skills: SkillsPart
-var journal: Journal
-var players: Players
-var map: MapPart
+## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
+## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map"}
+var _parts := {}
+var talker:
+	get: return _part("talker")
+var gear:
+	get: return _part("gear")
+var lists:
+	get: return _part("lists")
+var skills:
+	get: return _part("skills")
+var journal:
+	get: return _part("journal")
+var players:
+	get: return _part("players")
+var map:
+	get: return _part("map")
+
+
+func _part(key: String) -> Variant:
+	if not _parts.has(key):
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % PARTS[key]) as GDScript).new(self)
+	return _parts[key]
 
 
 ## The HUD for a world (the land or the tower), on a canvas layer of its own over the whole screen.
@@ -95,13 +112,6 @@ static func move_keys(v: Vector2) -> Vector2:
 
 func _init() -> void:
 	explore = Explore.new(self)
-	talker = Talk.new(self)
-	gear = Gear.new(self)
-	lists = CraftList.new(self)
-	skills = SkillsPart.new(self)
-	journal = Journal.new(self)
-	players = Players.new(self)
-	map = MapPart.new(self)
 
 
 func _ready() -> void:
@@ -132,7 +142,8 @@ func talk(d: Dictionary) -> void:
 		return
 	_talk = d
 	_talk.i = 0
-	talker.forget()
+	if _parts.has("talker"):
+		talker.forget()
 	open("talk")
 
 
@@ -332,8 +343,8 @@ func _process(delta: float) -> void:
 		Art.release("ui_title")
 		Brush.release()
 		_art_title = false
-	if Cutscene.waiting != "" and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
-		Cutscene.play_waiting(world)  # a story beat the game reached (cutscene.gd): played once the hero is free
+	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
+		Run.cutscene().call(&"play_waiting", world)  # a story beat the game reached (cutscene.gd): played once the hero is free
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0

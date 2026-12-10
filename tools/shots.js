@@ -62,6 +62,8 @@ for (const a of process.argv.slice(2)) {
 const REGIONS = [
   ['forest', -120, 20], ['marsh', -60, 120], ['quarry', 205, 30], ['ruins', 150, -170], ['ashlands', 0, -165],
 ].map(([slug, x, z], i) => ({ slug, x, z, id: `r${i + 1}-${slug}` }));
+// AT="slug,x,z;slug,x,z" in the environment replaces the region spots (any spot on the land).
+if (process.env.AT) REGIONS.splice(0, REGIONS.length, ...process.env.AT.split(';').map((s, i) => { const [slug, x, z] = s.split(','); return { slug, x: Number(x), z: Number(z), id: `a${i + 1}-${slug}` }; }));
 const ORIENTATIONS = ALL_ORIENTATIONS.filter(([o]) => o === (portrait ? 'portrait' : 'landscape'));
 if (list) {
   for (const s of SHOTS) console.log(`${s.id}  ${s.about}`);
@@ -120,7 +122,8 @@ async function captureRegion(browser, base, r) {
     if (m.type() === 'error' || /SCRIPT ERROR|Parse Error/.test(text)) errors.push(text);
   });
   const t0 = Date.now();
-  const args = [`--shot=/tmp/none.png`, '--shot-when=pvp', `--at=${r.x},${r.z}`, '--perflog'];
+  // BOOKY=0..3 in the environment sets every region's BOOOKINESS level (game/scripts/overworld_booky.gd).
+  const args = [`--shot=/tmp/none.png`, '--shot-when=pvp', `--at=${r.x},${r.z}`, '--perflog', ...(process.env.BOOKY ? [`--booky=${process.env.BOOKY}`] : [])];
   await page.goto(`${base}/index.html?relay=ws://127.0.0.1:9${quality ? '&quality=' + quality : ''}&${args.map((a) => 'arg=' + encodeURIComponent(a)).join('&')}`);
   let ok = false;
   while ((Date.now() - t0) / 1000 < timeout) {

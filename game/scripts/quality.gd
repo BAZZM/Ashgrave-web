@@ -20,6 +20,22 @@ const LEVELS := {
 }
 const DEFAULT := "full"
 static var _atlas := -1
+## The desktop add-on (desk.pck, tools/build.py): the grain textures, which only a look that is not the ink-and-cel one
+## samples. index.html fetches it on the Full tier in such a look only; -1 not tried yet, 0 absent, 1 mounted.
+static var _addon := -1
+
+
+## Mounts the desktop add-on once, if the page handed it over. Ask before loading anything it holds (TexKit.tex,
+## RigVisual's grain); false means draw without it. Outside the web build everything is in the one pack.
+static func addon() -> bool:
+	if _addon < 0:
+		_addon = 0 if OS.has_feature("web") else 1
+		if _addon == 0:
+			for f in ["desk.pck", "/desk.pck"]:
+				if FileAccess.file_exists(f) and ProjectSettings.load_resource_pack(f, false):
+					_addon = 1
+					break
+	return _addon == 1
 
 
 static func valid(level: String) -> bool:

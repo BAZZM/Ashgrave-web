@@ -11,7 +11,7 @@ const OverworldInteract := preload("res://scripts/overworld_interact.gd")
 const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
-const Cutscene := preload("res://scripts/cutscene.gd")
+
 const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
@@ -31,7 +31,7 @@ var hud: WorldHud
 var started := false
 var gather_progress := -1.0
 var gather_label := ""
-var duel: Duel
+var duel = null  # a Duel (duel.gd), untyped so the duel's scripts compile at the first fight, not at the title (10 Dec)
 var _walkers: Array = []
 var _remote := {}
 
@@ -66,11 +66,13 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--cleanse-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
 var build: RefCounted
+var booky: RefCounted
+var _booky_t := 0.0
 ## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
 var loot: OverworldLoot
 ## The scene's effects (footsteps and the like, from mover).
@@ -174,6 +176,8 @@ func _ready() -> void:
 		hero_pos = Land.START
 	hero_pos.y = Land.walk_height(hero_pos.x, hero_pos.z)
 	_last_safe = hero_pos
+	booky = (load("res://scripts/overworld_booky.gd") as GDScript).new(self)
+	booky.refresh(true)
 	sky._build_sky()
 	places._build_tower()
 	if not (Run.data.get("builds", []) as Array).is_empty():
@@ -223,11 +227,12 @@ func _ready() -> void:
 		_assettest_setup()
 	if _looktest != null:
 		_looktest_setup()
-	Cutscene.play_asked(self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
+	if Run.args_ask(["--cutscene="]):
+		Run.cutscene().call(&"play_asked", self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
 	if Run.args_ask(["--jamsheed=now"]):
 		jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"forced", self)
 	if _bot != "":
-		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
+		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if FighterVisual.is_placeholder(hero) else "rig"])
 
 
 func _assettest_setup() -> void:
@@ -436,7 +441,7 @@ func begin() -> void:
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
-		Cutscene.event("new_game")  # the prologue's waking, once, for a new save
+		Run.cutscene().call(&"event", "new_game")  # the prologue's waking, once, for a new save
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
@@ -505,6 +510,10 @@ func _process(delta: float) -> void:
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 
+	_booky_t += delta
+	if _booky_t > 1.0:
+		_booky_t = 0.0
+		booky.refresh()
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0
@@ -559,7 +568,7 @@ func lay_loot(at: Vector3, drops: Array) -> void:
 	loot.drop(at, drops)
 
 
-func duel_done(won: bool, d: Duel) -> void:
+func duel_done(won: bool, d) -> void:
 	duels.duel_done(won, d)
 
 

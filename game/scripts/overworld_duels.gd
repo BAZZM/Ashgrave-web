@@ -26,7 +26,9 @@ func _start_duel(e: Dictionary) -> void:
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var group: Array = [e]
-	for o in ow.ents:
+	# A FUCKING CHILLINGGGGG region's foes keep out of a fight the player picks.
+	var pool: Array = ow.ents if Land.calm_level(e.get("biome", "")) < 3 else []
+	for o in pool:
 		if o.type == "foe" and o != e and o.node != null and group.size() < 3 and (o.pos as Vector3).distance_to(e.pos) < 11.0:
 			group.append(o)
 	var foes: Array = []
@@ -37,7 +39,7 @@ func _start_duel(e: Dictionary) -> void:
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z
 	Run.save()
-	ow.duel = Duel.new()
+	ow.duel = Run.new_duel()
 	ow.duel.host = ow
 	ow.duel.player = ow.hero
 	ow.duel.foes = foes
@@ -45,7 +47,7 @@ func _start_duel(e: Dictionary) -> void:
 	ow.add_child(ow.duel)
 
 
-func duel_done(won: bool, d: Duel) -> void:
+func duel_done(won: bool, d) -> void:
 	ow.duel = null
 	ow.hud.visible = true
 	ow.cam.make_current()
@@ -99,7 +101,7 @@ func _land_free(why: String) -> void:
 	ow.mover.settle_position(why)
 
 
-func _pvp_done(won: bool, d: Duel) -> void:
+func _pvp_done(won: bool, d) -> void:
 	ow.hero.play(&"idle")
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	var e: Dictionary = ow._remote.get(d.pvp.id, {})
@@ -214,7 +216,7 @@ func _start_pvp(id: String, who: String, card: Dictionary, i_go_first: bool, zon
 	last_fight_t = ow._t
 	var e: Dictionary = ow._remote[id]
 	(e.node as FighterVisual).set_walk(0.0)
-	ow.duel = Duel.new()
+	ow.duel = Run.new_duel()
 	ow.duel.host = ow
 	ow.duel.player = ow.hero
 	ow.duel.foes = [{"node": e.node, "def": null, "enc": {}}]

@@ -450,8 +450,10 @@ static func env(sky: Node) -> void:
 			e.fog_sky_affect = 0.1
 			p = {"top": Color("#1E2538"), "horizon": fog_c, "glow": Color("#FFA050"), "glow_dir": (tdir + Vector3(0, 0.3, 0)).normalized(),
 				"glow_power": 24.0, "glow_amount": 0.5 + 0.7 * near, "cloud": Color("#3A435A"), "cloud_amount": 0.8}
+	if _cel:
+		_sky_art(sky, ow._biome, p)
 	# The sky is only redrawn when a value changes by a visible amount (each change rebuilds its reflection map).
-	var sig := "%s|%.2f|%.2f|%.1f|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html()]
+	var sig := "%s|%.2f|%.2f|%.1f|%s|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(), _sky_file if float(p.get("pano_on", 0.0)) > 0.0 else ""]
 	if sig != _nodes.sky_sig:
 		_nodes.sky_sig = sig
 		for k in p:
@@ -484,6 +486,124 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	e.fog_sky_affect = 0.0
 	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_EMBER, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
 		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud": pal.cloud, "cloud_amount": 0.85}
+
+
+## The cel look's painted skies (docs/ART_BIBLE_CEL.md, section 9): which place painting is wrapped round the horizon
+## in each region, the sky's colour above it, and how high the painting reaches. The files are in the site's art/
+## folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a region without one,
+## a file that does not arrive, and the Safe level (which fetches and holds nothing) keep the drawn sky.
+const SKY_ART := {
+	"village": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"meadow": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"forest": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
+	"marsh": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
+	"quarry": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"ruins": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
+	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
+}
+const SKY_STREAM := "art/"
+## One painting is held as a texture at a time (the one shown); the files' bytes are kept (42 KB for both) so that
+## coming back to a region does not ask the site again. An empty entry is a file that did not arrive.
+static var _sky_bytes := {}
+static var _sky_tex: Texture2D
+static var _sky_file := ""
+static var _sky_row := {}
+static var _sky_http: HTTPRequest
+static var _sky_wanted := ""
+## A change of painting waits: the new region must have been the current one for SKY_SETTLE_MS, and the painting shown
+## must have been up for SKY_HOLD_MS, so walking along a border does not decode a painting and redraw the sky (and its
+## reflection map) at every crossing. The first painting on the land is shown as soon as it is here.
+const SKY_SETTLE_MS := 1500
+const SKY_HOLD_MS := 5000
+static var _sky_cand := ""
+static var _sky_cand_at := 0
+static var _sky_set_at := 0
+
+
+## Put the painting in the sky parameters `p`: the region's once it has arrived and the wait above is over (asks for
+## it the first time), until then the one already shown, or the drawn sky when there is none.
+static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
+	p["pano_on"] = 0.0
+	p["pano"] = null  # never the last region's painting left bound when this one's did not arrive
+	var row: Dictionary = {} if lean() else SKY_ART.get(biome, {})
+	if row.is_empty():
+		if _sky_file != "":
+			sky_drop()
+		_sky_cand = ""
+		return
+	var now := Time.get_ticks_msec()
+	if _sky_file == row.file:
+		_sky_cand = ""
+		_sky_row = row
+	else:
+		if _sky_cand != row.file:
+			_sky_cand = row.file
+			_sky_cand_at = now
+		if _sky_file == "" or (now - _sky_cand_at >= SKY_SETTLE_MS and now - _sky_set_at >= SKY_HOLD_MS):
+			if not _sky_bytes.has(row.file):
+				_sky_fetch(sky, row.file)
+			if _sky_bytes.has(row.file):
+				var img := Image.new()
+				_sky_file = row.file
+				_sky_row = row
+				_sky_set_at = now
+				_sky_cand = ""
+				_sky_tex = null
+				if not (_sky_bytes[row.file] as PackedByteArray).is_empty() and img.load_webp_from_buffer(_sky_bytes[row.file]) == OK:
+					_sky_tex = ImageTexture.create_from_image(img)
+	if _sky_tex == null:
+		return
+	p["pano"] = _sky_tex
+	p["pano_on"] = 1.0
+	p["pano_h"] = _sky_row.h
+	p["top"] = _sky_row.top
+	p["horizon"] = (p.horizon as Color).darkened(0.55)
+	p["cloud_amount"] = 0.0
+
+
+## Let the painting go (leaving the land, or the level lowered to Safe): the sky's material is kept between scenes and
+## would hold it.
+static func sky_drop() -> void:
+	_sky_tex = null
+	_sky_file = ""
+	_sky_row = {}
+	_sky_cand = ""
+	var sm: ShaderMaterial = _nodes.get("sky")
+	if sm != null:
+		sm.set_shader_parameter("pano", null)
+		sm.set_shader_parameter("pano_on", 0.0)
+		_nodes["sky_sig"] = ""
+
+
+## Ask the site for a painting. The request node (and the Timer inside it) lives only as long as the fetch.
+static func _sky_fetch(sky: Node, file: String) -> void:
+	if _sky_wanted != "":
+		return
+	if not OS.has_feature("web"):
+		# Outside the web build the paintings are read from the pack, if the build packed them.
+		var path := "res://art/%s.webp" % file
+		_sky_bytes[file] = FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
+		return
+	_sky_wanted = file
+	var http := HTTPRequest.new()
+	_sky_http = http
+	sky.add_child(http)
+	http.request_completed.connect(func(res: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		_sky_bytes[file] = body if res == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
+		_sky_wanted = ""
+		_sky_http = null
+		http.queue_free())
+	# The land left mid-fetch: nothing arrived, so the next visit asks again.
+	http.tree_exiting.connect(func() -> void:
+		if _sky_http == http:
+			_sky_wanted = ""
+			_sky_http = null)
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(SKY_STREAM + file + ".webp"), true))
+	if http.request(url) != OK:
+		_sky_wanted = ""
+		_sky_http = null
+		_sky_bytes[file] = PackedByteArray()
+		http.queue_free()
 
 
 ## Turn the key light so it falls from the upper left of what `cam` sees, a little from in front (by the camera's turn
@@ -586,6 +706,7 @@ static func fx(ow: Node3D) -> void:
 		ow.add_child(_beacon())
 		ow.add_child(_ash(ow))
 		_ink(ow)
+		ow.tree_exiting.connect(sky_drop)
 		return
 	if id() in ["a", "c"]:
 		var pyre := DirectionalLight3D.new()
