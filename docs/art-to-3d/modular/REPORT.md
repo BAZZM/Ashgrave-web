@@ -59,6 +59,19 @@ Sprint_A vs Sprint_B: `../basebody/qc/Sprint_A_vs_B_side8.png`.
   back-kicked leg in Sprint_A (hexer's robe less so). Hexer veil reads slightly beaked in 3/4; seer hood has a mild
   peak.
 
+### Part 3: keeper
+
+| outfit | pieces | tris | default build | from |
+|---|---|---|---|---|
+| keeper | white hood with black visor, mantle with a draped dark cloak (two halves on 3-bone chains), robe with belts and chest book, bracers, thigh plates, pointed shoes, tabard with sigil; reuses `hands_heir_gloves` | 4,501 | lean 0.4, broad 0.3 | inputs4/foe_keeper_apose.jpg |
+
+- New materials: `cloak_slate` #3A464B, `plate_pale` #D9DCDF (`paper_bone` shared with the seer).
+- Two review rounds: the cloak first came as a new "cape" slot the game does not know (now inside the neck piece) and
+  then stood off the body like boards (now drapes from the shoulder blades with a torn hem).
+- QC: `qc/v4_keeper_vs_art.png`, `qc/v4_keeper_walk_sprint.png`.
+- Known issues: torso piece -11.5 mm at default (7 vertices at the hip crease, hidden); the tabard leans with
+  whichever thigh rises in Sprint_A.
+
 ### Known issues (part 1)
 - A raised thigh in Sprint_A still passes partly through the hem of pyre's tabard and wight's left-front coat panel.
 - Clearance at extreme sliders (rest pose, hidden regions, no poke-through in renders): pyre cuirass -33.6 mm (one

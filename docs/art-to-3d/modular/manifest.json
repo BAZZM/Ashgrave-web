@@ -130,6 +130,21 @@
    "cloth_hexer_ap_1",
    "cloth_hexer_ap_2",
    "cloth_hexer_ap_3",
+   "cloth_keeper_cloak_l_1",
+   "cloth_keeper_cloak_l_2",
+   "cloth_keeper_cloak_l_3",
+   "cloth_keeper_cloak_r_1",
+   "cloth_keeper_cloak_r_2",
+   "cloth_keeper_cloak_r_3",
+   "cloth_keeper_tabard_1",
+   "cloth_keeper_tabard_2",
+   "cloth_keeper_tabard_3",
+   "cloth_keeper_back_1",
+   "cloth_keeper_back_2",
+   "cloth_keeper_back_3",
+   "cloth_keeper_sheath_1",
+   "cloth_keeper_sheath_2",
+   "cloth_keeper_sheath_3",
    "cloth_pyre_f_1",
    "cloth_pyre_f_2",
    "cloth_pyre_f_3",
@@ -2007,6 +2022,311 @@
    "equip_key": "feet.underclothes"
   },
   {
+   "file": "head_keeper_hood.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 281,
+   "verts": 184,
+   "bytes": 52436,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy",
+    "cloth_white",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair",
+    "face"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "neck_keeper_mantle.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 752,
+   "verts": 488,
+   "bytes": 75560,
+   "bones_weighted": [
+    "chest",
+    "cloth_keeper_cloak_l_1",
+    "cloth_keeper_cloak_l_2",
+    "cloth_keeper_cloak_l_3",
+    "cloth_keeper_cloak_r_1",
+    "cloth_keeper_cloak_r_2",
+    "cloth_keeper_cloak_r_3",
+    "head",
+    "hips",
+    "lowerarm.l",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [
+    "cloth_keeper_cloak_l_1",
+    "cloth_keeper_cloak_l_2",
+    "cloth_keeper_cloak_l_3",
+    "cloth_keeper_cloak_r_1",
+    "cloth_keeper_cloak_r_2",
+    "cloth_keeper_cloak_r_3"
+   ],
+   "materials": [
+    "cloak_slate",
+    "cloth_white"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_keeper_robe.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 848,
+   "verts": 517,
+   "bytes": 101760,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy",
+    "cloth_white",
+    "leather",
+    "paper_bone",
+    "plate_pale"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "keeper_book_cover",
+    "keeper_book_pages",
+    "keeper_book_spine",
+    "keeper_scroll_case"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_keeper_bracers.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 654,
+   "verts": 342,
+   "bytes": 69620,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy",
+    "cloth_white",
+    "plate_pale"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "legs_keeper_plates.glb",
+   "slot": "legs",
+   "layer": "underclothes",
+   "tris": 630,
+   "verts": 344,
+   "bytes": 55784,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy",
+    "plate_pale"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.underclothes"
+  },
+  {
+   "file": "feet_keeper_shoes.glb",
+   "slot": "feet",
+   "layer": "underclothes",
+   "tris": 360,
+   "verts": 198,
+   "bytes": 36188,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy",
+    "plate_pale"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "skirt_keeper_tabard.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 456,
+   "verts": 310,
+   "bytes": 56468,
+   "bones_weighted": [
+    "cloth_keeper_back_1",
+    "cloth_keeper_back_2",
+    "cloth_keeper_back_3",
+    "cloth_keeper_sheath_1",
+    "cloth_keeper_sheath_2",
+    "cloth_keeper_sheath_3",
+    "cloth_keeper_tabard_1",
+    "cloth_keeper_tabard_2",
+    "cloth_keeper_tabard_3",
+    "hips",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_keeper_back_1",
+    "cloth_keeper_back_2",
+    "cloth_keeper_back_3",
+    "cloth_keeper_sheath_1",
+    "cloth_keeper_sheath_2",
+    "cloth_keeper_sheath_3",
+    "cloth_keeper_tabard_1",
+    "cloth_keeper_tabard_2",
+    "cloth_keeper_tabard_3"
+   ],
+   "materials": [
+    "cloth_navy",
+    "cloth_white",
+    "leather"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
    "file": "head_plate_sallet.glb",
    "slot": "head",
    "layer": "armour",
@@ -3829,6 +4149,22 @@
     "lean": 0.8
    }
   },
+  "keeper": {
+   "pieces": [
+    "head_keeper_hood",
+    "neck_keeper_mantle",
+    "torso_keeper_robe",
+    "arms_keeper_bracers",
+    "hands_heir_gloves",
+    "legs_keeper_plates",
+    "feet_keeper_shoes",
+    "skirt_keeper_tabard"
+   ],
+   "default_build": {
+    "lean": 0.4,
+    "broad": 0.3
+   }
+  },
   "plate": {
    "pieces": [
     "head_plate_sallet",
@@ -4081,6 +4417,36 @@
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
      "verts_under_2mm": 2
+    },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 16.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 7,
+     "verts_under_2mm": 13
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": -4.0,
+     "verts_inside": 6,
+     "verts_under_2mm": 10
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": -5.6,
+     "verts_inside": 11,
+     "verts_under_2mm": 16
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
@@ -4429,6 +4795,36 @@
      "verts_inside": 2,
      "verts_under_2mm": 10
     },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 12.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 12,
+     "verts_under_2mm": 16
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": -7.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": -7.0,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_plate_sallet": {
      "min_clearance_mm": 16.9,
      "verts_inside": 0,
@@ -4775,6 +5171,36 @@
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
      "verts_under_2mm": 5
+    },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 19.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 5,
+     "verts_under_2mm": 7
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": -6.9,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": 4.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
@@ -5123,6 +5549,36 @@
      "verts_inside": 1,
      "verts_under_2mm": 1
     },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 5,
+     "verts_under_2mm": 7
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": 0.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 4
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": 4.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
      "verts_inside": 0,
@@ -5469,6 +5925,36 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 2,
      "verts_under_2mm": 5
+    },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 22.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 9,
+     "verts_under_2mm": 13
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": 3.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": 1.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
@@ -5817,6 +6303,36 @@
      "verts_inside": 1,
      "verts_under_2mm": 3
     },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 13.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 7,
+     "verts_under_2mm": 9
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": 5.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": 4.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
      "verts_inside": 0,
@@ -6164,6 +6680,36 @@
      "verts_inside": 0,
      "verts_under_2mm": 7
     },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 18.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 7,
+     "verts_under_2mm": 9
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": -1.3,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": 3.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
      "verts_inside": 0,
@@ -6510,6 +7056,36 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 1,
      "verts_under_2mm": 1
+    },
+    "head_keeper_hood": {
+     "min_clearance_mm": 11.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_keeper_mantle": {
+     "min_clearance_mm": 13.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_keeper_robe": {
+     "min_clearance_mm": -11.5,
+     "verts_inside": 7,
+     "verts_under_2mm": 9
+    },
+    "arms_keeper_bracers": {
+     "min_clearance_mm": 5.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_keeper_plates": {
+     "min_clearance_mm": 4.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_keeper_shoes": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_plate_sallet": {
      "min_clearance_mm": 16.8,
