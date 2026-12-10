@@ -155,7 +155,7 @@ func interact() -> void:
 			Run.data.gold += int(e.gold)
 			Sfx.ui("coin")
 			Run.add_mat("cinder", 1)
-			Run.captions.append("The chest holds %d gold and a cinder shard." % e.gold)
+			Run.captions.append("The chest holds %d garlic and a cinder shard." % e.gold)
 			(e.node as Node3D).queue_free()
 			for k in ow._chunks:
 				ow._chunks[k].ents.erase(e)
@@ -234,12 +234,12 @@ func _task_talk() -> void:
 		var f: Dictionary = Land.FOES[pick]
 		Run.data.task = {"foe": pick, "need": 3, "have": 0, "gold": int(f.level) * 12 + 40, "xp": int(f.level) * 14 + 40}
 		var where := Land.region_of(pick)
-		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d gold in it.\"" % [f.name, where, Run.data.task.gold])
+		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d garlic in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):
 		Run.data.gold += int(task.gold)
 		Sfx.ui("coin")
 		Run.train("slaying", int(task.xp))
-		Run.captions.append("Tallyman: \"Clean work. Here is your %d gold. Come back for another.\"" % task.gold)
+		Run.captions.append("Tallyman: \"Clean work. Here is your %d garlic. Come back for another.\"" % task.gold)
 		Run.data.task = {}
 	else:
 		Run.captions.append("Tallyman: \"%d of %d %ss so far. Keep at it.\"" % [task.have, task.need, Land.FOES[task.foe].name])

@@ -824,7 +824,7 @@ func interact() -> void:
 			Run.data.opened.append(e.id)
 			Run.data.gold += int(e.gold)
 			Sfx.ui("coin")
-			var msg := "The chest holds %d gold" % e.gold
+			var msg := "The chest holds %d garlic" % e.gold
 			var item: String = e.get("item", "")
 			if item != "" and not Run.data.inventory.has(item):
 				Run.data.inventory.append(item)

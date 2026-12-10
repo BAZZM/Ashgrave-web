@@ -413,6 +413,38 @@ func _diamond(c: Vector2, r: float, col: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
 
 
+## The currency mark: a garlic bulb `r` across the middle, centred on `c`, in the cel style (ink outline, flat bone with
+## an ash shadow on its right, inked clove lines, a stem and a root tuft). Drawn the same in every look.
+func _garlic(c: Vector2, r: float) -> void:
+	var ink := Color("#0E0C0B")
+	var bone := Color("#E8E0CF")
+	var ash := Color("#8A8580")
+	var o := c + Vector2(0, r * 0.12)
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		var up := cos(a)
+		var neck := smoothstep(0.35, 1.0, up)
+		pts.append(o + Vector2(sin(a) * r * lerpf(1.0, 0.16, neck), -up * r * (0.92 if up > 0.0 else 0.78) - neck * r * 0.5))
+	var shade := pts.slice(0, 15)
+	var rim := PackedVector2Array()
+	for p in pts:
+		rim.append(p + (p - o).normalized() * maxf(1.5, r * 0.16))
+	draw_colored_polygon(rim, ink)
+	draw_colored_polygon(pts, bone)
+	draw_colored_polygon(shade, ash)
+	var w := maxf(1.0, r * 0.1)
+	for k in [-0.5, 0.12, 0.62]:
+		var line := PackedVector2Array()
+		for j in 7:
+			var t := j / 6.0
+			line.append(o + Vector2(k * r * sin(PI * t) * 1.05, lerpf(-r * 1.2, r * 0.7, t)))
+		draw_polyline(line, ink, w)
+	draw_line(o + Vector2(0, -r * 1.36), o + Vector2(r * 0.12, -r * 1.75), ink, maxf(2.0, r * 0.22))
+	for dx in [-0.3, 0.0, 0.3]:
+		draw_line(o + Vector2(dx * r, r * 0.8), o + Vector2(dx * r * 1.5, r * 1.08), ink, w)
+
+
 ## The close button (a box with a cross) of the gear and list screens.
 func _close_button(cr: Rect2) -> void:
 	_box(cr)

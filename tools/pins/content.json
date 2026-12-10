@@ -9352,11 +9352,11 @@
    "name": "The Struck Name",
    "offer": [
     {
-     "else": "You gave up coin for a list of names. So I will give you a name for nothing.",
+     "else": "You gave up garlic for a list of names. So I will give you a name for nothing.",
      "if": [
       [
        "flag:poach=bribe",
-       "You sold my forest for three hundred gold. Good. Then you will follow the next thing better than most."
+       "You sold my forest for three hundred garlic. Good. Then you will follow the next thing better than most."
       ]
      ]
     },
@@ -10168,7 +10168,7 @@
    "journal": "Ledger Dunn sold you your own page of the Tallymen's book. Every hunt for an heir who ran was paid for in Maren's hand.",
    "name": "Page Four Hundred and Eleven",
    "offer": [
-    "Every kill's a line, every line's a coin, and every coin's owed somebody, la.",
+    "Every kill's a line, every line's a bulb, and every bulb's owed somebody, la.",
     "Your name's on page four hundred and eleven. Want to buy it? Mates' rates.",
     "Poachers in Gibbet Wood owe the book and won't pay. Close three of their lines and the page is yours. Book takes payment in kind."
    ],
@@ -10423,12 +10423,12 @@
     {
      "choices": [
       ["I kept the tally. Here it is.", "tally"],
-      ["I took their coin. The tally burned.", "bribe"]
+      ["I took their garlic. The tally burned.", "bribe"]
      ],
      "do": "choose",
      "say": [
       "Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Ballusbag are on it.",
-      "They will have offered you coin to lose it. What did you do?"
+      "They will have offered you garlic to lose it. What did you do?"
      ],
      "text": "Return to Warden Isolde at the end of the forest road.",
      "to": "ranger",
@@ -10956,7 +10956,7 @@
      "do": "choose",
      "reply": {
       "hold": [
-       "Then he pays in his own coin and goes on selling. I know what that makes us. I knew it when I took the tally."
+       "Then he pays in his own garlic and goes on selling. I know what that makes us. I knew it when I took the tally."
       ],
       "post": ["Then the vale reads what it has been eating. They will not thank me. They will not thank anyone."]
      },
@@ -13632,7 +13632,7 @@
     },
     "Gibbet Wood Poacher": {
      "death": "...the tally... burn it...",
-     "intro": ["Deer do not carry coin. You do.", ""]
+     "intro": ["Deer do not carry garlic. You do.", ""]
     },
     "Mire Hexer": {
      "death": "...ask her... what the cisterns cost...",

@@ -275,7 +275,7 @@ static func _complete(id: String) -> Array:
 	var got: Array = []
 	if r.has("gold"):
 		Run.data.gold += int(r.gold)
-		got.append("%d gold" % r.gold)
+		got.append("%d garlic" % r.gold)
 	for sk in r.get("xp", {}):
 		Run.train(sk, int(r.xp[sk]))
 	if r.has("item"):
@@ -385,7 +385,7 @@ static func act(action: String) -> Array:
 					Run.captions.append("Isolde gives you a %s and 30 arrows." % Items.bow_name())
 				"choose:poach:bribe":
 					Run.data.gold += 300
-					Run.captions.append("You keep the poachers' 300 gold. Isolde says nothing.")
+					Run.captions.append("You keep the poachers' 300 garlic. Isolde says nothing.")
 			return _advance(id, parts[2])
 	return []
 

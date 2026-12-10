@@ -866,14 +866,14 @@ func _draw_result(s: Vector2) -> void:
 		if rw.get("left", false):
 			line = "%s left the duel." % duel.pvp.name
 		if int(rw.get("gold", 0)) > 0:
-			line += "  You take %d gold." % rw.gold
+			line += "  You take %d garlic." % rw.gold
 		if int(rw.get("lost_gold", 0)) > 0:
-			line += "  You lose %d gold." % rw.lost_gold
+			line += "  You lose %d garlic." % rw.lost_gold
 		_text(line, Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	elif _result_win:
 		var title := "THE FIRE GOES OUT" if rw.get("spared", false) else ("THE TOWER FALLS" if rw.get("cleared", false) else "VICTORY")
 		_text(title, Vector2(s.x * 0.5, y), 68, Color(GOLD.r, GOLD.g, GOLD.b, a))
-		var loot := "+%d gold" % rw.get("gold", 0)
+		var loot := "+%d garlic" % rw.get("gold", 0)
 		for d in rw.get("drops", []):
 			loot += "     %s" % d
 		if rw.get("flawless", false):
