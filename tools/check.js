@@ -3,6 +3,7 @@
 //
 //   node tools/check.js                 run every scenario
 //   node tools/check.js load pvp        run only the scenarios whose names start with these
+//   node tools/check.js --quick         the quick tier (about 5 minutes): what every PR runs; the full run is for releases
 //   node tools/check.js --list          list the scenarios
 //   node tools/check.js --probe "--autoplay=x --wild=thrall"
 //                                       run one client with those game args and print its console
@@ -57,6 +58,7 @@ for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
   if (a === '--verbose') opts.verbose = true;
   else if (a === '--list') opts.list = true;
+  else if (a === '--quick') opts.quick = true;
   else if (a === '--rig') { /* since Build 22 the rig is the default: accepted and ignored */ }
   else if (a === '--probe') opts.probe = process.argv[++i] || '';
   else if (a.startsWith('--jobs=')) opts.jobs = Math.max(1, Number(a.slice(7)));
@@ -445,6 +447,10 @@ async function waitUntil(clients, done, seconds) {
 // Each scenario: run(ctx) returns {ok, notes[]}. ctx has base (page server),
 // newRelay(), and client(label).
 const scenarios = [];
+// `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
+// the figures and the fallback look). Names given with --quick are run as well.
+const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'pin-content', 'pin-figures',
+  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
 function errorNotes(clients) {
@@ -1912,6 +1918,12 @@ async function main() {
     const unknown = names.filter((n) => !scenarios.some((s) => s.name.startsWith(n)));
     if (unknown.length) { console.error(`no scenario matches ${unknown.join(', ')}; try --list`); failed = 2; return; }
     let chosen = names.length ? scenarios.filter((s) => names.some((n) => s.name.startsWith(n))) : scenarios;
+    if (opts.quick) {
+      // The quick tier (owner, 9 Dec 2026): every PR runs it; the whole run is for a release to main. Download sizes
+      // only in `budget` (memory and draw calls are measured in the full run, or ask for `budget` by name).
+      chosen = scenarios.filter((s) => QUICK.includes(s.name) || names.some((n) => s.name.startsWith(n)));
+      if (!names.some((n) => 'budget'.startsWith(n))) process.env.BUDGET_ONLY = process.env.BUDGET_ONLY || 'download';
+    }
     // With several jobs, start the slow ones first so they overlap the quick ones.
     if (opts.jobs > 1) chosen = [...chosen.filter((s) => s.slow), ...chosen.filter((s) => !s.slow)];
     const t0 = Date.now();
