@@ -29,6 +29,18 @@ static var _slim := false
 ## what the hands hold is re-hung; each cloth keeps its own flat colour.
 static var _dressed := false
 const DRESSED := {"hero": "heir_slim"}
+## `?figures=mod`: the modular figure (docs/art-to-3d/modular): models/mod_body.glb, one body with build sliders (blend
+## shapes), wearing pieces by slot (models/mod_<piece>.glb, listed in models/mod_manifest.json), each skinned to the same
+## bones and carrying the same sliders. `?outfit=NAME` (OUTFITS) picks the pieces, `?build=bulk:1.5,lean:0.5` sets sliders.
+static var _mod := false
+static var _outfit := "heir"
+static var _build := {}
+const MOD := {"hero": "mod_body"}
+const OUTFITS := {
+	"heir": ["head_heir_hood", "neck_heir_scarf", "torso_heir_shirt", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
+	"plate": ["head_helm_test", "neck_heir_scarf", "torso_plate_test", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
+	"bare": [],
+}
 const DRESSED_TONE := {"cloth_slate": 0.4, "skin": 0.5, "steel": 0.6, "shadow": 0.5}
 const SLIM := {"hero": "base_slim"}
 const SLIM_BODY := Color(0.11, 0.105, 0.1)
@@ -72,14 +84,32 @@ static func wanted(rig_kind: String) -> String:
 				want = a.trim_prefix("--figures=")
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
-		_flag = 1 if want in ["mj", "slim", "heir"] else 0
-		_slim = want in ["slim", "heir"]
-		_dressed = want == "heir"
+		_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
+		_slim = want in ["slim", "heir", "mod"]
+		_dressed = want in ["heir", "mod"]
+		_mod = want == "mod"
+		if _mod:
+			var o := _arg("outfit")
+			_outfit = o if OUTFITS.has(o) else "heir"
+			for kv in _arg("build").split(",", false):
+				var two := kv.split(":")
+				if two.size() == 2:
+					_build[two[0]] = two[1].to_float()
 	if _slim:
-		return (DRESSED if _dressed else SLIM).get(rig_kind, "")
+		return (MOD if _mod else (DRESSED if _dressed else SLIM)).get(rig_kind, "")
 	if _flag == 1 and not FIGURES.has(rig_kind):
 		print("MJ figure: none for rig kind %s" % rig_kind)
 	return FIGURES.get(rig_kind, "") if _flag == 1 else ""
+
+
+## A game argument `--NAME=value`, or on the web the page address's `?NAME=value`.
+static func _arg(name_: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name_):
+			return a.trim_prefix("--%s=" % name_)
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s') || ''" % name_, true))
+	return ""
 
 
 func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
@@ -204,6 +234,10 @@ static func _scene(file: String) -> Node3D:
 static func _cel(m: MeshInstance3D) -> void:
 	if "--mjsharp" not in OS.get_cmdline_user_args():
 		_smooth(m)
+	_cel_mats(m)
+
+
+static func _cel_mats(m: MeshInstance3D) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
 		var src := m.get_active_material(si) as BaseMaterial3D
@@ -212,7 +246,7 @@ static func _cel(m: MeshInstance3D) -> void:
 			var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
-				col = col * DRESSED_TONE.get(src.resource_name, 1.0)
+				col = col * DRESSED_TONE.get(src.resource_name, 0.5 if src.resource_name.begins_with("hide_") else 1.0)
 			img.fill(col)
 			tex = ImageTexture.create_from_image(img)
 		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
@@ -269,7 +303,10 @@ func _ready_bytes() -> void:
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi)
 	_take_over()
-	_springs()
+	if _mod:
+		_get("mod_manifest.json", _wear)
+	else:
+		_springs()
 	sync()
 	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
 		_get("weapons.json", _weapon_table)
@@ -517,12 +554,18 @@ static func _smooth(m: MeshInstance3D) -> void:
 	if src == null:
 		return
 	var out := ArrayMesh.new()
+	for bi in src.get_blend_shape_count():  # the build sliders stay (their own normals are left as made)
+		out.add_blend_shape(src.get_blend_shape_name(bi))
+	out.blend_shape_mode = src.blend_shape_mode
 	for si in src.get_surface_count():
 		var arr := src.surface_get_arrays(si)
+		var bs := src.surface_get_blend_shape_arrays(si)
+		for b in bs:
+			(b as Array)[Mesh.ARRAY_TANGENT] = null
 		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		if nor.size() != pos.size():
-			out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr)
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs)
 			continue
 		var sum := {}
 		for i in pos.size():
@@ -533,7 +576,7 @@ static func _smooth(m: MeshInstance3D) -> void:
 			nor[i] = n.normalized() if n.length_squared() > 1e-12 else nor[i]
 		arr[Mesh.ARRAY_NORMAL] = nor
 		arr[Mesh.ARRAY_TANGENT] = null
-		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr)
+		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs)
 		out.surface_set_material(si, src.surface_get_material(si))
 	m.mesh = out
 
@@ -601,3 +644,115 @@ func _seat(holder: Node3D) -> void:
 		return
 	holder.position.y = neck + 0.02 - top * holder.scale.y
 
+
+
+
+## Modular figure: the outfit's pieces, each from its own file, put on the body's skeleton; the body's skin under them is
+## dropped; the build sliders are set on the body and on every piece; then the cloth chains get their springs.
+var _mod_left := 0
+var _mod_hide := {}
+var _mod_meshes: Array = []
+func _wear() -> void:
+	if not is_instance_valid(_msk):
+		return
+	var man: Variant = JSON.parse_string((_bytes.get("mod_manifest.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	var hides := {}
+	if man is Dictionary:
+		for pc in (man as Dictionary).get("pieces", []):
+			hides[str(pc.get("file", "")).trim_suffix(".glb")] = pc.get("hides_regions", [])
+	var pieces: Array = OUTFITS[_outfit]
+	_mod_left = pieces.size()
+	for pc in pieces:
+		for r in hides.get(pc, []):
+			_mod_hide["hide_" + str(r)] = true
+		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
+	if pieces.is_empty():
+		_worn()
+
+
+func _piece(file: String) -> void:
+	if not is_instance_valid(_msk):
+		return
+	var scene := _scene(file)
+	if scene == null:
+		push_warning("MJ figure: no piece %s" % file)
+	else:
+		var from: Skeleton3D = null
+		for sk in scene.find_children("*", "Skeleton3D", true, false):
+			from = sk
+		for mi_ in scene.find_children("*", "MeshInstance3D", true, false):
+			var mi := mi_ as MeshInstance3D
+			if from == null or mi.skin == null:
+				continue
+			# The piece's own bones by name: any the body lacks (its cloth chains) are added, parent first.
+			var added: PackedInt32Array = []
+			for b in from.get_bone_count():
+				if _msk.find_bone(from.get_bone_name(b)) < 0:
+					_msk.add_bone(from.get_bone_name(b))
+					added.append(b)
+			for b in added:
+				var nb := _msk.find_bone(from.get_bone_name(b))
+				var par := from.get_bone_parent(b)
+				_msk.set_bone_parent(nb, _msk.find_bone(from.get_bone_name(par)) if par >= 0 else -1)
+				_msk.set_bone_rest(nb, from.get_bone_rest(b))
+				_msk.reset_bone_pose(nb)
+				if "--mjdebug" in OS.get_cmdline_user_args():
+					print("MJ bone + %s under %s" % [from.get_bone_name(b), from.get_bone_name(par) if par >= 0 else "-"])
+			var skin := Skin.new()
+			for i in mi.skin.get_bind_count():
+				var bn2 := mi.skin.get_bind_name(i)
+				if bn2 == &"":
+					bn2 = from.get_bone_name(mi.skin.get_bind_bone(i))
+				skin.add_named_bind(bn2, mi.skin.get_bind_pose(i))
+			mi.get_parent().remove_child(mi)
+			mi.owner = null
+			_msk.add_child(mi)
+			mi.transform = Transform3D.IDENTITY
+			mi.skin = skin
+			mi.skeleton = mi.get_path_to(_msk)
+			_cel(mi)
+			_mod_meshes.append(mi)
+		scene.free()
+	_mod_left -= 1
+	if _mod_left <= 0:
+		_worn()
+
+
+func _worn() -> void:
+	for mi_ in _msk.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_ as MeshInstance3D
+		if mi in _mod_meshes or not (mi.mesh is ArrayMesh):
+			continue
+		# The body: its surfaces are named for the regions (hide_<region>); those under a piece are left out.
+		var src := mi.mesh as ArrayMesh
+		var m0 := src.surface_get_material(0) if src.get_surface_count() > 0 else null
+		if m0 == null or not m0.resource_name.begins_with("hide_"):
+			continue  # what the hands hold
+		var out := ArrayMesh.new()
+		for bi in src.get_blend_shape_count():
+			out.add_blend_shape(src.get_blend_shape_name(bi))
+		out.blend_shape_mode = src.blend_shape_mode
+		var kept := 0
+		for si in src.get_surface_count():
+			var mat := src.surface_get_material(si)
+			if mat != null and _mod_hide.has(mat.resource_name):
+				continue
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), src.surface_get_arrays(si), src.surface_get_blend_shape_arrays(si))
+			out.surface_set_material(kept, mat)
+			kept += 1
+		mi.visible = kept > 0
+		if kept > 0:
+			mi.material_override = null
+			for si in src.get_surface_count():
+				mi.set_surface_override_material(si, null)
+			mi.mesh = out
+			_cel_mats(mi)
+		_mod_meshes.append(mi)
+	for mi_ in _mod_meshes:
+		var mi := mi_ as MeshInstance3D
+		for k in _build:
+			var bi := mi.find_blend_shape_by_name(k)
+			if bi >= 0:
+				mi.set_blend_shape_value(bi, _build[k])
+	_springs()
+	print("MJ modular %s: outfit %s, %d meshes, build %s" % [_id, _outfit, _mod_meshes.size(), _build])
