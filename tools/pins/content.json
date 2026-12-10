@@ -9047,6 +9047,7 @@
  "new_save": {
   "assist": true,
   "best_floor": 1,
+  "bk": {},
   "bloodline": 1,
   "boons": {},
   "builds": [],
@@ -12878,6 +12879,7 @@
      "name": "Ballusbag"
     }
    },
+   "BOOKY_NAMES": ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"],
    "BRIDGE": "Rect2(66.0, -6.0, 28.0, 6.0)",
    "BRIDGES": [
     "Rect2(66.0, -6.0, 28.0, 6.0)",
@@ -13018,6 +13020,14 @@
    },
    "GATES": [-1.5708, -0.3896, -2.9442, 2.0217, 0.7069, 1.0721],
    "GATE_HALF": 0.1,
+   "HEAL": {
+    "ashlands": "Color(0.3686, 0.3608, 0.2824, 1.0)",
+    "forest": "Color(0.3059, 0.4784, 0.2275, 1.0)",
+    "marsh": "Color(0.3608, 0.4314, 0.2275, 1.0)",
+    "meadow": "Color(0.4314, 0.5412, 0.2431, 1.0)",
+    "quarry": "Color(0.4314, 0.4157, 0.2824, 1.0)",
+    "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)"
+   },
    "HOUSES": [
     "Vector2(-26.0, 0.0)",
     "Vector2(26.0, -2.0)",
@@ -13031,6 +13041,7 @@
    "KEEP": "Vector2(-22.0, -14.0)",
    "LAKE": "Vector2(126.0, 132.0)",
    "LAKE_R": 38.0,
+   "LEASH": [30.0, 22.0, 15.0, 0.0],
    "LOCK_X": -70.0,
    "NODES": {
     "ashbloom": {
@@ -13154,6 +13165,7 @@
      "xp": 26
     }
    },
+   "NOTICE": [11.0, 8.0, 5.0, 0.0],
    "PLACES": [
     {
      "id": "smith",

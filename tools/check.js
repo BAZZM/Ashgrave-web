@@ -737,6 +737,23 @@ scenario('build', 'home building: a one-cell house goes up by the rules (costs, 
   return { ok, notes };
 });
 
+scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WELL BOOKY to FUCKING CHILLINGGGGG (banner, healed ground, Kingsrubble capped); calm foes do not start fights, a FIGHT the player picks still does', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^CLEANSE (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--cleanse-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^CLEANSE (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no CLEANSE done within 300s (${r})`); return { ok: false, notes }; }
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^CLEANSE \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
 scenario('jump', 'world jump: height grows with the run-up, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

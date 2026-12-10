@@ -110,11 +110,14 @@ func _key(t: Array, light: float) -> Variant:
 
 func _apply_light(k: float) -> void:
 	var light := clampf(sin(_day * TAU) * 1.3 + 0.5, 0.0, 1.0)
-	var bio: Dictionary = Land.BIOMES[ow._biome if ow._biome != "" else "village"]
+	var bk := ow._biome if ow._biome != "" else "village"
+	var bio: Dictionary = Land.BIOMES[bk]
 	var kr := 1.0 if k >= 1.0 else k * REGION_BLEND
-	_r_fog = _r_fog.lerp(bio.fog, kr)
-	_r_key = _r_key.lerp(bio.key, kr)
-	_r_amb = _r_amb.lerp(bio.amb, kr)
+	var hl := Land.heal(bk) * 0.8  # BOOOKINESS: a calmer region takes Ballusbag's sky
+	var vil: Dictionary = Land.BIOMES.village
+	_r_fog = _r_fog.lerp(bio.fog.lerp(vil.fog, hl), kr)
+	_r_key = _r_key.lerp(bio.key.lerp(vil.key, hl), kr)
+	_r_amb = _r_amb.lerp(bio.amb.lerp(vil.amb, hl), kr)
 	_r_ak = lerpf(_r_ak, float(bio.get("amb_k", 1.0)), kr)
 	var day_w := clampf((light - DUSK_AT) / (1.0 - DUSK_AT), 0.0, 1.0)
 	var night_w := clampf(1.0 - light / DUSK_AT, 0.0, 1.0)

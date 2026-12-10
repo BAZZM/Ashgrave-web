@@ -66,11 +66,13 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--cleanse-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
 var build: RefCounted
+var booky: RefCounted
+var _booky_t := 0.0
 ## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
 var loot: OverworldLoot
 ## The scene's effects (footsteps and the like, from mover).
@@ -174,6 +176,8 @@ func _ready() -> void:
 		hero_pos = Land.START
 	hero_pos.y = Land.walk_height(hero_pos.x, hero_pos.z)
 	_last_safe = hero_pos
+	booky = (load("res://scripts/overworld_booky.gd") as GDScript).new(self)
+	booky.refresh(true)
 	sky._build_sky()
 	places._build_tower()
 	if not (Run.data.get("builds", []) as Array).is_empty():
@@ -505,6 +509,10 @@ func _process(delta: float) -> void:
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 
+	_booky_t += delta
+	if _booky_t > 1.0:
+		_booky_t = 0.0
+		booky.refresh()
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0

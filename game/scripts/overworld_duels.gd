@@ -26,7 +26,9 @@ func _start_duel(e: Dictionary) -> void:
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var group: Array = [e]
-	for o in ow.ents:
+	# A FUCKING CHILLINGGGGG region's foes keep out of a fight the player picks.
+	var pool: Array = ow.ents if Land.calm_level(e.get("biome", "")) < 3 else []
+	for o in pool:
 		if o.type == "foe" and o != e and o.node != null and group.size() < 3 and (o.pos as Vector3).distance_to(e.pos) < 11.0:
 			group.append(o)
 	var foes: Array = []
