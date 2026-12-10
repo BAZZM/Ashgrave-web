@@ -91,4 +91,8 @@ const BLEND_FAST := 0.03
 const WALK_NATURAL := 0.64
 const RUN_NATURAL := 3.2
 const RUN_AT := 1.5
+## The run clip follows the ground exactly up to this speed (the game's sprint, overworld_hero.gd SPRINT_SPEED, on a
+## figure of scale 1); above it rig_gait.gd holds the step rate back and leans the figure instead. The rig check's gait
+## rows measure the feet up to here: lower it and they must change with it.
+const RUN_TOP := 12.5
 const WALK_REF := 5.5

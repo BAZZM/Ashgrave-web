@@ -1,21 +1,75 @@
 {
  "about": "What the modular figure (?figures=mod, game/scripts/mj_figure.gd) wears. 'default' is the piece list for each body slot with nothing equipped that changes it (pieces are models/mod_<piece>.glb, described in mod_manifest.json). 'kinds' rows then 'items' rows replace whole body slots: a kinds row applies when the id equipped in its item slot (items.json slots: helm, armour, ...) contains one of id_has, or when the hero's look (Items.hero_look 'over') has one of the listed values; an items row applies to that exact item id and wins over kinds.",
  "default": {
-  "head": ["head_heir_hood"],
-  "neck": ["neck_heir_scarf"],
-  "torso": ["torso_heir_shirt"],
-  "arms": ["arms_heir_wraps"],
-  "hands": ["hands_heir_gloves"],
-  "legs": ["legs_heir_trousers"],
-  "feet": ["feet_heir_boots"],
-  "skirt": ["skirt_heir_tabard"],
-  "shoulder_l": ["shoulder_l_heir_pauldron"]
+  "head": [
+   "head_heir_hood"
+  ],
+  "neck": [
+   "neck_heir_scarf"
+  ],
+  "torso": [
+   "torso_heir_shirt"
+  ],
+  "arms": [
+   "arms_heir_wraps"
+  ],
+  "hands": [
+   "hands_heir_gloves"
+  ],
+  "legs": [
+   "legs_heir_trousers"
+  ],
+  "feet": [
+   "feet_heir_boots"
+  ],
+  "skirt": [
+   "skirt_heir_tabard"
+  ],
+  "shoulder_l": [
+   "shoulder_l_heir_pauldron"
+  ]
  },
  "kinds": [
-  {"slot": "armour", "id_has": ["plate"], "wear": {"torso": ["torso_plate_test"]}},
-  {"slot": "helm", "id_has": ["great", "closed"], "look": {"helm": ["great", "closed"]}, "wear": {"head": ["head_helm_test"]}}
+  {
+   "slot": "armour",
+   "id_has": [
+    "plate"
+   ],
+   "wear": {
+    "torso": [
+     "torso_plate_test"
+    ]
+   }
+  },
+  {
+   "slot": "helm",
+   "id_has": [
+    "great",
+    "closed"
+   ],
+   "look": {
+    "helm": [
+     "great",
+     "closed"
+    ]
+   },
+   "wear": {
+    "head": [
+     "head_helm_test"
+    ]
+   }
+  }
  ],
  "items": {
-  "watchers_helm": {"head": ["head_helm_test"]}
+  "watchers_helm": {
+   "head": [
+    "head_helm_test"
+   ]
+  },
+  "worn_plate": {
+   "torso": [
+    "torso_heir_shirt"
+   ]
+  }
  }
 }
