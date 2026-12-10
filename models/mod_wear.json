@@ -37,7 +37,14 @@
    ],
    "wear": {
     "torso": [
-     "torso_plate_test"
+     "torso_heir_shirt",
+     "torso_plate_cuirass"
+    ],
+    "shoulder_l": [
+     "shoulder_l_plate_pauldron"
+    ],
+    "shoulder_r": [
+     "shoulder_r_plate_pauldron"
     ]
    }
   },
@@ -55,7 +62,7 @@
    },
    "wear": {
     "head": [
-     "head_helm_test"
+     "head_plate_sallet"
     ]
    }
   }
@@ -63,13 +70,17 @@
  "items": {
   "watchers_helm": {
    "head": [
-    "head_helm_test"
+    "head_plate_sallet"
    ]
   },
   "worn_plate": {
    "torso": [
     "torso_heir_shirt"
-   ]
+   ],
+   "shoulder_l": [
+    "shoulder_l_heir_pauldron"
+   ],
+   "shoulder_r": []
   }
  }
 }

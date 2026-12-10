@@ -41,9 +41,11 @@ static var _outfit_forced := false
 static var _fake_levels := {}
 ## The build sliders run 0..1 from the hero's skills, times this. The body's shapes are subtle today (useful to about
 ## 2.5); when the asset makes 1.0 the full shape, set this to 1.0.
-const BUILD_GAIN := 2.5
+const BUILD_GAIN := 1.0
 const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
-const MOD := {"hero": "mod_body"}
+const MOD := {"hero": "mod_body", "bandit": "mod_body", "thrall": "mod_body"}
+## The manifest's `outfits` (name -> pieces, default_build), once read. A foe wears the outfit named for its rig kind.
+static var _man_outfits := {}
 const OUTFITS := {
 	"heir": ["head_heir_hood", "neck_heir_scarf", "torso_heir_shirt", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
 	"plate": ["head_helm_test", "neck_heir_scarf", "torso_plate_test", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
@@ -98,8 +100,8 @@ static func wanted(rig_kind: String) -> String:
 		_mod = want == "mod"
 		if _mod:
 			var o := _arg("outfit")
-			_outfit_forced = OUTFITS.has(o)
-			_outfit = o if OUTFITS.has(o) else "heir"
+			_outfit_forced = o != ""
+			_outfit = o if o != "" else "heir"
 			for kv in _arg("mjlevels").split(",", false):
 				var lv := kv.split(":")
 				if lv.size() == 2:
@@ -678,6 +680,8 @@ func _wear() -> void:
 	if man is Dictionary:
 		for pc in (man as Dictionary).get("pieces", []):
 			hides[str(pc.get("file", "")).trim_suffix(".glb")] = pc.get("hides_regions", [])
+		if (man as Dictionary).get("outfits") is Dictionary:
+			_man_outfits = man.outfits
 	var pieces := _outfit_pieces()
 	_mod_left = pieces.size()
 	for pc in pieces:
@@ -695,8 +699,13 @@ func _wear() -> void:
 var _wear_src := ""
 func _outfit_pieces() -> Array:
 	_wear_src = "outfit " + _outfit
-	if _outfit_forced:
-		return OUTFITS[_outfit]
+	var kind := str(_rv.get(&"_rig_kind"))
+	if _outfit_forced or kind != "hero":
+		var name_ := _outfit if _outfit_forced else kind
+		_wear_src = "outfit " + name_
+		if _man_outfits.get(name_) is Dictionary:
+			return _as_list(_man_outfits[name_].get("pieces", []))
+		return OUTFITS.get(name_, OUTFITS.heir)
 	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
 	if not (t is Dictionary) or not ((t as Dictionary).get("default") is Dictionary):
 		return OUTFITS[_outfit]
@@ -755,7 +764,9 @@ func _stat_build() -> Dictionary:
 		return _build
 	var out := {}
 	if not _is_me():
-		return out
+		# A foe, or a forced outfit on someone else: the outfit's own build.
+		var o: Variant = _man_outfits.get(str(_rv.get(&"_rig_kind")))
+		return o.get("default_build", {}) if o is Dictionary else out
 	var top := maxi(Craft.MAX_LEVEL, 2)
 	var lv := {}
 	for sk in ["blade", "guard", "archery", "vitality", "agility"]:
@@ -778,7 +789,7 @@ func _stat_build() -> Dictionary:
 ## not told whose figure it draws; another player in the very same gear would pass too).
 func _is_me() -> bool:
 	var eq: Variant = _rv.get(&"_eq")
-	return _id == MOD.hero and eq is Dictionary and not (eq as Dictionary).is_empty() and eq == Run.data.equipped
+	return str(_rv.get(&"_rig_kind")) == "hero" and eq is Dictionary and not (eq as Dictionary).is_empty() and eq == Run.data.equipped
 
 
 func _piece(file: String) -> void:
