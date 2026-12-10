@@ -1,0 +1,124 @@
+# The heir as a modular character
+
+The heir is rebuilt as one **base body with build sliders** plus **outfit pieces by slot**. Every file uses the same
+skeleton, so armour sets, builds driven by stats and customisation can be mixed at run time.
+Two test pieces, a breastplate and an open-face helm, show that swapping works.
+
+Built by `tools/make_modular.py`. It runs `../heirclothes/tools/make_heir_clothes.py` (the pass-2 clothes) up to that
+script's fuse step and takes over from there:
+
+```
+blender -b --factory-startup -P tools/make_modular.py -- ../basebody/base_slim.glb ../heirclothes/tools/make_heir_clothes.py . <qc_dir>
+```
+
+## Files
+
+| file | slot | layer | tris | size | hides body regions |
+|---|---|---|---|---|---|
+| body.glb | — | skin | 4,499 | 257 KB | — |
+| head_heir_hood.glb (hood, lining, face wrap, eye band) | head | cloak | 349 | 45 KB | head_top, face_upper, face_lower |
+| neck_heir_scarf.glb (cowl + loose drape) | neck | cloak | 562 | 58 KB | neck |
+| torso_heir_shirt.glb (shirt, belts, cross strap, sheath) | torso | underclothes | 1,070 | 102 KB | torso |
+| arms_heir_wraps.glb (sleeves, ember wraps) | arms | underclothes | 654 | 66 KB | upper_arms, forearms |
+| hands_heir_gloves.glb | hands | underclothes | **520** (was 1,924) | 39 KB | hands |
+| legs_heir_trousers.glb (trousers + kneecops) | legs | underclothes | 822 | 60 KB | legs |
+| feet_heir_boots.glb (boots + toe caps) | feet | underclothes | 394 | 35 KB | feet |
+| skirt_heir_tabard.glb (3 panels + apron, 16 chain bones) | skirt | cloak | 1,358 | 101 KB | — |
+| shoulder_l_heir_pauldron.glb (pauldron, neck guard, arm mantle) | shoulder_l | armour | 378 | 51 KB | — |
+| torso_plate_test.glb | torso | armour | 450 | 118 KB | torso |
+| head_helm_test.glb (open-face sallet) | head | armour | 94 | 30 KB | head_top |
+
+- **The full heir is 6,107 triangles.** Every body region is hidden under his outfit, so the body draws nothing.
+- With the swap set on (plate and helm in place of the shirt and hood), the face, the lower face and the neck show bare skin.
+- `manifest.json` has, for every piece: slot, layer, file, tris, bytes, bones weighted, cloth chains, materials, regions hidden, shape keys, rigid parts, the KayKit rest check (0.0 everywhere) and the licence.
+
+## Skeleton
+
+- Every file has the same 41 KayKit bones, with the same names, parents and rest pose (checked: 0.0 change).
+- A piece adds only the `cloth_*` bones it is weighted to:
+  - the tabard: `cloth_front/back/left/right_1..4`;
+  - the scarf: `cloth_scarf_1..2`;
+  - the pauldron: `cloth_mantle_1..3`, parented to `upperarm.l`.
+
+## Build sliders (shape keys on the body and on every piece)
+
+All the sliders are mesh deltas only. The bones are untouched and there is **no height slider**, so reach in a fight never changes.
+
+| key | what | largest move |
+|---|---|---|
+| bulk | +12% girth on chest/arms, +10% spine/thighs, +6–8% hips/shins | 19 mm |
+| lean | −10% limbs and waist, −4% chest | 11 mm |
+| broad | chest and shoulders +10% wider, from the lower ribs up | 13 mm |
+| thick_arms | upper arm and forearm girth +12% | 10 mm |
+| heavy | torso depth +10%, neck +10% | 16 mm |
+| narrow_waist | −10% round the waist (peak at z 1.10) | 11 mm |
+
+- **No key moves the crown or the soles.** Girth is scaled perpendicular to each bone segment, and head, hands and feet are excluded.
+  - The only vertical moves are up to 7 mm on the horizontal T-pose arms, which is girth, not height.
+- **Transfer to pieces:** each piece vertex takes the delta of the nearest body surface point, interpolated over the nearest face.
+  - Rigid steel (pauldron, kneecops, toe caps, sheath, helm) takes one mean translation instead, so it keeps its shape.
+- **The sliders read small at 1.0** (`qc/b_build_sheet.png`) because the brief asked for 10–12%. A game can drive them past 1.0 (1.5–2.0 still keeps the joints put), or I can raise the deltas.
+
+## Body regions and hiding
+
+- **`body.glb`:** it has one material per region, named `hide_<region>`, so each region is its own glTF primitive (a Godot surface). To hide a region, hide that surface.
+  - The regions are head_top, face_upper, face_lower, neck, torso, upper_arms, forearms, hands, legs and feet.
+- **`body_regions.json`:**
+  - each region's material and face count;
+  - its Blender face indices, for tools;
+  - for each slot, which regions each piece hides.
+- **Game rule:** a region is hidden when any equipped piece hides it.
+
+## Layers (recorded in manifest.json)
+
+| layer | order | gap from skin | used for |
+|---|---|---|---|
+| underclothes | 0 | 5–14 mm | shirt, sleeves, gloves, trousers, boots (fitted shells) |
+| armour | 1 | 22–45 mm | plate, helm, pauldron, kneecops/toe caps |
+| cloak | 2 | 30–70 mm (≥ 8 mm over armour) | hood, scarf, tabard |
+
+A heir piece can mix layers: the kneecops and toe caps are steel parts inside the underclothes pieces for legs and feet, because they belong to that outfit.
+
+## QC (`qc/`)
+
+The renders use Workbench with material colours and an outline. `tools/render_clips.py --shape key=value,...` sets the sliders.
+
+- `a_assembled_vs_pass2.png`: the pass-2 fused heir above, the modular heir assembled from body + 9 pieces below. They match. The only difference is the gloves, now 520 tris.
+- `b_build_sheet.png`: default, then each key at 1.0, then all six at 0.5. The top row is clothed; the bottom row is the bare body.
+- `c_swap_sheet.png`: the heir, then the heir with `torso_plate_test` and `head_helm_test` swapped in. The body regions that are no longer covered show skin.
+- `d_walk_run_bulk_lean.png`: walk and run, 4 frames each, at bulk 1 and at lean 1.
+
+**Clearance check** (manifest `clearance_check`): the signed distance from every fitted piece vertex to the body, at rest, for each key at 1.0, all six at 0.5, and the default.
+
+- **Head, neck and feet:** clear in every case (minimum +1.3 mm, +4.1 mm and +5.5 mm).
+- **Torso, arms, hands, legs and the plate:** these show a few "inside" vertices *already at default*, for example 19 on the torso and 58 on the decimated gloves.
+  - These are spots where the nearest-face sign is unreliable or the shell sits on a fold: the armpits, the crotch, between the fingers. In every pass those spots sit over body regions that piece hides.
+  - The keys add at most 7 such vertices to any piece.
+- **In motion:** the walk and run renders show no poke-through at bulk 1 or lean 1. The run's back-kick still pushes the boot against the back hem, as in pass 2.
+
+## Known issues
+
+- **The test plate:** smoothing plus planar decimation leaves some chest relief, so it reads as a muscle cuirass, not a flat-faceted plate. The edges are not rolled.
+- **The test helm:** the edge is ragged, because it is a shell of the hood region. Both test pieces are only there to prove swapping, not to ship as art.
+- **Bare face:** with the helm, the face is the plain mannequin face (no eyes, no features). The project has no face piece yet.
+- **Untested in game:** the shape keys have not been tested in Godot, and the spring bones have not been tested on the chains.
+
+## How to add a new piece (the recipe a future outfit follows)
+
+1. **Pick the slot and layer.** The slots are head, neck, torso, arms, hands, legs, feet, skirt, shoulder_l / shoulder_r, or a new one. The layer sets the gap from the skin given in the table above.
+2. **Build the geometry in the clothes script's style.**
+   - Fitted parts: `shell()` over the body faces of the regions the piece covers (`REGION` / `cls`), offset by the layer's gap, smoothed, with `clear=` set to the layer's minimum gap.
+   - Loose cloth: grids pushed out from the body with `wrap_out()`.
+   - Steel: lathes or shells weighted 100% to one bone.
+3. **Weight it.** Fitted parts and loose cloth take the body's weights at the nearest surface; a shell keeps them automatically. Rigid parts get one bone. Cloth that should swing gets a `cloth_<name>_1..n` chain, parented to the bone it hangs from.
+4. **Add it to `PIECES` in `make_modular.py`:** `(file name <slot>_<set>_<part>, slot, layer, [objects], [regions it hides])`. The script then:
+   - adds the shape keys by transfer;
+   - exports the piece with only its chain bones;
+   - writes it into `manifest.json` and `body_regions.json`;
+   - runs the clearance check.
+5. **Use only the shared material names** (cloth_slate, cloth_navy, cloth_bone, steel, ember, skin, leather, shadow), or add a new named flat colour. Recolouring and dyes then work by name.
+6. **QC:** assemble it in `assemble()`, render a turnaround and walk/run at bulk 1 and lean 1, and check the clearance table.
+
+## Licence
+
+Own work: the procedural geometry in this script and in `../heirclothes/tools/make_heir_clothes.py`. It sits over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton (see `../basebody/licences/`).
