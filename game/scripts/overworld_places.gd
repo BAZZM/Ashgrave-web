@@ -24,7 +24,7 @@ const WALK_LOOPS := [
 	[Vector2(-24, 14), Vector2(-28, 30), Vector2(-12, 46), Vector2(-4, 20)],
 ]
 ## Ballusbag's stone pieces (lane town), each one block of the chunk's batches: [where, size, bottom, kind]. kind: s stone,
-## w wood, r red cloth, g a lit window; with ^ a stone roof (size: length, rise, width); with a the bottom is a
+## t thatch, w wood, r red cloth, g a lit window; with ^ a gable roof (size: length, rise, width); with a the bottom is a
 ## height and the piece is canal-side, built with the basin's chunk, which draws the town's stone, wood and windows
 ## already (the wharf's own chunk would draw three batches more), otherwise it is over the ground. The church and its tower, the market cross, the
 ## wharf, warehouses and narrowboats.
@@ -51,8 +51,8 @@ const TOWN_BLOCKS := [
 	[Vector2(32, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(36, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
 	[Vector2(18, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"], [Vector2(25, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"],
 	[Vector2(31, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"], [Vector2(35, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"],
-	[Vector2(21, 95), Vector3(9, 6.6, 7), 0.4, "sa"], [Vector2(21, 95), Vector3(9.4, 2.6, 7.6), 7.0, "sa^"],
-	[Vector2(31.5, 95), Vector3(7, 7.4, 7), 0.4, "sa"], [Vector2(31.5, 95), Vector3(7.4, 2.6, 7.6), 7.8, "sa^"],
+	[Vector2(21, 95), Vector3(9, 6.6, 7), 0.4, "sa"], [Vector2(21, 95), Vector3(9.4, 2.6, 7.6), 7.0, "ta^"],
+	[Vector2(31.5, 95), Vector3(7, 7.4, 7), 0.4, "sa"], [Vector2(31.5, 95), Vector3(7.4, 2.6, 7.6), 7.8, "ta^"],
 	[Vector2(19, 91.45), Vector3(2.0, 3.0, 0.2), 0.9, "wa"], [Vector2(19, 91.45), Vector3(1.6, 1.8, 0.2), 4.4, "wa"],
 	[Vector2(19, 90.9), Vector3(0.3, 0.3, 1.3), 6.5, "wa"], [Vector2(31.5, 91.45), Vector3(2.0, 3.0, 0.2), 0.9, "wa"],
 	[Vector2(31.5, 91.45), Vector3(1.6, 1.8, 0.2), 4.6, "wa"], [Vector2(31.5, 90.9), Vector3(0.3, 0.3, 1.3), 6.9, "wa"],
@@ -139,12 +139,9 @@ func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: f
 	var win := Kit.mat("wood", Color(0.34, 0.22, 0.12)) if stone else Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)
 	var win_size := Vector3(0.9, 0.8, 0.1) if stone else Vector3.ONE
 	t._inst(walls, wmat, t.part_xf(at, Vector3(0, h * 0.5, 0), Vector3.ZERO, Vector3(w, h, d) / unit))
-	var ridge := w + (0.02 if h > 4.0 else 0.4)
-	if stone:
-		# Stone slates: a block on its edge, half sunk in the walls, from the stone batch (no thatch batch in the upper town).
-		t._inst(walls, wmat, at * Transform3D(Basis.from_scale(Vector3(ridge, rise * 1.414, (d + 0.6) * 0.707)) * Basis(Vector3.RIGHT, PI / 4), Vector3(0, h, 0)))
-	else:
-		t._inst(Kit.mesh("gable"), Kit.mat("thatch", Color(0.4, 0.22, 0.14)), t.part_xf(at, Vector3(0, h + rise * 0.5, 0), Vector3(0, 90, 0), Vector3(d + 0.6, rise, ridge)))
+	# Stone slates on stone (one gable batch a chunk all the same: the upper town has no thatch), thatch on plaster.
+	var roof := wmat if stone else Kit.mat("thatch", Color(0.4, 0.22, 0.14))
+	t._inst(Kit.mesh("gable"), roof, t.part_xf(at, Vector3(0, h + rise * 0.5, 0), Vector3(0, 90, 0), Vector3(d + 0.6, rise, w + (0.02 if h > 4.0 else 0.4))))
 	t._inst(Kit.mesh("block"), Kit.mat("wood", Color(0.34, 0.22, 0.12)), t.part_xf(at, Vector3(door_x, 1.0, d * 0.5 + 0.02), Vector3.ZERO, Vector3(1.1, 2.0, 0.1)))
 	t._inst(win_mesh, win, t.part_xf(at, Vector3(w * 0.3, 1.8, d * 0.5 + 0.02), Vector3.ZERO, win_size))
 	if h > 4.0:
@@ -340,7 +337,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(lock + Vector2(0, gz), 0.0, Vector3(12.0, 2.6, 0.8), -1.6, stone)
 	for row in Land.TERRACES:
 		_terrace(chunk, rect, row)
-	var mats := {"s": stone, "w": wood, "r": red, "g": Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)}
+	var mats := {"s": stone, "t": Kit.mat("thatch", Color(0.4, 0.22, 0.14)), "w": wood, "r": red, "g": Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)}
 	for b in TOWN_BLOCKS:
 		var p: Vector2 = b[0]
 		var k: String = b[3]
@@ -349,8 +346,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		var size: Vector3 = b[1]
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
 		if "^" in k:
-			# A stone roof (the church's and the warehouses'): a block on its edge, half sunk in the walls, as _home's.
-			t._inst(blk, mats.s, Transform3D(Basis.from_scale(Vector3(size.x, size.y * 1.414, size.z * 0.707)) * Basis(Vector3.RIGHT, PI / 4), Vector3(p.x, y, p.y)))
+			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
 		elif k == "g":
 			t._inst(Kit.mesh("window"), mats.g, Transform3D(Basis.from_scale(size / Vector3(0.9, 0.8, 0.1)), Vector3(p.x, y + size.y * 0.5, p.y)))
 		else:
