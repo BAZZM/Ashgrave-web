@@ -143,10 +143,11 @@ func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: f
 	var roof := wmat if stone else Kit.mat("thatch", Color(0.4, 0.22, 0.14))
 	t._inst(Kit.mesh("gable"), roof, t.part_xf(at, Vector3(0, h + rise * 0.5, 0), Vector3(0, 90, 0), Vector3(d + 0.6, rise, w + (0.02 if h > 4.0 else 0.4))))
 	t._inst(Kit.mesh("block"), Kit.mat("wood", Color(0.34, 0.22, 0.12)), t.part_xf(at, Vector3(door_x, 1.0, d * 0.5 + 0.02), Vector3.ZERO, Vector3(1.1, 2.0, 0.1)))
-	t._inst(win_mesh, win, t.part_xf(at, Vector3(w * 0.3, 1.8, d * 0.5 + 0.02), Vector3.ZERO, win_size))
+	# A lit window casts no shadow (its batch then draws no shadow pass); a shutter shares the doors' batch, which does.
+	t._inst(win_mesh, win, t.part_xf(at, Vector3(w * 0.3, 1.8, d * 0.5 + 0.02), Vector3.ZERO, win_size), stone)
 	if h > 4.0:
 		for x in ([-w * 0.22, w * 0.22] if w > 3.8 else [0.0]):
-			t._inst(win_mesh, win, t.part_xf(at, Vector3(x, h - 1.3, d * 0.5 + 0.02), Vector3.ZERO, win_size))
+			t._inst(win_mesh, win, t.part_xf(at, Vector3(x, h - 1.3, d * 0.5 + 0.02), Vector3.ZERO, win_size), stone)
 	if chimney:
 		t._inst(walls, wmat, t.part_xf(at, Vector3(-w * 0.5 + 0.35, h + rise * 0.8, 0), Vector3.ZERO, Vector3(0.63, 2.0, 0.72) / unit))
 
@@ -348,7 +349,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		if "^" in k:
 			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
 		elif k == "g":
-			t._inst(Kit.mesh("window"), mats.g, Transform3D(Basis.from_scale(size / Vector3(0.9, 0.8, 0.1)), Vector3(p.x, y + size.y * 0.5, p.y)))
+			t._inst(Kit.mesh("window"), mats.g, Transform3D(Basis.from_scale(size / Vector3(0.9, 0.8, 0.1)), Vector3(p.x, y + size.y * 0.5, p.y)), false)
 		else:
 			put.call(p, 0.0, size, y, mats[k[0]])
 	for o in TOWN_SOLID:
