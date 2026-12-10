@@ -377,7 +377,32 @@ def _bandit_build():
     # ------------------------------------------------------------ skirt: torn tunic panels on chains
     Z0 = 1.00
 
-    def panel(name, a0, a1, hem_z, chain, leg_share, step=9.0, nrow=10, base_off=0.018, mat=None, tear_deep=3):
+    def leg_follow(co, side, z0, fmax, back=False, z_full=0.70):
+        """Leg-follow weights (as make_heir_clothes.leg_follow): weight on the upperleg of each leg in `side` for
+        vertices over that thigh and in front of it (behind it if back), growing down the panel to `fmax` at mid-thigh,
+        shared with the lowerleg below the knee. Returns ({bone: w}, sum)."""
+        out, tot = {}, np.zeros(len(co))
+        if not fmax:
+            return out, tot
+        for s_ in side:
+            a_, b_ = BV[f"upperleg.{s_}"], BV[f"lowerleg.{s_}"]
+            tz = np.clip((a_.z - co[:, 2]) / (a_.z - b_.z), 0, 1.4)
+            xt, yt = a_.x + (b_.x - a_.x) * tz, a_.y + (b_.y - a_.y) * tz
+            over = np.clip(1 - (np.abs(co[:, 0] - xt) - 0.05) / 0.10, 0, 1)
+            gate = np.clip(((co[:, 1] - yt) if back else (yt - co[:, 1])) / 0.06 + 0.5, 0, 1)
+            down = np.clip((z0 - co[:, 2]) / (z0 - z_full), 0, 1) ** 0.55
+            w = fmax * over * gate * down
+            low = w * 0.45 * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
+            out[f"upperleg.{s_}"] = w - low
+            out[f"lowerleg.{s_}"] = low
+            tot += w
+        sc_ = np.where(tot > 0.95, 0.95 / np.maximum(tot, 1e-9), 1.0)
+        for k_ in out:
+            out[k_] = out[k_] * sc_
+        return out, tot * sc_
+
+    def panel(name, a0, a1, hem_z, chain, leg_share, step=9.0, nrow=10, base_off=0.018, mat=None, tear_deep=3,
+              side="lr", back=False):
         cols = max(2, int(round((a1 - a0) / Dg(step))))
         hem = [hem_z + rng.uniform(-0.05, 0.05) + (0.07 if c % 3 == 1 else 0.0) for c in range(cols + 1)]
         tops = []
@@ -417,14 +442,7 @@ def _bandit_build():
             if j == nb - 1:
                 w = np.where(u > nb - 0.5, 1.0, w)
             ws[n] = w; tot += w
-        legw = {}
-        if leg_share:
-            for s_ in "lr":
-                sw = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
-                legw[f"upperleg.{s_}"] = sw * leg_share * np.clip((Z0 - co[:, 2]) / 0.12, 0, 1)
-            lsum = sum(legw.values())
-        else:
-            lsum = np.zeros(len(co))
+        legw, lsum = leg_follow(co, side, Z0, leg_share, back=back)
         rest = (1 - hipw) * (1 - lsum)
         final = {"hips": hipw}
         for k_, w in ws.items():
@@ -437,11 +455,13 @@ def _bandit_build():
         set_weights(o, final)
         return o
 
-    sk_front = panel("bandit_skirt_front", Dg(9), Dg(100), 0.46, "cloth_bandit_front", 0.65, tear_deep=4)
-    sk_right = panel("bandit_skirt_right", Dg(-100), Dg(-9), 0.76, "cloth_bandit_right", 0.65, nrow=6)
-    sk_back = panel("bandit_skirt_back", Dg(104), Dg(256), 0.52, "cloth_bandit_back", 0.6, tear_deep=4)
-    sk_strap = panel("bandit_skirt_strap", Dg(-24), Dg(-15), 0.62, "cloth_bandit_strap", 0.0, step=6, nrow=6,
-                     base_off=0.040, mat=lambda r, c: "leather", tear_deep=0)
+    # leg-follow: each front panel follows only its own thigh (the split at 9 deg is between the legs); the back
+    # panel follows both trailing legs, softer
+    sk_front = panel("bandit_skirt_front", Dg(9), Dg(100), 0.46, "cloth_bandit_front", 0.85, tear_deep=4, side="l")
+    sk_right = panel("bandit_skirt_right", Dg(-100), Dg(-9), 0.76, "cloth_bandit_right", 0.85, nrow=6, side="r")
+    sk_back = panel("bandit_skirt_back", Dg(104), Dg(256), 0.52, "cloth_bandit_back", 0.45, tear_deep=4, back=True)
+    sk_strap = panel("bandit_skirt_strap", Dg(-24), Dg(-15), 0.62, "cloth_bandit_strap", 0.85, step=6, nrow=6,
+                     base_off=0.040, mat=lambda r, c: "leather", tear_deep=0, side="r")
 
     # ------------------------------------------------------------ register
     for o in (hood, lining, face, mask, cowl, drp, tl, tunic, strapA, strapB, belt1, belt2, belt3, pouch, flap, sleeves,

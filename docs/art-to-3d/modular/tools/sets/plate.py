@@ -470,10 +470,10 @@ def _vambraces():
         a_, b_ = BV[f"lowerarm.{s_}"], BV[f"wrist.{s_}"]
         angs = [2 * math.pi * k / 10 for k in range(10)]
 
-        def off(i, g):
-            return 0.028 + (0.005 if i == 0 else 0.0)
+        def off(i, g):  # the elbow end starts further down the forearm and flares, clear of the sleeve in a hard bend
+            return 0.028 + (0.013 if i == 0 else 0.004 if i == 1 else 0.0)
 
-        o = _tube(f"plate_vambrace_{s_}", a_, b_, [0.13, 0.30, 0.50, 0.72, 0.93], angs, off, clear=0.028,
+        o = _tube(f"plate_vambrace_{s_}", a_, b_, [0.21, 0.35, 0.53, 0.73, 0.93], angs, off, clear=0.028,
                   taper_smooth=3)
         names.append(_rigid(o, f"lowerarm.{s_}").name)
         # a leather strap round the vambrace

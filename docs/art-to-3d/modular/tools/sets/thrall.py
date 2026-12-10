@@ -147,43 +147,115 @@ def _ring(name, a, b, t, width, off, mat, n=12):
 
 
 # ---------------------------------------------------------------- head: bald skin, dark face, ember eyes, crown pins
-def _head_mat(fi):
-    x, y, z = FC[fi]
-    return "skin_pale"
+# The skull is its own finer grid wrapped round the head (as face_hair's head_face_base; the body has only ~32 face
+# triangles there): horizontal rings of rays in from outside the head's vertical axis up to the brow, then rings of
+# rays from the head's centre over the crown, closed by a pole. The face's planes are offsets off the skin (a heavy
+# brow ridge, sunken sockets and cheeks, a sunk nose cavity) and the ember eyes, sockets and nose cavity are faces of
+# the grid. Rigid to the head.
+_HV = np.array([P[i] for i in range(len(P)) if P[i][2] > 1.66 and abs(P[i][0]) < 0.12])
+_HY, _HZ = float((_HV[:, 1].min() + _HV[:, 1].max()) / 2), 1.700
+_STH = [0, 6, 12, 20, 28, 36, 46, 58, 72, 90, 110, 135, 160, 180, -160, -135, -110, -90, -72, -58, -46, -36, -28, -20,
+        -12, -6]
+_SZ = [1.585, 1.605, 1.625, 1.642, 1.657, 1.671, 1.685, 1.698, 1.709, 1.720, 1.731, 1.742, 1.753]
+_SEL = [48, 62, 76]  # crown rings: elevation (deg) of rays from (0, _HY, _HZ)
+_EMB_Z = {(8, 12): 1.707, (8, 20): 1.709, (8, 28): 1.712, (7, 12): 1.699, (7, 20): 1.698, (7, 28): 1.702}
 
 
-th_head = shell(_T + "head", _faces(("head_top", "face_upper")), 0.005, _head_mat, rigid="head", smooth=1, clear=0.004)
-eyes_v, eyes_f = [], []
-for sg in (1, -1):  # slanted ember slits, a hair in front of the sockets
-    c_ = _front(sg * 0.031, 1.713) + Vector((0, -0.010, 0))
-    k = len(eyes_v)
-    eyes_v += [c_ + Vector((sg * -0.016, 0, 0.006)), c_ + Vector((sg * 0.015, 0.003, 0.001)),
-               c_ + Vector((sg * 0.012, 0.003, -0.009)), c_ + Vector((sg * -0.015, 0, -0.005))]
-    eyes_f.append((k, k + 1, k + 2, k + 3) if sg < 0 else (k + 3, k + 2, k + 1, k))
-th_eyes = _rigid(_mk(_T + "eyes", eyes_v, eyes_f, ["ember"] * 2), "head")
+def _orient(vs, f, hint):
+    n = Vector()  # Newell normal
+    for k in range(len(f)):
+        p_, q = vs[f[k]], vs[f[(k + 1) % len(f)]]
+        n += Vector(((p_.y - q.y) * (p_.z + q.z), (p_.z - q.z) * (p_.x + q.x), (p_.x - q.x) * (p_.y + q.y)))
+    return tuple(f) if n.dot(hint) >= 0 else tuple(reversed(f))
 
 
-def _sockets():
-    """A small grid laid on the face (as the heir's eye band): sunken dark sockets, shaded cheeks and brow."""
-    xs = [-0.064 + 0.128 * k / 12 for k in range(13)]
-    zs = [1.650, 1.668, 1.684, 1.698, 1.712, 1.726, 1.740, 1.754]
-    rows = [[_front(x, z) + Vector((0, -0.006, 0)) for x in xs] for z in zs]
+def _in_hit(o_, d):
+    """Outermost skin point along the ray o_ + d*t (cast in from outside)."""
+    loc, nrm, _, _ = BODY_BVH.ray_cast(o_ + d * 0.35, -d, 0.5)
+    if loc is None:
+        loc, _, _, _ = BODY_BVH.find_nearest(o_ + d * 0.08)
+        nrm = d
+    return loc, nrm.normalized()
 
-    def mat(r, c):
-        xc, zc = (xs[c] + xs[c + 1]) / 2, (zs[r] + zs[r + 1]) / 2
-        e = ((abs(xc) - 0.031) / 0.026) ** 2 + ((zc - 1.713) / 0.020) ** 2
-        if e < 1.0:
-            return "shadow"
-        if e < 2.2 or zc < 1.684:
-            return "skin_dusk"
-        return "skin_pale"
-    o = _rigid(grid_obj(_T + "sockets", rows, mat), "head")
+
+def _skull_off(r, a):
+    """Offset off the skin (m) for ring r (index into _SZ, or len(_SZ)+k for crown rings) at |theta| a."""
+    o = 0.006
+    if r >= len(_SZ):
+        return o
+    z = _SZ[r]
+    if z == 1.731 and a <= 58:
+        o += 0.005 if a <= 46 else 0.002                 # the brow ridge (soft: a round skull, not a helmet rim)
+    elif z == 1.742 and a <= 58:
+        o += 0.002
+    elif z in (1.698, 1.709, 1.720) and 6 <= a <= 36:
+        o -= 0.005                                        # sunken eye sockets
+    if z in (1.709, 1.720) and a == 0:
+        o += 0.003                                        # the nose bridge between them
+    if z in (1.657, 1.671) and a == 0:
+        o -= 0.005                                        # the nose cavity
+    if z <= 1.671 and a >= 36:
+        o -= 0.003 * min(1.0, (a - 36) / 30)              # a narrower jaw (under the scarf)
+    if z in (1.709, 1.720, 1.731) and 72 <= a <= 90:
+        o -= 0.002                                        # hollow temples
+    return max(o, 0.001)
+
+
+def _skull():
+    nc = len(_STH)
+    verts, rid = [], []
+    for r, z in enumerate(_SZ):
+        for th in _STH:
+            t = math.radians(th)
+            zz = _EMB_Z.get((r, abs(th)), z)
+            loc, nrm = _in_hit(Vector((0.0, _HY, zz)), Vector((math.sin(t), -math.cos(t), 0.0)))
+            verts.append(loc + nrm * _skull_off(r, abs(th)))
+    for k, el in enumerate(_SEL):
+        e = math.radians(el)
+        for th in _STH:
+            t = math.radians(th)
+            d = Vector((math.cos(e) * math.sin(t), -math.cos(e) * math.cos(t), math.sin(e)))
+            loc, nrm = _in_hit(Vector((0.0, _HY, _HZ)), d)
+            verts.append(loc + nrm * _skull_off(len(_SZ) + k, abs(th)))
+    loc, nrm = _in_hit(Vector((0.0, _HY, _HZ)), Vector((0, 0, 1)))
+    verts.append(loc + nrm * 0.006)
+    pole = len(verts) - 1
+    for i, v in enumerate(verts):  # never inside the skin
+        lc, nr, _, _ = BODY_BVH.find_nearest(v)
+        if (v - lc).dot(nr) < 0.001:
+            verts[i] = lc + nr * 0.001
+    ctr = Vector((0.0, _HY, 1.66))
+    nr_ = len(_SZ) + len(_SEL)
+    faces, mats = [], []
+    for r in range(nr_ - 1):
+        for c in range(nc):
+            c1 = (c + 1) % nc
+            f = (r * nc + c, r * nc + c1, (r + 1) * nc + c1, (r + 1) * nc + c)
+            cen = sum((verts[i] for i in f), Vector()) / 4
+            faces.append(_orient(verts, f, cen - ctr))
+            a0, a1 = abs(_STH[c]), abs(_STH[c1])
+            same = _STH[c] * _STH[c1] > 0
+            lo, hi = max(a0, a1), min(a0, a1)
+            if r == 7 and same and hi >= 12 and lo <= 28:
+                m = "ember"                                          # the eyes: slanted ember slits
+            elif (2 <= r <= 8 and lo <= 58) or (r == 9 and lo <= 46):
+                m = "shadow"                                         # the face below the brow: all dark shadow
+            else:
+                m = "skin_pale"
+            mats.append(m)
+    top = (nr_ - 1) * nc
+    for c in range(nc):
+        f = (top + c, top + (c + 1) % nc, pole)
+        faces.append(_orient(verts, f, verts[pole] - ctr))
+        mats.append("skin_pale")
+    o = _rigid(_mk(_T + "head", verts, faces, mats), "head")
     for p_ in o.data.polygons:
         p_.use_smooth = True
     return o
 
 
-th_sockets = _sockets()
+th_head = _skull()
+th_eyes, th_sockets = [], []
 pin_v, pin_f = [], []
 for (x, y) in ((0.0, -0.02), (0.035, 0.0), (-0.03, 0.02), (0.015, 0.045), (-0.045, -0.035), (0.05, -0.04),
                (-0.01, 0.075)):
@@ -202,9 +274,61 @@ for (x, y) in ((0.0, -0.02), (0.035, 0.0), (-0.03, 0.02), (0.015, 0.045), (-0.04
 th_pins = _rigid(_mk(_T + "pins", pin_v, pin_f, ["leather"] * len(pin_f)), "head")
 
 # ---------------------------------------------------------------- scarf: cowl, mouth wrap, V drape
-th_mask = shell(_T + "mask", _faces(("face_lower",)),
-                lambda s_: 0.013 + 0.012 * _cl((1.66 - P[s_][2]) / 0.08), "cloth_navy", smooth=4, clear=0.010,
-                flat_top=1.652)
+# the mouth wrap: a loose scarf ring round jaw and neck (open at the back, under the cowl), pulled up over mouth and
+# nose to just below the eyes, its top a soft rolled edge sagging and uneven toward the cheeks, looser toward the
+# neck, with fold tucks; head at the top, neck below
+_MN = 9
+
+
+def _wrap_top(a, th):
+    z = 1.689 - 0.004 * _cl(1 - abs(a - 22) / 10)               # a soft sag beside the nose
+    z -= 0.030 * _cl((a - 40) / 45) + 0.040 * _cl((a - 90) / 40)  # down over the cheeks, low under the cowl behind
+    return z + 0.003 * math.sin(th * 0.13 + 0.5)                   # an uneven edge
+
+
+def _mouth_wrap():
+    ths = sorted(t for t in _STH if abs(t) <= 135)
+    verts, wts = [], []
+    for r in range(_MN):
+        f_ = r / (_MN - 1)
+        for th in ths:
+            a = abs(th)
+            t = math.radians(th)
+            zt = 1.530 + (_wrap_top(a, th) - 1.530) * f_
+            loc, nrm = _in_hit(Vector((0.0, _HY, zt)), Vector((math.sin(t), -math.cos(t), 0.0)))
+            drop = 1 - f_
+            off = 0.015 + 0.010 * drop                                   # looser toward the neck
+            off += 0.006 * (1 if r % 2 else -0.5) * (1 - 0.4 * drop) * (0.6 + 0.4 * math.cos(t * 2 + r))  # tucks
+            off += 0.003 * math.sin(th * 0.09 + r * 1.7)
+            if r == _MN - 1:
+                off += 0.003                                             # the rolled top edge
+            q = loc + nrm * off
+            lc, nr, _, _ = BODY_BVH.find_nearest(q)
+            if (q - lc).dot(nr) < 0.014:
+                q = lc + nr * 0.014
+            verts.append(q)
+            s_ = _cl((q.z - 1.56) / 0.05)
+            wts.append((s_, ns["body_weights"](q)))
+    nc = len(ths)
+    faces = []
+    ctr = Vector((0.0, _HY, 1.58))
+    for r in range(_MN - 1):
+        for c in range(nc - 1):
+            f = (r * nc + c, r * nc + c + 1, (r + 1) * nc + c + 1, (r + 1) * nc + c)
+            cen = sum((verts[i] for i in f), Vector()) / 4
+            faces.append(_orient(verts, f, Vector((cen.x, cen.y - ctr.y, 0.0))))
+    o = _mk(_T + "mask", verts, faces, ["cloth_navy"] * len(faces))
+    for vi, (s_, w) in enumerate(wts):
+        w = w / max(float(w.sum()), 1e-6) * (1 - s_)
+        w[gi["head"]] += s_
+        for j in np.nonzero(w > 2e-3)[0]:
+            o.vertex_groups[GN[j]].add([vi], float(w[j]), "REPLACE")
+    for p_ in o.data.polygons:
+        p_.use_smooth = True
+    return o
+
+
+th_mask = _mouth_wrap()
 th_cowl = shell(_T + "cowl", _faces(("neck",)), 0.030, "cloth_navy", smooth=4, clear=0.024)
 
 
@@ -316,8 +440,31 @@ for k in range(4):
 _HC = Vector((0.0, float(BV["hips"].y), 0.0))
 
 
+def _leg_follow(co, side, z0, fmax, back=False, z_full=0.70):
+    """Leg-follow weights (as make_heir_clothes.leg_follow): weight on the upperleg of each leg in `side` for vertices
+    over that thigh and in front of it (behind it if back), growing down the panel to `fmax` at mid-thigh, shared
+    with the lowerleg below the knee. Returns ({bone: w}, sum)."""
+    out, tot = {}, np.zeros(len(co))
+    for s_ in side:
+        a_, b_ = BV[f"upperleg.{s_}"], BV[f"lowerleg.{s_}"]
+        tz = np.clip((a_.z - co[:, 2]) / (a_.z - b_.z), 0, 1.4)
+        xt, yt = a_.x + (b_.x - a_.x) * tz, a_.y + (b_.y - a_.y) * tz
+        over = np.clip(1 - (np.abs(co[:, 0] - xt) - 0.05) / 0.10, 0, 1)
+        gate = np.clip(((co[:, 1] - yt) if back else (yt - co[:, 1])) / 0.06 + 0.5, 0, 1)
+        down = np.clip((z0 - co[:, 2]) / (z0 - z_full), 0, 1) ** 0.55
+        w = fmax * over * gate * down
+        low = w * 0.45 * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
+        out[f"upperleg.{s_}"] = w - low
+        out[f"lowerleg.{s_}"] = low
+        tot += w
+    sc_ = np.where(tot > 0.95, 0.95 / np.maximum(tot, 1e-9), 1.0)
+    for k in out:
+        out[k] = out[k] * sc_
+    return out, tot * sc_
+
+
 def _hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.024, bloom=0.12, nrow=7, notch=(0, 0, 1, 2),
-          leg_side=None):
+          leg_side=None, back=False):
     cols = max(3, int(round((a1 - a0) / math.radians(7.5))))
     hem = [hem_fn(c / cols) + _rng.uniform(-0.04, 0.04) + (0.05 if c % 3 == 1 else 0.0) for c in range(cols + 1)]
     rows = []
@@ -361,13 +508,7 @@ def _hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.024, bloom=
             w = np.where(u > nb - 0.5, 1.0, w)
         ws[ch[j]] = w
         tot += w
-    legw = {}
-    for s_ in "lr":
-        sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
-        if leg_side:
-            sidew = np.full(len(co), 1.0 if s_ == leg_side else 0.0)
-        legw[f"upperleg.{s_}"] = sidew * leg_share * np.clip((z0 - co[:, 2]) / 0.12, 0, 1)
-    lsum = sum(legw.values())
+    legw, lsum = _leg_follow(co, leg_side or "lr", z0, leg_share, back=back)
     rest = (1 - hipw) * (1 - lsum)
     final = {"hips": hipw}
     for k, w in ws.items():
@@ -385,13 +526,15 @@ def _hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.024, bloom=
 
 D = math.radians
 _tun = lambda t: "shadow" if (t > 0.3 and _rng.random() < 0.05) else "cloth_linen"
-th_flap_r = _hang(_T + "flap_r", D(-112), D(-24), 1.00, lambda c: 0.52 + 0.10 * c, _tun, "cloth_thrall_r", 0.65)
-th_flap_l = _hang(_T + "flap_l", D(24), D(104), 1.00, lambda c: 0.84 - 0.06 * c, _tun, "cloth_thrall_l", 0.65, nrow=4,
-                  notch=(0, 0, 1))
-th_flap_b = _hang(_T + "flap_b", D(108), D(252), 1.00, lambda c: 0.74 - 0.10 * c, _tun, "cloth_thrall_b", 0.55,
-                  nrow=5)
+# leg-follow (_leg_follow): each front/side flap follows only its own thigh, the back flap both trailing legs, softer
+th_flap_r = _hang(_T + "flap_r", D(-112), D(-24), 1.00, lambda c: 0.52 + 0.10 * c, _tun, "cloth_thrall_r", 0.85,
+                  leg_side="r")
+th_flap_l = _hang(_T + "flap_l", D(24), D(104), 1.00, lambda c: 0.84 - 0.06 * c, _tun, "cloth_thrall_l", 0.85, nrow=4,
+                  notch=(0, 0, 1), leg_side="l")
+th_flap_b = _hang(_T + "flap_b", D(108), D(252), 1.00, lambda c: 0.74 - 0.10 * c, _tun, "cloth_thrall_b", 0.45,
+                  nrow=5, back=True)
 # the loincloth in two torn tails, each following its own thigh (one panel between the legs would be crossed by both)
-th_loin = [_hang(_T + f"loin_{sd}", D(a0), D(a1), 0.99, hf, lambda t: "cloth_navy", f"cloth_thrall_f{sd}", 0.8,
+th_loin = [_hang(_T + f"loin_{sd}", D(a0), D(a1), 0.99, hf, lambda t: "cloth_navy", f"cloth_thrall_f{sd}", 0.85,
                  off0=0.031, bloom=0.05, nrow=9, notch=(0, 1, 2, 3), leg_side=sd)
            for sd, a0, a1, hf in (("r", -25, -1, lambda c: 0.44 + 0.05 * c), ("l", 1, 25, lambda c: 0.52 - 0.04 * c))]
 th_sash = shell(_T + "sash", _faces(("torso", "legs"), lambda i: FDOM[i] in ("hips", "spine")

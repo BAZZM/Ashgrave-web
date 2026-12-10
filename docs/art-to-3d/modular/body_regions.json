@@ -4580,9 +4580,19 @@
     "head_top",
     "face_upper"
    ],
+   "head_pyre_helm": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_thrall_skull": [
     "head_top",
     "face_upper"
+   ],
+   "head_wight_head": [
+    "head_top",
+    "face_upper",
+    "face_lower"
    ]
   },
   "neck": {
@@ -4592,9 +4602,15 @@
    "neck_bandit_scarf": [
     "neck"
    ],
+   "neck_pyre_gorget": [
+    "neck"
+   ],
    "neck_thrall_scarf": [
     "neck",
     "face_lower"
+   ],
+   "neck_wight_scarf": [
+    "neck"
    ]
   },
   "torso": {
@@ -4610,7 +4626,13 @@
    "torso_plate_cuirass": [
     "torso"
    ],
+   "torso_pyre_cuirass": [
+    "torso"
+   ],
    "torso_thrall_tunic": [
+    "torso"
+   ],
+   "torso_wight_coat": [
     "torso"
    ]
   },
@@ -4626,7 +4648,15 @@
    "arms_plate_vambraces": [
     "forearms"
    ],
+   "arms_pyre_braces": [
+    "upper_arms",
+    "forearms"
+   ],
    "arms_thrall_bare": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_wight_bare": [
     "upper_arms",
     "forearms"
    ]
@@ -4638,7 +4668,13 @@
    "hands_bandit_gloves": [
     "hands"
    ],
+   "hands_pyre_gauntlets": [
+    "hands"
+   ],
    "hands_thrall_bare": [
+    "hands"
+   ],
+   "hands_wight_bare": [
     "hands"
    ]
   },
@@ -4652,7 +4688,13 @@
    "legs_plate_greaves": [
     "legs"
    ],
+   "legs_pyre_greaves": [
+    "legs"
+   ],
    "legs_thrall_shorts": [
+    "legs"
+   ],
+   "legs_wight_trousers": [
     "legs"
    ]
   },
@@ -4666,18 +4708,27 @@
    "feet_plate_sabatons": [
     "feet"
    ],
+   "feet_pyre_sabatons": [
+    "feet"
+   ],
    "feet_thrall_bare": [
+    "feet"
+   ],
+   "feet_wight_sandals": [
     "feet"
    ]
   },
   "skirt": {
    "skirt_heir_tabard": [],
    "skirt_bandit_tunic": [],
-   "skirt_thrall_rags": []
+   "skirt_pyre_tabard": [],
+   "skirt_thrall_rags": [],
+   "skirt_wight_coat": []
   },
   "shoulder_l": {
    "shoulder_l_heir_pauldron": [],
-   "shoulder_l_plate_pauldron": []
+   "shoulder_l_plate_pauldron": [],
+   "shoulder_l_pyre_pauldron": []
   },
   "face": {
    "head_face_base": [
@@ -4694,7 +4745,8 @@
    ]
   },
   "shoulder_r": {
-   "shoulder_r_plate_pauldron": []
+   "shoulder_r_plate_pauldron": [],
+   "shoulder_r_pyre_pauldron": []
   }
  },
  "hides_slots_rule": "a piece listing hides_slots (e.g. a hood or helm hiding 'hair') hides any equipped piece in those slots"

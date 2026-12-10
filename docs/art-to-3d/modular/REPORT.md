@@ -1,5 +1,53 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 4 (v4), part 1: fixes, wight, pyre
+
+Three builder agents at a time; I review each against its art and its walk/sprint frames before it is built in.
+Batch 4 is pushed in reviewed parts; later parts add the remaining foes and the tower bosses to this section.
+
+### Fixes
+- **Thrall face** (`sets/thrall.py`): `head_thrall_skull` is now its own 26x13 grid round the head (rounder cranium,
+  narrower jaw, softer brow) with the whole face below the brow in `shadow` and the ember eyes the only bright faces;
+  the mouth scarf is a loose grid ring up to just under the eyes, with sag and fold tucks. Skull 331 -> 827 tris,
+  scarf 353 -> 668; thrall total ~5,860.
+- **Sleeve vs vambrace** (`sets/plate.py`): the vambrace starts lower on the forearm and the elbow end flares 13 mm
+  more; no graze in Running_A or Sprint_A. Tris unchanged.
+- **Skirts follow the legs** (`make_heir_clothes.py`, `sets/bandit.py`, `sets/thrall.py`): front and side panels
+  take weight from their own thigh, building to 0.85 from mid-thigh down (part on the lower leg below the knee); back
+  panels follow the trailing legs at 0.45; heir apron 0.4 on both. So the raised thigh carries the panel even with
+  springs off. Geometry unchanged. Remaining: at hard hip flex the top of the heir side panel still meets the thigh
+  at the hip crease. (The fused heir in `heirclothes/` was not re-exported; the modular pieces carry the fix.)
+
+### New outfits
+
+| outfit | pieces | tris | default build | from |
+|---|---|---|---|---|
+| wight | head, scarf, coat, coat skirt (4 panels), bare arms, hands, trousers, sandals | 5,377 | lean 0.5, broad 0.2 | inputs4/foe_wight_apose.jpg |
+| pyre | helm, gorget, cuirass, 2 pauldrons, braces, gauntlets, greaves, sabatons, tabard | 4,802 | bulk 0.3, broad 0.4 | inputs4/foe_pyre_apose.jpg |
+
+- Wight: spiky grey hair, black scarf with goggles, chest strap with a glowing lamp, torn stained bone-white coat
+  open over the right leg, navy trousers, ankle wraps, sandals.
+- Pyre: dark plate (its own `iron_pyre`, not the light plate set), bucket helm with visor slit and ember eye, white
+  X straps, ember glow at ribs and elbows, hip-wide white tabard with a black cross (3 columns, each following its
+  thigh) over torn side and back flaps.
+- New materials, each in one cel band: `hair_grey` #8A9098 (mid), `leather_brown` #5A4A3C (dark), `iron_pyre`
+  #414856 (dark), `iron_grey` #8E949E (mid).
+
+### v4 QC (part 1)
+`qc/v4_wight_vs_art.png`, `qc/v4_wight_walk_sprint.png`, `qc/v4_pyre_vs_art.png`, `qc/v4_pyre_walk_sprint.png`,
+`qc/v4_fix_thrall_face.png`, `qc/v4_fix_vambrace_run.png`, `qc/v4_fix_skirts_sprint.png` (before/after rows).
+Sprint_A vs Sprint_B: `../basebody/qc/Sprint_A_vs_B_side8.png`.
+
+### Known issues (part 1)
+- A raised thigh in Sprint_A still passes partly through the hem of pyre's tabard and wight's left-front coat panel.
+- Clearance at extreme sliders (rest pose, hidden regions, no poke-through in renders): pyre cuirass -33.6 mm (one
+  vertex, lean 1), greaves about -20 mm (lean 1, narrow_waist 1), braces -17 mm; wight coat about -10 mm. At the
+  default builds nothing is worse than -1.5 mm.
+- Pyre's ember seams follow the body's faces, so their edges are a little jagged; wight's chest strap is thin from the
+  front.
+
+---
+
 ## Batch 3 (v3): what's new
 
 This batch was built by four builder agents working in parallel. Each wrote one plug-in set file in `tools/sets/`, and I reviewed every set against its art and its walk/run renders, with one fix round for the face and one for the bandit. One combined run of `tools/make_modular.py` then builds everything: the body, the heir, the test pieces and all four sets. Every existing file name and every existing manifest field is kept.

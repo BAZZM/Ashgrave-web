@@ -328,7 +328,34 @@ CHAINS = []  # (bone, head, tail, parent)
 CH_W = []  # (object, {bone: weights array})
 
 
-def skirt_panel(name, a0, a1, z_hem, mat_top, chain, leg_share, apron=False):
+def leg_follow(co, side, z0, fmax, back=False, z_full=0.70):
+    """Leg-follow weights for free cloth hanging over the thighs (so a raised thigh carries the cloth with it even
+    with no springs). For each leg in `side` ("l", "r" or "lr"): weight on that upperleg growing down the panel,
+    fast below the waist, to the full `fmax` from mid-thigh down, for vertices over the thigh (within 5 cm of its
+    axis, fading out by 15 cm) and in front of it (behind it when back=True), shared with the lowerleg below the
+    knee. Returns ({bone: w}, sum)."""
+    out, tot = {}, np.zeros(len(co))
+    if not fmax:
+        return out, tot
+    for s_ in side:
+        a_, b_ = BV[f"upperleg.{s_}"], BV[f"lowerleg.{s_}"]
+        tz = np.clip((a_.z - co[:, 2]) / (a_.z - b_.z), 0, 1.4)
+        xt, yt = a_.x + (b_.x - a_.x) * tz, a_.y + (b_.y - a_.y) * tz
+        over = np.clip(1 - (np.abs(co[:, 0] - xt) - 0.05) / 0.10, 0, 1)
+        gate = np.clip(((co[:, 1] - yt) if back else (yt - co[:, 1])) / 0.06 + 0.5, 0, 1)
+        down = np.clip((z0 - co[:, 2]) / (z0 - z_full), 0, 1) ** 0.55
+        w = fmax * over * gate * down
+        low = w * 0.45 * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
+        out[f"upperleg.{s_}"] = w - low
+        out[f"lowerleg.{s_}"] = low
+        tot += w
+    sc_ = np.where(tot > 0.95, 0.95 / np.maximum(tot, 1e-9), 1.0)
+    for k in out:
+        out[k] = out[k] * sc_
+    return out, tot * sc_
+
+
+def skirt_panel(name, a0, a1, z_hem, mat_top, chain, leg_share, apron=False, side="lr", back=False):
     cols = max(3, int(round((a1 - a0) / math.radians(6.5))))
     nrow = 16
     rows = []
@@ -386,14 +413,7 @@ def skirt_panel(name, a0, a1, z_hem, mat_top, chain, leg_share, apron=False):
         tot += w
     for k in ws:
         ws[k] = ws[k] / np.maximum(tot, 1e-9)
-    legw = {}
-    if leg_share:
-        for s_ in "lr":
-            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
-            legw[f"upperleg.{s_}"] = sidew * leg_share * np.clip((Z0 - co[:, 2]) / 0.12, 0, 1)
-        lsum = sum(legw.values())
-    else:
-        lsum = np.zeros(len(co))
+    legw, lsum = leg_follow(co, side, Z0, leg_share, back=back)
     rest = (1 - hipw) * (1 - lsum)
     final = {"hips": hipw + (1 - hipw) * 0}
     for k, w in ws.items():
@@ -408,10 +428,11 @@ def skirt_panel(name, a0, a1, z_hem, mat_top, chain, leg_share, apron=False):
 
 
 D = math.radians
-parts.append(skirt_panel("skirt_left", D(34), D(100), ZHEM, "cloth_bone", "cloth_left", 0.65))
-parts.append(skirt_panel("skirt_right", D(-100), D(-34), ZHEM + 0.04, "cloth_bone", "cloth_right", 0.65))
-parts.append(skirt_panel("skirt_back", D(104), D(256), ZHEM - 0.02, "cloth_bone", "cloth_back", 0.6))
-parts.append(skirt_panel("apron", D(-9), D(9), 0.62, "leather", "cloth_front", 0.0, apron=True))
+# leg-follow (leg_follow): each front panel follows only its own thigh, the back panel both trailing legs, softer
+parts.append(skirt_panel("skirt_left", D(34), D(100), ZHEM, "cloth_bone", "cloth_left", 0.85, side="l"))
+parts.append(skirt_panel("skirt_right", D(-100), D(-34), ZHEM + 0.04, "cloth_bone", "cloth_right", 0.85, side="r"))
+parts.append(skirt_panel("skirt_back", D(104), D(256), ZHEM - 0.02, "cloth_bone", "cloth_back", 0.45, back=True))
+parts.append(skirt_panel("apron", D(-9), D(9), 0.62, "leather", "cloth_front", 0.4, apron=True))
 
 # ---- the scarf: a big loose drape round the neck, over both shoulders, hanging in a V to the sternum
 def drape():
