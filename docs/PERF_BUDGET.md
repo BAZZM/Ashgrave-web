@@ -322,9 +322,32 @@ At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the 
 3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloads the same as before. Limits
 (`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
 
-What the tiers do not change: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes and menus that
-both tiers load. Lowering it is the phone-streaming work: per-region loading and loading rarely used screens only when
-they are opened.
+What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
+and menus that both tiers load.
+
+**Phone streaming: scripts compiled at first use (10 Dec 2026).** A compiled script holds malloc for the whole session,
+about 1 MB per 1,000 lines. Naming a `class_name` in a script (`var duel: Duel`, `Duel.new()`, `x is PlaceholderVisual`)
+or a `preload` compiles the named script when the naming one loads, which for the land means at the title. Now loaded by
+path at first use, on both tiers:
+
+| What | Lines | Loaded when | How |
+|---|---|---|---|
+| HUD screens: talk, bag and smith, craft, skills, journal, players, map (`world_hud_*.gd`) | ~1,000 | the screen first opens | `WorldHud._part()` behind the old names (`h.map`, `h.gear`...) |
+| The duel (`duel.gd` and with it `hud.gd`, `duel_*.gd`) | ~3,000 | the first fight | `Run.new_duel()`, `Run.is_duel()`; `Overworld.duel` is untyped |
+| The classic look's figure (`placeholder_visual.gd`) | 540 | `?look=classic` only | `FighterVisual.new_placeholder()`, `is_placeholder()` |
+| The cutscene player (`cutscene.gd`) | 690 | a story beat, a duel or the journal | `Run.cutscene()`, `Run.cutscene_waiting()` |
+| The ink effects (`fx.gd`) | 630 | the first loot drop or duel | `loot_fx.gd` loads it by path |
+
+**Keep it so:** in a script the land or the title loads, do not name `Duel`, `PlaceholderVisual` or the HUD screens'
+scripts, and do not `preload` `cutscene.gd` or `fx.gd`; load them by path where used, as above.
+
+Measured (`BUDGET_PRINT=1 node tools/check.js budget`, phone tier 844x390@2, malloc in use MB): title 59.6 -> 57.3,
+land-village 58.6 -> 56.2, tower 55.5 -> 53.1, duel-solo 66.6 -> 63.2. The survey plays a new save, whose prologue loads
+the cutscene player at once; a returning player's title also skips it. Desktop: title 57.1 -> 54.8.
+
+**Per-region loading (draft PR 6, `lane/p1-regions`)** frees the land's ground, water and tree textures by region. The
+phone tier never loads those, so it would save nothing there; it helps the desktop tier's video memory (tower 17.9 ->
+14.9 MB when it was measured). Left parked.
 
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 

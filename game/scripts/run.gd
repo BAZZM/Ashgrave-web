@@ -46,15 +46,13 @@ static var _q_held_safe := false
 
 ## The cutscene player (cutscene.gd, 690 lines), loaded at first use: a story beat (Quests, a new game), a duel or the
 ## journal. Until then nothing can be waiting, so the HUD's every-frame question loads nothing (10 Dec, phone tier).
-const CUTSCENE := "res://scripts/cutscene.gd"
-
-
+## (The path is written out twice, not a constant: pin-content holds Run's constants.)
 static func cutscene() -> GDScript:
-	return load(CUTSCENE) as GDScript
+	return load("res://scripts/cutscene.gd") as GDScript
 
 
 static func cutscene_waiting() -> bool:
-	return ResourceLoader.has_cached(CUTSCENE) and str(cutscene().call(&"pending")) != ""
+	return ResourceLoader.has_cached("res://scripts/cutscene.gd") and str(cutscene().call(&"pending")) != ""
 
 
 ## A new duel (duel.gd), loaded by path: naming the class Duel in a script compiles the whole duel (its HUD, foes, effects:
