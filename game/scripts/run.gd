@@ -105,13 +105,12 @@ static func quality_choice() -> String:
 
 
 ## A phone or tablet (the same test as Look.handheld(), which run.gd cannot name: Look depends on Run).
+## 10 Dec (two tiers): on the web a device that reports 4 GB of memory or less counts too, as index.html does (TIER).
 static func _handheld() -> bool:
-	if not DisplayServer.is_touchscreen_available():
-		return false
-	if not OS.has_feature("web"):
-		return true
-	var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
-	return (v is int or v is float) and int(v) == 1
+	if OS.has_feature("web"):
+		var v: Variant = JavaScriptBridge.eval("((navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)) ? 1 : 0", true)
+		return (v is int or v is float) and int(v) == 1
+	return DisplayServer.is_touchscreen_available()
 
 
 ## The level in the save (ignores the session override).

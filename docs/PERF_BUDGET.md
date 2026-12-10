@@ -287,6 +287,45 @@ Measured in headless Chromium, 844x390 at dpr 3, `--perflog`, MB (bytes / 1,048,
 
 Saves about 13 MB of video memory on the title and land and 9 MB in a duel. Not measured: the 2.1 MB step the soak shows part-way through some runs (the extra buffer); with 1,024 items an extra buffer costs 0.13 MB. The iPhone's real saving is unproven (software GL here).
 
+## Two tiers: desktop and phone (10 Dec 2026)
+
+The owner asked for two memory paths: one that uses what it needs (desktop) and one that stays within a phone's limits.
+The tiers are the two quality levels that already existed: **Full is the desktop tier, Safe is the phone tier.**
+
+**How a device is picked.** With no choice saved, a touch-first device (`pointer: coarse`) or one whose browser reports
+4 GB of memory or less (`navigator.deviceMemory`, Chromium only) starts on the phone tier; everything else on the desktop
+tier. The test is made twice, in `index.html` (`TIER`, `__ag.tier`: before the engine starts) and in `run.gd`
+(`_handheld()`: the default level in the save). The player overrides it on the QUALITY screen (from the next launch)
+and `?quality=full` or `?quality=safe` overrides it for one visit.
+
+**What differs.**
+
+| | Desktop (Full) | Phone (Safe) |
+|---|---|---|
+| Download | core pack + engine + the add-on (`desk_<hash>.wasm`) | core pack + engine |
+| Ground, water, tree and rig grain textures | yes (from the add-on) | no (flat colour) |
+| Shadows, shadow atlas | on, 1024 | off, released |
+| Pixel-ratio cap | 2 | 1.5 |
+| Figures drawn near and at all (`rig_visual.gd` NEAR/MOST) | more | fewer |
+| `budget` limits | one roomy ceiling for every stop: malloc 128 MB, video 64 MB, 500 draws, memory size 256 MB | per stop, the reading plus a little (unchanged), memory size 96 MB |
+| `perf-soak` growth gates | the same for both: a leak is a leak |
+
+**The desktop add-on.** `tools/build.py` writes two packs: `game_<hash>.wasm` (everything every device needs) and
+`desk_<hash>.wasm` (`addon_paths()`: the textures only Full samples, `SHIPPED_TEXTURES` and `RIG_TEXTURES`, with their
+`.import` remaps). `index.html` names it (`var DESK=...`) and, on the desktop tier only, fetches it beside the game pack and
+hands it to the engine as `desk.pck` before the engine starts. `Quality.addon()` mounts it the first time a texture is asked
+for (`TexKit.tex`, `RigVisual._detail_tex`); if the fetch failed the game draws flat, as Safe. New desktop-only content
+(larger art, 3D weapons, finer textures) belongs in the add-on: list it in `addon_paths()` and gate its loading on
+`Run.quality_allows(...)` and `Run.Quality.addon()`.
+
+At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
+3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloads the same as before. Limits
+(`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
+
+What the tiers do not change: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes and menus that
+both tiers load. Lowering it is the phone-streaming work: per-region loading and loading rarely used screens only when
+they are opened.
+
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 
 `node tools/check.js budget` (about 3 minutes; part of the full run) fails when the download or the memory at fixed
