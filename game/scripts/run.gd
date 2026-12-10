@@ -294,6 +294,14 @@ static func _migrate() -> void:
 		if l is String and not lore.has(l):
 			lore.append(l)
 	data.lore = lore
+	# BOOOKINESS counts per region, [wild kills, hunts handed in]: a save with anything else there starts the region at 0.
+	var bk := {}
+	if data.get("bk") is Dictionary:
+		for r in data.bk:
+			var v: Variant = data.bk[r]
+			if r is String and v is Array and (v as Array).size() == 2 and typeof(v[0]) in [TYPE_INT, TYPE_FLOAT] and typeof(v[1]) in [TYPE_INT, TYPE_FLOAT]:
+				bk[r] = [maxi(int(v[0]), 0), maxi(int(v[1]), 0)]
+	data.bk = bk
 
 
 static func add_item(id: String) -> void:

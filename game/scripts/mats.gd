@@ -1005,15 +1005,23 @@ void vertex() {
 	}
 	float d = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	vec3 dir = dot(CUSTOM0.xyz, CUSTOM0.xyz) > 0.25 ? CUSTOM0.xyz : NORMAL;  // CUSTOM0: one smoothed normal per place (rig_visual.gd _ink_normals)
-	// The push is worked out in world space and taken back, so a box scaled unevenly (a wall cap 3.8 x 0.6 x 3.8, a
-	// roof) gets the same line all round; the old push in the mesh's own space stretched with the scale into slabs.
+	// The push is worked out in world space and taken back, so its length is `width` in world metres whatever the mesh's
+	// scale: a box scaled unevenly (a wall cap 3.8 x 0.6 x 3.8, a roof) keeps a whole line. (The old push in the mesh's
+	// own space stretched with the scale into slabs. With `radial` the direction is still away from the origin, so the
+	// line on a long box is not equally thick on every face.)
 	mat3 m = mat3(MODEL_MATRIX);
-	mat3 mi = inverse(m);
-	vec3 wdir = normalize(transpose(mi) * dir);
-	if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
-		wdir = normalize(mix(normalize(transpose(mi) * NORMAL), normalize(m * VERTEX), radial));
+	float k = width * clamp(d * 0.15, 1.0, far_k);
+	if (abs(determinant(m)) < 1e-12) {
+		// A scale of zero on an axis has no inverse: push in the mesh's own space, as before.
+		VERTEX += dir * k / max(length(m[1]), 0.001);
+	} else {
+		mat3 mi = inverse(m);
+		vec3 wdir = normalize(transpose(mi) * dir);
+		if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
+			wdir = normalize(mix(normalize(transpose(mi) * NORMAL), normalize(m * VERTEX), radial));
+		}
+		VERTEX += mi * wdir * k;
 	}
-	VERTEX += mi * wdir * width * clamp(d * 0.15, 1.0, far_k);
 }
 void fragment() {
 	ALBEDO = ink;

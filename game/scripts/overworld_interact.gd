@@ -16,6 +16,8 @@ func _check_surroundings(delta: float) -> void:
 		return
 	ow.near = {}
 	var best := 3.0
+	var calm_foe := {}
+	var calm_d := 3.0
 	var foe_close := false
 	var now := Time.get_ticks_msec()
 	for e in ow.ents:
@@ -35,9 +37,9 @@ func _check_surroundings(delta: float) -> void:
 			var home_d: float = (e.pos as Vector3).distance_to(e.home)
 			var walking := 0.0
 			var calm := Land.calm_level(e.get("biome", ""))
-			if calm >= 3 and d < best:
-				best = d
-				ow.near = e
+			if calm >= 3 and d < calm_d:
+				calm_d = d
+				calm_foe = e
 			if d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
@@ -71,6 +73,9 @@ func _check_surroundings(delta: float) -> void:
 		elif d < best:
 			best = d
 			ow.near = e
+	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
+	if ow.near.is_empty() and not calm_foe.is_empty():
+		ow.near = calm_foe
 	if ow.near.is_empty() and _can_shoot():
 		var shot := 17.0
 		for e in ow.ents:
