@@ -172,6 +172,9 @@ func _ready() -> void:
 	if at != "":
 		var parts := at.split(",")
 		hero_pos = Vector3(float(parts[0]), 0, float(parts[1]))
+		if parts.size() > 2:
+			cam_yaw = float(parts[2])
+			hero_yaw = cam_yaw
 	if not Land.in_bounds(hero_pos.x, hero_pos.z) or Land.is_water(hero_pos.x, hero_pos.z):
 		hero_pos = Land.START
 	hero_pos.y = Land.walk_height(hero_pos.x, hero_pos.z)
@@ -594,5 +597,26 @@ static func build_map() -> ImageTexture:
 				if Land.is_water(x, z):
 					c = Look.tint(Color(0.2, 0.42, 0.6), "prop") if Look.cinder() else Color(0.2, 0.42, 0.6)
 				img.set_pixel(px, py, c)
+		# Ballusbag's buildings as roofs: the keep, the houses, the terrace rows, the church and the wharf's warehouses.
+		var roofs: Array = []
+		for i in 25:
+			roofs.append(Land.KEEP + Vector2(i % 5 - 2, floori(i / 5.0) - 2) * 2.6)
+		for hh in Land.HOUSES:
+			for i in 9:
+				roofs.append(hh + Vector2(i % 3 - 1, floori(i / 3.0) - 1) * 2.4)
+		for row in Land.TERRACES:
+			var a: Vector2 = row[0]
+			var along: Vector2 = row[1] - a
+			var back := Vector2(-along.y, along.x).normalized() * float(row[2])
+			for i in 36:
+				roofs.append(a + along * ((i % 9) / 8.0) + back * (floori(i / 9.0) / 3.0))
+		for i in 18:
+			roofs.append(Vector2(9.0 + (i % 6) * 2.6, -17.0 + floori(i / 6.0) * 2.5))  # the church (overworld_places.gd TOWN_BLOCKS)
+		for i in 40:
+			roofs.append(Land.WHARF + Vector2(-9.0 + (i % 10) * 2.2, -1.0 + floori(i / 10.0) * 2.0))
+		for q in roofs:
+			var at := Vector2i(int((q.x + Land.X_MAX) / 4.0), int((q.y - Land.Z_MIN) / 4.0))
+			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h:
+				img.set_pixelv(at, Color(0.56, 0.3, 0.2))
 		map_tex = ImageTexture.create_from_image(img)
 	return map_tex
