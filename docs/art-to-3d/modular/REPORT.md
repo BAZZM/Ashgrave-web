@@ -1,4 +1,80 @@
-# The heir as a modular character
+# The modular character: body + build sliders + outfits
+
+## Batch 3 (v3): what's new
+
+This batch was built by four builder agents working in parallel. Each wrote one plug-in set file in `tools/sets/`, and I reviewed every set against its art and its walk/run renders, with one fix round for the face and one for the bandit. One combined run of `tools/make_modular.py` then builds everything: the body, the heir, the test pieces and all four sets. Every existing file name and every existing manifest field is kept.
+
+### 1. Stronger sliders
+- **The six shape-key deltas are now 2.2× the v2 deltas** (`shape_key_gain` in the manifest). Full bulk is about +26% girth; the largest move is 42 mm on bulk, 35 mm on heavy and 29 mm on broad.
+  - Height and joints are still fixed. The only vertical moves are up to 16 mm of girth on the horizontal T-pose arms.
+  - The keys are re-transferred to every piece.
+- **Rigid steel now follows the build:** a least-squares translation plus a uniform scale about the part's centre, so plate grows with a bigger build.
+- **The body's bare skin is now #C69C7E,** to match `skin_face`.
+
+### 2. New manifest fields
+- **`outfits`:** each outfit's pieces and its default build.
+- **`hides_slots` per piece:** hoods and helms hide `hair`, and the heir hood also hides `face`.
+- **`equip_key` per piece (`<slot>.<layer>`), plus an `equip_rule`:** one piece per equip key. So vambraces (`arms.armour`) can be worn over the heir sleeves (`arms.underclothes`), and greaves over trousers.
+- **`body_regions.json` gets `hides_slots_rule`.**
+
+### 3. Outfits
+
+| outfit | pieces | tris | default build |
+|---|---|---|---|
+| heir | 9 (unchanged) | 6,107 | — |
+| plate | 7 plate pieces + heir sleeves, gloves and trousers | 4,343 | bulk 0.4, broad 0.3 |
+| bandit | 8 `*_bandit_*` | 5,061 | lean 0.3, broad 0.3 |
+| thrall | 8 `*_thrall_*` | 5,045 | lean 0.8 |
+| face_demo / face_demo2 | `head_face_base` + `hair_short_messy` / `hair_topknot` | 763 / 859 | — |
+
+- **Face and hair** (`sets/face_hair.py`):
+  - `head_face_base` (slot `face`, 427 tris): a stylised cel face that wraps the head and neck. Its almond eyes are faces of the face mesh in the material `eyes`, and its skin is the material `skin_face`.
+  - `hair_short_messy` (336 tris) and `hair_topknot` (432 tris): slot `hair`, material `hair`, rigid to `head`.
+- **Plate** (`sets/plate.py`): every piece is under 600 tris. They are built from lofted rings sized by ray casts against the body, not body shells, so no muscle shows through, and they have turned-out rims.
+  - `head_plate_sallet` (visor slit, flared tail) and `torso_plate_cuirass` (breast with a ridge, back, gorget, arming-doublet fill, spaulders, a 3-lame fauld, side straps).
+  - `arms_plate_vambraces`, `legs_plate_greaves` (cuisses, poleyns with wings, greaves), `feet_plate_sabatons`, and `shoulder_l_plate_pauldron` / `shoulder_r_plate_pauldron`.
+- **Bandit** (`sets/bandit.py`, from `inputs4/foe_bandit_apose.jpg`):
+  - a peaked indigo hood with the face in shadow;
+  - a scarf with a hanging tail on a 4-bone chain;
+  - a white tunic with crossed bandoliers, belts and a pouch;
+  - an open-front white skirt with chains;
+  - wrapped arms, fingerless gloves, knee-pad trousers, foot wraps.
+  - New colours: cloth_indigo, cloth_white, cloth_ash, iron_dark, skin_bare.
+- **Thrall** (`sets/thrall.py`, from `inputs4/foe_thrall_apose.jpg`):
+  - a bald pinned skull with ember eyes;
+  - a navy mouth scarf;
+  - a torn white tunic showing ribs;
+  - rag tails and loincloth on chains;
+  - bare pale arms with wrist cords and stone shackle discs;
+  - torn shorts, bare feet with cords.
+  - New colours: skin_pale, skin_dusk, cloth_linen, stone.
+
+### v3 QC (`qc/`)
+The default builds are applied. The animation renders use the committed `anims_slim.glb` (28 clips).
+- `v3_outfits_vs_art.png`: heir, plate, bandit and thrall turnarounds (front, side, back) next to their art. The plate set has no art; it's our own design.
+- `v3_plate_builds.png`: the plate set at default (keys 0), bulk 1 and lean 1.
+- `v3_face_hair_closeup.png`: the face with each hair piece, front and 3/4. This one is rendered without `--two-sided`, which draws false rings round material borders (the eyes) in this preview renderer only.
+- `v3_walk_run.png`: plate, bandit and thrall, Walking_A and Running_A, 4 frames each.
+
+### Known issues (v3)
+- **Skirts with the springs off:** the raised thigh in Running_A passes through the front skirt panels of the heir, bandit and thrall. The game's cloth springs on the `cloth_*` chains are meant to swing them clear; this is not yet tested in Godot.
+- **Clearance table:**
+  - The cuirass's hidden doublet fill dips up to 11 mm inside the body at bulk, heavy or broad 1. The torso is hidden, and nothing shows in the renders.
+  - The heir shirt's old armpit spots are unchanged (down to −32 mm at lean 1). They sit over skin that is hidden.
+  - The thrall tunic dips to −9 mm in the armpit at lean 1.
+  - The face piece has 0 vertices inside the body in every case.
+- **Plate in motion:** when the elbow bends hard in the run, the heir sleeve can graze the vambrace's top edge, and the fauld lames crumple slightly at the deepest stride.
+- **Hair:** one nape tip of `hair_short_messy` is 2.8 mm inside the neck at heavy 1.
+- **Thrall:** the face is coarse and the mouth scarf reads a little like a visor. The feet are the mannequin's, with no modelled toes.
+- **Whites read grey** in these Workbench renders: cloth_white and cloth_linen are set near-white in the files.
+- **Size:** `modular/` is about 8.9 MB: 37 pieces (2.1 MB) plus the QC images.
+
+### How to add an outfit set now
+Write `tools/sets/<set>.py`. It runs inside `make_modular.py`'s globals: build the objects with `shell()`, `grid_obj()`, `wrap_out()`, `body_weights()` and `add_chain()`, then append to `PIECES`, `OUTFITS` and `FITTED_EXTRA`. Run `MOD_SETS=<set> blender ... make_modular.py -- ... <scratch_out> <scratch_qc>` while working on it. A plain run, with no MOD_SETS, rebuilds everything into `modular/`. The full API and the rules that builders follow are in the set files and below.
+
+---
+
+# v2: the heir as a modular character
 
 The heir is rebuilt as one **base body with build sliders** plus **outfit pieces by slot**. Every file uses the same
 skeleton, so armour sets, builds driven by stats and customisation can be mixed at run time.

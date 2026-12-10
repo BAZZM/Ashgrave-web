@@ -137,6 +137,9 @@ f = np.clip(1 - np.abs(P[:, 2] - 1.10) / 0.14, 0, 1) * np.clip(VW[:, gi["spine"]
 D[:, 0] = -0.10 * P[:, 0] * f
 D[:, 1] = -0.10 * (P[:, 1] - yc) * f
 KEYS["narrow_waist"] = D
+KEY_GAIN = 2.2  # v3: the brief's 10-12% read too subtly in a game camera; 2.2x (bulk ~+26% girth). Joints/height fixed
+for k in KEYS:
+    KEYS[k] = KEYS[k] * KEY_GAIN
 KEY_NAMES = list(KEYS)
 key_stats = {k: {"max_move_m": round(float(np.linalg.norm(d, axis=1).max()), 4),
                  "max_z_move_m": round(float(np.abs(d[:, 2]).max()), 4)} for k, d in KEYS.items()}
@@ -175,9 +178,14 @@ def transfer(o):
         for k in KEY_NAMES:
             out[k][i] = sum(wi * KEYS[k][v] for wi, v in zip(w, vs))
     rb = rigid_bone(o)
-    if rb:  # one translation for the whole piece: steel keeps its shape
+    if rb:  # steel keeps its shape: one translation plus one uniform scale about its centre (least squares fit)
+        c0 = co.mean(0)
+        r = co - c0
+        rr = float((r * r).sum()) or 1.0
         for k in KEY_NAMES:
-            out[k][:] = out[k].mean(0)
+            t = out[k].mean(0)
+            s_ = float((r * (out[k] - t)).sum()) / rr
+            out[k][:] = t + s_ * r
     return out, rb
 
 
@@ -254,7 +262,8 @@ for p_ in helm.data.polygons:
 
 # ---------------------------------------------------------------- pieces
 PIECES = [  # file name, slot, layer, objects, hides
-    ("head_heir_hood", "head", "cloak", ["hood", "hood_lining", "mask", "eye_band"], ["head_top", "face_upper", "face_lower"]),
+    ("head_heir_hood", "head", "cloak", ["hood", "hood_lining", "mask", "eye_band"], ["head_top", "face_upper", "face_lower"],
+     {"hides_slots": ["hair", "face"]}),
     ("neck_heir_scarf", "neck", "cloak", ["cowl", "scarf"], ["neck"]),
     ("torso_heir_shirt", "torso", "underclothes", ["shirt", "belts", "strap", "sheath", "hilt"], ["torso"]),
     ("arms_heir_wraps", "arms", "underclothes", ["sleeves", "wraps"], ["upper_arms", "forearms"]),
@@ -265,7 +274,7 @@ PIECES = [  # file name, slot, layer, objects, hides
     ("shoulder_l_heir_pauldron", "shoulder_l", "armour", ["pauldron_0", "pauldron_1", "pauldron_2", "pauldron_cap",
                                                           "neck_guard", "mantle"], []),
     ("torso_plate_test", "torso", "armour", ["plate"], ["torso"]),
-    ("head_helm_test", "head", "armour", ["helm"], ["head_top"]),
+    ("head_helm_test", "head", "armour", ["helm"], ["head_top"], {"hides_slots": ["hair"]}),
 ]
 LAYERS = {"underclothes": {"order": 0, "gap_from_skin_mm": [5, 14],
                            "rule": "fitted shells of the body; never more than 14 mm off the skin"},
@@ -274,6 +283,42 @@ LAYERS = {"underclothes": {"order": 0, "gap_from_skin_mm": [5, 14],
           "cloak": {"order": 2, "gap_from_skin_mm": [30, 70],
                     "rule": "hoods, scarves, tabards: at least 30 mm off the skin (8 mm over armour) where they "
                             "overlap; loose cloth hangs on cloth_* chains"}}
+
+# ---------------------------------------------------------------- outfit sets (tools/sets/*.py)
+# A set file is exec'd in this script's globals. It builds its objects (weighted to the body's groups / one bone /
+# its own cloth chains added with add_chain()), then appends to PIECES and OUTFITS. PIECES entries are
+# (file, slot, layer, [object names], [body regions hidden]) with an optional 6th dict of extras, e.g.
+# {"hides_slots": ["hair"]}. MOD_SETS=plate,bandit (env) runs only those sets (for working on one set).
+OUTFITS = {"heir": {"pieces": [p[0] for p in PIECES if "_heir_" in p[0]], "default_build": {}},
+           "test": {"pieces": ["torso_plate_test", "head_helm_test"], "default_build": {}}}
+
+
+def add_chain(prefix, joints, parent, weights_obj=None):
+    """Add cloth bones <prefix>_1..n along `joints` (list of Vector), first parented to `parent`. Returns names."""
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = A
+    bpy.ops.object.mode_set(mode="EDIT")
+    names = []
+    for j in range(len(joints) - 1):
+        n = f"{prefix}_{j + 1}"
+        b = A.data.edit_bones.new(n)
+        b.head, b.tail, b.roll = joints[j], joints[j + 1], 0.0
+        b.parent = A.data.edit_bones[parent if j == 0 else names[-1]]
+        b.use_connect = False
+        names.append(n)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    CHAIN_NAMES.extend(names)
+    return names
+
+
+SETS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sets")
+_only = [x for x in os.environ.get("MOD_SETS", "").split(",") if x]
+for _fn in sorted(os.listdir(SETS_DIR)) if os.path.isdir(SETS_DIR) else []:
+    if _fn.endswith(".py") and (not _only or _fn[:-3] in _only):
+        log(f"set {_fn}")
+        exec(compile(open(os.path.join(SETS_DIR, _fn), encoding="utf-8").read(), os.path.join(SETS_DIR, _fn), "exec"),
+             globals())
+PIECES = [p if len(p) == 6 else tuple(p) + ({},) for p in PIECES]
 
 # ---------------------------------------------------------------- body: materials per region, keys
 for m in list(M.data.materials):
@@ -284,7 +329,7 @@ HIDE_MATS = {}
 for r in REGIONS:
     m = bpy.data.materials.new(f"hide_{r}")
     m.use_nodes = True
-    c = ns["lin"]("#9C7A66")
+    c = ns["lin"]("#C69C7E")  # matches skin_face (face_hair set)
     m.diffuse_color = c
     m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = c
     m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.9
@@ -361,9 +406,13 @@ def used_mats(o):
 manifest = {"skeleton": {"kaykit_bones": KAYKIT, "cloth_chains": CHAIN_NAMES,
                          "rule": "same 41 bone names, parents and rest pose in every file; a piece adds only the "
                                  "cloth_* bones it is weighted to"},
-            "shape_keys": KEY_NAMES, "layers": LAYERS, "licence": LICENCE, "body": {}, "pieces": []}
+            "shape_keys": KEY_NAMES, "shape_key_gain": KEY_GAIN, "layers": LAYERS, "licence": LICENCE, "body": {},
+            "pieces": [], "outfits": OUTFITS,
+            "equip_rule": "one piece per equip_key (<slot>.<layer>): armour can be worn over underclothes in the same "
+                          "slot (e.g. arms_plate_vambraces over arms_heir_wraps); a piece replaces another with the "
+                          "same equip_key"}
 piece_objs = {}
-for fname, slot, layer, names, hides in PIECES:
+for fname, slot, layer, names, hides, extra in PIECES:
     pc, used = build_piece(fname, names)
     piece_objs[fname] = pc
     chains = sorted(n for n in used if n in CHAIN_NAMES)
@@ -374,7 +423,8 @@ for fname, slot, layer, names, hides in PIECES:
         "file": fname + ".glb", "slot": slot, "layer": layer, "tris": tri_count(pc), "verts": len(pc.data.vertices),
         "bytes": os.path.getsize(path), "bones_weighted": bones, "cloth_chains": chains,
         "materials": used_mats(pc), "hides_regions": hides, "shape_keys": KEY_NAMES,
-        "rigid_parts": [n for n in names if rigid_bone(obj(n))], "kaykit_rest_change": rest, "licence": LICENCE})
+        "rigid_parts": [n for n in names if rigid_bone(obj(n))], "kaykit_rest_change": rest, "licence": LICENCE,
+        "hides_slots": extra.get("hides_slots", []), "equip_key": f"{slot}.{layer}"})
     bpy.data.objects.remove(A2)
     pc.parent = None
     log(f"{fname}: {tri_count(pc)} tris, chains {chains}")
@@ -396,8 +446,9 @@ regions = {"how_to_hide": "body.glb has one material (one glTF primitive / Godot
            "regions": {r: {"material": f"hide_{r}", "faces": REGION.count(r),
                            "face_indices": [i for i in range(nF) if REGION[i] == r]} for r in REGIONS},
            "slots": {}}
-for fname, slot, layer, names, hides in PIECES:
+for fname, slot, layer, names, hides, extra in PIECES:
     regions["slots"].setdefault(slot, {})[fname] = hides
+regions["hides_slots_rule"] = "a piece listing hides_slots (e.g. a hood or helm hiding 'hair') hides any equipped piece in those slots"
 json.dump(regions, open(os.path.join(OUT, "body_regions.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- clearance check: every key at 1, all at 0.5
@@ -405,6 +456,7 @@ FITTED = {"head_heir_hood": ["hood", "mask"], "neck_heir_scarf": ["cowl", "scarf
           "torso_heir_shirt": ["shirt", "belts", "strap"], "arms_heir_wraps": ["sleeves", "wraps"],
           "hands_heir_gloves": ["gloves"], "legs_heir_trousers": ["trousers"], "feet_heir_boots": ["boots"],
           "torso_plate_test": ["plate"], "head_helm_test": ["helm"]}
+FITTED.update(globals().get("FITTED_EXTRA", {}))  # sets may add their fitted pieces
 cases = {f"{k}=1": {k: 1.0} for k in KEY_NAMES}
 cases["all=0.5"] = {k: 0.5 for k in KEY_NAMES}
 cases["default"] = {}
@@ -438,7 +490,10 @@ log(f"worst clearance {worst}")
 
 # ---------------------------------------------------------------- QC assemblies (body minus hidden regions + pieces)
 def assemble(name, fnames):
-    hide = set(h for fn in fnames for h in next(p for p in PIECES if p[0] == fn)[4])
+    byname = {p[0]: p for p in PIECES}
+    hidden_slots = set(s_ for fn in fnames for s_ in byname[fn][5].get("hides_slots", []))
+    fnames = [fn for fn in fnames if byname[fn][1] not in hidden_slots]
+    hide = set(h for fn in fnames for h in byname[fn][4])
     b2 = M.copy(); b2.data = M.data.copy(); sc.collection.objects.link(b2)
     bm_ = bmesh.new(); bm_.from_mesh(b2.data)
     bm_.faces.ensure_lookup_table()
@@ -465,4 +520,10 @@ assemble("qc_heir", HEIR)
 assemble("qc_swap", [f for f in HEIR if f not in ("torso_heir_shirt", "head_heir_hood")] +
          ["torso_plate_test", "head_helm_test"])
 assemble("qc_body", [])
+for _on, _o in OUTFITS.items():
+    if _on not in ("heir", "test"):
+        _have = [fn for fn in _o["pieces"] if fn in piece_objs]
+        if _have:
+            assemble(f"qc_{_on}", _have)
+json.dump({k: v["default_build"] for k, v in OUTFITS.items()}, open(os.path.join(QC, "default_builds.json"), "w"))
 log("done")

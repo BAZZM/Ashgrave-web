@@ -4570,11 +4570,31 @@
    ],
    "head_helm_test": [
     "head_top"
+   ],
+   "head_bandit_hood": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_plate_sallet": [
+    "head_top",
+    "face_upper"
+   ],
+   "head_thrall_skull": [
+    "head_top",
+    "face_upper"
    ]
   },
   "neck": {
    "neck_heir_scarf": [
     "neck"
+   ],
+   "neck_bandit_scarf": [
+    "neck"
+   ],
+   "neck_thrall_scarf": [
+    "neck",
+    "face_lower"
    ]
   },
   "torso": {
@@ -4583,10 +4603,30 @@
    ],
    "torso_plate_test": [
     "torso"
+   ],
+   "torso_bandit_tunic": [
+    "torso"
+   ],
+   "torso_plate_cuirass": [
+    "torso"
+   ],
+   "torso_thrall_tunic": [
+    "torso"
    ]
   },
   "arms": {
    "arms_heir_wraps": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_bandit_sleeves": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_plate_vambraces": [
+    "forearms"
+   ],
+   "arms_thrall_bare": [
     "upper_arms",
     "forearms"
    ]
@@ -4594,23 +4634,68 @@
   "hands": {
    "hands_heir_gloves": [
     "hands"
+   ],
+   "hands_bandit_gloves": [
+    "hands"
+   ],
+   "hands_thrall_bare": [
+    "hands"
    ]
   },
   "legs": {
    "legs_heir_trousers": [
+    "legs"
+   ],
+   "legs_bandit_trousers": [
+    "legs"
+   ],
+   "legs_plate_greaves": [
+    "legs"
+   ],
+   "legs_thrall_shorts": [
     "legs"
    ]
   },
   "feet": {
    "feet_heir_boots": [
     "feet"
+   ],
+   "feet_bandit_wraps": [
+    "feet"
+   ],
+   "feet_plate_sabatons": [
+    "feet"
+   ],
+   "feet_thrall_bare": [
+    "feet"
    ]
   },
   "skirt": {
-   "skirt_heir_tabard": []
+   "skirt_heir_tabard": [],
+   "skirt_bandit_tunic": [],
+   "skirt_thrall_rags": []
   },
   "shoulder_l": {
-   "shoulder_l_heir_pauldron": []
+   "shoulder_l_heir_pauldron": [],
+   "shoulder_l_plate_pauldron": []
+  },
+  "face": {
+   "head_face_base": [
+    "face_upper",
+    "face_lower"
+   ]
+  },
+  "hair": {
+   "hair_short_messy": [
+    "head_top"
+   ],
+   "hair_topknot": [
+    "head_top"
+   ]
+  },
+  "shoulder_r": {
+   "shoulder_r_plate_pauldron": []
   }
- }
+ },
+ "hides_slots_rule": "a piece listing hides_slots (e.g. a hood or helm hiding 'hair') hides any equipped piece in those slots"
 }
