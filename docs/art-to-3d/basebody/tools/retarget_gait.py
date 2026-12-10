@@ -47,6 +47,8 @@ for k, u1, u2 in (("l", "L", "l"), ("r", "R", "r")):
 GAIT = {
     "Jog_A": dict(src="Jog_Fwd_Loop", L=0.7667, speed=3.0, lean=0.0, arm_gain=1.0),
     "Sprint_A": dict(src="Sprint_Loop", L=0.5333, speed=6.8, lean=12.0, arm_gain=1.6, swing_gain=1.25),
+    # Sprint_A with the trunk at ~60% of its pitch and the head raised to a level gaze (for heavy two-handed carries)
+    "Sprint_B": dict(src="Sprint_Loop", L=0.5333, speed=6.8, lean=-7.6, head_extra=-20.0, arm_gain=1.6, swing_gain=1.25),
 }
 if os.environ.get("GAIT_PARAMS"):  # JSON overrides for quick iteration, e.g. {"Sprint_A": {"lean": 8}}
     for k, v in json.loads(os.environ["GAIT_PARAMS"]).items():
@@ -266,7 +268,7 @@ def warp_fn(pairs):
 #  * foot-contact correction: during contact the ball of the foot is driven on a straight line at ground height at
 #    constant speed between the source's touchdown and lift-off points (the leg IK solves the rest), so it does not
 #    slide relative to a figure moving at `speed`;
-#  * optional extra forward lean of the trunk (deg, pelvis, spine, chest and arms; the head 40% of it) and arm swing gain (shoulder swing about its
+#  * optional extra forward lean of the trunk (deg, pelvis, spine, chest and arms; the head 40% of it, plus head_extra) and arm swing gain (shoulder swing about its
 #    cycle mean, relative to the chest).
 # ======================================================================================================================
 CONTACT_TOL = 0.02
@@ -376,7 +378,7 @@ for name, spec in GAIT.items():
     act = bpy.data.actions.new(name + "__gait")
     K.animation_data.action = act
     lean = Matrix.Rotation(math.radians(spec["lean"]), 3, "X")
-    lean_head = Matrix.Rotation(math.radians(spec["lean"] * 0.4), 3, "X")
+    lean_head = Matrix.Rotation(math.radians(spec["lean"] * 0.4 + spec.get("head_extra", 0.0)), 3, "X")
     for i in range(n + 1):
         s, tr = src_time(i / FPS)
         wr, hp, _ = sample_ual(arm, col, sact, s)
@@ -400,7 +402,7 @@ for name, spec in GAIT.items():
             for s_ in "lr":
                 tg[s_] = tg[s_] + KMW4.to_3x3() @ (pose1[f"foot.{s_}"].to_translation() - pose0[f"foot.{s_}"].to_translation())
                 tg[s_].z = max(tg[s_].z, K_ANKLE_REST[s_].z * 0.98)
-        if spec["lean"]:  # the whole trunk tips forward about the hips (pelvis included; after the thigh gain, which works relative to the source pelvis); the head keeps its gaze up
+        if spec["lean"] or spec.get("head_extra"):  # the whole trunk tips forward about the hips (pelvis included; after the thigh gain, which works relative to the source pelvis); the head keeps its gaze up; head_extra (deg, negative = up) turns the head about the neck base
             for b in ["hips"] + UPPER:
                 wr[b] = (lean_head if b == "head" else lean) @ wr[b]
         for s_, td_t in (("l", 0.0), ("r", tR)):
@@ -428,6 +430,8 @@ for name, spec in GAIT.items():
            "hips_scale": round(scale, 4)}
     if spec["lean"]:
         rec["extra_lean_deg"] = spec["lean"]
+    if spec.get("head_extra"):
+        rec["extra_head_pitch_deg"] = spec["head_extra"]
     if spec["arm_gain"] != 1.0:
         rec["arm_swing_gain"] = spec["arm_gain"]
     if spec.get("swing_gain", 1.0) != 1.0:

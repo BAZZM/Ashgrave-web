@@ -26,7 +26,9 @@ Spellcast_Shoot                      channels 123  input/output accessor bytes I
 Taunt                                channels 123  input/output accessor bytes IDENTICAL
 Throw                                channels 123  input/output accessor bytes IDENTICAL
 Walking_A                            channels 123  input/output accessor bytes IDENTICAL
-old BIN chunk (1215336 B) is a byte prefix of the new BIN chunk (1275196 B): True
+Jog_A                                channels 123  input/output accessor bytes IDENTICAL
+Sprint_A                             channels 123  input/output accessor bytes IDENTICAL
+old BIN chunk (1275196 B) is a byte prefix of the new BIN chunk (1300016 B): True
 node count 43 unchanged, skins/meshes/scenes unchanged: True
-animations: 28 before, 30 after; added ['Jog_A', 'Sprint_A']
+animations: 30 before, 31 after; added ['Sprint_B']
 RESULT: PASS

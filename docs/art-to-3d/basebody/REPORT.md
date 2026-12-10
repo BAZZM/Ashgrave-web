@@ -185,3 +185,15 @@ So the game should use these clips by speed:
 Played at about 1.6 m/s, Running_A will slide its feet.
 
 QC: `qc/Jog_A_side8.png` and `qc/Sprint_A_side8.png` (8 frames from the side). There are no knee flips, no elbow flips and no hands inside the body.
+
+## Added: Sprint_B, and re-measured gait numbers
+
+- **`Sprint_B`:** the same speed (6.8 m/s), cycle (0.533 s) and foot contacts as Sprint_A. Its stance feet match Sprint_A's to under a micrometre.
+  - It leans much less: a trunk pitch of 29.4° against Sprint_A's 49.0°, which is 60%. For comparison, Running_A is 23.1°.
+  - The head is level (0.2° against 28.1°), so it reads upright when he holds a greatsword.
+  - It is appended to the file, so there are now 31 clips. All 30 earlier clips are byte-identical (`qc/gait_merge_check.txt`).
+- **anims_slim.json:**
+  - Walking_A and Running_A now carry the planted-foot speeds measured on stance frames only: 1.32 and 6.92 m/s. The old all-frames medians are kept as `speed_all_frames_median_u_per_s`.
+  - Every loop has `touchdown_phase` {l, r}: Walking 0.969/0.469, Running 0.042/0.542, Jog 0.957/0.478, Sprint A/B 0.938/0.500.
+  - Sprint_A and Sprint_B have `trunk_pitch_deg_mean` and `head_pitch_deg_mean`.
+- **QC:** `qc/Sprint_A_vs_B_side8.png` (A in the top row, B below) and `qc/Sprint_B_side8.png`.
