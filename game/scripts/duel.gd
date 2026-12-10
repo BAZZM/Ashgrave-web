@@ -230,9 +230,9 @@ func _ready() -> void:
 			if FighterVisual.foe_is_rig(wild):
 				enemy = FighterVisual.rig_in_place(enemy, (def.look as Dictionary).merged({"rig": wild}))
 		foes = [{"node": enemy, "def": def, "enc": Run.encounter}]
-		if player is PlaceholderVisual:
+		if FighterVisual.is_placeholder(player):
 			player.configure(Run.look())
-		if enemy is PlaceholderVisual:
+		if FighterVisual.is_placeholder(enemy):
 			enemy.configure(def.look)
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--pack="):
