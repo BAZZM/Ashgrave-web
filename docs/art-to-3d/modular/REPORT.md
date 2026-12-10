@@ -86,6 +86,26 @@ Sprint_A vs Sprint_B: `../basebody/qc/Sprint_A_vs_B_side8.png`.
   hidden region, nothing shows in renders); the duelist's streamers hang stiffly on unsprung chains and can be grazed by
   the arm; its ember cracks read as patches. The poacher's cape lifts with the trailing leg in Sprint_A.
 
+### Part 5: guardian1 (cinder warden) and guardian5 (regent), tower bosses
+
+| outfit | pieces | tris | default build | from |
+|---|---|---|---|---|
+| guardian1 | iron lantern-cage head with chimney and embers, cape from both shoulders, white surcoat with belts, dark plate arms, gauntlets, greaves, sabatons, hip-wide tabard with brown cross | 6,834 | bulk 0.6, broad 0.6, thick_arms 0.4; **scale 1.2** | inputs5/boss_cinder_warden_apose.jpg |
+| guardian5 | skull face with black hair and spired crown, high collar and huge torn cloak, slate chest with black ribcage, bone pauldrons, bone arm and leg plates, black gloves, bone sabatons, slate front panel between torn tassets | 5,680 | lean 0.7, narrow_waist 0.3, broad 0.3; **scale 1.2** | inputs5/boss_regent_apose.jpg |
+
+- No new materials: both reuse existing names and colours.
+- Review: the warden's tabard first came as a narrow strip and its cape showed on one side only; one round fixed both.
+- QC: `qc/v4_guardian1_*`, `qc/v4_guardian5_*`.
+- Known issues: the warden's cross is smaller than the art's, its cage bottom ring sits as a wide flat bowl, and its
+  gauntlets are 1.8 mm inside at default; the regent's pauldron fins barely read. Both: 18-27 mm dips at lean,
+  heavy or narrow_waist 1 (hidden; same pattern as the heir shirt's), and the front panels cross a raised thigh
+  slightly in Sprint_A.
+
+### Batch 4 totals
+Ten new outfits plus heir, plate, bandit, thrall: 121 pieces in `manifest.json`, outfits listed under `outfits` with
+their default builds (and `scale` for brute 1.1, guardian2 1.15, guardian1 1.2, guardian5 1.2; the game applies it).
+Every outfit is under budget (foes < 6,000 tris, bosses < 8,000). Not yet tested in Godot.
+
 ### Known issues (part 1)
 - A raised thigh in Sprint_A still passes partly through the hem of pyre's tabard and wight's left-front coat panel.
 - Clearance at extreme sliders (rest pose, hidden regions, no poke-through in renders): pyre cuirass -33.6 mm (one

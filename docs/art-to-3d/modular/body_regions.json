@@ -4581,7 +4581,17 @@
     "face_upper",
     "face_lower"
    ],
+   "head_guardian1_cage": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_guardian2_wraps": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_guardian5_skull": [
     "head_top",
     "face_upper",
     "face_lower"
@@ -4635,7 +4645,13 @@
    "neck_brute_collar": [
     "neck"
    ],
+   "neck_guardian1_cape": [
+    "neck"
+   ],
    "neck_guardian2_hood": [
+    "neck"
+   ],
+   "neck_guardian5_cloak": [
     "neck"
    ],
    "neck_hexer_cape": [
@@ -4674,7 +4690,13 @@
    "torso_brute_slab": [
     "torso"
    ],
+   "torso_guardian1_surcoat": [
+    "torso"
+   ],
    "torso_guardian2_chest": [
+    "torso"
+   ],
+   "torso_guardian5_chest": [
     "torso"
    ],
    "torso_hexer_tunic": [
@@ -4715,7 +4737,15 @@
     "upper_arms",
     "forearms"
    ],
+   "arms_guardian1_plate": [
+    "upper_arms",
+    "forearms"
+   ],
    "arms_guardian2_wraps": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_guardian5_plate": [
     "upper_arms",
     "forearms"
    ],
@@ -4761,7 +4791,13 @@
    "hands_brute_gauntlets": [
     "hands"
    ],
+   "hands_guardian1_gauntlets": [
+    "hands"
+   ],
    "hands_guardian2_wraps": [
+    "hands"
+   ],
+   "hands_guardian5_gloves": [
     "hands"
    ],
    "hands_hexer_bare": [
@@ -4790,7 +4826,13 @@
    "legs_brute_pillars": [
     "legs"
    ],
+   "legs_guardian1_greaves": [
+    "legs"
+   ],
    "legs_guardian2_wraps": [
+    "legs"
+   ],
+   "legs_guardian5_greaves": [
     "legs"
    ],
    "legs_hexer_wraps": [
@@ -4828,7 +4870,13 @@
    "feet_brute_stone": [
     "feet"
    ],
+   "feet_guardian1_sabatons": [
+    "feet"
+   ],
    "feet_guardian2_wraps": [
+    "feet"
+   ],
+   "feet_guardian5_sabatons": [
     "feet"
    ],
    "feet_hexer_boots": [
@@ -4860,7 +4908,9 @@
    "skirt_heir_tabard": [],
    "skirt_bandit_tunic": [],
    "skirt_brute_tassets": [],
+   "skirt_guardian1_tabard": [],
    "skirt_guardian2_loin": [],
+   "skirt_guardian5_tassets": [],
    "skirt_hexer_robe": [],
    "skirt_keeper_tabard": [],
    "skirt_poacher_loin": [],
@@ -4872,11 +4922,13 @@
   "shoulder_l": {
    "shoulder_l_heir_pauldron": [],
    "shoulder_l_brute_boulder": [],
+   "shoulder_l_guardian5_pauldron": [],
    "shoulder_l_plate_pauldron": [],
    "shoulder_l_pyre_pauldron": []
   },
   "shoulder_r": {
    "shoulder_r_brute_boulder": [],
+   "shoulder_r_guardian5_pauldron": [],
    "shoulder_r_plate_pauldron": [],
    "shoulder_r_pyre_pauldron": []
   },

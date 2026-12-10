@@ -105,6 +105,22 @@
    "cloth_brute_b_l_2",
    "cloth_brute_b_c_1",
    "cloth_brute_b_c_2",
+   "cloth_guardian1_cape_1",
+   "cloth_guardian1_cape_2",
+   "cloth_guardian1_cape_3",
+   "cloth_guardian1_cape_4",
+   "cloth_guardian1_fc_1",
+   "cloth_guardian1_fc_2",
+   "cloth_guardian1_fc_3",
+   "cloth_guardian1_fl_1",
+   "cloth_guardian1_fl_2",
+   "cloth_guardian1_fl_3",
+   "cloth_guardian1_fr_1",
+   "cloth_guardian1_fr_2",
+   "cloth_guardian1_fr_3",
+   "cloth_guardian1_b_1",
+   "cloth_guardian1_b_2",
+   "cloth_guardian1_b_3",
    "cloth_guardian2_sw_1",
    "cloth_guardian2_sw_2",
    "cloth_guardian2_sw_3",
@@ -128,6 +144,28 @@
    "cloth_guardian2_sn_2",
    "cloth_guardian2_sn_3",
    "cloth_guardian2_sn_4",
+   "cloth_guardian5_cloak_1",
+   "cloth_guardian5_cloak_2",
+   "cloth_guardian5_cloak_3",
+   "cloth_guardian5_cloak_4",
+   "cloth_guardian5_fc_1",
+   "cloth_guardian5_fc_2",
+   "cloth_guardian5_fc_3",
+   "cloth_guardian5_fl_1",
+   "cloth_guardian5_fl_2",
+   "cloth_guardian5_fl_3",
+   "cloth_guardian5_fr_1",
+   "cloth_guardian5_fr_2",
+   "cloth_guardian5_fr_3",
+   "cloth_guardian5_l_1",
+   "cloth_guardian5_l_2",
+   "cloth_guardian5_l_3",
+   "cloth_guardian5_r_1",
+   "cloth_guardian5_r_2",
+   "cloth_guardian5_r_3",
+   "cloth_guardian5_b_1",
+   "cloth_guardian5_b_2",
+   "cloth_guardian5_b_3",
    "cloth_hexer_cape_1",
    "cloth_hexer_cape_2",
    "cloth_hexer_cape_3",
@@ -1681,6 +1719,345 @@
    "equip_key": "hair.cloak"
   },
   {
+   "file": "head_guardian1_cage.glb",
+   "slot": "head",
+   "layer": "armour",
+   "tris": 1920,
+   "verts": 1205,
+   "bytes": 433216,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember",
+    "iron_black",
+    "iron_pyre",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian1_cage",
+    "guardian1_core",
+    "guardian1_chimney"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.armour"
+  },
+  {
+   "file": "neck_guardian1_cape.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 536,
+   "verts": 332,
+   "bytes": 55308,
+   "bones_weighted": [
+    "chest",
+    "cloth_guardian1_cape_1",
+    "cloth_guardian1_cape_2",
+    "cloth_guardian1_cape_3",
+    "cloth_guardian1_cape_4",
+    "head",
+    "hips",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [
+    "cloth_guardian1_cape_1",
+    "cloth_guardian1_cape_2",
+    "cloth_guardian1_cape_3",
+    "cloth_guardian1_cape_4"
+   ],
+   "materials": [
+    "iron_pyre",
+    "robe_charcoal"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_guardian1_surcoat.glb",
+   "slot": "torso",
+   "layer": "armour",
+   "tris": 788,
+   "verts": 469,
+   "bytes": 80944,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_linen",
+    "iron_grey",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian1_buckle1",
+    "guardian1_buckle2"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.armour"
+  },
+  {
+   "file": "arms_guardian1_plate.glb",
+   "slot": "arms",
+   "layer": "armour",
+   "tris": 958,
+   "verts": 610,
+   "bytes": 91536,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_linen",
+    "iron_pyre"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian1_elbow.l",
+    "guardian1_elbow.r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.armour"
+  },
+  {
+   "file": "hands_guardian1_gauntlets.glb",
+   "slot": "hands",
+   "layer": "underclothes",
+   "tris": 480,
+   "verts": 363,
+   "bytes": 38448,
+   "bones_weighted": [
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_pyre"
+   ],
+   "hides_regions": [
+    "hands"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hands.underclothes"
+  },
+  {
+   "file": "legs_guardian1_greaves.glb",
+   "slot": "legs",
+   "layer": "armour",
+   "tris": 878,
+   "verts": 574,
+   "bytes": 69460,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_black",
+    "iron_pyre"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.armour"
+  },
+  {
+   "file": "feet_guardian1_sabatons.glb",
+   "slot": "feet",
+   "layer": "armour",
+   "tris": 416,
+   "verts": 254,
+   "bytes": 39380,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_grey",
+    "iron_pyre"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.armour"
+  },
+  {
+   "file": "skirt_guardian1_tabard.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 858,
+   "verts": 528,
+   "bytes": 68856,
+   "bones_weighted": [
+    "cloth_guardian1_b_1",
+    "cloth_guardian1_b_2",
+    "cloth_guardian1_b_3",
+    "cloth_guardian1_fc_1",
+    "cloth_guardian1_fc_2",
+    "cloth_guardian1_fc_3",
+    "cloth_guardian1_fl_1",
+    "cloth_guardian1_fl_2",
+    "cloth_guardian1_fl_3",
+    "cloth_guardian1_fr_1",
+    "cloth_guardian1_fr_2",
+    "cloth_guardian1_fr_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_guardian1_b_1",
+    "cloth_guardian1_b_2",
+    "cloth_guardian1_b_3",
+    "cloth_guardian1_fc_1",
+    "cloth_guardian1_fc_2",
+    "cloth_guardian1_fc_3",
+    "cloth_guardian1_fl_1",
+    "cloth_guardian1_fl_2",
+    "cloth_guardian1_fl_3",
+    "cloth_guardian1_fr_1",
+    "cloth_guardian1_fr_2",
+    "cloth_guardian1_fr_3"
+   ],
+   "materials": [
+    "cloth_linen",
+    "leather_brown"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
    "file": "head_guardian2_wraps.glb",
    "slot": "head",
    "layer": "underclothes",
@@ -2015,6 +2392,465 @@
    "materials": [
     "cloth_navy",
     "cloth_white"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
+   "file": "head_guardian5_skull.glb",
+   "slot": "head",
+   "layer": "armour",
+   "tris": 342,
+   "verts": 288,
+   "bytes": 68136,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "cloth_white",
+    "iron_black",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian5_socket1",
+    "guardian5_socket-1",
+    "guardian5_nose",
+    "guardian5_teeth",
+    "guardian5_tooth-2",
+    "guardian5_tooth-1",
+    "guardian5_tooth0",
+    "guardian5_tooth1",
+    "guardian5_tooth2",
+    "guardian5_crown_band",
+    "guardian5_spire0",
+    "guardian5_spire1",
+    "guardian5_spire2",
+    "guardian5_spire3",
+    "guardian5_spire4",
+    "guardian5_spire5",
+    "guardian5_spire6",
+    "guardian5_spire7",
+    "guardian5_spire8",
+    "guardian5_spire9",
+    "guardian5_spire10",
+    "guardian5_spire11",
+    "guardian5_spire12",
+    "guardian5_spire13",
+    "guardian5_spire14",
+    "guardian5_spire15",
+    "guardian5_flame0",
+    "guardian5_flame1",
+    "guardian5_flame2",
+    "guardian5_flame3"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.armour"
+  },
+  {
+   "file": "neck_guardian5_cloak.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 554,
+   "verts": 338,
+   "bytes": 52440,
+   "bones_weighted": [
+    "chest",
+    "cloth_guardian5_cloak_1",
+    "cloth_guardian5_cloak_2",
+    "cloth_guardian5_cloak_3",
+    "cloth_guardian5_cloak_4",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [
+    "cloth_guardian5_cloak_1",
+    "cloth_guardian5_cloak_2",
+    "cloth_guardian5_cloak_3",
+    "cloth_guardian5_cloak_4"
+   ],
+   "materials": [
+    "cloth_navy",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_guardian5_chest.glb",
+   "slot": "torso",
+   "layer": "armour",
+   "tris": 1012,
+   "verts": 655,
+   "bytes": 130824,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "cloth_slate",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian5_bead0",
+    "guardian5_bead1",
+    "guardian5_bead2",
+    "guardian5_belt_plate",
+    "guardian5_belt_disc"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.armour"
+  },
+  {
+   "file": "shoulder_l_guardian5_pauldron.glb",
+   "slot": "shoulder_l",
+   "layer": "armour",
+   "tris": 132,
+   "verts": 107,
+   "bytes": 33556,
+   "bones_weighted": [
+    "chest",
+    "upperarm.l"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian5_pauldron_l",
+    "guardian5_lame0_l",
+    "guardian5_lame1_l",
+    "guardian5_fin_l"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "shoulder_l.armour"
+  },
+  {
+   "file": "shoulder_r_guardian5_pauldron.glb",
+   "slot": "shoulder_r",
+   "layer": "armour",
+   "tris": 132,
+   "verts": 107,
+   "bytes": 33552,
+   "bones_weighted": [
+    "chest",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian5_pauldron_r",
+    "guardian5_lame0_r",
+    "guardian5_lame1_r",
+    "guardian5_fin_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "shoulder_r.armour"
+  },
+  {
+   "file": "arms_guardian5_plate.glb",
+   "slot": "arms",
+   "layer": "armour",
+   "tris": 830,
+   "verts": 482,
+   "bytes": 83852,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "guardian5_joint.l",
+    "guardian5_joint.r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.armour"
+  },
+  {
+   "file": "hands_guardian5_gloves.glb",
+   "slot": "hands",
+   "layer": "underclothes",
+   "tris": 420,
+   "verts": 334,
+   "bytes": 36572,
+   "bones_weighted": [
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_black"
+   ],
+   "hides_regions": [
+    "hands"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hands.underclothes"
+  },
+  {
+   "file": "legs_guardian5_greaves.glb",
+   "slot": "legs",
+   "layer": "armour",
+   "tris": 712,
+   "verts": 408,
+   "bytes": 60640,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.armour"
+  },
+  {
+   "file": "feet_guardian5_sabatons.glb",
+   "slot": "feet",
+   "layer": "armour",
+   "tris": 456,
+   "verts": 294,
+   "bytes": 42660,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.armour"
+  },
+  {
+   "file": "skirt_guardian5_tassets.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 1090,
+   "verts": 687,
+   "bytes": 80060,
+   "bones_weighted": [
+    "cloth_guardian5_b_1",
+    "cloth_guardian5_b_2",
+    "cloth_guardian5_b_3",
+    "cloth_guardian5_fc_1",
+    "cloth_guardian5_fc_2",
+    "cloth_guardian5_fc_3",
+    "cloth_guardian5_fl_1",
+    "cloth_guardian5_fl_2",
+    "cloth_guardian5_fl_3",
+    "cloth_guardian5_fr_1",
+    "cloth_guardian5_fr_2",
+    "cloth_guardian5_fr_3",
+    "cloth_guardian5_l_1",
+    "cloth_guardian5_l_2",
+    "cloth_guardian5_l_3",
+    "cloth_guardian5_r_1",
+    "cloth_guardian5_r_2",
+    "cloth_guardian5_r_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_guardian5_b_1",
+    "cloth_guardian5_b_2",
+    "cloth_guardian5_b_3",
+    "cloth_guardian5_fc_1",
+    "cloth_guardian5_fc_2",
+    "cloth_guardian5_fc_3",
+    "cloth_guardian5_fl_1",
+    "cloth_guardian5_fl_2",
+    "cloth_guardian5_fl_3",
+    "cloth_guardian5_fr_1",
+    "cloth_guardian5_fr_2",
+    "cloth_guardian5_fr_3",
+    "cloth_guardian5_l_1",
+    "cloth_guardian5_l_2",
+    "cloth_guardian5_l_3",
+    "cloth_guardian5_r_1",
+    "cloth_guardian5_r_2",
+    "cloth_guardian5_r_3"
+   ],
+   "materials": [
+    "cloth_slate",
+    "robe_charcoal"
    ],
    "hides_regions": [],
    "shape_keys": [
@@ -3934,7 +4770,7 @@
    "layer": "cloak",
    "tris": 1358,
    "verts": 837,
-   "bytes": 93424,
+   "bytes": 93436,
    "bones_weighted": [
     "cloth_seer_b_1",
     "cloth_seer_b_2",
@@ -4436,7 +5272,7 @@
    "layer": "underclothes",
    "tris": 400,
    "verts": 329,
-   "bytes": 83644,
+   "bytes": 83636,
    "bones_weighted": [
     "chest",
     "head",
@@ -4523,7 +5359,7 @@
    "layer": "underclothes",
    "tris": 1265,
    "verts": 771,
-   "bytes": 149180,
+   "bytes": 149188,
    "bones_weighted": [
     "chest",
     "head",
@@ -4847,6 +5683,24 @@
    ],
    "default_build": {}
   },
+  "guardian1": {
+   "pieces": [
+    "head_guardian1_cage",
+    "neck_guardian1_cape",
+    "torso_guardian1_surcoat",
+    "arms_guardian1_plate",
+    "hands_guardian1_gauntlets",
+    "legs_guardian1_greaves",
+    "feet_guardian1_sabatons",
+    "skirt_guardian1_tabard"
+   ],
+   "default_build": {
+    "bulk": 0.6,
+    "broad": 0.6,
+    "thick_arms": 0.4
+   },
+   "scale": 1.2
+  },
   "guardian2": {
    "pieces": [
     "head_guardian2_wraps",
@@ -4863,6 +5717,26 @@
     "narrow_waist": 0.3
    },
    "scale": 1.15
+  },
+  "guardian5": {
+   "pieces": [
+    "head_guardian5_skull",
+    "neck_guardian5_cloak",
+    "torso_guardian5_chest",
+    "shoulder_l_guardian5_pauldron",
+    "shoulder_r_guardian5_pauldron",
+    "arms_guardian5_plate",
+    "hands_guardian5_gloves",
+    "legs_guardian5_greaves",
+    "feet_guardian5_sabatons",
+    "skirt_guardian5_tassets"
+   ],
+   "default_build": {
+    "lean": 0.7,
+    "narrow_waist": 0.3,
+    "broad": 0.3
+   },
+   "scale": 1.2
   },
   "hexer": {
    "pieces": [
@@ -5128,6 +6002,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 6.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 16.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": -0.7,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": -9.5,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": -0.4,
+     "verts_inside": 1,
+     "verts_under_2mm": 10
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": -4.3,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -8.8,
      "verts_inside": 1,
@@ -5162,6 +6071,41 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 1
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 13.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": -11.7,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": -13.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": 1.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": -1.5,
+     "verts_inside": 3,
+     "verts_under_2mm": 4
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": -5.2,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
     },
     "head_hexer_hood": {
      "min_clearance_mm": 4.1,
@@ -5570,6 +6514,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 20.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 12.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": -26.7,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": -21.4,
+     "verts_inside": 8,
+     "verts_under_2mm": 8
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": 0.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 10
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": -20.3,
+     "verts_inside": 10,
+     "verts_under_2mm": 10
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": 2.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -2.1,
      "verts_inside": 1,
@@ -5602,6 +6581,41 @@
     },
     "feet_guardian2_wraps": {
      "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": -26.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": -24.0,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": -18.4,
+     "verts_inside": 9,
+     "verts_under_2mm": 9
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": 1.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": -19.3,
+     "verts_inside": 13,
+     "verts_under_2mm": 13
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": 0.9,
      "verts_inside": 0,
      "verts_under_2mm": 2
     },
@@ -6012,6 +7026,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 14.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 11.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": 8.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": -2.5,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": 0.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 10
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": 7.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": 2.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -3.8,
      "verts_inside": 1,
@@ -6046,6 +7095,41 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 1
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 14.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": 0.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": -5.0,
+     "verts_inside": 5,
+     "verts_under_2mm": 6
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": -0.3,
+     "verts_inside": 1,
+     "verts_under_2mm": 5
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": 12.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
     },
     "head_hexer_hood": {
      "min_clearance_mm": 4.0,
@@ -6454,6 +7538,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 9.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 11.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": 14.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": 2.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": -1.8,
+     "verts_inside": 2,
+     "verts_under_2mm": 13
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": 7.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": 2.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -4.7,
      "verts_inside": 1,
@@ -6488,6 +7607,41 @@
      "min_clearance_mm": 3.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 13.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": 10.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": 2.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": -0.8,
+     "verts_inside": 1,
+     "verts_under_2mm": 6
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": 12.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": 2.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
     },
     "head_hexer_hood": {
      "min_clearance_mm": 3.2,
@@ -6896,6 +8050,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 8.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 12.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": 20.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": -1.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 11
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": -25.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": -0.7,
+     "verts_inside": 1,
+     "verts_under_2mm": 2
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -8.0,
      "verts_inside": 1,
@@ -6930,6 +8119,41 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 1
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 6
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 14.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": 13.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": 1.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 4
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": 12.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": -0.6,
+     "verts_inside": 1,
+     "verts_under_2mm": 3
     },
     "head_hexer_hood": {
      "min_clearance_mm": 4.8,
@@ -7338,6 +8562,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 13.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 11.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": 20.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": -0.6,
+     "verts_inside": 2,
+     "verts_under_2mm": 11
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": -21.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": 2.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -4.1,
      "verts_inside": 1,
@@ -7372,6 +8631,41 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 1
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 14.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": 16.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": -0.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 6
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": -20.0,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
     },
     "head_hexer_hood": {
      "min_clearance_mm": 4.0,
@@ -7780,6 +9074,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 10.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 12.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": -1.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 11
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": 7.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": 2.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -7.9,
      "verts_inside": 1,
@@ -7812,6 +9141,41 @@
     },
     "feet_guardian2_wraps": {
      "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 13.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": -2.7,
+     "verts_inside": 1,
+     "verts_under_2mm": 3
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": -5.1,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": 0.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 4
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": 12.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": 0.9,
      "verts_inside": 0,
      "verts_under_2mm": 2
     },
@@ -8222,6 +9586,41 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_guardian1_cage": {
+     "min_clearance_mm": 13.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_guardian1_cape": {
+     "min_clearance_mm": 11.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian1_surcoat": {
+     "min_clearance_mm": 17.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian1_plate": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian1_gauntlets": {
+     "min_clearance_mm": -1.8,
+     "verts_inside": 1,
+     "verts_under_2mm": 9
+    },
+    "legs_guardian1_greaves": {
+     "min_clearance_mm": 7.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian1_sabatons": {
+     "min_clearance_mm": 5.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_guardian2_wraps": {
      "min_clearance_mm": -4.1,
      "verts_inside": 1,
@@ -8256,6 +9655,41 @@
      "min_clearance_mm": 3.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
+    },
+    "head_guardian5_skull": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "neck_guardian5_cloak": {
+     "min_clearance_mm": 14.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_guardian5_chest": {
+     "min_clearance_mm": 17.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_guardian5_plate": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_guardian5_gloves": {
+     "min_clearance_mm": 1.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "legs_guardian5_greaves": {
+     "min_clearance_mm": 14.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_guardian5_sabatons": {
+     "min_clearance_mm": 2.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
     },
     "head_hexer_hood": {
      "min_clearance_mm": 4.0,
