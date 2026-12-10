@@ -51,7 +51,8 @@ palette, light and line. The shading itself is made in the material library:
   anything transparent, unshaded or glowing, a mesh over 60 m across (a whole floor), and a mesh under 1 m (a cup, a
   pebble: the two tones carry it and the line would cost a draw for a few pixels).
 
-**The screen-space line was tried first and does not work here.** A full-screen card reading the depth buffer
+**The screen-space line was tried first and did not work at a 3D scale below 1** (it is now drawn as well, at Full
+and at a scale of 1 only: section 9). A full-screen card reading the depth buffer
 (`hint_depth_texture`, a depth-edge test on the inverse view depth) is the cheap way to ink everything in one draw. In
 the Compatibility renderer on WebGL2 (headless Chromium) the engine cannot make the buffer it copies depth into: every
 frame logs `Could not create 3D back buffers, status: 36054` (`render_scene_buffers_gles3.cpp`) and
@@ -160,10 +161,10 @@ grain and relief. Grain fights the flat style, and dropping it gives back video 
 
 ## 5. Safe quality
 
-Safe keeps the palette, the two tones, the rim, the sky, the column and the ash (fewer flecks). It has no shadows (as
+Safe keeps the palette, the two tones, the rim, the drawn sky (not the painted one), the column and the ash (fewer flecks). It has no shadows (as
 always at Safe), so the second tone comes only from the terminator; the key is raised so the lit tone matches Full.
-**Only the figures are inked at Safe** (the props' overlay costs a draw per mesh). Nothing at either level adds a
-texture, a viewport or a screen read.
+**Only the figures are inked at Safe** (the props' overlay costs a draw per mesh). Nothing at Safe adds a
+texture, a viewport or a screen read; Full adds one sky texture and, at a 3D scale of 1, a screen read (section 9).
 
 ## 6. What it costs
 
@@ -252,3 +253,45 @@ node tools/look_shots.js --jobs=OUT.json --out=DIR --conc=2
 
 `tools/cinderlight_shots.py jobs OUT.json --look=cel` makes the golden list in this look; `--golden=cl-ashlands` is the
 Ashlands view. `AG_LOOK=cel node tools/check.js budget` measures it.
+
+## 9. Painted skies and the ink pass (Full only)
+
+Ported from PR 15 on 10 Dec 2026. Both are the land's only (`Look.env`); the tower and the arena are as before.
+
+**Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip cut from a place painting is wrapped round the
+horizon: `art/sky_meadow.webp` (1024x304, every region but one) and `art/sky_ashlands.webp` (1024x394, the Ashlands),
+at the site root outside the pack, fetched the first time a region that uses one is seen (42 KB for both). Four copies
+go round, each the mirror of the next so they meet without a seam; the mirror lines lie on the diagonals (north-east
+and so on), not along the road. Above the strip the sky is one flat colour (`top`). One painting is held as a texture
+at a time (1.2 MB of video memory for the meadow strip, 1.6 MB for the Ashlands'), and it is let go on leaving the
+land. Until a file arrives, and if it never does, the drawn sky shows.
+
+**The ink pass** (`Mats.POST_CEL`, `Look._post`): one quad over the frame, a child of the land's camera, drawn after
+everything else in 3D (so under the HUD). It adds
+- an ink line 1.5 px wide where the depth jumps, on the nearer side: hill crests and ground bumps, rocks and props
+  under 1 m, which the hull does not ink. It tests the second difference of 1 / distance, which is zero across anything
+  flat, so the ground seen along itself draws no line; a thing only a few pixels wide is left its colour. On a hulled
+  mesh the line falls on the hull's own ink and does not double it. Fades out from 120 m to 260 m;
+- thin diagonal hatching (one line in eight pixels, 40% ink) on grey darker than about 15% luminance. It goes by the
+  colour on screen, so it marks dark things (a cloak, the Greywood's crowns), not cast shadows on pale ground;
+- falling ash specks in screen space, over the sky too.
+
+The pass reads the frame and its depth back. On the web the engine can only do that at a 3D scale of 1 (below it the
+back buffers fail, section 2), so `Quality.apply` takes a Full scale of 0.85 or more up to 1, and below that the quad
+is `Mats.POST_SNOW`: the specks alone. The scale is 640 / the window's shorter side in device pixels, so **the lines
+and hatching are drawn only in a window up to 752 px on its shorter side**; a 1080p window (scale 0.59) gets the
+painted sky and the specks. Changing that means drawing 3D at full size on large screens, which has not been measured
+on a real GPU.
+
+**Safe gets neither**: no quad, no fetch, no texture; its sky is the drawn one. (Measured once with the painting let
+through at Safe: +1.2 MB video on the land, +1.5 MB in the Ashlands, malloc and draw calls unchanged, all stops still
+under their limits. It is held back because the phone tier is the one closest to its memory ceiling.)
+
+**Cost at Full** (budget stops, 817x645): +1 draw call and +1 material on the land, +1.3 MB video on the land (+1.4 MB
+in the Ashlands), malloc within 0.2 MB of before; the title shows the land, so it has the quad too (+1 draw, +0.1 MB);
+the tower and the arena hold nothing of it.
+
+**Rough edges.** The mirror shows as a symmetric shape when the camera faces a diagonal, most of all in the Ashlands,
+whose painting has buildings in it. The paintings' own ground (the Ashlands' hills and ruins) stands above the game's
+horizon and does not move with the walk. The line is not anti-aliased and has not been judged in motion on a real GPU.
+The specks ride the screen, not the world: they do not swing when the camera turns.
