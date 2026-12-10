@@ -265,6 +265,15 @@ static func _tint_a(c: Color, kind: String, hero: bool, biome := "") -> Color:
 	return _hsv(c, 0.25, 0.62)
 
 
+## BOOOKINESS in the cel look: a region's colour taken `dk` toward `dark` at level 0 and `lk` toward `light` at level 3
+## (Land.heal); Ballusbag and anything outside the regions keep their own.
+static func _booky(c: Color, b: String, dark: Color, dk: float, light: Color, lk: float) -> Color:
+	if not Land.HEAL.has(b):
+		return c
+	var h := Land.heal(b)
+	return c.lerp(dark, dk * (1.0 - h)).lerp(light, lk * h)
+
+
 ## The ink-and-cel look: the region's greys (CEL); props keep only their luminance, a strong red its blood, a light its ember.
 static func _tint_cel(c: Color, kind: String, hero: bool, biome := "") -> Color:
 	var pal: Dictionary = CEL.get(biome, {})
@@ -275,12 +284,12 @@ static func _tint_cel(c: Color, kind: String, hero: bool, biome := "") -> Color:
 			if pal.is_empty():
 				return Mats.cel_grey(clampf(c.get_luminance() * 1.6, 0.0, 0.88))
 			# Roads and shores keep how much lighter or darker they are than the region's own ground.
-			var base: Color = Land.BIOMES[biome].ground
-			var g: Color = pal.ground
+			var base: Color = Land.healed(biome, Land.BIOMES[biome].ground)
+			var g: Color = _booky(pal.ground, biome, Color("#4A3D38"), 0.72, Mats.CEL_BONE, 0.4)
 			var k := clampf(c.get_luminance() / maxf(base.get_luminance(), 0.01), 0.7, 1.3)
 			return Mats.cel_grey(clampf(g.get_luminance() * k, 0.0, 0.88)) if absf(k - 1.0) > 0.04 else g
 		"leaf":
-			return pal.get("shade", Color("#2A2624"))
+			return _booky(pal.get("shade", Color("#2A2624")), biome, Mats.CEL_INK, 0.5, Color("#6A6560"), 0.5)
 		"bark":
 			return Color("#3A3633") if biome != "ashlands" and biome != "forest" else Mats.CEL_INK
 		"stone":
@@ -470,22 +479,26 @@ static func env(sky: Node) -> void:
 ## The cel look's sky, air and light on the land: one key light from the upper left of the frame (it turns with the
 ## camera, so it is the same light in every shot), a flat shadow light, the region's ash in the air.
 static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: Vector3, near: float) -> Dictionary:
-	var pal: Dictionary = CEL[ow._biome if CEL.has(ow._biome) else "village"]
+	var b: String = ow._biome if CEL.has(ow._biome) else "village"
+	var pal: Dictionary = CEL[b]
 	var kk := 1.0 if _a_first else 0.04
 	_a_first = false
-	_a_fog = _a_fog.lerp(pal.fog, kk)
-	_a_sky = _a_sky.lerp(pal.top, kk)
-	_a_lift = lerpf(_a_lift, float(pal.glow), kk)
+	# BOOOKINESS: a booky region's air is dark and ember-red with a burning sky; a calm one's light and clear.
+	var h := Land.heal(b) if Land.HEAL.has(b) else 0.5
+	_a_fog = _a_fog.lerp(_booky(pal.fog, b, Color("#5A2219"), 0.6, Color("#DAD3C6"), 0.5), kk)
+	_a_sky = _a_sky.lerp(_booky(pal.top, b, Color("#1A0C0A"), 0.7, Color("#9A948C"), 0.45), kk)
+	_a_lift = lerpf(_a_lift, float(pal.glow) * (1.5 - h), kk)
 	sun.light_color = Color.WHITE
 	_key_at(sun, ow.get_viewport().get_camera_3d())
 	e.ambient_light_color = Color.WHITE
 	e.ambient_light_energy = CEL_AMB
 	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	e.fog_light_color = _a_fog
-	e.fog_density = 0.0042
+	e.fog_density = lerpf(0.008, 0.0025, h) if Land.HEAL.has(b) else 0.0042
 	e.fog_sky_affect = 0.0
 	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_EMBER, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
-		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud": pal.cloud, "cloud_amount": 0.85}
+		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud_amount": 0.85,
+		"cloud": _booky(pal.cloud, b, Color("#4A0E0C"), 0.6, Mats.CEL_ASH, 0.6)}
 
 
 ## The cel look's painted skies (docs/ART_BIBLE_CEL.md, section 9): which place painting is wrapped round the horizon
