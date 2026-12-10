@@ -43,9 +43,15 @@ static var _fake_levels := {}
 ## 2.5); when the asset makes 1.0 the full shape, set this to 1.0.
 const BUILD_GAIN := 1.0
 const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
-const MOD := {"hero": "mod_body", "bandit": "mod_body", "thrall": "mod_body"}
-## The manifest's `outfits` (name -> pieces, default_build), once read. A foe wears the outfit named for its rig kind.
+## Every rig kind asks for the modular body; the figure itself then reads the manifest and, for a kind that is not the
+## hero and has no outfit there, takes itself away and leaves the KayKit figure as it was (_decide).
+const MOD_BODY := "mod_body"
+## The manifest's `outfits` (name -> pieces, default_build, scale), once read. A foe wears the outfit named for its rig
+## kind, so a new outfit in the manifest needs no change here. `_man_pieces`: piece -> its manifest row (slot,
+## hides_regions, hides_slots).
 static var _man_outfits := {}
+static var _man_pieces := {}
+static var _man_read := false
 const OUTFITS := {
 	"heir": ["head_heir_hood", "neck_heir_scarf", "torso_heir_shirt", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
 	"plate": ["head_helm_test", "neck_heir_scarf", "torso_plate_test", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
@@ -98,6 +104,15 @@ var _dbg := 0
 var _fit := 1.0  # model skeleton units -> KayKit skeleton units
 var _mrest := Vector3.ZERO
 var _krest := Vector3.ZERO
+var _hero := false
+## The outfit's `scale` (manifest; 1 without) times `--mjscale=`: the whole figure and what it holds, about its feet.
+var _scale := 1.0
+## Phone-light (Run.quality_level() is "safe"): no spring bones (cloth follows its parent bones), and no ink hull on a
+## modular figure that is not the hero.
+var _light := false
+## Modular: the outfit is on and the KayKit figure has been taken over (_worn).
+var _taken := false
+var _lib_in := false
 
 
 ## The model to wear for this rig kind, or "" (flag off, or no model for it).
@@ -126,8 +141,10 @@ static func wanted(rig_kind: String) -> String:
 				var two := kv.split(":")
 				if two.size() == 2:
 					_build[two[0]] = two[1].to_float()
+	if _mod:
+		return MOD_BODY
 	if _slim:
-		return (MOD if _mod else (DRESSED if _dressed else SLIM)).get(rig_kind, "")
+		return (DRESSED if _dressed else SLIM).get(rig_kind, "")
 	if _flag == 1 and not FIGURES.has(rig_kind):
 		print("MJ figure: none for rig kind %s" % rig_kind)
 	return FIGURES.get(rig_kind, "") if _flag == 1 else ""
@@ -148,9 +165,64 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	_kk = kk
 	_id = id
 	name = "MJ_" + id
+	if _mod:
+		# Nothing of the KayKit figure is touched until the manifest says this kind has an outfit and the outfit is on.
+		visible = false
+		_get("mod_manifest.json", _decide)
+		return
 	_get(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
 		_get(_lib_file(), _anims_ready)
+
+
+## Modular figure, the manifest in: the hero always goes modular; any other kind only when the manifest has an outfit
+## named for it. Without one this node goes and the RigVisual forgets it: its KayKit figure, gear, clips and gaits were
+## never changed.
+func _decide() -> void:
+	if not is_instance_valid(_rv) or not is_instance_valid(_kk):
+		return
+	_read_manifest()
+	var kind := str(_rv.get(&"_rig_kind"))
+	_hero = kind == "hero"
+	if not _hero and not (_man_outfits.get(kind) is Dictionary):
+		print("MJ modular: no outfit for rig kind %s; its KayKit figure stays" % kind)
+		if _rv.get(&"_mj") == self:
+			_rv.set(&"_mj", null)
+		queue_free()
+		return
+	var o: Variant = _man_outfits.get(_outfit_name())
+	_scale = clampf(float(o.get("scale", 1.0)), 0.2, 5.0) if o is Dictionary else 1.0
+	var more := _arg("mjscale")
+	if more.is_valid_float() and more.to_float() > 0.0:
+		_scale *= more.to_float()
+	_light = Run.quality_level() == "safe"
+	_get(_id + ".glb", _ready_bytes)
+	if "--mjkaykit" not in OS.get_cmdline_user_args():
+		_get(_lib_file(), _anims_ready)
+
+
+static func _read_manifest() -> void:
+	if _man_read:
+		return
+	var b: PackedByteArray = _bytes.get("mod_manifest.json", PackedByteArray())
+	var man: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
+	if not (man is Dictionary):
+		push_warning("MJ modular: no manifest; only the hero goes modular, in the built-in outfit")
+		_man_read = true
+		return
+	for pc in (man as Dictionary).get("pieces", []):
+		if pc is Dictionary:
+			_man_pieces[str(pc.get("file", "")).trim_suffix(".glb")] = pc
+	if (man as Dictionary).get("outfits") is Dictionary:
+		_man_outfits = man.outfits
+	_man_read = true
+
+
+## The manifest outfit this figure answers to: `?outfit=` when given, else the one named for its rig kind (the hero
+## without `?outfit=` has none: it wears the wear table).
+func _outfit_name() -> String:
+	var kind := str(_rv.get(&"_rig_kind"))
+	return _outfit if _outfit_forced else ("" if kind == "hero" else kind)
 
 
 ## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
@@ -164,6 +236,15 @@ func _anims_ready() -> void:
 		_lib_mj = _read_lib()
 		if _lib_mj != null:
 			print("MJ clips: %d from %s" % [_lib_mj.get_animation_list().size(), _lib_file()])
+	_lib_in = true
+	_apply_lib()
+
+
+## The library goes on this figure's player; a modular figure waits until it has taken over (its KayKit body, still
+## showing while the pieces load, keeps KayKit's clips and gaits).
+func _apply_lib() -> void:
+	if not _lib_in or (_mod and not _taken) or not is_instance_valid(_rv):
+		return
 	var ap: AnimationPlayer = _rv.get(&"_ap")
 	if _lib_mj == null or ap == null:
 		return
@@ -243,39 +324,46 @@ static func _read_lib() -> AnimationLibrary:
 
 
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
-func _get(file: String, done: Callable) -> void:
+## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
+## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
+static func _get(file: String, done: Callable) -> void:
 	if _bytes.has(file):
-		done.call_deferred()
+		_later.bind(done).call_deferred()
 		return
 	if not OS.has_feature("web"):
 		var f := FileAccess.open("res://../" + DIR + file, FileAccess.READ)
 		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
-		done.call_deferred()
+		_later.bind(done).call_deferred()
 		return
-	# Figures are rebuilt (a duel's configure), so the request lives on the tree's root, not on this node, and the callbacks
-	# of figures freed meanwhile are skipped.
 	if _waiting.has(file):
 		(_waiting[file] as Array).append(done)
 		return
 	_waiting[file] = [done]
 	var http := HTTPRequest.new()
-	get_tree().root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
+	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
 	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 		_bytes[file] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
 		http.queue_free()
-		for cb in _waiting.get(file, []):
-			if (cb as Callable).is_valid():
-				(cb as Callable).call()
-		_waiting.erase(file))
+		_arrived(file))
 	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
 	(func() -> void:
 		if http.request(url) != OK:
 			http.queue_free()
 			_bytes[file] = PackedByteArray()
-			for cb in _waiting.get(file, []):
-				if (cb as Callable).is_valid():
-					(cb as Callable).call()
-			_waiting.erase(file)).call_deferred()
+			_arrived(file)).call_deferred()
+
+
+static func _arrived(file: String) -> void:
+	var cbs: Array = _waiting.get(file, [])
+	_waiting.erase(file)
+	for cb in cbs:
+		_later(cb)
+
+
+## A figure freed meanwhile is skipped.
+static func _later(done: Callable) -> void:
+	if done.is_valid():
+		done.call()
 
 
 ## A glTF from the cache as a scene, or null.
@@ -291,10 +379,10 @@ static func _scene(file: String) -> Node3D:
 
 
 ## The cel material for one of these models' meshes (their texture read through the mjcel shader, ink contour).
-static func _cel(m: MeshInstance3D) -> void:
+static func _cel(m: MeshInstance3D, hull := true) -> void:
 	if "--mjsharp" not in OS.get_cmdline_user_args():
 		_smooth(m)
-	_cel_mats(m)
+	_cel_mats(m, hull)
 
 
 ## `col` as the cel shader should read it (TONE): mid and dark colours pulled down, near-white kept.
@@ -308,7 +396,7 @@ static func _toned(col: Color) -> Color:
 	return Color(col.r * k, col.g * k, col.b * k, col.a)
 
 
-static func _cel_mats(m: MeshInstance3D) -> void:
+static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
 		var src := m.get_active_material(si) as BaseMaterial3D
@@ -324,7 +412,7 @@ static func _cel_mats(m: MeshInstance3D) -> void:
 			img.fill(col)
 			tex = ImageTexture.create_from_image(img)
 		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
-		if Mats.cel():
+		if Mats.cel() and hull:
 			mat.next_pass = Looks.hull(0.0)
 		if n <= 1:
 			m.material_override = mat
@@ -372,15 +460,16 @@ func _ready_bytes() -> void:
 	# Scaled so the model stands as tall as the KayKit figure it replaces (KayKit's big head and short legs put its hips
 	# far lower, so the hips alone would make the model too small).
 	var mh := _height(scene, rel.affine_inverse())
-	_fit = HEIGHT / mh if mh > 0.01 else 1.0 / _ratio
+	_fit = (HEIGHT / mh if mh > 0.01 else 1.0 / _ratio) * _scale
 	_give_gaits()
 	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
-		_cel(mi)
-	_take_over()
+		_cel(mi, _hull())
 	if _mod:
-		_get("mod_manifest.json", _wear_table)
+		# Hidden, the KayKit figure still whole, until the pieces are on (_worn).
+		_get("mod_wear.json", _wear)
 	else:
+		_take_over()
 		_springs()
 	sync()
 	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
@@ -445,11 +534,12 @@ func _take_over() -> void:
 			var att := c as BoneAttachment3D
 			var holder := Node3D.new()
 			holder.name = "Scale"
-			holder.scale = Vector3.ONE * _gear_k(att) / _fit
+			holder.scale = Vector3.ONE * _gear_k(att) * _scale / _fit
 			for k in att.get_children():
 				moved.append(k)
-				# The art's figures carry no shield: the off hand's shield is left hidden.
-				if (not _slim or _dressed) and att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
+				# The art's figures carry no shield: the off hand's shield is left hidden. A foe on the modular body keeps
+				# what its off hand holds (a bandit's shield, a thrall's claw): its gear is what tells it apart.
+				if (not _slim or _dressed) and not (_mod and not _hero) and att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
 					(k as GeometryInstance3D).visible = false
 				att.remove_child(k)
 				holder.add_child(k)
@@ -660,7 +750,7 @@ static func _smooth(m: MeshInstance3D) -> void:
 ## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
 const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf"]
 func _springs() -> void:
-	if "--mjnospring" in OS.get_cmdline_user_args():
+	if _light or "--mjnospring" in OS.get_cmdline_user_args():
 		return
 	var sim := SpringBoneSimulator3D.new()
 	var n := 0
@@ -727,29 +817,40 @@ func _seat(holder: Node3D) -> void:
 var _mod_left := 0
 var _mod_hide := {}
 var _mod_meshes: Array = []
-func _wear_table() -> void:
-	if is_instance_valid(_msk):
-		_get("mod_wear.json", _wear)
+func _hull() -> bool:
+	return _hero or not _light
 
 
 func _wear() -> void:
 	if not is_instance_valid(_msk):
 		return
-	var man: Variant = JSON.parse_string((_bytes.get("mod_manifest.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
-	var hides := {}
-	if man is Dictionary:
-		for pc in (man as Dictionary).get("pieces", []):
-			hides[str(pc.get("file", "")).trim_suffix(".glb")] = pc.get("hides_regions", [])
-		if (man as Dictionary).get("outfits") is Dictionary:
-			_man_outfits = man.outfits
-	var pieces := _outfit_pieces()
+	var pieces := _hide_slots(_outfit_pieces())
 	_mod_left = pieces.size()
 	for pc in pieces:
-		for r in hides.get(pc, []):
+		for r in (_man_pieces.get(pc, {}) as Dictionary).get("hides_regions", []):
 			_mod_hide["hide_" + str(r)] = true
 		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
 	if pieces.is_empty():
 		_worn()
+
+
+## A worn piece's `hides_slots` (manifest) takes the pieces of those slots off the list: hair under a hood or a helm, the
+## face under a hood that has its own.
+func _hide_slots(pieces: Array) -> Array:
+	var gone := {}
+	for pc in pieces:
+		var row: Dictionary = _man_pieces.get(pc, {})
+		for sl in _as_list(row.get("hides_slots", [])):
+			if str(sl) != str(row.get("slot", "")):
+				gone[str(sl)] = true
+	var out: Array = []
+	for pc in pieces:
+		if gone.has(str((_man_pieces.get(pc, {}) as Dictionary).get("slot", ""))):
+			if "--mjdebug" in OS.get_cmdline_user_args():
+				print("MJ modular %s: %s hidden by a worn piece" % [_id, pc])
+			continue
+		out.append(pc)
+	return out
 
 
 ## The pieces to wear. models/mod_wear.json (outside the pack, like the manifest) gives a default piece list for each
@@ -759,9 +860,8 @@ func _wear() -> void:
 var _wear_src := ""
 func _outfit_pieces() -> Array:
 	_wear_src = "outfit " + _outfit
-	var kind := str(_rv.get(&"_rig_kind"))
-	if _outfit_forced or kind != "hero":
-		var name_ := _outfit if _outfit_forced else kind
+	if _outfit_forced or not _hero:
+		var name_ := _outfit_name()
 		_wear_src = "outfit " + name_
 		if _man_outfits.get(name_) is Dictionary:
 			return _as_list(_man_outfits[name_].get("pieces", []))
@@ -892,7 +992,7 @@ func _piece(file: String) -> void:
 			mi.transform = Transform3D.IDENTITY
 			mi.skin = skin
 			mi.skeleton = mi.get_path_to(_msk)
-			_cel(mi)
+			_cel(mi, _hull())
 			_mod_meshes.append(mi)
 		scene.free()
 	_mod_left -= 1
@@ -928,7 +1028,7 @@ func _worn() -> void:
 			for si in src.get_surface_count():
 				mi.set_surface_override_material(si, null)
 			mi.mesh = out
-			_cel_mats(mi)
+			_cel_mats(mi, _hull())
 		_mod_meshes.append(mi)
 	if "--mjnomerge" not in OS.get_cmdline_user_args():
 		_merge()
@@ -940,6 +1040,14 @@ func _worn() -> void:
 			if bi >= 0:
 				mi.set_blend_shape_value(bi, build[k])
 	_springs()
+	# Only now, dressed, does this figure take the KayKit one's place, its hands' gear and its clips.
+	_take_over()
+	_taken = true
+	visible = true
+	_apply_lib()
+	sync()
+	if "--mjdebug" in OS.get_cmdline_user_args():
+		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
 	print("MJ modular %s: %s, %d meshes, build %s" % [_id, _wear_src, _mod_meshes.size(), build])
 
 

@@ -1,6 +1,12 @@
 {
- "about": "What the modular figure (?figures=mod, game/scripts/mj_figure.gd) wears. 'default' is the piece list for each body slot with nothing equipped that changes it (pieces are models/mod_<piece>.glb, described in mod_manifest.json). 'kinds' rows then 'items' rows replace whole body slots: a kinds row applies when the id equipped in its item slot (items.json slots: helm, armour, ...) contains one of id_has, or when the hero's look (Items.hero_look 'over') has one of the listed values; an items row applies to that exact item id and wins over kinds.",
+ "about": "What the modular figure (?figures=mod, game/scripts/mj_figure.gd) wears. 'default' is the piece list for each body slot with nothing equipped that changes it (pieces are models/mod_<piece>.glb, described in mod_manifest.json). 'kinds' rows then 'items' rows replace whole body slots: a kinds row applies when the id equipped in its item slot (items.json slots: helm, armour, ...) contains one of id_has, or when the hero's look (Items.hero_look 'over') has one of the listed values; an items row applies to that exact item id and wins over kinds. A worn piece whose manifest row lists hides_slots takes the pieces of those slots off (the heir hood hides the default face and hair).",
  "default": {
+  "face": [
+   "head_face_base"
+  ],
+  "hair": [
+   "hair_short_messy"
+  ],
   "head": [
    "head_heir_hood"
   ],
