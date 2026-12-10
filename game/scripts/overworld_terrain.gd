@@ -774,8 +774,9 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 	var d := Vector2(to.x - from.x, to.z - from.z)
 	var l2 := d.length_squared()
 	var best := 1.0
-	if l2 < 0.01:
-		return best
+	var o2 := Vector2(from.x, from.z)
+	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
+		return best  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
 	# The town wall: the camera stays on the hero's side of it.
 	var oc := Vector2(from.x, from.z) - Land.VILLAGE
 	var inside := oc.length() < Land.WALL_R
@@ -806,7 +807,7 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 					var t0 := t - sqrt(h2 / l2)
 					if t0 > 0.0 and t0 < best:
 						best = t0
-	return maxf(best - 0.06, 0.3)
+	return 1.0 if best >= 1.0 else maxf(best - 0.06, 0.3)
 
 
 ## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).

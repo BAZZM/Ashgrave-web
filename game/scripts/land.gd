@@ -154,7 +154,7 @@ const TERRACES := [[Vector2(11, -9.5), Vector2(11, 0.6), -6.0, 3], [Vector2(25.5
 	[Vector2(-4, -15), Vector2(-4, -22), -5.5, 2], [Vector2(-10.5, 48.8), Vector2(-14.3, 54.3), -4.5, 2], [Vector2(14.9, 46), Vector2(16.5, 54), 5.0, 2],
 	[Vector2(4, -18), Vector2(4, -23), 4.0, 2], [Vector2(-10.5, -6.5), Vector2(-10.5, 0.5), 4.0, 2]]
 ## The wharf and its warehouses on the basin's south bank: no scatter within this circle.
-const WHARF := Vector2(26, 89)
+const WHARF := Vector2(26, 92)
 
 const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-1, 54), Vector2(25, 52), Vector2(-34, 20), Vector2(8, 59)]
 

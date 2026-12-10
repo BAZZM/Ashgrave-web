@@ -51,25 +51,26 @@ const TOWN_BLOCKS := [
 	[Vector2(32, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(36, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
 	[Vector2(18, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"], [Vector2(25, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"],
 	[Vector2(31, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"], [Vector2(35, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"],
-	[Vector2(21, 91), Vector3(9, 6.6, 7), 0.4, "sa"], [Vector2(21, 91), Vector3(9.4, 2.6, 7.6), 7.0, "sa^"],
-	[Vector2(33, 91), Vector3(8, 7.4, 7), 0.4, "sa"], [Vector2(33, 91), Vector3(8.4, 2.6, 7.6), 7.8, "sa^"],
-	[Vector2(19, 87.45), Vector3(2.0, 3.0, 0.2), -0.1, "w"], [Vector2(19, 87.45), Vector3(1.6, 1.8, 0.2), 3.4, "w"],
-	[Vector2(19, 86.9), Vector3(0.3, 0.3, 1.3), 5.5, "w"], [Vector2(32, 87.45), Vector3(2.0, 3.0, 0.2), -0.1, "w"],
-	[Vector2(32, 87.45), Vector3(1.6, 1.8, 0.2), 3.6, "w"], [Vector2(32, 86.9), Vector3(0.3, 0.3, 1.3), 5.9, "w"],
-	[Vector2(27.2, 88.5), Vector3(1.1, 1.1, 1.1), -0.1, "w"], [Vector2(27.4, 89.8), Vector3(1.0, 1.0, 1.0), -0.1, "w"],
-	[Vector2(27.3, 89.1), Vector3(0.9, 0.9, 0.9), 1.0, "w"],
+	[Vector2(21, 95), Vector3(9, 6.6, 7), 0.4, "sa"], [Vector2(21, 95), Vector3(9.4, 2.6, 7.6), 7.0, "sa^"],
+	[Vector2(33, 95), Vector3(8, 7.4, 7), 0.4, "sa"], [Vector2(33, 95), Vector3(8.4, 2.6, 7.6), 7.8, "sa^"],
+	[Vector2(19, 91.45), Vector3(2.0, 3.0, 0.2), -0.1, "w"], [Vector2(19, 91.45), Vector3(1.6, 1.8, 0.2), 3.4, "w"],
+	[Vector2(19, 90.9), Vector3(0.3, 0.3, 1.3), 5.5, "w"], [Vector2(32, 91.45), Vector3(2.0, 3.0, 0.2), -0.1, "w"],
+	[Vector2(32, 91.45), Vector3(1.6, 1.8, 0.2), 3.6, "w"], [Vector2(32, 90.9), Vector3(0.3, 0.3, 1.3), 5.9, "w"],
+	[Vector2(27.2, 92.5), Vector3(1.1, 1.1, 1.1), -0.1, "w"], [Vector2(27.4, 93.8), Vector3(1.0, 1.0, 1.0), -0.1, "w"],
+	[Vector2(27.3, 93.1), Vector3(0.9, 0.9, 0.9), 1.0, "w"],
 	[Vector2(21, 79.4), Vector3(10.5, 0.95, 1.8), -1.0, "wa"], [Vector2(21.8, 79.4), Vector3(7.0, 0.85, 1.5), -0.05, "ra"],
 	[Vector2(24.6, 79.4), Vector3(0.2, 0.5, 0.2), 0.8, "wa"], [Vector2(32.5, 79.2), Vector3(9, 0.95, 1.8), -1.0, "wa"],
 	[Vector2(33.2, 79.2), Vector3(5.8, 0.85, 1.5), -0.05, "ra"], [Vector2(35.5, 79.2), Vector3(0.2, 0.5, 0.2), 0.8, "wa"],
 	[Vector2(30, 68.3), Vector3(10, 0.95, 1.8), -1.0, "wa"], [Vector2(29.3, 68.3), Vector3(6.4, 0.85, 1.5), -0.05, "ra"],
 	[Vector2(26.9, 68.3), Vector3(0.2, 0.5, 0.2), 0.8, "wa"],
 ]
-## What of them blocks walking: Vector3(x, z, radius), like chunk.obstacles.
+## What of them blocks walking: Vector3(x, z, radius), like chunk.obstacles. The low wharf edge stays under 2 m so the
+## camera does not stop at it (overworld_terrain.gd clear_line).
 const TOWN_SOLID := [Vector3(10.5, -14.5, 3.2), Vector3(14.5, -14.5, 3.4), Vector3(18.6, -14.5, 3.4), Vector3(22.4, -14.5, 2.6),
-	Vector3(-3.6, -6, 1.7), Vector3(15, 82, 2.2), Vector3(17.5, 82, 2.2), Vector3(20, 82, 2.2), Vector3(22.5, 82, 2.2),
-	Vector3(25, 82, 2.2), Vector3(27.5, 82, 2.2), Vector3(30, 82, 2.2), Vector3(32.5, 82, 2.2), Vector3(35, 82, 2.2),
-	Vector3(37.5, 82, 2.2), Vector3(17.5, 91, 3.6), Vector3(21, 91, 3.6), Vector3(24.5, 91, 3.6), Vector3(30.5, 91, 3.6),
-	Vector3(33, 91, 3.6), Vector3(35.5, 91, 3.6), Vector3(27.3, 89.1, 1.0)]
+	Vector3(-3.6, -6, 1.7), Vector3(15, 82, 1.95), Vector3(17.5, 82, 1.95), Vector3(20, 82, 1.95), Vector3(22.5, 82, 1.95),
+	Vector3(25, 82, 1.95), Vector3(27.5, 82, 1.95), Vector3(30, 82, 1.95), Vector3(32.5, 82, 1.95), Vector3(35, 82, 1.95),
+	Vector3(37.5, 82, 1.95), Vector3(17.5, 95, 3.6), Vector3(21, 95, 3.6), Vector3(24.5, 95, 3.6), Vector3(30.5, 95, 3.6),
+	Vector3(33, 95, 3.6), Vector3(35.5, 95, 3.6), Vector3(27.3, 93.1, 1.0)]
 
 var ow: Overworld
 
@@ -342,7 +343,10 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			continue
 		var size: Vector3 = b[1]
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
-		if "^" in k:
+		if k.begins_with("s") and "^" in k:
+			# A stone roof is a block on its edge, half sunk in the walls: the chunk's stone batch, not one more of its own.
+			t._inst(blk, mats.s, Transform3D(Basis.from_scale(Vector3(size.x, size.y * 1.414, size.z * 0.707)) * Basis(Vector3.RIGHT, PI / 4), Vector3(p.x, y, p.y)))
+		elif "^" in k:
 			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
 		elif k == "g":
 			t._inst(Kit.mesh("window"), mats.g, Transform3D(Basis.from_scale(size / Vector3(0.9, 0.8, 0.1)), Vector3(p.x, y + size.y * 0.5, p.y)))
