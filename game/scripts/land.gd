@@ -147,12 +147,12 @@ const PLACES := [
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
 ## toward Vector2(-dir.y, dir.x) when depth is positive (the other way when negative), doors to the street.
-const TERRACES := [[Vector2(11, -9.5), Vector2(11, 0.6), -6.0, 3], [Vector2(25.5, 12.1), Vector2(37.5, 8.3), 6.0, 3],
+const TERRACES := [[Vector2(11, -9.5), Vector2(11, 0.4), -6.0, 3], [Vector2(25.5, 12.1), Vector2(37.5, 8.3), 6.0, 3],
 	[Vector2(33.5, 19.5), Vector2(33.5, 26), -6.0, 2], [Vector2(-30, 25.5), Vector2(-30, 34.5), 6.0, 2],
 	[Vector2(-31, 8.5), Vector2(-37, 8.5), 6.0, 1], [Vector2(-17.4, 44.7), Vector2(-21.5, 51.7), 6.0, 2],
 	[Vector2(4, 1.5), Vector2(4, 9.5), -4.5, 2], [Vector2(36, 29), Vector2(36, 37), -4.5, 2],
-	[Vector2(-4, -15), Vector2(-4, -22), -5.5, 2], [Vector2(-10.5, 48.8), Vector2(-14.3, 54.3), -4.5, 2], [Vector2(14.9, 46), Vector2(16.5, 54), 5.0, 2],
-	[Vector2(4, -18), Vector2(4, -23), 4.0, 2], [Vector2(-10.5, -6.5), Vector2(-10.5, 0.5), 4.0, 2]]
+	[Vector2(-4, -15), Vector2(-4, -20.5), -5.5, 2], [Vector2(-10.5, 48.8), Vector2(-14.3, 54.3), -4.5, 2], [Vector2(14.9, 46), Vector2(16.5, 54), 5.0, 2],
+	[Vector2(4, -16.5), Vector2(4, -20.5), 4.0, 1], [Vector2(-10.5, -6.5), Vector2(-10.5, 0.5), 4.0, 2]]
 ## The wharf and its warehouses on the basin's south bank: no scatter within this circle.
 const WHARF := Vector2(26, 92)
 
