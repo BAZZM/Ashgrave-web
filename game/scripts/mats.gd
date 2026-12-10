@@ -1005,7 +1005,7 @@ void vertex() {
 	}
 	float d = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	float s = length(MODEL_MATRIX[1].xyz);
-	vec3 dir = NORMAL;
+	vec3 dir = dot(CUSTOM0.xyz, CUSTOM0.xyz) > 0.25 ? CUSTOM0.xyz : NORMAL;  // CUSTOM0: one smoothed normal per place (rig_visual.gd _ink_normals)
 	if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
 		dir = normalize(mix(NORMAL, normalize(VERTEX), radial));
 	}

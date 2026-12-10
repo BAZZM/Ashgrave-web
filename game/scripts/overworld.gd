@@ -66,8 +66,11 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel="]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test"]
 var travel: OverworldTravel
+## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
+## so a player who never builds pays nothing for it in memory.
+var build: RefCounted
 ## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
 var loot: OverworldLoot
 ## The scene's effects (footsteps and the like, from mover).
@@ -173,6 +176,8 @@ func _ready() -> void:
 	_last_safe = hero_pos
 	sky._build_sky()
 	places._build_tower()
+	if not (Run.data.get("builds", []) as Array).is_empty():
+		builder()
 
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
@@ -448,6 +453,8 @@ func _collect_ents() -> void:
 	ents.append_array(_remote.values())
 	for k in _chunks:
 		ents.append_array(_chunks[k].ents)
+	if build != null:
+		ents.append_array(build.ents)
 
 
 func _process(delta: float) -> void:
@@ -475,6 +482,8 @@ func _process(delta: float) -> void:
 		return
 	mover._move_hero(delta)
 	mover._update_camera(delta)
+	if build != null:
+		build.tick()
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:
@@ -505,7 +514,21 @@ func _process(delta: float) -> void:
 
 
 func ground_y(p: Vector3) -> float:
-	return Land.walk_height(p.x, p.z)
+	return walk_y(p.x, p.z)
+
+
+## The home building part, loaded on first use.
+func builder() -> Variant:
+	if build == null:
+		build = (load("res://scripts/overworld_build.gd") as GDScript).new(self)
+		build.load_saved()
+	return build
+
+
+## Land.walk_height, or the top of a built floor where that is higher.
+func walk_y(x: float, z: float) -> float:
+	var h := Land.walk_height(x, z)
+	return h if build == null else maxf(h, float(build.floor_top(x, z)))
 
 
 func in_zone() -> bool:
@@ -513,10 +536,15 @@ func in_zone() -> bool:
 
 
 func prompt() -> String:
+	if build != null and build.active:
+		return build.prompt()
 	return interaction.prompt()
 
 
 func interact() -> void:
+	if build != null and build.active:
+		build.place()
+		return
 	interaction.interact()
 
 

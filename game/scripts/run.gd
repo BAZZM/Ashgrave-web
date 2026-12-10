@@ -192,6 +192,8 @@ static func defaults() -> Dictionary:
 		"settings": {},
 
 		"looted": [],
+
+		"builds": [],
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
