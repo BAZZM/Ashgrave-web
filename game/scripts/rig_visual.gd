@@ -461,6 +461,21 @@ func _build_cinder() -> void:
 		_rig.add_child(_mj)
 		_mj.call(&"setup", self, _sk, mj_id)
 	_start_player()
+	# Debug (`--aura=LEVEL`, `--aura=auto`): the sorcery aura on the hero (mod_aura.gd, loaded only then). A rebuild
+	# replaces the one it has.
+	# With `?figures=` on, the hero wears the aura of the save's sorcery level (`auto`); the page's `?aura=` also sets it.
+	if _rig_kind == "hero":
+		var aura := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--aura="):
+				aura = a.trim_prefix("--aura=")
+		if aura == "" and _mj_on():
+			aura = "auto"
+			if OS.has_feature("web"):
+				var q := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('aura') || ''", true))
+				aura = q if q != "" else aura
+		if aura != "":
+			(load("res://scripts/mod_aura.gd") as GDScript).call(&"attach_arg", self, aura, _clash * 2.4)
 
 
 ## The bone scales of rig.json's "shape" (docs/CONTENT_DATA.md): a bone named without its side (`upperleg`) is both
