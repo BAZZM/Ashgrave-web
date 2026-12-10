@@ -44,6 +44,28 @@ static var quality_rev := 0
 static var _q_held_safe := false
 
 
+## The cutscene player (cutscene.gd, 690 lines), loaded at first use: a story beat (Quests, a new game), a duel or the
+## journal. Until then nothing can be waiting, so the HUD's every-frame question loads nothing (10 Dec, phone tier).
+## (The path is written out twice, not a constant: pin-content holds Run's constants.)
+static func cutscene() -> GDScript:
+	return load("res://scripts/cutscene.gd") as GDScript
+
+
+static func cutscene_waiting() -> bool:
+	return ResourceLoader.has_cached("res://scripts/cutscene.gd") and str(cutscene().call(&"pending")) != ""
+
+
+## A new duel (duel.gd), loaded by path: naming the class Duel in a script compiles the whole duel (its HUD, foes, effects:
+## about 3,000 lines, a few MB of malloc) when that script loads, which for the land means at the title (10 Dec, phone tier).
+static func new_duel() -> Node3D:
+	return (load("res://scripts/duel.gd") as GDScript).new()
+
+
+## True for a duel scene (duel.gd), without naming the class (see new_duel).
+static func is_duel(n: Variant) -> bool:
+	return n is Node and is_instance_valid(n) and (n as Node).get_script() != null and ((n as Node).get_script() as Script).resource_path == "res://scripts/duel.gd"
+
+
 static func apply_web_settings(vp: Viewport) -> void:
 	quality_apply(vp)
 
@@ -105,13 +127,12 @@ static func quality_choice() -> String:
 
 
 ## A phone or tablet (the same test as Look.handheld(), which run.gd cannot name: Look depends on Run).
+## 10 Dec (two tiers): on the web a device that reports 4 GB of memory or less counts too, as index.html does (TIER).
 static func _handheld() -> bool:
-	if not DisplayServer.is_touchscreen_available():
-		return false
-	if not OS.has_feature("web"):
-		return true
-	var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
-	return (v is int or v is float) and int(v) == 1
+	if OS.has_feature("web"):
+		var v: Variant = JavaScriptBridge.eval("((navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)) ? 1 : 0", true)
+		return (v is int or v is float) and int(v) == 1
+	return DisplayServer.is_touchscreen_available()
 
 
 ## The level in the save (ignores the session override).

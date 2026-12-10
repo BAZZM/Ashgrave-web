@@ -121,6 +121,7 @@ static func tex(rel: String) -> Texture2D:
 		return _tex[rel]
 	if not Run.quality_allows("textures"):
 		return null
+	Run.Quality.addon()
 	# The release pack holds only what ground and water sample (tools/build.py); the look test's other textures are
 	# absent there, and its materials then fall back to flat.
 	if not ResourceLoader.exists(DIR + rel + ".png"):
