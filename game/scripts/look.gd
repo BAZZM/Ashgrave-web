@@ -452,9 +452,8 @@ static func env(sky: Node) -> void:
 				"glow_power": 24.0, "glow_amount": 0.5 + 0.7 * near, "cloud": Color("#3A435A"), "cloud_amount": 0.8}
 	if _cel:
 		_sky_art(sky, ow._biome, p)
-		_post(ow.get_viewport().get_camera_3d())
 	# The sky is only redrawn when a value changes by a visible amount (each change rebuilds its reflection map).
-	var sig := "%s|%.2f|%.2f|%.1f|%s|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(), str(p.get("pano_on", 0.0))]
+	var sig := "%s|%.2f|%.2f|%.1f|%s|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(), _sky_file if float(p.get("pano_on", 0.0)) > 0.0 else ""]
 	if sig != _nodes.sky_sig:
 		_nodes.sky_sig = sig
 		for k in p:
@@ -503,38 +502,61 @@ const SKY_ART := {
 	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
-## One painting is held as a texture at a time (the region's); the files' bytes are kept (42 KB for both) so that coming
-## back to a region does not ask the site again. An empty entry is a file that did not arrive.
+## One painting is held as a texture at a time (the one shown); the files' bytes are kept (42 KB for both) so that
+## coming back to a region does not ask the site again. An empty entry is a file that did not arrive.
 static var _sky_bytes := {}
 static var _sky_tex: Texture2D
 static var _sky_file := ""
+static var _sky_row := {}
 static var _sky_http: HTTPRequest
 static var _sky_wanted := ""
+## A change of painting waits: the new region must have been the current one for SKY_SETTLE_MS, and the painting shown
+## must have been up for SKY_HOLD_MS, so walking along a border does not decode a painting and redraw the sky (and its
+## reflection map) at every crossing. The first painting on the land is shown as soon as it is here.
+const SKY_SETTLE_MS := 1500
+const SKY_HOLD_MS := 5000
+static var _sky_cand := ""
+static var _sky_cand_at := 0
+static var _sky_set_at := 0
 
 
-## Put the region's painting in the sky parameters `p` once it has arrived (asks for it the first time).
+## Put the painting in the sky parameters `p`: the region's once it has arrived and the wait above is over (asks for
+## it the first time), until then the one already shown, or the drawn sky when there is none.
 static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
 	p["pano_on"] = 0.0
+	p["pano"] = null  # never the last region's painting left bound when this one's did not arrive
 	var row: Dictionary = {} if lean() else SKY_ART.get(biome, {})
 	if row.is_empty():
 		if _sky_file != "":
 			sky_drop()
+		_sky_cand = ""
 		return
-	if _sky_file != row.file:
-		if not _sky_bytes.has(row.file):
-			_sky_fetch(sky, row.file)
-			return  # the drawn sky until it is here
-		var img := Image.new()
-		_sky_file = row.file
-		_sky_tex = null
-		if not (_sky_bytes[row.file] as PackedByteArray).is_empty() and img.load_webp_from_buffer(_sky_bytes[row.file]) == OK:
-			_sky_tex = ImageTexture.create_from_image(img)
+	var now := Time.get_ticks_msec()
+	if _sky_file == row.file:
+		_sky_cand = ""
+		_sky_row = row
+	else:
+		if _sky_cand != row.file:
+			_sky_cand = row.file
+			_sky_cand_at = now
+		if _sky_file == "" or (now - _sky_cand_at >= SKY_SETTLE_MS and now - _sky_set_at >= SKY_HOLD_MS):
+			if not _sky_bytes.has(row.file):
+				_sky_fetch(sky, row.file)
+			if _sky_bytes.has(row.file):
+				var img := Image.new()
+				_sky_file = row.file
+				_sky_row = row
+				_sky_set_at = now
+				_sky_cand = ""
+				_sky_tex = null
+				if not (_sky_bytes[row.file] as PackedByteArray).is_empty() and img.load_webp_from_buffer(_sky_bytes[row.file]) == OK:
+					_sky_tex = ImageTexture.create_from_image(img)
 	if _sky_tex == null:
 		return
 	p["pano"] = _sky_tex
 	p["pano_on"] = 1.0
-	p["pano_h"] = row.h
-	p["top"] = row.top
+	p["pano_h"] = _sky_row.h
+	p["top"] = _sky_row.top
 	p["horizon"] = (p.horizon as Color).darkened(0.55)
 	p["cloud_amount"] = 0.0
 
@@ -544,6 +566,8 @@ static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
 static func sky_drop() -> void:
 	_sky_tex = null
 	_sky_file = ""
+	_sky_row = {}
+	_sky_cand = ""
 	var sm: ShaderMaterial = _nodes.get("sky")
 	if sm != null:
 		sm.set_shader_parameter("pano", null)
@@ -551,6 +575,7 @@ static func sky_drop() -> void:
 		_nodes["sky_sig"] = ""
 
 
+## Ask the site for a painting. The request node (and the Timer inside it) lives only as long as the fetch.
 static func _sky_fetch(sky: Node, file: String) -> void:
 	if _sky_wanted != "":
 		return
@@ -560,54 +585,25 @@ static func _sky_fetch(sky: Node, file: String) -> void:
 		_sky_bytes[file] = FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else PackedByteArray()
 		return
 	_sky_wanted = file
-	if _sky_http == null or not is_instance_valid(_sky_http):
-		_sky_http = HTTPRequest.new()
-		sky.add_child(_sky_http)
-		_sky_http.request_completed.connect(func(res: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
-			_sky_bytes[_sky_wanted] = body if res == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
-			_sky_wanted = "")
-		_sky_http.tree_exiting.connect(func() -> void: _sky_wanted = "")
-	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(SKY_STREAM + file + ".webp"), true))
-	if _sky_http.request(url) != OK:
+	var http := HTTPRequest.new()
+	_sky_http = http
+	sky.add_child(http)
+	http.request_completed.connect(func(res: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		_sky_bytes[file] = body if res == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
 		_sky_wanted = ""
+		_sky_http = null
+		http.queue_free())
+	# The land left mid-fetch: nothing arrived, so the next visit asks again.
+	http.tree_exiting.connect(func() -> void:
+		if _sky_http == http:
+			_sky_wanted = ""
+			_sky_http = null)
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(SKY_STREAM + file + ".webp"), true))
+	if http.request(url) != OK:
+		_sky_wanted = ""
+		_sky_http = null
 		_sky_bytes[file] = PackedByteArray()
-
-
-## The ink pass (Mats POST_CEL) on the camera that draws the land: one quad over the frame, made once per camera, at
-## Full only (Safe has no quad). The full pass reads the frame back, which the web engine can only do at a 3D scale of 1
-## (Quality.apply takes a near scale up to it); below that the quad draws the falling ash alone (POST_SNOW). Asked every
-## frame, so a change of level or of scale mid-scene swaps or hides it.
-static func _post(cam: Camera3D) -> void:
-	if cam == null:
-		return
-	var want := ""
-	if not lean():
-		want = "post" if not OS.has_feature("web") or cam.get_viewport().scaling_3d_scale >= 0.999 else "postsnow"
-	var q := cam.get_node_or_null("CelPost") as MeshInstance3D
-	if q == null:
-		if want == "":
-			return
-		q = MeshInstance3D.new()
-		q.name = "CelPost"
-		q.mesh = QuadMesh.new()
-		q.custom_aabb = AABB(Vector3(-1e5, -1e5, -1e5), Vector3(2e5, 2e5, 2e5))
-		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		cam.add_child(q)
-		q.position = Vector3(0, 0, -1)
-	if q.get_meta("kind", "-") == want:
-		return
-	q.set_meta("kind", want)
-	q.visible = want != ""
-	if want != "":
-		q.material_override = post_mat(want)
-
-
-static func post_mat(kind: String) -> ShaderMaterial:
-	if not Mats.has("look|" + kind):
-		var m := Mats.fresh_shaded(kind)
-		m.render_priority = 127  # over everything see-through drawn in the frame
-		Mats.put("look|" + kind, m)
-	return Mats.peek("look|" + kind) as ShaderMaterial
+		http.queue_free()
 
 
 ## Turn the key light so it falls from the upper left of what `cam` sees, a little from in front (by the camera's turn

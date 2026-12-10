@@ -44,8 +44,6 @@ static func code(name: String) -> String:
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
 		"celhull": return CELHULL
-		"post": return POST_CEL
-		"postsnow": return POST_SNOW
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
 		"fxring": return FXRING
@@ -1062,106 +1060,13 @@ void sky() {
 		u = abs(fract(u * 0.5) * 2.0 - 1.0);
 		float v = clamp(1.0 - (d.y + 0.015) / pano_h, 0.0, 1.0);
 		vec3 art = texture(pano, vec2(u, v)).rgb;
-		float fade = smoothstep(pano_h, pano_h * 0.8, d.y);
+		float fade = 1.0 - smoothstep(pano_h * 0.8, pano_h, d.y);
 		c = mix(c, mix(top, art, fade), pano_on);
 	}
 	if (d.y < 0.0) {
 		c = horizon;
 	}
 	COLOR = c;
-}
-"""
-
-
-## The ink pass where the frame cannot be read back (a 3D scale below 1 on the web: the engine then has no back
-## buffers): the falling ash only.
-const POST_SNOW := """
-shader_type spatial;
-render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
-uniform vec3 ash : source_color = vec3(0.9098, 0.8784, 0.8118);
-uniform float snow = 0.6;
-void vertex() {
-	POSITION = vec4(VERTEX.xy * 2.0, 0.0, 1.0);
-}
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-void fragment() {
-	vec2 g = FRAGCOORD.xy / 46.0 + vec2(TIME * 0.35, TIME * 1.1);
-	vec2 cell = floor(g);
-	vec2 at = vec2(hash(cell + 7.1), hash(cell + 3.3));
-	ALBEDO = ash;
-	ALPHA = step(0.78, hash(cell)) * step(length(fract(g) - at), 0.035 + 0.03 * hash(cell + 1.7)) * snow;
-}
-"""
-
-
-## The cel look's ink pass (Look's `_post`, Full only): one quad over the whole frame that adds what the paintings have
-## and flat shading does not: an ink line wherever the depth jumps (every edge, hills and ground bumps included, at the
-## cost of one draw), diagonal ink hatching in the shadow tones, and falling ash. It only draws over the frame (alpha),
-## so water, glass and effects drawn after the copy stay.
-const POST_CEL := """
-shader_type spatial;
-render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
-uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
-uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
-uniform vec3 ink : source_color = vec3(0.0549, 0.0471, 0.0431);
-uniform vec3 ash : source_color = vec3(0.9098, 0.8784, 0.8118);
-uniform float edge = 0.06;
-uniform float line_px = 1.5;
-uniform float hatch = 0.4;
-uniform float period = 8.0;
-uniform float snow = 0.6;
-void vertex() {
-	POSITION = vec4(VERTEX.xy * 2.0, 0.0, 1.0);
-}
-float lin(vec2 uv, mat4 ip) {
-	float z = texture(depth_tex, uv).r;
-	if (z >= 0.99999 || z <= 0.0) {
-		return 1e6;  // the sky (either depth convention)
-	}
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	z = z * 2.0 - 1.0;
-#endif
-	vec4 v = ip * vec4(uv * 2.0 - 1.0, z, 1.0);
-	return -v.z / v.w;
-}
-float hash(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-void fragment() {
-	vec2 uv = SCREEN_UV;
-	vec2 px = line_px / VIEWPORT_SIZE;
-	// 1 / distance: it runs straight across the screen over anything flat, so the ground seen along itself draws no line.
-	float i0 = 1.0 / lin(uv, INV_PROJECTION_MATRIX);
-	float il = 1.0 / lin(uv - vec2(px.x, 0.0), INV_PROJECTION_MATRIX);
-	float ir = 1.0 / lin(uv + vec2(px.x, 0.0), INV_PROJECTION_MATRIX);
-	float iu = 1.0 / lin(uv - vec2(0.0, px.y), INV_PROJECTION_MATRIX);
-	float id = 1.0 / lin(uv + vec2(0.0, px.y), INV_PROJECTION_MATRIX);
-	// A line on the nearer side of a jump (so the sky is never lined, and a figure's own contour is drawn over, not
-	// doubled). Not where both sides fall away: a thing a few pixels wide keeps its colour instead of turning to a blot.
-	float t = edge * i0;
-	float ex = step(t, 2.0 * i0 - il - ir) * (1.0 - step(t, min(i0 - il, i0 - ir)));
-	float ey = step(t, 2.0 * i0 - iu - id) * (1.0 - step(t, min(i0 - iu, i0 - id)));
-	float solid = step(1.0 / 900.0, i0);
-	float e = max(ex, ey) * solid * (1.0 - smoothstep(120.0, 260.0, 1.0 / max(i0, 1e-5)));
-	vec3 c = texture(screen_tex, uv).rgb;
-	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-	float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-	vec2 fp = FRAGCOORD.xy;
-	// Hatching: thin 45-degree lines in the deep tones only, on grey (never on blood, ember or the sky). Light, so a dark
-	// cloak or a tree's crown reads as brushed, not as a screen of dots.
-	float shade = (1.0 - smoothstep(0.05, 0.2, l)) * step(0.02, l) * (1.0 - step(0.25, sat)) * solid;
-	float h = step(fract((fp.x + fp.y) / period), 0.25) * step(0.3, shade) * hatch;
-	// Falling ash: specks in a screen grid drifting down and sideways.
-	vec2 g = fp / 46.0 + vec2(TIME * 0.35, TIME * 1.1);
-	vec2 cell = floor(g);
-	float r = hash(cell);
-	vec2 at = vec2(hash(cell + 7.1), hash(cell + 3.3));
-	float speck = step(0.78, r) * step(length(fract(g) - at), 0.035 + 0.03 * hash(cell + 1.7)) * snow;
-	float ia = max(e, h);
-	ALBEDO = mix(ink, ash, speck * (1.0 - ia));
-	ALPHA = max(ia, speck);
 }
 """
 
