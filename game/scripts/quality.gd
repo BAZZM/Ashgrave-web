@@ -11,11 +11,11 @@ extends RefCounted
 const LEVELS := {
 	"full": {
 		"label": "Full", "textures": true, "models": true, "shadows": true,
-		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 1024, "dpr_cap": 2.0,
+		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 1024, "dpr_cap": 2.0, "load_r": 2, "clutter_m": 0.0,
 	},
 	"safe": {
 		"label": "Safe", "textures": false, "models": false, "shadows": false,
-		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 0, "dpr_cap": 1.5,
+		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 0, "dpr_cap": 1.5, "load_r": 2, "clutter_m": 70.0,
 	},
 }
 const DEFAULT := "full"
@@ -36,6 +36,15 @@ static func addon() -> bool:
 					_addon = 1
 					break
 	return _addon == 1
+
+
+## A desktop-only asset under res://desk/ (game/desk/, packed into the add-on by tools/build.py), or null on the phone
+## tier, when the add-on did not arrive, or when the file is missing. `level` is the level in force (Run.quality_level()).
+## The caller draws its phone version on null. Never preload a res://desk/ path: the core pack does not hold it.
+static func desk(path: String, level: String) -> Resource:
+	if not path.begins_with("res://desk/") or not allows(level, "textures") or not addon() or not ResourceLoader.exists(path):
+		return null
+	return load(path)
 
 
 static func valid(level: String) -> bool:
