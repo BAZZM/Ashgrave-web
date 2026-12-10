@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":200,"material_objects":41,"mesh_objects":102,"nodes":464,"objects_drawn":200,"primitives":138682},
+{"cost": {"draw_calls":200,"material_objects":41,"mesh_objects":101,"nodes":465,"objects_drawn":200,"primitives":138682},
 "look": {
  "legend": {
   "0b2bebb6": "SphereMesh{radius=5.0 height=9.0}",
@@ -12,6 +12,7 @@
   "25258ff0": "ShaderMaterial{shader=31867942 atlas=<CompressedTexture2D 256x256 atlas.png> bone=Color(0.451, 0.4314, 0.3922, 1.0) bump=0.0 cloth=Color(0.1647, 0.149, 0.1412, 1.0) detail=<null> detail_k=0.0 fire=Color(1.0, 0.4157, 0.1176, 1.0) fire_k=0.9 flash=Color(0.0, 0.0, 0.0, 1.0) lift=0.42 metal=Color(0.2275, 0.2118, 0.2, 1.0) rar=0.0 rar_a=Color(0.0, 0.0, 0.0, 1.0) rar_b=Color(0.0, 0.0, 0.0, 1.0) rar_c=Color(0.0, 0.0, 0.0, 1.0) rar_glow=Color(0.0, 0.0, 0.0, 1.0) rar_span=Vector2(0.05, 1.6) rim_amount=1.0 rim_c=Color(1.0, 0.4157, 0.102, 1.0) sil=0.0 skin_c=Color(0.115, 0.09, 0.07, 1.0) sway=0.0 tell=Color(0.0, 0.0, 0.0, 1.0)} next=6a5bf854",
   "25872c50": "ArrayMesh{v121 i600 AABB(-40.0, 0.8, 0.0; 40.0, 0.3, 40.0)}",
   "259a156e": "ArrayMesh{v46 i66 AABB(-0.15, -0.22, -0.06; 0.26, 0.74, 0.12)}",
+  "2751f7cc": "PrismMesh{}",
   "28439ea2": "ArrayMesh{v121 i600 AABB(-40.0, -0.29, -80.0; 40.0, 1.56, 40.0)}",
   "29ac69f3": "ArrayMesh{v35 i168 AABB(-0.31, 0.0, -0.33; 0.65, 3.1, 0.66)}",
   "29b71fb1": "BoxMesh{size=Vector3(0.15, 0.15, 16.0)}",
@@ -64,7 +65,6 @@
   "76519ebb": "StandardMaterial3D{diffuse_mode=3 specular_mode=2 disable_fog=true albedo_color=Color(0.0549, 0.0471, 0.0431, 1.0) roughness=0.0}",
   "7656b90c": "BoxMesh{size=Vector3(3.2, 3.0, 0.9)}",
   "7a06de4d": "ShaderMaterial{shader=31867942 atlas=<CompressedTexture2D 256x256 atlas.png> bone=Color(0.451, 0.4314, 0.3922, 1.0) bump=0.0 cloth=Color(0.2732, 0.2569, 0.244, 1.0) detail=<null> detail_k=0.0 fire=Color(0.0, 0.0, 0.0, 1.0) fire_k=1.0 flash=Color(0.0, 0.0, 0.0, 1.0) lift=0.42 metal=Color(0.447, 0.4286, 0.4113, 1.0) rar=0.0 rar_a=Color(0.0, 0.0, 0.0, 1.0) rar_b=Color(0.0, 0.0, 0.0, 1.0) rar_c=Color(0.0, 0.0, 0.0, 1.0) rar_glow=Color(0.0, 0.0, 0.0, 1.0) rar_span=Vector2(0.05, 1.6) rim_amount=1.0 rim_c=Color(0.0, 0.0, 0.0, 1.0) sil=0.0 skin_c=Color(0.4784, 0.3843, 0.3216, 1.0) sway=0.0 tell=Color(0.0, 0.0, 0.0, 1.0)} next=6a5bf854",
-  "7d2dc20b": "ArrayMesh{v8 i24 AABB(-5.6, 0.0, -5.6; 11.2, 2.9, 11.2)}",
   "83304a5f": "ArrayMesh{v121 i600 AABB(-80.0, 0.21, -40.0; 40.0, 1.88, 40.0)}",
   "84f85dfc": "ShaderMaterial{shader=31867942 atlas=<CompressedTexture2D 256x256 atlas.png> bone=Color(0.451, 0.4314, 0.3922, 1.0) bump=0.0 cloth=Color(0.3627, 0.3453, 0.3301, 1.0) detail=<null> detail_k=0.0 fire=Color(0.0, 0.0, 0.0, 1.0) fire_k=1.0 flash=Color(0.0, 0.0, 0.0, 1.0) lift=0.42 metal=Color(0.3287, 0.3118, 0.2975, 1.0) rar=0.0 rar_a=Color(0.0, 0.0, 0.0, 1.0) rar_b=Color(0.0, 0.0, 0.0, 1.0) rar_c=Color(0.0, 0.0, 0.0, 1.0) rar_glow=Color(0.0, 0.0, 0.0, 1.0) rar_span=Vector2(0.05, 1.6) rim_amount=1.0 rim_c=Color(0.0, 0.0, 0.0, 1.0) sil=0.0 skin_c=Color(0.1659, 0.1306, 0.1094, 0.45) sway=0.0 tell=Color(0.0, 0.0, 0.0, 1.0)} next=6a5bf854",
   "8526fe99": "ArrayMesh{v128 i522 AABB(-0.67, -0.19, -0.7; 1.33, 1.5, 1.28)}",
@@ -99,7 +99,6 @@
   "bdd1353e": "ArrayMesh{v300 i396 AABB(-1.07, 0.49, -1.02; 2.04, 0.67, 2.04)}",
   "be10d937": "ImmediateMesh{ AABB(0.0, 0.0, 0.0; 0.0, 0.0, 0.0)}",
   "c0bf2c88": "StandardMaterial3D{transparency=1 cull_mode=2 shading_mode=0 albedo_color=Color(1.0, 0.4157, 0.102, 0.4)}",
-  "c0bf47c7": "BoxMesh{size=Vector3(1.1, 2.0, 0.1)}",
   "c3458f8e": "StandardMaterial3D{transparency=1 diffuse_mode=3 specular_mode=1 albedo_color=Color(0.2987, 0.2822, 0.2686, 0.72) roughness=0.12}",
   "c4e70832": "StandardMaterial3D{diffuse_mode=3 specular_mode=2 albedo_color=Color(0.702, 0.0706, 0.1059, 1.0) roughness=0.0}",
   "c500649f": "ArrayMesh{v121 i600 AABB(-120.0, 1.86, 0.0; 40.0, 1.0, 40.0)}",
@@ -160,7 +159,7 @@
   "dc4152ed": 3,
   "overlay 5e1fb799": 26,
   "p none": 2,
-  "x 1119ef72": 2,
+  "x 1119ef72": 3,
   "x 33250b9f": 72,
   "x 344641ea": 4,
   "x 9388be19": 11,
@@ -243,6 +242,7 @@
   "p 361af148": 1,
   "p 674f639f": 1,
   "x 0cd1ac87": 2,
+  "x 2751f7cc": 3,
   "x 29ac69f3": 17,
   "x 29b71fb1": 2,
   "x 403a2d22": 9,
@@ -250,17 +250,15 @@
   "x 46a82dc7": 15,
   "x 644865c3": 7,
   "x 73d95512": 15,
-  "x 7d2dc20b": 2,
   "x 8828b83a": 8,
-  "x b0834c86": 8,
+  "x b0834c86": 10,
   "x b4f84ac8": 8,
-  "x c0bf47c7": 2,
   "x ca93c497": 2,
   "x e8e8f5ae": 7,
   "x ecb5671d": 2,
   "x fe139d7b": 9
  },
- "multimesh_instances": 769,
+ "multimesh_instances": 842,
  "nodes": {
   "AnimationPlayer": 11,
   "AudioStreamPlayer": 13,
@@ -272,13 +270,13 @@
   "Control": 1,
   "DirectionalLight3D": 1,
   "MeshInstance3D": 117,
-  "MultiMeshInstance3D": 122,
+  "MultiMeshInstance3D": 123,
   "Node": 10,
   "Node3D": 146,
   "OmniLight3D": 2,
   "Skeleton3D": 11,
   "WorldEnvironment": 1
  },
- "surfaces": 237
+ "surfaces": 238
 }
 }
