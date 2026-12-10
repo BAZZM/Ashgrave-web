@@ -158,3 +158,30 @@ TARGET_RIG=base_slim.glb blender -b --factory-startup -P tools/retarget_ual.py -
 - Quaternius Universal Animation Library 1 and 2: CC0. The mannequin and the clips come from it.
 - KayKit Character Pack Skeletons: CC0.
 - Credits used: 0.
+
+## Added: Jog_A and Sprint_A (gait loops for speed-based running)
+
+- **Sources:** both come from the CC0 Quaternius UAL, retargeted like the other 28 clips with `tools/retarget_gait.py`, a copy of retarget_ual.py.
+  - **Jog_A** is UAL `Jog_Fwd_Loop`, time-compressed 1.217×, with the ground-contact time re-timed.
+  - **Sprint_A** is UAL `Sprint_Loop`, time-compressed 1.25×, with +12° of trunk lean, arm swing ×1.6 and thigh swing ×1.25 while in the air.
+  - In both, the planted foot is corrected to slide straight back at a constant speed.
+- **Merging:** `tools/merge_gait.py` appended the two clips to anims_slim.glb. All 28 existing clips are byte-identical (`qc/gait_merge_check.txt`), and the existing animation indices are unchanged.
+- **Measured:** by `tools/measure_gait.py`. Every loop runs in place: the hips don't move forward, and the feet sweep back.
+
+| loop | planted-foot speed | cycle | left-foot touchdown phase |
+|---|---|---|---|
+| Walking_A | 1.32 m/s | 1.067 s | — |
+| Running_A | **~6.9 m/s** (see below) | 0.800 s | — |
+| Jog_A | 3.0 m/s | 0.767 s | 0.962 |
+| Sprint_A | 6.8 m/s | 0.533 s | 0.971 |
+
+**Running_A's figure:** the 1.62 m/s quoted earlier for Running_A was a median over all frames, frames with no foot down included. Counted only while a foot is planted, it is about 6.9 m/s. Its ground contact is short, about 17% of the cycle.
+
+So the game should use these clips by speed:
+- Walking_A for about 1.3 m/s;
+- Jog_A for about 3 m/s;
+- Sprint_A for about 6.8 m/s.
+
+Played at about 1.6 m/s, Running_A will slide its feet.
+
+QC: `qc/Jog_A_side8.png` and `qc/Sprint_A_side8.png` (8 frames from the side). There are no knee flips, no elbow flips and no hands inside the body.

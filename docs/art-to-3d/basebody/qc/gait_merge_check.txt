@@ -1,0 +1,32 @@
+1H_Melee_Attack_Chop                 channels 123  input/output accessor bytes IDENTICAL
+1H_Melee_Attack_Jump_Chop            channels 123  input/output accessor bytes IDENTICAL
+1H_Melee_Attack_Slice_Horizontal     channels 123  input/output accessor bytes IDENTICAL
+1H_Melee_Attack_Stab                 channels 123  input/output accessor bytes IDENTICAL
+2H_Ranged_Aiming                     channels 123  input/output accessor bytes IDENTICAL
+2H_Ranged_Shoot                      channels 123  input/output accessor bytes IDENTICAL
+Block_Hit                            channels 123  input/output accessor bytes IDENTICAL
+Blocking                             channels 123  input/output accessor bytes IDENTICAL
+Cheer                                channels 123  input/output accessor bytes IDENTICAL
+Death_A                              channels 123  input/output accessor bytes IDENTICAL
+Dodge_Backward                       channels 123  input/output accessor bytes IDENTICAL
+Dodge_Forward                        channels 123  input/output accessor bytes IDENTICAL
+Dodge_Left                           channels 123  input/output accessor bytes IDENTICAL
+Dodge_Right                          channels 123  input/output accessor bytes IDENTICAL
+Hit_A                                channels 123  input/output accessor bytes IDENTICAL
+Hit_B                                channels 123  input/output accessor bytes IDENTICAL
+Idle                                 channels 123  input/output accessor bytes IDENTICAL
+Idle_Combat                          channels 123  input/output accessor bytes IDENTICAL
+Jump_Idle                            channels 123  input/output accessor bytes IDENTICAL
+Jump_Land                            channels 123  input/output accessor bytes IDENTICAL
+Jump_Start                           channels 123  input/output accessor bytes IDENTICAL
+PickUp                               channels 123  input/output accessor bytes IDENTICAL
+Running_A                            channels 123  input/output accessor bytes IDENTICAL
+Spellcast_Raise                      channels 123  input/output accessor bytes IDENTICAL
+Spellcast_Shoot                      channels 123  input/output accessor bytes IDENTICAL
+Taunt                                channels 123  input/output accessor bytes IDENTICAL
+Throw                                channels 123  input/output accessor bytes IDENTICAL
+Walking_A                            channels 123  input/output accessor bytes IDENTICAL
+old BIN chunk (1215336 B) is a byte prefix of the new BIN chunk (1275196 B): True
+node count 43 unchanged, skins/meshes/scenes unchanged: True
+animations: 28 before, 30 after; added ['Jog_A', 'Sprint_A']
+RESULT: PASS
