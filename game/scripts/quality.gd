@@ -20,8 +20,8 @@ const LEVELS := {
 }
 const DEFAULT := "full"
 static var _atlas := -1
-## The desktop add-on (desk.pck, tools/build.py): the textures only Full samples. index.html fetches it on the Full tier
-## only; -1 not tried yet, 0 absent, 1 mounted.
+## The desktop add-on (desk.pck, tools/build.py): the grain textures, which only a look that is not the ink-and-cel one
+## samples. index.html fetches it on the Full tier in such a look only; -1 not tried yet, 0 absent, 1 mounted.
 static var _addon := -1
 
 

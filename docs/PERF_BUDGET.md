@@ -302,8 +302,8 @@ and `?quality=full` or `?quality=safe` overrides it for one visit.
 
 | | Desktop (Full) | Phone (Safe) |
 |---|---|---|
-| Download | core pack + engine + the add-on (`desk_<hash>.wasm`) | core pack + engine |
-| Ground, water, tree and rig grain textures | yes (from the add-on) | no (flat colour) |
+| Download | core pack + engine; in a look that is not the cel one, also the add-on (`desk_<hash>.wasm`) | core pack + engine |
+| Ground, water, tree and rig grain textures | only in the looks that are not the cel one (`?look=a`, `?look=classic`), from the add-on; the default cel look draws flat | no (flat colour) |
 | Shadows, shadow atlas | on, 1024 | off, released |
 | Pixel-ratio cap | 2 | 1.5 |
 | Figures drawn near and at all (`rig_visual.gd` NEAR/MOST) | more | fewer |
@@ -312,14 +312,24 @@ and `?quality=full` or `?quality=safe` overrides it for one visit.
 
 **The desktop add-on.** `tools/build.py` writes two packs: `game_<hash>.wasm` (everything every device needs) and
 `desk_<hash>.wasm` (`addon_paths()`: the textures only Full samples, `SHIPPED_TEXTURES` and `RIG_TEXTURES`, with their
-`.import` remaps). `index.html` names it (`var DESK=...`) and, on the desktop tier only, fetches it beside the game pack and
-hands it to the engine as `desk.pck` before the engine starts. `Quality.addon()` mounts it the first time a texture is asked
-for (`TexKit.tex`, `RigVisual._detail_tex`); if the fetch failed the game draws flat, as Safe. New desktop-only content
+`.import` remaps). `index.html` names it (`var DESK=...`) and, on the desktop tier in a look that samples it, fetches it
+beside the game pack and hands it to the engine as `desk.pck` before the engine starts. `Quality.addon()` mounts it the
+first time a texture is asked for (`TexKit.tex`, `RigVisual._detail_tex`); if it is absent or the fetch failed the game
+draws flat, as Safe.
+
+**Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
+flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
+a probe at Full in the default look read `addon=-1` and no texture held. The page therefore asks for the add-on only when
+the look is another one: `?look=a`, `?look=classic` or any other value that is not empty or `cel`, with a `--look=` game
+argument winning over the URL (the same reading as `mats.gd` `cel()`). A desktop in the default look downloads what a
+phone does and does not wait 3 MB longer to start. Content the cel look is to draw on desktop only must change that
+condition in `index.html` as well as be listed in `addon_paths()`. New desktop-only content
 (larger art, 3D weapons, finer textures) belongs in the add-on: list it in `addon_paths()` and gate its loading on
 `Run.quality_allows(...)` and `Run.Quality.addon()`.
 
 At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
-3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloads the same as before. Limits
+3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
+the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
 (`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
 
 What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes

@@ -322,11 +322,19 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		setStatusMode('progress');
-		// The desktop add-on (tools/build.py; docs/PERF_BUDGET.md, "Two tiers"): the textures only Full draws. Fetched beside
-		// the game pack on the Full tier only, and handed to the engine as desk.pck, which the game mounts (quality.gd). The
-		// engine waits for it before it starts; if it fails the game runs without it (flat ground, as Safe).
+		// The desktop add-on (tools/build.py; docs/PERF_BUDGET.md, "Two tiers"): the ground, water, tree and rig grain
+		// textures. Only a look that is not the ink-and-cel one samples them (the default look draws flat), so it is fetched
+		// beside the game pack only on the Full tier AND in such a look (?look=a, ?look=classic...; a --look= game argument
+		// wins over the URL, as in mats.gd cel()). It is handed to the engine as desk.pck, which the game mounts
+		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		var DESK="desk_121752d754.wasm",DESK_SIZE=3190626;
-		if (DESK && window.__ag && window.__ag.tier === 'full') {
+		var lookWant = '';
+		try {
+			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;
+			for (var gi = 0; gi < user.length; gi++) { if (String(user[gi]).indexOf('--look=') === 0) { lookWant = String(user[gi]).slice(7); } }
+			if (!lookWant) { lookWant = new URLSearchParams(location.search).get('look') || ''; }
+		} catch (e) {}
+		if (DESK && window.__ag && window.__ag.tier === 'full' && lookWant !== '' && lookWant !== 'cel') {
 			try { engine.config.fileSizes[DESK] = DESK_SIZE; } catch (e) {}
 			var deskP = engine.preloadFile(DESK, 'desk.pck').catch(function (e) { console.warn('desktop add-on not loaded', e); });
 			var start0 = engine.start;
