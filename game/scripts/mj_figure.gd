@@ -51,19 +51,35 @@ const OUTFITS := {
 	"plate": ["head_helm_test", "neck_heir_scarf", "torso_plate_test", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
 	"bare": [],
 }
-const DRESSED_TONE := {"cloth_slate": 0.4, "skin": 0.5, "steel": 0.6, "shadow": 0.5}
+## The dressed figures' flat colours, before mjcel reads them. It draws four greys by the brightness of the colour as
+## stored (ink below 0.05, deep to 0.16, ash to 0.5, bone above) and sunlight lifts each, so a colour as the artist
+## painted it comes out a band or two too pale. _toned() multiplies it by a factor read from this curve at its own
+## brightness ([brightness, factor], straight lines between): darks a little over half (leather and navy stay in deep,
+## the shadow inside a hood falls to ink), mid-darks most (slate, dusk skin, indigo: deep), mids and lights about half
+## (every skin tone, grey cloth and steel: ash), and from 0.84 nothing (bone and white cloth stay bone).
+const TONE := [[0.0, 0.55], [0.25, 0.55], [0.34, 0.42], [0.40, 0.39], [0.77, 0.6], [0.79, 0.6], [0.84, 1.0]]
 const SLIM := {"hero": "base_slim"}
 const SLIM_BODY := Color(0.11, 0.105, 0.1)
 static var _waiting := {}  # file -> callables waiting for it
 static var _bytes := {}  # id -> PackedByteArray (empty: missing)
 static var _lib_mj: AnimationLibrary  # models/anims_mj.glb as the game's clip library, once read (null: not there)
 static var _lib_tried := false
-## anims_mj.glb's walk and run cover less ground per cycle than KayKit's (its anims_mj.json, planted-foot speeds).
-const MJ_WALK_NATURAL := 0.54
-const MJ_RUN_NATURAL := 1.9
-## anims_slim.glb's loops in the slim body's metres (its anims_slim.json): planted-foot speeds.
-const SLIM_WALK := 1.21
-const SLIM_RUN := 1.62
+## The gaits handed to the RigVisual (rig_gait.gd): each loop's planted-foot speed, slowest first.
+## anims_mj.glb, in KayKit's units (as before the table; not measured again by the planted foot).
+const MJ_GAITS := [{"clip": "Walking_A", "natural": 0.54}, {"clip": "Running_A", "natural": 1.9}]
+## anims_slim.glb's loops in the slim body's metres (times _fit for the figure's own units), and where the left foot
+## touches down in the cycle (its anims_slim.json and REPORT.md, "Added: Jog_A and Sprint_A"). Sprint_A is the top
+## gait, not Running_A: both plant the foot at about 6.8 m/s, but Running_A does it in a 0.8 s cycle (2.7 m a step,
+## the foot down 17% of the time) and Sprint_A in 0.53 s (1.8 m a step), which is a person's sprint.
+const SLIM_GAITS := [{"clip": "Walking_A", "natural": 1.3}, {"clip": "Jog_A", "natural": 3.0, "touch": 0.962}, {"clip": "Sprint_A", "natural": 6.8, "touch": 0.971}]
+## Loops a library may have beyond KayKit's clip names: they are taken too (gaits).
+const LOOPS_MORE := ["Jog_A", "Sprint_A"]
+## A copy of anims_slim.glb from before Jog_A and Sprint_A (a cached file): its two loops at their true speeds.
+const SLIM_GAITS_OLD := [{"clip": "Walking_A", "natural": 1.3}, {"clip": "Running_A", "natural": 6.9}]
+## Above the top gait: `over` is full at this many times its top, and the lean then. Sprint_A already leans 12 degrees more than
+## the jog and the heir stoops, so little is added.
+const SLIM_OVER_FULL := 2.0
+const SLIM_LEAN := 3.0
 
 
 static func _lib_file() -> String:
@@ -153,14 +169,35 @@ func _anims_ready() -> void:
 		return
 	ap.remove_animation_library(&"")
 	ap.add_animation_library(&"", _lib_mj)
-	_rv.set(&"walk_natural", SLIM_WALK * _fit if _slim else MJ_WALK_NATURAL)
-	_rv.set(&"run_natural", SLIM_RUN * _fit if _slim else MJ_RUN_NATURAL)
+	_give_gaits()
 	var seg: Dictionary = _rv.get(&"_seg")
 	if not seg.is_empty():
 		_rv.call(&"_start", seg)
 
 
 ## The clips of anims_mj.glb with their tracks pointed where the KayKit library's point, and the same loop modes.
+## Tell the RigVisual its gaits for this library: each loop's natural speed in the figure's own units (so again when
+## the model arrives and _fit is known).
+func _give_gaits() -> void:
+	var ap: AnimationPlayer = _rv.get(&"_ap") if is_instance_valid(_rv) else null
+	if _lib_mj == null or ap == null or not ap.has_animation_library(&"") or ap.get_animation_library(&"") != _lib_mj:
+		return
+	var Gait: GDScript = load("res://scripts/rig_gait.gd")
+	if not _slim:
+		_rv.call(&"set_gaits", Gait.call(&"gaits", MJ_GAITS, -1.0, 6.0, 12.0))
+		return
+	var rows: Array = []
+	var has_new := _lib_mj.has_animation(&"Sprint_A") and _lib_mj.has_animation(&"Jog_A")
+	var top_run := _arg("mjgait") == "run"  # debug, to compare: Running_A as the top gait in place of Sprint_A
+	for g in (SLIM_GAITS if has_new else SLIM_GAITS_OLD):
+		var r: Dictionary = g.duplicate()
+		if top_run and g.clip == "Sprint_A":
+			r = SLIM_GAITS_OLD[1].duplicate()
+		r.natural = float(g.natural) * _fit
+		rows.append(r)
+	_rv.call(&"set_gaits", Gait.call(&"gaits", rows, -1.0, SLIM_OVER_FULL, SLIM_LEAN))
+
+
 static func _read_lib() -> AnimationLibrary:
 	var scene := _scene(_lib_file())
 	if scene == null:
@@ -179,16 +216,20 @@ static func _read_lib() -> AnimationLibrary:
 			break
 	var out := AnimationLibrary.new()
 	for n in src.get_animation_list():
-		if not kk.has_animation(n):
+		var gait_loop := String(n) in LOOPS_MORE
+		if not kk.has_animation(n) and not gait_loop:
 			continue
 		var a := src.get_animation(n).duplicate(true) as Animation
 		for t in a.get_track_count():
 			var path := String(a.track_get_path(t))
 			a.track_set_path(t, NodePath(base + ":" + path.get_slice(":", 1)))
-		a.loop_mode = kk.get_animation(n).loop_mode
+		a.loop_mode = Animation.LOOP_LINEAR if gait_loop else kk.get_animation(n).loop_mode
 		out.add_animation(n, a)
 	scene.free()
-	var missing := kk.get_animation_list().size() - out.get_animation_list().size()
+	var missing := 0
+	for n in kk.get_animation_list():
+		if not out.has_animation(n):
+			missing += 1
 	if missing > 0:  # a clip anims_mj.glb lacks: KayKit's own
 		for n in kk.get_animation_list():
 			if not out.has_animation(n):
@@ -252,6 +293,17 @@ static func _cel(m: MeshInstance3D) -> void:
 	_cel_mats(m)
 
 
+## `col` as the cel shader should read it (TONE): mid and dark colours pulled down, near-white kept.
+static func _toned(col: Color) -> Color:
+	var v := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
+	var k: float = TONE[-1][1]
+	for i in range(1, TONE.size()):
+		if v < TONE[i][0]:
+			k = lerpf(TONE[i - 1][1], TONE[i][1], inverse_lerp(TONE[i - 1][0], TONE[i][0], v))
+			break
+	return Color(col.r * k, col.g * k, col.b * k, col.a)
+
+
 static func _cel_mats(m: MeshInstance3D) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
@@ -261,7 +313,10 @@ static func _cel_mats(m: MeshInstance3D) -> void:
 			var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
-				col = col * DRESSED_TONE.get(src.resource_name, 0.5 if src.resource_name.begins_with("hide_") else 1.0)
+				col = _toned(col)
+				if "--mjtone" in OS.get_cmdline_user_args():  # debug: each material's colour and the band it lands in
+					var v := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
+					print("MJ tone %s %s -> %.3f %s" % [src.resource_name, src.albedo_color, v, "ink" if v < 0.05 else ("deep" if v < 0.16 else ("ash" if v < 0.5 else "bone"))])
 			img.fill(col)
 			tex = ImageTexture.create_from_image(img)
 		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
@@ -314,6 +369,7 @@ func _ready_bytes() -> void:
 	# far lower, so the hips alone would make the model too small).
 	var mh := _height(scene, rel.affine_inverse())
 	_fit = HEIGHT / mh if mh > 0.01 else 1.0 / _ratio
+	_give_gaits()
 	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi)

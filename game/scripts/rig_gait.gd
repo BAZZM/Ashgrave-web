@@ -4,89 +4,130 @@ extends RefCounted
 ## up for the speed the clip no longer follows. Speeds are in the figure's own units per second (ground speed / its scale);
 ## a "rate" is clip seconds per second (AnimationPlayer.speed_scale).
 ##
-## Two kinds of clip library:
-## - KayKit's (the default figures). The run clip follows the ground exactly up to Clips.RUN_TOP, the game's sprint speed
-##   before agility and the road bonus: the rig check's gait rows hold the feet to the ground there, and the figure looks
-##   as it did. Only the speed above that (agility, roads) is treated here.
-## - a motion-captured one (mj_figure.gd gives its own walk_natural and run_natural). Its run is a real person's, so it
-##   is kept within TOP_MOCAP of its natural speed and everything above is treated here.
+## A figure's gaits are a table (`gaits()`): its locomotion loops from the slowest to the fastest, each with the speed at
+## which its planted foot stands still on the ground (its natural speed). Each loop is played at speed / natural, so the
+## feet follow the ground; the next loop takes over at its `up` speed and hands back at HYSTERESIS times that. Only the
+## last loop has a top: up to it the loop follows the ground, above it the rate grows with the square root of the speed,
+## to CADENCE_MAX times the top at most, and the rest is stride: the figure leans, bobs a little higher and swings its
+## thighs a little wider, all by `over` (0 to 1).
 ##
-## Above the top the rate grows with the square root of the speed, to CADENCE_MAX times the top at most; the rest is
-## stride: the figure leans, bobs a little higher and swings its thighs a little wider, all by `over` (0 to 1).
+## - KayKit's library (the default figures, `kaykit()`): walk and run. The run follows the ground exactly up to
+##   Clips.RUN_TOP, the game's sprint speed before agility and the road bonus: the rig check's gait rows hold the feet
+##   to the ground there. Only the speed above that (agility, roads) is treated here.
+## - a motion-captured library (mj_figure.gd hands its own table to RigVisual.set_gaits): each loop is a real person's,
+##   so it is kept between LOW_MOCAP and TOP_MOCAP of its natural speed where the next loop allows.
 
 const Clips := preload("res://scripts/rig_clips.gd")
 
-## A motion-captured clip is played between these shares of its natural speed (walk below, run above).
+## A motion-captured loop is played between these shares of its natural speed where its neighbours allow.
 const LOW_MOCAP := 0.8
 const TOP_MOCAP := 1.25
-## Where no speed suits both clips (a slow walk clip, a fast run clip), the walk is sped up to this at most before the run takes over.
+## Where no speed suits two neighbouring loops (a slow walk, a fast run), the slower is sped up to this at most before the faster takes over.
 const WALK_STRETCH := 2.0
-## Coming down, the run hands back to the walk at this share of the speed at which it took over (so it does not flicker).
+## Coming down, a loop hands back to the slower one at this share of the speed at which it took over (so it does not flicker).
 const HYSTERESIS := 0.85
 ## Above the top: rate = top x min(sqrt(speed / top speed), CADENCE_MAX).
 const CADENCE_MAX := 1.45
-## `over` is 1 (full lean, bob and stride) at this many times the top speed: OVER_FULL for KayKit's clips (agility 99 on
-## a road at a sprint is 1.61 times), OVER_FULL_MOCAP for a motion-captured run (the game's walk is 2.2 times its top,
-## its sprint 5, so the lean is spread over the game's whole range).
+## `over` is 1 (full lean, bob and stride) at this many times the top speed (agility 99 on a road at a sprint is 1.61
+## times the game's sprint). A table may give its own.
 const OVER_FULL := 2.0
-const OVER_FULL_MOCAP := 6.0
-## Degrees of forward lean at over = 1 (KayKit's run already leans some 35 degrees, so it gets less), and the share of it
-## taken at the hips (the rest at the spine: a lean at the hips alone swings the feet back and the front foot into the ground).
+## Degrees of forward lean at over = 1 (KayKit's run already leans some 35 degrees, so it gets little; a table may give
+## its own), and the share of it taken at the hips (the rest at the spine: a lean at the hips alone swings the feet back
+## and the front foot into the ground).
 const LEAN_MAX := 5.0
-const LEAN_MAX_MOCAP := 12.0
 const LEAN_HIPS := 0.4
 ## How much higher the hips' rise and fall is at over = 1 (0.25: a quarter more), for a longer time in the air.
 const BOB := 0.25
 ## Stride: the thighs' swing about the hips (away from the rest pose) is this much wider at over = 1. STRIDE_ON false turns it off.
 const STRIDE_ON := true
 const STRIDE := 1.2
-## Seconds: the cross-fade between walk and run, the easing of the speed that chooses the gait, and of `over`.
+## Seconds: the cross-fade between two gaits, the easing of the speed that chooses the gait, and of `over`.
 const XFADE := 0.18
 const EASE := 0.12
 const OVER_EASE := 0.15
 
-static var _shift := {}  # library instance id -> where the run clip's cycle is when the walk clip's is at 0 (0 to 1)
+static var _est := {}  # library instance id -> {&"axis": [component], clip -> where the left thigh leads most (0 to 1, or -1)}
+static var _kaykit := {}
 
 
-## The speed at which the walk hands over to the run.
-static func run_at(walk_natural: float, run_natural: float, mocap: bool) -> float:
-	if not mocap:
-		return Clips.RUN_AT
-	return clampf(run_natural * LOW_MOCAP, walk_natural * TOP_MOCAP, walk_natural * WALK_STRETCH)
+## A gait table. `rows`: [{clip, natural, touch (optional: the cycle time, 0 to 1, at which the left foot touches down),
+## up (optional: the speed at which the next row takes over)}], slowest first, speeds in the figure's own units.
+## `top`: the speed up to which the last row follows the ground (default TOP_MOCAP x its natural). `over_full`: `over`
+## is 1 at this many times the top. `lean`: degrees of forward lean at over = 1.
+## Where `up` is not given: if the two loops' ranges (LOW_MOCAP to TOP_MOCAP of natural) meet, half way through what
+## they share (in ratio); if they do not, where the faster loop's range begins, but the slower loop is not sped up
+## beyond WALK_STRETCH.
+static func gaits(rows: Array, top := -1.0, over_full := OVER_FULL, lean := LEAN_MAX) -> Dictionary:
+	var out: Array = []
+	for i in rows.size():
+		var r: Dictionary = rows[i]
+		var g := {"clip": StringName(r.clip), "natural": float(r.natural), "touch": float(r.get("touch", -1.0)), "up": INF}
+		if i < rows.size() - 1:
+			var lo: float = float(rows[i + 1].natural) * LOW_MOCAP
+			var hi: float = g.natural * TOP_MOCAP
+			g.up = float(r.up) if r.has("up") else (sqrt(lo * hi) if lo <= hi else minf(lo, g.natural * WALK_STRETCH))
+		out.append(g)
+	return {"rows": out, "top": top if top > 0.0 else float(out[-1].natural) * TOP_MOCAP, "over_full": over_full, "lean": lean}
 
 
-## The speed up to which the run clip follows the ground exactly.
-static func run_top(run_natural: float, mocap: bool) -> float:
-	return run_natural * TOP_MOCAP if mocap else Clips.RUN_TOP
+## KayKit's walk and run (rig_clips.gd), as the default figures have always moved.
+static func kaykit() -> Dictionary:
+	if _kaykit.is_empty():
+		_kaykit = gaits([{"clip": Clips.WALK, "natural": Clips.WALK_NATURAL, "up": Clips.RUN_AT}, {"clip": Clips.RUN, "natural": Clips.RUN_NATURAL}],
+			Clips.RUN_TOP, OVER_FULL, LEAN_MAX)
+	return _kaykit
 
 
-## [rate, over wanted] of the run clip at speed `vs`.
-static func run_rate(vs: float, run_natural: float, mocap: bool) -> Array:
-	var top := run_top(run_natural, mocap)
-	if vs <= top:
-		return [vs / run_natural, 0.0]
+## The row for speed `gv`, coming from row `now` (-1: from none, so without hysteresis).
+static func pick(g: Dictionary, now: int, gv: float) -> int:
+	var rows: Array = g.rows
+	var i := maxi(now, 0)
+	while i < rows.size() - 1 and gv >= float(rows[i].up):
+		i += 1
+	while now >= 0 and i > 0 and gv < float(rows[i - 1].up) * HYSTERESIS:
+		i -= 1
+	return i
+
+
+## [rate, over wanted] of row `i` at speed `vs`.
+static func rate(g: Dictionary, i: int, vs: float) -> Array:
+	var rows: Array = g.rows
+	var natural: float = rows[i].natural
+	var top: float = g.top
+	if i < rows.size() - 1 or vs <= top:
+		return [vs / natural, 0.0]
 	var x := vs / top
-	var full := OVER_FULL_MOCAP if mocap else OVER_FULL
-	return [top / run_natural * minf(sqrt(x), CADENCE_MAX), clampf((x - 1.0) / (full - 1.0), 0.0, 1.0)]
+	return [top / natural * minf(sqrt(x), CADENCE_MAX), clampf((x - 1.0) / (float(g.over_full) - 1.0), 0.0, 1.0)]
 
 
-## How far the run clip's cycle is ahead of the walk clip's (0 to 1): a walk at cycle time p matches the run at p + this,
-## so the same foot is forward in both when one fades into the other. Read from the clips themselves (the first
-## harmonic of the difference between the two thighs' rotations), once for each library.
-static func phase_shift(lib: AnimationLibrary) -> float:
+## How far row `to`'s cycle is ahead of row `from`'s (0 to 1): `from` at cycle time p matches `to` at p + this, so the
+## same foot is forward in both when one fades into the other. From the two loops' touchdown times when both give one;
+## otherwise read from the clips themselves (the first harmonic of the difference between the two thighs' rotations),
+## once for each library.
+static func shift(lib: AnimationLibrary, g: Dictionary, from: int, to: int) -> float:
+	var rows: Array = g.rows
+	var a: Dictionary = rows[from]
+	var b: Dictionary = rows[to]
+	if float(a.touch) >= 0.0 and float(b.touch) >= 0.0:
+		return fposmod(float(b.touch) - float(a.touch), 1.0)
 	if lib == null:
 		return 0.0
 	var id := lib.get_instance_id()
-	if not _shift.has(id):
-		var axis := [-1]
-		var run := _phase(lib.get_animation(Clips.RUN) if lib.has_animation(Clips.RUN) else null, axis)
-		var walk := _phase(lib.get_animation(Clips.WALK) if lib.has_animation(Clips.WALK) else null, axis)
-		_shift[id] = fposmod(run - walk, 1.0) if run >= 0.0 and walk >= 0.0 else 0.0
-	return _shift[id]
+	if not _est.has(id):
+		_est[id] = {&"axis": [-1]}
+	var e: Dictionary = _est[id]
+	# The fastest loop first: the axis read is chosen on it (it moves most).
+	for i in range(rows.size() - 1, -1, -1):
+		var c: StringName = rows[i].clip
+		if not e.has(c):
+			e[c] = _phase(lib.get_animation(c) if lib.has_animation(c) else null, e[&"axis"])
+	var pa: float = e[a.clip]
+	var pb: float = e[b.clip]
+	return fposmod(pb - pa, 1.0) if pa >= 0.0 and pb >= 0.0 else 0.0
 
 
 static func forget() -> void:
-	_shift.clear()
+	_est.clear()
 
 
 ## The cycle time (0 to 1) at which the left thigh is furthest from the right one, or -1 (no thigh tracks). `axis` holds

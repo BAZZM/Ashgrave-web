@@ -60,9 +60,8 @@ var _ap: AnimationPlayer
 var _skinned: Array[GeometryInstance3D] = []
 var _rigid: Array[GeometryInstance3D] = []
 var _mj: Node3D  # the Midjourney-art figure worn over this one (`?figures=mj`, mj_figure.gd), or null
-## Ground speeds of the walk and run loops (Clips; mj_figure.gd sets its own clips' speeds).
-var walk_natural: float = Clips.WALK_NATURAL
-var run_natural: float = Clips.RUN_NATURAL
+## The gait table (rig_gait.gd): KayKit's walk and run, or what set_gaits() gave (mj_figure.gd, for its own clips).
+var _gait: Dictionary = Gait.kaykit()
 var _weapon: GeometryInstance3D
 var _body_mat: ShaderMaterial
 var _weapon_mat: ShaderMaterial
@@ -803,7 +802,14 @@ func _gait_offsets(dt: float) -> void:
 
 
 func _lean_max() -> float:
-	return Gait.LEAN_MAX_MOCAP if walk_natural != Clips.WALK_NATURAL or run_natural != Clips.RUN_NATURAL else Gait.LEAN_MAX
+	return _gait.lean
+
+
+## Another clip library's gaits (a table from Gait.gaits()); an empty one for KayKit's again.
+func set_gaits(table: Dictionary) -> void:
+	_gait = table if not table.is_empty() else Gait.kaykit()
+	if _loco != &"":  # walking now: the next tick picks its gait again from the new table
+		_loco = &""
 
 
 ## Bone `b`'s rotation `q` with a forward lean of `by` radians added in the skeleton's frame.
@@ -850,8 +856,8 @@ func _track_speed(dt: float) -> void:
 ## Walk or run, with the clip's rate set from the real ground speed so the planted foot stays put on the ground. The speed
 ## is the node's own movement; a caller that only calls set_walk and set_pace (nothing moves it) gets the speed those two
 ## imply (walk x pace x the game's walk speed). The gait is chosen from that speed eased (so it does not flicker where
-## walk hands over to run) and one gait fades into the other at the same point of the step. The run clip follows the
-## ground up to its top speed (rig_gait.gd; for the default figures the game's sprint, as the owner decided on 13 Nov);
+## one gait hands over to the next) and one gait fades into the other at the same point of the step. The fastest gait's
+## clip follows the ground up to its top speed (rig_gait.gd; for the default figures the game's sprint, as the owner decided on 13 Nov);
 ## faster than that the step rate is held back and the figure leans, bobs and strides out instead (_gait_offsets).
 func _locomotion(dt := 0.0) -> void:
 	var moving := (_walk > 0.05 or _test_v >= 0.0) and _action == &"idle"
@@ -861,17 +867,20 @@ func _locomotion(dt := 0.0) -> void:
 	# In this rig's own units. A figure's bulk also scales its stride (the body is scaled along its facing too), so a
 	# broad figure takes fewer steps for the same ground: without it the heir's feet slid 20% (the rig check's gait rows).
 	var vs := v / maxf(absf(scale.y) * (absf(_rig.scale.z) if _rig != null else 1.0), 0.1)
-	var mocap := walk_natural != Clips.WALK_NATURAL or run_natural != Clips.RUN_NATURAL
+	var rows: Array = _gait.rows
+	var now := -1
+	for i in rows.size():
+		if rows[i].clip == _loco:
+			now = i
 	_gv = vs if _loco == &"" or not moving else lerpf(_gv, vs, 1.0 - exp(-dt / Gait.EASE))
-	var want: StringName = &""
-	if moving:
-		want = Clips.RUN if _gv >= Gait.run_at(walk_natural, run_natural, mocap) * (Gait.HYSTERESIS if _loco == Clips.RUN else 1.0) else Clips.WALK
+	var to := Gait.pick(_gait, now, _gv) if moving else -1
+	var want: StringName = rows[to].clip if to >= 0 else &""
 	if want != _loco:
-		# Walk to run or back: the new clip starts where the old one is in its step.
+		# One gait to another: the new clip starts where the old one is in its step.
 		var at := -1.0
-		if want != &"" and _loco != &"" and _ap.current_animation == _loco and _ap.has_animation(want):
-			var shift := Gait.phase_shift(_ap.get_animation_library(&""))
-			at = fposmod(_ap.current_animation_position / _ap.current_animation_length + (shift if want == Clips.RUN else -shift), 1.0) * _ap.get_animation(want).length
+		if to >= 0 and now >= 0 and _ap.current_animation == _loco and _ap.has_animation(want):
+			var shift := Gait.shift(_ap.get_animation_library(&""), _gait, now, to)
+			at = fposmod(_ap.current_animation_position / _ap.current_animation_length + shift, 1.0) * _ap.get_animation(want).length
 		_loco = want
 		if want == &"":
 			_ap.speed_scale = 1.0
@@ -881,10 +890,8 @@ func _locomotion(dt := 0.0) -> void:
 			if at >= 0.0:
 				_ap.seek(at, false)
 	_over_want = 0.0
-	if want == Clips.WALK:
-		_ap.speed_scale = clampf(vs / walk_natural, 0.1, 12.0)
-	elif want == Clips.RUN:
-		var r := Gait.run_rate(vs, run_natural, mocap)
+	if to >= 0:
+		var r := Gait.rate(_gait, to, vs)
 		_ap.speed_scale = clampf(r[0], 0.1, 12.0)
 		_over_want = r[1]
 
@@ -902,8 +909,12 @@ static func _runtest_speed() -> float:
 ## Debug (rig_runtest.gd): the gait as it is now.
 func debug_gait() -> Dictionary:
 	var k := maxf(absf(scale.y) * (absf(_rig.scale.z) if _rig != null else 1.0), 0.1)
+	var natural := 0.0
+	for r in _gait.rows:
+		if r.clip == _loco:
+			natural = r.natural
 	return {"gait": _loco, "rate": _ap.speed_scale, "over": _over_k, "lean": _lean_max() * _over_k, "speed": _speed, "own": (_test_v if _test_v >= 0.0 else _speed) / k,
-		"walk_natural": walk_natural, "run_natural": run_natural, "clip_len": _ap.current_animation_length if _ap.current_animation != "" else 0.0}
+		"natural": natural, "table": _gait, "own_table": _gait != Gait.kaykit(), "clip_len": _ap.current_animation_length if _ap.current_animation != "" else 0.0}
 
 
 # ---------------------------------------------------------------- the contract
