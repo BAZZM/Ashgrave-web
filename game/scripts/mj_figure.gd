@@ -25,6 +25,10 @@ static var _flag := -1
 ## `?figures=slim`: the game's own figures on a slim, adult-proportioned body (models/base_slim.glb, a CC0 mannequin on
 ## KayKit's skeleton) with their gear re-hung on it and the clips refitted to it (models/anims_slim.glb).
 static var _slim := false
+## `?figures=heir`: the slim body wearing its own clothes (models/heir_slim.glb, docs/art-to-3d/heirclothes): only
+## what the hands hold is re-hung; each cloth keeps its own flat colour.
+static var _dressed := false
+const DRESSED := {"hero": "heir_slim"}
 const SLIM := {"hero": "base_slim"}
 const SLIM_BODY := Color(0.11, 0.105, 0.1)
 static var _waiting := {}  # file -> callables waiting for it
@@ -67,10 +71,11 @@ static func wanted(rig_kind: String) -> String:
 				want = a.trim_prefix("--figures=")
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
-		_flag = 1 if want in ["mj", "slim"] else 0
-		_slim = want == "slim"
+		_flag = 1 if want in ["mj", "slim", "heir"] else 0
+		_slim = want in ["slim", "heir"]
+		_dressed = want == "heir"
 	if _slim:
-		return SLIM.get(rig_kind, "")
+		return (DRESSED if _dressed else SLIM).get(rig_kind, "")
 	if _flag == 1 and not FIGURES.has(rig_kind):
 		print("MJ figure: none for rig kind %s" % rig_kind)
 	return FIGURES.get(rig_kind, "") if _flag == 1 else ""
@@ -198,16 +203,21 @@ static func _scene(file: String) -> Node3D:
 static func _cel(m: MeshInstance3D) -> void:
 	if "--mjsharp" not in OS.get_cmdline_user_args():
 		_smooth(m)
-	var src := m.get_active_material(0) as BaseMaterial3D
-	var tex: Texture2D = src.albedo_texture if src != null else null
-	if tex == null or _slim:  # a plain body: one colour (the slim body is the clothes' dark under the gear)
-		var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
-		img.fill(SLIM_BODY if _slim else (src.albedo_color if src != null else Color.GRAY))
-		tex = ImageTexture.create_from_image(img)
-	var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
-	if Mats.cel():
-		mat.next_pass = Looks.hull(0.0)
-	m.material_override = mat
+	var n := m.mesh.get_surface_count() if m.mesh != null else 0
+	for si in maxi(n, 1):
+		var src := m.get_active_material(si) as BaseMaterial3D
+		var tex: Texture2D = src.albedo_texture if src != null else null
+		if tex == null or (_slim and not _dressed):  # a plain colour (the bare slim body is the clothes' dark under the gear)
+			var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
+			img.fill(SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY))
+			tex = ImageTexture.create_from_image(img)
+		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
+		if Mats.cel():
+			mat.next_pass = Looks.hull(0.0)
+		if n <= 1:
+			m.material_override = mat
+		else:
+			m.set_surface_override_material(si, mat)
 
 
 func _ready_bytes() -> void:
@@ -315,7 +325,7 @@ func _kk_rel() -> Transform3D:
 func _take_over() -> void:
 	var moved: Array = []
 	for c in _kk.get_children():
-		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or _slim):
+		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or (_slim and not _dressed)):
 			var att := c as BoneAttachment3D
 			var holder := Node3D.new()
 			holder.name = "Scale"
@@ -323,7 +333,7 @@ func _take_over() -> void:
 			for k in att.get_children():
 				moved.append(k)
 				# The art's figures carry no shield: the off hand's shield is left hidden.
-				if not _slim and att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
+				if (not _slim or _dressed) and att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
 					(k as GeometryInstance3D).visible = false
 				att.remove_child(k)
 				holder.add_child(k)
@@ -526,7 +536,7 @@ static func _smooth(m: MeshInstance3D) -> void:
 
 ## Cloth chains (bones cloth_<panel>_1..4 under the hips, laid in by the rigging step) swing on Godot's spring bones, kept
 ## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
-const CLOTH_PANELS := ["back", "front", "left", "right"]
+const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf"]
 func _springs() -> void:
 	if "--mjnospring" in OS.get_cmdline_user_args():
 		return
