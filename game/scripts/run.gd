@@ -144,6 +144,11 @@ static func quality_saved() -> String:
 	return q if Quality.valid(q) else "safe"
 
 
+## A desktop-only asset (res://desk/...), or null on the phone tier: Quality.desk().
+static func desk(path: String) -> Resource:
+	return Quality.desk(path, quality_level())
+
+
 ## Ask before loading or showing anything heavy: Run.quality_allows("textures"), ("models"), ("shadows").
 static func quality_allows(feature: String) -> bool:
 	return Quality.allows(quality_level(), feature)

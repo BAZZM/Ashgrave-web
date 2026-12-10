@@ -63,7 +63,11 @@ func _chunk_of(p: Vector3) -> Vector2i:
 
 
 func _in_range(k: Vector2i, c: Vector2i) -> bool:
-	return absi(k.x - c.x) <= LOAD_R + 1 and absi(k.y - c.y) <= LOAD_R + 1
+	return absi(k.x - c.x) <= _load_r + 1 and absi(k.y - c.y) <= _load_r + 1
+
+
+## Chunks built around the hero's (LOAD_R on the desktop tier; the level's `load_r`, quality.gd). Read at each update.
+var _load_r := LOAD_R
 
 
 ## Load the chunks around the hero and drop the far ones. Each frame builds only what
@@ -74,12 +78,13 @@ func _update_chunks(build_all := false) -> void:
 	if not _warmed:
 		_warm()
 	_follow_quality(build_all)
+	_load_r = int(Run.Quality.value(Run.quality_level(), "load_r", LOAD_R))
 	var c := _chunk_of(ow.hero_pos)
 	if not _job.is_empty() and not _in_range(_job.k, c):
 		(_job.root as Node).queue_free()
 		_job = {}
-	for dx in range(-LOAD_R, LOAD_R + 1):
-		for dz in range(-LOAD_R, LOAD_R + 1):
+	for dx in range(-_load_r, _load_r + 1):
+		for dz in range(-_load_r, _load_r + 1):
 			var k := c + Vector2i(dx, dz)
 			if not ow._chunks.has(k) and not _queue.has(k) and (_job.is_empty() or _job.k != k):
 				_queue.append(k)
@@ -504,6 +509,11 @@ func _step_row(cz: int) -> void:
 func _step_batch() -> void:
 	var root: Node3D = _job.root
 	var multi: Dictionary = _job.multi
+	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
+	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
+	# at the chunk's centre so the distance is measured from there. 0: always drawn (the desktop tier).
+	var clutter := float(Run.Quality.value(Run.quality_level(), "clutter_m", 0.0))
+	var centre := Vector3(_job.origin.x + Land.CHUNK * 0.5, 0.0, _job.origin.y + Land.CHUNK * 0.5)
 	for key in multi:
 		var data: Array = multi[key]
 		var mm := MultiMesh.new()
@@ -512,11 +522,15 @@ func _step_batch() -> void:
 		var tk: String = data[3]
 		mm.mesh = TexKit.tree_cards_mesh() if tk == "cards" else Kit.mesh(String(key).get_slice("|", 0))
 		mm.instance_count = data[0].size()
+		var shift := centre if clutter > 0.0 else Vector3.ZERO
 		for i in data[0].size():
-			mm.set_instance_transform(i, data[0][i])
+			mm.set_instance_transform(i, (data[0][i] as Transform3D).translated(-shift))
 			mm.set_instance_color(i, data[1][i])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
+		if clutter > 0.0:
+			mmi.position = shift
+			mmi.visibility_range_end = clutter
 		mmi.material_override = data[2]
 		if tk != "":
 			var tm: Material = TexKit.tree_cards_mat() if tk == "cards" else TexKit.tree_mat(tk)

@@ -359,6 +359,37 @@ the cutscene player at once; a returning player's title also skips it. Desktop: 
 phone tier never loads those, so it would save nothing there; it helps the desktop tier's video memory (tower 17.9 ->
 14.9 MB when it was measured). Left parked.
 
+## Tier-aware assets (10 Dec 2026, owner's card: "tier-aware assets and real phone test")
+
+For the threads adding figures (face, hair, plate, outfits), Ballusbag's growth and War mode.
+
+**Desktop-only assets go in `game/desk/`.** `tools/build.py` puts every file under it (and the imported forms its
+`.import` files name) into the desktop add-on, with no list to edit. Load them only with `Run.desk("res://desk/...")`:
+it returns null on the phone tier, when the add-on did not arrive, or when the file is missing, and the caller then
+draws its phone version (the one in the core pack). Never `preload` a `res://desk/` path. As soon as `game/desk/` holds
+an asset (anything but its README), `build.py` sets `DESK_ALL=1` in `index.html` and the page fetches the add-on on the
+desktop tier in every look; until then only a non-cel look fetches it (its textures are drawn only there).
+
+**Each heavy asset has a phone version.** A figure piece, outfit or building that is new and large: put the detailed one
+in `game/desk/` and a lighter one (fewer triangles, no or smaller texture, merged pieces) in the core pack. The core pack
+limit is 2.60 MB gzip and the add-on's 8.00 (`check.js` `BUDGET.download`).
+
+**Phone levers in `quality.gd` (`LEVELS`):**
+
+| Key | Desktop | Phone | What |
+|---|---|---|---|
+| `load_r` | 2 | 2 | land chunks built around the hero's (2: 5x5). 1 (3x3) was tried: village draws 230 -> 181 and about 1 MB, but town walls and trees vanish at the sides, and the fog does not hide it in the cel look |
+| `clutter_m` | 0 (off) | 70 | the scatter (trees, rocks, bushes) of a chunk whose centre is further than this is not drawn; houses, walls and places stay. Phone draws: title 167 -> 155, village 230 -> 219, meadow 164 -> 148, marsh 168 -> 159 |
+| `rig_visual.gd` NEAR/MOST | 6 / 18 | 4 / 12 | figures animated every frame / drawn at all. War mode (30 players) should keep the phone's 12 |
+
+**Phone test.** `?perf=1` on the page shows the readout; its `tier` line names the tier, whether the add-on is mounted,
+and the peak wasm heap and video memory since the page loaded. On a phone, compare the peaks with the phone tier's
+ceilings (heap 96 MB; video at most 25 MB at any stop).
+
+**Scripts that load at first use: three more** (from the merge thread's review): `duel.gd` and `world.gd` no longer name
+`PlaceholderVisual` or `Duel` (`FighterVisual.is_placeholder`, `Run.new_duel`), and `jamsheed_fx.gd` loads `fx.gd` at
+the first slam. `build.py --check` now compares the whole page and reads a missing pack as stale.
+
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 
 `node tools/check.js budget` (about 3 minutes; part of the full run) fails when the download or the memory at fixed
