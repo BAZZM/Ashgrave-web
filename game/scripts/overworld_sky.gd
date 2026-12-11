@@ -75,6 +75,7 @@ func _build_sky() -> void:
 	_sun.shadow_enabled = true
 	_sun.shadow_normal_bias = 3.0
 	_sun.directional_shadow_max_distance = 32.0
+	_sun.set_meta("q_far", 32.0)  # Quality.tune_light: the desktop build's High casts them farther (quality.gd DESK_FULL)
 	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	Run.quality_tune_light(_sun)
 	ow.add_child(_sun)

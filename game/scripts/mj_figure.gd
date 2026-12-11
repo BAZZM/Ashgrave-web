@@ -341,7 +341,10 @@ static func _get(file: String, done: Callable) -> void:
 		_later(done)
 		return
 	if not OS.has_feature("web"):
-		var f := FileAccess.open("res://../" + DIR + file, FileAccess.READ)
+		# The desktop build packs the files at res://models/ (tools/desktop.py); a run from the repo reads them beside game/.
+		var f := FileAccess.open("res://" + DIR + file, FileAccess.READ)
+		if f == null:
+			f = FileAccess.open("res://../" + DIR + file, FileAccess.READ)
 		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
 		_later(done)
 		return

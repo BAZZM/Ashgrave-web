@@ -41,18 +41,54 @@ them. Nothing in it touches the web build or `main`'s site.
 | Renderer | Compatibility (WebGL 2) | Compatibility (OpenGL 3.3, or Direct3D 11 through ANGLE on Windows) |
 | Saves | localStorage | `user://` file (`Run.SAVE_PATH`; already in run.gd) |
 | Audio settings | localStorage `ashgrave_audio` | `user://audio.json` |
-| Quality tier | phone/desktop test in the page | Full unless the machine has a touch screen (`Run._handheld`) |
+| Quality tier | phone/desktop test in the page | always Full to start with, and Full there is **High** (below) |
+| Anti-aliasing, 3D scale | none; the 3D scale follows the screen | MSAA 4x at full scale |
+| Sun shadows on the land | 1024 map, 32 m | 4096 map, softer edge, 56 m |
+| Land built around the hero | 5 x 5 chunks (200 m across) | 7 x 7 (280 m) |
+| Full screen | the browser's | F11 or Alt+Enter (`desk.gd`), remembered in `user://window.json` |
 | Glow | off | on (world.gd, overworld_sky.gd already did this off the web) |
 | Rename | browser prompt | the system's text dialog (Windows, macOS); a random name elsewhere |
 | Online | MQTT over WebSocket to the public relays | the same, so desktop and web players share one world |
 
-`project.godot` is changed only inside the desktop pack (`DESKTOP_SETTINGS` in `tools/desktop.py`): the renderer and
-a maximized window. The flags the page reads from its URL (`?look=`, `?figures=`, ...) have no desktop form yet;
+`project.godot` is changed only inside the desktop pack (`DESKTOP_SETTINGS` in `tools/desktop.py`): the renderer,
+a maximized window and the `Desk` autoload (`game/scripts/desk.gd`, the full-screen keys). The flags the page reads from its URL (`?look=`, `?figures=`, ...) have no desktop form yet;
 `?figures=mj` reads `models/` from beside the game there and is not packed.
 
 Checked 11 Dec on the Linux build under Xvfb (Mesa llvmpipe, the Compatibility renderer): the title, a duel
-(`--autoplay=x --wild=thrall`: won) and gathering (`--autoplay=gather`) run with no script errors.
+(`--autoplay=x --wild=thrall`: won) and gathering (`--autoplay=gather`) run with no script errors; the same again with High,
+and F11 and Alt+Enter with synthetic key presses.
 11 Dec: the owner ran the Windows zip on their laptop: it runs, and "looks so much better" than the web build.
+
+## High: the desktop build's own Full (11 Dec)
+
+`game/scripts/quality.gd`, `DESK_FULL`: the values the "full" row takes when the game is not running in a browser.
+It is not a third level. The QUALITY screen, the save and the web build still know only Full and Safe; `Quality.value()`
+and `Quality.allows()` lay `DESK_FULL` over the row, and the desktop half of `Quality.apply()` sets what lives on the
+viewport and the engine. Safe on the desktop is the web's Safe. The game argument `--high=0`
+(`BonsaiBadmen44.exe -- --high=0`) gives the plain Full row, for a graphics chip that struggles and for comparing.
+
+| Key | Full (web) | High | Why this value |
+|---|---|---|---|
+| `msaa` | off | 4x | The ink lines and thin trees are where the stair-steps show. The Compatibility renderer has MSAA but no FXAA or SMAA in 4.5, so MSAA is the only choice. |
+| `atlas` | 1024 | 4096 | The engine's own desktop default; with the longer reach each shadow texel is still about half the web's size. |
+| `shadow_soft` | Soft Low | Soft Medium | Takes the stair-steps off a shadow's edge. The cel look keeps the edge hard, so more blur buys nothing. |
+| `shadow_far` | 32 m | 56 m | Trees across a clearing cast shadows. Still two splits: four would draw every caster four times. |
+| `load_r` | 2 | 3 | The edge of the built land moves from 100 m to 140 m, where the fog already hides most of it. |
+
+The camera's far plane (260 m, 520 m in the Cinderlight looks) and the fog were left alone: the built land now ends at
+140 to 200 m from the hero, well inside the far plane and deeper in the same fog, so the edge shows less than before
+with no change to the look. The sky's radiance map stays 256: in the cel look nothing reflects the sky, and a larger
+one is re-baked every time the sky's colours move.
+
+Cost, measured in four fixed views (the `--golden=` shots road-wide, terrain-graze, g3-greywood, g3-water; `--perflog`):
+draw calls 119-200 on plain Full become 231-315 on High, triangles 57-139 thousand become 110-201 thousand. The
+measurements were made on a software renderer, which says nothing about frame rate; on an integrated laptop chip the
+likely cost is MSAA 4x at a large window, and `--high=0` is the way out until there is a settings screen.
+
+Found on the way: the desktop build had been starting in **Safe** (no shadows, no ink line, bare ground). The engine
+reports a touch screen on every desktop whose project turns mouse clicks into touches, as this one does, so
+`Run._handheld()` and `Look.handheld()` answered "phone". Off the web they now ask `OS.has_feature("mobile")`. A player
+who had picked a level on the QUALITY screen keeps it.
 
 ## Toward Steam (after the fee is paid, owner's yes)
 
@@ -66,8 +102,9 @@ Checked 11 Dec on the Linux build under Xvfb (Mesa llvmpipe, the Compatibility r
 
 ## Next steps worth doing before any store
 
-- A desktop settings screen (fullscreen toggle, window size, the quality level) and F11 for fullscreen.
-- Desktop-only quality above Full: the Forward+ renderer, shadows and higher draw distance, only once the Compatibility
-  build is proven on the owner's machine.
+- A desktop settings screen (window size, the quality level, a switch for High in place of `--high=0`). F11 and
+  Alt+Enter for full screen are done.
+- High is done on the Compatibility renderer (above). Still open: the owner's laptop should confirm the frame rate, and
+  the Forward+ renderer (real soft shadows, SSAO, FXAA) is a separate, larger step that would change how the game looks.
 - An icon for the .exe (rcedit) and code signing (Windows SmartScreen warns about unsigned downloads; signing costs
   money, so it waits for the owner).

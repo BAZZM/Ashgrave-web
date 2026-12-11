@@ -19,7 +19,18 @@ const LEVELS := {
 	},
 }
 const DEFAULT := "full"
+## High, the desktop build's own Full (Windows, Linux; docs/DESKTOP.md): what the "full" row becomes when the game is not
+## running in a browser. It is not a level: the QUALITY screen, the save and the web build know only LEVELS, and every
+## reader goes through value() and allows(), which lay this over the row. `--high=0` as a game argument turns it off (the
+## plain Full row, for comparing and for a weak graphics chip). msaa: Viewport.MSAA_*; atlas: the sun's shadow map, in pixels;
+## shadow_soft: RenderingServer.SHADOW_QUALITY_*; shadow_far: how far from the camera the land's sun casts shadows, in
+## metres (overworld_sky.gd asks for 32); load_r: chunks of land built around the hero, each way (3 is 7 x 7 = 280 m across).
+const DESK_FULL := {
+	"msaa": Viewport.MSAA_4X, "atlas": 4096, "shadow_soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "shadow_far": 56.0, "load_r": 3,
+}
+static var _high := -1
 static var _atlas := -1
+static var _soft := -1
 ## The desktop add-on (desk.pck, tools/build.py): the grain textures, which only a look that is not the ink-and-cel one
 ## samples. index.html fetches it on the Full tier in such a look only; -1 not tried yet, 0 absent, 1 mounted.
 static var _addon := -1
@@ -51,12 +62,20 @@ static func valid(level: String) -> bool:
 	return LEVELS.has(level)
 
 
+## True when DESK_FULL is in force for this level: the desktop build, Full, and no `--high=0`.
+static func high(level: String) -> bool:
+	if _high < 0:
+		_high = 0 if OS.has_feature("web") or "--high=0" in OS.get_cmdline_user_args() else 1
+	return _high == 1 and level == DEFAULT
+
+
 static func allows(level: String, feature: String) -> bool:
-	var row: Dictionary = LEVELS.get(level, LEVELS["safe"])
-	return bool(row.get(feature, level == DEFAULT))
+	return bool(value(level, feature, level == DEFAULT))
 
 
 static func value(level: String, key: String, fallback: Variant) -> Variant:
+	if high(level) and DESK_FULL.has(key):
+		return DESK_FULL[key]
 	var row: Dictionary = LEVELS.get(level, LEVELS["safe"])
 	return row.get(key, fallback)
 
@@ -69,6 +88,11 @@ static func tune_light(l: Light3D, level: String) -> void:
 	var want := bool(l.get_meta("q_shadow")) and allows(level, "shadows")
 	if l.shadow_enabled != want:
 		l.shadow_enabled = want
+	# A sun that names its own reach (meta "q_far", metres: the land's, overworld_sky.gd) reaches farther where the level says so.
+	if l is DirectionalLight3D and l.has_meta("q_far"):
+		var far := maxf(float(l.get_meta("q_far")), float(value(level, "shadow_far", 0.0)))
+		if not is_equal_approx((l as DirectionalLight3D).directional_shadow_max_distance, far):
+			(l as DirectionalLight3D).directional_shadow_max_distance = far
 
 
 static func tune_sky(sky: Sky, level: String) -> void:
@@ -77,8 +101,9 @@ static func tune_sky(sky: Sky, level: String) -> void:
 		sky.radiance_size = value(level, "radiance", Sky.RADIANCE_SIZE_256)
 
 
-## Settings that live on the viewport and the engine (web only), then every light and sky already in
-## the tree. Safe to call again whenever the level changes.
+## Settings that live on the viewport and the engine, then every light and sky already in the tree. Safe to call again
+## whenever the level changes. The web sets its 3D scale from the screen and never uses MSAA; the desktop build draws at
+## full scale with the project's MSAA (2x), or the level's ("msaa", DESK_FULL), and sets the shadow filter.
 static func apply(vp: Viewport, level: String) -> void:
 	if OS.has_feature("web"):
 		# The shorter side: a load in portrait (before the phone is turned) must not pick a lower scale.
@@ -88,12 +113,20 @@ static func apply(vp: Viewport, level: String) -> void:
 		var scale := clampf(clampf(640.0 / maxf(px, 1.0), 0.45, 1.0) * float(value(level, "scale_k", 1.0)), 0.3, 1.0)
 		if not is_equal_approx(vp.scaling_3d_scale, scale):
 			vp.scaling_3d_scale = scale
-		# With shadows off the atlas is released (size 0), not left allocated. The pixel-ratio cap (dpr_cap) is read by
-		# index.html before the engine starts; a level change reaches it at the next launch.
-		var atlas := int(value(level, "atlas", 1024))
-		if atlas != _atlas:
-			_atlas = atlas
-			RenderingServer.directional_shadow_atlas_set_size(atlas, true)
+		# The pixel-ratio cap (dpr_cap) is read by index.html before the engine starts; a level change reaches it at the next launch.
+	else:
+		var msaa := int(value(level, "msaa", Viewport.MSAA_2X)) as Viewport.MSAA
+		if vp.msaa_3d != msaa:
+			vp.msaa_3d = msaa
+		var soft := int(value(level, "shadow_soft", RenderingServer.SHADOW_QUALITY_SOFT_LOW))
+		if soft != _soft:
+			_soft = soft
+			RenderingServer.directional_soft_shadow_filter_set_quality(soft as RenderingServer.ShadowQuality)
+	# With shadows off the atlas is released (size 0), not left allocated.
+	var atlas := int(value(level, "atlas", 1024))
+	if atlas != _atlas:
+		_atlas = atlas
+		RenderingServer.directional_shadow_atlas_set_size(atlas, true)
 	var tree := vp.get_tree()
 	if tree == null:
 		return
