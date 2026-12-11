@@ -652,6 +652,44 @@ scenario('war-boot', 'War: three bots gather and bank for 60 s of ticks; two run
   return { ok, notes };
 });
 
+// ---- 4a3. War mode, phase 3: `--autoplay=war --war-fort` (war_fort_bot.gd) has a bot clan of three found itself,
+// plant its banner and build a timber fort with a store, a tower and a workshop that makes arrows; a fourth bot, of no
+// clan, walks up and is shot (one arrow from the clan store a shot); the clan stops paying, so the walls decay over the
+// war days (`--war-day=600` makes a day one minute of ticks; `--war-speed=10` runs ten ticks a frame); the raider
+// hacks the gate and the banner down, the fort falls and its store is looted. Two runs must print the same lines.
+// `WAR save ok` says the state came back whole from JSON mid-fight and that a phase 1 state still loads.
+scenario('war-fort', 'War: a bot clan builds a fort, its tower shoots a raider with the store\'s arrows, unpaid upkeep decays the walls, the banner breaks and the fort falls; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const done = [];
+  let saves = true;
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-fort', '--war-seed=44', '--war-day=600', '--war-speed=10'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 280);
+    const fort = c.find(/^WAR fort /) || '';
+    const line = c.find(/^WAR done /) || '';
+    if (c.find(/^WAR save /) !== 'WAR save ok') notes.push(`run ${run}: ${c.find(/^WAR save /) || 'no WAR save line'}`), (saves = false);
+    notes.push(...errorNotes([c]), `run ${run}: ${fort || 'no WAR fort line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    done.push(`${fort}\n${line}`);
+  }
+  const field = (k) => (done[0].match(new RegExp(` ${k}=(\\S+)`)) || [])[1] || '';
+  const num = (k) => Number(field(k));
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const built = JSON.parse(field('built') || '{}');
+  need(built.store >= 1 && built.tower >= 1 && built.workshop >= 1 && built.gate >= 1 && built.wall >= 8, `the fort is not whole: built ${JSON.stringify(built)}`);
+  need(num('shots') > 0 && num('made') > 0, 'the tower never shot the raider');
+  need(num('made') - num('shots') === num('arrows_left'), `arrows: ${field('made')} made, ${field('shots')} shot, ${field('arrows_left')} left in the store`);
+  need(num('unpaid') >= 1 && num('wall_low') < 100, `no decay: ${field('unpaid')} unpaid days, lowest wall at ${field('wall_low')} percent`);
+  need(field('fell') === 'broken' && num('forts') === 0, `the fort did not fall with its banner (fell=${field('fell')})`);
+  need(saves, 'the state does not survive a save, or a phase 1 save does not load');
+  need(/^[0-9a-f]{64}$/.test(field('hash')) && done[0] === done[1], 'the two runs differ');
+  return { ok, notes };
+});
+
 // ---- 4b. world agility (docs/COMBAT_RULES.md section 6, acceptance in section 9)
 
 // `--autoplay=gather --agility`: the hero moves by the real movement code on a cleared lane,

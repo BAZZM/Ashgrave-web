@@ -248,13 +248,13 @@ func _input(event: InputEvent) -> void:
 					_builder().toggle()
 				_close()
 			KEY_B:
-				if screen == "" and world.is_land and world.has_method("builder") and world.started:
+				if screen == "" and _can_build() and world.started:
 					world.builder().toggle()
 			KEY_X:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().remove()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
-				if screen == "" and _builder() != null and _builder().active:
+				if screen == "" and _builder() != null and _builder().active and event.keycode - KEY_1 < _builder().ORDER.size():
 					_builder().pick = _builder().ORDER[event.keycode - KEY_1]
 
 
@@ -265,12 +265,12 @@ func _builder() -> Variant:
 
 ## Whether this world can build at all (the land; not the pin's stand-in world).
 func _can_build() -> bool:
-	return world.is_land and world.has_method("builder") and world.get("war") == null
+	return world.is_land and world.has_method("builder") and (world.get("war") == null or world.war.fort.can_build())
 
 
 ## The piece bar shown while building: one box per piece, under the top buttons.
 func _build_bar() -> Array:
-	var n := 9  # overworld_build.gd ORDER
+	var n: int = 9 if _builder() == null else _builder().ORDER.size()  # overworld_build.gd ORDER: 9; War's forts: 7
 	var w := minf(96.0, (size.x - 440.0) / n - 8.0)
 	var out: Array = []
 	for i in n:
