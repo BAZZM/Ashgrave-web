@@ -30,6 +30,8 @@ func _init(hud: WorldHud) -> void:
 func press(index: int, pos: Vector2) -> void:
 	var world := h.world
 	var size := h.size
+	if world.get("war") != null and world.war.press(h, pos):
+		return
 	var bld: Variant = h._builder()
 	if h._can_build():
 		if h._tap(h._buttons().build).has_point(pos):
@@ -62,7 +64,7 @@ func press(index: int, pos: Vector2) -> void:
 		h.open("skills")
 	elif world.is_land and h._tap(b.quests).has_point(pos):
 		h.open("quests")
-	elif world.is_land and h._tap(b.online).has_point(pos):
+	elif world.is_land and world.get("war") == null and h._tap(b.online).has_point(pos):
 		h.open("players")
 	elif h._tap(b.bag).has_point(pos):
 		h.open("bag")
@@ -85,6 +87,7 @@ func draw_title(s: Vector2) -> void:
 			stats += "     Ascension %d" % dd.loop
 		h._art_title = true
 		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % h.build, Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
+		_draw_war_button()
 		return
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
 	h._art_title = true
@@ -101,10 +104,18 @@ func draw_title(s: Vector2) -> void:
 	h._text(line, Vector2(s.x * 0.5, s.y * 0.48), 24, Color(1, 1, 1, 0.8))
 	h._text("TAP TO BEGIN", Vector2(s.x * 0.5, s.y * 0.74), 36, Color(1, 1, 1, 0.55 + 0.45 * sin(h._clock * 3.0)))
 	h._text("Build %d" % h.build, Vector2(s.x - 110, s.y - 30), 18, Color(1, 1, 1, 0.6))
+	_draw_war_button()
+
+
+func _draw_war_button() -> void:
+	if h.world.has_method("war_pick"):
+		h._box(h.war_button())
+		h._text("WAR", h.war_button().get_center() + Vector2(0, 9), 26, Color.WHITE)
 
 
 func draw(s: Vector2) -> void:
 	var world := h.world
+	var war: Variant = world.get("war")
 	var reach := 22.0 if world.is_land else 11.0
 	for e in world.ents:
 		var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
@@ -128,9 +139,13 @@ func draw(s: Vector2) -> void:
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
 		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()]
-	h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
-	h._garlic(Vector2(68, 106), 11.0)
-	h._text("%d garlic     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
+	if war != null:
+		h._text(war.hud_line(), Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
+		war.draw_hud(h)
+	else:
+		h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
+		h._garlic(Vector2(68, 106), 11.0)
+		h._text("%d garlic     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
 
 	var b := h._buttons()
 	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
@@ -138,7 +153,7 @@ func draw(s: Vector2) -> void:
 		h._text(key.to_upper(), (b[key] as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
 		if not Look.touch():
 			h._text(KEYS[key], Vector2((b[key] as Rect2).end.x - 12, (b[key] as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
-	if world.is_land:
+	if world.is_land and war == null:
 		h._box(b.online, Online.connected and Online.count() > 0)
 		var net := "OFFLINE"
 		if Online.enabled:
@@ -194,7 +209,7 @@ func draw(s: Vector2) -> void:
 		_trk_rev = Quests.rev
 		_trk = h.tracker_lines()
 	var qy := 166.0 if world.is_land and not Run.data.task.is_empty() else 140.0
-	for line in _trk:
+	for line in ([] if war != null else _trk):
 		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, 520.0)
 		qy += 22.0
 	if world.is_land and not Run.data.task.is_empty():
@@ -205,7 +220,7 @@ func draw(s: Vector2) -> void:
 		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
 		var cap := _caption_place(s, b)
 		h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width)
-	if world.is_land:
+	if world.is_land and war == null:
 		_draw_dash(b.dash)
 
 

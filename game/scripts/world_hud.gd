@@ -265,7 +265,7 @@ func _builder() -> Variant:
 
 ## Whether this world can build at all (the land; not the pin's stand-in world).
 func _can_build() -> bool:
-	return world.is_land and world.has_method("builder")
+	return world.is_land and world.has_method("builder") and world.get("war") == null
 
 
 ## The piece bar shown while building: one box per piece, under the top buttons.
@@ -278,6 +278,11 @@ func _build_bar() -> Array:
 	return out
 
 
+## The title's War button (the land only; the tower and the pin's stand-in world have none).
+func war_button() -> Rect2:
+	return Rect2(48, size.y - 100, 170, 60)
+
+
 func _close() -> void:
 	if screen != "" and screen != "talk":
 		Sfx.ui("ui_close")
@@ -286,6 +291,9 @@ func _close() -> void:
 
 func _press(index: int, pos: Vector2) -> void:
 	if not world.started:
+		if world.has_method("war_pick") and _tap(war_button()).has_point(pos):
+			world.war_pick()
+			return
 		world.begin()
 		return
 	if screen == "talk":
