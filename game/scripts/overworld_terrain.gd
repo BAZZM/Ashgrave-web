@@ -451,7 +451,7 @@ func _step_ground() -> void:
 	for bi in Land.BRIDGES.size():
 		if rect.has_point((Land.BRIDGES[bi] as Rect2).get_center()):
 			steps.append([STEP_BRIDGE, bi])
-	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)):
+	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)) or rect.has_point(Land.WHARF):
 		steps.append([STEP_TOWN])
 	steps.append([STEP_BATCH])
 
@@ -475,7 +475,7 @@ func _step_row(cz: int) -> void:
 		if not Land.in_bounds(p.x, p.y):
 			continue
 		var b := Land.biome(p.x, p.y)
-		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y):
+		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
@@ -779,6 +779,49 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 		e.depleted = true
 	show_node(e, not e.depleted)
 	chunk.ents.append(e)
+
+
+## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
+## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
+## inside it. 1 when nothing is in the way.
+func clear_line(from: Vector3, to: Vector3) -> float:
+	var d := Vector2(to.x - from.x, to.z - from.z)
+	var l2 := d.length_squared()
+	var best := 1.0
+	var o2 := Vector2(from.x, from.z)
+	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
+		return best  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+	# The town wall: the camera stays on the hero's side of it.
+	var oc := Vector2(from.x, from.z) - Land.VILLAGE
+	var inside := oc.length() < Land.WALL_R
+	var rr := Land.WALL_R + (-1.3 if inside else 1.3)
+	var qb := oc.dot(d)
+	var disc := qb * qb - l2 * (oc.length_squared() - rr * rr)
+	if disc > 0.0:
+		var tw := (-qb + (sqrt(disc) if inside else -sqrt(disc))) / l2
+		var at := oc + d * tw
+		var gate := false
+		for g in Land.GATES:
+			gate = gate or absf(angle_difference(atan2(at.y, at.x), float(g))) < Land.GATE_HALF * 0.8
+		if tw > 0.0 and tw < best and not gate:
+			best = tw
+	var c := _chunk_of(from)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			var ch: Variant = ow._chunks.get(c + Vector2i(dx, dz))
+			if ch == null:
+				continue
+			for o in ch.obstacles:
+				if float(o.z) < 2.0:
+					continue
+				var to_o := Vector2(o.x - from.x, o.y - from.z)
+				var t := to_o.dot(d) / l2
+				var h2: float = float(o.z) * float(o.z) - (to_o - d * t).length_squared()
+				if h2 > 0.0:
+					var t0 := t - sqrt(h2 / l2)
+					if t0 > 0.0 and t0 < best:
+						best = t0
+	return 1.0 if best >= 1.0 else maxf(best - 0.06, 0.3)
 
 
 ## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).
