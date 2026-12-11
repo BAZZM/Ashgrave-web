@@ -297,6 +297,84 @@
    "cloth_thrall_fl_1",
    "cloth_thrall_fl_2",
    "cloth_thrall_fl_3",
+   "cloth_civ_gown_charcoal_fl_1",
+   "cloth_civ_gown_charcoal_fl_2",
+   "cloth_civ_gown_charcoal_fl_3",
+   "cloth_civ_gown_charcoal_fr_1",
+   "cloth_civ_gown_charcoal_fr_2",
+   "cloth_civ_gown_charcoal_fr_3",
+   "cloth_civ_gown_charcoal_sl_1",
+   "cloth_civ_gown_charcoal_sl_2",
+   "cloth_civ_gown_charcoal_sl_3",
+   "cloth_civ_gown_charcoal_sr_1",
+   "cloth_civ_gown_charcoal_sr_2",
+   "cloth_civ_gown_charcoal_sr_3",
+   "cloth_civ_gown_charcoal_bl_1",
+   "cloth_civ_gown_charcoal_bl_2",
+   "cloth_civ_gown_charcoal_bl_3",
+   "cloth_civ_gown_charcoal_br_1",
+   "cloth_civ_gown_charcoal_br_2",
+   "cloth_civ_gown_charcoal_br_3",
+   "cloth_civ_gown_bone_fl_1",
+   "cloth_civ_gown_bone_fl_2",
+   "cloth_civ_gown_bone_fl_3",
+   "cloth_civ_gown_bone_fr_1",
+   "cloth_civ_gown_bone_fr_2",
+   "cloth_civ_gown_bone_fr_3",
+   "cloth_civ_gown_bone_sl_1",
+   "cloth_civ_gown_bone_sl_2",
+   "cloth_civ_gown_bone_sl_3",
+   "cloth_civ_gown_bone_sr_1",
+   "cloth_civ_gown_bone_sr_2",
+   "cloth_civ_gown_bone_sr_3",
+   "cloth_civ_gown_bone_bl_1",
+   "cloth_civ_gown_bone_bl_2",
+   "cloth_civ_gown_bone_bl_3",
+   "cloth_civ_gown_bone_br_1",
+   "cloth_civ_gown_bone_br_2",
+   "cloth_civ_gown_bone_br_3",
+   "cloth_civ_apron_brown_nobib_l_1",
+   "cloth_civ_apron_brown_nobib_l_2",
+   "cloth_civ_apron_brown_nobib_l_3",
+   "cloth_civ_apron_brown_nobib_r_1",
+   "cloth_civ_apron_brown_nobib_r_2",
+   "cloth_civ_apron_brown_nobib_r_3",
+   "cloth_civ_apron_leather_l_1",
+   "cloth_civ_apron_leather_l_2",
+   "cloth_civ_apron_leather_l_3",
+   "cloth_civ_apron_leather_r_1",
+   "cloth_civ_apron_leather_r_2",
+   "cloth_civ_apron_leather_r_3",
+   "cloth_civ_cloak_cloakslate_l_1",
+   "cloth_civ_cloak_cloakslate_l_2",
+   "cloth_civ_cloak_cloakslate_l_3",
+   "cloth_civ_cloak_cloakslate_r_1",
+   "cloth_civ_cloak_cloakslate_r_2",
+   "cloth_civ_cloak_cloakslate_r_3",
+   "cloth_civ_gown_soot_fl_1",
+   "cloth_civ_gown_soot_fl_2",
+   "cloth_civ_gown_soot_fl_3",
+   "cloth_civ_gown_soot_fr_1",
+   "cloth_civ_gown_soot_fr_2",
+   "cloth_civ_gown_soot_fr_3",
+   "cloth_civ_gown_soot_sl_1",
+   "cloth_civ_gown_soot_sl_2",
+   "cloth_civ_gown_soot_sl_3",
+   "cloth_civ_gown_soot_sr_1",
+   "cloth_civ_gown_soot_sr_2",
+   "cloth_civ_gown_soot_sr_3",
+   "cloth_civ_gown_soot_bl_1",
+   "cloth_civ_gown_soot_bl_2",
+   "cloth_civ_gown_soot_bl_3",
+   "cloth_civ_gown_soot_br_1",
+   "cloth_civ_gown_soot_br_2",
+   "cloth_civ_gown_soot_br_3",
+   "cloth_civ_ragcape_navy_l_1",
+   "cloth_civ_ragcape_navy_l_2",
+   "cloth_civ_ragcape_navy_l_3",
+   "cloth_civ_ragcape_navy_r_1",
+   "cloth_civ_ragcape_navy_r_2",
+   "cloth_civ_ragcape_navy_r_3",
    "cloth_wight_fl_1",
    "cloth_wight_fl_2",
    "cloth_wight_fl_3",
@@ -5680,6 +5758,1611 @@
    "equip_key": "feet.underclothes"
   },
   {
+   "file": "head_town_face_embereye.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 439,
+   "verts": 270,
+   "bytes": 49072,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember",
+    "eyes",
+    "skin_face"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "face_hair_features",
+    "town_visor_glow"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "head_civ_face_beard_white.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 651,
+   "verts": 402,
+   "bytes": 64456,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "eyes",
+    "hair_white",
+    "skin_face"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "face_hair_features",
+    "civ_face_beard_white"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "head_civ_hood_charcoal.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 292,
+   "verts": 199,
+   "bytes": 38868,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "robe_charcoal",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "neck_civ_shawl_blood.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 332,
+   "verts": 231,
+   "bytes": 43600,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_dark"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_charcoal.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 720,
+   "verts": 409,
+   "bytes": 68524,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather",
+    "robe_charcoal"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_civ_sleeves_charcoal.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 710,
+   "verts": 398,
+   "bytes": 57800,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "robe_charcoal"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "legs_civ_trousers_soot.glb",
+   "slot": "legs",
+   "layer": "underclothes",
+   "tris": 630,
+   "verts": 344,
+   "bytes": 47180,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_soot"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.underclothes"
+  },
+  {
+   "file": "feet_civ_boots_leather.glb",
+   "slot": "feet",
+   "layer": "underclothes",
+   "tris": 416,
+   "verts": 254,
+   "bytes": 36480,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_boots_leather_ring0_l",
+    "civ_boots_leather_ring0_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "skirt_civ_gown_charcoal.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 1052,
+   "verts": 668,
+   "bytes": 76664,
+   "bones_weighted": [
+    "cloth_civ_gown_charcoal_bl_1",
+    "cloth_civ_gown_charcoal_bl_2",
+    "cloth_civ_gown_charcoal_bl_3",
+    "cloth_civ_gown_charcoal_br_1",
+    "cloth_civ_gown_charcoal_br_2",
+    "cloth_civ_gown_charcoal_br_3",
+    "cloth_civ_gown_charcoal_fl_1",
+    "cloth_civ_gown_charcoal_fl_2",
+    "cloth_civ_gown_charcoal_fl_3",
+    "cloth_civ_gown_charcoal_fr_1",
+    "cloth_civ_gown_charcoal_fr_2",
+    "cloth_civ_gown_charcoal_fr_3",
+    "cloth_civ_gown_charcoal_sl_1",
+    "cloth_civ_gown_charcoal_sl_2",
+    "cloth_civ_gown_charcoal_sl_3",
+    "cloth_civ_gown_charcoal_sr_1",
+    "cloth_civ_gown_charcoal_sr_2",
+    "cloth_civ_gown_charcoal_sr_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_gown_charcoal_bl_1",
+    "cloth_civ_gown_charcoal_bl_2",
+    "cloth_civ_gown_charcoal_bl_3",
+    "cloth_civ_gown_charcoal_br_1",
+    "cloth_civ_gown_charcoal_br_2",
+    "cloth_civ_gown_charcoal_br_3",
+    "cloth_civ_gown_charcoal_fl_1",
+    "cloth_civ_gown_charcoal_fl_2",
+    "cloth_civ_gown_charcoal_fl_3",
+    "cloth_civ_gown_charcoal_fr_1",
+    "cloth_civ_gown_charcoal_fr_2",
+    "cloth_civ_gown_charcoal_fr_3",
+    "cloth_civ_gown_charcoal_sl_1",
+    "cloth_civ_gown_charcoal_sl_2",
+    "cloth_civ_gown_charcoal_sl_3",
+    "cloth_civ_gown_charcoal_sr_1",
+    "cloth_civ_gown_charcoal_sr_2",
+    "cloth_civ_gown_charcoal_sr_3"
+   ],
+   "materials": [
+    "robe_charcoal"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
+   "file": "head_civ_hood_bone.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 292,
+   "verts": 199,
+   "bytes": 38864,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_bone",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_bone.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 720,
+   "verts": 409,
+   "bytes": 68524,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_bone",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_civ_sleeves_bone.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 710,
+   "verts": 398,
+   "bytes": 57788,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_bone"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "skirt_civ_gown_bone.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 1052,
+   "verts": 668,
+   "bytes": 76576,
+   "bones_weighted": [
+    "cloth_civ_gown_bone_bl_1",
+    "cloth_civ_gown_bone_bl_2",
+    "cloth_civ_gown_bone_bl_3",
+    "cloth_civ_gown_bone_br_1",
+    "cloth_civ_gown_bone_br_2",
+    "cloth_civ_gown_bone_br_3",
+    "cloth_civ_gown_bone_fl_1",
+    "cloth_civ_gown_bone_fl_2",
+    "cloth_civ_gown_bone_fl_3",
+    "cloth_civ_gown_bone_fr_1",
+    "cloth_civ_gown_bone_fr_2",
+    "cloth_civ_gown_bone_fr_3",
+    "cloth_civ_gown_bone_sl_1",
+    "cloth_civ_gown_bone_sl_2",
+    "cloth_civ_gown_bone_sl_3",
+    "cloth_civ_gown_bone_sr_1",
+    "cloth_civ_gown_bone_sr_2",
+    "cloth_civ_gown_bone_sr_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_gown_bone_bl_1",
+    "cloth_civ_gown_bone_bl_2",
+    "cloth_civ_gown_bone_bl_3",
+    "cloth_civ_gown_bone_br_1",
+    "cloth_civ_gown_bone_br_2",
+    "cloth_civ_gown_bone_br_3",
+    "cloth_civ_gown_bone_fl_1",
+    "cloth_civ_gown_bone_fl_2",
+    "cloth_civ_gown_bone_fl_3",
+    "cloth_civ_gown_bone_fr_1",
+    "cloth_civ_gown_bone_fr_2",
+    "cloth_civ_gown_bone_fr_3",
+    "cloth_civ_gown_bone_sl_1",
+    "cloth_civ_gown_bone_sl_2",
+    "cloth_civ_gown_bone_sl_3",
+    "cloth_civ_gown_bone_sr_1",
+    "cloth_civ_gown_bone_sr_2",
+    "cloth_civ_gown_bone_sr_3"
+   ],
+   "materials": [
+    "cloth_bone"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
+   "file": "skirt_civ_apron_brown_nobib.glb",
+   "slot": "skirt",
+   "layer": "armour",
+   "tris": 172,
+   "verts": 134,
+   "bytes": 29068,
+   "bones_weighted": [
+    "cloth_civ_apron_brown_nobib_l_1",
+    "cloth_civ_apron_brown_nobib_l_2",
+    "cloth_civ_apron_brown_nobib_l_3",
+    "cloth_civ_apron_brown_nobib_r_1",
+    "cloth_civ_apron_brown_nobib_r_2",
+    "cloth_civ_apron_brown_nobib_r_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_apron_brown_nobib_l_1",
+    "cloth_civ_apron_brown_nobib_l_2",
+    "cloth_civ_apron_brown_nobib_l_3",
+    "cloth_civ_apron_brown_nobib_r_1",
+    "cloth_civ_apron_brown_nobib_r_2",
+    "cloth_civ_apron_brown_nobib_r_3"
+   ],
+   "materials": [
+    "leather_brown"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.armour"
+  },
+  {
+   "file": "head_civ_face_beard_dark.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 651,
+   "verts": 402,
+   "bytes": 64448,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "eyes",
+    "hair",
+    "skin_face"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "face_hair_features",
+    "civ_face_beard_dark"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "hair_civ_balding_dark.glb",
+   "slot": "hair",
+   "layer": "cloak",
+   "tris": 330,
+   "verts": 201,
+   "bytes": 36604,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "hair",
+    "skin_face"
+   ],
+   "hides_regions": [
+    "head_top"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_balding_dark_scalp",
+    "civ_balding_dark_fringe"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hair.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_ash_caps.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 876,
+   "verts": 497,
+   "bytes": 79288,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_ash",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "skirt_civ_apron_leather.glb",
+   "slot": "skirt",
+   "layer": "armour",
+   "tris": 252,
+   "verts": 205,
+   "bytes": 37296,
+   "bones_weighted": [
+    "chest",
+    "cloth_civ_apron_leather_l_1",
+    "cloth_civ_apron_leather_l_2",
+    "cloth_civ_apron_leather_l_3",
+    "cloth_civ_apron_leather_r_1",
+    "cloth_civ_apron_leather_r_2",
+    "cloth_civ_apron_leather_r_3",
+    "head",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_apron_leather_l_1",
+    "cloth_civ_apron_leather_l_2",
+    "cloth_civ_apron_leather_l_3",
+    "cloth_civ_apron_leather_r_1",
+    "cloth_civ_apron_leather_r_2",
+    "cloth_civ_apron_leather_r_3"
+   ],
+   "materials": [
+    "leather"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.armour"
+  },
+  {
+   "file": "hair_civ_crop_dark.glb",
+   "slot": "hair",
+   "layer": "cloak",
+   "tris": 312,
+   "verts": 169,
+   "bytes": 28564,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "hair"
+   ],
+   "hides_regions": [
+    "head_top"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_crop_dark_cap"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hair.cloak"
+  },
+  {
+   "file": "head_civ_cap_blood.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 312,
+   "verts": 169,
+   "bytes": 28556,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_dark"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_cap_blood"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_linen.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 720,
+   "verts": 409,
+   "bytes": 68516,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_linen",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "torso_civ_vest_brown.glb",
+   "slot": "torso",
+   "layer": "armour",
+   "tris": 532,
+   "verts": 308,
+   "bytes": 53952,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather_brown"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.armour"
+  },
+  {
+   "file": "arms_civ_rolled_linen.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 534,
+   "verts": 316,
+   "bytes": 49308,
+   "bones_weighted": [
+    "chest",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_linen"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "head_civ_face_beard_grey_short.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 591,
+   "verts": 369,
+   "bytes": 60676,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "eyes",
+    "hair_grey",
+    "skin_face"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "face_hair_features",
+    "civ_face_beard_grey_short"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "hair_civ_long_grey.glb",
+   "slot": "hair",
+   "layer": "cloak",
+   "tris": 796,
+   "verts": 587,
+   "bytes": 67400,
+   "bones_weighted": [
+    "chest",
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "hair_grey"
+   ],
+   "hides_regions": [
+    "head_top"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_long_grey_cap"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hair.cloak"
+  },
+  {
+   "file": "head_civ_hat_brown.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 264,
+   "verts": 145,
+   "bytes": 42568,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather",
+    "leather_brown"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_hat_brown"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_slate.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 720,
+   "verts": 409,
+   "bytes": 68532,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_slate",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_civ_rolled_slate.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 534,
+   "verts": 316,
+   "bytes": 49312,
+   "bones_weighted": [
+    "chest",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_slate"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "feet_civ_shoewraps_leather_ash.glb",
+   "slot": "feet",
+   "layer": "underclothes",
+   "tris": 528,
+   "verts": 366,
+   "bytes": 51188,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_ash",
+    "leather"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_shoewraps_leather_ash_ring0_l",
+    "civ_shoewraps_leather_ash_ring0_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "head_civ_hood_cloakslate.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 292,
+   "verts": 199,
+   "bytes": 38872,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloak_slate",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "neck_civ_cloak_cloakslate.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 632,
+   "verts": 418,
+   "bytes": 66496,
+   "bones_weighted": [
+    "chest",
+    "cloth_civ_cloak_cloakslate_l_1",
+    "cloth_civ_cloak_cloakslate_l_2",
+    "cloth_civ_cloak_cloakslate_l_3",
+    "cloth_civ_cloak_cloakslate_r_1",
+    "cloth_civ_cloak_cloakslate_r_2",
+    "cloth_civ_cloak_cloakslate_r_3",
+    "head",
+    "hips",
+    "lowerarm.r",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_cloak_cloakslate_l_1",
+    "cloth_civ_cloak_cloakslate_l_2",
+    "cloth_civ_cloak_cloakslate_l_3",
+    "cloth_civ_cloak_cloakslate_r_1",
+    "cloth_civ_cloak_cloakslate_r_2",
+    "cloth_civ_cloak_cloakslate_r_3"
+   ],
+   "materials": [
+    "cloak_slate"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_cloak_cloakslate_yoke"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_soot.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 720,
+   "verts": 409,
+   "bytes": 68516,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_soot",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_civ_sleeves_soot.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 710,
+   "verts": 398,
+   "bytes": 57792,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_soot"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "head_civ_headscarf_ash.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 139,
+   "verts": 98,
+   "bytes": 26376,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_ash",
+    "hair_white"
+   ],
+   "hides_regions": [
+    "head_top"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_headscarf_ash_fringe"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "neck_civ_shawl_ash.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 332,
+   "verts": 231,
+   "bytes": 43592,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_ash"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "skirt_civ_gown_soot.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 1052,
+   "verts": 668,
+   "bytes": 76580,
+   "bones_weighted": [
+    "cloth_civ_gown_soot_bl_1",
+    "cloth_civ_gown_soot_bl_2",
+    "cloth_civ_gown_soot_bl_3",
+    "cloth_civ_gown_soot_br_1",
+    "cloth_civ_gown_soot_br_2",
+    "cloth_civ_gown_soot_br_3",
+    "cloth_civ_gown_soot_fl_1",
+    "cloth_civ_gown_soot_fl_2",
+    "cloth_civ_gown_soot_fl_3",
+    "cloth_civ_gown_soot_fr_1",
+    "cloth_civ_gown_soot_fr_2",
+    "cloth_civ_gown_soot_fr_3",
+    "cloth_civ_gown_soot_sl_1",
+    "cloth_civ_gown_soot_sl_2",
+    "cloth_civ_gown_soot_sl_3",
+    "cloth_civ_gown_soot_sr_1",
+    "cloth_civ_gown_soot_sr_2",
+    "cloth_civ_gown_soot_sr_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_gown_soot_bl_1",
+    "cloth_civ_gown_soot_bl_2",
+    "cloth_civ_gown_soot_bl_3",
+    "cloth_civ_gown_soot_br_1",
+    "cloth_civ_gown_soot_br_2",
+    "cloth_civ_gown_soot_br_3",
+    "cloth_civ_gown_soot_fl_1",
+    "cloth_civ_gown_soot_fl_2",
+    "cloth_civ_gown_soot_fl_3",
+    "cloth_civ_gown_soot_fr_1",
+    "cloth_civ_gown_soot_fr_2",
+    "cloth_civ_gown_soot_fr_3",
+    "cloth_civ_gown_soot_sl_1",
+    "cloth_civ_gown_soot_sl_2",
+    "cloth_civ_gown_soot_sl_3",
+    "cloth_civ_gown_soot_sr_1",
+    "cloth_civ_gown_soot_sr_2",
+    "cloth_civ_gown_soot_sr_3"
+   ],
+   "materials": [
+    "cloth_soot"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
+   "file": "neck_civ_ragcape_navy.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 442,
+   "verts": 299,
+   "bytes": 52772,
+   "bones_weighted": [
+    "chest",
+    "cloth_civ_ragcape_navy_l_1",
+    "cloth_civ_ragcape_navy_l_2",
+    "cloth_civ_ragcape_navy_l_3",
+    "cloth_civ_ragcape_navy_r_1",
+    "cloth_civ_ragcape_navy_r_2",
+    "cloth_civ_ragcape_navy_r_3",
+    "head",
+    "hips",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [
+    "cloth_civ_ragcape_navy_l_1",
+    "cloth_civ_ragcape_navy_l_2",
+    "cloth_civ_ragcape_navy_l_3",
+    "cloth_civ_ragcape_navy_r_1",
+    "cloth_civ_ragcape_navy_r_2",
+    "cloth_civ_ragcape_navy_r_3"
+   ],
+   "materials": [
+    "cloth_navy"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_ragcape_navy_yoke"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "head_civ_hood_navy.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 292,
+   "verts": 199,
+   "bytes": 38872,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_navy",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "torso_civ_tunic_ash.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 720,
+   "verts": 409,
+   "bytes": 68512,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_ash",
+    "leather"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
    "file": "head_wight_head.glb",
    "slot": "head",
    "layer": "underclothes",
@@ -6284,6 +7967,150 @@
     "lean": 0.8
    }
   },
+  "npc_elder": {
+   "pieces": [
+    "head_civ_face_beard_white",
+    "head_civ_hood_charcoal",
+    "neck_civ_shawl_blood",
+    "torso_civ_tunic_charcoal",
+    "arms_civ_sleeves_charcoal",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather",
+    "skirt_civ_gown_charcoal"
+   ],
+   "default_build": {
+    "lean": 0.6
+   }
+  },
+  "npc_alchemist": {
+   "pieces": [
+    "head_face_base",
+    "head_civ_hood_bone",
+    "torso_civ_tunic_bone",
+    "arms_civ_sleeves_bone",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather",
+    "skirt_civ_gown_bone",
+    "skirt_civ_apron_brown_nobib"
+   ],
+   "default_build": {
+    "lean": 0.4,
+    "narrow_waist": 0.3
+   }
+  },
+  "npc_smith": {
+   "pieces": [
+    "head_civ_face_beard_dark",
+    "hair_civ_balding_dark",
+    "torso_civ_tunic_ash_caps",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather",
+    "skirt_civ_apron_leather"
+   ],
+   "default_build": {
+    "thick_arms": 1.2,
+    "broad": 0.9,
+    "bulk": 0.8
+   }
+  },
+  "npc_store": {
+   "pieces": [
+    "head_face_base",
+    "hair_civ_crop_dark",
+    "head_civ_cap_blood",
+    "torso_civ_tunic_linen",
+    "torso_civ_vest_brown",
+    "arms_civ_rolled_linen",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather"
+   ],
+   "default_build": {
+    "bulk": 0.6,
+    "heavy": 0.6
+   }
+  },
+  "npc_fisher": {
+   "pieces": [
+    "head_civ_face_beard_grey_short",
+    "hair_civ_long_grey",
+    "head_civ_hat_brown",
+    "torso_civ_tunic_slate",
+    "arms_civ_rolled_slate",
+    "legs_civ_trousers_soot",
+    "feet_civ_shoewraps_leather_ash"
+   ],
+   "default_build": {
+    "lean": 0.5
+   }
+  },
+  "npc_ranger": {
+   "pieces": [
+    "head_face_base",
+    "head_civ_hood_cloakslate",
+    "neck_civ_cloak_cloakslate",
+    "torso_civ_tunic_soot",
+    "torso_civ_vest_brown",
+    "arms_civ_sleeves_soot",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather"
+   ],
+   "default_build": {
+    "lean": 0.6,
+    "narrow_waist": 0.2
+   }
+  },
+  "npc_nan": {
+   "pieces": [
+    "head_face_base",
+    "head_civ_headscarf_ash",
+    "neck_civ_shawl_ash",
+    "torso_civ_tunic_soot",
+    "arms_civ_sleeves_soot",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather",
+    "skirt_civ_gown_soot"
+   ],
+   "default_build": {
+    "heavy": 0.5,
+    "bulk": 0.3
+   },
+   "scale": 0.9
+  },
+  "npc_oswin": {
+   "pieces": [
+    "head_town_face_embereye",
+    "head_plate_sallet",
+    "torso_plate_cuirass",
+    "arms_plate_vambraces",
+    "legs_plate_greaves",
+    "feet_plate_sabatons",
+    "shoulder_l_plate_pauldron",
+    "shoulder_r_plate_pauldron",
+    "torso_civ_tunic_soot",
+    "arms_civ_sleeves_soot",
+    "legs_civ_trousers_soot",
+    "hands_heir_gloves",
+    "neck_civ_ragcape_navy"
+   ],
+   "default_build": {
+    "bulk": 0.4,
+    "broad": 0.5
+   }
+  },
+  "npc_task": {
+   "pieces": [
+    "head_face_base",
+    "head_civ_hood_navy",
+    "neck_civ_ragcape_navy",
+    "torso_civ_tunic_ash",
+    "arms_civ_sleeves_soot",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather"
+   ],
+   "default_build": {
+    "lean": 0.3
+   }
+  },
   "wight": {
    "pieces": [
     "head_wight_head",
@@ -6820,6 +8647,161 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 3
+    },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": -12.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 17.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": -7.6,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": -3.2,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": -5.1,
+     "verts_inside": 11,
+     "verts_under_2mm": 17
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 17.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": -7.6,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": -3.2,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": -11.1,
+     "verts_inside": 15,
+     "verts_under_2mm": 15
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": -7.8,
+     "verts_inside": 10,
+     "verts_under_2mm": 13
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 45.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": -7.6,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": -7.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": -3.2,
+     "verts_inside": 6,
+     "verts_under_2mm": 9
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": -27.7,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": -7.6,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": -3.2,
+     "verts_inside": 6,
+     "verts_under_2mm": 9
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 17.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": -7.6,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": -3.2,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 11.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 19.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 17.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": -7.6,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
     },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
@@ -7373,6 +9355,161 @@
      "verts_inside": 1,
      "verts_under_2mm": 10
     },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 10.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": -8.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": -7.5,
+     "verts_inside": 8,
+     "verts_under_2mm": 8
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 0.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 10.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": -8.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": -7.2,
+     "verts_inside": 12,
+     "verts_under_2mm": 16
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 48.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": -21.7,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": -8.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 13.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": -8.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 0.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 10.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": -8.4,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 11.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 17.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 10.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": -4.8,
+     "verts_inside": 6,
+     "verts_under_2mm": 8
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -7925,6 +10062,161 @@
      "verts_inside": 0,
      "verts_under_2mm": 7
     },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": -6.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": -6.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": -2.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 8
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 46.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": 2.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": -6.8,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": -6.8,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": -6.5,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 17.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -8475,6 +10767,161 @@
     "feet_thrall_bare": {
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": -2.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 11.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": 2.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 11.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": 2.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": -1.3,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": -4.2,
+     "verts_inside": 6,
+     "verts_under_2mm": 12
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 46.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": 10.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": 2.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": 2.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 11.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": 2.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 17.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 11.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": -3.4,
+     "verts_inside": 2,
      "verts_under_2mm": 2
     },
     "head_wight_head": {
@@ -9029,6 +11476,161 @@
      "verts_inside": 0,
      "verts_under_2mm": 5
     },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": -0.6,
+     "verts_inside": 1,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 19.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": -5.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": -3.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 0.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 19.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": -5.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": -0.4,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": -4.5,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 46.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": -5.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": 14.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 3.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": -5.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 0.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 19.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": -5.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": 4.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 18.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 19.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": -5.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 5
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -9580,6 +12182,161 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 4
+    },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": 5.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": 5.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": 4.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 47.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": 5.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": 14.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": 6.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": 5.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": 6.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 1.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": 5.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 17.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": 5.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
@@ -10133,6 +12890,161 @@
      "verts_inside": 0,
      "verts_under_2mm": 7
     },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": -6.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": -0.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 0.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": -0.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": -5.7,
+     "verts_inside": 3,
+     "verts_under_2mm": 4
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": -6.6,
+     "verts_inside": 12,
+     "verts_under_2mm": 14
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 46.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": -0.9,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": -0.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 7.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": -0.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 0.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": -0.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 9.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 18.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": -6.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -10682,6 +13594,161 @@
     },
     "feet_thrall_bare": {
      "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_town_face_embereye": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_white": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_charcoal": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_blood": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_charcoal": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_sleeves_charcoal": {
+     "min_clearance_mm": 4.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_civ_trousers_soot": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_boots_leather": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_bone": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_bone": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_sleeves_bone": {
+     "min_clearance_mm": 4.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_dark": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash_caps": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_crop_dark": {
+     "min_clearance_mm": 46.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_linen": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_vest_brown": {
+     "min_clearance_mm": 14.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_linen": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_face_beard_grey_short": {
+     "min_clearance_mm": 4.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hair_civ_long_grey": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_slate": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_rolled_slate": {
+     "min_clearance_mm": 5.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_civ_shoewraps_leather_ash": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_cloakslate": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_cloak_cloakslate": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_soot": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_civ_sleeves_soot": {
+     "min_clearance_mm": 4.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_ash": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_shawl_ash": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_civ_ragcape_navy": {
+     "min_clearance_mm": 17.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_hood_navy": {
+     "min_clearance_mm": 10.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_civ_tunic_ash": {
+     "min_clearance_mm": 7.4,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },

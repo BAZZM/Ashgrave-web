@@ -34,6 +34,46 @@ Pushed in reviewed parts; QC images are in `qc_v5/` (JPEG, to keep the folder sm
   distort mid-stride; seer and hexer show a faint centre line in Idle. With the render's stand-in springs (no
   collision) guardian2's streamers drop onto the legs in Walking_A; untested in Godot.
 
+### Part 2: the civilian kit and the named town cast
+
+`tools/sets/civ.py` is a shared kit of parametric civilian pieces; each call builds one piece per colour once and
+returns its file name, so NPCs share files (its header documents every function, parameter and colour).
+`tools/sets/town.py` assembles the nine town outfits from it. Run them after `face_hair` and `plate` (the file names
+sort that way). Kit pieces in this part (tris): faces with beards `head_civ_face_beard_white/_dark/_grey_short`
+(591-651); hair `hair_civ_balding_dark` 330, `crop_dark` 312, `long_grey` 796 (clumped strands); open hoods
+`head_civ_hood_charcoal/_bone/_cloakslate/_navy` 292 (hide hair, face shows); `head_civ_cap_blood` 312,
+`head_civ_hat_brown` 264 (hair shows under both), `head_civ_headscarf_ash` 139 (hides hair, white fringe); shawls
+`neck_civ_shawl_blood/_ash` 332, `neck_civ_cloak_cloakslate` 632, `neck_civ_ragcape_navy` 442; tunics
+`torso_civ_tunic_<charcoal|bone|ash|linen|slate|soot>` 720, `torso_civ_tunic_ash_caps` 876 (cap sleeves),
+`torso_civ_vest_brown` 524 (armour layer); `arms_civ_sleeves_<charcoal|bone|soot>` 710, `arms_civ_rolled_<linen|slate>`
+534; `legs_civ_trousers_soot` 630; `feet_civ_boots_leather` 416, `feet_civ_shoewraps_leather_ash` 528; gowns
+`skirt_civ_gown_<charcoal|bone|soot>` 1,052 (6 overlapping columns, each riding its own leg), aprons
+`skirt_civ_apron_leather` 252 (bib) and `_brown_nobib` 172 (armour layer, over a gown). Town-only:
+`head_town_face_embereye` 439 (Oswin's face plus an ember strip behind the sallet's visor slit).
+
+| outfit | who | look | tris | default build |
+|---|---|---|---|---|
+| npc_elder | Elder Maren | white beard, charcoal hood, tunic, sleeves and gown, blood-red shawl | 4,803 | lean 0.6 |
+| npc_alchemist | Sister Wren | bone hood, tunic, sleeves and gown, brown apron | 4,419 | lean 0.4, narrow_waist 0.3 |
+| npc_smith | Brannoc | dark beard, balding, ash cap-sleeve tunic, bare arms, black leather bib apron | 3,155 | thick_arms 1.2, broad 0.9, bulk 0.8 |
+| npc_store | storekeeper | crop hair, red cap, linen tunic with rolled sleeves, brown vest | 3,883 | bulk 0.6, heavy 0.6 |
+| npc_fisher | Old Tam | grey short beard, long grey hair, wide brown hat, slate tunic, rolled sleeves, shoe wraps | 4,063 | lean 0.5 |
+| npc_ranger | Warden Isolde | slate hood and long cloak, soot tunic and sleeves, brown jerkin | 4,359 | lean 0.6, narrow_waist 0.2 |
+| npc_nan | Nan Harrow | ash headscarf and shawl, soot tunic, sleeves and gown | 4,426 | heavy 0.5, bulk 0.3; **scale 0.9** |
+| npc_oswin | Keeper Oswin | the plate set with ember visor glow, soot tunic and sleeves under it, heir gloves, navy rag cape | 5,808 | bulk 0.4, broad 0.5 |
+| npc_task | task-giver | navy hood and rag cape, ash tunic, soot sleeves | 3,637 | lean 0.3 |
+
+- New material: `hair_white` #DCD8D0. Everything else reuses existing names.
+- 2.08 MB of new .glb (43 pieces) for this part.
+- One review round: the wide hat's lumpy crown became a clean crown with a band; the long hair became clumped strands;
+  the apron columns now follow the same legs as the gown columns under them; vest lapel and smith armholes cleaned up.
+- QC: `qc_v5/v5_town_lineup.jpg`, `v5_town_heads.jpg`, `v5_npc_<name>_sheet.jpg` and `_sprint.jpg`.
+- Known issues: in Sprint_A Wren's apron still dips behind her gown in some frames and the trousers show between gown
+  columns now and then; the shared face piece reads a little mask-like under a hood (large dark eyes); a few skin
+  flecks may show on top of the smith's shoulder (may be the preview renderer); the vest lapel keeps a small step at
+  the very top. With a slider at 1 some tunic/sleeve/trouser vertices sit up to 8 mm inside, the vest -22 mm and the
+  long hair -26 mm at lean 1 (hidden; same class as the heir shirt). At the default builds nothing is inside.
+
 ---
 
 ## Batch 4 (v4), part 1: fixes, wight, pyre
