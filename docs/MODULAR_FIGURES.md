@@ -48,3 +48,9 @@ needs no code: add its pieces and its `outfits` entry.
 - Long skirts and gowns cross a raised thigh in the sprint (the seer most).
 - Another player in exactly the hero's gear shows the hero's build (the rig is not told whose figure it draws).
 - Jamsheed and the town cast have no outfits yet.
+
+## Stat looks without a slider (11 Dec)
+
+The player's own hero (`hero_cfg()` marks it `me`, RigVisual keeps `_me`) also takes two colour changes from its
+levels: slaying turns the `cloth_bone` trim blood red, vitality warms every skin surface (`mj_figure.gd` `_look_tint`).
+`?outfit=NAME` dresses the hero only; foes always wear the outfit named for their rig kind.
