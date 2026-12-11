@@ -27,6 +27,8 @@ function heap(){try{if(mem){return mem.buffer.byteLength;}}catch(e){}return -1;}
 // memory or less starts on the phone tier (Safe); run.gd _handheld() makes the same test. __ag.tier is read by the
 // engine start below (only Full fetches the desktop add-on) and by the game.
 var DPR_CAP=2,SAFE_DPR_CAP=1.5,dpd=null,TIER='full',PHONE=false;try{var ql=new URLSearchParams(location.search).get('quality')||(ls&&ls.getItem('ashgrave_quality'))||'';PHONE=((navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)||(navigator.deviceMemory>0&&navigator.deviceMemory<=4));if(ql==='safe'||(!ql&&PHONE)){DPR_CAP=SAFE_DPR_CAP;TIER='safe';}}catch(e){}
+// The default figures (models/, outside the pack; game/scripts/mj_figure.gd) start downloading with the engine, so the game finds them in the browser's cache and the hero is dressed when the title shows. Not on the phone tier, which keeps the figures in the pack.
+try{var fg=new URLSearchParams(location.search).get('figures')||'';if(TIER==='full'&&(fg===''||fg==='mod')){["mod_manifest.json","mod_wear.json","mod_body.glb","anims_slim.glb","mod_head_face_base.glb","mod_hair_short_messy.glb","mod_head_heir_hood.glb","mod_neck_heir_scarf.glb","mod_torso_heir_shirt.glb","mod_arms_heir_wraps.glb","mod_hands_heir_gloves.glb","mod_legs_heir_trousers.glb","mod_feet_heir_boots.glb","mod_skirt_heir_tabard.glb","mod_shoulder_l_heir_pauldron.glb"].forEach(function(f){fetch('models/'+f).catch(function(){});});}}catch(e){}
 try{dpd=Object.getOwnPropertyDescriptor(window,'devicePixelRatio')||Object.getOwnPropertyDescriptor(Object.getPrototypeOf(window),'devicePixelRatio');
 if(dpd&&dpd.get){Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return Math.min(dpd.get.call(window)||1,DPR_CAP);}});}}catch(e){}
 function rdpr(){try{return dpd&&dpd.get?dpd.get.call(window):(window.devicePixelRatio||1);}catch(e){return 1;}}
@@ -197,7 +199,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_2630ed059b.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_bd69ff5a57.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -215,7 +217,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":3345518,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":3352622,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

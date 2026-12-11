@@ -553,6 +553,7 @@ func _hurt(dmg: float, dir: int) -> void:
 	p_hp -= dmg
 	hit_combo = 0
 	stats.hits_taken += 1
+	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000)])
 	stats.dmg_taken += dmg
 	_add_surge(6.0)
 	if dmg >= player_max_hp * float(Tune.B1.hurt_big_frac):

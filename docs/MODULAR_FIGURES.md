@@ -54,3 +54,14 @@ needs no code: add its pieces and its `outfits` entry.
 The player's own hero (`hero_cfg()` marks it `me`, RigVisual keeps `_me`) also takes two colour changes from its
 levels: slaying turns the `cloth_bone` trim blood red, vitality warms every skin surface (`mj_figure.gd` `_look_tint`).
 `?outfit=NAME` dresses the hero only; foes always wear the outfit named for their rig kind.
+
+## Default since 11 Dec (owner's decision, docs/DECISIONS.md)
+
+With no `figures` flag the game shows the modular figures at Full quality and the KayKit figures at Safe (the phone
+tier: the modular ones break its memory budget). `?figures=kaykit` keeps the KayKit figures anywhere, `?figures=mod`
+forces the modular ones. `index.html` starts downloading the manifest, body, clips and the hero's default pieces with
+the engine (Full tier only), so the game finds them in the browser cache. `mj_figure.gd` reads each glTF once
+(`_scene`: parsed, normals smoothed, kept as a PackedScene and instantiated per figure) and runs its work through a
+queue (`_later`, `_pump`, 5 ms a frame, the player's hero first). The first load still costs one long frame (shaders),
+which is why `duel-slam`, a duel that starts at boot, and `pin-scenes`, which must not depend on what has streamed in,
+run with `--figures=kaykit`.

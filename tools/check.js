@@ -547,7 +547,8 @@ scenario('duel-lock', 'a guardian\'s heavy blow, parried, binds the blades; the 
 }));
 
 scenario('duel-slam', 'a foe that only leaps and slams (red circle at the feet): the bot dodges every slam and wins', (ctx) => solo(ctx, {
-  args: ['--autoplay=x', '--wild=thrall', '--slam'], finish: /^RESULT /, seconds: 150,
+  args: ['--autoplay=x', '--wild=thrall', '--slam', '--figures=kaykit'],  // this duel starts at boot: the default figures' first load (one long frame) would fall on the first slam
+  finish: /^RESULT /, seconds: 150,
   verify: (lines) => (lines.some((l) => /^SLAM dodged/.test(l)) ? null : 'no SLAM dodged line') || expectResult(/^RESULT win .* hits_taken=0 /)(lines),
 }));
 
@@ -1526,7 +1527,7 @@ scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the d
   const notes = [];
   let ok = true;
   for (const g of PIN_SCENES) {
-    const { got, clean } = await pinRun(ctx, [`--golden=${g}`, '--pin=scene'], 240, notes);
+    const { got, clean } = await pinRun(ctx, [`--golden=${g}`, '--pin=scene', '--figures=kaykit'], 240, notes)  // the modular figures stream in when they arrive: the pin holds the scene with the figures in the pack;
     ok = pinCheck(`scene-${g}`, got[`scene-${g}`], notes) && clean && ok;
   }
   return { ok, notes };
