@@ -153,7 +153,8 @@ static func lean() -> bool:
 ## may cost goes by this (RigVisual's relief finish), not by which controls are showing.
 static func handheld() -> bool:
 	if _hand < 0:
-		_hand = 1 if DisplayServer.is_touchscreen_available() else 0
+		# Off the web only a phone build is one (is_touchscreen_available() is true on every desktop: see Run._handheld).
+		_hand = 1 if OS.has_feature("mobile") else 0
 		if OS.has_feature("web"):
 			# A desktop browser can report touch events without a touch screen; ask what the main pointer is.
 			var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
