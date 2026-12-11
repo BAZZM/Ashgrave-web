@@ -1,9 +1,11 @@
 extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
 
 var d: Duel
-var _pvp_cool := 0.0
+var _pvp_cool := 0.0:
+	set(v): _pvp_cool = Tick.q(v)
 var _pvp_idle := 0.0
 var _pvp_quiet := 0.0
 var _pvp_ping := 0.0
@@ -15,10 +17,52 @@ var _my_q := 0
 var _my_pst_until := 0
 var _last_letter := "L"
 var _atk_queue: Array = []
+## Tick combat (docs/TICK_COMBAT.md): the other player's clock minus mine in ms, the round trip of the sample it
+## came from (-1: none yet, only a one-way guess), and the last clock reading heard from them and when.
+var _off := 0.0
+var _off_rtt := -1.0
+var _their_tm := 0.0
+var _their_at := 0
 
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+
+
+## Send to the other player. Under tick combat every message carries my clock (`tm`, ms) and, once I have heard
+## theirs, an echo of it (`tr`) with how long I held it (`th`): extra keys, which a game without ticks ignores.
+func _send(m: Dictionary) -> void:
+	if Tick.on:
+		var now := Time.get_ticks_msec()
+		m["tm"] = now
+		if _their_at > 0:
+			m["tr"] = _their_tm
+			m["th"] = now - _their_at
+	Online.send_to(d.pvp.id, m)
+
+
+## A message with the other player's clock: keep the offset from the fastest round trip seen.
+func _clock(m: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	var had := _off_rtt >= 0.0
+	var tm := float(m.tm)
+	if m.has("tr") and m.has("th"):
+		var rtt := maxf(float(now) - float(m.tr) - float(m.th), 0.0)
+		if not had or rtt <= _off_rtt:
+			_off_rtt = rtt
+			_off = tm + rtt * 0.5 - float(now)
+	elif not had:
+		_off = tm - float(now)
+	_their_tm = tm
+	_their_at = now
+	if not had:
+		# No round trip yet (or this was the first): answer at once so both sides have one before the first blow.
+		_send({"k": "ping", "hp": d.p_hp})
+
+
+## The tick of the shared clock now, counted on the other player's clock (`theirs`) or on mine.
+func net_tick(theirs := false) -> int:
+	return floori((float(Time.get_ticks_msec()) + (_off if theirs else 0.0)) / (Tick.TICK * 1000.0))
 
 
 func _pvp_my_turn() -> void:
@@ -34,7 +78,7 @@ func _pvp_their_turn(tell_them := true) -> void:
 	d.pvp_left = 0
 	_pvp_wait = 0.0
 	if tell_them:
-		Online.send_to(d.pvp.id, {"k": "turn"})
+		_send({"k": "turn"})
 	d.hud.banner("DEFEND", Color(0.6, 0.8, 1.0), 0.9)
 
 
@@ -45,6 +89,8 @@ func _pvp_tick(delta: float) -> void:
 		if d.e_timer <= 0.0:
 			d.e_state = Duel.EState.IDLE
 			d.enemy.play(&"idle")
+			if Tick.on:
+				_send({"k": "ping", "hp": d.p_hp})
 			if d.pvp.first:
 				_pvp_my_turn()
 			else:
@@ -60,7 +106,7 @@ func _pvp_tick(delta: float) -> void:
 		var ping := {"k": "ping", "hp": d.p_hp}
 		if d.posture.pvp_new():
 			ping["po"] = roundi(d.posture.p_percent())
-		Online.send_to(d.pvp.id, ping)
+		_send(ping)
 	if _pvp_quiet > 14.0 and d.result == "":
 		d.hud.banner("%s has left" % d.pvp.name, Color(1, 1, 1), 1.2)
 		d.reward.left = true
@@ -84,6 +130,17 @@ func _begin_defence(incoming: AttackDef) -> void:
 	d.cur_attack = incoming
 	d.combo = [d.cur_attack]
 	d.combo_i = 0
+	if Tick.on and incoming.has_meta("tk"):
+		# The blow lands on the tick both games agreed on (the attacker's start tick plus its windup), so what is left
+		# of the windup here is shorter by the message's delay; never so short that it cannot be read.
+		var w := int(incoming.get_meta("tw"))
+		var left := clampi(int(incoming.get_meta("tk")) + w - net_tick(true), mini(int(Tick.TICKS.pvp_min_seen), w), w)
+		incoming.windup = left * Tick.TICK
+		d.ai._begin_attack()
+		d.e_timer = left * Tick.TICK
+		d.windup_total = w * Tick.TICK
+		print("PVPTICK def lands=%d left=%d of=%d rtt=%d" % [int(incoming.get_meta("tk")) + w, left, w, int(_off_rtt)])
+		return
 	d.ai._begin_attack()
 
 
@@ -108,7 +165,11 @@ func _pvp_attack(letter: String) -> void:
 	if exec:
 		atk["x"] = 1
 		print("PVP exec sent")
-	Online.send_to(d.pvp.id, atk)
+	if Tick.on:
+		atk["tk"] = net_tick()
+		atk["tw"] = maxi(Tick.ticks(float(Tick.TICKS.pvp_windup)), int(Tick.TICKS.pvp_min_windup))
+		print("PVPTICK atk lands=%d" % (int(atk.tk) + int(atk.tw)))
+	_send(atk)
 	d.p_state = Duel.PState.SWING
 	d.p_timer = 0.5
 	d.player.play(&"slash", {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int, 0.35)
@@ -123,14 +184,17 @@ func _pvp_report(outcome: String, riposte := 0.0, perfect := false) -> void:
 		res["po"] = roundi(d.posture.p_percent())
 		if perfect:
 			res["pf"] = 1
-	Online.send_to(d.pvp.id, res)
+	if Tick.on and outcome != "exec" and d.result == "" and d.cur_attack != null and d.cur_attack.has_meta("tk"):
+		res["tk"] = net_tick(true)
+		print("PVPTICK res %s at=%d lands=%d" % [outcome, int(res.tk), int(d.cur_attack.get_meta("tk")) + int(d.cur_attack.get_meta("tw"))])
+	_send(res)
 
 
 ## My posture just filled: the other player's next swing is an execution.
 func send_pst() -> void:
 	_my_q += 1
 	_my_pst_until = Time.get_ticks_msec() + int(float(Tune.B1.pvp_broken_time) * 1000.0)
-	Online.send_to(d.pvp.id, {"k": "pst", "po": 100, "pb": float(Tune.B1.pvp_broken_time), "q": _my_q})
+	_send({"k": "pst", "po": 100, "pb": float(Tune.B1.pvp_broken_time), "q": _my_q})
 
 
 ## An execution lands on me: unavoidable, a share of my own health.
@@ -160,6 +224,8 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			_pvp_report("dodged")
 		return
 	_pvp_quiet = 0.0
+	if Tick.on and m.has("tm"):
+		_clock(m)
 	if m.has("hp"):
 		d.e_hp = clampf(float(m.hp), 0.0, d.def.max_hp)
 	if m.has("po") and d.posture.pvp_new():
@@ -184,6 +250,9 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			_pvp_wait = 0.0
 			_pvp_turn_due = false
 			var incoming := AttackDef.make(int(m.dir), 0.9, float(m.dmg))
+			if Tick.on and m.has("tk") and m.has("tw"):
+				incoming.set_meta("tk", int(m.tk))
+				incoming.set_meta("tw", clampi(int(m.tw), 1, 600))
 			if d.e_state == Duel.EState.WINDUP:
 				# An attack is already being defended (an execution that came too late, say):
 				# this one waits its turn, so every attack still gets its own answer.

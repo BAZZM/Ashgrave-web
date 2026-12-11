@@ -1,6 +1,7 @@
 extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
 
 var d: Duel
 var _feinted := false
@@ -16,18 +17,18 @@ func _tick_others(delta: float) -> void:
 	for o in d.others:
 		var node: FighterVisual = o.node
 		if float(o.tell) > 0.0:
-			o.tell = float(o.tell) - delta
+			o.tell = Tick.q(float(o.tell) - delta)
 			if float(o.tell) <= 0.0:
 				_side_strike(o)
 			continue
-		o.timer = float(o.timer) - delta
+		o.timer = Tick.q(float(o.timer) - delta)
 		if float(o.timer) > 0.0:
 			continue
 		if d.e_state == Duel.EState.WINDUP or d.e_state in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD] \
 				or (d.e_state == Duel.EState.OPEN and d.open_reason == "posture"):
 			o.timer = 0.6
 			continue
-		o.tell = 1.25
+		o.tell = Tick.q(1.25)
 		# An archer draws its bow and a caster raises its hand; the rest wind up a thrust.
 		match _side_kind(o):
 			"bow":
@@ -59,14 +60,15 @@ func _side_strike(o: Dictionary) -> void:
 		_:
 			node.play(&"strike", AttackDef.Dir.THRUST, 0.1)
 	node.set_tell(Color.BLACK, 0.2)
-	o.timer = randf_range(3.5, 5.0) if (o.def as EnemyDef).ranged else randf_range(6.0, 9.0)
+	o.timer = Tick.q(d.roll(3.5, 5.0) if (o.def as EnemyDef).ranged else d.roll(6.0, 9.0))
 	d.get_tree().create_timer(0.45).timeout.connect(func():
 		if is_instance_valid(node) and d.others.has(o):
 			node.play(&"idle"))
 	d.sfx.play("whoosh", -6.0)
 	var dmg: float = (o.def as EnemyDef).side_damage
-	if d.p_state == Duel.PState.DODGE and d.dodge_elapsed <= Duel.DODGE_IFRAME:
+	if d.p_state == Duel.PState.DODGE and d.dodge_elapsed <= Tick.q(Duel.DODGE_IFRAME):
 		d.stats.dodges += 1
+		d.tlog("side dodged")
 		return
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1
@@ -87,10 +89,10 @@ func _tick_enemy(delta: float) -> void:
 		d.pvp_net._pvp_tick(delta)
 		if was_intro or d.e_state == Duel.EState.IDLE:
 			return
-	d.chill = maxf(d.chill - delta, 0.0)
+	d.chill = maxf(Tick.q(d.chill - delta), 0.0)
 	if d.burn > 0.0 and d.e_state not in [Duel.EState.FINISHER, Duel.EState.DEAD, Duel.EState.INTRO]:
-		d.burn -= delta
-		d._burn_tick -= delta
+		d.burn = Tick.q(d.burn - delta)
+		d._burn_tick = Tick.q(d._burn_tick - delta)
 		if d._burn_tick <= 0.0:
 			d._burn_tick = 0.5
 			var bd := d.slash_damage * 0.3 * d._element_mult()
@@ -151,8 +153,8 @@ func _tick_enemy(delta: float) -> void:
 				d.hit_combo = 0
 				_to_idle(d.def.idle_gap / d.e_speed)
 		Duel.EState.FINISHER:
-			d.e_timer -= delta / maxf(Engine.time_scale, 0.05)
-			if d.e_timer <= 0.0:
+			d.fin_left -= delta / maxf(Engine.time_scale, 0.05)
+			if d.fin_left <= 0.0:
 				d._finish()
 
 
@@ -171,7 +173,7 @@ func _pick_combo() -> void:
 	var pool: Array = d.def.combos.duplicate()
 	if d.enraged:
 		pool.append_array(d.def.enraged_combos)
-	d.combo = pool.pick_random()
+	d.combo = d.pick(pool)
 
 
 func _to_idle(gap: float) -> void:
@@ -204,6 +206,7 @@ func _begin_attack() -> void:
 			_: d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
 	d.enemy.set_tell(d.tell_color(), d.e_timer * 0.6)
 	d.sfx.play("tell", -14.0, 0.02)
+	d.tlog("atk dir=%d lands=%d" % [d.cur_attack.dir, d.tick + roundi(d.e_timer / Tick.TICK)])
 
 
 ## jamsheed_fx.gd (the slam's circle and landing), loaded at the first slam: most fights have none.
@@ -224,6 +227,7 @@ func _open(duration: float, reason: String) -> void:
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
+	d.tlog("open %s %d" % [reason, roundi(d.e_timer / Tick.TICK)])
 	d.riposte = ""
 	if reason != "lock":
 		d.lock = -1.0
@@ -236,7 +240,7 @@ func _open(duration: float, reason: String) -> void:
 
 
 func _dodge_avoids(dir: int) -> bool:
-	if d.p_state != Duel.PState.DODGE or d.dodge_elapsed > Duel.DODGE_IFRAME:
+	if d.p_state != Duel.PState.DODGE or d.dodge_elapsed > Tick.q(Duel.DODGE_IFRAME):
 		return false
 	match dir:
 		AttackDef.Dir.LEFT: return d.dodge_dir > 0
@@ -265,7 +269,8 @@ func _resolve_strike() -> void:
 	if _dodge_avoids(a.dir):
 		d.pvp_net._pvp_report("dodged")
 		d.stats.dodges += 1
-		if d.dodge_elapsed <= Duel.PERFECT_DODGE:
+		d.tlog("dodged%s" % (" perfect" if d.dodge_elapsed <= Tick.q(Duel.PERFECT_DODGE) else ""))
+		if d.dodge_elapsed <= Tick.q(Duel.PERFECT_DODGE):
 			d._add_surge(10.0)
 			d.posture.e_gain(float(Tune.B1.gain_perfect_dodge))
 			d.dodge_charges = minf(d.dodge_charges + 1.0, d.dodge_max)
@@ -283,6 +288,7 @@ func _resolve_strike() -> void:
 		return
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1
+		d.tlog("blocked")
 		d.pvp_net._pvp_report.call_deferred("blocked")
 		d._shake = maxf(d._shake, float(Tune.B1.block_shake))
 		d.sfx.layer("L6")
@@ -293,7 +299,7 @@ func _resolve_strike() -> void:
 			d.hud.banner("GUARD CRUSHED", Color(0.8, 0.45, 1.0), 0.8)
 			d._hurt(a.damage, a.dir)
 			d.posture.p_check_break()
-		elif d.stats.time - d._block_time <= d.perfect_block:
+		elif d.block_fresh():
 			d._add_surge(8.0)
 			d.posture.e_gain(float(Tune.B1.gain_perfect_block))
 			d.hud.banner("PERFECT BLOCK", Color(0.6, 0.8, 1.0), 0.6)
