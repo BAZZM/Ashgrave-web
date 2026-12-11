@@ -167,9 +167,12 @@ static func cinder_material() -> ShaderMaterial:
 static func _detail_tex() -> Texture2D:
 	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args() or Mats.cel():
 		_detail = null
-	elif _detail == null and ResourceLoader.exists(DETAIL):
-		loads += 1
-		_detail = load(DETAIL)
+	elif _detail == null:
+		# Mount the add-on if the page fetched it; the file decides (a --looktest pack holds the grain in the core pack).
+		Run.Quality.addon()
+		if ResourceLoader.exists(DETAIL):
+			loads += 1
+			_detail = load(DETAIL)
 	return _detail
 
 
@@ -186,7 +189,7 @@ static func _own_mesh(name_: String) -> Mesh:
 			if not pf.is_connected(_own_close):  # release() may have closed it earlier in this frame
 				pf.connect(_own_close, CONNECT_ONE_SHOT)
 		var mi := _own_src.find_child(name_, true, false) as MeshInstance3D
-		_own[name_] = mi.mesh if mi != null else null
+		_own[name_] = _ink_normals(mi.mesh as ArrayMesh) if mi != null and mi.mesh is ArrayMesh else (mi.mesh if mi != null else null)
 	return _own[name_]
 
 
@@ -568,11 +571,58 @@ static func _merged(list: Array) -> Mesh:
 		for p in list:
 			var m := _own_mesh(p[0])
 			if m != null:
-				st.append_from(m, 0, p[1])
+				# A piece already carries its ink normals in CUSTOM0 as signed bytes (_ink_normals), which SurfaceTool
+				# cannot read back ("Extracting Byte/Half formats is not supported"): merge a copy without them. The
+				# merged mesh gets its own below, worked out after each piece is in its place.
+				var arr := m.surface_get_arrays(0)
+				arr[Mesh.ARRAY_CUSTOM0] = null
+				var plain := ArrayMesh.new()
+				plain.add_surface_from_arrays(m.surface_get_primitive_type(0), arr)
+				st.append_from(plain, 0, p[1])
 				any = true
 		loads += 1
-		_merged_cache[key] = st.commit() if any else null
+		_merged_cache[key] = _ink_normals(st.commit()) if any else null
 	return _merged_cache[key]
+
+
+## The gear is built with flat facets (make_gear.py), so each face has its own normals and the ink contour (CELHULL,
+## pushed out along the normal) splits at every edge into slivers. Each vertex gets, in CUSTOM0, the average normal of
+## every vertex at its place: the contour follows that and stays one line; the facets' own shading is untouched.
+## Done in place (the mesh's old buffers go, so no second copy waits for the gear file to close); a mesh that already has
+## CUSTOM0 is left as it is.
+static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
+	var n_s := m.get_surface_count()
+	if n_s == 0 or m.surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0:
+		return m
+	var surfs := []
+	for si in n_s:
+		surfs.append([m.surface_get_primitive_type(si), m.surface_get_arrays(si), m.surface_get_material(si), m.surface_get_name(si)])
+	m.clear_surfaces()
+	for si in n_s:
+		var arr: Array = surfs[si][1]
+		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var flags := 0
+		if nor.size() == pos.size() and pos.size() > 0:
+			var sum := {}
+			for i in pos.size():
+				var k := pos[i].snapped(Vector3.ONE * 0.0005)
+				sum[k] = sum.get(k, Vector3.ZERO) + nor[i]
+			var c0 := PackedByteArray()  # 4 signed bytes a vertex, read back by the shader as -1..1
+			c0.resize(pos.size() * 4)
+			for i in pos.size():
+				var n: Vector3 = sum[pos[i].snapped(Vector3.ONE * 0.0005)]
+				n = n.normalized() if n.length_squared() > 1e-12 else nor[i]
+				c0.encode_s8(i * 4, roundi(n.x * 127.0))
+				c0.encode_s8(i * 4 + 1, roundi(n.y * 127.0))
+				c0.encode_s8(i * 4 + 2, roundi(n.z * 127.0))
+				c0.encode_s8(i * 4 + 3, 127)
+			arr[Mesh.ARRAY_CUSTOM0] = c0
+			flags |= Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		m.add_surface_from_arrays(surfs[si][0], arr, [], {}, flags)
+		m.surface_set_material(si, surfs[si][2])
+		m.surface_set_name(si, surfs[si][3])
+	return m
 
 
 # ---------------------------------------------------------------- distant figures (docs/FIDELITY.md 1.6, docs/CHAR_PROOF.md 6)

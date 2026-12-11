@@ -8,7 +8,7 @@ extends RefCounted
 ## NPC names, the main line and the villagers' small talk. The schema is docs/STORY_BIBLE.md section 9.
 ## This file only runs them. A quest's save entry stays {step, count, done}.
 
-const Cutscene := preload("res://scripts/cutscene.gd")
+
 
 static var NPCS: Dictionary = Content.dict("quests", "npcs")
 
@@ -248,7 +248,7 @@ static func sync() -> void:
 ## then, if that was the last step, the quest's closing lines.
 static func _advance(id: String, choice := "") -> Array:
 	var st := step(id)
-	Cutscene.event("step:%s:%d" % [id, int(state(id).step)])  # a story beat with a cutscene (cutscenes.json hooks)
+	Run.cutscene().call(&"event", "step:%s:%d" % [id, int(state(id).step)])  # a story beat with a cutscene (cutscenes.json hooks)
 	var said: Array
 	if st.do == "choose":
 		said = lines(st.get("reply", {}).get(choice, []))
@@ -275,7 +275,7 @@ static func _complete(id: String) -> Array:
 	var got: Array = []
 	if r.has("gold"):
 		Run.data.gold += int(r.gold)
-		got.append("%d gold" % r.gold)
+		got.append("%d garlic" % r.gold)
 	for sk in r.get("xp", {}):
 		Run.train(sk, int(r.xp[sk]))
 	if r.has("item"):
@@ -385,7 +385,7 @@ static func act(action: String) -> Array:
 					Run.captions.append("Isolde gives you a %s and 30 arrows." % Items.bow_name())
 				"choose:poach:bribe":
 					Run.data.gold += 300
-					Run.captions.append("You keep the poachers' 300 gold. Isolde says nothing.")
+					Run.captions.append("You keep the poachers' 300 garlic. Isolde says nothing.")
 			return _advance(id, parts[2])
 	return []
 

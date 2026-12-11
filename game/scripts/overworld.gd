@@ -11,7 +11,7 @@ const OverworldInteract := preload("res://scripts/overworld_interact.gd")
 const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
-const Cutscene := preload("res://scripts/cutscene.gd")
+
 const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
@@ -31,7 +31,7 @@ var hud: WorldHud
 var started := false
 var gather_progress := -1.0
 var gather_label := ""
-var duel: Duel
+var duel = null  # a Duel (duel.gd), untyped so the duel's scripts compile at the first fight, not at the title (10 Dec)
 var _walkers: Array = []
 var _remote := {}
 
@@ -66,8 +66,13 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel="]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--cleanse-test"]
 var travel: OverworldTravel
+## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
+## so a player who never builds pays nothing for it in memory.
+var build: RefCounted
+var booky: RefCounted
+var _booky_t := 0.0
 ## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
 var loot: OverworldLoot
 ## The scene's effects (footsteps and the like, from mover).
@@ -167,12 +172,19 @@ func _ready() -> void:
 	if at != "":
 		var parts := at.split(",")
 		hero_pos = Vector3(float(parts[0]), 0, float(parts[1]))
+		if parts.size() > 2:
+			cam_yaw = float(parts[2])
+			hero_yaw = cam_yaw
 	if not Land.in_bounds(hero_pos.x, hero_pos.z) or Land.is_water(hero_pos.x, hero_pos.z):
 		hero_pos = Land.START
 	hero_pos.y = Land.walk_height(hero_pos.x, hero_pos.z)
 	_last_safe = hero_pos
+	booky = (load("res://scripts/overworld_booky.gd") as GDScript).new(self)
+	booky.refresh(true)
 	sky._build_sky()
 	places._build_tower()
+	if not (Run.data.get("builds", []) as Array).is_empty():
+		builder()
 
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
@@ -218,11 +230,12 @@ func _ready() -> void:
 		_assettest_setup()
 	if _looktest != null:
 		_looktest_setup()
-	Cutscene.play_asked(self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
+	if Run.args_ask(["--cutscene="]):
+		Run.cutscene().call(&"play_asked", self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
 	if Run.args_ask(["--jamsheed=now"]):
 		jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"forced", self)
 	if _bot != "":
-		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
+		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if FighterVisual.is_placeholder(hero) else "rig"])
 
 
 func _assettest_setup() -> void:
@@ -431,7 +444,7 @@ func begin() -> void:
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
-		Cutscene.event("new_game")  # the prologue's waking, once, for a new save
+		Run.cutscene().call(&"event", "new_game")  # the prologue's waking, once, for a new save
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
@@ -448,6 +461,8 @@ func _collect_ents() -> void:
 	ents.append_array(_remote.values())
 	for k in _chunks:
 		ents.append_array(_chunks[k].ents)
+	if build != null:
+		ents.append_array(build.ents)
 
 
 func _process(delta: float) -> void:
@@ -475,6 +490,8 @@ func _process(delta: float) -> void:
 		return
 	mover._move_hero(delta)
 	mover._update_camera(delta)
+	if build != null:
+		build.tick()
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:
@@ -496,6 +513,10 @@ func _process(delta: float) -> void:
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
 
+	_booky_t += delta
+	if _booky_t > 1.0:
+		_booky_t = 0.0
+		booky.refresh()
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0
@@ -505,7 +526,21 @@ func _process(delta: float) -> void:
 
 
 func ground_y(p: Vector3) -> float:
-	return Land.walk_height(p.x, p.z)
+	return walk_y(p.x, p.z)
+
+
+## The home building part, loaded on first use.
+func builder() -> Variant:
+	if build == null:
+		build = (load("res://scripts/overworld_build.gd") as GDScript).new(self)
+		build.load_saved()
+	return build
+
+
+## Land.walk_height, or the top of a built floor where that is higher.
+func walk_y(x: float, z: float) -> float:
+	var h := Land.walk_height(x, z)
+	return h if build == null else maxf(h, float(build.floor_top(x, z)))
 
 
 func in_zone() -> bool:
@@ -513,10 +548,15 @@ func in_zone() -> bool:
 
 
 func prompt() -> String:
+	if build != null and build.active:
+		return build.prompt()
 	return interaction.prompt()
 
 
 func interact() -> void:
+	if build != null and build.active:
+		build.place()
+		return
 	interaction.interact()
 
 
@@ -531,7 +571,7 @@ func lay_loot(at: Vector3, drops: Array) -> void:
 	loot.drop(at, drops)
 
 
-func duel_done(won: bool, d: Duel) -> void:
+func duel_done(won: bool, d) -> void:
 	duels.duel_done(won, d)
 
 
@@ -557,5 +597,26 @@ static func build_map() -> ImageTexture:
 				if Land.is_water(x, z):
 					c = Look.tint(Color(0.2, 0.42, 0.6), "prop") if Look.cinder() else Color(0.2, 0.42, 0.6)
 				img.set_pixel(px, py, c)
+		# Ballusbag's buildings as roofs: the keep, the houses, the terrace rows, the church and the wharf's warehouses.
+		var roofs: Array = []
+		for i in 25:
+			roofs.append(Land.KEEP + Vector2(i % 5 - 2, floori(i / 5.0) - 2) * 2.6)
+		for hh in Land.HOUSES:
+			for i in 9:
+				roofs.append(hh + Vector2(i % 3 - 1, floori(i / 3.0) - 1) * 2.4)
+		for row in Land.TERRACES:
+			var a: Vector2 = row[0]
+			var along: Vector2 = row[1] - a
+			var back := Vector2(-along.y, along.x).normalized() * float(row[2])
+			for i in 36:
+				roofs.append(a + along * ((i % 9) / 8.0) + back * (floori(i / 9.0) / 3.0))
+		for i in 18:
+			roofs.append(Vector2(9.0 + (i % 6) * 2.6, -17.0 + floori(i / 6.0) * 2.5))  # the church (overworld_places.gd TOWN_BLOCKS)
+		for i in 40:
+			roofs.append(Land.WHARF + Vector2(-9.0 + (i % 10) * 2.2, -1.0 + floori(i / 10.0) * 2.0))
+		for q in roofs:
+			var at := Vector2i(int((q.x + Land.X_MAX) / 4.0), int((q.y - Land.Z_MIN) / 4.0))
+			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h:
+				img.set_pixelv(at, Color(0.56, 0.3, 0.2))
 		map_tex = ImageTexture.create_from_image(img)
 	return map_tex

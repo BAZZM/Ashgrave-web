@@ -77,7 +77,7 @@ func _use(id: String) -> void:
 		if int(Run.data.potions) >= Items.MAX_FLASKS:
 			h._say("You can carry no more flasks.")
 		elif int(Run.data.gold) < Items.FLASK_PRICE:
-			h._say("Not enough gold.")
+			h._say("Not enough garlic.")
 		else:
 			Run.data.gold -= Items.FLASK_PRICE
 			Run.data.potions += 1
@@ -86,7 +86,7 @@ func _use(id: String) -> void:
 	if not Run.data.inventory.has(id):
 		var price := int(Items.info(id).price)
 		if int(Run.data.gold) < price:
-			h._say("Not enough gold.")
+			h._say("Not enough garlic.")
 			return
 		Run.data.gold -= price
 		Run.add_item(id)
@@ -105,7 +105,7 @@ func _use(id: String) -> void:
 			Run.data.gold += price
 			Sfx.ui("coin")
 			Run.save()
-			h._say("Sold for %d gold." % price)
+			h._say("Sold for %d garlic." % price)
 			return
 		Run.equip(id)
 		h._say("Equipped.")
@@ -119,7 +119,7 @@ func _use(id: String) -> void:
 			return
 		var cost := Items.upgrade_price(id, lvl)
 		if int(Run.data.gold) < cost:
-			h._say("Not enough gold to hone it.")
+			h._say("Not enough garlic to hone it.")
 			return
 		Run.data.gold -= cost
 		Run.data.upgrades[id] = lvl + 1
@@ -154,8 +154,8 @@ func draw(s: Vector2) -> void:
 	var p := h._panel()
 	h._box(p)
 	h._text("THE SMITH" if screen == "shop" else "YOUR GEAR", p.position + Vector2(20, 56), 36, GOLD, false)
-	h._diamond(Vector2(p.end.x - 270, p.position.y + 44), 9.0, Color(1.0, 0.8, 0.3))
-	h._text("%d gold" % Run.data.gold, Vector2(p.end.x - 250, p.position.y + 52), 24, Color(1.0, 0.85, 0.4), false, 160.0)
+	h._garlic(Vector2(p.end.x - 270, p.position.y + 44), 11.0)
+	h._text("%d garlic" % Run.data.gold, Vector2(p.end.x - 250, p.position.y + 52), 24, Color(1.0, 0.85, 0.4), false, 160.0)
 	h._close_button(h._close_rect())
 	if screen == "shop":
 		h._box(_sell_rect(), sell_mode)
@@ -178,7 +178,7 @@ func draw(s: Vector2) -> void:
 			var fx := _card_icon(id, r)
 			h._text("Flask", r.position + Vector2(16 + fx, 34), 22, GOLD, false)
 			h._text("Heals 45%% in a fight. Held %d of %d" % [Run.data.potions, Items.MAX_FLASKS], r.position + Vector2(16 + fx, 60), 15, Color(1, 1, 1, 0.8), false, r.size.x - 130 - fx)
-			h._text("%d G" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
+			h._text("%d GARLIC" % Items.FLASK_PRICE, Vector2(r.end.x - 60, r.position.y + 54), 20, Color(1.0, 0.85, 0.4))
 			continue
 		var info := Items.info(id)
 		var owned: bool = Run.data.inventory.has(id)
@@ -202,7 +202,7 @@ func draw(s: Vector2) -> void:
 				x += tw + 14.0
 		if mastery:
 			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - (44 if ix > 0.0 else 64), r.position.y + (30 if ix > 0.0 else 60)), 13, Color(0.6, 0.9, 1.0))
-		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d G" % info.price)
+		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d GARLIC" % info.price)
 		if sell_mode and screen == "shop" and owned and not equipped:
 			status = "SELL %d" % int(int(info.price) * 0.4)
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
@@ -213,7 +213,7 @@ func draw(s: Vector2) -> void:
 			h._text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
 		if equipped and tab == "weapon" and screen == "shop" and lvl < Items.UPGRADE_MAX:
 			var cost := Items.upgrade_price(id, lvl)
-			h._text("HONE %d G" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
+			h._text("HONE %d GARLIC" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
 
 	var foot := ""
 	var counts := Run.set_counts()

@@ -54,8 +54,8 @@
      "to": "ranger",
      "text": "Return to Warden Isolde at the end of the forest road.",
      "track": "Return to Warden Isolde",
-     "say": ["Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Ballusbag are on it.", "They will have offered you coin to lose it. What did you do?"],
-     "choices": [["I kept the tally. Here it is.", "tally"], ["I took their coin. The tally burned.", "bribe"]]
+     "say": ["Three fewer. One of them carried this tally of every deer they sold, and to whom. Some names in Ballusbag are on it.", "They will have offered you garlic to lose it. What did you do?"],
+     "choices": [["I kept the tally. Here it is.", "tally"], ["I took their garlic. The tally burned.", "bribe"]]
     }
    ],
    "finish": ["The forest remembers who stood for it."],

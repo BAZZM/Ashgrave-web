@@ -65,7 +65,7 @@ func press(pos: Vector2) -> void:
 			Run.data.gold += gold
 			Sfx.ui("coin")
 			Run.save()
-			h._say("Sold %d for %d gold." % [n, gold])
+			h._say("Sold %d for %d garlic." % [n, gold])
 		return
 
 
@@ -99,8 +99,8 @@ func draw(s: Vector2) -> void:
 			var info: Dictionary = Craft.MATS[row]
 			var mx := _row_icon(row, r)
 			h._text("%s  x%d" % [info.name, Run.mat(row)], r.position + Vector2(14 + mx, 34), 20, GOLD, false, r.size.x - 28 - mx)
-			h._text(Look.tap("Tap to sell up to 5 at %d gold each") % info.price, r.position + Vector2(14 + mx, 64), 14, Color(1, 1, 1, 0.75), false, r.size.x - 28 - mx)
-	var foot := "%d gold" % Run.data.gold
+			h._text(Look.tap("Tap to sell up to 5 at %d garlic each") % info.price, r.position + Vector2(14 + mx, 64), 14, Color(1, 1, 1, 0.75), false, r.size.x - 28 - mx)
+	var foot := "%d garlic" % Run.data.gold
 	if crafting:
 		foot = "Tools: %s axe, %s pick.   Arrows %d.   Flasks %d." % [Craft.TOOL_NAMES[int(Run.data.tools.axe)], Craft.TOOL_NAMES[int(Run.data.tools.pick)], Run.mat("arrow"), Run.data.potions]
 	if h._note_age < 2.5:

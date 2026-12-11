@@ -7,7 +7,7 @@ extends RefCounted
 ## Both are added under `parent` and free themselves (the cel look's are pooled and hide themselves).
 
 const Mats := preload("res://scripts/mats.gd")
-const Fx := preload("res://scripts/fx.gd")
+const FX := "res://scripts/fx.gd"  # loaded at the first slam, not with Jamsheed (10 Dec, phone tier)
 const BLOOD := Color("#B3121B")
 const INK := Color("#0E0C0B")
 const ASH := Color("#8A8580")
@@ -49,7 +49,7 @@ static func _disc(mat: Material) -> MeshInstance3D:
 
 static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: float) -> Node3D:
 	if Mats.cel():
-		return Fx.slam_warning(parent, pos, radius, seconds)
+		return (load(FX) as GDScript).call(&"slam_warning", parent, pos, radius, seconds)
 	var root := Node3D.new()
 	root.name = "SlamWarning"
 	parent.add_child(root)
@@ -70,7 +70,7 @@ static func slam_warning(parent: Node, pos: Vector3, radius: float, seconds: flo
 
 static func slam_impact(parent: Node, pos: Vector3, radius: float) -> Node3D:
 	if Mats.cel():
-		return Fx.slam_impact(parent, pos, radius)
+		return (load(FX) as GDScript).call(&"slam_impact", parent, pos, radius)
 	var root := Node3D.new()
 	root.name = "SlamImpact"
 	parent.add_child(root)

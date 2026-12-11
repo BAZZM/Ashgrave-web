@@ -37,6 +37,7 @@ var _warmed := false
 ## level (Run.quality_rev) re-meshes the loaded chunks one per frame; the textures are released after the last swap to flat.
 var _q_rev := -1
 var _remesh: Array = []
+var _recolour: Array = []
 var _tex_state := false
 const WATER_N := 32
 ## Debug: `--flatground` keeps the flat look at Full quality (before pictures; docs/TEXTURE_LOOK.md).
@@ -62,7 +63,11 @@ func _chunk_of(p: Vector3) -> Vector2i:
 
 
 func _in_range(k: Vector2i, c: Vector2i) -> bool:
-	return absi(k.x - c.x) <= LOAD_R + 1 and absi(k.y - c.y) <= LOAD_R + 1
+	return absi(k.x - c.x) <= _load_r + 1 and absi(k.y - c.y) <= _load_r + 1
+
+
+## Chunks built around the hero's (LOAD_R on the desktop tier; the level's `load_r`, quality.gd). Read at each update.
+var _load_r := LOAD_R
 
 
 ## Load the chunks around the hero and drop the far ones. Each frame builds only what
@@ -73,12 +78,13 @@ func _update_chunks(build_all := false) -> void:
 	if not _warmed:
 		_warm()
 	_follow_quality(build_all)
+	_load_r = int(Run.Quality.value(Run.quality_level(), "load_r", LOAD_R))
 	var c := _chunk_of(ow.hero_pos)
 	if not _job.is_empty() and not _in_range(_job.k, c):
 		(_job.root as Node).queue_free()
 		_job = {}
-	for dx in range(-LOAD_R, LOAD_R + 1):
-		for dz in range(-LOAD_R, LOAD_R + 1):
+	for dx in range(-_load_r, _load_r + 1):
+		for dz in range(-_load_r, _load_r + 1):
 			var k := c + Vector2i(dx, dz)
 			if not ow._chunks.has(k) and not _queue.has(k) and (_job.is_empty() or _job.k != k):
 				_queue.append(k)
@@ -207,7 +213,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 			var x := origin.x + ix * step
 			var z := origin.y + iz * step
 			var b := Land.biome(x, z)
-			var base: Color = Look.tint(TexKit.TINT_GRAIN.get(b, Land.BIOMES[b].ground), "ground", false, b)
+			var base: Color = Look.tint(Land.healed(b, TexKit.TINT_GRAIN.get(b, Land.BIOMES[b].ground)), "ground", false, b)
 			cols[i] = base.darkened(0.12 * (0.5 + 0.5 * sin(x * 0.7 + sin(z * 0.9)) * sin(z * 0.6)))
 			var p := Vector2(x, z)
 			var rd := 9999.0
@@ -265,6 +271,11 @@ func _step_water() -> void:
 	_job.chunk.water = Kit._part(_job.root, _water_mesh(origin), Vector3.ZERO, TexKit.water(TexKit.GRAIN, TexKit.world_pal()))
 
 
+## BOOOKINESS rose: re-colour the loaded ground (one chunk a frame, through _follow_quality). Trees follow as chunks reload.
+func recolour() -> void:
+	_recolour = ow._chunks.keys()
+
+
 ## Put a chunk's ground and water (if any) into the current look.
 func _apply_look(chunk: Dictionary, textured: bool) -> void:
 	var origin: Vector2 = chunk.origin
@@ -314,6 +325,10 @@ func _follow_quality(build_all: bool) -> void:
 		_q_rev = Run.quality_rev
 		_remesh = ow._chunks.keys()
 	var want := _textured()
+	if not _recolour.is_empty():
+		var kr: Vector2i = _recolour.pop_back()
+		if ow._chunks.has(kr) and ow._chunks[kr].has("ground") and is_instance_valid(ow._chunks[kr].ground):
+			_apply_look(ow._chunks[kr], bool(ow._chunks[kr].get("tex", false)))
 	var want_any := want or _trees_textured()  # the textures are held while ground or trees use them (debug flags can split the two)
 	if _remesh.is_empty():
 		if _tex_state and not want_any:
@@ -436,7 +451,7 @@ func _step_ground() -> void:
 	for bi in Land.BRIDGES.size():
 		if rect.has_point((Land.BRIDGES[bi] as Rect2).get_center()):
 			steps.append([STEP_BRIDGE, bi])
-	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)):
+	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)) or rect.has_point(Land.WHARF):
 		steps.append([STEP_TOWN])
 	steps.append([STEP_BATCH])
 
@@ -460,7 +475,7 @@ func _step_row(cz: int) -> void:
 		if not Land.in_bounds(p.x, p.y):
 			continue
 		var b := Land.biome(p.x, p.y)
-		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y):
+		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
@@ -494,6 +509,11 @@ func _step_row(cz: int) -> void:
 func _step_batch() -> void:
 	var root: Node3D = _job.root
 	var multi: Dictionary = _job.multi
+	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
+	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
+	# at the chunk's centre so the distance is measured from there. 0: always drawn (the desktop tier).
+	var clutter := float(Run.Quality.value(Run.quality_level(), "clutter_m", 0.0))
+	var centre := Vector3(_job.origin.x + Land.CHUNK * 0.5, 0.0, _job.origin.y + Land.CHUNK * 0.5)
 	for key in multi:
 		var data: Array = multi[key]
 		var mm := MultiMesh.new()
@@ -502,11 +522,15 @@ func _step_batch() -> void:
 		var tk: String = data[3]
 		mm.mesh = TexKit.tree_cards_mesh() if tk == "cards" else Kit.mesh(String(key).get_slice("|", 0))
 		mm.instance_count = data[0].size()
+		var shift := centre if clutter > 0.0 else Vector3.ZERO
 		for i in data[0].size():
-			mm.set_instance_transform(i, data[0][i])
+			mm.set_instance_transform(i, (data[0][i] as Transform3D).translated(-shift))
 			mm.set_instance_color(i, data[1][i])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
+		if clutter > 0.0:
+			mmi.position = shift
+			mmi.visibility_range_end = clutter
 		mmi.material_override = data[2]
 		if tk != "":
 			var tm: Material = TexKit.tree_cards_mat() if tk == "cards" else TexKit.tree_mat(tk)
@@ -615,6 +639,12 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 				_scatter(multi, "cards", "leaf", leaf, p, spin, size, 1.0, "cards")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.55 * size))
 		"dead":
+			# BOOOKINESS: a third of the dead trees live again per level (picked by place, not by the roll, so the rest stays put).
+			if b in Land.HEAL and fposmod(sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453, 1.0) < Land.heal(b):
+				_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_dec")
+				_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
+				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
+				return
 			_scatter(multi, "dead", "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
@@ -751,9 +781,54 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	chunk.ents.append(e)
 
 
+## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
+## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
+## inside it. 1 when nothing is in the way.
+func clear_line(from: Vector3, to: Vector3) -> float:
+	var d := Vector2(to.x - from.x, to.z - from.z)
+	var l2 := d.length_squared()
+	var best := 1.0
+	var o2 := Vector2(from.x, from.z)
+	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
+		return best  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+	# The town wall: the camera stays on the hero's side of it.
+	var oc := Vector2(from.x, from.z) - Land.VILLAGE
+	var inside := oc.length() < Land.WALL_R
+	var rr := Land.WALL_R + (-1.3 if inside else 1.3)
+	var qb := oc.dot(d)
+	var disc := qb * qb - l2 * (oc.length_squared() - rr * rr)
+	if disc > 0.0:
+		var tw := (-qb + (sqrt(disc) if inside else -sqrt(disc))) / l2
+		var at := oc + d * tw
+		var gate := false
+		for g in Land.GATES:
+			gate = gate or absf(angle_difference(atan2(at.y, at.x), float(g))) < Land.GATE_HALF * 0.8
+		if tw > 0.0 and tw < best and not gate:
+			best = tw
+	var c := _chunk_of(from)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			var ch: Variant = ow._chunks.get(c + Vector2i(dx, dz))
+			if ch == null:
+				continue
+			for o in ch.obstacles:
+				if float(o.z) < 2.0:
+					continue
+				var to_o := Vector2(o.x - from.x, o.y - from.z)
+				var t := to_o.dot(d) / l2
+				var h2: float = float(o.z) * float(o.z) - (to_o - d * t).length_squared()
+				if h2 > 0.0:
+					var t0 := t - sqrt(h2 / l2)
+					if t0 > 0.0 and t0 < best:
+						best = t0
+	return 1.0 if best >= 1.0 else maxf(best - 0.06, 0.3)
+
+
 ## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).
 func _blocked(p: Vector3, min_r := 0.0) -> bool:
 	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z) or Land.wall_hit(p.x, p.z):
+		return true
+	if ow.build != null and ow.build.blocks(p.x, p.z, min_r > 0.0):
 		return true
 	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
 		return true

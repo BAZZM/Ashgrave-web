@@ -1029,12 +1029,24 @@ void vertex() {
 		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
 	}
 	float d = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
-	float s = length(MODEL_MATRIX[1].xyz);
-	vec3 dir = NORMAL;
-	if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
-		dir = normalize(mix(NORMAL, normalize(VERTEX), radial));
+	vec3 dir = dot(CUSTOM0.xyz, CUSTOM0.xyz) > 0.25 ? CUSTOM0.xyz : NORMAL;  // CUSTOM0: one smoothed normal per place (rig_visual.gd _ink_normals)
+	// The push is worked out in world space and taken back, so its length is `width` in world metres whatever the mesh's
+	// scale: a box scaled unevenly (a wall cap 3.8 x 0.6 x 3.8, a roof) keeps a whole line. (The old push in the mesh's
+	// own space stretched with the scale into slabs. With `radial` the direction is still away from the origin, so the
+	// line on a long box is not equally thick on every face.)
+	mat3 m = mat3(MODEL_MATRIX);
+	float k = width * clamp(d * 0.15, 1.0, far_k);
+	if (abs(determinant(m)) < 1e-12) {
+		// A scale of zero on an axis has no inverse: push in the mesh's own space, as before.
+		VERTEX += dir * k / max(length(m[1]), 0.001);
+	} else {
+		mat3 mi = inverse(m);
+		vec3 wdir = normalize(transpose(mi) * dir);
+		if (radial > 0.0 && dot(VERTEX, VERTEX) > 1e-6) {
+			wdir = normalize(mix(normalize(transpose(mi) * NORMAL), normalize(m * VERTEX), radial));
+		}
+		VERTEX += mi * wdir * k;
 	}
-	VERTEX += dir * width * clamp(d * 0.15, 1.0, far_k) / max(s, 0.001);
 }
 void fragment() {
 	ALBEDO = ink;
@@ -1054,6 +1066,12 @@ uniform float glow_power = 6.0;
 uniform float glow_amount = 1.0;
 uniform vec3 cloud : source_color = vec3(0.2);
 uniform float cloud_amount = 0.5;
+// A place painting wrapped round the horizon (Look's sky art): its bottom edge on the horizon, its top at pano_h,
+// mirrored so the copies meet without a seam (a mirror line every quarter turn); above it the painting fades into `top`.
+uniform sampler2D pano : source_color, filter_linear, repeat_disable;
+uniform float pano_on = 0.0;
+uniform float pano_h = 0.42;
+uniform float pano_reps = 4.0;
 float bands(vec2 p) {
 	float v = sin(p.x * 1.3 + sin(p.y * 0.7) * 1.6) * 0.5 + sin(p.y * 2.1 + sin(p.x * 0.9) * 1.2) * 0.3 + sin((p.x + p.y) * 3.7) * 0.2;
 	return v * 0.5 + 0.5;
@@ -1069,6 +1087,15 @@ void sky() {
 	// The pyre lights the cloud from below: the cloud shapes near it turn ember, in two hard steps.
 	c = mix(c, mix(c, glow, 0.55), step(0.22, g) * cl);
 	c = mix(c, glow, step(0.6, g) * cl);
+	if (pano_on > 0.0) {
+		// Half a copy round, so the mirror lines lie between the compass points (the road and the tower run north).
+		float u = (atan(d.x, d.z) / 6.2831853 + 0.5) * pano_reps + 0.5;
+		u = abs(fract(u * 0.5) * 2.0 - 1.0);
+		float v = clamp(1.0 - (d.y + 0.015) / pano_h, 0.0, 1.0);
+		vec3 art = texture(pano, vec2(u, v)).rgb;
+		float fade = 1.0 - smoothstep(pano_h * 0.8, pano_h, d.y);
+		c = mix(c, mix(top, art, fade), pano_on);
+	}
 	if (d.y < 0.0) {
 		c = horizon;
 	}

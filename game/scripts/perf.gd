@@ -62,6 +62,8 @@ var _stutters := PackedInt64Array()
 var _bad := PackedInt64Array()
 var _marks: Array = []
 var _label: Label
+var _tpeak_heap := 0
+var _tpeak_vid := 0
 var _bg: ColorRect
 var _pack := ""
 var _log: Array = []
@@ -161,7 +163,7 @@ func _enable() -> void:
 	bg.offset_left = 222
 	bg.offset_right = 222 + 420
 	bg.offset_bottom = -6
-	bg.offset_top = -6 - 112
+	bg.offset_top = -6 - 152
 	root.add_child(bg)
 	_bg = bg
 	_label = Label.new()
@@ -273,6 +275,12 @@ func _refresh(now: int) -> void:
 	t += "%s  vp %dx%d  win %dx%d" % [scene.name if scene else "-", vp.x, vp.y, win.x, win.y]
 	t += "\nmem %d MB  tex %d  vid %d  heap %d" % [_mb(Performance.MEMORY_STATIC), _mb(Performance.RENDER_TEXTURE_MEM_USED),
 		_mb(Performance.RENDER_VIDEO_MEM_USED), _heap_mb()]
+	# The tier line (docs/PERF_BUDGET.md, "Two tiers"): what a real phone holds, for the owner's phone test. Peaks are
+	# since the page loaded; the phone tier's ceilings are the check's (budget): heap 96 MB, video about 25 MB.
+	_tpeak_heap = maxi(_tpeak_heap, _heap_mb())
+	_tpeak_vid = maxi(_tpeak_vid, _mb(Performance.RENDER_VIDEO_MEM_USED))
+	t += "\ntier %s  add-on %s  peak heap %d  peak vid %d" % ["phone" if Run.quality_level() == "safe" else "desktop",
+		"yes" if Run.Quality._addon == 1 else "no", _tpeak_heap, _tpeak_vid]
 	t += "\nobjects %d   deaths logged %d" % [int(Performance.get_monitor(Performance.OBJECT_COUNT)), _log.size()]
 	for e in _log:
 		t += "\n  " + _death_short(e)
@@ -423,8 +431,8 @@ func _crumb_data() -> Dictionary:
 	var sc := get_tree().current_scene
 	if sc == null:
 		return d
-	var duel: Variant = sc if sc is Duel else sc.get("duel")
-	if sc is Duel:
+	var duel: Variant = sc if Run.is_duel(sc) else sc.get("duel")
+	if Run.is_duel(sc):
 		d.mode = "duel"
 	elif sc.get("is_land") != null:
 		var pos: Variant = sc.get("hero_pos")
@@ -438,7 +446,7 @@ func _crumb_data() -> Dictionary:
 			d.mode = "tower"
 			d.tier = int(sc.get("tier"))
 			d.place = "Tier %d" % d.tier
-	if duel is Duel and is_instance_valid(duel):
+	if Run.is_duel(duel):
 		d.mode = "duel"
 		var def: Variant = duel.get("def")
 		var pv: Variant = duel.get("pvp")

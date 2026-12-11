@@ -30,7 +30,7 @@ var is_land := false
 var sfx: Sfx
 var gather_progress := -1.0
 var gather_label := ""
-var duel: Duel
+var duel = null  # a Duel (duel.gd), untyped: Run.new_duel() (10 Dec, phone tier)
 var _duel_ents: Array = []
 var _pub_t := 0.0
 var tier := 1
@@ -180,7 +180,7 @@ func _ready() -> void:
 		Music.title("tower")
 	_update_camera(1.0)
 	if _bot == "tour":
-		print("WORLD tier=%d loop=%d bloodline=%d combat=%d gold=%d hero=%s" % [tier, Run.data.loop, Run.data.bloodline, Run.combat_level(), Run.data.gold, "primitive" if hero is PlaceholderVisual else "rig"])
+		print("WORLD tier=%d loop=%d bloodline=%d combat=%d gold=%d hero=%s" % [tier, Run.data.loop, Run.data.bloodline, Run.combat_level(), Run.data.gold, "primitive" if FighterVisual.is_placeholder(hero) else "rig"])
 		if int(Run.data.loop) >= 1:
 			print("TOUR DONE")
 			get_tree().quit()
@@ -765,7 +765,7 @@ func _start_duel(e: Dictionary) -> void:
 	_duel_ents = group
 	_pre_duel = hero_pos
 	Run.spawn = _last_safe
-	duel = Duel.new()
+	duel = Run.new_duel()
 	duel.host = self
 	duel.player = hero
 	duel.foes = foes
@@ -773,7 +773,7 @@ func _start_duel(e: Dictionary) -> void:
 	add_child(duel)
 
 
-func duel_done(won: bool, d: Duel) -> void:
+func duel_done(won: bool, d) -> void:
 	duel = null
 	Engine.time_scale = 4.0 if _bot == "tour" else 1.0
 	var guardian_fell := false
@@ -824,7 +824,7 @@ func interact() -> void:
 			Run.data.opened.append(e.id)
 			Run.data.gold += int(e.gold)
 			Sfx.ui("coin")
-			var msg := "The chest holds %d gold" % e.gold
+			var msg := "The chest holds %d garlic" % e.gold
 			var item: String = e.get("item", "")
 			if item != "" and not Run.data.inventory.has(item):
 				Run.data.inventory.append(item)

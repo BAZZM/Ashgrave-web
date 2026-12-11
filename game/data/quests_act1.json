@@ -115,8 +115,8 @@
    "requires": ["quest:poach"],
    "offer": [
     {
-     "if": [["flag:poach=bribe", "You sold my forest for three hundred gold. Good. Then you will follow the next thing better than most."]],
-     "else": "You gave up coin for a list of names. So I will give you a name for nothing."
+     "if": [["flag:poach=bribe", "You sold my forest for three hundred garlic. Good. Then you will follow the next thing better than most."]],
+     "else": "You gave up garlic for a list of names. So I will give you a name for nothing."
     },
     "Go to the fallen watchtower, north-east through the wood. Read the stump. Then come and say it to my face."
    ],
@@ -277,7 +277,7 @@
   "Bog Wight": {"intro": ["...deeper...", "...almost through...", ""], "death": "...Sister... is it out?..."},
   "Mire Hexer": {"intro": ["The shrine gave freely. I only took more.", "Wren sent you. She sends everyone."], "enrage": "It was ours before it was hers!", "death": "...ask her... what the cisterns cost..."},
   "Gibbet Wood Bandit": {"intro": ["Purse first. Then we can both go home.", "The warden cannot be everywhere. You can."], "death": "...she will only... get up again..."},
-  "Gibbet Wood Poacher": {"intro": ["Deer do not carry coin. You do.", ""], "death": "...the tally... burn it..."}
+  "Gibbet Wood Poacher": {"intro": ["Deer do not carry garlic. You do.", ""], "death": "...the tally... burn it..."}
  },
  "idle": {
   "elder": {

@@ -51,7 +51,8 @@ palette, light and line. The shading itself is made in the material library:
   anything transparent, unshaded or glowing, a mesh over 60 m across (a whole floor), and a mesh under 1 m (a cup, a
   pebble: the two tones carry it and the line would cost a draw for a few pixels).
 
-**The screen-space line was tried first and does not work here.** A full-screen card reading the depth buffer
+**The screen-space line was tried first and does not work here** (tried again on 10 Dec 2026 at a 3D scale of 1 and
+dropped: section 9). A full-screen card reading the depth buffer
 (`hint_depth_texture`, a depth-edge test on the inverse view depth) is the cheap way to ink everything in one draw. In
 the Compatibility renderer on WebGL2 (headless Chromium) the engine cannot make the buffer it copies depth into: every
 frame logs `Could not create 3D back buffers, status: 36054` (`render_scene_buffers_gles3.cpp`) and
@@ -160,10 +161,10 @@ grain and relief. Grain fights the flat style, and dropping it gives back video 
 
 ## 5. Safe quality
 
-Safe keeps the palette, the two tones, the rim, the sky, the column and the ash (fewer flecks). It has no shadows (as
+Safe keeps the palette, the two tones, the rim, the drawn sky (not the painted one), the column and the ash (fewer flecks). It has no shadows (as
 always at Safe), so the second tone comes only from the terminator; the key is raised so the lit tone matches Full.
 **Only the figures are inked at Safe** (the props' overlay costs a draw per mesh). Nothing at either level adds a
-texture, a viewport or a screen read.
+viewport or a screen read; Full adds one sky texture on the land (section 9), Safe no texture.
 
 ## 6. What it costs
 
@@ -252,3 +253,40 @@ node tools/look_shots.js --jobs=OUT.json --out=DIR --conc=2
 
 `tools/cinderlight_shots.py jobs OUT.json --look=cel` makes the golden list in this look; `--golden=cl-ashlands` is the
 Ashlands view. `AG_LOOK=cel node tools/check.js budget` measures it.
+
+## 9. Painted skies (Full only)
+
+Ported from PR 15 on 10 Dec 2026. The land's only (`Look.env`); the tower and the arena are as before.
+
+**Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip cut from a place painting is wrapped round the
+horizon: `art/sky_meadow.webp` (1024x304, every region but one) and `art/sky_ashlands.webp` (1024x394, the Ashlands),
+at the site root outside the pack, fetched the first time a region that uses one is seen (42 KB for both). Four copies
+go round, each the mirror of the next so they meet without a seam; the mirror lines lie on the diagonals (north-east
+and so on), not along the road. Above the strip the sky is one flat colour (`top`). One painting is held as a texture
+at a time (1.2 MB of video memory for the meadow strip, 1.6 MB for the Ashlands'), and it is let go on leaving the
+land. Until the first file arrives, and if it never does, the drawn sky shows; a file that did not arrive leaves no
+painting bound.
+
+**A change of painting waits.** The first painting is shown as soon as it is here. After that the sky changes only
+when the new region has been the current one for 1.5 s and the painting shown has been up for 5 s
+(`SKY_SETTLE_MS`, `SKY_HOLD_MS`), so walking along the Ashlands' border does not decode a painting and redraw the sky
+at every crossing; until then the painting already up stays. The request node that fetches a file is freed when the
+file is here (or has failed).
+
+**Safe gets nothing new**: no fetch, no texture; its sky is the drawn one. (Measured once with the painting let
+through at Safe: +1.2 MB video on the land, +1.5 MB in the Ashlands, malloc and draw calls unchanged, all stops still
+under their limits. It is held back because the phone tier is the one closest to its memory ceiling.)
+
+**Cost at Full** (budget stops, 817x645, as measured in the port): +1.3 MB video on the land (+1.4 MB in the
+Ashlands), malloc within 0.2 MB of before, no draw call; the tower and the arena hold nothing of it.
+
+**Rough edges.** The mirror shows as a symmetric shape when the camera faces a diagonal, most of all in the Ashlands,
+whose painting has buildings in it. The paintings' own ground (the Ashlands' hills and ruins) stands above the game's
+horizon and does not move with the walk.
+
+**The ink pass was tried and dropped** (review of 10 Dec 2026). The port also drew one quad over the whole frame: an
+ink line where the depth jumps, diagonal hatching in the deep greys and falling specks. It read the frame back, which
+the web engine can only do at a 3D scale of 1, so the scale was snapped up to 1 in windows under about 752 px, and
+that raised the 3D resolution in the tower and the arena too. The hatching read as a display fault on dark walls, the
+line's taps sat on texel boundaries, the quad drew over transparent things, and in larger windows only the specks
+were left. None of it ships: no quad, no screen read, and `Quality.apply` sets the scale as it did before.

@@ -19,14 +19,14 @@ const LookUi := preload("res://scripts/look_ui.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const Brush := preload("res://scripts/brush.gd")  # the title's brush face
 const Explore := preload("res://scripts/world_hud_explore.gd")
-const Talk := preload("res://scripts/world_hud_talk.gd")
-const Gear := preload("res://scripts/world_hud_gear.gd")
-const CraftList := preload("res://scripts/world_hud_craft.gd")
-const SkillsPart := preload("res://scripts/world_hud_skills.gd")
-const Journal := preload("res://scripts/world_hud_journal.gd")
-const Players := preload("res://scripts/world_hud_players.gd")
-const MapPart := preload("res://scripts/world_hud_map.gd")
-const Cutscene := preload("res://scripts/cutscene.gd")
+
+
+
+
+
+
+
+
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
 const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "quests"]
@@ -64,13 +64,30 @@ var _art_title := false
 var _drawn_key: Array = []
 
 var explore: Explore
-var talker: Talk
-var gear: Gear
-var lists: CraftList
-var skills: SkillsPart
-var journal: Journal
-var players: Players
-var map: MapPart
+## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
+## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map"}
+var _parts := {}
+var talker:
+	get: return _part("talker")
+var gear:
+	get: return _part("gear")
+var lists:
+	get: return _part("lists")
+var skills:
+	get: return _part("skills")
+var journal:
+	get: return _part("journal")
+var players:
+	get: return _part("players")
+var map:
+	get: return _part("map")
+
+
+func _part(key: String) -> Variant:
+	if not _parts.has(key):
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % PARTS[key]) as GDScript).new(self)
+	return _parts[key]
 
 
 ## The HUD for a world (the land or the tower), on a canvas layer of its own over the whole screen.
@@ -95,13 +112,6 @@ static func move_keys(v: Vector2) -> Vector2:
 
 func _init() -> void:
 	explore = Explore.new(self)
-	talker = Talk.new(self)
-	gear = Gear.new(self)
-	lists = CraftList.new(self)
-	skills = SkillsPart.new(self)
-	journal = Journal.new(self)
-	players = Players.new(self)
-	map = MapPart.new(self)
 
 
 func _ready() -> void:
@@ -132,7 +142,8 @@ func talk(d: Dictionary) -> void:
 		return
 	_talk = d
 	_talk.i = 0
-	talker.forget()
+	if _parts.has("talker"):
+		talker.forget()
 	open("talk")
 
 
@@ -163,6 +174,7 @@ func _buttons() -> Dictionary:
 		"skills": Rect2(s.x - 394, 26, 120, 60),
 		"quests": Rect2(s.x - 536, 26, 130, 60),
 		"online": Rect2(s.x - 716, 26, 168, 60),
+		"build": Rect2(s.x - 846, 26, 118, 60),
 	}
 
 
@@ -231,7 +243,39 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
-			KEY_ESCAPE: _close()
+			KEY_ESCAPE:
+				if screen == "" and _builder() != null and _builder().active:
+					_builder().toggle()
+				_close()
+			KEY_B:
+				if screen == "" and world.is_land and world.has_method("builder") and world.started:
+					world.builder().toggle()
+			KEY_X:
+				if screen == "" and _builder() != null and _builder().active:
+					_builder().remove()
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+				if screen == "" and _builder() != null and _builder().active:
+					_builder().pick = _builder().ORDER[event.keycode - KEY_1]
+
+
+## The land's home building (overworld_build.gd) once loaded, or null (not yet used; the tower; the pin's stand-in world).
+func _builder() -> Variant:
+	return world.get("build") if world.is_land else null
+
+
+## Whether this world can build at all (the land; not the pin's stand-in world).
+func _can_build() -> bool:
+	return world.is_land and world.has_method("builder")
+
+
+## The piece bar shown while building: one box per piece, under the top buttons.
+func _build_bar() -> Array:
+	var n := 9  # overworld_build.gd ORDER
+	var w := minf(96.0, (size.x - 440.0) / n - 8.0)
+	var out: Array = []
+	for i in n:
+		out.append(Rect2(size.x - 24 - (n - i) * (w + 8.0), 100, w, 52))
+	return out
 
 
 func _close() -> void:
@@ -299,8 +343,8 @@ func _process(delta: float) -> void:
 		Art.release("ui_title")
 		Brush.release()
 		_art_title = false
-	if Cutscene.waiting != "" and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
-		Cutscene.play_waiting(world)  # a story beat the game reached (cutscene.gd): played once the hero is free
+	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
+		Run.cutscene().call(&"play_waiting", world)  # a story beat the game reached (cutscene.gd): played once the hero is free
 	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0
@@ -378,6 +422,38 @@ func _diamond(c: Vector2, r: float, col: Color) -> void:
 	if Look.cinder():
 		col = Look.ui_text(col)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), col)
+
+
+## The currency mark: a garlic bulb `r` across the middle, centred on `c`, in the cel style (ink outline, flat bone with
+## an ash shadow on its right, inked clove lines, a stem and a root tuft). Drawn the same in every look.
+func _garlic(c: Vector2, r: float) -> void:
+	var ink := Color("#0E0C0B")
+	var bone := Color("#E8E0CF")
+	var ash := Color("#8A8580")
+	var o := c + Vector2(0, r * 0.12)
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		var up := cos(a)
+		var neck := smoothstep(0.35, 1.0, up)
+		pts.append(o + Vector2(sin(a) * r * lerpf(1.0, 0.16, neck), -up * r * (0.92 if up > 0.0 else 0.78) - neck * r * 0.5))
+	var shade := pts.slice(0, 15)
+	var rim := PackedVector2Array()
+	for p in pts:
+		rim.append(p + (p - o).normalized() * maxf(1.5, r * 0.16))
+	draw_colored_polygon(rim, ink)
+	draw_colored_polygon(pts, bone)
+	draw_colored_polygon(shade, ash)
+	var w := maxf(1.0, r * 0.1)
+	for k in [-0.5, 0.12, 0.62]:
+		var line := PackedVector2Array()
+		for j in 7:
+			var t := j / 6.0
+			line.append(o + Vector2(k * r * sin(PI * t) * 1.05, lerpf(-r * 1.2, r * 0.7, t)))
+		draw_polyline(line, ink, w)
+	draw_line(o + Vector2(0, -r * 1.36), o + Vector2(r * 0.12, -r * 1.75), ink, maxf(2.0, r * 0.22))
+	for dx in [-0.3, 0.0, 0.3]:
+		draw_line(o + Vector2(dx * r, r * 0.8), o + Vector2(dx * r * 1.5, r * 1.08), ink, w)
 
 
 ## The close button (a box with a cross) of the gear and list screens.
