@@ -505,13 +505,9 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 ## in each region, the sky's colour above it, and how high the painting reaches. The files are in the site's art/
 ## folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a region without one,
 ## a file that does not arrive, and the Safe level (which fetches and holds nothing) keep the drawn sky.
+## 11 Dec 2026 (owner's card): only the Ashlands keep a painting. The six regions that BOOOKINESS calms draw their sky,
+## so it clears with the region's level (`_env_cel`); the dark painting they shared hid that on the desktop tier.
 const SKY_ART := {
-	"village": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
-	"meadow": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
-	"forest": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
-	"marsh": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
-	"quarry": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
-	"ruins": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
 	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
