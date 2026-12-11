@@ -370,6 +370,9 @@ class Client {
       if (m.type() === 'error' || /SCRIPT ERROR|Parse Error/.test(text)) this.errors.push(text.slice(0, 400));
     });
     await this.page.addInitScript(mallinfoInit, dlmallocStateAddr());
+    // The tier pick reads navigator.deviceMemory (4 GB or less: phone tier; index.html, run.gd). Pin it to 8 so a scenario
+    // that names no quality plays the desktop tier on any runner; a phone-shaped page gets the phone tier from its touch.
+    await this.page.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, 'deviceMemory', { configurable: true, get: () => 8 }); } catch (e) {} });
     // A save (JSON text) put in localStorage before the game boots, for scenarios that start from a fixture.
     if (this.seed) await this.page.addInitScript((t) => { if (!localStorage.getItem('ashgrave_save_v1')) localStorage.setItem('ashgrave_save_v1', t); }, this.seed);
     const q = new URLSearchParams();
@@ -1096,6 +1099,33 @@ scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cy
   if (process.env.SOAK_LOG) fs.writeFileSync(process.env.SOAK_LOG, c.lines.join('\n'));
   return { ok: phoneOk && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
 }, true);
+
+// ---- 4b'. the desktop add-on (desk_<hash>.wasm; docs/PERF_BUDGET.md, "Two tiers"): on the desktop tier in a look that
+// draws grain (look a), the page fetches it and the land holds the ground and tree grain from it (at least 3 textures);
+// on the phone tier in the same look the page does not fetch it and nothing is held. Catches an add-on that stops mounting.
+scenario('addon', 'desktop add-on: Full in look a fetches it and the land holds its textures; Safe neither fetches nor holds them', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const level of ['full', 'safe']) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`addon ${level}`);
+    c.quality = level;
+    c.look = 'a';
+    c.stopRe = /^GATHER /;
+    await c.start(ctx.base, ['--autoplay=gather', '--perflog'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^GATHER /) || perfRows(c.lines).filter((x) => x.draw > 0).length >= 4, 150);
+    const fetched = await c.page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name.split('/').pop()).filter((n) => /^desk_[0-9a-f]+\.wasm/.test(n))).catch(() => []);
+    notes.push(...errorNotes([c]));
+    const rows = perfRows(c.lines).filter((x) => x.draw > 0);
+    const held = rows.length ? Math.max(...rows.map((x) => x.texheld || 0)) : -1;
+    const want = level === 'full';
+    const good = r === 'ok' && c.errors.length === 0 && (want ? fetched.length > 0 && held >= 3 : fetched.length === 0 && held === 0);
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${level}: add-on fetched ${fetched.length ? fetched.join(',') : 'no'}, textures held at most ${held} (want ${want ? 'fetched, at least 3' : 'not fetched, 0'})${r === 'ok' ? '' : ` (${r})`}`);
+    await c.close();
+  }
+  return { ok, notes };
+});
 
 // ---- 4c. quality levels (game/scripts/quality.gd)
 
