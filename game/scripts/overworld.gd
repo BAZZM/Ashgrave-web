@@ -79,6 +79,11 @@ var loot: OverworldLoot
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
 var jam: RefCounted
+## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
+## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
+var war: RefCounted
+static var war_next := false
+static var war_left := false
 
 
 func _ready() -> void:
@@ -100,10 +105,25 @@ func _ready() -> void:
 		if part != null:
 			add_child(part)
 	Run.ensure_loaded()
+	var war_on := war_next or "--autoplay=war" in OS.get_cmdline_user_args()
+	war_next = false
+	if war_left:
+		war_left = false
+		Run.title_seen = false
+		Run.resumed = false
+	if war_on:
+		Run.no_save = true
+		Run.data = Run.defaults()
+		Run.data.skills_seeded = true
+		Run.data.tutorial_done = true
+		Run.title_seen = true
+		Run.resumed = false
 	var at := ""
 	var direct_duel := false
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--autoplay="):
+		if a == "--autoplay=war":
+			pass
+		elif a.begins_with("--autoplay="):
 			_bot = a.trim_prefix("--autoplay=")
 			direct_duel = _bot not in ["tour", "gather", "pvp_a", "pvp_b"]
 			if not Run.title_seen and not direct_duel:
@@ -163,8 +183,9 @@ func _ready() -> void:
 			Run.data.mats[m] = 6
 	Engine.time_scale = 4.0 if _bot in ["tour", "gather"] else 1.0
 	AudioServer.set_bus_mute(0, not Run.data.sound)
-	Online.start()
-	Online.message.connect(duels._net_message)
+	if not war_on:
+		Online.start()
+		Online.message.connect(duels._net_message)
 	Run.apply_web_settings(get_viewport())
 	Run.encounter = {}
 
@@ -175,6 +196,9 @@ func _ready() -> void:
 		if parts.size() > 2:
 			cam_yaw = float(parts[2])
 			hero_yaw = cam_yaw
+	if war_on:
+		war = (load("res://scripts/war.gd") as GDScript).new(self)
+		hero_pos = war.start()
 	if not Land.in_bounds(hero_pos.x, hero_pos.z) or Land.is_water(hero_pos.x, hero_pos.z):
 		hero_pos = Land.START
 	hero_pos.y = Land.walk_height(hero_pos.x, hero_pos.z)
@@ -206,7 +230,8 @@ func _ready() -> void:
 	add_child(sfx)
 
 	hud = WorldHud.attach(self)
-	places._spawn_walkers()
+	if war == null:
+		places._spawn_walkers()
 	sky._build_rain()
 	Look.fx(self)  # debug art-direction looks (--look=)
 	started = Run.title_seen
@@ -220,7 +245,7 @@ func _ready() -> void:
 
 	terrain._update_chunks(true)
 	# A saved spot can lie in a tree or a house (all chunks around it are built just above).
-	if (bots == null or bots.golden == "") and _assettest == null and _shot_path == "":
+	if (bots == null or bots.golden == "") and _assettest == null and _shot_path == "" and war == null:
 		mover.settle_position("load")
 		Run.data.ow_x = hero_pos.x
 		Run.data.ow_z = hero_pos.z
@@ -451,12 +476,21 @@ func begin() -> void:
 	Run.save()
 
 
+## The title's War button.
+func war_pick() -> void:
+	war_next = true
+	get_tree().reload_current_scene()
+
+
 func place_name() -> String:
 	return Land.BIOMES[_biome].name if _biome != "" else "Ballusbag"
 
 
 func _collect_ents() -> void:
 	ents = []
+	if war != null:
+		ents.append_array(_remote.values())
+		return
 	ents.append_array(_walkers)
 	ents.append_array(_remote.values())
 	for k in _chunks:
@@ -469,10 +503,12 @@ func _process(delta: float) -> void:
 	if hero == null:
 		return
 	Look.tick(self)  # debug art-direction looks (--look=); does nothing without the argument
-	remotes._publish(delta)
+	if war == null:
+		remotes._publish(delta)
 	if duel != null:
 		return
-	remotes._tick_remote(delta)
+	if war == null:
+		remotes._tick_remote(delta)
 	hero_follow_quality()
 	_t += delta
 	sky._day = fmod(sky._day + delta / 480.0, 1.0)
@@ -480,6 +516,11 @@ func _process(delta: float) -> void:
 		bots._take_shot_if_due()
 	terrain._update_chunks()
 	sky._apply_light(clampf(delta * 0.8, 0.0, 1.0))
+	if war != null:
+		war.frame(delta)
+		mover._update_camera(delta)
+		sky._tick_weather(delta)
+		return
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 		if bots != null:
@@ -548,12 +589,17 @@ func in_zone() -> bool:
 
 
 func prompt() -> String:
+	if war != null:
+		return war.prompt()
 	if build != null and build.active:
 		return build.prompt()
 	return interaction.prompt()
 
 
 func interact() -> void:
+	if war != null:
+		war.interact()
+		return
 	if build != null and build.active:
 		build.place()
 		return

@@ -489,7 +489,7 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -627,6 +627,29 @@ scenario('gather', 'gather bot mines, crafts and takes the task', (ctx) => solo(
     return null;
   },
 }));
+
+// ---- 4a2. War mode, phase 1: `--autoplay=war` (game/scripts/war.gd) puts three bot players (war_bot.gd) into the
+// rules layer (war_sim.gd) for 600 ticks, 60 s of game time. They must bank materials, and a second run with the same
+// seed must print the same hash of the tick log.
+scenario('war-boot', 'War: three bots gather and bank for 60 s of ticks; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const done = [];
+  for (const run of [1, 2]) {
+    const res = await solo(ctx, { args: ['--autoplay=war', '--war-seed=44'], finish: /^WAR done /, seconds: 180 });
+    const line = res.notes.map((n) => n.replace(/^saw: /, '')).find((l) => /^WAR done /.test(l)) || '';
+    notes.push(...res.notes.filter((n) => !/^saw: /.test(n)), `run ${run}: ${line || 'no WAR done line'}`);
+    if (!res.ok) return { ok: false, notes };
+    done.push(line);
+  }
+  const field = (l, k) => (l.match(new RegExp(` ${k}=(\\S+)`)) || [])[1] || '';
+  let ok = true;
+  const banks = JSON.parse(field(done[0], 'banks') || '{}');
+  if (field(done[0], 'ticks') !== '600') { ok = false; notes.push(`ran ${field(done[0], 'ticks')} ticks, not 600`); }
+  if (Object.keys(banks).length !== 3) { ok = false; notes.push('not three bots'); }
+  if (!(Number(field(done[0], 'banked')) > 0) || !Object.values(banks).some((n) => n > 0)) { ok = false; notes.push('no bot banked anything'); }
+  if (!/^[0-9a-f]{64}$/.test(field(done[0], 'hash')) || done[0] !== done[1]) { ok = false; notes.push('the two runs differ'); }
+  return { ok, notes };
+});
 
 // ---- 4b. world agility (docs/COMBAT_RULES.md section 6, acceptance in section 9)
 
