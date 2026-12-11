@@ -4655,6 +4655,8 @@
     "head_top",
     "neck"
    ],
+   "head_civ_hat_navy": [],
+   "head_civ_cap_brown": [],
    "head_wight_head": [
     "head_top",
     "face_upper",
@@ -4714,6 +4716,14 @@
    "neck_civ_ragcape_navy": [
     "neck"
    ],
+   "neck_cast_scarf": [],
+   "neck_civ_cloak_charcoal": [
+    "neck"
+   ],
+   "neck_civ_ragcape_ash_mantle": [
+    "neck"
+   ],
+   "neck_cast_collar": [],
    "neck_wight_scarf": [
     "neck"
    ]
@@ -4786,6 +4796,11 @@
    "torso_civ_tunic_ash": [
     "torso"
    ],
+   "torso_cast_ledger": [],
+   "torso_civ_tunic_navy": [
+    "torso"
+   ],
+   "torso_civ_vest_bone": [],
    "torso_wight_coat": [
     "torso"
    ]
@@ -4857,6 +4872,10 @@
    "arms_civ_rolled_linen": [],
    "arms_civ_rolled_slate": [],
    "arms_civ_sleeves_soot": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_civ_sleeves_navy": [
     "upper_arms",
     "forearms"
    ],
@@ -5025,6 +5044,12 @@
    "skirt_civ_apron_brown_nobib": [],
    "skirt_civ_apron_leather": [],
    "skirt_civ_gown_soot": [],
+   "skirt_civ_gown_brown_grave_mud": [],
+   "skirt_civ_gown_ash": [],
+   "skirt_cast_sash": [],
+   "skirt_civ_gown_navy": [],
+   "skirt_civ_skirt_bone": [],
+   "skirt_cast_pedlar": [],
    "skirt_wight_coat": []
   },
   "shoulder_l": {
@@ -5077,7 +5102,16 @@
    ],
    "hair_civ_long_grey": [
     "head_top"
+   ],
+   "hair_civ_balding_white": [
+    "head_top"
+   ],
+   "hair_cast_plaits": [
+    "head_top"
    ]
+  },
+  "mask": {
+   "mask_cast_hush": []
   }
  },
  "hides_slots_rule": "a piece listing hides_slots (e.g. a hood or helm hiding 'hair') hides any equipped piece in those slots"

@@ -74,6 +74,33 @@ sort that way). Kit pieces in this part (tris): faces with beards `head_civ_face
   the very top. With a slider at 1 some tunic/sleeve/trouser vertices sit up to 8 mm inside, the vest -22 mm and the
   long hair -26 mm at lean 1 (hidden; same class as the heir shirt). At the default builds nothing is inside.
 
+### Part 3: the new cast
+
+`tools/sets/town_cast.py` (named to sort after `civ.py`; it calls the kit and some of its helpers) builds a few pieces
+of its own and new colour variants through the kit.
+
+| outfit | who | look | tris | default build |
+|---|---|---|---|---|
+| npc_hobb | Old Hobb, the Gravekeeper | grey stubble, balding white hair, ash shawl, soot tunic and sleeves, brown vest, long brown coat with a grave-mud hem | 5,313 | lean 0.8 |
+| npc_kayleigh | Kayleigh, a lit child | face, dark plaits, blood-red scarf with ember edges, charcoal cloak, ash tunic and dress, bone sleeves | 5,131 | lean 0.3, narrow_waist 0.2; **scale 0.78** |
+| npc_ketch | Brother Ketch, Ember Warden | tonsure, ash rag cape with mantle, charcoal robe, ember cord sash | 4,975 | lean 0.4, broad 0.2 |
+| npc_dunn | Ledger Dunn, Head Tallyman | crop hair, navy wide hat with a bone band, stiff bone collar, navy coat, chest chain, ledger and satchel on the hip | 4,851 | lean 0.7, narrow_waist 0.4; **scale 1.06** |
+| npc_tyler | Tyler, the Hush-Boy | navy hood, blood-red hush cloth over the mouth, bone smock and short skirt, navy rag cape, shoe wraps | 4,418 | lean 0.6; **scale 0.9** |
+| npc_daz | Daz the Pedlar | dark beard, brown cap, slate tunic, bone vest, rolled sleeves, belt with four pouches and a back pack | 4,467 | bulk 0.9, heavy 0.8, broad 0.3 |
+
+- Own pieces: `hair_cast_plaits` 616, `neck_cast_scarf` 96, `neck_cast_collar` 160, `torso_cast_ledger` 160,
+  `mask_cast_hush` 37 (a new slot `mask`; the game only needs a slot for `hides_slots`), `skirt_cast_sash` 80,
+  `skirt_cast_pedlar` 360. Kit variants: gowns brown (grave-mud hem), ash, navy; short skirt bone; cloak charcoal;
+  rag cape ash with mantle; tunic and sleeves navy; vest bone; hat navy; cap brown; hair balding white.
+- New material: `grave_mud` #8A7E6C.
+- 0.96 MB of new .glb (19 pieces).
+- QC: `qc_v5/v5_cast_lineup.jpg`, `v5_npc_<name>_sheet.jpg` and `_sprint.jpg`.
+- Known issues: no hunch in the meshes (Hobb's and Ketch's hunch must come from the rig); Kayleigh's short cloak
+  stands a little stiff in side view; Ketch's charcoal robe is close in value to Dunn's navy coat; the rigid hip
+  boxes (Dunn's ledger, Daz's pouches) may brush the gown or thigh at full sprint. Kit variants are cached by name, so
+  a later caller must use the same parameters for a name that already exists (`head_civ_hat_navy` carries the bone
+  band because town_cast called it first).
+
 ---
 
 ## Batch 4 (v4), part 1: fixes, wight, pyre
