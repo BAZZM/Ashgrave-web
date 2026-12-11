@@ -10,16 +10,67 @@ With the flag on, the duel is played on a fixed clock. One constant sets its len
 `TICK` in `game/scripts/combat_tick.gd` (0.1 s now; 0.6 or 0.05 are a one-line change). Nothing else in the code
 holds the number: every duration is turned into ticks through `Tick.ticks(seconds)` or `Tick.q(seconds)`.
 
+## The core, for the open world (War mode) and anything else
+
+Everything that is not the duel stage is in one file, `game/scripts/combat_tick.gd`: a `RefCounted` with static
+functions and three small classes. It has no reference to `Duel`, a scene or a node, so the open world can use it
+as it is: `const Tick := preload("res://scripts/combat_tick.gd")`. `duel.gd` and `duel_pvp.gd` call the same
+functions; do not copy the rules out of them.
+
+| Call | What it gives |
+|---|---|
+| `Tick.TICK`, `Tick.tick_ms()` | the length of a tick, in seconds and in ms. The one setting |
+| `Tick.TICKS` | the numbers that exist only in ticks: `perfect` 1, `touch` +1, `pvp_windup` 0.9 s, `pvp_min_windup` 6, `pvp_min_seen` 3 |
+| `Tick.tick_mode()` / `Tick.on` | the flag (read once from `--combat=tick` or `?combat=tick`) |
+| `Tick.ticks(sec)` | seconds as whole ticks, at least 1: every timing table goes through this |
+| `Tick.q(sec)` | seconds rounded to a whole tick when the flag is on, unchanged when off (for timers kept in seconds) |
+| `Tick.Clock.new()` | the fixed clock: `feed(delta)` each frame, then `while clock.step(): ...` plays one tick per pass; `tick`, `time()`, `stepping`, `done()` when the loop is left early, `smooth(sec_left)` for a picture that must move between ticks |
+| `Tick.Inputs.new()` | the input queue: `push(callable, clock.tick)` stamps an input with the tick it arrived in; `take()` at the start of the next tick gives them back in order; `size()`, `oldest()` |
+| `Tick.left_ticks(sec_left)` | ticks to the blow; 1 during the landing tick |
+| `Tick.window_ticks(window_sec, windup_sec, share, touch)` | the plain parry window in ticks (capped at a share of the windup; +1 on touch) |
+| `Tick.in_window(left, window)`, `Tick.is_perfect(left)` | the answer is in the window; it is on the landing tick |
+| `Tick.fresh(now, since, for_sec)` | done recently enough (perfect block, perfect dodge, input buffer) |
+| `Tick.pvp_windup_ticks()` | a player's attack windup in ticks (9 now, never under 6) |
+| `Tick.impact_tick(start_tick, windup_ticks)` | **the hit agreement**: the tick a blow lands on, on the attacker's clock |
+| `Tick.net_tick(clock_ms, offset_ms)` | a clock reading as a tick; with the other player's offset, their tick |
+| `Tick.shown_ticks(impact, now, windup_ticks)` | ticks of an incoming blow the defender shows (3 to the whole windup) |
+| `Tick.Sync.new()` | the other player's clock: `stamp(msg, now_ms)` adds `tm`/`tr`/`th` to a message going out, `heard(msg, now_ms)` reads them (true: answer at once), `offset`, `rtt`, `tick_now(now_ms, theirs)`. One `Sync` per opponent |
+
+The pattern, for a fight anywhere:
+
+```gdscript
+var clock := Tick.Clock.new()
+var inputs := Tick.Inputs.new()
+
+func _process(delta):
+    clock.feed(delta)
+    while clock.step():
+        for c in inputs.take(): c.call()   # inputs first, in the order they came
+        simulate(Tick.TICK)                # then one tick of the fight
+
+func on_press():                           # between ticks: wait for the next one
+    if not clock.stepping:
+        inputs.push(on_press, clock.tick); return
+    ...
+```
+
+Between players: the attacker sends `tk = sync.tick_now(now)` and `tw = Tick.pvp_windup_ticks()`; both sides call
+`Tick.impact_tick(tk, tw)`; the defender compares it with `sync.tick_now(now, true)` (the attacker's clock), shows
+`Tick.shown_ticks(...)` of it and decides the outcome. With many players, keep one `Tick.Sync` per peer.
+
+The duel's own state (who is winding up, posture, the blade lock, the turn order of a two-player duel) stays in
+`duel*.gd`; the open world brings its own.
+
 ## How it runs
 
-- `duel.gd` `_process` adds each frame's game time to an accumulator and plays one tick of the fight
+- `duel.gd` `_process` feeds each frame's game time to a `Tick.Clock` and plays one tick of the fight
   (`_sim`: the player, posture, the foe, the other foes, the blade lock, the two-player turn clock) for every whole
   `TICK` in it. The camera, the figures' animation, the effects and the HUD stay per frame. The ink tell reads
   `Duel.e_left()`, which is smooth between ticks.
 - The clock is game time, so slow motion and hit-stop slow the ticks together with the picture.
 - The fight's timers (`e_timer`, `p_timer`, `dodge_elapsed`, `_feint_hold`, the two-player cooldown) round
   themselves to whole ticks when set (`Tick.q`), so every duration in the table below is a whole number of ticks.
-- An input (key, swipe, tap, button) that arrives between ticks is put in a queue (`Duel._late`) and played at the
+- An input (key, swipe, tap, button) that arrives between ticks is put in a queue (`Duel._late`, a `Tick.Inputs`) stamped with its tick and played at the
   start of the next tick, in the order it came. So a press is at most one tick late and two presses inside one tick
   keep their order. The hold that turns a still press into a block is 2 ticks.
 - Counting is from the tick the blow lands on. An input played in the same tick as the landing counts as 1 tick

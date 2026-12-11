@@ -17,12 +17,8 @@ var _my_q := 0
 var _my_pst_until := 0
 var _last_letter := "L"
 var _atk_queue: Array = []
-## Tick combat (docs/TICK_COMBAT.md): the other player's clock minus mine in ms, the round trip of the sample it
-## came from (-1: none yet, only a one-way guess), and the last clock reading heard from them and when.
-var _off := 0.0
-var _off_rtt := -1.0
-var _their_tm := 0.0
-var _their_at := 0
+## Tick combat (docs/TICK_COMBAT.md): the other player's clock, estimated from the pings (combat_tick.gd, Sync).
+var sync := Tick.Sync.new()
 
 
 func _init(owner_duel: Duel) -> void:
@@ -33,36 +29,13 @@ func _init(owner_duel: Duel) -> void:
 ## theirs, an echo of it (`tr`) with how long I held it (`th`): extra keys, which a game without ticks ignores.
 func _send(m: Dictionary) -> void:
 	if Tick.on:
-		var now := Time.get_ticks_msec()
-		m["tm"] = now
-		if _their_at > 0:
-			m["tr"] = _their_tm
-			m["th"] = now - _their_at
+		sync.stamp(m, float(Time.get_ticks_msec()))
 	Online.send_to(d.pvp.id, m)
-
-
-## A message with the other player's clock: keep the offset from the fastest round trip seen.
-func _clock(m: Dictionary) -> void:
-	var now := Time.get_ticks_msec()
-	var had := _off_rtt >= 0.0
-	var tm := float(m.tm)
-	if m.has("tr") and m.has("th"):
-		var rtt := maxf(float(now) - float(m.tr) - float(m.th), 0.0)
-		if not had or rtt <= _off_rtt:
-			_off_rtt = rtt
-			_off = tm + rtt * 0.5 - float(now)
-	elif not had:
-		_off = tm - float(now)
-	_their_tm = tm
-	_their_at = now
-	if not had:
-		# No round trip yet (or this was the first): answer at once so both sides have one before the first blow.
-		_send({"k": "ping", "hp": d.p_hp})
 
 
 ## The tick of the shared clock now, counted on the other player's clock (`theirs`) or on mine.
 func net_tick(theirs := false) -> int:
-	return floori((float(Time.get_ticks_msec()) + (_off if theirs else 0.0)) / (Tick.TICK * 1000.0))
+	return sync.tick_now(float(Time.get_ticks_msec()), theirs)
 
 
 func _pvp_my_turn() -> void:
@@ -134,12 +107,13 @@ func _begin_defence(incoming: AttackDef) -> void:
 		# The blow lands on the tick both games agreed on (the attacker's start tick plus its windup), so what is left
 		# of the windup here is shorter by the message's delay; never so short that it cannot be read.
 		var w := int(incoming.get_meta("tw"))
-		var left := clampi(int(incoming.get_meta("tk")) + w - net_tick(true), mini(int(Tick.TICKS.pvp_min_seen), w), w)
+		var lands := Tick.impact_tick(int(incoming.get_meta("tk")), w)
+		var left := Tick.shown_ticks(lands, net_tick(true), w)
 		incoming.windup = left * Tick.TICK
 		d.ai._begin_attack()
 		d.e_timer = left * Tick.TICK
 		d.windup_total = w * Tick.TICK
-		print("PVPTICK def lands=%d left=%d of=%d rtt=%d" % [int(incoming.get_meta("tk")) + w, left, w, int(_off_rtt)])
+		print("PVPTICK def lands=%d left=%d of=%d rtt=%d" % [lands, left, w, int(sync.rtt)])
 		return
 	d.ai._begin_attack()
 
@@ -167,8 +141,8 @@ func _pvp_attack(letter: String) -> void:
 		print("PVP exec sent")
 	if Tick.on:
 		atk["tk"] = net_tick()
-		atk["tw"] = maxi(Tick.ticks(float(Tick.TICKS.pvp_windup)), int(Tick.TICKS.pvp_min_windup))
-		print("PVPTICK atk lands=%d" % (int(atk.tk) + int(atk.tw)))
+		atk["tw"] = Tick.pvp_windup_ticks()
+		print("PVPTICK atk lands=%d" % Tick.impact_tick(int(atk.tk), int(atk.tw)))
 	_send(atk)
 	d.p_state = Duel.PState.SWING
 	d.p_timer = 0.5
@@ -186,7 +160,7 @@ func _pvp_report(outcome: String, riposte := 0.0, perfect := false) -> void:
 			res["pf"] = 1
 	if Tick.on and outcome != "exec" and d.result == "" and d.cur_attack != null and d.cur_attack.has_meta("tk"):
 		res["tk"] = net_tick(true)
-		print("PVPTICK res %s at=%d lands=%d" % [outcome, int(res.tk), int(d.cur_attack.get_meta("tk")) + int(d.cur_attack.get_meta("tw"))])
+		print("PVPTICK res %s at=%d lands=%d" % [outcome, int(res.tk), Tick.impact_tick(int(d.cur_attack.get_meta("tk")), int(d.cur_attack.get_meta("tw")))])
 	_send(res)
 
 
@@ -224,8 +198,9 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			_pvp_report("dodged")
 		return
 	_pvp_quiet = 0.0
-	if Tick.on and m.has("tm"):
-		_clock(m)
+	if Tick.on and sync.heard(m, float(Time.get_ticks_msec())):
+		# No round trip yet: answer at once so both sides have one before the first blow.
+		_send({"k": "ping", "hp": d.p_hp})
 	if m.has("hp"):
 		d.e_hp = clampf(float(m.hp), 0.0, d.def.max_hp)
 	if m.has("po") and d.posture.pvp_new():

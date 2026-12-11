@@ -167,11 +167,11 @@ var _shot_when := "windup"
 var _buf := {"kind": "", "v": Vector2.ZERO, "dir": 0, "ms": 0, "tk": 0}
 ## Tick combat (docs/TICK_COMBAT.md): the number of ticks played, the game time not yet played as a tick, the
 ## inputs waiting for the next tick, and the dice of the fight (its own, so a seed repeats a fight: `--tickseed=`).
-var tick := 0
-var _acc := 0.0
-var _inq: Array = []
-var _stepping := false
-var _touch_ticks := 0
+var clock := Tick.Clock.new()
+var _inq := Tick.Inputs.new()
+var tick: int:
+	get: return clock.tick
+var _touch := false
 var rng: RandomNumberGenerator
 var _t := 0.0
 var _met_before := false
@@ -421,18 +421,13 @@ func _process(delta: float) -> void:
 		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);
 		# the camera, the figures and the HUD above and elsewhere stay per frame. Inputs taken since the last tick are
 		# played first, in the order they came.
-		_acc = minf(_acc + delta, maxf(1.0, Tick.TICK * 2.0))
-		while _acc >= Tick.TICK and result == "" and Time.get_ticks_msec() >= _hold_until:
-			_acc -= Tick.TICK
-			tick += 1
-			stats.time = tick * Tick.TICK
-			_stepping = true
-			var waiting := _inq
-			_inq = []
-			for c: Callable in waiting:
+		clock.feed(delta)
+		while result == "" and Time.get_ticks_msec() >= _hold_until and clock.step():
+			stats.time = clock.time()
+			for c in _inq.take():
 				c.call()
 			_sim(Tick.TICK)
-			_stepping = false
+		clock.done()
 		return
 	stats.time += delta
 	_sim(delta)
@@ -450,15 +445,15 @@ func _sim(delta: float) -> void:
 ## Tick combat: an input that arrives between ticks waits for the next one (true: the caller returns; the input is
 ## called again at the tick). Not while the fight is not running: then the input answers at once, as it always did.
 func _late(c: Callable) -> bool:
-	if not Tick.on or _stepping or not started or result != "" or paused:
+	if not Tick.on or clock.stepping or not started or result != "" or paused:
 		return false
-	_inq.append(c)
+	_inq.push(c, clock.tick)
 	return true
 
 
 ## Seconds to the blow for the picture: smooth between ticks.
 func e_left() -> float:
-	return maxf(e_timer - _acc, 0.0) if Tick.on and _feint_hold <= 0.0 else e_timer
+	return clock.smooth(e_timer) if Tick.on and _feint_hold <= 0.0 else e_timer
 
 
 ## Tick combat's record of what happened when (the test robots print it; tools/check.js duel-tick compares two runs).
@@ -499,7 +494,7 @@ func _player_ready() -> void:
 	blocking = _block_wanted and shield > 0.0
 	player.play(&"block" if blocking else &"idle")
 
-	if _buf.kind != "" and ((tick - int(_buf.tk)) * Tick.TICK * 1000.0 <= BUFFER_MS if Tick.on else Time.get_ticks_msec() - int(_buf.ms) <= BUFFER_MS):
+	if _buf.kind != "" and (Tick.fresh(tick, int(_buf.tk), BUFFER_MS / 1000.0 + Tick.TICK) if Tick.on else Time.get_ticks_msec() - int(_buf.ms) <= BUFFER_MS):
 		var kind: String = _buf.kind
 		_buf.kind = ""
 		if kind == "swipe":
@@ -584,7 +579,7 @@ func _tune_reading() -> void:
 	parry_window *= k
 	perfect_parry = PERFECT_PARRY * k
 	if Look.touch() and Tick.on:
-		_touch_ticks = int(Tick.TICKS.touch)
+		_touch = true
 	elif Look.touch():
 		parry_window += float(r.touch_bonus)
 		perfect_parry += float(r.touch_bonus) * 0.5
@@ -598,7 +593,7 @@ func window() -> float:
 		share = minf(share, 0.4)
 	if Tick.on:
 		# Whole ticks, counted back from the tick the blow lands on (a touch screen gets one more).
-		return (Tick.ticks(minf(parry_window, windup_total * share)) + _touch_ticks) * Tick.TICK
+		return Tick.window_ticks(parry_window, windup_total, share, _touch) * Tick.TICK
 	return minf(parry_window, windup_total * share)
 
 
@@ -611,7 +606,7 @@ func perfect_window() -> float:
 ## The block went up recently enough for a perfect block.
 func block_fresh() -> bool:
 	if Tick.on:
-		return tick - _block_tick < Tick.ticks(perfect_block)
+		return Tick.fresh(tick, _block_tick, perfect_block)
 	return stats.time - _block_time <= perfect_block
 
 
@@ -782,7 +777,7 @@ func _whiff(anim_dir: int) -> void:
 
 
 func _parry(side: int) -> void:
-	var perfect := e_timer <= perfect_window() and not _tutorial_slowed
+	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
 	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
 	stats.parries += 1
 	p_state = PState.SWING
