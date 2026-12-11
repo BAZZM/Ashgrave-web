@@ -39,9 +39,13 @@ static var _build := {}
 static var _outfit_forced := false
 ## `--mjlevels=blade:99,guard:50` (`?mjlevels=`): skill levels to show instead of the save's, for pictures.
 static var _fake_levels := {}
+## While one figure's pieces get their materials: material name ("skin" for every skin surface) -> [colour, weight].
+static var _tint := {}
 ## The build sliders run 0..1 from the hero's skills, times this. The body's shapes are subtle today (useful to about
 ## 2.5); when the asset makes 1.0 the full shape, set this to 1.0.
 const BUILD_GAIN := 1.0
+const SLAY_TRIM := Color(0.42, 0.02, 0.02)
+const WARM_SKIN := Color(0.5, 0.2, 0.1)
 const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
 ## Every rig kind asks for the modular body; the figure itself then reads the manifest and, for a kind that is not the
 ## hero and has no outfit there, takes itself away and leaves the KayKit figure as it was (_decide).
@@ -222,7 +226,7 @@ static func _read_manifest() -> void:
 ## without `?outfit=` has none: it wears the wear table).
 func _outfit_name() -> String:
 	var kind := str(_rv.get(&"_rig_kind"))
-	return _outfit if _outfit_forced else ("" if kind == "hero" else kind)
+	return _outfit if _outfit_forced and kind == "hero" else ("" if kind == "hero" else kind)  # `?outfit=` dresses the hero only
 
 
 ## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
@@ -407,6 +411,9 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
 				col = _toned(col)
+				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else src.resource_name
+				if _tint.has(tn):  # the wearer's stats (_look_tint)
+					col = col.lerp(_tint[tn][0], _tint[tn][1])
 				if "--mjtone" in OS.get_cmdline_user_args():  # debug: each material's colour and the band it lands in
 					var v := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
 					print("MJ tone %s %s -> %.3f %s" % [src.resource_name, src.albedo_color, v, "ink" if v < 0.05 else ("deep" if v < 0.16 else ("ash" if v < 0.5 else "bone"))])
@@ -465,7 +472,9 @@ func _ready_bytes() -> void:
 	_give_gaits()
 	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		_tint = _look_tint() if _mod else {}
 		_cel(mi, _hull())
+		_tint = {}
 	if _mod:
 		# Hidden, the KayKit figure still whole, until the pieces are on (_worn).
 		_get("mod_wear.json", _wear)
@@ -861,7 +870,7 @@ func _hide_slots(pieces: Array) -> Array:
 var _wear_src := ""
 func _outfit_pieces() -> Array:
 	_wear_src = "outfit " + _outfit
-	if _outfit_forced or not _hero:
+	if (_outfit_forced and _hero) or not _hero:
 		var name_ := _outfit_name()
 		_wear_src = "outfit " + name_
 		if _man_outfits.get(name_) is Dictionary:
@@ -946,11 +955,26 @@ func _stat_build() -> Dictionary:
 	return out
 
 
-## Whether this figure is the player's own hero: the hero body wearing exactly what the save has equipped (the rig is
-## not told whose figure it draws; another player in the very same gear would pass too).
+## Whether this figure is the player's own hero: FighterVisual.hero_cfg says so ("me"), the rig keeps it.
 func _is_me() -> bool:
-	var eq: Variant = _rv.get(&"_eq")
-	return str(_rv.get(&"_rig_kind")) == "hero" and eq is Dictionary and not (eq as Dictionary).is_empty() and eq == Run.data.equipped
+	return str(_rv.get(&"_rig_kind")) == "hero" and _rv.get(&"_me") == true
+
+
+## One skill of the player's as 0..1 of the way from level 1 to the top level (`--mjlevels=` first).
+static func _level01(sk: String) -> float:
+	var level: int = int(_fake_levels[sk]) if _fake_levels.has(sk) else Run.skill(sk)
+	return clampf(float(level - 1) / float(maxi(Craft.MAX_LEVEL, 2) - 1), 0.0, 1.0)
+
+
+## What the stats without a build slider do to the player's own colours: slaying turns the bone trim blood red,
+## vitality warms the skin. Subtle at low levels; nobody else's figure is touched.
+func _look_tint() -> Dictionary:
+	if not _is_me():
+		return {}
+	return {
+		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
+		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
+	}
 
 
 func _piece(file: String) -> void:
@@ -993,7 +1017,9 @@ func _piece(file: String) -> void:
 			mi.transform = Transform3D.IDENTITY
 			mi.skin = skin
 			mi.skeleton = mi.get_path_to(_msk)
+			_tint = _look_tint() if _mod else {}
 			_cel(mi, _hull())
+			_tint = {}
 			_mod_meshes.append(mi)
 		scene.free()
 	_mod_left -= 1
@@ -1029,7 +1055,9 @@ func _worn() -> void:
 			for si in src.get_surface_count():
 				mi.set_surface_override_material(si, null)
 			mi.mesh = out
+			_tint = _look_tint() if _mod else {}
 			_cel_mats(mi, _hull())
+			_tint = {}
 		_mod_meshes.append(mi)
 	if "--mjnomerge" not in OS.get_cmdline_user_args():
 		_merge()
