@@ -400,6 +400,11 @@ static func _later(done: Callable) -> void:
 		(Engine.get_main_loop() as SceneTree).process_frame.connect(_pump)
 
 
+## Whether any figure is still waiting for a file or for its turn to dress (rig_cycle.gd waits for this to clear).
+static func busy() -> bool:
+	return not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
+
+
 static func _pump() -> void:
 	var t0 := Time.get_ticks_msec()
 	while not (_jobs_first.is_empty() and _jobs.is_empty()):

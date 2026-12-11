@@ -5,6 +5,7 @@ extends Node
 const RigCheck := preload("res://scripts/rig_check.gd")
 static var n := 0
 var total := 3
+var _settled := true
 
 
 func _ready() -> void:
@@ -12,7 +13,20 @@ func _ready() -> void:
 	get_tree().create_timer(4.0).timeout.connect(_step)
 
 
+## The default figures (mj_figure.gd) stream in and dress over some frames: the counts are taken once they have all
+## settled (and a moment more), or a visit would be compared with one that was caught half dressed.
+var _waited := 0.0
 func _step() -> void:
+	if ResourceLoader.has_cached("res://scripts/mj_figure.gd") and _waited < 40.0 \
+			and bool((load("res://scripts/mj_figure.gd") as GDScript).call(&"busy")):
+		_waited += 0.5
+		_settled = false
+		get_tree().create_timer(0.5).timeout.connect(_step)
+		return
+	if not _settled:
+		_settled = true
+		get_tree().create_timer(1.0).timeout.connect(_step)
+		return
 	var land := get_parent() is Overworld
 	var s := RigCheck.snap()
 	n += 1
