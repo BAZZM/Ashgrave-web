@@ -8317,6 +8317,84 @@
    "equip_key": "skirt.armour"
   },
   {
+   "file": "head_civ_headscarf_blood_dark.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 139,
+   "verts": 98,
+   "bytes": 26396,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_dark",
+    "hair"
+   ],
+   "hides_regions": [
+    "head_top"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "civ_headscarf_blood_dark_fringe"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "torso_vil_satchel.glb",
+   "slot": "torso",
+   "layer": "armour",
+   "tris": 80,
+   "verts": 74,
+   "bytes": 25904,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather",
+    "leather_brown"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "vil_satchel_bag",
+    "vil_satchel_flap"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.armour"
+  },
+  {
    "file": "head_wight_head.glb",
    "slot": "head",
    "layer": "underclothes",
@@ -9170,6 +9248,53 @@
     "broad": 0.3
    }
   },
+  "npc_villager0": {
+   "pieces": [
+    "head_face_base",
+    "hair_civ_crop_dark",
+    "torso_civ_tunic_bone",
+    "arms_civ_rolled_linen",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather"
+   ],
+   "default_build": {
+    "broad": 0.4,
+    "bulk": 0.2
+   }
+  },
+  "npc_villager1": {
+   "pieces": [
+    "head_face_base",
+    "hair_civ_crop_dark",
+    "head_civ_cap_brown",
+    "torso_civ_tunic_soot",
+    "torso_civ_vest_brown",
+    "arms_civ_sleeves_soot",
+    "legs_civ_trousers_soot",
+    "feet_civ_shoewraps_leather_ash"
+   ],
+   "default_build": {
+    "heavy": 0.4,
+    "lean": 0.2
+   }
+  },
+  "npc_villager2": {
+   "pieces": [
+    "head_face_base",
+    "head_civ_headscarf_blood_dark",
+    "torso_civ_tunic_linen",
+    "arms_civ_rolled_linen",
+    "legs_civ_trousers_soot",
+    "feet_civ_boots_leather",
+    "skirt_civ_gown_soot",
+    "skirt_civ_apron_brown_nobib",
+    "torso_vil_satchel"
+   ],
+   "default_build": {
+    "narrow_waist": 0.4,
+    "lean": 0.2
+   }
+  },
   "wight": {
    "pieces": [
     "head_wight_head",
@@ -9914,6 +10039,16 @@
     },
     "skirt_cast_pedlar": {
      "min_clearance_mm": 5.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 11.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10679,6 +10814,16 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 11.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -11438,6 +11583,16 @@
     },
     "skirt_cast_pedlar": {
      "min_clearance_mm": 5.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12203,6 +12358,16 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -12962,6 +13127,16 @@
     },
     "skirt_cast_pedlar": {
      "min_clearance_mm": 5.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -13727,6 +13902,16 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -14489,6 +14674,16 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 9.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "head_wight_head": {
      "min_clearance_mm": 1.8,
      "verts_inside": 0,
@@ -15248,6 +15443,16 @@
     },
     "skirt_cast_pedlar": {
      "min_clearance_mm": 5.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_civ_headscarf_blood_dark": {
+     "min_clearance_mm": 9.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_vil_satchel": {
+     "min_clearance_mm": 4.5,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },

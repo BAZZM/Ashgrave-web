@@ -101,6 +101,28 @@ of its own and new colour variants through the kit.
   a later caller must use the same parameters for a name that already exists (`head_civ_hat_navy` carries the bone
   band because town_cast called it first).
 
+### Part 4: villagers
+
+`tools/sets/town_villagers.py` (needs `town_cast.py` too: it reuses its strap and box helpers).
+
+| outfit | look | tris | default build |
+|---|---|---|---|
+| npc_villager0 | bareheaded working man: crop hair, bone tunic, rolled linen sleeves, soot trousers, boots | 3,039 | broad 0.4, bulk 0.2 |
+| npc_villager1 | brown felt cap over crop hair, soot tunic and sleeves, brown vest, shoe wraps | 4,171 | heavy 0.4, lean 0.2 |
+| npc_villager2 | woman in a blood-red headscarf, linen tunic, rolled sleeves, soot gown, brown apron, satchel on a strap | 4,170 | narrow_waist 0.4, lean 0.2 |
+
+- New pieces: `head_civ_headscarf_blood_dark` (139 tris) and `torso_vil_satchel` (80 tris), 52 KB; the rest is reused.
+- QC: `qc_v5/v5_villager_lineup.jpg`, `v5_npc_villager<n>_sheet.jpg`, `v5_npc_villager2_sprint.jpg`.
+- Known issues: from a distance the red headscarf can read as red hair; the satchel sits close to the gown in the sprint.
+
+### Batch 5 totals
+- 36 outfits and 189 pieces in `manifest.json`; batch 5 adds 19 outfits (jamsheed + 18 NPCs) and about 3.8 MB of new
+  .glb (Jamsheed 0.70, town 2.08, new cast 0.96, villagers 0.05), under the 6 MB target. Every piece is under 2,000
+  tris and every outfit under 7,000.
+- A plain run of `make_modular.py` (no MOD_SETS) rebuilds all of it; an unchanged set rebuilds byte-identical files.
+- Not tested in Godot from here: the outfits are picked by rig kind with no code, but held props (staffs, rods,
+  hammers, satchels as KayKit gear) are whatever the game hangs on the hands.
+
 ---
 
 ## Batch 4 (v4), part 1: fixes, wight, pyre

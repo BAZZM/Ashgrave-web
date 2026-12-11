@@ -4657,6 +4657,9 @@
    ],
    "head_civ_hat_navy": [],
    "head_civ_cap_brown": [],
+   "head_civ_headscarf_blood_dark": [
+    "head_top"
+   ],
    "head_wight_head": [
     "head_top",
     "face_upper",
@@ -4801,6 +4804,7 @@
     "torso"
    ],
    "torso_civ_vest_bone": [],
+   "torso_vil_satchel": [],
    "torso_wight_coat": [
     "torso"
    ]
