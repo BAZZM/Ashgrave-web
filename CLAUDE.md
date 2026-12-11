@@ -51,6 +51,7 @@ where work is integrated, and that file says who owns which files.
   never mixes a cached old engine file with new ones; give the next engine new
   names the same way.
 - `tools/build.py` — packs `game/` and updates `index.html`.
+- `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
 - `tools/pins/*.json` — what the `pin` scenarios compare the game against.
