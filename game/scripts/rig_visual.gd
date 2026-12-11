@@ -212,6 +212,10 @@ static func _mj_on() -> bool:
 				want = a.trim_prefix("--figures=")
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
+		if want == "":
+			# The modular figures are the default at Full (11 Dec, desktop tier); the phone tier (Safe) keeps the KayKit
+			# figures until the modular ones fit its memory budget. `?figures=kaykit` / `?figures=mod` choose either anywhere.
+			want = "mod" if Run.quality_level() != "safe" else "kaykit"
 		_mj_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
 	return _mj_flag == 1
 
