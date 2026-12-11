@@ -23,6 +23,54 @@ const WALK_LOOPS := [
 	[Vector2(20, 14), Vector2(26, 40), Vector2(4, 46), Vector2(-6, 30)],
 	[Vector2(-24, 14), Vector2(-28, 30), Vector2(-12, 46), Vector2(-4, 20)],
 ]
+## Ballusbag's stone pieces (lane town), each one block of the chunk's batches: [where, size, bottom, kind]. kind: s stone,
+## t thatch, w wood, r red cloth (the church's glass too: the stalls' batch, not a window batch of its own); with ^ a gable
+## roof (size: length, rise, width); with a the bottom is a height and the piece is canal-side, built with the basin's
+## chunk, which draws the town's stone, wood and thatch already (the wharf's own chunk would draw three batches more),
+## otherwise it is over the ground. The church and its tower, the market cross, the wharf, warehouses and narrowboats.
+const TOWN_BLOCKS := [
+	[Vector2(10.5, -14.5), Vector3(4.4, 13, 4.4), -0.3, "s"], [Vector2(10.5, -14.5), Vector3(4.9, 0.5, 4.9), 12.5, "s"],
+	[Vector2(8.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"], [Vector2(12.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"],
+	[Vector2(8.5, -12.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"], [Vector2(12.5, -12.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"],
+	[Vector2(10.5, -16.6), Vector3(1.0, 0.9, 0.5), 13.0, "s"], [Vector2(10.5, -12.4), Vector3(1.0, 0.9, 0.5), 13.0, "s"],
+	[Vector2(8.4, -14.5), Vector3(0.5, 0.9, 1.0), 13.0, "s"], [Vector2(12.6, -14.5), Vector3(0.5, 0.9, 1.0), 13.0, "s"],
+	[Vector2(8.25, -14.5), Vector3(0.2, 2.6, 1.4), 0.0, "w"], [Vector2(8.25, -14.5), Vector3(0.2, 1.8, 0.9), 9.0, "w"],
+	[Vector2(12.75, -14.5), Vector3(0.2, 1.8, 0.9), 9.0, "w"], [Vector2(10.5, -16.75), Vector3(0.9, 1.8, 0.2), 9.0, "w"],
+	[Vector2(10.5, -12.25), Vector3(0.9, 1.8, 0.2), 9.0, "w"],
+	[Vector2(16.7, -14.5), Vector3(8, 6, 6.5), -0.3, "s"], [Vector2(16.7, -14.5), Vector3(8.4, 3.0, 7.1), 5.7, "s^"],
+	[Vector2(14.2, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "r"], [Vector2(16.7, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "r"],
+	[Vector2(19.2, -11.22), Vector3(0.8, 2.2, 0.1), 1.8, "r"],
+	[Vector2(22.4, -14.5), Vector3(3.4, 5, 5), -0.3, "s"], [Vector2(22.4, -14.5), Vector3(3.6, 2.3, 5.6), 4.7, "s^"],
+	[Vector2(24.13, -14.5), Vector3(0.1, 2.0, 1.0), 1.6, "r"],
+	[Vector2(-3.6, -6), Vector3(3.0, 0.4, 3.0), -0.2, "s"], [Vector2(-3.6, -6), Vector3(2.2, 0.4, 2.2), 0.2, "s"],
+	[Vector2(-3.6, -6), Vector3(1.4, 0.4, 1.4), 0.6, "s"], [Vector2(-3.6, -6), Vector3(0.45, 3.4, 0.45), 1.0, "s"],
+	[Vector2(-3.6, -6), Vector3(0.9, 0.6, 0.9), 4.4, "s"], [Vector2(-3.6, -6), Vector3(1.1, 0.22, 0.22), 5.3, "s"],
+	[Vector2(-3.6, -6), Vector3(0.22, 0.9, 0.22), 5.0, "s"],
+	[Vector2(16, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(20, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
+	[Vector2(24, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(28, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
+	[Vector2(32, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(36, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
+	[Vector2(18, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"], [Vector2(25, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"],
+	[Vector2(31, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"], [Vector2(35, 81.6), Vector3(0.3, 0.6, 0.3), 1.1, "wa"],
+	[Vector2(21, 95), Vector3(9, 6.6, 7), 0.4, "sa"], [Vector2(21, 95), Vector3(9.4, 2.6, 7.6), 7.0, "ta^"],
+	[Vector2(31.5, 95), Vector3(7, 7.4, 7), 0.4, "sa"], [Vector2(31.5, 95), Vector3(7.4, 2.6, 7.6), 7.8, "ta^"],
+	[Vector2(19, 91.45), Vector3(2.0, 3.0, 0.2), 0.9, "wa"], [Vector2(19, 91.45), Vector3(1.6, 1.8, 0.2), 4.4, "wa"],
+	[Vector2(19, 90.9), Vector3(0.3, 0.3, 1.3), 6.5, "wa"], [Vector2(31.5, 91.45), Vector3(2.0, 3.0, 0.2), 0.9, "wa"],
+	[Vector2(31.5, 91.45), Vector3(1.6, 1.8, 0.2), 4.6, "wa"], [Vector2(31.5, 90.9), Vector3(0.3, 0.3, 1.3), 6.9, "wa"],
+	[Vector2(27.2, 92.5), Vector3(1.1, 1.1, 1.1), 0.9, "wa"], [Vector2(27.4, 93.8), Vector3(1.0, 1.0, 1.0), 0.9, "wa"],
+	[Vector2(27.3, 93.1), Vector3(0.9, 0.9, 0.9), 2.0, "wa"],
+	[Vector2(21, 79.4), Vector3(10.5, 0.95, 1.8), -1.0, "wa"], [Vector2(21.8, 79.4), Vector3(7.0, 0.85, 1.5), -0.05, "ra"],
+	[Vector2(24.6, 79.4), Vector3(0.2, 0.5, 0.2), 0.8, "wa"], [Vector2(32.5, 79.2), Vector3(9, 0.95, 1.8), -1.0, "wa"],
+	[Vector2(33.2, 79.2), Vector3(5.8, 0.85, 1.5), -0.05, "ra"], [Vector2(35.5, 79.2), Vector3(0.2, 0.5, 0.2), 0.8, "wa"],
+	[Vector2(30, 68.3), Vector3(10, 0.95, 1.8), -1.0, "wa"], [Vector2(29.3, 68.3), Vector3(6.4, 0.85, 1.5), -0.05, "ra"],
+	[Vector2(26.9, 68.3), Vector3(0.2, 0.5, 0.2), 0.8, "wa"],
+]
+## What of them blocks walking: Vector3(x, z, radius), like chunk.obstacles. The low wharf edge stays under 2 m so the
+## camera does not stop at it (overworld_terrain.gd clear_line).
+const TOWN_SOLID := [Vector3(10.5, -14.5, 3.2), Vector3(14.5, -14.5, 3.4), Vector3(18.6, -14.5, 3.4), Vector3(22.4, -14.5, 2.6),
+	Vector3(-3.6, -6, 1.7), Vector3(15, 82, 1.95), Vector3(17.5, 82, 1.95), Vector3(20, 82, 1.95), Vector3(22.5, 82, 1.95),
+	Vector3(25, 82, 1.95), Vector3(27.5, 82, 1.95), Vector3(30, 82, 1.95), Vector3(32.5, 82, 1.95), Vector3(35, 82, 1.95),
+	Vector3(37.5, 82, 1.95), Vector3(17.5, 95, 3.6), Vector3(21, 95, 3.6), Vector3(24.5, 95, 3.6), Vector3(29.5, 95, 3.6),
+	Vector3(31.5, 95, 3.6), Vector3(33.5, 95, 3.6), Vector3(27.3, 93.1, 1.0)]
 
 var ow: Overworld
 
@@ -71,15 +119,57 @@ func _spawn_walkers() -> void:
 			"height": 2.2, "node": wv, "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
 
 
-## A house is four instances of the chunk's batches (lane O1: ow.terrain._inst), placed as the parts of one turned node were.
+## A house is instances of the chunk's batches (lane O1: ow.terrain._inst), placed as the parts of one turned node were.
 func _add_house(chunk: Dictionary, h: Vector2) -> void:
-	var t: Node = ow.terrain
-	var at := Transform3D(Basis(Vector3.UP, atan2(Land.VILLAGE.x - h.x, Land.VILLAGE.y - h.y)), Vector3(h.x, Land.height(h.x, h.y), h.y))
-	t._inst(Kit.mesh("house"), Kit.mat("plaster", Color(0.62, 0.56, 0.45)), t.part_xf(at, Vector3(0, 1.6, 0)))
-	t._inst(Kit.mesh("roof"), Kit.mat("thatch", Color(0.4, 0.22, 0.14)), t.part_xf(at, Vector3(0, 3.2, 0), Vector3(0, 45, 0), Vector3(1.0, 1.0, 0.86)))
-	t._inst(Kit.mesh("door"), Kit.mat("wood", Color(0.34, 0.22, 0.12)), t.part_xf(at, Vector3(0, 1.0, 3.02)))
-	t._inst(Kit.mesh("window"), Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), t.part_xf(at, Vector3(2.2, 1.8, 3.02)))
+	_home(Transform3D(Basis(Vector3.UP, atan2(Land.VILLAGE.x - h.x, Land.VILLAGE.y - h.y)), Vector3(h.x, Land.height(h.x, h.y), h.y)), 7.0, 3.2, 6.0, 2.6, 0.0, false, h.y < 0.0)
 	chunk.obstacles.append(Vector3(h.x, h.y, 4.4))
+
+
+## One house standing on `at` (its +z the street): walls w x h x d, a gable roof rising `rise` (a closed prism: the old
+## open pyramid showed the sky through its eaves from below), a door, lit windows and maybe a chimney. Plaster walls, or
+## with `stone` the town wall's stone, roof slates too (the upper town, where that batch is already drawn). Every piece joins a batch the
+## town already has: the door is a block of the stalls' and keep's wood, not a mesh of its own.
+func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false) -> void:
+	var t: Node = ow.terrain
+	var walls := Kit.mesh("block" if stone else "house")
+	var wmat := Kit.mat("wallstone", Color("#6E6A62")) if stone else Kit.mat("plaster", Color(0.62, 0.56, 0.45))
+	var unit := Vector3.ONE if stone else Vector3(7.0, 3.2, 6.0)
+	# Lit windows on plaster; on stone, shut wooden shutters (the door's batch: the upper town draws no window batch of its own).
+	var win_mesh := Kit.mesh("block" if stone else "window")
+	var win := Kit.mat("wood", Color(0.34, 0.22, 0.12)) if stone else Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)
+	var win_size := Vector3(0.9, 0.8, 0.1) if stone else Vector3.ONE
+	t._inst(walls, wmat, t.part_xf(at, Vector3(0, h * 0.5, 0), Vector3.ZERO, Vector3(w, h, d) / unit))
+	# Stone slates on stone (one gable batch a chunk all the same: the upper town has no thatch), thatch on plaster.
+	var roof := wmat if stone else Kit.mat("thatch", Color(0.4, 0.22, 0.14))
+	t._inst(Kit.mesh("gable"), roof, t.part_xf(at, Vector3(0, h + rise * 0.5, 0), Vector3(0, 90, 0), Vector3(d + 0.6, rise, w + (0.02 if h > 4.0 else 0.4))))
+	t._inst(Kit.mesh("block"), Kit.mat("wood", Color(0.34, 0.22, 0.12)), t.part_xf(at, Vector3(door_x, 1.0, d * 0.5 + 0.02), Vector3.ZERO, Vector3(1.1, 2.0, 0.1)))
+	t._inst(win_mesh, win, t.part_xf(at, Vector3(w * 0.3, 1.8, d * 0.5 + 0.02), Vector3.ZERO, win_size))
+	if h > 4.0:
+		for x in ([-w * 0.22, w * 0.22] if w > 3.8 else [0.0]):
+			t._inst(win_mesh, win, t.part_xf(at, Vector3(x, h - 1.3, d * 0.5 + 0.02), Vector3.ZERO, win_size))
+	if chimney:
+		t._inst(walls, wmat, t.part_xf(at, Vector3(-w * 0.5 + 0.35, h + rise * 0.8, 0), Vector3.ZERO, Vector3(0.63, 2.0, 0.72) / unit))
+
+
+## A row of Land.TERRACES: its houses whose middles are in `rect`, of a few heights and pitches, joined wall to wall;
+## stone-built north of z 0 (the market and Castle Ward, as _add_house's houses), rendered south of it.
+func _terrace(chunk: Dictionary, rect: Rect2, row: Array) -> void:
+	var a: Vector2 = row[0]
+	var dir: Vector2 = (row[1] - a).normalized()
+	var back := Vector2(-dir.y, dir.x) * signf(row[2])
+	var d := absf(row[2])
+	var w: float = a.distance_to(row[1]) / int(row[3])
+	for i in int(row[3]):
+		var c := a + dir * w * (i + 0.5) + back * d * 0.5
+		if not rect.has_point(c):
+			continue
+		var k := int(absf(c.x * 7.0 + c.y * 3.0)) % 5
+		_home(Transform3D(Basis(Vector3.UP, atan2(-back.x, -back.y)), Vector3(c.x, Land.height(c.x, c.y) - 0.3, c.y)), w + 0.02, 4.5 + 0.45 * k, d, 1.8 + 0.3 * ((k * 3) % 5), -w * 0.22, k % 2 == 0, c.y < 0.0)
+		var m := ceili(w / 1.8)
+		for e in m:
+			for side in [-1.0, 1.0]:
+				var o: Vector2 = c + dir * w * ((e + 0.5) / m - 0.5) + back * side * (d * 0.5 - 2.1)
+				chunk.obstacles.append(Vector3(o.x, o.y, 2.2))
 
 
 func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
@@ -245,6 +335,23 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(lock + Vector2(gx, -7.0), 0.0, Vector3(0.3, 0.3, 5.0), 1.1, wood)
 		for gz in [-4.6, 4.6]:
 			put.call(lock + Vector2(0, gz), 0.0, Vector3(12.0, 2.6, 0.8), -1.6, stone)
+	for row in Land.TERRACES:
+		_terrace(chunk, rect, row)
+	var mats := {"s": stone, "t": Kit.mat("thatch", Color(0.4, 0.22, 0.14)), "w": wood, "r": red}
+	for b in TOWN_BLOCKS:
+		var p: Vector2 = b[0]
+		var k: String = b[3]
+		if not rect.has_point(Land.BASIN if "a" in k else p):
+			continue
+		var size: Vector3 = b[1]
+		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
+		if "^" in k:
+			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
+		else:
+			put.call(p, 0.0, size, y, mats[k[0]])
+	for o in TOWN_SOLID:
+		if rect.has_point(Vector2(o.x, o.y)):
+			chunk.obstacles.append(o)
 
 
 func _fire_light(n: Node3D) -> void:
