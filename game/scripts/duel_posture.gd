@@ -6,6 +6,7 @@ extends Node
 ## so shield gear keeps its meaning as capacity. Numbers are in combat_tune.gd.
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
 
 var d: Duel
 var p_stunned := false
@@ -42,18 +43,18 @@ func tick(delta: float) -> void:
 
 
 func _tick_player(delta: float) -> void:
-	_p_idle += delta
+	_p_idle = Tick.q(_p_idle + delta)
 	if d.blocking or p_stunned:
 		return
 	if classic():
 		d.shield = minf(d.shield + delta * float(Tune.B1.p_classic_rate), d.shield_max)
-	elif _p_idle >= float(Tune.B1.p_drain_delay):
+	elif _p_idle >= Tick.q(float(Tune.B1.p_drain_delay)):
 		d.shield = minf(d.shield + delta * float(Tune.B1.p_drain_rate), d.shield_max)
 
 
 func _tick_foe(delta: float) -> void:
-	_e_idle += delta
-	if d.e_posture <= 0.0 or _e_idle < float(Tune.B1.drain_delay) or not d.pvp.is_empty():
+	_e_idle = Tick.q(_e_idle + delta)
+	if d.e_posture <= 0.0 or _e_idle < Tick.q(float(Tune.B1.drain_delay)) or not d.pvp.is_empty():
 		return
 	if d.e_state in [Duel.EState.OPEN, Duel.EState.FINISHER, Duel.EState.DEAD, Duel.EState.INTRO] or d.chill > 0.0:
 		return
@@ -97,6 +98,7 @@ func execute(v: Vector2, letter: String, anim_dir: int) -> void:
 	var dmg := share * d.def.max_hp
 	var lethal := dmg >= d.e_hp
 	d.stats.execs += 1
+	d.tlog("exec %.2f" % dmg)
 	d.stats.sword_dmg += minf(dmg, d.e_hp)
 	d.e_posture = 0.0
 	_e_idle = 0.0
