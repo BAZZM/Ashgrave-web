@@ -11,15 +11,40 @@ extends RefCounted
 const LEVELS := {
 	"full": {
 		"label": "Full", "textures": true, "models": true, "shadows": true,
-		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 1024, "dpr_cap": 2.0,
+		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 1024, "dpr_cap": 2.0, "load_r": 2, "clutter_m": 0.0,
 	},
 	"safe": {
 		"label": "Safe", "textures": false, "models": false, "shadows": false,
-		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 0, "dpr_cap": 1.5,
+		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 0, "dpr_cap": 1.5, "load_r": 2, "clutter_m": 70.0,
 	},
 }
 const DEFAULT := "full"
 static var _atlas := -1
+## The desktop add-on (desk.pck, tools/build.py): the grain textures, which only a look that is not the ink-and-cel one
+## samples. index.html fetches it on the Full tier in such a look only; -1 not tried yet, 0 absent, 1 mounted.
+static var _addon := -1
+
+
+## Mounts the desktop add-on once, if the page handed it over. Ask before loading anything it holds (TexKit.tex,
+## RigVisual's grain); false means draw without it. Outside the web build everything is in the one pack.
+static func addon() -> bool:
+	if _addon < 0:
+		_addon = 0 if OS.has_feature("web") else 1
+		if _addon == 0:
+			for f in ["desk.pck", "/desk.pck"]:
+				if FileAccess.file_exists(f) and ProjectSettings.load_resource_pack(f, false):
+					_addon = 1
+					break
+	return _addon == 1
+
+
+## A desktop-only asset under res://desk/ (game/desk/, packed into the add-on by tools/build.py), or null on the phone
+## tier, when the add-on did not arrive, or when the file is missing. `level` is the level in force (Run.quality_level()).
+## The caller draws its phone version on null. Never preload a res://desk/ path: the core pack does not hold it.
+static func desk(path: String, level: String) -> Resource:
+	if not path.begins_with("res://desk/") or not allows(level, "textures") or not addon() or not ResourceLoader.exists(path):
+		return null
+	return load(path)
 
 
 static func valid(level: String) -> bool:

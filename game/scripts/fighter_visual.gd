@@ -69,13 +69,23 @@ static func rig_wanted() -> bool:
 	return proof()
 
 
+## The primitive figure of the classic look (placeholder_visual.gd), loaded by path: naming the class here would compile its
+## 540 lines into every session at the title, though only ?look=classic draws it (10 Dec, phone tier).
+static func new_placeholder() -> FighterVisual:
+	return (load("res://scripts/placeholder_visual.gd") as GDScript).new()
+
+
+static func is_placeholder(v: Variant) -> bool:
+	return v is Node and is_instance_valid(v) and (v as Node).get_script() != null and ((v as Node).get_script() as Script).resource_path == "res://scripts/placeholder_visual.gd"
+
+
 ## A new hero visual for the world or the tower, carrying a shield: a RigVisual when rig_wanted(), else a PlaceholderVisual.
 static func make_hero() -> FighterVisual:
 	var v: FighterVisual
 	if rig_wanted():
 		v = _new_rig()
 	else:
-		v = PlaceholderVisual.new()
+		v = new_placeholder()
 	v.set("has_shield", true)
 	return v
 
@@ -118,7 +128,7 @@ static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisua
 		r.configure(c)  # before it is in the tree, so it builds once
 		parent.add_child(r)
 		return r
-	var v := PlaceholderVisual.new()
+	var v := new_placeholder()
 	parent.add_child(v)
 	v.configure(look)
 	return v
@@ -126,7 +136,7 @@ static func add_foe(parent: Node, key: String, look: Dictionary) -> FighterVisua
 
 ## Another player's figure: a rig dressed by what they have equipped, or the primitive figure in the classic look.
 static func add_player(parent: Node) -> FighterVisual:
-	var v: FighterVisual = _new_rig() if proof() else PlaceholderVisual.new()
+	var v: FighterVisual = _new_rig() if proof() else new_placeholder()
 	v.set("has_shield", true)
 	parent.add_child(v)
 	return v
@@ -151,7 +161,7 @@ static func rig_in_place(old: FighterVisual, cfg: Dictionary) -> FighterVisual:
 
 ## Add a hero visual to `parent` and configure it. A rig is configured first (before it is in the tree) so it builds once, in _ready.
 static func add_hero(parent: Node, v: FighterVisual) -> void:
-	if v is PlaceholderVisual:
+	if is_placeholder(v):
 		parent.add_child(v)
 		v.configure(hero_cfg())
 	else:

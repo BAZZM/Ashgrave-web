@@ -201,7 +201,7 @@ func airborne() -> bool:
 func lift() -> float:
 	if not _air:
 		return 0.0
-	return maxf(_air_y - Land.walk_height(ow.hero_pos.x, ow.hero_pos.z), 0.0)
+	return maxf(_air_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), 0.0)
 
 
 ## High enough that low obstacles and foes are passed over (no duel starts, no prompt shows).
@@ -226,7 +226,7 @@ func try_jump() -> bool:
 		return false
 	var h := jump_height(_spd / maxf(_agi, 0.01))
 	_air = true
-	_air_y = maxf(ow.hero_pos.y, Land.walk_height(ow.hero_pos.x, ow.hero_pos.z))
+	_air_y = maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
 	jump_count += 1
 	jump_peak = 0.0
@@ -300,7 +300,7 @@ func find_free(from: Vector3, min_r := 0.0) -> Variant:
 ## Move the hero to q (clearing motion). why is for the console line.
 func _relocate(q: Vector3, why: String) -> void:
 	var from := ow.hero_pos
-	q.y = Land.walk_height(q.x, q.z)
+	q.y = ow.walk_y(q.x, q.z)
 	ow.hero_pos = q
 	ow.hero.position = q
 	ow._last_safe = q
@@ -457,7 +457,7 @@ func _move_hero(delta: float) -> void:
 	if _air:
 		ow.hero_pos.y = _air_y
 	else:
-		ow.hero_pos.y = lerpf(ow.hero_pos.y, Land.walk_height(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
+		ow.hero_pos.y = lerpf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
 	ow.hero.set_walk(1.0 if _dash_t >= 0.0 else clampf(_spd / WALK_SPEED, 0.0, 1.0))
 	ow.hero.set_pace(_pace)
 	ow.hero.position = ow.hero_pos
@@ -598,7 +598,7 @@ func _advance(v: Vector3) -> bool:
 ## Whether the hero may not stand at p: blocked space, but in the air with the feet JUMP_CLEAR or
 ## more above the ground at p, only the tall things (houses, towers), water and the map's edges.
 func _hit(p: Vector3) -> bool:
-	if _air and _air_y - Land.walk_height(p.x, p.z) >= JUMP_CLEAR:
+	if _air and _air_y - ow.walk_y(p.x, p.z) >= JUMP_CLEAR:
 		return ow.terrain._blocked(p, JUMP_TALL_R)
 	return ow.terrain._blocked(p)
 
@@ -623,7 +623,7 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	_vy -= JUMP_GRAVITY * dt
 	_air_y += _vy * dt
 	_fall_top = maxf(_fall_top, _air_y)
-	var ground := Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
+	var ground := ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
 	jump_peak = maxf(jump_peak, _air_y - ground)
 	if _air_y <= ground:
 		_air_y = ground
@@ -730,7 +730,7 @@ func _move_bot(delta: float) -> void:
 		_pace = 1.0
 	_spd = 0.0
 	_vel = Vector2.ZERO
-	ow.hero_pos.y = lerpf(ow.hero_pos.y, Land.walk_height(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
+	ow.hero_pos.y = lerpf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
 	ow.hero.set_walk(amount)
 	ow.hero.set_pace(_pace)
 	ow.hero.position = ow.hero_pos
@@ -770,6 +770,10 @@ func _camera(delta: float) -> void:
 		kick = _dash_age / FOV_DASH_IN if _dash_age < FOV_DASH_IN else 1.0 - (_dash_age - FOV_DASH_IN) / FOV_DASH_OUT
 	var d := 3.3 if showcase else lerpf(CAM_DIST, CAM_DIST_SPRINT, sprint) + minf(lift() * CAM_AIR_BACK, CAM_AIR_MAX)
 	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3 - Look.cam_drop(), 0)
+	if not showcase:
+		# Pulled in before a house or the town wall: nearer but as high, so it looks down over the hero instead of up its back.
+		var k: float = ow.terrain.clear_line(ow.hero_pos, want)
+		want = Vector3(ow.hero_pos.x + (want.x - ow.hero_pos.x) * k, want.y, ow.hero_pos.z + (want.z - ow.hero_pos.z) * k)
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))
 	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6 + Look.cam_lift(), 0))

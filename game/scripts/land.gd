@@ -26,6 +26,10 @@ const ROADS := [
 	[Vector2(0, 24), Vector2(-20, 58), Vector2(-20, 84), Vector2(-90, 140)],
 	[Vector2(8, 30), Vector2(46, 58), Vector2(46, 80), Vector2(70, 90), Vector2(89, 114)],
 	[Vector2(-110, 67), Vector2(-70, 64), Vector2(-30, 63.5), Vector2(-20, 63.5)],
+	# Ballusbag's own streets: Castle Street (market to the keep), the ginnel to the quay gate and jetty, the wharf.
+	[Vector2(0, -13), Vector2(-15, -13)],
+	[Vector2(17, 36.6), Vector2(19, 50), Vector2(22, 60), Vector2(22, 64)],
+	[Vector2(46, 80), Vector2(38, 85.8), Vector2(12, 85.8)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -63,6 +67,29 @@ const BIOMES := {
 	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
 	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre"},
 }
+
+## BOOOKINESS (overworld_booky.gd): each region's level 0-3, set when the land loads and as it rises.
+## A level moves the ground toward HEAL (warmer, greener) and the sky toward Ballusbag's, a third per level,
+## and calms the region's foes (NOTICE: how near a foe spots you, by level; 0 = never starts a fight).
+static var booky := {}
+const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
+const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48")}
+const NOTICE := [11.0, 8.0, 5.0, 0.0]
+const LEASH := [30.0, 22.0, 15.0, 0.0]
+
+
+static func heal(b: String) -> float:
+	return float(booky.get(b, 0)) / 3.0
+
+
+static func healed(b: String, c: Color) -> Color:
+	return c.lerp(HEAL[b], heal(b)) if HEAL.has(b) and booky.get(b, 0) > 0 else c
+
+
+## The aggro level of a region's foes: the Ashlands always fight.
+static func calm_level(b: String) -> int:
+	return 0 if b == "ashlands" else int(booky.get(b, 0))
 
 ## Road and shore blends in ground_color_with: Dirt trail light (bible 2.1) and a muddy shore.
 const ROAD_COLOR := Color("#8A7552")
@@ -118,7 +145,18 @@ const PLACES := [
 	{"id": "watch", "type": "spot", "pos": Vector2(-64, -72), "label": "Fallen watchtower", "r": 5.0},
 ]
 
-const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-4, 52), Vector2(22, 50), Vector2(-34, 20), Vector2(8, 59)]
+## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
+## toward Vector2(-dir.y, dir.x) when depth is positive (the other way when negative), doors to the street.
+const TERRACES := [[Vector2(11, -9.5), Vector2(11, 0.4), -6.0, 3], [Vector2(25.5, 12.1), Vector2(37.5, 8.3), 6.0, 3],
+	[Vector2(33.5, 19.5), Vector2(33.5, 26), -6.0, 2], [Vector2(-30, 25.5), Vector2(-30, 34.5), 6.0, 2],
+	[Vector2(-31, 8.5), Vector2(-37, 8.5), 6.0, 1], [Vector2(-17.4, 44.7), Vector2(-21.5, 51.7), 6.0, 2],
+	[Vector2(4, 1.5), Vector2(4, 9.5), -4.5, 2], [Vector2(36, 29), Vector2(36, 37), -4.5, 2],
+	[Vector2(-4, -15), Vector2(-4, -20.5), -5.5, 2], [Vector2(14.9, 46), Vector2(16.5, 54), 5.0, 2],
+	[Vector2(4, -16.5), Vector2(4, -20.5), 4.0, 1], [Vector2(-10.5, -6.5), Vector2(-10.5, 0.5), 4.0, 2]]
+## The wharf and its warehouses on the basin's south bank: no scatter within this circle.
+const WHARF := Vector2(26, 92)
+
+const HOUSES := [Vector2(-26, 0), Vector2(26, -2), Vector2(30, 30), Vector2(-30, 40), Vector2(-1, 54), Vector2(25, 52), Vector2(-34, 20), Vector2(8, 59)]
 
 
 static func river_x(z: float) -> float:
@@ -284,7 +322,7 @@ static func road_segments_near(box: Rect2, margin: float) -> Array:
 ## ground_color() for a point whose biome the caller already has, with the road segments
 ## that can matter (road_segments_near of a box holding the point and a margin of 3.2).
 static func ground_color_with(x: float, z: float, b: String, segs: Array) -> Color:
-	var c: Color = BIOMES[b].ground
+	var c: Color = healed(b, BIOMES[b].ground)
 	var n := 0.5 + 0.5 * sin(x * 0.7 + sin(z * 0.9)) * sin(z * 0.6)
 	c = c.darkened(0.12 * n)
 	var p := Vector2(x, z)

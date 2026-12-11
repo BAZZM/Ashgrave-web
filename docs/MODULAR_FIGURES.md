@@ -1,0 +1,50 @@
+# Modular figures (`?figures=mod`)
+
+A test flag. Without it the game is unchanged and none of these scripts load.
+
+One slim body on KayKit's 41 bones wears outfit pieces by slot; the same body serves the hero, the foes and the tower
+bosses. The files stream from `models/` at the site root, outside the pack.
+
+| File | What |
+|---|---|
+| `models/mod_body.glb` | the body: six build sliders (blend shapes `bulk`, `lean`, `broad`, `thick_arms`, `heavy`, `narrow_waist`); its surfaces are named `hide_<region>` |
+| `models/mod_<piece>.glb` | one outfit piece, skinned to the same bones, with the same sliders and its own `cloth_*` chain bones |
+| `models/mod_manifest.json` | every piece (slot, layer, `hides_regions`, `hides_slots`) and `outfits`: name -> pieces, `default_build`, optional `scale` |
+| `models/mod_wear.json` | what the hero wears: a default per slot, then what equipped items change (`kinds` by id part or look, `items` by exact id) |
+| `models/anims_slim.glb` | the clips fitted to this body: KayKit's names, plus `Jog_A`, `Sprint_A`, `Sprint_B` |
+
+They are made on the owner's laptop by the scripts kept on branch `claude/project-thread-b4ckei` under
+`docs/art-to-3d/modular/` (its REPORT.md has the recipe for a new piece or outfit). A new outfit named for a rig kind
+needs no code: add its pieces and its `outfits` entry.
+
+## In the game
+
+- `game/scripts/mj_figure.gd` (loaded only under a `?figures=` flag). Every rig asks for the body; once the manifest
+  is read, a rig kind with no outfit keeps its KayKit figure, and one with an outfit swaps to the modular figure when
+  it is fully dressed. Pieces are merged into one mesh with a surface per material; skin under a piece is dropped.
+- The hero's build comes from the save's skills (`_stat_build`): thick_arms = blade, heavy = guard, broad = their
+  mean, lean = 0.6 archery + 0.4 agility, bulk = vitality, narrow_waist = agility. A foe takes its outfit's
+  `default_build` and `scale`.
+- `game/scripts/rig_gait.gd`: gaits by ground speed (walk, jog, sprint) with a phase-matched hand-over; above the top
+  gait the cadence is capped and the figure leans. KayKit figures use the same code with their old numbers.
+- `game/scripts/mod_aura.gd`: the sorcery aura (one MultiMesh, at most 40 quads), four tiers at 10, 35, 65 and 90%
+  of the top level; calmer under the reduced-flashing setting; capped at tier 2 on the phone tier.
+- Phone tier (Safe quality): no spring bones, and no ink hull on figures other than the hero.
+
+## Flags (page address; the same as game arguments with `--`)
+
+| Flag | What |
+|---|---|
+| `figures=mod` | the modular figures (`slim`, `heir`, `mj` are the earlier trials kept for comparison) |
+| `outfit=NAME` | force an outfit from the manifest on the hero and on foes that have one |
+| `build=bulk:1,lean:0.5` | force the sliders |
+| `mjlevels=blade:99,guard:50` | pretend skill levels, for the build |
+| `aura=99` (`:calm`, `:safe`) | the aura at a level |
+| `mjscale=1.2`, `mjgait=a`, `mjdebug`, `mjstage=mod_body`, `runtest=1`, `runview=side`, `runsweep`, `mjnomerge`, `mjtone` | debug |
+
+## Known gaps
+
+- A first duel shows the KayKit foe for a few seconds until the outfit has streamed in.
+- Long skirts and gowns cross a raised thigh in the sprint (the seer most).
+- Another player in exactly the hero's gear shows the hero's build (the rig is not told whose figure it draws).
+- Jamsheed and the town cast have no outfits yet.

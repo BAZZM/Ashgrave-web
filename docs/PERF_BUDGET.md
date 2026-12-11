@@ -287,6 +287,109 @@ Measured in headless Chromium, 844x390 at dpr 3, `--perflog`, MB (bytes / 1,048,
 
 Saves about 13 MB of video memory on the title and land and 9 MB in a duel. Not measured: the 2.1 MB step the soak shows part-way through some runs (the extra buffer); with 1,024 items an extra buffer costs 0.13 MB. The iPhone's real saving is unproven (software GL here).
 
+## Two tiers: desktop and phone (10 Dec 2026)
+
+The owner asked for two memory paths: one that uses what it needs (desktop) and one that stays within a phone's limits.
+The tiers are the two quality levels that already existed: **Full is the desktop tier, Safe is the phone tier.**
+
+**How a device is picked.** With no choice saved, a touch-first device (`pointer: coarse`) or one whose browser reports
+4 GB of memory or less (`navigator.deviceMemory`, Chromium only) starts on the phone tier; everything else on the desktop
+tier. The test is made twice, in `index.html` (`TIER`, `__ag.tier`: before the engine starts) and in `run.gd`
+(`_handheld()`: the default level in the save). The player overrides it on the QUALITY screen (from the next launch)
+and `?quality=full` or `?quality=safe` overrides it for one visit.
+
+**What differs.**
+
+| | Desktop (Full) | Phone (Safe) |
+|---|---|---|
+| Download | core pack + engine; in a look that is not the cel one, also the add-on (`desk_<hash>.wasm`) | core pack + engine |
+| Ground, water, tree and rig grain textures | only in the looks that are not the cel one (`?look=a`, `?look=classic`), from the add-on; the default cel look draws flat | no (flat colour) |
+| Shadows, shadow atlas | on, 1024 | off, released |
+| Pixel-ratio cap | 2 | 1.5 |
+| Figures drawn near and at all (`rig_visual.gd` NEAR/MOST) | more | fewer |
+| `budget` limits | one roomy ceiling for every stop: malloc 128 MB, video 64 MB, 500 draws, memory size 256 MB | per stop, the reading plus a little (unchanged), memory size 96 MB |
+| `perf-soak` growth gates | the same for both: a leak is a leak |
+
+**The desktop add-on.** `tools/build.py` writes two packs: `game_<hash>.wasm` (everything every device needs) and
+`desk_<hash>.wasm` (`addon_paths()`: the textures only Full samples, `SHIPPED_TEXTURES` and `RIG_TEXTURES`, with their
+`.import` remaps). `index.html` names it (`var DESK=...`) and, on the desktop tier in a look that samples it, fetches it
+beside the game pack and hands it to the engine as `desk.pck` before the engine starts. `Quality.addon()` mounts it the
+first time a texture is asked for (`TexKit.tex`, `RigVisual._detail_tex`); if it is absent or the fetch failed the game
+draws flat, as Safe.
+
+**Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
+flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
+a probe at Full in the default look read `addon=-1` and no texture held. The page therefore asks for the add-on only when
+the look is another one: `?look=a`, `?look=classic` or any other value that is not empty or `cel`, with a `--look=` game
+argument winning over the URL (the same reading as `mats.gd` `cel()`). A desktop in the default look downloads what a
+phone does and does not wait 3 MB longer to start. Content the cel look is to draw on desktop only must change that
+condition in `index.html` as well as be listed in `addon_paths()`. New desktop-only content
+(larger art, 3D weapons, finer textures) belongs in the add-on: list it in `addon_paths()` and gate its loading on
+`Run.quality_allows(...)` and `Run.Quality.addon()`.
+
+At the split (dev 5054a75 plus this change): the one pack was 5.10 MB gzip; the core pack is 2.06 MB and the add-on
+3.04 MB. A phone downloads 11.19 MB instead of 14.23 MB; a desktop downloaded the same as before at the split, and since
+the add-on is fetched only outside the cel look, a desktop in the default look downloads the phone's 11.19 MB too. Limits
+(`check.js` `BUDGET.download`): core pack 2.60, phone total 11.75, add-on 8.00, desktop total 19.75 MB.
+
+What the tiers do not change by themselves: the phone title's malloc in use (59.5 of 60 MB at the split) is code, scenes
+and menus that both tiers load.
+
+**Phone streaming: scripts compiled at first use (10 Dec 2026).** A compiled script holds malloc for the whole session,
+about 1 MB per 1,000 lines. Naming a `class_name` in a script (`var duel: Duel`, `Duel.new()`, `x is PlaceholderVisual`)
+or a `preload` compiles the named script when the naming one loads, which for the land means at the title. Now loaded by
+path at first use, on both tiers:
+
+| What | Lines | Loaded when | How |
+|---|---|---|---|
+| HUD screens: talk, bag and smith, craft, skills, journal, players, map (`world_hud_*.gd`) | ~1,000 | the screen first opens | `WorldHud._part()` behind the old names (`h.map`, `h.gear`...) |
+| The duel (`duel.gd` and with it `hud.gd`, `duel_*.gd`) | ~3,000 | the first fight | `Run.new_duel()`, `Run.is_duel()`; `Overworld.duel` is untyped |
+| The classic look's figure (`placeholder_visual.gd`) | 540 | `?look=classic` only | `FighterVisual.new_placeholder()`, `is_placeholder()` |
+| The cutscene player (`cutscene.gd`) | 690 | a story beat, a duel or the journal | `Run.cutscene()`, `Run.cutscene_waiting()` |
+| The ink effects (`fx.gd`) | 630 | the first loot drop or duel | `loot_fx.gd` loads it by path |
+
+**Keep it so:** in a script the land or the title loads, do not name `Duel`, `PlaceholderVisual` or the HUD screens'
+scripts, and do not `preload` `cutscene.gd` or `fx.gd`; load them by path where used, as above.
+
+Measured (`BUDGET_PRINT=1 node tools/check.js budget`, phone tier 844x390@2, malloc in use MB): title 59.6 -> 57.3,
+land-village 58.6 -> 56.2, tower 55.5 -> 53.1, duel-solo 66.6 -> 63.2. The survey plays a new save, whose prologue loads
+the cutscene player at once; a returning player's title also skips it. Desktop: title 57.1 -> 54.8.
+
+**Per-region loading (draft PR 6, `lane/p1-regions`)** frees the land's ground, water and tree textures by region. The
+phone tier never loads those, so it would save nothing there; it helps the desktop tier's video memory (tower 17.9 ->
+14.9 MB when it was measured). Left parked.
+
+## Tier-aware assets (10 Dec 2026, owner's card: "tier-aware assets and real phone test")
+
+For the threads adding figures (face, hair, plate, outfits), Ballusbag's growth and War mode.
+
+**Desktop-only assets go in `game/desk/`.** `tools/build.py` puts every file under it (and the imported forms its
+`.import` files name) into the desktop add-on, with no list to edit. Load them only with `Run.desk("res://desk/...")`:
+it returns null on the phone tier, when the add-on did not arrive, or when the file is missing, and the caller then
+draws its phone version (the one in the core pack). Never `preload` a `res://desk/` path. As soon as `game/desk/` holds
+an asset (anything but its README), `build.py` sets `DESK_ALL=1` in `index.html` and the page fetches the add-on on the
+desktop tier in every look; until then only a non-cel look fetches it (its textures are drawn only there).
+
+**Each heavy asset has a phone version.** A figure piece, outfit or building that is new and large: put the detailed one
+in `game/desk/` and a lighter one (fewer triangles, no or smaller texture, merged pieces) in the core pack. The core pack
+limit is 2.60 MB gzip and the add-on's 8.00 (`check.js` `BUDGET.download`).
+
+**Phone levers in `quality.gd` (`LEVELS`):**
+
+| Key | Desktop | Phone | What |
+|---|---|---|---|
+| `load_r` | 2 | 2 | land chunks built around the hero's (2: 5x5). 1 (3x3) was tried: village draws 230 -> 181 and about 1 MB, but town walls and trees vanish at the sides, and the fog does not hide it in the cel look |
+| `clutter_m` | 0 (off) | 70 | the scatter (trees, rocks, bushes) of a chunk whose centre is further than this is not drawn; houses, walls and places stay. Phone draws: title 167 -> 155, village 230 -> 219, meadow 164 -> 148, marsh 168 -> 159 |
+| `rig_visual.gd` NEAR/MOST | 6 / 18 | 4 / 12 | figures animated every frame / drawn at all. War mode (30 players) should keep the phone's 12 |
+
+**Phone test.** `?perf=1` on the page shows the readout; its `tier` line names the tier, whether the add-on is mounted,
+and the peak wasm heap and video memory since the page loaded. On a phone, compare the peaks with the phone tier's
+ceilings (heap 96 MB; video at most 25 MB at any stop).
+
+**Scripts that load at first use: three more** (from the merge thread's review): `duel.gd` and `world.gd` no longer name
+`PlaceholderVisual` or `Duel` (`FighterVisual.is_placeholder`, `Run.new_duel`), and `jamsheed_fx.gd` loads `fx.gd` at
+the first slam. `build.py --check` now compares the whole page and reads a missing pack as stale.
+
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 
 `node tools/check.js budget` (about 3 minutes; part of the full run) fails when the download or the memory at fixed

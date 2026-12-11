@@ -172,7 +172,7 @@ static func grant(d: Dictionary) -> String:
 	if Run.data.inventory.has(id):
 		var g := int(int(Items.info(id).price) * 0.4) * int(d.n)
 		Run.data.gold += g
-		return "%s  +%d gold" % [name_of(id), g]
+		return "%s  +%d garlic" % [name_of(id), g]
 	Run.data.inventory.append(id)
 	return "+ " + name_of(id)
 

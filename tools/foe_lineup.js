@@ -2,7 +2,7 @@
 // Foe line-ups: rig.json figures side by side in their game looks and scales (`--looktest=rig-lineup` in
 // rig_looktest.gd), one picture per row of keys and turn. For judging the foes' bodies against their art.
 //
-//   node tools/foe_lineup.js OUTDIR thrall,bandit,wight [brute,keeper ...] [--yaw=0,35] [--pose=slash] [--look=cel] [--scale=1]
+//   node tools/foe_lineup.js OUTDIR thrall,bandit,wight [brute,keeper ...] [--yaw=0,35] [--pose=slash] [--look=cel] [--scale=1] [--figures=mj]
 //
 // Writes OUTDIR/<n>-<yaw>.png for each row of keys. Uses the current build (python3 tools/build.py first). Points the
 // game at a dead relay. Exit 1 on a script error.
@@ -16,11 +16,13 @@ let yaws = [0];
 let pose = '';
 let look = '';
 let scale = 1;
+let figures = '';
 for (const a of process.argv.slice(2)) {
   if (a.startsWith('--yaw=')) yaws = a.slice(6).split(',').map(Number);
   else if (a.startsWith('--pose=')) pose = a.slice(7);
   else if (a.startsWith('--look=')) look = a.slice(7);
   else if (a.startsWith('--scale=')) scale = Number(a.slice(8));
+  else if (a.startsWith('--figures=')) figures = a.slice(10);
   else pos.push(a);
 }
 const outdir = path.resolve(pos.shift() || '/tmp/lineup');
@@ -55,10 +57,10 @@ async function shot(browser, base, keys, yaw, name) {
   page.on('console', (m) => {
     const t = m.text();
     if (t.startsWith('LOOKTEST lineup')) ready = true;
-    if (/SCRIPT ERROR|Parse Error|ERROR:/.test(t)) errors.push(t);
+    if (/SCRIPT ERROR|Parse Error|ERROR:|MJ figure|WARNING/.test(t)) errors.push(t);
   });
   const args = ['--looktest=rig-lineup', `--lineup=${keys}`, `--lineup-yaw=${yaw}`].concat(pose ? [`--lineup-pose=${pose}`] : []);
-  const q = `relay=ws://127.0.0.1:9${look ? '&look=' + look : ''}&${args.map((a) => 'arg=' + encodeURIComponent(a)).join('&')}`;
+  const q = `relay=ws://127.0.0.1:9${look ? '&look=' + look : ''}${figures ? '&figures=' + figures : ''}&${args.map((a) => 'arg=' + encodeURIComponent(a)).join('&')}`;
   await page.goto(`${base}/index.html?${q}`);
   const t0 = Date.now();
   while (!ready && Date.now() - t0 < 120000) await page.waitForTimeout(250);

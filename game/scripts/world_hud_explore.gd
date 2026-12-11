@@ -30,10 +30,24 @@ func _init(hud: WorldHud) -> void:
 func press(index: int, pos: Vector2) -> void:
 	var world := h.world
 	var size := h.size
+	var bld: Variant = h._builder()
+	if h._can_build():
+		if h._tap(h._buttons().build).has_point(pos):
+			world.builder().toggle()
+			return
+		if bld != null and bld.active:
+			var bar := h._build_bar()
+			for i in bar.size():
+				if h._tap(bar[i], 6.0).has_point(pos):
+					bld.pick = bld.ORDER[i]
+					return
+			if Look.touch() and h._buttons().jump.has_point(pos):
+				bld.remove()
+				return
 	if world.is_land and h._buttons().dash.has_point(pos):
 		world.mover.try_dash()
 		return
-	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos):
+	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos) and (bld == null or not bld.active):
 		world.mover.try_jump()
 		return
 	if h._caption != "" and pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3:
@@ -115,8 +129,8 @@ func draw(s: Vector2) -> void:
 	if not world.is_land:
 		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()]
 	h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
-	h._diamond(Vector2(68, 106), 9.0, Color(1.0, 0.8, 0.3))
-	h._text("%d gold     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
+	h._garlic(Vector2(68, 106), 11.0)
+	h._text("%d garlic     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
 
 	var b := h._buttons()
 	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
@@ -130,6 +144,16 @@ func draw(s: Vector2) -> void:
 		if Online.enabled:
 			net = "ONLINE %d" % (Online.count() + 1) if Online.connected else "JOINING"
 		h._text(net, (b.online as Rect2).get_center() + Vector2(0, 8), 20, Color(0.6, 0.95, 1.0) if Online.connected else Color(1, 1, 1, 0.6))
+
+	var bld: Variant = h._builder()
+	if h._can_build():
+		var on: bool = bld != null and bld.active
+		h._box(b.build, on)
+		h._text("DONE" if on else "BUILD", (b.build as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
+		if not Look.touch():
+			h._text("B", Vector2((b.build as Rect2).end.x - 12, (b.build as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
+		if on:
+			_draw_build(s, bld, b)
 
 	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
 	var alpha := 0.75 if h._stick_touch != -1 else 0.3
@@ -223,6 +247,27 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 
 
 ## The dash button and its pips (one diamond per pip, the next one filling as it recharges).
+## While building: the piece bar (its key on a keyboard), what the picked piece needs or why it cannot go there, and TAKE.
+func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
+	var bar := h._build_bar()
+	for i in bar.size():
+		var id: String = bld.ORDER[i]
+		var r: Rect2 = bar[i]
+		h._box(r, id == bld.pick)
+		h._text(String(bld.PIECES[id].short), r.get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
+		if not Look.touch():
+			h._text(str(i + 1), Vector2(r.end.x - 9, r.position.y + 14), 12, Color(1, 1, 1, 0.5))
+	var ok: bool = bld.prompt() == "PLACE"
+	h._text(bld.status(), Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 180), 17, Color(0.6, 1.0, 0.65) if ok else Color(1.0, 0.6, 0.5))
+	if not Look.touch():
+		h._text("E place     X take down     1-9 piece     B done", Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 204), 14, Color(1, 1, 1, 0.55))
+	else:
+		var tr: Rect2 = b.jump
+		h.draw_circle(tr.get_center(), 62.0, Color(0, 0, 0, 0.4))
+		h.draw_arc(tr.get_center(), 62.0, 0, TAU, 40, Color(1, 1, 1, 0.6), 3.0, true)
+		h._text("TAKE", tr.get_center() + Vector2(0, 8), 22, Color.WHITE)
+
+
 func _draw_dash(r: Rect2) -> void:
 	var mover: Variant = h.world.mover
 	if not Look.touch():
@@ -237,7 +282,8 @@ func _draw_dash(r: Rect2) -> void:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
 		h._text("SHIFT  dash     SPACE  jump (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
 		return
-	_draw_jump(h._buttons().jump)
+	if h._builder() == null or not h._builder().active:
+		_draw_jump(h._buttons().jump)
 	var can: bool = mover.dash_ready()
 	h._box(r, mover.dashing())
 	if not can and not mover.dashing():

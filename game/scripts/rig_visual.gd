@@ -18,6 +18,7 @@ const Looks := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
+const Gait := preload("res://scripts/rig_gait.gd")  # walk, run and faster than the run clip: the numbers and the sums
 const BladeTrail := preload("res://scripts/blade_trail.gd")
 const DIR := "res://assets/rig/"
 const CHEST_YAW := 20.0
@@ -58,6 +59,9 @@ var _sk: Skeleton3D
 var _ap: AnimationPlayer
 var _skinned: Array[GeometryInstance3D] = []
 var _rigid: Array[GeometryInstance3D] = []
+var _mj: Node3D  # the Midjourney-art figure worn over this one (`?figures=mj`, mj_figure.gd), or null
+## The gait table (rig_gait.gd): KayKit's walk and run, or what set_gaits() gave (mj_figure.gd, for its own clips).
+var _gait: Dictionary = Gait.kaykit()
 var _weapon: GeometryInstance3D
 var _body_mat: ShaderMaterial
 var _weapon_mat: ShaderMaterial
@@ -100,6 +104,21 @@ var _yaw_back := -1.0
 var _walk := 0.0
 var _pace := 1.0
 var _loco := &""
+## Locomotion (rig_gait.gd): the eased speed that chooses the gait; how far past the run clip's top speed the figure is
+## (0 to 1, eased: it sets the lean, the bob and the stride); what those changed on the bones, to put back before the
+## next advance ([bone, rotation] and the hips' place); the hips' mean height; the lean's axis in the skeleton's frame.
+var _gv := 0.0
+var _over_k := 0.0
+var _over_want := 0.0
+var _gait_rot: Array = []
+var _gait_hips := Vector3.INF
+var _hip_y := INF
+var _lean_axis := Vector3.ZERO
+var _hips_bone := -1
+var _leg_bones: Array = []
+## Debug (`--runtest=N`, rig_runtest.gd): a ground speed (u/s) to run at on the spot, or -1.
+var _test_v := -1.0
+static var _runtest := -2.0
 var _flash_tw: Tween
 var _tell_tw: Tween
 var _trail: BladeTrail
@@ -111,6 +130,7 @@ var _trail_color := Color(1, 0.9, 0.7)
 ## gone (a rig that is still alive keeps what it uses until it is freed): the game then holds no rig resource.
 static func release() -> void:
 	_lib = null
+	Gait.forget()
 	_cinder_mat = null
 	Mats.sweep("rig|")  # and the shader, once no rig's material uses it
 	_detail = null
@@ -147,9 +167,12 @@ static func cinder_material() -> ShaderMaterial:
 static func _detail_tex() -> Texture2D:
 	if not Run.quality_allows("textures") or "--proof-nodetail" in OS.get_cmdline_user_args() or Mats.cel():
 		_detail = null
-	elif _detail == null and ResourceLoader.exists(DETAIL):
-		loads += 1
-		_detail = load(DETAIL)
+	elif _detail == null:
+		# Mount the add-on if the page fetched it; the file decides (a --looktest pack holds the grain in the core pack).
+		Run.Quality.addon()
+		if ResourceLoader.exists(DETAIL):
+			loads += 1
+			_detail = load(DETAIL)
 	return _detail
 
 
@@ -166,7 +189,7 @@ static func _own_mesh(name_: String) -> Mesh:
 			if not pf.is_connected(_own_close):  # release() may have closed it earlier in this frame
 				pf.connect(_own_close, CONNECT_ONE_SHOT)
 		var mi := _own_src.find_child(name_, true, false) as MeshInstance3D
-		_own[name_] = mi.mesh if mi != null else null
+		_own[name_] = _ink_normals(mi.mesh as ArrayMesh) if mi != null and mi.mesh is ArrayMesh else (mi.mesh if mi != null else null)
 	return _own[name_]
 
 
@@ -178,6 +201,20 @@ static func _own_close() -> void:
 
 ## A base with KayKit's own swords, shields, helmet and cape taken off, kept as a figure to copy and not as the file's
 ## scene: the Cinderlight figures wear none of them, and held in the scene their meshes would sit in video memory.
+## Whether `?figures=mj` / `--figures=mj` is on (read once; mj_figure.gd is loaded only then).
+static var _mj_flag := -1
+static func _mj_on() -> bool:
+	if _mj_flag < 0:
+		var want := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--figures="):
+				want = a.trim_prefix("--figures=")
+		if want == "" and OS.has_feature("web"):
+			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
+		_mj_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
+	return _mj_flag == 1
+
+
 static func _bare(name_: String) -> Node:
 	if not _bare_of.has(name_):
 		loads += 1
@@ -258,11 +295,27 @@ func _start_player() -> void:
 	_build_trail()
 	_chest_off = Quaternion.IDENTITY
 	_spine_off = Quaternion.IDENTITY
+	_gait_rot.clear()
+	_gait_hips = Vector3.INF
+	_hip_y = INF
+	_lean_axis = Vector3.ZERO
+	_over_k = 0.0
+	_hips_bone = _sk.find_bone("hips")
+	_leg_bones.clear()
+	for bn in ["upperleg.l", "upperleg.r"]:
+		var b := _sk.find_bone(bn)
+		if b >= 0:
+			_leg_bones.append([b, _sk.get_bone_rest(b).basis.get_rotation_quaternion()])
 	_segs.clear()
 	_seg = {}
 	_action = &""
 	play(&"idle")
 	tick(0.0)
+	if _rig_kind == "hero" and _runtest_speed() > 0.0:
+		_runtest = -1.0  # the first hero only
+		var rt: Node = (load("res://scripts/rig_runtest.gd") as GDScript).new()
+		add_child(rt)
+		rt.call(&"setup", self)
 
 
 ## The Cinderlight figure (docs/CHAR_PROOF.md): a KayKit body with every KayKit gear piece taken off and Ashgrave's own
@@ -402,7 +455,30 @@ func _build_cinder() -> void:
 			var b := _sk.find_bone((att as BoneAttachment3D).bone_name)
 			for c in (att as Node3D).get_children():
 				_hung.append([c, (c as Node3D).transform, b])
+	_mj = null
+	var mj_id := ""
+	if _mj_on():
+		mj_id = (load("res://scripts/mj_figure.gd") as GDScript).call(&"wanted", _rig_kind)
+	if mj_id != "":
+		_mj = (load("res://scripts/mj_figure.gd") as GDScript).new()
+		_rig.add_child(_mj)
+		_mj.call(&"setup", self, _sk, mj_id)
 	_start_player()
+	# Debug (`--aura=LEVEL`, `--aura=auto`): the sorcery aura on the hero (mod_aura.gd, loaded only then). A rebuild
+	# replaces the one it has.
+	# With `?figures=` on, the hero wears the aura of the save's sorcery level (`auto`); the page's `?aura=` also sets it.
+	if _rig_kind == "hero":
+		var aura := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--aura="):
+				aura = a.trim_prefix("--aura=")
+		if aura == "" and _mj_on():
+			aura = "auto"
+			if OS.has_feature("web"):
+				var q := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('aura') || ''", true))
+				aura = q if q != "" else aura
+		if aura != "":
+			(load("res://scripts/mod_aura.gd") as GDScript).call(&"attach_arg", self, aura, _clash * 2.4)
 
 
 ## The bone scales of rig.json's "shape" (docs/CONTENT_DATA.md): a bone named without its side (`upperleg`) is both
@@ -495,11 +571,58 @@ static func _merged(list: Array) -> Mesh:
 		for p in list:
 			var m := _own_mesh(p[0])
 			if m != null:
-				st.append_from(m, 0, p[1])
+				# A piece already carries its ink normals in CUSTOM0 as signed bytes (_ink_normals), which SurfaceTool
+				# cannot read back ("Extracting Byte/Half formats is not supported"): merge a copy without them. The
+				# merged mesh gets its own below, worked out after each piece is in its place.
+				var arr := m.surface_get_arrays(0)
+				arr[Mesh.ARRAY_CUSTOM0] = null
+				var plain := ArrayMesh.new()
+				plain.add_surface_from_arrays(m.surface_get_primitive_type(0), arr)
+				st.append_from(plain, 0, p[1])
 				any = true
 		loads += 1
-		_merged_cache[key] = st.commit() if any else null
+		_merged_cache[key] = _ink_normals(st.commit()) if any else null
 	return _merged_cache[key]
+
+
+## The gear is built with flat facets (make_gear.py), so each face has its own normals and the ink contour (CELHULL,
+## pushed out along the normal) splits at every edge into slivers. Each vertex gets, in CUSTOM0, the average normal of
+## every vertex at its place: the contour follows that and stays one line; the facets' own shading is untouched.
+## Done in place (the mesh's old buffers go, so no second copy waits for the gear file to close); a mesh that already has
+## CUSTOM0 is left as it is.
+static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
+	var n_s := m.get_surface_count()
+	if n_s == 0 or m.surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0:
+		return m
+	var surfs := []
+	for si in n_s:
+		surfs.append([m.surface_get_primitive_type(si), m.surface_get_arrays(si), m.surface_get_material(si), m.surface_get_name(si)])
+	m.clear_surfaces()
+	for si in n_s:
+		var arr: Array = surfs[si][1]
+		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var flags := 0
+		if nor.size() == pos.size() and pos.size() > 0:
+			var sum := {}
+			for i in pos.size():
+				var k := pos[i].snapped(Vector3.ONE * 0.0005)
+				sum[k] = sum.get(k, Vector3.ZERO) + nor[i]
+			var c0 := PackedByteArray()  # 4 signed bytes a vertex, read back by the shader as -1..1
+			c0.resize(pos.size() * 4)
+			for i in pos.size():
+				var n: Vector3 = sum[pos[i].snapped(Vector3.ONE * 0.0005)]
+				n = n.normalized() if n.length_squared() > 1e-12 else nor[i]
+				c0.encode_s8(i * 4, roundi(n.x * 127.0))
+				c0.encode_s8(i * 4 + 1, roundi(n.y * 127.0))
+				c0.encode_s8(i * 4 + 2, roundi(n.z * 127.0))
+				c0.encode_s8(i * 4 + 3, 127)
+			arr[Mesh.ARRAY_CUSTOM0] = c0
+			flags |= Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		m.add_surface_from_arrays(surfs[si][0], arr, [], {}, flags)
+		m.surface_set_material(si, surfs[si][2])
+		m.surface_set_name(si, surfs[si][3])
+	return m
 
 
 # ---------------------------------------------------------------- distant figures (docs/FIDELITY.md 1.6, docs/CHAR_PROOF.md 6)
@@ -672,9 +795,11 @@ func tick(dt: float) -> void:
 		_ap.advance(_seg_left)
 		left -= _seg_left
 		_next()
-	_locomotion()
+	_locomotion(dt)
 	_offsets(dt)
 	_unshear()
+	if _mj != null:
+		_mj.call(&"sync")
 	_update_trail(dt)
 
 
@@ -703,11 +828,70 @@ func _offsets(dt: float) -> void:
 	for s in _shape:
 		var b: int = s[0]
 		_sk.set_bone_pose_scale(b, s[1] * (_arm if b in _arm_bones else 1.0) * (_head_scale if b == _head_bone else 1.0))
+	_over_k = lerpf(_over_k, _over_want, 1.0 - exp(-dt / Gait.OVER_EASE)) if dt > 0.0 else _over_k
+	if _over_k < 0.002 and _over_want <= 0.0:
+		_over_k = 0.0
+	if _over_k > 0.0 and _hips_bone >= 0:
+		_gait_offsets(dt)
+
+
+## Faster than the run clip goes (rig_gait.gd): lean forward at the hips and the spine, a higher rise and fall of the hips,
+## a wider swing of the thighs, all by _over_k. Done on the bones after the clip, and put back by _undo_offsets().
+func _gait_offsets(dt: float) -> void:
+	var k := _over_k
+	if _lean_axis == Vector3.ZERO:
+		# This node's right (it faces -Z), in the skeleton's frame.
+		_lean_axis = (_sk.global_transform.basis.inverse() * global_transform.basis * Vector3.RIGHT).normalized()
+	if Gait.STRIDE_ON:
+		for lb in _leg_bones:
+			var q := _sk.get_bone_pose_rotation(lb[0])
+			var d: Quaternion = (lb[1] as Quaternion).inverse() * q
+			if d.w < 0.0:
+				d = -d
+			var ang := d.get_angle()
+			if ang > 0.001:
+				_gait_rot.append([lb[0], q])
+				_sk.set_bone_pose_rotation(lb[0], (lb[1] as Quaternion) * Quaternion(d.get_axis().normalized(), ang * (1.0 + (Gait.STRIDE - 1.0) * k)))
+	var lean := deg_to_rad(_lean_max()) * k
+	var hq := _sk.get_bone_pose_rotation(_hips_bone)
+	var hp := _sk.get_bone_pose_position(_hips_bone)
+	_gait_rot.append([_hips_bone, hq])
+	_gait_hips = hp
+	_hip_y = hp.y if _hip_y > 1.0e8 else lerpf(_hip_y, hp.y, 1.0 - exp(-dt / 0.4))
+	_sk.set_bone_pose_position(_hips_bone, Vector3(hp.x, _hip_y + (hp.y - _hip_y) * (1.0 + Gait.BOB * k), hp.z))
+	_sk.set_bone_pose_rotation(_hips_bone, _leaned(_hips_bone, hq, lean * Gait.LEAN_HIPS))
+	if _spine_bone >= 0:
+		var sq := _sk.get_bone_pose_rotation(_spine_bone)
+		_gait_rot.append([_spine_bone, sq])
+		_sk.set_bone_pose_rotation(_spine_bone, _leaned(_spine_bone, sq, lean * (1.0 - Gait.LEAN_HIPS)))
+
+
+func _lean_max() -> float:
+	return _gait.lean
+
+
+## Another clip library's gaits (a table from Gait.gaits()); an empty one for KayKit's again.
+func set_gaits(table: Dictionary) -> void:
+	_gait = table if not table.is_empty() else Gait.kaykit()
+	if _loco != &"":  # walking now: the next tick picks its gait again from the new table
+		_loco = &""
+
+
+## Bone `b`'s rotation `q` with a forward lean of `by` radians added in the skeleton's frame.
+func _leaned(b: int, q: Quaternion, by: float) -> Quaternion:
+	var par := _sk.get_bone_parent(b)
+	var pb := _sk.get_bone_global_pose(par).basis.orthonormalized() if par >= 0 else Basis.IDENTITY
+	return (pb.inverse() * Basis(_lean_axis, -by) * pb * Basis(q)).get_rotation_quaternion()
 
 
 ## Take the last chest yaw off again, so a clip without a chest track (stripped as constant on import)
 ## does not pile yaw up frame after frame.
 func _undo_offsets() -> void:
+	if not _gait_rot.is_empty():
+		for i in range(_gait_rot.size() - 1, -1, -1):
+			_sk.set_bone_pose_rotation(_gait_rot[i][0], _gait_rot[i][1])
+		_gait_rot.clear()
+		_sk.set_bone_pose_position(_hips_bone, _gait_hips)
 	if _chest_off != Quaternion.IDENTITY:
 		_sk.set_bone_pose_rotation(_chest_bone, _chest_off.inverse() * _sk.get_bone_pose_rotation(_chest_bone))
 		_chest_off = Quaternion.IDENTITY
@@ -734,29 +918,68 @@ func _track_speed(dt: float) -> void:
 	_gp = p
 
 
-## Walk or run, with the clip's rate set from the real ground speed so the planted foot stays put on the ground. No cap on
-## the rate (owner decision, 13 Nov). The speed is the node's own movement; a caller that only calls set_walk and set_pace
-## (nothing moves it) gets the speed those two imply (walk x pace x the game's walk speed).
-func _locomotion() -> void:
-	var moving := _walk > 0.05 and _action == &"idle"
+## Walk or run, with the clip's rate set from the real ground speed so the planted foot stays put on the ground. The speed
+## is the node's own movement; a caller that only calls set_walk and set_pace (nothing moves it) gets the speed those two
+## imply (walk x pace x the game's walk speed). The gait is chosen from that speed eased (so it does not flicker where
+## one gait hands over to the next) and one gait fades into the other at the same point of the step. The fastest gait's
+## clip follows the ground up to its top speed (rig_gait.gd; for the default figures the game's sprint, as the owner decided on 13 Nov);
+## faster than that the step rate is held back and the figure leans, bobs and strides out instead (_gait_offsets).
+func _locomotion(dt := 0.0) -> void:
+	var moving := (_walk > 0.05 or _test_v >= 0.0) and _action == &"idle"
 	var v := _speed if _speed > 0.3 else _walk * _pace * Clips.WALK_REF
+	if _test_v >= 0.0:
+		v = _test_v
 	# In this rig's own units. A figure's bulk also scales its stride (the body is scaled along its facing too), so a
 	# broad figure takes fewer steps for the same ground: without it the heir's feet slid 20% (the rig check's gait rows).
 	var vs := v / maxf(absf(scale.y) * (absf(_rig.scale.z) if _rig != null else 1.0), 0.1)
-	var want: StringName = &""
-	if moving:
-		want = Clips.RUN if vs >= Clips.RUN_AT * (0.85 if _loco == Clips.RUN else 1.0) else Clips.WALK
+	var rows: Array = _gait.rows
+	var now := -1
+	for i in rows.size():
+		if rows[i].clip == _loco:
+			now = i
+	_gv = vs if _loco == &"" or not moving else lerpf(_gv, vs, 1.0 - exp(-dt / Gait.EASE))
+	var to := Gait.pick(_gait, now, _gv) if moving else -1
+	var want: StringName = rows[to].clip if to >= 0 else &""
 	if want != _loco:
+		# One gait to another: the new clip starts where the old one is in its step.
+		var at := -1.0
+		if to >= 0 and now >= 0 and _ap.current_animation == _loco and _ap.has_animation(want):
+			var shift := Gait.shift(_ap.get_animation_library(&""), _gait, now, to)
+			at = fposmod(_ap.current_animation_position / _ap.current_animation_length + shift, 1.0) * _ap.get_animation(want).length
 		_loco = want
 		if want == &"":
 			_ap.speed_scale = 1.0
 			_start(_loop_of(_idle, 1.0, 0.2))
 		else:
-			_start(_loop_of(want, 1.0, 0.2))
-	if want == Clips.WALK:
-		_ap.speed_scale = clampf(vs / Clips.WALK_NATURAL, 0.1, 12.0)
-	elif want == Clips.RUN:
-		_ap.speed_scale = clampf(vs / Clips.RUN_NATURAL, 0.1, 12.0)
+			_start(_loop_of(want, 1.0, 0.2 if at < 0.0 else Gait.XFADE))
+			if at >= 0.0:
+				_ap.seek(at, false)
+	_over_want = 0.0
+	if to >= 0:
+		var r := Gait.rate(_gait, to, vs)
+		_ap.speed_scale = clampf(r[0], 0.1, 12.0)
+		_over_want = r[1]
+
+
+## Whether `--runtest=N` was given (N times the game's run speed), read once: N, or -1.
+static func _runtest_speed() -> float:
+	if _runtest < -1.5:
+		_runtest = -1.0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--runtest="):
+				_runtest = a.trim_prefix("--runtest=").to_float()
+	return _runtest
+
+
+## Debug (rig_runtest.gd): the gait as it is now.
+func debug_gait() -> Dictionary:
+	var k := maxf(absf(scale.y) * (absf(_rig.scale.z) if _rig != null else 1.0), 0.1)
+	var natural := 0.0
+	for r in _gait.rows:
+		if r.clip == _loco:
+			natural = r.natural
+	return {"gait": _loco, "rate": _ap.speed_scale, "over": _over_k, "lean": _lean_max() * _over_k, "speed": _speed, "own": (_test_v if _test_v >= 0.0 else _speed) / k,
+		"natural": natural, "table": _gait, "own_table": _gait != Gait.kaykit(), "clip_len": _ap.current_animation_length if _ap.current_animation != "" else 0.0}
 
 
 # ---------------------------------------------------------------- the contract
