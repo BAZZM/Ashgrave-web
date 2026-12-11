@@ -259,8 +259,9 @@ Ashlands view. `AG_LOOK=cel node tools/check.js budget` measures it.
 Ported from PR 15 on 10 Dec 2026. The land's only (`Look.env`); the tower and the arena are as before.
 
 **Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip cut from a place painting is wrapped round the
-horizon: `art/sky_meadow.webp` (1024x304, every region but one) and `art/sky_ashlands.webp` (1024x394, the Ashlands),
-at the site root outside the pack, fetched the first time a region that uses one is seen (42 KB for both). Four copies
+horizon. Since 11 Dec 2026 (owner's card) only the Ashlands have one, `art/sky_ashlands.webp` (1024x394, 30 KB), at the
+site root outside the pack, fetched the first time the Ashlands are seen. The six regions BOOOKINESS calms draw their
+sky, so it clears with the region's level; the dark meadow strip they shared (`art/sky_meadow.webp`, removed) hid that. Four copies
 go round, each the mirror of the next so they meet without a seam; the mirror lines lie on the diagonals (north-east
 and so on), not along the road. Above the strip the sky is one flat colour (`top`). One painting is held as a texture
 at a time (1.2 MB of video memory for the meadow strip, 1.6 MB for the Ashlands'), and it is let go on leaving the
