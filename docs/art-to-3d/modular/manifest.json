@@ -125,6 +125,8 @@
    "cloth_guardian2_sw_2",
    "cloth_guardian2_sw_3",
    "cloth_guardian2_sw_4",
+   "cloth_guardian2_sw_5",
+   "cloth_guardian2_sw_6",
    "cloth_guardian2_loin_1",
    "cloth_guardian2_loin_2",
    "cloth_guardian2_loin_3",
@@ -144,6 +146,8 @@
    "cloth_guardian2_sn_2",
    "cloth_guardian2_sn_3",
    "cloth_guardian2_sn_4",
+   "cloth_guardian2_sn_5",
+   "cloth_guardian2_sn_6",
    "cloth_guardian5_cloak_1",
    "cloth_guardian5_cloak_2",
    "cloth_guardian5_cloak_3",
@@ -191,6 +195,26 @@
    "cloth_hexer_ap_1",
    "cloth_hexer_ap_2",
    "cloth_hexer_ap_3",
+   "cloth_jamsheed_cloak_l_1",
+   "cloth_jamsheed_cloak_l_2",
+   "cloth_jamsheed_cloak_l_3",
+   "cloth_jamsheed_cloak_l_4",
+   "cloth_jamsheed_cloak_r_1",
+   "cloth_jamsheed_cloak_r_2",
+   "cloth_jamsheed_cloak_r_3",
+   "cloth_jamsheed_cloak_r_4",
+   "cloth_jamsheed_fl_1",
+   "cloth_jamsheed_fl_2",
+   "cloth_jamsheed_fl_3",
+   "cloth_jamsheed_fr_1",
+   "cloth_jamsheed_fr_2",
+   "cloth_jamsheed_fr_3",
+   "cloth_jamsheed_tail_1",
+   "cloth_jamsheed_tail_2",
+   "cloth_jamsheed_tail_3",
+   "cloth_jamsheed_sash_1",
+   "cloth_jamsheed_sash_2",
+   "cloth_jamsheed_sash_3",
    "cloth_keeper_cloak_l_1",
    "cloth_keeper_cloak_l_2",
    "cloth_keeper_cloak_l_3",
@@ -2104,13 +2128,15 @@
    "layer": "cloak",
    "tris": 710,
    "verts": 483,
-   "bytes": 76936,
+   "bytes": 77608,
    "bones_weighted": [
     "chest",
     "cloth_guardian2_sw_1",
     "cloth_guardian2_sw_2",
     "cloth_guardian2_sw_3",
     "cloth_guardian2_sw_4",
+    "cloth_guardian2_sw_5",
+    "cloth_guardian2_sw_6",
     "head",
     "hips",
     "spine",
@@ -2121,7 +2147,9 @@
     "cloth_guardian2_sw_1",
     "cloth_guardian2_sw_2",
     "cloth_guardian2_sw_3",
-    "cloth_guardian2_sw_4"
+    "cloth_guardian2_sw_4",
+    "cloth_guardian2_sw_5",
+    "cloth_guardian2_sw_6"
    ],
    "materials": [
     "cloth_white",
@@ -2341,7 +2369,7 @@
    "layer": "cloak",
    "tris": 778,
    "verts": 530,
-   "bytes": 67916,
+   "bytes": 68604,
    "bones_weighted": [
     "cloth_guardian2_back_1",
     "cloth_guardian2_back_2",
@@ -2362,6 +2390,8 @@
     "cloth_guardian2_sn_2",
     "cloth_guardian2_sn_3",
     "cloth_guardian2_sn_4",
+    "cloth_guardian2_sn_5",
+    "cloth_guardian2_sn_6",
     "hips",
     "lowerleg.l",
     "lowerleg.r",
@@ -2387,7 +2417,9 @@
     "cloth_guardian2_sn_1",
     "cloth_guardian2_sn_2",
     "cloth_guardian2_sn_3",
-    "cloth_guardian2_sn_4"
+    "cloth_guardian2_sn_4",
+    "cloth_guardian2_sn_5",
+    "cloth_guardian2_sn_6"
    ],
    "materials": [
     "cloth_navy",
@@ -3089,9 +3121,9 @@
    "file": "skirt_hexer_robe.glb",
    "slot": "skirt",
    "layer": "cloak",
-   "tris": 1250,
-   "verts": 780,
-   "bytes": 88536,
+   "tris": 1266,
+   "verts": 790,
+   "bytes": 89292,
    "bones_weighted": [
     "cloth_hexer_ap_1",
     "cloth_hexer_ap_2",
@@ -3115,6 +3147,8 @@
     "cloth_hexer_r_2",
     "cloth_hexer_r_3",
     "hips",
+    "lowerleg.l",
+    "lowerleg.r",
     "upperleg.l",
     "upperleg.r"
    ],
@@ -3240,6 +3274,379 @@
    "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
    "hides_slots": [],
    "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "head_jamsheed_skull.glb",
+   "slot": "head",
+   "layer": "underclothes",
+   "tris": 657,
+   "verts": 359,
+   "bytes": 55396,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_red",
+    "eyes",
+    "skin_ash"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "jamsheed_features"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair"
+   ],
+   "equip_key": "head.underclothes"
+  },
+  {
+   "file": "neck_jamsheed_mantle.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 1462,
+   "verts": 960,
+   "bytes": 154348,
+   "bones_weighted": [
+    "chest",
+    "cloth_jamsheed_cloak_l_1",
+    "cloth_jamsheed_cloak_l_2",
+    "cloth_jamsheed_cloak_l_3",
+    "cloth_jamsheed_cloak_l_4",
+    "cloth_jamsheed_cloak_r_1",
+    "cloth_jamsheed_cloak_r_2",
+    "cloth_jamsheed_cloak_r_3",
+    "cloth_jamsheed_cloak_r_4",
+    "head",
+    "hips",
+    "lowerarm.l",
+    "lowerarm.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_jamsheed_cloak_l_1",
+    "cloth_jamsheed_cloak_l_2",
+    "cloth_jamsheed_cloak_l_3",
+    "cloth_jamsheed_cloak_l_4",
+    "cloth_jamsheed_cloak_r_1",
+    "cloth_jamsheed_cloak_r_2",
+    "cloth_jamsheed_cloak_r_3",
+    "cloth_jamsheed_cloak_r_4"
+   ],
+   "materials": [
+    "blood_dark",
+    "iron_black",
+    "robe_charcoal",
+    "shadow",
+    "skin_ash"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_jamsheed_chest.glb",
+   "slot": "torso",
+   "layer": "underclothes",
+   "tris": 1008,
+   "verts": 681,
+   "bytes": 121728,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_red",
+    "iron_black",
+    "iron_pyre",
+    "leather",
+    "skin_ash"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "jamsheed_disc",
+    "jamsheed_spiral"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.underclothes"
+  },
+  {
+   "file": "arms_jamsheed_wraps.glb",
+   "slot": "arms",
+   "layer": "underclothes",
+   "tris": 1038,
+   "verts": 776,
+   "bytes": 104144,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_black",
+    "iron_pyre",
+    "leather",
+    "skin_ash",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.underclothes"
+  },
+  {
+   "file": "hands_jamsheed_wraps.glb",
+   "slot": "hands",
+   "layer": "underclothes",
+   "tris": 520,
+   "verts": 385,
+   "bytes": 44660,
+   "bones_weighted": [
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "skin_ash",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "hands"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hands.underclothes"
+  },
+  {
+   "file": "legs_jamsheed_trousers.glb",
+   "slot": "legs",
+   "layer": "underclothes",
+   "tris": 878,
+   "verts": 574,
+   "bytes": 78644,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather",
+    "robe_charcoal",
+    "shadow",
+    "stone_grey"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.underclothes"
+  },
+  {
+   "file": "feet_jamsheed_sandals.glb",
+   "slot": "feet",
+   "layer": "underclothes",
+   "tris": 610,
+   "verts": 416,
+   "bytes": 51436,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "leather",
+    "skin_ash"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.underclothes"
+  },
+  {
+   "file": "skirt_jamsheed_belts.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 763,
+   "verts": 575,
+   "bytes": 95312,
+   "bones_weighted": [
+    "cloth_jamsheed_fl_1",
+    "cloth_jamsheed_fl_2",
+    "cloth_jamsheed_fl_3",
+    "cloth_jamsheed_fr_1",
+    "cloth_jamsheed_fr_2",
+    "cloth_jamsheed_fr_3",
+    "cloth_jamsheed_sash_1",
+    "cloth_jamsheed_sash_2",
+    "cloth_jamsheed_sash_3",
+    "cloth_jamsheed_tail_1",
+    "cloth_jamsheed_tail_2",
+    "cloth_jamsheed_tail_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_jamsheed_fl_1",
+    "cloth_jamsheed_fl_2",
+    "cloth_jamsheed_fl_3",
+    "cloth_jamsheed_fr_1",
+    "cloth_jamsheed_fr_2",
+    "cloth_jamsheed_fr_3",
+    "cloth_jamsheed_sash_1",
+    "cloth_jamsheed_sash_2",
+    "cloth_jamsheed_sash_3",
+    "cloth_jamsheed_tail_1",
+    "cloth_jamsheed_tail_2",
+    "cloth_jamsheed_tail_3"
+   ],
+   "materials": [
+    "blood_dark",
+    "blood_red",
+    "iron_black",
+    "iron_grey",
+    "iron_pyre",
+    "leather"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "jamsheed_buckle0",
+    "jamsheed_buckle1",
+    "jamsheed_buckle2"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
   },
   {
    "file": "head_keeper_hood.glb",
@@ -3512,6 +3919,8 @@
     "cloth_keeper_tabard_2",
     "cloth_keeper_tabard_3",
     "hips",
+    "lowerleg.l",
+    "lowerleg.r",
     "upperleg.l",
     "upperleg.r"
    ],
@@ -4520,6 +4929,8 @@
     "cloth_pyre_r_2",
     "cloth_pyre_r_3",
     "hips",
+    "lowerleg.l",
+    "lowerleg.r",
     "upperleg.l",
     "upperleg.r"
    ],
@@ -4768,9 +5179,9 @@
    "file": "skirt_seer_gown.glb",
    "slot": "skirt",
    "layer": "cloak",
-   "tris": 1358,
-   "verts": 837,
-   "bytes": 93436,
+   "tris": 1382,
+   "verts": 850,
+   "bytes": 94580,
    "bones_weighted": [
     "cloth_seer_b_1",
     "cloth_seer_b_2",
@@ -4797,6 +5208,8 @@
     "cloth_seer_r_2",
     "cloth_seer_r_3",
     "hips",
+    "lowerleg.l",
+    "lowerleg.r",
     "upperleg.l",
     "upperleg.r"
    ],
@@ -5425,6 +5838,8 @@
     "cloth_wight_r_2",
     "cloth_wight_r_3",
     "hips",
+    "lowerleg.l",
+    "lowerleg.r",
     "upperleg.l",
     "upperleg.r"
    ],
@@ -5753,6 +6168,25 @@
     "lean": 0.8
    }
   },
+  "jamsheed": {
+   "pieces": [
+    "head_jamsheed_skull",
+    "neck_jamsheed_mantle",
+    "torso_jamsheed_chest",
+    "arms_jamsheed_wraps",
+    "hands_jamsheed_wraps",
+    "legs_jamsheed_trousers",
+    "feet_jamsheed_sandals",
+    "skirt_jamsheed_belts"
+   ],
+   "default_build": {
+    "bulk": 1.2,
+    "broad": 1.2,
+    "thick_arms": 1.0,
+    "heavy": 0.6
+   },
+   "scale": 1.2
+  },
   "keeper": {
    "pieces": [
     "head_keeper_hood",
@@ -6043,7 +6477,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -25.1,
+     "min_clearance_mm": -17.4,
      "verts_inside": 1,
      "verts_under_2mm": 1
     },
@@ -6141,6 +6575,46 @@
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
      "verts_under_2mm": 2
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 2.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": -3.9,
+     "verts_inside": 5,
+     "verts_under_2mm": 9
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": -1.7,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": -9.5,
+     "verts_inside": 7,
+     "verts_under_2mm": 11
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": -2.1,
+     "verts_inside": 1,
+     "verts_under_2mm": 5
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 15.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -6555,7 +7029,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -26.5,
+     "min_clearance_mm": -26.3,
      "verts_inside": 3,
      "verts_under_2mm": 3
     },
@@ -6653,6 +7127,46 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 2,
      "verts_under_2mm": 10
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 3.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": -6.9,
+     "verts_inside": 8,
+     "verts_under_2mm": 10
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": -3.7,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": -7.9,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": -0.9,
+     "verts_inside": 1,
+     "verts_under_2mm": 13
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 15.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -7067,7 +7581,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -25.0,
+     "min_clearance_mm": -17.4,
      "verts_inside": 2,
      "verts_under_2mm": 2
     },
@@ -7165,6 +7679,46 @@
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
      "verts_under_2mm": 5
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": -2.1,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": 0.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 4
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": 0.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 10
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 15.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -7579,7 +8133,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -25.1,
+     "min_clearance_mm": -17.4,
      "verts_inside": 2,
      "verts_under_2mm": 2
     },
@@ -7677,6 +8231,46 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 1,
      "verts_under_2mm": 1
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 3.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": -0.2,
+     "verts_inside": 2,
+     "verts_under_2mm": 6
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": -1.6,
+     "verts_inside": 4,
+     "verts_under_2mm": 8
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 7
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": 0.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 3
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 17.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -8091,7 +8685,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -24.6,
+     "min_clearance_mm": -17.4,
      "verts_inside": 2,
      "verts_under_2mm": 2
     },
@@ -8189,6 +8783,46 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 2,
      "verts_under_2mm": 5
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 3.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 2.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": -4.9,
+     "verts_inside": 2,
+     "verts_under_2mm": 3
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": 2.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 8
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": 3.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": -0.3,
+     "verts_inside": 1,
+     "verts_under_2mm": 8
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 14.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -8603,7 +9237,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -25.1,
+     "min_clearance_mm": -17.4,
      "verts_inside": 2,
      "verts_under_2mm": 2
     },
@@ -8701,6 +9335,46 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 1,
      "verts_under_2mm": 3
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": 1.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": 2.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 9
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": 0.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 6
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 15.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -9115,7 +9789,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -25.1,
+     "min_clearance_mm": -17.5,
      "verts_inside": 2,
      "verts_under_2mm": 2
     },
@@ -9213,6 +9887,46 @@
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
      "verts_under_2mm": 7
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 3.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": 0.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": 0.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 2
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 8
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": 0.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 8
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 14.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,
@@ -9627,7 +10341,7 @@
      "verts_under_2mm": 1
     },
     "neck_guardian2_hood": {
-     "min_clearance_mm": -25.1,
+     "min_clearance_mm": -17.4,
      "verts_inside": 2,
      "verts_under_2mm": 2
     },
@@ -9725,6 +10439,46 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 1,
      "verts_under_2mm": 1
+    },
+    "head_jamsheed_skull": {
+     "min_clearance_mm": 2.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_jamsheed_mantle": {
+     "min_clearance_mm": 1.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "torso_jamsheed_chest": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_jamsheed_wraps": {
+     "min_clearance_mm": 2.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "hands_jamsheed_wraps": {
+     "min_clearance_mm": -0.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 3
+    },
+    "legs_jamsheed_trousers": {
+     "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_jamsheed_sandals": {
+     "min_clearance_mm": 0.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "skirt_jamsheed_belts": {
+     "min_clearance_mm": 17.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "head_keeper_hood": {
      "min_clearance_mm": 11.5,

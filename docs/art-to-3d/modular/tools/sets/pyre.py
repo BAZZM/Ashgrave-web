@@ -17,7 +17,7 @@ Pieces (all objects prefixed pyre_):
   hands_pyre_gauntlets      underclothes  gauntlets
   legs_pyre_greaves         armour        greaves + rigid knee cops
   feet_pyre_sabatons        armour        sabatons + grey ankle rims
-  skirt_pyre_tabard         cloak         hip-wide tabard (outer columns on each thigh, centre 50/50), left/right/back flaps (chains)
+  skirt_pyre_tabard         cloak         hip-wide tabard (outer columns on each thigh, centre blends), l/r/back flaps (chains)
 """
 
 
@@ -325,7 +325,7 @@ def _pyre_build():
     HC = Vector((0.0, float(BV["hips"].y), 0.0))
 
     def hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.044, bloom=0.08, nrow=10, notch=(0,),
-             leg_side=None, cols=None, jit=0.0, flat=False):
+             leg_side=None, cols=None, jit=0.0, flat=False, low=0.45, sharp=0.12, ramp=0.12):
         cols = cols or max(3, int(round((a1 - a0) / math.radians(7.5))))
         hem = [hem_fn(c / cols) + rng.uniform(-jit, jit) for c in range(cols + 1)]
         rows = []
@@ -376,13 +376,17 @@ def _pyre_build():
             ws[ch[j]] = w
             tot += w
         legw = {}
+        # leg-follow (as bandit/heir leg_follow): builds to leg_share over `ramp` below the hip line, the part below
+        # the knee shared with the lower leg, so a raised thigh carries its own panel with the springs off
+        down = np.clip((z0 - co[:, 2]) / ramp, 0, 1)
+        lowf = low * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
         for s_ in "lr":
-            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
-            if leg_side:
+            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / sharp, 0, 1)
+            if leg_side in ("l", "r", "both"):  # "blend": outer columns on their own thigh, the centre blends
                 sidew = np.full(len(co), 0.5 if leg_side == "both" else (1.0 if s_ == leg_side else 0.0))
-                if leg_side == "blend":  # outer columns on their own thigh, the centre column split 50/50
-                    sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.09, 0, 1)
-            legw[f"upperleg.{s_}"] = sidew * leg_share * np.clip((z0 - co[:, 2]) / 0.12, 0, 1)
+            w = sidew * leg_share * down
+            legw[f"upperleg.{s_}"] = w * (1 - lowf)
+            legw[f"lowerleg.{s_}"] = w * lowf
         lsum = sum(legw.values())
         rest = (1 - hipw) * (1 - lsum)
         final = {"hips": hipw}
@@ -417,10 +421,10 @@ def _pyre_build():
 
     flap_mat = lambda t, x: "shadow" if (t > 0.5 and rng.random() < 0.04) else "cloth_linen"
     # a broad panel, hip wide, the hem pointed at the centre near mid-shin; it bends over each thigh: the outer
-    # columns follow their own thigh, the centre is split 50/50. The cross is painted once, on the centre line.
+    # columns follow their own thigh, the centre blends across 9 cm (one panel, so the cross stays whole at rest).
     tab = hang(T + "tabard", D(-56), D(56), 0.995, lambda c: 0.30 + 0.09 * abs(2 * c - 1) ** 1.5, tab_mat,
-               "cloth_pyre_f", 0.75, leg_side="blend", cols=22, nrow=14, bloom=0.0, notch=(0,), jit=0.0, flat=True,
-               off0=0.056)
+               "cloth_pyre_f", 0.9, leg_side="blend", cols=22, nrow=14, bloom=0.0, notch=(0,), jit=0.0, flat=True,
+               off0=0.056, sharp=0.09, low=0.5)
     flap_l = hang(T + "flap_l", D(42), D(106), 0.995, lambda c: 0.33 + 0.10 * c, flap_mat, "cloth_pyre_l", 0.7,
                   notch=(0, 0, 1, 2), jit=0.03)
     flap_r = hang(T + "flap_r", D(-106), D(-42), 0.995, lambda c: 0.62 - 0.06 * c, flap_mat, "cloth_pyre_r", 0.7,

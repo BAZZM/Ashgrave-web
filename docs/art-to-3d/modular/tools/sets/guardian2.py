@@ -307,9 +307,10 @@ def _guardian2_build():
 
     drp = reclear(drape(), 0.022)
 
-    def streamer(name, path, width, m, parent, chain, nseg=20, top_hold=0.10, legs=None):
-        """A long flat cloth strip along path (control points), its face toward the front; torn tip. On a chain
-        under `parent` (top held by the parent bone)."""
+    def streamer(name, path, width, m, parent, chain, nseg=20, top_hold=0.10, legs=None, nb=6):
+        """A long flat cloth strip along path (control points), its face toward the front; torn tip. On an nb-bone
+        chain under `parent`: only the top (top_hold of its length) is held by the parent bone, so the game's spring
+        bones swing the rest freely (short bones bend along the length instead of a few stiff rods)."""
         pts = []
         for k in range(nseg + 1):  # Catmull-Rom through the control points
             f = k / nseg * (len(path) - 1)
@@ -329,7 +330,7 @@ def _guardian2_build():
             jag = 0.0 if k < nseg else 0.04
             rows.append([p_ + sd * wk * (1 - ta) / 2 + V((0, 0, jag)), p_ - sd * wk * (1 - tb) / 2])
         o = grid_obj(name, rows, lambda r, c: m)
-        js = [pts[round(j * nseg / 4)].copy() for j in range(5)]
+        js = [pts[round(j * nseg / nb)].copy() for j in range(nb + 1)]
         ch = add_chain(chain, js, parent)
         co = np.array([v.co[:] for v in o.data.vertices])
         # arc-length parameter per vertex (row index)
@@ -357,10 +358,11 @@ def _guardian2_build():
             p_.use_smooth = True
         return o
 
-    sw = streamer(T + "streamer_w", [V((0.13, yc + 0.11, 1.44)), V((0.23, yc + 0.16, 1.18)),
-                                     V((0.28, yc + 0.17, 0.88)), V((0.40, yc + 0.16, 0.58)),
-                                     V((0.43, yc + 0.13, 0.36)), V((0.52, yc + 0.10, 0.16))], 0.085, "cloth_white", "chest",
-                  "cloth_guardian2_sw")
+    # (hung further back and out than the arm's swing, so the arm does not graze it)
+    sw = streamer(T + "streamer_w", [V((0.13, yc + 0.11, 1.44)), V((0.24, yc + 0.20, 1.18)),
+                                     V((0.31, yc + 0.23, 0.88)), V((0.43, yc + 0.22, 0.58)),
+                                     V((0.47, yc + 0.18, 0.36)), V((0.56, yc + 0.14, 0.16))], 0.085, "cloth_white",
+                  "chest", "cloth_guardian2_sw", top_hold=0.06)
 
     # ------------------------------------------------------------ torso: navy chest + ember cracks, belly wraps, sash
     def chest_mat(fi):
@@ -547,10 +549,10 @@ def _guardian2_build():
                      "cloth_guardian2_fl", 0.75, side="l", off0=0.040, bloom=0.05, nrow=5)
     flap_r = curtain(T + "flap_r", D(-98), D(-36), 0.985, lambda f: 0.72 + 0.04 * f, "cloth_white",
                      "cloth_guardian2_fr", 0.75, side="r", off0=0.040, bloom=0.05, nrow=5)
-    sn = streamer(T + "streamer_n", [V((-0.16, yc + 0.01, 0.97)), V((-0.25, yc + 0.07, 0.80)),
-                                     V((-0.31, yc + 0.10, 0.58)), V((-0.43, yc + 0.09, 0.40)),
-                                     V((-0.46, yc + 0.07, 0.24)), V((-0.55, yc + 0.05, 0.10))], 0.090, "cloth_navy", "hips",
-                  "cloth_guardian2_sn", top_hold=0.08)
+    sn = streamer(T + "streamer_n", [V((-0.16, yc + 0.01, 0.97)), V((-0.26, yc + 0.11, 0.80)),
+                                     V((-0.33, yc + 0.15, 0.58)), V((-0.45, yc + 0.14, 0.40)),
+                                     V((-0.49, yc + 0.11, 0.24)), V((-0.58, yc + 0.08, 0.10))], 0.090, "cloth_navy",
+                  "hips", "cloth_guardian2_sn", top_hold=0.06)
 
     # ------------------------------------------------------------ register
     alines = join(T + "arm_lines", alines)

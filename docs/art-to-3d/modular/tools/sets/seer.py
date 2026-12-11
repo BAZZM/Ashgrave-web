@@ -12,8 +12,8 @@ Pieces (all objects prefixed seer_):
   torso_seer_bodice   underclothes  charcoal bodice, cream V facings, corset belt, brass clasp, tassel
   arms_seer_sleeves   underclothes  slate sleeves flaring to the wrist, brass cuffs
   hands_seer_gloves   underclothes  dark gloves
-  skirt_seer_gown     cloak         floor-length charcoal gown: front in 3 columns (outer on their thigh, centre
-                                    50/50), sides, back; the cream overcoat facings over each thigh (chains)
+  skirt_seer_gown     cloak         floor-length charcoal gown: front split at the middle (hidden overlap), each
+                                    half and side on its own leg, back; the cream overcoat facings (chains)
   legs_seer_hose      underclothes  charcoal hose under the gown
   feet_seer_bare      underclothes  bare dark feet
 """
@@ -374,7 +374,8 @@ def _seer_build():
         return float(np.interp(x, _fx, col))
 
     def hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.030, bloom=0.08, nrow=10, notch=(0,),
-             leg_side=None, cols=None, jit=0.0, flat=False, holes=0.0, teeth=0.05):
+             leg_side=None, cols=None, jit=0.0, flat=False, holes=0.0, teeth=0.05, low=0.45, sharp=0.12,
+             ramp=0.12):
         cols = cols or max(3, int(round((a1 - a0) / math.radians(7.5))))
         hem = [hem_fn(c / cols) + rng.uniform(-jit, jit) + (teeth if c % 2 else 0.0) for c in range(cols + 1)]
         rows = []
@@ -419,13 +420,20 @@ def _seer_build():
         co, final = chain_weights(o, ch, z0, zb, "hips", 0.07)
         rest = 1 - final["hips"]
         legw = {}
+        # leg-follow (as bandit/heir leg_follow): builds to leg_share over `ramp` below the hip line (the waist
+        # band stays on the hips), the part below the knee shared with the lower leg (`low`), so a raised or
+        # back-kicked leg carries its own column of cloth even with the springs off
+        down = np.clip((z0 - co[:, 2]) / ramp, 0, 1)
+        lowf = low * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
         for s_ in "lr":
-            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
+            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / sharp, 0, 1)
             if leg_side in ("l", "r"):
                 sidew = np.full(len(co), 1.0 if s_ == leg_side else 0.0)
             elif leg_side == "both":
                 sidew = np.full(len(co), 0.5)
-            legw[f"upperleg.{s_}"] = sidew * leg_share * np.clip((z0 - co[:, 2]) / 0.12, 0, 1) * rest
+            w = sidew * leg_share * down * rest
+            legw[f"upperleg.{s_}"] = w * (1 - lowf)
+            legw[f"lowerleg.{s_}"] = w * lowf
         lsum = sum(legw.values())
         for k in list(final):
             if k != "hips":
@@ -435,24 +443,29 @@ def _seer_build():
         return o
 
     gown = lambda t: "robe_charcoal"
-    # the gown's front in three columns: the outer two each on its own thigh, the centre split 50/50
-    g_fc = hang(T + "gown_fc", D(-13), D(13), 0.995, lambda c: 0.085, gown, "cloth_seer_fc", 0.85, leg_side="both",
-                cols=4, nrow=12, flat=True, teeth=0.0)
-    g_fl = hang(T + "gown_fl", D(11), D(52), 0.995, lambda c: 0.085, gown, "cloth_seer_fl", 0.9, leg_side="l",
-                cols=6, nrow=12, flat=True, teeth=0.0)
+    # the gown's front split down the middle (a slit hidden by a 1.5 cm overlap, the left half on top) so each half
+    # rides its own leg: the inner columns (fc = right-centre, fl = left-centre to the left thigh) and the outer
+    # ones; the lower leg carries the part below the knee so a raised leg takes its half of the gown with it
+    g_fc = hang(T + "gown_fc", D(-13), D(2.5), 0.995, lambda c: 0.085, gown, "cloth_seer_fc", 0.9, leg_side="r",
+                cols=3, nrow=12, flat=True, teeth=0.0, low=0.6)
+    g_fl = hang(T + "gown_fl", D(-2.5), D(52), 0.995, lambda c: 0.085, gown, "cloth_seer_fl", 0.9, leg_side="l",
+                cols=8, nrow=12, flat=True, teeth=0.0, low=0.6, off0=0.034)
     g_fr = hang(T + "gown_fr", D(-52), D(-11), 0.995, lambda c: 0.085, gown, "cloth_seer_fr", 0.9, leg_side="r",
-                cols=6, nrow=12, flat=True, teeth=0.0)
-    g_l = hang(T + "gown_l", D(48), D(128), 0.995, lambda c: 0.075, gown, "cloth_seer_l", 0.7, nrow=11, teeth=0.0,
-               bloom=0.10)
-    g_r = hang(T + "gown_r", D(-128), D(-48), 0.995, lambda c: 0.075, gown, "cloth_seer_r", 0.7, nrow=11, teeth=0.0,
-               bloom=0.10)
-    g_b = hang(T + "gown_b", D(124), D(236), 0.995, lambda c: 0.065, gown, "cloth_seer_b", 0.5, nrow=11, teeth=0.0,
-               bloom=0.10)
+                cols=6, nrow=12, flat=True, teeth=0.0, low=0.6)
+    # sides on their own leg, the back on both trailing legs (sharper split so a kicked heel takes its own half)
+    g_l = hang(T + "gown_l", D(48), D(128), 0.995, lambda c: 0.075, gown, "cloth_seer_l", 0.8, nrow=11, teeth=0.0,
+               bloom=0.10, leg_side="l", low=0.6)
+    g_r = hang(T + "gown_r", D(-128), D(-48), 0.995, lambda c: 0.075, gown, "cloth_seer_r", 0.8, nrow=11, teeth=0.0,
+               bloom=0.10, leg_side="r", low=0.6)
+    g_b = hang(T + "gown_b", D(124), D(236), 0.995, lambda c: 0.065, gown, "cloth_seer_b", 0.6, nrow=11, teeth=0.0,
+               bloom=0.10, low=0.6, sharp=0.06)
     # the open overcoat's cream front edges, from the waist down over each thigh, torn at the hem
     fc_l = hang(T + "facing_skirt_l", D(10), D(40), 1.02, lambda c: 0.40 - 0.12 * c, lambda t: "paper_bone",
-                "cloth_seer_el", 0.9, off0=0.052, leg_side="l", cols=4, nrow=10, flat=True, jit=0.03, teeth=0.06)
+                "cloth_seer_el", 0.9, off0=0.052, leg_side="l", cols=4, nrow=10, flat=True, jit=0.03, teeth=0.06,
+                low=0.6)
     fc_r = hang(T + "facing_skirt_r", D(-40), D(-10), 1.02, lambda c: 0.28 + 0.12 * c, lambda t: "paper_bone",
-                "cloth_seer_er", 0.9, off0=0.052, leg_side="r", cols=4, nrow=10, flat=True, jit=0.03, teeth=0.06)
+                "cloth_seer_er", 0.9, off0=0.052, leg_side="r", cols=4, nrow=10, flat=True, jit=0.03, teeth=0.06,
+                low=0.6)
 
     # ------------------------------------------------------------ legs + feet: hose, bare dark feet
     legs = shell(T + "hose", faces(("legs",)), 0.010, "robe_charcoal", smooth=2, clear=0.008)

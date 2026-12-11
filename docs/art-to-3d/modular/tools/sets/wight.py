@@ -327,7 +327,7 @@ def _wight_build():
     HC = Vector((0.0, float(BV["hips"].y), 0.0))
 
     def hang(name, a0, a1, z0, hem_fn, chain, leg_share, off0=0.032, bloom=0.10, nrow=10, notch=(0, 0, 1, 2),
-             leg_side=None):
+             leg_side=None, low=0.45, sharp=0.12, ramp=0.12):
         cols = max(3, int(round((a1 - a0) / math.radians(7.5))))
         hem = [hem_fn(c / cols) + rng.uniform(-0.04, 0.03) + (0.05 if c % 3 == 1 else 0.0) for c in range(cols + 1)]
         rows = []
@@ -374,11 +374,17 @@ def _wight_build():
             ws[ch[j]] = w
             tot += w
         legw = {}
+        # leg-follow (as bandit/heir leg_follow): builds to leg_share over `ramp` below the hip line, the part below
+        # the knee shared with the lower leg, so a raised thigh carries its own panel with the springs off
+        down = np.clip((z0 - co[:, 2]) / ramp, 0, 1)
+        lowf = low * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
         for s_ in "lr":
-            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
+            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / sharp, 0, 1)
             if leg_side:
                 sidew = np.full(len(co), 1.0 if s_ == leg_side else 0.0)
-            legw[f"upperleg.{s_}"] = sidew * leg_share * np.clip((z0 - co[:, 2]) / 0.12, 0, 1)
+            w = sidew * leg_share * down
+            legw[f"upperleg.{s_}"] = w * (1 - lowf)
+            legw[f"lowerleg.{s_}"] = w * lowf
         lsum = sum(legw.values())
         rest = (1 - hipw) * (1 - lsum)
         final = {"hips": hipw}
@@ -392,8 +398,10 @@ def _wight_build():
     # front of the left leg (+X): split from the side panel so each follows its own thigh
     sk_fl = hang(T + "skirt_fl", D(4), D(40), 0.985, lambda c: 0.36 - 0.02 * c, "cloth_wight_fl", 0.95,
                  leg_side="l", bloom=0.06)
-    sk_l = hang(T + "skirt_l", D(42), D(112), 0.985, lambda c: 0.34 - 0.02 * c, "cloth_wight_l", 0.7)
-    sk_b = hang(T + "skirt_b", D(114), D(246), 0.985, lambda c: 0.30 + 0.04 * c, "cloth_wight_b", 0.55)
+    sk_l = hang(T + "skirt_l", D(42), D(112), 0.985, lambda c: 0.34 - 0.02 * c, "cloth_wight_l", 0.8,
+                 leg_side="l")
+    sk_b = hang(T + "skirt_b", D(114), D(246), 0.985, lambda c: 0.30 + 0.04 * c, "cloth_wight_b", 0.55,
+                 sharp=0.06)
     sk_r = hang(T + "skirt_r", D(-112), D(-44), 0.985, lambda c: 0.40 + 0.10 * c, "cloth_wight_r", 0.75,
                 leg_side="r")
 

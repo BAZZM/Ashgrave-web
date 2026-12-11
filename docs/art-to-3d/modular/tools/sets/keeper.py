@@ -143,7 +143,7 @@ def _keeper_build():
         return out
 
     def hang(name, a0, a1, z0, hem, mat_of, chain, leg_share, top_bone="hips", cols=None, nrow=8, off0=0.024,
-             bloom=0.12, tear=(0,), side_blend=0.12, xs=1.0, hip_share=0.0):
+             bloom=0.12, tear=(0,), side_blend=0.12, xs=1.0, hip_share=0.0, low=0.45, ramp=0.12):
         """A hanging cloth panel round the trunk from angle a0 to a1 (0 = front, +90 = the figure's left), its top
         at z0, hem z per column fraction hem(u). On cloth chain bones, shared with the thighs. mat_of(r/nrow, c,
         cols, top point) -> material. Returns the object and its weight function (for things laid on it)."""
@@ -192,9 +192,16 @@ def _keeper_build():
                     w = np.where(u > nb - 0.5, 1.0, w)
                 ws[ch[j]] = w; tot += w
             legw = {}
+            # leg-follow (as bandit/heir leg_follow): builds to leg_share over `ramp` below the hip line, the part
+            # below the knee shared with the lower leg (so a long panel hangs from the shin instead of swinging out
+            # like a board on the raised thigh)
+            down = np.clip((min(z0, 1.0) - co[:, 2]) / ramp, 0, 1)
+            lowf = low * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
             for s_ in "lr":
                 sw = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / side_blend, 0, 1)
-                legw[f"upperleg.{s_}"] = sw * leg_share * np.clip((min(z0, 1.0) - co[:, 2]) / 0.12, 0, 1)
+                w = sw * leg_share * down
+                legw[f"upperleg.{s_}"] = w * (1 - lowf)
+                legw[f"lowerleg.{s_}"] = w * lowf
             lsum = sum(legw.values())
             rest = (1 - topw) * (1 - lsum)
             final = {top_bone: topw}
@@ -442,8 +449,8 @@ def _keeper_build():
         return "cloth_white"
 
     tabard, tab_w = hang(T + "tabard", Dg(-30), Dg(30), 1.00, lambda u: 0.17 + 0.008 * _m.sin(u * 7),
-                         tab_mat, "cloth_keeper_tabard", 0.85, cols=8, nrow=14, off0=0.030, bloom=0.05,
-                         side_blend=0.10)
+                         tab_mat, "cloth_keeper_tabard", 0.9, cols=8, nrow=14, off0=0.030, bloom=0.05,
+                         side_blend=0.10, low=0.55)
     back, _ = hang(T + "robe_back", Dg(118), Dg(242), 1.00, lambda u: 0.30 + 0.02 * _m.sin(u * 9), tab_mat,
                    "cloth_keeper_back", 0.6, cols=10, nrow=8, off0=0.026, bloom=0.12)
     # the sigil: a dark line down the tabard's middle and two rings, laid just in front of it

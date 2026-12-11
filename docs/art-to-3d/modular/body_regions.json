@@ -4601,6 +4601,11 @@
     "face_upper",
     "face_lower"
    ],
+   "head_jamsheed_skull": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_keeper_hood": [
     "head_top",
     "face_upper",
@@ -4657,6 +4662,9 @@
    "neck_hexer_cape": [
     "neck"
    ],
+   "neck_jamsheed_mantle": [
+    "neck"
+   ],
    "neck_keeper_mantle": [
     "neck"
    ],
@@ -4700,6 +4708,9 @@
     "torso"
    ],
    "torso_hexer_tunic": [
+    "torso"
+   ],
+   "torso_jamsheed_chest": [
     "torso"
    ],
    "torso_keeper_robe": [
@@ -4753,6 +4764,10 @@
     "upper_arms",
     "forearms"
    ],
+   "arms_jamsheed_wraps": [
+    "upper_arms",
+    "forearms"
+   ],
    "arms_keeper_bracers": [
     "upper_arms",
     "forearms"
@@ -4803,6 +4818,9 @@
    "hands_hexer_bare": [
     "hands"
    ],
+   "hands_jamsheed_wraps": [
+    "hands"
+   ],
    "hands_pyre_gauntlets": [
     "hands"
    ],
@@ -4836,6 +4854,9 @@
     "legs"
    ],
    "legs_hexer_wraps": [
+    "legs"
+   ],
+   "legs_jamsheed_trousers": [
     "legs"
    ],
    "legs_keeper_plates": [
@@ -4882,6 +4903,9 @@
    "feet_hexer_boots": [
     "feet"
    ],
+   "feet_jamsheed_sandals": [
+    "feet"
+   ],
    "feet_keeper_shoes": [
     "feet"
    ],
@@ -4912,6 +4936,7 @@
    "skirt_guardian2_loin": [],
    "skirt_guardian5_tassets": [],
    "skirt_hexer_robe": [],
+   "skirt_jamsheed_belts": [],
    "skirt_keeper_tabard": [],
    "skirt_poacher_loin": [],
    "skirt_pyre_tabard": [],

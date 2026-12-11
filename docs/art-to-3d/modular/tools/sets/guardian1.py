@@ -399,7 +399,7 @@ def _guardian1_build():
         return float(np.interp(x, _fx, col))
 
     def hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.030, bloom=0.08, nrow=10, notch=(0,),
-             leg_side=None, cols=None, jit=0.0, flat=False, teeth=0.04, xw=0.17, bk0=0.07, bk=1.3):
+             leg_side=None, cols=None, jit=0.0, flat=False, teeth=0.04, ramp=0.12, xw=0.17, bk0=0.07, bk=1.3):
         cols = cols or max(3, int(round((a1 - a0) / math.radians(7.5))))
         hem = [hem_fn(c / cols) + rng.uniform(-jit, jit) + (teeth if c % 2 else 0.0) for c in range(cols + 1)]
         hm = sum(hem) / len(hem)
@@ -448,11 +448,11 @@ def _guardian1_build():
             sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
             if leg_side in ("l", "r"):
                 sidew = np.full(len(co), 1.0 if s_ == leg_side else 0.0)
-            elif leg_side == "both":
-                sidew = np.full(len(co), 0.5)
-            # leg-follow (as bandit.leg_follow): builds to leg_share from the hip line to mid-thigh, the part below
+            elif leg_side == "both":  # the centre column: each side of the middle on its own thigh, blended over 6 cm
+                sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.06, 0, 1)
+            # leg-follow (as bandit.leg_follow): builds to leg_share over `ramp` below the hip line, the part below
             # the knee shared with the lower leg
-            w = sidew * leg_share * np.clip((z0 - co[:, 2]) / (z0 - 0.70), 0, 1) ** 0.55 * rest
+            w = sidew * leg_share * np.clip((z0 - co[:, 2]) / ramp, 0, 1) * rest
             low = w * 0.45 * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
             legw[f"upperleg.{s_}"] = w - low
             legw[f"lowerleg.{s_}"] = low

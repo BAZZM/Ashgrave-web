@@ -1,5 +1,41 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 5 (v5): Jamsheed, the town cast, the new cast, villagers
+
+Outfits are named exactly as the rig kind in `game/data/rig.json` `figures`, so the game picks them up with no code.
+Pushed in reviewed parts; QC images are in `qc_v5/` (JPEG, to keep the folder small).
+
+### Part 1: Jamsheed, and the sprint fixes
+
+| outfit | pieces | tris | default build | from |
+|---|---|---|---|---|
+| jamsheed | bald pale skull with a stern face and one blood-red scar, shaggy two-layer fur mantle with a standing ruff and a heavy torn cloak to the calves (two halves on chains, blood-dark hem), pale chest with crossed straps and a red spiral disc, wrapped arms with layered bracers, fingerless wraps, baggy torn black trousers with shin wraps, sandals, sash + three stacked belts + two layers of plate tassets per thigh + a long torn tail on his right | 6,936 (8 pieces, 0.70 MB) | bulk 1.2, broad 1.2, thick_arms 1.0, heavy 0.6; **scale 1.2** | inputs4/char_jamsheed_apose2.jpg |
+
+- Weapon-free, as asked. New materials: `skin_ash` #D3D5D9 (his pale skin, near-white band), `blood_red` #A3201A
+  (accent). One review round: the mantle was a thin collar and is now the art's broad dark triangle; the forehead
+  stripes became one scar; a barely visible shoulder-lame piece was dropped.
+- QC: `qc_v5/v5_jamsheed_vs_art.jpg`, `v5_jamsheed_sheet.jpg`, `v5_jamsheed_sprint.jpg`.
+- Known issues: the ears push the skull grid out (a faint line down each side of the face); the fur reads as glossy
+  tufts rather than feathers; with bulk or lean at 1, 1-8 strap/shin-wrap vertices sit 1-10 mm inside (hidden).
+
+**Sprint fixes** (no file, slot, layer or material changed):
+- seer, hexer: the gown/robe front is now two halves, each riding its own leg (1.5 cm overlap hides the slit); sides
+  ride their own leg, the back splits between the legs, the lower leg carries the cloth below the knee
+  (seer skirt 1,358 -> 1,382 tris, hexer 1,250 -> 1,266).
+- wight: coat panels take lower-leg weight below the knee; the left side panel follows the left leg.
+- pyre, keeper: a centre split opened a 15-20 cm gap in Idle and broke the cross/sigil, so they stay one tabard with
+  more thigh weight (0.9) and lower-leg weight near the hem.
+- guardian1, guardian5: each side of the centre column follows its own thigh, blended over 6 cm.
+- guardian2 (duelist) streamers: 6 chain bones instead of 4, the body holds only the top 6% (was 8-10%), and they hang
+  4-6 cm further back and out, clear of the arm's swing.
+- QC: `qc_v5/v5_fix_<outfit>_before_after.jpg` (Sprint_A before over after, then Idle sheets before/after) and
+  `v5_fix_guardian2_walk_idle_before_after.jpg`.
+- Still rough: the seer's raised knee shows a little through the gown at full lift; keeper's sigil and pyre's cross
+  distort mid-stride; seer and hexer show a faint centre line in Idle. With the render's stand-in springs (no
+  collision) guardian2's streamers drop onto the legs in Walking_A; untested in Godot.
+
+---
+
 ## Batch 4 (v4), part 1: fixes, wight, pyre
 
 Three builder agents at a time; I review each against its art and its walk/sprint frames before it is built in.

@@ -13,7 +13,7 @@ Pieces (all objects prefixed hexer_):
   torso_hexer_tunic  underclothes  white tunic, two belts, shoulder cord, bone bundle, herb bundle
   arms_hexer_sleeves underclothes  loose white sleeves to the elbow with torn ends, dark forearm wraps + bands
   hands_hexer_bare   underclothes  pale bare hands
-  skirt_hexer_robe   cloak         torn white robe: front in 3 columns (outer on their thigh, centre 50/50), sides,
+  skirt_hexer_robe   cloak         torn white robe: front split at the middle (overlap), halves + sides on own leg,
                                    back; the dark apron over the right thigh (chains)
   legs_hexer_wraps   underclothes  dark trousers + leg wrap bands
   feet_hexer_boots   underclothes  dark wrapped boots, grey soles
@@ -413,7 +413,8 @@ def _hexer_build():
         return float(np.interp(x, _fx, col))
 
     def hang(name, a0, a1, z0, hem_fn, mat_fn, chain, leg_share, off0=0.030, bloom=0.08, nrow=10, notch=(0,),
-             leg_side=None, cols=None, jit=0.0, flat=False, holes=0.0, teeth=0.05):
+             leg_side=None, cols=None, jit=0.0, flat=False, holes=0.0, teeth=0.05, low=0.45, sharp=0.12,
+             ramp=0.12):
         cols = cols or max(3, int(round((a1 - a0) / math.radians(7.5))))
         hem = [hem_fn(c / cols) + rng.uniform(-jit, jit) + (teeth if c % 2 else 0.0) for c in range(cols + 1)]
         rows = []
@@ -458,13 +459,20 @@ def _hexer_build():
         co, final = chain_weights(o, ch, z0, zb, "hips", 0.07)
         rest = 1 - final["hips"]
         legw = {}
+        # leg-follow (as bandit/heir leg_follow): builds to leg_share over `ramp` below the hip line (the waist
+        # band stays on the hips), the part below the knee shared with the lower leg (`low`), so a raised or
+        # back-kicked leg carries its own column of cloth even with the springs off
+        down = np.clip((z0 - co[:, 2]) / ramp, 0, 1)
+        lowf = low * np.clip((0.58 - co[:, 2]) / 0.25, 0, 1)
         for s_ in "lr":
-            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / 0.12, 0, 1)
+            sidew = np.clip(0.5 + (co[:, 0] if s_ == "l" else -co[:, 0]) / sharp, 0, 1)
             if leg_side in ("l", "r"):
                 sidew = np.full(len(co), 1.0 if s_ == leg_side else 0.0)
             elif leg_side == "both":
                 sidew = np.full(len(co), 0.5)
-            legw[f"upperleg.{s_}"] = sidew * leg_share * np.clip((z0 - co[:, 2]) / 0.12, 0, 1) * rest
+            w = sidew * leg_share * down * rest
+            legw[f"upperleg.{s_}"] = w * (1 - lowf)
+            legw[f"lowerleg.{s_}"] = w * lowf
         lsum = sum(legw.values())
         for k in list(final):
             if k != "hips":
@@ -474,18 +482,19 @@ def _hexer_build():
         return o
 
     robe_m = lambda t: "cloth_white"
-    # the front in three columns: the outer two each on its own thigh, the centre split 50/50
-    r_fc = hang(T + "robe_fc", D(-13), D(13), 0.995, lambda c: 0.21 + 0.05 * abs(2 * c - 1), robe_m,
-                "cloth_hexer_fc", 0.85, leg_side="both", cols=4, nrow=12, flat=True, jit=0.03, notch=(0, 1))
-    r_fl = hang(T + "robe_fl", D(11), D(52), 0.995, lambda c: 0.26 - 0.02 * c, robe_m, "cloth_hexer_fl", 0.9,
-                leg_side="l", cols=6, nrow=12, flat=True, jit=0.04, notch=(0, 0, 1))
+    # the front split down the middle (a slit hidden by a 1.5 cm overlap, the left half on top): fc (right-centre)
+    # and fl (left-centre + left) each ride their own leg, as fr does; the lower leg carries the part below the knee
+    r_fc = hang(T + "robe_fc", D(-13), D(2.5), 0.995, lambda c: 0.26 - 0.05 * c, robe_m,
+                "cloth_hexer_fc", 0.9, leg_side="r", cols=3, nrow=12, flat=True, jit=0.03, notch=(0, 1))
+    r_fl = hang(T + "robe_fl", D(-2.5), D(52), 0.995, lambda c: 0.21 + 0.05 * min(1.0, c * 4) - 0.02 * c, robe_m,
+                "cloth_hexer_fl", 0.9, leg_side="l", cols=8, nrow=12, flat=True, jit=0.04, notch=(0, 0, 1), off0=0.034)
     r_fr = hang(T + "robe_fr", D(-52), D(-11), 0.995, lambda c: 0.22 + 0.04 * c, robe_m, "cloth_hexer_fr", 0.9,
                 leg_side="r", cols=6, nrow=12, flat=True, jit=0.04, notch=(0, 0, 1))
-    r_l = hang(T + "robe_l", D(48), D(128), 0.995, lambda c: 0.25, robe_m, "cloth_hexer_l", 0.7, nrow=11,
-               jit=0.04, notch=(0, 0, 1))
-    r_r = hang(T + "robe_r", D(-128), D(-48), 0.995, lambda c: 0.25, robe_m, "cloth_hexer_r", 0.7, nrow=11,
-               jit=0.04, notch=(0, 0, 1))
-    r_b = hang(T + "robe_b", D(124), D(236), 0.995, lambda c: 0.22, robe_m, "cloth_hexer_b", 0.5, nrow=11,
+    r_l = hang(T + "robe_l", D(48), D(128), 0.995, lambda c: 0.25, robe_m, "cloth_hexer_l", 0.8, nrow=11,
+               leg_side="l", jit=0.04, notch=(0, 0, 1))
+    r_r = hang(T + "robe_r", D(-128), D(-48), 0.995, lambda c: 0.25, robe_m, "cloth_hexer_r", 0.8, nrow=11,
+               leg_side="r", jit=0.04, notch=(0, 0, 1))
+    r_b = hang(T + "robe_b", D(124), D(236), 0.995, lambda c: 0.22, robe_m, "cloth_hexer_b", 0.5, nrow=11, sharp=0.06,
                jit=0.04, notch=(0, 0, 1))
     apron = hang(T + "apron", D(-60), D(-14), 0.975, lambda c: 0.42 - 0.08 * c, lambda t: "cloth_indigo",
                  "cloth_hexer_ap", 0.9, off0=0.052, leg_side="r", cols=6, nrow=8, flat=True, jit=0.05,
