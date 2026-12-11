@@ -153,6 +153,7 @@ player and a player without ticks (or on an older build) can duel: the attack th
 - `COMBAT_TICK=1 node tools/check.js duel pvp` runs any of the ordinary scenarios with the flag on.
 - `node tools/check.js pvp-tick`: two clients under the flag; the usual two-player checks, and every attack's
   landing tick is the one the defender used, at least 3 ticks of it shown, decided within 2 ticks of it.
+- `node tools/check.js pvp-mixed`: a tick player against a player without ticks; the usual two-player checks.
 
 ## Not done yet
 

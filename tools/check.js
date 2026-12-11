@@ -1552,7 +1552,7 @@ scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the d
 // Two clients, one browser each, on `relayCount` shared local relays. Passes
 // when both print "PVP done" and every relay saw exactly one challenge, one
 // accept, one dead and as many res as atk.
-async function pvp(ctx, relayCount, extra = []) {
+async function pvp(ctx, relayCount, extra = [], extraB = null) {
   if (process.env.COMBAT_TICK && !extra.length) extra = ['--combat=tick'];
   const relays = [];
   for (let i = 0; i < relayCount; i++) relays.push(await ctx.newRelay());
@@ -1561,7 +1561,7 @@ async function pvp(ctx, relayCount, extra = []) {
   const b = await ctx.client('B');
   a.stopRe = /^PVP done/;
   b.stopRe = /^PVP done/;
-  await Promise.all([a.start(ctx.base, ['--autoplay=pvp_a', ...extra], urls), b.start(ctx.base, ['--autoplay=pvp_b', ...extra], urls)]);
+  await Promise.all([a.start(ctx.base, ['--autoplay=pvp_a', ...extra], urls), b.start(ctx.base, ['--autoplay=pvp_b', ...(extraB || extra)], urls)]);
   const r = await waitUntil([a, b], () => a.find(/^PVP done/) && b.find(/^PVP done/), 420);
   await sleep(1500);
   const notes = errorNotes([a, b]);
@@ -1843,6 +1843,8 @@ scenario('pvp-tick', 'two players duel under tick combat: attacks carry their la
   if (wrong.length) return { ok: false, notes: [...notes, ...wrong] };
   return { ok: true, notes };
 }, true);
+// A tick player against one without ticks (or on an older build): the extra keys are ignored and the duel is played by the old rule.
+scenario('pvp-mixed', 'a player under tick combat duels one without it: the ordinary two-player checks pass', (ctx) => pvp(ctx, 1, ['--combat=tick'], ['--combat=off']));
 scenario('pvp-2relay', 'two players duel through the same two relays, duplicates dropped', (ctx) => pvp(ctx, 2), true);
 
 // ---- 7. RigVisual contract (docs/RIG_PLAN.md R1, docs/CHAR_PROOF.md): since Build 22 the rig is every figure of the
