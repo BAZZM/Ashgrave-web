@@ -45,7 +45,7 @@ TEMPLATES = {
     "linux": ("templates/linux_release.x86_64", NAME + ".x86_64"),
 }
 # Files the page streams from the site root, which the desktop pack holds at the same res:// path.
-STREAMED = [("audio/music", "*.ogg"), ("audio/amb", "*.ogg"), ("art", "*.webp")]
+STREAMED = [("audio/music", "*.ogg"), ("audio/amb", "*.ogg"), ("art", "*.webp"), ("models", "*")]
 # project.godot lines set in the desktop pack only: (section, key, value).
 DESKTOP_SETTINGS = [
     ("rendering", "renderer/rendering_method", '"gl_compatibility"'),

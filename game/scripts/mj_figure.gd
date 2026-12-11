@@ -109,6 +109,7 @@ var _fit := 1.0  # model skeleton units -> KayKit skeleton units
 var _mrest := Vector3.ZERO
 var _krest := Vector3.ZERO
 var _hero := false
+var _mine := false  # the player's own hero (RigVisual._me)
 ## The outfit's `scale` (manifest; 1 without) times `--mjscale=`: the whole figure and what it holds, about its feet.
 var _scale := 1.0
 ## Phone-light (Run.quality_level() is "safe"): no spring bones (cloth follows its parent bones), and no ink hull on a
@@ -129,6 +130,10 @@ static func wanted(rig_kind: String) -> String:
 				want = a.trim_prefix("--figures=")
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
+		if want == "":
+			# The modular figures are the default at Full (11 Dec, desktop tier); the phone tier (Safe) keeps the KayKit
+			# figures until the modular ones fit its memory budget. `?figures=kaykit` / `?figures=mod` choose either anywhere.
+			want = "mod" if Run.quality_level() != "safe" else "kaykit"
 		_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
 		_slim = want in ["slim", "heir", "mod"]
 		_dressed = want in ["heir", "mod"]
@@ -166,6 +171,7 @@ static func _arg(name_: String) -> String:
 
 func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	_rv = rv
+	_mine = rv.get(&"_me") == true
 	_kk = kk
 	_id = id
 	name = "MJ_" + id
@@ -332,12 +338,15 @@ static func _read_lib() -> AnimationLibrary:
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
 static func _get(file: String, done: Callable) -> void:
 	if _bytes.has(file):
-		_later.bind(done).call_deferred()
+		_later(done)
 		return
 	if not OS.has_feature("web"):
-		var f := FileAccess.open("res://../" + DIR + file, FileAccess.READ)
+		# The desktop build packs the files at res://models/ (tools/desktop.py); a run from the repo reads them beside game/.
+		var f := FileAccess.open("res://" + DIR + file, FileAccess.READ)
+		if f == null:
+			f = FileAccess.open("res://../" + DIR + file, FileAccess.READ)
 		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
-		_later.bind(done).call_deferred()
+		_later(done)
 		return
 	if _waiting.has(file):
 		(_waiting[file] as Array).append(done)
@@ -365,29 +374,69 @@ static func _arrived(file: String) -> void:
 		_later(cb)
 
 
+## Work for a later frame (a file's bytes are in, a figure is ready to dress): queued, and each frame runs jobs only
+## until JOB_MS is spent, so a town of figures dressing, or a foe dressing in a duel, never holds a frame for long.
 ## A figure freed meanwhile is skipped.
+const JOB_MS := 5
+static var _jobs: Array[Callable] = []
+static var _jobs_first: Array[Callable] = []
+static var _pumping := false
 static func _later(done: Callable) -> void:
-	if done.is_valid():
-		done.call()
+	var who := done.get_object()
+	if who != null and who.get(&"_mine") == true:  # the player's own hero dresses before the crowd
+		_jobs_first.append(done)
+	else:
+		_jobs.append(done)
+	if not _pumping:
+		_pumping = true
+		(Engine.get_main_loop() as SceneTree).process_frame.connect(_pump)
+
+
+static func _pump() -> void:
+	var t0 := Time.get_ticks_msec()
+	while not (_jobs_first.is_empty() and _jobs.is_empty()):
+		var job: Callable = _jobs_first.pop_front() if not _jobs_first.is_empty() else _jobs.pop_front()
+		if job.is_valid():
+			var t1 := Time.get_ticks_msec()
+			job.call()
+			if Time.get_ticks_msec() - t1 > 25 and "--mjdebug" in OS.get_cmdline_user_args():
+				print("MJ slow job %s %d ms" % [job.get_method(), Time.get_ticks_msec() - t1])
+		if Time.get_ticks_msec() - t0 >= JOB_MS:
+			break
 
 
 ## A glTF from the cache as a scene, or null.
+## Read once per file: the glTF is parsed, its meshes get their calm normals (_smooth), and the scene is kept packed, so
+## every later figure (each duel builds its figures anew) only instantiates it and shares the meshes.
+static var _ms := 0
+static var _packed := {}
 static func _scene(file: String) -> Node3D:
+	if _packed.has(file):
+		return (_packed[file] as PackedScene).instantiate() as Node3D
 	var b: PackedByteArray = _bytes.get(file, PackedByteArray())
 	if b.is_empty():
 		return null
+	var t0 := Time.get_ticks_msec()
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
 	if doc.append_from_buffer(b, "", st) != OK:
 		return null
-	return doc.generate_scene(st) as Node3D
+	var out := doc.generate_scene(st) as Node3D
+	if out == null:
+		return null
+	if "--mjsharp" not in OS.get_cmdline_user_args():
+		for mi in out.find_children("*", "MeshInstance3D", true, false):
+			_smooth(mi)
+	var ps := PackedScene.new()
+	if ps.pack(out) == OK:
+		_packed[file] = ps
+	_ms += Time.get_ticks_msec() - t0
+	return out
 
 
 ## The cel material for one of these models' meshes (their texture read through the mjcel shader, ink contour).
 static func _cel(m: MeshInstance3D, hull := true) -> void:
-	if "--mjsharp" not in OS.get_cmdline_user_args():
-		_smooth(m)
-	_cel_mats(m, hull)
+	_cel_mats(m, hull)  # the calm normals are on the mesh since _scene
 
 
 ## `col` as the cel shader should read it (TONE): mid and dark colours pulled down, near-white kept.
@@ -1024,10 +1073,11 @@ func _piece(file: String) -> void:
 		scene.free()
 	_mod_left -= 1
 	if _mod_left <= 0:
-		_worn()
+		_later(_worn)
 
 
 func _worn() -> void:
+	var t_worn := Time.get_ticks_msec()
 	for mi_ in _msk.find_children("*", "MeshInstance3D", true, false):
 		var mi := mi_ as MeshInstance3D
 		if mi in _mod_meshes or not (mi.mesh is ArrayMesh):
@@ -1077,7 +1127,7 @@ func _worn() -> void:
 	sync()
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
-	print("MJ modular %s: %s, %d meshes, build %s" % [_id, _wear_src, _mod_meshes.size(), build])
+	print("MJ modular %s: %s, %d meshes, build %s; glTF read %d ms so far, dressing %d ms" % [_id, _wear_src, _mod_meshes.size(), build, _ms, Time.get_ticks_msec() - t_worn])
 
 
 ## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with
