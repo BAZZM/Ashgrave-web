@@ -44,12 +44,14 @@ static func code(name: String) -> String:
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
 		"celhull": return CELHULL
+		"mjcel": return MJCEL.replace("//RAMP", CEL_RAMP)
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
 		"fxring": return FXRING
 		"fxdome": return FXDOME
 		"fxbeam": return FXBEAM
 		"fxtrail": return FXTRAIL
+		"fxaura": return FXAURA
 	var t := int(name.trim_suffix("h").trim_suffix("b").right(1))
 	if name.begins_with("terrain"):
 		return _terrain_code(t)
@@ -988,6 +990,29 @@ vec3 cel_grey(float l) {
 ## along the normals (smooth figures); 1 pushes away from the mesh's origin, which keeps the hull closed round a box or
 ## a lathe with hard edges, whose split normals would open gaps at every corner. `sway` follows a cloak's sway as the
 ## cinder program moves it.
+## The Midjourney-art figures (`?figures=mj`, mj_figure.gd): the image-to-3D texture read blurred (a coarse mip, so the
+## projection's speckle becomes broad patches), snapped to four flat bands of the cel palette, with its strong reds kept
+## as blood red; toon light. `flash` as the figures' hit flash.
+const MJCEL := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_toon, specular_disabled;
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform float blur = 1.0;
+uniform vec4 flash : source_color = vec4(0.0);
+//RAMP
+void fragment() {
+	vec3 c = textureLod(tex, UV, blur).rgb;
+	float l = dot(c, vec3(0.299, 0.587, 0.114));
+	float b = l < 0.05 ? 0.06 : (l < 0.16 ? 0.25 : (l < 0.5 ? 0.55 : 0.88));
+	vec3 col = cel_grey(b);
+	if (c.r > 0.12 && c.r > c.g * 1.8 && c.r > c.b * 1.6) {
+		col = vec3(0.5, 0.02, 0.03);
+	}
+	ALBEDO = mix(col, flash.rgb, flash.a);
+	ROUGHNESS = 1.0;
+}
+"""
+
 const CELHULL := """
 shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, fog_disabled, depth_draw_never;
@@ -1421,5 +1446,122 @@ void fragment() {
 	vec3 c = COLOR.rgb;
 	c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 	ALBEDO = a < 0.52 ? ink.rgb : c;
+}
+"""
+
+
+## The sorcery aura (mod_aura.gd): every quad of one MultiMesh, moved here from its instance's custom data and TIME, so no
+## script runs per quad. Custom data: x a seed (0..1), y the kind, z the atlas cell, w the size (figure heights). Kinds:
+## 0 an ink wisp rising from the feet around the figure (it thins as it goes; the ones between the camera and the figure
+## are held back so the figure stays readable; its edge is a grey wash, as thinned ink), 1 a sigil circling at the waist (held back in front of the figure too), 2 an ember mote (drawn here, no texture),
+## 3 a brush ring flat on the ground (the instance's own turn lays it down), 4 the great sigil, kept on the far side of
+## the figure from the camera. `atlas` is an intensity map cut by thresholds (as FXCARD's shapes): the cut rises as a
+## quad fades, so ink dries out and never goes grey. Cells 0-7 are quarters of the top half, 8 and 9 the bottom halves.
+## `calm` (the reduced-flashing option): slower, steady (no fading in and out, no twinkle, no pulse) and fainter.
+const FXAURA := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never, blend_mix;
+uniform sampler2D atlas : hint_default_black, filter_linear, repeat_disable;
+uniform float calm = 0.0;
+uniform vec3 ember = vec3(1.0, 0.144, 0.01);
+uniform vec3 blood = vec3(0.451, 0.006, 0.011);
+uniform vec3 wash = vec3(0.254, 0.235, 0.216);
+varying float kind;
+varying float fade;
+varying float seed;
+varying vec4 rect;
+varying vec2 luv;
+float front_of(vec3 d, vec3 cam) {
+	return dot(normalize(d.xz + vec2(0.0001)), normalize(cam.xz + vec2(0.0001)));
+}
+void vertex() {
+	seed = INSTANCE_CUSTOM.x;
+	kind = INSTANCE_CUSTOM.y;
+	float cell = INSTANCE_CUSTOM.z;
+	float size = INSTANCE_CUSTOM.w;
+	float h1 = fract(seed * 13.37);
+	float h2 = fract(seed * 71.13);
+	float h3 = fract(seed * 157.9);
+	float tm = TIME * mix(1.0, 0.45, calm);
+	rect = cell < 7.5 ? vec4(mod(cell, 4.0) * 0.25, floor(cell / 4.0) * 0.25, 0.25, 0.25) : vec4((cell - 8.0) * 0.5, 0.5, 0.5, 0.5);
+	luv = UV;
+	vec3 off = vec3(0.0);
+	float rot = 0.0;
+	float sc = 1.0;
+	fade = 1.0;
+	vec3 mid = MODEL_MATRIX[3].xyz;
+	vec3 cam = CAMERA_POSITION_WORLD - mid;
+	if (kind < 0.5) {
+		float t = fract(tm * (0.07 + 0.05 * h2) + seed);
+		float a = h1 * 6.2832 + t * 1.3 * (h3 > 0.5 ? 1.0 : -1.0);
+		float r = 0.17 + 0.12 * h2 + 0.05 * t;
+		off = vec3(cos(a) * r, 0.02 + size * 0.5 + t * size * (1.3 + 0.8 * h3), sin(a) * r);
+		off.x += sin(t * 5.1 + h3 * 9.0) * 0.05 * t;
+		rot = sin(t * 3.0 + h1 * 20.0) * 0.3;
+		sc = mix(0.65, 1.15, t);
+		fade = smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.6, 1.0, t));
+		fade *= 1.0 - 0.6 * smoothstep(0.2, 0.85, front_of(mat3(MODEL_MATRIX) * off, cam));
+	} else if (kind < 1.5) {
+		float a = seed * 6.2832 + tm * 0.32;
+		float r = 0.36 + 0.05 * h2;
+		off = vec3(cos(a) * r, 0.5 + 0.03 * sin(tm * 0.7 + h3 * 6.2832), sin(a) * r);
+		rot = tm * 0.25 * (h3 > 0.5 ? 1.0 : -1.0) + h1 * 6.2832;
+		fade = mix(smoothstep(-0.5, 0.5, sin(tm * 0.55 + seed * 17.0)), 0.85, calm);
+		fade *= 1.0 - 0.7 * smoothstep(0.3, 0.9, front_of(mat3(MODEL_MATRIX) * off, cam));
+	} else if (kind < 2.5) {
+		float t = fract(tm * (0.14 + 0.12 * h3) + seed);
+		float a = h1 * 6.2832 + t * 0.8;
+		float r = 0.1 + 0.26 * h2;
+		off = vec3(cos(a) * r + sin(t * 9.0 + h3 * 30.0) * 0.03, 0.04 + t * (0.75 + 0.45 * h2), sin(a) * r);
+		sc = (1.0 - 0.6 * t) * mix(0.72 + 0.28 * step(0.0, sin(TIME * (9.0 + 8.0 * h1) + seed * 90.0)), 0.9, calm);
+		fade = smoothstep(0.0, 0.08, t) * (1.0 - smoothstep(0.75, 1.0, t));
+	} else if (kind < 3.5) {
+		rot = tm * 0.1 * (h3 > 0.5 ? 1.0 : -1.0) + h1 * 6.2832;
+		sc = 1.0 + 0.025 * sin(tm * 1.1 + h1 * 6.0) * (1.0 - calm);
+	} else {
+		off = vec3(0.0, 0.72, 0.0);
+		rot = sin(tm * 0.22) * 0.07;
+		fade = mix(0.86 + 0.14 * sin(tm * 0.8), 0.9, calm);
+	}
+	float c = cos(rot);
+	float s = sin(rot);
+	vec2 p = vec2(c * VERTEX.x - s * VERTEX.y, s * VERTEX.x + c * VERTEX.y) * size * sc;
+	if (kind > 2.5 && kind < 3.5) {
+		VERTEX = vec3(p, 0.0);
+	} else {
+		float hw = length(MODEL_MATRIX[0].xyz);
+		vec3 wp = (MODEL_MATRIX * vec4(off, 1.0)).xyz;
+		if (kind > 3.5) {
+			wp -= normalize(vec3(cam.x, 0.0, cam.z) + vec3(0.0001)) * 0.3 * hw;
+		}
+		MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], vec4(wp, 1.0));
+		VERTEX = vec3(p * hw, 0.0);
+	}
+}
+void fragment() {
+	vec3 col = COLOR.rgb;
+	float a = COLOR.a * mix(1.0, 0.6, calm);
+	if (kind > 1.5 && kind < 2.5) {
+		vec2 q = luv * 2.0 - 1.0;
+		float d = abs(q.x) * 1.9 + abs(q.y);
+		float r = sqrt(clamp(fade, 0.0, 1.0));
+		if (d > r) { discard; }
+		if (d > r - 0.2) { col = blood; }
+	} else {
+		vec2 l = luv;
+		if (kind < 0.5) {
+			l.x += sin(l.y * 6.5 - TIME * mix(1.2, 0.5, calm) + seed * 40.0) * 0.055 * (1.0 - l.y);
+		}
+		if (l.x < 0.0 || l.x > 1.0) { discard; }
+		float v = texture(atlas, rect.xy + l * rect.zw).r;
+		float cut = mix(0.97, 0.42, clamp(fade, 0.0, 1.0));
+		if (v < cut) { discard; }
+		a *= smoothstep(cut, cut + 0.05, v);
+		if ((kind < 0.5 || kind > 2.5) && v < cut + 0.1) { col = wash; a *= 0.7; }
+		if (kind > 0.5 && kind < 1.5 && v > 0.93) { col = ember; }
+		if (kind > 3.5 && v > 0.88) { col = blood; }
+	}
+	ALBEDO = col;
+	ALPHA = a;
 }
 """

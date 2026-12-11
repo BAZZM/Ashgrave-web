@@ -1,0 +1,1253 @@
+extends Node3D
+## A figure made from the Midjourney art (image-to-3D, docs/ART_TO_3D.md) worn over a KayKit fighter (rig_visual.gd).
+## Test flag only: `?figures=mj` on the page URL (`--figures=mj` as a game argument). Loaded with load() by
+## rig_visual.gd only when the flag is on, so the game without it never compiles this script.
+##
+## The model is a glTF file outside the pack (site root `models/<id>.glb`), streamed like the cutscene stills and read
+## at run time by GLTFDocument, so no editor import is needed and the pack does not grow. Its skeleton has KayKit's 41
+## bone names and rest rotations (tools on the laptop: rig_fit.py), so each frame copies the KayKit skeleton's bone
+## rotations onto it, plus the hips' movement scaled by the two figures' hip heights. The KayKit body and its gear are
+## hidden once the model is in; the hand bones' attachments (weapon, shield, the trail's tip) move onto the model's
+## hands, so weapons stay separate pieces held in the hand.
+
+const Mats := preload("res://scripts/mats.gd")
+const Looks := preload("res://scripts/look.gd")
+const DIR := "models/"
+const FIGURES := {"hero": "char_heir", "jamsheed": "char_jamsheed", "thrall": "foe_thrall", "bandit": "foe_bandit",
+	"wight": "foe_wight", "brute": "foe_brute", "keeper": "foe_keeper", "poacher": "foe_poacher", "hexer": "foe_hexer",
+	"seer": "foe_seer", "pyre": "foe_pyre", "guardian1": "boss_cinder_warden", "guardian2": "boss_duelist", "guardian5": "boss_regent"}
+## The weapon each figure holds while the flag is on (`--mjweapon=NAME` changes the hero's): models/wpn_NAME.glb, its grip
+## and blade axis in models/weapons.json (made from the batch's meta).
+const WEAPONS := {"char_heir": "pyre_greatsword", "char_jamsheed": "warden_bell_mace"}
+const HANDS := ["hand.r", "hand.l", "handslot.r", "handslot.l"]
+
+static var _flag := -1
+## `?figures=slim`: the game's own figures on a slim, adult-proportioned body (models/base_slim.glb, a CC0 mannequin on
+## KayKit's skeleton) with their gear re-hung on it and the clips refitted to it (models/anims_slim.glb).
+static var _slim := false
+## `?figures=heir`: the slim body wearing its own clothes (models/heir_slim.glb, docs/art-to-3d/heirclothes): only
+## what the hands hold is re-hung; each cloth keeps its own flat colour.
+static var _dressed := false
+const DRESSED := {"hero": "heir_slim"}
+## `?figures=mod`: the modular figure (docs/art-to-3d/modular): models/mod_body.glb, one body with build sliders (blend
+## shapes), wearing pieces by slot (models/mod_<piece>.glb, listed in models/mod_manifest.json), each skinned to the same
+## bones and carrying the same sliders. `?outfit=NAME` (OUTFITS) picks the pieces, `?build=bulk:1.5,lean:0.5` sets sliders.
+static var _mod := false
+static var _outfit := "heir"
+static var _build := {}
+## `?outfit=` named one of OUTFITS: it is worn whatever is equipped (testing).
+static var _outfit_forced := false
+## `--mjlevels=blade:99,guard:50` (`?mjlevels=`): skill levels to show instead of the save's, for pictures.
+static var _fake_levels := {}
+## The build sliders run 0..1 from the hero's skills, times this. The body's shapes are subtle today (useful to about
+## 2.5); when the asset makes 1.0 the full shape, set this to 1.0.
+const BUILD_GAIN := 1.0
+const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
+## Every rig kind asks for the modular body; the figure itself then reads the manifest and, for a kind that is not the
+## hero and has no outfit there, takes itself away and leaves the KayKit figure as it was (_decide).
+const MOD_BODY := "mod_body"
+## The manifest's `outfits` (name -> pieces, default_build, scale), once read. A foe wears the outfit named for its rig
+## kind, so a new outfit in the manifest needs no change here. `_man_pieces`: piece -> its manifest row (slot,
+## hides_regions, hides_slots).
+static var _man_outfits := {}
+static var _man_pieces := {}
+static var _man_read := false
+const OUTFITS := {
+	"heir": ["head_heir_hood", "neck_heir_scarf", "torso_heir_shirt", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
+	"plate": ["head_helm_test", "neck_heir_scarf", "torso_plate_test", "arms_heir_wraps", "hands_heir_gloves", "legs_heir_trousers", "feet_heir_boots", "skirt_heir_tabard", "shoulder_l_heir_pauldron"],
+	"bare": [],
+}
+## The dressed figures' flat colours, before mjcel reads them. It draws four greys by the brightness of the colour as
+## stored (ink below 0.05, deep to 0.16, ash to 0.5, bone above) and sunlight lifts each, so a colour as the artist
+## painted it comes out a band or two too pale. _toned() multiplies it by a factor read from this curve at its own
+## brightness ([brightness, factor], straight lines between): darks a little over half (leather and navy stay in deep,
+## the shadow inside a hood falls to ink), mid-darks most (slate, dusk skin, indigo: deep), mids and lights about half
+## (every skin tone, grey cloth and steel: ash), and from 0.84 nothing (bone and white cloth stay bone).
+const TONE := [[0.0, 0.55], [0.25, 0.55], [0.34, 0.42], [0.40, 0.39], [0.77, 0.6], [0.79, 0.6], [0.84, 1.0]]
+const SLIM := {"hero": "base_slim"}
+const SLIM_BODY := Color(0.11, 0.105, 0.1)
+static var _waiting := {}  # file -> callables waiting for it
+static var _bytes := {}  # id -> PackedByteArray (empty: missing)
+static var _lib_mj: AnimationLibrary  # models/anims_mj.glb as the game's clip library, once read (null: not there)
+static var _lib_tried := false
+## The gaits handed to the RigVisual (rig_gait.gd): each loop's planted-foot speed, slowest first.
+## anims_mj.glb, in KayKit's units (as before the table; not measured again by the planted foot).
+const MJ_GAITS := [{"clip": "Walking_A", "natural": 0.54}, {"clip": "Running_A", "natural": 1.9}]
+## anims_slim.glb's loops in the slim body's metres (times _fit for the figure's own units), and where the left foot
+## touches down in the cycle (its anims_slim.json and REPORT.md, "Added: Jog_A and Sprint_A"). Sprint_A is the top
+## gait, not Running_A: both plant the foot at about 6.8 m/s, but Running_A does it in a 0.8 s cycle (2.7 m a step,
+## the foot down 17% of the time) and Sprint_A in 0.53 s (1.8 m a step), which is a person's sprint.
+const SLIM_GAITS := [{"clip": "Walking_A", "natural": 1.3}, {"clip": "Jog_A", "natural": 3.0, "touch": 0.962}, {"clip": "Sprint_A", "natural": 6.8, "touch": 0.971}]
+## Loops a library may have beyond KayKit's clip names: they are taken too (gaits).
+const LOOPS_MORE := ["Jog_A", "Sprint_A", "Sprint_B"]
+## A copy of anims_slim.glb from before Jog_A and Sprint_A (a cached file): its two loops at their true speeds.
+const SLIM_GAITS_OLD := [{"clip": "Walking_A", "natural": 1.3}, {"clip": "Running_A", "natural": 6.9}]
+## Above the top gait: `over` is full at this many times its top, and the lean then. Sprint_A already leans 12 degrees more than
+## the jog and the heir stoops, so little is added.
+const SLIM_OVER_FULL := 2.0
+const SLIM_LEAN := 3.0
+
+
+static func _lib_file() -> String:
+	return "anims_slim.glb" if _slim else "anims_mj.glb"
+
+var _rv: Node3D  # the RigVisual
+var _kk: Skeleton3D
+var _id := ""
+var _msk: Skeleton3D
+var _pairs: PackedInt32Array = []
+var _hm := -1
+var _hk := -1
+var _ratio := 1.0
+var _arms: PackedInt32Array = []  # upperarm.l, lowerarm.l, upperarm.r, lowerarm.r on the model
+var _dbg := 0
+var _fit := 1.0  # model skeleton units -> KayKit skeleton units
+var _mrest := Vector3.ZERO
+var _krest := Vector3.ZERO
+var _hero := false
+## The outfit's `scale` (manifest; 1 without) times `--mjscale=`: the whole figure and what it holds, about its feet.
+var _scale := 1.0
+## Phone-light (Run.quality_level() is "safe"): no spring bones (cloth follows its parent bones), and no ink hull on a
+## modular figure that is not the hero.
+var _light := false
+## Modular: the outfit is on and the KayKit figure has been taken over (_worn).
+var _taken := false
+var _lib_in := false
+
+
+## The model to wear for this rig kind, or "" (flag off, or no model for it).
+static func wanted(rig_kind: String) -> String:
+	if _flag < 0:
+		_flag = 0
+		var want := ""
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--figures="):
+				want = a.trim_prefix("--figures=")
+		if want == "" and OS.has_feature("web"):
+			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
+		_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
+		_slim = want in ["slim", "heir", "mod"]
+		_dressed = want in ["heir", "mod"]
+		_mod = want == "mod"
+		if _mod:
+			var o := _arg("outfit")
+			_outfit_forced = o != ""
+			_outfit = o if o != "" else "heir"
+			for kv in _arg("mjlevels").split(",", false):
+				var lv := kv.split(":")
+				if lv.size() == 2:
+					_fake_levels[lv[0]] = lv[1].to_int()
+			for kv in _arg("build").split(",", false):
+				var two := kv.split(":")
+				if two.size() == 2:
+					_build[two[0]] = two[1].to_float()
+	if _mod:
+		return MOD_BODY
+	if _slim:
+		return (DRESSED if _dressed else SLIM).get(rig_kind, "")
+	if _flag == 1 and not FIGURES.has(rig_kind):
+		print("MJ figure: none for rig kind %s" % rig_kind)
+	return FIGURES.get(rig_kind, "") if _flag == 1 else ""
+
+
+## A game argument `--NAME=value`, or on the web the page address's `?NAME=value`.
+static func _arg(name_: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name_):
+			return a.trim_prefix("--%s=" % name_)
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s') || ''" % name_, true))
+	return ""
+
+
+func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
+	_rv = rv
+	_kk = kk
+	_id = id
+	name = "MJ_" + id
+	if _mod:
+		# Nothing of the KayKit figure is touched until the manifest says this kind has an outfit and the outfit is on.
+		visible = false
+		_get("mod_manifest.json", _decide)
+		return
+	_get(_id + ".glb", _ready_bytes)
+	if "--mjkaykit" not in OS.get_cmdline_user_args():
+		_get(_lib_file(), _anims_ready)
+
+
+## Modular figure, the manifest in: the hero always goes modular; any other kind only when the manifest has an outfit
+## named for it. Without one this node goes and the RigVisual forgets it: its KayKit figure, gear, clips and gaits were
+## never changed.
+func _decide() -> void:
+	if not is_instance_valid(_rv) or not is_instance_valid(_kk):
+		return
+	_read_manifest()
+	var kind := str(_rv.get(&"_rig_kind"))
+	_hero = kind == "hero"
+	if not _hero and not (_man_outfits.get(kind) is Dictionary):
+		print("MJ modular: no outfit for rig kind %s; its KayKit figure stays" % kind)
+		if _rv.get(&"_mj") == self:
+			_rv.set(&"_mj", null)
+		queue_free()
+		return
+	var o: Variant = _man_outfits.get(_outfit_name())
+	_scale = clampf(float(o.get("scale", 1.0)), 0.2, 5.0) if o is Dictionary else 1.0
+	var more := _arg("mjscale")
+	if more.is_valid_float() and more.to_float() > 0.0:
+		_scale *= more.to_float()
+	_light = Run.quality_level() == "safe"
+	_get(_id + ".glb", _ready_bytes)
+	if "--mjkaykit" not in OS.get_cmdline_user_args():
+		_get(_lib_file(), _anims_ready)
+
+
+static func _read_manifest() -> void:
+	if _man_read:
+		return
+	var b: PackedByteArray = _bytes.get("mod_manifest.json", PackedByteArray())
+	var man: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
+	if not (man is Dictionary):
+		push_warning("MJ modular: no manifest; only the hero goes modular, in the built-in outfit")
+		_man_read = true
+		return
+	for pc in (man as Dictionary).get("pieces", []):
+		if pc is Dictionary:
+			_man_pieces[str(pc.get("file", "")).trim_suffix(".glb")] = pc
+	if (man as Dictionary).get("outfits") is Dictionary:
+		_man_outfits = man.outfits
+	_man_read = true
+
+
+## The manifest outfit this figure answers to: `?outfit=` when given, else the one named for its rig kind (the hero
+## without `?outfit=` has none: it wears the wear table).
+func _outfit_name() -> String:
+	var kind := str(_rv.get(&"_rig_kind"))
+	return _outfit if _outfit_forced else ("" if kind == "hero" else kind)
+
+
+## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
+## real proportions and timed to the same key seconds (rig_clips.gd). When it is there it replaces the KayKit library on
+## this figure's player, so the fight code runs unchanged; the arm correction is then off. `--mjkaykit`: KayKit's clips.
+func _anims_ready() -> void:
+	if not is_instance_valid(_rv):
+		return
+	if not _lib_tried:
+		_lib_tried = true
+		_lib_mj = _read_lib()
+		if _lib_mj != null:
+			print("MJ clips: %d from %s" % [_lib_mj.get_animation_list().size(), _lib_file()])
+	_lib_in = true
+	_apply_lib()
+
+
+## The library goes on this figure's player; a modular figure waits until it has taken over (its KayKit body, still
+## showing while the pieces load, keeps KayKit's clips and gaits).
+func _apply_lib() -> void:
+	if not _lib_in or (_mod and not _taken) or not is_instance_valid(_rv):
+		return
+	var ap: AnimationPlayer = _rv.get(&"_ap")
+	if _lib_mj == null or ap == null:
+		return
+	ap.remove_animation_library(&"")
+	ap.add_animation_library(&"", _lib_mj)
+	_give_gaits()
+	var seg: Dictionary = _rv.get(&"_seg")
+	if not seg.is_empty():
+		_rv.call(&"_start", seg)
+
+
+## The clips of anims_mj.glb with their tracks pointed where the KayKit library's point, and the same loop modes.
+## Tell the RigVisual its gaits for this library: each loop's natural speed in the figure's own units (so again when
+## the model arrives and _fit is known).
+func _give_gaits() -> void:
+	var ap: AnimationPlayer = _rv.get(&"_ap") if is_instance_valid(_rv) else null
+	if _lib_mj == null or ap == null or not ap.has_animation_library(&"") or ap.get_animation_library(&"") != _lib_mj:
+		return
+	var Gait: GDScript = load("res://scripts/rig_gait.gd")
+	if not _slim:
+		_rv.call(&"set_gaits", Gait.call(&"gaits", MJ_GAITS, -1.0, 6.0, 12.0))
+		return
+	var rows: Array = []
+	var has_new := _lib_mj.has_animation(&"Sprint_A") and _lib_mj.has_animation(&"Jog_A")
+	var top_run := _arg("mjgait") == "run"  # debug, to compare: Running_A as the top gait in place of Sprint_A
+	for g in (SLIM_GAITS if has_new else SLIM_GAITS_OLD):
+		var r: Dictionary = g.duplicate()
+		if top_run and g.clip == "Sprint_A":
+			r = SLIM_GAITS_OLD[1].duplicate()
+		# Sprint_B: the same sprint held more upright (60% of the lean, head level); `--mjgait=a` keeps Sprint_A to compare.
+		if g.clip == "Sprint_A" and not top_run and _arg("mjgait") != "a" and _lib_mj.has_animation(&"Sprint_B"):
+			r.clip = "Sprint_B"
+			r.touch = 0.938
+		r.natural = float(g.natural) * _fit
+		rows.append(r)
+	_rv.call(&"set_gaits", Gait.call(&"gaits", rows, -1.0, SLIM_OVER_FULL, SLIM_LEAN))
+
+
+static func _read_lib() -> AnimationLibrary:
+	var scene := _scene(_lib_file())
+	if scene == null:
+		return null
+	var players := scene.find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		scene.free()
+		return null
+	var src := (players[0] as AnimationPlayer).get_animation_library(&"")
+	var kk: AnimationLibrary = (load("res://scripts/rig_visual.gd") as GDScript).call(&"library")
+	var base := ""
+	for n in kk.get_animation_list():
+		var a := kk.get_animation(n)
+		if a.get_track_count() > 0:
+			base = String(a.track_get_path(0)).get_slice(":", 0)
+			break
+	var out := AnimationLibrary.new()
+	for n in src.get_animation_list():
+		var gait_loop := String(n) in LOOPS_MORE
+		if not kk.has_animation(n) and not gait_loop:
+			continue
+		var a := src.get_animation(n).duplicate(true) as Animation
+		for t in a.get_track_count():
+			var path := String(a.track_get_path(t))
+			a.track_set_path(t, NodePath(base + ":" + path.get_slice(":", 1)))
+		a.loop_mode = Animation.LOOP_LINEAR if gait_loop else kk.get_animation(n).loop_mode
+		out.add_animation(n, a)
+	scene.free()
+	var missing := 0
+	for n in kk.get_animation_list():
+		if not out.has_animation(n):
+			missing += 1
+	if missing > 0:  # a clip anims_mj.glb lacks: KayKit's own
+		for n in kk.get_animation_list():
+			if not out.has_animation(n):
+				out.add_animation(n, kk.get_animation(n))
+		print("MJ clips: %d taken from KayKit" % missing)
+	return out
+
+
+## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
+## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
+## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
+static func _get(file: String, done: Callable) -> void:
+	if _bytes.has(file):
+		_later.bind(done).call_deferred()
+		return
+	if not OS.has_feature("web"):
+		var f := FileAccess.open("res://../" + DIR + file, FileAccess.READ)
+		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
+		_later.bind(done).call_deferred()
+		return
+	if _waiting.has(file):
+		(_waiting[file] as Array).append(done)
+		return
+	_waiting[file] = [done]
+	var http := HTTPRequest.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
+	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+		_bytes[file] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
+		http.queue_free()
+		_arrived(file))
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
+	(func() -> void:
+		if http.request(url) != OK:
+			http.queue_free()
+			_bytes[file] = PackedByteArray()
+			_arrived(file)).call_deferred()
+
+
+static func _arrived(file: String) -> void:
+	var cbs: Array = _waiting.get(file, [])
+	_waiting.erase(file)
+	for cb in cbs:
+		_later(cb)
+
+
+## A figure freed meanwhile is skipped.
+static func _later(done: Callable) -> void:
+	if done.is_valid():
+		done.call()
+
+
+## A glTF from the cache as a scene, or null.
+static func _scene(file: String) -> Node3D:
+	var b: PackedByteArray = _bytes.get(file, PackedByteArray())
+	if b.is_empty():
+		return null
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_buffer(b, "", st) != OK:
+		return null
+	return doc.generate_scene(st) as Node3D
+
+
+## The cel material for one of these models' meshes (their texture read through the mjcel shader, ink contour).
+static func _cel(m: MeshInstance3D, hull := true) -> void:
+	if "--mjsharp" not in OS.get_cmdline_user_args():
+		_smooth(m)
+	_cel_mats(m, hull)
+
+
+## `col` as the cel shader should read it (TONE): mid and dark colours pulled down, near-white kept.
+static func _toned(col: Color) -> Color:
+	var v := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
+	var k: float = TONE[-1][1]
+	for i in range(1, TONE.size()):
+		if v < TONE[i][0]:
+			k = lerpf(TONE[i - 1][1], TONE[i][1], inverse_lerp(TONE[i - 1][0], TONE[i][0], v))
+			break
+	return Color(col.r * k, col.g * k, col.b * k, col.a)
+
+
+static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
+	var n := m.mesh.get_surface_count() if m.mesh != null else 0
+	for si in maxi(n, 1):
+		var src := m.get_active_material(si) as BaseMaterial3D
+		var tex: Texture2D = src.albedo_texture if src != null else null
+		if tex == null or (_slim and not _dressed):  # a plain colour (the bare slim body is the clothes' dark under the gear)
+			var img := Image.create(1, 1, false, Image.FORMAT_RGB8)
+			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
+			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
+				col = _toned(col)
+				if "--mjtone" in OS.get_cmdline_user_args():  # debug: each material's colour and the band it lands in
+					var v := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
+					print("MJ tone %s %s -> %.3f %s" % [src.resource_name, src.albedo_color, v, "ink" if v < 0.05 else ("deep" if v < 0.16 else ("ash" if v < 0.5 else "bone"))])
+			img.fill(col)
+			tex = ImageTexture.create_from_image(img)
+		var mat := Mats.fresh_shaded("mjcel", {"tex": tex})
+		if Mats.cel() and hull:
+			mat.next_pass = Looks.hull(0.0)
+		if n <= 1:
+			m.material_override = mat
+		else:
+			m.set_surface_override_material(si, mat)
+
+
+func _ready_bytes() -> void:
+	if not is_instance_valid(_kk):
+		return
+	var scene := _scene(_id + ".glb")
+	if scene == null:
+		push_warning("MJ figure: no model %s; the KayKit figure stays" % _id)
+		return
+	var found := scene.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		scene.free()
+		return
+	_msk = found[0]
+	_hm = _msk.find_bone("hips")
+	_hk = _kk.find_bone("hips")
+	if _hm < 0 or _hk < 0:
+		scene.free()
+		return
+	for i in _msk.get_bone_count():
+		var j := _kk.find_bone(_msk.get_bone_name(i))
+		if j >= 0:
+			_pairs.append(i)
+			_pairs.append(j)
+	for bn in ["upperarm.l", "lowerarm.l", "upperarm.r", "lowerarm.r"]:
+		_arms.append(_msk.find_bone(bn))
+	_mrest = _msk.get_bone_rest(_hm).origin
+	_krest = _kk.get_bone_rest(_hk).origin
+	_ratio = _mrest.y / maxf(_krest.y, 0.001)  # hips movement: KayKit's skeleton units to the model's
+	if _slim:  # anims_slim's hips move in the slim body's own metres
+		_krest = _mrest
+		_ratio = 1.0
+	# The model's skeleton sits where KayKit's does, scaled so the two hips are the same height.
+	var rel := Transform3D.IDENTITY
+	var n: Node = _msk
+	while n != scene and n is Node3D:
+		rel = (n as Node3D).transform * rel
+		n = n.get_parent()
+	add_child(scene)
+	# Scaled so the model stands as tall as the KayKit figure it replaces (KayKit's big head and short legs put its hips
+	# far lower, so the hips alone would make the model too small).
+	var mh := _height(scene, rel.affine_inverse())
+	_fit = (HEIGHT / mh if mh > 0.01 else 1.0 / _ratio) * _scale
+	_give_gaits()
+	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
+	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		_cel(mi, _hull())
+	if _mod:
+		# Hidden, the KayKit figure still whole, until the pieces are on (_worn).
+		_get("mod_wear.json", _wear)
+	else:
+		_take_over()
+		_springs()
+	sync()
+	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
+		_get("weapons.json", _weapon_table)
+	elif WEAPONS.has(_id):
+		# No game weapon in the hand (Jamsheed's gear is built by his dress script): a stand-in where the game puts one.
+		var att := BoneAttachment3D.new()
+		att.name = "MJHand"
+		_msk.add_child(att)
+		att.bone_name = "handslot.r" if _msk.find_bone("handslot.r") >= 0 else "hand.r"
+		var holder := Node3D.new()
+		holder.scale = Vector3.ONE / _fit
+		att.add_child(holder)
+		var stand := MeshInstance3D.new()
+		stand.name = "MJStandIn"
+		var box := BoxMesh.new()
+		box.size = Vector3(0.05, STAND_IN_LEN, 0.05)
+		stand.mesh = box
+		stand.visible = false
+		stand.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0333, 0))
+		holder.add_child(stand)
+		_stand_in = stand
+		_get("weapons.json", _weapon_table)
+	if ("--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir") or ("--mjstage=" + _id) in OS.get_cmdline_user_args():
+		_stage()
+	print("MJ figure on %s: %d bones copied, hip ratio %.2f, fit %.3f" % [_id, _pairs.size() / 2, _ratio, _fit])
+
+
+
+## The height of the meshes under `root` (their rest shape), in the frame `xf` * root's.
+func _height(root: Node, xf: Transform3D) -> float:
+	var lo := INF
+	var hi := -INF
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var t := xf
+		var n: Node = mi
+		var chain := Transform3D.IDENTITY
+		while n != root and n is Node3D:
+			chain = (n as Node3D).transform * chain
+			n = n.get_parent()
+		var box: AABB = (t * chain) * (mi as MeshInstance3D).get_aabb()
+		lo = minf(lo, box.position.y)
+		hi = maxf(hi, box.end.y)
+	return hi - lo if hi > lo else 0.0
+
+
+## KayKit's skeleton relative to this node's parent (the rig root).
+func _kk_rel() -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n: Node = _kk
+	while n != get_parent() and n is Node3D:
+		t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
+
+
+## Hide the KayKit body and gear; move what the hands hold onto the model's hands.
+func _take_over() -> void:
+	var moved: Array = []
+	for c in _kk.get_children():
+		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or (_slim and not _dressed)):
+			var att := c as BoneAttachment3D
+			var holder := Node3D.new()
+			holder.name = "Scale"
+			holder.scale = Vector3.ONE * _gear_k(att) * _scale / _fit
+			for k in att.get_children():
+				moved.append(k)
+				# The art's figures carry no shield: the off hand's shield is left hidden. A foe on the modular body keeps
+				# what its off hand holds (a bandit's shield, a thrall's claw): its gear is what tells it apart.
+				if (not _slim or _dressed) and not (_mod and not _hero) and att.bone_name.ends_with(".l") and k != _rv.get(&"_weapon") and k is GeometryInstance3D:
+					(k as GeometryInstance3D).visible = false
+				att.remove_child(k)
+				holder.add_child(k)
+			var na := BoneAttachment3D.new()
+			na.name = att.name
+			_msk.add_child(na)
+			na.bone_name = att.bone_name
+			na.add_child(holder)
+			if _slim and att.bone_name == "chest":
+				_seat(holder)
+			if "--mjdebug" in OS.get_cmdline_user_args():
+				for k in holder.get_children():
+					print("MJ gear on %s: %s k=%.2f" % [att.bone_name, k.name, holder.scale.x * _fit])
+	var hung: Array = _rv.get(&"_hung")
+	for i in range(hung.size() - 1, -1, -1):
+		if hung[i][0] in moved:
+			hung.remove_at(i)
+	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
+		if not (_slim and moved.has(g)):
+			(g as GeometryInstance3D).visible = false
+
+
+## Slim body: how much a piece of gear hung on `att`'s bone shrinks from KayKit's chibi body to the slim one (KayKit's
+## head and chest are big, its limbs short), from the slim body's sizes in metres (docs/art-to-3d/basebody/REPORT.md):
+## a helm about 1.3 heads tall, a mantle or cloak as wide as the shoulders, a belt as wide as the hips. Hands keep their
+## size (a weapon is a weapon).
+func _gear_k(att: BoneAttachment3D) -> float:
+	if not _slim or att.bone_name in HANDS:
+		return 1.0
+	var box := AABB()
+	var first := true
+	for g in att.find_children("*", "GeometryInstance3D", true, false):
+		var b := (g as GeometryInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	if first:
+		return 1.0
+	var want := 0.0  # metres on the slim body
+	var have := 0.0  # the piece's own size, KayKit skeleton units
+	match String(att.bone_name).trim_suffix(".l").trim_suffix(".r"):
+		"head":
+			want = 0.243 * 1.3
+			have = box.size.y
+		"chest", "spine":
+			want = 0.50
+			have = box.size.x
+		"hips":  # a lantern or a pouch at the hip: about a forearm long
+			want = 0.24
+			have = maxf(box.size.x, maxf(box.size.y, box.size.z))
+		_:
+			return 0.75
+	if have < 0.01:
+		return 1.0
+	return clampf(want * _fit / have, 0.25, 1.5)
+
+
+## Copy KayKit's pose onto the model: every bone's rotation, and the hips' movement scaled to the model.
+func sync() -> void:
+	if _msk == null:
+		return
+	for p in range(0, _pairs.size(), 2):
+		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
+	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
+	if not _arms.has(-1) and _lib_mj == null:
+		_arms_in()
+
+
+## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
+## turned in, in the front plane, by what its angle from straight down exceeds ARM_OUT (up to ARM_MAX), so an arm already
+## by the side is left alone and a raised arm (a swing, a cast) is only trimmed.
+const ARM_OUT := 18.0
+const ARM_MAX := 38.0
+const ARM_MAX_OF := {"char_jamsheed": 40.0}  # a figure whose art holds its hands wider
+func _arms_in() -> void:
+	for side in 2:
+		var ua := _arms[side * 2]
+		var la := _arms[side * 2 + 1]
+		var a := _msk.get_bone_global_pose(ua).origin
+		var d := _msk.get_bone_global_pose(la).origin - a
+		var out := rad_to_deg(atan2(absf(d.x), -d.y))  # 0: hanging straight down; 90: straight out
+		if _dbg % 120 == 0 and side == 0 and "--mjdebug" in OS.get_cmdline_user_args():
+			print("MJ arms %s out=%.1f d=%s" % [_id, out, d])
+		var turn := clampf(out - ARM_OUT, 0.0, float(ARM_MAX_OF.get(_id, ARM_MAX)))
+		if turn <= 0.0 or d.y > 0.0 or "--mjnoarm" in OS.get_cmdline_user_args():
+			continue
+		var sgn := -signf(d.x)  # towards the body
+		var parent := _msk.get_bone_parent(ua)
+		var pb := _msk.get_bone_global_pose(parent).basis.orthonormalized() if parent >= 0 else Basis.IDENTITY
+		var r := Basis(Vector3(0, 0, 1), deg_to_rad(turn) * sgn)
+		var local := Basis(_msk.get_bone_pose_rotation(ua))
+		_msk.set_bone_pose_rotation(ua, (pb.inverse() * r * pb * local).get_rotation_quaternion())
+	_dbg += 1
+
+
+## Debug (`--mjstage`, or `--mjstage=ID` for another figure such as foe_bandit): a camera in front of the hero, for side-by-side pictures (check.js --probe --shots). With
+## `--mjwalk` the figure walks on the spot.
+func _stage() -> void:
+	var cam := Camera3D.new()
+	cam.name = "MJStage"
+	cam.fov = 35.0 if _id == "char_heir" else 45.0
+	_rv.add_child(cam)
+	var d := 7.0 if _id == "char_heir" else 5.0  # a foe in the duel ring: walls and pillars a few metres behind
+	cam.position = Vector3(0, 1.3, -d) if "--mjback" not in OS.get_cmdline_user_args() else Vector3(0, 1.3, d)
+	cam.look_at(_rv.to_global(Vector3(0, 0.9 if _id == "char_heir" else 1.1, 0)))
+	cam.make_current()
+	if "--mjwalk" in OS.get_cmdline_user_args():
+		_rv.call(&"set_walk", 1.0)
+	var t := Timer.new()
+	t.wait_time = 0.2
+	t.autostart = true
+	add_child(t)
+	t.timeout.connect(func() -> void:
+		if is_instance_valid(cam):
+			cam.make_current()
+			if "--mjwalk" in OS.get_cmdline_user_args():
+				_rv.call(&"set_walk", 1.0))
+
+
+func _weapon_name() -> String:
+	if _id == "char_heir":
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--mjweapon="):
+				return a.trim_prefix("--mjweapon=")
+	return WEAPONS[_id]
+
+
+func _weapon_table() -> void:
+	if "--mjdebug" in OS.get_cmdline_user_args():
+		print("MJ weapon table for %s" % _id)
+	var b: PackedByteArray = _bytes.get("weapons.json", PackedByteArray())
+	var t: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
+	if not (t is Dictionary) or not (t as Dictionary).has(_weapon_name()):
+		print("MJ weapon table: %d bytes, no row for %s" % [b.size(), _weapon_name()])
+		return
+	_wrow = t[_weapon_name()]
+	_get("wpn_%s.glb" % _weapon_name(), _weapon_model)
+
+
+var _wrow := {}
+var _stand_in: MeshInstance3D
+## How tall a model stands, in KayKit skeleton units (the hero in its gear), before rig.json's per-figure scales.
+const HEIGHT := 2.2
+const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
+const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
+
+
+## The game's own weapon is hidden and the model takes its place in the hand: its grip on the old weapon's origin, its
+## blade along the old one's (+Y), as long as the old blade.
+func _weapon_model() -> void:
+	var old := _rv.get(&"_weapon") as MeshInstance3D
+	if old == null:
+		old = _stand_in
+	var scene := _scene("wpn_%s.glb" % _weapon_name())
+	if scene == null or not is_instance_valid(old):
+		print("MJ weapon %s: model %s, hand %s" % [_weapon_name(), scene != null, is_instance_valid(old)])
+		return
+	var g := Vector3(_wrow.grip[0], _wrow.grip[1], _wrow.grip[2])
+	var ax := Vector3(_wrow.axis[0], _wrow.axis[1], _wrow.axis[2]).normalized()
+	var k := WEAPON_SIZE * old.mesh.get_aabb().end.y / maxf(float(_wrow.tip) + float(_wrow.butt), 0.01)
+	var rot := Basis(Quaternion(ax, Vector3.UP))
+	var holder := Node3D.new()
+	holder.name = "MJWeapon"
+	holder.transform = old.transform * Transform3D(rot.scaled(Vector3.ONE * k), rot * (-g) * k)
+	old.get_parent().add_child(holder)
+	holder.add_child(scene)
+	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		_cel(mi)
+	old.visible = false
+	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
+
+
+## The ink outline pushes a copy of the mesh out along its normals; the generated meshes split their normals at every seam
+## and shard, so the copy tears into spikes. Here every vertex at one place gets the average normal of that place (and the
+## cel light reads the same calmer normals). `--mjsharp` keeps the model's own normals, for comparison.
+static func _smooth(m: MeshInstance3D) -> void:
+	var src := m.mesh as ArrayMesh
+	if src == null:
+		return
+	var out := ArrayMesh.new()
+	for bi in src.get_blend_shape_count():  # the build sliders stay (their own normals are left as made)
+		out.add_blend_shape(src.get_blend_shape_name(bi))
+	out.blend_shape_mode = src.blend_shape_mode
+	for si in src.get_surface_count():
+		var arr := src.surface_get_arrays(si)
+		var bs := src.surface_get_blend_shape_arrays(si)
+		for b in bs:
+			(b as Array)[Mesh.ARRAY_TANGENT] = null
+		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		if nor.size() != pos.size():
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs)
+			continue
+		var sum := {}
+		for i in pos.size():
+			var k := pos[i].snapped(Vector3.ONE * 0.0005)
+			sum[k] = sum.get(k, Vector3.ZERO) + nor[i]
+		for i in pos.size():
+			var n: Vector3 = sum[pos[i].snapped(Vector3.ONE * 0.0005)]
+			nor[i] = n.normalized() if n.length_squared() > 1e-12 else nor[i]
+		arr[Mesh.ARRAY_NORMAL] = nor
+		arr[Mesh.ARRAY_TANGENT] = null
+		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs)
+		out.surface_set_material(si, src.surface_get_material(si))
+	m.mesh = out
+
+
+## Cloth chains (bones cloth_<panel>_1..4 under the hips, laid in by the rigging step) swing on Godot's spring bones, kept
+## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
+const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf"]
+func _springs() -> void:
+	if _light or "--mjnospring" in OS.get_cmdline_user_args():
+		return
+	var sim := SpringBoneSimulator3D.new()
+	var n := 0
+	for p in CLOTH_PANELS:
+		var root := "cloth_%s_1" % p
+		if _msk.find_bone(root) < 0:
+			continue
+		var last := 1
+		while _msk.find_bone("cloth_%s_%d" % [p, last + 1]) >= 0:
+			last += 1
+		sim.setting_count = n + 1
+		sim.set_root_bone_name(n, root)
+		sim.set_end_bone_name(n, "cloth_%s_%d" % [p, last])
+		sim.set_extend_end_bone(n, true)
+		sim.set_end_bone_length(n, 0.08)
+		sim.set_stiffness(n, 1.2)
+		sim.set_drag(n, 0.5)
+		sim.set_gravity(n, 1.5)
+		sim.set_radius(n, 0.03)
+		n += 1
+	if n == 0:
+		sim.free()
+		return
+	for leg in ["upperleg.l", "upperleg.r", "lowerleg.l", "lowerleg.r"]:
+		var b := _msk.find_bone(leg)
+		if b < 0:
+			continue
+		var len := 0.4
+		for c in _msk.get_bone_children(b):
+			len = _msk.get_bone_rest(c).origin.length()
+			break
+		var cap := SpringBoneCollisionCapsule3D.new()
+		cap.bone_name = leg
+		cap.radius = len * 0.22
+		cap.height = len + cap.radius * 2.0
+		cap.position_offset = Vector3(0, len * 0.5, 0)
+		sim.add_child(cap)
+	_msk.add_child(sim)
+	if _dbg > 0 or "--mjdebug" in OS.get_cmdline_user_args():
+		print("MJ springs on %s: %d cloth chains" % [_id, n])
+
+
+## Slim body: KayKit's chest bone is long (its chest and neck are big), so a mantle or cloak hung there sits up around
+## the helm on the slim body. Each is moved down its bone until its top is at the neck (the head bone's root).
+func _seat(holder: Node3D) -> void:
+	var hb := _msk.find_bone("head")
+	if hb < 0:
+		return
+	var neck := _msk.get_bone_rest(hb).origin.y  # model units, along the chest bone
+	var top := -INF
+	for k in holder.get_children():
+		if k is GeometryInstance3D:
+			var b := (k as Node3D).transform * (k as GeometryInstance3D).get_aabb()
+			top = maxf(top, b.end.y)
+	if top == -INF:
+		return
+	holder.position.y = neck + 0.02 - top * holder.scale.y
+
+
+
+
+## Modular figure: the outfit's pieces, each from its own file, put on the body's skeleton; the body's skin under them is
+## dropped; the build sliders are set on the body and on every piece; then the cloth chains get their springs.
+var _mod_left := 0
+var _mod_hide := {}
+var _mod_meshes: Array = []
+func _hull() -> bool:
+	return _hero or not _light
+
+
+func _wear() -> void:
+	if not is_instance_valid(_msk):
+		return
+	var pieces := _hide_slots(_outfit_pieces())
+	_mod_left = pieces.size()
+	for pc in pieces:
+		for r in (_man_pieces.get(pc, {}) as Dictionary).get("hides_regions", []):
+			_mod_hide["hide_" + str(r)] = true
+		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
+	if pieces.is_empty():
+		_worn()
+
+
+## A worn piece's `hides_slots` (manifest) takes the pieces of those slots off the list: hair under a hood or a helm, the
+## face under a hood that has its own.
+func _hide_slots(pieces: Array) -> Array:
+	var gone := {}
+	for pc in pieces:
+		var row: Dictionary = _man_pieces.get(pc, {})
+		for sl in _as_list(row.get("hides_slots", [])):
+			if str(sl) != str(row.get("slot", "")):
+				gone[str(sl)] = true
+	var out: Array = []
+	for pc in pieces:
+		if gone.has(str((_man_pieces.get(pc, {}) as Dictionary).get("slot", ""))):
+			if "--mjdebug" in OS.get_cmdline_user_args():
+				print("MJ modular %s: %s hidden by a worn piece" % [_id, pc])
+			continue
+		out.append(pc)
+	return out
+
+
+## The pieces to wear. models/mod_wear.json (outside the pack, like the manifest) gives a default piece list for each
+## body slot, then what the equipped items change, slot by slot: `kinds` rows first (an item slot whose id holds one of
+## `id_has`, or whose look has one of the `look` values, as Items.hero_look gives `helm: great`), then `items` rows by
+## exact id. `?outfit=NAME`, or no table, wears OUTFITS instead.
+var _wear_src := ""
+func _outfit_pieces() -> Array:
+	_wear_src = "outfit " + _outfit
+	if _outfit_forced or not _hero:
+		var name_ := _outfit_name()
+		_wear_src = "outfit " + name_
+		if _man_outfits.get(name_) is Dictionary:
+			return _as_list(_man_outfits[name_].get("pieces", []))
+		return OUTFITS.get(name_, OUTFITS.heir)
+	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	if not (t is Dictionary) or not ((t as Dictionary).get("default") is Dictionary):
+		return OUTFITS[_outfit]
+	var by_slot := {}
+	for sl in t.default:
+		by_slot[sl] = _as_list(t.default[sl])
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var over: Dictionary = _rv.get(&"_over") if _rv.get(&"_over") is Dictionary else {}
+	var why: PackedStringArray = []
+	for row_ in t.get("kinds", []):
+		if not (row_ is Dictionary):
+			continue
+		var row := row_ as Dictionary
+		var id := str(eq.get(str(row.get("slot", "")), ""))
+		var hit := false
+		for part in _as_list(row.get("id_has", [])):
+			hit = hit or (id != "" and id.contains(str(part)))
+		var looks: Variant = row.get("look", {})
+		if looks is Dictionary:
+			for k in looks:
+				hit = hit or (over.has(k) and str(over[k]) in _as_list(looks[k]))
+		if hit and row.get("wear") is Dictionary:
+			for sl in row.wear:
+				by_slot[sl] = _as_list(row.wear[sl])
+			why.append("%s kind" % row.get("slot", "?"))
+	var items: Variant = t.get("items", {})
+	if items is Dictionary:
+		for item_slot in eq:
+			var w: Variant = (items as Dictionary).get(str(eq[item_slot]))
+			if w is Dictionary:
+				for sl in w:
+					by_slot[sl] = _as_list(w[sl])
+				why.append(str(eq[item_slot]))
+	var out: Array = []
+	for sl in by_slot:
+		for pc in by_slot[sl]:
+			if not out.has(pc):
+				out.append(pc)
+	_wear_src = "wear table (%s)" % (", ".join(why) if not why.is_empty() else "defaults")
+	return out
+
+
+static func _as_list(v: Variant) -> Array:
+	if v is Array:
+		return v
+	return [] if v == null or str(v) == "" else [v]
+
+
+## The build sliders for this figure: `?build=` as given (testing); else, for the player's own hero, from the skill
+## levels (Run.skill, or `--mjlevels=`), each as 0..1 of the way from level 1 to the top level:
+##   thick_arms = blade, heavy = guard, broad = (blade + guard) / 2, lean = 0.6 archery + 0.4 agility, bulk = vitality,
+##   narrow_waist = agility; each held to 0..1, then times BUILD_GAIN.
+## Any other figure on this body (another player in the land) has no levels here and stays at rest.
+func _stat_build() -> Dictionary:
+	if not _build.is_empty():
+		return _build
+	var out := {}
+	if not _is_me():
+		# A foe, or a forced outfit on someone else: the outfit's own build.
+		var o: Variant = _man_outfits.get(str(_rv.get(&"_rig_kind")))
+		return o.get("default_build", {}) if o is Dictionary else out
+	var top := maxi(Craft.MAX_LEVEL, 2)
+	var lv := {}
+	for sk in ["blade", "guard", "archery", "vitality", "agility"]:
+		var level: int = int(_fake_levels[sk]) if _fake_levels.has(sk) else Run.skill(sk)
+		lv[sk] = clampf(float(level - 1) / float(top - 1), 0.0, 1.0)
+	var raw := {
+		"thick_arms": lv.blade,
+		"heavy": lv.guard,
+		"broad": 0.5 * lv.blade + 0.5 * lv.guard,
+		"lean": 0.6 * lv.archery + 0.4 * lv.agility,
+		"bulk": lv.vitality,
+		"narrow_waist": lv.agility,
+	}
+	for k in SHAPES:
+		out[k] = snappedf(clampf(float(raw[k]), 0.0, 1.0) * BUILD_GAIN, 0.001)
+	return out
+
+
+## Whether this figure is the player's own hero: the hero body wearing exactly what the save has equipped (the rig is
+## not told whose figure it draws; another player in the very same gear would pass too).
+func _is_me() -> bool:
+	var eq: Variant = _rv.get(&"_eq")
+	return str(_rv.get(&"_rig_kind")) == "hero" and eq is Dictionary and not (eq as Dictionary).is_empty() and eq == Run.data.equipped
+
+
+func _piece(file: String) -> void:
+	if not is_instance_valid(_msk):
+		return
+	var scene := _scene(file)
+	if scene == null:
+		push_warning("MJ figure: no piece %s" % file)
+	else:
+		var from: Skeleton3D = null
+		for sk in scene.find_children("*", "Skeleton3D", true, false):
+			from = sk
+		for mi_ in scene.find_children("*", "MeshInstance3D", true, false):
+			var mi := mi_ as MeshInstance3D
+			if from == null or mi.skin == null:
+				continue
+			# The piece's own bones by name: any the body lacks (its cloth chains) are added, parent first.
+			var added: PackedInt32Array = []
+			for b in from.get_bone_count():
+				if _msk.find_bone(from.get_bone_name(b)) < 0:
+					_msk.add_bone(from.get_bone_name(b))
+					added.append(b)
+			for b in added:
+				var nb := _msk.find_bone(from.get_bone_name(b))
+				var par := from.get_bone_parent(b)
+				_msk.set_bone_parent(nb, _msk.find_bone(from.get_bone_name(par)) if par >= 0 else -1)
+				_msk.set_bone_rest(nb, from.get_bone_rest(b))
+				_msk.reset_bone_pose(nb)
+				if "--mjdebug" in OS.get_cmdline_user_args():
+					print("MJ bone + %s under %s" % [from.get_bone_name(b), from.get_bone_name(par) if par >= 0 else "-"])
+			var skin := Skin.new()
+			for i in mi.skin.get_bind_count():
+				var bn2 := mi.skin.get_bind_name(i)
+				if bn2 == &"":
+					bn2 = from.get_bone_name(mi.skin.get_bind_bone(i))
+				skin.add_named_bind(bn2, mi.skin.get_bind_pose(i))
+			mi.get_parent().remove_child(mi)
+			mi.owner = null
+			_msk.add_child(mi)
+			mi.transform = Transform3D.IDENTITY
+			mi.skin = skin
+			mi.skeleton = mi.get_path_to(_msk)
+			_cel(mi, _hull())
+			_mod_meshes.append(mi)
+		scene.free()
+	_mod_left -= 1
+	if _mod_left <= 0:
+		_worn()
+
+
+func _worn() -> void:
+	for mi_ in _msk.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_ as MeshInstance3D
+		if mi in _mod_meshes or not (mi.mesh is ArrayMesh):
+			continue
+		# The body: its surfaces are named for the regions (hide_<region>); those under a piece are left out.
+		var src := mi.mesh as ArrayMesh
+		var m0 := src.surface_get_material(0) if src.get_surface_count() > 0 else null
+		if m0 == null or not m0.resource_name.begins_with("hide_"):
+			continue  # what the hands hold
+		var out := ArrayMesh.new()
+		for bi in src.get_blend_shape_count():
+			out.add_blend_shape(src.get_blend_shape_name(bi))
+		out.blend_shape_mode = src.blend_shape_mode
+		var kept := 0
+		for si in src.get_surface_count():
+			var mat := src.surface_get_material(si)
+			if mat != null and _mod_hide.has(mat.resource_name):
+				continue
+			out.add_surface_from_arrays(src.surface_get_primitive_type(si), src.surface_get_arrays(si), src.surface_get_blend_shape_arrays(si))
+			out.surface_set_material(kept, mat)
+			kept += 1
+		mi.visible = kept > 0
+		if kept > 0:
+			mi.material_override = null
+			for si in src.get_surface_count():
+				mi.set_surface_override_material(si, null)
+			mi.mesh = out
+			_cel_mats(mi, _hull())
+		_mod_meshes.append(mi)
+	if "--mjnomerge" not in OS.get_cmdline_user_args():
+		_merge()
+	var build := _stat_build()
+	for mi_ in _mod_meshes:
+		var mi := mi_ as MeshInstance3D
+		for k in build:
+			var bi := mi.find_blend_shape_by_name(k)
+			if bi >= 0:
+				mi.set_blend_shape_value(bi, build[k])
+	_springs()
+	# Only now, dressed, does this figure take the KayKit one's place, its hands' gear and its clips.
+	_take_over()
+	_taken = true
+	visible = true
+	_apply_lib()
+	sync()
+	if "--mjdebug" in OS.get_cmdline_user_args():
+		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
+	print("MJ modular %s: %s, %d meshes, build %s" % [_id, _wear_src, _mod_meshes.size(), build])
+
+
+## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with
+## a surface for each material (by name and colour; the body's hide_<region> skin surfaces count as one), on one Skin, so
+## the figure draws a surface (and its ink hull) per material, not per piece and material. The build sliders are kept:
+## each shape's arrays are joined in the same order. A mesh whose shapes differ from the first one's, or that is not
+## plain skinned triangles, is left as it was. `--mjnomerge`: no joining, to compare.
+func _merge() -> void:
+	var dbg := "--mjdebug" in OS.get_cmdline_user_args()
+	var wide := 4  # bone weights a vertex: 8 if any mesh has 8
+	var before := 0
+	for mi_ in _mod_meshes:
+		var mi := mi_ as MeshInstance3D
+		if not mi.visible or mi.mesh == null:
+			continue
+		before += mi.mesh.get_surface_count()
+		for si in mi.mesh.get_surface_count():
+			if (mi.mesh as ArrayMesh).surface_get_format(si) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS:
+				wide = 8
+	var shapes: PackedStringArray = []
+	var mode := -1
+	var groups := {}  # key -> the joined arrays of one surface
+	var binds: Array = []  # [bone name, bind pose]
+	var bind_at := {}  # bone name -> indices into binds
+	var taken: Array = []
+	for mi_ in _mod_meshes:
+		var mi := mi_ as MeshInstance3D
+		var src := mi.mesh as ArrayMesh
+		if not mi.visible or src == null or src.get_surface_count() == 0:
+			continue
+		var names: PackedStringArray = []
+		for bi in src.get_blend_shape_count():
+			names.append(src.get_blend_shape_name(bi))
+		if mode < 0:
+			shapes = names
+			mode = src.blend_shape_mode
+		var parts := _merge_parts(mi, src) if names == shapes and src.blend_shape_mode == mode and mi.skin != null else []
+		if parts.is_empty():
+			if dbg:
+				print("MJ merge: %s left out (shapes %s)" % [mi.name, names])
+			continue
+		# This mesh's binds in the joined Skin: a bone met before with the same bind pose is the same bind.
+		var remap: PackedInt32Array = []
+		for i in mi.skin.get_bind_count():
+			var bn := mi.skin.get_bind_name(i)
+			if bn == &"":
+				bn = _msk.get_bone_name(mi.skin.get_bind_bone(i))
+			var pose := mi.skin.get_bind_pose(i)
+			var at := -1
+			for c in bind_at.get(bn, []):
+				if (binds[c][1] as Transform3D).is_equal_approx(pose):
+					at = c
+			if at < 0:
+				at = binds.size()
+				binds.append([bn, pose])
+				bind_at[bn] = (bind_at.get(bn, []) as Array) + [at]
+			remap.append(at)
+		for part in parts:
+			var key: String = part[0]
+			var arr: Array = part[2]
+			var bs: Array = part[3]
+			if not groups.has(key):
+				var blank: Array = []
+				for s in shapes.size():
+					blank.append([PackedVector3Array(), PackedVector3Array()])
+				groups[key] = {"mat": part[1], "src": part[4], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
+					"has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
+			var g: Dictionary = groups[key]
+			var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var n := pos.size()
+			var base: int = (g.pos as PackedVector3Array).size()
+			var gp: PackedVector3Array = g.pos
+			gp.append_array(pos)
+			g.pos = gp
+			var gn: PackedVector3Array = g.nor
+			gn.append_array(nor)
+			g.nor = gn
+			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			if uv.size() == n:
+				g.has_uv = true
+			else:
+				uv = PackedVector2Array()
+				uv.resize(n)
+			var gu: PackedVector2Array = g.uv
+			gu.append_array(uv)
+			g.uv = gu
+			var bones: PackedInt32Array = PackedInt32Array(arr[Mesh.ARRAY_BONES])
+			var weights: PackedFloat32Array = PackedFloat32Array(arr[Mesh.ARRAY_WEIGHTS])
+			var per := bones.size() / n
+			var ob := PackedInt32Array()
+			var ow := PackedFloat32Array()
+			ob.resize(n * wide)
+			ow.resize(n * wide)
+			for v in n:
+				for j in per:
+					var wt := weights[v * per + j]
+					ob[v * wide + j] = remap[bones[v * per + j]] if wt > 0.0 else 0
+					ow[v * wide + j] = wt
+			var gb: PackedInt32Array = g.bones
+			gb.append_array(ob)
+			g.bones = gb
+			var gw: PackedFloat32Array = g.w
+			gw.append_array(ow)
+			g.w = gw
+			var gi: PackedInt32Array = g.idx
+			if arr[Mesh.ARRAY_INDEX] != null:
+				for ix in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
+					gi.append(ix + base)
+			else:
+				for ix in n:
+					gi.append(ix + base)
+			g.idx = gi
+			for s in shapes.size():
+				var sp: PackedVector3Array = g.bs[s][0]
+				sp.append_array(bs[s][Mesh.ARRAY_VERTEX])
+				g.bs[s][0] = sp
+				var sn: PackedVector3Array = g.bs[s][1]
+				sn.append_array(bs[s][Mesh.ARRAY_NORMAL])
+				g.bs[s][1] = sn
+		taken.append(mi)
+	if taken.size() < 2:
+		if dbg:
+			print("MJ merge: nothing to join (%d meshes fit)" % taken.size())
+		return
+	var out := ArrayMesh.new()
+	for sn in shapes:
+		out.add_blend_shape(sn)
+	out.blend_shape_mode = mode as Mesh.BlendShapeMode
+	var joined := MeshInstance3D.new()
+	joined.name = "MJMerged"
+	var mats: Array = []
+	for key in groups:
+		var g: Dictionary = groups[key]
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = g.pos
+		arr[Mesh.ARRAY_NORMAL] = g.nor
+		if g.has_uv:
+			arr[Mesh.ARRAY_TEX_UV] = g.uv
+		arr[Mesh.ARRAY_BONES] = g.bones
+		arr[Mesh.ARRAY_WEIGHTS] = g.w
+		arr[Mesh.ARRAY_INDEX] = g.idx
+		var bs: Array = []
+		for s in shapes.size():
+			var one: Array = []
+			one.resize(Mesh.ARRAY_MAX)
+			one[Mesh.ARRAY_VERTEX] = g.bs[s][0]
+			one[Mesh.ARRAY_NORMAL] = g.bs[s][1]
+			bs.append(one)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
+		out.surface_set_material(mats.size(), g.src)
+		mats.append(g.mat)
+	var skin := Skin.new()
+	for b in binds:
+		skin.add_named_bind(b[0], b[1])
+	joined.mesh = out
+	for si in mats.size():
+		joined.set_surface_override_material(si, mats[si])
+	_msk.add_child(joined)
+	joined.skin = skin
+	joined.skeleton = joined.get_path_to(_msk)
+	var left := 0
+	for mi in taken:
+		_mod_meshes.erase(mi)
+		(mi as Node).get_parent().remove_child(mi)
+		(mi as Node).free()
+	for mi_ in _mod_meshes:
+		if (mi_ as MeshInstance3D).visible and (mi_ as MeshInstance3D).mesh != null:
+			left += (mi_ as MeshInstance3D).mesh.get_surface_count()
+	_mod_meshes.append(joined)
+	if dbg:
+		print("MJ merge %s: %d meshes joined, surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
+			_id, taken.size(), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
+
+
+## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, its own material];
+## empty when the mesh cannot be joined (not triangles, no bones, or a shape without its own points and normals).
+func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
+	var parts: Array = []
+	for si in src.get_surface_count():
+		if src.surface_get_primitive_type(si) != Mesh.PRIMITIVE_TRIANGLES:
+			return []
+		var arr := src.surface_get_arrays(si)
+		var bs := src.surface_get_blend_shape_arrays(si)
+		var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		if n == 0 or arr[Mesh.ARRAY_BONES] == null or arr[Mesh.ARRAY_WEIGHTS] == null or arr[Mesh.ARRAY_NORMAL] == null:
+			return []
+		if (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != n or bs.size() != src.get_blend_shape_count():
+			return []
+		for b in bs:
+			if (b as Array)[Mesh.ARRAY_VERTEX] == null or ((b as Array)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() != n:
+				return []
+			if (b as Array)[Mesh.ARRAY_NORMAL] == null or ((b as Array)[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != n:
+				return []
+		var own := src.surface_get_material(si) as BaseMaterial3D
+		var key := "?%d" % mi.get_instance_id()
+		if own != null:
+			var nm := "hide" if own.resource_name.begins_with("hide_") else own.resource_name
+			key = "%s|%s|%d" % [nm, own.albedo_color.to_html(), own.albedo_texture.get_instance_id() if own.albedo_texture != null else 0]
+		parts.append([key, mi.get_active_material(si), arr, bs, own])
+	return parts
