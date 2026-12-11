@@ -52,7 +52,7 @@ a maximized window. The flags the page reads from its URL (`?look=`, `?figures=`
 
 Checked 11 Dec on the Linux build under Xvfb (Mesa llvmpipe, the Compatibility renderer): the title, a duel
 (`--autoplay=x --wild=thrall`: won) and gathering (`--autoplay=gather`) run with no script errors.
-Not yet run on real Windows: the owner's laptop is the first test.
+11 Dec: the owner ran the Windows zip on their laptop: it runs, and "looks so much better" than the web build.
 
 ## Toward Steam (after the fee is paid, owner's yes)
 
