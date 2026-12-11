@@ -130,7 +130,8 @@ static func quality_choice() -> String:
 ## 10 Dec (two tiers): on the web a device that reports 4 GB of memory or less counts too, as index.html does (TIER).
 static func _handheld() -> bool:
 	if OS.has_feature("web"):
-		var v: Variant = JavaScriptBridge.eval("((navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)) ? 1 : 0", true)
+		# The page's own test (index.html PHONE, made before the engine started) when there is one, so both always agree.
+		var v: Variant = JavaScriptBridge.eval("(window.__ag && typeof window.__ag.phone === 'boolean') ? (window.__ag.phone ? 1 : 0) : (((navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)) ? 1 : 0)", true)
 		return (v is int or v is float) and int(v) == 1
 	return DisplayServer.is_touchscreen_available()
 
