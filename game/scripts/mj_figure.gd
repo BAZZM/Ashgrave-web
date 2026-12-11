@@ -340,6 +340,7 @@ static func _get(file: String, done: Callable) -> void:
 		return
 	_waiting[file] = [done]
 	var http := HTTPRequest.new()
+	http.accept_gzip = false  # a host that gzips (GitHub Pages): the browser has already unpacked the body, and unpacking it again fails
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
 	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 		_bytes[file] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
