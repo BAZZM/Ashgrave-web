@@ -66,7 +66,7 @@ bare skin (`skin_ash`, fingers and upper arms) stays pale as in the art, and the
 - QC: `qc_v6/v6_jamsheed_sheet.jpg`.
 
 ### Batch 6 totals
-Five new face pieces (432 tris, about 0.2 MB) and 11 rebuilt pieces; every other file is byte-identical.
+Five new face pieces (432 tris, 129 KB) and 11 rebuilt pieces; every other file is byte-identical.
 Not tested in Godot from here.
 
 ---
