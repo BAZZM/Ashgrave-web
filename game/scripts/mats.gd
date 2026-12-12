@@ -44,6 +44,8 @@ static func code(name: String) -> String:
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
 		"celhull": return CELHULL
+		"inkscreen": return INKSCREEN
+		"celground": return CELGROUND
 		"mjcel": return MJCEL.replace("//RAMP", CEL_RAMP)
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
@@ -1019,6 +1021,77 @@ void fragment() {
 	}
 	ALBEDO = mix(col, flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
+}
+"""
+
+## The desktop build's High (quality.gd DESK_FULL, docs/DESKTOP.md) in the cel look: the ink line over the whole picture.
+## One quad over the screen (Look._ink_pass), drawn first among the see-through things, reads the depth of what is behind
+## it and inks every pixel where the depth breaks: a ridge against the sky, a shore, a hut against the hill, a wall's corner.
+## It works on 1/z, which runs straight across any flat surface on screen, so the ground at a grazing angle draws no line.
+## `edge`: the break that makes a line, as a share of the distance; `px`: half the line's width in pixels of a 720-line
+## screen; the line thins out between `fade0` and `fade1` metres, where the fog has the land.
+const INKSCREEN := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
+uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
+uniform vec3 ink : source_color = vec3(0.0549, 0.0471, 0.0431);
+uniform float edge = 0.045;
+uniform float px = 1.0;
+uniform float fade0 = 60.0;
+uniform float fade1 = 200.0;
+void vertex() {
+	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+}
+float inv_z(vec2 uv, mat4 ipm) {
+	float d = texture(depth_tex, uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec4 v = ipm * vec4(vec3(uv, d) * 2.0 - 1.0, 1.0);
+#else
+	vec4 v = ipm * vec4(uv * 2.0 - 1.0, d, 1.0);
+#endif
+	return -v.w / v.z;
+}
+void fragment() {
+	vec2 o = px * max(1.0, VIEWPORT_SIZE.y / 720.0) / VIEWPORT_SIZE;
+	float c = inv_z(SCREEN_UV, INV_PROJECTION_MATRIX);
+	float l = inv_z(SCREEN_UV - vec2(o.x, 0.0), INV_PROJECTION_MATRIX);
+	float r = inv_z(SCREEN_UV + vec2(o.x, 0.0), INV_PROJECTION_MATRIX);
+	float u = inv_z(SCREEN_UV - vec2(0.0, o.y), INV_PROJECTION_MATRIX);
+	float d = inv_z(SCREEN_UV + vec2(0.0, o.y), INV_PROJECTION_MATRIX);
+	float near = max(max(max(l, r), max(u, d)), c);
+	float e = max(abs(l + r - 2.0 * c), abs(u + d - 2.0 * c)) / near;
+	float a = smoothstep(edge, edge * 1.5, e) * (1.0 - smoothstep(fade0, fade1, 1.0 / near));
+	if (a < 0.004) {
+		discard;
+	}
+	ALBEDO = ink;
+	ALPHA = a;
+}
+"""
+
+## The ground on High in the cel look: the land's vertex colours (palette colours, written as seen) snapped to flat
+## bands a `step_l` of brightness apart, so the roads, shores and the ash's mottling are shapes with an edge and not
+## gradients; the toon light of every other surface of the look (`_cel_std`). The colours run straight across each
+## triangle, which would give every band a straight edge: `wob` (a share of a step) bends the edges by where the
+## pixel is on the land. The colour goes out as it came in, as the ground's StandardMaterial3D draws it.
+const CELGROUND := """
+shader_type spatial;
+render_mode diffuse_toon, specular_disabled;
+uniform float step_l = 0.06;
+uniform float wob = 0.45;
+varying vec3 wp;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec3 c = COLOR.rgb;
+	float l = max(dot(c, vec3(0.299, 0.587, 0.114)), 0.001);
+	float n = sin(wp.x * 0.83 + sin(wp.z * 0.47) * 1.7) * sin(wp.z * 0.71 + sin(wp.x * 0.39) * 1.9);
+	float q = l / step_l + n * wob;
+	float w = clamp(fwidth(q), 0.0001, 0.5);
+	float s = (floor(q) + smoothstep(0.5 - w, 0.5 + w, fract(q))) * step_l;
+	ALBEDO = c * (s / l);
+	ROUGHNESS = 0.0;
 }
 """
 
