@@ -14,7 +14,10 @@ The desktop pack differs from the web's (docs/DESKTOP.md):
 - it holds everything: the web's core pack and its desktop add-on together, and the files the page streams from the
   site (the music and ambience beds under audio/, the painted skies and cutscene pictures under art/);
 - project.godot is changed in the pack only: the Compatibility renderer (what the web build draws with, so the game
-  looks the same; OpenGL 3.3, with Direct3D 11 through ANGLE where a Windows driver lacks it) and a maximized window.
+  looks the same; OpenGL 3.3, with Direct3D 11 through ANGLE where a Windows driver lacks it), a maximized window and
+  the Desk autoload (F11 for full screen).
+The desktop build's higher quality (High) is not set here: game/scripts/quality.gd DESK_FULL, read whenever the game is
+not running in a browser.
 The web build (index.html, game_<hash>.wasm) is not touched. dist/ is not committed.
 """
 import io
@@ -42,11 +45,13 @@ TEMPLATES = {
     "linux": ("templates/linux_release.x86_64", NAME + ".x86_64"),
 }
 # Files the page streams from the site root, which the desktop pack holds at the same res:// path.
-STREAMED = [("audio/music", "*.ogg"), ("audio/amb", "*.ogg"), ("art", "*.webp")]
+STREAMED = [("audio/music", "*.ogg"), ("audio/amb", "*.ogg"), ("art", "*.webp"), ("models", "*")]
 # project.godot lines set in the desktop pack only: (section, key, value).
 DESKTOP_SETTINGS = [
     ("rendering", "renderer/rendering_method", '"gl_compatibility"'),
     ("display", "window/size/mode", "2"),
+    # F11 / Alt+Enter for full screen (game/scripts/desk.gd), in the desktop pack only.
+    ("autoload", "Desk", '"*res://scripts/desk.gd"'),
 ]
 NOTICES = ["LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md"]
 
