@@ -386,12 +386,18 @@ static func _arrived(file: String) -> void:
 ## until JOB_MS is spent, so a town of figures dressing, or a foe dressing in a duel, never holds a frame for long.
 ## A figure freed meanwhile is skipped.
 const JOB_MS := 5
+const JOB_MS_FIRST := 12
 static var _jobs: Array[Callable] = []
 static var _jobs_first: Array[Callable] = []
 static var _pumping := false
 static func _later(done: Callable) -> void:
 	var who := done.get_object()
-	if who != null and who.get(&"_mine") == true:  # the player's own hero dresses before the crowd
+	var first: bool = who != null and who.get(&"_mine") == true  # the player's own hero dresses before the crowd
+	var up: Node = who as Node
+	while not first and up != null:  # and so do the fighters of a duel: the foe in front of the player, not the town behind
+		first = Run.is_duel(up)
+		up = up.get_parent()
+	if first:
 		_jobs_first.append(done)
 	else:
 		_jobs.append(done)
@@ -408,13 +414,14 @@ static func busy() -> bool:
 static func _pump() -> void:
 	var t0 := Time.get_ticks_msec()
 	while not (_jobs_first.is_empty() and _jobs.is_empty()):
+		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
 		var job: Callable = _jobs_first.pop_front() if not _jobs_first.is_empty() else _jobs.pop_front()
 		if job.is_valid():
 			var t1 := Time.get_ticks_msec()
 			job.call()
 			if Time.get_ticks_msec() - t1 > 25 and "--mjdebug" in OS.get_cmdline_user_args():
 				print("MJ slow job %s %d ms" % [job.get_method(), Time.get_ticks_msec() - t1])
-		if Time.get_ticks_msec() - t0 >= JOB_MS:
+		if Time.get_ticks_msec() - t0 >= ms:
 			break
 
 
