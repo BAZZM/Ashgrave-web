@@ -347,7 +347,7 @@ func _rebuild() -> void:
 	for sid: String in sim.sacks:
 		var at2 := _ground(Vector2i(sim.sacks[sid].x, sim.sacks[sid].z))
 		all.append(Geo.box("plank", at2 + Vector3(0, 0.3, 0), Vector3(0.8, 0.6, 0.6), 0.6))
-		ow._remote["s:" + sid] = {"id": "s:" + sid, "type": "node", "pos": at2, "label": "Sack", "height": 1.4, "node": null}
+		ow._remote["s:" + sid] = {"id": "s:" + sid, "type": "node", "pos": at2, "label": "Grave sack" if sim.sacks[sid].has("g") else "Sack", "height": 1.4, "node": null}
 	Geo.batch(_root, all)
 	ow._collect_ents()
 

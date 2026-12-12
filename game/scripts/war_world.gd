@@ -115,6 +115,11 @@ static func blocked(x: int, z: int) -> bool:
 	return not Land.in_bounds(fx, fz) or Land.is_water(fx, fz) or Land.wall_hit(fx, fz)
 
 
+## For war_sim.gd's `zone_at`: the land's region at a spot, a key of Rules.ZONES.
+static func region(x: int, z: int) -> String:
+	return Land.biome(x * 0.01, z * 0.01)
+
+
 ## For war_sim.gd's `buildable`: the ground rules home building has.
 static func buildable(x: int, z: int) -> bool:
 	return Geo.ground_why(Vector2(x * 0.01, z * 0.01)) == ""

@@ -12,7 +12,8 @@ extends RefCounted
 ## longsword; with --autoplay=war a bot plays the hero through the hero's own commands and the report comes after
 ## 2400 ticks). On the web `?war=fight` on the page URL is `--war-fight`. `--war-raid` (the bots are a clan that makes a
 ## light cannon and raids a fort that stands ready, war_raid_bot.gd; the report comes when its store is looted) and
-## `--war-assemble=N` (a cannon takes N ticks in the workshop).
+## `--war-assemble=N` (a cannon takes N ticks in the workshop). `--war-death` (`?war=death`): a griefer, three gatherers
+## and a bounty hunter (war_death_bot.gd); with --autoplay=war the report comes when the bounty is paid.
 
 const Sim := preload("res://scripts/war_sim.gd")
 const World := preload("res://scripts/war_world.gd")
@@ -26,9 +27,10 @@ const FIGHT_KITS := [{"w": "pyre_greatsword"}, {"r": "hunters_bow"}, {}]
 
 const SAVE_KEY := "ashgrave_war"
 const SAVE_PATH := "user://war.json"
+## 5: the death zones (phase 5).
 ## 4: the rules' state has the cannons (phase 4); 3: the fight (phase 2); 2: clans and forts. An older save loads; the
 ## rules fill in what it lacks.
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const ME := "me"
 ## The colours of War's own gather spots, by kind.
 const FIND_LOOK := {"pyre": Color(0.95, 0.75, 0.25), "mound": Color(0.62, 0.62, 0.58), "cinders": Color(0.2, 0.17, 0.16), "carcass": Color(0.45, 0.3, 0.22)}
@@ -59,6 +61,7 @@ var _save_checked := false
 ## `--war-raid`: the raid bots' script and what they share.
 var _raid: GDScript
 var _raid_plan := {}
+var _zone_seen := ""
 ## What the fort scenario counts for its report (`WAR fort`).
 var _stats := {"built": {}, "made": 0, "shots": 0, "downed": 0, "paid": 0, "unpaid": 0, "wall_low": 100, "hits": 0, "fell": "", "looted": 0, "arrows_left": -1, "deflected": 0}
 
@@ -75,6 +78,7 @@ func start() -> Vector3:
 	var ticks_given := false
 	var raid := false
 	var assemble := 0
+	var death := false
 	for a in OS.get_cmdline_user_args():
 		if a == "--autoplay=war":
 			auto = true
@@ -90,6 +94,9 @@ func start() -> Vector3:
 		elif a == "--war-fort":
 			_fort_mode = true
 			_ticks_goal = 20000
+		elif a == "--war-death":
+			death = true
+			_ticks_goal = 12000
 		elif a == "--war-raid":
 			raid = true
 			_ticks_goal = 12000
@@ -99,17 +106,21 @@ func start() -> Vector3:
 			day = int(a.trim_prefix("--war-day="))
 		elif a.begins_with("--war-speed="):
 			_speed = int(a.trim_prefix("--war-speed="))
-	if not auto and OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('war') || ''", true)) == "fight":
-		# `?war=fight` on the page URL is `--war-fight` for a player: three hunters to fight, for playtests.
-		fight_mode = true
+	if not auto and OS.has_feature("web"):
+		# `?war=fight` on the page URL is `--war-fight` for a player (three hunters to fight) and `?war=death` is
+		# `--war-death`, for playtests.
+		var asked := str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('war') || ''", true))
+		fight_mode = fight_mode or asked == "fight"
+		death = death or asked == "death"
 	if bots < 0:
-		bots = 4 if _fort_mode else (3 if auto or fight_mode or raid else 0)
+		bots = 5 if death else (4 if _fort_mode else (3 if auto or fight_mode or raid else 0))
 	if fight_mode and not ticks_given:
 		_ticks_goal = 2400
 	sim = Sim.new()
 	sim.gear = World.gear()
 	sim.blocked = func(x: int, z: int) -> bool: return World.blocked(x, z)
 	sim.buildable = func(x: int, z: int) -> bool: return World.buildable(x, z)
+	sim.zone_at = func(x: int, z: int) -> String: return World.region(x, z)
 	var saved := {} if auto else _read()
 	var loaded := false
 	if saved.get("sim") is Dictionary:
@@ -136,16 +147,18 @@ func start() -> Vector3:
 		if id != ME and int(id.trim_prefix("bot")) >= bots:
 			sim.apply({"c": "leave", "p": id})
 	if bots > 0:
-		var brain: GDScript = load("res://scripts/war_raid_bot.gd" if raid else ("res://scripts/war_fort_bot.gd" if _fort_mode else "res://scripts/war_bot.gd"))
+		var brain: GDScript = load("res://scripts/war_death_bot.gd" if death else ("res://scripts/war_raid_bot.gd" if raid else ("res://scripts/war_fort_bot.gd" if _fort_mode else "res://scripts/war_bot.gd")))
 		var claims := {}
-		if raid:
+		if raid or death:
 			_raid = brain
 			_raid_plan = claims
 		for i in bots:
 			var id := "bot%d" % i
 			if not sim.players.has(id):
 				var join := {"c": "join", "p": id, "name": "Bot %d" % (i + 1), "x": sim.bank.x + (i - 1) * 200, "z": sim.bank.z - 200}
-				if fight_mode:
+				if death:
+					join.merge(brain.kit(i))
+				elif fight_mode:
 					join.merge(FIGHT_KITS[i % FIGHT_KITS.size()])
 				sim.apply(join)
 			_bots.append(brain.new(sim, id, claims))
@@ -202,8 +215,12 @@ func frame(delta: float) -> void:
 	if b != ow._biome:
 		ow._biome = b
 		ow.theme.name = ow.place_name()
-		ow.hud.announce(ow.theme.name)
 		Music.set_region(b)
+	# The death zone, on the banner with the region's name whenever either changes.
+	var z := _zone()
+	if b + z != _zone_seen:
+		_zone_seen = b + z
+		ow.hud.announce("%s: %s" % [ow.theme.name, Rules.ZONE_LABELS[z]])
 
 
 func _tick() -> void:
@@ -263,6 +280,16 @@ func _hero_input() -> void:
 		_send({"c": "move", "dx": want.x, "dz": want.y} if want != Vector2i.ZERO else {"c": "stop"})
 
 
+## The hero's death zone: safe, bag or full.
+func _zone() -> String:
+	return sim.zone_of(sim.players[ME].x, sim.players[ME].z) if sim.players.has(ME) else "safe"
+
+
+## A player's name over their head and on the map: Wanted players are marked.
+func _name(id: String) -> String:
+	return ("WANTED  " if int(sim.players[id].wanted) > 0 else "") + String(sim.players[id].name)
+
+
 func _send(cmd: Dictionary) -> void:
 	cmd["p"] = ME
 	cmd["t"] = sim.tick
@@ -302,8 +329,29 @@ func _event(e: Dictionary) -> void:
 				count += int(e.items[m])
 			_banked += count
 			if e.p == ME:
-				Run.xp_log.append("Banked %d" % count)
+				Run.xp_log.append("Banked %d" % count if count > 0 else "Banked %d garlic" % e.garlic)
 				_save()
+		"looted":
+			# A better weapon out of a grave sack goes straight into the hand.
+			if e.p == ME:
+				for m: String in e.items:
+					var g: Dictionary = sim.gear.get(m, {})
+					if int(g.get("dmg", 0)) > int(sim.weapon_of(sim.players[ME]).dmg) or (g.has("power") and sim.players[ME].r == ""):
+						_send({"c": "equip", "m": m})
+		"equipped":
+			if e.p == ME:
+				Run.xp_log.append("In hand: %s" % Items.info(e.m).get("name", e.m))
+		"wanted", "wanted_end":
+			if ow._remote.has(e.p):
+				ow._remote[e.p].label = _name(e.p)
+			if e.e == "wanted":
+				Run.captions.append("You are WANTED for downing far weaker players: everyone sees you on the map, and %d garlic goes to whoever downs you." % e.bounty if e.p == ME
+					else "%s is WANTED: %d garlic to whoever downs them. The map shows where." % [sim.players[e.p].name, e.bounty])
+			elif e.p == ME:
+				Run.captions.append("You are no longer Wanted.")
+		"bounty":
+			if e.p == ME:
+				Run.captions.append("The bounty is yours: %d garlic." % e.garlic)
 		"node_out", "node_back":
 			_node_look(e.n)
 
@@ -347,7 +395,7 @@ func _find_prompt() -> String:
 		act = fort.action()
 	if act != "":
 		return act
-	if sim.at_bank(ME) and sim.bag_count(ME) > 0:
+	if sim.at_bank(ME) and (sim.bag_count(ME) > 0 or int(sim.players[ME].garlic) > 0):
 		return "BANK"
 	if sim.node_in_reach(ME) != "":
 		return "BAG FULL" if sim.bag_count(ME) >= Sim.BAG_MAX else "GATHER"
@@ -374,8 +422,9 @@ func interact() -> void:
 func hud_line() -> String:
 	if not sim.players.has(ME):
 		return "War"
-	return "War     Health %d     Bag %d of %d     Bank %d     %d garlic" % [sim.players[ME].hp, sim.bag_count(ME), Sim.BAG_MAX, sim.bank_count(ME),
-		sim.players[ME].garlic]
+	var p: Dictionary = sim.players[ME]
+	return "War (%s)     Health %d     Bag %d of %d     Bank %d     %d garlic, %d banked" % [Rules.ZONE_LABELS[_zone()], p.hp, sim.bag_count(ME), Sim.BAG_MAX,
+		sim.bank_count(ME), p.garlic, p.stash]
 
 
 func _leave_rect() -> Rect2:
@@ -400,6 +449,27 @@ func draw_hud(h: WorldHud) -> void:
 	fight.draw(h)
 	fort.draw_hud(h, Vector2(58, 160))
 	siege.draw_hud(h)
+	# Spawn protection, and who is Wanted.
+	var y := 182.0
+	if sim.players.has(ME) and sim.tick < int(sim.players[ME].prot):
+		h._text("Protected for %d s, or until you attack" % ceili((int(sim.players[ME].prot) - sim.tick) * Sim.TICK), Vector2(58, y), 16, Color(0.6, 0.9, 1.0), false)
+		y += 22.0
+	for id: String in sim.players:
+		var p: Dictionary = sim.players[id]
+		if int(p.wanted) > 0:
+			h._text("WANTED: %s     %d garlic to whoever downs them     %d s" % ["you" if id == ME else p.name, p.bounty, ceili((int(p.wanted) - sim.tick) * Sim.TICK)],
+				Vector2(58, y), 16, Color(1.0, 0.45, 0.3), false)
+			y += 22.0
+
+
+## On the land's map (world_hud_map.gd): where the Wanted are. `at` turns metres into a point of the map.
+func draw_map(h: WorldHud, at: Callable) -> void:
+	for id: String in sim.players:
+		var p: Dictionary = sim.players[id]
+		if int(p.wanted) > 0:
+			var c: Vector2 = at.call(p.x * 0.01, p.z * 0.01)
+			h._diamond(c, 8.0, Color(1.0, 0.3, 0.2))
+			h._text("WANTED  %s  %d garlic" % [p.name, p.bounty], c + Vector2(0, 24), 14, Color(1.0, 0.45, 0.3))
 
 
 func press(h: WorldHud, pos: Vector2) -> bool:
@@ -479,7 +549,7 @@ func _sync_props() -> void:
 			cfg["lvl"] = 0
 			fig.configure(cfg)
 			fig.position = _spot(Vector2i(sim.players[id].x, sim.players[id].z))
-			ow._remote[id] = {"id": id, "type": "player", "pos": fig.position, "node": fig, "label": sim.players[id].name, "height": 2.4}
+			ow._remote[id] = {"id": id, "type": "player", "pos": fig.position, "node": fig, "label": _name(id), "height": 2.4}
 			changed = true
 		elif d > HIDE and ow._remote.has(id):
 			changed = _drop(id)

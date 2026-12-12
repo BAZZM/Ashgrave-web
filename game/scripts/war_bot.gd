@@ -186,11 +186,13 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 	if int(p.bt) >= 0:
 		_send({"c": "block", "on": false})
 	var foe := ""
-	if sim.tick < _grudge_until and sim.hostile(id, _grudge) and not sim.in_town(sim.players[_grudge]) \
+	if sim.tick < _grudge_until and sim.hostile(id, _grudge) and not sim.safe_now(sim.players[_grudge]) \
 			and Vector2(here).distance_to(Vector2(sim.players[_grudge].x, sim.players[_grudge].z)) < CHASE:
 		foe = _grudge
 	elif hunter:
-		foe = sim.lock_of(id, 1000000)
+		foe = _prey()
+	if foe != "" and not _dares(foe):
+		foe = ""
 	if hunter and sim.in_town(p):
 		# No fighting in the town: out through the gate, where the others come too.
 		_toward(here, World.muster())
@@ -230,6 +232,21 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 	_send({"c": "swing", "k": k, "at": foe})
 	_pause = sim.tick + sim.windup_ticks(k) + 3 + _rng.randi() % 6
 	return true
+
+
+## Who a hunter goes for: the nearest hostile player who can be hurt, or "".
+func _prey() -> String:
+	return sim.lock_of(id, 1000000)
+
+
+## The death zones: a bot with something to lose there (a bag, garlic, or gear that is not the starting kit's) does
+## not follow a foe from outside into a full loot region.
+func _dares(foe: String) -> bool:
+	var p: Dictionary = sim.players[id]
+	var q: Dictionary = sim.players[foe]
+	if sim.zone_of(q.x, q.z) != "full" or sim.zone_of(p.x, p.z) == "full":
+		return true
+	return p.bag.is_empty() and int(p.garlic) == 0 and p.w == Rules.KIT.weapon and p.r == Rules.KIT.ranged
 
 
 ## The blow or the arrow that lands on this bot soonest: {key, kind, lands, lead, from, at: Vector2i}, or {}.

@@ -8,10 +8,11 @@ const Tick := preload("res://scripts/combat_tick.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
 ## The length of one tick in seconds: tick combat's (combat_tick.gd), so the war and the duel cannot drift apart.
 const TICK := Tick.TICK
+## 5: death zones (phase 5): a player's spawn protection, weak kills, Wanted mark, bounty and banked garlic.
 ## 4: cannons (phase 4): the cannons, their shots in the air, the parts in a workshop, a player's grip on a cannon.
 ## 3: world combat (phase 2): a weapon, the fight's state and the shots in the air. 2: clans, forts, health and
 ## garlic (phase 3). A version 1 or 2 to 3 state still loads; from_dict fills in the rest.
-const VERSION := 4
+const VERSION := 5
 const Rules := preload("res://scripts/war_rules.gd")
 ## Longer ago than any window: the tick of a dodge or a deflect that never was.
 const NEVER := -100000
@@ -46,7 +47,10 @@ var nodes := {}
 var bank := {"x": 0, "z": 0, "r": 800}
 ## Where clans are founded and joined, in Ballusbag.
 var registry := {"x": 0, "z": 0, "r": 0}
-## The safe town: no claim near it and no tower shoots into it.
+## The fight's state has more since phase 5: prot (spawn protection lasts until this tick), kills (the ticks of the
+## far weaker players downed lately), wanted (Wanted until this tick, 0 when not), bounty (garlic for whoever downs
+## them) and stash (garlic in the bank, which no death takes).
+## The safe town: no claim near it, no tower shoots into it, nobody is hurt in it.
 var town := {"x": 0, "z": 0, "r": 0}
 ## clan id -> {name, leader, members: [player ids], invites: [player ids]}
 var clans := {}
@@ -70,6 +74,8 @@ var digest := ""
 var blocked := Callable()
 ## Says whether the land lets something be built on a spot (x, z in centimetres). Not state, as `blocked`.
 var buildable := Callable()
+## Gives the region (a key of Rules.ZONES) of a spot (x, z in centimetres). Not state, as `blocked`.
+var zone_at := Callable()
 
 var _rng := RandomNumberGenerator.new()
 var _queue: Array = []
@@ -126,6 +132,7 @@ func setup(world: Dictionary) -> void:
 ## make {item} at a workshop; hit_piece {clan, n: slot, how}; loot {n: sack id}.
 ## Fighting: swing {k: light | heavy | slam, at: who (else the nearest hostile in Rules.FIGHT.lock)}; block {on, touch};
 ## dodge {dx, dz}; deflect {touch}; shoot {at}. join may name a weapon and a ranged weapon {w, r}.
+## Death zones: equip {m: a weapon in the bag}; bank takes the garlic carried as well.
 ## Siege: load {k: cannon kind} puts its parts into the clan's workshop; assemble {k}; cannon_push {n: cannon id, on};
 ## cannon_aim {n, x, z}; cannon_load {n} (powder and shot from the bag; {m, k}: k of one material); cannon_fire {n};
 ## hit_cannon {n}.
@@ -147,7 +154,9 @@ func apply(cmd: Dictionary) -> void:
 ## cannon_gone {n, why}, and
 ## the fight's: swing {p, at, k, w, lands}, struck, blocked, parried {p, by, k, left, win, perfect, stag}, dodged,
 ## whiffed, block, dodge, deflect, aim, shot {id, by or clan and n, p, lands, fly, dmg}, shot_hit, deflected
-## {p, id, by, left, win, perfect}, shot_end. `p` is who did it in swing, aim, block, dodge and deflect; in the rest
+## {p, id, by, left, win, perfect}, shot_end, and the death zones': downed {p, by, x, z (where), zone, to (banner or
+## town), weak, sack}, wanted {p, until, bounty, kills}, wanted_end {p, why: expired | claimed}, bounty {p, of,
+## garlic}, equipped {p, m, slot}. `p` is who did it in swing, aim, block, dodge and deflect; in the rest
 ## `p` is who it happened to and `by` who did it.
 func step() -> Array:
 	var ev: Array = []
@@ -174,6 +183,8 @@ func step() -> Array:
 		if int(p.hp) < Rules.HP_MAX and in_town(p):
 			# Ballusbag is safe: a hurt player is whole again there.
 			p.hp = Rules.HP_MAX
+		if int(p.wanted) > 0 and tick >= int(p.wanted):
+			_unmark(id, p, "expired", ev)
 		line += "%s:%d,%d,%d;" % [id, p.x, p.z, p.hp]
 	for nid: String in _node_ids:
 		var n: Dictionary = nodes[nid]
@@ -270,7 +281,8 @@ func from_dict(d: Dictionary, world := {}) -> bool:
 			"act": String(p.get("act", "")), "tg": String(p.get("tg", "")), "a0": int(p.get("a0", 0)), "a1": int(p.get("a1", 0)),
 			"cool": int(p.get("cool", 0)), "bt": int(p.get("bt", -1)), "bo": int(p.get("bo", NEVER)), "dt": int(p.get("dt", NEVER)),
 			"ddx": int(p.get("ddx", 0)), "ddz": int(p.get("ddz", 0)), "ft": int(p.get("ft", NEVER)), "touch": bool(p.get("touch", false)),
-			"grip": String(p.get("grip", ""))}
+			"grip": String(p.get("grip", "")), "prot": int(p.get("prot", 0)), "kills": _ints(p.get("kills", [])), "wanted": int(p.get("wanted", 0)),
+			"bounty": int(p.get("bounty", 0)), "stash": int(p.get("stash", 0))}
 	nodes = {}
 	for id in d.nodes:
 		var n: Dictionary = d.nodes[id]
@@ -341,7 +353,8 @@ func _run(c: Dictionary, ev: Array) -> void:
 		players[id] = {"name": String(c.get("name", id)), "x": int(c.get("x", bank.x)), "z": int(c.get("z", bank.z)), "dx": 0, "dz": 0,
 			"going": false, "gx": 0, "gz": 0, "node": "", "left": 0, "bag": {}, "bank": {}, "hp": Rules.HP_MAX, "garlic": Rules.CLAN.start_garlic,
 			"clan": "", "swing": 0, "w": String(c.get("w", Rules.KIT.weapon)), "r": String(c.get("r", Rules.KIT.ranged)), "act": "", "tg": "",
-			"a0": 0, "a1": 0, "cool": 0, "bt": -1, "bo": NEVER, "dt": NEVER, "ddx": 0, "ddz": 0, "ft": NEVER, "touch": false, "grip": ""}
+			"a0": 0, "a1": 0, "cool": 0, "bt": -1, "bo": NEVER, "dt": NEVER, "ddx": 0, "ddz": 0, "ft": NEVER, "touch": false, "grip": "",
+			"prot": 0, "kills": [], "wanted": 0, "bounty": 0, "stash": 0}
 		ev.append({"t": tick, "e": "joined", "p": id})
 		return
 	if not players.has(id):
@@ -395,13 +408,16 @@ func _run(c: Dictionary, ev: Array) -> void:
 		"bank":
 			if not at_bank(id):
 				_refuse(ev, id, what, "too far")
-			elif p.bag.is_empty():
+			elif p.bag.is_empty() and int(p.garlic) == 0:
 				_refuse(ev, id, what, "empty")
 			else:
+				# The bag, and the garlic carried: banked garlic is safe from every death and still pays at the registry.
 				for m in p.bag:
 					p.bank[m] = int(p.bank.get(m, 0)) + int(p.bag[m])
-				ev.append({"t": tick, "e": "banked", "p": id, "items": p.bag, "total": bank_count(id)})
+				ev.append({"t": tick, "e": "banked", "p": id, "items": p.bag, "total": bank_count(id), "garlic": p.garlic})
 				p.bag = {}
+				p.stash = int(p.stash) + int(p.garlic)
+				p.garlic = 0
 		_:
 			if not (_FORT_CMDS.has(what) or _FIGHT_CMDS.has(what) or _SIEGE_CMDS.has(what)):
 				_refuse(ev, id, what, "unknown")
@@ -816,9 +832,8 @@ func _c_clan_found(id: String, p: Dictionary, c: Dictionary, ev: Array) -> Strin
 	for cid: String in clans:
 		if String(clans[cid].name).to_lower() == name.to_lower():
 			return "That name is taken"
-	if int(p.garlic) < int(Rules.CLAN.found_cost):
+	if not _pay(p, int(Rules.CLAN.found_cost)):
 		return "Founding a clan costs %d garlic" % Rules.CLAN.found_cost
-	p.garlic -= int(Rules.CLAN.found_cost)
 	_clan_seq += 1
 	var cid := "c%d" % _clan_seq
 	clans[cid] = {"name": name, "leader": id, "members": [id], "invites": []}
@@ -1019,6 +1034,7 @@ func _c_hit_piece(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String
 	if tick < int(p.swing):
 		return "Too soon"
 	p.swing = tick + int(Rules.HIT.every)
+	p.prot = 0
 	if damage_piece(clan, slot, how, id, ev) == 0:
 		return "Too tough to hack at"
 	return ""
@@ -1035,10 +1051,14 @@ func _c_loot(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
 	var mats: Array = items.keys()
 	mats.sort()
 	for m: String in mats:
-		var n := mini(int(items[m]), BAG_MAX - bag_count(id))
+		# Garlic goes to the purse, not the bag.
+		var n := int(items[m]) if m == "garlic" else mini(int(items[m]), BAG_MAX - bag_count(id))
 		if n > 0:
 			_add(items, m, -n)
-			_add(p.bag, m, n)
+			if m == "garlic":
+				p.garlic = int(p.garlic) + n
+			else:
+				_add(p.bag, m, n)
 			got[m] = n
 	if got.is_empty():
 		return "The bag is full"
@@ -1081,13 +1101,15 @@ func _fort_fall(clan: String, why: String, _slot: String, ev: Array) -> void:
 	ev.append({"t": tick, "e": "fort_fell", "clan": clan, "why": why, "x": f.x, "z": f.z, "pieces": f.pieces.size(), "sack": sack})
 
 
-func _drop_sack(at: Dictionary, items: Dictionary, ev: Array) -> String:
+func _drop_sack(at: Dictionary, items: Dictionary, ev: Array, grave := false) -> String:
 	if items.is_empty():
 		return ""
 	_sack_seq += 1
 	var sid := "s%d" % _sack_seq
 	sacks[sid] = {"x": int(at.x), "z": int(at.z), "items": items.duplicate(), "until": tick + int(Rules.SACK_TICKS)}
 	ev.append({"t": tick, "e": "sack", "n": sid, "x": int(at.x), "z": int(at.z), "items": items.duplicate()})
+	if grave:
+		sacks[sid]["g"] = 1
 	return sid
 
 
@@ -1131,7 +1153,7 @@ func _tower_shoot(clan: String, f: Dictionary, slot: String, pc: Dictionary, ev:
 	for id: String in ids:
 		var p: Dictionary = players[id]
 		var d := _dist(p, at)
-		if p.clan != clan and d < best and _dist(p, town) > int(town.r):
+		if p.clan != clan and d < best and not safe_now(p):
 			target = id
 			best = d
 	if target == "":
@@ -1164,7 +1186,7 @@ func _upkeep(clan: String, f: Dictionary, ev: Array) -> void:
 # tick t lands on Tick.impact_tick(t, windup). An answer counts its ticks to the landing as the duel does: played in
 # the landing tick it has 1 left, which is the perfect parry; the plain window is the last `win` ticks.
 
-const _FIGHT_CMDS := ["swing", "block", "dodge", "deflect", "shoot"]
+const _FIGHT_CMDS := ["swing", "block", "dodge", "deflect", "shoot", "equip"]
 const BLOWS := ["light", "heavy", "slam"]
 
 
@@ -1199,7 +1221,7 @@ func lock_of(id: String, reach: int = Rules.FIGHT.lock) -> String:
 		var ids: Array = players.keys()
 		ids.sort()
 		for other: String in ids:
-			if hostile(id, other) and not in_town(players[other]):
+			if hostile(id, other) and not safe_now(players[other]):
 				var d := _dist(players[id], players[other])
 				if d < best_d:
 					best = other
@@ -1224,7 +1246,7 @@ func _safe(p: Dictionary, at: int) -> bool:
 
 func _target(id: String, p: Dictionary, c: Dictionary, reach: int) -> String:
 	var at := String(c.get("at", ""))
-	if hostile(id, at) and _dist(p, players[at]) <= reach and not in_town(players[at]):
+	if hostile(id, at) and _dist(p, players[at]) <= reach and not safe_now(players[at]):
 		return at
 	return lock_of(id, reach)
 
@@ -1232,6 +1254,8 @@ func _target(id: String, p: Dictionary, c: Dictionary, reach: int) -> String:
 func _begin(id: String, p: Dictionary, k: String, at: String, ev: Array) -> void:
 	_guard_down(p)
 	_end_gather(id, p, ev, "fight")
+	# Whoever attacks gives up their spawn protection.
+	p.prot = 0
 	p.act = k
 	p.tg = at
 	p.a0 = tick
@@ -1334,7 +1358,7 @@ func _fight(id: String, p: Dictionary, ev: Array) -> void:
 		return
 	p.cool = tick + Tick.ticks(float(Rules.FIGHT.recover[k]))
 	var at := String(p.tg)
-	if not players.has(at) or in_town(players[at]):
+	if not players.has(at) or safe_now(players[at]):
 		ev.append({"t": tick, "e": "whiffed", "p": at, "by": id, "k": k, "why": "gone"})
 		return
 	var q: Dictionary = players[at]
@@ -1415,7 +1439,7 @@ func _shots_tick(ev: Array) -> void:
 			keep.append(s)
 			continue
 		var at := String(s.p)
-		if not players.has(at) or in_town(players[at]):
+		if not players.has(at) or safe_now(players[at]):
 			ev.append({"t": tick, "e": "shot_end", "id": s.id, "p": at, "why": "gone"})
 			continue
 		var q: Dictionary = players[at]
@@ -1437,10 +1461,13 @@ func _shots_tick(ev: Array) -> void:
 	shots = keep
 
 
-## Take health from a player. At none they are downed: they stand up at the bank in Ballusbag, whole, with their bag.
-## The death zones (phase 5) replace what a downed player keeps and where they stand up.
+## Take health from a player. Nobody is hurt in the town or under spawn protection. At none they are downed: what
+## they lose is the zone's rule (Rules.ZONES) and lies in a grave sack where they fell; they stand up at their clan's
+## banner, or in Ballusbag, whole and protected for Rules.SPAWN.prot ticks.
 func _hurt(id: String, dmg: int, by: String, ev: Array) -> void:
 	var p: Dictionary = players[id]
+	if safe_now(p):
+		return
 	_end_gather(id, p, ev, "hurt")
 	p.hp = int(p.hp) - dmg
 	if int(p.hp) > 0:
@@ -1448,9 +1475,35 @@ func _hurt(id: String, dmg: int, by: String, ev: Array) -> void:
 			p.cool = maxi(int(p.cool), tick + secs("hurt"))
 		return
 	_grip_off(id, "downed", ev)
-	p.hp = Rules.HP_MAX
+	var foe: bool = hostile(by, id)
+	var weak: bool = foe and int(p.wanted) == 0 and might(p) * 100 <= might(players[by]) * int(Rules.WANTED.weak_pct)
+	var zone := zone_of(int(p.x), int(p.z))
+	var drop: Dictionary = p.bag
+	p.bag = {}
+	if int(p.garlic) > 0:
+		drop["garlic"] = int(p.garlic)
+		p.garlic = 0
+	if zone == "full":
+		for slot: String in ["w", "r"]:
+			var kit := String(Rules.KIT["weapon" if slot == "w" else "ranged"])
+			if p[slot] != kit and p[slot] != "":
+				_add(drop, p[slot], 1)
+				p[slot] = kit
+	var e := {"t": tick, "e": "downed", "p": id, "by": by, "x": p.x, "z": p.z, "zone": zone, "to": "town", "weak": weak}
+	e["sack"] = _drop_sack(p, drop, ev, true)
 	p.x = int(bank.x)
 	p.z = int(bank.z)
+	if forts.has(p.clan):
+		var f: Dictionary = forts[p.clan]
+		var off := int(Rules.SPAWN.off)
+		for d: Array in [[0, 1], [1, 0], [0, -1], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]:
+			if not _is_blocked(int(f.x) + int(d[0]) * off, int(f.z) + int(d[1]) * off, p.clan):
+				p.x = int(f.x) + int(d[0]) * off
+				p.z = int(f.z) + int(d[1]) * off
+				e.to = "banner"
+				break
+	p.hp = Rules.HP_MAX
+	p.prot = tick + int(Rules.SPAWN.prot)
 	p.dx = 0
 	p.dz = 0
 	p.going = false
@@ -1459,7 +1512,84 @@ func _hurt(id: String, dmg: int, by: String, ev: Array) -> void:
 	p.bt = -1
 	p.dt = NEVER
 	p.cool = tick
-	ev.append({"t": tick, "e": "downed", "p": id, "by": by, "x": p.x, "z": p.z})
+	ev.append(e)
+	if not foe:
+		return
+	var k: Dictionary = players[by]
+	var w: Dictionary = Rules.WANTED
+	if int(p.wanted) > 0:
+		# The bounty is claimed, and the mark with it.
+		k.garlic = int(k.garlic) + int(p.bounty)
+		ev.append({"t": tick, "e": "bounty", "p": by, "of": id, "garlic": p.bounty})
+		_unmark(id, p, "claimed", ev)
+	elif weak:
+		var kills: Array = []
+		for t: int in k.kills:
+			if t > tick - int(w.window):
+				kills.append(t)
+		kills.append(tick)
+		k.kills = kills
+		if kills.size() >= int(w.kills):
+			# Wanted: the bounty is the mark's own garlic and a stake taken from the killer's. More such kills while
+			# marked take another stake and start the time again.
+			var stake := mini(int(w.stake), int(k.garlic) + int(k.stash))
+			_pay(k, stake)
+			k.bounty = (int(k.bounty) if int(k.wanted) > 0 else int(w.bounty)) + stake
+			k.wanted = tick + int(w.ticks)
+			ev.append({"t": tick, "e": "wanted", "p": by, "until": k.wanted, "bounty": k.bounty, "kills": kills.size()})
+
+
+func _unmark(id: String, p: Dictionary, why: String, ev: Array) -> void:
+	p.wanted = 0
+	p.bounty = 0
+	p.kills = []
+	ev.append({"t": tick, "e": "wanted_end", "p": id, "why": why})
+
+
+## Take garlic from what the player carries, then from what they banked. False (and nothing taken) when they lack it.
+func _pay(p: Dictionary, n: int) -> bool:
+	if int(p.garlic) + int(p.stash) < n:
+		return false
+	var carried := mini(int(p.garlic), n)
+	p.garlic = int(p.garlic) - carried
+	p.stash = int(p.stash) - (n - carried)
+	return true
+
+
+## The death zone of a spot: "safe" (the town), "bag" (the bag and the garlic carried drop) or "full" (the gear too).
+func zone_of(x: int, z: int) -> String:
+	if _dist({"x": x, "z": z}, town) <= int(town.r):
+		return "safe"
+	var zone := String(Rules.ZONES.get(zone_at.call(x, z), "bag")) if zone_at.is_valid() else "bag"
+	return zone if zone != "safe" else "bag"
+
+
+## Whether nothing can hurt the player now: in the town, or under spawn protection.
+func safe_now(p: Dictionary) -> bool:
+	return in_town(p) or tick < int(p.prot)
+
+
+## A player's gear score, for "far weaker" (War has no levels): the weapon's damage in percent and a quarter of the
+## ranged weapon's power in percent. The starting kit is 100.
+func might(p: Dictionary) -> int:
+	return int(weapon_of(p).dmg) + int(gear.get(p.r, {}).get("power", 0)) / 4
+
+
+## equip {m}: a weapon or a ranged weapon from the bag (a grave sack's) into the hand; the one held goes into the bag,
+## unless it is the starting kit's.
+func _c_equip(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var m := String(c.get("m", ""))
+	if int(p.bag.get(m, 0)) <= 0 or not gear.has(m):
+		return "Nothing to equip"
+	if not can_act(p):
+		return "Too soon"
+	var slot := "r" if gear[m].has("power") else "w"
+	_add(p.bag, m, -1)
+	if p[slot] != "" and p[slot] != String(Rules.KIT["weapon" if slot == "w" else "ranged"]):
+		_add(p.bag, p[slot], 1)
+	p[slot] = m
+	ev.append({"t": tick, "e": "equipped", "p": id, "m": m, "slot": slot})
+	return ""
 
 
 # ---------------------------------------------------------------- cannons and raids (phase 4)
@@ -1785,6 +1915,7 @@ func _c_cannon_fire(id: String, p: Dictionary, c: Dictionary, ev: Array) -> Stri
 		"slot": hit.slot, "lands": tick + fly, "fly": fly}
 	balls.append(ball)
 	cn.next = tick + int(kind.reload)
+	p.prot = 0
 	var e := ball.duplicate()
 	e.merge({"t": tick, "e": "cannon_fired", "p": id, "from": from, "powder": ammo(cid, id, "powder"),
 		"shots": ammo(cid, id, "stone_shot") + ammo(cid, id, "iron_shot")})
@@ -1803,6 +1934,7 @@ func _c_hit_cannon(id: String, p: Dictionary, c: Dictionary, ev: Array) -> Strin
 	if tick < int(p.swing):
 		return "Too soon"
 	p.swing = tick + int(Rules.HIT.every)
+	p.prot = 0
 	_cannon_hurt(cid, int(Rules.CANNON.hand), "hand", id, ev)
 	return ""
 
@@ -1881,6 +2013,6 @@ func _ball_lands(b: Dictionary, ev: Array) -> void:
 			_cannon_hurt(cid, int(Rules.CANNON.splash), kind.hit, b.by, ev)
 	for id: String in _sorted(players):
 		var p: Dictionary = players[id]
-		if _dist(p, b) <= int(kind.splash) and not in_town(p):
+		if _dist(p, b) <= int(kind.splash) and not safe_now(p):
 			ev.append({"t": tick, "e": "splash", "p": id, "by": b.by, "dmg": int(kind.splash_dmg), "hp": maxi(int(p.hp) - int(kind.splash_dmg), 0)})
 			_hurt(id, int(kind.splash_dmg), b.by, ev)

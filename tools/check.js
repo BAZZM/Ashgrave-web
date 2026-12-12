@@ -876,6 +876,81 @@ scenario('war-fight', 'War: bots and a bot-played hero fight in the world; parri
   return { ok, notes };
 });
 
+// ---- 4a6. War mode, phase 5: `--autoplay=war --war-death` (war_death_bot.gd). First the death zones' rules are played
+// on a sim of their own and printed as `WARD rule <name> key=value...` lines, ending in `WAR rules ok`: the zone of
+// every region, nothing hurt or lost in the town, a bag drop (gear kept) and its sack looted, a full loot (gear
+// dropped) with the respawn at the clan's banner, spawn protection, the Wanted mark and its bounty, a mark running out,
+// a save, and a grave sack going when its time is up. Then five bots play by commands alone: a griefer with a greatsword
+// downs gatherers with the starting kit outside Ballusbag until it is Wanted, and a bounty hunter downs it and is paid
+// (`WARD <tick> <event> key=value...`). A second run with the same seed must print the same lines.
+scenario('war-death', 'War: nothing is lost in town, a bag drop keeps the gear, full loot takes it, a grave sack is looted and expires, respawn at banner or town with protection, a griefer becomes Wanted and a bounty hunter is paid; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const runs = [];
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-death', '--war-seed=44', '--war-speed=10'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 240);
+    const death = c.find(/^WAR death /) || '';
+    const line = c.find(/^WAR done /) || '';
+    notes.push(...errorNotes([c]), `run ${run}: ${c.find(/^WAR rules /) || 'no WAR rules line'}`, `run ${run}: ${death || 'no WAR death line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    runs.push({ log: c.lines.filter((l) => /^WARD /.test(l)), end: `${death}\n${line}`, rules: c.find(/^WAR rules /) || '' });
+  }
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const kv = (parts) => { const o = {}; for (const p of parts) { const i = p.indexOf('='); o[p.slice(0, i)] = p.slice(i + 1); } return o; };
+  const rule = {};
+  const ev = [];
+  for (const l of runs[0].log) {
+    const p = l.split(' ');
+    if (p[1] === 'rule') rule[p[2]] = Object.assign(kv(p.slice(3)), { line: l });
+    else ev.push(Object.assign(kv(p.slice(3)), { t: Number(p[1]), e: p[2] }));
+  }
+  const R = (name) => rule[name] || { line: `no WARD rule ${name} line` };
+  const of = (e) => ev.filter((x) => x.e === e);
+  need(runs[0].rules === 'WAR rules ok', `the rules check: ${runs[0].rules || 'no line'}`);
+  let r = R('zones');
+  need(r.town === 'safe' && r.meadow === 'bag' && r.forest === 'bag' && r.quarry === 'bag' && r.ashlands === 'full' && r.ruins === 'full' && r.marsh === 'full', `zones: ${r.line}`);
+  r = R('town');
+  need(r.refused === 'true' && r.hp === '100' && r.bag === '3' && r.garlic === '100' && r.sacks === '0', `the town: ${r.line}`);
+  r = R('bag');
+  need(r.zone === 'bag' && r.to === 'town' && r.w === 'wardens_brand' && r.r === 'hunters_bow' && r.bag === '0' && r.purse === '0' && r.oak_log === '3' && r.garlic === '100'
+    && r.wardens_brand === undefined, `bag drop: ${r.line}`);
+  r = R('loot');
+  need(r.bag === '3' && r.garlic === '200' && r.sacks === '0', `looting the grave sack: ${r.line}`);
+  r = R('full');
+  need(r.zone === 'full' && r.to === 'banner' && r.w === 'iron_longsword' && r.r === '' && r.wardens_brand === '1' && r.hunters_bow === '1' && r.pine_log === '2'
+    && r.garlic === '40' && Number(r.from_banner) <= 500, `full loot: ${r.line}`);
+  r = R('protection');
+  need(r.held === 'true' && Number(r.first_hit) >= Number(r.until) && r.ends_on_attack === 'true', `spawn protection: ${r.line}`);
+  r = R('wanted');
+  need(r.marked_after === '3' && r.bounty === '50' && r.garlic === '0' && r.stash === '20', `the Wanted mark: ${r.line}`);
+  r = R('bounty');
+  need(r.paid === '50' && r.hunter_garlic === '150' && r.wanted === '0' && r.claimed === 'true', `the bounty: ${r.line}`);
+  r = R('more');
+  need(r.expired === 'true' && r.equipped === 'stormcleaver' && r.stays_out === 'true' && r.goes_bare === 'true', `expiry of a mark, equipping, bots and zones: ${r.line}`);
+  r = R('expiry');
+  need(r.there_before === 'true' && r.gone === 'true', `a grave sack's time: ${r.line}`);
+  // The bots: the griefer's third far weaker kill marks it, and the bounty hunter is paid what the mark said.
+  const downed = of('downed');
+  const mark = of('wanted')[0];
+  const marks = of('wanted');
+  const paid = of('bounty')[0];
+  const weak = downed.filter((x) => x.by === 'bot0' && x.weak === 'true');
+  need(mark && mark.p === 'bot0' && weak.filter((x) => x.t <= mark.t).length === 3 && weak[2].t === mark.t, `the griefer: ${weak.length} far weaker kills, Wanted at ${mark ? mark.t : 'never'}`);
+  need(downed.length > 0 && downed.every((x) => x.zone === 'bag' || x.zone === 'full') && downed.every((x) => x.to === 'town'), 'a bot went down in the town, or stood up somewhere other than Ballusbag');
+  need(paid && paid.p === 'bot4' && paid.of === 'bot0' && paid.garlic === marks[marks.length - 1].bounty && Number(paid.garlic) >= 50
+    && downed.some((x) => x.t === paid.t && x.p === 'bot0' && x.by === 'bot4' && x.weak === 'false')
+    && of('wanted_end').some((x) => x.t === paid.t && x.p === 'bot0' && x.why === 'claimed'), `the bounty: ${paid ? `${paid.garlic} garlic to ${paid.p} at ${paid.t}` : 'never paid'}`);
+  need(of('sack').length > 0 && of('sack').every((x) => downed.some((d) => d.sack === x.n)), 'a sack that is nobody\'s grave sack');
+  const hash = (runs[0].end.match(/ hash=(\S+)/) || [])[1] || '';
+  need(/^[0-9a-f]{64}$/.test(hash) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
+  notes.push(`tick log: ${runs[0].log.length} lines, sha256 ${crypto.createHash('sha256').update(runs[0].log.join('\n')).digest('hex').slice(0, 16)}`);
+  return { ok, notes };
+});
+
 // ---- 4b. world agility (docs/COMBAT_RULES.md section 6, acceptance in section 9)
 
 // `--autoplay=gather --agility`: the hero moves by the real movement code on a cleared lane,

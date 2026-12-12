@@ -94,8 +94,22 @@ const CANNON := {"reach": 300, "trail": 150, "lose": 450, "find": 260, "hand": 1
 const USE_REACH := 500
 ## What a fallen fort or a broken store drops lies in a sack for this long.
 const SACK_TICKS := 3000
-## Health. A downed player stands up in Ballusbag with everything they carried (the death zones are phase 5).
 const HP_MAX := 100
+## Death zones (phase 5), by the land's region: "safe" (nobody is hurt there and nothing is lost), "bag" (a downed
+## player's bag and the garlic they carry lie in a grave sack where they fell, for SACK_TICKS; the gear in hand is
+## kept) or "full" (the gear in hand goes into the sack too, and they stand up with the starting KIT). Ballusbag is
+## safe inside its wall. Banked materials and banked garlic are never lost.
+const ZONES := {"village": "safe", "meadow": "bag", "forest": "bag", "quarry": "bag", "ashlands": "full", "ruins": "full", "marsh": "full"}
+const ZONE_LABELS := {"safe": "safe ground", "bag": "bag drop", "full": "full loot"}
+## A downed player stands up at their clan's banner (`off` centimetres from it) when the clan has a fort, else in
+## Ballusbag, and nothing hurts them for `prot` ticks or until they attack.
+const SPAWN := {"prot": 50, "off": 250}
+## The Wanted mark. War has no levels, so "far weaker" is by gear score (war_sim.gd might(): the weapon's damage in
+## percent and a quarter of the ranged weapon's power; the starting kit is 100): the downed player's is `weak_pct`
+## percent of the killer's or less. `kills` such kills inside `window` ticks mark the killer for `ticks`: everyone sees
+## them on the map, and whoever downs them is paid the bounty, `bounty` garlic and a `stake` taken from the killer's own
+## (carried, then banked). Each further such kill while marked takes another stake and starts the time again.
+const WANTED := {"weak_pct": 70, "kills": 3, "window": 6000, "ticks": 6000, "bounty": 30, "stake": 20}
 ## What a war character starts with: ids of game/data/items.json (the story's starting weapon; no ranged weapon).
 const KIT := {"weapon": "iron_longsword", "ranged": ""}
 ## Fighting in the world (phase 2). Lengths are centimetres. Times are seconds, the duel's own where it has one
