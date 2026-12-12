@@ -72,7 +72,7 @@ func _push_in() -> void:
 func _cam_release(t := -1.0) -> void:
 	if t < 0.0:
 		t = float(Tune.B1.ease_back)
-	_cam_to(Duel.CAM_POS, Duel.CAM_LOOK, t)
+	_cam_to(d.cam_home(), d.cam_look(), t)
 	_cam_tw.chain().tween_callback(func(): _clamp_ground = false)
 
 
