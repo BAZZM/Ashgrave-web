@@ -188,7 +188,7 @@ static func tell(hud: Control, duel: Duel, s: Vector2, clock: float, flash: floa
 		return
 	var a: AttackDef = duel.cur_attack
 	var c := anchor(duel, s)
-	var left: float = duel.e_timer
+	var left: float = duel.e_left()
 	var win: float = duel.window()
 	var feint: bool = duel._feint_hold > 0.0
 	var shooter := duel.shot()
