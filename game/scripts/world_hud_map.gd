@@ -190,6 +190,8 @@ func _draw_land(s: Vector2) -> void:
 		h.draw_arc(c, 11.0, 0.0, TAU, 20, col, 3.0)
 		h.draw_circle(c, 4.5, col)
 		h._text(m.label, c + Vector2(0, 28), 15, col)
+	if h.world.get("war") != null:
+		h.world.war.draw_map(h, at)
 	h.draw_circle(at.call(h.world.hero_pos.x, h.world.hero_pos.z), 6.0 + sin(h._clock * 5.0), Color.WHITE)
 
 
