@@ -1,5 +1,8 @@
 extends Node
 
+const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
+
 var d: Duel
 var _bot_decided := false
 var _heavy_set := false
@@ -21,9 +24,9 @@ func _init(owner_duel: Duel) -> void:
 func _pvp_bot() -> void:
 	if Time.get_ticks_msec() < d.pvp_exec_until and d.pvp_net._pvp_cool <= 0.0 and d.p_state == Duel.PState.READY:
 		# The other player's posture is broken: execute, whatever the turn.
-		d.pvp_net._pvp_attack(["L", "R", "D", "U"].pick_random())
+		d.pvp_net._pvp_attack(d.pick(["L", "R", "D", "U"]))
 	elif d.pvp_turn == "attack" and d.pvp_net._pvp_cool <= 0.0 and d.pvp_left > 0 and d.p_state == Duel.PState.READY and d.e_state != Duel.EState.WINDUP:
-		d.pvp_net._pvp_attack(["L", "R", "D", "U"].pick_random())
+		d.pvp_net._pvp_attack(d.pick(["L", "R", "D", "U"]))
 	elif d.e_state == Duel.EState.WINDUP and d.e_timer <= d.window() * 0.6 and d.p_state == Duel.PState.READY and not _bot_decided:
 		_bot_decided = true
 		if randf() < 0.45 and d.cur_attack.dir != AttackDef.Dir.THRUST:
@@ -262,6 +265,11 @@ func hold_now(what: String) -> void:
 		print("DUELHOLD ", what)
 
 
+## How close to the blow the bot dodges: under tick combat (docs/TICK_COMBAT.md) never less than one tick.
+func _soon() -> float:
+	return maxf(0.12, Tick.TICK) if Tick.on else 0.12
+
+
 func _tick_bot() -> void:
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
@@ -287,7 +295,7 @@ func _tick_bot() -> void:
 	if d.super_meter >= 100.0:
 		d.input_super()
 	for o in d.others:
-		if float(o.tell) > 0.0 and float(o.tell) < 0.12 and d.p_state == Duel.PState.READY:
+		if float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.001 and d.p_state == Duel.PState.READY:
 			d.input_dodge(1)
 			return
 	match d.e_state:
@@ -298,7 +306,7 @@ func _tick_bot() -> void:
 				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
 				d.input_swipe(Vector2(0, -1))
 			elif d._bot == "dodge" or dd == AttackDef.Dir.THRUST:
-				if d.e_timer <= 0.12 and d._feint_hold <= 0.0:
+				if d.e_timer <= _soon() and d._feint_hold <= 0.0:
 					d.input_dodge(1 if dd == AttackDef.Dir.LEFT else -1)
 			elif d._bot == "perfect" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				# Test bot: lands every parry inside the perfect window (the plain bot almost never does).

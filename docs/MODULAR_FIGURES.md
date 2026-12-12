@@ -57,7 +57,7 @@ levels: slaying turns the `cloth_bone` trim blood red, vitality warms every skin
 
 ## Default since 11 Dec (owner's decision, docs/DECISIONS.md)
 
-With no `figures` flag the game shows the modular figures at Full quality and the KayKit figures at Safe (the phone
+(Superseded for phones the same day: see "Phones" below.) With no `figures` flag the game shows the modular figures at Full quality and the KayKit figures at Safe (the phone
 tier: the modular ones break its memory budget). `?figures=kaykit` keeps the KayKit figures anywhere, `?figures=mod`
 forces the modular ones. `index.html` starts downloading the manifest, body, clips and the hero's default pieces with
 the engine (Full tier only), so the game finds them in the browser cache. `mj_figure.gd` reads each glTF once
@@ -65,3 +65,14 @@ the engine (Full tier only), so the game finds them in the browser cache. `mj_fi
 queue (`_later`, `_pump`, 5 ms a frame, the player's hero first). The first load still costs one long frame (shaders),
 which is why `duel-slam`, a duel that starts at boot, and `pin-scenes`, which must not depend on what has streamed in,
 run with `--figures=kaykit`.
+
+## Phones (11 Dec, owner's decision)
+
+The modular figures are the default on the phone tier too (Safe), worn light: no spring bones, no ink hull except on the
+hero, the build baked into the joined mesh (no shapes), a dressed outfit kept ready-made and shared by every figure in
+it (`_made`, the last 3), a piece read only for the figure that wears it and its bytes let go once nobody waits
+(`_sweep`), and the body's mesh kept out of the scene until dressing (a mesh with shapes in the scene costs each
+instance its own copy of the vertices). On both tiers: flat colours share one material each, `models/mod_manifest.json`
+is a slim copy (the full one stays with the sources), the clips keep only rotations and the hips' movement. The phone
+limits were raised for it (docs/DECISIONS.md); the modular figure is still built on top of the KayKit one, which is
+where the rest of the cost is.

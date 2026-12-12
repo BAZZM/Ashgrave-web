@@ -25,6 +25,7 @@ const COMBOS := [
 ]
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
 const Look := preload("res://scripts/look.gd")
 const DuelFx := preload("res://scripts/duel_fx.gd")
 const DuelPosture := preload("res://scripts/duel_posture.gd")
@@ -106,7 +107,11 @@ var was_in_tower := false
 var started := false
 var paused := false
 var e_state := EState.INTRO
-var e_timer := 1.4
+## The timers of the fight are whole ticks under tick combat (Tick.q; docs/TICK_COMBAT.md), plain seconds otherwise.
+var e_timer := 1.4:
+	set(v): e_timer = Tick.q(v)
+## Real seconds the beaten foe waits to be finished (not a tick timer: slow motion must not stretch it).
+var fin_left := 0.0
 var e_hp := 0.0
 var e_posture := 0.0
 var e_speed := 1.0
@@ -116,17 +121,21 @@ var combo: Array = []
 var combo_i := 0
 var cur_attack: AttackDef
 var windup_total := 1.0
-var _feint_hold := 0.0
+var _feint_hold := 0.0:
+	set(v): _feint_hold = Tick.q(v)
 
 var p_state := PState.READY
-var p_timer := 0.0
+var p_timer := 0.0:
+	set(v): p_timer = Tick.q(v)
 var p_hp := 0.0
 var shield := 0.0
 var blocking := false
 var _block_wanted := false
 var _block_time := -10.0
+var _block_tick := -99
 var dodge_dir := 0
-var dodge_elapsed := 0.0
+var dodge_elapsed := 0.0:
+	set(v): dodge_elapsed = Tick.q(v)
 var dodge_charges := 3.0
 var player_home := Vector3.ZERO
 var super_meter := 0.0
@@ -155,7 +164,15 @@ var _hold_for: PackedStringArray = []
 var _hold_until := 0
 var _shot_path := ""
 var _shot_when := "windup"
-var _buf := {"kind": "", "v": Vector2.ZERO, "dir": 0, "ms": 0}
+var _buf := {"kind": "", "v": Vector2.ZERO, "dir": 0, "ms": 0, "tk": 0}
+## Tick combat (docs/TICK_COMBAT.md): the number of ticks played, the game time not yet played as a tick, the
+## inputs waiting for the next tick, and the dice of the fight (its own, so a seed repeats a fight: `--tickseed=`).
+var clock := Tick.Clock.new()
+var _inq := Tick.Inputs.new()
+var tick: int:
+	get: return clock.tick
+var _touch := false
+var rng: RandomNumberGenerator
 var _t := 0.0
 var _met_before := false
 
@@ -171,8 +188,12 @@ func _ready() -> void:
 	if Run.args_ask(BOT_ARGS):
 		_need_bots()
 	randomize()
+	if Tick.tick_mode():
+		rng = RandomNumberGenerator.new()
 	Run.ensure_loaded()
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tickseed=") and rng != null:
+			rng.seed = int(a.trim_prefix("--tickseed="))
 		if a.begins_with("--autoplay="):
 			_bot = a.trim_prefix("--autoplay=")
 			_base_time = 4.0
@@ -396,13 +417,58 @@ func _process(delta: float) -> void:
 		return
 	if Time.get_ticks_msec() < _hold_until:
 		return
+	if Tick.on:
+		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);
+		# the camera, the figures and the HUD above and elsewhere stay per frame. Inputs taken since the last tick are
+		# played first, in the order they came.
+		clock.feed(delta)
+		while result == "" and Time.get_ticks_msec() >= _hold_until and clock.step():
+			stats.time = clock.time()
+			for c in _inq.take():
+				c.call()
+			_sim(Tick.TICK)
+		clock.done()
+		return
 	stats.time += delta
+	_sim(delta)
+
+
+func _sim(delta: float) -> void:
 	_tick_player(delta)
 	posture.tick(delta)
 	ai._tick_enemy(delta)
 	ai._tick_others(delta)
 	if _bot != "":
 		_need_bots()._tick_bot()
+
+
+## Tick combat: an input that arrives between ticks waits for the next one (true: the caller returns; the input is
+## called again at the tick). Not while the fight is not running: then the input answers at once, as it always did.
+func _late(c: Callable) -> bool:
+	if not Tick.on or clock.stepping or not started or result != "" or paused:
+		return false
+	_inq.push(c, clock.tick)
+	return true
+
+
+## Seconds to the blow for the picture: smooth between ticks.
+func e_left() -> float:
+	return clock.smooth(e_timer) if Tick.on and _feint_hold <= 0.0 else e_timer
+
+
+## Tick combat's record of what happened when (the test robots print it; tools/check.js duel-tick compares two runs).
+func tlog(what: String) -> void:
+	if Tick.on and _bot != "":
+		print("TICK %d %s" % [tick, what])
+
+
+## A choice of the fight: from its own dice under tick combat.
+func pick(from: Array) -> Variant:
+	return from[rng.randi() % from.size()] if rng != null else from.pick_random()
+
+
+func roll(lo: float, hi: float) -> float:
+	return rng.randf_range(lo, hi) if rng != null else randf_range(lo, hi)
 
 
 func _tick_player(delta: float) -> void:
@@ -413,7 +479,7 @@ func _tick_player(delta: float) -> void:
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
-			if dodge_elapsed >= DODGE_TIME:
+			if dodge_elapsed >= Tick.q(DODGE_TIME):
 				_player_ready()
 		PState.SWING, PState.HIT:
 			p_timer -= delta
@@ -428,7 +494,7 @@ func _player_ready() -> void:
 	blocking = _block_wanted and shield > 0.0
 	player.play(&"block" if blocking else &"idle")
 
-	if _buf.kind != "" and Time.get_ticks_msec() - int(_buf.ms) <= BUFFER_MS:
+	if _buf.kind != "" and (Tick.fresh(tick, int(_buf.tk), BUFFER_MS / 1000.0 + Tick.TICK) if Tick.on else Time.get_ticks_msec() - int(_buf.ms) <= BUFFER_MS):
 		var kind: String = _buf.kind
 		_buf.kind = ""
 		if kind == "swipe":
@@ -481,6 +547,7 @@ func lock_tick(delta: float) -> void:
 
 func _lock_end(won: bool) -> void:
 	lock = -1.0
+	tlog("lock " + ("won" if won else "lost"))
 	if _bot != "":
 		print("LOCK %s" % ("won" if won else "lost"))
 	fx._cam_release()
@@ -511,7 +578,9 @@ func _tune_reading() -> void:
 	var k := lerpf(float(r.easy), float(r.hard), clampf(prog, 0.0, 1.0)) * float((r.kind as Dictionary).get(def.kind, 1.0))
 	parry_window *= k
 	perfect_parry = PERFECT_PARRY * k
-	if Look.touch():
+	if Look.touch() and Tick.on:
+		_touch = true
+	elif Look.touch():
 		parry_window += float(r.touch_bonus)
 		perfect_parry += float(r.touch_bonus) * 0.5
 
@@ -522,11 +591,23 @@ func window() -> float:
 	var share := float(Tune.READ.max_of_windup)
 	if cur_attack != null and cur_attack.feint:
 		share = minf(share, 0.4)
+	if Tick.on:
+		# Whole ticks, counted back from the tick the blow lands on (a touch screen gets one more).
+		return Tick.window_ticks(parry_window, windup_total, share, _touch) * Tick.TICK
 	return minf(parry_window, windup_total * share)
 
 
 func perfect_window() -> float:
+	if Tick.on:
+		return int(Tick.TICKS.perfect) * Tick.TICK
 	return minf(perfect_parry, window() * float(Tune.READ.perfect_of_window))
+
+
+## The block went up recently enough for a perfect block.
+func block_fresh() -> bool:
+	if Tick.on:
+		return Tick.fresh(tick, _block_tick, perfect_block)
+	return stats.time - _block_time <= perfect_block
 
 
 func switch_target(i: int) -> void:
@@ -551,6 +632,7 @@ func _hurt(dmg: float, dir: int) -> void:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
 	p_hp -= dmg
+	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
 	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000)])
@@ -593,7 +675,7 @@ func _hurt(dmg: float, dir: int) -> void:
 
 
 func _buffer(kind: String, v := Vector2.ZERO, dir := 0) -> void:
-	_buf = {"kind": kind, "v": v, "dir": dir, "ms": Time.get_ticks_msec()}
+	_buf = {"kind": kind, "v": v, "dir": dir, "ms": Time.get_ticks_msec(), "tk": tick}
 
 
 func _add_surge(amount: float) -> void:
@@ -617,6 +699,8 @@ static func swipe_letter(v: Vector2) -> String:
 
 
 func input_swipe(v: Vector2) -> void:
+	if _late(input_swipe.bind(v)):
+		return
 	if result != "" or not started or paused or blocking or p_state == PState.DEAD:
 		return
 	if not pvp.is_empty() and e_state != EState.WINDUP:
@@ -681,6 +765,7 @@ func _parry_matches(letter: String) -> bool:
 
 
 func _whiff(anim_dir: int) -> void:
+	tlog("whiff")
 	p_state = PState.SWING
 	p_timer = WHIFF_LOCK
 	player.play(&"slash", anim_dir, 0.14)
@@ -693,7 +778,8 @@ func _whiff(anim_dir: int) -> void:
 
 
 func _parry(side: int) -> void:
-	var perfect := e_timer <= perfect_window() and not _tutorial_slowed
+	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
+	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
@@ -789,6 +875,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	else:
 		hud.float_text(str(int(round(dmg))), pos, Color(1, 0.95, 0.8))
 	stats.sword_dmg += minf(dmg, e_hp)
+	tlog("cut %s %.2f" % [letter, dmg])
 	_damage_enemy(dmg)
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut))
 
@@ -800,6 +887,7 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 		e_hp = 0.0
 		e_state = EState.FINISHER
 		e_timer = 3.0
+		fin_left = 3.0
 		tutorial_hint = ""
 		enemy.play(&"broken")
 		if not by_execution:
@@ -812,6 +900,8 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 
 
 func input_dodge(dir: int) -> void:
+	if _late(input_dodge.bind(dir)):
+		return
 	if result != "" or not started or paused or blocking or p_state == PState.DEAD:
 		return
 	if p_state != PState.READY:
@@ -821,6 +911,7 @@ func input_dodge(dir: int) -> void:
 		hud.float_text("WINDED", player.get_clash_point() + Vector3(0, 0.6, 0), Color(0.7, 0.8, 1.0))
 		return
 	dodge_charges -= 1.0
+	tlog("dodge %d" % dir)
 	p_state = PState.DODGE
 	dodge_dir = dir
 	dodge_elapsed = 0.0
@@ -839,6 +930,8 @@ func input_dodge(dir: int) -> void:
 
 
 func input_block(down: bool) -> void:
+	if _late(input_block.bind(down)):
+		return
 	if down and e_state == EState.FINISHER and can_spare:
 		spare()
 		return
@@ -847,6 +940,7 @@ func input_block(down: bool) -> void:
 		return
 	if down:
 		_block_time = stats.time
+		_block_tick = tick
 	if p_state == PState.READY:
 		blocking = down and shield > 0.0
 		player.play(&"block" if blocking else &"idle")
@@ -855,6 +949,8 @@ func input_block(down: bool) -> void:
 
 
 func input_super() -> void:
+	if _late(input_super):
+		return
 	if not pvp.is_empty():
 		return
 	if e_state == EState.FINISHER and result == "":
@@ -882,6 +978,8 @@ func input_super() -> void:
 
 
 func input_ranged() -> void:
+	if _late(input_ranged):
+		return
 	if result != "" or not started or paused or blocking or p_state != PState.READY or shots <= 0:
 		return
 	if e_state in [EState.INTRO, EState.FINISHER, EState.DEAD]:
@@ -912,6 +1010,8 @@ func input_ranged() -> void:
 
 
 func input_spell() -> void:
+	if _late(input_spell):
+		return
 	if result != "" or not started or paused or spell_id == "" or mana < 100.0 or p_state == PState.DEAD:
 		return
 	if e_state in [EState.INTRO, EState.FINISHER, EState.DEAD]:
@@ -982,6 +1082,8 @@ func take_throne() -> void:
 
 
 func input_potion() -> void:
+	if _late(input_potion):
+		return
 	if result != "" or not started or paused or p_state == PState.DEAD or not pvp.is_empty():
 		return
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
@@ -1094,6 +1196,7 @@ func _end(outcome: String) -> void:
 		result = outcome
 		hud.show_result(outcome == "win")
 		if _bot != "":
+			tlog("end %s hp=%.2f foe=%.2f" % [outcome, p_hp, e_hp])
 			print("RESULT %s %s time=%.1f parries=%d perfect=%d dodges=%d best_combo=%d hits_taken=%d hp=%.0f gold=%d execs=%d foes=%d" % [
 				outcome, def.display_name, stats.time, stats.parries,
 				stats.perfect, stats.dodges, stats.best_combo, stats.hits_taken, p_hp, int(reward.get("gold", 0)), stats.execs, slain.size()])

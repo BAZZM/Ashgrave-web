@@ -469,6 +469,8 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = finish;
+  // COMBAT_TICK=1: the same scenario under tick combat (docs/TICK_COMBAT.md).
+  if (process.env.COMBAT_TICK && !args.includes('--combat=tick')) args = [...args, '--combat=tick'];
   await c.start(ctx.base, args, [relay.url]);
   const r = await waitUntil([c], () => c.find(finish) || (fail && c.find(fail)), seconds);
   const notes = errorNotes([c]);
@@ -551,6 +553,42 @@ scenario('duel-slam', 'a foe that only leaps and slams (red circle at the feet):
   finish: /^RESULT /, seconds: 150,
   verify: (lines) => (lines.some((l) => /^SLAM dodged/.test(l)) ? null : 'no SLAM dodged line') || expectResult(/^RESULT win .* hits_taken=0 /)(lines),
 }));
+
+// Tick combat (docs/TICK_COMBAT.md; `--combat=tick`, off by default): the duel runs on a fixed clock and the bot's fight
+// is decided by its own dice (`--tickseed=`), so the same seed must play the same fight tick for tick. Two runs of one
+// seed: both are won, and their "TICK <n> <what>" lines (every attack, parry, dodge, cut, opening and the end, with the
+// tick each fell on) are the same.
+scenario('duel-tick', 'tick combat (--combat=tick): a bot wins duels on the tick clock, and the same seed twice gives the same tick log', async (ctx) => {
+  const notes = [];
+  // A short fight that must be won, and a long one against a guardian (feints, heavy blows, blade locks, posture).
+  for (const [name, args, want] of [
+    ['thrall', ['--autoplay=x', '--wild=thrall', '--tickseed=7'], /^RESULT win Field Thrall .* foes=1$/],
+    ['guardian', ['--autoplay=x', '--kind=guardian', '--floor=2', '--skills=20', '--tickseed=11'], /^RESULT \w+ /]]) {
+    const logs = [];
+    for (const run of [1, 2]) {
+      let log = [];
+      const res = await solo(ctx, {
+        args: [...args, '--combat=tick'], finish: /^RESULT /, seconds: 200,
+        verify: (lines) => { log = lines.filter((l) => /^TICK \d+ /.test(l)); return expectResult(want)(lines); },
+      });
+      if (!res.ok || process.env.TICK_LOG) notes.push(...res.notes.map((x) => `${name} run ${run}: ${x}`));
+      if (process.env.TICK_LOG) notes.push(...log);
+      if (!res.ok) return { ok: false, notes };
+      logs.push(log);
+    }
+    const [a, b] = logs;
+    notes.push(`${name}: ${a.length} tick log lines, the same in both runs; last: ${a[a.length - 1]}`);
+    const need = ['atk', 'parry', 'cut', 'open', 'end'].filter((w) => !a.some((l) => new RegExp(`^TICK \\d+ ${w}\\b`).test(l)));
+    if (need.length) return { ok: false, notes: [...notes, `${name}: tick log has no ${need.join(', ')} line`] };
+    const at = a.findIndex((l, i) => l !== b[i]);
+    if (at >= 0 || a.length !== b.length) {
+      const i = at >= 0 ? at : Math.min(a.length, b.length);
+      notes.pop();
+      return { ok: false, notes: [...notes, `${name}: the two runs differ at line ${i + 1} (${a.length} and ${b.length} lines): "${a[i]}" and "${b[i]}"`] };
+    }
+  }
+  return { ok: true, notes };
+});
 
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
@@ -1272,11 +1310,16 @@ const BUDGET = {
       // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
       // 10 Dec 2026 (owner, card): marsh 190 and forest 145 for the gear outline (PR 34, about +12 draws a stop); the Full
       // limits raised on the same card (ruins 150, ashlands 130) are now under the desktop tier's one ceiling.
-      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
+      // 11 Dec 2026 (owner, card: "Raise limits, phones get them on dev"): the modular figures on the phone tier, worn light
+      // (mj_figure.gd). Each stop is read once the figures have settled (soak_bot.gd _survey_line); limits are two runs'
+      // readings plus about 2 MB. Raised: malloc title 60 to 66, ruins 70 to 72, duel-solo 71 to 73, tower 58 to 61,
+      // duel-pack 65 to 67; video title 17.5 to 24, village 21 to 23, meadow 21 to 24; memory size 96 to 116 (the heap's
+      // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
+      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 145],
-        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 155], 'duel-pack': [65, 19.5, 220],
+        'title': [66, 24, 185], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
+        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
+        'duel-solo': [73, 25, 320], 'tower': [61, 14.5, 155], 'duel-pack': [67, 19.5, 220],
       },
     },
   ],
@@ -1538,7 +1581,8 @@ scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the d
 // Two clients, one browser each, on `relayCount` shared local relays. Passes
 // when both print "PVP done" and every relay saw exactly one challenge, one
 // accept, one dead and as many res as atk.
-async function pvp(ctx, relayCount) {
+async function pvp(ctx, relayCount, extra = [], extraB = null) {
+  if (process.env.COMBAT_TICK && !extra.length) extra = ['--combat=tick'];
   const relays = [];
   for (let i = 0; i < relayCount; i++) relays.push(await ctx.newRelay());
   const urls = relays.map((r) => r.url);
@@ -1546,7 +1590,7 @@ async function pvp(ctx, relayCount) {
   const b = await ctx.client('B');
   a.stopRe = /^PVP done/;
   b.stopRe = /^PVP done/;
-  await Promise.all([a.start(ctx.base, ['--autoplay=pvp_a'], urls), b.start(ctx.base, ['--autoplay=pvp_b'], urls)]);
+  await Promise.all([a.start(ctx.base, ['--autoplay=pvp_a', ...extra], urls), b.start(ctx.base, ['--autoplay=pvp_b', ...(extraB || extra)], urls)]);
   const r = await waitUntil([a, b], () => a.find(/^PVP done/) && b.find(/^PVP done/), 420);
   await sleep(1500);
   const notes = errorNotes([a, b]);
@@ -1598,7 +1642,7 @@ async function pvp(ctx, relayCount) {
     for (const x of ['challenge', 'accept', 'dead']) if (n(x) !== 1) wrong.push(`${x} x${n(x)}, wanted 1`);
     if (wrong.length) { ok = false; notes.push(`${tag}${wrong.join('; ')}`); }
   });
-  return { ok, notes };
+  return { ok, notes, lines: [...a.lines, ...b.lines] };
 }
 
 // ---- 3b. Act 1 quest bot (docs/story/ACT1.md) and old-save compatibility
@@ -1805,6 +1849,31 @@ scenario('quest-save', 'saves from earlier builds keep their quest progress step
 }, true);
 
 scenario('pvp', 'two players duel through one relay', (ctx) => pvp(ctx, 1), true);
+// Tick combat between two players (docs/TICK_COMBAT.md, "Player against player"): the ordinary two-player checks, and
+// every attack carries the tick it lands on, the defender shows at least 3 ticks of it and decides it at that tick.
+scenario('pvp-tick', 'two players duel under tick combat: attacks carry their landing tick and the defender decides them on it', async (ctx) => {
+  const res = await pvp(ctx, 1, ['--combat=tick']);
+  if (!res.ok) return res;
+  const notes = res.notes;
+  const lines = res.lines.filter((l) => /^PVPTICK /.test(l));
+  const num = (l, k) => Number((new RegExp(`\\b${k}=(-?\\d+)`).exec(l) || [])[1]);
+  const defs = lines.filter((l) => /^PVPTICK def /.test(l));
+  const atks = lines.filter((l) => /^PVPTICK atk /.test(l));
+  const outs = lines.filter((l) => /^PVPTICK res (hit|blocked|dodged) /.test(l));
+  const late = outs.map((l) => num(l, 'at') - num(l, 'lands')).sort((x, y) => x - y);
+  notes.push(`${atks.length} attacks sent with a landing tick, ${defs.length} defended on it; shown ticks ${defs.map((l) => num(l, 'left')).join(',')}; decided (ticks after the landing tick) ${late.join(',')}`);
+  const wrong = [];
+  if (!atks.length || !defs.length) wrong.push('no attack carried a tick');
+  const sent = new Set(atks.map((l) => num(l, 'lands')));
+  if (defs.some((l) => !sent.has(num(l, 'lands')))) wrong.push('a defender used a landing tick no attacker sent');
+  if (defs.some((l) => num(l, 'left') < 3 || num(l, 'left') > num(l, 'of') || num(l, 'of') < 6)) wrong.push('a windup shown outside 3 ticks to its whole, or shorter than 6 ticks');
+  const mid = late.length ? late[Math.floor(late.length / 2)] : 0;
+  if (Math.abs(mid) > 2) wrong.push(`blows are decided ${mid} ticks from their landing tick (median), wanted within 2`);
+  if (wrong.length) return { ok: false, notes: [...notes, ...wrong] };
+  return { ok: true, notes };
+}, true);
+// A tick player against one without ticks (or on an older build): the extra keys are ignored and the duel is played by the old rule.
+scenario('pvp-mixed', 'a player under tick combat duels one without it: the ordinary two-player checks pass', (ctx) => pvp(ctx, 1, ['--combat=tick'], ['--combat=off']));
 scenario('pvp-2relay', 'two players duel through the same two relays, duplicates dropped', (ctx) => pvp(ctx, 2), true);
 
 // ---- 7. RigVisual contract (docs/RIG_PLAN.md R1, docs/CHAR_PROOF.md): since Build 22 the rig is every figure of the
