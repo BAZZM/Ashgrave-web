@@ -615,9 +615,9 @@
    "file": "neck_heir_scarf.glb",
    "slot": "neck",
    "layer": "cloak",
-   "tris": 562,
-   "verts": 358,
-   "bytes": 59780,
+   "tris": 590,
+   "verts": 366,
+   "bytes": 60852,
    "bones_weighted": [
     "chest",
     "cloth_scarf_1",
@@ -656,9 +656,9 @@
    "file": "torso_heir_shirt.glb",
    "slot": "torso",
    "layer": "underclothes",
-   "tris": 1070,
-   "verts": 670,
-   "bytes": 105048,
+   "tris": 1366,
+   "verts": 878,
+   "bytes": 141764,
    "bones_weighted": [
     "chest",
     "head",
@@ -673,6 +673,7 @@
    "materials": [
     "cloth_navy",
     "leather",
+    "shadow",
     "steel"
    ],
    "hides_regions": [
@@ -920,7 +921,7 @@
    "layer": "armour",
    "tris": 378,
    "verts": 273,
-   "bytes": 52296,
+   "bytes": 52532,
    "bones_weighted": [
     "chest",
     "cloth_mantle_1",
@@ -9509,9 +9510,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.3,
-     "verts_inside": 12,
-     "verts_under_2mm": 23
+     "min_clearance_mm": -7.2,
+     "verts_inside": 5,
+     "verts_under_2mm": 13
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -0.8,
@@ -10306,9 +10307,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -32.0,
-     "verts_inside": 30,
-     "verts_under_2mm": 37
+     "min_clearance_mm": -19.6,
+     "verts_inside": 26,
+     "verts_under_2mm": 30
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -6.7,
@@ -11103,9 +11104,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.3,
-     "verts_inside": 14,
-     "verts_under_2mm": 19
+     "min_clearance_mm": -6.9,
+     "verts_inside": 4,
+     "verts_under_2mm": 6
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -2.8,
@@ -11900,9 +11901,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.4,
-     "verts_inside": 17,
-     "verts_under_2mm": 22
+     "min_clearance_mm": -17.5,
+     "verts_inside": 8,
+     "verts_under_2mm": 10
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -6.4,
@@ -12697,9 +12698,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.3,
-     "verts_inside": 22,
-     "verts_under_2mm": 29
+     "min_clearance_mm": -17.6,
+     "verts_inside": 12,
+     "verts_under_2mm": 16
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -6.0,
@@ -13494,9 +13495,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.4,
-     "verts_inside": 19,
-     "verts_under_2mm": 24
+     "min_clearance_mm": -19.7,
+     "verts_inside": 10,
+     "verts_under_2mm": 12
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -6.5,
@@ -14291,9 +14292,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.3,
-     "verts_inside": 17,
-     "verts_under_2mm": 22
+     "min_clearance_mm": -6.9,
+     "verts_inside": 6,
+     "verts_under_2mm": 9
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -6.4,
@@ -15088,9 +15089,9 @@
      "verts_under_2mm": 0
     },
     "torso_heir_shirt": {
-     "min_clearance_mm": -29.4,
-     "verts_inside": 19,
-     "verts_under_2mm": 24
+     "min_clearance_mm": -19.7,
+     "verts_inside": 10,
+     "verts_under_2mm": 12
     },
     "arms_heir_wraps": {
      "min_clearance_mm": -6.5,

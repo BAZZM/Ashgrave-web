@@ -37,6 +37,28 @@ the beards are kept.
 
 - QC: `qc_v6/v6_town_face_after_before.jpg` (face demo, elder, fisher, smith; after above, before below).
 
+### 3. The hero's back
+The heir's back read as a flat grey slab with small black rectangles. Changed in
+`../heirclothes/tools/make_heir_clothes.py` (and `shirt_back` added to `torso_heir_shirt` in `tools/make_modular.py`):
+- The black rectangles were the `belts` and `strap` objects: stair-stepped copies of body faces, with the hip belt
+  cutting through the back skirt's top edge. Both are now clean bands; the hip belt sits over the skirt top.
+- A bevelled `leather` baldric from the left shoulder to the right hip with a steel buckle low on the back.
+- A new `shirt_back` part: a spine seam, two folds over each shoulder blade and one above the belt.
+- The back sheath is shorter (to mid-back), thicker and closer in, with a steel throat and chape; hilt unchanged.
+- The scarf's back hem is torn to points instead of square notches; the pauldron's mantle is grey only as a ragged
+  hem band instead of scattered squares.
+
+| file | tris before | after |
+|---|---|---|
+| torso_heir_shirt | 1,070 | 1,366 |
+| neck_heir_scarf | 562 | 590 |
+| shoulder_l_heir_pauldron | 378 | 378 |
+
+- QC: `qc_v6/v6_heir_back_after_before.jpg` (front, 3/4 back, back, close-up, Running_A from behind; after above).
+- Rough: leather, navy and shadow are all near-black, so the new detail reads through relief, the ink outline and the
+  steel fittings rather than colour; the hip belt is slightly wider at the back; lean 1 and Walking_A not rendered.
+  The fused one-mesh heir in `heirclothes/` was not re-exported.
+
 ---
 
 ## Batch 5 (v5): Jamsheed, the town cast, the new cast, villagers

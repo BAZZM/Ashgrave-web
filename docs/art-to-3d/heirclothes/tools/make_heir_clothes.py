@@ -297,10 +297,6 @@ parts.append(shell("boots", faces_of("boot") + faces_of("toecap"), 0.013, "leath
 for s_ in "lr":
     tc = [i for i in faces_of("toecap") if (FC[i][0] > 0) == (s_ == "l")]
     parts.append(shell(f"toecap.{s_}", tc, 0.024, "steel", rigid=f"toes.{s_}"))
-parts.append(shell("belts", belt, lambda s_: 0.020 + (0.003 if P[s_][2] > 1.05 else 0.0), "leather"))
-parts.append(shell("strap", strap, lambda s_: 0.016 if cls[0] else 0.016, "leather",
-                   push=lambda co, s_: co + Vector(NRM[s_]) * (0.016 if P[s_][2] > 1.30 else 0.0)))
-
 # ---------------------------------------------------------------- free cloth: grids
 def grid_obj(name, rows, mats_of_face, keep_face=None):
     """rows: list of rows of Vector; quads between consecutive rows/columns. mats_of_face(r, c) -> material."""
@@ -320,6 +316,144 @@ def grid_obj(name, rows, mats_of_face, keep_face=None):
     for m in MNAMES:
         me.materials.append(MAT[m])
     return new_obj(name, me)
+
+
+# ---- belts, cross strap (baldric) and the back's shirt detail: clean bands laid on the body (not copies of body
+#      faces: those gave stair-stepped edges and dark slivers on the back)
+def detail_obj(name, grids):
+    """One object from several grids [(rows, mat(r, c))]; faces turned away from the body; the body's weights."""
+    bm_ = bmesh.new()
+    for rows, mat in grids:
+        vs = [[bm_.verts.new(p_) for p_ in row] for row in rows]
+        for r in range(len(rows) - 1):
+            for c in range(len(rows[0]) - 1):
+                f = bm_.faces.new((vs[r][c], vs[r][c + 1], vs[r + 1][c + 1], vs[r + 1][c]))
+                f.material_index = MNAMES.index(mat(r, c))
+                f.smooth = True
+    bmesh.ops.remove_doubles(bm_, verts=bm_.verts[:], dist=1e-5)
+    bm_.normal_update()
+    for f in bm_.faces:
+        cen = f.calc_center_median()
+        loc, _, _, _ = BODY_BVH.find_nearest(cen)
+        if f.normal.dot(cen - loc) < 0:
+            f.normal_flip()
+    me = bpy.data.meshes.new(name)
+    bm_.to_mesh(me)
+    bm_.free()
+    for m in MNAMES:
+        me.materials.append(MAT[m])
+    o = new_obj(name, me)
+    for v in me.vertices:
+        w = body_weights(v.co)
+        for j in np.nonzero(w > 1e-4)[0]:
+            o.vertex_groups[GN[j]].add([v.index], float(w[j]), "REPLACE")
+    return o
+
+
+def out_from(origin, d, off):
+    """The body surface along d from a point inside the trunk, `off` outside it."""
+    loc, nrm, _, _ = BODY_BVH.ray_cast(origin, d, 0.6)
+    if loc is None:
+        return wrap_out(origin + d * 0.15, off)
+    if nrm.dot(d) < 0:
+        nrm = -nrm
+    co = loc + (nrm + d).normalized() * off
+    l2, n2, _, _ = BODY_BVH.find_nearest(co)
+    return l2 + n2 * off if (co - l2).dot(n2) < off else co
+
+
+def on_back(x, z, off):
+    loc, nrm, _, _ = BODY_BVH.ray_cast(Vector((x, 0.6, z)), Vector((0, -1, 0)))
+    if loc is None:
+        return wrap_out(Vector((x, 0.1, z)), off)
+    return loc + nrm * off
+
+
+def belt_ring(z0, z1, off, over_skirt=False):
+    rows = []
+    for z, o_ in ((z0, off - 0.003), ((z0 + z1) / 2, off), (z1, off - 0.003)):
+        row = []
+        for c in range(25):
+            an = 2 * math.pi * (c % 24) / 24
+            ax = Vector((0.0, 0.01, z))
+            d = Vector((math.sin(an), -math.cos(an), 0.0))
+            co = out_from(ax, d, o_)
+            if over_skirt:  # the hip belt sits over the back skirt's top edge (see skirt_panel): nothing pokes through
+                drop = max(0.0, 1.00 - z0)
+                xs = math.sin(an) * (0.170 + 0.30 * drop)
+                ys = -math.cos(an) * ((0.128 if math.cos(an) > 0 else 0.118) + 0.20 * drop) \
+                    + (0.012 if math.cos(an) < 0 else 0.0) - 0.01
+                rs = math.hypot(xs, ys) + 0.009 + (o_ - off)
+                r0 = (co - ax).length
+                if r0 < rs:  # only round the back and the hips: the front panels hang clear of the belt already
+                    co = ax + d * (r0 + (rs - r0) * min(1.0, max(0.0, 0.35 - math.cos(an)) / 0.5))
+            row.append(co)
+        rows.append(row)
+    return rows, (lambda r, c: "leather")
+
+
+parts.append(detail_obj("belts", [belt_ring(0.972, 1.030, 0.025, over_skirt=True), belt_ring(1.057, 1.089, 0.027)]))
+
+SU = Vector((la[0] - lb[0], 0.0, la[1] - lb[1])).normalized()  # along the strap, up to the left shoulder
+SN = Vector((-SU.z, 0.0, SU.x))                                  # across it
+SC = Vector((0.0, 0.01, (la[1] + lb[1]) / 2))                    # inside the trunk, on the strap's plane
+S_HW = 0.022
+
+
+def baldric():
+    """The cross strap: a band round the trunk in the plane of the old strap line (left shoulder to right hip, front
+    and back), a little proud of the shirt, its edges bevelled down to it; a steel buckle low on the back."""
+    lanes = ((-1.0, 0.012), (-0.62, 0.021), (0.62, 0.021), (1.0, 0.012))
+    rows, n = [], 40
+    for k in range(n + 1):
+        ph = 2 * math.pi * (k % n) / n
+        d = SU * math.cos(ph) + Vector((0, 1, 0)) * math.sin(ph)
+        rows.append([out_from(SC + SN * (s_ * S_HW), d, o_) for s_, o_ in lanes])
+    zc = [sum(p_.z for p_ in row) / 4 for row in rows]
+    segs, cur = [], []                                           # the low end tucks under the belts
+    for k in range(n + 1):
+        if zc[k] > 0.995:
+            cur.append(rows[k])
+        elif cur:
+            segs.append(cur); cur = []
+    if cur:
+        segs.append(cur)
+    grids = [(sg, (lambda r, c: "leather")) for sg in segs if len(sg) > 1]
+    bk = []                                                      # buckle: a steel plate on the strap, low on the back
+    for t in (-0.014, 0.014):
+        cx, cz = lb[0] + SU.x * (0.155 + t), lb[1] + SU.z * (0.155 + t)
+        bk.append([on_back(cx + SN.x * s_ * S_HW, cz + SN.z * s_ * S_HW, o_)
+                   for s_, o_ in ((-1.3, 0.019), (-0.8, 0.028), (0.8, 0.028), (1.3, 0.019))])
+    grids.append((bk, (lambda r, c: "steel")))
+    return detail_obj("strap", grids)
+
+
+def back_folds():
+    """Shirt detail on the back, as low ridges with a lit upper plane (navy) and a dark under plane (shadow): the
+    spine seam, two folds over each shoulder blade, one above the belt."""
+    def ridge(a_, b_, hw, hi, n=5, flip=False):
+        a_, b_ = np.array(a_), np.array(b_)
+        dv = (b_ - a_) / np.linalg.norm(b_ - a_)
+        pv = np.array([-dv[1], dv[0]])
+        if (pv[1] < 0) != flip:
+            pv = -pv
+        rows = []
+        for k in range(n + 1):
+            t = k / n
+            e = math.sin(math.pi * t)
+            c_ = a_ + (b_ - a_) * t
+            w = max(hw * e, 0.0015)
+            rows.append([on_back(c_[0] + pv[0] * w, c_[1] + pv[1] * w, 0.007),
+                         on_back(c_[0], c_[1], 0.0095 + hi * e),
+                         on_back(c_[0] - pv[0] * w, c_[1] - pv[1] * w, 0.007)])
+        return rows, (lambda r, c: "cloth_navy" if c == 0 else "shadow")
+    g = [ridge((0.0, 1.40), (0.0, 1.092), 0.008, 0.006, n=8)]                       # spine seam
+    g.append(ridge((-0.128, 1.345), (-0.030, 1.270), 0.010, 0.0065, n=6))            # right shoulder blade
+    g.append(ridge((-0.125, 1.270), (-0.055, 1.205), 0.008, 0.0055))
+    g.append(ridge((0.130, 1.335), (0.080, 1.297), 0.009, 0.0065, n=4))              # left (the strap crosses it)
+    g.append(ridge((0.128, 1.280), (0.035, 1.200), 0.010, 0.0065, n=6))
+    g.append(ridge((0.115, 1.150), (0.025, 1.118), 0.008, 0.0055, n=4))              # bunched above the belt
+    return detail_obj("shirt_back", g)
 
 
 # hips cross-section (the belt line) for the skirt's top
@@ -448,11 +582,16 @@ def drape():
             drop = 0.30 * fr ** 3 + 0.10 * sd + 0.20 * bk ** 2  # V to the sternum, short over the shoulders
             rad = 0.085 + t * (0.15 * sd + 0.11 * fr + 0.12 * bk)
             z = 1.565 - t * drop - 0.03 * t * sd
+            if r == nrow and math.cos(th) < -0.25:
+                z -= 0.022 * (c % 2)                 # the back hem: torn to points (square notches read as marks)
             p_ = Vector((math.sin(th) * rad, -math.cos(th) * rad * 0.95 + 0.012, z))
             # stands 3-6 cm off the body; thick folds running down the cloth
             off = 0.030 + 0.030 * t + 0.014 * t * math.sin(7 * th + 1.3) + 0.006 * math.sin(13 * th)
             row.append(wrap_out(p_, off))
         rows.append(row)
+    for c in range(ncol):
+        if math.cos(2 * math.pi * (c + 0.5) / ncol) < -0.25:
+            reach[c] = nrow
     o = grid_obj("scarf", rows, lambda r, c: "cloth_slate", keep_face=lambda r, c: r < reach[c])
     # weld the seam at the back
     bm_ = bmesh.new(); bm_.from_mesh(o.data)
@@ -498,7 +637,9 @@ def mantle():
             row.append(p_)
         rows.append(row)
     tear = {c: nrow - rng.choice((0, 0, 1, 2)) for c in range(seg)}
-    o = grid_obj("mantle", rows, lambda r, c: "cloth_slate" if (r > 4 and rng.random() < 0.4) else "cloth_bone",
+    # grey only as a ragged band along the torn hem (scattered grey squares read as marks on the back)
+    o = grid_obj("mantle", rows, lambda r, c: "cloth_slate" if ((r > 4 and rng.random() < 0)  # (keeps the rng stream as it was)
+                                                               or r >= tear[c] - 1 - (c % 3 == 0)) else "cloth_bone",
                  keep_face=lambda r, c: r < tear[c])
     js = [Vector((x0 + (x1 - x0) * k / 3, ua_.y, ua_.z + 0.095)) for k in range(4)]
     for k in range(3):
@@ -526,28 +667,29 @@ parts.append(mantle())
 
 # ---- a sheathed blade across the back on the cross strap: hilt over the left shoulder, tip at the right hip
 def sheath():
-    top, tip = (0.12, 1.40), (-0.12, 1.00)
-    nseg = 8
+    top = (lb[0] + SU.x * 0.50, lb[1] + SU.z * 0.50)             # on the strap's line, from the left shoulder blade
+    tip = (lb[0] + SU.x * 0.215, lb[1] + SU.z * 0.215)           # a short sheath: ends at mid-back
+    nseg = 5
     pts = []
     for k in range(nseg + 1):
         t = k / nseg
         x, z = top[0] + (tip[0] - top[0]) * t, top[1] + (tip[1] - top[1]) * t
         loc, nrm, _, _ = BODY_BVH.ray_cast(Vector((x, 0.6, z)), Vector((0, -1, 0)))
-        y = (loc.y if loc else 0.12) + 0.058
+        y = (loc.y if loc else 0.12) + 0.046
         pts.append(Vector((x, y, z)))
     d = (pts[-1] - pts[0]).normalized()
     side = d.cross(Vector((0, 1, 0))).normalized()
     up = Vector((0, 1, 0))
     rows = []
     for k, c_ in enumerate(pts):
-        w = 0.030 * (1.0 - 0.45 * k / nseg)
+        w = 0.021 * (1.0 - 0.30 * k / nseg) if k < nseg else 0.006
         ring = []
         for a_ in range(6):
             an = 2 * math.pi * a_ / 6
-            ring.append(c_ + side * math.cos(an) * w + up * math.sin(an) * 0.014)
+            ring.append(c_ + side * math.cos(an) * w + up * math.sin(an) * (0.015 if k < nseg else 0.005))
         ring.append(ring[0].copy())
         rows.append(ring)
-    sh = grid_obj("sheath", rows, lambda r, c: "leather")
+    sh = grid_obj("sheath", rows, lambda r, c: "steel" if r in (0, nseg - 1) else "leather")  # throat and chape
     # hilt: guard, grip and pommel above the sheath's mouth (steel), pointing up over the left shoulder
     hp = []
     for k, (l_, w) in enumerate(((0.0, 0.07), (0.012, 0.07), (0.016, 0.016), (0.13, 0.014), (0.135, 0.026), (0.16, 0.022))):
@@ -563,6 +705,8 @@ def sheath():
 
 
 parts += sheath()
+parts.append(baldric())
+parts.append(back_folds())
 
 
 # ---------------------------------------------------------------- rigid steel

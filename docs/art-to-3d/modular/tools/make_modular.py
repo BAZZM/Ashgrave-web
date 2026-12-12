@@ -265,7 +265,7 @@ PIECES = [  # file name, slot, layer, objects, hides
     ("head_heir_hood", "head", "cloak", ["hood", "hood_lining", "mask", "eye_band"], ["head_top", "face_upper", "face_lower"],
      {"hides_slots": ["hair", "face"]}),
     ("neck_heir_scarf", "neck", "cloak", ["cowl", "scarf"], ["neck"]),
-    ("torso_heir_shirt", "torso", "underclothes", ["shirt", "belts", "strap", "sheath", "hilt"], ["torso"]),
+    ("torso_heir_shirt", "torso", "underclothes", ["shirt", "shirt_back", "belts", "strap", "sheath", "hilt"], ["torso"]),
     ("arms_heir_wraps", "arms", "underclothes", ["sleeves", "wraps"], ["upper_arms", "forearms"]),
     ("hands_heir_gloves", "hands", "underclothes", ["gloves"], ["hands"]),
     ("legs_heir_trousers", "legs", "underclothes", ["trousers", "kneecop.l", "kneecop.r"], ["legs"]),
@@ -453,7 +453,7 @@ json.dump(regions, open(os.path.join(OUT, "body_regions.json"), "w"), indent=1)
 
 # ---------------------------------------------------------------- clearance check: every key at 1, all at 0.5
 FITTED = {"head_heir_hood": ["hood", "mask"], "neck_heir_scarf": ["cowl", "scarf"],
-          "torso_heir_shirt": ["shirt", "belts", "strap"], "arms_heir_wraps": ["sleeves", "wraps"],
+          "torso_heir_shirt": ["shirt", "shirt_back", "belts", "strap"], "arms_heir_wraps": ["sleeves", "wraps"],
           "hands_heir_gloves": ["gloves"], "legs_heir_trousers": ["trousers"], "feet_heir_boots": ["boots"],
           "torso_plate_test": ["plate"], "head_helm_test": ["helm"]}
 FITTED.update(globals().get("FITTED_EXTRA", {}))  # sets may add their fitted pieces
