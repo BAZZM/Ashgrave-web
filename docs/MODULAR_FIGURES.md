@@ -76,3 +76,13 @@ instance its own copy of the vertices). On both tiers: flat colours share one ma
 is a slim copy (the full one stays with the sources), the clips keep only rotations and the hips' movement. The phone
 limits were raised for it (docs/DECISIONS.md); the modular figure is still built on top of the KayKit one, which is
 where the rest of the cost is.
+
+## Review pass, 12 Dec
+
+- **Duel fighters dress first.** `_later` puts a figure that stands under a duel scene in the first queue with the
+  player's hero, and that queue may take `JOB_MS_FIRST` (12 ms) of a frame. Before, a foe met near a town waited
+  behind every townsperson and the duel opened on the pack figure for many seconds.
+- **A drawn form shadow.** `MJCEL` darkens the side of a figure that faces away from one fixed key (up and left of
+  the view) to 0.66, so pale cloth has a lit and a shaded side wherever the scene's light stands.
+- Still open: the first seconds of a duel started cold show the pack figure; a 415 ms frame was seen on a first
+  hurt; foes' hoods are an empty black (no face piece under them).

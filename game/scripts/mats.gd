@@ -1008,6 +1008,10 @@ void fragment() {
 	if (c.r > 0.12 && c.r > c.g * 1.8 && c.r > c.b * 1.6) {
 		col = vec3(0.5, 0.02, 0.03);
 	}
+	// A drawn form shadow: one fixed key from up and to the left of the view, so a figure in flat pale cloth still has
+	// a lit side and a shaded side wherever the scene's light stands.
+	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
+	col *= dot(n, vec3(-0.45, 0.55, 0.70)) < 0.18 ? 0.66 : 1.0;
 	ALBEDO = mix(col, flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
 }
