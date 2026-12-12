@@ -735,7 +735,8 @@ scenario('war-fort', 'War: a bot clan builds a fort, its tower shoots a raider w
 // ticks. The game prints `WARF <tick> <event> key=value...` for every swing, parry, dodge, shot, deflect and downing
 // (war_fight.gd). A parry must fall on the tick its swing said it lands on, and a deflect on its shot's, each inside
 // its window and perfect only on the landing tick itself; a slam must be dodged, the hero must take part, somebody
-// must go down, and a second run with the same seed must print the same lines.
+// must go down, the hero's keys and gestures must all be taken by the fight (`WAR input`: the hand sends a key or a
+// touch of each kind through the HUD's way in once), and a second run with the same seed must print the same lines.
 scenario('war-fight', 'War: bots and a bot-played hero fight in the world; parries and deflects land on the ticks their blows named, a slam is dodged, someone is downed; two runs with one seed give the same tick log', async (ctx) => {
   const notes = [];
   const runs = [];
@@ -749,7 +750,7 @@ scenario('war-fight', 'War: bots and a bot-played hero fight in the world; parri
     const line = c.find(/^WAR done /) || '';
     notes.push(...errorNotes([c]), `run ${run}: ${fight || 'no WAR fight line'}`, `run ${run}: ${line || 'no WAR done line'}`);
     if (r !== 'ok') return { ok: false, notes };
-    runs.push({ log: c.lines.filter((l) => /^WARF /.test(l)), end: `${fight}\n${line}` });
+    runs.push({ log: c.lines.filter((l) => /^WARF /.test(l)), end: `${fight}\n${line}`, keys: c.find(/^WAR input /) || '' });
   }
   let ok = true;
   const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
@@ -789,6 +790,7 @@ scenario('war-fight', 'War: bots and a bot-played hero fight in the world; parri
   need(of('downed').length > 0, 'nobody was downed');
   need(of('parried').some(hero) && swings.some((w) => w.p === 'me') && swings.some((w) => w.at === 'me'), 'the hero took no part in the fight');
   need(swings.some((w) => w.p !== 'me' && w.at !== 'me'), 'no bot fought a bot');
+  need(runs[0].keys === 'WAR input taken=8 of 8', `the hero's keys and gestures: ${runs[0].keys || 'no WAR input line'}`);
   const hash = (runs[0].end.match(/ hash=(\S+)/) || [])[1] || '';
   need(/^[0-9a-f]{64}$/.test(hash) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
   notes.push(`tick log: ${runs[0].log.length} lines, sha256 ${crypto.createHash('sha256').update(runs[0].log.join('\n')).digest('hex').slice(0, 16)}`);

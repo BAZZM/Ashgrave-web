@@ -10,7 +10,7 @@ extends RefCounted
 ## `--war-day=N` (a war day of N ticks), `--war-speed=N` (N ticks every frame; with --autoplay=war only) and
 ## `--war-fight` (the bots are hunters who look for a fight: one with a greatsword, one with a bow, one with a
 ## longsword; with --autoplay=war a bot plays the hero through the hero's own commands and the report comes after
-## 2400 ticks).
+## 2400 ticks). On the web `?war=fight` on the page URL is `--war-fight`.
 
 const Sim := preload("res://scripts/war_sim.gd")
 const World := preload("res://scripts/war_world.gd")
@@ -82,6 +82,9 @@ func start() -> Vector3:
 			day = int(a.trim_prefix("--war-day="))
 		elif a.begins_with("--war-speed="):
 			_speed = int(a.trim_prefix("--war-speed="))
+	if not auto and OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('war') || ''", true)) == "fight":
+		# `?war=fight` on the page URL is `--war-fight` for a player: three hunters to fight, for playtests.
+		fight_mode = true
 	if bots < 0:
 		bots = 4 if _fort_mode else (3 if auto or fight_mode else 0)
 	if fight_mode and not ticks_given:
@@ -130,6 +133,7 @@ func start() -> Vector3:
 			var hand: RefCounted = brain.new(sim, ME, claims)
 			hand.hunter = true
 			hand.via = act
+			hand.keys = func(e: InputEvent) -> bool: return fight.input(ow.hud, e)
 			_bots.append(hand)
 	if auto:
 		Engine.time_scale = 4.0

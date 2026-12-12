@@ -29,6 +29,10 @@ var hunter := false
 var skill := 65
 ## Where its commands go when not straight to the sim: the view's own way in, for the hero a bot plays.
 var via := Callable()
+## For the `war-fight` check: the HUD's way in for a key or a touch (takes the event, true when the fight took it).
+## The hand tries the hero's keys and gestures through it once, when it first has a foe locked.
+var keys := Callable()
+var _keyed := false
 
 var _rng := RandomNumberGenerator.new()
 ## The blow or arrow being answered: its key, and what to do with how many ticks left.
@@ -195,6 +199,9 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 		if hunter and (p.going or p.dx != 0 or p.dz != 0):
 			_send({"c": "stop"})
 		return hunter
+	if keys.is_valid() and not _keyed and sim.lock_of(id) != "":
+		_keyed = true
+		_try_keys()
 	if p.act != "":
 		return true
 	var q: Dictionary = sim.players[foe]
@@ -264,6 +271,32 @@ func _choose(threat: Dictionary) -> Dictionary:
 				out.what = "dodge"
 				out.left = 1 + spot % 3
 	return out
+
+
+## A light swing and a guard by key, then a swipe (a swing) and a tap (a dodge) on the right of the screen.
+func _try_keys() -> void:
+	var at: Vector2 = (Engine.get_main_loop() as SceneTree).root.get_visible_rect().size * Vector2(0.8, 0.6)
+	var events: Array = []
+	for step: Array in [[KEY_J, true], [KEY_F, true], [KEY_F, false]]:
+		var key := InputEventKey.new()
+		key.keycode = step[0]
+		key.pressed = step[1]
+		events.append(key)
+	for step: Array in [[true, at], [false, at], [true, at], [false, at]]:
+		var touch := InputEventScreenTouch.new()
+		touch.index = 7
+		touch.pressed = step[0]
+		touch.position = step[1]
+		events.append(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.index = 7
+	drag.position = at + Vector2(-90, 0)
+	events.insert(4, drag)
+	var taken := 0
+	for e: InputEvent in events:
+		if keys.call(e):
+			taken += 1
+	print("WAR input taken=%d of %d" % [taken, events.size()])
 
 
 ## Walk toward a spot, asking the way again every few ticks.

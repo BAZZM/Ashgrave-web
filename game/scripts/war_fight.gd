@@ -182,6 +182,8 @@ func tick() -> void:
 	if not sim.players.has(me):
 		return
 	var p: Dictionary = sim.players[me]
+	if _holding and ow.hud.screen != "":
+		hold(false)
 	if _holding and int(p.bt) < 0 and sim.can_act(p):
 		war.act({"c": "block", "on": true, "touch": Look.touch()})
 	var th := _threats()
@@ -409,6 +411,10 @@ func frame(delta: float) -> void:
 		if id == me:
 			ow.hero_yaw = lerp_angle(ow.hero_yaw, yaw, minf(delta * 12.0, 1.0))
 			ow.hero.rotation.y = ow.hero_yaw
+			# The soft lock turns the camera too, slowly, unless the player has just turned it by hand.
+			ow.look_cool -= delta
+			if ow.look_cool <= 0.0:
+				ow.cam_yaw = lerp_angle(ow.cam_yaw, yaw, minf(delta * 1.4, 1.0))
 		elif _fig(id) != null:
 			_fig(id).rotation.y = lerp_angle(_fig(id).rotation.y, yaw, minf(delta * 12.0, 1.0))
 	var now: float = sim.tick + war.tick_part()
@@ -462,7 +468,7 @@ func draw(h: WorldHud) -> void:
 		h.draw_rect(Rect2(Vector2.ZERO, s), col)
 	if lock != "":
 		var keys := "Swipe: strike     Hold: guard     Tap: dodge     Swipe up: deflect" if Look.touch() else "J strike     K heavy     F guard     Shift dodge     Q deflect"
-		h._text(keys, Vector2(s.x * 0.5, s.y - 28), 16, Color(1, 1, 1, 0.6))
+		h._text(keys, Vector2(s.x * 0.5, 132), 16, Color(1, 1, 1, 0.6))
 
 
 ## The ink tell over whoever is winding up at the hero (or over the hero for an arrow): the stroke fills through the
