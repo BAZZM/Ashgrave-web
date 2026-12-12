@@ -1272,11 +1272,15 @@ const BUDGET = {
       // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
       // 10 Dec 2026 (owner, card): marsh 190 and forest 145 for the gear outline (PR 34, about +12 draws a stop); the Full
       // limits raised on the same card (ruins 150, ashlands 130) are now under the desktop tier's one ceiling.
-      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
+      // 11 Dec 2026 (owner, card: "Raise limits, phones get them on dev"): the modular figures on the phone tier, worn light
+      // (mj_figure.gd). Raised to two runs' readings plus about 2 MB: malloc title 60 to 65, village 65 to 69, meadow 66 to 72,
+      // marsh 64 to 67, quarry 65 to 67, duel-solo 71 to 78, tower 58 to 66; video title 17.5 to 19, meadow 21 to 24.5,
+      // duel-solo 25 to 27; memory size 96 to 116 (the heap's next step, 115 read). A real phone test comes before any release.
+      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 145],
-        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 155], 'duel-pack': [65, 19.5, 220],
+        'title': [65, 19, 185], 'land-village': [69, 21, 240], 'land-meadow': [72, 24.5, 190], 'land-forest': [64, 20, 145],
+        'land-marsh': [67, 20, 190], 'land-quarry': [67, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
+        'duel-solo': [78, 27, 320], 'tower': [66, 14.5, 155], 'duel-pack': [65, 19.5, 220],
       },
     },
   ],

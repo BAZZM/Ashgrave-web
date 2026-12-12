@@ -131,8 +131,8 @@ static func wanted(rig_kind: String) -> String:
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
 		if want == "":
-			# The modular figures are the default at Full (11 Dec, desktop tier); the phone tier (Safe) keeps the KayKit
-			# figures until the modular ones fit its memory budget. `?figures=kaykit` / `?figures=mod` choose either anywhere.
+			# The modular figures are the default on both tiers (owner, 11 Dec; the phone tier wears them light: mj_figure.gd).
+			# `?figures=kaykit` keeps the KayKit figures.
 			want = "mod"
 		_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
 		_slim = want in ["slim", "heir", "mod"]
@@ -940,8 +940,8 @@ func _hull() -> bool:
 
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
 ## by what it wears. The next figure in the same outfit (the hero in every duel, a pack of one kind) takes it ready-made:
-## no piece is fetched, read or joined, and they share the one mesh. The last MADE_MAX outfits are kept.
-const MADE_MAX := 6
+## no piece is fetched, read or joined, and they share the one mesh. The last MADE_MAX outfits are kept (each holds its mesh in video memory).
+const MADE_MAX := 3
 static var _made := {}
 static var _made_order: Array = []
 var _made_key := ""
