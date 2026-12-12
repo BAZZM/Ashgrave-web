@@ -1311,14 +1311,15 @@ const BUDGET = {
       // 10 Dec 2026 (owner, card): marsh 190 and forest 145 for the gear outline (PR 34, about +12 draws a stop); the Full
       // limits raised on the same card (ruins 150, ashlands 130) are now under the desktop tier's one ceiling.
       // 11 Dec 2026 (owner, card: "Raise limits, phones get them on dev"): the modular figures on the phone tier, worn light
-      // (mj_figure.gd). Raised to two runs' readings plus about 2 MB: malloc title 60 to 65, village 65 to 69, meadow 66 to 72,
-      // marsh 64 to 67, quarry 65 to 67, duel-solo 71 to 78, tower 58 to 66; video title 17.5 to 19, meadow 21 to 24.5,
-      // duel-solo 25 to 27; memory size 96 to 116 (the heap's next step, 115 read). A real phone test comes before any release.
+      // (mj_figure.gd). Each stop is read once the figures have settled (soak_bot.gd _survey_line); limits are two runs'
+      // readings plus about 2 MB. Raised: malloc title 60 to 66, ruins 70 to 72, duel-solo 71 to 73, tower 58 to 61,
+      // duel-pack 65 to 67; video title 17.5 to 24, village 21 to 23, meadow 21 to 24; memory size 96 to 116 (the heap's
+      // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [65, 19, 185], 'land-village': [69, 21, 240], 'land-meadow': [72, 24.5, 190], 'land-forest': [64, 20, 145],
-        'land-marsh': [67, 20, 190], 'land-quarry': [67, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [78, 27, 320], 'tower': [66, 14.5, 155], 'duel-pack': [65, 19.5, 220],
+        'title': [66, 24, 185], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
+        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
+        'duel-solo': [73, 25, 320], 'tower': [61, 14.5, 155], 'duel-pack': [67, 19.5, 220],
       },
     },
   ],
