@@ -1,0 +1,130 @@
+extends RefCounted
+
+## War mode's numbers, all in one place (war_sim.gd reads them, nothing else decides a rule). Lengths are centimetres,
+## times are ticks of war_sim.TICK (0.1 s), so 600 ticks are a minute.
+
+## Clans: what founding costs at the registry, how many members, and the garlic a new war character starts with.
+const CLAN := {"found_cost": 50, "cap": 8, "start_garlic": 100, "name_max": 20}
+## A claim: the circle's radius, the gap kept between two claims, from the town wall and from a gather node.
+const CLAIM := {"r": 1000, "gap": 400, "town_gap": 600, "node_gap": 200}
+## A war day: upkeep falls due once a day. 12000 ticks are 20 minutes (`--war-day=N` shortens it for tests).
+const DAY_TICKS := 12000
+## Upkeep a day: this much for every `per` pieces (rounded up), taken from the clan store. Unpaid, every piece loses
+## `decay` percent of its full health that day.
+const UPKEEP := {"cost": {"log": 2}, "per": 6, "decay": 10}
+## A cost named here may be paid in any of these materials (the first the payer has).
+const GROUPS := {"log": ["oak_log", "pine_log"]}
+## Materials War has that the story does not (game/data/crafting.json has the rest).
+const MATS := {"stone": "Delf stone", "pyre_salt": "Pyre salt", "iron_bar": "Iron bar", "carriage": "Gun carriage", "stone_shot": "Stone shot",
+	"iron_shot": "Iron shot", "powder": "Powder"}
+## Gather spots War adds to the land's trees and rocks (war_world.gd places them by the seed): what they give, the
+## regions (the land's biome ids) they are in, how many in each, how much one holds and the ticks before it is back.
+## Pyre salt is only in the deadly regions (The Ashlands, Kingsrubble, Mirefen), and rare.
+const FINDS := [
+	{"mat": "pyre_salt", "kind": "pyre", "regions": ["ashlands", "ruins", "marsh"], "per": 2, "charges": 1, "back": 3000},
+	{"mat": "grave_dust", "kind": "mound", "regions": ["ruins", "marsh"], "per": 2, "charges": 2, "back": 1200},
+	{"mat": "cinder", "kind": "cinders", "regions": ["ashlands", "quarry"], "per": 2, "charges": 2, "back": 1200},
+	{"mat": "hide", "kind": "carcass", "regions": ["meadow", "forest"], "per": 2, "charges": 2, "back": 1200},
+]
+## A powder keg: one gathering in `one_in` at a spot that gives `from` turns one up as well, worth this much powder.
+## (War has no Jamsheed yet; when he comes his drop calls war_sim.gd's grant_keg.)
+const KEG := {"from": "pyre_salt", "one_in": 5, "powder": 6}
+## Tiers: what one unit of a piece costs, and the health of a piece of 100 percent.
+const TIERS := {
+	"timber": {"label": "Timber", "cost": {"log": 1}, "hp": 200},
+	"stone": {"label": "Stone", "cost": {"stone": 1}, "hp": 700},
+	"iron": {"label": "Iron", "cost": {"iron_ore": 1}, "hp": 3000},
+}
+const TIER_ORDER := ["timber", "stone", "iron"]
+## Pieces: kind (edge of a 4 m cell, a whole cell, or the banner), units of the tier's cost, health in percent of the
+## tier's, how many a fort may have (0: any number).
+const PIECES := {
+	"wall": {"label": "Wall", "kind": "edge", "units": 4, "hp": 100, "max": 0},
+	"gate": {"label": "Gate", "kind": "edge", "units": 5, "hp": 80, "max": 0},
+	"tower": {"label": "Tower", "kind": "cell", "units": 8, "hp": 150, "max": 4},
+	"workshop": {"label": "Workshop", "kind": "cell", "units": 6, "hp": 100, "max": 2},
+	"store": {"label": "Store", "kind": "cell", "units": 6, "hp": 100, "max": 1},
+	"banner": {"label": "Clan banner", "kind": "banner", "units": 3, "hp": 150, "max": 1},
+}
+const PIECE_ORDER := ["wall", "gate", "tower", "workshop", "store", "banner"]
+const FORT := {"max_pieces": 40}
+## Damage to a piece by what hits it and the piece's tier. "hand" is hacking at it; the cannons come in phase 4.
+const DAMAGE := {
+	"hand": {"timber": 4, "stone": 0, "iron": 0},
+	"cannon_light": {"timber": 150, "stone": 90, "iron": 0},
+	"mortar": {"timber": 250, "stone": 200, "iron": 150},
+}
+## What a player may hit a piece with by command, and the ticks between two hits.
+const HIT := {"by_command": ["hand"], "every": 10, "reach": 300}
+## Towers: a tower in range of a player who is not of its clan looses one arrow from the clan store every `every` ticks.
+const TOWER := {"range": 1200, "every": 20, "dmg": 8}
+## What a workshop makes: materials from the clan store in, into the clan store out.
+## The workshop is the forge too.
+const RECIPES := {
+	"arrow": {"label": "Arrows", "in": {"log": 1}, "out": {"arrow": 5}, "ticks": 20},
+	"iron_bar": {"label": "Iron bar", "in": {"iron_ore": 2}, "out": {"iron_bar": 1}, "ticks": 40},
+	"carriage": {"label": "Gun carriage", "in": {"log": 4, "hide": 2}, "out": {"carriage": 1}, "ticks": 80},
+	"stone_shot": {"label": "Stone shot", "in": {"stone": 1}, "out": {"stone_shot": 4}, "ticks": 30},
+	"iron_shot": {"label": "Iron shot", "in": {"iron_bar": 1}, "out": {"iron_shot": 4}, "ticks": 30},
+	"powder": {"label": "Powder", "in": {"grave_dust": 1, "cinder": 1, "pyre_salt": 1}, "out": {"powder": 4}, "ticks": 40},
+}
+const RECIPE_ORDER := ["arrow", "iron_bar", "carriage", "stone_shot", "iron_shot", "powder"]
+## Assembling a cannon in a workshop takes this many ticks: 6000 are 10 minutes (`--war-assemble=N` shortens it for
+## tests). The parts are loaded into the workshop first; they, and a cannon half made, drop in a sack when it breaks.
+const ASSEMBLE_TICKS := 6000
+## The cannons. parts: what the workshop needs; hp; speed: centimetres a tick while a player pushes it (a player walks
+## 55); settle: ticks it must stand still before it fires; reload: ticks between shots; near and range: how near and
+## far it throws; fly: centimetres a tick of its shot; arc: the shot goes over walls and lands where it is aimed, give
+## or take `scatter`; hit: the DAMAGE row; splash and splash_dmg: players this near the landing lose this much health;
+## hold: the powder, and the shot, it carries.
+const CANNONS := {
+	"light": {"label": "Light cannon", "parts": {"iron_bar": 4, "carriage": 1}, "hp": 300, "speed": 40, "settle": 10, "reload": 50, "near": 300,
+		"range": 1800, "fly": 400, "arc": false, "scatter": 0, "hit": "cannon_light", "splash": 250, "splash_dmg": 10, "hold": 12},
+	"mortar": {"label": "Heavy mortar", "parts": {"iron_bar": 8, "carriage": 2}, "hp": 500, "speed": 12, "settle": 100, "reload": 200, "near": 800,
+		"range": 3000, "fly": 150, "arc": true, "scatter": 120, "hit": "mortar", "splash": 400, "splash_dmg": 18, "hold": 6},
+}
+const CANNON_ORDER := ["light", "mortar"]
+## What a cannon fires, and the percent of its damage each does. Every shot takes one of these and one powder.
+const AMMO := {"stone_shot": 100, "iron_shot": 130}
+## Round a cannon: how near a player must stand to work it, how far behind the pusher it trails, how far apart the two
+## may come before the grip is lost, how near its landing a mortar's shot finds a piece, what a hand's blow and a
+## shot's splash take from a cannon's health.
+const CANNON := {"reach": 300, "trail": 150, "lose": 450, "find": 260, "hand": 10, "splash": 60}
+## How near its store, workshop or the registry a player must stand to use it, and a sack to loot it.
+const USE_REACH := 500
+## What a fallen fort or a broken store drops lies in a sack for this long.
+const SACK_TICKS := 3000
+## Health. A downed player stands up in Ballusbag with everything they carried (the death zones are phase 5).
+const HP_MAX := 100
+## What a war character starts with: ids of game/data/items.json (the story's starting weapon; no ranged weapon).
+const KIT := {"weapon": "iron_longsword", "ranged": ""}
+## Fighting in the world (phase 2). Lengths are centimetres. Times are seconds, the duel's own where it has one
+## (docs/TICK_COMBAT.md, the tick table), and war_sim.gd turns each into whole ticks with combat_tick.gd; a light
+## swing's windup is not here, it is tick combat's player-against-player windup (Tick.pvp_windup_ticks).
+const FIGHT := {
+	# the soft lock-on reaches this far; a blow lands within `reach` of its target after a step of `lunge` toward it
+	"lock": 700, "reach": 260, "slam_reach": 320, "lunge": 140,
+	# windup of a heavy swing, a slam and a shot; after the blow, before the next action
+	"windup": {"heavy": 1.2, "slam": 1.4, "shoot": 0.6},
+	"recover": {"light": 0.4, "heavy": 0.7, "slam": 1.0, "shoot": 0.5},
+	# health a blow takes, times the weapon's damage in items.json
+	"dmg": {"light": 12, "heavy": 20, "slam": 30},
+	# the plain parry window (never more than combat_tune.gd READ.max_of_windup of the windup; +1 tick on touch)
+	"window": 0.3,
+	# percent of a light blow or an arrow that gets through a guard raised too soon; a heavy blow is not blocked
+	"block_pct": 25,
+	# after the guard comes down, before it can go up again
+	"reblock": 0.4,
+	# a parried attacker staggers this long (more after a perfect parry); a dodged slam leaves its owner open
+	"stagger": 1.25, "stagger_perfect": 0.5, "open": 1.2,
+	# percent of a blow's damage on a staggered player
+	"open_pct": 150,
+	# a dodge: its length, the safe part of it, perfect when it began this close to the blow, centimetres a tick,
+	# and the wait before the next
+	"dodge": 0.46, "iframes": 0.38, "dodge_perfect": 0.18, "dodge_speed": 110, "dodge_cool": 1.0,
+	# a deflect that meets nothing; a blow taken
+	"whiff": 0.34, "hurt": 0.36,
+}
+## Arrows (a player's, and a tower's): how far a player shoots, centimetres a tick in the air (never fewer ticks than
+## tick combat's shortest windup), and the damage, times the ranged weapon's power in items.json.
+const SHOT := {"range": 1400, "speed": 220, "dmg": 4}
