@@ -505,10 +505,13 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 		var src := m.get_active_material(si) as BaseMaterial3D
 		var tex: Texture2D = src.albedo_texture if src != null else null
 		var flat_col := Color(0, 0, 0, -1.0)
+		var ember := false
 		if tex == null or (_slim and not _dressed):  # a plain colour (the bare slim body is the clothes' dark under the gear)
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
-				col = _toned(col)
+				ember = src.resource_name.begins_with("ember")  # ember eyes and trim keep their colour and glow (MJCEL glow)
+				if not ember:
+					col = _toned(col)
 				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else src.resource_name
 				if _tint.has(tn):  # the wearer's stats (_look_tint)
 					col = col.lerp(_tint[tn][0], _tint[tn][1])
@@ -520,7 +523,7 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 		var mat: ShaderMaterial = null
 		var shared := ""
 		if flat_col.a >= 0.0:  # a flat colour: one material for every surface of that colour (and hull or none)
-			shared = "%s|%s" % [flat_col.to_html(), hull]
+			shared = "%s|%s|%s" % [flat_col.to_html(), hull, ember]
 			mat = _flat_mats.get(shared)
 		if mat == null:
 			if tex == null:
@@ -528,6 +531,8 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 				img1.fill(flat_col)
 				tex = ImageTexture.create_from_image(img1)
 			mat = Mats.fresh_shaded("mjcel", {"tex": tex})
+			if ember:
+				mat.set_shader_parameter("glow", 1.2)
 			if Mats.cel() and hull:
 				mat.next_pass = Looks.hull(0.0)
 			if shared != "":
