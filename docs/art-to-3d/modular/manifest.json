@@ -3668,7 +3668,7 @@
    "layer": "underclothes",
    "tris": 1038,
    "verts": 776,
-   "bytes": 104144,
+   "bytes": 115792,
    "bones_weighted": [
     "chest",
     "hand.l",
@@ -3680,6 +3680,7 @@
    ],
    "cloth_chains": [],
    "materials": [
+    "cloth_slate",
     "iron_black",
     "iron_pyre",
     "leather",
@@ -3710,7 +3711,7 @@
    "layer": "underclothes",
    "tris": 520,
    "verts": 385,
-   "bytes": 44660,
+   "bytes": 44664,
    "bones_weighted": [
     "hand.l",
     "hand.r",
@@ -3719,8 +3720,8 @@
    ],
    "cloth_chains": [],
    "materials": [
-    "skin_ash",
-    "stone_grey"
+    "cloth_slate",
+    "skin_ash"
    ],
    "hides_regions": [
     "hands"

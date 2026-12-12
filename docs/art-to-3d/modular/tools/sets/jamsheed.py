@@ -583,7 +583,11 @@ def _jamsheed_build():
     arm_f = faces(("upper_arms", "forearms"))
     askin = reclear(shell(T + "arm_skin", [i for i in arm_f if not wrap_face(i)], 0.005, "skin_ash", clear=0.004),
                     0.004)
-    awrap = reclear(shell(T + "arm_wraps", [i for i in arm_f if wrap_face(i)], 0.011, "stone_grey", smooth=1,
+    def wrap_mat(i):  # batch 6: dark slate cloth, with a thin grey trim band every ~6 cm (it read pure white in game)
+        t, s_ = arm_t(i)
+        return "stone_grey" if (t * 9.0) % 1.0 < 0.16 else "cloth_slate"
+
+    awrap = reclear(shell(T + "arm_wraps", [i for i in arm_f if wrap_face(i)], 0.011, wrap_mat, smooth=1,
                           clear=0.009), 0.009)
     bands, binds, bracers = [], [], []
     for s_ in "lr":
@@ -602,7 +606,7 @@ def _jamsheed_build():
     def hand_mat(fi):
         x = FC[fi][0]
         s_ = "l" if x > 0 else "r"
-        return "stone_grey" if abs(x) < abs(BV[f"hand.{s_}"].x) + 0.040 else "skin_ash"
+        return "cloth_slate" if abs(x) < abs(BV[f"hand.{s_}"].x) + 0.040 else "skin_ash"  # batch 6: darker wraps
 
     hands = shell(T + "hands", faces(("hands",)), 0.006, hand_mat, clear=0.005)
     decimate(hands, 520)

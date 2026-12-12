@@ -59,6 +59,16 @@ The heir's back read as a flat grey slab with small black rectangles. Changed in
   steel fittings rather than colour; the hip belt is slightly wider at the back; lean 1 and Walking_A not rendered.
   The fused one-mesh heir in `heirclothes/` was not re-exported.
 
+### 4. Jamsheed's wraps
+`arms_jamsheed_wraps` and `hands_jamsheed_wraps` read pure white in game. The arm wraps are now `cloth_slate` with a
+thin `stone_grey` trim band about every 6 cm; the hand wraps are `cloth_slate`. Tris unchanged (1,038 and 520). His
+bare skin (`skin_ash`, fingers and upper arms) stays pale as in the art, and the shin wraps keep `stone_grey`.
+- QC: `qc_v6/v6_jamsheed_sheet.jpg`.
+
+### Batch 6 totals
+Five new face pieces (432 tris, about 0.2 MB) and 11 rebuilt pieces; every other file is byte-identical.
+Not tested in Godot from here.
+
 ---
 
 ## Batch 5 (v5): Jamsheed, the town cast, the new cast, villagers
