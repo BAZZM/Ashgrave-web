@@ -20,6 +20,84 @@ Pieces (all objects prefixed hexer_):
 """
 
 
+def _hexer_face6(name, items):
+    """The slot-"face" piece seen in the hood's opening: one object, rigid to `head`. items are
+    ("grid", [theta], [z or f(theta)], off, material, [objects][, pad]) or ("poly", [(theta, z)], off, material, [objects]);
+    a point (theta deg round the head's vertical axis, 0 = straight ahead, + = the figure's left; z) is cast from
+    outside onto the body and the given objects of the hood piece, then set `off` proud of the outermost."""
+    import math
+    from mathutils.bvhtree import BVHTree
+    HEX = {"shadow": "#121317", "ember": "#FF6A1A", "eyes": "#1A1A22", "skin_bare": "#9C7A66",
+           "cloth_indigo": "#2E3A55", "cloth_slate": "#5C6576"}
+    cache = {}
+
+    def trees(objs):
+        k = tuple(o.name for o in objs)
+        if k not in cache:
+            cache[k] = [BODY_BVH] + [BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices],
+                                                          [tuple(p_.vertices) for p_ in o.data.polygons]) for o in objs]
+        return cache[k]
+
+    def cast(th, z, off, objs, pad=0.0):
+        t = math.radians(th)
+        d = Vector((math.sin(t), -math.cos(t), 0.0))
+        o = Vector((0.0, 0.0, z)) + d * 0.5
+        best = 0.42
+        for k, tr in enumerate(trees(objs)):
+            loc, _, _, dist = tr.ray_cast(o, -d, 0.5)
+            if loc is not None and dist - (pad if k == 0 else 0.0) < best:
+                best = dist - (pad if k == 0 else 0.0)  # pad: count the bare skin as that much proud
+        return o - d * (best - off)
+
+    vs, fs, ms = [], [], []
+    for it in items:
+        i0 = len(vs)
+        if it[0] == "grid":
+            _, ths, zs, off, m, objs = it[:6]
+            pad = it[6] if len(it) > 6 else 0.0
+            for z in zs:
+                vs.extend(cast(th, z(th) if callable(z) else z, off, objs, pad) for th in ths)
+            n = len(ths)
+            for r in range(len(zs) - 1):
+                for c in range(n - 1):
+                    fs.append((i0 + r * n + c, i0 + r * n + c + 1, i0 + (r + 1) * n + c + 1, i0 + (r + 1) * n + c))
+                    ms.append(m)
+        else:
+            _, pts, off, m, objs = it
+            vs.extend(cast(th, z, off, objs) for th, z in pts)
+            n = len(pts)
+            vs.append(cast(sum(p_[0] for p_ in pts) / n, sum(p_[1] for p_ in pts) / n, off, objs))
+            for k in range(n):
+                fs.append((i0 + n, i0 + k, i0 + (k + 1) % n))
+                ms.append(m)
+    for k, f in enumerate(fs):  # every face looks out of the hood
+        cen = sum((vs[i] for i in f), Vector()) / len(f)
+        nrm = (vs[f[1]] - vs[f[0]]).cross(vs[f[2]] - vs[f[0]])
+        if nrm.dot(Vector((cen.x, cen.y, 0.0))) < 0:
+            fs[k] = tuple(reversed(f))
+    names = sorted(set(ms))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in vs], [], fs)
+    for n_ in names:
+        m_ = bpy.data.materials.get(n_)
+        if m_ is None:
+            m_ = bpy.data.materials.new(n_)
+            m_.diffuse_color = ns["lin"](HEX[n_])
+            m_.use_nodes = True
+            b_ = m_.node_tree.nodes.get("Principled BSDF")
+            if b_:
+                b_.inputs["Base Color"].default_value = ns["lin"](HEX[n_])
+                b_.inputs["Roughness"].default_value = 0.9
+        me.materials.append(m_)
+    for p_, m in zip(me.polygons, ms):
+        p_.material_index = names.index(m)
+        p_.use_smooth = True
+    me.update()
+    o = ns["new_obj"](name, me)
+    o.vertex_groups["head"].add(list(range(len(me.vertices))), 1.0, "REPLACE")
+    return o
+
+
 def _hexer_build():
     import math
     import random
@@ -252,6 +330,15 @@ def _hexer_build():
         return o
 
     vl = veil()
+    # the face piece (slot face): two dark eye holes torn in the veil, an ember slit glowing in each
+    _fi = []
+    _hole = [(5, 1.708), (14, 1.724), (25, 1.729), (35, 1.721), (27, 1.703), (15, 1.697)]
+    for sg in (1, -1):
+        _fi.append(("poly", [(sg * a_, z_) for a_, z_ in _hole], 0.004, "shadow", [face, vl]))
+    _eye = [(9, 1.708), (16, 1.718), (24, 1.722), (31, 1.719), (24, 1.709), (16, 1.704)]  # an almond slit, the outer corner lifted
+    for sg in (1, -1):
+        _fi.append(("poly", [(sg * a_, z_) for a_, z_ in _eye], 0.008, "ember", [face, vl]))
+    face6 = _hexer_face6(T + "face6", _fi)
 
     # ------------------------------------------------------------ neck: cowl, ragged mantle, the long cape
     cowl = shell(T + "cowl", faces(("neck",)), 0.034, "cloth_indigo", smooth=3, clear=0.026)
@@ -522,6 +609,7 @@ def _hexer_build():
     pieces = [
         ("head_hexer_hood", "head", "cloak", nm(hood, lining, face, vl), ["head_top", "face_upper", "face_lower"],
          {"hides_slots": ["hair"]}),
+        ("head_hexer_face", "face", "underclothes", nm(face6), ["face_upper", "face_lower"]),
         ("neck_hexer_cape", "neck", "cloak", nm(cowl, mnt, cp), ["neck"]),
         ("torso_hexer_tunic", "torso", "underclothes", nm(tunic, belt1, belt2, cord, herbs, bones), ["torso"]),
         ("arms_hexer_sleeves", "arms", "underclothes", nm(sleeves, wraps, bands), ["upper_arms", "forearms"]),
@@ -534,7 +622,7 @@ def _hexer_build():
     OUTFITS["hexer"] = {"pieces": [p[0] for p in pieces], "default_build": {"lean": 0.8}}
     fx = globals().setdefault("FITTED_EXTRA", {})
     fx.update({
-        "head_hexer_hood": nm(hood, face), "neck_hexer_cape": nm(cowl, mnt),
+        "head_hexer_hood": nm(hood, face), "head_hexer_face": nm(face6), "neck_hexer_cape": nm(cowl, mnt),
         "torso_hexer_tunic": nm(tunic, belt1, belt2, cord), "arms_hexer_sleeves": nm(sleeves, wraps, bands),
         "hands_hexer_bare": nm(hands), "legs_hexer_wraps": nm(legs, lbands), "feet_hexer_boots": nm(boots, soles)})
     log("hexer tris " + str({p[0]: sum(tri_count(bpy.data.objects[n_]) for n_ in p[3]) for p in pieces}) +

@@ -1073,6 +1073,42 @@
    "equip_key": "head.cloak"
   },
   {
+   "file": "head_bandit_face.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 132,
+   "verts": 102,
+   "bytes": 30632,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_indigo",
+    "eyes",
+    "skin_bare"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "bandit_face6"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
    "file": "neck_bandit_scarf.glb",
    "slot": "neck",
    "layer": "cloak",
@@ -3107,6 +3143,41 @@
    "equip_key": "head.cloak"
   },
   {
+   "file": "head_hexer_face.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 24,
+   "verts": 28,
+   "bytes": 19860,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember",
+    "shadow"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "hexer_face6"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
    "file": "neck_hexer_cape.glb",
    "slot": "neck",
    "layer": "cloak",
@@ -3849,10 +3920,44 @@
    "kaykit_rest_change": 0.0,
    "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
    "hides_slots": [
-    "hair",
-    "face"
+    "hair"
    ],
    "equip_key": "head.cloak"
+  },
+  {
+   "file": "head_keeper_face.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 52,
+   "verts": 47,
+   "bytes": 22392,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember",
+    "shadow"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "keeper_face6"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
   },
   {
    "file": "neck_keeper_mantle.glb",
@@ -4454,6 +4559,42 @@
     "hair"
    ],
    "equip_key": "head.cloak"
+  },
+  {
+   "file": "head_poacher_face.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 172,
+   "verts": 124,
+   "bytes": 33984,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_slate",
+    "eyes",
+    "skin_bare"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "poacher_face6"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
   },
   {
    "file": "neck_poacher_mantle.glb",
@@ -5175,6 +5316,41 @@
     "hair"
    ],
    "equip_key": "head.cloak"
+  },
+  {
+   "file": "head_seer_face.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 52,
+   "verts": 47,
+   "bytes": 22396,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember",
+    "shadow"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "seer_face6"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
   },
   {
    "file": "neck_seer_mantle.glb",
@@ -8765,6 +8941,7 @@
   "bandit": {
    "pieces": [
     "head_bandit_hood",
+    "head_bandit_face",
     "neck_bandit_scarf",
     "torso_bandit_tunic",
     "arms_bandit_sleeves",
@@ -8871,6 +9048,7 @@
   "hexer": {
    "pieces": [
     "head_hexer_hood",
+    "head_hexer_face",
     "neck_hexer_cape",
     "torso_hexer_tunic",
     "arms_hexer_sleeves",
@@ -8905,6 +9083,7 @@
   "keeper": {
    "pieces": [
     "head_keeper_hood",
+    "head_keeper_face",
     "neck_keeper_mantle",
     "torso_keeper_robe",
     "arms_keeper_bracers",
@@ -8939,6 +9118,7 @@
   "poacher": {
    "pieces": [
     "head_poacher_hood",
+    "head_poacher_face",
     "neck_poacher_mantle",
     "torso_poacher_tunic",
     "arms_poacher_wraps",
@@ -8972,6 +9152,7 @@
   "seer": {
    "pieces": [
     "head_seer_hood",
+    "head_seer_face",
     "neck_seer_mantle",
     "torso_seer_bodice",
     "arms_seer_sleeves",
@@ -9367,6 +9548,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 8.4,
      "verts_inside": 0,
@@ -9557,6 +9743,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 13.3,
      "verts_inside": 0,
@@ -9632,6 +9823,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 16.3,
      "verts_inside": 0,
@@ -9694,6 +9890,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 5.6,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -9761,6 +9962,11 @@
      "min_clearance_mm": -5.9,
      "verts_inside": 4,
      "verts_under_2mm": 6
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.3,
@@ -10139,6 +10345,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 6.8,
      "verts_inside": 0,
@@ -10329,6 +10540,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 12.0,
      "verts_inside": 0,
@@ -10404,6 +10620,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 12.0,
      "verts_inside": 0,
@@ -10466,6 +10687,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 5.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 5.1,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10533,6 +10759,11 @@
      "min_clearance_mm": -2.6,
      "verts_inside": 2,
      "verts_under_2mm": 4
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.3,
@@ -10911,6 +11142,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 8.0,
      "verts_inside": 0,
@@ -11101,6 +11337,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 13.3,
      "verts_inside": 0,
@@ -11176,6 +11417,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 19.5,
      "verts_inside": 0,
@@ -11238,6 +11484,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 5.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -11305,6 +11556,11 @@
      "min_clearance_mm": -3.4,
      "verts_inside": 4,
      "verts_under_2mm": 4
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.3,
@@ -11683,6 +11939,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 7.5,
      "verts_inside": 0,
@@ -11873,6 +12134,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 11.9,
      "verts_inside": 0,
@@ -11948,6 +12214,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 11.9,
      "verts_inside": 0,
@@ -12010,6 +12281,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 5.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12077,6 +12353,11 @@
      "min_clearance_mm": -7.6,
      "verts_inside": 6,
      "verts_under_2mm": 6
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.4,
@@ -12455,6 +12736,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 7.4,
      "verts_inside": 0,
@@ -12645,6 +12931,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 13.3,
      "verts_inside": 0,
@@ -12720,6 +13011,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 22.4,
      "verts_inside": 0,
@@ -12782,6 +13078,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 6.1,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12849,6 +13150,11 @@
      "min_clearance_mm": -4.9,
      "verts_inside": 4,
      "verts_under_2mm": 4
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.3,
@@ -13227,6 +13533,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 7.5,
      "verts_inside": 0,
@@ -13417,6 +13728,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 13.3,
      "verts_inside": 0,
@@ -13492,6 +13808,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 13.5,
      "verts_inside": 0,
@@ -13554,6 +13875,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 5.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -13621,6 +13947,11 @@
      "min_clearance_mm": -4.1,
      "verts_inside": 6,
      "verts_under_2mm": 6
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.3,
@@ -13999,6 +14330,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 7.9,
      "verts_inside": 0,
@@ -14189,6 +14525,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.5,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 13.2,
      "verts_inside": 0,
@@ -14264,6 +14605,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 18.5,
      "verts_inside": 0,
@@ -14326,6 +14672,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 4.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 6.0,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14393,6 +14744,11 @@
      "min_clearance_mm": -4.6,
      "verts_inside": 4,
      "verts_under_2mm": 4
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.4,
@@ -14771,6 +15127,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_bandit_face": {
+     "min_clearance_mm": 12.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_bandit_scarf": {
      "min_clearance_mm": 7.5,
      "verts_inside": 0,
@@ -14961,6 +15322,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_hexer_face": {
+     "min_clearance_mm": 7.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_hexer_cape": {
      "min_clearance_mm": 13.3,
      "verts_inside": 0,
@@ -15036,6 +15402,11 @@
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
+    "head_keeper_face": {
+     "min_clearance_mm": 11.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_keeper_mantle": {
      "min_clearance_mm": 13.5,
      "verts_inside": 0,
@@ -15098,6 +15469,11 @@
     },
     "head_poacher_hood": {
      "min_clearance_mm": 5.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_poacher_face": {
+     "min_clearance_mm": 5.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15165,6 +15541,11 @@
      "min_clearance_mm": -4.1,
      "verts_inside": 6,
      "verts_under_2mm": 6
+    },
+    "head_seer_face": {
+     "min_clearance_mm": 8.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_seer_mantle": {
      "min_clearance_mm": 8.3,

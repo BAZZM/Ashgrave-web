@@ -20,6 +20,84 @@ Pieces (all objects prefixed bandit_):
 """
 
 
+def _bandit_face6(name, items):
+    """The slot-"face" piece seen in the hood's opening: one object, rigid to `head`. items are
+    ("grid", [theta], [z or f(theta)], off, material, [objects][, pad]) or ("poly", [(theta, z)], off, material, [objects]);
+    a point (theta deg round the head's vertical axis, 0 = straight ahead, + = the figure's left; z) is cast from
+    outside onto the body and the given objects of the hood piece, then set `off` proud of the outermost."""
+    import math
+    from mathutils.bvhtree import BVHTree
+    HEX = {"shadow": "#121317", "ember": "#FF6A1A", "eyes": "#1A1A22", "skin_bare": "#9C7A66",
+           "cloth_indigo": "#2E3A55", "cloth_slate": "#5C6576"}
+    cache = {}
+
+    def trees(objs):
+        k = tuple(o.name for o in objs)
+        if k not in cache:
+            cache[k] = [BODY_BVH] + [BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices],
+                                                          [tuple(p_.vertices) for p_ in o.data.polygons]) for o in objs]
+        return cache[k]
+
+    def cast(th, z, off, objs, pad=0.0):
+        t = math.radians(th)
+        d = Vector((math.sin(t), -math.cos(t), 0.0))
+        o = Vector((0.0, 0.0, z)) + d * 0.5
+        best = 0.42
+        for k, tr in enumerate(trees(objs)):
+            loc, _, _, dist = tr.ray_cast(o, -d, 0.5)
+            if loc is not None and dist - (pad if k == 0 else 0.0) < best:
+                best = dist - (pad if k == 0 else 0.0)  # pad: count the bare skin as that much proud
+        return o - d * (best - off)
+
+    vs, fs, ms = [], [], []
+    for it in items:
+        i0 = len(vs)
+        if it[0] == "grid":
+            _, ths, zs, off, m, objs = it[:6]
+            pad = it[6] if len(it) > 6 else 0.0
+            for z in zs:
+                vs.extend(cast(th, z(th) if callable(z) else z, off, objs, pad) for th in ths)
+            n = len(ths)
+            for r in range(len(zs) - 1):
+                for c in range(n - 1):
+                    fs.append((i0 + r * n + c, i0 + r * n + c + 1, i0 + (r + 1) * n + c + 1, i0 + (r + 1) * n + c))
+                    ms.append(m)
+        else:
+            _, pts, off, m, objs = it
+            vs.extend(cast(th, z, off, objs) for th, z in pts)
+            n = len(pts)
+            vs.append(cast(sum(p_[0] for p_ in pts) / n, sum(p_[1] for p_ in pts) / n, off, objs))
+            for k in range(n):
+                fs.append((i0 + n, i0 + k, i0 + (k + 1) % n))
+                ms.append(m)
+    for k, f in enumerate(fs):  # every face looks out of the hood
+        cen = sum((vs[i] for i in f), Vector()) / len(f)
+        nrm = (vs[f[1]] - vs[f[0]]).cross(vs[f[2]] - vs[f[0]])
+        if nrm.dot(Vector((cen.x, cen.y, 0.0))) < 0:
+            fs[k] = tuple(reversed(f))
+    names = sorted(set(ms))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(v) for v in vs], [], fs)
+    for n_ in names:
+        m_ = bpy.data.materials.get(n_)
+        if m_ is None:
+            m_ = bpy.data.materials.new(n_)
+            m_.diffuse_color = ns["lin"](HEX[n_])
+            m_.use_nodes = True
+            b_ = m_.node_tree.nodes.get("Principled BSDF")
+            if b_:
+                b_.inputs["Base Color"].default_value = ns["lin"](HEX[n_])
+                b_.inputs["Roughness"].default_value = 0.9
+        me.materials.append(m_)
+    for p_, m in zip(me.polygons, ms):
+        p_.material_index = names.index(m)
+        p_.use_smooth = True
+    me.update()
+    o = ns["new_obj"](name, me)
+    o.vertex_groups["head"].add(list(range(len(me.vertices))), 1.0, "REPLACE")
+    return o
+
+
 def _bandit_build():
     import math as _m
     import random as _r
@@ -171,6 +249,13 @@ def _bandit_build():
     mask = shell("bandit_mask", faces_in("face_lower"),
                  lambda s_: 0.026 + 0.012 * float(np.clip((1.66 - P[s_][2]) / 0.08, 0, 1)), "cloth_indigo",
                  smooth=8, clear=0.018, flat_top=1.668)
+    # the face piece (slot face): a band of skin round the eyes, two dark eyes, the wrap's doubled top band
+    _fi = [("grid", [-60, -48, -36, -24, -12, 0, 12, 24, 36, 48, 60], [1.660, 1.690, 1.720, 1.745, 1.768], 0.005, "skin_bare", [face], 0.011),
+           ("grid", [-60, -48, -36, -24, -12, 0, 12, 24, 36, 48, 60], [1.628, 1.648, 1.665], 0.006, "cloth_indigo", [face, mask])]
+    _eye = [(7, 1.711), (15, 1.724), (26, 1.730), (35, 1.727), (27, 1.715), (15, 1.707)]  # an almond slit, the outer corner lifted
+    for sg in (1, -1):
+        _fi.append(("poly", [(sg * a_, z_) for a_, z_ in _eye], 0.009, "eyes", [face]))
+    face6 = _bandit_face6("bandit_face6", _fi)
 
     # ------------------------------------------------------------ neck: cowl, shoulder drape, hanging torn ends
     cowl = shell("bandit_cowl", faces_in("neck"), 0.032, "cloth_indigo", smooth=3, clear=0.024)
@@ -470,6 +555,7 @@ def _bandit_build():
     PIECES.extend([
         ("head_bandit_hood", "head", "cloak", ["bandit_hood", "bandit_hood_lining", "bandit_face", "bandit_mask"],
          ["head_top", "face_upper", "face_lower"], {"hides_slots": ["hair"]}),
+        ("head_bandit_face", "face", "underclothes", ["bandit_face6"], ["face_upper", "face_lower"]),
         ("neck_bandit_scarf", "neck", "cloak", ["bandit_cowl", "bandit_drape", "bandit_tails"], ["neck"]),
         ("torso_bandit_tunic", "torso", "underclothes", ["bandit_tunic", "bandit_strap_a", "bandit_strap_b",
                                                          "bandit_belt_1", "bandit_belt_2", "bandit_belt_3",
@@ -483,12 +569,12 @@ def _bandit_build():
         ("skirt_bandit_tunic", "skirt", "cloak", ["bandit_skirt_front", "bandit_skirt_right", "bandit_skirt_back",
                                                   "bandit_skirt_strap"], []),
     ])
-    OUTFITS["bandit"] = {"pieces": ["head_bandit_hood", "neck_bandit_scarf", "torso_bandit_tunic",
+    OUTFITS["bandit"] = {"pieces": ["head_bandit_hood", "head_bandit_face", "neck_bandit_scarf", "torso_bandit_tunic",
                                     "arms_bandit_sleeves", "hands_bandit_gloves", "legs_bandit_trousers",
                                     "feet_bandit_wraps", "skirt_bandit_tunic"],
                          "default_build": {"lean": 0.3, "broad": 0.3}}
     fx = globals().setdefault("FITTED_EXTRA", {})
-    fx.update({"head_bandit_hood": ["bandit_hood", "bandit_face", "bandit_mask"],
+    fx.update({"head_bandit_hood": ["bandit_hood", "bandit_face", "bandit_mask"], "head_bandit_face": ["bandit_face6"],
                "neck_bandit_scarf": ["bandit_cowl", "bandit_drape"],
                "torso_bandit_tunic": ["bandit_tunic", "bandit_strap_a", "bandit_strap_b", "bandit_belt_1",
                                       "bandit_belt_2", "bandit_belt_3"],

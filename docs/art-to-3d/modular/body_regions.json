@@ -5063,14 +5063,28 @@
    "shoulder_l_plate_pauldron": [],
    "shoulder_l_pyre_pauldron": []
   },
-  "shoulder_r": {
-   "shoulder_r_brute_boulder": [],
-   "shoulder_r_guardian5_pauldron": [],
-   "shoulder_r_plate_pauldron": [],
-   "shoulder_r_pyre_pauldron": []
-  },
   "face": {
+   "head_bandit_face": [
+    "face_upper",
+    "face_lower"
+   ],
    "head_face_base": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_hexer_face": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_keeper_face": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_poacher_face": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_seer_face": [
     "face_upper",
     "face_lower"
    ],
@@ -5090,6 +5104,12 @@
     "face_upper",
     "face_lower"
    ]
+  },
+  "shoulder_r": {
+   "shoulder_r_brute_boulder": [],
+   "shoulder_r_guardian5_pauldron": [],
+   "shoulder_r_plate_pauldron": [],
+   "shoulder_r_pyre_pauldron": []
   },
   "hair": {
    "hair_short_messy": [

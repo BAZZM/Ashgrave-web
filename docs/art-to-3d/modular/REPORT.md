@@ -1,5 +1,29 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 6 (v6): faces, the hero's back, Jamsheed's wraps
+
+Pushed one item per commit; QC stills in `qc_v6/`.
+
+### 1. Hooded foe faces
+In game the foes' hoods hide the body's face and the opening read as an empty black hole. Each hooded outfit now has
+a slot `face` piece (layer underclothes, rigid to `head`), built in its own set file and added to its outfit:
+
+| file | tris | what |
+|---|---|---|
+| head_keeper_face | 52 | a `shadow` eye slot over the visor with two `ember` almond slits |
+| head_seer_face | 52 | the same over the bandaged face |
+| head_hexer_face | 24 | two `shadow` eye holes in the veil, an `ember` slit in each |
+| head_bandit_face | 132 | a `skin_bare` eye band with dark eyes and a doubled indigo band on the mask's top |
+| head_poacher_face | 172 | a `cloth_slate` lower-face wrap, a `skin_bare` eye band and dark eyes |
+
+- The keeper's hood no longer hides the `face` slot (`hides_slots` is now `["hair"]`); the other hoods only hid hair.
+- The hoods already fill their openings, so keeper/seer/hexer got eyes on the existing shadow rather than a new face plane.
+- Checked at default, bulk 1, lean 1 and heavy 1 (Idle): nothing pokes through the hoods.
+- QC: `qc_v6/v6_face_<outfit>.jpg` (close front, close 3/4, front/side/back).
+- Rough: the keeper's shadow slot barely shows against the navy visor; the ember eyes carry it.
+
+---
+
 ## Batch 5 (v5): Jamsheed, the town cast, the new cast, villagers
 
 Outfits are named exactly as the rig kind in `game/data/rig.json` `figures`, so the game picks them up with no code.
