@@ -156,6 +156,27 @@ var cinematic := 1.0
 var _shake := 0.0
 var _cam_offset_x := 0.0
 var _look := TITLE_LOOK
+## How far the camera stands back for a tall foe (0 for an ordinary one; set_tall).
+var cam_tall := 0.0
+
+
+## The fight camera's place and aim: CAM_POS and CAM_LOOK, moved back and up for a tall foe so its head clears the bar.
+func cam_home() -> Vector3:
+	return CAM_POS + Vector3(0.0, 0.35, 1.3) * cam_tall
+
+
+func cam_look() -> Vector3:
+	return CAM_LOOK + Vector3(0.0, 0.45, 0.0) * cam_tall
+
+
+## A foe's figure says how tall it stands (mj_figure.gd: an outfit's `scale`, 1.2 for Jamsheed and the great guardians).
+func set_tall(k: float) -> void:
+	var t := clampf((k - 1.0) / 0.2, 0.0, 1.5)
+	if absf(t - cam_tall) < 0.05:
+		return
+	cam_tall = t
+	if fx != null and cam != null and not fx._clamp_ground:
+		fx._cam_to(cam_home(), cam_look(), 0.6)
 var _time_token := 0
 var _base_time := 1.0
 var _bot := ""
@@ -394,7 +415,7 @@ func begin() -> void:
 		hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
-	fx._cam_to(CAM_POS, CAM_LOOK, 1.6)
+	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
 	tw.tween_interval(1.5)
 	tw.tween_property(self, "cinematic", 0.0, 0.5)
@@ -525,7 +546,7 @@ func _lock_start(perfect: bool) -> void:
 	sfx.layer("L3")
 	# A quarter of the way in, narrower: close enough to feel it, clear of a big foe's body.
 	var look := to_local(enemy.get_clash_point())
-	fx._cam_to(CAM_POS.lerp(look, 0.25), look, 0.25, 46.0)
+	fx._cam_to(cam_home().lerp(look, 0.25), look, 0.25, 46.0)
 
 
 func _lock_push() -> void:
