@@ -9,6 +9,10 @@ const PER_REGION := 10
 const BANK := Vector2(0, -6)
 const BANK_R := 8.0
 const SPACING := 12.0
+const REGISTRY := Vector2(7, -4)
+const REGISTRY_R := 6.0
+const Rules := preload("res://scripts/war_rules.gd")
+const Geo := preload("res://scripts/build_geo.gd")
 
 
 static func make(world_seed: int) -> Dictionary:
@@ -36,11 +40,38 @@ static func make(world_seed: int) -> Dictionary:
 				continue
 			var kind: String = Land.tree_at(p.x, p.y) if made % 2 == 0 else Land.rock_at(p.x, p.y)
 			var mat: String = Land.NODES[kind].mat
+			var label := String(mats[mat].name)
+			if region == "quarry" and made % 4 == 1:
+				# Every other rock of The Delf is building stone.
+				kind = "stone"
+				mat = "stone"
+				label = Rules.MATS.stone
 			spots.append(p)
 			nodes.append({"id": "%s%d" % [region, made], "x": roundi(p.x * 100.0), "z": roundi(p.y * 100.0), "mat": mat, "kind": kind,
-				"label": String(mats[mat].name)})
+				"label": label})
 			made += 1
-	return {"seed": world_seed, "bank": {"x": roundi(BANK.x * 100.0), "z": roundi(BANK.y * 100.0), "r": roundi(BANK_R * 100.0)}, "nodes": nodes}
+	return {"seed": world_seed, "bank": {"x": roundi(BANK.x * 100.0), "z": roundi(BANK.y * 100.0), "r": roundi(BANK_R * 100.0)}, "nodes": nodes,
+		"registry": {"x": roundi(REGISTRY.x * 100.0), "z": roundi(REGISTRY.y * 100.0), "r": roundi(REGISTRY_R * 100.0)},
+		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)},
+		"gear": gear()}
+
+
+## For war_sim.gd's `gear`: what the weapons of game/data/items.json do in the war, in whole percent. A greatsword is
+## a heavy weapon (it slams).
+static func gear() -> Dictionary:
+	var out := {}
+	var weapons: Dictionary = Content.dict("items", "weapons")
+	for id: String in weapons:
+		out[id] = {"dmg": roundi(float(weapons[id].damage) * 100.0), "heavy": weapons[id].family == "greatsword"}
+	var ranged: Dictionary = Content.dict("items", "ranged")
+	for id: String in ranged:
+		out[id] = {"power": roundi(float(ranged[id].power) * 100.0)}
+	return out
+
+
+## Where the fighting bots gather: open ground outside the town's first gate, in centimetres.
+static func muster() -> Vector2i:
+	return Vector2i(((Land.VILLAGE + Vector2.from_angle(Land.GATES[0]) * (Land.WALL_R + 14.0)) * 100.0).round())
 
 
 static func _open(p: Vector2) -> bool:
@@ -59,6 +90,11 @@ static func blocked(x: int, z: int) -> bool:
 	var fx := x * 0.01
 	var fz := z * 0.01
 	return not Land.in_bounds(fx, fz) or Land.is_water(fx, fz) or Land.wall_hit(fx, fz)
+
+
+## For war_sim.gd's `buildable`: the ground rules home building has.
+static func buildable(x: int, z: int) -> bool:
+	return Geo.ground_why(Vector2(x * 0.01, z * 0.01)) == ""
 
 
 static func clear(a: Vector2i, b: Vector2i) -> bool:

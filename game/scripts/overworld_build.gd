@@ -7,8 +7,8 @@ extends RefCounted
 ## along x at z = 4b, 1 an edge along z at x = 4a) or a prop's metre and its quarter turn.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
-const Mats := preload("res://scripts/mats.gd")
-const CELL := 4.0
+const Geo := preload("res://scripts/build_geo.gd")
+const CELL := Geo.CELL
 const MAX_PIECES := 300
 const REACH := 3.5
 ## kind: cell, roof, edge or prop. cost: materials (game/data/crafting.json). tall: blocks even a jump. station: a craft station.
@@ -33,8 +33,6 @@ var pick := "floor"
 var ents: Array = []
 var _root: Node3D
 var _ghost: Node3D
-var _ghost_ok: Material
-var _ghost_bad: Material
 var _plan := {}
 var _ghost_key := ""
 ## Blockers by 4 m cell: [a, b, half width, tall] segments.
@@ -66,27 +64,8 @@ static func slot(p: Array) -> String:
 func plan() -> Dictionary:
 	var fwd := Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
 	var t: Vector3 = ow.hero_pos + fwd * REACH
-	var kind: String = PIECES[pick].kind
-	var p: Array
-	if kind == "prop":
-		var rot := posmod(roundi(ow.hero_yaw / (PI * 0.5)) + 2, 4)
-		p = [pick, roundi(t.x), roundi(t.z), rot]
-	else:
-		var cx := floori(t.x / CELL)
-		var cz := floori(t.z / CELL)
-		p = [pick, cx, cz, 0]
-		if kind == "edge":
-			var lx := t.x - cx * CELL
-			var lz := t.z - cz * CELL
-			var best := minf(minf(lz, CELL - lz), minf(lx, CELL - lx))
-			if best == lz:
-				p = [pick, cx, cz, 0]
-			elif best == CELL - lz:
-				p = [pick, cx, cz + 1, 0]
-			elif best == lx:
-				p = [pick, cx, cz, 1]
-			else:
-				p = [pick, cx + 1, cz, 1]
+	var g := Geo.target(PIECES[pick].kind, t, ow.hero_yaw)
+	var p: Array = [pick, g[0], g[1], g[2]]
 	return {"p": p, "why": why_not(p), "boxes": boxes(p)}
 
 
@@ -100,17 +79,9 @@ func why_not(p: Array) -> String:
 		if slot(q) == slot(p):
 			return "Something is built there"
 	for o in _foot(p):
-		if not Land.in_bounds(o.x, o.y) or Land.is_water(o.x, o.y) or Land.on_bridge(o.x, o.y):
-			return "Not on water or off the land"
-		if o.distance_to(Land.VILLAGE) < Land.WALL_R + 6.0:
-			return "Ballusbag's land is not yours to build on"
-		if o.distance_to(Land.TOWER) < 40.0:
-			return "Too near the Ashgrave"
-		if Land.road_dist(o.x, o.y) < 2.5:
-			return "Keep the road clear"
-		for pl in Land.PLACES:
-			if o.distance_to(pl.pos) < float(pl.r) + 3.0:
-				return "Too near %s" % pl.label
+		var ground := Geo.ground_why(o)
+		if ground != "":
+			return ground
 	if def.kind == "cell":
 		var hs := _heights(p)
 		if hs.y - hs.x > 1.2:
@@ -240,35 +211,17 @@ func floor_top(x: float, z: float) -> float:
 
 
 func centre(p: Array) -> Vector2:
-	match PIECES[p[0]].kind:
-		"prop":
-			return Vector2(p[1], p[2])
-		"edge":
-			return Vector2(p[1] * CELL + CELL * 0.5, p[2] * CELL) if int(p[3]) == 0 else Vector2(p[1] * CELL, p[2] * CELL + CELL * 0.5)
-	return Vector2((p[1] + 0.5) * CELL, (p[2] + 0.5) * CELL)
+	return Geo.centre(PIECES[p[0]].kind, p[1], p[2], int(p[3]))
 
 
 ## Points under a piece, for the rules and the ground height.
 func _foot(p: Array) -> Array:
-	var c := centre(p)
-	match PIECES[p[0]].kind:
-		"prop":
-			return [c]
-		"edge":
-			var along := Vector2(1.9, 0) if int(p[3]) == 0 else Vector2(0, 1.9)
-			return [c - along, c, c + along]
-	return [c, c + Vector2(-1.9, -1.9), c + Vector2(1.9, -1.9), c + Vector2(-1.9, 1.9), c + Vector2(1.9, 1.9)]
+	return Geo.foot(PIECES[p[0]].kind, centre(p), int(p[3]) != 0)
 
 
 ## (lowest, highest) ground under a piece.
 func _heights(p: Array) -> Vector2:
-	var lo := INF
-	var hi := -INF
-	for o in _foot(p):
-		var h := Land.height(o.x, o.y)
-		lo = minf(lo, h)
-		hi = maxf(hi, h)
-	return Vector2(lo, hi)
+	return Geo.heights(_foot(p))
 
 
 ## Where a piece stands: the top of a floor it is on, else the highest ground under it.
@@ -311,23 +264,16 @@ func boxes(p: Array) -> Array:
 	var hs := _heights(p)
 	var b := _base(p)
 	var add := func(mat: String, at: Vector3, size: Vector3, yaw := 0.0, tilt := 0.0) -> void:
-		var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, tilt) * Basis.from_scale(size)
-		out.append([mat, Transform3D(basis, at)])
+		out.append(Geo.box(mat, at, size, yaw, tilt))
 	var yaw := 0.0 if int(p[3]) == 0 else PI * 0.5
 	match p[0]:
 		"floor":
 			var depth := hs.y + 0.15 - (hs.x - 0.3)
 			add.call("plank", Vector3(c.x, hs.y + 0.15 - depth * 0.5, c.y), Vector3(CELL, depth, CELL))
 		"wall", "stone":
-			var bury := b - (hs.x - 0.3)
-			var th := 0.3 if p[0] == "wall" else 0.6
-			add.call("wood" if p[0] == "wall" else "wallstone", Vector3(c.x, b - bury + (3.0 + bury) * 0.5, c.y), Vector3(CELL + 0.3, 3.0 + bury, th), yaw)
+			out.append_array(Geo.wall_boxes("wood" if p[0] == "wall" else "wallstone", c, b, hs.x, 0.3 if p[0] == "wall" else 0.6, int(p[3]) != 0))
 		"door":
-			var bury2 := b - (hs.x - 0.3)
-			for side in [-1.0, 1.0]:
-				var off := Vector2(side * 1.4, 0) if int(p[3]) == 0 else Vector2(0, side * 1.4)
-				add.call("wood", Vector3(c.x + off.x, b - bury2 + (3.0 + bury2) * 0.5, c.y + off.y), Vector3(1.5, 3.0 + bury2, 0.3), yaw)
-			add.call("wood", Vector3(c.x, b + 2.7, c.y), Vector3(CELL + 0.3, 0.6, 0.3), yaw)
+			out.append_array(Geo.door_boxes("wood", c, b, hs.x, int(p[3]) != 0))
 		"fence":
 			for side in [-1.9, 0.0, 1.9]:
 				var off2 := Vector2(side, 0) if int(p[3]) == 0 else Vector2(0, side)
@@ -346,25 +292,10 @@ func boxes(p: Array) -> Array:
 				add.call("wallstone", Vector3(c.x + cos(i * PI * 0.5) * 0.6, b + 0.15, c.y + sin(i * PI * 0.5) * 0.6), Vector3(0.45, 0.3, 0.45), i * 0.4)
 			add.call("fire", Vector3(c.x, b + 0.45, c.y), Vector3(0.5, 0.7, 0.5), PI * 0.25)
 		"bench":
-			var r := int(p[3]) * PI * 0.5
-			add.call("plank", Vector3(c.x, b + 0.85, c.y), Vector3(2.0, 0.15, 0.9), r)
-			for sx in [-0.85, 0.85]:
-				var leg := Vector2(sx, 0).rotated(-r)
-				add.call("wood", Vector3(c.x + leg.x, b + 0.4, c.y + leg.y), Vector3(0.15, 0.8, 0.8), r)
+			out.append_array(Geo.bench_boxes(c, b, int(p[3])))
 		"banner":
-			add.call("wood", Vector3(c.x, b + 1.8, c.y), Vector3(0.15, 3.6, 0.15))
-			add.call("cloth_red", Vector3(c.x, b + 2.7, c.y), Vector3(0.05, 1.5, 0.9), int(p[3]) * PI * 0.5)
+			out.append_array(Geo.banner_boxes("cloth_red", c, b, int(p[3])))
 	return out
-
-
-static func _mat(key: String) -> Material:
-	match key:
-		"plank": return Kit.mat("plank", Color("#6B5236"))
-		"wallstone": return Kit.mat("wallstone", Color("#6E6A62"))
-		"thatch": return Kit.mat("thatch", Color(0.4, 0.22, 0.14))
-		"cloth_red": return Kit.mat("cloth_red", Color("#8E2A22"))
-		"fire": return Kit.mat("fire", Color(1.0, 0.55, 0.15), 0.5, 4.0)
-	return Kit.mat("wood", Color(0.34, 0.22, 0.12))
 
 
 func _changed() -> void:
@@ -392,14 +323,11 @@ func _rebuild() -> void:
 		if PIECES[p[0]].kind == "cell":
 			var hs := _heights(p)
 			_floors[Vector2i(p[1], p[2])] = hs.y + 0.15
-	var groups := {}
+	var all: Array = []
 	for i in list.size():
 		var p: Array = list[i]
 		var def: Dictionary = PIECES[p[0]]
-		for bx in boxes(p):
-			if not groups.has(bx[0]):
-				groups[bx[0]] = []
-			groups[bx[0]].append(bx[1])
+		all.append_array(boxes(p))
 		var c := centre(p)
 		if def.kind == "edge":
 			var along := Vector2(CELL * 0.5, 0) if int(p[3]) == 0 else Vector2(0, CELL * 0.5)
@@ -419,18 +347,8 @@ func _rebuild() -> void:
 		if def.has("station"):
 			ents.append({"id": "build_%d_%d" % [p[1], p[2]], "type": "station", "skill": def.station, "label": def.label,
 				"pos": Vector3(c.x, _base(p), c.y), "height": 1.6, "node": null})
-	for key in groups:
-		var xfs: Array = groups[key]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.mesh("block")
-		mm.instance_count = xfs.size()
-		for j in xfs.size():
-			mm.set_instance_transform(j, xfs[j])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = _mat(key)
-		_root.add_child(mmi)  # (groups is empty when _root is null)
+	if _root != null:
+		Geo.batch(_root, all)
 
 
 ## The see-through piece where PLACE would put it: green when it may go there, red when not.
@@ -444,18 +362,4 @@ func _show_ghost() -> void:
 		_ghost = null
 	if not active or _plan.is_empty():
 		return
-	if _ghost_ok == null:
-		_ghost_ok = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
-			"albedo_color": Color(0.5, 1.0, 0.55, 0.45)})
-		_ghost_bad = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
-			"albedo_color": Color(1.0, 0.35, 0.3, 0.45)})
-	_ghost = Node3D.new()
-	ow.add_child(_ghost)
-	var mat: Material = _ghost_ok if _plan.why == "" else _ghost_bad
-	for bx in _plan.boxes:
-		var mi := MeshInstance3D.new()
-		mi.mesh = Kit.mesh("block")
-		mi.transform = bx[1]
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_ghost.add_child(mi)
+	_ghost = Geo.ghost(ow, _plan.boxes, _plan.why == "")
