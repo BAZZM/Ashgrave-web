@@ -101,7 +101,7 @@ def build_face():
     for r in range(nr):
         for th in _TH:
             t = _m.radians(th)
-            z = _EYE_Z.get((r, abs(th)), _ZR[r])
+            z = _ZR[r]
             d = _V((_m.sin(t), -_m.cos(t), 0.0))
             loc, nrm = _fh_hit(_V((0.0, 0.0, z)), d, 0.07)
             co = _fh_clear(loc + nrm.normalized() * _fh_face_off(r, th), 0.005)
@@ -119,8 +119,7 @@ def build_face():
             f = (r * nc + c, r * nc + c1, (r + 1) * nc + c1, (r + 1) * nc + c)
             cen = sum((verts[i] for i in f), _V()) / 4
             faces.append(_fh_orient(verts, f, _V((cen.x, cen.y - 0.01, 0.0))))
-            eye = r in _EYE_ROWS[:2] and a0 in _EYE_COLS and a1 in _EYE_COLS and _TH[c] * _TH[c1] > 0
-            mats.append("eyes" if eye else "skin_face")
+            mats.append("skin_face")                 # the eyes are small almonds laid on the grid (below)
     used = sorted({i for f in faces for i in f})
     remap = {o_: n_ for n_, o_ in enumerate(used)}
     face_o = _fh_object("face_hair_face", [verts[i] for i in used], [tuple(remap[i] for i in f) for f in faces],
@@ -160,20 +159,47 @@ def build_face():
             ff.append(_fh_orient(fv, tuple(i0 + k for k in pl), h))
             fm.append(mat)
 
-    for sx in (1, -1):  # the eyes are faces of the face grid itself (see _EYE_Z)
-        # brow: a short slanted bar over the ridge, thicker at the inner end
-        brow = [(0.011, 1.737), (0.028, 1.744), (0.047, 1.744), (0.047, 1.748), (0.028, 1.750), (0.011, 1.744)]
-        mesh([on(sx * x, z) for x, z in brow], [range(6)], "eyes")
-    # mouth: a small flat line, slightly down-turned at the corners
-    mouth = [(-0.012, 1.5975), (0.0, 1.5988), (0.012, 1.5975), (0.012, 1.5998), (0.0, 1.6012), (-0.012, 1.5998)]
-    mesh([on(x, z) for x, z in mouth], [range(6)], "eyes")
-    # nose: a simple wedge, bridge to tip, its base sunk into the face
-    B = on(0.0, 1.694, -0.001)
-    T = on(0.0, 1.646, 0.0) + _V((0, -0.0065, 0.0))   # a soft, low ridge
-    L, R = on(0.014, 1.638, -0.002), on(-0.014, 1.638, -0.002)
-    mesh([B, T, L, R], [(0, 2, 1), (0, 1, 3), (1, 2, 3)], "skin_face",
-         [_V((1, -1, 0)), _V((-1, -1, 0)), _V((0, 0, -1))])
+    # eyes: small almonds laid on the face grid (about 60% of the old grid-quad eyes), inner corners well apart,
+    # the outer corner a little lifted. They are joined into the face object below (town's ember eye recolours them).
+    ev, ef = [], []
+    eye = [(0.0190, 1.7075), (0.0260, 1.7150), (0.0370, 1.7165), (0.0440, 1.7115), (0.0370, 1.7035), (0.0260, 1.7020)]
+    for sx in (1, -1):
+        i0 = len(ev)
+        ev.extend(on(sx * x, z) for x, z in eye)
+        for k in range(1, 5):
+            ef.append(_fh_orient(ev, (i0, i0 + k, i0 + k + 1), _V((0, -1, 0))))
+        # brow: a clear slanted bar on the ridge, well above the eye, thicker at the inner end (two quads)
+        brow = [(0.0120, 1.7310), (0.0300, 1.7345), (0.0490, 1.7335), (0.0490, 1.7375), (0.0300, 1.7405),
+                (0.0120, 1.7375)]
+        mesh([on(sx * x, z, 0.0035) for x, z in brow], [(0, 1, 4, 5), (1, 2, 3, 4)], "eyes")
+    # mouth: a flat line, slightly down-turned at the corners
+    mouth = [(-0.0145, 1.5990), (0.0, 1.6005), (0.0145, 1.5990), (0.0145, 1.6022), (0.0, 1.6040), (-0.0145, 1.6022)]
+    mesh([on(x, z) for x, z in mouth], [(0, 1, 4, 5), (1, 2, 3, 4)], "eyes")
+    # nose: a flat-shaded wedge (two side planes that catch the light differently + an underside), bridge to tip,
+    # its base sunk into the face; low and soft, not a beak
+    n0 = len(ff)
+    B = on(0.0, 1.700, -0.001)
+    T = on(0.0, 1.650, 0.0) + _V((0, -0.0095, 0.0))
+    L, R = on(0.0125, 1.643, -0.002), on(-0.0125, 1.643, -0.002)
+    Lb, Rb = on(0.0060, 1.690, -0.002), on(-0.0060, 1.690, -0.002)
+    mesh([B, T, L, R, Lb, Rb], [(0, 4, 1), (4, 2, 1), (0, 1, 5), (5, 1, 3), (1, 2, 3)], "skin_face",
+         [_V((1, -1, 0)), _V((1, -1, 0)), _V((-1, -1, 0)), _V((-1, -1, 0)), _V((0, 0, -1))])
+    n1 = len(ff)
     feat_o = _fh_object("face_hair_features", fv, ff, fm, ["skin_face", "eyes"])
+    for p_ in feat_o.data.polygons[n0:n1]:
+        p_.use_smooth = False
+    # the eyes go into the face object itself (rigid to head)
+    nv0, np0 = len(face_o.data.vertices), len(face_o.data.polygons)
+    bm_ = _bm.new(); bm_.from_mesh(face_o.data)
+    bvs = [bm_.verts.new(tuple(v)) for v in ev]
+    for f in ef:
+        bm_.faces.new([bvs[i] for i in f])
+    bm_.to_mesh(face_o.data); bm_.free()
+    for p_ in face_o.data.polygons[np0:]:
+        p_.material_index = 1
+        p_.use_smooth = True
+    face_o.data.update()
+    face_o.vertex_groups["head"].add(list(range(nv0, nv0 + len(ev))), 1.0, "REPLACE")
     return face_o, feat_o
 
 

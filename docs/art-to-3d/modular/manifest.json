@@ -1842,9 +1842,9 @@
    "file": "head_face_base.glb",
    "slot": "face",
    "layer": "underclothes",
-   "tris": 427,
-   "verts": 256,
-   "bytes": 45036,
+   "tris": 437,
+   "verts": 270,
+   "bytes": 45244,
    "bones_weighted": [
     "chest",
     "head",
@@ -6024,9 +6024,9 @@
    "file": "head_town_face_embereye.glb",
    "slot": "face",
    "layer": "underclothes",
-   "tris": 439,
-   "verts": 270,
-   "bytes": 49072,
+   "tris": 449,
+   "verts": 284,
+   "bytes": 48860,
    "bones_weighted": [
     "chest",
     "head",
@@ -6064,9 +6064,9 @@
    "file": "head_civ_face_beard_white.glb",
    "slot": "face",
    "layer": "underclothes",
-   "tris": 651,
-   "verts": 402,
-   "bytes": 64456,
+   "tris": 661,
+   "verts": 416,
+   "bytes": 64664,
    "bones_weighted": [
     "chest",
     "head",
@@ -6634,9 +6634,9 @@
    "file": "head_civ_face_beard_dark.glb",
    "slot": "face",
    "layer": "underclothes",
-   "tris": 651,
-   "verts": 402,
-   "bytes": 64448,
+   "tris": 661,
+   "verts": 416,
+   "bytes": 64656,
    "bones_weighted": [
     "chest",
     "head",
@@ -6971,9 +6971,9 @@
    "file": "head_civ_face_beard_grey_short.glb",
    "slot": "face",
    "layer": "underclothes",
-   "tris": 591,
-   "verts": 369,
-   "bytes": 60676,
+   "tris": 601,
+   "verts": 383,
+   "bytes": 60884,
    "bones_weighted": [
     "chest",
     "head",
@@ -9619,7 +9619,7 @@
      "verts_under_2mm": 1
     },
     "head_face_base": {
-     "min_clearance_mm": 4.0,
+     "min_clearance_mm": 4.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10039,7 +10039,7 @@
      "verts_under_2mm": 3
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.0,
+     "min_clearance_mm": 4.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10124,7 +10124,7 @@
      "verts_under_2mm": 9
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.0,
+     "min_clearance_mm": 4.2,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10416,7 +10416,7 @@
      "verts_under_2mm": 0
     },
     "head_face_base": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10836,12 +10836,12 @@
      "verts_under_2mm": 10
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_white": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10891,7 +10891,7 @@
      "verts_under_2mm": 8
     },
     "head_civ_face_beard_dark": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -10921,7 +10921,7 @@
      "verts_under_2mm": 8
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -11213,7 +11213,7 @@
      "verts_under_2mm": 0
     },
     "head_face_base": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -11633,12 +11633,12 @@
      "verts_under_2mm": 7
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_white": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -11688,7 +11688,7 @@
      "verts_under_2mm": 2
     },
     "head_civ_face_beard_dark": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -11718,7 +11718,7 @@
      "verts_under_2mm": 4
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12010,7 +12010,7 @@
      "verts_under_2mm": 0
     },
     "head_face_base": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12430,7 +12430,7 @@
      "verts_under_2mm": 2
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12515,7 +12515,7 @@
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -13604,7 +13604,7 @@
      "verts_under_2mm": 0
     },
     "head_face_base": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14024,12 +14024,12 @@
      "verts_under_2mm": 4
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_white": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14079,7 +14079,7 @@
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_dark": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14109,7 +14109,7 @@
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14401,7 +14401,7 @@
      "verts_under_2mm": 0
     },
     "head_face_base": {
-     "min_clearance_mm": 4.5,
+     "min_clearance_mm": 4.6,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14821,7 +14821,7 @@
      "verts_under_2mm": 7
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.5,
+     "min_clearance_mm": 4.6,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14906,7 +14906,7 @@
      "verts_under_2mm": 4
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.5,
+     "min_clearance_mm": 4.6,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15198,7 +15198,7 @@
      "verts_under_2mm": 0
     },
     "head_face_base": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15618,12 +15618,12 @@
      "verts_under_2mm": 0
     },
     "head_town_face_embereye": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_white": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15673,7 +15673,7 @@
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_dark": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15703,7 +15703,7 @@
      "verts_under_2mm": 0
     },
     "head_civ_face_beard_grey_short": {
-     "min_clearance_mm": 4.1,
+     "min_clearance_mm": 4.3,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },

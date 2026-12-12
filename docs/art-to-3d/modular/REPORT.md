@@ -22,6 +22,21 @@ a slot `face` piece (layer underclothes, rigid to `head`), built in its own set 
 - QC: `qc_v6/v6_face_<outfit>.jpg` (close front, close 3/4, front/side/back).
 - Rough: the keeper's shadow slot barely shows against the navy visor; the ember eyes carry it.
 
+### 2. Town face
+The shared face (`build_face()` in `tools/sets/face_hair.py`) read mask-like up close. The eyes are now small almonds
+(25 x 14 mm, were about 40 x 34) with the inner corners 19 mm off centre, under a thicker brow bar; the nose is a flat
+five-face wedge whose two sides shade differently, and the mouth line is wider. Same file names, so no outfit changed;
+the beards are kept.
+
+| file | tris before | after |
+|---|---|---|
+| head_face_base | 427 | 437 |
+| head_town_face_embereye | 439 | 449 |
+| head_civ_face_beard_white / _dark | 651 | 661 |
+| head_civ_face_beard_grey_short | 591 | 601 |
+
+- QC: `qc_v6/v6_town_face_after_before.jpg` (face demo, elder, fisher, smith; after above, before below).
+
 ---
 
 ## Batch 5 (v5): Jamsheed, the town cast, the new cast, villagers
