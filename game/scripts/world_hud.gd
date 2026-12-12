@@ -212,6 +212,9 @@ func _input(event: InputEvent) -> void:
 			if event.index == _look_touch:
 				_look_touch = -1
 		return
+	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
+	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_press(event.index, event.position)

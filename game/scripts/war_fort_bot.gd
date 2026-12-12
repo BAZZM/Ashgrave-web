@@ -50,6 +50,11 @@ func think() -> void:
 	var p: Dictionary = sim.players[id]
 	var here := Vector2i(p.x, p.z)
 	var jumped := Vector2(here).distance_to(Vector2(_last)) > 300.0
+	if role == "raider":
+		# Every second arrow the towers send is turned aside: on its landing tick (perfect) or the tick before, by turns.
+		for s: Dictionary in sim.shots:
+			if s.p == id and int(s.id) % 2 == 0 and int(s.lands) - sim.tick + 1 == 1 + (int(s.id) / 2) % 2 and sim.can_act(p):
+				_send({"c": "deflect"})
 	if _walk(here):
 		return
 	if _wait > 0:
@@ -407,8 +412,9 @@ func _send(cmd: Dictionary) -> void:
 	sim.apply(cmd)
 
 
-## For the `war-fort` check: "" when the rules' state comes back from JSON as it went in, and a phase 1 state (none of
-## phase 3's fields, version 1) still loads and is given its registry, health and garlic; else what went wrong.
+## For the `war-fort` check: "" when the rules' state comes back from JSON as it went in, a phase 1 state (none of
+## phase 3's fields, version 1) still loads and is given its registry, health and garlic, and a phase 3 state (version
+## 2) is given its weapon and fight; else what went wrong.
 static func save_check(live: RefCounted) -> String:
 	var kind: GDScript = live.get_script()
 	var text := JSON.stringify(live.to_dict())
@@ -441,4 +447,23 @@ static func save_check(live: RefCounted) -> String:
 	moved.step()
 	if moved.players.old.clan == "":
 		return "a phase 1 player cannot found a clan"
+	# A phase 3 state (version 2): no weapon, no fight, no arrows in the air. It must load and its players must fight.
+	var third: Dictionary = JSON.parse_string(text)
+	third["v"] = 2
+	third.erase("shots")
+	third.erase("shseq")
+	for pid: String in third.players:
+		for key: String in ["w", "r", "act", "tg", "a0", "a1", "cool", "bt", "bo", "dt", "ddx", "ddz", "ft", "touch"]:
+			third.players[pid].erase(key)
+	var late: RefCounted = kind.new()
+	late.gear = live.gear
+	if not late.from_dict(third):
+		return "a phase 3 state does not load"
+	var who: String = late.players.keys()[0]
+	if late.players[who].w != Rules.KIT.weapon or int(late.players[who].bt) != -1 or not late.shots.is_empty():
+		return "a phase 3 state loads without what phase 2 needs"
+	late.apply({"c": "block", "p": who})
+	late.step()
+	if int(late.players[who].bt) < 0:
+		return "a phase 3 player cannot raise a guard"
 	return ""

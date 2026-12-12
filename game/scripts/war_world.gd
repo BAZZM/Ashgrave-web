@@ -52,7 +52,26 @@ static func make(world_seed: int) -> Dictionary:
 			made += 1
 	return {"seed": world_seed, "bank": {"x": roundi(BANK.x * 100.0), "z": roundi(BANK.y * 100.0), "r": roundi(BANK_R * 100.0)}, "nodes": nodes,
 		"registry": {"x": roundi(REGISTRY.x * 100.0), "z": roundi(REGISTRY.y * 100.0), "r": roundi(REGISTRY_R * 100.0)},
-		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)}}
+		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)},
+		"gear": gear()}
+
+
+## For war_sim.gd's `gear`: what the weapons of game/data/items.json do in the war, in whole percent. A greatsword is
+## a heavy weapon (it slams).
+static func gear() -> Dictionary:
+	var out := {}
+	var weapons: Dictionary = Content.dict("items", "weapons")
+	for id: String in weapons:
+		out[id] = {"dmg": roundi(float(weapons[id].damage) * 100.0), "heavy": weapons[id].family == "greatsword"}
+	var ranged: Dictionary = Content.dict("items", "ranged")
+	for id: String in ranged:
+		out[id] = {"power": roundi(float(ranged[id].power) * 100.0)}
+	return out
+
+
+## Where the fighting bots gather: open ground outside the town's first gate, in centimetres.
+static func muster() -> Vector2i:
+	return Vector2i(((Land.VILLAGE + Vector2.from_angle(Land.GATES[0]) * (Land.WALL_R + 14.0)) * 100.0).round())
 
 
 static func _open(p: Vector2) -> bool:

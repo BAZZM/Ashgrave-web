@@ -51,6 +51,37 @@ const RECIPES := {"arrow": {"label": "Arrows", "in": {"log": 1}, "out": {"arrow"
 const USE_REACH := 500
 ## What a fallen fort or a broken store drops lies in a sack for this long.
 const SACK_TICKS := 3000
-## Health. A placeholder until world combat (phase 2) and the death zones (phase 5): towers are the only thing that
-## hurts, and a downed player stands up in Ballusbag with everything they carried.
+## Health. A downed player stands up in Ballusbag with everything they carried (the death zones are phase 5).
 const HP_MAX := 100
+## What a war character starts with: ids of game/data/items.json (the story's starting weapon; no ranged weapon).
+const KIT := {"weapon": "iron_longsword", "ranged": ""}
+## Fighting in the world (phase 2). Lengths are centimetres. Times are seconds, the duel's own where it has one
+## (docs/TICK_COMBAT.md, the tick table), and war_sim.gd turns each into whole ticks with combat_tick.gd; a light
+## swing's windup is not here, it is tick combat's player-against-player windup (Tick.pvp_windup_ticks).
+const FIGHT := {
+	# the soft lock-on reaches this far; a blow lands within `reach` of its target after a step of `lunge` toward it
+	"lock": 700, "reach": 260, "slam_reach": 320, "lunge": 140,
+	# windup of a heavy swing, a slam and a shot; after the blow, before the next action
+	"windup": {"heavy": 1.2, "slam": 1.4, "shoot": 0.6},
+	"recover": {"light": 0.4, "heavy": 0.7, "slam": 1.0, "shoot": 0.5},
+	# health a blow takes, times the weapon's damage in items.json
+	"dmg": {"light": 12, "heavy": 20, "slam": 30},
+	# the plain parry window (never more than combat_tune.gd READ.max_of_windup of the windup; +1 tick on touch)
+	"window": 0.3,
+	# percent of a light blow or an arrow that gets through a guard raised too soon; a heavy blow is not blocked
+	"block_pct": 25,
+	# after the guard comes down, before it can go up again
+	"reblock": 0.4,
+	# a parried attacker staggers this long (more after a perfect parry); a dodged slam leaves its owner open
+	"stagger": 1.25, "stagger_perfect": 0.5, "open": 1.2,
+	# percent of a blow's damage on a staggered player
+	"open_pct": 150,
+	# a dodge: its length, the safe part of it, perfect when it began this close to the blow, centimetres a tick,
+	# and the wait before the next
+	"dodge": 0.46, "iframes": 0.38, "dodge_perfect": 0.18, "dodge_speed": 110, "dodge_cool": 1.0,
+	# a deflect that meets nothing; a blow taken
+	"whiff": 0.34, "hurt": 0.36,
+}
+## Arrows (a player's, and a tower's): how far a player shoots, centimetres a tick in the air (never fewer ticks than
+## tick combat's shortest windup), and the damage, times the ranged weapon's power in items.json.
+const SHOT := {"range": 1400, "speed": 220, "dmg": 4}

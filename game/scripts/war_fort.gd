@@ -260,12 +260,6 @@ func event(e: Dictionary) -> void:
 		"looted":
 			if mine:
 				Run.xp_log.append("Looted %d" % _total(e.items))
-		"shot":
-			if mine:
-				Run.xp_log.append("An arrow: -%d health" % e.dmg)
-		"downed":
-			if mine:
-				Run.captions.append("The tower's arrows put you down. You come round in Ballusbag.")
 		"upkeep":
 			if my_clan and not e.paid:
 				Run.captions.append("The banner's upkeep was not paid (%s in the store): the fort is decaying." % Sim.cost_text(e.items))

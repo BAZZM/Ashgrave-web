@@ -28,6 +28,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -723,8 +724,74 @@ scenario('war-fort', 'War: a bot clan builds a fort, its tower shoots a raider w
   need(num('made') - num('shots') === num('arrows_left'), `arrows: ${field('made')} made, ${field('shots')} shot, ${field('arrows_left')} left in the store`);
   need(num('unpaid') >= 1 && num('wall_low') < 100, `no decay: ${field('unpaid')} unpaid days, lowest wall at ${field('wall_low')} percent`);
   need(field('fell') === 'broken' && num('forts') === 0, `the fort did not fall with its banner (fell=${field('fell')})`);
-  need(saves, 'the state does not survive a save, or a phase 1 save does not load');
+  need(num('deflected') > 0, 'the raider never deflected a tower\'s arrow');
+  need(saves, 'the state does not survive a save, or an older save does not load');
   need(/^[0-9a-f]{64}$/.test(field('hash')) && done[0] === done[1], 'the two runs differ');
+  return { ok, notes };
+});
+
+// ---- 4a4. War mode, phase 2: `--autoplay=war --war-fight` puts three hunter bots (war_bot.gd: a greatsword, a bow, a
+// longsword) and the hero, played by a fourth bot through the hero's own commands, outside the town to fight for 2400
+// ticks. The game prints `WARF <tick> <event> key=value...` for every swing, parry, dodge, shot, deflect and downing
+// (war_fight.gd). A parry must fall on the tick its swing said it lands on, and a deflect on its shot's, each inside
+// its window and perfect only on the landing tick itself; a slam must be dodged, the hero must take part, somebody
+// must go down, and a second run with the same seed must print the same lines.
+scenario('war-fight', 'War: bots and a bot-played hero fight in the world; parries and deflects land on the ticks their blows named, a slam is dodged, someone is downed; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const runs = [];
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-fight', '--war-seed=44', '--war-speed=10'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 240);
+    const fight = c.find(/^WAR fight /) || '';
+    const line = c.find(/^WAR done /) || '';
+    notes.push(...errorNotes([c]), `run ${run}: ${fight || 'no WAR fight line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    runs.push({ log: c.lines.filter((l) => /^WARF /.test(l)), end: `${fight}\n${line}` });
+  }
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const ev = runs[0].log.map((l) => {
+    const p = l.split(' ');
+    const o = { t: Number(p[1]), e: p[2] };
+    for (const kv of p.slice(3)) { const i = kv.indexOf('='); o[kv.slice(0, i)] = kv.slice(i + 1); }
+    return o;
+  });
+  const of = (e) => ev.filter((x) => x.e === e);
+  const swings = of('swing');
+  const shots = of('shot');
+  const bad = [];
+  let perfect = 0;
+  for (const x of of('parried')) {
+    const s = swings.find((w) => w.p === x.by && w.at === x.p && Number(w.lands) === x.t);
+    const left = Number(x.left);
+    if (!s) bad.push(`parry at tick ${x.t} (${x.p} against ${x.by}) has no swing landing on that tick`);
+    else if (Number(s.w) !== x.t - s.t || s.k === 'slam') bad.push(`parry at tick ${x.t}: the swing was a ${s.k} begun on ${s.t} with windup ${s.w}`);
+    if (!(left >= 1 && left <= Number(x.win)) || (x.perfect === 'true') !== (left === 1)) bad.push(`parry at tick ${x.t}: left=${x.left} win=${x.win} perfect=${x.perfect}`);
+    if (x.perfect === 'true') perfect++;
+  }
+  for (const x of of('deflected')) {
+    const s = shots.find((w) => w.id === x.id && w.p === x.p && Number(w.lands) === x.t);
+    const left = Number(x.left);
+    if (!s) bad.push(`deflect at tick ${x.t} (${x.p}, shot ${x.id}) has no shot landing on that tick`);
+    else if (Number(s.fly) !== x.t - s.t) bad.push(`deflect at tick ${x.t}: shot ${x.id} left on ${s.t} to fly ${s.fly}`);
+    if (!(left >= 1 && left <= Number(x.win)) || (x.perfect === 'true') !== (left === 1)) bad.push(`deflect at tick ${x.t}: left=${x.left} win=${x.win} perfect=${x.perfect}`);
+  }
+  notes.push(...bad.slice(0, 6));
+  const hero = (x) => x.p === 'me' || x.by === 'me';
+  need(bad.length === 0, `${bad.length} parries or deflects off their tick`);
+  need(of('parried').length > 0 && perfect > 0, `parries: ${of('parried').length}, perfect: ${perfect}`);
+  need(of('deflected').length > 0, 'no arrow was deflected');
+  need(of('dodged').some((x) => x.k === 'slam'), 'no slam was dodged');
+  need(!ev.some((x) => x.e === 'parried' && swings.some((w) => w.k === 'slam' && w.p === x.by && Number(w.lands) === x.t && w.at === x.p)), 'a slam was parried');
+  need(of('downed').length > 0, 'nobody was downed');
+  need(of('parried').some(hero) && swings.some((w) => w.p === 'me') && swings.some((w) => w.at === 'me'), 'the hero took no part in the fight');
+  need(swings.some((w) => w.p !== 'me' && w.at !== 'me'), 'no bot fought a bot');
+  const hash = (runs[0].end.match(/ hash=(\S+)/) || [])[1] || '';
+  need(/^[0-9a-f]{64}$/.test(hash) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
+  notes.push(`tick log: ${runs[0].log.length} lines, sha256 ${crypto.createHash('sha256').update(runs[0].log.join('\n')).digest('hex').slice(0, 16)}`);
   return { ok, notes };
 });
 

@@ -7,18 +7,24 @@ extends RefCounted
 ## Game arguments: `--autoplay=war` (three bots, no save, report after `--war-ticks=N`, 600 by default),
 ## `--war-bots=N` (bot players beside the hero), `--war-seed=N`, `--war-fort` (the bots are a clan of three that
 ## builds a fort and a raider, war_fort_bot.gd; with --autoplay=war the report comes when the fort has fallen),
-## `--war-day=N` (a war day of N ticks) and `--war-speed=N` (N ticks every frame; with --autoplay=war only).
+## `--war-day=N` (a war day of N ticks), `--war-speed=N` (N ticks every frame; with --autoplay=war only) and
+## `--war-fight` (the bots are hunters who look for a fight: one with a greatsword, one with a bow, one with a
+## longsword; with --autoplay=war a bot plays the hero through the hero's own commands and the report comes after
+## 2400 ticks).
 
 const Sim := preload("res://scripts/war_sim.gd")
 const World := preload("res://scripts/war_world.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Fort := preload("res://scripts/war_fort.gd")
 const Rules := preload("res://scripts/war_rules.gd")
+const Fight := preload("res://scripts/war_fight.gd")
+## What the bots of `--war-fight` carry, by turns (ids of game/data/items.json).
+const FIGHT_KITS := [{"w": "pyre_greatsword"}, {"r": "hunters_bow"}, {}]
 
 const SAVE_KEY := "ashgrave_war"
 const SAVE_PATH := "user://war.json"
-## 2: the rules' state has clans and forts. A version 1 save (phase 1) loads; the rules fill in what it lacks.
-const SAVE_VERSION := 2
+## 3: the rules' state has the fight (phase 2); 2: clans and forts. An older save loads; the rules fill in what it lacks.
+const SAVE_VERSION := 3
 const ME := "me"
 ## Figures and node props are built inside SHOW metres of the hero and freed beyond HIDE.
 const SHOW := 95.0
@@ -28,6 +34,8 @@ var ow: Overworld
 var sim: RefCounted
 var auto := false
 var fort: RefCounted
+var fight: RefCounted
+var fight_mode := false
 
 var _bots: Array = []
 var _acc := 0.0
@@ -42,7 +50,7 @@ var _fort_mode := false
 var _speed := 0
 var _save_checked := false
 ## What the fort scenario counts for its report (`WAR fort`).
-var _stats := {"built": {}, "made": 0, "shots": 0, "downed": 0, "paid": 0, "unpaid": 0, "wall_low": 100, "hits": 0, "fell": "", "looted": 0, "arrows_left": -1}
+var _stats := {"built": {}, "made": 0, "shots": 0, "downed": 0, "paid": 0, "unpaid": 0, "wall_low": 100, "hits": 0, "fell": "", "looted": 0, "arrows_left": -1, "deflected": 0}
 
 
 func _init(owner_world: Overworld) -> void:
@@ -54,6 +62,7 @@ func start() -> Vector3:
 	var world_seed := 0
 	var bots := -1
 	var day := 0
+	var ticks_given := false
 	for a in OS.get_cmdline_user_args():
 		if a == "--autoplay=war":
 			auto = true
@@ -63,6 +72,9 @@ func start() -> Vector3:
 			bots = int(a.trim_prefix("--war-bots="))
 		elif a.begins_with("--war-ticks="):
 			_ticks_goal = int(a.trim_prefix("--war-ticks="))
+			ticks_given = true
+		elif a == "--war-fight":
+			fight_mode = true
 		elif a == "--war-fort":
 			_fort_mode = true
 			_ticks_goal = 20000
@@ -71,8 +83,11 @@ func start() -> Vector3:
 		elif a.begins_with("--war-speed="):
 			_speed = int(a.trim_prefix("--war-speed="))
 	if bots < 0:
-		bots = 4 if _fort_mode else (3 if auto else 0)
+		bots = 4 if _fort_mode else (3 if auto or fight_mode else 0)
+	if fight_mode and not ticks_given:
+		_ticks_goal = 2400
 	sim = Sim.new()
+	sim.gear = World.gear()
 	sim.blocked = func(x: int, z: int) -> bool: return World.blocked(x, z)
 	sim.buildable = func(x: int, z: int) -> bool: return World.buildable(x, z)
 	var saved := {} if auto else _read()
@@ -103,13 +118,24 @@ func start() -> Vector3:
 		for i in bots:
 			var id := "bot%d" % i
 			if not sim.players.has(id):
-				sim.apply({"c": "join", "p": id, "name": "Bot %d" % (i + 1), "x": sim.bank.x + (i - 1) * 200, "z": sim.bank.z - 200})
+				var join := {"c": "join", "p": id, "name": "Bot %d" % (i + 1), "x": sim.bank.x + (i - 1) * 200, "z": sim.bank.z - 200}
+				if fight_mode:
+					join.merge(FIGHT_KITS[i % FIGHT_KITS.size()])
+				sim.apply(join)
 			_bots.append(brain.new(sim, id, claims))
+			if fight_mode and not _fort_mode:
+				_bots[-1].hunter = true
+		if auto and fight_mode and not _fort_mode:
+			# The hero, played by a bot through the same way in the keys and gestures use.
+			var hand: RefCounted = brain.new(sim, ME, claims)
+			hand.hunter = true
+			hand.via = act
+			_bots.append(hand)
 	if auto:
 		Engine.time_scale = 4.0
 		print("WAR start seed=%d bots=%d nodes=%d" % [sim.world_seed, bots, sim.nodes.size()])
 	else:
-		Run.captions.append("War, an early test: gather, found a clan at the registry in Ballusbag, and build a fort outside the town. Your story save is not touched.")
+		Run.captions.append("War, an early test: gather, found a clan at the registry in Ballusbag, build a fort outside the town, and fight whoever is not of your clan out there. Your story save is not touched.")
 	var bank_pos := _spot(Vector2i(sim.bank.x, sim.bank.z))
 	var chest := Node3D.new()
 	chest.position = bank_pos
@@ -121,6 +147,7 @@ func start() -> Vector3:
 	ow._remote["war_bank"] = _bank_ent
 	fort = Fort.new(self, ME)
 	ow.build = fort
+	fight = Fight.new(self, ME)
 	return _spot(at)
 
 
@@ -140,6 +167,7 @@ func frame(delta: float) -> void:
 	if n == 20:
 		_acc = 0.0
 	_show(delta)
+	fight.frame(delta)
 	fort.frame(delta)
 	var b := Land.biome(ow.hero_pos.x, ow.hero_pos.z)
 	if b != ow._biome:
@@ -154,10 +182,12 @@ func _tick() -> void:
 		_prev[id] = Vector2i(sim.players[id].x, sim.players[id].z)
 	if not auto:
 		_hero_input()
+	fight.tick()
 	for bot in _bots:
 		bot.think()
 	for e: Dictionary in sim.step():
 		_event(e)
+	fight.after()
 	_prompt = _find_prompt()
 	fort.tick()
 	if sim.tick % 10 == 0:
@@ -171,9 +201,14 @@ func _tick() -> void:
 		if (sim.tick >= _ticks_goal or (_fort_mode and _stats.fell != "" and sim.sacks.is_empty())) and not _reported:
 			_reported = true
 			if _fort_mode:
-				print("WAR fort built=%s made=%d shots=%d arrows_left=%d downed=%d paid=%d unpaid=%d wall_low=%d hits=%d fell=%s looted=%d clans=%d forts=%d" % [
+				print("WAR fort built=%s made=%d shots=%d arrows_left=%d downed=%d paid=%d unpaid=%d wall_low=%d hits=%d fell=%s looted=%d deflected=%d clans=%d forts=%d" % [
 					JSON.stringify(_stats.built), _stats.made, _stats.shots, _stats.arrows_left, _stats.downed, _stats.paid, _stats.unpaid, _stats.wall_low,
-					_stats.hits, _stats.fell if _stats.fell != "" else "no", _stats.looted, sim.clans.size(), sim.forts.size()])
+					_stats.hits, _stats.fell if _stats.fell != "" else "no", _stats.looted, _stats.deflected, sim.clans.size(), sim.forts.size()])
+			if fight_mode:
+				var st: Dictionary = fight.stats
+				print("WAR fight swings=%d struck=%d blocked=%d parried=%d perfect=%d dodged=%d slams=%d slam_dodged=%d whiffed=%d shots=%d deflected=%d shot_hit=%d downed=%d" % [
+					st.swings, st.struck, st.blocked, st.parried, st.perfect, st.dodged, st.slams, st.slam_dodged, st.whiffed, st.shots, st.deflected,
+					st.shot_hit, st.downed])
 			var banks := {}
 			for bot in _bots:
 				banks[bot.id] = sim.bank_count(bot.id)
@@ -202,8 +237,24 @@ func _send(cmd: Dictionary) -> void:
 	sim.apply(cmd)
 
 
+## A command of the hero's, stamped with the tick it is played in (the fight's keys and gestures, and the bot hand).
+func act(cmd: Dictionary) -> void:
+	_send(cmd)
+
+
+## From the HUD: a key or a touch the fight may want. True when it took it.
+func input(h: WorldHud, event: InputEvent) -> bool:
+	return not auto and sim.players.has(ME) and fight.input(h, event)
+
+
+## How far into the tick the picture is, 0 to 1.
+func tick_part() -> float:
+	return clampf(_acc / Sim.TICK, 0.0, 1.0)
+
+
 func _event(e: Dictionary) -> void:
 	fort.event(e)
+	fight.event(e)
 	if _fort_mode:
 		_count(e)
 	match e.e:
@@ -234,6 +285,8 @@ func _count(e: Dictionary) -> void:
 			_stats.arrows_left = int(e.arrows)
 		"downed":
 			_stats.downed += 1
+		"deflected":
+			_stats.deflected += 1
 		"piece_hit":
 			_stats.hits += 1
 		"looted":
@@ -305,6 +358,7 @@ func draw_hud(h: WorldHud) -> void:
 	if _can_quit():
 		h._box(_quit_rect())
 		h._text("LEAVE CLAN", _quit_rect().get_center() + Vector2(0, 7), 18, Color.WHITE)
+	fight.draw(h)
 	fort.draw_hud(h, Vector2(58, 160))
 
 
@@ -447,7 +501,7 @@ func _read() -> Dictionary:
 	elif FileAccess.file_exists(SAVE_PATH):
 		text = FileAccess.get_file_as_string(SAVE_PATH)
 	var parsed: Variant = JSON.parse_string(text) if text != "" else null
-	if parsed is Dictionary and int(parsed.get("v", 0)) in [1, SAVE_VERSION]:
+	if parsed is Dictionary and int(parsed.get("v", 0)) >= 1 and int(parsed.get("v", 0)) <= SAVE_VERSION:
 		return parsed
 	return {}
 
