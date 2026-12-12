@@ -152,6 +152,11 @@ static func desk(path: String) -> Resource:
 	return Quality.desk(path, quality_level())
 
 
+## True on the desktop build's High (Quality.DESK_FULL): the desktop build at Full, without `--high=0`. Never on the web.
+static func quality_high() -> bool:
+	return Quality.high(quality_level())
+
+
 ## Ask before loading or showing anything heavy: Run.quality_allows("textures"), ("models"), ("shadows").
 static func quality_allows(feature: String) -> bool:
 	return Quality.allows(quality_level(), feature)
