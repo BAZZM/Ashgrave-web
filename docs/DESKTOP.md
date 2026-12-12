@@ -85,6 +85,27 @@ draw calls 119-200 on plain Full become 231-315 on High, triangles 57-139 thousa
 measurements were made on a software renderer, which says nothing about frame rate; on an integrated laptop chip the
 likely cost is MSAA 4x at a large window, and `--high=0` is the way out until there is a settings screen.
 
+### The cel world on High (12 Dec)
+
+On the web the figures carry the look's ink line and flat tones, and so does every prop a metre or more across (a hull
+each, `Look._ink`); the land itself is a soft gradient with no line. On High, in the cel look only (`Look.high()`), two
+things are added, both made in `mats.gd`:
+
+- **The ink pass** (`INKSCREEN`, `Look._ink_pass`): one quad over the screen, drawn first among the see-through things,
+  reads the depth buffer and inks each pixel where the depth breaks by more than 4.5% of the distance: ridges against
+  the sky, shores, a hut against its hill, wall corners, things too small for a hull. It works on 1/z, which is straight
+  across any flat surface on screen, so flat ground seen at a grazing angle draws nothing. The line is about two pixels
+  at 720 lines (it widens with the window) and thins out between 60 and 200 m, where the fog has the land. It is in the
+  land, the tower and the arenas. Cost: **one draw call** and a copy of the depth buffer. The props keep their hulls.
+- **The banded ground** (`CELGROUND`, `Look.ground_high`): the ground's vertex colours snapped to flat bands 0.06 of
+  brightness apart, with the band edges bent by a slow wave over the land so they do not follow the triangles. Roads,
+  shores and the ash's mottling become shapes with an edge. Same mesh, same toon light, no extra draw.
+
+Measured in the same four views: 244, 327, 241, 313 draws before; 245, 328, 242, 314 after. `--high=0`, Safe and the
+other looks draw as before, and the web build is untouched (the pins did not move). The depth texture is the one
+thing here the Compatibility renderer could have refused; it reads it, with MSAA 4x, on Mesa's software renderer.
+Not yet seen on a real graphics chip: the owner's laptop is the test, and `--high=0` the way out.
+
 Found on the way: the desktop build had been starting in **Safe** (no shadows, no ink line, bare ground). The engine
 reports a touch screen on every desktop whose project turns mouse clicks into touches, as this one does, so
 `Run._handheld()` and `Look.handheld()` answered "phone". Off the web they now ask `OS.has_feature("mobile")`. A player

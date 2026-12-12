@@ -664,6 +664,42 @@ static func _ink(parent: Node) -> void:
 	for n in parent.find_children("*", "GeometryInstance3D", true, false):
 		if _inkable(n):
 			(n as GeometryInstance3D).material_overlay = hull_prop()
+	_ink_pass(parent)
+
+
+## True where the world takes the desktop build's own cel treatment (docs/DESKTOP.md, "High"): the cel look on High.
+static func high() -> bool:
+	return _cel and Run.quality_high()
+
+
+## High only: the ink line over the whole picture (Mats.INKSCREEN), one quad and one draw for a scene. The props keep
+## their hulls; this adds the lines a hull cannot give: the land's ridges and shores, things under a metre, corners.
+static func _ink_pass(parent: Node) -> void:
+	if not high() or parent.has_node("InkPass"):
+		return
+	var q := MeshInstance3D.new()
+	q.name = "InkPass"
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(2.0, 2.0)
+	q.mesh = mesh
+	q.material_override = ink_screen()
+	q.custom_aabb = AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(q)
+	_nodes["inkpass"] = q
+
+
+static func ink_screen() -> ShaderMaterial:
+	if not Mats.has("look|inkscreen"):
+		var m := Mats.fresh_shaded("inkscreen", {})
+		m.render_priority = -100  # before the water, the fires and the ash, which are drawn over the line
+		Mats.put("look|inkscreen", m)
+	return Mats.peek("look|inkscreen")
+
+
+## The ground on High in the cel look: flat bands (Mats.CELGROUND).
+static func ground_high() -> ShaderMaterial:
+	return Mats.shaded("celground", {}, "look|ground|high")
 
 
 static func _inkable(g: GeometryInstance3D) -> bool:
@@ -832,6 +868,9 @@ static func tick(ow: Node3D) -> void:
 	if not on():
 		return
 	var cam := ow.get_viewport().get_camera_3d()
+	var pass_q: MeshInstance3D = _nodes.get("inkpass")
+	if pass_q != null and is_instance_valid(pass_q) and pass_q.visible != high():
+		pass_q.visible = high()  # the level was changed on the QUALITY screen
 	var ash: CPUParticles3D = _nodes.get("ash")
 	if ash != null and is_instance_valid(ash) and cam != null:
 		cam.far = maxf(cam.far, 520.0)  # the pyre's column is seen from the far end of the land
