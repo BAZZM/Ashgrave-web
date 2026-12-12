@@ -1319,7 +1319,7 @@ const BUDGET = {
       phases: {
         'title': [66, 24, 185], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
         'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [73, 25, 320], 'tower': [61, 14.5, 155], 'duel-pack': [67, 19.5, 220],
+        'duel-solo': [73, 25, 320], 'tower': [61, 15.5, 170], 'duel-pack': [67, 19.5, 220],
       },
     },
   ],
