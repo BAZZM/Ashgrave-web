@@ -10,7 +10,9 @@ extends RefCounted
 ## `--war-day=N` (a war day of N ticks), `--war-speed=N` (N ticks every frame; with --autoplay=war only) and
 ## `--war-fight` (the bots are hunters who look for a fight: one with a greatsword, one with a bow, one with a
 ## longsword; with --autoplay=war a bot plays the hero through the hero's own commands and the report comes after
-## 2400 ticks). On the web `?war=fight` on the page URL is `--war-fight`.
+## 2400 ticks). On the web `?war=fight` on the page URL is `--war-fight`. `--war-raid` (the bots are a clan that makes a
+## light cannon and raids a fort that stands ready, war_raid_bot.gd; the report comes when its store is looted) and
+## `--war-assemble=N` (a cannon takes N ticks in the workshop).
 
 const Sim := preload("res://scripts/war_sim.gd")
 const World := preload("res://scripts/war_world.gd")
@@ -18,14 +20,18 @@ const Kit := preload("res://scripts/overworld_kit.gd")
 const Fort := preload("res://scripts/war_fort.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const Fight := preload("res://scripts/war_fight.gd")
+const Siege := preload("res://scripts/war_siege.gd")
 ## What the bots of `--war-fight` carry, by turns (ids of game/data/items.json).
 const FIGHT_KITS := [{"w": "pyre_greatsword"}, {"r": "hunters_bow"}, {}]
 
 const SAVE_KEY := "ashgrave_war"
 const SAVE_PATH := "user://war.json"
-## 3: the rules' state has the fight (phase 2); 2: clans and forts. An older save loads; the rules fill in what it lacks.
-const SAVE_VERSION := 3
+## 4: the rules' state has the cannons (phase 4); 3: the fight (phase 2); 2: clans and forts. An older save loads; the
+## rules fill in what it lacks.
+const SAVE_VERSION := 4
 const ME := "me"
+## The colours of War's own gather spots, by kind.
+const FIND_LOOK := {"pyre": Color(0.95, 0.75, 0.25), "mound": Color(0.62, 0.62, 0.58), "cinders": Color(0.2, 0.17, 0.16), "carcass": Color(0.45, 0.3, 0.22)}
 ## Figures and node props are built inside SHOW metres of the hero and freed beyond HIDE.
 const SHOW := 95.0
 const HIDE := 110.0
@@ -36,6 +42,7 @@ var auto := false
 var fort: RefCounted
 var fight: RefCounted
 var fight_mode := false
+var siege: RefCounted
 
 var _bots: Array = []
 var _acc := 0.0
@@ -49,6 +56,9 @@ var _bank_ent := {}
 var _fort_mode := false
 var _speed := 0
 var _save_checked := false
+## `--war-raid`: the raid bots' script and what they share.
+var _raid: GDScript
+var _raid_plan := {}
 ## What the fort scenario counts for its report (`WAR fort`).
 var _stats := {"built": {}, "made": 0, "shots": 0, "downed": 0, "paid": 0, "unpaid": 0, "wall_low": 100, "hits": 0, "fell": "", "looted": 0, "arrows_left": -1, "deflected": 0}
 
@@ -63,6 +73,8 @@ func start() -> Vector3:
 	var bots := -1
 	var day := 0
 	var ticks_given := false
+	var raid := false
+	var assemble := 0
 	for a in OS.get_cmdline_user_args():
 		if a == "--autoplay=war":
 			auto = true
@@ -78,6 +90,11 @@ func start() -> Vector3:
 		elif a == "--war-fort":
 			_fort_mode = true
 			_ticks_goal = 20000
+		elif a == "--war-raid":
+			raid = true
+			_ticks_goal = 12000
+		elif a.begins_with("--war-assemble="):
+			assemble = int(a.trim_prefix("--war-assemble="))
 		elif a.begins_with("--war-day="):
 			day = int(a.trim_prefix("--war-day="))
 		elif a.begins_with("--war-speed="):
@@ -86,7 +103,7 @@ func start() -> Vector3:
 		# `?war=fight` on the page URL is `--war-fight` for a player: three hunters to fight, for playtests.
 		fight_mode = true
 	if bots < 0:
-		bots = 4 if _fort_mode else (3 if auto or fight_mode else 0)
+		bots = 4 if _fort_mode else (3 if auto or fight_mode or raid else 0)
 	if fight_mode and not ticks_given:
 		_ticks_goal = 2400
 	sim = Sim.new()
@@ -96,8 +113,9 @@ func start() -> Vector3:
 	var saved := {} if auto else _read()
 	var loaded := false
 	if saved.get("sim") is Dictionary:
-		# A phase 1 save has no registry or town and its nodes are phase 1's: the world of its seed gives them.
-		var old: bool = int(saved.sim.get("v", 0)) < 2
+		# A phase 1 save has no registry or town and its nodes are phase 1's, and a save from before the cannons lacks
+		# the spots phase 4 added: the world of its seed gives them.
+		var old: bool = int(saved.sim.get("v", 0)) < 4
 		loaded = sim.from_dict(saved.sim, World.make(int(saved.sim.get("seed", 1))) if old else {})
 	if not loaded:
 		if world_seed == 0:
@@ -105,6 +123,8 @@ func start() -> Vector3:
 		var world := World.make(world_seed)
 		if day > 0:
 			world["day_ticks"] = day
+		if assemble > 0:
+			world["assemble_ticks"] = assemble
 		sim.setup(world)
 	var at := Vector2i(sim.bank.x + 300, sim.bank.z + 400)
 	if sim.players.has(ME):
@@ -116,8 +136,11 @@ func start() -> Vector3:
 		if id != ME and int(id.trim_prefix("bot")) >= bots:
 			sim.apply({"c": "leave", "p": id})
 	if bots > 0:
-		var brain: GDScript = load("res://scripts/war_fort_bot.gd" if _fort_mode else "res://scripts/war_bot.gd")
+		var brain: GDScript = load("res://scripts/war_raid_bot.gd" if raid else ("res://scripts/war_fort_bot.gd" if _fort_mode else "res://scripts/war_bot.gd"))
 		var claims := {}
+		if raid:
+			_raid = brain
+			_raid_plan = claims
 		for i in bots:
 			var id := "bot%d" % i
 			if not sim.players.has(id):
@@ -152,6 +175,7 @@ func start() -> Vector3:
 	fort = Fort.new(self, ME)
 	ow.build = fort
 	fight = Fight.new(self, ME)
+	siege = Siege.new(self, ME)
 	return _spot(at)
 
 
@@ -173,6 +197,7 @@ func frame(delta: float) -> void:
 	_show(delta)
 	fight.frame(delta)
 	fort.frame(delta)
+	siege.frame(delta)
 	var b := Land.biome(ow.hero_pos.x, ow.hero_pos.z)
 	if b != ow._biome:
 		ow._biome = b
@@ -187,6 +212,7 @@ func _tick() -> void:
 	if not auto:
 		_hero_input()
 	fight.tick()
+	siege.tick()
 	for bot in _bots:
 		bot.think()
 	for e: Dictionary in sim.step():
@@ -202,8 +228,10 @@ func _tick() -> void:
 		var problem: String = _bots[0].get_script().save_check(sim)
 		print("WAR save %s" % (problem if problem != "" else "ok"))
 	if auto:
-		if (sim.tick >= _ticks_goal or (_fort_mode and _stats.fell != "" and sim.sacks.is_empty())) and not _reported:
+		if (sim.tick >= _ticks_goal or (_fort_mode and _stats.fell != "" and sim.sacks.is_empty()) or (_raid != null and _raid.done(_raid_plan))) and not _reported:
 			_reported = true
+			if _raid != null:
+				print(_raid.report(_raid_plan, sim))
 			if _fort_mode:
 				print("WAR fort built=%s made=%d shots=%d arrows_left=%d downed=%d paid=%d unpaid=%d wall_low=%d hits=%d fell=%s looted=%d deflected=%d clans=%d forts=%d" % [
 					JSON.stringify(_stats.built), _stats.made, _stats.shots, _stats.arrows_left, _stats.downed, _stats.paid, _stats.unpaid, _stats.wall_low,
@@ -259,6 +287,9 @@ func tick_part() -> float:
 func _event(e: Dictionary) -> void:
 	fort.event(e)
 	fight.event(e)
+	siege.event(e)
+	if _raid != null:
+		_raid.note(_raid_plan, e)
 	if _fort_mode:
 		_count(e)
 	match e.e:
@@ -311,7 +342,9 @@ func _count(e: Dictionary) -> void:
 func _find_prompt() -> String:
 	if not sim.players.has(ME) or sim.players[ME].node != "":
 		return ""
-	var act: String = fort.action()
+	var act: String = siege.action()
+	if act == "":
+		act = fort.action()
 	if act != "":
 		return act
 	if sim.at_bank(ME) and sim.bag_count(ME) > 0:
@@ -328,7 +361,9 @@ func prompt() -> String:
 func interact() -> void:
 	if not sim.players.has(ME):
 		return
-	if fort.action() != "":
+	if siege.action() != "":
+		siege.act(siege.action())
+	elif fort.action() != "":
 		fort.act(fort.action())
 	elif _prompt == "BANK":
 		_send({"c": "bank"})
@@ -364,6 +399,7 @@ func draw_hud(h: WorldHud) -> void:
 		h._text("LEAVE CLAN", _quit_rect().get_center() + Vector2(0, 7), 18, Color.WHITE)
 	fight.draw(h)
 	fort.draw_hud(h, Vector2(58, 160))
+	siege.draw_hud(h)
 
 
 func press(h: WorldHud, pos: Vector2) -> bool:
@@ -371,7 +407,7 @@ func press(h: WorldHud, pos: Vector2) -> bool:
 		_send({"c": "clan_leave"})
 		return true
 	if not h._tap(_leave_rect()).has_point(pos):
-		return false
+		return siege.press(h, pos)
 	leave()
 	return true
 
@@ -459,8 +495,11 @@ func _sync_props() -> void:
 			var root := Node3D.new()
 			root.position = pos
 			ow.add_child(root)
-			var tree: bool = n.kind != "stone" and Land.NODES[n.kind].skill == "woodcutting"
-			if n.kind == "stone":
+			var tree: bool = Land.NODES.has(n.kind) and Land.NODES[n.kind].skill == "woodcutting"
+			if FIND_LOOK.has(n.kind):
+				# One of War's own spots (Rules.FINDS): a low heap in its colour.
+				Kit._part(root, Kit.mesh("rock"), Vector3.ZERO, Kit.mat("war_" + n.kind, FIND_LOOK[n.kind], 0.9, 0.6 if n.kind == "pyre" else 0.0), Vector3.ZERO, Vector3(0.9, 0.7, 0.9))
+			elif n.kind == "stone":
 				Kit._part(root, Kit.mesh("rock"), Vector3.ZERO, Kit.mat("wallstone", Color("#6E6A62")), Vector3.ZERO, Vector3(1.7, 1.9, 1.7))
 			elif n.kind == "ashwood":
 				Kit._part(root, Kit.mesh("dead"), Vector3.ZERO, Kit.mat("ashbark", Color(0.2, 0.12, 0.1)), Vector3.ZERO, Vector3.ONE * 1.2)

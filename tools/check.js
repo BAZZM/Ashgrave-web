@@ -730,6 +730,85 @@ scenario('war-fort', 'War: a bot clan builds a fort, its tower shoots a raider w
   return { ok, notes };
 });
 
+// ---- 4a5. War mode, phase 4: `--autoplay=war --war-raid` (war_raid_bot.gd) sets two forts down ready (the Magpies'
+// with timber walls, a stone wall behind the south one, an iron gate, a tower and a full store; the Jackdaws' with a
+// store of raw materials and a workshop), then the Jackdaws play by commands alone: gather the carriage's logs, forge
+// bars, make shot and powder, load the parts, assemble a light cannon (`--war-assemble=300`: 30 s of ticks, not ten
+// minutes), load it, push it to the Magpies' fort, break the timber wall and the stone wall behind it, try the iron
+// gate, break the store open under the tower's arrows, walk in and loot it. The game prints `WARS <tick> <event>
+// key=value...` for the siege's events. Every shot must take one powder and one shot, the timber wall must go before
+// the stone one, the iron gate must stand unhurt, the store must be looted, `WAR rules ok` must say the rules the raid
+// does not show hold (a mortar breaks iron, splash, a broken workshop's parts, capture, smashing, the keg, an older
+// save), and a second run with the same seed must print the same lines.
+scenario('war-raid', 'War: a bot clan makes powder, shot and a light cannon, pushes it to a fort, breaches a timber wall then a stone wall, cannot hurt iron, and loots the store; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const runs = [];
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-raid', '--war-seed=44', '--war-speed=10', '--war-assemble=300'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 240);
+    const raid = c.find(/^WAR raid /) || '';
+    const line = c.find(/^WAR done /) || '';
+    notes.push(...errorNotes([c]), `run ${run}: ${c.find(/^WAR rules /) || 'no WAR rules line'}`, `run ${run}: ${c.find(/^WAR stage /) || 'no WAR stage line'}`,
+      `run ${run}: ${raid || 'no WAR raid line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    runs.push({ log: c.lines.filter((l) => /^WARS /.test(l)), end: `${raid}\n${line}`, rules: c.find(/^WAR rules /) || '' });
+  }
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const ev = runs[0].log.map((l) => {
+    const p = l.split(' ');
+    const o = { t: Number(p[1]), e: p[2] };
+    for (const kv of p.slice(3)) { const i = kv.indexOf('='); o[kv.slice(0, i)] = kv.slice(i + 1); }
+    return o;
+  });
+  const of = (e) => ev.filter((x) => x.e === e);
+  const field = (k) => (runs[0].end.match(new RegExp(` ${k}=(\\S+)`)) || [])[1] || '';
+  const count = (list, k) => list.reduce((n, x) => n + Number((JSON.parse(x.items || '{}'))[k] || 0), 0);
+  const made = of('made');
+  const loaded = of('cannon_loaded');
+  const fired = of('cannon_fired');
+  const hits = of('ball_hit');
+  const gone = of('piece_gone');
+  need(runs[0].rules === 'WAR rules ok', `the rules check: ${runs[0].rules || 'no line'}`);
+  need(of('gathered').some((x) => /_log$/.test(x.mat)) && of('deposited').length > 0, 'no logs were gathered and stored for the carriage');
+  need(count(made, 'iron_bar') >= 4 && count(made, 'carriage') >= 1 && count(made, 'stone_shot') > 0 && count(made, 'powder') > 0,
+    `made ${count(made, 'iron_bar')} bars, ${count(made, 'carriage')} carriages, ${count(made, 'stone_shot')} shot, ${count(made, 'powder')} powder`);
+  const begun = of('assemble_begun')[0];
+  const cannon = of('cannon_made')[0];
+  need(of('parts_loaded').length > 0 && begun && cannon && cannon.k === 'light' && cannon.t - begun.t >= Number(begun.ticks) - 1,
+    `assembly: begun ${begun ? begun.t : 'never'}, made ${cannon ? cannon.t : 'never'}`);
+  need(of('cannon_grip').some((x) => x.on === 'true') && of('cannon_grip').some((x) => x.on === 'false'), 'the cannon was not pushed and let go');
+  // One powder and one shot a shot: what the cannon and the firer hold after each is one less than before it.
+  let powder = count(loaded, 'powder') + 2;
+  let shot = count(loaded, 'stone_shot') + 2;
+  const bad = [];
+  for (const f of fired) {
+    powder--; shot--;
+    if (Number(f.powder) !== powder || Number(f.shots) !== shot) bad.push(`shot ${f.id} at tick ${f.t}: ${f.powder} powder and ${f.shots} shot left, expected ${powder} and ${shot}`);
+    const h = hits.find((x) => x.id === f.id);
+    if (!h || h.t !== Number(f.lands)) bad.push(`shot ${f.id} did not land on tick ${f.lands}`);
+  }
+  notes.push(...bad.slice(0, 5));
+  need(fired.length >= 4 && bad.length === 0, `${fired.length} shots, ${bad.length} of them off`);
+  need(fired.some((f) => f.from === 'load') && fired.some((f) => f.from === 'bag'), 'powder was not taken from the cannon and then from the bag');
+  const wall = (tier) => hits.find((x) => x.k === 'wall' && x.tier === tier);
+  const broke = (tier) => gone.find((g) => g.why === 'broken' && hits.some((h) => h.slot === g.n && h.tier === tier && h.k === 'wall'));
+  need(broke('timber') && broke('stone') && broke('timber').t < broke('stone').t && wall('stone') && wall('stone').t > broke('timber').t,
+    `breaches: timber ${broke('timber') ? broke('timber').t : 'never'}, stone ${broke('stone') ? broke('stone').t : 'never'}`);
+  const iron = hits.filter((x) => x.tier === 'iron');
+  need(iron.length > 0 && iron.every((x) => x.dmg === '0') && !gone.some((g) => iron.some((x) => x.slot === g.n)), `iron: ${iron.length} hits, damage ${iron.map((x) => x.dmg).join(',')}`);
+  const store = gone.find((g) => g.k === 'store');
+  need(store && of('sack').some((x) => x.t === store.t) && of('looted').length > 0 && Number(field('looted')) > 0 && of('looted').every((x) => x.t > broke('stone').t),
+    `the store: broken ${store ? store.t : 'never'}, looted ${field('looted')}`);
+  need(Number(field('tower_shots')) > 0 && of('shot').every((x) => x.clan === 'c1') && of('downed').length === 0, `the tower shot ${field('tower_shots')} times, ${of('downed').length} downed`);
+  need(Number(field('pyre')) > 0 && field('astray') === '0', `pyre salt: ${field('pyre')} spots, ${field('astray')} outside the deadly regions`);
+  need(/^[0-9a-f]{64}$/.test(field('hash')) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
+  return { ok, notes };
+});
+
 // ---- 4a4. War mode, phase 2: `--autoplay=war --war-fight` puts three hunter bots (war_bot.gd: a greatsword, a bow, a
 // longsword) and the hero, played by a fourth bot through the hero's own commands, outside the town to fight for 2400
 // ticks. The game prints `WARF <tick> <event> key=value...` for every swing, parry, dodge, shot, deflect and downing

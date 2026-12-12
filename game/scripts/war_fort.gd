@@ -384,9 +384,8 @@ func draw_hud(h: WorldHud, at: Vector2) -> void:
 		if f.is_empty():
 			text += "     No fort: BUILD plants the banner (%s)" % Sim.cost_text(Sim.cost_of("banner", "timber"))
 		else:
-			text += "     Store: %d logs, %d stone, %d iron ore, %d arrows     Upkeep %s in %d min" % [Sim.have([f.store], "log"), Sim.have([f.store], "stone"),
-				Sim.have([f.store], "iron_ore"), Sim.have([f.store], "arrow"), Sim.cost_text(sim.upkeep_of(f)),
-				ceili(maxi(int(f.due) - sim.tick, 0) * Sim.TICK / 60.0)]
+			text += "     Upkeep %s in %d min     Store: %s" % [Sim.cost_text(sim.upkeep_of(f)), ceili(maxi(int(f.due) - sim.tick, 0) * Sim.TICK / 60.0),
+				Sim.cost_text(f.store) if not f.store.is_empty() else "empty"]
 		h._text(text, at, 16, Color(1, 1, 1, 0.8), false)
 	var here := Vector2(ow.hero_pos.x, ow.hero_pos.z)
 	for clan: String in sim.forts:

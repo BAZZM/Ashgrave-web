@@ -8,9 +8,10 @@ const Tick := preload("res://scripts/combat_tick.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
 ## The length of one tick in seconds: tick combat's (combat_tick.gd), so the war and the duel cannot drift apart.
 const TICK := Tick.TICK
+## 4: cannons (phase 4): the cannons, their shots in the air, the parts in a workshop, a player's grip on a cannon.
 ## 3: world combat (phase 2): a weapon, the fight's state and the shots in the air. 2: clans, forts, health and
-## garlic (phase 3). A version 1 or 2 state still loads; from_dict fills in the rest.
-const VERSION := 3
+## garlic (phase 3). A version 1 or 2 to 3 state still loads; from_dict fills in the rest.
+const VERSION := 4
 const Rules := preload("res://scripts/war_rules.gd")
 ## Longer ago than any window: the tick of a dodge or a deflect that never was.
 const NEVER := -100000
@@ -56,6 +57,13 @@ var forts := {}
 ## sack id -> {x, z, items, until}: what a fallen fort or a broken store dropped.
 var sacks := {}
 var day_ticks: int = Rules.DAY_TICKS
+## cannon id -> {k (Rules.CANNONS), x, z, hp, clan (of whoever last held it), by (who pushes it, or ""), aimed, ax, az,
+## load: {material: count}, next (the tick it may fire again), moved (the tick it last moved)}.
+var cannons := {}
+## Cannon shots in the air: [{id, n (the cannon), by, k, shot, x0, z0, x, z, clan, slot (the piece it is to hit, or ""),
+## lands, fly}].
+var balls: Array = []
+var assemble_ticks: int = Rules.ASSEMBLE_TICKS
 ## A running hash of every tick's events and places: two runs that agree here did the same thing.
 var digest := ""
 ## Says whether a spot (x, z in centimetres) cannot be stood on. Not state: whoever runs the sim gives it.
@@ -70,6 +78,8 @@ var _node_ids: Array = []
 var _clan_seq := 0
 var _sack_seq := 0
 var _shot_seq := 0
+var _cannon_seq := 0
+var _ball_seq := 0
 ## clan id -> its fort's slots in order, for the loops that must run the same way every time.
 var _slots := {}
 
@@ -97,9 +107,14 @@ func setup(world: Dictionary) -> void:
 	if world.has("gear"):
 		gear = world.gear
 	day_ticks = maxi(int(world.get("day_ticks", Rules.DAY_TICKS)), 10)
+	assemble_ticks = maxi(int(world.get("assemble_ticks", Rules.ASSEMBLE_TICKS)), 1)
+	cannons = {}
+	balls = []
+	_cannon_seq = 0
+	_ball_seq = 0
 	for n: Dictionary in world.nodes:
 		nodes[String(n.id)] = {"x": int(n.x), "z": int(n.z), "mat": String(n.mat), "label": String(n.label), "kind": String(n.kind),
-			"charges": NODE_CHARGES, "back": 0}
+			"charges": charges_of(String(n.mat)), "back": 0}
 	_index()
 
 
@@ -111,6 +126,9 @@ func setup(world: Dictionary) -> void:
 ## make {item} at a workshop; hit_piece {clan, n: slot, how}; loot {n: sack id}.
 ## Fighting: swing {k: light | heavy | slam, at: who (else the nearest hostile in Rules.FIGHT.lock)}; block {on, touch};
 ## dodge {dx, dz}; deflect {touch}; shoot {at}. join may name a weapon and a ranged weapon {w, r}.
+## Siege: load {k: cannon kind} puts its parts into the clan's workshop; assemble {k}; cannon_push {n: cannon id, on};
+## cannon_aim {n, x, z}; cannon_load {n} (powder and shot from the bag; {m, k}: k of one material); cannon_fire {n};
+## hit_cannon {n}.
 ## It runs in the step of its tick, or the next step when that tick has passed.
 func apply(cmd: Dictionary) -> void:
 	var c := cmd.duplicate(true)
@@ -123,6 +141,10 @@ func apply(cmd: Dictionary) -> void:
 ## Run one tick. Returns its events: [{t, e, p, ...}] with e one of joined, left, gathered, gather_end, node_out,
 ## node_back, banked, refused, clan_founded, clan_invited, clan_joined, clan_left, clan_ended, claimed, built,
 ## piece_hit, piece_gone, deposited, withdrew, make_begun, made, shot, downed, upkeep, fort_fell, sack_gone, looted, and
+## the siege's: keg {p, powder}, parts_loaded, assemble_begun, cannon_made {n, k, clan, x, z}, cannon_grip {p, n, on},
+## cannon_taken, cannon_aimed, cannon_loaded, cannon_fired {id, n, p, k, shot, from, powder, shots, x0, z0, x, z, lands,
+## fly}, ball_hit {id, n, by, x, z, clan, slot, k, tier, dmg, hp}, splash {p, by, dmg, hp}, cannon_hit {n, hp, how},
+## cannon_gone {n, why}, and
 ## the fight's: swing {p, at, k, w, lands}, struck, blocked, parried {p, by, k, left, win, perfect, stag}, dodged,
 ## whiffed, block, dodge, deflect, aim, shot {id, by or clan and n, p, lands, fly, dmg}, shot_hit, deflected
 ## {p, id, by, left, win, perfect}, shot_end. `p` is who did it in swing, aim, block, dodge and deflect; in the rest
@@ -146,6 +168,7 @@ func step() -> Array:
 	for id: String in ids:
 		_fight(id, players[id], ev)
 	_shots_tick(ev)
+	_siege_tick(ev)
 	for id: String in ids:
 		var p: Dictionary = players[id]
 		if int(p.hp) < Rules.HP_MAX and in_town(p):
@@ -155,9 +178,11 @@ func step() -> Array:
 	for nid: String in _node_ids:
 		var n: Dictionary = nodes[nid]
 		if int(n.charges) == 0 and int(n.back) <= tick:
-			n.charges = NODE_CHARGES
+			n.charges = charges_of(n.mat)
 			ev.append({"t": tick, "e": "node_back", "n": nid})
 	_forts_tick(ev)
+	for cid: String in _sorted(cannons):
+		line += "%s:%d,%d,%d;" % [cid, cannons[cid].x, cannons[cid].z, cannons[cid].hp]
 	digest = (digest + JSON.stringify(ev) + line).sha256_text()
 	tick += 1
 	return ev
@@ -201,7 +226,8 @@ func to_dict() -> Dictionary:
 		"nodes": nodes.duplicate(true), "bank": bank.duplicate(), "queue": _queue.duplicate(true), "seq": _seq, "digest": digest,
 		"registry": registry.duplicate(), "town": town.duplicate(), "clans": clans.duplicate(true), "forts": forts.duplicate(true),
 		"sacks": sacks.duplicate(true), "day": day_ticks, "cseq": _clan_seq, "sseq": _sack_seq, "shots": shots.duplicate(true),
-		"shseq": _shot_seq}
+		"shseq": _shot_seq, "cannons": cannons.duplicate(true), "balls": balls.duplicate(true), "cnseq": _cannon_seq, "bseq": _ball_seq,
+		"assemble": assemble_ticks}
 
 
 ## False when d is not a state this version or an older one made; the sim is then left as it was. `world` (as for setup)
@@ -227,6 +253,11 @@ func from_dict(d: Dictionary, world := {}) -> bool:
 	_sack_seq = int(d.get("sseq", 0))
 	shots = _ints(d.get("shots", []))
 	_shot_seq = int(d.get("shseq", 0))
+	cannons = _ints(d.get("cannons", {}))
+	balls = _ints(d.get("balls", []))
+	_cannon_seq = int(d.get("cnseq", 0))
+	_ball_seq = int(d.get("bseq", 0))
+	assemble_ticks = maxi(int(d.get("assemble", Rules.ASSEMBLE_TICKS)), 1)
 	if world.has("gear"):
 		gear = world.gear
 	players = {}
@@ -238,15 +269,19 @@ func from_dict(d: Dictionary, world := {}) -> bool:
 			"swing": int(p.get("swing", 0)), "w": String(p.get("w", Rules.KIT.weapon)), "r": String(p.get("r", Rules.KIT.ranged)),
 			"act": String(p.get("act", "")), "tg": String(p.get("tg", "")), "a0": int(p.get("a0", 0)), "a1": int(p.get("a1", 0)),
 			"cool": int(p.get("cool", 0)), "bt": int(p.get("bt", -1)), "bo": int(p.get("bo", NEVER)), "dt": int(p.get("dt", NEVER)),
-			"ddx": int(p.get("ddx", 0)), "ddz": int(p.get("ddz", 0)), "ft": int(p.get("ft", NEVER)), "touch": bool(p.get("touch", false))}
+			"ddx": int(p.get("ddx", 0)), "ddz": int(p.get("ddz", 0)), "ft": int(p.get("ft", NEVER)), "touch": bool(p.get("touch", false)),
+			"grip": String(p.get("grip", ""))}
 	nodes = {}
 	for id in d.nodes:
 		var n: Dictionary = d.nodes[id]
 		nodes[String(id)] = {"x": int(n.x), "z": int(n.z), "mat": String(n.mat), "label": String(n.label), "kind": String(n.kind),
 			"charges": int(n.charges), "back": int(n.back)}
-	if v == 1:
+	if v < 4:
+		# An older state: phase 1's nodes are placed anew, and all of them lack the spots phase 4 added.
 		for n: Dictionary in world.get("nodes", []):
-			var old: Dictionary = nodes.get(String(n.id), {"charges": NODE_CHARGES, "back": 0})
+			if v > 1 and nodes.has(String(n.id)):
+				continue
+			var old: Dictionary = nodes.get(String(n.id), {"charges": charges_of(String(n.mat)), "back": 0})
 			nodes[String(n.id)] = {"x": int(n.x), "z": int(n.z), "mat": String(n.mat), "label": String(n.label), "kind": String(n.kind),
 				"charges": int(old.charges), "back": int(old.back)}
 	_queue = []
@@ -306,7 +341,7 @@ func _run(c: Dictionary, ev: Array) -> void:
 		players[id] = {"name": String(c.get("name", id)), "x": int(c.get("x", bank.x)), "z": int(c.get("z", bank.z)), "dx": 0, "dz": 0,
 			"going": false, "gx": 0, "gz": 0, "node": "", "left": 0, "bag": {}, "bank": {}, "hp": Rules.HP_MAX, "garlic": Rules.CLAN.start_garlic,
 			"clan": "", "swing": 0, "w": String(c.get("w", Rules.KIT.weapon)), "r": String(c.get("r", Rules.KIT.ranged)), "act": "", "tg": "",
-			"a0": 0, "a1": 0, "cool": 0, "bt": -1, "bo": NEVER, "dt": NEVER, "ddx": 0, "ddz": 0, "ft": NEVER, "touch": false}
+			"a0": 0, "a1": 0, "cool": 0, "bt": -1, "bo": NEVER, "dt": NEVER, "ddx": 0, "ddz": 0, "ft": NEVER, "touch": false, "grip": ""}
 		ev.append({"t": tick, "e": "joined", "p": id})
 		return
 	if not players.has(id):
@@ -315,6 +350,7 @@ func _run(c: Dictionary, ev: Array) -> void:
 	var p: Dictionary = players[id]
 	match what:
 		"leave":
+			_grip_off(id, "left", ev)
 			_clan_drop(id, ev)
 			players.erase(id)
 			ev.append({"t": tick, "e": "left", "p": id})
@@ -367,7 +403,7 @@ func _run(c: Dictionary, ev: Array) -> void:
 				ev.append({"t": tick, "e": "banked", "p": id, "items": p.bag, "total": bank_count(id)})
 				p.bag = {}
 		_:
-			if not (_FORT_CMDS.has(what) or _FIGHT_CMDS.has(what)):
+			if not (_FORT_CMDS.has(what) or _FIGHT_CMDS.has(what) or _SIEGE_CMDS.has(what)):
 				_refuse(ev, id, what, "unknown")
 				return
 			var why: String = call("_c_" + what, id, p, c, ev)
@@ -389,6 +425,8 @@ func _end_gather(id: String, p: Dictionary, ev: Array, why: String) -> void:
 func _move(id: String, p: Dictionary) -> void:
 	var mx := 0
 	var mz := 0
+	# Pushing a cannon, a player goes at the cannon's pace.
+	var speed: int = int(Rules.CANNONS[cannons[p.grip].k].speed) if cannons.has(p.grip) else SPEED
 	if p.act != "" or int(p.bt) >= 0:
 		# Winding up, staggered or behind the guard: the feet stay where they are.
 		return
@@ -399,16 +437,16 @@ func _move(id: String, p: Dictionary) -> void:
 		var gx: int = p.gx - p.x
 		var gz: int = p.gz - p.z
 		var d := _isqrt(gx * gx + gz * gz)
-		if d <= SPEED:
+		if d <= speed:
 			mx = gx
 			mz = gz
 			p.going = false
 		else:
-			mx = gx * SPEED / d
-			mz = gz * SPEED / d
+			mx = gx * speed / d
+			mz = gz * speed / d
 	else:
-		mx = int(p.dx) * SPEED / 1000
-		mz = int(p.dz) * SPEED / 1000
+		mx = int(p.dx) * speed / 1000
+		mz = int(p.dz) * speed / 1000
 	if mx == 0 and mz == 0:
 		return
 	# Slide along what blocks the way: the whole step, else one axis of it.
@@ -438,8 +476,10 @@ func _gather(id: String, p: Dictionary, ev: Array) -> void:
 	n.charges -= 1
 	p.bag[n.mat] = int(p.bag.get(n.mat, 0)) + got
 	ev.append({"t": tick, "e": "gathered", "p": id, "n": p.node, "mat": n.mat, "count": got})
+	if n.mat == Rules.KEG.from and _rng.randi() % int(Rules.KEG.one_in) == 0:
+		grant_keg(id, ev)
 	if int(n.charges) == 0:
-		n.back = tick + NODE_BACK_TICKS + _rng.randi() % 100
+		n.back = tick + back_of(n.mat) + _rng.randi() % 100
 		ev.append({"t": tick, "e": "node_out", "n": p.node})
 		_end_gather(id, p, ev, "empty")
 	elif bag_count(id) >= BAG_MAX:
@@ -630,11 +670,16 @@ func build_why(id: String, k: String, tier: String, a: int, b: int, c: int) -> S
 	return ""
 
 
+const _WORDS := {"log": "logs", "stone": "Delf stone", "iron_ore": "iron ore", "iron_bar": "iron bars", "carriage": "gun carriage", "hide": "hide",
+	"grave_dust": "grave dust", "cinder": "cinder shard", "pyre_salt": "pyre salt", "powder": "powder", "stone_shot": "stone shot",
+	"iron_shot": "iron shot", "arrow": "arrows", "oak_log": "oak logs", "pine_log": "pine logs", "ash_log": "ashwood logs"}
+
+
 ## A cost in words: "4 logs".
 static func cost_text(cost: Dictionary) -> String:
 	var parts: Array = []
 	for m: String in cost:
-		parts.append("%d %s" % [cost[m], {"log": "logs", "stone": "Delf stone", "iron_ore": "iron ore"}.get(m, m)])
+		parts.append("%d %s" % [cost[m], _WORDS.get(m, m)])
 	return ", ".join(parts)
 
 
@@ -695,10 +740,10 @@ func upkeep_of(f: Dictionary) -> Dictionary:
 
 
 ## Hurt a piece with a kind of damage (Rules.DAMAGE). The way in for cannons (phase 4). Returns the damage done.
-func damage_piece(clan: String, slot: String, how: String, by: String, ev: Array) -> int:
+func damage_piece(clan: String, slot: String, how: String, by: String, ev: Array, pct := 100) -> int:
 	var f: Dictionary = forts[clan]
 	var pc: Dictionary = f.pieces[slot]
-	var dmg := int(Rules.DAMAGE[how][pc.tier])
+	var dmg := int(Rules.DAMAGE[how][pc.tier]) * pct / 100
 	if dmg <= 0:
 		return 0
 	pc.hp = maxi(int(pc.hp) - dmg, 0)
@@ -871,8 +916,10 @@ func _c_build(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
 		pc.a = 0
 		pc.b = 0
 		pc.c = 0
-	if f.pieces.has(slot) and f.pieces[slot].has("job"):
-		pc["job"] = f.pieces[slot].job
+	if f.pieces.has(slot):
+		for key: String in ["job", "parts"]:
+			if f.pieces[slot].has(key):
+				pc[key] = f.pieces[slot][key]
 	if k == "tower":
 		pc["next"] = tick + int(Rules.TOWER.every)
 	f.pieces[slot] = pc
@@ -1016,11 +1063,18 @@ func _piece_gone(clan: String, slot: String, why: String, ev: Array) -> void:
 	if pc.k == "store" and _count(f, "store") == 0:
 		_drop_sack(at, f.store, ev)
 		f.store = {}
+	if pc.k == "workshop":
+		# The parts loaded into it, and those of a cannon half made, are there for whoever comes.
+		_drop_sack(at, _shop_holds(pc), ev)
 
 
 ## The fort falls: the claim is free again, the pieces are gone and what the store held lies in a sack.
 func _fort_fall(clan: String, why: String, _slot: String, ev: Array) -> void:
 	var f: Dictionary = forts[clan]
+	for s: String in f.pieces:
+		var held := _shop_holds(f.pieces[s])
+		for m: String in held:
+			_add(f.store, m, int(held[m]))
 	var sack := _drop_sack(f, f.store, ev)
 	forts.erase(clan)
 	_reindex(clan)
@@ -1049,7 +1103,9 @@ func _forts_tick(ev: Array) -> void:
 				_tower_shoot(clan, f, slot, pc, ev)
 			elif pc.has("job"):
 				pc.job.left = int(pc.job.left) - 1
-				if int(pc.job.left) <= 0:
+				if int(pc.job.left) <= 0 and pc.job.has("cannon"):
+					_cannon_made(clan, f, slot, pc, ev)
+				elif int(pc.job.left) <= 0:
 					var out: Dictionary = Rules.RECIPES[pc.job.item].out
 					for m: String in out:
 						_add(f.store, m, int(out[m]))
@@ -1391,6 +1447,7 @@ func _hurt(id: String, dmg: int, by: String, ev: Array) -> void:
 		if p.act == "":
 			p.cool = maxi(int(p.cool), tick + secs("hurt"))
 		return
+	_grip_off(id, "downed", ev)
 	p.hp = Rules.HP_MAX
 	p.x = int(bank.x)
 	p.z = int(bank.z)
@@ -1403,3 +1460,427 @@ func _hurt(id: String, dmg: int, by: String, ev: Array) -> void:
 	p.dt = NEVER
 	p.cool = tick
 	ev.append({"t": tick, "e": "downed", "p": id, "by": by, "x": p.x, "z": p.z})
+
+
+# ---------------------------------------------------------------- cannons and raids (phase 4)
+# A cannon is made in a workshop from parts loaded into it, then stands in the world: anyone may push, load, aim and
+# fire it, so it can be captured, and it can be smashed. Every shot takes one powder and one shot, from what the
+# cannon carries first, then from the firer's bag.
+
+const _SIEGE_CMDS := ["load", "assemble", "cannon_push", "cannon_aim", "cannon_load", "cannon_fire", "hit_cannon"]
+
+
+func _sorted(d: Dictionary) -> Array:
+	var keys: Array = d.keys()
+	keys.sort()
+	return keys
+
+
+static func _find(mat: String) -> Dictionary:
+	for f: Dictionary in Rules.FINDS:
+		if f.mat == mat:
+			return f
+	return {}
+
+
+## How much a gather spot of this material holds, and the ticks before an empty one is back.
+static func charges_of(mat: String) -> int:
+	return int(_find(mat).get("charges", NODE_CHARGES))
+
+
+static func back_of(mat: String) -> int:
+	return int(_find(mat).get("back", NODE_BACK_TICKS))
+
+
+## A powder keg for the player: as much of its powder as the bag has room for. Pyre salt turns one up now and then;
+## Jamsheed's drop is to call this when he walks the war.
+func grant_keg(id: String, ev: Array) -> void:
+	var n := mini(int(Rules.KEG.powder), BAG_MAX - bag_count(id))
+	if n > 0:
+		_add(players[id].bag, "powder", n)
+		ev.append({"t": tick, "e": "keg", "p": id, "powder": n})
+
+
+## What a workshop holds that a raider can carry off: the parts loaded into it and those of a cannon it is making.
+func _shop_holds(pc: Dictionary) -> Dictionary:
+	var out: Dictionary = pc.get("parts", {}).duplicate()
+	if pc.has("job") and pc.job.has("cannon"):
+		var parts: Dictionary = Rules.CANNONS[pc.job.item].parts
+		for m: String in parts:
+			_add(out, m, int(parts[m]))
+	return out
+
+
+## The nearest cannon within reach of the player, or "".
+func cannon_near(id: String, reach: int = Rules.CANNON.reach) -> String:
+	var best := ""
+	var best_d := reach + 1
+	if players.has(id):
+		for cid: String in _sorted(cannons):
+			var d := _dist(players[id], cannons[cid])
+			if d < best_d:
+				best = cid
+				best_d = d
+	return best
+
+
+## How many of a material the cannon and the player's bag hold together.
+func ammo(cid: String, id: String, m: String) -> int:
+	return int(cannons[cid].load.get(m, 0)) + (int(players[id].bag.get(m, 0)) if players.has(id) else 0)
+
+
+## Where a shot of the cannon would land when aimed at (ax, az): {x, z, clan, slot}; clan and slot are "" when it meets
+## no piece. A flat shot stops at the first piece in its way; a mortar's goes over and finds the piece nearest where it
+## comes down.
+func cannon_trace(cid: String, ax: int, az: int) -> Dictionary:
+	var cn: Dictionary = cannons[cid]
+	if bool(Rules.CANNONS[cn.k].arc):
+		return _piece_by(ax, az, int(Rules.CANNON.find))
+	var dx := ax - int(cn.x)
+	var dz := az - int(cn.z)
+	var d := maxi(_isqrt(dx * dx + dz * dz), 1)
+	var order := _sorted(forts)
+	for i in range(2, d / 40 + 1):
+		var x := int(cn.x) + dx * i * 40 / d
+		var z := int(cn.z) + dz * i * 40 / d
+		for fc: String in order:
+			var f: Dictionary = forts[fc]
+			if absi(x - int(f.x)) > int(f.r) + CELL or absi(z - int(f.z)) > int(f.r) + CELL:
+				continue
+			for slot: String in _slots[fc]:
+				if _piece_blocks(f.pieces[slot], x, z, false):
+					return {"x": x, "z": z, "clan": fc, "slot": slot}
+	return _piece_by(ax, az, 120)
+
+
+## The piece nearest (x, z) within r, as cannon_trace gives it.
+func _piece_by(x: int, z: int, r: int) -> Dictionary:
+	var out := {"x": x, "z": z, "clan": "", "slot": ""}
+	var best := r + 1
+	for fc: String in _sorted(forts):
+		for slot: String in _slots[fc]:
+			var d := _dist(out, piece_at(forts[fc], forts[fc].pieces[slot]))
+			if d < best:
+				best = d
+				out.clan = fc
+				out.slot = slot
+	return out
+
+
+## "" when the cannon may be aimed at (x, z), else why not.
+func aim_why(cid: String, x: int, z: int) -> String:
+	if not cannons.has(cid):
+		return "No cannon there"
+	var cn: Dictionary = cannons[cid]
+	var kind: Dictionary = Rules.CANNONS[cn.k]
+	var d := _dist(cn, {"x": x, "z": z})
+	if cn.by != "":
+		return "Let go of it first"
+	if d > int(kind.range):
+		return "Out of range"
+	if d < int(kind.near):
+		return "Too near"
+	if _dist({"x": x, "z": z}, town) <= int(town.r) or in_town(cn):
+		return "No cannon fire in Ballusbag"
+	return ""
+
+
+## "" when the player may fire the cannon now, else why not.
+func fire_why(id: String, cid: String) -> String:
+	if not (cannons.has(cid) and players.has(id)):
+		return "No cannon there"
+	var cn: Dictionary = cannons[cid]
+	var kind: Dictionary = Rules.CANNONS[cn.k]
+	if _dist(players[id], cn) > int(Rules.CANNON.reach):
+		return "Too far away"
+	if cn.by != "":
+		return "Let go of it first"
+	if not cn.aimed:
+		return "Aim it first"
+	if tick < int(cn.next):
+		return "Too soon"
+	if tick - int(cn.moved) < int(kind.settle):
+		return "It has not settled yet"
+	if ammo(cid, id, "powder") < 1:
+		return "No powder"
+	if _shot_for(cid, id) == "":
+		return "No shot"
+	return aim_why(cid, cn.ax, cn.az)
+
+
+## The shot the cannon would fire: what it carries first, then what is in the bag.
+func _shot_for(cid: String, id: String) -> String:
+	for pool: Dictionary in [cannons[cid].load, players[id].bag]:
+		for m: String in _sorted(Rules.AMMO):
+			if int(pool.get(m, 0)) > 0:
+				return m
+	return ""
+
+
+func _grip_off(id: String, why: String, ev: Array) -> void:
+	var p: Dictionary = players[id]
+	var cid := String(p.get("grip", ""))
+	p["grip"] = ""
+	if cannons.has(cid):
+		cannons[cid].by = ""
+		ev.append({"t": tick, "e": "cannon_grip", "p": id, "n": cid, "on": false, "why": why})
+
+
+func _own_shop(id: String) -> String:
+	return "" if fort_of(id).is_empty() else own_piece_near(id, "workshop")
+
+
+func _c_load(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var k := String(c.get("k", ""))
+	var slot := _own_shop(id)
+	if not Rules.CANNONS.has(k):
+		return "No such cannon"
+	if slot == "":
+		return "Stand by your clan's workshop"
+	var f := fort_of(id)
+	var pc: Dictionary = f.pieces[slot]
+	if not pc.has("parts"):
+		pc["parts"] = {}
+	var moved := {}
+	var need: Dictionary = Rules.CANNONS[k].parts
+	for m: String in need:
+		var n := mini(int(need[m]) - int(pc.parts.get(m, 0)), have(_pools(p, f), m))
+		if n > 0 and _take({m: n}, _pools(p, f)):
+			_add(pc.parts, m, n)
+			moved[m] = n
+	if moved.is_empty():
+		return "Needs %s" % cost_text(need) if not _take(need, [pc.parts], true) else "The parts are in already"
+	ev.append({"t": tick, "e": "parts_loaded", "p": id, "clan": p.clan, "n": slot, "items": moved, "k": k})
+	return ""
+
+
+func _c_assemble(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var k := String(c.get("k", ""))
+	var slot := _own_shop(id)
+	if not Rules.CANNONS.has(k):
+		return "No such cannon"
+	if slot == "":
+		return "Stand by your clan's workshop"
+	var pc: Dictionary = fort_of(id).pieces[slot]
+	if pc.has("job"):
+		return "The workshop is busy"
+	if not _take(Rules.CANNONS[k].parts, [pc.get("parts", {})]):
+		return "Load %s into the workshop first" % cost_text(Rules.CANNONS[k].parts)
+	pc["job"] = {"item": k, "left": assemble_ticks, "cannon": 1}
+	ev.append({"t": tick, "e": "assemble_begun", "p": id, "clan": p.clan, "n": slot, "k": k, "ticks": assemble_ticks})
+	return ""
+
+
+## The workshop's cannon is done: it stands on open ground beside it.
+func _cannon_made(clan: String, f: Dictionary, slot: String, pc: Dictionary, ev: Array) -> void:
+	var at := piece_at(f, pc)
+	var spot := {"x": int(f.x), "z": int(f.z) + 150}
+	for o: Array in [[0, 320], [320, 0], [0, -320], [-320, 0]]:
+		if not _is_blocked(int(at.x) + int(o[0]), int(at.z) + int(o[1])):
+			spot = {"x": int(at.x) + int(o[0]), "z": int(at.z) + int(o[1])}
+			break
+	var k := String(pc.job.item)
+	pc.erase("job")
+	_cannon_seq += 1
+	var cid := "k%d" % _cannon_seq
+	cannons[cid] = {"k": k, "x": spot.x, "z": spot.z, "hp": int(Rules.CANNONS[k].hp), "clan": clan, "by": "", "aimed": false, "ax": 0, "az": 0,
+		"load": {}, "next": 0, "moved": tick}
+	ev.append({"t": tick, "e": "cannon_made", "n": cid, "k": k, "clan": clan, "slot": slot, "x": spot.x, "z": spot.z})
+
+
+func _c_cannon_push(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var cid := String(c.get("n", p.grip))
+	if not bool(c.get("on", true)):
+		if p.grip == "":
+			return "You are not pushing anything"
+		_grip_off(id, "let go", ev)
+		return ""
+	if not cannons.has(cid):
+		return "No cannon there"
+	var cn: Dictionary = cannons[cid]
+	if _dist(p, cn) > int(Rules.CANNON.reach):
+		return "Too far away"
+	if cn.by != "" and cn.by != id:
+		return "Someone else has it"
+	if p.grip != "" and p.grip != cid:
+		_grip_off(id, "let go", ev)
+	cn.by = id
+	p.grip = cid
+	ev.append({"t": tick, "e": "cannon_grip", "p": id, "n": cid, "on": true})
+	if p.clan != cn.clan:
+		ev.append({"t": tick, "e": "cannon_taken", "p": id, "n": cid, "clan": p.clan, "from": cn.clan})
+		cn.clan = p.clan
+	return ""
+
+
+func _c_cannon_aim(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var cid := String(c.get("n", ""))
+	if not cannons.has(cid):
+		return "No cannon there"
+	var cn: Dictionary = cannons[cid]
+	if _dist(p, cn) > int(Rules.CANNON.reach):
+		return "Too far away"
+	var x := int(c.get("x", cn.x))
+	var z := int(c.get("z", cn.z))
+	var why := aim_why(cid, x, z)
+	if why != "":
+		return why
+	cn.ax = x
+	cn.az = z
+	cn.aimed = true
+	ev.append({"t": tick, "e": "cannon_aimed", "p": id, "n": cid, "x": x, "z": z})
+	return ""
+
+
+func _c_cannon_load(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var cid := String(c.get("n", ""))
+	if not cannons.has(cid):
+		return "No cannon there"
+	var cn: Dictionary = cannons[cid]
+	if _dist(p, cn) > int(Rules.CANNON.reach):
+		return "Too far away"
+	var hold := int(Rules.CANNONS[cn.k].hold)
+	var shot := 0
+	for m: String in Rules.AMMO:
+		shot += int(cn.load.get(m, 0))
+	var moved := {}
+	for m: String in ["powder"] + _sorted(Rules.AMMO):
+		if c.has("m") and String(c.m) != m:
+			continue
+		var room: int = hold - (int(cn.load.get(m, 0)) if m == "powder" else shot)
+		var n := mini(mini(room, int(p.bag.get(m, 0))), int(c.get("k", hold)))
+		if n > 0:
+			_add(p.bag, m, -n)
+			_add(cn.load, m, n)
+			moved[m] = n
+			if m != "powder":
+				shot += n
+	if moved.is_empty():
+		return "Nothing to load, or it is full"
+	ev.append({"t": tick, "e": "cannon_loaded", "p": id, "n": cid, "items": moved})
+	return ""
+
+
+func _c_cannon_fire(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var cid := String(c.get("n", ""))
+	var why := fire_why(id, cid)
+	if why != "":
+		return why
+	var cn: Dictionary = cannons[cid]
+	var kind: Dictionary = Rules.CANNONS[cn.k]
+	var shot := _shot_for(cid, id)
+	var from := "load" if int(cn.load.get("powder", 0)) > 0 else "bag"
+	_add(cn.load if from == "load" else p.bag, "powder", -1)
+	_add(cn.load if int(cn.load.get(shot, 0)) > 0 else p.bag, shot, -1)
+	var ax := int(cn.ax)
+	var az := int(cn.az)
+	var wide := int(kind.scatter)
+	if wide > 0:
+		ax += _rng.randi() % (wide * 2 + 1) - wide
+		az += _rng.randi() % (wide * 2 + 1) - wide
+	var hit := cannon_trace(cid, ax, az)
+	_ball_seq += 1
+	var fly := maxi((_dist(cn, hit) + int(kind.fly) - 1) / int(kind.fly), 2)
+	var ball := {"id": _ball_seq, "n": cid, "by": id, "k": cn.k, "shot": shot, "x0": cn.x, "z0": cn.z, "x": hit.x, "z": hit.z, "clan": hit.clan,
+		"slot": hit.slot, "lands": tick + fly, "fly": fly}
+	balls.append(ball)
+	cn.next = tick + int(kind.reload)
+	var e := ball.duplicate()
+	e.merge({"t": tick, "e": "cannon_fired", "p": id, "from": from, "powder": ammo(cid, id, "powder"),
+		"shots": ammo(cid, id, "stone_shot") + ammo(cid, id, "iron_shot")})
+	ev.append(e)
+	return ""
+
+
+func _c_hit_cannon(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
+	var cid := String(c.get("n", ""))
+	if not cannons.has(cid):
+		return "No cannon there"
+	if _dist(p, cannons[cid]) > int(Rules.HIT.reach):
+		return "Too far away"
+	if p.clan != "" and cannons[cid].clan == p.clan:
+		return "That is your own clan's"
+	if tick < int(p.swing):
+		return "Too soon"
+	p.swing = tick + int(Rules.HIT.every)
+	_cannon_hurt(cid, int(Rules.CANNON.hand), "hand", id, ev)
+	return ""
+
+
+## Take health from a cannon. At none it is smashed, and what it carried lies in a sack.
+func _cannon_hurt(cid: String, dmg: int, how: String, by: String, ev: Array) -> void:
+	var cn: Dictionary = cannons[cid]
+	cn.hp = maxi(int(cn.hp) - dmg, 0)
+	ev.append({"t": tick, "e": "cannon_hit", "n": cid, "p": by, "how": how, "hp": cn.hp})
+	if int(cn.hp) > 0:
+		return
+	if players.has(cn.by):
+		_grip_off(cn.by, "smashed", ev)
+	_drop_sack(cn, cn.load, ev)
+	cannons.erase(cid)
+	ev.append({"t": tick, "e": "cannon_gone", "n": cid, "why": "smashed", "x": cn.x, "z": cn.z})
+
+
+## One tick of the siege: pushed cannons trail their pushers, and the shots that are due come down.
+func _siege_tick(ev: Array) -> void:
+	if cannons.is_empty() and balls.is_empty():
+		return
+	for cid: String in _sorted(cannons):
+		var cn: Dictionary = cannons[cid]
+		if cn.by == "":
+			continue
+		if not players.has(cn.by):
+			cn.by = ""
+			continue
+		var p: Dictionary = players[cn.by]
+		var d := _dist(p, cn)
+		if d > int(Rules.CANNON.lose):
+			_grip_off(cn.by, "lost", ev)
+			continue
+		var step := mini(int(Rules.CANNONS[cn.k].speed), d - int(Rules.CANNON.trail))
+		if step <= 0:
+			continue
+		var mx: int = (int(p.x) - int(cn.x)) * step / d
+		var mz: int = (int(p.z) - int(cn.z)) * step / d
+		var x0 := int(cn.x)
+		var z0 := int(cn.z)
+		if not _is_blocked(x0 + mx, z0 + mz, p.clan):
+			cn.x = x0 + mx
+			cn.z = z0 + mz
+		elif mx != 0 and not _is_blocked(x0 + mx, z0, p.clan):
+			cn.x = x0 + mx
+		elif mz != 0 and not _is_blocked(x0, z0 + mz, p.clan):
+			cn.z = z0 + mz
+		if int(cn.x) != x0 or int(cn.z) != z0:
+			cn.moved = tick
+			cn.aimed = false
+	if balls.is_empty():
+		return
+	var keep: Array = []
+	for b: Dictionary in balls:
+		if tick < int(b.lands):
+			keep.append(b)
+		else:
+			_ball_lands(b, ev)
+	balls = keep
+
+
+func _ball_lands(b: Dictionary, ev: Array) -> void:
+	var kind: Dictionary = Rules.CANNONS[b.k]
+	var e := {"t": tick, "e": "ball_hit", "id": b.id, "n": b.n, "by": b.by, "x": b.x, "z": b.z, "clan": "", "slot": "", "dmg": 0}
+	if b.slot != "" and forts.has(b.clan) and forts[b.clan].pieces.has(b.slot):
+		var pc: Dictionary = forts[b.clan].pieces[b.slot]
+		var dmg := int(Rules.DAMAGE[kind.hit][pc.tier]) * int(Rules.AMMO[b.shot]) / 100
+		e.merge({"clan": b.clan, "slot": b.slot, "k": pc.k, "tier": pc.tier, "dmg": dmg, "hp": maxi(int(pc.hp) - dmg, 0)}, true)
+		ev.append(e)
+		damage_piece(b.clan, b.slot, kind.hit, b.by, ev, int(Rules.AMMO[b.shot]))
+	else:
+		ev.append(e)
+	for cid: String in _sorted(cannons):
+		if cid != b.n and _dist(cannons[cid], b) <= int(kind.splash):
+			_cannon_hurt(cid, int(Rules.CANNON.splash), kind.hit, b.by, ev)
+	for id: String in _sorted(players):
+		var p: Dictionary = players[id]
+		if _dist(p, b) <= int(kind.splash) and not in_town(p):
+			ev.append({"t": tick, "e": "splash", "p": id, "by": b.by, "dmg": int(kind.splash_dmg), "hp": maxi(int(p.hp) - int(kind.splash_dmg), 0)})
+			_hurt(id, int(kind.splash_dmg), b.by, ev)

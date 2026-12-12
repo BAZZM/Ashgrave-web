@@ -50,6 +50,29 @@ static func make(world_seed: int) -> Dictionary:
 			nodes.append({"id": "%s%d" % [region, made], "x": roundi(p.x * 100.0), "z": roundi(p.y * 100.0), "mat": mat, "kind": kind,
 				"label": label})
 			made += 1
+	# War's own spots (Rules.FINDS), from a second run of numbers so the trees and rocks above stay where they were.
+	var rng2 := RandomNumberGenerator.new()
+	rng2.seed = world_seed * 31 + 4
+	for find: Dictionary in Rules.FINDS:
+		var mat := String(find.mat)
+		for region: String in find.regions:
+			var made := 0
+			for attempt in 900:
+				if made >= int(find.per):
+					break
+				var p := Vector2(rng2.randf_range(-Land.X_MAX, Land.X_MAX), rng2.randf_range(Land.Z_MIN, Land.Z_MAX))
+				if Land.biome(p.x, p.y) != region or not _open(p):
+					continue
+				var crowded := false
+				for q: Vector2 in spots:
+					if q.distance_to(p) < SPACING:
+						crowded = true
+				if crowded:
+					continue
+				spots.append(p)
+				nodes.append({"id": "%s_%s%d" % [find.kind, region, made], "x": roundi(p.x * 100.0), "z": roundi(p.y * 100.0), "mat": mat,
+					"kind": String(find.kind), "label": String(Rules.MATS[mat] if Rules.MATS.has(mat) else mats[mat].name)})
+				made += 1
 	return {"seed": world_seed, "bank": {"x": roundi(BANK.x * 100.0), "z": roundi(BANK.y * 100.0), "r": roundi(BANK_R * 100.0)}, "nodes": nodes,
 		"registry": {"x": roundi(REGISTRY.x * 100.0), "z": roundi(REGISTRY.y * 100.0), "r": roundi(REGISTRY_R * 100.0)},
 		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)},
