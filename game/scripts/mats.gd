@@ -999,6 +999,7 @@ render_mode cull_disabled, diffuse_toon, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform float blur = 1.0;
 uniform vec4 flash : source_color = vec4(0.0);
+uniform float glow = 0.0;
 //RAMP
 void fragment() {
 	vec3 c = textureLod(tex, UV, blur).rgb;
@@ -1012,6 +1013,10 @@ void fragment() {
 	// a lit side and a shaded side wherever the scene's light stands.
 	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
 	col *= dot(n, vec3(-0.45, 0.55, 0.70)) < 0.18 ? 0.66 : 1.0;
+	if (glow > 0.0) {  // an ember surface (eyes in a hood, trim): its own colour, lit from within
+		col = c;
+		EMISSION = c * glow;
+	}
 	ALBEDO = mix(col, flash.rgb, flash.a);
 	ROUGHNESS = 1.0;
 }
