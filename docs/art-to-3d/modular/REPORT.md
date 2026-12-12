@@ -1,5 +1,37 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 7 (v7): the tower foes that had no outfit
+
+Outfits for the rig kinds lesser1-5, elite1-5, guardian3 and guardian4, named exactly as the kind. Three set files,
+all named `tower_*.py`: they run after every foe set except `wight.py` and the `town*` files, and use civ.py's
+functions. QC stills (front and three-quarter at each default build) are in `qc_v7/`.
+
+Shared-piece caution: civ.py caches a piece by its file name, so the first caller's parameters win. tower_lesser.py
+first asked for `civ_apron("leather")` with the default hem, which would have rebuilt the smith's apron; it now uses
+the smith's parameters (hem 0.40), and every pre-existing piece outside Jamsheed's is byte-identical after this batch.
+
+### Lesser foes (`tools/sets/tower_lesser.py`): cheap, mostly reused
+
+| outfit | who | pieces (new in bold) | tris | default build |
+|---|---|---|---|---|
+| lesser1 | Ash Thrall | thrall skull, tunic, bare arms/hands, shorts, bare feet; **neck_tl_ashscarf** (the thrall scarf and mouth wrap in cloth_ash) | 5,258 | lean 0.9 |
+| lesser2 | Cistern Lurker | wight head, **neck_tl_collar** (iron ring with hasp and broken chain on a bare pale neck), civ soot tunic, wight bare arms and trousers, bare feet, poacher loincloth | 4,231 | lean 1.0, narrow_waist 0.4 |
+| lesser3 | Forge Hand | **head_tl_flue** (bucket helm with a chimney, ember in the flue, ember eyes), **neck_tl_brazier** (gorget with a cage of bars over an ember bed), civ soot tunic and trousers, leather apron, pyre braces and gauntlets, boots | 3,940 | broad 0.9, thick_arms 0.7, bulk 0.4, narrow_waist 0.5 |
+| lesser4 | Rook Sentry | **head_tl_rook** (black helm, bone beak, crest, ember eyes), **neck_tl_feathers** (feather cowl in two tiers and a feather cloak on a chain), civ charcoal tunic and sleeves, heir gloves, poacher leggings, boots | 3,649 | lean 0.5, broad 0.2 |
+| lesser5 | Pyre Guard | the pyre helm, gorget, pauldrons, tabard, gauntlets and sabatons over civ soot tunic, sleeves and trousers (no new piece) | 4,559 | bulk 0.3, broad 0.3; **scale 0.9** |
+
+- New: 6 pieces, 0.52 MB, 181-668 tris each. No new materials.
+- QC: `qc_v7/v7_lesser<n>_qc.jpg`, `v7_lesser_lineup.jpg`.
+- Rough: the lurker's collar shell goes 3-7 mm inside at bulk or heavy 1 (hidden skin); the brazier cage is rigid to
+  the chest, so arms raised overhead can pass through its rings; the Pyre Guard's pauldrons stand a little proud over
+  plain cloth; the lurker wears the wight's face; the Ash Thrall has the recoloured scarf but no rag cape.
+
+**Jamsheed's shins** (batch 6 feedback): the shin wraps and the part of the feet piece above the ankle (the feet
+region runs up the shin) are now `cloth_slate` with thin `stone_grey` bands, like the arm wraps; the bare feet stay
+pale. QC: `qc_v7/v7_jamsheed_sheet.jpg`.
+
+---
+
 ## Batch 6 (v6): faces, the hero's back, Jamsheed's wraps
 
 Pushed one item per commit; QC stills in `qc_v6/`.

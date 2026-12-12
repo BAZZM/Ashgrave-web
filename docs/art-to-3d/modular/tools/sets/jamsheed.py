@@ -638,7 +638,8 @@ def _jamsheed_build():
 
     trousers = reclear(shell(T + "trousers", faces(("legs",), trouser_keep), trouser_off, trouser_mat, smooth=2,
                              clear=0.010), 0.010)
-    shinw = reclear(shell(T + "shin_wraps", faces(("legs",), lambda i: FC[i][2] < 0.50), 0.009, "stone_grey",
+    shinw = reclear(shell(T + "shin_wraps", faces(("legs",), lambda i: FC[i][2] < 0.50), 0.009,
+                          lambda i: "stone_grey" if (FC[i][2] / 0.055) % 1.0 < 0.16 else "cloth_slate",  # batch 7: dark like the arm wraps
                           smooth=1, clear=0.007), 0.007)
     sbinds = []
     for s_ in "lr":
@@ -647,7 +648,14 @@ def _jamsheed_build():
                             ph=1.0 if s_ == "l" else 2.5), 0.011))
 
     # ------------------------------------------------------------ feet: pale bare feet in sandals
-    feet = reclear(shell(T + "feet", faces(("feet",)), 0.005, "skin_ash", clear=0.004), 0.004)
+    # batch 7: the feet region runs up the shin; above the ankle it is wrapped in the dark slate like the arms
+    def feet_mat(i):
+        z = FC[i][2]
+        if z < 0.115:
+            return "skin_ash"
+        return "stone_grey" if (z / 0.055) % 1.0 < 0.16 else "cloth_slate"
+
+    feet = reclear(shell(T + "feet", faces(("feet",)), 0.005, feet_mat, clear=0.004), 0.004)
     sole = reclear(shell(T + "soles", faces(("feet",), lambda i: FC[i][2] < 0.035), 0.012, "leather", smooth=1,
                          clear=0.010), 0.010)
     fstraps = []

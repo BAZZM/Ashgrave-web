@@ -4634,6 +4634,16 @@
     "head_top",
     "face_upper"
    ],
+   "head_tl_flue": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_tl_rook": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_civ_hood_charcoal": [
     "head_top",
     "neck"
@@ -4707,6 +4717,19 @@
     "neck",
     "face_lower"
    ],
+   "neck_tl_ashscarf": [
+    "neck",
+    "face_lower"
+   ],
+   "neck_tl_collar": [
+    "neck"
+   ],
+   "neck_tl_brazier": [
+    "neck"
+   ],
+   "neck_tl_feathers": [
+    "neck"
+   ],
    "neck_civ_shawl_blood": [
     "neck"
    ],
@@ -4777,6 +4800,9 @@
    "torso_thrall_tunic": [
     "torso"
    ],
+   "torso_civ_tunic_soot": [
+    "torso"
+   ],
    "torso_civ_tunic_charcoal": [
     "torso"
    ],
@@ -4791,9 +4817,6 @@
    ],
    "torso_civ_vest_brown": [],
    "torso_civ_tunic_slate": [
-    "torso"
-   ],
-   "torso_civ_tunic_soot": [
     "torso"
    ],
    "torso_civ_tunic_ash": [
@@ -4869,16 +4892,16 @@
     "upper_arms",
     "forearms"
    ],
+   "arms_civ_sleeves_soot": [
+    "upper_arms",
+    "forearms"
+   ],
    "arms_civ_sleeves_bone": [
     "upper_arms",
     "forearms"
    ],
    "arms_civ_rolled_linen": [],
    "arms_civ_rolled_slate": [],
-   "arms_civ_sleeves_soot": [
-    "upper_arms",
-    "forearms"
-   ],
    "arms_civ_sleeves_navy": [
     "upper_arms",
     "forearms"
@@ -5043,10 +5066,10 @@
    "skirt_pyre_tabard": [],
    "skirt_seer_gown": [],
    "skirt_thrall_rags": [],
+   "skirt_civ_apron_leather": [],
    "skirt_civ_gown_charcoal": [],
    "skirt_civ_gown_bone": [],
    "skirt_civ_apron_brown_nobib": [],
-   "skirt_civ_apron_leather": [],
    "skirt_civ_gown_soot": [],
    "skirt_civ_gown_brown_grave_mud": [],
    "skirt_civ_gown_ash": [],
