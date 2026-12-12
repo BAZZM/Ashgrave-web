@@ -22,7 +22,7 @@ where work is integrated, and that file says who owns which files.
     `docs/PERF_BUDGET.md`, "The material library".
   - `game/scripts/war*.gd` — War mode (phase 1 of the clan PvP plan): `war_sim.gd` is the rules alone (state, a
     0.1 s tick set in its `TICK`, commands in, events out, no nodes), `war_world.gd` its map, `war.gd` draws it on
-    the land, `war_bot.gd` the bot players. Loaded only by the title's War button or `--autoplay=war`; its save is
+    the land, `war_bot.gd` the bot players. Phase 3 (clans and forts): every number is in `war_rules.gd`, `war_fort.gd` draws forts and takes the hero's building (pieces share `build_geo.gd` with home building), `war_fort_bot.gd` is the `--war-fort` bot clan and raider (check `war-fort`). Loaded only by the title's War button or `--autoplay=war`; its save is
     the localStorage key `ashgrave_war`, apart from the story's.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
