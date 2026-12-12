@@ -30,6 +30,29 @@ the smith's parameters (hem 0.40), and every pre-existing piece outside Jamsheed
 region runs up the shin) are now `cloth_slate` with thin `stone_grey` bands, like the arm wraps; the bare feet stay
 pale. QC: `qc_v7/v7_jamsheed_sheet.jpg`.
 
+### Elite foes, the Sworn (`tools/sets/tower_sworn.py`)
+
+One shared base and one signature piece each. Base (4,574 tris): **torso_ts_surcoat** (charcoal surcoat, blood
+collar, belt, bone sun sigil; hides torso and neck), **skirt_ts_skirt** (two front panels riding their thighs and a
+longer back panel on chains), plus civ charcoal sleeves and soot trousers, plate vambraces, greaves and sabatons, heir
+gloves.
+
+| outfit | who | signature pieces (new in bold) | tris | default build |
+|---|---|---|---|---|
+| elite1 | Sworn Blade | **head_ts_barbute** (steel, blood crest, open face) over head_face_base | 5,939 | lean 0.5, narrow_waist 0.3 |
+| elite2 | Sworn Maul | **neck_ts_sunmantle**, **shoulder_l/r_ts_pauldron**, **head_ts_hood** with **head_ts_eyes** (ember) | 5,823 | bulk 1.0, broad 0.8, heavy 0.6, thick_arms 0.6 |
+| elite3 | Sworn Keeper | head_ts_hood with **head_ts_mask** (bone mask, ember eyes) | 4,960 | lean 0.6 |
+| elite4 | Sworn Warden | **head_ts_tallhelm** (ember slit, bone sun on the crown), **neck_ts_cloak** (bone sun on the back) | 5,956 | broad 0.4, bulk 0.2 |
+| elite5 | Sworn Keeper II | neck_ts_cloak, head_ts_hood, head_ts_eyes | 5,581 | lean 0.3 |
+
+- New: 11 pieces, 0.60 MB, 12-928 tris each. No new materials; no `scale`.
+- QC: `qc_v7/v7_elite<n>_qc.jpg`, `v7_sworn_lineup.jpg`.
+- Rough: the front skirt stops above the knee (the plate knee cops poked through a longer hem) and is pushed out over
+  the greaves, so `plate.py` must be in the same build; at the deepest sprint frames the raised thigh's steel shows a
+  little at the skirt split and the cloak passes through the trailing leg (renders without springs); the surcoat has
+  6 vertices 6 mm inside at bulk 1 (hidden); elite1's crest is a thin line from dead front; hunch and long legs are
+  left to the rig.
+
 ---
 
 ## Batch 6 (v6): faces, the hero's back, Jamsheed's wraps

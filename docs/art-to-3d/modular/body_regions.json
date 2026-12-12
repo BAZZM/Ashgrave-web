@@ -4644,6 +4644,19 @@
     "face_upper",
     "face_lower"
    ],
+   "head_ts_hood": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_ts_barbute": [
+    "head_top"
+   ],
+   "head_ts_tallhelm": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_civ_hood_charcoal": [
     "head_top",
     "neck"
@@ -4730,6 +4743,8 @@
    "neck_tl_feathers": [
     "neck"
    ],
+   "neck_ts_cloak": [],
+   "neck_ts_sunmantle": [],
    "neck_civ_shawl_blood": [
     "neck"
    ],
@@ -4805,6 +4820,10 @@
    ],
    "torso_civ_tunic_charcoal": [
     "torso"
+   ],
+   "torso_ts_surcoat": [
+    "torso",
+    "neck"
    ],
    "torso_civ_tunic_bone": [
     "torso"
@@ -5067,6 +5086,7 @@
    "skirt_seer_gown": [],
    "skirt_thrall_rags": [],
    "skirt_civ_apron_leather": [],
+   "skirt_ts_skirt": [],
    "skirt_civ_gown_charcoal": [],
    "skirt_civ_gown_bone": [],
    "skirt_civ_apron_brown_nobib": [],
@@ -5084,7 +5104,8 @@
    "shoulder_l_brute_boulder": [],
    "shoulder_l_guardian5_pauldron": [],
    "shoulder_l_plate_pauldron": [],
-   "shoulder_l_pyre_pauldron": []
+   "shoulder_l_pyre_pauldron": [],
+   "shoulder_l_ts_pauldron": []
   },
   "face": {
    "head_bandit_face": [
@@ -5111,6 +5132,14 @@
     "face_upper",
     "face_lower"
    ],
+   "head_ts_eyes": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_ts_mask": [
+    "face_upper",
+    "face_lower"
+   ],
    "head_town_face_embereye": [
     "face_upper",
     "face_lower"
@@ -5132,7 +5161,8 @@
    "shoulder_r_brute_boulder": [],
    "shoulder_r_guardian5_pauldron": [],
    "shoulder_r_plate_pauldron": [],
-   "shoulder_r_pyre_pauldron": []
+   "shoulder_r_pyre_pauldron": [],
+   "shoulder_r_ts_pauldron": []
   },
   "hair": {
    "hair_short_messy": [
