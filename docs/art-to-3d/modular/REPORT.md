@@ -53,6 +53,26 @@ gloves.
   6 vertices 6 mm inside at bulk 1 (hidden); elite1's crest is a thin line from dead front; hunch and long legs are
   left to the rig.
 
+### Tower bosses guardian3 and guardian4 (`tools/sets/tower_guardians.py`)
+
+| outfit | who | pieces (all new except the reused guardian5 gloves) | tris | default build |
+|---|---|---|---|---|
+| guardian3 | Gravemaul, "The weight of the mountain" | head_tg_gravehelm (bone tombstone face plate, ember eyes), neck_tg_hulkmantle (bone humps, spined back), torso_tg_gravecage (bone ribs, ember bars), shoulder_l/r_tg_boneslab, arms_tg_boneplates, legs_tg_gravewraps (ash wraps, bone knees), feet_tg_bonefeet, skirt_tg_bonetassets (charcoal kilt, bone blades) | 4,568 | bulk 1.4, heavy 1.2, broad 1.4, thick_arms 1.3; **scale 1.2** |
+| guardian4 | Keeper of the Grave Gate, "None have passed" | head_tg_widowhelm (bone crown, ember eyes), neck_tg_widowveil (soot veil down the back), torso_tg_widowbodice (high collar, bone boning, red lacing), shoulder_l/r_tg_widowspaulder, arms_tg_widowgauntlets, legs_tg_widowgreaves, feet_tg_widowsabatons, skirt_tg_widowgown (navy, 6 columns riding the legs, red slit lining, hem and sash) | 3,949 | lean 0.9, narrow_waist 0.8; **scale 1.18** |
+
+- New: 18 pieces, 1.08 MB, 42-1,064 tris each. No new materials. From `inputs/boss_gravemaul.jpg` and
+  `inputs/char_widow.jpg`.
+- QC: `qc_v7/v7_guardian3_qc.jpg`, `v7_guardian4_qc.jpg` and their `_sprint.jpg` strips (gown and tassets ride the thighs).
+- Rough: only Idle and Sprint_A at the default builds were looked at; the hulk mantle sits 0.4 mm into the body at
+  default and is the batch's worst slider case (-73.6 mm at lean 1, a build Gravemaul never uses); limbs and torso
+  go 15-27 mm inside at lean 1 (as guardian5); the widow's veil hangs on her back only (ember eyes rather than a pale
+  face) and stands out stiffly without springs; her sabatons' top edge is ragged black on black; her spaulder spikes
+  point outward rather than up.
+
+### Batch 7 totals
+12 new outfits; 35 new pieces, about 2.2 MB (lesser 0.52, Sworn 0.60, guardians 1.08), under the 3 MB budget; every
+new piece under 1,100 tris. Every hooded or helmed head has a face or ember eyes. Not tested in Godot from here.
+
 ---
 
 ## Batch 6 (v6): faces, the hero's back, Jamsheed's wraps

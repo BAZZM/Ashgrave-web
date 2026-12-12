@@ -4634,6 +4634,16 @@
     "head_top",
     "face_upper"
    ],
+   "head_tg_gravehelm": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "head_tg_widowhelm": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
    "head_tl_flue": [
     "head_top",
     "face_upper",
@@ -4730,6 +4740,10 @@
     "neck",
     "face_lower"
    ],
+   "neck_tg_hulkmantle": [
+    "neck"
+   ],
+   "neck_tg_widowveil": [],
    "neck_tl_ashscarf": [
     "neck",
     "face_lower"
@@ -4814,6 +4828,13 @@
    ],
    "torso_thrall_tunic": [
     "torso"
+   ],
+   "torso_tg_gravecage": [
+    "torso"
+   ],
+   "torso_tg_widowbodice": [
+    "torso",
+    "neck"
    ],
    "torso_civ_tunic_soot": [
     "torso"
@@ -4904,6 +4925,14 @@
     "forearms"
    ],
    "arms_thrall_bare": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_tg_boneplates": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_tg_widowgauntlets": [
     "upper_arms",
     "forearms"
    ],
@@ -5011,6 +5040,12 @@
    "legs_thrall_shorts": [
     "legs"
    ],
+   "legs_tg_gravewraps": [
+    "legs"
+   ],
+   "legs_tg_widowgreaves": [
+    "legs"
+   ],
    "legs_civ_trousers_soot": [
     "legs"
    ],
@@ -5061,6 +5096,12 @@
    "feet_thrall_bare": [
     "feet"
    ],
+   "feet_tg_bonefeet": [
+    "feet"
+   ],
+   "feet_tg_widowsabatons": [
+    "feet"
+   ],
    "feet_civ_boots_leather": [
     "feet"
    ],
@@ -5085,6 +5126,8 @@
    "skirt_pyre_tabard": [],
    "skirt_seer_gown": [],
    "skirt_thrall_rags": [],
+   "skirt_tg_bonetassets": [],
+   "skirt_tg_widowgown": [],
    "skirt_civ_apron_leather": [],
    "skirt_ts_skirt": [],
    "skirt_civ_gown_charcoal": [],
@@ -5105,6 +5148,8 @@
    "shoulder_l_guardian5_pauldron": [],
    "shoulder_l_plate_pauldron": [],
    "shoulder_l_pyre_pauldron": [],
+   "shoulder_l_tg_boneslab": [],
+   "shoulder_l_tg_widowspaulder": [],
    "shoulder_l_ts_pauldron": []
   },
   "face": {
@@ -5162,6 +5207,8 @@
    "shoulder_r_guardian5_pauldron": [],
    "shoulder_r_plate_pauldron": [],
    "shoulder_r_pyre_pauldron": [],
+   "shoulder_r_tg_boneslab": [],
+   "shoulder_r_tg_widowspaulder": [],
    "shoulder_r_ts_pauldron": []
   },
   "hair": {

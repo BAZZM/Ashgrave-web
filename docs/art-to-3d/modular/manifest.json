@@ -297,6 +297,49 @@
    "cloth_thrall_fl_1",
    "cloth_thrall_fl_2",
    "cloth_thrall_fl_3",
+   "cloth_tg_kilt_fl_1",
+   "cloth_tg_kilt_fl_2",
+   "cloth_tg_kilt_fl_3",
+   "cloth_tg_kilt_fr_1",
+   "cloth_tg_kilt_fr_2",
+   "cloth_tg_kilt_fr_3",
+   "cloth_tg_kilt_sl_1",
+   "cloth_tg_kilt_sl_2",
+   "cloth_tg_kilt_sl_3",
+   "cloth_tg_kilt_sr_1",
+   "cloth_tg_kilt_sr_2",
+   "cloth_tg_kilt_sr_3",
+   "cloth_tg_kilt_bl_1",
+   "cloth_tg_kilt_bl_2",
+   "cloth_tg_kilt_bl_3",
+   "cloth_tg_kilt_br_1",
+   "cloth_tg_kilt_br_2",
+   "cloth_tg_kilt_br_3",
+   "cloth_tg_veil_1",
+   "cloth_tg_veil_2",
+   "cloth_tg_veil_3",
+   "cloth_tg_veil_4",
+   "cloth_tg_gown_fl_1",
+   "cloth_tg_gown_fl_2",
+   "cloth_tg_gown_fl_3",
+   "cloth_tg_gown_fr_1",
+   "cloth_tg_gown_fr_2",
+   "cloth_tg_gown_fr_3",
+   "cloth_tg_gown_sl_1",
+   "cloth_tg_gown_sl_2",
+   "cloth_tg_gown_sl_3",
+   "cloth_tg_gown_sr_1",
+   "cloth_tg_gown_sr_2",
+   "cloth_tg_gown_sr_3",
+   "cloth_tg_gown_bl_1",
+   "cloth_tg_gown_bl_2",
+   "cloth_tg_gown_bl_3",
+   "cloth_tg_gown_br_1",
+   "cloth_tg_gown_br_2",
+   "cloth_tg_gown_br_3",
+   "cloth_tg_gown_slit_1",
+   "cloth_tg_gown_slit_2",
+   "cloth_tg_gown_slit_3",
    "cloth_tl_feather_1",
    "cloth_tl_feather_2",
    "cloth_tl_feather_3",
@@ -6041,6 +6084,774 @@
    "equip_key": "feet.underclothes"
   },
   {
+   "file": "head_tg_gravehelm.glb",
+   "slot": "head",
+   "layer": "armour",
+   "tris": 273,
+   "verts": 226,
+   "bytes": 74348,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "ember",
+    "iron_black",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_graveplate",
+    "tg_graveslit",
+    "tg_gravetines"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair",
+    "face"
+   ],
+   "equip_key": "head.armour"
+  },
+  {
+   "file": "neck_tg_hulkmantle.glb",
+   "slot": "neck",
+   "layer": "armour",
+   "tris": 275,
+   "verts": 192,
+   "bytes": 81672,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_hulkhump_l",
+    "tg_hulkhump_r",
+    "tg_hulkback",
+    "tg_hulkspines"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.armour"
+  },
+  {
+   "file": "torso_tg_gravecage.glb",
+   "slot": "torso",
+   "layer": "armour",
+   "tris": 1064,
+   "verts": 696,
+   "bytes": 108464,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "ember",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "torso"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.armour"
+  },
+  {
+   "file": "shoulder_l_tg_boneslab.glb",
+   "slot": "shoulder_l",
+   "layer": "armour",
+   "tris": 135,
+   "verts": 82,
+   "bytes": 48676,
+   "bones_weighted": [
+    "upperarm.l"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_boneslab_l"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "shoulder_l.armour"
+  },
+  {
+   "file": "shoulder_r_tg_boneslab.glb",
+   "slot": "shoulder_r",
+   "layer": "armour",
+   "tris": 118,
+   "verts": 75,
+   "bytes": 44940,
+   "bones_weighted": [
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_boneslab_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "shoulder_r.armour"
+  },
+  {
+   "file": "arms_tg_boneplates.glb",
+   "slot": "arms",
+   "layer": "armour",
+   "tris": 810,
+   "verts": 428,
+   "bytes": 106244,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_biceplate_l",
+    "tg_foreplate_l",
+    "tg_biceplate_r",
+    "tg_foreplate_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.armour"
+  },
+  {
+   "file": "legs_tg_gravewraps.glb",
+   "slot": "legs",
+   "layer": "armour",
+   "tris": 692,
+   "verts": 427,
+   "bytes": 80224,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "cloth_ash",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_boneknee_l",
+    "tg_shincuff_l",
+    "tg_boneknee_r",
+    "tg_shincuff_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.armour"
+  },
+  {
+   "file": "feet_tg_bonefeet.glb",
+   "slot": "feet",
+   "layer": "armour",
+   "tris": 307,
+   "verts": 171,
+   "bytes": 29448,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.armour"
+  },
+  {
+   "file": "skirt_tg_bonetassets.glb",
+   "slot": "skirt",
+   "layer": "armour",
+   "tris": 474,
+   "verts": 391,
+   "bytes": 70316,
+   "bones_weighted": [
+    "cloth_tg_kilt_bl_1",
+    "cloth_tg_kilt_bl_2",
+    "cloth_tg_kilt_bl_3",
+    "cloth_tg_kilt_br_1",
+    "cloth_tg_kilt_br_2",
+    "cloth_tg_kilt_br_3",
+    "cloth_tg_kilt_fl_1",
+    "cloth_tg_kilt_fl_2",
+    "cloth_tg_kilt_fl_3",
+    "cloth_tg_kilt_fr_1",
+    "cloth_tg_kilt_fr_2",
+    "cloth_tg_kilt_fr_3",
+    "cloth_tg_kilt_sl_1",
+    "cloth_tg_kilt_sl_2",
+    "cloth_tg_kilt_sl_3",
+    "cloth_tg_kilt_sr_1",
+    "cloth_tg_kilt_sr_2",
+    "cloth_tg_kilt_sr_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_tg_kilt_bl_1",
+    "cloth_tg_kilt_bl_2",
+    "cloth_tg_kilt_bl_3",
+    "cloth_tg_kilt_br_1",
+    "cloth_tg_kilt_br_2",
+    "cloth_tg_kilt_br_3",
+    "cloth_tg_kilt_fl_1",
+    "cloth_tg_kilt_fl_2",
+    "cloth_tg_kilt_fl_3",
+    "cloth_tg_kilt_fr_1",
+    "cloth_tg_kilt_fr_2",
+    "cloth_tg_kilt_fr_3",
+    "cloth_tg_kilt_sl_1",
+    "cloth_tg_kilt_sl_2",
+    "cloth_tg_kilt_sl_3",
+    "cloth_tg_kilt_sr_1",
+    "cloth_tg_kilt_sr_2",
+    "cloth_tg_kilt_sr_3"
+   ],
+   "materials": [
+    "bone_ivory",
+    "iron_black",
+    "robe_charcoal"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.armour"
+  },
+  {
+   "file": "head_tg_widowhelm.glb",
+   "slot": "head",
+   "layer": "armour",
+   "tris": 189,
+   "verts": 146,
+   "bytes": 55312,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "ember",
+    "iron_black",
+    "shadow"
+   ],
+   "hides_regions": [
+    "head_top",
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_widoweyes",
+    "tg_widowcrown"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [
+    "hair",
+    "face"
+   ],
+   "equip_key": "head.armour"
+  },
+  {
+   "file": "neck_tg_widowveil.glb",
+   "slot": "neck",
+   "layer": "cloak",
+   "tris": 250,
+   "verts": 151,
+   "bytes": 31508,
+   "bones_weighted": [
+    "chest",
+    "cloth_tg_veil_1",
+    "cloth_tg_veil_2",
+    "cloth_tg_veil_3",
+    "cloth_tg_veil_4",
+    "head",
+    "hips"
+   ],
+   "cloth_chains": [
+    "cloth_tg_veil_1",
+    "cloth_tg_veil_2",
+    "cloth_tg_veil_3",
+    "cloth_tg_veil_4"
+   ],
+   "materials": [
+    "cloth_soot"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "neck.cloak"
+  },
+  {
+   "file": "torso_tg_widowbodice.glb",
+   "slot": "torso",
+   "layer": "armour",
+   "tris": 893,
+   "verts": 571,
+   "bytes": 92020,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "hips",
+    "spine",
+    "upperarm.l",
+    "upperarm.r",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "blood_dark",
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "torso",
+    "neck"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "torso.armour"
+  },
+  {
+   "file": "shoulder_l_tg_widowspaulder.glb",
+   "slot": "shoulder_l",
+   "layer": "armour",
+   "tris": 42,
+   "verts": 35,
+   "bytes": 27380,
+   "bones_weighted": [
+    "upperarm.l"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_widowspaulder_l",
+    "tg_widowspike_l"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "shoulder_l.armour"
+  },
+  {
+   "file": "shoulder_r_tg_widowspaulder.glb",
+   "slot": "shoulder_r",
+   "layer": "armour",
+   "tris": 44,
+   "verts": 35,
+   "bytes": 29092,
+   "bones_weighted": [
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "iron_black"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "tg_widowspaulder_r",
+    "tg_widowspike_r"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "shoulder_r.armour"
+  },
+  {
+   "file": "arms_tg_widowgauntlets.glb",
+   "slot": "arms",
+   "layer": "armour",
+   "tris": 628,
+   "verts": 361,
+   "bytes": 61432,
+   "bones_weighted": [
+    "chest",
+    "hand.l",
+    "hand.r",
+    "lowerarm.l",
+    "lowerarm.r",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "bone_ivory",
+    "cloth_navy",
+    "iron_black"
+   ],
+   "hides_regions": [
+    "upper_arms",
+    "forearms"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "arms.armour"
+  },
+  {
+   "file": "legs_tg_widowgreaves.glb",
+   "slot": "legs",
+   "layer": "armour",
+   "tris": 419,
+   "verts": 238,
+   "bytes": 37332,
+   "bones_weighted": [
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_black"
+   ],
+   "hides_regions": [
+    "legs"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "legs.armour"
+  },
+  {
+   "file": "feet_tg_widowsabatons.glb",
+   "slot": "feet",
+   "layer": "armour",
+   "tris": 312,
+   "verts": 174,
+   "bytes": 29896,
+   "bones_weighted": [
+    "foot.l",
+    "foot.r",
+    "lowerleg.l",
+    "lowerleg.r",
+    "toes.l",
+    "toes.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "iron_black"
+   ],
+   "hides_regions": [
+    "feet"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "feet.armour"
+  },
+  {
+   "file": "skirt_tg_widowgown.glb",
+   "slot": "skirt",
+   "layer": "cloak",
+   "tris": 752,
+   "verts": 507,
+   "bytes": 66732,
+   "bones_weighted": [
+    "cloth_tg_gown_bl_1",
+    "cloth_tg_gown_bl_2",
+    "cloth_tg_gown_bl_3",
+    "cloth_tg_gown_br_1",
+    "cloth_tg_gown_br_2",
+    "cloth_tg_gown_br_3",
+    "cloth_tg_gown_fl_1",
+    "cloth_tg_gown_fl_2",
+    "cloth_tg_gown_fl_3",
+    "cloth_tg_gown_fr_1",
+    "cloth_tg_gown_fr_2",
+    "cloth_tg_gown_fr_3",
+    "cloth_tg_gown_sl_1",
+    "cloth_tg_gown_sl_2",
+    "cloth_tg_gown_sl_3",
+    "cloth_tg_gown_slit_1",
+    "cloth_tg_gown_slit_2",
+    "cloth_tg_gown_slit_3",
+    "cloth_tg_gown_sr_1",
+    "cloth_tg_gown_sr_2",
+    "cloth_tg_gown_sr_3",
+    "hips",
+    "lowerleg.l",
+    "lowerleg.r",
+    "spine",
+    "upperleg.l",
+    "upperleg.r"
+   ],
+   "cloth_chains": [
+    "cloth_tg_gown_bl_1",
+    "cloth_tg_gown_bl_2",
+    "cloth_tg_gown_bl_3",
+    "cloth_tg_gown_br_1",
+    "cloth_tg_gown_br_2",
+    "cloth_tg_gown_br_3",
+    "cloth_tg_gown_fl_1",
+    "cloth_tg_gown_fl_2",
+    "cloth_tg_gown_fl_3",
+    "cloth_tg_gown_fr_1",
+    "cloth_tg_gown_fr_2",
+    "cloth_tg_gown_fr_3",
+    "cloth_tg_gown_sl_1",
+    "cloth_tg_gown_sl_2",
+    "cloth_tg_gown_sl_3",
+    "cloth_tg_gown_slit_1",
+    "cloth_tg_gown_slit_2",
+    "cloth_tg_gown_slit_3",
+    "cloth_tg_gown_sr_1",
+    "cloth_tg_gown_sr_2",
+    "cloth_tg_gown_sr_3"
+   ],
+   "materials": [
+    "blood_dark",
+    "cloth_navy"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "skirt.cloak"
+  },
+  {
    "file": "neck_tl_ashscarf.glb",
    "slot": "neck",
    "layer": "cloak",
@@ -9886,6 +10697,46 @@
     "lean": 0.8
    }
   },
+  "guardian3": {
+   "pieces": [
+    "head_tg_gravehelm",
+    "neck_tg_hulkmantle",
+    "torso_tg_gravecage",
+    "shoulder_l_tg_boneslab",
+    "shoulder_r_tg_boneslab",
+    "arms_tg_boneplates",
+    "hands_guardian5_gloves",
+    "legs_tg_gravewraps",
+    "feet_tg_bonefeet",
+    "skirt_tg_bonetassets"
+   ],
+   "default_build": {
+    "bulk": 1.4,
+    "heavy": 1.2,
+    "broad": 1.4,
+    "thick_arms": 1.3
+   },
+   "scale": 1.2
+  },
+  "guardian4": {
+   "pieces": [
+    "head_tg_widowhelm",
+    "neck_tg_widowveil",
+    "torso_tg_widowbodice",
+    "shoulder_l_tg_widowspaulder",
+    "shoulder_r_tg_widowspaulder",
+    "arms_tg_widowgauntlets",
+    "hands_guardian5_gloves",
+    "legs_tg_widowgreaves",
+    "feet_tg_widowsabatons",
+    "skirt_tg_widowgown"
+   ],
+   "default_build": {
+    "lean": 0.9,
+    "narrow_waist": 0.8
+   },
+   "scale": 1.18
+  },
   "lesser1": {
    "pieces": [
     "head_thrall_skull",
@@ -10920,6 +11771,61 @@
      "verts_inside": 0,
      "verts_under_2mm": 3
     },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -8.6,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 6.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": -9.5,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": -1.0,
+     "verts_inside": 2,
+     "verts_under_2mm": 5
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 2.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 14.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": -17.8,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": -11.0,
+     "verts_inside": 9,
+     "verts_under_2mm": 9
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": -0.6,
+     "verts_inside": 1,
+     "verts_under_2mm": 3
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 0.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
     "neck_tl_collar": {
      "min_clearance_mm": -3.3,
      "verts_inside": 3,
@@ -11751,6 +12657,61 @@
      "min_clearance_mm": -0.9,
      "verts_inside": 1,
      "verts_under_2mm": 10
+    },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -73.6,
+     "verts_inside": 8,
+     "verts_under_2mm": 8
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": -26.7,
+     "verts_inside": 6,
+     "verts_under_2mm": 6
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": -21.4,
+     "verts_inside": 9,
+     "verts_under_2mm": 9
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": -22.0,
+     "verts_inside": 9,
+     "verts_under_2mm": 9
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 15.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": -9.0,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": -19.0,
+     "verts_inside": 7,
+     "verts_under_2mm": 7
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": -20.0,
+     "verts_inside": 8,
+     "verts_under_2mm": 8
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_tl_collar": {
      "min_clearance_mm": 5.0,
@@ -12584,6 +13545,61 @@
      "verts_inside": 0,
      "verts_under_2mm": 7
     },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -2.8,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 11.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": -3.0,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": 16.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": 2.1,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": -4.3,
+     "verts_inside": 3,
+     "verts_under_2mm": 6
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": 8.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_tl_collar": {
      "min_clearance_mm": 0.1,
      "verts_inside": 0,
@@ -13415,6 +14431,61 @@
      "min_clearance_mm": 0.6,
      "verts_inside": 0,
      "verts_under_2mm": 2
+    },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": 0.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 1
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 16.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": 9.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": 16.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": 6.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": 8.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_tl_collar": {
      "min_clearance_mm": 0.4,
@@ -14248,6 +15319,61 @@
      "verts_inside": 0,
      "verts_under_2mm": 5
     },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -24.2,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 18.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": 11.3,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": -24.5,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 10.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": -5.7,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": 6.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": 8.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_tl_collar": {
      "min_clearance_mm": -6.9,
      "verts_inside": 4,
@@ -15079,6 +16205,61 @@
      "min_clearance_mm": 0.4,
      "verts_inside": 0,
      "verts_under_2mm": 4
+    },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -0.4,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 19.2,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": 13.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": -22.3,
+     "verts_inside": 4,
+     "verts_under_2mm": 4
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": 13.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": 6.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": -14.3,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
     },
     "neck_tl_collar": {
      "min_clearance_mm": 4.7,
@@ -15912,6 +17093,61 @@
      "verts_inside": 0,
      "verts_under_2mm": 7
     },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -5.1,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 9.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": -0.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 4
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": -28.3,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 10.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": -16.4,
+     "verts_inside": 2,
+     "verts_under_2mm": 2
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": -2.2,
+     "verts_inside": 3,
+     "verts_under_2mm": 3
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": 8.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
     "neck_tl_collar": {
      "min_clearance_mm": -0.9,
      "verts_inside": 1,
@@ -16741,6 +17977,61 @@
     },
     "feet_thrall_bare": {
      "min_clearance_mm": 3.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_gravehelm": {
+     "min_clearance_mm": 2.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "neck_tg_hulkmantle": {
+     "min_clearance_mm": -0.4,
+     "verts_inside": 1,
+     "verts_under_2mm": 1
+    },
+    "torso_tg_gravecage": {
+     "min_clearance_mm": 22.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_boneplates": {
+     "min_clearance_mm": 14.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_gravewraps": {
+     "min_clearance_mm": 17.4,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_bonefeet": {
+     "min_clearance_mm": 4.0,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "head_tg_widowhelm": {
+     "min_clearance_mm": 9.9,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "torso_tg_widowbodice": {
+     "min_clearance_mm": 13.6,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "arms_tg_widowgauntlets": {
+     "min_clearance_mm": 6.7,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "legs_tg_widowgreaves": {
+     "min_clearance_mm": 8.8,
+     "verts_inside": 0,
+     "verts_under_2mm": 0
+    },
+    "feet_tg_widowsabatons": {
+     "min_clearance_mm": 4.0,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
