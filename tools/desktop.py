@@ -4,6 +4,14 @@
     python3 tools/desktop.py                 # Windows: dist/BonsaiBadmen44-windows.zip
     python3 tools/desktop.py --linux         # Linux too: dist/BonsaiBadmen44-linux.zip
     python3 tools/desktop.py --pack-only     # only dist/desktop/BonsaiBadmen44.pck (for running with a Godot binary)
+    python3 tools/desktop.py --installer     # and dist/BonsaiBadmen44-setup.exe (needs makensis: apt install nsis)
+    python3 tools/desktop.py --build=N       # the build number in the pack (default: the commit's time, yymmddHHMM UTC)
+    python3 tools/desktop.py --update-url=U  # where this pack looks for updates ("" turns the updater off: Steam)
+    python3 tools/desktop.py --no-icon       # leave the .exe as Godot built it (its own icon)
+
+Every run also writes the updater's two files (game/scripts/desk_update.gd): dist/desktop.json, the manifest, and
+dist/BonsaiBadmen44.pck.zip, the pack it names. Publish both where the updater looks and every installed game fetches
+the pack at its next launch.
 
 No Godot editor is needed, the same as for the web build: the pack is written by tools/build.py's own packer, and the
 template is the release build of the engine Godot publishes (Godot_v4.5.2-stable_export_templates.tpz). That archive
@@ -15,16 +23,21 @@ The desktop pack differs from the web's (docs/DESKTOP.md):
   site (the music and ambience beds under audio/, the painted skies and cutscene pictures under art/);
 - project.godot is changed in the pack only: the Compatibility renderer (what the web build draws with, so the game
   looks the same; OpenGL 3.3, with Direct3D 11 through ANGLE where a Windows driver lacks it), a maximized window and
-  the Desk autoload (F11 for full screen).
+  the Desk autoload (game/scripts/desk.gd: full screen, the settings screen, the gamepad, the updater);
+- it holds desk_build.json (the build number the updater compares) and desk_icon.png (the window's icon).
+The Windows .exe is the template with its icon replaced (set_exe_icon: the resource section is rebuilt in place).
 The desktop build's higher quality (High) is not set here: game/scripts/quality.gd DESK_FULL, read whenever the game is
 not running in a browser.
 The web build (index.html, game_<hash>.wasm) is not touched. dist/ is not committed.
 """
-import io
+import hashlib
+import json
+import re
 import shutil
 import struct
 import subprocess
 import sys
+import time
 import zipfile
 import zlib
 from pathlib import Path
@@ -53,6 +66,7 @@ DESKTOP_SETTINGS = [
     # F11 / Alt+Enter for full screen (game/scripts/desk.gd), in the desktop pack only.
     ("autoload", "Desk", '"*res://scripts/desk.gd"'),
 ]
+ASSETS = ROOT / "tools" / "desktop"  # icon.png, icon.ico (make_icon), installer.nsi
 NOTICES = ["LICENSE", "CREDITS.md", "THIRD_PARTY_NOTICES.md"]
 
 
@@ -89,7 +103,264 @@ def desktop_files() -> list:
             assert rel not in files, "%s is both under game/ and streamed from the site root" % rel
             files[rel] = p.read_bytes()
     files["project.godot"] = desktop_project(files["project.godot"].decode("utf-8")).encode("utf-8")
+    files["desk_build.json"] = json.dumps(build_info(), indent=1).encode("utf-8")
+    files["desk_icon.png"] = (ASSETS / "icon.png").read_bytes()
     return sorted(files.items())
+
+
+def _arg(name: str):
+    """The value of --name=value on the command line, or None."""
+    return next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--%s=" % name)), None)
+
+
+_INFO = {}
+
+
+def build_info() -> dict:
+    """What the pack knows about itself (res://desk_build.json, read by desk.gd): the build number the updater compares,
+    a name for the settings screen, the engine the pack needs and, when --update-url is given, where it looks for updates.
+    The number is --build=N, or the time of the commit being built as yymmddHHMM (UTC), which only ever rises; with
+    uncommitted changes under game/, the time now."""
+    if _INFO:
+        return _INFO
+    web = int(re.search(r"^const BUILD := (\d+)", (GAME / "scripts" / "run.gd").read_text(), re.M).group(1))
+    when = time.time()
+    try:
+        git = lambda *a: subprocess.run(("git", "-C", str(ROOT)) + a, check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
+        if not git("status", "--porcelain", "--untracked-files=no", "--", "game", "audio", "art", "models"):
+            when = int(git("log", "-1", "--format=%ct"))
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        pass
+    number = int(_arg("build") or time.strftime("%y%m%d%H%M", time.gmtime(when)))
+    _INFO.update({"build": number, "web_build": web, "engine": VERSION,
+                  "name": "Build %d, desktop %d" % (web, number)})
+    if _arg("update-url") is not None:
+        _INFO["update_url"] = _arg("update-url")
+    return _INFO
+
+
+def manifest(pack: bytes, zipped: bytes) -> dict:
+    """dist/desktop.json: what the updater fetches (desk_update.gd). The download is the zipped pack (half the size);
+    pck_url is beside the manifest unless --pck-url names a full URL."""
+    info = build_info()
+    return {"build": info["build"], "name": info["name"], "engine": VERSION, "pck_url": _arg("pck-url") or NAME + ".pck.zip",
+            "size": len(zipped), "sha256": hashlib.sha256(zipped).hexdigest(),
+            "pck_size": len(pack), "pck_sha256": hashlib.sha256(pack).hexdigest()}
+
+
+def make_icon() -> None:
+    """tools/desktop/icon.png and icon.ico from the loading splash's corner (the 44 and the bonsai). Needs Pillow; run
+    once by hand (--make-icon) and commit the two files, so a build needs no image library. Kept small enough that
+    set_exe_icon can write the icons where the template's own were."""
+    from PIL import Image
+    im = Image.open(ROOT / "loading" / "ui_splash.webp").convert("RGBA").crop((1076, 40, 1346, 310))
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    im.resize((256, 256), Image.LANCZOS).save(ASSETS / "icon.png", optimize=True)
+    # The small sizes as plain bitmaps and 256 as PNG, the way Windows' own icons are made (Pillow writes one kind per file).
+    import io
+    parts = []
+    for fmt, sizes in (("bmp", [16, 24, 32, 48, 64]), ("png", [256])):
+        buf = io.BytesIO()
+        im.save(buf, "ICO", sizes=[(s, s) for s in sizes], bitmap_format=fmt)
+        ico = buf.getvalue()
+        for i in range(struct.unpack_from("<H", ico, 4)[0]):
+            size, off = struct.unpack_from("<II", ico, 6 + 16 * i + 8)
+            parts.append((ico[6 + 16 * i:6 + 16 * i + 12], ico[off:off + size]))
+    out, at = struct.pack("<HHH", 0, 1, len(parts)), 6 + 16 * len(parts)
+    for head, data in parts:
+        out += head + struct.pack("<I", at)
+        at += len(data)
+    (ASSETS / "icon.ico").write_bytes(out + b"".join(d for _, d in parts))
+
+
+# --- The .exe's icon -------------------------------------------------------------------------------------------------
+# rcedit does this on Windows. Here the resource section (.rsrc) of the template is read into a tree, its icons are
+# replaced by icon.ico's, and the tree is written back: into the same section when it fits (nothing else in the file
+# moves), else into a new last section. Everything else in the tree (the version block, the manifest) is kept as it is.
+RT_ICON, RT_GROUP_ICON = 3, 14
+
+
+def _rsrc_read(sec: bytes, va: int, at: int = 0, depth: int = 0):
+    """The resource directory at `at`, as [(id or name, subtree or (data, codepage))]."""
+    named, ids = struct.unpack_from("<HH", sec, at + 12)
+    out = []
+    for i in range(named + ids):
+        name, off = struct.unpack_from("<II", sec, at + 16 + 8 * i)
+        if name & 0x80000000:
+            s = name & 0x7FFFFFFF
+            (n,) = struct.unpack_from("<H", sec, s)
+            name = sec[s + 2:s + 2 + 2 * n].decode("utf-16-le")
+        if off & 0x80000000:
+            out.append((name, _rsrc_read(sec, va, off & 0x7FFFFFFF, depth + 1)))
+        else:
+            rva, size, cp, _ = struct.unpack_from("<IIII", sec, off)
+            out.append((name, (sec[rva - va:rva - va + size], cp)))
+    return out
+
+
+def _rsrc_write(tree: list, va: int) -> bytes:
+    """The resource section for `tree` at address `va`: the directories, then the names, the data entries and the data."""
+    dirs, strings, leaves = [], {}, []
+
+    def walk(node):
+        me = len(dirs)
+        dirs.append(None)
+        rows = []
+        for name, child in sorted(node, key=lambda e: (not isinstance(e[0], str), e[0].upper() if isinstance(e[0], str) else e[0])):
+            if isinstance(name, str):
+                strings.setdefault(name, None)
+            if isinstance(child, list):
+                rows.append((name, "dir", walk(child)))
+            else:
+                leaves.append(child)
+                rows.append((name, "leaf", len(leaves) - 1))
+        dirs[me] = rows
+        return me
+
+    walk(tree)
+    dir_at, at = [], 0
+    for rows in dirs:
+        dir_at.append(at)
+        at += 16 + 8 * len(rows)
+    for s in strings:
+        strings[s] = at
+        at += 2 + 2 * len(s)
+    at = (at + 3) & ~3
+    entry_at = at
+    at += 16 * len(leaves)
+    data_at = []
+    for data, _ in leaves:
+        data_at.append(at)
+        at = (at + len(data) + 3) & ~3
+    out = bytearray(at)
+    for rows, d in zip(dirs, dir_at):
+        named = sum(1 for r in rows if isinstance(r[0], str))
+        struct.pack_into("<IIHHHH", out, d, 0, 0, 0, 0, named, len(rows) - named)
+        for i, (name, kind, ref) in enumerate(rows):
+            nid = (0x80000000 | strings[name]) if isinstance(name, str) else name
+            off = (0x80000000 | dir_at[ref]) if kind == "dir" else entry_at + 16 * ref
+            struct.pack_into("<II", out, d + 16 + 8 * i, nid, off)
+    for s, a in strings.items():
+        struct.pack_into("<H", out, a, len(s))
+        out[a + 2:a + 2 + 2 * len(s)] = s.encode("utf-16-le")
+    for i, (data, cp) in enumerate(leaves):
+        struct.pack_into("<IIII", out, entry_at + 16 * i, va + data_at[i], len(data), cp, 0)
+        out[data_at[i]:data_at[i] + len(data)] = data
+    return bytes(out)
+
+
+def _pe(exe: bytes):
+    """(offset of the optional header, offset of the section table, [section rows]) of a 64-bit Windows program."""
+    (pe,) = struct.unpack_from("<I", exe, 0x3C)
+    assert exe[pe:pe + 4] == b"PE\0\0" and struct.unpack_from("<H", exe, pe + 24)[0] == 0x20B, "not a 64-bit Windows program"
+    count, = struct.unpack_from("<H", exe, pe + 6)
+    opt_size, = struct.unpack_from("<H", exe, pe + 20)
+    table = pe + 24 + opt_size
+    rows = []
+    for i in range(count):
+        o = table + 40 * i
+        vsize, va, rsize, raw = struct.unpack_from("<IIII", exe, o + 8)
+        rows.append({"at": o, "name": exe[o:o + 8].rstrip(b"\0"), "vsize": vsize, "va": va, "rsize": rsize, "raw": raw})
+    return pe + 24, table, rows
+
+
+def exe_resources(exe: bytes) -> list:
+    """The resource tree of a Windows program (see _rsrc_read)."""
+    opt, _, rows = _pe(exe)
+    va, _ = struct.unpack_from("<II", exe, opt + 112 + 8 * 2)
+    sec = next(r for r in rows if r["va"] <= va < r["va"] + max(r["vsize"], r["rsize"]))
+    assert sec["va"] == va, "the resources do not start their section"
+    return _rsrc_read(exe[sec["raw"]:sec["raw"] + sec["rsize"]], va)
+
+
+def set_exe_icon(exe: bytes, ico: bytes) -> bytes:
+    """`exe` with every icon in its resources replaced by the images of the .ico file `ico`."""
+    opt, table, rows = _pe(exe)
+    va, _ = struct.unpack_from("<II", exe, opt + 112 + 8 * 2)
+    tree = exe_resources(exe)
+    old_groups = next((child for name, child in tree if name == RT_GROUP_ICON), None)
+    assert old_groups, "the template has no icon to replace"
+    group_name, old_langs = sorted(old_groups, key=lambda e: (not isinstance(e[0], str), e[0]))[0]
+    lang = old_langs[0][0]
+    _, kind, count = struct.unpack_from("<HHH", ico, 0)
+    assert kind == 1 and count > 0, "not an .ico file"
+    group = struct.pack("<HHH", 0, 1, count)
+    icons = []
+    for i in range(count):
+        head = ico[6 + 16 * i:6 + 16 * i + 12]  # width, height, colours, reserved, planes, bits, bytes: as in the group
+        size, off = struct.unpack_from("<II", ico, 6 + 16 * i + 8)
+        group += head + struct.pack("<H", i + 1)
+        icons.append((i + 1, [(lang, (ico[off:off + size], 0))]))
+    tree = [e for e in tree if e[0] not in (RT_ICON, RT_GROUP_ICON)]
+    tree += [(RT_ICON, icons), (RT_GROUP_ICON, [(group_name, [(lang, (group, 0))])])]
+    out = bytearray(exe)
+    sec = next(r for r in rows if r["va"] == va)
+    file_align, = struct.unpack_from("<I", exe, opt + 36)
+    sec_align, = struct.unpack_from("<I", exe, opt + 32)
+    blob = _rsrc_write(tree, va)
+    if len(blob) <= sec["rsize"]:
+        out[sec["raw"]:sec["raw"] + sec["rsize"]] = blob + bytes(sec["rsize"] - len(blob))
+        struct.pack_into("<I", out, sec["at"] + 8, len(blob))
+    else:
+        # A new last section. The section table must have room for one more row, and nothing may follow the last section.
+        last = max(rows, key=lambda r: r["va"])
+        headers, = struct.unpack_from("<I", exe, opt + 60)
+        assert table + 40 * (len(rows) + 1) <= headers, "no room for a section header"
+        assert max(r["raw"] + r["rsize"] for r in rows) == len(exe), "data follows the last section"
+        va = (last["va"] + max(last["vsize"], 1) + sec_align - 1) // sec_align * sec_align
+        blob = _rsrc_write(tree, va)
+        raw = (len(exe) + file_align - 1) // file_align * file_align
+        rsize = (len(blob) + file_align - 1) // file_align * file_align
+        out += bytes(raw - len(exe)) + blob + bytes(rsize - len(blob))
+        at = table + 40 * len(rows)
+        out[at:at + 40] = struct.pack("<8sIIIIIIHHI", b".rsrc", len(blob), va, rsize, raw, 0, 0, 0, 0, 0x40000040)
+        out[sec["at"]:sec["at"] + 8] = b".rsrc0\0\0"
+        struct.pack_into("<H", out, opt - 24 + 6, len(rows) + 1)
+        struct.pack_into("<I", out, opt + 56, (va + len(blob) + sec_align - 1) // sec_align * sec_align)  # SizeOfImage
+    struct.pack_into("<II", out, opt + 112 + 8 * 2, va, len(blob))
+    struct.pack_into("<I", out, opt + 64, 0)  # the checksum: not checked for a program, and no longer true
+    done = bytes(out)
+    # Read it back: the icons are icon.ico's, and every other resource is byte for byte what the template had.
+    before = {repr(e[0]): e for e in exe_resources(exe)}
+    after = {repr(e[0]): e for e in exe_resources(done)}
+    assert set(before) == set(after), "a resource type was lost"
+    for k in before:
+        if before[k][0] not in (RT_ICON, RT_GROUP_ICON):
+            assert sorted(map(repr, before[k][1])) == sorted(map(repr, after[k][1])), "resource %s changed" % k
+    assert [d for _, langs in after[repr(RT_ICON)][1] for _, (d, _) in langs] == [d for _, langs in icons for _, (d, _) in langs]
+    return done
+
+
+def exe_bytes(platform: str) -> bytes:
+    """The program for a platform: the template, the Windows one with the game's icon unless --no-icon."""
+    data = template(platform).read_bytes()
+    # Off by default since 13 Dec: the patched exe would not start on the owner's Windows laptop ("This app can't run on
+    # your PC") though it reads back cleanly here. `--icon` patches it, for testing; the window icon is set at run time.
+    if platform == "windows" and "--icon" in sys.argv:
+        data = set_exe_icon(data, (ASSETS / "icon.ico").read_bytes())
+    return data
+
+
+def installer(exe: bytes, pack: bytes) -> bool:
+    """dist/BonsaiBadmen44-setup.exe with NSIS (tools/desktop/installer.nsi): a per-user install, no administrator needed."""
+    if not shutil.which("makensis"):
+        print("desktop.py: makensis is not installed (apt install nsis); no installer made")
+        return False
+    stage = DIST / "installer"
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir(parents=True)
+    (stage / (NAME + ".exe")).write_bytes(exe)
+    (stage / (NAME + ".pck")).write_bytes(pack)
+    (stage / "README.txt").write_text(readme("windows"))
+    for n in NOTICES:
+        if (ROOT / n).is_file():
+            shutil.copy(ROOT / n, stage / n)
+    out = DIST / (NAME + "-setup.exe")
+    subprocess.run(["makensis", "-V2", "-DSTAGE=%s" % stage, "-DOUT=%s" % out, "-DICON=%s" % (ASSETS / "icon.ico"),
+                    "-DVERSION=%s" % build_info()["build"], str(ASSETS / "installer.nsi")], check=True)
+    shutil.rmtree(stage)
+    print("dist/%s  %.1f MB" % (out.name, out.stat().st_size / 1e6))
+    return True
 
 
 def _get(url: str, first: int, last: int) -> bytes:
@@ -176,6 +447,8 @@ def readme(platform: str) -> str:
     return """BONSAI BADMEN 44 (desktop build)
 
 Run %s. Keep %s.pck next to it: it is the game.
+The game updates itself: at launch it looks for a newer build, downloads it and starts again on it. You do not need
+to download this again. F10 (or MAP, then SETTINGS) opens the settings; F11 is full screen. A gamepad works.
 Saves and settings are kept in your user folder (%s), not next to the game.
 Online play uses the same relays as the web game, so desktop and web players share one world.
 
@@ -185,11 +458,20 @@ Made with the Godot Engine (MIT licence, see THIRD_PARTY_NOTICES.md).
 
 
 def main() -> int:
+    if "--make-icon" in sys.argv:
+        make_icon()
+        return 0
     pack = build.pack_files(desktop_files())
     out = DIST / "desktop"
     out.mkdir(parents=True, exist_ok=True)
     (out / (NAME + ".pck")).write_bytes(pack)
-    print("dist/desktop/%s.pck  %.2f MB" % (NAME, len(pack) / 1e6))
+    print("dist/desktop/%s.pck  %.2f MB  build %d" % (NAME, len(pack) / 1e6, build_info()["build"]))
+    # The updater's two files: the zipped pack and the manifest that names it.
+    with zipfile.ZipFile(DIST / (NAME + ".pck.zip"), "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        zf.writestr(zipfile.ZipInfo(NAME + ".pck", date_time=(2026, 1, 1, 0, 0, 0)), pack, zipfile.ZIP_DEFLATED)
+    zipped = (DIST / (NAME + ".pck.zip")).read_bytes()
+    (DIST / "desktop.json").write_text(json.dumps(manifest(pack, zipped), indent=1) + "\n")
+    print("dist/%s.pck.zip  %.2f MB, dist/desktop.json" % (NAME, len(zipped) / 1e6))
     if "--pack-only" in sys.argv:
         return 0
     platforms = ["windows"] + (["linux"] if "--linux" in sys.argv else [])
@@ -200,13 +482,15 @@ def main() -> int:
             info = zipfile.ZipInfo("%s/%s" % (NAME, exe), date_time=(2026, 1, 1, 0, 0, 0))
             info.external_attr = 0o755 << 16
             info.compress_type = zipfile.ZIP_DEFLATED
-            zf.writestr(info, template(platform).read_bytes())
+            zf.writestr(info, exe_bytes(platform))
             zf.writestr("%s/%s.pck" % (NAME, NAME), pack)
             zf.writestr("%s/README.txt" % NAME, readme(platform))
             for n in NOTICES:
                 if (ROOT / n).is_file():
                     zf.write(ROOT / n, "%s/%s" % (NAME, n))
         print("dist/%s  %.1f MB" % (z.name, z.stat().st_size / 1e6))
+    if "--installer" in sys.argv:
+        installer(exe_bytes("windows"), pack)
     return 0
 
 

@@ -20,7 +20,10 @@ owner says yes.
 python3 tools/desktop.py            # dist/BonsaiBadmen44-windows.zip
 python3 tools/desktop.py --linux    # and dist/BonsaiBadmen44-linux.zip
 python3 tools/desktop.py --pack-only
+python3 tools/desktop.py --installer  # and dist/BonsaiBadmen44-setup.exe (needs makensis: apt install nsis)
 ```
+
+Every run also writes the updater's two files, `dist/desktop.json` and `dist/BonsaiBadmen44.pck.zip` (below).
 
 No Godot editor is used. The zip is the stock Godot 4.5.2 **release export template** for the platform (Godot's own
 build of the engine, read out of the official templates archive by range requests and cached in
@@ -28,8 +31,9 @@ build of the engine, read out of the official templates archive by range request
 writes. A Godot template runs the pack that shares its name. Windows zip about 45 MB; pack about 12 MB.
 
 The GitHub workflow `.github/workflows/desktop.yml` does the same on demand (Actions, "Desktop build", Run
-workflow) and keeps the zips as a download on the run. Pushing a tag `desktop-v*` also makes a GitHub Release with
-them. Nothing in it touches the web build or `main`'s site.
+workflow) and keeps the zips and the installer as a download on the run. Pushing a tag `desktop-v*` also makes a
+GitHub Release with them and marks it "latest", which is what updates every installed game (below). Nothing in it
+touches the web build or `main`'s site.
 
 ## How the desktop build differs from the web
 
@@ -41,23 +45,158 @@ them. Nothing in it touches the web build or `main`'s site.
 | Renderer | Compatibility (WebGL 2) | Compatibility (OpenGL 3.3, or Direct3D 11 through ANGLE on Windows) |
 | Saves | localStorage | `user://` file (`Run.SAVE_PATH`; already in run.gd) |
 | Audio settings | localStorage `ashgrave_audio` | `user://audio.json` |
-| Quality tier | phone/desktop test in the page | always Full to start with, and Full there is **High** (below) |
+| Quality tier | phone/desktop test in the page | High to start with (Full with `DESK_FULL`, below); the settings screen changes it |
 | Anti-aliasing, 3D scale | none; the 3D scale follows the screen | MSAA 4x at full scale |
 | Sun shadows on the land | 1024 map, 32 m | 4096 map, softer edge, 56 m |
 | Land built around the hero | 5 x 5 chunks (200 m across) | 7 x 7 (280 m) |
-| Full screen | the browser's | F11 or Alt+Enter (`desk.gd`), remembered in `user://window.json` |
+| Full screen | the browser's | F11 or Alt+Enter (`desk.gd`), or the settings screen; remembered in `user://settings.json` |
+| Settings | QUALITY on the map: Full or Safe | a settings screen (F10; SETTINGS on the title and on the map) |
+| Gamepad | none | sticks, buttons and a pointer for the menus (`desk_pad.gd`) |
+| Updates | reload the page | the game fetches a newer pack itself (`desk_update.gd`) |
 | Glow | off | on (world.gd, overworld_sky.gd already did this off the web) |
 | Rename | browser prompt | the system's text dialog (Windows, macOS); a random name elsewhere |
 | Online | MQTT over WebSocket to the public relays | the same, so desktop and web players share one world |
 
 `project.godot` is changed only inside the desktop pack (`DESKTOP_SETTINGS` in `tools/desktop.py`): the renderer,
-a maximized window and the `Desk` autoload (`game/scripts/desk.gd`, the full-screen keys). The flags the page reads from its URL (`?look=`, `?figures=`, ...) have no desktop form yet;
+a maximized window and the `Desk` autoload (`game/scripts/desk.gd`, which loads `desk_update.gd`, `desk_ui.gd` and
+`desk_pad.gd`). Those scripts are in the web pack too but nothing there loads them. The flags the page reads from its URL (`?look=`, `?figures=`, ...) have no desktop form yet;
 `?figures=mj` reads `models/` from beside the game there and is not packed.
 
 Checked 11 Dec on the Linux build under Xvfb (Mesa llvmpipe, the Compatibility renderer): the title, a duel
 (`--autoplay=x --wild=thrall`: won) and gathering (`--autoplay=gather`) run with no script errors; the same again with High,
 and F11 and Alt+Enter with synthetic key presses.
 11 Dec: the owner ran the Windows zip on their laptop: it runs, and "looks so much better" than the web build.
+
+## The updater (13 Dec)
+
+The owner asked that testers never download the game twice. They download it once (the zip or the installer); after
+that the game updates itself. `game/scripts/desk_update.gd`.
+
+**What can be updated: the pack, not the engine.** The pack (`BonsaiBadmen44.pck`) is the whole game: scripts, data,
+art, sound, project settings. The `.exe` is the Godot engine and cannot replace itself. So an update that moves to a
+new Godot version (or adds a native library such as GodotSteam) needs a fresh download; the manifest's `engine` field
+makes an old `.exe` say so ("A newer build needs a fresh download of the game") and not try the pack.
+
+**How it works.**
+
+1. At launch the game reads a manifest from `URL` (one constant at the top of `desk_update.gd`; today
+   `https://github.com/BAZZM/Ashgrave-web/releases/latest/download/desktop.json`):
+   `{"build": N, "engine": "4.5.2", "pck_url": "BonsaiBadmen44.pck.zip", "size", "sha256", "pck_size", "pck_sha256"}`.
+   `pck_url` is beside the manifest unless it is a full URL. `desktop.py` writes the manifest and the zipped pack
+   (25 MB; the pack itself is 49 MB).
+2. If `N` is above the running build (`res://desk_build.json`, written into each pack by `desktop.py`: the commit's
+   time as `yymmddHHMM` UTC, or `--build=N`), a banner at the top shows the download with a SKIP button. The download
+   goes to `user://update/`, its size and SHA-256 are checked, the pack is unzipped and checked again, and it becomes
+   `user://update/game_<N>.pck`. `user://update/state.json` names it (`cur`) and the one before it (`prev`).
+3. If the player is still on the title the game starts again at once; otherwise the banner offers RESTART NOW or
+   LATER, and the next launch plays it either way.
+4. Every launch starts on the pack beside the `.exe`. The first thing it does (`Update.boot`) is look for a newer
+   downloaded pack and start the engine again on it (`--main-pack <file>`), so the whole game, with its settings,
+   autoloads and class list, comes from the new pack. This costs under a second (0.6 s measured here). Loading a pack
+   over the running game was not used: scripts that are already loaded, the project settings and the list of
+   `class_name`s would stay the old ones.
+
+**How it fails safe.** No network, a missing or malformed manifest, a failed or cut download, a wrong size or hash:
+the game plays what it has and asks again at the next launch (each tested below). A downloaded pack that does not
+start: the launching run waits for the new one to draw a frame; if it ends before that, the pack is marked bad
+(`state.json` `bad`), never tried again, and the same run carries on as the game, so the player sees one slow start
+and nothing else. A pack that hangs before its first frame is given two launches. The pack before the newest is kept
+and is what a bad newest falls back to; the pack beside the `.exe` is never written to, so deleting `user://update/`
+always gives back the game as downloaded. `--no-update` as a game argument turns the updater off;
+`--update-url=URL` reads another manifest (how it was tested). The test robots do not look for updates.
+
+**Releasing an update** (what the owner or the integration thread does):
+
+- Simplest: push a tag `desktop-vN` on the commit to ship. The workflow builds everything and makes the release,
+  marked latest, with `desktop.json` and `BonsaiBadmen44.pck.zip` on it. Installed games take it at their next launch.
+- By hand: `python3 tools/desktop.py --linux --installer`, then upload `dist/desktop.json` and
+  `dist/BonsaiBadmen44.pck.zip` (and the zips and the installer for new testers) to a GitHub Release that is the
+  repository's latest, or to any web host, with `URL` or `--update-url=` pointing at the manifest.
+
+Two things to know about GitHub's "latest": it is the newest release of the whole repository that is not a
+pre-release, so a release made for anything else must be marked pre-release or carry the two files too; and the
+repository must be public (or the files hosted elsewhere), since the game downloads without signing in. On 13 Dec the
+URL answered 404: no release carries a `desktop.json` yet.
+
+**Steam.** Steam updates the game itself and expects the installed files to be the ones it shipped. A Steam build is
+made with `python3 tools/desktop.py --update-url=`, which turns the updater off in that pack.
+
+Checked 13 Dec on the Linux build under Xvfb, against a local web server: build 100 took build 200 (banner, download,
+hash, restart, playing 200, "newest build" at the launch after); SKIP stopped a download, deleted the half-written
+file and did not click the game under it (`--skiptest`); a manifest with a wrong hash, a server that is not there, a
+manifest that is not JSON and one for another engine each left the game playing; a pack of random bytes with a
+matching hash was marked bad at its first launch and the same launch played on; three quits within seconds of
+starting left a good pack trusted. Not checked: Windows (the same code path; `OS.create_process` and the file names
+were chosen so that no file in use is ever renamed or overwritten, which Windows refuses).
+
+## The settings screen (13 Dec)
+
+`game/scripts/desk_ui.gd`, opened by F10, by SETTINGS on the title (beside WAR) or by MAP then SETTINGS (the map's
+QUALITY button, which on the web still switches Full and Safe). Kept in `user://settings.json`; each change is in
+force at once and saved.
+
+| Setting | Values | Notes |
+|---|---|---|
+| Quality | High, Full, Safe | High is Full with `DESK_FULL`; Full is the web's Full (what `--high=0` gave); Safe the web's Safe. Picking one also sets the two below to its usual values. Leaving Safe takes full effect at the next launch, as on the web. |
+| Full screen | off, on | also F11 and Alt+Enter |
+| VSync | on, off | |
+| Anti-aliasing | off, 2x, 4x | MSAA; the first thing to lower on a laptop chip |
+| View distance | normal, far | 5 x 5 or 7 x 7 chunks of land; read when the land is next loaded |
+| Frame rate cap | none, 30, 60, 120, 144 | |
+
+The screen is real buttons, so the mouse, the keyboard (arrows, Enter; left and right step a value) and a gamepad work
+it. While it is open the scene under it is switched off (its HUD reads every tap wherever it lands); online and music
+keep running. It also shows the build and has CHECK FOR UPDATES. `Quality.desk_set` and `Quality.set_high` (quality.gd)
+are how the choices reach the game; both do nothing on the web.
+
+## Gamepad (13 Dec)
+
+`game/scripts/desk_pad.gd`. The HUDs read keys and taps, so the pad is turned into those and no HUD was changed.
+
+| | Walking (the land, the tower) | In a duel |
+|---|---|---|
+| Left stick | walk | flick left or right: dodge |
+| Right stick | turn the camera | flick: attack that way (a swipe) |
+| A | jump (land), act (tower), begin on the title | block while held; begin, and leave the result |
+| B | dash; closes an open screen | ranged attack |
+| X | act (talk, gather, enter) | attack |
+| Y | bag | super |
+| LB, RB | map, skills | dodge left, right |
+| LT, RT | | potion, spell |
+| Stick clicks | journal (left), build (right) | |
+| Start | close a screen | pause |
+| Select | settings | settings |
+| D-pad | the pointer | dodge left, right; the pointer in its menus |
+
+**Menus.** The d-pad moves a pointer (the mouse cursor) and A clicks where it is, which works every screen the mouse
+works: bag, map, skills, crafting, shops, talk, the duel's pause menu and result. The left stick or B puts the pointer
+away. The settings screen is worked directly (d-pad up and down, A, left and right, B to close). Not done: stepping
+from button to button inside the game's own screens (they are drawn, not made of buttons), the build mode's piece
+keys (1 to 9, X) and button pictures on screen; the first is the real "Steam Deck verified" job.
+
+Checked 13 Dec with `--padtest` (`desk_test.gd`): no pad can be plugged into the build machine, so it sends pad
+events through the engine's input and checks what the game did: begin, skip the opening, walk, turn, bag, map, the
+pointer, a click that opens the settings, stepping and closing them, then a duel (start, block, pause, and the attack,
+dodge, spell, super and ranged buttons without an error). All pass. Not checked: a real pad in a real hand (stick
+dead zones, how fast the camera should turn: `DEAD`, `TURN` and `POINTER` at the top of the script).
+
+## The icon and the installer (13 Dec)
+
+- **Icon.** `tools/desktop/icon.png` and `icon.ico` are a corner of the loading splash (the 44 and the bonsai), made
+  once by `python3 tools/desktop.py --make-icon` (needs Pillow; the build does not). The window's icon (task bar,
+  Alt+Tab) is set at run time from `res://desk_icon.png`. The `.exe` file's icon is put in the file by `desktop.py`
+  (`set_exe_icon`): the template's resource section is read, its icons replaced and the section written back in
+  place; nothing else in the file moves, and the version block and the manifest are kept byte for byte (asserted on
+  every build, and read back with `pefile` once). `--no-icon` leaves the template untouched. **Not seen on Windows
+  yet**: there is no Windows machine or Wine here. If the `.exe` misbehaves on the owner's laptop, build with
+  `--no-icon` and tell the thread. The file's properties still say "Godot Engine" (the version block is not edited).
+- **Installer.** `tools/desktop/installer.nsi`, built by `--installer` with NSIS (`makensis`, which runs on Linux):
+  `dist/BonsaiBadmen44-setup.exe`, 44 MB. Per user, so no administrator prompt: it installs into
+  `%LOCALAPPDATA%\Programs\BonsaiBadmen44`, adds a Start-menu folder and a desktop shortcut, registers an uninstaller
+  (Settings, Apps). Saves, settings and downloaded updates are in `%APPDATA%\Godot\app_userdata\BONSAI BADMEN 44` and
+  are left alone by install and uninstall. It compiles here with no warnings; **it has not been run on Windows**.
+  Neither the installer nor the `.exe` is signed, so SmartScreen will warn ("More info", "Run anyway") until the owner
+  buys a certificate.
 
 ## High: the desktop build's own Full (11 Dec)
 
@@ -83,7 +222,8 @@ one is re-baked every time the sky's colours move.
 Cost, measured in four fixed views (the `--golden=` shots road-wide, terrain-graze, g3-greywood, g3-water; `--perflog`):
 draw calls 119-200 on plain Full become 231-315 on High, triangles 57-139 thousand become 110-201 thousand. The
 measurements were made on a software renderer, which says nothing about frame rate; on an integrated laptop chip the
-likely cost is MSAA 4x at a large window, and `--high=0` is the way out until there is a settings screen.
+likely cost is MSAA 4x at a large window; the settings screen's Anti-aliasing and Quality rows are the way out
+(`--high=0` still works).
 
 ### The cel world on High (12 Dec)
 
@@ -119,13 +259,14 @@ who had picked a level on the QUALITY screen keeps it.
    place of the stock template or the GDExtension plugin; the extension fits this repo's "no editor" build better.
    Steam Cloud can sync the `user://` save with no code (Auto-Cloud, configured on Steamworks).
 3. Upload with SteamCMD / `steampipe` from the same zip; a branch for testers before the public one.
-4. Controller support (Steam Deck): the HUDs take mouse, keyboard and touch today; a gamepad pass is its own job.
+4. Controller support: a first pass is in (Gamepad, above). Steam Deck "verified" still wants button-to-button
+   stepping in the game's own screens and button pictures.
+5. The updater is turned off in the Steam pack (`--update-url=`): Steam does the updating.
 
 ## Next steps worth doing before any store
 
-- A desktop settings screen (window size, the quality level, a switch for High in place of `--high=0`). F11 and
-  Alt+Enter for full screen are done.
+- Done 13 Dec: the settings screen, the gamepad's first pass, the updater, the icon and the installer (above). Each
+  wants one look on the owner's Windows laptop.
 - High is done on the Compatibility renderer (above). Still open: the owner's laptop should confirm the frame rate, and
   the Forward+ renderer (real soft shadows, SSAO, FXAA) is a separate, larger step that would change how the game looks.
-- An icon for the .exe (rcedit) and code signing (Windows SmartScreen warns about unsigned downloads; signing costs
-  money, so it waits for the owner).
+- Code signing (Windows SmartScreen warns about unsigned downloads; signing costs money, so it waits for the owner).

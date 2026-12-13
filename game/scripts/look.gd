@@ -463,7 +463,10 @@ static func env(sky: Node) -> void:
 	if _cel:
 		_sky_art(sky, ow._biome, p)
 	# The sky is only redrawn when a value changes by a visible amount (each change rebuilds its reflection map).
-	var sig := "%s|%.2f|%.2f|%.1f|%s|%s" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(), _sky_file if float(p.get("pano_on", 0.0)) > 0.0 else ""]
+	# During a painting's fade the steps are 1/40 of the way (about 12 redraws a second at most).
+	var sig := "%s|%.2f|%.2f|%.1f|%s|%s|%s|%d|%d|%s|%.2f" % [ow._biome, tdir.x, tdir.z, near * 10.0, (p.horizon as Color).to_html(),
+		_sky_file, _sky_next_file, roundi(float(p.get("pano_on", 0.0)) * 40.0), roundi(float(p.get("pano_mix", 0.0)) * 40.0),
+		(p.get("grade_hi", Color.WHITE) as Color).to_html(), float(p.get("grade_k", 0.0))]
 	if sig != _nodes.sky_sig:
 		_nodes.sky_sig = sig
 		for k in p:
@@ -503,85 +506,175 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 
 
 ## The cel look's painted skies (docs/ART_BIBLE_CEL.md, section 9): which place painting is wrapped round the horizon
-## in each region, the sky's colour above it, and how high the painting reaches. The files are in the site's art/
-## folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a region without one,
-## a file that does not arrive, and the Safe level (which fetches and holds nothing) keep the drawn sky.
-## 11 Dec 2026 (owner's card): only the Ashlands keep a painting. The six regions that BOOOKINESS calms draw their sky,
-## so it clears with the region's level (`_env_cel`); the dark painting they shared hid that on the desktop tier.
+## in each region, the flat sky colour above it (about its top rows' tone) and how high the painting reaches. The files are
+## in the site's art/ folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a file
+## that does not arrive and the Safe level (which fetches and holds nothing) keep the drawn sky.
+## 13 Dec 2026 (owner): a painting in every region, cross-faded on entering one. The five regions BOOOKINESS calms are
+## painted in neutral ink and bone and graded by the region's level (`_sky_grade`): ember-red while booky, clear when
+## calmed, so the painting no longer hides the level (why only the Ashlands kept one on 11 Dec). Made by tools/sky_prep.py.
 const SKY_ART := {
 	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
+	"village": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
+	"meadow": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
+	"forest": {"file": "sky_forest", "top": Color("#484746"), "h": 0.5},
+	"marsh": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
+	"quarry": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
+	"ruins": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
-## One painting is held as a texture at a time (the one shown); the files' bytes are kept (42 KB for both) so that
-## coming back to a region does not ask the site again. An empty entry is a file that did not arrive.
+## At most two paintings are held as textures: the one shown and, while one region's sky fades into the next, the one
+## coming (let go when the fade ends). The files' bytes are kept (about 250 KB for all seven) so that coming back to a
+## region does not ask the site again. An empty entry is a file that did not arrive.
 static var _sky_bytes := {}
 static var _sky_tex: Texture2D
 static var _sky_file := ""
 static var _sky_row := {}
+static var _sky_next_tex: Texture2D
+static var _sky_next_file := ""
+static var _sky_next_row := {}
 static var _sky_http: HTTPRequest
 static var _sky_wanted := ""
-## A change of painting waits: the new region must have been the current one for SKY_SETTLE_MS, and the painting shown
-## must have been up for SKY_HOLD_MS, so walking along a border does not decode a painting and redraw the sky (and its
-## reflection map) at every crossing. The first painting on the land is shown as soon as it is here.
-const SKY_SETTLE_MS := 1500
-const SKY_HOLD_MS := 5000
+## A new region's painting starts fading in once that region has been the current one for SKY_SETTLE_MS (so walking
+## along a border does not flicker between two skies), and takes SKY_FADE_MS to replace the last one. Turning back
+## mid-fade runs the fade backwards. The first painting on the land, and the paintings leaving it, fade over the
+## drawn sky in SKY_ON_MS.
+const SKY_SETTLE_MS := 700
+const SKY_FADE_MS := 3200.0
+const SKY_ON_MS := 1500.0
 static var _sky_cand := ""
 static var _sky_cand_at := 0
-static var _sky_set_at := 0
+static var _sky_mix := 0.0
+static var _sky_on := 0.0
+static var _sky_tick := 0
+## The BOOOKINESS grade on the painting (eased like the region's fog and sky colours).
+static var _g_lo := Color.BLACK
+static var _g_hi := Color.WHITE
+static var _g_k := 0.0
+static var _g_snap := true
 
 
-## Put the painting in the sky parameters `p`: the region's once it has arrived and the wait above is over (asks for
-## it the first time), until then the one already shown, or the drawn sky when there is none.
+static func _sky_decode(file: String) -> Texture2D:
+	var bytes: PackedByteArray = _sky_bytes.get(file, PackedByteArray())
+	var img := Image.new()
+	if bytes.is_empty() or img.load_webp_from_buffer(bytes) != OK:
+		return null
+	return ImageTexture.create_from_image(img)
+
+
+## Put the paintings in the sky parameters `p`: the one shown, the one fading in and how far, and how far the painting
+## is drawn over the drawn sky. Asks the site for a region's painting the first time that region is the current one.
 static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
-	p["pano_on"] = 0.0
-	p["pano"] = null  # never the last region's painting left bound when this one's did not arrive
-	var row: Dictionary = {} if lean() else SKY_ART.get(biome, {})
-	if row.is_empty():
-		if _sky_file != "":
-			sky_drop()
-		_sky_cand = ""
-		return
 	var now := Time.get_ticks_msec()
-	if _sky_file == row.file:
-		_sky_cand = ""
-		_sky_row = row
+	var dt := clampf(float(now - _sky_tick), 0.0, 100.0) if _sky_tick > 0 else 0.0
+	_sky_tick = now
+	var row: Dictionary = {} if lean() else SKY_ART.get(biome, {})
+	var want: String = row.get("file", "")
+	if want != _sky_cand:
+		_sky_cand = want
+		_sky_cand_at = now
+	var settled := now - _sky_cand_at >= SKY_SETTLE_MS
+	if want != "" and not _sky_bytes.has(want) and (settled or _sky_file == ""):
+		_sky_fetch(sky, want)
+	if _sky_file == "":
+		# Nothing shown yet: the first painting to arrive is shown, fading in over the drawn sky.
+		if want != "" and _sky_bytes.has(want):
+			_sky_tex = _sky_decode(want)
+			_sky_file = want if _sky_tex != null else ""
+			_sky_row = row
+			_sky_on = 0.0
+	elif want == "" or (_sky_tex == null):
+		# A place without a painting (or the level lowered to Safe): the painting fades out, then is let go.
+		_sky_on = maxf(_sky_on - dt / SKY_ON_MS, 0.0)
+		if _sky_on <= 0.0:
+			sky_drop()
+			return
 	else:
-		if _sky_cand != row.file:
-			_sky_cand = row.file
-			_sky_cand_at = now
-		if _sky_file == "" or (now - _sky_cand_at >= SKY_SETTLE_MS and now - _sky_set_at >= SKY_HOLD_MS):
-			if not _sky_bytes.has(row.file):
-				_sky_fetch(sky, row.file)
-			if _sky_bytes.has(row.file):
-				var img := Image.new()
-				_sky_file = row.file
-				_sky_row = row
-				_sky_set_at = now
-				_sky_cand = ""
-				_sky_tex = null
-				if not (_sky_bytes[row.file] as PackedByteArray).is_empty() and img.load_webp_from_buffer(_sky_bytes[row.file]) == OK:
-					_sky_tex = ImageTexture.create_from_image(img)
+		if _sky_next_file == "" and want != _sky_file and settled and _sky_bytes.has(want):
+			_sky_next_tex = _sky_decode(want)
+			if _sky_next_tex != null:
+				_sky_next_file = want
+				_sky_next_row = row
+				_sky_mix = 0.0
+		if _sky_next_file != "":
+			# Toward the coming painting while it is wanted (or a third region is wanted and it is more than half in);
+			# back toward the shown one otherwise.
+			var fwd := want == _sky_next_file or (want != _sky_file and _sky_mix >= 0.5)
+			_sky_mix = clampf(_sky_mix + (1.0 if fwd else -1.0) * dt / SKY_FADE_MS, 0.0, 1.0)
+			if _sky_mix >= 1.0:
+				_sky_tex = _sky_next_tex
+				_sky_file = _sky_next_file
+				_sky_row = _sky_next_row
+				_sky_next_tex = null
+				_sky_next_file = ""
+				_sky_next_row = {}
+				_sky_mix = 0.0
+			elif _sky_mix <= 0.0:
+				_sky_next_tex = null
+				_sky_next_file = ""
+				_sky_next_row = {}
+		if want == _sky_file or want == _sky_next_file or _sky_bytes.has(want):
+			_sky_on = minf(_sky_on + dt / SKY_ON_MS, 1.0)
 	if _sky_tex == null:
+		p["pano_on"] = 0.0
+		p["pano"] = null  # never the last region's painting left bound when this one's did not arrive
+		p["pano_b"] = null
 		return
+	var on := smoothstep(0.0, 1.0, _sky_on)
 	p["pano"] = _sky_tex
-	p["pano_on"] = 1.0
+	p["pano_on"] = on
 	p["pano_h"] = _sky_row.h
-	p["top"] = _sky_row.top
-	p["horizon"] = (p.horizon as Color).darkened(0.55)
-	p["cloud_amount"] = 0.0
+	p["pano_top"] = _sky_row.top
+	p["pano_b"] = _sky_next_tex
+	p["pano_mix"] = smoothstep(0.0, 1.0, _sky_mix) if _sky_next_tex != null else 0.0
+	p["pano_h_b"] = _sky_next_row.get("h", _sky_row.h)
+	p["pano_top_b"] = _sky_next_row.get("top", _sky_row.top)
+	p["horizon"] = (p.horizon as Color).lerp((p.horizon as Color).darkened(0.55), on)
+	p["cloud_amount"] = float(p.cloud_amount) * (1.0 - on)
+	_sky_grade(biome, p)
 
 
-## Let the painting go (leaving the land, or the level lowered to Safe): the sky's material is kept between scenes and
-## would hold it.
+## BOOOKINESS on the painting: a booky region's painting burns ember-red (its darks deep red-black, its lights blood
+## red), and clears to its own ink and bone as the region calms. The Ashlands' painting is red already; Ballusbag is
+## never booky.
+static func _sky_grade(biome: String, p: Dictionary) -> void:
+	var lo := Color("#0E0605")
+	var hi := Color("#C8C0B4")
+	var k := 0.0
+	if Land.HEAL.has(biome) and biome != "ashlands":
+		var h := Land.heal(biome)
+		lo = Color("#140504").lerp(Color("#1A1816"), h)
+		hi = Color("#B4231C").lerp(Color("#E6E0D4"), h)
+		k = lerpf(0.85, 0.25, h)
+	var kk := 1.0 if _g_snap else 0.04
+	_g_snap = false
+	_g_lo = _g_lo.lerp(lo, kk)
+	_g_hi = _g_hi.lerp(hi, kk)
+	_g_k = lerpf(_g_k, k, kk)
+	p["grade_lo"] = _g_lo
+	p["grade_hi"] = _g_hi
+	p["grade_k"] = _g_k
+
+
+## Let the paintings go (leaving the land, or the level lowered to Safe): the sky's material is kept between scenes and
+## would hold them.
 static func sky_drop() -> void:
 	_sky_tex = null
 	_sky_file = ""
 	_sky_row = {}
+	_sky_next_tex = null
+	_sky_next_file = ""
+	_sky_next_row = {}
+	_sky_mix = 0.0
+	_sky_on = 0.0
 	_sky_cand = ""
+	_sky_tick = 0
+	_g_snap = true
 	var sm: ShaderMaterial = _nodes.get("sky")
 	if sm != null:
 		sm.set_shader_parameter("pano", null)
+		sm.set_shader_parameter("pano_b", null)
 		sm.set_shader_parameter("pano_on", 0.0)
+		sm.set_shader_parameter("pano_mix", 0.0)
 		_nodes["sky_sig"] = ""
 
 
