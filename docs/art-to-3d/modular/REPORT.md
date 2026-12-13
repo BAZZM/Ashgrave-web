@@ -1,5 +1,71 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 8 (v8): Jamsheed's face, beard and fur collar
+
+The 3D Jamsheed read as a pale blank mask next to his portrait (`art/portrait_jamsheed.webp`: bald, three red claw
+scars on the brow, heavy brow, a big grin with teeth, a full grey beard, a black fur collar). This batch changes only
+`tools/sets/jamsheed.py`. The file names, the outfit name and the piece list are unchanged, so the game needs no
+change. QC stills are in `qc_v8/`:
+- `jamsheed_b8_head.jpg`: front and three-quarter close-ups, and the whole figure, at his default build in the Idle pose.
+- `jamsheed_b8_vs_portrait.jpg`: the front close-up beside the portrait.
+- `jamsheed_b8_before_after.jpg`: before and after.
+
+### `head_jamsheed_skull`
+
+- **Face:** the features are sized to read from about 6 m at scale 1.2:
+  - thick dark brow bars standing 6 mm proud;
+  - a dark socket under each brow, so the eyes read as deep-set;
+  - a bigger wedge nose;
+  - a wide grin: dark lips curving up at the corners round a band of teeth (`bone_ivory`);
+  - a moustache.
+- **Scars:** the one red scar is now three red claw slashes over his left brow (`blood_red`).
+- **Beard (new object `jamsheed_beard`):**
+  - A 6 x 17 grid from sideburn to sideburn. It sits below the grin in front, then juts forward and down below the chin as a spade beard, with jagged tufts.
+  - Colours: `iron_dark` (#666D7A) with `stone_grey` streaks; the moustache is `stone_grey` too.
+  - It is rigid to the head and listed in the manifest's `rigid_parts`.
+  - It is placed clear of the body as his default build shapes it (bulk 1.2, broad 1.2, thick_arms 1, heavy 0.6), not the base body.
+- **Jaw and cheeks:** the skull's own faces from the jaw to the cheeks and sideburns are now beard-coloured (`iron_dark`).
+- **Tris:** 657 to 851. **Size:** 55 KB to 107 KB.
+
+### `neck_jamsheed_mantle`
+
+- **Fur collar:** the standing ruff behind the head is taller (a fourth row up to ear height) and ends in jagged dark spikes (`shadow`, with `robe_charcoal` tufts). It is still open in front, where the beard is. It uses 30 columns instead of 40, to stay under budget.
+- **Throat:** the front of the neck skin, under the beard, is `iron_dark`.
+- **Tris:** 1462 to 1482. **Size:** 154 KB to 161 KB.
+
+### Materials
+
+No new material names. I used existing ones, and the game bakes colour by material name:
+- `iron_dark`: the beard, jaw and throat;
+- `stone_grey`: the beard streaks and moustache;
+- `bone_ivory`: the teeth.
+
+I tried `hair_grey` first. Because Jamsheed's set runs before wight's, it changed the order of the shared material list, and that rewrote `head_wight_head.glb` (same look, different bytes). So I switched to `stone_grey`, which Jamsheed already used.
+
+### What did not work first time, and why the beard is shaped as it is
+
+The posed check is `rigwork/mod8/posed.py`, which ray-casts through the posed figure. It showed that in the Idle pose at his default build the head drops about 4 cm and pitches forward, while the throat and upper chest come forward under the chin. There is no neck bone. Here is what I tried:
+
+1. **A long beard rigid to the head:** it disappeared into the chest.
+2. **The lower half rigid to the chest:** it slid down onto the chest.
+3. **The lower half weighted to the body:** the full shape-key transfer splayed it into a wide bib.
+
+What shipped:
+- the beard is one rigid piece, short and jutting forward under the chin;
+- the skin under it (jaw, cheeks, throat) is beard-coloured, so wherever the pose brings skin in front, it reads as beard.
+
+### Checks
+
+- **Full rebuild:** `[mod] done`. The worst clearance overall is unchanged (-73.6 mm, neck_tg_hulkmantle at lean=1). Jamsheed's head clearance went from 2.6 to 3.5 mm.
+- **Files:** only `head_jamsheed_skull.glb`, `neck_jamsheed_mantle.glb` and `manifest.json` changed.
+  - `neck_thrall_scarf.glb` picks up its usual internal mesh-name change on a full build; I restored it.
+- **Added size:** about 58 KB of models, under the 300 KB budget.
+
+### Known issues
+
+- **Head shape:** the base head is long and narrow, so he still reads more gaunt than the portrait's broad face. Widening the head would mean a new skull, not a feature pass.
+- **Beard in fights:** in hard head turns in the fight clips the beard is rigid to the head. Its tips can graze the fur lapels or chest. I checked only the Idle pose, by ray-cast, and front, three-quarter and side renders.
+
 ## Batch 7 (v7): the tower foes that had no outfit
 
 Outfits for the rig kinds lesser1-5, elite1-5, guardian3 and guardian4, named exactly as the kind. Three set files,

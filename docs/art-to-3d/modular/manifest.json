@@ -3574,9 +3574,9 @@
    "file": "head_jamsheed_skull.glb",
    "slot": "head",
    "layer": "underclothes",
-   "tris": 657,
-   "verts": 359,
-   "bytes": 55396,
+   "tris": 851,
+   "verts": 509,
+   "bytes": 107160,
    "bones_weighted": [
     "chest",
     "head",
@@ -3586,8 +3586,11 @@
    "cloth_chains": [],
    "materials": [
     "blood_red",
+    "bone_ivory",
     "eyes",
-    "skin_ash"
+    "iron_dark",
+    "skin_ash",
+    "stone_grey"
    ],
    "hides_regions": [
     "head_top",
@@ -3603,7 +3606,8 @@
     "narrow_waist"
    ],
    "rigid_parts": [
-    "jamsheed_features"
+    "jamsheed_features",
+    "jamsheed_beard"
    ],
    "kaykit_rest_change": 0.0,
    "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
@@ -3616,9 +3620,9 @@
    "file": "neck_jamsheed_mantle.glb",
    "slot": "neck",
    "layer": "cloak",
-   "tris": 1462,
-   "verts": 960,
-   "bytes": 154348,
+   "tris": 1482,
+   "verts": 961,
+   "bytes": 160560,
    "bones_weighted": [
     "chest",
     "cloth_jamsheed_cloak_l_1",
@@ -3654,6 +3658,7 @@
    "materials": [
     "blood_dark",
     "iron_black",
+    "iron_dark",
     "robe_charcoal",
     "shadow",
     "skin_ash"
@@ -11512,7 +11517,7 @@
      "verts_under_2mm": 2
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.6,
+     "min_clearance_mm": 3.5,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -12399,7 +12404,7 @@
      "verts_under_2mm": 10
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.8,
+     "min_clearance_mm": 3.8,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -13286,7 +13291,7 @@
      "verts_under_2mm": 5
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.8,
+     "min_clearance_mm": 3.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -14173,7 +14178,7 @@
      "verts_under_2mm": 1
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.8,
+     "min_clearance_mm": 3.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15060,7 +15065,7 @@
      "verts_under_2mm": 5
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.2,
+     "min_clearance_mm": 4.1,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -15947,7 +15952,7 @@
      "verts_under_2mm": 3
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.8,
+     "min_clearance_mm": 3.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -16834,7 +16839,7 @@
      "verts_under_2mm": 7
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.9,
+     "min_clearance_mm": 3.8,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },
@@ -17721,7 +17726,7 @@
      "verts_under_2mm": 1
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 2.8,
+     "min_clearance_mm": 3.7,
      "verts_inside": 0,
      "verts_under_2mm": 0
     },

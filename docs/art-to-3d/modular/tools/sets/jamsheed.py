@@ -59,7 +59,9 @@ def _jamsheed_build():
     mat("iron_pyre", "#414856")      # the dark plates (tassets, bracers)
     mat("iron_grey", "#8E949E")      # buckles
     mat("robe_charcoal", "#3B4050")  # trousers, fur highlights
-    mat("stone_grey", "#868991")     # bandage wraps (mid grey band)
+    mat("stone_grey", "#868991")     # bandage wraps (mid grey band); batch 8: the moustache, light streaks in the beard
+    mat("iron_dark", "#666D7A")      # the beard's dark grey (existing material)
+    mat("bone_ivory", "#E8E0CA")     # teeth (existing material)
 
     cl = lambda x: float(np.clip(x, 0.0, 1.0))
     yc = float(BV["spine"].y)
@@ -299,7 +301,11 @@ def _jamsheed_build():
                 fs.append(orient(verts, f, V((cen.x, cen.y - ctr.y, cen.z - ctr.z if r >= len(ZR) - 1 else 0))))
                 a0, a1 = abs(TH[c]), abs(TH[c1])
                 eye = r == 7 and a0 in EYE_COLS and a1 in EYE_COLS and TH[c] * TH[c1] > 0
-                ms.append("eyes" if eye else "skin_ash")
+                # batch 8: the jaw, chin and cheeks under the beard are beard-coloured skin, so no pale chin shows
+                # through when the head bows (the beard is rigid to the head, the jaw rings blend to the neck)
+                am = max(a0, a1)
+                bd = (r <= 2 and am <= 125) or (r == 3 and 46 <= am <= 125) or (r == 4 and 64 <= am <= 110)
+                ms.append("eyes" if eye else ("iron_dark" if bd else "skin_ash"))
         top = (nr_ - 1) * nc
         for c in range(nc):
             f = (top + c, top + (c + 1) % nc, pole)
@@ -344,28 +350,107 @@ def _jamsheed_build():
             ff.append(orient(fv, tuple(i0 + k for k in pl), h))
             fm.append(m)
 
+    # batch 8: the face after the portrait (art/portrait_jamsheed.webp), big and dark enough to read from ~6 m: a heavy
+    # dark brow bar over each eye, a big wedge nose, a wide grin (dark lips round a band of teeth), a grey moustache,
+    # three red tally slashes on the forehead, and a full grey beard (below) from the sideburns to the upper chest.
     for sx in (1, -1):
-        # stern brows: heavy bars slanting down to the nose
-        brow = [(0.005, 1.727), (0.028, 1.736), (0.053, 1.745), (0.053, 1.755), (0.028, 1.749), (0.005, 1.741)]
-        fmesh([on(sx * x, z) for x, z in brow], [range(6)], "eyes")
-    mouth = [(-0.017, 1.5955), (0.0, 1.5975), (0.017, 1.5955), (0.017, 1.5990), (0.0, 1.6005), (-0.017, 1.5990)]
-    fmesh([on(x, z) for x, z in mouth], [range(6)], "eyes")
-    B_ = on(0.0, 1.708, -0.001)
-    T_ = on(0.0, 1.640, 0.0) + V((0, -0.017, -0.002))
-    L_, R_ = on(0.020, 1.632, -0.002), on(-0.020, 1.632, -0.002)
+        # heavy brows: thick bars slanting down to the nose, standing proud of the brow ridge
+        brow = [(0.004, 1.718), (0.030, 1.729), (0.060, 1.741), (0.064, 1.757), (0.032, 1.748), (0.004, 1.737)]
+        fmesh([on(sx * x, z, 0.006) for x, z in brow], [range(6)], "eyes")
+        # a dark socket under each brow so the eyes read as deep-set, not painted on
+        sock = [(0.010, 1.716), (0.030, 1.722), (0.054, 1.729), (0.050, 1.702), (0.030, 1.697), (0.014, 1.701)]
+        fmesh([on(sx * x, z, 0.0035) for x, z in sock], [range(6)], "eyes")
+    # the grin: dark lips curving up at the corners round a band of teeth
+    lips = [(-0.044, 1.614), (-0.024, 1.603), (0.0, 1.600), (0.024, 1.603), (0.044, 1.614),
+            (0.026, 1.584), (0.0, 1.579), (-0.026, 1.584)]
+    fmesh([on(x, z, 0.0045) for x, z in lips], [(0, 1, 2, 3, 4, 5, 6, 7)], "eyes")
+    teeth = [(-0.034, 1.6075), (-0.019, 1.6005), (0.0, 1.5985), (0.019, 1.6005), (0.034, 1.6075),
+             (0.021, 1.5895), (0.0, 1.5860), (-0.021, 1.5895)]
+    fmesh([on(x, z, 0.0060) for x, z in teeth], [(0, 1, 2, 3, 4, 5, 6, 7)], "bone_ivory")
+    # nose: a big wedge from the brow
+    B_ = on(0.0, 1.712, -0.001)
+    T_ = on(0.0, 1.636, 0.0) + V((0, -0.026, -0.004))
+    L_, R_ = on(0.026, 1.628, -0.002), on(-0.026, 1.628, -0.002)
     fmesh([B_, T_, L_, R_], [(0, 2, 1), (0, 1, 3), (1, 2, 3)], "skin_ash",
           [V((1, -1, 0)), V((-1, -1, 0)), V((0, 0, -1))])
-    # one blood-red scar slanting down over the left brow (after the second sheet's scratches)
-    sc = [(0.016, 1.795), (0.030, 1.776), (0.044, 1.758)]
-    w_ = 0.0024
-    fmesh([on(x - w_ * (1 - abs(k - 1) * 0.6), z) for k, (x, z) in enumerate(sc)] +
-          [on(x + w_ * (1 - abs(k - 1) * 0.6), z) for k, (x, z) in enumerate(sc)][::-1],
-          [range(6)], "blood_red")
+    for sx in (1, -1):  # moustache: from under the nose out over the top lip, down past the grin's corners
+        mo = [(0.004, 1.630), (0.026, 1.626), (0.048, 1.613), (0.058, 1.586), (0.047, 1.606), (0.026, 1.617),
+              (0.004, 1.620)]
+        fmesh([on(sx * x, z, 0.0075) for x, z in mo], [range(7)], "stone_grey")
+    # three blood-red tally slashes on the forehead, over his left brow (the portrait's claw marks)
+    for k in range(3):
+        x0, z0 = 0.004 + 0.017 * k, 1.797 - 0.004 * k
+        sc = [(x0, z0), (x0 + 0.007, z0 - 0.016), (x0 + 0.014, z0 - 0.032)]
+        w_ = 0.0040
+        fmesh([on(x - w_ * (1 - abs(j - 1) * 0.6), z, 0.004) for j, (x, z) in enumerate(sc)] +
+              [on(x + w_ * (1 - abs(j - 1) * 0.6), z, 0.004) for j, (x, z) in enumerate(sc)][::-1],
+              [range(6)], "blood_red")
     feats = mk(T + "features", fv, ff, fm)
     rigid(feats, "head")
 
+    # the beard: a grid round the jaw from ear to ear, its top edge below the grin in front and up the cheeks to the
+    # sideburns, jutting forward and down from the chin (a spade beard: short enough to stay clear of the chest when
+    # the head moves, as it is rigid to the head; there is no neck bone); jagged tufts
+    BTH = list(range(-112, 113, 14))
+    ZTOP = [(0, 1.579), (24, 1.584), (42, 1.612), (66, 1.650), (90, 1.672), (112, 1.684)]
+    ZBOT = [(0, 1.492), (24, 1.500), (48, 1.530), (76, 1.570), (100, 1.612), (112, 1.642)]
+    NB = 5
+    brows_ = []
+    for r in range(NB + 1):
+        t = r / NB
+        row = []
+        for c, th in enumerate(BTH):
+            a = abs(th)
+            z = interp(ZTOP, a) + (interp(ZBOT, a) - interp(ZTOP, a)) * t
+            if r == NB:
+                z -= (0.030, 0.0, 0.022, 0.006)[c % 4] * cl((70 - a) / 40)
+            tt = math.radians(th)
+            d = V((math.sin(tt), -math.cos(tt), 0.0))
+            zs = max(z, 1.548)
+            loc, nrm = hit_in(V((0.0, HY, zs)), d)
+            off = 0.016 + 0.030 * math.sin(math.pi * min(t, 0.9) / 1.8) * (0.5 + 0.5 * cl((80 - a) / 60))
+            p_ = loc + V((nrm.x, nrm.y, 0.0)).normalized() * off
+            if z < zs:  # below the chin: hang down and forward over the chest
+                p_ = V((p_.x * (1 - 0.10 * (zs - z) / 0.10), p_.y - 0.045 * cl((zs - z) / 0.015) - (zs - z) * 1.6, z))
+            row.append(p_)
+        brows_.append(row)
+
+    def bmat(r, c):
+        return "stone_grey" if (c + 2 * r) % 5 == 0 and r >= 1 else "iron_dark"
+    # rigid to the head; jutting well forward below the chin, as in the idle the chest and throat come forward under
+    # the chin (checked posed, rigwork/mod8/posed.py)
+    DBUILD = {"bulk": 1.2, "broad": 1.2, "thick_arms": 1.0, "heavy": 0.6}
+
+    def beard_part(name, rows, r0, bone):
+        o = grid_obj(name, rows, lambda r, c: bmat(r + r0, c))
+        reclear(o, 0.022)
+        # clear of the body as his default build shapes it (heavy and bulk push the throat and chest out ~4-6 cm); a
+        # rigid piece takes only a mean shift from the shape keys (make_modular.transfer)
+        for _ in range(4):
+            for v in o.data.vertices:
+                loc, nrm, fi, _ = BODY_BVH.find_nearest(v.co)
+                vs = BODY_POLYS[fi]
+                w = poly_3d_calc([V(P[k]) for k in vs], loc)
+                dlt = V((0, 0, 0))
+                for k_, amt in DBUILD.items():
+                    dlt += V(sum(wi * KEYS[k_][vv] for wi, vv in zip(w, vs))) * amt
+                need = 0.030 + max(0.0, dlt.dot(nrm))
+                if (v.co - loc).dot(nrm) < need:
+                    v.co = loc + nrm * need
+        o.data.update()
+        for p_ in o.data.polygons:  # face out, away from the head's axis
+            if p_.normal.dot(V((p_.center.x, p_.center.y - HY + 0.03, 0.0))) < 0:
+                p_.flip()
+        o.data.update()
+        return rigid(o, bone)
+
+    beard = beard_part(T + "beard", brows_, 0, "head")
+
     # ------------------------------------------------------------ neck: pale neck, fur mantle, heavy cloak
-    neck = reclear(shell(T + "neck", faces(("neck",)), 0.005, "skin_ash", smooth=1, clear=0.004), 0.004)
+    def neck_mat(i):  # batch 8: the throat under the beard is beard-coloured, the sides and back of the neck skin
+        a = abs(math.degrees(math.atan2(FC[i][0], -(FC[i][1] - HY))))
+        return "iron_dark" if a < 75 else "skin_ash"
+    neck = reclear(shell(T + "neck", faces(("neck",)), 0.005, neck_mat, smooth=1, clear=0.004), 0.004)
 
     # how far the fur hangs (m down from the collar) and reaches out (m) at each angle from the front (deg): open in
     # the middle, to the nipple line over each pec, over the shoulder caps to mid upper-arm, to mid-back behind
@@ -412,23 +497,25 @@ def _jamsheed_build():
 
     mant = [mantle(T + "mantle", 48, 6, 1.0, 0.0, 0, 3), mantle(T + "mantle_top", 48, 4, 0.62, 0.036, 3, 2)]
 
-    def ruff(name, ncol=40):
+    def ruff(name, ncol=30):
         """The fur standing up round the back and sides of the neck to the jaw, open in front; weighted to the neck
         and chest (not the head) and kept clear of the skull."""
         rows = []
-        for r, (z, off) in enumerate(((1.530, 0.050), (1.585, 0.062), (1.632, 0.078))):
+        for r, (z, off) in enumerate(((1.530, 0.050), (1.585, 0.064), (1.640, 0.082), (1.680, 0.094))):
             row = []
             for c in range(ncol + 1):
                 th = D(32) + (D(328) - D(32)) * c / ncol
                 a = abs(((math.degrees(th) + 180) % 360) - 180)
                 lo = cl((a - 32) / 50)          # lower toward the open front, clear of the jaw
                 zz = z - (r * 0.030) * (1 - lo)
-                if r == 2:
-                    zz += (0.035, 0.0, 0.022, -0.012)[c % 4] * lo
+                if r == 3:  # batch 8: jagged spikes of fur standing up behind the head (the portrait's collar)
+                    zz += (0.020, -0.012, 0.010, -0.020, 0.004)[c % 5] * lo - 0.040 * (1 - lo)
+                elif r == 2:
+                    zz += (0.020, 0.0, 0.012, -0.008)[c % 4] * lo
                 p_ = V((math.sin(th) * 0.07, -math.cos(th) * 0.07 + HY, zz))
-                row.append(wrap_out(p_, off + 0.012 * (c % 2) * r / 2))
+                row.append(wrap_out(p_, off + 0.012 * (c % 2) * min(r, 2) / 2))
             rows.append(row)
-        o = grid_obj(name, rows, lambda r, c: "robe_charcoal" if (r == 2 and c % 5 == 2) else "shadow")
+        o = grid_obj(name, rows, lambda r, c: "robe_charcoal" if (r >= 2 and c % 5 == 2) else "shadow")
         for p_ in o.data.polygons:
             p_.use_smooth = True
         reclear(o, 0.040)
@@ -812,7 +899,7 @@ def _jamsheed_build():
         return out
 
     pieces = [
-        ("head_jamsheed_skull", "head", "underclothes", nm(head, feats), ["head_top", "face_upper", "face_lower"],
+        ("head_jamsheed_skull", "head", "underclothes", nm(head, feats, beard), ["head_top", "face_upper", "face_lower"],
          {"hides_slots": ["hair"]}),
         ("neck_jamsheed_mantle", "neck", "cloak", nm(neck, mant, cloak), ["neck"]),
         ("torso_jamsheed_chest", "torso", "underclothes", nm(chest, linings, straps, sdisc, spiral), ["torso"]),
