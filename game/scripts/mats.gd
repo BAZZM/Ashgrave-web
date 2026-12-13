@@ -1150,10 +1150,21 @@ uniform vec3 cloud : source_color = vec3(0.2);
 uniform float cloud_amount = 0.5;
 // A place painting wrapped round the horizon (Look's sky art): its bottom edge on the horizon, its top at pano_h,
 // mirrored so the copies meet without a seam (a mirror line every quarter turn); above it the painting fades into `top`.
+// Two paintings at once while one region's fades into the next: pano (the one shown) and pano_b (the one coming), at
+// pano_mix (0 = all pano, 1 = all pano_b). pano_on fades the paintings in over (or out to) the drawn sky.
+// grade_*: BOOOKINESS on the painting: its tones are mapped onto a ramp from grade_lo to grade_hi, grade_k of the way.
 uniform sampler2D pano : source_color, filter_linear, repeat_disable;
+uniform sampler2D pano_b : source_color, filter_linear, repeat_disable;
 uniform float pano_on = 0.0;
+uniform float pano_mix = 0.0;
 uniform float pano_h = 0.42;
+uniform float pano_h_b = 0.42;
+uniform vec3 pano_top : source_color = vec3(0.1);
+uniform vec3 pano_top_b : source_color = vec3(0.1);
 uniform float pano_reps = 4.0;
+uniform vec3 grade_lo : source_color = vec3(0.0);
+uniform vec3 grade_hi : source_color = vec3(1.0);
+uniform float grade_k = 0.0;
 float bands(vec2 p) {
 	float v = sin(p.x * 1.3 + sin(p.y * 0.7) * 1.6) * 0.5 + sin(p.y * 2.1 + sin(p.x * 0.9) * 1.2) * 0.3 + sin((p.x + p.y) * 3.7) * 0.2;
 	return v * 0.5 + 0.5;
@@ -1174,9 +1185,15 @@ void sky() {
 		float u = (atan(d.x, d.z) / 6.2831853 + 0.5) * pano_reps + 0.5;
 		u = abs(fract(u * 0.5) * 2.0 - 1.0);
 		float v = clamp(1.0 - (d.y + 0.015) / pano_h, 0.0, 1.0);
-		vec3 art = texture(pano, vec2(u, v)).rgb;
-		float fade = 1.0 - smoothstep(pano_h * 0.8, pano_h, d.y);
-		c = mix(c, mix(top, art, fade), pano_on);
+		vec3 art = mix(pano_top, texture(pano, vec2(u, v)).rgb, 1.0 - smoothstep(pano_h * 0.8, pano_h, d.y));
+		if (pano_mix > 0.0) {
+			float vb = clamp(1.0 - (d.y + 0.015) / pano_h_b, 0.0, 1.0);
+			vec3 art_b = mix(pano_top_b, texture(pano_b, vec2(u, vb)).rgb, 1.0 - smoothstep(pano_h_b * 0.8, pano_h_b, d.y));
+			art = mix(art, art_b, pano_mix);
+		}
+		float lum = dot(art, vec3(0.299, 0.587, 0.114));
+		art = mix(art, mix(grade_lo, grade_hi, lum), grade_k);
+		c = mix(c, art, pano_on);
 	}
 	if (d.y < 0.0) {
 		c = horizon;
