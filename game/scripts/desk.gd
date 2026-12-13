@@ -25,11 +25,12 @@ const SETTINGS := {
 	"aura": ["", ["", "auto", "99", "99:calm"]],
 	"perf": [false, [false, true]],
 	"debug": [false, [false, true]],
+	"jamsheed": ["", ["", "now", "always", "off"]],
 }
 ## The settings that are the web page's address options (?look=, ?figures=, ?combat=, ?aura=, ?perf=, ?debug=): the game
 ## reads them once at the start, as game arguments, so a change takes effect at the next launch. _enter_tree starts the
 ## game again with them when this run lacks one (FLAG_MARK stops a loop); an argument given by hand wins.
-const FLAGS := ["look", "figures", "combat", "aura", "perf", "debug"]
+const FLAGS := ["look", "figures", "combat", "aura", "perf", "debug", "jamsheed"]
 const FLAG_MARK := "--desk-flags"
 ## What picking a quality level sets the two finer settings to.
 const PRESET := {"high": {"msaa": 2, "view": 3}, "full": {"msaa": 1, "view": 2}, "safe": {"msaa": 1, "view": 2}}

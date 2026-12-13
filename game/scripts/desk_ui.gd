@@ -23,6 +23,7 @@ const LABELS := {
 	"aura": ["HERO AURA *", {"": "Default", "auto": "By sorcery", "99": "Full", "99:calm": "Full, calm"}],
 	"perf": ["PERFORMANCE READOUT *", {false: "Off", true: "On"}],
 	"debug": ["DEBUG *", {false: "Off", true: "On"}],
+	"jamsheed": ["JAMSHEED *", {"": "Rare, from combat 12", "now": "Waiting at the start", "always": "Every visit to his regions", "off": "Never"}],
 }
 ## Rows marked * are the web page's address options: they take effect when the game starts again.
 const RESTART_NOTE := "* takes effect the next time the game starts"

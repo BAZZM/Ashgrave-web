@@ -51,13 +51,13 @@ static func data() -> Dictionary:
 ## Entering region `b`: one roll. Returns a new Jamsheed when he is there, else null.
 static func roll(world: Overworld, b: String) -> RefCounted:
 	var sp: Dictionary = data().spawn
-	var always := "--jamsheed=always" in OS.get_cmdline_user_args()  # test: every roll in his regions comes up, at any level
+	var always := asked("always")  # test: every roll in his regions comes up, at any level
 	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at:
 		return null
 	if not always and (Run.combat_level() < int(sp.min_combat) or randf() >= float(sp.chance)):
 		return null
 	# Never in a test run (bots, shots, pins) unless asked for with --jamsheed=.
-	if "--jamsheed=off" in OS.get_cmdline_user_args() or (Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="])):
+	if asked("off") or (Run.args_ask(Music.QUIET_ARGS) and not Run.args_ask(["--jamsheed="])):
 		return null
 	var j: RefCounted = (load("res://scripts/jamsheed.gd") as GDScript).new(world)
 	return j if j.get("state") == "perched" else null
@@ -65,11 +65,21 @@ static func roll(world: Overworld, b: String) -> RefCounted:
 
 ## The forced one (`--jamsheed=now`): made when the land starts, he appears once its chunks are built.
 static func forced(world: Overworld) -> RefCounted:
-	for a in OS.get_cmdline_user_args():
-		if a == "--jamsheed=now":
-			var j: RefCounted = (load("res://scripts/jamsheed.gd") as GDScript).new(world, true)
-			return j
+	if asked("now"):
+		var j: RefCounted = (load("res://scripts/jamsheed.gd") as GDScript).new(world, true)
+		return j
 	return null
+
+
+## True when `--jamsheed=<v>` is a game argument or, on the web, `?jamsheed=<v>` is in the page's address (so a player
+## can ask for him with a link; the desktop's settings screen passes the argument).
+static var _url := "?"
+static func asked(v: String) -> bool:
+	if ("--jamsheed=" + v) in OS.get_cmdline_user_args():
+		return true
+	if _url == "?":
+		_url = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('jamsheed') || ''", true)) if OS.has_feature("web") else ""
+	return _url == v
 
 
 func _init(world: Overworld, wait := false) -> void:
