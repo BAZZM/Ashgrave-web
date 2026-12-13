@@ -17,7 +17,15 @@ const LABELS := {
 	"msaa": ["ANTI-ALIASING", {0: "Off", 1: "2x", 2: "4x"}],
 	"view": ["VIEW DISTANCE", {2: "Normal", 3: "Far"}],
 	"fps": ["FRAME RATE CAP", {0: "None", 30: "30", 60: "60", 120: "120", 144: "144"}],
+	"look": ["LOOK *", {"": "Ink and cel", "a": "Cinderlight", "b": "Ash Ledger", "c": "Hearth and Hoar", "classic": "Classic"}],
+	"figures": ["FIGURES *", {"": "Default", "kaykit": "KayKit", "heir": "Heir", "slim": "Slim", "mj": "Art (test)"}],
+	"combat": ["DUEL TIMING *", {"": "Normal", "tick": "Ticks"}],
+	"aura": ["HERO AURA *", {"": "Default", "auto": "By sorcery", "99": "Full", "99:calm": "Full, calm"}],
+	"perf": ["PERFORMANCE READOUT *", {false: "Off", true: "On"}],
+	"debug": ["DEBUG *", {false: "Off", true: "On"}],
 }
+## Rows marked * are the web page's address options: they take effect when the game starts again.
+const RESTART_NOTE := "* takes effect the next time the game starts"
 
 var desk: Node
 var _font: Font
@@ -102,28 +110,41 @@ func _build_panel() -> void:
 	_panel.add_theme_stylebox_override("panel", _box(INK, Color(GOLD, 0.7), 26.0))
 	center.add_child(_panel)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 5)
 	_panel.add_child(col)
 	var title := _label("SETTINGS", 34, GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 6)
+	col.add_child(grid)
 	for key in LABELS:
-		var b := _button("", 22)
-		b.custom_minimum_size = Vector2(560, 50)
+		var b := _button("", 19)
+		b.custom_minimum_size = Vector2(470, 40)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(_step.bind(key, 1))
 		b.gui_input.connect(_row_input.bind(key))
-		var v := _label("", 22, GOLD)
+		var v := _label("", 19, GOLD)
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		v.offset_right = -16
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		v.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(v)
-		col.add_child(b)
+		grid.add_child(b)
 		_rows[key] = [b, v]
+	# Left and right change a value, so up and down walk every row in order, across both columns.
+	var keys := _rows.keys()
+	for i in keys.size():
+		var b: Button = _rows[keys[i]][0]
+		if i > 0:
+			b.focus_neighbor_top = b.get_path_to(_rows[keys[i - 1]][0])
+		if i + 1 < keys.size():
+			b.focus_neighbor_bottom = b.get_path_to(_rows[keys[i + 1]][0])
 	_status = _label("", 16, Color(1, 1, 1, 0.75))
-	_status.custom_minimum_size = Vector2(560, 46)
+	_status.custom_minimum_size = Vector2(950, 46)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_status)
@@ -140,7 +161,7 @@ func _build_panel() -> void:
 	done.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	done.pressed.connect(close)
 	foot.add_child(done)
-	var hint := _label("F10 or Select: this screen     F11: full screen     Esc or B: close", 14, Color(1, 1, 1, 0.55))
+	var hint := _label(RESTART_NOTE + "\nF10 or Select: this screen     F11: full screen     Esc or B: close", 14, Color(1, 1, 1, 0.55))
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(hint)
 

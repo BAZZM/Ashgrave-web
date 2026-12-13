@@ -19,7 +19,18 @@ const SETTINGS := {
 	"msaa": [2, [0, 1, 2]],
 	"view": [3, [2, 3]],
 	"fps": [0, [0, 30, 60, 120, 144]],
+	"look": ["", ["", "a", "b", "c", "classic"]],
+	"figures": ["", ["", "kaykit", "heir", "slim", "mj"]],
+	"combat": ["", ["", "tick"]],
+	"aura": ["", ["", "auto", "99", "99:calm"]],
+	"perf": [false, [false, true]],
+	"debug": [false, [false, true]],
 }
+## The settings that are the web page's address options (?look=, ?figures=, ?combat=, ?aura=, ?perf=, ?debug=): the game
+## reads them once at the start, as game arguments, so a change takes effect at the next launch. _enter_tree starts the
+## game again with them when this run lacks one (FLAG_MARK stops a loop); an argument given by hand wins.
+const FLAGS := ["look", "figures", "combat", "aura", "perf", "debug"]
+const FLAG_MARK := "--desk-flags"
 ## What picking a quality level sets the two finer settings to.
 const PRESET := {"high": {"msaa": 2, "view": 3}, "full": {"msaa": 1, "view": 2}, "safe": {"msaa": 1, "view": 2}}
 
@@ -40,12 +51,17 @@ func _enter_tree() -> void:
 	if d is Dictionary:
 		info = d
 		build = int(d.get("build", 0))
+	_load()
+	# The saved address options: start again with them as game arguments, then leave.
+	if _flags_boot():
+		_relaunched = true
+		get_tree().quit()
+		return
 	# A newer pack that an earlier run downloaded: start the game again on it and leave. Nothing else is set up.
 	if Update.boot(build):
 		_relaunched = true
 		get_tree().quit()
 		return
-	_load()
 	apply(false)
 
 
@@ -87,6 +103,46 @@ func _load() -> void:
 		for k in SETTINGS:
 			if d.has(k):
 				set_value(k, d[k], false)
+
+
+## The game arguments the saved address options stand for.
+func flag_args() -> PackedStringArray:
+	var out := PackedStringArray()
+	for k in FLAGS:
+		var v: Variant = settings[k]
+		if v is bool:
+			if v:
+				out.append("--" + k)
+		elif str(v) != "":
+			out.append("--%s=%s" % [k, v])
+	return out
+
+
+func _flags_boot() -> bool:
+	var user := OS.get_cmdline_user_args()
+	if FLAG_MARK in user:
+		return false
+	var add := PackedStringArray()
+	for f in flag_args():
+		var name_ := f.split("=")[0]
+		var given := false
+		for a in user:
+			if a == name_ or a.begins_with(name_ + "="):
+				given = true
+		if not given:
+			add.append(f)
+	if add.is_empty():
+		return false
+	var args := PackedStringArray()
+	for a in OS.get_cmdline_args():
+		if a != "--" and not a in user:
+			args.append(a)
+	args.append("--")
+	args.append_array(user)
+	args.append_array(add)
+	args.append(FLAG_MARK)
+	print("DESK starting again with ", " ".join(add))
+	return OS.create_process(OS.get_executable_path(), args) > 0
 
 
 func save() -> void:
