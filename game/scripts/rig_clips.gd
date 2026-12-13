@@ -18,6 +18,41 @@ const ATTACK := {
 ## slash(dir): -1 L, 1 R, 2 U, 3 D -> the AttackDef.Dir whose S it plays.
 const SLASH := {-1: 0, 1: 1, 2: 3, 3: 2}
 const WINDUP_SHARE := 0.6
+## A weapon family's own swings (items.json `families`), the same shape as ATTACK, for the player's cuts (RigVisual
+## `moveset`). Clips from KayKit's Skeletons pack appended to models/anims_slim.glb by tools/add_kaykit_clips.py, timed
+## from the blade tip's path (contact: the tip in front, crossing the centre or fully out). A figure whose library lacks
+## them (the KayKit and earlier figures) plays ATTACK.
+const DUAL_CHOP := &"Dualwield_Melee_Attack_Chop"
+const DUAL_SLICE := &"Dualwield_Melee_Attack_Slice"
+const DUAL_STAB := &"Dualwield_Melee_Attack_Stab"
+const GREAT_CHOP := &"2H_Melee_Attack_Chop"
+const GREAT_SLICE := &"2H_Melee_Attack_Slice"
+const GREAT_STAB := &"2H_Melee_Attack_Stab"
+const MOVESETS := {
+	"twin": {
+		0: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.40, 0.48], "r": [0.48, 1.267]},
+		1: {"clip": DUAL_SLICE, "w": [0.0, 0.533], "s": [0.533, 0.633], "r": [0.633, 1.167]},
+		2: {"clip": DUAL_CHOP, "w": [0.0, 0.40], "s": [0.40, 0.48], "r": [0.48, 1.267]},
+		3: {"clip": DUAL_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6]},
+	},
+	"greatsword": {
+		0: {"clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.47, 0.40], "r": [0.40, 0.0]},
+		1: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1]},
+		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.767, 0.833], "r": [0.833, 1.633]},
+		3: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6]},
+	},
+}
+## The killing blow by family (RigVisual "finisher"): the clip, the contact second it reaches in `duration`, and the
+## speed of the rest. The longsword's falls back to the chop where the diagonal is missing.
+const FINISHERS := {
+	"longsword": {"clip": &"1H_Melee_Attack_Slice_Diagonal", "from": 0.30, "key": 0.40, "rest": 0.8},
+	"twin": {"clip": &"2H_Melee_Attack_Spinning", "from": 0.0, "key": 0.60, "rest": 1.0},
+	"greatsword": {"clip": &"2H_Melee_Attack_Spin", "from": 0.55, "key": 0.72, "rest": 1.1},
+}
+## The clips above, for mj_figure.gd to keep from anims_slim.glb (it keeps only the clips the KayKit library has).
+const EXTRA := ["Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab",
+	"2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Stab", "2H_Melee_Attack_Spin",
+	"2H_Melee_Attack_Spinning", "1H_Melee_Attack_Slice_Diagonal"]
 
 const IDLE := &"Idle"
 const WALK := &"Walking_A"

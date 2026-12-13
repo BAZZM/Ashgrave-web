@@ -11,6 +11,7 @@ extends Node3D
 ## hands, so weapons stay separate pieces held in the hand.
 
 const Mats := preload("res://scripts/mats.gd")
+const Clips := preload("res://scripts/rig_clips.gd")
 const Looks := preload("res://scripts/look.gd")
 const DIR := "models/"
 const FIGURES := {"hero": "char_heir", "jamsheed": "char_jamsheed", "thrall": "foe_thrall", "bandit": "foe_bandit",
@@ -316,7 +317,8 @@ static func _read_lib() -> AnimationLibrary:
 	var out := AnimationLibrary.new()
 	for n in src.get_animation_list():
 		var gait_loop := String(n) in LOOPS_MORE
-		if not kk.has_animation(n) and not gait_loop:
+		var extra := String(n) in Clips.EXTRA
+		if not kk.has_animation(n) and not gait_loop and not extra:
 			continue
 		var a := src.get_animation(n).duplicate(true) as Animation
 		# A figure here follows the clips' rotations and the hips' movement only (sync): the other bones' position and
@@ -329,7 +331,7 @@ static func _read_lib() -> AnimationLibrary:
 		for t in a.get_track_count():
 			var path := String(a.track_get_path(t))
 			a.track_set_path(t, NodePath(base + ":" + path.get_slice(":", 1)))
-		a.loop_mode = Animation.LOOP_LINEAR if gait_loop else kk.get_animation(n).loop_mode
+		a.loop_mode = Animation.LOOP_LINEAR if gait_loop else (Animation.LOOP_NONE if extra else kk.get_animation(n).loop_mode)
 		out.add_animation(n, a)
 	scene.free()
 	var missing := 0

@@ -1045,6 +1045,9 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		&"slash":
 			var d2: int = Clips.SLASH.get(dir, 1)
 			var at3: Dictionary = Clips.ATTACK[d2]
+			var own: Dictionary = (Clips.MOVESETS.get(moveset, {}) as Dictionary).get(d2, {})
+			if not own.is_empty() and _ap.has_animation(own.clip):
+				at3 = own
 			var s3: Array = at3.s
 			var r3: Array = at3.r
 			var t4 := maxf(duration, 0.01)
@@ -1053,6 +1056,19 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 			_run([_seg_of(at3.clip, s3[0], s3[1], absf(s3[1] - s3[0]) / t4, Clips.BLEND_FAST),
 				_seg_of(at3.clip, r3[0], r3[1], 1.4, 0.0), _loop_of(_idle, 1.0, 0.2)])
 			_key = {"clip": at3.clip, "t": s3[1], "at": t4, "yaw": 0.0}
+		&"finisher":
+			# The killing blow (duel.gd _finish): the family's own clip to its contact in `duration`, then the rest of it.
+			var fin: Dictionary = Clips.FINISHERS.get(moveset, Clips.FINISHERS.longsword)
+			if not _ap.has_animation(fin.clip):
+				play(&"slash", dir, duration)
+				return
+			var tf := maxf(duration, 0.05)
+			var len_f: float = _ap.get_animation(fin.clip).length
+			_yaw(0.0, 0.1)
+			_swing_trail(Color(1.0, 0.95, 0.8))
+			_run([_seg_of(fin.clip, fin.from, fin.key, absf(fin.key - fin.from) / tf, Clips.BLEND_FAST),
+				_seg_of(fin.clip, fin.key, len_f, fin.rest, 0.0), _loop_of(_idle, 1.0, 0.25)])
+			_key = {"clip": fin.clip, "t": fin.key, "at": tf, "yaw": 0.0}
 		&"parry":
 			var p := 1 if dir >= 0 else -1
 			var t5: float = Clips.AT[&"parry"]

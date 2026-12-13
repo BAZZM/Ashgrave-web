@@ -69,6 +69,8 @@ static func describe(id: String) -> String:
 		parts.append("%d%% damage" % int(round(float(d.damage) * 100.0)))
 		if d.element != "":
 			parts.append(String(d.element).capitalize())
+		if str(d.get("trait", "")) != "":
+			parts.append(str(preload("res://scripts/combat_tune.gd").TRAIT_WORDS.get(d.trait, "")))
 		return ", ".join(parts)
 	if d.has("hp"): parts.append("+%d health" % d.hp)
 	if d.has("shield"): parts.append("%d shield" % d.shield)

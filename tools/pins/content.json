@@ -3109,6 +3109,52 @@
   "style": "hero"
  },
  "items": {
+  "ashen_headsman": {
+   "describe": "Heavy cuts, 210% damage, Ember, Harder counters",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.25, 0.2, 0.2, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.25, 0.2, 0.2, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.6,
+    "damage": 2.1,
+    "element": "ember",
+    "family": "greatsword",
+    "lock": 0.37,
+    "loot": true,
+    "name": "Ashen Headsman",
+    "price": 2800,
+    "trait": "riposte",
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [1680, 3360]
+  },
   "ballad_breaker": {
    "describe": "Heavy cuts, 200% damage",
    "exists": true,
@@ -3151,6 +3197,52 @@
    "slot": "weapon",
    "upgrade_price": [1440, 2880]
   },
+  "barrow_cleaver": {
+   "describe": "Heavy cuts, 155% damage, Grave, Breaks guards",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.5, 0.7, 0.55, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.5, 0.7, 0.55, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.5,
+    "damage": 1.55,
+    "element": "grave",
+    "family": "greatsword",
+    "lock": 0.35,
+    "loot": true,
+    "name": "Barrow Cleaver",
+    "price": 800,
+    "trait": "sunder",
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [480, 960]
+  },
   "buckler": {
    "describe": "35 shield, wide perfect block, Duelist set",
    "exists": true,
@@ -3186,6 +3278,52 @@
    },
    "slot": "shield",
    "upgrade_price": [180, 360]
+  },
+  "choir_needles": {
+   "describe": "Fast cuts, 95% damage, Storm, Cuts heal",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.8, 0.75, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.8, 0.75, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 0.95,
+    "damage": 0.95,
+    "element": "storm",
+    "family": "twin",
+    "lock": 0.14,
+    "loot": true,
+    "name": "Choir Needles",
+    "price": 1600,
+    "trait": "leech",
+    "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [960, 1920]
   },
   "duelists_hood": {
    "describe": "wider parry, Duelist set",
@@ -3423,6 +3561,52 @@
    "slot": "weapon",
    "upgrade_price": [540, 1080]
   },
+  "gravecutter": {
+   "describe": "Balanced, 115% damage, Grave, Harder counters",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.55, 0.85, 0.6, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.55, 0.85, 0.6, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.15,
+    "element": "grave",
+    "family": "longsword",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Gravecutter",
+    "price": 500,
+    "trait": "riposte",
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [300, 600]
+  },
   "heater": {
    "describe": "60 shield, normal perfect block",
    "exists": true,
@@ -3576,6 +3760,49 @@
    "slot": "ring",
    "upgrade_price": [150, 300]
   },
+  "oathkeeper": {
+   "describe": "Balanced, 140% damage, Cuts heal",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.95, 0.9, 0.8, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.95, 0.9, 0.8, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.1,
+    "damage": 1.4,
+    "element": "",
+    "family": "longsword",
+    "lock": 0.22,
+    "loot": true,
+    "name": "Oathkeeper",
+    "price": 1500,
+    "trait": "leech",
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [900, 1800]
+  },
   "plain_sallet": {
    "describe": "Plain but honest",
    "exists": true,
@@ -3650,6 +3877,49 @@
     "name": "Pyre Greatsword",
     "price": 600,
     "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [360, 720]
+  },
+  "rook_talons": {
+   "describe": "Fast cuts, 80% damage, Chains build fast",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.3, 0.28, 0.3, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.3, 0.28, 0.3, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 0.9,
+    "damage": 0.8,
+    "element": "",
+    "family": "twin",
+    "lock": 0.15,
+    "loot": true,
+    "name": "Rook Talons",
+    "price": 600,
+    "trait": "chain",
+    "window": -0.05
    },
    "slot": "weapon",
    "upgrade_price": [360, 720]
@@ -4022,7 +4292,13 @@
     "frostbite_pair",
     "pyre_greatsword",
     "stormcleaver",
-    "ballad_breaker"
+    "ballad_breaker",
+    "gravecutter",
+    "oathkeeper",
+    "rook_talons",
+    "choir_needles",
+    "barrow_cleaver",
+    "ashen_headsman"
    ]
   ],
   [
@@ -4118,7 +4394,8 @@
      ["ember_ore", "common"],
      ["ember_glass", "uncommon"],
      ["lung_pipe", "uncommon"],
-     ["ember_glass_blade", "rare"]
+     ["ember_glass_blade", "rare"],
+     ["ashen_headsman", "rare"]
     ],
     "beast": [
      ["raw_meat", "common"],
@@ -4136,7 +4413,9 @@
      ["bone", "common"],
      ["grave_dust", "common"],
      ["warden_bell", "uncommon"],
-     ["cinder_vial", "rare"]
+     ["cinder_vial", "rare"],
+     ["gravecutter", "rare"],
+     ["barrow_cleaver", "rare"]
     ],
     "mire": [
      ["bogroot", "common"],
@@ -4149,14 +4428,16 @@
      ["tally_page", "common"],
      ["arrow", "common"],
      ["throwing_knives", "rare"],
-     ["hunters_bow", "rare"]
+     ["hunters_bow", "rare"],
+     ["rook_talons", "rare"]
     ],
     "ruin": [
      ["cinder", "common"],
      ["red_thread", "common"],
      ["choir_fork", "uncommon"],
      ["crown_shard", "rare"],
-     ["ember_bolt", "rare"]
+     ["ember_bolt", "rare"],
+     ["choir_needles", "rare"]
     ],
     "sworn": [
      ["broken_blade", "common"],
@@ -4164,7 +4445,8 @@
      ["rook_feather", "uncommon"],
      ["watchers_helm", "rare"],
      ["tower_shield", "rare"],
-     ["oath_ring", "rare"]
+     ["oath_ring", "rare"],
+     ["oathkeeper", "rare"]
     ]
    },
    "rarities": ["common", "uncommon", "rare", "legendary"],
@@ -4216,7 +4498,8 @@
      "kind": "boss",
      "pools": ["mire", "grave"],
      "signature": [
-      ["bell_bronze", "uncommon"]
+      ["bell_bronze", "uncommon"],
+      ["choir_needles", "rare"]
      ]
     },
     "elite1": {
@@ -4294,7 +4577,19 @@
       },
       {
        "chance": 0.1,
-       "one_of": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver"],
+       "one_of": [
+        "wardens_brand",
+        "twin_fangs",
+        "frostbite_pair",
+        "pyre_greatsword",
+        "stormcleaver",
+        "gravecutter",
+        "oathkeeper",
+        "rook_talons",
+        "choir_needles",
+        "barrow_cleaver",
+        "ashen_headsman"
+       ],
        "rarity": "rare"
       },
       {
@@ -4374,12 +4669,16 @@
      "kind": "boss",
      "pools": ["ruin", "grave"],
      "signature": [
-      ["crown_shard", "rare"]
+      ["crown_shard", "rare"],
+      ["ashen_headsman", "rare"]
      ]
     },
     "usurper": {
      "kind": "boss",
-     "pools": ["sworn"]
+     "pools": ["sworn"],
+     "signature": [
+      ["oathkeeper", "rare"]
+     ]
     },
     "wight": {
      "kind": "mob",
@@ -4387,6 +4686,10 @@
     }
    },
    "weapons": {
+    "ashen_headsman": {
+     "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
+     "rarity": "rare"
+    },
     "ballad_breaker": {
      "a": "Color(0.0549, 0.0471, 0.0431, 1.0)",
      "b": "Color(0.1843, 0.7882, 0.6588, 1.0)",
@@ -4395,16 +4698,36 @@
      "rarity": "legendary",
      "span": [0.95, 1.6]
     },
+    "barrow_cleaver": {
+     "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
+     "rarity": "uncommon"
+    },
+    "choir_needles": {
+     "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
+     "rarity": "rare"
+    },
     "frostbite_pair": {
      "a": "Color(0.3725, 0.8471, 0.9412, 1.0)",
      "rarity": "rare"
     },
+    "gravecutter": {
+     "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
+     "rarity": "uncommon"
+    },
     "iron_longsword": {
      "rarity": "common"
+    },
+    "oathkeeper": {
+     "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
+     "rarity": "rare"
     },
     "pyre_greatsword": {
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
+    },
+    "rook_talons": {
+     "a": "Color(0.2275, 0.2, 0.1882, 1.0)",
+     "rarity": "uncommon"
     },
     "stormcleaver": {
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
@@ -4561,6 +4884,21 @@
        "rarity": "rare"
       },
       {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
        "id": "iron_ore",
        "n": 1,
        "rarity": "common"
@@ -4570,21 +4908,6 @@
     },
     {
      "drops": [
-      {
-       "id": "ember_glass",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "iron_ore",
        "n": 1,
@@ -4684,9 +5007,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ashen_headsman",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -4694,9 +5017,9 @@
     {
      "drops": [
       {
-       "id": "ember_glass_blade",
+       "id": "cinder",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -4758,7 +5081,7 @@
     {
      "drops": [
       {
-       "id": "throwing_knives",
+       "id": "hunters_bow",
        "n": 1,
        "rarity": "rare"
       }
@@ -4825,7 +5148,7 @@
        "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       }
@@ -4835,39 +5158,10 @@
     {
      "drops": [
       {
-       "id": "cinder_vial",
+       "id": "gravecutter",
        "n": 1,
        "rarity": "rare"
       },
-      {
-       "id": "watchers_helm",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
       {
        "id": "broken_blade",
        "n": 1,
@@ -4884,7 +5178,7 @@
        "rarity": "common"
       },
       {
-       "id": "cinder",
+       "id": "broken_blade",
        "n": 1,
        "rarity": "common"
       }
@@ -4895,6 +5189,46 @@
      "drops": [
       {
        "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -4951,6 +5285,21 @@
     {
      "drops": [
       {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "cinder_vial",
        "n": 1,
        "rarity": "rare"
@@ -4966,11 +5315,6 @@
     {
      "drops": [
       {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
@@ -4979,37 +5323,11 @@
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
+     "drops": [],
      "gold": 0
     },
     {
      "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "bogroot",
        "n": 1,
@@ -5068,8 +5386,18 @@
     {
      "drops": [
       {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
        "id": "ember_glass_blade",
-       "n": 2,
+       "n": 1,
        "rarity": "rare"
       }
      ],
@@ -5078,8 +5406,8 @@
     {
      "drops": [
       {
-       "id": "cinder",
-       "n": 2,
+       "id": "ember_ore",
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -5089,7 +5417,7 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 2,
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -5281,7 +5609,7 @@
     {
      "drops": [
       {
-       "id": "crown_shard",
+       "id": "ember_bolt",
        "n": 1,
        "rarity": "rare"
       }
@@ -5365,7 +5693,7 @@
     {
      "drops": [
       {
-       "id": "crown_shard",
+       "id": "ember_bolt",
        "n": 1,
        "rarity": "rare"
       }
@@ -5422,6 +5750,31 @@
        "rarity": "common"
       },
       {
+       "id": "gravecutter",
+       "n": 2,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
        "id": "grave_dust",
        "n": 1,
        "rarity": "common"
@@ -5430,86 +5783,21 @@
        "id": "bone",
        "n": 1,
        "rarity": "common"
-      },
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
        "id": "bell_bronze",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
        "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "warden_bell",
-       "n": 1,
        "rarity": "uncommon"
       },
       {
-       "id": "bone",
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "drowned_rosary",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bell_bronze",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -5525,6 +5813,11 @@
        "id": "bone",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -5537,23 +5830,8 @@
        "rarity": "uncommon"
       },
       {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
        "id": "bone",
        "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 2,
        "rarity": "common"
       },
       {
@@ -5572,7 +5850,7 @@
        "rarity": "common"
       },
       {
-       "id": "bone",
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       },
@@ -5580,6 +5858,46 @@
        "id": "bell_bronze",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -5624,7 +5942,7 @@
        "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       }
@@ -5634,7 +5952,7 @@
     {
      "drops": [
       {
-       "id": "watchers_helm",
+       "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
       }
@@ -5730,7 +6048,7 @@
     {
      "drops": [
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       },
@@ -5887,7 +6205,7 @@
        "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       }
@@ -5897,7 +6215,7 @@
     {
      "drops": [
       {
-       "id": "watchers_helm",
+       "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
       }
@@ -5998,7 +6316,7 @@
        "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       }
@@ -6008,7 +6326,7 @@
     {
      "drops": [
       {
-       "id": "watchers_helm",
+       "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
       }
@@ -6109,7 +6427,7 @@
        "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       }
@@ -6119,7 +6437,7 @@
     {
      "drops": [
       {
-       "id": "watchers_helm",
+       "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
       }
@@ -6235,6 +6553,21 @@
        "rarity": "rare"
       },
       {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
        "id": "iron_ore",
        "n": 1,
        "rarity": "common"
@@ -6244,21 +6577,6 @@
     },
     {
      "drops": [
-      {
-       "id": "ember_glass",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "iron_ore",
        "n": 1,
@@ -6458,7 +6776,7 @@
        "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       },
@@ -7093,7 +7411,7 @@
     {
      "drops": [
       {
-       "id": "oath_ring",
+       "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
       },
@@ -7423,7 +7741,7 @@
     {
      "drops": [
       {
-       "id": "crown_shard",
+       "id": "ember_bolt",
        "n": 1,
        "rarity": "rare"
       }
@@ -7624,7 +7942,17 @@
     {
      "drops": [
       {
-       "id": "cinder_vial",
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "gravecutter",
        "n": 1,
        "rarity": "rare"
       }
@@ -7637,16 +7965,6 @@
        "id": "bone",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder_vial",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -7701,6 +8019,21 @@
     {
      "drops": [
       {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "cinder_vial",
        "n": 1,
        "rarity": "rare"
@@ -7716,11 +8049,6 @@
     {
      "drops": [
       {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
@@ -7729,37 +8057,11 @@
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
+     "drops": [],
      "gold": 0
     },
     {
      "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "bogroot",
        "n": 1,
@@ -7919,7 +8221,7 @@
     {
      "drops": [
       {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       }
@@ -8013,9 +8315,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ashen_headsman",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8023,9 +8325,9 @@
     {
      "drops": [
       {
-       "id": "ember_glass_blade",
+       "id": "cinder",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8346,9 +8648,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "ashen_headsman",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8356,9 +8658,9 @@
     {
      "drops": [
       {
-       "id": "ember_glass_blade",
+       "id": "cinder",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8420,7 +8722,7 @@
     {
      "drops": [
       {
-       "id": "crown_shard",
+       "id": "ember_bolt",
        "n": 1,
        "rarity": "rare"
       }
@@ -8504,7 +8806,7 @@
     {
      "drops": [
       {
-       "id": "throwing_knives",
+       "id": "hunters_bow",
        "n": 1,
        "rarity": "rare"
       }
@@ -8588,7 +8890,17 @@
     {
      "drops": [
       {
-       "id": "cinder_vial",
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "gravecutter",
        "n": 1,
        "rarity": "rare"
       }
@@ -8601,16 +8913,6 @@
        "id": "bone",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder_vial",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8645,17 +8947,87 @@
        "rarity": "common"
       },
       {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "cinder_vial",
+       "id": "bone",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
       },
       {
-       "id": "bone",
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       },
@@ -8663,41 +9035,11 @@
        "id": "crown_shard",
        "n": 1,
        "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
       },
       {
-       "id": "bone",
-       "n": 2,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
+       "id": "ashen_headsman",
        "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8706,18 +9048,33 @@
      "drops": [
       {
        "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "warden_bell",
+       "id": "bone",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       },
       {
        "id": "grave_dust",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8730,36 +9087,6 @@
        "rarity": "uncommon"
       },
       {
-       "id": "warden_bell",
-       "n": 2,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "warden_bell",
-       "n": 2,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
        "id": "grave_dust",
        "n": 1,
        "rarity": "common"
@@ -8770,29 +9097,14 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "choir_needles",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       },
       {
        "id": "bone",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 2,
-       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -8805,41 +9117,31 @@
        "id": "broken_blade",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
       },
       {
-       "id": "tower_shield",
+       "id": "oathkeeper",
        "n": 1,
        "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8855,6 +9157,11 @@
        "id": "broken_blade",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "oathkeeper",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8862,8 +9169,8 @@
     {
      "drops": [
       {
-       "id": "broken_blade",
-       "n": 2,
+       "id": "cinder",
+       "n": 1,
        "rarity": "common"
       }
      ],
@@ -8883,23 +9190,13 @@
      "drops": [
       {
        "id": "broken_blade",
-       "n": 2,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "broken_blade",
+       "id": "oathkeeper",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8910,6 +9207,36 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "oathkeeper",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8964,6 +9291,21 @@
     {
      "drops": [
       {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "cinder_vial",
        "n": 1,
        "rarity": "rare"
@@ -8979,11 +9321,6 @@
     {
      "drops": [
       {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
        "id": "bogroot",
        "n": 1,
        "rarity": "common"
@@ -8992,37 +9329,11 @@
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
+     "drops": [],
      "gold": 0
     },
     {
      "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
       {
        "id": "bogroot",
        "n": 1,
@@ -11596,6 +11907,48 @@
     "tab": "weapon"
    },
    {
+    "buy": 500,
+    "id": "gravecutter",
+    "sell": 200,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1500,
+    "id": "oathkeeper",
+    "sell": 600,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 600,
+    "id": "rook_talons",
+    "sell": 240,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1600,
+    "id": "choir_needles",
+    "sell": 640,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 800,
+    "id": "barrow_cleaver",
+    "sell": 320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2800,
+    "id": "ashen_headsman",
+    "sell": 1120,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 0,
     "id": "plain_sallet",
     "sell": 0,
@@ -11911,6 +12264,47 @@
     "ting_sound": "tell",
     "touch_bonus": 0.04,
     "wild_levels": [2, 46]
+   },
+   "TRAITS": {
+    "chain": 2.0,
+    "leech": 3.0,
+    "riposte": 1.4,
+    "sunder": 1.5
+   },
+   "TRAIT_WORDS": {
+    "chain": "Chains build fast",
+    "leech": "Cuts heal",
+    "riposte": "Harder counters",
+    "sunder": "Breaks guards"
+   },
+   "WEAPON": {
+    "greatsword": {
+     "chain": 0.03,
+     "chip": 0.3,
+     "finish": 0.22,
+     "freeze": 1.6,
+     "riposte": 1.0,
+     "shake": 1.5,
+     "swing": 0.15
+    },
+    "longsword": {
+     "chain": 0.04,
+     "chip": 0.0,
+     "finish": 0.16,
+     "freeze": 1.0,
+     "riposte": 1.25,
+     "shake": 1.0,
+     "swing": 0.1
+    },
+    "twin": {
+     "chain": 0.07,
+     "chip": 0.0,
+     "finish": 0.14,
+     "freeze": 0.7,
+     "riposte": 1.0,
+     "shake": 0.8,
+     "swing": 0.07
+    }
    }
   },
   "craft": {
@@ -12737,6 +13131,18 @@
    },
    "UPGRADE_MAX": 2,
    "WEAPONS": {
+    "ashen_headsman": {
+     "break_mult": 1.6,
+     "damage": 2.1,
+     "element": "ember",
+     "family": "greatsword",
+     "lock": 0.37,
+     "loot": true,
+     "name": "Ashen Headsman",
+     "price": 2800,
+     "trait": "riposte",
+     "window": 0.04
+    },
     "ballad_breaker": {
      "break_mult": 1.7,
      "damage": 2.0,
@@ -12748,6 +13154,30 @@
      "price": 2400,
      "window": 0.04
     },
+    "barrow_cleaver": {
+     "break_mult": 1.5,
+     "damage": 1.55,
+     "element": "grave",
+     "family": "greatsword",
+     "lock": 0.35,
+     "loot": true,
+     "name": "Barrow Cleaver",
+     "price": 800,
+     "trait": "sunder",
+     "window": 0.05
+    },
+    "choir_needles": {
+     "break_mult": 0.95,
+     "damage": 0.95,
+     "element": "storm",
+     "family": "twin",
+     "lock": 0.14,
+     "loot": true,
+     "name": "Choir Needles",
+     "price": 1600,
+     "trait": "leech",
+     "window": -0.04
+    },
     "frostbite_pair": {
      "break_mult": 0.9,
      "damage": 0.82,
@@ -12757,6 +13187,18 @@
      "name": "Frostbite Pair",
      "price": 900,
      "window": -0.05
+    },
+    "gravecutter": {
+     "break_mult": 1.0,
+     "damage": 1.15,
+     "element": "grave",
+     "family": "longsword",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Gravecutter",
+     "price": 500,
+     "trait": "riposte",
+     "window": 0.02
     },
     "iron_longsword": {
      "break_mult": 1.0,
@@ -12768,6 +13210,18 @@
      "price": 0,
      "window": 0.0
     },
+    "oathkeeper": {
+     "break_mult": 1.1,
+     "damage": 1.4,
+     "element": "",
+     "family": "longsword",
+     "lock": 0.22,
+     "loot": true,
+     "name": "Oathkeeper",
+     "price": 1500,
+     "trait": "leech",
+     "window": 0.03
+    },
     "pyre_greatsword": {
      "break_mult": 1.4,
      "damage": 1.6,
@@ -12777,6 +13231,18 @@
      "name": "Pyre Greatsword",
      "price": 600,
      "window": 0.05
+    },
+    "rook_talons": {
+     "break_mult": 0.9,
+     "damage": 0.8,
+     "element": "",
+     "family": "twin",
+     "lock": 0.15,
+     "loot": true,
+     "name": "Rook Talons",
+     "price": 600,
+     "trait": "chain",
+     "window": -0.05
     },
     "stormcleaver": {
      "break_mult": 1.4,
