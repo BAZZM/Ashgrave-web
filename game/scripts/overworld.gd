@@ -257,7 +257,8 @@ func _ready() -> void:
 		_looktest_setup()
 	if Run.args_ask(["--cutscene="]):
 		Run.cutscene().call(&"play_asked", self)  # --cutscene=<id>,...: a test or a preview; nothing without the argument
-	if Run.args_ask(["--jamsheed=now"]):
+	# --jamsheed=now, or ?jamsheed=now in the page's address (asked here so his script loads only when wanted).
+	if Run.args_ask(["--jamsheed=now"]) or (OS.has_feature("web") and str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('jamsheed') || ''", true)) == "now"):
 		jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"forced", self)
 	if _bot != "":
 		print("LAND at=%d,%d combat=%d gold=%d hero=%s" % [hero_pos.x, hero_pos.z, Run.combat_level(), Run.data.gold, "primitive" if FighterVisual.is_placeholder(hero) else "rig"])
