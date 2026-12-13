@@ -298,7 +298,7 @@ func _draw_dash(r: Rect2) -> void:
 			var fl := clampf(px - i, 0.0, 1.0)
 			if fl > 0.0:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
-		h._text("SHIFT  dash     SPACE  jump (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
+		h._text("SHIFT  dash     SPACE  jump, again in the air (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
 		return
 	if h._builder() == null or not h._builder().active:
 		_draw_jump(h._buttons().jump)
@@ -317,10 +317,10 @@ func _draw_dash(r: Rect2) -> void:
 			h._diamond(c, 7.0 * (0.4 + 0.6 * fill), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fill))
 
 
-## The jump button (touch), above DASH. Lit in the air; dim while a jump cannot start.
+## The jump button (touch), above DASH. Lit in the air; dim while a jump (or the double jump) cannot start.
 func _draw_jump(r: Rect2) -> void:
 	var mover: Variant = h.world.mover
-	var can: bool = mover.jump_ready()
+	var can: bool = mover.jump_ready() or mover.air_jump_ready()
 	h._box(r, mover.airborne())
 	if not can and not mover.airborne():
 		h.draw_rect(r, Color(0, 0, 0, 0.45))
