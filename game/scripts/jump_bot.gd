@@ -67,7 +67,8 @@ func _map_ok(o: Vector3, d: Vector3, length: float) -> bool:
 
 
 ## Run with the stick held forward for `secs`, jump, and hold on until landed. Returns what happened.
-func _run_jump(o: Vector3, d: Vector3, secs: float, fps: int, jump_at := -1.0, watch := Vector3.INF) -> Dictionary:
+## dbl: jump again at the top of the first jump (the double jump), and try a third time just after.
+func _run_jump(o: Vector3, d: Vector3, secs: float, fps: int, jump_at := -1.0, watch := Vector3.INF, dbl := false) -> Dictionary:
 	var m = ow.mover
 	bots._ar_put(o, atan2(-d.x, -d.z))
 	await bots._ar_ready(o)
@@ -97,7 +98,14 @@ func _run_jump(o: Vector3, d: Vector3, secs: float, fps: int, jump_at := -1.0, w
 	var blocked_in_air := false
 	var in_water := false
 	var n := 0
-	while ok and m.airborne() and air < 6.0:
+	var first_peak := -1.0
+	var ok2 := false
+	var ok3 := true
+	while ok and m.airborne() and air < 8.0:
+		if dbl and first_peak < 0.0 and m._vy <= 0.0:
+			first_peak = m.lift()
+			ok2 = m.try_jump()
+			ok3 = m.try_jump()
 		bots._ar_step(dt, stick, true)
 		air += dt
 		n += 1
@@ -117,7 +125,8 @@ func _run_jump(o: Vector3, d: Vector3, secs: float, fps: int, jump_at := -1.0, w
 			await bots._ar_frame()
 	return {"ok": ok, "spd": spd, "sprint": sprint, "air": air, "peak": m.jump_peak, "lift": max_lift, "dist": Vector2(ow.hero_pos.x - p0.x, ow.hero_pos.z - p0.z).length(),
 		"landed": not m.airborne(), "blocked": ow.terrain._blocked(ow.hero_pos), "y_ok": absf(ow.hero_pos.y - Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)) < 0.05,
-		"over": over, "best": best, "water": in_water, "blocked_in_air": blocked_in_air, "s": (ow.hero_pos - o).dot(d)}
+		"over": over, "best": best, "water": in_water, "blocked_in_air": blocked_in_air, "s": (ow.hero_pos - o).dot(d),
+		"first_peak": first_peak, "ok2": ok2, "ok3": ok3}
 
 
 func run() -> void:
@@ -145,6 +154,14 @@ func run() -> void:
 			var r: Dictionary = await _run_jump(o, d, secs, fps)
 			_say(kind, "fps=%d ok=%s speed=%.2f sprinting=%s peak=%.2f air=%.2f dist=%.2f landed=%s blocked=%s y_ok=%s" % [
 				fps, r.ok, r.spd, r.sprint, r.peak, r.air, r.dist, r.landed, r.blocked, r.y_ok])
+	# 1b. The double jump: a second jump at the top of the first rises the same height again (peak about twice the
+	# first); a third does not start.
+	for fps in [60, 20]:
+		for kind in ["stand", "run", "sprint"]:
+			var secs2: float = {"stand": 0.0, "run": 0.7, "sprint": 2.6}[kind]
+			var rd: Dictionary = await _run_jump(o, d, secs2, fps, -1.0, Vector3.INF, true)
+			_say("double", "kind=%s fps=%d ok=%s first=%.2f ok2=%s ok3=%s peak=%.2f landed=%s blocked=%s y_ok=%s" % [
+				kind, fps, rd.ok, rd.first_peak, rd.ok2, rd.ok3, rd.peak, rd.landed, rd.blocked, rd.y_ok])
 	# 2. Over a real tree after a full run-up; and the same run without a jump stops at it.
 	var tree: Dictionary = await _find_tree()
 	if tree.is_empty():
@@ -201,7 +218,7 @@ func run() -> void:
 		print("JUMP fail a duel started over the foe")
 		ow.get_tree().quit()
 		return
-	# 5. No jump during a dash or in the air; no dash in the air; the figure takes its air pose.
+	# 5. No jump during a dash, one double jump in the air and no third; no dash in the air; the figure takes its air pose.
 	bots._ar_put(o, atan2(-d.x, -d.z))
 	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
 	var dash_ok: bool = m.try_dash()
@@ -211,7 +228,8 @@ func run() -> void:
 	m.try_jump()
 	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
 	_say("anim", "action_in_air=%s" % (String(ow.hero.get("_action")) if "_action" in ow.hero else "none"))
-	_say("rules", "dash=%s jump_in_dash=%s jump_in_air=%s dash_in_air=%s prompt_in_air=%s" % [dash_ok, jump_in_dash, m.try_jump(), m.try_dash(), ow.prompt()])
+	var double_in_air: bool = m.try_jump()
+	_say("rules", "dash=%s jump_in_dash=%s double_in_air=%s jump_in_air=%s dash_in_air=%s prompt_in_air=%s" % [dash_ok, jump_in_dash, double_in_air, m.try_jump(), m.try_dash(), ow.prompt()])
 	bots._ar_put(o, atan2(-d.x, -d.z))
 	print("JUMP done")
 	ow.get_tree().quit()

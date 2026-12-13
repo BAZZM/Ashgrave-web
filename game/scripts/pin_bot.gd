@@ -628,6 +628,8 @@ class HudMover extends RefCounted:
 		return true
 	func jump_ready() -> bool:
 		return true
+	func air_jump_ready() -> bool:
+		return false
 	func airborne() -> bool:
 		return false
 
