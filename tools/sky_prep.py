@@ -77,7 +77,7 @@ def big(img, box, size, flip=False, soften=2.2):
 CLOUD_CUTS = [0.56, 0.74, 0.86, 0.955]     # the tower painting's sky: open sky, then four cloud tones
 
 
-def cloud_sky(tower, box, tones, flip=False, soften=1.1):
+def cloud_sky(tower, box, tones, flip=False, soften=1.1, crows=True):
     """A band of the tower painting's cloud redrawn in five tones (open sky first, then the cloud from
     shade to light); its crows stay, in ink."""
     crop = tower.crop(box)
@@ -93,7 +93,8 @@ def cloud_sky(tower, box, tones, flip=False, soften=1.1):
         birds = birds.transpose(Image.FLIP_LEFT_RIGHT)
     im = im.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(soften * S))
     out = flat_tones(lum(im), CLOUD_CUTS, tones)
-    out[np.asarray(birds) > 127] = INK
+    if crows:
+        out[np.asarray(birds) > 127] = INK
     return out
 
 
@@ -292,57 +293,59 @@ def flame_keep(arr, src_big, box):
 # ------------------------------------------------------------------------------------- regions
 
 def village(src):
-    """Ballusbag: the village painting's own skyline, the tower burning on its hill, ink roofs below."""
+    """Ballusbag: open cloud over the far hill, the village's roofs in two depths, chimneys and a church.
+    No tower: the game draws the real one in 3D, and a painted one would show four times round the horizon."""
     rng = random.Random(4401)
-    p = Image.open(os.path.join(src, "place_hearthvale.png")).convert("RGB")
-    # The flame is at the painting's top edge, where the shader fades the strip out: give it open sky
-    # above so that it sits below the fade: the painting's own top rows turned over, with plain sky
-    # from beside it where that would show the tower's head a second time.
-    room = 110
-    canvas = Image.new("RGB", (1388, 520), (56, 56, 56))
-    canvas.paste(p.crop((34, 0, 1422, 520 - room)), (0, room))
-    more = p.crop((34, 0, 1422, room)).transpose(Image.FLIP_TOP_BOTTOM)
-    canvas.paste(more, (0, 0))
-    canvas.paste(more.crop((400, 0, 640, room)).transpose(Image.FLIP_LEFT_RIGHT), (640, 0))
-    p = canvas
-    box = (0, 0, 1388, 520)
-    im = big(p, box, (W, H), soften=1.2)
-    l = lum(im)
-    tones = [INK, grey(44), grey(96), grey(138, 0.5), grey(184, 1), grey(230, 1)]
-    arr = flat_tones(l, [0.085, 0.165, 0.27, 0.42, 0.66], tones)
-    flame_keep(arr, p.crop(box).resize((W * S, H * S), Image.BICUBIC), (450, 70, 680, 180))
-    # the near roofs, drawn: gables, chimneys, a fence, over the painting's yard
-    L = Layer()
-    at = ground(L, rng, 356, rough=3, step=40)
-    x = -30.0
-    while x < W + 20:
-        wd = rng.uniform(70, 130)
-        ht = rng.uniform(34, 62)
-        eave = rng.uniform(14, 22)
-        if rng.random() < 0.78:
-            b = 372
-            L.poly([(x, b), (x, b - eave), (x + wd * rng.uniform(0.38, 0.62), b - ht), (x + wd, b - eave), (x + wd, b)])
-            cx = x + wd * rng.uniform(0.18, 0.8)
-            L.rect(cx, b - ht - rng.uniform(4, 12), cx + rng.uniform(7, 11), b - eave)
-        else:                                    # a gap with fence posts
-            for k in range(int(wd // 14)):
-                fx = x + k * 14 + rng.uniform(-2, 2)
-                L.poly([(fx, 372), (fx, 372 - rng.uniform(20, 30)), (fx + 2.5, 372 - rng.uniform(26, 34)), (fx + 5, 372 - rng.uniform(20, 30)), (fx + 5, 372)])
-            L.line((x, 352), (x + wd, 350), 2.2)
-        x += wd * rng.uniform(0.85, 1.1)
-    L.onto(arr, INK)
+    tower = Image.open(os.path.join(src, "place_tower.png")).convert("RGB")
+    tones = [grey(92), grey(118, 0.4), grey(150, 0.7), grey(186, 1), grey(214, 1)]
+    arr = cloud_sky(tower, (0, 0, 620, 250), tones, flip=True, crows=False)
+    hill = Layer()                                            # the far hill and its treeline
+    at_h = ground(hill, rng, 300, rough=9, step=60)
+    for _ in range(90):
+        tx = rng.uniform(-5, W + 5)
+        th = rng.uniform(8, 18)
+        hill.poly([(tx - th * 0.35, at_h(tx) + 2), (tx, at_h(tx) - th), (tx + th * 0.35, at_h(tx) + 2)])
+    hill.onto(arr, grey(66))
+
+    def roofs(L, base, hlo, hhi, wlo, whi, chim, seed):
+        r = random.Random(seed)
+        x = -30.0
+        while x < W + 20:
+            wd = r.uniform(wlo, whi)
+            ht = r.uniform(hlo, hhi)
+            eave = ht * r.uniform(0.3, 0.45)
+            b = base + r.uniform(-4, 4)
+            L.poly([(x, H + 2), (x, b - eave), (x + wd * r.uniform(0.4, 0.6), b - ht), (x + wd, b - eave), (x + wd, H + 2)])
+            if r.random() < chim:
+                cx = x + wd * r.uniform(0.2, 0.75)
+                L.rect(cx, b - ht * r.uniform(0.75, 1.05), cx + r.uniform(5, 9), b - eave)
+            x += wd * r.uniform(0.7, 0.95)
+
+    far = Layer()
+    roofs(far, 330, 30, 48, 50, 90, 0.5, 71)
+    # the church: a squat nave and a spired bell tower on the far row
+    cx = 640.0
+    far.rect(cx - 50, 292, cx + 20, H + 2)
+    far.poly([(cx - 56, 294), (cx - 15, 262), (cx + 26, 294)])
+    far.rect(cx + 20, 250, cx + 44, H + 2)
+    far.poly([(cx + 16, 252), (cx + 32, 196), (cx + 48, 252)])
+    far.onto(arr, grey(44))
+    near = Layer()
+    ground(near, rng, 368, rough=2, step=40)
+    roofs(near, 362, 40, 66, 70, 130, 0.75, 72)
+    near.onto(arr, INK)
     return finish(arr)
 
 
 def meadow(src):
-    """The Pale Acres: the meadow painting's far horizon, tower and smoke, and its field, under open cloud."""
+    """The Pale Acres: the meadow painting's far horizon and its field, under open cloud. No tower (the
+    game draws the real one; a painted one would show four times round the horizon)."""
     rng = random.Random(4402)
     p = Image.open(os.path.join(src, "place_meadows.png")).convert("RGB")
     tower = Image.open(os.path.join(src, "place_tower.png")).convert("RGB")
     tones = [grey(150), grey(176, 0.4), grey(200, 0.7), grey(222, 1), grey(242, 1)]
     arr = cloud_sky(tower, (0, 150, 700, 412), tones, flip=True)
-    # The painting's sky is night; its skyline is what is wanted.  Take the tower and its smoke off
-    # that sky as ink (they are the only black there), and the land below row 150 whole.
+    # The painting's sky is night; only its far skyline and the land below row 150 are taken.
     x0, x1 = 430, 1456
     sc = W / float(x1 - x0)
     split = 150
@@ -352,28 +355,11 @@ def meadow(src):
     part = p.crop((x0, 0, x1, split)).resize((W * S, int(round(split * sc)) * S), Image.BICUBIC)
     up.paste(part, (0, sky_h * S - part.size[1]))
     lu = lum(up.filter(ImageFilter.GaussianBlur(0.5 * S)))
-    zone = np.zeros(lu.shape, dtype=bool)
-    zone[:, 270 * S:338 * S] = True                            # the tower; its smoke is drawn below
     far = np.zeros(lu.shape, dtype=bool)
     far[-15 * S:] = True                                       # the low clutter on the horizon itself
+    far[:, 262 * S:350 * S] = False                            # but not the painted tower's foot
     sky = arr[:sky_h * S]
-    sky[(zone & (lu < 0.032)) | (far & (lu < 0.050))] = INK
-    smoke = Layer()
-    sx, sy, r = 322.0, sky_h - 78.0, 7.0
-    for i in range(15):
-        for _ in range(3):
-            ox, oy = rng.uniform(-r, r) * 0.7, rng.uniform(-r, r) * 0.5
-            rr = r * rng.uniform(0.55, 1.0)
-            smoke.oval(sx + ox - rr, sy + oy - rr, sx + ox + rr, sy + oy + rr)
-        sx += r * rng.uniform(1.0, 1.5)
-        sy -= r * rng.uniform(0.25, 0.6)
-        r *= 1.11
-    for _ in range(9):                                         # torn-off puffs
-        ox, oy = sx + rng.uniform(-10, 90), sy + rng.uniform(-34, 26)
-        rr = rng.uniform(4, 13)
-        smoke.oval(ox - rr * 1.5, oy - rr * 0.8, ox + rr * 1.5, oy + rr * 0.8)
-    smoke.onto(arr, INK)
-    flame_keep(sky, up, (270, sky_h - 150, 345, sky_h - 60))
+    sky[far & (lu < 0.050)] = INK
     land = big(p, (x0, split, x1, 262), (W, land_h), soften=0.8)
     arr[sky_h * S:] = flat_tones(lum(land), [0.012, 0.050, 0.100], [INK, grey(52), grey(96), grey(134, 0.4)])
     # the field's near edge: ink, with standing stalks and stooks

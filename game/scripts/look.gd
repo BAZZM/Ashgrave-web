@@ -514,7 +514,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 ## calmed, so the painting no longer hides the level (why only the Ashlands kept one on 11 Dec). Made by tools/sky_prep.py.
 const SKY_ART := {
 	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
-	"village": {"file": "sky_village", "top": Color("#696968"), "h": 0.5},
+	"village": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
 	"meadow": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
 	"forest": {"file": "sky_forest", "top": Color("#484746"), "h": 0.5},
 	"marsh": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},

@@ -261,10 +261,11 @@ Ported from PR 15 on 10 Dec 2026. The land's only (`Look.env`); the tower and th
 **Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip of painting is wrapped round the horizon in every
 region (13 Dec 2026, owner): `art/sky_<region>.webp` (1024 wide, 15 to 42 KB each), at the site root outside the pack,
 each fetched the first time its region is the current one. The Ashlands' is cut from its Midjourney place painting;
-the other six are made by `tools/sky_prep.py` (Midjourney cloud and the village's own painting, posterised, with
+the other six are made by `tools/sky_prep.py` (Midjourney cloud and the meadow painting's horizon, posterised, with
 drawn ink skylines: roofs, gibbets, reeds, cranes, broken arcades). Four copies go round, each the mirror of the next
 so they meet without a seam; the mirror lines lie on the diagonals (north-east and so on), not along the road. Above
-the strip the sky is one flat colour (the row's `top`, about the strip's top rows).
+the strip the sky is one flat colour (the row's `top`, about the strip's top rows). No strip paints the tower: the game draws the real one, and a painted one would show four
+times round the horizon.
 
 **BOOOKINESS grades the painting** (`Look._sky_grade`). The five calmable regions' strips are neutral ink and bone; at
 run time their tones are mapped onto a ramp from red-black to blood red while the region is WELL BOOKY, easing to
