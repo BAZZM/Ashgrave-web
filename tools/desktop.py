@@ -334,7 +334,9 @@ def set_exe_icon(exe: bytes, ico: bytes) -> bytes:
 def exe_bytes(platform: str) -> bytes:
     """The program for a platform: the template, the Windows one with the game's icon unless --no-icon."""
     data = template(platform).read_bytes()
-    if platform == "windows" and "--no-icon" not in sys.argv:
+    # Off by default since 13 Dec: the patched exe would not start on the owner's Windows laptop ("This app can't run on
+    # your PC") though it reads back cleanly here. `--icon` patches it, for testing; the window icon is set at run time.
+    if platform == "windows" and "--icon" in sys.argv:
         data = set_exe_icon(data, (ASSETS / "icon.ico").read_bytes())
     return data
 
