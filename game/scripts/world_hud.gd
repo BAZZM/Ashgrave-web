@@ -283,6 +283,16 @@ func war_button() -> Rect2:
 	return Rect2(48, size.y - 100, 170, 60)
 
 
+## The desktop build's Desk autoload (desk.gd: the settings screen), or null: the web build has none.
+func desk() -> Node:
+	return null if OS.has_feature("web") else get_node_or_null("/root/Desk")
+
+
+## The title's Settings button, beside War (the desktop build only).
+func settings_button() -> Rect2:
+	return Rect2(238, size.y - 100, 190, 60)
+
+
 func _close() -> void:
 	if screen != "" and screen != "talk":
 		Sfx.ui("ui_close")
@@ -293,6 +303,9 @@ func _press(index: int, pos: Vector2) -> void:
 	if not world.started:
 		if world.has_method("war_pick") and _tap(war_button()).has_point(pos):
 			world.war_pick()
+			return
+		if desk() != null and _tap(settings_button()).has_point(pos):
+			desk().call("open_settings")
 			return
 		world.begin()
 		return

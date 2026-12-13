@@ -111,6 +111,9 @@ func _draw_war_button() -> void:
 	if h.world.has_method("war_pick"):
 		h._box(h.war_button())
 		h._text("WAR", h.war_button().get_center() + Vector2(0, 9), 26, Color.WHITE)
+	if h.desk() != null:
+		h._box(h.settings_button())
+		h._text("SETTINGS", h.settings_button().get_center() + Vector2(0, 9), 26, Color.WHITE)
 
 
 func draw(s: Vector2) -> void:

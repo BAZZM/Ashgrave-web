@@ -29,6 +29,9 @@ const DESK_FULL := {
 	"msaa": Viewport.MSAA_4X, "atlas": 4096, "shadow_soft": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, "shadow_far": 56.0, "load_r": 3,
 }
 static var _high := -1
+## The desktop settings screen's own choices (desk.gd): "msaa" and "load_r", which win over the row and over DESK_FULL.
+## Always empty on the web.
+static var desk_set := {}
 static var _atlas := -1
 static var _soft := -1
 ## The desktop add-on (desk.pck, tools/build.py): the grain textures, which only a look that is not the ink-and-cel one
@@ -69,11 +72,19 @@ static func high(level: String) -> bool:
 	return _high == 1 and level == DEFAULT
 
 
+## The desktop settings screen's High or Full (desk.gd). `--high=0` still wins; nothing on the web.
+static func set_high(on: bool) -> void:
+	if not OS.has_feature("web") and not "--high=0" in OS.get_cmdline_user_args():
+		_high = 1 if on else 0
+
+
 static func allows(level: String, feature: String) -> bool:
 	return bool(value(level, feature, level == DEFAULT))
 
 
 static func value(level: String, key: String, fallback: Variant) -> Variant:
+	if desk_set.has(key):
+		return desk_set[key]
 	if high(level) and DESK_FULL.has(key):
 		return DESK_FULL[key]
 	var row: Dictionary = LEVELS.get(level, LEVELS["safe"])
