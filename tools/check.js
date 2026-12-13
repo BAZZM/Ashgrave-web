@@ -863,11 +863,8 @@ scenario('jump', 'world jump: height grows with the run-up, a sprint clears the 
   const an = (a.anim || [])[0] || {};
   row('the hero figure takes the air pose on a jump', 'jump', an.action_in_air, an.action_in_air === 'jump');
   const ru = (a.rules || [])[0] || {};
-  row('no jump in a dash, one double jump in the air (no third), no dash or prompt in the air', 'dash=true, double=true, others false/empty', `dash=${ru.dash} jump_in_dash=${ru.jump_in_dash} double=${ru.double} jump_in_air=${ru.jump_in_air} dash_in_air=${ru.dash_in_air} prompt="${ru.prompt_in_air}"`,
-    ru.dash === 'true' && ru.jump_in_dash === 'false' && ru.double === 'true' && ru.jump_in_air === 'false' && ru.dash_in_air === 'false' && ru.prompt_in_air === '');
-  const dj = (a.double || [])[0] || {};
-  row('double jump at the top of a standing jump rises as high again (u)', `${dj.first} +/- 10%, lands`, `rise=${dj.rise} landed=${dj.landed}`,
-    dj.ok === 'true' && dj.landed === 'true' && Math.abs(n(dj.rise) - n(dj.first)) <= 0.1 * n(dj.first));
+  row('no jump in a dash or in the air, no dash or prompt in the air', 'dash=true, others false/empty', `dash=${ru.dash} jump_in_dash=${ru.jump_in_dash} jump_in_air=${ru.jump_in_air} dash_in_air=${ru.dash_in_air} prompt="${ru.prompt_in_air}"`,
+    ru.dash === 'true' && ru.jump_in_dash === 'false' && ru.jump_in_air === 'false' && ru.dash_in_air === 'false' && ru.prompt_in_air === '');
   let ok = true;
   for (const [label, spec, got, good] of rows) {
     if (!good) ok = false;

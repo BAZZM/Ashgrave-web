@@ -211,34 +211,7 @@ func run() -> void:
 	m.try_jump()
 	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
 	_say("anim", "action_in_air=%s" % (String(ow.hero.get("_action")) if "_action" in ow.hero else "none"))
-	var double_ok: bool = m.try_jump()
-	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
-	_say("rules", "dash=%s jump_in_dash=%s double=%s jump_in_air=%s dash_in_air=%s prompt_in_air=%s" % [dash_ok, jump_in_dash, double_ok, m.try_jump(), m.try_dash(), ow.prompt()])
-	# 6. The double jump rises as high again as the take-off jump: a standing jump, a second at its top.
-	for i in 240:
-		if not m.airborne():
-			break
-		bots._ar_step(1.0 / 60.0, Vector2.ZERO)
-	bots._ar_put(o, atan2(-d.x, -d.z))
-	bots._ar_step(1.0 / 60.0, Vector2.ZERO)
-	m.try_jump()
-	var first := 0.0
-	var top0 := 0.0
-	var top1 := 0.0
-	var pressed := false
-	for i in 400:
-		if not m.airborne():
-			break
-		var l: float = m.lift()
-		if not pressed:
-			first = maxf(first, l)
-			if l < first - 0.001:
-				top0 = l
-				pressed = m.try_jump()
-		else:
-			top1 = maxf(top1, l)
-		bots._ar_step(1.0 / 60.0, Vector2.ZERO)
-	_say("double", "ok=%s first=%.2f rise=%.2f landed=%s" % [pressed, first, top1 - top0, not m.airborne()])
+	_say("rules", "dash=%s jump_in_dash=%s jump_in_air=%s dash_in_air=%s prompt_in_air=%s" % [dash_ok, jump_in_dash, m.try_jump(), m.try_dash(), ow.prompt()])
 	bots._ar_put(o, atan2(-d.x, -d.z))
 	print("JUMP done")
 	ow.get_tree().quit()

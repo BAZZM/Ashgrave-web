@@ -165,11 +165,6 @@ var land_nudges := 0
 ## HEAVY_FALL units lands heavy (a sprint jump does, a run jump does not).
 var _fall_top := 0.0
 const HEAVY_FALL := 5.0
-## Double jump (13 Dec 2026, owner): AIR_JUMPS more jumps in the air before landing, each rising as high again as the
-## take-off jump did (_jump_h), from wherever the hero is when it starts.
-const AIR_JUMPS := 1
-var _air_jumps := 0
-var _jump_h := 0.0
 
 
 func _init(owner_world: Overworld) -> void:
@@ -215,9 +210,7 @@ func aloft() -> bool:
 
 
 func jump_ready() -> bool:
-	if _air:
-		return _air_jumps < AIR_JUMPS and _can_move()
-	return _dash_t < 0.0 and _can_move() and ow._gather.is_empty()
+	return not _air and _dash_t < 0.0 and _can_move() and ow._gather.is_empty()
 
 
 ## The take-off height for a speed (units per second).
@@ -231,18 +224,7 @@ func jump_height(spd: float) -> float:
 func try_jump() -> bool:
 	if not jump_ready():
 		return false
-	if _air:
-		# The double jump: as high again as the take-off jump, from here.
-		_air_jumps += 1
-		_vy = sqrt(2.0 * JUMP_GRAVITY * _jump_h)
-		jump_count += 1
-		ow.hero.play(&"jump")
-		if ow.sfx != null:
-			ow.sfx.act("jump")
-		return true
 	var h := jump_height(_spd / maxf(_agi, 0.01))
-	_jump_h = h
-	_air_jumps = 0
 	_air = true
 	_air_y = maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
@@ -667,7 +649,6 @@ func _land_clear() -> void:
 
 func _land() -> void:
 	_air = false
-	_air_jumps = 0
 	_vy = 0.0
 	ow.hero_pos.y = _air_y
 	if chunks_ready(ow.hero_pos) and ow.terrain._blocked(ow.hero_pos):
