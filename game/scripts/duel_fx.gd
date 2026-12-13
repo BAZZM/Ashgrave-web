@@ -4,6 +4,7 @@ const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--l
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
 const Fx := preload("res://scripts/fx.gd")  # the cel look's effects; the other looks keep the sparks alone
 
 ## The ink-and-cel look: cuts, blood, parries, spells and deaths draw Fx's effects too.
@@ -71,7 +72,7 @@ func _push_in() -> void:
 func _cam_release(t := -1.0) -> void:
 	if t < 0.0:
 		t = float(Tune.B1.ease_back)
-	_cam_to(Duel.CAM_POS, Duel.CAM_LOOK, t)
+	_cam_to(d.cam_home(), d.cam_look(), t)
 	_cam_tw.chain().tween_callback(func(): _clamp_ground = false)
 
 
@@ -287,7 +288,7 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		d.hud.posture_pulse()
 		d.show_panel(mid)
 		if d.pvp.is_empty():
-			_hitstop(float(Tune.READ.panel_freeze))
+			_hitstop(Tick.q(float(Tune.READ.panel_freeze)))
 	else:
 		d.cam.fov = float(Tune.B1.parry_fov)
 		d.sfx.play("clang")

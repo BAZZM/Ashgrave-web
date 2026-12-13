@@ -48,3 +48,41 @@ needs no code: add its pieces and its `outfits` entry.
 - Long skirts and gowns cross a raised thigh in the sprint (the seer most).
 - Another player in exactly the hero's gear shows the hero's build (the rig is not told whose figure it draws).
 - Jamsheed and the town cast have no outfits yet.
+
+## Stat looks without a slider (11 Dec)
+
+The player's own hero (`hero_cfg()` marks it `me`, RigVisual keeps `_me`) also takes two colour changes from its
+levels: slaying turns the `cloth_bone` trim blood red, vitality warms every skin surface (`mj_figure.gd` `_look_tint`).
+`?outfit=NAME` dresses the hero only; foes always wear the outfit named for their rig kind.
+
+## Default since 11 Dec (owner's decision, docs/DECISIONS.md)
+
+(Superseded for phones the same day: see "Phones" below.) With no `figures` flag the game shows the modular figures at Full quality and the KayKit figures at Safe (the phone
+tier: the modular ones break its memory budget). `?figures=kaykit` keeps the KayKit figures anywhere, `?figures=mod`
+forces the modular ones. `index.html` starts downloading the manifest, body, clips and the hero's default pieces with
+the engine (Full tier only), so the game finds them in the browser cache. `mj_figure.gd` reads each glTF once
+(`_scene`: parsed, normals smoothed, kept as a PackedScene and instantiated per figure) and runs its work through a
+queue (`_later`, `_pump`, 5 ms a frame, the player's hero first). The first load still costs one long frame (shaders),
+which is why `duel-slam`, a duel that starts at boot, and `pin-scenes`, which must not depend on what has streamed in,
+run with `--figures=kaykit`.
+
+## Phones (11 Dec, owner's decision)
+
+The modular figures are the default on the phone tier too (Safe), worn light: no spring bones, no ink hull except on the
+hero, the build baked into the joined mesh (no shapes), a dressed outfit kept ready-made and shared by every figure in
+it (`_made`, the last 3), a piece read only for the figure that wears it and its bytes let go once nobody waits
+(`_sweep`), and the body's mesh kept out of the scene until dressing (a mesh with shapes in the scene costs each
+instance its own copy of the vertices). On both tiers: flat colours share one material each, `models/mod_manifest.json`
+is a slim copy (the full one stays with the sources), the clips keep only rotations and the hips' movement. The phone
+limits were raised for it (docs/DECISIONS.md); the modular figure is still built on top of the KayKit one, which is
+where the rest of the cost is.
+
+## Review pass, 12 Dec
+
+- **Duel fighters dress first.** `_later` puts a figure that stands under a duel scene in the first queue with the
+  player's hero, and that queue may take `JOB_MS_FIRST` (12 ms) of a frame. Before, a foe met near a town waited
+  behind every townsperson and the duel opened on the pack figure for many seconds.
+- **A drawn form shadow.** `MJCEL` darkens the side of a figure that faces away from one fixed key (up and left of
+  the view) to 0.66, so pale cloth has a lit and a shaded side wherever the scene's light stands.
+- Still open: the first seconds of a duel started cold show the pack figure; a 415 ms frame was seen on a first
+  hurt; foes' hoods are an empty black (no face piece under them).

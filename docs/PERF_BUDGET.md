@@ -390,6 +390,12 @@ ceilings (heap 96 MB; video at most 25 MB at any stop).
 `PlaceholderVisual` or `Duel` (`FighterVisual.is_placeholder`, `Run.new_duel`), and `jamsheed_fx.gd` loads `fx.gd` at
 the first slam. `build.py --check` now compares the whole page and reads a missing pack as stale.
 
+**Open items closed (11 Dec 2026).** The page and the game pick the tier by one test: `index.html` computes `PHONE`
+(touch-first with touch points, or 4 GB of memory or less) and exposes it as `__ag.phone`; `run.gd` `_handheld()` reads
+it. `check.js` pins `navigator.deviceMemory` to 8 in every client, so a scenario that names no quality plays the
+desktop tier on any runner. The `addon` scenario (about 40 s) proves the add-on is fetched and its textures held on
+Full in look a, and neither on Safe; it fails when the add-on file is missing.
+
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 
 `node tools/check.js budget` (about 3 minutes; part of the full run) fails when the download or the memory at fixed

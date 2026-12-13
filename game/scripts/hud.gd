@@ -4,6 +4,7 @@ extends Control
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 const LookUi := preload("res://scripts/look_ui.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
+const Tick := preload("res://scripts/combat_tick.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; nothing drawn when a file is missing
 
 const SWIPE_MIN := 60.0
@@ -254,7 +255,7 @@ func _tick_gestures() -> void:
 	var now := Time.get_ticks_msec()
 	for index in _gest:
 		var g: Dictionary = _gest[index]
-		if g.mode == "" and not g.moved and duel.lock < 0.0 and now - int(g.ms) >= int(float(Tune.READ.hold_time) * 1000.0):
+		if g.mode == "" and not g.moved and duel.lock < 0.0 and now - int(g.ms) >= int(Tick.q(float(Tune.READ.hold_time)) * 1000.0):
 			g.mode = "block"
 			if _block_touch == -1 and not duel.paused:
 				_block_touch = index

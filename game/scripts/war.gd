@@ -1,0 +1,357 @@
+extends RefCounted
+
+## War mode on the land (overworld.gd holds it as `war`): runs the rules (war_sim.gd) on their tick, shows its players
+## and nodes with the land's own figures and props, turns the stick and the action button into commands, and keeps
+## the War test save, which is apart from the story's. Loaded only when War is picked or by `--autoplay=war`.
+##
+## Game arguments: `--autoplay=war` (three bots, no save, report after `--war-ticks=N`, 600 by default),
+## `--war-bots=N` (bot players beside the hero), `--war-seed=N`.
+
+const Sim := preload("res://scripts/war_sim.gd")
+const World := preload("res://scripts/war_world.gd")
+const Kit := preload("res://scripts/overworld_kit.gd")
+
+const SAVE_KEY := "ashgrave_war"
+const SAVE_PATH := "user://war.json"
+const SAVE_VERSION := 1
+const ME := "me"
+## Figures and node props are built inside SHOW metres of the hero and freed beyond HIDE.
+const SHOW := 95.0
+const HIDE := 110.0
+
+var ow: Overworld
+var sim: RefCounted
+var auto := false
+
+var _bots: Array = []
+var _acc := 0.0
+var _prev := {}
+var _sent := Vector2i.ZERO
+var _prompt := ""
+var _ticks_goal := 600
+var _banked := 0
+var _reported := false
+var _bank_ent := {}
+
+
+func _init(owner_world: Overworld) -> void:
+	ow = owner_world
+
+
+## Make or load the war and return where the hero stands.
+func start() -> Vector3:
+	var world_seed := 0
+	var bots := -1
+	for a in OS.get_cmdline_user_args():
+		if a == "--autoplay=war":
+			auto = true
+		elif a.begins_with("--war-seed="):
+			world_seed = int(a.trim_prefix("--war-seed="))
+		elif a.begins_with("--war-bots="):
+			bots = int(a.trim_prefix("--war-bots="))
+		elif a.begins_with("--war-ticks="):
+			_ticks_goal = int(a.trim_prefix("--war-ticks="))
+	if bots < 0:
+		bots = 3 if auto else 0
+	sim = Sim.new()
+	sim.blocked = func(x: int, z: int) -> bool: return World.blocked(x, z)
+	var saved := {} if auto else _read()
+	if not (saved.get("sim") is Dictionary and sim.from_dict(saved.sim)):
+		if world_seed == 0:
+			world_seed = 1 if auto else (randi() & 0x7fffffff) | 1
+		sim.setup(World.make(world_seed))
+	var at := Vector2i(sim.bank.x + 300, sim.bank.z + 400)
+	if sim.players.has(ME):
+		at = Vector2i(sim.players[ME].x, sim.players[ME].z)
+	else:
+		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y})
+	var ids: Array = sim.players.keys()
+	for id: String in ids:
+		if id != ME and int(id.trim_prefix("bot")) >= bots:
+			sim.apply({"c": "leave", "p": id})
+	if bots > 0:
+		var brain: GDScript = load("res://scripts/war_bot.gd")
+		var claims := {}
+		for i in bots:
+			var id := "bot%d" % i
+			if not sim.players.has(id):
+				sim.apply({"c": "join", "p": id, "name": "Bot %d" % (i + 1), "x": sim.bank.x + (i - 1) * 200, "z": sim.bank.z - 200})
+			_bots.append(brain.new(sim, id, claims))
+	if auto:
+		Engine.time_scale = 4.0
+		print("WAR start seed=%d bots=%d nodes=%d" % [sim.world_seed, bots, sim.nodes.size()])
+	else:
+		Run.captions.append("War, an early test: gather from the marked nodes and bank in Ballusbag's market. Your story save is not touched.")
+	var bank_pos := _spot(Vector2i(sim.bank.x, sim.bank.z))
+	var chest := Node3D.new()
+	chest.position = bank_pos
+	ow.add_child(chest)
+	var box := BoxMesh.new()
+	box.size = Vector3(1.6, 0.9, 1.0)
+	Kit._part(chest, box, Vector3(0, 0.45, 0), Kit.mat("war_bank", Color(0.42, 0.28, 0.14)))
+	_bank_ent = {"id": "war_bank", "type": "node", "pos": bank_pos, "label": "Bank", "height": 1.9, "node": chest}
+	ow._remote["war_bank"] = _bank_ent
+	return _spot(at)
+
+
+## Once a frame from the land: run the ticks that are due, then draw between the last two.
+func frame(delta: float) -> void:
+	_acc += delta
+	var n := 0
+	while _acc >= Sim.TICK and n < 20:
+		_acc -= Sim.TICK
+		n += 1
+		_tick()
+	if n == 20:
+		_acc = 0.0
+	_show(delta)
+	var b := Land.biome(ow.hero_pos.x, ow.hero_pos.z)
+	if b != ow._biome:
+		ow._biome = b
+		ow.theme.name = ow.place_name()
+		ow.hud.announce(ow.theme.name)
+		Music.set_region(b)
+
+
+func _tick() -> void:
+	for id in sim.players:
+		_prev[id] = Vector2i(sim.players[id].x, sim.players[id].z)
+	if not auto:
+		_hero_input()
+	for bot in _bots:
+		bot.think()
+	for e: Dictionary in sim.step():
+		_event(e)
+	_prompt = _find_prompt()
+	if sim.tick % 10 == 0:
+		_sync_props()
+	if auto:
+		if sim.tick >= _ticks_goal and not _reported:
+			_reported = true
+			var banks := {}
+			for bot in _bots:
+				banks[bot.id] = sim.bank_count(bot.id)
+			print("WAR done ticks=%d seed=%d banked=%d banks=%s hash=%s" % [sim.tick, sim.world_seed, _banked, JSON.stringify(banks), sim.digest])
+	elif sim.tick % 50 == 0:
+		_save()
+
+
+func _hero_input() -> void:
+	var want := Vector2i.ZERO
+	var stick := WorldHud.move_keys(ow.stick) if ow.hud.screen == "" else Vector2.ZERO
+	if stick.length() > 0.12:
+		stick = stick.limit_length(1.0)
+		var f := Vector2(-sin(ow.cam_yaw), -cos(ow.cam_yaw))
+		var r := Vector2(cos(ow.cam_yaw), -sin(ow.cam_yaw))
+		var dir := r * stick.x - f * stick.y
+		want = Vector2i(roundi(dir.x * 20.0) * 50, roundi(dir.y * 20.0) * 50)
+	if want != _sent:
+		_sent = want
+		_send({"c": "move", "dx": want.x, "dz": want.y} if want != Vector2i.ZERO else {"c": "stop"})
+
+
+func _send(cmd: Dictionary) -> void:
+	cmd["p"] = ME
+	cmd["t"] = sim.tick
+	sim.apply(cmd)
+
+
+func _event(e: Dictionary) -> void:
+	match e.e:
+		"gathered":
+			if e.p == ME:
+				Run.xp_log.append("+%d %s" % [e.count, sim.nodes[e.n].label])
+		"banked":
+			var count := 0
+			for m in e.items:
+				count += int(e.items[m])
+			_banked += count
+			if e.p == ME:
+				Run.xp_log.append("Banked %d" % count)
+				_save()
+		"node_out", "node_back":
+			_node_look(e.n)
+
+
+func _find_prompt() -> String:
+	if not sim.players.has(ME) or sim.players[ME].node != "":
+		return ""
+	if sim.at_bank(ME) and sim.bag_count(ME) > 0:
+		return "BANK"
+	if sim.node_in_reach(ME) != "":
+		return "BAG FULL" if sim.bag_count(ME) >= Sim.BAG_MAX else "GATHER"
+	return ""
+
+
+func prompt() -> String:
+	return _prompt
+
+
+func interact() -> void:
+	if _prompt == "BANK":
+		_send({"c": "bank"})
+	elif _prompt == "GATHER":
+		_send({"c": "gather", "n": sim.node_in_reach(ME)})
+
+
+func hud_line() -> String:
+	return "War     Bag %d of %d     Bank %d" % [sim.bag_count(ME), Sim.BAG_MAX, sim.bank_count(ME)]
+
+
+func _leave_rect() -> Rect2:
+	return Rect2(56, 94, 150, 42)
+
+
+func draw_hud(h: WorldHud) -> void:
+	h._box(_leave_rect())
+	h._text("LEAVE WAR", _leave_rect().get_center() + Vector2(0, 7), 18, Color.WHITE)
+
+
+func press(h: WorldHud, pos: Vector2) -> bool:
+	if not h._tap(_leave_rect()).has_point(pos):
+		return false
+	leave()
+	return true
+
+
+## Back to the title and the story save.
+func leave() -> void:
+	if not auto:
+		_save()
+	Engine.time_scale = 1.0
+	Overworld.war_left = true
+	Run.no_save = false
+	Run.loaded = false
+	Run.title_seen = false
+	ow.get_tree().reload_current_scene()
+
+
+func _spot(cm: Vector2i) -> Vector3:
+	return Vector3(cm.x * 0.01, Land.walk_height(cm.x * 0.01, cm.y * 0.01), cm.y * 0.01)
+
+
+## The hero and the figures near it, eased between the last tick's places and this one's.
+func _show(delta: float) -> void:
+	var k := clampf(_acc / Sim.TICK, 0.0, 1.0)
+	for id: String in sim.players:
+		var p: Dictionary = sim.players[id]
+		var now := Vector2i(p.x, p.z)
+		var was: Vector2i = _prev.get(id, now)
+		var at := Vector2(was).lerp(Vector2(now), k)
+		var pos := _spot(Vector2i(at.round()))
+		var moving := was != now
+		var yaw := atan2(-float(now.x - was.x), -float(now.y - was.y))
+		if id == ME:
+			ow.hero_pos = pos
+			if moving:
+				ow.hero_yaw = lerp_angle(ow.hero_yaw, yaw, minf(delta * 10.0, 1.0))
+				ow.look_cool -= delta
+				if ow.look_cool <= 0.0:
+					ow.cam_yaw = lerp_angle(ow.cam_yaw, ow.hero_yaw, minf(delta * 1.1, 1.0))
+			ow.hero.position = pos
+			ow.hero.rotation.y = ow.hero_yaw
+			ow.hero.set_walk(1.0 if moving else 0.0)
+			ow.gather_progress = -1.0
+			if p.node != "":
+				ow.gather_progress = 1.0 - (float(p.left) - k) / Sim.GATHER_TICKS
+				ow.gather_label = sim.nodes[p.node].label
+		elif ow._remote.has(id):
+			var e: Dictionary = ow._remote[id]
+			e.pos = pos
+			var fig: FighterVisual = e.node
+			fig.position = pos
+			if moving:
+				fig.rotation.y = lerp_angle(fig.rotation.y, yaw, minf(delta * 10.0, 1.0))
+			fig.set_walk(1.0 if moving else 0.0)
+
+
+## Build the figures and node props that came near the hero, free the ones left behind.
+func _sync_props() -> void:
+	var changed := false
+	var here := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	for id: String in sim.players:
+		if id == ME:
+			continue
+		var d := here.distance_to(Vector2(sim.players[id].x, sim.players[id].z) * 0.01)
+		if d < SHOW and not ow._remote.has(id):
+			var fig := FighterVisual.add_player(ow)
+			var eq: Dictionary = Items.STARTING.duplicate()
+			var cfg := Items.hero_look(eq, {eq.weapon: 0})
+			cfg["eq"] = eq
+			cfg["lvl"] = 0
+			fig.configure(cfg)
+			fig.position = _spot(Vector2i(sim.players[id].x, sim.players[id].z))
+			ow._remote[id] = {"id": id, "type": "player", "pos": fig.position, "node": fig, "label": sim.players[id].name, "height": 2.4}
+			changed = true
+		elif d > HIDE and ow._remote.has(id):
+			changed = _drop(id)
+	for id: String in ow._remote.keys():
+		if id != "war_bank" and not id.begins_with("n:") and not sim.players.has(id):
+			changed = _drop(id)
+	for nid: String in sim.nodes:
+		var n: Dictionary = sim.nodes[nid]
+		var d := here.distance_to(Vector2(n.x, n.z) * 0.01)
+		var key := "n:" + nid
+		if d < SHOW and not ow._remote.has(key):
+			var pos := Vector3(n.x * 0.01, Land.height(n.x * 0.01, n.z * 0.01), n.z * 0.01)
+			var root := Node3D.new()
+			root.position = pos
+			ow.add_child(root)
+			var tree: bool = Land.NODES[n.kind].skill == "woodcutting"
+			if n.kind == "ashwood":
+				Kit._part(root, Kit.mesh("dead"), Vector3.ZERO, Kit.mat("ashbark", Color(0.2, 0.12, 0.1)), Vector3.ZERO, Vector3.ONE * 1.2)
+			else:
+				Kit._part(root, Kit.mesh("node_" + n.kind), Vector3.ZERO, Kit.baked_mat() if tree else null)
+			if tree:
+				Kit._part(root, Kit.mesh("stump"), Vector3.ZERO, Kit.mat("bark_solo", Color(0.3, 0.2, 0.12)))
+			else:
+				Kit._part(root, Kit.mesh("rock"), Vector3.ZERO, Kit.mat("stone_solo", Color(0.4, 0.38, 0.36)), Vector3.ZERO, Vector3(1.1, 1.2, 1.1))
+			ow._remote[key] = {"id": key, "type": "node", "pos": pos, "label": n.label, "height": 3.2 if tree else 2.2, "node": root}
+			_node_look(nid)
+			changed = true
+		elif d > HIDE and ow._remote.has(key):
+			changed = _drop(key)
+	if changed:
+		ow._collect_ents()
+
+
+func _drop(key: String) -> bool:
+	(ow._remote[key].node as Node).queue_free()
+	ow._remote.erase(key)
+	return true
+
+
+## A node with nothing left shows its stump or bare rock, and no name.
+func _node_look(nid: String) -> void:
+	if not ow._remote.has("n:" + nid):
+		return
+	var e: Dictionary = ow._remote["n:" + nid]
+	var full: bool = int(sim.nodes[nid].charges) > 0
+	(e.node.get_child(0) as Node3D).visible = full
+	(e.node.get_child(1) as Node3D).visible = not full
+	e.label = sim.nodes[nid].label if full else ""
+
+
+func _read() -> Dictionary:
+	var text := ""
+	if OS.has_feature("web"):
+		var v: Variant = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % SAVE_KEY, true)
+		if v is String:
+			text = v
+	elif FileAccess.file_exists(SAVE_PATH):
+		text = FileAccess.get_file_as_string(SAVE_PATH)
+	var parsed: Variant = JSON.parse_string(text) if text != "" else null
+	if parsed is Dictionary and int(parsed.get("v", 0)) == SAVE_VERSION:
+		return parsed
+	return {}
+
+
+func _save() -> void:
+	var text := JSON.stringify({"v": SAVE_VERSION, "sim": sim.to_dict()})
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [SAVE_KEY, JSON.stringify(text)], true)
+		return
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(text)
+		f.close()

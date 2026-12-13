@@ -31,6 +31,11 @@ func press(pos: Vector2) -> void:
 			var typed: Variant = JavaScriptBridge.eval("prompt('Your name in the world (up to 16 letters):', %s) || ''" % JSON.stringify(Online.my_name), true)
 			if typed is String:
 				Online.rename(typed)
+		elif DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_INPUT):
+			DisplayServer.dialog_input_text("Rename", "Your name in the world (up to 16 letters):", Online.my_name,
+				func(typed: String) -> void:
+					if typed.strip_edges() != "":
+						Online.rename(typed))
 		else:
 			Online.rename("Wanderer-%d" % (randi() % 900 + 100))
 	else:

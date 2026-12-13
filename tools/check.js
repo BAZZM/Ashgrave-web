@@ -370,6 +370,9 @@ class Client {
       if (m.type() === 'error' || /SCRIPT ERROR|Parse Error/.test(text)) this.errors.push(text.slice(0, 400));
     });
     await this.page.addInitScript(mallinfoInit, dlmallocStateAddr());
+    // The tier pick reads navigator.deviceMemory (4 GB or less: phone tier; index.html, run.gd). Pin it to 8 so a scenario
+    // that names no quality plays the desktop tier on any runner; a phone-shaped page gets the phone tier from its touch.
+    await this.page.addInitScript(() => { try { Object.defineProperty(Navigator.prototype, 'deviceMemory', { configurable: true, get: () => 8 }); } catch (e) {} });
     // A save (JSON text) put in localStorage before the game boots, for scenarios that start from a fixture.
     if (this.seed) await this.page.addInitScript((t) => { if (!localStorage.getItem('ashgrave_save_v1')) localStorage.setItem('ashgrave_save_v1', t); }, this.seed);
     const q = new URLSearchParams();
@@ -466,6 +469,8 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = finish;
+  // COMBAT_TICK=1: the same scenario under tick combat (docs/TICK_COMBAT.md).
+  if (process.env.COMBAT_TICK && !args.includes('--combat=tick')) args = [...args, '--combat=tick'];
   await c.start(ctx.base, args, [relay.url]);
   const r = await waitUntil([c], () => c.find(finish) || (fail && c.find(fail)), seconds);
   const notes = errorNotes([c]);
@@ -486,7 +491,7 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -544,9 +549,46 @@ scenario('duel-lock', 'a guardian\'s heavy blow, parried, binds the blades; the 
 }));
 
 scenario('duel-slam', 'a foe that only leaps and slams (red circle at the feet): the bot dodges every slam and wins', (ctx) => solo(ctx, {
-  args: ['--autoplay=x', '--wild=thrall', '--slam'], finish: /^RESULT /, seconds: 150,
+  args: ['--autoplay=x', '--wild=thrall', '--slam', '--figures=kaykit'],  // this duel starts at boot: the default figures' first load (one long frame) would fall on the first slam
+  finish: /^RESULT /, seconds: 150,
   verify: (lines) => (lines.some((l) => /^SLAM dodged/.test(l)) ? null : 'no SLAM dodged line') || expectResult(/^RESULT win .* hits_taken=0 /)(lines),
 }));
+
+// Tick combat (docs/TICK_COMBAT.md; `--combat=tick`, off by default): the duel runs on a fixed clock and the bot's fight
+// is decided by its own dice (`--tickseed=`), so the same seed must play the same fight tick for tick. Two runs of one
+// seed: both are won, and their "TICK <n> <what>" lines (every attack, parry, dodge, cut, opening and the end, with the
+// tick each fell on) are the same.
+scenario('duel-tick', 'tick combat (--combat=tick): a bot wins duels on the tick clock, and the same seed twice gives the same tick log', async (ctx) => {
+  const notes = [];
+  // A short fight that must be won, and a long one against a guardian (feints, heavy blows, blade locks, posture).
+  for (const [name, args, want] of [
+    ['thrall', ['--autoplay=x', '--wild=thrall', '--tickseed=7'], /^RESULT win Field Thrall .* foes=1$/],
+    ['guardian', ['--autoplay=x', '--kind=guardian', '--floor=2', '--skills=20', '--tickseed=11'], /^RESULT \w+ /]]) {
+    const logs = [];
+    for (const run of [1, 2]) {
+      let log = [];
+      const res = await solo(ctx, {
+        args: [...args, '--combat=tick'], finish: /^RESULT /, seconds: 200,
+        verify: (lines) => { log = lines.filter((l) => /^TICK \d+ /.test(l)); return expectResult(want)(lines); },
+      });
+      if (!res.ok || process.env.TICK_LOG) notes.push(...res.notes.map((x) => `${name} run ${run}: ${x}`));
+      if (process.env.TICK_LOG) notes.push(...log);
+      if (!res.ok) return { ok: false, notes };
+      logs.push(log);
+    }
+    const [a, b] = logs;
+    notes.push(`${name}: ${a.length} tick log lines, the same in both runs; last: ${a[a.length - 1]}`);
+    const need = ['atk', 'parry', 'cut', 'open', 'end'].filter((w) => !a.some((l) => new RegExp(`^TICK \\d+ ${w}\\b`).test(l)));
+    if (need.length) return { ok: false, notes: [...notes, `${name}: tick log has no ${need.join(', ')} line`] };
+    const at = a.findIndex((l, i) => l !== b[i]);
+    if (at >= 0 || a.length !== b.length) {
+      const i = at >= 0 ? at : Math.min(a.length, b.length);
+      notes.pop();
+      return { ok: false, notes: [...notes, `${name}: the two runs differ at line ${i + 1} (${a.length} and ${b.length} lines): "${a[i]}" and "${b[i]}"`] };
+    }
+  }
+  return { ok: true, notes };
+});
 
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
@@ -624,6 +666,29 @@ scenario('gather', 'gather bot mines, crafts and takes the task', (ctx) => solo(
     return null;
   },
 }));
+
+// ---- 4a2. War mode, phase 1: `--autoplay=war` (game/scripts/war.gd) puts three bot players (war_bot.gd) into the
+// rules layer (war_sim.gd) for 600 ticks, 60 s of game time. They must bank materials, and a second run with the same
+// seed must print the same hash of the tick log.
+scenario('war-boot', 'War: three bots gather and bank for 60 s of ticks; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const done = [];
+  for (const run of [1, 2]) {
+    const res = await solo(ctx, { args: ['--autoplay=war', '--war-seed=44'], finish: /^WAR done /, seconds: 180 });
+    const line = res.notes.map((n) => n.replace(/^saw: /, '')).find((l) => /^WAR done /.test(l)) || '';
+    notes.push(...res.notes.filter((n) => !/^saw: /.test(n)), `run ${run}: ${line || 'no WAR done line'}`);
+    if (!res.ok) return { ok: false, notes };
+    done.push(line);
+  }
+  const field = (l, k) => (l.match(new RegExp(` ${k}=(\\S+)`)) || [])[1] || '';
+  let ok = true;
+  const banks = JSON.parse(field(done[0], 'banks') || '{}');
+  if (field(done[0], 'ticks') !== '600') { ok = false; notes.push(`ran ${field(done[0], 'ticks')} ticks, not 600`); }
+  if (Object.keys(banks).length !== 3) { ok = false; notes.push('not three bots'); }
+  if (!(Number(field(done[0], 'banked')) > 0) || !Object.values(banks).some((n) => n > 0)) { ok = false; notes.push('no bot banked anything'); }
+  if (!/^[0-9a-f]{64}$/.test(field(done[0], 'hash')) || done[0] !== done[1]) { ok = false; notes.push('the two runs differ'); }
+  return { ok, notes };
+});
 
 // ---- 4b. world agility (docs/COMBAT_RULES.md section 6, acceptance in section 9)
 
@@ -1097,6 +1162,33 @@ scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cy
   return { ok: phoneOk && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
 }, true);
 
+// ---- 4b'. the desktop add-on (desk_<hash>.wasm; docs/PERF_BUDGET.md, "Two tiers"): on the desktop tier in a look that
+// draws grain (look a), the page fetches it and the land holds the ground and tree grain from it (at least 3 textures);
+// on the phone tier in the same look the page does not fetch it and nothing is held. Catches an add-on that stops mounting.
+scenario('addon', 'desktop add-on: Full in look a fetches it and the land holds its textures; Safe neither fetches nor holds them', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const level of ['full', 'safe']) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`addon ${level}`);
+    c.quality = level;
+    c.look = 'a';
+    c.stopRe = /^GATHER /;
+    await c.start(ctx.base, ['--autoplay=gather', '--perflog'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^GATHER /) || perfRows(c.lines).filter((x) => x.draw > 0).length >= 4, 150);
+    const fetched = await c.page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name.split('/').pop()).filter((n) => /^desk_[0-9a-f]+\.wasm/.test(n))).catch(() => []);
+    notes.push(...errorNotes([c]));
+    const rows = perfRows(c.lines).filter((x) => x.draw > 0);
+    const held = rows.length ? Math.max(...rows.map((x) => x.texheld || 0)) : -1;
+    const want = level === 'full';
+    const good = r === 'ok' && c.errors.length === 0 && (want ? fetched.length > 0 && held >= 3 : fetched.length === 0 && held === 0);
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${level}: add-on fetched ${fetched.length ? fetched.join(',') : 'no'}, textures held at most ${held} (want ${want ? 'fetched, at least 3' : 'not fetched, 0'})${r === 'ok' ? '' : ` (${r})`}`);
+    await c.close();
+  }
+  return { ok, notes };
+});
+
 // ---- 4c. quality levels (game/scripts/quality.gd)
 
 // Plays the land, a tower duel and a standalone duel (and, in safe, the tower itself) at each level with --perflog, which
@@ -1218,11 +1310,16 @@ const BUDGET = {
       // 7 Dec 2026 (owner, card): draw-call limits raised to the cel look's readings plus about 10% (cel is the default from Build 26).
       // 10 Dec 2026 (owner, card): marsh 190 and forest 145 for the gear outline (PR 34, about +12 draws a stop); the Full
       // limits raised on the same card (ruins 150, ashlands 130) are now under the desktop tier's one ceiling.
-      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 96,
+      // 11 Dec 2026 (owner, card: "Raise limits, phones get them on dev"): the modular figures on the phone tier, worn light
+      // (mj_figure.gd). Each stop is read once the figures have settled (soak_bot.gd _survey_line); limits are two runs'
+      // readings plus about 2 MB. Raised: malloc title 60 to 66, ruins 70 to 72, duel-solo 71 to 73, tower 58 to 61,
+      // duel-pack 65 to 67; video title 17.5 to 24, village 21 to 23, meadow 21 to 24; memory size 96 to 116 (the heap's
+      // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
+      name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [60, 17.5, 185], 'land-village': [65, 21, 240], 'land-meadow': [66, 21, 190], 'land-forest': [64, 20, 145],
-        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [70, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [71, 25, 320], 'tower': [58, 14.5, 155], 'duel-pack': [65, 19.5, 220],
+        'title': [66, 24, 185], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
+        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
+        'duel-solo': [73, 25, 320], 'tower': [61, 15.5, 170], 'duel-pack': [67, 19.5, 220],
       },
     },
   ],
@@ -1473,7 +1570,7 @@ scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the d
   const notes = [];
   let ok = true;
   for (const g of PIN_SCENES) {
-    const { got, clean } = await pinRun(ctx, [`--golden=${g}`, '--pin=scene'], 240, notes);
+    const { got, clean } = await pinRun(ctx, [`--golden=${g}`, '--pin=scene', '--figures=kaykit'], 240, notes)  // the modular figures stream in when they arrive: the pin holds the scene with the figures in the pack;
     ok = pinCheck(`scene-${g}`, got[`scene-${g}`], notes) && clean && ok;
   }
   return { ok, notes };
@@ -1484,7 +1581,8 @@ scenario('pin-scenes', 'Hearthvale, Greywood and the tower hall at Full in the d
 // Two clients, one browser each, on `relayCount` shared local relays. Passes
 // when both print "PVP done" and every relay saw exactly one challenge, one
 // accept, one dead and as many res as atk.
-async function pvp(ctx, relayCount) {
+async function pvp(ctx, relayCount, extra = [], extraB = null) {
+  if (process.env.COMBAT_TICK && !extra.length) extra = ['--combat=tick'];
   const relays = [];
   for (let i = 0; i < relayCount; i++) relays.push(await ctx.newRelay());
   const urls = relays.map((r) => r.url);
@@ -1492,7 +1590,7 @@ async function pvp(ctx, relayCount) {
   const b = await ctx.client('B');
   a.stopRe = /^PVP done/;
   b.stopRe = /^PVP done/;
-  await Promise.all([a.start(ctx.base, ['--autoplay=pvp_a'], urls), b.start(ctx.base, ['--autoplay=pvp_b'], urls)]);
+  await Promise.all([a.start(ctx.base, ['--autoplay=pvp_a', ...extra], urls), b.start(ctx.base, ['--autoplay=pvp_b', ...(extraB || extra)], urls)]);
   const r = await waitUntil([a, b], () => a.find(/^PVP done/) && b.find(/^PVP done/), 420);
   await sleep(1500);
   const notes = errorNotes([a, b]);
@@ -1544,7 +1642,7 @@ async function pvp(ctx, relayCount) {
     for (const x of ['challenge', 'accept', 'dead']) if (n(x) !== 1) wrong.push(`${x} x${n(x)}, wanted 1`);
     if (wrong.length) { ok = false; notes.push(`${tag}${wrong.join('; ')}`); }
   });
-  return { ok, notes };
+  return { ok, notes, lines: [...a.lines, ...b.lines] };
 }
 
 // ---- 3b. Act 1 quest bot (docs/story/ACT1.md) and old-save compatibility
@@ -1751,6 +1849,31 @@ scenario('quest-save', 'saves from earlier builds keep their quest progress step
 }, true);
 
 scenario('pvp', 'two players duel through one relay', (ctx) => pvp(ctx, 1), true);
+// Tick combat between two players (docs/TICK_COMBAT.md, "Player against player"): the ordinary two-player checks, and
+// every attack carries the tick it lands on, the defender shows at least 3 ticks of it and decides it at that tick.
+scenario('pvp-tick', 'two players duel under tick combat: attacks carry their landing tick and the defender decides them on it', async (ctx) => {
+  const res = await pvp(ctx, 1, ['--combat=tick']);
+  if (!res.ok) return res;
+  const notes = res.notes;
+  const lines = res.lines.filter((l) => /^PVPTICK /.test(l));
+  const num = (l, k) => Number((new RegExp(`\\b${k}=(-?\\d+)`).exec(l) || [])[1]);
+  const defs = lines.filter((l) => /^PVPTICK def /.test(l));
+  const atks = lines.filter((l) => /^PVPTICK atk /.test(l));
+  const outs = lines.filter((l) => /^PVPTICK res (hit|blocked|dodged) /.test(l));
+  const late = outs.map((l) => num(l, 'at') - num(l, 'lands')).sort((x, y) => x - y);
+  notes.push(`${atks.length} attacks sent with a landing tick, ${defs.length} defended on it; shown ticks ${defs.map((l) => num(l, 'left')).join(',')}; decided (ticks after the landing tick) ${late.join(',')}`);
+  const wrong = [];
+  if (!atks.length || !defs.length) wrong.push('no attack carried a tick');
+  const sent = new Set(atks.map((l) => num(l, 'lands')));
+  if (defs.some((l) => !sent.has(num(l, 'lands')))) wrong.push('a defender used a landing tick no attacker sent');
+  if (defs.some((l) => num(l, 'left') < 3 || num(l, 'left') > num(l, 'of') || num(l, 'of') < 6)) wrong.push('a windup shown outside 3 ticks to its whole, or shorter than 6 ticks');
+  const mid = late.length ? late[Math.floor(late.length / 2)] : 0;
+  if (Math.abs(mid) > 2) wrong.push(`blows are decided ${mid} ticks from their landing tick (median), wanted within 2`);
+  if (wrong.length) return { ok: false, notes: [...notes, ...wrong] };
+  return { ok: true, notes };
+}, true);
+// A tick player against one without ticks (or on an older build): the extra keys are ignored and the duel is played by the old rule.
+scenario('pvp-mixed', 'a player under tick combat duels one without it: the ordinary two-player checks pass', (ctx) => pvp(ctx, 1, ['--combat=tick'], ['--combat=off']));
 scenario('pvp-2relay', 'two players duel through the same two relays, duplicates dropped', (ctx) => pvp(ctx, 2), true);
 
 // ---- 7. RigVisual contract (docs/RIG_PLAN.md R1, docs/CHAR_PROOF.md): since Build 22 the rig is every figure of the

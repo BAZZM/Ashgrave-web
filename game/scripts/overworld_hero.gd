@@ -246,7 +246,7 @@ func speed() -> float:
 
 
 func _can_move() -> bool:
-	return ow.started and ow.hud != null and ow.hud.screen == "" and not ow._leaving and ow.duel == null
+	return ow.started and ow.hud != null and ow.hud.screen == "" and not ow._leaving and ow.duel == null and ow.war == null
 
 
 ## Stop all motion and states built up by moving (after a pause, a duel or a jump).

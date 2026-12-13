@@ -153,7 +153,8 @@ static func lean() -> bool:
 ## may cost goes by this (RigVisual's relief finish), not by which controls are showing.
 static func handheld() -> bool:
 	if _hand < 0:
-		_hand = 1 if DisplayServer.is_touchscreen_available() else 0
+		# Off the web only a phone build is one (is_touchscreen_available() is true on every desktop: see Run._handheld).
+		_hand = 1 if OS.has_feature("mobile") else 0
 		if OS.has_feature("web"):
 			# A desktop browser can report touch events without a touch screen; ask what the main pointer is.
 			var v: Variant = JavaScriptBridge.eval("(navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) ? 1 : 0", true)
@@ -505,13 +506,9 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 ## in each region, the sky's colour above it, and how high the painting reaches. The files are in the site's art/
 ## folder, outside the pack (fetched the first time a region is seen, like the cutscene stills); a region without one,
 ## a file that does not arrive, and the Safe level (which fetches and holds nothing) keep the drawn sky.
+## 11 Dec 2026 (owner's card): only the Ashlands keep a painting. The six regions that BOOOKINESS calms draw their sky,
+## so it clears with the region's level (`_env_cel`); the dark painting they shared hid that on the desktop tier.
 const SKY_ART := {
-	"village": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
-	"meadow": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
-	"forest": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
-	"marsh": {"file": "sky_meadow", "top": Color("#0E0F0F"), "h": 0.34},
-	"quarry": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
-	"ruins": {"file": "sky_meadow", "top": Color("#121414"), "h": 0.34},
 	"ashlands": {"file": "sky_ashlands", "top": Color("#5A070C"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
@@ -667,6 +664,42 @@ static func _ink(parent: Node) -> void:
 	for n in parent.find_children("*", "GeometryInstance3D", true, false):
 		if _inkable(n):
 			(n as GeometryInstance3D).material_overlay = hull_prop()
+	_ink_pass(parent)
+
+
+## True where the world takes the desktop build's own cel treatment (docs/DESKTOP.md, "High"): the cel look on High.
+static func high() -> bool:
+	return _cel and Run.quality_high()
+
+
+## High only: the ink line over the whole picture (Mats.INKSCREEN), one quad and one draw for a scene. The props keep
+## their hulls; this adds the lines a hull cannot give: the land's ridges and shores, things under a metre, corners.
+static func _ink_pass(parent: Node) -> void:
+	if not high() or parent.has_node("InkPass"):
+		return
+	var q := MeshInstance3D.new()
+	q.name = "InkPass"
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(2.0, 2.0)
+	q.mesh = mesh
+	q.material_override = ink_screen()
+	q.custom_aabb = AABB(Vector3.ONE * -1.0e5, Vector3.ONE * 2.0e5)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(q)
+	_nodes["inkpass"] = q
+
+
+static func ink_screen() -> ShaderMaterial:
+	if not Mats.has("look|inkscreen"):
+		var m := Mats.fresh_shaded("inkscreen", {})
+		m.render_priority = -100  # before the water, the fires and the ash, which are drawn over the line
+		Mats.put("look|inkscreen", m)
+	return Mats.peek("look|inkscreen")
+
+
+## The ground on High in the cel look: flat bands (Mats.CELGROUND).
+static func ground_high() -> ShaderMaterial:
+	return Mats.shaded("celground", {}, "look|ground|high")
 
 
 static func _inkable(g: GeometryInstance3D) -> bool:
@@ -835,6 +868,9 @@ static func tick(ow: Node3D) -> void:
 	if not on():
 		return
 	var cam := ow.get_viewport().get_camera_3d()
+	var pass_q: MeshInstance3D = _nodes.get("inkpass")
+	if pass_q != null and is_instance_valid(pass_q) and pass_q.visible != high():
+		pass_q.visible = high()  # the level was changed on the QUALITY screen
 	var ash: CPUParticles3D = _nodes.get("ash")
 	if ash != null and is_instance_valid(ash) and cam != null:
 		cam.far = maxf(cam.far, 520.0)  # the pyre's column is seen from the far end of the land

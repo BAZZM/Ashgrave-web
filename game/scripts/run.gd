@@ -4,7 +4,7 @@ extends RefCounted
 const SAVE_PATH := "user://save.json"
 const FLOORS := 5
 
-const BUILD := 25
+const BUILD := 28
 
 ## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
 const BOONS := {
@@ -130,9 +130,12 @@ static func quality_choice() -> String:
 ## 10 Dec (two tiers): on the web a device that reports 4 GB of memory or less counts too, as index.html does (TIER).
 static func _handheld() -> bool:
 	if OS.has_feature("web"):
-		var v: Variant = JavaScriptBridge.eval("((navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)) ? 1 : 0", true)
+		# The page's own test (index.html PHONE, made before the engine started) when there is one, so both always agree.
+		var v: Variant = JavaScriptBridge.eval("(window.__ag && typeof window.__ag.phone === 'boolean') ? (window.__ag.phone ? 1 : 0) : (((navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches) || (navigator.deviceMemory > 0 && navigator.deviceMemory <= 4)) ? 1 : 0)", true)
 		return (v is int or v is float) and int(v) == 1
-	return DisplayServer.is_touchscreen_available()
+	# The desktop build is never one. (DisplayServer.is_touchscreen_available() is true on every desktop here: the project
+	# turns mouse clicks into touches, and that is all the engine asks off the web and off a phone.)
+	return OS.has_feature("mobile")
 
 
 ## The level in the save (ignores the session override).
@@ -147,6 +150,11 @@ static func quality_saved() -> String:
 ## A desktop-only asset (res://desk/...), or null on the phone tier: Quality.desk().
 static func desk(path: String) -> Resource:
 	return Quality.desk(path, quality_level())
+
+
+## True on the desktop build's High (Quality.DESK_FULL): the desktop build at Full, without `--high=0`. Never on the web.
+static func quality_high() -> bool:
+	return Quality.high(quality_level())
 
 
 ## Ask before loading or showing anything heavy: Run.quality_allows("textures"), ("models"), ("shadows").

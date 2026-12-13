@@ -5,7 +5,10 @@ extends Node
 ## plays it and AAC elsewhere (Safari). The fades, loops, the wait for a first tap and the pause on a hidden tab all run in
 ## the page (JS below), so a paused tree or a changed time scale does not touch them.
 ##
-## Calls (all do nothing off the web, and under a test argument unless `--music` is given too):
+## In the desktop build (tools/desktop.py) the same calls drive AudioStreamPlayers instead (music_desk.gd), reading the
+## .ogg beds the desktop pack holds at res://audio/music/ and res://audio/amb/, on their own buses (Music, Sfx).
+##
+## Calls (all do nothing where neither is there, and under a test argument unless `--music` is given too):
 ##   Music.play_track(name)   crossfade the music to a track ("" fades it out)
 ##   Music.stinger(name)      a short piece over the music, which dips under it and comes back
 ##   Music.set_region(name)   a place: village, meadow, forest, marsh, quarry, ruins, ashlands or tower. The explore
@@ -18,6 +21,8 @@ extends Node
 ## level too. The run's SOUND switch (Run.data.sound, the master bus mute) silences the music as well.
 
 const KEY := "ashgrave_audio"
+## The same settings in the desktop build.
+const DESK_SETTINGS := "user://audio.json"
 ## Arguments a player's session never has but tests do: with one of these the music stays off unless --music is given.
 const QUIET_ARGS := ["--autoplay", "--soak", "--golden", "--questbot", "--agility", "--shot", "--g3duel", "--looktest",
 	"--assettest", "--pin", "--towerbot", "--kind=", "--wild=", "--hold=", "--probe", "--rig"]
@@ -36,6 +41,8 @@ var _mode := ""
 var _muted := false
 ## The track playing (or coming in after a stinger).
 var _track := ""
+## The desktop player (music_desk.gd), or null on the web.
+var _desk: Node = null
 
 const JS := """
 (function(){
@@ -102,7 +109,8 @@ v:all.map(function(v){return [v.kind,v.path,v.on,v.el.paused,Math.round(v.cur*10
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
-	if not OS.has_feature("web"):
+	var desk := not OS.has_feature("web") and FileAccess.file_exists("res://audio/music/explore.ogg")
+	if not OS.has_feature("web") and not desk:
 		return
 	var args := OS.get_cmdline_user_args()
 	if not "--music" in args:
@@ -110,9 +118,14 @@ func _ready() -> void:
 			for p: String in QUIET_ARGS:
 				if a.begins_with(p):
 					return
+	if desk:
+		_desk = (load("res://scripts/music_desk.gd") as GDScript).new()
+		add_child(_desk)
+		enabled = true
 	_load_settings()
-	JavaScriptBridge.eval(JS, true)
-	enabled = str(JavaScriptBridge.eval("window.__mus ? window.__mus.ext() : ''", true)) != ""
+	if _desk == null:
+		JavaScriptBridge.eval(JS, true)
+		enabled = str(JavaScriptBridge.eval("window.__mus ? window.__mus.ext() : ''", true)) != ""
 	if not enabled:
 		return
 	_muted = AudioServer.is_bus_mute(0)
@@ -127,14 +140,22 @@ func _process(_delta: float) -> void:
 		_push_volume()
 
 
-func _js(call: String) -> void:
-	if enabled:
-		JavaScriptBridge.eval("window.__mus && window.__mus." + call, true)
+## One call to the player: window.__mus.<fn>(args) in the page, or the same method of the desktop player.
+func _js(fn: String, args: Array) -> void:
+	if not enabled:
+		return
+	if _desk != null:
+		_desk.callv(fn, args)
+		return
+	var parts := PackedStringArray()
+	for a: Variant in args:
+		parts.append(str(a) if a is float or a is int else JSON.stringify(a))
+	JavaScriptBridge.eval("window.__mus && window.__mus.%s(%s)" % [fn, ",".join(parts)], true)
 
 
 func play_track(track: String, fade := FADE) -> void:
 	_track = track
-	_js("track(%s,%s)" % [JSON.stringify(track), fade])
+	_js("track", [track, fade])
 
 
 ## A short piece (victory, defeat, boss_intro): the music fades under it; `then` is the track that comes in after it
@@ -143,11 +164,11 @@ func stinger(sting: String, then := "", seconds := 8.0) -> void:
 	if then == "" and _mode == "":
 		then = EXPLORE
 	_track = then
-	_js("sting(%s,%s,%s)" % [JSON.stringify(sting), JSON.stringify(then), seconds])
+	_js("sting", [sting, then, seconds])
 
 
 func set_ambience(bed: String) -> void:
-	_js("amb(%s,%s)" % [JSON.stringify(bed), FADE_BED])
+	_js("amb", [bed, FADE_BED])
 
 
 func set_region(region: String) -> void:
@@ -172,7 +193,7 @@ func duel_start(def: Object, enc: Dictionary) -> void:
 	_mode = "duel"
 	if not enabled:
 		return
-	_js("prep(['victory','defeat'])")
+	_js("prep", [["victory", "defeat"]])
 	var kind := str(def.get("kind"))
 	var look: Variant = def.get("look")
 	var style := str((look as Dictionary).get("style", "")) if look is Dictionary else ""
@@ -230,20 +251,37 @@ func cycle_sfx() -> void:
 
 
 func _push_volume() -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(sfx_level, 0.0001)) if sfx_level > 0.0 else -80.0)
-	_js("vol(%s,%s,%s)" % [music_level, sfx_level, "true" if _muted else "false"])
+	AudioServer.set_bus_volume_db(_sfx_bus(), linear_to_db(maxf(sfx_level, 0.0001)) if sfx_level > 0.0 else -80.0)
+	_js("vol", [music_level, sfx_level, _muted])
+
+
+## The bus the effects level sets: the master bus on the web (effects are all that is on it), the desktop player's
+## Sfx bus on desktop (the music has a bus of its own there, which the master bus would carry too).
+func _sfx_bus() -> int:
+	var i := AudioServer.get_bus_index(&"Sfx") if _desk != null else -1
+	return i if i >= 0 else 0
 
 
 func _load_settings() -> void:
-	var v: Variant = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % KEY, true)
+	var v: Variant = ""
+	if _desk != null:
+		v = FileAccess.get_file_as_string(DESK_SETTINGS) if FileAccess.file_exists(DESK_SETTINGS) else ""
+	else:
+		v = JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % KEY, true)
 	var d: Variant = JSON.parse_string(str(v)) if str(v) != "" else null
 	if d is Dictionary:
 		music_level = clampf(float(d.get("music", 1.0)), 0.0, 1.0)
 		sfx_level = clampf(float(d.get("sfx", 1.0)), 0.0, 1.0)
-	AudioServer.set_bus_volume_db(0, linear_to_db(sfx_level) if sfx_level > 0.0 else -80.0)
+	AudioServer.set_bus_volume_db(_sfx_bus(), linear_to_db(sfx_level) if sfx_level > 0.0 else -80.0)
 
 
 func _save_settings() -> void:
-	if OS.has_feature("web") and enabled:
-		var s := JSON.stringify({"music": music_level, "sfx": sfx_level})
+	if not enabled:
+		return
+	var s := JSON.stringify({"music": music_level, "sfx": sfx_level})
+	if _desk != null:
+		var f := FileAccess.open(DESK_SETTINGS, FileAccess.WRITE)
+		if f:
+			f.store_string(s)
+	elif OS.has_feature("web"):
 		JavaScriptBridge.eval("try{localStorage.setItem('%s',%s)}catch(e){}" % [KEY, JSON.stringify(s)], true)

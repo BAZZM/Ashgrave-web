@@ -59,6 +59,7 @@ var _sk: Skeleton3D
 var _ap: AnimationPlayer
 var _skinned: Array[GeometryInstance3D] = []
 var _rigid: Array[GeometryInstance3D] = []
+var _me := false  # the player's own hero (FighterVisual.hero_cfg); mj_figure.gd reads it
 var _mj: Node3D  # the Midjourney-art figure worn over this one (`?figures=mj`, mj_figure.gd), or null
 ## The gait table (rig_gait.gd): KayKit's walk and run, or what set_gaits() gave (mj_figure.gd, for its own clips).
 var _gait: Dictionary = Gait.kaykit()
@@ -211,6 +212,10 @@ static func _mj_on() -> bool:
 				want = a.trim_prefix("--figures=")
 		if want == "" and OS.has_feature("web"):
 			want = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('figures') || ''", true))
+		if want == "":
+			# The modular figures are the default on both tiers (owner, 11 Dec; the phone tier wears them light: mj_figure.gd).
+			# `?figures=kaykit` keeps the KayKit figures.
+			want = "mod"
 		_mj_flag = 1 if want in ["mj", "slim", "heir", "mod"] else 0
 	return _mj_flag == 1
 
@@ -246,6 +251,7 @@ func configure(cfg: Dictionary) -> void:
 	_head_scale = cfg.get("head", _head_scale)
 	_rig_kind = cfg.get("rig", "hero" if style == "hero" else _rig_kind)
 	_lvl = int(cfg.get("lvl", 0))
+	_me = cfg.get("me", false) == true
 	var s: float = cfg.get("scale", absf(scale.y))
 	scale = Vector3(signf(scale.x) * s, s, signf(scale.z) * s)
 	if is_inside_tree():

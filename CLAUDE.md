@@ -20,6 +20,10 @@ where work is integrated, and that file says who owns which files.
     than calling `StandardMaterial3D.new()`; a material that one figure or one
     scene changes takes `Mats.fresh` or `Mats.copy`. Explained in
     `docs/PERF_BUDGET.md`, "The material library".
+  - `game/scripts/war*.gd` — War mode (phase 1 of the clan PvP plan): `war_sim.gd` is the rules alone (state, a
+    0.1 s tick set in its `TICK`, commands in, events out, no nodes), `war_world.gd` its map, `war.gd` draws it on
+    the land, `war_bot.gd` the bot players. Loaded only by the title's War button or `--autoplay=war`; its save is
+    the localStorage key `ashgrave_war`, apart from the story's.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.
@@ -51,6 +55,7 @@ where work is integrated, and that file says who owns which files.
   never mixes a cached old engine file with new ones; give the next engine new
   names the same way.
 - `tools/build.py` — packs `game/` and updates `index.html`.
+- `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
 - `tools/pins/*.json` — what the `pin` scenarios compare the game against.
@@ -86,7 +91,7 @@ node tools/check.js --quick
 
 Add the scenarios your change touches by name (`--quick act1 loot`), and
 `budget` by name when you add art, shaders or scripts that load at the start
-(the quick tier checks only download size). The whole run (39 scenarios,
+(the quick tier checks only download size). The whole run (43 scenarios,
 about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash

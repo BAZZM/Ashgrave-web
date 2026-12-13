@@ -107,8 +107,14 @@ func act(sound: String) -> void:
 	move(sound, float(MOVE_DB.get(sound, -12.0)))
 
 
+static func _sfx_bus() -> bool:
+	return AudioServer.get_bus_index(&"Sfx") >= 0
+
+
 static func _start(p: AudioStreamPlayer, s: AudioStream, volume_db: float, pitch_jitter: float, pitch: float) -> void:
 	p.stream = s
+	if _sfx_bus():
+		p.bus = &"Sfx"  # the desktop build's effects bus (music_desk.gd); the web has none and plays on the master bus
 	p.volume_db = volume_db
 	p.pitch_scale = maxf(pitch + randf_range(-pitch_jitter, pitch_jitter), 0.1)
 	p.play()

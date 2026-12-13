@@ -1,0 +1,28 @@
+# The desktop build (docs/DESKTOP.md): run by hand (Actions > Desktop build > Run workflow) or by pushing a tag
+# desktop-v*, which also makes a GitHub Release with the zips. Never touches the web build or the site.
+name: Desktop build
+on:
+  workflow_dispatch:
+  push:
+    tags: ["desktop-v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bonsai-desktop
+          key: godot-templates-4.5.2
+      - run: python3 tools/build.py --check
+      - run: python3 tools/desktop.py --linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BonsaiBadmen44-desktop
+          path: dist/*.zip
+      - if: startsWith(github.ref, 'refs/tags/desktop-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "BONSAI BADMEN 44 desktop $GITHUB_REF_NAME" --notes "Windows and Linux builds. Unzip, then run BonsaiBadmen44.exe (Windows) or BonsaiBadmen44.x86_64 (Linux). See README.txt inside."

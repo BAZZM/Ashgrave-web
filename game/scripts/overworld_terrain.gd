@@ -242,6 +242,8 @@ func _trees_textured() -> bool:
 
 
 func _ground_material(textured: bool) -> Material:
+	if not textured and Look.high():
+		return Look.ground_high()  # the desktop build's High in the cel look: flat bands
 	var gm: Material = TexKit.terrain(TexKit.GRAIN, TexKit.world_pal()) if textured else Kit.mat("ground", Color.WHITE, 0.95, 0.0, true)
 	if Look.id() == "c":
 		gm.next_pass = Look.hoar_cap()  # debug look: frost on the ground outside the lantern's reach
@@ -341,6 +343,11 @@ func _follow_quality(build_all: bool) -> void:
 		var k: Vector2i = _remesh.pop_back()
 		if ow._chunks.has(k):
 			_apply_trees(ow._chunks[k], _trees_textured())
+		if ow._chunks.has(k) and ow._chunks[k].has("ground") and is_instance_valid(ow._chunks[k].ground):
+			# The same mesh under the level's material (High's banded ground comes and goes with the level).
+			var gm := _ground_material(bool(ow._chunks[k].get("tex", false)))
+			if (ow._chunks[k].ground as MeshInstance3D).material_override != gm:
+				(ow._chunks[k].ground as MeshInstance3D).material_override = gm
 		# Only chunks not already in the wanted look (a press that changes nothing re-meshes nothing).
 		if ow._chunks.has(k) and ow._chunks[k].has("ground") and is_instance_valid(ow._chunks[k].ground) and bool(ow._chunks[k].get("tex", false)) != want:
 			_apply_look(ow._chunks[k], want)

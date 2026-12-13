@@ -865,6 +865,13 @@ func _survey() -> void:
 
 
 func _survey_line(name: String) -> void:
+	# The default figures stream in and dress over some frames (mj_figure.gd): the stop is read once they have settled,
+	# so it does not depend on how fast this machine got to it. What dressing costs at its worst shows in the memory size.
+	if ResourceLoader.has_cached("res://scripts/mj_figure.gd"):
+		var fig := load("res://scripts/mj_figure.gd") as GDScript
+		if not await _until(func() -> bool: return not bool(fig.call(&"busy")), 20.0):
+			print("SURVEY note %s: figures still dressing after 20 s" % name)
+		await _frames(30)
 	await _frames(3)
 	var sum := [0, 0, 0]
 	for i in 8:
