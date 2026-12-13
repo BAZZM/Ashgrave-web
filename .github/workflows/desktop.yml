@@ -32,4 +32,11 @@ jobs:
       - if: startsWith(github.ref, 'refs/tags/desktop-v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*-setup.exe dist/desktop.json --latest --repo "$GITHUB_REPOSITORY" --title "BONSAI BADMEN 44 desktop $GITHUB_REF_NAME" --notes "Windows: run BonsaiBadmen44-setup.exe, or unzip BonsaiBadmen44-windows.zip and run BonsaiBadmen44.exe. Linux: unzip, run BonsaiBadmen44.x86_64. The game updates itself after this: desktop.json and BonsaiBadmen44.pck.zip are what an installed game fetches."
+        run: |
+          notes="Windows: run BonsaiBadmen44-setup.exe, or unzip BonsaiBadmen44-windows.zip and run BonsaiBadmen44.exe. Linux: unzip, run BonsaiBadmen44.x86_64. Installed games update themselves from the latest release (desktop.json, BonsaiBadmen44.pck.zip)."
+          files="dist/*.zip dist/*-setup.exe dist/desktop.json"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $files --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" $files --latest --repo "$GITHUB_REPOSITORY" --title "BONSAI BADMEN 44 desktop $GITHUB_REF_NAME" --notes "$notes"
+          fi
