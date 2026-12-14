@@ -84,6 +84,8 @@ var slash_lock := 0.24
 var break_mult := 1.0
 var perfect_block := 0.2
 var family := "longsword"
+## The equipped weapon's trait (items.json `trait`, Tune.TRAITS), "" for none.
+var w_trait := ""
 var element := ""
 var burn := 0.0
 var _burn_tick := 0.0
@@ -327,6 +329,9 @@ func _ready() -> void:
 	break_mult = ps.break_mult
 	perfect_block = ps.perfect_block
 	family = ps.family
+	w_trait = ps.get("trait", "")
+	if pvp.is_empty() and "moveset" in player:
+		player.moveset = family
 	element = ps.element
 	ranged_mult = ps.ranged_mult
 	spell_mult = ps.spell_mult
@@ -754,11 +759,21 @@ func input_swipe(v: Vector2) -> void:
 		EState.IDLE, EState.RECOVER:
 			p_state = PState.SWING
 			p_timer = 0.28
-			player.play(&"slash", anim_dir, 0.12)
+			player.play(&"slash", anim_dir, float(_wf().swing) + 0.02)
 			enemy.play(&"guard")
 			sfx.play("block", -6.0)
 			fx._burst(enemy.get_clash_point(), 6)
-			hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
+			var chip := slash_damage * float(_wf().chip) * _element_mult()
+			if chip > 0.0 and e_hp - chip >= 1.0:
+				# A greatsword crushes through a guard: part of the cut, and posture (Tune.WEAPON chip).
+				hud.float_text("CRUSH %d" % int(round(chip)), enemy.get_clash_point(), Color(0.95, 0.75, 0.55))
+				_shake = maxf(_shake, float(Tune.B1.block_shake) * float(_wf().shake))
+				stats.sword_dmg += chip
+				tlog("crush %s %.2f" % [letter, chip])
+				_damage_enemy(chip)
+				posture.e_gain(float(Tune.B1.gain_cut) * 0.5)
+			else:
+				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
 			get_tree().create_timer(0.25).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
@@ -849,13 +864,14 @@ func _parry(side: int) -> void:
 
 ## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
 func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
-	var dmg := slash_damage * (1.0 + 0.04 * hit_combo)
+	var wf := _wf()
+	var dmg := slash_damage * (1.0 + float(wf.chain) * (float(Tune.TRAITS.chain) if w_trait == "chain" else 1.0) * hit_combo)
 	if open_reason == "broken":
 		dmg *= 1.25
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
-		dmg *= float(Tune.READ.riposte_mult)
+		dmg *= float(Tune.READ.riposte_mult) * float(wf.riposte) * (float(Tune.TRAITS.riposte) if w_trait == "riposte" else 1.0)
 		slash_seq.clear()
 	for c in (COMBOS if named == "" else []):
 		var seq: Array = c.seq
@@ -884,7 +900,9 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	_add_surge(3.0)
 	p_state = PState.SWING
 	p_timer = slash_lock
-	player.play(&"slash", anim_dir, 0.1)
+	player.play(&"slash", anim_dir, float(wf.swing))
+	if w_trait == "leech" and p_hp < player_max_hp:
+		p_hp = minf(p_hp + float(Tune.TRAITS.leech), player_max_hp)
 	var side := -1 if letter == "L" else 1
 	enemy.play(&"hit", side, 0.12)
 	enemy.flash(Color(1.0, 0.9, 0.7))
@@ -898,7 +916,12 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	stats.sword_dmg += minf(dmg, e_hp)
 	tlog("cut %s %.2f" % [letter, dmg])
 	_damage_enemy(dmg)
-	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut))
+	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0))
+
+
+## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.
+func _wf() -> Dictionary:
+	return Tune.WEAPON.get(family if pvp.is_empty() else "longsword", Tune.WEAPON.longsword)
 
 
 ## `by_execution`: the caller finishes the foe at once, so no killing-blow shot.
@@ -1128,7 +1151,7 @@ func _finish() -> void:
 		return
 	e_state = EState.DEAD
 	fx._restore_time()
-	player.play(&"slash", 1, 0.12)
+	player.play(&"finisher", 1, float(_wf().finish))
 	enemy.play(&"death")
 	enemy.flash(Color.WHITE)
 	enemy.set_tell(Color.BLACK, 0.1)

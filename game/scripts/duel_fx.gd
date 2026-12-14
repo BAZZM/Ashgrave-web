@@ -262,10 +262,11 @@ func cut_landed(v: Vector2, letter: String, ender: bool) -> void:
 		_hitstop(float(Tune.B1.ender_freeze))
 		_buzz(45)
 	else:
-		d._shake = maxf(d._shake, float(Tune.B1.cut_shake))
+		var wf: Dictionary = d._wf()
+		d._shake = maxf(d._shake, float(Tune.B1.cut_shake) * float(wf.shake))
 		d.sfx.layer("L1")
 		_burst(d.enemy.get_clash_point(), 8)
-		_hitstop(float(Tune.B1.cut_freeze))
+		_hitstop(float(Tune.B1.cut_freeze) * float(wf.freeze))
 		_buzz(15)
 
 

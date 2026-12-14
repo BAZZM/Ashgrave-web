@@ -397,7 +397,7 @@ static func stats() -> Dictionary:
 		"slash_lock": float(w.lock),
 		"break_mult": float(w.break_mult),
 		"perfect_block": 0.2,
-		"family": w.family, "element": w.element,
+		"family": w.family, "element": w.element, "trait": str(w.get("trait", "")),
 		"ranged_mult": 1.0 + 0.03 * (skill("archery") - 1),
 		"spell_mult": 1.0 + 0.03 * (skill("sorcery") - 1),
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),

@@ -9,7 +9,13 @@
   "frostbite_pair": {"name": "Frostbite Pair", "family": "twin", "element": "frost", "damage": 0.82, "lock": 0.16, "window": -0.05, "break_mult": 0.9, "price": 900},
   "pyre_greatsword": {"name": "Pyre Greatsword", "family": "greatsword", "element": "ember", "damage": 1.6, "lock": 0.34, "window": 0.05, "break_mult": 1.4, "price": 600},
   "stormcleaver": {"name": "Stormcleaver", "family": "greatsword", "element": "storm", "damage": 1.8, "lock": 0.34, "window": 0.05, "break_mult": 1.4, "price": 1200},
-  "ballad_breaker": {"name": "Ballad-Breaker", "family": "greatsword", "element": "", "damage": 2.0, "lock": 0.36, "window": 0.04, "break_mult": 1.7, "price": 2400, "loot": true}
+  "ballad_breaker": {"name": "Ballad-Breaker", "family": "greatsword", "element": "", "damage": 2.0, "lock": 0.36, "window": 0.04, "break_mult": 1.7, "price": 2400, "loot": true},
+  "gravecutter": {"name": "Gravecutter", "family": "longsword", "element": "grave", "damage": 1.15, "lock": 0.24, "window": 0.02, "break_mult": 1, "price": 500, "loot": true, "trait": "riposte"},
+  "oathkeeper": {"name": "Oathkeeper", "family": "longsword", "element": "", "damage": 1.4, "lock": 0.22, "window": 0.03, "break_mult": 1.1, "price": 1500, "loot": true, "trait": "leech"},
+  "rook_talons": {"name": "Rook Talons", "family": "twin", "element": "", "damage": 0.8, "lock": 0.15, "window": -0.05, "break_mult": 0.9, "price": 600, "loot": true, "trait": "chain"},
+  "choir_needles": {"name": "Choir Needles", "family": "twin", "element": "storm", "damage": 0.95, "lock": 0.14, "window": -0.04, "break_mult": 0.95, "price": 1600, "loot": true, "trait": "leech"},
+  "barrow_cleaver": {"name": "Barrow Cleaver", "family": "greatsword", "element": "grave", "damage": 1.55, "lock": 0.35, "window": 0.05, "break_mult": 1.5, "price": 800, "loot": true, "trait": "sunder"},
+  "ashen_headsman": {"name": "Ashen Headsman", "family": "greatsword", "element": "ember", "damage": 2.1, "lock": 0.37, "window": 0.04, "break_mult": 1.6, "price": 2800, "loot": true, "trait": "riposte"}
  },
  "armour": {
   "plain_sallet": {"name": "Plain Sallet", "slot": "helm", "set": "", "price": 0},
@@ -54,7 +60,7 @@
    "ring": {"ring_glow": {"$color": [1.0, 1.0, 1.0]}},
    "ranged": {"back_bow": false, "knife_belt": false}
   },
-  "items": {
+  "items": {"gravecutter": {"over": {"blade_tint": {"$color": [0.55, 0.85, 0.6]}}}, "oathkeeper": {"over": {"blade_tint": {"$color": [0.95, 0.9, 0.8]}}}, "rook_talons": {"over": {"blade_tint": {"$color": [0.3, 0.28, 0.3]}}}, "choir_needles": {"over": {"blade_tint": {"$color": [0.8, 0.75, 1]}}}, "barrow_cleaver": {"over": {"blade_tint": {"$color": [0.5, 0.7, 0.55]}}}, "ashen_headsman": {"over": {"blade_tint": {"$color": [0.25, 0.2, 0.2]}}}, 
    "wardens_brand": {"over": {"blade_tint": {"$color": [1.0, 0.75, 0.55]}}},
    "twin_fangs": {"over": {"blade_tint": {"$color": [0.95, 0.95, 0.85]}}},
    "frostbite_pair": {"over": {"blade_tint": {"$color": [0.7, 0.9, 1.0]}}},
