@@ -161,7 +161,9 @@ def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
     return pack_files(files)
 
 
-def pack_files(files: list) -> bytes:
+def pack_files(files: list, embedded: bool = False) -> bytes:
+    """A Godot pack of files. embedded: the files' base is counted from the pack's own start (flag PACK_REL_FILEBASE),
+    so the pack still reads when it is appended to the end of an .exe (tools/desktop.py --single)."""
     names = [name.encode() + b"\0" * (pad(len(name.encode()), 4) or 4) for name, _ in files]
     dir_size = 4 + sum(4 + len(n) + 8 + 8 + 16 + 4 for n in names)
     header_size = 4 + 4 * 4 + 4 + 8 + 16 * 4
@@ -178,7 +180,7 @@ def pack_files(files: list) -> bytes:
         blob += data
 
     header = b"GDPC" + struct.pack("<4I", 2, *GODOT_VERSION)
-    header += struct.pack("<IQ", 0, base) + b"\0" * 64
+    header += struct.pack("<IQ", 2 if embedded else 0, base) + b"\0" * 64
     head = header + directory
     return head + b"\0" * (base - len(head)) + blob
 
