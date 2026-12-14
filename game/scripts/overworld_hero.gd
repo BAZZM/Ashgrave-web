@@ -160,6 +160,12 @@ var _air_y := 0.0
 var _vy := 0.0
 var jump_count := 0
 var jump_peak := 0.0
+## Double jump: one more jump in the air, rising the take-off height of the first jump again (_jump_h) from
+## wherever the hero is. _air_jumps counts the air jumps since take-off (at most AIR_JUMPS).
+const AIR_JUMPS := 1
+var _jump_h := 0.0
+var _air_jumps := 0
+var air_jump_count := 0
 var land_nudges := 0
 ## Highest feet height (world y) of the jump in progress, for the landing sound; a fall longer than
 ## HEAVY_FALL units lands heavy (a sprint jump does, a run jump does not).
@@ -213,6 +219,11 @@ func jump_ready() -> bool:
 	return not _air and _dash_t < 0.0 and _can_move() and ow._gather.is_empty()
 
 
+## A second jump can start: in the air, the air jump not yet used.
+func air_jump_ready() -> bool:
+	return _air and _air_jumps < AIR_JUMPS and _can_move()
+
+
 ## The take-off height for a speed (units per second).
 func jump_height(spd: float) -> float:
 	if spd <= RUN_SPEED:
@@ -221,10 +232,21 @@ func jump_height(spd: float) -> float:
 
 
 ## Jump: higher the faster the hero is going (a full sprint clears the trees). Returns whether it started.
+## In the air it is the double jump: up the same height as the first jump again, from where the hero is.
 func try_jump() -> bool:
+	if air_jump_ready():
+		_air_jumps += 1
+		air_jump_count += 1
+		_vy = sqrt(2.0 * JUMP_GRAVITY * _jump_h)
+		ow.hero.play(&"jump")
+		if ow.sfx != null:
+			ow.sfx.act("jump")
+		return true
 	if not jump_ready():
 		return false
 	var h := jump_height(_spd / maxf(_agi, 0.01))
+	_jump_h = h
+	_air_jumps = 0
 	_air = true
 	_air_y = maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)

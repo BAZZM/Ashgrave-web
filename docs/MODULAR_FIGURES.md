@@ -11,7 +11,7 @@ bosses. The files stream from `models/` at the site root, outside the pack.
 | `models/mod_<piece>.glb` | one outfit piece, skinned to the same bones, with the same sliders and its own `cloth_*` chain bones |
 | `models/mod_manifest.json` | every piece (slot, layer, `hides_regions`, `hides_slots`) and `outfits`: name -> pieces, `default_build`, optional `scale` |
 | `models/mod_wear.json` | what the hero wears: a default per slot, then what equipped items change (`kinds` by id part or look, `items` by exact id) |
-| `models/anims_slim.glb` | the clips fitted to this body: KayKit's names, plus `Jog_A`, `Sprint_A`, `Sprint_B` |
+| `models/anims_slim.glb` | the clips fitted to this body: KayKit's names, plus `Jog_A`, `Sprint_A`, `Sprint_B`; and nine KayKit weapon clips (twin blades, greatsword, the family finishers; rotations and hips only) appended by `tools/add_kaykit_clips.py` from KayKit Skeletons 1.0 `Skeleton_Warrior.glb` (CC0), listed in `rig_clips.gd` `EXTRA` |
 
 They are made on the owner's laptop by the scripts kept on branch `claude/project-thread-b4ckei` under
 `docs/art-to-3d/modular/` (its REPORT.md has the recipe for a new piece or outfit). A new outfit named for a rig kind

@@ -505,6 +505,8 @@ func play(action: StringName, dir: int = 0, duration: float = 0.3) -> void:
 		&"aim":
 			action = &"windup"
 			dir = AttackDef.Dir.THRUST
+		&"finisher":
+			action = &"slash"
 		&"shoot", &"cast":
 			action = &"slash"
 			dir = 3

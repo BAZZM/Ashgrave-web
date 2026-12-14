@@ -11,6 +11,22 @@ extends RefCounted
 ## Both players run min(mine, theirs): below 2 the old defence rules apply.
 const CV := 2
 
+## How each weapon family (items.json `families`) fights, solo duels only (PvP keeps one rule for all):
+## swing: seconds a cut takes to land on screen; chain: damage added per cut in a chain (was 0.04 for all);
+## riposte: the counter after a perfect parry, times Tune.READ.riposte_mult; chip: share of a cut that gets through a
+## foe that is not open (was nothing: "GUARDED"); freeze, shake: times the cut's hit-stop and camera shake;
+## finish: seconds the killing blow takes to land.
+const WEAPON := {
+	"longsword": {swing = 0.10, chain = 0.04, riposte = 1.25, chip = 0.0, freeze = 1.0, shake = 1.0, finish = 0.16},
+	"twin": {swing = 0.07, chain = 0.07, riposte = 1.0, chip = 0.0, freeze = 0.7, shake = 0.8, finish = 0.14},
+	"greatsword": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.3, freeze = 1.6, shake = 1.5, finish = 0.22},
+}
+## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
+## cut adds; chain times the family's `chain`.
+const TRAITS := {riposte = 1.4, leech = 3.0, sunder = 1.5, chain = 2.0}
+## What the gear screen says about a trait.
+const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
+
 const B1 := {
 	# ---- Feel: a cut lands on an open foe ----
 	cut_freeze = 0.06,          # hit-stop on contact (was 0.045)

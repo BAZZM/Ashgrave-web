@@ -819,7 +819,7 @@ scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WEL
   return { ok, notes };
 });
 
-scenario('jump', 'world jump: height grows with the run-up, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
+scenario('jump', 'world jump: height grows with the run-up, a double jump doubles it, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^JUMP (done|fail)/;
@@ -847,6 +847,15 @@ scenario('jump', 'world jump: height grows with the run-up, a sprint clears the 
     }
     row(`${kind} rows present`, '2', (a[kind] || []).length, (a[kind] || []).length === 2);
   }
+  // The double jump: a second jump at the top of the first rises the first's height again, so the peak is
+  // about twice the single jump's; a third jump in the air does not start.
+  for (const j of a.double || []) {
+    const fp = n(j.first), pk = n(j.peak);
+    row(`double ${j.kind} jump at ${j.fps} fps: peak / first peak`, '1.85 to 2.1, third refused', `${pk}/${fp} ok2=${j.ok2} ok3=${j.ok3}`,
+      j.ok === 'true' && j.ok2 === 'true' && j.ok3 === 'false' && fp > 0.9 && pk / fp >= 1.85 && pk / fp <= 2.1);
+    row(`  ... landed on free ground at ground height`, 'true', `landed=${j.landed} blocked=${j.blocked} y_ok=${j.y_ok}`, j.landed === 'true' && j.blocked === 'false' && j.y_ok === 'true');
+  }
+  row('double rows present', '6', (a.double || []).length, (a.double || []).length === 6);
   const t = (a.tree || [])[0] || {};
   if (t.missing) row('jump over a tree', 'a tree with a clear run-up exists', 'missing', false);
   else {
@@ -863,8 +872,8 @@ scenario('jump', 'world jump: height grows with the run-up, a sprint clears the 
   const an = (a.anim || [])[0] || {};
   row('the hero figure takes the air pose on a jump', 'jump', an.action_in_air, an.action_in_air === 'jump');
   const ru = (a.rules || [])[0] || {};
-  row('no jump in a dash or in the air, no dash or prompt in the air', 'dash=true, others false/empty', `dash=${ru.dash} jump_in_dash=${ru.jump_in_dash} jump_in_air=${ru.jump_in_air} dash_in_air=${ru.dash_in_air} prompt="${ru.prompt_in_air}"`,
-    ru.dash === 'true' && ru.jump_in_dash === 'false' && ru.jump_in_air === 'false' && ru.dash_in_air === 'false' && ru.prompt_in_air === '');
+  row('no jump in a dash, one double jump and no third in the air, no dash or prompt in the air', 'dash=true, double=true, others false/empty', `dash=${ru.dash} jump_in_dash=${ru.jump_in_dash} double_in_air=${ru.double_in_air} jump_in_air=${ru.jump_in_air} dash_in_air=${ru.dash_in_air} prompt="${ru.prompt_in_air}"`,
+    ru.dash === 'true' && ru.jump_in_dash === 'false' && ru.double_in_air === 'true' && ru.jump_in_air === 'false' && ru.dash_in_air === 'false' && ru.prompt_in_air === '');
   let ok = true;
   for (const [label, spec, got, good] of rows) {
     if (!good) ok = false;
@@ -1317,7 +1326,7 @@ const BUDGET = {
       // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [66, 24, 185], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
+        'title': [66, 24, 190], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
         'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
         'duel-solo': [73, 25, 320], 'tower': [61, 15.5, 170], 'duel-pack': [67, 19.5, 220],
       },

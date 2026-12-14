@@ -90,7 +90,10 @@ func press(pos: Vector2) -> bool:
 	if h._close_rect().has_point(pos):
 		return false  # the X: the HUD closes the map
 	if h._tap(q).has_point(pos):
-		toggle_quality()
+		if h.desk() != null:
+			h.desk().call("open_settings")  # the desktop build: the whole settings screen (desk_ui.gd)
+		else:
+			toggle_quality()
 		return true
 	if h._tap(u).has_point(pos):
 		_do_unstuck()
@@ -139,7 +142,7 @@ func _draw_unstuck() -> void:
 	h._text("UNSTUCK", r.get_center() + Vector2(0, 8), 22, Color.WHITE)
 	var q := _quality_rect()
 	h._box(q)
-	h._text("QUALITY: %s" % Run.quality_choice().to_upper(), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
+	h._text("SETTINGS" if h.desk() != null else "QUALITY: %s" % Run.quality_choice().to_upper(), q.get_center() + Vector2(0, 7), 20, Color.WHITE)
 	# Which compressed texture formats this GPU has (web only; nothing elsewhere), for debugging only (--debug, ?debug).
 	var gpu := Run.gpu_textures() if debug() else ""
 	if gpu != "":

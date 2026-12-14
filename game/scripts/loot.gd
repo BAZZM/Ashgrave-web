@@ -160,7 +160,8 @@ static func label(d: Dictionary) -> String:
 	return name_of(d.id) if int(d.n) <= 1 else "%s x%d" % [name_of(d.id), int(d.n)]
 
 
-## Put a drop in the bag. Gear already owned is sold on the spot for what the smith pays (40%). Returns the pop-up text.
+## Put a drop in the bag. A weapon already owned is tempered (one upgrade level); other gear already owned, or a weapon
+## at the cap, is sold on the spot for what the smith pays (40%). Returns the pop-up text.
 ## Does not save (the caller does, once).
 static func grant(d: Dictionary) -> String:
 	var id: String = d.id
@@ -170,6 +171,10 @@ static func grant(d: Dictionary) -> String:
 	if not is_item(id):
 		return ""
 	if Run.data.inventory.has(id):
+		# A weapon found again tempers the one you have, one upgrade level, up to the smith's cap (items.json upgrade_max).
+		if Items.WEAPONS.has(id) and Run.upgrade_level(id) < int(Items.UPGRADE_MAX):
+			Run.data.upgrades[id] = Run.upgrade_level(id) + 1
+			return "%s tempered +%d" % [name_of(id), Run.upgrade_level(id)]
 		var g := int(int(Items.info(id).price) * 0.4) * int(d.n)
 		Run.data.gold += g
 		return "%s  +%d garlic" % [name_of(id), g]

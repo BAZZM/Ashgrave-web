@@ -258,21 +258,28 @@ Ashlands view. `AG_LOOK=cel node tools/check.js budget` measures it.
 
 Ported from PR 15 on 10 Dec 2026. The land's only (`Look.env`); the tower and the arena are as before.
 
-**Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip cut from a place painting is wrapped round the
-horizon. Since 11 Dec 2026 (owner's card) only the Ashlands have one, `art/sky_ashlands.webp` (1024x394, 30 KB), at the
-site root outside the pack, fetched the first time the Ashlands are seen. The six regions BOOOKINESS calms draw their
-sky, so it clears with the region's level; the dark meadow strip they shared (`art/sky_meadow.webp`, removed) hid that. Four copies
-go round, each the mirror of the next so they meet without a seam; the mirror lines lie on the diagonals (north-east
-and so on), not along the road. Above the strip the sky is one flat colour (`top`). One painting is held as a texture
-at a time (1.2 MB of video memory for the meadow strip, 1.6 MB for the Ashlands'), and it is let go on leaving the
-land. Until the first file arrives, and if it never does, the drawn sky shows; a file that did not arrive leaves no
-painting bound.
+**Painted skies** (`Look.SKY_ART`, `SKY_CEL`'s `pano_*`). A strip of painting is wrapped round the horizon in every
+region (13 Dec 2026, owner): `art/sky_<region>.webp` (1024 wide, 15 to 42 KB each), at the site root outside the pack,
+each fetched the first time its region is the current one. The Ashlands' is cut from its Midjourney place painting;
+the other six are made by `tools/sky_prep.py` (Midjourney cloud and the meadow painting's horizon, posterised, with
+drawn ink skylines: roofs, gibbets, reeds, cranes, broken arcades). Four copies go round, each the mirror of the next
+so they meet without a seam; the mirror lines lie on the diagonals (north-east and so on), not along the road. Above
+the strip the sky is one flat colour (the row's `top`, about the strip's top rows). No strip paints the tower: the game draws the real one, and a painted one would show four
+times round the horizon.
 
-**A change of painting waits.** The first painting is shown as soon as it is here. After that the sky changes only
-when the new region has been the current one for 1.5 s and the painting shown has been up for 5 s
-(`SKY_SETTLE_MS`, `SKY_HOLD_MS`), so walking along the Ashlands' border does not decode a painting and redraw the sky
-at every crossing; until then the painting already up stays. The request node that fetches a file is freed when the
-file is here (or has failed).
+**BOOOKINESS grades the painting** (`Look._sky_grade`). The five calmable regions' strips are neutral ink and bone; at
+run time their tones are mapped onto a ramp from red-black to blood red while the region is WELL BOOKY, easing to
+their own greys as it calms (85% of the way at level 0, 25% at level 3). On 11 Dec only the Ashlands kept a painting
+because the shared dark meadow strip hid the level; the grade is what lets every region have one. Ballusbag is never
+booky and the Ashlands' painting is red already: neither is graded.
+
+**Entering a region cross-fades its sky.** Once the new region has been the current one for 0.7 s (`SKY_SETTLE_MS`,
+so walking along a border does not flicker), its painting fades in over the last one in 3.2 s (`SKY_FADE_MS`, eased);
+turning back mid-fade runs it backwards, and a third region waits for the fade more than half done to finish first.
+The first painting on the land fades in over the drawn sky in 1.5 s. Two paintings are held as textures only during a
+fade (the coming one becomes the shown one at the end); the files' bytes (about 230 KB for all seven) stay so a
+region seen before is not fetched again. During a fade the sky's parameters change in steps of 1/40 (each change
+re-bakes its reflection map). Everything is let go on leaving the land.
 
 **Safe gets nothing new**: no fetch, no texture; its sky is the drawn one. (Measured once with the painting let
 through at Safe: +1.2 MB video on the land, +1.5 MB in the Ashlands, malloc and draw calls unchanged, all stops still
