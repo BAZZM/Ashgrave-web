@@ -4,6 +4,7 @@
     python3 tools/desktop.py                 # Windows: dist/BonsaiBadmen44-windows.zip
     python3 tools/desktop.py --linux         # Linux too: dist/BonsaiBadmen44-linux.zip
     python3 tools/desktop.py --pack-only     # only dist/desktop/BonsaiBadmen44.pck (for running with a Godot binary)
+    python3 tools/desktop.py --single        # and dist/BonsaiBadmen44.exe: one file, the pack inside the .exe
     python3 tools/desktop.py --installer     # and dist/BonsaiBadmen44-setup.exe (needs makensis: apt install nsis)
     python3 tools/desktop.py --build=N       # the build number in the pack (default: the commit's time, yymmddHHMM UTC)
     python3 tools/desktop.py --update-url=U  # where this pack looks for updates ("" turns the updater off: Steam)
@@ -341,6 +342,27 @@ def exe_bytes(platform: str) -> bytes:
     return data
 
 
+def embed(exe: bytes, files: list) -> bytes:
+    """The .exe with the pack appended, as Godot's own "Embed PCK" export lays it out for the loader's end-of-file check:
+    exe, pack (padded to 8), its size as a u64, then "GDPC". The engine finds it before looking for a .pck beside it, so
+    the one file is the whole game; the updater still works (a downloaded pack is started with --main-pack, which wins)."""
+    exe += b"\0" * build.pad(len(exe), 8)
+    pack = build.pack_files(files, embedded=True)
+    pack += b"\0" * build.pad(len(pack), 8)
+    return exe + pack + struct.pack("<Q", len(pack)) + b"GDPC"
+
+
+def single(pack: bytes) -> None:
+    """dist/BonsaiBadmen44.exe (and with --linux dist/BonsaiBadmen44.x86_64): one file to send a tester, no .pck beside it.
+    Antivirus may look harder at an unsigned .exe with data after it; the zip and the installer stay the usual way."""
+    files = desktop_files()
+    for platform in ["windows"] + (["linux"] if "--linux" in sys.argv else []):
+        out = DIST / TEMPLATES[platform][1]
+        out.write_bytes(embed(exe_bytes(platform), files))
+        out.chmod(0o755)
+        print("dist/%s  %.1f MB (the game inside)" % (out.name, out.stat().st_size / 1e6))
+
+
 def installer(exe: bytes, pack: bytes) -> bool:
     """dist/BonsaiBadmen44-setup.exe with NSIS (tools/desktop/installer.nsi): a per-user install, no administrator needed."""
     if not shutil.which("makensis"):
@@ -489,6 +511,8 @@ def main() -> int:
                 if (ROOT / n).is_file():
                     zf.write(ROOT / n, "%s/%s" % (NAME, n))
         print("dist/%s  %.1f MB" % (z.name, z.stat().st_size / 1e6))
+    if "--single" in sys.argv:
+        single(pack)
     if "--installer" in sys.argv:
         installer(exe_bytes("windows"), pack)
     return 0
