@@ -1,6 +1,6 @@
 {
  "$float": ["hp", "dmg", "scale", "damage", "max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry", "combos", "enraged",
-  "hp_per_loop", "dmg_per_loop", "speed_per_loop", "speed_max", "hp_per_tier", "dmg_per_tier", "look_scale", "lighten", "cape", "blade"],
+  "hp_per_loop", "dmg_per_loop", "speed_per_loop", "speed_max", "hp_per_tier", "dmg_per_tier", "look_scale", "lighten", "cape", "blade", "at", "ring"],
 
  "tower": {
   "loop": {"hp": 1.35, "hp_per_loop": 0.3, "dmg_per_loop": 0.2, "speed_per_loop": 0.05, "speed_max": 1.7},
@@ -118,6 +118,65 @@
    "over": {"focus": "@accent", "cape": 1.0, "blade": [1.2, 0.035], "runes": true, "rune_color": "@accent"},
    "combos": [[["O", 1.15, 1.3, "h"]], [["O", 1.25, 1.3, "hf"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"]]],
    "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.8, 1.3, "h"]]]
+  }
+ },
+
+ "quest": {
+  "abbess": {
+   "name": "The Drowned Abbess", "title": "Bell of the Mire, Mother of the Drowned", "level": 28, "kind": "guardian",
+   "place": "bell", "at": [0.0, 5.0], "count": 1, "when": ["active:a2_bell"],
+   "weak": "storm", "resist": "frost",
+   "style": "sentinel", "scale": 1.5, "body": {"$color": "#3D4744"}, "accent": {"$color": "#B3121B"},
+   "max_hp": 420.0, "damage": 17.0, "stats": {"speed": 1.0, "idle_gap": 1.0, "stagger_time": 1.3},
+   "ranged": "caster",
+   "combos": [[["O", 1.2, 1.3, "h"]], [["O", 1.25, 1.3, "hf"]], [["O", 1.1, 1.3, "h"], ["L", 0.7, 1.0], ["R", 0.55, 1.0]], [["L", 0.9, 1.0], ["R", 0.6, 1.0], ["L", 0.55, 1.0]], [["O", 1.15, 1.3, "h"], ["O", 0.8, 1.3, "h"]]],
+   "enraged": [[["R", 0.8, 1.0], ["L", 0.55, 1.0], ["R", 0.5, 1.0], ["O", 0.8, 1.3, "h"]], [["T", 0.9, 1.2], ["L", 0.55, 1.0], ["R", 0.55, 1.0]]],
+   "drop": "bone"
+  },
+  "raider": {
+   "name": "Ashborn Raider", "title": "", "level": 36, "kind": "wild",
+   "place": "hearth", "ring": 7.5, "count": 3, "when": ["active:a3_raid"],
+   "weak": "frost", "resist": "ember",
+   "style": "duelist", "scale": 1.2, "body": {"$color": "#1B1817"}, "accent": {"$color": "#FF731A"},
+   "max_hp": 300.0, "damage": 22.0, "stats": {"speed": 1.2, "idle_gap": 0.8, "stagger_time": 1.2},
+   "combos": [[["L", 0.9, 1.0], ["R", 0.6, 1.0]], [["R", 0.9, 1.0], ["L", 0.6, 1.0]], [["L", 1.0, 1.0, "f"], ["R", 0.6, 1.0]], [["T", 0.95, 1.2], ["L", 0.6, 1.0]], [["R", 0.85, 1.0], ["L", 0.55, 1.0], ["O", 0.7, 1.3]]],
+   "enraged": [[["R", 0.8, 1.0], ["L", 0.5, 1.0], ["R", 0.5, 1.0], ["T", 0.7, 1.2]], [["O", 1.0, 1.3, "f"], ["L", 0.55, 1.0]]],
+   "drop": "cinder"
+  },
+  "gaz": {
+   "name": "Big Gaz Cindermouth", "title": "Warlord of the Ashborn", "level": 44, "kind": "guardian",
+   "place": "glass", "at": [0.0, -5.0], "count": 1, "when": ["active:a3_glass"], "spare_flag": "gaz",
+   "weak": "frost", "resist": "ember",
+   "style": "brute", "scale": 1.75, "body": {"$color": "#141211"}, "accent": {"$color": "#FF731A"},
+   "max_hp": 620.0, "damage": 30.0, "stats": {"speed": 0.9, "idle_gap": 1.25, "winded_time": 1.5, "break_per_parry": 26.0},
+   "combos": [[["T", 1.45, 1.6, "hs"]], [["O", 1.3, 1.5, "h"]], [["L", 1.1, 1.0], ["O", 1.0, 1.5, "h"]], [["R", 1.05, 1.0], ["T", 1.4, 1.6, "hs"]], [["L", 1.0, 1.0], ["R", 0.8, 1.0]]],
+   "enraged": [[["T", 1.25, 1.6, "hs"], ["T", 1.25, 1.6, "hs"]], [["R", 0.9, 1.0], ["L", 0.7, 1.0], ["O", 0.9, 1.5, "h"]]],
+   "drop": "ember_ore"
+  },
+  "precentor": {
+   "name": "The Precentor", "title": "He Who Keeps the Verse", "level": 42, "kind": "guardian",
+   "place": "throne", "at": [0.0, 5.0], "count": 1, "when": ["active:a3_rite"],
+   "weak": "ember", "resist": "storm",
+   "style": "duelist", "scale": 1.4, "body": {"$color": "#D8D0C0"}, "accent": {"$color": "#B3121B"},
+   "max_hp": 380.0, "damage": 24.0, "stats": {"speed": 1.1, "idle_gap": 0.8, "stagger_time": 1.5, "break_max": 80.0},
+   "ranged": "caster",
+   "combos": [[["O", 1.1, 1.3, "h"], ["O", 0.8, 1.3, "h"], ["O", 0.8, 1.3, "h"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"], ["T", 0.7, 1.0], ["O", 0.8, 1.3, "hf"]], [["O", 1.2, 1.3, "hf"], ["O", 0.75, 1.3, "h"], ["L", 0.7, 1.0]], [["L", 0.9, 1.0], ["R", 0.6, 1.0], ["O", 0.8, 1.3, "h"], ["T", 0.7, 1.0]]],
+   "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.7, 1.3, "h"], ["T", 0.7, 1.0], ["O", 0.7, 1.3, "h"], ["O", 0.7, 1.3, "hf"], ["O", 0.8, 1.4, "h"]]],
+   "drop": "cinder"
+  },
+  "king": {
+   "name": "The Unburied King", "title": "Father of Ash, Digger of the Deep", "level": 48, "kind": "guardian",
+   "place": "throne", "at": [0.0, 5.0], "count": 1, "when": ["active:a3_rite"], "after": "precentor",
+   "weak": "frost", "resist": "ember",
+   "style": "boss", "scale": 2.1, "body": {"$color": "#0E0C0B"}, "accent": {"$color": "#FF731A"},
+   "max_hp": 900.0, "damage": 36.0, "stats": {"speed": 0.8, "idle_gap": 1.4, "winded_time": 1.6, "break_per_parry": 22.0},
+   "combos": [[["O", 1.4, 1.5, "h"]], [["L", 1.25, 1.2, "h"]], [["R", 1.25, 1.2, "h"]], [["L", 1.2, 1.2, "h"], ["O", 1.1, 1.5, "h"]], [["T", 1.3, 1.3]]],
+   "enraged": [[["R", 1.0, 1.2, "h"], ["L", 0.9, 1.2, "h"], ["O", 1.0, 1.6, "h"]], [["O", 1.1, 1.6, "hf"], ["T", 1.0, 1.3]], [["T", 1.4, 1.6, "hs"]]],
+   "drop": "cinder"
+  },
+  "jamsheed_last": {
+   "as": "jamsheed", "level": 46, "hp": 1.4, "dmg": 1.3,
+   "place": "gate", "at": [0.0, -6.0], "count": 1, "when": ["active:a3_ledger"], "spare_flag": "jam"
   }
  },
 

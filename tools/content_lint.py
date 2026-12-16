@@ -16,7 +16,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
 FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "rig", "art", "cutscenes", "loot"]
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
-RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
+RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
@@ -167,6 +167,7 @@ def main():
         if f.get("ranged", "") not in ("", *foes["ranged"]):
             err("foes: wild %s is ranged %r, which is not in ranged" % (fid, f.get("ranged")))
     roaming(foes, mats, items, n_arch)
+    quest_foes(foes, mats, d["loot"])
     for rid, r in foes["ranged"].items():
         combos(r.get("combos"), "ranged.%s.combos" % rid)
         combos(r.get("enraged"), "ranged.%s.enraged" % rid)
@@ -204,8 +205,8 @@ def main():
                     if m not in mats:
                         err("%s: %s is not a material" % (st, m))
                 for f in s.get("foes", []):
-                    if f not in foes["wild"]:
-                        err("%s: %s is not a wild foe" % (st, f))
+                    if f not in foes["wild"] and f not in foes.get("quest", {}):
+                        err("%s: %s is not a wild foe or a quest foe" % (st, f))
                 for c in s.get("choices", []):
                     if not (isinstance(c, list) and len(c) == 2):
                         err("%s: a choice is [label, value]: %r" % (st, c))
@@ -271,7 +272,7 @@ def rig(r, items, foes):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + list(foes.get("roaming", {})) + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)
@@ -412,6 +413,51 @@ def cutscenes(c, all_quests, foes):
     for i in sorted(cutscene_art(c)):
         if not ((root / "game" / "art" / (i + ".webp")).exists() or (root / "art" / (i + ".webp")).exists()):
             err("cutscenes: picture %s is in neither game/art/ nor art/ (tools/cut_prep.py)" % i)
+def quest_foes(foes, mats, lt):
+    """foes.json `quest` (the foes a quest stands at a place, quest_foes.gd): a place of land.gd, `when` conditions, its
+    own numbers and attacks (or `as`, a roaming boss), a loot table under its key, a `ranged` kind that exists."""
+    import re
+    src = (Path(__file__).resolve().parent.parent / "game" / "scripts" / "land.gd").read_text()
+    places = set(re.findall(r'^\t\{"id": "(\w+)"', src, re.M))
+    stats = set(re.findall(r'^@export var (\w+)', (Path(__file__).resolve().parent.parent / "game" / "scripts" / "enemy_def.gd").read_text(), re.M))
+    for qid, f in foes.get("quest", {}).items():
+        at = "foes: quest %s" % qid
+        if f.get("place") not in places:
+            err("%s: place %r is not a place of land.gd" % (at, f.get("place")))
+        w = f.get("when")
+        if not (isinstance(w, list) and w and all(isinstance(c, str) for c in w)):
+            err("%s: when is a list of conditions" % at)
+        if not isinstance(f.get("level"), int) or not isinstance(f.get("count"), int):
+            err("%s needs whole level and count" % at)
+        if f.get("after", "") not in ("", *foes["quest"]):
+            err("%s: after %r is not a quest foe" % (at, f.get("after")))
+        if qid not in lt.get("tables", {}):
+            err("%s has no table in loot.json (its win is rolled on the table of its own key)" % at)
+        if "as" in f:
+            if f["as"] not in foes.get("roaming", {}):
+                err("%s: as %r is not a roaming boss" % (at, f["as"]))
+            continue
+        for k in ("name", "style"):
+            if not isinstance(f.get(k), str):
+                err("%s has no %s" % (at, k))
+        for k in ("max_hp", "damage", "scale"):
+            if not isinstance(f.get(k), (int, float)):
+                err("%s has no number %s" % (at, k))
+        if f.get("kind", "wild") not in ("wild", "guardian"):
+            err("%s: kind is wild or guardian" % at)
+        for k in f.get("stats", {}):
+            if k not in stats:
+                err("%s.stats.%s is not a stat of enemy_def.gd" % (at, k))
+        if f.get("drop", "") not in ("", *mats):
+            err("%s drops %r, which is not a material" % (at, f.get("drop")))
+        if f.get("ranged", "") not in ("", *foes["ranged"]):
+            err("%s is ranged %r, which is not in ranged" % (at, f.get("ranged")))
+        if not f.get("combos"):
+            err("%s has no combos" % at)
+        combos(f.get("combos"), "quest.%s.combos" % qid)
+        combos(f.get("enraged", []), "quest.%s.enraged" % qid)
+
+
 def roaming(foes, mats, items, n_arch):
     """foes.json `roaming` (the rare roaming bosses, jamsheed.gd): archetype, combos, drop, spawn regions (biomes of
     land.gd), leap numbers, the drop table (ids that exist, or marked `new` for items not in the game yet) and barks."""
