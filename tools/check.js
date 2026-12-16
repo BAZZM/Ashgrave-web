@@ -1074,7 +1074,8 @@ const SOAK_LIMITS = {
   // (with sound running, a playback copy of a sound may be alive at a reading: single readings jump by ~5-18 MB)
   js: 10 * 1048576, pss_renderer: 20 * 1048576,
   // absolute ceilings over the whole run (wasm heap; Godot video memory at the check's 320x180 viewport)
-  peakHeap: 128 * 1048576, peakVid: 30 * 1048576,
+  // 16 Dec 2026: video 30 -> 27.5 by the rule (25.4 read + 2, rounded up to 0.5) once figures share one mesh an outfit.
+  peakHeap: 128 * 1048576, peakVid: 27.5 * 1048576,
   // the title on an iPhone-shaped page (844x390 CSS pixels at devicePixelRatio 3): Godot video memory
   phoneVid: 48 * 1048576,
 };
