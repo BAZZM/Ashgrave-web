@@ -129,9 +129,9 @@ func on_duel(d: Duel, e: Dictionary) -> void:
 			for a: AttackDef in c:
 				slams += int(a.slam)
 				heavies += int(a.heavy)
-	print("BOSS duel %s name=%s kind=%s hp=%d kind_shot=%s slams=%d heavies=%d longest=%d enraged=%d spare_flag=%s can_spare=%s scale=%.2f" % [e.quest,
+	print("BOSS duel %s name=%s kind=%s hp=%d kind_shot=%s slams=%d heavies=%d longest=%d enraged=%d spare_flag=%s can_spare=%s scale=%.2f hook=%s" % [e.quest,
 		d.def.display_name.replace(" ", "_"), d.def.kind, int(d.def.max_hp), shooter, slams, heavies, longest, d.def.enraged_combos.size(),
-		str(Run.encounter.get("spare_flag", "-")), d.can_spare, float(d.def.look.get("scale", 1.0))])
+		str(Run.encounter.get("spare_flag", "-")), d.can_spare, float(d.def.look.get("scale", 1.0)), d.has_method(&"_spare_foe")])
 	if hold > 0.0:
 		# Pictures (BOSS_SHOTS): time all but stops on the foe for `hold` real seconds, just after the duel's opening.
 		d.get_tree().create_timer(0.9, true, false, true).timeout.connect(func():
@@ -140,6 +140,9 @@ func on_duel(d: Duel, e: Dictionary) -> void:
 			print("BOSS shot %s" % e.quest)
 			d.get_tree().create_timer(hold, true, false, true).timeout.connect(func(): Engine.time_scale = was))
 	d.e_hp = d.def.max_hp * 0.33
+	# A test of the plumbing, not of the balance: the hero is given the health to outlast any of them.
+	d.player_max_hp *= 5.0
+	d.p_hp = d.player_max_hp
 	if _spare:
 		var tree: SceneTree = d.get_tree()
 		var watch := func() -> void:
