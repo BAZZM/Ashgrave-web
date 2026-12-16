@@ -151,6 +151,12 @@ var reward := {}
 
 var tutorial := false
 var tutorial_hint := ""
+## A one-time hint (`teach`): its words, and the real time in ms at which the HUD stops drawing them.
+var teach_id := ""
+var teach_text := ""
+var teach_until := 0
+## When the scripted tutorial ended, in fight time: the HUD's general controls line runs from here.
+var gesture_from := 0.0
 var _tutorial_queue: Array = []
 var _tutorial_slowed := false
 
@@ -678,6 +684,8 @@ func _hurt(dmg: float, dir: int) -> void:
 	fx._hitstop(0.07)
 	fx._buzz(60)
 	posture.p_gain(float(Tune.B1.p_gain_hit) * dmg)
+	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0:
+		teach("flask", "HURT. DRINK: PRESS Q." if hud._desk() else "HURT. DRINK: TAP THE FLASK.")
 	if p_hp <= 0.0 and tutorial:
 		p_hp = 1.0
 	if p_hp <= 0.0:
@@ -706,6 +714,41 @@ func _buffer(kind: String, v := Vector2.ZERO, dir := 0) -> void:
 
 func _add_surge(amount: float) -> void:
 	super_meter = minf(super_meter + amount * surge_rate, 100.0)
+	if super_meter >= 100.0 and teach_id == "":
+		teach("surge", "SURGE IS FULL. PRESS F." if hud._desk() else "SURGE IS FULL. TAP IT.")
+
+
+## A hint shown once per save, the first time its moment comes: `text` in the tutorial's box for a few real seconds.
+## It is drawn and nothing else: no pause, no input gate, no random draw, no fight-clock timer. One a fight, never in
+## the scripted tutorial or a PvP duel, and never under a bot or any test argument (the page passes none; a desktop
+## game passes only --look= and --quality=), so a test's save and log stay as they were. The marks are in
+## `settings.taught`: not in `flags` (quest state, which bots compare) and not in Run.defaults() (pinned), and
+## `settings` is saved and loaded whole, so an older save or build simply has none.
+func teach(id: String, text: String) -> void:
+	if teach_id != "" or tutorial or tutorial_hint != "" or _bot != "" or not pvp.is_empty() or result != "":
+		return
+	# Not beside the general controls line (hud.gd _draw_telegraph), which has the seven seconds after the tutorial.
+	if not Run.data.get("gesture_hint", false) and stats.time - gesture_from < 7.0:
+		return
+	for a in OS.get_cmdline_user_args():
+		if not (a.begins_with("--look=") or a.begins_with("--quality=")):
+			return
+	var seen: Variant = Run.data.settings.get("taught")
+	if not (seen is Dictionary):
+		seen = {}
+		Run.data.settings["taught"] = seen
+	if seen.has(id):
+		return
+	seen[id] = true
+	teach_id = id
+	teach_text = text
+	teach_until = Time.get_ticks_msec() + 3500
+
+
+## The hinted thing was done: its box goes at once.
+func _taught(id: String) -> void:
+	if teach_id == id:
+		teach_until = 0
 
 
 func _element_mult() -> float:
@@ -774,6 +817,7 @@ func input_swipe(v: Vector2) -> void:
 				posture.e_gain(float(Tune.B1.gain_cut) * 0.5)
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
+				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
 			get_tree().create_timer(0.25).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
@@ -857,6 +901,8 @@ func _parry(side: int) -> void:
 		# The counter: the swipe back the other way (an overhead is answered from below).
 		if perfect and shooter == "":
 			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
+			if Run.data.assist:
+				teach("perfect", "PERFECT. FOLLOW THE ARROW.")
 	if perfect and Run.perk("g3"):
 		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
 		e_hp = maxf(e_hp - slash_damage * 1.5, 1.0)
@@ -1005,6 +1051,7 @@ func input_super() -> void:
 	if e_state in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		return
 	super_meter = 0.0
+	_taught("surge")
 	sfx.play("break", 2.0, 0.0)
 	hud.banner("EMBER SURGE", Color(1.0, 0.6, 0.2), 1.0)
 	_shake = 1.2
@@ -1133,6 +1180,7 @@ func input_potion() -> void:
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
 		return
 	Run.data.potions -= 1
+	_taught("flask")
 	p_hp = minf(p_hp + player_max_hp * 0.45, player_max_hp)
 	player.flash(Color(0.3, 1.0, 0.5))
 	hud.banner("FLASK", Color(0.5, 1.0, 0.6), 0.5)
