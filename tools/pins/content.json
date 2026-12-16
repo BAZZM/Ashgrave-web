@@ -14419,13 +14419,33 @@
     "2": "Send No One",
     "3": "A Keeper"
    },
-   "MAIN": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter"],
+   "MAIN": [
+    "a1_thirty_first",
+    "oath",
+    "a1_hand",
+    "a1_stair",
+    "a2_flood",
+    "a2_ending",
+    "a2_mark",
+    "a2_rune",
+    "a2_letter",
+    "a2_bell",
+    "a3_taken",
+    "a3_raid",
+    "a3_glass",
+    "a3_rite",
+    "a3_ledger",
+    "a3_sluice",
+    "a3_court",
+    "a3_after"
+   ],
    "NPCS": {
     "alchemist": "Sister Wren",
     "daz": "Daz the Pedlar",
     "dunn": "Ledger Dunn",
     "elder": "Elder Maren",
     "fisher": "Old Tam",
+    "gaz_npc": "Big Gaz Cindermouth",
     "hobb": "Old Hobb",
     "kayleigh": "Kayleigh",
     "ketch": "Brother Ketch",
@@ -14436,6 +14456,14 @@
     "tyler": "Tyler",
     "villager": "Villager"
    },
+   "NPC_SHOW": {
+    "elder": ["!flag:flooded=maren"],
+    "gaz_npc": ["flag:gaz=spare", "quest:a3_rite"],
+    "kayleigh": [
+     ["!started:a3_taken", "quest:a3_rite"]
+    ]
+   },
+   "OWNED_PAYS": 60,
    "SMALL_TALK": [
     "The tower was quieter when I was young. Or I was.",
     "Tam at the lake says the pike are biting.",
@@ -14539,6 +14567,36 @@
     }
    },
    "CLEARED": "The tower falls silent. Then, far below, a gate opens for the next of your blood.",
+   "ENDINGS": {
+    "finish": {
+     "after": [],
+     "say": ""
+    },
+    "flood_maren": {
+     "after": ["TODO(W) flood, Maren's hand: the sluice opens, the pyre drowns, Maren does not come down."],
+     "say": "TODO(W) flood, Maren's hand: the Regent as the water comes."
+    },
+    "flood_self": {
+     "after": [
+      "TODO(W) flood, the heir's hand: the sluice opens, the pyre drowns, the heir stays at the wheel.",
+      "TODO(W) flood, the heir's hand: the next heir wakes by a cold hearth."
+     ],
+     "say": "TODO(W) flood, the heir's hand: the Regent as the water comes."
+    },
+    "spare": {
+     "after": [
+      "You lowered the sword. The pyre guttered and went dark. For the first time, no one of your blood was owed to it."
+     ],
+     "say": "...Then it ends with me. Go down, child. Leave the door open."
+    },
+    "throne": {
+     "after": [
+      "You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.",
+      "TODO(W) throne: the next heir wakes by the hearth."
+     ],
+     "say": "Long may you burn."
+    }
+   },
    "HEIR_LETTERS": [
     "To my heir: the stair is steep, but our cause is just. Finish it.",
     "To my heir: I got further than my mother. Get further than me.",
