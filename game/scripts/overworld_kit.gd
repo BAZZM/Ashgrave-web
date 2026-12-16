@@ -56,6 +56,10 @@ static func mesh(key: String) -> Mesh:
 	var m: Mesh
 	match key:
 		"trunk": m = MeshKit.lathe([[0.34, 0.0], [0.23, 0.4], [0.18, 2.2], [0.1, 3.0], [0.0, 3.1]], 7)
+		# The cel look's own trees and rocks on the desktop tier (overworld_dress.gd): a scattered tree is trunk and crown in one mesh there.
+		"oak0", "oak1", "oak2", "pine0", "pine1": m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)
+		"dead", "dead1", "dead2" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
+		"rock", "rock1" when dressed(): m = dress().rock(key)
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
 		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
@@ -91,9 +95,12 @@ static func mesh(key: String) -> Mesh:
 		# A gatherable tree: trunk and crown in one surface with baked colours.
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
-			m = MeshKit.merge([[
-				[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
-				[mesh("pine" if pine else "oak"), Transform3D.IDENTITY, Look.tint(Color(0.1, 0.3, 0.2) if pine else Color(0.3, 0.5, 0.14), "leaf")]]], true)
+			if dressed():
+				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_ASH, LEAF_LIFT))
+			else:
+				m = MeshKit.merge([[
+					[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
+					[mesh("pine" if pine else "oak"), Transform3D.IDENTITY, Look.tint(Color(0.1, 0.3, 0.2) if pine else Color(0.3, 0.5, 0.14), "leaf")]]], true)
 		# A gatherable rock: the rock (surface 0) and its five ore crystals (surface 1).
 		"node_copper", "node_iron", "node_ember":
 			var ores: Array = []
@@ -150,6 +157,28 @@ static func _beast_mesh(deer: bool) -> ArrayMesh:
 	if deer:
 		m.surface_set_material(1, mat("antler", Color(0.8, 0.75, 0.62)))
 	return m
+
+
+## The cel look's own trees, rocks and street props on the desktop tier are made by overworld_dress.gd, loaded when first
+## asked for: the phone tier (which keeps the lathe trees) and a look without them never hold that script.
+static var _dress: GDScript
+## How far a crown's colour is lifted from the region's shade toward ash there (the shade itself is all but ink).
+const LEAF_LIFT := 0.42
+
+
+static func dressed() -> bool:
+	return Look.cel() and not Look.lean()
+
+
+static func dress() -> GDScript:
+	if _dress == null:
+		_dress = load("res://scripts/overworld_dress.gd")
+	return _dress
+
+
+## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.
+static func tree_hull(m: Mesh) -> Material:
+	return _dress.tree_hull(m) if _dress != null else null
 
 
 static func _part(parent: Node3D, m: Mesh, pos: Vector3, material: Material, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
