@@ -268,6 +268,11 @@ func _ready() -> void:
 			# --flag=a3_sluice:maren,gaz:spare writes story flags (text values, as a choice writes them).
 			for kv in a.trim_prefix("--flag=").split(",", false):
 				Run.data.flags[kv.get_slice(":", 0)] = kv.get_slice(":", 1) if kv.contains(":") else "1"
+		elif a.begins_with("--spare-flag="):
+			# With --wild= before it: the foe can be spared, as one met with Run.encounter.spare_flag (see spare()).
+			Run.encounter["spare_flag"] = a.trim_prefix("--spare-flag=")
+		elif a == "--a3check":
+			(load("res://scripts/quest3_bot.gd") as GDScript).call(&"run")
 		elif a.begins_with("--hold="):
 			_hold_for = a.trim_prefix("--hold=").split(",")
 		elif a.begins_with("--golden="):
@@ -1364,6 +1369,8 @@ func _end(outcome: String) -> void:
 			Cutscene.event("ending:" + _ending)
 		if _last_guardian():
 			_write_ending()
+		if _bot != "" and _spare_flag() != "":
+			print("SPAREFLAG %s=%s kills=%d" % [_spare_flag(), str(Run.data.flags.get(_spare_flag(), "")), int(Run.data.kills)])
 	if outcome == "win":
 		reward.flawless = stats.hits_taken == 0 and pvp.is_empty()
 		reward.spared = _ending == "spare"
