@@ -22,12 +22,12 @@
  },
 
  "tables": {
-  "thrall": {"kind": "mob", "pools": ["grave"]},
+  "thrall": {"kind": "mob", "pools": ["grave"], "entries": [{"id": "bone", "rarity": "common", "chance": 0.6}]},
   "bandit": {"kind": "mob", "pools": ["outlaw"]},
   "poacher": {"kind": "mob", "pools": ["outlaw", "beast"]},
   "wight": {"kind": "mob", "pools": ["grave", "mire"]},
   "hexer": {"kind": "mob", "pools": ["mire"]},
-  "brute": {"kind": "mob", "pools": ["forge"]},
+  "brute": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "iron_ore", "rarity": "common", "chance": 0.7}, {"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}]},
   "keeper": {"kind": "mob", "pools": ["ruin"]},
   "seer": {"kind": "mob", "pools": ["ruin"]},
   "pyre": {"kind": "mob", "pools": ["ash"]},
@@ -44,7 +44,7 @@
 
   "lesser1": {"kind": "mob", "pools": ["grave"]},
   "lesser2": {"kind": "mob", "pools": ["grave", "mire"]},
-  "lesser3": {"kind": "mob", "pools": ["forge"]},
+  "lesser3": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}]},
   "lesser4": {"kind": "mob", "pools": ["sworn"]},
   "lesser5": {"kind": "mob", "pools": ["ash"]},
   "elite1": {"kind": "elite", "pools": ["sworn"]},

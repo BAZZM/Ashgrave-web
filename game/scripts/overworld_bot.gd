@@ -2278,12 +2278,12 @@ func _lt_main() -> void:
 	var n := {"common": 0, "uncommon": 0, "rare": 0, "legendary": 0}
 	var bad := 0
 	for i in 4000:
-		for d: Dictionary in L.roll("thrall", false).drops:
+		for d: Dictionary in L.roll("lesser1", false).drops:
 			n[d.rarity] += 1
-			bad += 0 if _lt_rar_ok("thrall", d.id, d.rarity) else 1
-	print("LOOT thrall x4000 common=%d uncommon=%d rare=%d legendary=%d" % [n.common, n.uncommon, n.rare, n.legendary])
+			bad += 0 if _lt_rar_ok("lesser1", d.id, d.rarity) else 1
+	print("LOOT lesser1 x4000 common=%d uncommon=%d rare=%d legendary=%d" % [n.common, n.uncommon, n.rare, n.legendary])
 	qb_check(bad == 0 and absf(n.common / 4000.0 - 0.5) < 0.04 and absf(n.uncommon / 4000.0 - 0.15) < 0.03 and absf(n.rare / 4000.0 - 0.03) < 0.015,
-		"thrall drops: rarities as the brief's chances (50%, 15%, 3%) and only what the Grave pool holds")
+		"lesser1 drops (the Grave pool alone; the thrall adds its own bone entry): rarities as the brief's chances (50%, 15%, 3%) and only what the pool holds")
 	var j: Dictionary = L.roll("jamsheed", true)
 	qb_check(int(j.gold) == 500 and _lt_has(j.drops, "tally_page"), "jamsheed (a table with no foe yet): 500 gold and his tally page on the first kill")
 	qb_check(not _lt_has(L.roll("jamsheed", false).drops, "tally_page"), "jamsheed: no tally page after the first kill")

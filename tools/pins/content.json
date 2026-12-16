@@ -4483,6 +4483,18 @@
      ]
     },
     "brute": {
+     "entries": [
+      {
+       "chance": 0.7,
+       "id": "iron_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.25,
+       "id": "ember_ore",
+       "rarity": "uncommon"
+      }
+     ],
      "kind": "mob",
      "pools": ["forge"]
     },
@@ -4627,6 +4639,13 @@
      "pools": ["grave", "mire"]
     },
     "lesser3": {
+     "entries": [
+      {
+       "chance": 0.25,
+       "id": "ember_ore",
+       "rarity": "uncommon"
+      }
+     ],
      "kind": "mob",
      "pools": ["forge"]
     },
@@ -4662,6 +4681,13 @@
      "pools": ["outlaw"]
     },
     "thrall": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "bone",
+       "rarity": "common"
+      }
+     ],
      "kind": "mob",
      "pools": ["grave"]
     },
@@ -5481,14 +5507,10 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "iron_ore",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -5510,12 +5532,28 @@
        "id": "wardens_plate",
        "n": 1,
        "rarity": "rare"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -5529,10 +5567,6 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "iron_ore",
@@ -5545,9 +5579,29 @@
     {
      "drops": [
       {
-       "id": "wardens_plate",
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8093,20 +8147,6 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "iron_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "iron_ore",
@@ -8127,7 +8167,43 @@
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
      "gold": 0
     },
     {
@@ -8141,27 +8217,21 @@
      "gold": 0
     },
     {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
      "drops": [],
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "iron_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "wardens_plate",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
+     "drops": [],
      "gold": 0
     }
    ],
@@ -8846,31 +8916,9 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "grave_dust",
+       "id": "bone",
        "n": 1,
        "rarity": "common"
       }
@@ -8890,9 +8938,9 @@
     {
      "drops": [
       {
-       "id": "gravecutter",
+       "id": "grave_dust",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8903,6 +8951,26 @@
        "id": "gravecutter",
        "n": 1,
        "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8911,6 +8979,30 @@
      "drops": [
       {
        "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       }
