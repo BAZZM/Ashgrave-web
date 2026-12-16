@@ -773,7 +773,7 @@ func input_swipe(v: Vector2) -> void:
 	match e_state:
 		EState.FINISHER:
 			# The swipe that was the execution must not also be the choice (see _hold_finish).
-			if not (_has_choice() and Time.get_ticks_msec() - _fin_at < 350):
+			if not _has_choice() or _choice_ready():
 				_finish()
 		EState.OPEN:
 			if open_reason == "lock":
@@ -1016,7 +1016,8 @@ func input_block(down: bool) -> void:
 	if _late(input_block.bind(down)):
 		return
 	if down and e_state == EState.FINISHER and can_spare:
-		spare()
+		if _choice_ready():
+			spare()
 		return
 	_block_wanted = down
 	if result != "" or not started or paused or p_state == PState.DEAD:
@@ -1037,7 +1038,8 @@ func input_super() -> void:
 	if not pvp.is_empty():
 		return
 	if e_state == EState.FINISHER and result == "":
-		take_throne()
+		if _choice_ready():
+			take_throne()
 		return
 	if result != "" or not started or paused or super_meter < 100.0 or p_state != PState.READY:
 		return
@@ -1153,6 +1155,12 @@ func can_flood() -> bool:
 	return _last_guardian() and str(Run.data.flags.get("a3_sluice", "")) in ["maren", "self"] and not Run.data.flags.has("flooded")
 
 
+## A press made as the foe breaks was aimed at the fight, not at the choice: the finisher takes its choices (spare,
+## throne, sluice, and the killing blow where there is a choice) only 0.35 s after it opens.
+func _choice_ready() -> bool:
+	return Time.get_ticks_msec() - _fin_at >= 350
+
+
 ## Whether the finisher offers anything besides the killing blow.
 func _has_choice() -> bool:
 	return can_spare or _last_guardian()
@@ -1265,7 +1273,8 @@ func input_potion() -> void:
 	if result != "" or not started or paused or p_state == PState.DEAD or not pvp.is_empty():
 		return
 	if e_state == EState.FINISHER and can_flood():
-		flood()
+		if _choice_ready():
+			flood()
 		return
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
 		return

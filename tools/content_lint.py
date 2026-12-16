@@ -206,7 +206,12 @@ def main():
             at = "%s: %s" % (name, qid)
             if q.get("giver") not in npcs:
                 err("%s: giver %r is not in quests.json npcs" % (at, q.get("giver")))
-            for req in q.get("requires", []):
+            reqs = q.get("requires", [])
+            # A list inside the list is "any one of these" (quests.gd all()).
+            for req in [c for r0 in ([reqs] if isinstance(reqs, str) else reqs) for c in (r0 if isinstance(r0, list) else [r0])]:
+                if not isinstance(req, str):
+                    err("%s: requires holds %r, which is not a condition" % (at, req))
+                    continue
                 r = req.lstrip("!")
                 if r.startswith("quest:") and r[6:] not in all_quests:
                     err("%s: requires %s, which is not a quest" % (at, req))
