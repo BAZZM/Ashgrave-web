@@ -37,7 +37,7 @@
     }
    ],
    "finish": [
-    "The thirtieth wrote of a Sworn who sells on the stair. If any man holds that key, it is he. Leave him be for now. I am not ready.",
+    "The key went down with my abbess when the Drowned Bell sank. She taught me the craft, and she rings there still. Leave her be for now. I am not ready.",
     "They crowned him so the fire would have a keeper. A keeper who cannot lift a sword cannot put it out."
    ],
    "reward": {"gold": 80, "xp": {"alchemy": 120}, "item": "ward"},
@@ -234,6 +234,62 @@
    ],
    "reward": {"gold": 200, "xp": {"vitality": 150}, "lore": ["rooks_sent"]},
    "journal": "The Rook's Letter was never sent. Maren sent a rook before each heir, and took the silence for a busy brother."
+  },
+  "a2_bell": {
+   "name": "The Drowned Bell",
+   "act": 2,
+   "order": 245,
+   "giver": "alchemist",
+   "requires": ["quest:a2_flood"],
+   "offer": [
+    {
+     "if": [
+      ["flag:side_hexer=tell", "You know what the water costs, and you still come to my table. I said I was not ready. I find I am tired of saying it."],
+      ["flag:side_hexer=silent", "You came back from the fen quiet, and I let you. Now I send you into it again. I said I was not ready. I am tired of saying it."]
+     ],
+     "else": "I said I was not ready for the key. I have said it every year since the Bell went under. It is a comfortable thing to say."
+    },
+    "The Drowned Bell was my order's chapel. It is sunk to the roof in Mirefen. My abbess went down with it, the key on its cord. She has not stayed down.",
+    "She taught me the craft. Now she rings the dead up out of the fen. Lay her down, and bring me what she wears."
+   ],
+   "accept": "I will go to the Bell.",
+   "decline": "Not yet.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "bell",
+     "text": "Go to the Drowned Bell, the sunk chapel in Mirefen.",
+     "track": "Go to the Drowned Bell",
+     "say": ["A chapel roof and a bell tower stand out of black water. The bell is under the surface, and it is ringing."]
+    },
+    {
+     "do": "kill",
+     "foes": ["abbess"],
+     "need": 1,
+     "text": "Lay the Drowned Abbess to rest at the Drowned Bell.",
+     "track": "Defeat the Drowned Abbess",
+     "say": ["The bell stops. A brass key on a wet cord is in your hand. Under all that water, it is not even green."]
+    },
+    {
+     "do": "talk",
+     "to": "alchemist",
+     "text": "Take the sluice key to Sister Wren in Ballusbag.",
+     "track": "Take Wren the sluice key",
+     "say": [
+      "Brass, and not even green. She oiled it every week of her life and, it seems, after. Give it here. No. Hold it a moment longer. Then give it here.",
+      "She said once that we were trying to drown a god with buckets. She laughed, and went back to the digging. I have thought about that laugh."
+     ]
+    }
+   ],
+   "finish": [
+    "Now I have the key and no excuse. A key is the small part. When I ask you for the rest, I will ask it plainly, and not before I must.",
+    {
+     "if": [["flag:side_hexer=tell", "You know what the rest is. Do not offer it. I will not have it offered. It must be asked for."]],
+     "else": "Do not ask me yet what the rest is. Go and climb. I will be here, holding a key, which is new."
+    }
+   ],
+   "reward": {"gold": 140, "xp": {"alchemy": 180}, "flags": {"sluice_key": "1"}},
+   "journal": "The Drowned Abbess, Wren's old teacher, is at rest. Wren holds the sluice key. She has not said what else it needs."
   }
  },
  "lore": {
@@ -244,7 +300,13 @@
   "Cistern Lurker": {"intro": ["...the sluice... shut...", "...not yours to open..."], "death": "...the water kept it..."},
   "Forge Hand": {"intro": ["Hold it out. I will strike the mark.", "Another blade for the pile."], "death": "...reforge... me..."},
   "Rook Sentry": {"intro": ["Nothing flies in. Nothing flies out.", "The letter stays."], "death": "...he stopped sleeping..."},
-  "Ruin Seer": {"intro": ["Say the wording back to me. Exact.", "Say it as it is cut. Not as you remember it."], "death": "...who scratched it..."}
+  "Ruin Seer": {"intro": ["Say the wording back to me. Exact.", "Say it as it is cut. Not as you remember it."], "death": "...who scratched it..."},
+  "The Drowned Abbess": {
+   "intro": ["The bell rings for thee, heir. It rang for thirty.", "Come down, heir. The water is so quiet."],
+   "again": "We tried to drown a god with buckets. Look at us now.",
+   "enrage": "Sink.",
+   "death": "...tell Wren... the key was never the hard part..."
+  }
  },
  "idle": {
   "elder": {
