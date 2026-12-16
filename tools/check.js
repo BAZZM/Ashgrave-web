@@ -491,7 +491,7 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -1732,6 +1732,46 @@ scenario('act2-keep', 'Act 2, part one after the other Act 1 ending (keep, bribe
   args: ['--autoplay=gather', '--questbot=act2', '--seed=a2keep', '--pick=2'], finish: /^ACT2 (DONE|FAILED)/, seconds: 1500,
   verify: act2Verify(13),
 }), true);
+
+// Act 3's engine (docs/story/ACT3_PLAN.md section 4, E). The last duel taken to each of its endings by the duel's
+// test arguments (duel.gd: --ending=, --relics=, --flag=): what Run.data.flags.ending says, whether a new heir takes
+// up the sword (throne; flood with the heir's own hand on the sluice), who holds the throne next, and that the
+// sluice is offered only with a hand promised to it. Then a foe met with spare_flag, spared and killed, and the
+// quest engine's own additions (quest3_bot.gd: conditional choices, cinders, owned item rewards, npc_show).
+scenario('endings', 'the Regent duel to each of the four endings (flags.ending, new bloodline on throne and on flood by the heir\'s own hand), spare_flag, and the Act 3 quest engine self-check', async (ctx) => {
+  const last = ['--autoplay=x', '--kind=guardian', '--floor=5'];
+  const ending = (re) => (lines) => {
+    const l = lineOf(lines, /^ENDING /);
+    return l && re.test(l) ? null : `expected ${re}, got: ${l}`;
+  };
+  const line = (start, re) => (lines) => {
+    const l = lineOf(lines, start);
+    return l && re.test(l) ? null : `expected ${re}, got: ${l}`;
+  };
+  const runs = [
+    ['finish', [...last, '--ending=finish'], ending(/^ENDING finish bloodline=1 loop=1 in_tower=true flags=\{"ending":"finish"\} next=The Hollow Regent$/)],
+    ['spare', [...last, '--relics=5', '--ending=spare'], ending(/^ENDING spare bloodline=1 loop=1 in_tower=true flags=\{"ending":"spare"\} /)],
+    ['spare without the relics is a finish', [...last, '--ending=spare'], ending(/^ENDING finish bloodline=1 /)],
+    ['throne', [...last, '--ending=throne'], ending(/^ENDING throne bloodline=2 loop=1 in_tower=false flags=.*"throne":true.* next=The Usurper King$/)],
+    ['the Usurper finished', [...last, '--flag=throne:1', '--ending=finish'], ending(/^ENDING finish bloodline=1 .* next=The Usurper King$/)],
+    ['flood, the heir\'s hand', [...last, '--flag=a3_sluice:self', '--ending=flood'], ending(/^ENDING flood bloodline=2 loop=1 in_tower=false flags=.*"flooded":"self"/)],
+    ['flood, Maren\'s hand', [...last, '--flag=a3_sluice:maren', '--ending=flood'], ending(/^ENDING flood bloodline=1 loop=1 in_tower=true flags=.*"flooded":"maren"/)],
+    ['no flood without a hand on the sluice', [...last, '--flag=a3_sluice:none', '--ending=flood'], ending(/^ENDING finish bloodline=1 /)],
+    ['no second flood', [...last, '--flag=a3_sluice:maren,flooded:maren', '--ending=flood'], ending(/^ENDING finish bloodline=1 /)],
+    ['spare_flag, spared', ['--autoplay=x', '--wild=thrall', '--spare-flag=gaz', '--ending=spare', '--a3check'], (lines) =>
+      line(/^SPAREFLAG /, /^SPAREFLAG gaz=spare kills=1$/)(lines) || line(/^A3CHECK /, /^A3CHECK ok /)(lines)],
+    ['spare_flag, killed', ['--autoplay=x', '--wild=thrall', '--spare-flag=gaz', '--ending=finish'], line(/^SPAREFLAG /, /^SPAREFLAG gaz=kill kills=1$/)],
+  ];
+  const notes = [];
+  let ok = true;
+  for (const [name, args, verify] of runs) {
+    const res = await solo(ctx, { args, finish: /^RESULT /, seconds: 120, verify: (lines) => verify(lines) || expectResult(/^RESULT win /)(lines) });
+    ok = ok && res.ok;
+    notes.push(`${name}: ${res.ok ? 'ok' : 'FAILED'}`);
+    if (!res.ok) notes.push(...res.notes);
+  }
+  return { ok, notes };
+}, true);
 
 // The same act with the page reloaded three times on the way (after a talk step, in the middle of a kill count,
 // after the tablet is found in the tower), the game continuing from what it saved. With WRITE_FIXTURES=1 the saves
