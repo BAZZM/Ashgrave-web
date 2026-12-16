@@ -15,6 +15,10 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
 FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "rig", "art", "cutscenes", "loot"]
+# Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
+# the Act 3 ids of quests.json `main` point at nothing yet.
+ACT3 = "quests_act3"
+ACT3_MAIN = {"a2_bell", "a3_taken", "a3_raid", "a3_glass", "a3_rite", "a3_ledger", "a3_sluice", "a3_court", "a3_after"}
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
 RIG_NPCS = ["elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz"]
@@ -77,8 +81,19 @@ def main():
         if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
             err("%s.json: \"$float\" must be a list of key names" % name)
         walk(d[name], "", name)
+    quest_files = FILES[5:10]
+    if (DATA / (ACT3 + ".json")).exists():
+        quest_files = quest_files + [ACT3]
+        try:
+            d[ACT3] = json.loads((DATA / (ACT3 + ".json")).read_text())
+            d[ACT3].pop("$float", None)
+            walk(d[ACT3], "", ACT3)
+            if not isinstance(d[ACT3].get("quests"), dict):
+                err("%s.json: no table \"quests\"" % ACT3)
+        except (OSError, ValueError) as e:
+            err("%s.json: %s" % (ACT3, e))
     for p in sorted(DATA.glob("*.json")):
-        if p.stem not in FILES:
+        if p.stem not in FILES and p.stem != ACT3:
             err("%s: not a file tools/content_lint.py knows; add it to FILES" % p.name)
     if bad:
         return report()
@@ -173,17 +188,20 @@ def main():
 
     all_quests = {}
     lore = set()
-    for name in FILES[5:10]:
+    for name in quest_files:
         for qid in d[name]["quests"]:
             if qid in all_quests:
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
             all_quests[qid] = name
         lore |= set(d[name].get("lore", {}))
     npcs = quests["npcs"]
+    for who in quests.get("npc_show", {}):
+        if who not in npcs:
+            err("quests: npc_show names %s, which is not in npcs" % who)
     for qid in quests["main"]:
-        if qid not in all_quests:
+        if qid not in all_quests and not (qid in ACT3_MAIN and ACT3 not in quest_files):
             err("quests: main has %s, which is not a quest" % qid)
-    for name in FILES[5:10]:
+    for name in quest_files:
         for qid, q in d[name]["quests"].items():
             at = "%s: %s" % (name, qid)
             if q.get("giver") not in npcs:
@@ -200,15 +218,18 @@ def main():
                     err("%s: do %r is not one of %s" % (st, s.get("do"), sorted(STEP_KINDS)))
                 if "to" in s and s["to"] not in npcs:
                     err("%s: to %r is not an npc" % (st, s["to"]))
+                for pair in s.get("to_if", []):
+                    if not (isinstance(pair, list) and len(pair) == 2 and pair[1] in npcs):
+                        err("%s: to_if wants [conditions, npc]: %r" % (st, pair))
                 for m in s.get("mats", {}):
                     if m not in mats:
                         err("%s: %s is not a material" % (st, m))
                 for f in s.get("foes", []):
-                    if f not in foes["wild"]:
-                        err("%s: %s is not a wild foe" % (st, f))
+                    if f not in foes["wild"] and f not in foes.get("quest", {}):
+                        err("%s: %s is not a wild foe or a quest foe" % (st, f))
                 for c in s.get("choices", []):
-                    if not (isinstance(c, list) and len(c) == 2):
-                        err("%s: a choice is [label, value]: %r" % (st, c))
+                    if not (isinstance(c, list) and len(c) in (2, 3) and all(isinstance(x, str) for x in c[:2])):
+                        err("%s: a choice is [label, value] or [label, value, conditions]: %r" % (st, c))
             rw = q.get("reward", {})
             for sk in rw.get("xp", {}):
                 if sk not in skills["skills"]:
