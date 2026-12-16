@@ -643,7 +643,7 @@
       ],
       [
        "flag:ending=throne",
-       "You wake in the barrow by the hearth, another's skill in your hands. Up the hill the pyre burns with a face you nearly know."
+       "The arms at the gate this morning were the last heir's. The last heir is not dead. They fit you all the same."
       ],
       [
        "flag:ending=flood",
@@ -654,7 +654,7 @@
           "Black water stands in the Pyre Court. You go down past the open sluice. A grey cloak is caught on the wheel."
          ]
         ],
-        "else": "You wake in the barrow by the hearth. It is cold. No light comes from the square. Somebody has you by the collar."
+        "else": "You are the first of the blood to wake with no fire on the hill. The square is dark. The cold is new to everyone."
        }
       ],
       [
