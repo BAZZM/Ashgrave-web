@@ -139,7 +139,7 @@ static func cond(c: String) -> bool:
 
 
 ## A line, a list of lines or a variant {"if": [[condition, value], ...], "else": value}, as a flat
-## list of non-empty strings. The first matching condition wins.
+## list of non-empty strings. The first matching condition wins; a condition may be a list (see all()).
 static func lines(v: Variant) -> Array:
 	var out: Array = []
 	if v is String:
@@ -150,7 +150,7 @@ static func lines(v: Variant) -> Array:
 			out.append_array(lines(x))
 	elif v is Dictionary:
 		for pair in v.get("if", []):
-			if cond(pair[0]):
+			if all(pair[0]):
 				return lines(pair[1])
 		return lines(v.get("else", ""))
 	return out
