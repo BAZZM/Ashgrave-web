@@ -121,7 +121,9 @@ func flag_args() -> PackedStringArray:
 
 func _flags_boot() -> bool:
 	var user := OS.get_cmdline_user_args()
-	if FLAG_MARK in user:
+	# A pack the updater started never leaves before its first frame: boot(), in the run that started it, would read
+	# that as "did not start". It has the arguments that run was given.
+	if FLAG_MARK in user or Update.on_main_pack() > 0:
 		return false
 	var add := PackedStringArray()
 	for f in flag_args():

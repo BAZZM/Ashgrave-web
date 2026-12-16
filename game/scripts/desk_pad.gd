@@ -154,6 +154,14 @@ func _button(index: JoyButton, down: bool) -> void:
 
 func _process(delta: float) -> void:
 	if Input.get_connected_joypads().is_empty() and not _test:
+		# The pad is gone (unplugged, or asleep): nothing it held stays held, and the hero does not walk on.
+		if not _held.is_empty() or _click or _walking:
+			_release_all()
+			_walk(_world(), Vector2.ZERO)
+			_walking = false
+		_trig.clear()
+		_flick_r = false
+		_flick_l = false
 		return
 	if desk.ui.is_open():
 		_release_all()

@@ -91,7 +91,7 @@ node tools/check.js --quick
 
 Add the scenarios your change touches by name (`--quick act1 loot`), and
 `budget` by name when you add art, shaders or scripts that load at the start
-(the quick tier checks only download size). The whole run (43 scenarios,
+(the quick tier checks only download size). The whole run (46 scenarios,
 about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash
@@ -104,7 +104,7 @@ runs one client and prints its console, for trying bot modes.
 
 Two kinds of scenario guard a refactor (both explained at the end of
 `docs/PERF_BUDGET.md`). `budget` fails when the download or the memory at
-fixed stops passes a limit. `pin` (three scenarios, about a minute) compares
+fixed stops passes a limit. `pin` (four scenarios, about two minutes) compares
 the game's content tables, enemies, character builder and three scenes with
 the files in `tools/pins/`; a change that is meant to alter nothing must leave
 those files alone.

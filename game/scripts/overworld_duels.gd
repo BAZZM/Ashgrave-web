@@ -6,6 +6,11 @@ var ow: Overworld
 var _duel_ents: Array = []
 var _pvp_pending := ""
 var _pending_card := {}
+## True when the answer awaited is to my own "attack" (a staked zone duel), not to a challenge for honour.
+var _pvp_forced := false
+## id -> ticks (ms) when their challenge last opened the accept/decline dialogue here.
+var _asked := {}
+const ASK_AGAIN_MS := 20000
 ## Game time (ow._t) when the last duel began or ended; the manual Unstuck keeps away from fights.
 var last_fight_t := -99.0
 
@@ -140,6 +145,7 @@ func _challenge(e: Dictionary) -> void:
 		return
 	var forced: bool = ow.in_zone() and e.get("zone", false)
 	_pvp_pending = e.id
+	_pvp_forced = forced
 	Online.send_to(e.id, {"k": "attack" if forced else "challenge", "card": _my_card(), "st": ow.remotes._my_state()})
 	Run.captions.append("You fall on them, sword out." if forced else "Challenge sent. Waiting for their answer.")
 
@@ -150,22 +156,30 @@ func _busy() -> bool:
 
 func _net_message(from: String, m: Dictionary) -> void:
 	if m.get("st") is Dictionary and not Online.players.has(from):
-		var st: Dictionary = m.st
-		st.seen = Time.get_ticks_msec()
-		st.n = m.get("n", "?")
-		Online.players[from] = st
+		var st: Dictionary = Online.clean_state(m.st)
+		if not st.is_empty() and Online.players.size() < Online.MAX_PLAYERS:
+			st.seen = Time.get_ticks_msec()
+			st.n = str(m.n).left(16) if m.get("n") is String else "?"
+			Online.players[from] = st
 	if ow.duel != null and not ow.duel.pvp.is_empty():
 		return
-	var who := String(m.get("n", "Someone")).left(16)
-	match String(m.get("k", "")):
+	var who := str(m.n).left(16) if m.get("n") is String else "Someone"
+	var card: Dictionary = m.card if m.get("card") is Dictionary else {}
+	match str(m.get("k", "")):
 		"challenge":
 			if _busy() and ow._bot == "":
 				Online.send_to(from, {"k": "busy"})
 			elif ow._bot == "pvp_b":
-				pvp_answer("pvp:accept:" + from, m.get("card", {}))
+				pvp_answer("pvp:accept:" + from, card)
+			elif Time.get_ticks_msec() - int(_asked.get(from, -ASK_AGAIN_MS)) < ASK_AGAIN_MS:
+				# The same player asked a moment ago: no second dialogue yet.
+				Online.send_to(from, {"k": "busy"})
 			else:
-				_pending_card = m.get("card", {})
-				ow.hud.talk({"name": who, "lines": ["%s, combat level %d, challenges you to a duel. Nothing is at stake but honour." % [who, int(m.get("card", {}).get("cl", 1))]],
+				if _asked.size() >= 64:
+					_asked.clear()
+				_asked[from] = Time.get_ticks_msec()
+				_pending_card = card
+				ow.hud.talk({"name": who, "lines": ["%s, combat level %d, challenges you to a duel. Nothing is at stake but honour." % [who, int(_card_num(card, "cl", 1.0))]],
 					"choices": [["Accept.", "pvp:accept:" + from], ["Decline.", "pvp:decline:" + from]]})
 		"attack":
 			if _busy() or not ow.in_zone():
@@ -173,11 +187,13 @@ func _net_message(from: String, m: Dictionary) -> void:
 			else:
 				Online.send_to(from, {"k": "accept", "card": _my_card(), "zone": true})
 				ow.hud.announce("%s attacks!" % who)
-				_start_pvp(from, who, m.get("card", {}), false, true)
+				_start_pvp(from, who, card, false, true)
 		"accept":
 			if from == _pvp_pending and ow.duel == null:
 				_pvp_pending = ""
-				_start_pvp(from, who, m.get("card", {}), true, m.get("zone", false))
+				# A stake only when I sent the "attack" myself: the answer alone cannot make one.
+				var staked: Variant = m.get("zone", false)
+				_start_pvp(from, who, card, true, _pvp_forced and typeof(staked) == TYPE_BOOL and bool(staked))
 		"decline":
 			if from == _pvp_pending:
 				_pvp_pending = ""
@@ -186,6 +202,14 @@ func _net_message(from: String, m: Dictionary) -> void:
 			if from == _pvp_pending:
 				_pvp_pending = ""
 				Run.captions.append("%s cannot fight right now." % who)
+
+
+## A number from another player's card; `fallback` when it is missing or no finite number.
+static func _card_num(card: Dictionary, key: String, fallback: float) -> float:
+	var v: Variant = card.get(key, fallback)
+	if typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v)):
+		return clampf(float(v), 0.0, 1.0e6)
+	return fallback
 
 
 func pvp_answer(action: String, card := {}) -> void:
@@ -220,8 +244,8 @@ func _start_pvp(id: String, who: String, card: Dictionary, i_go_first: bool, zon
 	ow.duel.host = ow
 	ow.duel.player = ow.hero
 	ow.duel.foes = [{"node": e.node, "def": null, "enc": {}}]
-	ow.duel.pvp = {"id": id, "name": who, "first": i_go_first, "zone": zone, "max_hp": float(card.get("hp", 100.0)),
-		"cv": mini(Tune.CV, int(card.get("cv", 1)))}
+	ow.duel.pvp = {"id": id, "name": who, "first": i_go_first, "zone": zone, "max_hp": maxf(_card_num(card, "hp", 100.0), 1.0),
+		"cv": mini(Tune.CV, int(_card_num(card, "cv", 1.0)))}
 	ow.hud.screen = ""
 	ow.hud.visible = false
 	ow.add_child(ow.duel)

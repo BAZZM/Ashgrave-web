@@ -20,6 +20,11 @@ var _atk_queue: Array = []
 ## Tick combat (docs/TICK_COMBAT.md): the other player's clock, estimated from the pings (combat_tick.gd, Sync).
 var sync := Tick.Sync.new()
 
+## What the other player may claim (the relay is public, so a message is not trusted). The stake is what duel.gd
+## takes at most; the hardest honest blow is slash_damage * 2.6, under 300 for a maxed hero with no boons.
+const NET_STAKE_MAX := 200.0
+const NET_DMG_MAX := 2000.0
+
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
@@ -189,6 +194,17 @@ static func _swipe_vec(letter: String) -> Vector2:
 	return Vector2(0, 1)
 
 
+static func _net_is_num(v: Variant) -> bool:
+	return typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v))
+
+
+## A number from the other player, held to lo..hi; `fallback` when it is no number at all (or NaN, or infinite).
+static func _net_num(v: Variant, fallback: float, lo: float, hi: float) -> float:
+	if not _net_is_num(v):
+		return fallback
+	return clampf(float(v), lo, hi)
+
+
 func _pvp_message(from: String, m: Dictionary) -> void:
 	if from != String(d.pvp.id):
 		return
@@ -201,31 +217,34 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 	if Tick.on and sync.heard(m, float(Time.get_ticks_msec())):
 		# No round trip yet: answer at once so both sides have one before the first blow.
 		_send({"k": "ping", "hp": d.p_hp})
-	if m.has("hp"):
+	if _net_is_num(m.get("hp")):
 		d.e_hp = clampf(float(m.hp), 0.0, d.def.max_hp)
-	if m.has("po") and d.posture.pvp_new():
+	if _net_is_num(m.get("po")) and d.posture.pvp_new():
 		d.e_posture = clampf(float(m.po), 0.0, 100.0) / 100.0 * d.def.break_max
 	match String(m.get("k", "")):
 		"pst":
-			var q := int(m.get("q", 0))
+			var q := int(_net_num(m.get("q"), 0.0, 0.0, 1.0e9))
 			if d.posture.pvp_new() and q > _opp_q:
 				_opp_q = q
 				print("PVP pst heard q=%d" % q)
 				d.e_posture = d.def.break_max
-				d.pvp_exec_until = Time.get_ticks_msec() + int(clampf(float(m.get("pb", 2.5)), 0.0, 3.0) * 1000.0)
+				d.pvp_exec_until = Time.get_ticks_msec() + int(_net_num(m.get("pb", 2.5), 2.5, 0.0, 3.0) * 1000.0)
 				d.hud.banner("POSTURE BROKEN", Color(1.0, 0.85, 0.3), 0.9)
 				d.fx.posture_broken()
 		"atk":
-			if int(m.get("x", 0)) == 1 and d.posture.pvp_new() and Time.get_ticks_msec() < _my_pst_until + int(float(Tune.B1.pvp_grace) * 1000.0):
-				_exec_hit(int(m.dir))
+			if not (_net_is_num(m.get("dir")) and _net_is_num(m.get("dmg"))):
+				return
+			var a_dir := clampi(int(m.dir), 0, 3)
+			if int(_net_num(m.get("x"), 0.0, 0.0, 9.0)) == 1 and d.posture.pvp_new() and Time.get_ticks_msec() < _my_pst_until + int(float(Tune.B1.pvp_grace) * 1000.0):
+				_exec_hit(a_dir)
 				return
 			if d.e_state == Duel.EState.INTRO:
 				d.e_state = Duel.EState.IDLE
 			d.pvp_turn = "defend"
 			_pvp_wait = 0.0
 			_pvp_turn_due = false
-			var incoming := AttackDef.make(int(m.dir), 0.9, float(m.dmg))
-			if Tick.on and m.has("tk") and m.has("tw"):
+			var incoming := AttackDef.make(a_dir, 0.9, clampf(float(m.dmg), 0.0, NET_DMG_MAX))
+			if Tick.on and _net_is_num(m.get("tk")) and _net_is_num(m.get("tw")):
 				incoming.set_meta("tk", int(m.tk))
 				incoming.set_meta("tw", clampi(int(m.tw), 1, 600))
 			if d.e_state == Duel.EState.WINDUP:
@@ -236,7 +255,7 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			_begin_defence(incoming)
 		"res":
 			var at := d.enemy.get_clash_point() + Vector3(randf_range(-0.3, 0.3), 0.4, 0)
-			match String(m.o):
+			match str(m.get("o", "")):
 				"hit":
 					d.enemy.play(&"hit", [-1, 1].pick_random(), 0.12)
 					d.enemy.flash(Color(1.0, 0.9, 0.7))
@@ -260,7 +279,7 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 					d.sfx.layer("L6")
 					d.hud.float_text("BLOCKED", at, Color(0.7, 0.8, 1.0))
 				"parried":
-					var pf := int(m.get("pf", 0)) == 1
+					var pf := int(_net_num(m.get("pf"), 0.0, 0.0, 9.0)) == 1
 					if pf:
 						d.sfx.layer("L3")
 					else:
@@ -272,11 +291,14 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 					# Being parried costs me posture (the defender's blow, perfect or not, fills my bar).
 					if d.posture.pvp_new():
 						d.posture.p_gain_pct(float(Tune.B1.pvp_parried_base) * float(Tune.B1.gain_perfect if pf else Tune.B1.gain_parry))
-					d._hurt(float(m.get("rip", 10.0)), AttackDef.Dir.LEFT)
+					d._hurt(_net_num(m.get("rip", 10.0), 0.0, 0.0, NET_DMG_MAX), AttackDef.Dir.LEFT)
 		"turn":
 			_pvp_turn_due = true
 		"dead":
-			var won := int(m.get("gold", 0))
+			# Garlic changes hands only in a staked (zone) duel, and never more than the loser's game can take.
+			var won := 0
+			if d.pvp.zone:
+				won = int(_net_num(m.get("gold"), 0.0, 0.0, NET_STAKE_MAX))
 			Run.data.gold += won
 			Run.data.pvp_w += 1
 			d.reward.gold = won

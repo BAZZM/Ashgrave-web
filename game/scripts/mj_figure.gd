@@ -219,7 +219,7 @@ static func _read_manifest() -> void:
 	var man: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
 	if not (man is Dictionary):
 		push_warning("MJ modular: no manifest; only the hero goes modular, in the built-in outfit")
-		_man_read = true
+		_man_read = _bytes.has("mod_manifest.json")  # a request that failed is asked again by the next figure (_get)
 		return
 	for pc in (man as Dictionary).get("pieces", []):
 		if pc is Dictionary:
@@ -244,6 +244,8 @@ func _anims_ready() -> void:
 	if not is_instance_valid(_rv):
 		return
 	if not _lib_tried:
+		if not _bytes.has(_lib_file()):
+			return  # the request failed and the next figure asks again (_get): this one keeps KayKit's clips
 		_lib_tried = true
 		_lib_mj = _read_lib()
 		if _lib_mj != null:
@@ -347,6 +349,8 @@ static func _read_lib() -> AnimationLibrary:
 
 
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
+## A request that fails is not kept: `done` finds no bytes, and the next figure to want the file asks again, until it
+## has failed FAIL_MAX times (then it is missing for the session, so a file that is not there is not asked for forever).
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
 static func _get(file: String, done: Callable) -> void:
@@ -369,15 +373,26 @@ static func _get(file: String, done: Callable) -> void:
 	http.accept_gzip = false  # a host that gzips (GitHub Pages): the browser has already unpacked the body, and unpacking it again fails
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
 	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
-		_bytes[file] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
 		http.queue_free()
-		_arrived(file))
+		_got(file, body, result == HTTPRequest.RESULT_SUCCESS and code == 200))
 	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
 	(func() -> void:
 		if http.request(url) != OK:
 			http.queue_free()
+			_got(file, PackedByteArray(), false)).call_deferred()
+
+
+const FAIL_MAX := 3
+static var _failed := {}  # file -> requests that failed
+static func _got(file: String, body: PackedByteArray, ok: bool) -> void:
+	if ok:
+		_failed.erase(file)
+		_bytes[file] = body
+	else:
+		_failed[file] = int(_failed.get(file, 0)) + 1
+		if int(_failed[file]) >= FAIL_MAX:
 			_bytes[file] = PackedByteArray()
-			_arrived(file)).call_deferred()
+	_arrived(file)
 
 
 static func _arrived(file: String) -> void:
@@ -950,6 +965,7 @@ func _seat(holder: Node3D) -> void:
 ## dropped; the build sliders are set on the body and on every piece; then the cloth chains get their springs.
 var _mod_left := 0
 var _mod_hide := {}
+var _mod_lost := false  # a piece did not arrive: the body's skin stays under it, and the outfit is not kept ready-made
 var _mod_meshes: Array = []
 func _hull() -> bool:
 	return _hero or not _light
@@ -990,6 +1006,8 @@ func _keep_made() -> void:
 
 
 func _keep_made_now() -> void:
+	if _mod_lost:
+		return  # a piece is missing: the next figure in this outfit dresses in full, and asks for the piece again
 	var mi: MeshInstance3D = null
 	for m_ in _mod_meshes:
 		if (m_ as Node).name == &"MJMerged":
@@ -1061,8 +1079,6 @@ func _wear() -> void:
 		_maker = true
 	_mod_left = pieces.size()
 	for pc in pieces:
-		for r in (_man_pieces.get(pc, {}) as Dictionary).get("hides_regions", []):
-			_mod_hide["hide_" + str(r)] = true
 		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
 	if pieces.is_empty():
 		_worn()
@@ -1207,7 +1223,11 @@ func _piece(file: String) -> void:
 	var scene := _scene(file)
 	if scene == null:
 		push_warning("MJ figure: no piece %s" % file)
+		_mod_lost = true
 	else:
+		# The body's skin under this piece is left out (_worn) only now that the piece is here.
+		for r in (_man_pieces.get(file.trim_prefix("mod_").trim_suffix(".glb"), {}) as Dictionary).get("hides_regions", []):
+			_mod_hide["hide_" + str(r)] = true
 		var from: Skeleton3D = null
 		for sk in scene.find_children("*", "Skeleton3D", true, false):
 			from = sk

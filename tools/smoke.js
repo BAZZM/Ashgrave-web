@@ -4,6 +4,7 @@
 //   node tools/smoke.js [screenshot.png] [query-string]
 //
 // e.g. node tools/smoke.js /tmp/shot.png "relay=ws://127.0.0.1:9001"
+// A query without `relay=` gets a relay that is not there (see `givenQuery` below), never the public ones.
 // Needs Playwright with Chromium. Uses software WebGL, so expect 2-4 fps.
 const http = require('http');
 const fs = require('fs');
@@ -13,7 +14,9 @@ const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const shot = process.argv[2] || path.join(os.tmpdir(), 'ashgrave-smoke.png');
-const query = process.argv[3] || '';
+// With no relay named the game is given this server's own port as its relay: nothing answers a WebSocket there,
+// so a smoke run is never a stranger in the players' shared world (the public relays are the game's default).
+const givenQuery = process.argv[3] || '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.png': 'image/png', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };
 
 const server = http.createServer((req, res) => {
@@ -39,7 +42,9 @@ server.listen(0, '127.0.0.1', async () => {
     if (text.startsWith('WebSocket connection to')) return;
     if (m.type() === 'error' || /SCRIPT ERROR|Parse Error/.test(text)) errors.push(text);
   });
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?${query}`);
+  const port = server.address().port;
+  const query = /(^|&)relay=/.test(givenQuery) ? givenQuery : `${givenQuery}${givenQuery ? '&' : ''}relay=ws://127.0.0.1:${port}`;
+  await page.goto(`http://127.0.0.1:${port}/index.html?${query}`);
   await page.waitForTimeout(20000);
   // Tap past the title screen.
   for (let i = 0; i < 2; i++) {
