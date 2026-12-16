@@ -972,7 +972,8 @@ scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.
 // a kill (Run.on_win's land path, which calls Quests.on_kill) and rolls its loot table, and the land comes back. The King
 // stands only after the Precentor falls. `spare_flag` reaches the duel; where the duel has the engine lane's hook
 // (Duel._spare_foe) Gaz's flag must read `spare` in the first run and `kill` in the second, and Jamsheed's `kill`.
-// BOSS_SHOTS=DIR also takes a picture of each in its duel at 817x645 in the cel look (`--boss-hold`).
+// BOSS_SHOTS=DIR also takes two pictures of each at 817x645 in the cel look: at its place on the land (`--boss-view`)
+// and in its duel (`--boss-hold`).
 function parseBoss(lines) {
   const out = {};
   for (const l of lines) {
@@ -1011,20 +1012,20 @@ scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place
     if (pics) c.look = 'cel';
     c.stopRe = /^BOSS end/;
     const args = ['--autoplay=gather', `--questfoe=${force}`, `--boss-bot=${plan}`];
-    if (pics) args.push('--boss-hold=5');
+    if (pics) args.push('--boss-hold=5', '--boss-view=5');
     await c.start(ctx.base, args, [relay.url]);
     let taken = 0;
     const end = Date.now() + 420 * 1000;
     while (Date.now() < end && !c.find(/^BOSS end/) && !c.errors.length) {
       await sleep(250);
       if (pics) {
-        const due = c.lines.filter((l) => /^BOSS shot /.test(l));
+        const due = c.lines.filter((l) => /^BOSS (shot|view) /.test(l));
         while (taken < due.length) {
-          const key = due[taken].slice(10).trim();
+          const [, beat, key] = due[taken].trim().split(' ');
           taken++;
           await sleep(1500);
           fs.mkdirSync(shots, { recursive: true });
-          await c.page.screenshot({ path: path.join(shots, `boss-${taken}-${key}.png`) }).catch(() => {});
+          await c.page.screenshot({ path: path.join(shots, `boss-${String(taken).padStart(2, '0')}-${key}-${beat === 'view' ? 'land' : 'duel'}.png`) }).catch(() => {});
         }
       }
     }
@@ -1069,7 +1070,7 @@ scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place
         order.indexOf('stand king') > order.indexOf('after precentor') && order.indexOf('after precentor') > order.indexOf('stand precentor') && order.indexOf('stand precentor') >= 0);
       const rig = c.lines.filter((l) => /^QFOE stand /.test(l));
       row('every one is a rigged figure', 'rig=true on each', `${rig.filter((l) => /rig=true/.test(l)).length} of ${rig.length}`, rig.length >= 8 && rig.every((l) => /rig=true/.test(l)));
-      if (pics) row('pictures', '8 duels', taken, taken >= 8);
+      if (pics) row('pictures', '8 meetings and 8 duels', taken, taken >= 16);
     }
     await c.close();
   }

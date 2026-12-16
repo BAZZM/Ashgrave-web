@@ -145,7 +145,7 @@
   },
   "gaz": {
    "name": "Big Gaz Cindermouth", "title": "Warlord of the Ashborn", "level": 44, "kind": "guardian",
-   "place": "glass", "at": [0.0, -5.0], "count": 1, "when": ["active:a3_glass"], "spare_flag": "gaz",
+   "place": "glass", "at": [0.0, -3.0], "count": 1, "when": ["active:a3_glass"], "spare_flag": "gaz",
    "weak": "frost", "resist": "ember",
    "style": "brute", "scale": 1.75, "body": {"$color": "#141211"}, "accent": {"$color": "#FF731A"},
    "max_hp": 620.0, "damage": 30.0, "stats": {"speed": 0.9, "idle_gap": 1.25, "winded_time": 1.5, "break_per_parry": 26.0},

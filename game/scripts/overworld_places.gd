@@ -259,7 +259,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 				"bell":
 					# The Drowned Bell: a chapel bell as tall as a house, sunk to the shoulder in the fen and split down one side.
 					var bronze := Kit.mat("bell_bronze", Color("#39453D"), 0.6)
-					Kit._part(n, MeshKit.lathe([[0.0, 3.3], [0.5, 3.25], [0.8, 2.9], [1.0, 2.0], [1.3, 1.0], [1.9, 0.2], [2.2, 0.0], [1.9, 0.0], [1.1, 1.0], [0.0, 2.6]], 10), Vector3(0, -1.0, 0), bronze, Vector3(16, 30, -11))
+					Kit._part(n, MeshKit.lathe([[2.3, 0.0], [2.2, 0.12], [1.9, 0.3], [1.3, 1.0], [1.0, 2.0], [0.8, 2.9], [0.5, 3.25], [0.0, 3.3]], 10), Vector3(0, -1.0, 0), bronze, Vector3(16, 30, -11))
 					Kit._part(n, Kit.mesh("block"), Vector3(1.05, 0.7, 0.95), Kit.mat("void", Color(0.02, 0.02, 0.02)), Vector3(10, 48, -24), Vector3(0.16, 2.3, 0.3))
 					e.height = 3.0
 					chunk.obstacles.append(Vector3(p.x, p.y, 1.9))
@@ -268,7 +268,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					var glass := Kit.mat("glass_ember", Color(1.0, 0.42, 0.12), 0.25, 1.6)
 					for i in 9:
 						var a := TAU * i / 9.0 + 0.3
-						var r := 6.5 + 0.9 * sin(i * 2.4)
+						var r := 9.5 + 0.9 * sin(i * 2.4)
 						ow.terrain._inst(Kit.mesh("ore"), glass, ow.terrain.part_xf(n.transform, Vector3(cos(a) * r, -0.2, sin(a) * r),
 							Vector3(12.0 * sin(i * 1.9), rad_to_deg(a) + 40.0 * i, 14.0 * cos(i * 1.3)), Vector3(2.4, 7.0 + 4.0 * (i % 3), 1.6)), false)
 						if i % 2 == 0:

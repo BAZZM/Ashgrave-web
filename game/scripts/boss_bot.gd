@@ -18,6 +18,9 @@ var _spare := false
 var _ent := {}
 var _kills := 0
 var _place := Vector3.ZERO
+var _away := Vector3.ZERO
+var _view := 0.0
+var _said := false
 
 
 func _init(owner_foes: RefCounted, owner_world, p: String) -> void:
@@ -28,6 +31,9 @@ func _init(owner_foes: RefCounted, owner_world, p: String) -> void:
 	if ow.bots != null:
 		ow.bots.jambot = self
 	Engine.time_scale = 1.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--boss-view="):
+			_view = float(a.trim_prefix("--boss-view="))
 
 
 ## overworld_bot.gd asks its driver where to walk: nowhere, this bot places the hero itself.
@@ -82,14 +88,29 @@ func _step(delta: float) -> void:
 				var away: Vector3 = _ent.pos - _place
 				away.y = 0.0
 				away = away.normalized() if away.length() > 0.1 else Vector3(0, 0, 1)
-				_put(_ent.pos + away * 2.0)
+				_away = away
+				_put(_ent.pos + (away.rotated(Vector3.UP, 0.5) * 7.5 if _view > 0.0 else away * 2.0))
 				ow.hero_yaw = atan2(away.x, away.z)
 				ow.cam_yaw = ow.hero_yaw
-				_state = "meet"
+				_state = "view" if _view > 0.0 else "meet"
 				_t = 0.0
+				_said = false
 			elif _t > 20.0:
 				print("BOSS fail %s never stood" % _key)
 				_state = ""
+		"view":
+			# Pictures (`--boss-view=SECONDS`): the foe at its place from seven metres, a little to one side so the landmark
+			# behind it shows.
+			var from: Vector3 = ow.hero_pos - _ent.pos
+			ow.hero_yaw = atan2(from.x, from.z)
+			ow.cam_yaw = ow.hero_yaw
+			if _t > 2.0 and not _said:
+				_said = true
+				print("BOSS view %s" % _key)
+			if _t > _view:
+				_put(_ent.pos + _away * 2.0)
+				_state = "meet"
+				_t = 0.0
 		"meet":
 			if _t < 0.6:
 				return
@@ -133,7 +154,7 @@ func on_duel(d: Duel, e: Dictionary) -> void:
 		d.def.display_name.replace(" ", "_"), d.def.kind, int(d.def.max_hp), shooter, slams, heavies, longest, d.def.enraged_combos.size(),
 		str(Run.encounter.get("spare_flag", "-")), d.can_spare, float(d.def.look.get("scale", 1.0)), d.has_method(&"_spare_foe")])
 	if hold > 0.0:
-		# Pictures (BOSS_SHOTS): time all but stops on the foe for `hold` real seconds, just after the duel's opening.
+		# Pictures (BOSS_SHOTS, `--boss-hold=SECONDS`): time all but stops on the foe for `hold` real seconds, just after the duel's opening.
 		d.get_tree().create_timer(0.9, true, false, true).timeout.connect(func():
 			var was := Engine.time_scale
 			Engine.time_scale = 0.001

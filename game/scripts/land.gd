@@ -146,7 +146,7 @@ const PLACES := [
 	# Act 3 (docs/story/ACT3_PLAN.md): where its quest foes stand (foes.json `quest`, quest_foes.gd). `gate` is the
 	# tower road just short of the gate; the gate itself is the place `tower`.
 	{"id": "bell", "type": "spot", "pos": Vector2(-104, 152), "label": "The Drowned Bell", "r": 4.5},
-	{"id": "glass", "type": "spot", "pos": Vector2(-46, -166), "label": "The Glass Fields", "r": 6.0},
+	{"id": "glass", "type": "spot", "pos": Vector2(-46, -166), "label": "The Glass Fields", "r": 11.0},
 	{"id": "throne", "type": "spot", "pos": Vector2(138, -186), "label": "Crown's Ruin", "r": 5.0},
 	{"id": "gate", "type": "spot", "pos": Vector2(0, -192), "label": "The Tower Road", "r": 4.0},
 	# Big Gaz, spared, by the hearth he was thrown out from. `when` (Quests.cond, all of them) is asked as his chunk
