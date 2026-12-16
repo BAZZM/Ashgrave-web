@@ -46,6 +46,7 @@ static func code(name: String) -> String:
 		"celhull": return CELHULL
 		"inkscreen": return INKSCREEN
 		"celground": return CELGROUND
+		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
 		"mjcel": return MJCEL.replace("//RAMP", CEL_RAMP)
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT

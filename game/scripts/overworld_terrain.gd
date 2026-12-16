@@ -169,6 +169,8 @@ func _ground_arrays(origin: Vector2) -> Array:
 
 
 func _ground_mesh(origin: Vector2, textured := false) -> ArrayMesh:
+	if not textured and Look.ground_inked():
+		return load("res://scripts/ground_ink.gd").mesh(origin)  # loaded on the desktop tier only
 	var n := GROUND_N
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -242,6 +244,8 @@ func _trees_textured() -> bool:
 
 
 func _ground_material(textured: bool) -> Material:
+	if not textured and Look.ground_inked():
+		return Look.ground_ink()  # the cel look on the desktop tier: the inked ground
 	if not textured and Look.high():
 		return Look.ground_high()  # the desktop build's High in the cel look: flat bands
 	var gm: Material = TexKit.terrain(TexKit.GRAIN, TexKit.world_pal()) if textured else Kit.mat("ground", Color.WHITE, 0.95, 0.0, true)
@@ -347,7 +351,8 @@ func _follow_quality(build_all: bool) -> void:
 			# The same mesh under the level's material (High's banded ground comes and goes with the level).
 			var gm := _ground_material(bool(ow._chunks[k].get("tex", false)))
 			if (ow._chunks[k].ground as MeshInstance3D).material_override != gm:
-				(ow._chunks[k].ground as MeshInstance3D).material_override = gm
+				# The inked ground has its own mesh (road data per triangle), so the mesh follows the material.
+				_apply_look(ow._chunks[k], bool(ow._chunks[k].get("tex", false)))
 		# Only chunks not already in the wanted look (a press that changes nothing re-meshes nothing).
 		if ow._chunks.has(k) and ow._chunks[k].has("ground") and is_instance_valid(ow._chunks[k].ground) and bool(ow._chunks[k].get("tex", false)) != want:
 			_apply_look(ow._chunks[k], want)
