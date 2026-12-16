@@ -1330,7 +1330,7 @@ is done. Maren is hidden after a flood he held, so his entry for it is empty.
           ],
           "else": [
             "Look at my hands. They shake. Tam waited sixty years to see me old, and it took one night. I find I do not mind it. I mind the frost.",
-            "Ansel is under the water and I am above it, for a while yet. The one before you bought that, with the hand I should have offered."
+            "Ansel is under the water and I am above it, for a while yet. The one before you bought that, with a hand younger than mine."
           ]
         }
       ],
