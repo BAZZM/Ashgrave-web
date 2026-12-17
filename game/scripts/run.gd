@@ -545,6 +545,11 @@ static func oil_spend() -> void:
 		captions.append("The oil on your blade has burned off.")
 
 
+## What Slaying is worth: +1% a level to the garlic and to the blade xp of a kill (a hunt or a quest trains it).
+static func slay_mult() -> float:
+	return 1.0 + 0.01 * (skill("slaying") - 1)
+
+
 static func combat_level() -> int:
 	var total := 0
 	for sk in Craft.COMBAT:
@@ -568,6 +573,8 @@ static func train(id: String, amount: int) -> bool:
 	var after := skill(id)
 	if after > before:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
+		if id == "slaying":
+			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
 		Sfx.ui("level_up")
 		return true
 	return false
@@ -606,7 +613,9 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, {})
-		out.gold = int(6 + int(f.get("level", 1)) * 3.3) + bonus_gold
+		# Slaying is the hunter's trade: +1% garlic a level. A region made less booky pays +10% a BOOOKINESS level.
+		var pay := (6 + int(f.get("level", 1)) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
+		out.gold = int(pay) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
 		Quests.on_kill(encounter.wild)

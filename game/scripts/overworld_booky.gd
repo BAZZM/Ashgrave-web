@@ -90,6 +90,8 @@ func refresh(first := false) -> void:
 		return
 	for r in rose:
 		Run.captions.append("%s: %s" % [str(Land.BIOMES[r].name).to_upper(), Land.BOOKY_NAMES[int(now[r])]])
+		if int(now[r]) > 0:
+			Run.captions.append("Kills here pay %d%% more garlic. Rock, tree and water give %d%% more often." % [10 * int(now[r]), 8 * int(now[r])])
 	Sfx.ui("quest")
 	Overworld.map_tex = null
 	ow.terrain.recolour()

@@ -1427,7 +1427,7 @@ func _bank_kill() -> void:
 		kxp = 17 * int(Land.FOES.get(_enc.wild, {}).get("level", 0))
 	elif _enc.get("kind", "") != "jamsheed":
 		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
-	reward.kill_xp = int(reward.get("kill_xp", 0)) + kxp
+	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", []), "spared": _sparing})
