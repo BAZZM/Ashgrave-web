@@ -199,7 +199,8 @@ func cam_look() -> Vector3:
 
 ## A foe's figure says how tall it stands (mj_figure.gd: an outfit's `scale`, 1.2 for Jamsheed and the great guardians).
 func set_tall(k: float) -> void:
-	var t := clampf((k - 1.0) / 0.2, 0.0, 1.5)
+	# A giant (foes.json `scale` over 1.6, the Unburied King) is scaled again on top of its outfit: further back still.
+	var t := clampf((k - 1.0) / 0.2, 0.0, 1.5) + maxf(0.0, (float(def.look.get("scale", 1.0)) if def != null else 1.0) - 1.6) * 2.0
 	if absf(t - cam_tall) < 0.05:
 		return
 	cam_tall = t
@@ -1433,7 +1434,8 @@ func _bank_kill() -> void:
 	# 60 a tier in the tower (half as much again each loop). Counted before on_win, which may move the tier and loop on.
 	var kxp := 0
 	if _enc.has("wild"):
-		kxp = 17 * int(Land.FOES.get(_enc.wild, {}).get("level", 0))
+		# A quest foe (foes.json `quest`) is not in Land.FOES: its own row gives the level.
+		kxp = 17 * int(Land.FOES.get(_enc.wild, Content.dict("foes", "quest").get(_enc.wild, {})).get("level", 0))
 	elif _enc.get("kind", "") != "jamsheed":
 		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
 	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())

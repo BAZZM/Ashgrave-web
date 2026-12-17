@@ -22,7 +22,7 @@ const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper"}
 ## above QUESTS: pin-content holds this script's constants, and _build() below reads ACT3.)
 static var ACT3 := "quests_act3"
 ## What an item reward pays when the heir already holds the item (OWNER_QUESTIONS (a)6).
-static var OWNED_PAYS := 60
+static var OWNED_PAYS := 200
 
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []

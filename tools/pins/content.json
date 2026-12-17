@@ -10221,9 +10221,10 @@
     "flags": {
      "sluice_key": "1"
     },
-    "gold": 140,
+    "gold": 250,
     "xp": {
-     "alchemy": 180
+     "blade": 600,
+     "guard": 400
     }
    },
    "steps": [
@@ -10931,10 +10932,11 @@
    "order": 360,
    "requires": ["quest:a3_rite"],
    "reward": {
-    "gold": 300,
+    "gold": 600,
     "xp": {
-     "blade": 300,
-     "vitality": 300
+     "blade": 2000,
+     "guard": 1500,
+     "vitality": 1500
     }
    },
    "steps": [
@@ -10982,9 +10984,10 @@
    "order": 320,
    "requires": ["quest:a3_raid"],
    "reward": {
-    "gold": 150,
+    "gold": 350,
     "xp": {
-     "slaying": 250
+     "blade": 1200,
+     "guard": 800
     }
    },
    "steps": [
@@ -11059,10 +11062,11 @@
    "order": 340,
    "requires": ["quest:a3_rite"],
    "reward": {
-    "gold": 200,
+    "gold": 350,
     "lore": ["ledger_hand"],
     "xp": {
-     "slaying": 250
+     "blade": 1200,
+     "guard": 800
     }
    },
    "steps": [
@@ -11143,9 +11147,10 @@
    "order": 310,
    "requires": ["quest:a3_taken"],
    "reward": {
-    "gold": 120,
+    "gold": 300,
     "xp": {
-     "slaying": 200
+     "blade": 1200,
+     "guard": 800
     }
    },
    "steps": [
@@ -11223,11 +11228,11 @@
    "order": 330,
    "requires": ["quest:a3_glass"],
    "reward": {
-    "gold": 250,
+    "gold": 400,
     "lore": ["kings_dig"],
     "xp": {
-     "blade": 250,
-     "vitality": 200
+     "blade": 1200,
+     "guard": 800
     }
    },
    "steps": [
@@ -16058,7 +16063,9 @@
      "after": [
       "You leave him on his throne and go down to the second stair. The wheel is cold. It turns for your hand as if it had waited.",
       "The water comes up without hurry. You keep your hand on the wheel. It is the last warm thing in the tower. Then it is not.",
-      "The pyre is out. The hearth is out. In Ballusbag the barrow stirs all the same. Nobody told it."
+      "The pyre is out. The hearth is out. In Ballusbag the barrow stirs all the same. Nobody told it.",
+      "To my heir: I put it out. It is cold now, and that is my doing. Ask them if it was worth it. I could not stay to ask.",
+      "Somebody is hauling you out by the collar. It is cold, and there is no light in the square."
      ],
      "say": "...You would stay? None of them stayed."
     },
@@ -16072,7 +16079,9 @@
     "throne": {
      "after": [
       "You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.",
-      "The last heir sits crowned in the pyre. Below, by the hearth, a hand breaks the earth of the barrow."
+      "The last heir sits crowned in the pyre. Below, by the hearth, a hand breaks the earth of the barrow.",
+      "To my heir: I took the crown so that the vale stays warm. Come up and end me. I mean it kindly.",
+      "Somebody hauls you out by the collar, and looks at your face a long time before letting go."
      ],
      "say": "Long may you burn."
     }
@@ -16628,7 +16637,7 @@
      ["!started:a3_taken", "quest:a3_rite"]
     ]
    },
-   "OWNED_PAYS": 60,
+   "OWNED_PAYS": 200,
    "SMALL_TALK": [
     "The tower was quieter when I was young. Or I was.",
     "Tam at the lake says the pike are biting.",
