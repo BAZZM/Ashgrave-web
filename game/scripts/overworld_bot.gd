@@ -1719,9 +1719,11 @@ func _qb_main() -> void:
 		return
 	var gold1 := int(Run.data.gold)
 	var vit1 := Run.skill_xp("vitality")
+	# The reward's item, held already (the heir who died bought or found one), is paid in garlic (Quests.OWNED_PAYS).
+	var owned1: int = Quests.OWNED_PAYS if Run.data.inventory.has(str(Quests.QUESTS.a1_stair.reward.get("item", ""))) else 0
 	await _qb_until("elder", "a1_stair", 99)
 	qb_check(_qb_state("a1_stair") == 99, "a1_stair done")
-	qb_check(int(Run.data.gold) - gold1 == 150, "a1_stair paid 150 gold exactly once (paid %d)" % (int(Run.data.gold) - gold1))
+	qb_check(int(Run.data.gold) - gold1 == 150 + owned1, "a1_stair paid %d gold exactly once (paid %d)" % [150 + owned1, int(Run.data.gold) - gold1])
 	qb_check(Run.skill_xp("vitality") - vit1 < 400, "a1_stair xp paid once")
 	qb_check(Run.data.inventory.has("wardens_brand"), "Warden's Brand received")
 	qb_check(str(Run.data.flags.get("act", "")) == "2", "flag act=2 set")

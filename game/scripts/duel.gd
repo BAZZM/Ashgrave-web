@@ -96,14 +96,32 @@ var shots := 0
 var spell_id := ""
 var mana := 0.0
 var warded := false
-var can_spare := false
+## Whether the finisher offers to stay the hand: the Regent with all five relics held (_regent_spare, which is what
+## an assignment sets), or a foe whose encounter carries `spare_flag` (see spare()).
+var _regent_spare := false
+var can_spare: bool:
+	get:
+		return _regent_spare or _spare_flag() != ""
+	set(v):
+		_regent_spare = v
 var ranged_mult := 1.0
 var spell_mult := 1.0
 var mana_rate := 4.5
 var _start_note := ""
 var spared := false
-## How the last guardian was left (finish, spare or throne), for the ending's cutscene; "" otherwise.
+## How the last guardian was left (finish, spare, throne or flood), for the ending's cutscene; "" otherwise.
 var _ending := ""
+## Test aid (`--ending=finish|spare|throne|flood`, with a bot): the foe is brought to the finisher a second into
+## the fight and that ending is taken, so tools/check.js `endings` can read what each one writes.
+var _auto_ending := ""
+## The ending left no heir to walk out (the throne taken, or the heir's own hand on the sluice): the next heir
+## wakes by the hearth, as after a death in the tower.
+var _heir_gone := false
+## A lethal execution would end the foe with no finisher; where the finisher holds a choice, that first _finish()
+## is passed over and the choice is offered (see _damage_enemy).
+var _hold_finish := false
+var _fin_at := 0
+var _sparing := false
 var was_in_tower := false
 
 var started := false
@@ -242,6 +260,19 @@ func _ready() -> void:
 				Run.equip(id)
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
+		elif a.begins_with("--ending="):
+			_auto_ending = a.trim_prefix("--ending=")
+		elif a.begins_with("--relics="):
+			Run.data.relics = range(1, int(a.trim_prefix("--relics=")) + 1)
+		elif a.begins_with("--flag="):
+			# --flag=a3_sluice:maren,gaz:spare writes story flags (text values, as a choice writes them).
+			for kv in a.trim_prefix("--flag=").split(",", false):
+				Run.data.flags[kv.get_slice(":", 0)] = kv.get_slice(":", 1) if kv.contains(":") else "1"
+		elif a.begins_with("--spare-flag="):
+			# With --wild= before it: the foe can be spared, as one met with Run.encounter.spare_flag (see spare()).
+			Run.encounter["spare_flag"] = a.trim_prefix("--spare-flag=")
+		elif a == "--a3check":
+			(load("res://scripts/quest3_bot.gd") as GDScript).call(&"run")
 		elif a.begins_with("--hold="):
 			_hold_for = a.trim_prefix("--hold=").split(",")
 		elif a.begins_with("--golden="):
@@ -353,7 +384,7 @@ func _ready() -> void:
 			Run.add_mat("tonic", -1)
 			super_meter = 100.0
 	spell_id = Run.data.equipped.get("spell", "") if pvp.is_empty() else ""
-	can_spare = def.display_name == "The Hollow Regent" and Run.data.relics.size() >= Run.FLOORS
+	_regent_spare = def.display_name == "The Hollow Regent" and Run.data.relics.size() >= Run.FLOORS
 	p_hp = player_max_hp
 	shield = shield_max
 	dodge_charges = dodge_max
@@ -460,6 +491,8 @@ func _process(delta: float) -> void:
 
 
 func _sim(delta: float) -> void:
+	if _auto_ending != "" and stats.time > 1.0 and _auto_end():
+		return
 	_tick_player(delta)
 	posture.tick(delta)
 	ai._tick_enemy(delta)
@@ -739,7 +772,9 @@ func input_swipe(v: Vector2) -> void:
 	var anim_dir := {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int
 	match e_state:
 		EState.FINISHER:
-			_finish()
+			# The swipe that was the execution must not also be the choice (see _hold_finish).
+			if not _has_choice() or _choice_ready():
+				_finish()
 		EState.OPEN:
 			if open_reason == "lock":
 				_lock_push()
@@ -934,6 +969,10 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 		fin_left = 3.0
 		tutorial_hint = ""
 		enemy.play(&"broken")
+		_fin_at = Time.get_ticks_msec()
+		if by_execution and _has_choice():
+			_hold_finish = true
+			by_execution = false
 		if not by_execution:
 			fx.killing_blow()
 	elif not enraged and e_hp <= def.max_hp * 0.5:
@@ -977,7 +1016,8 @@ func input_block(down: bool) -> void:
 	if _late(input_block.bind(down)):
 		return
 	if down and e_state == EState.FINISHER and can_spare:
-		spare()
+		if _choice_ready():
+			spare()
 		return
 	_block_wanted = down
 	if result != "" or not started or paused or p_state == PState.DEAD:
@@ -998,7 +1038,8 @@ func input_super() -> void:
 	if not pvp.is_empty():
 		return
 	if e_state == EState.FINISHER and result == "":
-		take_throne()
+		if _choice_ready():
+			take_throne()
 		return
 	if result != "" or not started or paused or super_meter < 100.0 or p_state != PState.READY:
 		return
@@ -1097,8 +1138,48 @@ func input_spell() -> void:
 				DuelFx.Fx.ward(self, fx.cel_feet(player), true)
 
 
+## The last guardian of the tower: the duel that writes Run.data.flags.ending.
+func _last_guardian() -> bool:
+	return pvp.is_empty() and def.display_name in ["The Hollow Regent", "The Usurper King"]
+
+
+## The flag this foe's encounter asks the duel to write ("" for none): Run.encounter.spare_flag = "gaz" offers
+## Spare at the finisher and leaves Run.data.flags.gaz as "spare" or "kill".
+func _spare_flag() -> String:
+	return str(_enc.get("spare_flag", "")) if pvp.is_empty() else ""
+
+
+## The sluice can be opened: a hand was promised to it (quest a3_sluice: Maren's or the heir's own) and it has
+## not been opened before. Whoever holds it stays inside, so it opens once.
+func can_flood() -> bool:
+	return _last_guardian() and str(Run.data.flags.get("a3_sluice", "")) in ["maren", "self"] and not Run.data.flags.has("flooded")
+
+
+## A press made as the foe breaks was aimed at the fight, not at the choice: the finisher takes its choices (spare,
+## throne, sluice, and the killing blow where there is a choice) only 0.35 s after it opens.
+func _choice_ready() -> bool:
+	return Time.get_ticks_msec() - _fin_at >= 350
+
+
+## Whether the finisher offers anything besides the killing blow.
+func _has_choice() -> bool:
+	return can_spare or _last_guardian()
+
+
+## The ending's lines (Story.ENDINGS, or the writer's table in quests_act3.json): said in the duel, and left as
+## captions for the walk out.
+func _ending_lines(key: String) -> void:
+	var e := Story.ending(key)
+	if e.say != "":
+		hud.caption(e.say)
+	Run.captions.append_array(e.after)
+
+
 func spare() -> void:
 	if e_state != EState.FINISHER or not can_spare:
+		return
+	if _spare_flag() != "":
+		_spare_foe()
 		return
 	e_state = EState.DEAD
 	fx._restore_time()
@@ -1107,28 +1188,93 @@ func spare() -> void:
 	player.play(&"idle")
 	enemy.play(&"broken")
 	sfx.play("finish", 0.0, 0.0)
-	hud.caption("...Then it ends with me. Go down, child. Leave the door open.")
 	Run.data.cinders += 3
-	Run.captions.append("You lowered the sword. The pyre guttered and went dark. For the first time, no one of your blood was owed to it.")
+	_ending_lines("spare")
 	_bank_kill()
 	_end("win")
 
 
+## Spare a foe of the land that can be spared (spare_flag). It counts as the kill for quests, loot and the win;
+## the record in `slain` carries `spared` so the host can leave the figure standing or walk it off.
+func _spare_foe() -> void:
+	e_state = EState.DEAD
+	fx._restore_time()
+	spared = true
+	Run.data.flags[_spare_flag()] = "spare"
+	player.play(&"idle")
+	enemy.play(&"broken")
+	sfx.play("finish", 0.0, 0.0)
+	var said := Story.bark(def.display_name, "spare")
+	if said != "":
+		hud.caption(said)
+	_sparing = true
+	_bank_kill()
+	_sparing = false
+	if not _face_next(0.8):
+		_end("win")
+
+
 func take_throne() -> void:
-	if e_state != EState.FINISHER or def.display_name not in ["The Hollow Regent", "The Usurper King"]:
+	if e_state != EState.FINISHER or not _last_guardian():
 		return
 	Run.data.flags["throne"] = true
 	_ending = "throne"
+	_heir_gone = true
 	Run.data.cinders += 2
-	Run.captions.append("You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.")
-	hud.caption("Long may you burn.")
+	_ending_lines("throne")
+	_hold_finish = false
 	_finish()
+
+
+## Open the sluice: the pyre drowns, and the warmth with it. The hand on it stays inside: Maren's, or the heir's
+## own, and then the next heir wakes by the hearth (Run.new_heir, as after a death in the tower).
+func flood() -> void:
+	if e_state != EState.FINISHER or not can_flood():
+		return
+	var hand := str(Run.data.flags.a3_sluice)
+	e_state = EState.DEAD
+	fx._restore_time()
+	_ending = "flood"
+	_heir_gone = hand == "self"
+	Run.data.flags["flooded"] = hand
+	player.play(&"idle")
+	enemy.play(&"death")
+	enemy.flash(Color(0.5, 0.7, 1.0))
+	enemy.set_tell(Color.BLACK, 0.1)
+	sfx.play("finish", 0.0, 0.0)
+	_shake = 1.2
+	hud.banner("THE SLUICE OPENS", Color(0.55, 0.75, 1.0), 1.6)
+	Run.data.cinders += 3
+	_ending_lines("flood_" + hand)
+	_bank_kill()
+	_end("win")
+
+
+## Test aid (--ending=): bring the foe to the finisher, then take the ending asked for. True once it is taken.
+func _auto_end() -> bool:
+	if e_state in [EState.INTRO, EState.DEAD] or result != "":
+		return false
+	if e_state != EState.FINISHER:
+		_damage_enemy(9999.0, true)
+		_hold_finish = false
+	match _auto_ending:
+		"spare": spare()
+		"throne": take_throne()
+		"flood": flood()
+	if e_state == EState.FINISHER:
+		_finish()
+	_auto_ending = ""
+	return true
 
 
 func input_potion() -> void:
 	if _late(input_potion):
 		return
 	if result != "" or not started or paused or p_state == PState.DEAD or not pvp.is_empty():
+		return
+	if e_state == EState.FINISHER and can_flood():
+		if _choice_ready():
+			flood()
 		return
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
 		return
@@ -1149,7 +1295,12 @@ func set_paused(p: bool) -> void:
 func _finish() -> void:
 	if e_state == EState.DEAD:
 		return
+	if _hold_finish:
+		_hold_finish = false
+		return
 	e_state = EState.DEAD
+	if _spare_flag() != "":
+		Run.data.flags[_spare_flag()] = "kill"
 	fx._restore_time()
 	player.play(&"finisher", 1, float(_wf().finish))
 	enemy.play(&"death")
@@ -1167,26 +1318,38 @@ func _finish() -> void:
 		get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(fallen) and is_instance_valid(self):
 				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
-	hud.caption(Story.bark(def.display_name, "death"))
-	if _ending == "" and can_spare and def.display_name == "The Hollow Regent":
+	# The throne's own line was just said (take_throne); a plain finish of the last guardian may have one too.
+	var last_words := Story.bark(def.display_name, "death")
+	if _ending == "" and _last_guardian() and Story.ending("finish").say != "":
+		last_words = Story.ending("finish").say
+	if _ending != "throne":
+		hud.caption(last_words)
+	if _ending == "" and _regent_spare and def.display_name == "The Hollow Regent":
 		_ending = "finish"
 	_bank_kill()
 	fx.deciding_blow()
 	# The push-in, freeze and slow motion take about 1.1 s of real time; then the camera eases back.
 	var shot := float(Tune.B1.push_time) + float(Tune.B1.push_freeze) + float(Tune.B1.push_slow_time) + 0.05
-	if not others.is_empty():
-		var next: Dictionary = others.pop_front()
-		get_tree().create_timer(shot, true, false, true).timeout.connect(func():
-			if result == "":
-				cinematic = 0.0
-				stage._face(next, 0.5)
-				hud.banner(def.display_name, Color(1.0, 0.8, 0.5), 0.9))
+	if _face_next(shot):
 		return
 	get_tree().create_timer(shot, true, false, true).timeout.connect(func():
 		if result == "pending":
 			fx._cam_release()
 			player.play(&"victory"))
 	_end("win")
+
+
+## With more foes standing, turn to the next after `wait` seconds of real time. False when this was the last.
+func _face_next(wait: float) -> bool:
+	if others.is_empty():
+		return false
+	var next: Dictionary = others.pop_front()
+	get_tree().create_timer(wait, true, false, true).timeout.connect(func():
+		if result == "":
+			cinematic = 0.0
+			stage._face(next, 0.5)
+			hud.banner(def.display_name, Color(1.0, 0.8, 0.5), 0.9))
+	return true
 
 
 func _bank_kill() -> void:
@@ -1196,7 +1359,7 @@ func _bank_kill() -> void:
 	Run.encounter = _enc
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
-	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", [])})
+	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", []), "spared": _sparing})
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)
@@ -1213,9 +1376,15 @@ func _end(outcome: String) -> void:
 			Cutscene.event("beat:" + str(rec.def.display_name))
 		if _ending != "":
 			Cutscene.event("ending:" + _ending)
+		if _last_guardian():
+			_write_ending()
+		if _bot != "" and _spare_flag() != "":
+			print("SPAREFLAG %s=%s kills=%d" % [_spare_flag(), str(Run.data.flags.get(_spare_flag(), "")), int(Run.data.kills)])
 	if outcome == "win":
 		reward.flawless = stats.hits_taken == 0 and pvp.is_empty()
-		reward.spared = spared
+		reward.spared = _ending == "spare"
+		reward.ending = _ending
+		reward.heir = _heir_gone
 	elif pvp.is_empty():
 		Run.on_lose()
 
@@ -1250,6 +1419,19 @@ func _end(outcome: String) -> void:
 				get_tree().quit())
 
 
+## The last guardian is down: Run.data.flags.ending says how (finish, spare, throne or flood), for the epilogue
+## and every line after it. Where the ending left no heir to walk out, the next one takes up the sword.
+func _write_ending() -> void:
+	Run.data.flags["ending"] = _ending if _ending != "" else "finish"
+	if _ending == "" or _ending == "finish":
+		Run.captions.append_array(Story.ending("finish").after)
+	if _heir_gone:
+		Run.new_heir()
+	if _bot != "":
+		print("ENDING %s bloodline=%d loop=%d in_tower=%s flags=%s next=%s" % [Run.data.flags.ending, int(Run.data.bloodline), int(Run.data.loop),
+			str(Run.data.in_tower), JSON.stringify(Run.data.flags), EnemyDef.make_for(Run.FLOORS, 0).display_name])
+
+
 func proceed(_unused: String) -> void:
 	Engine.time_scale = 1.0 if _bot == "" else _base_time
 	get_tree().paused = false
@@ -1261,6 +1443,7 @@ func proceed(_unused: String) -> void:
 	if not pvp.is_empty() and Online.message.is_connected(pvp_net._pvp_message):
 		Online.message.disconnect(pvp_net._pvp_message)
 	stage._release()
-	host.duel_done(result == "win", self)
+	# With the heir gone (see _heir_gone) the tower hands over as it does after a fall: straight to the hearth.
+	host.duel_done(result == "win" and not _heir_gone, self)
 	queue_free()
 

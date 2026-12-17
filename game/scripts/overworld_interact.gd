@@ -70,6 +70,8 @@ func _check_surroundings(delta: float) -> void:
 			if not e.depleted and d < best:
 				best = d
 				ow.near = e
+		elif e.type == "npc" and not Quests.npc_seen(e):
+			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
 		elif d < best:
 			best = d
 			ow.near = e

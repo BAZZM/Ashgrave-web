@@ -3,16 +3,26 @@ extends RefCounted
 
 ## Quests as data. The tables are JSON files in game/data/, read through Content: quests_core.json (the five
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
-## docs/story/ACT2.md), quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
+## docs/story/ACT2.md), quests_act3.json (Act 3, docs/story/ACT3_PLAN.md; the game runs without the file),
+## quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
 ## new cast of the lore brief, docs/story/CAST.md); quests.json holds the
-## NPC names, the main line and the villagers' small talk. The schema is docs/STORY_BIBLE.md section 9.
-## This file only runs them. A quest's save entry stays {step, count, done}.
+## NPC names, the main line, the villagers' small talk and `npc_show` (who stands in the world, by condition).
+## The schema is docs/STORY_BIBLE.md section 9; what Act 3 added to it is listed in docs/story/ACT3_PLAN.md
+## section 4 and above the functions here (opt, all, step_to, npc_shown). This file only runs them.
+## A quest's save entry stays {step, count, done}.
 
 
 
 static var NPCS: Dictionary = Content.dict("quests", "npcs")
 
 const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper"}
+
+## Act 3's file. It is written by another lane and may be absent, empty or without some of its tables: read it
+## only through opt(), which then gives an empty table and reports no error. (Static vars, not constants, and
+## above QUESTS: pin-content holds this script's constants, and _build() below reads ACT3.)
+static var ACT3 := "quests_act3"
+## What an item reward pays when the heir already holds the item (OWNER_QUESTIONS (a)6).
+static var OWNED_PAYS := 60
 
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
@@ -23,13 +33,24 @@ static var recent: Array = []
 ## The main line: shown ahead of side quests when nothing has advanced yet (after a reload).
 static var MAIN: Array = Content.list("quests", "main")
 static var SMALL_TALK: Array = Content.list("quests", "small_talk")
+static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 
 static func _build() -> Dictionary:
-	var all := {}
+	var merged := {}
 	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast"]:
-		all.merge(Content.dict(f, "quests"))
-	return all
+		merged.merge(Content.dict(f, "quests"))
+	merged.merge(opt(ACT3, "quests"))
+	return merged
+
+
+## The table KEY of data/NAME.json, or an empty one when the file or the table is not there (Content.dict
+## reports an error for either, which is right for the files the game cannot run without).
+static func opt(name: String, key: String) -> Dictionary:
+	if not FileAccess.file_exists(Content.DIR + name + ".json"):
+		return {}
+	var v: Variant = Content.file(name).get(key)
+	return v if v is Dictionary else {}
 
 
 ## Quest ids in play order (the `order` field, default 100).
@@ -83,8 +104,8 @@ static func _split_cmp(s: String) -> Array:
 	return []
 
 
-## One condition from the schema: quest:id (done), active:id, flag:id=value, relic:N, tier:N (beaten),
-## loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N]; a leading ! negates.
+## One condition from the schema: quest:id (done), active:id, started:id (active or done), flag:id=value,
+## relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N]; a leading ! negates.
 static func cond(c: String) -> bool:
 	if c.begins_with("!"):
 		return not cond(c.substr(1))
@@ -99,6 +120,7 @@ static func cond(c: String) -> bool:
 	match kind:
 		"quest": return d.quests.has(rest) and bool(d.quests[rest].get("done", false))
 		"active": return active(rest)
+		"started": return d.quests.has(rest)
 		"flag":
 			var kv := rest.split("=", true, 1)
 			return str(d.flags.get(kv[0], "")) == (kv[1] if kv.size() > 1 else "")
@@ -117,7 +139,7 @@ static func cond(c: String) -> bool:
 
 
 ## A line, a list of lines or a variant {"if": [[condition, value], ...], "else": value}, as a flat
-## list of non-empty strings. The first matching condition wins.
+## list of non-empty strings. The first matching condition wins; a condition may be a list (see all()).
 static func lines(v: Variant) -> Array:
 	var out: Array = []
 	if v is String:
@@ -128,17 +150,63 @@ static func lines(v: Variant) -> Array:
 			out.append_array(lines(x))
 	elif v is Dictionary:
 		for pair in v.get("if", []):
-			if cond(pair[0]):
+			if all(pair[0]):
 				return lines(pair[1])
 		return lines(v.get("else", ""))
 	return out
 
 
-static func requires_met(q: Dictionary) -> bool:
-	for c in q.get("requires", []):
-		if not cond(c):
-			return false
+## A condition or a list of them, all of which must hold. A list inside the list is a choice: any one of its
+## members is enough (["quest:a", ["flag:x=1", "flag:x=2"]] is a and (x=1 or x=2)). Nothing asked is true.
+static func all(v: Variant, any := false) -> bool:
+	if v is String:
+		return cond(v)
+	if v is Array:
+		for c in v:
+			var ok: bool = all(c, not any) if c is Array else all(c)
+			if ok == any:
+				return any
+		return not any
 	return true
+
+
+## Who a step is for. `to` is the NPC; `to_if` ([[condition, npc], ...], first match wins) names another while
+## its condition holds, for a step whose NPC may be gone from the world (see npc_shown).
+static func step_to(st: Dictionary) -> String:
+	for pair in st.get("to_if", []):
+		if all(pair[0]):
+			return str(pair[1])
+	return str(st.get("to", ""))
+
+
+## Whether an NPC stands in the world: quests.json `npc_show` = {npc: conditions (as all() reads them)}.
+## An NPC with no entry always does. One that does not is not drawn, carries no mark and cannot be talked to.
+static func npc_shown(npc: String) -> bool:
+	if not NPC_SHOW.has(npc):
+		return true
+	return all(NPC_SHOW[npc])
+
+
+## npc_shown for an entity of the land, hiding or showing its figure to match. The land asks every frame for
+## the NPCs near the hero (overworld_interact.gd), so a flag that changes mid-walk takes effect at once.
+static func npc_seen(e: Dictionary) -> bool:
+	var on := npc_shown(str(e.get("id", "")))
+	if bool(e.get("hidden", false)) == on:
+		# Changed: the figure goes or comes back, and so does the name the HUD writes over it.
+		e["hidden"] = not on
+		var n: Variant = e.get("node")
+		if n is Node3D and is_instance_valid(n):
+			(n as Node3D).visible = on
+		if on:
+			e["label"] = e.get("label_kept", e.get("label", ""))
+		else:
+			e["label_kept"] = e.get("label", "")
+			e["label"] = ""
+	return on
+
+
+static func requires_met(q: Dictionary) -> bool:
+	return all(q.get("requires", []))
 
 
 # ---------------------------------------------------------------- state
@@ -197,12 +265,14 @@ static func journal_text(id: String) -> String:
 
 
 static func marker(npc: String) -> String:
+	if not npc_shown(npc):
+		return ""
 	for id in ids():
 		var q: Dictionary = QUESTS[id]
 		if not started(id):
 			if q.giver == npc and offerable(id):
 				return "!"
-		elif active(id) and step(id).get("to", "") == npc:
+		elif active(id) and step_to(step(id)) == npc:
 			return "!"
 	return ""
 
@@ -278,9 +348,17 @@ static func _complete(id: String) -> Array:
 		got.append("%d garlic" % r.gold)
 	for sk in r.get("xp", {}):
 		Run.train(sk, int(r.xp[sk]))
+	if r.has("cinders"):
+		Run.data.cinders += int(r.cinders)
+		got.append("%d cinder%s" % [int(r.cinders), "" if int(r.cinders) == 1 else "s"])
 	if r.has("item"):
-		Run.add_item(r.item)
-		got.append(Items.info(r.item).name)
+		if Run.data.inventory.has(r.item):
+			# Already owned (bought, forged or found first): the reward is paid in garlic, and says so.
+			Run.data.gold += OWNED_PAYS
+			got.append("%d garlic (you already hold the %s)" % [OWNED_PAYS, Items.info(r.item).name])
+		else:
+			Run.add_item(r.item)
+			got.append(Items.info(r.item).name)
 	if r.has("tools"):
 		Run.data.tools.axe = maxi(int(Run.data.tools.axe), int(r.tools))
 		Run.data.tools.pick = maxi(int(Run.data.tools.pick), int(r.tools))
@@ -310,7 +388,7 @@ static func talk(npc: String) -> Dictionary:
 		if not active(id):
 			continue
 		var st := step(id)
-		if st.get("to", "") != npc:
+		if step_to(st) != npc:
 			continue
 		match st.do:
 			"bring":
@@ -326,8 +404,10 @@ static func talk(npc: String) -> Dictionary:
 				return out
 			"choose":
 				out.lines = lines(st.say)
+				# A choice is [text, value] or [text, value, conditions]; the third is offered only while they hold.
 				for c in st.choices:
-					out.choices.append([c[0], "choose:%s:%s" % [id, c[1]]])
+					if c.size() < 3 or all(c[2]):
+						out.choices.append([c[0], "choose:%s:%s" % [id, c[1]]])
 				return out
 	if not reminder.is_empty():
 		out.lines = reminder
@@ -351,9 +431,12 @@ static func talk(npc: String) -> Dictionary:
 	return out
 
 
-## What an NPC says with nothing asked: the first of Act 2's and the side quests' idle variants that matches,
-## else Act 1's (an empty result falls through to the villagers' small talk).
+## What an NPC says with nothing asked: the first of Act 3's, Act 2's and the side quests' idle variants that
+## matches, else Act 1's (an empty result falls through to the villagers' small talk).
 static func idle_lines(npc: String) -> Array:
+	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
+	if not l3.is_empty():
+		return l3
 	for f in ["quests_act2", "quests_side", "quests_cast"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
