@@ -1850,6 +1850,53 @@ scenario('act2-keep', 'Act 2, part one after the other Act 1 ending (keep, bribe
   verify: act2Verify(14),
 }), true);
 
+// Act 3 (docs/story/ACT3.md): from a seeded save with Act 2 done (the pick's choices set as flags), the quest bot plays
+// the eight quests in order through the real talk, reach and kill hooks, the quest foes fought for real (boss_bot.gd's
+// way: stood at their place, the duel started from the entity, the foe cut to a third); the last duel's ending is
+// written as the duel writes it. Pick 0: gaz and Jamsheed spared, Maren's hand, the flood. Pick 1: both killed, the
+// heir's hand, the throne. Pick 2 (Act 1's other ending, a2_letter=keep): Maren's hand is not offered, no hand, spared.
+function act3Verify(want) {
+  return (lines) => {
+    const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
+    if (bad.length) return bad.slice(0, 3).join(' | ');
+    const fin = lines.find((l) => /^ACT3 (DONE|FAILED) /.test(l));
+    if (!fin || !fin.startsWith('ACT3 DONE quests=8/8 ')) return `finished with: ${fin}`;
+    const done = lines.filter((l) => /^QUEST done a3_/.test(l)).map((l) => l.split(' ')[2]);
+    const order = ['a3_taken', 'a3_raid', 'a3_glass', 'a3_rite', 'a3_ledger', 'a3_sluice', 'a3_court', 'a3_after'];
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7]]) {
+      if (done.indexOf(order[a]) < 0 || done.indexOf(order[a]) > done.indexOf(order[b])) return `${order[b]} finished before ${order[a]}`;
+    }
+    if (done.length !== 8) return `quests done: ${done.join(', ')}`;
+    const fights = lines.filter((l) => /^QFOE after /.test(l) && /won=true/.test(l)).map((l) => l.split(' ')[2]);
+    if (fights.join(',') !== 'raider,raider,raider,gaz,precentor,king,jamsheed_last') return `quest foes fought: ${fights.join(',')}`;
+    const flags = lineOf(lines, /^ACT3 FLAGS /) || '';
+    for (const [k, v] of Object.entries(want)) {
+      if (!flags.includes(`"${k}":${v}`)) return `flags ${k} wanted ${v}: ${flags}`;
+    }
+    return null;
+  };
+}
+scenario('act3', 'quest bot plays Act 3 (a3_taken to a3_after) through the real hooks, quest foes fought, spare/kill, the sluice choice, Kayleigh hidden and back, the three lore entries', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const runs = [
+    ['a2', 0, { gaz: '"spare"', jam: '"spare"', a3_sluice: '"maren"', ending: '"flood"', flooded: '"maren"' }],
+    ['a2', 1, { gaz: '"kill"', jam: '"kill"', a3_sluice: '"self"', ending: '"throne"' }],
+    ['a2keep', 2, { gaz: '"spare"', jam: '"kill"', a3_sluice: '"none"', ending: '"spare"' }],
+  ];
+  for (const [seed, pick, want] of runs) {
+    const res = await solo(ctx, {
+      args: ['--autoplay=gather', '--questbot=act3', `--seed=${seed}`, `--pick=${pick}`], finish: /^ACT3 (DONE|FAILED)/, seconds: 900,
+      verify: act3Verify(want),
+    });
+    ok = ok && res.ok;
+    notes.push(`pick ${pick} (${seed}): ${res.ok ? 'ok' : 'FAILED'}`);
+    notes.push(...res.notes);
+    if (!res.ok) break;
+  }
+  return { ok, notes };
+}, true);
+
 // Act 3's engine (docs/story/ACT3_PLAN.md section 4, E). The last duel taken to each of its endings by the duel's
 // test arguments (duel.gd: --ending=, --relics=, --flag=): what Run.data.flags.ending says, whether a new heir takes
 // up the sword (throne; flood with the heir's own hand on the sluice), who holds the throne next, and that the

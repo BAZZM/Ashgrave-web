@@ -56,7 +56,7 @@ var _g_ok := 0
 var _g_said := false
 
 
-## Quest bot, `--autoplay=gather --questbot=act1|act2|save [--pick=N]` (see quest_bot notes below).
+## Quest bot, `--autoplay=gather --questbot=act1|act2|act3|save [--pick=N]` (see quest_bot notes below).
 var questbot := ""
 var _qb_pick := 0
 var _qb_started := false
@@ -683,6 +683,8 @@ func _process(_delta: float) -> void:
 				_qt_main()
 			elif questbot == "act2":
 				_q2_main()
+			elif questbot == "act3":
+				_q3_main()
 			elif questbot == "loot":
 				_lt_main()
 			elif questbot.begins_with("loot-shot-"):
@@ -1263,7 +1265,15 @@ func _qb_audit() -> void:
 				for l in _qb_lines_of(st.reply[k]):
 					_qb_check_line(l, false, "%s reply" % id)
 					n += 1
-	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast]:
+	var act3 := {"idle": Quests.opt(Quests.ACT3, "idle"), "barks": Quests.opt(Quests.ACT3, "barks"), "lore": Quests.opt(Quests.ACT3, "lore")}
+	var ends := Quests.opt(Quests.ACT3, "endings")
+	for k in ends:
+		for part in ["say", "after"]:
+			for l in _qb_lines_of(ends[k].get(part, [])):
+				if _qb_rows(l, 22, 716.0) > 3:
+					_qb_text_fail("caption", l, "ending %s %s" % [k, part])
+				n += 1
+	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, act3]:
 		for npc in tbl.idle:
 			for l in _qb_lines_of(tbl.idle[npc]):
 				_qb_check_line(l, false, "idle " + npc)
@@ -1411,6 +1421,9 @@ func _qb_talk(npc: String) -> Array:
 			if pick < 0:
 				pick = choices.size() - 1
 			print("TALK %s picks '%s' (%s)" % [npc, choices[pick][0], choices[pick][1]])
+			var clog: Array = Engine.get_meta("qb_choice_log", [])
+			clog.append(choices.map(func(c): return str(c[1])))
+			Engine.set_meta("qb_choice_log", clog)
 			hud._press(0, hud.choice_center(pick))
 			if hud.screen == "shop" or hud.screen == "store":
 				hud._close()
@@ -1511,9 +1524,15 @@ func _qb_qkill(key: String, done: Callable, spare := false) -> void:
 		if e.is_empty():
 			qb_fail("quest foe %s never stood" % key)
 			return
-		_ar_put(e.pos + Vector3(0, 0, 2.5))
+		# On the side away from the place's landmark, so the foe is the nearest thing in reach.
+		var away: Vector3 = e.pos - place
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.1 else Vector3(0, 0, 1)
+		_ar_put(e.pos + away * 2.0)
 		await _qb_frames(3)
-		print("KILL quest foe %s prompt=%s" % [key, ow.prompt()])
+		var prompt: String = ow.prompt()
+		print("KILL quest foe %s prompt=%s" % [key, prompt])
+		qb_check(prompt.contains("FIGHT"), "%s is offered as a fight (prompt %s)" % [key, prompt])
 		ow.duels._start_duel(e)
 		var d: Duel = ow.duel
 		if d == null:
@@ -1915,7 +1934,7 @@ func _q2_do(id: String, giver: String) -> void:
 				await _qb_reach(st.place)
 			"kill":
 				if (st.foes as Array)[0] in Content.dict("foes", "quest"):
-					await _qb_qkill(st.foes[0], func(): return _qb_state(id) != cur)
+					await _qb_qkill(st.foes[0], func(): return _qb_state(id) != cur, bool(_q3_spare.get(st.foes[0], false)))
 				else:
 					await _qb_kill(st.foes, func(): return _qb_state(id) != cur)
 			"find":
@@ -2090,6 +2109,141 @@ func _q2_end(kind: String) -> void:
 	var secs := (Time.get_ticks_msec() - int(Engine.get_meta("qb_t0", 0))) / 1000
 	print("ACT2 LOG %s" % str(_q2_log()))
 	print("ACT2 %s quests=%d/%d fails=%d bloodline=%d secs=%d" % ["DONE" if fails == 0 else "FAILED", done, total, fails, Run.data.bloodline, secs])
+	ow.get_tree().quit()
+
+
+# ---------------------------------------------------------------- act 3
+
+## Which quest foes this run spares (set by --pick, see _q3_main).
+var _q3_spare := {}
+
+## Act 2 done, with the earlier choices of the pick: [ending, letter, hexer, glowy, bells, beds, hush] as flags.
+const Q3_PICKS := [
+	{"a2_ending": "tell", "a2_letter": "read", "side_hexer": "tell", "cast_glowy": "tell", "cast_bells": "light", "cast_beds": "mine", "cast_hush": "vale"},
+	{"a2_ending": "keep", "a2_letter": "give", "side_hexer": "silent", "cast_glowy": "secret", "cast_bells": "dark", "cast_beds": "last", "cast_hush": "back"},
+	{"a2_ending": "keep", "a2_letter": "keep", "side_hexer": "silent", "cast_glowy": "secret", "cast_bells": "dark", "cast_beds": "last", "cast_hush": "back"},
+]
+const Q3_ORDER := ["a3_taken", "a3_raid", "a3_glass", "a3_rite", "a3_ledger", "a3_sluice", "a3_court", "a3_after"]
+## What the duel with the Regent wrote, by pick (the duel itself is the `endings` scenario's).
+const Q3_ENDINGS := ["flood", "throne", "spare"]
+
+
+func _q3_flag_is(k: String, allowed: Array) -> void:
+	var v := str(Run.data.flags.get(k, ""))
+	qb_check(v in allowed, "flag %s=%s is one of %s" % [k, v, str(allowed)])
+
+
+func _q3_main() -> void:
+	Engine.set_meta("qb_t0", Time.get_ticks_msec())
+	Engine.set_meta("qb_fails", 0)
+	var kind := "a2"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="):
+			kind = a.trim_prefix("--seed=")
+	var pk := mini(_qb_pick, Q3_PICKS.size() - 1)
+	_q3_spare = {"gaz": pk != 1, "jamsheed_last": pk == 0}
+	q2_seed(kind)
+	# Act 2 is done: every quest of Act 2, the sides and the cast, with the choices this pick made.
+	for id in Quests.ids():
+		if id.begins_with("a2_") or id.begins_with("side_") or id.begins_with("cast_"):
+			Run.data.quests[id] = {"step": 0, "count": 0, "done": true}
+	for k in Q3_PICKS[pk]:
+		Run.data.flags[k] = Q3_PICKS[pk][k]
+	Run.data.flags["sluice_key"] = "1"
+	for sk in Craft.COMBAT:
+		Run.data.skills[sk] = Craft.xp_for(45)
+	for r in [2, 3, 4]:
+		Run.data.relics.append(r)
+	Run.data.unlocked = 5
+	Run.data.best_floor = 5
+	Quests.touch()
+	print("ACT3 start pick=%d bloodline=%d seed=%s flags=%s spare=%s" % [_qb_pick, Run.data.bloodline, kind, JSON.stringify(Run.data.flags), str(_q3_spare)])
+	_qb_audit()
+	var letter := str(Run.data.flags.a2_letter)
+	var gold0 := int(Run.data.gold)
+	# Nothing of Act 3 has started before the letter's quest is done, and Kayleigh stands.
+	qb_check(Quests.npc_shown("kayleigh"), "Kayleigh stands before a3_taken")
+	qb_check(not Quests.started("a3_taken"), "a3_taken has not started")
+	Quests.sync()
+	_q2_mark()
+	qb_check(Quests.started("a3_taken"), "a3_taken starts itself once a2_letter is done")
+	qb_check(not Quests.npc_shown("kayleigh"), "Kayleigh is hidden from the start of a3_taken")
+	qb_check(not Quests.started("a3_raid") and not Quests.offerable("a3_glass"), "a3_raid and a3_glass wait for a3_taken")
+	await _q2_do("a3_taken", "")
+	qb_check(not Quests.npc_shown("kayleigh"), "Kayleigh is still hidden after a3_taken")
+	await _q2_do("a3_raid", "")
+	qb_check(Quests.offerable("a3_glass") or Quests.started("a3_glass"), "a3_glass is open once a3_raid is done")
+	qb_check(not Quests.offerable("a3_sluice") and not Quests.started("a3_rite"), "a3_rite and a3_sluice wait for a3_glass and a3_rite")
+	await _q2_do("a3_glass", "elder")
+	_q3_flag_is("gaz", ["spare", "kill"])
+	qb_check(str(Run.data.flags.get("gaz", "")) == ("spare" if _q3_spare.gaz else "kill"), "gaz is %s as the bot chose" % ("spare" if _q3_spare.gaz else "kill"))
+	qb_check(not Quests.npc_shown("gaz_npc"), "Big Gaz is not at the hearth before a3_rite is done")
+	await _q2_do("a3_rite", "tyler")
+	qb_check(Run.data.lore.has("kings_dig"), "a3_rite put kings_dig in the lore save key")
+	qb_check(Quests.npc_shown("kayleigh"), "Kayleigh is back once a3_rite is done")
+	qb_check(Quests.npc_shown("gaz_npc") == _q3_spare.gaz, "Big Gaz stands at the hearth only when spared (gaz=%s)" % str(Run.data.flags.get("gaz", "")))
+	qb_check(Quests.started("a3_ledger") and Quests.started("a3_court"), "a3_ledger and a3_court start themselves after a3_rite")
+	var sluice_open := Quests.offerable("a3_sluice")
+	qb_check(sluice_open, "a3_sluice is offered after a3_rite (a2_bell is done)")
+	await _q2_do("a3_ledger", "")
+	_q3_flag_is("jam", ["spare", "kill"])
+	qb_check(str(Run.data.flags.get("jam", "")) == ("spare" if _q3_spare.jamsheed_last else "kill"), "jam is %s as the bot chose" % ("spare" if _q3_spare.jamsheed_last else "kill"))
+	qb_check(Run.data.lore.has("ledger_hand"), "a3_ledger put ledger_hand in the lore save key")
+	await _q2_do("a3_sluice", "alchemist")
+	_q3_flag_is("a3_sluice", ["maren", "self", "none"])
+	var offered := []
+	for row in Engine.get_meta("qb_choice_log", []):
+		if "choose:a3_sluice:self" in row:
+			offered = row.filter(func(v): return v.begins_with("choose:")).map(func(v): return v.split(":")[-1])
+	qb_check("self" in offered and "none" in offered, "the sluice offers my hand and no hand (offered %s)" % str(offered))
+	qb_check(("maren" in offered) == (letter != "keep"), "Maren's hand is offered only when a2_letter is read or give (a2_letter=%s, offered %s)" % [letter, str(offered)])
+	if not offered.is_empty():
+		qb_check(str(Run.data.flags.get("a3_sluice", "")) == offered[mini(_qb_pick, offered.size() - 1)], "a3_sluice holds the pick's choice")
+	qb_check(Run.data.lore.has("sluice_price"), "a3_sluice put sluice_price in the lore save key")
+	# The last duel is the `endings` scenario's: its ending is written as duel.gd _write_ending and _flood write it,
+	# then the tower's fifth tier is beaten.
+	var ending: String = Q3_ENDINGS[pk]
+	if ending == "flood" and str(Run.data.flags.a3_sluice) == "none":
+		ending = "finish"
+	qb_check(Quests.active("a3_court") and not Quests.started("a3_after"), "a3_court waits for the duel, a3_after for the ending")
+	Run.data.flags["ending"] = ending
+	if ending == "flood":
+		Run.data.flags["flooded"] = str(Run.data.flags.a3_sluice)
+	if ending == "throne":
+		Run.data.flags["throne"] = true
+	_q2_relic(5)
+	var cinders0 := int(Run.data.cinders)
+	await _q2_do("a3_court", "")
+	_q3_flag_is("ending", ["finish", "spare", "throne", "flood"])
+	await _q2_do("a3_after", "")
+	qb_check(int(Run.data.cinders) - cinders0 == 10, "a3_after paid its 10 cinders (paid %d)" % (int(Run.data.cinders) - cinders0))
+	qb_check(Quests.npc_shown("elder") == (str(Run.data.flags.get("flooded", "")) != "maren"), "the elder stands unless Maren held the sluice (flooded=%s)" % str(Run.data.flags.get("flooded", "")))
+	for id in ["kings_dig", "ledger_hand", "sluice_price"]:
+		qb_check(Run.data.lore.has(id), "lore %s is saved" % id)
+		qb_check(not str(Story.lore_entry(id).text).is_empty(), "lore %s has text" % id)
+	qb_check(int(Run.data.gold) - gold0 >= 1500, "Act 3 paid its gold (%d)" % (int(Run.data.gold) - gold0))
+	# Order of play.
+	for i in range(Q3_ORDER.size() - 1):
+		_q2_before("done:" + Q3_ORDER[i], "done:" + Q3_ORDER[i + 1])
+	_q2_before("done:a3_rite", "done:a3_ledger")
+	_q2_before("done:a3_rite", "done:a3_sluice")
+	var done := 0
+	for id in Q3_ORDER:
+		if _qb_state(id) == 99:
+			done += 1
+	var hud: WorldHud = ow.hud
+	var bad := hud.journal_check()
+	if not bad.is_empty():
+		qb_fail("journal text overflows for %s" % str(bad))
+	hud.open("quests")
+	var fails := int(Engine.get_meta("qb_fails", 0))
+	if done != Q3_ORDER.size():
+		qb_fail("%d of %d Act 3 quests done" % [done, Q3_ORDER.size()])
+		fails += 1
+	var secs := (Time.get_ticks_msec() - int(Engine.get_meta("qb_t0", 0))) / 1000
+	print("ACT3 LOG %s" % str(_q2_log()))
+	print("ACT3 FLAGS %s" % JSON.stringify(Run.data.flags))
+	print("ACT3 %s quests=%d/%d fails=%d bloodline=%d secs=%d" % ["DONE" if fails == 0 else "FAILED", done, Q3_ORDER.size(), fails, Run.data.bloodline, secs])
 	ow.get_tree().quit()
 
 
