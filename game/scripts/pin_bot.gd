@@ -30,7 +30,8 @@ const MOVED := {
 	"craft": ["SKILLS", "COMBAT", "MAX_LEVEL", "PERKS", "MATS", "RECIPES", "TOOL_NAMES"],
 	"land": ["FOES"],
 	"tiers": ["LESSER_NAMES"],
-	"quests": ["NPCS", "MAIN", "SMALL_TALK"],
+	"quests": ["NPCS", "MAIN", "SMALL_TALK", "NPC_SHOW", "OWNED_PAYS"],
+	"story": ["ENDINGS"],
 }
 ## Scripts that are gone, their tables now whole data files: pinned script name -> {pinned constant: [file, key]},
 ## read with Content. (The four quest files' QUESTS were never pinned here: they are pinned merged, as "quests".)
@@ -222,6 +223,10 @@ func _content() -> Dictionary:
 		for k in GONE[s]:
 			t[k] = Content.file(GONE[s][k][0])[GONE[s][k][1]]
 		tables[s] = t
+	# Act 3's file is pinned once it is there (the game runs without it; Quests.opt gives empty tables for what it lacks).
+	if FileAccess.file_exists(Content.DIR + Quests.ACT3 + ".json"):
+		tables["quest_data_act3"] = {"LORE": Quests.opt(Quests.ACT3, "lore"), "BARKS": Quests.opt(Quests.ACT3, "barks"),
+			"IDLE": Quests.opt(Quests.ACT3, "idle"), "ENDINGS": Quests.opt(Quests.ACT3, "endings")}
 	out["tables"] = tables
 	# 2. What the game reads through its own functions (this part must survive any move of the tables).
 	var items := {}

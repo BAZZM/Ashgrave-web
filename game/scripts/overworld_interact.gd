@@ -1,7 +1,7 @@
 extends Node
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT"}
 
 var ow: Overworld
 var _reached := ""
@@ -70,6 +70,8 @@ func _check_surroundings(delta: float) -> void:
 			if not e.depleted and d < best:
 				best = d
 				ow.near = e
+		elif e.type == "npc" and not Quests.npc_seen(e):
+			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
 		elif d < best:
 			best = d
 			ow.near = e
@@ -135,7 +137,7 @@ func interact() -> void:
 			ow.hud.talk(words)
 		"beast":
 			_shoot(e)
-		"foe":
+		"foe", "qfoe":
 			ow.duels._start_duel(e)
 		"player":
 			ow.duels._challenge(e)
@@ -149,6 +151,10 @@ func interact() -> void:
 				"watch": Run.captions.append("A watchtower, long fallen. From its stump you can see the whole of Gibbet Wood.")
 				"shrine": Run.captions.append("A shrine of marsh-stone. A green light burns in it.")
 				"altar": Run.captions.append("The broken altar. Thirty names are cut into its side, all in one hand.")
+				"bell": Run.captions.append("A chapel bell, sunk to the shoulder in the fen and split down one side. It is wet on the inside.")
+				"glass": Run.captions.append("The ground here melted once and set. The shards still hold a little of the fire.")
+				"throne": Run.captions.append("A stone throne, tipped back under the rubble. The seat is scorched in the shape of a man.")
+				"gate": Run.captions.append("The tower road. Nothing grows on it, and nobody has swept it.")
 		"station":
 			ow.hud.open_craft(e.skill)
 		"store":

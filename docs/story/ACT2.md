@@ -9,7 +9,9 @@ disagree the bible wins, and the cases are in `OWNER_QUESTIONS.md`.
 learn that the Drowned Crown was made for a child and worn for years (`a2_flood`), choose whether to tell the
 elder that the dead duelist was his own (`a2_ending`), find a mark on every blade that comes down the stair
 (`a2_mark`), hear the oath read plain by the Keeper who heard it first sworn (`a2_rune`), and decide what to do with a
-letter the elder never received (`a2_letter`). The side quests are in `SIDE_QUESTS.md`.
+letter the elder never received (`a2_letter`). A sixth quest, added with Act 3 on 16 Dec 2026, closes the flood
+line: the sluice key lies with the Drowned Abbess, Wren's old teacher, and the player lays her down for it
+(`a2_bell`). The side quests are in `SIDE_QUESTS.md`.
 
 ## 1. Order of play
 
@@ -20,8 +22,9 @@ letter the elder never received (`a2_letter`). The side quests are in `SIDE_QUES
 |3|`a2_mark`|The Maker's Mark|Brannoc|a1_stair done, a1_bone done|NEW|
 |4|`a2_rune`|The Wording|Keeper Oswin|a2_ending done|NEW|
 |5|`a2_letter`|Rook's Letter|starts itself|a1_stair done, relic:4|NEW|
+|6|`a2_bell`|The Drowned Bell|Sister Wren|a2_flood done|NEW (16 Dec)|
 
-Offers go by `order`: `a2_flood` sits at 44, the other main-line quests at 210 to 240, the side quests at 500 and above. The main line has one hard order: `a2_ending` before `a2_rune`.
+Offers go by `order`: `a2_flood` sits at 44, the other main-line quests at 210 to 245, the side quests at 500 and above. The main line has one hard order: `a2_ending` before `a2_rune`.
 The tower sets the rest: relic 2 and tier 2 for the flood and the ending, relic 3 and tier 3 for the mark,
 relic 4 and tier 4 for the letter. Level bands: the Old Ruins keepers in `a2_rune` are level 38.
 
@@ -83,7 +86,7 @@ relic 4 and tier 4 for the letter. Level bands: the Old Ruins keepers in `a2_run
       }
     ],
     "finish": [
-      "The thirtieth wrote of a Sworn who sells on the stair. If any man holds that key, it is he. Leave him be for now. I am not ready.",
+      "The key went down with my abbess when the Drowned Bell sank. She taught me the craft, and she rings there still. Leave her be for now. I am not ready.",
       "They crowned him so the fire would have a keeper. A keeper who cannot lift a sword cannot put it out."
     ],
     "reward": {
@@ -98,7 +101,7 @@ relic 4 and tier 4 for the letter. Level bands: the Old Ruins keepers in `a2_run
 }
 ```
 
-Trigger: talk to Sister Wren with `a1_stair` done. Steps 1 and 2 pass at once for a veteran who already holds relic 2 or has beaten tier 2. Complete: the third step's talk with Wren. Pays 80 gold, alchemy XP and a Ward.
+Trigger: talk to Sister Wren with `a1_stair` done. Steps 1 and 2 pass at once for a veteran who already holds relic 2 or has beaten tier 2. Complete: the third step's talk with Wren. Pays 80 gold, alchemy XP and a Ward. Since 16 Dec the first finish box puts the key with the Drowned Abbess (it used to point at a Sworn who sells on the stair, for the cut `a2_key`); Wren is still "not ready", and `a2_bell` is where she stops saying so.
 
 ### 2.2 `a2_ending`: No Ending
 
@@ -457,6 +460,98 @@ Trigger: talk to Keeper Oswin in the Old Ruins with `a2_ending` done. Kill two k
 
 Trigger: starts itself once `a1_stair` is done and relic 4 is held. Relic 4 and tier 4 are the tower's. The choice (read, give, keep) is stored under the quest id and read by Maren's and Wren's idle lines and by the quest's own finish. The finish is four boxes; boxes 2 to 4 are variants. Adds the lore entry `rooks_sent`. Pays 200 gold and vitality XP.
 
+### 2.6 `a2_bell`: The Drowned Bell
+
+```json
+{
+  "a2_bell": {
+    "name": "The Drowned Bell",
+    "act": 2,
+    "order": 245,
+    "giver": "alchemist",
+    "requires": [
+      "quest:a2_flood"
+    ],
+    "offer": [
+      {
+        "if": [
+          [
+            "flag:side_hexer=tell",
+            "You know what the water costs, and you still come to my table. I said I was not ready. I find I am tired of saying it."
+          ],
+          [
+            "flag:side_hexer=silent",
+            "You came back from the fen quiet, and I let you. Now I send you into it again. I said I was not ready. I am tired of saying it."
+          ]
+        ],
+        "else": "I said I was not ready for the key. I have said it every year since the Bell went under. It is a comfortable thing to say."
+      },
+      "The Drowned Bell was my order's chapel. It is sunk to the roof in Mirefen. My abbess went down with it, the key on its cord. She has not stayed down.",
+      "She taught me the craft. Now she rings the dead up out of the fen. Lay her down, and bring me what she wears."
+    ],
+    "accept": "I will go to the Bell.",
+    "decline": "Not yet.",
+    "steps": [
+      {
+        "do": "reach",
+        "place": "bell",
+        "text": "Go to the Drowned Bell, the sunk chapel in Mirefen.",
+        "track": "Go to the Drowned Bell",
+        "say": [
+          "A chapel roof and a bell tower stand out of black water. The bell is under the surface, and it is ringing."
+        ]
+      },
+      {
+        "do": "kill",
+        "foes": [
+          "abbess"
+        ],
+        "need": 1,
+        "text": "Lay the Drowned Abbess to rest at the Drowned Bell.",
+        "track": "Defeat the Drowned Abbess",
+        "say": [
+          "The bell stops. A brass key on a wet cord is in your hand. Under all that water, it is not even green."
+        ]
+      },
+      {
+        "do": "talk",
+        "to": "alchemist",
+        "text": "Take the sluice key to Sister Wren in Ballusbag.",
+        "track": "Take Wren the sluice key",
+        "say": [
+          "Brass, and not even green. She oiled it every week of her life and, it seems, after. Give it here. No. Hold it a moment longer. Then give it here.",
+          "She said once that we were trying to drown a god with buckets. She laughed, and went back to the digging. I have thought about that laugh."
+        ]
+      }
+    ],
+    "finish": [
+      "Now I have the key and no excuse. A key is the small part. When I ask you for the rest, I will ask it plainly, and not before I must.",
+      {
+        "if": [
+          [
+            "flag:side_hexer=tell",
+            "You know what the rest is. Do not offer it. I will not have it offered. It must be asked for."
+          ]
+        ],
+        "else": "Do not ask me yet what the rest is. Go and climb. I will be here, holding a key, which is new."
+      }
+    ],
+    "reward": {
+      "gold": 140,
+      "xp": {
+        "alchemy": 180
+      },
+      "flags": {
+        "sluice_key": "1"
+      }
+    },
+    "journal": "The Drowned Abbess, Wren's old teacher, is at rest. Wren holds the sluice key. She has not said what else it needs."
+  }
+}
+```
+
+Trigger: talk to Sister Wren with `a2_flood` done (`order` 245, so it comes after her other main-line business). Reach `bell` (the Drowned Bell, a new `spot` in Mirefen), beat `abbess` (a quest foe, level 28), talk to Wren. The first offer box and the second finish box vary on `side_hexer`: if the player told Wren what the hexer said, both of them know what "the rest" is and Wren forbids it to be offered. Pays 140 gold, alchemy XP and the flag `sluice_key=1`, read by Wren's Act 3 idle line; `a3_sluice` requires the quest. Wren's line about buckets is the Abbess's own bark, remembered.
+
 ## 3. Inscriptions and letters met in Act 2
 
 Lore entries (`Story.lore_entry` reads `Act2.LORE` after `Act1.LORE`; the save key `lore` only grows):
@@ -510,6 +605,15 @@ an empty string says nothing this time.
       "Say it as it is cut. Not as you remember it."
     ],
     "death": "...who scratched it..."
+  },
+  "The Drowned Abbess": {
+    "intro": [
+      "The bell rings for thee, heir. It rang for thirty.",
+      "Come down, heir. The water is so quiet."
+    ],
+    "again": "We tried to drown a god with buckets. Look at us now.",
+    "enrage": "Sink.",
+    "death": "...tell Wren... the key was never the hard part..."
   }
 }
 ```
@@ -617,11 +721,13 @@ choices), journal entries (3 rows), tracker lines (520 px with the quest name), 
 captions (3 rows at 716 px), barks (60 characters). The style-sheet limits were also checked offline
 (`validate.py`, characters per box and boxes per conversation). No contractions, no dashes, plain quotes only.
 
-## 8. Held for part two
+## 8. What was cut from part two (16 Dec 2026)
 
-- `a2_key` (the sluice key) and `a2_roost` (the roost book): they need the tower trader to talk and the casino stake hook, and the review calls them the weakest stretch of the draft.
-- The second ring, tracing and Runecraft (the review's part-two side quest that absorbs `side_stones`).
-- `side_pye` (Thieving), `side_cousin` (an online duel result into the quest engine), `side_plot` (clans, a new place, a banner stone).
-- Pyre Guard barks: one display name serves the Ashlands foe and the tier 5 lesser.
-- The flood itself. Wren is promised nothing in part one: `a2_flood` ends on the reason, not on the water.
-- All of Act 3. It waits for the rulings in `OWNER_QUESTIONS.md` part (c).
+Part two was never built as planned. `ACT3_PLAN.md` (rulings 1 and 2) settles it:
+
+- **Cut: `a2_key`** (the sluice key stolen from the Chandler). The key lies with the Drowned Abbess instead, and `a2_bell` above fetches it. This removes the question of how a trader inside the tower dealt with Maren (`OWNER_QUESTIONS.md` (a)1) and the need for Thieving. The thirtieth's "Sworn who sells on the stair" is no longer mentioned.
+- **Cut: `a2_roost`** (the roost book at the casino). What it was to show, that Maren sent a rook before every heir, is already in `a2_letter` and the lore entry `rooks_sent`.
+- **Built elsewhere:** the Tallymen's ledger (the brief's Act 2.3) is the cast quest `cast_page`, and Act 3's `a3_ledger` pays it off.
+- **Still held:** the second ring, tracing and Runecraft; `side_pye` (Thieving); `side_cousin` (an online duel result into the quest engine); `side_plot` (clans, a new place, a banner stone); Pyre Guard barks (one display name serves the Ashlands foe and the tier 5 lesser).
+- **The flood itself** is Act 3: `a3_sluice` sets whose hand is on the sluice and the Regent's duel opens it. Wren is promised nothing in Act 2: `a2_flood` ends on the reason, `a2_bell` on the key.
+- **Act 3** is `docs/story/ACT3.md`.

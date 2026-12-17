@@ -216,6 +216,15 @@ A superset of today's `QUESTS` entries (Q:9); existing quests stay valid. JSON, 
 - **Variants:** any line or list of lines may be `{"if": [[condition, value]], "else": value}`; first match wins. Per-loop and per-heir text uses this.
 - **Steps:** `find` and `win` are state checks, so old saves pass. `choose` stores `flags[id]` (Q:196), then shows `reply` and `finish`.
 - **Offers:** an active step for an NPC beats a new offer; offers go by `order` (default 100).
+- **Act 3 additions** (`docs/story/ACT3_PLAN.md` section 4, E; all optional, old data reads as before):
+  - Wherever a condition is read (`requires`, an `if` pair, a choice, `to_if`, `npc_show`) it may be one condition or a list. A list is "all of these"; a list inside the list is "any one of these": `["quest:a3_rite", ["flag:a2_letter=read", "flag:a2_letter=give"]]`.
+  - New condition `started:id` (the quest is active or done).
+  - A choice may be `["label", "value", conditions]`: offered only while they hold. Give every `choose` step one choice with no condition.
+  - A step may carry `"to_if": [[conditions, "npc"], ...]` beside `to`: the first that holds names who the step is for (for a step whose NPC may be gone).
+  - Reward `"cinders": N`. A reward `item` the heir already holds pays 60 garlic, and the caption says so.
+  - `quests.json` `npc_show`: `{"npc": conditions}`. An NPC whose conditions fail is not drawn, has no name or mark over it and cannot be talked to.
+  - Flags the duel writes: `ending` (`finish`, `spare`, `throne`, `flood`) by the Regent's and the Usurper's duel; `flooded` (`maren` or `self`: whose hand held the sluice; it is never unset, where `ending` is rewritten by each later climb); `<spare_flag>` (`spare` or `kill`) for a foe met with `Run.encounter.spare_flag`. `throne` (`true`) as before.
+  - `quests_act3.json` may also hold `endings`: `{"spare": {"say": "the line over the duel", "after": ["captions for the walk out"]}}` with keys `finish`, `spare`, `throne`, `flood_maren`, `flood_self` (defaults in `story.gd` `ENDINGS`), and a foe's barks may hold `spare`.
 - **Saves only grow:** `Run.data.quests[id]` stays `{step, count, done}` (Q:190). Shipped quests never gain, lose or reorder steps. One new default key: `lore`. The loader drops unknown keys (R:89).
 
 ## 10. Decisions for the owner

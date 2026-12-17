@@ -16,6 +16,7 @@ const NPC_LOOKS := {
 	"dunn": {"style": "duelist", "scale": 1.04, "body": Color("#2E2A28"), "accent": Color("#9E1F1F"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
 	"tyler": {"style": "duelist", "scale": 0.9, "body": Color("#5C2626"), "accent": Color("#C9B79A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
 	"daz": {"style": "duelist", "scale": 1.0, "body": Color("#5E5236"), "accent": Color("#C9A24B"), "over": {"plume": false, "half_cape": false}},
+	"gaz_npc": {"style": "brute", "scale": 1.3, "body": Color("#141211"), "accent": Color("#FF731A"), "over": {"plume": false, "half_cape": false}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
@@ -173,6 +174,9 @@ func _terrace(chunk: Dictionary, rect: Rect2, row: Array) -> void:
 
 
 func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
+	for c: String in pl.get("when", []):
+		if not Quests.cond(c):
+			return
 	var p: Vector2 = pl.pos
 	var pos := Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
 	var n := Node3D.new()
@@ -238,8 +242,18 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		"tower":
 			e.height = 4.0
 		"npc":
-			var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-			nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+			# An NPC the story keeps away for now (quests.json npc_show) gets no figure until Quests.npc_seen first
+			# finds it shown: nothing of it is drawn or held in memory before then.
+			var make := func() -> void:
+				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
+				nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+			if Quests.npc_shown(String(pl.id)):
+				make.call()
+			else:
+				e["build"] = make
+				e["hidden"] = true
+				e["label_kept"] = e.label
+				e["label"] = ""
 		"spot":
 			match pl.id:
 				"shrine", "altar":
@@ -252,6 +266,32 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					sl.light_energy = 2.0
 					sl.omni_range = 9.0
 					n.add_child(sl)
+				"bell":
+					# The Drowned Bell: a chapel bell as tall as a house, sunk to the shoulder in the fen and split down one side.
+					var bronze := Kit.mat("bell_bronze", Color("#39453D"), 0.6)
+					Kit._part(n, MeshKit.lathe([[2.3, 0.0], [2.2, 0.12], [1.9, 0.3], [1.3, 1.0], [1.0, 2.0], [0.8, 2.9], [0.5, 3.25], [0.0, 3.3]], 10), Vector3(0, -1.0, 0), bronze, Vector3(16, 30, -11))
+					Kit._part(n, Kit.mesh("block"), Vector3(1.05, 0.7, 0.95), Kit.mat("void", Color(0.02, 0.02, 0.02)), Vector3(10, 48, -24), Vector3(0.16, 2.3, 0.3))
+					e.height = 3.0
+					chunk.obstacles.append(Vector3(p.x, p.y, 1.9))
+				"glass":
+					# The Glass Fields: ground the Cinderfall melted. A ring of standing shards with the ember still in them.
+					var glass := Kit.mat("glass_ember", Color(1.0, 0.42, 0.12), 0.25, 1.6)
+					for i in 9:
+						var a := TAU * i / 9.0 + 0.3
+						var r := 9.5 + 0.9 * sin(i * 2.4)
+						ow.terrain._inst(Kit.mesh("ore"), glass, ow.terrain.part_xf(n.transform, Vector3(cos(a) * r, -0.2, sin(a) * r),
+							Vector3(12.0 * sin(i * 1.9), rad_to_deg(a) + 40.0 * i, 14.0 * cos(i * 1.3)), Vector3(2.4, 7.0 + 4.0 * (i % 3), 1.6)), false)
+						if i % 2 == 0:
+							chunk.obstacles.append(Vector3(p.x + cos(a) * r, p.y + sin(a) * r, 0.6))
+				"throne":
+					# Crown's Ruin: the old king's throne, tipped back and half under the rubble.
+					var tilt := Transform3D(Basis.from_euler(Vector3(deg_to_rad(-9.0), deg_to_rad(18.0), deg_to_rad(5.0))), Vector3.ZERO)
+					for b in [[Vector3(0, 0.35, 0), Vector3(2.6, 1.3, 2.2)], [Vector3(0, 2.6, -0.95), Vector3(2.6, 5.0, 0.5)],
+							[Vector3(-1.15, 1.35, 0.1), Vector3(0.4, 0.9, 1.9)], [Vector3(1.15, 1.35, 0.1), Vector3(0.4, 0.9, 1.9)],
+							[Vector3(-0.95, 5.5, -0.95), Vector3(0.4, 1.0, 0.4)], [Vector3(0.95, 5.3, -0.95), Vector3(0.4, 0.6, 0.4)]]:
+						ow.terrain._inst(Kit.mesh("block"), stone, ow.terrain.part_xf(n.transform * tilt, b[0], Vector3.ZERO, b[1]))
+					e.height = 3.0
+					chunk.obstacles.append(Vector3(p.x, p.y, 1.8))
 				"circle":
 					for i in 9:
 						var a := TAU * i / 9.0
@@ -263,7 +303,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					Kit._part(n, Kit.mesh("wall"), Vector3(3.0, 1.0, 0.5), stone, Vector3(0, 40, 70))
 					chunk.obstacles.append(Vector3(p.x, p.y - 3.0, 2.8))
 	chunk.ents.append(e)
-	if pl.type in ["station", "brazier", "npc"]:
+	if pl.type in ["station", "brazier", "npc"] and not e.has("build"):
 		chunk.obstacles.append(Vector3(p.x, p.y, 0.9))
 
 

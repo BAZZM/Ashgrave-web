@@ -663,6 +663,21 @@ static func on_lose() -> void:
 	save()
 
 
+## The next of the blood takes up the sword with the last heir still inside the tower and not dead on the stair:
+## crowned (duel.gd take_throne), or left holding the sluice (flood). The same turn of the line as a death in
+## the tower (on_lose), without the letter: the ending's own captions are already waiting.
+static func new_heir() -> void:
+	Quests.touch()
+	data.bloodline += 1
+	data.floor = 1
+	data.tower_slain = []
+	spawn = "entrance"
+	data.in_tower = false
+	data.ow_x = Land.START.x
+	data.ow_z = Land.START.z
+	save()
+
+
 static func home_scene() -> String:
 	return "res://scenes/world.tscn" if data.in_tower else "res://scenes/overworld.tscn"
 
