@@ -2,6 +2,7 @@ extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 
 var d: Duel
 var _feinted := false
@@ -236,6 +237,9 @@ func _open(duration: float, reason: String) -> void:
 	d.tlog("open %s %d" % [reason, roundi(d.e_timer / Tick.TICK)])
 	d.riposte = ""
 	if reason != "lock":
+		# Surge or Frost Bind in a blade lock ends it: the camera leaves the lock framing too.
+		if d.lock >= 0.0:
+			d.fx._cam_release()
 		d.lock = -1.0
 	d.slash_seq.clear()
 	d.enemy.set_tell(Color.BLACK, 0.1)
@@ -283,9 +287,9 @@ func _resolve_strike() -> void:
 			d.hud.banner("PERFECT DODGE", Color(0.6, 0.9, 1.0), 0.6)
 			d.fx._slow(0.35, 0.18)
 			if Run.set_bonus("duelist"):
-				var rd := d.slash_damage * 2.0
+				var rd := d.slash_damage * Rules.riposte_mult("duelist")
 				d.hud.float_text("RIPOSTE %d" % int(rd), d.enemy.get_clash_point(), Color(0.4, 0.9, 0.8), true)
-				d.e_hp = maxf(d.e_hp - rd, 1.0)
+				d._side_hit(rd)
 		if a.slam:
 			d.hud.banner("SLAM DODGED", Color(1.0, 0.85, 0.6), 0.6)
 			if d._bot != "":

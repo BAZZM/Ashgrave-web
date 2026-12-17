@@ -2,6 +2,7 @@ extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 
 var d: Duel
 var _pvp_cool := 0.0:
@@ -140,7 +141,7 @@ func _pvp_attack(letter: String) -> void:
 	_pvp_idle = 0.0
 
 	var dir: int = {"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "D": AttackDef.Dir.OVER, "U": AttackDef.Dir.THRUST} [letter]
-	var atk := {"k": "atk", "dir": dir, "dmg": d.slash_damage * (2.6 if dir == AttackDef.Dir.OVER else 2.0)}
+	var atk := {"k": "atk", "dir": dir, "dmg": Rules.pvp_attack(d.slash_damage, dir == AttackDef.Dir.OVER)}
 	if exec:
 		atk["x"] = 1
 		print("PVP exec sent")
@@ -212,6 +213,10 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 		# The duel is over here, but the attacker still gets one answer per attack.
 		if String(m.get("k", "")) == "atk":
 			_pvp_report("dodged")
+		# Both fell on the same exchange: the other side lost too, so nobody takes my stake. Give it back once.
+		elif String(m.get("k", "")) == "dead" and int(d.reward.get("lost_gold", 0)) > 0:
+			Run.data.gold += int(d.reward.lost_gold)
+			d.reward.lost_gold = 0
 		return
 	_pvp_quiet = 0.0
 	if Tick.on and sync.heard(m, float(Time.get_ticks_msec())):
@@ -246,7 +251,7 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			var incoming := AttackDef.make(a_dir, 0.9, clampf(float(m.dmg), 0.0, NET_DMG_MAX))
 			if Tick.on and _net_is_num(m.get("tk")) and _net_is_num(m.get("tw")):
 				incoming.set_meta("tk", int(m.tk))
-				incoming.set_meta("tw", clampi(int(m.tw), 1, 600))
+				incoming.set_meta("tw", clampi(int(m.tw), int(Tick.TICKS.pvp_min_windup), 600))
 			if d.e_state == Duel.EState.WINDUP:
 				# An attack is already being defended (an execution that came too late, say):
 				# this one waits its turn, so every attack still gets its own answer.

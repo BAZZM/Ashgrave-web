@@ -26,6 +26,7 @@ const COMBOS := [
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 const Look := preload("res://scripts/look.gd")
 const DuelFx := preload("res://scripts/duel_fx.gd")
 const DuelPosture := preload("res://scripts/duel_posture.gd")
@@ -370,8 +371,9 @@ func _ready() -> void:
 	perfect_block = ps.perfect_block
 	family = ps.family
 	w_trait = ps.get("trait", "")
-	if pvp.is_empty() and "moveset" in player:
-		player.moveset = family
+	if "moveset" in player:
+		# A PvP duel plays the one fair moveset, whatever the last solo fight left on the hero.
+		player.moveset = family if pvp.is_empty() else "longsword"
 	element = ps.element
 	# An oil on the blade (an alchemy recipe, craft.gd) gives its element for a few fights against the game.
 	var oil: Array = Run.oil()
@@ -804,13 +806,7 @@ func _taught(id: String) -> void:
 
 
 func _element_mult() -> float:
-	if element == "":
-		return 1.0
-	if element == def.weak:
-		return 1.3
-	if element == def.resist:
-		return 0.75
-	return 1.0
+	return Rules.element_mult(element, def.weak, def.resist)
 
 
 static func swipe_letter(v: Vector2) -> String:
@@ -926,26 +922,27 @@ func _parry(side: int) -> void:
 		enemy.set_tell(Color.BLACK, 0.1)
 		enemy.play(&"stagger")
 		player.play(&"slash", -side, 0.12)
-		pvp_net._pvp_report("parried", slash_damage * 2.0, perfect)
+		pvp_net._pvp_report("parried", slash_damage * Rules.riposte_mult("pvp"), perfect)
 		pvp_net._pvp_my_turn()
 		return
 	_add_surge(15.0)
 	mana = minf(mana + 10.0, 100.0)
-	if leech > 0.0:
-		p_hp = minf(p_hp + leech, player_max_hp)
+	var parry_heal := Rules.heal("parry", "", leech)
+	if parry_heal > 0.0:
+		p_hp = minf(p_hp + parry_heal, player_max_hp)
 	var shooter := shot()
 	if shooter != "":
 		# Deflected: the shot goes back at the foe, harder when perfect (a caster's bolt always did 1.5x).
-		var back := cur_attack.damage * (float(Tune.READ.deflect_mult) if perfect else (1.5 if shooter == "cast" else 0.5))
+		var back := cur_attack.damage * Rules.deflect_mult(perfect, shooter)
 		hud.float_text(("RETURNED %d" if perfect else "DEFLECTED %d") % int(back), enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.8, 0.6, 1.0) if shooter == "cast" else Color(1.0, 0.95, 0.8), true)
-		e_hp = maxf(e_hp - back, 1.0)
+		_side_hit(back)
 		fx.shot_flies(player.get_clash_point(), enemy.get_clash_point(), shooter)
 	if perfect:
 		stats.perfect += 1
 		if element == "storm":
 			var sd := slash_damage * 2.5 * _element_mult()
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
-			e_hp = maxf(e_hp - sd, 1.0)
+			_side_hit(sd)
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
 	if cur_attack.heavy and shooter == "" and def.kind in Tune.READ.lock_kinds and not tutorial and not posture.e_gain(gain * 0.5):
 		_lock_start(perfect)
@@ -958,20 +955,21 @@ func _parry(side: int) -> void:
 			if Run.data.assist:
 				teach("perfect", "PERFECT. FOLLOW THE ARROW.")
 	if perfect and Run.perk("g3"):
-		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
-		e_hp = maxf(e_hp - slash_damage * 1.5, 1.0)
+		var g3 := slash_damage * Rules.riposte_mult("perk")
+		hud.float_text("RIPOSTE %d" % int(g3), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
+		_side_hit(g3)
 
 
 ## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
 func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var wf := _wf()
-	var dmg := slash_damage * (1.0 + float(wf.chain) * (float(Tune.TRAITS.chain) if w_trait == "chain" else 1.0) * hit_combo)
+	var dmg := slash_damage * Rules.chain_mult(family, w_trait, hit_combo, not pvp.is_empty())
 	if open_reason == "broken":
 		dmg *= 1.25
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
-		dmg *= float(Tune.READ.riposte_mult) * float(wf.riposte) * (float(Tune.TRAITS.riposte) if w_trait == "riposte" else 1.0)
+		dmg *= Rules.riposte_mult("swipe", family, w_trait, not pvp.is_empty())
 		slash_seq.clear()
 	for c in (COMBOS if named == "" else []):
 		var seq: Array = c.seq
@@ -995,8 +993,8 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if bonus != "" and element == "frost":
 		chill = 5.0
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
-	if bonus != "" and Run.perk("b3"):
-		p_hp = minf(p_hp + 5.0, player_max_hp)
+	if bonus != "":
+		p_hp = minf(p_hp + Rules.heal("ender", "", 0.0, Run.perk("b3")), player_max_hp)
 	if bonus != "" and named == "" and family == "twin":
 		dmg *= 1.5
 	hit_combo += 1
@@ -1005,8 +1003,8 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	p_state = PState.SWING
 	p_timer = slash_lock
 	player.play(&"slash", anim_dir, float(wf.swing))
-	if w_trait == "leech" and p_hp < player_max_hp:
-		p_hp = minf(p_hp + float(Tune.TRAITS.leech), player_max_hp)
+	if p_hp < player_max_hp:
+		p_hp = minf(p_hp + Rules.heal("cut", w_trait), player_max_hp)
 	var side := -1 if letter == "L" else 1
 	enemy.play(&"hit", side, 0.12)
 	enemy.flash(Color(1.0, 0.9, 0.7))
@@ -1025,7 +1023,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 
 ## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.
 func _wf() -> Dictionary:
-	return Tune.WEAPON.get(family if pvp.is_empty() else "longsword", Tune.WEAPON.longsword)
+	return Rules.family_feel(family, not pvp.is_empty())
 
 
 ## `by_execution`: the caller finishes the foe at once, so no killing-blow shot.
@@ -1033,6 +1031,7 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 	e_hp -= dmg
 	if e_hp <= 0.0:
 		e_hp = 0.0
+		lock = -1.0
 		e_state = EState.FINISHER
 		e_timer = 3.0
 		fin_left = 3.0
@@ -1044,7 +1043,18 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 			by_execution = false
 		if not by_execution:
 			fx.killing_blow()
-	elif not enraged and e_hp <= def.max_hp * 0.5:
+	else:
+		_check_enrage()
+
+
+## A side blow (returned shot, storm parry, counter): never the killing blow (Rules.side_hit), but it can enrage.
+func _side_hit(dmg: float) -> void:
+	e_hp -= Rules.side_hit(e_hp, dmg)
+	_check_enrage()
+
+
+func _check_enrage() -> void:
+	if not enraged and e_hp > 0.0 and e_hp <= def.max_hp * 0.5:
 		enraged = true
 		e_speed *= 1.15
 		hud.banner("ENRAGED", Color(1.0, 0.3, 0.2), 1.0)
@@ -1188,7 +1198,7 @@ func input_spell() -> void:
 			if fx.cel:
 				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
-			var dmg := 42.0 * spell_mult * (1.3 if def.weak == "ember" else (0.75 if def.resist == "ember" else 1.0))
+			var dmg := 42.0 * spell_mult * Rules.element_mult("ember", def.weak, def.resist)
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
 			_damage_enemy(dmg)
 		"frost_bind":

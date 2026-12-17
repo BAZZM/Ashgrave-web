@@ -545,7 +545,7 @@ func _process(delta: float) -> void:
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:
-			loot.clear()
+			loot.clear(true)
 		_biome = b
 		theme.name = place_name()
 		hud.announce(theme.name)
