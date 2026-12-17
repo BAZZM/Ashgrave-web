@@ -242,8 +242,18 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		"tower":
 			e.height = 4.0
 		"npc":
-			var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-			nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+			# An NPC the story keeps away for now (quests.json npc_show) gets no figure until Quests.npc_seen first
+			# finds it shown: nothing of it is drawn or held in memory before then.
+			var make := func() -> void:
+				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
+				nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+			if Quests.npc_shown(String(pl.id)):
+				make.call()
+			else:
+				e["build"] = make
+				e["hidden"] = true
+				e["label_kept"] = e.label
+				e["label"] = ""
 		"spot":
 			match pl.id:
 				"shrine", "altar":
@@ -293,7 +303,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					Kit._part(n, Kit.mesh("wall"), Vector3(3.0, 1.0, 0.5), stone, Vector3(0, 40, 70))
 					chunk.obstacles.append(Vector3(p.x, p.y - 3.0, 2.8))
 	chunk.ents.append(e)
-	if pl.type in ["station", "brazier", "npc"]:
+	if pl.type in ["station", "brazier", "npc"] and not e.has("build"):
 		chunk.obstacles.append(Vector3(p.x, p.y, 0.9))
 
 

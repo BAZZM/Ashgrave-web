@@ -197,6 +197,10 @@ static func npc_seen(e: Dictionary) -> bool:
 		var n: Variant = e.get("node")
 		if n is Node3D and is_instance_valid(n):
 			(n as Node3D).visible = on
+			if on and e.has("build"):
+				# Kept away when its chunk was built (overworld_places.gd _add_place): its figure is made now.
+				(e["build"] as Callable).call()
+				e.erase("build")
 		if on:
 			e["label"] = e.get("label_kept", e.get("label", ""))
 		else:
