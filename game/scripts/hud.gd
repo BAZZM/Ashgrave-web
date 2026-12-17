@@ -603,6 +603,8 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
 			_text("OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
+		if duel.can_flood():
+			_text("OR PRESS Q (FLASK) TO OPEN THE SLUICE" if _desk() else "OR TAP THE FLASK TO OPEN THE SLUICE", Vector2(s.x * 0.5, s.y * 0.77), 26, Color(0.55, 0.78, 1.0, 0.9))
 	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "" and duel.lock < 0.0:
 		_text("STRIKE!", Vector2(s.x * 0.5, s.y * 0.22), 30, Color(1, 0.95, 0.75, 0.85))
 
@@ -783,18 +785,25 @@ func _draw_telegraph(s: Vector2) -> void:
 		_read().tell(self, duel, s, _clock, _win_flash)
 		_read().riposte(self, duel, s, _clock)
 		_read().lock_bar(self, duel, s, _clock)
-	# Once per save, the first seven seconds of a fight (not in `flags`, which are quest state).
-	if not _buttons() and duel.started and duel.stats.time < 7.0 and not Run.data.get("gesture_hint", false):
-		_text("SWIPE TO STRIKE AND PARRY.  TAP A SIDE TO DODGE.  HOLD TO BLOCK.", Vector2(s.x * 0.5, s.y * 0.86), 22, Color(1, 1, 1, 0.85))
-	elif not Run.data.get("gesture_hint", false) and duel.stats.time >= 7.0:
+	# Once per save, seven seconds of a fight (not in `flags`, which are quest state): after the scripted tutorial, not
+	# over its boxes. The keys are those of _input; a mouse drag is a swipe (emulate_touch_from_mouse).
+	if duel.tutorial or Run.data.get("gesture_hint", false):
+		return
+	var since: float = duel.stats.time - duel.gesture_from
+	if not _buttons() and duel.started and since < 7.0:
+		_text("DRAG TO STRIKE AND PARRY.  A OR D TO DODGE.  HOLD SPACE TO BLOCK." if _desk() else "SWIPE TO STRIKE AND PARRY.  TAP A SIDE TO DODGE.  HOLD TO BLOCK.", Vector2(s.x * 0.5, s.y * 0.86), 22, Color(1, 1, 1, 0.85))
+	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
 
 
 func _draw_tutorial(s: Vector2) -> void:
 	var hint: String = duel.tutorial_hint
-	if hint == "":
-		return
 	var msg := ""
+	# A one-time hint (Duel.teach) takes the box when the tutorial has nothing in it, for its few real seconds.
+	if hint == "" and Time.get_ticks_msec() < duel.teach_until and duel.result == "":
+		msg = duel.teach_text
+	elif hint == "":
+		return
 	var c := Vector2(s.x * 0.5, s.y * 0.7)
 	match hint:
 		"parry":
@@ -873,6 +882,10 @@ func _draw_result(s: Vector2) -> void:
 		_text(line, Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	elif _result_win:
 		var title := "THE FIRE GOES OUT" if rw.get("spared", false) else ("THE TOWER FALLS" if rw.get("cleared", false) else "VICTORY")
+		if rw.get("ending", "") == "flood":
+			title = "THE PYRE DROWNS"
+		if rw.get("heir", false):
+			_text("Bloodline %d takes up the sword." % Run.data.bloodline, Vector2(s.x * 0.5, y + 128), 20, Color(1, 1, 1, a * 0.8))
 		_text(title, Vector2(s.x * 0.5, y), 68, Color(GOLD.r, GOLD.g, GOLD.b, a))
 		var loot := "+%d garlic" % rw.get("gold", 0)
 		for d in rw.get("drops", []):

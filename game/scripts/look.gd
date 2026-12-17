@@ -795,6 +795,16 @@ static func ground_high() -> ShaderMaterial:
 	return Mats.shaded("celground", {}, "look|ground|high")
 
 
+## The cel look's ground on the desktop tier (Full and High): tones, road edges and ink marks drawn by Mats.CELINK.
+## The phone tier keeps the flat ground. `--flatground` turns it off (before pictures).
+static func ground_inked() -> bool:
+	return _cel and Run.quality_allows("textures") and not "--flatground" in OS.get_cmdline_user_args()
+
+
+static func ground_ink() -> ShaderMaterial:
+	return Mats.shaded("celink", {"plaza": Vector3(0.0, -6.0, 11.0)}, "look|ground|ink")
+
+
 static func _inkable(g: GeometryInstance3D) -> bool:
 	if g.material_overlay != null or not (g is MeshInstance3D or g is MultiMeshInstance3D):
 		return false

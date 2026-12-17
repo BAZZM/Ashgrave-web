@@ -16,7 +16,7 @@
   "fletching": {"name": "Fletching", "group": "Making"},
   "agility": {"name": "Agility", "group": "Other"}
  },
- "combat": ["blade", "guard", "archery", "sorcery", "vitality"],
+ "combat": ["blade", "guard", "vitality"],
  "max_level": 99,
  "xp_curve": {"square": 40, "linear": 20},
  "perks": {

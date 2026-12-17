@@ -144,9 +144,9 @@ const READ := {
 	hard = 1.0,
 	kind = {"wild": 1.0, "lesser": 1.0, "elite": 0.93, "guardian": 0.85},
 	## wild foes: progress runs over these levels
-	wild_levels = [2, 46],
+	wild_levels = [2, 22],
 	## tower: progress added per loop (floors give the rest)
-	loop_step = 0.25,
+	loop_step = 0.1,
 	## seconds added to the window on a touch screen (screens add input lag)
 	touch_bonus = 0.04,
 	## the window is at most this share of the attack's windup

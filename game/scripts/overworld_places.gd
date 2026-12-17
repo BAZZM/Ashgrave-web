@@ -16,6 +16,7 @@ const NPC_LOOKS := {
 	"dunn": {"style": "duelist", "scale": 1.04, "body": Color("#2E2A28"), "accent": Color("#9E1F1F"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
 	"tyler": {"style": "duelist", "scale": 0.9, "body": Color("#5C2626"), "accent": Color("#C9B79A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
 	"daz": {"style": "duelist", "scale": 1.0, "body": Color("#5E5236"), "accent": Color("#C9A24B"), "over": {"plume": false, "half_cape": false}},
+	"gaz_npc": {"style": "brute", "scale": 1.3, "body": Color("#141211"), "accent": Color("#FF731A"), "over": {"plume": false, "half_cape": false}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
@@ -129,7 +130,21 @@ func _add_house(chunk: Dictionary, h: Vector2) -> void:
 ## open pyramid showed the sky through its eaves from below), a door, lit windows and maybe a chimney. Plaster walls, or
 ## with `stone` the town wall's stone, roof slates too (the upper town, where that batch is already drawn). Every piece joins a batch the
 ## town already has: the door is a block of the stalls' and keep's wood, not a mesh of its own.
-func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false) -> void:
+## The cel look's drawn-on houses and town trim (overworld_cel_town.gd): the desktop tier's alone, so loaded when first
+## wanted and never on the phone, whose houses stay as below.
+var _cel: Variant = null
+
+
+func _cel_town() -> Variant:
+	if _cel == null:
+		_cel = load("res://scripts/overworld_cel_town.gd")
+	return _cel
+
+
+func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false, sides := 3) -> void:
+	if Look.cel() and not Look.lean():
+		_cel_town().home(ow.terrain, at, w, h, d, rise, door_x, chimney, stone, sides)
+		return
 	var t: Node = ow.terrain
 	var walls := Kit.mesh("block" if stone else "house")
 	var wmat := Kit.mat("wallstone", Color("#6E6A62")) if stone else Kit.mat("plaster", Color(0.62, 0.56, 0.45))
@@ -164,7 +179,9 @@ func _terrace(chunk: Dictionary, rect: Rect2, row: Array) -> void:
 		if not rect.has_point(c):
 			continue
 		var k := int(absf(c.x * 7.0 + c.y * 3.0)) % 5
-		_home(Transform3D(Basis(Vector3.UP, atan2(-back.x, -back.y)), Vector3(c.x, Land.height(c.x, c.y) - 0.3, c.y)), w + 0.02, 4.5 + 0.45 * k, d, 1.8 + 0.3 * ((k * 3) % 5), -w * 0.22, k % 2 == 0, c.y < 0.0)
+		# The row's two end walls stand free (the house's +x is the row's start when it backs to its left).
+		var ends := (2 if (i == 0) == (row[2] > 0.0) else 1) if i == 0 or i == int(row[3]) - 1 else 0
+		_home(Transform3D(Basis(Vector3.UP, atan2(-back.x, -back.y)), Vector3(c.x, Land.height(c.x, c.y) - 0.3, c.y)), w + 0.02, 4.5 + 0.45 * k, d, 1.8 + 0.3 * ((k * 3) % 5), -w * 0.22, k % 2 == 0, c.y < 0.0, 3 if int(row[3]) == 1 else ends)
 		var m := ceili(w / 1.8)
 		for e in m:
 			for side in [-1.0, 1.0]:
@@ -173,6 +190,9 @@ func _terrace(chunk: Dictionary, rect: Rect2, row: Array) -> void:
 
 
 func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
+	for c: String in pl.get("when", []):
+		if not Quests.cond(c):
+			return
 	var p: Vector2 = pl.pos
 	var pos := Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
 	var n := Node3D.new()
@@ -238,8 +258,18 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 		"tower":
 			e.height = 4.0
 		"npc":
-			var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-			nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+			# An NPC the story keeps away for now (quests.json npc_show) gets no figure until Quests.npc_seen first
+			# finds it shown: nothing of it is drawn or held in memory before then.
+			var make := func() -> void:
+				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
+				nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+			if Quests.npc_shown(String(pl.id)):
+				make.call()
+			else:
+				e["build"] = make
+				e["hidden"] = true
+				e["label_kept"] = e.label
+				e["label"] = ""
 		"spot":
 			match pl.id:
 				"shrine", "altar":
@@ -252,6 +282,32 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					sl.light_energy = 2.0
 					sl.omni_range = 9.0
 					n.add_child(sl)
+				"bell":
+					# The Drowned Bell: a chapel bell as tall as a house, sunk to the shoulder in the fen and split down one side.
+					var bronze := Kit.mat("bell_bronze", Color("#39453D"), 0.6)
+					Kit._part(n, MeshKit.lathe([[2.3, 0.0], [2.2, 0.12], [1.9, 0.3], [1.3, 1.0], [1.0, 2.0], [0.8, 2.9], [0.5, 3.25], [0.0, 3.3]], 10), Vector3(0, -1.0, 0), bronze, Vector3(16, 30, -11))
+					Kit._part(n, Kit.mesh("block"), Vector3(1.05, 0.7, 0.95), Kit.mat("void", Color(0.02, 0.02, 0.02)), Vector3(10, 48, -24), Vector3(0.16, 2.3, 0.3))
+					e.height = 3.0
+					chunk.obstacles.append(Vector3(p.x, p.y, 1.9))
+				"glass":
+					# The Glass Fields: ground the Cinderfall melted. A ring of standing shards with the ember still in them.
+					var glass := Kit.mat("glass_ember", Color(1.0, 0.42, 0.12), 0.25, 1.6)
+					for i in 9:
+						var a := TAU * i / 9.0 + 0.3
+						var r := 9.5 + 0.9 * sin(i * 2.4)
+						ow.terrain._inst(Kit.mesh("ore"), glass, ow.terrain.part_xf(n.transform, Vector3(cos(a) * r, -0.2, sin(a) * r),
+							Vector3(12.0 * sin(i * 1.9), rad_to_deg(a) + 40.0 * i, 14.0 * cos(i * 1.3)), Vector3(2.4, 7.0 + 4.0 * (i % 3), 1.6)), false)
+						if i % 2 == 0:
+							chunk.obstacles.append(Vector3(p.x + cos(a) * r, p.y + sin(a) * r, 0.6))
+				"throne":
+					# Crown's Ruin: the old king's throne, tipped back and half under the rubble.
+					var tilt := Transform3D(Basis.from_euler(Vector3(deg_to_rad(-9.0), deg_to_rad(18.0), deg_to_rad(5.0))), Vector3.ZERO)
+					for b in [[Vector3(0, 0.35, 0), Vector3(2.6, 1.3, 2.2)], [Vector3(0, 2.6, -0.95), Vector3(2.6, 5.0, 0.5)],
+							[Vector3(-1.15, 1.35, 0.1), Vector3(0.4, 0.9, 1.9)], [Vector3(1.15, 1.35, 0.1), Vector3(0.4, 0.9, 1.9)],
+							[Vector3(-0.95, 5.5, -0.95), Vector3(0.4, 1.0, 0.4)], [Vector3(0.95, 5.3, -0.95), Vector3(0.4, 0.6, 0.4)]]:
+						ow.terrain._inst(Kit.mesh("block"), stone, ow.terrain.part_xf(n.transform * tilt, b[0], Vector3.ZERO, b[1]))
+					e.height = 3.0
+					chunk.obstacles.append(Vector3(p.x, p.y, 1.8))
 				"circle":
 					for i in 9:
 						var a := TAU * i / 9.0
@@ -263,7 +319,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					Kit._part(n, Kit.mesh("wall"), Vector3(3.0, 1.0, 0.5), stone, Vector3(0, 40, 70))
 					chunk.obstacles.append(Vector3(p.x, p.y - 3.0, 2.8))
 	chunk.ents.append(e)
-	if pl.type in ["station", "brazier", "npc"]:
+	if pl.type in ["station", "brazier", "npc"] and not e.has("build"):
 		chunk.obstacles.append(Vector3(p.x, p.y, 0.9))
 
 
@@ -278,6 +334,8 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 	var red := Kit.mat("cloth_red", Color("#8E2A22"))
 	var put := func(p: Vector2, yaw: float, size: Vector3, bottom: float, m: Material) -> void:
 		t._inst(blk, m, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(p.x, bottom + size.y * 0.5, p.y)))
+	# The cel look on the desktop tier draws on the stone (overworld_cel_town.gd): relief, ink lines, slits, banners.
+	var cel: Variant = _cel_town() if Look.cel() and not Look.lean() else null
 	var gates: Array = Land.GATES.duplicate()
 	gates.sort()
 	for i in gates.size():
@@ -297,6 +355,8 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(p, yaw, Vector3(length, 3.6, 1.2), y, stone)
 			for side in [-0.25, 0.25]:
 				put.call(p + tng * length * side, yaw, Vector3(0.9, 0.8, 1.3), y + 3.6, stone)
+			if cel:
+				cel.wall(t, p, yaw, length, y, j)
 		for a in [a0, a1]:
 			var q := Land.VILLAGE + Vector2(cos(a), sin(a)) * Land.WALL_R
 			if not rect.has_point(q):
@@ -304,6 +364,8 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			var qy := Land.height(q.x, q.y) - 0.5
 			put.call(q, -a, Vector3(3.0, 6.5, 3.0), qy, stone)
 			put.call(q, -a, Vector3(3.6, 0.6, 3.6), qy + 6.5, dark)
+			if cel:
+				cel.tower(t, q, a, qy)
 			chunk.obstacles.append(Vector3(q.x, q.y, 1.6))
 	if rect.has_point(Land.KEEP):
 		var k := Land.KEEP
@@ -315,6 +377,8 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 				put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.8, 0.6, 3.8), ky + 10.5, stone)
 		put.call(k + Vector2(0, 5.6), 0.0, Vector3(2.2, 3.2, 0.3), ky + 0.5, wood)
 		put.call(k + Vector2(0, 5.65), 0.0, Vector3(1.6, 3.4, 0.1), ky + 4.2, red)
+		if cel:
+			cel.keep(t, k, ky)
 		chunk.obstacles.append(Vector3(k.x, k.y, 7.0))
 	for i in Land.STALLS.size():
 		var sp: Vector2 = Land.STALLS[i]
@@ -346,12 +410,16 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		var size: Vector3 = b[1]
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
 		if "^" in k:
-			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
+			# Slates on the church in the cel look: the timber's dark, as the stone houses' roofs (the same batch).
+			t._inst(Kit.mesh("gable"), wood if cel and k[0] == "s" else mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
 		else:
 			put.call(p, 0.0, size, y, mats[k[0]])
 	for o in TOWN_SOLID:
 		if rect.has_point(Vector2(o.x, o.y)):
 			chunk.obstacles.append(o)
+	if cel:
+		cel.trim(t, rect)
+	_add_props(chunk, rect)
 
 
 func _fire_light(n: Node3D) -> void:
@@ -381,3 +449,9 @@ func _tick_walkers(delta: float) -> void:
 		v.position = w.pos
 		v.rotation.y = lerp_angle(v.rotation.y, atan2(-to.x, -to.z), clampf(delta * 6.0, 0.0, 1.0))
 		v.set_walk(0.45)
+
+
+## Ballusbag's street and yard props (lane props; overworld_dress.gd): the cel look on the desktop tier. They block nothing.
+func _add_props(chunk: Dictionary, rect: Rect2) -> void:
+	if Kit.dressed():
+		Kit.dress().add_props(chunk.root, rect)

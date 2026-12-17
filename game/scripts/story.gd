@@ -2,7 +2,8 @@ class_name Story
 extends RefCounted
 
 ## The story tables of the quest files (game/data/quests_*.json, read through Content): each holds `lore`,
-## `barks` and `idle` beside its quests.
+## `barks` and `idle` beside its quests. Act 3's file (quests_act3.json) may not be there: it is read where it
+## is used, through Quests.opt, and adds `endings` (see ENDINGS).
 static var Act1: Dictionary = Content.file("quests_act1")
 static var Act2: Dictionary = Content.file("quests_act2")
 static var Side: Dictionary = Content.file("quests_side")
@@ -41,6 +42,28 @@ const RELICS := {
 	5: {"name": "The Pyre Ember", "text": "It is warm, and it knows your name. The Regent was the first of your line. The oath keeps him alive, and you keep the oath."},
 }
 
+## The endings of the last duel (duel.gd: spare, take_throne, flood, _finish), keyed by ending; the flood has one
+## per hand on the sluice. `say` is the line over the duel as it ends; `after` the captions left for the walk out
+## (for `throne` and `flood_self` it is the next heir who reads them, waking by the hearth).
+## TODO(W): the writing lane's text goes here, or, with no code change, in quests_act3.json as a table `endings`
+## of the same shape ({"flood_self": {"say": "...", "after": ["...", "..."]}}; each value may be an `if` variant
+## as quest lines are). An ending named there replaces the one here whole. `finish` is empty on purpose: the
+## Regent's death bark and the tower's CLEARED or TRUTH caption already speak for it.
+## (A static var, not a constant: pin-content holds this script's constants, and this text will change.)
+static var ENDINGS := {
+	"finish": {"say": "", "after": []},
+	"spare": {"say": "...Then it ends with me. Go down, child. Leave the door open.",
+		"after": ["You lowered the sword. The pyre guttered and went dark. For the first time, no one of your blood was owed to it."]},
+	"throne": {"say": "Long may you burn.",
+		"after": ["You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.",
+			"TODO(W) throne: the next heir wakes by the hearth."]},
+	"flood_maren": {"say": "TODO(W) flood, Maren's hand: the Regent as the water comes.",
+		"after": ["TODO(W) flood, Maren's hand: the sluice opens, the pyre drowns, Maren does not come down."]},
+	"flood_self": {"say": "TODO(W) flood, the heir's hand: the Regent as the water comes.",
+		"after": ["TODO(W) flood, the heir's hand: the sluice opens, the pyre drowns, the heir stays at the wheel.",
+			"TODO(W) flood, the heir's hand: the next heir wakes by a cold hearth."]},
+}
+
 const CLEARED := "The tower falls silent. Then, far below, a gate opens for the next of your blood."
 const TRUTH := "You hold all five relics. The fire was never his to keep. Next time, you may stay your hand."
 
@@ -50,8 +73,20 @@ static func inscription(tier: int, bloodline: int) -> String:
 	return pool[(bloodline - 1) % pool.size()]
 
 
+## An ending's lines as {"say": String, "after": Array of String}; an unknown key gives empty ones.
+static func ending(key: String) -> Dictionary:
+	var e: Dictionary = Quests.opt(Quests.ACT3, "endings").get(key, ENDINGS.get(key, {}))
+	var say := Quests.lines(e.get("say", ""))
+	return {"say": say[0] if not say.is_empty() else "", "after": Quests.lines(e.get("after", []))}
+
+
+## A foe's line for a moment of its duel: intro (again, once met), enrage, death, and spare for a foe that can
+## be spared (duel.gd _spare_foe). Keyed by display name.
 static func bark(enemy_name: String, moment: String, met_before := false) -> String:
-	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, {})))
+	# Jamsheed on the tower road (a3_ledger) has his own lines, kept under the foe key.
+	if enemy_name == "Jamsheed" and str(Run.encounter.get("wild", "")) == "jamsheed_last":
+		enemy_name = "jamsheed_last"
+	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt(Quests.ACT3, "barks").get(enemy_name, {}))))
 	if b.is_empty():
 		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd).
 		var roam := Content.dict("foes", "roaming")
@@ -85,7 +120,7 @@ static func lore_entry(id: String) -> Dictionary:
 		return {"name": "Inscription: %s" % Tiers.THEMES.get(t, {}).get("name", "the tower"), "text": pool[n % pool.size()]}
 	if id.begins_with("relic"):
 		return RELICS.get(int(id.substr(5)), {"name": id, "text": ""})
-	for src in [Act1.lore, Act2.lore, Side.lore, Cast.lore]:
+	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore]:
 		if src.has(id):
 			return src[id]
 	return {"name": id, "text": ""}

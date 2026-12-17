@@ -587,7 +587,7 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
 		var f: Dictionary = Land.FOES.get(encounter.wild, {})
-		out.gold = int(6 + int(f.get("level", 1)) * 1.6) + bonus_gold
+		out.gold = int(6 + int(f.get("level", 1)) * 3.3) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
 		Quests.on_kill(encounter.wild)
@@ -657,6 +657,21 @@ static func on_lose() -> void:
 		spawn = "entrance"
 	else:
 		captions.append("You wake by the hearth in Ballusbag, sore but whole.")
+	data.in_tower = false
+	data.ow_x = Land.START.x
+	data.ow_z = Land.START.z
+	save()
+
+
+## The next of the blood takes up the sword with the last heir still inside the tower and not dead on the stair:
+## crowned (duel.gd take_throne), or left holding the sluice (flood). The same turn of the line as a death in
+## the tower (on_lose), without the letter: the ending's own captions are already waiting.
+static func new_heir() -> void:
+	Quests.touch()
+	data.bloodline += 1
+	data.floor = 1
+	data.tower_slain = []
+	spawn = "entrance"
 	data.in_tower = false
 	data.ow_x = Land.START.x
 	data.ow_z = Land.START.z

@@ -86,3 +86,11 @@ where the rest of the cost is.
   the view) to 0.66, so pale cloth has a lit and a shaded side wherever the scene's light stands.
 - Still open: the first seconds of a duel started cold show the pack figure; a 415 ms frame was seen on a first
   hurt; foes' hoods are an empty black (no face piece under them).
+
+## 16 Dec: one mesh an outfit on desktop too, no pack figure first
+
+Desktop now dresses as the phone tier does where memory is concerned: the build baked into the joined mesh, a dressed
+outfit kept ready-made and shared (the last 24), read pieces let go when nobody waits. It keeps its spring bones and ink
+hull. A figure hides its KayKit body until its outfit is on. Numbers and switches: docs/PERF_BUDGET.md, "Figures share
+one mesh on every tier". Of the open items above, the cold duel no longer shows the pack figure, and the 415 ms frame
+was the dressing itself.

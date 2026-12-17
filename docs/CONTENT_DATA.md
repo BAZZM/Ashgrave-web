@@ -14,7 +14,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `items.json` | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
 | `crafting.json` | `materials` (name, sell price, `meal` healing), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
 | `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve`, `perks` | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
-| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
+| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed), `quest` (the foes a quest stands at a place) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
@@ -91,6 +91,35 @@ or both. A **combo** is a list of attacks, and `combos` / `enraged` are lists of
 `python3 tools/content_lint.py` checks the entry (archetype, combos, drop, regions against `land.gd`, the numbers, the
 drop rows' ids or their `new` / `lore` mark, the barks the game needs). Test hooks: `--jamsheed=now`, `always`, `off`,
 and the `jamsheed` scenario of `tools/check.js` (`jamsheed.gd`'s header).
+## Quest foes (`foes.json`, `quest`; Act 3 lane B)
+
+The foes a quest stands at a place: Act 3's bosses and the raiders in the square (`docs/story/ACT3_PLAN.md` section 4).
+`game/scripts/quest_foes.gd` stands them; it is loaded by `overworld_duels.gd` only once some row is due (asked once a
+second), so the title and a game before Act 3 never compile it. A row:
+
+| Key | What |
+|---|---|
+| `place`, `at`, `ring` | a `Land.PLACES` id; `at` `[x, z]` moves the foe off the landmark; `ring` (metres) spreads several round it |
+| `count` | how many stand (the raiders: 3) |
+| `when` | conditions, all of which must hold (`Quests.cond`). With `active:<quest>` and a kill step of that quest naming the foe, the step decides the rest: as many stand as the step still needs, none before it if the row has `after`, none once it is passed |
+| `after` | another quest foe's key: this one stands only once the quest has reached its own kill step (the King after the Precentor) |
+| `spare_flag` | passed to the duel as `Run.encounter.spare_flag` (the duel offers Spare and writes the flag) |
+| `name`, `title`, `level`, `kind`, `weak`, `resist`, `style`, `scale`, `body`, `accent`, `drop` | as a wild foe; `kind` `guardian` gives the boss rules (the blade lock on a heavy blow, the finisher) |
+| `max_hp`, `damage`, `stats`, `combos`, `enraged` | its own numbers and attacks, as a tower archetype has them (no archetype, no scaling) |
+| `ranged` | `caster` or `archer`: the look and the thrown blows of the `ranged` table; the attacks stay the row's own |
+| `as`, `hp`, `dmg` | instead of the above: a roaming boss met by appointment (`jamsheed_last`): his def and look, health and damage times these |
+
+The prompt on one is FIGHT; it never walks or starts the fight. It fights alone. A win goes down `Run.on_win`'s land
+path with the encounter `{"wild": <key>}`: the loot table of that key in `loot.json` (lint asks for one),
+`Quests.on_kill(<key>)`. A loss leaves it standing. The figure is the `rig.json` row of its key (and the outfit of that
+name in `models/mod_manifest.json`). Barks are keyed by display name, as for any foe.
+
+Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the quests say
+(one that falls is gone for the session; a row with `after` waits for that one when both are asked for).
+`--boss-bot=abbess,raider,gaz:spare` (`boss_bot.gd`, with `--autoplay=gather`) meets and fights them in that order,
+taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the
+scenario (BOSS_SHOTS=DIR saves the pictures).
+
 ## Loot (`loot.json`, lane mj6)
 
 The owner's brief, section 5 ("Rarity and roll rules", "The shared loot pools", "Every enemy and its table", "Who shares
@@ -109,7 +138,8 @@ what"), as data. Read by `game/scripts/loot.gd` (no class_name: `const Loot := p
   `pools`, and optionally `signature` (a boss: `[id, rarity]` list, the first one guaranteed on the first kill), `gold`
   (added to the kill's gold) and `entries`: `{"id"` or `"one_of": [ids], "rarity", "chance"` or `"first": true` (first
   kill only), optional `"n"}`. A table may exist before its foe does: the brief's fifteen new foes and bosses
-  (`ash_wolf` ... `unburied_king`) and Jamsheed (`jamsheed`) have theirs already; rolling one needs only the id.
+  (`ash_wolf` ... `ledger_dunn`) and Jamsheed (`jamsheed`) have theirs already; rolling one needs only the id. Act 3's
+  quest foes roll the table of their own key (`abbess`, `raider`, `gaz`, `precentor`, `king`, `jamsheed_last`).
 - A foe with no table keeps the old rule: its `foes.json` `drop`, 70% of the time, common.
 - `weapons`: a weapon's rarity (must match `art.json`) and colours for the cel look: `a` (uncommon: the muted tint on the
   hilt's metal; rare: the blade's colour; legendary: the base), legendary `b` and `c` (the two oil hues) and `glow` (the
