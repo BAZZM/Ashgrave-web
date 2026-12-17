@@ -167,6 +167,9 @@ func interact() -> void:
 				Run.captions.append("You rest by the hearth. Your flasks are refilled.")
 			else:
 				Run.captions.append("The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
+			# Cinders are spent here: the hearth kindles boons (world_hud_skills.gd, the "boons" screen).
+			if ow._bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
+				ow.hud.open("boons")
 		"chest":
 			Run.data.ow_opened.append(e.id)
 			Run.data.gold += int(e.gold)

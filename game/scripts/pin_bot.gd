@@ -693,10 +693,10 @@ const HUD_SIZES := [Vector2i(1280, 720), Vector2i(960, 540)]
 const HUD_CASES := ["title", "explore", "explore-busy", "explore-sealed", "explore-gather", "explore-stick", "explore-tower", "explore-tower-busy",
 	"talk", "talk-choices", "bag", "bag-armour", "bag-ring", "bag-note", "shop", "shop-sell", "shop-supplies", "craft", "craft-more", "craft-other",
 	"store", "store-empty", "skills", "perks", "perks-note", "quests", "quests-next", "players-off", "players-joining", "players-on",
-	"players-alone", "map", "map-tower"]
+	"players-alone", "map", "map-tower", "boons"]
 ## Screens tapped on a grid of points.
 const HUD_TAPS := ["title", "explore", "explore-busy", "explore-tower", "talk", "talk-choices", "bag", "shop", "shop-sell", "shop-supplies", "craft",
-	"craft-more", "store", "skills", "perks", "quests", "players-on", "map", "map-tower"]
+	"craft-more", "store", "skills", "perks", "quests", "players-on", "map", "map-tower", "boons"]
 const HUD_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_SHIFT, KEY_I, KEY_M, KEY_K, KEY_J, KEY_ESCAPE, KEY_A]
 const HUD_ALPHABET := "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -945,6 +945,10 @@ func _hud_case(hud: WorldHud, w: HudWorld, c: String, t: int) -> void:
 			hud.open("perks")
 			if c == "perks-note":
 				hud._say("Learn a thing first.")
+		"boons":
+			Run.data.cinders = 3
+			Run.data.boons = {"edge": 1}
+			hud.open("boons")
 		"quests", "quests-next":
 			hud.open("quests")
 			if c == "quests-next":

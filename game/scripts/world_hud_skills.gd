@@ -19,6 +19,41 @@ func perk_button() -> Rect2:
 	return Rect2(p.position.x + 190, p.position.y + 18, 230, 56)
 
 
+## The boons screen opens from a hearth (REST), in the land and in the tower, once the hero holds a cinder or a boon.
+func _boon_rect(i: int) -> Rect2:
+	var p := h._panel()
+	var w := (p.size.x - 60.0) / 4.0 - 12.0
+	return Rect2(p.position.x + 24 + (i % 4) * (w + 16.0), p.position.y + 120 + (i / 4) * 230.0, w, 210)
+
+
+func press_boons(pos: Vector2) -> void:
+	var ids: Array = Run.BOONS.keys()
+	for i in ids.size():
+		if _boon_rect(i).has_point(pos):
+			h._say(Run.buy_boon(ids[i]))
+			return
+	h._close()
+
+
+func draw_boons(s: Vector2) -> void:
+	var p := h._shade(s)
+	h._text("BOONS", p.position + Vector2(28, 60), 38, GOLD, false)
+	h._text("%d cinders.  The tower pays them; a boon is kept for good." % int(Run.data.cinders), Vector2(p.get_center().x + 80, p.position.y + 54), 17, Color(1, 1, 1, 0.75), true, p.size.x - 320)
+	var ids: Array = Run.BOONS.keys()
+	for i in ids.size():
+		var info: Dictionary = Run.BOONS[ids[i]]
+		var r := _boon_rect(i)
+		var have := Run.boon(ids[i])
+		var full := have >= int(info.max)
+		var can := not full and int(Run.data.cinders) >= Run.boon_cost(ids[i])
+		h._box(r, have > 0)
+		h._text(info.name, Vector2(r.get_center().x, r.position.y + 44), 24, GOLD if have > 0 else Color(1, 1, 1, 0.9))
+		h._text(info.desc, Vector2(r.get_center().x, r.position.y + 82), 17, Color(1, 1, 1, 0.8), true, r.size.x - 20)
+		h._text("%d of %d" % [have, int(info.max)], Vector2(r.get_center().x, r.position.y + 132), 30, Color.WHITE)
+		h._text("FULL" if full else ("%d CINDER%s" % [Run.boon_cost(ids[i]), "" if Run.boon_cost(ids[i]) == 1 else "S"]), Vector2(r.get_center().x, r.position.y + 176), 16, Color(0.5, 1.0, 0.6) if can or full else Color(1, 1, 1, 0.5))
+	h._text(h._note if h._note_age < 2.5 else Look.tap("Tap a boon to kindle it.  Tap outside to close"), Vector2(p.get_center().x, p.end.y - 18), 17, Color(1, 1, 1, 0.85))
+
+
 func _perk_rect(i: int) -> Rect2:
 	var p := h._panel()
 	var w := (p.size.x - 60.0) / 3.0 - 12.0

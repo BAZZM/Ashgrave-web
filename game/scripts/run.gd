@@ -6,7 +6,7 @@ const FLOORS := 5
 
 const BUILD := 29
 
-## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
+## Boons are bought with cinders (buy_boon; the BOONS screen of world_hud_skills.gd). An old save's still count.
 const BOONS := {
 	"edge": {"name": "Keen Edge", "desc": "+15% sword damage", "max": 6},
 	"vitality": {"name": "Vitality", "desc": "+20 maximum health", "max": 6},
@@ -378,6 +378,24 @@ static func buy_perk(id: String) -> String:
 	data.perks[id] = true
 	save()
 	return "Learned %s." % p.name
+
+
+## The cinders the next level of a boon costs: one more each level.
+static func boon_cost(id: String) -> int:
+	return boon(id) + 1
+
+
+static func buy_boon(id: String) -> String:
+	var b: Dictionary = BOONS[id]
+	if boon(id) >= int(b.max):
+		return "%s is as strong as it gets." % b.name
+	var cost := boon_cost(id)
+	if int(data.cinders) < cost:
+		return "Needs %d cinder%s. Clear the tower for more." % [cost, "" if cost == 1 else "s"]
+	data.cinders = int(data.cinders) - cost
+	data.boons[id] = boon(id) + 1
+	save()
+	return "%s kindled: %s." % [b.name, b.desc]
 
 
 static func upgrade_level(id: String) -> int:

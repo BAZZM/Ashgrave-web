@@ -839,6 +839,8 @@ func interact() -> void:
 				Run.captions.append("You rest by the fire. Your flasks are refilled.")
 			else:
 				Run.captions.append("The fire is warm. There is nothing more it can give you.")
+			if _bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
+				hud.open("boons")
 		"relic":
 			Run.data.relics.append(tier)
 			Sfx.ui("bell")

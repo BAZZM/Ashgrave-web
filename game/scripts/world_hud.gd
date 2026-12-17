@@ -29,7 +29,7 @@ const Explore := preload("res://scripts/world_hud_explore.gd")
 
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
-const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "quests"]
+const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests"]
 
 var world: Node3D
 var screen := ""
@@ -184,7 +184,7 @@ func _toggle_quality() -> void:
 
 
 func _panel() -> Rect2:
-	if screen in ["map", "skills", "craft", "store", "quests", "perks", "players"]:
+	if screen in ["map", "skills", "craft", "store", "quests", "perks", "boons", "players"]:
 		return Rect2(50, 30, size.x - 100, size.y - 60)
 
 	return Rect2(size.x * 0.36, 24, size.x * 0.64 - 40, size.y - 48)
@@ -319,6 +319,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "perks":
 		skills.press_perks(pos)
+		return
+	if screen == "boons":
+		skills.press_boons(pos)
 		return
 	if screen == "players":
 		players.press(pos)
@@ -505,6 +508,7 @@ func _draw() -> void:
 		"skills": skills.draw_skills(s)
 		"quests": journal.draw(s)
 		"perks": skills.draw_perks(s)
+		"boons": skills.draw_boons(s)
 		"players": players.draw(s)
 		"talk": talker.draw(s)
 		"craft", "store": lists.draw(s)
