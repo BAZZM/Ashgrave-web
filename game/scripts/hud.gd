@@ -156,7 +156,11 @@ func _input(event: InputEvent) -> void:
 		match event.keycode:
 			KEY_A, KEY_LEFT: duel.input_dodge(-1)
 			KEY_D, KEY_RIGHT: duel.input_dodge(1)
-			KEY_SPACE: duel.input_block(true)
+			KEY_SPACE:
+				if duel.lock >= 0.0:
+					duel.input_lock_push()
+				else:
+					duel.input_block(true)
 			KEY_F: duel.input_super()
 			KEY_Q: duel.input_potion()
 			KEY_R: duel.input_ranged()
@@ -207,6 +211,9 @@ func _on_press(index: int, pos: Vector2) -> void:
 			return
 	if r.pause.has_point(pos):
 		duel.set_paused(true)
+	elif duel.lock >= 0.0:
+		# A clash: every press is a push (no dodge, block or swipe from it).
+		duel.input_lock_push()
 	elif _buttons() and r.dodge_l.has_point(pos):
 		duel.input_dodge(-1)
 	elif _buttons() and r.dodge_r.has_point(pos):

@@ -77,6 +77,9 @@ var perfect_parry := PERFECT_PARRY
 var riposte := ""
 ## Blade lock: the balance (0 to 1) while the blades are bound, -1 when they are not (Tune.READ lock_*).
 var lock := -1.0
+## The clash's lowest point (a close win is slow motion) and the time to its next spark.
+var _lock_low := 1.0
+var _lock_spark := 0.0
 var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
@@ -598,12 +601,14 @@ func show_panel(mid: Vector3) -> void:
 func _lock_start(perfect: bool) -> void:
 	var r: Dictionary = Tune.READ
 	lock = float(r.lock_perfect if perfect else r.lock_start)
-	teach("lock", "BLADES LOCKED. DRAG TO PUSH THROUGH.")
+	_lock_low = lock
+	_lock_spark = 0.0
+	teach("lock", "BLADES LOCKED. MASH TO PUSH THROUGH.")
 	ai._open(float(r.lock_time), "lock")
 	riposte = ""
 	enemy.play(&"guard")
 	player.play(&"block")
-	hud.banner("BLADE LOCK", Color(1.0, 0.85, 0.6), 0.8)
+	hud.banner("CLASH!", Color(1.0, 0.85, 0.6), 0.8)
 	sfx.layer("L3")
 	# A quarter of the way in, narrower: close enough to feel it, clear of a big foe's body.
 	var look := to_local(enemy.get_clash_point())
@@ -620,9 +625,41 @@ func _lock_push() -> void:
 		_lock_end(true)
 
 
-## Each game frame while locked (duel_enemy.gd): the foe pushes back.
+## A press in a clash (tap, click, SPACE, pad A): one push.
+func input_lock_push() -> void:
+	if _late(input_lock_push):
+		return
+	if not pvp.is_empty():
+		if result == "" and not paused:
+			pvp_net.clash_press()
+		return
+	if result != "" or not started or paused or lock < 0.0 or e_state != EState.OPEN or open_reason != "lock":
+		return
+	_lock_push()
+
+
+## Can this foe bind blades on a parried heavy blow? Elites and guardians, and land foes from lock_wild_level.
+func can_lock() -> bool:
+	var r: Dictionary = Tune.READ
+	if def.kind in r.lock_kinds:
+		return true
+	return def.kind == "wild" and int(Land.FOES.get(String(_enc.get("wild", "")), {}).get("level", 0)) >= int(r.lock_wild_level)
+
+
+## Each game frame while locked (duel_enemy.gd): the foe pushes back, a guardian harder as it weakens.
 func lock_tick(delta: float) -> void:
-	lock -= float(Tune.READ.lock_drain) * e_speed * delta
+	var rage := 1.0
+	if def.kind == "guardian":
+		rage += float(Tune.READ.lock_rage) * (1.0 - clampf(e_hp / def.max_hp, 0.0, 1.0))
+	lock -= float(Tune.READ.lock_drain) * e_speed * rage * delta
+	_lock_low = minf(_lock_low, lock)
+	# The grind: sparks and a shake that grow as the bar nears either end.
+	_lock_spark -= delta
+	if _lock_spark <= 0.0 and lock > 0.0:
+		_lock_spark = 0.12
+		var edge := absf(lock - 0.5) * 2.0
+		fx._burst(player.get_clash_point().lerp(enemy.get_clash_point(), 0.6), 2 + int(4.0 * edge))
+		_shake = maxf(_shake, 0.12 + 0.25 * edge)
 	if lock <= 0.0:
 		_lock_end(false)
 
@@ -633,6 +670,11 @@ func _lock_end(won: bool) -> void:
 	if _bot != "":
 		print("LOCK %s" % ("won" if won else "lost"))
 	fx._cam_release()
+	var r: Dictionary = Tune.READ
+	if won and (_lock_low <= float(r.lock_close) or e_timer <= float(r.lock_close_time)):
+		# Won at the last moment: the clash breaks in slow motion.
+		fx._slow(0.3, 0.6)
+		_shake = maxf(_shake, 1.0)
 	if won:
 		hud.banner("OVERPOWERED", Color(1.0, 0.75, 0.3), 0.8)
 		sfx.layer("L4")
@@ -820,6 +862,9 @@ func input_swipe(v: Vector2) -> void:
 		return
 	if result != "" or not started or paused or blocking or p_state == PState.DEAD:
 		return
+	if not pvp.is_empty() and lock >= 0.0:
+		pvp_net.clash_press()
+		return
 	if not pvp.is_empty() and e_state != EState.WINDUP:
 		pvp_net._pvp_attack(swipe_letter(v))
 		return
@@ -922,6 +967,10 @@ func _parry(side: int) -> void:
 		enemy.set_tell(Color.BLACK, 0.1)
 		enemy.play(&"stagger")
 		player.play(&"slash", -side, 0.12)
+		if perfect and cur_attack.dir == AttackDef.Dir.OVER and pvp_net.can_clash():
+			# A perfect parry of an overhead binds the blades: both mash (duel_pvp.gd clash).
+			pvp_net.clash_begin(true)
+			return
 		pvp_net._pvp_report("parried", slash_damage * Rules.riposte_mult("pvp"), perfect)
 		pvp_net._pvp_my_turn()
 		return
@@ -944,7 +993,7 @@ func _parry(side: int) -> void:
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
 			_side_hit(sd)
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
-	if cur_attack.heavy and shooter == "" and def.kind in Tune.READ.lock_kinds and not tutorial and not posture.e_gain(gain * 0.5):
+	if cur_attack.heavy and shooter == "" and can_lock() and not tutorial and not posture.e_gain(gain * 0.5):
 		_lock_start(perfect)
 	elif not posture.e_gain(gain):
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)

@@ -2094,6 +2094,23 @@ scenario('pvp-tick', 'two players duel under tick combat: attacks carry their la
 }, true);
 // A tick player against one without ticks (or on an older build): the extra keys are ignored and the duel is played by the old rule.
 scenario('pvp-mixed', 'a player under tick combat duels one without it: the ordinary two-player checks pass', (ctx) => pvp(ctx, 1, ['--combat=tick'], ['--combat=off']));
+// The clash (docs/COMBAT_UNIFY.md): overheads only and perfect parries (--clash), so the blades bind; both mash, the
+// defender decides, and both games agree on who won each clash.
+scenario('pvp-clash', 'two players clash blades (a perfect parry of an overhead): both mash, the defender decides, both agree on every result', async (ctx) => {
+  const res = await pvp(ctx, 1, ['--clash']);
+  if (!res.ok) return res;
+  const notes = res.notes;
+  const pick = (re) => res.lines.filter((l) => re.test(l));
+  const begins = pick(/^PVP clash begin/);
+  const ends = pick(/^PVP clash (won|lost|drawn)/);
+  const won = ends.filter((l) => / won /.test(l)).length, lost = ends.filter((l) => / lost /.test(l)).length, drawn = ends.filter((l) => / drawn /.test(l)).length;
+  notes.push(`${begins.length} clash starts, ends: ${won} won, ${lost} lost, ${drawn} drawn`);
+  const wrong = [];
+  if (begins.length < 2) wrong.push('no clash between the two players');
+  if (won !== lost) wrong.push('the two games disagree on a clash (wins and losses do not pair up)');
+  if (wrong.length) return { ok: false, notes: [...notes, ...wrong] };
+  return { ok: true, notes };
+});
 scenario('pvp-2relay', 'two players duel through the same two relays, duplicates dropped', (ctx) => pvp(ctx, 2), true);
 
 // ---- 7. RigVisual contract (docs/RIG_PLAN.md R1, docs/CHAR_PROOF.md): since Build 22 the rig is every figure of the

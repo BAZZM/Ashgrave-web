@@ -28,3 +28,16 @@ Plan for the owner: Claude Doc "Combat pass: one ruleset and a tuning plan". Num
 
 Tick timing becomes the only timing once a feel test of `?combat=tick` passes; the perfect parry then gets READ
 scaling in ticks.
+
+## The clash (owner, 17 Dec: "like a lightsaber clash")
+
+Built on the blade lock (`Tune.READ.lock_*`). Solo: elites, guardians (Act 3 bosses and Jamsheed are guardians) and
+land foes from `lock_wild_level` bind blades on a parried heavy blow; a guardian pushes up to `lock_rage` harder as its
+health runs out; sparks and shake grow toward either end; a close win (`lock_close`, `lock_close_time`) is slow motion.
+Every press mashes: a tap, a click, SPACE or pad A (`Duel.input_lock_push`); a swipe still does.
+
+PvP (combat version 3 on both cards, so older games never see one): a perfect parry of an overhead starts a clash
+(`res` outcome `clash`). Both games send their press count (`cm`, every 0.2 s); the defender decides at either end of
+the bar or after 3 s and sends `cend` (`w`/`l`/`d` from its side, with its blow). The loser takes the winner's blow
+(the PvP riposte) and posture; the winner attacks next; a draw gives the turn to the defender. The other game gives up
+waiting 2 s after the time. Scenario `pvp-clash` (bots: overheads only, perfect parries, mashing).

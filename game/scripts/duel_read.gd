@@ -248,7 +248,7 @@ static func lock_bar(hud: Control, duel: Duel, s: Vector2, clock: float) -> void
 	hud.draw_rect(Rect2(r.position, Vector2(x - r.position.x, r.size.y)), BLOOD)
 	hud.draw_rect(Rect2(Vector2(x, r.position.y), Vector2(r.end.x - x, r.size.y)), BONE)
 	hud.draw_rect(Rect2(x - 4.0, r.position.y - 10.0, 8.0, r.size.y + 20.0), Color.WHITE.lerp(EMBER, 0.5 + 0.5 * sin(clock * 20.0)))
-	hud._text("DRAG TO PUSH", c + Vector2(0, 62), 26, BONE)
+	hud._text("MASH!  CLICK OR SPACE" if hud.call(&"_desk") else "MASH!  TAP TAP TAP", c + Vector2(0, 62), 26 + int(4.0 * absf(sin(clock * 15.0))), BONE)
 
 
 ## The red panel's overlay: black bars, a bone star where the blades met, one slash through it.

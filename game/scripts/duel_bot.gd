@@ -22,11 +22,23 @@ func _init(owner_duel: Duel) -> void:
 
 
 func _pvp_bot() -> void:
+	var clash_test := Run.args_ask(["--clash"])
+	if d.lock >= 0.0:
+		# A clash: mash, a press every other frame (the decider) or every third (the other).
+		if Engine.get_process_frames() % (2 if d.pvp_net._cl_decider else 3) == 0:
+			d.input_lock_push()
+		return
 	if Time.get_ticks_msec() < d.pvp_exec_until and d.pvp_net._pvp_cool <= 0.0 and d.p_state == Duel.PState.READY:
 		# The other player's posture is broken: execute, whatever the turn.
 		d.pvp_net._pvp_attack(d.pick(["L", "R", "D", "U"]))
 	elif d.pvp_turn == "attack" and d.pvp_net._pvp_cool <= 0.0 and d.pvp_left > 0 and d.p_state == Duel.PState.READY and d.e_state != Duel.EState.WINDUP:
-		d.pvp_net._pvp_attack(d.pick(["L", "R", "D", "U"]))
+		# Test aid (pvp-clash): overheads only, so a perfect parry binds the blades.
+		d.pvp_net._pvp_attack("D" if clash_test else d.pick(["L", "R", "D", "U"]))
+	elif clash_test and d.e_state == Duel.EState.WINDUP and d.p_state == Duel.PState.READY and not _bot_decided and d.e_timer <= d.window() * 0.6:
+		# Lands the parry inside the perfect window, as the solo "perfect" bot does (frames are slow headless).
+		_bot_decided = true
+		d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
+		d.input_swipe(Vector2(0, -1))
 	elif d.e_state == Duel.EState.WINDUP and d.e_timer <= d.window() * 0.6 and d.p_state == Duel.PState.READY and not _bot_decided:
 		_bot_decided = true
 		if randf() < 0.45 and d.cur_attack.dir != AttackDef.Dir.THRUST:
@@ -315,5 +327,9 @@ func _tick_bot() -> void:
 			elif d._bot != "perfect" and d.e_timer <= d.window() * 0.6 and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
 		Duel.EState.OPEN, Duel.EState.FINISHER:
-			if d.p_state == Duel.PState.READY:
+			# A clash: mash with presses (the tap/click/SPACE path), every other frame.
+			if d.lock >= 0.0:
+				if Engine.get_process_frames() % 2 == 0:
+					d.input_lock_push()
+			elif d.p_state == Duel.PState.READY:
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))

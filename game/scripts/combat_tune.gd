@@ -9,7 +9,7 @@ extends RefCounted
 
 ## Combat version carried as `cv` on PvP cards. Missing = 1 (the game before Build 1).
 ## Both players run min(mine, theirs): below 2 the old defence rules apply.
-const CV := 2
+const CV := 3
 
 ## How each weapon family (items.json `families`) fights, solo duels only (PvP keeps one rule for all):
 ## swing: seconds a cut takes to land on screen; chain: damage added per cut in a chain (was 0.04 for all);
@@ -184,6 +184,13 @@ const READ := {
 	lock_posture = 40.0,
 	lock_open = 1.6,
 	lock_lose = 0.6,
+	## The clash (owner, 17 Dec: "like a lightsaber clash"): a guardian pushes up to lock_rage harder as its health
+	## runs out; land foes from lock_wild_level bind blades too; a win from below lock_close (or in the last
+	## lock_close_time seconds) is a close one and plays in slow motion. Any press mashes: a tap, a click, SPACE or pad A.
+	lock_rage = 0.6,
+	lock_wild_level = 12,
+	lock_close = 0.2,
+	lock_close_time = 0.6,
 	## A slam (attack flag "s"): the warning circle's radius at the player's feet, the landing's, and how long the foe
 	## stays open after the player dodges it (it has to get up).
 	slam_radius = 1.8,
