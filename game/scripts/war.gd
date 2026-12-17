@@ -63,6 +63,8 @@ func start() -> Vector3:
 	var at := Vector2i(sim.bank.x + 300, sim.bank.z + 400)
 	if sim.players.has(ME):
 		at = Vector2i(sim.players[ME].x, sim.players[ME].z)
+		# A save made mid-walk holds the direction: the hero stands until the player moves it (_sent starts at zero).
+		sim.apply({"c": "stop", "p": ME})
 	else:
 		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y})
 	var ids: Array = sim.players.keys()

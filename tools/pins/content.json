@@ -16341,6 +16341,7 @@
    ]
   },
   "run": {
+   "BAD_PATH": "user://save.bad.json",
    "BOONS": {
     "bulwark": {
      "desc": "+25 shield strength",
@@ -16399,6 +16400,7 @@
    ],
    "SAVE_PATH": "user://save.json",
    "SAVE_VERSION": 3,
+   "TMP_PATH": "user://save.json.tmp",
    "WEB_KEY": "ashgrave_save_v1"
   },
   "story": {

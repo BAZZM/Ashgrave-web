@@ -233,6 +233,11 @@ static func defaults() -> Dictionary:
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
+## An unreadable save is kept here before a new game is saved over it (one copy: the last one found). On the web it
+## is the localStorage key WEB_KEY + "_bad".
+const BAD_PATH := "user://save.bad.json"
+## save() writes here and then renames it over SAVE_PATH, so a save cut short never leaves half a file.
+const TMP_PATH := "user://save.json.tmp"
 const SAVE_VERSION := 3
 
 
@@ -242,6 +247,7 @@ static func ensure_loaded() -> void:
 	loaded = true
 	data = defaults()
 	var text := ""
+	var from_file := false
 
 	if OS.has_feature("web"):
 		var v: Variant = JavaScriptBridge.eval(
@@ -252,12 +258,22 @@ static func ensure_loaded() -> void:
 		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
 		if f:
 			text = f.get_as_text()
+			from_file = true
+	# The game stopped between save()'s two steps (where a rename first removes the old file): the whole new save is
+	# still under its first name.
+	if text == "" and not OS.has_feature("web") and not FileAccess.file_exists(SAVE_PATH) and FileAccess.file_exists(TMP_PATH):
+		var whole := JSON.new()
+		var tmp_text := FileAccess.get_file_as_string(TMP_PATH)
+		if whole.parse(tmp_text) == OK and whole.data is Dictionary:
+			text = tmp_text
 	if text != "":
 		var parsed: Variant = JSON.parse_string(text)
 		if parsed is Dictionary:
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
+		else:
+			_keep_bad(from_file)
 
 	for k in INT_KEYS:
 		data[k] = maxi(int(data[k]), 0 if k in ["loop", "xp", "kills", "gold", "cinders", "potions", "stamp", "pvp_w", "pvp_l"] else 1)
@@ -270,6 +286,15 @@ static func ensure_loaded() -> void:
 		resumed = true
 	Story.backfill_lore()
 	Quests.sync()
+
+
+## The stored save could not be read, and the next save() writes a new game over it: its text is kept first.
+static func _keep_bad(from_file: bool) -> void:
+	print("SAVE unreadable: a new game starts; the old text is kept (%s)" % (BAD_PATH if from_file else WEB_KEY + "_bad"))
+	if from_file:
+		DirAccess.copy_absolute(SAVE_PATH, BAD_PATH)
+	elif OS.has_feature("web"):
+		JavaScriptBridge.eval("try{var t=localStorage.getItem('%s');if(t)localStorage.setItem('%s_bad',t)}catch(e){}" % [WEB_KEY, WEB_KEY], true)
 
 
 static func _migrate() -> void:
@@ -465,6 +490,14 @@ static func save() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [WEB_KEY, JSON.stringify(text)], true)
 		return
+	# Written beside the save, then renamed over it: a crash or a power cut mid-write leaves the old save whole.
+	var tmp := FileAccess.open(TMP_PATH, FileAccess.WRITE)
+	if tmp:
+		var ok := tmp.store_string(text)
+		tmp.close()
+		if ok and DirAccess.rename_absolute(TMP_PATH, SAVE_PATH) == OK:
+			return
+	# That way failed (the folder, a lock on the file): the save is written in place, as it always was.
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(text)

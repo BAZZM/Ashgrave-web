@@ -473,7 +473,9 @@ func _build_cinder() -> void:
 	# Debug (`--aura=LEVEL`, `--aura=auto`): the sorcery aura on the hero (mod_aura.gd, loaded only then). A rebuild
 	# replaces the one it has.
 	# With `?figures=` on, the hero wears the aura of the save's sorcery level (`auto`); the page's `?aura=` also sets it.
-	if _rig_kind == "hero":
+	# The player's own figure only (`_me`): another player's, a PvP opponent's and War's figures are "hero" rigs too, and
+	# the level is this save's.
+	if _rig_kind == "hero" and _me:
 		var aura := ""
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--aura="):

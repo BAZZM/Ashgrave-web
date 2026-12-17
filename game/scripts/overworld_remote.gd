@@ -38,7 +38,7 @@ func _tick_remote(delta: float) -> void:
 	var changed := false
 	for id in Online.players:
 		var p: Dictionary = Online.players[id]
-		if p.get("tw", false) or not p.has("x"):
+		if p.get("tw", false) or not p.has("x") or not p.has("z"):
 			continue
 		var target := Vector3(float(p.x), 0, float(p.z))
 		target.y = Land.walk_height(target.x, target.z)

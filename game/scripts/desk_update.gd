@@ -22,7 +22,7 @@ extends Node
 const URL := "https://github.com/BAZZM/Ashgrave-web/releases/latest/download/desktop.json"
 const DIR := "user://update"
 const STATE := DIR + "/state.json"
-const MAX_TRIES := 2  # launches of a downloaded pack that hung before its first frame, before it is marked bad
+const MAX_TRIES := 2  # launches of a downloaded pack that hung or ended before its first frame, before it is marked bad
 const WAIT_S := 25.0  # how long boot() waits for the pack it started to draw a frame
 const MAX_SIZE := 2 << 30
 
@@ -103,21 +103,23 @@ static func _args() -> PackedStringArray:
 ## failed, the game is started again on it; true then, and the caller quits. Otherwise false: play this pack.
 ##
 ## This run waits (its window shows the loading picture) until the new one has drawn a frame, which it says by
-## setting "boot" "tries" to 0 in the state file. If the new one ends before that, its pack is marked bad at once and
-## this run carries on as the game, so a broken update costs the player nothing. If it neither ends nor draws within
-## WAIT_S (a hang, or a very slow start) this run leaves; MAX_TRIES such launches and the pack is marked bad too.
+## setting "boot" "tries" to 0 in the state file. If the new one ends before that, this run carries on as the game,
+## so a broken update costs the player nothing; that is one try, and no other pack is started in this run (the count
+## is the one "boot" entry). If it neither ends nor draws within WAIT_S (a hang, or a very slow start) this run leaves,
+## which is a try too. MAX_TRIES tries and the pack is marked bad.
 static func boot(own: int) -> bool:
 	if off() or on_main_pack() > 0 or not FileAccess.file_exists(STATE):
 		return false
 	var st := read_state()
 	var keep := []
 	var started := false
+	var early := false
 	for key in ["cur", "prev"]:
 		var e: Variant = st.get(key)
 		if not _entry_ok(e) or int(e.build) <= own or float(e.build) in st.bad:
 			continue
 		keep.append(e.file)
-		if started:
+		if started or early:
 			continue
 		var b: Dictionary = st.get("boot", {}) if st.get("boot") is Dictionary else {}
 		var tries := int(b.get("tries", 0)) if int(b.get("build", 0)) == int(e.build) else 0
@@ -144,10 +146,16 @@ static func boot(own: int) -> bool:
 			if now is Dictionary and int(now.get("build", 0)) == int(e.build) and int(now.get("tries", 1)) == 0:
 				break  # it drew a frame
 			if not OS.is_process_running(pid):
-				st.bad.append(float(e.build))
-				keep.erase(e.file)
+				# It ended before its first frame. That is one try (written above), since the cause need not be the
+				# pack: the window closed while loading, a log-off, a scanner holding the new file.
 				started = false
-				print("DESK update: build %d did not start; not used again" % int(e.build))
+				if tries + 1 >= MAX_TRIES:
+					st.bad.append(float(e.build))
+					keep.erase(e.file)
+					print("DESK update: build %d did not start %d times; not used again" % [int(e.build), tries + 1])
+				else:
+					early = true
+					print("DESK update: build %d did not start; it is tried once more at the next launch" % int(e.build))
 				break
 	if not started:
 		write_state(st)
@@ -253,7 +261,9 @@ func _on_manifest(result: int, code: int, _headers: PackedStringArray, body: Pac
 	var size := int(d.get("size", 0))
 	var st := read_state()
 	if b <= running() or float(b) in st.bad:
-		_say("current", "This is the newest build." if loud else "")
+		# A newer build that did not start here (boot()) is not fetched again, and is not called the newest either.
+		var text: String = "This is the newest build." if b <= running() else "Build %d would not start here. Playing build %d." % [b, running()]
+		_say("current", text if loud else "")
 		return
 	if sha.length() != 64 or not sha.is_valid_hex_number() or size <= 0 or size > MAX_SIZE or str(d.get("pck_url", "")) == "":
 		print("DESK update: the manifest is not usable")
@@ -351,7 +361,7 @@ func _on_pack(result: int, code: int, _headers: PackedStringArray, _body: Packed
 	_say("ready", "Build %d is ready." % new_build)
 	# Still on the title, nothing to lose: start again at once.
 	var scene := get_tree().current_scene
-	if scene != null and scene.get("started") == false and not "--update-stay" in OS.get_cmdline_user_args():
+	if scene != null and scene.get("started") == false and not Run.is_duel(scene) and not "--update-stay" in OS.get_cmdline_user_args():
 		restart()
 
 

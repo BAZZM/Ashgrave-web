@@ -317,7 +317,7 @@ func _ready() -> void:
 					if FighterVisual.foe_is_rig(wild):
 						extra = FighterVisual.add_foe(self, wild, d2.look)
 					else:
-						extra = preload("res://scenes/placeholder_fighter.tscn").instantiate() as FighterVisual
+						extra = (load("res://scenes/placeholder_fighter.tscn") as PackedScene).instantiate() as FighterVisual
 						add_child(extra)
 						extra.configure(d2.look)
 					foes.append({"node": extra, "def": d2, "enc": Run.encounter})
@@ -632,6 +632,10 @@ func _tune_reading() -> void:
 	if def.kind == "wild" and Land.FOES.has(String(_enc.get("wild", ""))):
 		var lv: Array = r.wild_levels
 		prog = inverse_lerp(float(lv[0]), float(lv[1]), float(Land.FOES[_enc.wild].level))
+	elif Content.dict("foes", "roaming").has(String(_enc.get("kind", ""))):
+		# A roaming boss of the land (Jamsheed) is read by his own level, as the land's foes are, not by the tower floor.
+		var rl: Array = r.wild_levels
+		prog = inverse_lerp(float(rl[0]), float(rl[1]), float(Content.dict("foes", "roaming")[String(_enc.kind)].get("level", rl[0])))
 	else:
 		prog = inverse_lerp(1.0, float(Run.FLOORS), float(Run.data.floor)) + float(r.loop_step) * int(Run.data.loop)
 	var k := lerpf(float(r.easy), float(r.hard), clampf(prog, 0.0, 1.0)) * float((r.kind as Dictionary).get(def.kind, 1.0))
@@ -1289,7 +1293,8 @@ func set_paused(p: bool) -> void:
 	if result != "" or not started:
 		return
 	paused = p
-	get_tree().paused = p
+	# A duel against a player goes on under the menu: stopping the tree would stop my answers and pings to them.
+	get_tree().paused = p and pvp.is_empty()
 
 
 func _finish() -> void:
