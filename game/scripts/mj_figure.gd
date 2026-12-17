@@ -473,10 +473,16 @@ static func _later(done: Callable) -> void:
 
 ## Whether any figure is still waiting for a file or for its turn to dress (rig_cycle.gd waits for this to clear).
 static func busy() -> bool:
-	return not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
+	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
 
 
+## A join in flight (_merge) takes its frames alone: the pump starts nothing else until it is done.
+const JOIN_MS := 6
+static var _joining := 0
+var _in_join := false
 static func _pump() -> void:
+	if _joining > 0:
+		return
 	var t0 := Time.get_ticks_msec()
 	while not (_jobs_first.is_empty() and _jobs.is_empty()):
 		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
@@ -486,7 +492,7 @@ static func _pump() -> void:
 			job.call()
 			if Time.get_ticks_msec() - t1 > 25 and "--mjdebug" in OS.get_cmdline_user_args():
 				print("MJ slow job %s %d ms" % [job.get_method(), Time.get_ticks_msec() - t1])
-		if Time.get_ticks_msec() - t0 >= ms:
+		if Time.get_ticks_msec() - t0 >= ms or _joining > 0:
 			break
 
 
@@ -530,7 +536,7 @@ static func _scene(file: String) -> Node3D:
 ## their build shapes) sit in memory only while a figure is being dressed. A dressed outfit is kept ready-made (_made).
 static var _pinned := {}
 static func _sweep() -> void:
-	if not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty()):
+	if _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty()):
 		return
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		var kb := 0
@@ -1046,6 +1052,9 @@ func _made_done() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if _in_join:  # freed in the middle of a join: the pump must not wait for it for ever
+			_in_join = false
+			_joining -= 1
 		_made_done()
 
 
@@ -1357,7 +1366,13 @@ func _worn() -> void:
 			_tint = {}
 		_mod_meshes.append(mi)
 	if "--mjnomerge" not in OS.get_cmdline_user_args():
-		_merge()
+		_in_join = true
+		_joining += 1
+		await _merge()
+		_in_join = false
+		_joining -= 1
+		if not is_instance_valid(_msk):
+			return
 	_keep_made()
 	_finish(t_worn)
 
@@ -1397,8 +1412,15 @@ func _finish(t_worn: int) -> void:
 ## the figure draws a surface (and its ink hull) per material, not per piece and material. The build sliders are kept:
 ## each shape's arrays are joined in the same order. A mesh whose shapes differ from the first one's, or that is not
 ## plain skinned triangles, is left as it was. `--mjnomerge`: no joining, to compare.
+## Spread over frames (17 Dec 2026): after each mesh gathered and each surface built, once JOIN_MS of a frame is used,
+## the join waits for the next frame (`--mjjoinwhole`: all in one frame, as before). The figure is hidden meanwhile.
 func _merge() -> void:
 	var dbg := "--mjdebug" in OS.get_cmdline_user_args()
+	var whole := "--mjjoinwhole" in OS.get_cmdline_user_args()
+	var tree := Engine.get_main_loop() as SceneTree
+	var t_slice := Time.get_ticks_msec()
+	var frames := 1
+	var longest := 0
 	var wide := 4  # bone weights a vertex: 8 if any mesh has 8
 	var before := 0
 	for mi_ in _mod_meshes:
@@ -1511,6 +1533,13 @@ func _merge() -> void:
 				sn.append_array(bs[s][Mesh.ARRAY_NORMAL])
 				g.bs[s][1] = sn
 		taken.append(mi)
+		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
+			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
+			await tree.process_frame
+			if not is_instance_valid(_msk):
+				return
+			t_slice = Time.get_ticks_msec()
+			frames += 1
 	if taken.size() < 2:
 		if dbg:
 			print("MJ merge: nothing to join (%d meshes fit)" % taken.size())
@@ -1571,6 +1600,13 @@ func _merge() -> void:
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
 		out.surface_set_material(mats.size(), g.src)
 		mats.append(g.mat)
+		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
+			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
+			await tree.process_frame
+			if not is_instance_valid(_msk):
+				return
+			t_slice = Time.get_ticks_msec()
+			frames += 1
 	var skin := Skin.new()
 	for b in binds:
 		skin.add_named_bind(b[0], b[1])
@@ -1590,8 +1626,8 @@ func _merge() -> void:
 			left += (mi_ as MeshInstance3D).mesh.get_surface_count()
 	_mod_meshes.append(joined)
 	if dbg:
-		print("MJ merge %s: %d meshes joined, surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
-			_id, taken.size(), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
+		print("MJ merge %s: %d meshes joined over %d frames (longest part %d ms), surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
+			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
 
 
 ## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, its own material];

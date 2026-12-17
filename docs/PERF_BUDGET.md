@@ -443,8 +443,15 @@ body shows again. `--mjnoveil`: as before.
 **The 415 ms frame "on a first hurt"** (docs/MODULAR_FIGURES.md, 12 Dec) was the dressing, not the hurt: in a duel
 started cold the long frame falls where `_worn` (the join, about 60 ms here), `_ready_bytes` (63 ms) and
 `_anims_ready` (75 ms, once a session) land together, and the hurt's own effects were already warmed (`Fx.warm`). The
-joins are now one per outfit instead of one per figure. Still one long frame per new outfit; splitting the join across
-frames is the next step if a desktop trace shows it.
+joins are now one per outfit instead of one per figure.
+
+**The join is spread over frames (17 Dec 2026).** `_merge` waits for the next frame after each mesh gathered and each
+surface built once it has used `JOIN_MS` (6 ms) of a frame, and the pump starts nothing else while a join is in flight
+(`_joining`; `busy()` counts it). The figure is hidden until it is done. Measured here (software rendering, so the
+figures are several times a desktop's): the longest part of a join 62 and 54 ms in one frame before, 14 and 11 ms over
+7 and 8 frames after. `--mjjoinwhole`: one frame, as before. What is left in one piece: reading the body's glTF
+(`_ready_bytes`, about 60 ms) and the clip library (`_anims_ready`, about 73 ms), each once a session, at the title in
+ordinary play.
 
 **The rule for a limit, restated for every tier (16 Dec 2026).** A limit is a reading plus a margin, never a round
 number someone liked: malloc in use, the highest of two runs + 4 MB, rounded up to a whole MB; video, + 2 MB, rounded up
