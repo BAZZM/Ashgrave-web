@@ -67,40 +67,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=15.84 recover=0.35",
-     "RIGHT windup=0.6 damage=15.84 recover=0.35"
+     "LEFT windup=0.9 damage=14.784 recover=0.35",
+     "RIGHT windup=0.6 damage=14.784 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=15.84 recover=0.35",
-     "LEFT windup=0.6 damage=15.84 recover=0.35"
+     "RIGHT windup=0.9 damage=14.784 recover=0.35",
+     "LEFT windup=0.6 damage=14.784 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=15.84 recover=0.35 feint"
+     "LEFT windup=1.0 damage=14.784 recover=0.35 feint"
     ],
     [
-     "RIGHT windup=1.0 damage=15.84 recover=0.35 feint"
+     "RIGHT windup=1.0 damage=14.784 recover=0.35 feint"
     ],
     [
-     "THRUST windup=0.95 damage=19.008 recover=0.35",
-     "LEFT windup=0.6 damage=15.84 recover=0.35"
+     "THRUST windup=0.95 damage=17.7408 recover=0.35",
+     "LEFT windup=0.6 damage=14.784 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=15.84 recover=0.35",
-     "RIGHT windup=0.55 damage=15.84 recover=0.35",
-     "LEFT windup=0.55 damage=15.84 recover=0.35"
+     "LEFT windup=0.85 damage=14.784 recover=0.35",
+     "RIGHT windup=0.55 damage=14.784 recover=0.35",
+     "LEFT windup=0.55 damage=14.784 recover=0.35"
     ]
    ],
    "display_name": "Sworn Blade",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=15.84 recover=0.35",
-     "LEFT windup=0.5 damage=15.84 recover=0.35",
-     "RIGHT windup=0.5 damage=15.84 recover=0.35",
-     "THRUST windup=0.7 damage=19.008 recover=0.35"
+     "RIGHT windup=0.8 damage=14.784 recover=0.35",
+     "LEFT windup=0.5 damage=14.784 recover=0.35",
+     "RIGHT windup=0.5 damage=14.784 recover=0.35",
+     "THRUST windup=0.7 damage=17.7408 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=20.592 recover=0.35 feint",
-     "LEFT windup=0.55 damage=15.84 recover=0.35"
+     "OVER windup=1.0 damage=19.2192 recover=0.35 feint",
+     "LEFT windup=0.55 damage=14.784 recover=0.35"
     ]
    ],
    "idle_gap": 0.8,
@@ -114,8 +114,8 @@
    "max_hp": 368.55,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 12.672,
-   "speed": 1.27,
+   "side_damage": 11.8272,
+   "speed": 1.25,
    "stagger_time": 1.2,
    "title": "",
    "weak": "storm",
@@ -178,31 +178,31 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=51.5592 recover=0.35 heavy"
+     "OVER windup=1.3 damage=48.12192 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=34.3728 recover=0.35"
+     "LEFT windup=1.1 damage=32.08128 recover=0.35"
     ],
     [
-     "RIGHT windup=1.1 damage=34.3728 recover=0.35"
+     "RIGHT windup=1.1 damage=32.08128 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=34.3728 recover=0.35",
-     "OVER windup=1.0 damage=51.5592 recover=0.35 heavy"
+     "LEFT windup=1.1 damage=32.08128 recover=0.35",
+     "OVER windup=1.0 damage=48.12192 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.2 damage=41.24736 recover=0.35"
+     "THRUST windup=1.2 damage=38.49754 recover=0.35"
     ]
    ],
    "display_name": "Sworn Maul",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=34.3728 recover=0.35",
-     "LEFT windup=0.8 damage=34.3728 recover=0.35",
-     "OVER windup=1.0 damage=51.5592 recover=0.35 heavy"
+     "RIGHT windup=1.0 damage=32.08128 recover=0.35",
+     "LEFT windup=0.8 damage=32.08128 recover=0.35",
+     "OVER windup=1.0 damage=48.12192 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=34.3728 recover=0.35 heavy feint"
+     "LEFT windup=1.1 damage=32.08128 recover=0.35 heavy feint"
     ]
    ],
    "idle_gap": 1.3,
@@ -216,8 +216,8 @@
    "max_hp": 862.407,
    "ranged": false,
    "resist": "storm",
-   "side_damage": 41.24736,
-   "speed": 0.93,
+   "side_damage": 38.49754,
+   "speed": 0.91,
    "stagger_time": 1.25,
    "title": "",
    "weak": "ember",
@@ -287,38 +287,38 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=35.1648 recover=0.35",
-     "RIGHT windup=0.7 damage=35.1648 recover=0.35"
+     "LEFT windup=0.95 damage=32.82048 recover=0.35",
+     "RIGHT windup=0.7 damage=32.82048 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=49.23072 recover=0.35 heavy"
+     "OVER windup=1.1 damage=45.94867 recover=0.35 heavy"
     ],
     [
-     "RIGHT windup=1.0 damage=35.1648 recover=0.35 feint",
-     "LEFT windup=0.6 damage=35.1648 recover=0.35"
+     "RIGHT windup=1.0 damage=32.82048 recover=0.35 feint",
+     "LEFT windup=0.6 damage=32.82048 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=42.19776 recover=0.35",
-     "OVER windup=0.8 damage=45.71424 recover=0.35"
+     "THRUST windup=1.0 damage=39.38458 recover=0.35",
+     "OVER windup=0.8 damage=42.66662 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=35.1648 recover=0.35",
-     "LEFT windup=0.7 damage=35.1648 recover=0.35",
-     "RIGHT windup=0.6 damage=35.1648 recover=0.35"
+     "LEFT windup=0.9 damage=32.82048 recover=0.35",
+     "LEFT windup=0.7 damage=32.82048 recover=0.35",
+     "RIGHT windup=0.6 damage=32.82048 recover=0.35"
     ]
    ],
    "display_name": "Sworn Keeper",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=35.1648 recover=0.35",
-     "LEFT windup=0.6 damage=35.1648 recover=0.35",
-     "THRUST windup=0.7 damage=42.19776 recover=0.35",
-     "OVER windup=0.8 damage=49.23072 recover=0.35 heavy"
+     "RIGHT windup=0.8 damage=32.82048 recover=0.35",
+     "LEFT windup=0.6 damage=32.82048 recover=0.35",
+     "THRUST windup=0.7 damage=39.38458 recover=0.35",
+     "OVER windup=0.8 damage=45.94867 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=45.71424 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=35.1648 recover=0.35",
-     "LEFT windup=0.55 damage=35.1648 recover=0.35"
+     "OVER windup=1.0 damage=42.66662 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=32.82048 recover=0.35",
+     "LEFT windup=0.55 damage=32.82048 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -332,8 +332,8 @@
    "max_hp": 943.488,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 28.13184,
-   "speed": 1.15,
+   "side_damage": 26.25638,
+   "speed": 1.13,
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
@@ -397,32 +397,32 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=52.632 recover=0.35"
+     "LEFT windup=1.0 damage=49.1232 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=52.632 recover=0.35"
+     "RIGHT windup=1.0 damage=49.1232 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=68.4216 recover=0.35"
+     "OVER windup=1.15 damage=63.86016 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=52.632 recover=0.35",
-     "RIGHT windup=0.75 damage=52.632 recover=0.35"
+     "LEFT windup=0.95 damage=49.1232 recover=0.35",
+     "RIGHT windup=0.75 damage=49.1232 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=63.1584 recover=0.35"
+     "THRUST windup=1.1 damage=58.94784 recover=0.35"
     ]
    ],
    "display_name": "Sworn Warden",
    "enraged_combos": [
     [
-     "RIGHT windup=0.9 damage=52.632 recover=0.35",
-     "OVER windup=0.8 damage=68.4216 recover=0.35"
+     "RIGHT windup=0.9 damage=49.1232 recover=0.35",
+     "OVER windup=0.8 damage=63.86016 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=52.632 recover=0.35",
-     "RIGHT windup=0.65 damage=52.632 recover=0.35",
-     "OVER windup=0.8 damage=68.4216 recover=0.35"
+     "LEFT windup=0.85 damage=49.1232 recover=0.35",
+     "RIGHT windup=0.65 damage=49.1232 recover=0.35",
+     "OVER windup=0.8 damage=63.86016 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -436,8 +436,8 @@
    "max_hp": 805.28175,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 42.1056,
-   "speed": 1.05,
+   "side_damage": 39.29856,
+   "speed": 1.03,
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
@@ -507,38 +507,38 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=59.2704 recover=0.35",
-     "RIGHT windup=0.7 damage=59.2704 recover=0.35"
+     "LEFT windup=0.95 damage=55.31904 recover=0.35",
+     "RIGHT windup=0.7 damage=55.31904 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=82.97856 recover=0.35 heavy"
+     "OVER windup=1.1 damage=77.44666 recover=0.35 heavy"
     ],
     [
-     "RIGHT windup=1.0 damage=59.2704 recover=0.35 feint",
-     "LEFT windup=0.6 damage=59.2704 recover=0.35"
+     "RIGHT windup=1.0 damage=55.31904 recover=0.35 feint",
+     "LEFT windup=0.6 damage=55.31904 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=71.12448 recover=0.35",
-     "OVER windup=0.8 damage=77.05152 recover=0.35"
+     "THRUST windup=1.0 damage=66.38285 recover=0.35",
+     "OVER windup=0.8 damage=71.91475 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=59.2704 recover=0.35",
-     "LEFT windup=0.7 damage=59.2704 recover=0.35",
-     "RIGHT windup=0.6 damage=59.2704 recover=0.35"
+     "LEFT windup=0.9 damage=55.31904 recover=0.35",
+     "LEFT windup=0.7 damage=55.31904 recover=0.35",
+     "RIGHT windup=0.6 damage=55.31904 recover=0.35"
     ]
    ],
    "display_name": "Sworn Keeper",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=59.2704 recover=0.35",
-     "LEFT windup=0.6 damage=59.2704 recover=0.35",
-     "THRUST windup=0.7 damage=71.12448 recover=0.35",
-     "OVER windup=0.8 damage=82.97856 recover=0.35 heavy"
+     "RIGHT windup=0.8 damage=55.31904 recover=0.35",
+     "LEFT windup=0.6 damage=55.31904 recover=0.35",
+     "THRUST windup=0.7 damage=66.38285 recover=0.35",
+     "OVER windup=0.8 damage=77.44666 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=77.05152 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=59.2704 recover=0.35",
-     "LEFT windup=0.55 damage=59.2704 recover=0.35"
+     "OVER windup=1.0 damage=71.91475 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=55.31904 recover=0.35",
+     "LEFT windup=0.55 damage=55.31904 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -552,8 +552,8 @@
    "max_hp": 1297.296,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 47.41632,
-   "speed": 1.15,
+   "side_damage": 44.25523,
+   "speed": 1.13,
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
@@ -617,32 +617,32 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=22.5 recover=0.35"
+     "LEFT windup=1.0 damage=21.0 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=22.5 recover=0.35"
+     "RIGHT windup=1.0 damage=21.0 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=29.25 recover=0.35"
+     "OVER windup=1.15 damage=27.3 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=22.5 recover=0.35",
-     "RIGHT windup=0.75 damage=22.5 recover=0.35"
+     "LEFT windup=0.95 damage=21.0 recover=0.35",
+     "RIGHT windup=0.75 damage=21.0 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=27.0 recover=0.35"
+     "THRUST windup=1.1 damage=25.2 recover=0.35"
     ]
    ],
    "display_name": "The Cinder Warden",
    "enraged_combos": [
     [
-     "RIGHT windup=0.9 damage=22.5 recover=0.35",
-     "OVER windup=0.8 damage=29.25 recover=0.35"
+     "RIGHT windup=0.9 damage=21.0 recover=0.35",
+     "OVER windup=0.8 damage=27.3 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=22.5 recover=0.35",
-     "RIGHT windup=0.65 damage=22.5 recover=0.35",
-     "OVER windup=0.8 damage=29.25 recover=0.35"
+     "LEFT windup=0.85 damage=21.0 recover=0.35",
+     "RIGHT windup=0.65 damage=21.0 recover=0.35",
+     "OVER windup=0.8 damage=27.3 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -656,8 +656,8 @@
    "max_hp": 605.475,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 18.0,
-   "speed": 1.05,
+   "side_damage": 16.8,
+   "speed": 1.03,
    "stagger_time": 1.25,
    "title": "Guardian of the first stair",
    "weak": "frost",
@@ -729,40 +729,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=22.32 recover=0.35",
-     "RIGHT windup=0.6 damage=22.32 recover=0.35"
+     "LEFT windup=0.9 damage=20.832 recover=0.35",
+     "RIGHT windup=0.6 damage=20.832 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=22.32 recover=0.35",
-     "LEFT windup=0.6 damage=22.32 recover=0.35"
+     "RIGHT windup=0.9 damage=20.832 recover=0.35",
+     "LEFT windup=0.6 damage=20.832 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=22.32 recover=0.35 feint"
+     "LEFT windup=1.0 damage=20.832 recover=0.35 feint"
     ],
     [
-     "RIGHT windup=1.0 damage=22.32 recover=0.35 feint"
+     "RIGHT windup=1.0 damage=20.832 recover=0.35 feint"
     ],
     [
-     "THRUST windup=0.95 damage=26.784 recover=0.35",
-     "LEFT windup=0.6 damage=22.32 recover=0.35"
+     "THRUST windup=0.95 damage=24.9984 recover=0.35",
+     "LEFT windup=0.6 damage=20.832 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=22.32 recover=0.35",
-     "RIGHT windup=0.55 damage=22.32 recover=0.35",
-     "LEFT windup=0.55 damage=22.32 recover=0.35"
+     "LEFT windup=0.85 damage=20.832 recover=0.35",
+     "RIGHT windup=0.55 damage=20.832 recover=0.35",
+     "LEFT windup=0.55 damage=20.832 recover=0.35"
     ]
    ],
    "display_name": "Ashbound Duelist",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=22.32 recover=0.35",
-     "LEFT windup=0.5 damage=22.32 recover=0.35",
-     "RIGHT windup=0.5 damage=22.32 recover=0.35",
-     "THRUST windup=0.7 damage=26.784 recover=0.35"
+     "RIGHT windup=0.8 damage=20.832 recover=0.35",
+     "LEFT windup=0.5 damage=20.832 recover=0.35",
+     "RIGHT windup=0.5 damage=20.832 recover=0.35",
+     "THRUST windup=0.7 damage=24.9984 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=29.016 recover=0.35 feint",
-     "LEFT windup=0.55 damage=22.32 recover=0.35"
+     "OVER windup=1.0 damage=27.0816 recover=0.35 feint",
+     "LEFT windup=0.55 damage=20.832 recover=0.35"
     ]
    ],
    "idle_gap": 0.8,
@@ -776,8 +776,8 @@
    "max_hp": 684.45,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 17.856,
-   "speed": 1.27,
+   "side_damage": 16.6656,
+   "speed": 1.25,
    "stagger_time": 1.2,
    "title": "She has never been touched",
    "weak": "storm",
@@ -840,31 +840,31 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=69.93 recover=0.35 heavy"
+     "OVER windup=1.3 damage=65.268 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=46.62 recover=0.35"
+     "LEFT windup=1.1 damage=43.512 recover=0.35"
     ],
     [
-     "RIGHT windup=1.1 damage=46.62 recover=0.35"
+     "RIGHT windup=1.1 damage=43.512 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=46.62 recover=0.35",
-     "OVER windup=1.0 damage=69.93 recover=0.35 heavy"
+     "LEFT windup=1.1 damage=43.512 recover=0.35",
+     "OVER windup=1.0 damage=65.268 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.2 damage=55.944 recover=0.35"
+     "THRUST windup=1.2 damage=52.2144 recover=0.35"
     ]
    ],
    "display_name": "Gravemaul",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=46.62 recover=0.35",
-     "LEFT windup=0.8 damage=46.62 recover=0.35",
-     "OVER windup=1.0 damage=69.93 recover=0.35 heavy"
+     "RIGHT windup=1.0 damage=43.512 recover=0.35",
+     "LEFT windup=0.8 damage=43.512 recover=0.35",
+     "OVER windup=1.0 damage=65.268 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=46.62 recover=0.35 heavy feint"
+     "LEFT windup=1.1 damage=43.512 recover=0.35 heavy feint"
     ]
    ],
    "idle_gap": 1.3,
@@ -878,8 +878,8 @@
    "max_hp": 1516.32,
    "ranged": false,
    "resist": "storm",
-   "side_damage": 55.944,
-   "speed": 0.93,
+   "side_damage": 52.2144,
+   "speed": 0.91,
    "stagger_time": 1.25,
    "title": "The weight of the mountain",
    "weak": "ember",
@@ -949,38 +949,38 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=46.44 recover=0.35",
-     "RIGHT windup=0.7 damage=46.44 recover=0.35"
+     "LEFT windup=0.95 damage=43.344 recover=0.35",
+     "RIGHT windup=0.7 damage=43.344 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=65.016 recover=0.35 heavy"
+     "OVER windup=1.1 damage=60.6816 recover=0.35 heavy"
     ],
     [
-     "RIGHT windup=1.0 damage=46.44 recover=0.35 feint",
-     "LEFT windup=0.6 damage=46.44 recover=0.35"
+     "RIGHT windup=1.0 damage=43.344 recover=0.35 feint",
+     "LEFT windup=0.6 damage=43.344 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=55.728 recover=0.35",
-     "OVER windup=0.8 damage=60.372 recover=0.35"
+     "THRUST windup=1.0 damage=52.0128 recover=0.35",
+     "OVER windup=0.8 damage=56.3472 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=46.44 recover=0.35",
-     "LEFT windup=0.7 damage=46.44 recover=0.35",
-     "RIGHT windup=0.6 damage=46.44 recover=0.35"
+     "LEFT windup=0.9 damage=43.344 recover=0.35",
+     "LEFT windup=0.7 damage=43.344 recover=0.35",
+     "RIGHT windup=0.6 damage=43.344 recover=0.35"
     ]
    ],
    "display_name": "Keeper of the Grave Gate",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=46.44 recover=0.35",
-     "LEFT windup=0.6 damage=46.44 recover=0.35",
-     "THRUST windup=0.7 damage=55.728 recover=0.35",
-     "OVER windup=0.8 damage=65.016 recover=0.35 heavy"
+     "RIGHT windup=0.8 damage=43.344 recover=0.35",
+     "LEFT windup=0.6 damage=43.344 recover=0.35",
+     "THRUST windup=0.7 damage=52.0128 recover=0.35",
+     "OVER windup=0.8 damage=60.6816 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=60.372 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=46.44 recover=0.35",
-     "LEFT windup=0.55 damage=46.44 recover=0.35"
+     "OVER windup=1.0 damage=56.3472 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=43.344 recover=0.35",
+     "LEFT windup=0.55 damage=43.344 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -994,8 +994,8 @@
    "max_hp": 1600.56,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 37.152,
-   "speed": 1.15,
+   "side_damage": 34.6752,
+   "speed": 1.13,
    "stagger_time": 1.25,
    "title": "None have passed",
    "weak": "frost",
@@ -1067,40 +1067,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=58.8 recover=0.35",
-     "RIGHT windup=0.65 damage=58.8 recover=0.35",
-     "OVER windup=0.8 damage=82.32 recover=0.35"
+     "LEFT windup=0.9 damage=54.88 recover=0.35",
+     "RIGHT windup=0.65 damage=54.88 recover=0.35",
+     "OVER windup=0.8 damage=76.832 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=94.08 recover=0.35 heavy"
+     "OVER windup=1.15 damage=87.808 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=70.56 recover=0.35",
-     "LEFT windup=0.6 damage=58.8 recover=0.35"
+     "THRUST windup=0.95 damage=65.856 recover=0.35",
+     "LEFT windup=0.6 damage=54.88 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=58.8 recover=0.35 feint",
-     "LEFT windup=0.55 damage=58.8 recover=0.35",
-     "RIGHT windup=0.55 damage=58.8 recover=0.35"
+     "RIGHT windup=1.0 damage=54.88 recover=0.35 feint",
+     "LEFT windup=0.55 damage=54.88 recover=0.35",
+     "RIGHT windup=0.55 damage=54.88 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=58.8 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=70.56 recover=0.35"
+     "LEFT windup=0.95 damage=54.88 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=65.856 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=58.8 recover=0.35",
-     "RIGHT windup=0.55 damage=58.8 recover=0.35",
-     "LEFT windup=0.55 damage=58.8 recover=0.35",
-     "RIGHT windup=0.55 damage=58.8 recover=0.35",
-     "OVER windup=0.8 damage=94.08 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=54.88 recover=0.35",
+     "RIGHT windup=0.55 damage=54.88 recover=0.35",
+     "LEFT windup=0.55 damage=54.88 recover=0.35",
+     "RIGHT windup=0.55 damage=54.88 recover=0.35",
+     "OVER windup=0.8 damage=87.808 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=70.56 recover=0.35",
-     "THRUST windup=0.7 damage=70.56 recover=0.35",
-     "OVER windup=0.9 damage=82.32 recover=0.35 feint"
+     "THRUST windup=0.8 damage=65.856 recover=0.35",
+     "THRUST windup=0.7 damage=65.856 recover=0.35",
+     "OVER windup=0.9 damage=76.832 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -1114,8 +1114,8 @@
    "max_hp": 2664.09,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 47.04,
-   "speed": 1.2,
+   "side_damage": 43.904,
+   "speed": 1.18,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
    "weak": "storm",
@@ -1169,20 +1169,20 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=18.0 recover=0.35"
+     "LEFT windup=1.0 damage=16.8 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=18.0 recover=0.35"
+     "RIGHT windup=1.0 damage=16.8 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=23.4 recover=0.35"
+     "OVER windup=1.15 damage=21.84 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=18.0 recover=0.35",
-     "RIGHT windup=0.75 damage=18.0 recover=0.35"
+     "LEFT windup=0.95 damage=16.8 recover=0.35",
+     "RIGHT windup=0.75 damage=16.8 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=21.6 recover=0.35"
+     "THRUST windup=1.1 damage=20.16 recover=0.35"
     ]
    ],
    "display_name": "Ash Thrall",
@@ -1198,8 +1198,8 @@
    "max_hp": 230.0805,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 14.4,
-   "speed": 1.05,
+   "side_damage": 13.44,
+   "speed": 1.03,
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
@@ -1253,20 +1253,20 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=25.11 recover=0.35"
+     "LEFT windup=1.0 damage=23.436 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=25.11 recover=0.35"
+     "RIGHT windup=1.0 damage=23.436 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=32.643 recover=0.35"
+     "OVER windup=1.15 damage=30.4668 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=25.11 recover=0.35",
-     "RIGHT windup=0.75 damage=25.11 recover=0.35"
+     "LEFT windup=0.95 damage=23.436 recover=0.35",
+     "RIGHT windup=0.75 damage=23.436 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=30.132 recover=0.35"
+     "THRUST windup=1.1 damage=28.1232 recover=0.35"
     ]
    ],
    "display_name": "Cistern Lurker",
@@ -1282,8 +1282,8 @@
    "max_hp": 299.10465,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 20.088,
-   "speed": 1.05,
+   "side_damage": 18.7488,
+   "speed": 1.03,
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
@@ -1344,27 +1344,27 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=23.976 recover=0.35",
-     "RIGHT windup=0.6 damage=23.976 recover=0.35"
+     "LEFT windup=0.9 damage=22.3776 recover=0.35",
+     "RIGHT windup=0.6 damage=22.3776 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=23.976 recover=0.35",
-     "LEFT windup=0.6 damage=23.976 recover=0.35"
+     "RIGHT windup=0.9 damage=22.3776 recover=0.35",
+     "LEFT windup=0.6 damage=22.3776 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=23.976 recover=0.35 feint"
+     "LEFT windup=1.0 damage=22.3776 recover=0.35 feint"
     ],
     [
-     "RIGHT windup=1.0 damage=23.976 recover=0.35 feint"
+     "RIGHT windup=1.0 damage=22.3776 recover=0.35 feint"
     ],
     [
-     "THRUST windup=0.95 damage=28.7712 recover=0.35",
-     "LEFT windup=0.6 damage=23.976 recover=0.35"
+     "THRUST windup=0.95 damage=26.85312 recover=0.35",
+     "LEFT windup=0.6 damage=22.3776 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=23.976 recover=0.35",
-     "RIGHT windup=0.55 damage=23.976 recover=0.35",
-     "LEFT windup=0.55 damage=23.976 recover=0.35"
+     "LEFT windup=0.85 damage=22.3776 recover=0.35",
+     "RIGHT windup=0.55 damage=22.3776 recover=0.35",
+     "LEFT windup=0.55 damage=22.3776 recover=0.35"
     ]
    ],
    "display_name": "Forge Hand",
@@ -1380,8 +1380,8 @@
    "max_hp": 320.112,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 19.1808,
-   "speed": 1.27,
+   "side_damage": 17.90208,
+   "speed": 1.25,
    "stagger_time": 1.2,
    "title": "",
    "weak": "storm",
@@ -1442,27 +1442,27 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=30.96 recover=0.35",
-     "RIGHT windup=0.6 damage=30.96 recover=0.35"
+     "LEFT windup=0.9 damage=28.896 recover=0.35",
+     "RIGHT windup=0.6 damage=28.896 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=30.96 recover=0.35",
-     "LEFT windup=0.6 damage=30.96 recover=0.35"
+     "RIGHT windup=0.9 damage=28.896 recover=0.35",
+     "LEFT windup=0.6 damage=28.896 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=30.96 recover=0.35 feint"
+     "LEFT windup=1.0 damage=28.896 recover=0.35 feint"
     ],
     [
-     "RIGHT windup=1.0 damage=30.96 recover=0.35 feint"
+     "RIGHT windup=1.0 damage=28.896 recover=0.35 feint"
     ],
     [
-     "THRUST windup=0.95 damage=37.152 recover=0.35",
-     "LEFT windup=0.6 damage=30.96 recover=0.35"
+     "THRUST windup=0.95 damage=34.6752 recover=0.35",
+     "LEFT windup=0.6 damage=28.896 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=30.96 recover=0.35",
-     "RIGHT windup=0.55 damage=30.96 recover=0.35",
-     "LEFT windup=0.55 damage=30.96 recover=0.35"
+     "LEFT windup=0.85 damage=28.896 recover=0.35",
+     "RIGHT windup=0.55 damage=28.896 recover=0.35",
+     "LEFT windup=0.55 damage=28.896 recover=0.35"
     ]
    ],
    "display_name": "Rook Sentry",
@@ -1478,8 +1478,8 @@
    "max_hp": 380.133,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 24.768,
-   "speed": 1.27,
+   "side_damage": 23.1168,
+   "speed": 1.25,
    "stagger_time": 1.2,
    "title": "",
    "weak": "storm",
@@ -1533,20 +1533,20 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=52.92 recover=0.35"
+     "LEFT windup=1.0 damage=49.392 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=52.92 recover=0.35"
+     "RIGHT windup=1.0 damage=49.392 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=68.796 recover=0.35"
+     "OVER windup=1.15 damage=64.2096 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=52.92 recover=0.35",
-     "RIGHT windup=0.75 damage=52.92 recover=0.35"
+     "LEFT windup=0.95 damage=49.392 recover=0.35",
+     "RIGHT windup=0.75 damage=49.392 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=63.504 recover=0.35"
+     "THRUST windup=1.1 damage=59.2704 recover=0.35"
     ]
    ],
    "display_name": "Pyre Guard",
@@ -1562,8 +1562,8 @@
    "max_hp": 506.1771,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 42.336,
-   "speed": 1.05,
+   "side_damage": 39.5136,
+   "speed": 1.03,
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
@@ -1627,32 +1627,32 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=18.0 recover=0.35"
+     "LEFT windup=1.0 damage=16.8 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=18.0 recover=0.35"
+     "RIGHT windup=1.0 damage=16.8 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=23.4 recover=0.35"
+     "OVER windup=1.15 damage=21.84 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=18.0 recover=0.35",
-     "RIGHT windup=0.75 damage=18.0 recover=0.35"
+     "LEFT windup=0.95 damage=16.8 recover=0.35",
+     "RIGHT windup=0.75 damage=16.8 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=21.6 recover=0.35"
+     "THRUST windup=1.1 damage=20.16 recover=0.35"
     ]
    ],
    "display_name": "The Cinder Warden",
    "enraged_combos": [
     [
-     "RIGHT windup=0.9 damage=18.0 recover=0.35",
-     "OVER windup=0.8 damage=23.4 recover=0.35"
+     "RIGHT windup=0.9 damage=16.8 recover=0.35",
+     "OVER windup=0.8 damage=21.84 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=18.0 recover=0.35",
-     "RIGHT windup=0.65 damage=18.0 recover=0.35",
-     "OVER windup=0.8 damage=23.4 recover=0.35"
+     "LEFT windup=0.85 damage=16.8 recover=0.35",
+     "RIGHT windup=0.65 damage=16.8 recover=0.35",
+     "OVER windup=0.8 damage=21.84 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -1666,8 +1666,8 @@
    "max_hp": 403.65,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 14.4,
-   "speed": 1.05,
+   "side_damage": 13.44,
+   "speed": 1.03,
    "stagger_time": 1.25,
    "title": "Guardian of the first stair",
    "weak": "frost",
@@ -1679,32 +1679,32 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=1.0 damage=21.0 recover=0.35"
+     "LEFT windup=1.0 damage=18.6 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=21.0 recover=0.35"
+     "RIGHT windup=1.0 damage=18.6 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=27.3 recover=0.35"
+     "OVER windup=1.15 damage=24.18 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=21.0 recover=0.35",
-     "RIGHT windup=0.75 damage=21.0 recover=0.35"
+     "LEFT windup=0.95 damage=18.6 recover=0.35",
+     "RIGHT windup=0.75 damage=18.6 recover=0.35"
     ],
     [
-     "THRUST windup=1.1 damage=25.2 recover=0.35"
+     "THRUST windup=1.1 damage=22.32 recover=0.35"
     ]
    ],
    "display_name": "The Cinder Warden",
    "enraged_combos": [
     [
-     "RIGHT windup=0.9 damage=21.0 recover=0.35",
-     "OVER windup=0.8 damage=27.3 recover=0.35"
+     "RIGHT windup=0.9 damage=18.6 recover=0.35",
+     "OVER windup=0.8 damage=24.18 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=21.0 recover=0.35",
-     "RIGHT windup=0.65 damage=21.0 recover=0.35",
-     "OVER windup=0.8 damage=27.3 recover=0.35"
+     "LEFT windup=0.85 damage=18.6 recover=0.35",
+     "RIGHT windup=0.65 damage=18.6 recover=0.35",
+     "OVER windup=0.8 damage=24.18 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -1718,8 +1718,8 @@
    "max_hp": 496.8,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 16.8,
-   "speed": 1.1,
+   "side_damage": 14.88,
+   "speed": 1.06,
    "stagger_time": 1.25,
    "title": "Guardian of the first stair",
    "weak": "frost",
@@ -1791,40 +1791,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=14.4 recover=0.35",
-     "RIGHT windup=0.6 damage=14.4 recover=0.35"
+     "LEFT windup=0.9 damage=13.44 recover=0.35",
+     "RIGHT windup=0.6 damage=13.44 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=14.4 recover=0.35",
-     "LEFT windup=0.6 damage=14.4 recover=0.35"
+     "RIGHT windup=0.9 damage=13.44 recover=0.35",
+     "LEFT windup=0.6 damage=13.44 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=14.4 recover=0.35 feint"
+     "LEFT windup=1.0 damage=13.44 recover=0.35 feint"
     ],
     [
-     "RIGHT windup=1.0 damage=14.4 recover=0.35 feint"
+     "RIGHT windup=1.0 damage=13.44 recover=0.35 feint"
     ],
     [
-     "THRUST windup=0.95 damage=17.28 recover=0.35",
-     "LEFT windup=0.6 damage=14.4 recover=0.35"
+     "THRUST windup=0.95 damage=16.128 recover=0.35",
+     "LEFT windup=0.6 damage=13.44 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=14.4 recover=0.35",
-     "RIGHT windup=0.55 damage=14.4 recover=0.35",
-     "LEFT windup=0.55 damage=14.4 recover=0.35"
+     "LEFT windup=0.85 damage=13.44 recover=0.35",
+     "RIGHT windup=0.55 damage=13.44 recover=0.35",
+     "LEFT windup=0.55 damage=13.44 recover=0.35"
     ]
    ],
    "display_name": "Ashbound Duelist",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=14.4 recover=0.35",
-     "LEFT windup=0.5 damage=14.4 recover=0.35",
-     "RIGHT windup=0.5 damage=14.4 recover=0.35",
-     "THRUST windup=0.7 damage=17.28 recover=0.35"
+     "RIGHT windup=0.8 damage=13.44 recover=0.35",
+     "LEFT windup=0.5 damage=13.44 recover=0.35",
+     "RIGHT windup=0.5 damage=13.44 recover=0.35",
+     "THRUST windup=0.7 damage=16.128 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=18.72 recover=0.35 feint",
-     "LEFT windup=0.55 damage=14.4 recover=0.35"
+     "OVER windup=1.0 damage=17.472 recover=0.35 feint",
+     "LEFT windup=0.55 damage=13.44 recover=0.35"
     ]
    ],
    "idle_gap": 0.8,
@@ -1838,8 +1838,8 @@
    "max_hp": 351.0,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 11.52,
-   "speed": 1.27,
+   "side_damage": 10.752,
+   "speed": 1.25,
    "stagger_time": 1.2,
    "title": "She has never been touched",
    "weak": "storm",
@@ -1851,40 +1851,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=16.8 recover=0.35",
-     "RIGHT windup=0.6 damage=16.8 recover=0.35"
+     "LEFT windup=0.9 damage=14.88 recover=0.35",
+     "RIGHT windup=0.6 damage=14.88 recover=0.35"
     ],
     [
-     "RIGHT windup=0.9 damage=16.8 recover=0.35",
-     "LEFT windup=0.6 damage=16.8 recover=0.35"
+     "RIGHT windup=0.9 damage=14.88 recover=0.35",
+     "LEFT windup=0.6 damage=14.88 recover=0.35"
     ],
     [
-     "LEFT windup=1.0 damage=16.8 recover=0.35 feint"
+     "LEFT windup=1.0 damage=14.88 recover=0.35 feint"
     ],
     [
-     "RIGHT windup=1.0 damage=16.8 recover=0.35 feint"
+     "RIGHT windup=1.0 damage=14.88 recover=0.35 feint"
     ],
     [
-     "THRUST windup=0.95 damage=20.16 recover=0.35",
-     "LEFT windup=0.6 damage=16.8 recover=0.35"
+     "THRUST windup=0.95 damage=17.856 recover=0.35",
+     "LEFT windup=0.6 damage=14.88 recover=0.35"
     ],
     [
-     "LEFT windup=0.85 damage=16.8 recover=0.35",
-     "RIGHT windup=0.55 damage=16.8 recover=0.35",
-     "LEFT windup=0.55 damage=16.8 recover=0.35"
+     "LEFT windup=0.85 damage=14.88 recover=0.35",
+     "RIGHT windup=0.55 damage=14.88 recover=0.35",
+     "LEFT windup=0.55 damage=14.88 recover=0.35"
     ]
    ],
    "display_name": "Ashbound Duelist",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=16.8 recover=0.35",
-     "LEFT windup=0.5 damage=16.8 recover=0.35",
-     "RIGHT windup=0.5 damage=16.8 recover=0.35",
-     "THRUST windup=0.7 damage=20.16 recover=0.35"
+     "RIGHT windup=0.8 damage=14.88 recover=0.35",
+     "LEFT windup=0.5 damage=14.88 recover=0.35",
+     "RIGHT windup=0.5 damage=14.88 recover=0.35",
+     "THRUST windup=0.7 damage=17.856 recover=0.35"
     ],
     [
-     "OVER windup=1.0 damage=21.84 recover=0.35 feint",
-     "LEFT windup=0.55 damage=16.8 recover=0.35"
+     "OVER windup=1.0 damage=19.344 recover=0.35 feint",
+     "LEFT windup=0.55 damage=14.88 recover=0.35"
     ]
    ],
    "idle_gap": 0.8,
@@ -1898,8 +1898,8 @@
    "max_hp": 432.0,
    "ranged": false,
    "resist": "frost",
-   "side_damage": 13.44,
-   "speed": 1.32,
+   "side_damage": 11.904,
+   "speed": 1.28,
    "stagger_time": 1.2,
    "title": "She has never been touched",
    "weak": "storm",
@@ -1962,31 +1962,31 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=37.8 recover=0.35 heavy"
+     "OVER windup=1.3 damage=35.28 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=25.2 recover=0.35"
+     "LEFT windup=1.1 damage=23.52 recover=0.35"
     ],
     [
-     "RIGHT windup=1.1 damage=25.2 recover=0.35"
+     "RIGHT windup=1.1 damage=23.52 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=25.2 recover=0.35",
-     "OVER windup=1.0 damage=37.8 recover=0.35 heavy"
+     "LEFT windup=1.1 damage=23.52 recover=0.35",
+     "OVER windup=1.0 damage=35.28 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.2 damage=30.24 recover=0.35"
+     "THRUST windup=1.2 damage=28.224 recover=0.35"
     ]
    ],
    "display_name": "Gravemaul",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=25.2 recover=0.35",
-     "LEFT windup=0.8 damage=25.2 recover=0.35",
-     "OVER windup=1.0 damage=37.8 recover=0.35 heavy"
+     "RIGHT windup=1.0 damage=23.52 recover=0.35",
+     "LEFT windup=0.8 damage=23.52 recover=0.35",
+     "OVER windup=1.0 damage=35.28 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=25.2 recover=0.35 heavy feint"
+     "LEFT windup=1.1 damage=23.52 recover=0.35 heavy feint"
     ]
    ],
    "idle_gap": 1.3,
@@ -2000,8 +2000,8 @@
    "max_hp": 631.8,
    "ranged": false,
    "resist": "storm",
-   "side_damage": 30.24,
-   "speed": 0.93,
+   "side_damage": 28.224,
+   "speed": 0.91,
    "stagger_time": 1.25,
    "title": "The weight of the mountain",
    "weak": "ember",
@@ -2013,31 +2013,31 @@
    "break_time": 2.4,
    "combos": [
     [
-     "OVER windup=1.3 damage=44.1 recover=0.35 heavy"
+     "OVER windup=1.3 damage=39.06 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=29.4 recover=0.35"
+     "LEFT windup=1.1 damage=26.04 recover=0.35"
     ],
     [
-     "RIGHT windup=1.1 damage=29.4 recover=0.35"
+     "RIGHT windup=1.1 damage=26.04 recover=0.35"
     ],
     [
-     "LEFT windup=1.1 damage=29.4 recover=0.35",
-     "OVER windup=1.0 damage=44.1 recover=0.35 heavy"
+     "LEFT windup=1.1 damage=26.04 recover=0.35",
+     "OVER windup=1.0 damage=39.06 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=1.2 damage=35.28 recover=0.35"
+     "THRUST windup=1.2 damage=31.248 recover=0.35"
     ]
    ],
    "display_name": "Gravemaul",
    "enraged_combos": [
     [
-     "RIGHT windup=1.0 damage=29.4 recover=0.35",
-     "LEFT windup=0.8 damage=29.4 recover=0.35",
-     "OVER windup=1.0 damage=44.1 recover=0.35 heavy"
+     "RIGHT windup=1.0 damage=26.04 recover=0.35",
+     "LEFT windup=0.8 damage=26.04 recover=0.35",
+     "OVER windup=1.0 damage=39.06 recover=0.35 heavy"
     ],
     [
-     "LEFT windup=1.1 damage=29.4 recover=0.35 heavy feint"
+     "LEFT windup=1.1 damage=26.04 recover=0.35 heavy feint"
     ]
    ],
    "idle_gap": 1.3,
@@ -2051,8 +2051,8 @@
    "max_hp": 777.6,
    "ranged": false,
    "resist": "storm",
-   "side_damage": 35.28,
-   "speed": 0.98,
+   "side_damage": 31.248,
+   "speed": 0.94,
    "stagger_time": 1.25,
    "title": "The weight of the mountain",
    "weak": "ember",
@@ -2122,38 +2122,38 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=21.6 recover=0.35",
-     "RIGHT windup=0.7 damage=21.6 recover=0.35"
+     "LEFT windup=0.95 damage=20.16 recover=0.35",
+     "RIGHT windup=0.7 damage=20.16 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=30.24 recover=0.35 heavy"
+     "OVER windup=1.1 damage=28.224 recover=0.35 heavy"
     ],
     [
-     "RIGHT windup=1.0 damage=21.6 recover=0.35 feint",
-     "LEFT windup=0.6 damage=21.6 recover=0.35"
+     "RIGHT windup=1.0 damage=20.16 recover=0.35 feint",
+     "LEFT windup=0.6 damage=20.16 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=25.92 recover=0.35",
-     "OVER windup=0.8 damage=28.08 recover=0.35"
+     "THRUST windup=1.0 damage=24.192 recover=0.35",
+     "OVER windup=0.8 damage=26.208 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=21.6 recover=0.35",
-     "LEFT windup=0.7 damage=21.6 recover=0.35",
-     "RIGHT windup=0.6 damage=21.6 recover=0.35"
+     "LEFT windup=0.9 damage=20.16 recover=0.35",
+     "LEFT windup=0.7 damage=20.16 recover=0.35",
+     "RIGHT windup=0.6 damage=20.16 recover=0.35"
     ]
    ],
    "display_name": "Keeper of the Grave Gate",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=21.6 recover=0.35",
-     "LEFT windup=0.6 damage=21.6 recover=0.35",
-     "THRUST windup=0.7 damage=25.92 recover=0.35",
-     "OVER windup=0.8 damage=30.24 recover=0.35 heavy"
+     "RIGHT windup=0.8 damage=20.16 recover=0.35",
+     "LEFT windup=0.6 damage=20.16 recover=0.35",
+     "THRUST windup=0.7 damage=24.192 recover=0.35",
+     "OVER windup=0.8 damage=28.224 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=28.08 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=21.6 recover=0.35",
-     "LEFT windup=0.55 damage=21.6 recover=0.35"
+     "OVER windup=1.0 damage=26.208 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=20.16 recover=0.35",
+     "LEFT windup=0.55 damage=20.16 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -2167,8 +2167,8 @@
    "max_hp": 561.6,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 17.28,
-   "speed": 1.15,
+   "side_damage": 16.128,
+   "speed": 1.13,
    "stagger_time": 1.25,
    "title": "None have passed",
    "weak": "frost",
@@ -2180,38 +2180,38 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.95 damage=25.2 recover=0.35",
-     "RIGHT windup=0.7 damage=25.2 recover=0.35"
+     "LEFT windup=0.95 damage=22.32 recover=0.35",
+     "RIGHT windup=0.7 damage=22.32 recover=0.35"
     ],
     [
-     "OVER windup=1.1 damage=35.28 recover=0.35 heavy"
+     "OVER windup=1.1 damage=31.248 recover=0.35 heavy"
     ],
     [
-     "RIGHT windup=1.0 damage=25.2 recover=0.35 feint",
-     "LEFT windup=0.6 damage=25.2 recover=0.35"
+     "RIGHT windup=1.0 damage=22.32 recover=0.35 feint",
+     "LEFT windup=0.6 damage=22.32 recover=0.35"
     ],
     [
-     "THRUST windup=1.0 damage=30.24 recover=0.35",
-     "OVER windup=0.8 damage=32.76 recover=0.35"
+     "THRUST windup=1.0 damage=26.784 recover=0.35",
+     "OVER windup=0.8 damage=29.016 recover=0.35"
     ],
     [
-     "LEFT windup=0.9 damage=25.2 recover=0.35",
-     "LEFT windup=0.7 damage=25.2 recover=0.35",
-     "RIGHT windup=0.6 damage=25.2 recover=0.35"
+     "LEFT windup=0.9 damage=22.32 recover=0.35",
+     "LEFT windup=0.7 damage=22.32 recover=0.35",
+     "RIGHT windup=0.6 damage=22.32 recover=0.35"
     ]
    ],
    "display_name": "Keeper of the Grave Gate",
    "enraged_combos": [
     [
-     "RIGHT windup=0.8 damage=25.2 recover=0.35",
-     "LEFT windup=0.6 damage=25.2 recover=0.35",
-     "THRUST windup=0.7 damage=30.24 recover=0.35",
-     "OVER windup=0.8 damage=35.28 recover=0.35 heavy"
+     "RIGHT windup=0.8 damage=22.32 recover=0.35",
+     "LEFT windup=0.6 damage=22.32 recover=0.35",
+     "THRUST windup=0.7 damage=26.784 recover=0.35",
+     "OVER windup=0.8 damage=31.248 recover=0.35 heavy"
     ],
     [
-     "OVER windup=1.0 damage=32.76 recover=0.35 feint",
-     "RIGHT windup=0.6 damage=25.2 recover=0.35",
-     "LEFT windup=0.55 damage=25.2 recover=0.35"
+     "OVER windup=1.0 damage=29.016 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=22.32 recover=0.35",
+     "LEFT windup=0.55 damage=22.32 recover=0.35"
     ]
    ],
    "idle_gap": 1.1,
@@ -2225,8 +2225,8 @@
    "max_hp": 691.2,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 20.16,
-   "speed": 1.2,
+   "side_damage": 17.856,
+   "speed": 1.16,
    "stagger_time": 1.25,
    "title": "None have passed",
    "weak": "frost",
@@ -2358,40 +2358,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=24.0 recover=0.35",
-     "RIGHT windup=0.65 damage=24.0 recover=0.35",
-     "OVER windup=0.8 damage=33.6 recover=0.35"
+     "LEFT windup=0.9 damage=22.4 recover=0.35",
+     "RIGHT windup=0.65 damage=22.4 recover=0.35",
+     "OVER windup=0.8 damage=31.36 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=38.4 recover=0.35 heavy"
+     "OVER windup=1.15 damage=35.84 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=28.8 recover=0.35",
-     "LEFT windup=0.6 damage=24.0 recover=0.35"
+     "THRUST windup=0.95 damage=26.88 recover=0.35",
+     "LEFT windup=0.6 damage=22.4 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=24.0 recover=0.35 feint",
-     "LEFT windup=0.55 damage=24.0 recover=0.35",
-     "RIGHT windup=0.55 damage=24.0 recover=0.35"
+     "RIGHT windup=1.0 damage=22.4 recover=0.35 feint",
+     "LEFT windup=0.55 damage=22.4 recover=0.35",
+     "RIGHT windup=0.55 damage=22.4 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=24.0 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=28.8 recover=0.35"
+     "LEFT windup=0.95 damage=22.4 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=26.88 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=24.0 recover=0.35",
-     "RIGHT windup=0.55 damage=24.0 recover=0.35",
-     "LEFT windup=0.55 damage=24.0 recover=0.35",
-     "RIGHT windup=0.55 damage=24.0 recover=0.35",
-     "OVER windup=0.8 damage=38.4 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=22.4 recover=0.35",
+     "RIGHT windup=0.55 damage=22.4 recover=0.35",
+     "LEFT windup=0.55 damage=22.4 recover=0.35",
+     "RIGHT windup=0.55 damage=22.4 recover=0.35",
+     "OVER windup=0.8 damage=35.84 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=28.8 recover=0.35",
-     "THRUST windup=0.7 damage=28.8 recover=0.35",
-     "OVER windup=0.9 damage=33.6 recover=0.35 feint"
+     "THRUST windup=0.8 damage=26.88 recover=0.35",
+     "THRUST windup=0.7 damage=26.88 recover=0.35",
+     "OVER windup=0.9 damage=31.36 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -2405,8 +2405,8 @@
    "max_hp": 807.3,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 19.2,
-   "speed": 1.2,
+   "side_damage": 17.92,
+   "speed": 1.18,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
    "weak": "storm",
@@ -2418,40 +2418,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=28.0 recover=0.35",
-     "RIGHT windup=0.65 damage=28.0 recover=0.35",
-     "OVER windup=0.8 damage=39.2 recover=0.35"
+     "LEFT windup=0.9 damage=24.8 recover=0.35",
+     "RIGHT windup=0.65 damage=24.8 recover=0.35",
+     "OVER windup=0.8 damage=34.72 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=44.8 recover=0.35 heavy"
+     "OVER windup=1.15 damage=39.68 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=33.6 recover=0.35",
-     "LEFT windup=0.6 damage=28.0 recover=0.35"
+     "THRUST windup=0.95 damage=29.76 recover=0.35",
+     "LEFT windup=0.6 damage=24.8 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=28.0 recover=0.35 feint",
-     "LEFT windup=0.55 damage=28.0 recover=0.35",
-     "RIGHT windup=0.55 damage=28.0 recover=0.35"
+     "RIGHT windup=1.0 damage=24.8 recover=0.35 feint",
+     "LEFT windup=0.55 damage=24.8 recover=0.35",
+     "RIGHT windup=0.55 damage=24.8 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=28.0 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=33.6 recover=0.35"
+     "LEFT windup=0.95 damage=24.8 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=29.76 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=28.0 recover=0.35",
-     "RIGHT windup=0.55 damage=28.0 recover=0.35",
-     "LEFT windup=0.55 damage=28.0 recover=0.35",
-     "RIGHT windup=0.55 damage=28.0 recover=0.35",
-     "OVER windup=0.8 damage=44.8 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=24.8 recover=0.35",
+     "RIGHT windup=0.55 damage=24.8 recover=0.35",
+     "LEFT windup=0.55 damage=24.8 recover=0.35",
+     "RIGHT windup=0.55 damage=24.8 recover=0.35",
+     "OVER windup=0.8 damage=39.68 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=33.6 recover=0.35",
-     "THRUST windup=0.7 damage=33.6 recover=0.35",
-     "OVER windup=0.9 damage=39.2 recover=0.35 feint"
+     "THRUST windup=0.8 damage=29.76 recover=0.35",
+     "THRUST windup=0.7 damage=29.76 recover=0.35",
+     "OVER windup=0.9 damage=34.72 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -2465,8 +2465,8 @@
    "max_hp": 993.6,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 22.4,
-   "speed": 1.25,
+   "side_damage": 19.84,
+   "speed": 1.21,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
    "weak": "storm",
@@ -2538,40 +2538,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=24.0 recover=0.35",
-     "RIGHT windup=0.65 damage=24.0 recover=0.35",
-     "OVER windup=0.8 damage=33.6 recover=0.35"
+     "LEFT windup=0.9 damage=22.4 recover=0.35",
+     "RIGHT windup=0.65 damage=22.4 recover=0.35",
+     "OVER windup=0.8 damage=31.36 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=38.4 recover=0.35 heavy"
+     "OVER windup=1.15 damage=35.84 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=28.8 recover=0.35",
-     "LEFT windup=0.6 damage=24.0 recover=0.35"
+     "THRUST windup=0.95 damage=26.88 recover=0.35",
+     "LEFT windup=0.6 damage=22.4 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=24.0 recover=0.35 feint",
-     "LEFT windup=0.55 damage=24.0 recover=0.35",
-     "RIGHT windup=0.55 damage=24.0 recover=0.35"
+     "RIGHT windup=1.0 damage=22.4 recover=0.35 feint",
+     "LEFT windup=0.55 damage=22.4 recover=0.35",
+     "RIGHT windup=0.55 damage=22.4 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=24.0 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=28.8 recover=0.35"
+     "LEFT windup=0.95 damage=22.4 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=26.88 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=24.0 recover=0.35",
-     "RIGHT windup=0.55 damage=24.0 recover=0.35",
-     "LEFT windup=0.55 damage=24.0 recover=0.35",
-     "RIGHT windup=0.55 damage=24.0 recover=0.35",
-     "OVER windup=0.8 damage=38.4 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=22.4 recover=0.35",
+     "RIGHT windup=0.55 damage=22.4 recover=0.35",
+     "LEFT windup=0.55 damage=22.4 recover=0.35",
+     "RIGHT windup=0.55 damage=22.4 recover=0.35",
+     "OVER windup=0.8 damage=35.84 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=28.8 recover=0.35",
-     "THRUST windup=0.7 damage=28.8 recover=0.35",
-     "OVER windup=0.9 damage=33.6 recover=0.35 feint"
+     "THRUST windup=0.8 damage=26.88 recover=0.35",
+     "THRUST windup=0.7 damage=26.88 recover=0.35",
+     "OVER windup=0.9 damage=31.36 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -2585,8 +2585,8 @@
    "max_hp": 807.3,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 19.2,
-   "speed": 1.2,
+   "side_damage": 17.92,
+   "speed": 1.18,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
    "weak": "storm",
@@ -2598,40 +2598,40 @@
    "break_time": 2.4,
    "combos": [
     [
-     "LEFT windup=0.9 damage=28.0 recover=0.35",
-     "RIGHT windup=0.65 damage=28.0 recover=0.35",
-     "OVER windup=0.8 damage=39.2 recover=0.35"
+     "LEFT windup=0.9 damage=24.8 recover=0.35",
+     "RIGHT windup=0.65 damage=24.8 recover=0.35",
+     "OVER windup=0.8 damage=34.72 recover=0.35"
     ],
     [
-     "OVER windup=1.15 damage=44.8 recover=0.35 heavy"
+     "OVER windup=1.15 damage=39.68 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.95 damage=33.6 recover=0.35",
-     "LEFT windup=0.6 damage=28.0 recover=0.35"
+     "THRUST windup=0.95 damage=29.76 recover=0.35",
+     "LEFT windup=0.6 damage=24.8 recover=0.35"
     ],
     [
-     "RIGHT windup=1.0 damage=28.0 recover=0.35 feint",
-     "LEFT windup=0.55 damage=28.0 recover=0.35",
-     "RIGHT windup=0.55 damage=28.0 recover=0.35"
+     "RIGHT windup=1.0 damage=24.8 recover=0.35 feint",
+     "LEFT windup=0.55 damage=24.8 recover=0.35",
+     "RIGHT windup=0.55 damage=24.8 recover=0.35"
     ],
     [
-     "LEFT windup=0.95 damage=28.0 recover=0.35 heavy",
-     "THRUST windup=0.8 damage=33.6 recover=0.35"
+     "LEFT windup=0.95 damage=24.8 recover=0.35 heavy",
+     "THRUST windup=0.8 damage=29.76 recover=0.35"
     ]
    ],
    "display_name": "The Hollow Regent",
    "enraged_combos": [
     [
-     "LEFT windup=0.75 damage=28.0 recover=0.35",
-     "RIGHT windup=0.55 damage=28.0 recover=0.35",
-     "LEFT windup=0.55 damage=28.0 recover=0.35",
-     "RIGHT windup=0.55 damage=28.0 recover=0.35",
-     "OVER windup=0.8 damage=44.8 recover=0.35 heavy"
+     "LEFT windup=0.75 damage=24.8 recover=0.35",
+     "RIGHT windup=0.55 damage=24.8 recover=0.35",
+     "LEFT windup=0.55 damage=24.8 recover=0.35",
+     "RIGHT windup=0.55 damage=24.8 recover=0.35",
+     "OVER windup=0.8 damage=39.68 recover=0.35 heavy"
     ],
     [
-     "THRUST windup=0.8 damage=33.6 recover=0.35",
-     "THRUST windup=0.7 damage=33.6 recover=0.35",
-     "OVER windup=0.9 damage=39.2 recover=0.35 feint"
+     "THRUST windup=0.8 damage=29.76 recover=0.35",
+     "THRUST windup=0.7 damage=29.76 recover=0.35",
+     "OVER windup=0.9 damage=34.72 recover=0.35 feint"
     ]
    ],
    "idle_gap": 0.9,
@@ -2645,8 +2645,8 @@
    "max_hp": 993.6,
    "ranged": false,
    "resist": "ember",
-   "side_damage": 22.4,
-   "speed": 1.25,
+   "side_damage": 19.84,
+   "speed": 1.21,
    "stagger_time": 1.25,
    "title": "King of ash, lord of nothing",
    "weak": "storm",
@@ -4483,6 +4483,18 @@
      ]
     },
     "brute": {
+     "entries": [
+      {
+       "chance": 0.7,
+       "id": "iron_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.25,
+       "id": "ember_ore",
+       "rarity": "uncommon"
+      }
+     ],
      "kind": "mob",
      "pools": ["forge"]
     },
@@ -4627,6 +4639,13 @@
      "pools": ["grave", "mire"]
     },
     "lesser3": {
+     "entries": [
+      {
+       "chance": 0.25,
+       "id": "ember_ore",
+       "rarity": "uncommon"
+      }
+     ],
      "kind": "mob",
      "pools": ["forge"]
     },
@@ -4662,6 +4681,13 @@
      "pools": ["outlaw"]
     },
     "thrall": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "bone",
+       "rarity": "common"
+      }
+     ],
      "kind": "mob",
      "pools": ["grave"]
     },
@@ -5481,14 +5507,10 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "iron_ore",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -5510,12 +5532,28 @@
        "id": "wardens_plate",
        "n": 1,
        "rarity": "rare"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -5529,10 +5567,6 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "iron_ore",
@@ -5545,9 +5579,29 @@
     {
      "drops": [
       {
-       "id": "wardens_plate",
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8093,20 +8147,6 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "iron_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "iron_ore",
@@ -8127,7 +8167,43 @@
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
      "gold": 0
     },
     {
@@ -8141,27 +8217,21 @@
      "gold": 0
     },
     {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
      "drops": [],
      "gold": 0
     },
     {
-     "drops": [
-      {
-       "id": "iron_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "wardens_plate",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
+     "drops": [],
      "gold": 0
     }
    ],
@@ -8846,31 +8916,9 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "grave_dust",
+       "id": "bone",
        "n": 1,
        "rarity": "common"
       }
@@ -8890,9 +8938,9 @@
     {
      "drops": [
       {
-       "id": "gravecutter",
+       "id": "grave_dust",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8903,6 +8951,26 @@
        "id": "gravecutter",
        "n": 1,
        "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -8911,6 +8979,30 @@
      "drops": [
       {
        "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       }
@@ -11487,6 +11579,57 @@
   "slaying": [],
   "smithing": [
    {
+    "inputs": "0/2 Copper ore",
+    "name": "Copper nails",
+    "recipe": {
+     "in": {
+      "copper_ore": 2
+     },
+     "level": 1,
+     "name": "Copper nails",
+     "out": {
+      "mat": "copper_nails",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 40
+    }
+   },
+   {
+    "inputs": "0/2 Iron ore",
+    "name": "Iron rivets",
+    "recipe": {
+     "in": {
+      "iron_ore": 2
+     },
+     "level": 6,
+     "name": "Iron rivets",
+     "out": {
+      "mat": "iron_rivets",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 110
+    }
+   },
+   {
+    "inputs": "0/2 Ember ore",
+    "name": "Ember studs",
+    "recipe": {
+     "in": {
+      "ember_ore": 2
+     },
+     "level": 14,
+     "name": "Ember studs",
+     "out": {
+      "mat": "ember_studs",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 300
+    }
+   },
+   {
     "inputs": "0/3 Copper ore,  0/1 Oak log",
     "name": "Copper axe",
     "recipe": {
@@ -11528,7 +11671,7 @@
       "copper_ore": 4,
       "oak_log": 2
      },
-     "level": 5,
+     "level": 3,
      "name": "Duelist's Buckler",
      "out": {
       "item": "buckler"
@@ -11544,7 +11687,7 @@
      "in": {
       "iron_ore": 4
      },
-     "level": 8,
+     "level": 4,
      "name": "Watcher's Helm",
      "out": {
       "item": "watchers_helm"
@@ -11561,7 +11704,7 @@
       "copper_ore": 3,
       "hide": 3
      },
-     "level": 10,
+     "level": 5,
      "name": "Duelist's Hood",
      "out": {
       "item": "duelists_hood"
@@ -11578,7 +11721,7 @@
       "iron_ore": 6,
       "oak_log": 2
      },
-     "level": 12,
+     "level": 6,
      "name": "Twin Fangs",
      "out": {
       "item": "twin_fangs"
@@ -11595,7 +11738,7 @@
       "copper_ore": 2,
       "hide": 6
      },
-     "level": 14,
+     "level": 7,
      "name": "Duelist's Leathers",
      "out": {
       "item": "duelists_leathers"
@@ -11612,7 +11755,7 @@
       "iron_ore": 8,
       "pine_log": 3
      },
-     "level": 15,
+     "level": 8,
      "name": "Warden's Brand",
      "out": {
       "item": "wardens_brand"
@@ -11629,7 +11772,7 @@
       "iron_ore": 7,
       "oak_log": 3
      },
-     "level": 18,
+     "level": 9,
      "name": "Warden's Tower Shield",
      "out": {
       "item": "tower_shield"
@@ -11646,7 +11789,7 @@
       "iron_ore": 4,
       "pine_log": 2
      },
-     "level": 20,
+     "level": 10,
      "name": "Iron axe",
      "out": {
       "tool": ["axe", 2]
@@ -11663,7 +11806,7 @@
       "iron_ore": 4,
       "pine_log": 2
      },
-     "level": 20,
+     "level": 10,
      "name": "Iron pick",
      "out": {
       "tool": ["pick", 2]
@@ -11679,7 +11822,7 @@
      "in": {
       "iron_ore": 10
      },
-     "level": 22,
+     "level": 11,
      "name": "Warden's Plate",
      "out": {
       "item": "wardens_plate"
@@ -11697,7 +11840,7 @@
       "iron_ore": 10,
       "pine_log": 4
      },
-     "level": 25,
+     "level": 13,
      "name": "Pyre Greatsword",
      "out": {
       "item": "pyre_greatsword"
@@ -11714,7 +11857,7 @@
       "bogroot": 3,
       "iron_ore": 4
      },
-     "level": 28,
+     "level": 14,
      "name": "Oath Ring",
      "out": {
       "item": "oath_ring"
@@ -11731,7 +11874,7 @@
       "bogroot": 5,
       "iron_ore": 8
      },
-     "level": 30,
+     "level": 15,
      "name": "Frostbite Pair",
      "out": {
       "item": "frostbite_pair"
@@ -11747,7 +11890,7 @@
      "in": {
       "ember_ore": 3
      },
-     "level": 35,
+     "level": 18,
      "name": "Ember Ring",
      "out": {
       "item": "ember_ring"
@@ -11764,7 +11907,7 @@
       "ash_log": 2,
       "ember_ore": 4
      },
-     "level": 45,
+     "level": 23,
      "name": "Ember axe",
      "out": {
       "tool": ["axe", 3]
@@ -11781,7 +11924,7 @@
       "ash_log": 2,
       "ember_ore": 4
      },
-     "level": 45,
+     "level": 23,
      "name": "Ember pick",
      "out": {
       "tool": ["pick", 3]
@@ -11799,7 +11942,7 @@
       "cinder": 4,
       "ember_ore": 8
      },
-     "level": 48,
+     "level": 24,
      "name": "Stormcleaver",
      "out": {
       "item": "stormcleaver"
@@ -11817,6 +11960,9 @@
   "flask_price": 60,
   "materials_sell": [
    ["copper_ore", 4],
+   ["copper_nails", 10],
+   ["iron_rivets", 24],
+   ["ember_studs", 64],
    ["iron_ore", 10],
    ["ember_ore", 28],
    ["oak_log", 3],
@@ -12246,7 +12392,7 @@
     "lock_push": 0.09,
     "lock_start": 0.5,
     "lock_time": 3.0,
-    "loop_step": 0.25,
+    "loop_step": 0.1,
     "max_of_windup": 0.6,
     "panel_freeze": 0.26,
     "panel_ink": "Color(0.02, 0.015, 0.015, 1.0)",
@@ -12263,7 +12409,7 @@
     "ting_pitch": 1.3,
     "ting_sound": "tell",
     "touch_bonus": 0.04,
-    "wild_levels": [2, 46]
+    "wild_levels": [2, 22]
    },
    "TRAITS": {
     "chain": 2.0,
@@ -12308,7 +12454,7 @@
    }
   },
   "craft": {
-   "COMBAT": ["blade", "guard", "archery", "sorcery", "vitality"],
+   "COMBAT": ["blade", "guard", "vitality"],
    "MATS": {
     "arrow": {
      "name": "Arrow",
@@ -12354,6 +12500,10 @@
      "name": "Raw cinderfish",
      "price": 26
     },
+    "copper_nails": {
+     "name": "Copper nails",
+     "price": 10
+    },
     "copper_ore": {
      "name": "Copper ore",
      "price": 4
@@ -12378,6 +12528,10 @@
      "name": "Ember ore",
      "price": 28
     },
+    "ember_studs": {
+     "name": "Ember studs",
+     "price": 64
+    },
     "grave_dust": {
      "name": "Grave dust",
      "price": 5
@@ -12389,6 +12543,10 @@
     "iron_ore": {
      "name": "Iron ore",
      "price": 10
+    },
+    "iron_rivets": {
+     "name": "Iron rivets",
+     "price": 24
     },
     "lung_pipe": {
      "name": "Lung-pipe",
@@ -12527,6 +12685,45 @@
    "RECIPES": [
     {
      "in": {
+      "copper_ore": 2
+     },
+     "level": 1,
+     "name": "Copper nails",
+     "out": {
+      "mat": "copper_nails",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 40
+    },
+    {
+     "in": {
+      "iron_ore": 2
+     },
+     "level": 6,
+     "name": "Iron rivets",
+     "out": {
+      "mat": "iron_rivets",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 110
+    },
+    {
+     "in": {
+      "ember_ore": 2
+     },
+     "level": 14,
+     "name": "Ember studs",
+     "out": {
+      "mat": "ember_studs",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 300
+    },
+    {
+     "in": {
       "copper_ore": 3,
       "oak_log": 1
      },
@@ -12556,7 +12753,7 @@
       "copper_ore": 4,
       "oak_log": 2
      },
-     "level": 5,
+     "level": 3,
      "name": "Duelist's Buckler",
      "out": {
       "item": "buckler"
@@ -12568,7 +12765,7 @@
      "in": {
       "iron_ore": 4
      },
-     "level": 8,
+     "level": 4,
      "name": "Watcher's Helm",
      "out": {
       "item": "watchers_helm"
@@ -12581,7 +12778,7 @@
       "copper_ore": 3,
       "hide": 3
      },
-     "level": 10,
+     "level": 5,
      "name": "Duelist's Hood",
      "out": {
       "item": "duelists_hood"
@@ -12594,7 +12791,7 @@
       "iron_ore": 6,
       "oak_log": 2
      },
-     "level": 12,
+     "level": 6,
      "name": "Twin Fangs",
      "out": {
       "item": "twin_fangs"
@@ -12607,7 +12804,7 @@
       "copper_ore": 2,
       "hide": 6
      },
-     "level": 14,
+     "level": 7,
      "name": "Duelist's Leathers",
      "out": {
       "item": "duelists_leathers"
@@ -12620,7 +12817,7 @@
       "iron_ore": 8,
       "pine_log": 3
      },
-     "level": 15,
+     "level": 8,
      "name": "Warden's Brand",
      "out": {
       "item": "wardens_brand"
@@ -12633,7 +12830,7 @@
       "iron_ore": 7,
       "oak_log": 3
      },
-     "level": 18,
+     "level": 9,
      "name": "Warden's Tower Shield",
      "out": {
       "item": "tower_shield"
@@ -12646,7 +12843,7 @@
       "iron_ore": 4,
       "pine_log": 2
      },
-     "level": 20,
+     "level": 10,
      "name": "Iron axe",
      "out": {
       "tool": ["axe", 2]
@@ -12659,7 +12856,7 @@
       "iron_ore": 4,
       "pine_log": 2
      },
-     "level": 20,
+     "level": 10,
      "name": "Iron pick",
      "out": {
       "tool": ["pick", 2]
@@ -12671,7 +12868,7 @@
      "in": {
       "iron_ore": 10
      },
-     "level": 22,
+     "level": 11,
      "name": "Warden's Plate",
      "out": {
       "item": "wardens_plate"
@@ -12685,7 +12882,7 @@
       "iron_ore": 10,
       "pine_log": 4
      },
-     "level": 25,
+     "level": 13,
      "name": "Pyre Greatsword",
      "out": {
       "item": "pyre_greatsword"
@@ -12698,7 +12895,7 @@
       "bogroot": 3,
       "iron_ore": 4
      },
-     "level": 28,
+     "level": 14,
      "name": "Oath Ring",
      "out": {
       "item": "oath_ring"
@@ -12711,7 +12908,7 @@
       "bogroot": 5,
       "iron_ore": 8
      },
-     "level": 30,
+     "level": 15,
      "name": "Frostbite Pair",
      "out": {
       "item": "frostbite_pair"
@@ -12723,7 +12920,7 @@
      "in": {
       "ember_ore": 3
      },
-     "level": 35,
+     "level": 18,
      "name": "Ember Ring",
      "out": {
       "item": "ember_ring"
@@ -12736,7 +12933,7 @@
       "ash_log": 2,
       "ember_ore": 4
      },
-     "level": 45,
+     "level": 23,
      "name": "Ember axe",
      "out": {
       "tool": ["axe", 3]
@@ -12749,7 +12946,7 @@
       "ash_log": 2,
       "ember_ore": 4
      },
-     "level": 45,
+     "level": 23,
      "name": "Ember pick",
      "out": {
       "tool": ["pick", 3]
@@ -12763,7 +12960,7 @@
       "cinder": 4,
       "ember_ore": 8
      },
-     "level": 48,
+     "level": 24,
      "name": "Stormcleaver",
      "out": {
       "item": "stormcleaver"
@@ -13379,7 +13576,7 @@
      "dmg": 0.85,
      "drop": "hide",
      "hp": 0.5,
-     "level": 8,
+     "level": 4,
      "name": "Gibbet Wood Bandit",
      "scale": 1.15,
      "style": "duelist"
@@ -13391,7 +13588,7 @@
      "dmg": 1.0,
      "drop": "hide",
      "hp": 0.6,
-     "level": 24,
+     "level": 12,
      "name": "Stone Brute",
      "scale": 1.5,
      "style": "brute"
@@ -13403,7 +13600,7 @@
      "dmg": 1.05,
      "drop": "bone",
      "hp": 0.42,
-     "level": 20,
+     "level": 10,
      "name": "Mire Hexer",
      "ranged": "caster",
      "scale": 1.15,
@@ -13416,7 +13613,7 @@
      "dmg": 1.45,
      "drop": "cinder",
      "hp": 1.0,
-     "level": 38,
+     "level": 16,
      "name": "Ruin Keeper",
      "scale": 1.4,
      "style": "knight"
@@ -13428,7 +13625,7 @@
      "dmg": 0.85,
      "drop": "hide",
      "hp": 0.4,
-     "level": 12,
+     "level": 6,
      "name": "Gibbet Wood Poacher",
      "ranged": "archer",
      "scale": 1.1,
@@ -13441,7 +13638,7 @@
      "dmg": 1.6,
      "drop": "cinder",
      "hp": 0.75,
-     "level": 46,
+     "level": 22,
      "name": "Pyre Guard",
      "scale": 1.3,
      "style": "boss"
@@ -13453,7 +13650,7 @@
      "dmg": 1.5,
      "drop": "cinder",
      "hp": 0.8,
-     "level": 40,
+     "level": 18,
      "name": "Ruin Seer",
      "ranged": "caster",
      "scale": 1.3,
@@ -13478,7 +13675,7 @@
      "dmg": 1.0,
      "drop": "bone",
      "hp": 0.5,
-     "level": 16,
+     "level": 8,
      "name": "Bog Wight",
      "scale": 1.2,
      "style": "sentinel"

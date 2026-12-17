@@ -167,6 +167,7 @@ func _pick_combo() -> void:
 		return
 	if d.tutorial:
 		d.tutorial = false
+		d.gesture_from = d.stats.time
 		d.tutorial_hint = ""
 		Run.data.tutorial_done = true
 		Run.save()

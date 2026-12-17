@@ -674,7 +674,7 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			if Land.BIOMES[b].foe == "":
 				return
 
-			if int(Land.FOES[Land.BIOMES[b].foe].level) >= 8 and rng.randf() < 0.3 and Run.respawn_due(eid + "b"):
+			if int(Land.FOES[Land.BIOMES[b].foe].level) >= 4 and rng.randf() < 0.3 and Run.respawn_due(eid + "b"):
 				var w2 := Land.foe_for(b, rng.randf())
 				var f2: Dictionary = Land.FOES[w2]
 				var p2 := pos + Vector3(4.0, 0, 1.5)

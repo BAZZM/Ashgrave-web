@@ -32,7 +32,8 @@ func _start_duel(e: Dictionary) -> void:
 	last_fight_t = ow._t
 	var group: Array = [e]
 	# A FUCKING CHILLINGGGGG region's foes keep out of a fight the player picks.
-	var pool: Array = ow.ents if Land.calm_level(e.get("biome", "")) < 3 else []
+	# The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
+	var pool: Array = ow.ents if Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
 	for o in pool:
 		if o.type == "foe" and o != e and o.node != null and group.size() < 3 and (o.pos as Vector3).distance_to(e.pos) < 11.0:
 			group.append(o)

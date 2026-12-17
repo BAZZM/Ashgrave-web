@@ -132,7 +132,7 @@ func draw(s: Vector2) -> void:
 			col = KIND_COLORS.get(e.kind, Color(0.95, 0.9, 0.8))
 			if e.kind == "wild":
 				var gap: int = int(Land.FOES[e.wild].level) - Run.combat_level()
-				col = Color(1.0, 0.35, 0.3) if gap > 8 else (Color(1.0, 0.85, 0.4) if gap > -4 else Color(0.5, 1.0, 0.55))
+				col = Color(1.0, 0.35, 0.3) if gap > 4 else (Color(1.0, 0.85, 0.4) if gap > -3 else Color(0.5, 1.0, 0.55))
 		col.a = clampf((reach - d) / 4.0, 0.0, 1.0)
 		h._text(e.label, world.cam.unproject_position(wp), 20, col)
 		if e.type in ["npc", "smith"] and _marked(e.id):
