@@ -151,7 +151,7 @@ const PLACES := [
 	{"id": "gate", "type": "spot", "pos": Vector2(0, -192), "label": "The Tower Road", "r": 4.0},
 	# Big Gaz, spared, by the hearth he was thrown out from. `when` (Quests.cond, all of them) is asked as his chunk
 	# is built: until it holds he is not there at all.
-	{"id": "gaz_npc", "type": "npc", "pos": Vector2(7, 17), "label": "Big Gaz", "r": 2.5, "when": ["flag:gaz=spare", "quest:a3_rite"]},
+	{"id": "gaz_npc", "type": "npc", "pos": Vector2(7, 17), "label": "Big Gaz", "r": 2.5},
 ]
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,

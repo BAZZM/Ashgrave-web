@@ -83,6 +83,9 @@ static func ending(key: String) -> Dictionary:
 ## A foe's line for a moment of its duel: intro (again, once met), enrage, death, and spare for a foe that can
 ## be spared (duel.gd _spare_foe). Keyed by display name.
 static func bark(enemy_name: String, moment: String, met_before := false) -> String:
+	# Jamsheed on the tower road (a3_ledger) has his own lines, kept under the foe key.
+	if enemy_name == "Jamsheed" and str(Run.encounter.get("wild", "")) == "jamsheed_last":
+		enemy_name = "jamsheed_last"
 	var b: Dictionary = BARKS.get(enemy_name, Act1.barks.get(enemy_name, Act2.barks.get(enemy_name, Quests.opt(Quests.ACT3, "barks").get(enemy_name, {}))))
 	if b.is_empty():
 		# The roaming bosses keep their lines with them (foes.json `roaming`, jamsheed.gd).

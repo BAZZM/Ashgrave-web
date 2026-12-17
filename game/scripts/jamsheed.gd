@@ -54,6 +54,9 @@ static func roll(world: Overworld, b: String) -> RefCounted:
 	var always := asked("always")  # test: every roll in his regions comes up, at any level
 	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at:
 		return null
+	# After his last duel on the tower road (a3_ledger) he hunts no more heirs.
+	if not always and str(Run.data.flags.get("jam", "")) != "":
+		return null
 	if not always and (Run.combat_level() < int(sp.min_combat) or randf() >= float(sp.chance)):
 		return null
 	# Never in a test run (bots, shots, pins) unless asked for with --jamsheed=.

@@ -397,7 +397,7 @@
    "steps": [
     {
      "do": "reach",
-     "place": "tower",
+     "place": "gate",
      "text": "Someone waits on the tower road. Go to the gate of the Ashgrave.",
      "track": "Go to the Ashgrave gate",
      "say": [
@@ -1517,6 +1517,45 @@
     ]
    ],
    "else": ""
+  }
+ },
+ "endings": {
+  "finish": {
+   "say": "",
+   "after": [
+    "You finished it. The armour fell in pieces. Before you reach the stair, the pieces have begun to find each other."
+   ]
+  },
+  "spare": {
+   "say": "...Then it ends with me. Go down, child. Leave the door open.",
+   "after": [
+    "You lowered the sword. The pyre guttered and went dark. For the first time, no one of your blood was owed to it.",
+    "Under the helm, for the length of one breath, a boy's face. Then only the helm."
+   ]
+  },
+  "throne": {
+   "say": "Long may you burn.",
+   "after": [
+    "You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.",
+    "The last heir sits crowned in the pyre. Below, by the hearth, a hand breaks the earth of the barrow."
+   ]
+  },
+  "flood_maren": {
+   "say": "...Brother? I said send no one. ...You came yourself.",
+   "after": [
+    "Far below, a wheel turns that has not turned in two hundred years. The water comes up the stair without hurry.",
+    "It takes the Cisterns, the Foundry, the roost. The pyre goes out with the sound of a held breath let go.",
+    "Maren does not come up with the water. The Regent sits down in it like a boy on a river bank, and then is not there.",
+    "The hill is dark. In Ballusbag the hearth has gone grey in its cage. Your breath shows in the air."
+   ]
+  },
+  "flood_self": {
+   "say": "...You would stay? None of them stayed.",
+   "after": [
+    "You leave him on his throne and go down to the second stair. The wheel is cold. It turns for your hand as if it had waited.",
+    "The water comes up without hurry. You keep your hand on the wheel. It is the last warm thing in the tower. Then it is not.",
+    "The pyre is out. The hearth is out. In Ballusbag the barrow stirs all the same. Nobody told it."
+   ]
   }
  }
 }
