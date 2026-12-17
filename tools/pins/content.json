@@ -4451,6 +4451,15 @@
    },
    "rarities": ["common", "uncommon", "rare", "legendary"],
    "tables": {
+    "abbess": {
+     "gold": 140,
+     "kind": "boss",
+     "pools": ["mire", "grave"],
+     "signature": [
+      ["bell_bronze", "uncommon"],
+      ["choir_needles", "rare"]
+     ]
+    },
     "ash_wolf": {
      "kind": "mob",
      "pools": ["beast"]
@@ -4458,10 +4467,6 @@
     "ashborn_bruiser": {
      "kind": "mob",
      "pools": ["ash", "forge"]
-    },
-    "ashborn_raider": {
-     "kind": "mob",
-     "pools": ["ash"]
     },
     "bandit": {
      "kind": "mob",
@@ -4475,13 +4480,6 @@
      "kind": "mob",
      "pools": ["grave", "mire"]
     },
-    "big_gaz": {
-     "kind": "boss",
-     "pools": ["ash"],
-     "signature": [
-      ["ember_glass_blade", "rare"]
-     ]
-    },
     "brute": {
      "kind": "mob",
      "pools": ["forge"]
@@ -4493,14 +4491,6 @@
     "choir_penitent": {
      "kind": "mob",
      "pools": ["ruin"]
-    },
-    "drowned_abbess": {
-     "kind": "boss",
-     "pools": ["mire", "grave"],
-     "signature": [
-      ["bell_bronze", "uncommon"],
-      ["choir_needles", "rare"]
-     ]
     },
     "elite1": {
      "kind": "elite",
@@ -4521,6 +4511,14 @@
     "elite5": {
      "kind": "elite",
      "pools": ["sworn"]
+    },
+    "gaz": {
+     "gold": 260,
+     "kind": "boss",
+     "pools": ["ash"],
+     "signature": [
+      ["ember_glass_blade", "rare"]
+     ]
     },
     "glass_golem": {
      "kind": "mob",
@@ -4607,9 +4605,50 @@
      "kind": "boss",
      "pools": ["beast", "outlaw"]
     },
+    "jamsheed_last": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "one_of": [
+        "wardens_brand",
+        "twin_fangs",
+        "frostbite_pair",
+        "pyre_greatsword",
+        "stormcleaver",
+        "gravecutter",
+        "oathkeeper",
+        "rook_talons",
+        "choir_needles",
+        "barrow_cleaver",
+        "ashen_headsman"
+       ],
+       "rarity": "rare"
+      },
+      {
+       "chance": 1.0,
+       "id": "cinder_vial",
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500,
+     "kind": "boss",
+     "pools": ["beast", "outlaw"],
+     "signature": [
+      ["ballad_breaker", "legendary"]
+     ]
+    },
     "keeper": {
      "kind": "mob",
      "pools": ["ruin"]
+    },
+    "king": {
+     "gold": 420,
+     "kind": "boss",
+     "pools": ["ruin", "grave"],
+     "signature": [
+      ["crown_shard", "rare"],
+      ["ashen_headsman", "rare"]
+     ]
     },
     "ledger_dunn": {
      "kind": "boss",
@@ -4643,6 +4682,7 @@
      "pools": ["outlaw", "beast"]
     },
     "precentor": {
+     "gold": 220,
      "kind": "boss",
      "pools": ["ruin"],
      "signature": [
@@ -4650,6 +4690,11 @@
      ]
     },
     "pyre": {
+     "kind": "mob",
+     "pools": ["ash"]
+    },
+    "raider": {
+     "gold": 60,
      "kind": "mob",
      "pools": ["ash"]
     },
@@ -4664,14 +4709,6 @@
     "thrall": {
      "kind": "mob",
      "pools": ["grave"]
-    },
-    "unburied_king": {
-     "kind": "boss",
-     "pools": ["ruin", "grave"],
-     "signature": [
-      ["crown_shard", "rare"],
-      ["ashen_headsman", "rare"]
-     ]
     },
     "usurper": {
      "kind": "boss",
@@ -4746,6 +4783,188 @@
    }
   },
   "rolls": {
+   "abbess": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "gravecutter",
+       "n": 2,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "bell_bronze",
+       "n": 2,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 140
+    },
+    {
+     "drops": [
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 140
+    }
+   ],
    "ash_wolf": [
     {
      "drops": [
@@ -4934,90 +5153,6 @@
      "drops": [
       {
        "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    }
-   ],
-   "ashborn_raider": [
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_glass_blade",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -5347,128 +5482,6 @@
      "gold": 0
     }
    ],
-   "big_gaz": [
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ember_glass_blade",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ember_glass_blade",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ember_glass_blade",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "lung_pipe",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_glass",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    }
-   ],
    "brute": [
     {
      "drops": [
@@ -5714,188 +5727,6 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    }
-   ],
-   "drowned_abbess": [
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "bell_bronze",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "gravecutter",
-       "n": 2,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 2,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bell_bronze",
-       "n": 2,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "drowned_rosary",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "choir_needles",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "drowned_rosary",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bogroot",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bell_bronze",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "drowned_rosary",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bell_bronze",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "bell_bronze",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       }
@@ -6497,6 +6328,128 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "gaz": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 260
     }
    ],
    "glass_golem": [
@@ -7685,6 +7638,228 @@
      "gold": 500
     }
    ],
+   "jamsheed_last": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ballad_breaker",
+       "n": 1,
+       "rarity": "legendary"
+      },
+      {
+       "id": "oathkeeper",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ballad_breaker",
+       "n": 1,
+       "rarity": "legendary"
+      },
+      {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "arrow",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "pyre_greatsword",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "pyre_greatsword",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ballad_breaker",
+       "n": 1,
+       "rarity": "legendary"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 500
+    }
+   ],
    "keeper": [
     {
      "drops": [
@@ -7767,6 +7942,198 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "king": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
     }
    ],
    "ledger_dunn": [
@@ -8469,7 +8836,7 @@
        "rarity": "uncommon"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8479,7 +8846,7 @@
        "rarity": "common"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8489,7 +8856,7 @@
        "rarity": "common"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8509,7 +8876,7 @@
        "rarity": "uncommon"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8519,7 +8886,7 @@
        "rarity": "common"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8529,7 +8896,7 @@
        "rarity": "common"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8544,7 +8911,7 @@
        "rarity": "uncommon"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8554,7 +8921,7 @@
        "rarity": "common"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8569,7 +8936,7 @@
        "rarity": "common"
       }
      ],
-     "gold": 0
+     "gold": 220
     },
     {
      "drops": [
@@ -8579,7 +8946,7 @@
        "rarity": "uncommon"
       }
      ],
-     "gold": 0
+     "gold": 220
     }
    ],
    "pyre": [
@@ -8664,6 +9031,90 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "raider": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 60
+    },
+    {
+     "drops": [],
+     "gold": 60
+    },
+    {
+     "drops": [],
+     "gold": 60
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 60
+    },
+    {
+     "drops": [],
+     "gold": 60
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 60
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 60
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 60
+    },
+    {
+     "drops": [
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 60
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 60
     }
    ],
    "seer": [
@@ -8909,198 +9360,6 @@
     },
     {
      "drops": [
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    }
-   ],
-   "unburied_king": [
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "crown_shard",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "crown_shard",
-       "n": 1,
-       "rarity": "rare"
-      },
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 2,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_needles",
-       "n": 1,
-       "rarity": "rare"
-      },
       {
        "id": "bone",
        "n": 1,
@@ -9439,6 +9698,15 @@
   "a2_mark",
   "a2_rune",
   "a2_letter",
+  "a2_bell",
+  "a3_taken",
+  "a3_raid",
+  "a3_glass",
+  "a3_rite",
+  "a3_ledger",
+  "a3_sluice",
+  "a3_court",
+  "a3_after",
   "side_bread",
   "side_mine",
   "side_thralls",
@@ -9819,6 +10087,81 @@
     }
    ]
   },
+  "a2_bell": {
+   "accept": "I will go to the Bell.",
+   "act": 2,
+   "decline": "Not yet.",
+   "finish": [
+    "Now I have the key and no excuse. A key is the small part. When I ask you for the rest, I will ask it plainly, and not before I must.",
+    {
+     "else": "Do not ask me yet what the rest is. Go and climb. I will be here, holding a key, which is new.",
+     "if": [
+      [
+       "flag:side_hexer=tell",
+       "You know what the rest is. Do not offer it. I will not have it offered. It must be asked for."
+      ]
+     ]
+    }
+   ],
+   "giver": "alchemist",
+   "journal": "The Drowned Abbess, Wren's old teacher, is at rest. Wren holds the sluice key. She has not said what else it needs.",
+   "name": "The Drowned Bell",
+   "offer": [
+    {
+     "else": "I said I was not ready for the key. I have said it every year since the Bell went under. It is a comfortable thing to say.",
+     "if": [
+      [
+       "flag:side_hexer=tell",
+       "You know what the water costs, and you still come to my table. I said I was not ready. I find I am tired of saying it."
+      ],
+      [
+       "flag:side_hexer=silent",
+       "You came back from the fen quiet, and I let you. Now I send you into it again. I said I was not ready. I am tired of saying it."
+      ]
+     ]
+    },
+    "The Drowned Bell was my order's chapel. It is sunk to the roof in Mirefen. My abbess went down with it, the key on its cord. She has not stayed down.",
+    "She taught me the craft. Now she rings the dead up out of the fen. Lay her down, and bring me what she wears."
+   ],
+   "order": 245,
+   "requires": ["quest:a2_flood"],
+   "reward": {
+    "flags": {
+     "sluice_key": "1"
+    },
+    "gold": 140,
+    "xp": {
+     "alchemy": 180
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "bell",
+     "say": ["A chapel roof and a bell tower stand out of black water. The bell is under the surface, and it is ringing."],
+     "text": "Go to the Drowned Bell, the sunk chapel in Mirefen.",
+     "track": "Go to the Drowned Bell"
+    },
+    {
+     "do": "kill",
+     "foes": ["abbess"],
+     "need": 1,
+     "say": ["The bell stops. A brass key on a wet cord is in your hand. Under all that water, it is not even green."],
+     "text": "Lay the Drowned Abbess to rest at the Drowned Bell.",
+     "track": "Defeat the Drowned Abbess"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Brass, and not even green. She oiled it every week of her life and, it seems, after. Give it here. No. Hold it a moment longer. Then give it here.",
+      "She said once that we were trying to drown a god with buckets. She laughed, and went back to the digging. I have thought about that laugh."
+     ],
+     "text": "Take the sluice key to Sister Wren in Ballusbag.",
+     "to": "alchemist",
+     "track": "Take Wren the sluice key"
+    }
+   ]
+  },
   "a2_ending": {
    "act": 2,
    "auto": true,
@@ -9886,7 +10229,7 @@
    "act": 2,
    "decline": "Not yet.",
    "finish": [
-    "The thirtieth wrote of a Sworn who sells on the stair. If any man holds that key, it is he. Leave him be for now. I am not ready.",
+    "The key went down with my abbess when the Drowned Bell sank. She taught me the craft, and she rings there still. Leave her be for now. I am not ready.",
     "They crowned him so the fire would have a keeper. A keeper who cannot lift a sword cannot put it out."
    ],
    "giver": "alchemist",
@@ -10148,6 +10491,945 @@
      "text": "Return to Keeper Oswin and say what you read.",
      "to": "oswin",
      "track": "Return to Keeper Oswin"
+    }
+   ]
+  },
+  "a3_after": {
+   "act": 3,
+   "auto": true,
+   "finish": [
+    {
+     "else": "Kettle's on. It's always on.",
+     "if": [
+      ["flag:ending=flood", "Kettle's on. It's the one fire in this vale I can vouch for."]
+     ]
+    }
+   ],
+   "giver": "hobb",
+   "journal": {
+    "else": "You walked the vale. It is warm, the fire burns, and a bed is dug for you. The count goes on.",
+    "if": [
+     [
+      "flag:ending=spare",
+      "You walked the vale. The hill is dark, the hearth is lit, and nobody is owed. The door is open."
+     ],
+     [
+      "flag:ending=throne",
+      "You walked the vale as the next heir. They knew the last one, who keeps the fire now so that they stay warm."
+     ],
+     [
+      "flag:ending=flood",
+      {
+       "else": "You walked the vale in its first frost. The last heir paid for the flood. Nobody else of the blood is owed.",
+       "if": [
+        [
+         "flag:a3_sluice=maren",
+         "You walked the vale in its first frost. Maren paid for the flood. Hobb dug him a bed, with nobody for it."
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   "name": "Who Pays",
+   "order": 390,
+   "requires": ["quest:a3_court", "!flag:ending="],
+   "reward": {
+    "cinders": 10,
+    "gold": 300,
+    "xp": {
+     "vitality": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": {
+      "else": [
+       "Tha went to the top, then. And it still burns. I saw it from here. Went out for the space of a breath and come back brighter, cheeky sod.",
+       "Elder's counted it already. Don't ask him the number. Go round and let folk see thee. They've never had one back from the top to look at."
+      ],
+      "if": [
+       [
+        "flag:ending=spare",
+        [
+         "Fire's out up top. I watched it go. Whole vale stood in the square in its nightshirt lookin' at a dark hill. Nobody said owt. Nobody knew the words.",
+         "Door's open up there an' all, they say. All them beds, and I might never fill one. Go round, pet. Folk want to see who did it."
+        ]
+       ],
+       [
+        "flag:ending=throne",
+        [
+         "Up tha comes. Easy. Tha's not the one I pulled out last time. That un's up the hill wi' a crown on, burnin' nicely. Tha's the next.",
+         "Folk here knew the last un. Fed 'em. Liked 'em, some. They'll look at thee funny. Go round anyway, and let 'em get it over with."
+        ]
+       ],
+       [
+        "flag:ending=flood",
+        {
+         "else": [
+          "Up tha comes. Mind, it's cold. Hearth's out, hill's out. Tha weren't supposed to come up at all, wi' no fire. Nobody told the barrow.",
+          "The last un stopped down in the water wi' a hand on the wheel. Did it for us, like. Folk are cold and they're grateful, and it's a bad mix.",
+          "Go round. See the elder an' all. He's gone old overnight. Don't say owt about his hands."
+         ],
+         "if": [
+          [
+           "flag:a3_sluice=maren",
+           [
+            "Hearth's out. Don't stare, it'll not come back for starin'. Went grey the same hour the hill did. I've stood here since, so there's somebody stood here.",
+            "Elder walked up to the gate in his good cloak and never walked down. I've dug him a bed, proper depth. Nowt to put in it. I should be used to that.",
+            "Go round. Tam's fetched his beans down off the lake. Thought the square might keep 'em warm. Square's as cold as the lake now."
+           ]
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     "text": "Walk round Ballusbag and see what was kept warm. Begin with Old Hobb at the barrows.",
+     "to": "hobb",
+     "track": "Speak to Old Hobb"
+    },
+    {
+     "do": "talk",
+     "say": {
+      "else": [
+       "You struck him down and the armour stood again. My order could have told you. A fire is not killed by killing the one who tends it.",
+       "Sit a moment. I am glad not to be folding a cloak tonight. That is as near as I come to a welcome."
+      ],
+      "if": [
+       [
+        "flag:ending=spare",
+        [
+         "Dark. I watched it go from the fen side, where there is nobody to cheer. Two hundred years my order carried water at that fire. You put down a sword.",
+         "I am not ungracious. I am out of work. Give me a week to learn what a Sister does in a vale with nothing to drown."
+        ]
+       ],
+       [
+        "flag:ending=throne",
+        [
+         "So you are the next. The last one sat at this table and smelled of the fen. Now they sit in the pyre, and I am to wish you luck against them.",
+         "I liked them. I will not say it twice. There is a cloak on my shelf in their measure, and I do not know whether to fold it or burn it."
+        ]
+       ],
+       [
+        "flag:ending=flood",
+        {
+         "else": [
+          "You are the next, and you woke to a cold square. That is my doing. The one before you held my sluice. I stood at the gate and let them go in.",
+          "I folded their cloak. It was cut to their measure and never worn. Hearthbloom will not open now. I count that too. I count all of it."
+         ],
+         "if": [
+          [
+           "flag:a3_sluice=maren",
+           [
+            "It is out. My sisters dug for that and drowned for that, and in the end it took an old man with a steady hand. I told him the wheel in one evening.",
+            "Now look at my table. Hearthbloom will not open without the warm. I have nine flasks and a vale full of chilblains. I wanted this. I still do. Count it with me."
+           ]
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     "text": "Speak to Sister Wren at her table in Ballusbag.",
+     "to": "alchemist",
+     "track": "Speak to Sister Wren"
+    },
+    {
+     "do": "talk",
+     "say": {
+      "else": [
+       "The sword came down in your own hand this time. I never fitted one that did that. I have looked it over twice for the trick.",
+       "They say the top stands up again. Then the arms will keep coming down to me. I have cut you new straps already. Do not read anything into it."
+      ],
+      "if": [
+       [
+        "flag:ending=spare",
+        [
+         "Nothing at the gate this morning. No arms laid out. I went up twice to look. First morning of my working life the tower sent me no work.",
+         "I stood there like a man waiting on a late cart. Then I came home and made a hinge. Somebody in this vale wants a door that shuts."
+        ]
+       ],
+       [
+        "flag:ending=throne",
+        [
+         "The arms were at the gate this morning. Cleaned. Laid out. I knew every strap, for I cut them. The one who wore them is not dead, and still they came down.",
+         "I have fitted them to you. They hang well. I am the only smith I know of who has armed both sides of one fight."
+        ]
+       ],
+       [
+        "flag:ending=flood",
+        {
+         "else": [
+          "No arms came to the gate. Hobb found them in the barrow with you, wet through. I have dried them. I changed the straps and nothing else.",
+          "Frost on my anvil this morning. The one before you paid to put the hill out. Half the vale wants a stove of me now. I make them. I do not price the rest."
+         ],
+         "if": [
+          [
+           "flag:a3_sluice=maren",
+           [
+            "The forge is lit. She burns oak and never needed the hill. But there was frost on the anvil this morning. I had to ask Tam what it was.",
+            "No arms will come down now. I wanted that for years. Nan wants her stakes shod for frost, and half the vale wants a stove. I have work. It is all for the cold."
+           ]
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     "text": "Speak to Brannoc at the forge.",
+     "to": "smith",
+     "track": "Speak to Brannoc"
+    },
+    {
+     "do": "talk",
+     "say": {
+      "else": [
+       "You're not dead! Me mam owes us a bulb. It's well past Tuesday.",
+       "Is it true he gets back up? That's cheatin'. ...Me wrists went dead bright when you were up there. I've not told nobody. I'm tellin' you."
+      ],
+      "if": [
+       [
+        "flag:ending=spare",
+        [
+         "Me wrists have gone dim. Look. Hardly owt. Not even when I'm proper angry, and I've tried. Me mam cried. She says it were the onions.",
+         "Does that mean I'm not one of you now? ...I sort of wanted to be. Don't tell her that."
+        ]
+       ],
+       [
+        "flag:ending=throne",
+        [
+         "You're not them. You've got their walk on, but you're not them. They got us back off the choir lot. Do you remember that? ...Say you do.",
+         "They're the king now, me mam says. The burny one. And you've to go up and fight 'em. That's well out of order. They were nice."
+        ]
+       ],
+       [
+        "flag:ending=flood",
+        {
+         "else": [
+          "You're the new one. I thought it were goin' to be me. Everyone did, they just never said. Then the fire went out, and you come up anyway.",
+          "Me wrists have gone out. So it can't be me now. The last one did that. Me mam says say ta, and I am sayin' it, but it's FREEZIN'."
+         ],
+         "if": [
+          [
+           "flag:a3_sluice=maren",
+           [
+            "It's freezin'. Me mam's put us in two coats. I can see me own breath, look. Hhhh. ...Me wrists have gone out. Proper out.",
+            "Maren come round before he went up. Stood in the door again. Said I'd not be sent. Said it twice, so me mam'd hear. Then he went, and he's not back."
+           ]
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     "text": "Speak to Kayleigh in Ballusbag.",
+     "to": "kayleigh",
+     "track": "Speak to Kayleigh"
+    },
+    {
+     "do": "talk",
+     "say": {
+      "else": [
+       "So. Still burns, still warm, bread still rises. And there's a bed here wi' thy name comin'. That's the price, same as ever. Thirty paid it. Tha's on tick."
+      ],
+      "if": [
+       [
+        "flag:ending=spare",
+        [
+         "It's warm yet. Elder's coal is still in its cage. But the hill's dark, and the dead are up in the Pale Acres, stood about, not knowin' which way to face.",
+         "Two hundred year we were warm on thy family's backs, pet, and not one of us asked the price. Tha's just told us it. Give us a bit."
+        ]
+       ],
+       [
+        "flag:ending=throne",
+        [
+         "Last un sat down in that fire so we'd stop warm. And we will. We'll eat us bread and hang us washin' and not look up the hill. We've had the practice."
+        ]
+       ],
+       [
+        "flag:ending=flood",
+        {
+         "else": [
+          "Winter's comin'. First in two hundred year. Some of us'll not see spring, I reckon. I've the beds dug. For us, this time. Not thy lot.",
+          "The last un paid so no more bairns would. Then tha come up out the barrow anyway. I don't know what tha's for, pet. Happen tha's just for thysen. First ever."
+         ],
+         "if": [
+          [
+           "flag:a3_sluice=maren",
+           [
+            "Winter's comin'. First in two hundred year. Some of us'll not see spring, I reckon, me among 'em. I've the beds dug. For us, this time. Not thy lot.",
+            "And I'll tell thee summat. I'd sooner dig for me neighbours than for one more bairn off that stair. Don't tell 'em I said. They're not there yet."
+           ]
+          ]
+         ]
+        }
+       ]
+      ]
+     },
+     "text": "Go back to Old Hobb at the barrows.",
+     "to": "hobb",
+     "track": "Return to Old Hobb"
+    }
+   ]
+  },
+  "a3_court": {
+   "act": 3,
+   "auto": true,
+   "finish": [
+    {
+     "else": "You have stood before the Regent already. What you did there was not written down. He will ask it of you again.",
+     "if": [
+      [
+       "flag:ending=spare",
+       "The pyre is dark. The stair is cold under your hand all the way down, and the gate at the foot of it stands open."
+      ],
+      [
+       "flag:ending=throne",
+       "The arms at the gate this morning were the last heir's. The last heir is not dead. They fit you all the same."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "You are the first of the blood to wake with no fire on the hill. The square is dark. The cold is new to everyone.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "Black water stands in the Pyre Court. You go down past the open sluice. A grey cloak is caught on the wheel."
+         ]
+        ]
+       }
+      ],
+      [
+       "flag:ending=finish",
+       "The armour is standing again before you reach the door. There is nothing in it now. Far below, a gate opens."
+      ]
+     ]
+    }
+   ],
+   "giver": "elder",
+   "journal": {
+    "else": "You have stood before the Hollow Regent already. What you did there was not written down.",
+    "if": [
+     [
+      "flag:ending=spare",
+      "You spared the Hollow Regent. Ansel died released, the pyre went dark, and the door was left open."
+     ],
+     [
+      "flag:ending=throne",
+      "The last heir took the Regent's crown and keeps the fire. You are the next of the blood, and the stair is yours."
+     ],
+     [
+      "flag:ending=flood",
+      {
+       "else": "The last heir held the sluice and stayed. The pyre drowned. You are the next, and you woke to the cold.",
+       "if": [
+        [
+         "flag:a3_sluice=maren",
+         "Maren held the sluice and the pyre drowned, with both brothers in the tower. The warmth went with it."
+        ]
+       ]
+      }
+     ],
+     ["flag:ending=finish", "You finished the Hollow Regent. The armour stood again, and the fire still burns."]
+    ]
+   },
+   "name": "A Keeper",
+   "order": 360,
+   "requires": ["quest:a3_rite"],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "blade": 300,
+     "vitality": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "win",
+     "say": [],
+     "text": "Climb the fifth stair and face the Hollow Regent. What is done with him is yours to say.",
+     "tier": 5,
+     "track": "Face the Hollow Regent"
+    }
+   ]
+  },
+  "a3_glass": {
+   "accept": "I will bring it home.",
+   "act": 3,
+   "decline": "Not yet.",
+   "finish": [
+    "I did not order it. I did not stop it. I wrote him down as lost, which is a kind of counting. Kayleigh's mother hid her child from that. Not from the Choir.",
+    {
+     "else": "The coal is home. The child is not. A boy stands by the altar in Kingsrubble and talks for the Choir's master. Begin with him.",
+     "if": [
+      [
+       "flag:gaz=spare",
+       "He has gone on to Kingsrubble ahead of you. He says no more bairns get walked out of here. A boy by the altar talks for the Choir. Begin with him."
+      ]
+     ]
+    }
+   ],
+   "giver": "elder",
+   "journal": {
+    "else": "Gaz was born in Ballusbag and walked out as a lit child. The coal came home in your hand, and nobody with it.",
+    "if": [
+     [
+      "flag:gaz=spare",
+      "Gaz was born in Ballusbag and walked out as a lit child. Spared, he carried the hearth's coal home himself."
+     ]
+    ]
+   },
+   "name": "Cindermouth",
+   "offer": [
+    "One coal is gone from the cage. I carried that fire down the hill in my two hands. Nothing has been taken from it since.",
+    "Hobb gives the thief a name. Gaz. I knew a child of that name once, in this vale. I would like it not to be the same one.",
+    "He has run for the Glass Fields, north in the Ashlands. Bring the coal home. Bring me word of who carried it."
+   ],
+   "order": 320,
+   "requires": ["quest:a3_raid"],
+   "reward": {
+    "gold": 150,
+    "xp": {
+     "slaying": 250
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "glass",
+     "say": [
+      "Gaz sits on a dune of black glass with the coal in his bare palm. It does not burn him. Under the soot, his wrists are lit."
+     ],
+     "text": "Follow Big Gaz north to the Glass Fields in the Ashlands.",
+     "track": "Go to the Glass Fields"
+    },
+    {
+     "do": "kill",
+     "foes": ["gaz"],
+     "need": 1,
+     "say": [
+      {
+       "else": "The coal lies on the black glass where he dropped it. It is warm, and it has not gone out.",
+       "if": [
+        [
+         "flag:gaz=spare",
+         "'Seven, I were. Wrists come up bright and they walked us out past the stones. Ballusbag. Aye. I know the road.'"
+        ],
+        [
+         "flag:gaz=kill",
+         "He holds the coal out to you as he falls. 'Tell 'em the lad from the bottom house fetched it back. ...Nah. Tell 'em nowt.'"
+        ]
+       ]
+      }
+     ],
+     "text": "Take the hearth's coal back from Big Gaz Cindermouth.",
+     "track": "Defeat Big Gaz Cindermouth"
+    },
+    {
+     "do": "talk",
+     "say": [
+      {
+       "else": "The coal has come home in your hand, and nobody with it. So. That is twice this vale has put him out.",
+       "if": [
+        [
+         "flag:gaz=spare",
+         "He was here an hour before you. He put the coal back in the cage with his own hand, and asked Hobb whether the bottom house still stood."
+        ]
+       ]
+      },
+      "The same Gaz. Born here. At seven his wrists showed, and the dead came to his window at night, and the vale walked him out past the stones."
+     ],
+     "text": "Bring word of the coal to Elder Maren by the hearth.",
+     "to": "elder",
+     "track": "Return to Elder Maren"
+    }
+   ]
+  },
+  "a3_ledger": {
+   "act": 3,
+   "auto": true,
+   "finish": [
+    "Aye, the elder paid. Out the same purse that buys the vale its bread. Warm costs, pet. It were never the fire come dear. It were keepin' it fed."
+   ],
+   "giver": "hobb",
+   "journal": {
+    "else": "Jamsheed read that the Hearth paid for every hunt. He fought his last duel on the tower road, and lost it.",
+    "if": [
+     [
+      "flag:jam=spare",
+      "Jamsheed read that the Hearth paid for every hunt. Spared, he has gone to close the Tallymen's book."
+     ]
+    ]
+   },
+   "name": "Paid in Full",
+   "order": 340,
+   "requires": ["quest:a3_rite"],
+   "reward": {
+    "gold": 200,
+    "lore": ["ledger_hand"],
+    "xp": {
+     "slaying": 250
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "gate",
+     "say": [
+      "Jamsheed sits across the tower road with a chained ledger open on his knees. He does not get up. He is reading.",
+      {
+       "else": "'Ledger says the Hearth paid me. Paid me to drag kids back to a fire.'",
+       "if": [
+        [
+         "quest:cast_page",
+         "'Page four hundred and eleven. Thy name, a price, thirty struck out. Foot o' the page: paid, by the Hearth.'"
+        ]
+       ]
+      },
+      "'I've done some shite things, our kid. Not that. So. One last verse. I finish me pages.'"
+     ],
+     "text": "Someone waits on the tower road. Go to the gate of the Ashgrave.",
+     "track": "Go to the Ashgrave gate"
+    },
+    {
+     "do": "kill",
+     "foes": ["jamsheed_last"],
+     "need": 1,
+     "say": [
+      {
+       "else": "The ledger lies open on the road at your page. The price has been struck out.",
+       "if": [
+        [
+         "flag:jam=spare",
+         "'Tha's let me up. Nobody lets me up. ...Reet. Tallymen kept this book. I'll go and close it. Every line.'"
+        ],
+        [
+         "flag:jam=kill",
+         "He goes down laughing, the ledger under him. Your page is on top. He has struck the price out himself."
+        ]
+       ]
+      }
+     ],
+     "text": "Jamsheed has read who paid him. Fight his last duel on the tower road.",
+     "track": "Defeat Jamsheed"
+    },
+    {
+     "do": "talk",
+     "say": [
+      {
+       "else": "So that's the Slayer seen to. Road's quiet. I don't trust it.",
+       "if": [
+        [
+         "flag:jam=spare",
+         "Big lad come through here at a run, book under his arm, shoutin' for Ledger Dunn. Never seen a man so chuffed to be out o' work."
+        ],
+        [
+         "flag:jam=kill",
+         "So that's the Slayer done. I've a bed'll nearly fit him. I'll put his book in wi' him. A man should be buried wi' his sums."
+        ]
+       ]
+      },
+      "He never knew whose garlic it were, tha knows. Thought he were huntin' for sport. Turns out he were on wages, same as the rest of us."
+     ],
+     "text": "Tell Old Hobb in Ballusbag what became of the Slayer.",
+     "to": "hobb",
+     "track": "Speak to Old Hobb"
+    }
+   ]
+  },
+  "a3_raid": {
+   "act": 3,
+   "auto": true,
+   "finish": [
+    "Elder's stood at that cage countin' coals, like countin' ever fetched owt back. Go on. He'll have a job for thee. He always has."
+   ],
+   "giver": "hobb",
+   "journal": "Big Gaz Cindermouth's raiders took a coal from the hearth and ran north. Hobb buried the first bodies of his life.",
+   "name": "Hold the Square",
+   "order": 310,
+   "requires": ["quest:a3_taken"],
+   "reward": {
+    "gold": 120,
+    "xp": {
+     "slaying": 200
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["raider"],
+     "need": 3,
+     "say": [
+      {
+       "else": "The last raider falls across the hearthstone. Out on the Pale Acres a brazier bell is still ringing.",
+       "if": [
+        [
+         "flag:cast_bells=light",
+         "Ketch's braziers burned along the barrows all through it. The dead stood at the edge of their light and came no nearer."
+        ],
+        [
+         "flag:cast_bells=dark",
+         "The braziers are dark. Thralls have come up off the Pale Acres and stand among the fighting, hands out to the hearth."
+        ]
+       ]
+      },
+      "The iron cage over the hearth hangs open. One coal is gone, and a very large man is running north with it."
+     ],
+     "text": "Ashborn raiders are in the square, after the hearth's coal. Put 3 down.",
+     "track": "Defeat 3 Ashborn Raiders"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "That were Big Gaz Cindermouth. Ashborn. Had a coal out the cage wi' his bare hand, never flinched, and legged it for the Glass Fields.",
+      {
+       "else": "",
+       "if": [
+        [
+         "flag:cast_bells=dark",
+         "And the dead come up, pet. Right in the square, hands to the hearth, while we scrapped round 'em. Ketch wanted to know what they're after. Now he knows."
+        ],
+        [
+         "flag:cast_bells=light",
+         "Ketch's braziers held, mind. Not one dead un past the barrows. First time in me life I've been glad of that bloody bell."
+        ]
+       ]
+      },
+      {
+       "else": "Three Ashborn for the barrows. All them beds I dug for thy lot, and the first bodies in 'em are raiders. Bloody typical.",
+       "if": [
+        [
+         "flag:cast_beds=mine",
+         "Three Ashborn for the barrows. I've laid 'em in next to thine. Thy name in chalk one side, three nameless bastards t'other. Rough company, pet."
+        ],
+        [
+         "flag:cast_beds=last",
+         "Three Ashborn for the barrows. I've laid 'em next to the last un. Thirty heirs and never a body, then three turn up at once and none of 'em ours."
+        ]
+       ]
+      }
+     ],
+     "text": "Speak to Old Hobb by the hearth in Ballusbag.",
+     "to": "hobb",
+     "track": "Speak to Old Hobb"
+    }
+   ]
+  },
+  "a3_rite": {
+   "act": 3,
+   "auto": true,
+   "finish": [
+    "He dug until the sky burned, and two hundred years under a chair taught him nothing. I had hoped to be the slowest of us to learn.",
+    "The child is lit, and the vale knows it now. I have dressed no stone for her. Hobb watches me to see whether I will. So do I.",
+    "One of my blood is left up the stair that you have not faced. Go when you are ready. I will not tell you what to do there. I never knew."
+   ],
+   "giver": "tyler",
+   "journal": "The Choir's rite woke the Unburied King, father of Ansel and Maren, still asking for his ore. Kayleigh is home.",
+   "name": "The Last Verse",
+   "order": 330,
+   "requires": ["quest:a3_glass"],
+   "reward": {
+    "gold": 250,
+    "lore": ["kings_dig"],
+    "xp": {
+     "blade": 250,
+     "vitality": 200
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": {
+      "else": [
+       "He says the king's wakin' and you're invited. He says... sod what he says. They've got a little lass in there, and a bowl.",
+       "I'm Tyler. I do his talkin'. I'm not doin' this bit. Throne hall, past the altar, tonight. I never said owt, yeah?"
+      ],
+      "if": [
+       [
+        "flag:cast_hush=back",
+        [
+         "Been listenin', like you said. It's tonight. Throne hall, past the altar. He's got the lass and a bowl, and he's hummin' while he sharpens.",
+         "He says the king only wants a drop to wake up. He says. He's not been right about owt yet. She's called him a wazzock twice. To his face."
+        ]
+       ],
+       [
+        "flag:cast_hush=vale",
+        [
+         "I legged it, like you said. Got as far as the bridge and come back. Don't look at us. I saw 'em carry her in. She bit one.",
+         "It's tonight, I think. Dunno the hour, I were hid in a barrel. Throne hall, past the altar. Go now, yeah? I'm not brave. I'm just here."
+        ]
+       ]
+      ]
+     },
+     "text": "Find Tyler, who speaks for the Choir, by the broken altar in Kingsrubble.",
+     "to": "tyler",
+     "track": "Speak to Tyler"
+    },
+    {
+     "do": "reach",
+     "place": "throne",
+     "say": [
+      "Red thread runs pillar to pillar. Kayleigh sits on the ash-buried throne with one sleeve cut back. The bowl is half full.",
+      {
+       "else": "Cantors close the doorway behind you, humming. The Precentor does not turn round.",
+       "if": [
+        [
+         "flag:gaz=spare",
+         "Gaz stands in the broken doorway with his back to you. The cantors hum at him. None of them gets past."
+        ]
+       ]
+      }
+     ],
+     "text": "Go to the throne hall of Crown's Ruin, past the altar in Kingsrubble.",
+     "track": "Go to Crown's Ruin"
+    },
+    {
+     "do": "kill",
+     "foes": ["precentor"],
+     "need": 1,
+     "say": [
+      "He falls without a sound. The bowl tips. What was in it runs into the ash under the throne, and the ash drinks it.",
+      "The throne lifts. 'WHO WAKES THE KING OF ASH? ...Is this it? Is this my kingdom? A shed and some sheep?'"
+     ],
+     "text": "Stop the rite. Defeat the Precentor of the Quiet Choir.",
+     "track": "Defeat the Precentor"
+    },
+    {
+     "do": "kill",
+     "foes": ["king"],
+     "need": 1,
+     "say": [
+      "He comes apart at the ribs like a grate raked out. The crown hangs where his head was, then drops.",
+      "'Is that him? The king? He's massive. ...Can we go home now? Me mam'll go spare.'"
+     ],
+     "text": "The rite was half done. Put the Unburied King back down.",
+     "track": "Defeat the Unburied King"
+    },
+    {
+     "do": "talk",
+     "say": [
+      {
+       "else": "Kayleigh came in ahead of you at a run, shouting that the old king is massive and that you broke him. Her mother has her now.",
+       "if": [
+        [
+         "flag:gaz=spare",
+         "Kayleigh came in ahead of you on Cindermouth's shoulders, shouting that the old king is massive and that you broke him. Her mother has her now."
+        ]
+       ]
+      },
+      "The old king. My father. He was in his shaft before the oath had words, and the Choir poured a child's blood on his chair to fetch him out.",
+      {
+       "else": "I do not ask what my father said. I knew him. I can supply it.",
+       "if": [
+        [
+         "flag:a2_ending=tell",
+         "You gave me my daughter's words off the stair, so I will ask. What did my father say? ...No. I see it. He asked after his ore."
+        ],
+        [
+         "flag:a2_ending=keep",
+         "You kept my daughter's words from me once, and I let you. I do not ask what my father said. I knew him. I can supply it."
+        ]
+       ]
+      }
+     ],
+     "text": "Go home to Ballusbag and tell Elder Maren who rose at Crown's Ruin.",
+     "to": "elder",
+     "track": "Return to Elder Maren"
+    }
+   ]
+  },
+  "a3_sluice": {
+   "accept": "I will say it at the hearth.",
+   "act": 3,
+   "decline": "Not yet.",
+   "finish": [
+    {
+     "else": "Tell Wren the key stays on its cord. She has waited longer than the water has. She will know how.",
+     "if": [
+      [
+       "flag:a3_sluice=maren",
+       "Tell Wren she has her hand. Tell her it is old, and has cut a great many names, and will not slip. I go to air my good cloak."
+      ],
+      [
+       "flag:a3_sluice=self",
+       "Tell Wren she has her hand. Tell her I said she is to look at whose it is. I will dress no stone until I must."
+      ]
+     ]
+    }
+   ],
+   "giver": "alchemist",
+   "journal": {
+    "else": "The flood needs a hand of the blood, and the hand stays. You gave it none. The sluice stays shut.",
+    "if": [
+     [
+      "flag:a3_sluice=maren",
+      "The flood needs a hand of the blood, and the hand stays. Maren will hold the sluice when you face the Regent."
+     ],
+     [
+      "flag:a3_sluice=self",
+      "The flood needs a hand of the blood, and the hand stays. You told Maren and Wren it would be your own."
+     ]
+    ]
+   },
+   "name": "A Hand on the Sluice",
+   "offer": [
+    {
+     "else": "I have the key. Now hear what my order would not write down. The sluice wants a hand of the blood on it, from inside. The hand stays.",
+     "if": [
+      [
+       "flag:side_hexer=tell",
+       "You know the price. A hand of the blood on the sluice, from inside, and the hand stays. I said I would ask when I was ready. I am asking."
+      ]
+     ]
+    },
+    {
+     "else": "I can turn a key. I cannot turn that. I am not of the blood, and the sluice answers the blood, as the fire does.",
+     "if": [
+      [
+       "loop>=1",
+       "You have been to the top, and the fire stands. Then you know a sword will not do it. I can turn a key. I am not of the blood, and I cannot turn that."
+      ]
+     ]
+    },
+    "My sisters dug in secret. I will not. Say it at the hearth, before the elder, and let it be settled there whose hand."
+   ],
+   "order": 350,
+   "requires": ["quest:a3_rite", "quest:a2_bell"],
+   "reward": {
+    "gold": 100,
+    "lore": ["sluice_price"],
+    "xp": {
+     "vitality": 150
+    }
+   },
+   "steps": [
+    {
+     "choices": [
+      [
+       "Ask Maren to hold the sluice.",
+       "maren",
+       ["!flag:a2_letter=keep", "quest:a2_letter"]
+      ],
+      ["My hand. I will hold it.", "self"],
+      ["No hand. Leave the sluice shut.", "none"]
+     ],
+     "do": "choose",
+     "reply": {
+      "maren": [
+       "Then I go up. Once. He asked me to send no one. He did not say that I could not come.",
+       "Not before you stand in front of him. When the wheel is to be turned, I will be at it. I should like the walk to be a short one."
+      ],
+      "none": [
+       "No hand, then. The water stays where her sisters left it. I will not pretend to be sorry. I keep both my hands, and my brother."
+      ],
+      "self": [
+       "Yours. Then the stair has one more of you after all, and for once I was told beforehand. I do not know that it is better. It is different."
+      ]
+     },
+     "say": [
+      "Wren stood at my hearth and said it plainly. A hand of the blood on her sluice, and the hand stays. She is the first of her order to ask.",
+      {
+       "else": "There are two hands of the blood at this hearth. Mine is the older. In two hundred years nobody has asked for it.",
+       "if": [
+        [
+         "flag:a2_letter=keep",
+         "I will not drown my brother on a Sister's word. I do not know what he wants. You hold the paper that might tell me, and you kept it."
+        ],
+        [
+         "quest:a2_rune",
+         "'One of us tends.' The Keeper reads it that one of us may stop. Then one of us may. It need not be the youngest."
+        ]
+       ]
+      },
+      {
+       "else": "Thirty times I let the stair decide. This once you say whose hand, and I will abide it.",
+       "if": [
+        [
+         "flag:a2_letter=keep",
+         "So it is your hand or no hand. Say which. I will not stop you. I never stopped one of you."
+        ]
+       ]
+      }
+     ],
+     "text": "Say at the hearth what the flood costs, and settle with Elder Maren whose hand is on the sluice.",
+     "to": "elder",
+     "track": "Settle it at the hearth"
+    }
+   ]
+  },
+  "a3_taken": {
+   "act": 3,
+   "auto": true,
+   "finish": [
+    "Listen. That is not one of Ketch's bells. Something is on the north road with fire in its teeth, and it wants what is in this cage. Stand by the hearth."
+   ],
+   "giver": "hobb",
+   "journal": "The Quiet Choir took Kayleigh, a lit child, from Ballusbag in the night. Before you could follow, raiders came.",
+   "name": "The Lit Child",
+   "order": 300,
+   "requires": ["quest:a2_letter"],
+   "reward": {
+    "gold": 80,
+    "xp": {
+     "vitality": 120
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": [
+      "Kayleigh's gone. Little gobby lass, coat too big for her. Bed's cold, door's on the latch, and there's red thread tied round the knocker.",
+      "Quiet Choir, that. Come in the night and never woke a dog. Her mam's sat on the step wi' the thread in her fist and she'll not let go of it.",
+      {
+       "else": "She's lit, pet. Wrists like a lantern since she were four. Her mam kept it shut and so did I. I've just told the elder. He's gone a funny colour.",
+       "if": [
+        [
+         "flag:cast_glowy=tell",
+         "She's lit, that bairn, and the elder knew, 'cause tha told him. Go and ask where his bloody watch were. I'd ask mesen, but I'd swing for him."
+        ],
+        [
+         "flag:cast_glowy=secret",
+         "She's lit, pet. Her mam kept it shut and so did I. Elder never knew. Somebody's to tell him now, and I'd sooner it were thee."
+        ]
+       ]
+      }
+     ],
+     "text": "Old Hobb is shouting by the barrows in Ballusbag. Go and hear him.",
+     "to": "hobb",
+     "track": "Speak to Old Hobb"
+    },
+    {
+     "do": "talk",
+     "say": [
+      {
+       "else": "Hobb has told me. A lit child, forty paces from my hearth. I have counted heirs for two hundred years, and I did not count her.",
+       "if": [
+        [
+         "flag:cast_glowy=tell",
+         "You told me she was lit. I stood in her mother's door and said nothing, and I set no watch. I did not wish to be seen counting her."
+        ],
+        [
+         "flag:cast_glowy=secret",
+         "Lit. And you knew it. No, do not answer. A child of my own vale hid her wrists from me, and you helped her, and she was right to ask."
+        ]
+       ]
+      },
+      "The Quiet Choir sing to the old king at Kingsrubble. They have wanted blood of our line for an age. They could not carry you. They could carry her.",
+      {
+       "else": "I heard 'Send no one after me' at last. The next thing to leave this vale is a child, taken. I am being taught something, and slowly.",
+       "if": [
+        [
+         "flag:a2_letter=keep",
+         "You came down with paper you would not give me, and now a child is gone. I do not say the two are joined. I count them together."
+        ]
+       ]
+      }
+     ],
+     "text": "Go to Elder Maren by the hearth. Kayleigh, a lit child, has been taken.",
+     "to": "elder",
+     "track": "Speak to Elder Maren"
     }
    ]
   },
@@ -13834,6 +15116,41 @@
      "pos": "Vector2(-64.0, -72.0)",
      "r": 5.0,
      "type": "spot"
+    },
+    {
+     "id": "bell",
+     "label": "The Drowned Bell",
+     "pos": "Vector2(-104.0, 152.0)",
+     "r": 4.5,
+     "type": "spot"
+    },
+    {
+     "id": "glass",
+     "label": "The Glass Fields",
+     "pos": "Vector2(-46.0, -166.0)",
+     "r": 11.0,
+     "type": "spot"
+    },
+    {
+     "id": "throne",
+     "label": "Crown's Ruin",
+     "pos": "Vector2(138.0, -186.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "gate",
+     "label": "The Tower Road",
+     "pos": "Vector2(0.0, -192.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "gaz_npc",
+     "label": "Big Gaz",
+     "pos": "Vector2(7.0, 17.0)",
+     "r": 2.5,
+     "type": "npc"
     }
    ],
    "ROADS": [
@@ -13936,6 +15253,16 @@
      },
      "scale": 0.95,
      "style": "duelist"
+    },
+    "gaz_npc": {
+     "accent": "Color(1.0, 0.451, 0.102, 1.0)",
+     "body": "Color(0.0784, 0.0706, 0.0667, 1.0)",
+     "over": {
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.3,
+     "style": "brute"
     },
     "hobb": {
      "accent": "Color(0.7216, 0.3843, 0.1647, 1.0)",
@@ -14295,6 +15622,12 @@
     "Ruin Seer": {
      "death": "...who scratched it...",
      "intro": ["Say the wording back to me. Exact.", "Say it as it is cut. Not as you remember it."]
+    },
+    "The Drowned Abbess": {
+     "again": "We tried to drown a god with buckets. Look at us now.",
+     "death": "...tell Wren... the key was never the hard part...",
+     "enrage": "Sink.",
+     "intro": ["The bell rings for thee, heir. It rang for thirty.", "Come down, heir. The water is so quiet."]
     }
    },
    "IDLE": {
@@ -14360,6 +15693,541 @@
     "rooks_sent": {
      "name": "A Rook for Each",
      "text": "Maren sent a rook up before every heir. Not one came back. The one answer ever written was never sent."
+    }
+   }
+  },
+  "quest_data_act3": {
+   "BARKS": {
+    "Ashborn Raider": {
+     "death": "...Gaz has it... he's away north...",
+     "enrage": "Burn the lot of it!",
+     "intro": ["Howay! Coal's ours. Shift.", "Your little hearth's been keepin' warm what's ours."]
+    },
+    "Big Gaz Cindermouth": {
+     "again": "The Ashborn bow to nowt. Not kings. Not fire. Not you.",
+     "death": "...bottom house... is it still stood?...",
+     "enrage": "Get in the bin, ya radgie!",
+     "intro": "I breathe ash, pet. I was born in it. Your lot just visit.",
+     "spare": "Ya let us live? Soft as a Sunday. Right then."
+    },
+    "The Precentor": {
+     "again": "The hum does not stop. It only begins again.",
+     "death": "The hum stops. The bowl does not.",
+     "enrage": "The hum climbs. The red thread in his lips pulls tight.",
+     "intro": ["Hush. Hush. The last verse wakes.", "He hums one note. The pillars hum it back."]
+    },
+    "The Unburied King": {
+     "again": "Deeper, I told them. Always deeper. The ore was singing.",
+     "death": "...Ansel... Maren... fetch thy father his pick...",
+     "enrage": "Kneel to thy blood!",
+     "intro": ["WHO WAKES THE KING OF ASH?", "Is this my kingdom? A shed and some sheep?"]
+    },
+    "The Usurper King": {
+     "again": "To my heir: if you can stop climbing, stop. I could not.",
+     "death": "To my heir: it will need a keeper. I am sorry.",
+     "enrage": "I read the oath! I swore it anyway!",
+     "intro": [
+      "To my heir: our cause is just. Finish it.",
+      "To my heir: I got further than any. Get further than me.",
+      "To my heir: you know this face under the helm. Write it."
+     ]
+    },
+    "jamsheed_last": {
+     "again": "Up tha gets. I've not finished readin' thee.",
+     "death": "Ha... paid in full. Nowt personal, our kid.",
+     "enrage": "Thirty I dragged back! Make this un count!",
+     "intro": "One last verse, lit one. Then I know what I'm for.",
+     "kills": "Another verse ended. This un I'm sorry for.",
+     "spare": "Tha's let me up? ...Reet. I've a book to close."
+    }
+   },
+   "ENDINGS": {
+    "finish": {
+     "after": [
+      "You finished it. The armour fell in pieces. Before you reach the stair, the pieces have begun to find each other."
+     ],
+     "say": ""
+    },
+    "flood_maren": {
+     "after": [
+      "Far below, a wheel turns that has not turned in two hundred years. The water comes up the stair without hurry.",
+      "It takes the Cisterns, the Foundry, the roost. The pyre goes out with the sound of a held breath let go.",
+      "Maren does not come up with the water. The Regent sits down in it like a boy on a river bank, and then is not there.",
+      "The hill is dark. In Ballusbag the hearth has gone grey in its cage. Your breath shows in the air."
+     ],
+     "say": "...Brother? I said send no one. ...You came yourself."
+    },
+    "flood_self": {
+     "after": [
+      "You leave him on his throne and go down to the second stair. The wheel is cold. It turns for your hand as if it had waited.",
+      "The water comes up without hurry. You keep your hand on the wheel. It is the last warm thing in the tower. Then it is not.",
+      "The pyre is out. The hearth is out. In Ballusbag the barrow stirs all the same. Nobody told it."
+     ],
+     "say": "...You would stay? None of them stayed."
+    },
+    "spare": {
+     "after": [
+      "You lowered the sword. The pyre guttered and went dark. For the first time, no one of your blood was owed to it.",
+      "Under the helm, for the length of one breath, a boy's face. Then only the helm."
+     ],
+     "say": "...Then it ends with me. Go down, child. Leave the door open."
+    },
+    "throne": {
+     "after": [
+      "You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.",
+      "The last heir sits crowned in the pyre. Below, by the hearth, a hand breaks the earth of the barrow."
+     ],
+     "say": "Long may you burn."
+    }
+   },
+   "IDLE": {
+    "alchemist": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "It stood up again. Of course it did. A sword does not kill a fire. I could have told you, and you would have gone up all the same."
+      ],
+      ["flag:ending=spare", "A dark hill and a warm hearth. My order never planned for mercy. We had only buckets."],
+      [
+       "flag:ending=throne",
+       "The last one sits in the fire now. I do not fold a cloak for the living. It lies open on the shelf, and the moth may make of that what it likes."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "I folded the cloak I cut for the one before you. Then I unfolded it and put it on. It is cold, and they would have laughed.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "Hearthbloom will not open. Nine flasks, and a vale with chilblains. It is out. I would do it again, and I say so with my hands in my sleeves."
+         ]
+        ]
+       }
+      ],
+      [
+       "flag:a3_sluice=maren",
+       "The elder came and asked how the wheel turns. He wrote nothing down. He said he had cut enough into stone to remember one thing."
+      ],
+      [
+       "flag:a3_sluice=self",
+       "Your hand, then. I asked for one of the blood for years. Now I have it, and I find I had hoped for somebody I did not know."
+      ],
+      ["flag:a3_sluice=none", "The key is on its cord. I do not reproach you. Water keeps."],
+      [
+       "flag:sluice_key=1",
+       "I have the key under my veil. She wore it under the water all this time, and it is not even green. I am nearer ready than I was."
+      ]
+     ]
+    },
+    "dunn": {
+     "else": "",
+     "if": [
+      [
+       "quest:a3_ledger",
+       {
+        "else": "Heard you closed the Slayer's line. Big line, that. He had me book on him, mind. I'm doin' sums on me cuffs.",
+        "if": [
+         [
+          "flag:jam=spare",
+          "Big lad's had me book, and now he's after me lads. I'm retirin', la. As of him comin' round that corner."
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    "elder": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "You reached the top, and the fire still burns. You struck him down and something in his arms got up. I do not ask whether it has his eyes."
+      ],
+      [
+       "flag:ending=spare",
+       "The gate stands open, they tell me. I sat facing a shut one for two hundred years. I have turned my stool round. That is as far as I have got."
+      ],
+      [
+       "flag:ending=throne",
+       "You have the last one's walk. They took his crown and sat down in his fire, and I am to send you after them. I know this work. It does not get plainer."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": [
+         "Look at my hands. They shake. Tam waited sixty years to see me old, and it took one night. I find I do not mind it. I mind the frost.",
+         "Ansel is under the water and I am above it, for a while yet. The one before you bought that, with a hand younger than mine."
+        ],
+        "if": [
+         ["flag:a3_sluice=maren", ""]
+        ]
+       }
+      ],
+      [
+       "flag:a3_sluice=maren",
+       "My good cloak is aired. When you stand before him, I will be at the wheel. Until then I am an old man at a hearth, and glad of the hour."
+      ],
+      [
+       "flag:a3_sluice=self",
+       "You gave Wren your own hand. I have dressed no stone. I am learning to be late with that."
+      ],
+      [
+       "quest:a3_rite",
+       "My father is down again and my brother is up the stair. I am between them, as I have always been. It is at least a place I know."
+      ],
+      [
+       "quest:a3_glass",
+       "I count the coals each night now. They are all there. I had not thought that would ever need saying."
+      ]
+     ]
+    },
+    "fisher": {
+     "else": "",
+     "if": [
+      ["flag:ending=finish", "The hum is louder. I do not need the stones for it now. It is in the kettle."],
+      [
+       "flag:ending=spare",
+       "The hum has stopped. I stood in the ring to be sure. Sixty years of it, and now I can hear my own boots."
+      ],
+      [
+       "flag:ending=throne",
+       "A new face, and the hum pitched higher. Like a young voice. I do not say what that means."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "I took the beans down to the square, and then I carried them home. Ice at the edge of the lake this morning. Sixty years, and I never saw it do that.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "I took the beans down to the square, and then I carried them home. Ice at the edge of the lake this morning. Sixty years, and I never saw it do that."
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    "gaz_npc": {
+     "else": "Seven year old, they walked us out of here. Now I'm on the door. Divvn't tell us that's not funny.",
+     "if": [
+      [
+       "flag:ending=finish",
+       "Still burnin'. Aye, well. I've slept in worse than a village wi' a bonfire. Hobb's found us the bottom house. Roof's shite."
+      ],
+      [
+       "flag:ending=spare",
+       "Pyre's out, hearth's in. Ashborn'll be back for that coal, pet. Not my lot. Other lot. I'll be stood here. They know us."
+      ],
+      [
+       "flag:ending=throne",
+       "Ya not the one that let us live. Ya walk like 'em, mind. That'll do. Whose head are we cavin' in?"
+      ],
+      [
+       "flag:ending=flood",
+       "Cold? This is nowt, man. Try the Glass Fields in a north wind. I've showed 'em how to bank a fire in a pit. They think I'm a genius."
+      ]
+     ]
+    },
+    "hobb": {
+     "else": "",
+     "if": [
+      ["flag:ending=finish", "Still burns, still warm. I've topped thy bed up where the rain got in. No rush, pet."],
+      [
+       "flag:ending=spare",
+       "All them beds, and I might never fill a one. Dunno what a gravekeeper's for wi' no graves. Kettle, mostly."
+      ],
+      [
+       "flag:ending=throne",
+       "I've pulled a few out o' that barrow. Tha's the first whose last un's still breathin'. Up a hill. On fire. But breathin'."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "Dug the last un a proper bed. Empty, o' course. Water kept 'em, same as fire kept the rest. I chalked the name anyway.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "I keep the hearth swept. Daft, sweepin' a dead fire. But he stood here two hundred year, and somebody should mind the spot."
+         ]
+        ]
+       }
+      ],
+      [
+       "quest:a3_ledger",
+       "Hearth paid the Tallymen, Tallymen paid the Slayer, and we all sat warm and asked nowt. I've dug cleaner holes than that."
+      ],
+      [
+       "quest:a3_raid",
+       "Three Ashborn in the heirs' barrows. First bodies I ever had, and I can't even say their names right."
+      ]
+     ]
+    },
+    "kayleigh": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "It's still on, then. The fire. Me wrists knew before you got down. ...Don't tell Maren that either."
+      ],
+      ["flag:ending=spare", "Wrists have gone dim. I keep checkin'. Me mam says stop checkin'."],
+      ["flag:ending=throne", "You walk like them. It's well weird. I keep nearly sayin' their name."],
+      [
+       "flag:ending=flood",
+       {
+        "else": "I can see me breath. Hhh. Look. Me wrists are out, though. Me mam says that's worth a cold nose. I've not decided.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "I can see me breath. Hhh. Look. Me wrists are out, though. Me mam says that's worth a cold nose. I've not decided."
+         ]
+        ]
+       }
+      ],
+      [
+       "quest:a3_rite",
+       "The king were massive. I bit a choir man an' all. Me mam says I've not to tell it at table any more."
+      ]
+     ]
+    },
+    "ketch": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "Bells at dusk, bells at dawn, and the fire's still up there eatin'. Creed's happy. Ask me if I am."
+      ],
+      [
+       "flag:ending=spare",
+       "Hill's dark, and every dead un in the Acres is up and facin' it. Not walkin'. Waitin'. I've stopped ringin'. Seemed rude."
+      ],
+      [
+       "flag:ending=throne",
+       "New face, same light in the wrists. Dead turned to look at thee comin'. Never did that for the last un. Don't ask me."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "Braziers are lit and the dead don't care. They've stopped walkin' south. They just stand, facin' where the hill were. I ring anyway. Habit.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "Braziers are lit and the dead don't care. They've stopped walkin' south. They just stand, facin' where the hill were. I ring anyway. Habit."
+         ]
+        ]
+       }
+      ],
+      [
+       "quest:a3_raid",
+       {
+        "else": "",
+        "if": [
+         [
+          "flag:cast_bells=dark",
+          "Aye, they come up in the square. Hands out to the hearth like bairns at a shop window. That's me answer. I didn't like it."
+         ],
+         [
+          "flag:cast_bells=light",
+          "Braziers held the night the Ashborn come. Don't tell the abbot I were pleased. I've a reputation."
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    "nan": {
+     "else": "",
+     "if": [
+      ["flag:ending=finish", "The line held this year. I know now what holds it. I drive the stake all the same."],
+      [
+       "flag:ending=spare",
+       "Hearthbloom stopped a full row short this morning. I drove the stake, and then I stood there. It never moved in one night before."
+      ],
+      [
+       "flag:ending=throne",
+       "The line moved out a row. Out. It has never done that. Somebody new is feeding it, then. I did not cheer."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "Frost took the top rows. Hearthbloom is black to the hearthstone. I have pulled my stakes for firewood. There is no line left to mark.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "Frost took the top rows. Hearthbloom is black to the hearthstone. I have pulled my stakes for firewood. There is no line left to mark."
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    "oswin": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "It stands again. The oath counts the line as one keeper, and you are still of the line. The stone is exact. I did not say it was kind."
+      ],
+      [
+       "flag:ending=spare",
+       "He was released by one of the blood. The wording bears it. I told you it would, and I am sorry it took a death to parse it."
+      ],
+      [
+       "flag:ending=throne",
+       "A new keeper, and a new heir to follow. 'While one of us tends.' The stone is satisfied. I have read it four times today hoping it was not."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "'While one of us tends the fire.' There is no fire. The wording has nothing left to hold, and I check it each morning all the same.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "'While one of us tends the fire.' There is no fire. The wording has nothing left to hold, and I check it each morning all the same."
+         ]
+        ]
+       }
+      ],
+      [
+       "quest:a3_rite",
+       "The old king stood up forty paces from my altar and never once looked at the oath. It was not written for him. I had wondered."
+      ]
+     ]
+    },
+    "ranger": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "You went, and you came down, and it still burns. I told you not to go for me. I hope you had a better reason."
+      ],
+      [
+       "flag:ending=spare",
+       "The door is open and nobody is owed. Then I struck my name for nothing. Good. I would do it for nothing again."
+      ],
+      [
+       "flag:ending=throne",
+       "So the last one sat down in it. I refused a stair. They accepted a chair. I cannot tell which of us the oath is laughing at."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "It is out, and nothing is owed. I went to the stump to cut my name back in. My hands were too cold to hold the knife.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "It is out, and nothing is owed. I went to the stump to cut my name back in. My hands were too cold to hold the knife."
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    "smith": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "It got up again, they tell me. Then the arms will keep coming down. Your new straps are cut and hanging. I told you not to read anything into it."
+      ],
+      [
+       "flag:ending=spare",
+       "Nothing at the gate again this morning. I still walk up to look. A man gets used to being sent work."
+      ],
+      [
+       "flag:ending=throne",
+       "I fitted the last one for the stair, and I have fitted you to go after them. The same arms. They do not seem to mind."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "Frost on the anvil again. Half the vale wants a stove, and I have work until the thaw, if there is to be one.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "Frost on the anvil again. Half the vale wants a stove, and I have work until the thaw, if there is to be one."
+         ]
+        ]
+       }
+      ],
+      [
+       "quest:a3_raid",
+       "An Ashborn blade was left in my doorpost. Poor iron, good edge. No mark on it at all. I have kept it to look at."
+      ]
+     ]
+    },
+    "tyler": {
+     "else": "",
+     "if": [
+      ["flag:ending=finish", "Still burnin', then. He'd have loved that. No endin'. He'd have hummed for a week."],
+      [
+       "flag:ending=spare",
+       "Hill's dark. Choir lot that's left just sit there. Story's finished and nobody clapped. I've took the thread off me neck."
+      ],
+      [
+       "flag:ending=throne",
+       "You're the new one, yeah? Last one's the king now. That's what he wanted, sort of. A king. Wrong one. Good."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "Gone dead quiet up here. Proper quiet, not his sort. No hum in the floor. I keep waitin' for it. Well cold, an' all.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "Gone dead quiet up here. Proper quiet, not his sort. No hum in the floor. I keep waitin' for it. Well cold, an' all."
+         ]
+        ]
+       }
+      ],
+      [
+       "quest:a3_rite",
+       "He's dead and I'm still talkin'. First words in a year that are all mine. They're mostly swearin'."
+      ]
+     ]
+    },
+    "villager": {
+     "else": "",
+     "if": [
+      [
+       "flag:ending=finish",
+       "Still warm. I hung the washing by the north wall and did not look up. We are good at that."
+      ],
+      [
+       "flag:ending=spare",
+       "We left bread on the hearthstone last night, and somebody ate it. First time in my life the plate came back empty."
+      ],
+      [
+       "flag:ending=throne",
+       "You are not the one who ate at my table. I left the bread out anyway. It is for whoever comes."
+      ],
+      [
+       "flag:ending=flood",
+       {
+        "else": "The bread will not rise. There is no warm in the stone to prove it. We ate it flat, and left a flat one out for the heir, from habit.",
+        "if": [
+         [
+          "flag:a3_sluice=maren",
+          "The bread will not rise. There is no warm in the stone to prove it. We ate it flat, and left a flat one out for the heir, from habit."
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   },
+   "LORE": {
+    "kings_dig": {
+     "name": "The King's Dig",
+     "text": "'Deeper, I told them. Always deeper.' The old king rose asking his sons for his pick. He did not ask how they were."
+    },
+    "ledger_hand": {
+     "name": "Paid, by the Hearth",
+     "text": "At the foot of every hunt in the Tallymen's book: paid, by the Hearth. Jamsheed read it last of anyone."
+    },
+    "sluice_price": {
+     "name": "The Price of the Sluice",
+     "text": "A flood wants a hand of the blood on the sluice, from inside. The hand stays. The Sisters would not write it down."
     }
    }
   },
