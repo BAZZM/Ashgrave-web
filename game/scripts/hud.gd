@@ -437,7 +437,7 @@ func _row_box(r: Rect2, lit: bool, a: float) -> void:
 	var c := LookUi.SOOT_LIT if lit else LookUi.SOOT
 	draw_rect(r, Color(c.r, c.g, c.b, 0.9 * a))
 	draw_line(r.position, Vector2(r.end.x, r.position.y), Color(LookUi.IRON.r, LookUi.IRON.g, LookUi.IRON.b, 0.9 * a), 1.0)
-	var rule := LookUi.EMBER if lit else LookUi.RULE
+	var rule := LookUi.ember() if lit else LookUi.rule()
 	draw_line(Vector2(r.position.x, r.end.y - 1.0), Vector2(r.end.x, r.end.y - 1.0), Color(rule.r, rule.g, rule.b, (1.0 if lit else 0.7) * a), 2.0 if lit else 1.0)
 	if lit:
 		LookUi.coal(self, Vector2(r.end.x - 3.0, r.end.y - 1.0), 3.5, a)
