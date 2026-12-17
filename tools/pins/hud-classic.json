@@ -138,6 +138,7 @@
   "1280x720 touch bag-armour": "1280x720 e22345a43a9a04712dc56bbd91e6d38f",
   "1280x720 touch bag-note": "1280x720 943a086227583e77c1ebadbf1e696941",
   "1280x720 touch bag-ring": "1280x720 6a937e4c741e11c53a9cd93454bd3182",
+  "1280x720 touch boons": "1280x720 1e1f9af0f8b47677e8cdf8104a0e49e5",
   "1280x720 touch craft": "1280x720 576abcf5317f9ee190d70c7230cb9518",
   "1280x720 touch craft-more": "1280x720 ea31179c01b021ee40a767fb3e30f1b6",
   "1280x720 touch craft-other": "1280x720 e607ee1a8742e93808c178f3563ce8d6",
@@ -171,6 +172,7 @@
   "960x540 touch bag-armour": "960x540 745ba9bd202a650ff75cba7f91ec71c1",
   "960x540 touch bag-note": "960x540 d082b12a3dc79c5633b14afeef27eeee",
   "960x540 touch bag-ring": "960x540 a1489c0015a2ea5b7b021eef274fcef0",
+  "960x540 touch boons": "960x540 433b0d6d980126e158edbf3b0aa0c031",
   "960x540 touch craft": "960x540 a7cb6e1019e0a4ae86423950b98524e3",
   "960x540 touch craft-more": "960x540 92fd81e9e491422631c0e37aaf1d4e64",
   "960x540 touch craft-other": "960x540 11941c4340efe63e66058235daad8d36",
@@ -318,7 +320,15 @@
   "|weapon|0||smithing|0||-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|travel.request watch|Pinned: no travel to watch.|online",
   "|weapon|0||smithing|0||-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|travel.request hearth|Pinned: no travel to hearth.|online",
   "|weapon|0||smithing|0||-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|travel.request shrine|Pinned: no travel to shrine.|online",
-  "|weapon|0||smithing|0||-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|10.0|unstuck|You free yourself.|online"
+  "|weapon|0||smithing|0||-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|10.0|unstuck|You free yourself.|online",
+  "|weapon|0||smithing|0||-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1 }|cinders=3|||online",
+  "boons|weapon|0||smithing|0|Keen Edge kindled: +15% sword damage.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 2 }|cinders=1|||online",
+  "boons|weapon|0||smithing|0|Vitality kindled: +20 maximum health.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1, \"vitality\": 1 }|cinders=2|||online",
+  "boons|weapon|0||smithing|0|Bulwark kindled: +25 shield strength.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1, \"bulwark\": 1 }|cinders=2|||online",
+  "boons|weapon|0||smithing|0|Ember Heart kindled: Surge fills 30% faster.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1, \"ember\": 1 }|cinders=2|||online",
+  "boons|weapon|0||smithing|0|Quick Hands kindled: Wider parry timing.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1, \"quick\": 1 }|cinders=2|||online",
+  "boons|weapon|0||smithing|0|Fleet Foot kindled: +1 dodge charge.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1, \"fleet\": 1 }|cinders=2|||online",
+  "boons|weapon|0||smithing|0|Blood Oath kindled: Each parry heals 6 health.|-1|-1|Vector2(0.0, 0.0)|cap0.0|||Vector2(0.0, 0.0)|0.0|0.0|0.0|boons={ \"edge\": 1, \"leech\": 1 }|cinders=2|||online"
  ],
  "taps": {
   "bag": [
@@ -340,6 +350,26 @@
    "0606060606060606060606060606060606060606060606060606060606060606",
    "0606060606060606060606060606060606060606060606060606060606060606",
    "0606060606060606060606060606060606060606060606060606060606060606"
+  ],
+  "boons": [
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T",
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T",
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T",
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T",
+   "1T1T1U1U1U1U1U1U1U1V1V1V1V1V1V1V1W1W1W1W1W1W1W1X1X1X1X1X1X1X1T1T",
+   "1T1T1U1U1U1U1U1U1U1V1V1V1V1V1V1V1W1W1W1W1W1W1W1X1X1X1X1X1X1X1T1T",
+   "1T1T1U1U1U1U1U1U1U1V1V1V1V1V1V1V1W1W1W1W1W1W1W1X1X1X1X1X1X1X1T1T",
+   "1T1T1U1U1U1U1U1U1U1V1V1V1V1V1V1V1W1W1W1W1W1W1W1X1X1X1X1X1X1X1T1T",
+   "1T1T1U1U1U1U1U1U1U1V1V1V1V1V1V1V1W1W1W1W1W1W1W1X1X1X1X1X1X1X1T1T",
+   "1T1T1Y1Y1Y1Y1Y1Y1Y1Z1Z1Z1Z1Z1Z1Z202020202020201T1T1T1T1T1T1T1T1T",
+   "1T1T1Y1Y1Y1Y1Y1Y1Y1Z1Z1Z1Z1Z1Z1Z202020202020201T1T1T1T1T1T1T1T1T",
+   "1T1T1Y1Y1Y1Y1Y1Y1Y1Z1Z1Z1Z1Z1Z1Z202020202020201T1T1T1T1T1T1T1T1T",
+   "1T1T1Y1Y1Y1Y1Y1Y1Y1Z1Z1Z1Z1Z1Z1Z202020202020201T1T1T1T1T1T1T1T1T",
+   "1T1T1Y1Y1Y1Y1Y1Y1Y1Z1Z1Z1Z1Z1Z1Z202020202020201T1T1T1T1T1T1T1T1T",
+   "1T1T1Y1Y1Y1Y1Y1Y1Y1Z1Z1Z1Z1Z1Z1Z202020202020201T1T1T1T1T1T1T1T1T",
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T",
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T",
+   "1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T1T"
   ],
   "craft": [
    "15151515151515151515151515151515151515151515151515151515150r1515",

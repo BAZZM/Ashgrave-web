@@ -123,6 +123,9 @@ static func make_wild(id: String) -> EnemyDef:
 	e.display_name = f.name
 	e.title = ""
 	e.kind = "wild"
+	# A land foe may name its own weakness and resistance; otherwise its body's (the tower archetype's) stand.
+	e.weak = str(f.get("weak", e.weak))
+	e.resist = str(f.get("resist", e.resist))
 	e.max_hp *= float(f.hp)
 	_scale_damage(e, float(f.dmg))
 	if int(f.level) < int(rules.enrage_level):

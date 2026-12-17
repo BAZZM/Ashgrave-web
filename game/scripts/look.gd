@@ -1200,6 +1200,9 @@ static func ui(role: String, c: Color) -> Color:
 			t = {"gold": Color("#E8A45A"), "text": BONE, "hp": Color("#D8D0C0"), "foe_hp": Color("#E0521A"), "posture": Color("#FFB040"),
 				"guard": Color("#8E96A8"), "track": Color("#0E0D0F"), "frame": Color("#7A3A1C"), "panel": Color("#141214"),
 				"lit": Color("#2A1A14"), "ember": EMBER, "dim": Color("#8C857A")}
+			if _cel:
+				# The ink-and-cel look: names and rules in bright bone, the accent blood red (the art's), ember left to fire.
+				t.merge({"gold": Color("#F4EDE0"), "foe_hp": Color("#B3121B"), "frame": Color("#6A1418"), "ember": Color("#C4161F"), "lit": Color("#26151A")}, true)
 		"b":
 			t = {"gold": INK, "text": INK, "hp": Color("#3B3736"), "foe_hp": OATH_RED, "posture": Color("#B9893A"),
 				"guard": Color("#5A6470"), "track": Color("#E6DFCF"), "frame": INK, "panel": PAPER}

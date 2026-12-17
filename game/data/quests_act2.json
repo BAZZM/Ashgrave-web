@@ -288,7 +288,7 @@
      "else": "Do not ask me yet what the rest is. Go and climb. I will be here, holding a key, which is new."
     }
    ],
-   "reward": {"gold": 140, "xp": {"alchemy": 180}, "flags": {"sluice_key": "1"}},
+   "reward": {"gold": 250, "xp": {"blade": 600, "guard": 400}, "flags": {"sluice_key": "1"}},
    "journal": "The Drowned Abbess, Wren's old teacher, is at rest. Wren holds the sluice key. She has not said what else it needs."
   }
  },

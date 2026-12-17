@@ -88,12 +88,16 @@ void fragment() {
 	tone = mix(mix(tone, 1.1, drift), 0.66, lee);
 	tone = mix(tone, 0.78 + 0.07 * town + 0.09 * aas(vn(p * 0.5 + 9.0) - 0.56), road);
 	tone *= 1.0 - 0.3 * damp;
+	// The town's ground a step under bone, so its marks and the pale drifts read against it.
+	tone *= 1.0 - 0.13 * town;
 	// The road's ink edge, broken; cart ruts outside the town.
 	float k = stroke(abs(re), 0.022 + 0.03 * wobn, fw) * aas(vn(p * 0.5 + 5.0) - 0.4) * mid;
 	float rut = stroke(abs(rd + wob * 0.35 - 0.8), 0.028, fw) * aas(vn(p * 0.41 + 20.0) - 0.6) * (1.0 - town) * near;
 	// The town's streets: cobbles as clusters of part-drawn stones, some a tone darker.
 	vec2 cs = vec2(0.6, 0.4);
-	vec2 g = p / cs;
+	// Laid along the street: the frame of the cell's nearest road (the market place and open ground keep the land's).
+	vec2 sd = s0.x > 9.0e4 ? vec2(1.0, 0.0) : normalize(s0.zw - s0.xy + vec2(0.0001, 0.0));
+	vec2 g = vec2(dot(p, sd), dot(p, vec2(-sd.y, sd.x))) / cs;
 	g.x += 0.5 * mod(floor(g.y), 2.0);
 	vec2 ci = floor(g);
 	vec2 fm = (fract(g) - 0.5) * cs;
@@ -134,7 +138,9 @@ void fragment() {
 		vec2 b2 = dir * 0.14 - nrm * 0.07;
 		dm = min(sg(o, -dir * 0.4, b1), min(sg(o, b1, b2), sg(o, b2, dir * 0.4 + nrm * 0.06)));
 	}
-	float mark = stroke(dm, wm, fw) * have * near;
+	// Under the camera a mark is drawn finer and lighter: at full weight it out-shouts the figures.
+	float close = smoothstep(2.5, 11.0, dist);
+	float mark = stroke(dm, wm * mix(0.55, 1.0, close), fw) * have * near * mix(0.7, 1.0, close);
 	k = max(max(k, mark), max(cob, rut * 0.45));
 	ALBEDO = mix(COLOR.rgb * tone, ink, clamp(k, 0.0, 1.0) * 0.86);
 	ROUGHNESS = 0.0;

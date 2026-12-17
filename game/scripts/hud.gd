@@ -437,7 +437,7 @@ func _row_box(r: Rect2, lit: bool, a: float) -> void:
 	var c := LookUi.SOOT_LIT if lit else LookUi.SOOT
 	draw_rect(r, Color(c.r, c.g, c.b, 0.9 * a))
 	draw_line(r.position, Vector2(r.end.x, r.position.y), Color(LookUi.IRON.r, LookUi.IRON.g, LookUi.IRON.b, 0.9 * a), 1.0)
-	var rule := LookUi.EMBER if lit else LookUi.RULE
+	var rule := LookUi.ember() if lit else LookUi.rule()
 	draw_line(Vector2(r.position.x, r.end.y - 1.0), Vector2(r.end.x, r.end.y - 1.0), Color(rule.r, rule.g, rule.b, (1.0 if lit else 0.7) * a), 2.0 if lit else 1.0)
 	if lit:
 		LookUi.coal(self, Vector2(r.end.x - 3.0, r.end.y - 1.0), 3.5, a)
@@ -626,6 +626,13 @@ func _draw_meters(s: Vector2) -> void:
 	var ew := minf(s.x * 0.46, 600.0)
 	var ex := (s.x - ew) * 0.5
 	_text(duel.def.display_name, Vector2(s.x * 0.5, 42), 26, Color(1.0, 0.86, 0.7))
+	# What hurts it and what does not, under the bars: the element shows in its own colour when the blade carries it.
+	var wr := duel.def
+	if wr.weak != "":
+		_text("WEAK: %s" % String(wr.weak).to_upper(), Vector2(ex, 108), 14, Items.ELEMENT_COLORS.get(wr.weak, Color.WHITE) if duel.element == wr.weak else Color(1, 1, 1, 0.6), false)
+	if wr.resist != "":
+		var rt := "RESISTS: %s" % String(wr.resist).to_upper()
+		_text(rt, Vector2(ex + ew - _font.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, 108), 14, Items.ELEMENT_COLORS.get(wr.resist, Color.WHITE) if duel.element == wr.resist else Color(1, 1, 1, 0.6), false)
 	_bar(Rect2(ex, 54, ew, 18), duel.e_hp / duel.def.max_hp, _e_hp_lag,
 		Color(0.98, 0.35, 0.12) if duel.enraged else Color(0.82, 0.16, 0.16))
 	var pr := Rect2(ex + ew * 0.15, 79, ew * 0.7, 8)

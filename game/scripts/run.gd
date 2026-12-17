@@ -6,7 +6,7 @@ const FLOORS := 5
 
 const BUILD := 29
 
-## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
+## Boons are bought with cinders (buy_boon; the BOONS screen of world_hud_skills.gd). An old save's still count.
 const BOONS := {
 	"edge": {"name": "Keen Edge", "desc": "+15% sword damage", "max": 6},
 	"vitality": {"name": "Vitality", "desc": "+20 maximum health", "max": 6},
@@ -380,6 +380,24 @@ static func buy_perk(id: String) -> String:
 	return "Learned %s." % p.name
 
 
+## The cinders the next level of a boon costs: one more each level.
+static func boon_cost(id: String) -> int:
+	return boon(id) + 1
+
+
+static func buy_boon(id: String) -> String:
+	var b: Dictionary = BOONS[id]
+	if boon(id) >= int(b.max):
+		return "%s is as strong as it gets." % b.name
+	var cost := boon_cost(id)
+	if int(data.cinders) < cost:
+		return "Needs %d cinder%s. Clear the tower for more." % [cost, "" if cost == 1 else "s"]
+	data.cinders = int(data.cinders) - cost
+	data.boons[id] = boon(id) + 1
+	save()
+	return "%s kindled: %s." % [b.name, b.desc]
+
+
 static func upgrade_level(id: String) -> int:
 	return int(data.upgrades.get(id, 0))
 
@@ -526,6 +544,30 @@ static func skill(id: String) -> int:
 	return Craft.level_for(skill_xp(id))
 
 
+## The oil on the blade: [element, fights left], or [] when there is none. Kept in `settings` (saved whole, so an
+## older save has none), not in `flags`, which are quest state.
+static func oil() -> Array:
+	var o: Variant = data.settings.get("oil")
+	if o is Array and o.size() == 2 and int(o[1]) > 0:
+		return o
+	return []
+
+
+static func oil_spend() -> void:
+	var o := oil()
+	if o.is_empty():
+		return
+	o[1] = int(o[1]) - 1
+	if int(o[1]) <= 0:
+		data.settings.erase("oil")
+		captions.append("The oil on your blade has burned off.")
+
+
+## What Slaying is worth: +1% a level to the garlic and to the blade xp of a kill (a hunt or a quest trains it).
+static func slay_mult() -> float:
+	return 1.0 + 0.01 * (skill("slaying") - 1)
+
+
 static func combat_level() -> int:
 	var total := 0
 	for sk in Craft.COMBAT:
@@ -549,6 +591,8 @@ static func train(id: String, amount: int) -> bool:
 	var after := skill(id)
 	if after > before:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
+		if id == "slaying":
+			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
 		Sfx.ui("level_up")
 		return true
 	return false
@@ -586,8 +630,10 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
-		var f: Dictionary = Land.FOES.get(encounter.wild, {})
-		out.gold = int(6 + int(f.get("level", 1)) * 3.3) + bonus_gold
+		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
+		# Slaying is the hunter's trade: +1% garlic a level. A region made less booky pays +10% a BOOOKINESS level.
+		var pay := (6 + int(f.get("level", 1)) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
+		out.gold = int(pay) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
 		Quests.on_kill(encounter.wild)

@@ -167,6 +167,9 @@ func interact() -> void:
 				Run.captions.append("You rest by the hearth. Your flasks are refilled.")
 			else:
 				Run.captions.append("The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
+			# Cinders are spent here: the hearth kindles boons (world_hud_skills.gd, the "boons" screen).
+			if ow._bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
+				ow.hud.open("boons")
 		"chest":
 			Run.data.ow_opened.append(e.id)
 			Run.data.gold += int(e.gold)
@@ -224,7 +227,10 @@ func _tick_gather(delta: float) -> void:
 		return
 	ow._gather.t = 0.0
 	var lvl := Run.skill(def.skill)
-	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier, 0.3, 0.97)
+	# A region made less booky gives more freely: +8% a BOOOKINESS level to a swing's or a cast's chance.
+	var pos: Vector3 = e.pos
+	var calm := int(Land.booky.get(Land.biome(pos.x, pos.z), 0))
+	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier + 0.08 * calm, 0.3, 0.97)
 	if def.skill == "foraging" or randf() < chance:
 		Run.add_mat(def.mat, 1)
 		Sfx.ui("pickup")

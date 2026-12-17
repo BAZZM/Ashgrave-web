@@ -151,9 +151,10 @@
     "Elder's stood at that cage countin' coals, like countin' ever fetched owt back. Go on. He'll have a job for thee. He always has."
    ],
    "reward": {
-    "gold": 120,
+    "gold": 300,
     "xp": {
-     "slaying": 200
+     "blade": 1200,
+     "guard": 800
     }
    },
    "journal": "Big Gaz Cindermouth's raiders took a coal from the hearth and ran north. Hobb buried the first bodies of his life."
@@ -239,9 +240,10 @@
     }
    ],
    "reward": {
-    "gold": 150,
+    "gold": 350,
     "xp": {
-     "slaying": 250
+     "blade": 1200,
+     "guard": 800
     }
    },
    "journal": {
@@ -374,10 +376,10 @@
     "One of my blood is left up the stair that you have not faced. Go when you are ready. I will not tell you what to do there. I never knew."
    ],
    "reward": {
-    "gold": 250,
+    "gold": 400,
     "xp": {
-     "blade": 250,
-     "vitality": 200
+     "blade": 1200,
+     "guard": 800
     },
     "lore": [
      "kings_dig"
@@ -465,9 +467,10 @@
     "Aye, the elder paid. Out the same purse that buys the vale its bread. Warm costs, pet. It were never the fire come dear. It were keepin' it fed."
    ],
    "reward": {
-    "gold": 200,
+    "gold": 350,
     "xp": {
-     "slaying": 250
+     "blade": 1200,
+     "guard": 800
     },
     "lore": [
      "ledger_hand"
@@ -666,10 +669,11 @@
     }
    ],
    "reward": {
-    "gold": 300,
+    "gold": 600,
     "xp": {
-     "blade": 300,
-     "vitality": 300
+     "blade": 2000,
+     "guard": 1500,
+     "vitality": 1500
     }
    },
    "journal": {
@@ -1537,7 +1541,9 @@
    "say": "Long may you burn.",
    "after": [
     "You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.",
-    "The last heir sits crowned in the pyre. Below, by the hearth, a hand breaks the earth of the barrow."
+    "The last heir sits crowned in the pyre. Below, by the hearth, a hand breaks the earth of the barrow.",
+    "To my heir: I took the crown so that the vale stays warm. Come up and end me. I mean it kindly.",
+    "Somebody hauls you out by the collar, and looks at your face a long time before letting go."
    ]
   },
   "flood_maren": {
@@ -1554,7 +1560,9 @@
    "after": [
     "You leave him on his throne and go down to the second stair. The wheel is cold. It turns for your hand as if it had waited.",
     "The water comes up without hurry. You keep your hand on the wheel. It is the last warm thing in the tower. Then it is not.",
-    "The pyre is out. The hearth is out. In Ballusbag the barrow stirs all the same. Nobody told it."
+    "The pyre is out. The hearth is out. In Ballusbag the barrow stirs all the same. Nobody told it.",
+    "To my heir: I put it out. It is cold now, and that is my doing. Ask them if it was worth it. I could not stay to ask.",
+    "Somebody is hauling you out by the collar. It is cold, and there is no light in the square."
    ]
   }
  }
