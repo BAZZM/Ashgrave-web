@@ -1484,6 +1484,58 @@ func _qb_kill(wilds: Array, done: Callable) -> void:
 		qb_fail("kills not completed for %s" % str(wilds))
 
 
+## Fight a quest foe (quest_foes.gd, foes.json `quest`) the way a player does: stand at its place until the quest
+## wants it there, step up, start the duel from its entity (overworld_duels.gd _start_duel, the real encounter,
+## loot and Quests.on_kill), win it. As boss_bot.gd does, the foe is cut to a third and the hero given the health
+## to outlast it, so it ends in a test's time. `spare` takes Spare at the finisher (a foe with a spare_flag).
+func _qb_qkill(key: String, done: Callable, spare := false) -> void:
+	var row: Dictionary = Content.dict("foes", "quest")[key]
+	var place := Vector3.ZERO
+	for pl in Land.PLACES:
+		if pl.id == row.place:
+			place = Vector3(pl.pos.x, 0, pl.pos.y)
+	var tries := 0
+	while not done.call() and tries < 8:
+		tries += 1
+		_ar_put(place + Vector3(0, 0, 9.0))
+		await _ar_ready(place)
+		var e := {}
+		for i in 900:
+			if ow.duels.qfoes != null:
+				for q: Dictionary in ow.duels.qfoes.ents:
+					if q.quest == key and is_instance_valid(q.node):
+						e = q
+			if not e.is_empty():
+				break
+			await _qb_frames(1)
+		if e.is_empty():
+			qb_fail("quest foe %s never stood" % key)
+			return
+		_ar_put(e.pos + Vector3(0, 0, 2.5))
+		await _qb_frames(3)
+		print("KILL quest foe %s prompt=%s" % [key, ow.prompt()])
+		ow.duels._start_duel(e)
+		var d: Duel = ow.duel
+		if d == null:
+			qb_fail("the duel with %s did not start" % key)
+			return
+		d.e_hp = d.def.max_hp * 0.33
+		d.player_max_hp *= 5.0
+		d.p_hp = d.player_max_hp
+		if spare:
+			var tree: SceneTree = d.get_tree()
+			var watch := func() -> void:
+				if is_instance_valid(d) and d.e_state == Duel.EState.FINISHER and d.can_spare and d.result == "":
+					d.spare()
+			tree.process_frame.connect(watch)
+			d.tree_exited.connect(func(): tree.process_frame.disconnect(watch))
+		await _ar_wait_duel()
+		await _qb_frames(2)
+		await _lt_collect()
+	if not done.call():
+		qb_fail("quest foe %s: the step did not finish" % key)
+
+
 func _qb_cook() -> void:
 	for r in Craft.RECIPES:
 		if r.name == "Grilled trout":
@@ -1813,7 +1865,7 @@ func _q2_mark() -> void:
 	var log: Array = _q2_log()
 	var have: Dictionary = Engine.get_meta("q2_have", {})
 	for id in Quests.ids():
-		if not (id.begins_with("a2_") or id.begins_with("side_")):
+		if not (id.begins_with("a2_") or id.begins_with("side_") or id.begins_with("a3_")):
 			continue
 		var s := _qb_state(id)
 		var was: int = have.get(id, -1)
@@ -1862,7 +1914,10 @@ func _q2_do(id: String, giver: String) -> void:
 			"reach":
 				await _qb_reach(st.place)
 			"kill":
-				await _qb_kill(st.foes, func(): return _qb_state(id) != cur)
+				if (st.foes as Array)[0] in Content.dict("foes", "quest"):
+					await _qb_qkill(st.foes[0], func(): return _qb_state(id) != cur)
+				else:
+					await _qb_kill(st.foes, func(): return _qb_state(id) != cur)
 			"find":
 				_q2_relic(int(st.relic))
 			"win":
@@ -1969,11 +2024,6 @@ func _q2_main() -> void:
 	qb_check(Run.data.inventory.has("pyre_greatsword"), "a2_mark gave the Pyre Greatsword")
 	await _q2_do("a2_rune", "oswin")
 	qb_check(Run.data.lore.has("oath_plain"), "a2_rune put oath_plain in the lore save key")
-	_q2_relic(4)
-	_q2_beat(4)
-	await _q2_do("a2_letter", "")
-	qb_check(Run.data.flags.has("a2_letter"), "a2_letter stored its choice (%s)" % str(Run.data.flags.get("a2_letter", "")))
-	qb_check(Run.data.lore.has("rooks_sent"), "a2_letter put rooks_sent in the lore save key")
 	# Sides. Which ones open depends on Act 1: the a2keep road never took the tally, so the Trader stays shut.
 	await _q2_do("side_bread", "villager")
 	await _q2_do("side_mine", "smith")
@@ -1992,6 +2042,17 @@ func _q2_main() -> void:
 		await _q2_do(row[0], row[1])
 	qb_check(Run.data.lore.has("tally_page"), "cast_page put tally_page in the lore save key")
 	print("CAST done=%s" % str(CAST_QUESTS.filter(func(r): return _qb_state(r[0]) == 99).map(func(r): return r[0])))
+	# The Drowned Bell: Wren gives up the sluice key's whereabouts (side_hexer says how), the Abbess is fought for real.
+	await _q2_do("a2_bell", "alchemist")
+	qb_check(str(Run.data.flags.get("sluice_key", "")) == "1", "a2_bell paid the flag sluice_key")
+	# a2_letter last: it starts a3_taken, which hides Kayleigh (quests.json npc_show) until a3_rite is done, so the
+	# cast quests (Kayleigh's cast_glowy) are played before it.
+	_q2_relic(4)
+	_q2_beat(4)
+	await _q2_do("a2_letter", "")
+	qb_check(Run.data.flags.has("a2_letter"), "a2_letter stored its choice (%s)" % str(Run.data.flags.get("a2_letter", "")))
+	qb_check(Run.data.lore.has("rooks_sent"), "a2_letter put rooks_sent in the lore save key")
+	qb_check(Quests.started("a3_taken") and not Quests.npc_shown("kayleigh"), "a3_taken started itself and Kayleigh is hidden")
 	# Orders that the story depends on.
 	_q2_before("done:a2_ending", "start:a2_rune")
 	_q2_before("done:a2_rune", "start:side_lie")
@@ -2001,6 +2062,8 @@ func _q2_main() -> void:
 	_q2_before("done:a2_ending", "done:a2_letter")
 	# Idle talk, so that the lines that read a choice are shown.
 	for npc in ["elder", "alchemist", "villager", "ranger", "nan", "oswin", "fisher", "smith"] + CAST_NPCS:
+		if npc == "kayleigh":
+			continue  # hidden by a3_taken, which a2_letter has started
 		await _q2_talk(npc)
 	_q2_check_seen()
 	_q2_end(kind)

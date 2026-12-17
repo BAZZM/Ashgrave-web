@@ -1813,7 +1813,7 @@ function act2Verify(want) {
     const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
     if (bad.length) return bad.slice(0, 3).join(' | ');
     const fin = lines.find((l) => /^ACT2 (DONE|FAILED) /.test(l));
-    if (!fin || !fin.startsWith(`ACT2 DONE quests=${want}/14 `)) return `finished with: ${fin}`;
+    if (!fin || !fin.startsWith(`ACT2 DONE quests=${want}/15 `)) return `finished with: ${fin}`;
     const started = lines.filter((l) => /^QUEST start (a2_|side_)/.test(l)).map((l) => l.split(' ')[2]);
     const done = lines.filter((l) => /^QUEST done (a2_|side_)/.test(l)).map((l) => l.split(' ')[2]);
     if (started.length !== want || done.length !== want) return `quest log: ${started.length} started, ${done.length} done`;
@@ -1827,13 +1827,13 @@ function act2Verify(want) {
     return null;
   };
 }
-scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence; then the six of the new cast', async (ctx) => {
+scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 15 quests in order (the Drowned Bell with the Abbess fought), choices show their consequence; the six of the new cast before the letter', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const pick of [0, 1]) {
     const res = await solo(ctx, {
       args: ['--autoplay=gather', '--questbot=act2', '--seed=a2', `--pick=${pick}`], finish: /^ACT2 (DONE|FAILED)/, seconds: 1500,
-      verify: act2Verify(14),
+      verify: act2Verify(15),
     });
     ok = ok && res.ok;
     notes.push(`pick ${pick}: ${res.ok ? 'ok' : 'FAILED'}`);
@@ -1845,9 +1845,9 @@ scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quest
 
 // Act 1 ended the other way (Warden's words kept, bribe taken, oath ended, a second heir): the Trader never opens,
 // and every line that reads those flags must pick its other branch.
-scenario('act2-keep', 'Act 2, part one after the other Act 1 ending (keep, bribe, end, bloodline 2): 13 quests, keep branches', (ctx) => solo(ctx, {
+scenario('act2-keep', 'Act 2, part one after the other Act 1 ending (keep, bribe, end, bloodline 2): 14 quests, keep branches', (ctx) => solo(ctx, {
   args: ['--autoplay=gather', '--questbot=act2', '--seed=a2keep', '--pick=2'], finish: /^ACT2 (DONE|FAILED)/, seconds: 1500,
-  verify: act2Verify(13),
+  verify: act2Verify(14),
 }), true);
 
 // Act 3's engine (docs/story/ACT3_PLAN.md section 4, E). The last duel taken to each of its endings by the duel's
