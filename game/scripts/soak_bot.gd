@@ -230,6 +230,8 @@ func _mallinfo() -> String:
 
 
 func _phase(name: String) -> void:
+	if "--soak-mesh" in OS.get_cmdline_user_args():
+		_mesh_census()
 	# Each phase is printed on every cycle, so its growth can be read too.
 	await _frames(3)
 	print("SOAK phase=%s cycle=%d %s" % [name, cycle, readings()])
@@ -745,6 +747,22 @@ func _mesh_census() -> void:
 	for key in Kit._meshes:
 		kit += _mesh_bytes(Kit._meshes[key])
 	line += " meshkit_cache=%dKB kit_cache=%dKB unique=%d" % [cached >> 10, kit >> 10, seen.size()]
+	# Skinned instances: the renderer keeps each one its own copy of the vertices (drawn or hidden), so they are
+	# counted per instance: shown and hidden, with their vertices and how many still carry blend shapes.
+	var sk := [0, 0, 0, 0, 0]
+	for n_ in sc.find_children("*", "MeshInstance3D", true, false):
+		var mi := n_ as MeshInstance3D
+		if mi.skin == null or not (mi.mesh is ArrayMesh):
+			continue
+		var verts := 0
+		for i in mi.mesh.get_surface_count():
+			verts += (mi.mesh as ArrayMesh).surface_get_array_len(i)
+		var at := 0 if mi.is_visible_in_tree() else 2
+		sk[at] += 1
+		sk[at + 1] += verts
+		if (mi.mesh as ArrayMesh).get_blend_shape_count() > 0:
+			sk[4] += 1
+	line += " skinned_shown=%d/%dverts skinned_hidden=%d/%dverts with_shapes=%d" % sk
 	print(line)
 
 

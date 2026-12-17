@@ -1191,7 +1191,8 @@ const SOAK_LIMITS = {
   // (with sound running, a playback copy of a sound may be alive at a reading: single readings jump by ~5-18 MB)
   js: 10 * 1048576, pss_renderer: 20 * 1048576,
   // absolute ceilings over the whole run (wasm heap; Godot video memory at the check's 320x180 viewport)
-  peakHeap: 128 * 1048576, peakVid: 30 * 1048576,
+  // 16 Dec 2026: video 30 -> 27.5 by the rule (25.4 read + 2, rounded up to 0.5) once figures share one mesh an outfit.
+  peakHeap: 128 * 1048576, peakVid: 27.5 * 1048576,
   // the title on an iPhone-shaped page (844x390 CSS pixels at devicePixelRatio 3): Godot video memory
   phoneVid: 48 * 1048576,
 };
@@ -1443,11 +1444,15 @@ const BUDGET = {
       // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
       // 17 Dec 2026 (owner, card: "Raise phone limits by 1 MB"): Act 3's quest text, quest foes and endings add 1.0 MB of
       // malloc at every stop (title 65.3 to 66.3 read). Every phone malloc limit is raised by 1.
+      // Combined in the merge of PR 90 after PR 92: the rule-based limits below already sit above the +1 MB readings.
+      // 17 Dec 2026 (owner: yes to re-setting the phone limits by the written rule; docs/DECISIONS.md): the highest of two
+      // runs + 4 MB malloc (whole MB), + 2 MB video (to 0.5), x 1.25 draws (to 10); Ruins and Ashlands + 5 and + 3 MB. A limit
+      // the rule would have lowered was left as it was. Before: the 11 Dec limits, about 2 MB over their readings.
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [67, 24, 190], 'land-village': [66, 23, 240], 'land-meadow': [67, 24, 190], 'land-forest': [65, 20, 145],
-        'land-marsh': [65, 20, 190], 'land-quarry': [66, 20, 230], 'land-ruins': [73, 25.5, 120], 'land-ashlands': [71, 25, 110],
-        'duel-solo': [74, 25, 320], 'tower': [62, 15.5, 170], 'duel-pack': [68, 19.5, 220],
+        'title': [70, 24.5, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
+        'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 150], 'land-ashlands': [74, 25, 140],
+        'duel-solo': [76, 25, 320], 'tower': [64, 17, 210], 'duel-pack': [71, 21, 250],
       },
     },
   ],
