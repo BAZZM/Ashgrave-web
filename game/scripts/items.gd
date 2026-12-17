@@ -15,6 +15,11 @@ static var UPGRADE_MAX: int = Content.whole("items", "upgrade_max")
 static var FLASK_PRICE: int = Content.whole("items", "flask_price")
 static var MAX_FLASKS: int = Content.whole("items", "max_flasks")
 ## Weapon families: the word that describes one, and its blade on the hero.
+## The weapon ladder (owner, 17 Dec): each weapon has a `tier`; tier n opens at combat level LADDER.levels[n - 1].
+static var LADDER: Dictionary = Content.dict("items", "ladder")
+## Combining (owner, 17 Dec): a spare copy of a weapon, joined to the one you have at the smith, is one upgrade level;
+## the Smithing level each upgrade level needs (index 0: to +1).
+static var COMBINE: Dictionary = Content.dict("items", "combine")
 static var FAMILIES: Dictionary = Content.dict("items", "families")
 
 
@@ -36,6 +41,40 @@ static func info(id: String) -> Dictionary:
 ## The ranged weapon's name.
 static func bow_name() -> String:
 	return "Hunter's Bow"
+
+
+## The Smithing level that combining a spare into a weapon at upgrade level `level` needs (to reach level + 1).
+static func combine_smithing(level: int) -> int:
+	var need: Array = COMBINE.smithing
+	return int(need[clampi(level, 0, need.size() - 1)])
+
+
+## A weapon's rung on the ladder, 1 to 5 (1 for anything without one).
+static func tier(id: String) -> int:
+	return clampi(int(info(id).get("tier", 1)), 1, (LADDER.levels as Array).size())
+
+
+## The combat level a weapon's tier opens at.
+static func tier_level(id: String) -> int:
+	return int((LADDER.levels as Array)[tier(id) - 1])
+
+
+static func tier_name(id: String) -> String:
+	return String((LADDER.names as Array)[tier(id) - 1])
+
+
+## Can the hero wield it yet? Only weapons are on the ladder.
+static func wieldable(id: String, combat: int) -> bool:
+	return not WEAPONS.has(id) or combat >= tier_level(id)
+
+
+## The tier a combat level has just opened, or 0.
+static func tier_opened(before: int, after: int) -> int:
+	var levels: Array = LADDER.levels
+	for i in range(levels.size() - 1, 0, -1):
+		if before < int(levels[i]) and after >= int(levels[i]):
+			return i + 1
+	return 0
 
 
 static func slot_of(id: String) -> String:

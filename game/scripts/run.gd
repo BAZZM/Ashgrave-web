@@ -227,6 +227,8 @@ static func defaults() -> Dictionary:
 
 		"looted": [],
 
+		"spares": {},
+
 		"builds": [],
 
 		"bk": {},
@@ -346,6 +348,19 @@ static func add_item(id: String) -> void:
 	if Items.exists(id) and not data.inventory.has(id):
 		data.inventory.append(id)
 		save()
+
+
+## Spare copies of a weapon you own, waiting to be combined at the smith (Loot.grant puts them here).
+static func spares(id: String) -> int:
+	return int((data.get("spares", {}) as Dictionary).get(id, 0))
+
+
+static func add_spare(id: String, n := 1) -> void:
+	if not data.has("spares") or not (data.spares is Dictionary):
+		data["spares"] = {}
+	data.spares[id] = maxi(spares(id) + n, 0)
+	if int(data.spares[id]) == 0:
+		data.spares.erase(id)
 
 
 static func equip(id: String) -> bool:
@@ -586,6 +601,7 @@ static func train(id: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
 	var before := skill(id)
+	var combat_before := combat_level()
 	data.skills[id] = skill_xp(id) + amount
 	xp_log.append("+%d %s" % [amount, Craft.SKILLS[id].name])
 	var after := skill(id)
@@ -593,6 +609,9 @@ static func train(id: String, amount: int) -> bool:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
 		if id == "slaying":
 			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
+		var opened := Items.tier_opened(combat_before, combat_level())
+		if opened > 0:
+			captions.append("Combat %d: tier %s weapons can be wielded. The smith has new steel." % [combat_level(), (Items.LADDER.names as Array)[opened - 1]])
 		Sfx.ui("level_up")
 		return true
 	return false

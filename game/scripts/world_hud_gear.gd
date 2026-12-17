@@ -32,9 +32,24 @@ func _items() -> Array:
 		return ["flask"]
 	var out: Array = []
 	for id in Items.for_slot(h.tab):
-		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock.
-		if Run.data.inventory.has(id) or (h.screen == "shop" and not Items.info(id).get("loot", false)):
+		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock; the smith's
+		# weapon rack still shows it, as the ladder's found-only rungs, so the player sees what to hunt.
+		var found_only: bool = Items.info(id).get("loot", false)
+		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon")):
 			out.append(id)
+	if h.tab == "weapon":
+		# The ladder, lowest tier first (a stable sort: items.json order within a tier). The smith shows the rung you
+		# have just opened and the next one, locked, so the rack fits and says what comes next; owned weapons always show.
+		var top := 1
+		for t in range(1, (Items.LADDER.levels as Array).size() + 1):
+			if Run.combat_level() >= int((Items.LADDER.levels as Array)[t - 1]):
+				top = t
+		var by_tier: Array = []
+		for t in range(1, (Items.LADDER.levels as Array).size() + 1):
+			for id in out:
+				if Items.tier(id) == t and ((t >= top and t <= top + 1) or Run.data.inventory.has(id)):
+					by_tier.append(id)
+		out = by_tier
 	return out
 
 
@@ -83,6 +98,12 @@ func _use(id: String) -> void:
 			Run.data.potions += 1
 			Run.save()
 		return
+	if not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
+		h._say("Found only. Drops from %s." % Items.info(id).get("drops", "the land's foes"))
+		return
+	if not Items.wieldable(id, Run.combat_level()) and not (h.sell_mode and Run.data.inventory.has(id)):
+		h._say("Tier %s steel: it opens at combat %d (you are %d)." % [Items.tier_name(id), Items.tier_level(id), Run.combat_level()])
+		return
 	if not Run.data.inventory.has(id):
 		var price := int(Items.info(id).price)
 		if int(Run.data.gold) < price:
@@ -116,6 +137,20 @@ func _use(id: String) -> void:
 		var lvl := Run.upgrade_level(id)
 		if lvl >= Items.UPGRADE_MAX:
 			h._say("This blade can be honed no further.")
+			return
+		if Run.spares(id) > 0:
+			# Combine the spare into it: no garlic, but the smith's hands (Smithing).
+			var need := Items.combine_smithing(lvl)
+			if Run.skill("smithing") < need:
+				h._say("Combining to +%d takes Smithing %d (you have %d)." % [lvl + 1, need, Run.skill("smithing")])
+				return
+			Run.add_spare(id, -1)
+			Run.data.upgrades[id] = lvl + 1
+			Run.train("smithing", 40 * (lvl + 1))
+			Run.save()
+			Sfx.ui("coin")
+			h._say("Combined. %s +%d." % [Items.info(id).name, lvl + 1])
+			h.world.refresh_hero()
 			return
 		var cost := Items.upgrade_price(id, lvl)
 		if int(Run.data.gold) < cost:
@@ -190,8 +225,12 @@ func draw(s: Vector2) -> void:
 		var ix := _card_icon(id, r)
 		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
 		var name_w := r.size.x - 24 - ix - (72.0 if mastery else 0.0) if ix > 0.0 else r.size.x - 150
-		h._text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
-		h._text(Items.describe(id), r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix if ix > 0.0 else r.size.x - 140)
+		var rung := ("  " + Items.tier_name(id)) if tab == "weapon" else ""
+		if tab == "weapon" and Run.spares(id) > 0:
+			rung += "  (%d spare)" % Run.spares(id)
+		h._text(info.name + (" +%d" % lvl if lvl > 0 else "") + rung, r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
+		var found_only: bool = info.get("loot", false) and not owned
+		h._text(("Drops from %s." % info.get("drops", "the land's foes")) if found_only else Items.describe(id), r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix if ix > 0.0 else r.size.x - 140)
 		if not equipped:
 			var x := r.position.x + 16 + ix
 			for tok in _compare(id):
@@ -203,17 +242,28 @@ func draw(s: Vector2) -> void:
 		if mastery:
 			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - (44 if ix > 0.0 else 64), r.position.y + (30 if ix > 0.0 else 60)), 13, Color(0.6, 0.9, 1.0))
 		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d GARLIC" % info.price)
+		var locked := not equipped and not Items.wieldable(id, Run.combat_level())
+		if found_only:
+			status = "FOUND ONLY"
+		elif locked:
+			status = "COMBAT %d" % Items.tier_level(id)
 		if sell_mode and screen == "shop" and owned and not equipped:
 			status = "SELL %d" % int(int(info.price) * 0.4)
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
+		if (found_only or locked) and status != "SELL %d" % int(int(info.price) * 0.4):
+			sc = Color(0.7, 0.7, 0.7) if found_only else Color(0.9, 0.35, 0.3)
 		if ix > 0.0:
 			h.draw_rect(Rect2(r.position + Vector2(8, 70), Vector2(80, 20)), Color(0, 0, 0, 0.72))
 			h._text(status, r.position + Vector2(48, 86), 15, sc, true, 76.0)
 		else:
 			h._text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
 		if equipped and tab == "weapon" and screen == "shop" and lvl < Items.UPGRADE_MAX:
-			var cost := Items.upgrade_price(id, lvl)
-			h._text("HONE %d GARLIC" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
+			if Run.spares(id) > 0:
+				var need := Items.combine_smithing(lvl)
+				h._text("COMBINE  SMITHING %d" % need, Vector2(r.end.x - 90, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if Run.skill("smithing") >= need else Color(0.9, 0.35, 0.3))
+			else:
+				var cost := Items.upgrade_price(id, lvl)
+				h._text("HONE %d GARLIC" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
 
 	var foot := ""
 	var counts := Run.set_counts()
