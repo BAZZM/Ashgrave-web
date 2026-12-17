@@ -1325,11 +1325,14 @@ const BUDGET = {
       // readings plus about 2 MB. Raised: malloc title 60 to 66, ruins 70 to 72, duel-solo 71 to 73, tower 58 to 61,
       // duel-pack 65 to 67; video title 17.5 to 24, village 21 to 23, meadow 21 to 24; memory size 96 to 116 (the heap's
       // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
+      // 17 Dec 2026 (owner: yes to re-setting the phone limits by the written rule; docs/DECISIONS.md): the highest of two
+      // runs + 4 MB malloc (whole MB), + 2 MB video (to 0.5), x 1.25 draws (to 10); Ruins and Ashlands + 5 and + 3 MB. A limit
+      // the rule would have lowered was left as it was. Before: the 11 Dec limits, about 2 MB over their readings.
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [66, 24, 190], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
-        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [73, 25, 320], 'tower': [61, 15.5, 170], 'duel-pack': [67, 19.5, 220],
+        'title': [70, 24.5, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
+        'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 150], 'land-ashlands': [74, 25, 140],
+        'duel-solo': [76, 25, 320], 'tower': [64, 17, 210], 'duel-pack': [71, 21, 250],
       },
     },
   ],

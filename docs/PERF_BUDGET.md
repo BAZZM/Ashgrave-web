@@ -451,8 +451,25 @@ number someone liked: malloc in use, the highest of two runs + 4 MB, rounded up 
 to 0.5; draw calls, x 1.25, rounded up to 10; the Old Ruins and the Ashlands get 5 MB and 3 MB. A lane that makes a
 saving lowers the limit in the same PR. A lane that needs more says what it adds and what it measured, and the limit
 moves by that amount plus the margin on the owner's yes (a card), recorded in docs/DECISIONS.md. The phone tier's limits
-were last set at reading + about 2 MB (11 Dec), tighter than this rule, which is why every lane since has hit them;
-whether to re-set them by the rule is the owner's call (asked 16 Dec).
+were last set at reading + about 2 MB (11 Dec), tighter than this rule, which is why every lane since has hit them.
+**Re-set by the rule on 17 Dec 2026 (owner's yes)**, from two runs of this branch; a limit the rule would have lowered
+was left as it was. Phone tier (Safe, 844x390 at ratio 2), [malloc in use MB, video MB, draw calls]:
+
+| Stop | highest of two runs | limit before | limit now |
+|---|---|---|---|
+| title | 65.3, 22.4, 184 | 66, 24, 190 | 70, 24.5, 230 |
+| land-village | 64.5, 21.1, 234 | 65, 23, 240 | 69, 23.5, 300 |
+| land-meadow | 65.9, 22.2, 158 | 66, 24, 190 | 70, 24.5, 200 |
+| land-forest | 62.7, 17.1, 144 | 64, 20, 145 | 67, 20, 180 |
+| land-marsh | 63.2, 18, 173 | 64, 20, 190 | 68, 20, 220 |
+| land-quarry | 63.3, 17.7, 175 | 65, 20, 230 | 68, 20, 230 |
+| land-ruins | 70.3, 22.3, 119 | 72, 25.5, 120 | 76, 25.5, 150 |
+| land-ashlands | 68.8, 19.9, 107 | 70, 25, 110 | 74, 25, 140 |
+| duel-solo | 71.2, 23, 211 | 73, 25, 320 | 76, 25, 320 |
+| tower | 59.7, 15, 161 | 61, 15.5, 170 | 64, 17, 210 |
+| duel-pack | 66.5, 18.7, 196 | 67, 19.5, 220 | 71, 21, 250 |
+
+The wasm memory size limit stays at 116 MB (115 read).
 
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 
