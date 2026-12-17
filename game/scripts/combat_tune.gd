@@ -70,8 +70,9 @@ const B1 := {
 	pbreak_pitch = 0.8,         # layer L4 plays at this pitch factor for the player
 
 	# ---- Finisher camera (FINISHER and posture break/execution) ----
-	fin_x = 2.0,                # side of the foe, duel units (sign picked away from other foes)
-	fin_y = 1.2,
+	fin_look = 0.55,             # the finishing shots look this far from the hero's clash point to the foe's
+	fin_x = 6.0,                # side of the fight (at least; more when the fighters stand apart), duel units (sign picked away from other foes)
+	fin_y = 2.0,
 	fin_z_off = 0.3,            # added to the z midway between the fighters
 	fin_fov = 50.0,
 	fin_time = 0.4,             # move-in time
@@ -80,8 +81,9 @@ const B1 := {
 	fin_slow = 0.25,            # slow motion while the foe waits to be finished (unchanged)
 	fin_slow_time = 3.2,        # (unchanged)
 	push_time = 0.15,           # on the deciding swipe: push in...
-	push_frac = 0.65,           # ...this much of the way to the foe
-	push_fov = 42.0,
+	push_frac = 0.2,            # ...this much of the way to the fight (was 0.65: the camera ended inside the foe)
+	push_fov = 46.0,
+	push_min_dist = 2.6,        # never nearer the foe's clash point than this
 	push_freeze = 0.15,
 	push_slow = 0.3,
 	push_slow_time = 0.8,
