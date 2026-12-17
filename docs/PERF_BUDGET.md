@@ -428,6 +428,13 @@ The soak's video ceiling was lowered by the rule below (reading + 2 MB, rounded 
 same build: desktop stops 19.1 to 27.9 MB of video and 62.6 to 71.4 MB of malloc (ceilings 64 and 128); the phone tier
 did not move (it was already lean) and its readings sit 0.5 to 2 MB under its limits.
 
+**Still open: the page's own memory grows through the soak.** The renderer-process gate (20 MB a cycle) read 3.7,
+6.2, 32.8 and 35.0 over four 5-cycle runs of this change and 18.6 on dev; a 10-cycle run settles it at 20.8 MB a cycle,
+steady (433 to 656 MB), with the JS heap after a collection growing 5.7 MB a cycle (34 to 87 MB; dev: 8.5 over 5 cycles)
+while malloc, video, nodes and resources stay flat. So it is on the page's JavaScript side, it is on dev too, and
+`perf-soak` passes or fails on it by where cycle 2 happens to read. Not found yet (candidates: sound playback copies,
+fetched file bodies). It does not exist in the desktop build, which has no browser.
+
 **No pack figure first.** A figure that is going to be dressed hides its KayKit body until the outfit is on (`_veil`),
 so it arrives dressed instead of changing shape in front of the player: every figure on desktop, the fighters of a duel
 on the phone tier (a phone crowd can wait seconds for its turn). If the outfit is not on within 6 seconds the KayKit
