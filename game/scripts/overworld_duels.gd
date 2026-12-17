@@ -14,49 +14,29 @@ var last_fight_t := -99.0
 ## whose conditions hold, or by `--questfoe=`, so the title and a game before Act 3 never compile it.
 var qfoes: RefCounted
 var _q_t := 0.0
-var _q_ask := "?"
 
 
 func _init(owner_world: Overworld) -> void:
 	ow = owner_world
 
 
-## Once a second: is a quest foe due? Then every frame the standing ones face the hero.
+## Once a second: is a quest foe due (a row of foes.json `quest` with its `when` met)? From then on quest_foes.gd runs.
 func _process(delta: float) -> void:
 	if ow.hero == null or ow.duel != null or ow.war != null or not ow.started:
 		return
 	if qfoes != null:
-		qfoes.face(delta)
+		qfoes.frame(delta)
+		return
 	_q_t -= delta
 	if _q_t > 0.0:
 		return
 	_q_t = 1.0
-	if qfoes == null:
-		if _q_ask == "?":
-			# The test hook, asked once: `--questfoe=KEYS` or, on the web, `?questfoe=KEYS` in the page's address.
-			_q_ask = ""
-			for a in OS.get_cmdline_user_args():
-				if a.begins_with("--questfoe="):
-					_q_ask = a.trim_prefix("--questfoe=")
-			if _q_ask == "" and OS.has_feature("web"):
-				_q_ask = str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('questfoe') || ''", true))
-		if _q_ask == "" and not _quest_due():
-			return
-		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow, _q_ask)
-	qfoes.tick()
-
-
-## Whether some row of foes.json `quest` has its `when` met (asked here so quest_foes.gd need not be loaded to ask).
-func _quest_due() -> bool:
+	var due := Run.args_ask(["--questfoe="])
 	var rows: Dictionary = Content.file("foes").get("quest", {})
 	for key in rows:
-		var w: Array = rows[key].get("when", [])
-		var ok := not w.is_empty()
-		for c: String in w:
-			ok = ok and Quests.cond(c)
-		if ok:
-			return true
-	return false
+		due = due or (rows[key].when as Array).all(Quests.cond)
+	if due:
+		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
 
 
 func _start_duel(e: Dictionary) -> void:
@@ -82,7 +62,7 @@ func _start_duel(e: Dictionary) -> void:
 	for g in group:
 		(g.node as FighterVisual).set_walk(0.0)
 		if quest:
-			foes.append({"node": g.node, "def": EnemyDef.make_quest(g.quest), "enc": qfoes.encounter(g)})
+			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
 		else:
 			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
 	_duel_ents = group

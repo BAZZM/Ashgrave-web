@@ -14,7 +14,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `items.json` | `slots`, `starting` kit, `weapons`, `armour` (helms, armour, shields, rings), `ranged`, `spells`, `sets`, `element_colors`, `upgrade_max`, `flask_price`, `max_flasks`, weapon `families`, and `hero_look` (what each item changes on the hero) | `Items.WEAPONS`, `Items.ARMOUR`, ... , `Items.hero_look()` |
 | `crafting.json` | `materials` (name, sell price, `meal` healing), `tool_names`, `recipes` | `Craft.MATS`, `Craft.TOOL_NAMES`, `Craft.RECIPES` |
 | `skills.json` | `skills`, the `combat` five, `max_level`, `xp_curve`, `perks` | `Craft.SKILLS`, `Craft.COMBAT`, `Craft.MAX_LEVEL`, `Craft.xp_for()`, `Craft.PERKS` |
-| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed), `quest` (the foes a quest stands at a place) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `make_quest()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
+| `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed), `quest` (the foes a quest stands at a place) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
@@ -114,7 +114,7 @@ path with the encounter `{"wild": <key>}`: the loot table of that key in `loot.j
 `Quests.on_kill(<key>)`. A loss leaves it standing. The figure is the `rig.json` row of its key (and the outfit of that
 name in `models/mod_manifest.json`). Barks are keyed by display name, as for any foe.
 
-Test arguments: `--questfoe=gaz,king` (or `all`; `?questfoe=` on the page) stands those rows whatever the quests say
+Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the quests say
 (one that falls is gone for the session; a row with `after` waits for that one when both are asked for).
 `--boss-bot=abbess,raider,gaz:spare` (`boss_bot.gd`, with `--autoplay=gather`) meets and fights them in that order,
 taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the

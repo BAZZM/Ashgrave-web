@@ -6,7 +6,7 @@ Second agent on this lane (the first was cut off; its WIP commit `3fd3030` held 
 ## Done, per contract item
 
 1. **Quest foes.** `foes.json` group `quest`; `game/scripts/quest_foes.gd` (new, loaded lazily by
-   `overworld_duels.gd` `_process` once a row's `when` holds or `--questfoe=` asks); `EnemyDef.make_quest()`;
+   `overworld_duels.gd` `_process` once a row's `when` holds or `--questfoe=` asks); `make_def()` in the same script;
    entity type `qfoe` (prompt FIGHT in `overworld_interact.gd`); the duel is `overworld_duels.gd` `_start_duel`, the foe
    alone, encounter `{"id", "wild": <key>, "spare_flag"?}`. A win goes down `Run.on_win`'s land path: loot table of the
    key, `Quests.on_kill(key)`. A loss leaves it standing. Documented in `docs/CONTENT_DATA.md`, "Quest foes".
@@ -32,7 +32,7 @@ in `land.gd`; landmarks in `overworld_places.gd` (bell, ring of nine glass shard
 
 ## Debug arguments
 
-- `--questfoe=KEYS` (or `all`; `?questfoe=` on the page): stand those rows whatever the quests say.
+- `--questfoe=KEYS` (or `all`): stand those rows whatever the quests say.
 - `--boss-bot=PLAN` with `--autoplay=gather`: e.g. `abbess,raider,raider,raider,gaz:spare,precentor,king,jamsheed_last`.
 - `--boss-view=S`, `--boss-hold=S`: hold on the land and in the duel for pictures (`BOSS_SHOTS=DIR node tools/check.js bosses`).
 

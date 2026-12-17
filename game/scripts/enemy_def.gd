@@ -30,8 +30,8 @@ var look := {}
 
 ## The foes are data: game/data/foes.json (docs/CONTENT_DATA.md). "tower" holds the five archetypes with their
 ## attack patterns and how loops, tiers and the elite and lesser variants scale them; "wild" the land's foes
-## (Land.FOES), "ranged" what an archer or a caster swaps in and "quest" the foes a quest stands at a place (Act 3's
-## bosses). The functions below only read it.
+## (Land.FOES) and "ranged" what an archer or a caster swaps in. The functions below only read it. ("quest", the foes a
+## quest stands at a place, is read by quest_foes.gd, which is loaded only when one is due.)
 const DIRS := {"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "O": AttackDef.Dir.OVER, "T": AttackDef.Dir.THRUST}
 
 
@@ -113,50 +113,10 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 	return e
 
 
-## A quest foe (foes.json `quest`, docs/CONTENT_DATA.md "Quest foes"): one that stands at a place while its quest asks
-## for it (quest_foes.gd). Its row holds its own numbers and attacks: `max_hp`, `damage` (what a combo's damage
-## multiplies), `stats` (any of the fields above), `combos` and `enraged`, `weak`, `resist`, `kind` ("guardian" gives
-## the boss rules: the blade lock on a heavy blow, the finisher, a share of health for a broken guard) and, for one
-## that throws, `ranged` (the `ranged` table's look and title; the attacks stay the row's own). A row with `as` is a
-## roaming boss met by appointment (`jamsheed_last`): that boss's own def and look, `hp` and `dmg` times his.
-static func is_quest(id: String) -> bool:
-	return (Content.file("foes").get("quest", {}) as Dictionary).has(id)
-
-
-static func make_quest(id: String) -> EnemyDef:
-	var f: Dictionary = Content.dict("foes", "quest")[id]
-	if f.has("as"):
-		var e2: EnemyDef = (load("res://scripts/%s.gd" % f["as"]) as GDScript).call(&"make_def")
-		e2.max_hp *= float(f.get("hp", 1.0))
-		_scale_damage(e2, float(f.get("dmg", 1.0)))
-		return e2
-	var e := EnemyDef.new()
-	e.display_name = f.name
-	e.title = f.get("title", "")
-	e.kind = f.get("kind", "wild")
-	e.max_hp = float(f.max_hp)
-	for k in f.get("stats", {}):
-		e.set(k, f.stats[k])
-	e.weak = f.get("weak", "")
-	e.resist = f.get("resist", "")
-	e.combos = _combos(f.combos, float(f.damage))
-	e.enraged_combos = _combos(f.get("enraged", []), float(f.damage))
-	e.look = {"style": f.style, "scale": f.scale, "body": f.body, "accent": f.accent}
-	var kind_r: String = f.get("ranged", "")
-	if kind_r != "":
-		var r: Dictionary = Content.dict("foes", "ranged")[kind_r]
-		e.ranged = true
-		var over: Dictionary = (r.over as Dictionary).duplicate(true)
-		for k in over:
-			if over[k] is String and (over[k] as String).begins_with("@"):
-				over[k] = f[(over[k] as String).substr(1)]
-		e.look["over"] = over
-	return e
-
-
 static func make_wild(id: String) -> EnemyDef:
-	if not Land.FOES.has(id) and is_quest(id):
-		return make_quest(id)  # `--wild=abbess` and a land duel's encounter name a quest foe the same way
+	if not Land.FOES.has(id) and (Content.file("foes").get("quest", {}) as Dictionary).has(id):
+		# A quest foe (quest_foes.gd), which `--wild=abbess` and a won duel's encounter name the same way.
+		return (load("res://scripts/quest_foes.gd") as GDScript).call(&"make_def", id)
 	var f: Dictionary = Land.FOES[id]
 	var rules := Content.dict("foes", "wild_rules")
 	var e := make_for(int(f.arche), 0)

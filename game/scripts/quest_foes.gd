@@ -15,7 +15,7 @@ extends RefCounted
 ## Not loaded until a row is due (overworld_duels.gd asks once a second), so the title and a game before Act 3 never
 ## compile this. Each figure is a child of its place's chunk and goes with it.
 ##
-## Test hooks: `--questfoe=gaz,king` (or `all`; on the web `?questfoe=`) stands those rows whatever the quests say;
+## Test hooks: `--questfoe=gaz,king` (or `all`) stands those rows whatever the quests say;
 ## one that falls is gone for the session, and a row with `after` waits for that one to fall when both are asked for.
 ## `--boss-bot=PLAN` (boss_bot.gd, tools/check.js `bosses`) walks the hero through them.
 
@@ -31,6 +31,43 @@ static func rows() -> Dictionary:
 	return Content.file("foes").get("quest", {})
 
 
+## A quest foe (foes.json `quest`, docs/CONTENT_DATA.md "Quest foes"): one that stands at a place while its quest asks
+## for it (quest_foes.gd). Its row holds its own numbers and attacks: `max_hp`, `damage` (what a combo's damage
+## multiplies), `stats` (any of the fields above), `combos` and `enraged`, `weak`, `resist`, `kind` ("guardian" gives
+## the boss rules: the blade lock on a heavy blow, the finisher, a share of health for a broken guard) and, for one
+## that throws, `ranged` (the `ranged` table's look and title; the attacks stay the row's own). A row with `as` is a
+## roaming boss met by appointment (`jamsheed_last`): that boss's own def and look, `hp` and `dmg` times his.
+static func make_def(id: String) -> EnemyDef:
+	var f: Dictionary = Content.dict("foes", "quest")[id]
+	if f.has("as"):
+		var e2: EnemyDef = (load("res://scripts/%s.gd" % f["as"]) as GDScript).call(&"make_def")
+		e2.max_hp *= float(f.get("hp", 1.0))
+		EnemyDef._scale_damage(e2, float(f.get("dmg", 1.0)))
+		return e2
+	var e := EnemyDef.new()
+	e.display_name = f.name
+	e.title = f.get("title", "")
+	e.kind = f.get("kind", "wild")
+	e.max_hp = float(f.max_hp)
+	for k in f.get("stats", {}):
+		e.set(k, f.stats[k])
+	e.weak = f.get("weak", "")
+	e.resist = f.get("resist", "")
+	e.combos = EnemyDef._combos(f.combos, float(f.damage))
+	e.enraged_combos = EnemyDef._combos(f.get("enraged", []), float(f.damage))
+	e.look = {"style": f.style, "scale": f.scale, "body": f.body, "accent": f.accent}
+	var kind_r: String = f.get("ranged", "")
+	if kind_r != "":
+		var r: Dictionary = Content.dict("foes", "ranged")[kind_r]
+		e.ranged = true
+		var over: Dictionary = (r.over as Dictionary).duplicate(true)
+		for k in over:
+			if over[k] is String and (over[k] as String).begins_with("@"):
+				over[k] = f[(over[k] as String).substr(1)]
+		e.look["over"] = over
+	return e
+
+
 static func _when(row: Dictionary) -> bool:
 	var w: Array = row.get("when", [])
 	if w.is_empty():
@@ -41,10 +78,11 @@ static func _when(row: Dictionary) -> bool:
 	return true
 
 
-func _init(world: Overworld, ask: String) -> void:
+func _init(world: Overworld) -> void:
 	ow = world
-	forced = Array(ask.split(",", false))
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--questfoe="):
+			forced = Array(a.trim_prefix("--questfoe=").split(",", false))
 		if a.begins_with("--boss-bot="):
 			bot = (load("res://scripts/boss_bot.gd") as GDScript).new(self, ow, a.trim_prefix("--boss-bot="))
 
@@ -104,16 +142,16 @@ static func figure(key: String) -> Array:
 	var row: Dictionary = rows()[key]
 	if row.has("as"):
 		return [row["as"], (load("res://scripts/%s.gd" % row["as"]) as GDScript).call(&"look")]
-	return [key, EnemyDef.make_quest(key).look]
+	return [key, make_def(key).look]
 
 
 static func label(key: String) -> String:
 	var row: Dictionary = rows()[key]
-	var name_: String = row.name if row.has("name") else EnemyDef.make_quest(key).display_name
+	var name_: String = row.name if row.has("name") else make_def(key).display_name
 	return "%s  Lv %d" % [name_, int(row.get("level", 1))]
 
 
-## Once a second (overworld_duels.gd), and at once after a duel: stand who is due, take away who is not.
+## Once a second (frame()), and at once after a duel: stand who is due, take away who is not.
 func tick() -> void:
 	for i in range(ents.size() - 1, -1, -1):
 		var e: Dictionary = ents[i]
@@ -175,8 +213,16 @@ func _remove(e: Dictionary) -> void:
 		ow.near = {}
 
 
-## Every frame while some stand: each turns to face the hero when near.
-func face(delta: float) -> void:
+## Every frame the land runs (overworld_duels.gd): the standing ones turn to face the hero when near, and once a
+## second tick() asks who is due.
+var _tick_t := 0.0
+
+
+func frame(delta: float) -> void:
+	_tick_t -= delta
+	if _tick_t <= 0.0:
+		_tick_t = 1.0
+		tick()
 	for e: Dictionary in ents:
 		if not is_instance_valid(e.node):
 			continue
