@@ -42,6 +42,12 @@ var _flick_l := false
 var _trig := {}
 var _click := false
 var _test := false  # `--padtest`: no pad is plugged in; pad 0's events are made by desk_test.gd
+## Axes seen at rest (17 Dec 2026): an axis counts only once it has been read near its centre (the sticks) or let go (the
+## triggers). A stick that drifts hard, or a device Windows lists as a joystick whose axes sit at an end (a wheel, a
+## flight stick, some headsets), otherwise walked the hero or turned the camera on its own: the owner's camera kept
+## swinging round while they held W, so the hero ran across the view. Cleared when a pad comes or goes.
+var _armed := {}
+var _pad := -1
 
 
 func _ready() -> void:
@@ -51,7 +57,29 @@ func _ready() -> void:
 
 
 func _on_pad(id: int, on: bool) -> void:
-	print("DESK pad %d %s" % [id, Input.get_joy_name(id) if on else "off"])
+	print("DESK pad %d %s%s" % [id, Input.get_joy_name(id) if on else "off", " (known gamepad)" if on and Input.is_joy_known(id) else ""])
+	_armed.clear()
+
+
+## The pad to read: the first one the engine knows as a gamepad, else the first one there is.
+func _pick_pad() -> int:
+	if _test:
+		return 0
+	var pads := Input.get_connected_joypads()
+	for id in pads:
+		if Input.is_joy_known(id):
+			return id
+	return pads[0]
+
+
+## An axis as it reads, or 0 until it has been seen at rest (within `rest` of 0).
+func _axis(pad: int, axis: JoyAxis, rest := DEAD) -> float:
+	var v := Input.get_joy_axis(pad, axis)
+	if not _armed.has(axis):
+		if absf(v) >= rest:
+			return 0.0
+		_armed[axis] = true
+	return v
 
 
 ## The world scene (the land or the tower), or null.
@@ -112,7 +140,7 @@ func _input(event: InputEvent) -> void:
 	if desk.ui.is_open():
 		return
 	var b := event as InputEventJoypadButton
-	if b != null:
+	if b != null and (_test or b.device == _pad):
 		_button(b.button_index, b.pressed)
 		get_viewport().set_input_as_handled()
 
@@ -166,9 +194,12 @@ func _process(delta: float) -> void:
 	if desk.ui.is_open():
 		_release_all()
 		return
-	var pad: int = 0 if _test else Input.get_connected_joypads()[0]
-	var l := Vector2(Input.get_joy_axis(pad, JOY_AXIS_LEFT_X), Input.get_joy_axis(pad, JOY_AXIS_LEFT_Y))
-	var r := Vector2(Input.get_joy_axis(pad, JOY_AXIS_RIGHT_X), Input.get_joy_axis(pad, JOY_AXIS_RIGHT_Y))
+	var pad := _pick_pad()
+	if pad != _pad:
+		_pad = pad
+		_armed.clear()
+	var l := Vector2(_axis(pad, JOY_AXIS_LEFT_X), _axis(pad, JOY_AXIS_LEFT_Y))
+	var r := Vector2(_axis(pad, JOY_AXIS_RIGHT_X), _axis(pad, JOY_AXIS_RIGHT_Y))
 	var duel := _duel()
 	var world := _world()
 	if l.length() > DEAD and pointer and not _click:
@@ -193,7 +224,7 @@ func _process(delta: float) -> void:
 				_flick_l = true
 				duel.call("input_dodge", -1 if l.x < 0.0 else 1)
 			for axis in TRIGGERS:
-				var on := Input.get_joy_axis(pad, axis) > 0.5
+				var on := _axis(pad, axis, 0.5) > 0.5
 				if on != bool(_trig.get(axis, false)):
 					_trig[axis] = on
 					_key(TRIGGERS[axis], on)
