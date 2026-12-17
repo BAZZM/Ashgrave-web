@@ -26,6 +26,11 @@ const SEEN_MS := 30000
 ## A state this many steps or fewer behind the newest one held is a late copy
 ## from a slower relay. Further behind than that means the sender restarted.
 const LATE_STEPS := 40
+## The most players held at once: far more than a relay has ever carried, so that a flood of made-up ids cannot grow
+## the list (and a figure for each) without end. An id past it waits until a held one goes stale.
+const MAX_PLAYERS := 64
+## An id is 8 hex digits.
+const ID_MAX := 32
 
 enum { IDLE, OPENING, HELLO, LIVE }
 
@@ -291,24 +296,71 @@ func _parse(link: Link, now: int) -> void:
 					_incoming(topic, parsed, now)
 
 
+static func _is_num(v: Variant) -> bool:
+	return typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v))
+
+
+## A state as heard from the relay, made safe to read: only the keys the game knows, each of its own type and in a
+## sane range. Empty when the state cannot be used (a position that is not two finite numbers, or nothing known in
+## it). A key of the wrong type is left out, and the readers fall back on their defaults.
+static func clean_state(data: Dictionary) -> Dictionary:
+	var out := {}
+	if data.has("x") or data.has("z"):
+		if not (_is_num(data.get("x")) and _is_num(data.get("z"))):
+			return {}
+		out["x"] = clampf(float(data.x), -10000.0, 10000.0)
+		out["z"] = clampf(float(data.z), -10000.0, 10000.0)
+	if _is_num(data.get("yw")):
+		out["yw"] = clampf(float(data.yw), -1.0e6, 1.0e6)
+	if _is_num(data.get("h")):
+		out["h"] = clampf(float(data.h), 0.0, 100.0)
+	for k in ["cl", "w", "l", "up", "q"]:
+		if _is_num(data.get(k)):
+			out[k] = int(clampf(float(data[k]), 0.0, 1000.0 if k == "up" else 1.0e15))
+	if data.get("n") is String:
+		out["n"] = str(data.n).left(16)
+	for k in ["d", "tw", "zone"]:
+		var b: Variant = data.get(k)
+		if typeof(b) == TYPE_BOOL:
+			out[k] = bool(b)
+		elif _is_num(b):
+			out[k] = float(b) != 0.0
+	if data.get("eq") is Dictionary:
+		var eq := {}
+		var worn: Dictionary = data.eq
+		for slot in worn:
+			var item: Variant = worn[slot]
+			if eq.size() < 12 and slot is String and item is String and str(slot).length() <= 24 and str(item).length() <= 48:
+				eq[slot] = item
+		out["eq"] = eq
+	return out
+
+
 func _incoming(topic: String, data: Dictionary, now: int) -> void:
 	var parts := topic.split("/")
 	if parts.size() < 4:
 		return
 	if parts[2] == "p":
 		var id := parts[3]
-		if id == my_id:
+		if id == my_id or id == "" or id.length() > ID_MAX:
 			return
-		if players.has(id) and data.has("q") and players[id].has("q"):
-			var behind := int(players[id].q) - int(data.q)
+		var state := clean_state(data)
+		if state.is_empty():
+			return
+		if players.has(id) and state.has("q") and players[id].has("q"):
+			var behind := int(players[id].q) - int(state.q)
 			if behind >= 0 and behind <= LATE_STEPS:
 				players[id].seen = now
 				return
-		data.seen = now
-		players[id] = data
+		if not players.has(id) and players.size() >= MAX_PLAYERS:
+			return
+		state.seen = now
+		players[id] = state
 	elif parts[2] == "c" and parts[3] == my_id:
-		var from := String(data.get("from", ""))
-		if from == "" or from == my_id:
+		if not (data.get("from") is String):
+			return
+		var from: String = data.from
+		if from == "" or from == my_id or from.length() > ID_MAX:
 			return
 		if data.has("mid"):
 			var key := from + "/" + str(data.mid)

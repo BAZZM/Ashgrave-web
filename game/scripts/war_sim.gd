@@ -129,10 +129,42 @@ func to_dict() -> Dictionary:
 		"nodes": nodes.duplicate(true), "bank": bank.duplicate(), "queue": _queue.duplicate(true), "seq": _seq, "digest": digest}
 
 
-## False when d is not a state this version made; the sim is then left as it was.
+## True when `d` is a dictionary with every key of `keys`: text under those in `text`, a dictionary under those in
+## `dicts`, a number or a bool under the rest.
+static func _whole(d: Variant, keys: Array, text: Array, dicts: Array = []) -> bool:
+	if not (d is Dictionary and (d as Dictionary).has_all(keys)):
+		return false
+	for k: String in keys:
+		var v: Variant = d[k]
+		if k in text:
+			if not v is String:
+				return false
+		elif k in dicts:
+			if not v is Dictionary:
+				return false
+		elif not typeof(v) in [TYPE_INT, TYPE_FLOAT, TYPE_BOOL]:
+			return false
+	return true
+
+
+## False when d is not a state this version made, or is a damaged one (a key missing or of the wrong kind); the sim
+## is then left as it was.
 func from_dict(d: Dictionary) -> bool:
 	if int(d.get("v", 0)) != VERSION or not (d.get("players") is Dictionary and d.get("nodes") is Dictionary and d.get("bank") is Dictionary):
 		return false
+	if not _whole(d, ["tick", "seed", "rng", "seq", "digest"], ["rng", "digest"]) or not _whole(d.bank, ["x", "z", "r"], []):
+		return false
+	for id in d.players:
+		if not _whole(d.players[id], ["name", "x", "z", "dx", "dz", "going", "gx", "gz", "node", "left", "bag", "bank"], ["name", "node"], ["bag", "bank"]):
+			return false
+	for id in d.nodes:
+		if not _whole(d.nodes[id], ["x", "z", "mat", "label", "kind", "charges", "back"], ["mat", "label", "kind"]):
+			return false
+	if not d.get("queue", []) is Array:
+		return false
+	for c: Variant in d.get("queue", []):
+		if not c is Dictionary:
+			return false
 	tick = int(d.tick)
 	world_seed = int(d.seed)
 	_rng.seed = world_seed
