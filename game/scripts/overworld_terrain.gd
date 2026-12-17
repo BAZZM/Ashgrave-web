@@ -169,6 +169,8 @@ func _ground_arrays(origin: Vector2) -> Array:
 
 
 func _ground_mesh(origin: Vector2, textured := false) -> ArrayMesh:
+	if not textured and Look.ground_inked():
+		return load("res://scripts/ground_ink.gd").mesh(origin)  # loaded on the desktop tier only
 	var n := GROUND_N
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -242,6 +244,8 @@ func _trees_textured() -> bool:
 
 
 func _ground_material(textured: bool) -> Material:
+	if not textured and Look.ground_inked():
+		return Look.ground_ink()  # the cel look on the desktop tier: the inked ground
 	if not textured and Look.high():
 		return Look.ground_high()  # the desktop build's High in the cel look: flat bands
 	var gm: Material = TexKit.terrain(TexKit.GRAIN, TexKit.world_pal()) if textured else Kit.mat("ground", Color.WHITE, 0.95, 0.0, true)
@@ -347,7 +351,8 @@ func _follow_quality(build_all: bool) -> void:
 			# The same mesh under the level's material (High's banded ground comes and goes with the level).
 			var gm := _ground_material(bool(ow._chunks[k].get("tex", false)))
 			if (ow._chunks[k].ground as MeshInstance3D).material_override != gm:
-				(ow._chunks[k].ground as MeshInstance3D).material_override = gm
+				# The inked ground has its own mesh (road data per triangle), so the mesh follows the material.
+				_apply_look(ow._chunks[k], bool(ow._chunks[k].get("tex", false)))
 		# Only chunks not already in the wanted look (a press that changes nothing re-meshes nothing).
 		if ow._chunks.has(k) and ow._chunks[k].has("ground") and is_instance_valid(ow._chunks[k].ground) and bool(ow._chunks[k].get("tex", false)) != want:
 			_apply_look(ow._chunks[k], want)
@@ -539,6 +544,7 @@ func _step_batch() -> void:
 			mmi.position = shift
 			mmi.visibility_range_end = clutter
 		mmi.material_override = data[2]
+		mmi.material_overlay = Kit.tree_hull(mm.mesh)
 		if tk != "":
 			var tm: Material = TexKit.tree_cards_mat() if tk == "cards" else TexKit.tree_mat(tk)
 			if tm != null:
@@ -558,6 +564,7 @@ func _step_batch() -> void:
 		var pmi := MultiMeshInstance3D.new()
 		pmi.multimesh = pm
 		pmi.material_override = g.mat
+		pmi.material_overlay = Kit.tree_hull(g.mesh)
 		if not g.shadow:
 			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if g.tree != "":
@@ -630,7 +637,15 @@ func _scatter(multi: Dictionary, mesh_key: String, mat_key: String, tint: Color,
 		multi[key] = [[], [], Kit.mat("mm_" + mat_key, Color.WHITE, 0.9, 0.0, true), tk]
 	var basis := Basis(Vector3.UP, spin).scaled(Vector3(size, size * squash, size))
 	multi[key][0].append(Transform3D(basis, Vector3(p.x, Land.height(p.x, p.y) - 0.05, p.y)))
-	multi[key][1].append(Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop"), false, Land.biome(p.x, p.y)) if Look.on() else tint)
+	var col := Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop"), false, Land.biome(p.x, p.y)) if Look.on() else tint
+	multi[key][1].append(col.lerp(Mats.CEL_ASH, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
+
+
+## Which of a kind's `n` shapes stands at `p` in the cel look on the desktop tier (`first`, then "1", "2": overworld_dress.gd
+## TREES, ROCKS), picked by place, not by the roll. Each shape is a batch of its own, and its ink line.
+func _variant(p: Vector2, n: int, first := "") -> String:
+	var i := int(fposmod(sin(p.x * 41.17 + p.y * 17.93) * 9731.7, 1.0) * n) if Kit.dressed() else 0
+	return str(i) if i > 0 else first
 
 
 func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: String, p: Vector2, spin: float, size: float, rng: RandomNumberGenerator) -> void:
@@ -638,8 +653,13 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 	match kind:
 		"tree":
 			var pine := Land.tree_at(p.x, p.y) == "pine"
-			_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_pine" if pine else "bark_dec")
 			var leaf := Color(0.12, 0.28, 0.16) if pine else Color(0.2, 0.42, 0.16).lerp(Color(0.34, 0.45, 0.14), rng.randf())
+			if Kit.dressed():
+				# The cel look, desktop tier: trunk and crown are one mesh, so one batch (and one ink line) for each shape of tree.
+				_scatter(multi, ("pine" if pine else "oak") + _variant(p, 2 if pine else 3, "0"), "leaf", leaf, p, spin, size)
+				chunk.obstacles.append(Vector3(p.x, p.y, 0.55 * size))
+				return
+			_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_pine" if pine else "bark_dec")
 			_scatter(multi, "pine" if pine else "oak", "leaf", leaf, p, spin, size, 1.0, "leaf_pine" if pine else "leaf_broad")
 			# Cutout cards on broadleaf trees only (never conifers, dead or burnt trees): the ragged edge.
 			if not pine and _cards_on:
@@ -648,15 +668,18 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 		"dead":
 			# BOOOKINESS: a third of the dead trees live again per level (picked by place, not by the roll, so the rest stays put).
 			if b in Land.HEAL and fposmod(sin(p.x * 12.9898 + p.y * 78.233) * 43758.5453, 1.0) < Land.heal(b):
-				_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_dec")
-				_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
+				if Kit.dressed():
+					_scatter(multi, "oak" + _variant(p, 3, "0"), "leaf", Color(0.26, 0.42, 0.16), p, spin, size)
+				else:
+					_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_dec")
+					_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 				return
-			_scatter(multi, "dead", "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
+			_scatter(multi, "dead" + _variant(p, 3), "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			_scatter(multi, "rock", "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * 1.3, rng.randf_range(0.7, 1.6))
+			_scatter(multi, "rock" + _variant(p, 2), "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * 1.3, rng.randf_range(0.7, 1.6))
 			chunk.obstacles.append(Vector3(p.x, p.y, 1.2 * size))
 		"reed":
 			for i in 4:
