@@ -74,6 +74,8 @@ func e_gain(amount: float) -> bool:
 		return false
 	_e_idle = 0.0
 	d.e_posture = minf(d.e_posture + amount * d.break_mult, d.def.break_max)
+	if d.e_posture >= d.def.break_max * 0.5:
+		d.teach("posture", "PARRIES FILL THE GOLD BAR. FILL IT TO BREAK THE GUARD.")
 	if d.e_posture < d.def.break_max:
 		return false
 	_e_full()

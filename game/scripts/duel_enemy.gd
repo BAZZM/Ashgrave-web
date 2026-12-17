@@ -117,6 +117,7 @@ func _tick_enemy(delta: float) -> void:
 			d.e_timer -= delta
 			if d.cur_attack.feint and not _feinted and d.e_timer <= d.windup_total * 0.45:
 				_feinted = true
+				d.teach("feint", "A FEINT. WAIT FOR THE REAL SWING.")
 				d._feint_hold = 0.42 / d.e_speed
 				d.enemy.play(&"feint", 0, d._feint_hold)
 				return
@@ -191,6 +192,10 @@ func _to_idle(gap: float) -> void:
 func _begin_attack() -> void:
 	d.cur_attack = d.combo[d.combo_i]
 	d.e_state = Duel.EState.WINDUP
+	if d.shot() != "":
+		d.teach("deflect", "A SHOT. PARRY LATE TO SEND IT BACK.")
+	elif d.cur_attack.heavy:
+		d.teach("heavy", "PURPLE IS A HEAVY BLOW. NO BLOCK: PARRY OR DODGE.")
 	d.e_timer = d.cur_attack.windup / (d.e_speed * (0.8 if d.chill > 0.0 else 1.0))
 	d.windup_total = d.e_timer
 	_feinted = false

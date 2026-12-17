@@ -447,6 +447,13 @@ func begin() -> void:
 	if started:
 		return
 	started = true
+	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
+	if not others.is_empty():
+		teach("pack", "MORE THAN ONE. WATCH THE EDGES FOR !")
+	elif ranged_id != "":
+		teach("sidearm", "SIDEARM: LOOSE IT WHILE THE FOE WINDS UP.")
+	elif spell_id != "":
+		teach("spell", "THE SPELL FILLS AS YOU PARRY.")
 	_met_before = Run.data.met.has(def.display_name)
 	if not _met_before and def.kind == "guardian":
 		Run.data.met.append(def.display_name)
@@ -588,6 +595,7 @@ func show_panel(mid: Vector3) -> void:
 func _lock_start(perfect: bool) -> void:
 	var r: Dictionary = Tune.READ
 	lock = float(r.lock_perfect if perfect else r.lock_start)
+	teach("lock", "BLADES LOCKED. DRAG TO PUSH THROUGH.")
 	ai._open(float(r.lock_time), "lock")
 	riposte = ""
 	enemy.play(&"guard")
@@ -1052,6 +1060,7 @@ func input_dodge(dir: int) -> void:
 		return
 	if dodge_charges < 1.0:
 		hud.float_text("WINDED", player.get_clash_point() + Vector3(0, 0.6, 0), Color(0.7, 0.8, 1.0))
+		teach("winded", "WINDED. THE DIAMONDS REFILL.")
 		return
 	dodge_charges -= 1.0
 	tlog("dodge %d" % dir)
