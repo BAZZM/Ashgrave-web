@@ -1,5 +1,7 @@
 # Ashgrave Act 2, part one: The Drowned Crown
 
+> **17 Dec 2026, retuned.** Foe levels and quest rewards were reset to the gameplay thread's scale (PR 89): abbess 13, raider 15, precentor 19, gaz 20, king 22, Jamsheed's last duel 20; `a2_bell` pays 250 garlic, blade and guard XP; `a3_raid` 300, `a3_glass` and `a3_ledger` 350, `a3_rite` 400, `a3_court` 600, in blade, guard and vitality XP (no slaying XP); an item already owned pays 200 garlic. Where a block below differs, `game/data/` is right.
+
 This is the text of part one exactly as built (`game/data/quests_act2.json` since lane E1; before that `game/scripts/quest_data_act2.gd`; merged by `quests.gd`). It
 follows `docs/story/ACT1.md` in layout and `docs/STORY_BIBLE.md` section 9 in schema. Every block is valid
 JSON. It was written from the editor's review (`docs/story/REVIEW_S3.md`); where the bible and the review

@@ -586,7 +586,7 @@ static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
-		var f: Dictionary = Land.FOES.get(encounter.wild, {})
+		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
 		out.gold = int(6 + int(f.get("level", 1)) * 3.3) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)

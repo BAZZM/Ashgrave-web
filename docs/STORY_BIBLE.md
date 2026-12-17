@@ -185,13 +185,16 @@ Actions today: talk, reach, kill, bring, choose. New: `find` (relic held), `win`
 
 ## 8. Endings and the loop
 
-|Player does|It means|Later loops|
-|---|---|---|
-|Finishes the Regent (S:37)|The armour stands again, truly hollow|Maren: "You reached the top, and the fire still burns."|
-|Spares him (D:770)|Ansel dies released; the pyre goes dark; the door stays open|The hearth's coal relights it. If `a3_hearth` sent Maren up, his eyes are under the helm; every Regent line fits (S:17)|
-|Takes the throne (D:786)|The player keeps the fire; their heir climbs next|The Usurper King needs barks: heir letters quoted back ("To my heir: I said finish it.")|
+Since Act 3 (17 Dec 2026; `docs/story/ACT3.md`, `docs/story/ACT3_PLAN.md`) there are four endings, taken at the Regent's finisher and stored in `flags.ending`. There is no hearth menu: what the player did before decides what is offered and who speaks after.
 
-A new heir (R:431): Maren stops counting, Wren folds another cloak. Each Ascension adds text variants keyed on `loop`, `bloodline` and flags (`oath`, `a1_stair`, `a2_letter`, `a3_hearth`, `throne`); no mechanic changes. The oath has no ending (S:14): each loop asks again who pays for the warmth.
+|Player does|It means|After|
+|---|---|---|
+|Finishes the Regent|The armour stands again, truly hollow|The count goes on. Maren: "You reached the top, and the fire still burns."|
+|Spares him|Ansel dies released; the pyre goes dark; the door stays open|The hearth's coal relights it in time|
+|Takes the throne|The player keeps the fire|A new bloodline: the crowned heir is the Usurper King, who speaks in heir letters, and the next heir climbs|
+|Opens the sluice (needs the sluice key from `a2_bell` and a hand of the blood on the wheel, chosen in `a3_sluice`)|The pyre drowns and the warmth with it|Maren's hand: he does not come down, and Hobb keeps the hearth. The heir's hand: the heir stays at the wheel and the next heir wakes in a cold vale|
+
+Each ending has an epilogue (`a3_after`) in which the vale speaks. A new heir: Maren stops counting, Wren folds another cloak. Each Ascension adds text variants keyed on `loop`, `bloodline` and flags (`oath`, `a1_stair`, `a2_letter`, `a3_sluice`, `ending`, `throne`); no mechanic changes. The oath has no ending: each loop asks again who pays for the warmth.
 
 ## 9. Quest data schema
 
