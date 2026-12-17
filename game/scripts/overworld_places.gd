@@ -352,6 +352,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 	for o in TOWN_SOLID:
 		if rect.has_point(Vector2(o.x, o.y)):
 			chunk.obstacles.append(o)
+	_add_props(chunk, rect)
 
 
 func _fire_light(n: Node3D) -> void:
@@ -381,3 +382,9 @@ func _tick_walkers(delta: float) -> void:
 		v.position = w.pos
 		v.rotation.y = lerp_angle(v.rotation.y, atan2(-to.x, -to.z), clampf(delta * 6.0, 0.0, 1.0))
 		v.set_walk(0.45)
+
+
+## Ballusbag's street and yard props (lane props; overworld_dress.gd): the cel look on the desktop tier. They block nothing.
+func _add_props(chunk: Dictionary, rect: Rect2) -> void:
+	if Kit.dressed():
+		Kit.dress().add_props(chunk.root, rect)
