@@ -249,7 +249,7 @@ func _show(delta: float) -> void:
 				ow.hero_yaw = lerp_angle(ow.hero_yaw, yaw, minf(delta * 10.0, 1.0))
 				ow.look_cool -= delta
 				if ow.look_cool <= 0.0:
-					ow.cam_yaw = lerp_angle(ow.cam_yaw, ow.hero_yaw, minf(delta * 1.1, 1.0))
+					ow.cam_yaw = ow.mover.cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
 			ow.hero.position = pos
 			ow.hero.rotation.y = ow.hero_yaw
 			ow.hero.set_walk(1.0 if moving else 0.0)
