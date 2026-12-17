@@ -191,6 +191,9 @@ static func _own_mesh(name_: String) -> Mesh:
 				pf.connect(_own_close, CONNECT_ONE_SHOT)
 		var mi := _own_src.find_child(name_, true, false) as MeshInstance3D
 		_own[name_] = _ink_normals(mi.mesh as ArrayMesh) if mi != null and mi.mesh is ArrayMesh else (mi.mesh if mi != null else null)
+		if mi == null:
+			# A piece rig.json names but the imported gear file lacks draws nothing (Jamsheed's maul, Dec 2026): say so loudly.
+			push_error("RigVisual: no piece %s in %s" % [name_, OWN_GEAR])
 	return _own[name_]
 
 

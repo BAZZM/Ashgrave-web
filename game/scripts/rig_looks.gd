@@ -52,7 +52,7 @@ static func _mj_extra() -> Dictionary:
 	if not bool((load("res://scripts/rig_visual.gd") as GDScript).call(&"_mj_on")):
 		return {}
 	var row: Dictionary = (data().figures.guardian1 as Dictionary).duplicate(true)
-	row["parts"] = [["KingSword", "weapon"]]
+	row["parts"] = [["G5RegentCleaver", "weapon"]]
 	return {"guardian5": row}
 
 
@@ -141,7 +141,7 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 		family = "greatsword" if len_ > 1.3 else ("twin" if len_ < 0.95 else "longsword")
 		wid = {"longsword": "iron_longsword", "twin": "twin_fangs", "greatsword": "pyre_greatsword"}[family]
 	var blade_: Variant = (hero.weapons as Dictionary).get(wid, "Longsword")
-	# A list is one piece at every level (["Maul"]), a name a stem with a piece per level ("Brand" is Brand0..Brand2).
+	# A list is one piece at every level (["TSwornMaul"]), a name a stem with a piece per level ("Brand" is Brand0..Brand2).
 	parts.append([str(blade_[0]) if blade_ is Array else "%s%d" % [blade_, lvl], "weapon"])
 	if family == "twin":
 		parts.append(hero.back_blade)  # the pair's second blade rides on the back: the left hand holds the shield

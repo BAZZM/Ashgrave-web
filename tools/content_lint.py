@@ -275,7 +275,7 @@ def rig(r, items, foes):
         err("rig: hero.body.base is not one of bases")
     for iid in items["weapons"]:
         stem = h["weapons"].get(iid)
-        if isinstance(stem, list):  # one piece at every level: ["Maul"]
+        if isinstance(stem, list):  # one piece at every level: ["TSwornMaul"]
             if not (len(stem) == 1 and stem[0] in pieces):
                 err("rig: hero.weapons.%s: %r is not [a piece of make_gear.py]" % (iid, stem))
             continue
