@@ -965,6 +965,123 @@ scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.
   return { ok, notes };
 }, true);
 
+// ---- 4b4. The quest foes (Act 3's bosses; foes.json `quest`, quest_foes.gd, boss_bot.gd):
+// `--autoplay=gather --questfoe=KEYS --boss-bot=PLAN`. Two runs. The first meets and beats all six (the raiders three
+// times, one after another) and spares Gaz; the second kills Gaz. For each foe: it stands at its place, the prompt on it
+// is FIGHT, the duel is its own (name, guardian rules, the moves that tell the bosses apart), a win takes it away, counts
+// a kill (Run.on_win's land path, which calls Quests.on_kill) and rolls its loot table, and the land comes back. The King
+// stands only after the Precentor falls. `spare_flag` reaches the duel; where the duel has the engine lane's hook
+// (Duel._spare_foe) Gaz's flag must read `spare` in the first run and `kill` in the second, and Jamsheed's `kill`.
+// BOSS_SHOTS=DIR also takes two pictures of each at 817x645 in the cel look: at its place on the land (`--boss-view`)
+// and in its duel (`--boss-hold`).
+function parseBoss(lines) {
+  const out = {};
+  for (const l of lines) {
+    const m = /^BOSS (\w+) (\w+) ?(.*)$/.exec(l);
+    if (!m) continue;
+    const kv = {};
+    for (const part of m[3].split(' ')) { const e = part.indexOf('='); if (e > 0) kv[part.slice(0, e)] = part.slice(e + 1); }
+    ((out[m[1]] = out[m[1]] || {})[m[2]] = out[m[1]][m[2]] || []).push(kv);
+  }
+  return out;
+}
+
+scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place, FIGHT starts its own duel, a win takes it away with its kill and loot; the King after the Precentor; Gaz spared once and killed once', async (ctx) => {
+  const notes = [];
+  const rows = [];
+  const row = (label, spec, got, good) => rows.push([label, spec, String(got), !!good]);
+  const shots = process.env.BOSS_SHOTS || '';
+  const n = Number;
+  // What tells each apart in the duel: [name, kind, thrower, slams at least, longest combo at least, scale at least].
+  const want = {
+    abbess: ['The_Drowned_Abbess', 'guardian', 'cast', 0, 3, 1.4],
+    raider: ['Ashborn_Raider', 'wild', 'melee', 0, 3, 1.0],
+    gaz: ['Big_Gaz_Cindermouth', 'guardian', 'melee', 2, 2, 1.6],
+    precentor: ['The_Precentor', 'guardian', 'cast', 0, 5, 1.2],
+    king: ['The_Unburied_King', 'guardian', 'melee', 0, 2, 2.0],
+    jamsheed_last: ['Jamsheed', 'guardian', 'melee', 1, 2, 1.5],
+  };
+  const runs = [
+    ['all six, Gaz spared', 'all', 'abbess,raider,raider,raider,gaz:spare,precentor,king,jamsheed_last'],
+    ['Gaz killed', 'gaz', 'gaz'],
+  ];
+  for (const [label, force, plan] of runs) {
+    const relay = await ctx.newRelay();
+    const pics = shots && force === 'all';
+    const c = await ctx.client(force, pics ? { width: 817, height: 645, dpr: 1 } : undefined);
+    if (pics) c.look = 'cel';
+    c.stopRe = /^BOSS end/;
+    const args = ['--autoplay=gather', `--questfoe=${force}`, `--boss-bot=${plan}`];
+    if (pics) args.push('--boss-hold=5', '--boss-view=5');
+    await c.start(ctx.base, args, [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 420 * 1000;
+    while (Date.now() < end && !c.find(/^BOSS end/) && !c.errors.length) {
+      await sleep(250);
+      if (pics) {
+        const due = c.lines.filter((l) => /^BOSS (shot|view) /.test(l));
+        while (taken < due.length) {
+          const [, beat, key] = due[taken].trim().split(' ');
+          taken++;
+          await sleep(1500);
+          fs.mkdirSync(shots, { recursive: true });
+          await c.page.screenshot({ path: path.join(shots, `boss-${String(taken).padStart(2, '0')}-${key}-${beat === 'view' ? 'land' : 'duel'}.png`) }).catch(() => {});
+        }
+      }
+    }
+    notes.push(...errorNotes([c]));
+    const a = parseBoss(c.lines);
+    const steps = plan.split(',').map((x) => x.split(':'));
+    row(`${label}: the bot fought them all`, `BOSS end fought=${steps.length}`, lineOf(c.lines, /^BOSS (end|fail)/) || 'no end', !!c.find(new RegExp(`^BOSS end fought=${steps.length}$`)) && !c.find(/^BOSS fail/));
+    const seen = {};
+    for (const [key, how] of steps) {
+      const i = seen[key] = (seen[key] || 0) + 1;
+      const of = (what) => ((a[what] || {})[key] || [])[i - 1] || {};
+      const me = of('meet');
+      const du = of('duel');
+      const dn = of('done');
+      const w = want[key];
+      const tag = `${label}: ${key}${i > 1 ? ' ' + i : ''}`;
+      const total = key === 'raider' ? 3 : 1;
+      row(`${tag} stands, FIGHT on it`, `near=q_${key}_* prompt=FIGHT standing=${total - i + 1}`, `near=${me.near} prompt=${me.prompt} standing=${me.standing} ${me.label}`,
+        String(me.near).startsWith(`q_${key}_`) && me.prompt === 'FIGHT' && n(me.standing) === total - i + 1);
+      row(`${tag} its own duel`, `${w[0]} ${w[1]} ${w[2]} slams>=${w[3]} longest>=${w[4]} scale>=${w[5]}`,
+        `${du.name} ${du.kind} ${du.kind_shot} slams=${du.slams} heavies=${du.heavies} longest=${du.longest} enraged=${du.enraged} hp=${du.hp} scale=${du.scale}`,
+        du.name === w[0] && du.kind === w[1] && du.kind_shot === w[2] && n(du.slams) >= w[3] && n(du.longest) >= w[4] && n(du.scale) >= w[5] && n(du.enraged) >= 1);
+      row(`${tag} won: gone, a kill, its loot, the land back`, `left=${total - i} kills=1 looted=true hud=true`, `left=${dn.left} kills=${dn.kills} looted=${dn.looted} hud=${dn.hud}`,
+        n(dn.left) === total - i && dn.kills === '1' && dn.looted === 'true' && dn.hud === 'true');
+      const flag = { gaz: 'gaz', jamsheed_last: 'jam' }[key];
+      if (flag) {
+        let flags = {};
+        try { flags = JSON.parse(dn.flags || '{}'); } catch (e) { /* the row below fails */ }
+        const wantFlag = how === 'spare' ? 'spare' : 'kill';
+        if (du.hook === 'true') {
+          row(`${tag} ${wantFlag === 'spare' ? 'spared' : 'killed'}: the duel writes the flag`, `spare_flag=${flag} can_spare=true flags.${flag}=${wantFlag}`,
+            `spare_flag=${du.spare_flag} can_spare=${du.can_spare} flags.${flag}=${flags[flag]}`, du.spare_flag === flag && du.can_spare === 'true' && flags[flag] === wantFlag);
+        } else {
+          // The duel of this build has no spare hook (the engine lane's, ACT3_PLAN.md E8): only what this lane passes on.
+          row(`${tag} passes spare_flag to the duel (this build's duel has no spare hook: flag not checked)`, `spare_flag=${flag}`, `spare_flag=${du.spare_flag}`, du.spare_flag === flag);
+        }
+      }
+    }
+    if (force === 'all') {
+      const order = c.lines.filter((l) => /^(QFOE stand (precentor|king)|QFOE after precentor)/.test(l)).map((l) => l.split(' ').slice(1, 3).join(' '));
+      row('the King stands only once the Precentor has fallen', 'stand precentor, after precentor, stand king', order.join(', '),
+        order.indexOf('stand king') > order.indexOf('after precentor') && order.indexOf('after precentor') > order.indexOf('stand precentor') && order.indexOf('stand precentor') >= 0);
+      const rig = c.lines.filter((l) => /^QFOE stand /.test(l));
+      row('every one is a rigged figure', 'rig=true on each', `${rig.filter((l) => /rig=true/.test(l)).length} of ${rig.length}`, rig.length >= 8 && rig.every((l) => /rig=true/.test(l)));
+      if (pics) row('pictures', '8 meetings and 8 duels', taken, taken >= 16);
+    }
+    await c.close();
+  }
+  let ok = notes.length === 0;
+  for (const [label, spec, got, good] of rows) {
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  }
+  return { ok, notes };
+}, true);
+
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
 // the hero is put in a tree, a rock, a house and the tower base, slid along a house wall, dashed at
 // obstacles, run through a duel next to an obstacle, and the manual Unstuck is tried. Slices of

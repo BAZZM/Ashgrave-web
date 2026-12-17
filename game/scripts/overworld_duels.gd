@@ -10,8 +10,33 @@ var _pending_card := {}
 var last_fight_t := -99.0
 
 
+## The quest foes (quest_foes.gd; foes.json `quest`), or null until one is due: the script is loaded by the first row
+## whose conditions hold, or by `--questfoe=`, so the title and a game before Act 3 never compile it.
+var qfoes: RefCounted
+var _q_t := 0.0
+
+
 func _init(owner_world: Overworld) -> void:
 	ow = owner_world
+
+
+## Once a second: is a quest foe due (a row of foes.json `quest` with its `when` met)? From then on quest_foes.gd runs.
+func _process(delta: float) -> void:
+	if ow.hero == null or ow.duel != null or ow.war != null or not ow.started:
+		return
+	if qfoes != null:
+		qfoes.frame(delta)
+		return
+	_q_t -= delta
+	if _q_t > 0.0:
+		return
+	_q_t = 1.0
+	var due := Run.args_ask(["--questfoe="])
+	var rows: Dictionary = Content.file("foes").get("quest", {})
+	for key in rows:
+		due = due or (rows[key].when as Array).all(Quests.cond)
+	if due:
+		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
 
 
 func _start_duel(e: Dictionary) -> void:
@@ -26,15 +51,20 @@ func _start_duel(e: Dictionary) -> void:
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var group: Array = [e]
-	# A FUCKING CHILLINGGGGG region's foes keep out of a fight the player picks.
-	var pool: Array = ow.ents if Land.calm_level(e.get("biome", "")) < 3 else []
+	# A quest foe (type "qfoe", quest_foes.gd) fights alone, and so does a foe of a FUCKING CHILLINGGGGG region in a
+	# fight the player picks.
+	var quest: bool = e.type == "qfoe"
+	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 else []
 	for o in pool:
 		if o.type == "foe" and o != e and o.node != null and group.size() < 3 and (o.pos as Vector3).distance_to(e.pos) < 11.0:
 			group.append(o)
 	var foes: Array = []
 	for g in group:
 		(g.node as FighterVisual).set_walk(0.0)
-		foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
+		if quest:
+			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
+		else:
+			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
 	_duel_ents = group
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z
@@ -45,6 +75,8 @@ func _start_duel(e: Dictionary) -> void:
 	ow.duel.foes = foes
 	ow.hud.visible = false
 	ow.add_child(ow.duel)
+	if quest and qfoes.bot != null:
+		qfoes.bot.on_duel(ow.duel, e)
 
 
 func duel_done(won: bool, d) -> void:
@@ -71,6 +103,8 @@ func duel_done(won: bool, d) -> void:
 			v.play(&"idle")
 			e.pos = e.home
 			v.position = e.pos
+	if qfoes != null:
+		qfoes.duel_done(won, _duel_ents)
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")

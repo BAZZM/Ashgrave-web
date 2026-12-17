@@ -30,7 +30,8 @@ var look := {}
 
 ## The foes are data: game/data/foes.json (docs/CONTENT_DATA.md). "tower" holds the five archetypes with their
 ## attack patterns and how loops, tiers and the elite and lesser variants scale them; "wild" the land's foes
-## (Land.FOES) and "ranged" what an archer or a caster swaps in. The functions below only read it.
+## (Land.FOES) and "ranged" what an archer or a caster swaps in. The functions below only read it. ("quest", the foes a
+## quest stands at a place, is read by quest_foes.gd, which is loaded only when one is due.)
 const DIRS := {"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "O": AttackDef.Dir.OVER, "T": AttackDef.Dir.THRUST}
 
 
@@ -113,6 +114,9 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 
 
 static func make_wild(id: String) -> EnemyDef:
+	if not Land.FOES.has(id) and (Content.file("foes").get("quest", {}) as Dictionary).has(id):
+		# A quest foe (quest_foes.gd), which `--wild=abbess` and a won duel's encounter name the same way.
+		return (load("res://scripts/quest_foes.gd") as GDScript).call(&"make_def", id)
 	var f: Dictionary = Land.FOES[id]
 	var rules := Content.dict("foes", "wild_rules")
 	var e := make_for(int(f.arche), 0)

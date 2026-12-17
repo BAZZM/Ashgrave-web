@@ -143,6 +143,15 @@ const PLACES := [
 	{"id": "altar", "type": "spot", "pos": Vector2(126, -174), "label": "Broken altar", "r": 4.0},
 	{"id": "circle", "type": "spot", "pos": Vector2(44, 104), "label": "Standing stones", "r": 7.0},
 	{"id": "watch", "type": "spot", "pos": Vector2(-64, -72), "label": "Fallen watchtower", "r": 5.0},
+	# Act 3 (docs/story/ACT3_PLAN.md): where its quest foes stand (foes.json `quest`, quest_foes.gd). `gate` is the
+	# tower road just short of the gate; the gate itself is the place `tower`.
+	{"id": "bell", "type": "spot", "pos": Vector2(-104, 152), "label": "The Drowned Bell", "r": 4.5},
+	{"id": "glass", "type": "spot", "pos": Vector2(-46, -166), "label": "The Glass Fields", "r": 11.0},
+	{"id": "throne", "type": "spot", "pos": Vector2(138, -186), "label": "Crown's Ruin", "r": 5.0},
+	{"id": "gate", "type": "spot", "pos": Vector2(0, -192), "label": "The Tower Road", "r": 4.0},
+	# Big Gaz, spared, by the hearth he was thrown out from. `when` (Quests.cond, all of them) is asked as his chunk
+	# is built: until it holds he is not there at all.
+	{"id": "gaz_npc", "type": "npc", "pos": Vector2(7, 17), "label": "Big Gaz", "r": 2.5, "when": ["flag:gaz=spare", "quest:a3_rite"]},
 ]
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
