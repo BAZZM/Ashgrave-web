@@ -145,8 +145,8 @@ def main():
             err("%s: makes %s, which is not an item" % (at, out["item"]))
         if "mat" in out and out["mat"] not in mats:
             err("%s: makes %s, which is not a material" % (at, out["mat"]))
-        if not ({"item", "mat", "tool", "flask"} & set(out)):
-            err("%s: makes nothing (out needs item, mat, tool or flask)" % at)
+        if not ({"item", "mat", "tool", "flask", "oil"} & set(out)):
+            err("%s: makes nothing (out needs item, mat, tool, flask or oil)" % at)
     for s in skills["combat"]:
         if s not in skills["skills"]:
             err("skills: combat has %s, which is not a skill" % s)

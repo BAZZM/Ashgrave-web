@@ -170,6 +170,8 @@ var reward := {}
 var tutorial := false
 var tutorial_hint := ""
 ## A one-time hint (`teach`): its words, and the real time in ms at which the HUD stops drawing them.
+## The first elemental cut of a fight says whether the foe is weak to it or resists it.
+var _el_told := false
 var teach_id := ""
 var teach_text := ""
 var teach_until := 0
@@ -370,6 +372,10 @@ func _ready() -> void:
 	if pvp.is_empty() and "moveset" in player:
 		player.moveset = family
 	element = ps.element
+	# An oil on the blade (an alchemy recipe, craft.gd) gives its element for a few fights against the game.
+	var oil: Array = Run.oil()
+	if pvp.is_empty() and not oil.is_empty():
+		element = str(oil[0])
 	ranged_mult = ps.ranged_mult
 	spell_mult = ps.spell_mult
 	mana_rate = ps.mana_rate
@@ -971,6 +977,10 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			slash_seq.clear()
 			break
 	dmg *= _element_mult()
+	if not _el_told and element != "" and element in [def.weak, def.resist]:
+		_el_told = true
+		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
+			enemy.get_clash_point() + Vector3(0, 1.1, 0), Items.ELEMENT_COLORS.get(element, Color.WHITE))
 	if element == "ember":
 		burn = 3.0
 	if bonus != "" and element == "frost":
@@ -1448,6 +1458,8 @@ func _end(outcome: String) -> void:
 		reward.heir = _heir_gone
 	elif pvp.is_empty():
 		Run.on_lose()
+	if pvp.is_empty():
+		Run.oil_spend()
 
 	var gains := {
 		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),

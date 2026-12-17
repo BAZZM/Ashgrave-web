@@ -526,6 +526,25 @@ static func skill(id: String) -> int:
 	return Craft.level_for(skill_xp(id))
 
 
+## The oil on the blade: [element, fights left], or [] when there is none. Kept in `settings` (saved whole, so an
+## older save has none), not in `flags`, which are quest state.
+static func oil() -> Array:
+	var o: Variant = data.settings.get("oil")
+	if o is Array and o.size() == 2 and int(o[1]) > 0:
+		return o
+	return []
+
+
+static func oil_spend() -> void:
+	var o := oil()
+	if o.is_empty():
+		return
+	o[1] = int(o[1]) - 1
+	if int(o[1]) <= 0:
+		data.settings.erase("oil")
+		captions.append("The oil on your blade has burned off.")
+
+
 static func combat_level() -> int:
 	var total := 0
 	for sk in Craft.COMBAT:

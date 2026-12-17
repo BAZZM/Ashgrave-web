@@ -626,6 +626,13 @@ func _draw_meters(s: Vector2) -> void:
 	var ew := minf(s.x * 0.46, 600.0)
 	var ex := (s.x - ew) * 0.5
 	_text(duel.def.display_name, Vector2(s.x * 0.5, 42), 26, Color(1.0, 0.86, 0.7))
+	# What hurts it and what does not, under the bars: the element shows in its own colour when the blade carries it.
+	var wr := duel.def
+	if wr.weak != "":
+		_text("WEAK: %s" % String(wr.weak).to_upper(), Vector2(ex, 108), 14, Items.ELEMENT_COLORS.get(wr.weak, Color.WHITE) if duel.element == wr.weak else Color(1, 1, 1, 0.6), false)
+	if wr.resist != "":
+		var rt := "RESISTS: %s" % String(wr.resist).to_upper()
+		_text(rt, Vector2(ex + ew - _font.get_string_size(rt, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x, 108), 14, Items.ELEMENT_COLORS.get(wr.resist, Color.WHITE) if duel.element == wr.resist else Color(1, 1, 1, 0.6), false)
 	_bar(Rect2(ex, 54, ew, 18), duel.e_hp / duel.def.max_hp, _e_hp_lag,
 		Color(0.98, 0.35, 0.12) if duel.enraged else Color(0.82, 0.16, 0.16))
 	var pr := Rect2(ex + ew * 0.15, 79, ew * 0.7, 8)

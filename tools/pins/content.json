@@ -3042,12 +3042,12 @@
    },
    "max_hp": 111.78,
    "ranged": false,
-   "resist": "ember",
+   "resist": "frost",
    "side_damage": 8.4,
    "speed": 1.0,
    "stagger_time": 1.25,
    "title": "",
-   "weak": "frost",
+   "weak": "ember",
    "winded_time": 1.1
   },
   "make_wild wight": {
@@ -3088,7 +3088,7 @@
    },
    "max_hp": 216.0,
    "ranged": false,
-   "resist": "ember",
+   "resist": "storm",
    "side_damage": 14.4,
    "speed": 1.1,
    "stagger_time": 1.25,
@@ -12674,6 +12674,60 @@
     }
    },
    {
+    "inputs": "0/1 Bogroot,  0/2 Grave dust",
+    "name": "Frost oil",
+    "recipe": {
+     "in": {
+      "bogroot": 1,
+      "grave_dust": 2
+     },
+     "level": 3,
+     "name": "Frost oil",
+     "out": {
+      "fights": 5,
+      "oil": "frost"
+     },
+     "skill": "alchemy",
+     "xp": 60
+    }
+   },
+   {
+    "inputs": "0/1 Cinder shard,  0/2 Old bone",
+    "name": "Ember oil",
+    "recipe": {
+     "in": {
+      "bone": 2,
+      "cinder": 1
+     },
+     "level": 6,
+     "name": "Ember oil",
+     "out": {
+      "fights": 5,
+      "oil": "ember"
+     },
+     "skill": "alchemy",
+     "xp": 90
+    }
+   },
+   {
+    "inputs": "0/1 Rook feather,  0/2 Hearthbloom",
+    "name": "Storm oil",
+    "recipe": {
+     "in": {
+      "marigold": 2,
+      "rook_feather": 1
+     },
+     "level": 9,
+     "name": "Storm oil",
+     "out": {
+      "fights": 5,
+      "oil": "storm"
+     },
+     "skill": "alchemy",
+     "xp": 120
+    }
+   },
+   {
     "inputs": "0/2 Bogroot",
     "name": "Twin flasks",
     "recipe": {
@@ -14318,6 +14372,48 @@
     },
     {
      "in": {
+      "bogroot": 1,
+      "grave_dust": 2
+     },
+     "level": 3,
+     "name": "Frost oil",
+     "out": {
+      "fights": 5,
+      "oil": "frost"
+     },
+     "skill": "alchemy",
+     "xp": 60
+    },
+    {
+     "in": {
+      "bone": 2,
+      "cinder": 1
+     },
+     "level": 6,
+     "name": "Ember oil",
+     "out": {
+      "fights": 5,
+      "oil": "ember"
+     },
+     "skill": "alchemy",
+     "xp": 90
+    },
+    {
+     "in": {
+      "marigold": 2,
+      "rook_feather": 1
+     },
+     "level": 9,
+     "name": "Storm oil",
+     "out": {
+      "fights": 5,
+      "oil": "storm"
+     },
+     "skill": "alchemy",
+     "xp": 120
+    },
+    {
+     "in": {
       "bogroot": 2
      },
      "level": 20,
@@ -14947,8 +15043,10 @@
      "hp": 0.36,
      "level": 2,
      "name": "Field Thrall",
+     "resist": "frost",
      "scale": 1.1,
-     "style": "knight"
+     "style": "knight",
+     "weak": "ember"
     },
     "wight": {
      "accent": "Color(0.4, 0.9, 0.7, 1.0)",
@@ -14959,8 +15057,10 @@
      "hp": 0.5,
      "level": 8,
      "name": "Bog Wight",
+     "resist": "storm",
      "scale": 1.2,
-     "style": "sentinel"
+     "style": "sentinel",
+     "weak": "frost"
     }
    },
    "GATES": [-1.5708, -0.3896, -2.9442, 2.0217, 0.7069, 1.0721],
