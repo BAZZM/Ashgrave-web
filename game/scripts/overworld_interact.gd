@@ -239,7 +239,7 @@ func _task_talk() -> void:
 	if task.is_empty():
 		var options: Array = []
 		for id in Land.FOES:
-			if int(Land.FOES[id].level) <= Run.combat_level() * 2 + 6:
+			if int(Land.FOES[id].level) <= Run.combat_level() + 4:
 				options.append(id)
 		options.sort_custom(func(a: String, b: String) -> bool:
 			var la := int(Land.FOES[a].level)
@@ -247,7 +247,7 @@ func _task_talk() -> void:
 			return la < lb or (la == lb and a < b))
 		var pick: String = options[maxi(options.size() - 1 - (randi() % 2), 0)]
 		var f: Dictionary = Land.FOES[pick]
-		Run.data.task = {"foe": pick, "need": 3, "have": 0, "gold": int(f.level) * 12 + 40, "xp": int(f.level) * 14 + 40}
+		Run.data.task = {"foe": pick, "need": 3, "have": 0, "gold": int(f.level) * 25 + 40, "xp": int(f.level) * 29 + 40}
 		var where := Land.region_of(pick)
 		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d garlic in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):

@@ -1242,6 +1242,14 @@ func _bank_kill() -> void:
 	if stats.hits_taken == 0 and others.is_empty():
 		bonus += 10
 	Run.encounter = _enc
+	# Blade xp for the kill itself, so a stronger foe is worth more than its health alone: 17 a level on the land,
+	# 60 a tier in the tower (half as much again each loop). Counted before on_win, which may move the tier and loop on.
+	var kxp := 0
+	if _enc.has("wild"):
+		kxp = 17 * int(Land.FOES.get(_enc.wild, {}).get("level", 0))
+	elif _enc.get("kind", "") != "jamsheed":
+		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
+	reward.kill_xp = int(reward.get("kill_xp", 0)) + kxp
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", [])})
@@ -1249,7 +1257,7 @@ func _bank_kill() -> void:
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)
 	reward.kind = r.get("kind", "wild")
-	reward.vit = float(reward.get("vit", 0.0)) + def.max_hp * 0.08
+	reward.vit = float(reward.get("vit", 0.0)) + def.max_hp * 0.25
 
 
 func _end(outcome: String) -> void:
@@ -1268,8 +1276,8 @@ func _end(outcome: String) -> void:
 		Run.on_lose()
 
 	var gains := {
-		"blade": int(stats.sword_dmg * 0.6),
-		"guard": int(stats.parries) * 14 + int(stats.perfect) * 10 + int(stats.blocks) * 7 + int(stats.dodges) * 5,
+		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),
+		"guard": int(stats.parries) * 30 + int(stats.perfect) * 25 + int(stats.blocks) * 12 + int(stats.dodges) * 10,
 		"archery": int(stats.shots) * 18,
 		"sorcery": int(stats.casts) * 40,
 		"vitality": int(stats.dmg_taken * 0.8 + float(reward.get("vit", 0.0))),
