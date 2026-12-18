@@ -170,12 +170,21 @@ static func grant(d: Dictionary) -> String:
 		return "+ " + label(d)
 	if not is_item(id):
 		return ""
+	# Two copies of one piece in a kill: each is given in turn (the second tempers or sells, as a find would).
+	var text := ""
+	for i in maxi(int(d.get("n", 1)), 1):
+		text = _grant_one(id) if text == "" else text + "\n" + _grant_one(id)
+	return text
+
+
+static func _grant_one(id: String) -> String:
 	if Run.data.inventory.has(id):
-		# A weapon found again tempers the one you have, one upgrade level, up to the smith's cap (items.json upgrade_max).
-		if Items.WEAPONS.has(id) and Run.upgrade_level(id) < int(Items.UPGRADE_MAX):
-			Run.data.upgrades[id] = Run.upgrade_level(id) + 1
-			return "%s tempered +%d" % [name_of(id), Run.upgrade_level(id)]
-		var g := int(int(Items.info(id).price) * 0.4) * int(d.n)
+		# A weapon found again is a spare, to combine with the one you have at the smith (Smithing, items.json `combine`),
+		# while upgrades are left to make (items.json upgrade_max); past that it is sold.
+		if Items.WEAPONS.has(id) and Run.upgrade_level(id) + Run.spares(id) < int(Items.UPGRADE_MAX):
+			Run.add_spare(id)
+			return "%s: a spare. Combine it at the smith" % name_of(id)
+		var g := int(int(Items.info(id).price) * 0.4)
 		Run.data.gold += g
 		return "%s  +%d garlic" % [name_of(id), g]
 	Run.data.inventory.append(id)

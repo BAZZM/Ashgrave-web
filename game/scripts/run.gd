@@ -227,9 +227,13 @@ static func defaults() -> Dictionary:
 
 		"looted": [],
 
+		"spares": {},
+
 		"builds": [],
 
 		"bk": {},
+
+		"xpc": 2,
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
@@ -269,6 +273,8 @@ static func ensure_loaded() -> void:
 	if text != "":
 		var parsed: Variant = JSON.parse_string(text)
 		if parsed is Dictionary:
+			if not parsed.has("xpc"):
+				data.xpc = 1
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
@@ -299,6 +305,11 @@ static func _keep_bad(from_file: bool) -> void:
 
 static func _migrate() -> void:
 	data.version = SAVE_VERSION
+	# Saves made before the runic xp curve keep each skill's level and its share of the way to the next.
+	if int(data.get("xpc", 2)) < 2:
+		for sk in data.skills:
+			data.skills[sk] = Craft.xp_moved(int(data.skills[sk]))
+		data.xpc = 2
 
 	if not data.skills_seeded:
 		data.skills_seeded = true
@@ -346,6 +357,19 @@ static func add_item(id: String) -> void:
 	if Items.exists(id) and not data.inventory.has(id):
 		data.inventory.append(id)
 		save()
+
+
+## Spare copies of a weapon you own, waiting to be combined at the smith (Loot.grant puts them here).
+static func spares(id: String) -> int:
+	return int((data.get("spares", {}) as Dictionary).get(id, 0))
+
+
+static func add_spare(id: String, n := 1) -> void:
+	if not data.has("spares") or not (data.spares is Dictionary):
+		data["spares"] = {}
+	data.spares[id] = maxi(spares(id) + n, 0)
+	if int(data.spares[id]) == 0:
+		data.spares.erase(id)
 
 
 static func equip(id: String) -> bool:
@@ -444,6 +468,7 @@ static func stats() -> Dictionary:
 		"ranged_mult": 1.0 + 0.03 * (skill("archery") - 1),
 		"spell_mult": 1.0 + 0.03 * (skill("sorcery") - 1),
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
+		"defence": float(guard),
 	}
 	if perk("b1"):
 		st.damage *= 1.1
@@ -458,6 +483,7 @@ static func stats() -> Dictionary:
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
 		st.max_hp += float(a.get("hp", 0))
+		st.defence += float(a.get("def", 0))
 		st.shield_max += float(a.get("shield", 0))
 		st.parry_window += float(a.get("window", 0.0))
 		st.dodge_max += int(a.get("dodge", 0))
@@ -468,7 +494,7 @@ static func stats() -> Dictionary:
 			st.perfect_block = float(a.perfect_block)
 	return st
 
-const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l"]
+const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]
 const FLOAT_KEYS := ["ow_x", "ow_z"]
 
 
@@ -568,6 +594,12 @@ static func slay_mult() -> float:
 	return 1.0 + 0.01 * (skill("slaying") - 1)
 
 
+## Can the hero use this item yet: its tier against Blade (weapons) or Guard (armour).
+static func can_use(id: String) -> bool:
+	var sk := Items.gate_skill(id)
+	return Items.wieldable(id, skill(sk) if sk != "" else 1)
+
+
 static func combat_level() -> int:
 	var total := 0
 	for sk in Craft.COMBAT:
@@ -585,6 +617,7 @@ static func total_level() -> int:
 static func train(id: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
+	amount = int(round(amount * Craft.XP_RATE))
 	var before := skill(id)
 	data.skills[id] = skill_xp(id) + amount
 	xp_log.append("+%d %s" % [amount, Craft.SKILLS[id].name])
@@ -593,6 +626,9 @@ static func train(id: String, amount: int) -> bool:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
 		if id == "slaying":
 			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
+		var opened := Items.tier_opened(before, after) if id in ["blade", "guard"] else 0
+		if opened > 0:
+			captions.append("%s %d: tier %s %s. The smith has new steel." % [Craft.SKILLS[id].name, after, (Items.LADDER.names as Array)[opened - 1], "weapons can be wielded" if id == "blade" else "armour can be worn"])
 		Sfx.ui("level_up")
 		return true
 	return false

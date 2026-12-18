@@ -1795,7 +1795,7 @@ func _qb_main() -> void:
 	await _qb_until("elder", "a1_stair", 99)
 	qb_check(_qb_state("a1_stair") == 99, "a1_stair done")
 	qb_check(int(Run.data.gold) - gold1 == 150 + owned1, "a1_stair paid %d gold exactly once (paid %d)" % [150 + owned1, int(Run.data.gold) - gold1])
-	qb_check(Run.skill_xp("vitality") - vit1 < 400, "a1_stair xp paid once")
+	qb_check(Run.skill_xp("vitality") - vit1 < 400 * Craft.XP_RATE, "a1_stair xp paid once")
 	qb_check(Run.data.inventory.has("wardens_brand"), "Warden's Brand received")
 	qb_check(str(Run.data.flags.get("act", "")) == "2", "flag act=2 set")
 	qb_check(str(Run.data.flags.get("a1_stair", "")) in ["all", "keep"], "a1_stair choice stored")

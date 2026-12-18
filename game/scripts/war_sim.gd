@@ -5,7 +5,8 @@ extends RefCounted
 ## global random numbers, so a server can run this file as it is. Places are whole centimetres.
 
 ## The length of one tick in seconds. The only place it is set.
-const TICK := 0.1
+const Tick := preload("res://scripts/combat_tick.gd")
+const TICK := Tick.TICK
 const VERSION := 1
 ## Walking, in centimetres a tick.
 const SPEED := 55

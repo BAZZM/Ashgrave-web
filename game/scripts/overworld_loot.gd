@@ -205,9 +205,16 @@ func _pop(at: Vector3, text: String, rarity: String) -> void:
 
 
 ## Everything on the ground goes (a region change); the nodes stay for the next drops.
-func clear() -> void:
+## `grant`: what is still lying there goes into the bag first, so walking on after a fight loses nothing.
+func clear(grant := false) -> void:
 	if live.is_empty():
 		return
 	for i in range(live.size() - 1, -1, -1):
+		if grant:
+			var d: Dictionary = live[i].d
+			Loot.grant(d)
+			_say("LOOT kept %s x%d" % [d.id, int(d.n)])
 		_release(i)
+	if grant:
+		Run.save()
 	_say("LOOT cleared")

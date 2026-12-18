@@ -53,7 +53,7 @@ static func data() -> Dictionary:
 static func roll(world: Overworld, b: String) -> RefCounted:
 	var sp: Dictionary = data().spawn
 	var always := asked("always")  # test: every roll in his regions comes up, at any level
-	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at:
+	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at or not Run.respawn_due(ID):
 		return null
 	# After his last duel on the tower road (a3_ledger) he hunts no more heirs.
 	if not always and str(Run.data.flags.get("jam", "")) != "":
@@ -360,6 +360,8 @@ func duel_done(won: bool, _d) -> void:
 			_vanish(true)
 		return
 	_back_at = Time.get_ticks_msec() + int(data().spawn.cooldown) * 1000
+	# The cooldown is kept in the save too, so a reload does not bring him back early.
+	Run.set_respawn(ID, int(data().spawn.cooldown) * 1000)
 	if won:
 		Run.captions.append(String(data().barks.leaves))
 		state = "leaving"
