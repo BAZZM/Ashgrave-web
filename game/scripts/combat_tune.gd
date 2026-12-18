@@ -24,6 +24,10 @@ const WEAPON := {
 ## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
 ## cut adds; chain times the family's `chain`.
 const TRAITS := {riposte = 1.4, leech = 3.0, sunder = 1.5, chain = 2.0}
+## Armour, RuneScape-style: Defence (the Guard level plus each worn piece's `def`) against the foe's accuracy
+## (acc_base + acc_per_level a level, times the foe kind's share) decides how often a blow that lands glances, for
+## glance_cut of its damage. Never above glance_cap, so parrying stays the way to take no damage. PvE only.
+const ARMOUR := {glance_cut = 0.5, glance_cap = 0.6, acc_base = 10.0, acc_per_level = 6.0, kind = {elite = 1.15, guardian = 1.3, boss = 1.3}}
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 

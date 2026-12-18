@@ -70,6 +70,15 @@ static func heal(on: String, w_trait := "", leech_stat := 0.0, perk_b3 := false)
 	return 0.0
 
 
+## How often a landed blow glances (Tune.ARMOUR): defence / (defence + the foe's accuracy), capped.
+static func glance_chance(defence: float, foe_level: float, kind := "") -> float:
+	var a: Dictionary = Tune.ARMOUR
+	var acc := (float(a.acc_base) + float(a.acc_per_level) * maxf(foe_level, 1.0)) * float((a.kind as Dictionary).get(kind, 1.0))
+	if defence <= 0.0:
+		return 0.0
+	return minf(float(a.glance_cap) * defence / (defence + acc), float(a.glance_cap))
+
+
 ## A side blow (a returned shot, a storm parry, a counter) cannot be the killing blow: the foe is left at 1 at least.
 static func side_hit(hp: float, dmg: float) -> float:
 	return minf(dmg, maxf(hp - 1.0, 0.0))

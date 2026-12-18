@@ -15,6 +15,8 @@ static var XP_CURVE: Dictionary = Content.dict("skills", "xp_curve")
 static var XP_SQUARE: int = int(XP_CURVE.get("square", 0))
 static var XP_LINEAR: int = int(XP_CURVE.get("linear", 0))
 static var XP_TABLE: Array = _xp_table()
+## Every xp gain in every skill is multiplied by this (skills.json `xp_rate`; 10 while the game is small, for testing).
+static var XP_RATE: float = Content.number("skills", "xp_rate")
 static var MATS: Dictionary = Content.dict("crafting", "materials")
 static var RECIPES: Array = Content.list("crafting", "recipes")
 static var TOOL_NAMES: Array = Content.list("crafting", "tool_names")

@@ -54,7 +54,7 @@ static func tier(id: String) -> int:
 	return clampi(int(info(id).get("tier", 1)), 1, (LADDER.levels as Array).size())
 
 
-## The combat level a weapon's tier opens at.
+## The gate_skill level an item's tier opens at.
 static func tier_level(id: String) -> int:
 	return int((LADDER.levels as Array)[tier(id) - 1])
 
@@ -63,9 +63,19 @@ static func tier_name(id: String) -> String:
 	return String((LADDER.names as Array)[tier(id) - 1])
 
 
-## Can the hero wield it yet? Only weapons are on the ladder.
-static func wieldable(id: String, combat: int) -> bool:
-	return not WEAPONS.has(id) or combat >= tier_level(id)
+## The skill whose level opens an item's tier, RuneScape-style: Blade for weapons, Guard for helms, armour and
+## shields; "" for anything off the ladder (rings, ranged, spells).
+static func gate_skill(id: String) -> String:
+	if WEAPONS.has(id):
+		return "blade"
+	if slot_of(id) in ["helm", "armour", "shield"]:
+		return "guard"
+	return ""
+
+
+## Can the hero use it yet, with `level` in its gate_skill?
+static func wieldable(id: String, level: int) -> bool:
+	return gate_skill(id) == "" or level >= tier_level(id)
 
 
 ## The tier a combat level has just opened, or 0.
@@ -111,6 +121,7 @@ static func describe(id: String) -> String:
 		if str(d.get("trait", "")) != "":
 			parts.append(str(preload("res://scripts/combat_tune.gd").TRAIT_WORDS.get(d.trait, "")))
 		return ", ".join(parts)
+	if d.has("def"): parts.append("%d defence" % d.def)
 	if d.has("hp"): parts.append("+%d health" % d.hp)
 	if d.has("shield"): parts.append("%d shield" % d.shield)
 	if d.has("perfect_block"): parts.append("%s perfect block" % ("wide" if d.perfect_block > 0.25 else ("tight" if d.perfect_block < 0.15 else "normal")))

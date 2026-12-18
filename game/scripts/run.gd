@@ -468,6 +468,7 @@ static func stats() -> Dictionary:
 		"ranged_mult": 1.0 + 0.03 * (skill("archery") - 1),
 		"spell_mult": 1.0 + 0.03 * (skill("sorcery") - 1),
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
+		"defence": float(guard),
 	}
 	if perk("b1"):
 		st.damage *= 1.1
@@ -482,6 +483,7 @@ static func stats() -> Dictionary:
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
 		st.max_hp += float(a.get("hp", 0))
+		st.defence += float(a.get("def", 0))
 		st.shield_max += float(a.get("shield", 0))
 		st.parry_window += float(a.get("window", 0.0))
 		st.dodge_max += int(a.get("dodge", 0))
@@ -592,6 +594,12 @@ static func slay_mult() -> float:
 	return 1.0 + 0.01 * (skill("slaying") - 1)
 
 
+## Can the hero use this item yet: its tier against Blade (weapons) or Guard (armour).
+static func can_use(id: String) -> bool:
+	var sk := Items.gate_skill(id)
+	return Items.wieldable(id, skill(sk) if sk != "" else 1)
+
+
 static func combat_level() -> int:
 	var total := 0
 	for sk in Craft.COMBAT:
@@ -609,8 +617,8 @@ static func total_level() -> int:
 static func train(id: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
+	amount = int(round(amount * Craft.XP_RATE))
 	var before := skill(id)
-	var combat_before := combat_level()
 	data.skills[id] = skill_xp(id) + amount
 	xp_log.append("+%d %s" % [amount, Craft.SKILLS[id].name])
 	var after := skill(id)
@@ -618,9 +626,9 @@ static func train(id: String, amount: int) -> bool:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
 		if id == "slaying":
 			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
-		var opened := Items.tier_opened(combat_before, combat_level())
+		var opened := Items.tier_opened(before, after) if id in ["blade", "guard"] else 0
 		if opened > 0:
-			captions.append("Combat %d: tier %s weapons can be wielded. The smith has new steel." % [combat_level(), (Items.LADDER.names as Array)[opened - 1]])
+			captions.append("%s %d: tier %s %s. The smith has new steel." % [Craft.SKILLS[id].name, after, (Items.LADDER.names as Array)[opened - 1], "weapons can be wielded" if id == "blade" else "armour can be worn"])
 		Sfx.ui("level_up")
 		return true
 	return false

@@ -42,7 +42,7 @@ func _items() -> Array:
 		# have just opened and the next one, locked, so the rack fits and says what comes next; owned weapons always show.
 		var top := 1
 		for t in range(1, (Items.LADDER.levels as Array).size() + 1):
-			if Run.combat_level() >= int((Items.LADDER.levels as Array)[t - 1]):
+			if Run.skill("blade") >= int((Items.LADDER.levels as Array)[t - 1]):
 				top = t
 		var by_tier: Array = []
 		for t in range(1, (Items.LADDER.levels as Array).size() + 1):
@@ -101,8 +101,9 @@ func _use(id: String) -> void:
 	if not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
 		h._say("Found only. Drops from %s." % Items.info(id).get("drops", "the land's foes"))
 		return
-	if not Items.wieldable(id, Run.combat_level()) and not (h.sell_mode and Run.data.inventory.has(id)):
-		h._say("Tier %s steel: it opens at combat %d (you are %d)." % [Items.tier_name(id), Items.tier_level(id), Run.combat_level()])
+	if not Run.can_use(id) and not (h.sell_mode and Run.data.inventory.has(id)):
+		var sk := Items.gate_skill(id)
+		h._say("Tier %s: it needs %s %d (you are %d)." % [Items.tier_name(id), Craft.SKILLS[sk].name, Items.tier_level(id), Run.skill(sk)])
 		return
 	if not Run.data.inventory.has(id):
 		var price := int(Items.info(id).price)
@@ -174,7 +175,7 @@ func _compare(id: String) -> Array:
 		return out
 	var now := Run.stats()
 	var then := Run.stats_with(id)
-	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["dodge_max", "DODGE", 1.0],
+	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["defence", "DEF", 1.0], ["dodge_max", "DODGE", 1.0],
 			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0]]:
 		var diff: float = (float(then[row[0]]) - float(now[row[0]])) * float(row[2])
 		if absf(diff) >= 0.5:
@@ -225,7 +226,7 @@ func draw(s: Vector2) -> void:
 		var ix := _card_icon(id, r)
 		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
 		var name_w := r.size.x - 24 - ix - (72.0 if mastery else 0.0) if ix > 0.0 else r.size.x - 150
-		var rung := ("  " + Items.tier_name(id)) if tab == "weapon" else ""
+		var rung := ("  " + Items.tier_name(id)) if Items.gate_skill(id) != "" else ""
 		if tab == "weapon" and Run.spares(id) > 0:
 			rung += "  (%d spare)" % Run.spares(id)
 		h._text(info.name + (" +%d" % lvl if lvl > 0 else "") + rung, r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
@@ -242,11 +243,11 @@ func draw(s: Vector2) -> void:
 		if mastery:
 			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - (44 if ix > 0.0 else 64), r.position.y + (30 if ix > 0.0 else 60)), 13, Color(0.6, 0.9, 1.0))
 		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d GARLIC" % info.price)
-		var locked := not equipped and not Items.wieldable(id, Run.combat_level())
+		var locked := not equipped and not Run.can_use(id)
 		if found_only:
 			status = "FOUND ONLY"
 		elif locked:
-			status = "COMBAT %d" % Items.tier_level(id)
+			status = "%s %d" % [Items.gate_skill(id).to_upper(), Items.tier_level(id)]
 		if sell_mode and screen == "shop" and owned and not equipped:
 			status = "SELL %d" % int(int(info.price) * 0.4)
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
@@ -276,11 +277,11 @@ func draw(s: Vector2) -> void:
 
 	var st := Run.stats()
 	var lx := 44.0
-	var ly := s.y - 190.0
-	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 196), Color(0, 0, 0, 0.5))
+	var ly := s.y - 216.0
+	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 222), Color(0, 0, 0, 0.5))
 	h._text("COMBAT %d" % Run.combat_level(), Vector2(lx, ly), 24, GOLD, false)
 	var rows := [["Health", "%d" % st.max_hp], ["Cut damage", "%.1f" % st.damage], ["Cuts a second", "%.1f" % (1.0 / float(st.slash_lock))],
-		["Shield", "%d" % st.shield_max], ["Dodge charges", "%d" % st.dodge_max]]
+		["Shield", "%d" % st.shield_max], ["Defence", "%d" % st.defence], ["Dodge charges", "%d" % st.dodge_max]]
 	for i in rows.size():
 		h._text(rows[i][0], Vector2(lx, ly + 32 + i * 26.0), 17, Color(1, 1, 1, 0.75), false)
 		h._text(rows[i][1], Vector2(lx + 210, ly + 32 + i * 26.0), 17, Color.WHITE, false)

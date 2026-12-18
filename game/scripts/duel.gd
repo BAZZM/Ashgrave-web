@@ -67,6 +67,8 @@ var sparks: CPUParticles3D
 var sparks2: CPUParticles3D
 
 var player_max_hp := 100.0
+## The chance a blow that lands glances off the armour (Rules.glance_chance), set at the start of the fight.
+var glance := 0.0
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
@@ -366,6 +368,7 @@ func _ready() -> void:
 	surge_rate = ps.surge_rate
 	parry_window = ps.parry_window
 	_tune_reading()
+	glance = Rules.glance_chance(float(ps.get("defence", 0.0)), foe_level(), String(def.kind)) if pvp.is_empty() else 0.0
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
 	leech = ps.leech
@@ -689,6 +692,18 @@ func _lock_end(won: bool) -> void:
 
 ## The parry window for this foe (Tune.READ): generous early, tighter with progress, stricter for bosses, a
 ## little wider on a touch screen. Player-vs-player keeps the plain window on both sides.
+## The foe's level on the land's 2-22 scale: a land or quest foe's own, a roaming boss's own, a tower foe's by
+## its tier and loop.
+func foe_level() -> float:
+	var w := String(_enc.get("wild", ""))
+	if w != "":
+		return float(Land.FOES.get(w, Content.dict("foes", "quest").get(w, {})).get("level", 2))
+	var k := String(_enc.get("kind", ""))
+	if Content.dict("foes", "roaming").has(k):
+		return float(Content.dict("foes", "roaming")[k].get("level", 14))
+	return 2.0 + 4.0 * int(Run.data.floor) + 4.0 * int(Run.data.loop)
+
+
 func _tune_reading() -> void:
 	if not pvp.is_empty():
 		return
@@ -759,6 +774,12 @@ func _hurt(dmg: float, dir: int) -> void:
 		if fx.cel:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
+	if glance > 0.0 and randf() < glance:
+		dmg *= float(Tune.ARMOUR.glance_cut)
+		stats["glances"] = int(stats.get("glances", 0)) + 1
+		hud.float_text("GLANCE", player.get_clash_point() + Vector3(0, 0.5, 0), Color(0.8, 0.82, 0.9))
+		sfx.play("clang", -8.0)
+		teach("glance", "YOUR ARMOUR TURNED THAT BLOW: HALF DAMAGE.")
 	p_hp -= dmg
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
@@ -1556,6 +1577,7 @@ func _end(outcome: String) -> void:
 			print("RESULT %s %s time=%.1f parries=%d perfect=%d dodges=%d best_combo=%d hits_taken=%d hp=%.0f gold=%d execs=%d foes=%d" % [
 				outcome, def.display_name, stats.time, stats.parries,
 				stats.perfect, stats.dodges, stats.best_combo, stats.hits_taken, p_hp, int(reward.get("gold", 0)), stats.execs, slain.size()])
+			print("GLANCES %d chance=%.2f" % [int(stats.get("glances", 0)), glance])
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:
