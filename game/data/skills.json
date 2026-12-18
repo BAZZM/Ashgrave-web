@@ -18,7 +18,7 @@
  },
  "combat": ["blade", "guard", "vitality"],
  "max_level": 99,
- "xp_curve": {"square": 40, "linear": 20},
+ "xp_curve": {"kind": "runic", "scale": 2.0, "base": 300, "double": 7, "square": 40, "linear": 20},
  "perks": {
   "b1": {"tree": "Blade", "name": "Heavy Hand", "desc": "+10% cut damage", "needs": ""},
   "b2": {"tree": "Blade", "name": "Opening", "desc": "Parried foes stay open longer", "needs": "b1"},

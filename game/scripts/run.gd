@@ -232,6 +232,8 @@ static func defaults() -> Dictionary:
 		"builds": [],
 
 		"bk": {},
+
+		"xpc": 2,
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
@@ -271,6 +273,8 @@ static func ensure_loaded() -> void:
 	if text != "":
 		var parsed: Variant = JSON.parse_string(text)
 		if parsed is Dictionary:
+			if not parsed.has("xpc"):
+				data.xpc = 1
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
@@ -301,6 +305,11 @@ static func _keep_bad(from_file: bool) -> void:
 
 static func _migrate() -> void:
 	data.version = SAVE_VERSION
+	# Saves made before the runic xp curve keep each skill's level and its share of the way to the next.
+	if int(data.get("xpc", 2)) < 2:
+		for sk in data.skills:
+			data.skills[sk] = Craft.xp_moved(int(data.skills[sk]))
+		data.xpc = 2
 
 	if not data.skills_seeded:
 		data.skills_seeded = true
@@ -483,7 +492,7 @@ static func stats() -> Dictionary:
 			st.perfect_block = float(a.perfect_block)
 	return st
 
-const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l"]
+const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]
 const FLOAT_KEYS := ["ow_x", "ow_z"]
 
 
