@@ -8,7 +8,7 @@ extends RefCounted
 ##
 ## The trail is a dozen embers drifting ahead of the hero toward that spot. It keeps to the roads where the straight
 ## way is cut by the river, the canal or the town wall (`route`), and it is loose on purpose: it shows the next
-## stretch only, sways, and stops short of the spot, where a slow ring marks the ground instead. One MultiMesh and one
+## stretch only, sways, is seen through walls (it is a sight, not a thing), and stops short of the spot, where a slow ring marks the ground instead. One MultiMesh and one
 ## ring, two draws. G (or the line under the tracker) turns it off and on; the choice is kept in the save's settings.
 ##
 ## Made by Overworld when the land begins (never in War mode), with `load()`, so the title does not compile it.
@@ -350,7 +350,7 @@ func _build() -> void:
 	_mmi.material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED,
 		"transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "vertex_color_use_as_albedo": true, "albedo_texture": tex,
 		"billboard_mode": BaseMaterial3D.BILLBOARD_ENABLED, "billboard_keep_scale": true,
-		"disable_receive_shadows": true, "disable_fog": true}, "guide|ember")
+		"disable_receive_shadows": true, "disable_fog": true, "no_depth_test": true}, "guide|ember")
 	ow.add_child(_mmi)
 	# The ring on the ground at the spot.
 	var rg := Gradient.new()
