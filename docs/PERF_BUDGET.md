@@ -464,7 +464,7 @@ was left as it was. Phone tier (Safe, 844x390 at ratio 2), [malloc in use MB, vi
 
 | Stop | highest of two runs | limit before | limit now |
 |---|---|---|---|
-| title | 65.3, 22.4, 184 | 66, 24, 190 | 70, 24.5, 230 |
+| title | 65.3, 22.4, 184 | 66, 24, 190 | 70, 24.5, 230; **77, 26, 230 from 19 Dec** (owner's card: 75.4, 24.9 read after PRs 99-104) |
 | land-village | 64.5, 21.1, 234 | 65, 23, 240 | 69, 23.5, 300 |
 | land-meadow | 65.9, 22.2, 158 | 66, 24, 190 | 70, 24.5, 200 |
 | land-forest | 62.7, 17.1, 144 | 64, 20, 145 | 67, 20, 180 |
