@@ -1,5 +1,56 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 9 (v9): Jamsheed's broader head, and his beard in the fights
+
+Closes the two known issues of batch 8. Same file names, outfit name and piece list, so the game needs no change. Only
+`tools/sets/jamsheed.py` changed, plus a new checking tool, `tools/fight_check.py`. QC stills in `qc_v9/`:
+`jamsheed_b9_head.jpg` (front, three-quarter, whole figure), `jamsheed_b9_vs_portrait.jpg`,
+`jamsheed_b9_before_after.jpg` and `jamsheed_b9_fight.jpg` (worst frame of each pose, batch 8 above, batch 9 below).
+
+### `head_jamsheed_skull` (851 to 975 tris, 107 to 100 KB)
+
+- **Head:** 30-40% wider at the jaw and cheekbones, 20-25% wider over the brow and dome, 6-8% deeper. The height is unchanged. New ears.
+- **Face:** the batch 8 features widen with the head. The grin is taller, the sockets are smaller, and each has a pale slit of eye. The moustache is now `iron_dark`.
+- **Beard:** rebuilt as one closed mass with an underside. It starts on the cheeks, swells past the jaw and juts forward to a jagged spade end, with `stone_grey` streaks in front. The batch 8 beard read as a chin strap with a separate bib. Still rigid to the head.
+
+### `neck_jamsheed_mantle` (1482 to 1450 tris, 161 to 158 KB)
+
+The front fur lapels start about 4.5 cm lower, lie flatter and open wider under the jaw, so the beard hangs over them.
+
+### Fight poses
+
+Share of the beard's front with fur or chest within 10 cm in front of it: the mean over 13 frames of each clip, then the
+worst frame. Some of it is fur beside the beard rather than through it, so compare the columns; zero is not the target.
+
+| Pose (clip) | Batch 8 mean / worst | Batch 9 mean / worst |
+|---|---|---|
+| strike (Chop) | 40% / 52% | 17% / 24% |
+| wide slice (Slice_Horizontal) | 65% / 86% | 42% / 75% |
+| block (Blocking) | 50% / 52% | 24% / 26% |
+| block hit (Block_Hit) | 49% / 62% | 22% / 40% |
+| hurt (Hit_A) | 34% / 45% | 11% / 20% |
+| hurt (Hit_B) | 36% / 47% | 12% / 20% |
+| slam leap (Jump_Chop) | 37% / 48% | 15% / 30% |
+| landing (Jump_Land) | 49% / 58% | 21% / 39% |
+| combat stance (Idle_Combat) | 62% / 65% | 35% / 38% |
+| idle (Idle) | 48% / 55% | 19% / 21% |
+| head turned 50 degrees left (synthetic) | 91% / 92% | 89% / 91% |
+| head turned 50 degrees right (synthetic) | 52% / 52% | 30% / 33% |
+| nod 15 degrees further (synthetic) | 66% / 71% | 56% / 59% |
+
+### What did not work
+
+- **Hard left turn:** not fixed. The combat stance already turns the head left of the chest; 50 degrees more puts the beard into the shoulder fur. No clip tested goes that far.
+- **Wide slice:** better, but at the widest part of the swing the raised shoulder still sweeps fur across the beard.
+- **Lowering the fur further** helped the slice and the nod, but left a loose flap on the chest and let the red strap lining show behind the beard, so it was dropped.
+- **Clearance table:** the head now shows 11-14 vertices inside the body, at worst -16.7 mm (batch 8: none, 3.5 mm clear). All of them are the beard's underside, tucked into the throat on purpose so no gap shows. The skull itself is clear.
+
+### Checks
+
+- Full rebuild `[mod] done`; worst clearance overall unchanged (-73.6 mm, neck_tg_hulkmantle at lean=1).
+- Only Jamsheed's head and mantle files and the manifest changed (`neck_thrall_scarf.glb` restored after its usual mesh-name change). No new material names.
+- Checked in Blender with the spring bones off, not in the game.
+
 ## Batch 8 (v8): Jamsheed's face, beard and fur collar
 
 The 3D Jamsheed read as a pale blank mask next to his portrait (`art/portrait_jamsheed.webp`: bald, three red claw

@@ -3574,9 +3574,9 @@
    "file": "head_jamsheed_skull.glb",
    "slot": "head",
    "layer": "underclothes",
-   "tris": 851,
-   "verts": 509,
-   "bytes": 107160,
+   "tris": 975,
+   "verts": 590,
+   "bytes": 99840,
    "bones_weighted": [
     "chest",
     "head",
@@ -3620,9 +3620,9 @@
    "file": "neck_jamsheed_mantle.glb",
    "slot": "neck",
    "layer": "cloak",
-   "tris": 1482,
-   "verts": 961,
-   "bytes": 160560,
+   "tris": 1450,
+   "verts": 941,
+   "bytes": 158204,
    "bones_weighted": [
     "chest",
     "cloth_jamsheed_cloak_l_1",
@@ -11517,9 +11517,9 @@
      "verts_under_2mm": 2
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.5,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -15.4,
+     "verts_inside": 11,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 2.3,
@@ -12404,9 +12404,9 @@
      "verts_under_2mm": 10
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.8,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -16.3,
+     "verts_inside": 14,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 3.1,
@@ -13291,9 +13291,9 @@
      "verts_under_2mm": 5
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.7,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -16.7,
+     "verts_inside": 14,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 1.8,
@@ -14178,9 +14178,9 @@
      "verts_under_2mm": 1
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.7,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -15.5,
+     "verts_inside": 11,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 3.3,
@@ -15065,9 +15065,9 @@
      "verts_under_2mm": 5
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 4.1,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -14.6,
+     "verts_inside": 13,
+     "verts_under_2mm": 17
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 2.0,
@@ -15952,9 +15952,9 @@
      "verts_under_2mm": 3
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.7,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -16.0,
+     "verts_inside": 12,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 1.8,
@@ -16839,9 +16839,9 @@
      "verts_under_2mm": 7
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.8,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -15.3,
+     "verts_inside": 12,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 3.7,
@@ -17726,9 +17726,9 @@
      "verts_under_2mm": 1
     },
     "head_jamsheed_skull": {
-     "min_clearance_mm": 3.7,
-     "verts_inside": 0,
-     "verts_under_2mm": 0
+     "min_clearance_mm": -16.0,
+     "verts_inside": 12,
+     "verts_under_2mm": 15
     },
     "neck_jamsheed_mantle": {
      "min_clearance_mm": 1.8,
