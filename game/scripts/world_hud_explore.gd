@@ -86,7 +86,7 @@ func draw_title(s: Vector2) -> void:
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
 		h._art_title = true
-		LookUi.title(h, s, h._font, h._clock, stats, "Build %d" % h.build, Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
+		LookUi.title(h, s, h._font, h._clock, stats, ("Build %d" % h.build) + ("" if Run.test_start == "" else "     TEST SAVE: %s" % Run.test_script().call(&"title", Run.test_start)), Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
 		_draw_war_button()
 		return
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))

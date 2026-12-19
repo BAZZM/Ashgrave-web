@@ -259,6 +259,8 @@ func _ready() -> void:
 				Run.no_save = true
 				Run.data = Run.defaults()
 				Run.data.tutorial_done = true
+				if Run.test_start != "":
+					Run.test_seed()  # a duel bot on a test start (--start=act2): that hero, unsaved
 		elif a.begins_with("--kind="):
 			Run.encounter = {"id": "test", "kind": a.trim_prefix("--kind=")}
 			Run.data.in_tower = true

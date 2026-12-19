@@ -253,21 +253,22 @@ static func ensure_loaded() -> void:
 	var text := ""
 	var from_file := false
 
+	test_start_read()
 	if OS.has_feature("web"):
 		var v: Variant = JavaScriptBridge.eval(
-			"(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % WEB_KEY, true)
+			"(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % _key(), true)
 		if v is String:
 			text = v
-	if text == "" and FileAccess.file_exists(SAVE_PATH):
-		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if text == "" and FileAccess.file_exists(_path(SAVE_PATH)):
+		var f := FileAccess.open(_path(SAVE_PATH), FileAccess.READ)
 		if f:
 			text = f.get_as_text()
 			from_file = true
 	# The game stopped between save()'s two steps (where a rename first removes the old file): the whole new save is
 	# still under its first name.
-	if text == "" and not OS.has_feature("web") and not FileAccess.file_exists(SAVE_PATH) and FileAccess.file_exists(TMP_PATH):
+	if text == "" and not OS.has_feature("web") and not FileAccess.file_exists(_path(SAVE_PATH)) and FileAccess.file_exists(_path(TMP_PATH)):
 		var whole := JSON.new()
-		var tmp_text := FileAccess.get_file_as_string(TMP_PATH)
+		var tmp_text := FileAccess.get_file_as_string(_path(TMP_PATH))
 		if whole.parse(tmp_text) == OK and whole.data is Dictionary:
 			text = tmp_text
 	if text != "":
@@ -280,6 +281,16 @@ static func ensure_loaded() -> void:
 					data[k] = parsed[k]
 		else:
 			_keep_bad(from_file)
+	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
+	# when it was made for another start or level, or when --start-fresh (?fresh=1) asks.
+	if test_start != "":
+		var made := str(data.settings.get("test_start", ""))
+		var want := "%s:%d" % [test_start, test_level]
+		if made != want or test_fresh:
+			test_seed()
+			print("TEST START %s made (combat %d)" % [want, combat_level()])
+		else:
+			print("TEST START %s resumed (combat %d)" % [want, combat_level()])
 
 	for k in INT_KEYS:
 		data[k] = maxi(int(data[k]), 0 if k in ["loop", "xp", "kills", "gold", "cinders", "potions", "stamp", "pvp_w", "pvp_l"] else 1)
@@ -296,11 +307,76 @@ static func ensure_loaded() -> void:
 
 ## The stored save could not be read, and the next save() writes a new game over it: its text is kept first.
 static func _keep_bad(from_file: bool) -> void:
-	print("SAVE unreadable: a new game starts; the old text is kept (%s)" % (BAD_PATH if from_file else WEB_KEY + "_bad"))
+	print("SAVE unreadable: a new game starts; the old text is kept (%s)" % (_path(BAD_PATH) if from_file else _key() + "_bad"))
 	if from_file:
-		DirAccess.copy_absolute(SAVE_PATH, BAD_PATH)
+		DirAccess.copy_absolute(_path(SAVE_PATH), _path(BAD_PATH))
 	elif OS.has_feature("web"):
-		JavaScriptBridge.eval("try{var t=localStorage.getItem('%s');if(t)localStorage.setItem('%s_bad',t)}catch(e){}" % [WEB_KEY, WEB_KEY], true)
+		JavaScriptBridge.eval("try{var t=localStorage.getItem('%s');if(t)localStorage.setItem('%s_bad',t)}catch(e){}" % [_key(), _key()], true)
+
+
+## ---- Test starts (test_start.gd, docs/TEST_START.md): `--start=act2|act3` as a game argument, `?start=` on the page.
+## The game then plays on a save of its own, made at that point of the story: a different localStorage key and
+## different files (_key, _path), so the player's own save is never read for play and never written.
+## (Their names are written out in the functions, not constants: pin-content holds Run's constants.)
+static var test_start := ""
+## `--start-level=N` (`?level=N`): the combat level of the made save, 0 for the start's own.
+static var test_level := 0
+static var test_fresh := false
+static var _ts_read := false
+
+
+static func test_script() -> GDScript:
+	return load("res://scripts/test_start.gd") as GDScript
+
+
+static func test_start_read() -> void:
+	if _ts_read:
+		return
+	_ts_read = true
+	var v := ""
+	var lv := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--start="):
+			v = a.substr(8)
+		elif a.begins_with("--start-level="):
+			lv = a.substr(14)
+		elif a == "--start-fresh":
+			test_fresh = true
+	if v == "" and OS.has_feature("web"):
+		var q: Variant = JavaScriptBridge.eval("(function(){var p=new URLSearchParams(location.search);return [p.get('start')||'',p.get('level')||'',p.get('fresh')||''].join('|')})()", true)
+		if q is String and q.count("|") == 2:
+			v = q.get_slice("|", 0)
+			lv = q.get_slice("|", 1)
+			test_fresh = q.get_slice("|", 2) not in ["", "0"]
+	if v == "" or not test_script().call(&"valid", v):
+		return
+	test_start = v
+	test_level = clampi(int(lv), 0, 99)
+
+
+## The save of the test start, written over `data`. A few of the player's own settings come with it (read, never written).
+static func test_seed() -> void:
+	var own_text := ""
+	if OS.has_feature("web"):
+		own_text = str(JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % WEB_KEY, true))
+	elif FileAccess.file_exists(SAVE_PATH):
+		own_text = FileAccess.get_file_as_string(SAVE_PATH)
+	var own: Variant = JSON.parse_string(own_text) if own_text.begins_with("{") else null
+	data = defaults()
+	if own is Dictionary:
+		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm"]:
+			if own.has(k) and typeof(own[k]) == typeof(data[k]):
+				data[k] = own[k].duplicate(true) if own[k] is Dictionary else own[k]
+	test_script().call(&"fill", test_start, test_level)
+	data.settings["test_start"] = "%s:%d" % [test_start, test_level]
+
+
+static func _key() -> String:
+	return WEB_KEY if test_start == "" else "ashgrave_test_save_v1"
+
+
+static func _path(p: String) -> String:
+	return p if test_start == "" else p.replace("user://save", "user://test_save")
 
 
 static func _migrate() -> void:
@@ -532,17 +608,17 @@ static func save() -> void:
 			data.respawn.erase(id)
 	var text := JSON.stringify(data)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [WEB_KEY, JSON.stringify(text)], true)
+		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [_key(), JSON.stringify(text)], true)
 		return
 	# Written beside the save, then renamed over it: a crash or a power cut mid-write leaves the old save whole.
-	var tmp := FileAccess.open(TMP_PATH, FileAccess.WRITE)
+	var tmp := FileAccess.open(_path(TMP_PATH), FileAccess.WRITE)
 	if tmp:
 		var ok := tmp.store_string(text)
 		tmp.close()
-		if ok and DirAccess.rename_absolute(TMP_PATH, SAVE_PATH) == OK:
+		if ok and DirAccess.rename_absolute(_path(TMP_PATH), _path(SAVE_PATH)) == OK:
 			return
 	# That way failed (the folder, a lock on the file): the save is written in place, as it always was.
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(_path(SAVE_PATH), FileAccess.WRITE)
 	if f:
 		f.store_string(text)
 		f.close()
