@@ -51,6 +51,65 @@ worst frame. Some of it is fur beside the beard rather than through it, so compa
 - Only Jamsheed's head and mantle files and the manifest changed (`neck_thrall_scarf.glb` restored after its usual mesh-name change). No new material names.
 - Checked in Blender with the spring bones off, not in the game.
 
+## Batch 9 (v9), gear: `heir2`, tiered blades, inner ink lines
+
+Built for the two-tone ink shader (MJCEL plus its ink hull). Procedural only: no AI, no downloads, no credits. Not tested
+in the game; every picture is from `tools/cel_qc.py`, a Blender copy of that shader. QC in `qc_v9/`:
+`heir2_vs_painting.jpg`, `heir2_poses.jpg`, `heir2_ink_before_after.jpg`, `blades_<family>.jpg`.
+
+### Rules the shader sets
+
+- A colour below 0.05 linear luminance is drawn as solid ink. `cloth_navy` and `leather` are therefore spot blacks. Cloth that should show folds needs a colour just above that line.
+- Normals are averaged per position within one material, so a hard edge needs a material change. Each side of the cloak's pleats is its own material (`cloth_storm`, `cloth_storm_b`).
+- Open cloth edges get no hull line, so each torn hem carries its own `shadow` border.
+
+### Outfit `heir2` (13 pieces, 8,440 tris, 929 KB)
+
+| Piece | Slot | Tris | KB |
+|---|---|---|---|
+| `cloak_heir_ragged` | cloak | 666 | 84 |
+| `head_heir_hood_open` | head | 350 | 48 |
+| `head_heir_face` | face | 437 | 45 |
+| `hair_heir_long` | hair | 250 | 37 |
+| `neck_heir_shawl` | neck | 922 | 111 |
+| `torso_heir_harness` | torso | 1292 | 136 |
+| `arms_heir_cracks` | arms | 658 | 75 |
+| `hands_heir_gloves` (existing) | hands | 520 | 40 |
+| `legs_heir_kneeguards` | legs | 1112 | 96 |
+| `feet_heir_bonecaps` | feet | 776 | 60 |
+| `shoulder_l_heir_bone` | shoulder_l | 368 | 58 |
+| `back_heir_sheath` | back (new slot) | 392 | 53 |
+| `skirt_heir_tabard` (reworked) | skirt | 702 | 86 |
+
+- Source: `tools/sets/zz_heir2.py`. Default build: lean 0.3, broad 0.2.
+- **`skirt_heir_tabard` keeps its name, so the old `heir` outfit changes too:** dark slate, ragged, bone hip plates, and no front panel (chain `cloth_front` is gone from this piece).
+- **To wire:** the cloak swings only if `cloak_l` and `cloak_r` join `CLOTH_PANELS` (chains `cloth_cloak_l_1..4`, `cloth_cloak_r_1..4`). Until then it follows the body stiffly. Hide `back_heir_sheath` when the sword is drawn: hilt and sheath are one piece.
+
+### Blades (`tools/make_blades.py`, 15 files, 301 KB)
+
+`wpn_<longsword|twin|greatsword>_t<1..5>.glb`, with rows in `weapons.json` (grip, axis, tip, butt). Tiers differ by silhouette.
+
+| Family | Tris, tier 1 to 5 | KB |
+|---|---|---|
+| longsword | 364, 534, 580, 626, 686 | 14 to 25 |
+| twin | 268, 382, 398, 534, 570 | 11 to 21 |
+| greatsword | 448, 606, 704, 742, 858 | 16 to 30 |
+
+### Inner ink lines
+
+Thin `shadow` strips on cloth folds, plate edges, lames, belts, hems and blade fullers, joined into the part they lie on
+so they move with it. On `heir2` they add 1,790 tris (6,650 without). `HEIR2_INK=0` builds without them.
+
+### Known issues
+
+- 8,440 tris is above the 7-8k of earlier outfits. The harness and leg pieces are the first places to trim.
+- Shawl: up to 4 vertices sit up to 33 mm inside the body in the rest-pose check. No poke-through is visible in the renders.
+- Some shawl and toe-cap lines break where the strip dips under a fold.
+- The right skirt panel's torn points cross the knee guard as dark spikes in three-quarter view.
+- The throat cracks read as one ember mark rather than fine veins. The belts read as one wide belt, not a clear cross.
+- The model is stockier than the painting, because the shared body is. Cloth is simpler than the painting's fine tatters.
+- Checked at one frame each of walk and run, and at bulk 1 and lean 1 standing. No fight poses.
+
 ## Batch 8 (v8): Jamsheed's face, beard and fur collar
 
 The 3D Jamsheed read as a pale blank mask next to his portrait (`art/portrait_jamsheed.webp`: bald, three red claw
