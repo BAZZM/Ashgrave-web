@@ -596,7 +596,7 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
 				ember = src.resource_name.begins_with("ember")  # ember eyes and trim keep their colour and glow (MJCEL glow)
-				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else src.resource_name
+				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else ("ember" if ember else src.resource_name)
 				if _tint.has(tn):  # the wearer's stats (_look_tint)
 					col = col.lerp(_tint[tn][0], _tint[tn][1])
 				if "--mjtone" in OS.get_cmdline_user_args():  # debug: each material's colour and the band it lands in
@@ -948,6 +948,7 @@ func _weapon_model() -> void:
 	holder.transform = old.transform * Transform3D(rot.scaled(Vector3.ONE * k), rot * (-g) * k)
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
+	_tint = _look_tint() if _mod else {}
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi)
 	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
@@ -1327,7 +1328,21 @@ func _look_tint() -> Dictionary:
 	return {
 		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
 		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
+		"ember": [glow_colour(), 1.0],
 	}
+
+
+## What glows on the player's own hero (every surface whose material name starts `ember`: the lit eye, the cracks, a
+## blade's inlay and studs) takes its colour from the combat level (owner, 19 Dec). `?glow=N` shows a level's colour.
+const GLOW_LADDER := [[1, Color(1.0, 0.42, 0.1)], [10, Color(1.0, 0.78, 0.2)], [25, Color(1.0, 0.12, 0.15)],
+	[45, Color(0.7, 0.35, 1.0)], [70, Color(0.35, 0.9, 1.0)], [90, Color(1.0, 0.97, 0.9)]]
+static func glow_colour() -> Color:
+	var lv := int(_arg("glow")) if _arg("glow") != "" else Run.combat_level()
+	var c: Color = GLOW_LADDER[0][1]
+	for row in GLOW_LADDER:
+		if lv >= int(row[0]):
+			c = row[1]
+	return c
 
 
 func _piece(file: String) -> void:
