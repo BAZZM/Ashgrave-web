@@ -321,5 +321,9 @@ func _resolve_strike() -> void:
 				d._hurt(a.damage * 0.6, a.dir)
 				d.posture.p_check_break()
 		return
+	var need := d.parry_need()
+	if need != "" and Time.get_ticks_msec() - int(d.grade.get("ms", -9999)) > int(d.windup_total * 1000.0 / maxf(Engine.time_scale, 0.05)):
+		# Hit with no swipe at this blow: the ghost of the parry it wanted.
+		d._grade("none", Vector2.ZERO, need)
 	d._hurt(a.damage, a.dir)
 	d.pvp_net._pvp_report("hit")

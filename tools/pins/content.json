@@ -13814,6 +13814,8 @@
     "calm_saturation": 0.15,
     "deflect_mult": 2.5,
     "easy": 1.6,
+    "grade_alpha": 0.8,
+    "grade_time": 1.2,
     "hard": 1.0,
     "hold_time": 0.2,
     "kind": {
