@@ -113,12 +113,13 @@ func duel_done(won: bool, d) -> void:
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")
-	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	if won:
+		_keep_fight_facing()
 		ow.hero_pos = ow.hero.global_position
 	else:
 		ow.hero_pos = Land.START
 		ow.cam_yaw = 0.0
+	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos
 	_land_free("duel")
@@ -140,8 +141,18 @@ func _land_free(why: String) -> void:
 	ow.mover.settle_position(why)
 
 
+## After a fight won (or left where it was fought), the hero keeps facing the way they fought, with the camera behind
+## them as the duel's was. Turning back to the facing from before the fight swung them round by up to 180 degrees
+## whenever the foe came from behind (Jamsheed's leap, a foe's charge): "he got turned around" (19 Dec).
+func _keep_fight_facing() -> void:
+	ow.hero_yaw = ow.hero.global_rotation.y
+	ow.cam_yaw = ow.hero_yaw
+
+
 func _pvp_done(won: bool, d) -> void:
 	ow.hero.play(&"idle")
+	if won or not d.pvp.zone:
+		_keep_fight_facing()
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	var e: Dictionary = ow._remote.get(d.pvp.id, {})
 	if not e.is_empty() and is_instance_valid(e.node):

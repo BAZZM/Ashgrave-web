@@ -122,3 +122,15 @@ was the dressing itself.
   boot duel shows it). The pack blade's rarity colour and lit edge (`w_tier`) do not show on these models; foes keep
   their pack weapons.
 - Sources and QC sheets: branch `claude/project-thread-b4ckei`, `docs/art-to-3d/modular/qc_v9/`.
+
+## Held poses, a trial (`?anim=twos`, 19 Dec)
+
+With the flag, a modular figure in an action (windup, strike, hit) takes a new pose 12 times a second; standing and
+walking stay smooth, and cloth keeps swinging every frame. Only the picture is held (`mj_figure.gd` `sync`): the rig's
+clock, contacts and parry windows are unchanged. Off by default until the owner has seen it move.
+
+## Glow by level (19 Dec, owner)
+
+Every surface of the player's own hero whose material name starts `ember` (the cracks, a blade's inlay and combine
+studs, and the lit eye once the new face is in) takes its colour from the combat level: `mj_figure.gd` `GLOW_LADDER`
+(1 ember, 10 gold, 25 blood red, 45 violet, 70 frost, 90 bone white), through `_look_tint`. `?glow=N` shows a level.
