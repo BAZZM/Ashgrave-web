@@ -193,6 +193,27 @@ func _draw_land(s: Vector2) -> void:
 		h.draw_arc(c, 11.0, 0.0, TAU, 20, col, 3.0)
 		h.draw_circle(c, 4.5, col)
 		h._text(m.label, c + Vector2(0, 28), 15, col)
+	# The ember trail (overworld_guide.gd): dots along the way and a ring on the spot the story leans toward.
+	var gd: Variant = h.world.get("guide")
+	if gd != null:
+		var pts: PackedVector2Array = gd.map_route()
+		var ember := Color(1.0, 0.42, 0.1)
+		var carry := 0.0
+		for i in pts.size() - 1:
+			var seg := pts[i].distance_to(pts[i + 1])
+			var d := 12.0 - carry
+			while d < seg:
+				var q := pts[i].lerp(pts[i + 1], d / seg)
+				h.draw_circle(at.call(q.x, q.y), 3.6, Color(0, 0, 0, 0.75))
+				h.draw_circle(at.call(q.x, q.y), 2.4, ember)
+				d += 12.0
+			carry = fmod(carry + seg, 12.0)
+		if pts.size() > 1:
+			var g: Dictionary = gd.current()
+			var gc: Vector2 = at.call(pts[pts.size() - 1].x, pts[pts.size() - 1].y)
+			h.draw_arc(gc, 9.0 + 2.0 * sin(h._clock * 3.0), 0.0, TAU, 20, ember, 2.5)
+			h._diamond(gc, 4.0, ember)
+			h._text(str(g.label), gc + Vector2(0, -16), 14, ember)
 	h.draw_circle(at.call(h.world.hero_pos.x, h.world.hero_pos.z), 6.0 + sin(h._clock * 5.0), Color.WHITE)
 
 

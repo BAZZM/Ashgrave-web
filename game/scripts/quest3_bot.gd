@@ -21,6 +21,7 @@ static func run() -> void:
 	_n = 0
 	var d: Dictionary = Run.data
 	var keep_show: Dictionary = Quests.NPC_SHOW
+	_guide(d)
 	Quests.QUESTS["zz_pick"] = {"name": "Check", "giver": "elder", "order": 1, "offer": "o", "steps": [
 		{"do": "choose", "to": "zz_a", "to_if": [["flag:zz_gone=1", "zz_b"]], "text": "t", "say": "s",
 			"choices": [["A", "a"], ["B", "b", "flag:zz=1"], ["C", "c", ["flag:zz=1", ["flag:zy=1", "flag:zy=2"]]]],
@@ -105,3 +106,30 @@ static func run() -> void:
 	Quests._sorted = []
 	Quests.touch()
 	print("A3CHECK %s act3_file=%s" % [("ok n=%d" % _n) if _bad.is_empty() else "FAIL " + " | ".join(_bad), str(there)])
+
+
+## The ember trail (overworld_guide.gd): every step of every main-line quest gives it a spot on the land and a way there
+## from the hearth, and before a quest is taken the trail points at its giver.
+static func _guide(d: Dictionary) -> void:
+	var G: GDScript = load("res://scripts/overworld_guide.gd")
+	var g: RefCounted = G.new(Node3D.new())
+	var keep: Dictionary = d.quests
+	var keep_flags: Dictionary = d.flags
+	d.flags = {}
+	d.quests = {}
+	var first: Dictionary = G.call(&"goal")
+	_ok(first.get("label", "") == "Elder Maren", "guide: a new game points at Elder Maren, got %s" % str(first))
+	var from := Vector2(Land.START.x, Land.START.z)
+	for id in Quests.MAIN:
+		var steps: Array = Quests.QUESTS[id].steps
+		for i in steps.size():
+			d.quests = {id: {"step": i, "count": 0, "done": false}}
+			var at: Dictionary = G.call(&"goal")
+			_ok(at.get("quest", "") == id and at.has("pos"), "guide: %s step %d has a spot" % [id, i])
+			if at.has("pos"):
+				var path: PackedVector2Array = g.route(from, at.pos)
+				_ok(path.size() >= 2 and path[path.size() - 1] == at.pos, "guide: %s step %d has a way" % [id, i])
+	_ok(G.call(&"clear", Vector2(0, 30), Vector2(6, 26)) and not G.call(&"clear", Vector2(40, -3), Vector2(120, -40)), "guide: the river blocks a straight walk")
+	d.quests = keep
+	d.flags = keep_flags
+	(g.ow as Node).free()
