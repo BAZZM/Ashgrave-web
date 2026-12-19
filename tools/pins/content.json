@@ -13715,7 +13715,7 @@
      "elite": 0.6,
      "guardian": 0.4,
      "lesser": 1.0,
-     "wild": 1.0
+     "wild": 0.7
     },
     "exec_window": 2.2,
     "fin_fov": 50.0,
