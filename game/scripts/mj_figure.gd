@@ -859,7 +859,20 @@ func _stage() -> void:
 				_rv.call(&"set_walk", 1.0))
 
 
+## The modular heir's blade (19 Dec): models/wpn_<family>_t<tier>.glb for the weapon equipped, one outline a tier.
+var _wname := ""
+func _tier_blade() -> void:
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var wid := str(eq.get("weapon", ""))
+	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
+		return
+	_wname = "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]
+	_get("weapons.json", _weapon_table)
+
+
 func _weapon_name() -> String:
+	if _wname != "":
+		return _wname
 	if _id == "char_heir":
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--mjweapon="):
@@ -949,7 +962,7 @@ static func _smooth(m: MeshInstance3D) -> void:
 
 ## Cloth chains (bones cloth_<panel>_1..4 under the hips, laid in by the rigging step) swing on Godot's spring bones, kept
 ## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
-const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf"]
+const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf", "cloak_l", "cloak_r"]
 func _springs() -> void:
 	if _light or "--mjnospring" in OS.get_cmdline_user_args():
 		return
@@ -1389,6 +1402,8 @@ func _finish(t_worn: int) -> void:
 	# Only now, dressed, does this figure take the KayKit one's place, its hands' gear and its clips.
 	_unveil()  # what the hands hold shows again; _take_over hides the body itself
 	_take_over()
+	if _hero:
+		_tier_blade()
 	_taken = true
 	visible = true
 	if not _mine:  # a foe in a duel: these figures stand taller than the pack ones, so the camera stands back (duel.gd set_tall)

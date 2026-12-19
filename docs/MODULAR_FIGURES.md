@@ -108,3 +108,16 @@ was the dressing itself.
 - **Armour** (`models/mod_wear.json`): Worn Plate adds greaves; any `plate` armour wears cuirass, both pauldrons,
   vambraces, greaves and sabatons.
 - `pin-scenes` was re-taken for the weapon program's new text.
+
+## 19 Dec: the heir from the painting, a blade model per tier (laptop batch 9)
+
+- **The heir** wears the `heir2` pieces by default (`models/mod_wear.json`): ragged cloak (slot `cloak`, chains
+  `cloak_l`, `cloak_r` in `CLOTH_PANELS`), open hood, face, long hair, shawl, harness, ember-cracked arms, knee guards,
+  bone foot caps, one bone pauldron, the dark tabard (same file name as before, so the old `heir` outfit has it too).
+  Worn Plate is that look; other `plate` armour adds cuirass, both pauldrons, vambraces, greaves and sabatons.
+  `back_heir_sheath` (slot `back`) is in `models/` but not worn: he always has his sword in hand.
+- **Blades**: `models/wpn_<family>_t<tier>.glb` (longsword, twin, greatsword, tiers 1-5, rows in `models/weapons.json`).
+  `mj_figure.gd` `_tier_blade` puts the equipped weapon's family and tier in the modular heir's hand in place of the
+  pack blade. The pack blade's rarity colour, lit edge and tally marks (`w_tier`, `w_plus`) do not show on these
+  models yet; foes keep their pack weapons.
+- Sources and QC sheets: branch `claude/project-thread-b4ckei`, `docs/art-to-3d/modular/qc_v9/`.
