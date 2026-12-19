@@ -2790,7 +2790,7 @@
     "scale": 1.15,
     "style": "duelist"
    },
-   "max_hp": 181.44,
+   "max_hp": 250.56,
    "ranged": true,
    "resist": "ember",
    "side_damage": 15.288,
@@ -2890,7 +2890,7 @@
     "scale": 1.1,
     "style": "duelist"
    },
-   "max_hp": 108.0,
+   "max_hp": 148.5,
    "ranged": true,
    "resist": "frost",
    "side_damage": 9.52,
@@ -10605,7 +10605,7 @@
       "ember_ore": 3
      },
      "say": [],
-     "text": "Bring Brannoc 3 ember ore. Mining 40 is needed; ember veins lie in the Ashlands and Kingsrubble.",
+     "text": "Bring Brannoc 3 ember ore. Stone Brutes in the Delf carry it; the ember veins in the Ashlands and Kingsrubble need Mining 40.",
      "to": "smith",
      "track": "Bring Brannoc 3 ember ore"
     }
@@ -12605,7 +12605,7 @@
       "iron_ore": 4
      },
      "say": [],
-     "text": "Bring Brannoc 4 iron ore. Mining 15 is needed; iron rock lies in the Delf.",
+     "text": "Bring Brannoc 4 iron ore. Stone Brutes in the Delf drop it; the iron rock there needs Mining 15.",
      "to": "smith",
      "track": "Bring Brannoc 4 iron ore"
     }
@@ -13715,7 +13715,7 @@
      "elite": 0.6,
      "guardian": 0.4,
      "lesser": 1.0,
-     "wild": 1.0
+     "wild": 0.7
     },
     "exec_window": 2.2,
     "fin_fov": 50.0,
@@ -15122,7 +15122,7 @@
      "body": "Color(0.28, 0.2, 0.34, 1.0)",
      "dmg": 1.05,
      "drop": "bone",
-     "hp": 0.42,
+     "hp": 0.58,
      "level": 10,
      "name": "Mire Hexer",
      "ranged": "caster",
@@ -15147,7 +15147,7 @@
      "body": "Color(0.36, 0.3, 0.2, 1.0)",
      "dmg": 0.85,
      "drop": "hide",
-     "hp": 0.4,
+     "hp": 0.55,
      "level": 6,
      "name": "Gibbet Wood Poacher",
      "ranged": "archer",

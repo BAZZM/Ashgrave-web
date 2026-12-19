@@ -120,7 +120,7 @@ const B1 := {
 	exec_window = 2.2,          # game seconds the foe stays open for the execution
 	exec_miss_posture = 0.5,    # posture kept (fraction of full) if the window is missed
 	exec_after_open = 1.0,      # game seconds open "broken" after an execution that does not kill
-	exec_share = {"wild": 1.0, "lesser": 1.0, "elite": 0.6, "guardian": 0.4},   # of max HP
+	exec_share = {"wild": 0.7, "lesser": 1.0, "elite": 0.6, "guardian": 0.4},   # of max HP
 
 	# ---- Posture: the player's ----
 	p_gain_hit = 0.3,           # x damage of a hit taken

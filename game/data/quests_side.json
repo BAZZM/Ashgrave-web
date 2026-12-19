@@ -53,7 +53,7 @@
      "track": "Defeat 3 Stone Brutes",
      "say": ["A mark is struck into its back, small and deep. It is the mark under the grip of your own sword."]
     },
-    {"do": "bring", "to": "smith", "mats": {"iron_ore": 4}, "text": "Bring Brannoc 4 iron ore. Mining 15 is needed; iron rock lies in the Delf.", "track": "Bring Brannoc 4 iron ore", "say": []}
+    {"do": "bring", "to": "smith", "mats": {"iron_ore": 4}, "text": "Bring Brannoc 4 iron ore. Stone Brutes in the Delf drop it; the iron rock there needs Mining 15.", "track": "Bring Brannoc 4 iron ore", "say": []}
    ],
    "finish": [
     {
