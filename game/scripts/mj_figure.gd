@@ -222,6 +222,8 @@ func _veil() -> void:
 		if (g as GeometryInstance3D).visible:
 			(g as GeometryInstance3D).visible = false
 			_veiled.append(g)
+	if not _veiled.is_empty():
+		_hidden[get_instance_id()] = true
 
 
 func _unveil() -> void:
@@ -229,6 +231,21 @@ func _unveil() -> void:
 		if is_instance_valid(g):
 			(g as GeometryInstance3D).visible = true
 	_veiled.clear()
+	_hidden.erase(get_instance_id())
+
+
+## The figures hidden just now until their outfit is on (_veil), by instance id.
+static var _hidden := {}
+## True while a figure under `root` is still hidden waiting for its outfit: a duel holds its opening for it
+## (duel_enemy.gd), so the foe never attacks before both fighters are on screen.
+static func hidden_under(root: Node) -> bool:
+	for id in _hidden.keys():
+		var f := instance_from_id(id) as Node
+		if f == null or not is_instance_valid(f) or (f.get(&"_taken") == true):
+			_hidden.erase(id)
+		elif root.is_ancestor_of(f):
+			return true
+	return false
 
 
 func _decide() -> void:
@@ -579,8 +596,6 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
 				ember = src.resource_name.begins_with("ember")  # ember eyes and trim keep their colour and glow (MJCEL glow)
-				if not ember:
-					col = _toned(col)
 				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else src.resource_name
 				if _tint.has(tn):  # the wearer's stats (_look_tint)
 					col = col.lerp(_tint[tn][0], _tint[tn][1])
@@ -861,7 +876,20 @@ func _stage() -> void:
 				_rv.call(&"set_walk", 1.0))
 
 
+## The modular heir's blade (19 Dec): models/wpn_<family>_t<tier>.glb for the weapon equipped, one outline a tier.
+var _wname := ""
+func _tier_blade() -> void:
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var wid := str(eq.get("weapon", ""))
+	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
+		return
+	_wname = "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]
+	_get("weapons.json", _weapon_table)
+
+
 func _weapon_name() -> String:
+	if _wname != "":
+		return _wname
 	if _id == "char_heir":
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--mjweapon="):
@@ -910,6 +938,21 @@ func _weapon_model() -> void:
 	holder.add_child(scene)
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi)
+	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
+	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
+	var len_ := float(_wrow.tip)
+	for i in plus:
+		var stud := MeshInstance3D.new()
+		stud.name = "Stud%d" % i
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE * len_ * 0.05
+		stud.mesh = bm
+		var sm := Mats.fresh({"albedo_color": Color(1.0, 0.42, 0.1)})
+		sm.resource_name = "ember_stud"
+		stud.material_override = sm
+		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
+		scene.add_child(stud)
+		_cel(stud, false)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
 
@@ -951,7 +994,7 @@ static func _smooth(m: MeshInstance3D) -> void:
 
 ## Cloth chains (bones cloth_<panel>_1..4 under the hips, laid in by the rigging step) swing on Godot's spring bones, kept
 ## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
-const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf"]
+const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf", "cloak_l", "cloak_r"]
 func _springs() -> void:
 	if _light or "--mjnospring" in OS.get_cmdline_user_args():
 		return
@@ -1391,6 +1434,8 @@ func _finish(t_worn: int) -> void:
 	# Only now, dressed, does this figure take the KayKit one's place, its hands' gear and its clips.
 	_unveil()  # what the hands hold shows again; _take_over hides the body itself
 	_take_over()
+	if _hero:
+		_tier_blade()
 	_taken = true
 	visible = true
 	if not _mine:  # a foe in a duel: these figures stand taller than the pack ones, so the camera stands back (duel.gd set_tall)

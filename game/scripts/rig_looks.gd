@@ -184,6 +184,9 @@ static func cinder(cfg: Dictionary, has_shield: bool) -> Dictionary:
 	if wid != "" and Items.WEAPONS.has(wid) and String(Items.WEAPONS[wid].element) not in ["", "ember"]:
 		out.weapon_fire = Items.ELEMENT_COLORS.get(String(Items.WEAPONS[wid].element), Look.EMBER)
 	# The cel look colours a weapon by its rarity (loot.json "weapons", Mats.CINDER_CEL's rar_* uniforms).
+	if Look.cel() and wid != "" and Items.WEAPONS.has(wid):
+		out.weapon_tier = Items.tier(wid)  # the drawn blade, its tier's lit edge and the smith's tally marks (Mats.CINDER_CEL w_*)
+		out.weapon_plus = int(cfg.get("lvl", 0))
 	if Look.cel() and wid != "":
 		out.weapon_rar = Loot.weapon_look(wid)
 		if int(out.weapon_rar.get("rar", 0)) >= 3:
