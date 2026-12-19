@@ -84,6 +84,8 @@ var jam: RefCounted
 var war: RefCounted
 static var war_next := false
 static var war_left := false
+## The ember trail along the main story (overworld_guide.gd): made when the land begins, never in War mode.
+var guide: RefCounted
 
 
 func _ready() -> void:
@@ -542,6 +544,9 @@ func _process(delta: float) -> void:
 			jam = null
 	if loot != null:
 		loot.tick(delta)
+	if guide == null:
+		guide = (load("res://scripts/overworld_guide.gd") as GDScript).new(self)
+	guide.tick(delta)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:

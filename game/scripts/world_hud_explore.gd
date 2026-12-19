@@ -17,6 +17,8 @@ const KEYS := {"bag": "I", "map": "M", "skills": "K", "quests": "J"}
 var h: WorldHud
 ## Cached layout (rebuilt when the state it comes from changes, never per frame).
 var _trk: Array = []
+## Where a tap rests or wakes the ember trail (set as its line is drawn).
+var guide_rect := Rect2()
 var _trk_rev := -1
 var _mk := {}
 var _mk_rev := -1
@@ -215,6 +217,35 @@ func draw(s: Vector2) -> void:
 	for line in ([] if war != null else _trk):
 		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, 520.0)
 		qy += 22.0
+	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
+	guide_rect = Rect2()
+	var gd: Variant = world.get("guide")
+	if gd != null and war == null:
+		var gl: String = gd.line()
+		if gl != "":
+			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
+			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, 520.0)
+			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
+		# The trail runs off the screen (behind the camera, or to a side): an ember arrowhead at the edge, toward it.
+		var cue: Variant = gd.cue()
+		if cue != null and world.get("cam") != null:
+			var cam: Camera3D = world.cam
+			var behind := cam.is_position_behind(cue)
+			var sp := cam.unproject_position(cue)
+			var mid := s * 0.5
+			if behind:
+				sp = mid - (sp - mid)
+			if behind or not Rect2(s * 0.08, s * 0.84).has_point(sp):
+				var dir := (sp - mid).normalized() if sp.distance_to(mid) > 1.0 else Vector2.DOWN
+				if behind and absf(dir.y) > 0.8:
+					dir = Vector2(signf(dir.x) if dir.x != 0.0 else 1.0, 0.35).normalized()
+				var at := mid + Vector2(dir.x * s.x * 0.4, dir.y * s.y * 0.36)
+				var side := Vector2(-dir.y, dir.x)
+				var k := 1.0 + 0.12 * sin(h._clock * 4.0)
+				for o in [[Color(0, 0, 0, 0.6), 1.25], [Color(1.0, 0.42, 0.1, 0.95), 1.0]]:
+					var r: float = 17.0 * k * float(o[1])
+					h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
+							at - dir * r * 0.6 - side * r * 0.8]), o[0])
 	if world.is_land and not Run.data.task.is_empty():
 		var tk: Dictionary = Run.data.task
 		h._text("Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need], Vector2(58, 140), 17, Color(1, 1, 1, 0.75), false)
