@@ -502,6 +502,11 @@ func _process(delta: float) -> void:
 		return
 	if Time.get_ticks_msec() < _hold_until:
 		return
+	# The opening waits while a fighter is still hidden for its outfit (mj_figure.gd _veil; at most its VEIL_MS), so
+	# the foe's taunt is seen and it never attacks an empty stage. The fight's clock does not run meanwhile, so tick
+	# combat counts the same ticks however long the files took. Not in a two-player duel: both sides share its timing.
+	if e_state == EState.INTRO and pvp.is_empty() and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"hidden_under", self) == true:
+		return
 	if Tick.on:
 		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);
 		# the camera, the figures and the HUD above and elsewhere stay per frame. Inputs taken since the last tick are
