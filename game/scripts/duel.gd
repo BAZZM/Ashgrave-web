@@ -69,6 +69,8 @@ var sparks2: CPUParticles3D
 var player_max_hp := 100.0
 ## The chance a blow that lands glances off the armour (Rules.glance_chance), set at the start of the fight.
 var glance := 0.0
+## Levels the foe stands above the hero past the free ones (Tune.GAP): 0 when matched, in the tutorial and in PvP.
+var gap := 0.0
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
@@ -420,6 +422,7 @@ func _ready() -> void:
 	dodge_charges = dodge_max
 	player_home = player.position
 	tutorial = not Run.data.tutorial_done and others.is_empty() and pvp.is_empty()
+	gap = Rules.gap(foe_level(), float(Run.combat_level())) if pvp.is_empty() and not tutorial else 0.0
 	if tutorial:
 		_tutorial_queue = [AttackDef.Dir.LEFT, AttackDef.Dir.RIGHT, AttackDef.Dir.OVER, AttackDef.Dir.THRUST]
 
@@ -788,6 +791,9 @@ func _hurt(dmg: float, dir: int) -> void:
 		if fx.cel:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
+	if gap > 0.0:
+		dmg *= 1.0 + float(Tune.GAP.dmg) * gap
+		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
 	if glance > 0.0 and randf() < glance:
 		dmg *= float(Tune.ARMOUR.glance_cut)
 		stats["glances"] = int(stats.get("glances", 0)) + 1
@@ -798,7 +804,7 @@ func _hurt(dmg: float, dir: int) -> void:
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
-	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000)])
+	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d dmg=%.0f gap=%.1f" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000), dmg, gap])
 	stats.dmg_taken += dmg
 	_add_surge(6.0)
 	if dmg >= player_max_hp * float(Tune.B1.hurt_big_frac):
@@ -1051,6 +1057,7 @@ func _parry(side: int) -> void:
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
 			_side_hit(sd)
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
+	gain *= 1.0 - float(Tune.GAP.posture) * gap
 	if cur_attack.heavy and shooter == "" and can_lock() and not tutorial and not posture.e_gain(gain * 0.5):
 		_lock_start(perfect)
 	elif not posture.e_gain(gain):

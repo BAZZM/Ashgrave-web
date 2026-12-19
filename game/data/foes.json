@@ -4,7 +4,7 @@
 
  "tower": {
   "loop": {"hp": 1.35, "hp_per_loop": 0.3, "dmg_per_loop": 0.12, "speed_per_loop": 0.03, "speed_max": 1.7},
-  "encounter": {"hp": 1.5, "hp_per_tier": 0.45, "dmg": 1.25, "dmg_per_tier": 0.3},
+  "encounter": {"hp": 1.5, "hp_per_tier": 0.45, "dmg": 1.25, "dmg_per_tier": 0.4},
   "elite": {"archetype": [2, 3, 4, 1, 4], "names": ["Sworn Blade", "Sworn Maul", "Sworn Keeper", "Sworn Warden", "Sworn Keeper"], "hp": 0.7, "dmg": 1.0, "dmg_per_tier": 0.12, "look_scale": 0.9},
   "lesser": {"archetype": [1, 1, 2, 2, 1], "names": ["Ash Thrall", "Cistern Lurker", "Forge Hand", "Rook Sentry", "Pyre Guard"], "styles": ["knight", "knight", "duelist", "duelist", "knight"], "hp": 0.38, "dmg": 0.8, "dmg_per_tier": 0.1, "scale": 1.15, "lighten": 0.15},
   "usurper": {"flag": "throne", "name": "The Usurper King"},
@@ -97,13 +97,13 @@
  "wild": {
   "thrall": {"name": "Field Thrall", "arche": 1, "hp": 0.36, "dmg": 0.7, "level": 2, "weak": "ember", "resist": "frost", "style": "knight", "scale": 1.1, "body": {"$color": [0.5, 0.48, 0.4]}, "accent": {"$color": [0.7, 0.6, 0.2]}, "drop": "bone"},
   "bandit": {"name": "Gibbet Wood Bandit", "arche": 2, "hp": 0.5, "dmg": 0.85, "level": 4, "style": "duelist", "scale": 1.15, "body": {"$color": [0.3, 0.36, 0.26]}, "accent": {"$color": [0.5, 0.75, 0.3]}, "drop": "hide"},
-  "wight": {"name": "Bog Wight", "arche": 4, "hp": 0.5, "dmg": 1.0, "level": 8, "weak": "frost", "resist": "storm", "style": "sentinel", "scale": 1.2, "body": {"$color": [0.22, 0.32, 0.3]}, "accent": {"$color": [0.4, 0.9, 0.7]}, "drop": "bone"},
-  "brute": {"name": "Stone Brute", "arche": 3, "hp": 0.6, "dmg": 1.0, "level": 12, "style": "brute", "scale": 1.5, "body": {"$color": [0.45, 0.42, 0.38]}, "accent": {"$color": [0.8, 0.5, 0.2]}, "drop": "hide"},
-  "keeper": {"name": "Ruin Keeper", "arche": 4, "hp": 1.0, "dmg": 1.45, "level": 16, "style": "knight", "scale": 1.4, "body": {"$color": "#A89F8A"}, "accent": {"$color": "#C9A24B"}, "drop": "cinder"},
-  "poacher": {"name": "Gibbet Wood Poacher", "arche": 2, "hp": 0.4, "dmg": 0.85, "level": 6, "style": "duelist", "scale": 1.1, "body": {"$color": [0.36, 0.3, 0.2]}, "accent": {"$color": [0.6, 0.5, 0.2]}, "drop": "hide", "ranged": "archer"},
-  "hexer": {"name": "Mire Hexer", "arche": 4, "hp": 0.42, "dmg": 1.05, "level": 10, "style": "duelist", "scale": 1.15, "body": {"$color": [0.28, 0.2, 0.34]}, "accent": {"$color": [0.75, 0.4, 1.0]}, "drop": "bone", "ranged": "caster"},
-  "seer": {"name": "Ruin Seer", "arche": 4, "hp": 0.8, "dmg": 1.5, "level": 18, "style": "duelist", "scale": 1.3, "body": {"$color": "#6A5A7A"}, "accent": {"$color": "#BF99FF"}, "drop": "cinder", "ranged": "caster"},
-  "pyre": {"name": "Pyre Guard", "arche": 5, "hp": 0.75, "dmg": 1.6, "level": 22, "style": "boss", "scale": 1.3, "body": {"$color": "#7A4030"}, "accent": {"$color": "#FF731A"}, "drop": "cinder"}
+  "wight": {"name": "Bog Wight", "arche": 4, "hp": 0.5, "dmg": 1.2, "level": 8, "weak": "frost", "resist": "storm", "style": "sentinel", "scale": 1.2, "body": {"$color": [0.22, 0.32, 0.3]}, "accent": {"$color": [0.4, 0.9, 0.7]}, "drop": "bone"},
+  "brute": {"name": "Stone Brute", "arche": 3, "hp": 0.6, "dmg": 1.25, "level": 12, "style": "brute", "scale": 1.5, "body": {"$color": [0.45, 0.42, 0.38]}, "accent": {"$color": [0.8, 0.5, 0.2]}, "drop": "hide"},
+  "keeper": {"name": "Ruin Keeper", "arche": 4, "hp": 1.0, "dmg": 1.8, "level": 16, "style": "knight", "scale": 1.4, "body": {"$color": "#A89F8A"}, "accent": {"$color": "#C9A24B"}, "drop": "cinder"},
+  "poacher": {"name": "Gibbet Wood Poacher", "arche": 2, "hp": 0.55, "dmg": 0.85, "level": 6, "style": "duelist", "scale": 1.1, "body": {"$color": [0.36, 0.3, 0.2]}, "accent": {"$color": [0.6, 0.5, 0.2]}, "drop": "hide", "ranged": "archer"},
+  "hexer": {"name": "Mire Hexer", "arche": 4, "hp": 0.58, "dmg": 1.35, "level": 10, "style": "duelist", "scale": 1.15, "body": {"$color": [0.28, 0.2, 0.34]}, "accent": {"$color": [0.75, 0.4, 1.0]}, "drop": "bone", "ranged": "caster"},
+  "seer": {"name": "Ruin Seer", "arche": 4, "hp": 1.05, "dmg": 2.1, "level": 18, "style": "duelist", "scale": 1.3, "body": {"$color": "#6A5A7A"}, "accent": {"$color": "#BF99FF"}, "drop": "cinder", "ranged": "caster"},
+  "pyre": {"name": "Pyre Guard", "arche": 5, "hp": 0.9, "dmg": 2.0, "level": 22, "style": "boss", "scale": 1.3, "body": {"$color": "#7A4030"}, "accent": {"$color": "#FF731A"}, "drop": "cinder"}
  },
  "wild_rules": {"enrage_level": 10, "ranged_damage": 14.0},
  "ranged": {
@@ -127,7 +127,7 @@
    "place": "bell", "at": [0.0, 5.0], "count": 1, "when": ["active:a2_bell"],
    "weak": "storm", "resist": "frost",
    "style": "sentinel", "scale": 1.5, "body": {"$color": "#3D4744"}, "accent": {"$color": "#B3121B"},
-   "max_hp": 420.0, "damage": 17.0, "stats": {"speed": 1.0, "idle_gap": 1.0, "stagger_time": 1.3},
+   "max_hp": 950.0, "damage": 28.0, "stats": {"speed": 1.0, "idle_gap": 1.0, "stagger_time": 1.3},
    "ranged": "caster",
    "combos": [[["O", 1.2, 1.3, "h"]], [["O", 1.25, 1.3, "hf"]], [["O", 1.1, 1.3, "h"], ["L", 0.7, 1.0], ["R", 0.55, 1.0]], [["L", 0.9, 1.0], ["R", 0.6, 1.0], ["L", 0.55, 1.0]], [["O", 1.15, 1.3, "h"], ["O", 0.8, 1.3, "h"]]],
    "enraged": [[["R", 0.8, 1.0], ["L", 0.55, 1.0], ["R", 0.5, 1.0], ["O", 0.8, 1.3, "h"]], [["T", 0.9, 1.2], ["L", 0.55, 1.0], ["R", 0.55, 1.0]]],
@@ -138,7 +138,7 @@
    "place": "hearth", "ring": 7.5, "count": 3, "when": ["active:a3_raid"],
    "weak": "frost", "resist": "ember",
    "style": "duelist", "scale": 1.2, "body": {"$color": "#1B1817"}, "accent": {"$color": "#FF731A"},
-   "max_hp": 300.0, "damage": 22.0, "stats": {"speed": 1.2, "idle_gap": 0.8, "stagger_time": 1.2},
+   "max_hp": 420.0, "damage": 25.0, "stats": {"speed": 1.2, "idle_gap": 0.8, "stagger_time": 1.2},
    "combos": [[["L", 0.9, 1.0], ["R", 0.6, 1.0]], [["R", 0.9, 1.0], ["L", 0.6, 1.0]], [["L", 1.0, 1.0, "f"], ["R", 0.6, 1.0]], [["T", 0.95, 1.2], ["L", 0.6, 1.0]], [["R", 0.85, 1.0], ["L", 0.55, 1.0], ["O", 0.7, 1.3]]],
    "enraged": [[["R", 0.8, 1.0], ["L", 0.5, 1.0], ["R", 0.5, 1.0], ["T", 0.7, 1.2]], [["O", 1.0, 1.3, "f"], ["L", 0.55, 1.0]]],
    "drop": "cinder"
@@ -148,7 +148,7 @@
    "place": "glass", "at": [0.0, -3.0], "count": 1, "when": ["active:a3_glass"], "spare_flag": "gaz",
    "weak": "frost", "resist": "ember",
    "style": "brute", "scale": 1.75, "body": {"$color": "#141211"}, "accent": {"$color": "#FF731A"},
-   "max_hp": 620.0, "damage": 30.0, "stats": {"speed": 0.9, "idle_gap": 1.25, "winded_time": 1.5, "break_per_parry": 26.0},
+   "max_hp": 1800.0, "damage": 52.0, "stats": {"exec_share": 0.3, "speed": 0.9, "idle_gap": 1.25, "winded_time": 1.5, "break_per_parry": 26.0},
    "combos": [[["T", 1.45, 1.6, "hs"]], [["O", 1.3, 1.5, "h"]], [["L", 1.1, 1.0], ["O", 1.0, 1.5, "h"]], [["R", 1.05, 1.0], ["T", 1.4, 1.6, "hs"]], [["L", 1.0, 1.0], ["R", 0.8, 1.0]]],
    "enraged": [[["T", 1.25, 1.6, "hs"], ["T", 1.25, 1.6, "hs"]], [["R", 0.9, 1.0], ["L", 0.7, 1.0], ["O", 0.9, 1.5, "h"]]],
    "drop": "ember_ore"
@@ -158,7 +158,7 @@
    "place": "throne", "at": [0.0, 5.0], "count": 1, "when": ["active:a3_rite"],
    "weak": "ember", "resist": "storm",
    "style": "duelist", "scale": 1.4, "body": {"$color": "#D8D0C0"}, "accent": {"$color": "#B3121B"},
-   "max_hp": 380.0, "damage": 24.0, "stats": {"speed": 1.1, "idle_gap": 0.8, "stagger_time": 1.5, "break_max": 80.0},
+   "max_hp": 1400.0, "damage": 40.0, "stats": {"exec_share": 0.34, "speed": 1.1, "idle_gap": 0.8, "stagger_time": 1.5, "break_max": 80.0},
    "ranged": "caster",
    "combos": [[["O", 1.1, 1.3, "h"], ["O", 0.8, 1.3, "h"], ["O", 0.8, 1.3, "h"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"], ["T", 0.7, 1.0], ["O", 0.8, 1.3, "hf"]], [["O", 1.2, 1.3, "hf"], ["O", 0.75, 1.3, "h"], ["L", 0.7, 1.0]], [["L", 0.9, 1.0], ["R", 0.6, 1.0], ["O", 0.8, 1.3, "h"], ["T", 0.7, 1.0]]],
    "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.7, 1.3, "h"], ["T", 0.7, 1.0], ["O", 0.7, 1.3, "h"], ["O", 0.7, 1.3, "hf"], ["O", 0.8, 1.4, "h"]]],
@@ -169,20 +169,20 @@
    "place": "throne", "at": [0.0, 5.0], "count": 1, "when": ["active:a3_rite"], "after": "precentor",
    "weak": "frost", "resist": "ember",
    "style": "boss", "scale": 2.1, "body": {"$color": "#0E0C0B"}, "accent": {"$color": "#FF731A"},
-   "max_hp": 900.0, "damage": 36.0, "stats": {"speed": 0.8, "idle_gap": 1.4, "winded_time": 1.6, "break_per_parry": 22.0},
+   "max_hp": 2600.0, "damage": 60.0, "stats": {"exec_share": 0.3, "speed": 0.8, "idle_gap": 1.4, "winded_time": 1.6, "break_per_parry": 22.0},
    "combos": [[["O", 1.4, 1.5, "h"]], [["L", 1.25, 1.2, "h"]], [["R", 1.25, 1.2, "h"]], [["L", 1.2, 1.2, "h"], ["O", 1.1, 1.5, "h"]], [["T", 1.3, 1.3]]],
    "enraged": [[["R", 1.0, 1.2, "h"], ["L", 0.9, 1.2, "h"], ["O", 1.0, 1.6, "h"]], [["O", 1.1, 1.6, "hf"], ["T", 1.0, 1.3]], [["T", 1.4, 1.6, "hs"]]],
    "drop": "cinder"
   },
   "jamsheed_last": {
-   "as": "jamsheed", "level": 20, "hp": 1.4, "dmg": 1.3,
+   "as": "jamsheed", "level": 20, "hp": 1.8, "dmg": 1.8,
    "place": "gate", "at": [0.0, -6.0], "count": 1, "when": ["active:a3_ledger"], "spare_flag": "jam"
   }
  },
 
  "roaming": {
   "jamsheed": {
-   "name": "Jamsheed", "title": "the RPG Slayer", "arche": 3, "hp": 0.7, "dmg": 0.9, "level": 14,
+   "name": "Jamsheed", "title": "the RPG Slayer", "arche": 3, "hp": 2.0, "dmg": 0.9, "level": 14,
    "style": "brute", "scale": 1.6, "body": {"$color": "#3A3633"}, "accent": {"$color": "#B3121B"},
    "damage": 21.0,
    "combos": [[["O", 1.25, 1.5, "h"]], [["R", 1.05, 1.0], ["O", 0.95, 1.5, "h"]], [["L", 1.1, 1.0, "f"], ["R", 0.8, 1.0]], [["T", 1.15, 1.3, "h"]], [["L", 1.0, 1.0], ["L", 0.75, 1.0]], [["T", 1.45, 1.6, "hs"]]],

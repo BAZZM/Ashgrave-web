@@ -12,6 +12,8 @@ extends Resource
 @export var break_time := 2.4
 @export var break_max := 100.0
 @export var break_per_parry := 34.0
+## The share of max health one execution takes; below zero, the kind's share (Tune.B1.exec_share).
+@export var exec_share := -1.0
 
 var weak := ""
 var resist := ""

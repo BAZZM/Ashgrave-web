@@ -912,6 +912,9 @@ scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.
     if (pics) c.look = 'cel';
     c.stopRe = /^JAM done/;
     const args = ['--autoplay=gather', '--at=-112,40', '--jamsheed=now', `--jam-bot=${mode}`, '--music'];
+    // He is level 14 and comes only to a hero of combat 8 or more: the winner fights him at his level, since a foe far
+    // above the hero hits much harder (Tune.GAP). The loser stays a new hero.
+    if (mode === 'dodge-win') args.push('--skills=14');
     if (pics) args.push('--jam-hold=6');
     await c.start(ctx.base, args, [relay.url]);
     let music = '';
