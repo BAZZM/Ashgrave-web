@@ -94,3 +94,31 @@ outfit kept ready-made and shared (the last 24), read pieces let go when nobody 
 hull. A figure hides its KayKit body until its outfit is on. Numbers and switches: docs/PERF_BUDGET.md, "Figures share
 one mesh on every tier". Of the open items above, the cold duel no longer shows the pack figure, and the 415 ms frame
 was the dressing itself.
+
+## 19 Dec: the colour sheet, drawn blades, armour that shows (pass 1 of the anime pass)
+
+- **`MJCEL` keeps colour.** It used to turn every surface into one of four greys. Now each material keeps its own
+  colour in two flat tones (lit, and a cool dark one), cut by the same fixed key, with near black where a surface
+  faces right away from it. It is unshaded, so the scene's light no longer greys a figure; `grade` is there for a
+  scene to tint its figures. The normal is taken in `vertex()` (an unshaded program's `NORMAL` was not usable in
+  `fragment()` on the web renderer). `TONE` and `_toned` are no longer used.
+- **Blades** (`Mats.CINDER_CEL`, `w_tier`, `w_plus`, set from `RigLooks.cinder` for the heir's weapon): two-tone metal
+  with a bone-white flash that slides as the view turns; from tier III the edges are lit in the weapon's fire colour,
+  brighter each tier; each combine at the smith burns one tally mark above the hilt.
+- **Armour** (`models/mod_wear.json`): Worn Plate adds greaves; any `plate` armour wears cuirass, both pauldrons,
+  vambraces, greaves and sabatons.
+- `pin-scenes` was re-taken for the weapon program's new text.
+
+## 19 Dec: the heir from the painting, a blade model per tier (laptop batch 9)
+
+- **The heir** wears the `heir2` pieces by default (`models/mod_wear.json`): ragged cloak (slot `cloak`, chains
+  `cloak_l`, `cloak_r` in `CLOTH_PANELS`), open hood, face, long hair, shawl, harness, ember-cracked arms, knee guards,
+  bone foot caps, one bone pauldron, the dark tabard (same file name as before, so the old `heir` outfit has it too).
+  Worn Plate is that look; other `plate` armour adds cuirass, both pauldrons, vambraces, greaves and sabatons.
+  `back_heir_sheath` (slot `back`) is in `models/` but not worn: he always has his sword in hand.
+- **Blades**: `models/wpn_<family>_t<tier>.glb` (longsword, twin, greatsword, tiers 1-5, rows in `models/weapons.json`).
+  `mj_figure.gd` `_tier_blade` puts the equipped weapon's family and tier in the modular heir's hand in place of the
+  pack blade. Each combine at the smith sets one lit ember stud into the blade above the guard (`--plus=N` after `--equip=` in a
+  boot duel shows it). The pack blade's rarity colour and lit edge (`w_tier`) do not show on these models; foes keep
+  their pack weapons.
+- Sources and QC sheets: branch `claude/project-thread-b4ckei`, `docs/art-to-3d/modular/qc_v9/`.
