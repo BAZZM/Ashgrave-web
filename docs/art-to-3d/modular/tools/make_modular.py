@@ -515,7 +515,7 @@ def assemble(name, fnames):
     bpy.data.objects.remove(b2)
 
 
-HEIR = [p[0] for p in PIECES if "_heir_" in p[0]]
+HEIR = OUTFITS["heir"]["pieces"]
 assemble("qc_heir", HEIR)
 assemble("qc_swap", [f for f in HEIR if f not in ("torso_heir_shirt", "head_heir_hood")] +
          ["torso_plate_test", "head_helm_test"])

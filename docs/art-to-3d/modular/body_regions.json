@@ -4697,6 +4697,9 @@
     "head_top",
     "face_upper",
     "face_lower"
+   ],
+   "head_heir_hood_open": [
+    "head_top"
    ]
   },
   "neck": {
@@ -4780,6 +4783,9 @@
    ],
    "neck_cast_collar": [],
    "neck_wight_scarf": [
+    "neck"
+   ],
+   "neck_heir_shawl": [
     "neck"
    ]
   },
@@ -4870,6 +4876,9 @@
    "torso_vil_satchel": [],
    "torso_wight_coat": [
     "torso"
+   ],
+   "torso_heir_harness": [
+    "torso"
    ]
   },
   "arms": {
@@ -4955,6 +4964,10 @@
     "forearms"
    ],
    "arms_wight_bare": [
+    "upper_arms",
+    "forearms"
+   ],
+   "arms_heir_cracks": [
     "upper_arms",
     "forearms"
    ]
@@ -5051,6 +5064,9 @@
    ],
    "legs_wight_trousers": [
     "legs"
+   ],
+   "legs_heir_kneeguards": [
+    "legs"
    ]
   },
   "feet": {
@@ -5110,6 +5126,9 @@
    ],
    "feet_wight_sandals": [
     "feet"
+   ],
+   "feet_heir_bonecaps": [
+    "feet"
    ]
   },
   "skirt": {
@@ -5150,7 +5169,8 @@
    "shoulder_l_pyre_pauldron": [],
    "shoulder_l_tg_boneslab": [],
    "shoulder_l_tg_widowspaulder": [],
-   "shoulder_l_ts_pauldron": []
+   "shoulder_l_ts_pauldron": [],
+   "shoulder_l_heir_bone": []
   },
   "face": {
    "head_bandit_face": [
@@ -5200,6 +5220,10 @@
    "head_civ_face_beard_grey_short": [
     "face_upper",
     "face_lower"
+   ],
+   "head_heir_face": [
+    "face_upper",
+    "face_lower"
    ]
   },
   "shoulder_r": {
@@ -5232,10 +5256,17 @@
    ],
    "hair_cast_plaits": [
     "head_top"
-   ]
+   ],
+   "hair_heir_long": []
   },
   "mask": {
    "mask_cast_hush": []
+  },
+  "cloak": {
+   "cloak_heir_ragged": []
+  },
+  "back": {
+   "back_heir_sheath": []
   }
  },
  "hides_slots_rule": "a piece listing hides_slots (e.g. a hood or helm hiding 'hair') hides any equipped piece in those slots"
