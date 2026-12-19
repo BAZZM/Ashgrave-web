@@ -273,6 +273,8 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
+		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
+			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):

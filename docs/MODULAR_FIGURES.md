@@ -118,6 +118,7 @@ was the dressing itself.
   `back_heir_sheath` (slot `back`) is in `models/` but not worn: he always has his sword in hand.
 - **Blades**: `models/wpn_<family>_t<tier>.glb` (longsword, twin, greatsword, tiers 1-5, rows in `models/weapons.json`).
   `mj_figure.gd` `_tier_blade` puts the equipped weapon's family and tier in the modular heir's hand in place of the
-  pack blade. The pack blade's rarity colour, lit edge and tally marks (`w_tier`, `w_plus`) do not show on these
-  models yet; foes keep their pack weapons.
+  pack blade. Each combine at the smith sets one lit ember stud into the blade above the guard (`--plus=N` after `--equip=` in a
+  boot duel shows it). The pack blade's rarity colour and lit edge (`w_tier`) do not show on these models; foes keep
+  their pack weapons.
 - Sources and QC sheets: branch `claude/project-thread-b4ckei`, `docs/art-to-3d/modular/qc_v9/`.

@@ -921,6 +921,21 @@ func _weapon_model() -> void:
 	holder.add_child(scene)
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi)
+	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
+	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
+	var len_ := float(_wrow.tip)
+	for i in plus:
+		var stud := MeshInstance3D.new()
+		stud.name = "Stud%d" % i
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE * len_ * 0.05
+		stud.mesh = bm
+		var sm := Mats.fresh({"albedo_color": Color(1.0, 0.42, 0.1)})
+		sm.resource_name = "ember_stud"
+		stud.material_override = sm
+		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
+		scene.add_child(stud)
+		_cel(stud, false)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
 
