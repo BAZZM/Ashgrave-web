@@ -79,6 +79,11 @@ static func glance_chance(defence: float, foe_level: float, kind := "") -> float
 	return minf(float(a.glance_cap) * defence / (defence + acc), float(a.glance_cap))
 
 
+## How many levels a foe is past the hero's, beyond the free ones and up to the most that count (Tune.GAP).
+static func gap(foe_level: float, hero_level: float) -> float:
+	return clampf(foe_level - hero_level - float(Tune.GAP.free), 0.0, float(Tune.GAP.max))
+
+
 ## A side blow (a returned shot, a storm parry, a counter) cannot be the killing blow: the foe is left at 1 at least.
 static func side_hit(hp: float, dmg: float) -> float:
 	return minf(dmg, maxf(hp - 1.0, 0.0))
