@@ -1,5 +1,32 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 10 (v10): a new face for the heir (A, B, C), wild hair, hood pushed back
+
+Procedural, no AI, no credits. Not wired and not tested in the game: the owner picks a face first. QC in `qc_v10/`:
+`heir_faces_abc.jpg` (the choice), `heir_glow_by_level.jpg` (the glow recoloured), `heir3_run.jpg`. Source: `tools/sets/zz_heir3.py`.
+
+| Piece | Slot | Tris | KB |
+|---|---|---|---|
+| `head_heir_face_a` | face | 641 | 85 |
+| `head_heir_face_b` | face | 657 | 87 |
+| `head_heir_face_c` | face | 641 | 85 |
+| `hair_heir_wild` | hair | 605 | 63 |
+| `head_heir_hood_back` | head | 290 | 58 |
+
+- **Faces:** one normal eye, one ember eye (his left), drawn brows, lids, nose, cheek hollows and mouth, no stubble. A: level eyes, straight brows. B: broad jaw, heavy brows, lines by the mouth. C: long jaw, eyes and brows swept up.
+- **Glow by level:** the eye is material `ember_eye` and the jaw cracks `ember_crack`, one flat colour each. Throat and forearm cracks are `ember`. Recolour every material starting `ember` together.
+- **Haircuts and beards later:** hair is its own piece and hides `head_top`. The lower face has nothing on it, so a beard can be a piece in a slot of its own.
+- **`neck_heir_shawl` changed (same name):** its throat mark is now branching cracks that run up to the jaw.
+- **Outfits:** `heir3_a`, `heir3_b`, `heir3_c` are `heir2` with the new face, hair and hood. The old hood, long hair and face files are unchanged.
+
+### Known issues
+
+- The shaded side of the nose and the cheek hollows are painted on, so they stay put when the light side changes.
+- One throat crack runs level across the top of the throat, and there is a ragged black seam where the throat meets the jaw.
+- Small skin slivers show below the jaw at the neck.
+- At fighting distance A, B and C look nearly the same; hair, ember eye and cracks carry the look.
+- The face does not move: no blink, no expressions.
+
 ## Batch 9 (v9): Jamsheed's broader head, and his beard in the fights
 
 Closes the two known issues of batch 8. Same file names, outfit name and piece list, so the game needs no change. Only

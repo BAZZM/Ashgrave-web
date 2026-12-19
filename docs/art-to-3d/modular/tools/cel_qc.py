@@ -2,7 +2,7 @@
 
     blender -b --factory-startup -P cel_qc.py -- OUT.png [--yaws 0,180] [--size W,H] [--ortho H] [--cx X] [--cz Z]
         [--pitch DEG] [--hull M] [--bg RRGGBB] [--gap M] [--anims ANIMS.glb --clip Idle --frame 0.0] [--shape k=v,...]
-        [--skip MATERIAL] -- A.glb [B.glb ...]
+        [--skip MATERIAL] [--ember RRGGBB] -- A.glb [B.glb ...]
 
 Each material's flat colour in two hard tones (lit, cool dark), spot black where a face looks right away from the key,
 and anything darker than 0.05 linear as ink; "ember*" unshaded and lifted. The key is fixed to the view. Normals are
@@ -73,7 +73,8 @@ def cel(name, c, right, up, back):
     lit = np.clip(l + (c - l) * 1.25, 0, 1)
     shade = lit * (np.array((0.36, 0.40, 0.50)) * (1 - l) + np.array((0.48, 0.51, 0.62)) * l)
     m, nt, em = emission("cel_" + name, lit)
-    if name.startswith("ember"):
+    if name.startswith("ember"):                                     # --ember: another glow colour, as the game would set by level
+        c = np.array(srgb(g("--ember"))) if g("--ember") else c
         em.inputs[0].default_value = (*np.minimum(c * 1.42, 1), 1)
     elif l < 0.05:
         em.inputs[0].default_value = (0.045, 0.04, 0.045, 1)

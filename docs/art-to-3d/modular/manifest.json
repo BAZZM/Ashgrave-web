@@ -10597,9 +10597,9 @@
    "file": "neck_heir_shawl.glb",
    "slot": "neck",
    "layer": "cloak",
-   "tris": 922,
-   "verts": 601,
-   "bytes": 111312,
+   "tris": 942,
+   "verts": 619,
+   "bytes": 113384,
    "bones_weighted": [
     "chest",
     "head",
@@ -10880,6 +10880,199 @@
    "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
    "hides_slots": [],
    "equip_key": "back.armour"
+  },
+  {
+   "file": "hair_heir_wild.glb",
+   "slot": "hair",
+   "layer": "cloak",
+   "tris": 605,
+   "verts": 399,
+   "bytes": 63172,
+   "bones_weighted": [
+    "head"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "hair",
+    "hair_dusk"
+   ],
+   "hides_regions": [
+    "head_top"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "h3_hair_wild"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "hair.cloak"
+  },
+  {
+   "file": "head_heir_hood_back.glb",
+   "slot": "head",
+   "layer": "cloak",
+   "tris": 290,
+   "verts": 195,
+   "bytes": 58368,
+   "bones_weighted": [
+    "chest"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "cloth_storm",
+    "cloth_storm_b",
+    "shadow"
+   ],
+   "hides_regions": [],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [
+    "h3_hood_back"
+   ],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "head.cloak"
+  },
+  {
+   "file": "head_heir_face_a.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 641,
+   "verts": 544,
+   "bytes": 84916,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember_crack",
+    "ember_eye",
+    "eye_iris",
+    "eye_white",
+    "hair",
+    "shadow",
+    "skin_heir",
+    "skin_shade"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "head_heir_face_b.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 657,
+   "verts": 564,
+   "bytes": 86876,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember_crack",
+    "ember_eye",
+    "eye_iris",
+    "eye_white",
+    "hair",
+    "shadow",
+    "skin_heir",
+    "skin_shade"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "head_heir_face_c.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 641,
+   "verts": 544,
+   "bytes": 84888,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember_crack",
+    "ember_eye",
+    "eye_iris",
+    "eye_white",
+    "hair",
+    "shadow",
+    "skin_heir",
+    "skin_shade"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
   }
  ],
  "outfits": {
@@ -11680,6 +11873,69 @@
     "head_heir_hood_open",
     "head_heir_face",
     "hair_heir_long",
+    "neck_heir_shawl",
+    "torso_heir_harness",
+    "arms_heir_cracks",
+    "hands_heir_gloves",
+    "legs_heir_kneeguards",
+    "feet_heir_bonecaps",
+    "shoulder_l_heir_bone",
+    "back_heir_sheath",
+    "skirt_heir_tabard"
+   ],
+   "default_build": {
+    "lean": 0.3,
+    "broad": 0.2
+   }
+  },
+  "heir3_a": {
+   "pieces": [
+    "head_heir_hood_back",
+    "head_heir_face_a",
+    "hair_heir_wild",
+    "cloak_heir_ragged",
+    "neck_heir_shawl",
+    "torso_heir_harness",
+    "arms_heir_cracks",
+    "hands_heir_gloves",
+    "legs_heir_kneeguards",
+    "feet_heir_bonecaps",
+    "shoulder_l_heir_bone",
+    "back_heir_sheath",
+    "skirt_heir_tabard"
+   ],
+   "default_build": {
+    "lean": 0.3,
+    "broad": 0.2
+   }
+  },
+  "heir3_b": {
+   "pieces": [
+    "head_heir_hood_back",
+    "head_heir_face_b",
+    "hair_heir_wild",
+    "cloak_heir_ragged",
+    "neck_heir_shawl",
+    "torso_heir_harness",
+    "arms_heir_cracks",
+    "hands_heir_gloves",
+    "legs_heir_kneeguards",
+    "feet_heir_bonecaps",
+    "shoulder_l_heir_bone",
+    "back_heir_sheath",
+    "skirt_heir_tabard"
+   ],
+   "default_build": {
+    "lean": 0.3,
+    "broad": 0.2
+   }
+  },
+  "heir3_c": {
+   "pieces": [
+    "head_heir_hood_back",
+    "head_heir_face_c",
+    "hair_heir_wild",
+    "cloak_heir_ragged",
     "neck_heir_shawl",
     "torso_heir_harness",
     "arms_heir_cracks",

@@ -355,11 +355,11 @@ def _h2_build():
         # burnt skin from the jaw to the breastbone in the shawl's opening, with the cracks running up it
         nf = [i for i in range(nF) if REGION[i] == "neck" or (REGION[i] == "torso" and FC[i][2] > 1.36 and abs(FC[i][0]) < 0.13 and FC[i][1] < 0.0)]
         throat = _civ_dec(shell("h2_throat", nf, 0.016, "skin_char", smooth=3, clear=0.014), 200, 0.014)
-        fy = lambda x, z: _HV((x, -0.24, z))
-        lines(throat, [([fy(-0.004, 1.432), fy(0.010, 1.455), fy(0.000, 1.490), fy(0.012, 1.520), fy(0.006, 1.552)], 0.007),
-                       ([fy(0.010, 1.455), fy(0.034, 1.478), fy(0.038, 1.510), fy(0.050, 1.540)], 0.005),
-                       ([fy(0.000, 1.490), fy(-0.026, 1.508), fy(-0.030, 1.540)], 0.005),
-                       ([fy(-0.008, 1.425), fy(-0.040, 1.446), fy(-0.052, 1.480), fy(-0.048, 1.515)], 0.005)], mat="ember", step=0.03, always=True)
+        # spread over the throat, to meet the cracks on the jaw (zz_heir3.py)
+        fy = lambda x, z: _HV((x, -0.085 + 0.6 * abs(x) ** 1.2, z))
+        lines(throat, [([fy(-0.004, 1.425), fy(0.008, 1.450), fy(0.002, 1.474), fy(0.016, 1.496), fy(0.014, 1.520), fy(0.022, 1.545)], 0.008),
+                       ([fy(0.016, 1.496), fy(0.036, 1.508), fy(0.040, 1.528), fy(0.052, 1.548)], 0.0055),
+                       ([fy(0.002, 1.474), fy(-0.016, 1.492), fy(-0.012, 1.515), fy(-0.020, 1.540)], 0.0055)], mat="ember", step=0.012, always=True)
         return [o, throat]
 
     # ------------------------------------------------------------ torso: black shirt, crossed brown belts, half a breastplate

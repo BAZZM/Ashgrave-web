@@ -4700,7 +4700,8 @@
    ],
    "head_heir_hood_open": [
     "head_top"
-   ]
+   ],
+   "head_heir_hood_back": []
   },
   "neck": {
    "neck_heir_scarf": [
@@ -5224,6 +5225,18 @@
    "head_heir_face": [
     "face_upper",
     "face_lower"
+   ],
+   "head_heir_face_a": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_heir_face_b": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_heir_face_c": [
+    "face_upper",
+    "face_lower"
    ]
   },
   "shoulder_r": {
@@ -5257,7 +5270,10 @@
    "hair_cast_plaits": [
     "head_top"
    ],
-   "hair_heir_long": []
+   "hair_heir_long": [],
+   "hair_heir_wild": [
+    "head_top"
+   ]
   },
   "mask": {
    "mask_cast_hush": []
