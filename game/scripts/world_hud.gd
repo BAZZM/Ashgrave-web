@@ -243,6 +243,9 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
+			KEY_G:
+				if screen == "" and world.started and world.get("guide") != null:
+					world.guide.toggle()
 			KEY_ESCAPE:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().toggle()
@@ -311,6 +314,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "talk":
 		talker.press(pos)
+		return
+	if screen == "" and world.get("guide") != null and explore.guide_rect.has_point(pos):
+		world.guide.toggle()
 		return
 	if screen != "":
 		Sfx.ui("ui_click")

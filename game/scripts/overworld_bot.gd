@@ -1618,6 +1618,7 @@ func _qb_until(npc: String, quest: String, target: int, tries := 4) -> Array:
 func _qb_need(m: Dictionary) -> void:
 	for k in m:
 		if Run.mat(k) < int(m[k]):
+			print("QB GRANT %d %s (the bag held %d)" % [int(m[k]) - Run.mat(k), k, Run.mat(k)])  # what a player would have to gather
 			Run.add_mat(k, int(m[k]) - Run.mat(k))
 
 
@@ -2019,10 +2020,12 @@ func _q2_main() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--seed="):
 			kind = a.trim_prefix("--seed=")
-	q2_seed(kind)
-	for sk in Craft.COMBAT:
-		Run.data.skills[sk] = Craft.xp_for(45)
-	Run.data.skills["foraging"] = Craft.xp_for(20)
+	# On a test start (--start=act2) the bot plays that save as it is: its levels and gear, not combat 45.
+	if Run.test_start == "":
+		q2_seed(kind)
+		for sk in Craft.COMBAT:
+			Run.data.skills[sk] = Craft.xp_for(45)
+		Run.data.skills["foraging"] = Craft.xp_for(20)
 	print("ACT2 start pick=%d bloodline=%d seed=%s" % [_qb_pick, Run.data.bloodline, kind])
 	_qb_audit()
 	Quests.sync()
@@ -2142,7 +2145,9 @@ func _q3_main() -> void:
 			kind = a.trim_prefix("--seed=")
 	var pk := mini(_qb_pick, Q3_PICKS.size() - 1)
 	_q3_spare = {"gaz": pk != 1, "jamsheed_last": pk == 0}
-	q2_seed(kind)
+	var honest := Run.test_start != ""  # --start=act3: that save's levels and gear, not combat 45
+	if not honest:
+		q2_seed(kind)
 	# Act 2 is done: every quest of Act 2, the sides and the cast, with the choices this pick made.
 	for id in Quests.ids():
 		if id.begins_with("a2_") or id.begins_with("side_") or id.begins_with("cast_"):
@@ -2150,10 +2155,12 @@ func _q3_main() -> void:
 	for k in Q3_PICKS[pk]:
 		Run.data.flags[k] = Q3_PICKS[pk][k]
 	Run.data.flags["sluice_key"] = "1"
-	for sk in Craft.COMBAT:
-		Run.data.skills[sk] = Craft.xp_for(45)
+	if not honest:
+		for sk in Craft.COMBAT:
+			Run.data.skills[sk] = Craft.xp_for(45)
 	for r in [2, 3, 4]:
-		Run.data.relics.append(r)
+		if not Run.data.relics.has(r):
+			Run.data.relics.append(r)
 	Run.data.unlocked = 5
 	Run.data.best_floor = 5
 	Quests.touch()

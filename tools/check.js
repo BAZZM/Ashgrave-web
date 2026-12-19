@@ -912,6 +912,9 @@ scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.
     if (pics) c.look = 'cel';
     c.stopRe = /^JAM done/;
     const args = ['--autoplay=gather', '--at=-112,40', '--jamsheed=now', `--jam-bot=${mode}`, '--music'];
+    // He is level 14 and comes only to a hero of combat 8 or more: the winner fights him at his level, since a foe far
+    // above the hero hits much harder (Tune.GAP). The loser stays a new hero.
+    if (mode === 'dodge-win') args.push('--skills=14');
     if (pics) args.push('--jam-hold=6');
     await c.start(ctx.base, args, [relay.url]);
     let music = '';
@@ -2068,6 +2071,44 @@ scenario('quest-save', 'saves from earlier builds keep their quest progress step
     for (const p of problems) { notes.push(`  ${p}`); ok = false; }
   }
   return { ok, notes };
+}, true);
+
+// ---- test starts (docs/TEST_START.md): --start=act2|act3 plays on a save of its own, made at that point of the story.
+scenario('test-start', 'a test start (--start=act2, then act3) makes its own mid-game save, resumes it on a reload, and leaves the player\'s own save byte for byte as it was', async (ctx) => {
+  const notes = [];
+  const own = fs.readFileSync(path.join(ROOT, 'tools', 'fixtures', fs.readdirSync(path.join(ROOT, 'tools', 'fixtures')).filter((n) => /^(old|played)-.*\.json$/.test(n)).sort()[0]), 'utf8');
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('test');
+  c.seed = own;
+  await c.start(ctx.base, ['--start=act2'], [relay.url]);
+  const read = () => c.page.evaluate(() => [localStorage.getItem('ashgrave_save_v1'), localStorage.getItem('ashgrave_test_save_v1')]);
+  const count = (re) => c.lines.filter((l) => re.test(l)).length;
+  const play = async () => {
+    await sleep(14000);
+    for (let i = 0; i < 2; i++) { await c.page.mouse.click(VW / 2, VH * 0.6); await sleep(3000); }
+    await sleep(7000);  // past the land's periodic save
+  };
+  const stage = async (label, start, how, level, questDone, questOpen) => {
+    await play();
+    const [mine, test] = await read();
+    if (mine !== own) notes.push(`${label}: the player's own save changed`);
+    if (!c.find(new RegExp(`^TEST START ${start}:0 ${how} \\(combat ${level}\\)`))) notes.push(`${label}: no "TEST START ${start}:0 ${how} (combat ${level})" line (saw ${c.lines.filter((l) => /^TEST START/.test(l)).join(' / ')})`);
+    let t = null;
+    try { t = JSON.parse(test); } catch (e) { /* reported below */ }
+    if (!t) { notes.push(`${label}: no test save was written`); return; }
+    if (t.settings.test_start !== `${start}:0`) notes.push(`${label}: the test save is marked ${t.settings.test_start}`);
+    if (!(t.quests[questDone] && t.quests[questDone].done)) notes.push(`${label}: ${questDone} is not done in the test save`);
+    if (questOpen && !(t.quests[questOpen] && !t.quests[questOpen].done)) notes.push(`${label}: ${questOpen} has not started in the test save`);
+  };
+  await stage('act2', 'act2', 'made', 25, 'a1_stair', null);
+  await c.page.reload();
+  await stage('act2 again', 'act2', 'resumed', 25, 'a1_stair', null);
+  if (count(/^TEST START act2:0 made/) !== 1) notes.push('act2 again: the test save was made a second time');
+  await c.page.goto(c.page.url().replace('--start%3Dact2', '--start%3Dact3'));
+  await stage('act3', 'act3', 'made', 35, 'a2_letter', 'a3_taken');
+  notes.push(...errorNotes([c]));
+  await c.close();
+  return { ok: notes.length === 0, notes };
 }, true);
 
 scenario('pvp', 'two players duel through one relay', (ctx) => pvp(ctx, 1), true);

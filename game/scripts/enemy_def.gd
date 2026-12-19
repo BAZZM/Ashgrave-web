@@ -12,6 +12,8 @@ extends Resource
 @export var break_time := 2.4
 @export var break_max := 100.0
 @export var break_per_parry := 34.0
+## The share of max health one execution takes; below zero, the kind's share (Tune.B1.exec_share).
+@export var exec_share := -1.0
 
 var weak := ""
 var resist := ""
@@ -114,6 +116,9 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 
 
 static func make_wild(id: String) -> EnemyDef:
+	if id == "jamsheed":
+		# The roaming boss as a standalone duel (`--wild=jamsheed`, tools/midgame.js): his own def, as jamsheed.gd builds it.
+		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"make_def")
 	if not Land.FOES.has(id) and (Content.file("foes").get("quest", {}) as Dictionary).has(id):
 		# A quest foe (quest_foes.gd), which `--wild=abbess` and a won duel's encounter name the same way.
 		return (load("res://scripts/quest_foes.gd") as GDScript).call(&"make_def", id)

@@ -93,10 +93,10 @@ func _e_full() -> void:
 		d.tutorial_hint = "execute"
 
 
-## The first swipe at a foe with a full bar. Kills ordinary foes; takes a share
-## of an elite's or a guardian's health.
+## The first swipe at a foe with a full bar. Kills a tower lesser outright; takes
+## a share of a land foe's, an elite's or a guardian's health.
 func execute(v: Vector2, letter: String, anim_dir: int) -> void:
-	var share := float(Tune.B1.exec_share.get(d.def.kind, 1.0))
+	var share := d.def.exec_share if d.def.exec_share >= 0.0 else float(Tune.B1.exec_share.get(d.def.kind, 1.0))
 	var dmg := share * d.def.max_hp
 	var lethal := dmg >= d.e_hp
 	d.stats.execs += 1

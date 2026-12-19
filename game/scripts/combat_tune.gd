@@ -28,6 +28,10 @@ const TRAITS := {riposte = 1.4, leech = 3.0, sunder = 1.5, chain = 2.0}
 ## (acc_base + acc_per_level a level, times the foe kind's share) decides how often a blow that lands glances, for
 ## glance_cut of its damage. Never above glance_cap, so parrying stays the way to take no damage. PvE only.
 const ARMOUR := {glance_cut = 0.5, glance_cap = 0.6, acc_base = 10.0, acc_per_level = 6.0, kind = {elite = 1.15, guardian = 1.3, boss = 1.3}}
+## Out of one's depth: each level the foe stands above the hero's combat level, past `free` levels, the foe's blows
+## land `dmg` harder and the hero's parries add `posture` less to its bar, up to `max` levels. PvE only; the tutorial
+## fight is left alone.
+const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 
@@ -120,7 +124,7 @@ const B1 := {
 	exec_window = 2.2,          # game seconds the foe stays open for the execution
 	exec_miss_posture = 0.5,    # posture kept (fraction of full) if the window is missed
 	exec_after_open = 1.0,      # game seconds open "broken" after an execution that does not kill
-	exec_share = {"wild": 1.0, "lesser": 1.0, "elite": 0.6, "guardian": 0.4},   # of max HP
+	exec_share = {"wild": 0.7, "lesser": 1.0, "elite": 0.6, "guardian": 0.4},   # of max HP
 
 	# ---- Posture: the player's ----
 	p_gain_hit = 0.3,           # x damage of a hit taken
