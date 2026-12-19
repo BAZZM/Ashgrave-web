@@ -121,7 +121,7 @@
      "do": "bring",
      "to": "smith",
      "mats": {"ember_ore": 3},
-     "text": "Bring Brannoc 3 ember ore. Mining 40 is needed; ember veins lie in the Ashlands and Kingsrubble.",
+     "text": "Bring Brannoc 3 ember ore. Stone Brutes in the Delf carry it; the ember veins in the Ashlands and Kingsrubble need Mining 40.",
      "track": "Bring Brannoc 3 ember ore",
      "say": []
     }
