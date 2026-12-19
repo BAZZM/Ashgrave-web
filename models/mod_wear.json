@@ -51,6 +51,17 @@
     ],
     "shoulder_r": [
      "shoulder_r_plate_pauldron"
+    ],
+    "arms": [
+     "arms_heir_wraps",
+     "arms_plate_vambraces"
+    ],
+    "legs": [
+     "legs_heir_trousers",
+     "legs_plate_greaves"
+    ],
+    "feet": [
+     "feet_plate_sabatons"
     ]
    }
   },
@@ -86,7 +97,17 @@
    "shoulder_l": [
     "shoulder_l_heir_pauldron"
    ],
-   "shoulder_r": []
+   "shoulder_r": [],
+   "legs": [
+    "legs_heir_trousers",
+    "legs_plate_greaves"
+   ],
+   "arms": [
+    "arms_heir_wraps"
+   ],
+   "feet": [
+    "feet_heir_boots"
+   ]
   }
  }
 }

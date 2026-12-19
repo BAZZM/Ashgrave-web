@@ -436,6 +436,8 @@ func _build_cinder() -> void:
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:
 		_weapon_mat.set_shader_parameter("fire", look.weapon_fire)
+	_weapon_mat.set_shader_parameter("w_tier", float(look.get("weapon_tier", 0)))
+	_weapon_mat.set_shader_parameter("w_plus", float(look.get("weapon_plus", 0)))
 	var wr: Dictionary = look.get("weapon_rar", {})
 	if not wr.is_empty():
 		_weapon_mat.set_shader_parameter("rar", float(wr.rar))
