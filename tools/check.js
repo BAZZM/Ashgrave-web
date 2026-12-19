@@ -1448,9 +1448,11 @@ const BUDGET = {
       // 17 Dec 2026 (owner: yes to re-setting the phone limits by the written rule; docs/DECISIONS.md): the highest of two
       // runs + 4 MB malloc (whole MB), + 2 MB video (to 0.5), x 1.25 draws (to 10); Ruins and Ashlands + 5 and + 3 MB. A limit
       // the rule would have lowered was left as it was. Before: the 11 Dec limits, about 2 MB over their readings.
+      // 19 Dec 2026 (owner, card: "Raise phone title limit to 77 MB"): the combat pass (PR 99) and the anime pass, heir and
+      // blades (PRs 102-104) took the phone title to 75.4 MB malloc, 24.9 MB video. Title raised to 77 MB and 26 MB video.
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [70, 24.5, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
+        'title': [77, 26, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
         'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 150], 'land-ashlands': [74, 25, 140],
         'duel-solo': [76, 25, 320], 'tower': [64, 17, 210], 'duel-pack': [71, 21, 250],
       },
