@@ -77,6 +77,11 @@ var parry_window := 0.3
 var perfect_parry := PERFECT_PARRY
 ## After a perfect parry: the letter of the counter swipe the ink arrow shows ("" when none).
 var riposte := ""
+## The last parry or counter swipe, graded for the HUD's ghost stroke (duel_read.gd `grade`); empty when none.
+## kind: "swipe" (at a blow winding up), "dodge" (a thrust: no parry), "feint", "none" (hit with no swipe), "late"
+## (the swipe came after the blow), "riposte". need: the swipe that was wanted. v: the swipe made (unit, screen).
+## left, win, perf: seconds to the blow at the swipe, and the windows then. hit: it parried. ms: when.
+var grade := {}
 ## Blade lock: the balance (0 to 1) while the blades are bound, -1 when they are not (Tune.READ lock_*).
 var lock := -1.0
 ## The clash's lowest point (a close win is slow motion) and the time to its next spark.
@@ -879,6 +884,18 @@ func _element_mult() -> float:
 	return Rules.element_mult(element, def.weak, def.resist)
 
 
+func _grade(kind: String, v: Vector2, need: String, hit := false) -> void:
+	grade = {"kind": kind, "v": v.normalized(), "need": need, "hit": hit, "perfect": false, "left": e_timer,
+		"win": window() if cur_attack != null else 0.0, "perf": perfect_window() if cur_attack != null else 0.0, "ms": Time.get_ticks_msec()}
+
+
+## The swipe that parries the blow winding up ("" for a thrust, which is dodged).
+func parry_need() -> String:
+	if shot() != "":
+		return "U"
+	return "" if cur_attack == null or cur_attack.dir == AttackDef.Dir.THRUST else "LRU"[cur_attack.dir]
+
+
 static func swipe_letter(v: Vector2) -> String:
 	if absf(v.x) >= absf(v.y):
 		return "L" if v.x < 0.0 else "R"
@@ -915,14 +932,24 @@ func input_swipe(v: Vector2) -> void:
 				riposte = ""
 				_slash_hit(v, letter, anim_dir, "RIPOSTE")
 			else:
+				if riposte != "":
+					_grade("riposte", v, riposte)
 				riposte = ""
 				_slash_hit(v, letter, anim_dir)
 		EState.WINDUP:
 			if (cur_attack.dir != AttackDef.Dir.THRUST or shot() != "") and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
+				_grade("swipe", v, letter, true)
 				_parry(-1 if letter == "L" else 1)
 			else:
+				var need := parry_need()
+				_grade("dodge" if need == "" else ("feint" if _feint_hold > 0.0 else "swipe"), v, need)
 				_whiff(anim_dir)
 		EState.IDLE, EState.RECOVER:
+			if grade.get("kind", "") == "none" and Time.get_ticks_msec() - int(grade.ms) < 450:
+				# Just hit, and the swipe comes now: it was late by this much.
+				grade.late = (Time.get_ticks_msec() - int(grade.ms)) * 0.001
+				grade.kind = "late"
+				grade.v = v.normalized()
 			p_state = PState.SWING
 			p_timer = 0.28
 			player.play(&"slash", anim_dir, float(_wf().swing) + 0.02)
@@ -983,6 +1010,7 @@ func _whiff(anim_dir: int) -> void:
 func _parry(side: int) -> void:
 	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
 	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
+	grade.perfect = perfect
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1

@@ -565,6 +565,8 @@ func _draw() -> void:
 	if ui > 0.01 and not _result_shown:
 		_draw_meters(s)
 		_draw_telegraph(s)
+		if not duel.grade.is_empty() and (duel.grade.has("pin") or Time.get_ticks_msec() - int(duel.grade.ms) < 1300):
+			_read().grade(self, duel, s)
 		_draw_tutorial(s)
 
 	for st in _streaks:

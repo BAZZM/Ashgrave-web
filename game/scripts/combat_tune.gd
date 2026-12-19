@@ -165,6 +165,9 @@ const READ := {
 	ting_pitch = 1.3,
 	## ms of vibration with it (phones)
 	ting_buzz = 18,
+	## the ghost of the perfect swipe after a parry attempt: real seconds shown, and how strong (0 to 1)
+	grade_time = 1.2,
+	grade_alpha = 0.8,
 	## real seconds of the red silhouette panel on a perfect parry
 	panel_time = 0.3,
 	## the duel freezes this long under it (not in player-vs-player)

@@ -167,7 +167,7 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
-	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"]:
+	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"] or _shot_when.begins_with("grade"):
 		get_tree().change_scene_to_file.call_deferred("res://scenes/duel.tscn")
 		return
 	var tower_shot := _shot_when in ["world", "shop", "bag", "towermap"]
