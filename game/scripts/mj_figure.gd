@@ -222,6 +222,8 @@ func _veil() -> void:
 		if (g as GeometryInstance3D).visible:
 			(g as GeometryInstance3D).visible = false
 			_veiled.append(g)
+	if not _veiled.is_empty():
+		_hidden[get_instance_id()] = true
 
 
 func _unveil() -> void:
@@ -229,6 +231,21 @@ func _unveil() -> void:
 		if is_instance_valid(g):
 			(g as GeometryInstance3D).visible = true
 	_veiled.clear()
+	_hidden.erase(get_instance_id())
+
+
+## The figures hidden just now until their outfit is on (_veil), by instance id.
+static var _hidden := {}
+## True while a figure under `root` is still hidden waiting for its outfit: a duel holds its opening for it
+## (duel_enemy.gd), so the foe never attacks before both fighters are on screen.
+static func hidden_under(root: Node) -> bool:
+	for id in _hidden.keys():
+		var f := instance_from_id(id) as Node
+		if f == null or not is_instance_valid(f) or (f.get(&"_taken") == true):
+			_hidden.erase(id)
+		elif root.is_ancestor_of(f):
+			return true
+	return false
 
 
 func _decide() -> void:
