@@ -813,11 +813,23 @@ func _gear_k(att: BoneAttachment3D) -> float:
 
 
 ## Copy KayKit's pose onto the model: every bone's rotation, and the hips' movement scaled to the model.
+static var _twos := -1
+var _held_t := 0
 func sync() -> void:
 	if not _veiled.is_empty() and not _taken and Time.get_ticks_msec() - _veil_t > VEIL_MS:
 		_unveil()
 	if _msk == null:
 		return
+	# Held poses (a trial, `?anim=twos` / `--anim=twos`): while the rig plays an action (a windup, a strike, a hit) the
+	# figure takes a new pose 12 times a second, as drawn animation does; standing and walking stay smooth. Only the
+	# picture is held: the rig's own clock, and so every contact and parry time, runs as before.
+	if _twos < 0:
+		_twos = 1 if _arg("anim") == "twos" else 0
+	if _twos == 1 and _rv.get(&"_action") != &"idle":
+		var now := Time.get_ticks_msec()
+		if now - _held_t < 83:
+			return
+		_held_t = now
 	for p in range(0, _pairs.size(), 2):
 		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)

@@ -122,3 +122,9 @@ was the dressing itself.
   boot duel shows it). The pack blade's rarity colour and lit edge (`w_tier`) do not show on these models; foes keep
   their pack weapons.
 - Sources and QC sheets: branch `claude/project-thread-b4ckei`, `docs/art-to-3d/modular/qc_v9/`.
+
+## Held poses, a trial (`?anim=twos`, 19 Dec)
+
+With the flag, a modular figure in an action (windup, strike, hit) takes a new pose 12 times a second; standing and
+walking stay smooth, and cloth keeps swinging every frame. Only the picture is held (`mj_figure.gd` `sync`): the rig's
+clock, contacts and parry windows are unchanged. Off by default until the owner has seen it move.
