@@ -1,5 +1,17 @@
 # The modular character: body + build sliders + outfits
 
+## Batch 11 (v10): the heir's face filled out (D, E)
+
+The owner found A, B and C "a bit too gaunt". Two fuller faces from B; QC: `qc_v10/heir_faces_de.jpg` (B, D, E). Procedural, no credits,
+not wired, not tested in the game.
+
+- **D:** `head_heir_face_d` (673 tris, 91 KB). B with full cheeks, a shorter nose-to-chin, the same broad jaw and heavy brows.
+- **E:** `head_heir_face_e` (673 tris, 91 KB). Fuller still, squarer, larger eyes, slightly lighter brows.
+- **Both:** no lines by the mouth or under the eyes, and only a short cheekbone accent. They bring their own burnt neck (`skin_char`), which removes the ragged seam and the skin slivers.
+- **`neck_heir_shawl` changed again (same name):** the shelf under the chin is gone and the throat cracks are redrawn. Checked with the old hooded face too.
+- **Outfits:** `heir3_d`, `heir3_e`. The glow names are unchanged (`ember_eye`, `ember_crack`, `ember`). A, B and C are kept.
+- **Known issues:** the painted nose and cheek shadows do not move with the light, a small break shows where the jaw cracks meet the throat cracks, and the face does not move.
+
 ## Batch 10 (v10): a new face for the heir (A, B, C), wild hair, hood pushed back
 
 Procedural, no AI, no credits. Not wired and not tested in the game: the owner picks a face first. QC in `qc_v10/`:

@@ -355,11 +355,16 @@ def _h2_build():
         # burnt skin from the jaw to the breastbone in the shawl's opening, with the cracks running up it
         nf = [i for i in range(nF) if REGION[i] == "neck" or (REGION[i] == "torso" and FC[i][2] > 1.36 and abs(FC[i][0]) < 0.13 and FC[i][1] < 0.0)]
         throat = _civ_dec(shell("h2_throat", nf, 0.016, "skin_char", smooth=3, clear=0.014), 200, 0.014)
+        for v in throat.data.vertices:                                # no shelf under the chin: its ink made a ragged seam at the jaw
+            if v.co.z > 1.518:
+                k = min(1.0, 0.058 / max(_hm.hypot(v.co.x, v.co.y), 1e-6))
+                v.co.x, v.co.y = v.co.x * k, v.co.y * k
+        throat.data.update()
         # spread over the throat, to meet the cracks on the jaw (zz_heir3.py)
-        fy = lambda x, z: _HV((x, -0.085 + 0.6 * abs(x) ** 1.2, z))
-        lines(throat, [([fy(-0.004, 1.425), fy(0.008, 1.450), fy(0.002, 1.474), fy(0.016, 1.496), fy(0.014, 1.520), fy(0.022, 1.545)], 0.008),
-                       ([fy(0.016, 1.496), fy(0.036, 1.508), fy(0.040, 1.528), fy(0.052, 1.548)], 0.0055),
-                       ([fy(0.002, 1.474), fy(-0.016, 1.492), fy(-0.012, 1.515), fy(-0.020, 1.540)], 0.0055)], mat="ember", step=0.012, always=True)
+        fy = lambda x, z: _HV((x, -0.125 if z < 1.47 else -0.125 + 1.7 * (z - 1.47), z))
+        lines(throat, [([fy(-0.006, 1.420), fy(0.006, 1.438), fy(0.000, 1.456), fy(0.014, 1.474), fy(0.010, 1.488), fy(0.015, 1.506)], 0.008),
+                       ([fy(0.006, 1.438), fy(0.026, 1.450), fy(0.030, 1.466), fy(0.046, 1.484)], 0.0055),
+                       ([fy(0.000, 1.456), fy(-0.018, 1.466), fy(-0.022, 1.480), fy(-0.036, 1.494)], 0.005)], mat="ember", step=0.012, always=True)
         return [o, throat]
 
     # ------------------------------------------------------------ torso: black shirt, crossed brown belts, half a breastplate

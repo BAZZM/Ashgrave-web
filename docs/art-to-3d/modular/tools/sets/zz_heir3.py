@@ -1,4 +1,4 @@
-"""heir3 (batch 10): a new face for the heir in three versions, short wild hair, and the hood pushed back.
+"""heir3 (batches 10, 11): a new face for the heir in versions A to E (D and E are the fuller, less gaunt ones), short wild hair, and the hood pushed back.
 
 Exec'd inside make_modular.py's globals after zz_heir2.py (MOD_SETS=civ,face_hair,zz_heir2,zz_heir3).
 
@@ -37,18 +37,22 @@ def _h3_build():
             (1.776, .052, .060, .032, .008)]
     BACK = (110, 145, 180)
 
-    def mask(jaw, chin, long_):
-        """jaw: wider jaw (m); chin: further forward; long_: the chin this much lower."""
+    FULL = {1.556: (.004, 0, .003), 1.566: (.005, 0, .004), 1.585: (.005, .001, .005), 1.606: (.006, .003, .006), 1.630: (.007, .003, .007), 1.656: (.003, .001, .003)}
+
+    def mask(jaw, chin, long_, full=0.0):
+        """jaw: wider jaw (m); chin: further forward; long_: the chin this much lower; full: flesh on the cheeks and jaw."""
         rows = []
-        for z in (1.520, 1.546):                                    # the neck, on the body
+        # the filled-out faces bring their own burnt neck, over the shawl's throat, so no seam shows at the jaw
+        for z, off in (((1.496, 0.006), (1.514, 0.024), (1.546, 0.024)) if full else ((1.520, 0.006), (1.546, 0.006))):                                    # the neck, on the body
             row = []
             for k in range(6):
                 a_ = (0, 20, 42, 62, 80, 95)[k]
                 d = _FV((_fm.sin(_fm.radians(a_)), -_fm.cos(_fm.radians(a_)), 0))
                 hit, _, _, _ = BODY_BVH.ray_cast(_FV((0, 0, z)), d, 0.3)
-                row.append((hit if hit is not None else d * 0.05 + _FV((0, 0, z))) + d * 0.006)
+                row.append((hit if hit is not None else d * 0.05 + _FV((0, 0, z))) + d * off)
             rows.append(row)
         for z, w, d, xc, dr in MASK:
+            w, d, xc = (q + e * full for q, e in zip((w, d, xc), FULL.get(z, (0, 0, 0))))
             low = _civ_cl((1.640 - z) / 0.070)
             w, d, xc = w + jaw * low, d + chin * _civ_cl((1.615 - z) / 0.04), xc + jaw * 0.6 * low
             lift = _civ_cl((1.625 - z) / 0.060)                     # the jaw line climbs from the chin to the ear
@@ -82,9 +86,9 @@ def _h3_build():
         hints = [_FV((c.x, c.y, 0.0)) for c in (sum((V[i] for i in f), _FV()) / 4 for f in F)]
         return V, F, hints
 
-    def face(tag, jaw=0.0, chin=0.0, long_=0.0, eye=None, brow=None, mouth=None, lines_=(), hollow=1.0, cracks=()):
-        V, F, H = mask(jaw, chin, long_)
-        o = _civ_mk(f"h3_face_{tag}", V, F, [SKIN] * len(F), hints=H)
+    def face(tag, jaw=0.0, chin=0.0, long_=0.0, eye=None, brow=None, mouth=None, lines_=(), hollow=1.0, cracks=(), full=0.0):
+        V, F, H = mask(jaw, chin, long_, full)
+        o = _civ_mk(f"h3_face_{tag}", V, F, ["skin_char" if full and (i < 48 or i % 16 >= 12 and i < 112) else SKIN for i in range(len(F))], hints=H)
         bvh = BVHTree.FromPolygons([v[:] for v in V], F)
 
         def on(x, z, out):
@@ -154,22 +158,28 @@ def _h3_build():
             lid = [(x, z + eye["lid"] * k) for (x, z), k in zip(up, (0.4, 0.9, 1.0, 0.8))]
             strip(mir(lid + [(up[-1][0] + 0.007, up[-1][1] + 0.003)], sg), mir(up + [(up[-1][0] + 0.006, up[-1][1] + 0.0015)], sg), INKM, 0.0046, 5)
             stroke(mir([(lo[1][0], lo[1][1] - 0.0005), lo[2], (lo[3][0] + 0.002, lo[3][1])], sg), 0.0018, INKM, 0.0040, 3)
-            stroke(mir([(lo[0][0] + 0.004, lo[0][1] - 0.008), (lo[1][0] + 0.006, lo[1][1] - 0.0085), (lo[2][0] + 0.004, lo[2][1] - 0.006)], sg), 0.0016, SHADE, 0.0022, 3)
+            if not full:
+                stroke(mir([(lo[0][0] + 0.004, lo[0][1] - 0.008), (lo[1][0] + 0.006, lo[1][1] - 0.0085), (lo[2][0] + 0.004, lo[2][1] - 0.006)], sg), 0.0016, SHADE, 0.0022, 3)
             strip(mir(brow["hi"], sg), mir(brow["lo"], sg), "hair", 0.0060, 4)
             stroke(mir([(0.0055, 1.724), (0.0070, 1.738)], sg), 0.0020, INKM, 0.0035, 2)     # the frown
             # under the cheekbone: a long hard wedge, the far one from the key larger
             k = hollow * (1.0 if sg > 0 else 0.6)
-            strip(mir([(0.073, 1.672), (0.056, 1.654), (0.033, 1.628)], sg), mir([(0.0725, 1.671), (0.062, 1.659 - 0.020 * k), (0.052, 1.654 - 0.030 * k), (0.0325, 1.627)], sg), SHADE, 0.0030, 8)
+            if full:                                                 # only a short accent under the bone
+                strip(mir([(0.077, 1.682), (0.066, 1.672), (0.055, 1.662)], sg), mir([(0.0765, 1.681), (0.067, 1.672 - 0.012 * k), (0.0545, 1.6615)], sg), SHADE, 0.0030, 8)
+            else:
+                strip(mir([(0.073, 1.672), (0.056, 1.654), (0.033, 1.628)], sg), mir([(0.0725, 1.671), (0.062, 1.659 - 0.020 * k), (0.052, 1.654 - 0.030 * k), (0.0325, 1.627)], sg), SHADE, 0.0030, 8)
         # the nose: a lit plane, a drawn dark one, a dark underside
-        B, T = on(0, 1.712, 0.0), on(0, 1.652, 0.0) + _FV((0, -0.017, 0))
-        L_, R_ = on(0.0130, 1.642, -0.001), on(-0.0130, 1.642, -0.001)
+        up_ = 0.009 if full else 0.0                                 # the nose ends higher on the shorter face
+        B, T = on(0, 1.712, 0.0), on(0, 1.652 + up_, 0.0) + _FV((0, -0.017, 0))
+        L_, R_ = on(0.0130, 1.642 + up_, -0.001), on(-0.0130, 1.642 + up_, -0.001)
         Lm, Rm = on(0.0065, 1.690, 0.0), on(-0.0065, 1.690, 0.0)
         for tri, mt, h in (((B, Lm, T), SHADE, (1, -1, 0)), ((Lm, L_, T), SHADE, (1, -1, 0)), ((B, Rm, T), SKIN, (-1, -1, 0)), ((Rm, R_, T), SKIN, (-1, -1, 0)),
                            ((L_, R_, T), INKM, (0, -0.2, -1))):
             i0 = len(fv); fv.extend(p.copy() for p in tri); ff.append((i0, i0 + 1, i0 + 2)); fm.append(mt); fh.append(_FV(h))
         # the mouth, and the shadow under the lip
-        stroke(mouth["line"], mouth["w"], INKM, 0.0032, 6, 0.35)
-        strip([(-0.011, 1.5965), (0.012, 1.5965)], [(-0.006, 1.5920), (0.008, 1.5915)], SHADE, 0.0018, 2)
+        up_ *= 1.4
+        stroke([(x, z + up_) for x, z in mouth["line"]], mouth["w"], INKM, 0.0032, 6, 0.35)
+        strip([(-0.011, 1.5965 + up_), (0.012, 1.5965 + up_)], [(-0.006, 1.5920 + up_), (0.008, 1.5915 + up_)], SHADE, 0.0018, 2)
         for pts, w in lines_:
             stroke(pts, w, INKM, 0.0030, 4)
         # cracks from the throat over the jaw on the ember eye's side
@@ -242,6 +252,22 @@ def _h3_build():
                     eye={"up": [(.015, 1.6955), (.028, 1.7060), (.043, 1.7125), (.060, 1.7155)], "lo": [(.015, 1.6930), (.028, 1.6945), (.044, 1.6990), (.058, 1.7110)], "iris": (.036, .0078), "lid": .0038},
                     brow={"lo": [(.008, 1.7100), (.026, 1.7190), (.046, 1.7290), (.068, 1.7350)], "hi": [(.009, 1.7180), (.026, 1.7275), (.046, 1.7365), (.070, 1.7375)]},
                     mouth={"line": [(-.019, 1.6040), (-.006, 1.6058), (.010, 1.6052), (.022, 1.6015)], "w": .0030}, cracks=CR)
+
+    # D: B filled out: full cheeks, a shorter face, the same broad jaw and heavy brows.
+    CR2 = [([(0.013, -0.06, 1.500), (0.020, -0.07, 1.520), (0.017, -0.07, 1.540), (0.030, -0.085, 1.562), (0.030, -0.095, 1.578), (0.045, -0.09, 1.596), (0.042, -0.09, 1.614), (0.056, -0.08, 1.634), (0.053, -0.09, 1.652)], 0.0085),
+           ([(0.030, -0.095, 1.578), (0.020, -0.10, 1.590), (0.023, -0.10, 1.602)], 0.0055),
+           ([(0.045, -0.09, 1.596), (0.062, -0.07, 1.606), (0.067, -0.06, 1.626), (0.075, -0.05, 1.642)], 0.0065),
+           ([(0.020, -0.07, 1.520), (0.042, -0.05, 1.534), (0.046, -0.05, 1.556), (0.060, -0.06, 1.578), (0.062, -0.07, 1.606)], 0.0060),
+           ([(0.017, -0.07, 1.540), (-0.004, -0.07, 1.550), (-0.008, -0.09, 1.570), (-0.002, -0.11, 1.584)], 0.0055)]
+    brow_b = {"lo": [(.005, 1.7050), (.024, 1.7095), (.046, 1.7175), (.068, 1.7235)], "hi": [(.006, 1.7205), (.024, 1.7265), (.046, 1.7335), (.070, 1.7275)]}
+    out["d"] = face("d", jaw=0.008, chin=0.005, long_=-0.016, full=1.0, hollow=1.0,
+                    eye={"up": [(.017, 1.6950), (.029, 1.7030), (.043, 1.7070), (.057, 1.7075)], "lo": [(.017, 1.6935), (.029, 1.6925), (.043, 1.6950), (.056, 1.7035)], "iris": (.036, .0074), "lid": .0050},
+                    brow=brow_b, mouth={"line": [(-.025, 1.6020), (-.012, 1.6055), (.010, 1.6060), (.024, 1.6030)], "w": .0040}, cracks=CR2)
+    # E: fuller still, squarer and a little younger: bigger eyes, brows a touch lighter.
+    out["e"] = face("e", jaw=0.011, chin=0.004, long_=-0.022, full=1.45, hollow=0.7,
+                    eye={"up": [(.016, 1.6950), (.028, 1.7045), (.043, 1.7085), (.058, 1.7080)], "lo": [(.016, 1.6930), (.028, 1.6905), (.043, 1.6930), (.057, 1.7025)], "iris": (.036, .0082), "lid": .0048},
+                    brow={"lo": [(.007, 1.7080), (.025, 1.7125), (.046, 1.7200), (.066, 1.7250)], "hi": [(.008, 1.7200), (.025, 1.7265), (.046, 1.7325), (.068, 1.7280)]},
+                    mouth={"line": [(-.023, 1.6035), (-.010, 1.6058), (.010, 1.6062), (.024, 1.6045)], "w": .0038}, cracks=CR2)
 
     # ------------------------------------------------------------ short wild hair: a cap under thrown spikes
     def hair():
@@ -368,7 +394,7 @@ def _h3_build():
         return fname
     hr, hd = reg("hair_heir_wild", "hair", "cloak", hair(), ["head_top"]), reg("head_heir_hood_back", "head", "cloak", hood_back(), [])
     rest = [p for p in OUTFITS["heir2"]["pieces"] if p not in ("head_heir_hood_open", "head_heir_face", "hair_heir_long")]
-    for t in "abc":
+    for t in "abcde":
         fc = reg(f"head_heir_face_{t}", "face", "underclothes", out[t], ["face_upper", "face_lower"])
         OUTFITS[f"heir3_{t}"] = {"pieces": [hd, fc, hr] + rest, "default_build": dict(OUTFITS["heir2"]["default_build"])}
 

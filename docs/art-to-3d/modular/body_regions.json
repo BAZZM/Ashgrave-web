@@ -5237,6 +5237,14 @@
    "head_heir_face_c": [
     "face_upper",
     "face_lower"
+   ],
+   "head_heir_face_d": [
+    "face_upper",
+    "face_lower"
+   ],
+   "head_heir_face_e": [
+    "face_upper",
+    "face_lower"
    ]
   },
   "shoulder_r": {

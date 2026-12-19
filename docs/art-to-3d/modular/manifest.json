@@ -10597,9 +10597,9 @@
    "file": "neck_heir_shawl.glb",
    "slot": "neck",
    "layer": "cloak",
-   "tris": 942,
-   "verts": 619,
-   "bytes": 113384,
+   "tris": 946,
+   "verts": 623,
+   "bytes": 113940,
    "bones_weighted": [
     "chest",
     "head",
@@ -11053,6 +11053,94 @@
     "eye_white",
     "hair",
     "shadow",
+    "skin_heir",
+    "skin_shade"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "head_heir_face_d.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 673,
+   "verts": 556,
+   "bytes": 91404,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember_crack",
+    "ember_eye",
+    "eye_iris",
+    "eye_white",
+    "hair",
+    "shadow",
+    "skin_char",
+    "skin_heir",
+    "skin_shade"
+   ],
+   "hides_regions": [
+    "face_upper",
+    "face_lower"
+   ],
+   "shape_keys": [
+    "bulk",
+    "lean",
+    "broad",
+    "thick_arms",
+    "heavy",
+    "narrow_waist"
+   ],
+   "rigid_parts": [],
+   "kaykit_rest_change": 0.0,
+   "licence": "Own work (procedural geometry, docs/art-to-3d/heirclothes/tools/make_heir_clothes.py and this script) over the CC0 Quaternius UAL mannequin body on the CC0 KayKit skeleton",
+   "hides_slots": [],
+   "equip_key": "face.underclothes"
+  },
+  {
+   "file": "head_heir_face_e.glb",
+   "slot": "face",
+   "layer": "underclothes",
+   "tris": 673,
+   "verts": 556,
+   "bytes": 91268,
+   "bones_weighted": [
+    "chest",
+    "head",
+    "spine",
+    "upperarm.l",
+    "upperarm.r"
+   ],
+   "cloth_chains": [],
+   "materials": [
+    "ember_crack",
+    "ember_eye",
+    "eye_iris",
+    "eye_white",
+    "hair",
+    "shadow",
+    "skin_char",
     "skin_heir",
     "skin_shade"
    ],
@@ -11934,6 +12022,48 @@
    "pieces": [
     "head_heir_hood_back",
     "head_heir_face_c",
+    "hair_heir_wild",
+    "cloak_heir_ragged",
+    "neck_heir_shawl",
+    "torso_heir_harness",
+    "arms_heir_cracks",
+    "hands_heir_gloves",
+    "legs_heir_kneeguards",
+    "feet_heir_bonecaps",
+    "shoulder_l_heir_bone",
+    "back_heir_sheath",
+    "skirt_heir_tabard"
+   ],
+   "default_build": {
+    "lean": 0.3,
+    "broad": 0.2
+   }
+  },
+  "heir3_d": {
+   "pieces": [
+    "head_heir_hood_back",
+    "head_heir_face_d",
+    "hair_heir_wild",
+    "cloak_heir_ragged",
+    "neck_heir_shawl",
+    "torso_heir_harness",
+    "arms_heir_cracks",
+    "hands_heir_gloves",
+    "legs_heir_kneeguards",
+    "feet_heir_bonecaps",
+    "shoulder_l_heir_bone",
+    "back_heir_sheath",
+    "skirt_heir_tabard"
+   ],
+   "default_build": {
+    "lean": 0.3,
+    "broad": 0.2
+   }
+  },
+  "heir3_e": {
+   "pieces": [
+    "head_heir_hood_back",
+    "head_heir_face_e",
     "hair_heir_wild",
     "cloak_heir_ragged",
     "neck_heir_shawl",
@@ -12843,9 +12973,9 @@
      "verts_under_2mm": 5
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -19.3,
-     "verts_inside": 3,
-     "verts_under_2mm": 4
+     "min_clearance_mm": -48.4,
+     "verts_inside": 40,
+     "verts_under_2mm": 44
     },
     "torso_heir_harness": {
      "min_clearance_mm": -7.2,
@@ -13755,9 +13885,9 @@
      "verts_under_2mm": 15
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -32.8,
-     "verts_inside": 4,
-     "verts_under_2mm": 4
+     "min_clearance_mm": -50.5,
+     "verts_inside": 40,
+     "verts_under_2mm": 43
     },
     "torso_heir_harness": {
      "min_clearance_mm": -19.6,
@@ -14667,9 +14797,9 @@
      "verts_under_2mm": 9
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -19.3,
-     "verts_inside": 2,
-     "verts_under_2mm": 2
+     "min_clearance_mm": -50.3,
+     "verts_inside": 38,
+     "verts_under_2mm": 42
     },
     "torso_heir_harness": {
      "min_clearance_mm": -6.2,
@@ -15579,9 +15709,9 @@
      "verts_under_2mm": 2
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -32.4,
-     "verts_inside": 3,
-     "verts_under_2mm": 3
+     "min_clearance_mm": -49.3,
+     "verts_inside": 40,
+     "verts_under_2mm": 43
     },
     "torso_heir_harness": {
      "min_clearance_mm": -17.5,
@@ -16491,9 +16621,9 @@
      "verts_under_2mm": 6
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -32.8,
-     "verts_inside": 4,
-     "verts_under_2mm": 4
+     "min_clearance_mm": -46.1,
+     "verts_inside": 40,
+     "verts_under_2mm": 44
     },
     "torso_heir_harness": {
      "min_clearance_mm": -17.6,
@@ -17403,9 +17533,9 @@
      "verts_under_2mm": 4
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -32.9,
-     "verts_inside": 4,
-     "verts_under_2mm": 4
+     "min_clearance_mm": -49.9,
+     "verts_inside": 40,
+     "verts_under_2mm": 44
     },
     "torso_heir_harness": {
      "min_clearance_mm": -19.7,
@@ -18315,9 +18445,9 @@
      "verts_under_2mm": 8
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -32.9,
-     "verts_inside": 3,
-     "verts_under_2mm": 3
+     "min_clearance_mm": -47.2,
+     "verts_inside": 40,
+     "verts_under_2mm": 43
     },
     "torso_heir_harness": {
      "min_clearance_mm": -6.0,
@@ -19227,9 +19357,9 @@
      "verts_under_2mm": 0
     },
     "neck_heir_shawl": {
-     "min_clearance_mm": -32.9,
-     "verts_inside": 4,
-     "verts_under_2mm": 4
+     "min_clearance_mm": -49.9,
+     "verts_inside": 40,
+     "verts_under_2mm": 44
     },
     "torso_heir_harness": {
      "min_clearance_mm": -19.7,
