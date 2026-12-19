@@ -61,6 +61,7 @@ where work is integrated, and that file says who owns which files.
 - `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand. `game/scripts/desk*.gd` run only there (the `Desk` autoload is added in the desktop pack alone): the settings screen, the gamepad, the self-updater (`desk_update.gd`; a release tagged `desktop-v*` is what updates installed games). `tools/desktop/` holds the icon and the installer script.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
+- `tools/midgame.js`, `game/scripts/test_start.gd` — test starts (`--start=act2|act3`, a mid-game save kept apart from the player's own) and the runner that measures the mid and late game with them; `docs/TEST_START.md`.
 - `tools/pins/*.json` — what the `pin` scenarios compare the game against.
   Written by `PIN_UPDATE=1 node tools/check.js pin`; never edit by hand.
 
