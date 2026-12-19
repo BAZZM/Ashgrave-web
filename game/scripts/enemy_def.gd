@@ -114,6 +114,9 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 
 
 static func make_wild(id: String) -> EnemyDef:
+	if id == "jamsheed":
+		# The roaming boss as a standalone duel (`--wild=jamsheed`, tools/midgame.js): his own def, as jamsheed.gd builds it.
+		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"make_def")
 	if not Land.FOES.has(id) and (Content.file("foes").get("quest", {}) as Dictionary).has(id):
 		# A quest foe (quest_foes.gd), which `--wild=abbess` and a won duel's encounter name the same way.
 		return (load("res://scripts/quest_foes.gd") as GDScript).call(&"make_def", id)

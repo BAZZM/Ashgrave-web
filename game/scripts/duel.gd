@@ -1586,6 +1586,7 @@ func _end(outcome: String) -> void:
 			print("RESULT %s %s time=%.1f parries=%d perfect=%d dodges=%d best_combo=%d hits_taken=%d hp=%.0f gold=%d execs=%d foes=%d" % [
 				outcome, def.display_name, stats.time, stats.parries,
 				stats.perfect, stats.dodges, stats.best_combo, stats.hits_taken, p_hp, int(reward.get("gold", 0)), stats.execs, slain.size()])
+			print("DUELEND %s hp=%.0f max=%.0f foe_hp=%.0f foe_max=%.0f time=%.1f" % [outcome, p_hp, player_max_hp, e_hp, def.max_hp, stats.time])
 			print("GLANCES %d chance=%.2f" % [int(stats.get("glances", 0)), glance])
 			if _bot == "tour" or host != null:
 				proceed("")

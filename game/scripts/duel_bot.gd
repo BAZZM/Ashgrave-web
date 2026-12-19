@@ -7,6 +7,11 @@ var d: Duel
 var _bot_decided := false
 var _heavy_set := false
 var _slam_set := false
+## `--botmiss=<0..1>` (tools/midgame.js): that share of the foe's wind-ups the bot ignores, parry or dodge, as a person misses some.
+var _miss := -1.0
+var _miss_in := false
+var _miss_last := 0.0
+var _miss_skip := false
 
 ## Golden Shots (tools/shots.js): `--golden=duel-mid` / `duel-hud` play a fixed fresh-save duel at a
 ## slowed pace (fine time steps on a slow machine), then stop time at the same moment of the
@@ -310,6 +315,21 @@ func _tick_bot() -> void:
 		if float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.001 and d.p_state == Duel.PState.READY:
 			d.input_dodge(1)
 			return
+	if _miss < 0.0:
+		_miss = 0.0
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--botmiss="):
+				_miss = float(arg.trim_prefix("--botmiss="))
+	if _miss > 0.0:
+		if d.e_state == Duel.EState.WINDUP:
+			if not _miss_in or d.e_timer > _miss_last + 0.05:
+				_miss_skip = randf() < _miss
+			_miss_in = true
+			_miss_last = d.e_timer
+			if _miss_skip:
+				return
+		else:
+			_miss_in = false
 	match d.e_state:
 		Duel.EState.WINDUP:
 			var dd := d.cur_attack.dir
