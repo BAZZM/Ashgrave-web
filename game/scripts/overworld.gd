@@ -550,7 +550,9 @@ func _process(delta: float) -> void:
 		loot.tick(delta)
 	if guide == null:
 		guide = (load("res://scripts/overworld_guide.gd") as GDScript).new(self)
-	guide.tick(delta)
+	# Not during a duel: the trail's route search every half second cost the fight frames (bosses check, 19 Dec).
+	if duel == null:
+		guide.tick(delta)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:
