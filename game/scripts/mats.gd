@@ -47,6 +47,7 @@ static func code(name: String) -> String:
 		"inkscreen": return INKSCREEN
 		"celground": return CELGROUND
 		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
+		"verge": return load("res://scripts/overworld_dress.gd").VERGE
 		"mjcel": return MJCEL
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
@@ -1028,6 +1029,10 @@ void fragment() {
 		col = min(c * (1.0 + 0.35 * glow), vec3(1.0));
 	} else {
 		col *= grade;
+		// A thin warm counter-light on the shadow edge, inside the black line.
+		// Leave eyes, hair ink and level-coloured ember surfaces alone.
+		float edge = smoothstep(0.73, 0.83, n.x) * (1.0 - smoothstep(0.16, 0.29, abs(n.z)));
+		col = mix(col, vec3(0.98, 0.60, 0.32), edge * step(0.07, l) * 0.74);
 	}
 	ALBEDO = mix(col, flash.rgb, flash.a);
 }

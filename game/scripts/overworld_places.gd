@@ -83,6 +83,8 @@ func _init(owner_world: Overworld) -> void:
 func _build_tower() -> void:
 	var dark := Kit.mat("tower", Color(0.11, 0.1, 0.12), 0.85)
 	var base := Vector3(Land.TOWER.x, 0.8, Land.TOWER.y)
+	if Kit.dressed():
+		Kit.dress().spire(ow, base)
 	Kit._part(ow, MeshKit.lathe([[17.0, -2.0], [15.0, 6.0], [12.5, 40.0], [11.5, 95.0], [14.0, 104.0], [14.0, 110.0], [9.0, 112.0], [0.0, 126.0]], 14), base, dark)
 	var fire := SphereMesh.new()
 	fire.radius = 5.0

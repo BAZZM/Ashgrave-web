@@ -673,6 +673,8 @@ func _lod(delta: float) -> bool:
 		return true
 	var d2 := global_position.distance_squared_to(cam.global_position)
 	_rank(d2)
+	if is_instance_valid(_mj) and _rig_kind.begins_with("npc_"):
+		_mj.call(&"street_lod", d2)
 	var drawn := d2 <= _cut_most
 	if _rig.visible != drawn:
 		_rig.visible = drawn

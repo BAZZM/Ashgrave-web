@@ -6,6 +6,11 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")
 
+# The same sick red sky clears with BOOOKINESS, but the air underneath it
+# carries different amounts of silt, mist and coal dust.
+const SMOKE := {"meadow": Color("#B78762"), "forest": Color("#45414B"), "marsh": Color("#66686B"), "quarry": Color("#98634B"), "ruins": Color("#65525B"), "ashlands": Color("#881F18")}
+const DUSK := {"meadow": Color("#DB8050"), "forest": Color("#9B3330"), "marsh": Color("#AC6263"), "quarry": Color("#DC5631"), "ruins": Color("#B03E4B")}
+
 
 ## The cel look's trees (docs/ART_BIBLE_CEL.md): limbs are tubes [points, radius at the foot, at the tip]; an oak's crown
 ## is clumps [centre, radii, shade], each a flat-bottomed lump leaning out from the trunk, so the toon light gives every
@@ -136,7 +141,7 @@ static func rock(key: String) -> ArrayMesh:
 static func tree_hull(m: Mesh) -> Material:
 	if not _trees.has(m) or Look.lean():
 		return null
-	return Mats.shaded("celhull", {"width": 0.045, "far_k": 5.0}, "look|hull|tree")
+	return Mats.shaded("celhull", {"width": 0.032, "far_k": 2.6}, "look|hull|tree")
 
 
 # ---------------------------------------------------------------- street and yard props (Ballusbag, the cel look)
@@ -199,6 +204,96 @@ static func prop(key: String) -> Array:
 	var w := P_WOOD
 	var dk := P_DARK
 	match key:
+		"buttress":
+			# The black shaft stays visible from town. Narrow fire-lit cuts
+			# between the ribs carry the colour of the beacon down to the gate.
+			var black := Color("#100D11")
+			_pbox(o, Vector3(0, 42, 14.6), Vector3(3.1, 90, 4.0), black, Vector3(-2, 0, 0))
+			_pbox(o, Vector3(0, 84, 14.1), Vector3(4.2, 4.0, 5.2), black)
+			_plathe(o, Vector3(0, 86, 14.1), [[3.5,0.0],[1.9,5.0],[0.0,15.0]], 4, [black, black])
+			for y in [18.0, 44.0, 70.0]:
+				_pbox(o, Vector3(0, y, 18.2 - y * 0.035), Vector3(0.83, 17.0, 0.16), P_RED)
+				_pbox(o, Vector3(0, y + 6.0, 18.4 - y * 0.035), Vector3(1.4, 1.4, 0.22), P_EMBER, Vector3(0,0,45))
+				_pbox(o, Vector3(0, y - 10.0, 16.2 - y * 0.035), Vector3(4.1, 1.15, 4.8), black)
+			_pbox(o, Vector3(0, 105, 14), Vector3(3.4, 17, 3.4), black, Vector3(14,0,0))
+			_plathe(o, Vector3(0, 113, 16), [[2.4,0.0],[0.0,12.0]], 4, [black], Vector3(14,0,0))
+		"sedge", "rye", "bracken", "cinders", "shale":
+			# A blade is a tapered brush stroke. Root and tip have different
+			# wind weights. Broken fans leave the ground marks between them.
+			var stalk := key in ["sedge", "rye", "bracken"]
+			var high := 1.22 if key == "sedge" else (0.58 if key == "rye" else 0.43)
+			var shade := Color("#262126") if key != "cinders" else Color("#1A1114")
+			for i in (19 if stalk else 10):
+				var angle := 2.4 * i
+				var side := Vector3(cos(angle), 0, sin(angle))
+				var base := side * (0.11 + 0.055 * i) + Vector3.DOWN * 0.12
+				var h := high * (0.65 + 0.34 * cos(3.8 * i))
+				var span := Vector3(-side.z, 0.0, side.x) * (0.085 if stalk else 0.17)
+				var tip := base + side * (0.15 if key == "sedge" else 0.34) + Vector3.UP * (h + 0.1)
+				var light := Color("#D8BD8A") if key == "rye" else Color("#95826B") if key == "sedge" else Color("#787267")
+				if key == "cinders":
+					light = Color("#E4431D") if i == 3 else dk
+				var tint := light if i % 4 == 0 else shade if i % 2 else w
+				_wedge(o, base - span, base + span, tip, tint, 0.85 if stalk else 0.0)
+				if key == "sedge" and i % 4 == 0:
+					_wedge(o, tip - span * 0.5, tip + span * 0.5, tip + Vector3.UP * 0.18, Color("#B17244"), 0.9, 0.85)
+		"hoist":
+			# The Delf. A tilted derrick, pulley, suspended ore skip and ties.
+			for s in [-1.0, 1.0]:
+				_pbox(o, Vector3(0, 2.75, s * 0.55), Vector3(0.28, 5.75, 0.24), dk, Vector3(s * 10.0, 0, -5))
+				_pbox(o, Vector3(0.8, 4.3, s * 0.18), Vector3(0.18, 3.6, 0.15), w, Vector3(0, 0, -37))
+			_pbox(o, Vector3(0.82, 5.68, 0), Vector3(5.5, 0.27, 0.4), dk, Vector3(0, 0, 9), P_STONE)
+			_pbox(o, Vector3(-1.2, 4.98, 0), Vector3(0.86, 0.72, 0.7), w)
+			_plathe(o, Vector3(3.1, 6.12, -0.18), [[0.0, 0], [0.43, 0], [0.43, 0.36], [0.0, 0.36]], 9, [dk, w, dk], Vector3(90,0,0))
+			_pbox(o, Vector3(3.4, 4.94, 0), Vector3(0.055, 2.35, 0.055), dk)
+			for s in [-1.0, 1.0]:
+				_pbox(o, Vector3(3.4 + s * 0.25, 3.54, 0), Vector3(0.05, 0.74, 0.05), dk, Vector3(0, 0, s * 42))
+			_plathe(o, Vector3(3.4, 2.68, 0), [[0.0, 0], [0.39, 0], [0.62, 0.47], [0.63, 0.56], [0.0, 0.56]], 6, [dk, w, P_RED, dk])
+			for y in [3.0, 3.25, 5.38]:
+				_pbox(o, Vector3(0.1, y, 0), Vector3(0.64, 0.14, 0.81), P_BONE)
+		"arch", "spire":
+			# Kingsrubble. A chipped pier astride the existing wall hitbox.
+			var stone := Color("#79706B")
+			_pbox(o, Vector3(0, 2.5, 0), Vector3(1.39, 5.5, 1.3), stone, Vector3(0, 0, 2))
+			for y in [1.4, 4.65, 5.06]:
+				_pbox(o, Vector3(-0.08, y, 0), Vector3(1.76, 0.24, 1.6), w, Vector3.ZERO, P_BONE)
+			for s in [-1.0, 1.0]:
+				_pbox(o, Vector3(-0.04, 3.75, s * 0.67), Vector3(0.13, 1.55, 0.04), dk)
+				_pbox(o, Vector3(-0.04, 4.0, s * 0.7), Vector3(0.52, 0.52, 0.07), P_RED, Vector3(0,0,45))
+			if key == "arch":
+				for i in 5:
+					var a := (i + 0.5) * 0.26
+					_pbox(o, Vector3(3.6 - 3.7 * cos(a), 5.1 + 3.7 * sin(a), 0), Vector3(1.06, 0.93, 1.1), stone if i % 2 else P_STONE, Vector3(0,0,-rad_to_deg(a)))
+			else:
+				_plathe(o, Vector3(-0.1, 5.1, 0), [[0.9, 0.0], [0.53, 0.6], [0.22, 2.52], [0.0, 2.6]], 4, [dk, stone, P_BONE])
+		"gibbet", "standard":
+			var burnt := key == "standard"
+			var x := 0.66 if not burnt else 0.0
+			_pbox(o, Vector3(0, 2.62, 0), Vector3(0.21, 5.9, 0.19), dk, Vector3(0,0,2))
+			_pbox(o, Vector3(x, 5.12, 0), Vector3(3.0, 0.2, 0.22), dk, Vector3(0,0,-3))
+			if not burnt:
+				_pbox(o, Vector3(0.46, 4.38, 0), Vector3(0.16, 1.92, 0.16), w, Vector3(0,0,-43))
+				_pbox(o, Vector3(1.77, 4.37, 0), Vector3(0.05, 1.32, 0.05), dk)
+				_plathe(o, Vector3(1.77, 2.82, 0), [[0.0, 0], [0.38, 0.2], [0.36, 0.76], [0, 0.95]], 6, [dk, P_RED, dk])
+				for j in 4:
+					_pbox(o, Vector3(1.77 + 0.36 * cos(j * PI * 0.5), 3.3, 0.36 * sin(j * PI * 0.5)), Vector3(0.07, 0.62, 0.07), dk)
+			else:
+				for j in 6:
+					var a := Vector3(-1.12 + j * 0.36, 5.1, 0.16)
+					var d := Vector3(0.37, 0, 0)
+					var fall := Vector3(0.26, -1.4 - fposmod(j * 0.74, 1.3), 0)
+					var tone := Color("#85202A") if j % 2 else P_RED
+					_wedge(o, a, a + d, a + d + fall, tone, 1.0)
+					_wedge(o, a + d + fall, a + fall * 0.81, a, tone, 0.0, 1.0)
+				_pbox(o, Vector3(-0.2, 5.75, 0), Vector3(0.48, 0.48, 0.18), P_EMBER, Vector3(0, 0, 45))
+		"mire":
+			for i in 3:
+				var x := float(i - 1) * 0.68
+				_pbox(o, Vector3(x, 0.6, 0), Vector3(0.19, 1.72 + 0.43 * sin(i * 3.8), 0.18), dk, Vector3(0,0,6 - 9 * i))
+				_pbox(o, Vector3(x, 1.02, 0), Vector3(0.23, 0.12, 0.22), P_BONE)
+			_pbox(o, Vector3(0.18, 0.75, 0.1), Vector3(2.6, 0.2, 0.1), w, Vector3(0,0,-16))
+			_pbox(o, Vector3(0.78, 1.55, 0), Vector3(0.27, 0.31, 0.24), P_RED)
+			_pbox(o, Vector3(0.78, 1.72, 0), Vector3(0.35, 0.09, 0.34), dk)
 		"barrel":
 			_plathe(o, Vector3.ZERO, [[0.3, 0.0], [0.35, 0.2], [0.36, 0.28], [0.36, 0.62], [0.35, 0.7], [0.3, 0.9], [0.0, 0.9]], 8, [w, dk, w, dk, w, Color("#5A5550")])
 		"crate":
@@ -276,6 +371,106 @@ static func prop(key: String) -> Array:
 			_plathe(o, Vector3(0.36, 0, 0.2), [[0.1, 0.0], [0.3, 0.0], [0.3, 0.1], [0.1, 0.1]], 7, [P_BONE])
 	_props[key] = o
 	return o
+
+
+static func _wedge(o: Array, a: Vector3, b: Vector3, c: Vector3, tint: Color, bend: float, root := 0.0) -> void:
+	var n := (b - a).cross(c - a).normalized()
+	for p in [a, b, c]:
+		o[0].append(p)
+		o[1].append(n)
+		o[2].append(Color(tint, 1.0 - (bend if p == c else root)))
+		o[3].append(Vector3.ZERO)
+
+
+# Ground strokes and silhouettes share a single opaque draw per occupied chunk.
+# Vertex alpha stores wind weight only. No transparency, shadow pass or per-frame script.
+const VERGE := """
+shader_type spatial;
+render_mode unshaded, cull_disabled;
+varying vec3 tint;
+void vertex() {
+	float phase = VERTEX.x * 0.53 + VERTEX.z * 0.32;
+	float wave = sin(phase + TIME * 1.9) + 0.42 * sin(phase * 1.71 + TIME * 3.2);
+	VERTEX.xz += vec2(0.10, 0.055) * wave * (1.0 - COLOR.a);
+	float lit = dot(MODELVIEW_NORMAL_MATRIX * NORMAL, vec3(-0.48, 0.66, 0.56));
+	tint = COLOR.rgb * mix(vec3(0.52, 0.53, 0.58), vec3(1.0), step(0.15, lit));
+}
+void fragment() {
+	ALBEDO = tint;
+}
+"""
+
+
+static func _put(list: Array, key: String, p: Vector2, spin: float, s: float) -> void:
+	list.append([key, Transform3D(Basis(Vector3.UP, spin).scaled(Vector3.ONE * s), Vector3(p.x, Land.height(p.x, p.y), p.y))])
+
+
+# Piggyback on the land's five rows of screened sites. Never consume the spawn
+# RNG. The tall structures share the footprint of rock, stump or wall obstacles.
+static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: float, s: float) -> void:
+	if not job.has("marks"):
+		job.marks = []
+	var list: Array = job.marks
+	var n := int(spin * 1037.0)
+	var v := Vector2.from_angle(spin)
+	var detail := ""
+	match b:
+		"meadow":
+			detail = "rye"
+			if kind == "rock" or (kind == "tree" and n % 2 == 0):
+				_put(list, "fence", p + v * 1.35, -spin, s)
+		"forest":
+			detail = "bracken"
+			if kind == "tree" and n % 7 == 1:
+				_put(list, "gibbet", p, spin, s)
+		"marsh":
+			detail = "sedge"
+			if kind == "dead":
+				_put(list, "mire", p, spin, s)
+		"quarry":
+			detail = "shale"
+			if kind == "rock" and n % 4 == 0:
+				_put(list, "hoist", p, spin, s)
+		"ruins":
+			detail = "shale"
+			if kind == "wall":
+				_put(list, "arch" if n % 3 else "spire", p, spin, s)
+		"ashlands":
+			detail = "cinders"
+			if kind == "rock" and n % 2 == 0:
+				_put(list, "standard", p, spin, s)
+	if detail == "" or kind in ["herb", "tnode", "rnode", "chest", "foe", "beast"]:
+		return
+	# Sweeps broken by open passages. Tight to the anchor on road verges.
+	var count := 1 + n % 3 if b in ["meadow", "marsh", "forest"] else 1
+	for i in count:
+		var at := p + v.rotated(2.18 * i) * (0.6 + i * 0.52)
+		_put(list, detail, at, spin + float(i), s * (1.22 - 0.18 * i))
+
+
+static func finish(job: Dictionary) -> void:
+	var list: Array = job.get("marks", [])
+	if list.is_empty():
+		return
+	var mi := MeshInstance3D.new()
+	mi.mesh = props_mesh(list)
+	mi.material_override = Mats.shaded("verge", {}, "kit|verge")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 76.0
+	job.root.add_child(mi)
+	job.chunk.verge = mi
+
+
+static func spire(world: Node3D, base: Vector3) -> void:
+	var ribs := []
+	for i in 8:
+		ribs.append(["buttress", Transform3D(Basis(Vector3.UP, i * TAU / 8.0), base)])
+	var mi := MeshInstance3D.new()
+	mi.mesh = props_mesh(ribs)
+	mi.material_override = Mats.std({"vertex_color_use_as_albedo": true, "vertex_color_is_srgb": true,
+			"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "disable_fog": true}, "kit|spire")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	world.add_child(mi)
 
 
 ## One mesh of props: `list` is [key, Transform3D] each.

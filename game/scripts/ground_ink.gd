@@ -89,7 +89,7 @@ void fragment() {
 	tone = mix(tone, 0.78 + 0.07 * town + 0.09 * aas(vn(p * 0.5 + 9.0) - 0.56), road);
 	tone *= 1.0 - 0.3 * damp;
 	// The town's ground a step under bone, so its marks and the pale drifts read against it.
-	tone *= 1.0 - 0.13 * town;
+	tone *= 1.0 - 0.25 * town;
 	// The road's ink edge, broken; cart ruts outside the town.
 	float k = stroke(abs(re), 0.022 + 0.03 * wobn, fw) * aas(vn(p * 0.5 + 5.0) - 0.4) * mid;
 	float rut = stroke(abs(rd + wob * 0.35 - 0.8), 0.028, fw) * aas(vn(p * 0.41 + 20.0) - 0.6) * (1.0 - town) * near;
@@ -104,7 +104,7 @@ void fragment() {
 	vec2 hc = h2(ci);
 	vec2 ca = abs(fm) - (cs * 0.5 - 0.11);
 	float db = length(max(ca, 0.0)) + min(max(ca.x, ca.y), 0.0) - 0.085;
-	float sel = step(hc.x, smoothstep(0.42, 0.8, vn(p * 0.21 + 31.0)) * 0.62);
+	float sel = step(hc.x, 0.2 + smoothstep(0.32, 0.78, vn(p * 0.21 + 31.0)) * 0.55);
 	float ang = hc.y * 6.283;
 	float paved = road * town * sel * (1.0 - smoothstep(14.0, 30.0, dist));
 	float cob = stroke(abs(db), 0.013, fw) * step(-0.35, dot(normalize(fm + 0.0001), vec2(cos(ang), sin(ang)))) * paved;
@@ -142,7 +142,7 @@ void fragment() {
 	float close = smoothstep(2.5, 11.0, dist);
 	float mark = stroke(dm, wm * mix(0.55, 1.0, close), fw) * have * near * mix(0.7, 1.0, close);
 	k = max(max(k, mark), max(cob, rut * 0.45));
-	ALBEDO = mix(COLOR.rgb * tone, ink, clamp(k, 0.0, 1.0) * 0.86);
+	ALBEDO = mix(COLOR.rgb * tone, ink, clamp(k, 0.0, 1.0) * mix(0.52, 0.86, close));
 	ROUGHNESS = 0.0;
 }
 """

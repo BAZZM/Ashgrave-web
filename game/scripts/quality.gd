@@ -15,7 +15,7 @@ const LEVELS := {
 	},
 	"safe": {
 		"label": "Safe", "textures": false, "models": false, "shadows": false,
-		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_256, "atlas": 0, "dpr_cap": 1.5, "load_r": 2, "clutter_m": 70.0,
+		"scale_k": 1.0, "radiance": Sky.RADIANCE_SIZE_128, "atlas": 0, "dpr_cap": 1.5, "load_r": 2, "clutter_m": 56.0,
 	},
 }
 const DEFAULT := "full"
