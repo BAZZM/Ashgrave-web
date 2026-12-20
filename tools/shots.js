@@ -108,11 +108,25 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
+// A terrain or pose signal can precede streamed outfits by many frames. Do
+// not silently photograph the temporary KayKit fallback in a modular build.
+function dressed(page, duel = false) {
+  let hero = false, other = false, clips = false;
+  page.on('console', (m) => {
+    const s = m.text();
+    if (/^MJ modular mod_body: wear table/.test(s)) hero = true;
+    if (/^MJ modular mod_body: outfit /.test(s)) other = true;
+    if (/^MJ clips: \d+ from anims_slim/.test(s)) clips = true;
+  });
+  return () => hero && clips && (!duel || other);
+}
+
 async function captureRegion(browser, base, r) {
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: scale });
   const page = await ctx.newPage();
   const counts = [];
+  const modelsReady = dressed(page);
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
     const text = m.text();
@@ -129,7 +143,7 @@ async function captureRegion(browser, base, r) {
   while ((Date.now() - t0) / 1000 < timeout) {
     await page.waitForTimeout(3000);
     const n = counts.length;
-    if (n >= 3 && counts[n - 1] > 0 && counts[n - 1] === counts[n - 2] && counts[n - 2] === counts[n - 3]) { ok = true; break; }
+    if (modelsReady() && n >= 3 && counts[n - 1] > 0 && counts[n - 1] === counts[n - 2] && counts[n - 2] === counts[n - 3]) { ok = true; break; }
   }
   const file = `${r.id}-landscape.png`;
   if (ok) {
@@ -145,12 +159,12 @@ async function capture(browser, base, shot, [orient, w, h]) {
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
   const page = await ctx.newPage();
-  let ready = null;
-  const readyP = new Promise((r) => { ready = r; });
+  const modelsReady = dressed(page, shot.slug.startsWith('duel-'));
+  let posed = false;
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
     const text = m.text();
-    if (text.startsWith(`GOLDEN ready`)) ready(true);
+    if (text.startsWith(`GOLDEN ready`)) posed = true;
     if (text.startsWith('GOLDEN unknown')) errors.push(text);
     // The dead relay is expected to refuse connections.
     if (text.startsWith('WebSocket connection to')) return;
@@ -162,7 +176,8 @@ async function capture(browser, base, shot, [orient, w, h]) {
   // The page covers a portrait screen with "Turn your phone sideways to play". Hide that so the
   // portrait shot shows the game's own portrait framing (not what a player sees on a phone).
   await page.addStyleTag({ content: '#rotate{display:none !important}' });
-  const ok = await Promise.race([readyP, new Promise((r) => setTimeout(() => r(false), timeout * 1000))]);
+  while ((!posed || !modelsReady()) && Date.now() - t0 < timeout * 1000) await page.waitForTimeout(250);
+  const ok = posed && modelsReady();
   const file = `${shot.id}-${orient}.png`;
   if (ok) {
     await page.waitForTimeout(1500);
