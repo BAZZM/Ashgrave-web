@@ -588,6 +588,9 @@ func _draw() -> void:
 		if st.has("ink"):
 			var tail: Vector2 = st.a
 			var tip: Vector2 = st.b
+			# An automated or cancelled cut may have no direction.
+			if tail.distance_squared_to(tip) < 1.0:
+				continue
 			var c := tail.lerp(tip, 0.55)
 			var n := (tip - tail).normalized().orthogonal() * w
 			draw_colored_polygon(PackedVector2Array([tail, c + n, tip, c - n * 0.55]), Color(SOOT, a))
@@ -808,7 +811,8 @@ func _draw_buttons() -> void:
 				_diamond(at, 8.0, Color(BONE, 0.4))
 				var refill: float = clampf(duel.dodge_charges - i, 0.0, 1.0)
 				_diamond(at, 7.0, SOOT)
-				if refill > 0.0:
+				# Subpixel diamonds can round to coincident vertices just after a dodge.
+				if refill >= 0.125:
 					_diamond(at, 8.0 * refill, BLOOD)
 			else:
 				_diamond(at, 7.0, Color(0.6, 0.9, 1.0) if filled else Color(1, 1, 1, 0.2))
