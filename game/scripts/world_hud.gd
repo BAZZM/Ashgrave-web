@@ -408,10 +408,13 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	if Look.cinder():
 		_text_look(text, pos, font_size, color, centered, max_w)
 		return
-	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-
 	var zoom := 1.0
-	if max_w > 0.0 and w > max_w:
+	if Look.cel() and Look.lean():
+		var px := LookUi.atlas_size(font_size)
+		zoom = float(font_size) / px
+		font_size = px
+	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
 	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))

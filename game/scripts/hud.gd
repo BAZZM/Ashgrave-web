@@ -383,6 +383,10 @@ func _process(delta: float) -> void:
 
 
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, zoom := 1.0) -> void:
+	if Look.lean() and Look.cel():
+		var px := LookUi.atlas_size(font_size)
+		zoom *= float(font_size) / px
+		font_size = px
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var p := pos - Vector2(w * 0.5, 0) if centered else pos
 	if zoom != 1.0:

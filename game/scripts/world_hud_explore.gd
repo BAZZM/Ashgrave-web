@@ -162,8 +162,9 @@ func draw(s: Vector2) -> void:
 	if Look.cel() and war == null:
 		# A dark, cut paper edge keeps the counters legible against ash and snow.
 		h.draw_colored_polygon(PackedVector2Array([Vector2(30, 18), Vector2(382, 18), Vector2(351, 122), Vector2(30, 122)]), Color(0.055, 0.041, 0.052, 0.83))
-		h.draw_rect(Rect2(30, 18, 6, 104), Color("#be2130"))
-		h.draw_line(Vector2(42, 60), Vector2(338, 60), Color("#813033"), 1.5)
+		if not Look.lean():
+			h.draw_rect(Rect2(30, 18, 6, 104), Color("#be2130"))
+			h.draw_line(Vector2(42, 60), Vector2(338, 60), Color("#813033"), 1.5)
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
@@ -176,7 +177,10 @@ func draw(s: Vector2) -> void:
 		h._garlic(Vector2(68, 106), 11.0)
 		h._text("%d garlic     %d %s" % [Run.data.gold, Run.data.potions, "flask" if Run.data.potions == 1 else "flasks"], Vector2(86, 110), 19, Color.WHITE, false, 254)
 		var mr := _moves()
-		h._box(mr)
+		if Look.lean() and Look.cel():
+			h.draw_rect(mr, Color(0.055, 0.041, 0.052, 0.89))
+		else:
+			h._box(mr)
 		h._text("MOVES" if Look.touch() else "H   MOVES", mr.get_center() + Vector2(0, 7), 19, GOLD)
 
 	var b := h._buttons()
