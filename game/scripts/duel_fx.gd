@@ -309,7 +309,7 @@ func parried(perfect: bool, mid: Vector3) -> void:
 			_hitstop(Tick.q(float(Tune.READ.panel_freeze)))
 	else:
 		d.cam.fov = float(Tune.B1.parry_fov)
-		d.sfx.play("clang")
+		d.sfx.play("clang", 0.0, 0.08, 1.16 if cel else 1.0)
 		_burst(mid, 28)
 		_slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
 
@@ -331,7 +331,7 @@ func window_open() -> void:
 
 ## The foe's posture bar fills.
 func posture_broken() -> void:
-	d.sfx.layer("L4")
+	d.sfx.layer("L4", 0.84 if cel else 1.0)
 	d.hud.posture_pulse()
 	if cel:
 		Fx.shockwave(d, cel_feet(d.enemy), 2.2)

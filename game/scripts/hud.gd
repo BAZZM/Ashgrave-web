@@ -10,6 +10,10 @@ const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time;
 const SWIPE_MIN := 60.0
 const BTN := 160.0
 const GOLD := Color(1.0, 0.84, 0.55)
+const BLOOD := Color(0.91, 0.16, 0.23)
+const BONE := Color(0.97, 0.9, 0.78)
+const SOOT := Color(0.06, 0.035, 0.045, 0.95)
+const STEEL := Color(0.68, 0.87, 0.98)
 
 var duel: Duel
 
@@ -299,6 +303,13 @@ func float_text(text: String, world_pos: Vector3, color: Color, big := false) ->
 
 func slash_streak(v: Vector2, heavy := false) -> void:
 	var c := size * Vector2(0.5, 0.42) + Vector2(randf_range(-40, 40), randf_range(-40, 40))
+	if Look.cel():
+		var at := duel.cam.unproject_position(duel.enemy.get_clash_point())
+		var execution := duel.open_reason == "posture" or duel.e_state == Duel.EState.FINISHER
+		var reach := v.normalized() * minf(size.x, size.y * 1.7) * (0.65 if execution else (0.36 if heavy else 0.19))
+		_streaks.append({"a": at - reach, "b": at + reach, "age": 0.0, "color": BLOOD if execution else BONE,
+			"w": 44.0 if execution else (27.0 if heavy else 16.0), "ink": true})
+		return
 	var d := v.normalized() * size.y * (0.6 if heavy else 0.42)
 	_streaks.append({"a": c - d, "b": c + d, "age": 0.0,
 		"color": Color(1.0, 0.8, 0.4) if heavy else Color.WHITE, "w": 18.0 if heavy else 10.0})
@@ -573,7 +584,17 @@ func _draw() -> void:
 		var a: float = 1.0 - st.age / 0.18
 		var col: Color = st.color
 		col.a = a
-		draw_line(st.a, st.b, col, float(st.w) * a + 2.0, true)
+		var w := float(st.w) * a + 2.0
+		if st.has("ink"):
+			var tail: Vector2 = st.a
+			var tip: Vector2 = st.b
+			var c := tail.lerp(tip, 0.55)
+			var n := (tip - tail).normalized().orthogonal() * w
+			draw_colored_polygon(PackedVector2Array([tail, c + n, tip, c - n * 0.55]), Color(SOOT, a))
+			draw_colored_polygon(PackedVector2Array([tail, c + n * 0.55, tip, c - n * 0.25]), col)
+			draw_line(tail.lerp(tip, 0.37), tip, Color(BONE, a), 3.0, true)
+		else:
+			draw_line(st.a, st.b, col, w, true)
 	if _trail.size() >= 2:
 		for i in range(1, _trail.size()):
 			var a2: float = 1.0 - _trail[i].t / 0.25
@@ -595,7 +616,13 @@ func _draw_banners(s: Vector2) -> void:
 		var k2: float = b.age / b.life
 		var bc: Color = b.color
 		bc.a = clampf((1.0 - k2) * 3.0, 0.0, 1.0)
-		_text(b.text, Vector2(s.x * 0.5, by), 52, bc, true, 0.96 + 0.35 * (1.0 - minf(b.age * 8.0, 1.0)))
+		if Look.cel() and b.text in ["EXECUTION", "POSTURE BROKEN", "GUARD BROKEN", "PERFECT PARRY"]:
+			var red: bool = b.text != "PERFECT PARRY"
+			var at := Vector2(s.x * 0.5, by)
+			_plate(Rect2(at - Vector2(212, 43), Vector2(424, 58)), Color(BLOOD if red else STEEL, bc.a), bc.a)
+			_text(b.text, at, 52, Color(BONE, bc.a))
+		else:
+			_text(b.text, Vector2(s.x * 0.5, by), 52, bc, true, 0.96 + 0.35 * (1.0 - minf(b.age * 8.0, 1.0)))
 		by += 62.0
 
 
@@ -604,10 +631,20 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		or (not duel.pvp.is_empty() and Time.get_ticks_msec() < duel.pvp_exec_until and duel.result == "")
 	if exec_ready:
 		var xp := 0.65 + 0.35 * sin(_clock * 14.0)
-		_text("SWIPE TO EXECUTE", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1.0, 0.72, 0.3, xp))
+		if Look.cel():
+			var at := Vector2(s.x * 0.5, s.y * 0.56)
+			var action := "DRAG ANY DIRECTION" if _desk() else "SWIPE ANY DIRECTION"
+			_plate(Rect2(at - Vector2(172, 60), Vector2(344, 96)), BLOOD)
+			_text("EXECUTE", at, 60, BONE)
+			_text(action, at + Vector2(0, 25), 22, BONE)
+			if duel.open_reason == "posture":
+				var left := clampf(duel.e_left() / float(Tune.B1.exec_window), 0.0, 1.0)
+				draw_rect(Rect2(at + Vector2(-148, 36), Vector2(296 * left, 4)), BONE)
+		else:
+			_text("SWIPE TO EXECUTE", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1.0, 0.72, 0.3, xp))
 	elif duel.e_state == Duel.EState.FINISHER:
 		var pulse := 0.6 + 0.4 * sin(_clock * 12.0)
-		_text("SWIPE TO FINISH", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1, 0.9, 0.6, pulse))
+		_text("DRAG TO FINISH" if _desk() else "SWIPE TO FINISH", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1, 0.9, 0.6, pulse))
 		if duel.can_spare:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
@@ -631,6 +668,9 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 
 
 func _draw_meters(s: Vector2) -> void:
+	if Look.cel():
+		_draw_cel_meters(s)
+		return
 	draw_set_transform(Vector2(0, 12))
 	var ew := minf(s.x * 0.46, 600.0)
 	var ex := (s.x - ew) * 0.5
@@ -674,6 +714,54 @@ func _draw_meters(s: Vector2) -> void:
 		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 190, s.y * 0.3), 38, Color(1.0, 0.9, 0.5))
 
 
+func _plate(r: Rect2, accent: Color, alpha := 1.0) -> void:
+	var p := r.position
+	var e := r.end
+	draw_colored_polygon(PackedVector2Array([p + Vector2(12, 0), Vector2(e.x, p.y), e - Vector2(12, 0), Vector2(p.x, e.y)]), Color(SOOT, SOOT.a * alpha))
+	draw_line(p + Vector2(12, 0), Vector2(e.x, p.y), accent, 2.0, true)
+	draw_line(p + Vector2(0, r.size.y), e - Vector2(12, 0), accent, 3.0, true)
+
+
+func _ink_meter(r: Rect2, fraction: float, fill: Color, lag := 0.0) -> void:
+	draw_rect(r.grow(2), SOOT)
+	draw_rect(r, Color(0.24, 0.19, 0.19))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(lag, 0.0, 1.0), r.size.y)), Color(0.83, 0.49, 0.38))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(fraction, 0.0, 1.0), r.size.y)), fill)
+
+
+func _draw_cel_meters(s: Vector2) -> void:
+	var foe := duel.def
+	var w := minf(s.x * 0.42, 570.0)
+	var x := (s.x - w) * 0.5
+	_plate(Rect2(x - 16, 23, w + 32, 92), BLOOD)
+	_text(foe.display_name, Vector2(s.x * 0.5, 53), 26, BONE)
+	_ink_meter(Rect2(x, 62, w, 13), duel.e_hp / foe.max_hp, Color(0.99, 0.43, 0.24) if duel.enraged else Color(0.81, 0.43, 0.28), _e_hp_lag)
+	var pressure: float = duel.e_posture / foe.break_max
+	var r := Rect2(x + 104, 87, w - 116, 12)
+	var posture_col := BLOOD.lerp(BONE, 0.35 * _pulse if pressure < 0.999 else 0.55)
+	_text("POSTURE", Vector2(x + 19, 99), 17, BONE, false)
+	_ink_meter(r, pressure, posture_col)
+	for i in range(1, 4):
+		draw_line(r.position + Vector2(r.size.x * i * 0.25 + 3, 0), r.position + Vector2(r.size.x * i * 0.25 - 3, r.size.y), SOOT, 3.0, true)
+	_diamond(Vector2(r.end.x, r.get_center().y), 8.0 + _pulse * 3.0, posture_col)
+	if foe.weak != "":
+		_text("WEAK TO " + String(foe.weak).to_upper(), Vector2(x, 135), 14, Items.ELEMENT_COLORS.get(foe.weak, BONE), false)
+	if foe.resist != "":
+		_text("RESISTS " + String(foe.resist).to_upper(), Vector2(x + w - 68, 135), 14, Items.ELEMENT_COLORS.get(foe.resist, BONE))
+	_plate(Rect2(27, 23, 274, 92), STEEL)
+	_text("LV %d" % Run.combat_level(), Vector2(47, 52), 20, BONE, false)
+	_ink_meter(Rect2(45, 62, 237, 13), duel.p_hp / duel.player_max_hp, BONE, _p_hp_lag)
+	var strain := 1.0 - duel.shield / maxf(duel.shield_max, 1.0)
+	_text("GUARD", Vector2(45, 99), 17, STEEL, false)
+	_ink_meter(Rect2(122, 87, 160, 12), strain, STEEL.lerp(BLOOD, clampf((strain - 0.6) * 2.5, 0, 1)))
+	for i in (Run.FLOORS if Run.data.in_tower else 0):
+		var floor_now := int(Run.data.floor) - 1
+		_diamond(Vector2(51 + i * 24.0, 132), 9.0 if i == floor_now else 6.0,
+			BLOOD if i == floor_now else Color(BONE, 0.7 if i < floor_now else 0.25))
+	if duel.hit_combo >= 2:
+		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 150, s.y * 0.30), 38, BONE)
+
+
 ## Mouse and keyboard (a look, no touch screen): the thumb discs are drawn at half size in a cluster at the foot of the
 ## screen, each with its key, clear of the fighters. Their click areas move with them (`_hit_rects`).
 const DESK_K := 0.5
@@ -714,8 +802,16 @@ func _draw_buttons() -> void:
 	for side in [cl, cr]:
 		for i in duel.dodge_max:
 			var filled: bool = duel.dodge_charges >= i + 1
-			_diamond(side + Vector2((i - (duel.dodge_max - 1) * 0.5) * 22.0, -BTN * 0.5 - 16.0), 7.0,
-				Color(0.6, 0.9, 1.0) if filled else Color(1, 1, 1, 0.2))
+			var at: Vector2 = side + Vector2((i - (duel.dodge_max - 1) * 0.5) * 25.0, -BTN * 0.5 - 16.0)
+			if Look.cel():
+				_diamond(at, 11.0, SOOT)
+				_diamond(at, 8.0, Color(BONE, 0.4))
+				var refill: float = clampf(duel.dodge_charges - i, 0.0, 1.0)
+				_diamond(at, 7.0, SOOT)
+				if refill > 0.0:
+					_diamond(at, 8.0 * refill, BLOOD)
+			else:
+				_diamond(at, 7.0, Color(0.6, 0.9, 1.0) if filled else Color(1, 1, 1, 0.2))
 
 	var has_shield: bool = duel.shield > 0.0
 	var cb: Vector2 = r.block.get_center() if gest else _disc(r.block, duel.blocking, Color(0.5, 0.7, 1.0) if has_shield else Color(0.6, 0.35, 0.3))
@@ -798,18 +894,51 @@ func _draw_telegraph(s: Vector2) -> void:
 	if not Run.data.assist and not duel.tutorial:
 		return
 	if duel.e_state == Duel.EState.WINDUP or duel.riposte != "" or duel.lock >= 0.0:
-		_read().tell(self, duel, s, _clock, _win_flash)
+		if Look.cel() and duel.e_state == Duel.EState.WINDUP and duel.tutorial_hint == "block":
+			var at: Vector2 = _read().anchor(duel, s)
+			var col := STEEL if duel.blocking else Color(STEEL, 0.65)
+			var shield := PackedVector2Array([at + Vector2(-33, -35), at + Vector2(33, -35), at + Vector2(33, 6), at + Vector2(0, 38), at + Vector2(-33, 6), at + Vector2(-33, -35)])
+			draw_polyline(shield, SOOT, 12.0, true)
+			draw_polyline(shield, col, 5.0, true)
+		else:
+			_read().tell(self, duel, s, _clock, _win_flash)
 		_read().riposte(self, duel, s, _clock)
 		_read().lock_bar(self, duel, s, _clock)
+		if Look.cel() and duel.pvp.is_empty() and duel.e_state == Duel.EState.WINDUP:
+			_draw_attack_read(s)
 	# Once per save, seven seconds of a fight (not in `flags`, which are quest state): after the scripted tutorial, not
 	# over its boxes. The keys are those of _input; a mouse drag is a swipe (emulate_touch_from_mouse).
 	if duel.tutorial or Run.data.get("gesture_hint", false):
 		return
 	var since: float = duel.stats.time - duel.gesture_from
-	if not _buttons() and duel.started and since < 7.0:
-		_text("DRAG TO STRIKE AND PARRY.  A OR D TO DODGE.  HOLD SPACE TO BLOCK." if _desk() else "SWIPE TO STRIKE AND PARRY.  TAP A SIDE TO DODGE.  HOLD TO BLOCK.", Vector2(s.x * 0.5, s.y * 0.86), 22, Color(1, 1, 1, 0.85))
+	if duel.started and since < 7.0 and not _buttons():
+		_text("DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * 0.84), 22, Color(1, 1, 1, 0.85))
 	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
+
+
+func _draw_attack_read(s: Vector2) -> void:
+	var a := duel.cur_attack
+	var need := duel.parry_need()
+	var now: bool = duel.e_timer <= duel.window()
+	var act: String = ["PARRY LEFT", "PARRY RIGHT", "PARRY UP", "DODGE"][a.dir] if duel.shot() == "" else "DEFLECT UP"
+	var accent := BONE if now else Color(BONE, 0.62)
+	if a.heavy and need != "":
+		act += "  ·  NO BLOCK"
+	if need == "":
+		act = "DODGE NOW" if duel.e_timer <= Tick.q(Duel.DODGE_IFRAME) else ("SLAM INCOMING" if a.slam else "THRUST INCOMING")
+		accent = BLOOD
+	elif duel.tutorial_hint == "block":
+		act = "GUARD UP" if duel.blocking else "BLOCK THIS CUT"
+		accent = STEEL
+	elif duel._feint_hold > 0.0:
+		act = "FEINT  ·  WAIT"
+		accent = BLOOD
+	var r := Rect2(s.x * 0.5 - 165, 148, 330, 43)
+	_plate(r, accent)
+	_text(act, r.get_center() + Vector2(0, 8), 22, BONE)
+	var progress := clampf(1.0 - duel.e_left() / maxf(duel.windup_total, 0.01), 0.0, 1.0)
+	draw_rect(Rect2(r.position + Vector2(12, 43), Vector2((r.size.x - 24.0) * progress, 3)), accent)
 
 
 func _draw_tutorial(s: Vector2) -> void:
@@ -820,24 +949,36 @@ func _draw_tutorial(s: Vector2) -> void:
 		msg = duel.teach_text
 	elif hint == "":
 		return
-	var c := Vector2(s.x * 0.5, s.y * 0.7)
+	var c := Vector2(s.x * 0.5, s.y * 0.76 if Look.cel() else s.y * 0.7)
+	var motion := "DRAG" if _desk() else "SWIPE"
 	match hint:
 		"parry":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
 			var word: String = ["LEFT", "RIGHT", "UP"][duel.cur_attack.dir]
 			var now: bool = duel.e_timer <= duel.window()
-			msg = "NOW! SWIPE %s" % word if now else "WAIT FOR THE ARROW TO TURN WHITE, THEN SWIPE %s" % word
+			msg = "%s %s NOW" % [motion, word] if now else "%s %s WHEN THE ARROW LIGHTS UP" % [motion, word]
+		"block":
+			if duel.e_state != Duel.EState.WINDUP:
+				return
+			msg = "KEEP HOLDING UNTIL THE HIT" if duel.blocking else ("HOLD SPACE TO BLOCK" if _desk() else ("HOLD THE SHIELD BUTTON" if _buttons() else "PRESS AND HOLD STILL TO BLOCK"))
 		"dodge":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
-			msg = "RED BLADE CANNOT BE PARRIED: DODGE WITH A OR D" if _desk() else "RED BLADE CANNOT BE PARRIED: TAP A SIDE TO DODGE"
+			msg = "WAIT FOR THE THRUST" if duel.e_timer > Tick.q(Duel.DODGE_IFRAME) else ("PRESS A OR D NOW" if _desk() else ("TAP EITHER DODGE BUTTON NOW" if _buttons() else "TAP EITHER SIDE NOW"))
 		"strike":
-			msg = "SWIPE BACK AND FORTH TO STRIKE"
+			msg = "%s TO CUT WHILE THE FOE IS OPEN" % motion
 		"execute":
-			msg = "THE GOLD BAR IS FULL: ONE SWIPE EXECUTES"
+			if duel.e_state != Duel.EState.OPEN or duel.open_reason != "posture":
+				return
+			msg = "FULL POSTURE OPENS AN EXECUTION" if Look.cel() else "THE GOLD BAR IS FULL: ONE SWIPE EXECUTES"
 	var w := _font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 60.0
-	if Look.cinder():
+	if Look.cel():
+		var tw := _face(msg, 22).get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 64.0
+		_plate(Rect2(c.x - tw * 0.5, c.y - 30, tw, 46), STEEL if hint == "block" else BLOOD)
+		_text(msg, c, 22, BONE)
+		return
+	elif Look.cinder():
 		LookUi.box(self, Rect2(c.x - w * 0.5, c.y - 38, w, 56), true)
 	else:
 		draw_rect(Rect2(c.x - w * 0.5, c.y - 38, w, 56), Color(0, 0, 0, 0.6))

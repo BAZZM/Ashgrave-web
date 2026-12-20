@@ -165,7 +165,10 @@ func _pick_combo() -> void:
 	if not d._tutorial_queue.is_empty():
 		var dd: int = d._tutorial_queue.pop_front()
 		d.combo = [AttackDef.make(dd, 1.5, 10.0)]
-		d.tutorial_hint = "dodge" if dd == AttackDef.Dir.THRUST else "parry"
+		match dd:
+			AttackDef.Dir.RIGHT: d.tutorial_hint = "block"
+			AttackDef.Dir.THRUST: d.tutorial_hint = "dodge"
+			_: d.tutorial_hint = "parry"
 		return
 	if d.tutorial:
 		d.tutorial = false
@@ -196,7 +199,7 @@ func _begin_attack() -> void:
 	if d.shot() != "":
 		d.teach("deflect", "A SHOT. PARRY LATE TO SEND IT BACK.")
 	elif d.cur_attack.heavy:
-		d.teach("heavy", "PURPLE IS A HEAVY BLOW. NO BLOCK: PARRY OR DODGE.")
+		d.teach("heavy", "HEAVY CUTS CRUSH GUARD. PARRY OR DODGE.")
 	d.e_timer = d.cur_attack.windup / (d.e_speed * (0.8 if d.chill > 0.0 else 1.0))
 	d.windup_total = d.e_timer
 	_feinted = false
@@ -290,6 +293,8 @@ func _resolve_strike() -> void:
 				var rd := d.slash_damage * Rules.riposte_mult("duelist")
 				d.hud.float_text("RIPOSTE %d" % int(rd), d.enemy.get_clash_point(), Color(0.4, 0.9, 0.8), true)
 				d._side_hit(rd)
+		elif d.fx.cel and not a.slam:
+			d.hud.banner("DODGED", d.hud.STEEL, 0.6)
 		if a.slam:
 			d.hud.banner("SLAM DODGED", Color(1.0, 0.85, 0.6), 0.6)
 			if d._bot != "":
@@ -320,9 +325,14 @@ func _resolve_strike() -> void:
 				d.posture.p_check_break(true)
 				d._hurt(a.damage * 0.6, a.dir)
 				d.posture.p_check_break()
+			elif d.fx.cel or d.tutorial:
+				d.hud.banner("BLOCKED", d.hud.STEEL, 0.6)
 		return
 	var need := d.parry_need()
-	if need != "" and Time.get_ticks_msec() - int(d.grade.get("ms", -9999)) > int(d.windup_total * 1000.0 / maxf(Engine.time_scale, 0.05)):
+	if d.fx.cel and d.p_state == Duel.PState.DODGE and not d.warded:
+		var miss := "DODGE LATER" if d.dodge_elapsed > Tick.q(Duel.DODGE_IFRAME) else ("DODGE RIGHT" if a.dir == AttackDef.Dir.LEFT else "DODGE LEFT")
+		d.hud.banner(miss, d.hud.STEEL, 0.6)
+	elif need != "" and Time.get_ticks_msec() - int(d.grade.get("ms", -9999)) > int(d.windup_total * 1000.0 / maxf(Engine.time_scale, 0.05)):
 		# Hit with no swipe at this blow: the ghost of the parry it wanted.
 		d._grade("none", Vector2.ZERO, need)
 	d._hurt(a.damage, a.dir)
