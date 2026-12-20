@@ -23,14 +23,14 @@
 
  "tables": {
   "thrall": {"kind": "mob", "pools": ["grave"], "entries": [{"id": "barrow_cleaver", "rarity": "uncommon", "chance": 0.06}, {"id": "bone", "rarity": "common", "chance": 0.6}]},
-  "bandit": {"kind": "mob", "pools": ["outlaw"], "entries": [{"id": "rook_talons", "rarity": "uncommon", "chance": 0.06}]},
-  "poacher": {"kind": "mob", "pools": ["outlaw", "beast"], "entries": [{"id": "rook_talons", "rarity": "uncommon", "chance": 0.06}]},
+  "bandit": {"kind": "mob", "pools": ["outlaw"], "entries": [{"id": "rook_talons", "rarity": "uncommon", "chance": 0.06}, {"id": "hide", "rarity": "common", "chance": 0.35}]},
+  "poacher": {"kind": "mob", "pools": ["outlaw", "beast"], "entries": [{"id": "rook_talons", "rarity": "uncommon", "chance": 0.06}, {"id": "hide", "rarity": "common", "chance": 0.65}]},
   "wight": {"kind": "mob", "pools": ["grave", "mire"], "entries": [{"id": "gravecutter", "rarity": "uncommon", "chance": 0.06}]},
   "hexer": {"kind": "mob", "pools": ["mire"], "entries": [{"id": "gravecutter", "rarity": "uncommon", "chance": 0.06}]},
-  "brute": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "iron_ore", "rarity": "common", "chance": 0.7}, {"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}]},
-  "keeper": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}]},
+  "brute": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "iron_ore", "rarity": "common", "chance": 0.7}, {"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}, {"id": "iron_rivets", "rarity": "common", "chance": 0.35}]},
+  "keeper": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "cinder", "rarity": "common", "chance": 0.6}]},
   "seer": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "choir_needles", "rarity": "rare", "chance": 0.06}]},
-  "pyre": {"kind": "mob", "pools": ["ash"], "entries": [{"id": "ashen_headsman", "rarity": "rare", "chance": 0.06}]},
+  "pyre": {"kind": "mob", "pools": ["ash"], "entries": [{"id": "ashen_headsman", "rarity": "rare", "chance": 0.06}, {"id": "ember_studs", "rarity": "uncommon", "chance": 0.35}]},
 
   "ash_wolf": {"kind": "mob", "pools": ["beast"]},
   "barrow_knight": {"kind": "mob", "pools": ["grave", "sworn"]},

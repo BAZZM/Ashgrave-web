@@ -69,6 +69,24 @@ func press_perks(pos: Vector2) -> void:
 	h._close()
 
 
+static func _unlock(id: String, level: int) -> String:
+	if id in ["blade", "guard"]:
+		var tier := Items.next_tier(id, level)
+		if tier > 0:
+			return "Lv %d • Tier %s %s" % [Items.LADDER.levels[tier - 1], Items.LADDER.names[tier - 1], "weapons" if id == "blade" else "armour"]
+		return "Master weapons for perks" if id == "blade" else "Build a three-piece set"
+	var recipe := Craft.next_recipe(id, level)
+	if not recipe.is_empty():
+		return "Lv %d • %s" % [recipe.level, Craft.label(recipe)]
+	var next_node := {}
+	for node: Dictionary in Land.NODES.values():
+		if node.skill == id and int(node.level) > level and (next_node.is_empty() or int(node.level) < int(next_node.level)):
+			next_node = node
+	if not next_node.is_empty():
+		return "Lv %d • %s" % [next_node.level, next_node.label]
+	return ""
+
+
 func draw_skills(s: Vector2) -> void:
 	var p := h._shade(s)
 	h._text("SKILLS", p.position + Vector2(28, 60), 38, GOLD, false)
@@ -84,14 +102,18 @@ func draw_skills(s: Vector2) -> void:
 		h._box(r, lvl > 1)
 		h._text(Craft.SKILLS[id].name, Vector2(r.get_center().x, r.position.y + 34), 22, GOLD, true, r.size.x - 16)
 		h._text(Craft.SKILLS[id].group, Vector2(r.get_center().x, r.position.y + 56), 13, Color(1, 1, 1, 0.5))
-		h._text(str(lvl), Vector2(r.get_center().x, r.position.y + 112), 52, Color.WHITE)
+		h._text(str(lvl), Vector2(r.get_center().x, r.position.y + 105), 44, Color.WHITE)
+		var unlock := _unlock(id, lvl)
+		if unlock != "":
+			h._text(unlock, Vector2(r.get_center().x, r.position.y + 123), 14, GOLD, true, r.size.x - 16)
 		var lo := Craft.xp_for(lvl)
 		var hi := Craft.xp_for(lvl + 1)
-		var frac := clampf(float(Run.skill_xp(id) - lo) / float(hi - lo), 0.0, 1.0)
+		var capped := lvl >= Craft.MAX_LEVEL
+		var frac := 1.0 if capped else clampf(float(Run.skill_xp(id) - lo) / float(hi - lo), 0.0, 1.0)
 		var bar := Rect2(r.position.x + 14, r.end.y - 30, r.size.x - 28, 8)
 		h.draw_rect(bar, Color(0, 0, 0, 0.6))
 		h.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color(0.5, 0.9, 0.5))
-		h._text("%d XP to next" % (hi - Run.skill_xp(id)), Vector2(r.get_center().x, r.end.y - 6), 12, Color(1, 1, 1, 0.6))
+		h._text("Mastered" if capped else "%d XP to next" % (hi - Run.skill_xp(id)), Vector2(r.get_center().x, r.end.y - 6), 12, Color(1, 1, 1, 0.6))
 
 
 func draw_perks(s: Vector2) -> void:

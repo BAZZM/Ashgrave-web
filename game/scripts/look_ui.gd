@@ -53,14 +53,14 @@ static func body(title_font: Font) -> Font:
 	return title_font if (Look.lean() or "--look-onefont" in OS.get_cmdline_user_args()) else ThemeDB.fallback_font
 
 
-static func box(hud: Control, r: Rect2, lit: bool) -> void:
+static func box(hud: Control, r: Rect2, lit: bool, header := 78.0) -> void:
 	var big := r.size.x > 500.0 and r.size.y > 300.0
 	hud.draw_rect(r, _c(Look.ui("lit", SOOT_LIT), 0.95) if lit else Color(SOOT.r, SOOT.g, SOOT.b, 0.93 if big else 0.86))
 	hud.draw_line(r.position, Vector2(r.end.x, r.position.y), Color(IRON.r, IRON.g, IRON.b, 0.9), 1.0)
 	var foot := r.end.y - 1.0
 	if big:
 		# A screen's panel: one ember hairline under the title band, burning at its left end.
-		var y := r.position.y + 78.0
+		var y := r.position.y + header
 		hud.draw_line(Vector2(r.position.x + 20.0, y), Vector2(r.end.x - 20.0, y), _c(rule(), 0.9), 1.5)
 		coal(hud, Vector2(r.position.x + 20.0, y), 4.0)
 		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), Color(IRON.r, IRON.g, IRON.b, 0.9), 1.0)

@@ -28,11 +28,18 @@ func _init(hud: WorldHud) -> void:
 	h = hud
 
 
+func _moves() -> Rect2:
+	return Rect2(h.size.x - 176, 104, 126, 48)
+
+
 ## A tap while exploring (no screen open).
 func press(index: int, pos: Vector2) -> void:
 	var world := h.world
 	var size := h.size
 	if world.get("war") != null and world.war.press(h, pos):
+		return
+	if world.get("war") == null and h._tap(_moves(), 6.0).has_point(pos):
+		h.open("moves")
 		return
 	var bld: Variant = h._builder()
 	if h._can_build():
@@ -122,6 +129,7 @@ func draw(s: Vector2) -> void:
 	var world := h.world
 	var war: Variant = world.get("war")
 	var reach := 22.0 if world.is_land else 11.0
+	var labels: Array[Rect2] = []
 	for e in world.ents:
 		var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
 		var d: float = (e.pos as Vector3).distance_to(world.hero_pos)
@@ -136,11 +144,27 @@ func draw(s: Vector2) -> void:
 				var gap: int = int(Land.FOES[e.wild].level) - Run.combat_level()
 				col = Color(1.0, 0.35, 0.3) if gap > 4 else (Color(1.0, 0.85, 0.4) if gap > -3 else Color(0.5, 1.0, 0.55))
 		col.a = clampf((reach - d) / 4.0, 0.0, 1.0)
-		h._text(e.label, world.cam.unproject_position(wp), 20, col)
+		var xy: Vector2 = world.cam.unproject_position(wp)
+		if e.type == "node" and d > 3.0:
+			var zone := Rect2(xy - Vector2(60, 19), Vector2(120, 24))
+			var covered := false
+			for taken in labels:
+				if taken.intersects(zone):
+					covered = true
+					break
+			if covered:
+				continue
+			labels.append(zone)
+		h._text(e.label, xy, 20, col)
 		if e.type in ["npc", "smith"] and _marked(e.id):
 			h._text("!", world.cam.unproject_position(wp) + Vector2(0, -26), 38, Color(1.0, 0.85, 0.3, col.a))
 
-	h._text(world.place_name(), Vector2(56, 52), 30, GOLD, false)
+	if Look.cel() and war == null:
+		# A dark, cut paper edge keeps the counters legible against ash and snow.
+		h.draw_colored_polygon(PackedVector2Array([Vector2(30, 18), Vector2(382, 18), Vector2(351, 122), Vector2(30, 122)]), Color(0.055, 0.041, 0.052, 0.83))
+		h.draw_rect(Rect2(30, 18, 6, 104), Color("#be2130"))
+		h.draw_line(Vector2(42, 60), Vector2(338, 60), Color("#813033"), 1.5)
+	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
 		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()]
@@ -150,7 +174,10 @@ func draw(s: Vector2) -> void:
 	else:
 		h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
 		h._garlic(Vector2(68, 106), 11.0)
-		h._text("%d garlic     %d flasks" % [Run.data.gold, Run.data.potions], Vector2(86, 113), 20, Color(1, 1, 1, 0.9), false)
+		h._text("%d garlic     %d %s" % [Run.data.gold, Run.data.potions, "flask" if Run.data.potions == 1 else "flasks"], Vector2(86, 110), 19, Color.WHITE, false, 254)
+		var mr := _moves()
+		h._box(mr)
+		h._text("MOVES" if Look.touch() else "H   MOVES", mr.get_center() + Vector2(0, 7), 19, GOLD)
 
 	var b := h._buttons()
 	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
@@ -329,7 +356,9 @@ func _draw_dash(r: Rect2) -> void:
 			var fl := clampf(px - i, 0.0, 1.0)
 			if fl > 0.0:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
-		h._text("SHIFT  dash     SPACE  jump, again in the air (run up to leap high)", Vector2(52.0 + n * 22.0 + 4.0, h.size.y - 38.0), 15, Color(1, 1, 1, 0.6), false)
+		var x := 52.0 + n * 22.0 + 4.0
+		h.draw_rect(Rect2(x - 8, h.size.y - 63, 400, 36), Color(0.055, 0.04, 0.05, 0.78))
+		h._text("WASD  move    E  interact    SHIFT  dash    SPACE  jump", Vector2(x, h.size.y - 39.0), 16, Color.WHITE, false, 384)
 		return
 	if h._builder() == null or not h._builder().active:
 		_draw_jump(h._buttons().jump)

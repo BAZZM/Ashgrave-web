@@ -6,6 +6,14 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const GOLD := Color(1.0, 0.84, 0.55)
+const SOURCES := {
+	"bone": "Field Thralls", "raw_meat": "Gibbet Wood poachers", "hide": "Gibbet Wood poachers and bandits",
+	"grave_dust": "Field Thralls and Bog Wights", "rook_feather": "Barrow Knights and tower elites",
+	"cinder": "Ruin Keepers", "bogroot": "Bog Wights and Mire Hexers",
+	"iron_ore": "Stone Brutes", "ember_ore": "Stone Brutes and floor III lesser foes",
+	"copper_nails": "Anvil (Smithing 1)", "iron_rivets": "Anvil (Smithing 6) or Stone Brutes",
+	"ember_studs": "Anvil (Smithing 14) or Pyre Guards"
+}
 
 var h: WorldHud
 
@@ -35,6 +43,32 @@ func _page_rect() -> Rect2:
 	return Rect2(p.end.x - 250, p.position.y + 14, 150, 60)
 
 
+static func _source(id: String) -> String:
+	var source: String = SOURCES.get(id, "")
+	for node: Dictionary in Land.NODES.values():
+		if node.mat == id:
+			var gather := "%s (%s %d)" % [node.label, Craft.SKILLS[node.skill].name, node.level]
+			return gather if source == "" else "%s or %s" % [gather, source]
+	return source
+
+
+static func _result(row: Dictionary) -> String:
+	var out: Dictionary = row.out
+	if out.has("item"):
+		return ("Equip at %s" % Items.gate_label(out.item)) if not Run.can_use(out.item) else Items.describe(out.item)
+	if out.has("tool"):
+		return "Gather faster and succeed more often"
+	if out.has("flask"):
+		return "Restores up to %d fight flask%s" % [out.flask, "" if int(out.flask) == 1 else "s"]
+	if out.has("oil"):
+		return "%s edge for %d fights" % [str(out.oil).capitalize(), out.fights]
+	if Craft.MATS[out.mat].has("meal"):
+		return "Start the next fight with +%d health" % Craft.MATS[out.mat].meal
+	if out.mat == "tonic":
+		return "Start the next fight with a full surge"
+	return "Makes %d  •  +%d XP" % [out.n, int(round(row.xp * Craft.XP_RATE))]
+
+
 func press(pos: Vector2) -> void:
 	if h._tap(h._close_rect()).has_point(pos):
 		h._close()
@@ -51,18 +85,27 @@ func press(pos: Vector2) -> void:
 		if h.screen == "craft":
 			var why := Craft.blocker(row)
 			if why != "":
-				h._say(why + ".")
+				var need := Craft.missing_material(row)
+				if need != "" and why != "Already owned":
+					h._say("%s ×%d  •  %s" % [Craft.MATS[need].name, int(row["in"][need]) - Run.mat(need), _source(need)])
+				else:
+					h._say(why + ".")
 			elif Craft.make(row):
 				Sfx.ui("craft")
-				h._say("Made: %s." % Craft.label(row))
+				var note := "Made %s  •  +%d XP" % [Craft.label(row), int(round(row.xp * Craft.XP_RATE))]
 				if row.out.has("item"):
-					Run.equip(row.out.item)
-					h.world.refresh_hero()
+					if Run.can_use(row.out.item):
+						Run.equip(row.out.item)
+						h.world.refresh_hero()
+					else:
+						note += "  •  In your pack until %s" % Items.gate_label(row.out.item)
+				h._say(note)
 		else:
 			var n := mini(Run.mat(row), 5)
 			var gold := n * int(Craft.MATS[row].price)
 			Run.add_mat(row, -n)
 			Run.data.gold += gold
+			h.page = mini(h.page, maxi(0, int((_rows().size() - 1) / 15)))
 			Sfx.ui("coin")
 			Run.save()
 			h._say("Sold %d for %d garlic." % [n, gold])
@@ -80,7 +123,7 @@ func draw(s: Vector2) -> void:
 	var rows := _rows()
 	if rows.size() > 15:
 		h._box(_page_rect())
-		h._text("MORE", _page_rect().get_center() + Vector2(0, 8), 22, Color.WHITE)
+		h._text("%d / %d  ›" % [page + 1, int(ceil(rows.size() / 15.0))], _page_rect().get_center() + Vector2(0, 8), 22, Color.WHITE)
 	if rows.is_empty():
 		h._text("Your pack is empty. Gather in the land, then sell here.", p.get_center(), 22, Color(1, 1, 1, 0.6))
 	for i in mini(15, rows.size() - page * 15):
@@ -93,7 +136,12 @@ func draw(s: Vector2) -> void:
 			h._text(Craft.label(row), r.position + Vector2(14 + cx, 30), 20, GOLD if why == "" else Color(1, 1, 1, 0.75), false, r.size.x - 110 - cx)
 			h._text("Lv %d" % row.level, Vector2(r.end.x - 44, r.position.y + 30), 17, Color(0.5, 1.0, 0.6) if Run.skill(craft_skill) >= int(row.level) else Color(1.0, 0.45, 0.4))
 			h._text(Craft.inputs_text(row), r.position + Vector2(14 + cx, 56), 14, Color(1, 1, 1, 0.8), false, r.size.x - 28 - cx)
-			h._text("MAKE   +%d XP" % row.xp if why == "" else why, r.position + Vector2(14 + cx, 80), 14, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.6, 0.5), false, r.size.x - 28 - cx)
+			var detail := _result(row)
+			if why == "Already owned" or why == "Flasks are full":
+				detail = why
+			elif why == "Missing materials":
+				detail = Look.tap("Tap for material sources")
+			h._text(detail, r.position + Vector2(14 + cx, 80), 14, Color(0.5, 1.0, 0.6) if why == "" else Color(1.0, 0.75, 0.55), false, r.size.x - 28 - cx)
 		else:
 			h._box(r)
 			var info: Dictionary = Craft.MATS[row]

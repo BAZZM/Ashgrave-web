@@ -15,7 +15,7 @@ static var UPGRADE_MAX: int = Content.whole("items", "upgrade_max")
 static var FLASK_PRICE: int = Content.whole("items", "flask_price")
 static var MAX_FLASKS: int = Content.whole("items", "max_flasks")
 ## Weapon families: the word that describes one, and its blade on the hero.
-## The weapon ladder (owner, 17 Dec): each weapon has a `tier`; tier n opens at combat level LADDER.levels[n - 1].
+## Tier n opens at Blade (weapons) or Guard (armour) level LADDER.levels[n - 1].
 static var LADDER: Dictionary = Content.dict("items", "ladder")
 ## Combining (owner, 17 Dec): a spare copy of a weapon, joined to the one you have at the smith, is one upgrade level;
 ## the Smithing level each upgrade level needs (index 0: to +1).
@@ -78,13 +78,30 @@ static func wieldable(id: String, level: int) -> bool:
 	return gate_skill(id) == "" or level >= tier_level(id)
 
 
-## The tier a combat level has just opened, or 0.
-static func tier_opened(before: int, after: int) -> int:
+static func tier_limit(skill: String) -> int:
+	return 3 if skill == "guard" else (LADDER.levels as Array).size()
+
+
+static func next_tier(skill: String, level: int) -> int:
 	var levels: Array = LADDER.levels
-	for i in range(levels.size() - 1, 0, -1):
+	for i in range(1, tier_limit(skill)):
+		if level < int(levels[i]):
+			return i + 1
+	return 0
+
+
+## The highest tier opened by this gain, or 0.
+static func tier_opened(before: int, after: int, skill := "blade") -> int:
+	var levels: Array = LADDER.levels
+	for i in range(tier_limit(skill) - 1, 0, -1):
 		if before < int(levels[i]) and after >= int(levels[i]):
 			return i + 1
 	return 0
+
+
+static func gate_label(id: String) -> String:
+	var skill := gate_skill(id)
+	return "%s %d" % [skill.capitalize(), tier_level(id)] if skill != "" else ""
 
 
 static func slot_of(id: String) -> String:

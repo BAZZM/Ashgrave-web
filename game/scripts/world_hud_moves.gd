@@ -1,0 +1,50 @@
+extends RefCounted
+
+## Open on demand so the reference costs no memory on an unopened phone HUD.
+const Look := preload("res://scripts/look.gd")
+const BONE := Color("#EFE5D3")
+const MARK := Color("#E33B35")
+var h: WorldHud
+
+
+func _init(hud: WorldHud) -> void:
+	h = hud
+
+
+func draw(s: Vector2) -> void:
+	var p := h._shade(s)
+	var touch := Look.touch()
+	var left := [
+		["MOVE", "Left stick" if touch else "W A S D", "Hold a straight run to sprint."],
+		["LOOK", "Drag on the right" if touch else "Drag the mouse", "Turn to frame a road or a foe."],
+		["USE", "Tap the action" if touch else "E  /  Enter", "Talk, gather, fight or work a station."],
+		["CROSS", "Dash  /  Jump" if touch else "Shift  /  Space", "Jump again in the air. A run adds height."],
+		["FIND", "Tap the ember line" if touch else "G  /  J  /  M", "Follow the embers, read quests or open the map."],
+		["GEAR", "Bag  /  Skills" if touch else "I  /  K", "Blade opens weapons. Guard opens armour."]
+	]
+	var right := [
+		["CUT", "Swipe" if touch else "Drag", "Chain cuts while the foe recovers."],
+		["PARRY", "Match the arrow", "Wait for white. Swipe up to deflect a shot."],
+		["BLOCK", "Hold still or hold shield" if touch else "Hold Space", "Release before you dodge or swing."],
+		["DODGE", "Tap a side or its button" if touch else "A  /  D", "Go opposite a side arrow. Sidestep thrusts."],
+		["BREAK", "Fill their posture", "Parry to break guard. Swipe when open to execute."],
+		["SURVIVE", "Use the flask" if touch else "Q  flask   F  surge   P  pause", "Dodge the red circle. Let the diamonds refill."]
+	]
+	h._text("MOVES", p.position + Vector2(32, 61), 40, BONE, false)
+	h._text("Tap to return" if touch else "H   /   ESC     RETURN", Vector2(p.end.x - 284, p.position.y + 54), 17, BONE, false)
+	h._close_button(h._close_rect())
+	var w := (p.size.x - 96.0) * 0.5
+	var step := (p.size.y - 136.0) / 6.0
+	for col in 2:
+		var x := p.position.x + 32 + col * (w + 32)
+		var y := p.position.y + 86
+		h.draw_rect(Rect2(x, y, w, 34), Color("#69161F"))
+		h._text("ON THE LAND" if col == 0 else "IN A DUEL", Vector2(x + 12, y + 24), 20, BONE, false)
+		for i in 6:
+			var row: Array = left[i] if col == 0 else right[i]
+			var top := y + 34 + i * step
+			h._diamond(Vector2(x + 8, top + 0.34 * step), 5, MARK)
+			h._text(row[0], Vector2(x + 24, top + 0.42 * step), 20, BONE, false, w * 0.34)
+			h._text(row[1], Vector2(x + w * 0.42, top + 0.42 * step), 19, Color("#FF8551"), false, w * 0.56)
+			h._text(row[2], Vector2(x + 24, top + 0.79 * step), 17, Color(1, 1, 1, 0.85), false, w - 32)
+			h.draw_line(Vector2(x, top + step), Vector2(x + w, top + step), Color(1, 1, 1, 0.14))
