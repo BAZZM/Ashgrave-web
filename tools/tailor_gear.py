@@ -190,6 +190,48 @@ def piece(src, name, dyes, fit=None):
     return name
 
 
+def visors(wear):
+    # Tie the face to the equipped head slot, independent of chest armour.
+    # Both cuts retain the original eye surfaces and player-level glow.
+    for helm, name, steel in (("duelists_hood","face_foil",False),
+                              ("watchers_helm","face_keep",True)):
+        c = Cut("head_heir_veil")
+        c.part.swatch("veil_thread",material("veil_thread",GILT))
+        c.part.swatch("cloth_navy",material("cloth_navy",IRON if steel else "183D40"))
+        c.part.mats.extend([material("rim",GILT),material("inset",INK),
+                            material("enamel",STEEL if steel else MINT)])
+        for s in SIDES:
+            def panel(ink,*points):
+                c.face(ink,*[(s*x,y,z) for x,y,z in points])
+            if steel:
+                # Ridged steel cheek guards and a fluted chin. Keep the
+                # open visor above the nose bridge clear in profile too.
+                c.fold("cloth_navy",(s*45,33,126),(0,72,135),(s*66,57,105),
+                       (s*82,56,79),(s*56,-13,95),(0,-42,121),(0,28,145))
+                panel("enamel",(0,73,139),(64,59,110),(52,51,119),(0,62,143))
+                panel("rim",(0,-42,125),(55,-12,100),(51,-4,109),(0,-31,132))
+                panel("cloth_navy",(0,73,139),(0,27,149),(44,33,130))
+                panel("cloth_navy",(0,27,149),(0,-38,125),(46,32,130))
+                for i in range(3):
+                    x = 8+i*14
+                    z = 151-i*6
+                    panel("inset",(x,46-i*3,z),(x+7,43-i*3,z-2),
+                          (x+9,-3+i*4,z-9),(x+3,-13+i*5,z-7))
+                # Swept angular vanes echo the plate's chevrons.
+                c.plume(s,"cloth_navy","rim",s*89,136,39,80,128,104)
+                c.plume(s,"enamel","rim",s*100,119,25,59,67,94)
+            else:
+                # An open pair of opposing curved blades, like the cloak.
+                panel("rim",(9,8,129),(41,33,117),(69,56,98),(53,32,109),(30,18,124))
+                panel("enamel",(22,1,122),(61,24,104),(46,6,112))
+                c.stone("rim",s*82,54,77,8,13,4)
+        if steel:
+            c.stone("rim",0,62,145,9,18,6)
+        c.finish(name)
+        SOURCES[name] = "head_heir_veil"
+        wear["items"][helm]["face"] = [name]
+
+
 def hero_kits(wear):
     # Use the shared veil even when the Duelist hood replaces the hair.
     hood = Cut("head_heir_hood_open")
@@ -203,6 +245,15 @@ def hero_kits(wear):
         hood.plume(s,"cloth_storm","fold",s*87,126,63,57,113,150)
     hood.stone("edge",0,209,163,19,35)
     hood.stone("shadow",0,209,174,8,16)
+    for s in SIDES:
+        # Two rows of contrasting piping return from the crown to the ears.
+        for i in range(2):
+            h = 11*i
+            hood.face("fold" if i else "edge",(s*13,226+h,149-h),
+                      (s*59,214+h,141-h),(s*93,165+h,119-h),
+                      (s*61,206+h,145-h),(s*18,220+h,153-h))
+        hood.plume(s,"cloth_storm","edge",s*96,103,29,64,69,130)
+        hood.stone("edge",s*100,104,125,8,14,4)
     hood.finish("head_foil")
     wear["items"]["duelists_hood"] = {"head":["head_foil"],"hair":[]}
 
@@ -429,6 +480,7 @@ def build(check=False):
     manifest, wear = ROOT/"mod_manifest.json", ROOT/"mod_wear.json"
     m,w = [json.loads(f.read_bytes()) for f in (manifest,wear)]
     hero_kits(w)
+    visors(w)
     for role in ["pilgrim","foil","keep",*ROLES]:
         g = kit(role)
         if not g.faces:
