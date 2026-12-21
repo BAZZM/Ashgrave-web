@@ -11,7 +11,7 @@
    "head_heir_hood_back"
   ],
   "neck": [
-   "neck_heir_oxblood"
+   "neck_pilgrim"
   ],
   "torso": [
    "torso_heir_harness"
@@ -36,6 +36,9 @@
   ],
   "cloak": [
    "cloak_heir_spire"
+  ],
+  "kit": [
+   "kit_pilgrim"
   ]
  },
  "kinds": [
@@ -110,6 +113,69 @@
     "feet_heir_bonecaps"
    ],
    "shoulder_r": []
+  },
+  "duelists_hood": {
+   "head": [
+    "head_foil"
+   ],
+   "hair": []
+  },
+  "duelists_leathers": {
+   "neck": [
+    "neck_foil"
+   ],
+   "torso": [
+    "torso_foil"
+   ],
+   "cloak": [
+    "cloak_foil"
+   ],
+   "shoulder_l": [],
+   "shoulder_r": [],
+   "arms": [
+    "arms_heir_cracks",
+    "arms_heir_wraps"
+   ],
+   "legs": [
+    "legs_foil"
+   ],
+   "skirt": [
+    "skirt_foil"
+   ],
+   "kit": [
+    "kit_foil"
+   ]
+  },
+  "wardens_plate": {
+   "neck": [
+    "neck_keep"
+   ],
+   "cloak": [
+    "cloak_keep"
+   ],
+   "kit": [
+    "kit_keep"
+   ],
+   "torso": [
+    "torso_keep"
+   ],
+   "arms": [
+    "arms_heir_cracks",
+    "arms_keep"
+   ],
+   "shoulder_l": [
+    "shoulder_l_keep"
+   ],
+   "shoulder_r": [
+    "shoulder_r_keep"
+   ],
+   "legs": [
+    "legs_heir_trousers",
+    "legs_keep"
+   ],
+   "feet": [
+    "feet_keep"
+   ]
   }
  }
 }
