@@ -474,13 +474,16 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 	draw_set_transform(Vector2.ZERO)
 
 
-func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float) -> void:
+func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float, bottom := INF) -> Rect2:
 	var lines := _wrap(text, font_size, width)
 	var lh := font_size * 1.35
 	var top := center.y - (lines.size() - 1) * lh * 0.5
-	draw_rect(Rect2(center.x - width * 0.5 - 24, top - lh, width + 48, lines.size() * lh + lh * 0.7), Color(0, 0, 0, 0.62 * color.a))
+	var box := Rect2(center.x - width * 0.5 - 24, top - lh, width + 48, lines.size() * lh + lh * 0.7)
+	box.position.y -= maxf(0, box.end.y - bottom)
+	draw_rect(box, Color(0, 0, 0, 0.62 * color.a))
 	for i in lines.size():
-		_text(lines[i], Vector2(center.x, top + i * lh), font_size, color)
+		_text(lines[i], Vector2(center.x, box.position.y + (i + 1) * lh), font_size, color)
+	return box
 
 
 func _box(r: Rect2, lit := false) -> void:
