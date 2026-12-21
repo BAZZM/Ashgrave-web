@@ -376,19 +376,19 @@ class Watcher(Head):
             for mat,previous,row in zip([1,2],rows,rows[1:]):
                 for a,b,c,d in zip(previous,previous[1:],row,row[1:]):
                     panel(mat,[a,b,d,c])
-            panel(2,[(0,129,135),(23,157,126),(0,237,63)])
+            panel(2,[(0,129,135),(23,157,126),(0,189,95)])
             panel(3,[(0,135,139),(11,160,132),(0,210,91)])
             panel(4,[(0,146,141),(5,157,137),(0,176,121)])
             # Each high point sweeps back outside the rim with a dark return plane.
-            panel(2,[(76,132,101),(92,141,86),(134,218,-49),(113,148,10)])
-            panel(3,[(76,132,101),(95,153,81),(134,218,-49)])
+            panel(2,[(76,132,101),(92,141,86),(109,149,-49),(113,148,10)])
+            panel(3,[(76,132,101),(95,153,81),(109,149,-49)])
             panel(1,[(76,132,101),(112,128,20),(113,148,10)])
             panel(2,[(85,129,86),(108,128,34),(109,35,26),(85,54,85)])
             panel(3,[(85,121,88),(90,104,79),(85,61,88)])
         for mat,geometry in self.faces.items():
             self.part.surface(mat,*geometry,self.head)
-        self.part.swatch("steel",material("steel","435874"))
-        self.part.swatch("bone_ivory",material("bone_ivory","EDBC66"))
+        self.part.swatch("steel",material("steel","373D42"))
+        self.part.swatch("bone_ivory",material("bone_ivory","88745C"))
         self.part.save('head_plate_watcher')
 
 
@@ -413,7 +413,7 @@ def build(check=False):
         x,y,z=v.T
         x-=np.clip((x-.135)/.14,0,1)*.071
     scarf.deform(tuck)
-    scarf.swatch('cloth_storm',material('cloth_oxblood','AE392F'))
+    scarf.swatch('cloth_storm',material('cloth_oxblood','632D32'))
     scarf.save("neck_heir_oxblood")
 
     manifest = ROOT / "mod_manifest.json"
