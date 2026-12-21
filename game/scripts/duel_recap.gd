@@ -11,7 +11,22 @@ const BLUE := Color("#a1d4ef")
 const INK := Color("#171316")
 
 
-func _lesson(st: Dictionary, ranged: bool) -> Array:
+const LESSONS := {
+	"heavy": ["HEAVY CUT", "A heavy swing got through.", "Parry on white or dodge to avoid it."],
+	"crush": ["GUARD CRUSHED", "A heavy blow went through your guard.", "Parry the cut or dodge away from it."],
+	"guard": ["GUARD BROKEN", "Your guard ran out on the last hit.", "Time a fresh block or parry the next cut."],
+	"shot": ["RETURN FIRE", "Swipe up just before the shot lands.", "A perfect deflection sends it back."],
+	"slam": ["GROUND SLAM", "Dodge as the red circle fills.", "Cut back as the foe lands."],
+	"thrust": ["THRUST", "A thrust cannot be parried.", "Dodge to either side just before impact."],
+	"left": ["DODGE LEFT", "A cut came from your right.", "Dodge left to slip past that swing."],
+	"right": ["DODGE RIGHT", "A cut came from your left.", "Dodge right to slip past that swing."],
+	"feint": ["DELAYED CUT", "The foe paused during the swing.", "Wait for the arrow to turn white."],
+}
+
+
+func _lesson(st: Dictionary, ranged: bool, rw: Dictionary) -> Array:
+	if LESSONS.has(rw.get("last_hit", "")):
+		return LESSONS[rw.last_hit]
 	if st.hits_taken > 0 and ranged and st.perfect == 0:
 		return ["DEFLECT THE SHOT", "Swipe up just as the shot reaches you.", "A perfect deflection sends it back."]
 	if st.hits_taken > 0 and st.parries == 0:
@@ -71,7 +86,10 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 	var right := left + w * 0.5 + 32.0
 	y = top + 247
 	h.draw_rect(Rect2(left + w * 0.5, y - 22, 1, 277), Color(MUTED, 0.23 * a))
-	_line(h, "TRAINING", Vector2(x, y), 22, GOLD, col, a)
+	var heading := "TRAINING"
+	if not win and rw.has("new_rank"):
+		heading += "   /   " + str(rw.new_rank).to_upper() + " UNLOCKED"
+	_line(h, heading, Vector2(x, y), 22, GOLD, col, a)
 	var gains: Array = rw.get("gains", [])
 	if gains.is_empty():
 		_line(h, "No skill gains this time.", Vector2(x, y + 52), 20, MUTED, col, a)
@@ -103,11 +121,24 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 		_line(h, reason, Vector2(right, y + 48), 21, BONE, col, a)
 		_line(h, "Your skills and gear endure." if d.was_in_tower else "Nothing is lost.", Vector2(right, y + 82), 19, MUTED, col, a)
 
-	var tip := _lesson(st, d.def.ranged)
+	var tip := _lesson(st, d.def.ranged, rw)
+	var inset := 0.0
+	if rw.has("trophy"):
+		tip = ["HOLLOW ASSASSIN", str(rw.trophy[1]) + " earned", "Worn automatically   /   Gear > Lineage"]
+		inset = 48.0
+	if win and rw.has("new_rank"):
+		if rw.has("trophy"):
+			tip[2] = str(rw.new_rank) + " unlocked   /   Gear > Lineage"
+		else:
+			tip = ["LINEAGE UNLOCKED", str(rw.new_rank), "Inspect your new look in Gear > Lineage."]
 	var fade := clampf((age - 0.30) * 4.0, 0.0, 1.0)
 	h.draw_rect(Rect2(right, y + 138, col, 2), Color(RED, fade * 0.8))
-	_line(h, tip[0], Vector2(right, y + 177), 20, GOLD, col, fade)
+	if inset > 0.0:
+		var at := Vector2(right + 18, y + 200)
+		h.draw_circle(at, 23, Color(RED, fade * 0.22))
+		load("res://scripts/duel_marks.gd").seal(h, rw.trophy[0], at, Color(GOLD, fade))
+	_line(h, tip[0], Vector2(right + inset, y + 177), 20, GOLD, col - inset, fade)
 	for i in 2:
-		_line(h, tip[i + 1], Vector2(right, y + 215 + 29 * i), 19, BONE, col, fade)
+		_line(h, tip[i + 1], Vector2(right + inset, y + 215 + 29 * i), 19, BONE, col - inset, fade)
 	if age > 0.8:
 		_line(h, "CLICK OR PRESS ENTER TO CONTINUE" if h._desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, top + 561), 21, BONE, w - 52, 0.88, true)

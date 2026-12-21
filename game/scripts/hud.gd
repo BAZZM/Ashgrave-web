@@ -351,6 +351,8 @@ func posture_pulse() -> void:
 func show_result(win: bool) -> void:
 	_result_shown = true
 	_result_win = win
+	if duel.reward.has("trophy") or duel.reward.has("new_rank"):
+		duel.sfx.play("bell", -11.0, 0.0, 1.12 if duel.reward.has("trophy") else 0.92)
 	_result_age = 0.0
 
 
@@ -615,6 +617,10 @@ func _draw() -> void:
 		_text(f.text, f.pos + Vector2(0, -70.0 * k), 54 if f.big else 34, fc)
 
 	_draw_banners(s)
+	if duel.e_state == Duel.EState.INTRO and duel.reward.get("short_intro", false) and not duel.paused:
+		var width := minf(590.0, s.x * 0.7)
+		var rect := Rect2((s.x - width) * 0.5, s.y * 0.39, width, 80)
+		load("res://scripts/duel_marks.gd").draw_card(self, duel.reward.brief, rect, minf(1.0, duel.e_timer * 4))
 	_draw_prompts(s, ui)
 
 
@@ -660,7 +666,14 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		if duel.can_flood():
 			_text("OR PRESS Q (FLASK) TO OPEN THE SLUICE" if _desk() else "OR TAP THE FLASK TO OPEN THE SLUICE", Vector2(s.x * 0.5, s.y * 0.77), 26, Color(0.55, 0.78, 1.0, 0.9))
 	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "" and duel.lock < 0.0:
-		_text("STRIKE!", Vector2(s.x * 0.5, s.y * 0.22), 30, Color(1, 0.95, 0.75, 0.85))
+		if Look.cel() and Run.data.assist and duel.pvp.is_empty() and not duel.tutorial and duel.open_reason == "winded":
+			var left := clampf(duel.e_left() / float(duel.reward.get("open_span", 1.0)), 0, 1)
+			var r := Rect2(s.x * 0.5 - 132, 148, 264, 43)
+			_plate(r, GOLD)
+			_text("OPEN   /   STRIKE", r.get_center() + Vector2(0, 8), 22, GOLD)
+			draw_rect(Rect2(r.position + Vector2(12, 43), Vector2(240 * left, 3)), GOLD)
+		else:
+			_text("STRIKE!", Vector2(s.x * 0.5, s.y * 0.22), 30, Color(1, 0.95, 0.75, 0.85))
 
 	if _caption != "" and _caption_age < 4.5 and not _result_shown and not duel.paused:
 		var ca := clampf(minf(_caption_age * 3.0, (4.5 - _caption_age) * 2.0), 0.0, 1.0)
@@ -955,9 +968,17 @@ func _draw_attack_read(s: Vector2) -> void:
 	elif duel._feint_hold > 0.0:
 		act = "FEINT  ·  WAIT"
 		accent = BLOOD
-	var r := Rect2(s.x * 0.5 - 165, 148, 330, 43)
+	# Count only blows in the active chain. Future directions and feints stay hidden.
+	var count := duel.combo.size()
+	var multi := count > 1 and not duel.tutorial
+	var width := 422.0 if multi else 330.0
+	var r := Rect2((s.x - width) * 0.5, 148, width, 43)
 	_plate(r, accent)
-	_text(act, r.get_center() + Vector2(0, 8), 22, BONE)
+	_text(act, r.get_center() + Vector2(-46 if multi else 0, 8), 22, BONE)
+	if multi:
+		var x := r.end.x - 94
+		draw_line(Vector2(x, 156), Vector2(x - 6, 183), accent, 2)
+		_text("%d / %d" % [duel.combo_i + 1, count], Vector2(x + 41, 177), 21, GOLD)
 	var progress := clampf(1.0 - duel.e_left() / maxf(duel.windup_total, 0.01), 0.0, 1.0)
 	draw_rect(Rect2(r.position + Vector2(12, 43), Vector2((r.size.x - 24.0) * progress, 3)), accent)
 
@@ -1086,6 +1107,14 @@ func _draw_result(s: Vector2) -> void:
 		_text("DEFEATED", Vector2(s.x * 0.5, y), 68, Color(0.9, 0.3, 0.25, a))
 		_text("You are carried back to Ballusbag. Nothing is lost.", Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	_text(stat_line, Vector2(s.x * 0.5, y + 100), 18, Color(1, 1, 1, a * 0.6))
+	# Preserve the story/mercy ending and show the reward in the gap before XP.
+	var unlocks := PackedStringArray()
+	if rw.has("trophy"):
+		unlocks.append("Hollow Assassin   /   " + str(rw.trophy[1]))
+	if rw.has("new_rank"):
+		unlocks.append(str(rw.new_rank))
+	if not unlocks.is_empty():
+		_text("UNLOCKED    " + "   +   ".join(unlocks), Vector2(s.x * 0.5, y + 133), 20, Color(GOLD, a))
 
 	var gains: Array = rw.get("gains", [])
 	var gy := y + 160.0
