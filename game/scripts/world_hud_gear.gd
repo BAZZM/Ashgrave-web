@@ -194,7 +194,14 @@ func _forge(id: String, combine: bool) -> void:
 	else:
 		var cost := Items.upgrade_price(id, lvl)
 		if int(Run.data.gold) < cost:
-			h._say("The hone needs %d more garlic." % (cost - int(Run.data.gold)))
+			var task: Dictionary = Run.data.task
+			var hint := "Take a job at the Tally Post in south Ballusbag."
+			if not task.is_empty():
+				if int(task.have) >= int(task.need):
+					hint = "Claim %d at the Tally Post." % int(task.gold)
+				else:
+					hint = "Tally Post job  %d/%d  •  Pays %d garlic." % [task.have, task.need, task.gold]
+			h._say("Need %d more garlic. %s" % [cost - int(Run.data.gold), hint])
 			return
 		Run.data.gold -= cost
 	Run.data.upgrades[id] = lvl + 1
