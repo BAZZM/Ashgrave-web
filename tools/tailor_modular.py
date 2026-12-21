@@ -3,6 +3,7 @@
 Run from any directory. The original swatches, skeleton and six body targets
 are the source of truth. No runtime dependency or extra attachment nodes.
 """
+import argparse
 import json
 import struct
 from pathlib import Path
@@ -12,6 +13,14 @@ ROOT = Path(__file__).resolve().parents[1] / "models"
 DT = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 DIM = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 variants = {}
+
+
+def publish(path, data, check):
+    if check:
+        if not path.exists() or path.read_bytes() != data:
+            raise SystemExit(f"Out of date: {path.name}")
+    else:
+        path.write_bytes(data)
 
 
 def material(name, rgb):
@@ -123,7 +132,13 @@ class Part:
         meta += b' ' * (-len(meta)%4)
         result = (struct.pack("<4sIII4s",b"glTF",2,28+len(meta)+len(data),len(meta),b"JSON")
                   + meta + struct.pack("<I4s",len(data),b"BIN\0") + data)
-        (ROOT / f'mod_{name}.glb').write_bytes(result)
+        for p in self.parts:
+            a=p['attributes']
+            n=acc[a['POSITION']]['count']
+            assert all(acc[j]['count']==n for j in a.values())
+            assert len(p['targets']) == 6 and all(acc[t['POSITION']]['count']==n for t in p['targets'])
+            assert acc[p['indices']]['count'] % 3 == 0
+        outputs[ROOT / f'mod_{name}.glb']=result
 
 
 class Head:
@@ -133,7 +148,7 @@ class Head:
                          if self.part.g["nodes"][i]["name"] == "head")
         self.part.parts[:] = [p for p in self.part.parts if p['material'] in [2,3,4,8]]
         self.faces = {}
-        self.part.swatch('eye_iris',material('eye_iris','9ADEE7'))
+        self.part.swatch('eye_iris',material('eye_iris','B9F2FF'))
         self.part.swatch('eye_white', Part('torso_heir_harness').mat('bone_ivory'))
         self.part.swatch('ember_eye', Part('neck_heir_shawl').mat('ember'))
         self.part.mats.append(Part('torso_heir_harness').mat('cloth_navy'))
@@ -163,9 +178,9 @@ class Head:
             self.poly(mat, [(x*s,y,108-.0053*x*x+dz) for x,y in points], True)
         paint(1, [(5,106),(30,122),(59,128),(74,122),(52,121),(25,111)],0)
         paint(0, [(8,96),(24,105),(49,112),(69,111),(57,99),(41,89),(23,87)],1)
-        paint(5, [(13,96),(29,102),(58,107),(50,99),(38,92),(24,90)],3)
-        paint(0, [(24,101),(48,106),(47,97),(42,92),(34,90),(27,92)],5)
-        paint(7 if s>0 else 6, [(27,101),(45,104),(44,97),(41,93),(34,91),(29,93)],6)
+        paint(5, [(13,96),(29,104),(58,107),(50,99),(38,91),(24,89)],3)
+        paint(0, [(24,103),(48,106),(47,97),(42,91),(34,89),(27,91)],5)
+        paint(7 if s>0 else 6, [(27,103),(45,105),(44,97),(41,92),(34,90),(29,92)],6)
         paint(0, [(32,102),(39,103),(38,96),(36,93),(33,96)],7)
         paint(5, [(38,101),(41,104),(44,101),(41,99)],8)
         paint(0, [(9,97),(27,107),(59,113),(72,116),(60,107),(29,102)],9)
@@ -309,8 +324,61 @@ def cloak():
     cape.save("cloak_heir_spire")
 
 
-def build():
+class Watcher(Head):
+    """A separate open helm for the Watcher. The closed sallet remains available."""
+    def __init__(self):
+        self.part = Part('head_plate_sallet')
+        self.head = next(j for j,i in enumerate(self.part.g["skins"][0]["joints"])
+                         if self.part.g["nodes"][i]["name"] == "head")
+        self.faces = {}
+        self.part.parts[:] = self.part.parts[:1]
+        self.part.mats.extend([Part('shoulder_l_heir_bone').mat('steel_dark'),
+                               Part('torso_heir_harness').mat('bone_ivory'),
+                               Part('neck_heir_shawl').mat('ember')])
+
+    def build(self):
+        p=self.part.parts[0]
+        points=self.part.array(p["attributes"]["POSITION"]).copy()
+        triangles=self.part.array(p["indices"]).reshape(-1,3).copy()
+        centres=points[triangles].mean(1)
+        # Leave the cheeks on either side and cut through the plate itself.
+        hole=(centres[:,2]>.065)&(centres[:,1]<1.7159)
+        p["indices"]=self.part.push(triangles[~hole],5123,"SCALAR")
+        def open_brow(v):
+            x,y,z=v.T
+            y+=np.clip((z-.025)/.05,0,1)*np.clip(1-abs(y-1.716)/.04,0,1)*.014
+        self.part.deform(open_brow)
+        # Three raised ridges, two swept temple fins and a bound lower lip.
+        for s in [-1,1]:
+            def panel(mat,xyz):
+                self.poly(mat, [(s*x,y,z) for x,y,z in xyz])
+            rows=[
+                    [(0,129,133),(50,130,119),(86,129,84),(105,122,39)],
+                    [(0,139,132),(50,140,118),(87,139,84),(106,132,38)],
+                    [(0,147,124),(47,149,111),(84,151,78),(105,144,37)]]
+            for mat,previous,row in zip([1,2],rows,rows[1:]):
+                for a,b,c,d in zip(previous,previous[1:],row,row[1:]):
+                    panel(mat,[a,b,d,c])
+            panel(2,[(0,129,135),(23,157,126),(0,237,63)])
+            panel(3,[(0,135,139),(11,160,132),(0,210,91)])
+            panel(4,[(0,146,141),(5,157,137),(0,176,121)])
+            # Each high point sweeps back outside the rim with a dark return plane.
+            panel(2,[(76,132,101),(92,141,86),(134,218,-49),(113,148,10)])
+            panel(3,[(76,132,101),(95,153,81),(134,218,-49)])
+            panel(1,[(76,132,101),(112,128,20),(113,148,10)])
+            panel(2,[(85,129,86),(108,128,34),(109,35,26),(85,54,85)])
+            panel(3,[(85,121,88),(90,104,79),(85,61,88)])
+        for mat,geometry in self.faces.items():
+            self.part.surface(mat,*geometry,self.head)
+        self.part.save('head_plate_watcher')
+
+
+outputs = {}
+
+
+def build(check=False):
     Head().build()
+    Watcher().build()
     cloak()
     def fringe(v):
         x,y,z = v.T
@@ -334,6 +402,7 @@ def build():
     by_id = {p["file"][:-4]: p for p in m["pieces"]}
     wear = ROOT / "mod_wear.json"
     table = json.loads(wear.read_text())
+    table["items"]["watchers_helm"]["head"] = ["head_plate_watcher"]
     for src,dst in variants.items():
         if dst not in by_id:
             m["pieces"].append(dict(by_id[src],file=dst+'.glb'))
@@ -341,8 +410,13 @@ def build():
             table["default"][slot]=[dst if p==src else p for p in pieces]
     for path,obj,indent in [(wear,table,1),(manifest,m,None)]:
         if json.loads(path.read_bytes()) != obj:
-            path.write_bytes((json.dumps(obj,ensure_ascii=False,indent=indent,separators=None if indent else (',',':'))+'\n').encode())
+            outputs[path]=(json.dumps(obj,ensure_ascii=False,indent=indent,separators=None if indent else (',',':'))+'\n').encode()
+    for path,data in outputs.items():
+        publish(path,data,check)
+    print(f"{len(variants)} modular pieces {'verified' if check else 'built'}")
 
 
 if __name__=='__main__':
-    build()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check',action='store_true',help='Verify existing files without writing')
+    build(parser.parse_args().check)
