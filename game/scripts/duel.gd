@@ -1608,8 +1608,10 @@ func _end(outcome: String) -> void:
 	reward.gains = []
 	for sk in gains:
 		if gains[sk] > 0:
+			var before := Run.skill_xp(sk)
 			var up := Run.train(sk, gains[sk])
-			reward.gains.append([Craft.SKILLS[sk].name, gains[sk], Run.skill(sk), up])
+			# Use the credited XP, including the active rate. Never train twice.
+			reward.gains.append([Craft.SKILLS[sk].name, Run.skill_xp(sk) - before, Run.skill(sk), up, sk])
 	Run.gain_mastery(int(stats.sword_dmg))
 	Run.xp_log.clear()
 	Run.save()

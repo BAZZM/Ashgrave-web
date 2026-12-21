@@ -28,6 +28,7 @@ var _hurt := 0.0
 var _result_shown := false
 var _result_win := false
 var _result_age := 0.0
+var _recap: RefCounted
 var _font: Font
 var _vignette: GradientTexture2D
 var _edge_tex: GradientTexture2D
@@ -1037,6 +1038,13 @@ func _draw_pause(s: Vector2) -> void:
 
 
 func _draw_result(s: Vector2) -> void:
+	# Preserve the narrative beats and PvP outcomes on their original screens.
+	var reward: Dictionary = duel.reward
+	if Look.cel() and duel.pvp.is_empty() and not reward.get("heir", false) and not reward.get("cleared", false) and not reward.get("spared", false) and reward.get("ending", "") == "":
+		if _recap == null:
+			_recap = load("res://scripts/duel_recap.gd").new()
+		_recap.draw(self, s, _result_win, _result_age)
+		return
 	var a := clampf(_result_age * 2.0, 0.0, 1.0)
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.7 * a))
 	var st: Dictionary = duel.stats
