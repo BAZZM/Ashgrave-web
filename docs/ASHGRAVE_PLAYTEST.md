@@ -1,0 +1,24 @@
+# Ashgrave field test
+
+Preserve existing saves and try a fresh heir in Full, with the cel look and modular figures. Give the clothes and sword a moment to stream in. In a Windows preview, extract the whole folder and launch BonsaiBadmen44.exe. For an offline test, run `BonsaiBadmen44.exe -- --offline --figures=mod`. On the web, try `?quality=full&figures=mod` and repeat on `?quality=safe&figures=mod`.
+
+## The first walk
+
+1. Start at Ballusbag. Press H or tap Moves. Close the card, walk toward the quest marker and use E at a villager. Check the labels against the paving and the tower silhouette.
+2. Fight a Field Thrall. Read the arrow and match it on white. Hold Space against a normal cut, then try a sidestep against a slam. Look for the diamonds to refill. Break posture and drag while the opening lasts. A guard break, a parry and a miss should read differently.
+3. Try the Gibbet Wood Poacher to deflect a shot, then Gravemaul for the blade lock. Heavy attacks still punish passive guarding.
+4. Check I for gear and K for skills. At the smith inspect the next weapon, move between stock pages, and try a garlic hone. A combine consumes a spare and needs Smithing. Check what the smith will buy before selling anything.
+5. Check the anvil with a recipe missing a material. Follow the source hint and return after gathering. A newly crafted weapon above the heir's Blade level belongs in the bag until the skill gate opens.
+6. Compare the Warden's Brand route with the Pyre Greatsword at Blade 8. Check whether the new ingredient drops encourage a trip into dangerous country. Record travel, failures and repeat fights separately.
+
+## Reproducible comparisons
+
+Run `python3 tools/forge_path.py 3dcfdee` for the old and new ingredient chains. Starting-node counts express XP thresholds at the testing rate. Travel, better tools and failed attempts change real time. The encounter averages are expectations. They do not guarantee a drop on a particular kill.
+
+The first Jamsheed win still awards 500 garlic with a 1% Ballad-Breaker roll. The last encounter retains its guaranteed reward. No skill IDs, equipment IDs, save keys, network messages, level gap rules or XP multiplier changed. Confirm that an existing heir with a Pyre Greatsword can keep using it and check the new gate after unequipping.
+
+Run `python3 tools/build.py --check`, `python3 tools/content_lint.py`, `python3 tools/members.py`, `node tools/check.js --quick`, `node tools/check.js gather loot` and `node tools/check.js budget` from the repository root. Render comparison scenes with `node tools/shots.js --regions --quality=full --scale=1 out`. The modular capture waits for the heir and animation clips. The scene regression tests use their established fixed figure set.
+
+## Decisions for playtesting
+
+Watch how often players can improve their blade before unlocking the next tier. Compare the price of a hone against the effort of finding a spare. Check readability on a physical phone, especially when several foes attack together. Keep the existing War changes on hold while melee reach and ranged matchups are investigated separately.

@@ -3188,7 +3188,7 @@
    "info": {
     "break_mult": 1.7,
     "damage": 2.0,
-    "drops": "Jamsheed",
+    "drops": "Jamsheed (1% roaming, certain in his last duel)",
     "element": "",
     "family": "greatsword",
     "lock": 0.36,
@@ -3900,7 +3900,7 @@
     "lock": 0.34,
     "name": "Pyre Greatsword",
     "price": 600,
-    "tier": 1,
+    "tier": 3,
     "window": 0.05
    },
    "slot": "weapon",
@@ -4512,6 +4512,11 @@
        "chance": 0.06,
        "id": "rook_talons",
        "rarity": "uncommon"
+      },
+      {
+       "chance": 0.35,
+       "id": "hide",
+       "rarity": "common"
       }
      ],
      "kind": "mob",
@@ -4541,6 +4546,11 @@
        "chance": 0.25,
        "id": "ember_ore",
        "rarity": "uncommon"
+      },
+      {
+       "chance": 0.35,
+       "id": "iron_rivets",
+       "rarity": "common"
       }
      ],
      "kind": "mob",
@@ -4712,6 +4722,11 @@
        "chance": 0.06,
        "id": "oathkeeper",
        "rarity": "rare"
+      },
+      {
+       "chance": 0.6,
+       "id": "cinder",
+       "rarity": "common"
       }
      ],
      "kind": "mob",
@@ -4766,6 +4781,11 @@
        "chance": 0.06,
        "id": "rook_talons",
        "rarity": "uncommon"
+      },
+      {
+       "chance": 0.65,
+       "id": "hide",
+       "rarity": "common"
       }
      ],
      "kind": "mob",
@@ -4785,6 +4805,11 @@
        "chance": 0.06,
        "id": "ashen_headsman",
        "rarity": "rare"
+      },
+      {
+       "chance": 0.35,
+       "id": "ember_studs",
+       "rarity": "uncommon"
       }
      ],
      "kind": "mob",
@@ -5295,11 +5320,67 @@
      "gold": 0
     },
     {
-     "drops": [],
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_talons",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
      "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -5315,14 +5396,9 @@
     {
      "drops": [
       {
-       "id": "hunters_bow",
+       "id": "hide",
        "n": 1,
-       "rarity": "rare"
-      },
-      {
-       "id": "rook_talons",
-       "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -5330,29 +5406,7 @@
     {
      "drops": [
       {
-       "id": "throwing_knives",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "tally_page",
+       "id": "hide",
        "n": 1,
        "rarity": "common"
       }
@@ -5605,6 +5659,11 @@
        "id": "iron_ore",
        "n": 2,
        "rarity": "common"
+      },
+      {
+       "id": "iron_rivets",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -5612,10 +5671,25 @@
     {
      "drops": [
       {
-       "id": "wardens_plate",
+       "id": "iron_rivets",
        "n": 1,
-       "rarity": "rare"
-      },
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
        "id": "iron_ore",
        "n": 1,
@@ -5632,14 +5706,24 @@
        "rarity": "common"
       },
       {
-       "id": "oathkeeper",
+       "id": "iron_rivets",
        "n": 1,
-       "rarity": "rare"
-      },
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
       {
        "id": "ember_ore",
        "n": 1,
        "rarity": "uncommon"
+      },
+      {
+       "id": "iron_rivets",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -5652,22 +5736,8 @@
        "rarity": "common"
       },
       {
-       "id": "ember_ore",
+       "id": "iron_rivets",
        "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "iron_ore",
-       "n": 2,
        "rarity": "common"
       }
      ],
@@ -5682,6 +5752,11 @@
       },
       {
        "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_rivets",
        "n": 1,
        "rarity": "common"
       }
@@ -5696,15 +5771,10 @@
        "rarity": "uncommon"
       },
       {
-       "id": "ember_ore",
+       "id": "oathkeeper",
        "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+       "rarity": "rare"
+      },
       {
        "id": "iron_ore",
        "n": 1,
@@ -5717,7 +5787,7 @@
      "drops": [
       {
        "id": "iron_ore",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       },
       {
@@ -8040,17 +8110,14 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -8060,9 +8127,19 @@
     {
      "drops": [
       {
-       "id": "ember_bolt",
+       "id": "cinder",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
       },
       {
        "id": "oathkeeper",
@@ -8075,29 +8152,62 @@
     {
      "drops": [
       {
-       "id": "crown_shard",
+       "id": "cinder",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
      "drops": [
       {
        "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       }
@@ -8882,7 +8992,7 @@
      "drops": [
       {
        "id": "hide",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -8891,15 +9001,10 @@
     {
      "drops": [
       {
-       "id": "hide",
+       "id": "raw_meat",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+      },
       {
        "id": "hide",
        "n": 1,
@@ -8916,6 +9021,26 @@
        "rarity": "rare"
       },
       {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "rook_talons",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
        "id": "raw_meat",
        "n": 1,
        "rarity": "common"
@@ -8926,8 +9051,13 @@
     {
      "drops": [
       {
-       "id": "arrow",
+       "id": "tally_page",
        "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -8936,17 +9066,7 @@
     {
      "drops": [
       {
-       "id": "raw_meat",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "raw_meat",
+       "id": "tally_page",
        "n": 1,
        "rarity": "common"
       }
@@ -8957,7 +9077,32 @@
      "drops": [
       {
        "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
        "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -8967,14 +9112,10 @@
      "drops": [
       {
        "id": "hide",
-       "n": 1,
+       "n": 2,
        "rarity": "common"
       }
      ],
-     "gold": 0
-    },
-    {
-     "drops": [],
      "gold": 0
     }
    ],
@@ -9117,14 +9258,6 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
      "drops": [
       {
        "id": "ember_ore",
@@ -9137,9 +9270,19 @@
     {
      "drops": [
       {
-       "id": "ember_glass_blade",
+       "id": "ember_studs",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
       },
       {
        "id": "ashen_headsman",
@@ -9152,19 +9295,11 @@
     {
      "drops": [
       {
-       "id": "ashen_headsman",
+       "id": "cinder",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
-     "gold": 0
-    },
-    {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
      "gold": 0
     },
     {
@@ -9177,6 +9312,41 @@
        "id": "ember_ore",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -13022,40 +13192,6 @@
     }
    },
    {
-    "inputs": "0/2 Iron ore",
-    "name": "Iron rivets",
-    "recipe": {
-     "in": {
-      "iron_ore": 2
-     },
-     "level": 6,
-     "name": "Iron rivets",
-     "out": {
-      "mat": "iron_rivets",
-      "n": 1
-     },
-     "skill": "smithing",
-     "xp": 110
-    }
-   },
-   {
-    "inputs": "0/2 Ember ore",
-    "name": "Ember studs",
-    "recipe": {
-     "in": {
-      "ember_ore": 2
-     },
-     "level": 14,
-     "name": "Ember studs",
-     "out": {
-      "mat": "ember_studs",
-      "n": 1
-     },
-     "skill": "smithing",
-     "xp": 300
-    }
-   },
-   {
     "inputs": "0/3 Copper ore,  0/1 Oak log",
     "name": "Copper axe",
     "recipe": {
@@ -13107,11 +13243,12 @@
     }
    },
    {
-    "inputs": "0/4 Iron ore",
+    "inputs": "0/3 Iron ore,  0/2 Copper nails",
     "name": "Watcher's Helm",
     "recipe": {
      "in": {
-      "iron_ore": 4
+      "copper_nails": 2,
+      "iron_ore": 3
      },
      "level": 4,
      "name": "Watcher's Helm",
@@ -13140,11 +13277,28 @@
     }
    },
    {
-    "inputs": "0/6 Iron ore,  0/2 Oak log",
+    "inputs": "0/2 Iron ore",
+    "name": "Iron rivets",
+    "recipe": {
+     "in": {
+      "iron_ore": 2
+     },
+     "level": 6,
+     "name": "Iron rivets",
+     "out": {
+      "mat": "iron_rivets",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 110
+    }
+   },
+   {
+    "inputs": "0/2 Iron rivets,  0/2 Oak log",
     "name": "Twin Fangs",
     "recipe": {
      "in": {
-      "iron_ore": 6,
+      "iron_rivets": 2,
       "oak_log": 2
      },
      "level": 6,
@@ -13174,12 +13328,12 @@
     }
    },
    {
-    "inputs": "0/8 Iron ore,  0/3 Pine log",
+    "inputs": "0/3 Iron rivets,  0/3 Oak log",
     "name": "Warden's Brand",
     "recipe": {
      "in": {
-      "iron_ore": 8,
-      "pine_log": 3
+      "iron_rivets": 3,
+      "oak_log": 3
      },
      "level": 8,
      "name": "Warden's Brand",
@@ -13191,11 +13345,11 @@
     }
    },
    {
-    "inputs": "0/7 Iron ore,  0/3 Oak log",
+    "inputs": "0/3 Iron rivets,  0/3 Oak log",
     "name": "Warden's Tower Shield",
     "recipe": {
      "in": {
-      "iron_ore": 7,
+      "iron_rivets": 3,
       "oak_log": 3
      },
      "level": 9,
@@ -13242,11 +13396,11 @@
     }
    },
    {
-    "inputs": "0/10 Iron ore",
+    "inputs": "0/4 Iron rivets",
     "name": "Warden's Plate",
     "recipe": {
      "in": {
-      "iron_ore": 10
+      "iron_rivets": 4
      },
      "level": 11,
      "name": "Warden's Plate",
@@ -13258,13 +13412,13 @@
     }
    },
    {
-    "inputs": "0/10 Iron ore,  0/4 Pine log,  0/2 Cinder shard",
+    "inputs": "0/3 Iron rivets,  0/3 Pine log,  0/2 Ember ore",
     "name": "Pyre Greatsword",
     "recipe": {
      "in": {
-      "cinder": 2,
-      "iron_ore": 10,
-      "pine_log": 4
+      "ember_ore": 2,
+      "iron_rivets": 3,
+      "pine_log": 3
      },
      "level": 13,
      "name": "Pyre Greatsword",
@@ -13276,12 +13430,29 @@
     }
    },
    {
-    "inputs": "0/4 Iron ore,  0/3 Bogroot",
+    "inputs": "0/2 Ember ore",
+    "name": "Ember studs",
+    "recipe": {
+     "in": {
+      "ember_ore": 2
+     },
+     "level": 14,
+     "name": "Ember studs",
+     "out": {
+      "mat": "ember_studs",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 300
+    }
+   },
+   {
+    "inputs": "0/2 Iron rivets,  0/3 Bogroot",
     "name": "Oath Ring",
     "recipe": {
      "in": {
       "bogroot": 3,
-      "iron_ore": 4
+      "iron_rivets": 2
      },
      "level": 14,
      "name": "Oath Ring",
@@ -13293,12 +13464,12 @@
     }
    },
    {
-    "inputs": "0/8 Iron ore,  0/5 Bogroot",
+    "inputs": "0/3 Iron rivets,  0/3 Bogroot",
     "name": "Frostbite Pair",
     "recipe": {
      "in": {
-      "bogroot": 5,
-      "iron_ore": 8
+      "bogroot": 3,
+      "iron_rivets": 3
      },
      "level": 15,
      "name": "Frostbite Pair",
@@ -13360,13 +13531,13 @@
     }
    },
    {
-    "inputs": "0/8 Ember ore,  0/6 Ashwood log,  0/4 Cinder shard",
+    "inputs": "0/3 Ember studs,  0/6 Pine log,  0/3 Cinder shard",
     "name": "Stormcleaver",
     "recipe": {
      "in": {
-      "ash_log": 6,
-      "cinder": 4,
-      "ember_ore": 8
+      "cinder": 3,
+      "ember_studs": 3,
+      "pine_log": 6
      },
      "level": 24,
      "name": "Stormcleaver",
@@ -14149,32 +14320,6 @@
     },
     {
      "in": {
-      "iron_ore": 2
-     },
-     "level": 6,
-     "name": "Iron rivets",
-     "out": {
-      "mat": "iron_rivets",
-      "n": 1
-     },
-     "skill": "smithing",
-     "xp": 110
-    },
-    {
-     "in": {
-      "ember_ore": 2
-     },
-     "level": 14,
-     "name": "Ember studs",
-     "out": {
-      "mat": "ember_studs",
-      "n": 1
-     },
-     "skill": "smithing",
-     "xp": 300
-    },
-    {
-     "in": {
       "copper_ore": 3,
       "oak_log": 1
      },
@@ -14214,7 +14359,8 @@
     },
     {
      "in": {
-      "iron_ore": 4
+      "copper_nails": 2,
+      "iron_ore": 3
      },
      "level": 4,
      "name": "Watcher's Helm",
@@ -14239,7 +14385,20 @@
     },
     {
      "in": {
-      "iron_ore": 6,
+      "iron_ore": 2
+     },
+     "level": 6,
+     "name": "Iron rivets",
+     "out": {
+      "mat": "iron_rivets",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 110
+    },
+    {
+     "in": {
+      "iron_rivets": 2,
       "oak_log": 2
      },
      "level": 6,
@@ -14265,8 +14424,8 @@
     },
     {
      "in": {
-      "iron_ore": 8,
-      "pine_log": 3
+      "iron_rivets": 3,
+      "oak_log": 3
      },
      "level": 8,
      "name": "Warden's Brand",
@@ -14278,7 +14437,7 @@
     },
     {
      "in": {
-      "iron_ore": 7,
+      "iron_rivets": 3,
       "oak_log": 3
      },
      "level": 9,
@@ -14317,7 +14476,7 @@
     },
     {
      "in": {
-      "iron_ore": 10
+      "iron_rivets": 4
      },
      "level": 11,
      "name": "Warden's Plate",
@@ -14329,9 +14488,9 @@
     },
     {
      "in": {
-      "cinder": 2,
-      "iron_ore": 10,
-      "pine_log": 4
+      "ember_ore": 2,
+      "iron_rivets": 3,
+      "pine_log": 3
      },
      "level": 13,
      "name": "Pyre Greatsword",
@@ -14343,8 +14502,21 @@
     },
     {
      "in": {
+      "ember_ore": 2
+     },
+     "level": 14,
+     "name": "Ember studs",
+     "out": {
+      "mat": "ember_studs",
+      "n": 1
+     },
+     "skill": "smithing",
+     "xp": 300
+    },
+    {
+     "in": {
       "bogroot": 3,
-      "iron_ore": 4
+      "iron_rivets": 2
      },
      "level": 14,
      "name": "Oath Ring",
@@ -14356,8 +14528,8 @@
     },
     {
      "in": {
-      "bogroot": 5,
-      "iron_ore": 8
+      "bogroot": 3,
+      "iron_rivets": 3
      },
      "level": 15,
      "name": "Frostbite Pair",
@@ -14407,9 +14579,9 @@
     },
     {
      "in": {
-      "ash_log": 6,
-      "cinder": 4,
-      "ember_ore": 8
+      "cinder": 3,
+      "ember_studs": 3,
+      "pine_log": 6
      },
      "level": 24,
      "name": "Stormcleaver",
@@ -14856,7 +15028,7 @@
     "ballad_breaker": {
      "break_mult": 1.7,
      "damage": 2.0,
-     "drops": "Jamsheed",
+     "drops": "Jamsheed (1% roaming, certain in his last duel)",
      "element": "",
      "family": "greatsword",
      "lock": 0.36,
@@ -14952,7 +15124,7 @@
      "lock": 0.34,
      "name": "Pyre Greatsword",
      "price": 600,
-     "tier": 1,
+     "tier": 3,
      "window": 0.05
     },
     "rook_talons": {

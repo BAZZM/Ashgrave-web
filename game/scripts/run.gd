@@ -702,9 +702,9 @@ static func train(id: String, amount: int) -> bool:
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
 		if id == "slaying":
 			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
-		var opened := Items.tier_opened(before, after) if id in ["blade", "guard"] else 0
+		var opened := Items.tier_opened(before, after, id) if id in ["blade", "guard"] else 0
 		if opened > 0:
-			captions.append("%s %d: tier %s %s. The smith has new steel." % [Craft.SKILLS[id].name, after, (Items.LADDER.names as Array)[opened - 1], "weapons can be wielded" if id == "blade" else "armour can be worn"])
+			captions.append("%s %d: tier %s %s." % [Craft.SKILLS[id].name, after, (Items.LADDER.names as Array)[opened - 1], "weapons can be wielded" if id == "blade" else "armour can be worn"])
 		Sfx.ui("level_up")
 		return true
 	return false

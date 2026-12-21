@@ -29,7 +29,7 @@ const Explore := preload("res://scripts/world_hud_explore.gd")
 
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
-const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests"]
+const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves"]
 
 var world: Node3D
 var screen := ""
@@ -66,7 +66,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -184,7 +184,7 @@ func _toggle_quality() -> void:
 
 
 func _panel() -> Rect2:
-	if screen in ["map", "skills", "craft", "store", "quests", "perks", "boons", "players"]:
+	if screen in ["map", "skills", "craft", "store", "quests", "perks", "boons", "players", "moves"]:
 		return Rect2(50, 30, size.x - 100, size.y - 60)
 
 	return Rect2(size.x * 0.36, 24, size.x * 0.64 - 40, size.y - 48)
@@ -243,6 +243,11 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
+			KEY_H:
+				if screen == "moves":
+					_close()
+				elif screen == "" and world.started and world.get("war") == null:
+					open("moves")
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:
 					world.guide.toggle()
@@ -337,7 +342,7 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "quests":
 		journal.press(pos)
 		return
-	if screen in ["map", "skills"]:
+	if screen in ["map", "skills", "moves"]:
 		_close()
 		return
 	if screen in ["craft", "store"]:
@@ -442,7 +447,7 @@ func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width
 
 func _box(r: Rect2, lit := false) -> void:
 	if Look.cinder():
-		LookUi.box(self, r, lit)
+		LookUi.box(self, r, lit, 53.0 if screen == "talk" else 78.0)
 		return
 	draw_rect(r, Color(0.16, 0.13, 0.09, 0.96) if lit else Color(0.09, 0.08, 0.08, 0.94))
 	draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.95 if lit else 0.45), false, 2.0)
@@ -511,6 +516,7 @@ func _draw() -> void:
 	match screen:
 		"": explore.draw(s)
 		"map": map.draw(s)
+		"moves": _part("moves").draw(s)
 		"skills": skills.draw_skills(s)
 		"quests": journal.draw(s)
 		"perks": skills.draw_perks(s)

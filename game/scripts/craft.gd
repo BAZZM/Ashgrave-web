@@ -78,6 +78,21 @@ static func recipes_for(skill: String) -> Array:
 	return RECIPES.filter(func(r): return r.skill == skill)
 
 
+static func recipe_for_item(id: String) -> Dictionary:
+	for r: Dictionary in RECIPES:
+		if r.out.get("item", "") == id:
+			return r
+	return {}
+
+
+static func next_recipe(skill: String, level: int) -> Dictionary:
+	var next := {}
+	for r: Dictionary in RECIPES:
+		if r.skill == skill and int(r.level) > level and (next.is_empty() or int(r.level) < int(next.level)):
+			next = r
+	return next
+
+
 static func inputs_text(r: Dictionary) -> String:
 	var parts: Array = []
 	for m in r["in"]:
@@ -94,14 +109,20 @@ static func already_has(r: Dictionary) -> bool:
 	return false
 
 
+static func missing_material(r: Dictionary) -> String:
+	for m in r["in"]:
+		if Run.mat(m) < int(r["in"][m]):
+			return m
+	return ""
+
+
 static func blocker(r: Dictionary) -> String:
 	if Run.skill(r.skill) < int(r.level):
 		return "Needs %s %d" % [SKILLS[r.skill].name, r.level]
 	if already_has(r):
 		return "Already owned"
-	for m in r["in"]:
-		if Run.mat(m) < int(r["in"][m]):
-			return "Missing materials"
+	if missing_material(r) != "":
+		return "Missing materials"
 	if r.out.has("flask") and int(Run.data.potions) >= Items.MAX_FLASKS:
 		return "Flasks are full"
 	return ""
