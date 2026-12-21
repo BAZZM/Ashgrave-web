@@ -20,6 +20,7 @@ var _trk: Array = []
 ## Where a tap rests or wakes the ember trail (set as its line is drawn).
 var guide_rect := Rect2()
 var job_rect := Rect2()
+var _caption_rect := Rect2()
 var _trk_rev := -1
 var _mk := {}
 var _mk_rev := -1
@@ -62,10 +63,13 @@ func press(index: int, pos: Vector2) -> void:
 	if world.is_land and Look.touch() and h._buttons().jump.has_point(pos) and (bld == null or not bld.active):
 		world.mover.try_jump()
 		return
-	if h._caption != "" and pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3:
+	var on_caption := pos.y > size.y * 0.72 and absf(pos.x - size.x * 0.5) < size.x * 0.3
+	if _caption_rect.has_area() and not Look.touch() and Look.cel():
+		on_caption = _caption_rect.has_point(pos)
+	if h._caption != "" and on_caption:
 		h._caption_age = 99.0
 		return
-	# Mouse and keyboard: the prompt at the foot of the screen ("E TALK") is a button too (under a caption, the first press clears the caption).
+	# The visible prompt is also a button while a caption is on screen.
 	if not Look.touch() and world.gather_progress < 0.0 and world.prompt() != "" and LookUi.prompt_rect(size, h._font, world.prompt()).grow(12.0).has_point(pos):
 		world.interact()
 		return
@@ -280,7 +284,12 @@ func draw(s: Vector2) -> void:
 	if h._caption != "":
 		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
 		var cap := _caption_place(s, b)
-		h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width)
+		# Leave the complete interaction target or gathering progress visible.
+		var reserve: bool = Look.cel() and not Look.touch() and (prompt != "" or world.gather_progress >= 0.0)
+		var box := h._wrapped(h._caption, cap.pos, 22, Color(1, 0.95, 0.85, a), cap.width, s.y - 140.0 if reserve else INF)
+		_caption_rect = box if reserve else Rect2()
+	else:
+		_caption_rect = Rect2()
 	if world.is_land and war == null:
 		_draw_dash(b.dash)
 	# The trail runs off the screen (behind the camera, or to a side): an ember arrowhead at the edge, toward it.

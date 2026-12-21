@@ -235,6 +235,21 @@ static func wall(t: Node, p: Vector2, yaw: float, length: float, y: float, j: in
 	put(t, p, yaw, Vector3(length, 0.05, 1.24), y + 3.57, "w")
 
 
+## The keep's black spire, a slit of red between the battlements and a torn hem.
+## Use the same two batches on both sides of the gate and at the keep.
+static func _standard(t: Node, p: Vector2, yaw: float, y: float, height: float) -> void:
+	var across := Vector2(cos(yaw), -sin(yaw))
+	put(t, p, yaw, Vector3(1.04, height, 0.06), y, "r")
+	put(t, p, yaw, Vector3(1.22, 0.09, 0.14), y + height - 0.05, "w")
+	put(t, p, yaw, Vector3(1.04, 0.07, 0.106), y + 0.21, "w")
+	var base := y + height * 0.32
+	put(t, p, yaw, Vector3(0.56, 0.16, 0.12), base, "w")
+	for side in [-1.0, 1.0]:
+		put(t, p + across * (0.18 * side), yaw, Vector3(0.13, height * 0.31, 0.12), base, "w")
+		put(t, p + across * (0.32 * side), yaw, Vector3(0.4, 0.27 + 0.1 * side, 0.06), y - 0.27 - 0.1 * side, "r")
+	put(t, p, yaw, Vector3(0.14, height * 0.32, 0.12), base + height * 0.12, "w")
+
+
 ## On a gate tower at angle `a` of the ring: a foot, corner merlons, a line under the cap, slits and two red banners.
 static func tower(t: Node, q: Vector2, a: float, qy: float) -> void:
 	var out := Vector2(cos(a), sin(a))
@@ -244,7 +259,7 @@ static func tower(t: Node, q: Vector2, a: float, qy: float) -> void:
 	put(t, q, -a, Vector3(3.66, 0.08, 3.66), qy + 6.42, "w")
 	put(t, q, -a, Vector3(0.16, 1.3, 3.06), qy + 3.6, "w")
 	for side in [-1.52, 1.52]:
-		put(t, q + out * side, -a, Vector3(0.06, 2.8, 1.0), qy + 3.0, "r")
+		_standard(t, q + out * side, -a + PI * 0.5, qy + 3.0, 2.8)
 
 
 ## On the keep: foot, string course, merlons along the curtain and on the towers, slits, the gate's head and banners.
@@ -259,7 +274,7 @@ static func keep(t: Node, k: Vector2, ky: float) -> void:
 			put(t, k + Vector2(side, x), 0.0, Vector3(0.6, 0.9, 1.0), ky + 8.0)
 	for x in [-2.7, 2.7]:
 		put(t, k + Vector2(x, 5.5), 0.0, Vector3(0.3, 1.7, 0.1), ky + 4.4, "w")
-		put(t, k + Vector2(x * 2.04, 7.12), 0.0, Vector3(1.1, 4.6, 0.06), ky + 4.6, "r")
+		_standard(t, k + Vector2(x * 2.04, 7.12), 0.0, ky + 4.6, 4.6)
 	for c in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
 		put(t, k + c * 5.5, 0.0, Vector3(3.6, 1.1, 3.6), ky)
 		put(t, k + c * 5.5, 0.0, Vector3(3.86, 0.08, 3.86), ky + 10.42, "w")
