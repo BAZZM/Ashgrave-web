@@ -815,6 +815,8 @@ func _hurt(dmg: float, dir: int) -> void:
 		sfx.play("hurt")
 	hud.hurt_flash()
 	hud.enemy_streak(dir)
+	if fx.cel:
+		hud.float_text(str(-roundi(dmg)), player.get_clash_point() + Vector3(0, 0.86, 0), Color(1.0, 0.32, 0.32))
 	fx.cel_cut(player.get_clash_point(), [Vector2(1, 0.25), Vector2(-1, 0.25), Vector2(0.15, 1), Vector2(0.3, 0.3)][clampi(dir, 0, 3)], dmg >= player_max_hp * float(Tune.B1.hurt_big_frac), true)
 	player.flash(Color(1, 0.2, 0.15))
 	player.play(&"hit", [-1, 1].pick_random(), 0.15)
@@ -878,7 +880,7 @@ func teach(id: String, text: String) -> void:
 		return
 	seen[id] = true
 	teach_id = id
-	teach_text = text
+	teach_text = "PARRIES FILL POSTURE. FILL IT TO BREAK GUARD." if id == "posture" and fx.cel else text
 	teach_until = Time.get_ticks_msec() + 3500
 
 
