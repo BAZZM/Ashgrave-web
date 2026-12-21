@@ -555,9 +555,9 @@ func _process(delta: float) -> void:
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 
-		if hud.screen in ["bag", "shop"]:
-			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		_update_camera(delta)
+		if hud.screen in ["bag", "shop"]:
+			hud.show_gear(hero, cam, cam_yaw, _t)
 		return
 	var input := WorldHud.move_keys(stick)
 	var dir := Vector3.ZERO

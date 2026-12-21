@@ -32,7 +32,13 @@ const GOLD := Color(1.0, 0.84, 0.55)
 const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves"]
 
 var world: Node3D
-var screen := ""
+var fitting: RefCounted
+var screen := "":
+	set(value):
+		if fitting != null and value != screen:
+			fitting.close()
+			fitting = null
+		screen = value
 var craft_skill := "smithing"
 var page := 0
 var tab := "weapon"
@@ -201,6 +207,21 @@ func _close_rect() -> Rect2:
 	return Rect2(p.end.x - 76, p.position.y + 12, 60, 60)
 
 
+func show_gear(figure: Node3D, camera: Camera3D, yaw: float, time: float) -> void:
+	if not Look.cel():
+		figure.rotation.y = yaw + PI + sin(time * 0.9) * 0.6
+		return
+	if fitting == null:
+		fitting = load("res://scripts/gear_stage.gd").new(figure, camera, Look.lean())
+	fitting.pose(yaw, time, size)
+
+
+func _exit_tree() -> void:
+	if fitting != null:
+		fitting.close()
+		fitting = null
+
+
 func _input(event: InputEvent) -> void:
 	Look.saw(event)
 	# The duel has its own buttons, some where ours are: while it runs, or while this HUD is hidden, ignore taps.
@@ -214,14 +235,20 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if fitting != null and fitting.press(event.index, event.position, size.x):
+				return
 			_press(event.index, event.position)
 		else:
+			if fitting != null:
+				fitting.release(event.index)
 			if event.index == _stick_touch:
 				_stick_touch = -1
 				world.stick = Vector2.ZERO
 			if event.index == _look_touch:
 				_look_touch = -1
 	elif event is InputEventScreenDrag:
+		if fitting != null and fitting.drag(event.index, event.relative.x, size.x):
+			return
 		if event.index == _stick_touch:
 			world.stick = ((event.position - _stick_origin) / 80.0).limit_length(1.0)
 		elif event.index == _look_touch:
@@ -400,7 +427,7 @@ func _process(delta: float) -> void:
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from
 ## Run.data and the fixed tables), the quest revision, the input device's wording and the quality level (the faces).
 func _still_key() -> Array:
-	return [screen, size, tab, page, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
+	return [screen, fitting != null, size, tab, page, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
