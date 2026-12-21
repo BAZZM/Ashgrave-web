@@ -197,6 +197,76 @@ static func _plathe(o: Array, at: Vector3, prof: Array, segs: int, cols: Array, 
 				o[3].append(b * (p - Vector3.UP * mid).normalized())
 
 
+## Trade counters face local -Z, as in OverworldPlaces. Put the tall silhouette
+## on one end so the trader and their name stay visible from the square.
+static func _counter(o: Array, kind: String) -> void:
+	var iron := Color("#363337")
+	var oak := Color("#725749")
+	var brass := Color("#D99E55")
+	var cloth := P_RED if kind == "smith" else (Color("#6A3532") if kind == "task" else Color("#38454B"))
+	# Three boards, iron straps and a runner folded down the customer side.
+	for i in 3:
+		_pbox(o, Vector3(0, 1.035, (i - 1) * 0.34), Vector3(2.83, 0.09, 0.327), oak, Vector3.ZERO, Color("#967762"))
+		_pbox(o, Vector3(0, 0.2 + i * 0.308, -0.46), Vector3(2.61, 0.28, 0.04), P_WOOD if i == 1 else oak)
+	for x in [-1.17, 1.17]:
+		_pbox(o, Vector3(x, 0.52, -0.49), Vector3(0.15, 0.96, 0.07), iron)
+		for y in [0.18, 0.86]:
+			_pbox(o, Vector3(x, y, -0.54), Vector3(0.065, 0.065, 0.025), brass)
+	_pbox(o, Vector3(0, 1.09, 0), Vector3(1.13, 0.028, 1.06), cloth)
+	_pbox(o, Vector3(0, 0.73, -0.52), Vector3(1.13, 0.75, 0.03), cloth)
+	_pbox(o, Vector3(0, 0.42, -0.545), Vector3(1.13, 0.034, 0.016), brass)
+	# A timber bracket, short chain links and a hanging trade sign.
+	_pbox(o, Vector3(1.37, 1.69, 0.35), Vector3(0.15, 3.52, 0.17), oak)
+	_pbox(o, Vector3(1.86, 3.28, 0.35), Vector3(1.39, 0.15, 0.18), P_WOOD)
+	_pbox(o, Vector3(1.55, 3.07, 0.35), Vector3(0.1, 0.55, 0.11), P_WOOD, Vector3(0, 0, -45))
+	for x in [1.81, 2.29]:
+		_pbox(o, Vector3(x, 3.04, 0.35), Vector3(0.04, 0.4, 0.04), iron)
+	_pbox(o, Vector3(2.05, 2.44, 0.35), Vector3(0.99, 1.0, 0.12), P_DARK)
+	_pbox(o, Vector3(2.05, 2.44, 0.35), Vector3(0.89, 0.9, 0.155), cloth)
+	var mark := func(x: float, y: float, w: float, h: float, a := 0.0, c := P_BONE) -> void:
+		_pbox(o, Vector3(2.05 + x, 2.44 + y, 0.35), Vector3(w, h, 0.185), c, Vector3(0, 0, a))
+	match kind:
+		"smith":
+			# Sword mark, steel and a smith's mallet on the bench.
+			mark.call(0, -0.067, 0.12, 0.45)
+			mark.call(0, -0.29, 0.085, 0.085, 45.0)
+			mark.call(0, 0.15, 0.52, 0.065, 0.0, brass)
+			mark.call(0, 0.25, 0.07, 0.17)
+			for i in 3:
+				_pbox(o, Vector3(-0.92, 1.15 + 0.126 * i, 0.0), Vector3(0.44, 0.125, 0.22), iron, Vector3(0, 7 * i, 0), P_STONE)
+			_pbox(o, Vector3(0.43, 1.17, 0.0), Vector3(0.99, 0.09, 0.09), oak, Vector3(0, -21, 0))
+			_pbox(o, Vector3(0.83, 1.23, 0.15), Vector3(0.25, 0.27, 0.48), iron, Vector3(0, -21, 0), P_STONE)
+			_pbox(o, Vector3(-0.32, 1.15, -0.13), Vector3(0.65, 0.08, 0.14), P_EMBER, Vector3(0, -12, 0))
+		"task":
+			# Four strokes crossed by a fifth. Pinned contracts with wax seals.
+			for i in 4:
+				mark.call(-0.225 + 0.15 * i, 0, 0.061, 0.56, -4.0)
+			mark.call(0, 0, 0.77, 0.07, -27.0, brass)
+			for i in 3:
+				var x := -0.78 + 0.75 * i
+				_pbox(o, Vector3(x, 1.12, 0), Vector3(0.41, 0.055, 0.59), P_BONE, Vector3(0, i * 12 - 9, 0))
+				_pbox(o, Vector3(x, 1.165, -0.16), Vector3(0.11, 0.035, 0.11), P_RED, Vector3(0, 32, 0))
+				_pbox(o, Vector3(x, 0.72, -0.56), Vector3(0.35, 0.46, 0.026), P_BONE, Vector3(0, 0, 6 - 5 * i))
+				for j in 3:
+					_pbox(o, Vector3(x, 0.82 - 0.075 * j, -0.581), Vector3(0.21 - 0.03 * j, 0.02, 0.015), P_DARK)
+		"store":
+			# Balance scales above stacks of coins and stoppered bottles.
+			mark.call(0, 0, 0.064, 0.60, 0.0, brass)
+			mark.call(0, 0.17, 0.65, 0.06, 0.0, brass)
+			mark.call(0, -0.29, 0.32, 0.055, 0.0, brass)
+			for side in [-0.24, 0.24]:
+				mark.call(side, 0.04, 0.04, 0.24)
+				mark.call(side, -0.08, 0.23, 0.066, 0.0, brass)
+				mark.call(side, -0.135, 0.14, 0.057, 0.0, brass)
+			for i in 4:
+				var base := Vector3(-0.97 + (i % 2) * 0.37, 1.08, -0.22 if i < 2 else 0.16)
+				_plathe(o, base, [[0.1, 0], [0.14, 0.24], [0.055, 0.32], [0.055, 0.41], [0, 0.41]], 7, [P_WOOD, P_STONE, brass])
+			for i in 3:
+				var at := Vector3(0.42 + i * 0.24, 1.105, -0.07 + (i % 2) * 0.22)
+				var h := 0.08 + 0.09 * i
+				_plathe(o, at, [[0.116, 0], [0.116, h], [0, h]], 8, [brass, P_BONE])
+
+
 static func prop(key: String) -> Array:
 	if _props.has(key):
 		return _props[key]
@@ -204,6 +274,8 @@ static func prop(key: String) -> Array:
 	var w := P_WOOD
 	var dk := P_DARK
 	match key:
+		"smith", "task", "store":
+			_counter(o, key)
 		"buttress":
 			# The black shaft stays visible from town. Narrow fire-lit cuts
 			# between the ribs carry the colour of the beacon down to the gate.
@@ -547,6 +619,15 @@ static func add_props(root: Node3D, rect: Rect2) -> void:
 		if not rect.has_point(Land.WHARF if wharf else Land.VILLAGE):
 			continue
 		var list: Array = []
+		if not wharf:
+			# Fold the three counters into the existing town mesh and ink pass.
+			for pl in Land.PLACES:
+				if pl.type in ["smith", "task", "store"]:
+					var p: Vector2 = pl.pos
+					var toward := (Land.VILLAGE - p).normalized()
+					var mid := p + toward * 1.2
+					var facing := Basis(Vector3.UP, atan2(-toward.x, -toward.y))
+					list.append([pl.type, Transform3D(facing, Vector3(mid.x, Land.walk_height(p.x, p.y), mid.y))])
 		for p in PROPS:
 			var at := Vector2(p[1], p[2])
 			if (at.y > 70.0) != wharf:
