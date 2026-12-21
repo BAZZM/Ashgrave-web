@@ -383,6 +383,10 @@ func _process(delta: float) -> void:
 
 
 func _text(text: String, pos: Vector2, font_size: int, color: Color, centered := true, zoom := 1.0) -> void:
+	if Look.lean() and Look.cel():
+		var px := LookUi.atlas_size(font_size)
+		zoom *= float(font_size) / px
+		font_size = px
 	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var p := pos - Vector2(w * 0.5, 0) if centered else pos
 	if zoom != 1.0:
@@ -720,6 +724,11 @@ func _draw_meters(s: Vector2) -> void:
 func _plate(r: Rect2, accent: Color, alpha := 1.0) -> void:
 	var p := r.position
 	var e := r.end
+	if Look.lean():
+		# Solid quads batch with the meters on phone GPUs.
+		draw_rect(r, Color(SOOT, SOOT.a * alpha))
+		draw_rect(Rect2(p, Vector2(r.size.x, 3)), accent)
+		return
 	draw_colored_polygon(PackedVector2Array([p + Vector2(12, 0), Vector2(e.x, p.y), e - Vector2(12, 0), Vector2(p.x, e.y)]), Color(SOOT, SOOT.a * alpha))
 	draw_line(p + Vector2(12, 0), Vector2(e.x, p.y), accent, 2.0, true)
 	draw_line(p + Vector2(0, r.size.y), e - Vector2(12, 0), accent, 3.0, true)
@@ -807,6 +816,13 @@ func _draw_buttons() -> void:
 			var filled: bool = duel.dodge_charges >= i + 1
 			var at: Vector2 = side + Vector2((i - (duel.dodge_max - 1) * 0.5) * 25.0, -BTN * 0.5 - 16.0)
 			if Look.cel():
+				if Look.lean():
+					# The full and empty pips need just one silhouette each.
+					_diamond(at, 10.0, BLOOD if filled else Color(0.35, 0.28, 0.25, 0.92))
+					var part := clampf(duel.dodge_charges - i, 0.0, 1.0)
+					if not filled and part >= 0.125:
+						_diamond(at, 9.0 * part, BONE)
+					continue
 				_diamond(at, 11.0, SOOT)
 				_diamond(at, 8.0, Color(BONE, 0.4))
 				var refill: float = clampf(duel.dodge_charges - i, 0.0, 1.0)

@@ -511,6 +511,13 @@ static func _pump() -> void:
 				print("MJ slow job %s %d ms" % [job.get_method(), Time.get_ticks_msec() - t1])
 		if Time.get_ticks_msec() - t0 >= ms or _joining > 0:
 			break
+	# A weapon request can outlive the last outfit. A one-shot sweep posted by
+	# that outfit would return while the weapon was still in flight, keeping
+	# the whole town's raw pieces until another figure finished dressing.
+	if not busy():
+		_sweep()
+		(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_pump)
+		_pumping = false
 
 
 ## A glTF from the cache as a scene, or null.
@@ -950,7 +957,9 @@ func _weapon_model() -> void:
 	holder.add_child(scene)
 	_tint = _look_tint() if _mod else {}
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
-		_cel(mi)
+		# Keep the body silhouette on Safe. The blade's fine inlays and
+		# studs need no extra back-face pass at phone resolution.
+		_cel(mi, not _light)
 	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
 	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
 	var len_ := float(_wrow.tip)
@@ -1081,10 +1090,40 @@ func _hull() -> bool:
 	return _hero or not _light
 
 
+# At street distances the ink pass costs a second draw for every swatch.
+# Change only instance overrides, never the shared outfit. Hysteresis keeps
+# a villager standing at the threshold from switching on every frame.
+var _far_coat := false
+var _street_mats: Array = []
+static var _plain := {}
+func street_lod(distance_sq: float) -> void:
+	if not _taken or _light or not _mod or not Mats.cel():
+		return
+	var far_now := distance_sq > (225.0 if _far_coat else 324.0)
+	if far_now == _far_coat:
+		return
+	_far_coat = far_now
+	if _street_mats.is_empty():
+		for mi: MeshInstance3D in _mod_meshes:
+			if mi.mesh == null:
+				continue
+			for i in mi.mesh.get_surface_count():
+				var ink := mi.get_surface_override_material(i)
+				if ink == null or ink.next_pass == null:
+					continue
+				if not _plain.has(ink):
+					var plain := Mats.copy(ink)
+					plain.next_pass = null
+					_plain[ink] = plain
+				_street_mats.append([mi, i, ink, _plain[ink]])
+	for row in _street_mats:
+		row[0].set_surface_override_material(row[1], row[3] if far_now else row[2])
+
+
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
 ## by what it wears. The next figure in the same outfit (the hero in every duel, a pack of one kind) takes it ready-made:
 ## no piece is fetched, read or joined, and they share the one mesh. The last MADE_MAX outfits are kept (each holds its mesh in video memory).
-const MADE_MAX := 3
+const MADE_MAX := 2
 const MADE_MAX_DESK := 24  # the town (16 outfits), the hero and a tower tier fit; 12 kept re-dressing the town on every return
 static var _made := {}
 static var _made_order: Array = []
@@ -1475,7 +1514,7 @@ func _finish(t_worn: int) -> void:
 	sync()
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
-	_later(_sweep)
+	# _pump releases unused pieces at the end of the last queued job.
 	print("MJ modular %s: %s, %d meshes, build %s; glTF read %d ms so far, dressing %d ms" % [_id, _wear_src, _mod_meshes.size(), build, _ms, Time.get_ticks_msec() - t_worn])
 
 

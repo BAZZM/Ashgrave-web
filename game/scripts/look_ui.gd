@@ -53,6 +53,12 @@ static func body(title_font: Font) -> Font:
 	return title_font if (Look.lean() or "--look-onefont" in OS.get_cmdline_user_args()) else ThemeDB.fallback_font
 
 
+## The two Safe HUDs share glyph atlases. Scale the result to the requested
+## height so a new label doesn't allocate another size and outline texture.
+static func atlas_size(px: int) -> int:
+	return 20 if px <= 24 else (32 if px <= 38 else 52)
+
+
 static func box(hud: Control, r: Rect2, lit: bool, header := 78.0) -> void:
 	var big := r.size.x > 500.0 and r.size.y > 300.0
 	hud.draw_rect(r, _c(Look.ui("lit", SOOT_LIT), 0.95) if lit else Color(SOOT.r, SOOT.g, SOOT.b, 0.93 if big else 0.86))

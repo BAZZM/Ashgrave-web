@@ -225,6 +225,11 @@ static func _mj_on() -> bool:
 
 static func _bare(name_: String) -> Node:
 	if not _bare_of.has(name_):
+		# Templates never enter the tree. Free them before the renderer
+		# closes, even if the player has never switched quality levels.
+		var window := (Engine.get_main_loop() as SceneTree).root
+		if not window.tree_exiting.is_connected(release):
+			window.tree_exiting.connect(release, CONNECT_ONE_SHOT)
 		loads += 1
 		var rig: Node = (load(DIR + name_ + ".glb") as PackedScene).instantiate()
 		rig.scene_file_path = ""
@@ -673,6 +678,8 @@ func _lod(delta: float) -> bool:
 		return true
 	var d2 := global_position.distance_squared_to(cam.global_position)
 	_rank(d2)
+	if is_instance_valid(_mj) and _rig_kind.begins_with("npc_"):
+		_mj.call(&"street_lod", d2)
 	var drawn := d2 <= _cut_most
 	if _rig.visible != drawn:
 		_rig.visible = drawn

@@ -63,11 +63,16 @@ func _chunk_of(p: Vector3) -> Vector2i:
 
 
 func _in_range(k: Vector2i, c: Vector2i) -> bool:
+	# Safe still builds the whole 5x5 area, including the diagonals. Keep
+	# only the nearest blocks of the extra ring for a quick step back.
+	if _compact_ring:
+		return (k - c).length_squared() <= (_load_r + 1) * (_load_r + 1) + 1
 	return absi(k.x - c.x) <= _load_r + 1 and absi(k.y - c.y) <= _load_r + 1
 
 
 ## Chunks built around the hero's (LOAD_R on the desktop tier; the level's `load_r`, quality.gd). Read at each update.
 var _load_r := LOAD_R
+var _compact_ring := false
 
 
 ## Load the chunks around the hero and drop the far ones. Each frame builds only what
@@ -79,6 +84,7 @@ func _update_chunks(build_all := false) -> void:
 		_warm()
 	_follow_quality(build_all)
 	_load_r = int(Run.Quality.value(Run.quality_level(), "load_r", LOAD_R))
+	_compact_ring = Run.quality_level() == "safe"
 	var c := _chunk_of(ow.hero_pos)
 	if not _job.is_empty() and not _in_range(_job.k, c):
 		(_job.root as Node).queue_free()
@@ -284,6 +290,8 @@ func recolour() -> void:
 
 ## Put a chunk's ground and water (if any) into the current look.
 func _apply_look(chunk: Dictionary, textured: bool) -> void:
+	if chunk.has("verge"):
+		chunk.verge.visible = Kit.dressed()
 	var origin: Vector2 = chunk.origin
 	var g: MeshInstance3D = chunk.ground
 	chunk.tex = textured
@@ -510,16 +518,22 @@ func _step_row(cz: int) -> void:
 				_scatter(multi, "reed", "reed", Color(0.4, 0.5, 0.25), p, spin, size)
 			continue
 		var acc := 0.0
+		var kind := ""
 		for row in TABLES[b]:
 			acc += float(row[1])
 			if roll < acc:
+				kind = row[0]
 				_place(chunk, multi, row[0], b, eid, p, spin, size, rng)
 				break
+		if Kit.dressed():
+			Kit.dress().accent(_job, b, kind, p, spin, size)
 
 
 ## Turn what the scatter collected into one MultiMesh per kind of thing.
 func _step_batch() -> void:
 	var root: Node3D = _job.root
+	if Kit.dressed():
+		Kit.dress().finish(_job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
