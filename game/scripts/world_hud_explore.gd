@@ -275,6 +275,8 @@ func draw(s: Vector2) -> void:
 				h.draw_rect(job_rect, Color(0.13, 0.055, 0.06, 0.9))
 		h._text(label, Vector2(58, 141 if detour else 140), 17, GOLD if detour else Color(1, 1, 1, 0.75), false, 392 if gd != null else 518)
 
+	if world.is_land and war == null and world.get("loot") != null:
+		world.loot.draw_finds(h, qy + 22.0)
 	if h._caption != "":
 		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)
 		var cap := _caption_place(s, b)

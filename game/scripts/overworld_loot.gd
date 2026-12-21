@@ -2,8 +2,8 @@ extends RefCounted
 ## Loot on the ground (owner's brief section 5; docs/CONTENT_DATA.md, "Loot"). A land fight's drops (Run.on_win with
 ## `ground`, laid by Overworld.lay_loot) lie where the foe fell: the item's icon (Art) on a billboard, or a small shape
 ## when there is no icon, over a glow and a beam in the rarity's colour (Fx.loot_beam). Walking over one picks it up
-## (Loot.grant) with a pop-up of its name. Everything on the ground goes when the hero enters another region, or after
-## LIFETIME. Pickups and pop-ups are pooled: a node is hidden and kept, not freed, and dressed again for the next drop.
+## (Loot.grant). A region change packs remaining drops. Unclaimed drops expire after LIFETIME.
+## The cel HUD lists recent finds. Other looks retain pooled pop-ups over the pickup position.
 ## Made by Overworld at the first drop, so a land without loot has none of this.
 
 const Mats := preload("res://scripts/mats.gd")
@@ -24,6 +24,9 @@ var live: Array = []
 var _spare: Array = []
 var _pops: Array = []
 var _spare_pops: Array = []
+var _finds: Array = []
+const SHOW := 3
+const READ_TIME := 4.0
 static var _shape_mat_mesh: Mesh
 static var _shape_gear_mesh: Mesh
 
@@ -126,6 +129,11 @@ static func _shape_mat(rarity: String) -> Material:
 
 func tick(delta: float) -> void:
 	var hp: Vector3 = ow.get("hero_pos")
+	for i in range(mini(SHOW, _finds.size()) - 1, -1, -1):
+		_finds[i].age += delta
+		if _finds[i].age >= READ_TIME:
+			_finds.remove_at(i)
+	var picked := false
 	for i in range(live.size() - 1, -1, -1):
 		var k: Dictionary = live[i]
 		k.t = float(k.t) + delta
@@ -136,8 +144,14 @@ func tick(delta: float) -> void:
 		var p: Vector3 = k.pos
 		if Vector2(p.x - hp.x, p.z - hp.z).length() < PICK_R and absf(p.y - hp.y) < 2.5:
 			_collect(i)
+			picked = true
 		elif float(k.t) > LIFETIME:
 			_release(i)
+	if picked:
+		_finish()
+		var sfx: Variant = ow.get("sfx")
+		if sfx != null:
+			sfx.play("pickup", -4.0)
 	for i in range(_pops.size() - 1, -1, -1):
 		var q: Dictionary = _pops[i]
 		q.t = float(q.t) + delta
@@ -156,14 +170,91 @@ func tick(delta: float) -> void:
 func _collect(i: int) -> void:
 	var k: Dictionary = live[i]
 	var d: Dictionary = k.d
-	var text := Loot.grant(d)
-	Run.save()
-	_pop(k.pos, text, d.rarity)
-	var sfx: Variant = ow.get("sfx")
-	if sfx != null:
-		sfx.play("pickup", -4.0)
+	_grant(d, k.pos, false)
 	_say("LOOT got %s x%d %s mat=%d owned=%s gold=%d" % [d.id, int(d.n), d.rarity, Run.mat(d.id), Run.data.inventory.has(d.id), int(Run.data.gold)])
 	_release(i)
+
+
+## The same grant handles a pickup and items packed on a region change.
+## Use the actual inventory changes to distinguish spares, sales and new gear.
+func _grant(d: Dictionary, at: Vector3, packed: bool) -> void:
+	var id: String = d.id
+	var gold := int(Run.data.gold)
+	var owned: bool = Run.data.inventory.has(id)
+	var spares := Run.spares(id)
+	var text := Loot.grant(d)
+	if not Look.cel():
+		if not packed:
+			_pop(at, text, d.rarity)
+		return
+	if text.is_empty():
+		return
+	var note := ""
+	if not Craft.MATS.has(id):
+		var parts := PackedStringArray()
+		if not owned:
+			parts.append("Compare in Bag" if Run.can_use(id) else Items.gate_label(id))
+		if Run.spares(id) > spares:
+			parts.append("Combine at the smith")
+		if int(Run.data.gold) > gold:
+			parts.append("Sold for %d garlic" % (int(Run.data.gold) - gold))
+		note = "   •   ".join(parts)
+	_finds.append({"id": id, "title": Loot.label(d), "rarity": d.rarity, "packed": packed, "note": note, "age": 0.0})
+
+
+## Read the bag after the entire pile has been collected. A second ingredient
+## from the same pile can unlock the recipe suggested by the first.
+func _finish() -> void:
+	Run.save()
+	for row in _finds:
+		if Craft.MATS.has(row.id):
+			row.note = _use(row.id)
+
+
+static func _use(id: String) -> String:
+	var best := {}
+	var score := INF
+	for r: Dictionary in Craft.RECIPES:
+		if not r["in"].has(id) or Craft.already_has(r):
+			continue
+		var gap := maxi(0, int(r.level) - Run.skill(r.skill))
+		var rank := float(gap * 100 + int(r.level))
+		if Craft.blocker(r).is_empty():
+			rank -= 1000.0
+		if rank < score:
+			best = r
+			score = rank
+	if best.is_empty():
+		return "Sell for %d garlic each" % int(Craft.MATS[id].price)
+	var skill: String = Craft.SKILLS[best.skill].name
+	var recipe := Craft.label(best)
+	if Craft.blocker(best).is_empty():
+		return "%s   •   Make %s now" % [skill, recipe]
+	if Run.skill(best.skill) < int(best.level):
+		return "%s   •   %s %d" % [recipe, skill, best.level]
+	var missing := Craft.missing_material(best)
+	if missing != "":
+		return "%s   •   Need %d %s" % [recipe, int(best["in"][missing]) - Run.mat(missing), Craft.MATS[missing].name]
+	return "%s   •   %s" % [recipe, Craft.blocker(best)]
+
+
+## One legible row per find, even when several drops share the same position.
+func draw_finds(h, y: float) -> void:
+	for i in mini(SHOW, _finds.size()):
+		var row: Dictionary = _finds[i]
+		var a := clampf((READ_TIME - float(row.age)) * 2.5, 0.0, 1.0)
+		var x := 34.0 - 14.0 * pow(1.0 - minf(1.0, float(row.age) * 6.0), 2)
+		var color := Loot.color(row.rarity).lightened(0.42)
+		h.draw_rect(Rect2(x, y, 366, 68), Color(0.075, 0.055, 0.068, 0.92 * a))
+		h.draw_rect(Rect2(x, y, 4, 68), Color(color, a))
+		if not Art.draw_item(h, row.id, Rect2(x + 10, y + 9, 50, 50), a):
+			h._diamond(Vector2(x + 35, y + 34), 17.0, Color(color, a))
+			h._diamond(Vector2(x + 35, y + 34), 11.0, Color(0.15, 0.09, 0.12, a))
+		var tag := "PACKED" if row.packed else ("%d HELD" % Run.mat(row.id) if Craft.MATS.has(row.id) else str(row.rarity).to_upper())
+		h._text(row.title, Vector2(x + 69, y + 27), 21, Color(1, 0.94, 0.84, a), false, 195)
+		h._text(tag, Vector2(x + 316, y + 26), 15, Color(color, a), true, 80)
+		h._text(row.note, Vector2(x + 69, y + 52), 17, Color(0.86, 0.83, 0.78, a), false, 286)
+		y += 73.0
 
 
 func _release(i: int) -> void:
@@ -212,9 +303,9 @@ func clear(grant := false) -> void:
 	for i in range(live.size() - 1, -1, -1):
 		if grant:
 			var d: Dictionary = live[i].d
-			Loot.grant(d)
+			_grant(d, live[i].pos, true)
 			_say("LOOT kept %s x%d" % [d.id, int(d.n)])
 		_release(i)
 	if grant:
-		Run.save()
+		_finish()
 	_say("LOOT cleared")

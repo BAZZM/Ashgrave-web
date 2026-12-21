@@ -2593,6 +2593,13 @@ func _lt_main() -> void:
 	ow.loot.clear()
 	ow.lay_loot(ow.hero_pos + Vector3(4, 0, 0), [{"id": "bone", "n": 1, "rarity": "common"}])
 	qb_check(ow.loot.live.size() == 1 and ow.loot.root.get_child_count() == pool, "after a region change the ground is clear and a new drop reuses a pooled pickup")
+	var bones := Run.mat("bone")
+	ow.loot.clear(true)
+	ow.loot.clear(true)
+	qb_check(ow.loot.live.is_empty() and Run.mat("bone") == bones + 1, "crossing the region boundary packs the remaining bone exactly once")
+	if preload("res://scripts/look.gd").cel():
+		var found: Dictionary = {} if ow.loot._finds.is_empty() else ow.loot._finds.back()
+		qb_check(found.get("id") == "bone" and found.packed and not found.note.is_empty(), "the packed bone has a use in the field HUD")
 	var fails := int(Engine.get_meta("qb_fails", 0))
 	print("LOOTBOT DONE" if fails == 0 else "LOOTBOT FAILED %d" % fails)
 	ow.get_tree().quit()
@@ -2613,6 +2620,11 @@ func _lt_shot(which: String) -> void:
 	var fwd := Vector3(-sin(ow.cam_yaw), 0, -cos(ow.cam_yaw))
 	var side := Vector3(fwd.z, 0, -fwd.x)
 	match which:
+		"pile":
+			ow.lay_loot(at + fwd * 2.5, [{"id": "bone", "n": 2, "rarity": "common"}, {"id": "cinder", "n": 1, "rarity": "common"}, {"id": "crown_shard", "n": 1, "rarity": "rare"}])
+			await _qb_frames(4)
+			_ar_put(at + fwd * 2.5, ow.cam_yaw)
+			await _qb_frames(8)
 		"ground":
 			var row := [["bone", "common"], ["warden_bell", "uncommon"], ["crown_shard", "rare"], ["ballad_breaker", "legendary"]]
 			for i in row.size():
