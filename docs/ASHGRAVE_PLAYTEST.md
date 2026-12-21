@@ -11,6 +11,12 @@ Preserve existing saves and try a fresh heir in Full, with the cel look and modu
 5. Check the anvil with a recipe missing a material. Follow the source hint and return after gathering. A newly crafted weapon above the heir's Blade level belongs in the bag until the skill gate opens.
 6. Compare the Warden's Brand route with the Pyre Greatsword at Blade 8. Check whether the new ingredient drops encourage a trip into dangerous country. Record travel, failures and repeat fights separately.
 
+## Inspecting equipment
+
+Open the bag with I or the Bag button. In the cel look, drag the heir sideways to turn the outfit. The pose holds when you let go. Try this at the smith with a counter between the camera and your boots, then check the back of the cloak and the off hand. Hone or equip an owned item. The portrait uses the live figure, so watch for the changed gear to finish loading.
+
+Close the menu and check that you face the same way in town. Repeat in the tower and in Safe. Full uses a sun disc behind the heir. Safe uses a plain backdrop. Switching tabs should keep your chosen angle, and reopening the bag should bring the idle movement back.
+
 ## Reproducible comparisons
 
 Run `python3 tools/forge_path.py 3dcfdee` for the old and new ingredient chains. Starting-node counts express XP thresholds at the testing rate. Travel, better tools and failed attempts change real time. The encounter averages are expectations. They do not guarantee a drop on a particular kill.

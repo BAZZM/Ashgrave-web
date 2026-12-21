@@ -339,6 +339,9 @@ func draw(s: Vector2) -> void:
 		h._text(foot, Vector2(p.position.x + 182 + (p.size.x - 200) * 0.5, p.end.y - 20), 17, Color(1, 1, 1, 0.9), true, p.size.x - 220)
 
 	var st := Run.stats()
+	if h.fitting != null:
+		_draw_fitting(s, st)
+		return
 	var lx := 44.0
 	var ly := s.y - 216.0
 	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 222), Color(0, 0, 0, 0.5))
@@ -348,6 +351,23 @@ func draw(s: Vector2) -> void:
 	for i in rows.size():
 		h._text(rows[i][0], Vector2(lx, ly + 32 + i * 26.0), 17, Color(1, 1, 1, 0.75), false)
 		h._text(rows[i][1], Vector2(lx + 210, ly + 32 + i * 26.0), 17, Color.WHITE, false)
+
+
+func _draw_fitting(s: Vector2, st: Dictionary) -> void:
+	var mid := s.x * 0.19
+	var edge := s.x * 0.36 - 20.0
+	h._text("‹     DRAG TO TURN     ›", Vector2(mid, 58), 18, GOLD)
+	var y := s.y - 155.0
+	h.draw_rect(Rect2(22.0, y, edge - 22.0, 131.0), Color(0.047, 0.037, 0.043, 0.9))
+	h.draw_line(Vector2(22, y), Vector2(edge, y), Color("#bc3933"), 2)
+	h._text("COMBAT %d" % Run.combat_level(), Vector2(38, y + 29), 21, GOLD, false)
+	var names := ["Health", "Damage", "Cuts / sec", "Shield", "Defence", "Dodges"]
+	var vals := ["%d" % st.max_hp, "%.1f" % st.damage, "%.1f" % (1.0 / float(st.slash_lock)), "%d" % st.shield_max, "%d" % st.defence, "%d" % st.dodge_max]
+	var w := (edge - 22.0) * 0.5
+	for i in names.size():
+		var pos := Vector2(38 + (i / 3) * w, y + 60 + (i % 3) * 27)
+		h._text(names[i], pos, 17, Color("#d9ceba"), false, w - 76.0)
+		h._text(vals[i], pos + Vector2(w - 52.0, 0), 17, Color.WHITE)
 
 
 ## An item card's icon (Art): frame and icon at the card's left, and how far its text moves right; 0 and nothing

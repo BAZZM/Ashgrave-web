@@ -532,9 +532,9 @@ func _process(delta: float) -> void:
 		hero.set_walk(0.0)
 		if bots != null:
 			bots.golden_pose()
-		if hud.screen in ["bag", "shop"]:
-			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		mover._update_camera(delta)
+		if hud.screen in ["bag", "shop"]:
+			hud.show_gear(hero, cam, cam_yaw, _t)
 		return
 	mover._move_hero(delta)
 	mover._update_camera(delta)
