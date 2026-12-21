@@ -11,6 +11,17 @@ Preserve existing saves and try a fresh heir in Full, with the cel look and modu
 5. Check the anvil with a recipe missing a material. Follow the source hint and return after gathering. A newly crafted weapon above the heir's Blade level belongs in the bag until the skill gate opens.
 6. Compare the Warden's Brand route with the Pyre Greatsword at Blade 8. Check whether the new ingredient drops encourage a trip into dangerous country. Record travel, failures and repeat fights separately.
 
+## Earning the first hone
+
+Start a fresh heir without screenshot flags. A new heir has zero garlic. The screenshot fixture gives spending money and materials, so it cannot establish how fast a player earns an upgrade.
+
+1. Visit Brannoc in Ballusbag and try the 150 garlic hone. Check the shortfall and select **Find work**, or press **T** at the smith. The existing ember trail and map should point to the Tally Post south of the square.
+2. Take a job at the post. Check the target, count and reward. Follow the embers toward its region. Once the trail locates a nearby target it shows the foe's name and distance. Check the map again.
+3. Tap the hunt line or press **T** to return to the story. Repeat to pick the job back up. Switching routes should keep both the job and story progress intact.
+4. After three qualifying kills, follow the trail back for payment. Claim it once. The active job route should now lead to the smith. Try the hone again. Record the actual total including combat earnings, any spending and the job payout.
+
+The job is saved. The temporary route applies only in this land session. Toggling it off restores the previous story trail setting. The tower and War maps have no land job button.
+
 ## Inspecting equipment
 
 Open the bag with I or the Bag button. In the cel look, drag the heir sideways to turn the outfit. The pose holds when you let go. Try this at the smith with a counter between the camera and your boots, then check the back of the cloak and the off hand. Hone or equip an owned item. The portrait uses the live figure, so watch for the changed gear to finish loading.

@@ -19,6 +19,7 @@ var h: WorldHud
 var _trk: Array = []
 ## Where a tap rests or wakes the ember trail (set as its line is drawn).
 var guide_rect := Rect2()
+var job_rect := Rect2()
 var _trk_rev := -1
 var _mk := {}
 var _mk_rev := -1
@@ -244,22 +245,35 @@ func draw(s: Vector2) -> void:
 	if _trk_rev != Quests.rev:
 		_trk_rev = Quests.rev
 		_trk = h.tracker_lines()
-	var qy := 166.0 if world.is_land and not Run.data.task.is_empty() else 140.0
+	var gd: Variant = world.get("guide")
+	var detour: bool = gd != null and gd.job != ""
+	var qy := 166.0 if world.is_land and (detour or not Run.data.task.is_empty()) else 140.0
 	for line in ([] if war != null else _trk):
 		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, 520.0)
 		qy += 22.0
 	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
 	guide_rect = Rect2()
-	var gd: Variant = world.get("guide")
 	if gd != null and war == null:
 		var gl: String = gd.line()
 		if gl != "":
 			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
 			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, 520.0)
 			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
-	if world.is_land and not Run.data.task.is_empty():
+	job_rect = Rect2()
+	if world.is_land and (detour or not Run.data.task.is_empty()):
 		var tk: Dictionary = Run.data.task
-		h._text("Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need], Vector2(58, 140), 17, Color(1, 1, 1, 0.75), false)
+		var label := "Visit the Tally Post" if gd == null or gd.job != "smith" else "Return to the smith"
+		if not tk.is_empty():
+			label = "Hunt: %s %d of %d" % [Land.FOES[tk.foe].name, tk.have, tk.need]
+			if gd != null:
+				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  ·  %d garlic" % [label, tk.gold])
+		if gd != null:
+			var action := "Story" if detour else "Track job"
+			label += "     " + (action if Look.touch() else "[T] " + action)
+			job_rect = Rect2(38, 120, 426, 31)
+			if detour:
+				h.draw_rect(job_rect, Color(0.13, 0.055, 0.06, 0.9))
+		h._text(label, Vector2(58, 141 if detour else 140), 17, GOLD if detour else Color(1, 1, 1, 0.75), false, 392 if gd != null else 518)
 
 	if h._caption != "":
 		var a := clampf(h._caption_age * 3.0, 0.0, 1.0)

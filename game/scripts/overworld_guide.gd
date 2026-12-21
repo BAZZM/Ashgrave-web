@@ -40,6 +40,9 @@ var _mmi: MultiMeshInstance3D
 var _ring: MeshInstance3D
 var _goal := {}
 var _goal_rev := -1
+## A temporary detour. Leave the story selection and saved guide preference alone.
+var job := ""
+var _was_on := false
 var _path := PackedVector2Array()
 var _path_t := 9.0
 var _flow := 0.0
@@ -61,6 +64,9 @@ func _init(owner_world: Node3D) -> void:
 
 
 func toggle() -> void:
+	if job != "":
+		toggle_job()
+		return
 	on = not on
 	Run.data.settings["guide"] = on
 	Run.save()
@@ -270,7 +276,48 @@ func route(from: Vector2, to: Vector2) -> PackedVector2Array:
 
 # ---------------------------------------------------------------- what the HUD asks
 
+func toggle_job(restart := false) -> void:
+	if job == "" or restart:
+		if job == "":
+			_was_on = on
+		on = true
+		job = "post"
+		Run.captions.append("Follow the embers. Tap the job line to return to your story.")
+	else:
+		job = ""
+		on = _was_on
+		Run.captions.append("Back to the story." if on else "The embers rest.")
+	_goal_rev = -1
+	_path_t = 9.0
+	_path.clear()
+
+
+func _job_goal() -> Dictionary:
+	var task: Dictionary = Run.data.task
+	var phase := job
+	if not task.is_empty():
+		phase = "claim" if int(task.have) >= int(task.need) else "hunt"
+	elif job == "claim" or job == "hunt":
+		phase = "smith"
+	if phase != job or _goal_rev == -1:
+		job = phase
+		_goal_rev = Quests.rev
+		_path_t = 9.0
+		_path.clear()
+		match job:
+			"post": _goal = _at_place("task", "")
+			"claim": _goal = _at_place("task", "", "Tally Post")
+			"smith": _goal = _at_place("smith", "")
+			"hunt": _goal = _foe(str(task.foe), "")
+		if _goal.is_empty():
+			toggle_job()
+			return current()
+	return _goal
+
+
 func current() -> Dictionary:
+	if job != "":
+		return _job_goal()
 	if _goal_rev != Quests.rev:
 		_goal_rev = Quests.rev
 		_goal = goal()
@@ -293,8 +340,10 @@ func line() -> String:
 		return ""
 	if not on:
 		return "The embers rest  (G)"
+	if _path.is_empty():
+		return str(g.label)
 	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
-	if hero.distance_to(g.pos) <= float(g.r) + 2.0:
+	if hero.distance_to(g.get("target", g.pos)) <= float(g.r) + 2.0:
 		return "The embers gather here: %s" % g.label
 	var total := far()
 	var way := _along(minf(18.0, total)) - hero
@@ -422,6 +471,12 @@ func tick(delta: float) -> void:
 	_path_t += delta
 	if _path_t > 0.5 or _path.is_empty():
 		_path_t = 0.0
+		# Once the trail finds a live quarry, measure to that foe instead of
+		# subtracting a whole region's search radius from the last few metres.
+		if job == "hunt":
+			g.target = aim
+			g.r = 2.0 if aim != g.pos else 26.0
+			g.label = Land.FOES[g.foe].name if aim != g.pos else Land.region_of(g.foe)
 		_path = route(hero, aim)
 	else:
 		_path[0] = hero
