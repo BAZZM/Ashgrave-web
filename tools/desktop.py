@@ -2,6 +2,7 @@
 """Build the desktop game (Windows, and Linux for testing): the stock Godot 4.5.2 export template plus one pack.
 
     python3 tools/desktop.py                 # Windows: dist/BonsaiBadmen44-windows.zip
+    python3 tools/desktop.py --playtest --update-url=  # add a Windows launcher with local, isolated saves
     python3 tools/desktop.py --linux         # Linux too: dist/BonsaiBadmen44-linux.zip
     python3 tools/desktop.py --pack-only     # only dist/desktop/BonsaiBadmen44.pck (for running with a Godot binary)
     python3 tools/desktop.py --single        # and dist/BonsaiBadmen44.exe: one file, the pack inside the .exe
@@ -464,8 +465,44 @@ def template(platform: str) -> Path:
     return path
 
 
+def playtest_launcher() -> bytes:
+    """Scope the profile to this process and its game. Never fall back to the owner's profile."""
+    script = r"""@echo off
+setlocal DisableDelayedExpansion
+set "APPDATA=%~dp0Playtest"
+set "LOCALAPPDATA=%~dp0Playtest"
+if not exist "%APPDATA%\" mkdir "%APPDATA%"
+if not exist "%APPDATA%\" goto unavailable
+type nul >> "%APPDATA%\.write-check" || goto unavailable
+"%~dp0BonsaiBadmen44.exe" -- --offline --figures=mod
+exit /b %ERRORLEVEL%
+:unavailable
+echo Extract the whole ZIP to a writable folder and try again.
+pause
+exit /b 1
+"""
+    return script.replace("\n", "\r\n").encode("ascii")
+
+
 def readme(platform: str) -> str:
     run = NAME + (".exe" if platform == "windows" else ".x86_64")
+    if platform == "windows" and "--playtest" in sys.argv:
+        return r"""BONSAI BADMEN 44   /   ASHGRAVE   /   WINDOWS PLAYTEST
+
+Extract the whole ZIP into a new writable folder.
+Open Playtest.cmd to play offline with the modular cast and a separate save.
+Use it again to continue. This copy keeps progress and settings under
+Playtest\Godot\app_userdata\BONSAI BADMEN 44 beside the launcher.
+Keep the Playtest folder if you want to keep that progress.
+
+Launching BonsaiBadmen44.exe directly uses your normal profile and network
+settings. Keep BonsaiBadmen44.pck beside the executable. Updates are off.
+
+F10 opens settings. F11 toggles fullscreen. Use Full for the market signs.
+Move with WASD. Interact with E. Open the bag with I and the map with M.
+
+Made with the Godot Engine (MIT licence, see THIRD_PARTY_NOTICES.md).
+"""
     return """BONSAI BADMEN 44 (desktop build)
 
 Run %s. Keep %s.pck next to it: it is the game.
@@ -480,6 +517,8 @@ Made with the Godot Engine (MIT licence, see THIRD_PARTY_NOTICES.md).
 
 
 def main() -> int:
+    if "--playtest" in sys.argv and _arg("update-url") != "":
+        sys.exit("Use --playtest with --update-url= to keep the playtest build fixed.")
     if "--make-icon" in sys.argv:
         make_icon()
         return 0
@@ -507,6 +546,8 @@ def main() -> int:
             zf.writestr(info, exe_bytes(platform))
             zf.writestr("%s/%s.pck" % (NAME, NAME), pack)
             zf.writestr("%s/README.txt" % NAME, readme(platform))
+            if platform == "windows" and "--playtest" in sys.argv:
+                zf.writestr("%s/Playtest.cmd" % NAME, playtest_launcher())
             for n in NOTICES:
                 if (ROOT / n).is_file():
                     zf.write(ROOT / n, "%s/%s" % (NAME, n))
