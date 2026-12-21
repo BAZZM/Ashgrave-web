@@ -47,6 +47,7 @@ signal finished
 
 var seq_id := ""
 var _card: Dictionary = {}
+var _brief: Array = []
 var _shots: Array = []
 var _i := -1
 var _line := 0
@@ -167,12 +168,13 @@ static func play(host: Node, id: String, done := Callable(), pause := true) -> N
 
 ## The boss card for a foe (cutscenes.json cards.bosses, by the name the game shows), or null when it has none or under
 ## a test argument (unless `force`).
-static func boss_card(host: Node, foe_name: String, done := Callable(), force := false) -> Node:
+static func boss_card(host: Node, foe_name: String, done := Callable(), force := false, brief := []) -> Node:
 	var row: Variant = data().get("cards", {}).get("bosses", {}).get(foe_name)
 	if row == null or host == null or (quiet() and not force):
 		return null
 	var c: Node = (load(SELF) as GDScript).new()
 	c._card = row
+	c._brief = brief
 	c.seq_id = "card:" + str(row.id)
 	c._done = done
 	_attach(host, c)
@@ -678,6 +680,11 @@ func _draw_card(s: Vector2, a: float) -> void:
 		ny += tfs * 1.5
 		f.draw_string_outline(ci, Vector2(nx + nfs * 0.1, ny), row, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs, 5, Color(INK.r, INK.g, INK.b, ta))
 		f.draw_string(ci, Vector2(nx + nfs * 0.1, ny), row, HORIZONTAL_ALIGNMENT_LEFT, -1, tfs, Color(EMBER.r, EMBER.g, EMBER.b, ta))
+
+	if not _brief.is_empty():
+		var ht := minf(88, s.y * 0.115)
+		var rect := Rect2(nx, minf(maxf(ny + 16, s.y * 0.69), s.y * 0.93 - ht), room, ht)
+		load("res://scripts/duel_marks.gd").draw_card(self, _brief, rect, ta)
 
 
 static func _grow(pts: PackedVector2Array, by: float) -> PackedVector2Array:

@@ -19,7 +19,6 @@ const Mats := preload("res://scripts/mats.gd")  # every material and shader is m
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
 const Gait := preload("res://scripts/rig_gait.gd")  # walk, run and faster than the run clip: the numbers and the sums
-const BladeTrail := preload("res://scripts/blade_trail.gd")
 const DIR := "res://assets/rig/"
 const CHEST_YAW := 20.0
 const HIT_YAW := 16.0
@@ -122,7 +121,7 @@ var _test_v := -1.0
 static var _runtest := -2.0
 var _flash_tw: Tween
 var _tell_tw: Tween
-var _trail: BladeTrail
+var _trail: Variant  # blade_trail.gd, allocated only when needed on Safe
 var _trail_time := 0.0
 var _trail_color := Color(1, 0.9, 0.7)
 
@@ -306,7 +305,11 @@ func _start_player() -> void:
 	_ap.root_node = NodePath("..")
 	_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_ap.add_animation_library(&"", library())
-	_build_trail()
+	# A roaming Safe figure has no streak to draw. Idle frames clear the
+	# trail history, so the first swing can start with a fresh mesh.
+	_trail_time = 0.0
+	if not Looks.lean():
+		_build_trail()
 	_chest_off = Quaternion.IDENTITY
 	_spine_off = Quaternion.IDENTITY
 	_gait_rot.clear()
@@ -710,7 +713,7 @@ func _on_bone(bone: String, name_: String) -> BoneAttachment3D:
 
 
 func _build_trail() -> void:
-	_trail = BladeTrail.new()
+	_trail = (load("res://scripts/blade_trail.gd") as GDScript).new()
 	add_child(_trail)
 
 
@@ -1268,9 +1271,13 @@ func _swing_trail(color: Color, t := 0.22) -> void:
 
 
 func _update_trail(delta: float) -> void:
-	if _tip == null or _trail == null:
+	if _tip == null:
 		return
 	var swinging := _trail_time > 0.0
+	if _trail == null:
+		if not swinging:
+			return
+		_build_trail()
 	if swinging:
 		_trail_time -= delta
 	_trail.color = _trail_color

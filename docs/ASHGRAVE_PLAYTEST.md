@@ -39,3 +39,15 @@ Run `python3 tools/build.py --check`, `python3 tools/content_lint.py`, `python3 
 ## Decisions for playtesting
 
 Watch how often players can improve their blade before unlocking the next tier. Compare the price of a hone against the effort of finding a spare. Check readability on a physical phone, especially when several foes attack together. Keep the existing War changes on hold while melee reach and ranged matchups are investigated separately.
+
+## Reading a duel and earning a keepsake
+
+Use the cel look, modular figures and attack assistance. In the tower, look for the Cinder Warden on stair one and Gravemaul on stair three. In the land, try a Poacher, then a quest boss such as the Drowned Abbess. Play a second time with attack assistance off. PvP and the classic presentation keep their existing combat prompts.
+
+- Major foes show one counter and the Hollow Assassin keepsake available for that encounter. A shared trophy already earned on another route says **Claimed**. The boss portraits are existing story illustrations. The duel uses the live modular figures.
+- A count beside the parry or dodge instruction gives the current swing and total swings. The last attack can still be a feint. Wait for the timing cue. The first warning has a lower tone for a dodge or a heavy blow and a higher one for an incoming shot. A perfect deflection returns the shot.
+- After a completed chain, look for **Open / Strike**. Drag to cut before the gold line runs out. A posture break still has its own execution prompt. A guard crush, a missed thrust or a failed deflection can now change the advice on the result screen.
+- On a first victory, compare the seal in the recap to the one on the opening card. Open Gear with **I**, choose **Lineage**, then **Hollow Assassin**. A mark is worn automatically. **My Look** clears a temporary preview. Level milestones are 1, 10, 25, 45, 70 and 90 in the combined combat level.
+- Repeat a floor or beat the alternate foe. Check for **Claimed** and no second reward chime for that trophy. Sparing Gaz still counts. Existing cutscenes, mercy choices, ending text, loot and combat timing are preserved.
+
+For a disposable automated Windows encounter use `BonsaiBadmen44.exe -- --offline --figures=mod --autoplay=x --kind=guardian --floor=3 --skills=20 --cutscene=card`. This simulates a tower fight and quits at the result. Use a regular game to inspect the recap. A test jump can mark earlier tower floors as cleared. Only the fought guardian's newly earned keepsake belongs on its recap.

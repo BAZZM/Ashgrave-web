@@ -487,7 +487,14 @@ func begin() -> void:
 	enemy.play(&"taunt")
 	sfx.play("break", -8.0, 0.0)
 	# A boss's title card (cutscene.gd) stands in for the name banner.
-	if not pvp.is_empty() or Cutscene.boss_card(self, def.display_name, Callable(), Cutscene.card_asked()) == null:
+	var card: Node
+	if pvp.is_empty():
+		if Look.cel():
+			load("res://scripts/duel_marks.gd").begin(_enc, reward)
+		card = Cutscene.boss_card(self, def.display_name, Callable(), Cutscene.card_asked(), reward.get("brief", []))
+	if card == null:
+		if reward.has("brief"):
+			reward.short_intro = true
 		hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
@@ -782,7 +789,7 @@ func tell_color() -> Color:
 	return Color(1.0, 0.6, 0.15)
 
 
-func _hurt(dmg: float, dir: int) -> void:
+func _hurt(dmg: float, dir: int, cause := "") -> void:
 	if warded:
 		warded = false
 		hud.banner("WARDED", Color(0.6, 0.75, 1.0), 0.6)
@@ -804,6 +811,8 @@ func _hurt(dmg: float, dir: int) -> void:
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
+	if pvp.is_empty() and Look.cel():
+		reward.last_hit = cause
 	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d dmg=%.0f gap=%.1f" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000), dmg, gap])
 	stats.dmg_taken += dmg
 	_add_surge(6.0)
@@ -1612,6 +1621,8 @@ func _end(outcome: String) -> void:
 			var up := Run.train(sk, gains[sk])
 			# Use the credited XP, including the active rate. Never train twice.
 			reward.gains.append([Craft.SKILLS[sk].name, Run.skill_xp(sk) - before, Run.skill(sk), up, sk])
+	if reward.has("start_marks"):
+		load("res://scripts/duel_marks.gd").finish(reward)
 	Run.gain_mastery(int(stats.sword_dmg))
 	Run.xp_log.clear()
 	Run.save()
