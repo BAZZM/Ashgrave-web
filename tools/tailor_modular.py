@@ -254,18 +254,23 @@ def clip(poly):
     return poly
 
 
-def embroidery(part, swatch, shapes):
+def embroidery(part, swatch, shapes, *, front=None):
     # Preserve the folds of both moving panels. Skin and morph every new
     # stitch with the interpolated weights of its own underlying triangle.
     pts, norms, joints, weights, triangles, morph, keys = [],[],[],[],[],[],{}
-    for p in part.parts[1:3]:
+    panels = part.parts[1:3] if front is None else [part.parts[front]]
+    for p in panels:
         pos,nor,jnt,wts = [part.array(p["attributes"][k]).astype(float)
                           for k in ("POSITION","NORMAL","JOINTS_0","WEIGHTS_0")]
         shifts = np.stack([deltas(part,t["POSITION"]) for t in p["targets"]],axis=1)
         for f in part.array(p["indices"]).reshape(-1,3):
             face = pos[f]
             matrix = np.column_stack([face[:,:2],np.ones(3)])
-            if np.linalg.det(matrix) > -1e-7:
+            panel_det = np.linalg.det(matrix)
+            if front is None:
+                if panel_det > -1e-7:
+                    continue
+            elif abs(panel_det) < 1e-7 or face[:,2].mean() < .045:
                 continue
             inv = np.linalg.inv(matrix)
             def put(bary):
@@ -273,8 +278,10 @@ def embroidery(part, swatch, shapes):
                 key=tuple(np.round(point,6))
                 if key not in keys:
                     keys[key]=len(pts)
-                    pts.append(point-[0,0,.009])
+                    pts.append(point-[0,0,.009] if front is None else point+[0,0,.008])
                     n=bary @ nor[f]
+                    if front is not None and n[2] < 0:
+                        n = -n
                     norms.append(n/np.linalg.norm(n))
                     morph.append(np.tensordot(bary,shifts[f],axes=1))
                     wt=np.bincount(jnt[f].astype(int).ravel(),(wts[f]*bary[:,None]).ravel(),minlength=4)
@@ -290,6 +297,9 @@ def embroidery(part, swatch, shapes):
                     if abs(det)<.0002:
                         continue
                     ids=[put(v) for v in corner]
+                    # Skirt panels from different exports have opposite winding.
+                    if front is not None and panel_det < 0:
+                        ids.reverse()
                     triangles.extend(ids if det>0 else ids[::-1])
     mat=len(part.mats)
     part.mats.append(swatch)

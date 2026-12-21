@@ -263,6 +263,13 @@ func _decide() -> void:
 		return
 	_veil()
 	var o: Variant = _man_outfits.get(_outfit_name())
+	# Swatches belong to the outfit, never to a shared glTF material. The
+	# ready-made mesh key already includes _look_tint(), including on Safe.
+	if o is Dictionary and o.get("dyes") is Dictionary:
+		for swatch in o.dyes:
+			var hex := str(o.dyes[swatch])
+			if hex.length() == 6 and Color.html_is_valid(hex):
+				_outfit_dyes[swatch] = [Color.html(hex), 1.0]
 	_scale = clampf(float(o.get("scale", 1.0)), 0.2, 5.0) if o is Dictionary else 1.0
 	var more := _arg("mjscale")
 	if more.is_valid_float() and more.to_float() > 0.0:
@@ -567,6 +574,9 @@ static func _sweep() -> void:
 		for file in _bytes:
 			kb += (_bytes[file] as PackedByteArray).size() / 1024
 		print("MJ sweep: %d files' bytes held (%d KB), %d read scenes, %d ready-made outfits, %d shared materials" % [_bytes.size(), kb, _packed.size(), _made.size(), _flat_mats.size()])
+	# The merged meshes point at _paint_mats. Weapons and any unmerged
+	# surfaces retain their own references to the source materials.
+	_flat_mats.clear()
 	for file in _packed.keys():
 		if not _pinned.has(file):
 			_packed.erase(file)
@@ -592,6 +602,21 @@ static func _toned(col: Color) -> Color:
 
 
 static var _flat_mats := {}
+static var _paint_mats := {}
+
+# The finished outfit stores flat colours in its vertices. One draw per ink
+# treatment (plain or glowing, outlined or not), regardless of the dye count.
+static func _paint(hull: bool, ember: bool) -> ShaderMaterial:
+	var key := int(hull) * 2 + int(ember)
+	if not _paint_mats.has(key):
+		var mat := Mats.fresh_shaded("mjcel", {"painted": true, "glow": 1.2 if ember else 0.0})
+		if hull:
+			mat.next_pass = Looks.hull(0.0)
+		_paint_mats[key] = mat
+	return _paint_mats[key]
+
+
+
 static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
@@ -627,6 +652,8 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			if Mats.cel() and hull:
 				mat.next_pass = Looks.hull(0.0)
 			if shared != "":
+				mat.set_meta(&"mj_rgb", flat_col)
+				mat.set_meta(&"mj_ember", ember)
 				_flat_mats[shared] = mat
 		if n <= 1:
 			m.material_override = mat
@@ -1260,6 +1287,7 @@ func _hide_slots(pieces: Array) -> Array:
 ## body slot, then what the equipped items change, slot by slot: `kinds` rows first (an item slot whose id holds one of
 ## `id_has`, or whose look has one of the `look` values, as Items.hero_look gives `helm: great`), then `items` rows by
 ## exact id. `?outfit=NAME`, or no table, wears OUTFITS instead.
+var _outfit_dyes := {}
 var _wear_src := ""
 func _outfit_pieces() -> Array:
 	_wear_src = "outfit " + _outfit
@@ -1360,10 +1388,10 @@ static func _level01(sk: String) -> float:
 
 
 ## What the stats without a build slider do to the player's own colours: slaying turns the bone trim blood red,
-## vitality warms the skin. Subtle at low levels; nobody else's figure is touched.
+## vitality warms the skin. Other outfits use fixed dyes from the manifest.
 func _look_tint() -> Dictionary:
 	if not _is_me():
-		return {}
+		return _outfit_dyes
 	return {
 		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
 		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
@@ -1519,7 +1547,7 @@ func _finish(t_worn: int) -> void:
 
 
 ## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with
-## a surface for each material (by name and colour; the body's hide_<region> skin surfaces count as one), on one Skin, so
+## a surface for each final material, on one Skin, so
 ## the figure draws a surface (and its ink hull) per material, not per piece and material. The build sliders are kept:
 ## each shape's arrays are joined in the same order. A mesh whose shapes differ from the first one's, or that is not
 ## plain skinned triangles, is left as it was. `--mjnomerge`: no joining, to compare.
@@ -1581,15 +1609,15 @@ func _merge() -> void:
 				bind_at[bn] = (bind_at.get(bn, []) as Array) + [at]
 			remap.append(at)
 		for part in parts:
-			var key: String = part[0]
+			var key: int = part[0]
 			var arr: Array = part[2]
 			var bs: Array = part[3]
 			if not groups.has(key):
 				var blank: Array = []
 				for s in shapes.size():
 					blank.append([PackedVector3Array(), PackedVector3Array()])
-				groups[key] = {"mat": part[1], "src": part[4], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
-					"has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
+				groups[key] = {"mat": part[1], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
+					"paint": PackedColorArray(), "has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
 			var g: Dictionary = groups[key]
 			var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
@@ -1601,6 +1629,10 @@ func _merge() -> void:
 			var gn: PackedVector3Array = g.nor
 			gn.append_array(nor)
 			g.nor = gn
+			if arr[Mesh.ARRAY_COLOR] != null:
+				var colors: PackedColorArray = g.paint
+				colors.append_array(arr[Mesh.ARRAY_COLOR])
+				g.paint = colors
 			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 			if uv.size() == n:
 				g.has_uv = true
@@ -1672,6 +1704,8 @@ func _merge() -> void:
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = g.pos
 		arr[Mesh.ARRAY_NORMAL] = g.nor
+		if not (g.paint as PackedColorArray).is_empty():
+			arr[Mesh.ARRAY_COLOR] = g.paint
 		if g.has_uv:
 			arr[Mesh.ARRAY_TEX_UV] = g.uv
 		arr[Mesh.ARRAY_BONES] = g.bones
@@ -1709,7 +1743,7 @@ func _merge() -> void:
 				one[Mesh.ARRAY_NORMAL] = g.bs[s][1]
 				bs.append(one)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
-		out.surface_set_material(mats.size(), g.src)
+		out.surface_set_material(mats.size(), g.mat)
 		mats.append(g.mat)
 		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
@@ -1741,7 +1775,7 @@ func _merge() -> void:
 			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
 
 
-## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, its own material];
+## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays];
 ## empty when the mesh cannot be joined (not triangles, no bones, or a shape without its own points and normals).
 func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 	var parts: Array = []
@@ -1760,10 +1794,16 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 				return []
 			if (b as Array)[Mesh.ARRAY_NORMAL] == null or ((b as Array)[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != n:
 				return []
-		var own := src.surface_get_material(si) as BaseMaterial3D
-		var key := "?%d" % mi.get_instance_id()
-		if own != null:
-			var nm := "hide" if own.resource_name.begins_with("hide_") else own.resource_name
-			key = "%s|%s|%d" % [nm, own.albedo_color.to_html(), own.albedo_texture.get_instance_id() if own.albedo_texture != null else 0]
-		parts.append([key, mi.get_active_material(si), arr, bs, own])
+		var active := mi.get_active_material(si)
+		if active == null:
+			return []
+		# Preserve textures and their UVs. Each imported material already has
+		# separate vertices along its boundaries, so dyes cannot bleed.
+		if active.has_meta(&"mj_rgb"):
+			var paint := PackedColorArray()
+			paint.resize(n)
+			paint.fill(active.get_meta(&"mj_rgb"))
+			arr[Mesh.ARRAY_COLOR] = paint
+			active = _paint(active.next_pass != null, active.get_meta(&"mj_ember"))
+		parts.append([active.get_instance_id(), active, arr, bs])
 	return parts
