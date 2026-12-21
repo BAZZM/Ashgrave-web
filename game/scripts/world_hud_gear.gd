@@ -88,7 +88,25 @@ func _show_forge() -> bool:
 	return h.screen == "shop" and h.tab == "weapon" and not h.sell_mode and Run.upgrade_level(Run.data.equipped.weapon) < Items.UPGRADE_MAX
 
 
+func _job_rect() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.position.x + 16, p.end.y - 82, 150, 48)
+
+
+func can_track() -> bool:
+	return h.screen == "shop" and h.world.is_land and h.world.get("guide") != null and _job_rect().position.y > _page_rect().end.y
+
+
+func track() -> void:
+	var trail: Variant = h.world.guide
+	trail.toggle_job(true)
+	h._close()
+
+
 func press(pos: Vector2) -> void:
+	if can_track() and _job_rect().has_point(pos):
+		track()
+		return
 	if h._tap(h._close_rect()).has_point(pos):
 		h._close()
 		return
@@ -194,7 +212,14 @@ func _forge(id: String, combine: bool) -> void:
 	else:
 		var cost := Items.upgrade_price(id, lvl)
 		if int(Run.data.gold) < cost:
-			h._say("The hone needs %d more garlic." % (cost - int(Run.data.gold)))
+			var task: Dictionary = Run.data.task
+			var hint := "Take a job at the Tally Post in south Ballusbag."
+			if not task.is_empty():
+				if int(task.have) >= int(task.need):
+					hint = "Claim %d at the Tally Post." % int(task.gold)
+				else:
+					hint = "Tally Post job  %d/%d  •  Pays %d garlic." % [task.have, task.need, task.gold]
+			h._say("Need %d more garlic. %s" % [cost - int(Run.data.gold), hint])
 			return
 		Run.data.gold -= cost
 	Run.data.upgrades[id] = lvl + 1
@@ -237,6 +262,12 @@ func draw(s: Vector2) -> void:
 	h._close_button(h._close_rect())
 	if screen == "shop":
 		h._box(_sell_rect(), sell_mode)
+		if can_track():
+			var jr := _job_rect()
+			h.draw_rect(jr, Color("#752128"))
+			h.draw_rect(Rect2(jr.position, Vector2(jr.size.x, 2)), GOLD)
+			var action := "FIND WORK" if Run.data.task.is_empty() else "TRACK JOB"
+			h._text(action if Look.touch() else "T   " + action, jr.get_center() + Vector2(0, 7), 17, Color.WHITE, true, 136)
 		h._text("SELLING" if sell_mode else "SELL GEAR", _sell_rect().get_center() + Vector2(0, 7), 17, Color.WHITE)
 	var tabs := _tabs()
 	for i in tabs.size():

@@ -275,6 +275,11 @@ func _input(event: InputEvent) -> void:
 					_close()
 				elif screen == "" and world.started and world.get("war") == null:
 					open("moves")
+			KEY_T:
+				if screen == "shop" and gear.can_track():
+					gear.track()
+				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
+					world.guide.toggle_job()
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:
 					world.guide.toggle()
@@ -346,6 +351,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "talk":
 		talker.press(pos)
+		return
+	if screen == "" and world.get("guide") != null and explore.job_rect.has_point(pos):
+		world.guide.toggle_job()
 		return
 	if screen == "" and world.get("guide") != null and explore.guide_rect.has_point(pos):
 		world.guide.toggle()
