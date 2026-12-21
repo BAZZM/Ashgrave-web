@@ -231,11 +231,12 @@ func _tick_gather(delta: float) -> void:
 	var pos: Vector3 = e.pos
 	var calm := int(Land.booky.get(Land.biome(pos.x, pos.z), 0))
 	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier + 0.08 * calm, 0.3, 0.97)
-	if def.skill == "foraging" or randf() < chance:
-		Run.add_mat(def.mat, 1)
-		Sfx.ui("pickup")
-		Run.train(def.skill, int(def.xp))
-		e.charges -= 1
+	if def.skill != "foraging" and randf() >= chance:
+		return
+	Run.add_mat(def.mat, 1)
+	Sfx.ui("pickup")
+	Run.train(def.skill, int(def.xp))
+	e.charges -= 1
 	if e.charges <= 0:
 		e.depleted = true
 		Run.set_respawn(e.id, 45000 if def.skill == "foraging" else 60000)
@@ -243,7 +244,9 @@ func _tick_gather(delta: float) -> void:
 		ow._gather = {}
 		ow.gather_progress = -1.0
 		ow.hero.play(&"idle")
-		Run.save()
+	# Menus pause the land's autosave clock. Persist each success, including
+	# both its item and XP, after any final-charge respawn has been recorded.
+	Run.save()
 
 
 func _task_talk() -> void:
