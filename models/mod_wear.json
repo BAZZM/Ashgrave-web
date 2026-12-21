@@ -94,6 +94,9 @@
   "watchers_helm": {
    "head": [
     "head_plate_watcher"
+   ],
+   "face": [
+    "face_keep"
    ]
   },
   "worn_plate": {
@@ -118,7 +121,10 @@
    "head": [
     "head_foil"
    ],
-   "hair": []
+   "hair": [],
+   "face": [
+    "face_foil"
+   ]
   },
   "duelists_leathers": {
    "neck": [

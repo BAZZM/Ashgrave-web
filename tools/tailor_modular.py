@@ -206,10 +206,17 @@ class Head:
                 if j>=3 and r in [1,6]:
                     shade=0
                 put(shade,[u[j],v[j],v[j+1],u[j+1]])
+        # Copper lacing sits below the eye line on the outer seam. The
+        # equipment variants reuse this cut and change the thread colour.
+        if s == -1:
+            self.part.mats.append(material("veil_thread","C08052"))
+        thread = len(self.part.mats)-1
+        put(thread,[(73,67,88),(78,72,82),(86,66,64),(78,58,81)])
+        put(thread,[(73,28,78),(58,4,98),(38,-14,108),(57,-8,99)])
         # Three short diagonal stitch marks follow the cheek seam.
         for i in range(3):
             y=40-i*10
-            put(10,[(55,y,105),(60,y+3,101),(68,y+11,92),(65,y+6,96)])
+            put(thread,[(55,y,105),(60,y+3,101),(68,y+11,92),(65,y+6,96)])
         put(10,[(0,80,123),(0,58,134),(6,56,131)])
         put(10,[(70,68,88),(77,75,78),(82,68,69),(76,62,80)])
 
@@ -380,6 +387,8 @@ class Watcher(Head):
             panel(3,[(85,121,88),(90,104,79),(85,61,88)])
         for mat,geometry in self.faces.items():
             self.part.surface(mat,*geometry,self.head)
+        self.part.swatch("steel",material("steel","435874"))
+        self.part.swatch("bone_ivory",material("bone_ivory","EDBC66"))
         self.part.save('head_plate_watcher')
 
 
