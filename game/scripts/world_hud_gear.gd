@@ -6,7 +6,8 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const GOLD := Color(1.0, 0.84, 0.55)
-const SLOT_NAMES := {"weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
+const Lineage := preload("res://scripts/heir_lineage.gd")
+const SLOT_NAMES := {"lineage": "LINEAGE", "weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
 
 var h: WorldHud
 
@@ -19,6 +20,8 @@ func _tabs() -> Array:
 	var out: Array = Items.SLOTS.duplicate()
 	if h.screen == "shop":
 		out.append("supplies")
+	elif h.fitting != null:
+		out.append("lineage")
 	return out
 
 
@@ -117,9 +120,14 @@ func press(pos: Vector2) -> void:
 	var tabs := _tabs()
 	for i in tabs.size():
 		if _tab_rect(i).has_point(pos):
+			if h.tab == "lineage" and h.fitting != null:
+				h.fitting.try_on(0)
 			h.tab = tabs[i]
 			h.page = 0
 			return
+	if h.tab == "lineage" and h.fitting != null:
+		_lineage_press(pos)
+		return
 	if _show_forge():
 		for i in 2:
 			if _forge_rect(i).has_point(pos):
@@ -276,6 +284,9 @@ func draw(s: Vector2) -> void:
 		h._text(SLOT_NAMES[tabs[i]], tr.get_center() + Vector2(0, 7), 18, Color.WHITE)
 		if tabs[i] != "supplies" and Run.data.equipped.get(tabs[i], "") != "":
 			h._diamond(Vector2(tr.end.x - 12, tr.position.y + 12), 5.0, GOLD)
+	if tab == "lineage" and h.fitting != null:
+		_draw_lineage(s)
+		return
 	var items := _items()
 	var pages := _pages(items)
 	var page := mini(h.page, pages - 1)
@@ -391,7 +402,10 @@ func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 	var y := s.y - 155.0
 	h.draw_rect(Rect2(22.0, y, edge - 22.0, 131.0), Color(0.047, 0.037, 0.043, 0.9))
 	h.draw_line(Vector2(22, y), Vector2(edge, y), Color("#bc3933"), 2)
-	h._text("COMBAT %d" % Run.combat_level(), Vector2(38, y + 29), 21, GOLD, false)
+	var preview := h.tab == "lineage" and h.page not in [0, 10]
+	var lv := Lineage.preview_level(h.page) if preview else Run.combat_level()
+	var label := ("PREVIEW" if preview else "COMBAT") + " %d   •   %s" % [lv, Lineage.NAMES[Lineage.rank_for(lv)]]
+	h._text(label, Vector2(38, y + 29), 19, GOLD, false, edge - 54)
 	var names := ["Health", "Damage", "Cuts / sec", "Shield", "Defence", "Dodges"]
 	var vals := ["%d" % st.max_hp, "%.1f" % st.damage, "%.1f" % (1.0 / float(st.slash_lock)), "%d" % st.shield_max, "%d" % st.defence, "%d" % st.dodge_max]
 	var w := (edge - 22.0) * 0.5
@@ -405,3 +419,67 @@ func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 ## drawn when the item has no art, so the card looks as it did.
 func _card_icon(id: String, r: Rect2) -> float:
 	return 84.0 if Art.draw_item(h, id, Rect2(r.position + Vector2(8, 8), Vector2(80, 80))) else 0.0
+
+
+func _lineage_button(index: int) -> Rect2:
+	var p := h._panel()
+	var x := p.position.x + 182.0
+	var width := p.size.x - 200.0
+	var top := p.position.y + 88.0
+	if index < 0:
+		var cell := (width - 10.0) * 0.5
+		return Rect2(x + (0.0 if index == -2 else cell + 10.0), top, cell, 44)
+	var row := (p.size.y - 221.0) / 6.0
+	if index < 6:
+		return Rect2(x, top + 57 + row * index, width, row - 5)
+	var w := (width - 10.0) * 0.5
+	return Rect2(x + (0.0 if index == 6 else w + 10), p.end.y - 66, w, 48)
+
+
+func _lineage_press(pos: Vector2) -> void:
+	var next := -1
+	for i in range(-2, 8):
+		if not _lineage_button(i).has_point(pos):
+			continue
+		match i:
+			-1: next = 10
+			-2: next = 0
+			6: next = 10 if h.page >= 10 else 0
+			7: next = 17 if h.page >= 10 else 6
+			_: next = i + (11 if h.page >= 10 else 1)
+	if next >= 0:
+		h.page = next
+		h.fitting.try_on(next if next != 10 else 0)
+
+
+func _draw_lineage(s: Vector2) -> void:
+	var hollow := h.page >= 10
+	var rank := Lineage.rank_for(Run.combat_level())
+	var bits := Lineage.trophies(Run.data)
+	var live := h.page in [0, 10]
+	for i in [-2, -1, 6, 7]:
+		var rect := _lineage_button(i)
+		var label := "COMBAT LEVELS" if i == -2 else "HOLLOW ASSASSIN"
+		if i >= 6:
+			label = "MY LOOK" if i == 6 else ("TRY ALL TROPHIES" if hollow else "TRY COMBAT 90")
+		h._box(rect, (i == -2 and not hollow) or (i == -1 and hollow) or (i == 6 and live) or (i == 7 and h.page in [6, 17]))
+		h._text(label, rect.get_center() + Vector2(0, 6), 16, GOLD, true, rect.size.x - 12)
+	for i in 6:
+		var r := _lineage_button(i)
+		var selected := h.page == 17 or h.page == (11 if hollow else 1) + i
+		var owned := (bits & (1 << i)) != 0 if hollow else i <= rank
+		var name_: String = Lineage.TROPHIES[i][0] if hollow else Lineage.NAMES[i]
+		var desc: String = Lineage.TROPHIES[i][1] if hollow else Lineage.DETAILS[i]
+		var title := name_ if hollow else "%d   %s" % [Lineage.LEVELS[i], name_]
+		var status := "EARNED" if owned else "LOCKED"
+		if selected:
+			status = "PREVIEW"
+		elif not hollow and live and i == rank:
+			status = "WORN"
+		var mid := r.get_center().y
+		h.draw_rect(r, Color("#482027") if selected else Color("#21191d"))
+		h.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), GOLD if owned else Color("#57444a"))
+		h._text(title, Vector2(r.position.x + 15, mid - 3), 19, GOLD if owned else Color.WHITE, false, r.size.x - 120)
+		h._text(status, Vector2(r.end.x - 54, mid - 3), 13, GOLD if selected or owned else Color("#b5aab0"), true, 94)
+		h._text(desc, Vector2(r.position.x + 15, mid + 17), 15, Color("#d7c6bc"), false, r.size.x - 26)
+	_draw_fitting(s, Run.stats())

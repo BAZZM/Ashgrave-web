@@ -50,7 +50,9 @@ const WARM_SKIN := Color(0.5, 0.2, 0.1)
 const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
 ## Every rig kind asks for the modular body; the figure itself then reads the manifest and, for a kind that is not the
 ## hero and has no outfit there, takes itself away and leaves the KayKit figure as it was (_decide).
+const Lineage := preload("res://scripts/heir_lineage.gd")
 const MOD_BODY := "mod_body"
+var _try_on := 0
 ## The manifest's `outfits` (name -> pieces, default_build, scale), once read. A foe wears the outfit named for its rig
 ## kind, so a new outfit in the manifest needs no change here. `_man_pieces`: piece -> its manifest row (slot,
 ## hides_regions, hides_slots).
@@ -177,6 +179,7 @@ static func _arg(name_: String) -> String:
 func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	_rv = rv
 	_mine = rv.get(&"_me") == true
+	_try_on = int(rv.get_meta(&"lineage_try", 0)) if _mine else 0
 	_kk = kk
 	_id = id
 	name = "MJ_" + id
@@ -629,6 +632,8 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
 				ember = src.resource_name.begins_with("ember")  # ember eyes and trim keep their colour and glow (MJCEL glow)
 				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else ("ember" if ember else src.resource_name)
+				if ember and _tint.has("matte_trim"):
+					ember = false
 				if _tint.has(tn):  # the wearer's stats (_look_tint)
 					col = col.lerp(_tint[tn][0], _tint[tn][1])
 				if "--mjtone" in OS.get_cmdline_user_args():  # debug: each material's colour and the band it lands in
@@ -1330,6 +1335,8 @@ func _outfit_pieces() -> Array:
 				for sl in w:
 					by_slot[sl] = _as_list(w[sl])
 				why.append(str(eq[item_slot]))
+	if _is_me():
+		Lineage.dress(by_slot, eq, _try_on)
 	var out: Array = []
 	for sl in by_slot:
 		for pc in by_slot[sl]:
@@ -1395,7 +1402,7 @@ func _look_tint() -> Dictionary:
 	return {
 		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
 		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
-		"ember": [glow_colour(), 1.0],
+		"ember": [glow_colour(_try_on), 1.0],
 	}
 
 
@@ -1403,8 +1410,8 @@ func _look_tint() -> Dictionary:
 ## blade's inlay and studs) takes its colour from the combat level (owner, 19 Dec). `?glow=N` shows a level's colour.
 const GLOW_LADDER := [[1, Color(1.0, 0.42, 0.1)], [10, Color(1.0, 0.78, 0.2)], [25, Color(1.0, 0.12, 0.15)],
 	[45, Color(0.7, 0.35, 1.0)], [70, Color(0.35, 0.9, 1.0)], [90, Color(1.0, 0.97, 0.9)]]
-static func glow_colour() -> Color:
-	var lv := int(_arg("glow")) if _arg("glow") != "" else Run.combat_level()
+static func glow_colour(preview := 0) -> Color:
+	var lv := int(_arg("glow")) if _arg("glow") != "" else Lineage.preview_level(preview)
 	var c: Color = GLOW_LADDER[0][1]
 	for row in GLOW_LADDER:
 		if lv >= int(row[0]):
@@ -1457,6 +1464,15 @@ func _piece(file: String) -> void:
 			mi.skin = skin
 			mi.skeleton = mi.get_path_to(_msk)
 			_tint = _look_tint() if _mod else {}
+			# Dye the heir's clothes only. Leave the whites of the eyes, face
+			# markings and blade inlay alone even where the swatches are shared.
+			if _mod and _is_me() and not file.begins_with("mod_head_") and not file.begins_with("mod_face_"):
+				_tint["bone_ivory"] = [Color("#735844") if file.begins_with("mod_feet_") else Color("#696468"), 1.0]
+				if file == "mod_legs_heir_trousers.glb":
+					_tint["steel"] = [Color("#48454a"), 1.0]
+				if file.begins_with("mod_arms_") or file.begins_with("mod_neck_"):
+					_tint["ember"] = [Color("#946449").lerp(glow_colour(_try_on), 0.18), 1.0]
+					_tint["matte_trim"] = true
 			_cel(mi, _hull())
 			_tint = {}
 			_mod_meshes.append(mi)

@@ -18,6 +18,7 @@ var theme := {"name": "Ballusbag", "special": "open"}
 var tier := 0
 var hero: FighterVisual
 var _hero_rev := 0
+var _appearance_rev := 0
 var hero_pos := Vector3.ZERO
 var hero_yaw := 0.0
 var cam: Camera3D
@@ -218,6 +219,7 @@ func _ready() -> void:
 	FighterVisual.add_hero(self, hero)
 	hero.position = hero_pos
 	_hero_rev = Run.quality_rev
+	_appearance_rev = Run.appearance_rev
 	FighterVisual.debug_cycle(self)
 	cam = Camera3D.new()
 	cam.fov = 60.0
@@ -636,6 +638,10 @@ func duel_done(won: bool, d) -> void:
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func hero_follow_quality() -> void:
 	_hero_rev = FighterVisual.follow_quality(_hero_rev)
+	if _appearance_rev != Run.appearance_rev and is_instance_valid(hero):
+		_appearance_rev = Run.appearance_rev
+		if not FighterVisual.is_placeholder(hero):
+			hero.configure(FighterVisual.hero_cfg())
 
 
 func refresh_hero() -> void:

@@ -101,7 +101,21 @@ func drag(index: int, dx: float, width: float) -> bool:
 	return true
 
 
+func try_on(value: int) -> void:
+	if not is_instance_valid(_hero) or not _hero.is_inside_tree():
+		return
+	if int(_hero.get_meta(&"lineage_try", 0)) == value:
+		return
+	if value == 0:
+		_hero.remove_meta(&"lineage_try")
+	else:
+		_hero.set_meta(&"lineage_try", value)
+	_hero.call(&"configure", FighterVisual.hero_cfg())
+
+
 func close() -> void:
+	if is_instance_valid(_cam) and _cam.is_inside_tree() and _cam.get_tree().current_scene != null:
+		try_on(0)
 	if is_instance_valid(_cam):
 		if _cam.is_inside_tree() and _cam.get_tree().node_added.is_connected(_added):
 			_cam.get_tree().node_added.disconnect(_added)
