@@ -12,6 +12,8 @@ var _saved_yaw: float
 var _turned := false
 var _turn := 0.0
 var _finger := -1
+var _distance := 0.0
+var _portrait := false
 var _marked: Array[GeometryInstance3D] = []
 var _back: MeshInstance3D
 
@@ -55,12 +57,13 @@ func _mark(part: GeometryInstance3D) -> void:
 
 
 func pose(yaw: float, time: float, viewport: Vector2) -> void:
-	if not _turned:
+	if not _turned and not _portrait:
 		_turn = sin(time * 0.9) * 0.30
 	_hero.rotation.y = yaw + PI + _turn
 	var axis := Vector3(sin(yaw), 0.0, cos(yaw))
-	var target := _hero.global_position + Vector3.UP * 0.89
-	_cam.global_position = target + axis * 3.58 + Vector3.UP * 0.33
+	var target := _hero.global_position + Vector3.UP * (1.78 if _portrait else 0.89)
+	var close := maxf(1.24, 1.84 * viewport.y / maxf(1.0, viewport.x))
+	_cam.global_position = target + axis * (close if _portrait else 3.58) + Vector3.UP * (0.025 if _portrait else 0.33)
 	_cam.look_at(target)
 	var aspect := viewport.x / maxf(viewport.y, 1.0)
 	var span := 2.0 * _cam.global_position.distance_to(target) * tan(deg_to_rad(_cam.fov) * 0.5)
@@ -74,17 +77,25 @@ func press(index: int, pos: Vector2, width: float) -> bool:
 		return false
 	if _finger == -1:
 		_finger = index
+		_distance = 0.0
 	return true
 
 
 func release(index: int) -> void:
 	if index == _finger:
+		if _distance < 9.0:
+			_portrait = not _portrait
+			if not _turned:
+				_turn = 0.55 if _portrait else 0.0
 		_finger = -1
 
 
 func drag(index: int, dx: float, width: float) -> bool:
 	if index != _finger:
 		return false
+	_distance += absf(dx)
+	if _distance < 9.0:
+		return true
 	_turned = true
 	_turn = wrapf(_turn + dx * TAU / maxf(240.0, width * 0.34), -PI, PI)
 	return true

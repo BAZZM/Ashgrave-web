@@ -387,7 +387,7 @@ func draw(s: Vector2) -> void:
 func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 	var mid := s.x * 0.19
 	var edge := s.x * 0.36 - 20.0
-	h._text("‹     DRAG TO TURN     ›", Vector2(mid, 58), 18, GOLD)
+	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
 	var y := s.y - 155.0
 	h.draw_rect(Rect2(22.0, y, edge - 22.0, 131.0), Color(0.047, 0.037, 0.043, 0.9))
 	h.draw_line(Vector2(22, y), Vector2(edge, y), Color("#bc3933"), 2)
