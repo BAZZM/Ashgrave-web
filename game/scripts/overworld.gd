@@ -12,7 +12,6 @@ const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 
-const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
 var theme := {"name": "Ballusbag", "special": "open"}
@@ -73,8 +72,9 @@ var travel: OverworldTravel
 var build: RefCounted
 var booky: RefCounted
 var _booky_t := 0.0
-## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
-var loot: OverworldLoot
+## Compile the pickup pool along with its first drop. An empty landscape
+## needs neither the scene nodes nor the code for dressing and pooling them.
+var loot: Variant
 ## The scene's effects (footsteps and the like, from mover).
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
@@ -625,7 +625,7 @@ func pvp_answer(action: String, card := {}) -> void:
 ## Lay a kill's loot (loot.gd drops) on the ground around `at`.
 func lay_loot(at: Vector3, drops: Array) -> void:
 	if loot == null:
-		loot = OverworldLoot.new(self)
+		loot = (load("res://scripts/overworld_loot.gd") as GDScript).new(self)
 	loot.drop(at, drops)
 
 
