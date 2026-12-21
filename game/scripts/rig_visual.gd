@@ -1265,6 +1265,25 @@ func _set_flash(c: Color) -> void:
 	_body_mat.set_shader_parameter("flash", c)
 
 
+# Move the drawn body inside the combatant. Never change the duel anchor,
+# hit tests, dodge lane or the positions shared by multiplayer.
+var _step_tw: Tween
+func step_to_cut(target: Vector3, contact: float, family: String) -> void:
+	if not is_instance_valid(_mj) or not is_instance_valid(_rig):
+		return
+	if _step_tw != null and _step_tw.is_valid():
+		_step_tw.kill()
+	var delta := to_local(target)
+	delta.y = 0
+	var reach := 2.05 if family == "greatsword" else (1.40 if family == "twin" else 1.76)
+	var step := delta.normalized() * clampf(delta.length() - reach, 0.0, 1.55)
+	_step_tw = _rig.create_tween().set_parallel()
+	for axis in ["x", "z"]:
+		var key := "position:" + str(axis)
+		_step_tw.tween_property(_rig, key, step[axis], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_step_tw.tween_property(_rig, key, 0.0, 0.23).set_delay(contact + 0.035).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func _swing_trail(color: Color, t := 0.22) -> void:
 	_trail_color = color
 	_trail_time = t
