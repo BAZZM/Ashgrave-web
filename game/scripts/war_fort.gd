@@ -78,6 +78,10 @@ func solids_near(_x: float, _z: float) -> Array:
 	return []
 
 
+func choose(id: String) -> void:
+	pick = id
+
+
 func can_build() -> bool:
 	return sim.players.has(me) and sim.players[me].clan != ""
 

@@ -23,6 +23,8 @@ var mask := 0
 var cord := 0
 var amount := 0
 var _sure := false
+## The plan pressed once: pressed again it is let go.
+var _letting := -1
 var _tip := ""
 
 
@@ -52,6 +54,10 @@ func _raise() -> Vector2:
 
 func _mend() -> Vector2:
 	return Vector2(_scroll().position.x + 152, _scroll().end.y - 78)
+
+
+func _plan_at(i: int) -> Vector2:
+	return Vector2(_scroll().position.x + 72 + i * 74, _scroll().position.y + 378)
 
 
 func _quit() -> Vector2:
@@ -104,7 +110,14 @@ func press(pos: Vector2) -> void:
 			_did(_clan().raise_all())
 		elif pos.distance_to(_mend()) < 38.0:
 			_did(_clan().mend_all())
-		elif pos.distance_to(_quit()) < 38.0:
+		for i in _clan().plans.count():
+			if pos.distance_to(_plan_at(i)) < 30.0:
+				if _letting == i:
+					_did(_clan().plans.forget(i), "The plan is let go.")
+				_letting = -1 if _letting == i else i
+				return
+		_letting = -1
+		if pos.distance_to(_quit()) < 38.0:
 			if had:
 				h._say(_clan().leave())
 				h._close()
@@ -122,8 +135,8 @@ func press(pos: Vector2) -> void:
 			cord = i
 
 
-func _did(no: String) -> void:
-	h._say(no if no != "" else "Paid. The walls go up while you are here.")
+func _did(no: String, done := "Paid. The walls go up while you are here.") -> void:
+	h._say(no if no != "" else done)
 	Sfx.ui("ui_close" if no != "" else "craft")
 
 
@@ -211,21 +224,26 @@ func _draw_page(p: Rect2, mid: float) -> void:
 	for line in told:
 		top += 26
 		_ink(line, Vector2(p.position.x + 38, top + 10), 16, INK, false, p.size.x - 76)
-	var y := p.position.y + 392
+	if _clan().plans.count() > 0:
+		for i in _clan().plans.count():
+			_seal(_plan_at(i), 27, "GO?" if _letting == i else "PLAN %d" % (i + 1), 12, _letting == i)
+	else:
+		_lines("No plans yet. Hold B on something you built: TAKE, then PLAN.", Vector2(p.position.x + 38, p.position.y + 378), 15, p.size.x - 76)
+	var y := p.position.y + 456
 	_ink("VAULT LOG", Vector2(p.position.x + 38, y - 24), 14, Color(INK, 0.6), false)
 	_stroke(Vector2(p.position.x + 36, y - 14), Vector2(p.end.x - 40, y - 14), 2.0)
 	y += 10
 	if st.log.is_empty():
 		_ink("Nothing has been put in or taken yet.", Vector2(p.position.x + 38, y), 16, Color(INK, 0.7), false)
-	for i in mini(st.log.size(), 4):
+	for i in mini(st.log.size(), 2):
 		var l: Array = st.log[-1 - i]
 		var who: String = st.members.get(l[1], {}).get("name", "Someone")
-		_ink("%s %s %d %s" % [who, "put in" if l[2] == "put" else "took", l[4], _label(l[3])], Vector2(p.position.x + 38, y), 16, Color(INK, 0.85) if l[2] == "put" else Color("#9A2418"), false, p.size.x - 76)
+		_ink("%s %s %d %s" % [who, {"put": "put in", "built": "built with"}.get(l[2], "took"), l[4], _label(l[3])], Vector2(p.position.x + 38, y), 16, Color(INK, 0.85) if l[2] != "take" else Color("#9A2418"), false, p.size.x - 76)
 		y += 24
 	_seal(_raise(), 50, "RAISE WALLS", 16, job.left > 0)
 	_seal(_mend(), 34, "MEND", 14, false)
 	_seal(_quit(), 34, "SURE?" if _sure else "LEAVE", 13, _sure)
-	var note := "Give up the land? Your goods come back." if _sure else h._note if h._note_age < 2.5 else ""
+	var note := "Give up the land? Your goods come back." if _sure else "Let plan %d go? Press it again." % (_letting + 1) if _letting >= 0 else h._note if h._note_age < 2.5 else ""
 	if note != "":
 		_ink(note, Vector2(mid, _raise().y - 64), 15, INK, true, p.size.x - 60)
 

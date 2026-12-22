@@ -15,6 +15,8 @@ var ow: Node
 var ents: Array = []
 ## Choosing where the clan's first land will be: what was chosen on the page, the square the hero is in, and why not there.
 var planting := false
+## The clan's own plans and what is going up from them (overworld_clan_plans.gd).
+var plans: RefCounted
 var draft := {}
 var square: Array = []
 var why := ""
@@ -27,6 +29,7 @@ var _ghost_mat: StandardMaterial3D
 
 func _init(owner_world: Node) -> void:
 	ow = owner_world
+	plans = (load("res://scripts/overworld_clan_plans.gd") as GDScript).new(self)
 
 
 func load_saved() -> void:
@@ -81,6 +84,7 @@ func _show() -> void:
 			ents.append({"id": "clan_" + p[0], "type": "clan_vault" if vault else "clan_banner", "label": "Clan vault" if vault else state().name,
 				"pos": Vector3(c.x, b._base(p), c.y), "height": 1.9 if vault else 6.2, "node": null})
 	ow._collect_ents()
+	plans.draw()
 
 
 ## ---- Choosing the land
@@ -114,6 +118,7 @@ func _gate() -> int:
 func tick() -> void:
 	if has():
 		_hammer()
+		plans.tick()
 	if not planting:
 		return
 	square = Clan.square_at(ow.hero_pos.x, ow.hero_pos.z)
@@ -207,6 +212,9 @@ func plant() -> String:
 ## Give the land up: the camp goes and the vault's goods come back to the bag. Returns "" or why not.
 func leave() -> String:
 	var held: Dictionary = (state().vault.items as Dictionary).duplicate() if has() else {}
+	var owed: Dictionary = plans.bill(plans.site()) if has() else {}
+	for id in owed:
+		held[id] = int(held.get(id, 0)) + int(owed[id])
 	var no := Clan.act(Run.data.clan, {"do": "leave", "by": me()}, now())
 	if no != "":
 		return no
@@ -245,7 +253,7 @@ static func words(cost: Dictionary) -> String:
 
 
 ## The rules name a material by its id; people get its name.
-static func _said(no: String) -> String:
+static func said(no: String) -> String:
 	for id in Craft.MATS:
 		if no.ends_with(" " + id):
 			return no.trim_suffix(id) + String(Craft.MATS[id].name).to_lower()
@@ -255,7 +263,7 @@ static func _said(no: String) -> String:
 ## Whether the vault could pay for wheel choice `what` (0 timber, 1 stone, 2 mend) on this stretch: "" or why not.
 func why_not_raise(p: Array, what: int) -> String:
 	var no := Clan.act(state().duplicate(true), _order([Clan.key_of(p)], what), now())
-	return _said(no)
+	return said(no)
 
 
 func _order(keys: Array, what: int) -> Dictionary:
@@ -283,7 +291,7 @@ func _pay_for(keys: Array, what: int) -> String:
 		Run.save()
 		if int(state().stage) > was:
 			ow.hud.announce(Clan.STAGES[int(state().stage)])
-	return _said(no)
+	return said(no)
 
 
 ## What the whole ring still needs: {"what": 0 or 1 or -1, "cost": {id: n}, "left": stretches}, and the same for mending.

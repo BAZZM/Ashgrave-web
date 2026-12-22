@@ -12,7 +12,7 @@ const RAISES := ["timber", "stone", "mend"]
 const R := 236.0  # the outer edge, in the HUD's 1280x720
 const HUB := 0.27  # of R: inside it nothing is chosen
 const RING := 0.6  # of R: beyond it a slice's own choices are
-const FAN := {"BUILD": 0.37, "SWAP": 0.42}  # radians a choice takes
+const FAN := {"BUILD": 0.37, "SWAP": 0.42, "TAKE": 0.42}  # radians a choice takes
 const TAP_MS := 220
 const SEAL := 43.0  # how big a slice's round seal is
 const SLIP := 32.0  # and one of its choices
@@ -41,7 +41,16 @@ func _init(builder: RefCounted) -> void:
 
 
 func kids(i: int) -> Array:
-	return b.ORDER if i == 0 else (SWAPS if stretch < 0 else RAISES) if i == 1 else []
+	if i == 0:
+		return b.ORDER + range(_plans())  # the clan's plans after the pieces
+	if i == 3:
+		# A plain flick left still takes; keeping a plan is below it, and nothing is above.
+		return ["plan", "take", ""] if target >= 0 and b.ow.clan != null and b.ow.clan.has() else []
+	return (SWAPS if stretch < 0 else RAISES) if i == 1 else []
+
+
+func _plans() -> int:
+	return b.ow.clan.plans.count() if b.ow.clan != null else 0
 
 
 ## Open round `pos`, moved in from the screen's edges. tap: whether a quick press and release turns building on or off.
@@ -111,7 +120,9 @@ func close() -> void:
 		return
 	match SLICES[slice]:
 		"BUILD":
-			if choice >= 0:
+			if choice >= b.ORDER.size():
+				b.choose_plan(choice - b.ORDER.size())
+			elif choice >= 0:
 				b.choose(b.ORDER[choice])
 		"SWAP":
 			if choice >= 0:
@@ -119,7 +130,7 @@ func close() -> void:
 		"UNDO":
 			b.tell(b.undo())
 		"TAKE":
-			b.tell(b.take(target) if target >= 0 else "The camp comes with the land" if stretch >= 0 else "Point at something you built to take it down")
+			b.tell(b.ow.clan.plans.keep(target) if choice == 0 and kids(3).size() > 0 else b.take(target) if target >= 0 else "The camp comes with the land" if stretch >= 0 else "Point at something you built to take it down")
 
 
 func cancel() -> void:
@@ -139,13 +150,23 @@ func draw(h: WorldHud) -> void:
 	if slice >= 0:
 		var list := kids(slice)
 		for j in list.size():
+			if list[j] is String and list[j] == "":
+				continue
 			var mid := slice * PI * 0.5 - PI * 0.5 + (j - (list.size() - 1) * 0.5) * float(FAN[SLICES[slice]])
 			var on_wall := slice == 1 and stretch >= 0
-			var can: bool = b.afford(list[j]) if slice == 0 else b.can_swap(target) if not on_wall else b.ow.clan.why_not_raise(b.camp[stretch], j) == ""
-			_seal(h, at + Vector2.from_angle(mid) * R * 0.86, SLIP, String(b.PIECES[list[j]].short) if not on_wall else String(list[j]).to_upper(), 14, j == choice, not can)
+			var is_plan := list[j] is int
+			var can: bool = is_plan or slice == 3 or b.afford(list[j]) if slice == 0 or slice == 3 else b.can_swap(target) if not on_wall else b.ow.clan.why_not_raise(b.camp[stretch], j) == ""
+			_seal(h, at + Vector2.from_angle(mid) * R * 0.86, SLIP, "PLAN %d" % (list[j] + 1) if is_plan else String(b.PIECES[list[j]].short) if not on_wall and slice != 3 else String(list[j]).to_upper(), 14, j == choice, not can)
 	var top := ""
 	var sub := ""
-	if slice == 0 and choice >= 0:
+	if slice == 0 and choice >= b.ORDER.size():
+		var pl: Dictionary = b.ow.clan.state().plans[choice - b.ORDER.size()]
+		top = "%d pieces" % pl.pieces.size()
+		sub = b.ow.clan.words(b.ow.clan.plans.bill(pl.pieces))
+	elif slice == 3 and choice == 0:
+		top = "Keep its plan"
+		sub = "%d pieces" % b.ow.clan.plans.joined(target).size()
+	elif slice == 0 and choice >= 0:
 		top = b.PIECES[b.ORDER[choice]].label
 		sub = b.cost_text(b.ORDER[choice])
 	elif stretch >= 0:

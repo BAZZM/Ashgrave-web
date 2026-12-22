@@ -8,7 +8,8 @@ extends RefCounted
 ## State: {"v": 1, "id", "name", "mask", "cord", "founded", "safe_until", "stage", "claims": [[x, z], ...] (20 m squares),
 ## "gate" (which side: 0 north, 1 east, 2 south, 3 west), "vault": {"at": [x, z], "items": {id: n}},
 ## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
-## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put" or "take", id, n], ...]}. Times are unix seconds.
+## "plans": [{"look", "pieces"}, ...] (overworld_clan_plans.gd) and "site": [piece, ...], paid for and still to go up,
+## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put", "take" or "built", id, n], ...]}. Times are unix seconds.
 
 const SQUARE := 20.0  # metres; five of the building grid's cells
 const CELLS := 5
@@ -22,6 +23,8 @@ const LOG_MAX := 40
 const ROOM := [200, 600, 1500, 4000]
 ## What the claim's edge is made of, stretch by stretch. A paid stretch goes up from the health it had: hammered, not instant.
 const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
+const PLANS_MAX := 4
+const PLAN_PIECES := 60
 const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"]]
 
 
@@ -54,6 +57,9 @@ static func tidy(text: String) -> String:
 ##   {"do": "raise", "by", "keys": [wall key, ...], "to": tier}   pays from the vault, as many of them as it can, in order;
 ##       what a stretch was made of goes back in. {"do": "mend", "by", "keys"} the same, for lost health only
 ##   {"do": "work", "by", "key", "n"}   n of hammering on a paid stretch
+##   {"do": "plan", "by", "look", "pieces"}   {"do": "forget", "by", "i"}   keep a plan or let it go
+##   {"do": "stamp", "by", "pieces", "cost"}   pays for a plan from the vault: its pieces join the site
+##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 	if c.get("do", "") == "found":
@@ -103,6 +109,37 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 				return "It is as strong as it was paid for"
 			s.walls[c.key] = [w[0], mini(w[1] + maxi(int(c.get("n", 0)), 0), w[2]), w[2]]
 			return ""
+		"plan":
+			if s.plans.size() >= PLANS_MAX:
+				return "The clan keeps %d plans: let one go on the clan's page (C)" % PLANS_MAX
+			if c.pieces.is_empty() or c.pieces.size() > PLAN_PIECES:
+				return "A plan holds %d pieces at most, this is %d" % [PLAN_PIECES, c.pieces.size()]
+			s.plans.append({"look": int(c.look), "pieces": c.pieces.duplicate(true)})
+			return ""
+		"forget":
+			if who.rank != "leader":
+				return "Only the leader lets a plan go"
+			if int(c.i) < 0 or int(c.i) >= s.plans.size():
+				return "There is no such plan"
+			s.plans.remove_at(int(c.i))
+			return ""
+		"stamp":
+			if not who.take:
+				return "The leader has not given you leave to spend"
+			for id in c.cost:
+				var short := int(c.cost[id]) - int(s.vault.items.get(id, 0))
+				if short > 0:
+					return "The vault needs %d more %s" % [short, id]
+			_move(s, c.cost, -1)
+			for id in c.cost:
+				_note(s, [t, c.by, "built", id, int(c.cost[id])])
+			s.site.append_array(c.pieces)
+			return ""
+		"drop":
+			for p in c.pieces:
+				s.site.erase(p)
+			_move(s, c.cost, 1)
+			return ""
 		"leave":
 			if who.rank != "leader":
 				return "Only the leader can give up the land"
@@ -122,7 +159,7 @@ static func _found(s: Dictionary, c: Dictionary, t: int) -> String:
 	if String(c.get("by", "")) == "":
 		return "A clan needs a leader"
 	s.merge({"v": 1, "id": "%s-%d" % [c.by, t], "name": name, "mask": c.mask, "cord": c.cord, "founded": t, "safe_until": t + SAFE, "stage": 0,
-		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {},
+		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {}, "plans": [], "site": [],
 		"members": {c.by: {"name": String(c.get("by_name", "")), "rank": "leader", "take": true}}, "log": []}, true)
 	return ""
 
@@ -196,12 +233,7 @@ static func _pay(s: Dictionary, k: String, to: int) -> String:
 	for id in cost:
 		if int(s.vault.items.get(id, 0)) < int(cost[id]):
 			return "The vault is short of %s" % id
-	for id in cost:
-		var left := int(s.vault.items.get(id, 0)) - int(cost[id])
-		if left > 0:
-			s.vault.items[id] = left
-		else:
-			s.vault.items.erase(id)
+	_move(s, cost, -1)
 	var tier: int = w[0] if to < 0 else to
 	s.walls[k] = [tier, w[1], int(TIERS[tier].health)]
 	return ""
@@ -213,6 +245,16 @@ static func hit(s: Dictionary, k: String, n: int) -> void:
 		return
 	var w := wall(s, k)
 	s.walls[k] = [w[0], maxi(w[1] - n, 0), maxi(w[2] - n, 0)]
+
+
+## Goods into the vault (sign 1) or out of it (-1), whatever the room.
+static func _move(s: Dictionary, goods: Dictionary, sign: int) -> void:
+	for id in goods:
+		var n := int(s.vault.items.get(id, 0)) + int(goods[id]) * sign
+		if n > 0:
+			s.vault.items[id] = n
+		else:
+			s.vault.items.erase(id)
 
 
 static func _note(s: Dictionary, line: Array) -> void:
@@ -255,11 +297,27 @@ static func clean(raw: Variant) -> Dictionary:
 				var t := clampi(int(raw_walls[k][0]), 0, TIERS.size() - 1)
 				walls[k] = [t, clampi(int(raw_walls[k][1]), 0, TIERS[t].health), clampi(int(raw_walls[k][2]), 0, TIERS[t].health)]
 	s.walls = walls
+	s.site = _pieces(s.get("site"))
+	var plans: Array = []
+	if s.get("plans") is Array:
+		for pl in s.plans:
+			if pl is Dictionary and not _pieces(pl.get("pieces")).is_empty():
+				plans.append({"look": posmod(int(pl.get("look", 0)), 4), "pieces": _pieces(pl.pieces)})
+	s.plans = plans
 	if not s.mask in MASKS:
 		s.mask = MASKS[0]
 	if not CORDS.has(s.cord):
 		s.cord = CORDS.keys()[0]
 	return s
+
+
+static func _pieces(raw: Variant) -> Array:
+	var out: Array = []
+	if raw is Array:
+		for p in raw:
+			if p is Array and p.size() == 4 and p[0] is String:
+				out.append([p[0], int(p[1]), int(p[2]), int(p[3])])
+	return out
 
 
 ## The camp that stands on the claim, as pieces of the building grid (overworld_build.gd): a fence round the square with a

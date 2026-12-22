@@ -37,6 +37,7 @@ const PIECES := {
 	"vault": {"short": "VAULT", "label": "Clan vault", "kind": "prop", "cost": {}},
 }
 const ORDER := ["floor", "wall", "door", "stone", "fence", "roof", "fire", "bench", "banner"]
+const STEP_BACK := "Step back"
 const WALLED := ["wall", "door", "stone"]
 
 var ow: Node
@@ -53,6 +54,8 @@ var _start := Vector3.INF
 ## What was placed since the land was loaded, newest last: a list of pieces for each press or run.
 var _placed: Array = []
 var pick := "floor"
+## The clan's plan being placed (overworld_clan_plans.gd) instead of a piece, or -1.
+var stamp := -1
 ## The clan's camp: pieces that stand with the player's own but are not theirs to take (overworld_clan.gd sets them), and
 ## the colour of its cords.
 var camp: Array = []
@@ -67,6 +70,7 @@ var _ghost: Node3D
 var _ghost_ok: Material
 var _ghost_bad: Material
 var _plan := {}
+var _asked := 0
 var _ghost_key := ""
 ## What stops a body and what holds one, by 4 m cell: solids (solids.gd).
 var _blocks := {}
@@ -116,6 +120,15 @@ func spot() -> Vector3:
 
 ## The plan for placing the picked piece at spot(): {"p": piece, "why": reason or "", "boxes": [...]}.
 func plan() -> Dictionary:
+	if stamp >= 0:
+		var all: Array = ow.clan.plans.pieces_at(stamp, spot())
+		if all == _plan.get("p", []) and Time.get_ticks_msec() < _asked:
+			return _plan
+		_asked = Time.get_ticks_msec() + 400
+		var some: Array = []
+		for q in all:
+			some.append_array(boxes(q))
+		return {"p": all, "why": ow.clan.plans.why_not(all), "boxes": some}
 	var p := piece_at(spot())
 	return {"p": p, "why": _why_here(p), "boxes": boxes(p)}
 
@@ -154,7 +167,8 @@ func piece_at(t: Vector3) -> Array:
 
 
 ## "" when the piece may go there, else why not (shown on the HUD).
-func why_not(p: Array) -> String:
+## paid: as part of a clan's plan, paid for already, whose roofs may come before their walls are up.
+func why_not(p: Array, paid := false) -> String:
 	var def: Dictionary = PIECES[p[0]]
 	var c := centre(p)
 	if (Run.data.builds as Array).size() >= MAX_PIECES:
@@ -178,30 +192,44 @@ func why_not(p: Array) -> String:
 		var hs := _heights(p)
 		if hs.y - hs.x > 1.2:
 			return "Too steep for a floor"
-	if def.kind == "roof" and _walls_round(p[1], p[2]) < 2:
+	if def.kind == "roof" and not paid and _walls_round(p[1], p[2]) < 2:
 		return "A roof needs two walls under it"
-	for m in def.cost:
+	for m in def.cost if not paid else {}:
 		if Run.mat(m) < int(def.cost[m]):
 			return "Needs %d %s (you have %d)" % [def.cost[m], Craft.MATS[m].name, Run.mat(m)]
 	if def.kind != "edge" and def.kind != "roof":
 		var e := Vector3(c.x, 0, c.y)
 		if ow.hero_pos.distance_to(e) < 1.2:
-			return "Step back"
+			return STEP_BACK
 	if def.kind == "edge":
 		# The mouse can point at the hero's own feet: a wall there would hold them.
 		var along := Vector2(CELL * 0.5, 0) if int(p[3]) == 0 else Vector2(0, CELL * 0.5)
 		var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
 		if hero.distance_to(Geometry2D.get_closest_point_to_segment(hero, c - along, c + along)) < 0.9:
-			return "Step back"
+			return STEP_BACK
 	return ""
 
 
 func place() -> void:
 	var pl := plan()
+	if stamp >= 0:
+		tell(_stamp(pl.p))
+		return
 	var why: String = pl.why if pl.why != "" else add(pl.p)
 	if why == "":
 		_placed.append([pl.p])
 	tell(why)
+
+
+## Stamp the clan's plan: the vault pays, and building is over (its pieces go up by themselves).
+func _stamp(all: Array) -> String:
+	var why: String = ow.clan.plans.stamp(all)
+	if why == "":
+		stamp = -1
+		active = false
+		_show_ghost()
+		Run.captions.append("The vault has paid. It goes up while you are here.")
+	return why
 
 
 ## Say why something was refused ("" when it was done).
@@ -217,6 +245,10 @@ func press(pos: Vector2) -> bool:
 	at = pos
 	mouse = true
 	var pl := plan()
+	if stamp >= 0:
+		if pl.why == "":
+			tell(_stamp(pl.p))
+		return pl.why == ""
 	if pl.why != "" or add(pl.p) != "":
 		return false
 	_run = pl.p
@@ -280,19 +312,34 @@ func release() -> void:
 
 
 ## From the wheel: build this piece next.
-func choose(id: String) -> void:
+func choose(id: String, on := true) -> void:
+	stamp = -1
 	pick = id
-	active = true
+	active = on
+	_show_ghost()
 	if ow.clan != null:
 		ow.clan.cancel()
 
 
+## From the wheel: place the clan's plan i next.
+func choose_plan(i: int) -> void:
+	choose(pick)
+	stamp = i
+	_plan = {}
+
+
+func _site() -> bool:
+	return ow.clan != null and ow.clan.has() and not ow.clan.plans.site().is_empty()
+
+
 func can_undo() -> bool:
-	return not _placed.is_empty()
+	return _site() or not _placed.is_empty()
 
 
 ## Take back the last press or run. Returns "" or why not.
 func undo() -> String:
+	if _site():
+		return ow.clan.plans.call_off()
 	while not _placed.is_empty():
 		var some := false
 		var back: Array = _placed.pop_back()
@@ -464,6 +511,7 @@ func take(i: int) -> String:
 
 
 func toggle() -> void:
+	stamp = -1
 	active = not active
 	if ow.clan != null:
 		ow.clan.cancel()
@@ -479,6 +527,9 @@ func prompt() -> String:
 
 
 func status() -> String:
+	if stamp >= 0:
+		var no: String = _plan.get("why", "")
+		return "Plan %d: %s" % [stamp + 1, no if no != "" else "%s from the vault" % ow.clan.words(ow.clan.plans.bill(_plan.get("p", [])))]
 	var def: Dictionary = PIECES[pick]
 	if _plan.get("why", "") != "":
 		return "%s: %s" % [def.label, _plan.why]
