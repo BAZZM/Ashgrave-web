@@ -146,7 +146,7 @@ func press(pos: Vector2) -> void:
 
 
 func _use(id: String) -> void:
-	var tab := h.tab
+	var tab := h.tab if h.screen == "shop" or Items.slot_of(id) == "" else Items.slot_of(id)
 	if h.screen == "shop" and h.sell_mode:
 		if not Run.data.inventory.has(id) or Run.data.equipped.get(tab, "") == id or Items.STARTING.values().has(id):
 			h._say("The smith buys spare gear from your pack.")
@@ -383,7 +383,11 @@ func draw(s: Vector2) -> void:
 	var st := Run.stats()
 	if h.fitting != null:
 		_draw_fitting(s, st)
-		return
+	else:
+		_draw_stats(s, st)
+
+
+func _draw_stats(s: Vector2, st: Dictionary) -> void:
 	var lx := 44.0
 	var ly := s.y - 216.0
 	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 222), Color(0, 0, 0, 0.5))
@@ -400,8 +404,7 @@ func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 	var edge := s.x * 0.36 - 20.0
 	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
 	var y := s.y - 155.0
-	h.draw_rect(Rect2(22.0, y, edge - 22.0, 131.0), Color(0.047, 0.037, 0.043, 0.9))
-	h.draw_line(Vector2(22, y), Vector2(edge, y), Color("#bc3933"), 2)
+	_plate(Rect2(22.0, y, edge - 22.0, 131.0))
 	var preview := h.tab == "lineage" and h.page not in [0, 10]
 	var lv := Lineage.preview_level(h.page) if preview else Run.combat_level()
 	var label := ("PREVIEW" if preview else "COMBAT") + " %d   •   %s" % [lv, Lineage.NAMES[Lineage.rank_for(lv)]]
@@ -413,6 +416,12 @@ func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 		var pos := Vector2(38 + (i / 3) * w, y + 60 + (i % 3) * 27)
 		h._text(names[i], pos, 17, Color("#d9ceba"), false, w - 76.0)
 		h._text(vals[i], pos + Vector2(w - 52.0, 0), 17, Color.WHITE)
+
+
+## What the figures under the heir stand on (the bag of the cel look draws its own: world_hud_bag.gd).
+func _plate(r: Rect2) -> void:
+	h.draw_rect(r, Color(0.047, 0.037, 0.043, 0.9))
+	h.draw_line(r.position, Vector2(r.end.x, r.position.y), Color("#bc3933"), 2)
 
 
 ## An item card's icon (Art): frame and icon at the card's left, and how far its text moves right; 0 and nothing
@@ -462,8 +471,7 @@ func _draw_lineage(s: Vector2) -> void:
 		var label := "COMBAT LEVELS" if i == -2 else "HOLLOW ASSASSIN"
 		if i >= 6:
 			label = "MY LOOK" if i == 6 else ("TRY ALL TROPHIES" if hollow else "TRY COMBAT 90")
-		h._box(rect, (i == -2 and not hollow) or (i == -1 and hollow) or (i == 6 and live) or (i == 7 and h.page in [6, 17]))
-		h._text(label, rect.get_center() + Vector2(0, 6), 16, GOLD, true, rect.size.x - 12)
+		_lineage_choice(rect, label, (i == -2 and not hollow) or (i == -1 and hollow) or (i == 6 and live) or (i == 7 and h.page in [6, 17]))
 	for i in 6:
 		var r := _lineage_button(i)
 		var selected := h.page == 17 or h.page == (11 if hollow else 1) + i
@@ -477,9 +485,18 @@ func _draw_lineage(s: Vector2) -> void:
 		elif not hollow and live and i == rank:
 			status = "WORN"
 		var mid := r.get_center().y
-		h.draw_rect(r, Color("#482027") if selected else Color("#21191d"))
-		h.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), GOLD if owned else Color("#57444a"))
+		_lineage_row(r, selected, owned)
 		h._text(title, Vector2(r.position.x + 15, mid - 3), 19, GOLD if owned else Color.WHITE, false, r.size.x - 120)
 		h._text(status, Vector2(r.end.x - 54, mid - 3), 13, GOLD if selected or owned else Color("#b5aab0"), true, 94)
 		h._text(desc, Vector2(r.position.x + 15, mid + 17), 15, Color("#d7c6bc"), false, r.size.x - 26)
 	_draw_fitting(s, Run.stats())
+
+
+func _lineage_choice(r: Rect2, label: String, lit: bool) -> void:
+	h._box(r, lit)
+	h._text(label, r.get_center() + Vector2(0, 6), 16, GOLD, true, r.size.x - 12)
+
+
+func _lineage_row(r: Rect2, selected: bool, owned: bool) -> void:
+	h.draw_rect(r, Color("#482027") if selected else Color("#21191d"))
+	h.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), GOLD if owned else Color("#57444a"))

@@ -6,6 +6,7 @@ extends Control
 ##   world_hud_explore.gd   the title and the screen while exploring (labels over figures, buttons, stick, dash, tracker)
 ##   world_hud_talk.gd      a conversation
 ##   world_hud_gear.gd      the bag and the smith (gear by slot, buying, selling, honing)
+##   world_hud_bag.gd       the bag in the cel look (everything owned, on a cloth); the smith is still world_hud_gear.gd's
 ##   world_hud_craft.gd     a crafting station and the trader (lists of recipes or materials)
 ##   world_hud_skills.gd    skills and perks
 ##   world_hud_journal.gd   the quest journal
@@ -42,6 +43,7 @@ var screen := "":
 var craft_skill := "smithing"
 var page := 0
 var tab := "weapon"
+var pick := ""  # the thing in the bag that is pointed at (world_hud_bag.gd)
 var build := Run.BUILD  # the build number on the title; pin_bot fixes it so a release does not change the pins
 
 var _font: Font
@@ -92,7 +94,8 @@ var map:
 
 func _part(key: String) -> Variant:
 	if not _parts.has(key):
-		_parts[key] = (load("res://scripts/world_hud_%s.gd" % PARTS[key]) as GDScript).new(self)
+		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file) as GDScript).new(self)
 	return _parts[key]
 
 
@@ -164,13 +167,21 @@ func open(which: String) -> void:
 	screen = which
 	page = 0
 	_jr_page = 0
-	tab = "weapon"
+	tab = "all" if which == "bag" and Look.cel() else "weapon"
+	pick = ""
 	world.stick = Vector2.ZERO
 	_stick_touch = -1
 
 
 func _buttons() -> Dictionary:
 	var s := size
+	if Look.cel():
+		# Round seals (ink_ui.gd), each with its name under it.
+		var seals := {"act": Rect2(s.x - 230, s.y - 220, 170, 170), "dash": Rect2(s.x - 380, s.y - 180, 130, 130), "jump": Rect2(s.x - 380, s.y - 370, 130, 130)}
+		var row := ["bag", "map", "skills", "quests", "online", "build"]
+		for i in row.size():
+			seals[row[i]] = Rect2(s.x - 114 - i * 86.0, 12, 80, 84)
+		return seals
 	return {
 		"act": Rect2(s.x - 230, s.y - 220, 170, 170),
 		"dash": Rect2(s.x - 380, s.y - 180, 130, 130),
@@ -254,6 +265,12 @@ func _input(event: InputEvent) -> void:
 		elif event.index == _look_touch:
 			world.cam_yaw -= event.relative.x * 0.006
 			world.look_cool = 2.5
+	elif event is InputEventMouseMotion:
+		if screen == "bag" and Look.cel():
+			gear.hover(event.position)
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if screen == "bag" and Look.cel():
+			gear.turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_E, KEY_SPACE, KEY_ENTER:
@@ -408,6 +425,8 @@ func _process(delta: float) -> void:
 		if Art.cached() > 0:
 			Art.release("icon_")
 			Art.release("frame_")
+		if _art_screen == "bag" and Look.cel():
+			explore.InkUi.release("bag ")
 		_art_screen = screen
 	if _art_title and world.started:
 		Art.release("ui_title")
@@ -435,7 +454,7 @@ func _process(delta: float) -> void:
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from
 ## Run.data and the fixed tables), the quest revision, the input device's wording and the quality level (the faces).
 func _still_key() -> Array:
-	return [screen, fitting != null, size, tab, page, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
+	return [screen, fitting != null, size, tab, page, pick, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
