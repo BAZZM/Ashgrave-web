@@ -85,6 +85,8 @@ var jam: RefCounted
 ## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
 ## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
 var war: RefCounted
+## Raids on the clan's camp (raid.gd), or null: a test, loaded only on its own save (`--start=raid`).
+var raid: RefCounted
 static var war_next := false
 static var war_left := false
 ## The ember trail along the main story (overworld_guide.gd): made when the land begins, never in War mode.
@@ -218,6 +220,8 @@ func _ready() -> void:
 		builder()
 	if not (Run.data.get("clan", {}) as Dictionary).is_empty():
 		clans()
+		if Run.test_start == "raid":
+			raid = (load("res://scripts/raid.gd") as GDScript).new(self)
 
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
@@ -551,6 +555,8 @@ func _process(delta: float) -> void:
 		build.tick()
 	if clan != null:
 		clan.tick()
+	if raid != null:
+		raid.frame(delta)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:
@@ -572,7 +578,7 @@ func _process(delta: float) -> void:
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
@@ -622,6 +628,8 @@ func in_zone() -> bool:
 func prompt() -> String:
 	if war != null:
 		return war.prompt()
+	if raid != null and raid.prompt() != "":
+		return raid.prompt()
 	if build != null and build.active:
 		return build.prompt()
 	if clan != null and clan.planting:
@@ -632,6 +640,9 @@ func prompt() -> String:
 func interact() -> void:
 	if war != null:
 		war.interact()
+		return
+	if raid != null and raid.prompt() != "":
+		raid.interact()
 		return
 	if build != null and build.active:
 		build.place()

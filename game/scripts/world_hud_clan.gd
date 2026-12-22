@@ -237,8 +237,8 @@ func _draw_page(p: Rect2, mid: float) -> void:
 		_ink("Nothing has been put in or taken yet.", Vector2(p.position.x + 38, y), 16, Color(INK, 0.7), false)
 	for i in mini(st.log.size(), 2):
 		var l: Array = st.log[-1 - i]
-		var who: String = st.members.get(l[1], {}).get("name", "Someone")
-		_ink("%s %s %d %s" % [who, {"put": "put in", "built": "built with"}.get(l[2], "took"), l[4], _label(l[3])], Vector2(p.position.x + 38, y), 16, Color(INK, 0.85) if l[2] != "take" else Color("#9A2418"), false, p.size.x - 76)
+		var who: String = l[1] if l[2] == "robbed" else st.members.get(l[1], {}).get("name", "Someone")
+		_ink("%s %s %d %s" % [who, {"put": "put in", "built": "built with", "robbed": "stole"}.get(l[2], "took"), l[4], _label(l[3])], Vector2(p.position.x + 38, y), 16, Color(INK, 0.85) if l[2] not in ["take", "robbed"] else Color("#9A2418"), false, p.size.x - 76)
 		y += 24
 	_seal(_raise(), 50, "RAISE WALLS", 16, job.left > 0)
 	_seal(_mend(), 34, "MEND", 14, false)

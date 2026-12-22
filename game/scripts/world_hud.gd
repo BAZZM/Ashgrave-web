@@ -237,6 +237,8 @@ func _input(event: InputEvent) -> void:
 	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
 	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
 		return
+	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
+		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
 	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):

@@ -121,6 +121,8 @@ const FIGHT := {
 	# winding up, a player closes on the foe at `press` centimetres a tick (a walk is 55) and no nearer than `close`,
 	# turning with them until the last `commit` ticks; the blow then lands on a foe within the arc it faces (`arc_cos`
 	# is the cosine of half of it, in thousandths: 707 is 45 degrees to each side)
+	# feet further apart in height than `up` are out of a blow's reach (someone on a wall)
+	"up": 160,
 	"press": {"light": 45, "heavy": 45, "slam": 40}, "close": 150, "commit": {"light": 2, "heavy": 3, "slam": 4}, "arc_cos": 707,
 	# a blow that is felt pushes the struck player back `knock` centimetres and slows them to `slow_pct` of a walk for
 	# `slow` seconds; behind a guard a player walks at `guard_pct`
@@ -152,3 +154,31 @@ const FIGHT := {
 ## carries `quiver` arrows to start with (and after being downed), `most` at most: more come from the clan store, or
 ## from the bank at one garlic for `per_garlic`.
 const SHOT := {"range": 1400, "speed": 220, "dmg": 4, "wide": 130, "quiver": 12, "most": 20, "per_garlic": 2}
+## A raid on a clan's camp in the story's land (raid_sim.gd). Centimetres, ticks of 0.1 s, and percent.
+const RAID := {
+	# who comes, in this order: the weapon, the bow and what they wear. The first `crew` of them come to the first raid.
+	"kits": [
+		{"w": "iron_longsword", "wear": ["duelists_hood", "duelists_leathers"]},
+		{"w": "wardens_brand", "wear": ["duelists_hood", "worn_plate"]},
+		{"w": "iron_longsword", "r": "hunters_bow", "wear": ["duelists_hood", "duelists_leathers"]},
+		{"w": "pyre_greatsword", "wear": ["duelists_hood", "wardens_plate"]},
+		{"w": "iron_longsword", "wear": ["duelists_hood", "duelists_leathers"]},
+		{"w": "iron_longsword", "r": "hunters_bow", "wear": ["duelists_hood", "duelists_leathers"]},
+		{"w": "wardens_brand", "wear": ["duelists_hood", "worn_plate"]},
+	],
+	"crew": 3, "names": ["Hollow Reed", "Two Knots", "Ash Heron", "Old Bell", "Wren", "Salt Moth", "Low Lantern"],
+	# how well they answer a blow (percent), how many go for one defender at a time, and from how far
+	"skill": 45, "at_once": 2, "see": 1500, "leash": 2200, "pace": 60,
+	# they gather this far out from the wall, at most and at least
+	"gather": 200,  # ticks they stand there first, after the horn
+	"from": 7000, "from_least": 3600,
+	# the cannon: centimetres a tick when pushed, how far from the wall it stops, ticks to load, ticks in the air, and
+	# what a shot does to each tier of wall (clan.gd TIERS: fence 100, timber 300, stone 900)
+	"gun_speed": 32, "gun_at": 2000, "load": 80, "fly": 7, "shot": [150, 150, 90],
+	# holding still by the cannon this many ticks, unhurt, spikes it
+	"spike": 30, "spike_reach": 260,
+	# one raider takes `rob` things from the vault every `rob_every` ticks; the banner takes `banner` ticks to pull down
+	"rob": 6, "rob_every": 6, "banner": 80,
+	# whoever has not left by now is gone
+	"longest": 4200,
+}

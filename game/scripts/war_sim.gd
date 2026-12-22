@@ -77,6 +77,10 @@ var blocked := Callable()
 var buildable := Callable()
 ## Gives the region (a key of Rules.ZONES) of a spot (x, z in centimetres). Not state, as `blocked`.
 var zone_at := Callable()
+## Set by the land's raid (raid_sim.gd) only: whether a spot is shut to a clan (x, z, clan), and whether a wall stands
+## between two players (their dictionaries; `up` is how far a player's feet are above the ground, in centimetres).
+var shut := Callable()
+var between := Callable()
 
 var _rng := RandomNumberGenerator.new()
 var _queue: Array = []
@@ -485,13 +489,18 @@ func _end_gather(id: String, p: Dictionary, ev: Array, why: String) -> void:
 func _move(id: String, p: Dictionary) -> void:
 	var mx := 0
 	var mz := 0
-	# Pushing a cannon, a player goes at the cannon's pace.
-	var speed: int = int(Rules.CANNONS[cannons[p.grip].k].speed) if cannons.has(p.grip) else SPEED
+	# Pushing a cannon, a player goes at the cannon's pace; a raider of the story's land (raid_sim.gd) has their own.
+	var speed: int = int(Rules.CANNONS[cannons[p.grip].k].speed) if cannons.has(p.grip) else int(p.get("pace", SPEED))
 	if BLOWS.has(p.act):
 		_press(p)
 		return
 	if p.act != "":
 		# Staggered, or drawing a bow: the feet stay where they are.
+		return
+	if p.has("hx"):
+		# Walked by the land's own movement (raid.gd): where that says they are.
+		p.x = int(p.hx)
+		p.z = int(p.hz)
 		return
 	if int(p.bt) >= 0:
 		speed = speed * int(Rules.FIGHT.guard_pct) / 100
@@ -557,7 +566,14 @@ func _gather(id: String, p: Dictionary, ev: Array) -> void:
 
 ## Whether a player of this clan ("" for none) cannot stand there: the land, or a fort's piece.
 func _is_blocked(x: int, z: int, clan := "") -> bool:
-	return (blocked.is_valid() and bool(blocked.call(x, z))) or fort_blocks(x, z, clan)
+	return (blocked.is_valid() and bool(blocked.call(x, z))) or fort_blocks(x, z, clan) or (shut.is_valid() and bool(shut.call(x, z, clan)))
+
+
+## Whether a blow or an arrow can go from p to q: no wall between, and for a blow (`near`) both at about one height.
+func _open_way(p: Dictionary, q: Dictionary, near: bool) -> bool:
+	if near and absi(int(p.get("up", 0)) - int(q.get("up", 0))) > int(Rules.FIGHT.up):
+		return false
+	return not between.is_valid() or not bool(between.call(p, q))
 
 
 func _dist(a: Dictionary, b: Dictionary) -> int:
@@ -1356,6 +1372,8 @@ func _c_shoot(id: String, p: Dictionary, c: Dictionary, ev: Array) -> String:
 		return "Nobody to shoot at"
 	if int(p.quiver) <= 0:
 		return "No arrows left"
+	if not _open_way(p, players[at], false):
+		return "A wall is in the way"
 	p.quiver = int(p.quiver) - 1
 	_begin(id, p, "shoot", at, ev)
 	ev.append({"t": tick, "e": "aim", "p": id, "at": at, "w": int(p.a1) - tick, "looses": p.a1})
@@ -1485,6 +1503,9 @@ func _fight(id: String, p: Dictionary, ev: Array) -> void:
 		d = _dist(p, q)
 	if d > reach:
 		ev.append({"t": tick, "e": "whiffed", "p": at, "by": id, "k": k, "why": "far"})
+		return
+	if not _open_way(p, q, true):
+		ev.append({"t": tick, "e": "whiffed", "p": at, "by": id, "k": k, "why": "wall"})
 		return
 	if not _in_arc(p, q, d):
 		ev.append({"t": tick, "e": "whiffed", "p": at, "by": id, "k": k, "why": "aside"})

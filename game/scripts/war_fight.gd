@@ -65,6 +65,8 @@ func _ink() -> GDScript:
 func _fig(id: String) -> FighterVisual:
 	if id == me:
 		return ow.hero
+	if war.has_method("figure"):
+		return war.figure(id) if id != "" else null  # a raid on the story's land (raid.gd) keeps its own figures
 	return ow._remote[id].node if id != "" and ow._remote.has(id) and ow._remote[id].type == "player" else null
 
 
@@ -395,6 +397,8 @@ func _arrow_gone(id: int) -> void:
 
 
 func _where(id: String) -> Vector3:
+	if war.has_method("where"):
+		return war.where(id)
 	return ow.hero_pos if id == me else (ow._remote[id].pos if ow._remote.has(id) else war._spot(Vector2i(sim.players[id].x, sim.players[id].z)))
 
 

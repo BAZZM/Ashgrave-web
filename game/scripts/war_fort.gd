@@ -78,6 +78,11 @@ func solids_near(_x: float, _z: float) -> Array:
 	return []
 
 
+## A click with the mouse is the PLACE button's, not a spot on the ground.
+func press(_pos: Vector2) -> bool:
+	return false
+
+
 func choose(id: String) -> void:
 	pick = id
 

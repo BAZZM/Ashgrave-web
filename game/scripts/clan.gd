@@ -60,12 +60,33 @@ static func tidy(text: String) -> String:
 ##   {"do": "plan", "by", "look", "pieces"}   {"do": "forget", "by", "i"}   keep a plan or let it go
 ##   {"do": "stamp", "by", "pieces", "cost"}   pays for a plan from the vault: its pieces join the site
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
+##   {"do": "rob", "by", "by_name", "goods": {id: n}}   a raid takes goods, as many as there are; {"do": "won", "goods"} what
+##       a downed raider dropped goes back, whatever the room; {"do": "fall"} the banner is taken: the clan's land is lost
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 	if c.get("do", "") == "found":
 		return _found(s, c, t)
 	if s.is_empty():
 		return "You have no clan yet"
+	# A raid's: done by people who are not of the clan.
+	if c.get("do", "") == "rob":
+		var got := {}
+		for id in c.goods:
+			var n := mini(int(c.goods[id]), int(s.vault.items.get(id, 0)))
+			if n > 0:
+				got[id] = n
+		if got.is_empty():
+			return "The vault does not hold that"
+		_move(s, got, -1)
+		for id in got:
+			_robbed(s, [t, String(c.get("by_name", "Raiders")), "robbed", id, got[id]])
+		return ""
+	if c.get("do", "") == "won":
+		_move(s, c.goods, 1)
+		return ""
+	if c.get("do", "") == "fall":
+		s.clear()
+		return ""
 	var who: Dictionary = s.members.get(c.get("by", ""), {})
 	if who.is_empty():
 		return "You are not of this clan"
@@ -255,6 +276,17 @@ static func _move(s: Dictionary, goods: Dictionary, sign: int) -> void:
 			s.vault.items[id] = n
 		else:
 			s.vault.items.erase(id)
+
+
+## A robbery in the log: one line for each raider and thing, its number growing. The line holds the raider's name, who is
+## not among the members.
+static func _robbed(s: Dictionary, line: Array) -> void:
+	for i in range(s.log.size() - 1, maxi(s.log.size() - 12, -1), -1):
+		var l: Array = s.log[i]
+		if l[2] == "robbed" and l[1] == line[1] and l[3] == line[3] and line[0] - l[0] < 600:
+			l[4] += line[4]
+			return
+	_note(s, line)
 
 
 static func _note(s: Dictionary, line: Array) -> void:

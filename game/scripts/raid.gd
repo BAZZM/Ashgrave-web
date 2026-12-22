@@ -1,0 +1,607 @@
+extends RefCounted
+
+## Raids on the player's camp, on the story's land (overworld.gd holds it as `raid`). A first test, on its own save only:
+## `--start=raid` (`?start=raid` on the page) begins beside a small timber camp with goods in its vault, and raids come one
+## after another, each a hand stronger once one was beaten off. raid_sim.gd is the rules; this shows them: the raiders and
+## their cannon, the hero's place in the fight, the alarm and the report. The fight's keys, tells and bars are War's
+## (war_fight.gd takes this for its `war`). Game arguments: `--raid-in=N` (seconds to the first raid) and `--raid-seed=N`
+## (where they come from). The hero walks, jumps and dashes by the land's own movement and only a blow,
+## a shove and a stagger are the rules'.
+
+const Raid := preload("res://scripts/raid_sim.gd")
+const Sim := preload("res://scripts/war_sim.gd")
+const Rules := preload("res://scripts/war_rules.gd")
+const World := preload("res://scripts/war_world.gd")
+const Fight := preload("res://scripts/war_fight.gd")
+const Clan := preload("res://scripts/clan.gd")
+const Kit := preload("res://scripts/overworld_kit.gd")
+const Geo := preload("res://scripts/build_geo.gd")
+const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
+const ME := "me"
+const HIDE := 110.0
+const SHOW := 95.0
+const INK := Color("#0D0F1A")
+const PAPER := Color("#EFE7D2")
+const RED := Color("#D23A2A")
+## Seconds before the first raid, and between the end of one report and the next horn.
+const FIRST := 40.0
+const NEXT := 75.0
+## Within this many metres a raider's mask is seen.
+const SEEN := 14.0
+
+var ow: Overworld
+var rules: RefCounted
+var sim: RefCounted
+var fight: RefCounted
+## What war_fight.gd asks of its `war`: a bot plays the hero (the check does), and War's own log.
+var auto := false
+var fight_mode := false
+## Raids come by themselves; the check turns this off and calls begin().
+var calls := true
+## The report on screen, or {}.
+var report := {}
+var strength := int(Rules.RAID.crew)
+
+var _wait := FIRST
+var _seed := 0
+var _acc := 0.0
+var _figs := {}
+var _prev := {}
+var _push := Vector3.ZERO
+var _gun: Node3D
+var _balls: Array = []
+var _puffs: Array = []
+var _sacks := {}
+var _cloth: Node3D
+var _told := ""
+var _old := {}  # the clan as it was, to plant again
+
+
+func _init(owner_world: Overworld) -> void:
+	ow = owner_world
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--raid-in="):
+			_wait = float(a.trim_prefix("--raid-in="))
+		elif a.begins_with("--raid-seed="):
+			_seed = int(a.trim_prefix("--raid-seed="))
+
+
+func on() -> bool:
+	return rules != null
+
+
+func tick_part() -> float:
+	return clampf(_acc / Sim.TICK, 0.0, 1.0)
+
+
+func _spot(cm: Vector2i) -> Vector3:
+	return Vector3(cm.x * 0.01, Land.walk_height(cm.x * 0.01, cm.y * 0.01), cm.y * 0.01)
+
+
+func figure(id: String) -> FighterVisual:
+	return ow.hero if id == ME else _figs.get(id)
+
+
+func where(id: String) -> Vector3:
+	return ow.hero_pos if id == ME else _spot(Vector2i(sim.players[id].x, sim.players[id].z)) if not _figs.has(id) else (_figs[id] as Node3D).position
+
+
+# ---------------------------------------------------------------- a raid begins and ends
+
+func begin(seed_ := 0) -> void:
+	if on() or ow.clan == null or not ow.clan.has():
+		return
+	report = {}
+	var st: Dictionary = ow.clan.state()
+	_old = {"name": st.name, "mask": st.mask, "cord": st.cord}
+	var here := _cm(ow.hero_pos)
+	var world := {"bank": {"x": roundi(Land.START.x * 100.0), "z": roundi(Land.START.z * 100.0), "r": 300}, "gear": World.gear(),
+		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)}}
+	rules = Raid.new(st, world, _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
+	sim = rules.sim
+	var weapon := String(Run.data.equipped.get("weapon", ""))
+	var bow := String(Run.data.equipped.get("ranged", ""))
+	rules.join(ME, "You", here, weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")
+	fight = Fight.new(self, ME)
+	_push = Vector3.ZERO
+	_acc = 0.0
+	_gun = _gun_node()
+	_hang_cloth()
+	_alarm("A HORN TO THE %s" % String(rules.rep.from).to_upper(), "Strangers gather to the %s of your land, %d of them, with a cannon." % [rules.rep.from, rules.rep.raiders])
+	_horn(2)
+
+
+func _end() -> void:
+	report = rules.rep
+	for id in _figs:
+		(_figs[id] as Node).queue_free()
+	for k in _sacks:
+		(_sacks[k] as Node).queue_free()
+	for b in _balls:
+		(b.node as Node).queue_free()
+	for n in [_gun, _cloth]:
+		if n != null:
+			n.queue_free()
+	_figs = {}
+	_sacks = {}
+	_balls = []
+	_gun = null
+	_cloth = null
+	if fight != null:
+		for id: int in fight._arrows.keys():
+			fight._arrow_gone(id)
+	if (report.lost as Dictionary).is_empty() and not report.banner:
+		strength = mini(strength + 1, (Rules.RAID.kits as Array).size())
+	rules = null
+	sim = null
+	fight = null
+	_wait = NEXT
+	ow._collect_ents()
+	Run.save()
+	Sfx.ui("quest")
+
+
+func _alarm(words: String, more := "") -> void:
+	_told = words
+	ow.hud.announce(words)
+	if more != "":
+		Run.captions.append(more)
+
+
+func _horn(times: int) -> void:
+	for i in times:
+		ow.get_tree().create_timer(i * 0.9).timeout.connect(func() -> void:
+			if ow.sfx != null:
+				ow.sfx.play("bell", 1.0, 0.0, 0.55))
+
+
+func _land(x: int, z: int) -> bool:
+	return ow.terrain._blocked(Vector3(x * 0.01, 0, z * 0.01))
+
+
+static func _cm(p: Vector3) -> Vector2i:
+	return Vector2i(roundi(p.x * 100.0), roundi(p.z * 100.0))
+
+
+# ---------------------------------------------------------------- once a frame, after the hero has moved
+
+func frame(delta: float) -> void:
+	_puff_frame(delta)
+	if not on():
+		if calls and report.is_empty() and ow.clan != null and ow.clan.has():
+			_wait -= delta
+			if _wait <= 0.0:
+				begin(_seed)
+		return
+	_acc += delta
+	var n := 0
+	while _acc >= Sim.TICK and n < 8 and on():
+		_acc -= Sim.TICK
+		n += 1
+		tick()
+	if n == 8:
+		_acc = 0.0
+	if not on():
+		return
+	if _push != Vector3.ZERO and not auto:
+		# What the rules moved the hero by in the last tick, spread over it and stopped by what stops the hero.
+		var part := _push * minf(delta / Sim.TICK, 1.0)
+		ow.mover._try_move(part)
+		ow.mover._end_xz = Vector2(ow.hero_pos.x, ow.hero_pos.z)
+		_push -= part
+		if _push.length() < 0.02:
+			_push = Vector3.ZERO
+	_show(delta)
+	fight.frame(delta)
+
+
+## One tick of the rules (the check runs many in a frame).
+func tick() -> void:
+	var p: Dictionary = sim.players[ME]
+	var at := _cm(ow.hero_pos)
+	for id: String in sim.players:
+		_prev[id] = Vector2i(sim.players[id].x, sim.players[id].z)
+	if not auto:
+		p.hx = at.x
+		p.hz = at.y
+		p.up = roundi(ow.mover.lift() * 100.0)
+		if p.act != "":
+			p.x = at.x
+			p.z = at.y
+		# Which way the hero walks, for the fight's dodge and for who faces whom.
+		var moving: bool = ow.mover.speed() > 0.6
+		p.dx = roundi(-sin(ow.hero_yaw) * 1000.0) if moving else 0
+		p.dz = roundi(-cos(ow.hero_yaw) * 1000.0) if moving else 0
+	fight.tick()
+	var down := false
+	for e: Dictionary in rules.step():
+		down = down or (e.e == "downed" and e.p == ME)
+		_event(e)
+	if rules.phase == "over":
+		_end()
+		return
+	fight.after()
+	p = sim.players[ME]
+	if down:
+		_push = Vector3.ZERO
+		if auto:
+			return
+		ow.hero_pos = Land.START
+		ow.terrain._update_chunks(true)
+		ow.mover._relocate(Land.START, "raid")
+	elif not auto:
+		_push = Vector3(p.x - at.x, 0, p.z - at.y) * 0.01
+
+
+func act(cmd: Dictionary) -> void:
+	if not on():
+		return
+	if cmd.c == "dodge" and not auto:
+		# The land's own dash carries the hero; the rules keep the safe moment in it.
+		if sim.players[ME].act != "" or not ow.mover.dash_ready():
+			return
+		ow.mover._in_dir = Vector3(cmd.dx, 0, cmd.dz).normalized()
+		ow.mover._amount = 1.0
+		if not ow.mover.try_dash():
+			return
+	cmd["p"] = ME
+	cmd["t"] = sim.tick
+	sim.apply(cmd)
+
+
+## How much of the stick the hero's feet get: none in a blow or a stagger, less behind a guard or after a hit.
+func pace() -> float:
+	if not on() or not sim.players.has(ME) or auto:
+		return 1.0
+	var p: Dictionary = sim.players[ME]
+	if p.act != "" or rules.works.has(ME):
+		return 0.0
+	if int(p.bt) >= 0:
+		return float(Rules.FIGHT.guard_pct) * 0.01
+	return float(Rules.FIGHT.slow_pct) * 0.01 if sim.tick < int(p.slow) else 1.0
+
+
+# ---------------------------------------------------------------- what happened
+
+func _event(e: Dictionary) -> void:
+	fight.event(e)
+	match e.e:
+		"downed":
+			if figure(e.p) != null and e.p != ME:
+				_fall(e.p)
+		"raid_gun_set":
+			_alarm("THE CANNON IS IN PLACE", "They are loading. Spike the cannon, or cut down whoever loads it.")
+		"raid_fired":
+			var from := _spot(Vector2i(e.x0, e.z0)) + Vector3(0, 1.0, 0)
+			var to := _spot(Vector2i(e.x, e.z)) + Vector3(0, 1.2, 0)
+			var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
+			_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
+			_puff(from, 1.4)
+			_sound("slam", from, 0.0)
+		"raid_wall":
+			var at := _spot(rules._mid_of(e.key)) + Vector3(0, 1.4, 0)
+			_puff(at, 2.6)
+			_sound("break", at, 0.0)
+			if e.down:
+				_alarm("THE WALL IS DOWN", "They are through. Your vault is open to them.")
+				_horn(1)
+			elif rules.rep.shots == 1:
+				_alarm("YOUR WALL IS HIT")
+			if _cloth != null and e.down and e.key == Clan.edge(ow.clan.state())[0]:
+				_cloth.queue_free()
+				_cloth = null
+			if not auto:
+				ow.mover.settle_position("wall")
+			Run.save()
+		"raid_vault":
+			_alarm("HANDS IN YOUR VAULT")
+			_horn(1)
+		"raid_robbed":
+			_carry(e.p)
+		"raid_banner":
+			_alarm("THEY ARE AT YOUR BANNER", "If it comes down, the land is lost.")
+			_horn(3)
+		"raid_fallen":
+			_alarm("YOUR BANNER IS TAKEN")
+			if _cloth != null:
+				_cloth.queue_free()
+				_cloth = null
+			Run.save()
+		"raid_spike":
+			if not e.on and e.p == ME and not auto and rules.gun.on:
+				Run.captions.append("You let go of the cannon. Hold still by it, unhurt, to spike it.")
+		"raid_spiked":
+			_alarm("THE CANNON IS SPIKED", "Without it they have no way in. They are leaving.")
+			if ow.sfx != null:
+				ow.sfx.play("clang", 0.0)
+		"raid_down":
+			if not (e.goods as Dictionary).is_empty():
+				_sacks["%d,%d" % [e.x, e.z]] = Kit._part(ow, Kit.mesh("rock"), _spot(Vector2i(e.x, e.z)) + Vector3(0, 0.1, 0), Kit.mat("raid_sack", Color("#8A6B3F")), Vector3.ZERO, Vector3.ONE * 0.5)
+		"raid_won":
+			if e.to == "bag":
+				for m in e.goods:
+					Run.add_mat(m, int(e.goods[m]))
+			Run.xp_log.append("Won back: %s" % ow.clan.words(e.goods))
+			for k in _sacks.keys():
+				var xz: PackedStringArray = k.split(",")
+				if not rules.piles.any(func(pl: Dictionary) -> bool: return pl.x == int(xz[0]) and pl.z == int(xz[1])):
+					(_sacks[k] as Node).queue_free()
+					_sacks.erase(k)
+			Run.save()
+
+
+func _sound(name: String, at: Vector3, db: float) -> void:
+	var d := at.distance_to(ow.hero_pos)
+	if ow.sfx != null and d < 160.0:
+		ow.sfx.play(name, db - d * 0.12)
+
+
+# ---------------------------------------------------------------- the figures
+
+func _show(delta: float) -> void:
+	var k := tick_part()
+	for id: String in rules.crew:
+		if not sim.players.has(id):
+			continue
+		var p: Dictionary = sim.players[id]
+		var now := Vector2i(p.x, p.z)
+		var was: Vector2i = _prev.get(id, now)
+		var pos := _spot(Vector2i(Vector2(was).lerp(Vector2(now), k).round()))
+		var d := pos.distance_to(ow.hero_pos)
+		if d > HIDE:
+			if _figs.has(id):
+				(_figs[id] as Node).queue_free()
+				_figs.erase(id)
+			continue
+		if not _figs.has(id):
+			if d > SHOW:
+				continue
+			_figs[id] = _dress(rules.crew[id])
+			(_figs[id] as Node3D).position = pos
+			if not (rules.crew[id].goods as Dictionary).is_empty():
+				_carry(id)
+		if d < SEEN and not (rules.rep.seen as Array).has(p.name):
+			rules.rep.seen.append(p.name)
+		var fig: FighterVisual = _figs[id]
+		var moving := was != now
+		fig.position = pos
+		if moving:
+			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(-float(now.x - was.x), -float(now.y - was.y)), minf(delta * 10.0, 1.0))
+		fig.set_walk(1.0 if moving else 0.0)
+	for id: String in _figs.keys():
+		if not rules.crew.has(id):
+			(_figs[id] as Node).queue_free()
+			_figs.erase(id)
+	if auto:
+		var me: Dictionary = sim.players[ME]
+		ow.hero_pos = _spot(Vector2i(Vector2(_prev.get(ME, Vector2i(me.x, me.z))).lerp(Vector2(me.x, me.z), k).round()))
+		ow.hero.position = ow.hero_pos
+	if _gun != null:
+		var to := _spot(rules._gun_at())
+		_gun.position = _gun.position.lerp(to, minf(delta * 8.0, 1.0)) if _gun.position.distance_to(to) < 6.0 else to
+		var aim: Vector3 = _spot(rules._mid_of(rules.key)) - to
+		_gun.rotation.y = lerp_angle(_gun.rotation.y, atan2(-aim.x, -aim.z), minf(delta * 4.0, 1.0))
+	for b: Dictionary in _balls.duplicate():
+		var f: float = (sim.tick + k - float(b.t0)) / float(Rules.RAID.fly)
+		(b.node as Node3D).position = (b.from as Vector3).lerp(b.to, clampf(f, 0.0, 1.0)) + Vector3(0, 6.0 * f * (1.0 - f), 0)
+		if f >= 1.0:
+			(b.node as Node).queue_free()
+			_balls.erase(b)
+
+
+func _dress(c: Dictionary) -> FighterVisual:
+	var fig := FighterVisual.add_player(ow)
+	var eq: Dictionary = Items.STARTING.duplicate()
+	eq.weapon = c.w
+	eq.helm = c.wear[0]
+	eq.armour = c.wear[1]
+	var cfg := Items.hero_look(eq, {eq.weapon: 0})
+	cfg["eq"] = eq
+	cfg["lvl"] = 0
+	fig.configure(cfg)
+	return fig
+
+
+## A raider with goods on them has a sack on the back.
+func _carry(id: String) -> void:
+	var fig: Node3D = _figs.get(id)
+	if fig != null and not fig.has_meta("sack"):
+		fig.set_meta("sack", true)
+		Kit._part(fig, Kit.mesh("rock"), Vector3(0, 1.15, 0.42), Kit.mat("raid_sack", Color("#8A6B3F")), Vector3.ZERO, Vector3.ONE * 0.42)
+
+
+## A downed raider lies where they fell for a moment.
+func _fall(id: String) -> void:
+	var fig: FighterVisual = _figs[id]
+	_figs.erase(id)
+	fig.set_walk(0.0)
+	fig.play(&"death")
+	ow.get_tree().create_timer(2.5).timeout.connect(func() -> void:
+		if is_instance_valid(fig):
+			fig.queue_free())
+
+
+func _gun_node() -> Node3D:
+	var root := Node3D.new()
+	var block := Kit.mesh("block")
+	Kit._part(root, block, Vector3(0, 0.45, 0.1), Geo.mat("wood"), Vector3.ZERO, Vector3(0.7, 0.3, 1.5))
+	for side: float in [-1.0, 1.0]:
+		Kit._part(root, block, Vector3(side * 0.48, 0.4, 0.0), Geo.mat("dark"), Vector3.ZERO, Vector3(0.14, 0.8, 0.8))
+	Kit._part(root, block, Vector3(0, 0.82, -0.35), Geo.mat("iron"), Vector3(6, 0, 0), Vector3(0.3, 0.3, 1.7))
+	ow.add_child(root)
+	root.position = _spot(rules._gun_at())
+	return root
+
+
+## The clan's cloth hung in its gateway: it stops strangers and lets the clan through.
+func _hang_cloth() -> void:
+	var gate: Array = []
+	for p in ow.build.camp:
+		if String(p[0]).ends_with("gate"):
+			gate = p
+	if gate.is_empty() or int(Clan.wall(ow.clan.state(), Clan.edge(ow.clan.state())[0])[1]) <= 0:
+		return
+	var c: Vector2 = ow.build.centre(gate)
+	_cloth = Node3D.new()
+	_cloth.position = Vector3(c.x, ow.build._base(gate), c.y)
+	_cloth.rotation.y = 0.0 if int(gate[3]) == 0 else PI * 0.5
+	var col: Color = Clan.CORDS[ow.clan.state().cord]
+	var dye := Mats.fresh({"albedo_color": col, "roughness": 0.95})
+	for i in 4:
+		Kit._part(_cloth, Kit.mesh("block"), Vector3(-1.02 + i * 0.68, 1.55, 0), dye, Vector3.ZERO, Vector3(0.62, 1.9, 0.05))
+	ow.add_child(_cloth)
+
+
+func _puff(at: Vector3, size: float) -> void:
+	if _puffs.size() > 8:
+		return
+	var mi := Kit._part(ow, Kit.mesh("block"), at, Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
+		"albedo_color": Color(0.82, 0.8, 0.76, 0.5)}, "war|puff"), Vector3(20, 30, 0), Vector3.ONE * size * 0.3)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_puffs.append([mi, 0.0, size])
+
+
+func _puff_frame(delta: float) -> void:
+	for i in range(_puffs.size() - 1, -1, -1):
+		_puffs[i][1] += delta
+		var t: float = _puffs[i][1] / 0.7
+		(_puffs[i][0] as Node3D).scale = Vector3.ONE * float(_puffs[i][2]) * (0.3 + 0.7 * minf(t, 1.0))
+		if t >= 1.0:
+			(_puffs[i][0] as Node).queue_free()
+			_puffs.remove_at(i)
+
+
+# ---------------------------------------------------------------- keys, taps and the screen
+
+## How near the nearest raider is, in metres.
+func _nearest() -> float:
+	var best := INF
+	for id: String in rules.crew:
+		if sim.players.has(id):
+			best = minf(best, where(id).distance_to(ow.hero_pos))
+	return best
+
+
+## From the HUD, before it reads the event itself. The fight has its keys only while raiders are about.
+func input(h: WorldHud, event: InputEvent) -> bool:
+	if not report.is_empty():
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_E, KEY_ESCAPE, KEY_ENTER, KEY_SPACE]:
+			_close_report()
+			return true
+		if event is InputEventScreenTouch and event.pressed:
+			_close_report()
+			return true
+		return false
+	if not on() or auto or _nearest() > 40.0 and not (event is InputEventKey and not event.pressed):
+		return false
+	return fight.input(h, event)
+
+
+func _close_report() -> void:
+	var fallen: bool = report.banner
+	report = {}
+	Sfx.ui("ui_close")
+	if fallen and ow.clan != null and not ow.clan.has():
+		# A clan outlives its banner: the same people may plant another at once, on any free land.
+		ow.clan.start(_old.name, _old.mask, _old.cord)
+		Run.captions.append("The land is lost, the clan is not. Walk to free land and plant your banner again.")
+
+
+func prompt() -> String:
+	if on() and rules.works.has(ME):
+		return "SPIKING"
+	return "SPIKE" if on() and rules.can_spike(ME) else ""
+
+
+func interact() -> void:
+	rules.spike(ME)
+
+
+func draw(h: WorldHud) -> void:
+	var s := h.size
+	if not report.is_empty():
+		_draw_report(h)
+		return
+	if not on():
+		if calls and ow.clan != null and ow.clan.has() and _wait < 60.0:
+			_strip(h, "Raiders come in %d s" % ceili(_wait), "Look to your walls and your vault (C), and find where you will stand")
+		return
+	fight.draw(h)
+	var p: Dictionary = sim.players[ME]
+	var what := ""
+	match rules.phase:
+		"march": what = "gathering to the %s" % rules.rep.from if sim.tick < int(Rules.RAID.gather) else "coming from the %s with a cannon" % rules.rep.from
+		"siege": what = "loading the cannon, %d s      wall %d" % [ceili(rules.gun.load * Sim.TICK), Clan.wall(rules.clan, rules.key)[1]]
+		"storm": what = "in your camp      vault %d left" % Clan.stored(rules.clan) if not rules.clan.is_empty() else "in your camp"
+		"leave": what = "leaving"
+	_strip(h, "%d raider%s %s" % [rules.crew.size(), "" if rules.crew.size() == 1 else "s", what], "Health %d%s" % [p.hp, "      Arrows %d (R)" % p.quiver if p.r != "" else ""])
+	if rules.gun.on and rules.phase in ["march", "siege"]:
+		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
+	if not rules.clan.is_empty():
+		var m := _spot(rules._mid)
+		if m.distance_to(ow.hero_pos) > 24.0:
+			_mark(h, m + Vector3(0, 6.5, 0), String(rules.clan.name).to_upper(), PAPER)
+	for w in rules.works:
+		var job: Dictionary = rules.works[w]
+		var full := float(Rules.RAID.spike if job.what == "spike" else Rules.RAID.banner)
+		var at: Vector3 = _spot(rules._gun_at() if job.what == "spike" else rules._mid) + Vector3(0, 2.9, 0)
+		if not ow.cam.is_position_behind(at):
+			h.draw_arc(ow.cam.unproject_position(at), 26.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - job.left / full), 40, RED if job.what == "banner" else PAPER, 7.0, true)
+
+
+## A brushed strip under the buttons: what they are doing, and under it how the hero stands.
+func _strip(h: WorldHud, words: String, under: String) -> void:
+	var c := Vector2(h.size.x * 0.5, 98)
+	var w := maxf(h.text_width(words, 22) * 0.5 + 46.0, 190.0)
+	h.draw_colored_polygon(PackedVector2Array([c + Vector2(-w, -14), c + Vector2(-w * 0.4, -24), c + Vector2(w * 0.7, -21), c + Vector2(w + 18, -6), c + Vector2(w * 0.8, 18), c + Vector2(-w * 0.5, 21), c + Vector2(-w - 14, 10)]), Color(INK, 0.86))
+	h._text(words, c + Vector2(0, 8), 22, PAPER)
+	if h._banner_age > 3.0 or h._banner == "":  # the alarm's own words stand there for a moment
+		h._text(under, c + Vector2(0, 62), 18, Color(PAPER, 0.95))
+
+
+## A named mark over a place, held at the screen's edge while it is out of sight.
+func _mark(h: WorldHud, at: Vector3, words: String, col: Color) -> void:
+	var s := h.size
+	var c := s * 0.5
+	var xy: Vector2 = ow.cam.unproject_position(at)
+	if ow.cam.is_position_behind(at):
+		xy = c - (xy - c).normalized() * s.length()
+	var inside := Rect2(Vector2(90, 180), s - Vector2(180, 330))
+	xy = xy.clamp(inside.position, inside.end)
+	h._diamond(xy, 9.0, INK)
+	h._diamond(xy, 6.5, col)
+	h._text("%s  %d m" % [words, roundi(Vector2(at.x - ow.hero_pos.x, at.z - ow.hero_pos.z).length())], xy + Vector2(0, 26), 17, PAPER)
+
+
+## The report, on the clan's own paper.
+func lines() -> Array:
+	var r := report
+	var goods: String = ow.clans().words(r.lost)
+	var back: String = ow.clans().words(r.back)
+	var out: Array = ["%d came from the %s and stayed %d min %02d s." % [r.raiders, r.from, int(r.secs) / 60, int(r.secs) % 60]]
+	if r.spiked:
+		out.append("The cannon was spiked.")
+	out.append("They broke a stretch of %s wall with %d shot%s." % [r.broke[0], r.shots, "" if r.shots == 1 else "s"] if not (r.broke as Array).is_empty() else "No wall fell.")
+	out.append("Taken from the vault: %s." % goods if goods != "" else "Nothing was taken.")
+	if back != "":
+		out.append("Won back: %s." % back)
+	out.append("Your banner is taken. The land is lost." if r.banner else "Your banner still stands.")
+	out.append("%d of them went down. You %s." % [r.downed, ["never did", "went down once", "went down twice"][r.falls] if r.falls < 3 else "went down %d times" % r.falls])
+	out.append("Masks seen: %s." % ", ".join(r.seen) if not (r.seen as Array).is_empty() else "Nobody saw a mask. Their tracks lead %s." % r.from)
+	return out
+
+
+func _draw_report(h: WorldHud) -> void:
+	var pen: Variant = h._part("clan")
+	var r := Rect2(h.size.x * 0.5 - 250, 60, 500, h.size.y - 130)
+	pen._paper(r)
+	pen._title("The raid" if not report.banner else "The banner is lost", Vector2(r.get_center().x, r.position.y + 70), 44, r.size.x - 60)
+	pen._stroke(Vector2(r.position.x + 40, r.position.y + 92), Vector2(r.end.x - 50, r.position.y + 92), 4.0)
+	var y := r.position.y + 134
+	for line: String in lines():
+		for row in h._wrap(line, 20, r.size.x - 84):
+			pen._ink(row, Vector2(r.position.x + 44, y), 20, RED.darkened(0.25) if line.begins_with("Taken") or line.begins_with("Your banner is") else INK, false)
+			y += 26
+		y += 6
+	pen._seal(Vector2(r.end.x - 66, r.end.y - 64), 46.0, "PLANT AGAIN" if report.banner else "CLOSE", 16, true)

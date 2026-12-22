@@ -250,6 +250,8 @@ func draw(s: Vector2) -> void:
 		h.draw_circle(gc, 85.0, Color(0, 0, 0, 0.4))
 		h.draw_arc(gc, 85.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(world.gather_progress, 0.0, 1.0), 48, GOLD, 8.0, true)
 		h._text(world.gather_label, gc + Vector2(0, 10), 26, Color.WHITE)
+	if world.get("raid") != null:
+		world.raid.draw(h)
 	for i in h._pops.size():
 		var pp: Dictionary = h._pops[i]
 		if pp.age < 0.0:

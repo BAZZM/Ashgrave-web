@@ -25,7 +25,17 @@ const STARTS := {
 		"bag": ["wardens_brand", "pyre_greatsword", "stormcleaver", "frostbite_pair", "choir_needles", "gravecutter", "duelists_hood", "duelists_leathers", "buckler", "ember_ring", "throwing_knives", "ember_bolt"],
 		"mats": {"copper_ore": 20, "iron_ore": 16, "ember_ore": 6, "oak_log": 14, "pine_log": 10, "ash_log": 6, "pike": 6, "cinderfish": 3, "marigold": 6, "bogroot": 6, "ashbloom": 3, "bone": 14, "hide": 8, "meal_pike": 4, "tonic": 2, "arrow": 20, "iron_rivets": 4, "copper_nails": 6},
 	},
+	# A small timber camp with goods in its vault, for raids on it (raid.gd). Story and skills are Act 2's.
+	"raid": {
+		"name": "A raid on your camp", "level": 25, "side": 12, "smith": 10,
+		"gold": 600, "cinders": 0, "potions": 3, "tools": 1, "kills": 70,
+		"equip": ["wardens_brand", "watchers_helm", "worn_plate", "heater", "hunters_bow"],
+		"bag": ["rook_talons", "barrow_cleaver", "throwing_knives"],
+		"mats": {"copper_ore": 30, "iron_ore": 6, "oak_log": 40, "pine_log": 6, "trout": 6, "marigold": 5, "bone": 8, "hide": 4, "copper_nails": 4},
+	},
 }
+## The raid start's land: free ground the clan check found, south of Ballusbag's gate road.
+const CAMP := {"square": [3, 1], "gate": 0, "vault_at": [74, 33]}
 ## Act 1 as the kind road ends it (the quest bot's own seed, overworld_bot.gd q2_seed).
 const ACT1 := ["forge", "line", "poach", "mire", "oath", "a1_thirty_first", "a1_bone", "a1_tam", "a1_struck", "a1_diggers", "a1_hand", "a1_stair"]
 const ACT1_FLAGS := {"oath": "keep", "poach": "tally", "a1_hand": "ask", "a1_stair": "all", "act": "2"}
@@ -88,8 +98,27 @@ static func fill(id: String, level := 0) -> void:
 		d.relics = [1, 2, 3, 4]
 		d.unlocked = 5
 	d.best_floor = d.unlocked
+	if id == "raid":
+		_camp(d)
 	for q in done:
 		if Quests.QUESTS.has(q):
 			d.quests[q] = {"step": 0, "count": 0, "done": true}
 	# Lore (Story.backfill_lore) and the places known for travel (overworld_travel.gd _infer) follow from these.
 	Quests.touch()
+
+
+## The clan, its timber walls and its vault, by the clan's own rules (clan.gd).
+static func _camp(d: Dictionary) -> void:
+	var Clan: GDScript = load("res://scripts/clan.gd")
+	d.pid = "%08x" % (randi() & 2147483647)
+	d.pname = "Wanderer-%s" % String(d.pid).right(3)
+	d.clan = {}
+	Clan.act(d.clan, {"do": "found", "by": d.pid, "by_name": d.pname, "name": "Night Herons", "mask": "crow", "cord": "vermilion"}.merged(CAMP), int(Time.get_unix_time_from_system()))
+	var ring: Array = Clan.edge(d.clan)
+	d.clan.vault.items = {"oak_log": 200}
+	Clan.act(d.clan, {"do": "raise", "by": d.pid, "keys": ring, "to": 1}, 0)
+	for k in ring:
+		Clan.act(d.clan, {"do": "work", "by": d.pid, "key": k, "n": 9999}, 0)
+	d.clan.vault.items = {"oak_log": 90, "copper_ore": 60, "iron_ore": 24, "hide": 18, "trout": 12}
+	d.ow_x = 66.0
+	d.ow_z = 27.0

@@ -25,6 +25,9 @@ var claims: Dictionary
 
 ## Goes looking for a fight.
 var hunter := false
+## A raider's (raid_sim.gd): who it was told to fight ("" for nobody), and its own way to walk there (from, to).
+var prey := ""
+var way := Callable()
 ## Percent of blows and arrows it answers as it should.
 var skill := 65
 ## Where its commands go when not straight to the sim: the view's own way in, for the hero a bot plays.
@@ -186,7 +189,9 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 	if int(p.bt) >= 0:
 		_send({"c": "block", "on": false})
 	var foe := ""
-	if sim.tick < _grudge_until and sim.hostile(id, _grudge) and not sim.safe_now(sim.players[_grudge]) \
+	if way.is_valid():
+		foe = prey if sim.players.has(prey) else ""
+	elif sim.tick < _grudge_until and sim.hostile(id, _grudge) and not sim.safe_now(sim.players[_grudge]) \
 			and Vector2(here).distance_to(Vector2(sim.players[_grudge].x, sim.players[_grudge].z)) < CHASE:
 		foe = _grudge
 	elif hunter:
@@ -321,7 +326,7 @@ func _toward(here: Vector2i, to: Vector2i) -> void:
 	if sim.tick < _repath:
 		return
 	_repath = sim.tick + 5
-	var path: Array = World.route(here, to)
+	var path: Array = way.call(here, to) if way.is_valid() else World.route(here, to)
 	while path.size() > 1 and Vector2(here).distance_to(Vector2(path[0])) <= NEAR:
 		path.pop_front()
 	if not path.is_empty():
