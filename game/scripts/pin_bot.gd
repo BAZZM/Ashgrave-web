@@ -30,7 +30,8 @@ const MOVED := {
 	"craft": ["SKILLS", "COMBAT", "MAX_LEVEL", "PERKS", "MATS", "RECIPES", "TOOL_NAMES"],
 	"land": ["FOES"],
 	"tiers": ["LESSER_NAMES"],
-	"quests": ["NPCS", "MAIN", "SMALL_TALK"],
+	"quests": ["NPCS", "MAIN", "SMALL_TALK", "NPC_SHOW", "OWNED_PAYS"],
+	"story": ["ENDINGS"],
 }
 ## Scripts that are gone, their tables now whole data files: pinned script name -> {pinned constant: [file, key]},
 ## read with Content. (The four quest files' QUESTS were never pinned here: they are pinned merged, as "quests".)
@@ -222,6 +223,10 @@ func _content() -> Dictionary:
 		for k in GONE[s]:
 			t[k] = Content.file(GONE[s][k][0])[GONE[s][k][1]]
 		tables[s] = t
+	# Act 3's file is pinned once it is there (the game runs without it; Quests.opt gives empty tables for what it lacks).
+	if FileAccess.file_exists(Content.DIR + Quests.ACT3 + ".json"):
+		tables["quest_data_act3"] = {"LORE": Quests.opt(Quests.ACT3, "lore"), "BARKS": Quests.opt(Quests.ACT3, "barks"),
+			"IDLE": Quests.opt(Quests.ACT3, "idle"), "ENDINGS": Quests.opt(Quests.ACT3, "endings")}
 	out["tables"] = tables
 	# 2. What the game reads through its own functions (this part must survive any move of the tables).
 	var items := {}
@@ -688,10 +693,10 @@ const HUD_SIZES := [Vector2i(1280, 720), Vector2i(960, 540)]
 const HUD_CASES := ["title", "explore", "explore-busy", "explore-sealed", "explore-gather", "explore-stick", "explore-tower", "explore-tower-busy",
 	"talk", "talk-choices", "bag", "bag-armour", "bag-ring", "bag-note", "shop", "shop-sell", "shop-supplies", "craft", "craft-more", "craft-other",
 	"store", "store-empty", "skills", "perks", "perks-note", "quests", "quests-next", "players-off", "players-joining", "players-on",
-	"players-alone", "map", "map-tower"]
+	"players-alone", "map", "map-tower", "boons"]
 ## Screens tapped on a grid of points.
 const HUD_TAPS := ["title", "explore", "explore-busy", "explore-tower", "talk", "talk-choices", "bag", "shop", "shop-sell", "shop-supplies", "craft",
-	"craft-more", "store", "skills", "perks", "quests", "players-on", "map", "map-tower"]
+	"craft-more", "store", "skills", "perks", "quests", "players-on", "map", "map-tower", "boons"]
 const HUD_KEYS := [KEY_E, KEY_SPACE, KEY_ENTER, KEY_SHIFT, KEY_I, KEY_M, KEY_K, KEY_J, KEY_ESCAPE, KEY_A]
 const HUD_ALPHABET := "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -940,6 +945,10 @@ func _hud_case(hud: WorldHud, w: HudWorld, c: String, t: int) -> void:
 			hud.open("perks")
 			if c == "perks-note":
 				hud._say("Learn a thing first.")
+		"boons":
+			Run.data.cinders = 3
+			Run.data.boons = {"edge": 1}
+			hud.open("boons")
 		"quests", "quests-next":
 			hud.open("quests")
 			if c == "quests-next":

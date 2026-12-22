@@ -53,18 +53,35 @@ func _cam_to(pos: Vector3, look: Vector3, t: float, fov := 55.0) -> void:
 ## is the one away from any other foes; the camera stays above the ground.
 func _finisher_cam() -> void:
 	var side := _free_side()
-	var mid_z := (d.player.position.z + d.enemy.position.z) * 0.5
-	var pos := Vector3(d.enemy.position.x + side * float(Tune.B1.fin_x), float(Tune.B1.fin_y), mid_z + float(Tune.B1.fin_z_off))
+	# A side-on two-shot: back from the line between the fighters by at least fin_x, more when they stand apart.
+	var pp := d.to_local(d.player.global_position)
+	var ep := d.to_local(d.enemy.global_position)
+	var mid := (pp + ep) * 0.5
+	var line := Vector3(ep.x - pp.x, 0.0, ep.z - pp.z)
+	var across := Vector3(-line.z, 0.0, line.x).normalized() if line.length() > 0.01 else Vector3.RIGHT
+	var back := maxf(float(Tune.B1.fin_x), line.length() * 1.3)
+	var pos := mid + across * side * back + Vector3(0.0, float(Tune.B1.fin_y) - mid.y, 0.0)
 	_clamp_ground = true
-	# _look is in this node's space; the clash point is in world space.
-	_cam_to(pos, d.to_local(d.enemy.get_clash_point()), float(Tune.B1.fin_time), float(Tune.B1.fin_fov))
+	# _look is in this node's space; the clash point is in world space. Both fighters in frame, the foe nearer the middle.
+	_cam_to(pos, _fight_look(), float(Tune.B1.fin_time), float(Tune.B1.fin_fov))
+
+
+## Between the fighters, nearer the foe (Tune.B1.fin_look): what the finishing shots look at.
+func _fight_look() -> Vector3:
+	return d.to_local(d.player.get_clash_point().lerp(d.enemy.get_clash_point(), float(Tune.B1.fin_look)))
 
 
 ## On the deciding swipe: push in toward the foe.
+## A short push, never into the foe's body (owner, 17 Dec: it "zooms in and looks shit"): the camera keeps
+## Tune.B1.push_min_dist from the foe and keeps both fighters in frame.
 func _push_in() -> void:
-	var look := d.to_local(d.enemy.get_clash_point())
+	var look := _fight_look()
+	var foe := d.to_local(d.enemy.get_clash_point())
 	var pos := _cam_pos.lerp(look, float(Tune.B1.push_frac))
-	d.cam.fov = float(Tune.B1.push_fov)
+	var away := pos - foe
+	var keep := float(Tune.B1.push_min_dist)
+	if away.length() < keep:
+		pos = foe + (away.normalized() if away.length() > 0.01 else (_cam_pos - foe).normalized()) * keep
 	_cam_to(pos, look, float(Tune.B1.push_time), float(Tune.B1.push_fov))
 
 
@@ -292,7 +309,7 @@ func parried(perfect: bool, mid: Vector3) -> void:
 			_hitstop(Tick.q(float(Tune.READ.panel_freeze)))
 	else:
 		d.cam.fov = float(Tune.B1.parry_fov)
-		d.sfx.play("clang")
+		d.sfx.play("clang", 0.0, 0.08, 1.16 if cel else 1.0)
 		_burst(mid, 28)
 		_slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
 
@@ -314,7 +331,7 @@ func window_open() -> void:
 
 ## The foe's posture bar fills.
 func posture_broken() -> void:
-	d.sfx.layer("L4")
+	d.sfx.layer("L4", 0.84 if cel else 1.0)
 	d.hud.posture_pulse()
 	if cel:
 		Fx.shockwave(d, cel_feet(d.enemy), 2.2)

@@ -1,7 +1,7 @@
 extends Node
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT"}
 
 var ow: Overworld
 var _reached := ""
@@ -70,6 +70,8 @@ func _check_surroundings(delta: float) -> void:
 			if not e.depleted and d < best:
 				best = d
 				ow.near = e
+		elif e.type == "npc" and not Quests.npc_seen(e):
+			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
 		elif d < best:
 			best = d
 			ow.near = e
@@ -135,7 +137,7 @@ func interact() -> void:
 			ow.hud.talk(words)
 		"beast":
 			_shoot(e)
-		"foe":
+		"foe", "qfoe":
 			ow.duels._start_duel(e)
 		"player":
 			ow.duels._challenge(e)
@@ -149,6 +151,10 @@ func interact() -> void:
 				"watch": Run.captions.append("A watchtower, long fallen. From its stump you can see the whole of Gibbet Wood.")
 				"shrine": Run.captions.append("A shrine of marsh-stone. A green light burns in it.")
 				"altar": Run.captions.append("The broken altar. Thirty names are cut into its side, all in one hand.")
+				"bell": Run.captions.append("A chapel bell, sunk to the shoulder in the fen and split down one side. It is wet on the inside.")
+				"glass": Run.captions.append("The ground here melted once and set. The shards still hold a little of the fire.")
+				"throne": Run.captions.append("A stone throne, tipped back under the rubble. The seat is scorched in the shape of a man.")
+				"gate": Run.captions.append("The tower road. Nothing grows on it, and nobody has swept it.")
 		"station":
 			ow.hud.open_craft(e.skill)
 		"store":
@@ -161,6 +167,9 @@ func interact() -> void:
 				Run.captions.append("You rest by the hearth. Your flasks are refilled.")
 			else:
 				Run.captions.append("The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
+			# Cinders are spent here: the hearth kindles boons (world_hud_skills.gd, the "boons" screen).
+			if ow._bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
+				ow.hud.open("boons")
 		"chest":
 			Run.data.ow_opened.append(e.id)
 			Run.data.gold += int(e.gold)
@@ -189,7 +198,7 @@ func interact() -> void:
 			Run.data.tower_slain = []
 			Run.captions.append(Story.inscription(1, int(Run.data.bloodline)))
 			Story.read_inscription(1, int(Run.data.bloodline))
-			if Run.combat_level() < 12:
+			if Run.combat_level() < 3:
 				Run.captions.append("Everything here is far stronger than the land outside. Leave by the gate behind you if it is too much.")
 			var back: Vector3 = ow.mover.free_near(ow.hero_pos + Vector3(0, 0, 6.0))
 			Run.data.ow_x = back.x
@@ -218,12 +227,16 @@ func _tick_gather(delta: float) -> void:
 		return
 	ow._gather.t = 0.0
 	var lvl := Run.skill(def.skill)
-	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier, 0.3, 0.97)
-	if def.skill == "foraging" or randf() < chance:
-		Run.add_mat(def.mat, 1)
-		Sfx.ui("pickup")
-		Run.train(def.skill, int(def.xp))
-		e.charges -= 1
+	# A region made less booky gives more freely: +8% a BOOOKINESS level to a swing's or a cast's chance.
+	var pos: Vector3 = e.pos
+	var calm := int(Land.booky.get(Land.biome(pos.x, pos.z), 0))
+	var chance := clampf(0.5 + 0.02 * (lvl - int(def.level)) + 0.1 * tool_tier + 0.08 * calm, 0.3, 0.97)
+	if def.skill != "foraging" and randf() >= chance:
+		return
+	Run.add_mat(def.mat, 1)
+	Sfx.ui("pickup")
+	Run.train(def.skill, int(def.xp))
+	e.charges -= 1
 	if e.charges <= 0:
 		e.depleted = true
 		Run.set_respawn(e.id, 45000 if def.skill == "foraging" else 60000)
@@ -231,7 +244,9 @@ func _tick_gather(delta: float) -> void:
 		ow._gather = {}
 		ow.gather_progress = -1.0
 		ow.hero.play(&"idle")
-		Run.save()
+	# Menus pause the land's autosave clock. Persist each success, including
+	# both its item and XP, after any final-charge respawn has been recorded.
+	Run.save()
 
 
 func _task_talk() -> void:
@@ -239,11 +254,15 @@ func _task_talk() -> void:
 	if task.is_empty():
 		var options: Array = []
 		for id in Land.FOES:
-			if int(Land.FOES[id].level) <= Run.combat_level() * 2 + 6:
+			if int(Land.FOES[id].level) <= Run.combat_level() + 4:
 				options.append(id)
+		options.sort_custom(func(a: String, b: String) -> bool:
+			var la := int(Land.FOES[a].level)
+			var lb := int(Land.FOES[b].level)
+			return la < lb or (la == lb and a < b))
 		var pick: String = options[maxi(options.size() - 1 - (randi() % 2), 0)]
 		var f: Dictionary = Land.FOES[pick]
-		Run.data.task = {"foe": pick, "need": 3, "have": 0, "gold": int(f.level) * 12 + 40, "xp": int(f.level) * 14 + 40}
+		Run.data.task = {"foe": pick, "need": 3, "have": 0, "gold": int(f.level) * 25 + 40, "xp": int(f.level) * 29 + 40}
 		var where := Land.region_of(pick)
 		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d garlic in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):

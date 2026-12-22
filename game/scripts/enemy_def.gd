@@ -12,6 +12,8 @@ extends Resource
 @export var break_time := 2.4
 @export var break_max := 100.0
 @export var break_per_parry := 34.0
+## The share of max health one execution takes; below zero, the kind's share (Tune.B1.exec_share).
+@export var exec_share := -1.0
 
 var weak := ""
 var resist := ""
@@ -30,7 +32,8 @@ var look := {}
 
 ## The foes are data: game/data/foes.json (docs/CONTENT_DATA.md). "tower" holds the five archetypes with their
 ## attack patterns and how loops, tiers and the elite and lesser variants scale them; "wild" the land's foes
-## (Land.FOES) and "ranged" what an archer or a caster swaps in. The functions below only read it.
+## (Land.FOES) and "ranged" what an archer or a caster swaps in. The functions below only read it. ("quest", the foes a
+## quest stands at a place, is read by quest_foes.gd, which is loaded only when one is due.)
 const DIRS := {"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "O": AttackDef.Dir.OVER, "T": AttackDef.Dir.THRUST}
 
 
@@ -113,12 +116,21 @@ static func make_encounter(kind_s: String, tier: int, loop: int) -> EnemyDef:
 
 
 static func make_wild(id: String) -> EnemyDef:
+	if id == "jamsheed":
+		# The roaming boss as a standalone duel (`--wild=jamsheed`, tools/midgame.js): his own def, as jamsheed.gd builds it.
+		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"make_def")
+	if not Land.FOES.has(id) and (Content.file("foes").get("quest", {}) as Dictionary).has(id):
+		# A quest foe (quest_foes.gd), which `--wild=abbess` and a won duel's encounter name the same way.
+		return (load("res://scripts/quest_foes.gd") as GDScript).call(&"make_def", id)
 	var f: Dictionary = Land.FOES[id]
 	var rules := Content.dict("foes", "wild_rules")
 	var e := make_for(int(f.arche), 0)
 	e.display_name = f.name
 	e.title = ""
 	e.kind = "wild"
+	# A land foe may name its own weakness and resistance; otherwise its body's (the tower archetype's) stand.
+	e.weak = str(f.get("weak", e.weak))
+	e.resist = str(f.get("resist", e.resist))
 	e.max_hp *= float(f.hp)
 	_scale_damage(e, float(f.dmg))
 	if int(f.level) < int(rules.enrage_level):

@@ -1,0 +1,511 @@
+extends RefCounted
+## The ember trail: the Cinderlight's loose guide along the main story (owner's ask, 19 Dec).
+##
+## `goal()` names where the story wants the heir next: the current step of the first open main-line quest
+## (quests.json `main`), or the giver of the next main-line quest that can be taken. A step is turned into a spot on
+## the land: who to talk to, the place to reach, where the foe stands or roams, where the material is found, the
+## tower gate for a relic or a guardian. With no main-line quest to follow, the quest at the head of the tracker.
+##
+## The trail is a dozen embers drifting ahead of the hero toward that spot. It keeps to the roads where the straight
+## way is cut by the river, the canal or the town wall (`route`), and it is loose on purpose: it shows the next
+## stretch only, sways, is seen through walls (it is a sight, not a thing), and stops short of the spot, where a slow ring marks the ground instead. One MultiMesh and one
+## ring, two draws. G (or the line under the tracker) turns it off and on; the choice is kept in the save's settings.
+##
+## Made by Overworld when the land begins (never in War mode), with `load()`, so the title does not compile it.
+## The HUD reads `line()` for the words under the tracker and `map_route()` for the map.
+
+const Mats := preload("res://scripts/mats.gd")
+
+const WISPS := 12
+const GAP := 3.0
+const LEAD := 1.8
+const NEAR := 9.0
+const STEP := 4.0
+## A metre off the road counts this many on it, so the trail takes a road that goes roughly the right way.
+const OFF_ROAD := 1.35
+const EMBER := Color("#FF6A1A")
+const GOLD := Color("#F2B33D")
+
+## Where a region's foes are looked for when none is in sight.
+const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh": Vector2(-60, 118),
+	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150)}
+## Where a gathered material is found (the rest come from foes: loot.json).
+const MAT_AT := {"marigold": Vector2(30, 80), "bogroot": Vector2(-60, 118), "copper_ore": Vector2(120, -10),
+	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(88, 113.5),
+	"meal_trout": Vector2(85, 110)}
+
+var ow: Node3D
+var on := true
+var _mmi: MultiMeshInstance3D
+var _ring: MeshInstance3D
+var _goal := {}
+var _goal_rev := -1
+## A temporary detour. Leave the story selection and saved guide preference alone.
+var job := ""
+var _was_on := false
+var _path := PackedVector2Array()
+var _path_t := 9.0
+var _flow := 0.0
+var _show := 0.0
+var _field_for := Vector2.INF
+var _dist := PackedFloat32Array()
+var _next := PackedInt32Array()
+
+static var _nodes := PackedVector2Array()
+static var _links: Array = []
+
+
+func _init(owner_world: Node3D) -> void:
+	ow = owner_world
+	on = bool(Run.data.settings.get("guide", true))
+	for a in OS.get_cmdline_user_args():
+		if a == "--guide=off":
+			on = false
+
+
+func toggle() -> void:
+	if job != "":
+		toggle_job()
+		return
+	on = not on
+	Run.data.settings["guide"] = on
+	Run.save()
+	Run.captions.append("The embers lead on." if on else "The embers rest. (G wakes them.)")
+
+
+# ---------------------------------------------------------------- where the story points
+
+## The quest the trail follows: the first open main-line quest, else the first one that can be taken, else the
+## head of the tracker. "" when there is nothing to follow.
+static func quest() -> String:
+	for id in Quests.MAIN:
+		if Quests.active(id):
+			return id
+	for id in Quests.MAIN:
+		if Quests.QUESTS.has(id) and Quests.offerable(id) and Quests.npc_shown(str(Quests.QUESTS[id].giver)):
+			return id
+	var t := Quests.tracker_ids()
+	return t[0] if not t.is_empty() else ""
+
+
+static func _place(id: String) -> Dictionary:
+	for pl in Land.PLACES:
+		if pl.id == id:
+			return pl
+	return {}
+
+
+static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
+	var pl := _place(id)
+	if pl.is_empty():
+		return {}
+	return {"quest": quest_id, "pos": pl.pos, "label": label if label != "" else str(pl.label), "r": float(pl.get("r", 3.0))}
+
+
+static func _npc(npc: String, quest_id: String) -> Dictionary:
+	if not Quests.npc_shown(npc):
+		return {}
+	# The smith is a place of his own type; everyone else is an NPC of the same id.
+	return _at_place(npc, quest_id, str(Quests.NPCS.get(npc, npc)))
+
+
+## Where a foe is met: a quest foe at its place (foes.json `quest`), a wild one in its region.
+static func _foe(foe: String, quest_id: String) -> Dictionary:
+	var rows: Dictionary = Content.file("foes").get("quest", {})
+	if rows.has(foe):
+		var row: Dictionary = rows[foe]
+		return _at_place(str(row.get("place", "")), quest_id, str(row.get("name", "")))
+	for b in Land.BIOMES:
+		if Land.BIOMES[b].foe == foe or Land.BIOMES[b].get("alt", "") == foe:
+			if ANCHORS.has(b):
+				return {"quest": quest_id, "pos": ANCHORS[b], "label": str(Land.BIOMES[b].name), "r": 26.0, "foe": foe}
+	return {}
+
+
+static func _mat(mat: String, quest_id: String) -> Dictionary:
+	if MAT_AT.has(mat):
+		var p: Vector2 = MAT_AT[mat]
+		return {"quest": quest_id, "pos": p, "label": str(Land.BIOMES[Land.biome(p.x, p.y)].name), "r": 22.0}
+	var tables: Dictionary = Content.dict("loot", "tables")
+	for foe in Land.FOES:
+		for e in tables.get(foe, {}).get("entries", []):
+			if str(e.get("id", "")) == mat:
+				return _foe(foe, quest_id)
+	return {}
+
+
+## {quest, pos, label, r[, foe]} for the story's next spot, or {} when there is none on the land.
+static func goal() -> Dictionary:
+	var id := quest()
+	if id == "":
+		return {}
+	if not Quests.started(id):
+		return _npc(str(Quests.QUESTS[id].giver), id)
+	var st := Quests.step(id)
+	match str(st.do):
+		"talk", "choose":
+			return _npc(Quests.step_to(st), id)
+		"bring":
+			for m in st.mats:
+				if Run.mat(m) < int(st.mats[m]):
+					var src := _mat(m, id)
+					if not src.is_empty():
+						return src
+			return _npc(Quests.step_to(st), id)
+		"reach":
+			return _at_place(str(st.place), id)
+		"kill":
+			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
+		"find", "win":
+			return _at_place("tower", id)
+	return {}
+
+
+# ---------------------------------------------------------------- the way there
+
+## The roads as points every STEP metres, joined along each road and where two roads meet.
+static func _graph() -> void:
+	if not _nodes.is_empty():
+		return
+	var road_of := PackedInt32Array()
+	for ri in Land.ROADS.size():
+		var road: Array = Land.ROADS[ri]
+		var first := true
+		for i in road.size() - 1:
+			var a: Vector2 = road[i]
+			var b: Vector2 = road[i + 1]
+			var n := maxi(int(ceil(a.distance_to(b) / STEP)), 1)
+			for k in range(0 if first else 1, n + 1):
+				_nodes.append(a.lerp(b, float(k) / n))
+				road_of.append(ri)
+				_links.append([])
+				if not (first and k == 0):
+					_link(_nodes.size() - 2, _nodes.size() - 1)
+			first = false
+	for i in _nodes.size():
+		for j in range(i + 1, _nodes.size()):
+			if road_of[i] != road_of[j] and _nodes[i].distance_to(_nodes[j]) < STEP * 1.2:
+				_link(i, j)
+
+
+static func _link(a: int, b: int) -> void:
+	(_links[a] as Array).append(b)
+	(_links[b] as Array).append(a)
+
+
+## Whether the straight walk from a to b meets no open water and no wall.
+static func clear(a: Vector2, b: Vector2) -> bool:
+	var n := maxi(int(a.distance_to(b) / 1.6), 1)
+	for i in n + 1:
+		var p := a.lerp(b, float(i) / n)
+		if Land.wall_hit(p.x, p.y) or Land.is_water(p.x, p.y):
+			return false
+	return true
+
+
+## For every road point, how far the spot is by road (and the point to walk to next): worked out once per spot.
+func _field(to: Vector2) -> void:
+	_graph()
+	_field_for = to
+	var n := _nodes.size()
+	_dist.resize(n)
+	_next.resize(n)
+	var open: Array = []
+	var best := -1
+	for i in n:
+		_dist[i] = 1.0e9
+		_next[i] = -1
+		var d := _nodes[i].distance_to(to)
+		if best < 0 or d < _nodes[best].distance_to(to):
+			best = i
+		if d < 70.0 and clear(_nodes[i], to):
+			_dist[i] = d * OFF_ROAD
+			open.append(i)
+	if open.is_empty() and best >= 0:
+		# Nothing in sight of the spot (it stands past water): the nearest road point will have to do.
+		_dist[best] = _nodes[best].distance_to(to) * OFF_ROAD
+		open.append(best)
+	while not open.is_empty():
+		var at := 0
+		for k in open.size():
+			if _dist[open[k]] < _dist[open[at]]:
+				at = k
+		var u: int = open[at]
+		open.remove_at(at)
+		for v: int in _links[u]:
+			var nd := _dist[u] + _nodes[u].distance_to(_nodes[v])
+			if nd < _dist[v] - 0.01:
+				_dist[v] = nd
+				_next[v] = u
+				if not open.has(v):
+					open.append(v)
+
+
+## The walk from `from` to `to` as a line of points: straight where that is open and not much longer than the
+## roads, else onto the nearest useful road point and along the roads.
+func route(from: Vector2, to: Vector2) -> PackedVector2Array:
+	if _field_for != to:
+		_field(to)
+	var direct := from.distance_to(to)
+	var direct_ok := direct < 14.0 or clear(from, to)
+	var cands: Array = []
+	for i in _nodes.size():
+		if _dist[i] < 1.0e8:
+			var d := from.distance_to(_nodes[i])
+			if d < 160.0:
+				cands.append([d * OFF_ROAD + _dist[i], i])
+	cands.sort_custom(func(a, b): return a[0] < b[0])
+	var start := -1
+	for k in mini(cands.size(), 10):
+		if direct_ok and cands[k][0] >= direct * OFF_ROAD:
+			break
+		if clear(from, _nodes[cands[k][1]]):
+			start = cands[k][1]
+			break
+	if start < 0 and not direct_ok and not cands.is_empty():
+		start = cands[0][1]
+	var out := PackedVector2Array([from])
+	var guard := 0
+	while start >= 0 and guard < 600:
+		out.append(_nodes[start])
+		start = _next[start]
+		guard += 1
+	out.append(to)
+	return out
+
+
+# ---------------------------------------------------------------- what the HUD asks
+
+func toggle_job(restart := false) -> void:
+	if job == "" or restart:
+		if job == "":
+			_was_on = on
+		on = true
+		job = "post"
+		Run.captions.append("Follow the embers. Tap the job line to return to your story.")
+	else:
+		job = ""
+		on = _was_on
+		Run.captions.append("Back to the story." if on else "The embers rest.")
+	_goal_rev = -1
+	_path_t = 9.0
+	_path.clear()
+
+
+func _job_goal() -> Dictionary:
+	var task: Dictionary = Run.data.task
+	var phase := job
+	if not task.is_empty():
+		phase = "claim" if int(task.have) >= int(task.need) else "hunt"
+	elif job == "claim" or job == "hunt":
+		phase = "smith"
+	if phase != job or _goal_rev == -1:
+		job = phase
+		_goal_rev = Quests.rev
+		_path_t = 9.0
+		_path.clear()
+		match job:
+			"post": _goal = _at_place("task", "")
+			"claim": _goal = _at_place("task", "", "Tally Post")
+			"smith": _goal = _at_place("smith", "")
+			"hunt": _goal = _foe(str(task.foe), "")
+		if _goal.is_empty():
+			toggle_job()
+			return current()
+	return _goal
+
+
+func current() -> Dictionary:
+	if job != "":
+		return _job_goal()
+	if _goal_rev != Quests.rev:
+		_goal_rev = Quests.rev
+		_goal = goal()
+		_path_t = 9.0
+	return _goal
+
+
+## How far the spot is along the trail, in metres.
+func far() -> float:
+	var d := 0.0
+	for i in _path.size() - 1:
+		d += _path[i].distance_to(_path[i + 1])
+	return d
+
+
+## The words under the tracker, or "" with nothing to follow.
+func line() -> String:
+	var g := current()
+	if g.is_empty():
+		return ""
+	if not on:
+		return "The embers rest  (G)"
+	if _path.is_empty():
+		return str(g.label)
+	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	if hero.distance_to(g.get("target", g.pos)) <= float(g.r) + 2.0:
+		return "The embers gather here: %s" % g.label
+	var total := far()
+	var way := _along(minf(18.0, total)) - hero
+	var names := ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
+	var dir: String = names[posmod(int(round(way.angle() / (PI / 4.0))), 8)]
+	return "The embers lean %s toward %s, %d m" % [dir, g.label, int(round(maxf(total - float(g.r), 1.0) / 5.0)) * 5]
+
+
+## A point a little way down the trail, for the HUD's pointer when the trail runs off the screen; null with no trail.
+func cue() -> Variant:
+	var g := current()
+	if not on or g.is_empty() or _path.size() < 2:
+		return null
+	var total := far()
+	if total < NEAR:
+		return null
+	var p := _along(minf(12.0, total))
+	return Vector3(p.x, ow.walk_y(p.x, p.y) + 0.8, p.y)
+
+
+## The trail for the map: its points, or none when it is off.
+func map_route() -> PackedVector2Array:
+	return _path if on and not current().is_empty() else PackedVector2Array()
+
+
+# ---------------------------------------------------------------- the embers
+
+func _build() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.2, Color(1, 1, 1, 1.0))
+	g.add_point(0.27, Color(1, 1, 1, 0.3))
+	var tex := GradientTexture2D.new()
+	tex.width = 32
+	tex.height = 32
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.gradient = g
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.95, 0.95)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = quad
+	mm.instance_count = WISPS
+	_mmi = MultiMeshInstance3D.new()
+	_mmi.name = "EmberTrail"
+	_mmi.multimesh = mm
+	_mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mmi.custom_aabb = AABB(Vector3(-400, -20, -400), Vector3(800, 80, 800))
+	_mmi.material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED,
+		"transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "vertex_color_use_as_albedo": true, "albedo_texture": tex,
+		"billboard_mode": BaseMaterial3D.BILLBOARD_ENABLED, "billboard_keep_scale": true,
+		"disable_receive_shadows": true, "disable_fog": true, "no_depth_test": true}, "guide|ember")
+	ow.add_child(_mmi)
+	# The ring on the ground at the spot.
+	var rg := Gradient.new()
+	rg.set_color(0, Color(1, 1, 1, 0))
+	rg.set_color(1, Color(1, 1, 1, 0))
+	rg.add_point(0.62, Color(1, 1, 1, 0.0))
+	rg.add_point(0.7, Color(1, 1, 1, 0.85))
+	rg.add_point(0.8, Color(1, 1, 1, 0.0))
+	var rt := GradientTexture2D.new()
+	rt.width = 64
+	rt.height = 64
+	rt.fill = GradientTexture2D.FILL_RADIAL
+	rt.fill_from = Vector2(0.5, 0.5)
+	rt.fill_to = Vector2(1.0, 0.5)
+	rt.gradient = rg
+	var disc := QuadMesh.new()
+	disc.size = Vector2(1, 1)
+	disc.orientation = PlaneMesh.FACE_Y
+	_ring = MeshInstance3D.new()
+	_ring.name = "EmberRing"
+	_ring.mesh = disc
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring.material_override = Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED,
+		"transparency": BaseMaterial3D.TRANSPARENCY_ALPHA, "albedo_color": Color(EMBER.r, EMBER.g, EMBER.b, 0.8),
+		"albedo_texture": rt, "cull_mode": BaseMaterial3D.CULL_DISABLED, "disable_receive_shadows": true,
+		"disable_fog": true}, "guide|ring")
+	ow.add_child(_ring)
+
+
+## A foe of the kind the step asks for that is in sight, nearest first; else the region's anchor.
+func _aim(g: Dictionary, hero: Vector2) -> Vector2:
+	if not g.has("foe"):
+		return g.pos
+	var best := 70.0
+	var at: Vector2 = g.pos
+	for e in ow.ents:
+		if e.type == "foe" and e.get("wild", "") == g.foe:
+			var p := Vector2(e.pos.x, e.pos.z)
+			if p.distance_to(hero) < best:
+				best = p.distance_to(hero)
+				at = p
+	return at
+
+
+## The point `d` metres along the path.
+func _along(d: float) -> Vector2:
+	for i in _path.size() - 1:
+		var seg := _path[i].distance_to(_path[i + 1])
+		if d <= seg or i == _path.size() - 2:
+			return _path[i].lerp(_path[i + 1], clampf(d / maxf(seg, 0.01), 0.0, 1.0))
+		d -= seg
+	return _path[_path.size() - 1]
+
+
+func tick(delta: float) -> void:
+	var g := current()
+	var want := on and not g.is_empty()
+	_show = move_toward(_show, 1.0 if want else 0.0, delta * 1.5)
+	if _mmi == null:
+		if not want:
+			return
+		_build()
+	_mmi.visible = _show > 0.01
+	_ring.visible = _mmi.visible
+	if not _mmi.visible or g.is_empty():
+		return
+	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	var aim := _aim(g, hero)
+	_path_t += delta
+	if _path_t > 0.5 or _path.is_empty():
+		_path_t = 0.0
+		# Once the trail finds a live quarry, measure to that foe instead of
+		# subtracting a whole region's search radius from the last few metres.
+		if job == "hunt":
+			g.target = aim
+			g.r = 2.0 if aim != g.pos else 26.0
+			g.label = Land.FOES[g.foe].name if aim != g.pos else Land.region_of(g.foe)
+		_path = route(hero, aim)
+	else:
+		_path[0] = hero
+	var total := far()
+	var stop := maxf(total - minf(float(g.r), 4.0), 0.0)
+	_flow = fmod(_flow + delta * 1.1, GAP)
+	var t: float = ow._t
+	var mm := _mmi.multimesh
+	var here := total < NEAR + float(g.r)
+	for i in WISPS:
+		var d := LEAD + i * GAP + _flow
+		var k := (i * GAP + _flow) / (WISPS * GAP)
+		var a := minf(minf(k * 8.0, (1.0 - k) * 3.0), 1.0) * _show
+		if d > stop:
+			a = 0.0
+		var p := _along(minf(d, stop))
+		var nx := _along(minf(d + 0.6, total)) - p
+		var side := Vector2(-nx.y, nx.x).normalized() * sin(t * 0.9 + i * 1.7) * 0.55
+		p += side
+		var y: float = ow.walk_y(p.x, p.y) + 0.75 + 0.22 * sin(t * 1.6 + i * 2.1)
+		var s := 1.0 + 0.3 * sin(t * 2.3 + i * 0.9)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, s, s)), Vector3(p.x, y, p.y)))
+		var c := EMBER.lerp(GOLD, 0.5 + 0.5 * sin(t * 3.1 + i * 1.3))
+		mm.set_instance_color(i, Color(c.r, c.g, c.b, a * 0.95))
+	# The ring: on the spot itself for a person or a place, wide for a region; brighter when close.
+	var rr := maxf(minf(float(g.r), 3.0) * 0.9, 1.4) * (1.0 + 0.08 * sin(t * 2.0))
+	_ring.position = Vector3(aim.x, ow.walk_y(aim.x, aim.y) + 0.08, aim.y)
+	_ring.scale = Vector3(rr * 2.0, 1.0, rr * 2.0)
+	_ring.rotation.y = t * 0.3
+	_ring.visible = _show > 0.01 and (not g.has("foe") or aim != g.pos) and hero.distance_to(aim) < 90.0
+	if here and not g.has("foe"):
+		_ring.scale *= 1.15

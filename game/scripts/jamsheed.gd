@@ -17,6 +17,7 @@ extends RefCounted
 ## makes every roll in his regions come up (at any level), `--jamsheed=off` stops the random spawn; `--jam-hold=SECONDS` (screenshots) all but stops time for that long at each beat and says "JAM shot
 ## <beat>". With a bot running it prints "JAM ..." lines (tools/check.js `jamsheed`).
 
+const Loot := preload("res://scripts/loot.gd")
 const Fx := preload("res://scripts/jamsheed_fx.gd")  # the slam warning and impact (fx.gd's in the cel look)
 const ID := "jamsheed"
 ## A pine of the land is the "pine" mesh (overworld_kit.gd, 6.6 u at size 1) and stands in the obstacle list as a circle of
@@ -52,7 +53,10 @@ static func data() -> Dictionary:
 static func roll(world: Overworld, b: String) -> RefCounted:
 	var sp: Dictionary = data().spawn
 	var always := asked("always")  # test: every roll in his regions comes up, at any level
-	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at:
+	if b not in (sp.regions as Array) or Time.get_ticks_msec() < _back_at or not Run.respawn_due(ID):
+		return null
+	# After his last duel on the tower road (a3_ledger) he hunts no more heirs.
+	if not always and str(Run.data.flags.get("jam", "")) != "":
 		return null
 	if not always and (Run.combat_level() < int(sp.min_combat) or randf() >= float(sp.chance)):
 		return null
@@ -356,6 +360,8 @@ func duel_done(won: bool, _d) -> void:
 			_vanish(true)
 		return
 	_back_at = Time.get_ticks_msec() + int(data().spawn.cooldown) * 1000
+	# The cooldown is kept in the save too, so a reload does not bring him back early.
+	Run.set_respawn(ID, int(data().spawn.cooldown) * 1000)
 	if won:
 		Run.captions.append(String(data().barks.leaves))
 		state = "leaving"
@@ -385,33 +391,28 @@ func _vanish(quiet: bool) -> void:
 
 # ---------------------------------------------------------------- the reward (Run.on_win)
 
-## Gold, the old single `drop` (70%, as every land foe), the first kill's ledger page, and the rolls of his `drops` table
-## for the items the game has (rows marked `new` wait for the loot lane's items). Returns what Run.on_win returns.
+## His kill is rolled on his table as any foe's is (loot.json `tables.jamsheed`, loot.gd: the 500 garlic, the first
+## kill's tally page, the weapon from his belt, Ballad-Breaker, the cinder vial) and goes straight into the bag
+## (Loot.grant: a weapon owned already is tempered or sold). The first kill also says his ledger line. foes.json's
+## `gold` and `drops` are the brief's table as written; only the `gold` is read here, when the table is missing.
+## Returns what Run.on_win returns.
 static func reward(bonus_gold: int) -> Dictionary:
 	var j := data()
-	var out := {"gold": int(j.gold) + bonus_gold, "cleared": false, "kind": "wild", "drops": []}
+	var out := {"gold": bonus_gold, "cleared": false, "kind": "wild", "drops": []}
 	var wins := int(String(Run.data.flags.get("jamsheed_beaten", "0")))
-	if randf() < 0.7 and Craft.MATS.has(String(j.drop)):
-		Run.add_mat(j.drop, 1)
-		out.drops.append(Craft.MATS[j.drop].name)
-	for row: Dictionary in j.drops:
-		if row.get("new", false):
-			continue
-		if row.get("lore", false):
-			if wins == 0:
-				Run.captions.append(String(j.barks.first_kill))
-			continue
-		var ids: Array = row.item if row.item is Array else [row.item]
-		if randf() >= float(row.chance):
-			continue
-		var id: String = ids[randi() % ids.size()]
-		if Items.exists(id):
-			if not Run.data.inventory.has(id):
-				Run.add_item(id)
-				out.drops.append(String(Items.info(id).get("name", id)))
-		elif Craft.MATS.has(id):
-			Run.add_mat(id, 1)
-			out.drops.append(Craft.MATS[id].name)
+	# A save that beat him before his table was rolled has had its first kill.
+	if wins > 0 and Loot.has_table(ID) and Loot.first_kill(ID):
+		(Run.data.looted as Array).append(ID)
+	if wins == 0:
+		Run.captions.append(String(j.barks.first_kill))
+	if Loot.has_table(ID):
+		var l: Dictionary = Loot.roll_kill(ID)
+		out.gold += int(l.gold)
+		for d: Dictionary in l.drops:
+			out.drops.append(Loot.label(d))
+			Loot.grant(d)
+	else:
+		out.gold += int(j.gold)
 	Run.data.flags["jamsheed_beaten"] = str(wins + 1)
 	Run.data.gold += int(out.gold)
 	Run.data.kills += 1

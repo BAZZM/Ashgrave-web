@@ -4,9 +4,9 @@ extends RefCounted
 const SAVE_PATH := "user://save.json"
 const FLOORS := 5
 
-const BUILD := 29
+const BUILD := 30
 
-## Nothing awards a boon any more; boon() still counts an old save's. The table stays because pin-content holds it.
+## Boons are bought with cinders (buy_boon; the BOONS screen of world_hud_skills.gd). An old save's still count.
 const BOONS := {
 	"edge": {"name": "Keen Edge", "desc": "+15% sword damage", "max": 6},
 	"vitality": {"name": "Vitality", "desc": "+20 maximum health", "max": 6},
@@ -28,6 +28,7 @@ static var encounter := {}
 static var spawn: Variant = "entrance"
 static var captions: Array = []
 static var xp_log: Array = []
+static var appearance_rev := 0
 static var resumed := false
 
 
@@ -227,12 +228,21 @@ static func defaults() -> Dictionary:
 
 		"looted": [],
 
+		"spares": {},
+
 		"builds": [],
 
 		"bk": {},
+
+		"xpc": 2,
 	}
 
 const WEB_KEY := "ashgrave_save_v1"
+## An unreadable save is kept here before a new game is saved over it (one copy: the last one found). On the web it
+## is the localStorage key WEB_KEY + "_bad".
+const BAD_PATH := "user://save.bad.json"
+## save() writes here and then renames it over SAVE_PATH, so a save cut short never leaves half a file.
+const TMP_PATH := "user://save.json.tmp"
 const SAVE_VERSION := 3
 
 
@@ -242,22 +252,46 @@ static func ensure_loaded() -> void:
 	loaded = true
 	data = defaults()
 	var text := ""
+	var from_file := false
 
+	test_start_read()
 	if OS.has_feature("web"):
 		var v: Variant = JavaScriptBridge.eval(
-			"(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % WEB_KEY, true)
+			"(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % _key(), true)
 		if v is String:
 			text = v
-	if text == "" and FileAccess.file_exists(SAVE_PATH):
-		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if text == "" and FileAccess.file_exists(_path(SAVE_PATH)):
+		var f := FileAccess.open(_path(SAVE_PATH), FileAccess.READ)
 		if f:
 			text = f.get_as_text()
+			from_file = true
+	# The game stopped between save()'s two steps (where a rename first removes the old file): the whole new save is
+	# still under its first name.
+	if text == "" and not OS.has_feature("web") and not FileAccess.file_exists(_path(SAVE_PATH)) and FileAccess.file_exists(_path(TMP_PATH)):
+		var whole := JSON.new()
+		var tmp_text := FileAccess.get_file_as_string(_path(TMP_PATH))
+		if whole.parse(tmp_text) == OK and whole.data is Dictionary:
+			text = tmp_text
 	if text != "":
 		var parsed: Variant = JSON.parse_string(text)
 		if parsed is Dictionary:
+			if not parsed.has("xpc"):
+				data.xpc = 1
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
+		else:
+			_keep_bad(from_file)
+	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
+	# when it was made for another start or level, or when --start-fresh (?fresh=1) asks.
+	if test_start != "":
+		var made := str(data.settings.get("test_start", ""))
+		var want := "%s:%d" % [test_start, test_level]
+		if made != want or test_fresh:
+			test_seed()
+			print("TEST START %s made (combat %d)" % [want, combat_level()])
+		else:
+			print("TEST START %s resumed (combat %d)" % [want, combat_level()])
 
 	for k in INT_KEYS:
 		data[k] = maxi(int(data[k]), 0 if k in ["loop", "xp", "kills", "gold", "cinders", "potions", "stamp", "pvp_w", "pvp_l"] else 1)
@@ -272,8 +306,87 @@ static func ensure_loaded() -> void:
 	Quests.sync()
 
 
+## The stored save could not be read, and the next save() writes a new game over it: its text is kept first.
+static func _keep_bad(from_file: bool) -> void:
+	print("SAVE unreadable: a new game starts; the old text is kept (%s)" % (_path(BAD_PATH) if from_file else _key() + "_bad"))
+	if from_file:
+		DirAccess.copy_absolute(_path(SAVE_PATH), _path(BAD_PATH))
+	elif OS.has_feature("web"):
+		JavaScriptBridge.eval("try{var t=localStorage.getItem('%s');if(t)localStorage.setItem('%s_bad',t)}catch(e){}" % [_key(), _key()], true)
+
+
+## ---- Test starts (test_start.gd, docs/TEST_START.md): `--start=act2|act3` as a game argument, `?start=` on the page.
+## The game then plays on a save of its own, made at that point of the story: a different localStorage key and
+## different files (_key, _path), so the player's own save is never read for play and never written.
+## (Their names are written out in the functions, not constants: pin-content holds Run's constants.)
+static var test_start := ""
+## `--start-level=N` (`?level=N`): the combat level of the made save, 0 for the start's own.
+static var test_level := 0
+static var test_fresh := false
+static var _ts_read := false
+
+
+static func test_script() -> GDScript:
+	return load("res://scripts/test_start.gd") as GDScript
+
+
+static func test_start_read() -> void:
+	if _ts_read:
+		return
+	_ts_read = true
+	var v := ""
+	var lv := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--start="):
+			v = a.substr(8)
+		elif a.begins_with("--start-level="):
+			lv = a.substr(14)
+		elif a == "--start-fresh":
+			test_fresh = true
+	if v == "" and OS.has_feature("web"):
+		var q: Variant = JavaScriptBridge.eval("(function(){var p=new URLSearchParams(location.search);return [p.get('start')||'',p.get('level')||'',p.get('fresh')||''].join('|')})()", true)
+		if q is String and q.count("|") == 2:
+			v = q.get_slice("|", 0)
+			lv = q.get_slice("|", 1)
+			test_fresh = q.get_slice("|", 2) not in ["", "0"]
+	if v == "" or not test_script().call(&"valid", v):
+		return
+	test_start = v
+	test_level = clampi(int(lv), 0, 99)
+
+
+## The save of the test start, written over `data`. A few of the player's own settings come with it (read, never written).
+static func test_seed() -> void:
+	var own_text := ""
+	if OS.has_feature("web"):
+		own_text = str(JavaScriptBridge.eval("(function(){try{return localStorage.getItem('%s')||''}catch(e){return ''}})()" % WEB_KEY, true))
+	elif FileAccess.file_exists(SAVE_PATH):
+		own_text = FileAccess.get_file_as_string(SAVE_PATH)
+	var own: Variant = JSON.parse_string(own_text) if own_text.begins_with("{") else null
+	data = defaults()
+	if own is Dictionary:
+		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm"]:
+			if own.has(k) and typeof(own[k]) == typeof(data[k]):
+				data[k] = own[k].duplicate(true) if own[k] is Dictionary else own[k]
+	test_script().call(&"fill", test_start, test_level)
+	data.settings["test_start"] = "%s:%d" % [test_start, test_level]
+
+
+static func _key() -> String:
+	return WEB_KEY if test_start == "" else "ashgrave_test_save_v1"
+
+
+static func _path(p: String) -> String:
+	return p if test_start == "" else p.replace("user://save", "user://test_save")
+
+
 static func _migrate() -> void:
 	data.version = SAVE_VERSION
+	# Saves made before the runic xp curve keep each skill's level and its share of the way to the next.
+	if int(data.get("xpc", 2)) < 2:
+		for sk in data.skills:
+			data.skills[sk] = Craft.xp_moved(int(data.skills[sk]))
+		data.xpc = 2
 
 	if not data.skills_seeded:
 		data.skills_seeded = true
@@ -323,6 +436,19 @@ static func add_item(id: String) -> void:
 		save()
 
 
+## Spare copies of a weapon you own, waiting to be combined at the smith (Loot.grant puts them here).
+static func spares(id: String) -> int:
+	return int((data.get("spares", {}) as Dictionary).get(id, 0))
+
+
+static func add_spare(id: String, n := 1) -> void:
+	if not data.has("spares") or not (data.spares is Dictionary):
+		data["spares"] = {}
+	data.spares[id] = maxi(spares(id) + n, 0)
+	if int(data.spares[id]) == 0:
+		data.spares.erase(id)
+
+
 static func equip(id: String) -> bool:
 	if not data.inventory.has(id):
 		return false
@@ -353,6 +479,24 @@ static func buy_perk(id: String) -> String:
 	data.perks[id] = true
 	save()
 	return "Learned %s." % p.name
+
+
+## The cinders the next level of a boon costs: one more each level.
+static func boon_cost(id: String) -> int:
+	return boon(id) + 1
+
+
+static func buy_boon(id: String) -> String:
+	var b: Dictionary = BOONS[id]
+	if boon(id) >= int(b.max):
+		return "%s is as strong as it gets." % b.name
+	var cost := boon_cost(id)
+	if int(data.cinders) < cost:
+		return "Needs %d cinder%s. Clear the tower for more." % [cost, "" if cost == 1 else "s"]
+	data.cinders = int(data.cinders) - cost
+	data.boons[id] = boon(id) + 1
+	save()
+	return "%s kindled: %s." % [b.name, b.desc]
 
 
 static func upgrade_level(id: String) -> int:
@@ -401,6 +545,7 @@ static func stats() -> Dictionary:
 		"ranged_mult": 1.0 + 0.03 * (skill("archery") - 1),
 		"spell_mult": 1.0 + 0.03 * (skill("sorcery") - 1),
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
+		"defence": float(guard),
 	}
 	if perk("b1"):
 		st.damage *= 1.1
@@ -415,6 +560,7 @@ static func stats() -> Dictionary:
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
 		st.max_hp += float(a.get("hp", 0))
+		st.defence += float(a.get("def", 0))
 		st.shield_max += float(a.get("shield", 0))
 		st.parry_window += float(a.get("window", 0.0))
 		st.dodge_max += int(a.get("dodge", 0))
@@ -425,7 +571,7 @@ static func stats() -> Dictionary:
 			st.perfect_block = float(a.perfect_block)
 	return st
 
-const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l"]
+const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]
 const FLOAT_KEYS := ["ow_x", "ow_z"]
 
 
@@ -463,9 +609,17 @@ static func save() -> void:
 			data.respawn.erase(id)
 	var text := JSON.stringify(data)
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [WEB_KEY, JSON.stringify(text)], true)
+		JavaScriptBridge.eval("try{localStorage.setItem('%s', %s)}catch(e){}" % [_key(), JSON.stringify(text)], true)
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	# Written beside the save, then renamed over it: a crash or a power cut mid-write leaves the old save whole.
+	var tmp := FileAccess.open(_path(TMP_PATH), FileAccess.WRITE)
+	if tmp:
+		var ok := tmp.store_string(text)
+		tmp.close()
+		if ok and DirAccess.rename_absolute(_path(TMP_PATH), _path(SAVE_PATH)) == OK:
+			return
+	# That way failed (the folder, a lock on the file): the save is written in place, as it always was.
+	var f := FileAccess.open(_path(SAVE_PATH), FileAccess.WRITE)
 	if f:
 		f.store_string(text)
 		f.close()
@@ -493,6 +647,36 @@ static func skill(id: String) -> int:
 	return Craft.level_for(skill_xp(id))
 
 
+## The oil on the blade: [element, fights left], or [] when there is none. Kept in `settings` (saved whole, so an
+## older save has none), not in `flags`, which are quest state.
+static func oil() -> Array:
+	var o: Variant = data.settings.get("oil")
+	if o is Array and o.size() == 2 and int(o[1]) > 0:
+		return o
+	return []
+
+
+static func oil_spend() -> void:
+	var o := oil()
+	if o.is_empty():
+		return
+	o[1] = int(o[1]) - 1
+	if int(o[1]) <= 0:
+		data.settings.erase("oil")
+		captions.append("The oil on your blade has burned off.")
+
+
+## What Slaying is worth: +1% a level to the garlic and to the blade xp of a kill (a hunt or a quest trains it).
+static func slay_mult() -> float:
+	return 1.0 + 0.01 * (skill("slaying") - 1)
+
+
+## Can the hero use this item yet: its tier against Blade (weapons) or Guard (armour).
+static func can_use(id: String) -> bool:
+	var sk := Items.gate_skill(id)
+	return Items.wieldable(id, skill(sk) if sk != "" else 1)
+
+
 static func combat_level() -> int:
 	var total := 0
 	for sk in Craft.COMBAT:
@@ -510,12 +694,25 @@ static func total_level() -> int:
 static func train(id: String, amount: int) -> bool:
 	if amount <= 0:
 		return false
+	amount = int(round(amount * Craft.XP_RATE))
 	var before := skill(id)
+	var old_combat := combat_level() if id in Craft.COMBAT else 0
 	data.skills[id] = skill_xp(id) + amount
 	xp_log.append("+%d %s" % [amount, Craft.SKILLS[id].name])
 	var after := skill(id)
 	if after > before:
+		if old_combat and old_combat != combat_level():
+			appearance_rev += 1
+			var path = load("res://scripts/heir_lineage.gd")
+			var step: int = path.rank_for(combat_level())
+			if step > path.rank_for(old_combat):
+				captions.append("%s unlocked. Open Gear to see your lineage." % path.NAMES[step])
 		captions.append("%s is now level %d." % [Craft.SKILLS[id].name, after])
+		if id == "slaying":
+			captions.append("Kills pay %d%% more garlic and blade xp." % (after - 1))
+		var opened := Items.tier_opened(before, after, id) if id in ["blade", "guard"] else 0
+		if opened > 0:
+			captions.append("%s %d: tier %s %s." % [Craft.SKILLS[id].name, after, (Items.LADDER.names as Array)[opened - 1], "weapons can be wielded" if id == "blade" else "armour can be worn"])
 		Sfx.ui("level_up")
 		return true
 	return false
@@ -549,12 +746,27 @@ static func set_bonus(set_id: String) -> bool:
 ## on the ground for the hero to pick up) it is handed back as `ground` and not yet in the bag, else it is granted here.
 ## `drops` lists the names either way, for the result screen.
 static func on_win(bonus_gold: int, ground := false) -> Dictionary:
+	var path = load("res://scripts/heir_lineage.gd")
+	var before: int = path.trophies(data)
+	var result := _apply_win(bonus_gold, ground)
+	var earned: int = path.trophies(data) & ~before
+	if earned:
+		appearance_rev += 1
+		for i in path.TROPHIES.size():
+			if earned & (1 << i):
+				captions.append("Hollow Assassin  •  %s earned" % path.TROPHIES[i][0])
+	return result
+
+
+static func _apply_win(bonus_gold: int, ground: bool) -> Dictionary:
 	if encounter.get("kind", "") == "jamsheed":
 		return (load("res://scripts/jamsheed.gd") as GDScript).call(&"reward", bonus_gold)
 	var out := {"gold": 0, "cleared": false, "kind": "wild", "drops": [], "ground": []}
 	if encounter.has("wild"):
-		var f: Dictionary = Land.FOES.get(encounter.wild, {})
-		out.gold = int(6 + int(f.get("level", 1)) * 1.6) + bonus_gold
+		var f: Dictionary = Land.FOES.get(encounter.wild, Content.dict("foes", "quest").get(encounter.wild, {}))
+		# Slaying is the hunter's trade: +1% garlic a level. A region made less booky pays +10% a BOOOKINESS level.
+		var pay := (6 + int(f.get("level", 1)) * 3.3) * slay_mult() * (1.0 + 0.1 * int(Land.booky.get(encounter.get("biome", ""), 0)))
+		out.gold = int(pay) + bonus_gold
 		_loot(encounter.wild, out, ground)
 		set_respawn(encounter.get("id", ""), 150000)
 		Quests.on_kill(encounter.wild)
@@ -624,6 +836,21 @@ static func on_lose() -> void:
 		spawn = "entrance"
 	else:
 		captions.append("You wake by the hearth in Ballusbag, sore but whole.")
+	data.in_tower = false
+	data.ow_x = Land.START.x
+	data.ow_z = Land.START.z
+	save()
+
+
+## The next of the blood takes up the sword with the last heir still inside the tower and not dead on the stair:
+## crowned (duel.gd take_throne), or left holding the sluice (flood). The same turn of the line as a death in
+## the tower (on_lose), without the letter: the ending's own captions are already waiting.
+static func new_heir() -> void:
+	Quests.touch()
+	data.bloodline += 1
+	data.floor = 1
+	data.tower_slain = []
+	spawn = "entrance"
 	data.in_tower = false
 	data.ow_x = Land.START.x
 	data.ow_z = Land.START.z

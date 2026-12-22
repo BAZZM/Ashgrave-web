@@ -38,6 +38,7 @@ var theme: Dictionary
 var rects: Array = []
 var hero: FighterVisual
 var _hero_rev := 0
+var _appearance_rev := 0
 var hero_pos := Vector3.ZERO
 var hero_yaw := 0.0
 var cam: Camera3D
@@ -133,6 +134,7 @@ func _ready() -> void:
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
 	_hero_rev = Run.quality_rev
+	_appearance_rev = Run.appearance_rev
 	FighterVisual.debug_cycle(self)
 	if Run.spawn is Vector3:
 		hero_pos = _settle(Run.spawn)
@@ -536,6 +538,10 @@ func _walkable(p: Vector3) -> bool:
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func _hero_follow_quality() -> void:
 	_hero_rev = FighterVisual.follow_quality(_hero_rev)
+	if _appearance_rev != Run.appearance_rev and is_instance_valid(hero):
+		_appearance_rev = Run.appearance_rev
+		if not FighterVisual.is_placeholder(hero):
+			hero.configure(FighterVisual.hero_cfg())
 
 
 func _process(delta: float) -> void:
@@ -555,9 +561,9 @@ func _process(delta: float) -> void:
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 
-		if hud.screen in ["bag", "shop"]:
-			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		_update_camera(delta)
+		if hud.screen in ["bag", "shop"]:
+			hud.show_gear(hero, cam, cam_yaw, _t)
 		return
 	var input := WorldHud.move_keys(stick)
 	var dir := Vector3.ZERO
@@ -575,7 +581,7 @@ func _process(delta: float) -> void:
 		hero_yaw = lerp_angle(hero_yaw, atan2(-dir.x, -dir.z), minf(delta * 10.0, 1.0))
 		look_cool -= delta
 		if look_cool <= 0.0:
-			cam_yaw = lerp_angle(cam_yaw, hero_yaw, minf(delta * 1.1, 1.0))
+			cam_yaw = World.cam_follow(cam_yaw, hero_yaw, delta)
 	_guard(delta, amount > 0.05, was)
 	var walked := Vector2(hero_pos.x - was.x, hero_pos.z - was.z).length()
 	if sfx.stride(walked, walked / maxf(delta, 0.001)):
@@ -585,6 +591,18 @@ func _process(delta: float) -> void:
 	hero.rotation.y = hero_yaw
 	_update_camera(delta)
 	_check_surroundings()
+
+
+## The camera eases round behind the hero as it moves, but not while the hero runs back towards it (17 Dec 2026): with S
+## the camera swung round after the hero, which turned what S means with it, so the hero ran in circles seen side on and
+## the view spun (the owner's "running sideways"). Full follow up to FOLLOW_FULL degrees between the view and the heading,
+## none from FOLLOW_NONE, eased between; turning with A or D (90 degrees) still steers the view.
+const FOLLOW_FULL := 100.0
+const FOLLOW_NONE := 140.0
+static func cam_follow(cam: float, hero: float, delta: float) -> float:
+	var off := rad_to_deg(absf(angle_difference(cam, hero)))
+	var k := 1.0 - smoothstep(FOLLOW_FULL, FOLLOW_NONE, off)
+	return lerp_angle(cam, hero, minf(delta * 1.1 * k, 1.0))
 
 
 ## One frame of walking: each axis separately (so the hero slides along a wall), in
@@ -839,6 +857,8 @@ func interact() -> void:
 				Run.captions.append("You rest by the fire. Your flasks are refilled.")
 			else:
 				Run.captions.append("The fire is warm. There is nothing more it can give you.")
+			if _bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
+				hud.open("boons")
 		"relic":
 			Run.data.relics.append(tier)
 			Sfx.ui("bell")

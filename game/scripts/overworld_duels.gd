@@ -6,12 +6,42 @@ var ow: Overworld
 var _duel_ents: Array = []
 var _pvp_pending := ""
 var _pending_card := {}
+## True when the answer awaited is to my own "attack" (a staked zone duel), not to a challenge for honour.
+var _pvp_forced := false
+## id -> ticks (ms) when their challenge last opened the accept/decline dialogue here.
+var _asked := {}
+const ASK_AGAIN_MS := 20000
 ## Game time (ow._t) when the last duel began or ended; the manual Unstuck keeps away from fights.
 var last_fight_t := -99.0
 
 
+## The quest foes (quest_foes.gd; foes.json `quest`), or null until one is due: the script is loaded by the first row
+## whose conditions hold, or by `--questfoe=`, so the title and a game before Act 3 never compile it.
+var qfoes: RefCounted
+var _q_t := 0.0
+
+
 func _init(owner_world: Overworld) -> void:
 	ow = owner_world
+
+
+## Once a second: is a quest foe due (a row of foes.json `quest` with its `when` met)? From then on quest_foes.gd runs.
+func _process(delta: float) -> void:
+	if ow.hero == null or ow.duel != null or ow.war != null or not ow.started:
+		return
+	if qfoes != null:
+		qfoes.frame(delta)
+		return
+	_q_t -= delta
+	if _q_t > 0.0:
+		return
+	_q_t = 1.0
+	var due := Run.args_ask(["--questfoe="])
+	var rows: Dictionary = Content.file("foes").get("quest", {})
+	for key in rows:
+		due = due or (rows[key].when as Array).all(Quests.cond)
+	if due:
+		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
 
 
 func _start_duel(e: Dictionary) -> void:
@@ -26,15 +56,20 @@ func _start_duel(e: Dictionary) -> void:
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var group: Array = [e]
-	# A FUCKING CHILLINGGGGG region's foes keep out of a fight the player picks.
-	var pool: Array = ow.ents if Land.calm_level(e.get("biome", "")) < 3 else []
+	# A quest foe (type "qfoe", quest_foes.gd) fights alone, and so does a foe of a FUCKING CHILLINGGGGG region in a
+	# fight the player picks. The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
+	var quest: bool = e.type == "qfoe"
+	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
 	for o in pool:
 		if o.type == "foe" and o != e and o.node != null and group.size() < 3 and (o.pos as Vector3).distance_to(e.pos) < 11.0:
 			group.append(o)
 	var foes: Array = []
 	for g in group:
 		(g.node as FighterVisual).set_walk(0.0)
-		foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
+		if quest:
+			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
+		else:
+			foes.append({"node": g.node, "def": EnemyDef.make_wild(g.wild), "enc": {"id": g.id, "wild": g.wild, "biome": g.biome}})
 	_duel_ents = group
 	Run.data.ow_x = ow._last_safe.x
 	Run.data.ow_z = ow._last_safe.z
@@ -45,6 +80,8 @@ func _start_duel(e: Dictionary) -> void:
 	ow.duel.foes = foes
 	ow.hud.visible = false
 	ow.add_child(ow.duel)
+	if quest and qfoes.bot != null:
+		qfoes.bot.on_duel(ow.duel, e)
 
 
 func duel_done(won: bool, d) -> void:
@@ -71,15 +108,18 @@ func duel_done(won: bool, d) -> void:
 			v.play(&"idle")
 			e.pos = e.home
 			v.position = e.pos
+	if qfoes != null:
+		qfoes.duel_done(won, _duel_ents)
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")
-	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	if won:
+		_keep_fight_facing()
 		ow.hero_pos = ow.hero.global_position
 	else:
 		ow.hero_pos = Land.START
 		ow.cam_yaw = 0.0
+	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos
 	_land_free("duel")
@@ -101,8 +141,18 @@ func _land_free(why: String) -> void:
 	ow.mover.settle_position(why)
 
 
+## After a fight won (or left where it was fought), the hero keeps facing the way they fought, with the camera behind
+## them as the duel's was. Turning back to the facing from before the fight swung them round by up to 180 degrees
+## whenever the foe came from behind (Jamsheed's leap, a foe's charge): "he got turned around" (19 Dec).
+func _keep_fight_facing() -> void:
+	ow.hero_yaw = ow.hero.global_rotation.y
+	ow.cam_yaw = ow.hero_yaw
+
+
 func _pvp_done(won: bool, d) -> void:
 	ow.hero.play(&"idle")
+	if won or not d.pvp.zone:
+		_keep_fight_facing()
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	var e: Dictionary = ow._remote.get(d.pvp.id, {})
 	if not e.is_empty() and is_instance_valid(e.node):
@@ -140,6 +190,7 @@ func _challenge(e: Dictionary) -> void:
 		return
 	var forced: bool = ow.in_zone() and e.get("zone", false)
 	_pvp_pending = e.id
+	_pvp_forced = forced
 	Online.send_to(e.id, {"k": "attack" if forced else "challenge", "card": _my_card(), "st": ow.remotes._my_state()})
 	Run.captions.append("You fall on them, sword out." if forced else "Challenge sent. Waiting for their answer.")
 
@@ -150,22 +201,30 @@ func _busy() -> bool:
 
 func _net_message(from: String, m: Dictionary) -> void:
 	if m.get("st") is Dictionary and not Online.players.has(from):
-		var st: Dictionary = m.st
-		st.seen = Time.get_ticks_msec()
-		st.n = m.get("n", "?")
-		Online.players[from] = st
+		var st: Dictionary = Online.clean_state(m.st)
+		if not st.is_empty() and Online.players.size() < Online.MAX_PLAYERS:
+			st.seen = Time.get_ticks_msec()
+			st.n = str(m.n).left(16) if m.get("n") is String else "?"
+			Online.players[from] = st
 	if ow.duel != null and not ow.duel.pvp.is_empty():
 		return
-	var who := String(m.get("n", "Someone")).left(16)
-	match String(m.get("k", "")):
+	var who := str(m.n).left(16) if m.get("n") is String else "Someone"
+	var card: Dictionary = m.card if m.get("card") is Dictionary else {}
+	match str(m.get("k", "")):
 		"challenge":
 			if _busy() and ow._bot == "":
 				Online.send_to(from, {"k": "busy"})
 			elif ow._bot == "pvp_b":
-				pvp_answer("pvp:accept:" + from, m.get("card", {}))
+				pvp_answer("pvp:accept:" + from, card)
+			elif Time.get_ticks_msec() - int(_asked.get(from, -ASK_AGAIN_MS)) < ASK_AGAIN_MS:
+				# The same player asked a moment ago: no second dialogue yet.
+				Online.send_to(from, {"k": "busy"})
 			else:
-				_pending_card = m.get("card", {})
-				ow.hud.talk({"name": who, "lines": ["%s, combat level %d, challenges you to a duel. Nothing is at stake but honour." % [who, int(m.get("card", {}).get("cl", 1))]],
+				if _asked.size() >= 64:
+					_asked.clear()
+				_asked[from] = Time.get_ticks_msec()
+				_pending_card = card
+				ow.hud.talk({"name": who, "lines": ["%s, combat level %d, challenges you to a duel. Nothing is at stake but honour." % [who, int(_card_num(card, "cl", 1.0))]],
 					"choices": [["Accept.", "pvp:accept:" + from], ["Decline.", "pvp:decline:" + from]]})
 		"attack":
 			if _busy() or not ow.in_zone():
@@ -173,11 +232,13 @@ func _net_message(from: String, m: Dictionary) -> void:
 			else:
 				Online.send_to(from, {"k": "accept", "card": _my_card(), "zone": true})
 				ow.hud.announce("%s attacks!" % who)
-				_start_pvp(from, who, m.get("card", {}), false, true)
+				_start_pvp(from, who, card, false, true)
 		"accept":
 			if from == _pvp_pending and ow.duel == null:
 				_pvp_pending = ""
-				_start_pvp(from, who, m.get("card", {}), true, m.get("zone", false))
+				# A stake only when I sent the "attack" myself: the answer alone cannot make one.
+				var staked: Variant = m.get("zone", false)
+				_start_pvp(from, who, card, true, _pvp_forced and typeof(staked) == TYPE_BOOL and bool(staked))
 		"decline":
 			if from == _pvp_pending:
 				_pvp_pending = ""
@@ -186,6 +247,14 @@ func _net_message(from: String, m: Dictionary) -> void:
 			if from == _pvp_pending:
 				_pvp_pending = ""
 				Run.captions.append("%s cannot fight right now." % who)
+
+
+## A number from another player's card; `fallback` when it is missing or no finite number.
+static func _card_num(card: Dictionary, key: String, fallback: float) -> float:
+	var v: Variant = card.get(key, fallback)
+	if typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v)):
+		return clampf(float(v), 0.0, 1.0e6)
+	return fallback
 
 
 func pvp_answer(action: String, card := {}) -> void:
@@ -220,8 +289,8 @@ func _start_pvp(id: String, who: String, card: Dictionary, i_go_first: bool, zon
 	ow.duel.host = ow
 	ow.duel.player = ow.hero
 	ow.duel.foes = [{"node": e.node, "def": null, "enc": {}}]
-	ow.duel.pvp = {"id": id, "name": who, "first": i_go_first, "zone": zone, "max_hp": float(card.get("hp", 100.0)),
-		"cv": mini(Tune.CV, int(card.get("cv", 1)))}
+	ow.duel.pvp = {"id": id, "name": who, "first": i_go_first, "zone": zone, "max_hp": maxf(_card_num(card, "hp", 100.0), 1.0),
+		"cv": mini(Tune.CV, int(_card_num(card, "cv", 1.0)))}
 	ow.hud.screen = ""
 	ow.hud.visible = false
 	ow.add_child(ow.duel)

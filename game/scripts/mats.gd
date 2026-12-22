@@ -46,7 +46,9 @@ static func code(name: String) -> String:
 		"celhull": return CELHULL
 		"inkscreen": return INKSCREEN
 		"celground": return CELGROUND
-		"mjcel": return MJCEL.replace("//RAMP", CEL_RAMP)
+		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
+		"verge": return load("res://scripts/overworld_dress.gd").VERGE
+		"mjcel": return MJCEL
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
 		"fxring": return FXRING
@@ -997,30 +999,43 @@ vec3 cel_grey(float l) {
 ## as blood red; toon light. `flash` as the figures' hit flash.
 const MJCEL := """
 shader_type spatial;
-render_mode cull_disabled, diffuse_toon, specular_disabled;
+render_mode cull_disabled, unshaded;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform float blur = 1.0;
+uniform bool painted = false;
 uniform vec4 flash : source_color = vec4(0.0);
 uniform float glow = 0.0;
-//RAMP
+uniform vec3 grade : source_color = vec3(1.0);
+varying vec3 vn;
+void vertex() {
+	vn = MODELVIEW_NORMAL_MATRIX * NORMAL;
+}
 void fragment() {
-	vec3 c = textureLod(tex, UV, blur).rgb;
+	// The colour sheet of a drawn figure (19 Dec): each surface keeps its own colour and has two flat tones of it, the
+	// lit one and a cool dark one, cut by one fixed key up and to the left of the view; what faces right away from the
+	// key goes to near black, the spot blacks of an inked page. Unshaded: the scene's light does not grey it.
+	vec3 c = painted ? COLOR.rgb : textureLod(tex, UV, blur).rgb;
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	float b = l < 0.05 ? 0.06 : (l < 0.16 ? 0.25 : (l < 0.5 ? 0.55 : 0.88));
-	vec3 col = cel_grey(b);
-	if (c.r > 0.12 && c.r > c.g * 1.8 && c.r > c.b * 1.6) {
-		col = vec3(0.5, 0.02, 0.03);
+	vec3 lit = clamp(mix(vec3(l), c, 1.25), 0.0, 1.0);
+	vec3 shade = lit * mix(vec3(0.36, 0.40, 0.50), vec3(0.48, 0.51, 0.62), l);
+	vec3 n = normalize(FRONT_FACING ? vn : -vn);
+	float k = dot(n, vec3(-0.45, 0.55, 0.70));
+	float w = clamp(fwidth(k), 0.0001, 0.2);  // the tones' edge stays hard, one pixel soft
+	vec3 col = mix(shade, lit, smoothstep(0.18 - w, 0.18 + w, k));
+	col = mix(shade * 0.4, col, smoothstep(-0.5 - w, -0.5 + w, k));
+	if (l < 0.05) {
+		col = vec3(0.045, 0.04, 0.045);
 	}
-	// A drawn form shadow: one fixed key from up and to the left of the view, so a figure in flat pale cloth still has
-	// a lit side and a shaded side wherever the scene's light stands.
-	vec3 n = normalize(FRONT_FACING ? NORMAL : -NORMAL);
-	col *= dot(n, vec3(-0.45, 0.55, 0.70)) < 0.18 ? 0.66 : 1.0;
-	if (glow > 0.0) {  // an ember surface (eyes in a hood, trim): its own colour, lit from within
-		col = c;
-		EMISSION = c * glow;
+	if (glow > 0.0) {  // an ember surface (eyes in a hood, trim): its own colour, never shaded
+		col = min(c * (1.0 + 0.35 * glow), vec3(1.0));
+	} else {
+		col *= grade;
+		// A thin warm counter-light on the shadow edge, inside the black line.
+		// Leave eyes, hair ink and level-coloured ember surfaces alone.
+		float edge = smoothstep(0.73, 0.83, n.x) * (1.0 - smoothstep(0.16, 0.29, abs(n.z)));
+		col = mix(col, vec3(0.98, 0.60, 0.32), edge * step(0.07, l) * 0.74);
 	}
 	ALBEDO = mix(col, flash.rgb, flash.a);
-	ROUGHNESS = 1.0;
 }
 """
 
@@ -1259,6 +1274,8 @@ uniform vec4 rar_b : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 rar_c : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec4 rar_glow : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec2 rar_span = vec2(0.05, 1.6);
+uniform float w_tier = 0.0;
+uniform float w_plus = 0.0;
 varying float rar_y;
 " + CEL_RAMP + "
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
@@ -1313,13 +1330,29 @@ void fragment() {
 			rar_e = rar_glow.rgb * step(0.82, face) * hard * 0.55;
 		}
 	}
+	// A drawn blade (19 Dec; only a held weapon's material sets w_tier, items.json tier 1-5). Its metal is two flat
+	// tones with a bone-white flash that slides along it as the view turns. From tier III its edges are lit in the
+	// weapon's fire colour, brighter each tier; each combine at the smith (w_plus) burns one tally mark above the hilt.
+	vec3 w_e = vec3(0.0);
+	if (w_tier > 0.5) {
+		float wb = step(rar_span.x, rar_y) * met;
+		float wf = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		float streak = step(0.78, fract(wf * 1.7 + rar_y * 0.55));
+		alb = mix(alb, mix(alb * 0.8, vec3(0.93, 0.91, 0.86), streak), wb * step(rar, 2.5));
+		float lip = step(0.6, 1.0 - wf) * wb;
+		w_e += fire.rgb * lip * clamp((w_tier - 2.0) * 0.45, 0.0, 1.4);
+		float ty = (rar_y - rar_span.x - 0.06) / 0.07;
+		float mark = step(0.0, ty) * step(ty, w_plus) * step(0.45, fract(ty)) * wb;
+		alb = mix(alb, vec3(0.05), mark);
+		w_e += fire.rgb * mark * 1.6;
+	}
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 0.0, 1.0), skin * 0.92));
 	float edge = step(0.66, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * step(0.3, NORMAL.x) * (1.0 - emi);
 	ALBEDO = alb;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0 - 0.7 * met;
-	EMISSION = fire.rgb * min(fire_k, 1.6) * emi + rim_c.rgb * edge * rim_amount + flash.rgb + tell.rgb * 2.5 + rar_e;
+	EMISSION = fire.rgb * min(fire_k, 1.6) * emi + rim_c.rgb * edge * rim_amount + flash.rgb + tell.rgb * 2.5 + rar_e + w_e;
 	if (sil > 0.5) {
 		ALBEDO = vec3(0.0);
 		EMISSION = vec3(0.0);

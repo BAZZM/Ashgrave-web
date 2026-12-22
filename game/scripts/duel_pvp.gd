@@ -2,6 +2,7 @@ extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 
 var d: Duel
 var _pvp_cool := 0.0:
@@ -19,6 +20,25 @@ var _last_letter := "L"
 var _atk_queue: Array = []
 ## Tick combat (docs/TICK_COMBAT.md): the other player's clock, estimated from the pings (combat_tick.gd, Sync).
 var sync := Tick.Sync.new()
+
+## The clash (docs/COMBAT_UNIFY.md): a perfect parry of an overhead binds the blades and both players mash. The
+## defender decides it (`_cl_decider`) from its own count and the other's latest; the other only shows the bar.
+const CLASH_TIME := 3.0
+const CLASH_STEP := 0.045
+const CLASH_GRACE := 2.0
+var clash := false
+var _cl_decider := false
+var _cl_t := 0.0
+var _cl_send := 0.0
+var _cl_mine := 0
+var _cl_theirs := 0
+var _cl_their_dmg := 0.0
+var _cl_low := 0.5
+
+## What the other player may claim (the relay is public, so a message is not trusted). The stake is what duel.gd
+## takes at most; the hardest honest blow is slash_damage * 2.6, under 300 for a maxed hero with no boons.
+const NET_STAKE_MAX := 200.0
+const NET_DMG_MAX := 2000.0
 
 
 func _init(owner_duel: Duel) -> void:
@@ -55,6 +75,105 @@ func _pvp_their_turn(tell_them := true) -> void:
 	d.hud.banner("DEFEND", Color(0.6, 0.8, 1.0), 0.9)
 
 
+## Both games carry the clash (combat version 3 on both cards; older games never see one).
+func can_clash() -> bool:
+	return int(d.pvp.get("cv", 1)) >= 3
+
+
+func _clash_blow() -> float:
+	return d.slash_damage * Rules.riposte_mult("pvp")
+
+
+func clash_begin(decider: bool) -> void:
+	clash = true
+	_cl_decider = decider
+	_cl_t = 0.0
+	_cl_send = 0.0
+	_cl_mine = 0
+	_cl_theirs = 0
+	_cl_their_dmg = 0.0
+	_cl_low = 0.5
+	d.lock = 0.5
+	d.e_state = Duel.EState.IDLE
+	d.pvp_left = 0
+	d.enemy.play(&"guard")
+	d.player.play(&"block")
+	d.hud.banner("CLASH!", Color(1.0, 0.85, 0.6), 0.8)
+	d.sfx.layer("L3")
+	var look := d.to_local(d.enemy.get_clash_point())
+	d.fx._cam_to(d.cam_home().lerp(look, 0.25), look, 0.25, 46.0)
+	print("PVP clash begin decider=%s" % decider)
+	if decider:
+		_send({"k": "res", "o": "clash", "hp": maxf(d.p_hp, 0.0), "dmg": _clash_blow()})
+
+
+## One press of mine in the clash.
+func clash_press() -> void:
+	if not clash:
+		return
+	_cl_mine += 1
+	_clash_bar()
+	d.sfx.play("clang", -8.0, 0.04, 0.8 + 0.6 * d.lock)
+	d.fx._burst(d.player.get_clash_point().lerp(d.enemy.get_clash_point(), 0.6), 6)
+	d._shake = maxf(d._shake, 0.3)
+	d.fx._buzz(12)
+
+
+func _clash_bar() -> void:
+	d.lock = clampf(0.5 + (_cl_mine - _cl_theirs) * CLASH_STEP, 0.0, 1.0)
+	_cl_low = minf(_cl_low, d.lock)
+
+
+## Each frame of a clash: tell the other my count, and (the decider) end it at either end of the bar or the time.
+func _clash_tick(real: float) -> void:
+	_cl_t += real
+	_cl_send -= real
+	if _cl_send <= 0.0:
+		_cl_send = 0.2
+		_send({"k": "cm", "n": _cl_mine, "dmg": _clash_blow()})
+	if _cl_decider:
+		if d.lock <= 0.0 or d.lock >= 1.0 or _cl_t >= CLASH_TIME:
+			var r := "w" if _cl_mine > _cl_theirs else ("l" if _cl_mine < _cl_theirs else "d")
+			_send({"k": "cend", "r": r, "rip": _clash_blow(), "n": _cl_mine})
+			_clash_end(r, _cl_their_dmg)
+	elif _cl_t >= CLASH_TIME + CLASH_GRACE:
+		# The decider's word never came: nobody wins, and I wait for my turn.
+		_clash_end("d", 0.0)
+
+
+## `r`: my result, "w", "l" or "d". `their_dmg`: the blow I take when I lose.
+func _clash_end(r: String, their_dmg: float) -> void:
+	clash = false
+	d.lock = -1.0
+	d.fx._cam_release()
+	print("PVP clash %s mine=%d theirs=%d" % [{"w": "won", "l": "lost", "d": "drawn"}[r], _cl_mine, _cl_theirs])
+	match r:
+		"w":
+			if _cl_low <= float(Tune.READ.lock_close):
+				d.fx._slow(0.3, 0.6)
+			d.hud.banner("OVERPOWERED", Color(1.0, 0.75, 0.3), 0.8)
+			d.sfx.layer("L4")
+			d.fx._burst2(d.enemy.get_clash_point(), 24)
+			d.enemy.play(&"stagger")
+			_pvp_my_turn()
+		"l":
+			d.hud.banner("DRIVEN BACK", Color(1.0, 0.35, 0.25), 0.8)
+			d.pvp_turn = "defend"
+			d.pvp_left = 0
+			_pvp_wait = 0.0
+			if d.posture.pvp_new():
+				d.posture.p_gain_pct(float(Tune.B1.pvp_parried_base) * float(Tune.B1.gain_perfect))
+			d._hurt(clampf(their_dmg, 0.0, NET_DMG_MAX), AttackDef.Dir.OVER)
+		_:
+			d.hud.banner("BLADES PART", Color(1.0, 0.95, 0.8), 0.7)
+			if _cl_decider:
+				_pvp_my_turn()
+			else:
+				d.pvp_turn = "defend"
+				d.pvp_left = 0
+				_pvp_wait = 0.0
+
+
 func _pvp_tick(delta: float) -> void:
 	var real := delta / maxf(Engine.time_scale, 0.05)
 	if d.e_state == Duel.EState.INTRO:
@@ -84,6 +203,11 @@ func _pvp_tick(delta: float) -> void:
 		d.hud.banner("%s has left" % d.pvp.name, Color(1, 1, 1), 1.2)
 		d.reward.left = true
 		d._end("win")
+		return
+	if clash:
+		_clash_tick(real)
+		if d._bot == "pvp":
+			d._need_bots()._pvp_bot()
 		return
 	if d.pvp_turn == "defend":
 		_pvp_wait += real
@@ -135,7 +259,7 @@ func _pvp_attack(letter: String) -> void:
 	_pvp_idle = 0.0
 
 	var dir: int = {"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "D": AttackDef.Dir.OVER, "U": AttackDef.Dir.THRUST} [letter]
-	var atk := {"k": "atk", "dir": dir, "dmg": d.slash_damage * (2.6 if dir == AttackDef.Dir.OVER else 2.0)}
+	var atk := {"k": "atk", "dir": dir, "dmg": Rules.pvp_attack(d.slash_damage, dir == AttackDef.Dir.OVER)}
 	if exec:
 		atk["x"] = 1
 		print("PVP exec sent")
@@ -189,6 +313,17 @@ static func _swipe_vec(letter: String) -> Vector2:
 	return Vector2(0, 1)
 
 
+static func _net_is_num(v: Variant) -> bool:
+	return typeof(v) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(v))
+
+
+## A number from the other player, held to lo..hi; `fallback` when it is no number at all (or NaN, or infinite).
+static func _net_num(v: Variant, fallback: float, lo: float, hi: float) -> float:
+	if not _net_is_num(v):
+		return fallback
+	return clampf(float(v), lo, hi)
+
+
 func _pvp_message(from: String, m: Dictionary) -> void:
 	if from != String(d.pvp.id):
 		return
@@ -196,38 +331,45 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 		# The duel is over here, but the attacker still gets one answer per attack.
 		if String(m.get("k", "")) == "atk":
 			_pvp_report("dodged")
+		# Both fell on the same exchange: the other side lost too, so nobody takes my stake. Give it back once.
+		elif String(m.get("k", "")) == "dead" and int(d.reward.get("lost_gold", 0)) > 0:
+			Run.data.gold += int(d.reward.lost_gold)
+			d.reward.lost_gold = 0
 		return
 	_pvp_quiet = 0.0
 	if Tick.on and sync.heard(m, float(Time.get_ticks_msec())):
 		# No round trip yet: answer at once so both sides have one before the first blow.
 		_send({"k": "ping", "hp": d.p_hp})
-	if m.has("hp"):
+	if _net_is_num(m.get("hp")):
 		d.e_hp = clampf(float(m.hp), 0.0, d.def.max_hp)
-	if m.has("po") and d.posture.pvp_new():
+	if _net_is_num(m.get("po")) and d.posture.pvp_new():
 		d.e_posture = clampf(float(m.po), 0.0, 100.0) / 100.0 * d.def.break_max
 	match String(m.get("k", "")):
 		"pst":
-			var q := int(m.get("q", 0))
+			var q := int(_net_num(m.get("q"), 0.0, 0.0, 1.0e9))
 			if d.posture.pvp_new() and q > _opp_q:
 				_opp_q = q
 				print("PVP pst heard q=%d" % q)
 				d.e_posture = d.def.break_max
-				d.pvp_exec_until = Time.get_ticks_msec() + int(clampf(float(m.get("pb", 2.5)), 0.0, 3.0) * 1000.0)
+				d.pvp_exec_until = Time.get_ticks_msec() + int(_net_num(m.get("pb", 2.5), 2.5, 0.0, 3.0) * 1000.0)
 				d.hud.banner("POSTURE BROKEN", Color(1.0, 0.85, 0.3), 0.9)
 				d.fx.posture_broken()
 		"atk":
-			if int(m.get("x", 0)) == 1 and d.posture.pvp_new() and Time.get_ticks_msec() < _my_pst_until + int(float(Tune.B1.pvp_grace) * 1000.0):
-				_exec_hit(int(m.dir))
+			if not (_net_is_num(m.get("dir")) and _net_is_num(m.get("dmg"))):
+				return
+			var a_dir := clampi(int(m.dir), 0, 3)
+			if int(_net_num(m.get("x"), 0.0, 0.0, 9.0)) == 1 and d.posture.pvp_new() and Time.get_ticks_msec() < _my_pst_until + int(float(Tune.B1.pvp_grace) * 1000.0):
+				_exec_hit(a_dir)
 				return
 			if d.e_state == Duel.EState.INTRO:
 				d.e_state = Duel.EState.IDLE
 			d.pvp_turn = "defend"
 			_pvp_wait = 0.0
 			_pvp_turn_due = false
-			var incoming := AttackDef.make(int(m.dir), 0.9, float(m.dmg))
-			if Tick.on and m.has("tk") and m.has("tw"):
+			var incoming := AttackDef.make(a_dir, 0.9, clampf(float(m.dmg), 0.0, NET_DMG_MAX))
+			if Tick.on and _net_is_num(m.get("tk")) and _net_is_num(m.get("tw")):
 				incoming.set_meta("tk", int(m.tk))
-				incoming.set_meta("tw", clampi(int(m.tw), 1, 600))
+				incoming.set_meta("tw", clampi(int(m.tw), int(Tick.TICKS.pvp_min_windup), 600))
 			if d.e_state == Duel.EState.WINDUP:
 				# An attack is already being defended (an execution that came too late, say):
 				# this one waits its turn, so every attack still gets its own answer.
@@ -236,7 +378,7 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 			_begin_defence(incoming)
 		"res":
 			var at := d.enemy.get_clash_point() + Vector3(randf_range(-0.3, 0.3), 0.4, 0)
-			match String(m.o):
+			match str(m.get("o", "")):
 				"hit":
 					d.enemy.play(&"hit", [-1, 1].pick_random(), 0.12)
 					d.enemy.flash(Color(1.0, 0.9, 0.7))
@@ -260,7 +402,7 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 					d.sfx.layer("L6")
 					d.hud.float_text("BLOCKED", at, Color(0.7, 0.8, 1.0))
 				"parried":
-					var pf := int(m.get("pf", 0)) == 1
+					var pf := int(_net_num(m.get("pf"), 0.0, 0.0, 9.0)) == 1
 					if pf:
 						d.sfx.layer("L3")
 					else:
@@ -272,11 +414,30 @@ func _pvp_message(from: String, m: Dictionary) -> void:
 					# Being parried costs me posture (the defender's blow, perfect or not, fills my bar).
 					if d.posture.pvp_new():
 						d.posture.p_gain_pct(float(Tune.B1.pvp_parried_base) * float(Tune.B1.gain_perfect if pf else Tune.B1.gain_parry))
-					d._hurt(float(m.get("rip", 10.0)), AttackDef.Dir.LEFT)
+					d._hurt(_net_num(m.get("rip", 10.0), 0.0, 0.0, NET_DMG_MAX), AttackDef.Dir.LEFT)
+				"clash":
+					if can_clash() and not clash:
+						_cl_their_dmg = _net_num(m.get("dmg"), 0.0, 0.0, NET_DMG_MAX)
+						clash_begin(false)
+		"cm":
+			if clash:
+				_cl_theirs = maxi(_cl_theirs, int(_net_num(m.get("n"), 0.0, 0.0, 300.0)))
+				_cl_their_dmg = _net_num(m.get("dmg"), _cl_their_dmg, 0.0, NET_DMG_MAX)
+				_clash_bar()
+		"cend":
+			if clash and not _cl_decider:
+				_cl_theirs = maxi(_cl_theirs, int(_net_num(m.get("n"), 0.0, 0.0, 300.0)))
+				# The decider's result, turned round to mine.
+				var theirs := str(m.get("r", "d"))
+				var mine: String = {"w": "l", "l": "w"}.get(theirs, "d")
+				_clash_end(mine, _net_num(m.get("rip"), _cl_their_dmg, 0.0, NET_DMG_MAX))
 		"turn":
 			_pvp_turn_due = true
 		"dead":
-			var won := int(m.get("gold", 0))
+			# Garlic changes hands only in a staked (zone) duel, and never more than the loser's game can take.
+			var won := 0
+			if d.pvp.zone:
+				won = int(_net_num(m.get("gold"), 0.0, 0.0, NET_STAKE_MAX))
 			Run.data.gold += won
 			Run.data.pvp_w += 1
 			d.reward.gold = won

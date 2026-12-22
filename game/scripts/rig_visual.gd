@@ -19,7 +19,6 @@ const Mats := preload("res://scripts/mats.gd")  # every material and shader is m
 const Clips := preload("res://scripts/rig_clips.gd")
 const RigLooks := preload("res://scripts/rig_looks.gd")
 const Gait := preload("res://scripts/rig_gait.gd")  # walk, run and faster than the run clip: the numbers and the sums
-const BladeTrail := preload("res://scripts/blade_trail.gd")
 const DIR := "res://assets/rig/"
 const CHEST_YAW := 20.0
 const HIT_YAW := 16.0
@@ -122,7 +121,7 @@ var _test_v := -1.0
 static var _runtest := -2.0
 var _flash_tw: Tween
 var _tell_tw: Tween
-var _trail: BladeTrail
+var _trail: Variant  # blade_trail.gd, allocated only when needed on Safe
 var _trail_time := 0.0
 var _trail_color := Color(1, 0.9, 0.7)
 
@@ -191,6 +190,9 @@ static func _own_mesh(name_: String) -> Mesh:
 				pf.connect(_own_close, CONNECT_ONE_SHOT)
 		var mi := _own_src.find_child(name_, true, false) as MeshInstance3D
 		_own[name_] = _ink_normals(mi.mesh as ArrayMesh) if mi != null and mi.mesh is ArrayMesh else (mi.mesh if mi != null else null)
+		if mi == null:
+			# A piece rig.json names but the imported gear file lacks draws nothing (Jamsheed's maul, Dec 2026): say so loudly.
+			push_error("RigVisual: no piece %s in %s" % [name_, OWN_GEAR])
 	return _own[name_]
 
 
@@ -222,6 +224,11 @@ static func _mj_on() -> bool:
 
 static func _bare(name_: String) -> Node:
 	if not _bare_of.has(name_):
+		# Templates never enter the tree. Free them before the renderer
+		# closes, even if the player has never switched quality levels.
+		var window := (Engine.get_main_loop() as SceneTree).root
+		if not window.tree_exiting.is_connected(release):
+			window.tree_exiting.connect(release, CONNECT_ONE_SHOT)
 		loads += 1
 		var rig: Node = (load(DIR + name_ + ".glb") as PackedScene).instantiate()
 		rig.scene_file_path = ""
@@ -298,7 +305,15 @@ func _start_player() -> void:
 	_ap.root_node = NodePath("..")
 	_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_ap.add_animation_library(&"", library())
-	_build_trail()
+	# Reconfiguring a moving heir replaces the modular library with the
+	# stock one until the new figure streams in. Reset the matching gait
+	# table too, so this player never requests a modular-only Jog_A.
+	set_gaits({})
+	# A roaming Safe figure has no streak to draw. Idle frames clear the
+	# trail history, so the first swing can start with a fresh mesh.
+	_trail_time = 0.0
+	if not Looks.lean():
+		_build_trail()
 	_chest_off = Quaternion.IDENTITY
 	_spine_off = Quaternion.IDENTITY
 	_gait_rot.clear()
@@ -433,6 +448,8 @@ func _build_cinder() -> void:
 	_weapon_mat.set_shader_parameter("fire_k", look.get("weapon_fire_k", look.fire_k))
 	if look.get("weapon_fire") != null:
 		_weapon_mat.set_shader_parameter("fire", look.weapon_fire)
+	_weapon_mat.set_shader_parameter("w_tier", float(look.get("weapon_tier", 0)))
+	_weapon_mat.set_shader_parameter("w_plus", float(look.get("weapon_plus", 0)))
 	var wr: Dictionary = look.get("weapon_rar", {})
 	if not wr.is_empty():
 		_weapon_mat.set_shader_parameter("rar", float(wr.rar))
@@ -473,7 +490,9 @@ func _build_cinder() -> void:
 	# Debug (`--aura=LEVEL`, `--aura=auto`): the sorcery aura on the hero (mod_aura.gd, loaded only then). A rebuild
 	# replaces the one it has.
 	# With `?figures=` on, the hero wears the aura of the save's sorcery level (`auto`); the page's `?aura=` also sets it.
-	if _rig_kind == "hero":
+	# The player's own figure only (`_me`): another player's, a PvP opponent's and War's figures are "hero" rigs too, and
+	# the level is this save's.
+	if _rig_kind == "hero" and _me:
 		var aura := ""
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--aura="):
@@ -666,6 +685,8 @@ func _lod(delta: float) -> bool:
 		return true
 	var d2 := global_position.distance_squared_to(cam.global_position)
 	_rank(d2)
+	if is_instance_valid(_mj) and _rig_kind.begins_with("npc_"):
+		_mj.call(&"street_lod", d2)
 	var drawn := d2 <= _cut_most
 	if _rig.visible != drawn:
 		_rig.visible = drawn
@@ -696,7 +717,7 @@ func _on_bone(bone: String, name_: String) -> BoneAttachment3D:
 
 
 func _build_trail() -> void:
-	_trail = BladeTrail.new()
+	_trail = (load("res://scripts/blade_trail.gd") as GDScript).new()
 	add_child(_trail)
 
 
@@ -1248,15 +1269,38 @@ func _set_flash(c: Color) -> void:
 	_body_mat.set_shader_parameter("flash", c)
 
 
+# Move the drawn body inside the combatant. Never change the duel anchor,
+# hit tests, dodge lane or the positions shared by multiplayer.
+var _step_tw: Tween
+func step_to_cut(target: Vector3, contact: float, family: String) -> void:
+	if not is_instance_valid(_mj) or not is_instance_valid(_rig):
+		return
+	if _step_tw != null and _step_tw.is_valid():
+		_step_tw.kill()
+	var delta := to_local(target)
+	delta.y = 0
+	var reach := 2.05 if family == "greatsword" else (1.40 if family == "twin" else 1.76)
+	var step := delta.normalized() * clampf(delta.length() - reach, 0.0, 1.55)
+	_step_tw = _rig.create_tween().set_parallel()
+	for axis in ["x", "z"]:
+		var key := "position:" + str(axis)
+		_step_tw.tween_property(_rig, key, step[axis], contact).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_step_tw.tween_property(_rig, key, 0.0, 0.23).set_delay(contact + 0.035).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
 func _swing_trail(color: Color, t := 0.22) -> void:
 	_trail_color = color
 	_trail_time = t
 
 
 func _update_trail(delta: float) -> void:
-	if _tip == null or _trail == null:
+	if _tip == null:
 		return
 	var swinging := _trail_time > 0.0
+	if _trail == null:
+		if not swinging:
+			return
+		_build_trail()
 	if swinging:
 		_trail_time -= delta
 	_trail.color = _trail_color

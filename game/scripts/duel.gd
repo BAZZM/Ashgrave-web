@@ -26,6 +26,7 @@ const COMBOS := [
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 const Look := preload("res://scripts/look.gd")
 const DuelFx := preload("res://scripts/duel_fx.gd")
 const DuelPosture := preload("res://scripts/duel_posture.gd")
@@ -66,6 +67,10 @@ var sparks: CPUParticles3D
 var sparks2: CPUParticles3D
 
 var player_max_hp := 100.0
+## The chance a blow that lands glances off the armour (Rules.glance_chance), set at the start of the fight.
+var glance := 0.0
+## Levels the foe stands above the hero past the free ones (Tune.GAP): 0 when matched, in the tutorial and in PvP.
+var gap := 0.0
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
@@ -74,8 +79,16 @@ var parry_window := 0.3
 var perfect_parry := PERFECT_PARRY
 ## After a perfect parry: the letter of the counter swipe the ink arrow shows ("" when none).
 var riposte := ""
+## The last parry or counter swipe, graded for the HUD's ghost stroke (duel_read.gd `grade`); empty when none.
+## kind: "swipe" (at a blow winding up), "dodge" (a thrust: no parry), "feint", "none" (hit with no swipe), "late"
+## (the swipe came after the blow), "riposte". need: the swipe that was wanted. v: the swipe made (unit, screen).
+## left, win, perf: seconds to the blow at the swipe, and the windows then. hit: it parried. ms: when.
+var grade := {}
 ## Blade lock: the balance (0 to 1) while the blades are bound, -1 when they are not (Tune.READ lock_*).
 var lock := -1.0
+## The clash's lowest point (a close win is slow motion) and the time to its next spark.
+var _lock_low := 1.0
+var _lock_spark := 0.0
 var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
@@ -96,14 +109,32 @@ var shots := 0
 var spell_id := ""
 var mana := 0.0
 var warded := false
-var can_spare := false
+## Whether the finisher offers to stay the hand: the Regent with all five relics held (_regent_spare, which is what
+## an assignment sets), or a foe whose encounter carries `spare_flag` (see spare()).
+var _regent_spare := false
+var can_spare: bool:
+	get:
+		return _regent_spare or _spare_flag() != ""
+	set(v):
+		_regent_spare = v
 var ranged_mult := 1.0
 var spell_mult := 1.0
 var mana_rate := 4.5
 var _start_note := ""
 var spared := false
-## How the last guardian was left (finish, spare or throne), for the ending's cutscene; "" otherwise.
+## How the last guardian was left (finish, spare, throne or flood), for the ending's cutscene; "" otherwise.
 var _ending := ""
+## Test aid (`--ending=finish|spare|throne|flood`, with a bot): the foe is brought to the finisher a second into
+## the fight and that ending is taken, so tools/check.js `endings` can read what each one writes.
+var _auto_ending := ""
+## The ending left no heir to walk out (the throne taken, or the heir's own hand on the sluice): the next heir
+## wakes by the hearth, as after a death in the tower.
+var _heir_gone := false
+## A lethal execution would end the foe with no finisher; where the finisher holds a choice, that first _finish()
+## is passed over and the choice is offered (see _damage_enemy).
+var _hold_finish := false
+var _fin_at := 0
+var _sparing := false
 var was_in_tower := false
 
 var started := false
@@ -151,6 +182,14 @@ var reward := {}
 
 var tutorial := false
 var tutorial_hint := ""
+## A one-time hint (`teach`): its words, and the real time in ms at which the HUD stops drawing them.
+## The first elemental cut of a fight says whether the foe is weak to it or resists it.
+var _el_told := false
+var teach_id := ""
+var teach_text := ""
+var teach_until := 0
+## When the scripted tutorial ended, in fight time: the HUD's general controls line runs from here.
+var gesture_from := 0.0
 var _tutorial_queue: Array = []
 var _tutorial_slowed := false
 
@@ -173,7 +212,8 @@ func cam_look() -> Vector3:
 
 ## A foe's figure says how tall it stands (mj_figure.gd: an outfit's `scale`, 1.2 for Jamsheed and the great guardians).
 func set_tall(k: float) -> void:
-	var t := clampf((k - 1.0) / 0.2, 0.0, 1.5)
+	# A giant (foes.json `scale` over 1.6, the Unburied King) is scaled again on top of its outfit: further back still.
+	var t := clampf((k - 1.0) / 0.2, 0.0, 1.5) + maxf(0.0, (float(def.look.get("scale", 1.0)) if def != null else 1.0) - 1.6) * 2.0
 	if absf(t - cam_tall) < 0.05:
 		return
 	cam_tall = t
@@ -226,6 +266,8 @@ func _ready() -> void:
 				Run.no_save = true
 				Run.data = Run.defaults()
 				Run.data.tutorial_done = true
+				if Run.test_start != "":
+					Run.test_seed()  # a duel bot on a test start (--start=act2): that hero, unsaved
 		elif a.begins_with("--kind="):
 			Run.encounter = {"id": "test", "kind": a.trim_prefix("--kind=")}
 			Run.data.in_tower = true
@@ -240,8 +282,23 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
+		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
+			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
+		elif a.begins_with("--ending="):
+			_auto_ending = a.trim_prefix("--ending=")
+		elif a.begins_with("--relics="):
+			Run.data.relics = range(1, int(a.trim_prefix("--relics=")) + 1)
+		elif a.begins_with("--flag="):
+			# --flag=a3_sluice:maren,gaz:spare writes story flags (text values, as a choice writes them).
+			for kv in a.trim_prefix("--flag=").split(",", false):
+				Run.data.flags[kv.get_slice(":", 0)] = kv.get_slice(":", 1) if kv.contains(":") else "1"
+		elif a.begins_with("--spare-flag="):
+			# With --wild= before it: the foe can be spared, as one met with Run.encounter.spare_flag (see spare()).
+			Run.encounter["spare_flag"] = a.trim_prefix("--spare-flag=")
+		elif a == "--a3check":
+			(load("res://scripts/quest3_bot.gd") as GDScript).call(&"run")
 		elif a.begins_with("--hold="):
 			_hold_for = a.trim_prefix("--hold=").split(",")
 		elif a.begins_with("--golden="):
@@ -286,7 +343,7 @@ func _ready() -> void:
 					if FighterVisual.foe_is_rig(wild):
 						extra = FighterVisual.add_foe(self, wild, d2.look)
 					else:
-						extra = preload("res://scenes/placeholder_fighter.tscn").instantiate() as FighterVisual
+						extra = (load("res://scenes/placeholder_fighter.tscn") as PackedScene).instantiate() as FighterVisual
 						add_child(extra)
 						extra.configure(d2.look)
 					foes.append({"node": extra, "def": d2, "enc": Run.encounter})
@@ -322,6 +379,7 @@ func _ready() -> void:
 	surge_rate = ps.surge_rate
 	parry_window = ps.parry_window
 	_tune_reading()
+	glance = Rules.glance_chance(float(ps.get("defence", 0.0)), foe_level(), String(def.kind)) if pvp.is_empty() else 0.0
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
 	leech = ps.leech
@@ -330,9 +388,14 @@ func _ready() -> void:
 	perfect_block = ps.perfect_block
 	family = ps.family
 	w_trait = ps.get("trait", "")
-	if pvp.is_empty() and "moveset" in player:
-		player.moveset = family
+	if "moveset" in player:
+		# A PvP duel plays the one fair moveset, whatever the last solo fight left on the hero.
+		player.moveset = family if pvp.is_empty() else "longsword"
 	element = ps.element
+	# An oil on the blade (an alchemy recipe, craft.gd) gives its element for a few fights against the game.
+	var oil: Array = Run.oil()
+	if pvp.is_empty() and not oil.is_empty():
+		element = str(oil[0])
 	ranged_mult = ps.ranged_mult
 	spell_mult = ps.spell_mult
 	mana_rate = ps.mana_rate
@@ -353,12 +416,13 @@ func _ready() -> void:
 			Run.add_mat("tonic", -1)
 			super_meter = 100.0
 	spell_id = Run.data.equipped.get("spell", "") if pvp.is_empty() else ""
-	can_spare = def.display_name == "The Hollow Regent" and Run.data.relics.size() >= Run.FLOORS
+	_regent_spare = def.display_name == "The Hollow Regent" and Run.data.relics.size() >= Run.FLOORS
 	p_hp = player_max_hp
 	shield = shield_max
 	dodge_charges = dodge_max
 	player_home = player.position
 	tutorial = not Run.data.tutorial_done and others.is_empty() and pvp.is_empty()
+	gap = Rules.gap(foe_level(), float(Run.combat_level())) if pvp.is_empty() and not tutorial else 0.0
 	if tutorial:
 		_tutorial_queue = [AttackDef.Dir.LEFT, AttackDef.Dir.RIGHT, AttackDef.Dir.OVER, AttackDef.Dir.THRUST]
 
@@ -404,6 +468,13 @@ func begin() -> void:
 	if started:
 		return
 	started = true
+	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
+	if not others.is_empty():
+		teach("pack", "MORE THAN ONE. WATCH THE EDGES FOR !")
+	elif ranged_id != "":
+		teach("sidearm", "SIDEARM: LOOSE IT WHILE THE FOE WINDS UP.")
+	elif spell_id != "":
+		teach("spell", "THE SPELL FILLS AS YOU PARRY.")
 	_met_before = Run.data.met.has(def.display_name)
 	if not _met_before and def.kind == "guardian":
 		Run.data.met.append(def.display_name)
@@ -416,7 +487,14 @@ func begin() -> void:
 	enemy.play(&"taunt")
 	sfx.play("break", -8.0, 0.0)
 	# A boss's title card (cutscene.gd) stands in for the name banner.
-	if not pvp.is_empty() or Cutscene.boss_card(self, def.display_name, Callable(), Cutscene.card_asked()) == null:
+	var card: Node
+	if pvp.is_empty():
+		if Look.cel():
+			load("res://scripts/duel_marks.gd").begin(_enc, reward)
+		card = Cutscene.boss_card(self, def.display_name, Callable(), Cutscene.card_asked(), reward.get("brief", []))
+	if card == null:
+		if reward.has("brief"):
+			reward.short_intro = true
 		hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
@@ -443,6 +521,11 @@ func _process(delta: float) -> void:
 		return
 	if Time.get_ticks_msec() < _hold_until:
 		return
+	# The opening waits while a fighter is still hidden for its outfit (mj_figure.gd _veil; at most its VEIL_MS), so
+	# the foe's taunt is seen and it never attacks an empty stage. The fight's clock does not run meanwhile, so tick
+	# combat counts the same ticks however long the files took. Not in a two-player duel: both sides share its timing.
+	if e_state == EState.INTRO and pvp.is_empty() and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"hidden_under", self) == true:
+		return
 	if Tick.on:
 		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);
 		# the camera, the figures and the HUD above and elsewhere stay per frame. Inputs taken since the last tick are
@@ -460,6 +543,8 @@ func _process(delta: float) -> void:
 
 
 func _sim(delta: float) -> void:
+	if _auto_ending != "" and stats.time > 1.0 and _auto_end():
+		return
 	_tick_player(delta)
 	posture.tick(delta)
 	ai._tick_enemy(delta)
@@ -543,11 +628,14 @@ func show_panel(mid: Vector3) -> void:
 func _lock_start(perfect: bool) -> void:
 	var r: Dictionary = Tune.READ
 	lock = float(r.lock_perfect if perfect else r.lock_start)
+	_lock_low = lock
+	_lock_spark = 0.0
+	teach("lock", "BLADES LOCKED. MASH TO PUSH THROUGH.")
 	ai._open(float(r.lock_time), "lock")
 	riposte = ""
 	enemy.play(&"guard")
 	player.play(&"block")
-	hud.banner("BLADE LOCK", Color(1.0, 0.85, 0.6), 0.8)
+	hud.banner("CLASH!", Color(1.0, 0.85, 0.6), 0.8)
 	sfx.layer("L3")
 	# A quarter of the way in, narrower: close enough to feel it, clear of a big foe's body.
 	var look := to_local(enemy.get_clash_point())
@@ -564,9 +652,41 @@ func _lock_push() -> void:
 		_lock_end(true)
 
 
-## Each game frame while locked (duel_enemy.gd): the foe pushes back.
+## A press in a clash (tap, click, SPACE, pad A): one push.
+func input_lock_push() -> void:
+	if _late(input_lock_push):
+		return
+	if not pvp.is_empty():
+		if result == "" and not paused:
+			pvp_net.clash_press()
+		return
+	if result != "" or not started or paused or lock < 0.0 or e_state != EState.OPEN or open_reason != "lock":
+		return
+	_lock_push()
+
+
+## Can this foe bind blades on a parried heavy blow? Elites and guardians, and land foes from lock_wild_level.
+func can_lock() -> bool:
+	var r: Dictionary = Tune.READ
+	if def.kind in r.lock_kinds:
+		return true
+	return def.kind == "wild" and int(Land.FOES.get(String(_enc.get("wild", "")), {}).get("level", 0)) >= int(r.lock_wild_level)
+
+
+## Each game frame while locked (duel_enemy.gd): the foe pushes back, a guardian harder as it weakens.
 func lock_tick(delta: float) -> void:
-	lock -= float(Tune.READ.lock_drain) * e_speed * delta
+	var rage := 1.0
+	if def.kind == "guardian":
+		rage += float(Tune.READ.lock_rage) * (1.0 - clampf(e_hp / def.max_hp, 0.0, 1.0))
+	lock -= float(Tune.READ.lock_drain) * e_speed * rage * delta
+	_lock_low = minf(_lock_low, lock)
+	# The grind: sparks and a shake that grow as the bar nears either end.
+	_lock_spark -= delta
+	if _lock_spark <= 0.0 and lock > 0.0:
+		_lock_spark = 0.12
+		var edge := absf(lock - 0.5) * 2.0
+		fx._burst(player.get_clash_point().lerp(enemy.get_clash_point(), 0.6), 2 + int(4.0 * edge))
+		_shake = maxf(_shake, 0.12 + 0.25 * edge)
 	if lock <= 0.0:
 		_lock_end(false)
 
@@ -577,6 +697,11 @@ func _lock_end(won: bool) -> void:
 	if _bot != "":
 		print("LOCK %s" % ("won" if won else "lost"))
 	fx._cam_release()
+	var r: Dictionary = Tune.READ
+	if won and (_lock_low <= float(r.lock_close) or e_timer <= float(r.lock_close_time)):
+		# Won at the last moment: the clash breaks in slow motion.
+		fx._slow(0.3, 0.6)
+		_shake = maxf(_shake, 1.0)
 	if won:
 		hud.banner("OVERPOWERED", Color(1.0, 0.75, 0.3), 0.8)
 		sfx.layer("L4")
@@ -591,6 +716,18 @@ func _lock_end(won: bool) -> void:
 
 ## The parry window for this foe (Tune.READ): generous early, tighter with progress, stricter for bosses, a
 ## little wider on a touch screen. Player-vs-player keeps the plain window on both sides.
+## The foe's level on the land's 2-22 scale: a land or quest foe's own, a roaming boss's own, a tower foe's by
+## its tier and loop.
+func foe_level() -> float:
+	var w := String(_enc.get("wild", ""))
+	if w != "":
+		return float(Land.FOES.get(w, Content.dict("foes", "quest").get(w, {})).get("level", 2))
+	var k := String(_enc.get("kind", ""))
+	if Content.dict("foes", "roaming").has(k):
+		return float(Content.dict("foes", "roaming")[k].get("level", 14))
+	return 2.0 + 4.0 * int(Run.data.floor) + 4.0 * int(Run.data.loop)
+
+
 func _tune_reading() -> void:
 	if not pvp.is_empty():
 		return
@@ -599,6 +736,10 @@ func _tune_reading() -> void:
 	if def.kind == "wild" and Land.FOES.has(String(_enc.get("wild", ""))):
 		var lv: Array = r.wild_levels
 		prog = inverse_lerp(float(lv[0]), float(lv[1]), float(Land.FOES[_enc.wild].level))
+	elif Content.dict("foes", "roaming").has(String(_enc.get("kind", ""))):
+		# A roaming boss of the land (Jamsheed) is read by his own level, as the land's foes are, not by the tower floor.
+		var rl: Array = r.wild_levels
+		prog = inverse_lerp(float(rl[0]), float(rl[1]), float(Content.dict("foes", "roaming")[String(_enc.kind)].get("level", rl[0])))
 	else:
 		prog = inverse_lerp(1.0, float(Run.FLOORS), float(Run.data.floor)) + float(r.loop_step) * int(Run.data.loop)
 	var k := lerpf(float(r.easy), float(r.hard), clampf(prog, 0.0, 1.0)) * float((r.kind as Dictionary).get(def.kind, 1.0))
@@ -648,7 +789,7 @@ func tell_color() -> Color:
 	return Color(1.0, 0.6, 0.15)
 
 
-func _hurt(dmg: float, dir: int) -> void:
+func _hurt(dmg: float, dir: int, cause := "") -> void:
 	if warded:
 		warded = false
 		hud.banner("WARDED", Color(0.6, 0.75, 1.0), 0.6)
@@ -657,11 +798,22 @@ func _hurt(dmg: float, dir: int) -> void:
 		if fx.cel:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
+	if gap > 0.0:
+		dmg *= 1.0 + float(Tune.GAP.dmg) * gap
+		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
+	if glance > 0.0 and randf() < glance:
+		dmg *= float(Tune.ARMOUR.glance_cut)
+		stats["glances"] = int(stats.get("glances", 0)) + 1
+		hud.float_text("GLANCE", player.get_clash_point() + Vector3(0, 0.5, 0), Color(0.8, 0.82, 0.9))
+		sfx.play("clang", -8.0)
+		teach("glance", "YOUR ARMOUR TURNED THAT BLOW: HALF DAMAGE.")
 	p_hp -= dmg
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
-	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000)])
+	if pvp.is_empty() and Look.cel():
+		reward.last_hit = cause
+	if _bot != "": print("HURT dir=%d slam=%s p_state=%d dodge_elapsed=%.2f e_speed=%.2f frame_ms=%d dmg=%.0f gap=%.1f" % [dir, cur_attack.slam if cur_attack != null else "?", p_state, dodge_elapsed, e_speed, int(get_process_delta_time() * 1000), dmg, gap])
 	stats.dmg_taken += dmg
 	_add_surge(6.0)
 	if dmg >= player_max_hp * float(Tune.B1.hurt_big_frac):
@@ -672,12 +824,16 @@ func _hurt(dmg: float, dir: int) -> void:
 		sfx.play("hurt")
 	hud.hurt_flash()
 	hud.enemy_streak(dir)
+	if fx.cel:
+		hud.float_text(str(-roundi(dmg)), player.get_clash_point() + Vector3(0, 0.86, 0), Color(1.0, 0.32, 0.32))
 	fx.cel_cut(player.get_clash_point(), [Vector2(1, 0.25), Vector2(-1, 0.25), Vector2(0.15, 1), Vector2(0.3, 0.3)][clampi(dir, 0, 3)], dmg >= player_max_hp * float(Tune.B1.hurt_big_frac), true)
 	player.flash(Color(1, 0.2, 0.15))
 	player.play(&"hit", [-1, 1].pick_random(), 0.15)
 	fx._hitstop(0.07)
 	fx._buzz(60)
 	posture.p_gain(float(Tune.B1.p_gain_hit) * dmg)
+	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0:
+		teach("flask", "HURT. DRINK: PRESS Q." if hud._desk() else "HURT. DRINK: TAP THE FLASK.")
 	if p_hp <= 0.0 and tutorial:
 		p_hp = 1.0
 	if p_hp <= 0.0:
@@ -706,16 +862,57 @@ func _buffer(kind: String, v := Vector2.ZERO, dir := 0) -> void:
 
 func _add_surge(amount: float) -> void:
 	super_meter = minf(super_meter + amount * surge_rate, 100.0)
+	if super_meter >= 100.0 and teach_id == "":
+		teach("surge", "SURGE IS FULL. PRESS F." if hud._desk() else "SURGE IS FULL. TAP IT.")
+
+
+## A hint shown once per save, the first time its moment comes: `text` in the tutorial's box for a few real seconds.
+## It is drawn and nothing else: no pause, no input gate, no random draw, no fight-clock timer. One a fight, never in
+## the scripted tutorial or a PvP duel, and never under a bot or any test argument (the page passes none; a desktop
+## game passes only --look= and --quality=), so a test's save and log stay as they were. The marks are in
+## `settings.taught`: not in `flags` (quest state, which bots compare) and not in Run.defaults() (pinned), and
+## `settings` is saved and loaded whole, so an older save or build simply has none.
+func teach(id: String, text: String) -> void:
+	if teach_id != "" or tutorial or tutorial_hint != "" or _bot != "" or not pvp.is_empty() or result != "":
+		return
+	# Not beside the general controls line (hud.gd _draw_telegraph), which has the seven seconds after the tutorial.
+	if not Run.data.get("gesture_hint", false) and stats.time - gesture_from < 7.0:
+		return
+	for a in OS.get_cmdline_user_args():
+		if not (a.begins_with("--look=") or a.begins_with("--quality=")):
+			return
+	var seen: Variant = Run.data.settings.get("taught")
+	if not (seen is Dictionary):
+		seen = {}
+		Run.data.settings["taught"] = seen
+	if seen.has(id):
+		return
+	seen[id] = true
+	teach_id = id
+	teach_text = "PARRIES FILL POSTURE. FILL IT TO BREAK GUARD." if id == "posture" and fx.cel else text
+	teach_until = Time.get_ticks_msec() + 3500
+
+
+## The hinted thing was done: its box goes at once.
+func _taught(id: String) -> void:
+	if teach_id == id:
+		teach_until = 0
 
 
 func _element_mult() -> float:
-	if element == "":
-		return 1.0
-	if element == def.weak:
-		return 1.3
-	if element == def.resist:
-		return 0.75
-	return 1.0
+	return Rules.element_mult(element, def.weak, def.resist)
+
+
+func _grade(kind: String, v: Vector2, need: String, hit := false) -> void:
+	grade = {"kind": kind, "v": v.normalized(), "need": need, "hit": hit, "perfect": false, "left": e_timer,
+		"win": window() if cur_attack != null else 0.0, "perf": perfect_window() if cur_attack != null else 0.0, "ms": Time.get_ticks_msec()}
+
+
+## The swipe that parries the blow winding up ("" for a thrust, which is dodged).
+func parry_need() -> String:
+	if shot() != "":
+		return "U"
+	return "" if cur_attack == null or cur_attack.dir == AttackDef.Dir.THRUST else "LRU"[cur_attack.dir]
 
 
 static func swipe_letter(v: Vector2) -> String:
@@ -729,6 +926,9 @@ func input_swipe(v: Vector2) -> void:
 		return
 	if result != "" or not started or paused or blocking or p_state == PState.DEAD:
 		return
+	if not pvp.is_empty() and lock >= 0.0:
+		pvp_net.clash_press()
+		return
 	if not pvp.is_empty() and e_state != EState.WINDUP:
 		pvp_net._pvp_attack(swipe_letter(v))
 		return
@@ -739,7 +939,9 @@ func input_swipe(v: Vector2) -> void:
 	var anim_dir := {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int
 	match e_state:
 		EState.FINISHER:
-			_finish()
+			# The swipe that was the execution must not also be the choice (see _hold_finish).
+			if not _has_choice() or _choice_ready():
+				_finish()
 		EState.OPEN:
 			if open_reason == "lock":
 				_lock_push()
@@ -749,14 +951,24 @@ func input_swipe(v: Vector2) -> void:
 				riposte = ""
 				_slash_hit(v, letter, anim_dir, "RIPOSTE")
 			else:
+				if riposte != "":
+					_grade("riposte", v, riposte)
 				riposte = ""
 				_slash_hit(v, letter, anim_dir)
 		EState.WINDUP:
 			if (cur_attack.dir != AttackDef.Dir.THRUST or shot() != "") and e_timer <= window() and _feint_hold <= 0.0 and _parry_matches(letter):
+				_grade("swipe", v, letter, true)
 				_parry(-1 if letter == "L" else 1)
 			else:
+				var need := parry_need()
+				_grade("dodge" if need == "" else ("feint" if _feint_hold > 0.0 else "swipe"), v, need)
 				_whiff(anim_dir)
 		EState.IDLE, EState.RECOVER:
+			if grade.get("kind", "") == "none" and Time.get_ticks_msec() - int(grade.ms) < 450:
+				# Just hit, and the swipe comes now: it was late by this much.
+				grade.late = (Time.get_ticks_msec() - int(grade.ms)) * 0.001
+				grade.kind = "late"
+				grade.v = v.normalized()
 			p_state = PState.SWING
 			p_timer = 0.28
 			player.play(&"slash", anim_dir, float(_wf().swing) + 0.02)
@@ -774,6 +986,7 @@ func input_swipe(v: Vector2) -> void:
 				posture.e_gain(float(Tune.B1.gain_cut) * 0.5)
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
+				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
 			get_tree().create_timer(0.25).timeout.connect(func():
 				if e_state == EState.IDLE:
 					enemy.play(&"idle"))
@@ -816,6 +1029,7 @@ func _whiff(anim_dir: int) -> void:
 func _parry(side: int) -> void:
 	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
 	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
+	grade.perfect = perfect
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
@@ -828,28 +1042,34 @@ func _parry(side: int) -> void:
 		enemy.set_tell(Color.BLACK, 0.1)
 		enemy.play(&"stagger")
 		player.play(&"slash", -side, 0.12)
-		pvp_net._pvp_report("parried", slash_damage * 2.0, perfect)
+		if perfect and cur_attack.dir == AttackDef.Dir.OVER and pvp_net.can_clash():
+			# A perfect parry of an overhead binds the blades: both mash (duel_pvp.gd clash).
+			pvp_net.clash_begin(true)
+			return
+		pvp_net._pvp_report("parried", slash_damage * Rules.riposte_mult("pvp"), perfect)
 		pvp_net._pvp_my_turn()
 		return
 	_add_surge(15.0)
 	mana = minf(mana + 10.0, 100.0)
-	if leech > 0.0:
-		p_hp = minf(p_hp + leech, player_max_hp)
+	var parry_heal := Rules.heal("parry", "", leech)
+	if parry_heal > 0.0:
+		p_hp = minf(p_hp + parry_heal, player_max_hp)
 	var shooter := shot()
 	if shooter != "":
 		# Deflected: the shot goes back at the foe, harder when perfect (a caster's bolt always did 1.5x).
-		var back := cur_attack.damage * (float(Tune.READ.deflect_mult) if perfect else (1.5 if shooter == "cast" else 0.5))
+		var back := cur_attack.damage * Rules.deflect_mult(perfect, shooter)
 		hud.float_text(("RETURNED %d" if perfect else "DEFLECTED %d") % int(back), enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.8, 0.6, 1.0) if shooter == "cast" else Color(1.0, 0.95, 0.8), true)
-		e_hp = maxf(e_hp - back, 1.0)
+		_side_hit(back)
 		fx.shot_flies(player.get_clash_point(), enemy.get_clash_point(), shooter)
 	if perfect:
 		stats.perfect += 1
 		if element == "storm":
 			var sd := slash_damage * 2.5 * _element_mult()
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
-			e_hp = maxf(e_hp - sd, 1.0)
+			_side_hit(sd)
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
-	if cur_attack.heavy and shooter == "" and def.kind in Tune.READ.lock_kinds and not tutorial and not posture.e_gain(gain * 0.5):
+	gain *= 1.0 - float(Tune.GAP.posture) * gap
+	if cur_attack.heavy and shooter == "" and can_lock() and not tutorial and not posture.e_gain(gain * 0.5):
 		_lock_start(perfect)
 	elif not posture.e_gain(gain):
 		hud.banner("PERFECT PARRY" if perfect else "PARRY", Color(1.0, 0.95, 0.75), 0.5)
@@ -857,21 +1077,24 @@ func _parry(side: int) -> void:
 		# The counter: the swipe back the other way (an overhead is answered from below).
 		if perfect and shooter == "":
 			riposte = "D" if cur_attack.dir == AttackDef.Dir.OVER else ("R" if side < 0 else "L")
+			if Run.data.assist:
+				teach("perfect", "PERFECT. FOLLOW THE ARROW.")
 	if perfect and Run.perk("g3"):
-		hud.float_text("RIPOSTE %d" % int(slash_damage * 1.5), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
-		e_hp = maxf(e_hp - slash_damage * 1.5, 1.0)
+		var g3 := slash_damage * Rules.riposte_mult("perk")
+		hud.float_text("RIPOSTE %d" % int(g3), enemy.get_clash_point() + Vector3(0.4, 0.2, 0), Color(0.6, 0.9, 1.0), true)
+		_side_hit(g3)
 
 
 ## `named`: "RIPOSTE" for the counter after a perfect parry, a chain ender at Tune.READ.riposte_mult.
 func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var wf := _wf()
-	var dmg := slash_damage * (1.0 + float(wf.chain) * (float(Tune.TRAITS.chain) if w_trait == "chain" else 1.0) * hit_combo)
+	var dmg := slash_damage * Rules.chain_mult(family, w_trait, hit_combo, not pvp.is_empty())
 	if open_reason == "broken":
 		dmg *= 1.25
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
-		dmg *= float(Tune.READ.riposte_mult) * float(wf.riposte) * (float(Tune.TRAITS.riposte) if w_trait == "riposte" else 1.0)
+		dmg *= Rules.riposte_mult("swipe", family, w_trait, not pvp.is_empty())
 		slash_seq.clear()
 	for c in (COMBOS if named == "" else []):
 		var seq: Array = c.seq
@@ -886,13 +1109,17 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			slash_seq.clear()
 			break
 	dmg *= _element_mult()
+	if not _el_told and element != "" and element in [def.weak, def.resist]:
+		_el_told = true
+		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
+			enemy.get_clash_point() + Vector3(0, 1.1, 0), Items.ELEMENT_COLORS.get(element, Color.WHITE))
 	if element == "ember":
 		burn = 3.0
 	if bonus != "" and element == "frost":
 		chill = 5.0
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
-	if bonus != "" and Run.perk("b3"):
-		p_hp = minf(p_hp + 5.0, player_max_hp)
+	if bonus != "":
+		p_hp = minf(p_hp + Rules.heal("ender", "", 0.0, Run.perk("b3")), player_max_hp)
 	if bonus != "" and named == "" and family == "twin":
 		dmg *= 1.5
 	hit_combo += 1
@@ -901,12 +1128,22 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	p_state = PState.SWING
 	p_timer = slash_lock
 	player.play(&"slash", anim_dir, float(wf.swing))
-	if w_trait == "leech" and p_hp < player_max_hp:
-		p_hp = minf(p_hp + float(Tune.TRAITS.leech), player_max_hp)
+	if p_hp < player_max_hp:
+		p_hp = minf(p_hp + Rules.heal("cut", w_trait), player_max_hp)
 	var side := -1 if letter == "L" else 1
-	enemy.play(&"hit", side, 0.12)
-	enemy.flash(Color(1.0, 0.9, 0.7))
-	fx.cut_landed(v, letter, bonus != "")
+	# Score immediately. Let the blade travel before the freeze, recoil,
+	# sparks and sound. Finishers already have their own time control.
+	if pvp.is_empty() and fx.cel and player.has_method(&"step_to_cut") and dmg < e_hp:
+		var contact := float(wf.swing) * 0.82
+		player.call(&"step_to_cut", enemy.global_position, contact, family)
+		var target := enemy
+		var follow := create_tween()
+		follow.tween_interval(contact)
+		follow.tween_callback(func():
+			if result == "" and is_instance_valid(target) and enemy == target and e_state not in [EState.FINISHER, EState.DEAD]:
+				_cut_impact(side, v, letter, bonus != ""))
+	else:
+		_cut_impact(side, v, letter, bonus != "")
 	var pos := enemy.get_clash_point() + Vector3(randf_range(-0.4, 0.4), 0.3, 0)
 	if bonus != "":
 		hud.banner(bonus, Color(1.0, 0.75, 0.3), 0.6)
@@ -919,9 +1156,16 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0))
 
 
+func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
+	if open_reason != "posture" and e_state != EState.WINDUP:
+		enemy.play(&"hit", side, 0.12)
+	enemy.flash(Color(1.0, 0.9, 0.7))
+	fx.cut_landed(v, letter, ender)
+
+
 ## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.
 func _wf() -> Dictionary:
-	return Tune.WEAPON.get(family if pvp.is_empty() else "longsword", Tune.WEAPON.longsword)
+	return Rules.family_feel(family, not pvp.is_empty())
 
 
 ## `by_execution`: the caller finishes the foe at once, so no killing-blow shot.
@@ -929,14 +1173,30 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 	e_hp -= dmg
 	if e_hp <= 0.0:
 		e_hp = 0.0
+		lock = -1.0
 		e_state = EState.FINISHER
 		e_timer = 3.0
 		fin_left = 3.0
 		tutorial_hint = ""
 		enemy.play(&"broken")
+		_fin_at = Time.get_ticks_msec()
+		if by_execution and _has_choice():
+			_hold_finish = true
+			by_execution = false
 		if not by_execution:
 			fx.killing_blow()
-	elif not enraged and e_hp <= def.max_hp * 0.5:
+	else:
+		_check_enrage()
+
+
+## A side blow (returned shot, storm parry, counter): never the killing blow (Rules.side_hit), but it can enrage.
+func _side_hit(dmg: float) -> void:
+	e_hp -= Rules.side_hit(e_hp, dmg)
+	_check_enrage()
+
+
+func _check_enrage() -> void:
+	if not enraged and e_hp > 0.0 and e_hp <= def.max_hp * 0.5:
 		enraged = true
 		e_speed *= 1.15
 		hud.banner("ENRAGED", Color(1.0, 0.3, 0.2), 1.0)
@@ -953,6 +1213,7 @@ func input_dodge(dir: int) -> void:
 		return
 	if dodge_charges < 1.0:
 		hud.float_text("WINDED", player.get_clash_point() + Vector3(0, 0.6, 0), Color(0.7, 0.8, 1.0))
+		teach("winded", "WINDED. THE DIAMONDS REFILL.")
 		return
 	dodge_charges -= 1.0
 	tlog("dodge %d" % dir)
@@ -977,7 +1238,8 @@ func input_block(down: bool) -> void:
 	if _late(input_block.bind(down)):
 		return
 	if down and e_state == EState.FINISHER and can_spare:
-		spare()
+		if _choice_ready():
+			spare()
 		return
 	_block_wanted = down
 	if result != "" or not started or paused or p_state == PState.DEAD:
@@ -998,13 +1260,15 @@ func input_super() -> void:
 	if not pvp.is_empty():
 		return
 	if e_state == EState.FINISHER and result == "":
-		take_throne()
+		if _choice_ready():
+			take_throne()
 		return
 	if result != "" or not started or paused or super_meter < 100.0 or p_state != PState.READY:
 		return
 	if e_state in [EState.INTRO, EState.FINISHER, EState.DEAD]:
 		return
 	super_meter = 0.0
+	_taught("surge")
 	sfx.play("break", 2.0, 0.0)
 	hud.banner("EMBER SURGE", Color(1.0, 0.6, 0.2), 1.0)
 	_shake = 1.2
@@ -1076,7 +1340,7 @@ func input_spell() -> void:
 			if fx.cel:
 				DuelFx.Fx.ember_bolt(self, player.get_clash_point() + Vector3(0, 0.2, 0), enemy.get_clash_point())
 			burn = 6.0
-			var dmg := 42.0 * spell_mult * (1.3 if def.weak == "ember" else (0.75 if def.resist == "ember" else 1.0))
+			var dmg := 42.0 * spell_mult * Rules.element_mult("ember", def.weak, def.resist)
 			hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.ember, true)
 			_damage_enemy(dmg)
 		"frost_bind":
@@ -1097,8 +1361,48 @@ func input_spell() -> void:
 				DuelFx.Fx.ward(self, fx.cel_feet(player), true)
 
 
+## The last guardian of the tower: the duel that writes Run.data.flags.ending.
+func _last_guardian() -> bool:
+	return pvp.is_empty() and def.display_name in ["The Hollow Regent", "The Usurper King"]
+
+
+## The flag this foe's encounter asks the duel to write ("" for none): Run.encounter.spare_flag = "gaz" offers
+## Spare at the finisher and leaves Run.data.flags.gaz as "spare" or "kill".
+func _spare_flag() -> String:
+	return str(_enc.get("spare_flag", "")) if pvp.is_empty() else ""
+
+
+## The sluice can be opened: a hand was promised to it (quest a3_sluice: Maren's or the heir's own) and it has
+## not been opened before. Whoever holds it stays inside, so it opens once.
+func can_flood() -> bool:
+	return _last_guardian() and str(Run.data.flags.get("a3_sluice", "")) in ["maren", "self"] and not Run.data.flags.has("flooded")
+
+
+## A press made as the foe breaks was aimed at the fight, not at the choice: the finisher takes its choices (spare,
+## throne, sluice, and the killing blow where there is a choice) only 0.35 s after it opens.
+func _choice_ready() -> bool:
+	return Time.get_ticks_msec() - _fin_at >= 350
+
+
+## Whether the finisher offers anything besides the killing blow.
+func _has_choice() -> bool:
+	return can_spare or _last_guardian()
+
+
+## The ending's lines (Story.ENDINGS, or the writer's table in quests_act3.json): said in the duel, and left as
+## captions for the walk out.
+func _ending_lines(key: String) -> void:
+	var e := Story.ending(key)
+	if e.say != "":
+		hud.caption(e.say)
+	Run.captions.append_array(e.after)
+
+
 func spare() -> void:
 	if e_state != EState.FINISHER or not can_spare:
+		return
+	if _spare_flag() != "":
+		_spare_foe()
 		return
 	e_state = EState.DEAD
 	fx._restore_time()
@@ -1107,22 +1411,83 @@ func spare() -> void:
 	player.play(&"idle")
 	enemy.play(&"broken")
 	sfx.play("finish", 0.0, 0.0)
-	hud.caption("...Then it ends with me. Go down, child. Leave the door open.")
 	Run.data.cinders += 3
-	Run.captions.append("You lowered the sword. The pyre guttered and went dark. For the first time, no one of your blood was owed to it.")
+	_ending_lines("spare")
 	_bank_kill()
 	_end("win")
 
 
+## Spare a foe of the land that can be spared (spare_flag). It counts as the kill for quests, loot and the win;
+## the record in `slain` carries `spared` so the host can leave the figure standing or walk it off.
+func _spare_foe() -> void:
+	e_state = EState.DEAD
+	fx._restore_time()
+	spared = true
+	Run.data.flags[_spare_flag()] = "spare"
+	player.play(&"idle")
+	enemy.play(&"broken")
+	sfx.play("finish", 0.0, 0.0)
+	var said := Story.bark(def.display_name, "spare")
+	if said != "":
+		hud.caption(said)
+	_sparing = true
+	_bank_kill()
+	_sparing = false
+	if not _face_next(0.8):
+		_end("win")
+
+
 func take_throne() -> void:
-	if e_state != EState.FINISHER or def.display_name not in ["The Hollow Regent", "The Usurper King"]:
+	if e_state != EState.FINISHER or not _last_guardian():
 		return
 	Run.data.flags["throne"] = true
 	_ending = "throne"
+	_heir_gone = true
 	Run.data.cinders += 2
-	Run.captions.append("You took the crown from his head and the fire leaned toward you. Someone of your blood will climb to end you, in time.")
-	hud.caption("Long may you burn.")
+	_ending_lines("throne")
+	_hold_finish = false
 	_finish()
+
+
+## Open the sluice: the pyre drowns, and the warmth with it. The hand on it stays inside: Maren's, or the heir's
+## own, and then the next heir wakes by the hearth (Run.new_heir, as after a death in the tower).
+func flood() -> void:
+	if e_state != EState.FINISHER or not can_flood():
+		return
+	var hand := str(Run.data.flags.a3_sluice)
+	e_state = EState.DEAD
+	fx._restore_time()
+	_ending = "flood"
+	_heir_gone = hand == "self"
+	Run.data.flags["flooded"] = hand
+	player.play(&"idle")
+	enemy.play(&"death")
+	enemy.flash(Color(0.5, 0.7, 1.0))
+	enemy.set_tell(Color.BLACK, 0.1)
+	sfx.play("finish", 0.0, 0.0)
+	_shake = 1.2
+	hud.banner("THE SLUICE OPENS", Color(0.55, 0.75, 1.0), 1.6)
+	Run.data.cinders += 3
+	_ending_lines("flood_" + hand)
+	_bank_kill()
+	_end("win")
+
+
+## Test aid (--ending=): bring the foe to the finisher, then take the ending asked for. True once it is taken.
+func _auto_end() -> bool:
+	if e_state in [EState.INTRO, EState.DEAD] or result != "":
+		return false
+	if e_state != EState.FINISHER:
+		_damage_enemy(9999.0, true)
+		_hold_finish = false
+	match _auto_ending:
+		"spare": spare()
+		"throne": take_throne()
+		"flood": flood()
+	if e_state == EState.FINISHER:
+		_finish()
+	_auto_ending = ""
+	return true
 
 
 func input_potion() -> void:
@@ -1130,9 +1495,14 @@ func input_potion() -> void:
 		return
 	if result != "" or not started or paused or p_state == PState.DEAD or not pvp.is_empty():
 		return
+	if e_state == EState.FINISHER and can_flood():
+		if _choice_ready():
+			flood()
+		return
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
 		return
 	Run.data.potions -= 1
+	_taught("flask")
 	p_hp = minf(p_hp + player_max_hp * 0.45, player_max_hp)
 	player.flash(Color(0.3, 1.0, 0.5))
 	hud.banner("FLASK", Color(0.5, 1.0, 0.6), 0.5)
@@ -1143,13 +1513,19 @@ func set_paused(p: bool) -> void:
 	if result != "" or not started:
 		return
 	paused = p
-	get_tree().paused = p
+	# A duel against a player goes on under the menu: stopping the tree would stop my answers and pings to them.
+	get_tree().paused = p and pvp.is_empty()
 
 
 func _finish() -> void:
 	if e_state == EState.DEAD:
 		return
+	if _hold_finish:
+		_hold_finish = false
+		return
 	e_state = EState.DEAD
+	if _spare_flag() != "":
+		Run.data.flags[_spare_flag()] = "kill"
 	fx._restore_time()
 	player.play(&"finisher", 1, float(_wf().finish))
 	enemy.play(&"death")
@@ -1167,20 +1543,19 @@ func _finish() -> void:
 		get_tree().create_timer(0.5).timeout.connect(func():
 			if is_instance_valid(fallen) and is_instance_valid(self):
 				DuelFx.Fx.death_ash(self, fx.cel_feet(fallen)))
-	hud.caption(Story.bark(def.display_name, "death"))
-	if _ending == "" and can_spare and def.display_name == "The Hollow Regent":
+	# The throne's own line was just said (take_throne); a plain finish of the last guardian may have one too.
+	var last_words := Story.bark(def.display_name, "death")
+	if _ending == "" and _last_guardian() and Story.ending("finish").say != "":
+		last_words = Story.ending("finish").say
+	if _ending != "throne":
+		hud.caption(last_words)
+	if _ending == "" and _regent_spare and def.display_name == "The Hollow Regent":
 		_ending = "finish"
 	_bank_kill()
 	fx.deciding_blow()
 	# The push-in, freeze and slow motion take about 1.1 s of real time; then the camera eases back.
 	var shot := float(Tune.B1.push_time) + float(Tune.B1.push_freeze) + float(Tune.B1.push_slow_time) + 0.05
-	if not others.is_empty():
-		var next: Dictionary = others.pop_front()
-		get_tree().create_timer(shot, true, false, true).timeout.connect(func():
-			if result == "":
-				cinematic = 0.0
-				stage._face(next, 0.5)
-				hud.banner(def.display_name, Color(1.0, 0.8, 0.5), 0.9))
+	if _face_next(shot):
 		return
 	get_tree().create_timer(shot, true, false, true).timeout.connect(func():
 		if result == "pending":
@@ -1189,19 +1564,41 @@ func _finish() -> void:
 	_end("win")
 
 
+## With more foes standing, turn to the next after `wait` seconds of real time. False when this was the last.
+func _face_next(wait: float) -> bool:
+	if others.is_empty():
+		return false
+	var next: Dictionary = others.pop_front()
+	get_tree().create_timer(wait, true, false, true).timeout.connect(func():
+		if result == "":
+			cinematic = 0.0
+			stage._face(next, 0.5)
+			hud.banner(def.display_name, Color(1.0, 0.8, 0.5), 0.9))
+	return true
+
+
 func _bank_kill() -> void:
 	var bonus: int = int(stats.best_combo) * 2 if others.is_empty() else 0
 	if stats.hits_taken == 0 and others.is_empty():
 		bonus += 10
 	Run.encounter = _enc
+	# Blade xp for the kill itself, so a stronger foe is worth more than its health alone: 17 a level on the land,
+	# 60 a tier in the tower (half as much again each loop). Counted before on_win, which may move the tier and loop on.
+	var kxp := 0
+	if _enc.has("wild"):
+		# A quest foe (foes.json `quest`) is not in Land.FOES: its own row gives the level.
+		kxp = 17 * int(Land.FOES.get(_enc.wild, Content.dict("foes", "quest").get(_enc.wild, {})).get("level", 0))
+	elif _enc.get("kind", "") != "jamsheed":
+		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
+	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
-	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", [])})
+	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", []), "spared": _sparing})
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)
 	reward.kind = r.get("kind", "wild")
-	reward.vit = float(reward.get("vit", 0.0)) + def.max_hp * 0.08
+	reward.vit = float(reward.get("vit", 0.0)) + def.max_hp * 0.25
 
 
 func _end(outcome: String) -> void:
@@ -1213,15 +1610,23 @@ func _end(outcome: String) -> void:
 			Cutscene.event("beat:" + str(rec.def.display_name))
 		if _ending != "":
 			Cutscene.event("ending:" + _ending)
+		if _last_guardian():
+			_write_ending()
+		if _bot != "" and _spare_flag() != "":
+			print("SPAREFLAG %s=%s kills=%d" % [_spare_flag(), str(Run.data.flags.get(_spare_flag(), "")), int(Run.data.kills)])
 	if outcome == "win":
 		reward.flawless = stats.hits_taken == 0 and pvp.is_empty()
-		reward.spared = spared
+		reward.spared = _ending == "spare"
+		reward.ending = _ending
+		reward.heir = _heir_gone
 	elif pvp.is_empty():
 		Run.on_lose()
+	if pvp.is_empty():
+		Run.oil_spend()
 
 	var gains := {
-		"blade": int(stats.sword_dmg * 0.6),
-		"guard": int(stats.parries) * 14 + int(stats.perfect) * 10 + int(stats.blocks) * 7 + int(stats.dodges) * 5,
+		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),
+		"guard": int(stats.parries) * 30 + int(stats.perfect) * 25 + int(stats.blocks) * 12 + int(stats.dodges) * 10,
 		"archery": int(stats.shots) * 18,
 		"sorcery": int(stats.casts) * 40,
 		"vitality": int(stats.dmg_taken * 0.8 + float(reward.get("vit", 0.0))),
@@ -1229,8 +1634,12 @@ func _end(outcome: String) -> void:
 	reward.gains = []
 	for sk in gains:
 		if gains[sk] > 0:
+			var before := Run.skill_xp(sk)
 			var up := Run.train(sk, gains[sk])
-			reward.gains.append([Craft.SKILLS[sk].name, gains[sk], Run.skill(sk), up])
+			# Use the credited XP, including the active rate. Never train twice.
+			reward.gains.append([Craft.SKILLS[sk].name, Run.skill_xp(sk) - before, Run.skill(sk), up, sk])
+	if reward.has("start_marks"):
+		load("res://scripts/duel_marks.gd").finish(reward)
 	Run.gain_mastery(int(stats.sword_dmg))
 	Run.xp_log.clear()
 	Run.save()
@@ -1244,10 +1653,25 @@ func _end(outcome: String) -> void:
 			print("RESULT %s %s time=%.1f parries=%d perfect=%d dodges=%d best_combo=%d hits_taken=%d hp=%.0f gold=%d execs=%d foes=%d" % [
 				outcome, def.display_name, stats.time, stats.parries,
 				stats.perfect, stats.dodges, stats.best_combo, stats.hits_taken, p_hp, int(reward.get("gold", 0)), stats.execs, slain.size()])
+			print("DUELEND %s hp=%.0f max=%.0f foe_hp=%.0f foe_max=%.0f time=%.1f" % [outcome, p_hp, player_max_hp, e_hp, def.max_hp, stats.time])
+			print("GLANCES %d chance=%.2f" % [int(stats.get("glances", 0)), glance])
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:
 				get_tree().quit())
+
+
+## The last guardian is down: Run.data.flags.ending says how (finish, spare, throne or flood), for the epilogue
+## and every line after it. Where the ending left no heir to walk out, the next one takes up the sword.
+func _write_ending() -> void:
+	Run.data.flags["ending"] = _ending if _ending != "" else "finish"
+	if _ending == "" or _ending == "finish":
+		Run.captions.append_array(Story.ending("finish").after)
+	if _heir_gone:
+		Run.new_heir()
+	if _bot != "":
+		print("ENDING %s bloodline=%d loop=%d in_tower=%s flags=%s next=%s" % [Run.data.flags.ending, int(Run.data.bloodline), int(Run.data.loop),
+			str(Run.data.in_tower), JSON.stringify(Run.data.flags), EnemyDef.make_for(Run.FLOORS, 0).display_name])
 
 
 func proceed(_unused: String) -> void:
@@ -1261,6 +1685,7 @@ func proceed(_unused: String) -> void:
 	if not pvp.is_empty() and Online.message.is_connected(pvp_net._pvp_message):
 		Online.message.disconnect(pvp_net._pvp_message)
 	stage._release()
-	host.duel_done(result == "win", self)
+	# With the heir gone (see _heir_gone) the tower hands over as it does after a fall: straight to the hearth.
+	host.duel_done(result == "win" and not _heir_gone, self)
 	queue_free()
 

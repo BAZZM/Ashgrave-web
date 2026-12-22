@@ -26,9 +26,25 @@ const INK := Color("#0E0C0B")
 const BLOOD := Color("#B3121B")
 
 
+## The accent and the rule in the look's colours (Look.ui): ember and rust in Cinderlight, blood red in the cel look.
+static func ember() -> Color:
+	return Look.ui("ember", EMBER)
+
+
+static func rule() -> Color:
+	return Look.ui("frame", RULE)
+
+
+static func _c(c: Color, a: float) -> Color:
+	return Color(c.r, c.g, c.b, a)
+
+
 ## The face for a size: Cinzel (the HUD's font) for titles, the engine's plain face (Open Sans) for body text.
 static func font(title_font: Font, font_size: int) -> Font:
-	return body(title_font) if font_size <= BODY_MAX else title_font
+	if font_size <= BODY_MAX:
+		return body(title_font)
+	# Headings in the title's brush face in the cel look, on the desktop tier (a face more is glyph textures more).
+	return Brush.font() if font_size >= 30 and Look.cel() and not Look.lean() else title_font
 
 
 ## The body face. At Safe quality it is the title face: a second face is a second set of glyph textures, and the phone
@@ -37,28 +53,34 @@ static func body(title_font: Font) -> Font:
 	return title_font if (Look.lean() or "--look-onefont" in OS.get_cmdline_user_args()) else ThemeDB.fallback_font
 
 
-static func box(hud: Control, r: Rect2, lit: bool) -> void:
+## The two Safe HUDs share glyph atlases. Scale the result to the requested
+## height so a new label doesn't allocate another size and outline texture.
+static func atlas_size(px: int) -> int:
+	return 20 if px <= 24 else (32 if px <= 38 else 52)
+
+
+static func box(hud: Control, r: Rect2, lit: bool, header := 78.0) -> void:
 	var big := r.size.x > 500.0 and r.size.y > 300.0
-	hud.draw_rect(r, Color(SOOT_LIT.r, SOOT_LIT.g, SOOT_LIT.b, 0.95) if lit else Color(SOOT.r, SOOT.g, SOOT.b, 0.93 if big else 0.86))
+	hud.draw_rect(r, _c(Look.ui("lit", SOOT_LIT), 0.95) if lit else Color(SOOT.r, SOOT.g, SOOT.b, 0.93 if big else 0.86))
 	hud.draw_line(r.position, Vector2(r.end.x, r.position.y), Color(IRON.r, IRON.g, IRON.b, 0.9), 1.0)
 	var foot := r.end.y - 1.0
 	if big:
 		# A screen's panel: one ember hairline under the title band, burning at its left end.
-		var y := r.position.y + 78.0
-		hud.draw_line(Vector2(r.position.x + 20.0, y), Vector2(r.end.x - 20.0, y), Color(RULE.r, RULE.g, RULE.b, 0.9), 1.5)
+		var y := r.position.y + header
+		hud.draw_line(Vector2(r.position.x + 20.0, y), Vector2(r.end.x - 20.0, y), _c(rule(), 0.9), 1.5)
 		coal(hud, Vector2(r.position.x + 20.0, y), 4.0)
 		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), Color(IRON.r, IRON.g, IRON.b, 0.9), 1.0)
 	elif lit:
-		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), EMBER, 2.0)
+		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), ember(), 2.0)
 		coal(hud, Vector2(r.end.x - 3.0, foot), 3.5)
 	else:
-		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), Color(RULE.r, RULE.g, RULE.b, 0.7), 1.0)
+		hud.draw_line(Vector2(r.position.x, foot), Vector2(r.end.x, foot), _c(rule(), 0.7), 1.0)
 
 
 ## A live coal: the look's one mark (the lit end of a rule, a currency dot, a place on the map).
 static func coal(hud: Control, c: Vector2, rad: float, a := 1.0) -> void:
-	hud.draw_circle(c, rad * 2.4, Color(EMBER.r, EMBER.g, EMBER.b, 0.16 * a))
-	hud.draw_circle(c, rad, Color(EMBER.r, EMBER.g, EMBER.b, a))
+	hud.draw_circle(c, rad * 2.4, _c(ember(), 0.16 * a))
+	hud.draw_circle(c, rad, _c(ember(), a))
 	hud.draw_circle(c, rad * 0.45, Color(1.0, 0.86, 0.6, a))
 
 
@@ -101,9 +123,9 @@ static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String
 	# A plate of soot under the line, so it reads over a bright view too (the cel look's snow-pale ground).
 	hud.draw_rect(Rect2(x - 18.0, ry - 22.0, sw + 36.0, 42.0), Color(SOOT.r, SOOT.g, SOOT.b, 0.6))
 	# The rule under the bloodline line burns from its right end like a wick.
-	hud.draw_line(Vector2(x, ry + 12.0), Vector2(x + sw, ry + 12.0), Color(RULE.r, RULE.g, RULE.b, 0.95), 2.0)
+	hud.draw_line(Vector2(x, ry + 12.0), Vector2(x + sw, ry + 12.0), _c(rule(), 0.95), 2.0)
 	var burn := 0.75 + 0.25 * sin(clock * 5.0) * sin(clock * 1.7)
-	hud.draw_line(Vector2(x + sw * 0.7, ry + 12.0), Vector2(x + sw, ry + 12.0), Color(EMBER.r, EMBER.g, EMBER.b, 0.7 * burn), 2.0)
+	hud.draw_line(Vector2(x + sw * 0.7, ry + 12.0), Vector2(x + sw, ry + 12.0), _c(ember(), 0.7 * burn), 2.0)
 	coal(hud, Vector2(x + sw, ry + 12.0), 5.0, burn)
 	hud.draw_string_outline(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0, 0, 0, 0.7))
 	hud.draw_string(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(BONE.r, BONE.g, BONE.b, 0.95))
@@ -128,7 +150,7 @@ static func prompt_rect(s: Vector2, f: Font, text: String) -> Rect2:
 static func prompt(hud: Control, s: Vector2, f: Font, text: String, sealed: bool, clock: float) -> void:
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 	var c := Vector2(s.x * 0.5 - w * 0.5 - 30.0, s.y - 96.0)
-	var tint := Color(0.85, 0.25, 0.2) if sealed else EMBER
+	var tint := Color(0.85, 0.25, 0.2) if sealed else ember()
 	hud.draw_circle(c, 22.0, Color(SOOT.r, SOOT.g, SOOT.b, 0.8))
 	hud.draw_arc(c, 22.0, 0, TAU, 32, Color(tint.r, tint.g, tint.b, 0.7 + 0.3 * sin(clock * 5.0)), 2.0, true)
 	var bf := body(f)
@@ -143,7 +165,7 @@ static func gather(hud: Control, s: Vector2, f: Font, text: String, frac: float)
 	var w := 260.0
 	var a := Vector2(s.x * 0.5 - w * 0.5, s.y - 84.0)
 	hud.draw_line(a, a + Vector2(w, 0), Color(IRON.r, IRON.g, IRON.b, 0.9), 2.0)
-	hud.draw_line(a, a + Vector2(w * clampf(frac, 0.0, 1.0), 0), EMBER, 2.0)
+	hud.draw_line(a, a + Vector2(w * clampf(frac, 0.0, 1.0), 0), ember(), 2.0)
 	coal(hud, a + Vector2(w * clampf(frac, 0.0, 1.0), 0), 4.0)
 	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 	hud.draw_string_outline(f, Vector2(s.x * 0.5 - tw * 0.5, a.y - 16.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8))

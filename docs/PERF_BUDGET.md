@@ -44,7 +44,7 @@ resources (49), objects, textures and wasm heap are flat on dev and on the branc
 
 Thresholds after the warm-up cycle, per cycle: wasm heap 2 MB (bytes in use since Build 16; see the heap step section), JS heap 10 MB, renderer
 20 MB, nodes 25, orphans 0, textures 0.25 MB, objects 150, resources 2. Ceilings: wasm heap
-128 MB, video 30 MB (320x180), phone title video 48 MB. The soak runs with sound on (as
+128 MB, video 30 MB (320x180; 27.5 since 16 Dec 2026, "Figures share one mesh on every tier"), phone title video 48 MB. The soak runs with sound on (as
 after a first tap): with a suspended audio context no sound ends and the engine keeps a
 copy of each, a headless artifact.
 
@@ -395,6 +395,88 @@ the first slam. `build.py --check` now compares the whole page and reads a missi
 it. `check.js` pins `navigator.deviceMemory` to 8 in every client, so a scenario that names no quality plays the
 desktop tier on any runner. The `addon` scenario (about 40 s) proves the add-on is fetched and its textures held on
 Full in look a, and neither on Safe; it fails when the add-on file is missing.
+
+## Figures share one mesh on every tier (16 Dec 2026)
+
+`perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the
+desktop tier (Full, 320x180), so this was a desktop cost, not a phone one. A census of the soak (`--soak-mesh`: the
+`SOAKMESH` line at every phase, with skinned instances shown and hidden, their vertices, and how many carry shapes)
+found textures flat at 8 MB and the rest in vertex buffers (31 to 43 MB), in two places:
+
+- **Every desktop figure held its own joined mesh with the six build shapes.** A mesh with shapes costs each instance
+  seven times the vertex data plus its own working copies, and seven foes in one outfit were seven such meshes. The
+  phone tier already baked the build into the mesh and shared a dressed outfit ready-made (`mj_figure.gd` `_made`).
+  Now every tier does (`_lean`); the desktop keeps its spring bones and ink hull and holds the last 24 outfits
+  (`MADE_MAX_DESK`; the phone 3). `--mjshapes` gives the old way, to compare.
+- **Every outfit piece read stayed packed for the session**, its meshes and shapes in video memory whether or not
+  anyone wore it. Now only the body stays read on any tier; a piece is read for the figure that wears it and let go
+  when no figure is waiting (`_sweep`), as the phone tier did.
+
+Nothing changes in how a figure looks: the build values are the same ones, applied to the vertices once instead of by
+the renderer every frame. A figure whose stats change is dressed again when it is next built (the key of a ready-made
+outfit includes the build), as before.
+
+| `perf-soak`, desktop tier 320x180 | dev e72ec60 | shared mesh | and pieces let go |
+|---|---|---|---|
+| Peak video memory | 49.3 MB (FAIL, ceiling 30) | 36.3 MB | 25.1, 25.4 MB (two runs) |
+| Buffers at the hearth, cycle 5 | 30.9 MB | 24.9 MB | 9.9 MB |
+| Video at the screens / tower / duel phase | 49.0 / 29.1 / 30.9 MB | 35.1 / 27.7 / 28.9 MB | 24.7 / 13.5 / 15.5 MB |
+| Malloc in use at the hearth | 82.2 MB | 81.9 MB | 77.7 MB |
+| Dressing lines in the log (a figure joined from pieces) | 436 | | most are now "ready-made" |
+
+The soak's video ceiling was lowered by the rule below (reading + 2 MB, rounded up to 0.5): **27.5 MB**. `budget` on the
+same build: desktop stops 19.1 to 27.9 MB of video and 62.6 to 71.4 MB of malloc (ceilings 64 and 128); the phone tier
+did not move (it was already lean) and its readings sit 0.5 to 2 MB under its limits.
+
+**Still open: the page's own memory grows through the soak.** The renderer-process gate (20 MB a cycle) read 3.7,
+6.2, 32.8 and 35.0 over four 5-cycle runs of this change and 18.6 on dev; a 10-cycle run settles it at 20.8 MB a cycle,
+steady (433 to 656 MB), with the JS heap after a collection growing 5.7 MB a cycle (34 to 87 MB; dev: 8.5 over 5 cycles)
+while malloc, video, nodes and resources stay flat. So it is on the page's JavaScript side, it is on dev too, and
+`perf-soak` passes or fails on it by where cycle 2 happens to read. Not found yet (candidates: sound playback copies,
+fetched file bodies). It does not exist in the desktop build, which has no browser.
+
+**No pack figure first.** A figure that is going to be dressed hides its KayKit body until the outfit is on (`_veil`),
+so it arrives dressed instead of changing shape in front of the player: every figure on desktop, the fighters of a duel
+on the phone tier (a phone crowd can wait seconds for its turn). If the outfit is not on within 6 seconds the KayKit
+body shows again. `--mjnoveil`: as before.
+
+**The 415 ms frame "on a first hurt"** (docs/MODULAR_FIGURES.md, 12 Dec) was the dressing, not the hurt: in a duel
+started cold the long frame falls where `_worn` (the join, about 60 ms here), `_ready_bytes` (63 ms) and
+`_anims_ready` (75 ms, once a session) land together, and the hurt's own effects were already warmed (`Fx.warm`). The
+joins are now one per outfit instead of one per figure.
+
+**The join is spread over frames (17 Dec 2026).** `_merge` waits for the next frame after each mesh gathered and each
+surface built once it has used `JOIN_MS` (6 ms) of a frame, and the pump starts nothing else while a join is in flight
+(`_joining`; `busy()` counts it). The figure is hidden until it is done. Measured here (software rendering, so the
+figures are several times a desktop's): the longest part of a join 62 and 54 ms in one frame before, 14 and 11 ms over
+7 and 8 frames after. `--mjjoinwhole`: one frame, as before. What is left in one piece: reading the body's glTF
+(`_ready_bytes`, about 60 ms) and the clip library (`_anims_ready`, about 73 ms), each once a session, at the title in
+ordinary play.
+
+**The rule for a limit, restated for every tier (16 Dec 2026).** A limit is a reading plus a margin, never a round
+number someone liked: malloc in use, the highest of two runs + 4 MB, rounded up to a whole MB; video, + 2 MB, rounded up
+to 0.5; draw calls, x 1.25, rounded up to 10; the Old Ruins and the Ashlands get 5 MB and 3 MB. A lane that makes a
+saving lowers the limit in the same PR. A lane that needs more says what it adds and what it measured, and the limit
+moves by that amount plus the margin on the owner's yes (a card), recorded in docs/DECISIONS.md. The phone tier's limits
+were last set at reading + about 2 MB (11 Dec), tighter than this rule, which is why every lane since has hit them.
+**Re-set by the rule on 17 Dec 2026 (owner's yes)**, from two runs of this branch; a limit the rule would have lowered
+was left as it was. Phone tier (Safe, 844x390 at ratio 2), [malloc in use MB, video MB, draw calls]:
+
+| Stop | highest of two runs | limit before | limit now |
+|---|---|---|---|
+| title | 65.3, 22.4, 184 | 66, 24, 190 | 70, 24.5, 230; **77, 26, 230 from 19 Dec**, **77, 27, 230 from 20 Dec** (owner's card: 75.4, 24.9 read after PRs 99-104) |
+| land-village | 64.5, 21.1, 234 | 65, 23, 240 | 69, 23.5, 300 |
+| land-meadow | 65.9, 22.2, 158 | 66, 24, 190 | 70, 24.5, 200 |
+| land-forest | 62.7, 17.1, 144 | 64, 20, 145 | 67, 20, 180 |
+| land-marsh | 63.2, 18, 173 | 64, 20, 190 | 68, 20, 220 |
+| land-quarry | 63.3, 17.7, 175 | 65, 20, 230 | 68, 20, 230 |
+| land-ruins | 70.3, 22.3, 119 | 72, 25.5, 120 | 76, 25.5, 150; **76, 25.5, 165 from 20 Dec** (owner, 162 draws read) |
+| land-ashlands | 68.8, 19.9, 107 | 70, 25, 110 | 74, 25, 140; **74, 25, 155 from 20 Dec** (owner, 151 read) |
+| duel-solo | 71.2, 23, 211 | 73, 25, 320 | 76, 25, 320; **78, 25, 320 from 20 Dec** (owner, 77.2 read) |
+| tower | 59.7, 15, 161 | 61, 15.5, 170 | 64, 17, 210; **66, 17, 210 from 20 Dec** (owner, 64.3 read) |
+| duel-pack | 66.5, 18.7, 196 | 67, 19.5, 220 | 71, 21, 250; **73, 21, 250 from 20 Dec** (owner, 71.1 read) |
+
+The wasm memory size limit stays at 116 MB (115 read).
 
 ## Budgets that fail the build (`check.js budget`, lane D1, 3 Dec 2026)
 

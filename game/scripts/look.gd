@@ -482,6 +482,7 @@ static func env(sky: Node) -> void:
 
 ## The cel look's sky, air and light on the land: one key light from the upper left of the frame (it turns with the
 ## camera, so it is the same light in every shot), a flat shadow light, the region's ash in the air.
+static var _land_art: GDScript
 static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: Vector3, near: float) -> Dictionary:
 	var b: String = ow._biome if CEL.has(ow._biome) else "village"
 	var pal: Dictionary = CEL[b]
@@ -489,7 +490,12 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	_a_first = false
 	# BOOOKINESS: a booky region's air is dark and ember-red with a burning sky; a calm one's light and clear.
 	var h := Land.heal(b) if Land.HEAL.has(b) else 0.5
-	_a_fog = _a_fog.lerp(_booky(pal.fog, b, Color("#5A2219"), 0.6, Color("#DAD3C6"), 0.5), kk)
+	var smoke := Color("#5A2219")
+	if not lean():
+		if _land_art == null:
+			_land_art = load("res://scripts/overworld_dress.gd")
+		smoke = _land_art.SMOKE.get(b, smoke)
+	_a_fog = _a_fog.lerp(_booky(pal.fog, b, smoke, 0.6 if lean() else 0.7, Color("#DAD3C6"), 0.5), kk)
 	_a_sky = _a_sky.lerp(_booky(pal.top, b, Color("#1A0C0A"), 0.7, Color("#9A948C"), 0.45), kk)
 	_a_lift = lerpf(_a_lift, float(pal.glow) * (1.5 - h), kk)
 	sun.light_color = Color.WHITE
@@ -643,7 +649,8 @@ static func _sky_grade(biome: String, p: Dictionary) -> void:
 	if Land.HEAL.has(biome) and biome != "ashlands":
 		var h := Land.heal(biome)
 		lo = Color("#140504").lerp(Color("#1A1816"), h)
-		hi = Color("#B4231C").lerp(Color("#E6E0D4"), h)
+		var dusk: Color = _land_art.DUSK.get(biome, Color("#B4231C")) if _land_art != null else Color("#B4231C")
+		hi = dusk.lerp(Color("#E6E0D4"), h)
 		k = lerpf(0.85, 0.25, h)
 	var kk := 1.0 if _g_snap else 0.04
 	_g_snap = false
@@ -795,6 +802,16 @@ static func ground_high() -> ShaderMaterial:
 	return Mats.shaded("celground", {}, "look|ground|high")
 
 
+## The cel look's ground on the desktop tier (Full and High): tones, road edges and ink marks drawn by Mats.CELINK.
+## The phone tier keeps the flat ground. `--flatground` turns it off (before pictures).
+static func ground_inked() -> bool:
+	return _cel and Run.quality_allows("textures") and not "--flatground" in OS.get_cmdline_user_args()
+
+
+static func ground_ink() -> ShaderMaterial:
+	return Mats.shaded("celink", {"plaza": Vector3(0.0, -6.0, 11.0)}, "look|ground|ink")
+
+
 static func _inkable(g: GeometryInstance3D) -> bool:
 	if g.material_overlay != null or not (g is MeshInstance3D or g is MultiMeshInstance3D):
 		return false
@@ -823,7 +840,7 @@ static func _inkable(g: GeometryInstance3D) -> bool:
 
 ## The props' contour: pushed away from each mesh's origin, so boxes and hard-edged lathes stay closed.
 static func hull_prop() -> ShaderMaterial:
-	return Mats.shaded("celhull", {"width": 0.05, "far_k": 6.0, "radial": 1.0}, "look|hull|prop")
+	return Mats.shaded("celhull", {"width": 0.037, "far_k": 3.9, "radial": 1.0}, "look|hull|prop")
 
 
 ## The figures' contour (inverted hull) in the cel look: about 2% of a figure's height on screen. `sway` for a cloak.
@@ -1190,6 +1207,9 @@ static func ui(role: String, c: Color) -> Color:
 			t = {"gold": Color("#E8A45A"), "text": BONE, "hp": Color("#D8D0C0"), "foe_hp": Color("#E0521A"), "posture": Color("#FFB040"),
 				"guard": Color("#8E96A8"), "track": Color("#0E0D0F"), "frame": Color("#7A3A1C"), "panel": Color("#141214"),
 				"lit": Color("#2A1A14"), "ember": EMBER, "dim": Color("#8C857A")}
+			if _cel:
+				# The ink-and-cel look: names and rules in bright bone, the accent blood red (the art's), ember left to fire.
+				t.merge({"gold": Color("#F4EDE0"), "foe_hp": Color("#B3121B"), "frame": Color("#6A1418"), "ember": Color("#C4161F"), "lit": Color("#26151A")}, true)
 		"b":
 			t = {"gold": INK, "text": INK, "hp": Color("#3B3736"), "foe_hp": OATH_RED, "posture": Color("#B9893A"),
 				"guard": Color("#5A6470"), "track": Color("#E6DFCF"), "frame": INK, "panel": PAPER}

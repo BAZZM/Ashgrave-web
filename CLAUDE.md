@@ -24,6 +24,9 @@ where work is integrated, and that file says who owns which files.
     0.1 s tick set in its `TICK`, commands in, events out, no nodes), `war_world.gd` its map, `war.gd` draws it on
     the land, `war_bot.gd` the bot players. Loaded only by the title's War button or `--autoplay=war`; its save is
     the localStorage key `ashgrave_war`, apart from the story's.
+  - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
+    the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
+    `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.
@@ -58,6 +61,7 @@ where work is integrated, and that file says who owns which files.
 - `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand. `game/scripts/desk*.gd` run only there (the `Desk` autoload is added in the desktop pack alone): the settings screen, the gamepad, the self-updater (`desk_update.gd`; a release tagged `desktop-v*` is what updates installed games). `tools/desktop/` holds the icon and the installer script.
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
+- `tools/midgame.js`, `game/scripts/test_start.gd` — test starts (`--start=act2|act3`, a mid-game save kept apart from the player's own) and the runner that measures the mid and late game with them; `docs/TEST_START.md`.
 - `tools/pins/*.json` — what the `pin` scenarios compare the game against.
   Written by `PIN_UPDATE=1 node tools/check.js pin`; never edit by hand.
 
@@ -91,7 +95,7 @@ node tools/check.js --quick
 
 Add the scenarios your change touches by name (`--quick act1 loot`), and
 `budget` by name when you add art, shaders or scripts that load at the start
-(the quick tier checks only download size). The whole run (43 scenarios,
+(the quick tier checks only download size). The whole run (46 scenarios,
 about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash
@@ -104,7 +108,7 @@ runs one client and prints its console, for trying bot modes.
 
 Two kinds of scenario guard a refactor (both explained at the end of
 `docs/PERF_BUDGET.md`). `budget` fails when the download or the memory at
-fixed stops passes a limit. `pin` (three scenarios, about a minute) compares
+fixed stops passes a limit. `pin` (four scenarios, about two minutes) compares
 the game's content tables, enemies, character builder and three scenes with
 the files in `tools/pins/`; a change that is meant to alter nothing must leave
 those files alone.

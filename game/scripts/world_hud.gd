@@ -29,10 +29,16 @@ const Explore := preload("res://scripts/world_hud_explore.gd")
 
 const GOLD := Color(1.0, 0.84, 0.55)
 ## Screens that draw nothing that moves by itself: they are drawn again only when what they show changes (_still_key).
-const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "quests"]
+const STILL := ["bag", "shop", "craft", "store", "skills", "perks", "boons", "quests", "moves"]
 
 var world: Node3D
-var screen := ""
+var fitting: RefCounted
+var screen := "":
+	set(value):
+		if fitting != null and value != screen:
+			fitting.close()
+			fitting = null
+		screen = value
 var craft_skill := "smithing"
 var page := 0
 var tab := "weapon"
@@ -66,7 +72,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -184,7 +190,7 @@ func _toggle_quality() -> void:
 
 
 func _panel() -> Rect2:
-	if screen in ["map", "skills", "craft", "store", "quests", "perks", "players"]:
+	if screen in ["map", "skills", "craft", "store", "quests", "perks", "boons", "players", "moves"]:
 		return Rect2(50, 30, size.x - 100, size.y - 60)
 
 	return Rect2(size.x * 0.36, 24, size.x * 0.64 - 40, size.y - 48)
@@ -201,6 +207,21 @@ func _close_rect() -> Rect2:
 	return Rect2(p.end.x - 76, p.position.y + 12, 60, 60)
 
 
+func show_gear(figure: Node3D, camera: Camera3D, yaw: float, time: float) -> void:
+	if not Look.cel():
+		figure.rotation.y = yaw + PI + sin(time * 0.9) * 0.6
+		return
+	if fitting == null:
+		fitting = load("res://scripts/gear_stage.gd").new(figure, camera, Look.lean())
+	fitting.pose(yaw, time, size)
+
+
+func _exit_tree() -> void:
+	if fitting != null:
+		fitting.close()
+		fitting = null
+
+
 func _input(event: InputEvent) -> void:
 	Look.saw(event)
 	# The duel has its own buttons, some where ours are: while it runs, or while this HUD is hidden, ignore taps.
@@ -214,14 +235,20 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if fitting != null and fitting.press(event.index, event.position, size.x):
+				return
 			_press(event.index, event.position)
 		else:
+			if fitting != null:
+				fitting.release(event.index)
 			if event.index == _stick_touch:
 				_stick_touch = -1
 				world.stick = Vector2.ZERO
 			if event.index == _look_touch:
 				_look_touch = -1
 	elif event is InputEventScreenDrag:
+		if fitting != null and fitting.drag(event.index, event.relative.x, size.x):
+			return
 		if event.index == _stick_touch:
 			world.stick = ((event.position - _stick_origin) / 80.0).limit_length(1.0)
 		elif event.index == _look_touch:
@@ -243,6 +270,19 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
+			KEY_H:
+				if screen == "moves":
+					_close()
+				elif screen == "" and world.started and world.get("war") == null:
+					open("moves")
+			KEY_T:
+				if screen == "shop" and gear.can_track():
+					gear.track()
+				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
+					world.guide.toggle_job()
+			KEY_G:
+				if screen == "" and world.started and world.get("guide") != null:
+					world.guide.toggle()
 			KEY_ESCAPE:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().toggle()
@@ -312,6 +352,12 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "talk":
 		talker.press(pos)
 		return
+	if screen == "" and world.get("guide") != null and explore.job_rect.has_point(pos):
+		world.guide.toggle_job()
+		return
+	if screen == "" and world.get("guide") != null and explore.guide_rect.has_point(pos):
+		world.guide.toggle()
+		return
 	if screen != "":
 		Sfx.ui("ui_click")
 	if screen == "skills" and _tap(skills.perk_button()).has_point(pos):
@@ -319,6 +365,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "perks":
 		skills.press_perks(pos)
+		return
+	if screen == "boons":
+		skills.press_boons(pos)
 		return
 	if screen == "players":
 		players.press(pos)
@@ -328,7 +377,7 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "quests":
 		journal.press(pos)
 		return
-	if screen in ["map", "skills"]:
+	if screen in ["map", "skills", "moves"]:
 		_close()
 		return
 	if screen in ["craft", "store"]:
@@ -386,7 +435,7 @@ func _process(delta: float) -> void:
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from
 ## Run.data and the fixed tables), the quest revision, the input device's wording and the quality level (the faces).
 func _still_key() -> Array:
-	return [screen, size, tab, page, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
+	return [screen, fitting != null, size, tab, page, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
@@ -394,10 +443,13 @@ func _text(text: String, pos: Vector2, font_size: int, color: Color, centered :=
 	if Look.cinder():
 		_text_look(text, pos, font_size, color, centered, max_w)
 		return
-	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-
 	var zoom := 1.0
-	if max_w > 0.0 and w > max_w:
+	if Look.cel() and Look.lean():
+		var px := LookUi.atlas_size(font_size)
+		zoom = float(font_size) / px
+		font_size = px
+	var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
 	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
@@ -422,18 +474,21 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 	draw_set_transform(Vector2.ZERO)
 
 
-func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float) -> void:
+func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width: float, bottom := INF) -> Rect2:
 	var lines := _wrap(text, font_size, width)
 	var lh := font_size * 1.35
 	var top := center.y - (lines.size() - 1) * lh * 0.5
-	draw_rect(Rect2(center.x - width * 0.5 - 24, top - lh, width + 48, lines.size() * lh + lh * 0.7), Color(0, 0, 0, 0.62 * color.a))
+	var box := Rect2(center.x - width * 0.5 - 24, top - lh, width + 48, lines.size() * lh + lh * 0.7)
+	box.position.y -= maxf(0, box.end.y - bottom)
+	draw_rect(box, Color(0, 0, 0, 0.62 * color.a))
 	for i in lines.size():
-		_text(lines[i], Vector2(center.x, top + i * lh), font_size, color)
+		_text(lines[i], Vector2(center.x, box.position.y + (i + 1) * lh), font_size, color)
+	return box
 
 
 func _box(r: Rect2, lit := false) -> void:
 	if Look.cinder():
-		LookUi.box(self, r, lit)
+		LookUi.box(self, r, lit, 53.0 if screen == "talk" else 78.0)
 		return
 	draw_rect(r, Color(0.16, 0.13, 0.09, 0.96) if lit else Color(0.09, 0.08, 0.08, 0.94))
 	draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.95 if lit else 0.45), false, 2.0)
@@ -502,9 +557,11 @@ func _draw() -> void:
 	match screen:
 		"": explore.draw(s)
 		"map": map.draw(s)
+		"moves": _part("moves").draw(s)
 		"skills": skills.draw_skills(s)
 		"quests": journal.draw(s)
 		"perks": skills.draw_perks(s)
+		"boons": skills.draw_boons(s)
 		"players": players.draw(s)
 		"talk": talker.draw(s)
 		"craft", "store": lists.draw(s)

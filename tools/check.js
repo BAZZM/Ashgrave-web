@@ -491,7 +491,7 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -912,6 +912,9 @@ scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.
     if (pics) c.look = 'cel';
     c.stopRe = /^JAM done/;
     const args = ['--autoplay=gather', '--at=-112,40', '--jamsheed=now', `--jam-bot=${mode}`, '--music'];
+    // He is level 14 and comes only to a hero of combat 8 or more: the winner fights him at his level, since a foe far
+    // above the hero hits much harder (Tune.GAP). The loser stays a new hero.
+    if (mode === 'dodge-win') args.push('--skills=14');
     if (pics) args.push('--jam-hold=6');
     await c.start(ctx.base, args, [relay.url]);
     let music = '';
@@ -955,6 +958,123 @@ scenario('jamsheed', 'Jamsheed: spawns in a pine, red warning circle at least 1.
     const dn = one('done');
     row(`${mode}: the land plays on`, 'hero walks, hud up, Jamsheed gone', `moved=${dn.moved} hud=${dn.hud} jam=${dn.jam}`, n(dn.moved) > 1 && dn.hud === 'true' && dn.jam === 'none');
     if (pics) row('pictures', '4 beats', taken, taken >= 4);
+    await c.close();
+  }
+  let ok = notes.length === 0;
+  for (const [label, spec, got, good] of rows) {
+    if (!good) ok = false;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  }
+  return { ok, notes };
+}, true);
+
+// ---- 4b4. The quest foes (Act 3's bosses; foes.json `quest`, quest_foes.gd, boss_bot.gd):
+// `--autoplay=gather --questfoe=KEYS --boss-bot=PLAN`. Two runs. The first meets and beats all six (the raiders three
+// times, one after another) and spares Gaz; the second kills Gaz. For each foe: it stands at its place, the prompt on it
+// is FIGHT, the duel is its own (name, guardian rules, the moves that tell the bosses apart), a win takes it away, counts
+// a kill (Run.on_win's land path, which calls Quests.on_kill) and rolls its loot table, and the land comes back. The King
+// stands only after the Precentor falls. `spare_flag` reaches the duel; where the duel has the engine lane's hook
+// (Duel._spare_foe) Gaz's flag must read `spare` in the first run and `kill` in the second, and Jamsheed's `kill`.
+// BOSS_SHOTS=DIR also takes two pictures of each at 817x645 in the cel look: at its place on the land (`--boss-view`)
+// and in its duel (`--boss-hold`).
+function parseBoss(lines) {
+  const out = {};
+  for (const l of lines) {
+    const m = /^BOSS (\w+) (\w+) ?(.*)$/.exec(l);
+    if (!m) continue;
+    const kv = {};
+    for (const part of m[3].split(' ')) { const e = part.indexOf('='); if (e > 0) kv[part.slice(0, e)] = part.slice(e + 1); }
+    ((out[m[1]] = out[m[1]] || {})[m[2]] = out[m[1]][m[2]] || []).push(kv);
+  }
+  return out;
+}
+
+scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place, FIGHT starts its own duel, a win takes it away with its kill and loot; the King after the Precentor; Gaz spared once and killed once', async (ctx) => {
+  const notes = [];
+  const rows = [];
+  const row = (label, spec, got, good) => rows.push([label, spec, String(got), !!good]);
+  const shots = process.env.BOSS_SHOTS || '';
+  const n = Number;
+  // What tells each apart in the duel: [name, kind, thrower, slams at least, longest combo at least, scale at least].
+  const want = {
+    abbess: ['The_Drowned_Abbess', 'guardian', 'cast', 0, 3, 1.4],
+    raider: ['Ashborn_Raider', 'wild', 'melee', 0, 3, 1.0],
+    gaz: ['Big_Gaz_Cindermouth', 'guardian', 'melee', 2, 2, 1.6],
+    precentor: ['The_Precentor', 'guardian', 'cast', 0, 5, 1.2],
+    king: ['The_Unburied_King', 'guardian', 'melee', 0, 2, 2.0],
+    jamsheed_last: ['Jamsheed', 'guardian', 'melee', 1, 2, 1.5],
+  };
+  const runs = [
+    ['all six, Gaz spared', 'all', 'abbess,raider,raider,raider,gaz:spare,precentor,king,jamsheed_last'],
+    ['Gaz killed', 'gaz', 'gaz'],
+  ];
+  for (const [label, force, plan] of runs) {
+    const relay = await ctx.newRelay();
+    const pics = shots && force === 'all';
+    const c = await ctx.client(force, pics ? { width: 817, height: 645, dpr: 1 } : undefined);
+    if (pics) c.look = 'cel';
+    c.stopRe = /^BOSS end/;
+    const args = ['--autoplay=gather', `--questfoe=${force}`, `--boss-bot=${plan}`];
+    if (pics) args.push('--boss-hold=5', '--boss-view=5');
+    await c.start(ctx.base, args, [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 420 * 1000;
+    while (Date.now() < end && !c.find(/^BOSS end/) && !c.errors.length) {
+      await sleep(250);
+      if (pics) {
+        const due = c.lines.filter((l) => /^BOSS (shot|view) /.test(l));
+        while (taken < due.length) {
+          const [, beat, key] = due[taken].trim().split(' ');
+          taken++;
+          await sleep(1500);
+          fs.mkdirSync(shots, { recursive: true });
+          await c.page.screenshot({ path: path.join(shots, `boss-${String(taken).padStart(2, '0')}-${key}-${beat === 'view' ? 'land' : 'duel'}.png`) }).catch(() => {});
+        }
+      }
+    }
+    notes.push(...errorNotes([c]));
+    const a = parseBoss(c.lines);
+    const steps = plan.split(',').map((x) => x.split(':'));
+    row(`${label}: the bot fought them all`, `BOSS end fought=${steps.length}`, lineOf(c.lines, /^BOSS (end|fail)/) || 'no end', !!c.find(new RegExp(`^BOSS end fought=${steps.length}$`)) && !c.find(/^BOSS fail/));
+    const seen = {};
+    for (const [key, how] of steps) {
+      const i = seen[key] = (seen[key] || 0) + 1;
+      const of = (what) => ((a[what] || {})[key] || [])[i - 1] || {};
+      const me = of('meet');
+      const du = of('duel');
+      const dn = of('done');
+      const w = want[key];
+      const tag = `${label}: ${key}${i > 1 ? ' ' + i : ''}`;
+      const total = key === 'raider' ? 3 : 1;
+      row(`${tag} stands, FIGHT on it`, `near=q_${key}_* prompt=FIGHT standing=${total - i + 1}`, `near=${me.near} prompt=${me.prompt} standing=${me.standing} ${me.label}`,
+        String(me.near).startsWith(`q_${key}_`) && me.prompt === 'FIGHT' && n(me.standing) === total - i + 1);
+      row(`${tag} its own duel`, `${w[0]} ${w[1]} ${w[2]} slams>=${w[3]} longest>=${w[4]} scale>=${w[5]}`,
+        `${du.name} ${du.kind} ${du.kind_shot} slams=${du.slams} heavies=${du.heavies} longest=${du.longest} enraged=${du.enraged} hp=${du.hp} scale=${du.scale}`,
+        du.name === w[0] && du.kind === w[1] && du.kind_shot === w[2] && n(du.slams) >= w[3] && n(du.longest) >= w[4] && n(du.scale) >= w[5] && n(du.enraged) >= 1);
+      row(`${tag} won: gone, a kill, its loot, the land back`, `left=${total - i} kills=1 looted=true hud=true`, `left=${dn.left} kills=${dn.kills} looted=${dn.looted} hud=${dn.hud}`,
+        n(dn.left) === total - i && dn.kills === '1' && dn.looted === 'true' && dn.hud === 'true');
+      const flag = { gaz: 'gaz', jamsheed_last: 'jam' }[key];
+      if (flag) {
+        let flags = {};
+        try { flags = JSON.parse(dn.flags || '{}'); } catch (e) { /* the row below fails */ }
+        const wantFlag = how === 'spare' ? 'spare' : 'kill';
+        if (du.hook === 'true') {
+          row(`${tag} ${wantFlag === 'spare' ? 'spared' : 'killed'}: the duel writes the flag`, `spare_flag=${flag} can_spare=true flags.${flag}=${wantFlag}`,
+            `spare_flag=${du.spare_flag} can_spare=${du.can_spare} flags.${flag}=${flags[flag]}`, du.spare_flag === flag && du.can_spare === 'true' && flags[flag] === wantFlag);
+        } else {
+          // The duel of this build has no spare hook (the engine lane's, ACT3_PLAN.md E8): only what this lane passes on.
+          row(`${tag} passes spare_flag to the duel (this build's duel has no spare hook: flag not checked)`, `spare_flag=${flag}`, `spare_flag=${du.spare_flag}`, du.spare_flag === flag);
+        }
+      }
+    }
+    if (force === 'all') {
+      const order = c.lines.filter((l) => /^(QFOE stand (precentor|king)|QFOE after precentor)/.test(l)).map((l) => l.split(' ').slice(1, 3).join(' '));
+      row('the King stands only once the Precentor has fallen', 'stand precentor, after precentor, stand king', order.join(', '),
+        order.indexOf('stand king') > order.indexOf('after precentor') && order.indexOf('after precentor') > order.indexOf('stand precentor') && order.indexOf('stand precentor') >= 0);
+      const rig = c.lines.filter((l) => /^QFOE stand /.test(l));
+      row('every one is a rigged figure', 'rig=true on each', `${rig.filter((l) => /rig=true/.test(l)).length} of ${rig.length}`, rig.length >= 8 && rig.every((l) => /rig=true/.test(l)));
+      if (pics) row('pictures', '8 meetings and 8 duels', taken, taken >= 16);
+    }
     await c.close();
   }
   let ok = notes.length === 0;
@@ -1074,7 +1194,8 @@ const SOAK_LIMITS = {
   // (with sound running, a playback copy of a sound may be alive at a reading: single readings jump by ~5-18 MB)
   js: 10 * 1048576, pss_renderer: 20 * 1048576,
   // absolute ceilings over the whole run (wasm heap; Godot video memory at the check's 320x180 viewport)
-  peakHeap: 128 * 1048576, peakVid: 30 * 1048576,
+  // 16 Dec 2026: video 30 -> 27.5 by the rule (25.4 read + 2, rounded up to 0.5) once figures share one mesh an outfit.
+  peakHeap: 128 * 1048576, peakVid: 27.5 * 1048576,
   // the title on an iPhone-shaped page (844x390 CSS pixels at devicePixelRatio 3): Godot video memory
   phoneVid: 48 * 1048576,
 };
@@ -1324,11 +1445,21 @@ const BUDGET = {
       // readings plus about 2 MB. Raised: malloc title 60 to 66, ruins 70 to 72, duel-solo 71 to 73, tower 58 to 61,
       // duel-pack 65 to 67; video title 17.5 to 24, village 21 to 23, meadow 21 to 24; memory size 96 to 116 (the heap's
       // next step, 115 read: figures being dressed are the peak). A real phone test comes before any release.
+      // 17 Dec 2026 (owner, card: "Raise phone limits by 1 MB"): Act 3's quest text, quest foes and endings add 1.0 MB of
+      // malloc at every stop (title 65.3 to 66.3 read). Every phone malloc limit is raised by 1.
+      // Combined in the merge of PR 90 after PR 92: the rule-based limits below already sit above the +1 MB readings.
+      // 17 Dec 2026 (owner: yes to re-setting the phone limits by the written rule; docs/DECISIONS.md): the highest of two
+      // runs + 4 MB malloc (whole MB), + 2 MB video (to 0.5), x 1.25 draws (to 10); Ruins and Ashlands + 5 and + 3 MB. A limit
+      // the rule would have lowered was left as it was. Before: the 11 Dec limits, about 2 MB over their readings.
+      // 19 Dec 2026 (owner, card: "Raise phone title limit to 77 MB"): the combat pass (PR 99) and the anime pass, heir and
+      // blades (PRs 102-104) took the phone title to 75.4 MB malloc, 24.9 MB video. Title raised to 77 MB and 26 MB video.
+      // 20 Dec 2026 (owner, card: "Raise them to fit"): the ember trail (PR 113) and the tougher fights (PR 110) read ruins
+      // 162 and ashlands 151 draws, duel-solo 77.2 and tower 64.3 MB. Draws there +15, those two malloc limits +2 MB; title video 26 to 27 (26.3 read); duel-pack 71 to 73 (71.1 read).
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [66, 24, 190], 'land-village': [65, 23, 240], 'land-meadow': [66, 24, 190], 'land-forest': [64, 20, 145],
-        'land-marsh': [64, 20, 190], 'land-quarry': [65, 20, 230], 'land-ruins': [72, 25.5, 120], 'land-ashlands': [70, 25, 110],
-        'duel-solo': [73, 25, 320], 'tower': [61, 15.5, 170], 'duel-pack': [67, 19.5, 220],
+        'title': [77, 27, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
+        'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
+        'duel-solo': [78, 25, 320], 'tower': [66, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },
   ],
@@ -1696,7 +1827,7 @@ function act2Verify(want) {
     const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
     if (bad.length) return bad.slice(0, 3).join(' | ');
     const fin = lines.find((l) => /^ACT2 (DONE|FAILED) /.test(l));
-    if (!fin || !fin.startsWith(`ACT2 DONE quests=${want}/14 `)) return `finished with: ${fin}`;
+    if (!fin || !fin.startsWith(`ACT2 DONE quests=${want}/15 `)) return `finished with: ${fin}`;
     const started = lines.filter((l) => /^QUEST start (a2_|side_)/.test(l)).map((l) => l.split(' ')[2]);
     const done = lines.filter((l) => /^QUEST done (a2_|side_)/.test(l)).map((l) => l.split(' ')[2]);
     if (started.length !== want || done.length !== want) return `quest log: ${started.length} started, ${done.length} done`;
@@ -1710,13 +1841,13 @@ function act2Verify(want) {
     return null;
   };
 }
-scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quests in order, choices show their consequence; then the six of the new cast', async (ctx) => {
+scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 15 quests in order (the Drowned Bell with the Abbess fought), choices show their consequence; the six of the new cast before the letter', async (ctx) => {
   const notes = [];
   let ok = true;
   for (const pick of [0, 1]) {
     const res = await solo(ctx, {
       args: ['--autoplay=gather', '--questbot=act2', '--seed=a2', `--pick=${pick}`], finish: /^ACT2 (DONE|FAILED)/, seconds: 1500,
-      verify: act2Verify(14),
+      verify: act2Verify(15),
     });
     ok = ok && res.ok;
     notes.push(`pick ${pick}: ${res.ok ? 'ok' : 'FAILED'}`);
@@ -1728,10 +1859,97 @@ scenario('act2', 'quest bot plays Act 2, part one, from Act 1 finished: 14 quest
 
 // Act 1 ended the other way (Warden's words kept, bribe taken, oath ended, a second heir): the Trader never opens,
 // and every line that reads those flags must pick its other branch.
-scenario('act2-keep', 'Act 2, part one after the other Act 1 ending (keep, bribe, end, bloodline 2): 13 quests, keep branches', (ctx) => solo(ctx, {
+scenario('act2-keep', 'Act 2, part one after the other Act 1 ending (keep, bribe, end, bloodline 2): 14 quests, keep branches', (ctx) => solo(ctx, {
   args: ['--autoplay=gather', '--questbot=act2', '--seed=a2keep', '--pick=2'], finish: /^ACT2 (DONE|FAILED)/, seconds: 1500,
-  verify: act2Verify(13),
+  verify: act2Verify(14),
 }), true);
+
+// Act 3 (docs/story/ACT3.md): from a seeded save with Act 2 done (the pick's choices set as flags), the quest bot plays
+// the eight quests in order through the real talk, reach and kill hooks, the quest foes fought for real (boss_bot.gd's
+// way: stood at their place, the duel started from the entity, the foe cut to a third); the last duel's ending is
+// written as the duel writes it. Pick 0: gaz and Jamsheed spared, Maren's hand, the flood. Pick 1: both killed, the
+// heir's hand, the throne. Pick 2 (Act 1's other ending, a2_letter=keep): Maren's hand is not offered, no hand, spared.
+function act3Verify(want) {
+  return (lines) => {
+    const bad = lines.filter((l) => /^ACT1 FAIL /.test(l));
+    if (bad.length) return bad.slice(0, 3).join(' | ');
+    const fin = lines.find((l) => /^ACT3 (DONE|FAILED) /.test(l));
+    if (!fin || !fin.startsWith('ACT3 DONE quests=8/8 ')) return `finished with: ${fin}`;
+    const done = lines.filter((l) => /^QUEST done a3_/.test(l)).map((l) => l.split(' ')[2]);
+    const order = ['a3_taken', 'a3_raid', 'a3_glass', 'a3_rite', 'a3_ledger', 'a3_sluice', 'a3_court', 'a3_after'];
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6], [6, 7]]) {
+      if (done.indexOf(order[a]) < 0 || done.indexOf(order[a]) > done.indexOf(order[b])) return `${order[b]} finished before ${order[a]}`;
+    }
+    if (done.length !== 8) return `quests done: ${done.join(', ')}`;
+    const fights = lines.filter((l) => /^QFOE after /.test(l) && /won=true/.test(l)).map((l) => l.split(' ')[2]);
+    if (fights.join(',') !== 'raider,raider,raider,gaz,precentor,king,jamsheed_last') return `quest foes fought: ${fights.join(',')}`;
+    const flags = lineOf(lines, /^ACT3 FLAGS /) || '';
+    for (const [k, v] of Object.entries(want)) {
+      if (!flags.includes(`"${k}":${v}`)) return `flags ${k} wanted ${v}: ${flags}`;
+    }
+    return null;
+  };
+}
+scenario('act3', 'quest bot plays Act 3 (a3_taken to a3_after) through the real hooks, quest foes fought, spare/kill, the sluice choice, Kayleigh hidden and back, the three lore entries', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const runs = [
+    ['a2', 0, { gaz: '"spare"', jam: '"spare"', a3_sluice: '"maren"', ending: '"flood"', flooded: '"maren"' }],
+    ['a2', 1, { gaz: '"kill"', jam: '"kill"', a3_sluice: '"self"', ending: '"throne"' }],
+    ['a2keep', 2, { gaz: '"spare"', jam: '"kill"', a3_sluice: '"none"', ending: '"spare"' }],
+  ];
+  for (const [seed, pick, want] of runs) {
+    const res = await solo(ctx, {
+      args: ['--autoplay=gather', '--questbot=act3', `--seed=${seed}`, `--pick=${pick}`], finish: /^ACT3 (DONE|FAILED)/, seconds: 900,
+      verify: act3Verify(want),
+    });
+    ok = ok && res.ok;
+    notes.push(`pick ${pick} (${seed}): ${res.ok ? 'ok' : 'FAILED'}`);
+    notes.push(...res.notes);
+    if (!res.ok) break;
+  }
+  return { ok, notes };
+}, true);
+
+// Act 3's engine (docs/story/ACT3_PLAN.md section 4, E). The last duel taken to each of its endings by the duel's
+// test arguments (duel.gd: --ending=, --relics=, --flag=): what Run.data.flags.ending says, whether a new heir takes
+// up the sword (throne; flood with the heir's own hand on the sluice), who holds the throne next, and that the
+// sluice is offered only with a hand promised to it. Then a foe met with spare_flag, spared and killed, and the
+// quest engine's own additions (quest3_bot.gd: conditional choices, cinders, owned item rewards, npc_show).
+scenario('endings', 'the Regent duel to each of the four endings (flags.ending, new bloodline on throne and on flood by the heir\'s own hand), spare_flag, and the Act 3 quest engine self-check', async (ctx) => {
+  const last = ['--autoplay=x', '--kind=guardian', '--floor=5'];
+  const ending = (re) => (lines) => {
+    const l = lineOf(lines, /^ENDING /);
+    return l && re.test(l) ? null : `expected ${re}, got: ${l}`;
+  };
+  const line = (start, re) => (lines) => {
+    const l = lineOf(lines, start);
+    return l && re.test(l) ? null : `expected ${re}, got: ${l}`;
+  };
+  const runs = [
+    ['finish', [...last, '--ending=finish'], ending(/^ENDING finish bloodline=1 loop=1 in_tower=true flags=\{"ending":"finish"\} next=The Hollow Regent$/)],
+    ['spare', [...last, '--relics=5', '--ending=spare'], ending(/^ENDING spare bloodline=1 loop=1 in_tower=true flags=\{"ending":"spare"\} /)],
+    ['spare without the relics is a finish', [...last, '--ending=spare'], ending(/^ENDING finish bloodline=1 /)],
+    ['throne', [...last, '--ending=throne'], ending(/^ENDING throne bloodline=2 loop=1 in_tower=false flags=.*"throne":true.* next=The Usurper King$/)],
+    ['the Usurper finished', [...last, '--flag=throne:1', '--ending=finish'], ending(/^ENDING finish bloodline=1 .* next=The Usurper King$/)],
+    ['flood, the heir\'s hand', [...last, '--flag=a3_sluice:self', '--ending=flood'], ending(/^ENDING flood bloodline=2 loop=1 in_tower=false flags=.*"flooded":"self"/)],
+    ['flood, Maren\'s hand', [...last, '--flag=a3_sluice:maren', '--ending=flood'], ending(/^ENDING flood bloodline=1 loop=1 in_tower=true flags=.*"flooded":"maren"/)],
+    ['no flood without a hand on the sluice', [...last, '--flag=a3_sluice:none', '--ending=flood'], ending(/^ENDING finish bloodline=1 /)],
+    ['no second flood', [...last, '--flag=a3_sluice:maren,flooded:maren', '--ending=flood'], ending(/^ENDING finish bloodline=1 /)],
+    ['spare_flag, spared', ['--autoplay=x', '--wild=thrall', '--spare-flag=gaz', '--ending=spare', '--a3check'], (lines) =>
+      line(/^SPAREFLAG /, /^SPAREFLAG gaz=spare kills=1$/)(lines) || line(/^A3CHECK /, /^A3CHECK ok /)(lines)],
+    ['spare_flag, killed', ['--autoplay=x', '--wild=thrall', '--spare-flag=gaz', '--ending=finish'], line(/^SPAREFLAG /, /^SPAREFLAG gaz=kill kills=1$/)],
+  ];
+  const notes = [];
+  let ok = true;
+  for (const [name, args, verify] of runs) {
+    const res = await solo(ctx, { args, finish: /^RESULT /, seconds: 120, verify: (lines) => verify(lines) || expectResult(/^RESULT win /)(lines) });
+    ok = ok && res.ok;
+    notes.push(`${name}: ${res.ok ? 'ok' : 'FAILED'}`);
+    if (!res.ok) notes.push(...res.notes);
+  }
+  return { ok, notes };
+}, true);
 
 // The same act with the page reloaded three times on the way (after a talk step, in the middle of a kill count,
 // after the tablet is found in the tower), the game continuing from what it saved. With WRITE_FIXTURES=1 the saves
@@ -1857,6 +2075,44 @@ scenario('quest-save', 'saves from earlier builds keep their quest progress step
   return { ok, notes };
 }, true);
 
+// ---- test starts (docs/TEST_START.md): --start=act2|act3 plays on a save of its own, made at that point of the story.
+scenario('test-start', 'a test start (--start=act2, then act3) makes its own mid-game save, resumes it on a reload, and leaves the player\'s own save byte for byte as it was', async (ctx) => {
+  const notes = [];
+  const own = fs.readFileSync(path.join(ROOT, 'tools', 'fixtures', fs.readdirSync(path.join(ROOT, 'tools', 'fixtures')).filter((n) => /^(old|played)-.*\.json$/.test(n)).sort()[0]), 'utf8');
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('test');
+  c.seed = own;
+  await c.start(ctx.base, ['--start=act2'], [relay.url]);
+  const read = () => c.page.evaluate(() => [localStorage.getItem('ashgrave_save_v1'), localStorage.getItem('ashgrave_test_save_v1')]);
+  const count = (re) => c.lines.filter((l) => re.test(l)).length;
+  const play = async () => {
+    await sleep(14000);
+    for (let i = 0; i < 2; i++) { await c.page.mouse.click(VW / 2, VH * 0.6); await sleep(3000); }
+    await sleep(7000);  // past the land's periodic save
+  };
+  const stage = async (label, start, how, level, questDone, questOpen) => {
+    await play();
+    const [mine, test] = await read();
+    if (mine !== own) notes.push(`${label}: the player's own save changed`);
+    if (!c.find(new RegExp(`^TEST START ${start}:0 ${how} \\(combat ${level}\\)`))) notes.push(`${label}: no "TEST START ${start}:0 ${how} (combat ${level})" line (saw ${c.lines.filter((l) => /^TEST START/.test(l)).join(' / ')})`);
+    let t = null;
+    try { t = JSON.parse(test); } catch (e) { /* reported below */ }
+    if (!t) { notes.push(`${label}: no test save was written`); return; }
+    if (t.settings.test_start !== `${start}:0`) notes.push(`${label}: the test save is marked ${t.settings.test_start}`);
+    if (!(t.quests[questDone] && t.quests[questDone].done)) notes.push(`${label}: ${questDone} is not done in the test save`);
+    if (questOpen && !(t.quests[questOpen] && !t.quests[questOpen].done)) notes.push(`${label}: ${questOpen} has not started in the test save`);
+  };
+  await stage('act2', 'act2', 'made', 25, 'a1_stair', null);
+  await c.page.reload();
+  await stage('act2 again', 'act2', 'resumed', 25, 'a1_stair', null);
+  if (count(/^TEST START act2:0 made/) !== 1) notes.push('act2 again: the test save was made a second time');
+  await c.page.goto(c.page.url().replace('--start%3Dact2', '--start%3Dact3'));
+  await stage('act3', 'act3', 'made', 35, 'a2_letter', 'a3_taken');
+  notes.push(...errorNotes([c]));
+  await c.close();
+  return { ok: notes.length === 0, notes };
+}, true);
+
 scenario('pvp', 'two players duel through one relay', (ctx) => pvp(ctx, 1), true);
 // Tick combat between two players (docs/TICK_COMBAT.md, "Player against player"): the ordinary two-player checks, and
 // every attack carries the tick it lands on, the defender shows at least 3 ticks of it and decides it at that tick.
@@ -1883,6 +2139,23 @@ scenario('pvp-tick', 'two players duel under tick combat: attacks carry their la
 }, true);
 // A tick player against one without ticks (or on an older build): the extra keys are ignored and the duel is played by the old rule.
 scenario('pvp-mixed', 'a player under tick combat duels one without it: the ordinary two-player checks pass', (ctx) => pvp(ctx, 1, ['--combat=tick'], ['--combat=off']));
+// The clash (docs/COMBAT_UNIFY.md): overheads only and perfect parries (--clash), so the blades bind; both mash, the
+// defender decides, and both games agree on who won each clash.
+scenario('pvp-clash', 'two players clash blades (a perfect parry of an overhead): both mash, the defender decides, both agree on every result', async (ctx) => {
+  const res = await pvp(ctx, 1, ['--clash']);
+  if (!res.ok) return res;
+  const notes = res.notes;
+  const pick = (re) => res.lines.filter((l) => re.test(l));
+  const begins = pick(/^PVP clash begin/);
+  const ends = pick(/^PVP clash (won|lost|drawn)/);
+  const won = ends.filter((l) => / won /.test(l)).length, lost = ends.filter((l) => / lost /.test(l)).length, drawn = ends.filter((l) => / drawn /.test(l)).length;
+  notes.push(`${begins.length} clash starts, ends: ${won} won, ${lost} lost, ${drawn} drawn`);
+  const wrong = [];
+  if (begins.length < 2) wrong.push('no clash between the two players');
+  if (won !== lost) wrong.push('the two games disagree on a clash (wins and losses do not pair up)');
+  if (wrong.length) return { ok: false, notes: [...notes, ...wrong] };
+  return { ok: true, notes };
+});
 scenario('pvp-2relay', 'two players duel through the same two relays, duplicates dropped', (ctx) => pvp(ctx, 2), true);
 
 // ---- 7. RigVisual contract (docs/RIG_PLAN.md R1, docs/CHAR_PROOF.md): since Build 22 the rig is every figure of the

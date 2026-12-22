@@ -50,7 +50,9 @@ const WARM_SKIN := Color(0.5, 0.2, 0.1)
 const SHAPES := ["bulk", "lean", "broad", "thick_arms", "heavy", "narrow_waist"]
 ## Every rig kind asks for the modular body; the figure itself then reads the manifest and, for a kind that is not the
 ## hero and has no outfit there, takes itself away and leaves the KayKit figure as it was (_decide).
+const Lineage := preload("res://scripts/heir_lineage.gd")
 const MOD_BODY := "mod_body"
+var _try_on := 0
 ## The manifest's `outfits` (name -> pieces, default_build, scale), once read. A foe wears the outfit named for its rig
 ## kind, so a new outfit in the manifest needs no change here. `_man_pieces`: piece -> its manifest row (slot,
 ## hides_regions, hides_slots).
@@ -116,6 +118,10 @@ var _scale := 1.0
 ## Phone-light (Run.quality_level() is "safe"): no spring bones (cloth follows its parent bones), and no ink hull on a
 ## modular figure that is not the hero.
 var _light := false
+## Every tier (16 Dec 2026): the build is baked into the joined mesh and a dressed outfit is kept ready-made (_made), so
+## figures in one outfit share one mesh with no shapes. Before, only the phone tier did; on desktop each figure held its
+## own mesh with six build shapes (seven times the vertex data). `--mjshapes`: as before, to compare.
+static var _lean := true
 ## Modular: the outfit is on and the KayKit figure has been taken over (_worn).
 var _taken := false
 var _lib_in := false
@@ -173,12 +179,15 @@ static func _arg(name_: String) -> String:
 func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 	_rv = rv
 	_mine = rv.get(&"_me") == true
+	_try_on = int(rv.get_meta(&"lineage_try", 0)) if _mine else 0
 	_kk = kk
 	_id = id
 	name = "MJ_" + id
 	if _mod:
-		# Nothing of the KayKit figure is touched until the manifest says this kind has an outfit and the outfit is on.
+		# Nothing of the KayKit figure is touched until the manifest says this kind has an outfit and the outfit is on
+		# (but it is hidden meanwhile: _veil).
 		visible = false
+		_veil()
 		_get("mod_manifest.json", _decide)
 		return
 	_get(_id + ".glb", _ready_bytes)
@@ -189,6 +198,59 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 ## Modular figure, the manifest in: the hero always goes modular; any other kind only when the manifest has an outfit
 ## named for it. Without one this node goes and the RigVisual forgets it: its KayKit figure, gear, clips and gaits were
 ## never changed.
+## No pack figure first (16 Dec 2026): a figure that is going to be dressed hides its KayKit body until the outfit is
+## on, so it arrives dressed instead of swapping shape in front of the player. Desktop: every figure. Phone tier: only
+## the fighters of a duel (a crowd there can wait seconds for its turn, and a town of nobody reads worse than the pack
+## figures). If the outfit is not on within VEIL_MS (a file missing, a slow fetch), the KayKit body shows again
+## (sync). `--mjnoveil`: as before.
+const VEIL_MS := 6000
+var _veiled: Array = []
+var _veil_t := 0
+func _veil() -> void:
+	if _veil_t != 0 or _taken or not is_instance_valid(_kk) or "--mjnoveil" in OS.get_cmdline_user_args():
+		return
+	# Before the manifest is read nobody knows whether this kind has an outfit: hidden meanwhile, and _decide shows a
+	# kind without one again.
+	var kind := str(_rv.get(&"_rig_kind"))
+	if _man_read and kind != "hero" and not (_man_outfits.get(kind) is Dictionary):
+		return
+	if Run.quality_level() == "safe":
+		var up: Node = self
+		while up != null and not Run.is_duel(up):
+			up = up.get_parent()
+		if up == null:
+			return
+	_veil_t = Time.get_ticks_msec()
+	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
+		if (g as GeometryInstance3D).visible:
+			(g as GeometryInstance3D).visible = false
+			_veiled.append(g)
+	if not _veiled.is_empty():
+		_hidden[get_instance_id()] = true
+
+
+func _unveil() -> void:
+	for g in _veiled:
+		if is_instance_valid(g):
+			(g as GeometryInstance3D).visible = true
+	_veiled.clear()
+	_hidden.erase(get_instance_id())
+
+
+## The figures hidden just now until their outfit is on (_veil), by instance id.
+static var _hidden := {}
+## True while a figure under `root` is still hidden waiting for its outfit: a duel holds its opening for it
+## (duel_enemy.gd), so the foe never attacks before both fighters are on screen.
+static func hidden_under(root: Node) -> bool:
+	for id in _hidden.keys():
+		var f := instance_from_id(id) as Node
+		if f == null or not is_instance_valid(f) or (f.get(&"_taken") == true):
+			_hidden.erase(id)
+		elif root.is_ancestor_of(f):
+			return true
+	return false
+
+
 func _decide() -> void:
 	if not is_instance_valid(_rv) or not is_instance_valid(_kk):
 		return
@@ -197,16 +259,26 @@ func _decide() -> void:
 	_hero = kind == "hero"
 	if not _hero and not (_man_outfits.get(kind) is Dictionary):
 		print("MJ modular: no outfit for rig kind %s; its KayKit figure stays" % kind)
+		_unveil()
 		if _rv.get(&"_mj") == self:
 			_rv.set(&"_mj", null)
 		queue_free()
 		return
+	_veil()
 	var o: Variant = _man_outfits.get(_outfit_name())
+	# Swatches belong to the outfit, never to a shared glTF material. The
+	# ready-made mesh key already includes _look_tint(), including on Safe.
+	if o is Dictionary and o.get("dyes") is Dictionary:
+		for swatch in o.dyes:
+			var hex := str(o.dyes[swatch])
+			if hex.length() == 6 and Color.html_is_valid(hex):
+				_outfit_dyes[swatch] = [Color.html(hex), 1.0]
 	_scale = clampf(float(o.get("scale", 1.0)), 0.2, 5.0) if o is Dictionary else 1.0
 	var more := _arg("mjscale")
 	if more.is_valid_float() and more.to_float() > 0.0:
 		_scale *= more.to_float()
 	_light = Run.quality_level() == "safe"
+	_lean = _light or "--mjshapes" not in OS.get_cmdline_user_args()
 	_get(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
 		_get(_lib_file(), _anims_ready)
@@ -219,7 +291,7 @@ static func _read_manifest() -> void:
 	var man: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
 	if not (man is Dictionary):
 		push_warning("MJ modular: no manifest; only the hero goes modular, in the built-in outfit")
-		_man_read = true
+		_man_read = _bytes.has("mod_manifest.json")  # a request that failed is asked again by the next figure (_get)
 		return
 	for pc in (man as Dictionary).get("pieces", []):
 		if pc is Dictionary:
@@ -244,6 +316,8 @@ func _anims_ready() -> void:
 	if not is_instance_valid(_rv):
 		return
 	if not _lib_tried:
+		if not _bytes.has(_lib_file()):
+			return  # the request failed and the next figure asks again (_get): this one keeps KayKit's clips
 		_lib_tried = true
 		_lib_mj = _read_lib()
 		if _lib_mj != null:
@@ -347,6 +421,8 @@ static func _read_lib() -> AnimationLibrary:
 
 
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
+## A request that fails is not kept: `done` finds no bytes, and the next figure to want the file asks again, until it
+## has failed FAIL_MAX times (then it is missing for the session, so a file that is not there is not asked for forever).
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
 static func _get(file: String, done: Callable) -> void:
@@ -369,15 +445,26 @@ static func _get(file: String, done: Callable) -> void:
 	http.accept_gzip = false  # a host that gzips (GitHub Pages): the browser has already unpacked the body, and unpacking it again fails
 	(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(http)  # the root may be busy adding children (a scene being set up)
 	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
-		_bytes[file] = body if result == HTTPRequest.RESULT_SUCCESS and code == 200 else PackedByteArray()
 		http.queue_free()
-		_arrived(file))
+		_got(file, body, result == HTTPRequest.RESULT_SUCCESS and code == 200))
 	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
 	(func() -> void:
 		if http.request(url) != OK:
 			http.queue_free()
+			_got(file, PackedByteArray(), false)).call_deferred()
+
+
+const FAIL_MAX := 3
+static var _failed := {}  # file -> requests that failed
+static func _got(file: String, body: PackedByteArray, ok: bool) -> void:
+	if ok:
+		_failed.erase(file)
+		_bytes[file] = body
+	else:
+		_failed[file] = int(_failed.get(file, 0)) + 1
+		if int(_failed[file]) >= FAIL_MAX:
 			_bytes[file] = PackedByteArray()
-			_arrived(file)).call_deferred()
+	_arrived(file)
 
 
 static func _arrived(file: String) -> void:
@@ -413,10 +500,16 @@ static func _later(done: Callable) -> void:
 
 ## Whether any figure is still waiting for a file or for its turn to dress (rig_cycle.gd waits for this to clear).
 static func busy() -> bool:
-	return not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
+	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
 
 
+## A join in flight (_merge) takes its frames alone: the pump starts nothing else until it is done.
+const JOIN_MS := 6
+static var _joining := 0
+var _in_join := false
 static func _pump() -> void:
+	if _joining > 0:
+		return
 	var t0 := Time.get_ticks_msec()
 	while not (_jobs_first.is_empty() and _jobs.is_empty()):
 		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
@@ -426,8 +519,15 @@ static func _pump() -> void:
 			job.call()
 			if Time.get_ticks_msec() - t1 > 25 and "--mjdebug" in OS.get_cmdline_user_args():
 				print("MJ slow job %s %d ms" % [job.get_method(), Time.get_ticks_msec() - t1])
-		if Time.get_ticks_msec() - t0 >= ms:
+		if Time.get_ticks_msec() - t0 >= ms or _joining > 0:
 			break
+	# A weapon request can outlive the last outfit. A one-shot sweep posted by
+	# that outfit would return while the weapon was still in flight, keeping
+	# the whole town's raw pieces until another figure finished dressing.
+	if not busy():
+		_sweep()
+		(Engine.get_main_loop() as SceneTree).process_frame.disconnect(_pump)
+		_pumping = false
 
 
 ## A glTF from the cache as a scene, or null.
@@ -452,9 +552,10 @@ static func _scene(file: String) -> Node3D:
 	if "--mjsharp" not in OS.get_cmdline_user_args():
 		for mi in out.find_children("*", "MeshInstance3D", true, false):
 			_smooth(mi)
-	# Phone tier: only the body is kept read; a piece is read for the figure that wears it and let go (its bytes stay
-	# until no figure is waiting, _sweep), so read pieces never pile up in memory.
-	if Run.quality_level() == "safe" and not _pinned.has(file):
+	# Only the body is kept read; a piece is read for the figure that wears it and let go (its bytes stay until no
+	# figure is waiting, _sweep), so read pieces never pile up in memory. Every tier since 16 Dec 2026: a read piece
+	# kept packed held its meshes, with their six build shapes, in video memory for the whole session.
+	if not _pinned.has(file):
 		_ms += Time.get_ticks_msec() - t0
 		return out
 	var ps := PackedScene.new()
@@ -465,17 +566,20 @@ static func _scene(file: String) -> Node3D:
 	return out
 
 
-## The body stays read on the phone tier; every piece read is let go once no figure is waiting (_sweep), so pieces (and
+## The body stays read; every piece read is let go once no figure is waiting (_sweep), so pieces (and
 ## their build shapes) sit in memory only while a figure is being dressed. A dressed outfit is kept ready-made (_made).
 static var _pinned := {}
 static func _sweep() -> void:
-	if Run.quality_level() != "safe" or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty()):
+	if _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty()):
 		return
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		var kb := 0
 		for file in _bytes:
 			kb += (_bytes[file] as PackedByteArray).size() / 1024
 		print("MJ sweep: %d files' bytes held (%d KB), %d read scenes, %d ready-made outfits, %d shared materials" % [_bytes.size(), kb, _packed.size(), _made.size(), _flat_mats.size()])
+	# The merged meshes point at _paint_mats. Weapons and any unmerged
+	# surfaces retain their own references to the source materials.
+	_flat_mats.clear()
 	for file in _packed.keys():
 		if not _pinned.has(file):
 			_packed.erase(file)
@@ -501,6 +605,21 @@ static func _toned(col: Color) -> Color:
 
 
 static var _flat_mats := {}
+static var _paint_mats := {}
+
+# The finished outfit stores flat colours in its vertices. One draw per ink
+# treatment (plain or glowing, outlined or not), regardless of the dye count.
+static func _paint(hull: bool, ember: bool) -> ShaderMaterial:
+	var key := int(hull) * 2 + int(ember)
+	if not _paint_mats.has(key):
+		var mat := Mats.fresh_shaded("mjcel", {"painted": true, "glow": 1.2 if ember else 0.0})
+		if hull:
+			mat.next_pass = Looks.hull(0.0)
+		_paint_mats[key] = mat
+	return _paint_mats[key]
+
+
+
 static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 	var n := m.mesh.get_surface_count() if m.mesh != null else 0
 	for si in maxi(n, 1):
@@ -512,9 +631,9 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			var col: Color = SLIM_BODY if _slim and not _dressed else (src.albedo_color if src != null else Color.GRAY)
 			if _dressed and src != null:  # mjcel bands by brightness, and sunlight lifts each band: keep the art's dark cloth dark
 				ember = src.resource_name.begins_with("ember")  # ember eyes and trim keep their colour and glow (MJCEL glow)
-				if not ember:
-					col = _toned(col)
-				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else src.resource_name
+				var tn := "skin" if src.resource_name.begins_with("skin") or src.resource_name.begins_with("hide_") else ("ember" if ember else src.resource_name)
+				if ember and _tint.has("matte_trim"):
+					ember = false
 				if _tint.has(tn):  # the wearer's stats (_look_tint)
 					col = col.lerp(_tint[tn][0], _tint[tn][1])
 				if "--mjtone" in OS.get_cmdline_user_args():  # debug: each material's colour and the band it lands in
@@ -538,6 +657,8 @@ static func _cel_mats(m: MeshInstance3D, hull := true) -> void:
 			if Mats.cel() and hull:
 				mat.next_pass = Looks.hull(0.0)
 			if shared != "":
+				mat.set_meta(&"mj_rgb", flat_col)
+				mat.set_meta(&"mj_ember", ember)
 				_flat_mats[shared] = mat
 		if n <= 1:
 			m.material_override = mat
@@ -595,7 +716,7 @@ func _ready_bytes() -> void:
 		_tint = {}
 	if _mod:
 		# Hidden, the KayKit figure still whole, until the pieces are on (_worn).
-		if _light:
+		if _lean:
 			# The body's mesh waits outside the scene: a mesh with build shapes in the scene costs each figure its own
 			# copy of the vertex data, and on the phone tier a crowd may wait a while to be dressed.
 			for mi in scene.find_children("*", "MeshInstance3D", true, false):
@@ -731,9 +852,23 @@ func _gear_k(att: BoneAttachment3D) -> float:
 
 
 ## Copy KayKit's pose onto the model: every bone's rotation, and the hips' movement scaled to the model.
+static var _twos := -1
+var _held_t := 0
 func sync() -> void:
+	if not _veiled.is_empty() and not _taken and Time.get_ticks_msec() - _veil_t > VEIL_MS:
+		_unveil()
 	if _msk == null:
 		return
+	# Held poses (a trial, `?anim=twos` / `--anim=twos`): while the rig plays an action (a windup, a strike, a hit) the
+	# figure takes a new pose 12 times a second, as drawn animation does; standing and walking stay smooth. Only the
+	# picture is held: the rig's own clock, and so every contact and parry time, runs as before.
+	if _twos < 0:
+		_twos = 1 if _arg("anim") == "twos" else 0
+	if _twos == 1 and _rv.get(&"_action") != &"idle":
+		var now := Time.get_ticks_msec()
+		if now - _held_t < 83:
+			return
+		_held_t = now
 	for p in range(0, _pairs.size(), 2):
 		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
@@ -792,7 +927,20 @@ func _stage() -> void:
 				_rv.call(&"set_walk", 1.0))
 
 
+## The modular heir's blade (19 Dec): models/wpn_<family>_t<tier>.glb for the weapon equipped, one outline a tier.
+var _wname := ""
+func _tier_blade() -> void:
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var wid := str(eq.get("weapon", ""))
+	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
+		return
+	_wname = "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]
+	_get("weapons.json", _weapon_table)
+
+
 func _weapon_name() -> String:
+	if _wname != "":
+		return _wname
 	if _id == "char_heir":
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--mjweapon="):
@@ -836,11 +984,41 @@ func _weapon_model() -> void:
 	var rot := Basis(Quaternion(ax, Vector3.UP))
 	var holder := Node3D.new()
 	holder.name = "MJWeapon"
-	holder.transform = old.transform * Transform3D(rot.scaled(Vector3.ONE * k), rot * (-g) * k)
+	# Fit the striking edge from the palm out. A long pommel must never
+	# shorten a tier blade. Keep the hilt narrower than the length gain.
+	var fitted := rot.scaled(Vector3.ONE * k)
+	if _mod and _hero and _wname != "":
+		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
+		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
+		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
+		k = length_scale
+	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
+	_tint = _look_tint() if _mod else {}
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
-		_cel(mi)
+		# Keep the body silhouette on Safe. The blade's fine inlays and
+		# studs need no extra back-face pass at phone resolution.
+		_cel(mi, not _light)
+	# Each combine at the smith (the rig's weapon level) sets one lit ember stud into the blade above the guard.
+	var plus := int(_rv.get(&"_lvl")) if _wname != "" else 0
+	var len_ := float(_wrow.tip)
+	for i in plus:
+		var stud := MeshInstance3D.new()
+		stud.name = "Stud%d" % i
+		var bm := BoxMesh.new()
+		bm.size = Vector3.ONE * len_ * 0.05
+		stud.mesh = bm
+		var sm := Mats.fresh({"albedo_color": Color(1.0, 0.42, 0.1)})
+		sm.resource_name = "ember_stud"
+		stud.material_override = sm
+		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
+		scene.add_child(stud)
+		_cel(stud, false)
+	if _mod and _hero:
+		var tip := _rv.get(&"_tip") as Node3D
+		if tip != null and tip.get_parent() == old.get_parent():
+			tip.position = holder.transform * (g + ax * len_)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
 
@@ -882,7 +1060,7 @@ static func _smooth(m: MeshInstance3D) -> void:
 
 ## Cloth chains (bones cloth_<panel>_1..4 under the hips, laid in by the rigging step) swing on Godot's spring bones, kept
 ## off the legs by a capsule on each leg bone. `--mjnospring`: the panels follow the hips stiffly.
-const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf"]
+const CLOTH_PANELS := ["back", "front", "left", "right", "mantle", "scarf", "cloak_l", "cloak_r"]
 func _springs() -> void:
 	if _light or "--mjnospring" in OS.get_cmdline_user_args():
 		return
@@ -950,15 +1128,47 @@ func _seat(holder: Node3D) -> void:
 ## dropped; the build sliders are set on the body and on every piece; then the cloth chains get their springs.
 var _mod_left := 0
 var _mod_hide := {}
+var _mod_lost := false  # a piece did not arrive: the body's skin stays under it, and the outfit is not kept ready-made
 var _mod_meshes: Array = []
 func _hull() -> bool:
 	return _hero or not _light
 
 
+# At street distances the ink pass costs a second draw for every swatch.
+# Change only instance overrides, never the shared outfit. Hysteresis keeps
+# a villager standing at the threshold from switching on every frame.
+var _far_coat := false
+var _street_mats: Array = []
+static var _plain := {}
+func street_lod(distance_sq: float) -> void:
+	if not _taken or _light or not _mod or not Mats.cel():
+		return
+	var far_now := distance_sq > (225.0 if _far_coat else 324.0)
+	if far_now == _far_coat:
+		return
+	_far_coat = far_now
+	if _street_mats.is_empty():
+		for mi: MeshInstance3D in _mod_meshes:
+			if mi.mesh == null:
+				continue
+			for i in mi.mesh.get_surface_count():
+				var ink := mi.get_surface_override_material(i)
+				if ink == null or ink.next_pass == null:
+					continue
+				if not _plain.has(ink):
+					var plain := Mats.copy(ink)
+					plain.next_pass = null
+					_plain[ink] = plain
+				_street_mats.append([mi, i, ink, _plain[ink]])
+	for row in _street_mats:
+		row[0].set_surface_override_material(row[1], row[3] if far_now else row[2])
+
+
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
 ## by what it wears. The next figure in the same outfit (the hero in every duel, a pack of one kind) takes it ready-made:
 ## no piece is fetched, read or joined, and they share the one mesh. The last MADE_MAX outfits are kept (each holds its mesh in video memory).
-const MADE_MAX := 3
+const MADE_MAX := 2
+const MADE_MAX_DESK := 24  # the town (16 outfits), the hero and a tower tier fit; 12 kept re-dressing the town on every return
 static var _made := {}
 static var _made_order: Array = []
 var _made_key := ""
@@ -981,6 +1191,9 @@ func _made_done() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if _in_join:  # freed in the middle of a join: the pump must not wait for it for ever
+			_in_join = false
+			_joining -= 1
 		_made_done()
 
 
@@ -990,6 +1203,8 @@ func _keep_made() -> void:
 
 
 func _keep_made_now() -> void:
+	if _mod_lost:
+		return  # a piece is missing: the next figure in this outfit dresses in full, and asks for the piece again
 	var mi: MeshInstance3D = null
 	for m_ in _mod_meshes:
 		if (m_ as Node).name == &"MJMerged":
@@ -1008,7 +1223,7 @@ func _keep_made_now() -> void:
 	_made[_made_key] = {"mesh": mi.mesh, "skin": mi.skin, "mats": mats, "bones": bones}
 	_made_order.erase(_made_key)
 	_made_order.append(_made_key)
-	while _made_order.size() > MADE_MAX:
+	while _made_order.size() > (MADE_MAX if _light else MADE_MAX_DESK):
 		_made.erase(_made_order.pop_front())
 
 
@@ -1049,7 +1264,7 @@ func _wear() -> void:
 		return
 	var pieces := _hide_slots(_outfit_pieces())
 	_bones0 = _msk.get_bone_count()
-	if _light and "--mjnomerge" not in OS.get_cmdline_user_args():
+	if _lean and "--mjnomerge" not in OS.get_cmdline_user_args():
 		_made_key = "%s|%s|%s|%s" % [",".join(PackedStringArray(pieces)), _stat_build(), _look_tint(), _hull()]
 		if _made.has(_made_key):
 			_wear_made(_made[_made_key])
@@ -1061,8 +1276,6 @@ func _wear() -> void:
 		_maker = true
 	_mod_left = pieces.size()
 	for pc in pieces:
-		for r in (_man_pieces.get(pc, {}) as Dictionary).get("hides_regions", []):
-			_mod_hide["hide_" + str(r)] = true
 		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
 	if pieces.is_empty():
 		_worn()
@@ -1091,6 +1304,7 @@ func _hide_slots(pieces: Array) -> Array:
 ## body slot, then what the equipped items change, slot by slot: `kinds` rows first (an item slot whose id holds one of
 ## `id_has`, or whose look has one of the `look` values, as Items.hero_look gives `helm: great`), then `items` rows by
 ## exact id. `?outfit=NAME`, or no table, wears OUTFITS instead.
+var _outfit_dyes := {}
 var _wear_src := ""
 func _outfit_pieces() -> Array:
 	_wear_src = "outfit " + _outfit
@@ -1133,6 +1347,8 @@ func _outfit_pieces() -> Array:
 				for sl in w:
 					by_slot[sl] = _as_list(w[sl])
 				why.append(str(eq[item_slot]))
+	if _is_me():
+		Lineage.dress(by_slot, eq, _try_on)
 	var out: Array = []
 	for sl in by_slot:
 		for pc in by_slot[sl]:
@@ -1191,14 +1407,28 @@ static func _level01(sk: String) -> float:
 
 
 ## What the stats without a build slider do to the player's own colours: slaying turns the bone trim blood red,
-## vitality warms the skin. Subtle at low levels; nobody else's figure is touched.
+## vitality warms the skin. Other outfits use fixed dyes from the manifest.
 func _look_tint() -> Dictionary:
 	if not _is_me():
-		return {}
+		return _outfit_dyes
 	return {
 		"cloth_bone": [SLAY_TRIM, 0.9 * _level01("slaying")],
 		"skin": [WARM_SKIN, 0.4 * _level01("vitality")],
+		"ember": [glow_colour(_try_on), 1.0],
 	}
+
+
+## What glows on the player's own hero (every surface whose material name starts `ember`: the lit eye, the cracks, a
+## blade's inlay and studs) takes its colour from the combat level (owner, 19 Dec). `?glow=N` shows a level's colour.
+const GLOW_LADDER := [[1, Color(1.0, 0.42, 0.1)], [10, Color(1.0, 0.78, 0.2)], [25, Color(1.0, 0.12, 0.15)],
+	[45, Color(0.7, 0.35, 1.0)], [70, Color(0.35, 0.9, 1.0)], [90, Color(1.0, 0.97, 0.9)]]
+static func glow_colour(preview := 0) -> Color:
+	var lv := int(_arg("glow")) if _arg("glow") != "" else Lineage.preview_level(preview)
+	var c: Color = GLOW_LADDER[0][1]
+	for row in GLOW_LADDER:
+		if lv >= int(row[0]):
+			c = row[1]
+	return c
 
 
 func _piece(file: String) -> void:
@@ -1207,7 +1437,11 @@ func _piece(file: String) -> void:
 	var scene := _scene(file)
 	if scene == null:
 		push_warning("MJ figure: no piece %s" % file)
+		_mod_lost = true
 	else:
+		# The body's skin under this piece is left out (_worn) only now that the piece is here.
+		for r in (_man_pieces.get(file.trim_prefix("mod_").trim_suffix(".glb"), {}) as Dictionary).get("hides_regions", []):
+			_mod_hide["hide_" + str(r)] = true
 		var from: Skeleton3D = null
 		for sk in scene.find_children("*", "Skeleton3D", true, false):
 			from = sk
@@ -1242,6 +1476,15 @@ func _piece(file: String) -> void:
 			mi.skin = skin
 			mi.skeleton = mi.get_path_to(_msk)
 			_tint = _look_tint() if _mod else {}
+			# Dye the heir's clothes only. Leave the whites of the eyes, face
+			# markings and blade inlay alone even where the swatches are shared.
+			if _mod and _is_me() and not file.begins_with("mod_head_") and not file.begins_with("mod_face_"):
+				_tint["bone_ivory"] = [Color("#735844") if file.begins_with("mod_feet_") else Color("#696468"), 1.0]
+				if file == "mod_legs_heir_trousers.glb":
+					_tint["steel"] = [Color("#48454a"), 1.0]
+				if file.begins_with("mod_arms_") or file.begins_with("mod_neck_"):
+					_tint["ember"] = [Color("#946449").lerp(glow_colour(_try_on), 0.18), 1.0]
+					_tint["matte_trim"] = true
 			_cel(mi, _hull())
 			_tint = {}
 			_mod_meshes.append(mi)
@@ -1288,7 +1531,13 @@ func _worn() -> void:
 			_tint = {}
 		_mod_meshes.append(mi)
 	if "--mjnomerge" not in OS.get_cmdline_user_args():
-		_merge()
+		_in_join = true
+		_joining += 1
+		await _merge()
+		_in_join = false
+		_joining -= 1
+		if not is_instance_valid(_msk):
+			return
 	_keep_made()
 	_finish(t_worn)
 
@@ -1305,7 +1554,10 @@ func _finish(t_worn: int) -> void:
 				mi.set_blend_shape_value(bi, build[k])
 	_springs()
 	# Only now, dressed, does this figure take the KayKit one's place, its hands' gear and its clips.
+	_unveil()  # what the hands hold shows again; _take_over hides the body itself
 	_take_over()
+	if _hero:
+		_tier_blade()
 	_taken = true
 	visible = true
 	if not _mine:  # a foe in a duel: these figures stand taller than the pack ones, so the camera stands back (duel.gd set_tall)
@@ -1318,17 +1570,24 @@ func _finish(t_worn: int) -> void:
 	sync()
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
-	_later(_sweep)
+	# _pump releases unused pieces at the end of the last queued job.
 	print("MJ modular %s: %s, %d meshes, build %s; glTF read %d ms so far, dressing %d ms" % [_id, _wear_src, _mod_meshes.size(), build, _ms, Time.get_ticks_msec() - t_worn])
 
 
 ## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with
-## a surface for each material (by name and colour; the body's hide_<region> skin surfaces count as one), on one Skin, so
+## a surface for each final material, on one Skin, so
 ## the figure draws a surface (and its ink hull) per material, not per piece and material. The build sliders are kept:
 ## each shape's arrays are joined in the same order. A mesh whose shapes differ from the first one's, or that is not
 ## plain skinned triangles, is left as it was. `--mjnomerge`: no joining, to compare.
+## Spread over frames (17 Dec 2026): after each mesh gathered and each surface built, once JOIN_MS of a frame is used,
+## the join waits for the next frame (`--mjjoinwhole`: all in one frame, as before). The figure is hidden meanwhile.
 func _merge() -> void:
 	var dbg := "--mjdebug" in OS.get_cmdline_user_args()
+	var whole := "--mjjoinwhole" in OS.get_cmdline_user_args()
+	var tree := Engine.get_main_loop() as SceneTree
+	var t_slice := Time.get_ticks_msec()
+	var frames := 1
+	var longest := 0
 	var wide := 4  # bone weights a vertex: 8 if any mesh has 8
 	var before := 0
 	for mi_ in _mod_meshes:
@@ -1378,15 +1637,15 @@ func _merge() -> void:
 				bind_at[bn] = (bind_at.get(bn, []) as Array) + [at]
 			remap.append(at)
 		for part in parts:
-			var key: String = part[0]
+			var key: int = part[0]
 			var arr: Array = part[2]
 			var bs: Array = part[3]
 			if not groups.has(key):
 				var blank: Array = []
 				for s in shapes.size():
 					blank.append([PackedVector3Array(), PackedVector3Array()])
-				groups[key] = {"mat": part[1], "src": part[4], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
-					"has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
+				groups[key] = {"mat": part[1], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
+					"paint": PackedColorArray(), "has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
 			var g: Dictionary = groups[key]
 			var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
@@ -1398,6 +1657,10 @@ func _merge() -> void:
 			var gn: PackedVector3Array = g.nor
 			gn.append_array(nor)
 			g.nor = gn
+			if arr[Mesh.ARRAY_COLOR] != null:
+				var colors: PackedColorArray = g.paint
+				colors.append_array(arr[Mesh.ARRAY_COLOR])
+				g.paint = colors
 			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 			if uv.size() == n:
 				g.has_uv = true
@@ -1441,12 +1704,19 @@ func _merge() -> void:
 				sn.append_array(bs[s][Mesh.ARRAY_NORMAL])
 				g.bs[s][1] = sn
 		taken.append(mi)
+		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
+			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
+			await tree.process_frame
+			if not is_instance_valid(_msk):
+				return
+			t_slice = Time.get_ticks_msec()
+			frames += 1
 	if taken.size() < 2:
 		if dbg:
 			print("MJ merge: nothing to join (%d meshes fit)" % taken.size())
 		return
 	# Phone-light: the build is baked into the joined mesh, which then carries no shapes (a seventh of the vertex data).
-	var bake := _light
+	var bake := _lean
 	var build_now := _stat_build() if bake else {}
 	var out := ArrayMesh.new()
 	if not bake:
@@ -1462,6 +1732,8 @@ func _merge() -> void:
 		arr.resize(Mesh.ARRAY_MAX)
 		arr[Mesh.ARRAY_VERTEX] = g.pos
 		arr[Mesh.ARRAY_NORMAL] = g.nor
+		if not (g.paint as PackedColorArray).is_empty():
+			arr[Mesh.ARRAY_COLOR] = g.paint
 		if g.has_uv:
 			arr[Mesh.ARRAY_TEX_UV] = g.uv
 		arr[Mesh.ARRAY_BONES] = g.bones
@@ -1499,8 +1771,15 @@ func _merge() -> void:
 				one[Mesh.ARRAY_NORMAL] = g.bs[s][1]
 				bs.append(one)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
-		out.surface_set_material(mats.size(), g.src)
+		out.surface_set_material(mats.size(), g.mat)
 		mats.append(g.mat)
+		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
+			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
+			await tree.process_frame
+			if not is_instance_valid(_msk):
+				return
+			t_slice = Time.get_ticks_msec()
+			frames += 1
 	var skin := Skin.new()
 	for b in binds:
 		skin.add_named_bind(b[0], b[1])
@@ -1520,11 +1799,11 @@ func _merge() -> void:
 			left += (mi_ as MeshInstance3D).mesh.get_surface_count()
 	_mod_meshes.append(joined)
 	if dbg:
-		print("MJ merge %s: %d meshes joined, surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
-			_id, taken.size(), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
+		print("MJ merge %s: %d meshes joined over %d frames (longest part %d ms), surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
+			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
 
 
-## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, its own material];
+## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays];
 ## empty when the mesh cannot be joined (not triangles, no bones, or a shape without its own points and normals).
 func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 	var parts: Array = []
@@ -1543,10 +1822,16 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 				return []
 			if (b as Array)[Mesh.ARRAY_NORMAL] == null or ((b as Array)[Mesh.ARRAY_NORMAL] as PackedVector3Array).size() != n:
 				return []
-		var own := src.surface_get_material(si) as BaseMaterial3D
-		var key := "?%d" % mi.get_instance_id()
-		if own != null:
-			var nm := "hide" if own.resource_name.begins_with("hide_") else own.resource_name
-			key = "%s|%s|%d" % [nm, own.albedo_color.to_html(), own.albedo_texture.get_instance_id() if own.albedo_texture != null else 0]
-		parts.append([key, mi.get_active_material(si), arr, bs, own])
+		var active := mi.get_active_material(si)
+		if active == null:
+			return []
+		# Preserve textures and their UVs. Each imported material already has
+		# separate vertices along its boundaries, so dyes cannot bleed.
+		if active.has_meta(&"mj_rgb"):
+			var paint := PackedColorArray()
+			paint.resize(n)
+			paint.fill(active.get_meta(&"mj_rgb"))
+			arr[Mesh.ARRAY_COLOR] = paint
+			active = _paint(active.next_pass != null, active.get_meta(&"mj_ember"))
+		parts.append([active.get_instance_id(), active, arr, bs])
 	return parts

@@ -89,4 +89,4 @@ func draw(s: Vector2) -> void:
 		h._box(cr, true)
 		h._text(choices[i][0], cr.get_center() + Vector2(0, 7), 19, Color.WHITE, true, cr.size.x - 24)
 	if choices.is_empty():
-		h._text(Look.tap("Tap to continue" if not last else "Tap to close"), Vector2(p.end.x - 110, p.end.y - 16), 15, Color(1, 1, 1, 0.5 + 0.3 * sin(h._clock * 4.0)))
+		h._text(Look.tap("Tap to continue" if not last else "Tap to close"), Vector2(p.end.x - 110, p.end.y - 16), 17, Color(1, 1, 1, 0.84 + 0.13 * sin(h._clock * 4.0)))

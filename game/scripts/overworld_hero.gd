@@ -474,7 +474,7 @@ func _move_hero(delta: float) -> void:
 	if _amount > 0.05:
 		ow.look_cool -= delta
 		if ow.look_cool <= 0.0:
-			ow.cam_yaw = lerp_angle(ow.cam_yaw, ow.hero_yaw, minf(delta * 1.1, 1.0))
+			ow.cam_yaw = World.cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
 		ow._stuck = ow._stuck + delta if _f_moved < _f_want * 0.3 else 0.0
 	if _air:
 		ow.hero_pos.y = _air_y
@@ -747,7 +747,7 @@ func _move_bot(delta: float) -> void:
 		ow.hero_yaw = lerp_angle(ow.hero_yaw, atan2(-dir.x, -dir.z), minf(delta * 10.0, 1.0))
 		ow.look_cool -= delta
 		if ow.look_cool <= 0.0:
-			ow.cam_yaw = lerp_angle(ow.cam_yaw, ow.hero_yaw, minf(delta * 1.1, 1.0))
+			ow.cam_yaw = World.cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
 	else:
 		_pace = 1.0
 	_spd = 0.0
@@ -757,6 +757,11 @@ func _move_bot(delta: float) -> void:
 	ow.hero.set_pace(_pace)
 	ow.hero.position = ow.hero_pos
 	ow.hero.rotation.y = ow.hero_yaw
+
+
+## The camera's follow of the hero's heading (World.cam_follow), for war.gd, whose `World` is its own map script.
+func cam_follow(cam: float, hero: float, delta: float) -> float:
+	return World.cam_follow(cam, hero, delta)
 
 
 func _update_camera(delta: float) -> void:

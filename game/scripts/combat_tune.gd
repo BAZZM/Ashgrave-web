@@ -9,7 +9,7 @@ extends RefCounted
 
 ## Combat version carried as `cv` on PvP cards. Missing = 1 (the game before Build 1).
 ## Both players run min(mine, theirs): below 2 the old defence rules apply.
-const CV := 2
+const CV := 3
 
 ## How each weapon family (items.json `families`) fights, solo duels only (PvP keeps one rule for all):
 ## swing: seconds a cut takes to land on screen; chain: damage added per cut in a chain (was 0.04 for all);
@@ -24,6 +24,14 @@ const WEAPON := {
 ## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
 ## cut adds; chain times the family's `chain`.
 const TRAITS := {riposte = 1.4, leech = 3.0, sunder = 1.5, chain = 2.0}
+## Armour, RuneScape-style: Defence (the Guard level plus each worn piece's `def`) against the foe's accuracy
+## (acc_base + acc_per_level a level, times the foe kind's share) decides how often a blow that lands glances, for
+## glance_cut of its damage. Never above glance_cap, so parrying stays the way to take no damage. PvE only.
+const ARMOUR := {glance_cut = 0.5, glance_cap = 0.6, acc_base = 10.0, acc_per_level = 6.0, kind = {elite = 1.15, guardian = 1.3, boss = 1.3}}
+## Out of one's depth: each level the foe stands above the hero's combat level, past `free` levels, the foe's blows
+## land `dmg` harder and the hero's parries add `posture` less to its bar, up to `max` levels. PvE only; the tutorial
+## fight is left alone.
+const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 
@@ -70,8 +78,9 @@ const B1 := {
 	pbreak_pitch = 0.8,         # layer L4 plays at this pitch factor for the player
 
 	# ---- Finisher camera (FINISHER and posture break/execution) ----
-	fin_x = 2.0,                # side of the foe, duel units (sign picked away from other foes)
-	fin_y = 1.2,
+	fin_look = 0.55,             # the finishing shots look this far from the hero's clash point to the foe's
+	fin_x = 6.0,                # side of the fight (at least; more when the fighters stand apart), duel units (sign picked away from other foes)
+	fin_y = 2.0,
 	fin_z_off = 0.3,            # added to the z midway between the fighters
 	fin_fov = 50.0,
 	fin_time = 0.4,             # move-in time
@@ -80,8 +89,9 @@ const B1 := {
 	fin_slow = 0.25,            # slow motion while the foe waits to be finished (unchanged)
 	fin_slow_time = 3.2,        # (unchanged)
 	push_time = 0.15,           # on the deciding swipe: push in...
-	push_frac = 0.65,           # ...this much of the way to the foe
-	push_fov = 42.0,
+	push_frac = 0.2,            # ...this much of the way to the fight (was 0.65: the camera ended inside the foe)
+	push_fov = 46.0,
+	push_min_dist = 2.6,        # never nearer the foe's clash point than this
 	push_freeze = 0.15,
 	push_slow = 0.3,
 	push_slow_time = 0.8,
@@ -114,7 +124,7 @@ const B1 := {
 	exec_window = 2.2,          # game seconds the foe stays open for the execution
 	exec_miss_posture = 0.5,    # posture kept (fraction of full) if the window is missed
 	exec_after_open = 1.0,      # game seconds open "broken" after an execution that does not kill
-	exec_share = {"wild": 1.0, "lesser": 1.0, "elite": 0.6, "guardian": 0.4},   # of max HP
+	exec_share = {"wild": 0.7, "lesser": 1.0, "elite": 0.6, "guardian": 0.4},   # of max HP
 
 	# ---- Posture: the player's ----
 	p_gain_hit = 0.3,           # x damage of a hit taken
@@ -144,9 +154,9 @@ const READ := {
 	hard = 1.0,
 	kind = {"wild": 1.0, "lesser": 1.0, "elite": 0.93, "guardian": 0.85},
 	## wild foes: progress runs over these levels
-	wild_levels = [2, 46],
+	wild_levels = [2, 22],
 	## tower: progress added per loop (floors give the rest)
-	loop_step = 0.25,
+	loop_step = 0.1,
 	## seconds added to the window on a touch screen (screens add input lag)
 	touch_bonus = 0.04,
 	## the window is at most this share of the attack's windup
@@ -159,6 +169,9 @@ const READ := {
 	ting_pitch = 1.3,
 	## ms of vibration with it (phones)
 	ting_buzz = 18,
+	## the ghost of the perfect swipe after a parry attempt: real seconds shown, and how strong (0 to 1)
+	grade_time = 1.2,
+	grade_alpha = 0.8,
 	## real seconds of the red silhouette panel on a perfect parry
 	panel_time = 0.3,
 	## the duel freezes this long under it (not in player-vs-player)
@@ -184,6 +197,13 @@ const READ := {
 	lock_posture = 40.0,
 	lock_open = 1.6,
 	lock_lose = 0.6,
+	## The clash (owner, 17 Dec: "like a lightsaber clash"): a guardian pushes up to lock_rage harder as its health
+	## runs out; land foes from lock_wild_level bind blades too; a win from below lock_close (or in the last
+	## lock_close_time seconds) is a close one and plays in slow motion. Any press mashes: a tap, a click, SPACE or pad A.
+	lock_rage = 0.6,
+	lock_wild_level = 12,
+	lock_close = 0.2,
+	lock_close_time = 0.6,
 	## A slam (attack flag "s"): the warning circle's radius at the player's feet, the landing's, and how long the foe
 	## stays open after the player dodges it (it has to get up).
 	slam_radius = 1.8,

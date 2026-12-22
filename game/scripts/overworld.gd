@@ -12,13 +12,13 @@ const OverworldRemote := preload("res://scripts/overworld_remote.gd")
 const OverworldDuels := preload("res://scripts/overworld_duels.gd")
 const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 
-const OverworldLoot := preload("res://scripts/overworld_loot.gd")
 
 var is_land := true
 var theme := {"name": "Ballusbag", "special": "open"}
 var tier := 0
 var hero: FighterVisual
 var _hero_rev := 0
+var _appearance_rev := 0
 var hero_pos := Vector3.ZERO
 var hero_yaw := 0.0
 var cam: Camera3D
@@ -73,8 +73,9 @@ var travel: OverworldTravel
 var build: RefCounted
 var booky: RefCounted
 var _booky_t := 0.0
-## Loot lying on the ground (overworld_loot.gd): made at the first drop, so a land without loot holds no node of it.
-var loot: OverworldLoot
+## Compile the pickup pool along with its first drop. An empty landscape
+## needs neither the scene nodes nor the code for dressing and pooling them.
+var loot: Variant
 ## The scene's effects (footsteps and the like, from mover).
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
@@ -84,6 +85,8 @@ var jam: RefCounted
 var war: RefCounted
 static var war_next := false
 static var war_left := false
+## The ember trail along the main story (overworld_guide.gd): made when the land begins, never in War mode.
+var guide: RefCounted
 
 
 func _ready() -> void:
@@ -132,6 +135,8 @@ func _ready() -> void:
 				Run.data.skills_seeded = true
 				Run.data.tutorial_done = true
 				Run.title_seen = true
+				if Run.test_start != "":
+					Run.test_seed()  # a bot on a test start (--start=act2) plays that save, unsaved
 				if _bot.begins_with("pvp"):
 					Run.data.gold = 500
 				if _bot == "tour":
@@ -167,7 +172,7 @@ func _ready() -> void:
 			for id in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
-	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"]:
+	if direct_duel or _shot_when in ["windup", "open", "result", "tutorial"] or _shot_when.begins_with("grade"):
 		get_tree().change_scene_to_file.call_deferred("res://scenes/duel.tscn")
 		return
 	var tower_shot := _shot_when in ["world", "shop", "bag", "towermap"]
@@ -214,6 +219,7 @@ func _ready() -> void:
 	FighterVisual.add_hero(self, hero)
 	hero.position = hero_pos
 	_hero_rev = Run.quality_rev
+	_appearance_rev = Run.appearance_rev
 	FighterVisual.debug_cycle(self)
 	cam = Camera3D.new()
 	cam.fov = 60.0
@@ -471,6 +477,8 @@ func begin() -> void:
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
 		Run.cutscene().call(&"event", "new_game")  # the prologue's waking, once, for a new save
+	if Run.test_start != "":
+		Run.captions.append("Test save: %s, combat %d. Your own save is untouched." % [Run.test_script().call(&"title", Run.test_start), Run.combat_level()])
 	if Run.total_level() <= Craft.SKILLS.size() + 2:
 		Run.captions.append("Ballusbag. The tower stands to the north. You will need to be far stronger before you climb it.")
 		Run.captions.append("Chop, mine, fish and forage out in the land. Forge and cook in the village. Every skill grows as you use it.")
@@ -526,9 +534,9 @@ func _process(delta: float) -> void:
 		hero.set_walk(0.0)
 		if bots != null:
 			bots.golden_pose()
-		if hud.screen in ["bag", "shop"]:
-			hero.rotation.y = cam_yaw + PI + sin(_t * 0.9) * 0.6
 		mover._update_camera(delta)
+		if hud.screen in ["bag", "shop"]:
+			hud.show_gear(hero, cam, cam_yaw, _t)
 		return
 	mover._move_hero(delta)
 	mover._update_camera(delta)
@@ -542,10 +550,15 @@ func _process(delta: float) -> void:
 			jam = null
 	if loot != null:
 		loot.tick(delta)
+	if guide == null:
+		guide = (load("res://scripts/overworld_guide.gd") as GDScript).new(self)
+	# Not during a duel: the trail's route search every half second cost the fight frames (bosses check, 19 Dec).
+	if duel == null:
+		guide.tick(delta)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:
-			loot.clear()
+			loot.clear(true)
 		_biome = b
 		theme.name = place_name()
 		hud.announce(theme.name)
@@ -614,7 +627,7 @@ func pvp_answer(action: String, card := {}) -> void:
 ## Lay a kill's loot (loot.gd drops) on the ground around `at`.
 func lay_loot(at: Vector3, drops: Array) -> void:
 	if loot == null:
-		loot = OverworldLoot.new(self)
+		loot = (load("res://scripts/overworld_loot.gd") as GDScript).new(self)
 	loot.drop(at, drops)
 
 
@@ -625,6 +638,10 @@ func duel_done(won: bool, d) -> void:
 ## The level changed: at Safe the figures let go of what Safe does not draw (FighterVisual.release_rig).
 func hero_follow_quality() -> void:
 	_hero_rev = FighterVisual.follow_quality(_hero_rev)
+	if _appearance_rev != Run.appearance_rev and is_instance_valid(hero):
+		_appearance_rev = Run.appearance_rev
+		if not FighterVisual.is_placeholder(hero):
+			hero.configure(FighterVisual.hero_cfg())
 
 
 func refresh_hero() -> void:

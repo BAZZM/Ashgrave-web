@@ -6,7 +6,8 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const Art := preload("res://scripts/art.gd")  # Midjourney art read at run time; null (and the drawn look) when a file is missing
 const GOLD := Color(1.0, 0.84, 0.55)
-const SLOT_NAMES := {"weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
+const Lineage := preload("res://scripts/heir_lineage.gd")
+const SLOT_NAMES := {"lineage": "LINEAGE", "weapon": "WEAPONS", "helm": "HELMS", "armour": "ARMOUR", "shield": "SHIELDS", "ring": "RINGS", "ranged": "RANGED", "spell": "SPELLS", "supplies": "SUPPLIES"}
 
 var h: WorldHud
 
@@ -19,6 +20,8 @@ func _tabs() -> Array:
 	var out: Array = Items.SLOTS.duplicate()
 	if h.screen == "shop":
 		out.append("supplies")
+	elif h.fitting != null:
+		out.append("lineage")
 	return out
 
 
@@ -32,16 +35,43 @@ func _items() -> Array:
 		return ["flask"]
 	var out: Array = []
 	for id in Items.for_slot(h.tab):
-		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock.
-		if Run.data.inventory.has(id) or (h.screen == "shop" and not Items.info(id).get("loot", false)):
+		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock; the smith's
+		# weapon rack still shows it, as the ladder's found-only rungs, so the player sees what to hunt.
+		var found_only: bool = Items.info(id).get("loot", false)
+		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon")):
 			out.append(id)
+	if h.tab == "weapon" and h.screen == "shop":
+		var next := Items.next_tier("blade", Run.skill("blade"))
+		var near := Items.tier_limit("blade") if next == 0 else next - 1
+		out.sort_custom(func(a, b): return posmod(Items.tier(a) - near, Items.tier_limit("blade")) < posmod(Items.tier(b) - near, Items.tier_limit("blade")))
+	var equipped: String = Run.data.equipped.get(h.tab, "")
+	if out.has(equipped):
+		out.erase(equipped)
+		out.push_front(equipped)
 	return out
+
+
+func _columns() -> int:
+	return 2 if h._panel().size.x - 200.0 >= 540.0 else 1
+
+
+func _page_size() -> int:
+	return _columns() * maxi(1, int((h._panel().size.y - 184.0) / 104.0))
+
+
+func _page_rect() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.position.x + 16, p.position.y + 88 + _tabs().size() * 54.0, 150, 42)
+
+
+func _pages(items: Array) -> int:
+	return maxi(1, int(ceil(float(items.size()) / _page_size())))
 
 
 func _card_rect(i: int) -> Rect2:
 	var p := h._panel()
 	var avail := p.size.x - 200.0
-	var cols := 2 if avail >= 540.0 else 1
+	var cols := _columns()
 	var w := (avail - 14.0 * (cols - 1)) / cols
 	return Rect2(p.position.x + 182 + (i % cols) * (w + 14.0), p.position.y + 88 + (i / cols) * 104.0, w, 96)
 
@@ -51,7 +81,35 @@ func _sell_rect() -> Rect2:
 	return Rect2(p.end.x - 470, p.position.y + 14, 170, 56)
 
 
+func _forge_rect(i: int) -> Rect2:
+	var p := h._panel()
+	var w := (p.size.x - 214.0) * 0.5
+	return Rect2(p.position.x + 182 + (w + 10.0) * i, p.end.y - 82, w, 48)
+
+
+func _show_forge() -> bool:
+	return h.screen == "shop" and h.tab == "weapon" and not h.sell_mode and Run.upgrade_level(Run.data.equipped.weapon) < Items.UPGRADE_MAX
+
+
+func _job_rect() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.position.x + 16, p.end.y - 82, 150, 48)
+
+
+func can_track() -> bool:
+	return h.screen == "shop" and h.world.is_land and h.world.get("guide") != null and _job_rect().position.y > _page_rect().end.y
+
+
+func track() -> void:
+	var trail: Variant = h.world.guide
+	trail.toggle_job(true)
+	h._close()
+
+
 func press(pos: Vector2) -> void:
+	if can_track() and _job_rect().has_point(pos):
+		track()
+		return
 	if h._tap(h._close_rect()).has_point(pos):
 		h._close()
 		return
@@ -62,17 +120,45 @@ func press(pos: Vector2) -> void:
 	var tabs := _tabs()
 	for i in tabs.size():
 		if _tab_rect(i).has_point(pos):
+			if h.tab == "lineage" and h.fitting != null:
+				h.fitting.try_on(0)
 			h.tab = tabs[i]
+			h.page = 0
 			return
+	if h.tab == "lineage" and h.fitting != null:
+		_lineage_press(pos)
+		return
+	if _show_forge():
+		for i in 2:
+			if _forge_rect(i).has_point(pos):
+				_forge(Run.data.equipped.weapon, i == 1)
+				return
 	var items := _items()
-	for i in items.size():
+	var pages := _pages(items)
+	if pages > 1 and _page_rect().has_point(pos):
+		h.page = (h.page + 1) % pages
+		return
+	var first := mini(h.page, pages - 1) * _page_size()
+	for i in mini(items.size() - first, _page_size()):
 		if _card_rect(i).has_point(pos):
-			_use(items[i])
+			_use(items[first + i])
 			return
 
 
 func _use(id: String) -> void:
 	var tab := h.tab
+	if h.screen == "shop" and h.sell_mode:
+		if not Run.data.inventory.has(id) or Run.data.equipped.get(tab, "") == id or Items.STARTING.values().has(id):
+			h._say("The smith buys spare gear from your pack.")
+			return
+		var proceeds := int(int(Items.info(id).price) * 0.4)
+		Run.data.inventory.erase(id)
+		Run.data.gold += proceeds
+		Sfx.ui("coin")
+		Run.save()
+		h.page = mini(h.page, _pages(_items()) - 1)
+		h._say("Sold for %d garlic." % proceeds)
+		return
 	if id == "flask":
 		if int(Run.data.potions) >= Items.MAX_FLASKS:
 			h._say("You can carry no more flasks.")
@@ -82,55 +168,80 @@ func _use(id: String) -> void:
 			Run.data.gold -= Items.FLASK_PRICE
 			Run.data.potions += 1
 			Run.save()
+			Sfx.ui("coin")
+			h._say("Flask bought.")
+		return
+	if not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
+		h._say("Found: %s. Wield at %s." % [Items.info(id).get("drops", "the land's foes"), Items.gate_label(id)])
+		return
+	if not Run.can_use(id) and Run.data.equipped.get(tab, "") != id:
+		h._say("Tier %s opens at %s." % [Items.tier_name(id), Items.gate_label(id)])
 		return
 	if not Run.data.inventory.has(id):
 		var price := int(Items.info(id).price)
 		if int(Run.data.gold) < price:
-			h._say("Not enough garlic.")
+			var recipe := Craft.recipe_for_item(id)
+			var other := "" if recipe.is_empty() else " Forge at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level]
+			h._say("Needs %d more garlic.%s" % [price - int(Run.data.gold), other])
 			return
 		Run.data.gold -= price
 		Run.add_item(id)
 		Run.equip(id)
+		h.page = 0
 		Sfx.ui("coin")
 		h._say("Bought and equipped.")
 		h.world.refresh_hero()
 		return
 	if Run.data.equipped.get(tab, "") != id:
-		if h.sell_mode and h.screen == "shop":
-			if Items.STARTING.values().has(id):
-				h._say("Nobody wants that old thing.")
-				return
-			var price := int(int(Items.info(id).price) * 0.4)
-			Run.data.inventory.erase(id)
-			Run.data.gold += price
-			Sfx.ui("coin")
-			Run.save()
-			h._say("Sold for %d garlic." % price)
-			return
 		Run.equip(id)
+		h.page = 0
 		h._say("Equipped.")
 		h.world.refresh_hero()
 		return
 
 	if tab == "weapon" and h.screen == "shop":
-		var lvl := Run.upgrade_level(id)
-		if lvl >= Items.UPGRADE_MAX:
-			h._say("This blade can be honed no further.")
-			return
-		var cost := Items.upgrade_price(id, lvl)
-		if int(Run.data.gold) < cost:
-			h._say("Not enough garlic to hone it.")
-			return
-		Run.data.gold -= cost
-		Run.data.upgrades[id] = lvl + 1
-		Run.save()
-		h._say("Honed. The runes burn brighter.")
-		h.world.refresh_hero()
+		h._say("Choose how to improve the blade below." if _show_forge() else "This blade is fully honed.")
 	elif Items.STARTING[tab] == "":
 		Run.data.equipped[tab] = ""
 		Run.save()
 		h._say("Removed.")
 		h.world.refresh_hero()
+
+
+func _forge(id: String, combine: bool) -> void:
+	var lvl := Run.upgrade_level(id)
+	if combine:
+		var need := Items.combine_smithing(lvl)
+		if Run.spares(id) == 0 or Run.skill("smithing") < need:
+			h._say("Combining needs another copy and Smithing %d." % need)
+			return
+		Run.add_spare(id, -1)
+		Run.train("smithing", 40 * (lvl + 1))
+	else:
+		var cost := Items.upgrade_price(id, lvl)
+		if int(Run.data.gold) < cost:
+			var task: Dictionary = Run.data.task
+			var hint := "Take a job at the Tally Post in south Ballusbag."
+			if not task.is_empty():
+				if int(task.have) >= int(task.need):
+					hint = "Claim %d at the Tally Post." % int(task.gold)
+				else:
+					hint = "Tally Post job  %d/%d  •  Pays %d garlic." % [task.have, task.need, task.gold]
+			h._say("Need %d more garlic. %s" % [cost - int(Run.data.gold), hint])
+			return
+		Run.data.gold -= cost
+	Run.data.upgrades[id] = lvl + 1
+	var note := "%s +%d  •  +15%% base cut damage" % [Items.info(id).name, lvl + 1]
+	var excess := Run.spares(id) - (Items.UPGRADE_MAX - lvl - 1)
+	if excess > 0:
+		var proceeds := excess * int(int(Items.info(id).price) * 0.4)
+		Run.add_spare(id, -excess)
+		Run.data.gold += proceeds
+		note += "  •  Sold surplus for %d garlic" % proceeds
+	Run.save()
+	Sfx.ui("craft")
+	h._say(note)
+	h.world.refresh_hero()
 
 
 func _compare(id: String) -> Array:
@@ -139,7 +250,7 @@ func _compare(id: String) -> Array:
 		return out
 	var now := Run.stats()
 	var then := Run.stats_with(id)
-	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["dodge_max", "DODGE", 1.0],
+	for row in [["damage", "DMG", 1.0], ["max_hp", "HEALTH", 1.0], ["shield_max", "SHIELD", 1.0], ["defence", "DEF", 1.0], ["dodge_max", "DODGE", 1.0],
 			["slash_lock", "SPEED", -100.0], ["parry_window", "PARRY", 100.0], ["perfect_block", "BLOCK", 100.0]]:
 		var diff: float = (float(then[row[0]]) - float(now[row[0]])) * float(row[2])
 		if absf(diff) >= 0.5:
@@ -159,6 +270,12 @@ func draw(s: Vector2) -> void:
 	h._close_button(h._close_rect())
 	if screen == "shop":
 		h._box(_sell_rect(), sell_mode)
+		if can_track():
+			var jr := _job_rect()
+			h.draw_rect(jr, Color("#752128"))
+			h.draw_rect(Rect2(jr.position, Vector2(jr.size.x, 2)), GOLD)
+			var action := "FIND WORK" if Run.data.task.is_empty() else "TRACK JOB"
+			h._text(action if Look.touch() else "T   " + action, jr.get_center() + Vector2(0, 7), 17, Color.WHITE, true, 136)
 		h._text("SELLING" if sell_mode else "SELL GEAR", _sell_rect().get_center() + Vector2(0, 7), 17, Color.WHITE)
 	var tabs := _tabs()
 	for i in tabs.size():
@@ -167,12 +284,22 @@ func draw(s: Vector2) -> void:
 		h._text(SLOT_NAMES[tabs[i]], tr.get_center() + Vector2(0, 7), 18, Color.WHITE)
 		if tabs[i] != "supplies" and Run.data.equipped.get(tabs[i], "") != "":
 			h._diamond(Vector2(tr.end.x - 12, tr.position.y + 12), 5.0, GOLD)
+	if tab == "lineage" and h.fitting != null:
+		_draw_lineage(s)
+		return
 	var items := _items()
+	var pages := _pages(items)
+	var page := mini(h.page, pages - 1)
+	if pages > 1:
+		var pr := _page_rect()
+		h._box(pr)
+		h._text("%d / %d  ›" % [page + 1, pages], pr.get_center() + Vector2(0, 6), 17, Color.WHITE)
 	if items.is_empty():
-		h._text("Nothing here yet. The Smith sells these.", Vector2(p.position.x + 182 + (p.size.x - 200) * 0.5, p.position.y + 150), 20, Color(1, 1, 1, 0.6))
-	for i in items.size():
+		h._text("Nothing in this slot yet.", Vector2(p.position.x + 182 + (p.size.x - 200) * 0.5, p.position.y + 150), 20, Color(1, 1, 1, 0.6))
+	var first := page * _page_size()
+	for i in mini(items.size() - first, _page_size()):
 		var r := _card_rect(i)
-		var id: String = items[i]
+		var id: String = items[first + i]
 		if id == "flask":
 			h._box(r)
 			var fx := _card_icon(id, r)
@@ -190,8 +317,20 @@ func draw(s: Vector2) -> void:
 		var ix := _card_icon(id, r)
 		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
 		var name_w := r.size.x - 24 - ix - (72.0 if mastery else 0.0) if ix > 0.0 else r.size.x - 150
-		h._text(info.name + (" +%d" % lvl if lvl > 0 else ""), r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
-		h._text(Items.describe(id), r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix if ix > 0.0 else r.size.x - 140)
+		var rung := ("  " + Items.tier_name(id)) if Items.gate_skill(id) != "" else ""
+		if tab == "weapon" and Run.spares(id) > 0:
+			rung += "  (%d spare)" % Run.spares(id)
+		h._text(info.name + (" +%d" % lvl if lvl > 0 else "") + rung, r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
+		var found_only: bool = info.get("loot", false) and not owned
+		var detail := Items.describe(id)
+		var recipe := {} if owned else Craft.recipe_for_item(id)
+		if found_only:
+			detail = str(info.get("drops", "The land's foes"))
+		elif not recipe.is_empty():
+			detail = "Forge at %s %d  •  %s" % [Craft.SKILLS[recipe.skill].name, recipe.level, detail]
+		elif equipped and tab == "weapon":
+			detail = "Mastery %d / 5  •  %s" % [Run.mastery_level(id), detail]
+		h._text(detail, r.position + Vector2(16 + ix, 56), 14, Color(1, 1, 1, 0.75), false, r.size.x - 24 - ix)
 		if not equipped:
 			var x := r.position.x + 16 + ix
 			for tok in _compare(id):
@@ -203,40 +342,144 @@ func draw(s: Vector2) -> void:
 		if mastery:
 			h._text("Mastery %d" % Run.mastery_level(id), Vector2(r.end.x - (44 if ix > 0.0 else 64), r.position.y + (30 if ix > 0.0 else 60)), 13, Color(0.6, 0.9, 1.0))
 		var status := "EQUIPPED" if equipped else ("EQUIP" if owned else "%d GARLIC" % info.price)
-		if sell_mode and screen == "shop" and owned and not equipped:
-			status = "SELL %d" % int(int(info.price) * 0.4)
+		var locked := not equipped and not Run.can_use(id)
+		if locked:
+			status = Items.gate_label(id).to_upper()
+		elif found_only:
+			status = "FOUND ONLY"
+		if sell_mode and screen == "shop":
+			status = "SELL %d" % int(int(info.price) * 0.4) if owned and not equipped and not Items.STARTING.values().has(id) else "—"
 		var sc := GOLD if equipped else (Color.WHITE if owned else (Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= int(info.price) else Color(0.9, 0.35, 0.3)))
+		if (found_only or locked) and status != "SELL %d" % int(int(info.price) * 0.4):
+			sc = Color(0.7, 0.7, 0.7) if found_only else Color(0.9, 0.35, 0.3)
 		if ix > 0.0:
 			h.draw_rect(Rect2(r.position + Vector2(8, 70), Vector2(80, 20)), Color(0, 0, 0, 0.72))
 			h._text(status, r.position + Vector2(48, 86), 15, sc, true, 76.0)
 		else:
 			h._text(status, Vector2(r.end.x - 64, r.position.y + 36), 17, sc)
-		if equipped and tab == "weapon" and screen == "shop" and lvl < Items.UPGRADE_MAX:
-			var cost := Items.upgrade_price(id, lvl)
-			h._text("HONE %d GARLIC" % cost, Vector2(r.end.x - 74, r.position.y + 82), 15, Color(1.0, 0.85, 0.4) if int(Run.data.gold) >= cost else Color(0.9, 0.35, 0.3))
-
 	var foot := ""
 	var counts := Run.set_counts()
 	for set_id in counts:
 		foot += "%s set %d of 3: %s.   " % [Items.SETS[set_id].name, counts[set_id], Items.SETS[set_id].desc]
+	if _show_forge():
+		var id: String = Run.data.equipped.weapon
+		var level := Run.upgrade_level(id)
+		var cost := Items.upgrade_price(id, level)
+		var need := Items.combine_smithing(level)
+		var able := [int(Run.data.gold) >= cost, Run.spares(id) > 0 and Run.skill("smithing") >= need]
+		var actions := ["HONE (%d GARLIC)" % cost, "COMBINE (%d SPARE • SMITHING %d)" % [Run.spares(id), need]]
+		for i in 2:
+			var action := _forge_rect(i)
+			h._box(action, able[i])
+			h._text(actions[i], action.get_center() + Vector2(0, 6), 17, GOLD if able[i] else Color(1, 1, 1, 0.52), true, action.size.x - 18)
+		foot = "%s +%d  •  Adds 15%% base cut damage" % [Items.info(id).name, level + 1]
+	elif tab == "weapon":
+		foot = "Mastery earns perk points. Tower clears earn cinders for boons."
 	if h._note_age < 2.5:
 		foot = h._note
 	if foot != "":
 		h._text(foot, Vector2(p.position.x + 182 + (p.size.x - 200) * 0.5, p.end.y - 20), 17, Color(1, 1, 1, 0.9), true, p.size.x - 220)
 
 	var st := Run.stats()
+	if h.fitting != null:
+		_draw_fitting(s, st)
+		return
 	var lx := 44.0
-	var ly := s.y - 190.0
-	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 196), Color(0, 0, 0, 0.5))
+	var ly := s.y - 216.0
+	h.draw_rect(Rect2(lx - 14, ly - 34, 290, 222), Color(0, 0, 0, 0.5))
 	h._text("COMBAT %d" % Run.combat_level(), Vector2(lx, ly), 24, GOLD, false)
 	var rows := [["Health", "%d" % st.max_hp], ["Cut damage", "%.1f" % st.damage], ["Cuts a second", "%.1f" % (1.0 / float(st.slash_lock))],
-		["Shield", "%d" % st.shield_max], ["Dodge charges", "%d" % st.dodge_max]]
+		["Shield", "%d" % st.shield_max], ["Defence", "%d" % st.defence], ["Dodge charges", "%d" % st.dodge_max]]
 	for i in rows.size():
 		h._text(rows[i][0], Vector2(lx, ly + 32 + i * 26.0), 17, Color(1, 1, 1, 0.75), false)
 		h._text(rows[i][1], Vector2(lx + 210, ly + 32 + i * 26.0), 17, Color.WHITE, false)
+
+
+func _draw_fitting(s: Vector2, st: Dictionary) -> void:
+	var mid := s.x * 0.19
+	var edge := s.x * 0.36 - 20.0
+	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
+	var y := s.y - 155.0
+	h.draw_rect(Rect2(22.0, y, edge - 22.0, 131.0), Color(0.047, 0.037, 0.043, 0.9))
+	h.draw_line(Vector2(22, y), Vector2(edge, y), Color("#bc3933"), 2)
+	var preview := h.tab == "lineage" and h.page not in [0, 10]
+	var lv := Lineage.preview_level(h.page) if preview else Run.combat_level()
+	var label := ("PREVIEW" if preview else "COMBAT") + " %d   •   %s" % [lv, Lineage.NAMES[Lineage.rank_for(lv)]]
+	h._text(label, Vector2(38, y + 29), 19, GOLD, false, edge - 54)
+	var names := ["Health", "Damage", "Cuts / sec", "Shield", "Defence", "Dodges"]
+	var vals := ["%d" % st.max_hp, "%.1f" % st.damage, "%.1f" % (1.0 / float(st.slash_lock)), "%d" % st.shield_max, "%d" % st.defence, "%d" % st.dodge_max]
+	var w := (edge - 22.0) * 0.5
+	for i in names.size():
+		var pos := Vector2(38 + (i / 3) * w, y + 60 + (i % 3) * 27)
+		h._text(names[i], pos, 17, Color("#d9ceba"), false, w - 76.0)
+		h._text(vals[i], pos + Vector2(w - 52.0, 0), 17, Color.WHITE)
 
 
 ## An item card's icon (Art): frame and icon at the card's left, and how far its text moves right; 0 and nothing
 ## drawn when the item has no art, so the card looks as it did.
 func _card_icon(id: String, r: Rect2) -> float:
 	return 84.0 if Art.draw_item(h, id, Rect2(r.position + Vector2(8, 8), Vector2(80, 80))) else 0.0
+
+
+func _lineage_button(index: int) -> Rect2:
+	var p := h._panel()
+	var x := p.position.x + 182.0
+	var width := p.size.x - 200.0
+	var top := p.position.y + 88.0
+	if index < 0:
+		var cell := (width - 10.0) * 0.5
+		return Rect2(x + (0.0 if index == -2 else cell + 10.0), top, cell, 44)
+	var row := (p.size.y - 221.0) / 6.0
+	if index < 6:
+		return Rect2(x, top + 57 + row * index, width, row - 5)
+	var w := (width - 10.0) * 0.5
+	return Rect2(x + (0.0 if index == 6 else w + 10), p.end.y - 66, w, 48)
+
+
+func _lineage_press(pos: Vector2) -> void:
+	var next := -1
+	for i in range(-2, 8):
+		if not _lineage_button(i).has_point(pos):
+			continue
+		match i:
+			-1: next = 10
+			-2: next = 0
+			6: next = 10 if h.page >= 10 else 0
+			7: next = 17 if h.page >= 10 else 6
+			_: next = i + (11 if h.page >= 10 else 1)
+	if next >= 0:
+		h.page = next
+		h.fitting.try_on(next if next != 10 else 0)
+
+
+func _draw_lineage(s: Vector2) -> void:
+	var hollow := h.page >= 10
+	var rank := Lineage.rank_for(Run.combat_level())
+	var bits := Lineage.trophies(Run.data)
+	var live := h.page in [0, 10]
+	for i in [-2, -1, 6, 7]:
+		var rect := _lineage_button(i)
+		var label := "COMBAT LEVELS" if i == -2 else "HOLLOW ASSASSIN"
+		if i >= 6:
+			label = "MY LOOK" if i == 6 else ("TRY ALL TROPHIES" if hollow else "TRY COMBAT 90")
+		h._box(rect, (i == -2 and not hollow) or (i == -1 and hollow) or (i == 6 and live) or (i == 7 and h.page in [6, 17]))
+		h._text(label, rect.get_center() + Vector2(0, 6), 16, GOLD, true, rect.size.x - 12)
+	for i in 6:
+		var r := _lineage_button(i)
+		var selected := h.page == 17 or h.page == (11 if hollow else 1) + i
+		var owned := (bits & (1 << i)) != 0 if hollow else i <= rank
+		var name_: String = Lineage.TROPHIES[i][0] if hollow else Lineage.NAMES[i]
+		var desc: String = Lineage.TROPHIES[i][1] if hollow else Lineage.DETAILS[i]
+		var title := name_ if hollow else "%d   %s" % [Lineage.LEVELS[i], name_]
+		var status := "EARNED" if owned else "LOCKED"
+		if selected:
+			status = "PREVIEW"
+		elif not hollow and live and i == rank:
+			status = "WORN"
+		var mid := r.get_center().y
+		h.draw_rect(r, Color("#482027") if selected else Color("#21191d"))
+		h.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), GOLD if owned else Color("#57444a"))
+		h._text(title, Vector2(r.position.x + 15, mid - 3), 19, GOLD if owned else Color.WHITE, false, r.size.x - 120)
+		h._text(status, Vector2(r.end.x - 54, mid - 3), 13, GOLD if selected or owned else Color("#b5aab0"), true, 94)
+		h._text(desc, Vector2(r.position.x + 15, mid + 17), 15, Color("#d7c6bc"), false, r.size.x - 26)
+	_draw_fitting(s, Run.stats())

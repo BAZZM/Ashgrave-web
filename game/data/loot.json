@@ -22,15 +22,15 @@
  },
 
  "tables": {
-  "thrall": {"kind": "mob", "pools": ["grave"]},
-  "bandit": {"kind": "mob", "pools": ["outlaw"]},
-  "poacher": {"kind": "mob", "pools": ["outlaw", "beast"]},
-  "wight": {"kind": "mob", "pools": ["grave", "mire"]},
-  "hexer": {"kind": "mob", "pools": ["mire"]},
-  "brute": {"kind": "mob", "pools": ["forge"]},
-  "keeper": {"kind": "mob", "pools": ["ruin"]},
-  "seer": {"kind": "mob", "pools": ["ruin"]},
-  "pyre": {"kind": "mob", "pools": ["ash"]},
+  "thrall": {"kind": "mob", "pools": ["grave"], "entries": [{"id": "barrow_cleaver", "rarity": "uncommon", "chance": 0.06}, {"id": "bone", "rarity": "common", "chance": 0.6}]},
+  "bandit": {"kind": "mob", "pools": ["outlaw"], "entries": [{"id": "rook_talons", "rarity": "uncommon", "chance": 0.06}, {"id": "hide", "rarity": "common", "chance": 0.35}]},
+  "poacher": {"kind": "mob", "pools": ["outlaw", "beast"], "entries": [{"id": "rook_talons", "rarity": "uncommon", "chance": 0.06}, {"id": "hide", "rarity": "common", "chance": 0.65}]},
+  "wight": {"kind": "mob", "pools": ["grave", "mire"], "entries": [{"id": "gravecutter", "rarity": "uncommon", "chance": 0.06}]},
+  "hexer": {"kind": "mob", "pools": ["mire"], "entries": [{"id": "gravecutter", "rarity": "uncommon", "chance": 0.06}]},
+  "brute": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "iron_ore", "rarity": "common", "chance": 0.7}, {"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}, {"id": "iron_rivets", "rarity": "common", "chance": 0.35}]},
+  "keeper": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "cinder", "rarity": "common", "chance": 0.6}]},
+  "seer": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "choir_needles", "rarity": "rare", "chance": 0.06}]},
+  "pyre": {"kind": "mob", "pools": ["ash"], "entries": [{"id": "ashen_headsman", "rarity": "rare", "chance": 0.06}, {"id": "ember_studs", "rarity": "uncommon", "chance": 0.35}]},
 
   "ash_wolf": {"kind": "mob", "pools": ["beast"]},
   "barrow_knight": {"kind": "mob", "pools": ["grave", "sworn"]},
@@ -38,13 +38,13 @@
   "bell_wraith": {"kind": "mob", "pools": ["grave", "mire"]},
   "choir_cantor": {"kind": "mob", "pools": ["ruin"]},
   "choir_penitent": {"kind": "mob", "pools": ["ruin"]},
-  "ashborn_raider": {"kind": "mob", "pools": ["ash"]},
+  "raider": {"kind": "mob", "pools": ["ash"], "gold": 60},
   "ashborn_bruiser": {"kind": "mob", "pools": ["ash", "forge"]},
   "glass_golem": {"kind": "mob", "pools": ["ash", "forge"]},
 
   "lesser1": {"kind": "mob", "pools": ["grave"]},
   "lesser2": {"kind": "mob", "pools": ["grave", "mire"]},
-  "lesser3": {"kind": "mob", "pools": ["forge"]},
+  "lesser3": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}]},
   "lesser4": {"kind": "mob", "pools": ["sworn"]},
   "lesser5": {"kind": "mob", "pools": ["ash"]},
   "elite1": {"kind": "elite", "pools": ["sworn"]},
@@ -59,17 +59,21 @@
   "guardian5": {"kind": "boss", "pools": ["sworn", "grave"], "signature": [["stormcleaver", "rare"], ["ember_ring", "uncommon"]]},
   "usurper": {"kind": "boss", "pools": ["sworn"], "signature": [["oathkeeper", "rare"]]},
 
-  "drowned_abbess": {"kind": "boss", "pools": ["mire", "grave"], "signature": [["bell_bronze", "uncommon"], ["choir_needles", "rare"]]},
+  "abbess": {"kind": "boss", "pools": ["mire", "grave"], "gold": 140, "signature": [["bell_bronze", "uncommon"], ["choir_needles", "rare"]]},
   "ledger_dunn": {"kind": "boss", "pools": ["outlaw"], "signature": [["tally_page", "common"]]},
-  "big_gaz": {"kind": "boss", "pools": ["ash"], "signature": [["ember_glass_blade", "rare"]]},
-  "precentor": {"kind": "boss", "pools": ["ruin"], "signature": [["choir_fork", "uncommon"]]},
-  "unburied_king": {"kind": "boss", "pools": ["ruin", "grave"], "signature": [["crown_shard", "rare"], ["ashen_headsman", "rare"]]},
+  "gaz": {"kind": "boss", "pools": ["ash"], "gold": 260, "signature": [["ember_glass_blade", "rare"]]},
+  "precentor": {"kind": "boss", "pools": ["ruin"], "gold": 220, "signature": [["choir_fork", "uncommon"]]},
+  "king": {"kind": "boss", "pools": ["ruin", "grave"], "gold": 420, "signature": [["crown_shard", "rare"], ["ashen_headsman", "rare"]]},
 
   "jamsheed": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "entries": [
    {"id": "tally_page", "rarity": "common", "first": true},
    {"one_of": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver", "gravecutter", "oathkeeper", "rook_talons", "choir_needles", "barrow_cleaver", "ashen_headsman"], "rarity": "rare", "chance": 0.1},
    {"id": "ballad_breaker", "rarity": "legendary", "chance": 0.01},
    {"id": "cinder_vial", "rarity": "rare", "chance": 0.25}
+  ]},
+  "jamsheed_last": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "signature": [["ballad_breaker", "legendary"]], "entries": [
+   {"one_of": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver", "gravecutter", "oathkeeper", "rook_talons", "choir_needles", "barrow_cleaver", "ashen_headsman"], "rarity": "rare", "chance": 0.5},
+   {"id": "cinder_vial", "rarity": "rare", "chance": 1.0}
   ]}
  },
 

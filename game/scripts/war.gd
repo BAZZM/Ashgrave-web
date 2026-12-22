@@ -63,6 +63,8 @@ func start() -> Vector3:
 	var at := Vector2i(sim.bank.x + 300, sim.bank.z + 400)
 	if sim.players.has(ME):
 		at = Vector2i(sim.players[ME].x, sim.players[ME].z)
+		# A save made mid-walk holds the direction: the hero stands until the player moves it (_sent starts at zero).
+		sim.apply({"c": "stop", "p": ME})
 	else:
 		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y})
 	var ids: Array = sim.players.keys()
@@ -247,7 +249,7 @@ func _show(delta: float) -> void:
 				ow.hero_yaw = lerp_angle(ow.hero_yaw, yaw, minf(delta * 10.0, 1.0))
 				ow.look_cool -= delta
 				if ow.look_cool <= 0.0:
-					ow.cam_yaw = lerp_angle(ow.cam_yaw, ow.hero_yaw, minf(delta * 1.1, 1.0))
+					ow.cam_yaw = ow.mover.cam_follow(ow.cam_yaw, ow.hero_yaw, delta)
 			ow.hero.position = pos
 			ow.hero.rotation.y = ow.hero_yaw
 			ow.hero.set_walk(1.0 if moving else 0.0)

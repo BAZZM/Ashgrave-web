@@ -139,7 +139,7 @@ const WIDTH := 26.0
 
 
 ## A brush stroke from `a` to `b`: thin at the tail, full at two thirds, a point at the tip. Ink edge first.
-static func brush(ci: CanvasItem, a: Vector2, b: Vector2, width: float, col: Color, ink := 0.9) -> void:
+static func brush(ci: CanvasItem, a: Vector2, b: Vector2, width: float, col: Color, ink := 0.9, outline := 0.0) -> void:
 	var v := b - a
 	if v.length() < 2.0:
 		return
@@ -161,9 +161,13 @@ static func brush(ci: CanvasItem, a: Vector2, b: Vector2, width: float, col: Col
 	pts.append(body_end - n * head * 0.75)
 	back.reverse()
 	pts.append_array(back)
-	if ink > 0.0:
+	if ink > 0.0 or outline > 0.0:
 		var edge := pts.duplicate()
 		edge.append(pts[0])
+		if outline > 0.0:
+			# The ghost: the stroke's edge alone, in its own colour.
+			ci.draw_polyline(edge, col, outline, true)
+			return
 		ci.draw_polyline(edge, Color(INK, ink * col.a), 7.0, true)
 	ci.draw_colored_polygon(pts, col)
 
@@ -235,6 +239,68 @@ static func riposte(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
 	hud._text("RIPOSTE", c + Vector2(0, 78 if d.y >= 0.0 else -78), 26, BONE)
 
 
+## How the last parry or counter swipe went (duel.gd `grade`), for a second after it: the outline of the stroke that
+## was wanted with the stroke that was made over it, and under them a strip of the blow's last moments (the parry
+## window in bone, its perfect part in blood, the blow landing at the right end) with a mark where the swipe came.
+## A perfect parry shows the strip alone. Tune.READ grade_*.
+static func grade(hud: Control, duel: Duel, s: Vector2) -> void:
+	var g: Dictionary = duel.grade
+	var age := 0.3 if g.has("pin") else (Time.get_ticks_msec() - int(g.ms)) * 0.001
+	var life := float(Tune.READ.grade_time)
+	if age >= life or (g.kind == "riposte" and duel.e_state == Duel.EState.WINDUP):
+		return
+	var a := clampf((life - age) / 0.35, 0.0, 1.0) * clampf(age / 0.06, 0.0, 1.0) * float(Tune.READ.grade_alpha)
+	var c := anchor(duel, s)
+	var need: String = g.need
+	var u: Vector2 = g.v
+	var right := need != "" and u != Vector2.ZERO and Duel.swipe_letter(u) == need
+	if need != "" and not g.perfect:
+		var d: Vector2 = DIRS[need]
+		var half := LENGTH * 0.42
+		# While the blow is still winding up the tell's own arrow is the stroke that was wanted.
+		if duel.e_state != Duel.EState.WINDUP or not (Run.data.assist or duel.tutorial):
+			brush(hud, c - d * half, c + d * half, WIDTH, Color(BONE, a * 0.8), 0.0, 2.5)
+		if u != Vector2.ZERO:
+			brush(hud, c - u * half * 0.9, c + u * half * 0.9, WIDTH * 0.45, Color(Color.WHITE if right else Color(0.42, 0.42, 0.45), a * 0.9), 0.7)
+	var word := ""
+	var left := float(g.left)
+	var win := float(g.win)
+	var perf := float(g.perf)
+	match g.kind:
+		"riposte": word = "RIPOSTE MISSED"
+		"dodge": word = "NO PARRY FOR THIS: DODGE"
+		"feint": word = "A FEINT: WAIT"
+		"none": word = "NO PARRY"
+		"late": word = "%.2fs LATE" % float(g.late)
+		_:
+			if g.perfect:
+				word = "PERFECT"
+			elif g.hit:
+				word = "%.2fs BEFORE PERFECT" % (left - perf) if left > perf else "PARRY"
+			elif left > win:
+				word = ("WRONG WAY, AND " if not right else "") + "%.2fs TOO EARLY" % (left - win)
+			else:
+				word = "WRONG WAY"
+	var y := c.y + (96.0 if need != "U" and need != "D" else LENGTH * 0.42 + 34.0)
+	if g.kind in ["swipe", "none", "late"] and win > 0.0:
+		# The strip: `span` seconds before the blow on the left, the blow at 5/6, a little after it on the right.
+		var w := 230.0
+		var x0 := c.x - w * 0.5
+		var span := maxf(win * 2.2, 0.3)
+		var land := x0 + w * 0.84
+		var at := func(t: float) -> float: return clampf(land - (land - x0) * t / span, x0, x0 + w)
+		hud.draw_rect(Rect2(x0 - 2.0, y - 5.0, w + 4.0, 10.0), Color(INK, a * 0.75))
+		hud.draw_rect(Rect2(float(at.call(win)), y - 3.0, land - float(at.call(win)), 6.0), Color(BONE, a * 0.6))
+		hud.draw_rect(Rect2(float(at.call(perf)), y - 3.0, land - float(at.call(perf)), 6.0), Color(BLOOD, a))
+		hud.draw_rect(Rect2(land - 1.0, y - 8.0, 2.0, 16.0), Color(INK, a))
+		if g.kind != "none":
+			var x: float = at.call(-float(g.late) if g.kind == "late" else left)
+			hud.draw_rect(Rect2(x - 3.5, y - 12.0, 7.0, 24.0), Color(INK, a))
+			hud.draw_rect(Rect2(x - 1.5, y - 10.0, 3.0, 20.0), Color(Color.WHITE, a))
+		y += 30.0
+	hud._text(word, Vector2(c.x, y), 20, Color(BONE if g.hit else Color(0.85, 0.82, 0.78), a))
+
+
 ## Blade lock: the balance as a bar over the bound blades (the foe's red from the left, your bone from the right),
 ## and what to do.
 static func lock_bar(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
@@ -248,7 +314,7 @@ static func lock_bar(hud: Control, duel: Duel, s: Vector2, clock: float) -> void
 	hud.draw_rect(Rect2(r.position, Vector2(x - r.position.x, r.size.y)), BLOOD)
 	hud.draw_rect(Rect2(Vector2(x, r.position.y), Vector2(r.end.x - x, r.size.y)), BONE)
 	hud.draw_rect(Rect2(x - 4.0, r.position.y - 10.0, 8.0, r.size.y + 20.0), Color.WHITE.lerp(EMBER, 0.5 + 0.5 * sin(clock * 20.0)))
-	hud._text("DRAG TO PUSH", c + Vector2(0, 62), 26, BONE)
+	hud._text("MASH!  CLICK OR SPACE" if hud.call(&"_desk") else "MASH!  TAP TAP TAP", c + Vector2(0, 62), 26 + int(4.0 * absf(sin(clock * 15.0))), BONE)
 
 
 ## The red panel's overlay: black bars, a bone star where the blades met, one slash through it.
