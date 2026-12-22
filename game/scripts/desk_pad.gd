@@ -232,7 +232,12 @@ func _process(delta: float) -> void:
 		_flick_l = _flick_l and absf(l.x) > FLICK * 0.6
 	elif world != null:
 		_walk(world, l)
-		if absf(r.x) > DEAD and world.get("cam_yaw") != null:
+		var bld: Variant = world.get("build")
+		if bld != null and (l.length() > DEAD or r.length() > DEAD) and bld.get("mouse") != null:
+			bld.mouse = false  # the pad builds in front of the hero
+		if bld != null and bld.get("wheel") != null and bld.wheel.on:
+			bld.wheel.stick(r)
+		elif absf(r.x) > DEAD and world.get("cam_yaw") != null:
 			world.set("cam_yaw", float(world.get("cam_yaw")) - r.x * TURN * delta)
 			world.set("look_cool", 2.5)
 

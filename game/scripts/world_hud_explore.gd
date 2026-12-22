@@ -84,6 +84,8 @@ func press(index: int, pos: Vector2) -> void:
 		h.open("bag")
 	elif h._tap(b.map).has_point(pos):
 		h.open("map")
+	elif h._can_build() and bld != null and bld.active and not Look.touch() and bld.press(pos):
+		return
 	elif world.prompt() != "" and b.act.has_point(pos):
 		world.interact()
 	elif pos.x < size.x * 0.45 and h._stick_touch == -1:
@@ -312,6 +314,8 @@ func draw(s: Vector2) -> void:
 				var r: float = 17.0 * k * float(o[1])
 				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
 						at - dir * r * 0.6 - side * r * 0.8]), o[0])
+	if bld != null and h._can_build():
+		bld.wheel.draw(h)
 
 
 ## The names over villagers near the hero, behind an open conversation.
@@ -365,7 +369,7 @@ func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 	var ok: bool = bld.prompt() == "PLACE"
 	h._text(bld.status(), Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 180), 17, Color(0.6, 1.0, 0.65) if ok else Color(1.0, 0.6, 0.5))
 	if not Look.touch():
-		h._text("E place     X take down     1-9 piece     B done", Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 204), 14, Color(1, 1, 1, 0.55))
+		h._text("Click or E place     Drag to lay a run     Hold B or right mouse: wheel     X take down     Tap B: done", Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 204), 14, Color(1, 1, 1, 0.55))
 	else:
 		var tr: Rect2 = b.jump
 		h.draw_circle(tr.get_center(), 62.0, Color(0, 0, 0, 0.4))

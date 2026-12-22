@@ -8,9 +8,12 @@ extends RefCounted
 
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
 const CELL := 4.0
 const MAX_PIECES := 300
 const REACH := 3.5
+## How far from the hero the mouse may build.
+const MOUSE_REACH := 14.0
 ## kind: cell, roof, edge or prop. cost: materials (game/data/crafting.json). tall: blocks even a jump. station: a craft station.
 const PIECES := {
 	"floor": {"short": "FLOOR", "label": "Plank floor", "kind": "cell", "cost": {"oak_log": 3}},
@@ -28,6 +31,17 @@ const WALLED := ["wall", "door", "stone"]
 
 var ow: Node
 var active := false
+## The hold-and-flick menu.
+var wheel: RefCounted
+## The mouse aims (the HUD's _build_input says so when it moves; a gamepad takes it back), at this place on the screen.
+var mouse := false
+var at := Vector2.ZERO
+## A run being laid: the last piece laid, or [] when the button is up.
+var _run: Array = []
+## Where the run began, while it is one piece long and may still turn to follow the mouse.
+var _start := Vector3.INF
+## What was placed since the land was loaded, newest last: a list of pieces for each press or run.
+var _placed: Array = []
 var pick := "floor"
 ## Craft stations among the pieces, as land entities (Overworld._collect_ents adds them).
 var ents: Array = []
@@ -44,6 +58,9 @@ var _floors := {}
 
 func _init(owner_world: Node) -> void:
 	ow = owner_world
+	wheel = (load("res://scripts/overworld_build_wheel.gd") as GDScript).new(self)
+	mouse = not Look.touch()
+	at = ow.get_viewport().get_mouse_position()
 
 
 ## Read the save's pieces (JSON gives floats; the rules compare whole numbers) and build them.
@@ -62,10 +79,39 @@ static func slot(p: Array) -> String:
 	return "%s|%d|%d|%d" % [kind if kind != "prop" else "p", p[1], p[2], p[3] if kind == "edge" else 0]
 
 
-## The plan for placing the picked piece in front of the hero: {"p": piece, "ok": bool, "why": reason, "boxes": [...]}.
+## Where a piece goes: the ground under the mouse (within reach of the hero), else the spot in front of the hero.
+func spot() -> Vector3:
+	if mouse and not Look.touch():
+		var from: Vector3 = ow.cam.project_ray_origin(at)
+		var dir: Vector3 = ow.cam.project_ray_normal(at)
+		var p := from
+		# Long strides high up, short ones near the ground.
+		for i in 60:
+			var gap: float = p.y - ow.walk_y(p.x, p.z)
+			if gap <= 0.02:
+				break
+			p += dir * maxf(gap * 0.7, 0.15)
+		# The camera is low, so most of the screen is far away: aim there and the piece stands as far off as it may.
+		var hero := Vector3(ow.hero_pos.x, p.y, ow.hero_pos.z)
+		return hero + (p - hero).limit_length(MOUSE_REACH - CELL * 0.5)
+	return ow.hero_pos + Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw)) * REACH
+
+
+## The plan for placing the picked piece at spot(): {"p": piece, "why": reason or "", "boxes": [...]}.
 func plan() -> Dictionary:
-	var fwd := Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
-	var t: Vector3 = ow.hero_pos + fwd * REACH
+	var p := piece_at(spot())
+	return {"p": p, "why": _why_here(p), "boxes": boxes(p)}
+
+
+## why_not, and within the mouse's reach.
+func _why_here(p: Array) -> String:
+	if mouse and centre(p).distance_to(Vector2(ow.hero_pos.x, ow.hero_pos.z)) > MOUSE_REACH:
+		return "Too far, walk closer"
+	return why_not(p)
+
+
+## The picked piece on the grid at t.
+func piece_at(t: Vector3) -> Array:
 	var kind: String = PIECES[pick].kind
 	var p: Array
 	if kind == "prop":
@@ -87,7 +133,7 @@ func plan() -> Dictionary:
 				p = [pick, cx, cz, 1]
 			else:
 				p = [pick, cx + 1, cz, 1]
-	return {"p": p, "why": why_not(p), "boxes": boxes(p)}
+	return p
 
 
 ## "" when the piece may go there, else why not (shown on the HUD).
@@ -124,16 +170,198 @@ func why_not(p: Array) -> String:
 		var e := Vector3(c.x, 0, c.y)
 		if ow.hero_pos.distance_to(e) < 1.2:
 			return "Step back"
+	if def.kind == "edge":
+		# The mouse can point at the hero's own feet: a wall there would hold them.
+		var along := Vector2(CELL * 0.5, 0) if int(p[3]) == 0 else Vector2(0, CELL * 0.5)
+		var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+		if hero.distance_to(Geometry2D.get_closest_point_to_segment(hero, c - along, c + along)) < 0.9:
+			return "Step back"
 	return ""
 
 
 func place() -> void:
-	var why := add(plan().p)
+	var pl := plan()
+	var why: String = pl.why if pl.why != "" else add(pl.p)
+	if why == "":
+		_placed.append([pl.p])
+	tell(why)
+
+
+## Say why something was refused ("" when it was done).
+func tell(why: String) -> void:
 	if why != "":
 		Run.captions.append(why + ".")
-		Sfx.ui("ui_close")
-	else:
+	Sfx.ui("ui_close" if why != "" else "ui_click")
+
+
+## The mouse button goes down on the land: place there and start a run. False when nothing can go there (the press then
+## turns the camera, as it does when not building).
+func press(pos: Vector2) -> bool:
+	at = pos
+	mouse = true
+	var pl := plan()
+	if pl.why != "" or add(pl.p) != "":
+		return false
+	_run = pl.p
+	_start = spot()
+	_placed.append([pl.p])
+	Sfx.ui("ui_click")
+	return true
+
+
+## The mouse moves with the button down: lay on from the last piece, a straight line for walls. Pieces that may not go
+## where the run passes are left out.
+func drag(pos: Vector2) -> void:
+	at = pos
+	if _run.is_empty() or PIECES[_run[0]].kind == "prop":
+		return
+	lay(spot())
+
+
+func lay(t: Vector3) -> void:
+	_turn(t)
+	var a := Vector2i(_run[1], _run[2])
+	var to := Vector2i(floori(t.x / CELL), floori(t.z / CELL))
+	if PIECES[_run[0]].kind == "edge":
+		to = Vector2i(to.x, a.y) if int(_run[3]) == 0 else Vector2i(a.x, to.y)
+	var n := maxi(absi(to.x - a.x), absi(to.y - a.y))
+	if n == 0 or n > 12:
+		return
+	var laid := 0
+	for i in range(1, n + 1):
+		var p := [_run[0], a.x + roundi((to.x - a.x) * i / float(n)), a.y + roundi((to.y - a.y) * i / float(n)), _run[3]]
+		if _why_here(p) == "":
+			_pay(p)
+			(_placed[-1] as Array).append(p)
+			laid += 1
+	_run = [_run[0], to.x, to.y, _run[3]]
+	if laid > 0:
+		_changed()
 		Sfx.ui("ui_click")
+
+
+## A first wall that lies across the way the mouse then goes is laid again along it.
+func _turn(t: Vector3) -> void:
+	var d := t - _start
+	if not _start.is_finite() or maxf(absf(d.x), absf(d.z)) < CELL * 0.6:
+		return
+	var c := 0 if absf(d.x) > absf(d.z) else 1
+	if PIECES[_run[0]].kind == "edge" and c != int(_run[3]):
+		var p := [_run[0], floori(_start.x / CELL), roundi(_start.z / CELL), 0] if c == 0 else [_run[0], roundi(_start.x / CELL), floori(_start.z / CELL), 1]
+		var i := (Run.data.builds as Array).find(_run)
+		if i < 0 or _why_here(p) != "" or take(i) != "":
+			return
+		add(p)
+		_placed[-1] = [p]
+		_run = p
+	_start = Vector3.INF
+
+
+func release() -> void:
+	_run = []
+	_start = Vector3.INF
+
+
+## From the wheel: build this piece next.
+func choose(id: String) -> void:
+	pick = id
+	active = true
+
+
+func can_undo() -> bool:
+	return not _placed.is_empty()
+
+
+## Take back the last press or run. Returns "" or why not.
+func undo() -> String:
+	while not _placed.is_empty():
+		var some := false
+		var back: Array = _placed.pop_back()
+		back.reverse()
+		for p in back:
+			var i := (Run.data.builds as Array).find(p)
+			if i >= 0:
+				var why := take(i)
+				if why != "":
+					back.reverse()
+					_placed.append(back)
+					return why
+				some = true
+		if some:
+			return ""
+	return "Nothing to undo"
+
+
+func can_swap(i: int) -> bool:
+	return i >= 0 and i < (Run.data.builds as Array).size() and PIECES[Run.data.builds[i][0]].kind == "edge"
+
+
+## Change wall, doorway, stone wall or fence i into another: the old one's materials come back and pay toward it.
+func swap(i: int, id: String) -> String:
+	if not can_swap(i):
+		return "Point at a wall, doorway or fence to swap it"
+	var p: Array = Run.data.builds[i]
+	if p[0] == id:
+		return "It is a %s already" % String(PIECES[id].label).to_lower()
+	if not WALLED.has(id):
+		for q in Run.data.builds:
+			if PIECES[q[0]].kind == "roof" and _roof_needs(q, p):
+				return "Take the roof down first"
+	var net := {}
+	for m in PIECES[id].cost:
+		net[m] = -int(PIECES[id].cost[m])
+	for m in PIECES[p[0]].cost:
+		net[m] = int(net.get(m, 0)) + int(PIECES[p[0]].cost[m])
+	for m in net:
+		if Run.mat(m) + int(net[m]) < 0:
+			return "Needs %d more %s" % [-int(net[m]) - Run.mat(m), Craft.MATS[m].name]
+	for m in net:
+		Run.add_mat(m, int(net[m]))
+	for g in _placed:
+		var k := (g as Array).find(p)
+		if k >= 0:
+			g[k] = [id, p[1], p[2], p[3]]
+	Run.data.builds[i] = [id, p[1], p[2], p[3]]
+	_changed()
+	return ""
+
+
+func afford(id: String) -> bool:
+	for m in PIECES[id].cost:
+		if Run.mat(m) < int(PIECES[id].cost[m]):
+			return false
+	return true
+
+
+func cost_text(id: String) -> String:
+	var parts: Array = []
+	for m in PIECES[id].cost:
+		parts.append("%d %s" % [PIECES[id].cost[m], Craft.MATS[m].name])
+	return ", ".join(parts)
+
+
+## The piece the mouse is on, else the one nearest the spot in front of the hero: its index, or -1.
+func pointed() -> int:
+	if not mouse or Look.touch():
+		return _nearest(spot())
+	var from: Vector3 = ow.cam.project_ray_origin(at)
+	var dir: Vector3 = ow.cam.project_ray_normal(at)
+	var best := -1
+	var bd := INF
+	var list: Array = Run.data.builds
+	for i in list.size():
+		if centre(list[i]).distance_to(Vector2(ow.hero_pos.x, ow.hero_pos.z)) > MOUSE_REACH + CELL:
+			continue
+		for bx in boxes(list[i]):
+			# The box is the unit cube moved: meet it in its own space.
+			var inv: Transform3D = (bx[1] as Transform3D).affine_inverse()
+			var hit: Variant = AABB(Vector3.ONE * -0.5, Vector3.ONE).intersects_ray(inv * from, inv.basis * dir)
+			if hit != null:
+				var d := from.distance_to(bx[1] * (hit as Vector3))
+				if d < bd:
+					bd = d
+					best = i
+	return best
 
 
 ## Build piece p if the rules allow it, paying its cost. Returns "" or why not.
@@ -141,17 +369,28 @@ func add(p: Array) -> String:
 	var why := why_not(p)
 	if why != "":
 		return why
-	for m in PIECES[p[0]].cost:
-		Run.add_mat(m, -int(PIECES[p[0]].cost[m]))
-	(Run.data.builds as Array).append(p)
+	_pay(p)
 	_changed()
 	return ""
 
 
-## Take down the piece nearest the spot in front of the hero (within 3 m): its materials come back.
+func _pay(p: Array) -> void:
+	for m in PIECES[p[0]].cost:
+		Run.add_mat(m, -int(PIECES[p[0]].cost[m]))
+	(Run.data.builds as Array).append(p)
+
+
+## Take down the piece pointed at: its materials come back.
 func remove() -> void:
-	var fwd := Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
-	var t: Vector3 = ow.hero_pos + fwd * REACH
+	var i := pointed()
+	if i < 0:
+		Run.captions.append("Nothing of yours to take down here.")
+		return
+	tell(take(i))
+
+
+## The piece nearest t, within 3 m, or -1.
+func _nearest(t: Vector3) -> int:
 	var best := -1
 	var bd := 3.0
 	var list: Array = Run.data.builds
@@ -163,13 +402,7 @@ func remove() -> void:
 		if d < bd:
 			bd = d
 			best = i
-	if best < 0:
-		Run.captions.append("Nothing of yours to take down here.")
-		return
-	var why := take(best)
-	if why != "":
-		Run.captions.append(why + ".")
-	Sfx.ui("ui_close")
+	return best
 
 
 ## Take down piece i of Run.data.builds, giving its materials back. Returns "" or why not.
@@ -192,7 +425,9 @@ func take(i: int) -> String:
 func toggle() -> void:
 	active = not active
 	if active:
-		Run.captions.append("Building: pick a piece, then PLACE in front of you. TAKE gives a piece's materials back.")
+		Run.captions.append("Building: pick a piece, then PLACE in front of you. TAKE gives a piece's materials back." if Look.touch()
+			else "Building: click to place, drag to lay a run. Hold B or the right mouse button for the wheel.")
+	_run = []
 	_show_ghost()
 
 
@@ -204,13 +439,13 @@ func status() -> String:
 	var def: Dictionary = PIECES[pick]
 	if _plan.get("why", "") != "":
 		return "%s: %s" % [def.label, _plan.why]
-	var parts: Array = []
-	for m in def.cost:
-		parts.append("%d %s" % [def.cost[m], Craft.MATS[m].name])
-	return "%s: %s" % [def.label, ", ".join(parts)]
+	return "%s: %s" % [def.label, cost_text(pick)]
 
 
 func tick() -> void:
+	# Its button was let go where the HUD could not see it (a duel, a screen).
+	if wheel.on and not (Input.is_key_pressed(KEY_B) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
+		wheel.cancel()
 	if not active:
 		return
 	_plan = plan()
