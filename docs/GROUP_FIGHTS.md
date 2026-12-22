@@ -120,7 +120,7 @@ when someone falls or the mark changes. Phones: at most 3 foes and the existing 
 
 - One-on-one duels, PvP (`duel_pvp.gd`) and the tutorial fight do not change. The four `pin` scenarios stay
   untouched unless content tables gain rows (then re-take `pin-content` only, and say so).
-- Tick combat is on by default: every timer goes through `Tick.q`, input arrives via `_late`.
+- Tick combat is off by default (`--combat=tick`, `?combat=tick`; `docs/TICK_COMBAT.md`), so everything must work on both clocks: every timer goes through `Tick.q`, input arrives via `_late`.
 - New scripts load with `load()` at the point of use, never `preload`, and never from a one-on-one duel.
 - No new meshes, scenes or sounds (no Godot editor here): new foes are existing figures with `rig.json` kits and
   `over` looks; effects are drawn in code; materials only via `Mats`.
@@ -128,3 +128,59 @@ when someone falls or the mark changes. Phones: at most 3 foes and the existing 
   conductor consults for `gap_min`, `pending_max`, banned answers and party size) and the signal
   `beat_answered(beat, how)`. Do not rename those without telling it.
 - Save format and the online message format do not change.
+
+## Core API (lane 1)
+
+`game/scripts/duel_group.gd` is `Duel.group` in a fight that starts with more than one foe, else null (one-on-one, PvP:
+always test for null). `Duel._sim` calls its `tick(delta)` after the mark's own step. Times are game seconds.
+
+**Rows.** `Duel.others` holds the flanks' rows; `group.mark` is the mark's row. A row keeps its identity through target
+switches, so a role may store its own keys on it. Keys: `node, def, enc, role, idx` (place in the party), `side` (-1 left,
+1 right), `hp, pst, enr, spd`, `timer` (seconds until it wants a beat), `beat` ({} or its one beat), `tell` (seconds left
+while winding up, else 0). While a row is the mark its health and posture are `Duel.e_hp` and `e_posture`, not the row's.
+Role: the row's `role`, else `role` in its foes.json row, else from `ranged`: archer, hexer, or striker.
+
+**A beat** (the live one, on the row): `id, row, from, role, kind` ("blade", "shot", "hex"; the mark's also "thrust",
+"slam"), `need` ("L", "R", "U", "D", or "" = dodge or block only), `left` (seconds to landing), `wind`, `damage`, `power`
+(what a returned shot is reckoned from), `heavy`, `block`, `phase` ("queued", then "windup"), `on_land`.
+
+**Reading, for guides, plays and bots.** `group.beats(future := false)` gives copies, soonest first: `id, row, from, mark,
+role, kind, need, lands, windup, window, perfect, open, heavy, block, feint, side, phase, order`. `future` adds the flanks'
+queued beats and the mark's forecast blows (phase "coming"); do not draw those as certain, a parry changes them. `lands` is
+smoothed between ticks for the picture; decide things by `row.beat.left`. `Duel.grade` carries `from` for a flank's beat.
+
+**Roles (lane 2).** If `res://scripts/duel_roles.gd` exists the conductor makes one, `new(group)`, and calls:
+- `next_beat(row, ctx) -> Dictionary` (required) when a flank is ready. `{}` = the plain beat; `{"rest": s}` = nothing now,
+  ask again in `s`; else any beat keys to lay over the plain beat, plus `land` (earliest landing wanted), `anim`
+  (`[name, dir]`), `color` (the body tell). The conductor still chooses the place: at or after `land`, never earlier.
+  `ctx`: `party` (each `row, role, mark, side, hp, max_hp, posture, enraged`), `me`, `beats` (with future), `open`
+  (`[from, to]` of the mark's next opening), `progress`, `time`.
+- Optional: `tick(delta)` (not while frozen), `answered(beat, how)`, `hurt(row, dmg, how)`, `fell(row)`.
+- `on_land: Callable(beat)` runs only when the beat was not answered, before its damage. A hex: `{"kind": "hex",
+  "damage": 0.0, "on_land": f}`; it cannot be blocked, and the Ward spell eats it.
+
+The roles object has: `group.set_beat(row, spec)` (queue a beat now, for a play), `group.hurt(row, dmg, how)` (damage a flank;
+can kill), `group.ban(answer, seconds)`, `group.banned(answer)`, `group.bans()` (Bind), `group.num(key)` (a number of
+`Tune.GROUP` at this fight's progress), `group.frozen()`. Spells and the sidearm still strike only the mark.
+
+**Laws.** `Duel.laws`, set before the duel enters the tree: any `Tune.GROUP` name to an absolute value (`gap_min`,
+`pending_max`, `phrase_max`, `breath`, `open_cover`...), `party` (the most foes; it can lower the cap of 3 on a phone or
+Safe and 4 on a desktop at Full, not raise it), `ban` (array of "L", "R", "U", "D", "block", "dodge"). Read live, except
+`party`. Laws do nothing in a fight that starts one-on-one. Foes over the cap stay out of the fight.
+
+**Signal.** `Duel.beat_answered(beat, how)`, the mark's blows included; `how` is `parry, perfect, dodge, block, crush, hit`
+or `broken` (the mark was opened or turned from before it landed). Group fights only.
+
+**How the rules are kept.** `gap_min` is kept between a flank's beat and every other; the mark's own combo keeps its written
+rhythm, and `phrase_max` may be passed by the end of a combo under way. A beat whose window is about to open no longer
+moves; if the mark's next blow would crowd it, the mark's windup is longer. A tell that would wait more than `push_max`
+goes down and comes up again. `yield_max`: a mark about to begin a combo waits for a ready flank that would otherwise have no
+room. When the breath starts, a mark that was only waiting stands winded, so there is something to cut. An execution, clash
+or kill freezes beats and counts as a rest, but the flanks' waiting (`timer`) runs on.
+
+**Test arguments** (with `--autoplay=`): `--party=role:foe,...` (role may be left out; first is the mark), `--pack=N`,
+`--law=gap_min:1.2,party:2,ban:U,ban:block`, `--flankhp=0.2`, `--botswitch=SECONDS`, `--botmiss=0.3`. Under
+`--combat=tick` each beat logs `TICK n beat ...` and `TICK n answered ...`. The `GROUP` line: per kind `faced` = the sum of the
+outcomes after it (`parry` and `perfect` apart); `from` beats by member; `flankbeats`, `flank=` flanks only; `dmg` by role;
+`mingap`, `maxpend`, `maxrun` as reached/rule. Judge `mingap` under tick combat with the plain bot: the bots run at 4x, where
+the frame clock is coarse, and `--autoplay=perfect` moves landings itself.

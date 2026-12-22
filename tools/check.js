@@ -607,7 +607,7 @@ function groupLine(lines) {
 }
 scenario('duel-group', 'a mixed party fights at once: every member strikes, a flank is parried, a shot is sent back, a flank dies of one, a law caps the party', async (ctx) => {
   const runs = [
-    ['mixed', ['--party=striker:bandit,archer:poacher,striker:bandit', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
+    ['mixed', ['--party=striker:brute,archer:poacher,striker:brute', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
       (g.from.length !== 3 || g.from.some((n) => n < 1) ? 'a member of the party never struck' : null)
       || (g.flank.parry + g.flank.perfect < 1 ? 'no flank blade was parried' : null)
       || (g.flank.deflect < 1 ? 'no flank shot was deflected' : null)

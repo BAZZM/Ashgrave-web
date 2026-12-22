@@ -925,6 +925,7 @@ func _draw_buttons() -> void:
 			# The swipe that answers it: bone, ember when heavy, violet for a hex; full and pulsing once the window is open.
 			var col := Color(0.72, 0.45, 1.0) if beat.kind == "hex" else (Color(1.0, 0.48, 0.12) if beat.heavy else BONE)
 			var now: bool = beat.left <= duel.group.window_of(beat)
+			draw_circle(ac, 44.0, Color(0, 0, 0, 0.6))
 			_arrow(ac, _read().DIRS[beat.need], col if now else Color(col, 0.55), 58.0 + (8.0 * sin(_clock * 30.0) if now else 0.0), 9.0)
 		elif warn:
 			_text("!", ac + Vector2(0, 20), 60, acol)
