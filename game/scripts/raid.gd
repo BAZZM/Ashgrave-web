@@ -18,6 +18,7 @@ const Kit := preload("res://scripts/overworld_kit.gd")
 const Geo := preload("res://scripts/build_geo.gd")
 const Mats := preload("res://scripts/mats.gd")
 const Look := preload("res://scripts/look.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
 const ME := "me"
 const HIDE := 110.0
 const SHOW := 95.0
@@ -134,6 +135,7 @@ func _end() -> void:
 			fight._arrow_gone(id)
 	if (report.lost as Dictionary).is_empty() and not report.banner:
 		strength = mini(strength + 1, (Rules.RAID.kits as Array).size())
+	InkUi.release("raid ")
 	rules = null
 	sim = null
 	fight = null
@@ -552,14 +554,20 @@ func draw(h: WorldHud) -> void:
 			h.draw_arc(ow.cam.unproject_position(at), 26.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - job.left / full), 40, RED if job.what == "banner" else PAPER, 7.0, true)
 
 
-## A brushed strip under the buttons: what they are doing, and under it how the hero stands.
+## What they are doing, on a slip of paper under the buttons, stamped with the horn (red once they are at the wall), and how
+## the hero stands on a brush stroke under it.
 func _strip(h: WorldHud, words: String, under: String) -> void:
-	var c := Vector2(h.size.x * 0.5, 118)
-	var w := maxf(h.text_width(words, 22) * 0.5 + 46.0, 190.0)
-	h.draw_colored_polygon(PackedVector2Array([c + Vector2(-w, -14), c + Vector2(-w * 0.4, -24), c + Vector2(w * 0.7, -21), c + Vector2(w + 18, -6), c + Vector2(w * 0.8, 18), c + Vector2(-w * 0.5, 21), c + Vector2(-w - 14, 10)]), Color(INK, 0.86))
-	h._text(words, c + Vector2(0, 8), 22, PAPER)
+	var hot: bool = on() and rules.phase in ["siege", "storm"]
+	var w := maxf(ceilf((h.text_width(words, 22) + 124.0) / 40.0) * 40.0, 400.0)  # in steps: each width is a shape kept
+	var r := Rect2(maxf((h.size.x - w) * 0.5, 480.0), 104, w, 52)  # clear of the purse and the guide's line
+	var mid := r.get_center().x
+	InkUi.slip(h, r)
+	InkUi.seal(h, r.position + Vector2(12, 26), 32.0, "horn", false, RED if hot else InkUi.NAVY)
+	InkUi.words(h, h._font, words, r.get_center() + Vector2(20, 8), 22, Color("#A8341F") if hot else INK, w - 90.0, true)
 	if h._banner_age > 3.0 or h._banner == "":  # the alarm's own words stand there for a moment
-		h._text(under, c + Vector2(0, 46), 18, Color(PAPER, 0.95))
+		var uw := ceilf((h.text_width(under, 18) + 70.0) / 40.0) * 40.0
+		InkUi.stroke(h, Rect2(mid - uw * 0.5, 164, uw, 34), INK, 7, 0.72, "raid ")
+		InkUi.words(h, h._font, under, Vector2(mid, 187), 18, PAPER, -1.0, true)
 
 
 ## A named mark over a place, held at the screen's edge while it is out of sight.
@@ -594,16 +602,34 @@ func lines() -> Array:
 	return out
 
 
+## What happened, on paper; what they took on cloth beside it, thing by thing; and the walls as they stand now.
 func _draw_report(h: WorldHud) -> void:
 	var pen: Variant = h._part("clan")
-	var r := Rect2(h.size.x * 0.5 - 250, 60, 500, h.size.y - 130)
+	var lost: Array = (report.lost as Dictionary).keys()
+	var held: bool = lost.is_empty() and not report.banner
+	var stands: bool = ow.clan != null and ow.clan.has()
+	var tall := minf(h.size.y - 100.0, 600.0)
+	var top := (h.size.y - tall) * 0.5
+	h.draw_rect(Rect2(Vector2.ZERO, h.size), Color(INK, 0.35))
+	var wide := 470.0
+	var side := 330.0
+	var x := (h.size.x - wide - side - 56.0) * 0.5
+	var r := Rect2(x, top, wide, tall)
 	pen._paper(r)
-	pen._title("The raid" if not report.banner else "The banner is lost", Vector2(r.get_center().x, r.position.y + 70), 44, r.size.x - 60)
-	pen._stroke(Vector2(r.position.x + 40, r.position.y + 92), Vector2(r.end.x - 50, r.position.y + 92), 4.0)
-	var y := r.position.y + 134
+	pen._title("The banner is lost" if report.banner else "You held" if held else "They robbed you", r.position + Vector2(38, 74), 42, r.size.x - 76, Color("#1B6B48") if held else Color("#A8341F"), false)
+	var y := r.position.y + 118
 	for line: String in lines():
-		for row in h._wrap(line, 20, r.size.x - 84):
-			pen._ink(row, Vector2(r.position.x + 44, y), 20, RED.darkened(0.25) if line.begins_with("Taken") or line.begins_with("Your banner is") else INK, false)
-			y += 26
-		y += 6
-	pen._seal(Vector2(r.end.x - 66, r.end.y - 64), 46.0, "PLANT AGAIN" if report.banner else "CLOSE", 16, true)
+		for row in h._wrap(line, 19, r.size.x - 84):
+			pen._ink(row, Vector2(r.position.x + 40, y), 19, Color("#A8341F") if line.begins_with("Your banner is") else INK, false)
+			y += 25
+		y += 7
+	var c := Rect2(r.end.x + 56, top, side, tall - 86.0)
+	InkUi.cloth(h, c, Look.lean())
+	pen._title("Taken" if not lost.is_empty() else "Nothing taken", c.position + Vector2(28, 56), 32, c.size.x - 56, PAPER, false)
+	for i in lost.size():
+		var at := c.position + Vector2(24 + (i % 4) * 72 + 34, 112 + (i / 4) * 74)
+		pen._picture(lost[i], at, 58.0)
+		InkUi.tally(h, h._font, int(report.lost[lost[i]]), at + Vector2(-34, -18))
+	if stands and lost.size() <= 8:
+		pen._fort(Vector2(c.get_center().x, c.end.y - 126), ow.clan.state(), true)
+	pen._button(Rect2(c.position.x + 20, r.end.y - 60, c.size.x - 40, 60), "PLANT AGAIN" if report.banner else "CLOSE", true, 24)

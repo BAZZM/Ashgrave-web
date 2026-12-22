@@ -10,6 +10,7 @@ const Art := preload("res://scripts/art.gd")  # the title backdrop (ui_title_bac
 ## The title backdrop is kept at most this wide in memory (drawn at up to about 1180 px); 768 at Safe quality (the phone).
 const BACKDROP_PX := 1024
 const BACKDROP_PX_SAFE := 768
+const InkUi := preload("res://scripts/ink_ui.gd")  # the cel look's seals and brush strokes
 const GOLD := Color(1.0, 0.84, 0.55)
 const KIND_COLORS := {"guardian": Color(1.0, 0.35, 0.25), "elite": Color(1.0, 0.65, 0.25), "lesser": Color(0.95, 0.9, 0.8)}
 const KEYS := {"bag": "I", "map": "M", "skills": "K", "quests": "J"}
@@ -31,12 +32,14 @@ func _init(hud: WorldHud) -> void:
 
 
 func _moves() -> Rect2:
+	if Look.cel():
+		return Rect2(h.size.x - 114 - (6 if h.world.is_land else 3) * 86.0, 12, 80, 84)
 	return Rect2(h.size.x - 176, 104, 126, 48)
 
 
-## The clan's seal, under MOVES.
-func _clan_seal() -> Vector2:
-	return Vector2(h.size.x - 92, 200)
+## The clan's seal: at the end of the row beside MOVES, or under it in the fallback look.
+func _clan_seal() -> Rect2:
+	return Rect2(h.size.x - 114 - 7 * 86.0, 12, 80, 84) if Look.cel() else Rect2(h.size.x - 132, 160, 80, 80)
 
 
 ## A tap while exploring (no screen open).
@@ -50,7 +53,7 @@ func press(index: int, pos: Vector2) -> void:
 		return
 	var bld: Variant = h._builder()
 	if h._can_build():
-		if world.get("war") == null and pos.distance_to(_clan_seal()) < 42.0 and (bld == null or not bld.active):
+		if world.get("war") == null and h._tap(_clan_seal()).has_point(pos) and (bld == null or not bld.active):
 			h.open("clan")
 			return
 		if h._tap(h._buttons().build).has_point(pos):
@@ -175,11 +178,8 @@ func draw(s: Vector2) -> void:
 			h._text("!", world.cam.unproject_position(wp) + Vector2(0, -26), 38, Color(1.0, 0.85, 0.3, col.a))
 
 	if Look.cel() and war == null:
-		# A dark, cut paper edge keeps the counters legible against ash and snow.
-		h.draw_colored_polygon(PackedVector2Array([Vector2(30, 18), Vector2(382, 18), Vector2(351, 122), Vector2(30, 122)]), Color(0.055, 0.041, 0.052, 0.83))
-		if not Look.lean():
-			h.draw_rect(Rect2(30, 18, 6, 104), Color("#be2130"))
-			h.draw_line(Vector2(42, 60), Vector2(338, 60), Color("#813033"), 1.5)
+		InkUi.stroke(h, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
+		InkUi.stroke(h, Rect2(34, 62, 330, 58), InkUi.INK, 8, 0.72)
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
@@ -192,32 +192,41 @@ func draw(s: Vector2) -> void:
 		h._garlic(Vector2(68, 106), 11.0)
 		h._text("%d garlic     %d %s" % [Run.data.gold, Run.data.potions, "flask" if Run.data.potions == 1 else "flasks"], Vector2(86, 110), 19, Color.WHITE, false, 254)
 		var mr := _moves()
-		if Look.lean() and Look.cel():
-			h.draw_rect(mr, Color(0.055, 0.041, 0.052, 0.89))
+		if Look.cel():
+			_seal(mr, "moves", "Moves", "H")
 		else:
 			h._box(mr)
-		h._text("MOVES" if Look.touch() else "H   MOVES", mr.get_center() + Vector2(0, 7), 19, GOLD)
+			h._text("MOVES" if Look.touch() else "H   MOVES", mr.get_center() + Vector2(0, 7), 19, GOLD)
 
 	var b := h._buttons()
 	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
+		if Look.cel():
+			_seal(b[key], key, (key as String).capitalize(), KEYS[key])
+			continue
 		h._box(b[key])
 		h._text(key.to_upper(), (b[key] as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
 		if not Look.touch():
 			h._text(KEYS[key], Vector2((b[key] as Rect2).end.x - 12, (b[key] as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
 	if world.is_land and war == null:
-		h._box(b.online, Online.connected and Online.count() > 0)
 		var net := "OFFLINE"
 		if Online.enabled:
 			net = "ONLINE %d" % (Online.count() + 1) if Online.connected else "JOINING"
-		h._text(net, (b.online as Rect2).get_center() + Vector2(0, 8), 20, Color(0.6, 0.95, 1.0) if Online.connected else Color(1, 1, 1, 0.6))
+		if Look.cel():
+			_seal(b.online, "online", net.capitalize(), "", Online.connected and Online.count() > 0, 1.0 if Online.connected else 0.65)
+		else:
+			h._box(b.online, Online.connected and Online.count() > 0)
+			h._text(net, (b.online as Rect2).get_center() + Vector2(0, 8), 20, Color(0.6, 0.95, 1.0) if Online.connected else Color(1, 1, 1, 0.6))
 
 	var bld: Variant = h._builder()
 	if h._can_build():
 		var on: bool = bld != null and bld.active
-		h._box(b.build, on)
-		h._text("DONE" if on else "BUILD", (b.build as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
-		if not Look.touch():
-			h._text("B", Vector2((b.build as Rect2).end.x - 12, (b.build as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
+		if Look.cel():
+			_seal(b.build, "build", "Done" if on else "Build", "B", on)
+		else:
+			h._box(b.build, on)
+			h._text("DONE" if on else "BUILD", (b.build as Rect2).get_center() + Vector2(0, 8), 22, Color.WHITE)
+			if not Look.touch():
+				h._text("B", Vector2((b.build as Rect2).end.x - 12, (b.build as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
 		if on:
 			_draw_build(s, bld, b)
 		elif world.get("war") == null:
@@ -379,15 +388,18 @@ func _seal_word(word: String, at: Vector2, font_size: int, color: Color) -> void
 	h.draw_set_transform(Vector2.ZERO)
 
 
-## The clan's seal: paper and ink, no panel. While land is being chosen, what stands in the way, or that nothing does.
+## The clan's seal. While land is being chosen, what stands in the way, or that nothing does.
 func _draw_clan() -> void:
-	var c := _clan_seal()
-	h.draw_circle(c, 35.0, Color("#0D0F1A"))
-	h.draw_circle(c, 32.0, Color("#EFE7D2"))
-	_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
-	if not Look.touch():
-		_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	var cl: Variant = h.world.get("clan")
+	if Look.cel():
+		_seal(_clan_seal(), "clan", "Clan", "C", cl != null and cl.planting)
+	else:
+		var c := _clan_seal().get_center()
+		h.draw_circle(c, 35.0, Color("#0D0F1A"))
+		h.draw_circle(c, 32.0, Color("#EFE7D2"))
+		_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
+		if not Look.touch():
+			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	if cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
 		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
@@ -428,14 +440,17 @@ func _draw_dash(r: Rect2) -> void:
 			if fl > 0.0:
 				h._diamond(pc, 7.0 * (0.4 + 0.6 * fl), Color(GOLD.r, GOLD.g, GOLD.b, 0.35 + 0.65 * fl))
 		var x := 52.0 + n * 22.0 + 4.0
-		h.draw_rect(Rect2(x - 8, h.size.y - 63, 400, 36), Color(0.055, 0.04, 0.05, 0.78))
+		if Look.cel():
+			InkUi.stroke(h, Rect2(x - 22, h.size.y - 66, 440, 42), InkUi.INK, 6, 0.78)
+		else:
+			h.draw_rect(Rect2(x - 8, h.size.y - 63, 400, 36), Color(0.055, 0.04, 0.05, 0.78))
 		h._text("WASD  move    E  interact    SHIFT  dash    SPACE  jump", Vector2(x, h.size.y - 39.0), 16, Color.WHITE, false, 384)
 		return
 	if h._builder() == null or not h._builder().active:
 		_draw_jump(h._buttons().jump)
 	var can: bool = mover.dash_ready()
-	h._box(r, mover.dashing())
-	if not can and not mover.dashing():
+	_thumb(r, mover.dashing(), can)
+	if not Look.cel() and not can and not mover.dashing():
 		h.draw_rect(r, Color(0, 0, 0, 0.45))
 	h._text("DASH", r.get_center() + Vector2(0, 8), 22, Color(1, 1, 1, 1.0 if can else 0.5))
 	var pips: float = mover.dash_pips()
@@ -452,7 +467,25 @@ func _draw_dash(r: Rect2) -> void:
 func _draw_jump(r: Rect2) -> void:
 	var mover: Variant = h.world.mover
 	var can: bool = mover.jump_ready() or mover.air_jump_ready()
-	h._box(r, mover.airborne())
-	if not can and not mover.airborne():
+	_thumb(r, mover.airborne(), can)
+	if not Look.cel() and not can and not mover.airborne():
 		h.draw_rect(r, Color(0, 0, 0, 0.45))
 	h._text("JUMP", r.get_center() + Vector2(0, 8), 22, Color(1, 1, 1, 1.0 if can else 0.5))
+
+
+## One of the round seals along the top: its sign, its name under it and, with a keyboard, its key on a scrap of paper.
+func _seal(r: Rect2, sign_: String, label: String, key: String, lit := false, alpha := 1.0) -> void:
+	var at := Vector2(r.get_center().x, r.position.y + 32)
+	InkUi.seal(h, at, 30.0, sign_, lit, InkUi.NAVY, alpha)
+	h._text(label, Vector2(at.x, r.end.y - 4), 15, Color(1, 1, 1, alpha), true, r.size.x)
+	if key != "" and not Look.touch():
+		InkUi.seal(h, at + Vector2(23, 20), 10.0, "", false, InkUi.PAPER)
+		InkUi.words(h, h._font, key, at + Vector2(19 if key != "I" else 21, 25), 13)
+
+
+## A thumb button (DASH, JUMP): a seal in the cel look, a box before it.
+func _thumb(r: Rect2, lit: bool, can: bool) -> void:
+	if Look.cel():
+		InkUi.seal(h, r.get_center(), r.size.x * 0.46, "", lit, InkUi.NAVY, 0.9 if can or lit else 0.45)
+	else:
+		h._box(r, lit)

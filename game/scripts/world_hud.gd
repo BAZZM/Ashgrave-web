@@ -6,6 +6,7 @@ extends Control
 ##   world_hud_explore.gd   the title and the screen while exploring (labels over figures, buttons, stick, dash, tracker)
 ##   world_hud_talk.gd      a conversation
 ##   world_hud_gear.gd      the bag and the smith (gear by slot, buying, selling, honing)
+##   world_hud_bag.gd       the bag and the smith in the cel look, laid out on a cloth (world_hud_gear.gd draws the fallback look's)
 ##   world_hud_craft.gd     a crafting station and the trader (lists of recipes or materials)
 ##   world_hud_skills.gd    skills and perks
 ##   world_hud_journal.gd   the quest journal
@@ -43,8 +44,13 @@ var screen := "":
 var craft_skill := "smithing"
 var page := 0
 var tab := "weapon"
+var pick := ""  # the thing in the bag that is pointed at (world_hud_bag.gd)
 var build := Run.BUILD  # the build number on the title; pin_bot fixes it so a release does not change the pins
 
+## The cel look's screens are sheets of paper (ink_ui.gd): while one is being drawn, words are ink and boxes are brushwork.
+var _paper := false
+## Where the sheet is covered by something dark (a button's stroke, the map): words there stay pale.
+var _dark: Array[Rect2] = []
 var _font: Font
 var _stick_touch := -1
 var _stick_origin := Vector2.ZERO
@@ -93,7 +99,8 @@ var map:
 
 func _part(key: String) -> Variant:
 	if not _parts.has(key):
-		_parts[key] = (load("res://scripts/world_hud_%s.gd" % PARTS[key]) as GDScript).new(self)
+		var file: String = "bag" if key == "gear" and Look.cel() else PARTS[key]
+		_parts[key] = (load("res://scripts/world_hud_%s.gd" % file) as GDScript).new(self)
 	return _parts[key]
 
 
@@ -165,13 +172,23 @@ func open(which: String) -> void:
 	screen = which
 	page = 0
 	_jr_page = 0
-	tab = "weapon"
+	tab = "all" if which == "bag" and Look.cel() else "weapon"
+	pick = ""
+	if Look.cel():
+		sell_mode = false
 	world.stick = Vector2.ZERO
 	_stick_touch = -1
 
 
 func _buttons() -> Dictionary:
 	var s := size
+	if Look.cel():
+		# Round seals (ink_ui.gd), each with its name under it.
+		var seals := {"act": Rect2(s.x - 230, s.y - 220, 170, 170), "dash": Rect2(s.x - 380, s.y - 180, 130, 130), "jump": Rect2(s.x - 380, s.y - 370, 130, 130)}
+		var row := ["bag", "map", "skills", "quests", "online", "build"]
+		for i in row.size():
+			seals[row[i]] = Rect2(s.x - 114 - i * 86.0, 12, 80, 84)
+		return seals
 	return {
 		"act": Rect2(s.x - 230, s.y - 220, 170, 170),
 		"dash": Rect2(s.x - 380, s.y - 180, 130, 130),
@@ -191,6 +208,8 @@ func _toggle_quality() -> void:
 
 
 func _panel() -> Rect2:
+	if screen == "store" and Look.cel():
+		return Rect2(size.x * 0.36, 24, size.x * 0.64 - 40, size.y - 48)  # laid out on cloth (world_hud_bag.gd)
 	if screen in ["map", "skills", "craft", "store", "quests", "perks", "boons", "players", "moves"]:
 		return Rect2(50, 30, size.x - 100, size.y - 60)
 
@@ -264,6 +283,12 @@ func _input(event: InputEvent) -> void:
 		elif event.index == _look_touch:
 			world.cam_yaw -= event.relative.x * 0.006
 			world.look_cool = 2.5
+	elif event is InputEventMouseMotion:
+		if screen in ["bag", "shop", "store"] and Look.cel():
+			gear.hover(event.position)
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if screen in ["bag", "shop", "store"] and Look.cel():
+			gear.turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_E, KEY_SPACE, KEY_ENTER:
@@ -448,7 +473,7 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen in ["map", "skills", "moves"]:
 		_close()
 		return
-	if screen in ["craft", "store"]:
+	if screen == "craft" or (screen == "store" and not Look.cel()):
 		lists.press(pos)
 		return
 	if screen != "":
@@ -476,6 +501,8 @@ func _process(delta: float) -> void:
 		if Art.cached() > 0:
 			Art.release("icon_")
 			Art.release("frame_")
+		if Look.cel():
+			explore.InkUi.release("bag ")
 		_art_screen = screen
 	if _art_title and world.started:
 		Art.release("ui_title")
@@ -490,6 +517,7 @@ func _process(delta: float) -> void:
 		_caption_age += delta
 		if _caption_age > 3.0 + _caption.length() * 0.05:
 			_caption = ""
+			explore.InkUi.release("say ")
 	if screen in STILL and world.started:
 		var key := _still_key()
 		if key == _drawn_key:
@@ -503,7 +531,7 @@ func _process(delta: float) -> void:
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from
 ## Run.data and the fixed tables), the quest revision, the input device's wording and the quality level (the faces).
 func _still_key() -> Array:
-	return [screen, fitting != null, size, tab, page, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
+	return [screen, fitting != null, size, tab, page, pick, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
@@ -537,6 +565,10 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
 	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
+	if _paper and not _on_dark(pos):
+		draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, _inked(color))
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_string_outline(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 6 if f == _font else 4, Color(0, 0, 0, color.a * 0.8))
 	draw_string(f, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.ui_text(color))
 	draw_set_transform(Vector2.ZERO)
@@ -548,18 +580,62 @@ func _wrapped(text: String, center: Vector2, font_size: int, color: Color, width
 	var top := center.y - (lines.size() - 1) * lh * 0.5
 	var box := Rect2(center.x - width * 0.5 - 24, top - lh, width + 48, lines.size() * lh + lh * 0.7)
 	box.position.y -= maxf(0, box.end.y - bottom)
-	draw_rect(box, Color(0, 0, 0, 0.62 * color.a))
+	if Look.cel():
+		explore.InkUi.stroke(self, box.grow_individual(22, 0, 34, 4), explore.InkUi.INK, 7, 0.8 * color.a, "say ")
+	else:
+		draw_rect(box, Color(0, 0, 0, 0.62 * color.a))
 	for i in lines.size():
 		_text(lines[i], Vector2(center.x, box.position.y + (i + 1) * lh), font_size, color)
 	return box
 
 
 func _box(r: Rect2, lit := false) -> void:
+	if _paper:
+		_brushed(r, lit)
+		return
 	if Look.cinder():
 		LookUi.box(self, r, lit, 53.0 if screen == "talk" else 78.0)
 		return
 	draw_rect(r, Color(0.16, 0.13, 0.09, 0.96) if lit else Color(0.09, 0.08, 0.08, 0.94))
 	draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.95 if lit else 0.45), false, 2.0)
+
+
+## `_box` on paper. A button is a brush stroke (vermilion when lit); a card is no box at all, only a dry line under it,
+## with a wash of brass behind the ones that are lit.
+func _brushed(r: Rect2, lit: bool) -> void:
+	var ink := explore.InkUi
+	if r.size.y <= 62.0 and r.size.x <= 260.0 or screen == "talk":
+		ink.stroke(self, r, ink.RED if lit and screen != "talk" else ink.NAVY, int(r.position.x) % 9, 1.0, "bag ")
+		_dark.append(r)
+		return
+	if lit:
+		ink.stroke(self, r.grow_individual(4, -2, 10, -4), ink.BRASS, int(r.position.y) % 9, 0.34, "bag ")
+	ink.rule(self, Vector2(r.position.x + 6.0, r.end.y + 1.0), r.size.x - 12.0)
+
+
+## A sheet of paper to write on, over `r`: what is drawn after it, until the frame ends, is ink. `hung`: from a rod.
+func _sheet(r: Rect2, hung := false) -> void:
+	explore.InkUi.slip(self, r)
+	if hung:
+		explore.InkUi.rod(self, r.position + Vector2(0, 2), r.size.x)
+	_paper = true
+
+
+## A colour meant for a dark screen, as ink on paper: warnings and gains keep their hue, the rest is ink, fainter if it was.
+func _inked(c: Color) -> Color:
+	var a := clampf(c.a + 0.12, 0.55, 1.0)
+	if c.s < 0.2 or (c.h > 0.07 and c.h < 0.2):
+		return Color(explore.InkUi.INK, a)
+	if c.h >= 0.2 and c.h < 0.46:
+		return Color("#1B6B48")
+	return Color(explore.InkUi.NAVY, a) if c.h >= 0.46 and c.h < 0.8 else Color("#A8341F")
+
+
+func _on_dark(pos: Vector2) -> bool:
+	for r in _dark:
+		if r.has_point(pos):
+			return true
+	return false
 
 
 func _diamond(c: Vector2, r: float, col: Color) -> void:
@@ -602,6 +678,9 @@ func _garlic(c: Vector2, r: float) -> void:
 
 ## The close button (a box with a cross) of the gear and list screens.
 func _close_button(cr: Rect2) -> void:
+	if Look.cel():
+		explore.InkUi.seal(self, cr.get_center(), 26.0, "close", false, explore.InkUi.RED)
+		return
 	_box(cr)
 	draw_line(cr.position + Vector2(18, 18), cr.end - Vector2(18, 18), Color.WHITE, 4.0)
 	draw_line(cr.position + Vector2(42, 18), cr.position + Vector2(18, 42), Color.WHITE, 4.0)
@@ -609,14 +688,20 @@ func _close_button(cr: Rect2) -> void:
 
 ## The backdrop and frame of a full-panel screen.
 func _shade(s: Vector2) -> Rect2:
-	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.78))
 	var p := _panel()
+	if Look.cel():
+		draw_rect(Rect2(Vector2.ZERO, s), Color(explore.InkUi.INK, 0.5))
+		_sheet(p, true)
+		return p
+	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.78))
 	_box(p)
 	return p
 
 
 func _draw() -> void:
 	var s := size
+	_paper = false
+	_dark.clear()
 	if not Look.cinder():  # the look darkens the frame's edge itself (Look._veil)
 		draw_texture_rect(_vignette, Rect2(Vector2.ZERO, s), false)
 	if not world.started:
@@ -633,7 +718,8 @@ func _draw() -> void:
 		"players": players.draw(s)
 		"clan", "vault": _part("clan").draw(s)
 		"talk": talker.draw(s)
-		"craft", "store": lists.draw(s)
+		"craft": lists.draw(s)
+		"store" when not Look.cel(): lists.draw(s)
 		_: gear.draw(s)
 
 
