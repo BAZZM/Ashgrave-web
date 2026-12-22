@@ -105,6 +105,7 @@ func _track(dt: float) -> void:
 			tries += 1
 			grades = {}
 			margins = []
+			line("begin try=%d" % tries)
 			_begin()
 		return
 	clock += dt

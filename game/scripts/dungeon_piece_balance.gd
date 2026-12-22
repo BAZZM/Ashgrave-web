@@ -13,7 +13,7 @@ extends "res://scripts/dungeon_crossing.gd"
 ##   tell     seconds a gust gathers (1.15)
 ##   window   seconds of the answer's window before skills (the duel's 0.3, times its ease for the hall's level)
 ##   drift    how fast walking tips the bar, shares a second at its worst (0.3)
-##   tip      what an unanswered gust or weight adds, share of a half bar (0.6)
+##   tip      what an unanswered gust or weight adds, share of a half bar (0.65)
 ##   pace     walking speed on the beam, share of the walk (0.5)
 ##   weights  [{"at": 0 to 1 along the beam, "period": 2.8, "phase": 0 to 1}]
 ##   xp       Agility for the first crossing (60; 8 for each later one)
@@ -21,9 +21,13 @@ extends "res://scripts/dungeon_crossing.gd"
 const LATE := 0.15
 ## Shares of `tip` that get through.
 const LEAK := {"ok": 0.25, "held": 0.5, "wrong": 1.2}
-const LEAN := 0.5
+const LEAN := 0.42
+## A blow that throws the hero the other way keeps this much of the old tilt; each blow unanswered makes the next this
+## much harder, until one is answered: one mistake can be leaned out, two in a row are a fall.
+const TURN := 0.1
+const SHAKEN := 0.4
 ## The bar runs away from its middle by this share of itself a second, and comes back by SETTLE when standing still.
-const TOPPLE := 0.35
+const TOPPLE := 0.45
 const SETTLE := 0.4
 ## A weight reaches this far along the beam.
 const REACH := 0.6
@@ -42,6 +46,7 @@ var _edge := false
 var _walked := 0.0
 var _most := 0.0
 var _creak := false
+var _shaken := 0
 var _seed := 1.0
 var _weights: Array = []
 var _time := 0.0
@@ -112,6 +117,7 @@ func _dress() -> void:
 
 func _begin() -> void:
 	tilt = 0.0
+	_shaken = 0
 	_blows = []
 	_n = 0
 	_next = _gap() * 0.6
@@ -157,7 +163,7 @@ func _tell_time() -> float:
 
 
 func _tip() -> float:
-	return float(data.get("tip", 0.6))
+	return float(data.get("tip", 0.65))
 
 
 func _pace() -> float:
@@ -222,16 +228,23 @@ func _run(b: Dictionary, dt: float) -> void:
 		dg.sfx.play("whoosh", -2.0, 0.05, 0.8)
 		if signf(_lean) == -b.push and absf(_lean) > 0.5:
 			_done(b, "held", b.left)
-			tilt += b.push * _tip() * float(LEAK.held)
+			_hit(b.push, float(LEAK.held))
 			dg.sfx.layer("L6")
 			dg.hero.play(&"guard")
 			tell().say("HELD", true)
 			return
-		tilt += b.push * _tip()
+		b.was = tilt
+		_hit(b.push, 1.0)
+		_shaken += 1
 		dg.hero.play(&"hit", 1 if b.push > 0.0 else -1, 0.08)
 		dg.sfx.layer("L5")
 	if b.landed and b.left < -LATE:
 		_done(b, "miss", b.left)
+
+
+## A blow (a share of it) gets through.
+func _hit(push: float, share: float) -> void:
+	tilt = tilt * (TURN if signf(tilt) == -push else 1.0) + push * _tip() * share * (1.0 + SHAKEN * _shaken)
 
 
 func _done(b: Dictionary, grade: String, left: float) -> void:
@@ -264,18 +277,23 @@ func _answer(lean: float, swipe: bool) -> void:
 		return  # leaning the drift out, not an answer; the bar pays for it itself
 	if lean == b.push:
 		_done(b, "wrong", left)
-		tilt += b.push * _tip() * (float(LEAK.wrong) if not b.landed else 0.3)
+		_hit(b.push, float(LEAK.wrong) if not b.landed else 0.3)
+		_shaken += 1
 		dg.hero.play(&"hit", 1 if b.push > 0.0 else -1, 0.08)
 		dg.sfx.layer("L5")
 		tell().say("WRONG WAY", false)
 	elif b.landed:
-		tilt -= b.push * _tip() * 0.5
+		tilt = (tilt + float(b.was)) * 0.5
 		_done(b, "late", left)
 		dg.sfx.layer("L6")
 		tell().say("%.2fs LATE" % -left, false)
 	else:
 		var best := left <= perfect(b.total)
-		tilt = 0.0 if best else tilt + b.push * _tip() * float(LEAK.ok)
+		_shaken = 0 if best else maxi(_shaken - 1, 0)
+		if best:
+			tilt = 0.0
+		else:
+			tilt += b.push * _tip() * float(LEAK.ok)
 		if b.has("w"):
 			b.w.bounce = true
 		_done(b, "perfect" if best else "ok", left)
