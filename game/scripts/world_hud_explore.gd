@@ -50,7 +50,7 @@ func press(index: int, pos: Vector2) -> void:
 			return
 		if bld != null and bld.active:
 			var bar := h._build_bar()
-			for i in bar.size():
+			for i in bar.size() if Look.touch() else 0:
 				if h._tap(bar[i], 6.0).has_point(pos):
 					bld.pick = bld.ORDER[i]
 					return
@@ -359,18 +359,20 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 ## While building: the piece bar (its key on a keyboard), what the picked piece needs or why it cannot go there, and TAKE.
 func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 	var bar := h._build_bar()
-	for i in bar.size():
-		var id: String = bld.ORDER[i]
-		var r: Rect2 = bar[i]
-		h._box(r, id == bld.pick)
-		h._text(String(bld.PIECES[id].short), r.get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
-		if not Look.touch():
-			h._text(str(i + 1), Vector2(r.end.x - 9, r.position.y + 14), 12, Color(1, 1, 1, 0.5))
-	var ok: bool = bld.prompt() == "PLACE"
-	h._text(bld.status(), Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 180), 17, Color(0.6, 1.0, 0.65) if ok else Color(1.0, 0.6, 0.5))
+	var mid: float = (bar[0].position.x + bar[-1].end.x) * 0.5
+	var hue := Color(0.6, 1.0, 0.65) if bld.prompt() == "PLACE" else Color(1.0, 0.6, 0.5)
 	if not Look.touch():
-		h._text("Click or E place     Drag to lay a run     Hold B or right mouse: wheel     X take down     Tap B: done", Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 204), 14, Color(1, 1, 1, 0.55))
+		# Mouse, keys and pad choose on the wheel, so the row of boxes is for fingers only.
+		# Left of the MOVES card; the wheel says the same itself while it is open.
+		if not bld.wheel.on:
+			h._text(bld.status(), Vector2(mid - 60.0, 124), 20, hue)
+			h._text("Click: place     Drag: lay a run     Hold B or right mouse: wheel     Tap B: done", Vector2(mid - 60.0, 150), 14, Color(1, 1, 1, 0.75), true, 620.0)
 	else:
+		for i in bar.size():
+			var id: String = bld.ORDER[i]
+			h._box(bar[i], id == bld.pick)
+			h._text(String(bld.PIECES[id].short), bar[i].get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
+		h._text(bld.status(), Vector2(mid, 180), 17, hue)
 		var tr: Rect2 = b.jump
 		h.draw_circle(tr.get_center(), 62.0, Color(0, 0, 0, 0.4))
 		h.draw_arc(tr.get_center(), 62.0, 0, TAU, 40, Color(1, 1, 1, 0.6), 3.0, true)

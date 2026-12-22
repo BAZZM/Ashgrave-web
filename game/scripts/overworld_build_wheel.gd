@@ -12,10 +12,12 @@ const HUB := 0.27  # of R: inside it nothing is chosen
 const RING := 0.6  # of R: beyond it a slice's own choices are
 const FAN := {"BUILD": 0.37, "SWAP": 0.42}  # radians a choice takes
 const TAP_MS := 220
-const INK := Color("#0E0C0B")
-const DEEP := Color("#2A2624")
-const BONE := Color("#E8E0CF")
-const BLOOD := Color("#B3121B")
+const SEAL := 43.0  # how big a slice's round seal is
+const SLIP := 32.0  # and one of its choices
+# Medieval Ninja Magic: paper and brush ink, vermilion for what is chosen.
+const INK := Color("#0D0F1A")
+const PAPER := Color("#EFE7D2")
+const RED := Color("#D23A2A")
 
 var b: RefCounted  # overworld_build.gd
 var on := false
@@ -117,25 +119,22 @@ func cancel() -> void:
 	on = false
 
 
+## No panel: a brushed ring over the world, a paper seal for each slice, and its choices as smaller ones outside it.
 func draw(h: WorldHud) -> void:
 	# A quick tap shows no wheel.
 	if not on or (_by_tap and slice < 0 and Time.get_ticks_msec() - _since < TAP_MS):
 		return
-	h.draw_rect(Rect2(Vector2.ZERO, h.size), Color(0, 0, 0, 0.45))
+	h.draw_rect(Rect2(Vector2.ZERO, h.size), Color(INK, 0.3))
+	_ring(h, R * 0.46)
 	for i in 4:
-		var mid := i * PI * 0.5 - PI * 0.5
 		var idle: bool = (i == 1 and not b.can_swap(target)) or (i == 2 and not b.can_undo()) or (i == 3 and target < 0)
-		_seg(h, HUB, RING, mid, PI * 0.5, BLOOD if i == slice else INK)
-		h._text(SLICES[i], at + Vector2.from_angle(mid) * R * 0.435 + Vector2(0, 7), 19, Color(BONE, 0.4 if idle and i != slice else 1.0))
+		_seal(h, at + Vector2.from_angle(i * PI * 0.5 - PI * 0.5) * R * 0.46, SEAL, SLICES[i], 18, i == slice, idle)
 	if slice >= 0:
 		var list := kids(slice)
 		for j in list.size():
-			var fan: float = FAN[SLICES[slice]]
-			var mid := slice * PI * 0.5 - PI * 0.5 + (j - (list.size() - 1) * 0.5) * fan
-			_seg(h, RING + 0.02, 1.0, mid, fan, BLOOD if j == choice else DEEP)
+			var mid := slice * PI * 0.5 - PI * 0.5 + (j - (list.size() - 1) * 0.5) * float(FAN[SLICES[slice]])
 			var can: bool = b.afford(list[j]) if slice == 0 else b.can_swap(target)
-			h._text(String(b.PIECES[list[j]].short), at + Vector2.from_angle(mid) * R * 0.81 + Vector2(0, 5), 14, Color(BONE, 1.0 if can else 0.45), true, R * fan * 0.76)
-	h.draw_circle(at, R * (HUB - 0.015), INK)
+			_seal(h, at + Vector2.from_angle(mid) * R * 0.86, SLIP, String(b.PIECES[list[j]].short), 14, j == choice, not can)
 	var top := ""
 	var sub := ""
 	if slice == 0 and choice >= 0:
@@ -144,17 +143,39 @@ func draw(h: WorldHud) -> void:
 	elif target >= 0:
 		top = b.PIECES[Run.data.builds[target][0]].label
 	if top != "":
-		h._text(top, at + Vector2(0, 0 if sub != "" else 6), 14, BONE, true, R * HUB * 1.7)
+		h._text(top, at + Vector2(0, 0 if sub != "" else 6), 16, PAPER, true, R * 0.5)
 	if sub != "":
-		h._text(sub, at + Vector2(0, 19), 12, Color(BONE, 0.8), true, R * HUB * 1.6)
+		h._text(sub, at + Vector2(0, 20), 13, PAPER, true, R * 0.5)
 
 
-func _seg(h: WorldHud, r0: float, r1: float, mid: float, wide: float, col: Color) -> void:
+## One brush stroke round the hub: it starts thick, thins as the ink runs out and stops short of closing.
+func _ring(h: WorldHud, r: float) -> void:
 	var pts := PackedVector2Array()
-	for i in 13:
-		pts.append(at + Vector2.from_angle(mid - wide * 0.5 + wide * i / 12.0) * r1 * R)
-	for i in 13:
-		pts.append(at + Vector2.from_angle(mid + wide * 0.5 - wide * i / 12.0) * r0 * R)
-	h.draw_colored_polygon(pts, col)
-	pts.append(pts[0])
-	h.draw_polyline(pts, BONE, 1.5, true)
+	var inner := PackedVector2Array()
+	for i in 49:
+		var t := i / 48.0
+		var dir := Vector2.from_angle(-2.0 + t * 5.9)
+		var w := lerpf(11.0, 2.0, t) * minf(1.0, t * 12.0 + 0.3) + sin(t * 37.0) * 0.9
+		pts.append(at + dir * (r + w))
+		inner.append(at + dir * (r - w * 0.7))
+	inner.reverse()
+	pts.append_array(inner)
+	h.draw_colored_polygon(pts, Color(INK, 0.9))
+
+
+## A round paper seal with an uneven edge, stamped red when it is the chosen one and faint when it can do nothing.
+func _seal(h: WorldHud, c: Vector2, r: float, word: String, font_size: int, chosen: bool, idle: bool) -> void:
+	var edge := PackedVector2Array()
+	var ink := PackedVector2Array()
+	for i in 32:
+		var a := i * TAU / 32.0
+		var wob := sin(a * 3.0 + c.x) * 0.018 + sin(a * 7.0 + c.y) * 0.012
+		edge.append(c + Vector2.from_angle(a) * r * (1.0 + wob))
+		ink.append(c + Vector2.from_angle(a) * (r * (1.0 + wob * 2.0) + 3.0))
+	h.draw_colored_polygon(ink, INK)
+	h.draw_colored_polygon(edge, RED if chosen else PAPER.lerp(INK, 0.45) if idle else PAPER)
+	var w: float = h._font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var zoom := minf(1.0, (r * 2.0 - 10.0) / w)
+	h.draw_set_transform(c + Vector2(0, font_size * 0.36 * zoom), 0.0, Vector2(zoom, zoom))
+	h.draw_string(h._font, Vector2(-w * 0.5, 0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, PAPER if chosen else Color(INK, 0.75 if idle else 1.0))
+	h.draw_set_transform(Vector2.ZERO)

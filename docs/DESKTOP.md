@@ -163,7 +163,7 @@ are how the choices reach the game; both do nothing on the web.
 | Y | bag | super |
 | LB, RB | map, skills | dodge left, right |
 | LT, RT | | potion, spell |
-| Stick clicks | journal (left), build (right) | |
+| Stick clicks | journal (left), build (right; hold it and push the right stick for the build wheel) | |
 | Start | close a screen | pause |
 | Select | settings | settings |
 | D-pad | the pointer | dodge left, right; the pointer in its menus |
@@ -171,8 +171,7 @@ are how the choices reach the game; both do nothing on the web.
 **Menus.** The d-pad moves a pointer (the mouse cursor) and A clicks where it is, which works every screen the mouse
 works: bag, map, skills, crafting, shops, talk, the duel's pause menu and result. The left stick or B puts the pointer
 away. The settings screen is worked directly (d-pad up and down, A, left and right, B to close). Not done: stepping
-from button to button inside the game's own screens (they are drawn, not made of buttons), the build mode's piece
-keys (1 to 9, X) and button pictures on screen; the first is the real "Steam Deck verified" job.
+from button to button inside the game's own screens (they are drawn, not made of buttons) and button pictures on screen; the first is the real "Steam Deck verified" job.
 
 Checked 13 Dec with `--padtest` (`desk_test.gd`): no pad can be plugged into the build machine, so it sends pad
 events through the engine's input and checks what the game did: begin, skip the opening, walk, turn, bag, map, the
