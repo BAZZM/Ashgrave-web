@@ -94,7 +94,13 @@ func _stand(f: Node3D, local: Vector3, yaw: float, glide := 0.0) -> void:
 
 func _seat(o: Dictionary, glide := 0.0) -> void:
 	_adopt(o.node)
-	_stand(o.node, Vector3(3.3 * float(o.side), 0, -0.1), PI - 0.75 * float(o.side), glide)
+	# A second foe on the same side (a party of four) stands behind the first.
+	var back := 0.0
+	for p in d.others:
+		if is_same(p, o):
+			break
+		back += 1.0 if p.side == o.side else 0.0
+	_stand(o.node, Vector3((3.3 + 0.9 * back) * float(o.side), 0, -0.1 - 1.7 * back), PI - 0.75 * float(o.side), glide)
 	(o.node as FighterVisual).play(&"idle")
 
 
@@ -120,8 +126,8 @@ func switch_target(i: int) -> void:
 	var next: Dictionary = d.others[i]
 	if float(next.tell) > 0.0:
 		(next.node as FighterVisual).set_tell(Color.BLACK, 0.1)
-	var prev := {"node": d.enemy, "def": d.def, "enc": d._enc, "hp": d.e_hp, "pst": d.e_posture, "enr": d.enraged, "spd": d.e_speed,
-		"side": next.side, "timer": 5.0, "tell": 0.0}
+	var prev: Dictionary = d.group.step_back(float(next.side))
+	d.group.faced(next, true)
 	d.others[i] = prev
 	d.enemy.set_tell(Color.BLACK, 0.1)
 	_seat(prev, 0.45)
@@ -130,6 +136,8 @@ func switch_target(i: int) -> void:
 
 
 func _face(rec: Dictionary, glide: float) -> void:
+	if d.group != null and not is_same(d.group.mark, rec):
+		d.group.faced(rec)
 	d.enemy = rec.node
 	d.def = rec.def
 	d._enc = rec.enc

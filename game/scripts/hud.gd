@@ -117,7 +117,11 @@ func _desk_origin() -> Vector2:
 func _alert_rect(i: int) -> Rect2:
 	var o: Dictionary = duel.others[i]
 	var x := 250.0 if float(o.side) < 0.0 else size.x - 250.0 - 96.0
-	return Rect2(x, 130 + (i / 2) * 110.0, 96, 96)
+	# A second foe on the same side has the place below.
+	var row := 0
+	for k in i:
+		row += 1 if duel.others[k].side == o.side else 0
+	return Rect2(x, 130 + row * 110.0, 96, 96)
 
 
 func _menu_rects() -> Array:
@@ -916,7 +920,13 @@ func _draw_buttons() -> void:
 		draw_circle(ac, 48.0, Color(0, 0, 0, 0.45))
 		draw_circle(ac, 48.0, Color(acol.r, acol.g, acol.b, 0.35 + 0.3 * sin(_clock * 16.0) if warn else 0.12))
 		draw_arc(ac, 48.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(float(o.hp) / (o.def as EnemyDef).max_hp, 0.0, 1.0), 40, acol, 5.0, true)
-		if warn:
+		var beat: Dictionary = o.get("beat", {})
+		if warn and Run.data.assist and str(beat.get("need", "")) != "":
+			# The swipe that answers it: bone, ember when heavy, violet for a hex; full and pulsing once the window is open.
+			var col := Color(0.72, 0.45, 1.0) if beat.kind == "hex" else (Color(1.0, 0.48, 0.12) if beat.heavy else BONE)
+			var now: bool = beat.left <= duel.group.window_of(beat)
+			_arrow(ac, _read().DIRS[beat.need], col if now else Color(col, 0.55), 58.0 + (8.0 * sin(_clock * 30.0) if now else 0.0), 9.0)
+		elif warn:
 			_text("!", ac + Vector2(0, 20), 60, acol)
 		else:
 			_arrow(ac, Vector2.LEFT if float(o.side) < 0.0 else Vector2.RIGHT, Color(1, 1, 1, 0.8), 40.0, 5.0)

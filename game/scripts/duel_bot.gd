@@ -418,6 +418,44 @@ func _soon() -> float:
 	return maxf(0.12, Tick.TICK) if Tick.on else 0.12
 
 
+## `--botswitch=<seconds>`: in a group fight, turn to the first flank this often.
+var _switch_every := 0.0
+var _switch_at := 0.0
+var _beat_id := -1
+var _beat_skip := false
+
+
+## A group fight (duel_group.gd): answer the soonest beat when it is a flank's, as a player reads it. True: nothing else
+## this step (answered, or waiting with the blade free); false: the mark is the one to deal with.
+func _group_bot() -> bool:
+	if _switch_every > 0.0 and d.stats.time - _switch_at >= _switch_every and not d.others.is_empty():
+		_switch_at = d.stats.time
+		d.switch_target(0)
+	var list: Array = d.group.beats()
+	if list.is_empty() or list[0].mark or d.group.frozen():
+		return false
+	var b: Dictionary = list[0]
+	if b.id != _beat_id:
+		_beat_id = b.id
+		_beat_skip = _miss > 0.0 and randf() < _miss
+	if _beat_skip:
+		return false
+	var dodge: bool = b.need == "" or d._bot == "dodge" or d.group.banned(b.need)
+	var at: float = _soon() if dodge else b.window * (1.0 if d._bot == "perfect" else 0.6)
+	if b.lands > at + 0.001:
+		# Not yet; with it this near, no cut that would still be swinging when it comes.
+		return d.e_state == Duel.EState.OPEN and b.lands <= at + d.slash_lock
+	if d.p_state != Duel.PState.READY:
+		return true
+	if dodge:
+		d.input_dodge(1)
+	else:
+		if d._bot == "perfect":
+			b.row.beat.left = Tick.q(minf(b.row.beat.left, b.perfect * 0.5))
+		d.input_swipe({"L": Vector2.LEFT, "R": Vector2.RIGHT, "U": Vector2.UP, "D": Vector2.DOWN}[b.need])
+	return true
+
+
 func _tick_bot() -> void:
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
@@ -442,15 +480,15 @@ func _tick_bot() -> void:
 		return
 	if d.super_meter >= 100.0:
 		d.input_super()
-	for o in d.others:
-		if float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.001 and d.p_state == Duel.PState.READY:
-			d.input_dodge(1)
-			return
 	if _miss < 0.0:
 		_miss = 0.0
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--botmiss="):
 				_miss = float(arg.trim_prefix("--botmiss="))
+			elif arg.begins_with("--botswitch="):
+				_switch_every = float(arg.trim_prefix("--botswitch="))
+	if d.group != null and _group_bot():
+		return
 	if _miss > 0.0:
 		if d.e_state == Duel.EState.WINDUP:
 			if not _miss_in or d.e_timer > _miss_last + 0.05:

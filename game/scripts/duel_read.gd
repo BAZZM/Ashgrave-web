@@ -176,10 +176,11 @@ const DIRS := {"L": Vector2.LEFT, "R": Vector2.RIGHT, "U": Vector2.UP, "D": Vect
 
 
 ## Over the foe's body, kept on the screen.
-static func anchor(duel: Duel, s: Vector2) -> Vector2:
+## `of`: another foe of the group than the one faced.
+static func anchor(duel: Duel, s: Vector2, of: FighterVisual = null) -> Vector2:
 	var c := s * Vector2(0.5, 0.42)
 	if duel.cam != null and duel.enemy != null:
-		var w := duel.enemy.get_clash_point()
+		var w := (of if of != null else duel.enemy).get_clash_point()
 		if not duel.cam.is_position_behind(w):
 			c = duel.cam.unproject_position(w)
 	return Vector2(clampf(c.x, LENGTH * 0.7, s.x - LENGTH * 0.7), clampf(c.y, 200.0, s.y - 260.0))
@@ -250,7 +251,7 @@ static func grade(hud: Control, duel: Duel, s: Vector2) -> void:
 	if age >= life or (g.kind == "riposte" and duel.e_state == Duel.EState.WINDUP):
 		return
 	var a := clampf((life - age) / 0.35, 0.0, 1.0) * clampf(age / 0.06, 0.0, 1.0) * float(Tune.READ.grade_alpha)
-	var c := anchor(duel, s)
+	var c := anchor(duel, s, g.from if is_instance_valid(g.get("from")) else null)
 	var need: String = g.need
 	var u: Vector2 = g.v
 	var right := need != "" and u != Vector2.ZERO and Duel.swipe_letter(u) == need

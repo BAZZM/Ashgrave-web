@@ -32,6 +32,39 @@ const ARMOUR := {glance_cut = 0.5, glance_cap = 0.6, acc_base = 10.0, acc_per_le
 ## land `dmg` harder and the hero's parries add `posture` less to its bar, up to `max` levels. PvE only; the tutorial
 ## fight is left alone.
 const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
+## A fight with more than one foe (duel_group.gd, docs/GROUP_FIGHTS.md): [at the start of progress, at its end], eased by
+## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.
+const GROUP := {
+	## no two beats land closer than this
+	gap_min = [0.60, 0.38],
+	## most beats winding up at once, the mark's blow counted
+	pending_max = [2, 3],
+	## after this many beats in a row the whole group rests...
+	phrase_max = [4, 7],
+	## ...for this long
+	breath = [1.8, 1.0],
+	## flank beats that may land while the mark stands open
+	open_cover = [0, 2],
+	## flank beats: times the foe's side_damage
+	flank_dmg = [0.75, 1.0],
+	## a parried flank waits this much longer before its next beat
+	flank_stagger = [2.0, 1.0],
+	## a parried flank beat: share of a parry's posture that goes to the mark
+	flank_posture = [0.35, 0.35],
+	## seconds a flank waits after a beat before it wants the next: [from, to] at each end
+	rest = [[2.6, 4.0], [1.2, 2.2]],
+	## ...and before its first, or after it was the mark
+	open_after = [1.6, 0.8],
+	## how long each kind of flank beat winds up (divided by the foe's speed)
+	wind_blade = [1.15, 0.85],
+	wind_shot = [1.25, 0.95],
+	wind_hex = [1.5, 1.15],
+	## a heavy flank blow: slower and harder
+	heavy_wind = 1.2,
+	heavy_dmg = 1.3,
+	## a tell already up waits at most this much longer for its place; more, and it goes down and comes up again
+	push_max = 0.5,
+}
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 
