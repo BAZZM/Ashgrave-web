@@ -143,7 +143,10 @@ func start() -> Vector3:
 		# A save made mid-walk holds the direction: the hero stands until the player moves it (_sent starts at zero).
 		sim.apply({"c": "stop", "p": ME})
 	else:
-		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y})
+		if fight_mode and not auto:
+			# The fighting test starts where the hunters gather, outside the town gate, with a bow to try as well.
+			at = World.muster()
+		sim.apply({"c": "join", "p": ME, "name": "You", "x": at.x, "z": at.y}.merged({"r": "hunters_bow"} if fight_mode and not auto else {}))
 	var ids: Array = sim.players.keys()
 	for id: String in ids:
 		if id != ME and int(id.trim_prefix("bot")) >= bots:
@@ -162,6 +165,10 @@ func start() -> Vector3:
 					join.merge(brain.kit(i))
 				elif fight_mode:
 					join.merge(FIGHT_KITS[i % FIGHT_KITS.size()])
+					if not auto:
+						# A person's test: the hunters come from up the road, in sight.
+						join.x = World.muster().x + (i - 1) * 500
+						join.z = World.muster().y - 2000
 				sim.apply(join)
 			_bots.append(brain.new(sim, id, claims))
 			if fight_mode and not _fort_mode:
@@ -425,9 +432,9 @@ func hud_line() -> String:
 	if not sim.players.has(ME):
 		return "War"
 	var p: Dictionary = sim.players[ME]
-	var bow := "     Arrows %d" % p.quiver if p.r != "" else ""
-	return "War (%s)     Health %d     Bag %d of %d     Bank %d     %d garlic, %d banked" % [Rules.ZONE_LABELS[_zone()], p.hp, sim.bag_count(ME), Sim.BAG_MAX,
-		sim.bank_count(ME), p.garlic, p.stash] + bow
+	var bow := "Arrows %d   " % p.quiver if p.r != "" else ""
+	return "War (%s)   Health %d   %sBag %d/%d   Bank %d   Garlic %d" % [Rules.ZONE_LABELS[_zone()], p.hp, bow, sim.bag_count(ME), Sim.BAG_MAX,
+		sim.bank_count(ME), int(p.garlic) + int(p.stash)]
 
 
 func _leave_rect() -> Rect2:
