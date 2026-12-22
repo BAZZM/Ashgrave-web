@@ -9,6 +9,7 @@ extends RefCounted
 ## "gate" (which side: 0 north, 1 east, 2 south, 3 west), "vault": {"at": [x, z], "items": {id: n}},
 ## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
 ## "plans": [{"look", "pieces"}, ...] (overworld_clan_plans.gd) and "site": [piece, ...], paid for and still to go up,
+## "harm": {where: [piece id, health, paid-up health]} for each damaged building on the land (overworld_clan_harm.gd),
 ## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put", "take" or "built", id, n], ...]}. Times are unix seconds.
 
 const SQUARE := 20.0  # metres; five of the building grid's cells
@@ -25,6 +26,9 @@ const ROOM := [200, 600, 1500, 4000]
 const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
+## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck.
+const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60}
+const NO_NEED := "Nothing here needs it"
 const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"]]
 
 
@@ -56,7 +60,8 @@ static func tidy(text: String) -> String:
 ##   {"do": "put" | "take", "by", "id", "n"}   the caller moves the same amount out of or into the player's own bag
 ##   {"do": "raise", "by", "keys": [wall key, ...], "to": tier}   pays from the vault, as many of them as it can, in order;
 ##       what a stretch was made of goes back in. {"do": "mend", "by", "keys"} the same, for lost health only
-##   {"do": "work", "by", "key", "n"}   n of hammering on a paid stretch
+##   {"do": "patch", "by", "key", "cost"}   pays to mend a damaged building
+##   {"do": "work", "by", "key", "n"}   n of hammering on a paid stretch or building
 ##   {"do": "plan", "by", "look", "pieces"}   {"do": "forget", "by", "i"}   keep a plan or let it go
 ##   {"do": "stamp", "by", "pieces", "cost"}   pays for a plan from the vault: its pieces join the site
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
@@ -93,7 +98,7 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 		"raise", "mend":
 			if not who.take:
 				return "The leader has not given you leave to spend"
-			var no := "Nothing here needs it"
+			var no := NO_NEED
 			var done := 0
 			for k in c.get("keys", []):
 				var why := _pay(s, k, int(c.get("to", 0)) if c.do == "raise" else -1)
@@ -103,7 +108,27 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 					no = why
 			s.stage = stage_of(s)
 			return "" if done > 0 else no
+		"patch":
+			var e: Array = s.harm.get(c.key, [])
+			if not who.take:
+				return "The leader has not given you leave to spend"
+			if e.is_empty() or e[2] >= int(BUILT[e[0]]):
+				return NO_NEED
+			for id in c.cost:
+				if int(s.vault.items.get(id, 0)) < int(c.cost[id]):
+					return "The vault is short of %s" % id
+			_move(s, c.cost, -1)
+			s.harm[c.key] = [e[0], e[1], int(BUILT[e[0]])]
+			return ""
 		"work":
+			if s.harm.has(c.get("key", "")):
+				var h: Array = s.harm[c.key]
+				var now := mini(h[1] + maxi(int(c.get("n", 0)), 0), h[2])
+				if now >= int(BUILT[h[0]]):
+					s.harm.erase(c.key)
+				else:
+					s.harm[c.key] = [h[0], now, h[2]]
+				return ""
 			var w := wall(s, c.get("key", ""))
 			if w[1] >= w[2]:
 				return "It is as strong as it was paid for"
@@ -159,7 +184,7 @@ static func _found(s: Dictionary, c: Dictionary, t: int) -> String:
 	if String(c.get("by", "")) == "":
 		return "A clan needs a leader"
 	s.merge({"v": 1, "id": "%s-%d" % [c.by, t], "name": name, "mask": c.mask, "cord": c.cord, "founded": t, "safe_until": t + SAFE, "stage": 0,
-		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {}, "plans": [], "site": [],
+		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {}, "plans": [], "site": [], "harm": {},
 		"members": {c.by: {"name": String(c.get("by_name", "")), "rank": "leader", "take": true}}, "log": []}, true)
 	return ""
 
@@ -247,6 +272,15 @@ static func hit(s: Dictionary, k: String, n: int) -> void:
 	s.walls[k] = [w[0], maxi(w[1] - n, 0), maxi(w[2] - n, 0)]
 
 
+## A blow of n on the building of piece `id` at `key`. Returns the health left; at 0 it is down.
+static func hit_built(s: Dictionary, key: String, id: String, n: int) -> int:
+	var e: Array = s.harm.get(key, [])
+	if e.is_empty() or e[0] != id:
+		e = [id, BUILT[id], BUILT[id]]
+	s.harm[key] = [id, maxi(e[1] - n, 0), maxi(e[2] - n, 0)]
+	return s.harm[key][1]
+
+
 ## Goods into the vault (sign 1) or out of it (-1), whatever the room.
 static func _move(s: Dictionary, goods: Dictionary, sign: int) -> void:
 	for id in goods:
@@ -298,6 +332,13 @@ static func clean(raw: Variant) -> Dictionary:
 				walls[k] = [t, clampi(int(raw_walls[k][1]), 0, TIERS[t].health), clampi(int(raw_walls[k][2]), 0, TIERS[t].health)]
 	s.walls = walls
 	s.site = _pieces(s.get("site"))
+	var harm := {}
+	if s.get("harm") is Dictionary:
+		for k in s.harm:
+			var e: Variant = s.harm[k]
+			if e is Array and e.size() == 3 and BUILT.has(e[0]):
+				harm[k] = [e[0], clampi(int(e[1]), 0, BUILT[e[0]]), clampi(int(e[2]), 0, BUILT[e[0]])]
+	s.harm = harm
 	var plans: Array = []
 	if s.get("plans") is Array:
 		for pl in s.plans:

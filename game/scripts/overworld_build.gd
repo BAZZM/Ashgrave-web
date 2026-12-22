@@ -61,7 +61,7 @@ var stamp := -1
 var camp: Array = []
 var cord := Color("#D23A2A")
 var _dyes := {}
-## How whole a stretch of the camp's wall is, 0 to 1, by its slot; those not named are whole.
+## How whole a piece on the clan's land is, 0 to 1, by its slot (overworld_clan_harm.gd); those not named are whole.
 var wear := {}
 ## Craft stations among the pieces, as land entities (Overworld._collect_ents adds them).
 var ents: Array = []
@@ -75,6 +75,8 @@ var _ghost_key := ""
 ## What stops a body and what holds one, by 4 m cell: solids (solids.gd).
 var _blocks := {}
 var _floors := {}
+## The solids of walls the camera must not end up behind: those with no roof over them.
+var _screens: Array = []
 
 
 func _init(owner_world: Node) -> void:
@@ -358,6 +360,11 @@ func undo() -> String:
 	return "Nothing to undo"
 
 
+## Whether built piece i was struck in a raid and is not whole again.
+func hurt(i: int) -> bool:
+	return ow.clan != null and not ow.clan.harm.entry(i).is_empty()
+
+
 func can_swap(i: int) -> bool:
 	return i >= 0 and i < (Run.data.builds as Array).size() and PIECES[Run.data.builds[i][0]].kind == "edge"
 
@@ -367,6 +374,8 @@ func swap(i: int, id: String) -> String:
 	if not can_swap(i):
 		return "Point at a wall, doorway or fence to swap it"
 	var p: Array = Run.data.builds[i]
+	if hurt(i):
+		return "It is damaged: mend it first"
 	if p[0] == id:
 		return "It is a %s already" % String(PIECES[id].label).to_lower()
 	if not WALLED.has(id):
@@ -504,8 +513,10 @@ func take(i: int) -> String:
 			if PIECES[q[0]].kind == "roof" and _roof_needs(q, p):
 				return "Take the roof down first"
 	list.remove_at(i)
+	# Broken things give back less.
+	var left: float = ow.clan.harm.gone(slot(p)) if ow.clan != null else 1.0
 	for m in PIECES[p[0]].cost:
-		Run.add_mat(m, int(PIECES[p[0]].cost[m]))
+		Run.add_mat(m, floori(int(PIECES[p[0]].cost[m]) * left))
 	_changed()
 	return ""
 
@@ -554,6 +565,15 @@ func solids_near(x: float, z: float) -> Array:
 		for dz in [-1, 0, 1]:
 			out.append_array(_blocks.get(k + Vector2i(dx, dz), []))
 	return out
+
+
+## How far along from a to b (0 to 1, seen from above) a wall standing higher than `over` is met; 1 when none is.
+func sight(a: Vector2, b: Vector2, over: float) -> float:
+	var best := 1.0
+	for s in _screens:
+		if s[7] > over and absf(s[0] - a.x) < s[9] + 12.0 and absf(s[1] - a.y) < s[9] + 12.0:
+			best = minf(best, Solids.enter(s, a, b))
+	return best
 
 
 ## The top of a built floor under (x, z), or -INF.
@@ -610,7 +630,7 @@ func _base(p: Array) -> float:
 func _walls_round(cx: int, cz: int) -> int:
 	var n := 0
 	for q in Run.data.builds:
-		if WALLED.has(q[0]) and _edge_of(q, cx, cz):
+		if WALLED.has(q[0]) and _edge_of(q, cx, cz) and _whole(q) > 0.0:
 			n += 1
 	return n
 
@@ -623,7 +643,7 @@ func _edge_of(q: Array, cx: int, cz: int) -> bool:
 
 ## Whether roof r would lose one of its last two walls (or its floor does not matter) when p goes.
 func _roof_needs(r: Array, p: Array) -> bool:
-	return WALLED.has(p[0]) and _edge_of(p, r[1], r[2]) and _walls_round(r[1], r[2]) <= 2
+	return WALLED.has(p[0]) and _edge_of(p, r[1], r[2]) and _whole(p) > 0.0 and _whole(r) > 0.0 and _walls_round(r[1], r[2]) <= 2
 
 
 ## The solids of a piece (solids.gd). A doorway is its two posts and the beam over them; a roof is a gable walked under
@@ -632,9 +652,11 @@ func _solids_of(p: Array) -> Array:
 	var c := centre(p)
 	var b := _base(p)
 	var yaw := 0.0 if int(p[3]) == 0 else PI * 0.5
+	if _whole(p) <= 0.0:
+		return []  # down: nothing stops anybody
 	match p[0]:
 		"wall", "stone":
-			return [Solids.box(c.x, c.y, yaw, CELL, 0.3 if p[0] == "wall" else 0.6, -INF, b + 3.0)]
+			return [Solids.box(c.x, c.y, yaw, CELL, 0.3 if p[0] == "wall" else 0.6, -INF, b + 3.0 * _whole(p))]
 		"door":
 			var off := Vector2(1.4, 0) if int(p[3]) == 0 else Vector2(0, 1.4)
 			return [Solids.box(c.x - off.x, c.y - off.y, yaw, 1.5, 0.3, -INF, b + 3.0), Solids.box(c.x + off.x, c.y + off.y, yaw, 1.5, 0.3, -INF, b + 3.0),
@@ -650,14 +672,12 @@ func _solids_of(p: Array) -> Array:
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 2.0, 0.9, -INF, b + 0.92)]
 		"pale", "palisade", "rampart":
 			var up := _whole(p)
-			if up <= 0.0:
-				return []  # down: a gap to walk through
 			return [Solids.box(c.x, c.y, yaw, CELL, {"pale": 0.25, "palisade": 0.4, "rampart": 0.9}[p[0]], -INF, b + _high(p) * up)]
 		"campgate", "timbergate", "stonegate":
 			var post := Vector2(1.7, 0) if int(p[3]) == 0 else Vector2(0, 1.7)
 			var thick: float = {"campgate": 0.5, "timbergate": 0.7, "stonegate": 1.0}[p[0]]
 			var tall := b + _high(p) * _whole(p)
-			return [] if _whole(p) <= 0.0 else [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, thick, -INF, tall), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, thick, -INF, tall)]
+			return [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, thick, -INF, tall), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, thick, -INF, tall)]
 		"vault":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 1.8, 1.1, -INF, b + 1.15)]
 	return []
@@ -693,6 +713,15 @@ func boxes(p: Array) -> Array:
 		var basis := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, tilt) * Basis.from_scale(size)
 		out.append([mat, Transform3D(basis, at)])
 	var yaw := 0.0 if int(p[3]) == 0 else PI * 0.5
+	var up_to := _whole(p)
+	if up_to <= 0.0 and ORDER.has(p[0]):
+		# Down: a low heap, which is still there to point at and mend.
+		var stuff := "wallstone" if p[0] == "stone" else "thatch" if p[0] == "roof" else "wood"
+		for i in 4 if PIECES[p[0]].kind != "prop" else 1:
+			var o9 := -1.5 + i if PIECES[p[0]].kind != "prop" else 0.0
+			var at9 := c + (Vector2(o9, 0.25 * (i % 2)) if int(p[3]) == 0 else Vector2(0.25 * (i % 2), o9))
+			add.call(stuff, Vector3(at9.x, maxf(Land.height(at9.x, at9.y), floor_top(at9.x, at9.y)) + 0.1, at9.y), Vector3(0.8, 0.35, 0.55), yaw + i * 0.7)
+		return out
 	match p[0]:
 		"floor":
 			var depth := hs.y + 0.15 - (hs.x - 0.3)
@@ -700,13 +729,14 @@ func boxes(p: Array) -> Array:
 		"wall", "stone":
 			var bury := b - (hs.x - 0.3)
 			var th := 0.3 if p[0] == "wall" else 0.6
-			add.call("wood" if p[0] == "wall" else "wallstone", Vector3(c.x, b - bury + (3.0 + bury) * 0.5, c.y), Vector3(CELL + 0.3, 3.0 + bury, th), yaw)
+			add.call("wood" if p[0] == "wall" else "wallstone", Vector3(c.x, b - bury + (3.0 * up_to + bury) * 0.5, c.y), Vector3(CELL + 0.3, 3.0 * up_to + bury, th), yaw)
 		"door":
 			var bury2 := b - (hs.x - 0.3)
 			for side in [-1.0, 1.0]:
 				var off := Vector2(side * 1.4, 0) if int(p[3]) == 0 else Vector2(0, side * 1.4)
 				add.call("wood", Vector3(c.x + off.x, b - bury2 + (3.0 + bury2) * 0.5, c.y + off.y), Vector3(1.5, 3.0 + bury2, 0.3), yaw)
-			add.call("wood", Vector3(c.x, b + 2.7, c.y), Vector3(CELL + 0.3, 0.6, 0.3), yaw)
+			if up_to > 0.6:
+				add.call("wood", Vector3(c.x, b + 2.7, c.y), Vector3(CELL + 0.3, 0.6, 0.3), yaw)
 		"fence":
 			for side in [-1.9, 0.0, 1.9]:
 				var off2 := Vector2(side, 0) if int(p[3]) == 0 else Vector2(0, side)
@@ -715,7 +745,7 @@ func boxes(p: Array) -> Array:
 			add.call("wood", Vector3(c.x, b + 0.4, c.y), Vector3(CELL, 0.12, 0.1), yaw)
 		"roof":
 			var top := _roof_foot(p)
-			for side in [-1.0, 1.0]:
+			for side in [-1.0, 1.0] if up_to > 0.6 else [1.0]:
 				add.call("thatch", Vector3(c.x, top + 0.75, c.y + side * 1.15), Vector3(CELL + 0.6, 0.25, 2.7), 0.0, side * 0.55)
 		"fire":
 			for i in 4:
@@ -862,6 +892,7 @@ func _rebuild() -> void:
 		ow.add_child(_root)
 	_blocks = {}
 	_floors = {}
+	_screens = []
 	ents = []
 	for p in list:
 		if PIECES[p[0]].kind == "cell":
@@ -879,8 +910,11 @@ func _rebuild() -> void:
 		var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
 		if not _blocks.has(k):
 			_blocks[k] = []
-		_blocks[k].append_array(_solids_of(p))
-		if def.has("station"):
+		var solid := _solids_of(p)
+		_blocks[k].append_array(solid)
+		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not list.any(func(q): return q[0] == "roof" and _whole(q) > 0.0 and _edge_of(p, q[1], q[2])):
+			_screens.append_array(solid)
+		if def.has("station") and _whole(p) > 0.0:
 			ents.append({"id": "build_%d_%d" % [p[1], p[2]], "type": "station", "skill": def.station, "label": def.label,
 				"pos": Vector3(c.x, _base(p), c.y), "height": 1.6, "node": null})
 	for key in groups:

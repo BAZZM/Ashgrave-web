@@ -1,7 +1,7 @@
 extends RefCounted
 ## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
 ## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
-## round trip, the walls raised, broken and mended, a plan kept, stamped and raised, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+## round trip, the walls raised, broken and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
 
@@ -98,6 +98,10 @@ func _walls(c, x0: float, z0: float) -> void:
 		c.hammer(1.0)
 		rounds += 1
 	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and c.raise_all() != "" and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
+	# With the hero by the wall the camera stays on their side of it.
+	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 18.0), z0 + 18.0)
+	var line: float = ow.terrain.clear_line(by, by + Vector3(4, 3.3, 6.6))
+	_say("camera", 6.6 * line < 2.0 and ow.terrain.clear_line(by, by + Vector3(0, 3.3, -6.6)) == 1.0, "line=%.2f" % line)
 	# A stretch brought down is a gap to walk through; mended and hammered, it shuts again.
 	var key := Clan.key_of(["", int(x0 / 4.0) + 5, int(z0 / 4.0) + 1, 1])
 	var at := Vector3(x0 + 20.0, 0, z0 + 6.0)
@@ -183,6 +187,60 @@ func _plans(c, sq: Array) -> void:
 	Run.data.mats = bag
 
 
+## A hut on the land is shot at: what is struck, the roof that falls, the way through, the save, mending and what a ruin is worth.
+func _harm(c, sq: Array) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var x: int = sq[0] * 5 + 2
+	var z: int = sq[1] * 5 + 3
+	st.vault.items = {}
+	Run.data.builds = [["wall", x, z, 0], ["wall", x, z + 1, 0], ["roof", x, z, 0], ["bench", x * 4 + 2, z * 4 + 2, 0], ["wall", x, z - 200, 0]]
+	c._show()
+	bots._ar_put(Vector3(x * 4 - 3, 0, z * 4 + 2), 0.0)
+	var mid := Vector3(x * 4 + 2, 0, z * 4)
+	mid.y = b._base(Run.data.builds[0]) + 1.0
+	var over: Dictionary = c.strike(mid + Vector3(0, 30, 0), 100)
+	var wide: Dictionary = c.strike(mid + Vector3(0, 0, -1.4), 100)
+	var home: Dictionary = c.strike(Vector3(mid.x, Land.height(mid.x, mid.z - 800) + 1.0, mid.z - 800), 100)
+	var one: Dictionary = c.strike(mid + Vector3(0, 0, -0.4), 100)
+	var solid: bool = ow.terrain._blocked(mid)
+	var two: Dictionary = c.strike(mid, 5000)
+	var open: bool = not ow.terrain._blocked(mid)
+	var again: Dictionary = c.strike(mid, 100)
+	_say("strike", over.is_empty() and wide.is_empty() and home.is_empty() and one.get("health") == 200 and not one.down and solid and two.get("down") == true and two.fell.size() == 1 and open and again.is_empty() and b._whole(Run.data.builds[2]) == 0.0, "one=%s two=%s wide=%s home=%s again=%s" % [one, two, wide, home, again])
+	# The camp's gate stands until its health is gone; a stretch of the ring answers by its own key.
+	var gate: String = Clan.edge(st)[0]
+	var gp: Array = b.camp.filter(func(p): return Clan.key_of(p) == gate and b.PIECES[p[0]].kind == "edge")[0]
+	var ga := Vector3(b.centre(gp).x, b._base(gp) + 1.0, b.centre(gp).y)
+	var g1: Dictionary = c.strike(ga, 899)
+	var g2: Dictionary = c.strike(ga, 1)
+	_say("gate", g1.get("key") == gate and g1.health == 1 and not g1.down and g2.get("down") == true, "%s %s" % [g1, g2])
+	st.vault.items = {"copper_ore": 4, "oak_log": 1}
+	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
+	c.load_saved()
+	st = Run.data.clan
+	var job: Dictionary = c.mending()
+	var held: String = b.swap(0, "stone")
+	var part: String = c.mend_all()
+	var short: String = c.mend_all()
+	st.vault.items = {"oak_log": 5, "marigold": 2}
+	var rest: String = c.mend_all()
+	for i in 30:
+		c.hammer(1.0)
+	_say("rebuild", job.left == 3 and job.cost == {"copper_ore": 4, "oak_log": 5, "marigold": 2} and held != "" and part == "" and short != "" and rest == "" and st.harm.is_empty() and b.wear.is_empty() and st.vault.items.is_empty() and ow.terrain._blocked(mid), "job=%s part='%s' short='%s' rest='%s' harm=%s wear=%s" % [job, part, short, rest, st.harm, b.wear])
+	# A broken wall gives back what is left of it; giving up the land takes the ruins with it.
+	c.strike(mid, 5000)
+	var logs := Run.mat("oak_log")
+	var took: String = b.take(0)
+	var worth := Run.mat("oak_log") - logs
+	c.strike(mid + Vector3(0, 0, 4), 5000)
+	c.harm.clear_ruins()
+	_say("ruins", took == "" and worth == 0 and Run.data.builds.map(func(p): return p[0]) == ["bench", "wall"] and st.harm.size() == 2, "worth=%d left=%s harm=%s" % [worth, Run.data.builds, st.harm])
+	st.harm = {}
+	Run.data.builds = []
+	c._show()
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
@@ -266,6 +324,7 @@ func run() -> void:
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
 	await _walls(c, x0, z0)
 	_plans(c, sq)
+	_harm(c, sq)
 	st = Run.data.clan
 	st.vault.items = {"oak_log": 200, "hide": 3}
 	pieces = ow.build.camp
