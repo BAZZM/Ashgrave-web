@@ -2469,7 +2469,7 @@ func _lt_collect() -> void:
 	while ow.loot != null and not ow.loot.live.is_empty() and guard < 20:
 		guard += 1
 		var k: Dictionary = ow.loot.live[0]
-		_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+		_ar_put(k.pos)
 		await _qb_frames(3)
 
 
@@ -2573,7 +2573,7 @@ func _lt_main() -> void:
 			var k: Dictionary = ow.loot.live[0]
 			var before := Run.mat(k.d.id)
 			var owned: bool = Run.data.inventory.has(k.d.id)
-			_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+			_ar_put(k.pos)
 			await _qb_frames(3)
 			qb_check(not ow.loot.live.has(k), "walking onto %s picks it up" % k.d.id)
 			if Craft.MATS.has(k.d.id):
