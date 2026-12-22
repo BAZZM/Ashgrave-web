@@ -984,7 +984,15 @@ func _weapon_model() -> void:
 	var rot := Basis(Quaternion(ax, Vector3.UP))
 	var holder := Node3D.new()
 	holder.name = "MJWeapon"
-	holder.transform = old.transform * Transform3D(rot.scaled(Vector3.ONE * k), rot * (-g) * k)
+	# Fit the striking edge from the palm out. A long pommel must never
+	# shorten a tier blade. Keep the hilt narrower than the length gain.
+	var fitted := rot.scaled(Vector3.ONE * k)
+	if _mod and _hero and _wname != "":
+		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
+		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
+		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
+		k = length_scale
+	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
 	_tint = _look_tint() if _mod else {}
@@ -1007,6 +1015,10 @@ func _weapon_model() -> void:
 		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
 		scene.add_child(stud)
 		_cel(stud, false)
+	if _mod and _hero:
+		var tip := _rv.get(&"_tip") as Node3D
+		if tip != null and tip.get_parent() == old.get_parent():
+			tip.position = holder.transform * (g + ax * len_)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
 

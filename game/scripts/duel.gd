@@ -1131,9 +1131,19 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if p_hp < player_max_hp:
 		p_hp = minf(p_hp + Rules.heal("cut", w_trait), player_max_hp)
 	var side := -1 if letter == "L" else 1
-	enemy.play(&"hit", side, 0.12)
-	enemy.flash(Color(1.0, 0.9, 0.7))
-	fx.cut_landed(v, letter, bonus != "")
+	# Score immediately. Let the blade travel before the freeze, recoil,
+	# sparks and sound. Finishers already have their own time control.
+	if pvp.is_empty() and fx.cel and player.has_method(&"step_to_cut") and dmg < e_hp:
+		var contact := float(wf.swing) * 0.82
+		player.call(&"step_to_cut", enemy.global_position, contact, family)
+		var target := enemy
+		var follow := create_tween()
+		follow.tween_interval(contact)
+		follow.tween_callback(func():
+			if result == "" and is_instance_valid(target) and enemy == target and e_state not in [EState.FINISHER, EState.DEAD]:
+				_cut_impact(side, v, letter, bonus != ""))
+	else:
+		_cut_impact(side, v, letter, bonus != "")
 	var pos := enemy.get_clash_point() + Vector3(randf_range(-0.4, 0.4), 0.3, 0)
 	if bonus != "":
 		hud.banner(bonus, Color(1.0, 0.75, 0.3), 0.6)
@@ -1144,6 +1154,13 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	tlog("cut %s %.2f" % [letter, dmg])
 	_damage_enemy(dmg)
 	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0))
+
+
+func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
+	if open_reason != "posture" and e_state != EState.WINDUP:
+		enemy.play(&"hit", side, 0.12)
+	enemy.flash(Color(1.0, 0.9, 0.7))
+	fx.cut_landed(v, letter, ender)
 
 
 ## The equipped weapon family's feel (Tune.WEAPON); PvP fights all take the longsword's numbers.
