@@ -1,5 +1,6 @@
 extends Node
 
+const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
@@ -67,11 +68,13 @@ const TOWN_BLOCKS := [
 ]
 ## What of them blocks walking: Vector3(x, z, radius), like chunk.obstacles. The low wharf edge stays under 2 m so the
 ## camera does not stop at it (overworld_terrain.gd clear_line).
-const TOWN_SOLID := [Vector3(10.5, -14.5, 3.2), Vector3(14.5, -14.5, 3.4), Vector3(18.6, -14.5, 3.4), Vector3(22.4, -14.5, 2.6),
-	Vector3(-3.6, -6, 1.7), Vector3(15, 82, 1.95), Vector3(17.5, 82, 1.95), Vector3(20, 82, 1.95), Vector3(22.5, 82, 1.95),
+const TOWN_SOLID := [Vector3(-3.6, -6, 1.7), Vector3(15, 82, 1.95), Vector3(17.5, 82, 1.95), Vector3(20, 82, 1.95), Vector3(22.5, 82, 1.95),
 	Vector3(25, 82, 1.95), Vector3(27.5, 82, 1.95), Vector3(30, 82, 1.95), Vector3(32.5, 82, 1.95), Vector3(35, 82, 1.95),
-	Vector3(37.5, 82, 1.95), Vector3(17.5, 95, 3.6), Vector3(21, 95, 3.6), Vector3(24.5, 95, 3.6), Vector3(29.5, 95, 3.6),
-	Vector3(31.5, 95, 3.6), Vector3(33.5, 95, 3.6), Vector3(27.3, 93.1, 1.0)]
+	Vector3(37.5, 82, 1.95), Vector3(27.3, 93.1, 1.0)]
+## The big ones have their true shape and a roof to stand on (solids.gd): [middle, width, depth, eaves, rise, whether the
+## eaves are a world height (else over the ground)]. The church tower, nave and chancel; the two warehouses.
+const TOWN_ROOFS := [[Vector2(10.5, -14.5), 4.9, 4.9, 13.0, 0.0, false], [Vector2(16.7, -14.5), 8.0, 6.5, 5.7, 3.0, false],
+	[Vector2(22.4, -14.5), 3.4, 5.0, 4.7, 2.3, false], [Vector2(21, 95), 9.0, 7.0, 7.0, 2.6, true], [Vector2(31.5, 95), 7.0, 7.0, 7.8, 2.6, true]]
 
 var ow: Overworld
 
@@ -125,7 +128,8 @@ func _spawn_walkers() -> void:
 ## A house is instances of the chunk's batches (lane O1: ow.terrain._inst), placed as the parts of one turned node were.
 func _add_house(chunk: Dictionary, h: Vector2) -> void:
 	_home(Transform3D(Basis(Vector3.UP, atan2(Land.VILLAGE.x - h.x, Land.VILLAGE.y - h.y)), Vector3(h.x, Land.height(h.x, h.y), h.y)), 7.0, 3.2, 6.0, 2.6, 0.0, false, h.y < 0.0)
-	chunk.obstacles.append(Vector3(h.x, h.y, 4.4))
+	var foot := Land.height(h.x, h.y)
+	chunk.solids.append(Solids.box(h.x, h.y, atan2(Land.VILLAGE.x - h.x, Land.VILLAGE.y - h.y), 7.0, 6.0, -INF, foot + 3.2, 2.6))
 
 
 ## One house standing on `at` (its +z the street): walls w x h x d, a gable roof rising `rise` (a closed prism: the old
@@ -184,11 +188,7 @@ func _terrace(chunk: Dictionary, rect: Rect2, row: Array) -> void:
 		# The row's two end walls stand free (the house's +x is the row's start when it backs to its left).
 		var ends := (2 if (i == 0) == (row[2] > 0.0) else 1) if i == 0 or i == int(row[3]) - 1 else 0
 		_home(Transform3D(Basis(Vector3.UP, atan2(-back.x, -back.y)), Vector3(c.x, Land.height(c.x, c.y) - 0.3, c.y)), w + 0.02, 4.5 + 0.45 * k, d, 1.8 + 0.3 * ((k * 3) % 5), -w * 0.22, k % 2 == 0, c.y < 0.0, 3 if int(row[3]) == 1 else ends)
-		var m := ceili(w / 1.8)
-		for e in m:
-			for side in [-1.0, 1.0]:
-				var o: Vector2 = c + dir * w * ((e + 0.5) / m - 0.5) + back * side * (d * 0.5 - 2.1)
-				chunk.obstacles.append(Vector3(o.x, o.y, 2.2))
+		chunk.solids.append(Solids.box(c.x, c.y, atan2(-back.x, -back.y), w, d, -INF, Land.height(c.x, c.y) - 0.3 + 4.5 + 0.45 * k, 1.8 + 0.3 * ((k * 3) % 5)))
 
 
 func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
@@ -319,7 +319,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 					tw.size = Vector3(4.0, 7.0, 4.0)
 					Kit._part(n, tw, Vector3(0, 3.2, -3.0), stone, Vector3(0, 12, 8))
 					Kit._part(n, Kit.mesh("wall"), Vector3(3.0, 1.0, 0.5), stone, Vector3(0, 40, 70))
-					chunk.obstacles.append(Vector3(p.x, p.y - 3.0, 2.8))
+					chunk.solids.append(Solids.box(p.x, p.y - 3.0, deg_to_rad(12), 4.0, 4.0, -INF, pos.y + 6.7))
 	chunk.ents.append(e)
 	if pl.type in ["station", "brazier", "npc"] and not e.has("build"):
 		chunk.obstacles.append(Vector3(p.x, p.y, 0.9))
@@ -368,7 +368,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(q, -a, Vector3(3.6, 0.6, 3.6), qy + 6.5, dark)
 			if cel:
 				cel.tower(t, q, a, qy)
-			chunk.obstacles.append(Vector3(q.x, q.y, 1.6))
+			chunk.solids.append(Solids.box(q.x, q.y, -a, 3.0, 3.0, -INF, qy + 7.1))
 	if rect.has_point(Land.KEEP):
 		var k := Land.KEEP
 		var ky := Land.height(k.x, k.y) - 0.5
@@ -381,7 +381,10 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		put.call(k + Vector2(0, 5.65), 0.0, Vector3(1.6, 3.4, 0.1), ky + 4.2, red)
 		if cel:
 			cel.keep(t, k, ky)
-		chunk.obstacles.append(Vector3(k.x, k.y, 7.0))
+		chunk.solids.append(Solids.box(k.x, k.y, 0.0, 11.0, 11.0, -INF, ky + 8.0))
+		for cx in [-5.5, 5.5]:
+			for cz in [-5.5, 5.5]:
+				chunk.solids.append(Solids.box(k.x + cx, k.y + cz, 0.0, 3.2, 3.2, -INF, ky + 11.1))
 	for i in Land.STALLS.size():
 		var sp: Vector2 = Land.STALLS[i]
 		if not rect.has_point(sp):
@@ -393,7 +396,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(sp + Vector2(-back * 0.8, pz), 0.0, Vector3(0.2, 2.6, 0.2), sy, wood)
 			put.call(sp + Vector2(back * 0.6, pz), 0.0, Vector3(0.2, 2.2, 0.2), sy, wood)
 		put.call(sp, 0.0, Vector3(1.9, 0.15, 3.0), sy + 2.4, red)
-		chunk.obstacles.append(Vector3(sp.x, sp.y, 1.4))
+		chunk.solids.append(Solids.box(sp.x, sp.y, 0.0, 1.9, 3.0, -INF, sy + 2.55))
 	var lock := Vector2(Land.LOCK_X, 72)
 	if rect.has_point(lock):
 		for gx in [-5.0, 5.0]:
@@ -419,6 +422,10 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 	for o in TOWN_SOLID:
 		if rect.has_point(Vector2(o.x, o.y)):
 			chunk.obstacles.append(o)
+	for b in TOWN_ROOFS:
+		var m: Vector2 = b[0]
+		if rect.has_point(m):
+			chunk.solids.append(Solids.box(m.x, m.y, 0.0, b[1], b[2], -INF, float(b[3]) + (0.0 if b[5] else Land.walk_height(m.x, m.y)), b[4]))
 	if cel:
 		cel.trim(t, rect)
 	_add_props(chunk, rect)

@@ -34,6 +34,11 @@ func _moves() -> Rect2:
 	return Rect2(h.size.x - 176, 104, 126, 48)
 
 
+## The clan's seal, under MOVES.
+func _clan_seal() -> Vector2:
+	return Vector2(h.size.x - 92, 200)
+
+
 ## A tap while exploring (no screen open).
 func press(index: int, pos: Vector2) -> void:
 	var world := h.world
@@ -45,12 +50,15 @@ func press(index: int, pos: Vector2) -> void:
 		return
 	var bld: Variant = h._builder()
 	if h._can_build():
+		if world.get("war") == null and pos.distance_to(_clan_seal()) < 42.0 and (bld == null or not bld.active):
+			h.open("clan")
+			return
 		if h._tap(h._buttons().build).has_point(pos):
 			world.builder().toggle()
 			return
 		if bld != null and bld.active:
 			var bar := h._build_bar()
-			for i in bar.size():
+			for i in bar.size() if Look.touch() or world.get("war") != null else 0:
 				if h._tap(bar[i], 6.0).has_point(pos):
 					bld.pick = bld.ORDER[i]
 					return
@@ -84,6 +92,8 @@ func press(index: int, pos: Vector2) -> void:
 		h.open("bag")
 	elif h._tap(b.map).has_point(pos):
 		h.open("map")
+	elif h._can_build() and bld != null and bld.active and not Look.touch() and bld.press(pos):
+		return
 	elif world.prompt() != "" and b.act.has_point(pos):
 		world.interact()
 	elif pos.x < size.x * 0.45 and h._stick_touch == -1:
@@ -210,6 +220,8 @@ func draw(s: Vector2) -> void:
 			h._text("B", Vector2((b.build as Rect2).end.x - 12, (b.build as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
 		if on:
 			_draw_build(s, bld, b)
+		elif world.get("war") == null:
+			_draw_clan()
 
 	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
 	var alpha := 0.75 if h._stick_touch != -1 else 0.3
@@ -312,6 +324,8 @@ func draw(s: Vector2) -> void:
 				var r: float = 17.0 * k * float(o[1])
 				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
 						at - dir * r * 0.6 - side * r * 0.8]), o[0])
+	if bld != null and h._can_build():
+		bld.wheel.draw(h)
 
 
 ## The names over villagers near the hero, behind an open conversation.
@@ -353,20 +367,37 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 
 ## The dash button and its pips (one diamond per pip, the next one filling as it recharges).
 ## While building: the piece bar (its key on a keyboard), what the picked piece needs or why it cannot go there, and TAKE.
+## The clan's seal: paper and ink, no panel. While land is being chosen, what stands in the way, or that nothing does.
+func _draw_clan() -> void:
+	var c := _clan_seal()
+	h.draw_circle(c, 35.0, Color("#0D0F1A"))
+	h.draw_circle(c, 32.0, Color("#EFE7D2"))
+	var f: Font = h._font
+	h.draw_string(f, c + Vector2(-32, 6), "CLAN", HORIZONTAL_ALIGNMENT_CENTER, 64, 17, Color("#0D0F1A"))
+	if not Look.touch():
+		h.draw_string(f, c + Vector2(-32, 22), "C", HORIZONTAL_ALIGNMENT_CENTER, 64, 12, Color("#0D0F1A", 0.6))
+	var cl: Variant = h.world.get("clan")
+	if cl != null and cl.planting:
+		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
+		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
+
+
 func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 	var bar := h._build_bar()
-	for i in bar.size():
-		var id: String = bld.ORDER[i]
-		var r: Rect2 = bar[i]
-		h._box(r, id == bld.pick)
-		h._text(String(bld.PIECES[id].short), r.get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
-		if not Look.touch():
-			h._text(str(i + 1), Vector2(r.end.x - 9, r.position.y + 14), 12, Color(1, 1, 1, 0.5))
-	var ok: bool = bld.prompt() == "PLACE"
-	h._text(bld.status(), Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 180), 17, Color(0.6, 1.0, 0.65) if ok else Color(1.0, 0.6, 0.5))
-	if not Look.touch():
-		h._text("E place     X take down     1-9 piece     B done", Vector2((bar[0].position.x + bar[-1].end.x) * 0.5, 204), 14, Color(1, 1, 1, 0.55))
+	var mid: float = (bar[0].position.x + bar[-1].end.x) * 0.5
+	var hue := Color(0.6, 1.0, 0.65) if bld.prompt() == "PLACE" else Color(1.0, 0.6, 0.5)
+	if not Look.touch() and bld.get("wheel") != null:
+		# Mouse, keys and pad choose on the wheel, so the row of boxes is for fingers only.
+		# Left of the MOVES card; the wheel says the same itself while it is open.
+		if not bld.wheel.on:
+			h._text(bld.status(), Vector2(mid - 60.0, 124), 20, hue)
+			h._text("Click: place     Drag: lay a run     Hold B or right mouse: wheel     Tap B: done", Vector2(mid - 60.0, 150), 14, Color(1, 1, 1, 0.75), true, 620.0)
 	else:
+		for i in bar.size():
+			var id: String = bld.ORDER[i]
+			h._box(bar[i], id == bld.pick)
+			h._text(String(bld.PIECES[id].short), bar[i].get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
+		h._text(bld.status(), Vector2(mid, 180), 17, hue)
 		var tr: Rect2 = b.jump
 		h.draw_circle(tr.get_center(), 62.0, Color(0, 0, 0, 0.4))
 		h.draw_arc(tr.get_center(), 62.0, 0, TAU, 40, Color(1, 1, 1, 0.6), 3.0, true)

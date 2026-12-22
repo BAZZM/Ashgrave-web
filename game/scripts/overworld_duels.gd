@@ -53,6 +53,7 @@ func _start_duel(e: Dictionary) -> void:
 	ow.gather_progress = -1.0
 	ow.stick = Vector2.ZERO
 	ow.hero.set_walk(0.0)
+	ow.mover.step_down()
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var group: Array = [e]
@@ -281,6 +282,7 @@ func _start_pvp(id: String, who: String, card: Dictionary, i_go_first: bool, zon
 	ow.gather_progress = -1.0
 	ow.stick = Vector2.ZERO
 	ow.hero.set_walk(0.0)
+	ow.mover.step_down()
 	ow.mover.reset_motion()
 	last_fight_t = ow._t
 	var e: Dictionary = ow._remote[id]

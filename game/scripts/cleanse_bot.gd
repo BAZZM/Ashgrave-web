@@ -89,7 +89,7 @@ func run() -> void:
 	bk.refresh()
 	_say("ruins_cap", int(Land.booky.ruins) == 2, "ruins=%d (story not ended)" % int(Land.booky.ruins))
 	# 5. Aggro: a WELL BOOKY foe comes for you, a FUCKING CHILLINGGGGG one does not, but FIGHT still works.
-	var t0 := _foe_test(0, 6.0)
+	var t0 := _foe_test(0, 10.0)
 	_say("aggro0", t0.moved > 1.0, "moved=%.2f" % t0.moved)
 	_foe_done(t0)
 	var t3 := _foe_test(3, 2.0)  # inside touch range: still no fight

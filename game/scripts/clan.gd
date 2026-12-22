@@ -1,0 +1,277 @@
+extends RefCounted
+
+## The rules of a clan, its land and its vault, apart from the game that draws them: plain data in, a command, plain data
+## changed. Nothing here reads the save, the hero or a node, so a server could hold the same dictionary and run the same
+## commands one day. Today it is one player's own clan, in the save as Run.data.clan ({} = none).
+## The drawing is overworld_clan.gd and world_hud_clan.gd. Plan: docs/DECISIONS.md, 22 Dec ("Claim first, then build").
+##
+## State: {"v": 1, "id", "name", "mask", "cord", "founded", "safe_until", "stage", "claims": [[x, z], ...] (20 m squares),
+## "gate" (which side: 0 north, 1 east, 2 south, 3 west), "vault": {"at": [x, z], "items": {id: n}},
+## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
+## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put" or "take", id, n], ...]}. Times are unix seconds.
+
+const SQUARE := 20.0  # metres; five of the building grid's cells
+const CELLS := 5
+const MASKS := ["fox", "helm", "reed", "crow"]
+const CORDS := {"vermilion": Color("#D23A2A"), "indigo": Color("#4A5CA8"), "pine": Color("#4F8A5B"), "brass": Color("#D9A441"), "paper": Color("#EFE7D2")}
+const STAGES := ["Camp", "Timber fort", "Stone fort", "Keep"]
+const NAME_MAX := 18
+const SAFE := 3 * 86400
+const LOG_MAX := 40
+## How much the camp's small vault holds, all kinds together.
+const ROOM := [200, 600, 1500, 4000]
+## What the claim's edge is made of, stretch by stretch. A paid stretch goes up from the health it had: hammered, not instant.
+const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
+const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"]]
+
+
+static func square_at(x: float, z: float) -> Array:
+	return [floori(x / SQUARE), floori(z / SQUARE)]
+
+
+static func holds(s: Dictionary, x: float, z: float, margin := 0.0) -> bool:
+	for q in s.get("claims", []):
+		if x > q[0] * SQUARE - margin and x < (q[0] + 1) * SQUARE + margin and z > q[1] * SQUARE - margin and z < (q[1] + 1) * SQUARE + margin:
+			return true
+	return false
+
+
+## A name as it is kept: one line of plain letters, figures and a little punctuation.
+static func tidy(text: String) -> String:
+	var out := ""
+	for i in text.length():
+		var c := text[i]
+		if c == " " and (out == "" or out.ends_with(" ")):
+			continue
+		if c == " " or c == "'" or c == "-" or (c >= "0" and c <= "9") or (c.to_lower() >= "a" and c.to_lower() <= "z"):
+			out += c
+	return out.left(NAME_MAX).strip_edges()
+
+
+## Do command c to state s at time t. Returns "" or why not; s is changed only when it returns "".
+##   {"do": "found", "by", "by_name", "name", "mask", "cord", "square": [x, z], "gate", "vault_at": [x, z]}   s must be {}
+##   {"do": "put" | "take", "by", "id", "n"}   the caller moves the same amount out of or into the player's own bag
+##   {"do": "raise", "by", "keys": [wall key, ...], "to": tier}   pays from the vault, as many of them as it can, in order;
+##       what a stretch was made of goes back in. {"do": "mend", "by", "keys"} the same, for lost health only
+##   {"do": "work", "by", "key", "n"}   n of hammering on a paid stretch
+##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
+static func act(s: Dictionary, c: Dictionary, t: int) -> String:
+	if c.get("do", "") == "found":
+		return _found(s, c, t)
+	if s.is_empty():
+		return "You have no clan yet"
+	var who: Dictionary = s.members.get(c.get("by", ""), {})
+	if who.is_empty():
+		return "You are not of this clan"
+	match c.get("do", ""):
+		"put":
+			var n := int(c.get("n", 0))
+			if n < 1:
+				return "Nothing to put in"
+			if stored(s) + n > room(s):
+				return "The vault is full: it holds %d" % room(s)
+			s.vault.items[c.id] = int(s.vault.items.get(c.id, 0)) + n
+			_note(s, [t, c.by, "put", c.id, n])
+			return ""
+		"take":
+			var n := int(c.get("n", 0))
+			if not who.take:
+				return "The leader has not given you leave to take"
+			if n < 1 or int(s.vault.items.get(c.id, 0)) < n:
+				return "The vault does not hold that much"
+			s.vault.items[c.id] = int(s.vault.items[c.id]) - n
+			if int(s.vault.items[c.id]) == 0:
+				s.vault.items.erase(c.id)
+			_note(s, [t, c.by, "take", c.id, n])
+			return ""
+		"raise", "mend":
+			if not who.take:
+				return "The leader has not given you leave to spend"
+			var no := "Nothing here needs it"
+			var done := 0
+			for k in c.get("keys", []):
+				var why := _pay(s, k, int(c.get("to", 0)) if c.do == "raise" else -1)
+				if why == "":
+					done += 1
+				elif why != "-":
+					no = why
+			s.stage = stage_of(s)
+			return "" if done > 0 else no
+		"work":
+			var w := wall(s, c.get("key", ""))
+			if w[1] >= w[2]:
+				return "It is as strong as it was paid for"
+			s.walls[c.key] = [w[0], mini(w[1] + maxi(int(c.get("n", 0)), 0), w[2]), w[2]]
+			return ""
+		"leave":
+			if who.rank != "leader":
+				return "Only the leader can give up the land"
+			s.clear()
+			return ""
+	return "Unknown command"
+
+
+static func _found(s: Dictionary, c: Dictionary, t: int) -> String:
+	if not s.is_empty():
+		return "You have a clan already"
+	var name := tidy(String(c.get("name", "")))
+	if name.length() < 3:
+		return "A clan's name needs three letters or more"
+	if not c.get("mask", "") in MASKS or not CORDS.has(c.get("cord", "")):
+		return "Pick a mask and a cord"
+	if String(c.get("by", "")) == "":
+		return "A clan needs a leader"
+	s.merge({"v": 1, "id": "%s-%d" % [c.by, t], "name": name, "mask": c.mask, "cord": c.cord, "founded": t, "safe_until": t + SAFE, "stage": 0,
+		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {},
+		"members": {c.by: {"name": String(c.get("by_name", "")), "rank": "leader", "take": true}}, "log": []}, true)
+	return ""
+
+
+## ---- Walls
+
+
+static func key_of(p: Array) -> String:
+	return "%d,%d,%d" % [p[1], p[2], p[3]]
+
+
+## A stretch: [tier, health, the health it is paid up to].
+static func wall(s: Dictionary, key: String) -> Array:
+	return s.get("walls", {}).get(key, [0, TIERS[0].health, TIERS[0].health])
+
+
+## The keys of every stretch round the land, the gate first and then side by side.
+static func edge(s: Dictionary) -> Array:
+	var gate := ""
+	var out: Array = []
+	for side in 4:
+		for i in CELLS:
+			var k := key_of(_edge_at(s, side, i))
+			if i == 2 and side == int(s.gate):
+				gate = k
+			else:
+				out.append(k)
+	return [gate] + out
+
+
+static func _edge_at(s: Dictionary, side: int, i: int) -> Array:
+	var x0: int = s.claims[0][0] * CELLS
+	var z0: int = s.claims[0][1] * CELLS
+	return [["", x0 + i, z0, 0], ["", x0 + CELLS, z0 + i, 1], ["", x0 + i, z0 + CELLS, 0], ["", x0, z0 + i, 1]][side]
+
+
+## The stage the whole ring has reached: its weakest stretch's.
+static func stage_of(s: Dictionary) -> int:
+	var low := TIERS.size() - 1
+	for k in edge(s):
+		low = mini(low, wall(s, k)[0])
+	return low
+
+
+## What it takes to bring stretch k to tier `to`, or to mend it (to = -1): {id: n}, less what comes back out of the old one.
+static func price(s: Dictionary, k: String, to: int) -> Dictionary:
+	var w := wall(s, k)
+	var out := {}
+	var full: int = TIERS[w[0]].health
+	if to < 0:
+		for id in TIERS[w[0]].cost:
+			out[id] = ceili(float(TIERS[w[0]].cost[id]) * (full - w[2]) / full)
+		return out
+	for id in TIERS[to].cost:
+		out[id] = int(TIERS[to].cost[id])
+	for id in TIERS[w[0]].cost:
+		out[id] = int(out.get(id, 0)) - floori(float(TIERS[w[0]].cost[id]) * w[2] / full)
+	return out
+
+
+## Pay for one stretch. "" when done, "-" when it needs nothing, else why not.
+static func _pay(s: Dictionary, k: String, to: int) -> String:
+	if not k in edge(s):
+		return "That is not a wall of yours"
+	var w := wall(s, k)
+	if to >= TIERS.size():
+		return "Nobody knows how to build that yet"
+	if (to < 0 and w[2] >= int(TIERS[w[0]].health)) or (to >= 0 and to <= w[0]):
+		return "-"
+	var cost := price(s, k, to)
+	for id in cost:
+		if int(s.vault.items.get(id, 0)) < int(cost[id]):
+			return "The vault is short of %s" % id
+	for id in cost:
+		var left := int(s.vault.items.get(id, 0)) - int(cost[id])
+		if left > 0:
+			s.vault.items[id] = left
+		else:
+			s.vault.items.erase(id)
+	var tier: int = w[0] if to < 0 else to
+	s.walls[k] = [tier, w[1], int(TIERS[tier].health)]
+	return ""
+
+
+## A blow of n on stretch k (a raid's, one day; nothing in the game strikes a wall yet). At 0 it is down.
+static func hit(s: Dictionary, k: String, n: int) -> void:
+	if not k in edge(s) or n < 1:
+		return
+	var w := wall(s, k)
+	s.walls[k] = [w[0], maxi(w[1] - n, 0), maxi(w[2] - n, 0)]
+
+
+static func _note(s: Dictionary, line: Array) -> void:
+	s.log.append(line)
+	if s.log.size() > LOG_MAX:
+		s.log = s.log.slice(-LOG_MAX)
+
+
+static func stored(s: Dictionary) -> int:
+	var n := 0
+	for id in s.vault.items:
+		n += int(s.vault.items[id])
+	return n
+
+
+static func room(s: Dictionary) -> int:
+	return ROOM[clampi(int(s.stage), 0, ROOM.size() - 1)]
+
+
+## A saved state made whole again: JSON turns whole numbers into floats. {} when it is not a clan this build can read.
+static func clean(raw: Variant) -> Dictionary:
+	if not raw is Dictionary or not (raw as Dictionary).has_all(["v", "name", "mask", "cord", "claims", "vault", "members", "log"]):
+		return {}
+	var s: Dictionary = (raw as Dictionary).duplicate(true)
+	if not s.claims is Array or not s.vault is Dictionary or not s.members is Dictionary or not s.log is Array or not s.vault.get("items") is Dictionary \
+			or not s.vault.get("at") is Array or s.claims.is_empty():
+		return {}
+	for k in ["v", "founded", "safe_until", "stage", "gate"]:
+		s[k] = int(s.get(k, 0))
+	s.claims = s.claims.map(func(q): return [int(q[0]), int(q[1])])
+	s.vault.at = [int(s.vault.at[0]), int(s.vault.at[1])]
+	for id in s.vault.items:
+		s.vault.items[id] = int(s.vault.items[id])
+	s.log = s.log.map(func(l): return [int(l[0]), l[1], l[2], l[3], int(l[4])])
+	var walls := {}
+	var raw_walls: Variant = s.get("walls", {})
+	if raw_walls is Dictionary:
+		for k in raw_walls:
+			if raw_walls[k] is Array and raw_walls[k].size() == 3:
+				var t := clampi(int(raw_walls[k][0]), 0, TIERS.size() - 1)
+				walls[k] = [t, clampi(int(raw_walls[k][1]), 0, TIERS[t].health), clampi(int(raw_walls[k][2]), 0, TIERS[t].health)]
+	s.walls = walls
+	if not s.mask in MASKS:
+		s.mask = MASKS[0]
+	if not CORDS.has(s.cord):
+		s.cord = CORDS.keys()[0]
+	return s
+
+
+## The camp that stands on the claim, as pieces of the building grid (overworld_build.gd): a fence round the square with a
+## gate in the middle of one side, the clan's standard and its vault. Worked out from the state, so nothing of it is saved.
+static func camp(s: Dictionary) -> Array:
+	var out: Array = []
+	for i in CELLS:
+		for side in 4:
+			var p := _edge_at(s, side, i)
+			p[0] = EDGE[wall(s, key_of(p))[0]][1 if i == 2 and side == int(s.gate) else 0]
+			out.append(p)
+	var mid := [int((s.claims[0][0] + 0.5) * SQUARE), int((s.claims[0][1] + 0.5) * SQUARE)]
+	out.append(["standard", mid[0], mid[1], int(s.gate)])
+	out.append(["vault", s.vault.at[0], s.vault.at[1], int(s.gate)])
+	return out

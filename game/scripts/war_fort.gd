@@ -73,6 +73,11 @@ func blocks(_x: float, _z: float, _tall_only := false) -> bool:
 	return false
 
 
+## Forts stop people by the rules (war_sim.gd), not as solids of the land.
+func solids_near(_x: float, _z: float) -> Array:
+	return []
+
+
 func can_build() -> bool:
 	return sim.players.has(me) and sim.players[me].clan != ""
 
