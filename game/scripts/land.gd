@@ -10,6 +10,10 @@ const CHUNK := 40.0
 const VILLAGE := Vector2(0, 20)
 const VILLAGE_R := 44.0
 const START := Vector3(0, 0, 34)
+## The Delf's ledges (overworld_delf.gd): their middle, the level ground they stand on, and how far nothing else is strewn.
+const DELF := Vector2(168, -28)
+const DELF_Y := 2.2
+const DELF_R := 34.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -290,6 +294,7 @@ static func height_in(x: float, z: float, b: String) -> float:
 	var h := (sin(x * 0.045) * 0.9 + sin(z * 0.038 + 1.3) * 0.9 + sin((x + z) * 0.09) * 0.35) * 0.8 + 1.3
 	if b == "quarry":
 		h += 1.4 * sin(x * 0.12) * sin(z * 0.1) + 0.8
+		h = lerpf(DELF_Y, h, smoothstep(DELF_R, DELF_R + 12.0, Vector2(x, z).distance_to(DELF)))
 	elif b == "marsh":
 		h = 0.35 + (h - 1.3) * 0.2
 	elif b == "ashlands":

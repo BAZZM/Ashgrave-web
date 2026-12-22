@@ -189,6 +189,7 @@ var land_nudges := 0
 ## Highest feet height (world y) of the jump in progress, for the landing sound; a fall longer than
 ## HEAVY_FALL units lands heavy (a sprint jump does, a run jump does not).
 var _fall_top := 0.0
+var _from_y := 0.0  # the height the jump or the fall began at
 const HEAVY_FALL := 5.0
 
 
@@ -282,6 +283,7 @@ func try_jump() -> bool:
 	_air_jumps = 0
 	_air = true
 	_air_y = _feet if _on else maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
+	_from_y = _air_y
 	_on = false
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
 	jump_count += 1
@@ -689,6 +691,7 @@ func _stand() -> void:
 		_on = false
 		_air = true
 		_air_y = _feet
+		_from_y = _feet
 		_vy = 0.0
 		_dash_t = -1.0
 		_air_jumps = 0
@@ -812,6 +815,8 @@ func _land() -> void:
 	ow.hero.play(&"land")
 	if ow.sfx != null:
 		ow.sfx.act("land_heavy" if _fall_top - _air_y > HEAVY_FALL else "land")
+	if not _on:
+		ow.interaction.drop_attack(_from_y - _feet)
 
 
 ## What the feet are on, for the footsteps: the bridge is wood, the village and stony lands are stone,
