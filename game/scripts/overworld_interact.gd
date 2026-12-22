@@ -3,6 +3,11 @@ extends Node
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
 	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT"}
 
+## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
+## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
+const CHASE := 6.5
+const CHASE_CALM := 0.5
+
 var ow: Overworld
 var _reached := ""
 
@@ -43,21 +48,28 @@ func _check_surroundings(delta: float) -> void:
 			if d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
-				e.pos += to.normalized() * (2.6 - 0.2 * calm) * delta
-				v2.rotation.y = atan2(-to.x, -to.z)
-				walking = 0.7
+				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
+				if way == Vector3.ZERO:
+					way = to
+				else:
+					walking = 1.0
+				v2.rotation.y = lerp_angle(v2.rotation.y, atan2(-way.x, -way.z), clampf(delta * 10.0, 0.0, 1.0))
 			elif home_d > 1.0 and d > 16.0:
 				var back: Vector3 = (e.home - e.pos)
 				back.y = 0
-				e.pos += back.normalized() * 1.8 * delta
-				v2.rotation.y = atan2(-back.x, -back.z)
+				var home_way: Vector3 = ow.terrain.steer(e, e.home, 1.8 * delta)
+				if home_way != Vector3.ZERO:
+					back = home_way
+				v2.rotation.y = lerp_angle(v2.rotation.y, atan2(-back.x, -back.z), clampf(delta * 10.0, 0.0, 1.0))
 				walking = 0.5
 			e.pos.y = Land.walk_height(e.pos.x, e.pos.z)
 			v2.position = e.pos
 			v2.set_walk(walking)
+			v2.set_pace(CHASE / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft():
+			if d < 2.5 and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
+					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
 		elif e.type == "beast":
@@ -86,6 +98,8 @@ func _check_surroundings(delta: float) -> void:
 				if bd < shot:
 					shot = bd
 					ow.near = e
+	if ow.mover.aloft():
+		ow.near = {}  # up on a roof or a wall: what is down in the street is out of reach
 	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower"] else ""
 	if here != _reached:
 		_reached = here

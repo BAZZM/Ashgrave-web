@@ -422,6 +422,7 @@ func _ag_s() -> float:
 func _ag_clear_obstacles() -> void:
 	for k in ow._chunks:
 		ow._chunks[k].obstacles.clear()
+		ow._chunks[k].solids.clear()
 	if _ag_wall_on:
 		var ch: Variant = ow._chunks.get(ow.terrain._chunk_of(_ag_wall))
 		if ch != null:
@@ -787,6 +788,8 @@ func _ar_put(p: Vector3, yaw := 0.0) -> void:
 	ow.mover._pips = ow.mover._pip_max
 	ow.mover._lock = 0.0
 	ow.mover._end_xz = Vector2(p.x, p.z)
+	ow.mover._on = false
+	ow.mover._feet = p.y
 	ow._last_safe = p
 	ow._gather = {}
 
@@ -797,6 +800,11 @@ func _ar_obstacles(near: Vector3, radius: float) -> Array:
 		for o in ow._chunks[k].obstacles:
 			if Vector2(o.x - near.x, o.y - near.z).length() < radius:
 				out.append({"chunk": ow._chunks[k], "o": o})
+		# The solids (solids.gd) as the circle round them: a rock by its radius, a detached house as 4.4.
+		for s in ow._chunks[k].solids:
+			if Vector2(s[0] - near.x, s[1] - near.z).length() < radius:
+				var r: float = s[4] - 0.3 if s[5] == 0.0 else (4.4 if absf(s[4] - 3.8) < 0.01 and absf(s[5] - 3.3) < 0.01 else s[9])
+				out.append({"chunk": ow._chunks[k], "o": Vector3(s[0], s[1], r), "s": s})
 	return out
 
 
@@ -914,25 +922,28 @@ func _ar_slide() -> void:
 	for deg in [45, 60]:
 		var sa := sin(deg_to_rad(deg))
 		var ca := cos(deg_to_rad(deg))
-		var stick := Vector2(sa, ca) * 0.7
+		var stick := Vector2(sa, -ca) * 0.7
 		for fps in AR_FPS:
 			var ratio := -1.0
 			var wall_d := -1.0
 			var open_d := -1.0
 			for h in houses:
 				var o: Vector3 = h.o
-				var start := Vector3(o.x - (o.z + 0.35) - 0.03, 0, o.y + 0.3)
-				if not ow.mover.is_free(start) or not ow.mover.is_free(start + Vector3(0, 0, 4.0)):
+				# Beside a gable wall, walking along it and into it: the house's own turn is the view's.
+				var turn := atan2(float(h.s[3]), float(h.s[2]))
+				var side := Basis(Vector3.UP, turn)
+				var start: Vector3 = Vector3(o.x, 0, o.y) + side * Vector3(-float(h.s[4]) - 0.03, 0, 1.6)
+				if not ow.mover.is_free(start) or not ow.mover.is_free(start + side * Vector3(0, 0, -3.0)):
 					continue
 				var chunk: Dictionary = h.chunk
-				chunk.obstacles.erase(o)
-				_ar_put(start, 0.0)
-				ow.hero_yaw = atan2(-stick.x, -stick.y)
+				chunk.solids.erase(h.s)
+				_ar_put(start, turn)
+				ow.hero_yaw = turn + atan2(-stick.x, -stick.y)
 				await _ar_run(1.0, fps, stick)
 				open_d = (ow.hero_pos - start).length()
-				chunk.obstacles.append(o)
-				_ar_put(start, 0.0)
-				ow.hero_yaw = atan2(-stick.x, -stick.y)
+				chunk.solids.append(h.s)
+				_ar_put(start, turn)
+				ow.hero_yaw = turn + atan2(-stick.x, -stick.y)
 				await _ar_run(1.0, fps, stick)
 				wall_d = (ow.hero_pos - start).length()
 				ratio = wall_d / open_d if open_d > 0.1 else -1.0

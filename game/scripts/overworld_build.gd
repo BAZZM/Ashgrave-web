@@ -7,6 +7,7 @@ extends RefCounted
 ## along x at z = 4b, 1 an edge along z at x = 4a) or a prop's metre and its quarter turn.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
+const Solids := preload("res://scripts/solids.gd")
 const Mats := preload("res://scripts/mats.gd")
 const Look := preload("res://scripts/look.gd")
 const CELL := 4.0
@@ -51,7 +52,7 @@ var _ghost_ok: Material
 var _ghost_bad: Material
 var _plan := {}
 var _ghost_key := ""
-## Blockers by 4 m cell: [a, b, half width, tall] segments.
+## What stops a body and what holds one, by 4 m cell: solids (solids.gd).
 var _blocks := {}
 var _floors := {}
 
@@ -452,21 +453,14 @@ func tick() -> void:
 	_show_ghost()
 
 
-## Whether p (x, z) is inside something built; tall_only: only what a jump cannot clear.
-func blocks(x: float, z: float, tall_only := false) -> bool:
+## The solids (solids.gd) of the pieces round (x, z).
+func solids_near(x: float, z: float) -> Array:
+	var out: Array = []
 	var k := Vector2i(floori(x / CELL), floori(z / CELL))
-	var q := Vector2(x, z)
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
-			for s in _blocks.get(k + Vector2i(dx, dz), []):
-				if tall_only and not s[3]:
-					continue
-				var a: Vector2 = s[0]
-				var b: Vector2 = s[1]
-				var t := clampf((q - a).dot(b - a) / maxf((b - a).length_squared(), 0.0001), 0.0, 1.0)
-				if q.distance_to(a + (b - a) * t) < float(s[2]) + 0.35:
-					return true
-	return false
+			out.append_array(_blocks.get(k + Vector2i(dx, dz), []))
+	return out
 
 
 ## The top of a built floor under (x, z), or -INF.
@@ -539,6 +533,40 @@ func _roof_needs(r: Array, p: Array) -> bool:
 	return WALLED.has(p[0]) and _edge_of(p, r[1], r[2]) and _walls_round(r[1], r[2]) <= 2
 
 
+## The solids of a piece (solids.gd). A doorway is its two posts and the beam over them; a roof is a gable walked under
+## from inside. A floor is floor_top's; a banner stops nobody.
+func _solids_of(p: Array) -> Array:
+	var c := centre(p)
+	var b := _base(p)
+	var yaw := 0.0 if int(p[3]) == 0 else PI * 0.5
+	match p[0]:
+		"wall", "stone":
+			return [Solids.box(c.x, c.y, yaw, CELL, 0.3 if p[0] == "wall" else 0.6, -INF, b + 3.0)]
+		"door":
+			var off := Vector2(1.4, 0) if int(p[3]) == 0 else Vector2(0, 1.4)
+			return [Solids.box(c.x - off.x, c.y - off.y, yaw, 1.5, 0.3, -INF, b + 3.0), Solids.box(c.x + off.x, c.y + off.y, yaw, 1.5, 0.3, -INF, b + 3.0),
+				Solids.box(c.x, c.y, yaw, CELL, 0.3, b + 2.4, b + 3.0)]
+		"fence":
+			return [Solids.box(c.x, c.y, yaw, CELL, 0.2, -INF, b + 1.1)]
+		"roof":
+			var top := _roof_foot(p)
+			return [Solids.box(c.x, c.y, 0.0, CELL, CELL, top, top + 0.1, 1.45)]
+		"fire":
+			return [Solids.box(c.x, c.y, 0.0, 1.2, 1.2, -INF, b + 0.8)]
+		"bench":
+			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 2.0, 0.9, -INF, b + 0.92)]
+	return []
+
+
+## The height a roof's eaves sit at: the top of the walls round its cell.
+func _roof_foot(p: Array) -> float:
+	var top := _base(p) + 3.0
+	for q in Run.data.builds:
+		if WALLED.has(q[0]) and _edge_of(q, p[1], p[2]):
+			top = maxf(top, _base(q) + 3.0)
+	return top
+
+
 ## The boxes of a piece: [material key, Transform3D] each.
 func boxes(p: Array) -> Array:
 	var out: Array = []
@@ -570,10 +598,7 @@ func boxes(p: Array) -> Array:
 			add.call("wood", Vector3(c.x, b + 0.8, c.y), Vector3(CELL, 0.12, 0.1), yaw)
 			add.call("wood", Vector3(c.x, b + 0.4, c.y), Vector3(CELL, 0.12, 0.1), yaw)
 		"roof":
-			var top := b + 3.0
-			for q in Run.data.builds:
-				if WALLED.has(q[0]) and _edge_of(q, p[1], p[2]):
-					top = maxf(top, _base(q) + 3.0)
+			var top := _roof_foot(p)
 			for side in [-1.0, 1.0]:
 				add.call("thatch", Vector3(c.x, top + 0.75, c.y + side * 1.15), Vector3(CELL + 0.6, 0.25, 2.7), 0.0, side * 0.55)
 		"fire":
@@ -636,21 +661,10 @@ func _rebuild() -> void:
 				groups[bx[0]] = []
 			groups[bx[0]].append(bx[1])
 		var c := centre(p)
-		if def.kind == "edge":
-			var along := Vector2(CELL * 0.5, 0) if int(p[3]) == 0 else Vector2(0, CELL * 0.5)
-			var segs: Array = [[c - along, c + along]]
-			if p[0] == "door":
-				segs = [[c - along, c - along * 0.35], [c + along * 0.35, c + along]]
-			for s in segs:
-				var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
-				if not _blocks.has(k):
-					_blocks[k] = []
-				_blocks[k].append([s[0], s[1], 0.3 if p[0] != "stone" else 0.4, bool(def.get("tall", false))])
-		elif def.kind == "prop" and p[0] != "banner":
-			var k2 := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
-			if not _blocks.has(k2):
-				_blocks[k2] = []
-			_blocks[k2].append([c, c, 0.7, false])
+		var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
+		if not _blocks.has(k):
+			_blocks[k] = []
+		_blocks[k].append_array(_solids_of(p))
 		if def.has("station"):
 			ents.append({"id": "build_%d_%d" % [p[1], p[2]], "type": "station", "skill": def.station, "label": def.label,
 				"pos": Vector3(c.x, _base(p), c.y), "height": 1.6, "node": null})

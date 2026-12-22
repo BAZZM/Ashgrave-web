@@ -55,6 +55,17 @@ func _lane(length: float) -> Dictionary:
 	return {}
 
 
+## A run-up on foot: no water, road or tower, and nothing within a body's width, for `length` units.
+func _path(o: Vector3, d: Vector3, length: float, built := true) -> bool:
+	var q := 0.0
+	while q <= length:
+		var p := o + d * q
+		if not bots._ag_ok(p) or built and not bots._ar_free_disc(p, 0.8):
+			return false
+		q += 1.0
+	return true
+
+
 func _map_ok(o: Vector3, d: Vector3, length: float) -> bool:
 	var q := 0.0
 	var h0 := Land.walk_height(o.x, o.z)
@@ -182,14 +193,19 @@ func run() -> void:
 			bots._ar_step(1.0 / 60.0, Vector2(0, -1), true)
 			t3 += 1.0 / 60.0
 		_say("tree_ground", "stopped_short=%s s=%.2f tree_at=%.2f" % [(ow.hero_pos - to).dot(td) < dist_to, (ow.hero_pos - to).dot(td), dist_to])
-	# 3. A sprint jump at the lake: never over the water.
+	# 3. A sprint jump at the lake (too wide to clear): into the water, then back on the shore.
 	var sh: Dictionary = await _find_shore()
 	if not sh.is_empty():
 		var r3: Dictionary = await _run_jump(sh.o, sh.d, 0.0, 60, 31.0)
-		_say("water", "ok=%s peak=%.2f in_water=%s landed=%s blocked=%s past_shore=%.2f" % [r3.ok, r3.peak, r3.water, r3.landed, r3.blocked, r3.s - 34.0])
+		_say("water", "ok=%s peak=%.2f in_water=%s landed=%s blocked=%s past_shore=%.2f dunks=%d" % [r3.ok, r3.peak, r3.water, r3.landed, r3.blocked, r3.s - 34.0, m.dunk_count])
 	else:
 		_say("water", "missing=true")
+	await _river()
+	await _roof()
+	await _chase()
 	# 4. Over a foe: no duel while high, and none after landing out of reach.
+	bots._ar_put(o + d * 30.0)
+	await bots._ar_ready(ow.hero_pos)
 	var keep: String = ow._bot
 	ow._bot = "jumptest"  # the gather bot is never attacked; this name is
 	ow.duels.last_fight_t = -99.0
@@ -235,6 +251,98 @@ func run() -> void:
 	ow.get_tree().quit()
 
 
+## A sprint jump across the river: from one bank to the other, dry.
+func _river() -> void:
+	var m = ow.mover
+	for z in range(-110, -10, 3):
+		var bank := Land.river_x(z) - 9.0
+		var o := Vector3(bank - 32.0, 0, z)
+		if not _path(o, Vector3.RIGHT, 28.0, false):
+			continue
+		bots._ar_put(o + Vector3(20, 0, 0))
+		await bots._ar_ready(ow.hero_pos)
+		if not _path(o, Vector3.RIGHT, 28.0):
+			continue
+		var c0: int = m.dunk_count
+		var r: Dictionary = await _run_jump(o, Vector3.RIGHT, 0.0, 60, 30.0)
+		_say("river", "ok=%s over_water=%s across=%s dunks=%d landed=%s blocked=%s" % [r.ok, r.water, ow.hero_pos.x > Land.river_x(ow.hero_pos.z) + 4.0,
+			m.dunk_count - c0, r.landed, r.blocked])
+		return
+	_say("river", "missing=true")
+
+
+## A detached house: a running double jump lands on its roof, the hero stays up there, and walking off is a fall to free ground.
+func _roof() -> void:
+	var m = ow.mover
+	bots._ar_put(Land.START)
+	await bots._ar_ready(Land.START)
+	for e in bots._ar_obstacles(Land.START, 60.0):
+		if absf(float(e.o.z) - 4.4) > 0.01:
+			continue
+		var s: Array = e.s
+		for side in [-1.0, 1.0]:
+			var d: Vector3 = Vector3(s[3], 0, s[2]) * side  # over the eaves: along the house's depth
+			var o: Vector3 = Vector3(s[0], 0, s[1]) - d * 11.0
+			if not (_path(o, d, 6.0) and ow.mover.is_free(Vector3(s[0], 0, s[1]) + d * 5.5)):
+				continue
+			await bots._ar_ready(o)
+			bots._ar_put(o, atan2(-d.x, -d.z))
+			var f := Vector2(0, -1)
+			bots._ar_step(1.0 / 60.0, Vector2.ZERO)
+			while (ow.hero_pos - o).dot(d) < 5.0:
+				bots._ar_step(1.0 / 60.0, f)
+			var ok: bool = m.try_jump()
+			while m.airborne():
+				if m._vy <= 0.0:
+					m.try_jump()
+				bots._ar_step(1.0 / 60.0, f if (ow.hero_pos - o).dot(d) < 10.0 else Vector2.ZERO)
+			var up: float = m.lift()
+			var on: bool = m.on_top()
+			await bots._ar_run(0.6, 60, Vector2.ZERO)
+			var stays: bool = m.on_top() and absf(ow.hero_pos.y - m._feet) < 0.1
+			var t: float = await bots._ar_run(4.0, 60, f * 0.6, func(): return not m.on_top() and not m.airborne())
+			_say("roof", "jumped=%s on=%s up=%.2f stays=%s off=%s blocked=%s t=%.2f" % [ok, on, up, stays, not m.on_top() and m.lift() == 0.0, ow.terrain._blocked(ow.hero_pos), t])
+			return
+	_say("roof", "missing=true")
+
+
+## A foe on the far side of a house: it comes round it, never through it, and reaches a hero who stands still.
+func _chase() -> void:
+	var keep: String = ow._bot
+	ow._bot = "jumptest"
+	for e in bots._ar_obstacles(Land.START, 60.0):
+		if absf(float(e.o.z) - 4.4) > 0.01:
+			continue
+		var at := Vector3(e.o.x, 0, e.o.y)
+		for k in 8:
+			var d := Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0)) * 5.4
+			if not (bots._ar_free_disc(at + d, 0.6) and bots._ar_free_disc(at - d, 0.6)):
+				continue
+			await bots._ar_ready(at)
+			bots._ar_put(at + d)
+			var foe: Dictionary = bots._ar_foe(at - d)
+			foe.home = foe.pos
+			ow.ents.append(foe)
+			var through := 0
+			var gone := 0.0
+			var t := 0.0
+			var last: Vector3 = foe.pos
+			while t < 8.0 and ow.duel == null and Vector2(foe.pos.x - ow.hero_pos.x, foe.pos.z - ow.hero_pos.z).length() > 2.6:
+				bots._ar_step(1.0 / 60.0, Vector2.ZERO, true)
+				t += 1.0 / 60.0
+				gone += Vector2(foe.pos.x - last.x, foe.pos.z - last.z).length()
+				last = foe.pos
+				if ow.terrain._blocked(foe.pos):
+					through += 1
+			_say("chase", "through=%d gap=%.2f went=%.1f t=%.2f duel=%s" % [through, Vector2(foe.pos.x - ow.hero_pos.x, foe.pos.z - ow.hero_pos.z).length(), gone, t, ow.duel != null])
+			ow.ents.erase(foe)
+			(foe.node as Node).queue_free()
+			ow._bot = keep
+			return
+	ow._bot = keep
+	_say("chase", "missing=true")
+
+
 ## A tree (a low obstacle about 0.4 to 0.75 u across) with 36 u of clear run-up before it and
 ## clear ground 4 to 22 u past it, nearest the start.
 func _find_tree() -> Dictionary:
@@ -270,15 +378,15 @@ func _find_tree() -> Dictionary:
 ## A straight 32 u run-up on clear land that meets water (a river or the lake) 32 to 36 u out.
 func _find_shore() -> Dictionary:
 	var tries := 0
-	for x in range(-200, 201, 8):
-		for z in range(-240, 181, 8):
+	for x in range(60, 201, 6):
+		for z in range(60, 181, 6):
 			var o := Vector3(x, 0, z)
 			for k in 8:
 				var dir := Vector3(cos(k * PI / 4.0), 0, sin(k * PI / 4.0))
 				var w := o + dir * 34.0
 				if not (Land.in_bounds(w.x, w.z) and Land.is_water(w.x, w.z)) or Land.is_water(o.x + dir.x * 31.0, o.z + dir.z * 31.0):
 					continue
-				if not _map_ok(o, dir, 30.0):
+				if not Land.is_water(o.x + dir.x * 48.0, o.z + dir.z * 48.0) or not Land.is_water(o.x + dir.x * 54.0, o.z + dir.z * 54.0) or not _path(o, dir, 30.0, false):
 					continue
 				# Judged only once the land there is built: what is already built depends on where earlier steps left
 				# the hero, which made the search change from run to run.
@@ -288,7 +396,7 @@ func _find_shore() -> Dictionary:
 				var mid := o + dir * 16.0
 				bots._ar_put(mid)
 				await bots._ar_ready(mid)
-				if _clear(o, dir, 30.0):
+				if _path(o, dir, 30.0):
 					return {"o": o, "d": dir}
 	return {}
 
