@@ -146,7 +146,7 @@ func press(pos: Vector2) -> void:
 
 
 func _use(id: String) -> void:
-	var tab := h.tab if h.screen == "shop" or Items.slot_of(id) == "" else Items.slot_of(id)
+	var tab := h.tab if Items.slot_of(id) == "" else Items.slot_of(id)
 	if h.screen == "shop" and h.sell_mode:
 		if not Run.data.inventory.has(id) or Run.data.equipped.get(tab, "") == id or Items.STARTING.values().has(id):
 			h._say("The smith buys spare gear from your pack.")

@@ -6,7 +6,7 @@ extends Control
 ##   world_hud_explore.gd   the title and the screen while exploring (labels over figures, buttons, stick, dash, tracker)
 ##   world_hud_talk.gd      a conversation
 ##   world_hud_gear.gd      the bag and the smith (gear by slot, buying, selling, honing)
-##   world_hud_bag.gd       the bag in the cel look (everything owned, on a cloth); the smith is still world_hud_gear.gd's
+##   world_hud_bag.gd       the bag and the smith in the cel look, laid out on a cloth (world_hud_gear.gd draws the fallback look's)
 ##   world_hud_craft.gd     a crafting station and the trader (lists of recipes or materials)
 ##   world_hud_skills.gd    skills and perks
 ##   world_hud_journal.gd   the quest journal
@@ -169,6 +169,8 @@ func open(which: String) -> void:
 	_jr_page = 0
 	tab = "all" if which == "bag" and Look.cel() else "weapon"
 	pick = ""
+	if Look.cel():
+		sell_mode = false
 	world.stick = Vector2.ZERO
 	_stick_touch = -1
 
@@ -266,10 +268,10 @@ func _input(event: InputEvent) -> void:
 			world.cam_yaw -= event.relative.x * 0.006
 			world.look_cool = 2.5
 	elif event is InputEventMouseMotion:
-		if screen == "bag" and Look.cel():
+		if screen in ["bag", "shop"] and Look.cel():
 			gear.hover(event.position)
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		if screen == "bag" and Look.cel():
+		if screen in ["bag", "shop"] and Look.cel():
 			gear.turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
@@ -425,7 +427,7 @@ func _process(delta: float) -> void:
 		if Art.cached() > 0:
 			Art.release("icon_")
 			Art.release("frame_")
-		if _art_screen == "bag" and Look.cel():
+		if _art_screen in ["bag", "shop"] and Look.cel():
 			explore.InkUi.release("bag ")
 		_art_screen = screen
 	if _art_title and world.started:

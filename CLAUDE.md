@@ -29,7 +29,7 @@ where work is integrated, and that file says who owns which files.
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
   - `game/scripts/ink_ui.gd`, `world_hud_bag.gd` — the menu set of the Medieval Ninja Magic theme in the cel look (paper
     tells you something, brush ink is an action or a name, cloth is what you own; round seals for buttons), drawn as
-    kept meshes with no textures, and the bag made with it. New menus take their shapes from `ink_ui.gd`, not `_box`.
+    kept meshes with no textures, and the bag and the smith made with it. New menus take their shapes from `ink_ui.gd`, not `_box`.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.
