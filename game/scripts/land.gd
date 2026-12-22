@@ -238,6 +238,10 @@ static func wall_hit(x: float, z: float) -> bool:
 	return true
 
 
+## The walk along the top of the town wall, over the ground at its foot (overworld_places.gd _add_town).
+const WALL_TOP := 3.1
+
+
 static func is_water(x: float, z: float) -> bool:
 	if on_bridge(x, z):
 		return false

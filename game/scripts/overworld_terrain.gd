@@ -1,5 +1,6 @@
 extends Node
 
+const Solids := preload("res://scripts/solids.gd")
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 
@@ -376,7 +377,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 	ow.add_child(root)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(k.x * 7919 + 13, k.y * 104729 + 7))
-	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "origin": origin, "trees": []}, "multi": {}, "parts": {}, "rng": rng,
+	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "solids": [], "origin": origin, "trees": []}, "multi": {}, "parts": {}, "rng": rng,
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if not Land.in_bounds(clampf(centre.x, -Land.X_MAX - 30, Land.X_MAX + 30), centre.y) and absf(centre.x) > Land.X_MAX + 30:
@@ -693,8 +694,11 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			_scatter(multi, "rock" + _variant(p, 2), "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * 1.3, rng.randf_range(0.7, 1.6))
-			chunk.obstacles.append(Vector3(p.x, p.y, 1.2 * size))
+			var shape := "rock" + _variant(p, 2)
+			tint = tint.darkened(rng.randf() * 0.2)
+			var squash := rng.randf_range(0.7, 1.6)
+			_scatter(multi, shape, "stone", tint, p, spin, size * 1.3, squash)
+			chunk.solids.append(Solids.boulder(p.x, p.y, 1.2 * size, pos.y - 0.05, (1.9 if shape == "rock1" else 1.25) * size * 1.3 * squash))
 		"reed":
 			for i in 4:
 				_scatter(multi, "reed", "reed", Color(0.36, 0.44, 0.22), p + Vector2(rng.randf_range(-1.5, 1.5), rng.randf_range(-1.5, 1.5)), spin, size)
@@ -825,6 +829,10 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	chunk.ents.append(e)
 
 
+## What stands less than this over the hero's feet is below the camera's line (it rides 3.3 up).
+const CAM_OVER := 2.6
+
+
 ## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
 ## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
 ## inside it. 1 when nothing is in the way.
@@ -841,7 +849,7 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 	var rr := Land.WALL_R + (-1.3 if inside else 1.3)
 	var qb := oc.dot(d)
 	var disc := qb * qb - l2 * (oc.length_squared() - rr * rr)
-	if disc > 0.0:
+	if disc > 0.0 and Land.height(from.x, from.z) + Land.WALL_TOP > from.y + CAM_OVER:
 		var tw := (-qb + (sqrt(disc) if inside else -sqrt(disc))) / l2
 		var at := oc + d * tw
 		var gate := false
@@ -865,17 +873,29 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 					var t0 := t - sqrt(h2 / l2)
 					if t0 > 0.0 and t0 < best:
 						best = t0
+			for s in ch.solids:
+				if s[7] + s[8] > from.y + CAM_OVER:
+					best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z)))
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, 0.3)
 
 
-## min_r: obstacles smaller than this radius are ignored (a jump passes over them; overworld_hero.gd).
-func _blocked(p: Vector3, min_r := 0.0) -> bool:
-	if not Land.in_bounds(p.x, p.z) or Land.is_water(p.x, p.z) or Land.wall_hit(p.x, p.z):
+## Whether a body may not be at p. min_r: round obstacles smaller than this radius are ignored (a jump passes over them;
+## overworld_hero.gd). feet: how high the body is, for what it stands on or passes over (solids.gd); left out, it stands on
+## the ground at p. over_water: water does not stop it (a body in the air).
+func _blocked(p: Vector3, min_r := 0.0, feet := NAN, over_water := false) -> bool:
+	if not Land.in_bounds(p.x, p.z) or not over_water and Land.is_water(p.x, p.z):
 		return true
-	if ow.build != null and ow.build.blocks(p.x, p.z, min_r > 0.0):
+	if Land.wall_hit(p.x, p.z) and (is_nan(feet) or Land.height(p.x, p.z) + Land.WALL_TOP > feet + Solids.STEP):
 		return true
 	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
 		return true
+	for s in _solids_near(p):
+		if Solids.top_at(s, p.x, p.z) == -INF:
+			continue
+		if is_nan(feet):
+			feet = ow.walk_y(p.x, p.z)
+		if Solids.stops(s, p.x, p.z, feet):
+			return true
 	var c := _chunk_of(p)
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
@@ -886,3 +906,107 @@ func _blocked(p: Vector3, min_r := 0.0) -> bool:
 				if float(o.z) >= min_r and Vector2(p.x - o.x, p.z - o.y).length() < float(o.z) + 0.35:
 					return true
 	return false
+
+
+## The solids that may reach p: those of the chunks round it whose square holds p, and the homestead's.
+func _solids_near(p: Vector3) -> Array:
+	var out: Array = []
+	var c := _chunk_of(p)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			var ch: Variant = ow._chunks.get(c + Vector2i(dx, dz))
+			if ch == null:
+				continue
+			for s in ch.solids:
+				if absf(p.x - s[0]) <= s[9] and absf(p.z - s[1]) <= s[9]:
+					out.append(s)
+	if ow.build != null:
+		out.append_array(ow.build.solids_near(p.x, p.z))
+	return out
+
+
+## The step v from p slid along the building or rock that stops it (overworld_hero.gd _try_move); zero when none does.
+func slide(p: Vector3, v: Vector3, feet: float) -> Vector3:
+	for s in _solids_near(p + v):
+		if Solids.stops(s, p.x + v.x, p.z + v.z, feet) and not Solids.stops(s, p.x, p.z, feet):
+			return Solids.along(s, p.x, p.z, v)
+	return Vector3.ZERO
+
+
+## The highest top at (x, z) that a body with its feet at `feet` stands on, or -INF: the town wall, a roof, a rock.
+func top_under(x: float, z: float, feet: float) -> float:
+	var best := -INF
+	if Land.wall_hit(x, z):
+		var w := Land.height(x, z) + Land.WALL_TOP
+		if w <= feet + Solids.STEP:
+			best = w
+	for s in _solids_near(Vector3(x, 0, z)):
+		var t: float = Solids.top_at(s, x, z)
+		if t > best and t <= feet + Solids.STEP:
+			best = t
+	return best
+
+
+## The lowest underside at (x, z) over a head whose feet are at `feet` (a roof seen from inside), or INF.
+func ceiling(x: float, z: float, feet: float) -> float:
+	var best := INF
+	for s in _solids_near(Vector3(x, 0, z)):
+		if s[6] >= feet + Solids.HEAD - 0.01 and s[6] < best and Solids.top_at(s, x, z) != -INF:
+			best = s[6]
+	return best
+
+
+## Whether nothing stands between two bodies on the ground a few units apart.
+func open_line(a: Vector3, b: Vector3) -> bool:
+	for k in [0.25, 0.5, 0.75]:
+		if _blocked(a.lerp(b, k)):
+			return false
+	return true
+
+
+## One step of `dist` for a foe at e.pos toward `goal`, round what is in the way: straight on when that is free, else the
+## least turn that is. It keeps to the side it chose (e.side) until the way has been straight for STEER_CLEAR units, or it
+## would dither at a wall. Where it already stands in something (a foe can be put down in a tree) it walks straight out.
+## Returns the direction it went, or zero when it is shut in.
+const STEER := [0.4, 0.8, 1.2, 1.6, 2.0, 2.4]
+const STEER_LOOK := 0.9
+const STEER_CLEAR := 2.0
+func steer(e: Dictionary, goal: Vector3, dist: float) -> Vector3:
+	var to := Vector3(goal.x - e.pos.x, 0, goal.z - e.pos.z)
+	var look := clampf(to.length(), dist, STEER_LOOK)
+	if to.length() < 0.01:
+		return Vector3.ZERO
+	to = to.normalized()
+	if not _blocked(e.pos):
+		if _way_free(e.pos, to, dist, look):
+			e.straight = float(e.get("straight", 0.0)) + dist
+			if e.straight > STEER_CLEAR:
+				e.side = 0.0
+		else:
+			e.straight = 0.0
+			to = _turn(e, to, dist, look)
+	e.pos += to * dist
+	return to
+
+
+func _way_free(p: Vector3, v: Vector3, dist: float, look: float) -> bool:
+	return not _blocked(p + v * dist) and not _blocked(p + v * look)
+
+
+func _turn(e: Dictionary, to: Vector3, dist: float, look: float) -> Vector3:
+	var side: float = e.get("side", 0.0)
+	if side == 0.0:
+		for a: float in STEER:
+			for s: float in [1.0, -1.0]:
+				var v := to.rotated(Vector3.UP, a * s)
+				if _way_free(e.pos, v, dist, look):
+					e.side = s
+					return v
+		return Vector3.ZERO
+	for s: float in [side, -side]:
+		for a: float in STEER:
+			var v := to.rotated(Vector3.UP, a * s)
+			if _way_free(e.pos, v, dist, look):
+				e.side = s
+				return v
+	return Vector3.ZERO
