@@ -87,6 +87,9 @@ var _try := {}
 var _sticks: Array = []
 var _stick := Vector3.ZERO
 var _hint := {}
+var _waited := false
+## Answers given to pieces that ask for them (hand()).
+var _hands := {}
 var _skip := {}
 var _eased := 0
 var _duel_was = null
@@ -348,6 +351,7 @@ func _at_goal(dt: float) -> Vector3:
 				return Vector3.ZERO
 			hint = _astray(p, hint)
 			_hint = hint
+			_waited = hint.do == "wait" or _waited and hint.do in ["swipe", "mash", "jump"]
 			match str(hint.do):
 				"go":
 					return _to(hint.at, dt, float(hint.get("near", 0.15)), func(): pass)
@@ -384,6 +388,23 @@ func _do(hint: Dictionary) -> void:
 			dg.try_jump(hint.dir)
 
 
+## For a piece that gives the robot's timed answers itself (a gust on a log): how many seconds before the blow this player
+## answers, when the best is `best` before it. Below 0 it is late; -INF, no answer. `n` is the blow's
+## number in this try: asked again for the same one, the answer is the same.
+func hand(p: Node3D, best: float, n := 0) -> float:
+	var key := "%s:%d:%d" % [p.id, int(_fails.get(p.id, 0)), n]
+	if not _hands.has(key):
+		_hands[key] = -INF if _roll(float(_m.err) * _learnt(p)) else _rng.randfn(0.0, float(_m.jitter) * _learnt(p))
+	return best + float(_hands[key])
+
+
+## The same for a piece that chooses the robot's answers itself: whether this try is to hold a wrong one. Asked as often as
+## it likes, the answer is one for the whole try (until piece_failed or piece_solved).
+func errs(p: Node3D) -> bool:
+	_puzzle(p)
+	return int(_try.wrong_at) >= 0
+
+
 ## An answer is asked for: given now by a perfect player, else decided on now and given at its time, right or not, even
 ## if the moment is gone by then. A hint with `in` (seconds to the best moment) is answered around that moment, early or
 ## late; one without is answered `lag` after it was seen.
@@ -396,8 +417,12 @@ func _answer(p: Node3D, hint: Dictionary) -> void:
 		return
 	var given := hint.duplicate()
 	var late := float(_m.lag)
+	# After a "wait" the piece has kept the robot for the moment: that is a timed answer too, though only late can be played.
+	var timed: bool = hint.has("in") or _waited
 	if hint.has("in"):
 		late = float(hint["in"])
+	elif _waited:
+		late = 0.0
 	elif hint.do == "mash":
 		late = float(_m.mash) if _t - _mashed < 1.0 else late
 		_mashed = _t
@@ -406,7 +431,7 @@ func _answer(p: Node3D, hint: Dictionary) -> void:
 		_rest = late + 0.6
 		return
 	if hint.do == "swipe":
-		if not hint.has("in"):
+		if not timed:
 			_puzzle(p)
 			if int(_try.n) == int(_try.wrong_at):
 				given.dir = ["L", "R", "U", "D"].filter(func(l): return l != str(hint.dir))[_rng.randi() % 3]
@@ -414,6 +439,7 @@ func _answer(p: Node3D, hint: Dictionary) -> void:
 			_try.n = int(_try.n) + 1
 		elif _roll(float(_m.err) * 0.5):
 			given.dir = ["L", "R", "U", "D"].filter(func(l): return l != str(hint.dir))[_rng.randi() % 3]
+	_waited = false
 	_due = {"t": _t + maxf(late + _rng.randfn(0.0, float(_m.jitter) * _learnt(p) * (1.0 if hint.do != "mash" or hint.has("in") else 0.25)), 0.0), "hint": given}
 	_rest = float(_due.t) - _t + (0.0 if hint.do == "mash" and not hint.has("in") else 0.15)
 

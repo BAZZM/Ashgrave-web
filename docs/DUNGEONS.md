@@ -350,11 +350,15 @@ One change at a time, then the same seeds again. Under five runs a pass rate is 
 
 **What a piece must do for this**
 
-- Say how it went: `HALL piece=<id> type=<t> key=value ...`, no spaces in a value. Every numeric key gets a median and a range;
-  `why=<word>` is counted; `try`, `ok`, `first`, `press` and `at` are only for reading. Use `margin=<ms>` (+ early, - late)
+- Say how it went: `HALL piece=<id> type=<t> key=value ...`, no spaces in a value. Every numeric key gets a median and a range
+  (`ms=40,-12` is two readings); the words of `why`, `result`, `grade` and `src` are counted; `try`, `tries`, `ok`, `first`, `press`, `n`
+  and `at` are only for reading. Use `margin=<ms>` (+ early, - late)
   and `window=<ms>` for anything timed.
 - Give the robot the moment: a timed `swipe`, `mash` or `jump` hint takes `"in": <seconds to the best moment>` from the start of
   the tell, so that players can be early as well as late. Without it an answer is only late, and `swipe` counts as a puzzle's.
+- A piece that gives the robot's answers itself asks the player: `dg.bot.hand(self, <seconds before the blow it would answer>, <number of the blow in this try>)`
+  (`-INF`: no answer), and `dg.bot.errs(self)` for whether this try holds a wrong one. A piece that does neither plays
+  as `perfect` whatever the player, and its rows then say nothing about difficulty.
 - For a puzzle solved by `go` or `use`, add `"wrong": {another hint}`: what a wrong guess would do.
 - Count time in `tick(delta)` only. Real time (`Time.get_ticks_msec`, tweens, timers) runs at another speed under the robot.
 - In the data: `"role": "taught" | "twist" | "test" | "free"` (else the first of its type is the taught one and the last the

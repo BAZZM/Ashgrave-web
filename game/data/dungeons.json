@@ -94,7 +94,7 @@
       {"id": "out", "type": "exit", "opens_on": ["piece:swing2"], "room": "last", "pos": [0, -0.6]}
      ],
      "pieces": [
-      {"id": "swing2", "type": "logfake_swing", "room": "last", "pos": [-3.5, -2.5], "window": 0.1, "period": 1.2, "hits": 3}
+      {"id": "swing2", "type": "logfake_swing", "room": "last", "pos": [-3.5, -2.5], "window": 0.1, "period": 1.2, "hits": 3, "own": true}
      ]
     }
    ]

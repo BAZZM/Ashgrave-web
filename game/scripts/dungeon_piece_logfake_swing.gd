@@ -1,7 +1,8 @@
 extends "res://scripts/dungeon_piece.gd"
 ## TEST ONLY (hall `test_log`): a beat to press on, there to prove the balance log. A weight swings past every `period` s;
 ## `hits` presses in a row must each land within `window` s of it, before or after. A miss is a failed try. It prints
-## each press the way a timed piece should: early (+) or late (-) of the moment, in ms.
+## each press the way a timed piece should: early (+) or late (-) of the moment, in ms. `own`: the robot's presses come
+## from here (dg.bot.hand) and not from the hint, as a balance log's do.
 
 var _t := 0.0
 var _n := 0
@@ -34,7 +35,9 @@ func tick(delta: float) -> void:
 	_t += delta
 	_held += delta
 	dg.ui.bar(id, fmod(_t, _period()) / _period(), {"mark": true})
-	if _t > _period() + float(data.window):
+	if dg.bot != null and data.get("own", false) and _period() - _t <= dg.bot.hand(self, 0.025, _n):
+		on_mash()
+	elif _t > _period() + float(data.window):
 		_miss("no_answer")
 
 
@@ -69,4 +72,6 @@ func on_cancel() -> void:
 func bot_hint() -> Dictionary:
 	if solved():
 		return {}
+	if dg.grabbed() == self and data.get("own", false):
+		return {"do": "wait"}
 	return {"do": "mash", "in": maxf(_period() - _t, 0.0)} if dg.grabbed() == self else {"do": "use"}

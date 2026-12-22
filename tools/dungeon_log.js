@@ -127,7 +127,7 @@ function hallInfo(id) {
 }
 
 function knobs(p) {
-  return Object.entries(p || {}).filter(([k, v]) => !NOT_KNOBS.includes(k) && k !== 'part' && k !== 'floor' && k !== 'free' && typeof v !== 'object').map(([k, v]) => `${k} ${v}`);
+  return Object.entries(p || {}).filter(([k, v]) => !NOT_KNOBS.includes(k) && k !== 'part' && k !== 'floor' && k !== 'free' && !['object', 'boolean'].includes(typeof v)).map(([k, v]) => `${k} ${v}`);
 }
 
 // ---------------------------------------------------------------- numbers
@@ -180,14 +180,18 @@ function pieceVerdict(def, recs) {
   return out.join('. ') || 'ok';
 }
 
-// What a piece printed, key by key: "margin -12 [-140..88]" (median, least, most). `try` and `ok` have columns of their own.
+// What a piece printed, key by key: "margin -12 [-140..88]" (median, least, most), and "why: late x3, early x1" for the words.
+// `try` and `ok` have columns of their own.
 function pieceNumbers(lines) {
-  const vals = {};
-  for (const o of lines) for (const [k, v] of Object.entries(o)) if (!['piece', 'type', 'try', 'tries', 'ok', 'first', 'press', 'at'].includes(k) && num(v) !== undefined) (vals[k] = vals[k] || []).push(num(v));
-  const why = {};
-  for (const o of lines) if (o.why) why[o.why] = (why[o.why] || 0) + 1;
+  const vals = {}; const words = {};
+  for (const o of lines) for (const [k, v] of Object.entries(o)) {
+    if (['piece', 'type', 'try', 'tries', 'ok', 'first', 'press', 'at', 'n'].includes(k)) continue;
+    const list = v.split(',').map((x) => num(x.replace(/^[a-z]+:/, '')));  // "ms=40,-12,85" is three readings, and so is "ms=ok:40,late:-12,ok:85"
+    if (list.every((x) => x !== undefined)) (vals[k] = vals[k] || []).push(...list);
+    else if (['why', 'result', 'grade', 'src'].includes(k)) { words[k] = words[k] || {}; words[k][v] = (words[k][v] || 0) + 1; }
+  }
   const parts = Object.entries(vals).map(([k, a]) => { const lo = Math.min(...a); const hi = Math.max(...a); return lo === hi ? `${k} ${n0(lo)}` : `${k} ${n0(median(a))} [${n0(lo)}..${n0(hi)}]`; });
-  if (Object.keys(why).length) parts.push(`failed by ${Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')}`);
+  for (const [k, c] of Object.entries(words)) parts.push(`${k}: ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([w, n]) => `${w} x${n}`).join(', ')}`);
   return parts.join('; ') || '-';
 }
 
