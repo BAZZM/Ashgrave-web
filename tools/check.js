@@ -802,6 +802,24 @@ scenario('build', 'home building: a one-cell house goes up by the rules (costs, 
   return { ok, notes };
 });
 
+scenario('clan', 'a clan: its rules, claiming a square of land, the free camp (fence, gate, vault), goods in and out of the vault, a save round trip and giving the land up', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^CLAN (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--clan-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^CLAN (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no CLAN done within 300s (${r})`); return { ok: false, notes }; }
+  if (c.find(/^CLAN fail/)) return { ok: false, notes: [...notes, c.find(/^CLAN fail/)] };
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^CLAN \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
 scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WELL BOOKY to FUCKING CHILLINGGGGG (banner, healed ground, Kingsrubble capped); calm foes do not start fights, a FIGHT the player picks still does', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

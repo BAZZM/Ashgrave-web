@@ -232,6 +232,8 @@ static func defaults() -> Dictionary:
 
 		"builds": [],
 
+		"clan": {},
+
 		"bk": {},
 
 		"xpc": 2,

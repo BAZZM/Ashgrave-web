@@ -1,7 +1,7 @@
 extends Node
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
@@ -173,6 +173,10 @@ func interact() -> void:
 			ow.hud.open_craft(e.skill)
 		"store":
 			ow.hud.open("store")
+		"clan_vault":
+			ow.hud.open("vault")
+		"clan_banner":
+			ow.hud.open("clan")
 		"task":
 			_task_talk()
 		"brazier":

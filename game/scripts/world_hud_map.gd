@@ -214,6 +214,9 @@ func _draw_land(s: Vector2) -> void:
 			h.draw_arc(gc, 9.0 + 2.0 * sin(h._clock * 3.0), 0.0, TAU, 20, ember, 2.5)
 			h._diamond(gc, 4.0, ember)
 			h._text(str(g.label), gc + Vector2(0, -16), 14, ember)
+	var cl: Variant = h.world.get("clan")
+	if cl != null and cl.has():
+		cl.draw_mark(h, at)
 	h.draw_circle(at.call(h.world.hero_pos.x, h.world.hero_pos.z), 6.0 + sin(h._clock * 5.0), Color.WHITE)
 
 

@@ -9969,6 +9969,7 @@
   "buttons": false,
   "calm": false,
   "cinders": 0,
+  "clan": {},
   "equipped": {
    "armour": "worn_plate",
    "helm": "plain_sallet",

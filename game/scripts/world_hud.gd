@@ -10,6 +10,7 @@ extends Control
 ##   world_hud_skills.gd    skills and perks
 ##   world_hud_journal.gd   the quest journal
 ##   world_hud_players.gd   the players online
+##   world_hud_clan.gd      founding a clan, its page and its vault
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
 ## here, under the names it always had.
@@ -72,7 +73,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -235,6 +236,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
+	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			if fitting != null and fitting.press(event.index, event.position, size.x):
@@ -272,6 +275,11 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
+			KEY_C:
+				if screen != "":
+					_close()
+				elif world.started and _can_build():
+					open("clan")
 			KEY_H:
 				if screen == "moves":
 					_close()
@@ -288,6 +296,8 @@ func _input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().toggle()
+				if screen == "" and world.get("clan") != null:
+					world.clan.cancel()
 				_close()
 			KEY_X:
 				if screen == "" and _builder() != null and _builder().active:
@@ -415,6 +425,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "players":
 		players.press(pos)
+		return
+	if screen in ["clan", "vault"]:
+		_part("clan").press(pos)
 		return
 	if screen == "map" and map.press(pos):
 		return
@@ -607,6 +620,7 @@ func _draw() -> void:
 		"perks": skills.draw_perks(s)
 		"boons": skills.draw_boons(s)
 		"players": players.draw(s)
+		"clan", "vault": _part("clan").draw(s)
 		"talk": talker.draw(s)
 		"craft", "store": lists.draw(s)
 		_: gear.draw(s)

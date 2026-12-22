@@ -34,6 +34,11 @@ func _moves() -> Rect2:
 	return Rect2(h.size.x - 176, 104, 126, 48)
 
 
+## The clan's seal, under MOVES.
+func _clan_seal() -> Vector2:
+	return Vector2(h.size.x - 92, 200)
+
+
 ## A tap while exploring (no screen open).
 func press(index: int, pos: Vector2) -> void:
 	var world := h.world
@@ -45,6 +50,9 @@ func press(index: int, pos: Vector2) -> void:
 		return
 	var bld: Variant = h._builder()
 	if h._can_build():
+		if pos.distance_to(_clan_seal()) < 42.0 and (bld == null or not bld.active):
+			h.open("clan")
+			return
 		if h._tap(h._buttons().build).has_point(pos):
 			world.builder().toggle()
 			return
@@ -212,6 +220,8 @@ func draw(s: Vector2) -> void:
 			h._text("B", Vector2((b.build as Rect2).end.x - 12, (b.build as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
 		if on:
 			_draw_build(s, bld, b)
+		else:
+			_draw_clan()
 
 	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
 	var alpha := 0.75 if h._stick_touch != -1 else 0.3
@@ -357,6 +367,21 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 
 ## The dash button and its pips (one diamond per pip, the next one filling as it recharges).
 ## While building: the piece bar (its key on a keyboard), what the picked piece needs or why it cannot go there, and TAKE.
+## The clan's seal: paper and ink, no panel. While land is being chosen, what stands in the way, or that nothing does.
+func _draw_clan() -> void:
+	var c := _clan_seal()
+	h.draw_circle(c, 35.0, Color("#0D0F1A"))
+	h.draw_circle(c, 32.0, Color("#EFE7D2"))
+	var f: Font = h._font
+	h.draw_string(f, c + Vector2(-32, 6), "CLAN", HORIZONTAL_ALIGNMENT_CENTER, 64, 17, Color("#0D0F1A"))
+	if not Look.touch():
+		h.draw_string(f, c + Vector2(-32, 22), "C", HORIZONTAL_ALIGNMENT_CENTER, 64, 12, Color("#0D0F1A", 0.6))
+	var cl: Variant = h.world.get("clan")
+	if cl != null and cl.planting:
+		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
+		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
+
+
 func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 	var bar := h._build_bar()
 	var mid: float = (bar[0].position.x + bar[-1].end.x) * 0.5

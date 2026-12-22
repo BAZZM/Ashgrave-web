@@ -26,6 +26,11 @@ const PIECES := {
 	"fire": {"short": "FIRE", "label": "Campfire", "kind": "prop", "cost": {"oak_log": 2}, "station": "cooking"},
 	"bench": {"short": "BENCH", "label": "Workbench", "kind": "prop", "cost": {"oak_log": 4}, "station": "fletching"},
 	"banner": {"short": "BANNER", "label": "Banner", "kind": "prop", "cost": {"oak_log": 1, "hide": 1}},
+	# A clan's camp (clan.gd): it comes with the claim, so it is not in ORDER and not taken down piece by piece.
+	"pale": {"short": "FENCE", "label": "Camp fence", "kind": "edge", "cost": {}, "tall": true},
+	"campgate": {"short": "GATE", "label": "Camp gate", "kind": "edge", "cost": {}, "tall": true},
+	"standard": {"short": "BANNER", "label": "Clan banner", "kind": "prop", "cost": {}},
+	"vault": {"short": "VAULT", "label": "Clan vault", "kind": "prop", "cost": {}},
 }
 const ORDER := ["floor", "wall", "door", "stone", "fence", "roof", "fire", "bench", "banner"]
 const WALLED := ["wall", "door", "stone"]
@@ -44,6 +49,11 @@ var _start := Vector3.INF
 ## What was placed since the land was loaded, newest last: a list of pieces for each press or run.
 var _placed: Array = []
 var pick := "floor"
+## The clan's camp: pieces that stand with the player's own but are not theirs to take (overworld_clan.gd sets them), and
+## the colour of its cords.
+var camp: Array = []
+var cord := Color("#D23A2A")
+var _dyes := {}
 ## Craft stations among the pieces, as land entities (Overworld._collect_ents adds them).
 var ents: Array = []
 var _root: Node3D
@@ -68,7 +78,7 @@ func _init(owner_world: Node) -> void:
 func load_saved() -> void:
 	var clean: Array = []
 	for p in Run.data.get("builds", []):
-		if p is Array and p.size() == 4 and PIECES.has(p[0]):
+		if p is Array and p.size() == 4 and ORDER.has(p[0]):
 			clean.append([String(p[0]), int(p[1]), int(p[2]), int(p[3])])
 	Run.data.builds = clean
 	_rebuild()
@@ -143,7 +153,7 @@ func why_not(p: Array) -> String:
 	var c := centre(p)
 	if (Run.data.builds as Array).size() >= MAX_PIECES:
 		return "No more room: %d pieces at most" % MAX_PIECES
-	for q in Run.data.builds:
+	for q in Run.data.builds + camp:
 		if slot(q) == slot(p):
 			return "Something is built there"
 	for o in _foot(p):
@@ -267,6 +277,8 @@ func release() -> void:
 func choose(id: String) -> void:
 	pick = id
 	active = true
+	if ow.clan != null:
+		ow.clan.cancel()
 
 
 func can_undo() -> bool:
@@ -425,6 +437,8 @@ func take(i: int) -> String:
 
 func toggle() -> void:
 	active = not active
+	if ow.clan != null:
+		ow.clan.cancel()
 	if active:
 		Run.captions.append("Building: pick a piece, then PLACE in front of you. TAKE gives a piece's materials back." if Look.touch()
 			else "Building: click to place, drag to lay a run. Hold B or the right mouse button for the wheel.")
@@ -555,6 +569,13 @@ func _solids_of(p: Array) -> Array:
 			return [Solids.box(c.x, c.y, 0.0, 1.2, 1.2, -INF, b + 0.8)]
 		"bench":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 2.0, 0.9, -INF, b + 0.92)]
+		"pale":
+			return [Solids.box(c.x, c.y, yaw, CELL, 0.25, -INF, b + 2.2)]
+		"campgate":
+			var post := Vector2(1.7, 0) if int(p[3]) == 0 else Vector2(0, 1.7)
+			return [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, 0.5, -INF, b + 3.8), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, 0.5, -INF, b + 3.8)]
+		"vault":
+			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 1.8, 1.1, -INF, b + 1.15)]
 	return []
 
 
@@ -614,17 +635,62 @@ func boxes(p: Array) -> Array:
 		"banner":
 			add.call("wood", Vector3(c.x, b + 1.8, c.y), Vector3(0.15, 3.6, 0.15))
 			add.call("cloth_red", Vector3(c.x, b + 2.7, c.y), Vector3(0.05, 1.5, 0.9), int(p[3]) * PI * 0.5)
+		"pale":
+			# Upright stakes of two heights, bound by two rails: each reaches down to its own ground.
+			for i in 8:
+				var o3 := -1.75 + i * 0.5
+				var at3 := c + (Vector2(o3, 0) if int(p[3]) == 0 else Vector2(0, o3))
+				var foot := Land.height(at3.x, at3.y) - 0.3
+				var high := b + (2.35 if i % 2 == 0 else 2.1)
+				add.call("wood", Vector3(at3.x, (foot + high) * 0.5, at3.y), Vector3(0.44, high - foot, 0.18), yaw)
+			for y in [0.6, 1.7]:
+				add.call("plank", Vector3(c.x, b + y, c.y), Vector3(CELL, 0.16, 0.3), yaw)
+		"campgate":
+			for side in [-1.7, 1.7]:
+				var at4 := c + (Vector2(side, 0) if int(p[3]) == 0 else Vector2(0, side))
+				var foot2 := Land.height(at4.x, at4.y) - 0.3
+				add.call("wood", Vector3(at4.x, (foot2 + b + 3.8) * 0.5, at4.y), Vector3(0.5, b + 3.8 - foot2, 0.5), yaw)
+				add.call("cord", Vector3(at4.x, b + 2.9, at4.y), Vector3(0.6, 0.3, 0.6), yaw)
+			# Two beams, the upper one longer: the shape of a shrine gate.
+			add.call("plank", Vector3(c.x, b + 3.1, c.y), Vector3(CELL, 0.22, 0.3), yaw)
+			add.call("plank", Vector3(c.x, b + 3.85, c.y), Vector3(CELL + 1.4, 0.3, 0.6), yaw)
+		"standard":
+			var turn := int(p[3]) * PI * 0.5
+			var out2 := Vector2(0.55, 0).rotated(-turn)
+			add.call("wood", Vector3(c.x, b + 2.6, c.y), Vector3(0.16, 5.6, 0.16))
+			add.call("wood", Vector3(c.x + out2.x, b + 5.1, c.y + out2.y), Vector3(1.4, 0.1, 0.1), turn)
+			add.call("cord", Vector3(c.x + out2.x, b + 3.6, c.y + out2.y), Vector3(1.0, 2.9, 0.06), turn)
+			add.call("paper", Vector3(c.x + out2.x, b + 4.1, c.y + out2.y), Vector3(0.6, 0.6, 0.1), turn + 0.0)
+		"vault":
+			var face := int(p[3]) * PI * 0.5
+			add.call("plank", Vector3(c.x, b + 0.4, c.y), Vector3(1.7, 1.0, 1.0), face)
+			add.call("wood", Vector3(c.x, b + 1.0, c.y), Vector3(1.85, 0.3, 1.15), face)
+			for sx2 in [-0.55, 0.55]:
+				var band := Vector2(sx2, 0).rotated(-face)
+				add.call("cord", Vector3(c.x + band.x, b + 0.62, c.y + band.y), Vector3(0.14, 1.12, 1.2), face)
+			add.call("paper", Vector3(c.x, b + 0.75, c.y), Vector3(0.3, 0.5, 1.22), face)
 	return out
 
 
-static func _mat(key: String) -> Material:
+func _mat(key: String) -> Material:
 	match key:
+		"cord": return _dyed("cord", cord)
+		"paper": return _dyed("paper", Color("#EFE7D2"))
 		"plank": return Kit.mat("plank", Color("#6B5236"))
 		"wallstone": return Kit.mat("wallstone", Color("#6E6A62"))
 		"thatch": return Kit.mat("thatch", Color(0.4, 0.22, 0.14))
 		"cloth_red": return Kit.mat("cloth_red", Color("#8E2A22"))
 		"fire": return Kit.mat("fire", Color(1.0, 0.55, 0.15), 0.5, 4.0)
 	return Kit.mat("wood", Color(0.34, 0.22, 0.12))
+
+
+## A clan's own colour, kept in the cel look too (which turns every colour but red and ember into a grey): it is how clans
+## are told apart.
+func _dyed(key: String, col: Color) -> Material:
+	if not _dyes.has(key):
+		_dyes[key] = Mats.fresh({"roughness": 0.9})
+	(_dyes[key] as StandardMaterial3D).albedo_color = col
+	return _dyes[key]
 
 
 func _changed() -> void:
@@ -641,13 +707,19 @@ func _rebuild() -> void:
 	if _root != null:
 		_root.queue_free()
 		_root = null
-	if not (Run.data.builds as Array).is_empty():
+	var list: Array = (Run.data.builds as Array).duplicate()
+	var own := {}
+	for p in list:
+		own[slot(p)] = true
+	for p in camp:
+		if not own.has(slot(p)):  # what the player built there first stays
+			list.append(p)
+	if not list.is_empty():
 		_root = Node3D.new()
 		ow.add_child(_root)
 	_blocks = {}
 	_floors = {}
 	ents = []
-	var list: Array = Run.data.builds
 	for p in list:
 		if PIECES[p[0]].kind == "cell":
 			var hs := _heights(p)
