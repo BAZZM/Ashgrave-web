@@ -13,11 +13,13 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ## A wrong stroke flares the seal and the strokes begin again.
 
 const PITCH := 0.62
+const ROOM := 0.6
 var order := ""
 var _n := 0
 var _charms: Array = []
 var _strokes: Array = []
 var _board: Node3D
+var _solid := {}
 var _orbs: Array = []
 var _t := 0.0
 var _bad := 0.0
@@ -32,15 +34,21 @@ func setup(_dungeon, _data: Dictionary) -> void:
 	if solved():
 		return
 	_board = Node3D.new()
+	_board.position.y = 0.35
 	add_child(_board)
 	var w := order.length() * PITCH + 0.3
+	# Room to swing in: nobody stands in the charms.
+	var side := absf(sin(rotation.y)) > 0.7
+	var foot := Vector2(ROOM * 2.0, w) if side else Vector2(w, ROOM * 2.0)
+	_solid = {"id": id, "rect": Rect2(Vector2(position.x, position.z) - foot * 0.5, foot), "y": position.y, "h": 2.5, "on": true}
+	dg.plan.solids.append(_solid)
 	boxes(_board, [[Vector3(w, 0.16, 0.16), Vector3(0, 2.45, 0)], [Vector3(w, 0.1, 0.12), Vector3(0, 1.25, 0)]], dg.build.mat("wood"))
 	var slips_: Array = []
 	for i in order.length():
 		slips_.append([Vector3(PITCH - 0.1, 1.0, 0.03), Vector3(_x(i), 1.86, 0.07)])
 	boxes(_board, slips_, paper())
 	for i in order.length():
-		var s := stroke(_board, order[i], Vector3(_x(i), 1.86, 0.1), 0.62, ink())
+		var s := stroke(_board, order[i], Vector3(_x(i), 1.86, 0.1), 0.46, ink())
 		s.transparency = 0.45
 		s.visible = _shown()
 		_strokes.append(s)
@@ -132,7 +140,7 @@ func interact() -> void:
 	begin_clock()
 	_last = clock()
 	dg.grab(self)
-	face(global_position, 1.0)
+	face(to_global(Vector3(0, 0, -3.0)), 1.0)
 	_paint()
 	dg.ui.help(id, "ARROWS OR DRAG: CUT THE STROKES IN THEIR ORDER" if not Look.touch() else "SWIPE THE STROKES IN THEIR ORDER")
 
@@ -147,7 +155,8 @@ func _paint(bad := "") -> void:
 		s.material_override = red() if bad != "" and i <= _n else (dg.build.mat("seal") if is_cut else ink())
 		s.rotation.z = {"U": 0.0, "L": PI * 0.5, "D": PI, "R": -PI * 0.5}[bad if bad != "" and i == _n else order[i]]
 	if dg.grabbed() == self:
-		dg.ui.strokes(id, order.substr(0, _n) + bad, _n, {"bad": bad != ""})
+		var made := order.substr(0, _n) + bad
+		dg.ui.strokes(id, made if made != "" else [], _n, {"bad": bad != ""})
 
 
 func on_swipe(letter: String) -> void:
@@ -166,6 +175,7 @@ func on_swipe(letter: String) -> void:
 		return
 	log_line("solved", {"clue": data.get("clue", "shown"), "order": order})
 	_let_go()
+	_solid.on = false
 	var tw := create_tween()
 	tw.tween_property(_board, "position:y", 3.6, 0.5).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(_board.hide)

@@ -54,6 +54,7 @@ func setup(_dungeon, _data: Dictionary) -> void:
 			_volley = combo.map(func(a): return float(a[1]))
 	boxes(self, [[Vector3(1.0, 0.4, 1.0), Vector3(0, 0.2, 0)], [Vector3(0.6, 1.1, 0.5), Vector3(0, 0.95, 0)], [Vector3(0.95, 0.35, 0.5), Vector3(0, 1.55, 0)],
 		[Vector3(0.4, 0.42, 0.4), Vector3(0, 1.95, 0)]], dg.build.mat("stone"))
+	dg.plan.solids.append({"id": id, "rect": Rect2(position.x - 0.5, position.z - 0.5, 1.0, 1.0), "y": position.y, "h": 2.2, "on": true})
 	_eye = dg.build.box(self, Vector3(0.24, 0.12, 0.44), Vector3(0, 1.97, 0), "gold")
 	boxes(self, [[Vector3(1.3, 0.09, 0.09), Vector3(0, 1.5, 0.42)], [Vector3(0.1, 0.1, 0.7), Vector3(0, 1.5, 0.55)]], dg.build.mat("wood"))
 	for i in (data.spots as Array).size():
@@ -150,7 +151,7 @@ func tick(delta: float) -> void:
 		return
 	if _limit > 0.0:
 		_limit -= delta
-		dg.ui.bar(id, _limit / float(data.within), {"label": "THE GONGS FADE"})
+		dg.ui.bar(id, _limit / float(data.within), {"label": "THE CHARMS KNIT" if str(data.get("look", "gong")) == "charm" else "THE GONGS FADE"})
 		if _limit <= 0.0:
 			_reset("time")
 	if _on < 0:
@@ -315,7 +316,7 @@ func _reset(why: String) -> void:
 		_lit[i] = false
 	_paint()
 	dg.sfx.layer("L4")
-	_say("THE GONGS GO STILL")
+	_say("ALL OF THEM ARE WHOLE AGAIN" if str(data.get("look", "gong")) == "charm" else "THE GONGS GO STILL")
 	wrong()
 	log_line("reset", {"why": why})
 

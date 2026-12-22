@@ -25,10 +25,11 @@ func setup(_dungeon, _data: Dictionary) -> void:
 			continue
 		# On the foe's own figure, so that it goes with it into the duel (and is seen from in front, where it faces).
 		var n := Node3D.new()
-		n.position.y = 2.75
+		n.position.y = 2.95
 		(e.node as Node3D).add_child(n)
 		dg.build.mesh(cup, n, Vector3.ZERO, dg.build.mat("gold"))
-		tally(n, i + 1, Vector3(0, -0.36, 0), 0.9)
+		# The slip hangs before the chest, where neither the head nor the duel's own marks cover it.
+		tally(n, i + 1, Vector3(0, -1.6, -0.6), 1.2)
 		_bells[e.id] = n
 
 

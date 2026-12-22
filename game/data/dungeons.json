@@ -121,8 +121,8 @@
       {"id": "c_down2", "type": "stairs", "to": 3, "room": "l_end", "pos": [5, 0], "yaw": -90}
      ],
      "pieces": [
-      {"id": "shot_one", "type": "deflect", "room": "d_one", "pos": [0, -4.6], "spots": [[-2, 1.5], [2, 1.5]], "targets": [[-4.5, -4.8], [4.5, -4.8]]},
-      {"id": "shot_two", "type": "deflect", "look": "charm", "room": "d_two", "pos": [0, -4.2], "spots": [[-3, 1], [0, 2.5], [3, 1]], "targets": [[-4.8, -4.6], [-2.2, -5.2, 2.2], [4.8, -4.6]], "order": [1, 2, 0], "within": 14, "volley": 2},
+      {"id": "shot_one", "type": "deflect", "room": "d_one", "pos": [-2.4, -4.8], "spots": [[-2, 1.5], [2, 1.5]], "targets": [[-4.9, -4.4], [4.5, -4.8]]},
+      {"id": "shot_two", "type": "deflect", "look": "charm", "room": "d_two", "pos": [2.4, -4.8], "spots": [[-3, 1], [0, 2.5], [3, 1]], "targets": [[-4.8, -4.6], [-2.2, -5.2, 2.2], [4.8, -4.6]], "order": [1, 2, 0], "within": 14, "volley": 2},
       {"id": "line_one", "type": "lantern", "room": "l_one", "pos": [0, 3], "dark": [[-4, -2], [4, -2]]},
       {"id": "line_two", "type": "lantern", "room": "l_two", "pos": [4, 4], "dark": [[-4, 3.5], [4, -4], [-4, -4]], "order": [2, 0, 1], "relight": true, "keep": false},
       {"id": "iron", "type": "element", "element": "storm", "room": "l_one", "pos": [5.2, 0], "rect": [8, -30, 0.3, 3]},
@@ -158,7 +158,7 @@
      "pieces": [
       {"id": "gate_one", "type": "gate", "link": "way_g_one", "room": "g_one", "pos": [2.8, -4.8]},
       {"id": "wake_g", "type": "sleeper", "foes": ["heard"], "wakes_on": ["noise:gate_one"], "room": "g_one"},
-      {"id": "gate_two", "type": "gate", "link": "way_g_two", "rank": "guardian", "swing": 2.4, "weight": 1.1, "room": "g_two", "pos": [2.8, -4.8]},
+      {"id": "gate_two", "type": "gate", "link": "way_g_two", "rank": "guardian", "swing": 2.4, "weight": 0.9, "room": "g_two", "pos": [2.8, -4.8]},
       {"id": "bells_one", "type": "bells", "order": ["b1a", "b1b"], "room": "b_one"},
       {"id": "bells_two", "type": "bells", "order": ["b2b", "b2c", "b2a"], "room": "b_two"}
      ]

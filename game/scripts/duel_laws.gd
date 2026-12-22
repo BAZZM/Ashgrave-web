@@ -29,7 +29,7 @@ const LAWS := {
 	"sealed": ["SEALED", "Its seal turns every blade but one. Break its guard."],
 	"quiet": ["QUIET", "Something sleeps beyond. A blow that lands on you will wake it."],
 	"form": ["ONE FORM", "It has only ever learned one form. Mind the order of it."],
-	"bell_order": ["THE BELLS", "The strokes on the bells say who falls first."],
+	"bell_order": ["THE BELLS", "The strokes they wear say who falls first."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
@@ -44,6 +44,7 @@ var _guard := 0.0
 var _risen := {}
 ## shadow: the cut the hero used most.
 var _known := ""
+var _ink_t := 0.0
 
 
 func _init(owner_duel: Duel) -> void:
@@ -135,6 +136,11 @@ func tick(delta: float) -> void:
 		var low := d.shield_max * num("wind", "floor", 0.25)
 		if d.shield > low:
 			d.shield = maxf(d.shield - float(Tune.B1.p_drain_rate) * num("wind", "rate", 0.7) * delta, low)
+	if has("shadow"):
+		_ink_t -= delta
+		if _ink_t <= 0.0:
+			_ink_t = 0.4
+			(load("res://scripts/dungeon_piece_shadow.gd") as GDScript).call(&"ink_over", d.enemy, d.laws.shadow.get("ink"))
 	if has("quiet"):
 		# A block costs no guard here (one that broke it stays broken).
 		if int(d.stats.blocks) > _blocks and d.shield > 0.0:

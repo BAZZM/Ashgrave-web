@@ -10,6 +10,9 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##            window, the clash starts from lock_perfect instead of lock_start, as after a perfect parry
 ## Lost: it drops, and the fact "noise:<id>" is set (dungeon_piece_sleeper.gd wakes on it). Won: it holds.
 
+## The share of the pull each lost lift takes off the next (to 0.6 of it).
+const EASE := 0.08
+
 ## The balance, as Duel.lock: -1 when nobody holds the chain.
 var _lock := -1.0
 var _time := 0.0
@@ -102,7 +105,8 @@ func tick(delta: float) -> void:
 	var pull := float(r.lock_drain) * float(data.get("weight", 1.0))
 	if str(data.get("rank", "")) == "guardian":
 		pull *= 1.0 + float(r.lock_rage) * clampf(_lock, 0.0, 1.0)
-	_lock -= pull * delta
+	# A gate is not a lockout: every drop slips the chain a notch.
+	_lock -= pull * maxf(1.0 - EASE * tries, 0.6) * delta
 	_low = minf(_low, _lock)
 	_time -= delta
 	_spark -= delta

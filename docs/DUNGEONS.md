@@ -251,9 +251,9 @@ given; the land and the tower never set any.
 
 | Hook (in the duel) | Law answers in | Asked |
 |---|---|---|
-| `law_stops(what)` | `stops` | `dodge` (`input_dodge`), `flask` (`input_potion`) |
+| `law_stops(what)` | `stops` | `dodge` (`input_dodge`), `flask` (`input_potion`), `tell` (`hud.gd _draw_telegraph`) |
 | `law_value(what, v)` | `value` | `cut` (`_slash_hit`), `hurt` (`_hurt`), `gold` (`_bank_kill`) |
-| `law_event(what)` | `event` | `begin`, `windup`, `foe_break`, `hero_break` (true from a break: the law took it over) |
+| `law_event(what)` | `event` | `begin`, `windup`, `foe_break`, `hero_break`, `foe_down` (`_finish`) (true from the last three: the law took it over) |
 | each step | `tick(dt)` | always |
 
 | Law | State |
@@ -261,7 +261,7 @@ given; the land and the tower never set any.
 | `no_dodge` Narrow | Built. No dodge; slams become thrusts and every thrust can be blocked |
 | `oath` Oath | Built. No flasks; `gold` (0.5) of a foe's level pay on top |
 | `beam` Beam duel | Built. No dodge; a broken guard is a fall. A lesser foe is beaten by it, an elite or guardian loses an execution's share. The hero lands below with no win or loss |
-| Wind, Dark, Sealed, Quiet | For the pieces-combat lane: Wind in `tick` on `d.p_posture`; Dark on `windup`; Sealed in `value("cut")`; Quiet in `value("hurt")` and `tell_host` |
+| the rest | Built: "Combat pieces and laws", below |
 
 To add one: a row in `LAWS` (name, caption) and its case in the calls it needs. A new question is one more
 `law_stops`, `law_value` or `law_event` in the duel; keep it free of effect with no law, and run `node tools/check.js pin duel`.
@@ -311,3 +311,40 @@ phone's tower limit is 210). `hall-test` is in the quick tier; leave the long ha
 
 Each lane proves its pieces in a hall of its own (`test_<lane>`) and leaves `test_hall` as it is. The pack and
 `index.html` conflict on every merge: take either side and run `python3 tools/build.py`.
+
+### Combat pieces and laws
+
+All proved in `test_combat` (four floors: signs; bolts and lanterns; gates and bells; laws). Places are `[dx, dz]` from the
+room's centre. The pieces share `dungeon_piece_verb.gd`: windows are the duel's, worked out from `Tune.READ` as
+`duel.gd _tune_reading` does it, with the hall's `level` as the foe's. A default marked * is a duel's number, read and not copied.
+
+| Piece | Verb | Data (default) |
+|---|---|---|
+| `sign_lock` | the four swipes | `order` "LRUD", `clue` (`shown`, `lanterns`, `statues`, `foe`), `lanterns` / `statues` (places; lanterns in the order they gutter, statues from left to right), `foe` (the guard's id; `order` is then its room's law `form`), `beat` (0.8 s), `tries` (3 wrong strokes, then the fact `ambush:<id>`, once). Stand it in the doorway, its face to +z |
+| `deflect` | deflect | `spots`, `targets` (`[dx, dz, height 1.6]`), one for one; `look` (`gong`, `charm`), `order` (indices), `within` (0: no limit), `volley` (1 to 3 bolts, wound up as the land archer's combos*), `interval` (1.1 s), `dmg` (1, times a land archer's arrow*). Window, perfect window, touch bonus, slow motion*. Solid: not in the way to the door |
+| `lantern` | element, carrying | `dark` (places), `order` (indices), `burn` (6 s), `relight` (false: each lantern lit refills the flame), `keep` (true; false: a dead flame darkens all). A hit or a fall puts the flame out |
+| `gate` | blade lock | `link` (whose door rises), `weight` (1), `rank` "guardian" (the pull grows, `lock_rage`*), `swing` (0; seconds of the weight's swing: taken inside the parry window it starts from `lock_perfect`*). `lock_start`, `lock_push`, `lock_drain`, `lock_time`*. Each drop takes 8% off the pull, to 60%. Lost: the fact `noise:<id>` |
+| `bells` | execution, target switch | `order` (ids of 2 or 3 foes that join one duel), `rise` (0.4 of health). Lays the law `bell_order` on its room itself |
+| `element` | the blade's element | `element`, `rect` (absolute): frost stills water, storm wakes an iron gate, grave parts a veil. Ember has the lantern line. Side ways only |
+| `sleeper` | | `foes` (ids, hidden), `wakes_on` (facts, any). The answer to `ambush:`, `noise:` |
+| `shadow` | everything | `foe` (id). Its blows are the three cuts the player last made most often in a row on this floor; the favourite cut does 0.35 |
+
+| Law | What it does (parameters) |
+|---|---|
+| `dark` | The HUD's tell is one thin line, the blade does not glow, the start of a blow is as loud as the ting (`depth` 0.55 of black) |
+| `wind` | Of the guard's own recovery (`p_drain_rate`*) 0.7 blows away (`rate`), at all times but while blocking; never below 0.25 of it (`floor`) |
+| `sealed` | Cuts without the `element` do 0.35 (`share`). An execution is not a cut |
+| `quiet` | A blow that lands sets the fact `noise:<room>` (`noise` renames it), once a duel; a block costs no guard |
+| `narrow` | `no_dodge` in other words |
+| `form` | The foes know one combo: `order`, e.g. "LRUL" (D is a thrust), timed and weighed as their own longest |
+| `bell_order` | A foe finished before its turn rises once. Laid by `bells` |
+| `shadow`, `echo` | Laid by the piece `shadow`; `echo` is silent and only listens |
+
+**The tuning line**: `HALL piece=<id> type=<t> result=<r> tries=<wrong answers> first=<bool> t=<s from the first touch> key=value ... ms=<a,b>`.
+`result` is `solved`, or a failure: `ambush`, `reset` (why: order, time), `out` (why: time, hit, order), `dropped`, `rose`; a sleeper
+prints `woken`. `ms` for each piece: `deflect` ms to the blow at each swipe (less is later, below 0 is too late; `win` and
+`perf` are the windows); `sign_lock` ms between strokes; `lantern` ms of flame left at each lantern; `gate` ms to the bottom of
+the swing. `gate` also gives `rate` (presses a second), `held`, `low`, `close`.
+
+`--hallmiss=<n>` makes the robot get each piece's first `n` answers wrong, to play the fail paths (`hall-combat` runs it with 3).
+Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).
