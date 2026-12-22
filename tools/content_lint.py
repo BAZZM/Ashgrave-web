@@ -451,6 +451,8 @@ def dungeons(dn, all_items, mats, foes):
                 waits.append((en, e))
                 if e in f.get("pieces", []):
                     facts.add("piece:%s" % e.get("id"))
+                    if "wants" in e and not isinstance((e["wants"] or {}).get("type") if isinstance(e["wants"], dict) else None, str):
+                        err("%s: wants names the type of the piece this one stands in for" % en)
                     if not (scripts / ("dungeon_piece_%s.gd" % e.get("type"))).exists():
                         err("%s: no script game/scripts/dungeon_piece_%s.gd" % (en, e.get("type")))
                     continue
