@@ -314,7 +314,7 @@ Each lane proves its pieces in a hall of its own (`test_<lane>`) and leaves `tes
 
 ### Combat pieces and laws
 
-All proved in `test_combat` (four floors: signs; bolts and lanterns; gates and bells; laws). Places are `[dx, dz]` from the
+All proved in `test_combat` (seven floors: signs, twice; bolts; lanterns and elements; gates; bells; laws). Places are `[dx, dz]` from the
 room's centre. The pieces share `dungeon_piece_verb.gd`: windows are the duel's, worked out from `Tune.READ` as
 `duel.gd _tune_reading` does it, with the hall's `level` as the foe's. A default marked * is a duel's number, read and not copied.
 
@@ -347,4 +347,8 @@ prints `woken`. `ms` for each piece: `deflect` ms to the blow at each swipe (les
 the swing. `gate` also gives `rate` (presses a second), `held`, `low`, `close`.
 
 `--hallmiss=<n>` makes the robot get each piece's first `n` answers wrong, to play the fail paths (`hall-combat` runs it with 3).
+
+Draws: a floor's rooms are all drawn at once while in view, and each figure costs some 15 draws and more. Two or three of these
+pieces, or two foes with one, a floor keep it under 200; the small shapes throw no shadow and are not drawn past 26 m for that.
+
 Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).

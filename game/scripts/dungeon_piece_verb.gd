@@ -29,6 +29,24 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--hallmiss="):
 			slips = int(a.trim_prefix("--hallmiss="))
+	ready.connect(_thrift, CONNECT_DEFERRED)
+
+
+## A shadow costs a draw in each of the moon's two splits: only shapes of some bulk throw one. The
+## small ones are not drawn from two rooms off either. Figures are left as they are.
+const SEEN := 26.0
+
+
+func _thrift(n: Node = self) -> void:
+	for c in n.get_children():
+		if c.get_script() != null:
+			continue
+		if c is GeometryInstance3D:
+			var size: Vector3 = c.get_aabb().size
+			if size.x * size.y * size.z < 1.2:
+				c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				c.visibility_range_end = SEEN
+		_thrift(c)
 
 
 # ---------------------------------------------------------------- the duel's numbers
@@ -165,7 +183,8 @@ func node_at(p: Vector3, yaw := 0.0) -> Node3D:
 	return n
 
 
-## Many boxes of one material in one draw: [[size, middle], ...] or with a third entry, a turn about z in degrees.
+## Many boxes of one material in one draw: [[size, middle], ...] or with a third entry, a turn about z in degrees,
+## and a fourth, one about y.
 func boxes(parent: Node3D, list: Array, material: Material) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -174,6 +193,8 @@ func boxes(parent: Node3D, list: Array, material: Material) -> MultiMeshInstance
 	for i in list.size():
 		var b: Array = list[i]
 		var turn := Basis(Vector3.BACK, deg_to_rad(float(b[2]) if b.size() > 2 else 0.0))
+		if b.size() > 3:
+			turn = Basis(Vector3.UP, deg_to_rad(float(b[3]))) * turn
 		mm.set_instance_transform(i, Transform3D(turn * Basis.from_scale(b[0]), b[1]))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm

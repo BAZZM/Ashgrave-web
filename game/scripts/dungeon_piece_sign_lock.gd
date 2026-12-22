@@ -88,17 +88,24 @@ func _order() -> String:
 
 ## What the room shows of the order.
 func _clue() -> void:
+	var turned := float(data.get("yaw", 0.0))
 	match str(data.get("clue", "shown")):
 		"lanterns":
+			var posts: Array = []
+			var papers: Array = []
 			for i in mini(order.length(), (data.lanterns as Array).size()):
-				var n := node_at(spot(data.lanterns[i]), deg_to_rad(float(data.get("yaw", 0.0))))
-				boxes(n, [[Vector3(0.12, 1.7, 0.12), Vector3(0, 0.85, 0)], [Vector3(0.6, 0.06, 0.4), Vector3(0, 2.15, 0)]], dg.build.mat("wood"))
+				var n := node_at(spot(data.lanterns[i]), deg_to_rad(turned))
+				posts.append([Vector3(0.12, 1.7, 0.12), n.transform * Vector3(0, 0.85, 0), 0.0, turned])
+				posts.append([Vector3(0.6, 0.06, 0.4), n.transform * Vector3(0, 2.15, 0), 0.0, turned])
 				_orbs.append(dg.build.box(n, Vector3(0.36, 0.4, 0.3), Vector3(0, 1.9, 0), "light"))
-				boxes(n, [[Vector3(0.56, 0.62, 0.03), Vector3(0, 1.3, 0.1)]], paper())
+				papers.append([Vector3(0.56, 0.62, 0.03), n.transform * Vector3(0, 1.3, 0.1), 0.0, turned])
 				stroke(n, order[i], Vector3(0, 1.3, 0.13), 0.5, ink())
+			var all_ := node_at(Vector3.ZERO)
+			boxes(all_, posts, dg.build.mat("wood"))
+			boxes(all_, papers, paper())
 		"statues":
 			for i in mini(order.length(), (data.statues as Array).size()):
-				_statue(node_at(spot(data.statues[i]), deg_to_rad(float(data.get("yaw", 0.0)))), order[i])
+				_statue(node_at(spot(data.statues[i]), deg_to_rad(turned)), order[i])
 
 
 ## A stone swordsman facing +z, the blade held out the way of the stroke as it is seen from in front.

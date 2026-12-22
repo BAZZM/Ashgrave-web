@@ -19,7 +19,6 @@ const TELL := [-14.0, 0.02, 1.28]
 const FLIGHT := 0.18
 
 var _spots: Array = []
-var _marks: Array = []
 var _goals: Array = []
 var _faces: Array = []
 var _lit: Array = []
@@ -57,6 +56,8 @@ func setup(_dungeon, _data: Dictionary) -> void:
 	dg.plan.solids.append({"id": id, "rect": Rect2(position.x - 0.5, position.z - 0.5, 1.0, 1.0), "y": position.y, "h": 2.2, "on": true})
 	_eye = dg.build.box(self, Vector3(0.24, 0.12, 0.44), Vector3(0, 1.97, 0), "gold")
 	boxes(self, [[Vector3(1.3, 0.09, 0.09), Vector3(0, 1.5, 0.42)], [Vector3(0.1, 0.1, 0.7), Vector3(0, 1.5, 0.55)]], dg.build.mat("wood"))
+	var stones: Array = []
+	var lines: Array = []
 	for i in (data.spots as Array).size():
 		var p := spot(data.spots[i])
 		var tv: Array = data.targets[i]
@@ -64,19 +65,15 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		_spots.append(p)
 		_goals.append(g)
 		_lit.append(solved())
-		_marks.append(_stone(p, g))
+		var flat := Vector3(g.x - p.x, 0, g.z - p.z)
+		stones.append([Vector3(1.05, 0.05, 1.05), p + Vector3(0, 0.025, 0)])
+		lines.append([Vector3(0.07, 0.02, maxf(flat.length() - 1.2, 0.2)), p + flat * 0.5 + Vector3(0, 0.012, 0), 0.0, rad_to_deg(atan2(flat.x, flat.z))])
 		_faces.append(_target(i, p, g))
+	# The stones, and the line on the floor from each to its target.
+	var floor_ := node_at(Vector3.ZERO)
+	boxes(floor_, stones, dg.build.mat("gold"))
+	boxes(floor_, lines, dg.build.mat("wood"))
 	_paint()
-
-
-## The stone, and the line on the floor from it to its target.
-func _stone(p: Vector3, g: Vector3) -> Node3D:
-	var n := node_at(p)
-	boxes(n, [[Vector3(1.05, 0.05, 1.05), Vector3(0, 0.025, 0)]], dg.build.mat("gold"))
-	var flat := Vector3(g.x - p.x, 0, g.z - p.z)
-	var line := node_at(p + flat * 0.5 + Vector3(0, 0.012, 0), atan2(flat.x, flat.z))
-	boxes(line, [[Vector3(0.07, 0.02, maxf(flat.length() - 1.2, 0.2)), Vector3.ZERO]], dg.build.mat("wood"))
-	return n
 
 
 func _target(i: int, p: Vector3, g: Vector3) -> MeshInstance3D:
