@@ -33,6 +33,8 @@ var gather_progress := -1.0
 var gather_label := ""
 var duel = null  # a Duel (duel.gd), untyped so the duel's scripts compile at the first fight, not at the title (10 Dec)
 var _walkers: Array = []
+## The entrances of the dungeon halls (dungeon_gate.gd), as entries of `ents`.
+var halls: Array = []
 var _remote := {}
 
 
@@ -108,6 +110,9 @@ func _ready() -> void:
 		if part != null:
 			add_child(part)
 	Run.ensure_loaded()
+	if Run.hall_boot():
+		get_tree().change_scene_to_file.call_deferred(Run.home_scene())
+		return
 	var war_on := war_next or "--autoplay=war" in OS.get_cmdline_user_args()
 	war_next = false
 	if war_left:
@@ -212,6 +217,8 @@ func _ready() -> void:
 	booky.refresh(true)
 	sky._build_sky()
 	places._build_tower()
+	if war == null:
+		halls = (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"stand", self)
 	if not (Run.data.get("builds", []) as Array).is_empty():
 		builder()
 
@@ -501,6 +508,7 @@ func _collect_ents() -> void:
 		ents.append_array(_remote.values())
 		return
 	ents.append_array(_walkers)
+	ents.append_array(halls)
 	ents.append_array(_remote.values())
 	for k in _chunks:
 		ents.append_array(_chunks[k].ents)

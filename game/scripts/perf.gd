@@ -445,7 +445,7 @@ func _crumb_data() -> Dictionary:
 		else:
 			d.mode = "tower"
 			d.tier = int(sc.get("tier"))
-			d.place = "Tier %d" % d.tier
+			d.place = "Tier %d" % d.tier if not sc.has_method("hud_sub") else sc.place_name()
 	if Run.is_duel(duel):
 		d.mode = "duel"
 		var def: Variant = duel.get("def")

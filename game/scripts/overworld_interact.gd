@@ -1,7 +1,7 @@
 extends Node
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "hall": "ENTER"}
 
 var ow: Overworld
 var _reached := ""
@@ -190,6 +190,9 @@ func interact() -> void:
 			ow.mover.settle_position("stones")
 			ow.mover.reset_motion()
 			Run.train("agility", 60)
+		"hall":
+			(load("res://scripts/dungeon_gate.gd") as GDScript).call(&"enter", ow, e)
+			return
 		"tower":
 			ow._leaving = true
 			Run.data.in_tower = true

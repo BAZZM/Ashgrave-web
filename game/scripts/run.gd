@@ -280,6 +280,8 @@ static func ensure_loaded() -> void:
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
+			if parsed.get("halls") is Dictionary:
+				data["halls"] = parsed.halls  # see halls(): not in defaults()
 		else:
 			_keep_bad(from_file)
 	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
@@ -828,6 +830,10 @@ static func _loot(table: String, out: Dictionary, ground: bool) -> void:
 
 static func on_lose() -> void:
 	Quests.touch()
+	if hall() != "":
+		captions.append("You wake by the shrine, sore but whole.")
+		save()
+		return
 	if data.in_tower:
 		captions.append(Story.heir_letter(int(data.bloodline)))
 		data.bloodline += 1
@@ -857,7 +863,34 @@ static func new_heir() -> void:
 	save()
 
 
+## The dungeon halls (docs/DUNGEONS.md): everything they save, under one key that is absent until a hall is first entered
+## (so a new save is what it was). dungeon_save.gd, loaded with a hall, says what is in it.
+static func halls() -> Dictionary:
+	if not (data.get("halls") is Dictionary):
+		data["halls"] = {}
+	return data.halls
+
+
+## The hall the hero stands in, "" for none.
+static func hall() -> String:
+	var h: Variant = data.get("halls")
+	return str(h.get("here", "")) if h is Dictionary else ""
+
+
+static var _hall_arg := false
+
+
+## Whether the game goes to a hall now (asked by the land as it starts): the save says so, or, once, `--hall=<id>` does.
+static func hall_boot() -> bool:
+	if not _hall_arg and args_ask(["--hall="]):
+		_hall_arg = true
+		(load("res://scripts/dungeon_save.gd") as GDScript).call(&"boot")
+	return hall() != "" and Content.dict("dungeons", "halls").has(hall())
+
+
 static func home_scene() -> String:
+	if hall() != "":
+		return "res://scenes/hall.tscn"
 	return "res://scenes/world.tscn" if data.in_tower else "res://scenes/overworld.tscn"
 
 

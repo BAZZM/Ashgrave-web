@@ -84,6 +84,8 @@ func e_gain(amount: float) -> bool:
 
 func _e_full() -> void:
 	d.e_posture = d.def.break_max
+	if d.law_event("foe_break"):
+		return
 	d.ai._open(float(Tune.B1.exec_window), "posture")
 	d.hud.banner("POSTURE BROKEN", Color(1.0, 0.85, 0.3), 0.9)
 	d.fx.posture_broken()
@@ -172,6 +174,8 @@ func p_check_break(from_block := false) -> void:
 				d.shield = d.shield_max * 0.5
 		return
 	if p_stunned or d.shield > 0.0 or d.p_state == Duel.PState.DEAD or d.result != "":
+		return
+	if d.law_event("hero_break"):
 		return
 	p_stunned = true
 	d.blocking = false

@@ -1,0 +1,59 @@
+{
+ "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "gold_share"],
+ "halls": {
+  "test_hall": {
+   "name": "The Test Hall",
+   "level": 1,
+   "par": 240,
+   "entrance": {"test": true, "at": [6, 12], "yaw": 0},
+   "reward": {"gold": 25},
+   "floors": [
+    {
+     "start": {"room": "yard", "pos": [0, 3], "yaw": 0},
+     "rooms": [
+      {"id": "yard", "name": "The Yard", "rect": [0, 0, 10, 10]},
+      {"id": "gallery", "name": "The Walkway", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14, 1.4, 12], "beam": true}]},
+      {"id": "pit", "name": "The Under-floor", "rect": [0, -14, 12, 12], "y": -4, "wall": 8},
+      {"id": "landing", "rect": [0, -26, 8, 6]}
+     ],
+     "links": [
+      {"id": "gate", "a": "yard", "b": "gallery", "rect": [0, -6.5, 3, 3.4], "door": {"opens_on": ["piece:lever"], "hint": "The gate has no handle. There is a lever in the yard."}},
+      {"id": "far", "a": "gallery", "b": "landing", "rect": [0, -21.5, 3, 3.4]},
+      {"id": "slip", "a": "gallery", "b": "pit", "kind": "fall", "at": [2.5, -14]},
+      {"id": "climb", "a": "pit", "b": "yard", "floors": [
+        {"rect": [7.8, -10.5, 4.6, 3], "y": -4, "flat": true},
+        {"rect": [8.6, -5.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"},
+        {"rect": [7.3, -0.5, 5.6, 3], "y": 0, "flat": true}],
+       "door": {"at": [5.8, -10.5], "axis": "x", "opens_on": ["foe:lurker"], "hint": "It holds while something stirs down here."}}
+     ],
+     "ents": [
+      {"id": "lurker", "type": "foe", "kind": "thrall", "room": "pit", "pos": [-3, -3], "chase": true},
+      {"id": "down", "type": "stairs", "to": 2, "room": "landing", "pos": [0, -2]}
+     ],
+     "pieces": [
+      {"id": "lever", "type": "lever", "room": "yard", "pos": [-3, -2.5], "label": "Lever"}
+     ]
+    },
+    {
+     "start": {"room": "cell", "pos": [0, 3], "yaw": 0},
+     "rooms": [
+      {"id": "cell", "name": "The Cell", "rect": [0, 0, 10, 10]},
+      {"id": "narrow", "name": "The Narrow Room", "rect": [0, -13.5, 9, 11], "laws": ["no_dodge", {"law": "oath", "gold": 0.5}]}
+     ],
+     "links": [
+      {"id": "shutter", "a": "cell", "b": "narrow", "rect": [0, -6.5, 3, 3.4], "door": {"opens_on": ["piece:plate"], "hint": "Something heavy would do it."}}
+     ],
+     "ents": [
+      {"id": "shrine", "type": "shrine", "room": "cell", "pos": [3.5, 2]},
+      {"id": "chest", "type": "chest", "gold": 10, "vault": true, "room": "cell", "pos": [3.5, -3]},
+      {"id": "warden", "type": "foe", "kind": "bandit", "room": "narrow", "pos": [0, -1]},
+      {"id": "out", "type": "exit", "opens_on": ["foe:warden"], "room": "narrow", "pos": [0, -4.6]}
+     ],
+     "pieces": [
+      {"id": "plate", "type": "plate", "room": "cell", "pos": [-2.5, 0]}
+     ]
+    }
+   ]
+  }
+ }
+}

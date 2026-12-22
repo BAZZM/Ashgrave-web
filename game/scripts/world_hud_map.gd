@@ -222,6 +222,10 @@ func draw(s: Vector2) -> void:
 	if world.is_land:
 		_draw_land(s)
 		return
+	if world.has_method("draw_map"):
+		world.draw_map(h, h._shade(s))  # a dungeon hall draws its own floor
+		_draw_unstuck()
+		return
 	var p := h._shade(s)
 	h._text("THE TOWER", p.position + Vector2(28, 60), 38, GOLD, false)
 	var hint := _hint(220.0)

@@ -353,9 +353,16 @@ func _tick_bot() -> void:
 				return
 		else:
 			_miss_in = false
+	if d.law != null and d.blocking and d.e_state != Duel.EState.WINDUP:
+		d.input_block(false)
 	match d.e_state:
 		Duel.EState.WINDUP:
 			var dd := d.cur_attack.dir
+			if d.law != null and d.law.call(&"has", "no_dodge") and dd == AttackDef.Dir.THRUST and d.shot() == "":
+				# A room with no dodge (duel_laws.gd): a thrust is blocked, and the guard dropped after it.
+				if d.e_timer <= _soon() + 0.1 and d._feint_hold <= 0.0 and not d.blocking:
+					d.input_block(true)
+				return
 			if d._bot == "perfect" and d.shot() != "" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				# Test bot: sends every shot back (a swipe up inside the perfect window).
 				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)

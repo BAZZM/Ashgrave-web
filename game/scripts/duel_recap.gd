@@ -117,7 +117,7 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 			var desc := "   •   ".join(PackedStringArray(drops))
 			_line(h, desc, Vector2(right, y + 109), 19, BONE, col, a)
 	else:
-		var reason := "Bloodline %d takes up the sword." % Run.data.bloodline if d.was_in_tower else "You return to Ballusbag."
+		var reason := "Bloodline %d takes up the sword." % Run.data.bloodline if d.was_in_tower else str(rw.get("lost_line", "You return to Ballusbag."))
 		_line(h, reason, Vector2(right, y + 48), 21, BONE, col, a)
 		_line(h, "Your skills and gear endure." if d.was_in_tower else "Nothing is lost.", Vector2(right, y + 82), 19, MUTED, col, a)
 
