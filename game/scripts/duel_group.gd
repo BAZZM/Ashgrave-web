@@ -39,6 +39,8 @@ var _covered := 0
 var _yielded := false
 ## Answers forbidden for a time (`ban`): answer -> seconds left.
 var _bans := {}
+## How often `refused` turned an answer away (the GROUP line).
+var refusals := 0
 
 # The GROUP line (bot runs).
 var _party := PackedStringArray()
@@ -137,6 +139,7 @@ func bans() -> Dictionary:
 func refused(answer: String) -> bool:
 	if not banned(answer):
 		return false
+	refusals += 1
 	d.hud.banner("SEALED", Color(0.7, 0.5, 1.0), 0.5)
 	return true
 
@@ -164,7 +167,8 @@ func beats(future := false) -> Array:
 		out.append({"id": b.id, "row": o, "from": o.node, "mark": false, "role": o.role, "kind": b.kind, "need": b.need,
 			"lands": d.clock.smooth(b.left) if Tick.on else float(b.left), "windup": b.wind, "window": win, "perfect": perfect_of(b),
 			"open": b.phase == "windup" and b.need != "" and b.left <= win + EPS, "heavy": b.heavy, "block": b.block,
-			"feint": false, "side": float(o.side), "phase": b.phase})
+			"feint": false, "side": float(o.side), "phase": b.phase, "hex": b.get("hex", ""), "letter": b.get("letter", "")})
+	_mend_beat(out)
 	if future:
 		for s in _spine().blows:
 			if s.start > 0.0:
@@ -376,7 +380,7 @@ func _yield() -> void:
 	var wind := 99.0
 	for o in d.others:
 		var b: Dictionary = o.beat
-		if not b.is_empty():
+		if not b.is_empty() and not b.has("play"):
 			if b.phase == "windup":
 				return
 			wind = minf(wind, b.wind)
@@ -942,4 +946,86 @@ func report(outcome: String) -> String:
 		hurt_s.append("%s:%.1f" % [role, _hurt_by[role]])
 	s += " dmg=" + (",".join(hurt_s) if not hurt_s.is_empty() else "none")
 	return s + " switches=%d shotkills=%d mingap=%.2f/%.2f maxpend=%d/%d maxrun=%d/%d" % [_switches, _shot_kills, _min_gap, gap_min(),
-		_max_pend, roundi(num("pending_max")), _max_run, roundi(num("phrase_max"))]
+		_max_pend, roundi(num("pending_max")), _max_run, roundi(num("phrase_max"))] + ("" if roles == null else str(roles.call(&"report")))
+
+
+# ---------------------------------------------------------------- the roles' side (duel_roles.gd, lane 2)
+
+## The seals on the player: [{id: "bind"|"mire"|"veil", left, total, letter}] (`letter`: the parry Bind has sealed).
+func statuses() -> Array:
+	return roles.call(&"statuses") if roles != null else []
+
+
+## The healer's chant: {} or {from: row, to: row, left, total}.
+func mend() -> Dictionary:
+	return roles.call(&"mend") if roles != null else {}
+
+
+## Veil: the strip, the numbers and the arrows hide; the fighters' own tells stay.
+func veiled() -> bool:
+	return statuses().any(func(s): return s.id == "veil")
+
+
+## The chant in the list of beats: kind "mend", no answer, for the guides to draw.
+func _mend_beat(out: Array) -> void:
+	var m := mend()
+	if m.is_empty():
+		return
+	var on_mark := is_same(m.from, mark)
+	out.append({"id": 0, "row": m.from, "from": m.from.node, "mark": on_mark, "role": m.from.role, "kind": "mend", "need": "",
+		"lands": d.clock.smooth(m.left) if Tick.on else float(m.left), "windup": m.total, "window": 0.0, "perfect": 0.0, "open": false,
+		"heavy": false, "block": false, "feint": false, "side": 0.0 if on_mark else float(m.from.side), "phase": "windup"})
+
+
+## A flank loses the beat it was winding up (it was hit): the tell goes and it waits `delay` longer for its next.
+func drop_beat(row: Dictionary, delay := 0.0) -> void:
+	var b: Dictionary = row.beat
+	if b.is_empty():
+		return
+	(row.node as FighterVisual).set_tell(Color.BLACK, 0.1)
+	(row.node as FighterVisual).play(&"stagger")
+	_done(row, delay)
+	_stand_up(row, 0.7)
+	if b.phase == "windup":
+		_answered(b, "broken")
+
+
+## duel.gd input_ranged asks here first. True: the shot flew at a chanting healer or a hexer casting a seal.
+func sidearm() -> bool:
+	var row: Dictionary = roles.call(&"silence_target") if roles != null else {}
+	if row.is_empty():
+		return false
+	var node: FighterVisual = row.node
+	d.fx.shot_flies(d.player.get_clash_point(), node.get_clash_point(), "bow")
+	d.sfx.play("hit")
+	d.hud.banner("INTERRUPTED", Color(0.9, 0.95, 1.0), 0.6)
+	hurt(row, 7.0 * float(Items.info(d.ranged_id).power) * d.ranged_mult, "sidearm")
+	return true
+
+
+## Stand a fallen foe up again (a room's law, a boss's call): `d.foes[i]` comes back as a flank with `share` of its
+## health. False when it has not fallen, the fight is over, or the party is full. Its kill was banked when it first
+## fell, so falling again pays nothing (`banked`).
+func revive(i: int, share := 0.5) -> bool:
+	if d.result != "" or i < 0 or i >= d.foes.size() or d.others.size() + 1 >= d.party_cap() + (1 if d.e_state == Duel.EState.DEAD else 0):
+		return false
+	var row: Dictionary = d.foes[i]
+	var node: FighterVisual = row.node
+	if not is_instance_valid(node) or _is_flank(row) or not d.slain.any(func(r): return r.node == node):
+		return false
+	var e := row.def as EnemyDef
+	var left := d.others.filter(func(o): return float(o.side) < 0.0).size()
+	row.merge({"paid": true, "hp": maxf(e.max_hp * clampf(share, 0.0, 1.0), 1.0), "pst": 0.0, "enr": false, "spd": e.speed,
+		"side": -1.0 if left * 2 <= d.others.size() else 1.0, "timer": Tick.q(num("open_after") + 0.8)}, true)
+	_blank(row)
+	d.others.append(row)
+	d.stage._seat(row, 0.3)
+	node.flash(Color(0.7, 1.0, 0.8))
+	d.hud.banner("%s RISES" % e.display_name.to_upper(), Color(0.7, 1.0, 0.8), 0.9)
+	d.tlog("revive %d hp=%.2f" % [i, row.hp])
+	return true
+
+
+## duel.gd _bank_kill: has this foe's kill been paid already (it was revived)?
+func banked(node: Node) -> bool:
+	return d.foes.any(func(f): return f.node == node and f.get("paid", false))

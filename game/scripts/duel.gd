@@ -106,6 +106,8 @@ var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
 var dodge_regen := 0.6
+## A dodge takes this many times as long to come out of (a hexer's Mire, duel_roles.gd).
+var dodge_slow := 1.0
 var slash_lock := 0.24
 var break_mult := 1.0
 var perfect_block := 0.2
@@ -686,7 +688,7 @@ func _tick_player(delta: float) -> void:
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
-			if dodge_elapsed >= Tick.q(DODGE_TIME):
+			if dodge_elapsed >= Tick.q(DODGE_TIME * dodge_slow):
 				_player_ready()
 		PState.SWING, PState.HIT:
 			p_timer -= delta
@@ -1412,6 +1414,8 @@ func input_ranged() -> void:
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
 	sfx.play("whoosh", -3.0, 0.2)
 	hud.shot_streak()
+	if group != null and group.sidearm():
+		return
 	fx._burst(enemy.get_clash_point(), 12)
 	enemy.flash(Color(1, 1, 0.8))
 	if e_state == EState.WINDUP:
@@ -1690,6 +1694,11 @@ func _face_next(wait: float) -> bool:
 
 ## `flank`: the row of a foe that fell while another was the mark (duel_group.gd); else the foe being fought.
 func _bank_kill(flank := {}) -> void:
+	if group != null and group.banked(flank.get("node", enemy)):
+		# Revived, and down again: its kill was paid the first time.
+		last_down = foes.find_custom(func(f): return f.node == flank.get("node", enemy))
+		law_event("foe_down")
+		return
 	var last := others.is_empty() and flank.is_empty()
 	var bonus: int = int(stats.best_combo) * 2 if last else 0
 	if stats.hits_taken == 0 and last:

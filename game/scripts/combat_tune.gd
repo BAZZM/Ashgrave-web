@@ -66,6 +66,29 @@ const GROUP := {
 	heavy_dmg = 1.3,
 	## a tell already up waits at most this much longer for its place; more, and it goes down and comes up again
 	push_max = 0.5,
+
+	# ---- Roles (duel_roles.gd) ----
+	## archer: covering fire lands this long after the mark's guard drops
+	cover_in = [0.45, 0.3],
+	## healer: the chant's length, the share of the ally's health it heals, the rest after one, and it chants only for an
+	## ally below this share of its health
+	mend_time = [4.5, 3.2],
+	mend_heal = [0.16, 0.26],
+	mend_rest = [9.0, 6.0],
+	mend_from = 0.85,
+	## ...with nobody to mend, how often it throws a jab when asked, and the jab's weight
+	jab_chance = [0.3, 0.45],
+	jab_dmg = 0.6,
+	## hexer: how long each seal lasts, how much longer a mired dodge takes, and the rest between seals
+	bind_time = [4.0, 6.0],
+	mire_time = [4.5, 7.0],
+	mire_slow = [1.25, 1.5],
+	veil_time = [3.5, 5.0],
+	seal_rest = [6.0, 3.0],
+	## set plays: the first may come this long into the fight, the rest between two, and the longest the mark waits for one
+	play_first = [3.0, 1.5],
+	play_rest = [7.0, 4.0],
+	play_hold = [2.0, 1.4],
 }
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}

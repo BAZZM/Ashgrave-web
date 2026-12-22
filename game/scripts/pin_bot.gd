@@ -474,6 +474,8 @@ func _figure_list() -> Array:
 			eq[Items.slot_of(id)] = id
 			out.append(["hero + " + id, Items.hero_look(eq, {id: Items.UPGRADE_MAX} if Items.WEAPONS.has(id) else {}), true, true])
 	for id in Land.FOES:
+		if Land.FOES[id].get("role", "") == "healer":
+			continue  # newer than the fallback look this pin guards (docs/GROUP_FIGHTS.md)
 		out.append(["wild " + id, EnemyDef.make_wild(id).look, false, true])
 	for tier in range(1, Run.FLOORS + 1):
 		for kind in ["guardian", "elite", "lesser"]:

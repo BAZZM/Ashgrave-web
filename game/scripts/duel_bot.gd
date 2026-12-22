@@ -423,6 +423,15 @@ var _switch_every := 0.0
 var _switch_at := 0.0
 var _beat_id := -1
 var _beat_skip := false
+## `--botheal=<0..1>`: the share of the healers' chants the bot goes to break (0.6 without it): with the sidearm when it
+## has a shot, else by turning on the healer. `--botseal=<0..1>`: the share of the seals it fails to cut (0).
+## `--botforget`: it swipes at blows from a side Bind has sealed, as a player who forgets (the swipe is refused).
+var _heal_share := 0.6
+var _seal_share := 0.0
+var _forget := false
+## The chant already thought about (its length left when last seen), and whether to break it.
+var _chant_left := 0.0
+var _chant_go := false
 
 
 ## A group fight (duel_group.gd): answer the soonest beat when it is a flank's, as a player reads it. True: nothing else
@@ -431,16 +440,17 @@ func _group_bot() -> bool:
 	if _switch_every > 0.0 and d.stats.time - _switch_at >= _switch_every and not d.others.is_empty():
 		_switch_at = d.stats.time
 		d.switch_target(0)
-	var list: Array = d.group.beats()
+	_break_chant()
+	var list: Array = d.group.beats().filter(func(b): return b.kind != "mend")
 	if list.is_empty() or list[0].mark or d.group.frozen():
 		return false
 	var b: Dictionary = list[0]
 	if b.id != _beat_id:
 		_beat_id = b.id
-		_beat_skip = _miss > 0.0 and randf() < _miss
+		_beat_skip = (_miss > 0.0 and d.roll(0.0, 1.0) < _miss) or (b.kind == "hex" and _seal_share > 0.0 and d.roll(0.0, 1.0) < _seal_share)
 	if _beat_skip:
 		return false
-	var dodge: bool = b.need == "" or d._bot == "dodge" or d.group.banned(b.need)
+	var dodge: bool = b.need == "" or d._bot == "dodge" or _sealed(b.need)
 	var at: float = _soon() if dodge else b.window * (1.0 if d._bot == "perfect" else 0.6)
 	# The step's own time, not the smoothed one of the picture: a long frame plays several ticks.
 	var left := float(b.row.beat.left)
@@ -456,6 +466,32 @@ func _group_bot() -> bool:
 			b.row.beat.left = Tick.q(minf(b.row.beat.left, b.perfect * 0.5))
 		d.input_swipe({"L": Vector2.LEFT, "R": Vector2.RIGHT, "U": Vector2.UP, "D": Vector2.DOWN}[b.need])
 	return true
+
+
+## A parry the bot knows is sealed (Bind, or a room's ban): it dodges the blow instead.
+func _sealed(need: String) -> bool:
+	return d.group != null and need != "" and not _forget and d.group.banned(need)
+
+
+## A healer chants (duel_roles.gd): decide once, and act when a person would have seen it.
+func _break_chant() -> void:
+	var m: Dictionary = d.group.mend()
+	if m.is_empty():
+		_chant_left = 0.0
+		return
+	if float(m.left) > _chant_left:
+		_chant_go = d.roll(0.0, 1.0) < _heal_share
+	_chant_left = float(m.left)
+	if not _chant_go or _chant_left > float(m.total) * 0.7 or is_same(m.from, d.group.mark):
+		return
+	if d.shots > 0:
+		if d.p_state == Duel.PState.READY:
+			d.input_ranged()
+		return
+	for i in d.others.size():
+		if is_same(d.others[i], m.from):
+			d.switch_target(i)
+			return
 
 
 func _tick_bot() -> void:
@@ -489,6 +525,12 @@ func _tick_bot() -> void:
 				_miss = float(arg.trim_prefix("--botmiss="))
 			elif arg.begins_with("--botswitch="):
 				_switch_every = float(arg.trim_prefix("--botswitch="))
+			elif arg.begins_with("--botheal="):
+				_heal_share = float(arg.trim_prefix("--botheal="))
+			elif arg.begins_with("--botseal="):
+				_seal_share = float(arg.trim_prefix("--botseal="))
+			elif arg == "--botforget":
+				_forget = true
 	if d.group != null and _group_bot():
 		return
 	if _miss > 0.0:
@@ -511,11 +553,11 @@ func _tick_bot() -> void:
 				if d.e_timer <= _soon() + 0.1 and d._feint_hold <= 0.0 and not d.blocking:
 					d.input_block(true)
 				return
-			if d._bot == "perfect" and d.shot() != "" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
+			if d._bot == "perfect" and d.shot() != "" and not _sealed("U") and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				# Test bot: sends every shot back (a swipe up inside the perfect window).
 				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
 				d.input_swipe(Vector2(0, -1))
-			elif d._bot == "dodge" or dd == AttackDef.Dir.THRUST:
+			elif d._bot == "dodge" or dd == AttackDef.Dir.THRUST or _sealed(d.parry_need()):
 				if d.e_timer <= _soon() and d._feint_hold <= 0.0:
 					d.input_dodge(1 if dd == AttackDef.Dir.LEFT else -1)
 			elif d._bot == "perfect" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:

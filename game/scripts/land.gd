@@ -60,12 +60,12 @@ const DISTRICTS := [["Market", 0, -6], ["Castle Ward", -22, -24], ["Craft Ward",
 ## Hearthvale, the Scar is Hearthvale's earth with the green taken out, the Ruins are a grey-blue stone.
 const BIOMES := {
 	"village": {"name": "Ballusbag", "ground": Color("#5E6B38"), "fog": Color("#918E85"), "key": Color("#FFE2B8"), "amb": Color("#8795A8"), "foe": ""},
-	"meadow": {"name": "The Pale Acres", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "beast": "deer"},
-	"forest": {"name": "Gibbet Wood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "alt": "poacher", "beast": "deer"},
-	"marsh": {"name": "Mirefen", "ground": Color("#4A4634"), "fog": Color("#66756E"), "key": Color("#E6E2D0"), "amb": Color("#6A7C82"), "foe": "wight", "alt": "hexer", "beast": "boar"},
-	"quarry": {"name": "The Delf", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute"},
-	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
-	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre"},
+	"meadow": {"name": "The Pale Acres", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "aid": "mender", "beast": "deer"},
+	"forest": {"name": "Gibbet Wood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "aid": "herbalist", "alt": "poacher", "beast": "deer"},
+	"marsh": {"name": "Mirefen", "ground": Color("#4A4634"), "fog": Color("#66756E"), "key": Color("#E6E2D0"), "amb": Color("#6A7C82"), "foe": "wight", "aid": "chanter", "alt": "hexer", "beast": "boar"},
+	"quarry": {"name": "The Delf", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute", "aid": "bonesetter"},
+	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "aid": "sutra", "alt": "seer"},
+	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre", "aid": "tender"},
 }
 
 ## BOOOKINESS (overworld_booky.gd): each region's level 0-3, set when the land loads and as it rises.
@@ -357,10 +357,28 @@ static func foe_for(b: String, roll: float) -> String:
 
 
 static func region_of(foe_id: String) -> String:
+	var b := biome_of(foe_id)
+	return BIOMES[b].name if b != "" else "the land"
+
+
+## The region a land foe belongs to: its foe, its `alt` or its `aid` (the healer that comes with a party); "" for none.
+static func biome_of(foe_id: String) -> String:
 	for b in BIOMES:
-		if BIOMES[b].foe == foe_id or BIOMES[b].get("alt", "") == foe_id:
-			return BIOMES[b].name
-	return "the land"
+		if foe_id != "" and foe_id in [BIOMES[b].foe, BIOMES[b].get("alt", ""), BIOMES[b].get("aid", "")]:
+			return b
+	return ""
+
+
+## Who stands with a land foe (groups.json `parties.land`): foe ids, or [] for the most part. `roll` is 0 to 1, `hero`
+## the hero's combat level. The rows that fit the region and the lead share the roll out by their `chance`.
+static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
+	for row in (Content.dict("groups", "parties").land as Array):
+		if row.region != b or not lead in row.lead or hero < int(row.hero):
+			continue
+		roll -= float(row.chance)
+		if roll < 0.0:
+			return row.with
+	return []
 
 
 static func in_bounds(x: float, z: float) -> bool:

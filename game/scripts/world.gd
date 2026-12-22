@@ -779,7 +779,8 @@ func _start_duel(e: Dictionary) -> void:
 			group.append(o)
 	var foes: Array = []
 	for g in group:
-		foes.append({"node": g.node, "def": EnemyDef.make_encounter(g.kind, tier, int(Run.data.loop)), "enc": {"id": g.id, "kind": g.kind}})
+		foes.append({"node": g.node, "def": EnemyDef.make_encounter(g.kind, tier, int(Run.data.loop)), "enc": {"id": g.id, "kind": g.kind},
+			"role": _pack_role(g.id) if group.size() > 1 else ""})
 	_duel_ents = group
 	_pre_duel = hero_pos
 	Run.spawn = _last_safe
@@ -789,6 +790,14 @@ func _start_duel(e: Dictionary) -> void:
 	duel.foes = foes
 	hud.visible = false
 	add_child(duel)
+
+
+## The part a tower foe plays when it fights in a pack (groups.json `parties.tower`); "" for the plain striker.
+func _pack_role(id: String) -> String:
+	for row in (Content.dict("groups", "parties").tower as Array):
+		if int(row.tier) == tier:
+			return str(row.roles.get(id.trim_prefix("t%d_" % tier), ""))
+	return ""
 
 
 func duel_done(won: bool, d) -> void:

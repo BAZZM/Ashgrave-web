@@ -103,6 +103,12 @@
   "poacher": {"name": "Gibbet Wood Poacher", "arche": 2, "hp": 0.55, "dmg": 0.85, "level": 6, "style": "duelist", "scale": 1.1, "body": {"$color": [0.36, 0.3, 0.2]}, "accent": {"$color": [0.6, 0.5, 0.2]}, "drop": "hide", "ranged": "archer"},
   "hexer": {"name": "Mire Hexer", "arche": 4, "hp": 0.58, "dmg": 1.35, "level": 10, "style": "duelist", "scale": 1.15, "body": {"$color": [0.28, 0.2, 0.34]}, "accent": {"$color": [0.75, 0.4, 1.0]}, "drop": "bone", "ranged": "caster"},
   "seer": {"name": "Ruin Seer", "arche": 4, "hp": 1.05, "dmg": 2.1, "level": 18, "style": "duelist", "scale": 1.3, "body": {"$color": "#6A5A7A"}, "accent": {"$color": "#BF99FF"}, "drop": "cinder", "ranged": "caster"},
+  "mender": {"name": "Field Mender", "arche": 1, "hp": 0.3, "dmg": 0.45, "level": 4, "weak": "ember", "resist": "frost", "style": "duelist", "scale": 1.05, "body": {"$color": "#8F8468"}, "accent": {"$color": "#8FD6A0"}, "drop": "marigold", "role": "healer", "ranged": "healer"},
+  "herbalist": {"name": "Gibbet Wood Herbalist", "arche": 2, "hp": 0.42, "dmg": 0.55, "level": 6, "style": "duelist", "scale": 1.08, "body": {"$color": "#4A5232"}, "accent": {"$color": "#A6D96A"}, "drop": "marigold", "role": "healer", "ranged": "healer"},
+  "chanter": {"name": "Mire Chanter", "arche": 4, "hp": 0.4, "dmg": 0.8, "level": 9, "weak": "storm", "resist": "frost", "style": "duelist", "scale": 1.12, "body": {"$color": "#2C4A4A"}, "accent": {"$color": "#7DE8D0"}, "drop": "bogroot", "role": "healer", "ranged": "healer"},
+  "bonesetter": {"name": "Delf Bonesetter", "arche": 3, "hp": 0.4, "dmg": 0.9, "level": 13, "style": "brute", "scale": 1.15, "body": {"$color": "#6E5A44"}, "accent": {"$color": "#F0C878"}, "drop": "hide", "role": "healer", "ranged": "healer"},
+  "sutra": {"name": "Ruin Sutra-Keeper", "arche": 4, "hp": 0.75, "dmg": 1.2, "level": 17, "style": "duelist", "scale": 1.2, "body": {"$color": "#B8A888"}, "accent": {"$color": "#F2D98C"}, "drop": "red_thread", "role": "healer", "ranged": "healer"},
+  "tender": {"name": "Shrine Flame-Tender", "arche": 4, "hp": 0.85, "dmg": 1.4, "level": 21, "weak": "frost", "resist": "ember", "style": "duelist", "scale": 1.2, "body": {"$color": "#6A2E24"}, "accent": {"$color": "#FFC07A"}, "drop": "cinder", "role": "healer", "ranged": "healer"},
   "pyre": {"name": "Pyre Guard", "arche": 5, "hp": 0.9, "dmg": 2.0, "level": 22, "style": "boss", "scale": 1.3, "body": {"$color": "#7A4030"}, "accent": {"$color": "#FF731A"}, "drop": "cinder"}
  },
  "wild_rules": {"enrage_level": 10, "ranged_damage": 14.0},
@@ -118,6 +124,12 @@
    "over": {"focus": "@accent", "cape": 1.0, "blade": [1.2, 0.035], "runes": true, "rune_color": "@accent"},
    "combos": [[["O", 1.15, 1.3, "h"]], [["O", 1.25, 1.3, "hf"]], [["T", 0.95, 1.0], ["O", 0.8, 1.3, "h"]]],
    "enraged": [[["O", 0.9, 1.3, "h"], ["O", 0.8, 1.3, "h"]]]
+  },
+  "healer": {
+   "title": "healer",
+   "over": {"focus": "@accent", "cape": 1.0, "blade": [1.2, 0.035]},
+   "combos": [[["L", 1.2, 1.0]], [["R", 1.2, 1.0]], [["T", 1.2, 1.0]], [["R", 1.1, 1.0], ["L", 0.8, 1.0]]],
+   "enraged": []
   }
  },
 

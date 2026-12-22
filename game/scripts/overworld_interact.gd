@@ -254,7 +254,8 @@ func _task_talk() -> void:
 	if task.is_empty():
 		var options: Array = []
 		for id in Land.FOES:
-			if int(Land.FOES[id].level) <= Run.combat_level() + 4:
+			# Not a healer: they come only with a party, too few for a hunt.
+			if int(Land.FOES[id].level) <= Run.combat_level() + 4 and Land.FOES[id].get("role", "") != "healer":
 				options.append(id)
 		options.sort_custom(func(a: String, b: String) -> bool:
 			var la := int(Land.FOES[a].level)
