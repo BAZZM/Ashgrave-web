@@ -46,6 +46,8 @@ func kids(i: int) -> Array:
 	if i == 3:
 		# A plain flick left still takes; keeping a plan is below it, and nothing is above.
 		return ["plan", "take", ""] if target >= 0 and b.ow.clan != null and b.ow.clan.has() else []
+	if i == 1 and stretch < 0 and b.hurt(target):
+		return ["mend"]
 	return (SWAPS if stretch < 0 else RAISES) if i == 1 else []
 
 
@@ -126,7 +128,7 @@ func close() -> void:
 				b.choose(b.ORDER[choice])
 		"SWAP":
 			if choice >= 0:
-				b.tell(b.swap(target, SWAPS[choice]) if stretch < 0 else b.ow.clan.raise_one(b.camp[stretch], choice))
+				b.tell(b.ow.clan.harm.mend(target) if stretch < 0 and b.hurt(target) else b.swap(target, SWAPS[choice]) if stretch < 0 else b.ow.clan.raise_one(b.camp[stretch], choice))
 		"UNDO":
 			b.tell(b.undo())
 		"TAKE":
@@ -145,8 +147,8 @@ func draw(h: WorldHud) -> void:
 	h.draw_rect(Rect2(Vector2.ZERO, h.size), Color(INK, 0.3))
 	_ring(h, R * 0.46)
 	for i in 4:
-		var idle: bool = (i == 1 and stretch < 0 and not b.can_swap(target)) or (i == 2 and not b.can_undo()) or (i == 3 and target < 0)
-		_seal(h, at + Vector2.from_angle(i * PI * 0.5 - PI * 0.5) * R * 0.46, SEAL, "RAISE" if i == 1 and stretch >= 0 else SLICES[i], 18, i == slice, idle)
+		var idle: bool = (i == 1 and stretch < 0 and not b.can_swap(target) and not b.hurt(target)) or (i == 2 and not b.can_undo()) or (i == 3 and target < 0)
+		_seal(h, at + Vector2.from_angle(i * PI * 0.5 - PI * 0.5) * R * 0.46, SEAL, "RAISE" if i == 1 and stretch >= 0 else "MEND" if i == 1 and b.hurt(target) else SLICES[i], 18, i == slice, idle)
 	if slice >= 0:
 		var list := kids(slice)
 		for j in list.size():
@@ -155,8 +157,8 @@ func draw(h: WorldHud) -> void:
 			var mid := slice * PI * 0.5 - PI * 0.5 + (j - (list.size() - 1) * 0.5) * float(FAN[SLICES[slice]])
 			var on_wall := slice == 1 and stretch >= 0
 			var is_plan := list[j] is int
-			var can: bool = is_plan or slice == 3 or b.afford(list[j]) if slice == 0 or slice == 3 else b.can_swap(target) if not on_wall else b.ow.clan.why_not_raise(b.camp[stretch], j) == ""
-			_seal(h, at + Vector2.from_angle(mid) * R * 0.86, SLIP, "PLAN %d" % (list[j] + 1) if is_plan else String(b.PIECES[list[j]].short) if not on_wall and slice != 3 else String(list[j]).to_upper(), 14, j == choice, not can)
+			var can: bool = is_plan or slice == 3 or b.afford(list[j]) if slice == 0 or slice == 3 else b.ow.clan.harm.why_not(target) == "" if slice == 1 and not on_wall and b.hurt(target) else b.can_swap(target) if not on_wall else b.ow.clan.why_not_raise(b.camp[stretch], j) == ""
+			_seal(h, at + Vector2.from_angle(mid) * R * 0.86, SLIP, "PLAN %d" % (list[j] + 1) if is_plan else String(b.PIECES[list[j]].short) if not on_wall and slice != 3 and list[j] != "mend" else String(list[j]).to_upper(), 14, j == choice, not can)
 	var top := ""
 	var sub := ""
 	if slice == 0 and choice >= b.ORDER.size():
@@ -174,6 +176,8 @@ func draw(h: WorldHud) -> void:
 		sub = b.ow.clan.wall_text(b.camp[stretch], choice if slice == 1 else -1)
 	elif target >= 0:
 		top = b.PIECES[Run.data.builds[target][0]].label
+		if b.hurt(target):
+			sub = b.ow.clan.harm.text(target, slice == 1 and choice >= 0)
 	if top != "":
 		h._text(top, at + Vector2(0, 0 if sub != "" else 6), 16, PAPER, true, R * 0.5)
 	if sub != "":

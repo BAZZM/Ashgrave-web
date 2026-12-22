@@ -851,10 +851,12 @@ const CAM_OVER := 2.6
 func clear_line(from: Vector3, to: Vector3) -> float:
 	var d := Vector2(to.x - from.x, to.z - from.z)
 	var l2 := d.length_squared()
-	var best := 1.0
 	var o2 := Vector2(from.x, from.z)
+	var best: float = 1.0 if ow.build == null else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
+	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
+	var least := 0.3 if best >= 1.0 else 0.14
 	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
-		return best  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
 	# The town wall: the camera stays on the hero's side of it.
 	var oc := Vector2(from.x, from.z) - Land.VILLAGE
 	var inside := oc.length() < Land.WALL_R
@@ -888,7 +890,7 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 			for s in ch.solids:
 				if s[7] + s[8] > from.y + CAM_OVER:
 					best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z)))
-	return 1.0 if best >= 1.0 else maxf(best - 0.06, 0.3)
+	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
 
 
 ## Whether a body may not be at p. min_r: round obstacles smaller than this radius are ignored (a jump passes over them;

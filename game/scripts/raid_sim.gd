@@ -41,6 +41,9 @@ var piles: Array = []
 ## The report: see raid.gd for how it reads.
 var rep := {}
 
+## Called just before the claim ends, while the clan's state still says what stood on it.
+var before_fall := Callable()
+
 var _land: Callable
 var _redraw: Callable
 var _ring: Array = []
@@ -370,6 +373,8 @@ func _works_tick() -> void:
 			_say("raid_spiked", {"p": id})
 			_leave()
 		else:
+			if before_fall.is_valid():
+				before_fall.call()
 			Clan.act(clan, {"do": "fall"}, 0)
 			rep.banner = true
 			_redraw.call()

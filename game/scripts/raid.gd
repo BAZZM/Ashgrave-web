@@ -100,6 +100,7 @@ func begin(seed_ := 0) -> void:
 		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)}}
 	rules = Raid.new(st, world, _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
 	sim = rules.sim
+	rules.before_fall = func() -> void: ow.clan.harm.clear_ruins()
 	var weapon := String(Run.data.equipped.get("weapon", ""))
 	var bow := String(Run.data.equipped.get("ranged", ""))
 	rules.join(ME, "You", here, weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")

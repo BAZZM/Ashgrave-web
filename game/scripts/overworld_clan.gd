@@ -17,6 +17,8 @@ var ents: Array = []
 var planting := false
 ## The clan's own plans and what is going up from them (overworld_clan_plans.gd).
 var plans: RefCounted
+## What raids break, and its mending (overworld_clan_harm.gd).
+var harm: RefCounted
 var draft := {}
 var square: Array = []
 var why := ""
@@ -29,6 +31,7 @@ var _ghost_mat: StandardMaterial3D
 
 func _init(owner_world: Node) -> void:
 	ow = owner_world
+	harm = (load("res://scripts/overworld_clan_harm.gd") as GDScript).new(self)
 	plans = (load("res://scripts/overworld_clan_plans.gd") as GDScript).new(self)
 
 
@@ -75,7 +78,7 @@ func _show() -> void:
 	var b: Variant = ow.builder()
 	b.camp = Clan.camp(state()) if has() else []
 	b.cord = Clan.CORDS[state().cord] if has() else b.cord
-	_wear(b)
+	harm.show_wear(b)
 	b._rebuild()
 	for p in b.camp:
 		if p[0] in ["vault", "standard"]:
@@ -215,6 +218,8 @@ func leave() -> String:
 	var owed: Dictionary = plans.bill(plans.site()) if has() else {}
 	for id in owed:
 		held[id] = int(held.get(id, 0)) + int(owed[id])
+	if has() and state().members.get(me(), {}).get("rank", "") == "leader":
+		harm.clear_ruins()
 	var no := Clan.act(Run.data.clan, {"do": "leave", "by": me()}, now())
 	if no != "":
 		return no
@@ -280,7 +285,14 @@ func raise_all() -> String:
 
 
 func mend_all() -> String:
-	return _pay_for(Clan.edge(state()), 2)
+	var no := _pay_for(Clan.edge(state()), 2)
+	var more: String = harm.mend_all()
+	return "" if no == "" or more == "" else more if no == Clan.NO_NEED else no
+
+
+## A shot of `power` lands at `at` (overworld_clan_harm.gd): {"key", "health", "down", "fell"}, or {} for a miss.
+func strike(at: Vector3, power: int) -> Dictionary:
+	return harm.strike(at, power)
 
 
 func _pay_for(keys: Array, what: int) -> String:
@@ -301,7 +313,7 @@ func next_job() -> Dictionary:
 
 
 func mending() -> Dictionary:
-	return _job(-1)
+	return harm.add_job(_job(-1))
 
 
 func _job(to: int) -> Dictionary:
@@ -342,37 +354,25 @@ func _hammer() -> void:
 
 
 func hammer(secs: float) -> void:
-	var due: Array = []
+	var due: Array = harm.due()
 	for k in state().walls:
 		var w: Array = state().walls[k]
 		if w[1] < w[2]:
 			var at: PackedStringArray = k.split(",")
-			due.append([Vector2(float(at[0]) * 4.0 - ow.hero_pos.x, float(at[1]) * 4.0 - ow.hero_pos.z).length(), k])
+			due.append([Vector2(float(at[0]) * 4.0 - ow.hero_pos.x, float(at[1]) * 4.0 - ow.hero_pos.z).length(), k, w[1], int(Clan.TIERS[w[0]].health)])
 	if due.is_empty():
 		return
 	due.sort()
 	var changed := false
 	for d in due.slice(0, 3):
-		var w: Array = state().walls[d[1]]
-		var full: int = Clan.TIERS[w[0]].health
+		var full: int = d[3]
 		Clan.act(Run.data.clan, {"do": "work", "by": me(), "key": d[1], "n": maxi(int(full * secs / 6.0), 1)}, now())
 		# The land is drawn again only when a stretch has grown enough to see.
-		changed = changed or floori(w[1] * 4.0 / full) != floori(Clan.wall(state(), d[1])[1] * 4.0 / full)
+		var h: int = state().harm[d[1]][1] if state().harm.has(d[1]) else Clan.wall(state(), d[1])[1] if state().walls.has(d[1]) else full
+		changed = changed or harm.share(h, full) != harm.share(d[2], full)
 	if changed:
-		_wear(ow.build)
-		ow.build._rebuild()
-		ow._collect_ents()
-		ow.mover.settle_position("wall")
+		harm.redraw()
 		Run.save()
-
-
-func _wear(b: Variant) -> void:
-	b.wear = {}
-	for p in b.camp:
-		if b.PIECES[p[0]].kind == "edge":
-			var w := Clan.wall(state(), Clan.key_of(p))
-			if w[1] < int(Clan.TIERS[w[0]].health):
-				b.wear[b.slot(p)] = floorf(w[1] * 4.0 / float(Clan.TIERS[w[0]].health)) / 4.0 if w[1] * 4 >= int(Clan.TIERS[w[0]].health) else (0.1 if w[1] > 0 else 0.0)
 
 
 ## ---- Drawing
