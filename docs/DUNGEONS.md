@@ -113,7 +113,8 @@ The core is built and proved by one small hall, `test_hall` (two floors, six roo
 | `dungeon_piece.gd`, `dungeon_piece_<type>.gd` | The piece interface; `lever` and `plate` are the reference pieces |
 | `dungeon_save.gd` | The save key `halls`, seals, records, test boot |
 | `dungeon_gate.gd` | Entrances on the land (the one hall script loaded with the land) |
-| `dungeon_bot.gd` | The robot |
+| `dungeon_bot.gd` | The robot, and the players it can be |
+| `dungeon_log.gd` | The balance log: adds to the rows, keeps the last ten clears, copies a run out |
 | `duel_laws.gd` | Room laws, loaded by a duel whose host set `laws` |
 
 ### Getting in
@@ -242,7 +243,7 @@ func bot_hint() -> Dictionary:
 
 **Events** (`on_event(name, args)`, or the `event` signal): `room` {id, from}, `fact` {name, on}, `fell` {room, drop}, `landed`,
 `duel` / `duel_won` / `duel_lost` / `duel_fell` {foes}, `foe_down` {id}, `foe_spared` {id}, `chest` {id}, `rest` {id}, `door` {id, open},
-`piece_solved` {id}, `piece_failed` {id}, and `duel_<name>`, what a law reports.
+`piece_solved` {id}, `piece_failed` {id}, `cleared` {t}, and `duel_<name>`, what a law reports.
 
 ### Room laws
 
@@ -273,10 +274,12 @@ To add one: a row in `LAWS` (name, caption) and its case in the calls it needs. 
 ```
 {"here": "<id or ''>",
  "runs": {id: {"floor", "at": shrine or "", "t", "facts": {}, "gone": [], "spared": [], "pieces": {id: state}, "rows": []}},
- "done": {id: {"clears", "best", "seals": ["time", "falls", "flasks", "vaults"], "last": record}}}
+ "done": {id: {"clears", "best", "seals": ["time", "falls", "flasks", "vaults"], "last": record}},
+ "log": {id: [up to ten texts, newest first: the last clears as COPY RUN LOG gives them]}}
 ```
 
 A row is `{"floor", "room", "at", "t", "dmg", "falls", "tries", "flasks"}`; `t` and `at` are seconds of the hall's clock.
+`dungeon_log.gd` adds, when there is something to say, `duels`, `lost`, `laws` ("beam,oath") and `pieces` ({id: {type, fails, ok, t}}).
 `dg.record()`, or `record(id)` of `dungeon_save.gd` anywhere, gives `{"id", "t", "cleared", "rows"}`: the run going on, else the
 last clear. Only add keys, and read them with a default.
 
@@ -285,20 +288,85 @@ last clear. Only add keys, and read them with a default.
 `node tools/check.js --probe "--autoplay=dungeon --hall=test_hall --skills=8"` prints:
 
 ```
+HALL BOT <player> seed=<n> level=<n> hp=<n> gear=<a,b> time=<x>          once
 HALL IN <id> floor=<n> at=(x,y,z) shrine=<id or -> t=<s>
 HALL EVENT <name> <json>                     falls, pieces solved or failed, foes spared, what laws report
-HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n>
+HALL piece=<id> type=<t> key=value ...       a piece's own (see "Balance logs: how to read them")
+HALL RETRY goal=<what> room=<id> ...         20 s without progress: another goal first (33 s: the map's UNSTUCK)
+HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
+HALL SUM floor=<n> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level at the end
 HALL CLEAR <id> t=<s> first=<bool> seals=<a,b>
-HALL DONE <id> t=<s> draws=<most in a frame outside duels>        or  HALL FAILED <why>
+HALL DONE <id> t=<s> draws=<most in a frame outside duels>
+HALL TRAIL <t> <what>                        before a failure: the last ten things done
+HALL FAILED <why>; floor= room= goal= piece=<id/type/fails> hint=<json> at=(x,y,z) bot= seed= t= lost= shut=<door:id(facts it lacks),...>
 ```
 
 It goes to every piece whose `bot_hint()` is not empty, every foe, chest and shrine it can reach, then the stairs; it
 takes a fall only when no other way is left. Hints: `go` (`at`, `near`), `use`, `swipe` (`dir`), `mash`, `jump` (`dir`), `stick` (`dir`),
-`wait`. It fails after 45 s without progress, six lost duels, or 40 minutes. For tuning, a piece prints `HALL piece=<id> ...`.
+`wait`. It fails after 45 s without progress, a goal given up three times, a piece failed 15 times, six lost duels (twelve for a
+player who is not `perfect`), or 40 minutes. The piece, the goal and the last hint are in the line.
 
 A check: `scenario('hall-<name>', '...', (ctx) => hallRun(ctx, '<id>', {args: ['--skills=12'], rooms: [...], lines: [/.../], seconds: 600}));`
 in `tools/check.js` beside `hall-test`. It fails on a missing room, an `UNSTUCK` (hero in a wall) or over 200 draws (the
 phone's tower limit is 210). `hall-test` is in the quick tier; leave the long halls to the full run.
+
+### Balance logs: how to read them
+
+```bash
+node tools/dungeon_log.js --hall still_water --models perfect,average,new --seeds 5
+```
+
+plays the matrix (one run after another; a hall of 20 minutes takes 5 to 15 real ones), prints the tables, and leaves
+`<date>-<hall>.json` (raw) and `.md` in `logs/halls/` (not committed) and `/mnt/project-files/dungeons/logs/`. The options
+are at the head of the file. `--raw <file.json>` makes the tables again without playing.
+
+**Players** (`--hall-bot=`; `MODELS` in `dungeon_bot.gd`). `--seed=` fixes their choices; a duel still differs a little from
+run to run, because it is played by the frame (`--tick` fights on the tick clock: repeatable, not quite the live rules).
+
+| | perfect | good | average | new |
+|---|---|---|---|---|
+| foe's blows not answered | 0 | 12% | 25% | 45% |
+| answers late by (no `in`) / spread | 0 / 0 | 60 / 45 ms | 120 / 80 ms | 200 / 130 ms |
+| answers not given | 0 | 3% | 8% | 18% |
+| wrong answer in a puzzle's first try (each failed try: x0.4) | 0 | 12% | 30% | 55% |
+| looks at a new room / thinks at a piece (+-40%) | 0 | 3 / 3 s | 6 / 8 s | 10 / 15 s |
+| side ways and vaults | yes | yes | yes | no |
+
+These numbers are assumptions until people's logs are beside them: when a person's row and `average` part, change `MODELS`
+first, the hall second. `--hall-level=<n>` (`own`: the hall's) gives the hero the skills and gear of that level.
+
+**Reading.** `perfect` proves the hall can be done and shows the least time. `average` carries the verdict, unless a person's
+log is there. `new` shows the worst case. A cell is median / worst.
+
+| Verdict | Means | Turn |
+|---|---|---|
+| Room SHORT / LONG | under 1 or over 3 minutes | what it names: the room's pieces with their data, its foes. A robot knows the way, so believe LONG and check SHORT with a person |
+| Room DEADLY | a fight lost in most runs | the foe's `hp` or `dmg`, or the law |
+| Room SLIPPERY | three falls or more | the beam's width, the gap, the drift |
+| Floor THIRSTY | more than one flask | the foes' `dmg`, or the hall's `fall_hurt` |
+| Piece TOO HARD / TOO EASY | first try more than 15 points off 70% (taught) or 40% (twist) | the data named. If the margins sit inside the window and it still fails, it is the count or the order; if they are spread past it, the window |
+
+One change at a time, then the same seeds again. Under five runs a pass rate is a hint only.
+
+**What a piece must do for this**
+
+- Say how it went: `HALL piece=<id> type=<t> key=value ...`, no spaces in a value. Every numeric key gets a median and a range;
+  `why=<word>` is counted; `try`, `ok`, `first`, `press` and `at` are only for reading. Use `margin=<ms>` (+ early, - late)
+  and `window=<ms>` for anything timed.
+- Give the robot the moment: a timed `swipe`, `mash` or `jump` hint takes `"in": <seconds to the best moment>` from the start of
+  the tell, so that players can be early as well as late. Without it an answer is only late, and `swipe` counts as a puzzle's.
+- For a puzzle solved by `go` or `use`, add `"wrong": {another hint}`: what a wrong guess would do.
+- Count time in `tick(delta)` only. Real time (`Time.get_ticks_msec`, tweens, timers) runs at another speed under the robot.
+- In the data: `"role": "taught" | "twist" | "test" | "free"` (else the first of its type is the taught one and the last the
+  twist), and `"side": true` for a side way.
+
+**A person's run.** COPY RUN LOG on the hall's map (M) copies the run going on and the last ten clears; the same words stand
+on the land for 25 seconds after a clear. Save the text to a file, then `node tools/dungeon_log.js --paste run.txt --raw
+logs/halls/<date>-<hall>.json` puts it beside the robots. Margins are not in it: they are only printed to the console.
+
+**Can the timing be trusted?** Between fights the hall's clock runs in steps of 0.05 s, so a margin is good to 50 ms at any
+`--time-scale`. A fight is played by the frame, so there the robot slows the game until a frame is at most 0.08 s of it (never
+below half speed). The table's last line counts the blows that landed in a longer frame.
 
 ### Who owns what next
 
@@ -307,7 +375,7 @@ phone's tower limit is 210). `hall-test` is in the quick tier; leave the long ha
 | Pieces, movement | new `dungeon_piece_*.gd` (balance log, falling floor, raft, wind) | `dungeon.gd`, `dungeon_plan.gd` |
 | Pieces, combat and laws | new `dungeon_piece_*.gd` (sign lock, deflect, lantern, bell, gate), `duel_laws.gd` | `duel*.gd` beyond one-line hooks |
 | Content | `dungeons.json`, `dungeon_build.gd`, `dungeon_gate.gd` | the piece interface |
-| Robot and logs | `dungeon_bot.gd`, `tools/dungeon_log.js`, hall scenarios, the record's copy-out | `dungeon_save.gd` shapes |
+| Robot and logs | `dungeon_bot.gd`, `dungeon_log.gd`, `tools/dungeon_log.js`, hall scenarios, the record's copy-out | `dungeon_save.gd` shapes |
 
 Each lane proves its pieces in a hall of its own (`test_<lane>`) and leaves `test_hall` as it is. The pack and
 `index.html` conflict on every merge: take either side and run `python3 tools/build.py`.

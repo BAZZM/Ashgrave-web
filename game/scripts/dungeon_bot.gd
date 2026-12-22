@@ -5,12 +5,45 @@ extends RefCounted
 ## when that is the only way), solves a piece by asking it (Piece.bot_hint), and leaves the fights to the duel's own bot.
 ## A floor that shows no way on within STALL seconds of the hall's clock, or a hall longer than LIMIT, is failed.
 ##
+## It plays as somebody (`--hall-bot=`, MODELS): `perfect` answers everything at once and right; the others are late,
+## miss, guess wrong on a puzzle's first tries, and stop to look about. Their choices come from `--seed=<n>`. In a fight
+## the game is slowed until a frame is short beside the parry window (_duel_pace), so a slow machine does not cost the
+## hero blows; between fights the hall's clock runs in steps of 0.05 s at `--hall-time=` times real time (4).
+##
 ## It prints, for every room of the record as it leaves the floor (and all of them before a failure):
-##   HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n>
-## and at the end HALL DONE <id> t=<s> draws=<the most of any frame outside a fight>, or HALL FAILED <why>; HALL EVENT <name> <args> for falls, pieces solved or failed,
-## foes spared and what a room law reports. A piece may print lines of its own for tuning: `HALL piece=<id> ...`.
+##   HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
+##   HALL SUM floor=<n> rooms= t= dmg= falls= fails= flasks= duels= lost=        and the same with hall=<id> at the end
+## and at the end HALL DONE <id> t=<s> draws=<the most of any frame outside a fight>, or HALL FAILED <why>, which always
+## names the room, the goal, the piece and its last hint; before it HALL TRAIL lines, the last things done. HALL EVENT <name>
+## <args> for falls, pieces solved or failed, foes spared and what a room law reports. A piece may print lines of its own
+## for tuning: `HALL piece=<id> type=<t> key=value ...`.
 
+const RunLog := preload("res://scripts/dungeon_log.gd")
+
+## How each player plays. Times in seconds of the game.
+##   miss     share of a foe's blows not answered (duel_bot.gd's --botmiss)
+##   lag      how late an answer comes after its hint, on average; only for a hint without `in`
+##   jitter   the spread (standard deviation) of an answer around its moment, early or late
+##   err      share of answers not given at all (err and jitter fall by a tenth with each failed try of the piece: _learnt)
+##   wrong    chance that the first try of a puzzle holds a wrong answer; each failed try multiplies it by 0.4
+##   mash     time between two presses while mashing
+##   look     standing still on entering a room for the first time
+##   think    standing at a piece before its first use
+##   side     takes what is only on the side (chests marked `vault`, pieces marked `side`)
+const MODELS := {
+	"perfect": {"miss": 0.0, "lag": 0.0, "jitter": 0.0, "err": 0.0, "wrong": 0.0, "mash": 0.0, "look": 0.0, "think": 0.0, "side": true},
+	"good": {"miss": 0.12, "lag": 0.06, "jitter": 0.045, "err": 0.03, "wrong": 0.12, "mash": 0.12, "look": 3.0, "think": 3.0, "side": true},
+	"average": {"miss": 0.25, "lag": 0.12, "jitter": 0.08, "err": 0.08, "wrong": 0.3, "mash": 0.15, "look": 6.0, "think": 8.0, "side": true},
+	"new": {"miss": 0.45, "lag": 0.2, "jitter": 0.13, "err": 0.18, "wrong": 0.55, "mash": 0.2, "look": 10.0, "think": 15.0, "side": false},
+}
+## A piece failed this often is not going to be solved.
+const FAILS := 15
+## The longest a frame of a fight may be, in game time (_duel_pace).
+const FIGHT_STEP := 0.08
 const STALL := 45.0
+## Seconds without progress after which it tries another goal, and then the map's UNSTUCK.
+const STALL_SKIP := 20.0
+const STALL_FREE := 33.0
 const LIMIT := 2400.0
 const LOSSES := 6
 
@@ -32,23 +65,124 @@ static var _draws := 0
 static var losses := 0
 static var _done_floors := {}
 
+# ---- who is playing (a floor is one scene: what must last the hall is static)
+static var _who := ""
+static var _m := {}
+static var _rng: RandomNumberGenerator
+static var _speed := 4.0
+static var _seed := 1
+static var _looked := {}
+static var _thought := {}
+static var _fails := {}
+static var _gave_up := {}
+static var _trail: Array = []
+## Standing still and looking, seconds left.
+var _wait := 0.0
+## The answer decided on and not yet given ({"t": when, "hint"}), and the time before another is thought of.
+var _due := {}
+var _rest := 0.0
+var _mashed := -9.0
+## The try at a puzzle going on: {"id", "wrong_at": the answer (counted from 0) that will be wrong, -1 for none, "n"}.
+var _try := {}
+var _sticks: Array = []
+var _stick := Vector3.ZERO
+var _hint := {}
+var _skip := {}
+var _eased := 0
+var _duel_was = null
+var _pace := 0.0
+var _duels := 0
+
 
 func _init(dungeon) -> void:
 	dg = dungeon
 	dg.event.connect(_on_event)
+	if _rng == null:
+		_begin()
+
+
+func _begin() -> void:
+	_who = "perfect"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hall-bot="):
+			_who = a.trim_prefix("--hall-bot=")
+		elif a.begins_with("--seed="):
+			_seed = int(a.trim_prefix("--seed="))
+		elif a.begins_with("--hall-time="):
+			_speed = clampf(float(a.trim_prefix("--hall-time=")), 0.25, 8.0)
+	_rng = RandomNumberGenerator.new()
+	_rng.seed = _seed
+	if not MODELS.has(_who):
+		fail("no robot called %s" % _who)
+		return
+	_m = (MODELS[_who] as Dictionary).duplicate()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hall-side="):
+			_m.side = a == "--hall-side=1"
+		elif a.begins_with("--botmiss="):
+			_m.miss = float(a.trim_prefix("--botmiss="))
+	print("HALL BOT %s seed=%d level=%d hp=%.0f gear=%s time=%.1f" % [_who, _seed, Run.combat_level(), float(Run.stats().max_hp), ",".join(PackedStringArray(Run.data.equipped.values().filter(func(i): return str(i) != ""))), _speed])
+
+
+## The skills and the gear of a hero of this level (`--hall-level=`; dungeon_save.gd boot): the skills as the test starts
+## have them (test_start.gd fill), and for each part the best on the ladder that has been open for three levels.
+static func outfit(lv: int) -> void:
+	for sk in Craft.SKILLS:
+		Run.data.skills[sk] = Craft.xp_for(maxi(lv / 2, 1))
+	for kv in [["archery", lv / 3], ["sorcery", lv / 3], ["slaying", lv / 3], ["agility", lv * 2 / 3], ["blade", lv + 3], ["guard", lv - 3], ["vitality", lv]]:
+		Run.data.skills[kv[0]] = Craft.xp_for(clampi(int(kv[1]), 1, Craft.MAX_LEVEL))
+	for slot in ["weapon", "helm", "armour", "shield"]:
+		var best := str(Run.data.equipped.get(slot, ""))
+		for it: String in Items.for_slot(slot):
+			var have := Run.skill(Items.gate_skill(it))
+			if slot == "weapon" and Items.info(it).get("family", "") != "longsword":
+				continue
+			if Items.tier(it) > (Items.tier(best) if best != "" else 0) and Items.wieldable(it, have - 3):
+				best = it
+		if best != "" and best != str(Run.data.equipped.get(slot, "")):
+			Run.data.inventory.append(best)
+			Run.equip(best)
+	if lv >= 12:
+		Run.data.inventory.append("throwing_knives")
+		Run.equip("throwing_knives")
+	Run.data.potions = 2
+
+
+## One chance of the player's own dice.
+func _roll(p: float) -> bool:
+	return p > 0.0 and _rng.randf() < p
+
+
+func _note(what: String) -> void:
+	_trail.append("%.1f %s" % [float(dg.run.t), what])
+	if _trail.size() > 10:
+		_trail.pop_front()
 
 
 func _on_event(event_name: String, args: Dictionary) -> void:
 	if event_name.begins_with("duel_") and event_name not in ["duel_won", "duel_lost"] or event_name in ["piece_solved", "piece_failed", "foe_spared", "fell"]:
 		print("HALL EVENT %s %s" % [event_name, JSON.stringify(args)])
+	if event_name != "fact" and not _ended:
+		_note("%s %s" % [event_name, JSON.stringify(args)])
 	match event_name:
 		"fell", "duel_fell":
 			_way = []
 			_goal = {}
+			_due = {}
 			_progress()
+		"piece_failed":
+			_progress()
+			_try = {}
+			_due = {}
+			_fails[args.id] = int(_fails.get(args.id, 0)) + 1
+			if int(_fails[args.id]) >= FAILS:
+				fail("piece %s failed %d times" % [args.id, FAILS])
+		"piece_solved":
+			_try = {}
+			_due = {}
 		"duel_lost":
 			losses += 1
-			if losses >= LOSSES:
+			if losses >= LOSSES * (1 if _who == "perfect" else 2):
 				fail("lost %d fights, the last to %s in %s" % [losses, args.foes, dg.room])
 		"fact", "room", "rest":
 			_progress()
@@ -59,20 +193,57 @@ func _on_event(event_name: String, args: Dictionary) -> void:
 func _progress() -> void:
 	_stall = 0.0
 	_best = INF
+	_eased = 0
+
+
+## How much of the player's err and jitter is left at a piece it has failed before: a tenth less each time, down to half.
+func _learnt(p: Node3D) -> float:
+	return maxf(pow(0.9, int(_fails.get(p.id, 0))), 0.5)
 
 
 ## Once a frame, also during a duel.
-func frame(_delta: float) -> void:
+func frame(delta: float) -> void:
 	if _ended:
 		return
 	if dg.duel != null:
 		_progress()
+		_fight(dg.duel, delta)
 		return
+	_duel_was = null
+	Engine.time_scale = _speed
 	_draws = maxi(_draws, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	if dg.hud.screen != "":
 		dg.hud._close()
 	if float(dg.run.t) > LIMIT:
 		fail("longer than %d s" % LIMIT)
+
+
+## The duel's own bot fights (duel_bot.gd); here it is made this player, and the game slowed to what the machine draws.
+func _fight(d, delta: float) -> void:
+	if _duel_was != d:
+		_duel_was = d
+		_duels += 1
+		_pace = 0.0
+		seed(hash("%d:%s:%s:%d" % [_seed, dg.id, dg.room, int(dg.row.get("duels", 0))]))
+		if _who == "perfect":
+			d._bot = "perfect"
+		if d.bots != null and "_miss" in d.bots:
+			d.bots._miss = float(_m.miss)
+	_duel_pace(d, delta)
+
+
+## A fight is played by the frame: at four times real time on a slow machine one frame steps over a whole parry window.
+## So its speed follows the frame rate, down to half of real time. Tick combat has its own steps and needs none of it.
+## Hit-stop and slow motion are the duel's (duel_fx.gd): they come back to _base_time by themselves.
+func _duel_pace(d, delta: float) -> void:
+	if (load("res://scripts/combat_tick.gd") as GDScript).get(&"on"):
+		return
+	var real := delta / maxf(Engine.time_scale, 0.01)
+	_pace = real if _pace == 0.0 else lerpf(_pace, real, 0.2)
+	var was: float = d._base_time
+	d._base_time = clampf(FIGHT_STEP / maxf(_pace, 0.001), 0.5, _speed)
+	if is_equal_approx(Engine.time_scale, was):
+		Engine.time_scale = d._base_time
 
 
 ## The way to push the stick for this step of the hall's clock.
@@ -81,9 +252,26 @@ func dir(dt: float) -> Vector3:
 		return Vector3.ZERO
 	_t += dt
 	_act_t -= dt
+	_rest -= dt
+	if _wait > 0.0:
+		_wait -= dt
+		return Vector3.ZERO
 	_stall += dt
 	if _stall > STALL:
-		fail("no way on in room %s (goal %s)" % [dg.room, _goal.get("name", "none")])
+		fail("no way on")
+		return Vector3.ZERO
+	if _stall > STALL_SKIP and _eased == 0:
+		_eased = 1
+		_give_way()
+	elif _stall > STALL_FREE and _eased == 1:
+		_eased = 2
+		print("HALL RETRY unstuck room=%s goal=%s" % [dg.room, _goal.get("name", "none")])
+		dg.unstuck()
+		_goal = {}
+		_way = []
+	if _ended:
+		return Vector3.ZERO
+	if _look_about():
 		return Vector3.ZERO
 	if dg.air:
 		return _to(_way[0], dt, 0.15, func(): pass) if not _way.is_empty() and _jumps.has(_way[0]) else Vector3.ZERO
@@ -93,10 +281,42 @@ func dir(dt: float) -> Vector3:
 		return Vector3.ZERO
 	if not _way.is_empty():
 		if _jumps.has(_way[0]) and _q(_way[0] - dg.hero_pos).length() > 0.9:
+			if _roll(float(_m.err) * 0.5):
+				_note("jump missed")
+				_jumps.erase(_way[0])
+				return Vector3.ZERO
 			dg.try_jump((_way[0] - dg.hero_pos).normalized())
 			return Vector3.ZERO
 		return _to(_way[0], dt, 0.05 if _way.size() > 1 and _jumps.has(_way[1]) else 0.25, func(): _way.pop_front())
 	return _at_goal(dt)
+
+
+## Twenty seconds without progress: leave this goal for a while and try another. The third time it is given up on.
+func _give_way() -> void:
+	if _goal.is_empty() or dg.grabbed() != null:
+		return
+	var what := str(_goal.name)
+	_gave_up[what] = int(_gave_up.get(what, 0)) + 1
+	print("HALL RETRY goal=%s room=%s times=%d at=%s" % [what, dg.room, _gave_up[what], _pos()])
+	if int(_gave_up[what]) >= 3:
+		fail("gave up on %s" % what)
+		return
+	_skip[what] = _t + 40.0
+	_goal = {}
+	_way = []
+
+
+## A room seen for the first time is looked at, standing where it is safe to stand.
+func _look_about() -> bool:
+	var key := "%d:%s" % [dg.floor_n, dg.room]
+	if float(_m.look) <= 0.0 or _looked.has(key) or dg.air or dg.grabbed() != null or not dg.beam_under().is_empty():
+		return false
+	for p in dg.pieces.values():
+		if p.steers and p.room == dg.room and not p.solved():
+			return false
+	_looked[key] = true
+	_wait = float(_m.look) * _rng.randf_range(0.6, 1.4)
+	return true
 
 
 func _to(at: Vector3, dt: float, near: float, there: Callable) -> Vector3:
@@ -117,23 +337,26 @@ func _at_goal(dt: float) -> Vector3:
 	match str(_goal.kind):
 		"piece":
 			var p: Node3D = _goal.piece
+			if not _due.is_empty() and _t >= float(_due.t):
+				var given: Dictionary = _due.hint
+				_due = {}
+				_do(given)
 			var hint: Dictionary = p.bot_hint()
 			if hint.is_empty():
-				_goal = {}
+				if _due.is_empty():
+					_goal = {}
 				return Vector3.ZERO
+			hint = _astray(p, hint)
+			_hint = hint
 			match str(hint.do):
 				"go":
 					return _to(hint.at, dt, float(hint.get("near", 0.15)), func(): pass)
 				"use":
 					return _use(p.position, p.ent, dt)
 				"stick":
-					return hint.dir
-				"swipe":
-					dg.input_swipe(str(hint.dir))
-				"mash":
-					dg.input_mash()
-				"jump":
-					dg.try_jump(hint.dir)
+					return _push(hint.dir)
+				"swipe", "mash", "jump":
+					_answer(p, hint)
 			return Vector3.ZERO
 		"foe":
 			var e: Dictionary = dg.ent(_goal.id)
@@ -151,8 +374,86 @@ func _at_goal(dt: float) -> Vector3:
 	return _use(t.pos, t, dt)
 
 
+func _do(hint: Dictionary) -> void:
+	match str(hint.do):
+		"swipe":
+			dg.input_swipe(str(hint.dir))
+		"mash":
+			dg.input_mash()
+		"jump":
+			dg.try_jump(hint.dir)
+
+
+## An answer is asked for: given now by a perfect player, else decided on now and given at its time, right or not, even
+## if the moment is gone by then. A hint with `in` (seconds to the best moment) is answered around that moment, early or
+## late; one without is answered `lag` after it was seen.
+func _answer(p: Node3D, hint: Dictionary) -> void:
+	if _who == "perfect":
+		if float(hint.get("in", 0.0)) <= 0.026:
+			_do(hint)
+		return
+	if not _due.is_empty() or _rest > 0.0:
+		return
+	var given := hint.duplicate()
+	var late := float(_m.lag)
+	if hint.has("in"):
+		late = float(hint["in"])
+	elif hint.do == "mash":
+		late = float(_m.mash) if _t - _mashed < 1.0 else late
+		_mashed = _t
+	if (hint.do != "mash" or hint.has("in")) and _roll(float(_m.err) * _learnt(p)):
+		_note("no answer to %s" % JSON.stringify(hint))
+		_rest = late + 0.6
+		return
+	if hint.do == "swipe":
+		if not hint.has("in"):
+			_puzzle(p)
+			if int(_try.n) == int(_try.wrong_at):
+				given.dir = ["L", "R", "U", "D"].filter(func(l): return l != str(hint.dir))[_rng.randi() % 3]
+				_note("wrong stroke %s for %s" % [given.dir, hint.dir])
+			_try.n = int(_try.n) + 1
+		elif _roll(float(_m.err) * 0.5):
+			given.dir = ["L", "R", "U", "D"].filter(func(l): return l != str(hint.dir))[_rng.randi() % 3]
+	_due = {"t": _t + maxf(late + _rng.randfn(0.0, float(_m.jitter) * _learnt(p) * (1.0 if hint.do != "mash" or hint.has("in") else 0.25)), 0.0), "hint": given}
+	_rest = float(_due.t) - _t + (0.0 if hint.do == "mash" and not hint.has("in") else 0.15)
+
+
+## The try at a puzzle going on, with its wrong answer if this one is to have one.
+func _puzzle(p: Node3D) -> void:
+	if _try.get("id", "") == p.id:
+		return
+	var chance := float(_m.wrong) * pow(0.4, int(_fails.get(p.id, 0)))
+	_try = {"id": p.id, "n": 0, "wrong_at": _rng.randi() % 3 if _roll(chance) else -1, "since": _t}
+
+
+## A hint may carry `wrong`, the hint a wrong guess would follow (the lantern one would light first): taken for as long as
+## this try is a wrong one, at most 15 s.
+func _astray(p: Node3D, hint: Dictionary) -> Dictionary:
+	if not hint.get("wrong") is Dictionary:
+		return hint
+	_puzzle(p)
+	return hint.wrong if int(_try.wrong_at) >= 0 and _t - float(_try.since) < 15.0 else hint
+
+
+## The stick as this player pushes it: every change of the hint's way comes late by lag and jitter, and some not at all.
+func _push(want: Vector3) -> Vector3:
+	if _who == "perfect":
+		return want
+	var last: Vector3 = _sticks[-1][1] if not _sticks.is_empty() else _stick
+	if want.distance_to(last) > 0.15:
+		var late := maxf(float(_m.lag) + _rng.randfn(0.0, float(_m.jitter)), 0.0) + (0.35 if _roll(float(_m.err)) else 0.0)
+		_sticks.append([maxf(_t + late, float(_sticks[-1][0]) if not _sticks.is_empty() else 0.0), want])
+	while not _sticks.is_empty() and float(_sticks[0][0]) <= _t:
+		_stick = _sticks.pop_front()[1]
+	return _stick
+
+
 func _use(at: Vector3, e: Dictionary, dt: float) -> Vector3:
 	if dg.near.get("id", "") == e.id and dg.near.type == e.type:
+		if e.type == "piece" and float(_m.think) > 0.0 and not _thought.has(e.id):
+			_thought[e.id] = true
+			_wait = float(_m.think) * _rng.randf_range(0.6, 1.4)
+			return Vector3.ZERO
 		if _act_t <= 0.0:
 			_act_t = 0.5
 			if e.type in ["stairs", "exit"]:
@@ -170,6 +471,8 @@ func _pick() -> void:
 	var here: String = dg.room
 	var wants: Array = []
 	for p in dg.pieces.values():
+		if p.data.get("side", false) and not _m.side:
+			continue
 		if not (p.bot_hint() as Dictionary).is_empty():
 			wants.append({"kind": "piece", "piece": p, "name": "piece " + p.id, "room": p.room, "at": p.position, "rank": 1})
 	for e: Dictionary in dg.ents:
@@ -177,7 +480,7 @@ func _pick() -> void:
 			"foe":
 				wants.append({"kind": "foe", "id": e.id, "name": "foe " + e.id, "room": e.room, "at": e.pos, "rank": 1})
 			"chest":
-				if dg.unlocked(e.data):
+				if dg.unlocked(e.data) and (_m.side or not e.data.get("vault", false)):
 					wants.append({"kind": "use", "id": e.id, "name": "chest " + e.id, "room": e.room, "at": e.pos, "rank": 1})
 			"shrine":
 				if str(dg.run.at) != e.id and not _printed.has("rest:" + e.id):
@@ -185,6 +488,10 @@ func _pick() -> void:
 			"stairs", "exit":
 				if dg.unlocked(e.data) and (e.type == "stairs" or e.data.get("clear", true)) and int(e.data.get("to", 99)) > dg.floor_n:
 					wants.append({"kind": "use", "id": e.id, "name": e.type, "room": e.room, "at": e.pos, "rank": 3})
+	# What it gave way on comes back when nothing else is left (the stairs do not count while something was skipped).
+	var kept := wants.filter(func(w): return float(_skip.get(w.name, -1.0)) < _t)
+	if not kept.is_empty():
+		wants = kept
 	# The nearest by rooms, then the rank; a way that needs a fall comes after every way that does not, and before leaving.
 	var best := {}
 	var cost := INF
@@ -208,6 +515,9 @@ func _pick() -> void:
 	_jumps = []
 	_goal = best
 	_best = INF
+	_sticks = []
+	_stick = Vector3.ZERO
+	_note("goal %s" % best.name)
 	for step: Array in road:
 		var l: Dictionary = dg.plan.links[step[0]]
 		if l.kind == "fall":
@@ -260,24 +570,58 @@ func _nearest(pts: Array, p: Vector3) -> int:
 # ---------------------------------------------------------------- the report
 
 func _rows() -> void:
+	var fresh := false
 	for r: Dictionary in dg.run.rows:
 		var key := "%d:%s" % [int(r.floor), r.room]
 		if _done_floors.has(key):
 			continue
 		_done_floors[key] = true
-		print("HALL room=%s t=%.0f dmg=%.0f falls=%d tries=%d flasks=%d floor=%d" % [r.room, float(r.t), float(r.dmg), int(r.falls), int(r.tries), int(r.flasks), int(r.floor)])
+		print(RunLog.line(r, float(Run.stats().max_hp)))
+		if int(r.floor) == dg.floor_n:
+			fresh = true
+	if fresh:
+		print("HALL SUM floor=%d %s" % [dg.floor_n, RunLog.sums((dg.run.rows as Array).filter(func(r): return int(r.floor) == dg.floor_n))])
+
+
+func _pos() -> String:
+	return "(%.1f,%.1f,%.1f)" % [dg.hero_pos.x, dg.hero_pos.y, dg.hero_pos.z]
+
+
+func _sum() -> void:
+	print("HALL SUM hall=%s %s bot=%s seed=%d level=%d" % [dg.id, RunLog.sums(dg.run.rows), _who, _seed, Run.combat_level()])
 
 
 func cleared(t: float) -> void:
 	_ended = true
+	_sum()
 	print("HALL DONE %s t=%.0f draws=%d" % [dg.id, t, _draws])
 	dg.get_tree().quit()
 
 
+## What is still shut on this floor and the facts it lacks: "door:way(piece:order)".
+func _shut() -> String:
+	var out := PackedStringArray()
+	var lacks := func(d: Dictionary) -> String: return "+".join(PackedStringArray((d.get("opens_on", []) as Array).filter(func(f): return not dg.has_fact(str(f)))))
+	for l: Dictionary in dg.plan.links.values():
+		if not (l.door as Dictionary).is_empty() and l.door.on:
+			out.append("door:%s(%s)" % [l.id, lacks.call(l.data.door)])
+	for e: Dictionary in dg.ents:
+		if e.type in ["stairs", "exit", "chest"] and not dg.unlocked(e.data):
+			out.append("%s:%s(%s)" % [e.type, e.id, lacks.call(e.data)])
+	return ",".join(out) if not out.is_empty() else "-"
+
+
+## Every failure says where: the room, the goal, the piece and its last hint, so that the line alone is enough to go on.
 func fail(why: String) -> void:
 	if _ended:
 		return
 	_ended = true
 	_rows()
-	print("HALL FAILED %s" % why)
+	if not dg.run.is_empty():
+		_sum()
+	for l: String in _trail:
+		print("HALL TRAIL %s" % l)
+	var p: Node3D = dg.grabbed() if dg.grabbed() != null else _goal.get("piece")
+	print("HALL FAILED %s; floor=%d room=%s goal=%s piece=%s hint=%s at=%s bot=%s seed=%d t=%.0f lost=%d shut=%s" % [why, dg.floor_n, dg.room, str(_goal.get("name", "none")).replace(" ", ":"),
+		"%s/%s/%d" % [p.id, p.data.type, int(_fails.get(p.id, 0))] if p != null else "-", JSON.stringify(_hint).replace(" ", ""), _pos(), _who, _seed, float(dg.run.get("t", 0.0)), losses, _shut()])
 	dg.get_tree().quit()

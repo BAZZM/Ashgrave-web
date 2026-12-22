@@ -56,6 +56,48 @@
      ]
     }
    ]
+  },
+  "test_log": {
+   "name": "The Log Hall",
+   "level": 5,
+   "par": 200,
+   "entrance": {"test": true, "at": [-6, 12], "yaw": 0},
+   "floors": [
+    {
+     "start": {"room": "bench", "pos": [0, 1], "yaw": 0},
+     "rooms": [
+      {"id": "bench", "name": "The Bench", "rect": [0, 0, 12, 10]},
+      {"id": "ring", "name": "The Ring", "rect": [0, -13.5, 10, 11], "laws": ["no_dodge"]}
+     ],
+     "links": [
+      {"id": "way", "a": "bench", "b": "ring", "rect": [0, -6.5, 3, 3.4], "door": {"opens_on": ["piece:order", "piece:swing"], "hint": "Two things in this room hold it."}}
+     ],
+     "ents": [
+      {"id": "back", "type": "exit", "clear": false, "room": "bench", "pos": [-5.6, 3], "yaw": 90},
+      {"id": "pair_a", "type": "foe", "kind": "thrall", "room": "ring", "pos": [-1.5, -1]},
+      {"id": "pair_b", "type": "foe", "kind": "thrall", "room": "ring", "pos": [1.5, -1]},
+      {"id": "down", "type": "stairs", "to": 2, "opens_on": ["foe:pair_a", "foe:pair_b"], "room": "ring", "pos": [0, -5]}
+     ],
+     "pieces": [
+      {"id": "swing", "type": "logfake_swing", "room": "bench", "pos": [-3.5, -2.5], "window": 0.16, "period": 1.6, "hits": 3},
+      {"id": "order", "type": "logfake_order", "room": "bench", "pos": [3.5, -2.5], "strokes": "LRU"}
+     ]
+    },
+    {
+     "start": {"room": "last", "pos": [0, 1], "yaw": 0},
+     "rooms": [
+      {"id": "last", "name": "The Last Bench", "rect": [0, 0, 12, 10]}
+     ],
+     "links": [],
+     "ents": [
+      {"id": "shrine", "type": "shrine", "room": "last", "pos": [4.5, 3]},
+      {"id": "out", "type": "exit", "opens_on": ["piece:swing2"], "room": "last", "pos": [0, -0.6]}
+     ],
+     "pieces": [
+      {"id": "swing2", "type": "logfake_swing", "room": "last", "pos": [-3.5, -2.5], "window": 0.1, "period": 1.2, "hits": 3}
+     ]
+    }
+   ]
   }
  }
 }
