@@ -802,6 +802,24 @@ scenario('build', 'home building: a one-cell house goes up by the rules (costs, 
   return { ok, notes };
 });
 
+scenario('clan', 'a clan: its rules, claiming a square of land, the free camp (fence, gate, vault), goods in and out of the vault, a save round trip, the walls raised to timber and stone, broken and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^CLAN (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--clan-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^CLAN (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no CLAN done within 300s (${r})`); return { ok: false, notes }; }
+  if (c.find(/^CLAN fail/)) return { ok: false, notes: [...notes, c.find(/^CLAN fail/)] };
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^CLAN \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
 scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WELL BOOKY to FUCKING CHILLINGGGGG (banner, healed ground, Kingsrubble capped); calm foes do not start fights, a FIGHT the player picks still does', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
@@ -819,7 +837,7 @@ scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WEL
   return { ok, notes };
 });
 
-scenario('jump', 'world jump: height grows with the run-up, a double jump doubles it, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
+scenario('jump', 'world jump: height grows with the run-up, a double jump doubles it, a sprint clears the tallest tree (8.6 u) and the river, the lake puts the hero back on its shore, roofs hold them, foes go round houses, and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^JUMP (done|fail)/;
@@ -866,7 +884,13 @@ scenario('jump', 'world jump: height grows with the run-up, a double jump double
   }
   const w = (a.water || [])[0] || {};
   if (w.missing) row('sprint jump at the lake', 'a shore with a clear run-up exists', 'missing', false);
-  else row('sprint jump at the lake: never over water, lands on the shore', 'in_water=false, landed, not blocked', `in_water=${w.in_water} landed=${w.landed} blocked=${w.blocked}`, w.in_water === 'false' && w.landed === 'true' && w.blocked === 'false');
+  else row('sprint jump at the lake: into the water once, then back on the shore', 'in_water=true, dunks=1, landed, not blocked', `in_water=${w.in_water} dunks=${w.dunks} landed=${w.landed} blocked=${w.blocked}`, w.in_water === 'true' && w.dunks === '1' && w.landed === 'true' && w.blocked === 'false');
+  const rv = (a.river || [])[0] || {};
+  row('sprint jump at the river: across it, dry', 'across=true, dunks=0, landed, not blocked', `across=${rv.across} over_water=${rv.over_water} dunks=${rv.dunks} landed=${rv.landed} blocked=${rv.blocked}`, rv.across === 'true' && rv.over_water === 'true' && rv.dunks === '0' && rv.landed === 'true' && rv.blocked === 'false');
+  const rf = (a.roof || [])[0] || {};
+  row('a running double jump lands on a house roof, stays there, and walks off it to free ground', 'on, 3 to 6 u up, stays, off, not blocked', `on=${rf.on} up=${rf.up} stays=${rf.stays} off=${rf.off} blocked=${rf.blocked}`, rf.on === 'true' && n(rf.up) >= 3 && n(rf.up) <= 6 && rf.stays === 'true' && rf.off === 'true' && rf.blocked === 'false');
+  const ch = (a.chase || [])[0] || {};
+  row('a foe behind a house comes round it, not through it', 'through=0, gap under 2.7, went further than the straight line', `through=${ch.through} gap=${ch.gap} went=${ch.went} t=${ch.t}`, ch.through === '0' && n(ch.gap) < 2.7 && n(ch.went) > 8.5);
   const f = (a.foe || [])[0] || {};
   row('sprint jump over a foe: no duel', 'duel=false, high over it', `duel=${f.duel} over=${f.over}`, f.duel === 'false' && n(f.over) >= 2);
   const an = (a.anim || [])[0] || {};

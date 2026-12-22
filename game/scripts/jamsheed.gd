@@ -328,6 +328,7 @@ func _start_duel() -> void:
 	ow.gather_progress = -1.0
 	ow.stick = Vector2.ZERO
 	ow.hero.set_walk(0.0)
+	ow.mover.step_down()
 	ow.mover.reset_motion()
 	ow.duels.last_fight_t = ow._t
 	ow.duels._duel_ents = []

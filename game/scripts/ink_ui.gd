@@ -8,6 +8,7 @@ extends RefCounted
 ## HUD is redrawn), with a soft edge a pixel wide. No textures, so the phone tier can afford them all.
 
 const LookUi := preload("res://scripts/look_ui.gd")
+const Look := preload("res://scripts/look.gd")
 
 const INK := Color("#0D0F1A")
 const NAVY := Color("#2C3557")
@@ -28,10 +29,24 @@ const SIGNS := {
 	"online": [[-9, -4, -15, -10, -13, -19, -5, -21, 1, -16, 0, -8, -9, -4], [-25, 21, -22, 7, -9, 1, 4, 7, 7, 21], [11, -6, 7, -12, 12, -18, 18, -15, 18, -8, 11, -6], [14, 0, 23, 6, 25, 18]],
 	"build": [[-23, 23, 5, -6], [-5, -20, 20, 5, 27, -5, 6, -26, -5, -20]],
 	"moves": [[-24, 24, 20, -22], [24, 24, -20, -22], [-22, 8, -8, 22], [22, 8, 8, 22]],
+	"clan": [[-16, -26, -16, 26], [-16, -23, 22, -15, 8, -7, 22, 2, -16, 2]],
 	"close": [[-15, -15, 15, 15], [15, -15, -15, 15]],
 	"prev": [[9, -17, -9, 0, 9, 17]],
 	"next": [[-9, -17, 9, 0, -9, 17]],
 	"pouch": [[-7, -11, -19, 5, -18, 18, -8, 24, 8, 24, 18, 18, 19, 5, 7, -11], [-10, -11, 10, -11], [-7, -11, -12, -22, 0, -17, 12, -22, 7, -11]],
+}
+
+## The clans' masks: filled shapes, [colour, points] or [colour, points, true] for one that is there on both sides.
+const MASKS := {
+	"fox": [[INK, [-0.95, -1.05, -0.4, -0.55, 0.4, -0.55, 0.95, -1.05, 0.85, 0.1, 0.3, 0.6, 0.0, 1.0, -0.3, 0.6, -0.85, 0.1]],
+		[PAPER, [0.15, 0.12, 0.62, -0.22, 0.5, 0.1], true], [RED, [0.78, -0.75, 0.52, -0.42, 0.76, -0.35], true]],
+	"helm": [[INK, [-0.75, -0.75, -0.4, -1.0, 0.4, -1.0, 0.75, -0.75, 0.8, 0.55, 0.0, 1.0, -0.8, 0.55]],
+		[PAPER, [-0.62, -0.28, 0.62, -0.28, 0.62, -0.1, -0.62, -0.1]], [BRASS, [-0.07, -0.85, 0.07, -0.85, 0.07, 0.8, -0.07, 0.8]]],
+	"reed": [[INK, [-0.55, -0.95, 0.55, -0.95, 0.85, 0.85, -0.85, 0.85]], [BRASS, [-0.6, -0.65, 0.6, -0.65, 0.61, -0.59, -0.61, -0.59]],
+		[BRASS, [-0.64, -0.34, 0.64, -0.34, 0.65, -0.28, -0.65, -0.28]], [BRASS, [-0.72, 0.3, 0.72, 0.3, 0.73, 0.36, -0.73, 0.36]],
+		[BRASS, [-0.76, 0.6, 0.76, 0.6, 0.77, 0.66, -0.77, 0.66]], [PAPER, [-0.45, -0.14, 0.45, -0.14, 0.45, 0.04, -0.45, 0.04]]],
+	"crow": [[INK, [-0.7, -0.8, 0.0, -1.05, 0.7, -0.8, 0.78, 0.0, 0.28, 0.35, 0.0, 1.15, -0.28, 0.35, -0.78, 0.0]],
+		[PAPER, [0.2, -0.25, 0.27, -0.38, 0.42, -0.42, 0.53, -0.3, 0.52, -0.14, 0.38, -0.07, 0.25, -0.12], true], [BRASS, [-0.13, 0.25, 0.13, 0.25, 0.0, 0.95]]],
 }
 
 static var _kept := {}
@@ -320,6 +335,32 @@ static func slip(hud: CanvasItem, r: Rect2, seed_ := 3) -> void:
 	hud.draw_mesh(m, null, Transform2D(0.0, r.position))
 
 
+## A clan's banner hung from a short rod: a cloth in its cord's colour with a forked foot, and its mask on a paper round.
+static func banner(hud: CanvasItem, r: Rect2, col: Color, which: String) -> void:
+	var s := r.size
+	hud.draw_mesh(_keep("bag banner %dx%d %s" % [int(s.x), int(s.y), col.to_html()], func(pen: Pen) -> void:
+		for k: Array in [[0.0, INK], [3.5, col.darkened(0.35)], [10.0, col]]:
+			var i: float = k[0]
+			pen.poly(PackedVector2Array([Vector2(i, 0), Vector2(s.x - i, 0), Vector2(s.x - i - 5, s.y * 0.5), Vector2(s.x - i, s.y - i * 1.8),
+				Vector2(s.x * 0.5, s.y * 0.84 - i), Vector2(i, s.y - i * 1.8), Vector2(i + 5, s.y * 0.5)]), k[1])
+		var at := Transform2D(0.0, Vector2(s.x * 0.5, s.y * 0.4))
+		pen.poly(at * _blob(s.x * 0.37, 5), INK)
+		pen.poly(at * _blob(s.x * 0.345, 6), PAPER)
+		_rod(pen, s.x)), null, Transform2D(0.0, r.position))
+	mask(hud, r.position + Vector2(s.x * 0.5, s.y * 0.4), s.x * 0.24, which)
+
+
+## A clan's mask in ink (clan.gd MASKS). `r`: about half its height.
+static func mask(hud: CanvasItem, at: Vector2, r: float, which: String) -> void:
+	hud.draw_mesh(_keep("bag mask %s %d" % [which, int(r)], func(pen: Pen) -> void:
+		for part: Array in MASKS.get(which, MASKS.crow):
+			for side: float in ([1.0] if part.size() == 2 else [-1.0, 1.0]):
+				var pts := PackedVector2Array()
+				for i in part[1].size() / 2:
+					pts.append(Vector2(part[1][i * 2] * side, part[1][i * 2 + 1]) * r)
+				pen.poly(pts, part[0], 0.9)), null, Transform2D(0.0, at))
+
+
 ## The jade light under what is pointed at.
 static func glow(hud: CanvasItem, at: Vector2, r: float) -> void:
 	hud.draw_mesh(_keep("bag glow %d" % int(r), func(pen: Pen) -> void:
@@ -343,13 +384,15 @@ static func ring(hud: CanvasItem, at: Vector2, r: float, col: Color) -> void:
 			pen.poly(out, k[1])), null, Transform2D(0.0, at))
 
 
-## Words in ink on paper: no outline. Returns how wide they came out.
-static func words(hud: CanvasItem, title: Font, text: String, at: Vector2, px: int, col := INK, max_w := -1.0) -> float:
+## Words in ink on paper: no outline. Returns how wide they came out. On the phone tier they are drawn from a size the HUD
+## holds already: a size of its own costs 0.7 MB.
+static func words(hud: CanvasItem, title: Font, text: String, at: Vector2, px: int, col := INK, max_w := -1.0, centred := false) -> float:
 	var f := LookUi.font(title, px)
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var held := LookUi.atlas_size(px) if Look.lean() else px
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, held).x * px / held
 	var k := max_w / w if max_w > 0.0 and w > max_w else 1.0
-	hud.draw_set_transform(at, 0.0, Vector2(k, k))
-	hud.draw_string(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
+	hud.draw_set_transform(at - Vector2(w * k * 0.5 if centred else 0.0, 0), 0.0, Vector2.ONE * (k * px / held))
+	hud.draw_string(f, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, held, col)
 	hud.draw_set_transform(Vector2.ZERO)
 	return w * k
 

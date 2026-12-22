@@ -11,6 +11,7 @@ extends Control
 ##   world_hud_skills.gd    skills and perks
 ##   world_hud_journal.gd   the quest journal
 ##   world_hud_players.gd   the players online
+##   world_hud_clan.gd      founding a clan, its page and its vault
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
 ## here, under the names it always had.
@@ -78,7 +79,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -252,6 +253,10 @@ func _input(event: InputEvent) -> void:
 			if event.index == _look_touch:
 				_look_touch = -1
 		return
+	if screen == "" and world.started and _can_build() and _build_input(event):
+		return
+	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			if fitting != null and fitting.press(event.index, event.position, size.x):
@@ -295,6 +300,11 @@ func _input(event: InputEvent) -> void:
 			KEY_M: open("map") if screen == "" else _close()
 			KEY_K: open("skills") if screen == "" else _close()
 			KEY_J: open("quests") if screen == "" else _close()
+			KEY_C:
+				if screen != "":
+					_close()
+				elif world.started and _can_build():
+					open("clan")
 			KEY_H:
 				if screen == "moves":
 					_close()
@@ -311,16 +321,60 @@ func _input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().toggle()
+				if screen == "" and world.get("clan") != null:
+					world.clan.cancel()
 				_close()
-			KEY_B:
-				if screen == "" and world.is_land and world.has_method("builder") and world.started:
-					world.builder().toggle()
 			KEY_X:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().remove()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 				if screen == "" and _builder() != null and _builder().active:
-					_builder().pick = _builder().ORDER[event.keycode - KEY_1]
+					_builder().choose(_builder().ORDER[event.keycode - KEY_1])
+
+
+## Home building's own input: the wheel (hold B or the right mouse button), the mouse's aim, a run laid by dragging and
+## the camera on the middle button. True when it took the event.
+func _build_input(event: InputEvent) -> bool:
+	var bld: Variant = _builder()
+	if event is InputEventKey and event.keycode == KEY_B:
+		if event.pressed and not event.echo:
+			bld = world.builder()
+			bld.wheel.open(get_viewport().get_mouse_position() if bld.mouse else size * 0.5, size, true)
+		elif not event.pressed and bld != null:
+			bld.wheel.close()
+		return true
+	if bld == null:
+		return false
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and bld.wheel.on:
+		bld.wheel.cancel()
+		return true
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and (bld.active or bld.wheel.on):
+		if event.pressed:
+			bld.at = event.position
+			bld.mouse = true
+			bld.wheel.open(event.position, size, false)
+		else:
+			bld.wheel.close()
+		return true
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+		if bld.wheel.on:
+			bld.wheel.point(event.position)
+			return true
+		bld.at = event.position
+		bld.mouse = true
+		if bld.active and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+			world.cam_yaw -= event.relative.x * 0.006
+			world.look_cool = 2.5
+	if bld.wheel.on and event is InputEventScreenTouch:
+		return true
+	if not (bld._run as Array).is_empty():
+		if event is InputEventScreenDrag:
+			bld.drag(event.position)
+			return true
+		if event is InputEventScreenTouch and not event.pressed:
+			bld.release()
+			return true
+	return false
 
 
 ## The land's home building (overworld_build.gd) once loaded, or null (not yet used; the tower; the pin's stand-in world).
@@ -396,6 +450,9 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "players":
 		players.press(pos)
+		return
+	if screen in ["clan", "vault"]:
+		_part("clan").press(pos)
 		return
 	if screen == "map" and map.press(pos):
 		return
@@ -648,6 +705,7 @@ func _draw() -> void:
 		"perks": skills.draw_perks(s)
 		"boons": skills.draw_boons(s)
 		"players": players.draw(s)
+		"clan", "vault": _part("clan").draw(s)
 		"talk": talker.draw(s)
 		"craft": lists.draw(s)
 		"store" when not Look.cel(): lists.draw(s)
