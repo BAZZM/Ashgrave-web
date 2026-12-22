@@ -179,6 +179,9 @@ const RAID := {
 	"spike": 30, "spike_reach": 260,
 	# one raider takes `rob` things from the vault every `rob_every` ticks; the banner takes `banner` ticks to pull down
 	"rob": 6, "rob_every": 6, "banner": 80,
+	# while the clan is short of power (clan.gd POWER) one of them drives a stake into its outermost square: ticks it takes.
+	# The raiders' own band, whose power falls each time one of them is downed.
+	"stake": 70, "band": {"name": "Ashen Kite", "mask": "fox", "cord": "indigo"},
 	# whoever has not left by now is gone
 	"longest": 4200,
 }

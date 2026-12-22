@@ -19,6 +19,10 @@ var planting := false
 var plans: RefCounted
 ## What raids break, and its mending (overworld_clan_harm.gd).
 var harm: RefCounted
+## Land past the home square, and the band that may take it (overworld_clan_land.gd).
+var land: RefCounted
+## Choosing one more square, not the first.
+var more := false
 var draft := {}
 var square: Array = []
 var why := ""
@@ -32,11 +36,13 @@ var _ghost_mat: StandardMaterial3D
 func _init(owner_world: Node) -> void:
 	ow = owner_world
 	harm = (load("res://scripts/overworld_clan_harm.gd") as GDScript).new(self)
+	land = (load("res://scripts/overworld_clan_land.gd") as GDScript).new(self)
 	plans = (load("res://scripts/overworld_clan_plans.gd") as GDScript).new(self)
 
 
 func load_saved() -> void:
 	Run.data.clan = Clan.clean(Run.data.clan)
+	Run.data.rival = Clan.clean(Run.data.rival)
 	_show()
 
 
@@ -88,12 +94,14 @@ func _show() -> void:
 				"pos": Vector3(c.x, b._base(p), c.y), "height": 1.9 if vault else 6.2, "node": null})
 	ow._collect_ents()
 	plans.draw()
+	land.draw()
 
 
 ## ---- Choosing the land
 
 
-func start(name: String, mask: String, cord: String) -> void:
+func start(name: String, mask: String, cord: String, more_ := false) -> void:
+	more = more_
 	draft = {"name": name, "mask": mask, "cord": cord}
 	if ow.build != null:
 		ow.build.active = false
@@ -105,6 +113,7 @@ func start(name: String, mask: String, cord: String) -> void:
 
 func cancel() -> void:
 	planting = false
+	more = false
 	if _ghost != null:
 		_ghost.queue_free()
 		_ghost = null
@@ -122,6 +131,7 @@ func tick() -> void:
 	if has():
 		_hammer()
 		plans.tick()
+	land.tick()
 	if not planting:
 		return
 	square = Clan.square_at(ow.hero_pos.x, ow.hero_pos.z)
@@ -131,7 +141,7 @@ func tick() -> void:
 		return
 	_next = Time.get_ticks_msec() + 700
 	var was := why
-	why = site_why(square)
+	why = land.why_not(square) if more else site_why(square)
 	if key == _key and was == why:
 		return
 	_key = key
@@ -140,6 +150,8 @@ func tick() -> void:
 
 ## "" when the square may be claimed, else why not.
 func site_why(q: Array) -> String:
+	if land.owner(q) == "rival":
+		return "%s holds this land" % land.rival().name
 	var a := Vector2(q[0], q[1]) * Clan.SQUARE
 	for i in 11:
 		for j in 11:
@@ -183,15 +195,25 @@ func _vault_at(q: Array) -> Array:
 
 
 func prompt() -> String:
+	if more:
+		return land.prompt()
 	return "PLANT BANNER" if why == "" else "BLOCKED"
 
 
+func hint() -> String:
+	return "Walk to a square that touches your land." if more else "Walk to the land you want. The gate faces the way you look."
+
+
 func status() -> String:
+	if more:
+		return land.status()
 	return "This land is free: plant your banner" if why == "" else why
 
 
 ## Plant the banner on the square the hero is in: the clan, its land and its camp, at once. Returns "" or why not.
 func plant() -> String:
+	if more:
+		return land.take()
 	var no := site_why(square)
 	if no == "":
 		var v := _vault_at(square)
@@ -384,13 +406,17 @@ func _draw_ghost() -> void:
 		_ghost.queue_free()
 		_ghost = null
 	var v := _vault_at(square)
-	if v.is_empty():
+	if v.is_empty() and not more:
 		v = [int((square[0] + 0.5) * Clan.SQUARE) + 4, int((square[1] + 0.5) * Clan.SQUARE) + 3]
 	var b: Variant = ow.builder()
 	var xfs: Array = []
-	for p in Clan.camp({"claims": [square], "gate": _gate(), "vault": {"at": v}}):
-		for bx in b.boxes(p):
-			xfs.append(bx[1])
+	if more:
+		for part in land.posts([square]):
+			xfs.append_array(part)
+	else:
+		for p in Clan.camp({"claims": [square], "gate": _gate(), "vault": {"at": v}}):
+			for bx in b.boxes(p):
+				xfs.append(bx[1])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = Kit.mesh("block")
@@ -409,7 +435,8 @@ func _draw_ghost() -> void:
 
 ## The clan's land on the map: its square in its cord's colour, and its name. `at` turns a place into a point on the map.
 func draw_mark(h: WorldHud, at: Callable) -> void:
-	for q in state().claims:
+	land.draw_mark(h, at)
+	for q in state().get("claims", []).slice(0, 1):
 		var p0: Vector2 = at.call(q[0] * Clan.SQUARE, q[1] * Clan.SQUARE)
 		var p1: Vector2 = at.call((q[0] + 1) * Clan.SQUARE, (q[1] + 1) * Clan.SQUARE)
 		var c := (p0 + p1) * 0.5

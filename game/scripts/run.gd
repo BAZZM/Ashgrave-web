@@ -234,6 +234,8 @@ static func defaults() -> Dictionary:
 
 		"clan": {},
 
+		"rival": {},
+
 		"bk": {},
 
 		"xpc": 2,

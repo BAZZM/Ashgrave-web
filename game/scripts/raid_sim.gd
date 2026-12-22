@@ -12,7 +12,8 @@ extends RefCounted
 ## step() returns war_sim.gd's events and the raid's own, all {"t", "e", ...}: raid_begun {from, n}, raid_gun_set,
 ## raid_fired {x0, z0, x, z}, raid_wall {key, health, down}, raid_vault (the first hand in it), raid_robbed {p, goods},
 ## raid_banner (a hand on it), raid_fallen, raid_spike {p, on}, raid_spiked {p}, raid_down {p, x, z, goods}, raid_won
-## {goods, to: vault | bag}, raid_leaving, raid_gone {p}, raid_over.
+## {goods, to: vault | bag}, raid_power {power, exposed} (a defender was downed), raid_stake (a hand on a stake),
+## raid_seized {square}, raid_leaving, raid_gone {p}, raid_over.
 
 const Sim := preload("res://scripts/war_sim.gd")
 const Rules := preload("res://scripts/war_rules.gd")
@@ -34,7 +35,7 @@ var gun := {}
 var key := ""
 var from := Vector2i.ZERO
 var spot := Vector2i.ZERO
-## {"what": "spike" or "banner", "p", "left", "hp"} for whoever is busy with their hands.
+## {"what": "spike", "banner" or "stake", "left", "hp"} (a stake also has "x", "z" and "sq", its square) for whoever is busy with their hands.
 var works := {}
 ## What downed raiders dropped: [{x, z, goods}].
 var piles: Array = []
@@ -43,6 +44,9 @@ var rep := {}
 
 ## Called just before the claim ends, while the clan's state still says what stood on it.
 var before_fall := Callable()
+## The raiders' band, a clan of its own (Clan.band), or {} when nobody takes land; and which member each defender is.
+var rival := {}
+var who := {}
 
 var _land: Callable
 var _redraw: Callable
@@ -70,7 +74,7 @@ func _init(state: Dictionary, world: Dictionary, land: Callable, redraw: Callabl
 	_walls()
 	_chart()
 	_plan()
-	rep = {"began": now, "from": _side_name(), "raiders": 0, "downed": 0, "falls": 0, "shots": 0, "broke": [], "lost": {}, "back": {}, "banner": false,
+	rep = {"began": now, "from": _side_name(), "raiders": 0, "downed": 0, "falls": 0, "shots": 0, "broke": [], "lost": {}, "back": {}, "banner": false, "land": 0,
 		"spiked": false, "seen": [], "secs": 0}
 	var kits: Array = R.kits
 	for i in mini(n, kits.size()):
@@ -167,6 +171,8 @@ func _think(id: String) -> void:
 	p.pace = int(R.pace)
 	if sim.tick < int(R.gather):
 		return
+	if _stake(id, c, p):
+		return
 	match phase:
 		"march", "siege":
 			if gun.by == "" or not crew.has(gun.by):
@@ -191,6 +197,30 @@ func _think(id: String) -> void:
 		"leave":
 			if _go(id, c, p, from, 400) or c.stuck > 6:
 				_gone(id)
+
+
+## One who does not push the cannon goes for the clan's outer land while it is short of power. True while at it.
+func _stake(id: String, c: Dictionary, p: Dictionary) -> bool:
+	if works.has(id):
+		return works[id].what == "stake"
+	if rival.is_empty() or clan.is_empty() or not phase in ["march", "siege"] or id == gun.by or gun.by == "" or not Clan.exposed(clan):
+		return false
+	for o: String in crew:
+		if o != id and crew[o].get("stake", false):
+			return false
+	var q: Array = []
+	for o: Array in Clan.outer(clan):
+		if Clan.overclaim(rival, clan, o, 0, true) == "":
+			q = o
+			break
+	c.stake = not q.is_empty() and c.stuck <= 6
+	if not c.stake:
+		return false
+	var to := _free_near(Vector2i(((Vector2(q[0], q[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE * 100.0).round()))
+	if _go(id, c, p, to, 200):
+		works[id] = {"what": "stake", "left": int(R.stake), "hp": int(p.hp), "x": int(p.x), "z": int(p.z), "sq": q}
+		_say("raid_stake", {"p": id})
+	return true
 
 
 func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
@@ -297,7 +327,12 @@ func _downed(e: Dictionary) -> void:
 		sim.players[e.by].kills = []  # War's Wanted mark is not for a raid
 	if not crew.has(e.p):
 		rep.falls += 1
+		if not clan.is_empty() and who.has(e.p):
+			Clan.act(clan, {"do": "died", "by": who[e.p]}, 0)
+			_say("raid_power", {"power": Clan.power(clan), "exposed": Clan.exposed(clan)})
 		return
+	if not rival.is_empty():
+		Clan.act(rival, {"do": "died", "by": "band"}, 0)
 	var goods: Dictionary = crew[e.p].goods
 	if not goods.is_empty():
 		piles.append({"x": int(e.x), "z": int(e.z), "goods": goods})
@@ -357,8 +392,8 @@ func _works_tick() -> void:
 	for id: String in works.keys():
 		var w: Dictionary = works[id]
 		var p: Dictionary = sim.players.get(id, {})
-		var at := _gun_at() if w.what == "spike" else _mid
-		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or _far(id, at) > 300 or (w.what == "banner" and (clan.is_empty() or crew[id].get("fighting", false))):
+		var at := _gun_at() if w.what == "spike" else Vector2i(w.x, w.z) if w.what == "stake" else _mid
+		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or _far(id, at) > 300 or (w.what != "spike" and (clan.is_empty() or crew[id].get("fighting", false))):
 			works.erase(id)
 			if w.what == "spike":
 				_say("raid_spike", {"p": id, "on": false})
@@ -372,6 +407,11 @@ func _works_tick() -> void:
 			rep.spiked = true
 			_say("raid_spiked", {"p": id})
 			_leave()
+		elif w.what == "stake":
+			crew[id].stake = false
+			if Clan.overclaim(rival, clan, w.sq, int(rep.began) + sim.tick / 10) == "":
+				rep.land += 1
+				_say("raid_seized", {"square": w.sq})
 		else:
 			if before_fall.is_valid():
 				before_fall.call()

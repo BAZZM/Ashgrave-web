@@ -402,7 +402,7 @@ func _draw_clan() -> void:
 			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	if cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
-		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
+		h._text(cl.hint() + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
 
 
 func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:

@@ -101,6 +101,10 @@ func begin(seed_ := 0) -> void:
 		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)}}
 	rules = Raid.new(st, world, _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
 	sim = rules.sim
+	if Run.data.rival.is_empty():
+		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)
+	rules.rival = Run.data.rival
+	rules.who = {ME: ow.clan.me()}
 	rules.before_fall = func() -> void: ow.clan.harm.clear_ruins()
 	var weapon := String(Run.data.equipped.get("weapon", ""))
 	var bow := String(Run.data.equipped.get("ranged", ""))
@@ -302,6 +306,16 @@ func _event(e: Dictionary) -> void:
 			_horn(1)
 		"raid_robbed":
 			_carry(e.p)
+		"raid_power":
+			_alarm("YOUR LAND LIES OPEN" if e.exposed else "POWER LOST", "Power %s, land %d.%s" % [Clan.said_power(e.power), rules.clan.claims.size(), " They can take the edge of it." if e.exposed else ""])
+		"raid_stake":
+			_alarm("A STAKE IN YOUR LAND", "Cut down whoever drives it, or the square is theirs.")
+			_horn(1)
+		"raid_seized":
+			ow.clan._show()
+			_alarm("LAND LOST", "%s holds a square of yours. Take it back when their power is down." % rules.rival.name)
+			_horn(2)
+			Run.save()
 		"raid_banner":
 			_alarm("THEY ARE AT YOUR BANNER", "If it comes down, the land is lost.")
 			_horn(3)
@@ -548,10 +562,12 @@ func draw(h: WorldHud) -> void:
 			_mark(h, m + Vector3(0, 6.5, 0), String(rules.clan.name).to_upper(), PAPER)
 	for w in rules.works:
 		var job: Dictionary = rules.works[w]
-		var full := float(Rules.RAID.spike if job.what == "spike" else Rules.RAID.banner)
-		var at: Vector3 = _spot(rules._gun_at() if job.what == "spike" else rules._mid) + Vector3(0, 2.9, 0)
+		var full := float(Rules.RAID[job.what])
+		var at: Vector3 = _spot(rules._gun_at() if job.what == "spike" else Vector2i(job.x, job.z) if job.what == "stake" else rules._mid) + Vector3(0, 2.9, 0)
 		if not ow.cam.is_position_behind(at):
-			h.draw_arc(ow.cam.unproject_position(at), 26.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - job.left / full), 40, RED if job.what == "banner" else PAPER, 7.0, true)
+			h.draw_arc(ow.cam.unproject_position(at), 26.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - job.left / full), 40, PAPER if job.what == "spike" else RED, 7.0, true)
+		if job.what == "stake":
+			_mark(h, at, "STAKE", RED)
 
 
 ## What they are doing, on a slip of paper under the buttons, stamped with the horn (red once they are at the wall), and how
@@ -596,6 +612,8 @@ func lines() -> Array:
 	out.append("Taken from the vault: %s." % goods if goods != "" else "Nothing was taken.")
 	if back != "":
 		out.append("Won back: %s." % back)
+	if r.land > 0:
+		out.append("%s took %d square%s of your land." % [Run.data.rival.get("name", "They"), r.land, "" if r.land == 1 else "s"])
 	out.append("Your banner is taken. The land is lost." if r.banner else "Your banner still stands.")
 	out.append("%d of them went down. You %s." % [r.downed, ["never did", "went down once", "went down twice"][r.falls] if r.falls < 3 else "went down %d times" % r.falls])
 	out.append("Masks seen: %s." % ", ".join(r.seen) if not (r.seen as Array).is_empty() else "Nobody saw a mask. Their tracks lead %s." % r.from)
@@ -606,7 +624,7 @@ func lines() -> Array:
 func _draw_report(h: WorldHud) -> void:
 	var pen: Variant = h._part("clan")
 	var lost: Array = (report.lost as Dictionary).keys()
-	var held: bool = lost.is_empty() and not report.banner
+	var held: bool = lost.is_empty() and not report.banner and int(report.land) == 0
 	var stands: bool = ow.clan != null and ow.clan.has()
 	var tall := minf(h.size.y - 100.0, 600.0)
 	var top := (h.size.y - tall) * 0.5

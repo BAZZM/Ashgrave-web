@@ -221,7 +221,7 @@ func _draw_land(s: Vector2) -> void:
 	if h.world.get("war") != null:
 		h.world.war.draw_map(h, at)
 	var cl: Variant = h.world.get("clan")
-	if cl != null and cl.has():
+	if cl != null and (cl.has() or not cl.land.rival().is_empty()):
 		cl.draw_mark(h, at)
 	h.draw_circle(at.call(h.world.hero_pos.x, h.world.hero_pos.z), 6.0 + sin(h._clock * 5.0), Color.WHITE)
 
