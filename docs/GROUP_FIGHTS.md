@@ -184,3 +184,19 @@ or kill freezes beats and counts as a rest, but the flanks' waiting (`timer`) ru
 outcomes after it (`parry` and `perfect` apart); `from` beats by member; `flankbeats`, `flank=` flanks only; `dmg` by role;
 `mingap`, `maxpend`, `maxrun` as reached/rule. Judge `mingap` under tick combat with the plain bot: the bots run at 4x, where
 the frame clock is coarse, and `--autoplay=perfect` moves landings itself.
+
+## Shared with the dungeon thread (22 Dec)
+
+`Duel.laws` is one dictionary for both features. The dungeon's `duel_laws.gd` (loaded only when it exists and laws
+are set) reads its own keys; the conductor reads any `Tune.GROUP` name, `party` and `ban`. The hooks `law_stops`,
+`law_value`, `law_event`, `fall_out` in duel.gd are the dungeon thread's (its commit c497ae9, same hunks here): keep
+them when editing. The conductor calls `law_event("windup")` for every attacker's windup; every hit on the hero goes
+through `Duel._hurt` (so `law_value("hurt")`); `Duel.last_down` (index in `foes`) is set before `law_event("foe_down")`.
+
+## Contract between lane 2 (roles) and lane 3 (guides)
+
+Lane 2 provides on the conductor, lane 3 only reads:
+- `group.statuses()` -> Array of `{id: "bind"|"mire"|"veil", left, total, letter}` (letter: the sealed swipe for bind).
+- `group.mend()` -> `{}` or `{from: row, to: row, left, total}` while a healer chants.
+- `group.veiled()` -> bool: hide the strip, numbers and arrows (body tells stay).
+- Beat kinds lane 3 must draw: `blade`, `thrust`, `shot`, `hex` (with `hex`: "bind"|"mire"|"veil"), `mend` (not answerable by swipe; drawn as a chant ring).

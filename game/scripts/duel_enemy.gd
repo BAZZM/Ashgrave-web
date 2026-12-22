@@ -161,6 +161,7 @@ func _begin_attack() -> void:
 			"cast": d.enemy.play(&"cast", 1, d.e_timer)
 			_: d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
 	d.enemy.set_tell(d.tell_color(), d.e_timer * 0.6)
+	d.law_event("windup")
 	# Give the first tell a different pitch by threat, without another voice.
 	var pitch := 1.0
 	if d.fx.cel and d.pvp.is_empty():

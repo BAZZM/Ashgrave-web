@@ -51,14 +51,18 @@ var host: Node3D
 var player: FighterVisual
 var enemy: FighterVisual
 var foes: Array = []
+## Room laws (docs/DUNGEONS.md): {law: params}, set by a host before the duel is added to the tree. duel_laws.gd is
+## loaded for them; with none, `law` is null and every law_* below hands back what it was given.
+## The conductor of a group fight (duel_group.gd) reads the same dictionary: any number of Tune.GROUP by name (gap_min,
+## pending_max...), `party` (the most foes) and `ban` (answers not allowed: "L", "R", "U", "D", "block", "dodge").
+var laws := {}
+var law: Node = null
+## The index in `foes` of the foe that fell last (-1: none yet); a law hears "foe_down" after it is set.
+var last_down := -1
 var others: Array = []
 var slain: Array = []
 ## The conductor of a fight with more than one foe (duel_group.gd, docs/GROUP_FIGHTS.md), or null: one-on-one and PvP.
 var group: Node
-## Rules laid on a group fight by whoever starts it, before the duel is added to the tree (the dungeon's rooms): any
-## number of Tune.GROUP by name (gap_min, pending_max...), `party` (the most foes), `ban` (answers not allowed: "L",
-## "R", "U", "D", "block", "dodge").
-var laws := {}
 ## A beat of a group fight ended: the beat (duel_group.gd) and how: parry, perfect, dodge, block, crush, hit, broken.
 signal beat_answered(beat: Dictionary, how: String)
 
@@ -270,6 +274,9 @@ func _ready() -> void:
 	pvp_net = DuelPvp.new(self)
 	for part in [fx, posture, ai, stage, pvp_net]:
 		add_child(part)
+	if not laws.is_empty() and pvp.is_empty() and ResourceLoader.exists("res://scripts/duel_laws.gd"):
+		law = (load("res://scripts/duel_laws.gd") as GDScript).new(self)
+		add_child(law)
 	if Run.args_ask(BOT_ARGS):
 		_need_bots()
 	randomize()
@@ -536,6 +543,7 @@ func begin() -> void:
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fit_camera(false)
+	law_event("begin")
 	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
 	tw.tween_interval(1.5)
@@ -559,6 +567,32 @@ func _add_test_foe(role: String, wild: String) -> void:
 		add_child(extra)
 		extra.configure(d2.look)
 	foes.append({"node": extra, "def": d2, "enc": {"id": "test", "wild": wild}, "role": role})
+
+
+## Does a room law forbid `what` ("dodge", "flask", ...)? The law says why on screen.
+func law_stops(what: String) -> bool:
+	return law != null and law.call(&"stops", what) == true
+
+
+## A number of the fight as the room's laws change it ("cut", "hurt", "gold", ...).
+func law_value(what: String, v: float) -> float:
+	return v if law == null else float(law.call(&"value", what, v))
+
+
+## Something happened that a law may act on. True: the law took it over and the duel's own answer is skipped.
+func law_event(what: String) -> bool:
+	return law != null and law.call(&"event", what) == true
+
+
+## A room law took the hero off the floor: the fight stops with neither a win nor a loss, and the host (which asks
+## `result`) lets the hero fall. The foe stands where it stood, whole again.
+func fall_out() -> void:
+	if result != "" or host == null:
+		return
+	result = "fall"
+	fx._restore_time()
+	Music.duel_end(false)
+	proceed("")
 
 
 func _need_bots() -> Node:
@@ -604,6 +638,10 @@ func _sim(delta: float) -> void:
 		return
 	_tick_player(delta)
 	posture.tick(delta)
+	if law != null:
+		law.call(&"tick", delta)
+		if result != "":
+			return
 	ai._tick_enemy(delta)
 	if group != null:
 		group.tick(delta)
@@ -860,6 +898,7 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		if fx.cel:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
+	dmg = law_value("hurt", dmg)
 	if gap > 0.0:
 		dmg *= 1.0 + float(Tune.GAP.dmg) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
@@ -1176,7 +1215,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			bonus = c.name
 			slash_seq.clear()
 			break
-	dmg *= _element_mult()
+	dmg = law_value("cut", dmg * _element_mult())
 	if not _el_told and element != "" and element in [def.weak, def.resist]:
 		_el_told = true
 		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
@@ -1279,7 +1318,7 @@ func input_dodge(dir: int) -> void:
 	if p_state != PState.READY:
 		_buffer("dodge", Vector2.ZERO, dir)
 		return
-	if group != null and group.refused("dodge"):
+	if law_stops("dodge") or (group != null and group.refused("dodge")):
 		return
 	if dodge_charges < 1.0:
 		hud.float_text("WINDED", player.get_clash_point() + Vector3(0, 0.6, 0), Color(0.7, 0.8, 1.0))
@@ -1571,7 +1610,7 @@ func input_potion() -> void:
 		if _choice_ready():
 			flood()
 		return
-	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
+	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp or law_stops("flask"):
 		return
 	Run.data.potions -= 1
 	_taught("flask")
@@ -1655,6 +1694,7 @@ func _bank_kill(flank := {}) -> void:
 	var bonus: int = int(stats.best_combo) * 2 if last else 0
 	if stats.hits_taken == 0 and last:
 		bonus += 10
+	bonus = int(law_value("gold", bonus))
 	var foe: Dictionary = flank if not flank.is_empty() else {"node": enemy, "def": def, "enc": _enc}
 	var enc: Dictionary = foe.enc
 	Run.encounter = enc
@@ -1671,6 +1711,9 @@ func _bank_kill(flank := {}) -> void:
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
 	Run.encounter = _enc
 	slain.append({"node": foe.node, "def": foe.def, "enc": enc, "loot": r.get("ground", []), "spared": _sparing})
+	# For a room law (bell order): which foe of `foes` just fell.
+	last_down = foes.find_custom(func(f): return f.node == foe.node)
+	law_event("foe_down")
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)

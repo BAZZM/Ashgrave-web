@@ -584,6 +584,7 @@ func _begin(row: Dictionary) -> void:
 	var b: Dictionary = row.beat
 	var node: FighterVisual = row.node
 	b.phase = "windup"
+	d.law_event("windup")
 	if b.get("by_side", false):
 		b.need = "L" if float(row.side) < 0.0 else "R"
 	row.tell = b.left

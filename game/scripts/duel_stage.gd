@@ -47,6 +47,11 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3) -> Transform3D:
 	var xf := Transform3D(Basis.looking_at(dir, Vector3.UP), mid)
 	if host == null or not host.has_method("_walkable"):
 		return xf
+	if host.has_method("duel_frame"):
+		# A hall's beam (dungeon.gd): both fighters are stood along it.
+		var own: Variant = host.duel_frame(hp, ep)
+		if own is Transform3D:
+			return own
 	var best := xf
 	var best_cost := INF
 	for ir in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]:
