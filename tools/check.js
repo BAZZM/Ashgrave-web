@@ -1638,6 +1638,17 @@ scenario('hall-test', 'the test hall, both floors: lever door, a duel on a beam,
   return { ok: notes.length === 0, notes: [...r.notes, ...notes, 'a reload goes back to the shrine: ' + (notes.length ? 'NO' : 'yes')] };
 });
 
+// The movement pieces (docs/DUNGEONS.md, "Movement pieces"). Each crossing is failed on its first try and crossed on its second
+// (--answer=miss,perfect), so both ends of every piece are played: the fall, the climb back, and the crossing.
+scenario('hall-move', 'the hall of movement pieces, four floors: logs, a swinging weight, paper floors and wind, each fallen from once and then crossed, the skill side ways solved, no level-90 wall opened', async (ctx) => {
+  const all = ['log_easy', 'log_hard', 'paper_easy', 'paper_hard', 'wind_easy', 'wind_hard'];
+  return hallRun(ctx, 'test_move', {
+    args: ['--skills=8', '--answer=miss,perfect'], rooms: ['log', 'broken', 'low1a', 'low1b', 'paper', 'torn', 'low2a', 'low2b', 'gale', 'storm', 'low3a', 'low3b', 'end3'], seconds: 300,
+    lines: [...all.map((p) => new RegExp(`^HALL piece=${p} .*result=fell tries=1 `)), ...all.map((p) => new RegExp(`^HALL piece=${p} .*result=crossed tries=2 `)),
+      ...['roots', 'sump', 'wall', 'forge'].map((p) => new RegExp(`^HALL piece=${p} .*result=solved`)), /src=weight/, /^HALL CLEAR test_move .*vaults/],
+  });
+});
+
 // ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
 
 // Each pin is a text the game writes about itself, in two parts. `look` must match the pinned file letter for letter (the

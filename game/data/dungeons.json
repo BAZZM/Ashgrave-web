@@ -1,5 +1,6 @@
 {
- "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt"],
+ "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt",
+  "tell", "window", "drift", "tip", "pace", "period", "phase", "tear", "every", "blow", "push", "posts"],
  "halls": {
   "test_hall": {
    "name": "The Test Hall",
@@ -53,6 +54,143 @@
      ],
      "pieces": [
       {"id": "plate", "type": "plate", "room": "cell", "pos": [-2.5, 0]}
+     ]
+    }
+   ]
+  },
+  "test_move": {
+   "name": "The Hall of Steps",
+   "level": 4,
+   "par": 420,
+   "entrance": {"test": true, "at": [10, 12], "yaw": 0},
+   "reward": {"gold": 25},
+   "floors": [
+    {
+     "start": {"room": "in1", "pos": [0, 1], "yaw": 0},
+     "rooms": [
+      {"id": "in1", "name": "The Log House", "rect": [0, 0, 10, 10]},
+      {"id": "log", "name": "The Log", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14.0, 1.4, 12], "beam": true}]},
+      {"id": "low1a", "name": "The Under-floor", "rect": [0, -14, 12, 12], "y": -4, "wall": 8},
+      {"id": "mid1", "rect": [0, -26, 10, 6]},
+      {"id": "broken", "name": "The Broken Beam", "rect": [0, -38.5, 12, 13], "floor": false, "strips": [{"rect": [0, -41.9, 1.0, 6.2], "beam": true}, {"rect": [0, -34.6, 1.0, 5.2], "beam": true}], "nav": [[0, 6.2], [0, 1.6], [0, -0.7, 1], [0, -6.2]]},
+      {"id": "low1b", "rect": [0, -38.5, 12, 13], "y": -4, "wall": 8},
+      {"id": "end1", "rect": [0, -51, 10, 6]}
+     ],
+     "links": [
+      {"id": "way1a", "a": "in1", "b": "log", "rect": [0, -6.5, 3, 3.4]},
+      {"id": "way1b", "a": "log", "b": "mid1", "rect": [0, -21.5, 3, 3.4]},
+      {"id": "way1c", "a": "mid1", "b": "broken", "rect": [0, -30.5, 3, 3.4]},
+      {"id": "way1d", "a": "broken", "b": "end1", "rect": [0, -46.5, 3, 3.4]},
+      {"id": "slip1a", "a": "log", "b": "low1a", "kind": "fall", "at": [4.5, -14]},
+      {"id": "slip1b", "a": "broken", "b": "low1b", "kind": "fall", "at": [4.5, -38.5]},
+      {"id": "climb1a", "a": "low1a", "b": "in1", "floors": [
+        {"rect": [7.8, -10.5, 4.6, 3], "y": -4, "flat": true},
+        {"rect": [8.6, -5.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"},
+        {"rect": [7.3, -0.5, 5.6, 3], "y": 0, "flat": true}]},
+      {"id": "climb1b", "a": "low1b", "b": "mid1", "floors": [
+        {"rect": [7.8, -35.5, 4.6, 3], "y": -4, "flat": true},
+        {"rect": [8.6, -30.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"},
+        {"rect": [7.3, -25.5, 5.6, 3], "y": 0, "flat": true}]}
+     ],
+     "ents": [
+      {"id": "back", "type": "exit", "clear": false, "room": "in1", "pos": [-4.8, 1], "yaw": 90, "label": "The way back"},
+      {"id": "shrine1", "type": "shrine", "room": "mid1", "pos": [-3.5, 0]},
+      {"id": "down1", "type": "stairs", "to": 2, "room": "end1", "pos": [0, -2]}
+     ],
+     "pieces": [
+      {"id": "log_easy", "type": "balance", "room": "log", "pos": [0, 4], "gusts": 2, "pattern": "LR"},
+      {"id": "log_hard", "type": "balance", "room": "broken", "pos": [0, 4.6], "gusts": 3, "seed": 5, "drift": 0.36, "weights": [{"at": 0.3, "period": 3.0}]}
+     ]
+    },
+    {
+     "start": {"room": "in2", "pos": [0, 1], "yaw": 0},
+     "rooms": [
+      {"id": "in2", "name": "The Paper House", "rect": [0, 0, 10, 10]},
+      {"id": "paper", "name": "The Paper Floor", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -8.9, 9, 1.8]}, {"rect": [0, -19.1, 9, 1.8]}]},
+      {"id": "low2a", "name": "The Under-floor", "rect": [0, -14, 12, 12], "y": -4, "wall": 8},
+      {"id": "mid2", "rect": [0, -26, 10, 6]},
+      {"id": "torn", "name": "The Old Paper", "rect": [0, -38.5, 12, 13], "floor": false, "strips": [{"rect": [0, -32.9, 9, 1.8]}, {"rect": [0, -44.1, 9, 1.8]}]},
+      {"id": "low2b", "rect": [0, -38.5, 12, 13], "y": -4, "wall": 8},
+      {"id": "end2", "rect": [0, -51, 10, 6]}
+     ],
+     "links": [
+      {"id": "way2a", "a": "in2", "b": "paper", "rect": [0, -6.5, 3, 3.4]},
+      {"id": "way2b", "a": "paper", "b": "mid2", "rect": [0, -21.5, 3, 3.4]},
+      {"id": "way2c", "a": "mid2", "b": "torn", "rect": [0, -30.5, 3, 3.4]},
+      {"id": "way2d", "a": "torn", "b": "end2", "rect": [0, -46.5, 3, 3.4]},
+      {"id": "slip2a", "a": "paper", "b": "low2a", "kind": "fall", "at": [4.5, -14]},
+      {"id": "slip2b", "a": "torn", "b": "low2b", "kind": "fall", "at": [4.5, -38.5]},
+      {"id": "climb2a", "a": "low2a", "b": "in2", "floors": [
+        {"rect": [7.8, -10.5, 4.6, 3], "y": -4, "flat": true},
+        {"rect": [8.6, -5.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"},
+        {"rect": [7.3, -0.5, 5.6, 3], "y": 0, "flat": true}]},
+      {"id": "climb2b", "a": "low2b", "b": "mid2", "floors": [
+        {"rect": [7.8, -35.5, 4.6, 3], "y": -4, "flat": true},
+        {"rect": [8.6, -30.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"},
+        {"rect": [7.3, -25.5, 5.6, 3], "y": 0, "flat": true}]}
+     ],
+     "ents": [
+      {"id": "shrine2", "type": "shrine", "room": "mid2", "pos": [-3.5, 0]},
+      {"id": "down2", "type": "stairs", "to": 3, "room": "end2", "pos": [0, -2]}
+     ],
+     "pieces": [
+      {"id": "paper_easy", "type": "falling_floor", "room": "paper", "pos": [0, 5.1], "rect": [0, -14, 6, 8.4], "map": ["####", "####", "####", "####", "####", "####"]},
+      {"id": "paper_hard", "type": "falling_floor", "room": "torn", "pos": [0, 5.6], "rect": [0, -38.5, 6, 9.4], "tear": 0.6, "map": ["#.=#", "##.#", ".#x#", "=#.x", "x..#", "##.#"]}
+     ]
+    },
+    {
+     "start": {"room": "in3", "pos": [0, 2], "yaw": 0},
+     "rooms": [
+      {"id": "in3", "name": "The Workshop", "rect": [0, 0, 14, 10]},
+      {"id": "vault_room", "name": "The Vault", "rect": [12.5, 0, 6, 6]},
+      {"id": "root_room", "name": "The Root Cellar", "rect": [-12.5, 0, 6, 6]}
+     ],
+     "links": [
+      {"id": "crack", "a": "in3", "b": "vault_room", "rect": [8.2, 0, 3, 2.4], "door": {"opens_on": ["piece:wall"], "hint": "The wall is cracked. A pick would do it."}},
+      {"id": "thicket", "a": "in3", "b": "root_room", "rect": [-8.2, 0, 3, 2.4], "door": {"opens_on": ["piece:roots"], "hint": "Roots, thick as wrists."}}
+     ],
+     "ents": [
+      {"id": "half_a", "type": "chest", "gold": 5, "room": "in3", "pos": [-5.8, -3.8], "opens_on": ["piece:sump"], "hint": "The key to it is in the sump.", "label": "Half a key"},
+      {"id": "half_b", "type": "chest", "gold": 5, "room": "root_room", "pos": [-2, 0], "yaw": 90, "label": "Half a key"},
+      {"id": "vault", "type": "chest", "vault": true, "gold": 40, "room": "vault_room", "pos": [2, 0], "yaw": 90, "opens_on": ["piece:forge"], "hint": "The lock wants a whole key."},
+      {"id": "down3", "type": "stairs", "to": 4, "room": "in3", "pos": [0, -4.4]}
+     ],
+     "pieces": [
+      {"id": "sump", "type": "gather", "kind": "fish", "work": 3, "room": "in3", "pos": [-2.8, -3], "label": "Sump"},
+      {"id": "roots", "type": "gather", "kind": "chop", "link": "thicket", "room": "in3", "pos": [-6, 0], "label": "Roots"},
+      {"id": "wall", "type": "gather", "kind": "mine", "level": 5, "work": 6, "link": "crack", "room": "in3", "pos": [6, 0], "label": "Cracked wall"},
+      {"id": "forge", "type": "gather", "kind": "forge", "level": 3, "needs": ["chest:half_a", "chest:half_b"], "room": "in3", "pos": [3.6, -3.4], "label": "Forge"},
+      {"id": "deep_wall", "type": "gather", "kind": "mine", "level": 90, "room": "in3", "pos": [4.5, 4.3], "label": "Old stone"}
+     ]
+    },
+    {
+     "start": {"room": "in4", "pos": [0, 1], "yaw": 0},
+     "rooms": [
+      {"id": "in4", "rect": [0, 0, 10, 10]},
+      {"id": "gale", "name": "The Windy Bridge", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -9.5, 3, 3], "rail": true}, {"rect": [0, -14.0, 3, 6]}, {"rect": [0, -18.5, 3, 3], "rail": true}]},
+      {"id": "low3a", "name": "The Under-floor", "rect": [0, -14, 12, 12], "y": -4, "wall": 8},
+      {"id": "mid3", "rect": [0, -26, 10, 6]},
+      {"id": "storm", "name": "The Long Span", "rect": [0, -38.5, 12, 13], "floor": false, "strips": [{"rect": [0, -38.5, 2.4, 13]}]},
+      {"id": "low3b", "rect": [0, -38.5, 12, 13], "y": -4, "wall": 8},
+      {"id": "end3", "rect": [0, -51, 10, 6]}
+     ],
+     "links": [
+      {"id": "way3a", "a": "in4", "b": "gale", "rect": [0, -6.5, 3, 3.4]},
+      {"id": "way3b", "a": "gale", "b": "mid3", "rect": [0, -21.5, 3, 3.4]},
+      {"id": "way3c", "a": "mid3", "b": "storm", "rect": [0, -30.5, 3, 3.4]},
+      {"id": "way3d", "a": "storm", "b": "end3", "rect": [0, -46.5, 3, 3.4]},
+      {"id": "slip3a", "a": "gale", "b": "low3a", "kind": "fall", "at": [4.5, -14]},
+      {"id": "slip3b", "a": "storm", "b": "low3b", "kind": "fall", "at": [4.5, -38.5]},
+      {"id": "climb3a", "a": "low3a", "b": "mid3", "floors": [{"rect": [-7.8, -17.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [-8.6, -22.5, 3, 7.2], "y": 0, "y2": -4, "axis": "z"}, {"rect": [-7.3, -27.5, 5.6, 3], "y": 0, "flat": true}]},
+      {"id": "climb3b", "a": "low3b", "b": "mid3", "floors": [{"rect": [7.8, -35.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -30.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [7.3, -25.5, 5.6, 3], "y": 0, "flat": true}]}
+     ],
+     "ents": [
+      {"id": "shrine3", "type": "shrine", "room": "mid3", "pos": [3.5, 0]},
+      {"id": "out", "type": "exit", "room": "end3", "pos": [0, -2]}
+     ],
+     "pieces": [
+      {"id": "wind_easy", "type": "wind", "room": "gale", "pos": [0, 5.2], "rect": [0, -14, 3, 12], "posts": [[-1.25, -2]]},
+      {"id": "wind_hard", "type": "wind", "room": "storm", "pos": [0, 5.8], "rect": [0, -38.5, 2.4, 13], "pattern": "LRR", "every": 2.4}
      ]
     }
    ]
