@@ -305,6 +305,10 @@ func _start_player() -> void:
 	_ap.root_node = NodePath("..")
 	_ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_ap.add_animation_library(&"", library())
+	# Reconfiguring a moving heir replaces the modular library with the
+	# stock one until the new figure streams in. Reset the matching gait
+	# table too, so this player never requests a modular-only Jog_A.
+	set_gaits({})
 	# A roaming Safe figure has no streak to draw. Idle frames clear the
 	# trail history, so the first swing can start with a fresh mesh.
 	_trail_time = 0.0
