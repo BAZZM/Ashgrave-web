@@ -688,6 +688,12 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 			_draw_pause(s)
 
 
+## The lowest HUD row the foe's name panel covers: the plate and the line under it, and in the cel look the attack's
+## name under those at every wind-up (_draw_attack_read). The duel camera keeps the foe's head below it (duel_fit.gd).
+static func panel_bottom() -> float:
+	return 194.0 if Look.cel() else 124.0
+
+
 func _draw_meters(s: Vector2) -> void:
 	if Look.cel():
 		_draw_cel_meters(s)

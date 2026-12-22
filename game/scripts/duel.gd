@@ -34,6 +34,7 @@ const DuelEnemy := preload("res://scripts/duel_enemy.gd")
 const DuelStage := preload("res://scripts/duel_stage.gd")
 const DuelPvp := preload("res://scripts/duel_pvp.gd")
 const Cutscene := preload("res://scripts/cutscene.gd")
+const DuelFit := preload("res://scripts/duel_fit.gd")
 
 var fx: DuelFx
 var posture: DuelPosture
@@ -197,28 +198,41 @@ var cinematic := 1.0
 var _shake := 0.0
 var _cam_offset_x := 0.0
 var _look := TITLE_LOOK
-## How far the camera stands back for a tall foe (0 for an ordinary one; set_tall).
+## How tall the foe stands, feet to headgear (duel units), and how far the fight camera stands back so that all of it
+## shows under the name panel (0 for a foe of ordinary height). Both by fit_camera (duel_fit.gd).
+var foe_height := 0.0
 var cam_tall := 0.0
 
 
-## The fight camera's place and aim: CAM_POS and CAM_LOOK, moved back and up for a tall foe so its head clears the bar.
+## The fight camera's place and aim: CAM_POS and CAM_LOOK, moved back and up for a tall foe.
 func cam_home() -> Vector3:
-	return CAM_POS + Vector3(0.0, 0.35, 1.3) * cam_tall
+	return CAM_POS + DuelFit.BACK * cam_tall
 
 
 func cam_look() -> Vector3:
-	return CAM_LOOK + Vector3(0.0, 0.45, 0.0) * cam_tall
+	return CAM_LOOK + DuelFit.UP * cam_tall
 
 
-## A foe's figure says how tall it stands (mj_figure.gd: an outfit's `scale`, 1.2 for Jamsheed and the great guardians).
-func set_tall(k: float) -> void:
-	# A giant (foes.json `scale` over 1.6, the Unburied King) is scaled again on top of its outfit: further back still.
-	var t := clampf((k - 1.0) / 0.2, 0.0, 1.5) + maxf(0.0, (float(def.look.get("scale", 1.0)) if def != null else 1.0) - 1.6) * 2.0
-	if absf(t - cam_tall) < 0.05:
+## Measure the foe and solve the fight camera again: when the fight begins, when the foe's figure is dressed
+## (mj_figure.gd), when another foe is faced (duel_stage.gd) and when the window changes. `move` eases the camera there.
+func fit_camera(move := true) -> void:
+	if fx == null or cam == null or enemy == null:
 		return
-	cam_tall = t
-	if fx != null and cam != null and not fx._clamp_ground:
+	foe_height = DuelFit.height(enemy)
+	var k := DuelFit.home(self)
+	if _bot != "":
+		var h := get_viewport().get_visible_rect().size
+		var head := DuelFit.feet(self) + Vector3(0.0, foe_height, 0.0)
+		print("FIT foe=%s top_px=%d panel_px=%d cam_tall=%.3f height=%.2f view=%dx%d" % [enemy.get(&"_rig_kind"),
+			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
+			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
+	if is_equal_approx(k, cam_tall):
+		return
+	cam_tall = k
+	if move and started and lock < 0.0 and not fx._clamp_ground:
 		fx._cam_to(cam_home(), cam_look(), 0.6)
+
+
 var _time_token := 0
 var _base_time := 1.0
 var _bot := ""
@@ -301,6 +315,8 @@ func _ready() -> void:
 			(load("res://scripts/quest3_bot.gd") as GDScript).call(&"run")
 		elif a.begins_with("--hold="):
 			_hold_for = a.trim_prefix("--hold=").split(",")
+		elif a.begins_with("--fit-tour="):
+			bots.fit_tour(a.trim_prefix("--fit-tour="))
 		elif a.begins_with("--golden="):
 			bots.golden_begin(a.trim_prefix("--golden="))
 		elif a.begins_with("--fxshow="):
@@ -436,6 +452,7 @@ func _ready() -> void:
 		cam.position = TITLE_CAM
 		cam.look_at(to_global(_look))
 	cam.make_current()
+	get_viewport().size_changed.connect(fit_camera)
 
 	sfx = Sfx.new()
 	sfx.ambience = host == null
@@ -498,6 +515,7 @@ func begin() -> void:
 		hud.banner(def.display_name if pvp.is_empty() else "DUEL: " + def.display_name, Color(1.0, 0.8, 0.5), 2.0)
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
+	fit_camera(false)
 	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
 	tw.tween_interval(1.5)
@@ -639,7 +657,7 @@ func _lock_start(perfect: bool) -> void:
 	sfx.layer("L3")
 	# A quarter of the way in, narrower: close enough to feel it, clear of a big foe's body.
 	var look := to_local(enemy.get_clash_point())
-	fx._cam_to(cam_home().lerp(look, 0.25), look, 0.25, 46.0)
+	fx._cam_near(cam_home().lerp(look, 0.25), look, 0.25, 46.0)
 
 
 func _lock_push() -> void:
@@ -1272,7 +1290,7 @@ func input_super() -> void:
 	sfx.play("break", 2.0, 0.0)
 	hud.banner("EMBER SURGE", Color(1.0, 0.6, 0.2), 1.0)
 	_shake = 1.2
-	cam.fov = 47.0
+	fx._punch(47.0)
 	fx._burst(enemy.get_clash_point(), 28)
 	if fx.cel:
 		DuelFx.Fx.slash(self, enemy.get_clash_point(), Vector2(1, -0.4), true)
@@ -1331,7 +1349,7 @@ func input_spell() -> void:
 	sfx.play("break", -9.0, 0.1)
 	sfx.play({"ember_bolt": "spell_fire", "frost_bind": "spell_frost", "ward": "spell_ward"}.get(spell_id, "spell_hush"), -2.0, 0.04)
 	_shake = maxf(_shake, 0.8)
-	cam.fov = 50.0
+	fx._punch(50.0)
 	match spell_id:
 		"ember_bolt":
 			hud.banner("EMBER BOLT", Items.ELEMENT_COLORS.ember, 0.8)

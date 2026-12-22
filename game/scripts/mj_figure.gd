@@ -1560,18 +1560,23 @@ func _finish(t_worn: int) -> void:
 		_tier_blade()
 	_taken = true
 	visible = true
-	if not _mine:  # a foe in a duel: these figures stand taller than the pack ones, so the camera stands back (duel.gd set_tall)
-		var up: Node = get_parent()
-		while up != null and not Run.is_duel(up):
-			up = up.get_parent()
-		if up != null:
-			up.call(&"set_tall", _scale + 0.1)
+	if not _mine:
+		_fit_duel()
 	_apply_lib()
 	sync()
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
 	# _pump releases unused pieces at the end of the last queued job.
 	print("MJ modular %s: %s, %d meshes, build %s; glTF read %d ms so far, dressing %d ms" % [_id, _wear_src, _mod_meshes.size(), build, _ms, Time.get_ticks_msec() - t_worn])
+
+
+## A foe in a duel, now dressed: the camera is fitted to its height (duel.gd fit_camera).
+func _fit_duel() -> void:
+	var up: Node = get_parent()
+	while up != null and not Run.is_duel(up):
+		up = up.get_parent()
+	if up != null:
+		up.call(&"fit_camera")
 
 
 ## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with

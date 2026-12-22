@@ -95,7 +95,7 @@ node tools/check.js --quick
 
 Add the scenarios your change touches by name (`--quick act1 loot`), and
 `budget` by name when you add art, shaders or scripts that load at the start
-(the quick tier checks only download size). The whole run (46 scenarios,
+(the quick tier checks only download size). The whole run (47 scenarios,
 about 50 minutes) is for a release to `main`, done by the integration thread:
 
 ```bash

@@ -139,13 +139,14 @@ func _face(rec: Dictionary, glide: float) -> void:
 	if d.e_posture >= d.def.break_max:
 		d.e_posture = d.def.break_max * float(Tune.B1.exec_miss_posture)
 	d.posture.reset_foe()
-	d.fx._cam_release(glide)
 	d.enraged = rec.get("enr", false)
 	d.e_speed = rec.get("spd", d.def.speed)
 	d.burn = 0.0
 	d.chill = 0.0
 	d.hit_combo = 0
-	_stand(d.enemy, Vector3(0, 0, -0.75), PI, glide)
+	_stand(d.enemy, FOE_STAND, PI, glide)
+	d.fit_camera(false)
+	d.fx._cam_release(glide)
 	d.enemy.play(&"idle")
 	d.e_state = Duel.EState.IDLE
 	d.e_timer = 1.0

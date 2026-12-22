@@ -56,6 +56,7 @@ Their logic now lives in part scripts:
 | `duel_stage.gd` | Placing the duel in the world (ground height from the host, reparenting fighters in and out), seating side foes, switching target. | Battle |
 | `duel_pvp.gd` | The player-vs-player turn protocol over the relay: turns, attack/result/ping/dead messages, leaving. Message format must stay compatible across builds. | Battle |
 | `duel_fx.gd` | Duel camera (moves, shake, sway), hit sparks, hitstop and slow motion (`_slow`, `_hitstop`, `_restore_time`), phone vibration. | Battle (feel pass); Visual for hit effects |
+| `duel_fit.gd` | How tall the foe stands, and the camera shots moved back and up until all of it shows under the name panel (`duel.gd` `fit_camera`; `check.js` `duel-fit`). Static functions, no node. | Battle |
 | `duel_bot.gd` | Duel test bots (solo and PvP) and screenshot timing for `--shot`. | Shared (tooling) |
 | `hud.gd` | Duel HUD: bars, tells, buttons, swipe input, result screen. Reads many `Duel` fields. | Battle |
 | `arena.gd` | Backdrop of the standalone duel scene (`duel.tscn`). | Visual |

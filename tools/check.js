@@ -599,6 +599,66 @@ scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx)
   verify: expectResult(/^RESULT \w+ The Cinder Warden /),
 }));
 
+// The camera fit (duel_fit.gd): every foe stands whole on the screen, its head and headgear under the name panel.
+// The first client starts a duel with the Abbess, then faces each foe in turn (`--fit-tour`, duel_bot.gd), at 16:9, and
+// is resized to a narrow window on the last; the second is a tall window from the start. FIT_SHOTS=DIR keeps a picture
+// of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
+// foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
+const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,elite1,elite2,elite3,elite4,elite5').split(',');
+scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const shots = process.env.FIT_SHOTS;
+  const size = (s, d) => { const [width, height] = (s || d).split('x').map(Number); return { width, height, dpr: 1 }; };
+  const keys = process.env.FIT_KEYS ? process.env.FIT_KEYS.split(',') : FIT_FOES;
+  const close = (process.env.FIT_CLOSE ?? 'abbess,king,jamsheed,guardian4,wight').split(',').filter((k) => keys.includes(k));
+  const runs = [['wide', size(process.env.FIT_VIEW, '640x360'), keys, { width: 817, height: 645 }],
+    ['narrow', size(null, '390x844'), ['abbess', 'king', 'jamsheed', 'thrall'], null]];
+  if (process.env.FIT_VIEW) runs.pop();
+  for (const [label, view, foes, then] of runs) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(label, view);
+    const how = process.env.FIT_ARGS ? process.env.FIT_ARGS.split(' ') : ['--autoplay=idle', `--wild=${foes[0]}`];
+    await c.start(ctx.base, [...how, `--fit-tour=${foes.join(',')}`, ...(label === 'wide' && close.length ? [`--fit-close=${close.join(',')}`] : []), `--fit-hold=${shots ? 6 : 0.3}`], [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 600 * 1000;
+    while (Date.now() < end && !c.find(/^FITTOUR done/) && !c.errors.length) {
+      await sleep(250);
+      if (!shots) continue;
+      const due = c.lines.filter((l) => /^(FITCHECK \S+ shot=home|FITVIEW) /.test(l));
+      while (taken < due.length) {
+        const [, key, shot] = /foe=(\w+) shot=(\w+)/.exec(due[taken++]);
+        await sleep(600);
+        fs.mkdirSync(shots, { recursive: true });
+        await c.page.screenshot({ path: path.join(shots, `${key}-${view.width}x${view.height}${shot === 'home' ? '' : `-${shot}`}.png`) }).catch(() => {});
+      }
+    }
+    if (then && !c.errors.length) {
+      await c.page.setViewportSize(then);
+      await waitUntil([c], () => c.find(/^FITTOUR resized/), 90);
+    }
+    notes.push(...errorNotes([c]));
+    const lines = c.lines.filter((l) => /^FITCHECK /.test(l));
+    const want = foes.length + (label === 'wide' ? 5 * close.length : 0) + (then ? 1 : 0);
+    if (lines.length !== want) { ok = false; notes.push(`${label}: wanted ${want} FITCHECK lines, saw ${lines.length}`); }
+    const bad = [];
+    lines.forEach((l, i) => {
+      const kv = Object.fromEntries(l.split(' ').slice(1).map((p) => p.split('=')));
+      // Under the panel (or, in the finisher, the cinematic bar) by most of the margin (3% of the screen; the fit aims at
+      // all of it), feet on the screen; and no step back for a foe of ordinary height. A punch only has to clear it.
+      const margin = kv.shot === 'punch' ? 0.02 : 0.025;
+      const good = Number(kv.height) > 1 && Number(kv.top_px) >= Number(kv.panel_px) + margin * Number(kv.screen_px) &&
+        Number(kv.feet_px) <= Number(kv.screen_px) && (kv.foe !== 'wight' || Number(kv.cam_tall) === 0);
+      if (!good) { ok = false; bad.push(l); }
+      if (kv.shot === 'home') notes.push(`${good ? 'ok ' : 'BAD'} ${label}${then && i === lines.length - 1 ? ' resized' : ''}: ${l.slice(9)}`);
+    });
+    notes.push(`${label}: ${lines.length - bad.length} of ${lines.length} shots whole${bad.map((l) => `\n        BAD ${l}`).join('')}`);
+    await c.close();
+  }
+  return { ok, notes };
+}, true);
+
 // ---- 2b. tower walls (world_bot.gd): the tower opens directly (--shot-when=towermap
 // with no --shot only routes the land to the tower) and the bot works in logic steps.
 

@@ -85,6 +85,114 @@ func _golden_tick() -> void:
 		print("GOLDEN ready ", _gname)
 
 
+## The camera fit's tour (tools/check.js `duel-fit`; `--fit-tour=abbess,king,guardian3`, with `--autoplay=idle`): the
+## fight is held and each foe is faced in turn (a land or quest foe's id, "jamsheed", or a tower kind and tier). Once it
+## is dressed and the camera has settled, "FITCHECK" says where the real camera draws its head and feet and the panel's
+## bottom, and the fit waits `--fit-hold=SECONDS` for a picture. The last foe stays; a resized window is checked again.
+var _fit_hold := 0.3
+## `--fit-close=a,b`: these foes in the closer shots too (a camera punch, the blade lock, the push-in, the finisher).
+var _fit_close := PackedStringArray()
+
+
+func fit_tour(list: String) -> void:
+	Run.title_seen = true
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--fit-close="):
+			_fit_close = a.trim_prefix("--fit-close=").split(",", false)
+		if a.begins_with("--fit-hold="):
+			_fit_hold = a.trim_prefix("--fit-hold=").to_float()
+	_fit_run(list.split(",", false))
+
+
+func _fit_wait(seconds: float) -> void:
+	await d.get_tree().create_timer(seconds, true, false, true).timeout
+
+
+func _fit_run(keys: PackedStringArray) -> void:
+	while d == null or not d.is_inside_tree() or not d.started:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	d._hold_until = Time.get_ticks_msec() + 3600000
+	for i in keys.size():
+		var key := keys[i]
+		# The first key names the foe the duel started with (--wild=), so its own way in is checked too.
+		if i > 0:
+			_fit_face(key)
+		var mj: Variant = d.enemy.get(&"_mj")
+		while mj != null and is_instance_valid(mj) and not mj.get(&"_taken"):
+			await _fit_wait(0.1)
+		await _fit_wait(2.0)
+		_fit_say(key)
+		await _fit_wait(_fit_hold)
+		if key in _fit_close:
+			await _fit_close_shots(key)
+	print("FITTOUR done")
+	var size := d.get_viewport().get_visible_rect().size
+	while d.get_viewport().get_visible_rect().size == size:
+		await _fit_wait(0.2)
+	await _fit_wait(3.0)
+	_fit_say(keys[keys.size() - 1])
+	print("FITTOUR resized")
+
+
+## The shots are the duel's own calls, so what is checked is what a fight draws.
+func _fit_close_shots(key: String) -> void:
+	d.fx._punch(float(Tune.B1.perfect_fov))
+	_fit_say(key, "punch")
+	await _fit_wait(0.8)
+	d._lock_start(false)
+	await _fit_wait(1.0)
+	_fit_say(key, "lock")
+	await _fit_wait(_fit_hold)
+	d.lock = -1.0
+	d.e_state = Duel.EState.IDLE
+	d.open_reason = ""
+	d.fx._push_in()
+	await _fit_wait(1.0)
+	_fit_say(key, "push")
+	await _fit_wait(_fit_hold)
+	d.fx._finisher_cam()
+	await _fit_wait(1.0)
+	_fit_say(key, "execute")
+	await _fit_wait(_fit_hold)
+	d.cinematic = 1.0
+	d.fx._finisher_cam()
+	await _fit_wait(1.0)
+	_fit_say(key, "finisher")
+	await _fit_wait(_fit_hold)
+	d.cinematic = 0.0
+	d.fx._cam_release(0.1)
+	await _fit_wait(0.8)
+
+
+func _fit_face(key: String) -> void:
+	var tower := key.rstrip("12345")
+	var def: EnemyDef
+	var enc := {"id": "test"}
+	if tower in ["guardian", "elite", "lesser"]:
+		var tier := int(key.trim_prefix(tower))
+		def = EnemyDef.make_encounter(tower, tier, 0)
+		enc["kind"] = tower
+		Run.data.floor = tier
+		key = FighterVisual.tower_key(tower, tier)
+	else:
+		def = EnemyDef.make_wild(key)
+		enc["wild"] = key
+	var old := d.enemy
+	var node := FighterVisual.add_foe(d, key, def.look)
+	d.stage._face({"node": node, "def": def, "enc": enc}, 0.0)
+	old.queue_free()
+
+
+func _fit_say(key: String, shot := "home") -> void:
+	if _fit_hold > 1.0 and shot != "home" and shot != "punch":
+		print("FITVIEW foe=%s shot=%s" % [key, shot])
+	var h := d.get_viewport().get_visible_rect().size.y
+	var foot := d.to_global(d.DuelFit.feet(d))
+	var top := d.cam.unproject_position(foot + Vector3(0.0, d.foe_height, 0.0)).y
+	print("FITCHECK foe=%s shot=%s top_px=%d panel_px=%d feet_px=%d screen_px=%d cam_tall=%.3f height=%.2f" % [key, shot,
+		roundi(top), roundi(h * 0.1 if d.cinematic >= 0.5 else Hud.panel_bottom()), roundi(d.cam.unproject_position(foot).y), roundi(h), d.cam_tall, d.foe_height])
+
+
 ## Effects on show (fx.gd; tools/fx_shots.js): `--fxshow=cut` (or heavy, hurt, parry, perfect, break, slam,
 ## death, bolt, frost, ward, hush, loot) holds the fight after its opening and plays the effect again 1.5 s after each stop;
 ## play n stops time FXSTEP * (n - 1) s into the effect and prints "FXSHOW hold <n>": tools/fx_shots.js takes a strip.

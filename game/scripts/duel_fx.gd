@@ -5,6 +5,7 @@ const Mats := preload("res://scripts/mats.gd")  # every material and shader is m
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Tick := preload("res://scripts/combat_tick.gd")
+const Fit := preload("res://scripts/duel_fit.gd")
 const Fx := preload("res://scripts/fx.gd")  # the cel look's effects; the other looks keep the sparks alone
 
 ## The ink-and-cel look: cuts, blood, parries, spells and deaths draw Fx's effects too.
@@ -49,6 +50,18 @@ func _cam_to(pos: Vector3, look: Vector3, t: float, fov := 55.0) -> void:
 	_cam_tw.tween_property(self, "fov_base", fov, t)
 
 
+## A closer shot, moved back as far as a tall foe needs (duel_fit.gd).
+func _cam_near(pos: Vector3, look: Vector3, t: float, fov: float) -> void:
+	var at := Fit.shot(d, pos, look, fov)
+	_cam_to(at[0], at[1], t, fov)
+
+
+## A sudden zoom that eases back by itself (_update_camera): never so far that the foe's top goes under the panel.
+func _punch(fov: float) -> void:
+	var want: float = Look.fov(fov, d.get_viewport().get_visible_rect().size)
+	d.cam.fov = maxf(want, minf(d.cam.fov, Fit.least_fov(d)))
+
+
 ## The low side shot used when a foe waits to be finished or executed. The side
 ## is the one away from any other foes; the camera stays above the ground.
 func _finisher_cam() -> void:
@@ -63,7 +76,7 @@ func _finisher_cam() -> void:
 	var pos := mid + across * side * back + Vector3(0.0, float(Tune.B1.fin_y) - mid.y, 0.0)
 	_clamp_ground = true
 	# _look is in this node's space; the clash point is in world space. Both fighters in frame, the foe nearer the middle.
-	_cam_to(pos, _fight_look(), float(Tune.B1.fin_time), float(Tune.B1.fin_fov))
+	_cam_near(pos, _fight_look(), float(Tune.B1.fin_time), float(Tune.B1.fin_fov))
 
 
 ## Between the fighters, nearer the foe (Tune.B1.fin_look): what the finishing shots look at.
@@ -82,7 +95,7 @@ func _push_in() -> void:
 	var keep := float(Tune.B1.push_min_dist)
 	if away.length() < keep:
 		pos = foe + (away.normalized() if away.length() > 0.01 else (_cam_pos - foe).normalized()) * keep
-	_cam_to(pos, look, float(Tune.B1.push_time), float(Tune.B1.push_fov))
+	_cam_near(pos, look, float(Tune.B1.push_time), float(Tune.B1.push_fov))
 
 
 ## Ease back to the normal camera.
@@ -271,7 +284,7 @@ func cut_landed(v: Vector2, letter: String, ender: bool) -> void:
 	cel_cut(d.enemy.get_clash_point(), v, ender)
 	if ender:
 		d._shake = maxf(d._shake, float(Tune.B1.ender_shake))
-		d.cam.fov = float(Tune.B1.ender_fov)
+		_punch(float(Tune.B1.ender_fov))
 		d.enemy.flash(Tune.B1.ender_flash)
 		d.sfx.layer("L2")
 		_burst(d.enemy.get_clash_point(), 8)
@@ -297,7 +310,7 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		if perfect:
 			Fx.shockwave(d, cel_feet(d.player).lerp(cel_feet(d.enemy), 0.6), 1.6)
 	if perfect:
-		d.cam.fov = float(Tune.B1.perfect_fov)
+		_punch(float(Tune.B1.perfect_fov))
 		d.sfx.layer("L3")
 		_burst(mid, 28)
 		_burst2(mid, int(Tune.B1.perfect_sparks))
@@ -308,7 +321,7 @@ func parried(perfect: bool, mid: Vector3) -> void:
 		if d.pvp.is_empty():
 			_hitstop(Tick.q(float(Tune.READ.panel_freeze)))
 	else:
-		d.cam.fov = float(Tune.B1.parry_fov)
+		_punch(float(Tune.B1.parry_fov))
 		d.sfx.play("clang", 0.0, 0.08, 1.16 if cel else 1.0)
 		_burst(mid, 28)
 		_slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
