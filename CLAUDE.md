@@ -30,6 +30,9 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
+  - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
+    what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
+    ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.

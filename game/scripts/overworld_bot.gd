@@ -77,6 +77,8 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/build_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--clan-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/clan_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--delf-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/delf_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--cleanse-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/cleanse_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	for a in OS.get_cmdline_user_args():
@@ -140,7 +142,35 @@ func _bot_dir(delta: float) -> Vector3:
 		_bot_step += 1
 		_bot_wait = 0.5
 		return Vector3.ZERO
-	return _walk_to(best.pos, delta)
+	return _walk_to(best.pos if _dry(ow.hero_pos, best.pos) else _by_bridge(best.pos), delta)
+
+
+## Whether the straight way from a to b, but for the last reach of it, crosses no water.
+func _dry(a: Vector3, b: Vector3) -> bool:
+	for i in range(1, int((a.distance_to(b) - 2.5) / 0.5)):
+		var p := a.move_toward(b, i * 0.5)
+		if Land.is_water(p.x, p.z):
+			return false
+	return true
+
+
+## Where to walk next to reach `goal` over the canal: the near end of the nearest bridge, then its far end.
+func _by_bridge(goal: Vector3) -> Vector3:
+	var h := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	var r := Rect2()
+	var bd := INF
+	for i in range(1, Land.BRIDGES.size()):  # the first spans the river, the other way about
+		var d: float = (Land.BRIDGES[i] as Rect2).get_center().distance_to(h)
+		if d < bd:
+			bd = d
+			r = Land.BRIDGES[i]
+	if bd > 60.0:
+		return goal
+	var c := r.get_center()
+	var on_it := absf(h.x - c.x) < 1.2
+	# Level with it: across, to the goal's side. Else to the end on the hero's side.
+	var z := r.end.y + 1.0 if (goal.z if on_it else h.y) > c.y else r.position.y - 1.0
+	return Vector3(c.x, 0, z)
 
 
 func golden_begin(shot_name: String) -> void:
@@ -2471,7 +2501,7 @@ func _lt_collect() -> void:
 	while ow.loot != null and not ow.loot.live.is_empty() and guard < 20:
 		guard += 1
 		var k: Dictionary = ow.loot.live[0]
-		_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+		_ar_put(k.pos)
 		await _qb_frames(3)
 
 
@@ -2575,7 +2605,7 @@ func _lt_main() -> void:
 			var k: Dictionary = ow.loot.live[0]
 			var before := Run.mat(k.d.id)
 			var owned: bool = Run.data.inventory.has(k.d.id)
-			_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+			_ar_put(k.pos)
 			await _qb_frames(3)
 			qb_check(not ow.loot.live.has(k), "walking onto %s picks it up" % k.d.id)
 			if Craft.MATS.has(k.d.id):

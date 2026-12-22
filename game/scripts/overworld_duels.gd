@@ -44,7 +44,8 @@ func _process(delta: float) -> void:
 		qfoes = (load("res://scripts/quest_foes.gd") as GDScript).new(ow)
 
 
-func _start_duel(e: Dictionary) -> void:
+## drop: how far the hero fell onto e to start it (Duel.drop).
+func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	if ow.duel != null:
 		return
 	if ow.hud.screen != "":
@@ -79,6 +80,7 @@ func _start_duel(e: Dictionary) -> void:
 	ow.duel.host = ow
 	ow.duel.player = ow.hero
 	ow.duel.foes = foes
+	ow.duel.drop = drop
 	ow.hud.visible = false
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:

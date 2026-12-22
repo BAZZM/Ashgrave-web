@@ -32,6 +32,9 @@ const ARMOUR := {glance_cut = 0.5, glance_cap = 0.6, acc_base = 10.0, acc_per_le
 ## land `dmg` harder and the hero's parries add `posture` less to its bar, up to `max` levels. PvE only; the tutorial
 ## fight is left alone.
 const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
+## The drop attack: landing within `reach` of a land foe, `min` units or more below where the jump or fall began, opens the
+## fight with this share of its posture gone: `share` plus `per_unit` for each unit past `min`, at most `most`.
+const DROP := {min = 2.5, reach = 2.4, share = 0.3, per_unit = 0.03, most = 0.65}
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 

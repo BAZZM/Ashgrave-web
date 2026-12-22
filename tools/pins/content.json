@@ -13948,6 +13948,13 @@
     "sfx_pool": 12
    },
    "CV": 3,
+   "DROP": {
+    "min": 2.5,
+    "most": 0.65,
+    "per_unit": 0.03,
+    "reach": 2.4,
+    "share": 0.3
+   },
    "GAP": {
     "dmg": 0.25,
     "free": 2.0,
@@ -15265,6 +15272,9 @@
    ],
    "CANAL_K": 1.5,
    "CHUNK": 40.0,
+   "DELF": "Vector2(168.0, -28.0)",
+   "DELF_R": 34.0,
+   "DELF_Y": 2.2,
    "DISTRICTS": [
     ["Market", 0, -6],
     ["Castle Ward", -22, -24],
