@@ -495,7 +495,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 			return true
 		return false
 	if not on() or auto or _nearest() > 40.0 and not (event is InputEventKey and not event.pressed):
-		return false
+		# Too far off to strike: the strike keys still do not open a page in the middle of a raid.
+		return on() and not auto and event is InputEventKey and event.pressed and event.keycode in [KEY_J, KEY_K]
 	return fight.input(h, event)
 
 

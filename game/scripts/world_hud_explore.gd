@@ -263,7 +263,8 @@ func draw(s: Vector2) -> void:
 	if _trk_rev != Quests.rev:
 		_trk_rev = Quests.rev
 		_trk = h.tracker_lines()
-	var gd: Variant = world.get("guide")
+	# Its lines step aside while raiders are about (raid.gd).
+	var gd: Variant = world.get("guide") if world.get("raid") == null or not world.raid.on() else null
 	var detour: bool = gd != null and gd.job != ""
 	var qy := 166.0 if world.is_land and (detour or not Run.data.task.is_empty()) else 140.0
 	for line in ([] if war != null else _trk):

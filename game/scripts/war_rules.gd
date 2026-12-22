@@ -166,7 +166,7 @@ const RAID := {
 		{"w": "iron_longsword", "r": "hunters_bow", "wear": ["duelists_hood", "duelists_leathers"]},
 		{"w": "wardens_brand", "wear": ["duelists_hood", "worn_plate"]},
 	],
-	"crew": 3, "names": ["Hollow Reed", "Two Knots", "Ash Heron", "Old Bell", "Wren", "Salt Moth", "Low Lantern"],
+	"crew": 2, "names": ["Hollow Reed", "Two Knots", "Ash Heron", "Old Bell", "Wren", "Salt Moth", "Low Lantern"],
 	# how well they answer a blow (percent), how many go for one defender at a time, and from how far
 	"skill": 45, "at_once": 2, "see": 1500, "leash": 2200, "pace": 60,
 	# they gather this far out from the wall, at most and at least
