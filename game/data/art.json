@@ -2,6 +2,7 @@
   "rarities": ["common", "uncommon", "rare", "legendary"],
   "icons": {
     "gravecutter": {"icon": "icon_wardens_brand", "rarity": "uncommon"}, "oathkeeper": {"icon": "icon_iron_longsword", "rarity": "rare"}, "rook_talons": {"icon": "icon_twin_fangs", "rarity": "uncommon"}, "choir_needles": {"icon": "icon_frostbite_pair", "rarity": "rare"}, "barrow_cleaver": {"icon": "icon_stormcleaver", "rarity": "uncommon"}, "ashen_headsman": {"icon": "icon_pyre_greatsword", "rarity": "rare"}, "iron_longsword": {"icon": "icon_iron_longsword", "rarity": "common"},
+    "heron_blade": {"icon": "icon_iron_longsword", "rarity": "uncommon"}, "wickkeepers_hood": {"icon": "icon_duelists_hood", "rarity": "rare"}, "unwritten_pair": {"icon": "icon_twin_fangs", "rarity": "rare"},
     "wardens_brand": {"icon": "icon_wardens_brand", "rarity": "uncommon"},
     "twin_fangs": {"icon": "icon_twin_fangs", "rarity": "uncommon"},
     "frostbite_pair": {"icon": "icon_frostbite_pair", "rarity": "rare"},

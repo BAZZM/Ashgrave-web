@@ -65,6 +65,10 @@
   "precentor": {"kind": "boss", "pools": ["ruin"], "gold": 220, "signature": [["choir_fork", "uncommon"]]},
   "king": {"kind": "boss", "pools": ["ruin", "grave"], "gold": 420, "signature": [["crown_shard", "rare"], ["ashen_headsman", "rare"]]},
 
+  "heron": {"kind": "boss", "pools": ["mire"], "gold": 80, "signature": [["rook_feather", "uncommon"], ["heron_blade", "uncommon"]]},
+  "wickkeeper": {"kind": "boss", "pools": ["ruin"], "gold": 150, "signature": [["cinder_vial", "rare"], ["wickkeepers_hood", "rare"]]},
+  "unwritten": {"kind": "boss", "pools": ["ruin", "sworn"], "gold": 280, "signature": [["red_thread", "common"], ["unwritten_pair", "rare"]]},
+
   "jamsheed": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "entries": [
    {"id": "tally_page", "rarity": "common", "first": true},
    {"one_of": ["wardens_brand", "twin_fangs", "frostbite_pair", "pyre_greatsword", "stormcleaver", "gravecutter", "oathkeeper", "rook_talons", "choir_needles", "barrow_cleaver", "ashen_headsman"], "rarity": "rare", "chance": 0.1},
@@ -84,6 +88,8 @@
   "choir_needles": {"rarity": "rare", "a": {"$color": "#7B4DDB"}},
   "barrow_cleaver": {"rarity": "uncommon", "a": {"$color": "#4A8F5A"}},
   "ashen_headsman": {"rarity": "rare", "a": {"$color": "#B3121B"}},
+  "heron_blade": {"rarity": "uncommon", "a": {"$color": "#5F86B5"}},
+  "unwritten_pair": {"rarity": "rare", "a": {"$color": "#D8D0BC"}},
   "iron_longsword": {"rarity": "common"},
   "wardens_brand": {"rarity": "uncommon", "a": {"$color": "#B07A34"}, "span": [0.17, 1.52]},
   "twin_fangs": {"rarity": "uncommon", "a": {"$color": "#8C6A5A"}, "span": [0.12, 1.0]},
