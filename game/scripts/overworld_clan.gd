@@ -20,6 +20,7 @@ var square: Array = []
 var why := ""
 var _key: Array = []
 var _next := 0
+var _work_at := 0
 var _ghost: MultiMeshInstance3D
 var _ghost_mat: StandardMaterial3D
 
@@ -71,6 +72,7 @@ func _show() -> void:
 	var b: Variant = ow.builder()
 	b.camp = Clan.camp(state()) if has() else []
 	b.cord = Clan.CORDS[state().cord] if has() else b.cord
+	_wear(b)
 	b._rebuild()
 	for p in b.camp:
 		if p[0] in ["vault", "standard"]:
@@ -110,6 +112,8 @@ func _gate() -> int:
 
 
 func tick() -> void:
+	if has():
+		_hammer()
 	if not planting:
 		return
 	square = Clan.square_at(ow.hero_pos.x, ow.hero_pos.z)
@@ -226,6 +230,141 @@ func move(id: String, n: int, inward: bool) -> String:
 		Run.add_mat(id, -n if inward else n)
 		Run.save()
 	return no
+
+
+## ---- Walls: paid for from the vault, then hammered up while the hero is on the land
+
+
+## The materials in a price, in words ("" for nothing); what comes back is left out.
+static func words(cost: Dictionary) -> String:
+	var parts: Array = []
+	for id in cost:
+		if int(cost[id]) > 0:
+			parts.append("%d %s" % [cost[id], Craft.MATS[id].name if Craft.MATS.has(id) else id])
+	return ", ".join(parts)
+
+
+## The rules name a material by its id; people get its name.
+static func _said(no: String) -> String:
+	for id in Craft.MATS:
+		if no.ends_with(" " + id):
+			return no.trim_suffix(id) + String(Craft.MATS[id].name).to_lower()
+	return no
+
+
+## Whether the vault could pay for wheel choice `what` (0 timber, 1 stone, 2 mend) on this stretch: "" or why not.
+func why_not_raise(p: Array, what: int) -> String:
+	var no := Clan.act(state().duplicate(true), _order([Clan.key_of(p)], what), now())
+	return _said(no)
+
+
+func _order(keys: Array, what: int) -> Dictionary:
+	return {"do": "mend", "by": me(), "keys": keys} if what == 2 else {"do": "raise", "by": me(), "keys": keys, "to": what + 1}
+
+
+func raise_one(p: Array, what: int) -> String:
+	return _pay_for([Clan.key_of(p)], what)
+
+
+## Everything the vault can pay for: the next material for each stretch that is behind (what = 0 or 1), or mending (2).
+func raise_all() -> String:
+	return "The walls are as strong as anyone knows how to build" if int(state().stage) >= Clan.TIERS.size() - 1 else _pay_for(Clan.edge(state()), int(state().stage))
+
+
+func mend_all() -> String:
+	return _pay_for(Clan.edge(state()), 2)
+
+
+func _pay_for(keys: Array, what: int) -> String:
+	var was := int(state().stage)
+	var no := Clan.act(Run.data.clan, _order(keys, what), now())
+	if no == "":
+		_show()
+		Run.save()
+		if int(state().stage) > was:
+			ow.hud.announce(Clan.STAGES[int(state().stage)])
+	return _said(no)
+
+
+## What the whole ring still needs: {"what": 0 or 1 or -1, "cost": {id: n}, "left": stretches}, and the same for mending.
+func next_job() -> Dictionary:
+	var to := int(state().stage) + 1
+	return {"left": 0, "cost": {}} if to >= Clan.TIERS.size() else _job(to)
+
+
+func mending() -> Dictionary:
+	return _job(-1)
+
+
+func _job(to: int) -> Dictionary:
+	var out := {"left": 0, "cost": {}}
+	for k in Clan.edge(state()):
+		var w := Clan.wall(state(), k)
+		if to >= 0 and w[0] >= to or to < 0 and w[2] >= int(Clan.TIERS[w[0]].health):
+			continue
+		out.left += 1
+		var pr := Clan.price(state(), k, to)
+		for id in pr:
+			if int(pr[id]) > 0:
+				out.cost[id] = int(out.cost.get(id, 0)) + int(pr[id])
+	return out
+
+
+## A stretch in a line, for the wheel: what choice `what` costs, or how it stands.
+func wall_text(p: Array, what: int) -> String:
+	var k := Clan.key_of(p)
+	var w := Clan.wall(state(), k)
+	if what >= 0:
+		var no := why_not_raise(p, what)
+		var cost := words(Clan.price(state(), k, -1 if what == 2 else what + 1))
+		return no if no != "" else cost if cost != "" else "Free"
+	return "%d of %d" % [w[1], Clan.TIERS[w[0]].health]
+
+
+## Paid stretches go up while the hero is on the land or by it: the three nearest at a time, about six seconds each.
+func _hammer() -> void:
+	var t := Time.get_ticks_msec()
+	if t < _work_at:
+		return
+	var secs := minf((t - _work_at + 500) / 1000.0, 1.0)
+	_work_at = t + 500
+	if not Clan.holds(state(), ow.hero_pos.x, ow.hero_pos.z, 12.0):
+		return
+	hammer(secs)
+
+
+func hammer(secs: float) -> void:
+	var due: Array = []
+	for k in state().walls:
+		var w: Array = state().walls[k]
+		if w[1] < w[2]:
+			var at: PackedStringArray = k.split(",")
+			due.append([Vector2(float(at[0]) * 4.0 - ow.hero_pos.x, float(at[1]) * 4.0 - ow.hero_pos.z).length(), k])
+	if due.is_empty():
+		return
+	due.sort()
+	var changed := false
+	for d in due.slice(0, 3):
+		var w: Array = state().walls[d[1]]
+		var full: int = Clan.TIERS[w[0]].health
+		Clan.act(Run.data.clan, {"do": "work", "by": me(), "key": d[1], "n": maxi(int(full * secs / 6.0), 1)}, now())
+		# The land is drawn again only when a stretch has grown enough to see.
+		changed = changed or floori(w[1] * 4.0 / full) != floori(Clan.wall(state(), d[1])[1] * 4.0 / full)
+	if changed:
+		_wear(ow.build)
+		ow.build._rebuild()
+		ow._collect_ents()
+		ow.mover.settle_position("wall")
+		Run.save()
+
+
+func _wear(b: Variant) -> void:
+	b.wear = {}
+	for p in b.camp:
+		if b.PIECES[p[0]].kind == "edge":
+			var w := Clan.wall(state(), Clan.key_of(p))
+			if w[1] < int(Clan.TIERS[w[0]].health):
+				b.wear[b.slot(p)] = floorf(w[1] * 4.0 / float(Clan.TIERS[w[0]].health)) / 4.0 if w[1] * 4 >= int(Clan.TIERS[w[0]].health) else (0.1 if w[1] > 0 else 0.0)
 
 
 ## ---- Drawing

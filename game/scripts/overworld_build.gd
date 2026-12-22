@@ -29,6 +29,10 @@ const PIECES := {
 	# A clan's camp (clan.gd): it comes with the claim, so it is not in ORDER and not taken down piece by piece.
 	"pale": {"short": "FENCE", "label": "Camp fence", "kind": "edge", "cost": {}, "tall": true},
 	"campgate": {"short": "GATE", "label": "Camp gate", "kind": "edge", "cost": {}, "tall": true},
+	"palisade": {"short": "TIMBER", "label": "Timber wall", "kind": "edge", "cost": {}, "tall": true},
+	"timbergate": {"short": "GATE", "label": "Timber gate", "kind": "edge", "cost": {}, "tall": true},
+	"rampart": {"short": "STONE", "label": "Stone wall", "kind": "edge", "cost": {}, "tall": true},
+	"stonegate": {"short": "GATE", "label": "Stone gate", "kind": "edge", "cost": {}, "tall": true},
 	"standard": {"short": "BANNER", "label": "Clan banner", "kind": "prop", "cost": {}},
 	"vault": {"short": "VAULT", "label": "Clan vault", "kind": "prop", "cost": {}},
 }
@@ -54,6 +58,8 @@ var pick := "floor"
 var camp: Array = []
 var cord := Color("#D23A2A")
 var _dyes := {}
+## How whole a stretch of the camp's wall is, 0 to 1, by its slot; those not named are whole.
+var wear := {}
 ## Craft stations among the pieces, as land entities (Overworld._collect_ents adds them).
 var ents: Array = []
 var _root: Node3D
@@ -357,11 +363,33 @@ func cost_text(id: String) -> String:
 func pointed() -> int:
 	if not mouse or Look.touch():
 		return _nearest(spot())
+	return _on_ray(Run.data.builds)[0]
+
+
+## The stretch of the camp's wall the mouse is on, or -1 when it is on none or on something of the player's before it.
+func pointed_camp() -> int:
+	if camp.is_empty():
+		return -1
+	if not mouse or Look.touch():
+		var t := spot()
+		var near := -1
+		var nd := 3.0
+		for i in camp.size():
+			var d := Vector2(t.x, t.z).distance_to(centre(camp[i]))
+			if PIECES[camp[i][0]].kind == "edge" and d < nd:
+				nd = d
+				near = i
+		return near
+	var hit := _on_ray(camp)
+	return hit[0] if hit[0] >= 0 and PIECES[camp[hit[0]][0]].kind == "edge" and hit[1] < _on_ray(Run.data.builds)[1] else -1
+
+
+## [the first of `list` under the mouse or -1, how far off].
+func _on_ray(list: Array) -> Array:
 	var from: Vector3 = ow.cam.project_ray_origin(at)
 	var dir: Vector3 = ow.cam.project_ray_normal(at)
 	var best := -1
 	var bd := INF
-	var list: Array = Run.data.builds
 	for i in list.size():
 		if centre(list[i]).distance_to(Vector2(ow.hero_pos.x, ow.hero_pos.z)) > MOUSE_REACH + CELL:
 			continue
@@ -374,7 +402,7 @@ func pointed() -> int:
 				if d < bd:
 					bd = d
 					best = i
-	return best
+	return [best, bd]
 
 
 ## Build piece p if the rules allow it, paying its cost. Returns "" or why not.
@@ -569,14 +597,30 @@ func _solids_of(p: Array) -> Array:
 			return [Solids.box(c.x, c.y, 0.0, 1.2, 1.2, -INF, b + 0.8)]
 		"bench":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 2.0, 0.9, -INF, b + 0.92)]
-		"pale":
-			return [Solids.box(c.x, c.y, yaw, CELL, 0.25, -INF, b + 2.2)]
-		"campgate":
+		"pale", "palisade", "rampart":
+			var up := _whole(p)
+			if up <= 0.0:
+				return []  # down: a gap to walk through
+			return [Solids.box(c.x, c.y, yaw, CELL, {"pale": 0.25, "palisade": 0.4, "rampart": 0.9}[p[0]], -INF, b + _high(p) * up)]
+		"campgate", "timbergate", "stonegate":
 			var post := Vector2(1.7, 0) if int(p[3]) == 0 else Vector2(0, 1.7)
-			return [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, 0.5, -INF, b + 3.8), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, 0.5, -INF, b + 3.8)]
+			var thick: float = {"campgate": 0.5, "timbergate": 0.7, "stonegate": 1.0}[p[0]]
+			var tall := b + _high(p) * _whole(p)
+			return [] if _whole(p) <= 0.0 else [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, thick, -INF, tall), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, thick, -INF, tall)]
 		"vault":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 1.8, 1.1, -INF, b + 1.15)]
 	return []
+
+
+## How high a stretch of the camp's wall stands when whole.
+func _high(p: Array) -> float:
+	return {"pale": 2.2, "palisade": 3.2, "rampart": 4.0, "campgate": 3.8, "timbergate": 4.2, "stonegate": 4.6}[p[0]]
+
+
+## How much of that height stands now: a stretch half built or half broken is low, one that is down is 0.
+func _whole(p: Array) -> float:
+	var f: float = wear.get(slot(p), 1.0)
+	return f if f <= 0.0 or f >= 1.0 else lerpf(0.35, 1.0, f)
 
 
 ## The height a roof's eaves sit at: the top of the walls round its cell.
@@ -641,19 +685,66 @@ func boxes(p: Array) -> Array:
 				var o3 := -1.75 + i * 0.5
 				var at3 := c + (Vector2(o3, 0) if int(p[3]) == 0 else Vector2(0, o3))
 				var foot := Land.height(at3.x, at3.y) - 0.3
-				var high := b + (2.35 if i % 2 == 0 else 2.1)
+				var up := _whole(p)
+				var high := b + (2.35 if i % 2 == 0 else 2.1) * up if up > 0.0 else b + (0.5 if i % 3 == 0 else 0.15)
 				add.call("wood", Vector3(at3.x, (foot + high) * 0.5, at3.y), Vector3(0.44, high - foot, 0.18), yaw)
-			for y in [0.6, 1.7]:
+			for y in [0.6, 1.7] if _whole(p) >= 0.85 else [0.6] if _whole(p) > 0.0 else []:
 				add.call("plank", Vector3(c.x, b + y, c.y), Vector3(CELL, 0.16, 0.3), yaw)
 		"campgate":
 			for side in [-1.7, 1.7]:
 				var at4 := c + (Vector2(side, 0) if int(p[3]) == 0 else Vector2(0, side))
 				var foot2 := Land.height(at4.x, at4.y) - 0.3
-				add.call("wood", Vector3(at4.x, (foot2 + b + 3.8) * 0.5, at4.y), Vector3(0.5, b + 3.8 - foot2, 0.5), yaw)
+				var post2 := b + maxf(3.8 * _whole(p), 0.4)
+				add.call("wood", Vector3(at4.x, (foot2 + post2) * 0.5, at4.y), Vector3(0.5, post2 - foot2, 0.5), yaw)
+				if _whole(p) < 1.0:
+					continue
 				add.call("cord", Vector3(at4.x, b + 2.9, at4.y), Vector3(0.6, 0.3, 0.6), yaw)
 			# Two beams, the upper one longer: the shape of a shrine gate.
-			add.call("plank", Vector3(c.x, b + 3.1, c.y), Vector3(CELL, 0.22, 0.3), yaw)
-			add.call("plank", Vector3(c.x, b + 3.85, c.y), Vector3(CELL + 1.4, 0.3, 0.6), yaw)
+			if _whole(p) >= 1.0:
+				add.call("plank", Vector3(c.x, b + 3.1, c.y), Vector3(CELL, 0.22, 0.3), yaw)
+				add.call("plank", Vector3(c.x, b + 3.85, c.y), Vector3(CELL + 1.4, 0.3, 0.6), yaw)
+		"palisade", "rampart":
+			var stand := _whole(p)
+			var low := hs.x - 0.3
+			var stone: bool = p[0] == "rampart"
+			if stand <= 0.0:
+				# Down: what is left lies in heaps, low enough to step over.
+				for i in 4:
+					var o5 := -1.5 + i * 1.0
+					var at5 := c + (Vector2(o5, 0.2 * (i % 2)) if int(p[3]) == 0 else Vector2(0.2 * (i % 2), o5))
+					add.call("wallstone" if stone else "wood", Vector3(at5.x, Land.height(at5.x, at5.y) + 0.05, at5.y), Vector3(0.7, 0.4, 0.6), yaw + i * 0.7)
+			else:
+				var body := b + _high(p) * stand
+				if stone:
+					# A battered stone foot, timber and plaster above it, and a tiled cap once it is whole.
+					var foot3 := minf(b + 2.4, body)
+					add.call("wallstone", Vector3(c.x, (low + foot3) * 0.5, c.y), Vector3(CELL + 0.5, foot3 - low, 1.0), yaw)
+					if body > foot3 + 0.1:
+						add.call("plank", Vector3(c.x, (foot3 + body) * 0.5, c.y), Vector3(CELL + 0.3, body - foot3, 0.7), yaw)
+				else:
+					add.call("wood", Vector3(c.x, (low + body) * 0.5, c.y), Vector3(CELL + 0.2, body - low, 0.4), yaw)
+					for side in [-1.0, 0.0, 1.0]:
+						var at6 := c + (Vector2(side * 1.35, 0) if int(p[3]) == 0 else Vector2(0, side * 1.35))
+						add.call("plank", Vector3(at6.x, (low + body) * 0.5 + 0.1, at6.y), Vector3(0.3, body - low + 0.2, 0.6), yaw)
+				if stand >= 1.0:
+					for side in [-1.0, 1.0]:
+						var out3 := Vector2(0, side * 0.32) if int(p[3]) == 0 else Vector2(side * 0.32, 0)
+						add.call("tile", Vector3(c.x + out3.x, body + 0.16, c.y + out3.y), Vector3(CELL + 0.6, 0.16, 0.85 if stone else 0.7), yaw, side * 0.45)
+		"timbergate", "stonegate":
+			var stand2 := _whole(p)
+			var heavy: bool = p[0] == "stonegate"
+			var tall := b + maxf(_high(p) * stand2, 0.4)
+			for side in [-1.7, 1.7]:
+				var at7 := c + (Vector2(side, 0) if int(p[3]) == 0 else Vector2(0, side))
+				var foot4 := Land.height(at7.x, at7.y) - 0.3
+				add.call("wallstone" if heavy else "wood", Vector3(at7.x, (foot4 + tall) * 0.5, at7.y), Vector3(0.7, tall - foot4, 1.0 if heavy else 0.7), yaw)
+				if stand2 >= 1.0:
+					add.call("cord", Vector3(at7.x, b + 2.9, at7.y), Vector3(0.8, 0.3, 1.1 if heavy else 0.8), yaw)
+			if stand2 >= 1.0:
+				add.call("plank", Vector3(c.x, b + 3.4, c.y), Vector3(CELL, 0.3, 0.45), yaw)
+				for side in [-1.0, 1.0]:
+					var out4 := Vector2(0, side * 0.5) if int(p[3]) == 0 else Vector2(side * 0.5, 0)
+					add.call("tile", Vector3(c.x + out4.x, tall + 0.2, c.y + out4.y), Vector3(CELL + 1.6, 0.2, 1.3), yaw, side * 0.4)
 		"standard":
 			var turn := int(p[3]) * PI * 0.5
 			var out2 := Vector2(0.55, 0).rotated(-turn)
@@ -675,6 +766,7 @@ func boxes(p: Array) -> Array:
 func _mat(key: String) -> Material:
 	match key:
 		"cord": return _dyed("cord", cord)
+		"tile": return _dyed("tile", Color("#2C3557"))
 		"paper": return _dyed("paper", Color("#EFE7D2"))
 		"plank": return Kit.mat("plank", Color("#6B5236"))
 		"wallstone": return Kit.mat("wallstone", Color("#6E6A62"))

@@ -46,8 +46,20 @@ func _go() -> Vector2:
 	return Vector2(_scroll().get_center().x + 60, _scroll().end.y - 92)
 
 
+func _raise() -> Vector2:
+	return Vector2(_scroll().position.x + 252, _scroll().end.y - 88)
+
+
+func _mend() -> Vector2:
+	return Vector2(_scroll().position.x + 152, _scroll().end.y - 78)
+
+
+func _quit() -> Vector2:
+	return Vector2(_scroll().end.x - 66, _scroll().end.y - 78)
+
+
 func _back() -> Vector2:
-	return Vector2(_scroll().position.x + 88, _scroll().end.y - 80)
+	return Vector2(_scroll().position.x + (62 if _clan().has() else 88), _scroll().end.y - 80)
 
 
 func _mask_at(i: int) -> Vector2:
@@ -88,7 +100,11 @@ func press(pos: Vector2) -> void:
 		h._close()
 		return
 	if _clan().has():
-		if pos.distance_to(_go()) < 60.0:
+		if pos.distance_to(_raise()) < 54.0:
+			_did(_clan().raise_all())
+		elif pos.distance_to(_mend()) < 38.0:
+			_did(_clan().mend_all())
+		elif pos.distance_to(_quit()) < 38.0:
 			if had:
 				h._say(_clan().leave())
 				h._close()
@@ -104,6 +120,11 @@ func press(pos: Vector2) -> void:
 	for i in Clan.CORDS.size():
 		if pos.distance_to(_cord_at(i)) < 34.0:
 			cord = i
+
+
+func _did(no: String) -> void:
+	h._say(no if no != "" else "Paid. The walls go up while you are here.")
+	Sfx.ui("ui_close" if no != "" else "craft")
 
 
 func _choose_land() -> void:
@@ -169,19 +190,44 @@ func _draw_page(p: Rect2, mid: float) -> void:
 	var n: int = st.claims.size()
 	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, p.position.y + 174), 17, Color(INK, 0.8), false)
 	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, p.position.y + 198), 17, Color(INK, 0.8), false)
-	_ink("VAULT LOG", Vector2(p.position.x + 38, p.position.y + 254), 14, Color(INK, 0.6), false)
-	_stroke(Vector2(p.position.x + 36, p.position.y + 264), Vector2(p.end.x - 40, p.position.y + 264), 2.0)
-	var y := p.position.y + 292
+	var top := p.position.y + 246
+	_ink("WALLS", Vector2(p.position.x + 38, top), 14, Color(INK, 0.6), false)
+	_stroke(Vector2(p.position.x + 36, top + 10), Vector2(p.end.x - 40, top + 10), 2.0)
+	var job: Dictionary = _clan().next_job()
+	var mend: Dictionary = _clan().mending()
+	var stage := int(st.stage)
+	var told: Array = []
+	if job.left > 0:
+		told.append("%s next, %d to go: %s" % [String(Clan.TIERS[stage + 1].name).capitalize(), job.left, _clan().words(job.cost)])
+		var held: Array = []
+		for id in Clan.TIERS[stage + 1].cost:
+			held.append("%d %s" % [int(st.vault.items.get(id, 0)), _label(id)])
+		told.append("In the vault: " + ", ".join(held))
+	else:
+		told.append("Stone all round. Nothing stronger is known yet.")
+	if mend.left > 0:
+		var pay: String = _clan().words(mend.cost)
+		told.append("%d damaged: %s to mend" % [mend.left, pay if pay != "" else "free"])
+	for line in told:
+		top += 26
+		_ink(line, Vector2(p.position.x + 38, top + 10), 16, INK, false, p.size.x - 76)
+	var y := p.position.y + 392
+	_ink("VAULT LOG", Vector2(p.position.x + 38, y - 24), 14, Color(INK, 0.6), false)
+	_stroke(Vector2(p.position.x + 36, y - 14), Vector2(p.end.x - 40, y - 14), 2.0)
+	y += 10
 	if st.log.is_empty():
 		_ink("Nothing has been put in or taken yet.", Vector2(p.position.x + 38, y), 16, Color(INK, 0.7), false)
-	for i in mini(st.log.size(), 8):
+	for i in mini(st.log.size(), 4):
 		var l: Array = st.log[-1 - i]
 		var who: String = st.members.get(l[1], {}).get("name", "Someone")
 		_ink("%s %s %d %s" % [who, "put in" if l[2] == "put" else "took", l[4], _label(l[3])], Vector2(p.position.x + 38, y), 16, Color(INK, 0.85) if l[2] == "put" else Color("#9A2418"), false, p.size.x - 76)
-		y += 25
-	_seal(_go(), 50, "SURE?" if _sure else "GIVE UP LAND", 14, _sure)
-	if _sure:
-		_ink("The camp goes. Your goods come back.", Vector2(mid, _go().y - 66), 15, INK, true, p.size.x - 60)
+		y += 24
+	_seal(_raise(), 50, "RAISE WALLS", 16, job.left > 0)
+	_seal(_mend(), 34, "MEND", 14, false)
+	_seal(_quit(), 34, "SURE?" if _sure else "LEAVE", 13, _sure)
+	var note := "Give up the land? Your goods come back." if _sure else h._note if h._note_age < 2.5 else ""
+	if note != "":
+		_ink(note, Vector2(mid, _raise().y - 64), 15, INK, true, p.size.x - 60)
 
 
 ## ---- The vault (screen "vault"): goods and how many, laid out on cloth, and the bag on paper beside it

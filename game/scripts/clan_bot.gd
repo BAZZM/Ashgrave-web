@@ -1,7 +1,7 @@
 extends RefCounted
 ## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
 ## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
-## round trip and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+## round trip, the walls raised, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
 
@@ -49,9 +49,77 @@ func _rules() -> void:
 		and took == "" and s.vault.items.is_empty() and s.log.size() == 2 and not_yours != "" and s.safe_until == 100 + Clan.SAFE, "name='%s' log=%s" % [s.name, s.log])
 
 
+## What a stretch costs, what comes back out of it, and what a blow and mending do: the rules alone.
+func _wall_rules() -> void:
+	var s := {}
+	Clan.act(s, {"do": "found", "by": "a", "by_name": "A", "name": "Low Moon", "mask": "fox", "cord": "pine", "square": [0, 0], "gate": 0, "vault_at": [5, 5]}, 0)
+	s.members.b = {"name": "B", "rank": "member", "take": false}
+	var ring: Array = Clan.edge(s)
+	var poor: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ring, "to": 1}, 1)
+	s.vault.items = {"oak_log": 7}
+	var held: String = Clan.act(s, {"do": "raise", "by": "b", "keys": ring, "to": 1}, 2)
+	var odd: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ["99,99,0"], "to": 1}, 2)
+	var beyond: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ring, "to": 9}, 2)
+	var some: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ring, "to": 1}, 3)
+	var gate: Array = Clan.wall(s, ring[0])
+	_say("price", ring.size() == 20 and poor != "" and held != "" and odd != "" and beyond != "" and some == "" and s.vault.items == {"oak_log": 1} and s.walls.size() == 2 and gate == [1, 100, 300] and s.stage == 0, "poor='%s' gate=%s" % [poor, gate])
+	Clan.act(s, {"do": "work", "by": "a", "key": ring[0], "n": 9999}, 4)
+	Clan.hit(s, ring[0], 150)
+	var hurt: Array = Clan.wall(s, ring[0])
+	var short: String = Clan.act(s, {"do": "mend", "by": "a", "keys": [ring[0]]}, 5)
+	s.vault.items = {"oak_log": 2, "copper_ore": 4}
+	var mended: String = Clan.act(s, {"do": "mend", "by": "a", "keys": [ring[0]]}, 6)
+	Clan.act(s, {"do": "work", "by": "a", "key": ring[0], "n": 9999}, 7)
+	var whole: Array = Clan.wall(s, ring[0])
+	var stone: String = Clan.act(s, {"do": "raise", "by": "a", "keys": [ring[0]], "to": 2}, 8)
+	_say("mend", hurt == [1, 150, 150] and short != "" and mended == "" and whole == [1, 300, 300] and stone == "" and s.vault.items == {"oak_log": 3}, "hurt=%s vault=%s" % [hurt, s.vault.items])
+
+
+## The camp's own ring in the world: paid from the vault, hammered up, struck and mended.
+func _walls(c, x0: float, z0: float) -> void:
+	var st: Dictionary = Run.data.clan
+	var middle := Vector3(x0 + 10.0, 0, z0 + 10.0)
+	bots._ar_put(middle, 0.0)
+	st.vault.items = {}
+	var poor: String = c.raise_all()
+	st.vault.items = {"oak_log": 60}
+	var room := Clan.room(st)
+	var paid: String = c.raise_all()
+	var low: float = ow.build.wear.values().min()
+	var rounds := 0
+	while not ow.build.wear.is_empty() and rounds < 200:
+		c.hammer(1.0)
+		rounds += 1
+	var timber: int = ow.build.camp.filter(func(p): return p[0] == "palisade").size()
+	_say("raise", poor != "" and paid == "" and st.vault.items.is_empty() and st.stage == 1 and Clan.room(st) > room and timber == 19 and low < 1.0 and ow.build.wear.is_empty() and rounds < 60, "poor='%s' low=%.2f seconds=%d room=%d" % [poor, low, rounds, Clan.room(st)])
+	st.vault.items = {"copper_ore": 80}
+	var stone: String = c.raise_all()
+	while not ow.build.wear.is_empty() and rounds < 400:
+		c.hammer(1.0)
+		rounds += 1
+	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and c.raise_all() != "" and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
+	# A stretch brought down is a gap to walk through; mended and hammered, it shuts again.
+	var key := Clan.key_of(["", int(x0 / 4.0) + 5, int(z0 / 4.0) + 1, 1])
+	var at := Vector3(x0 + 20.0, 0, z0 + 6.0)
+	var shut: bool = ow.terrain._blocked(at)
+	Clan.hit(st, key, 5000)
+	c._show()
+	var gap: bool = not ow.terrain._blocked(at)
+	st.vault.items = {"copper_ore": 4}
+	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
+	c.load_saved()
+	st = Run.data.clan
+	var kept: Array = Clan.wall(st, key)
+	var mended: String = c.mend_all()
+	for i in 12:
+		c.hammer(1.0)
+	_say("breach", shut and gap and kept == [2, 0, 0] and mended == "" and st.vault.items.is_empty() and ow.terrain._blocked(at) and Clan.wall(st, key) == [2, 900, 900], "shut=%s gap=%s kept=%s why='%s'" % [shut, gap, kept, mended])
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
+	_wall_rules()
 	Run.data.builds = []
 	Run.data.clan = {}
 	var c = ow.clans()
@@ -129,6 +197,10 @@ func run() -> void:
 	var same := JSON.stringify(Run.data.clan) == before
 	var broken: Dictionary = Clan.clean({"v": 1, "name": "x"})
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
+	await _walls(c, x0, z0)
+	st = Run.data.clan
+	st.vault.items = {"oak_log": 200, "hide": 3}
+	pieces = ow.build.camp
 	# The player cannot take the camp apart, nor build over its fence.
 	for m in ["oak_log"]:
 		Run.data.mats[m] = 60
@@ -136,5 +208,5 @@ func run() -> void:
 	_say("own", ow.build.take(0) != "" and over == "Something is built there", "over='%s'" % over)
 	var logs := Run.mat("oak_log")
 	var left: String = c.leave()
-	_say("leave", left == "" and not c.has() and c.ents.is_empty() and ow.build.camp.is_empty() and Run.mat("oak_log") == logs + 195 and not ow.terrain._blocked(Vector3(x0 + 2.0, 0, z0)), "logs=%d" % Run.mat("oak_log"))
+	_say("leave", left == "" and not c.has() and c.ents.is_empty() and ow.build.camp.is_empty() and Run.mat("oak_log") == logs + 200 and not ow.terrain._blocked(Vector3(x0 + 2.0, 0, z0)), "logs=%d" % Run.mat("oak_log"))
 	print("CLAN done")
