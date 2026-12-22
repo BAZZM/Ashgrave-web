@@ -62,7 +62,7 @@
    "level": 4,
    "par": 1200,
    "fall_hurt": 0.12,
-   "entrance": {"at": [118, 51], "yaw": -90},
+   "entrance": {"at": [131, 41], "yaw": -90},
    "reward": {"gold": 150, "item": "heron_blade"},
    "theme": {"kit": "water", "wall": 4.5},
    "floors": [
@@ -291,7 +291,7 @@
    "level": 16,
    "par": 1500,
    "fall_hurt": 0.15,
-   "entrance": {"at": [146, -154], "yaw": 0},
+   "entrance": {"at": [147, -139], "yaw": 0},
    "reward": {"gold": 650, "item": "unwritten_pair"},
    "theme": {"kit": "paper", "wall": 4.6},
    "floors": [

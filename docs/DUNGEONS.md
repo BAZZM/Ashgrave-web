@@ -338,15 +338,15 @@ piece that lights or puts out a lantern calls `dg.build.pool(key, at, reach, col
 are at most 8 a floor. `dg.build.mat("seal" | "light" | "moon")` glow; every other name is a colour of the theme.
 
 **Pictures.** `--hall-cam=x,y,z,yaw,pitch` holds the camera; `--hall-gates` also prints a `GATES` line for each entrance
-(biome, distance to road and water, how level, nearest solid).
+(biome, distance to road and water, how level, nearest solid thing and nearest foe's home).
 
 **The halls.**
 
 | Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
 |---|---|---|---|---|
-| `still_water` | 118, 51: the Delf's outer edge, 22 m east of the river | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
+| `still_water` | 131, 41: the Delf's southern outer edge, 37 m east of the river | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
 | `lantern_vault` | -100, -22: the forest, 21 m off the road | 10, 22 min | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
-| `paper_keep` | 146, -154: the ruins, 20 m off the road | 16, 25 min | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
+| `paper_keep` | 147, -139: the ruins, 20 m off the road | 16, 25 min | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
 
 A hall's boss has `"when": ["hall:<id>"]`, which is never true on the land, so it stands only in its hall. Give it
 `"rank": "guardian"` there: without a rank a boss on a beam is beaten by its first broken guard.
