@@ -60,7 +60,7 @@ func press(index: int, pos: Vector2) -> void:
 			var bar := h._build_bar()
 			for i in bar.size() if Look.touch() else 0:
 				if h._tap(bar[i], 6.0).has_point(pos):
-					bld.pick = bld.ORDER[i]
+					bld.choose(bld.ORDER[i])
 					return
 			if Look.touch() and h._buttons().jump.has_point(pos):
 				bld.remove()
@@ -367,15 +367,23 @@ func _caption_place(s: Vector2, b: Dictionary) -> Dictionary:
 
 ## The dash button and its pips (one diamond per pip, the next one filling as it recharges).
 ## While building: the piece bar (its key on a keyboard), what the picked piece needs or why it cannot go there, and TAKE.
+## Ink on a seal, with no outline. Drawn from a size the HUD holds already: a size of its own costs a phone 0.7 MB.
+func _seal_word(word: String, at: Vector2, font_size: int, color: Color) -> void:
+	var px := LookUi.atlas_size(font_size)
+	var w: float = h._font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	h.draw_set_transform(at, 0.0, Vector2.ONE * (float(font_size) / px))
+	h.draw_string(h._font, Vector2(-w * 0.5, 0), word, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
+	h.draw_set_transform(Vector2.ZERO)
+
+
 ## The clan's seal: paper and ink, no panel. While land is being chosen, what stands in the way, or that nothing does.
 func _draw_clan() -> void:
 	var c := _clan_seal()
 	h.draw_circle(c, 35.0, Color("#0D0F1A"))
 	h.draw_circle(c, 32.0, Color("#EFE7D2"))
-	var f: Font = h._font
-	h.draw_string(f, c + Vector2(-32, 6), "CLAN", HORIZONTAL_ALIGNMENT_CENTER, 64, 17, Color("#0D0F1A"))
+	_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
 	if not Look.touch():
-		h.draw_string(f, c + Vector2(-32, 22), "C", HORIZONTAL_ALIGNMENT_CENTER, 64, 12, Color("#0D0F1A", 0.6))
+		_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	var cl: Variant = h.world.get("clan")
 	if cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)

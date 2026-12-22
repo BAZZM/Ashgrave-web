@@ -1,7 +1,7 @@
 extends RefCounted
 ## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
 ## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
-## round trip, the walls raised, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+## round trip, the walls raised, broken and mended, a plan kept, stamped and raised, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
 
@@ -116,6 +116,73 @@ func _walls(c, x0: float, z0: float) -> void:
 	_say("breach", shut and gap and kept == [2, 0, 0] and mended == "" and st.vault.items.is_empty() and ow.terrain._blocked(at) and Clan.wall(st, key) == [2, 900, 900], "shut=%s gap=%s kept=%s why='%s'" % [shut, gap, kept, mended])
 
 
+## A hut built by hand is kept as a plan, stamped down turned, paid for by the vault, goes up by itself, and is called off.
+func _plans(c, sq: Array) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var pl = c.plans
+	var bag: Dictionary = Run.data.mats.duplicate()
+	var x: int = sq[0] * 5
+	var z: int = sq[1] * 5
+	var odd := 0
+	for p in [["wall", 3, -2, 0], ["wall", 0, 4, 1], ["floor", 2, 1, 0], ["bench", 2, 3, 1]]:
+		var kind: String = b.PIECES[p[0]].kind
+		var one: Array = pl.turned(p, kind, 1)
+		# A quarter turn to the right about the first cell's middle, by the piece's own middle.
+		var was: Vector2 = b.centre(p) - Vector2(2, 2)
+		odd += 0 if pl.turned(p, kind, 4) == p and b.centre(one).is_equal_approx(Vector2(-was.y, was.x) + Vector2(2, 2)) else 1
+	var hut := [["floor", x + 3, z + 1, 0], ["wall", x + 3, z + 1, 0], ["wall", x + 3, z + 2, 0], ["door", x + 4, z + 1, 1], ["roof", x + 3, z + 1, 0], ["bench", x * 4 + 14, z * 4 + 6, 0]]
+	Run.data.builds = hut.duplicate(true) + [["fence", x + 1, z + 3, 0]]
+	b._rebuild()
+	var kept: String = pl.keep(1)
+	var plan: Dictionary = st.plans[0] if st.plans.size() == 1 else {"pieces": []}
+	_say("plan", odd == 0 and kept == "" and plan.pieces.size() == 6 and plan.pieces[0] == ["floor", 0, 0, 0] and plan.pieces[-1] == ["bench", 2, 2, 0], "odd=%d why='%s' pieces=%s" % [odd, kept, plan.pieces])
+	Run.data.builds = []
+	b._rebuild()
+	bots._ar_put(Vector3(x * 4 + 10, 0, z * 4 + 18), 0.0)
+	plan.look = posmod(pl._look() + 1, 4)
+	st.vault.items = {"oak_log": 5}
+	# The first cell the land lets it stand on, away from the vault and the banner.
+	var all: Array = []
+	var why := "none"
+	var poor := ""
+	for i in 25:
+		var q: Array = pl.pieces_at(0, Vector3((x + i % 5) * 4 + 2, 0, (z + floori(i / 5.0)) * 4 + 2))
+		st.vault.items = {"oak_log": 5}
+		poor = pl.why_not(q)
+		st.vault.items = {"oak_log": 40, "marigold": 5}
+		why = pl.why_not(q)
+		if why == "":
+			all = q
+			break
+	var off: String = pl.why_not(pl.pieces_at(0, Vector3(x * 4 - 30, 0, z * 4 + 10)))
+	var no: String = pl.stamp(all) if why == "" else why
+	var cost: Dictionary = pl.bill(plan.pieces)
+	var paid: bool = st.vault.items == {"oak_log": 40 - int(cost.oak_log), "marigold": 5 - int(cost.marigold)}
+	var early := (Run.data.builds as Array).size()
+	_say("stamp", no == "" and "vault needs" in poor and off != "" and paid and early == 0 and pl.site().size() == 6 and Run.data.mats == bag, "why='%s' poor='%s' off='%s' cost=%s" % [no, poor, off, cost])
+	if no != "":
+		return
+	# Two pieces up, then a save and a load, then the rest; the last is called off and paid back.
+	pl.raise_next()
+	pl.raise_next()
+	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
+	c.load_saved()
+	st = Run.data.clan
+	var half: int = pl.site().size()
+	for i in 3:
+		pl.raise_next()
+	var up := (Run.data.builds as Array).duplicate(true)
+	var logs := int(st.vault.items.get("oak_log", 0))
+	var undone: String = b.undo()
+	var same: bool = up == all.slice(0, 5)
+	_say("rise", half == 4 and same and undone == "" and pl.site().is_empty() and int(st.vault.items.oak_log) == logs + 4 and st.plans.size() == 1, "half=%d up=%d logs=%d to %d" % [half, up.size(), logs, st.vault.items.oak_log])
+	_say("forget", pl.forget(0) == "" and pl.count() == 0 and pl.forget(0) != "")
+	Run.data.builds = []
+	b._rebuild()
+	Run.data.mats = bag
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
@@ -198,6 +265,7 @@ func run() -> void:
 	var broken: Dictionary = Clan.clean({"v": 1, "name": "x"})
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
 	await _walls(c, x0, z0)
+	_plans(c, sq)
 	st = Run.data.clan
 	st.vault.items = {"oak_log": 200, "hide": 3}
 	pieces = ow.build.camp

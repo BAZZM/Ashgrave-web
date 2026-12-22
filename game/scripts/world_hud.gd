@@ -304,7 +304,7 @@ func _input(event: InputEvent) -> void:
 					_builder().remove()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
 				if screen == "" and _builder() != null and _builder().active:
-					_builder().pick = _builder().ORDER[event.keycode - KEY_1]
+					_builder().choose(_builder().ORDER[event.keycode - KEY_1])
 
 
 ## Home building's own input: the wheel (hold B or the right mouse button), the mouse's aim, a run laid by dragging and
