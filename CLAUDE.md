@@ -24,6 +24,8 @@ where work is integrated, and that file says who owns which files.
     0.1 s tick set in its `TICK`, commands in, events out, no nodes), `war_world.gd` its map, `war.gd` draws it on
     the land, `war_bot.gd` the bot players. Loaded only by the title's War button or `--autoplay=war`; its save is
     the localStorage key `ashgrave_war`, apart from the story's.
+  - `game/scripts/dungeon*.gd`, `duel_laws.gd`, `game/data/dungeons.json`, `game/scenes/hall.tscn` — the dungeon halls, loaded
+    with `load()` only when one is entered (`--hall=<id>` to test); `docs/DUNGEONS.md`, "Technical contract".
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.

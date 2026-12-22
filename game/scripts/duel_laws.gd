@@ -75,8 +75,11 @@ func event(what: String) -> bool:
 				return true
 		"hero_break":
 			if has("beam"):
-				tell_host("fall", {"who": "hero"})
-				d.fall_out.call_deferred()
+				# The bar stays full until the duel is gone, so it may ask again: one fall is told.
+				if not _said.has("fall"):
+					_said.fall = 0
+					tell_host("fall", {"who": "hero"})
+					d.fall_out.call_deferred()
 				return true
 	return false
 

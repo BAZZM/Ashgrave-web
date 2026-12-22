@@ -453,7 +453,7 @@ const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
 const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'pin-content', 'pin-figures',
-  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic'];
+  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
 function errorNotes(clients) {
@@ -491,7 +491,7 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK|HALL)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -1588,6 +1588,55 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   }
   return { ok, notes };
 }, true);
+
+// ---- 4e2. the dungeon halls (docs/DUNGEONS.md, "Technical contract"; game/scripts/dungeon_bot.gd)
+
+// One hall from its first floor to its clear by the hall robot. `rooms` must all be in its record, and `lines` printed.
+function hallRun(ctx, id, { args = [], rooms = [], lines = [], seconds = 420, draws = 200 }) {
+  return solo(ctx, {
+    args: ['--autoplay=dungeon', `--hall=${id}`, ...args], finish: /^HALL (DONE|FAILED)/, fail: /^HALL FAILED/, seconds,
+    verify: (all) => {
+      for (const r of rooms) if (!lineOf(all, new RegExp(`^HALL room=${r} `))) return `no record of room ${r}`;
+      for (const re of lines) if (!lineOf(all, re)) return `no line matching ${re}`;
+      const stuck = lineOf(all, /^UNSTUCK/);
+      if (stuck) return `the hero was in a wall: ${stuck}`;
+      const d = Number((/draws=(\d+)/.exec(lineOf(all, /^HALL DONE/)) || [])[1]);
+      return d > draws ? `${d} draw calls in a frame, more than ${draws}` : '';
+    },
+  });
+}
+
+scenario('hall-test', 'the test hall, both floors: lever door, a duel on a beam, the fall and the way back, plate door, a duel with no dodging and no flask, the exit; and a reload goes back to the shrine rested at', async (ctx) => {
+  const r = await hallRun(ctx, 'test_hall', {
+    args: ['--skills=8'], rooms: ['yard', 'gallery', 'pit', 'landing', 'cell', 'narrow'], seconds: 240,
+    lines: [/^HALL room=gallery .*falls=1 /, /^HALL EVENT duel_fall .*foe/, /^HALL IN test_hall floor=2 /, /^HALL CLEAR test_hall .*first=true seals=.*vaults/],
+  });
+  if (!r.ok) return r;
+  // By hand, saving on: floor 2's shrine is rested at with E, then the page is loaded again without arguments.
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-reload');
+  await c.start(ctx.base, ['--hall=test_hall', '--hall-floor=2'], [relay.url]);
+  const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+  const saved = () => c.page.evaluate(() => ((JSON.parse(localStorage.getItem('ashgrave_save_v1') || '{}').halls || {}).runs || {}).test_hall || {});
+  const notes = [];
+  if (!(await until(/^HALL IN test_hall floor=2 .*shrine=- /, 60))) notes.push('--hall --hall-floor=2 did not enter the hall');
+  else {
+    await sleep(1500);
+    for (let i = 0; i < 12 && (await saved()).at !== 'shrine'; i++) {
+      await c.page.keyboard.press('e');
+      await sleep(700);
+    }
+    if ((await saved()).at !== 'shrine') notes.push('the shrine was not rested at (it is in reach from the start of the floor)');
+    else {
+      c.lines.length = 0;
+      await c.page.goto(`${ctx.base}/index.html?relay=${encodeURIComponent(relay.url)}`);
+      if (!(await until(/^HALL IN test_hall floor=2 .*shrine=shrine /, 60))) notes.push('a reload did not go back to the hall at its shrine');
+    }
+  }
+  notes.push(...errorNotes([c]));
+  await c.close();
+  return { ok: notes.length === 0, notes: [...r.notes, ...notes, 'a reload goes back to the shrine: ' + (notes.length ? 'NO' : 'yes')] };
+});
 
 // ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
 

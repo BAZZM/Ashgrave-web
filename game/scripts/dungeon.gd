@@ -512,9 +512,10 @@ func _process(delta: float) -> void:
 ## One step of the hall's clock. Returns how much the hero walks (0 to 1).
 func _step(dt: float) -> float:
 	_tick_time(dt)
-	var dir := Vector3.ZERO
-	if _grab == null or _grab_opts.get("walk", false):
-		dir = bot.dir(dt) if bot != null else _input_dir()
+	# The robot is asked while a piece holds the input too: its swipes and presses come from there.
+	var dir: Vector3 = bot.dir(dt) if bot != null else _input_dir()
+	if _grab != null and not _grab_opts.get("walk", false):
+		dir = Vector3.ZERO
 	for p: Piece in pieces.values():
 		if p.steers:
 			dir = p.steer(dir, dt)
@@ -580,12 +581,13 @@ func _leave_ground(up: float, along: Vector3) -> void:
 	_air_dir = Vector3(along.x, 0, along.z).limit_length(SPEED)
 
 
-func try_jump() -> void:
+## SPACE, the JUMP button, or a robot (`along`: its way, length 0 to 1).
+func try_jump(along := Vector3.ZERO) -> void:
 	if air or duel != null or _leaving or not started or (_grab != null and not _grab_opts.get("walk", false)):
 		return
 	if plan.rooms.get(room, {}).get("data", {}).get("no_jump", false):
 		return
-	_leave_ground(sqrt(2.0 * GRAVITY * JUMP_TOP), _input_dir() * SPEED)
+	_leave_ground(sqrt(2.0 * GRAVITY * JUMP_TOP), (along if along != Vector3.ZERO else _input_dir()) * SPEED)
 	hero.play(&"jump")
 
 
@@ -659,11 +661,12 @@ func _update_camera(delta: float) -> void:
 	var back := Vector3(sin(yaw), 0, cos(yaw))
 	var showcase: bool = hud != null and hud.screen in ["bag", "shop"]
 	var feet := hero_pos.y
-	var want := hero_pos + back * 0.9 + Vector3(0, 3.4, 0)
-	for d: float in ([3.3, 2.6, 2.0] if showcase else [5.2, 4.2, 3.2, 2.4, 1.6]):
+	var want := hero_pos + back * 0.1 + Vector3(0, 3.8, 0)  # back to a wall: from above
+	for d: float in ([3.3, 2.6, 2.0] if showcase else [5.2, 4.2, 3.2, 2.4, 1.6, 0.9, 0.5]):
 		var c := hero_pos + back * d
-		if plan.ground(_q(c), feet + 0.6) != Plan.NONE:
-			want = c + Vector3(0, 1.35 if showcase else 1.7 + d * 0.24, 0)
+		# A little short of the wall, so a door standing against it is behind the camera.
+		if plan.ground(_q(c + back * 0.35), feet + 0.6) != Plan.NONE:
+			want = c + Vector3(0, 1.35 if showcase else 1.7 + d * 0.24 + maxf(1.6 - d, 0.0) * 1.4, 0)
 			break
 	# Under a walkway the camera stays below it.
 	want.y = minf(want.y, plan.ceiling(_q(want), feet + 1.0) - 0.8)
@@ -889,7 +892,7 @@ func _start_duel(e: Dictionary) -> void:
 	duel.player = hero
 	duel.foes = foes
 	duel.laws = laws_here()
-	duel.reward.lost_line = "You wake by the shrine. Nothing is lost."
+	duel.reward.lost_line = "You wake by the shrine." if str(run.at) != "" else "You wake where this floor begins."
 	hud.visible = false
 	ui.visible = false
 	add_child(duel)

@@ -101,6 +101,7 @@ func store() -> void:
 ##   {"do": "use"}                       come into reach and interact()
 ##   {"do": "swipe", "dir": "L"}         one swipe (while the piece holds the input)
 ##   {"do": "mash"}                      one press
+##   {"do": "jump", "dir": Vector3}      jump that way
 ##   {"do": "stick", "dir": Vector3}     push the stick that way, world axes
 ##   {"do": "wait"}                      stand still
 func bot_hint() -> Dictionary:

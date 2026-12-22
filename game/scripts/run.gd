@@ -831,7 +831,7 @@ static func _loot(table: String, out: Dictionary, ground: bool) -> void:
 static func on_lose() -> void:
 	Quests.touch()
 	if hall() != "":
-		captions.append("You wake by the shrine, sore but whole.")
+		captions.append("You wake, sore but whole.")
 		save()
 		return
 	if data.in_tower:

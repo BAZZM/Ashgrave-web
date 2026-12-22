@@ -7,7 +7,8 @@ extends RefCounted
 ##
 ## It prints, for every room of the record as it leaves the floor (and all of them before a failure):
 ##   HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n>
-## and at the end HALL DONE <id> t=<s>, or HALL FAILED <why>. A piece may print lines of its own for tuning: `HALL piece=<id> ...`.
+## and at the end HALL DONE <id> t=<s> draws=<the most of any frame outside a fight>, or HALL FAILED <why>; HALL EVENT <name> <args> for falls, pieces solved or failed,
+## foes spared and what a room law reports. A piece may print lines of its own for tuning: `HALL piece=<id> ...`.
 
 const STALL := 45.0
 const LIMIT := 2400.0
@@ -17,6 +18,8 @@ var dg
 ## The way being walked: points in order, and the room each is on the way to.
 var _way: Array = []
 var _goal := {}
+## The points of the way that a jump leads to (a `nav` point with a third number, see _through).
+var _jumps: Array = []
 var _t := 0.0
 var _stall := 0.0
 var _best := INF
@@ -24,6 +27,8 @@ var _seen := ""
 var _ended := false
 var _printed := {}
 var _act_t := 0.0
+## The most draw calls of a frame outside the fights (the tower's limit is in docs/PERF_BUDGET.md).
+static var _draws := 0
 static var losses := 0
 static var _done_floors := {}
 
@@ -34,6 +39,8 @@ func _init(dungeon) -> void:
 
 
 func _on_event(event_name: String, args: Dictionary) -> void:
+	if event_name.begins_with("duel_") and event_name not in ["duel_won", "duel_lost"] or event_name in ["piece_solved", "piece_failed", "foe_spared", "fell"]:
+		print("HALL EVENT %s %s" % [event_name, JSON.stringify(args)])
 	match event_name:
 		"fell", "duel_fell":
 			_way = []
@@ -61,6 +68,7 @@ func frame(_delta: float) -> void:
 	if dg.duel != null:
 		_progress()
 		return
+	_draws = maxi(_draws, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	if dg.hud.screen != "":
 		dg.hud._close()
 	if float(dg.run.t) > LIMIT:
@@ -78,13 +86,16 @@ func dir(dt: float) -> Vector3:
 		fail("no way on in room %s (goal %s)" % [dg.room, _goal.get("name", "none")])
 		return Vector3.ZERO
 	if dg.air:
-		return Vector3.ZERO
+		return _to(_way[0], dt, 0.15, func(): pass) if not _way.is_empty() and _jumps.has(_way[0]) else Vector3.ZERO
 	if _goal.is_empty():
 		_pick()
 	if _goal.is_empty():
 		return Vector3.ZERO
 	if not _way.is_empty():
-		return _to(_way[0], dt, 0.25, func(): _way.pop_front())
+		if _jumps.has(_way[0]) and _q(_way[0] - dg.hero_pos).length() > 0.9:
+			dg.try_jump((_way[0] - dg.hero_pos).normalized())
+			return Vector3.ZERO
+		return _to(_way[0], dt, 0.05 if _way.size() > 1 and _jumps.has(_way[1]) else 0.25, func(): _way.pop_front())
 	return _at_goal(dt)
 
 
@@ -121,6 +132,8 @@ func _at_goal(dt: float) -> Vector3:
 					dg.input_swipe(str(hint.dir))
 				"mash":
 					dg.input_mash()
+				"jump":
+					dg.try_jump(hint.dir)
 			return Vector3.ZERO
 		"foe":
 			var e: Dictionary = dg.ent(_goal.id)
@@ -192,6 +205,7 @@ func _pick() -> void:
 	if best.kind == "use" and best.name.begins_with("shrine"):
 		_printed["rest:" + best.id] = true
 	_way = []
+	_jumps = []
 	_goal = best
 	_best = INF
 	for step: Array in road:
@@ -212,7 +226,12 @@ func _pick() -> void:
 	_way.pop_back()
 
 
-## Across a room to `to`: straight, or along the room's `nav` ([dx, dz] points joined in a line) where it has one.
+static func _q(p: Vector3) -> Vector2:
+	return Vector2(p.x, p.z)
+
+
+## Across a room to `to`: straight, or along the room's `nav` ([dx, dz] points joined in a line) where it has one. A
+## point written [dx, dz, 1] is parted from the one before it by a gap: the robot jumps, that way and back.
 func _through(room: String, to: Vector3) -> void:
 	var nav: Array = dg.plan.rooms[room].data.get("nav", [])
 	if not nav.is_empty():
@@ -222,8 +241,11 @@ func _through(room: String, to: Vector3) -> void:
 		var j := _nearest(pts, to)
 		_way.append(pts[i])
 		while i != j:
+			var was := i
 			i += signi(j - i)
 			_way.append(pts[i])
+			if (nav[maxi(i, was)] as Array).size() > 2:
+				_jumps.append(pts[i])
 	_way.append(to)
 
 
@@ -248,7 +270,7 @@ func _rows() -> void:
 
 func cleared(t: float) -> void:
 	_ended = true
-	print("HALL DONE %s t=%.0f" % [dg.id, t])
+	print("HALL DONE %s t=%.0f draws=%d" % [dg.id, t, _draws])
 	dg.get_tree().quit()
 
 

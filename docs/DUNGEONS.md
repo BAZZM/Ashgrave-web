@@ -102,4 +102,212 @@ from the tower's kit and `Mats`; nothing needs the editor.
 
 ## Technical contract
 
-(Written by the core lane: scene entry, room and piece data format, the piece interface, room laws, bot lines.)
+The core is built and proved by one small hall, `test_hall` (two floors, six rooms). The file heads say the rest.
+
+| File (`game/scripts/`) | What it is |
+|---|---|
+| `dungeon.gd` | The scene root: hero, entities, pieces, facts, events, duels, the run. Everything a piece calls is `dg.<name>` |
+| `dungeon_plan.gd` | A floor as maths, no nodes: heights, walls, rooms, routes |
+| `dungeon_build.gd` | What it looks like (`dg.build`): `box`, `mesh`, `mat`, theme, walls, doors, lamps, entity models |
+| `dungeon_hud.gd` | `dg.ui`: bar, strokes, help line, touch JUMP, map, and swipes and presses for a piece |
+| `dungeon_piece.gd`, `dungeon_piece_<type>.gd` | The piece interface; `lever` and `plate` are the reference pieces |
+| `dungeon_save.gd` | The save key `halls`, seals, records, test boot |
+| `dungeon_gate.gd` | Entrances on the land (the one hall script loaded with the land) |
+| `dungeon_bot.gd` | The robot |
+| `duel_laws.gd` | Room laws, loaded by a duel whose host set `laws` |
+
+### Getting in
+
+- `game/scenes/hall.tscn` is a plain text scene of one node with `dungeon.gd` on it. The web engine reads text scenes
+  from the pack, so no editor import is needed, and `change_scene_to_file` and `reload_current_scene` work as they do
+  in the tower.
+- `Run.hall()` is the hall the hero is in. `Run.home_scene()` answers with the hall while there is one, so a duel's
+  end, a page reload and a test boot all go to it. Leaving (`go_out`) clears it; the run is kept until the clear.
+- On the land: a hall's `entrance`. `{"test": true}` stands only with `--hall-gates`.
+- Tests: `--hall=<id>`, `--hall-floor=<n>`, `--skills=<level>`, `--equip=<a,b>`; add `--autoplay=dungeon` for the robot
+  (its save is a made one, never written). Without it `--hall` uses and writes the page's save.
+- A floor is one scene. Stairs, a lost duel and a reload all load it again, so what must last is a fact, `gone`,
+  `spared` or a piece's `save_state`.
+
+### Data: `game/data/dungeons.json`
+
+Units are metres, angles degrees; x is right and **-z is ahead** at yaw 0. Rects are `[centre x, centre z, width, depth]`.
+A `pos` is `[dx, dz]` from its room's centre; a link's `at` and every rect are absolute. Ids are used once in a hall.
+`python3 tools/content_lint.py` checks all of it, and that a room can be walked to. List a new decimal key in `$float`.
+
+```json
+"my_hall": {
+  "name": "My Hall", "level": 5, "par": 1200, "fall_hurt": 0.15,
+  "entrance": {"at": [6, 12], "yaw": 0},
+  "reward": {"gold": 100, "item": "some_item"},
+  "theme": {"stone": {"$color": "#5E607A"}, "wall": 4.5},
+  "floors": [{
+    "start": {"room": "hall_a", "pos": [0, 1], "yaw": 0},
+    "rooms": [
+      {"id": "hall_a", "name": "First Room", "rect": [0, 0, 10, 10], "lamps": [[-4, -4]], "laws": ["no_dodge"]},
+      {"id": "over", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14, 1.4, 12], "beam": true}]},
+      {"id": "under", "rect": [0, -14, 12, 12], "y": -4, "wall": 8}],
+    "links": [
+      {"id": "gate", "a": "hall_a", "b": "over", "rect": [0, -6.5, 3, 3.4], "door": {"opens_on": ["piece:lever"], "hint": "Shut."}},
+      {"id": "slip", "a": "over", "b": "under", "kind": "fall", "at": [2.5, -14]},
+      {"id": "climb", "a": "under", "b": "hall_a", "floors": [{"rect": [8, -8, 3, 8], "y": -4, "y2": 0, "axis": "z"}]}],
+    "ents": [{"id": "guard", "type": "foe", "kind": "bandit", "room": "under", "pos": [0, 2], "chase": true}],
+    "pieces": [{"id": "lever", "type": "lever", "room": "hall_a", "pos": [-3, -2], "label": "Lever"}]
+  }]
+}
+```
+
+- **Room**: `y` (floor height, 0), `wall` (height; the theme's), `floor: false` (no ground but its `strips`), `strips`
+  (more ground: `rect`, `y`, or a slope `y` to `y2` along `axis`; `beam` marks a beam, `rail` stops the hero walking
+  off, `look`), `lamps` (one in a corner unless given; at most 8 a floor), `laws`, `no_jump`, `nav` (points joined in a
+  line, for the robot; `[dx, dz, 1]` is reached from the one before by a jump).
+- **Walls** stand wherever ground ends and nothing lies below. Ground above ground is an edge to fall from, so an open
+  room needs an under-floor (or a `rail`).
+- **Link**: a passage (`rect`, or several `floors`; `flat` is a landing) or `kind: "fall"`, a drop at a point past the
+  edge. **Door**: `opens_on` (all of these facts; `any: true` for one), `shut`, `latch: false` (shuts again), `hint`,
+  and `at`, `axis`, `y`, `h` when the middle of the passage is not the place.
+- **Entities**: `foe` (`kind` of foes.json; `rank` elite or guardian, `hp`, `dmg` multiples, `name`, `chase`, `notice`, `alone`,
+  `spare`), `chest` (`gold`, `item`, `mats`, `vault`), `shrine`, `stairs` (`to`), `exit` (clears the hall; `clear: false` only
+  leaves, and floor 1 must have one). Any may have `opens_on`, `hint`, `prompt`, `label`, `yaw`.
+- Up to three foes of one room within 8 m join one duel, unless `alone`. Foes fight within 2.6 m.
+- Advice: start a floor at least 5 m from the wall behind (the camera), and put exits on a side or far wall.
+
+### Movement
+
+Walking 4.6 m/s, steps to 0.45 m, and one jump: the land's standing jump (1.2 m up, 2.5 m across). No sprint, dash or
+double jump. **Design gaps to 2.0 m and ledges to 1.0 m.** A drop of 1.5 m or more is a fall: counted, and the next
+duel starts `fall_hurt` (0.15) short of health, 0.6 at most, until a rest.
+
+### Pieces
+
+A piece is `dungeon_piece_<type>.gd`; the data's `type` finds it, nothing is registered. All methods are optional and
+described in `dungeon_piece.gd`. A whole one:
+
+```gdscript
+extends "res://scripts/dungeon_piece.gd"
+## A gong: struck by swipes, in the order of its data's `strokes`, e.g. "LRU".
+
+var _n := 0
+
+
+func setup(_dungeon, _data: Dictionary) -> void:
+	dg.build.box(self, Vector3(1, 1, 0.1), Vector3(0, 1.2, 0), "gold")
+
+
+func near_prompt() -> String:
+	return "" if solved() else "STRIKE"
+
+
+func interact() -> void:
+	_n = 0
+	dg.grab(self)
+	dg.ui.strokes(id, data.strokes, 0)
+
+
+func on_swipe(letter: String) -> void:
+	if letter != str(data.strokes)[_n]:
+		dg.failed(self)
+		on_cancel()
+		return
+	_n += 1
+	dg.ui.strokes(id, data.strokes, _n)
+	if _n == str(data.strokes).length():
+		solve()
+		on_cancel()
+
+
+func on_cancel() -> void:
+	dg.ui.clear(id)
+	dg.release(self)
+
+
+func bot_hint() -> Dictionary:
+	if solved():
+		return {}
+	return {"do": "swipe", "dir": str(data.strokes)[_n]} if dg.grabbed() == self else {"do": "use"}
+```
+
+- Lifecycle: `setup`, `load_state` when something was stored, `tick(dt)` (steps of at most 0.05 s, not during duels or
+  menus). `steers = true` puts `steer(dir, dt)` between the player's hands and the walk (balance, wind, mud).
+- Ask of the hall: `bodies()`, `hurt(share)`, `failed(self)`, `throw_hero(dir)`, `place_hero(p)`, `beam_under()`, `piece(id)`,
+  `say(text)`, `set_fact`, `has_fact`, `emit_event`. A piece may add to `dg.plan.solids` (`{"id", "rect", "y", "h", "on"}`) and
+  change a surface in `dg.plan.surfs` (a raft, a torn floor).
+- Input: `dg.grab(self)` sends swipes (drag, arrows, WASD) to `on_swipe`, presses (tap, click, SPACE) to `on_mash` and ESC to
+  `on_cancel`. `{"walk": true}` leaves walking on. A duel beginning cancels it.
+- HUD: `dg.ui.bar(id, 0..1, {"lo", "hi", "label", "color", "mark"})`, `strokes(id, "LRUD", done, {"bad"})`, `help(id, text)`, `clear(id)`.
+- **A script error is silent in the web build**: the call simply stops. If a piece goes dead, print your way through it.
+
+**Facts** (on or off, saved, what `opens_on` waits for): `piece:<id>` solved, `foe:<id>` beaten or spared, `chest:<id>`,
+`room:<id>` entered, `door:<id>`, or any name a piece makes up.
+
+**Events** (`on_event(name, args)`, or the `event` signal): `room` {id, from}, `fact` {name, on}, `fell` {room, drop}, `landed`,
+`duel` / `duel_won` / `duel_lost` / `duel_fell` {foes}, `foe_down` {id}, `foe_spared` {id}, `chest` {id}, `rest` {id}, `door` {id, open},
+`piece_solved` {id}, `piece_failed` {id}, and `duel_<name>`, what a law reports.
+
+### Room laws
+
+`"laws": ["no_dodge", {"law": "oath", "gold": 0.5}]` on a room. With none, `duel.law` is null and each hook returns what it was
+given; the land and the tower never set any.
+
+| Hook (in the duel) | Law answers in | Asked |
+|---|---|---|
+| `law_stops(what)` | `stops` | `dodge` (`input_dodge`), `flask` (`input_potion`) |
+| `law_value(what, v)` | `value` | `cut` (`_slash_hit`), `hurt` (`_hurt`), `gold` (`_bank_kill`) |
+| `law_event(what)` | `event` | `begin`, `windup`, `foe_break`, `hero_break` (true from a break: the law took it over) |
+| each step | `tick(dt)` | always |
+
+| Law | State |
+|---|---|
+| `no_dodge` Narrow | Built. No dodge; slams become thrusts and every thrust can be blocked |
+| `oath` Oath | Built. No flasks; `gold` (0.5) of a foe's level pay on top |
+| `beam` Beam duel | Built. No dodge; a broken guard is a fall. A lesser foe is beaten by it, an elite or guardian loses an execution's share. The hero lands below with no win or loss |
+| Wind, Dark, Sealed, Quiet | For the pieces-combat lane: Wind in `tick` on `d.p_posture`; Dark on `windup`; Sealed in `value("cut")`; Quiet in `value("hurt")` and `tell_host` |
+
+To add one: a row in `LAWS` (name, caption) and its case in the calls it needs. A new question is one more
+`law_stops`, `law_value` or `law_event` in the duel; keep it free of effect with no law, and run `node tools/check.js pin duel`.
+
+### Save
+
+`halls` in the save, absent until a hall is entered and not in `Run.defaults()`:
+
+```
+{"here": "<id or ''>",
+ "runs": {id: {"floor", "at": shrine or "", "t", "facts": {}, "gone": [], "spared": [], "pieces": {id: state}, "rows": []}},
+ "done": {id: {"clears", "best", "seals": ["time", "falls", "flasks", "vaults"], "last": record}}}
+```
+
+A row is `{"floor", "room", "at", "t", "dmg", "falls", "tries", "flasks"}`; `t` and `at` are seconds of the hall's clock.
+`dg.record()`, or `record(id)` of `dungeon_save.gd` anywhere, gives `{"id", "t", "cleared", "rows"}`: the run going on, else the
+last clear. Only add keys, and read them with a default.
+
+### The robot and its lines
+
+`node tools/check.js --probe "--autoplay=dungeon --hall=test_hall --skills=8"` prints:
+
+```
+HALL IN <id> floor=<n> at=(x,y,z) shrine=<id or -> t=<s>
+HALL EVENT <name> <json>                     falls, pieces solved or failed, foes spared, what laws report
+HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n>
+HALL CLEAR <id> t=<s> first=<bool> seals=<a,b>
+HALL DONE <id> t=<s> draws=<most in a frame outside duels>        or  HALL FAILED <why>
+```
+
+It goes to every piece whose `bot_hint()` is not empty, every foe, chest and shrine it can reach, then the stairs; it
+takes a fall only when no other way is left. Hints: `go` (`at`, `near`), `use`, `swipe` (`dir`), `mash`, `jump` (`dir`), `stick` (`dir`),
+`wait`. It fails after 45 s without progress, six lost duels, or 40 minutes. For tuning, a piece prints `HALL piece=<id> ...`.
+
+A check: `scenario('hall-<name>', '...', (ctx) => hallRun(ctx, '<id>', {args: ['--skills=12'], rooms: [...], lines: [/.../], seconds: 600}));`
+in `tools/check.js` beside `hall-test`. It fails on a missing room, an `UNSTUCK` (hero in a wall) or over 200 draws (the
+phone's tower limit is 210). `hall-test` is in the quick tier; leave the long halls to the full run.
+
+### Who owns what next
+
+| Lane | Files | Asks before touching |
+|---|---|---|
+| Pieces, movement | new `dungeon_piece_*.gd` (balance log, falling floor, raft, wind) | `dungeon.gd`, `dungeon_plan.gd` |
+| Pieces, combat and laws | new `dungeon_piece_*.gd` (sign lock, deflect, lantern, bell, gate), `duel_laws.gd` | `duel*.gd` beyond one-line hooks |
+| Content | `dungeons.json`, `dungeon_build.gd`, `dungeon_gate.gd` | the piece interface |
+| Robot and logs | `dungeon_bot.gd`, `tools/dungeon_log.js`, hall scenarios, the record's copy-out | `dungeon_save.gd` shapes |
+
+Each lane proves its pieces in a hall of its own (`test_<lane>`) and leaves `test_hall` as it is. The pack and
+`index.html` conflict on every merge: take either side and run `python3 tools/build.py`.

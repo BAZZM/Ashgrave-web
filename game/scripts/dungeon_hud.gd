@@ -42,8 +42,8 @@ func bar(key: String, value: float, opts := {}) -> void:
 	_bars[key] = {"v": clampf(value, 0.0, 1.0), "o": opts}
 
 
-func strokes(key: String, letters: Array, done := 0, opts := {}) -> void:
-	_strokes[key] = {"l": letters, "n": done, "o": opts}
+func strokes(key: String, letters: Variant, done := 0, opts := {}) -> void:
+	_strokes[key] = {"l": Array((letters as String).split("")) if letters is String else letters, "n": done, "o": opts}
 
 
 func help(key: String, text: String) -> void:

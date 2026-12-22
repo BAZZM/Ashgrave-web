@@ -1,5 +1,5 @@
 {
- "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "gold_share"],
+ "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt"],
  "halls": {
   "test_hall": {
    "name": "The Test Hall",
@@ -12,7 +12,7 @@
      "start": {"room": "yard", "pos": [0, 1], "yaw": 0},
      "rooms": [
       {"id": "yard", "name": "The Yard", "rect": [0, 0, 10, 10]},
-      {"id": "gallery", "name": "The Walkway", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14, 1.4, 12], "beam": true}]},
+      {"id": "gallery", "name": "The Walkway", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14, 1.4, 12], "beam": true}], "laws": ["beam"]},
       {"id": "pit", "name": "The Under-floor", "rect": [0, -14, 12, 12], "y": -4, "wall": 8},
       {"id": "landing", "rect": [0, -26, 8, 6]}
      ],
@@ -27,6 +27,8 @@
        "door": {"at": [5.8, -10.5], "axis": "x", "opens_on": ["foe:lurker"], "hint": "It holds while something stirs down here."}}
      ],
      "ents": [
+      {"id": "back", "type": "exit", "clear": false, "room": "yard", "pos": [-4.8, 1], "yaw": 90, "label": "The way back"},
+      {"id": "walker", "type": "foe", "kind": "thrall", "hp": 4, "room": "gallery", "pos": [0, -1]},
       {"id": "lurker", "type": "foe", "kind": "thrall", "room": "pit", "pos": [-3, -3], "chase": true},
       {"id": "down", "type": "stairs", "to": 2, "room": "landing", "pos": [0, -2]}
      ],
@@ -35,7 +37,7 @@
      ]
     },
     {
-     "start": {"room": "cell", "pos": [0, 3], "yaw": 0},
+     "start": {"room": "cell", "pos": [2, 3], "yaw": 0},
      "rooms": [
       {"id": "cell", "name": "The Cell", "rect": [0, 0, 10, 10]},
       {"id": "narrow", "name": "The Narrow Room", "rect": [0, -13.5, 9, 11], "laws": ["no_dodge", {"law": "oath", "gold": 0.5}]}
@@ -47,7 +49,7 @@
       {"id": "shrine", "type": "shrine", "room": "cell", "pos": [3.5, 2]},
       {"id": "chest", "type": "chest", "gold": 10, "vault": true, "room": "cell", "pos": [3.5, -3]},
       {"id": "warden", "type": "foe", "kind": "bandit", "room": "narrow", "pos": [0, -1]},
-      {"id": "out", "type": "exit", "opens_on": ["foe:warden"], "room": "narrow", "pos": [0, -4.6]}
+      {"id": "out", "type": "exit", "opens_on": ["foe:warden"], "room": "narrow", "pos": [0, -5.3]}
      ],
      "pieces": [
       {"id": "plate", "type": "plate", "room": "cell", "pos": [-2.5, 0]}
