@@ -35,6 +35,8 @@ var _rest := 0.0
 var _last_land := -99.0
 ## Flank beats landed in the mark's present opening.
 var _covered := 0
+## The mark has already been asked to wait in this idle.
+var _yielded := false
 ## Answers forbidden for a time (`ban`): answer -> seconds left.
 var _bans := {}
 
@@ -45,6 +47,7 @@ var _faced: Array = []
 var _hurt_by := {}
 var _hurt_seen := 0.0
 var _flank := {"parry": 0, "perfect": 0, "deflect": 0, "cut": 0}
+var _flank_beats := 0
 var _switches := 0
 var _shot_kills := 0
 var _min_gap := 99.0
@@ -69,6 +72,11 @@ func _init(owner_duel: Duel) -> void:
 		_blank(d.others[i])
 		# They open one after another, the first about when the mark does.
 		d.others[i].timer = Tick.q(num("open_after") + 0.9 * i)
+	# Test aid (duel-group): `--flankhp=0.2`, the flanks begin at that share of their health.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--flankhp="):
+			for o in d.others:
+				o.hp = float(o.hp) * float(a.trim_prefix("--flankhp="))
 	if ResourceLoader.exists(ROLES):
 		roles = (load(ROLES) as GDScript).new(self)
 
@@ -275,8 +283,15 @@ func tick(delta: float) -> void:
 	if frozen():
 		if not _frozen_last:
 			_frozen_last = true
+			# An execution, a clash or a kill is a rest too: the count starts again after it.
+			_run = 0
+			_rest = 0.0
 			for o in d.others:
 				_recall(o)
+		# Their beats stand still, their waiting does not: they are ready when the fight goes on.
+		if d.e_state != Duel.EState.INTRO:
+			for o in d.others:
+				o.timer = Tick.q(maxf(float(o.timer) - delta, 0.0))
 		return
 	_frozen_last = false
 	for a in _bans.keys():
@@ -312,6 +327,7 @@ func tick(delta: float) -> void:
 	for o in d.others.duplicate():
 		if (o.beat as Dictionary).is_empty() and float(o.timer) <= 0.0:
 			_ask(o)
+	_yield()
 	_slot_all()
 	var pend := 1 if d.e_state == Duel.EState.WINDUP else 0
 	for o in d.others:
@@ -332,6 +348,8 @@ func _breathe(delta: float) -> void:
 	var breath := num("breath")
 	if _rest > 0.0:
 		_rest = maxf(Tick.q(_rest - delta), 0.0)
+		if d.e_state == Duel.EState.IDLE:
+			d.e_timer = maxf(d.e_timer, _rest)
 		return
 	if d.stats.time - _last_land >= breath:
 		_run = 0
@@ -345,6 +363,30 @@ func _breathe(delta: float) -> void:
 	d.tlog("group rest %d" % roundi(_rest / Tick.TICK))
 	if d.e_state == Duel.EState.IDLE:
 		d.ai._open(_rest, "winded")
+
+
+## Everyone attacks: when a flank is waiting and the mark, about to begin a combo, would leave it no room, the mark lets it
+## go first (once each time it stands idle, and never by more than `yield_max`).
+func _yield() -> void:
+	if d.e_state != Duel.EState.IDLE:
+		_yielded = false
+		return
+	if _yielded or _rest > 0.0:
+		return
+	var wind := 99.0
+	for o in d.others:
+		var b: Dictionary = o.beat
+		if not b.is_empty():
+			if b.phase == "windup":
+				return
+			wind = minf(wind, b.wind)
+	var blows: Array = _spine().blows
+	if wind > 90.0 or blows.is_empty():
+		return
+	var short: float = wind + gap_min() - float(blows[0].land)
+	if short > 0.0:
+		_yielded = true
+		d.e_timer += minf(short, num("yield_max"))
 
 
 func _ask(row: Dictionary) -> void:
@@ -623,6 +665,11 @@ func _strike(row: Dictionary) -> void:
 		return
 	var dir := AttackDef.Dir.RIGHT if float(row.side) > 0.0 else AttackDef.Dir.LEFT
 	var dmg := float(b.damage)
+	if d.warded:
+		# The Ward spell takes the whole beat, a seal too.
+		_answered(b, "block")
+		d._hurt(dmg, dir)
+		return
 	if d.blocking and d.p_state == Duel.PState.READY and b.kind != "hex":
 		d.stats.blocks += 1
 		d.sfx.layer("L6")
@@ -849,6 +896,7 @@ func _answered(b: Dictionary, how: String) -> void:
 		_kinds[b.kind] = {}
 	_kinds[b.kind][how] = int(_kinds[b.kind].get(how, 0)) + 1
 	_faced[int((b.row as Dictionary).idx)] += 1
+	_flank_beats += 0 if b.mark else 1
 	if how != "broken":
 		var at := float(d.stats.time) + maxf(float(b.left), 0.0)
 		if _last_land > -50.0:
@@ -886,6 +934,7 @@ func report(outcome: String) -> String:
 	for i in _faced.size():
 		from.append("%s:%d" % [_party[i].replace(":", "/"), _faced[i]])
 	s += " from=" + ",".join(from)
+	s += " flankbeats=%d" % _flank_beats
 	s += " flank=parry:%d,perfect:%d,deflect:%d,cut:%d" % [_flank.parry, _flank.perfect, _flank.deflect, _flank.cut]
 	var hurt_s := PackedStringArray()
 	for role in _hurt_by:

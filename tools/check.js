@@ -363,7 +363,7 @@ class Client {
       this.lines.push(text);
       const wasDone = this.done;
       if (this.stopRe && this.stopRe.test(text)) this.done = true;
-      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^SOAK/.test(text) ? 50000 : 200)}`);
+      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^(SOAK|GROUP)/.test(text) ? 50000 : 200)}`);
       // Noise that is the browser's business: an unreachable relay, and vibration before a tap.
       if (wasDone) return;
       if (/^WebSocket connection to|^Blocked call to navigator\.vibrate/.test(text)) return;
@@ -487,11 +487,11 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
     const bad = hl.find((l) => !/ hero=rig\b/.test(l));
     if (!hl.length || bad) { ok = false; notes.push(`the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
   }
-  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, 150)}`));
+  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, /^GROUP/.test(l) ? 1200 : 150)}`));
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GROUP|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -593,6 +593,42 @@ scenario('duel-tick', 'tick combat (--combat=tick): a bot wins duels on the tick
 scenario('duel-pack', 'a duel against several foes at once runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));
+
+// A group fight (duel_group.gd, docs/GROUP_FIGHTS.md): every member strikes, the bot answers flanks' blades toward them and
+// sends shots back. Tick combat, so that the bot's timing does not hang on the frame rate; then the same on the plain clock,
+// with a flank weak enough to die of its own arrow, and four foes held to two by a law. `flank=` counts the flanks' beats alone.
+function groupLine(lines) {
+  const l = lineOf(lines, /^GROUP /);
+  if (!l) return null;
+  const pairs = (key) => Object.fromEntries((new RegExp(`(?:^| )${key}=(\\S+)`).exec(l) || ['', ''])[1].split(',').filter((x) => x.includes(':')).map((x) => x.split(':')).map(([k, v]) => [k, Number(v)]));
+  const from = /(?: )from=(\S+)/.exec(l)[1].split(',').map((x) => Number(x.split(':')[1]));
+  const num = (key) => Number(new RegExp(` ${key}=([\\d.]+)`).exec(l)[1]);
+  return { line: l, from, flank: pairs('flank'), num };
+}
+scenario('duel-group', 'a mixed party fights at once: every member strikes, a flank is parried, a shot is sent back, a flank dies of one, a law caps the party', async (ctx) => {
+  const runs = [
+    ['mixed', ['--party=striker:bandit,archer:poacher,striker:bandit', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
+      (g.from.length !== 3 || g.from.some((n) => n < 1) ? 'a member of the party never struck' : null)
+      || (g.flank.parry + g.flank.perfect < 1 ? 'no flank blade was parried' : null)
+      || (g.flank.deflect < 1 ? 'no flank shot was deflected' : null)
+      || (g.num('mingap') < 0.5 ? 'two beats landed too close together' : null)],
+    ['shot kill', ['--party=keeper,poacher', '--skills=20', '--flankhp=0.02'], (g) => (g.num('shotkills') < 1 ? 'no flank died of its own shot' : null)],
+    ['law', ['--party=thrall,thrall,thrall', '--skills=20', '--law=party:2'], (g) => (g.from.length !== 2 ? 'the party law was not kept' : null)],
+  ];
+  const notes = [];
+  for (const [name, args, want] of runs) {
+    const res = await solo(ctx, { args: ['--autoplay=x', ...args], finish: /^RESULT /, seconds: 150,
+      verify: (lines) => {
+        const g = groupLine(lines);
+        if (!g) return 'no GROUP line';
+        const foes = /foes=(\d+)/.exec(lineOf(lines, /^RESULT /));
+        return want(g) || (/ result=win /.test(g.line) && Number(foes[1]) !== g.from.length ? `won, but ${foes[1]} kills banked of ${g.from.length}` : null);
+      } });
+    notes.push(...res.notes.map((n) => `${name}: ${n}`));
+    if (!res.ok) return { ok: false, notes };
+  }
+  return { ok: true, notes };
+});
 
 scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--kind=guardian', '--floor=1'], finish: /^RESULT /, seconds: 180,

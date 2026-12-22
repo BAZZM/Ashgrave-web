@@ -48,13 +48,15 @@ const GROUP := {
 	## flank beats: times the foe's side_damage
 	flank_dmg = [0.75, 1.0],
 	## a parried flank waits this much longer before its next beat
-	flank_stagger = [2.0, 1.0],
+	flank_stagger = [1.2, 0.8],
 	## a parried flank beat: share of a parry's posture that goes to the mark
 	flank_posture = [0.35, 0.35],
 	## seconds a flank waits after a beat before it wants the next: [from, to] at each end
-	rest = [[2.6, 4.0], [1.2, 2.2]],
+	rest = [[1.6, 2.6], [0.7, 1.5]],
 	## ...and before its first, or after it was the mark
-	open_after = [1.6, 0.8],
+	open_after = [1.2, 0.6],
+	## the mark, about to begin a combo, waits at most this long for a flank that is ready and would have no room
+	yield_max = [1.0, 0.6],
 	## how long each kind of flank beat winds up (divided by the foe's speed)
 	wind_blade = [1.15, 0.85],
 	wind_shot = [1.25, 0.95],

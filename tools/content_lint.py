@@ -181,6 +181,8 @@ def main():
             err("foes: wild %s drops %r, which is not a material" % (fid, f.get("drop")))
         if f.get("ranged", "") not in ("", *foes["ranged"]):
             err("foes: wild %s is ranged %r, which is not in ranged" % (fid, f.get("ranged")))
+        if f.get("role", "") not in ("", "striker", "archer", "healer", "hexer", "captain"):
+            err("foes: wild %s: role %r is not a group role (docs/GROUP_FIGHTS.md)" % (fid, f.get("role")))
     roaming(foes, mats, items, n_arch)
     quest_foes(foes, mats, d["loot"])
     for rid, r in foes["ranged"].items():

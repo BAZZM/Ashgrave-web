@@ -442,9 +442,11 @@ func _group_bot() -> bool:
 		return false
 	var dodge: bool = b.need == "" or d._bot == "dodge" or d.group.banned(b.need)
 	var at: float = _soon() if dodge else b.window * (1.0 if d._bot == "perfect" else 0.6)
-	if b.lands > at + 0.001:
+	# The step's own time, not the smoothed one of the picture: a long frame plays several ticks.
+	var left := float(b.row.beat.left)
+	if left > at + 0.001:
 		# Not yet; with it this near, no cut that would still be swinging when it comes.
-		return d.e_state == Duel.EState.OPEN and b.lands <= at + d.slash_lock
+		return d.e_state == Duel.EState.OPEN and left <= at + d.slash_lock
 	if d.p_state != Duel.PState.READY:
 		return true
 	if dodge:

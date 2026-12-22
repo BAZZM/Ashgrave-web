@@ -300,6 +300,12 @@ func _ready() -> void:
 			for kv in a.trim_prefix("--party=").split(",", false):
 				party.append([kv.get_slice(":", 0) if kv.contains(":") else "", kv.get_slice(":", 1) if kv.contains(":") else kv])
 			Run.encounter = {"id": "test", "wild": party[0][1]}
+		elif a.begins_with("--law="):  # --law=gap_min:1.2,party:2,ban:U,ban:block (a room's laws, `laws`)
+			for kv in a.trim_prefix("--law=").split(",", false):
+				if kv.get_slice(":", 0) == "ban":
+					laws["ban"] = (laws.get("ban", []) as Array) + [kv.get_slice(":", 1)]
+				else:
+					laws[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))
 		elif a.begins_with("--skills="):
 			for sk in Craft.SKILLS:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))
