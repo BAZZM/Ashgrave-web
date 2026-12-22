@@ -147,6 +147,7 @@ func on_cancel() -> void:
 	_blows = []
 	_next = maxf(_next, 0.8)
 	tell().hide_tell()
+	wind(0.0, 0.0)
 	dg.ui.clear(id)
 	dg.hero.rotation.z = 0.0
 	dg.release(self)
@@ -213,6 +214,7 @@ func tick(dt: float) -> void:
 		_run(b, dt)
 	if active:
 		_sway(dt)
+	if active:  # _sway may have ended it
 		_show()
 
 
