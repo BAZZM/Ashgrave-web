@@ -1,0 +1,227 @@
+extends "res://scripts/dungeon_piece_verb.gd"
+## A lantern line: light the blade at the lit lantern (this piece's place), carry the flame to the dark ones before it
+## gutters. A hit or a fall puts it out. An ember blade (or an ember oil) burns of itself: it needs no lantern and never
+## gutters. Data (places are [dx, dz] from the room's centre):
+##   dark     the dark lanterns
+##   order    which is lit first, second, ...: indices into `dark`; marked on them in strokes. None: any order
+##   burn     seconds the flame lasts (6: the burn of the Ember Bolt, duel.gd input_spell)
+##   relight  true: each lantern lit feeds the flame back to full (false)
+## Out of order, the wrong lantern spits and every one goes dark. A flame that dies leaves the lit ones lit, unless
+## `keep` is false.
+
+const BURN := 6.0
+
+var _spots: Array = []
+var _orbs: Array = []
+var _ents: Array = []
+var _lit: Array = []
+var _order: Array = []
+var _flame := 0.0
+var _fire: Node3D
+var _harm := 0.0
+var _born := false
+
+
+## One dark lantern: its own entity, so that it has its own prompt. Not in dg.pieces.
+class Dark extends "res://scripts/dungeon_piece.gd":
+	var line
+	var i := 0
+
+	func near_prompt() -> String:
+		return line.dark_prompt(i)
+
+	func interact() -> void:
+		line.light(i)
+
+
+func setup(_dungeon, _data: Dictionary) -> void:
+	_order = (data.get("order", []) as Array).map(func(v): return int(v))
+	dg.build.mesh(_orb(), _post(self, true), Vector3(0, 1.75, 0), dg.build.mat("light"))
+	for i in (data.dark as Array).size():
+		var p := spot(data.dark[i])
+		var n := node_at(p, rotation.y)
+		_post(n, false)
+		if not _order.is_empty():
+			tally(n, _order.find(i) + 1, Vector3(0, 1.15, 0.14))
+		_spots.append(p)
+		_orbs.append(dg.build.mesh(_orb(), n, Vector3(0, 1.75, 0), ink()))
+		_lit.append(solved())
+		var d := Dark.new()
+		d.dg = dg
+		d.data = data
+		d.id = "%s:%d" % [id, i]
+		d.room = room
+		d.line = self
+		d.i = i
+		add_child(d)
+		d.ent = {"id": d.id, "type": "piece", "pos": p, "label": "", "height": 2.3, "piece": d}
+		_ents.append(d.ent)
+		dg.ents.append(d.ent)
+	_paint()
+
+
+func _post(n: Node3D, first: bool) -> Node3D:
+	boxes(n, [[Vector3(0.12, 1.5, 0.12), Vector3(0, 0.75, 0)], [Vector3(0.5, 0.06, 0.5), Vector3(0, 1.5, 0)], [Vector3(0.56, 0.08, 0.56), Vector3(0, 2.06, 0)],
+		[Vector3(0.7 if first else 0.4, 0.14, 0.7 if first else 0.4), Vector3(0, 0.07, 0)]], dg.build.mat("wood"))
+	return n
+
+
+static var _orb_mesh: BoxMesh
+
+
+func _orb() -> BoxMesh:
+	if _orb_mesh == null:
+		_orb_mesh = BoxMesh.new()
+		_orb_mesh.size = Vector3(0.36, 0.44, 0.36)
+	return _orb_mesh
+
+
+func _paint() -> void:
+	for i in _orbs.size():
+		(_orbs[i] as MeshInstance3D).material_override = dg.build.mat("light") if _lit[i] else ink()
+
+
+func _burn() -> float:
+	return float(data.get("burn", BURN))
+
+
+func _own_fire() -> bool:
+	return element() == "ember"
+
+
+func burning() -> bool:
+	return _flame > 0.0 or _own_fire()
+
+
+func near_prompt() -> String:
+	return "" if solved() or _own_fire() or _flame > _burn() - 1.0 else "TAKE FLAME"
+
+
+func interact() -> void:
+	begin_clock()
+	_flame = _burn()
+	_harm = _hurts()
+	_show_fire(true)
+	dg.hero.play(&"slash", 1, 0.2)
+	dg.sfx.play("spell_fire", -8.0, 0.04)
+
+
+func dark_prompt(i: int) -> String:
+	return "LIGHT" if not solved() and not _lit[i] and burning() else ""
+
+
+func light(i: int) -> void:
+	begin_clock()
+	dg.hero.play(&"slash", 2, float(Tune.WEAPON.longsword.swing))
+	if not _order.is_empty() and _order[_lit.count(true)] != i:
+		_gutter("order", true)
+		return
+	_lit[i] = true
+	answers.append(roundi(_flame * 1000.0))
+	dg.sfx.play("spell_fire", -6.0, 0.04, 1.2)
+	_paint()
+	if bool(data.get("relight", false)) and not _own_fire():
+		_flame = _burn()
+	if _lit.count(false) > 0:
+		store()
+		return
+	log_line("solved", {"burn": _burn(), "ember": _own_fire(), "lanterns": _lit.size()})
+	_flame = 0.0
+	_show_fire(false)
+	dg.ui.clear(id)
+	solve()
+
+
+## What has been done to the hero in this hall so far: it rises with a hit or a fall, in a fight or out of one.
+func _hurts() -> float:
+	var sum := 0.0
+	for r: Dictionary in dg.run.rows:
+		sum += float(r.dmg) + float(r.falls)
+	return sum
+
+
+func tick(delta: float) -> void:
+	if solved():
+		return
+	if _own_fire() != _born:
+		_born = _own_fire()
+		_show_fire(_born)
+	if _flame <= 0.0:
+		return
+	_flame -= delta
+	if _own_fire():
+		return
+	dg.ui.bar(id, _flame / _burn(), {"label": "FLAME", "color": Color(1.0, 0.6, 0.25)})
+	if _flame <= 0.0:
+		_gutter("time", not bool(data.get("keep", true)))
+	elif _hurts() > _harm:
+		_gutter("hit", not bool(data.get("keep", true)))
+
+
+## The flame is out; `all`: and every lantern with it.
+func _gutter(why: String, all: bool) -> void:
+	_flame = 0.0
+	dg.ui.clear(id)
+	_show_fire(_own_fire())
+	if all:
+		for i in _lit.size():
+			_lit[i] = false
+		_paint()
+	dg.sfx.play("spell_hush", -4.0)
+	wrong()
+	log_line("out", {"why": why, "lit": _lit.count(true)})
+	store()
+
+
+func _show_fire(on: bool) -> void:
+	if _fire == null:
+		if not on:
+			return
+		_fire = Node3D.new()
+		dg.hero.add_child(_fire)
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 0.13
+		cone.height = 0.6
+		cone.radial_segments = 6
+		cone.rings = 0
+		dg.build.mesh(cone, _fire, Vector3(0.45, 1.5, -0.35), dg.build.mat("light"))
+	_fire.visible = on
+
+
+func save_state() -> Variant:
+	return {"lit": _lit.duplicate(), "tries": tries}
+
+
+func load_state(state: Variant) -> void:
+	var was: Array = (state as Dictionary).get("lit", [])
+	tries = int((state as Dictionary).get("tries", 0))
+	for i in mini(was.size(), _lit.size()):
+		_lit[i] = bool(was[i]) or solved()
+	_paint()
+
+
+func _next() -> int:
+	for i in (_order if not _order.is_empty() else range(_lit.size())):
+		if not _lit[i]:
+			return i
+	return -1
+
+
+## The robot presses the dark lanterns itself: a hint can only name the piece's own place. With --hallmiss it first
+## stands until the flame dies, then goes to the wrong lantern.
+func bot_hint() -> Dictionary:
+	if solved() or _next() < 0:
+		return {}
+	if not burning():
+		return {"do": "use"}
+	if slips == 1 and not _own_fire() and tries == 0:
+		return {"do": "wait"}
+	var i := _next()
+	if slips > 1 and not _order.is_empty():
+		i = _order[-1]
+	if dg.near.get("id", "") == _ents[i].id:
+		slips = maxi(slips - 1, 0)
+		dg.interact()
+		return {"do": "wait"}
+	return {"do": "go", "at": _spots[i], "near": 0.9}

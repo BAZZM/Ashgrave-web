@@ -56,6 +56,146 @@
      ]
     }
    ]
+  },
+  "test_combat": {
+   "name": "The Combat Test Hall",
+   "level": 5,
+   "par": 900,
+   "entrance": {"test": true, "at": [10, 12], "yaw": 0},
+   "reward": {"gold": 25},
+   "floors": [
+    {
+     "start": {"room": "s_yard", "pos": [0, 1], "yaw": 0},
+     "rooms": [
+      {"id": "s_yard", "name": "Shown", "rect": [0, 0, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "s_lan", "name": "The Gutter", "rect": [0, -15, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "s_stat", "name": "The Stances", "rect": [0, -30, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "s_guard", "name": "One Form", "rect": [0, -45, 12, 12], "lamps": [[-5, -5]], "laws": [{"law": "form", "order": "LRUL"}]},
+      {"id": "s_end", "name": "The Stair", "rect": [0, -60, 12, 12], "lamps": [[-5, -5]]}
+     ],
+     "links": [
+      {"id": "way_s_yard", "a": "s_yard", "b": "s_lan", "rect": [0, -7.5, 3, 3.4], "door": {"at": [0, -6.3], "axis": "z", "opens_on": ["piece:sign_shown"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_s_lan", "a": "s_lan", "b": "s_stat", "rect": [0, -22.5, 3, 3.4], "door": {"at": [0, -21.3], "axis": "z", "opens_on": ["piece:sign_lan"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_s_stat", "a": "s_stat", "b": "s_guard", "rect": [0, -37.5, 3, 3.4], "door": {"at": [0, -36.3], "axis": "z", "opens_on": ["piece:sign_stat"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_s_guard", "a": "s_guard", "b": "s_end", "rect": [0, -52.5, 3, 3.4], "door": {"at": [0, -51.3], "axis": "z", "opens_on": ["piece:sign_foe"], "hint": "Sealed. Look round the room."}}
+     ],
+     "ents": [
+      {"id": "c_back", "type": "exit", "clear": false, "room": "s_yard", "pos": [-5.8, 2], "yaw": 90, "label": "The way back"},
+      {"id": "amb_a", "type": "foe", "kind": "thrall", "room": "s_lan", "pos": [4, 3], "chase": true},
+      {"id": "former", "type": "foe", "kind": "bandit", "room": "s_guard", "pos": [0, -1]},
+      {"id": "c_down1", "type": "stairs", "to": 2, "room": "s_end", "pos": [5, 0], "yaw": -90}
+     ],
+     "pieces": [
+      {"id": "sign_shown", "type": "sign_lock", "clue": "shown", "order": "LRU", "room": "s_yard", "pos": [0, -5.6]},
+      {"id": "sign_lan", "type": "sign_lock", "clue": "lanterns", "order": "ULRD", "tries": 2, "lanterns": [[2.2, -3.5], [-3.6, -3.5], [4.4, -3.5], [-1.8, -3.5]], "room": "s_lan", "pos": [0, -5.6]},
+      {"id": "wake_a", "type": "sleeper", "foes": ["amb_a"], "wakes_on": ["ambush:sign_lan"], "room": "s_lan"},
+      {"id": "sign_stat", "type": "sign_lock", "clue": "statues", "order": "RDLU", "statues": [[-4.4, -4], [-2.7, -4], [2.7, -4], [4.4, -4]], "room": "s_stat", "pos": [0, -5.6]},
+      {"id": "sign_foe", "type": "sign_lock", "clue": "foe", "foe": "former", "room": "s_guard", "pos": [0, -5.6]}
+     ]
+    },
+    {
+     "start": {"room": "d_one", "pos": [0, 3], "yaw": 0},
+     "rooms": [
+      {"id": "d_one", "name": "The Archer of Stone", "rect": [0, 0, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "d_two", "name": "Three Charms", "rect": [0, -15, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "l_one", "name": "The Lantern Line", "rect": [0, -30, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "l_two", "name": "The Order of Lamps", "rect": [0, -45, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "l_end", "name": "The Stair", "rect": [0, -60, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "l_pond", "name": "The Still Side", "rect": [14, -45, 8, 6], "lamps": [[2, -2]]},
+      {"id": "l_veil", "name": "Behind the Veil", "rect": [-13, -45, 6, 6], "lamps": []},
+      {"id": "l_iron", "name": "Behind the Iron", "rect": [13, -30, 6, 6], "lamps": []}
+     ],
+     "links": [
+      {"id": "way_d_one", "a": "d_one", "b": "d_two", "rect": [0, -7.5, 3, 3.4], "door": {"at": [0, -6.3], "axis": "z", "opens_on": ["piece:shot_one"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_d_two", "a": "d_two", "b": "l_one", "rect": [0, -22.5, 3, 3.4], "door": {"at": [0, -21.3], "axis": "z", "opens_on": ["piece:shot_two"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_l_one", "a": "l_one", "b": "l_two", "rect": [0, -37.5, 3, 3.4], "door": {"at": [0, -36.3], "axis": "z", "opens_on": ["piece:line_one"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_l_two", "a": "l_two", "b": "l_end", "rect": [0, -52.5, 3, 3.4], "door": {"at": [0, -51.3], "axis": "z", "opens_on": ["piece:line_two"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_pond", "a": "l_two", "b": "l_pond", "rect": [8, -45, 4.2, 3]},
+      {"id": "way_veil", "a": "l_two", "b": "l_veil", "rect": [-8, -45, 4.2, 3]},
+      {"id": "way_iron", "a": "l_one", "b": "l_iron", "rect": [8, -30, 4.2, 3]}
+     ],
+     "ents": [
+      {"id": "c_pond", "type": "chest", "gold": 20, "vault": true, "opens_on": ["piece:pond"], "room": "l_pond", "pos": [2, 0]},
+      {"id": "c_veil", "type": "chest", "gold": 20, "opens_on": ["piece:veil"], "room": "l_veil", "pos": [-1, 0]},
+      {"id": "c_iron", "type": "chest", "gold": 20, "opens_on": ["piece:iron"], "room": "l_iron", "pos": [1, 0]},
+      {"id": "c_down2", "type": "stairs", "to": 3, "room": "l_end", "pos": [5, 0], "yaw": -90}
+     ],
+     "pieces": [
+      {"id": "shot_one", "type": "deflect", "room": "d_one", "pos": [0, -4.6], "spots": [[-2, 1.5], [2, 1.5]], "targets": [[-4.5, -4.8], [4.5, -4.8]]},
+      {"id": "shot_two", "type": "deflect", "look": "charm", "room": "d_two", "pos": [0, -4.2], "spots": [[-3, 1], [0, 2.5], [3, 1]], "targets": [[-4.8, -4.6], [-2.2, -5.2, 2.2], [4.8, -4.6]], "order": [1, 2, 0], "within": 14, "volley": 2},
+      {"id": "line_one", "type": "lantern", "room": "l_one", "pos": [0, 3], "dark": [[-4, -2], [4, -2]]},
+      {"id": "line_two", "type": "lantern", "room": "l_two", "pos": [4, 4], "dark": [[-4, 3.5], [4, -4], [-4, -4]], "order": [2, 0, 1], "relight": true, "keep": false},
+      {"id": "iron", "type": "element", "element": "storm", "room": "l_one", "pos": [5.2, 0], "rect": [8, -30, 0.3, 3]},
+      {"id": "pond", "type": "element", "element": "frost", "room": "l_two", "pos": [5.2, 0], "rect": [8, -45, 3.4, 3]},
+      {"id": "veil", "type": "element", "element": "grave", "room": "l_two", "pos": [-5.2, 0], "rect": [-8, -45, 0.3, 3]}
+     ]
+    },
+    {
+     "start": {"room": "g_one", "pos": [0, 3], "yaw": 0},
+     "rooms": [
+      {"id": "g_one", "name": "The Counterweight", "rect": [0, 0, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "g_two", "name": "The Swinging Weight", "rect": [0, -15, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "b_one", "name": "Two Bells", "rect": [0, -30, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "b_two", "name": "Three Bells", "rect": [0, -45, 12, 12], "lamps": [[-5, -5]]},
+      {"id": "g_end", "name": "The Stair", "rect": [0, -60, 12, 12], "lamps": [[-5, -5]]}
+     ],
+     "links": [
+      {"id": "way_g_one", "a": "g_one", "b": "g_two", "rect": [0, -7.5, 3, 3.4], "door": {"at": [0, -6.3], "axis": "z", "opens_on": ["piece:gate_one"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_g_two", "a": "g_two", "b": "b_one", "rect": [0, -22.5, 3, 3.4], "door": {"at": [0, -21.3], "axis": "z", "opens_on": ["piece:gate_two"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_b_one", "a": "b_one", "b": "b_two", "rect": [0, -37.5, 3, 3.4], "door": {"at": [0, -36.3], "axis": "z", "opens_on": ["piece:bells_one"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_b_two", "a": "b_two", "b": "g_end", "rect": [0, -52.5, 3, 3.4], "door": {"at": [0, -51.3], "axis": "z", "opens_on": ["piece:bells_two"], "hint": "Sealed. Look round the room."}}
+     ],
+     "ents": [
+      {"id": "heard", "type": "foe", "kind": "thrall", "room": "g_one", "pos": [4, 3], "chase": true},
+      {"id": "b1a", "type": "foe", "kind": "thrall", "room": "b_one", "pos": [-0.8, 0]},
+      {"id": "b1b", "type": "foe", "kind": "thrall", "room": "b_one", "pos": [2, -3]},
+      {"id": "b2a", "type": "foe", "kind": "thrall", "room": "b_two", "pos": [0, 1]},
+      {"id": "b2b", "type": "foe", "kind": "thrall", "room": "b_two", "pos": [-3, -1.5]},
+      {"id": "b2c", "type": "foe", "kind": "thrall", "room": "b_two", "pos": [3, -1.5]},
+      {"id": "c_shrine", "type": "shrine", "room": "g_end", "pos": [-4, 0], "yaw": 90},
+      {"id": "c_down3", "type": "stairs", "to": 4, "room": "g_end", "pos": [5, 0], "yaw": -90}
+     ],
+     "pieces": [
+      {"id": "gate_one", "type": "gate", "link": "way_g_one", "room": "g_one", "pos": [2.8, -4.8]},
+      {"id": "wake_g", "type": "sleeper", "foes": ["heard"], "wakes_on": ["noise:gate_one"], "room": "g_one"},
+      {"id": "gate_two", "type": "gate", "link": "way_g_two", "rank": "guardian", "swing": 2.4, "weight": 1.1, "room": "g_two", "pos": [2.8, -4.8]},
+      {"id": "bells_one", "type": "bells", "order": ["b1a", "b1b"], "room": "b_one"},
+      {"id": "bells_two", "type": "bells", "order": ["b2b", "b2c", "b2a"], "room": "b_two"}
+     ]
+    },
+    {
+     "start": {"room": "w_dark", "pos": [0, 4], "yaw": 0},
+     "rooms": [
+      {"id": "w_dark", "name": "The Dark Room", "rect": [0, 0, 12, 12], "lamps": [], "laws": ["dark"]},
+      {"id": "w_wind", "name": "The Windy Room", "rect": [0, -15, 12, 12], "lamps": [[-5, -5]], "laws": ["wind"]},
+      {"id": "w_seal", "name": "The Sealed Room", "rect": [0, -30, 12, 12], "lamps": [[-5, -5]], "laws": [{"law": "sealed", "element": "frost"}]},
+      {"id": "w_quiet", "name": "The Quiet Room", "rect": [0, -45, 12, 12], "lamps": [[-5, -5]], "laws": ["quiet"]},
+      {"id": "w_near", "name": "The Narrow Room", "rect": [0, -60, 12, 12], "lamps": [[-5, -5]], "laws": ["narrow"]},
+      {"id": "w_ink", "name": "The Ink Shadow", "rect": [0, -75, 12, 12], "lamps": [[-5, -5]]}
+     ],
+     "links": [
+      {"id": "way_w_dark", "a": "w_dark", "b": "w_wind", "rect": [0, -7.5, 3, 3.4], "door": {"at": [0, -6.3], "axis": "z", "opens_on": ["foe:n_dark"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_w_wind", "a": "w_wind", "b": "w_seal", "rect": [0, -22.5, 3, 3.4], "door": {"at": [0, -21.3], "axis": "z", "opens_on": ["foe:n_wind"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_w_seal", "a": "w_seal", "b": "w_quiet", "rect": [0, -37.5, 3, 3.4], "door": {"at": [0, -36.3], "axis": "z", "opens_on": ["foe:n_seal"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_w_quiet", "a": "w_quiet", "b": "w_near", "rect": [0, -52.5, 3, 3.4], "door": {"at": [0, -51.3], "axis": "z", "opens_on": ["foe:n_quiet"], "hint": "Sealed. Look round the room."}},
+      {"id": "way_w_near", "a": "w_near", "b": "w_ink", "rect": [0, -67.5, 3, 3.4], "door": {"at": [0, -66.3], "axis": "z", "opens_on": ["foe:n_near"], "hint": "Sealed. Look round the room."}}
+     ],
+     "ents": [
+      {"id": "n_dark", "type": "foe", "kind": "bandit", "room": "w_dark", "pos": [0, -1]},
+      {"id": "n_wind", "type": "foe", "kind": "bandit", "room": "w_wind", "pos": [0, -1]},
+      {"id": "n_seal", "type": "foe", "kind": "thrall", "room": "w_seal", "pos": [0, -1]},
+      {"id": "n_quiet", "type": "foe", "kind": "bandit", "room": "w_quiet", "pos": [0, -1]},
+      {"id": "n_woken", "type": "foe", "kind": "thrall", "room": "w_near", "pos": [3.5, -1], "chase": true},
+      {"id": "n_near", "type": "foe", "kind": "bandit", "room": "w_near", "pos": [-1, -2]},
+      {"id": "n_ink", "type": "foe", "kind": "bandit", "name": "Your Shadow", "hp": 1.2, "room": "w_ink", "pos": [0, -1]},
+      {"id": "c_out", "type": "exit", "opens_on": ["piece:shade"], "room": "w_ink", "pos": [0, -5.3]}
+     ],
+     "pieces": [
+      {"id": "wake_q", "type": "sleeper", "foes": ["n_woken"], "wakes_on": ["noise:w_quiet"], "room": "w_near"},
+      {"id": "shade", "type": "shadow", "foe": "n_ink", "room": "w_ink"}
+     ]
+    }
+   ]
   }
  }
 }

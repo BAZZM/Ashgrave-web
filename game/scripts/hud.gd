@@ -927,6 +927,7 @@ func _draw_buttons() -> void:
 func _draw_telegraph(s: Vector2) -> void:
 	if not Run.data.assist and not duel.tutorial:
 		return
+	if duel.law_stops("tell"): return
 	if duel.e_state == Duel.EState.WINDUP or duel.riposte != "" or duel.lock >= 0.0:
 		if Look.cel() and duel.e_state == Duel.EState.WINDUP and duel.tutorial_hint == "block":
 			var at: Vector2 = _read().anchor(duel, s)
