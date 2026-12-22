@@ -552,12 +552,12 @@ func draw(h: WorldHud) -> void:
 
 ## A brushed strip under the buttons: what they are doing, and under it how the hero stands.
 func _strip(h: WorldHud, words: String, under: String) -> void:
-	var c := Vector2(h.size.x * 0.5, 98)
+	var c := Vector2(h.size.x * 0.5, 118)
 	var w := maxf(h.text_width(words, 22) * 0.5 + 46.0, 190.0)
 	h.draw_colored_polygon(PackedVector2Array([c + Vector2(-w, -14), c + Vector2(-w * 0.4, -24), c + Vector2(w * 0.7, -21), c + Vector2(w + 18, -6), c + Vector2(w * 0.8, 18), c + Vector2(-w * 0.5, 21), c + Vector2(-w - 14, 10)]), Color(INK, 0.86))
 	h._text(words, c + Vector2(0, 8), 22, PAPER)
 	if h._banner_age > 3.0 or h._banner == "":  # the alarm's own words stand there for a moment
-		h._text(under, c + Vector2(0, 62), 18, Color(PAPER, 0.95))
+		h._text(under, c + Vector2(0, 46), 18, Color(PAPER, 0.95))
 
 
 ## A named mark over a place, held at the screen's edge while it is out of sight.
