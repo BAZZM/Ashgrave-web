@@ -311,3 +311,46 @@ phone's tower limit is 210). `hall-test` is in the quick tier; leave the long ha
 
 Each lane proves its pieces in a hall of its own (`test_<lane>`) and leaves `test_hall` as it is. The pack and
 `index.html` conflict on every merge: take either side and run `python3 tools/build.py`.
+
+### Look and content
+
+**Files.** `dungeon_look.gd` is the mesher (boxes, strokes, turned shapes, glows, mist and water gathered into one mesh each)
+and the hall shaders; `dungeon_dress.gd` is what is built with it (floors, walls, screens, scrolls, lanterns, charms) and
+the kits; `dungeon_build.gd` puts a floor together and stays the only one a piece talks to. A floor's fixed parts are
+about five draws; the rest is entities, doors and foes.
+
+**Kits.** A hall's `theme` is `{"kit": "water" | "vault" | "paper", "wall": 4.5}` (none: `plain`); any colour of the kit may be named
+beside it to change it. `water` is wet boards, vermilion rails and moonlight; `vault` is masonry, brown timber and hanging
+lanterns; `paper` is mats and lit screens. Jade is kept for magic: seals, charms, pieces that wait to be used.
+
+| Key | On | Does |
+|---|---|---|
+| `water` | room | A sheet of water this many metres above the floor |
+| `moon` | room | `[dx, dz, radius]`: a hole in the roof and its shaft of light |
+| `pines` | room | `[[dx, dz, yaw, size]]`: pines growing out of a wall |
+| `open` | room | No beams or hanging things overhead |
+| `dark` | room | No pools of light, dim colours. The look of the Dark law, not the law |
+| `look` | strip | `log`, `deck`, `plank`, `tatami`, `stone`, a colour of the theme, or `none` when a piece draws that surface itself |
+| `look: "gate"` | door | A lattice drawn upward, not two sliding leaves with a seal |
+
+**Light.** The cel look has no lamps: amber pools are worked out in the hall shader, 20 a floor (9 on the phone tier). A
+piece that lights or puts out a lantern calls `dg.build.pool(key, at, reach, color)` and `dg.build.unpool(key)`. Lamp stands
+are at most 8 a floor. `dg.build.mat("seal" | "light" | "moon")` glow; every other name is a colour of the theme.
+
+**Pictures.** `--hall-cam=x,y,z,yaw,pitch` holds the camera; `--hall-gates` also prints a `GATES` line for each entrance
+(biome, distance to road and water, how level, nearest solid).
+
+**The halls.**
+
+| Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
+|---|---|---|---|---|
+| `still_water` | 118, 51: the Delf's outer edge, 22 m east of the river | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
+| `lantern_vault` | -100, -22: the forest, 21 m off the road | 10, 22 min | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
+| `paper_keep` | 146, -154: the ruins, 20 m off the road | 16, 25 min | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
+
+A hall's boss has `"when": ["hall:<id>"]`, which is never true on the land, so it stands only in its hall. Give it
+`"rank": "guardian"` there: without a rank a boss on a beam is beaten by its first broken guard.
+
+**Stand-ins.** The puzzle pieces of the three halls are levers for now. Each carries `wants`: the `type` it is to become and
+the data drafted for it. To put the real piece in, take the keys of `wants` in place of `"type": "lever"` and keep the `id`,
+which the doors wait for. A room's `wants_laws` is the same for laws that are not built yet; a finished hall has neither.
