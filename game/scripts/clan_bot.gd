@@ -200,7 +200,7 @@ func _harm(c, sq: Array) -> void:
 	var mid := Vector3(x * 4 + 2, 0, z * 4)
 	mid.y = b._base(Run.data.builds[0]) + 1.0
 	var over: Dictionary = c.strike(mid + Vector3(0, 30, 0), 100)
-	var wide: Dictionary = c.strike(mid + Vector3(0, 0, -1.4), 100)
+	var wide: Dictionary = c.strike(mid + Vector3(1.9, 0, -1.4), 100)
 	var home: Dictionary = c.strike(Vector3(mid.x, Land.height(mid.x, mid.z - 800) + 1.0, mid.z - 800), 100)
 	var one: Dictionary = c.strike(mid + Vector3(0, 0, -0.4), 100)
 	var solid: bool = ow.terrain._blocked(mid)
@@ -228,6 +228,18 @@ func _harm(c, sq: Array) -> void:
 	for i in 30:
 		c.hammer(1.0)
 	_say("rebuild", job.left == 3 and job.cost == {"copper_ore": 4, "oak_log": 5, "marigold": 2} and held != "" and part == "" and short != "" and rest == "" and st.harm.is_empty() and b.wear.is_empty() and st.vault.items.is_empty() and ow.terrain._blocked(mid), "job=%s part='%s' short='%s' rest='%s' harm=%s wear=%s" % [job, part, short, rest, st.harm, b.wear])
+	# The clan's banner: struck, kept, broken, mended.
+	var std: Array = b.camp.filter(func(p): return p[0] == "standard")[0]
+	var sa := Vector3(b.centre(std).x, b._base(std) + 2.0, b.centre(std).y)
+	var p1: Dictionary = c.strike(sa, 150)
+	var p2: Dictionary = c.strike(sa, 150)
+	var kept_post: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(st)))
+	var down: bool = Clan.post(st) == 0 and b._whole(std) == 0.0 and c.strike(sa, 1).is_empty() and Clan.post(kept_post) == 0 and c.has()
+	st.vault.items = {"oak_log": 3}
+	var post_no: String = c.mend_all()
+	for i in 12:
+		c.hammer(1.0)
+	_say("post", p1 == {"key": "post", "health": 50, "down": false, "fell": []} and p2.down and down and post_no == "" and st.vault.items.is_empty() and Clan.post(st) == 200 and st.harm.is_empty() and b.wear.is_empty(), "%s %s why='%s'" % [p1, p2, post_no])
 	# A broken wall gives back what is left of it; giving up the land takes the ruins with it.
 	c.strike(mid, 5000)
 	var logs := Run.mat("oak_log")

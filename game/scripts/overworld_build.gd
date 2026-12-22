@@ -829,6 +829,12 @@ func boxes(p: Array) -> Array:
 		"standard":
 			var turn := int(p[3]) * PI * 0.5
 			var out2 := Vector2(0.55, 0).rotated(-turn)
+			if up_to <= 0.0:
+				# Broken: a stump, and the pole and cloth on the ground.
+				add.call("wood", Vector3(c.x, b + 0.3, c.y), Vector3(0.16, 1.0, 0.16))
+				add.call("wood", Vector3(c.x + out2.x * 4.0, b + 0.12, c.y + out2.y * 4.0), Vector3(4.2, 0.14, 0.14), turn)
+				add.call("cord", Vector3(c.x + out2.x * 4.0, b + 0.08, c.y + out2.y * 4.0), Vector3(2.4, 0.06, 1.0), turn)
+				return out
 			add.call("wood", Vector3(c.x, b + 2.6, c.y), Vector3(0.16, 5.6, 0.16))
 			add.call("wood", Vector3(c.x + out2.x, b + 5.1, c.y + out2.y), Vector3(1.4, 0.1, 0.1), turn)
 			add.call("cord", Vector3(c.x + out2.x, b + 3.6, c.y + out2.y), Vector3(1.0, 2.9, 0.06), turn)
