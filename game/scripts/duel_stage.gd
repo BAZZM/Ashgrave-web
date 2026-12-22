@@ -83,7 +83,7 @@ func _adopt(f: Node3D) -> void:
 		f.reparent(d)
 
 
-func _stand(f: Node3D, local: Vector3, yaw: float, glide := 0.0) -> void:
+func _stand(f: Node3D, local: Vector3, yaw: float, glide := 0.0) -> Tween:
 	if f == d.enemy:
 		d.fx._recoil_cancel()
 	var world := d.to_global(local)
@@ -92,20 +92,126 @@ func _stand(f: Node3D, local: Vector3, yaw: float, glide := 0.0) -> void:
 		var tw := d.create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(f, "position", local, glide)
 		tw.tween_property(f, "rotation:y", yaw, glide)
-	else:
-		f.position = local
-		f.rotation = Vector3(0, yaw, 0)
+		return tw
+	f.position = local
+	f.rotation = Vector3(0, yaw, 0)
+	return null
+
+
+## The seats of the foes beside the mark (docs/GROUP_FIGHTS.md, "Staging and camera"), in the duel's frame. The front line
+## (blades) stands either side of the mark, a third blade outside the right one; the back line (bow, chant, seals) stands
+## behind and wider. They were searched for together with duel_fit.gd's CROWD_POS so that from there no figure covers
+## another and the hero, who fills the left of the picture, covers none.
+const SEATS := {"fl": Vector3(-1.75, 0, -1.15), "fr": Vector3(2.35, 0, -0.75), "fo": Vector3(4.4, 0, -0.9),
+	"bl": Vector3(-1.95, 0, -2.4), "br": Vector3(3.1, 0, -2.4), "bo": Vector3(5.0, 0, -2.3)}
+const BACK_LINE := ["archer", "healer", "hexer"]
+const SETTLE := 0.6
+
+
+## Which seat each flank takes: a front line of blades by the side they are on, then the back line in what is left. A foe
+## keeps its seat while it may, so that a fall or a switch moves as few as it can.
+func _places() -> Dictionary:
+	var front: Array = []
+	var rear: Array = []
+	for o in d.others:
+		(rear if str(o.get("role", "")) in BACK_LINE else front).append(o)
+	var out := {}
+	for o in front:
+		var own: String = o.get("seat", "")
+		if own in ["fl", "fr", "fo"] and not out.has(own):
+			out[own] = o
+	for o in front:
+		if out.values().any(func(x): return is_same(x, o)):
+			continue
+		var by: Array = ["fl", "fr", "fo"] if float(o.side) < 0.0 else ["fr", "fl", "fo"]
+		for k in by:
+			if not out.has(k):
+				out[k] = o
+				break
+	# Nobody stands outside an empty right seat.
+	if out.has("fo") and not out.has("fr"):
+		out["fr"] = out.fo
+		out.erase("fo")
+	var free: Array = []
+	if not out.has("fl"):
+		free.append("bl")
+	if not out.has("fr"):
+		free.append("br")
+	free.append("bo")
+	# The healer goes furthest from the hero, so it is placed first when there is no seat to keep.
+	rear.sort_custom(func(x, y): return x.role == "healer" and y.role != "healer")
+	for o in rear:
+		if o.get("seat", "") in free and not out.has(o.seat):
+			out[o.seat] = o
+	for o in rear:
+		if out.values().any(func(x): return is_same(x, o)):
+			continue
+		var by := free.duplicate()
+		if o.role == "healer":
+			by.reverse()
+		elif float(o.side) > 0.0 and by.size() > 2:
+			by = ["br", "bl", "bo"]
+		for k in by:
+			if not out.has(k):
+				out[k] = o
+				break
+	return out
+
+
+## Everyone to their seats. `glide` seconds: those whose seat changed walk there; 0 stands them there at once.
+func settle(glide := SETTLE) -> void:
+	var places := _places()
+	for k in places:
+		var o: Dictionary = places[k]
+		if o.get("seat", "") == k and not o.get("parted", false):
+			continue
+		o["seat"] = k
+		o["parted"] = false
+		o["at"] = _floor_of(SEATS[k])
+		o.side = signf((SEATS[k] as Vector3).x)
+		_go(o, o.at, glide)
+	if d.group != null:
+		d.fit_camera()
+
+
+## The first seating, once the conductor has said who has which role.
+func muster() -> void:
+	for o in d.others:
+		o["seat"] = ""
+	settle(0.0)
+
+
+## A seat, brought in toward the mark as far as a hall's walls ask (a host with _walkable: the tower, the dungeon).
+func _floor_of(seat: Vector3) -> Vector3:
+	if d.host == null or not d.host.has_method("_walkable"):
+		return seat
+	for t in [1.0, 0.85, 0.7, 0.55]:
+		var at: Vector3 = FOE_STAND.lerp(seat, t)
+		if d.host._walkable(d.to_global(at)):
+			return at
+	return FOE_STAND.lerp(seat, 0.55)
+
+
+func _go(o: Dictionary, at: Vector3, glide: float) -> void:
+	var tw: Tween = o.get("glide")
+	if tw != null and tw.is_valid():
+		tw.kill()
+	# Turned to the hero.
+	var to := PLAYER_STAND - at
+	o["glide"] = _stand(o.node, at, atan2(to.x, to.z) + PI, glide)
+
+
+## The finishing shot is taken from the side (duel_fx.gd _finisher_cam): those standing there step back out of it.
+func part(side: float) -> void:
+	for o in d.others:
+		if o.has("at") and signf((o.at as Vector3).x) == side:
+			o["parted"] = true
+			_go(o, _floor_of((o.at as Vector3) + Vector3(0.9 * side, 0, -2.6)), 0.35)
 
 
 func _seat(o: Dictionary, glide := 0.0) -> void:
 	_adopt(o.node)
-	# A second foe on the same side (a party of four) stands behind the first.
-	var back := 0.0
-	for p in d.others:
-		if is_same(p, o):
-			break
-		back += 1.0 if p.side == o.side else 0.0
-	_stand(o.node, Vector3((3.3 + 0.9 * back) * float(o.side), 0, -0.1 - 1.7 * back), PI - 0.75 * float(o.side), glide)
+	settle(glide)
 	(o.node as FighterVisual).play(&"idle")
 
 
@@ -135,6 +241,7 @@ func switch_target(i: int) -> void:
 	d.group.faced(next, true)
 	d.others[i] = prev
 	d.enemy.set_tell(Color.BLACK, 0.1)
+	prev["seat"] = ""
 	_seat(prev, 0.45)
 	_face(next, 0.45)
 	d.hud.banner(d.def.display_name, Color(1.0, 0.8, 0.5), 0.9)
@@ -157,7 +264,13 @@ func _face(rec: Dictionary, glide: float) -> void:
 	d.burn = 0.0
 	d.chill = 0.0
 	d.hit_combo = 0
+	rec["seat"] = ""
+	var walk: Tween = rec.get("glide")
+	if walk != null and walk.is_valid():
+		walk.kill()
 	_stand(d.enemy, FOE_STAND, PI, glide)
+	if d.group != null:
+		settle()
 	d.fit_camera(false)
 	d.fx._cam_release(glide)
 	d.enemy.play(&"idle")

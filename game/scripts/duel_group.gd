@@ -820,6 +820,7 @@ func _fall(row: Dictionary) -> void:
 		if is_same(d.others[i], row):
 			d.others.remove_at(i)
 			break
+	d.stage.settle()
 	node.set_tell(Color.BLACK, 0.1)
 	node.play(&"death")
 	node.flash(Color.WHITE)

@@ -16,6 +16,17 @@ const BACK := Vector3(0.0, 0.35, 1.3)
 const UP := Vector3(0.0, 0.45, 0.0)
 const REACH := 20.0
 
+## A group (docs/GROUP_FIGHTS.md): the fight camera's own place and aim lean this far toward these as the party needs it
+## (`cam_pan`, 0 to 1), over the hero's right shoulder, so that everyone standing shows side by side; duel_stage.gd SEATS.
+const CROWD_POS := Vector3(0.95, 2.35, 4.4)
+const CROWD_LOOK := Vector3(0.75, 2.35, -0.8)
+## Half a figure's width, arms and weapon at rest, for one unit of its height.
+const HALF := 0.21
+## Nobody is drawn nearer the screen's left and right edges than this (share of its width).
+const EDGE := 0.012
+## The hero in the fight camera: height and half width.
+const HERO := Vector2(3.0, 0.6)
+
 
 ## How high the top of the foe's head or headgear stands above its feet, in the duel's units; 0 when there is nothing to
 ## measure. Weapons and what the hands hold are not counted. The figure is taken standing straight (its rest shape), so
@@ -98,7 +109,7 @@ static func frac(pos: Vector3, look: Vector3, fov: float, p: Vector3) -> float:
 ## the cinematic bar, and the margin.
 static func limit(d: Duel, hud := true) -> float:
 	var h := d.get_viewport().get_visible_rect().size.y
-	var cover := Hud.panel_bottom() if hud else h * 0.1
+	var cover := (Hud.strip_rect(Vector2.ZERO).end.y if crowd(d) else Hud.panel_bottom()) if hud else h * 0.1
 	return cover / h + MARGIN
 
 
@@ -125,6 +136,77 @@ static func _solve(d: Duel, foot: Vector3, fov: float, shot: Callable, hud := tr
 	return hi
 
 
+## The fight has flanks standing beside the mark.
+static func crowd(d: Duel) -> bool:
+	return d.group != null and not d.others.is_empty()
+
+
+## The group's fight camera at `k` (cam_tall) and `pan` (cam_pan): [place, aim].
+static func home_shot(k: float, pan: float) -> Array:
+	return [Duel.CAM_POS.lerp(CROWD_POS, pan) + BACK * k, Duel.CAM_LOOK.lerp(CROWD_LOOK, pan) + UP * k]
+
+
+## Everyone standing, in the duel's space, each at its seat (not where it is walking): [feet, height].
+static func standing(d: Duel) -> Array:
+	var out: Array = [[feet(d), d.foe_height]]
+	for o in d.others:
+		if is_instance_valid(o.node) and o.has("at"):
+			var at: Vector3 = o.at
+			at.y = d.stage._ground(d.to_global(at)) - d.global_position.y if d.host != null else (o.node as Node3D).position.y
+			out.append([at, height(o.node)])
+	return out
+
+
+## What a camera sees of a standing figure: its box on the screen as shares of it; no area when it is beside the camera.
+static func frame(pos: Vector3, look: Vector3, fov: float, aspect: float, foot: Vector3, tall: float, half: float) -> Rect2:
+	var inv := Basis.looking_at(look - pos, Vector3.UP).inverse()
+	var t := 2.0 * tan(deg_to_rad(fov) * 0.5)
+	var box := Rect2()
+	for i in 4:
+		var v := inv * (foot + Vector3(0.0, tall if i > 1 else 0.0, 0.0) - pos)
+		if v.z > -0.5:
+			return Rect2()
+		var p := Vector2(0.5 - (v.x + (half if i % 2 == 0 else -half)) / v.z / (t * aspect), 0.5 + v.y / v.z / t)
+		box = Rect2(p, Vector2.ZERO) if i == 0 else box.expand(p)
+	return box
+
+
+## The group's fight camera (`cam_tall`, `cam_pan`): the nearest from which every foe standing is whole on the screen
+## under the beat strip, and none is behind the hero; of those the one that leans least.
+static func group_home(d: Duel) -> Vector2:
+	var view := d.get_viewport().get_visible_rect().size
+	var seen := Look.fov(55.0, view)
+	var aspect := view.x / view.y
+	var all := standing(d)
+	var lim := limit(d)
+	# The least pan (0 to 1) at which `k` holds everyone, or -1. `apart`: nobody behind the hero either.
+	var fits := func(k: float, apart: bool) -> float:
+		for i in 6:
+			var pan := i / 5.0
+			var at := home_shot(k, pan)
+			var hero := frame(at[0], at[1], seen, aspect, Stage.PLAYER_STAND, HERO.x, HERO.y)
+			var ok := true
+			for f in all:
+				var b := frame(at[0], at[1], seen, aspect, f[0], f[1], f[1] * HALF)
+				if b.size.y <= 0.0 or b.position.y < lim or b.end.y > FEET or b.position.x < EDGE or b.end.x > 1.0 - EDGE \
+						or (apart and hero.end.x - b.position.x > 0.15 * b.size.x):
+					ok = false
+					break
+			if ok:
+				return pan
+		return -1.0
+	# From near to far: further back the hero and a foe beside the mark draw together again, so a search by halves would
+	# miss. A window too narrow for both keeps everyone whole and lets the hero stand before someone.
+	for apart in [true, false]:
+		var k := 0.0
+		while k <= (6.0 if apart else REACH):
+			var pan: float = fits.call(k, apart)
+			if pan >= 0.0:
+				return Vector2(k, pan)
+			k += 0.1 if k < 3.0 else 0.4
+	return Vector2(REACH, 0.0)
+
+
 ## `cam_tall` for the fight camera.
 static func home(d: Duel) -> float:
 	return _solve(d, feet(d), 55.0, func(k: float) -> Array: return [Duel.CAM_POS + BACK * k, Duel.CAM_LOOK + UP * k])
@@ -137,10 +219,23 @@ static func shot(d: Duel, pos: Vector3, look: Vector3, fov: float) -> Array:
 	return at.call(_solve(d, d.enemy.position, fov, at, d.cinematic < 0.5))
 
 
-## The narrowest fov a punch of the camera may zoom to, where it now stands, without losing the foe's top.
+## The narrowest fov a punch of the camera may zoom to, where it now stands, without losing the foe's top (in a group,
+## anyone's top or side).
 static func least_fov(d: Duel) -> float:
-	var v := d.cam.global_transform.affine_inverse() * d.to_global(d.enemy.position + Vector3(0.0, d.foe_height, 0.0))
+	var inv := d.cam.global_transform.affine_inverse()
 	var room := 1.0 - 2.0 * limit(d, d.cinematic < 0.5)
-	if v.z > -0.1 or v.y <= 0.0 or room <= 0.0:
+	if room <= 0.0:
 		return 0.0
-	return rad_to_deg(2.0 * atan(v.y / -v.z / room))
+	var most := 0.0
+	for f in (standing(d) if crowd(d) else [[d.enemy.position, d.foe_height]]):
+		var v: Vector3 = inv * d.to_global(f[0] + Vector3(0.0, f[1], 0.0))
+		if v.z > -0.1:
+			if not crowd(d):
+				return 0.0
+			continue
+		if v.y > 0.0:
+			most = maxf(most, v.y / -v.z / room)
+		if crowd(d):
+			var view := d.get_viewport().get_visible_rect().size
+			most = maxf(most, (absf(v.x) + float(f[1]) * HALF) / -v.z / (view.x / view.y))
+	return rad_to_deg(2.0 * atan(most))
