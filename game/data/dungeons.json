@@ -9,7 +9,7 @@
    "reward": {"gold": 25},
    "floors": [
     {
-     "start": {"room": "yard", "pos": [0, 3], "yaw": 0},
+     "start": {"room": "yard", "pos": [0, 1], "yaw": 0},
      "rooms": [
       {"id": "yard", "name": "The Yard", "rect": [0, 0, 10, 10]},
       {"id": "gallery", "name": "The Walkway", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14, 1.4, 12], "beam": true}]},

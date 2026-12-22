@@ -13,13 +13,15 @@ const MAX_LAMPS := 8
 const WALL_RES := 0.1
 const SLOPE_RUN := 10
 
-## The colours of a hall that names none, and the names a hall's `theme` may set.
-const THEME := {"stone": Color(0.2, 0.2, 0.27), "wood": Color(0.33, 0.21, 0.12), "light": Color(1.0, 0.66, 0.3), "seal": Color(0.35, 0.85, 0.6),
-	"amb": Color(0.36, 0.36, 0.52), "fog": Color(0.07, 0.07, 0.14), "sky_top": Color(0.02, 0.02, 0.06), "sky_low": Color(0.09, 0.09, 0.2), "wall": 4.5}
+## The colours of a hall that names none, and the names a hall's `theme` may set. They are the colours as lit in the cel
+## look (the default), which draws a lit face at about 0.6 of its colour; the other looks take the solid ones darker.
+const THEME := {"stone": Color("#5E607A"), "floor": Color("#75727E"), "wood": Color("#8A5C3A"), "gold": Color("#C99A45"), "light": Color("#FFA94D"),
+	"seal": Color("#58D69A"), "amb": Color(0.36, 0.36, 0.52), "fog": Color("#17172B"), "sky_top": Color("#0B0B18"), "sky_low": Color("#20203C"), "wall": 4.5}
 
 var dg: Node3D
 var theme := {}
 var _env: Environment
+var _mats := {}
 var _doors := {}
 
 
@@ -35,19 +37,26 @@ func make_theme(from: Dictionary) -> Dictionary:
 	return theme
 
 
-## A shared material by name: "stone", "floor", "wood", "gold", "dark", or "seal" and "light", which glow.
+## A material of this hall by the name of its colour in the theme: "stone", "floor", "wood", "gold", "seal" and "light"
+## (these two glow), "dark" (flat, unlit). One of each, shared by the floor: a piece that changes one takes Mats.copy.
+## The cel look turns every colour made in Mats to its greys; a hall keeps its own (indigo, amber, jade).
 func mat(key: String) -> Material:
-	match key:
-		"floor":
-			return Mats.std({"albedo_color": (theme.stone as Color).lightened(0.08), "roughness": 0.85})
-		"gold":
-			return Mats.std({"albedo_color": Look.tint(Color(0.9, 0.7, 0.3), "prop"), "metallic": 0.9, "roughness": 0.3})
-		"dark":
-			return Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "albedo_color": theme.sky_top, "cull_mode": BaseMaterial3D.CULL_DISABLED})
-		"seal", "light":
-			var c := Look.glow(theme[key])
-			return Mats.std({"albedo_color": c, "emission_enabled": true, "emission": c, "emission_energy_multiplier": 2.2})
-	return Mats.std({"albedo_color": theme.get(key, theme.stone), "roughness": 0.92})
+	if _mats.has(key):
+		return _mats[key]
+	var c: Color = theme.get(key, theme.sky_top if key == "dark" else theme.stone)
+	var m: StandardMaterial3D
+	if key == "dark":
+		m = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "albedo_color": c, "cull_mode": BaseMaterial3D.CULL_DISABLED})
+		m.albedo_color = c
+	elif key in ["seal", "light"]:
+		m = Mats.fresh({"albedo_color": Color.BLACK, "roughness": 1.0})
+		m.emission_enabled = true
+		m.emission = c
+	else:
+		m = Mats.fresh({"albedo_color": c, "roughness": 0.9})
+		m.albedo_color = c if Look.cel() else c.darkened(0.45)
+	_mats[key] = m
+	return m
 
 
 func mesh(m: Mesh, parent: Node3D, pos: Vector3, material: Material) -> MeshInstance3D:
