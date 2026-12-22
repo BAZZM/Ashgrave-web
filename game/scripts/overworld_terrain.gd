@@ -652,7 +652,7 @@ func _scatter(multi: Dictionary, mesh_key: String, mat_key: String, tint: Color,
 	var basis := Basis(Vector3.UP, spin).scaled(Vector3(size, size * squash, size))
 	multi[key][0].append(Transform3D(basis, Vector3(p.x, Land.height(p.x, p.y) - 0.05, p.y)))
 	var col := Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop"), false, Land.biome(p.x, p.y)) if Look.on() else tint
-	multi[key][1].append(col.lerp(Mats.CEL_ASH, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
+	multi[key][1].append(col.lerp(Mats.CEL_LEAF, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
 
 
 ## Which of a kind's `n` shapes stands at `p` in the cel look on the desktop tier (`first`, then "1", "2": overworld_dress.gd

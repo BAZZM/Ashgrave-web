@@ -23,8 +23,8 @@ const NEAR := 9.0
 const STEP := 4.0
 ## A metre off the road counts this many on it, so the trail takes a road that goes roughly the right way.
 const OFF_ROAD := 1.35
-const EMBER := Color("#FF6A1A")
-const GOLD := Color("#F2B33D")
+const EMBER := Color("#FFB347")
+const GOLD := Color("#FFE3A0")
 
 ## Where a region's foes are looked for when none is in sight.
 const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh": Vector2(-60, 118),

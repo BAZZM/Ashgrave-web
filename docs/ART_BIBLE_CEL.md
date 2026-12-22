@@ -1,5 +1,8 @@
 # Ashgrave Art Bible: the ink-and-cel look (`--look=cel`)
 
+> **22 Dec 2026: the theme is Medieval Ninja Magic** (owner). The drawing method below stands; the colours, skies and
+> falling ash of sections 3, 4 and 9 are replaced by section 10.
+
 Lane mj2, 6 Dec 2026. The owner's brief of 6 Dec (section 1, "The style, for every asset") replaces Cinderlight with an
 original 2000s action-anime cel style: bold black ink outlines, flat two-tone shading, a black, bone and ash world cut
 with blood red and ember orange. This document is how the game draws it in 3D. It is a **look beside the others, not
@@ -298,3 +301,48 @@ the web engine can only do at a 3D scale of 1, so the scale was snapped up to 1 
 that raised the 3D resolution in the tower and the arena too. The hatching read as a display fault on dark walls, the
 line's taps sat on texel boundaries, the quad drew over transparent things, and in larger windows only the specks
 were left. None of it ships: no quad, no screen read, and `Quality.apply` sets the scale as it did before.
+
+## 10. Medieval Ninja Magic (22 Dec 2026)
+
+The owner locked the theme on 22 Dec 2026 ("Not ash and grave stuff its Medieval Ninja Magic") and chose looks first,
+names and story later. The full guide with pictures: https://claude.ai/artifact/R8CSX1DaX5imDGSxRyM3en . What the game
+does of it so far is the world's colours, skies, air and tower; menus and the HUD are a separate change.
+
+**Palette** (`mats.gd`; the constants keep their old names, so every caller follows):
+
+| Constant | Colour | Is now |
+|---|---|---|
+| `CEL_INK` | `#0D0F1A` | night ink |
+| `CEL_DEEP` | `#2C3557` | indigo: timber, tiles, the heir's cloth |
+| `CEL_ASH` | `#69768F` | moonlit slate: stone, steel |
+| `CEL_BONE` | `#EFE7D2` | paper: plaster, pale things |
+| `CEL_BLOOD` | `#D23A2A` | vermilion, the one loud accent |
+| `CEL_EMBER` | `#FFB347` | lantern amber: fires, windows |
+| `CEL_GOLD` | `#D9A441` | brass |
+| `CEL_SPIRIT` | `#3FE0B0` | spirit jade: magic's light only |
+| `CEL_LEAF` | `#6FA67A` | what leaf crowns are lifted toward on the desktop tier |
+
+`cel_color` also lets two more hues through: a strong bright blue-green becomes spirit jade, and a leaf or moss green
+stays a green (its saturation held between 0.25 and 0.5). `CEL_RAMP` in the shaders is the same ramp as `cel_grey`;
+change both together.
+
+**Regions** (`Look.CEL`): pale earth in Ballusbag, grass in the Pale Acres, deep green in Gibbet Wood, teal in Mirefen,
+slate in the Delf, grey-green in Kingsrubble, violet in the Ashlands. Roads turn toward pale earth.
+
+**BOOOKINESS** no longer burns red: a booky region is dim and violet, as if haunted, and clears to moonlit blue and
+brighter grass as it calms (`_booky`'s targets, `SMOKE` and `DUSK` in `overworld_dress.gd`, `_sky_grade`).
+
+**Sky.** The painted strips are the same files, read almost wholly (`grade_k` 0.95) onto a ramp of the region's blue; no
+new download. A moon with one hard ring stands in the north-west (`MOON_DIR`), drawn by the sky program on both tiers.
+
+**Air.** Ash is gone: leaves, petals and fireflies by region (`Look.AIR`), 130 at Full and 60 at Safe on the land (220 and
+90 before).
+
+**Tower.** Night ink with jade cuts and a jade spirit fire (`BEACON_CEL`, the `buttress` prop, `kit_tint` for `pyre` and
+`ashglow`). Inside, `CEL_TIERS`: amber lanterns on tiers 1 and 3, spirit light on 2 and 5, moonlight on 4.
+
+**Figures.** The heir's rim is moonlight and the counter-light on drawn figures is pale blue. Their own colours, weapons
+and icons are unchanged.
+
+Not done: buildings' shapes (tiled eaves, lanterns), gibbets, graves and dead trees, foes, icons, cutscene and title
+paintings, names and story.

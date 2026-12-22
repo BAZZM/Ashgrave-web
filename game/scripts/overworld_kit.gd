@@ -96,7 +96,7 @@ static func mesh(key: String) -> Mesh:
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
 			if dressed():
-				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_ASH, LEAF_LIFT))
+				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_LEAF, LEAF_LIFT))
 			else:
 				m = MeshKit.merge([[
 					[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
