@@ -38,7 +38,11 @@ func draw(s: Vector2) -> void:
 	for col in 2:
 		var x := p.position.x + 32 + col * (w + 32)
 		var y := p.position.y + 86
-		h.draw_rect(Rect2(x, y, w, 34), Color("#69161F"))
+		if h._paper:
+			h.explore.InkUi.stroke(h, Rect2(x - 6, y - 4, w * 0.6, 42), h.explore.InkUi.NAVY, 3 + col, 1.0, "bag ")
+			h._dark.append(Rect2(x, y, w, 34))
+		else:
+			h.draw_rect(Rect2(x, y, w, 34), Color("#69161F"))
 		h._text("ON THE LAND" if col == 0 else "IN A DUEL", Vector2(x + 12, y + 24), 20, BONE, false)
 		for i in 6:
 			var row: Array = left[i] if col == 0 else right[i]

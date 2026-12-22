@@ -219,14 +219,18 @@ static func cloth(hud: CanvasItem, r: Rect2, plain := false) -> void:
 					pen.v.append(Vector2(r.size.x * (f + float(k[0]) + e / r.size.y * 0.02), e))
 					pen.c.append(Color(0.05, 0.0, 0.03, k[1]))
 			pen.ix.append_array([b, b + 2, b + 3, b, b + 3, b + 1, b + 2, b + 4, b + 5, b + 2, b + 5, b + 3])
-		# The rod, with a cap at each end.
-		pen.line(PackedVector2Array([Vector2(-16, 2), Vector2(r.size.x + 16, 2)]), 15.0, INK)
-		pen.line(PackedVector2Array([Vector2(-15, 1), Vector2(r.size.x + 15, 1)]), 10.0, Color("#6B4A2E"))
-		pen.line(PackedVector2Array([Vector2(-14, -1), Vector2(r.size.x + 14, -1)]), 2.0, Color("#A67B4C"))
-		for x: float in [-18.0, r.size.x + 18.0]:
-			pen.poly(_circle(Vector2(x, 2), 13.0), INK)
-			pen.poly(_circle(Vector2(x, 2), 9.5), BRASS))
+		_rod(pen, r.size.x))
 	hud.draw_mesh(m, null, Transform2D(0.0, r.position))
+
+
+## A rod with a cap at each end.
+static func _rod(pen: Pen, width: float) -> void:
+	pen.line(PackedVector2Array([Vector2(-16, 2), Vector2(width + 16, 2)]), 15.0, INK)
+	pen.line(PackedVector2Array([Vector2(-15, 1), Vector2(width + 15, 1)]), 10.0, Color("#6B4A2E"))
+	pen.line(PackedVector2Array([Vector2(-14, -1), Vector2(width + 14, -1)]), 2.0, Color("#A67B4C"))
+	for x: float in [-18.0, width + 18.0]:
+		pen.poly(_circle(Vector2(x, 2), 13.0), INK)
+		pen.poly(_circle(Vector2(x, 2), 9.5), BRASS)
 
 
 static func _circle(at: Vector2, r: float) -> PackedVector2Array:
@@ -260,6 +264,38 @@ static func strip(hud: CanvasItem, r: Rect2, chosen: bool) -> void:
 			pen.line(PackedVector2Array([Vector2(x, -9), Vector2(x, 7)]), 5.0, INK)
 			pen.line(PackedVector2Array([Vector2(x, -9), Vector2(x, 7)]), 2.6, PAPER))
 	hud.draw_mesh(m, null, Transform2D(0.0, r.position))
+
+
+## One dry pull of a thin brush: the line under a row on paper.
+static func rule(hud: CanvasItem, from: Vector2, width: float, alpha := 0.3) -> void:
+	var m := _keep("bag rule %d" % int(width), func(pen: Pen) -> void:
+		pen.poly(PackedVector2Array([Vector2(0, -0.6), Vector2(width * 0.2, -1.6), Vector2(width * 0.7, -1.1), Vector2(width, 0),
+			Vector2(width * 0.7, 0.9), Vector2(width * 0.2, 1.5)]), INK))
+	hud.draw_mesh(m, null, Transform2D(0.0, from), Color(1, 1, 1, alpha))
+
+
+## A ring closed as far as `part` (0 to 1): how near the next level is.
+static func progress(hud: CanvasItem, at: Vector2, r: float, part: float) -> void:
+	var step := clampi(int(part * 32.0), 0, 32)
+	var m := _keep("bag progress %d %d" % [int(r), step], func(pen: Pen) -> void:
+		for k: Array in [[1.0, Color(INK, 0.16), 5.0], [step / 32.0, RED if step < 32 else BRASS, 6.0]]:
+			if float(k[0]) <= 0.0:
+				continue
+			var out := PackedVector2Array()
+			var inn := PackedVector2Array()
+			for i in 41:
+				var d := Vector2.from_angle(-PI * 0.5 + i / 40.0 * TAU * minf(float(k[0]), 0.995))
+				out.append(d * (r + float(k[2]) * 0.5))
+				inn.append(d * (r - float(k[2]) * 0.5))
+			inn.reverse()
+			out.append_array(inn)
+			pen.poly(out, k[1]))
+	hud.draw_mesh(m, null, Transform2D(0.0, at))
+
+
+## A rod across the top of a hung sheet of paper.
+static func rod(hud: CanvasItem, at: Vector2, width: float) -> void:
+	hud.draw_mesh(_keep("bag rod %d" % int(width), func(pen: Pen) -> void: _rod(pen, width)), null, Transform2D(0.0, at))
 
 
 ## A torn slip of paper: something is being told.

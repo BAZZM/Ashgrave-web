@@ -5,7 +5,7 @@ extends "res://scripts/world_hud_gear.gd"
 ## at a thing to read about it and click to wear it or take it off; on a touch screen the first tap reads, the second acts.
 ## The smith (screen "shop") lays out the stock the same way, with prices, and a strip for what you could sell; honing the
 ## blade in hand is on the slip. world_hud_gear.gd holds the rules (wearing, buying, selling, honing) and draws the
-## fallback look's screens.
+## fallback look's screens. The trader (screen "store") is the same cloth with only the goods on it, sold five at a time.
 
 const InkUi := preload("res://scripts/ink_ui.gd")
 const GROUPS := [["all", "All"], ["arms", "Arms"], ["worn", "Worn"], ["magic", "Magic"], ["goods", "Goods"]]
@@ -18,6 +18,8 @@ const RARITY := {"common": "#5A5348", "uncommon": "#2B6B4F", "rare": "#2C4E9A", 
 
 ## The tab in use. A slot's name (what the smith and the test robots set) means the strip that slot is under.
 func _group() -> String:
+	if _till():
+		return "goods"
 	if _shop():
 		return "sell" if h.sell_mode else ("goods" if h.tab == "supplies" else SLOT_GROUP.get(h.tab, h.tab))
 	return SLOT_GROUP.get(h.tab, h.tab)
@@ -27,7 +29,13 @@ func _shop() -> bool:
 	return h.screen == "shop"
 
 
+func _till() -> bool:
+	return h.screen == "store"
+
+
 func _strips() -> Array:
+	if _till():
+		return [["goods", "Goods"]]
 	if _shop():
 		return STOCK
 	return GROUPS + [["lineage", "Lineage"]] if h.fitting != null else GROUPS
@@ -105,7 +113,7 @@ func _things() -> Array:
 		if g == "all" or SLOT_GROUP[slot] == g:
 			out.append_array(Items.for_slot(slot).filter(func(id): return Run.data.inventory.has(id)))
 	if g in ["all", "goods"]:
-		if int(Run.data.potions) > 0:
+		if int(Run.data.potions) > 0 and not _till():
 			out.append("flask")
 		out.append_array(Craft.MATS.keys().filter(func(id): return Run.mat(id) > 0))
 	return out
@@ -206,6 +214,17 @@ func press(pos: Vector2) -> void:
 
 
 func _act(id: String) -> void:
+	if _till():
+		var n := mini(Run.mat(id), 5)
+		var garlic := n * int(Craft.MATS[id].price)
+		Run.add_mat(id, -n)
+		Run.data.gold += garlic
+		Sfx.ui("coin")
+		Run.save()
+		h._say("Sold %d for %d garlic." % [n, garlic])
+		if Run.mat(id) == 0:
+			h.pick = ""
+		return
 	if Items.slot_of(id) == "" and not _shop():
 		return
 	var sheet := h.page
@@ -218,6 +237,8 @@ func _act(id: String) -> void:
 ## What the slip's button says, or "" when there is nothing to do with the thing.
 func _verb(id: String) -> String:
 	var slot := Items.slot_of(id)
+	if _till():
+		return "SELL %d" % mini(Run.mat(id), 5)
 	if _shop() and h.sell_mode:
 		return "SELL  %d" % _worth(id)
 	if _shop() and (id == "flask" or not Run.data.inventory.has(id)):
@@ -263,7 +284,7 @@ func draw(s: Vector2) -> void:
 	for i in mini(things.size() - sheet * per, per):
 		_draw_thing(things[sheet * per + i], _cell(i))
 	if things.is_empty():
-		h._text("Nothing to spare. What you wear stays with you." if _group() == "sell" else "Nothing here yet.", Vector2(c.get_center().x, c.position.y + 190), 20, Color(1, 1, 1, 0.7))
+		h._text("Your pack is empty. Gather in the land, then sell here." if _till() else "Nothing to spare. What you wear stays with you." if _group() == "sell" else "Nothing here yet.", Vector2(c.get_center().x, c.position.y + 190), 20, Color(1, 1, 1, 0.7))
 	if sheets > 1:
 		h._text("%d / %d" % [sheet + 1, sheets], _turn_at(-1) + Vector2(-44, 6), 15, Color.WHITE)
 		InkUi.seal(h, _turn_at(-1), 18.0, "prev", false, InkUi.NAVY, 1.0 if sheet > 0 else 0.4)
@@ -274,6 +295,8 @@ func draw(s: Vector2) -> void:
 		InkUi.stroke(h, jr, InkUi.INK, 13, 0.8, "bag ")
 		h._text(job if Look.touch() else job + "   T", jr.get_center() + Vector2(-6, 6), 17, Color.WHITE, true, 150)
 	_draw_slip(_shown() if things.has(_shown()) else "")
+	if _till():
+		return
 	var st := Run.stats()
 	if h.fitting != null:
 		_draw_fitting(s, st)
@@ -340,10 +363,10 @@ func _draw_slip(id: String) -> void:
 	var y := r.position.y
 	var note := h._note if h._note_age < 2.5 else ""
 	if id == "":
-		InkUi.words(h, h._font, "The smith" if _shop() else "Your bag", Vector2(x, y + 42), 30)
+		InkUi.words(h, h._font, "The trader" if _till() else "The smith" if _shop() else "Your bag", Vector2(x, y + 42), 30)
 		var tip := "Tap a thing to read about it, and again to deal." if Look.touch() else "Point at a thing to read about it. Click to deal."
-		InkUi.words(h, h._font, note if note != "" else tip if _shop() else ("Tap a thing to read about it, and again to put it on." if Look.touch() else "Point at a thing to read about it. Click to put it on."), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
-		InkUi.words(h, h._font, _sets(), Vector2(x, y + 98), 15, DIM_INK, r.size.x - 40)
+		InkUi.words(h, h._font, note if note != "" else tip if _shop() or _till() else ("Tap a thing to read about it, and again to put it on." if Look.touch() else "Point at a thing to read about it. Click to put it on."), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
+		InkUi.words(h, h._font, "" if _till() else _sets(), Vector2(x, y + 98), 15, DIM_INK, r.size.x - 40)
 		return
 	var verb := _verb(id)
 	var hones := _hones(id)
