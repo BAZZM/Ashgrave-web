@@ -1,0 +1,275 @@
+extends RefCounted
+## ---- The shared war played by bots, each in a game of its own (tools/check.js scenario `war-online`):
+## `--autoplay=gather --start=war --war-at=HOST:PORT --war-bot=ROLE`. `a` founds a clan and prints its code; `b` joins it
+## (`--war-code=CODE`), meets the raider before the gate and parries with the timing the ink shows; `c` founds one near by,
+## fights b, brings its cannon, opens the wall, robs the vault, carries the goods home, drops the line and comes back, and
+## pulls the banner down; `d` only looks in (a browser on the server's own page). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
+
+const Clan := preload("res://scripts/clan.gd")
+const HOME := [3, 1]
+const PACE := 11.0  # metres a second, within what the server lets feet do
+
+var bots
+var ow
+var raid
+var role := ""
+var code := ""
+var seen := {}
+
+
+func _init(owner_bots, owner_world) -> void:
+	bots = owner_bots
+	ow = owner_world
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--war-bot="):
+			role = a.trim_prefix("--war-bot=")
+		elif a.begins_with("--war-code="):
+			code = a.trim_prefix("--war-code=")
+
+
+func _say(name: String, ok: bool, kv := "") -> void:
+	print("WARO %s %s ok=%s %s" % [role, name, ok, kv])
+
+
+func _wait(what: Callable, secs: float) -> bool:
+	var until := Time.get_ticks_msec() + int(secs * 1000.0)
+	while Time.get_ticks_msec() < until:
+		if what.call():
+			return true
+		await ow.get_tree().process_frame
+	return what.call()
+
+
+## Straight there, trees or not: the server asks only how fast, and about the walls.
+func _walk(to: Vector2, near := 0.3) -> bool:
+	var last := Time.get_ticks_msec()
+	var until := last + 60000
+	while Time.get_ticks_msec() < until:
+		await ow.get_tree().process_frame
+		var t := Time.get_ticks_msec()
+		var d: Vector2 = to - Vector2(ow.hero_pos.x, ow.hero_pos.z)
+		if d.length() < near:
+			return true
+		var step: Vector2 = d.limit_length(PACE * raid.pace() * minf((t - last) * 0.001, 0.1))
+		last = t
+		ow.hero_pos.x += step.x
+		ow.hero_pos.z += step.y
+		ow.hero_pos.y = ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
+		ow.hero.position = ow.hero_pos
+		ow.mover._end_xz = Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	return false
+
+
+## Round the outside of a's camp when it is in the way.
+func _round(to: Vector2, near := 0.3) -> bool:
+	var box := Rect2(Vector2(HOME[0], HOME[1]) * Clan.SQUARE, Vector2.ONE * Clan.SQUARE).grow(4.0)
+	for i in 3:
+		var from := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+		if not _through(box.grow(-0.5), from, to):
+			break
+		var best := Vector2.INF
+		for c in [box.position, box.end, Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y)]:
+			if from.distance_to(c) > 0.5 and not _through(box.grow(-0.5), from, c) and from.distance_to(c) + c.distance_to(to) < from.distance_to(best) + best.distance_to(to):
+				best = c
+		if best == Vector2.INF:
+			break
+		await _walk(best)
+	return await _walk(to, near)
+
+
+static func _through(box: Rect2, a: Vector2, b: Vector2) -> bool:
+	for i in 41:
+		if box.has_point(a.lerp(b, i / 40.0)):
+			return true
+	return false
+
+
+func _mid(q: Array) -> Vector2:
+	return (Vector2(q[0], q[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE
+
+
+func _me() -> Dictionary:
+	return raid.sim.players.get(raid.id, {})
+
+
+func _heard(what: String) -> Array:
+	return seen.get(what, [])
+
+
+func run() -> void:
+	Engine.time_scale = 1.0
+	raid = ow.raid
+	raid.heard = func(e: Dictionary) -> void:
+		seen[e.e] = _heard(e.e) + [e]
+		if _heard(e.e).size() <= 3:
+			print("WAROE %s %s" % [role, e])
+	var t0 := Time.get_ticks_msec()
+	if not await _wait(raid.on, 30.0):
+		_say("in", false, "at=%s" % raid._at)
+	else:
+		_say("in", true, "ms=%d id=%s" % [Time.get_ticks_msec() - t0, raid.id])
+		await call("_" + role)
+	print("WARO %s done rtt=%d refused=%s" % [role, roundi(raid.rtt * 1000.0), raid.refused])
+	await ow.get_tree().create_timer(0.5).timeout
+	ow.get_tree().quit()
+
+
+## Plant a banner where the hero stands; the server has to say yes.
+func _plant(name: String, cord: String) -> bool:
+	ow.clan.start(name, "crow", cord)
+	var no: String = ow.clan.plant()
+	var done: bool = no == "" and await _wait(func() -> bool: return ow.clan.state().has("code"), 5.0)
+	_say("found", done, "why='%s' site='%s'" % [no, ow.clan.site_why(ow.clan.square)])
+	return done
+
+
+func _a() -> void:
+	await _walk(_mid(HOME))
+	if not await _plant("Night Herons", "vermilion"):
+		return
+	var had := Run.mat("oak_log")
+	var no: String = ow.clan.move("oak_log", 40, true)
+	await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
+	_say("vault", no == "" and Clan.stored(ow.clan.state()) == 40 and Run.mat("oak_log") == had - 40 and raid.refused.is_empty(), "why='%s' stored=%d" % [no, Clan.stored(ow.clan.state())])
+	print("WARO a code=%s" % ow.clan.state().code)
+	_say("friend", await _wait(func() -> bool: return ow.clan.state().get("members", {}).size() == 2, 120.0), str(ow.clan.state().get("members", {}).keys()))
+	await _walk(_mid(HOME) + Vector2(-5, -5))
+	_say("struck", await _wait(func() -> bool: return _heard("o_wall").any(func(e): return e.down), 240.0), "hits=%d" % _heard("o_wall").size())
+	_say("robbed", await _wait(func() -> bool: return ow.clan.has() and Clan.stored(ow.clan.state()) == 0, 60.0) and not _heard("o_rob").is_empty(), "log=%s" % [ow.clan.state().get("log", []).slice(-1)])
+	_say("fallen", await _wait(func() -> bool: return not ow.clan.has(), 120.0) and not _heard("o_fallen").is_empty())
+
+
+func _d() -> void:
+	_say("told", await _wait(func() -> bool: return raid.sim.players.has(raid.id) and raid.sim.tick > 0, 10.0), "tick=%d" % raid.sim.tick)
+
+
+func _gate_front() -> Vector2:
+	return _mid(HOME) + Vector2(0, -24)
+
+
+func _b() -> void:
+	var until0 := Time.get_ticks_msec() + 60000
+	while not ow.clan.has() and Time.get_ticks_msec() < until0:
+		raid.refused.clear()
+		raid.join(code)
+		await _wait(ow.clan.has, 1.0)
+	_say("join", ow.clan.has() and ow.clan.state().name == "Night Herons", "take=%s" % ow.clan.may_take())
+	await _walk(_mid(HOME) + Vector2(0, -14))
+	await _walk(_mid(HOME) + Vector2(0, -7))
+	_say("home", Clan.holds(ow.clan.state(), ow.hero_pos.x, ow.hero_pos.z) and _me().get("clan", "") == ow.clan.state().id, "at=%s" % ow.hero_pos)
+	_say("no_take", ow.clan.move("oak_log", 5, false) != "", "")
+	await _walk(_gate_front())
+	var foe := await _wait(func() -> bool: return raid.fight.lock != "", 200.0)
+	_say("foe", foe, raid.fight.lock)
+	# Guard up as the ink opens, down when the blow has landed; four of them, then none.
+	var up := 0
+	var answered := ""
+	var until := Time.get_ticks_msec() + 60000
+	while _heard("parried").size() < 4 and Time.get_ticks_msec() < until and _heard("downed").is_empty():
+		var th: Array = raid.fight._threats()
+		if not th.is_empty() and th[0].key != answered and int(th[0].lands) - raid.sim.tick + 1 <= int(th[0].win):
+			answered = th[0].key
+			up += 1
+			raid.fight.hold(true)
+			await ow.get_tree().create_timer(0.35).timeout
+			raid.fight.hold(false)
+		await ow.get_tree().process_frame
+	_say("parry", _heard("parried").size() >= 3, "tried=%d parried=%d struck=%d blocked=%d rtt=%d" % [up, _heard("parried").size(), _heard("struck").size(), _heard("blocked").size(), roundi(raid.rtt * 1000.0)])
+	var downed: bool = await _wait(func() -> bool: return _heard("downed").any(func(e): return e.p == raid.id), 60.0)
+	await ow.get_tree().create_timer(0.6).timeout
+	_say("downed", downed and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(_mid(HOME)) < 12.0 and int(ow.clan.state().members[raid.id].power) < 300, "at=%s" % ow.hero_pos)
+	_say("fallen", await _wait(func() -> bool: return not ow.clan.has(), 300.0))
+
+
+func _c() -> void:
+	var at := Vector2.ZERO
+	# The nearest square that will do, not beside theirs.
+	for q in [[6, 1], [0, 1], [6, 3], [6, -1], [3, 4], [7, 2], [3, -2], [5, 4], [7, 4], [8, 1], [2, 5], [9, 2]]:
+		if ow.clan.site_why(q) != "":
+			continue
+		at = _mid(q)
+		await _round(at)
+		await ow.get_tree().create_timer(0.5).timeout
+		if ow.clan.site_why(q) == "":
+			break
+		at = Vector2.ZERO
+	if at == Vector2.ZERO or not await _plant("Low Moon", "indigo"):
+		_say("land", at != Vector2.ZERO)
+		return
+	var home := at
+	var out: Vector2 = [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)][int(ow.clan.state().gate)]
+	await _round(home + out * 14.0)
+	await _round(_gate_front() + Vector2(1.5, -1.0))
+	_say("sees", await _wait(func() -> bool: return raid.folk() >= 1 and raid._figs.size() >= 1 and raid.fight.lock != "", 60.0), "people=%d figures=%d camp=%s" % [raid.folk(), raid._figs.size(), ow.wards.map(func(s): return s.name)])
+	# Blow after blow until b is down.
+	var began := Time.get_ticks_msec()
+	print("WARO c stands lock=%s me=%s" % [raid.fight.lock, _me()])
+	while Time.get_ticks_msec() - began < 60000 and not _heard("downed").any(func(e): return e.by == raid.id):
+		if raid.fight.lock != "" and raid.sim.can_act(_me()):
+			raid.fight.swing("light")
+		if raid.fight.lock != "" and raid.pace() > 0.9:
+			var to: Vector3 = raid.where(raid.fight.lock)
+			var d := Vector2(to.x - ow.hero_pos.x, to.z - ow.hero_pos.z)
+			if d.length() > 1.8:
+				await _walk(Vector2(to.x, to.z) - d.normalized() * 1.5, 0.6)
+		await ow.get_tree().process_frame
+	_say("fight", _heard("downed").any(func(e): return e.by == raid.id), "secs=%.1f struck=%d parried=%d" % [(Time.get_ticks_msec() - began) * 0.001, _heard("struck").size(), _heard("parried").size()])
+	# The cannon.
+	var gun := func() -> Array:
+		for g in raid._view.get("g", []):
+			if g[3] == ow.clan.state().get("id", "-"):
+				return g
+		return []
+	var g: Array = gun.call()
+	_say("cannon", not g.is_empty(), str(g))
+	if g.is_empty():
+		return
+	await _round(Vector2(g[1], g[2]) * 0.01, 1.2)
+	raid._say({"k": "x"})
+	_say("rope", await _wait(func() -> bool: return raid.prompt() == "LET GO", 3.0), raid.prompt())
+	await _round(_mid(HOME) + Vector2(4, -22))
+	raid.interact()
+	await _wait(func() -> bool: return raid.prompt() == "FIRE", 3.0)
+	_say("aimed", raid.prompt() == "FIRE", raid.prompt())
+	for i in 6:
+		if _heard("o_wall").any(func(e): return e.down) or raid.prompt() != "FIRE":
+			break
+		raid.interact()
+		var n := _heard("o_wall").size()
+		await _wait(func() -> bool: return _heard("o_wall").size() > n, 20.0)
+	var hole := Vector2.ZERO
+	for e in _heard("o_wall"):
+		if e.down:
+			hole = Vector2(e.x, e.z) * 0.01
+	_say("breach", hole != Vector2.ZERO, "shots=%d hole=%s" % [_heard("o_fired").size(), hole])
+	if hole == Vector2.ZERO:
+		return
+	var in_: Vector2 = (_mid(HOME) - hole).normalized()
+	await _wait(func() -> bool: return ow.wards.any(func(s): return s.name == "Night Herons" and s.walls.values().any(func(w): return int(w[1]) <= 0)), 5.0)
+	await _walk(hole - Vector2(0, 2.0))
+	await _walk(hole + Vector2(0, 2.0))
+	_say("inside", Clan.holds({"claims": [HOME]}, ow.hero_pos.x, ow.hero_pos.z), "at=%s in=%s" % [ow.hero_pos, in_])
+	var v: Array = []
+	for s in ow.wards:
+		if s.name == "Night Herons":
+			v = s.vault.at
+	await _walk(Vector2(v[0], v[1]), 1.5)
+	await _wait(func() -> bool: return raid.prompt() == "ROB", 3.0)
+	raid.interact()
+	_say("rob", await _wait(func() -> bool: return raid.carried() == 40, 60.0), "carried=%d" % raid.carried())
+	await _walk(hole + Vector2(0, 2.0))
+	await _walk(hole - Vector2(0, 3.0))
+	await _round(home + out * 14.0)
+	await _walk(home + out * 6.0)
+	_say("carried", await _wait(func() -> bool: return int(ow.clan.state().vault.items.get("oak_log", 0)) == 40, 5.0) and raid.carried() == 0, str(ow.clan.state().vault.items))
+	# The line drops, and the clan is still there afterwards.
+	raid._ws.close()
+	raid._lost(Time.get_ticks_msec())
+	_say("back", await _wait(func() -> bool: return raid.on() and ow.clan.has(), 15.0) and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(home) < 12.0, "at=%s" % ow.hero_pos)
+	await _round(home + out * 14.0)
+	await _round(hole - Vector2(0, 3.0))
+	await _walk(hole + Vector2(0, 2.0))
+	await _walk(_mid(HOME) + Vector2(0, -1.2))
+	await _wait(func() -> bool: return raid.prompt() == "PULL DOWN", 3.0)
+	raid.interact()
+	_say("banner", await _wait(func() -> bool: return not _heard("o_fallen").is_empty(), 40.0), raid.prompt())

@@ -1,0 +1,921 @@
+extends RefCounted
+
+## The shared war of the story's land: every clan, everybody in it, and what they do to each other. The rules alone, on
+## war_sim.gd's tick, with no nodes, no clock and no network, so it is the same behind war_host.gd and in a test.
+##
+## A clan is clan.gd's plain state. People walk by their own game's movement and say where they are (feet), which is
+## checked against how fast feet go and against the wards; all else is asked for: blows (fight), clan business (order) and what
+## the hands do (use, rope). What is taken from a vault is carried, falls where its carrier does for anybody to pick up, and
+## is a clan's once inside its home, or the carrier's own in Ballusbag. A clan without its banner has no land, and its people are
+## together again when its leader plants another.
+##
+## step() returns war_sim.gd's events and its own, each {"t", "e", ...}: o_fired {x0, z0, x, z}, o_wall {clan, key, x, z,
+## health, down}, o_rob {clan, p}, o_took {p, goods}, o_drop {p, x, z, goods}, o_got {p, goods}, o_home {p, goods, to: vault |
+## bag}, o_pull {clan, p}, o_fallen {clan, name, by}, o_power {clan, p, power, exposed}, o_seized {clan, by, square},
+## o_say {p, text}, o_clans (something of the clans changed).
+
+const Sim := preload("res://scripts/war_sim.gd")
+const Rules := preload("res://scripts/war_rules.gd")
+const Clan := preload("res://scripts/clan.gd")
+const Ward := preload("res://scripts/ward.gd")
+const O := Rules.ONLINE
+const C := Rules.CAMP
+const R := Rules.RAID
+const VERSION := 1
+const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
+## What a member may ask of clan.gd. Buildings and plans are not in the online test yet.
+const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out"]
+const SIDES := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
+
+var sim: RefCounted
+## clan id -> clan.gd state, with "code" (what a friend types to join) and the game's own among them.
+var clans := {}
+## player id -> {name, clan, x, z, carry, seen: [clan ids], on, w, r, wear, epoch, at, got, room, fought, push, gone}
+var folk := {}
+## leader id -> what is left of a clan that lost its land: {name, members}
+var lost := {}
+## gun id -> {x, z, by, of (clan)}
+var guns := {}
+## player id -> {what: rob | banner | load, left, hp, of (clan) or g (gun)}
+var works := {}
+var piles: Array = []
+## The world's clock in seconds, for logs and what grows back: whoever runs the realm sets it.
+var clock := 0
+## Raised whenever something of the clans changed that people are told of.
+var rev := 0
+
+## The code the first clan gets, for a check whose players start together.
+var first_code := ""
+
+var _bands := {}
+var _downed := {}  # band's clan id -> [clock when each guard fell]
+var _again := {}  # band's name -> clock when it settles anew
+var _rings := {}
+var _balls: Array = []
+var _out: Array = []
+var _rng := RandomNumberGenerator.new()
+var _land: Callable
+var _mats := {}
+var _n := 0
+
+
+## world: war_world.gd's, with "mats": the ids of the materials there are. land(x, z): where nobody can stand.
+func _init(world: Dictionary, land: Callable, seed_: int, now: int) -> void:
+	_land = land
+	_rng.seed = seed_
+	_mats = world.get("mats", {})
+	clock = now
+	sim = Sim.new()
+	sim.setup(world.merged({"seed": seed_, "nodes": []}, true))
+	sim.blocked = land
+	sim.shut = _shut
+	sim.between = _between
+
+
+## The game's clans, each on a spot nobody holds. Called once everything saved is back.
+func settle_bands() -> void:
+	for b: Array in O.bands:
+		var id := "band-%s" % b[0]
+		if clans.has(id):
+			if not _bands.has(id):
+				_man(id)
+		elif clock >= int(_again.get(b[0], 0)):
+			_settle(b)
+
+
+func _settle(b: Array) -> void:
+	var held := {}
+	for id in clans:
+		for q in clans[id].claims:
+			held[q] = true
+	var homes: Array = (C.homes as Array).filter(func(h): return not held.has(h[0]))
+	if homes.is_empty():
+		return
+	var h: Array = homes[_rng.randi() % homes.size()]
+	var s := Clan.band(b[0], b[1], b[2], clock)
+	Clan.settle(s, h[0], h[1], h[2], int(C.tier), C.goods)
+	clans[s.id] = s
+	_changed(s.id)
+	_man(s.id)
+
+
+func _man(id: String) -> void:
+	_n += 1
+	_bands[id] = (load("res://scripts/war_band.gd") as GDScript).new(clans[id], {"sim": sim, "tag": "g%d_" % _n}, _land, Callable(), int(C.guards), _rng.randi() | 1, clock)
+	_downed[id] = []
+
+
+# ---------------------------------------------------------------- people
+
+## Someone comes in under an id their game keeps. Returns where they stand.
+func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vector2i:
+	if not folk.has(id):
+		var b: Dictionary = sim.bank
+		folk[id] = {"clan": "", "x": int(b.x), "z": int(b.z), "carry": {}, "seen": []}
+	var f: Dictionary = folk[id]
+	var there: bool = sim.players.has(id)  # still standing where they left a fight
+	f.merge({"name": called, "on": true, "wear": wear, "epoch": int(f.get("epoch", 0)) + 1, "got": 0, "room": float(O.burst), "push": [], "gone": 0,
+		"at": sim.tick, "fought": int(f.get("fought", -100000)) if there else -100000}, true)
+	if not there:
+		sim._run({"c": "join", "p": id, "name": called, "x": f.x, "z": f.z}, [])
+	var p: Dictionary = sim.players[id]
+	p.name = called
+	p.garlic = 0
+	p.quiver = int(Rules.SHOT.most)
+	p.hx = int(f.x)
+	p.hz = int(f.z)
+	p.up = 0
+	arm(id, w, r, wear)
+	_enlist(id, f.clan)
+	if clans.has(f.clan):
+		clans[f.clan].members[id].name = called
+	rev += 1
+	return Vector2i(f.x, f.z)
+
+
+func arm(id: String, w: String, r: String, wear: Array) -> void:
+	var p: Dictionary = sim.players[id]
+	p.w = w if sim.gear.has(w) and sim.gear[w].has("dmg") else String(Rules.KIT.weapon)
+	p.r = r if sim.gear.has(r) and sim.gear[r].has("power") else ""
+	folk[id].wear = wear
+
+
+func rename(id: String, called: String) -> void:
+	folk[id].name = called
+	if sim.players.has(id):
+		sim.players[id].name = called
+	if clans.has(folk[id].clan):
+		clans[folk[id].clan].members[id].name = called
+		rev += 1
+
+
+## Their game is gone. In a fight they stand there a while longer.
+func leave(id: String) -> void:
+	if not folk.has(id) or not folk[id].on:
+		return
+	folk[id].on = false
+	folk[id].gone = sim.tick + 1
+	if sim.tick - int(folk[id].fought) < int(O.linger):
+		folk[id].gone = sim.tick + int(O.linger)
+	if sim.players.has(id):
+		sim.players[id].dx = 0
+		sim.players[id].dz = 0
+
+
+func _enlist(id: String, cid: String) -> void:
+	folk[id].clan = cid
+	if sim.players.has(id):
+		sim.players[id].clan = cid
+	works.erase(id)
+	for g in guns:
+		if guns[g].by == id and guns[g].of != cid:
+			guns[g].by = ""
+
+
+## Where someone's feet are: {x, z, yaw, up, dx, dz, n (which start of theirs this counts from), s (the last tick they were
+## told of)}. Returns {} or where they are put back: {x, z, n}.
+func feet(id: String, m: Dictionary) -> Dictionary:
+	var f: Dictionary = folk.get(id, {})
+	if f.is_empty() or not f.on or not sim.players.has(id) or int(m.get("n", -1)) != int(f.epoch):
+		return {}
+	var p: Dictionary = sim.players[id]
+	var to := Vector2i(int(m.get("x", 0)), int(m.get("z", 0)))
+	var was := Vector2i(f.x, f.z)
+	f.room = minf(float(f.room) + float(O.feet) * maxi(sim.tick - int(f.at), 0) * Sim.TICK, float(O.burst))
+	f.at = sim.tick
+	var far := Vector2(to - was).length()
+	var no := far > float(f.room) + 60.0 or not Rect2(-40000, -40000, 80000, 80000).has_point(to)
+	if not no and far > 0.5:
+		for cid in clans:
+			if Ward.bars(clans[cid], id, Vector2(was) * 0.01, Vector2(to) * 0.01) != "":
+				no = true
+	if no:
+		f.epoch = int(f.epoch) + 1
+		return {"x": f.x, "z": f.z, "n": f.epoch}
+	f.room = float(f.room) - far
+	f.x = to.x
+	f.z = to.y
+	f.yaw = int(m.get("yaw", 0))
+	p.up = clampi(int(m.get("up", 0)), 0, 3000)
+	p.dx = clampi(int(m.get("dx", 0)), -1000, 1000)
+	p.dz = clampi(int(m.get("dz", 0)), -1000, 1000)
+	f.got = maxi(int(f.got), mini(int(m.get("s", 0)), sim.tick))
+	return {}
+
+
+func fight(id: String, c: Dictionary) -> void:
+	if not sim.players.has(id) or not folk[id].on or not String(c.get("c", "")) in FIGHT:
+		return
+	var out := {"c": String(c.c), "p": id, "t": sim.tick, "on": bool(c.get("on", false)), "touch": bool(c.get("touch", false)), "dx": int(c.get("dx", 0)), "dz": int(c.get("dz", 0))}
+	if c.get("k") is String:
+		out.k = c.k if c.k in ["light", "heavy", "slam"] else "light"
+	if c.get("at") is String:
+		out.at = c.at
+	if c.c in ["swing", "shoot"]:
+		works.erase(id)
+	sim.apply(out)
+
+
+# ---------------------------------------------------------------- a clan's business
+
+## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
+func order(id: String, c: Dictionary) -> String:
+	if not folk.has(id):
+		return "You are not here"
+	var f: Dictionary = folk[id]
+	var what := String(c.get("do", ""))
+	if what == "found":
+		return _found(id, c)
+	if what == "join":
+		return _join(id, String(c.get("code", "")))
+	if not what in ORDERS:
+		return "That is not in the online test yet"
+	var s: Dictionary = clans.get(f.clan, {})
+	if s.is_empty():
+		return "You have no clan yet"
+	c = c.duplicate(true)
+	c.by = id
+	match what:
+		"put", "take":
+			if not _mats.has(c.get("id", "")):
+				return "Nobody knows what that is"
+			c.n = clampi(int(c.get("n", 0)), 0, 5000)
+			if not Clan.holds(s, f.x * 0.01, f.z * 0.01, 3.0):
+				return "Go to your vault"
+		"work":
+			c.n = clampi(int(c.get("n", 0)), 0, 200)
+			if not Clan.holds(s, f.x * 0.01, f.z * 0.01, 14.0):
+				return "Go to your land"
+		"patch":
+			if String(c.get("key", "")) != Clan.POST or not c.get("cost") is Dictionary or c.cost.values().any(func(n): return int(n) < 0):
+				return "That is not in the online test yet"
+		"claim", "unclaim":
+			var q: Array = _square(c.get("square"))
+			if q.is_empty() or q != Clan.square_at(f.x * 0.01, f.z * 0.01):
+				return "Stand on the land you mean"
+			c.square = q
+			if what == "claim":
+				var of := holder(q)
+				if of != "" and of != f.clan:
+					return _overclaim(id, s, of, q)
+				if not _open_land(q):
+					return "Nobody can hold this land"
+		"leave":
+			if s.members.get(id, {}).get("rank", "") == "leader":
+				var name := String(s.name)
+				_end(f.clan)
+				_say(id, "%s gives up its land." % name)
+				return ""
+	var no := Clan.act(s, c, clock)
+	if no != "":
+		return no
+	if what in ["quit", "out"]:
+		var who: String = id if what == "quit" else String(c.who)
+		_enlist(who, "")
+		_say(who, "You are no longer of %s." % s.name)
+	_changed(s.id)
+	return ""
+
+
+static func _square(v: Variant) -> Array:
+	return [int(v[0]), int(v[1])] if v is Array and v.size() == 2 else []
+
+
+func holder(q: Array) -> String:
+	for cid in clans:
+		if q in clans[cid].claims:
+			return cid
+	return ""
+
+
+func _open_land(q: Array) -> bool:
+	var a := Vector2i(int(q[0]), int(q[1])) * 2000
+	var town: Dictionary = sim.town
+	return not bool(_land.call(a.x + 1000, a.y + 1000)) and Vector2(a.x + 1000 - int(town.x), a.y + 1000 - int(town.z)).length() > float(town.r) + 1600.0
+
+
+func _found(id: String, c: Dictionary) -> String:
+	var f: Dictionary = folk[id]
+	if f.clan != "":
+		return "You have a clan already"
+	var q := _square(c.get("square"))
+	var v := _square(c.get("vault_at"))
+	if q.is_empty() or v.is_empty() or Clan.square_at(v[0], v[1]) != q or not Clan.square_at(f.x * 0.01, f.z * 0.01) == q:
+		return "Stand on the land you mean"
+	if holder(q) != "":
+		return "%s holds this land" % clans[holder(q)].name
+	if not _open_land(q):
+		return "Nobody can hold this land"
+	var s := {}
+	_n += 1
+	var no := Clan.act(s, {"do": "found", "by": id, "by_name": f.name, "name": String(c.get("name", "")), "mask": c.get("mask", ""), "cord": c.get("cord", ""),
+		"square": q, "gate": clampi(int(c.get("gate", 0)), 0, 3), "vault_at": v}, clock)
+	if no != "":
+		return no
+	if clans.values().any(func(o): return String(o.name).to_lower() == String(s.name).to_lower()):
+		return "Another clan has that name"
+	s.id = "c%s-%d" % [id, clock + _n]
+	s.code = _code()
+	clans[s.id] = s
+	# The people of a clan that lost its land are together again, with the power they had left.
+	var old: Dictionary = lost.get(id, {})
+	lost.erase(id)
+	for m in old.get("members", {}):
+		if folk.has(m) and folk[m].clan == "":
+			s.members[m] = old.members[m]
+			_enlist(m, s.id)
+			_say(m, "%s has land again." % s.name)
+	_enlist(id, s.id)
+	if not guns.values().any(func(g): return g.of == s.id):
+		var by: Vector2 = SIDES[int(s.gate)]
+		var at := Vector2(q[0] + 0.5, q[1] + 0.5) * 2000.0 + by * 600.0 + by.orthogonal() * 400.0
+		guns["n%d" % _n] = {"x": roundi(at.x), "z": roundi(at.y), "by": "", "of": s.id}
+	_changed(s.id)
+	return ""
+
+
+func _code() -> String:
+	if first_code != "":
+		var given := first_code
+		first_code = ""
+		return given
+	var letters := "ABCDEFGHJKLMNPQRSTUVWXYZ"
+	while true:
+		var out := ""
+		for i in 5:
+			out += letters[_rng.randi() % letters.length()]
+		if not clans.values().any(func(s): return s.get("code", "") == out):
+			return out
+	return ""
+
+
+func _join(id: String, code: String) -> String:
+	code = code.strip_edges().to_upper()
+	if folk[id].clan != "":
+		return "You have a clan already"
+	for cid in clans:
+		var s: Dictionary = clans[cid]
+		if code != "" and s.get("code", "") == code:
+			var no := Clan.act(s, {"do": "join", "by": id, "by_name": folk[id].name}, clock)
+			if no == "":
+				_enlist(id, cid)
+				_changed(cid)
+				for m in s.members:
+					_say(m, "%s is of %s now." % [folk[id].name, s.name])
+			return no
+	return "No clan has that code"
+
+
+func _overclaim(id: String, s: Dictionary, of: String, q: Array) -> String:
+	if s.members[id].rank != "leader":
+		return "Only the leader claims land"
+	var no := Clan.overclaim(s, clans[of], q, clock)
+	if no == "":
+		_tell("o_seized", {"clan": of, "by": s.name, "square": q})
+		_changed(of)
+		_changed(s.id)
+	return no
+
+
+## The clan has no land any more, by its leader's word or by a raid. Its cannon stays where it stands, for whoever comes.
+func _end(cid: String) -> void:
+	var s: Dictionary = clans[cid]
+	clans.erase(cid)
+	_rings.erase(cid)
+	if _bands.has(cid):
+		for g: String in _bands[cid].crew.keys():
+			_bands[cid]._drop_now(g)
+		_bands.erase(cid)
+		_again[s.name] = clock + int(O.again)
+	else:
+		for m in s.members:
+			if s.members[m].rank == "leader":
+				lost[m] = {"name": s.name, "members": s.members.duplicate(true)}
+				lost[m].members.erase(m)
+		for m in s.members:
+			if folk.has(m):
+				_enlist(m, "")
+	for g in guns:
+		if guns[g].of == cid:
+			guns[g].of = ""
+			guns[g].by = ""
+	for w in works.keys():
+		if works[w].get("of", "") == cid:
+			works.erase(w)
+	_changed(cid)
+
+
+func _changed(cid: String) -> void:
+	rev += 1
+	_rings.erase(cid)
+	if clans.has(cid):
+		_rings[cid] = _ring(clans[cid])
+		if _bands.has(cid):
+			_bands[cid].walls()
+
+
+# ---------------------------------------------------------------- walls
+
+static func _ring(s: Dictionary) -> Array:
+	var out: Array = []
+	var ks: Array = Clan.edge(s)
+	for i in ks.size():
+		var at: PackedStringArray = (ks[i] as String).split(",")
+		var a := Vector2i(int(at[0]), int(at[1])) * 400
+		var w: Array = Clan.wall(s, ks[i])
+		if int(w[1]) > 0:
+			out.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "top": [220, 320, 400][w[0]]})
+	return out
+
+
+func _shut(x: int, z: int, side: String) -> bool:
+	for cid in _rings:
+		var q: Array = clans[cid].claims[0]
+		if absi(x - (int(q[0]) * 2000 + 1000)) > 1100 or absi(z - (int(q[1]) * 2000 + 1000)) > 1100:
+			continue
+		for w: Dictionary in _rings[cid]:
+			if not (w.gate and side == cid) and x >= w.a.x - 20 and x <= w.b.x + 20 and z >= w.a.y - 20 and z <= w.b.y + 20:
+				return true
+	return false
+
+
+func _between(p: Dictionary, q: Dictionary) -> bool:
+	var a := Vector2(p.x, p.z)
+	var b := Vector2(q.x, q.z)
+	var up := maxi(int(p.get("up", 0)), int(q.get("up", 0)))
+	for cid in _rings:
+		var o: Array = clans[cid].claims[0]
+		if Vector2(int(o[0]) * 2000 + 1000, int(o[1]) * 2000 + 1000).distance_to(a) > 4500.0:
+			continue
+		for w: Dictionary in _rings[cid]:
+			if up < int(w.top) - 60 and Geometry2D.segment_intersects_segment(a, b, Vector2(w.a), Vector2(w.b)) != null:
+				return true
+	return false
+
+
+# ---------------------------------------------------------------- hands: the vault, the banner and the cannons
+
+static func _vault(s: Dictionary) -> Vector2i:
+	return Vector2i(int(s.vault.at[0]) * 100, int(s.vault.at[1]) * 100)
+
+
+static func _mid(s: Dictionary) -> Vector2i:
+	return Vector2i(int(s.claims[0][0]) * 2000 + 1000, int(s.claims[0][1]) * 2000 + 1000)
+
+
+func _far(id: String, to: Vector2i) -> float:
+	return Vector2(int(sim.players[id].x) - to.x, int(sim.players[id].z) - to.y).length()
+
+
+func _gun_near(id: String) -> String:
+	var best := ""
+	var near := float(C.gun_reach)
+	for g in guns:
+		var d := _far(id, Vector2i(guns[g].x, guns[g].z))
+		if d < near:
+			near = d
+			best = g
+	return best
+
+
+func _pulled(id: String) -> String:
+	for g in guns:
+		if guns[g].by == id:
+			return g
+	return ""
+
+
+## The stretch a cannon standing there would hit, as [clan id, key]: the nearest that is not the clan's own, or [].
+func target(at: Vector2i, own: String) -> Array:
+	var best: Array = []
+	var near := float(C.range)
+	for cid in _rings:
+		if cid == own:
+			continue
+		for w: Dictionary in _rings[cid]:
+			var d := Vector2((w.a + w.b) / 2 - at).length()
+			if d < near:
+				near = d
+				best = [cid, w.k]
+	return best
+
+
+## What this player's hands can do here: a word for the button, or "".
+func offer(id: String) -> String:
+	var p: Dictionary = sim.players.get(id, {})
+	if p.is_empty():
+		return ""
+	if works.has(id):
+		return {"rob": "TAKING", "banner": "PULLING DOWN", "load": "LOADING"}[works[id].what]
+	if _pulled(id) != "":
+		return "LET GO"
+	if p.act != "" or int(p.get("up", 0)) > 100:
+		return ""
+	for cid in clans:
+		var s: Dictionary = clans[cid]
+		if cid == p.clan or _far(id, _mid(s)) > 1500.0:
+			continue
+		if Clan.stored(s) > 0 and _far(id, _vault(s)) <= float(C.reach):
+			return "ROB"
+		if Clan.stored(s) == 0 and _far(id, _mid(s)) <= float(C.reach):
+			return "PULL DOWN"
+	var g := _gun_near(id)
+	if g == "" or p.clan == "" or guns[g].by != "":
+		return ""
+	if guns[g].of != p.clan:
+		return "TAKE CANNON"
+	return "FIRE" if not target(Vector2i(guns[g].x, guns[g].z), p.clan).is_empty() else "TAKE ROPE"
+
+
+func use(id: String) -> void:
+	match offer(id):
+		"LET GO":
+			guns[_pulled(id)].by = ""
+		"TAKE ROPE", "TAKE CANNON":
+			rope(id)
+		"FIRE":
+			works[id] = {"what": "load", "left": roundi(float(C.load) / Sim.TICK), "hp": int(sim.players[id].hp), "g": _gun_near(id)}
+		"ROB":
+			for cid in clans:
+				if cid != sim.players[id].clan and _far(id, _vault(clans[cid])) <= float(C.reach):
+					works[id] = {"what": "rob", "left": int(C.rob_every), "hp": int(sim.players[id].hp), "of": cid}
+					_tell("o_rob", {"clan": cid, "p": id})
+		"PULL DOWN":
+			for cid in clans:
+				if cid != sim.players[id].clan and _far(id, _mid(clans[cid])) <= float(C.reach):
+					works[id] = {"what": "banner", "left": int(R.banner), "hp": int(sim.players[id].hp), "of": cid}
+					_tell("o_pull", {"clan": cid, "p": id})
+
+
+## Take the rope of the cannon beside them: a clan's own, or somebody else's, which is theirs from then on.
+func rope(id: String) -> void:
+	var g := _gun_near(id)
+	if g == "" or works.has(id) or not sim.players.has(id) or sim.players[id].clan == "" or guns[g].by != "" or _pulled(id) != "":
+		return
+	guns[g].by = id
+	guns[g].of = sim.players[id].clan
+
+
+func _hands_tick() -> void:
+	for id: String in works.keys():
+		var w: Dictionary = works[id]
+		var p: Dictionary = sim.players.get(id, {})
+		var at := Vector2i.ZERO
+		if w.has("of") and clans.has(w.of):
+			at = _vault(clans[w.of]) if w.what == "rob" else _mid(clans[w.of])
+		elif w.has("g") and guns.has(w.g):
+			at = Vector2i(guns[w.g].x, guns[w.g].z)
+		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or _far(id, at) > float(C.reach) + 60.0:
+			works.erase(id)
+			continue
+		w.left -= 1
+		if w.left > 0:
+			continue
+		match w.what:
+			"rob":
+				var s: Dictionary = clans[w.of]
+				var most := ""
+				for m in s.vault.items:
+					if most == "" or int(s.vault.items[m]) > int(s.vault.items[most]):
+						most = m
+				if most == "":
+					works.erase(id)
+					continue
+				var goods := {most: mini(int(C.rob), int(s.vault.items[most]))}
+				Clan.act(s, {"do": "rob", "by": id, "by_name": p.name, "goods": goods}, clock)
+				_add(folk[id].carry, goods)
+				_tell("o_took", {"p": id, "goods": goods})
+				w.left = int(C.rob_every)
+				rev += 1
+				if Clan.stored(s) == 0:
+					works.erase(id)
+			"banner":
+				works.erase(id)
+				var name := String(clans[w.of].name)
+				_tell("o_fallen", {"clan": w.of, "name": name, "by": p.name, "who": clans[w.of].members.keys()})
+				_end(w.of)
+			"load":
+				works.erase(id)
+				var hit := target(at, p.clan)
+				if not hit.is_empty():
+					var m := _mid_of(hit[1])
+					_balls.append([sim.tick + int(R.fly), hit[0], hit[1]])
+					_tell("o_fired", {"x0": at.x, "z0": at.y, "x": m.x, "z": m.y, "clan": hit[0]})
+					if _bands.has(hit[0]):
+						_bands[hit[0]].alarm()
+	for g in guns:
+		var id: String = guns[g].by
+		if id == "":
+			continue
+		if not sim.players.has(id) or sim.players[id].act != "" or not folk[id].on:
+			guns[g].by = ""
+			continue
+		var back := Vector2(int(guns[g].x) - int(sim.players[id].x), int(guns[g].z) - int(sim.players[id].z))
+		if back.length() > 1500.0:
+			guns[g].by = ""
+		elif back.length() > 220.0:
+			back = back.normalized() * 220.0
+			guns[g].x = roundi(int(sim.players[id].x) + back.x)
+			guns[g].z = roundi(int(sim.players[id].z) + back.y)
+
+
+static func _mid_of(k: String) -> Vector2i:
+	var at := k.split(",")
+	return Vector2i(int(at[0]), int(at[1])) * 400 + (Vector2i(200, 0) if int(at[2]) == 0 else Vector2i(0, 200))
+
+
+func _balls_tick() -> void:
+	for b: Array in _balls.duplicate():
+		if sim.tick < int(b[0]):
+			continue
+		_balls.erase(b)
+		if not clans.has(b[1]) or int(Clan.wall(clans[b[1]], b[2])[1]) <= 0:
+			continue
+		var s: Dictionary = clans[b[1]]
+		Clan.hit(s, b[2], int(R.shot[Clan.wall(s, b[2])[0]]))
+		var left: int = Clan.wall(s, b[2])[1]
+		var m := _mid_of(b[2])
+		_changed(b[1])
+		_tell("o_wall", {"clan": b[1], "key": b[2], "x": m.x, "z": m.y, "health": left, "down": left <= 0})
+
+
+## Carried goods: picked up where they lie, and somebody's own once they are home.
+func _goods_tick() -> void:
+	for id: String in folk:
+		var f: Dictionary = folk[id]
+		if not f.on or not sim.players.has(id):
+			continue
+		for pl: Dictionary in piles.duplicate():
+			if _far(id, Vector2i(pl.x, pl.z)) <= 220.0 and int(sim.players[id].up) < 150 and sim.tick >= int(pl.at):
+				piles.erase(pl)
+				_add(f.carry, pl.goods)
+				_tell("o_got", {"p": id, "goods": pl.goods})
+		if f.carry.is_empty() or works.has(id):
+			continue
+		var s: Dictionary = clans.get(f.clan, {})
+		if not s.is_empty() and Ward.inside(s, Vector2(f.x, f.z) * 0.01):
+			Clan.act(s, {"do": "won", "goods": f.carry}, clock)
+			_tell("o_home", {"p": id, "goods": f.carry, "to": "vault"})
+			f.carry = {}
+			rev += 1
+		elif sim.in_town(sim.players[id]):
+			_tell("o_home", {"p": id, "goods": f.carry, "to": "bag"})
+			f.carry = {}
+
+
+static func _add(to: Dictionary, goods: Dictionary) -> void:
+	for m in goods:
+		to[m] = int(to.get(m, 0)) + int(goods[m])
+
+
+# ---------------------------------------------------------------- one tick
+
+func _tell(e: String, more := {}) -> void:
+	_out.append({"t": sim.tick, "e": e}.merged(more))
+
+
+func _say(id: String, text: String) -> void:
+	_tell("o_say", {"p": id, "text": text})
+
+
+func step() -> Array:
+	var at := {}
+	for id: String in folk:
+		if not sim.players.has(id):
+			continue
+		var f: Dictionary = folk[id]
+		if not f.on and sim.tick >= int(f.gone):
+			f.push = []
+			_drop_goods(id)
+			sim.players[id].clan = ""
+			sim._run({"c": "leave", "p": id}, [])
+			works.erase(id)
+			continue
+		# Where they say they are, and what the rules moved them by since that they have not heard of yet.
+		var p: Dictionary = sim.players[id]
+		var x := int(f.x)
+		var z := int(f.z)
+		f.push = (f.push as Array).filter(func(h): return h[0] > int(f.got))
+		for h: Array in f.push:
+			x += int(h[1])
+			z += int(h[2])
+		p.hx = x
+		p.hz = z
+		if p.act != "":
+			p.x = x
+			p.z = z
+		at[id] = Vector2i(x, z)
+	for b in _bands:
+		_bands[b].think()
+	var ev: Array = sim.step()
+	for e: Dictionary in ev:
+		_out.append(e)
+		match e.e:
+			"downed": _down(e)
+			"struck", "blocked", "parried", "dodged", "shot_hit", "deflected":
+				for k in ["p", "by"]:
+					if folk.has(e.get(k, "")):
+						folk[e[k]].fought = sim.tick
+	for id: String in at:
+		var p: Dictionary = sim.players.get(id, {})
+		if not p.is_empty() and at[id] != Vector2i(p.x, p.z):
+			folk[id].push.append([sim.tick, int(p.x) - at[id].x, int(p.z) - at[id].y])
+	_hands_tick()
+	_balls_tick()
+	_goods_tick()
+	if sim.tick % 10 == 0:
+		_second()
+	var out := _out
+	_out = []
+	return out
+
+
+## Once a second: power grows back while people play, guards come back, and what each has laid eyes on.
+func _second() -> void:
+	var grow: bool = sim.tick % (int(Clan.POWER.every) * 10) == 0
+	for id: String in folk:
+		var f: Dictionary = folk[id]
+		if not f.on:
+			continue
+		if grow and clans.has(f.clan):
+			Clan.act(clans[f.clan], {"do": "rest", "by": id, "n": int(Clan.POWER.rest)}, clock)
+			rev += 1
+		for cid in clans:
+			if not cid in f.seen and Vector2(Vector2i(f.x, f.z) - _mid(clans[cid])).length() < float(O.seen) * 100.0:
+				f.seen.append(cid)
+				rev += 1
+	for cid in _bands:
+		if grow:
+			Clan.act(clans[cid], {"do": "rest", "by": "band", "n": int(Clan.POWER.rest)}, clock)
+		var gone: Array = _downed[cid]
+		_downed[cid] = gone.filter(func(t): return clock - int(t) < int(C.back))
+		if _downed[cid].size() < gone.size() and _bands[cid].phase == "quiet":
+			_bands[cid].guards(int(C.guards) - _downed[cid].size(), clock)
+		elif _downed[cid].size() < gone.size():
+			_downed[cid] = gone  # not in the middle of a fight
+	if sim.tick % 100 == 0:
+		settle_bands()
+
+
+func _down(e: Dictionary) -> void:
+	works.erase(e.p)
+	if sim.players.has(e.by):
+		sim.players[e.by].kills = []
+	for cid in _bands:
+		var b: RefCounted = _bands[cid]
+		if b.crew.has(e.p):
+			_downed[cid].append(clock)
+			Clan.act(clans[cid], {"do": "died", "by": "band"}, clock)
+			rev += 1
+			b._drop_now(e.p)
+			return
+	if not folk.has(e.p):
+		return
+	var f: Dictionary = folk[e.p]
+	_drop_goods(e.p, int(e.x), int(e.z))
+	var p: Dictionary = sim.players[e.p]
+	if clans.has(f.clan):
+		var s: Dictionary = clans[f.clan]
+		Clan.act(s, {"do": "died", "by": e.p}, clock)
+		rev += 1
+		_tell("o_power", {"clan": f.clan, "p": e.p, "power": Clan.power(s), "exposed": Clan.exposed(s)})
+		var by := _mid(s) + Vector2i((SIDES[int(s.gate)] * 450.0).round())
+		p.x = by.x
+		p.z = by.y
+		e.to = "banner"
+	f.x = int(p.x)
+	f.z = int(p.z)
+	p.hx = f.x
+	p.hz = f.z
+	f.push = []
+	f.epoch = int(f.epoch) + 1
+	e.tx = f.x
+	e.tz = f.z
+	e.n = f.epoch
+
+
+func _drop_goods(id: String, x := 0, z := 0) -> void:
+	var f: Dictionary = folk[id]
+	if f.carry.is_empty():
+		return
+	if x == 0 and z == 0:
+		x = int(f.x)
+		z = int(f.z)
+	piles.append({"x": x, "z": z, "goods": f.carry, "at": sim.tick + 10})
+	_tell("o_drop", {"p": id, "x": x, "z": z, "goods": f.carry})
+	f.carry = {}
+
+
+# ---------------------------------------------------------------- what each is told
+
+const SHOWN := ["name", "x", "z", "up", "hp", "clan", "act", "tg", "a0", "a1", "bt", "dt", "ft", "cool", "slow", "prot", "quiver", "w", "r", "dx", "dz", "touch", "fx", "fz"]
+
+
+## The people this player can see, themselves among them, the cannons and dropped goods, and what the rules moved them by
+## since the last tick they said they had heard of.
+func view(id: String) -> Dictionary:
+	var f: Dictionary = folk[id]
+	var me := Vector2(f.x, f.z)
+	var near := float(O.sight) * 100.0
+	var out := {"p": {}, "g": [], "l": [], "o": offer(id), "w": {}, "c": f.carry, "m": f.push}
+	for q: String in sim.players:
+		var p: Dictionary = sim.players[q]
+		if q != id and me.distance_to(Vector2(p.x, p.z)) > near:
+			continue
+		var s := {}
+		for k in SHOWN:
+			s[k] = p[k] if k != "up" else p.get("up", 0)
+		if folk.has(q):
+			s.wear = folk[q].wear
+			s.yaw = folk[q].get("yaw", 0)
+		else:
+			for b in _bands:
+				if _bands[b].crew.has(q):
+					s.wear = _bands[b].crew[q].wear
+		out.p[q] = s
+		if works.has(q):
+			out.w[q] = [works[q].what, works[q].left]
+	for g in guns:
+		if me.distance_to(Vector2(guns[g].x, guns[g].z)) < near or guns[g].of == f.clan and f.clan != "":
+			out.g.append([g, guns[g].x, guns[g].z, guns[g].of, guns[g].by])
+	for pl: Dictionary in piles:
+		if me.distance_to(Vector2(pl.x, pl.z)) < near:
+			out.l.append([pl.x, pl.z])
+	return out
+
+
+## Whether an event is this player's to hear of: near them, or about them or their clan.
+func hears(id: String, e: Dictionary) -> bool:
+	if e.e in ["o_say", "o_took", "o_got", "o_home"]:
+		return e.p == id
+	var f: Dictionary = folk[id]
+	if e.get("clan", "") == f.clan and f.clan != "" or id in e.get("who", []) or e.e in ["o_fallen"]:
+		return true
+	if e.has("x"):
+		return Vector2(int(e.x) - int(f.x), int(e.z) - int(f.z)).length() < float(O.sight) * 160.0
+	for k in ["p", "by"]:
+		if e.get(k, "") == id:
+			return true
+		if sim.players.has(e.get(k, "")) and _far(e[k], Vector2i(f.x, f.z)) < float(O.sight) * 100.0:
+			return true
+	return false
+
+
+## The clans as this player knows them: their own whole, the others as they look from outside, and only near by or once found.
+func clans_for(id: String) -> Dictionary:
+	var f: Dictionary = folk[id]
+	var out := {}
+	for cid in clans:
+		var s: Dictionary = clans[cid]
+		if cid == f.clan:
+			out[cid] = s
+			continue
+		var seen: bool = cid in f.seen
+		if not seen and Vector2(Vector2i(f.x, f.z) - _mid(s)).length() > float(O.land) * 100.0 and s.claims.size() < 2:
+			continue
+		var folks := {}
+		for m in s.members:
+			folks[m] = {"name": s.members[m].name, "rank": s.members[m].rank, "take": false, "power": s.members[m].power}
+		out[cid] = {"v": 1, "id": cid, "name": s.name, "mask": s.mask, "cord": s.cord, "founded": 0, "safe_until": 0, "stage": s.stage, "claims": s.claims, "gate": s.gate,
+			"vault": {"at": s.vault.at, "items": {}}, "walls": s.walls, "harm": s.harm, "plans": [], "site": [], "log": [], "members": folks, "seen": seen,
+			"goods": Clan.stored(s) if seen else 0}
+	return out
+
+
+# ---------------------------------------------------------------- kept on disk
+
+func to_dict() -> Dictionary:
+	var keep := {}
+	for id in folk:
+		var f: Dictionary = folk[id]
+		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen}
+	return {"v": VERSION, "clans": clans, "folk": keep, "lost": lost, "guns": guns, "again": _again, "piles": piles, "n": _n}
+
+
+func from_dict(d: Dictionary) -> bool:
+	if int(d.get("v", 0)) != VERSION or not d.get("clans") is Dictionary or not d.get("folk") is Dictionary:
+		return false
+	for cid in d.clans:
+		var s := Clan.clean(d.clans[cid])
+		if not s.is_empty() and not s.claims.is_empty():
+			clans[cid] = s
+			_changed(cid)
+	for id in d.folk:
+		var f: Dictionary = d.folk[id]
+		folk[id] = {"name": String(f.name), "clan": String(f.clan) if clans.has(f.clan) and clans[f.clan].members.has(id) else "", "x": int(f.x), "z": int(f.z), "carry": _whole(f.carry),
+			"seen": f.seen, "on": false, "gone": 0, "wear": ["", ""], "epoch": 0, "at": 0, "got": 0, "room": 0.0, "push": [], "fought": -100000}
+	lost = d.get("lost", {})
+	_again = d.get("again", {})
+	_n = int(d.get("n", 0))
+	for g in d.get("guns", {}):
+		guns[g] = {"x": int(d.guns[g].x), "z": int(d.guns[g].z), "by": "", "of": String(d.guns[g].of)}
+	for pl in d.get("piles", []):
+		piles.append({"x": int(pl.x), "z": int(pl.z), "goods": _whole(pl.goods), "at": 0})
+	return true
+
+
+static func _whole(goods: Dictionary) -> Dictionary:
+	var out := {}
+	for m in goods:
+		out[m] = int(goods[m])
+	return out

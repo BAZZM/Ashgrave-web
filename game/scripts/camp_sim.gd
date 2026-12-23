@@ -21,6 +21,11 @@ func _side() -> String:
 	return "raid"
 
 
+## Whether the guards are to keep this one out.
+func _stranger(o: Dictionary) -> bool:
+	return o.clan == HOME
+
+
 func _begin(n: int, now: int) -> void:
 	phase = "quiet"
 	from = _mid
@@ -58,7 +63,7 @@ func _watch() -> void:
 	var near := false
 	for q: String in sim.players:
 		var o: Dictionary = sim.players[q]
-		if o.clan != HOME:
+		if not _stranger(o):
 			continue
 		for id: String in crew:
 			var g: Dictionary = sim.players[id]
@@ -111,7 +116,7 @@ func _think(id: String) -> void:
 func _mark_for(id: String, c: Dictionary, p: Dictionary) -> String:
 	for q: String in sim.players:
 		var o: Dictionary = sim.players[q]
-		if o.clan != HOME or sim.safe_now(o) or Vector2(o.x - _mid.x, o.z - _mid.y).length() > float(C.leash):
+		if not _stranger(o) or sim.safe_now(o) or Vector2(o.x - _mid.x, o.z - _mid.y).length() > float(C.leash):
 			continue
 		if int(o.get("up", 0)) > int(Rules.FIGHT.up) and not c.bow or _between(p, o) and sim._dist(p, o) < 700:
 			continue

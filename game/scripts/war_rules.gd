@@ -202,3 +202,15 @@ const CAMP := {
 	# the hero's cannon: how far it shoots, how near the hand must be, the pace when pulled, seconds to load
 	"range": 2800, "gun_reach": 320, "gun_pace": 0.55, "load": 5.0,
 }
+## The shared war (war_realm.gd, on whoever's machine runs war_host.gd). Centimetres and ticks unless it says so.
+const ONLINE := {
+	"port": 8044, "seats": 24,
+	# how fast feet may go before the server puts them back: centimetres a second, and as much again at once for a dash or leap
+	"feet": 1500, "burst": 2600,
+	# metres: how far a player is told of other people and of camps, and from where a camp is theirs to see on the map
+	"sight": 110.0, "land": 220.0, "seen": 45.0,
+	# someone who leaves in a fight still stands there this long after they last gave or took a blow
+	"linger": 150,
+	# the game's own clans, and seconds before one that lost its camp has another
+	"bands": [["Ashen Kite", "fox", "indigo"], ["Salt Moths", "reed", "brass"]], "again": 1200,
+}

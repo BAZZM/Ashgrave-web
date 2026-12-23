@@ -47,6 +47,8 @@ var calls := true
 var report := {}
 var strength := int(Rules.RAID.crew)
 
+## This is the shared war (war_online.gd), whose rules are a server's.
+var online := false
 ## The fight is at the rival's camp (camp_sim.gd), not at the player's own.
 var away := false
 ## The player's cannon (camp_gun.gd).
@@ -420,12 +422,7 @@ func _event(e: Dictionary) -> void:
 		"raid_gun_set":
 			_alarm("THE CANNON IS IN PLACE", "They are loading. Spike the cannon, or cut down whoever loads it.")
 		"raid_fired":
-			var from := _spot(Vector2i(e.x0, e.z0)) + Vector3(0, 1.0, 0)
-			var to := _spot(Vector2i(e.x, e.z)) + Vector3(0, 1.2, 0)
-			var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
-			_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
-			_puff(from, 1.4)
-			_sound("slam", from, 0.0)
+			_fired(e)
 		"raid_wall":
 			var at := _spot(rules._mid_of(e.key)) + Vector3(0, 1.4, 0)
 			_puff(at, 2.6)
@@ -491,7 +488,7 @@ func _event(e: Dictionary) -> void:
 			if away:
 				rival()["down"] = rival().get("down", []) + [ow.clan.now()]
 			if not (e.goods as Dictionary).is_empty():
-				_sacks["%d,%d" % [e.x, e.z]] = Kit._part(ow, Kit.mesh("rock"), _spot(Vector2i(e.x, e.z)) + Vector3(0, 0.1, 0), Kit.mat("raid_sack", Color("#8A6B3F")), Vector3.ZERO, Vector3.ONE * 0.5)
+				_sack(Vector2i(e.x, e.z))
 		"raid_won":
 			if e.to == "bag":
 				for m in e.goods:
@@ -503,6 +500,19 @@ func _event(e: Dictionary) -> void:
 					(_sacks[k] as Node).queue_free()
 					_sacks.erase(k)
 			Run.save()
+
+
+func _fired(e: Dictionary) -> void:
+	var from := _spot(Vector2i(e.x0, e.z0)) + Vector3(0, 1.0, 0)
+	var to := _spot(Vector2i(e.x, e.z)) + Vector3(0, 1.2, 0)
+	var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
+	_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
+	_puff(from, 1.4)
+	_sound("slam", from, 0.0)
+
+
+func _sack(at: Vector2i) -> void:
+	_sacks["%d,%d" % [at.x, at.y]] = Kit._part(ow, Kit.mesh("rock"), _spot(at) + Vector3(0, 0.1, 0), Kit.mat("raid_sack", Color("#8A6B3F")), Vector3.ZERO, Vector3.ONE * 0.5)
 
 
 func _sound(name: String, at: Vector3, db: float) -> void:
@@ -556,6 +566,10 @@ func _show(delta: float) -> void:
 		_gun.position = _gun.position.lerp(to, minf(delta * 8.0, 1.0)) if _gun.position.distance_to(to) < 6.0 else to
 		var aim: Vector3 = _spot(rules._mid_of(rules.key)) - to
 		_gun.rotation.y = lerp_angle(_gun.rotation.y, atan2(-aim.x, -aim.z), minf(delta * 4.0, 1.0))
+	_balls_show(k)
+
+
+func _balls_show(k: float) -> void:
 	for b: Dictionary in _balls.duplicate():
 		var f: float = (sim.tick + k - float(b.t0)) / float(Rules.RAID.fly)
 		(b.node as Node3D).position = (b.from as Vector3).lerp(b.to, clampf(f, 0.0, 1.0)) + Vector3(0, 6.0 * f * (1.0 - f), 0)
@@ -765,6 +779,8 @@ func _ring(h: WorldHud, at: Vector3, part: float, col: Color) -> void:
 ## What they are doing, on a slip of paper under the buttons, stamped with the horn (red once they are at the wall), and how
 ## the hero stands on a brush stroke under it.
 func _strip(h: WorldHud, words: String, under: String) -> void:
+	if h._banner_age < 3.0 and h._banner != "":
+		return  # the alarm's own words stand there for a moment
 	var hot: bool = on() and rules.phase in ["siege", "storm", "alarm"]
 	var w := maxf(ceilf((h.text_width(words, 22) + 124.0) / 40.0) * 40.0, 400.0)  # in steps: each width is a shape kept
 	var r := Rect2(maxf((h.size.x - w) * 0.5, 480.0), 104, w, 52)  # clear of the purse and the guide's line
@@ -772,10 +788,9 @@ func _strip(h: WorldHud, words: String, under: String) -> void:
 	InkUi.slip(h, r)
 	InkUi.seal(h, r.position + Vector2(12, 26), 32.0, "horn", false, RED if hot else InkUi.NAVY)
 	InkUi.words(h, h._font, words, r.get_center() + Vector2(20, 8), 22, Color("#A8341F") if hot else INK, w - 90.0, true)
-	if h._banner_age > 3.0 or h._banner == "":  # the alarm's own words stand there for a moment
-		var uw := ceilf((h.text_width(under, 18) + 70.0) / 40.0) * 40.0
-		InkUi.stroke(h, Rect2(mid - uw * 0.5, 164, uw, 34), INK, 7, 0.72, "raid ")
-		InkUi.words(h, h._font, under, Vector2(mid, 187), 18, PAPER, -1.0, true)
+	var uw := ceilf((h.text_width(under, 18) + 70.0) / 40.0) * 40.0
+	InkUi.stroke(h, Rect2(mid - uw * 0.5, 164, uw, 34), INK, 7, 0.72, "raid ")
+	InkUi.words(h, h._font, under, Vector2(mid, 187), 18, PAPER, -1.0, true)
 
 
 ## A named mark over a place, held at the screen's edge while it is out of sight.

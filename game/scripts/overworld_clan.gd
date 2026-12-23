@@ -154,7 +154,7 @@ func tick() -> void:
 ## "" when the square may be claimed, else why not.
 func site_why(q: Array) -> String:
 	if land.owner(q) == "rival":
-		return "%s holds this land" % land.rival().name
+		return "%s holds this land" % land.holder(q).name
 	var a := Vector2(q[0], q[1]) * Clan.SQUARE
 	for i in 11:
 		for j in 11:
@@ -253,6 +253,11 @@ func leave() -> String:
 	_show()
 	Run.save()
 	return ""
+
+
+## A member who does not lead goes their own way. Returns "" or why not.
+func quit() -> String:
+	return Clan.act(Run.data.clan, {"do": "quit", "by": me()}, now())
 
 
 ## The leader lets a member take from the vault, or stops it. Returns "" or why not.

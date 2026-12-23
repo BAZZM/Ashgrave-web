@@ -68,7 +68,7 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--cleanse-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--cleanse-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
@@ -194,6 +194,8 @@ func _ready() -> void:
 			Run.data.mats[m] = 6
 	Engine.time_scale = 4.0 if _bot in ["tour", "gather"] else 1.0
 	AudioServer.set_bus_mute(0, not Run.data.sound)
+	if Run.test_start == "war":
+		Online.enabled = false  # the war's own server says who is there
 	if not war_on:
 		Online.start()
 		Online.message.connect(duels._net_message)
@@ -224,6 +226,9 @@ func _ready() -> void:
 		clans()
 		if Run.test_start == "raid":
 			raid = (load("res://scripts/raid.gd") as GDScript).new(self)
+	if Run.test_start == "war":
+		clans()
+		raid = (load("res://scripts/war_online.gd") as GDScript).new(self)
 
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
@@ -550,6 +555,8 @@ func _process(delta: float) -> void:
 		mover._update_camera(delta)
 		if hud.screen in ["bag", "shop"]:
 			hud.show_gear(hero, cam, cam_yaw, _t)
+		if raid != null and raid.online:
+			raid.frame(delta)  # others do not wait for a page to be closed
 		return
 	mover._move_hero(delta)
 	mover._update_camera(delta)

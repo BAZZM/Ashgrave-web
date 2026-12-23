@@ -82,6 +82,41 @@ func _cord_at(i: int) -> Vector2:
 	return Vector2(_scroll().position.x + 64 + i * 78, _scroll().position.y + 392)
 
 
+## In the shared war: join a friend's clan with its code, beside the page that founds one.
+func _join() -> Rect2:
+	return Rect2(_scroll().end.x + 60, _scroll().position.y + 420, 250, 56)
+
+
+func _join_slip() -> Rect2:
+	return Rect2(_scroll().end.x + 36, _scroll().position.y + 250, 300, 250)
+
+
+## The people of the clan, in the shared war: a line each, and the leader's two choices about them.
+func _people_slip() -> Rect2:
+	return Rect2(_power_slip().end.x + 26, _scroll().position.y, minf(330.0, h.size.x - _power_slip().end.x - 46), 546)
+
+
+func _take_at(i: int) -> Rect2:
+	return Rect2(_people_slip().position + Vector2(20, 158 + i * 47), Vector2(_people_slip().size.x - 96, 40))
+
+
+func _out_at(i: int) -> Vector2:
+	return Vector2(_people_slip().end.x - 38, _people_slip().position.y + 178 + i * 47)
+
+
+func _ask_code() -> void:
+	var with := func(typed: String) -> void:
+		if typed.strip_edges() != "":
+			h.world.raid.join(typed)
+			h._close()
+	if OS.has_feature("web"):
+		var typed: Variant = JavaScriptBridge.eval("prompt('The clan\\'s code (its people see it on their clan page):') || ''", true)
+		if typed is String:
+			with.call(typed)
+	elif DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_INPUT):
+		DisplayServer.dialog_input_text("Join a clan", "The clan's code (its people see it on their clan page):", "", with)
+
+
 func _another() -> Vector2:
 	return Vector2(_scroll().end.x - 62, _scroll().position.y + 146)
 
@@ -117,6 +152,21 @@ func press(pos: Vector2) -> void:
 		elif h._tap(_less_land()).has_point(pos):
 			_did(_clan().land.let_go(), "The land is let go.")
 		return
+	if h._at_war() and not _clan().has() and h._tap(_join()).has_point(pos):
+		_ask_code()
+		return
+	if h._at_war() and _clan().has() and _people_slip().has_point(pos):
+		var folk: Dictionary = _clan().state().members
+		for i in folk.size():
+			var who: String = folk.keys()[i]
+			if _clan().leads() and who != _clan().me():
+				if pos.distance_to(_out_at(i)) < 20.0:
+					_did(Clan.act(_clan().state(), {"do": "out", "by": _clan().me(), "who": who}, _clan().now()), "Put out of the clan.")
+					return
+				if _take_at(i).has_point(pos):
+					_did(_clan().trust(who, not folk[who].take), "Done.")
+					return
+		return
 	if pos.distance_to(_back()) < 40.0 or not _scroll().grow(20.0).has_point(pos):
 		h._close()
 		return
@@ -127,7 +177,7 @@ func press(pos: Vector2) -> void:
 			_did(_clan().mend_all())
 		elif h._tap(_quit()).has_point(pos):
 			if had:
-				h._say(_clan().leave())
+				h._say(_clan().leave() if _clan().leads() else _clan().quit())
 				h._close()
 			_sure = not had
 		else:
@@ -181,9 +231,35 @@ func draw(s: Vector2) -> void:
 	if own:
 		_draw_page(p, st)
 		_draw_power(st)
+		if h._at_war():
+			_draw_people(st)
 	else:
 		_draw_founding(p)
+		if h._at_war():
+			InkUi.slip(h, _join_slip(), 5)
+			_lines("A friend has a clan? They see its code on this page. Join with it and you share the land, the vault and the fights.", _join_slip().position + Vector2(24, 40), 17, _join_slip().size.x - 48)
+			_button(_join(), "JOIN WITH CODE", true, 19)
 	InkUi.seal(h, _back(), 22.0, "close", false, RED)
+
+
+func _draw_people(st: Dictionary) -> void:
+	var r := _people_slip()
+	var o := r.position
+	InkUi.slip(h, r, 5)
+	_ink("CODE FOR FRIENDS", o + Vector2(24, 36), 15, DIM, false)
+	_ink(" ".join(String(st.get("code", "...")).split("")), o + Vector2(24, 80), 28, INK, false)
+	_ink("PEOPLE", o + Vector2(24, 122), 15, DIM, false)
+	if _clan().leads() and st.members.size() > 1:
+		_ink("Click a name: may take from the vault", o + Vector2(24, 144), 13, DIM, false, r.size.x - 44)
+	var i := 0
+	for who: String in st.members:
+		var m: Dictionary = st.members[who]
+		var at := _take_at(i).position
+		_ink(String(m.name), at + Vector2(6, 18), 19, INK, false, _take_at(i).size.x - 12)
+		_ink("%s, power %s, %s" % ["leads" if m.rank == "leader" else "member", Clan.said_power(int(m.power)), "may take" if m.take else "may only put in"], at + Vector2(6, 36), 13, DIM, false, _take_at(i).size.x - 6)
+		if _clan().leads() and who != _clan().me():
+			InkUi.seal(h, _out_at(i), 15.0, "close", false, RED)
+		i += 1
 
 
 func _power_slip() -> Rect2:
@@ -294,7 +370,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 	var pay: String = _clan().words(mend.cost)
 	var tell := _note()
 	if _sure:
-		tell = "Give up the land? Your goods come back."
+		tell = "Give up the land? Your goods come back." if _clan().leads() or not h._at_war() else "Leave the clan? Its land and goods stay."
 	elif _letting >= 0:
 		tell = "Let plan %d go? Press it again." % (_letting + 1)
 	elif tell == "" and mend.left > 0:
@@ -308,12 +384,12 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 		for i in _clan().plans.count():
 			InkUi.seal(h, _plan_at(i), 23.0, "close" if _letting == i else "build", false, RED if _letting == i else InkUi.NAVY)
 			_ink(str(i + 1), _plan_at(i) + Vector2(30, 18), 15, INK)
-	else:
+	elif not h._at_war():
 		_head("PLANS", p, 474)
 		_ink("Hold B on something you built: TAKE, then PLAN.", o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
 	_head("VAULT LOG", p, 550)
 	_draw_log(st, o + Vector2(34, 580), 1, p.size.x - 68)
-	_button(_quit(), "SURE?" if _sure else "LEAVE LAND", _sure, 16)
+	_button(_quit(), "SURE?" if _sure else "LEAVE LAND" if _clan().leads() or not h._at_war() else "LEAVE CLAN", _sure, 16)
 
 
 ## The log's last lines, newest first: who did what, theft in red.
@@ -324,7 +400,7 @@ func _draw_log(st: Dictionary, at: Vector2, most: int, width: float, when := fal
 		var l: Array = st.log[-1 - i]
 		# A raider is not among the members: the line holds the name itself.
 		var who: String = l[1] if l[2] in ["robbed", "seized"] else st.members.get(l[1], {}).get("name", "Someone")
-		_ink("%s %s %d %s" % [who, DID.get(l[2], "took"), l[4], _label(l[3])], at, 17, RUST if l[2] in ["take", "robbed", "seized"] else INK, false, width - (110.0 if when else 0.0))
+		_ink("%s joined" % who if l[2] == "joined" else "%s %s %d %s" % [who, DID.get(l[2], "took"), l[4], _label(l[3])], at, 17, RUST if l[2] in ["take", "robbed", "seized"] else INK, false, width - (110.0 if when else 0.0))
 		if when:
 			_ink(_ago(int(l[0])), at + Vector2(width - 96, 0), 15, DIM, false)
 		at.y += 25

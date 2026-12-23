@@ -33,6 +33,14 @@ const STARTS := {
 		"bag": ["rook_talons", "barrow_cleaver", "throwing_knives"],
 		"mats": {"copper_ore": 30, "iron_ore": 6, "oak_log": 40, "pine_log": 6, "trout": 6, "marigold": 5, "bone": 8, "hide": 4, "copper_nails": 4},
 	},
+	# The shared war (war_online.gd, a server's rules): no clan yet, and enough timber for a first wall. Skills and gear are the raid's.
+	"war": {
+		"name": "Clan war with friends", "level": 25, "side": 12, "smith": 10,
+		"gold": 600, "cinders": 0, "potions": 3, "tools": 1, "kills": 70,
+		"equip": ["wardens_brand", "watchers_helm", "worn_plate", "heater", "hunters_bow"],
+		"bag": ["rook_talons", "barrow_cleaver", "throwing_knives"],
+		"mats": {"copper_ore": 30, "iron_ore": 6, "oak_log": 60, "pine_log": 6, "trout": 6, "hide": 4},
+	},
 }
 ## The raid start's land: free ground the clan check found, south of Ballusbag's gate road.
 const OUTER := [[3, 2], [3, 3]]

@@ -110,6 +110,8 @@ func _process(delta: float) -> void:
 
 # Why travel is not possible right now, or "" if it is.
 func refusal() -> String:
+	if ow.raid != null and ow.raid.online:
+		return "No short cuts in the war. Walk, and keep your eyes open."
 	if ow.duel != null:
 		return "No travelling during a duel."
 	if ow.duels._pvp_pending != "":
