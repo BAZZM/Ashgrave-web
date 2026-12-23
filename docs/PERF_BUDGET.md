@@ -1061,21 +1061,21 @@ second change with the east land (d28c2ee) on top.
 
 ## Lighter clothes on phones, shared letters, and what a hidden body holds (23 Dec 2026)
 
-Phone tier only; the desktop draws as before. Read on the combined build 3719006 (twelve phone readings over), before and after:
+Phone tier only; the desktop draws as before. Before: the combined build 3719006 (twelve phone readings over). After: this change on c7957d7, the next one:
 
 | stop | malloc MB, limit | before | after | video MB, limit | before | after |
 | --- | --- | --- | --- | --- | --- | --- |
-| title | 77 | 70.4 | 67.1 | 27 | 24.4 | 19.3 |
-| land-village | 69 | 69.2 | 65.2 | 23.5 | 26.9 | 18.3 |
-| land-meadow | 70 | 71.2 | 67.3 | 24.5 | 28.6 | 19.0 |
-| land-forest | 67 | 67.5 | 63.7 | 20 | 18.6 | 14.4 |
-| land-marsh | 68 | 68.2 | 64.3 | 20 | 20.6 | 15.3 |
-| land-quarry | 68 | 68.7 | 64.9 | 20 | 22.7 | 16.7 |
-| land-ruins | 76 | 72.1 | 66.3 | 25.5 | 22.5 | 16.0 |
-| land-ashlands | 74 | 71.4 | 64.7 | 25 | 19.3 | 14.3 |
-| duel-solo | 78 | 76.9 | 69.2 | 25 | 28.0 | 18.7 |
-| tower | 66 | 66.7 | 63.4 | 17 | 18.0 | 14.1 |
-| duel-pack | 73 | 70.8 | 66.8 | 21 | 20.2 | 15.9 |
+| title | 77 | 70.4 | 69.0 | 27 | 24.4 | 19.5 |
+| land-village | 69 | 69.2 | 64.3 | 23.5 | 26.9 | 17.1 |
+| land-meadow | 70 | 71.2 | 65.8 | 24.5 | 28.6 | 17.2 |
+| land-forest | 67 | 67.5 | 63.2 | 20 | 18.6 | 14.2 |
+| land-marsh | 68 | 68.2 | 63.7 | 20 | 20.6 | 14.7 |
+| land-quarry | 68 | 68.7 | 64.4 | 20 | 22.7 | 15.8 |
+| land-ruins | 76 | 72.1 | 65.9 | 25.5 | 22.5 | 15.6 |
+| land-ashlands | 74 | 71.4 | 64.5 | 25 | 19.3 | 14.4 |
+| duel-solo | 78 | 76.9 | 67.3 | 25 | 28.0 | 16.5 |
+| tower | 66 | 66.7 | 63.4 | 17 | 18.0 | 14.0 |
+| duel-pack | 73 | 70.8 | 67.9 | 21 | 20.2 | 15.7 |
 
 - **Lighter clothes.** The redrawn cast's joined figures are about 6,500 vertices each, 0.5 MB with the bent copy the
   renderer keeps. `tools/low_figures.mjs` makes `models/low/`, every piece with about half its triangles (build sliders, bones
