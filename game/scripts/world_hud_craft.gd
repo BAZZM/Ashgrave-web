@@ -157,6 +157,12 @@ func draw(s: Vector2) -> void:
 
 
 func _row_icon(id: String, r: Rect2) -> float:
+	if h._paper:
+		# On paper the picture stands alone, without its frame.
+		var t: Texture2D = Art.icon(id) if id != "" else null
+		if t != null:
+			h.draw_texture_rect(t, Rect2(r.position + Vector2(6, 13), Vector2(64, 64)), false)
+		return 66.0 if t != null else 0.0
 	return 66.0 if id != "" and Art.draw_item(h, id, Rect2(r.position + Vector2(6, 13), Vector2(64, 64))) else 0.0
 
 

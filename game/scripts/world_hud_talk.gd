@@ -71,7 +71,10 @@ func draw(s: Vector2) -> void:
 	h.explore.draw_near_names()
 	var talk := h._talk
 	var p := panel()
-	h._box(p)
+	if Look.cel():
+		h._sheet(p)
+	else:
+		h._box(p)
 	h._text(talk.name, p.position + Vector2(24, 40), 26, GOLD, false)
 	var lines: Array = talk.lines
 	var last: bool = int(talk.i) >= lines.size() - 1

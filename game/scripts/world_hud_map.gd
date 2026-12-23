@@ -158,7 +158,7 @@ func _draw_unstuck() -> void:
 func _draw_land(s: Vector2) -> void:
 	var p := h._shade(s)
 	h._text("THE LAND", p.position + Vector2(28, 60), 38, GOLD, false)
-	var hint := _hint(200.0)
+	var hint := _hint(238.0 if h._paper else 200.0)
 	h._text(Look.tap("Tap a place to travel. Tap elsewhere to close."), hint[0], 18, Color(1, 1, 1, 0.6), true, hint[1])
 	_draw_unstuck()
 	var tex: ImageTexture = Overworld.build_map()
@@ -166,8 +166,12 @@ func _draw_land(s: Vector2) -> void:
 	var k: float = xf.k
 	var msize: Vector2 = xf.msize
 	var origin: Vector2 = xf.origin
+	if h._paper:
+		h.draw_rect(Rect2(origin, msize).grow(4.0), Color("#0D0F1A"))
+		h._dark.append(Rect2(origin, msize))
 	h.draw_texture_rect(tex, Rect2(origin, msize), false, Color(0.78, 0.72, 0.66) if Look.cinder() else Color.WHITE)
-	h.draw_rect(Rect2(origin, msize), Look.ui_text(Color(GOLD.r, GOLD.g, GOLD.b, 0.6)) if Look.cinder() else Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
+	if not h._paper:
+		h.draw_rect(Rect2(origin, msize), Look.ui_text(Color(GOLD.r, GOLD.g, GOLD.b, 0.6)) if Look.cinder() else Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
 	var at := func(x: float, z: float) -> Vector2: return origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * k
 	for label in [["Ballusbag", 0, 20, ""], ["Gibbet Wood", -140, 0, "forest"], ["Mirefen", -110, 140, "marsh"], ["The Delf", 150, 20, "quarry"],
 			["Lake Aren", 126, 132, ""], ["Kingsrubble", 150, -190, "ruins"], ["Ashlands", -40, -170, "ashlands"], ["Pale Acres", 30, 110, "meadow"]]:
@@ -227,7 +231,7 @@ func draw(s: Vector2) -> void:
 		return
 	var p := h._shade(s)
 	h._text("THE TOWER", p.position + Vector2(28, 60), 38, GOLD, false)
-	var hint := _hint(220.0)
+	var hint := _hint(262.0 if h._paper else 220.0)
 	h._text(Look.tap("Tap to close"), hint[0], 18, Color(1, 1, 1, 0.6), true, hint[1])
 	_draw_unstuck()
 
@@ -259,6 +263,8 @@ func draw(s: Vector2) -> void:
 			"brazier": h.draw_circle(c, 5.0, Color(1.0, 0.5, 0.15))
 			"exit", "entry": h.draw_rect(Rect2(c - Vector2(12, 3), Vector2(24, 6)), GOLD)
 	var hp := Vector2(world.hero_pos.x, world.hero_pos.z) * k + off
+	if h._paper:
+		h.draw_circle(hp, 11.0, Color("#0D0F1A"))
 	h.draw_circle(hp, 7.0 + sin(h._clock * 5.0), Color.WHITE)
 	var ly := p.end.y - 26
 	h._text("Red: guardian    Orange: elite    Gold dot: smith    Blue: relic    White: you", Vector2(area.get_center().x, ly), 15, Color(1, 1, 1, 0.65), true, area.size.x)

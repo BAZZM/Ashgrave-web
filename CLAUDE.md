@@ -30,6 +30,9 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
+  - `game/scripts/ink_ui.gd`, `world_hud_bag.gd` — the menu set of the Medieval Ninja Magic theme in the cel look (paper
+    tells you something, brush ink is an action or a name, cloth is what you own; round seals for buttons), drawn as
+    kept meshes with no textures, and the bag, the smith and the trader made with it; the other screens turn to paper through `_sheet`, `_box` and `_text` in `world_hud.gd`. New menus take their shapes from `ink_ui.gd`, not `_box`.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.
@@ -43,7 +46,7 @@ where work is integrated, and that file says who owns which files.
     argument) gives the look and figures before Build 22; it is kept for one
     release as a fallback. Delete it, with `placeholder_visual.gd`'s share of
     the game, in the release after Build 22 if the owner agrees.
-  - `game/art/` — 2D art (Midjourney icons, rarity frames, title backdrop) as plain WebP made by `tools/art_prep.py`, read at run time by `game/scripts/art.gd`; `game/fonts/badmen_brush.ttf` is the title's brush face (`game/scripts/brush.gd`). `docs/ASSET_PIPELINE.md`.
+  - `game/art/` — 2D art (Midjourney icons, rarity frames, title backdrop) as plain WebP made by `tools/art_prep.py`, read at run time by `game/scripts/art.gd`; twenty item icons without a pick are drawn by `tools/draw_icons.js`; `game/fonts/badmen_brush.ttf` is the title's brush face (`game/scripts/brush.gd`). `docs/ASSET_PIPELINE.md`.
 - `audio/music/`, `audio/amb/` — music and ambience beds (.ogg and .m4a), outside the pack: the page
   streams them in `<audio>` elements, driven by the `Music` autoload (`game/scripts/music.gd`).
   Short effects are `game/audio/sfx/*.ogg` in the pack, loaded by `game/scripts/sfx.gd`. All are made by
