@@ -277,7 +277,7 @@ func _draw_tower() -> void:
 			for p: Vector2 in [q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]:
 				pts.append(c + (p - here).rotated(turn) * k)
 			for part in Geometry2D.intersect_polygons(pts, ring):
-				h.draw_colored_polygon(part, coat[1])
+				_fill(part, coat[1])
 	begin_marks()
 	for e: Dictionary in w.ents:
 		var off := Vector2(e.pos.x, e.pos.z) - here
@@ -293,6 +293,13 @@ func _draw_tower() -> void:
 			mark(what[0], at, what[1])
 	me(c, turn - w.hero_yaw)
 	end_marks(h)
+
+
+## A shape cut to the map's round edge. A corner that only just reaches it leaves a sliver the engine cannot fill, and says so
+## as an error: such a one is left out.
+func _fill(part: PackedVector2Array, col: Color) -> void:
+	if not Geometry2D.triangulate_polygon(part).is_empty():
+		h.draw_colored_polygon(part, col)
 
 
 func draw() -> void:
@@ -330,7 +337,7 @@ func draw() -> void:
 			sq.append(to.call(q[0] + corner * Clan.SQUARE))
 		if ((sq[0] + sq[2]) * 0.5).distance_to(c) < r + 30.0:
 			for part in Geometry2D.intersect_polygons(sq, pts):
-				h.draw_colored_polygon(part, Color(q[1], 0.42))
+				_fill(part, Color(q[1], 0.42))
 	if here.distance_squared_to(_rocks_at) > 9.0 or w._chunks.size() != _rocks_n:
 		_rocks_n = w._chunks.size()
 		_solids(here, reach)
