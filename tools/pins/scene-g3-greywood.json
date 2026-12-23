@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":279,"material_objects":38,"mesh_objects":186,"nodes":618,"objects_drawn":279,"primitives":504594},
+{"cost": {"draw_calls":279,"material_objects":38,"mesh_objects":186,"nodes":624,"objects_drawn":279,"primitives":504594},
 "look": {
  "legend": {
   "007beb1a": "ArrayMesh{v600 i0 AABB(-160.0, 0.06, 40.0; 40.0, 1.8, 40.0)}",
@@ -442,10 +442,10 @@
   "MeshInstance3D": 178,
   "MultiMeshInstance3D": 178,
   "Node": 10,
-  "Node3D": 179,
+  "Node3D": 182,
   "OmniLight3D": 2,
   "Skeleton3D": 11,
-  "Timer": 4,
+  "Timer": 7,
   "WorldEnvironment": 1
  },
  "surfaces": 369

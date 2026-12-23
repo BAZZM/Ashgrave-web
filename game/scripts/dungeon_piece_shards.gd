@@ -289,6 +289,7 @@ func _sounds() -> void:
 
 
 func _caught(band: int) -> void:
+	_slips = maxi(_slips - 1, 0)
 	note("hit", 0.0, "band=%d" % band)
 	dg.hurt(float(data.get("dmg", 0.05)))
 	dg.sfx.play("hurt", -2.0, 0.05)
@@ -346,9 +347,6 @@ func _robot(here: int, sh: Array) -> void:
 		return
 	if left <= maxf(when, 0.03):
 		if _slips > 0:
-			if int(_graded[here]) != -2 - int(sh[0]):
-				_graded[here] = -2 - int(sh[0])
-				_slips -= 1
 			return
 		if int(_graded[here]) == -2 - int(sh[0]):
 			return
