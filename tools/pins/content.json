@@ -13192,7 +13192,7 @@
     {
      "do": "reach",
      "place": "hall_still_water",
-     "say": ["A low red gate, and a trapdoor under it with a paper charm on. Old Hobb was right. It is a hole."],
+     "say": ["A red gate, and a trapdoor under it with a paper charm on. Old Hobb was right. It is a hole."],
      "text": "Find the red gate by the river, east of Ballusbag. Its mark is on your map: tap it and the embers will lead you there.",
      "track": "Find the red gate by the river"
     },
