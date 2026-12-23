@@ -27,7 +27,16 @@
   "grit_club": {"tier": 5, "drops": "The Twelve Below", "name": "Gritstone Club", "family": "longsword", "element": "", "damage": 1.45, "lock": 0.24, "window": 0.02, "break_mult": 1.3, "price": 2700, "loot": true, "theme": "twelve", "effect": "quake"},
   "quarry_picks": {"tier": 5, "drops": "The Twelve Below", "name": "Quarry Picks", "family": "twin", "element": "", "damage": 1.02, "lock": 0.15, "window": -0.04, "break_mult": 1.1, "price": 2700, "loot": true, "theme": "twelve", "effect": "quake"},
   "capstone": {"tier": 5, "drops": "The Twelve Below", "name": "The Capstone", "family": "greatsword", "element": "", "damage": 2.02, "lock": 0.37, "window": 0.04, "break_mult": 1.7, "price": 2900, "loot": true, "theme": "twelve", "effect": "quake"},
-  "unwritten_pair": {"tier": 5, "drops": "The Paper Keep", "name": "The Unwritten Pair", "family": "twin", "element": "", "damage": 1.08, "lock": 0.14, "window": -0.03, "break_mult": 1.0, "price": 2600, "loot": true, "theme": "paper_keep", "effect": "bleed"}
+  "unwritten_pair": {"tier": 5, "drops": "The Paper Keep", "name": "The Unwritten Pair", "family": "twin", "element": "", "damage": 1.08, "lock": 0.14, "window": -0.03, "break_mult": 1.0, "price": 2600, "loot": true, "theme": "paper_keep", "effect": "bleed"},
+  "watch_glaive": {"tier": 1, "name": "Watchman's Glaive", "family": "polearm", "element": "", "damage": 1.1, "lock": 0.3, "window": 0.02, "break_mult": 1.2, "price": 420},
+  "moon_reaper": {"tier": 3, "drops": "Pyre Guards, Sutra Readers and tower elites", "name": "Moon Reaper", "family": "polearm", "element": "storm", "damage": 1.3, "lock": 0.3, "window": 0.02, "break_mult": 1.25, "price": 1000, "loot": true},
+  "pine_splitter": {"tier": 4, "drops": "Ruin Keepers, Bonesetters and tower elites", "name": "Pine Splitter", "family": "polearm", "element": "", "damage": 1.5, "lock": 0.31, "window": 0.03, "break_mult": 1.5, "price": 1700, "loot": true, "trait": "sunder"},
+  "hook_and_chain": {"tier": 2, "name": "Hook and Chain", "family": "chain", "element": "", "damage": 0.9, "lock": 0.2, "window": -0.02, "break_mult": 1.2, "price": 700},
+  "kingfisher_leash": {"tier": 3, "drops": "Stone Brutes, Mire Chanters and Herbalists", "name": "Kingfisher's Leash", "family": "chain", "element": "frost", "damage": 1.0, "lock": 0.2, "window": -0.02, "break_mult": 1.25, "price": 1000, "loot": true},
+  "shadow_tether": {"tier": 5, "drops": "Pyre Tenders and raiders", "name": "Shadow Tether", "family": "chain", "element": "", "damage": 1.25, "lock": 0.19, "window": -0.01, "break_mult": 1.4, "price": 2700, "loot": true, "trait": "chain"},
+  "charm_staff": {"tier": 2, "name": "Charm Staff", "family": "staff", "element": "ember", "damage": 0.75, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 600},
+  "bell_staff": {"tier": 3, "drops": "Mire Hexers, Menders and Bell Wraiths", "name": "Bell Staff", "family": "staff", "element": "storm", "damage": 0.85, "lock": 0.24, "window": 0.04, "break_mult": 1.0, "price": 1000, "loot": true},
+  "jade_seal_staff": {"tier": 4, "drops": "Choir Cantors and Penitents", "name": "Jade Seal Staff", "family": "staff", "element": "frost", "damage": 0.95, "lock": 0.23, "window": 0.05, "break_mult": 1.0, "price": 1700, "loot": true, "trait": "leech"}
  },
  "armour": {
   "plain_sallet": {"tier": 1, "def": 3, "name": "Plain Sallet", "slot": "helm", "set": "", "price": 0},
@@ -94,7 +103,10 @@
  "families": {
   "longsword": {"word": "Balanced", "blade": [1.1, 0.085], "back_blade": false},
   "twin": {"word": "Fast cuts", "blade": [0.82, 0.06], "back_blade": true},
-  "greatsword": {"word": "Heavy cuts", "blade": [1.5, 0.14], "back_blade": false}
+  "greatsword": {"word": "Heavy cuts", "blade": [1.5, 0.14], "back_blade": false},
+  "polearm": {"word": "Long reach", "blade": [1.9, 0.07], "back_blade": false},
+  "chain": {"word": "Binds the guard", "blade": [0.9, 0.06], "back_blade": false},
+  "staff": {"word": "Feeds the surge", "blade": [1.6, 0.05], "back_blade": false}
  },
  "hero_look": {
   "style": "hero",
