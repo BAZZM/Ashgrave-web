@@ -233,3 +233,22 @@ Cut from the whole pieces, same origin and footprint. The game's height for a da
 | `camp_standard_down` | | `standard` at 0 |
 | `keep_tower_down` | | `tenshu`, `_grown` 0 |
 | `keep_tower_break_1`, `_2`, `_3` | | torn edge for `_grown` 1, 2, 3: show with `keep_tower_1` to `keep_tower_n`, same origin |
+
+### Ballusbag, the older town (`town_pieces.py`, picture `qc_town_kit.jpg`), each with a `_low`
+
+True size, front to +Z. Sizes are those of `overworld_places.gd` on `claude/project-thread-1pzekd`, so solids and roads stay. Skipton is the real town Ballusbag is drawn from: there is one town in the game, not two.
+
+| Part | Made at | Stands for, and how to scale it |
+|---|---|---|
+| `town_house`, `town_house_stone` | 7.0 x 6.0, walls 3.2, rise 2.6 | `_add_house` (stone north of z 0): use as it is |
+| `town_row_timber`, `town_row_shop`, `town_row_stone` | 4.0 wide, 6.0 deep, walls 5.4, rise 2.4 | `_terrace`: scale x by w/4, z by d/6, y by (h + rise)/7.8. Roofs meet edge to edge. The timber ones jetty 0.35 over the street as the drawn-on houses do. Shops on the market and Canal Ward rows. Mirror x for variety (flip the winding with it) |
+| `town_wall` | 4.0 long, walk at 3.6, merlons to 4.6 | one length of the ring wall, y 0 at its `y` (0.5 under the ground): scale x to the length |
+| `town_gate_tower` | 3 x 3, eaves at 7, tip 9.7 | gate towers, y 0 at `qy`; its red hangings are on +Z and -Z: turn it so they face along the ring as now |
+| `town_stall` | 1.9 x 3.0, awning 2.1 to 2.8 | the market stalls; the open side with the goods is +X |
+| `town_well` | ring 0.9, roof tip 3.1 | the `well` prop |
+| `town_cross` | 3.7 across, 5.6 high | the market cross blocks at (-3.6, -6) |
+| `town_canal_bridge` | 6 x 16, deck level at 0.75 | the south-west and south-east road bridges; y 0 is the world's 0, runs along Z. For the 4 m one scale x by 0.67; the footbridge at (20, 63) is 4 x 9 |
+| `town_lock_gate` | 9 m across along Z, beams to 9.1 | one of the two gates at `LOCK_X` +-5; y 0 is the world's 0; it points to +X, so turn the far one round or keep both pointing upstream |
+| `town_lock_wall` | 12 x 0.8, top at 1.0 | the lock's two sides at z +-4.6 |
+
+Still blocks: the church, the two warehouses and the keep. They are one-off buildings, not kit.

@@ -1163,3 +1163,100 @@ def sg_ruins(name, objs, high, cut, kinds, gate=False, rubble=(4, 7, 11)):
         if gate:  # nothing lies in the way through
             o = [q for q in o if "rub" not in q.name or abs(np.mean([v.co.x for v in q.data.vertices])) > 1.0 or tag == "down"]
         sg_plain(f"{name}_{tag}", o)
+
+
+def sg_builder(T):
+    """The house builder of village_pieces.py for other files: House, beam, turned, ball, lantern and the colour names."""
+    V, sin, cos, pi, R = _sV, _sm.sin, _sm.cos, _sm.pi, _sR
+    WALL, TIM, TILE, TRIM, GRIT, SLATE, WOOD, RED, GLOW, BRASS, ROPE, PINE, INDIGO, INK = ("cloth_bone", "robe_charcoal", "cloth_slate", "iron_black", "iron_grey", "iron_dark", "leather", "blood_dark", "ember", "steel", "bone_ivory", "verdigris", "cloth_navy", "shadow")
+    UY = V((0, 1, 0))
+    k_ = [0]
+
+    def nm():
+        k_[0] += 1
+        return f"{T}{k_[0]}"
+
+    def beam(path, w, h, mat, **k):
+        """Small bars are plain, bigger timbers have soft long edges, and only big stones get soft ends too."""
+        a, b = (max(q) if isinstance(q, (list, tuple)) else q for q in (w, h))
+        if max(a, b) < .062 or min(a, b) < .03:
+            k["bev"] = 0
+        elif min(a, b) < .2:
+            k["cut"] = False
+        return sg_beam(nm(), path, w, h, mat, **k)
+
+    turned = lambda c, prof, mat, seg=12, **k: sg_turned(nm(), c, prof, mat, seg, **k)
+    ball = lambda p, r, mat, a=9, b=6, s=(1, 1, 1): sg_ball(nm(), V(p), r, mat, a, b, s)
+
+    class House:
+        """A timber-framed box w x d with walls from z0 to h; each face is drawn from the front: u to the right, z up."""
+
+        def __init__(self, w, d, h, z0=0.0, y0=0.0, x0=0.0):
+            self.w, self.d, self.h, self.z0, self.x0, self.y0, self.o = w, d, h, z0, x0, y0, []
+
+        def at(self, f, u, z, out=0.0):
+            w, d = self.w / 2 + out, self.d / 2 + out
+            p = [(u, -d), (w, u), (-u, d), (-w, -u)][f]
+            return V((self.x0 + p[0], self.y0 + p[1], z))
+
+        def out(self, f):
+            return V([(0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0)][f])
+
+        def half(self, f):
+            return (self.w if f % 2 == 0 else self.d) / 2
+
+        def walls(self, mat):
+            self.o.append(beam([(self.x0 - self.w / 2, self.y0, (self.z0 + self.h) / 2), (self.x0 + self.w / 2, self.y0, (self.z0 + self.h) / 2)], self.d / 2, (self.h - self.z0) / 2, mat, bev=.02))
+
+        def rail(self, f, z, h=.09, out=.04, mat=TIM, a=None, b=None):
+            q = self.half(f) + .05
+            self.o.append(beam([self.at(f, -q if a is None else a, z, out), self.at(f, q if b is None else b, z, out)], .07, h, mat, bev=.018))
+
+        def post(self, f, u, a, b, w=.10, out=.04, mat=TIM):
+            self.o.append(beam([self.at(f, u, a, out), self.at(f, u, b, out)], w, .075, mat, up=self.out(f), bev=.018))
+
+        def window(self, f, u, z, w, h, n=3, m=2, sill=TIM):
+            self.o.append(beam([self.at(f, u - w / 2, z, .03), self.at(f, u + w / 2, z, .03)], .035, h / 2, GLOW, bev=.004))
+            for i in range(n + 1):
+                q = u - w / 2 + w * i / n
+                self.o.append(beam([self.at(f, q, z - h / 2, .07), self.at(f, q, z + h / 2, .07)], .045 if i in (0, n) else .022, .035, TIM, up=self.out(f), bev=.006))
+            for i in range(1, m):
+                self.o.append(beam([self.at(f, u - w / 2, z - h / 2 + h * i / m, .07), self.at(f, u + w / 2, z - h / 2 + h * i / m, .07)], .03, .022, TIM, bev=.006))
+            for s, k in ((1, .055), (-1, .07)):
+                self.o.append(beam([self.at(f, u - w / 2 - .10, z + s * h / 2, .08), self.at(f, u + w / 2 + .10, z + s * h / 2, .08)], .07 if s > 0 else .11, k, sill if s < 0 else TIM, bev=.014))
+
+        def door(self, f, u, w, h, z=None):
+            z = self.z0 if z is None else z
+            self.o.append(beam([self.at(f, u, z, .0), self.at(f, u, z + h, .0)], w / 2, .05, INK, up=self.out(f), bev=.005))
+            for s in (1, -1):
+                self.post(f, u + s * (w / 2 + .06), z, z + h + .06, .08, .06)
+            self.o.append(beam([self.at(f, u - w / 2 - .26, z + h + .09, .07), self.at(f, u + w / 2 + .26, z + h + .09, .07)], .10, .09, TIM, bev=.02))
+
+        def curtain(self, f, u, w, z, h, n, mats):
+            for i in range(n):
+                q = u - w / 2 + w * (i + .5) / n
+                b = V(self.out(f)) * .02
+                self.o.append(beam([self.at(f, q, z, .13), self.at(f, q, z - h * .5, .14) + b, self.at(f, q, z - h * (1 if i % 2 else .92), .13)], w / n * .46, .016, mats[i % len(mats)], up=self.out(f), bev=.006))
+
+        def gables(self, rise, over, mat, ridge=True):
+            """The two end walls up under the roof."""
+            for s in (1, -1):
+                x = self.x0 + s * (self.w / 2 - .10)
+                ys = [self.d / 2 * q for q in (-1, -.7, -.4, -.15, 0, .15, .4, .7, 1)]
+                top = [max(sg_roof_z(y, self.d, self.h, rise, over) - (.24 if SG_LOW else .10), self.h - .02) for y in ys]
+                rows = [[V((x + e, self.y0 + y, self.h - .05)) for y in ys] + [V((x + e, self.y0 + y, t)) for y, t in zip(ys[::-1], top[::-1])] for e in (-.10, .10)]
+                self.o.append(sg_solid(sg_grid(nm(), rows, mat, closed=True, hint=None)))
+                xx = self.x0 + s * (self.w / 2 + .05)
+                self.o.append(beam([(xx, self.y0, self.h), (xx, self.y0, sg_roof_z(0, self.d, self.h, rise, over) - .15)], .075, .06, TIM, up=(1, 0, 0), bev=.015))
+                self.o.append(beam([(xx, self.y0 - self.d * .27, self.h + rise * .30), (xx, self.y0 + self.d * .27, self.h + rise * .30)], .06, .07, TIM, bev=.015))
+
+        def roof(self, rise, over=.45, wall=WALL, **k):
+            self.gables(rise, over, wall)
+            self.o += sg_gable_roof(nm(), self.w, self.d, self.h, rise, over, TILE, TIM, TRIM, x0=self.x0, y0=self.y0, **k)
+
+    def lantern(p, k=1.0, mat=RED, cord=.25):
+        p = V(p)
+        return [turned(p, [(-.26 * k, .08 * k), (-.24 * k, .13 * k), (-.12 * k, .195 * k), (.12 * k, .195 * k), (.24 * k, .13 * k), (.26 * k, .08 * k)], mat, 10),
+                turned(p, [(-.30 * k, .06 * k), (-.29 * k, .10 * k), (-.24 * k, .10 * k), (-.23 * k, .06 * k)], TIM, 10), turned(p, [(.23 * k, .06 * k), (.24 * k, .10 * k), (.29 * k, .10 * k), (.30 * k, .06 * k)], TIM, 10),
+                sg_sweep(nm(), [p + V((0, 0, .28 * k)), p + V((0, 0, .28 * k + cord))], .014, TIM, 5)]
+    return __import__("types").SimpleNamespace(**{k: v for k, v in locals().items()})
