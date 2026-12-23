@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Item pictures drawn in code, for things that have no Midjourney pick: ink outline, black and bone, one accent colour,
+// to sit beside the picks in game/art/. Each is an SVG in a 100 x 100 square; Chromium renders it with a rough brush edge
+// and it is saved as the 96 px WebP the game reads (game/scripts/art.gd). Our own work: no licence to track.
+//   node tools/draw_icons.js [id ...]          writes game/art/icon_<id>.webp (all of them without ids)
+//   node tools/draw_icons.js --out=DIR [id..]  writes them there instead, for a look first
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const K = '#0d0f1a', W = '#efe9dc', G = '#8d8b8c', D = '#2b2b32', R = '#d23a2a', O = '#ff7a1f', Y = '#ffd45e', B = '#c8923a', BD = '#7a5220', C = '#b8653a', CD = '#6e3520';
+// s: a shape with its ink line; f: colour laid in with no line; l: a line of ink or colour; o: a round.
+const s = (d, fill, w = 3.2) => `<path d="${d}" fill="${fill}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const f = (d, fill, a = 1) => `<path d="${d}" fill="${fill}" opacity="${a}"/>`;
+const l = (d, w = 2, c = K) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const o = (x, y, r, fill, w = 2.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${K}" stroke-width="${w}"/>`;
+const turn = (a, body, x = 50, y = 50) => `<g transform="rotate(${a} ${x} ${y})">${body}</g>`;
+const at = (x, y, k, body) => `<g transform="translate(${x} ${y}) scale(${k})">${body}</g>`;
+const glow = (body) => `<g filter="url(#glow)">${body}</g>${body}`;
+
+const beads = [];
+for (let i = 0; i < 17; i++) {
+  const a = (i / 17) * Math.PI * 2 + Math.PI / 2 + 0.18;
+  if (i !== 16) beads.push([50 + Math.cos(a) * 29, 38 + Math.sin(a) * 27]);
+}
+const nail = (c, d) => s('M-4 -20 L4 -20 L2.4 18 L0 26 L-2.4 18 Z', c) + f('M0 -18 L3 -18 L1.6 18 L0 24 Z', d) + s('M-10 -25 Q0 -30 10 -25 L9 -19 Q0 -16 -9 -19 Z', c) + l('M-6 -24 Q0 -26 4 -25', 1.8, W);
+const rivet = s('M-8 0 L8 0 L8 21 Q0 25 -8 21 Z', G) + f('M1 2 L7 2 L7 20 Q4 22 1 22 Z', D) + l('M-4 4 L-4 18', 2, W) + s('M-15 1 Q-14 -10 0 -11 Q14 -10 15 1 Q0 8 -15 1 Z', '#5b5b63') + f('M-10 -1 Q-8 -8 3 -8 Q-3 -4 -4 2 Z', W);
+const stud = s('M-15 2 L0 -16 L15 2 L0 14 Z', K) + f('M-11 1 L-1 -11 L-1 9 Z', O) + f('M1 -11 L11 1 L1 9 Z', '#8c2412') + l('M-9 1 L-2 -7', 2, Y);
+
+const ICONS = {
+  grave_dust: s('M8 80 Q22 70 30 57 Q40 38 52 34 Q63 40 71 57 Q79 71 93 80 Q50 92 8 80 Z', W)
+    + f('M53 36 Q63 42 70 58 Q79 72 91 80 Q70 87 50 86 Q66 74 60 60 Q57 48 53 36 Z', K) + f('M33 60 Q40 48 47 44 Q42 58 30 72 Q24 74 20 75 Z', G, 0.55)
+    + l('M62 64 L68 72 M66 58 L75 71', 1.6, G) + [[20, 60, 1.8], [30, 44, 1.5], [74, 48, 1.7], [82, 62, 1.4], [44, 27, 1.5], [60, 26, 1.8], [38, 34, 1.2]].map((p) => o(p[0], p[1], p[2], W, 1.4)).join('')
+    + s('M34 74 Q36 66 43 66 Q50 66 51 74 L48 78 L46 82 L39 82 L37 78 Z', W, 2.4) + f('M37 73 a2.6 2.8 0 1 0 5 0 a2.6 2.8 0 1 0 -5 0 M44 73 a2.6 2.8 0 1 0 5 0 a2.6 2.8 0 1 0 -5 0', K),
+  tally_page: turn(-9, s('M22 10 L58 8 L63 13 L79 11 L80 48 L76 53 L81 60 L79 90 L52 88 L46 92 L20 89 L23 62 L19 56 Z', W)
+    + f('M70 13 L78 12 L79 48 L75 53 L79 60 L77 88 L66 87 Q72 50 70 13 Z', G, 0.55)
+    + [[24, 0], [46, 0]].map(([y]) => l(`M31 ${y} L30 ${y + 14} M38 ${y - 1} L37 ${y + 14} M45 ${y} L44 ${y + 13} M52 ${y - 1} L51 ${y + 14} M27 ${y + 11} L57 ${y + 2}`, 3)).join('')
+    + l('M31 68 L30 80 M38 67 L37 80', 3)) + o(66, 74, 10, R, 2.6) + l('M61 71 Q66 67 71 71 M62 76 L70 76 M66 70 L66 80', 1.8, W),
+  red_thread: turn(18, s('M27 14 Q50 7 73 14 L73 23 Q50 30 27 23 Z', W) + f('M54 11 Q66 11 71 15 L71 22 Q62 26 54 26 Z', G) + s('M31 25 Q50 32 69 25 L69 75 Q50 82 31 75 Z', R)
+    + f('M56 30 L68 27 L68 75 L56 79 Z', '#7d1a18') + [34, 42, 50, 58, 66].map((y) => l(`M32 ${y} Q50 ${y + 8} 68 ${y - 1}`, 1.9)).join('') + l('M36 34 L36 70', 2.2, '#ff9a80')
+    + s('M27 77 Q50 85 73 77 L73 86 Q50 94 27 86 Z', W) + f('M54 81 Q66 80 72 78 L72 85 Q62 90 54 90 Z', G)) + l('M69 68 Q88 66 84 80 Q80 90 93 92', 5) + l('M69 68 Q88 66 84 80 Q80 90 93 92', 2.4, R),
+  warden_bell: s('M42 14 Q43 5 50 5 Q58 5 58 14 L55 18 L45 18 Z', B) + o(50, 88, 7, D) + s('M50 15 Q69 17 71 42 Q72 64 88 78 Q50 92 12 78 Q28 64 29 42 Q31 17 50 15 Z', D)
+    + f('M36 26 Q31 38 32 52 Q30 66 22 76 L31 79 Q38 62 37 46 Q37 32 43 21 Z', W) + s('M12 78 Q50 92 88 78 L86 71 Q50 84 14 71 Z', B, 2.6) + f('M60 80 Q78 77 85 73 L86 78 Q74 83 60 85 Z', BD)
+    + l('M58 82 L62 68 L54 60 L62 47 L57 38', 5.4) + l('M58 82 L62 68 L54 60 L62 47 L57 38', 2.2, W) + l('M30 34 Q50 40 70 34', 1.8, G),
+  wolf_fang: s('M60 9 Q80 10 84 27 Q86 44 69 60 Q48 80 13 92 Q36 68 40 46 Q42 22 60 9 Z', W) + f('M78 16 Q86 34 70 54 Q50 76 22 88 Q56 62 66 40 Q72 26 78 16 Z', G) + f('M83 30 Q82 46 66 60 Q50 74 30 83 Q64 58 74 38 Z', K)
+    + s('M58 7 Q78 4 88 22 L84 34 Q76 24 66 28 Q58 22 47 27 Q50 14 58 7 Z', K) + l('M60 12 Q72 10 80 20', 2.2, W) + l('M44 34 Q60 40 78 40', 4) + l('M44 34 Q60 40 78 40', 1.8, R),
+  drowned_rosary: l(`M${beads.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L')} Z`, 2) + beads.map((p, i) => o(p[0], p[1], 5.4, i % 4 === 2 ? '#2f7f78' : i % 2 ? W : D, 2.2) + `<circle cx="${p[0] - 1.6}" cy="${p[1] - 1.8}" r="1.3" fill="${W}"/>`).join('')
+    + s('M46 66 L54 66 L54 73 L63 73 L63 80 L54 80 L54 96 L46 96 L46 80 L37 80 L37 73 L46 73 Z', W) + f('M51 67 L53 67 L53 74 L62 74 L62 79 L53 79 L53 95 L51 95 Z', G)
+    + l('M22 48 Q14 60 20 70 Q24 78 18 88', 5) + l('M22 48 Q14 60 20 70 Q24 78 18 88', 2.4, '#4d8f5f') + l('M77 50 Q86 62 79 74', 5) + l('M77 50 Q86 62 79 74', 2.4, '#4d8f5f'),
+  bell_bronze: s('M22 22 L40 12 L52 20 L66 10 Q76 36 76 54 Q78 68 90 80 L70 88 L58 80 L44 90 L14 80 Q24 60 22 22 Z', B) + f('M66 12 Q75 36 75 54 Q77 68 88 79 L70 86 L60 79 Q68 50 58 17 Z', BD)
+    + f('M27 27 L38 18 Q34 48 27 74 L19 77 Q28 54 27 27 Z', '#f3cf83') + s('M14 80 L44 90 L58 80 L70 88 L90 80 L86 72 L70 79 L58 71 L44 81 L18 72 Z', BD, 2.4) + l('M44 28 L48 42 L41 52 L47 64', 2.4) + l('M26 40 Q46 47 72 40', 2),
+  broken_blade: turn(45, s('M43 58 L43 24 L49 14 L51 26 L56 17 L57 58 Z', W) + f('M50 28 L52 27 L55 20 L56 57 L50 57 Z', G) + l('M50 30 L50 56', 1.6) + s('M28 57 Q50 52 72 57 L70 65 Q50 61 30 65 Z', D) + l('M33 60 Q46 57 58 58', 1.8, W)
+    + s('M45 64 L55 64 L55 86 L45 86 Z', R) + l('M45 70 L55 67 M45 76 L55 73 M45 82 L55 79', 2) + o(50, 91, 6.4, B)) + turn(30, s('M70 10 L79 6 L77 22 L71 28 Z', W, 2.6)),
+  choir_fork: turn(38, s('M31 8 Q37 4 41 9 L41 42 Q42 50 50 50 Q58 50 59 42 L59 9 Q63 4 69 8 L69 44 Q68 57 56 60 L55 80 Q62 84 59 92 Q54 97 50 92 Q46 97 41 92 Q38 84 45 80 L44 60 Q32 57 31 44 Z', W)
+    + f('M63 9 L67 9 L67 44 Q66 55 54 58 L53 88 L50 90 L50 56 Q63 54 63 42 Z', G) + f('M34 14 L36 14 L36 28 L34 26 Z M52 62 L54 62 L54 78 L52 76 Z', K) + l('M37 20 L37 40', 1.6) + l('M44 66 L55 64 M44 71 L55 69', 2.4, R)),
+  rook_feather: s('M88 6 Q92 30 74 50 Q58 68 32 76 L26 78 Q22 58 38 38 Q56 14 88 6 Z', K) + f('M84 11 Q60 18 43 40 Q31 56 31 71 Q46 52 56 40 Q70 24 84 11 Z', '#3b4568') + f('M84 11 Q62 18 46 38 Q38 48 35 58 Q50 36 84 11 Z', W)
+    + l('M86 9 Q58 34 40 60 Q24 80 9 94', 4.6) + l('M86 9 Q58 34 40 60 Q24 80 9 94', 2, W) + l('M80 38 L64 36 M72 50 L55 48 M58 62 L44 60', 2.6, '#7d2a2c') + l('M80 38 L66 37 M72 50 L57 49 M58 62 L46 61', 1.2, G),
+  ember_glass: glow(s('M46 5 L68 24 L76 58 L52 95 L28 70 L24 34 Z', O)) + f('M46 9 L50 36 L30 40 L27 35 Z', Y) + f('M50 36 L66 25 L73 57 L54 62 Z', '#c43a14') + f('M30 42 L50 37 L54 62 L51 90 L31 68 Z', '#f05a18') + f('M54 62 L73 58 L53 91 Z', '#6d1712')
+    + l('M46 8 L50 36 L27 36 M50 36 L67 25 M50 36 L54 62 L74 58 M54 62 L52 92 M54 62 L30 70', 1.8) + f('M34 46 L44 43 L46 56 L38 64 Z', '#fff0b8') + s('M80 74 L90 82 L82 92 L74 84 Z', O, 2.4),
+  lung_pipe: s('M20 60 Q12 80 30 88 Q52 96 74 88 Q90 80 80 60 Q66 46 50 52 Q34 46 20 60 Z', '#8e2f33') + f('M80 62 Q88 78 72 86 Q54 92 40 90 Q66 84 66 54 Q74 54 80 62 Z', '#4c1420') + l('M50 54 L50 80 M42 60 Q34 66 32 76 M58 60 Q66 66 68 76', 2.2) + f('M25 64 Q30 57 37 57 Q28 64 25 76 Q21 70 25 64 Z', '#e79a8c')
+    + [[24, 22, -12], [44, 6, 0], [64, 16, 12]].map(([x, y, a]) => turn(a, s(`M${x} ${y} L${x + 12} ${y} L${x + 11} 56 L${x + 1} 56 Z`, W) + f(`M${x + 7} ${y + 2} L${x + 11} ${y + 2} L${x + 10} 55 L${x + 7} 55 Z`, G) + f(`M${x + 2.5} ${y + 14} h7 v5 h-7 Z`, K) + s(`M${x - 2} ${y - 3} h16 v6 h-16 Z`, B, 2.4), x + 6, 56)).join(''),
+  cinder_vial: glow(s('M41 28 L41 40 Q20 50 21 70 Q23 92 50 93 Q77 92 79 70 Q80 50 59 40 L59 28 Z', '#5a2016')) + f('M25 66 Q38 60 50 66 Q62 72 75 65 Q77 88 50 90 Q23 88 25 66 Z', O) + f('M34 76 Q44 70 52 76 Q60 80 66 76 Q62 87 50 87 Q38 87 34 76 Z', Y)
+    + f('M50 34 Q56 46 50 54 Q44 60 50 66 Q60 58 60 48 Q58 40 50 34 Z', O, 0.85) + f('M29 60 Q33 48 43 45 Q35 53 34 66 Z', W, 0.95) + l('M72 60 Q75 70 70 79', 2, '#ffd9a0') + s('M37 22 L63 22 L63 31 L37 31 Z', G) + s('M42 8 L58 8 L57 22 L43 22 Z', '#8a5a34') + l('M46 11 L46 18', 1.6, W) + l('M38 36 Q50 41 62 36', 2.6, R),
+  wolf_pelt: s('M50 6 L58 12 L64 6 L66 20 L76 26 L94 22 L88 38 L76 42 L77 60 L92 74 L82 82 L68 74 L58 80 L54 96 L48 96 L44 80 L32 74 L18 82 L8 74 L23 60 L24 42 L12 38 L6 22 L24 26 L34 20 L36 6 L42 12 Z', G)
+    + f('M52 12 L58 14 L63 9 L64 22 L75 29 L90 26 L85 36 L73 40 L75 61 L88 74 L81 79 L68 71 L56 78 L52 92 Q62 50 52 12 Z', D) + f('M27 32 L36 26 L32 46 L36 60 L28 66 L30 48 Z M12 28 L20 30 L22 36 Z', W)
+    + l('M44 34 L42 42 M50 40 L49 50 M43 52 L42 60 M56 34 L57 42 M50 60 L50 70 M36 44 L35 50', 2.2) + f('M41 17 L46 20 L42 22 Z M59 17 L54 20 L58 22 Z', K) + s('M46 24 L54 24 L50 29 Z', K, 1.5),
+  crown_shard: turn(-12, s('M10 64 L15 24 L32 48 L44 8 L58 44 L64 50 L56 57 L67 64 L57 71 L62 80 Q36 88 13 81 Z', B) + f('M44 12 L57 45 L62 50 L54 57 L64 64 L55 71 L59 79 Q50 82 42 82 Q54 48 44 12 Z', BD) + f('M18 32 L31 53 L26 61 L14 62 Z M43 22 L45 42 L37 50 Z', '#ffe4a0')
+    + l('M12 65 Q34 73 52 67', 2.6) + l('M13 76 Q36 82 56 76', 2) + o(15, 22, 4.8, W, 2.4) + o(44, 7, 5.2, W, 2.4) + s('M30 57 L39 53 L47 59 L40 69 L31 66 Z', R, 2.6) + f('M34 58 L39 56 L40 60 L35 63 Z', '#ffb3a0')) + s('M78 58 L88 62 L84 72 L76 68 Z', B, 2.4),
+  ember_glass_blade: turn(45, glow(s('M50 2 L60 18 L58 66 L42 66 L40 18 Z', O)) + f('M50 6 L50 64 L43 64 L42 19 Z', Y) + f('M50 6 L58 19 L57 64 L50 64 Z', '#c43a14') + l('M50 5 L50 64 M41 26 L50 32 L59 24 M42 46 L50 52 L58 44', 1.8) + f('M45 24 L48 26 L48 44 L45 42 Z', '#fff0b8') + s('M40 66 L60 66 L57 73 L43 73 Z', D) + s('M45 73 L55 73 L54 95 L46 95 Z', W) + l('M45 79 L55 76 M45 85 L55 82 M46 91 L54 88', 2.4)),
+  ballad_breaker: turn(42, s('M46 38 L54 38 L54 92 L46 92 Z', D) + l('M46 58 L54 54 M46 64 L54 60 M46 70 L54 66 M46 76 L54 72', 2.4, R) + o(50, 94, 5.4, B, 2.6) + s('M20 6 L30 2 L70 2 L80 6 L82 34 L74 42 L26 42 L18 34 Z', K) + f('M24 9 L31 6 L45 6 L42 18 L33 20 L30 36 L23 32 Z', W) + f('M50 6 L68 6 L66 14 L54 13 Z', '#4a4a55')
+    + l('M76 8 L78 32 M71 38 L56 38', 2, G) + glow(l('M60 38 L56 28 L64 22 L58 13 M56 28 L46 25', 3, R)) + s('M41 40 L59 40 L57 48 L43 48 Z', B, 2.6)),
+  copper_nails: at(30, 52, 1.05, turn(-28, nail(C, CD), 0, 0)) + at(70, 50, 1.05, turn(24, nail(C, CD), 0, 0)) + at(50, 56, 1.2, nail(C, CD)),
+  iron_rivets: at(28, 34, 1.05, turn(-24, rivet, 0, 0)) + at(72, 36, 1.05, turn(26, rivet, 0, 0)) + at(50, 62, 1.25, rivet),
+  ember_studs: at(30, 34, 1.3, stud) + at(71, 38, 1.3, stud) + at(49, 71, 1.5, stud),
+};
+
+async function main() {
+  const args = process.argv.slice(2);
+  const out = (args.find((a) => a.startsWith('--out=')) || `--out=${path.join(__dirname, '..', 'game', 'art')}`).slice(6);
+  const ids = args.filter((a) => !a.startsWith('--'));
+  fs.mkdirSync(out, { recursive: true });
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  for (const id of ids.length ? ids : Object.keys(ICONS)) {
+    if (!ICONS[id]) throw new Error(`no drawing for ${id}`);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="768" height="768" viewBox="-7 -7 114 114"><defs>
+      <filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="3" seed="${id.length}"/><feDisplacementMap in="SourceGraphic" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+      <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3"/></filter></defs><g filter="url(#rough)">${ICONS[id]}</g></svg>`;
+    // Halved step by step, so the thin ink lines stay clean at 96 px.
+    const b64 = await page.evaluate(async (src) => {
+      const img = new Image();
+      img.src = 'data:image/svg+xml;base64,' + btoa(src);
+      await img.decode();
+      let from = img;
+      let cv;
+      for (const n of [768, 384, 192, 96]) {
+        cv = document.createElement('canvas');
+        cv.width = cv.height = n;
+        const g = cv.getContext('2d');
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(from, 0, 0, n, n);
+        from = cv;
+      }
+      return cv.toDataURL('image/webp', 0.72).split(',')[1];
+    }, svg);
+    const to = path.join(out, `icon_${id}.webp`);
+    fs.writeFileSync(to, Buffer.from(b64, 'base64'));
+    console.log(`${to}  ${fs.statSync(to).size} bytes`);
+  }
+  await browser.close();
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });
