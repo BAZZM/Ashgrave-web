@@ -172,7 +172,7 @@ const LEAF_LIFT := 0.42
 
 
 static func dressed() -> bool:
-	return Look.cel() and not Look.lean()
+	return Look.cel() and not Look.lean() and Run.Quality.addon()  # what draws it is in the add-on (tools/build.py DESK_FILES)
 
 
 static func dress() -> GDScript:

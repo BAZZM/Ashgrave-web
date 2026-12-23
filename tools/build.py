@@ -42,6 +42,13 @@ GODOT_VERSION = (4, 5, 2)
 ALIGN = 16
 TEX_DIR = "assets/textures/"
 DESK_DIR = "desk/"  # desktop-only assets: all of it goes in the add-on (addon_paths)
+# Files outside desk/ that only the desktop tier reads, in the add-on too, where they lie. What loads one asks Kit.dressed()
+# or Quality.addon() first, and draws as the phone does when it is not there. Never preload them.
+DESK_FILES = {"data/clan_pieces.bin", "assets/land_parts.json",
+              "scripts/ground_ink.gd", "scripts/overworld_dress.gd", "scripts/overworld_cel_town.gd", "scripts/overworld_spots.gd",
+              # The desktop build's own (tools/desktop.py packs everything): no browser runs them.
+              "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_spots.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
+              "scripts/music_desk.gd"}
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
@@ -132,7 +139,7 @@ def packed_bytes(path: Path) -> bytes:
 def addon_paths() -> set:
     """Pack paths of the desktop add-on (desk_<hash>.wasm): the textures only Full quality samples (SHIPPED_TEXTURES and
     RIG_TEXTURES), with their .import remaps. A phone in Safe never downloads them (index.html; docs/PERF_BUDGET.md, "Two tiers")."""
-    out = set()
+    out = set(DESK_FILES)
     for imp in (GAME / TEX_DIR).rglob("*.import"):
         rel = imp.relative_to(GAME / TEX_DIR).as_posix()[: -len(".png.import")]
         if rel in SHIPPED_TEXTURES or rel in RIG_TEXTURES:
@@ -248,9 +255,9 @@ def main() -> int:
     assert m, "index.html no longer names the desktop add-on (var DESK=...)"
     dcurrent = m.group(1)
     new_html = html.replace(current, name)
-    # DESK_ALL: game/desk/ holds an asset (anything but its README), which every look may use, so the page fetches the
+    # DESK_ALL: DESK_FILES has something or game/desk/ holds an asset (anything but its README), which every look may use, so the page fetches the
     # add-on on the Full tier whatever the look; with 0 only a non-cel look fetches it (the textures alone are look-bound).
-    desk_all = any(f.is_file() and f.name != "README.txt" for f in (GAME / DESK_DIR).rglob("*")) if (GAME / DESK_DIR).is_dir() else False
+    desk_all = bool(DESK_FILES) or any(f.is_file() and f.name != "README.txt" for f in (GAME / DESK_DIR).rglob("*")) if (GAME / DESK_DIR).is_dir() else False
     new_html = new_html.replace(m.group(0), 'var DESK="%s",DESK_SIZE=%d,DESK_ALL=%d;' % (dname, len(desk), int(desk_all)))
     new_html = splash_html(new_html)
     new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)

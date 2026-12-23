@@ -541,7 +541,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	# BOOOKINESS: a booky region's air is dim and violet, as if haunted; a calm one's light and clear.
 	var h := Land.heal(b) if Land.HEAL.has(b) else 0.5
 	var smoke := Color("#4B4680")
-	if not lean():
+	if not lean() and Run.Quality.addon():
 		if _land_art == null:
 			_land_art = load("res://scripts/overworld_dress.gd")
 		smoke = _land_art.SMOKE.get(b, smoke)
@@ -864,7 +864,7 @@ static func ground_high() -> ShaderMaterial:
 ## The cel look's ground on the desktop tier (Full and High): tones, road edges and ink marks drawn by Mats.CELINK.
 ## The phone tier keeps the flat ground. `--flatground` turns it off (before pictures).
 static func ground_inked() -> bool:
-	return _cel and Run.quality_allows("textures") and not "--flatground" in OS.get_cmdline_user_args()
+	return _cel and Run.quality_allows("textures") and Run.Quality.addon() and not "--flatground" in OS.get_cmdline_user_args()
 
 
 static func ground_ink() -> ShaderMaterial:

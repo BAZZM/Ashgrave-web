@@ -321,6 +321,12 @@ draws flat, as Safe.
 `DESK_ALL` is 1 and the default look fetches the add-on on the desktop tier too, about 3 MB more; the phone tier never does.
 The next paragraph is how it was before.
 
+**What else is in it (23 Dec 2026).** `DESK_FILES` in `tools/build.py` lists files that stay where they lie under `game/` but
+go in the add-on, as only the desktop tier reads them: the full models of the clan forts and of the land's rocks, gates and
+pines, the drawn world's scripts (ground ink, dress, town, spots) and the installed desktop build's own scripts. That took the
+core pack from 2.86 to 2.58 MB. What loads one asks `Kit.dressed()` or `Quality.addon()` first; when the add-on did not arrive, the
+desktop tier draws the phone's world. Add to the list, and never `preload` what is on it.
+
 **Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
 flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
 a probe at Full in the default look read `addon=-1` and no texture held. The page therefore asks for the add-on only when
