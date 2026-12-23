@@ -156,7 +156,7 @@ func draw(s: Vector2) -> void:
 	var war: Variant = world.get("war")
 	var reach := 22.0 if world.is_land else 11.0
 	var labels: Array[Rect2] = []
-	var b_left: float = _moves().position.x - 100.0  # the row of buttons begins here, with the clan's seal
+	var raided: bool = world.get("raid") != null and world.raid.on()  # its slip and its lines stand under the buttons
 	for e in world.ents:
 		var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
 		var d: float = (e.pos as Vector3).distance_to(world.hero_pos)
@@ -172,7 +172,7 @@ func draw(s: Vector2) -> void:
 				col = Color(1.0, 0.35, 0.3) if gap > 4 else (Color(1.0, 0.85, 0.4) if gap > -3 else Color(0.5, 1.0, 0.55))
 		col.a = clampf((reach - d) / 4.0, 0.0, 1.0)
 		var xy: Vector2 = world.cam.unproject_position(wp)
-		if xy.y < 112.0 and xy.x > b_left or xy.x < 420.0 and xy.y < (190.0 if war != null else 130.0):
+		if xy.y < 112.0 or raided and xy.y < 240.0 and xy.x > 300.0 or xy.x < 420.0 and xy.y < (190.0 if war != null else 130.0):
 			continue  # never over the buttons or the lines in the corner
 		if e.type == "node" and d > 3.0:
 			var zone := Rect2(xy - Vector2(60, 19), Vector2(120, 24))

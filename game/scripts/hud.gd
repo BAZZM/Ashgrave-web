@@ -130,7 +130,14 @@ func _menu_rects() -> Array:
 	# Row 2's right half: gestures or buttons. Row 3's right half: reduce flashing.
 	out.append(Rect2(s.x * 0.5 + 5.0, s.y * 0.3 + 78.0, w * 0.5 - 5.0, 62))
 	out.append(Rect2(s.x * 0.5 + 5.0, s.y * 0.3 + 2 * 78.0, w * 0.5 - 5.0, 62))
+	# Beside RESUME: the training panel (duel_train.gd), in fights against the game only.
+	out.append(Rect2(s.x * 0.5 + w * 0.5 + 24.0, s.y * 0.3, 230.0, 62))
 	return out
+
+
+## The training panel while it shows (duel_train.gd, loaded at the first press of TRAINING).
+var _train: RefCounted
+var _train_open := false
 
 
 ## Fight controls: gestures (default) or the old dodge and block buttons.
@@ -202,10 +209,17 @@ func _on_press(index: int, pos: Vector2) -> void:
 		_press_result(pos)
 		return
 	var r := _hit_rects()
+	if duel.paused and _train_open:
+		_train_open = _train.press(self, duel, pos)
+		return
 	if duel.paused:
 		var m := _menu_rects()
 		if m[0].has_point(pos) or r.pause.has_point(pos):
 			duel.set_paused(false)
+		elif m[7].has_point(pos) and duel.pvp.is_empty():
+			if _train == null:
+				_train = load("res://scripts/duel_train.gd").new()
+			_train_open = true
 		elif m[1].has_point(pos):
 			Run.data.assist = not Run.data.assist
 			Run.save()
@@ -1085,21 +1099,27 @@ func _draw_tutorial(s: Vector2) -> void:
 
 
 func _draw_pause(s: Vector2) -> void:
+	if _train_open and _train != null:
+		_train.draw(self, duel, get_process_delta_time())
+		return
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.72))
 	_text("PAUSED", Vector2(s.x * 0.5, s.y * 0.2), 60, GOLD)
 	var labels := ["RESUME", "ARROWS: %s" % ("ON" if Run.data.assist else "OFF"), "SOUND: %s" % ("ON" if Run.data.sound else "OFF"),
 		"MUSIC: " + Music.level_name(Music.music_level), "EFFECTS: " + Music.level_name(Music.sfx_level),
 		"CONTROLS: " + ("BUTTONS" if _buttons() else "GESTURES"),
-		"FLASHING: " + ("REDUCED" if bool(Run.data.get("calm", false)) else "FULL")]
+		"FLASHING: " + ("REDUCED" if bool(Run.data.get("calm", false)) else "FULL"),
+		"TRAINING" if (Run.data.get("train", {}) as Dictionary).is_empty() else "TRAINING: ON"]
 	var m := _menu_rects()
 	for i in m.size():
+		if i == 7 and not duel.pvp.is_empty():
+			continue
 		var r: Rect2 = m[i]
 		if Look.cinder():
 			LookUi.box(self, r, i == 0)
 		else:
 			draw_rect(r, Color(0.12, 0.11, 0.1, 0.9))
 			draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
-		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (18 if i in [1, 2, 5, 6] else 22), Color.WHITE)
+		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (17 if i in [1, 2, 5, 6] else 22), Color.WHITE)
 	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
 		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
@@ -1107,11 +1127,12 @@ func _draw_pause(s: Vector2) -> void:
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]
 	for i in rows.size():
-		var cx := s.x * 0.5 + (i - 1) * 300.0
+		var cx := s.x * 0.5 + (i - 1) * 330.0
 		_text(rows[i][0], Vector2(cx, y + 44.0), 22, GOLD)
 		var arr: Array = rows[i][1]
 		for j in arr.size():
-			_arrow(Vector2(cx + (j - (arr.size() - 1) * 0.5) * 72.0, y + 78.0), arr[j], Color(1, 1, 1, 0.85), 20.0, 4.0)
+			# Close together, each on the middle of its place (the head reaches 28 one way, the tail 10 the other), so a combo reads as one.
+			_arrow(Vector2(cx + (j - (arr.size() - 1) * 0.5) * 48.0, y + 78.0) - arr[j] * 9.0, arr[j], Color(1, 1, 1, 0.85), 20.0, 4.0)
 
 
 func _draw_result(s: Vector2) -> void:

@@ -270,3 +270,20 @@ owner's project files. Pressure is flank beats per 10 s while two or more foes s
   (`overworld_terrain.gd _add_party`); a phone's groups are a foe's neighbours, as before. Phone readings over the
   limit fell from 11 to 7, all malloc within about 1 MB (the title was over on dev already); video memory is back under.
 - **Glances and the level gap** follow the attacker (`Duel.face_threat`).
+
+## Training panel and gentler groups (owner's playtest, 23 Dec)
+
+The owner found three at once "quite difficult" and asked for numbers that can be changed live in the pause menu.
+
+- **TRAINING** (pause menu, beside RESUME; `duel_train.gd`, loaded at the first press; never in PvP). Eight rows with
+  minus and plus: foe attack speed, gap between attackers, attacking at once, side foes attack (how often), rest after a
+  flurry, parry window, foe damage, flasks a group fight. Each is one number in the save (`Run.data.train`, only rows off
+  their default), read by `Duel.train(key)`; group rows go through the conductor's `num()` and beat laws too. They apply
+  on resume and stay for later fights. RESTART FIGHT (`Duel.train_restart`: hero whole, flasks back, every foe up at full
+  health, nothing paid twice), RESET, COPY (one line, `TRAIN gap=1.5 speed=0.8`, on the clipboard and the console).
+  `--train=gap=1.5,speed=0.8` plays a run with a copied line (bots and `tools/group_sim.js --args=`).
+- **New defaults** (`Tune.GROUP`, [early, late]): `gap_min` 0.8/0.6 (was 0.55/0.45), `pending_max` 2/2 (2/3),
+  `phrase_max` 4/6 (5/7), `breath` 2.2/1.6 (1.5/1.0), `rest` 0.8-1.6 / 0.5-1.1 (0.3-0.8 / 0.15-0.5), `wind_blade`
+  1.3/1.0 and `wind_shot` 1.4/1.1 (slower tells), `flank_most` 0.18 (0.25), `flasks` 2 (1). Side blows fell from about
+  4 to 5 per 10 s to about 2 to 3. When the owner sends a COPY line, fold it into these and RESET.
+- Gotcha: a Duel method must not be called `tr` (Object.tr is the engine's translate; calls went to it and the fight froze).

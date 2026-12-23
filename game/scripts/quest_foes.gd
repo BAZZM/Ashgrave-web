@@ -192,6 +192,7 @@ func _stand(key: String, i: int) -> Dictionary:
 		return {}
 	var fg := figure(key)
 	var v := FighterVisual.add_foe(ow._chunks[ck].root, fg[0], fg[1])
+	v.set_meta(&"boss", true)  # it dresses before the crowd (mj_figure.gd _turn_of)
 	v.position = pos
 	var to := ow.hero_pos - pos
 	v.rotation.y = atan2(-to.x, -to.z)

@@ -51,6 +51,7 @@ var _gear := {}
 var _eq := {}
 var _speed := 0.0  # measured ground speed (u/s) of this node
 var _gp := Vector3.INF
+var _unseen := 0.0  # seconds since this figure was last drawn
 var _owed := 0.0  # time skipped while hidden or off screen
 ## The head bone's scale: rig.json gives it per figure (the heir 0.68).
 var _head_scale := 0.85
@@ -675,9 +676,10 @@ func _lod(delta: float) -> bool:
 	_rank(d2)
 	if is_instance_valid(_mj) and _rig_kind.begins_with("npc_"):
 		_mj.call(&"street_lod", d2)
-	var drawn := d2 <= _cut_most
+	var drawn := d2 <= _cut_most and not _at_lens(cam)
 	if _rig.visible != drawn:
 		_rig.visible = drawn
+	_seen(drawn, delta)
 	if not drawn:
 		stat.hidden += 1
 		_owed = minf(_owed + delta, 0.5)
@@ -688,6 +690,35 @@ func _lod(delta: float) -> bool:
 		return false
 	stat.ticks += 1
 	return true
+
+
+## Whether the camera behind a walking hero stands in or right behind this figure (walking past Big Gaz put it inside him):
+## then it is not drawn. `walks` is the frame such a camera last moved (overworld_hero.gd, world.gd); a fight's camera has none.
+func _at_lens(cam: Camera3D) -> bool:
+	if _me or int(cam.get_meta(&"walks", -9)) < Engine.get_process_frames() - 2:
+		return false
+	var off := cam.global_position - global_position
+	var k := absf(scale.y)
+	if off.y > 2.8 * k:
+		return false
+	var away := Vector2(off.x, off.z).length()
+	if away < 0.8 * k + 0.9:
+		return true
+	# A little further on, only square in front of it, over the hero.
+	var ahead := -cam.global_basis.z
+	return away < 1.4 * k + 1.4 and absf(off.x * ahead.z - off.z * ahead.x) < 0.4 * k and off.x * ahead.x + off.z * ahead.z < 0.0
+
+
+## A figure not drawn for a second gives its bent meshes' video memory back, and has them again the frame it is seen
+## (mj_figure.gd `rest`).
+func _seen(drawn: bool, delta: float) -> void:
+	_unseen = 0.0 if drawn else _unseen + delta
+	if is_instance_valid(_mj):
+		_mj.call(&"rest", _unseen > 1.0)
+
+
+## Past this a figure off the screen rests: nearer, its shadow may still fall into view, and a turn of the head finds it.
+const REST_FAR := 25.0
 
 
 ## The duel's sparks, numbers and camera aim here. A KayKit figure's head is the top half of it, so the base formula
@@ -719,6 +750,9 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree() or not _on_screen():
 		_owed = minf(_owed + delta, 0.5)
 		_gp = Vector3.INF
+		var cam := get_viewport().get_camera_3d()
+		if cam != null and global_position.distance_squared_to(cam.global_position) > REST_FAR * REST_FAR:
+			_seen(false, delta)
 		return
 	if not _lod(delta):
 		return

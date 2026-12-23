@@ -169,6 +169,7 @@ func _point(to: Vector2) -> void:
 	e.position = get_tree().root.get_final_transform() * _ptr
 	e.global_position = e.position
 	Look.pad_used()
+	Look.pad_to = _ptr
 	if DisplayServer.get_name() != "headless":
 		get_viewport().warp_mouse(_ptr)
 	Input.parse_input_event(e)

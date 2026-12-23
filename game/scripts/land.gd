@@ -114,7 +114,7 @@ const BIOMES := {
 static var booky := {}
 const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
 const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
-	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86")}
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46")}
 const NOTICE := [11.0, 8.0, 5.0, 0.0]
 const LEASH := [30.0, 22.0, 15.0, 0.0]
 
@@ -216,7 +216,7 @@ const PLACES := [
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},
 	{"id": "prior", "type": "npc", "pos": Vector2(288, -112), "label": "Prior Moon", "r": 2.5},
 	{"id": "agnes", "type": "npc", "pos": Vector2(303, -121), "label": "Sister Agnes", "r": 2.5},
-	{"id": "kyle", "type": "npc", "pos": Vector2(257, -95), "label": "Our Kyle", "r": 2.5},
+	{"id": "kyle", "type": "npc", "pos": Vector2(258.5, -97.5), "label": "Our Kyle", "r": 2.5},
 	{"id": "strid", "type": "spot", "pos": Vector2(252, -92), "label": "The Strid", "r": 4.0},
 	{"id": "barden", "type": "spot", "pos": Vector2(262, -174), "label": "Barden Tower", "r": 6.0},
 	{"id": "desolation", "type": "spot", "pos": Vector2(324, -164), "label": "Valley of Desolation", "r": 5.0},

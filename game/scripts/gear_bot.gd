@@ -85,6 +85,13 @@ func _drops() -> void:
 		seen[d.id] = true
 		Loot.grant(d)
 	_is("all six pieces drop", seen.size() == 6, seen.keys())
+	for hall: String in ["still_water", "lantern_vault", "paper_keep", "twelve"]:
+		var slots := {}
+		for table: Dictionary in [Items.WEAPONS, Items.ARMOUR]:
+			for id: String in table:
+				if table[id].get("theme", "") == hall:
+					slots[table[id].get("family", table[id].get("slot", ""))] = id
+		_is("%s has a full set" % hall, slots.size() == 6, slots)
 	_is("spares stop when nothing is left to grow", Run.fuse_count("heron_robe") == 12, Run.data.spares)
 	var gold := int(Run.data.gold)
 	Loot.grant({"id": "heron_robe", "n": 1, "rarity": "rare"})

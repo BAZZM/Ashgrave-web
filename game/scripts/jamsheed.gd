@@ -118,6 +118,7 @@ func _spawn() -> bool:
 		at = g
 	var j := data()
 	fig = FighterVisual.add_foe(ow, ID, look())
+	fig.set_meta(&"boss", true)  # it dresses before the crowd (mj_figure.gd _turn_of)
 	fig.position = at
 	_face_hero()
 	fig.play(&"taunt")

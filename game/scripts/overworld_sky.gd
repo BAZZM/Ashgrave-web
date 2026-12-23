@@ -27,13 +27,14 @@ const RAIN_DROPS := 200
 ## Region blend: how fast fog, key and ambient colour follow the biome the hero stands in
 ## (a fraction of the frame's blend step; 0.5 is about a 2.5 s time constant).
 const REGION_BLEND := 0.5
-## Colour grade (bible 4, `adjustment_*`): NOT applied. Measured in the Golden Shots it adds a 2.3 MB
+## Colour grade (bible 4, `adjustment_*`): NOT applied for the palette (BOOOKINESS uses it: overworld_drain.gd). Measured in the Golden Shots it adds a 2.3 MB
 ## render buffer (texture memory 4.3 -> 6.6 MB, video memory +2.3 MB) in every scene. The palette
 ## is already drained instead (bible fallback: palette S x 0.9), and rain greys through fog and sky.
 ## Ashlands ground haze (bible 4, fog_height 6 m, fog_height_density 0.08): NOT applied. Tried in the
 ## Ashlands shot: no visible change under the region's already heavy fog colour.
 
 var ow: Overworld
+var _drain: RefCounted = preload("res://scripts/overworld_drain.gd").new()  # BOOOKINESS drains the colour
 var _rain: CPUParticles3D
 var _raining := false
 var _weather_t := 40.0
@@ -143,6 +144,7 @@ func _apply_light(k: float) -> void:
 	_sky.ground_horizon_color = fog
 	_sky.ground_bottom_color = fog.darkened(0.5)
 	Look.env(self)  # debug art-direction looks (--look=); does nothing without the argument
+	_drain.tick(ow, _env, ow._biome, 0.0 if k >= 1.0 else ow.get_process_delta_time(), k >= 1.0)
 
 
 func _tick_weather(delta: float) -> void:

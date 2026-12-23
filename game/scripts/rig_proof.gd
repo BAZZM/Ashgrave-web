@@ -35,6 +35,9 @@ const KITS := {
 	"start": "", "warden": "wardens_brand/watchers_helm/wardens_plate/tower_shield", "duelist": "twin_fangs/duelists_hood/duelists_leathers/buckler",
 	"hunter": "frostbite_pair/duelists_hood/duelists_leathers/buckler/hunters_bow@2", "knives": "iron_longsword/plain_sallet/worn_plate/heater/throwing_knives/ember_bolt@2",
 	"heron_set": "heron_blade/heron_kasa/heron_robe/heron_lily", "heron_twin": "reed_cutters/heron_kasa/heron_robe/heron_lily", "heron_great": "weir_breaker/heron_kasa/heron_robe/heron_lily",
+	"wick_set": "wick_trimmer/wickkeepers_hood/soot_robe/brazier_lid", "wick_twin": "moth_sickles/wickkeepers_hood/soot_robe/brazier_lid", "wick_great": "long_lamp/wickkeepers_hood/soot_robe/brazier_lid",
+	"paper_set": "red_margin/page_mask/folded_robe/writ_fan", "paper_twin": "unwritten_pair/page_mask/folded_robe/writ_fan", "paper_great": "last_word/page_mask/folded_robe/writ_fan",
+	"cairn_set": "grit_club/antler_helm/cairn_plate/kerbstone", "cairn_twin": "quarry_picks/antler_helm/cairn_plate/kerbstone", "cairn_great": "capstone/antler_helm/cairn_plate/kerbstone",
 	"pyreknight": "pyre_greatsword/watchers_helm/wardens_plate/tower_shield//frost_bind@2", "storm": "stormcleaver/plain_sallet/worn_plate/buckler//ward@2",
 }
 const ROWS := {

@@ -464,7 +464,7 @@ void fragment() {
 ## (`fight`), so every tell stays clear. False while its outfit is still being joined: ask again.
 static func foe(v: Node, level: int, fight := false) -> bool:
 	var body := v.find_child("MJMerged", true, false) as MeshInstance3D
-	if body == null:
+	if body == null or body.mesh == null:  # (its mesh is put by while nobody sees it: mj_figure.gd `rest`)
 		return false
 	var lit := body.get_node_or_null(^"MaskLight") as MeshInstance3D
 	if lit == null:

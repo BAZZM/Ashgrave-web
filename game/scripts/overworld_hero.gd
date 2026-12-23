@@ -703,13 +703,25 @@ func _advance(v: Vector3) -> bool:
 ## Whether the hero may not be at p, at the height the feet are now. JUMP_CLEAR or more above the ground at p, only what
 ## is higher than the feet stops them, and the map's edges.
 func _hit(p: Vector3) -> bool:
-	if _warded(p, true):
+	if _warded(p, true) or _in_boss(p):
 		return true
 	if not _air and not _on:
 		return ow.terrain._blocked(p)
 	var y := _air_y if _air else _feet
 	var high := y - ow.walk_y(p.x, p.z) >= JUMP_CLEAR
 	return ow.terrain._blocked(p, JUMP_TALL_R if high else 0.0, y, _air or high)
+
+
+## A quest's boss standing on the land (Big Gaz) is walked round, not through. A step away from him is always free, so
+## nobody who begins inside him is held.
+func _in_boss(p: Vector3) -> bool:
+	var v: Variant = ow.near.get("node") if ow.near.get("type", "") == "qfoe" else null
+	if v == null or not is_instance_valid(v):
+		return false
+	var at: Vector3 = ow.near.pos
+	var was := Vector2(ow.hero_pos.x - at.x, ow.hero_pos.z - at.z).length()
+	var now := Vector2(p.x - at.x, p.z - at.z).length()
+	return now < 0.6 * absf((v as Node3D).scale.y) + 0.3 and now < was
 
 
 ## After a step on foot: what holds the hero now. Off the edge of a roof, a wall or a rock, a fall begins; the double jump
@@ -1002,6 +1014,7 @@ func _camera(delta: float) -> void:
 		up = 1.9
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))
 	if ow.started and not showcase:
+		ow.cam.set_meta(&"walks", Engine.get_process_frames())  # who stands at the lens is not drawn (rig_visual.gd)
 		# Behind a dash or a landing the camera is still on its way: it may not go there through a house or the town wall.
 		var at: Vector3 = ow.cam.position
 		var k: float = ow.terrain.clear_line(ow.hero_pos, at, 0.0)
