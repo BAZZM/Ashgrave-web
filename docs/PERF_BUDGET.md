@@ -1058,3 +1058,35 @@ second change with the east land (d28c2ee) on top.
 - **The three villagers who walk the town's loops** stayed in memory over the whole land, about 1.2 MB of video and 0.4 MB
   of malloc at stops they can't be seen from. They go when the hero is 130 units from the town's middle and are back at 105
   (`overworld_places.gd` `_tick_walkers`). The Delf 19.6 to 18.4 MB video, the forest 17.8 to 16.8, the marsh 19.1 to 17.9.
+
+## Lighter clothes on phones, shared letters, and what a hidden body holds (23 Dec 2026)
+
+Phone tier only; the desktop draws as before. Read on the combined build 3719006 (twelve phone readings over), before and after:
+
+| stop | malloc MB, limit | before | after | video MB, limit | before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| title | 77 | 70.4 | 67.1 | 27 | 24.4 | 19.3 |
+| land-village | 69 | 69.2 | 65.2 | 23.5 | 26.9 | 18.3 |
+| land-meadow | 70 | 71.2 | 67.3 | 24.5 | 28.6 | 19.0 |
+| land-forest | 67 | 67.5 | 63.7 | 20 | 18.6 | 14.4 |
+| land-marsh | 68 | 68.2 | 64.3 | 20 | 20.6 | 15.3 |
+| land-quarry | 68 | 68.7 | 64.9 | 20 | 22.7 | 16.7 |
+| land-ruins | 76 | 72.1 | 66.3 | 25.5 | 22.5 | 16.0 |
+| land-ashlands | 74 | 71.4 | 64.7 | 25 | 19.3 | 14.3 |
+| duel-solo | 78 | 76.9 | 69.2 | 25 | 28.0 | 18.7 |
+| tower | 66 | 66.7 | 63.4 | 17 | 18.0 | 14.1 |
+| duel-pack | 73 | 70.8 | 66.8 | 21 | 20.2 | 15.9 |
+
+- **Lighter clothes.** The redrawn cast's joined figures are about 6,500 vertices each, 0.5 MB with the bent copy the
+  renderer keeps. `tools/low_figures.mjs` makes `models/low/`, every piece with about half its triangles (build sliders, bones
+  and colours kept), and `models/low/index.json`, which `mj_figure.gd` reads first on a phone. A piece the list does not
+  name is worn as the desktop wears it, so a new piece works before the tool is run, only heavier. Run
+  `node tools/low_figures.mjs` after adding or changing a piece; `--check` says whether it is needed.
+- **Hidden bodies.** A skinned mesh that is not drawn still has its bent copy in video memory. Once the outfit is on, the
+  KayKit body under it lets its meshes go (`_take_over`).
+- **Letters.** Every size of a font is its own set of glyph pictures, 0.5 MB a size with its outline. The Safe HUDs were
+  meant to share three sizes (`LookUi.atlas_size`), but `world_hud.gd` did so only outside Cinderlight, and the cel look
+  counts as Cinderlight: it never happened. `_text_look`, `text_width` and `_wrap` share them now; measure text with
+  `text_width`, never at a size of your own. The title's and a closed menu's letters are let go (`LookUi.forget_glyphs`).
+- **The clothes' list.** 571 pieces had a dictionary each, 0.8 MB; alike rows are one row now.
+- **Download.** `land_parts.json` (0.12 MB gzipped, drawn on Full only) moved to `game/desk/`, out of what a phone fetches.

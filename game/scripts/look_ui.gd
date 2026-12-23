@@ -204,3 +204,12 @@ static func gather(hud: Control, s: Vector2, f: Font, text: String, frac: float)
 	var tw := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 	hud.draw_string_outline(f, Vector2(s.x * 0.5 - tw * 0.5, a.y - 16.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8))
 	hud.draw_string(f, Vector2(s.x * 0.5 - tw * 0.5, a.y - 16.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BONE)
+
+
+## A dynamic font keeps every glyph it has drawn, at every size, in pictures of its own: after the title and a few menus
+## that is 5 MB. The phone tier lets them go when a screen closes; what is still on show is drawn again at once.
+static func forget_glyphs(f: Font) -> void:
+	if f is FontFile and Look.lean():
+		for i in (f as FontFile).get_cache_count():
+			(f as FontFile).clear_size_cache(i)  # not clear_cache: that drops the face itself, which lines already set still name
+		f.fallbacks = f.fallbacks  # the font's kept lines go too, and names on the ground (Label3D) draw themselves anew

@@ -43,6 +43,8 @@ var screen := "":
 			fitting = null
 		if screen == "map" and value != "map" and _parts.has("map"):
 			map.closed()
+		if value == "" and screen not in ["", "talk"]:
+			forget_glyphs()
 		screen = value
 var craft_skill := "smithing"
 var page := 0
@@ -98,6 +100,12 @@ var players:
 	get: return _part("players")
 var map:
 	get: return _part("map")
+
+
+func forget_glyphs() -> void:
+	LookUi.forget_glyphs(_font)
+	_drawn_key = []
+	queue_redraw()
 
 
 func _part(key: String) -> Variant:
@@ -578,9 +586,13 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 	var f := LookUi.font(_font, font_size)
 	if text.is_valid_int():
 		f = LookUi.body(_font)  # figures: Cinzel's 1 reads as a capital I
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var zoom := 1.0
-	if max_w > 0.0 and w > max_w:
+	if Look.lean():  # three sizes for every text: each size of a face is 0.5 MB of glyph pictures on a phone
+		var px := LookUi.atlas_size(font_size)
+		zoom = float(font_size) / px
+		font_size = px
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
 	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
@@ -761,6 +773,9 @@ func rows_for(text: String, font_size: int, width: float) -> int:
 
 
 func text_width(text: String, font_size: int) -> float:
+	if Look.lean():  # measured at a size it is drawn from: measuring makes glyph pictures too
+		var px := LookUi.atlas_size(font_size)
+		return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * font_size / px
 	return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
@@ -782,7 +797,7 @@ func _wrap(text: String, font_size: int, width: float) -> Array:
 	var cur := ""
 	for word in text.split(" "):
 		var trial := word if cur == "" else cur + " " + word
-		if _font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width and cur != "":
+		if text_width(trial, font_size) > width and cur != "":
 			lines.append(cur)
 			cur = word
 		else:

@@ -636,7 +636,7 @@ static func _village(_o: Array, _key: String) -> void:
 
 # ---------------------------------------------------------------- pieces drawn in Blender
 
-## game/assets/land_parts.json, packed by tools/land_parts.py from tools/parts/rocks: gates, pines and gritstone.
+## game/desk/land_parts.json (the desktop add-on), packed by tools/land_parts.py from tools/parts/rocks: gates, pines and gritstone.
 static var _drawn := {}
 ## Their colours by name, where a piece stands by itself (a pine's first, then everything else's).
 const PINE_TINT := {"verdigris": Color("#5B8266"), "cloth_slate": Color("#3C5A4E"), "robe_charcoal": Color("#4D4350")}
@@ -656,8 +656,8 @@ const GATE_POST := 1.7  # from the middle of the road to a gate's post, at scale
 
 
 static func drawn() -> Dictionary:
-	if _drawn.is_empty():
-		_drawn = JSON.parse_string(FileAccess.get_file_as_string("res://assets/land_parts.json"))
+	if _drawn.is_empty() and FileAccess.file_exists("res://desk/land_parts.json"):  # not there when the add-on did not arrive
+		_drawn = JSON.parse_string(FileAccess.get_file_as_string("res://desk/land_parts.json"))
 	return _drawn
 
 

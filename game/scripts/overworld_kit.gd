@@ -60,13 +60,13 @@ static func mesh(key: String) -> Mesh:
 		"oak0", "oak1", "oak2", "pine0", "pine1": m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)
 		"dead1" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
 		# Drawn in Blender (tools/land_parts.py): pines bent by the wind, and gritstone.
-		"dead", "dead2", "rock", "rock1", "rock2" when dressed():
+		"dead", "dead2", "rock", "rock1", "rock2" when dressed() and not spots().drawn().is_empty():
 			m = spots().scatter_mesh({"dead": "pine_wind", "dead2": "pine_low", "rock": "rock_grit_1", "rock1": "rock_grit_2", "rock2": "rock_grit_3"}[key])
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
-		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
+		"dead", "dead2": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
 		"stump": m = MeshKit.lathe([[0.36, 0.0], [0.3, 0.5], [0.0, 0.52]], 7)
-		"rock": m = MeshKit.lathe([[0.0, 0.0], [1.0, 0.05], [0.92, 0.6], [0.5, 1.1], [0.0, 1.25]], 6)
+		"rock", "rock1", "rock2": m = MeshKit.lathe([[0.0, 0.0], [1.0, 0.05], [0.92, 0.6], [0.5, 1.1], [0.0, 1.25]], 6)
 		"ore": m = MeshKit.lathe([[0.1, 0.0], [0.21, 0.09], [0.2, 0.24], [0.11, 0.35], [0.0, 0.38]], 7)  # a round nugget, no diamond
 		"reed": m = MeshKit.lathe([[0.05, 0.0], [0.035, 1.3], [0.07, 1.45], [0.0, 1.7]], 4)
 		"herb": m = MeshKit.lathe([[0.0, 0.0], [0.05, 0.05], [0.03, 0.34], [0.17, 0.42], [0.0, 0.5]], 6)

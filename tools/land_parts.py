@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pack the map pieces drawn in Blender (tools/parts/rocks/*.glb: plain meshes, flat colours, metres, foot on the
-ground) into game/assets/land_parts.json, which game/scripts/overworld_spots.gd draws like its own shapes.
+ground) into game/desk/land_parts.json, which game/scripts/overworld_spots.gd draws like its own shapes.
 
 A piece is {"pos": whole centimetres, "nor": hundredths, "tri": three corners each, "col": [colour name, triangles] in
 order}; positions and normals are shared by the corners. Run it when a part changes, then tools/build.py.
@@ -11,7 +11,7 @@ import numpy as np
 from tailor_import import plain
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "game" / "assets" / "land_parts.json"
+OUT = HERE.parent / "game" / "desk" / "land_parts.json"
 
 
 def pack(path):
