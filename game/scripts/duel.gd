@@ -204,6 +204,8 @@ var _look := TITLE_LOOK
 ## How tall the foe stands, feet to headgear (duel units), and how far the fight camera stands back so that all of it
 ## shows under the name panel (0 for a foe of ordinary height). Both by fit_camera (duel_fit.gd).
 var foe_height := 0.0
+## How far the top of its head or headgear stands above its head bone (the camera follows a leap by that bone).
+var foe_crown := 0.0
 var cam_tall := 0.0
 
 
@@ -222,6 +224,8 @@ func fit_camera(move := true) -> void:
 	if fx == null or cam == null or enemy == null:
 		return
 	foe_height = DuelFit.height(enemy)
+	var head_at: Variant = DuelFit.head(enemy)
+	foe_crown = clampf(foe_height - ((head_at as Vector3).y - enemy.global_position.y), 0.0, 2.0) if head_at != null else 0.0
 	var k := DuelFit.home(self)
 	if _bot != "":
 		var h := get_viewport().get_visible_rect().size

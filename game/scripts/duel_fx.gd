@@ -16,6 +16,8 @@ var d: Duel
 ## Camera. The position is tweened here (not on the Camera3D) so it can be kept
 ## above the ground on the open land before it is applied.
 var fov_base := 55.0
+## How far the camera stands back just now for a foe in the air (_update_camera).
+var _leap := 0.0
 var _cam_tw: Tween
 var _cam_pos := Vector3.ZERO
 var _cam_driven := false
@@ -118,8 +120,13 @@ func _update_camera(delta: float) -> void:
 	var real := delta / maxf(Engine.time_scale, 0.05)
 	d._shake = move_toward(d._shake, 0.0, real * 2.2)
 	_kick = _kick.move_toward(Vector2.ZERO, real * float(Tune.B1.cut_kick) / float(Tune.B1.cut_kick_time))
+	# A slam's leap: the camera stands back with it, quickly up and slowly home, so the foe stays whole on screen.
+	var leap := 0.0
+	if d.e_state == Duel.EState.WINDUP and d.cur_attack != null and d.cur_attack.slam and not _clamp_ground and d.lock < 0.0:
+		leap = Fit.follow(d)
+	_leap = move_toward(_leap, leap, real * (6.0 if leap > _leap else 2.5))
 	if _cam_driven:
-		var p := _cam_pos
+		var p := _cam_pos + Fit.BACK * _leap
 		if _clamp_ground and d.host != null:
 			var wp := d.to_global(p)
 			var floor_y := d.stage._ground(wp) + float(Tune.B1.fin_ground_clear)
@@ -129,7 +136,7 @@ func _update_camera(delta: float) -> void:
 	var sway := Vector3.ZERO
 	if not d.started:
 		sway = Vector3(sin(d._t * 0.25) * 0.5, sin(d._t * 0.4) * 0.08, 0)
-	d.cam.look_at(d.to_global(d._look + sway))
+	d.cam.look_at(d.to_global(d._look + sway + Fit.UP * _leap))
 	d.cam.h_offset = d._cam_offset_x + _kick.x + randf_range(-1, 1) * d._shake * 0.12
 	d.cam.v_offset = _kick.y + randf_range(-1, 1) * d._shake * 0.12
 	d.cam.fov = move_toward(d.cam.fov, Look.fov(fov_base, d.get_viewport().get_visible_rect().size), real * 30.0)

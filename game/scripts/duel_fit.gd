@@ -125,6 +125,41 @@ static func _solve(d: Duel, foot: Vector3, fov: float, shot: Callable, hud := tr
 	return hi
 
 
+## Where the foe's head bone is now (world), or null when its figure has none to ask.
+static func head(foe: Node3D) -> Variant:
+	var mj: Variant = foe.get(&"_mj")
+	var sk: Skeleton3D = mj.get(&"_msk") if mj != null and is_instance_valid(mj) and mj.get(&"_taken") else foe.get(&"_sk")
+	if sk == null or not is_instance_valid(sk):
+		return null
+	var b := sk.find_bone("head")
+	return sk.global_transform * sk.get_bone_global_pose(b).origin if b >= 0 else null
+
+
+## How much further back than its place the fight camera must stand, FOLLOW_MOST at most, to hold the foe's head where
+## it is this moment: a leaping slam carries a boss well above the height he stands at, and toward the camera.
+const FOLLOW_MOST := 5.0
+static func follow(d: Duel) -> float:
+	var h: Variant = head(d.enemy)
+	if h == null or d.foe_height <= 0.0:
+		return 0.0
+	var top: Vector3 = d.to_local(h) + Vector3(0.0, d.foe_crown, 0.0)
+	var seen := Look.fov(55.0, d.get_viewport().get_visible_rect().size)
+	var lim := limit(d)
+	var fits := func(s: float) -> bool:
+		return frac(d.cam_home() + BACK * s, d.cam_look() + UP * s, seen, top) >= lim
+	if fits.call(0.0):
+		return 0.0
+	var lo := 0.0
+	var hi := FOLLOW_MOST
+	for i in 12:
+		var mid := (lo + hi) * 0.5
+		if fits.call(mid):
+			hi = mid
+		else:
+			lo = mid
+	return hi
+
+
 ## `cam_tall` for the fight camera.
 static func home(d: Duel) -> float:
 	return _solve(d, feet(d), 55.0, func(k: float) -> Array: return [Duel.CAM_POS + BACK * k, Duel.CAM_LOOK + UP * k])
