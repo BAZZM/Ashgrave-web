@@ -132,7 +132,7 @@
       {"id": "sw1_latch", "type": "gate", "role": "taught", "room": "sw1_gate", "pos": [7.9, -7.7], "label": "The counterweight", "weight": 0.45, "link": "sw1_l1"},
       {"id": "sw1_log", "type": "balance", "role": "taught", "room": "sw1_weir", "pos": [0, 6], "gusts": 2, "pattern": "LR", "tell": 1.4, "tip": 0.45, "drift": 0.2},
       {"id": "sw1_net", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 2, "work": 4, "room": "sw1_boat", "pos": [-10.4, 6.8], "label": "The grating"},
-      {"id": "sw1_slip", "type": "balance", "role": "test", "room": "sw1_slack", "pos": [0, 6], "gusts": 3, "pattern": "RLR", "tip": 0.8, "drift": 0.3}
+      {"id": "sw1_slip", "type": "balance", "role": "test", "room": "sw1_slack", "pos": [0, 6], "gusts": 4, "pattern": "RLRR", "tip": 0.95, "drift": 0.3}
      ]
     },
     {
@@ -186,12 +186,12 @@
      "pieces": [
       {"id": "sw2_gate", "type": "gate", "role": "test", "room": "sw2_quay", "pos": [5.8, -9.2], "label": "The counterweight", "weight": 0.9, "link": "sw2_l1"},
       {"id": "sw2_wake", "type": "sleeper", "room": "sw2_quay", "foes": ["sw2_ear"], "wakes_on": ["noise:sw2_gate"]},
-      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-8, 7.5], "gusts": 3, "pattern": "LRL", "tip": 0.8},
-      {"id": "sw2_short", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [8, -9], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}], "tip": 0.8, "drift": 0.34},
+      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-8, 7.5], "gusts": 4, "pattern": "LRLL", "tip": 0.95},
+      {"id": "sw2_short", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [8, -9], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}], "tip": 1.0, "drift": 0.34},
       {"id": "sw2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 4, "work": 6, "link": "sw2_l3", "room": "sw2_mill", "pos": [-12.9, 0], "label": "The cracked wall"},
       {"id": "sw2_sluice", "type": "gate", "role": "twist", "room": "sw2_lock", "pos": [7.7, 0], "yaw": -90, "label": "The sluice", "weight": 0.9, "rank": "guardian", "swing": 2.4, "link": "sw2_l5"},
       {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 11.1], "rect": [0, -96, 3.6, 24], "every": 3.0, "pattern": "L", "posts": [[-1.55, 0]]},
-      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 7.5], "gusts": 3, "pattern": "LRR", "tell": 1.0, "tip": 1.0, "weights": [{"at": 0.7, "period": 2.8}, {"at": 0.9, "period": 2.8, "phase": 0.4}]}
+      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 7.5], "gusts": 5, "pattern": "LRRLR", "tell": 0.9, "tip": 1.0, "weights": [{"at": 0.7, "period": 2.8}, {"at": 0.9, "period": 2.8, "phase": 0.4}]}
      ]
     },
     {
@@ -227,7 +227,7 @@
       {"id": "sw3_reed", "type": "foe", "kind": "wight", "room": "sw3_under", "pos": [-4.05, -6.75], "hp": 2.7, "dmg": 1.76, "chase": true},
       {"id": "sw3_warden", "type": "foe", "kind": "wight", "room": "sw3_weir", "pos": [0, -4.05], "rank": "elite", "name": "The Weir Warden", "hp": 5.4, "dmg": 1.87},
       {"id": "sw3_cellar", "type": "chest", "gold": 120, "room": "sw3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "iron_ore": 4}},
-      {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian", "hp": 4.4, "dmg": 1.45},
+      {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian", "hp": 5.6, "dmg": 1.45},
       {"id": "sw3_out", "type": "exit", "room": "sw3_still", "pos": [0, -16.5], "opens_on": ["foe:sw3_heron"], "hint": "Not while the Heron stands."},
       {"id": "sw3_runner", "type": "foe", "kind": "bandit", "room": "sw3_span", "pos": [0, -2.25], "name": "Weir Runner", "hp": 4.86, "dmg": 2.2},
       {"id": "sw3_pike", "type": "foe", "kind": "wight", "room": "sw3_race", "pos": [-4.05, -6.75], "hp": 2.7, "dmg": 1.65, "chase": true},
@@ -481,7 +481,7 @@
       {"id": "pk2_ib", "type": "foe", "kind": "hexer", "room": "pk2_index", "pos": [5.4, 4.05], "hp": 2.6, "dmg": 1.56, "chase": true, "name": "Index Hand"}
      ],
      "pieces": [
-      {"id": "pk2_run", "type": "falling_floor", "role": "test", "room": "pk2_tear", "pos": [0, 11.4], "rect": [0, -30, 12, 21], "tear": 0.42, "map": ["#.##", "##x#", "x##.", "##=#", "#.##", "##x#", "####"]},
+      {"id": "pk2_run", "type": "falling_floor", "role": "test", "room": "pk2_tear", "pos": [0, 11.4], "rect": [0, -30, 12, 21], "tear": 0.46, "map": ["#.##", "##x#", "x##.", "##=#", "#.##", "##x#", "####"]},
       {"id": "pk2_climb", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 16, "work": 6, "link": "pk2_l3", "room": "pk2_peal", "pos": [14.9, 0], "label": "The fallen shelf"},
       {"id": "pk2_bells", "type": "bells", "role": "twist", "room": "pk2_peal", "order": ["pk2_b", "pk2_a", "pk2_c"]},
       {"id": "pk2_stances", "type": "sign_lock", "role": "test", "room": "pk2_peal", "pos": [0, -10.85], "clue": "foe", "foe": "pk2_copyist"},
@@ -517,7 +517,7 @@
       {"id": "pk3_letters", "type": "chest", "gold": 360, "room": "pk3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"cinder": 4, "ember_ore": 4}},
       {"id": "pk3_warden", "type": "foe", "kind": "keeper", "room": "pk3_edge", "pos": [0, -10.5], "rank": "elite", "name": "The Fold Warden", "hp": 2.73, "dmg": 1.17},
       {"id": "pk3_smear", "type": "foe", "kind": "wight", "room": "pk3_blot", "pos": [-4.05, -5.4], "hp": 3.78, "dmg": 1.95, "chase": true, "name": "Smear"},
-      {"id": "pk3_unwritten", "type": "foe", "kind": "unwritten", "room": "pk3_name", "pos": [0, 0], "rank": "guardian", "hp": 3.6, "dmg": 0.75},
+      {"id": "pk3_unwritten", "type": "foe", "kind": "unwritten", "room": "pk3_name", "pos": [0, 0], "rank": "guardian", "hp": 4.1, "dmg": 0.75},
       {"id": "pk3_out", "type": "exit", "room": "pk3_name", "pos": [0, -14.2], "opens_on": ["foe:pk3_unwritten", "piece:pk3_last"], "hint": "The name is not finished."},
       {"id": "pk3_ba", "type": "foe", "kind": "hexer", "room": "pk3_peal", "pos": [-4.59, -3.38], "hp": 2.73, "dmg": 1.56, "name": "Bell Hand", "role": "hexer"},
       {"id": "pk3_bb", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [0, -1.35], "hp": 1.47, "dmg": 0.98, "name": "Bell Hand", "role": "striker"},
@@ -529,7 +529,7 @@
       {"id": "pk3_word", "type": "sign_lock", "role": "twist", "room": "pk3_long", "pos": [0, -11.6], "clue": "lanterns", "order": "LRUDRL", "beat": 0.65, "tries": 2, "lanterns": [[11.9, -2.25], [-11.9, -10.2], [11.9, -8.4], [-11.9, 6.6], [-11.9, -4.8], [11.9, 4.5]]},
       {"id": "pk3_heard", "type": "sleeper", "room": "pk3_long", "foes": ["pk3_eraser"], "wakes_on": ["ambush:pk3_word"]},
       {"id": "pk3_wax", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 18, "work": 6, "link": "pk3_l2", "room": "pk3_long", "pos": [-11.9, 0], "label": "The wax"},
-      {"id": "pk3_run", "type": "falling_floor", "role": "twist", "room": "pk3_edge", "pos": [0, 14.4], "rect": [0, -55.5, 12, 15], "tear": 0.42, "map": ["#.#x", "##.#", ".#x#", "x#.#", "##x#"]},
+      {"id": "pk3_run", "type": "falling_floor", "role": "twist", "room": "pk3_edge", "pos": [0, 14.4], "rect": [0, -55.5, 12, 15], "tear": 0.46, "map": ["#.#x", "##.#", ".#x#", "x#.#", "##x#"]},
       {"id": "pk3_bells", "type": "bells", "role": "test", "room": "pk3_peal", "order": ["pk3_ba", "pk3_bc", "pk3_bb"]},
       {"id": "pk3_mirror", "type": "shadow", "role": "free", "room": "pk3_ink", "foe": "pk3_shade"},
       {"id": "pk3_last", "type": "sign_lock", "role": "test", "room": "pk3_name", "pos": [0, -10.8], "clue": "foe", "foe": "pk3_unwritten"}
@@ -629,7 +629,7 @@
      ],
      "pieces": [
       {"id": "tw2_stones", "type": "stones", "room": "tw2_ring", "pos": [0, 0], "facts": ["piece:tw_log", "piece:tw_lamps", "piece:tw_bolts", "piece:tw_weight", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_gale", "foe:tw_sealed", "piece:tw_bells", "piece:tw_mirror"], "need": 9},
-      {"id": "tw_leaves", "type": "falling_floor", "role": "test", "calm": true, "room": "tw2_leaves", "pos": [0, 8.96], "rect": [-9.35, -32, 8.16, 12.8], "tear": 0.37, "map": ["#.#", "##x", "x##", "#.#", "##x"]},
+      {"id": "tw_leaves", "type": "falling_floor", "role": "test", "calm": true, "room": "tw2_leaves", "pos": [0, 8.96], "rect": [-9.35, -32, 8.16, 12.8], "tear": 0.4, "map": ["#.#", "##x", "x##", "#.#", "##x"]},
       {"id": "tw_gale", "type": "wind", "role": "test", "calm": true, "room": "tw2_gale", "pos": [-9.52, 0], "rect": [34, -8.8, 13.6, 2.8], "every": 2.1, "pattern": "LRR", "push": 1.2},
       {"id": "tw_bells", "type": "bells", "role": "test", "room": "tw2_bells", "order": ["tw_bc", "tw_ba", "tw_bb"]},
       {"id": "tw_mirror", "type": "shadow", "role": "test", "room": "tw2_ink", "foe": "tw_shade"}

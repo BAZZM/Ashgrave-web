@@ -169,7 +169,7 @@ A `pos` is `[dx, dz]` from its room's centre; a link's `at` and every rect are a
 
 - **Room**: `y` (floor height, 0), `wall` (height; the theme's), `floor: false` (no ground but its `strips`), `strips`
   (more ground: `rect`, `y`, or a slope `y` to `y2` along `axis`; `beam` marks a beam, `rail` stops the hero walking
-  off, `look`), `lamps` (one in a corner unless given; at most 8 a floor), `laws`, `no_jump`, `nav` (points joined in a
+  off, `look`), `lamps` (one in a corner unless given; at most 8 a floor), `pillars` (`false`: none), `laws`, `no_jump`, `nav` (points joined in a
   line, for the robot; `[dx, dz, 1]` is reached from the one before by a jump).
 - **Walls** stand wherever ground ends and nothing lies below. Ground above ground is an edge to fall from, so an open
   room needs an under-floor (or a `rail`).
@@ -179,8 +179,8 @@ A `pos` is `[dx, dz]` from its room's centre; a link's `at` and every rect are a
 - **Entities**: `foe` (`kind` of foes.json; `rank` elite or guardian, `hp`, `dmg` multiples, `name`, `chase`, `notice`, `alone`,
   `spare`), `chest` (`gold`, `item`, `mats`, `vault`), `shrine`, `stairs` (`to`), `exit` (clears the hall; `clear: false` only
   leaves, and floor 1 must have one). Any may have `opens_on` (with `"count": n`, any n of them, as a door may), `hint`, `prompt`, `label`, `yaw`.
-- Up to three foes of one room within 8 m join one duel, unless `alone`. Foes fight within 2.6 m.
-- Advice: start a floor at least 5 m from the wall behind (the camera), and put exits on a side or far wall.
+- Up to three foes of one room within 11 m join one duel, unless `alone`. Foes fight within 2.6 m.
+- Advice: put exits on a side or far wall. What each measure should be: "Movement", design limits.
 
 ### How a player finds one
 
@@ -198,9 +198,48 @@ A `pos` is `[dx, dz]` from its room's centre; a link's `at` and every rect are a
 
 ### Movement
 
-Walking 4.6 m/s, steps to 0.45 m, and one jump: the land's standing jump (1.2 m up, 2.5 m across). No sprint, dash or
-double jump. **Design gaps to 2.0 m and ledges to 1.0 m.** A drop of 1.5 m or more is a fall: counted, and the next
+**The land's hands** (the numbers are `overworld_hero.gd`'s, copied to the top of `dungeon.gd`; `content_lint.py` fails when they
+part). A full stick or a held key walks at 5.5 m/s and builds to a run of 9.5 within a quarter of a second, +0.35% an Agility level;
+SHIFT walks. The jump goes with the speed: standing 1.2 m up, walking 2.2 m up and 4 m across, running 3 m up and 8 m across. Steps
+to 0.45 m. No sprint, sprint jump, dash or double jump indoors: a gap that asks for them would be a wall to a new hero. Running into a
+wall stops the run, and speed never carries the hero over an edge the stick is not pushing at.
+
+**On a beam** walking is what the hands do, and running is asked for: SHIFT, pad B, or the RUN button of the touch screen (it stands
+where the land has its dash). A run on a log rolls it 2.6 times as fast; the gusts keep their windows.
+
+| Running at a piece | |
+|---|---|
+| Balance log | the drift is up to 2.6 times as quick, a blow taken at a run tips 1.9 times as far (`HASTE`, `HASTE_TOPPLE`) |
+| Falling floor | the test itself: a tested floor tears faster than a walk crosses its panel. A leap does not help, a landing tears in 0.16 s (`LANDED`) |
+| Wind | a gust taken at a run and not braced throws 1.6 times as far (`CAUGHT`) |
+| Lantern flame | a carried flame gutters 1.5 times as fast (`HASTE`) |
+| `chase` foes | hunt at 7.2 m/s after 0.8 s: faster than a walk, slower than a run. They notice at 14 m |
+
+**Design limits.** What a hall is built to (Rect sizes in metres):
+
+| | |
+|---|---|
+| Main rooms | 20 to 28 wide, 18 to 30 deep, at most 28 wide unless something stands in the sides; side rooms 16 x 12 |
+| Boss rooms | 30 and more each way; a boss on a beam has a chamber 32 to 36 round it |
+| Links | 6 wide and more, with `axis` said. Only walkways that are a test are narrower: 3 to 3.6, one of 2.8 |
+| Walls | 6.75 to 7.2 (theme `wall`); an under-floor's reaches the ceiling above it: 3.6 more |
+| Gaps | 2.0 when a jump is taught, 2.6 at most (a run-up). A beam's own break: 1.8 |
+| Ledges | 1.0 up |
+| Paper panels | 2.5 to 3 m. Run over in length / 9.5 s, walked over in length / 5.5 |
+
+A drop of 1.5 m or more is a fall: counted, and the next
 duel starts `fall_hurt` (0.15) short of health, 0.6 at most, until a rest.
+
+**The camera** (`dungeon.gd _update_camera`; `CAM_*`) follows 7 m behind and 3.7 m up, and looks 17 degrees down wherever the hero
+stands. With no room behind it comes in along that same line to 4.6 m, never up over the head, and what is still between it and the
+hero is cut away in the shaders (`dungeon_look.gd CUT`: whole walls behind the hero, and a dithered tunnel round the line to the hero
+for posts, gates and charms). `check.js` fails a hall whose camera looks more than 55 degrees down; the robot prints `HALL cam pitch=
+at=start|back_wall|side_wall|corner|link|link_across` for each floor. A floor just entered is black under its name until the hero's
+figure is dressed (2.5 s at most).
+
+**Pillars** stand by themselves (`dungeon_plan.gd _pillars`) in two rows down every room large enough, clear of whatever the data puts there, of
+doorways and of the ways of bolts. They are solid. `"pillars": false` on a room leaves them out. A room at least 13 m each way under walls
+above 5.6 m also gets lines and a ring inlaid in its floor, bigger lanterns and a second storey of screens.
 
 ### Pieces
 
@@ -329,6 +368,8 @@ HALL piece=<id> type=<t> key=value ...       a piece's own (see "Balance logs: h
 HALL RETRY goal=<what> room=<id> ...         20 s without progress: another goal first (33 s: the map's UNSTUCK)
 HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
 HALL SUM floor=<n> draws=<most>@<room> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level at the end
+HALL cam pitch=<degrees down> at=<where> back= up= wall= floor=      entering a floor: the camera at its hard places
+HALL speed top=<m/s> land=<m/s>                                    at the end: the hero's fastest, and the land's run
 HALL CLEAR <id> t=<s> first=<bool> seals=<a,b>
 HALL DONE <id> t=<s> draws=<most in a frame outside duels>
 HALL TRAIL <t> <what>                        before a failure: the last ten things done
@@ -341,7 +382,7 @@ takes a fall only when no other way is left. Hints: `go` (`at`, `near`), `use`, 
 player who is not `perfect`), or 40 minutes. The piece, the goal and the last hint are in the line.
 
 A check: `scenario('hall-<name>', '...', (ctx) => hallRun(ctx, '<id>', {args: ['--skills=12'], rooms: [...], lines: [/.../], seconds: 600}));`
-in `tools/check.js` beside `hall-test`. It fails on a missing room, an `UNSTUCK` (hero in a wall) or over 200 draws (the
+in `tools/check.js` beside `hall-test`. It fails on a missing room, an `UNSTUCK` (hero in a wall), a run slower or faster than the land's, a camera looking more than 55 degrees down, or over 200 draws (the
 phone's tower limit is 210). `hall-test` is in the quick tier; leave the long halls to the full run.
 
 ### Balance logs: how to read them
@@ -445,7 +486,7 @@ lanterns; `paper` is mats and lit screens. Jade is kept for magic: seals, charms
 piece that lights or puts out a lantern calls `dg.build.pool(key, at, reach, color)` and `dg.build.unpool(key)`. Lamp stands
 are at most 8 a floor. `dg.build.mat("seal" | "light" | "moon")` glow; every other name is a colour of the theme.
 
-**Pictures.** `--hall-cam=x,y,z,yaw,pitch` holds the camera; `--hall-gates` also prints a `GATES` line for each entrance
+**Pictures.** `--hall-cam=x,y,z,yaw,pitch` holds the camera; `--hall-floor=2 --hall-room=<id>` begins in a room; `--hall-trace` prints place, speed and the camera's pitch four times a second; `--hall-gates` also prints a `GATES` line for each entrance
 (biome, distance to road and water, how level, nearest solid thing and nearest foe's home).
 The floor plans are dropped from memory once the entrances stand (0.6 MB the phone tier does not have to spare).
 
@@ -563,8 +604,8 @@ Standing still settles the bar slowly. Keep 5 m of beam before the first weight.
 | Param | Default | |
 |---|---|---|
 | `rect` | needed | The whole floor, absolute |
-| `map` | needed | Rows, the first at low z: `#` paper, `x` old paper (0.7 of the time), `=` timber, `.` hole |
-| `tear` | 0.75 | Seconds from the first step. Keep `tear` x 0.7 over panel length / 4.6 by a tenth where there is an `x` |
+| `map` | needed | Rows, the first at low z: `#` paper, `x` old paper (0.8 of the time), `=` timber, `.` hole |
+| `tear` | 0.75 | Seconds from the first step, +0.6% an Agility level. Below panel length / 5.5 the floor must be run; keep `tear` over panel length / 9.5 by a tenth, and `x` panels off the only line |
 
 It is laid again on leaving the room, or 3 s after the hero is off it.
 
