@@ -204,6 +204,22 @@ TOWN = {
     "npc_villager0": ("farmer", "", SHORT, "cloth_slate:74503F"),
     "npc_villager1": ("shop", "hachimaki", BELLS, "cloth_navy:3B4A55 cloth_slate:5D6E7A"),
     "npc_villager2": ("weaver", "kerchief", BELLS, "cloth_slate:7E6644 cloth_navy:5C3038"),
+    # Toffley and the moor (docs/TOFFLEY.md): the tea house's lady, the girl on the green, the man of the baths, the walker
+    # at the Cow and Calf, and the giant Rombald's wife, grey as the gritstone.
+    "npc_hetty": ("weaver", "kerchief", BELLS, "cloth_slate:B3A07E cloth_navy:8A352C cloth_bone:EFE7D2"),
+    "npc_maryjane": ("weaver", "", BELLS, "cloth_slate:3A4675 cloth_navy:262C49 leather:B9A98C blood_dark:D23A2A hair:3A2A2A"),
+    "npc_butterfield": ("shop", "", BELLS, "cloth_navy:C9BFA8 cloth_slate:4E8272 cloth_bone:4E8272"),
+    "npc_wesley": ("elder", "kasa", BELLS, "cloth_bone:8C8468 cloth_slate:43654C cloth_navy:2C4234"),
+    "npc_missus": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"), "cloth_slate:69768F cloth_navy:7A302A cloth_bone:A9A493 skin:7D838C"),
+}
+# Faces, hair and builds of those who had no outfit before TOWN dressed them.
+NEW_FACES = {
+    "npc_hetty": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.6, bulk=.4), scale=.94),
+    "npc_maryjane": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.5, narrow_waist=.4), scale=.92),
+    "npc_butterfield": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_white__hobb"], default_build=dict(heavy=.7, broad=.4)),
+    "npc_wesley": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.5), scale=.96),
+    "npc_missus": dict(pieces=["head_face_base__villager2"], scale=1.0,
+                       default_build=dict(bulk=1.3, heavy=1.1, broad=1.1, thick_arms=1.2)),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
