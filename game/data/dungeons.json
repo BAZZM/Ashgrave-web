@@ -697,7 +697,7 @@
      ],
      "pieces": [
       {"id": "log_easy", "type": "balance", "room": "log", "pos": [0, 4], "gusts": 2, "pattern": "LR"},
-      {"id": "log_hard", "type": "balance", "room": "broken", "pos": [0, 4.6], "gusts": 3, "seed": 5, "drift": 0.36, "weights": [{"at": 0.3, "period": 2.0}, {"at": 0.55, "period": 2.0, "phase": 0.25}, {"at": 0.8, "period": 2.0, "phase": 0.1}]}
+      {"id": "log_hard", "type": "balance", "room": "broken", "pos": [0, 4.6], "gusts": 3, "seed": 5, "drift": 0.36, "weights": [{"at": 0.3, "period": 2.0}]}
      ]
     },
     {

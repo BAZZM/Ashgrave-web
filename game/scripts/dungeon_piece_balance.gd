@@ -260,6 +260,7 @@ func _done(b: Dictionary, grade: String, left: float) -> void:
 	_blows.erase(b)
 	if b.has("w"):
 		b.w.blow = {}
+		b.w.met = true
 	note(grade, left, "src=%s tilt=%.2f" % ["weight" if b.has("w") else "gust", tilt])
 
 
@@ -476,6 +477,9 @@ func bot_hint() -> Dictionary:
 	if solved() or not steers:
 		return {}
 	if active:
+		# A check of its answers (--answer=) stands still under a weight till it has come, instead of slipping by between two.
+		if robot() != "hand" and _weights.any(func(w): return not w.get("met", false) and absf(s_of(dg.hero_pos) - w.s) < REACH * 0.7):
+			return {"do": "wait"}
 		# A break in the beam: jump it from its edge.
 		var s := s_of(dg.hero_pos) + way() * 0.35
 		var p := at(s)
