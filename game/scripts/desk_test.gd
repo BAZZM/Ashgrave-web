@@ -536,6 +536,10 @@ func _keys() -> void:
 	await _press(KEY_LEFT, 0.0)
 	await _wait(0.1)
 	_say("left is a swipe, not a dodge", d.dodge_charges >= charges)
+	await _press(KEY_P, 0.2)
+	_say("P pauses", d.paused)
+	await _shot("keys-duel-pause", d.hud, null)
+	await _press(KEY_P, 0.2)
 	Engine.time_scale = 0.5  # the build machine draws few frames a second
 	var way := {"L": KEY_LEFT, "R": KEY_RIGHT, "U": KEY_UP, "D": KEY_DOWN}
 	var did := {}

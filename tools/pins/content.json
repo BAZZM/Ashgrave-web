@@ -14172,6 +14172,7 @@
   "assist": true,
   "best_floor": 1,
   "bk": {},
+  "bk_slip": {},
   "bloodline": 1,
   "boons": {},
   "builds": [],

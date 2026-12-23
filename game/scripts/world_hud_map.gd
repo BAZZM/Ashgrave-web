@@ -464,6 +464,8 @@ func _draw_land(s: Vector2) -> void:
 		if w.get("booky") != null and Land.HEAL.has(id):
 			var lv := int(Land.booky.get(id, 0))
 			_word(Land.BOOKY_NAMES[lv], at + Vector2(0, 33), 13, Color("#A8341F").lerp(Color("#1B6B48"), lv / 3.0))
+			if w.booky.slipping(id):
+				_word("getting booky again", at + Vector2(0, 48), 13, Color("#A8341F"))
 	for q: Array in LandMap.WATERS:
 		_word(q[0], _map_point(q[1].x, q[1].y), 16, InkUi.NAVY)
 	for q: Array in words + small:

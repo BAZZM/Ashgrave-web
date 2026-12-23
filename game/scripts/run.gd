@@ -242,6 +242,8 @@ static func defaults() -> Dictionary:
 
 		"bk": {},
 
+		"bk_slip": {},
+
 		"xpc": 2,
 	}
 
@@ -446,6 +448,14 @@ static func _migrate() -> void:
 			if r is String and v is Array and (v as Array).size() == 2 and typeof(v[0]) in [TYPE_INT, TYPE_FLOAT] and typeof(v[1]) in [TYPE_INT, TYPE_FLOAT]:
 				bk[r] = [maxi(int(v[0]), 0), maxi(int(v[1]), 0)]
 	data.bk = bk
+	# How far a calmed region has slipped (overworld_booky.gd _row): anything else there is dropped, and it has not slipped.
+	var slips := {}
+	if data.get("bk_slip") is Dictionary:
+		for r in data.bk_slip:
+			var v: Variant = data.bk_slip[r]
+			if r is String and v is Array and (v as Array).size() == 4 and (v as Array).all(func(x: Variant) -> bool: return typeof(x) in [TYPE_INT, TYPE_FLOAT]):
+				slips[r] = [clampi(int(v[0]), 0, 2), maxf(float(v[1]), 0.0), int(v[2]), int(v[3])]
+	data.bk_slip = slips
 
 
 static func add_item(id: String) -> void:

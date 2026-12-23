@@ -46,6 +46,47 @@ func _foe_done(t: Dictionary) -> void:
 	ow._bot = t.keep
 
 
+## Left alone, a calmed region slips a level when the player comes back, never below A BIT BOOKY; care wins it back; the
+## points, the quests and an old save are untouched.
+func _slips(bk) -> void:
+	var home: String = ow._biome
+	var long: float = bk._slip_s
+	var quests := JSON.stringify(Run.data.quests)
+	var bits := JSON.stringify(Run.data.bk)
+	Run.data.erase("bk_slip")  # a save from before the rule
+	ow._biome = "village"
+	bk.refresh()
+	Run.captions.clear()
+	bk.refresh(false, long * 0.9)
+	var early: bool = bk.slipping("forest")
+	bk.refresh(false, long * 0.2)
+	_say("slip_due", not early and bk.slipping("forest") and int(Land.booky.forest) == 3 and str(Run.captions).contains("booky again"), "level=%d captions=%s" % [int(Land.booky.forest), Run.captions])
+	var c3 := Land.ground_color(-140, 0)
+	ow._biome = "forest"
+	Run.captions.clear()
+	for i in 4:
+		bk.refresh()
+	_say("slip", int(Land.booky.forest) == 2 and not bk.slipping("forest") and "GIBBET WOOD: LESS BOOKY AGAIN" in Run.captions and Land.ground_color(-140, 0) != c3, "level=%d captions=%s" % [int(Land.booky.forest), Run.captions])
+	for i in 4:  # and again and again: the floor holds
+		ow._biome = "village"
+		bk.refresh(false, long * 2.0)
+		ow._biome = "forest"
+		for k in 4:
+			bk.refresh()
+	_say("slip_floor", int(Land.booky.forest) == 1 and not bk.slipping("forest"), "level=%d row=%s" % [int(Land.booky.forest), Run.data.bk_slip.forest])
+	_say("slip_safe", JSON.stringify(Run.data.quests) == quests and JSON.stringify(Run.data.bk) == bits, "quests and points as before")
+	var kept: Array = JSON.parse_string(JSON.stringify(Run.data.bk_slip.forest))  # as a save gives it back
+	Run.data.bk_slip.forest = kept
+	Run.data.bk["forest"] = [205, 9]
+	bk.refresh()
+	var one := int(Land.booky.forest)
+	Run.data.bk["forest"] = [205, 10]
+	bk.refresh()
+	_say("slip_won_back", one == 2 and int(Land.booky.forest) == 3, "after 5 foes=%d after a hunt=%d" % [one, int(Land.booky.forest)])
+	ow._biome = home
+	Run.captions.clear()
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	var bk = ow.booky
@@ -88,6 +129,7 @@ func run() -> void:
 	Run.data.bk["ruins"] = [200, 20]
 	bk.refresh()
 	_say("ruins_cap", int(Land.booky.ruins) == 2, "ruins=%d (story not ended)" % int(Land.booky.ruins))
+	_slips(bk)
 	# 5. Aggro: a WELL BOOKY foe comes for you, a FUCKING CHILLINGGGGG one does not, but FIGHT still works.
 	var t0 := _foe_test(0, 10.0)
 	_say("aggro0", t0.moved > 1.0, "moved=%.2f" % t0.moved)

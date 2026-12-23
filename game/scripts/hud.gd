@@ -1099,7 +1099,7 @@ func _draw_pause(s: Vector2) -> void:
 		else:
 			draw_rect(r, Color(0.12, 0.11, 0.1, 0.9))
 			draw_rect(r, Color(GOLD.r, GOLD.g, GOLD.b, 0.7), false, 2.0)
-		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (18 if i in [1, 2, 5, 6] else 22), Color.WHITE)
+		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (17 if i in [1, 2, 5, 6] else 22), Color.WHITE)
 	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
 		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
@@ -1107,11 +1107,12 @@ func _draw_pause(s: Vector2) -> void:
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]
 	for i in rows.size():
-		var cx := s.x * 0.5 + (i - 1) * 300.0
+		var cx := s.x * 0.5 + (i - 1) * 330.0
 		_text(rows[i][0], Vector2(cx, y + 44.0), 22, GOLD)
 		var arr: Array = rows[i][1]
 		for j in arr.size():
-			_arrow(Vector2(cx + (j - (arr.size() - 1) * 0.5) * 72.0, y + 78.0), arr[j], Color(1, 1, 1, 0.85), 20.0, 4.0)
+			# Close together, each on the middle of its place (the head reaches 28 one way, the tail 10 the other), so a combo reads as one.
+			_arrow(Vector2(cx + (j - (arr.size() - 1) * 0.5) * 48.0, y + 78.0) - arr[j] * 9.0, arr[j], Color(1, 1, 1, 0.85), 20.0, 4.0)
 
 
 func _draw_result(s: Vector2) -> void:

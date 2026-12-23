@@ -37,6 +37,7 @@ static func code(name: String) -> String:
 		"hoar": return HOAR
 		"sky": return SKY
 		"veil": return VEIL
+		"wash": return WASH
 		"beacon": return BEACON
 		"banner": return BANNER
 		"cloth": return CLOTH
@@ -440,6 +441,15 @@ void sky() {
 }
 """
 
+
+## The phone tier's grey wash over the picture (overworld_drain.gd): a quad laid on the screen in the 3D pass, last of all.
+## Not a canvas layer: one more of those costs 1 MB of video.
+const WASH := """shader_type spatial;
+render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+uniform vec4 col : source_color = vec4(0.0);
+void vertex() { POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0); }
+void fragment() { ALBEDO = col.rgb; ALPHA = col.a; }
+"""
 
 ## The frame's edge, darkened (a canvas item multiplied over the scene; it reads nothing from the screen).
 const VEIL := """
