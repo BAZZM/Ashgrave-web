@@ -236,6 +236,8 @@ static func defaults() -> Dictionary:
 
 		"rival": {},
 
+		"hints": {},
+
 		"bk": {},
 
 		"xpc": 2,
