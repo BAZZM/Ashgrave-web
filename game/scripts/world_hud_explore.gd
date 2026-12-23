@@ -397,7 +397,14 @@ func _draw_clan() -> void:
 		_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
 		if not Look.touch():
 			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
-	if cl != null and cl.planting:
+	if cl != null and cl.planting and Look.cel():
+		var tip := "Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back")
+		var r := Rect2(maxf(h.size.x * 0.5 - 260.0, 480.0), 104, 520, 74)
+		InkUi.slip(h, r)
+		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.why == "" else InkUi.RED)
+		InkUi.words(h, h._font, cl.status(), Vector2(r.get_center().x + 16, r.position.y + 32), 21, Color("#1B6B48") if cl.why == "" else Color("#A8341F"), 430, true)
+		InkUi.words(h, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
+	elif cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
 		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
 

@@ -3,7 +3,7 @@ extends RefCounted
 ## The clan's screens, drawn with the menu set (ink_ui.gd): founding one and its page on hung paper at one side, with the
 ## land in view and its banner beside them, and its vault laid out on cloth like a bank, the bag on a cloth of its own.
 ## The ring on the clan's page is its walls seen from above, north at the top: a stretch each, thicker as it is stronger,
-## red where it is damaged, open where it is down.
+## red where it is damaged, thin while it goes up, open where it is down.
 ## raid.gd's report borrows _paper, _title, _ink, _stroke and _seal.
 
 const Clan := preload("res://scripts/clan.gd")
@@ -214,18 +214,23 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 	_title(st.name, o + Vector2(34, 72), 40, p.size.x - 110, INK, false)
 	var hurt := 0
 	var down := 0
+	var rising := 0
 	for k in Clan.edge(st):
-		var w := Clan.wall(st, k)
-		hurt += 1 if w[1] > 0 and w[1] < int(Clan.TIERS[w[0]].health) else 0
-		down += 1 if w[1] == 0 else 0
+		match _stands(Clan.wall(st, k)):
+			"hurt": hurt += 1
+			"down": down += 1
+			"rising": rising += 1
 	_fort(o + Vector2(122, 196), st)
 	var x := o.x + 238
 	_ink(Clan.STAGES[clampi(int(st.stage), 0, 3)], Vector2(x, o.y + 160), 26, INK, false)
 	var n: int = st.claims.size()
 	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, o.y + 188), 17, INK, false)
 	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, o.y + 212), 17, INK, false)
-	var state := "The walls are whole" if hurt + down == 0 else "%d down, %d damaged" % [down, hurt] if down > 0 else "%d damaged" % hurt
-	_ink(state, Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 else Color("#1B6B48"), false, 180)
+	var parts: Array = []
+	for k: Array in [[down, "down"], [hurt, "damaged"], [rising, "going up"]]:
+		if k[0] > 0:
+			parts.append("%d %s" % k)
+	_ink("The walls are whole" if parts.is_empty() else ", ".join(parts), Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 else Color("#1B6B48"), false, 180)
 
 	var job: Dictionary = _clan().next_job()
 	var mend: Dictionary = _clan().mending()
@@ -241,7 +246,8 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 	else:
 		_head("WALLS", p, 318)
 		_ink("Stone all round. Nothing stronger is known yet.", o + Vector2(34, 354), 17, INK, false)
-	_button(_raise(), "RAISE WALLS", job.left > 0)
+	if job.left > 0:
+		_button(_raise(), "RAISE WALLS", true)
 	if mend.left > 0:
 		_button(_mend(), "MEND", true)
 	var pay: String = _clan().words(mend.cost)
@@ -288,26 +294,35 @@ func _ago(t: int) -> String:
 	return "just now" if s < 60 else "%d min ago" % (s / 60) if s < 3600 else "%d h ago" % (s / 3600) if s < 86400 else "%d d ago" % (s / 86400)
 
 
+## How a stretch stands: "whole", "hurt", "down", or "rising" when all it lacks is paid for.
+func _stands(w: Array) -> String:
+	var full := int(Clan.TIERS[w[0]].health)
+	if w[1] >= full:
+		return "whole"
+	return "rising" if w[2] >= full else "down" if w[1] == 0 else "hurt"
+
+
 ## The camp's walls from above, round the clan's mask.
-func _fort(at: Vector2, st: Dictionary) -> void:
+func _fort(at: Vector2, st: Dictionary, on_cloth := false) -> void:
+	if on_cloth:
+		InkUi.seal(h, at, 104.0, "", false, PAPER)
 	var parts: Array = []
 	for side in 4:
 		for i in Clan.CELLS:
 			var w := Clan.wall(st, Clan.key_of(Clan._edge_at(st, side, i)))
-			var full := int(Clan.TIERS[w[0]].health)
 			# North and east run clockwise, south and west the other way.
 			var turn: float = [-135 + i * 18, -45 + i * 18, 117 - i * 18, 207 - i * 18][side]
-			parts.append([turn, w[0], 0 if w[1] == 0 else 2 if w[1] >= full else 1, side == int(st.gate) and i == 2])
+			parts.append([turn, w[0], _stands(w), side == int(st.gate) and i == 2])
 	h.draw_mesh(InkUi._keep("bag fort %s" % hash(parts), func(pen: InkUi.Pen) -> void:
 		for part: Array in parts:
-			var wide: float = WALLS[part[1]][0]
-			if part[2] == 0:
+			var wide: float = WALLS[part[1]][0] * (0.5 if part[2] == "rising" else 1.0)
+			if part[2] == "down":
 				for d: float in [4.0, 9.0, 14.0]:
 					pen.poly(Transform2D(0.0, Vector2.from_angle(deg_to_rad(part[0] + d)) * 80.0) * InkUi._blob(2.2, 1), Color(RED, 0.8))
 				continue
 			var gate: bool = part[3]
 			_arc(pen, part[0] + 0.4, 17.2, 80.0, wide + 5.0, INK)
-			_arc(pen, part[0] + 1.4, 15.2, 80.0, wide, RED if part[2] == 1 else InkUi.BRASS if gate else WALLS[part[1]][1])
+			_arc(pen, part[0] + 1.4, 15.2, 80.0, wide, RED if part[2] == "hurt" else InkUi.BRASS if gate else WALLS[part[1]][1])
 			if gate:
 				for d: float in [0.5, 17.5]:
 					pen.poly(Transform2D(0.0, Vector2.from_angle(deg_to_rad(part[0] + d)) * 80.0) * InkUi._blob(9.0, 2), INK)), null, Transform2D(0.0, at))
