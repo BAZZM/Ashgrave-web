@@ -8,6 +8,9 @@ extends RefCounted
 
 const Clan := preload("res://scripts/clan.gd")
 const Delf := preload("res://scripts/overworld_delf.gd")
+const Canopy := preload("res://scripts/overworld_canopy.gd")
+## The places made for climbing: [middle, level ground, their red ropes].
+const HIGH := [[Land.DELF, Land.DELF_Y, Delf.ROPES], [Land.CANOPY, Land.CANOPY_Y, Canopy.ROPES]]
 const InkUi := preload("res://scripts/ink_ui.gd")
 const Look := preload("res://scripts/look.gd")
 const DONE := 99
@@ -164,11 +167,11 @@ func _wanted(id: String) -> bool:
 		"build":
 			return _home() and ow.builder().afford("wall")
 		"climb":
-			return _delf(42.0) and not ow.mover.on_top()
+			return _high(42.0) and not ow.mover.on_top()
 		"twice":
-			return _delf(42.0) and ow.mover.on_top()
+			return _high(42.0) and ow.mover.on_top()
 		"drop":
-			return _delf(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
+			return _high(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
 		"clan":
 			return not _held() and _laden() >= LADEN and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and ow.near.is_empty()
 	return false
@@ -193,7 +196,7 @@ func _done(id: String) -> bool:
 		"build":
 			return not (Run.data.builds as Array).is_empty() or shown and ow.build != null and ow.build.active
 		"climb":
-			return _delf(42.0) and ow.mover.on_top()
+			return _high(42.0) and ow.mover.on_top()
 		"twice":
 			return ow.mover.air_jump_count > 0
 		"drop":
@@ -223,8 +226,9 @@ func _can_raise() -> bool:
 	return Clan.edge(st).any(func(k: String) -> bool: return Clan.act(trial, ow.clan._order([k], int(st.stage)), ow.clan.now()) == "")
 
 
-func _delf(reach: float) -> bool:
-	return Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.DELF) < reach
+func _high(reach: float) -> bool:
+	var at := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	return HIGH.any(func(h: Array) -> bool: return at.distance_to(h[0]) < reach)
 
 
 func _foe_below() -> bool:
@@ -241,10 +245,11 @@ func _place() -> Variant:
 					return e.pos + Vector3(0, 2.4, 0)
 		"climb":
 			var best: Variant = null
-			for r: Array in Delf.ROPES.slice(0, 2):  # the two that begin on the ground
-				var p := Vector3(Land.DELF.x + r[0], Land.DELF_Y + r[3] + 0.8, Land.DELF.y + r[1])
-				if best == null or p.distance_to(ow.hero_pos) < (best as Vector3).distance_to(ow.hero_pos):
-					best = p
+			for h: Array in HIGH:
+				for r: Array in h[2]:
+					var p := Vector3(h[0].x + r[0], h[1] + r[3] + 0.8, h[0].y + r[1])
+					if r[2] == 0.0 and (best == null or p.distance_to(ow.hero_pos) < (best as Vector3).distance_to(ow.hero_pos)):
+						best = p
 			return best
 	return null
 

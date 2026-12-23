@@ -56,6 +56,8 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
     what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
     ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.
+  - `game/scripts/overworld_canopy.gd` — the same for Gibbet Wood: giant pines, decks and rope bridges at `Land.CANOPY`
+    (check `canopy`, `canopy_bot.gd`). A further high place adds its middle to `HIGH` in `overworld_hints.gd` and `war_realm.gd`.
   - `game/scripts/region_bot.gd` — finds where a player could get stuck: `node tools/check.js --probe "--autoplay=gather
     --region-test=x0,z0,x1,z1" --timeout=55` lists cut-off patches (TRAP: no way out); a fifth number drops a hero that many times.
   - `game/scripts/view_bot.gd` — asks the drawn triangles what stands between the land's camera and the hero: `node tools/check.js --probe

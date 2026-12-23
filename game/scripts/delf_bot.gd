@@ -7,6 +7,11 @@ var bots
 var ow
 
 const DT := 1.0 / 60.0
+## Which high place: its middle and its level ground (canopy_bot.gd sets its own).
+var middle := Land.DELF
+var base := Land.DELF_Y
+var word := "DELF"
+var shots := SHOTS
 ## Pictures: [camera, looking at, hero, hero's height, hero's turn in degrees], from the ledges' middle.
 const SHOTS := [
 	[Vector3(-38, 7, 20), Vector3(6, 7, -4), Vector2(-27, 13), 0.0, -80.0],
@@ -22,11 +27,11 @@ func _init(owner_bots, owner_world) -> void:
 
 
 func _say(name: String, ok: bool, kv := "") -> void:
-	print("DELF %s ok=%s %s" % [name, ok, kv])
+	print("%s %s ok=%s %s" % [word, name, ok, kv])
 
 
 func _at(p: Vector2) -> Vector3:
-	return Vector3(Land.DELF.x + p.x, 0, Land.DELF.y + p.y)
+	return Vector3(middle.x + p.x, 0, middle.y + p.y)
 
 
 ## The hero at p (from the ledges' middle), on the ledge whose top is `top` (0: the ground), facing d.
@@ -34,7 +39,7 @@ func _put(p: Vector2, top: float, d: Vector2) -> void:
 	bots._ar_put(_at(p), atan2(-d.x, -d.y))
 	if top > 0.0:
 		ow.mover._on = true
-		ow.mover._feet = Land.DELF_Y + top
+		ow.mover._feet = base + top
 		ow.hero_pos.y = ow.mover._feet
 
 
@@ -54,17 +59,20 @@ func _climb(name: String, from: Vector2, top: float, d: Vector2, run_: float, tw
 		if twice and m._vy <= 0.0:
 			m.try_jump()
 		var over: float = ow.terrain.top_under(ow.hero_pos.x, ow.hero_pos.z, m._air_y)
-		bots._ar_step(DT, Vector2.ZERO if over > Land.DELF_Y + want - 0.1 else Vector2(0, -1))
+		bots._ar_step(DT, Vector2.ZERO if over > base + want - 0.1 else Vector2(0, -1))
 		t += DT
 	bots._ar_step(DT, Vector2.ZERO)
-	var up: float = m._feet - Land.DELF_Y
-	_say(name, jumped and absf(up - want) < 0.15, "up=%.2f want=%.2f at=%.1f,%.1f" % [up, want, ow.hero_pos.x - Land.DELF.x, ow.hero_pos.z - Land.DELF.y])
+	var up: float = m._feet - base
+	_say(name, jumped and absf(up - want) < 0.15, "up=%.2f want=%.2f at=%.1f,%.1f" % [up, want, ow.hero_pos.x - middle.x, ow.hero_pos.z - middle.y])
 
 
 func run() -> void:
 	Engine.time_scale = 1.0
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--toff")):
 		await (load("res://scripts/toff_bot.gd") as GDScript).new(bots, ow).run()  # the east land's pictures and climbs
+		return
+	if "--canopy" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--canopy-shot=")):
+		await (load("res://scripts/canopy_bot.gd") as GDScript).new(bots, ow).run()  # Gibbet Wood's lookout
 		return
 	var mid := _at(Vector2.ZERO)
 	bots._ar_put(mid)
@@ -86,15 +94,15 @@ func run() -> void:
 	_put(Vector2(13, 6), 11.0, Vector2(0, -1))
 	var low := 99.0
 	var t := 0.0
-	while ow.hero_pos.z > Land.DELF.y - 19.0 and t < 10.0:
+	while ow.hero_pos.z > middle.y - 19.0 and t < 10.0:
 		bots._ar_step(DT, Vector2(0, -0.6))
-		low = minf(low, ow.mover._feet - Land.DELF_Y)
+		low = minf(low, ow.mover._feet - base)
 		t += DT
 	_say("walkway", low > 10.9 and t < 10.0, "lowest=%.2f t=%.1f" % [low, t])
 	# Under it, on the ground, nothing stops the hero or lifts them.
 	_put(Vector2(9.5, -7.5), 0.0, Vector2(1, 0))
-	await bots._ar_run(2.5, 60, Vector2(0, -0.6), func() -> bool: return ow.hero_pos.x - Land.DELF.x > 15.5)
-	_say("under_walkway", ow.hero_pos.x - Land.DELF.x > 15.0 and not ow.mover.on_top(), "x=%.1f" % (ow.hero_pos.x - Land.DELF.x))
+	await bots._ar_run(2.5, 60, Vector2(0, -0.6), func() -> bool: return ow.hero_pos.x - middle.x > 15.5)
+	_say("under_walkway", ow.hero_pos.x - middle.x > 15.0 and not ow.mover.on_top(), "x=%.1f" % (ow.hero_pos.x - middle.x))
 	# The cache: in reach on the lookout, not from the ground, and its ore reaches the bag once.
 	var C: Vector3 = (load("res://scripts/overworld_delf.gd") as GDScript).CACHE
 	var ore := Run.mat("ember_ore")
@@ -141,15 +149,15 @@ func run() -> void:
 
 
 func _shot(n: int) -> void:
-	var s: Array = SHOTS[n]
+	var s: Array = shots[n]
 	var d := Vector2.UP.rotated(-deg_to_rad(s[4]))
 	_put(s[2], s[3], d)
 	bots._ar_step(DT, Vector2.ZERO)
-	print("DELF shot %d" % n)
+	print("%s shot %d" % [word, n])
 	while true:
 		ow.sky._day = 0.25
 		ow.mover._cam_done = true
-		var o := _at(Vector2.ZERO) + Vector3(0, Land.DELF_Y, 0)
+		var o := _at(Vector2.ZERO) + Vector3(0, base, 0)
 		ow.cam.position = o + s[0]
 		ow.cam.look_at(o + s[1])
 		ow.cam.fov = 62.0

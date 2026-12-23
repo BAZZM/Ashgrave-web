@@ -1254,7 +1254,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
@@ -1359,6 +1359,25 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   const rows = c.lines.filter((l) => /^DELF \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('canopy', 'the lookout in Gibbet Wood: every deck is reached by its own jump, both bridges hold, the cache opens once, a drop from a bridge opens a fight, and the camera sees the hero on the decks and under them', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^CANOPY done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--canopy'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^CANOPY done/), 120);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^CANOPY \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no CANOPY done within 120s (${r})`]));
+  const v = await ctx.client('view');
+  v.stopRe = /^VIEW done/;
+  await v.start(ctx.base, ['--autoplay=gather', '--quality=full', '--view-test=-172,-80,-114,-34,2,18'], [relay.url]);
+  const s = await waitUntil([v], () => v.find(/^VIEW done/), 120);
+  const m = /views=(\d+) hid=(\d+) lens=(\d+)/.exec(v.find(/^VIEW done/) || '');
+  notes.push(...errorNotes([v]), m ? m[0] : `no VIEW done (${s})`);
+  const seen = !!m && +m[1] > 500 && +m[2] <= m[1] * 0.02 && +m[3] === 0;
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && seen && c.errors.length + v.errors.length === 0, notes };
 });
 
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.

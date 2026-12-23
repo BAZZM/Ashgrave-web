@@ -1199,7 +1199,9 @@ skinned mesh in the scene, drawn or not, and by then 31 dressed figures stood ro
 lines (a mesh as large again) and, since the wild foes got ink shadows, a third of that size each. Now a figure not drawn
 for a second gives those meshes up (`mj_figure.gd` `rest`) and has them again the frame it is seen: one past the nearest
 MOST, or off the screen and more than 25 m away (`rig_visual.gd` `_seen`). A villager's ink line left out at a distance
-does the same. In the budget check the fight stop reads 62.4 MB (59.2 when no other region was visited first). Code that reads a figure's `MJMerged` mesh must
+does the same. In the budget check the fight stop reads 62.4 MB (59.2 when no other region was visited first). The larger canvas item
+buffer (`item_buffer_size`, a crash fix) then cost 2 to 3 MB at every stop, so since the same evening every figure but
+the player's leaves its ink line out past 18 m (times its size), not only villagers: 62.5 MB. Code that reads a figure's `MJMerged` mesh must
 allow for null.
 
 A figure at the lens of the camera behind a walking hero is not drawn at all (`rig_visual.gd` `_at_lens`), and a quest's

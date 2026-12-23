@@ -20187,6 +20187,9 @@
     "Vector2(99.0, 55.0)"
    ],
    "CANAL_K": 1.5,
+   "CANOPY": "Vector2(-140.0, -60.0)",
+   "CANOPY_R": 31.0,
+   "CANOPY_Y": 1.6,
    "CHUNK": 40.0,
    "DELF": "Vector2(168.0, -28.0)",
    "DELF_R": 34.0,
