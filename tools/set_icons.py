@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""The menu pictures of the tier IV and V armour, drawn from the models the hero wears (tools/parts/oni/*.glb).
+
+Each piece is turned to a three-quarter view, shaded in flat steps with one light, given an ink line where it ends or
+folds, and saved as the 96 px WebP the game reads (game/scripts/art.gd). Needs numpy and Pillow only.
+
+  python3 tools/set_icons.py [--out=DIR] [id ...]     game/art/icon_<id>.webp, or into DIR for a look first
+"""
+import json
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+PARTS = ROOT / "tools/parts/oni"
+BIG = 768        # drawn at this size, saved at SIZE
+SIZE = 96
+INK = np.array([13, 15, 26]) / 255.0
+BONE = np.array([239, 233, 220]) / 255.0
+
+BODY = ["torso_%s", "shoulder_l_%s", "shoulder_r_%s", "skirt_%s"]
+SET_ICONS = {}   # item id: (model names, turn, tilt, roll) in degrees
+for name, helm, armour, shield in [("ronin", "kabuto", "plate", "tate"), ("shogun", "kabuto", "plate", "tate"),
+                                   ("fox", "mask", "wraps", "fan"), ("raven", "mask", "shroud", "fan")]:
+    SET_ICONS[f"{name}_{helm}"] = (["head_" + name], 32, 8, 0)
+    SET_ICONS[f"{name}_{armour}"] = ([p % name for p in BODY], 26, 8, 0)
+    SET_ICONS[f"{name}_{shield}"] = (["shield_" + name], 24, 8, -14 if shield == "tate" else 20)
+
+
+def load(name):
+    """Triangles (n, 3, 3), corner normals (n, 3, 3) and colours (n, 3; sRGB) of one part."""
+    b = (PARTS / (name + ".glb")).read_bytes()
+    size = struct.unpack("<I", b[12:16])[0]
+    j, blob = json.loads(b[20:20 + size]), b[28 + size:]
+
+    def read(i):
+        a = j["accessors"][i]
+        v = j["bufferViews"][a["bufferView"]]
+        kind = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[a["componentType"]]
+        wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
+        at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        step = v.get("byteStride", 0) or wide * np.dtype(kind).itemsize
+        raw = np.ndarray((a["count"], wide), kind, blob, at, (step, np.dtype(kind).itemsize))
+        return raw[:, 0] if wide == 1 else raw
+
+    tris, normals, colours = [], [], []
+    for mesh in j["meshes"]:
+        for p in mesh["primitives"]:
+            idx = read(p["indices"]).astype(int).reshape(-1, 3)
+            tris.append(read(p["attributes"]["POSITION"])[idx])
+            normals.append(read(p["attributes"]["NORMAL"])[idx])
+            lin = np.array(j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorFactor"][:3])
+            colours.append(np.repeat([np.where(lin < 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)], len(idx), 0))
+    return np.concatenate(tris), np.concatenate(normals), np.concatenate(colours)
+
+
+def turned(turn, tilt, roll):
+    y, x, z = np.radians([turn, tilt, roll])
+    ry = np.array([[np.cos(y), 0, np.sin(y)], [0, 1, 0], [-np.sin(y), 0, np.cos(y)]])
+    rx = np.array([[1, 0, 0], [0, np.cos(x), -np.sin(x)], [0, np.sin(x), np.cos(x)]])
+    rz = np.array([[np.cos(z), -np.sin(z), 0], [np.sin(z), np.cos(z), 0], [0, 0, 1]])
+    return rz @ rx @ ry
+
+
+def draw(names, turn, tilt, roll):
+    parts = [load(n) for n in names]
+    tris, normals, colours = (np.concatenate([p[i] for p in parts]) for i in range(3))
+    m = turned(turn, tilt, roll)
+    tris, normals = tris @ m.T, normals @ m.T
+    lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
+    k = BIG * 0.9 / max(hi[0] - lo[0], hi[1] - lo[1])
+    mid = (lo + hi) / 2
+    px = np.stack([(tris[..., 0] - mid[0]) * k + BIG / 2, BIG / 2 - (tris[..., 1] - mid[1]) * k, tris[..., 2]], -1)
+
+    depth = np.full((BIG, BIG), -1e9)
+    face = np.zeros((BIG, BIG, 3))
+    base = np.zeros((BIG, BIG, 3))
+    for t, n, c in zip(px, normals, colours):
+        x0, y0 = np.maximum(np.floor(t[:, :2].min(0)).astype(int), 0)
+        x1, y1 = np.minimum(np.ceil(t[:, :2].max(0)).astype(int) + 1, BIG)
+        (ax, ay, _), (bx, by, _), (cx, cy, _) = t
+        area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+        if abs(area) < 1e-9 or x1 <= x0 or y1 <= y0:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        w1 = ((gx - ax) * (cy - ay) - (gy - ay) * (cx - ax)) / area
+        w2 = ((bx - ax) * (gy - ay) - (by - ay) * (gx - ax)) / area
+        w0 = 1 - w1 - w2
+        z = w0 * t[0, 2] + w1 * t[1, 2] + w2 * t[2, 2]
+        hit = (w0 >= 0) & (w1 >= 0) & (w2 >= 0) & (z > depth[y0:y1, x0:x1])
+        depth[y0:y1, x0:x1][hit] = z[hit]
+        nn = w0[..., None] * n[0] + w1[..., None] * n[1] + w2[..., None] * n[2]
+        face[y0:y1, x0:x1][hit] = nn[hit]
+        base[y0:y1, x0:x1][hit] = c
+    there = depth > -1e8
+    face /= np.maximum(np.linalg.norm(face, axis=-1, keepdims=True), 1e-6)
+    face[face[..., 2] < 0] *= -1  # the inside of an open piece
+
+    # Flat steps, the darks lifted so a piece reads at 48 px on red cloth, bone where the light falls full on it.
+    light = np.array([-0.55, 0.62, 0.56])
+    lit = face @ (light / np.linalg.norm(light))
+    tone = np.select([lit > 0.5, lit > 0.05], [1.0, 0.68], 0.4)[..., None]
+    col = np.clip((base ** 0.95) * 1.25 * tone, 0, 1)
+    shine = (lit > 0.86)[..., None]
+    col = np.where(shine, col * 0.35 + BONE * 0.65, col)
+
+    # Ink: the outline, and every step in depth or sharp fold inside it.
+    size = hi.max() - lo.min()
+    line = np.zeros((BIG, BIG), bool)
+    for ax in (0, 1):
+        jump = np.abs(np.diff(np.where(there, depth, -9), axis=ax)) > 0.035 * min(1.0, k ** -1 * BIG)
+        fold = (np.take(face, range(1, BIG), ax) * np.take(face, range(0, BIG - 1), ax)).sum(-1) < 0.45
+        both = np.take(there, range(1, BIG), ax) & np.take(there, range(0, BIG - 1), ax)
+        edge = jump | (fold & both)
+        line |= np.pad(edge, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)])
+    fat = lambda a, n: np.array(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(n))) > 127
+    inner, rim = fat(line, 7), fat(there, 23)
+    col = np.where((inner | ~there)[..., None], INK, col)
+    rgba = np.dstack([col, rim]) * 255
+    return Image.fromarray(rgba.astype(np.uint8), "RGBA").resize((SIZE, SIZE), Image.LANCZOS)
+
+
+def main():
+    out, ids = ROOT / "game/art", []
+    for a in sys.argv[1:]:
+        if a.startswith("--out="):
+            out = Path(a[6:])
+        else:
+            ids.append(a)
+    out.mkdir(parents=True, exist_ok=True)
+    for i in ids or SET_ICONS:
+        draw(*SET_ICONS[i]).save(out / f"icon_{i}.webp", quality=88, method=6)
+        print(i, (out / f"icon_{i}.webp").stat().st_size)
+
+
+if __name__ == "__main__":
+    main()
