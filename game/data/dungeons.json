@@ -173,7 +173,7 @@
       {"id": "sw2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 4, "work": 6, "link": "sw2_l3", "room": "sw2_mill", "pos": [-5.9, 0], "label": "The cracked wall"},
       {"id": "sw2_sluice", "type": "gate", "role": "twist", "room": "sw2_lock", "pos": [3.2, 0], "yaw": -90, "label": "The sluice", "weight": 0.9, "rank": "guardian", "swing": 2.4, "link": "sw2_l5"},
       {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 7.4], "rect": [0, -64, 3, 16], "every": 3.0, "pattern": "L", "posts": [[-1.25, 0]]},
-      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 5], "gusts": 2, "pattern": "LR", "tip": 1.0, "weights": [{"at": 0.5, "period": 2.8}, {"at": 0.82, "period": 2.8, "phase": 0.4}]}
+      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 5], "gusts": 3, "pattern": "LRR", "tell": 1.0, "tip": 1.0, "weights": [{"at": 0.7, "period": 2.8}, {"at": 0.9, "period": 2.8, "phase": 0.4}]}
      ]
     },
     {
@@ -221,9 +221,9 @@
      "pieces": [
       {"id": "sw3_log", "type": "balance", "role": "twist", "room": "sw3_posts", "pos": [0, 4], "gusts": 4, "pattern": "RLLR", "drift": 0.32, "tip": 1.0, "tell": 0.95},
       {"id": "sw3_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 6, "work": 6, "link": "sw3_l3", "room": "sw3_weir", "pos": [-5.9, 0], "label": "The roots"},
-      {"id": "sw3_wind", "type": "wind", "role": "twist", "room": "sw3_span", "pos": [0, 8.2], "rect": [0, -73, 2.4, 12], "every": 2.4, "pattern": "LRR", "push": 1.1},
+      {"id": "sw3_wind", "type": "wind", "role": "twist", "room": "sw3_span", "pos": [0, 8.2], "rect": [0, -73, 2.4, 12], "every": 2.1, "pattern": "LRR", "push": 1.25},
       {"id": "sw3_wire", "type": "balance", "role": "test", "room": "sw3_still", "pos": [0, 8], "gusts": 4, "pattern": "LRRL", "tip": 0.55},
-      {"id": "sw3_chain", "type": "gate", "role": "twist", "room": "sw3_twin", "pos": [3.2, -6.7], "label": "The great weight", "weight": 0.97, "rank": "guardian", "swing": 2.2, "link": "sw3_l6"},
+      {"id": "sw3_chain", "type": "gate", "role": "twist", "room": "sw3_twin", "pos": [3.2, -6.7], "label": "The great weight", "weight": 0.93, "rank": "guardian", "swing": 2.2, "link": "sw3_l6"},
       {"id": "sw3_heard", "type": "sleeper", "room": "sw3_twin", "foes": ["sw3_tc"], "wakes_on": ["noise:sw3_chain"]}
      ]
     }
@@ -234,7 +234,7 @@
    "level": 10,
    "par": 1320,
    "fall_hurt": 0.15,
-   "entrance": {"at": [-100, -22], "yaw": 0},
+   "entrance": {"at": [-108, -20], "yaw": 0},
    "reward": {"gold": 320, "item": "wickkeepers_hood"},
    "theme": {"kit": "vault", "wall": 4.8},
    "floors": [
@@ -322,7 +322,7 @@
       {"id": "lv2_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 6, "link": "lv2_l3", "room": "lv2_court", "pos": [6.4, 0], "label": "The seam"},
       {"id": "lv2_statue", "type": "deflect", "role": "twist", "room": "lv2_court", "pos": [3.8, -5.6], "label": "The statue", "spots": [[-3, 1.5], [2.6, 2]], "targets": [[-4.6, -5.9, 2.0], [-6.6, 3.4, 1.6]], "order": [1, 0], "within": 14, "volley": 2, "look": "gong"},
       {"id": "lv2_shutter", "type": "gate", "role": "test", "room": "lv2_dark", "pos": [-3.1, -3.6], "yaw": 90, "label": "The shutter", "weight": 0.95, "swing": 2.6},
-      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 16, "keep": false}
+      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 18, "keep": false}
      ]
     },
     {
@@ -360,8 +360,8 @@
      "pieces": [
       {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17, "volley": 2},
       {"id": "lv3_forge", "type": "gather", "side": true, "role": "free", "kind": "forge", "level": 10, "work": 4, "needs": ["foe:lv3_breaker", "piece:lv3_twist"], "room": "lv3_ring", "pos": [-5.4, 5.6], "label": "The brazier"},
-      {"id": "lv3_beam", "type": "balance", "role": "test", "room": "lv3_blind", "pos": [0, 5], "gusts": 2, "pattern": "LR", "tip": 0.7},
-      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 10}
+      {"id": "lv3_beam", "type": "balance", "role": "test", "room": "lv3_blind", "pos": [0, 5], "gusts": 3, "pattern": "LRL", "tip": 0.8},
+      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 13}
      ]
     }
    ]

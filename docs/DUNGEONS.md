@@ -230,6 +230,7 @@ func bot_hint() -> Dictionary:
 
 - Lifecycle: `setup`, `load_state` when something was stored, `tick(dt)` (steps of at most 0.05 s, not during duels or
   menus). `steers = true` puts `steer(dir, dt)` between the player's hands and the walk (balance, wind, mud).
+- A door a piece moves itself: `dg.build.door_lift(link, 0..1)` and `door_hide(link)`. The sound of a step: `dg.build.step_sound(surface)`.
 - Ask of the hall: `bodies()`, `hurt(share)`, `failed(self)`, `throw_hero(dir)`, `place_hero(p)`, `beam_under()`, `piece(id)`,
   `say(text)`, `set_fact`, `has_fact`, `emit_event`. A piece may add to `dg.plan.solids` (`{"id", "rect", "y", "h", "on"}`) and
   change a surface in `dg.plan.surfs` (a raft, a torn floor).
@@ -359,6 +360,8 @@ One change at a time, then the same seeds again. Under five runs a pass rate is 
 - A piece that gives the robot's answers itself asks the player: `dg.bot.hand(self, <seconds before the blow it would answer>, <number of the blow in this try>)`
   (`-INF`: no answer), and `dg.bot.errs(self)` for whether this try holds a wrong one. A piece that does neither plays
   as `perfect` whatever the player, and its rows then say nothing about difficulty.
+- A swipe that is one of a puzzle's strokes, not an answer to a blow, says `"puzzle": true` (given at the player's pace). A `go` that
+  must follow a room's `nav` points says `"nav": true`. Presses a second: `dg.bot.mash_time(self)`; leaning on a beam: `dg.bot.slack()`.
 - For a puzzle solved by `go` or `use`, add `"wrong": {another hint}`: what a wrong guess would do.
 - Count time in `tick(delta)` only. Real time (`Time.get_ticks_msec`, tweens, timers) runs at another speed under the robot.
 - In the data: `"role": "taught" | "twist" | "test" | "free"` (else the first of its type is the taught one and the last the
@@ -417,16 +420,25 @@ The floor plans are dropped from memory once the entrances stand (0.6 MB the pho
 
 | Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
 |---|---|---|---|---|
-| `still_water` | 131, 41: the Delf's southern outer edge, 37 m east of the river | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
-| `lantern_vault` | -100, -22: the forest, 21 m off the road | 10, 22 min | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
+| `still_water` | 72, 15: the meadow by the river, 18 m off the road | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
+| `lantern_vault` | -108, -20: the forest, 18 m off the road | 10, 22 min | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
 | `paper_keep` | 147, -139: the ruins, 20 m off the road | 16, 25 min | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
 
 A hall's boss has `"when": ["hall:<id>"]`, which is never true on the land, so it stands only in its hall. Give it
 `"rank": "guardian"` there: without a rank a boss on a beam is beaten by its first broken guard.
 
-**Stand-ins.** The puzzle pieces of the three halls are levers for now. Each carries `wants`: the `type` it is to become and
-the data drafted for it. To put the real piece in, take the keys of `wants` in place of `"type": "lever"` and keep the `id`,
-which the doors wait for. A room's `wants_laws` is the same for laws that are not built yet; a finished hall has neither.
+**Laid out.** One idea a hall: Still Water balance (logs, beams, counterweights, wind), the Lantern Vault light and bolts
+(targets, lantern lines, dark), the Paper Keep reading (signs, bell order, torn floors). A hall teaches it, tests it, twists
+it with a second verb or a law, and the boss's room is the last use of it. What fails costs something (a fight below, a
+`sleeper` woken, a relit flame) and never sends the hero back to the door. `gather` pieces are side ways only. A sign whose
+`clue` is a foe that is already beaten shows its order faintly after two failed tries, so the door can always be opened.
+
+**Rows of a foe** may carry `"role": "striker" | "archer" | "healer" | "hexer"`; nothing in the halls reads it yet, it is for group fights.
+
+**Draws.** Figures and fittings further than `SEEN` (`dungeon.gd`), or behind a shut door of another room, are not drawn; a
+door with `"look": "gate"` is seen through. A new foe is some 15 draws in every room that sees it.
+
+@@TABLE@@
 
 ### Movement pieces
 
@@ -487,7 +499,7 @@ right half, stands fast; begun within 0.2 s of the blow it is a perfect block an
 **Lines**, each `HALL piece=<id> type=<t> ...`: `begin try=n`; `gust=n grade=<g> left_ms=<ms before the blow, - after>`; `result=crossed|fell|back
 tries= first=0|1 t= gusts= perfect= ok= held= late= miss= wrong= margins=<grade:ms,...>` and the numbers in force; a gather prints `result=solved`.
 
-**The robot's hand**: `--answer=<mode>[,<mode>...]`, one per try of a piece, the last for the rest: `perfect` (default), `ok`, `late`,
+**The robot's hand**: with no `--answer=` the robot answers as its player does (`dg.bot.hand`). `--answer=<mode>[,<mode>...]`, one per try of a piece, the last for the rest: `perfect`, `ok`, `late`,
 `miss`, `wrong`, or `mix` (seeded human error). The piece answers for the robot itself, whatever it is walking to.
 ### Combat pieces and laws
 
