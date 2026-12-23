@@ -10,6 +10,8 @@ or project.godot. Only these results are copied back into game/:
   game/assets/<path>.import            remap files the runtime needs (commit them)
   game/.godot/imported/<hash>.scn/.ctex  the imported forms (commit them)
   game/.godot/uid_cache.bin            original entries kept, res://assets/ entries merged in
+Desktop-only sources live in assets_src/desk/<path> and appear as res://desk/<path>: their results go to game/desk/ and so into the
+desktop add-on (docs/PERF_BUDGET.md, "Tier-aware assets"); their uids stay out of the core pack's cache, nothing asks for them by uid.
 Nothing is written when assets_src/ is empty. Re-run after any source change.
 """
 import argparse
@@ -28,8 +30,20 @@ SRC = ROOT / "assets_src"
 DEFAULT_GODOT = "/home/claude/godot/Godot_v4.5.2-stable_linux.x86_64"
 # Import options that differ from Godot's defaults, by assets_src/ prefix. The rig meshes need no LODs (characters
 # are small on screen), no separate shadow meshes and no tangents (no normal maps): less buffer memory on the phone.
-PARAMS = {"rig/": {".glb": ["meshes/ensure_tangents=false", "meshes/generate_lods=false", "meshes/create_shadow_meshes=false"]}}
+PLAIN = {".glb": ["meshes/ensure_tangents=false", "meshes/generate_lods=false", "meshes/create_shadow_meshes=false"]}
+PARAMS = {"rig/": PLAIN, "desk/": PLAIN}
 RAW = {".glb", ".gltf", ".png", ".jpg", ".jpeg", ".webp", ".wav", ".ogg"}
+
+
+def res_path(rel) -> Path:
+    """Where a source (its path under assets_src/) stands under res://: desk/ at the root, the rest under assets/."""
+    rel = Path(rel)
+    return rel if rel.parts[0] == "desk" else Path("assets") / rel
+
+
+def imports(stage: Path) -> list:
+    """The .import files this tool may have made in a copy of game/."""
+    return sorted(p for d in ("assets", "desk") for p in (stage / d).rglob("*.import"))
 
 
 def read_uids(path: Path):
@@ -67,7 +81,7 @@ def main() -> int:
         stage = Path(tmp) / "game"
         shutil.copytree(GAME, stage)
         for s in sources:
-            dst = stage / "assets" / s.relative_to(SRC)
+            dst = stage / res_path(s.relative_to(SRC))
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(s, dst)
         # Re-import the sources from scratch. Leaving their old .import files (and uids) in the stage makes
@@ -75,10 +89,10 @@ def main() -> int:
         # run after a source change failed. Other assets (e.g. assets/test) are left alone.
         stems = {(s.parent, s.stem) for s in sources}
         gone = set()
-        for imp in list((stage / "assets").rglob("*.import")):
+        for imp in imports(stage):
             name = imp.name[:-len(".import")]
-            own = (SRC / imp.relative_to(stage / "assets").parent / name).is_file()
-            ext = any(name.startswith(stem + "_") and imp.parent == (stage / "assets" / par.relative_to(SRC)) for par, stem in stems)
+            own = any(imp.parent == stage / res_path(s.relative_to(SRC)).parent and s.name == name for s in sources)
+            ext = any(name.startswith(stem + "_") and imp.parent == stage / res_path((par / stem).relative_to(SRC)).parent for par, stem in stems)
             if own or ext:
                 gone.add("res://" + imp.relative_to(stage).as_posix()[:-len(".import")])
                 imp.unlink()
@@ -87,7 +101,7 @@ def main() -> int:
             for pre, by_ext in PARAMS.items():
                 if rel.startswith(pre) and s.suffix.lower() in by_ext:
                     importer = "scene" if s.suffix.lower() in (".glb", ".gltf") else "texture"
-                    (stage / "assets" / (rel + ".import")).write_text(
+                    (stage / res_path(rel + ".import")).write_text(
                         '[remap]\n\nimporter="%s"\n\n[params]\n\n%s\n' % (importer, "\n".join(by_ext[s.suffix.lower()])))
         stage_cache = stage / ".godot" / "uid_cache.bin"
         write_uids(stage_cache, [e for e in read_uids(stage_cache) if e[1] not in gone])
@@ -107,7 +121,7 @@ def main() -> int:
 
         # Every .import under assets/ in the stage (sources plus files the importer extracted, e.g. glb textures).
         copied = []
-        for imp in sorted((stage / "assets").rglob("*.import")):
+        for imp in imports(stage):
             rel = imp.relative_to(stage)
             text = imp.read_text()
             dests = re.search(r'dest_files=\[(.*?)\]', text).group(1)

@@ -54,6 +54,14 @@ Tiled ninja roofs, bonsai pines, mist, paper charms. No diamonds or kites, no to
 `overworld_toff.gd` (lazy, `STEP_TOFF` in `overworld_terrain.gd`): everything that stands in the east land. Its `open(p)`
 keeps the land's scatter off what it builds.
 
+**The models (desktop tier).** The Cow, the Calf, loose boulders, two gates and the pines are Blender models: sources
+`docs/art-to-3d/modular/oni/{rock,gate,pine}_*.glb`, copied to `assets_src/desk/toff/` (git-ignored) and imported with
+`tools/import_assets.py --godot PATH` to `game/desk/toff/`, so they ship in the desktop add-on. `game/desk/toff_models.gd` (also in the
+add-on, asked for with `Run.desk`) places them, colours them by their parts' material names, and holds the ledges a body stands on
+(`COW`, `CALF`: boxes in each model's frame, within 0.35 m of its shelves). The phone tier, and a desktop without the add-on, keeps
+`overworld_toff.gd`'s boxes with their own ledges. The Cow's sheer face looks north; the ways up are the big boulder at its west end, the
+east end's shelf, and a stride from the hill behind. If a model changes, read its shelves again.
+
 Pictures and climbs (`toff_bot.gd`): `node tools/check.js --probe "--autoplay=gather --delf-test --toff-shot=N" --viewport=1280x720
 --shots=DIR` holds one view: 0 the Grove, 1 tea house, 2 town, 3 bridge, 4 stepping stones, 5 manor, 6 crosses, 7 baths, 8 Cow and
 Calf, 9 the Cow, 10 the Twelve, 11 cairn, 12 Badger, 13 Neb, 14 Pancake, 15 Tarn, 16 Verbeia, 17 from above. `--toff-test` in its
