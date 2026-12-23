@@ -22,18 +22,29 @@ var _miss_skip := false
 var golden := ""
 var _gname := ""
 var _g_set := false
+var _mash_at := 0
 
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
 
 
+## Presses in a clash at `rate` a second by the clock, not one every few frames: a headless browser draws about eight
+## frames a second, and a bot that pressed every other frame lost clashes a player's hand wins (duel-lock missed).
+func _mash(rate: float) -> void:
+	var now := Time.get_ticks_msec()
+	var gap := int(1000.0 / rate)
+	_mash_at = maxi(_mash_at, now - 3 * gap)
+	while _mash_at <= now and d.lock >= 0.0:
+		_mash_at += gap
+		d.input_lock_push()
+
+
 func _pvp_bot() -> void:
 	var clash_test := Run.args_ask(["--clash"])
 	if d.lock >= 0.0:
-		# A clash: mash, a press every other frame (the decider) or every third (the other).
-		if Engine.get_process_frames() % (2 if d.pvp_net._cl_decider else 3) == 0:
-			d.input_lock_push()
+		# A clash: mash, the decider faster than the other.
+		_mash(12.0 if d.pvp_net._cl_decider else 8.0)
 		return
 	if Time.get_ticks_msec() < d.pvp_exec_until and d.pvp_net._pvp_cool <= 0.0 and d.p_state == Duel.PState.READY:
 		# The other player's posture is broken: execute, whatever the turn.
@@ -415,7 +426,14 @@ func hold_now(what: String) -> void:
 
 ## How close to the blow the bot dodges: under tick combat (docs/TICK_COMBAT.md) never less than one tick.
 func _soon() -> float:
-	return maxf(0.12, Tick.TICK) if Tick.on else 0.12
+	return maxf(0.12, Tick.TICK) if Tick.on else maxf(0.12, _frame(0.3))
+
+
+## A little more than one frame of fight time, `most` at most. The bot acts once a frame, so a blow less than a frame
+## away is its last chance at it: a headless browser can take a quarter of a second over a frame of a fight on the land,
+## and a bot that waited for the last 0.12 s was struck in the frame that skipped them (bosses missed).
+func _frame(most: float) -> float:
+	return minf(d.get_process_delta_time() * 1.3, most)
 
 
 ## `--botswitch=<seconds>`: in a group fight, turn to the first flank this often.
@@ -578,12 +596,11 @@ func _tick_bot() -> void:
 				# Test bot: lands every parry inside the perfect window (the plain bot almost never does).
 				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
-			elif d._bot != "perfect" and d.e_timer <= d.window() * 0.6 and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
+			elif d._bot != "perfect" and d.e_timer <= maxf(d.window() * 0.6, 0.0 if Tick.on else _frame(d.window())) and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
 		Duel.EState.OPEN, Duel.EState.FINISHER:
-			# A clash: mash with presses (the tap/click/SPACE path), every other frame.
+			# A clash: mash with presses (the tap/click/SPACE path).
 			if d.lock >= 0.0:
-				if Engine.get_process_frames() % 2 == 0:
-					d.input_lock_push()
+				_mash(12.0)
 			elif d.p_state == Duel.PState.READY:
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))

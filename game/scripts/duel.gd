@@ -153,6 +153,9 @@ var _sparing := false
 var was_in_tower := false
 
 var started := false
+## The longest the opening waits for the fighters' figures (_process), and when that wait ends.
+const LOAD_WAIT_MS := 8000
+var _load_wait := 0
 var paused := false
 var e_state := EState.INTRO
 ## The timers of the fight are whole ticks under tick combat (Tick.q; docs/TICK_COMBAT.md), plain seconds otherwise.
@@ -523,6 +526,7 @@ func begin() -> void:
 	if started:
 		return
 	started = true
+	_load_wait = Time.get_ticks_msec() + LOAD_WAIT_MS
 	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
 	if not others.is_empty():
 		teach("pack", "MORE THAN ONE. SWIPE TOWARD WHOEVER STRIKES. A SHOT: SWIPE UP.")
@@ -624,9 +628,11 @@ func _process(delta: float) -> void:
 	if Time.get_ticks_msec() < _hold_until:
 		return
 	# The opening waits while a fighter is still hidden for its outfit (mj_figure.gd _veil; at most its VEIL_MS), so
-	# the foe's taunt is seen and it never attacks an empty stage. The fight's clock does not run meanwhile, so tick
-	# combat counts the same ticks however long the files took. Not in a two-player duel: both sides share its timing.
-	if e_state == EState.INTRO and pvp.is_empty() and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"hidden_under", self) == true:
+	# the foe's taunt is seen and it never attacks an empty stage; and while any piece of a fighter is still being put
+	# on (fight_loading: such a frame can be long enough to hide a blow), for LOAD_WAIT_MS at most. The fight's clock does
+	# not run meanwhile, so tick combat counts the same ticks however long the files took. Not in a two-player duel:
+	# both sides share its timing.
+	if e_state == EState.INTRO and pvp.is_empty() and Time.get_ticks_msec() < _load_wait and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"fight_loading", self) == true:
 		return
 	if Tick.on:
 		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);
