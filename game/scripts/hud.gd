@@ -642,7 +642,7 @@ func _draw() -> void:
 
 
 func _draw_banners(s: Vector2) -> void:
-	var by := s.y * 0.3
+	var by := maxf(s.y * 0.3, 242.0) if _crowd() else s.y * 0.3  # clear of the beat strip
 	for b in _banners:
 		var k2: float = b.age / b.life
 		var bc: Color = b.color

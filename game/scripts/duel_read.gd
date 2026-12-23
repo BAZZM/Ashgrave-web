@@ -289,7 +289,7 @@ static func grade(hud: Control, duel: Duel, s: Vector2) -> void:
 				word = ("WRONG WAY, AND " if not right else "") + "%.2fs TOO EARLY" % (left - win)
 			else:
 				word = "WRONG WAY"
-	var y := c.y + ((62.0 if flank else 96.0) if need != "U" and need != "D" else LENGTH * (0.27 if flank else 0.42) + 34.0)
+	var y := c.y + ((74.0 if flank else 96.0) if need != "U" and need != "D" else LENGTH * 0.42 + (22.0 if flank else 34.0))
 	if g.kind in ["swipe", "none", "late"] and win > 0.0:
 		# The strip: `span` seconds before the blow on the left, the blow at 5/6, a little after it on the right.
 		var w := 230.0

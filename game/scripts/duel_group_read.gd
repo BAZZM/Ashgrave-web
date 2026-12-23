@@ -11,7 +11,7 @@ extends RefCounted
 ## The guide switch (`Run.data.assist`) takes the strip, the arrows and the numbers away; a veil does the same and says so.
 
 const Read := preload("res://scripts/duel_read.gd")
-const Tune := preload("res://scripts/combat_tune.gd")
+const Look := preload("res://scripts/look.gd")
 
 const BONE := Read.BONE
 const EMBER := Read.EMBER
@@ -54,6 +54,11 @@ static func veiled(duel: Duel) -> bool:
 ## The strip, the arrows and the numbers show.
 static func guided(duel: Duel) -> bool:
 	return bool(Run.data.assist) and not veiled(duel)
+
+
+## Small words are a size up on a phone, where the picture is a hand wide.
+static func _px(size: int) -> int:
+	return size + 4 if Look.touch() else size
 
 
 static func _pulse(clock: float, rate: float) -> float:
@@ -120,7 +125,7 @@ static func _tell(hud: Control, b: Dictionary, c: Vector2, clock: float) -> void
 	if b.need == "":
 		for side in [-1.0, 1.0]:
 			hud._chevrons(c + Vector2(side * (34.0 + 16.0 * fill), 0), side, Color(col, 0.55 + 0.45 * fill))
-		hud._text("DODGE", c + Vector2(0, 52), 20, col)
+		hud._text("DODGE", c + Vector2(0, 52), _px(20), col)
 		return
 	# The moment the window opens, once and not as a flicker: a ring that grows from the stroke.
 	var flash := 0.0 if bool(Run.data.get("calm", false)) else clampf(1.0 - (b.window - b.lands) / 0.12, 0.0, 1.0)
@@ -131,7 +136,7 @@ static func _tell(hud: Control, b: Dictionary, c: Vector2, clock: float) -> void
 	Read.arrow(hud, c, Read.DIRS[b.need], SMALL, col, fill, b.open, b.open and b.lands <= b.perfect, flash if b.open else 0.0, _pulse(clock, 30.0))
 	var word := "CUT THE SEAL" if b.kind == "hex" else ("DEFLECT" if b.kind == "shot" else ("NO BLOCK" if b.heavy else ""))
 	if word != "":
-		hud._text(word, c + Vector2(0, Read.LENGTH * SMALL * 0.5 + 24.0 if b.need in ["U", "D"] else 40.0), 17, col)
+		hud._text(word, c + Vector2(0, Read.LENGTH * SMALL * 0.5 + 24.0 if b.need in ["U", "D"] else 40.0), _px(17), col)
 
 
 # ---------------------------------------------------------------- strokes
@@ -301,8 +306,8 @@ static func _seals(hud: Control, seals: Array, clock: float) -> void:
 				_eye(hud, c, 15.0, bone)
 		hud.draw_rect(Rect2(c + Vector2(-h, h + 5), Vector2(h * 2.0, 5)), ink)
 		hud.draw_rect(Rect2(c + Vector2(-h, h + 6), Vector2(h * 2.0 * left, 3)), Color(VIOLET, a))
-		hud._text(NAMES.get(st.id, ""), c + Vector2(0, h + 25), 15, bone)
-		x += 76.0
+		hud._text(NAMES.get(st.id, ""), c + Vector2(0, h + 25), _px(15), bone)
+		x += 84.0
 
 
 ## A closed eye.
@@ -328,7 +333,8 @@ static func _veil(hud: Control, seals: Array, clock: float) -> void:
 	for i in 9:
 		var x := r.position.x + r.size.x * (0.05 + 0.112 * i) + 9.0 * sin(i * 5.0)
 		var drop := 9.0 + 13.0 * absf(sin(i * 2.3 + 0.6))
-		Read.brush(hud, Vector2(x, r.end.y - 6.0), Vector2(x, r.end.y + drop), 6.0, Color(INK, 0.85), 0.0)
+		hud.draw_line(Vector2(x, r.end.y - 6.0), Vector2(x, r.end.y + drop), Color(INK, 0.9), 3.0)
+		hud.draw_circle(Vector2(x, r.end.y + drop), 3.5, Color(INK, 0.9))
 	var c := r.get_center()
 	_eye(hud, c + Vector2(-86, -2), 15.0, VIOLET)
 	_eye(hud, c + Vector2(86, -2), 15.0, VIOLET)
@@ -375,7 +381,7 @@ static func _mend(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
 		hud.draw_circle(p, 8.5, Color(INK, 0.85))
 		hud.draw_circle(p, 6.0, JADE.lerp(Color.WHITE, 0.25) if lit else Color(JADE.darkened(0.55), 0.9))
 	hud.draw_arc(a, tall + 14.0, -PI * 0.5, -PI * 0.5 + TAU * done, 40, JADE, 3.0, true)
-	hud._text("CHANT: STRIKE THE HEALER", Vector2(clampf(a.x, 130.0, s.x - 130.0), a.y + tall + 38.0), 17, JADE)
+	hud._text("CHANT: STRIKE THE HEALER", Vector2(clampf(a.x, 130.0, s.x - 130.0), a.y + tall + 38.0), _px(17), JADE)
 
 
 # ---------------------------------------------------------------- the discs
@@ -426,4 +432,4 @@ static func disc(hud: Control, duel: Duel, i: int, clock: float) -> void:
 			hud.draw_circle(c, rad - 7.0, Color(BLOOD, 0.35 + 0.25 * _pulse(clock, 16.0)))
 		glyph(hud, str(o.get("role", "")), c, rad * 0.46, BONE)
 	var full: String = (o.def as EnemyDef).display_name
-	hud._text(full.get_slice(" ", full.get_slice_count(" ") - 1).to_upper(), Vector2(c.x, r.end.y + 17.0), 13, Color(1, 1, 1, 0.85))
+	hud._text(full.get_slice(" ", full.get_slice_count(" ") - 1).to_upper(), Vector2(c.x, r.end.y + 17.0), _px(13) if r.size.x > 80.0 else 13, Color(1, 1, 1, 0.85))

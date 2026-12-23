@@ -123,7 +123,9 @@ func _places() -> Dictionary:
 	for o in front:
 		if out.values().any(func(x): return is_same(x, o)):
 			continue
-		var by: Array = ["fl", "fr", "fo"] if float(o.side) < 0.0 else ["fr", "fl", "fo"]
+		# One blade before a back line takes the left, so that the back line has the right to itself.
+		var left: bool = float(o.side) < 0.0 or (front.size() == 1 and not rear.is_empty())
+		var by: Array = ["fl", "fr", "fo"] if left else ["fr", "fl", "fo"]
 		for k in by:
 			if not out.has(k):
 				out[k] = o
@@ -132,12 +134,10 @@ func _places() -> Dictionary:
 	if out.has("fo") and not out.has("fr"):
 		out["fr"] = out.fo
 		out.erase("fo")
-	var free: Array = []
+	# The best seats of the back line first: between the hero and the mark it is half hidden by the mark's arms.
+	var free: Array = ["bo"] if out.has("fr") else ["br", "bo"]
 	if not out.has("fl"):
 		free.append("bl")
-	if not out.has("fr"):
-		free.append("br")
-	free.append("bo")
 	# The healer goes furthest from the hero, so it is placed first when there is no seat to keep.
 	rear.sort_custom(func(x, y): return x.role == "healer" and y.role != "healer")
 	for o in rear:
@@ -146,11 +146,9 @@ func _places() -> Dictionary:
 	for o in rear:
 		if out.values().any(func(x): return is_same(x, o)):
 			continue
-		var by := free.duplicate()
+		var by := free.slice(0, rear.size())
 		if o.role == "healer":
-			by.reverse()
-		elif float(o.side) > 0.0 and by.size() > 2:
-			by = ["br", "bl", "bo"]
+			by.sort_custom(func(x, y): return SEATS[x].x > SEATS[y].x)
 		for k in by:
 			if not out.has(k):
 				out[k] = o

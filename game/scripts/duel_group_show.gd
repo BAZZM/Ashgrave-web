@@ -13,6 +13,7 @@ const SHOTS := {
 	"open": [],  # a flank's window is open
 	"party": [],  # nobody winding up: the framing
 	"strike": [],  # the mark stands winded
+	"exec": [],  # the mark's posture is broken: the execution's side shot
 	"hex": [],  # a hex winding up
 	"early": [], "wrong": [], "good": [],  # the swipe ghost at a flank
 	"bind": ["bind"], "mire": ["mire"], "veil": ["veil"], "mend": ["mend"], "seals": ["bind", "mire", "mend"],
@@ -99,7 +100,9 @@ func _process(delta: float) -> void:
 	_since += delta
 	d.p_hp = d.player_max_hp
 	d.e_hp = d.def.max_hp
-	d.e_posture = minf(d.e_posture, d.def.break_max * 0.4)
+	if not _acted:
+		d.e_posture = 0.0
+	d.slash_damage = 1.0
 	for o in d.others:
 		o.hp = (o.def as EnemyDef).max_hp
 	# Until every figure wears its outfit.
@@ -138,7 +141,16 @@ func _due(shot: String) -> bool:
 			return _since > 1.0 and not beats.is_empty() and d.e_state != Duel.EState.OPEN
 		"strike":
 			return d.e_state == Duel.EState.OPEN and d.open_reason == "winded"
+		"exec":
+			if not _acted and d.e_state == Duel.EState.IDLE:
+				_acted = true
+				_since = 0.0
+				d.posture.e_gain(9999.0)
+			return _acted and _since > 0.6 and d.e_state == Duel.EState.OPEN
 		"hex":
+			if not _acted and _since > 1.0:
+				_acted = true
+				g.set_beat(d.others[-1], {"kind": "hex", "hex": "bind", "wind": 1.4, "damage": 0.0})
 			return flanks.any(func(b): return b.kind == "hex" and b.lands < b.windup * 0.6)
 		"early", "wrong", "good":
 			if _acted:
