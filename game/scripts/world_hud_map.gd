@@ -5,6 +5,7 @@ extends RefCounted
 ## screen, and Quality and Unstuck left of it with a clear gap (a missed X must not free the hero).
 
 const Look := preload("res://scripts/look.gd")
+const HallGate := preload("res://scripts/dungeon_gate.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const TOWER_COLORS := {"guardian": Color(1.0, 0.3, 0.2), "elite": Color(1.0, 0.6, 0.2), "lesser": Color(0.85, 0.8, 0.7)}
 
@@ -127,7 +128,7 @@ func _press_land(pos: Vector2) -> bool:
 			best = d
 			hit = m.id
 	if hit == "":
-		return false
+		return HallGate.tap(h, pos, _map_point)
 	var why: String = h.world.travel.request(hit)
 	h._close()
 	if why != "":
@@ -193,6 +194,7 @@ func _draw_land(s: Vector2) -> void:
 		h.draw_arc(c, 11.0, 0.0, TAU, 20, col, 3.0)
 		h.draw_circle(c, 4.5, col)
 		h._text(m.label, c + Vector2(0, 28), 15, col)
+	HallGate.draw_marks(h, at)
 	# The ember trail (overworld_guide.gd): dots along the way and a ring on the spot the story leans toward.
 	var gd: Variant = h.world.get("guide")
 	if gd != null:

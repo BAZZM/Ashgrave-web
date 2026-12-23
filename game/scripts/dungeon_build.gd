@@ -85,6 +85,23 @@ func box(parent: Node3D, size: Vector3, pos: Vector3, material: String) -> MeshI
 	return mesh(b, parent, pos, mat(material))
 
 
+## Modelled pieces (docs/DUNGEONS.md) as one mesh under `parent`: `files` is [[file, transform], ...]. False on the phone
+## tier, or when one is not there; the caller then builds its boxes.
+func models(parent: Node3D, files: Array) -> bool:
+	var m := _mesher()
+	var d := Dress.new(m, theme, _lean)
+	for f: Array in files:
+		if not d.put(str(f[0]), f[1]):
+			return false
+	m.commit(parent, _look_mats())
+	return true
+
+
+## One modelled part that is lit or put out by its material (an eye, a gong, a flame), or null.
+func shape(file: String) -> Mesh:
+	return Mesher.shape(file) if Run.quality_allows("models") else null
+
+
 # ---------------------------------------------------------------- the air
 
 ## The tower's (world.gd _build_env), in this hall's colours.
@@ -296,7 +313,7 @@ func look_of(s: Dictionary) -> String:
 func step_sound(s: Dictionary) -> String:
 	if s.is_empty():
 		return "stone"
-	if s.room != "" and dg.plan.rooms[s.room].data.has("water"):
+	if not s.beam and s.room != "" and dg.plan.rooms[s.room].data.has("water"):
 		return "stone"
 	return "wood" if look_of(s) in ["log", "deck", "plank", "wood", "paper", "tatami", "none"] else "stone"
 
@@ -429,6 +446,8 @@ func _door(l: Dictionary) -> void:
 		gate.name = "Gate"
 		gate.position.y = h
 		node.add_child(gate)
+		if models(gate, [["hall_gate", Transform3D(Basis.from_scale(Vector3(w / 2.4, h / 3.2, 1)), Vector3.ZERO)]]):
+			return
 		var n := maxi(3, int(round(w / 0.42)))
 		for i in n + 1:
 			g.box(Vector3(0.15, h, 0.15), Vector3((float(i) / n - 0.5) * (w - 0.2), -h * 0.5, 0), theme.wood)
@@ -441,6 +460,11 @@ func _door(l: Dictionary) -> void:
 		var leaf := Node3D.new()
 		leaf.name = "L" if s < 0.0 else "R"
 		node.add_child(leaf)
+		# The kits of stone keep their solid leaves. The right leaf is the left one turned round.
+		if not theme.kit in ["vault", "moor"]:
+			var size := Basis.from_scale(Vector3(w / 2.4, h / 3.2, 1))
+			if models(leaf, [["hall_door_l", Transform3D(size if s < 0.0 else size * Basis(Vector3.UP, PI), Vector3.ZERO)]]):
+				continue
 		var m := _mesher()
 		var hw := w * 0.5
 		var c: Color = theme.trim if not theme.kit in ["vault", "moor"] else theme.wood
@@ -461,6 +485,8 @@ func _door(l: Dictionary) -> void:
 	seal.name = "Seal"
 	seal.position.y = 1.65
 	node.add_child(seal)
+	if models(seal, [["hall_door_seal", Transform3D.IDENTITY]]):
+		return
 	var sm := _mesher()
 	var d := Dress.new(sm, theme, _lean)
 	for f: float in [-1.0, 1.0]:
@@ -532,6 +558,17 @@ func _lamps() -> void:
 				dg.add_child(l)
 
 
+func _boxed_chest(l: Mesher, d: Dress, body: Color, vault: bool) -> void:
+	l.box(Vector3(1.1, 0.5, 0.7), Vector3(0, 0.33, 0), body)
+	l.box(Vector3(1.18, 0.2, 0.78), Vector3(0, 0.68, 0), Dress.shade(body, 1.3))
+	for x in [-0.42, 0.42]:
+		l.box(Vector3(0.1, 0.72, 0.8), Vector3(x, 0.4, 0), theme.gold, false)
+	if vault:
+		d.seal(Vector3(0, 0.5, 0.41), Vector3.RIGHT, 0.2)
+	else:
+		l.box(Vector3(0.2, 0.2, 0.06), Vector3(0, 0.55, 0.38), theme.gold, false)
+
+
 # ---------------------------------------------------------------- chest, shrine, stairs, exit
 
 ## The figure of an entity that is not a foe; sets its label and height.
@@ -549,14 +586,11 @@ func entity(e: Dictionary) -> Node3D:
 			name_ = "Vault" if vault else "Chest"
 			e.height = 1.4
 			var body: Color = theme.trim if vault else theme.wood
-			l.box(Vector3(1.1, 0.5, 0.7), Vector3(0, 0.33, 0), body)
-			l.box(Vector3(1.18, 0.2, 0.78), Vector3(0, 0.68, 0), Dress.shade(body, 1.3))
-			for x in [-0.42, 0.42]:
-				l.box(Vector3(0.1, 0.72, 0.8), Vector3(x, 0.4, 0), theme.gold, false)
-			if vault:
-				d.seal(Vector3(0, 0.5, 0.41), Vector3.RIGHT, 0.2)
+			if d.put("hall_chest") and d.put("hall_chest_lid", Transform3D(Basis.IDENTITY, Vector3(0, 0.575, -0.37))):
+				if vault:
+					d.seal(Vector3(0, 0.36, 0.41), Vector3.RIGHT, 0.2)
 			else:
-				l.box(Vector3(0.2, 0.2, 0.06), Vector3(0, 0.55, 0.38), theme.gold, false)
+				_boxed_chest(l, d, body, vault)
 		"shrine":
 			name_ = "Shrine"
 			e.height = 2.4

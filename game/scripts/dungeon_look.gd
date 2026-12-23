@@ -206,19 +206,44 @@ static func model_of(file: String) -> Array:
 		for i in mi.mesh.get_surface_count():
 			var a := mi.mesh.surface_get_arrays(i)
 			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
-			out.append([mi.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array), a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_INDEX], m.albedo_color if m != null else Color.WHITE])
+			out.append([mi.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array), a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_INDEX], m.albedo_color if m != null else Color.WHITE, m.resource_name if m != null else ""])
 	root.free()
 	return out
 
 
+## A model as a mesh of its own, without colours: for a part that is lit and put out by changing its material. null: not there.
+static func shape(file: String) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var i := PackedInt32Array()
+	for p: Array in model_of(file):
+		var k := v.size()
+		v.append_array(p[0])
+		n.append_array(p[1])
+		for j: int in p[2]:
+			i.append(k + j)
+	if v.is_empty():
+		return null
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_NORMAL] = n
+	a[Mesh.ARRAY_INDEX] = i
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	return mesh
+
+
 ## A model put into the floor's one mesh, so it costs no draw of its own. False: there is no such model.
-func model(file: String, at: Transform3D, ink := true) -> bool:
+## `tint`: colours of its own for some of its materials, {name: [colour, how much of it shines by itself]}.
+func model(file: String, at: Transform3D, ink := true, tint := {}) -> bool:
 	var parts := model_of(file)
 	for p: Array in parts:
 		var pts: PackedVector3Array = p[0]
 		var ns: PackedVector3Array = p[1]
 		var tris: PackedInt32Array = p[2]
-		var col := _col(p[3], 0.0)
+		var own: Array = tint.get(p[4], [p[3], 0.0])
+		var col := _col(own[0], own[1])
 		var k := _v.size()
 		for j in pts.size():
 			_v.append(at * pts[j])

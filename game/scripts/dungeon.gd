@@ -96,6 +96,8 @@ var _last_safe := Vector3.ZERO
 var _grab: Piece = null
 var _grab_opts := {}
 var _air_dir := Vector3.ZERO
+## A foe of several stands has broken off the fight for a while (duel_event "stand").
+var _broke_off := false
 
 
 func _ready() -> void:
@@ -151,6 +153,7 @@ func _ready() -> void:
 	cam.add_child(_show_light)
 	sfx = Sfx.new()
 	add_child(sfx)
+	_own_sounds()
 	hud = WorldHud.attach(self)
 	ui = DungeonHud.attach(self)
 	started = Run.title_seen
@@ -168,6 +171,14 @@ func _ready() -> void:
 	_enter_room(plan.room_at(_q(hero_pos), hero_pos.y))
 	if _bot == "dungeon":
 		bot = (load("res://scripts/dungeon_bot.gd") as GDScript).new(self)
+
+
+## The halls' own effects (tools/audio/hall_sfx.py), made known to Sfx under their names. Once a run.
+static func _own_sounds() -> void:
+	for n in ["log_creak", "paper_tear", "seal_break", "splash"]:
+		if not Sfx._streams.has(n):
+			var s := AudioStreamOggVorbis.load_from_file("res://halls/sfx/%s.ogg" % n)
+			Sfx._streams[n] = [s] if s != null else []
 
 
 ## The clock a robot plays at (the tower's tour bot does the same).
@@ -471,6 +482,10 @@ func _place_at_start() -> void:
 	var shrine := ent(str(run.at)) if str(run.at) != "" else {}
 	hero_yaw = deg_to_rad(float(st.get("yaw", 0.0)))
 	hero_pos = plan.spot(str(st.room), st.get("pos", [0, 0]))
+	for a in OS.get_cmdline_user_args():  # a test: begin at the first `nav` point of a room (or its middle)
+		if a.begins_with("--hall-room=") and plan.rooms.has(a.trim_prefix("--hall-room=")):
+			var r := a.trim_prefix("--hall-room=")
+			hero_pos = plan.spot(r, (plan.rooms[r].data.get("nav", [[0, 0]])[0] as Array).slice(0, 2))
 	if not shrine.is_empty():
 		var p: Variant = plan.free_near(_q(shrine.pos) + Vector2(0, 1.4), shrine.pos.y)
 		if p is Vector3:
@@ -638,6 +653,11 @@ func _land(g: float) -> void:
 		emit_event("landed")
 		return
 	row.falls = int(row.falls) + 1
+	var under: Dictionary = plan.rooms.get(plan.room_at(_q(hero_pos), g), {}).get("data", {})
+	if under.has("water"):
+		sfx.play("splash", -3.0, 0.05)
+	else:
+		sfx.move("land_heavy", -9.0)
 	var share := float(hall.get("fall_hurt", FALL_HURT))
 	if share > 0.0:
 		hurt(share)
@@ -730,7 +750,11 @@ func _check_surroundings(dt: float) -> void:
 			if d < 14.0:
 				v.rotation.y = atan2(-to.x, -to.z)
 			var walking := 0.0
-			if e.data.get("chase", false) and level and e.room == room and d < float(e.data.get("notice", 8.0)) and d > FOE_REACH:
+			if float(e.get("rest", 0.0)) > 0.0:
+				e.rest -= dt
+				v.set_walk(0.0)
+				continue
+			if (e.data.get("chase", false) or e.get("hunts", false)) and level and e.room == room and d < float(e.data.get("notice", 8.0)) and d > FOE_REACH:
 				var p := _foe_step(e.pos, to.normalized() * FOE_WALK * dt)
 				walking = 0.7 if p != e.pos else 0.0
 				e.pos = p
@@ -745,6 +769,8 @@ func _check_surroundings(dt: float) -> void:
 		var reach := best
 		if e.type == "piece":
 			var p: Piece = e.piece
+			if level and d < (9.0 if p.room == room else 4.0):
+				_teach(p)
 			if p.near_prompt() == "":
 				continue
 			reach = minf(best, p.reach())
@@ -759,6 +785,22 @@ func _check_surroundings(dt: float) -> void:
 				near = {"id": l.id, "type": "door", "pos": hero_pos, "data": l.data.door}
 	if not foe_close and not air and not beam_under().has("rect"):
 		_last_safe = hero_pos
+
+
+## The first time a kind of piece is met in this save, one line says which of the fight's habits it wants (dungeons.json
+## `lessons`), never the answer. Told once (`taught` in the save).
+func _teach(p: Piece) -> void:
+	var lessons := Content.dict("dungeons", "lessons")
+	for kind: String in [str(p.data.type)] + (["weights"] if p.data.has("weights") else []):
+		if not lessons.has(kind) or ui.lesson_on():
+			continue
+		if not (Run.halls().get("taught") is Dictionary):
+			Run.halls()["taught"] = {}
+		if Run.halls().taught.has(kind):
+			continue
+		Run.halls().taught[kind] = true
+		ui.lesson(str(lessons[kind]))
+		print("HALL LESSON %s" % kind)
 
 
 ## How far into each room one sees from here: nothing past a shut door, less through a shut gate's lattice.
@@ -886,6 +928,11 @@ func _clear() -> void:
 		if item != "" and not Run.data.inventory.has(item):
 			Run.data.inventory.append(item)
 			say("You carry out the %s." % Items.info(item).name)
+		var on: Dictionary = hall.get("leads", {})
+		var gate: GDScript = load("res://scripts/dungeon_gate.gd")
+		if not on.is_empty() and gate.call(&"stands", str(on.to)):
+			say(str(on.say))
+			gate.call(&"find", str(on.to))
 	elif str(won.law) != "":
 		var extra := int(round(0.25 * float(gift.get("gold", 0))))
 		Run.data.gold += extra
@@ -894,6 +941,7 @@ func _clear() -> void:
 	if not (won.seals as Array).is_empty():
 		say("Seals earned: %s." % ", ".join(PackedStringArray(won.seals)))
 	print("HALL CLEAR %s t=%.0f first=%s seals=%s%s" % [id, t, won.first, ",".join(PackedStringArray(won.seals)), " law=" + str(won.law) if str(won.law) != "" else ""])
+	Quests.sync()
 	if bot != null:
 		bot.cleared(t)
 	go_out()
@@ -959,6 +1007,19 @@ func _spare_flag(foe: String) -> String:
 
 ## What a room law reports (duel_laws.gd tell_host).
 func duel_event(event_name: String, args := {}) -> void:
+	if event_name == "stand":
+		# The stand reached is kept until the fight is lost. The foe goes on from where it leapt to; one that rests (`rest`
+		# seconds) goes back to its own place, and then comes for the hero.
+		set_fact("stand:%s:%d" % [args.id, int(args.n)])
+		for e: Dictionary in _duel_ents:
+			if e.id == args.id:
+				if float(args.rest) > 0.0:
+					_broke_off = true
+					e.rest = float(args.rest)
+					e.hunts = true
+					e.pos = plan.spot(e.room, e.data.get("retreat", e.data.get("pos", [0, 0])))
+				else:
+					e.pos += args.by as Vector3
 	emit_event("duel_" + event_name, args)
 
 
@@ -974,6 +1035,9 @@ func duel_done(won: bool, d) -> void:
 		Run.data.flags.erase(_spare_flag(e.id))
 	if not won and not fell:
 		row.tries = int(row.tries) + 1
+		for f: String in run.facts.keys():
+			if f.begins_with("stand:"):
+				run.facts.erase(f)
 		emit_event("duel_lost", {"foes": ids})
 		Run.data.potions = maxi(int(Run.data.potions), 2)
 		save()
@@ -1003,13 +1067,16 @@ func duel_done(won: bool, d) -> void:
 			e.pos = (e.node as Node3D).position
 			(e.node as FighterVisual).play(&"idle")
 	_duel_ents = []
-	place_hero(_pre_duel if fell else _settle_from(_pre_duel, hero.global_position))
+	place_hero(_pre_duel if fell and not _broke_off else _settle_from(_pre_duel, hero.global_position))
 	hero.rotation = Vector3(0, hero_yaw, 0)
 	for e: Dictionary in down:
 		set_fact("foe:" + e.id)
 		emit_event("foe_spared" if e.type == "spared" else "foe_down", {"id": e.id})
 	emit_event("duel_fell" if fell else "duel_won", {"foes": ids})
-	if fell:
+	if _broke_off:
+		_broke_off = false
+		wound = clampf(1.0 - float(d.p_hp) / float(d.player_max_hp), 0.0, WOUND_MAX)
+	elif fell:
 		_fall_from_beam()
 	else:
 		_last_safe = hero_pos

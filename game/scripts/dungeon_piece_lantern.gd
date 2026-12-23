@@ -66,15 +66,19 @@ func setup(_dungeon, _data: Dictionary) -> void:
 
 
 func _post(n: Node3D, first: bool) -> Node3D:
+	if dg.build.models(n, [["hall_lantern_post", Transform3D(Basis.from_scale(Vector3(1.15, 1, 1.15) if first else Vector3.ONE), Vector3.ZERO)]]):
+		return n
 	boxes(n, [[Vector3(0.12, 1.5, 0.12), Vector3(0, 0.75, 0)], [Vector3(0.5, 0.06, 0.5), Vector3(0, 1.5, 0)], [Vector3(0.56, 0.08, 0.56), Vector3(0, 2.06, 0)],
 		[Vector3(0.7 if first else 0.4, 0.14, 0.7 if first else 0.4), Vector3(0, 0.07, 0)]], dg.build.mat("wood"))
 	return n
 
 
-static var _orb_mesh: BoxMesh
+static var _orb_mesh: Mesh
 
 
-func _orb() -> BoxMesh:
+func _orb() -> Mesh:
+	if _orb_mesh == null:
+		_orb_mesh = dg.build.shape("hall_lantern_light")
 	if _orb_mesh == null:
 		_orb_mesh = BoxMesh.new()
 		_orb_mesh.size = Vector3(0.36, 0.44, 0.36)
@@ -131,6 +135,8 @@ func light(i: int) -> void:
 		_gutter("order", true)
 		return
 	_lit[i] = true
+	if data.has("snuff"):
+		dg.build.pool("%s:%d" % [id, i], (_spots[i] as Vector3) + Vector3(0, 1.4, 0), 7.0)
 	answers.append(roundi(_flame * 1000.0))
 	dg.sfx.play("spell_fire", -6.0, 0.04, 1.2)
 	_paint()
@@ -155,6 +161,7 @@ func _hurts() -> float:
 
 
 func tick(delta: float) -> void:
+	_snuffing(delta)
 	if not _open and _ready_now():
 		_open = true
 		_lamp.material_override = dg.build.mat("light")
@@ -205,6 +212,37 @@ func _show_fire(on: bool) -> void:
 		cone.rings = 0
 		dg.build.mesh(cone, _fire, Vector3(0.45, 1.5, -0.35), dg.build.mat("light"))
 	_fire.visible = on
+
+
+## `snuff`: the id of a foe of several stands (duel_laws.gd): each time it breaks off, it puts out these lanterns and the
+## room's own lamps, one after another; lit again, the fact `piece:<id>` keeps the next stand from being fought in the dark.
+var _snuff: Array = []
+var _snuff_t := 0.0
+
+
+func on_event(event_name: String, args: Dictionary) -> void:
+	if event_name != "duel_stand" or str(args.id) != str(data.get("snuff", "")):
+		return
+	for key: String in dg.build._pools:
+		if key.begins_with("lamp") and (dg.plan.rooms[room].rect as Rect2).has_point(Vector2(dg.build._pools[key][0].x, dg.build._pools[key][0].z)):
+			_snuff.append(key)
+	for i in _lit.size():
+		if _lit[i]:
+			_lit[i] = false
+			_snuff.append("%s:%d" % [id, i])
+	_snuff_t = 0.5
+	dg.set_fact("piece:" + id, false)
+	store()
+
+
+func _snuffing(delta: float) -> void:
+	_snuff_t -= delta
+	if _snuff_t > 0.0 or _snuff.is_empty():
+		return
+	_snuff_t = 0.7
+	dg.build.unpool(str(_snuff.pop_front()))
+	dg.sfx.play("spell_hush", -2.0, 0.04)
+	_paint()
 
 
 func save_state() -> Variant:

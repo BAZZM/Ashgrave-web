@@ -11,7 +11,11 @@ var _down := false
 
 func setup(_dungeon, _data: Dictionary) -> void:
 	var size: Array = data.get("size", [1.6, 1.6])
-	_slab = dg.build.box(self, Vector3(float(size[0]), 0.16, float(size[1])), Vector3(0, 0.08, 0), "seal")
+	_slab = Node3D.new()
+	add_child(_slab)
+	if not dg.build.models(_slab, [["hall_plate", Transform3D(Basis.from_scale(Vector3(float(size[0]) / 1.6, 1, float(size[1]) / 1.6)), Vector3(0, -0.08, 0))]]):
+		_slab.queue_free()
+		_slab = dg.build.box(self, Vector3(float(size[0]), 0.16, float(size[1])), Vector3(0, 0.08, 0), "seal")
 	_down = solved()
 	_slab.position.y = 0.0 if _down else 0.08
 
@@ -37,7 +41,7 @@ func tick(_delta: float) -> void:
 		return
 	_down = now
 	create_tween().tween_property(_slab, "position:y", 0.0 if now else 0.08, 0.15)
-	Sfx.ui("ui_click")
+	dg.sfx.play("slam", -14.0, 0.04, 1.3)
 	if now:
 		solve()
 	else:

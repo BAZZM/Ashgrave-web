@@ -27,11 +27,13 @@ var _from := 0.5
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
-	boxes(self, [[Vector3(0.22, 3.2, 0.22), Vector3(-0.6, 1.6, 0)], [Vector3(0.22, 3.2, 0.22), Vector3(0.6, 1.6, 0)], [Vector3(1.7, 0.2, 0.3), Vector3(0, 3.2, 0)]], dg.build.mat("wood"))
+	if not dg.build.models(self, [["hall_counterweight_frame", Transform3D.IDENTITY]]):
+		boxes(self, [[Vector3(0.22, 3.2, 0.22), Vector3(-0.6, 1.6, 0)], [Vector3(0.22, 3.2, 0.22), Vector3(0.6, 1.6, 0)], [Vector3(1.7, 0.2, 0.3), Vector3(0, 3.2, 0)]], dg.build.mat("wood"))
 	_weight = Node3D.new()
 	add_child(_weight)
-	boxes(_weight, [[Vector3(0.75, 0.7, 0.5), Vector3.ZERO]], dg.build.mat("stone"))
-	boxes(_weight, [[Vector3(0.05, 3.0, 0.05), Vector3(0, 1.85, 0)], [Vector3(0.8, 0.08, 0.55), Vector3(0, 0.12, 0)]], dg.build.mat("gold"))
+	if not dg.build.models(_weight, [["hall_counterweight", Transform3D.IDENTITY]]):
+		boxes(_weight, [[Vector3(0.75, 0.7, 0.5), Vector3.ZERO]], dg.build.mat("stone"))
+		boxes(_weight, [[Vector3(0.05, 3.0, 0.05), Vector3(0, 1.85, 0)], [Vector3(0.8, 0.08, 0.55), Vector3(0, 0.12, 0)]], dg.build.mat("gold"))
 	_hang(1.0 if solved() else 0.0)
 
 

@@ -86,7 +86,7 @@ func _check_surroundings(delta: float) -> void:
 				if bd < shot:
 					shot = bd
 					ow.near = e
-	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower"] else ""
+	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower", "hall"] else ""
 	if here != _reached:
 		_reached = here
 		if here != "":

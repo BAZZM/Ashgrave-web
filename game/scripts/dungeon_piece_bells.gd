@@ -19,6 +19,7 @@ func setup(_dungeon, _data: Dictionary) -> void:
 	cup.height = 0.34
 	cup.radial_segments = 10
 	cup.rings = 0
+	var bell: Mesh = dg.build.shape("hall_bell")
 	for i in (data.order as Array).size():
 		var e: Dictionary = dg.ent(str(data.order[i]))
 		if e.is_empty() or e.type != "foe":
@@ -27,7 +28,7 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		var n := Node3D.new()
 		n.position.y = 2.95
 		(e.node as Node3D).add_child(n)
-		dg.build.mesh(cup, n, Vector3.ZERO, dg.build.mat("gold"))
+		dg.build.mesh(bell if bell != null else cup, n, Vector3.ZERO, dg.build.mat("gold"))
 		# The slip hangs before the chest, where neither the head nor the duel's own marks cover it.
 		tally(n, i + 1, Vector3(0, -1.6, -0.6), 1.2)
 		_bells[e.id] = n

@@ -367,7 +367,7 @@ func _sway(dt: float) -> void:
 	if (absf(tilt) > 0.6) != _creak:
 		_creak = not _creak
 		if _creak:
-			dg.sfx.play("step_wood", -2.0, 0.05, 0.6)
+			dg.sfx.play("log_creak", -3.0, 0.08)
 	var saved := _blows.any(func(b): return b.landed)  # a late answer may still come
 	if absf(tilt) >= 1.0 and not saved:
 		_fall(signf(tilt))

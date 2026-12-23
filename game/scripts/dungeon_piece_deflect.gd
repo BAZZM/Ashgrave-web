@@ -51,11 +51,16 @@ func setup(_dungeon, _data: Dictionary) -> void:
 	for combo: Array in Content.dict("foes", "ranged").archer.combos:
 		if _volley.is_empty() or combo.size() == int(data.get("volley", 1)):
 			_volley = combo.map(func(a): return float(a[1]))
-	boxes(self, [[Vector3(1.0, 0.4, 1.0), Vector3(0, 0.2, 0)], [Vector3(0.6, 1.1, 0.5), Vector3(0, 0.95, 0)], [Vector3(0.95, 0.35, 0.5), Vector3(0, 1.55, 0)],
+	var carved: bool = dg.build.models(self, [["hall_statue_archer", Transform3D.IDENTITY]])
+	if not carved:
+		boxes(self, [[Vector3(1.0, 0.4, 1.0), Vector3(0, 0.2, 0)], [Vector3(0.6, 1.1, 0.5), Vector3(0, 0.95, 0)], [Vector3(0.95, 0.35, 0.5), Vector3(0, 1.55, 0)],
 		[Vector3(0.4, 0.42, 0.4), Vector3(0, 1.95, 0)]], dg.build.mat("stone"))
 	dg.plan.solids.append({"id": id, "rect": Rect2(position.x - 0.5, position.z - 0.5, 1.0, 1.0), "y": position.y, "h": 2.2, "on": true})
-	_eye = dg.build.box(self, Vector3(0.24, 0.12, 0.44), Vector3(0, 1.97, 0), "gold")
-	boxes(self, [[Vector3(1.3, 0.09, 0.09), Vector3(0, 1.5, 0.42)], [Vector3(0.1, 0.1, 0.7), Vector3(0, 1.5, 0.55)]], dg.build.mat("wood"))
+	if carved:
+		_eye = dg.build.mesh(dg.build.shape("hall_statue_eye"), self, Vector3.ZERO, dg.build.mat("gold"))
+	else:
+		_eye = dg.build.box(self, Vector3(0.24, 0.12, 0.44), Vector3(0, 1.97, 0), "gold")
+		boxes(self, [[Vector3(1.3, 0.09, 0.09), Vector3(0, 1.5, 0.42)], [Vector3(0.1, 0.1, 0.7), Vector3(0, 1.5, 0.55)]], dg.build.mat("wood"))
 	var stones: Array = []
 	var lines: Array = []
 	for i in (data.spots as Array).size():
@@ -87,6 +92,15 @@ func _target(i: int, p: Vector3, g: Vector3) -> MeshInstance3D:
 		face_ = dg.build.mesh(slip_, n, Vector3.ZERO, paper())
 		stroke(face_, "D", Vector3(0, 0, 0.03), 0.7, dg.build.mat("seal"))
 	else:
+		# The modelled frame stands 0.97 under the gong's middle; a higher one is on two posts.
+		var gong: Mesh = dg.build.shape("hall_gong")
+		if gong != null and dg.build.models(n, [["hall_gong_frame", Transform3D(Basis.from_scale(Vector3(1, minf(h / 0.97, 1.0), 1)), Vector3.ZERO)]]):
+			if h > 1.0:
+				boxes(n, [[Vector3(0.14, h - 0.9, 0.14), Vector3(-0.72, -0.9 - (h - 0.9) * 0.5, 0)], [Vector3(0.14, h - 0.9, 0.14), Vector3(0.72, -0.9 - (h - 0.9) * 0.5, 0)]], dg.build.mat("wood"))
+			face_ = dg.build.mesh(gong, n, Vector3.ZERO, dg.build.mat("gold"))
+			if not _order.is_empty():
+				tally(n, _order.find(i) + 1, Vector3(0, -0.95 if h > 1.2 else 1.0, 0.1))
+			return face_
 		boxes(n, [[Vector3(0.1, h + 0.7, 0.1), Vector3(-0.62, 0.35 - h * 0.5, 0)], [Vector3(0.1, h + 0.7, 0.1), Vector3(0.62, 0.35 - h * 0.5, 0)],
 			[Vector3(1.5, 0.1, 0.12), Vector3(0, 0.7, 0)]], dg.build.mat("wood"))
 		var disc := CylinderMesh.new()

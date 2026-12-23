@@ -10938,6 +10938,10 @@
   "side_cloaks",
   "side_hexer",
   "side_lie",
+  "hall_water",
+  "hall_forest",
+  "hall_ruins",
+  "hall_moor",
   "cast_beds",
   "cast_bells",
   "cast_page",
@@ -13061,6 +13065,150 @@
      "text": "Bring Brannoc 4 copper ore and 2 oak logs. Copper rock lies in the Pale Acres and the Delf; oaks grow everywhere.",
      "to": "smith",
      "track": "Bring Brannoc 4 copper, 2 oak"
+    }
+   ]
+  },
+  "hall_forest": {
+   "act": 4,
+   "auto": true,
+   "finish": ["The vault is dark again. It was always going to be, once somebody left."],
+   "giver": "hobb",
+   "journal": "Under Gibbet Wood the old houses taught light, and how to fight when there is none.",
+   "name": "One Hall for Light",
+   "offer": [],
+   "order": 591,
+   "requires": ["cleared:still_water", "!cleared:lantern_vault"],
+   "reward": {
+    "gold": 80,
+    "xp": {
+     "slaying": 120
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_lantern_vault",
+     "say": ["The same red gate, with moss on it. The paper charm smells of lamp oil."],
+     "text": "Find the second red gate, under Gibbet Wood in the west. Its mark is on your map.",
+     "track": "Find the red gate in Gibbet Wood"
+    },
+    {
+     "do": "clear",
+     "hall": "lantern_vault",
+     "say": [],
+     "text": "Go down into the Lantern Vault and come out again. Combat level 10 is advised.",
+     "track": "Clear the Lantern Vault"
+    }
+   ]
+  },
+  "hall_moor": {
+   "act": 4,
+   "auto": true,
+   "finish": ["All the old houses are shut now, and you have been through every one of them. There is no certificate."],
+   "giver": "hobb",
+   "journal": "Under the moor's stones the three halls ask everything at once. You answered.",
+   "name": "The Twelve",
+   "offer": [],
+   "order": 593,
+   "requires": ["cleared:paper_keep", "!cleared:twelve", "gate:twelve"],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "slaying": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_twelve",
+     "say": ["Twelve stones round a hole, and a thirteenth place where nothing stands. Nobody has written down why."],
+     "text": "Find the well under the stone circle on the moor. Its mark is on your map.",
+     "track": "Find the well under the stones"
+    },
+    {
+     "do": "clear",
+     "hall": "twelve",
+     "say": [],
+     "text": "Go down into The Twelve Below and come out again. Combat level 20 is advised.",
+     "track": "Clear The Twelve Below"
+    }
+   ]
+  },
+  "hall_ruins": {
+   "act": 4,
+   "auto": true,
+   "finish": ["Three halls, and you have read all of them to the end."],
+   "giver": "hobb",
+   "journal": "Under Kingsrubble the old houses taught reading: a door, a foe, a floor that will not wait.",
+   "name": "One Hall for Reading",
+   "offer": [],
+   "order": 592,
+   "requires": ["cleared:lantern_vault", "!cleared:paper_keep"],
+   "reward": {
+    "gold": 140,
+    "xp": {
+     "slaying": 200
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_paper_keep",
+     "say": ["The gate stands and the castle does not. Somebody chose the better carpenter."],
+     "text": "Find the third red gate, in the rubble of Kingsrubble. Its mark is on your map.",
+     "track": "Find the red gate in Kingsrubble"
+    },
+    {
+     "do": "clear",
+     "hall": "paper_keep",
+     "say": [],
+     "text": "Go down into the Paper Keep and come out again. Combat level 16 is advised.",
+     "track": "Clear the Paper Keep"
+    }
+   ]
+  },
+  "hall_water": {
+   "accept": "I'll have a look down it.",
+   "act": 4,
+   "decline": "I've seen holes.",
+   "finish": ["And it names another one, tha says. That's holes for thee. Tha never gets just the one."],
+   "giver": "hobb",
+   "journal": "Under the red gate by the river is a hall where the old houses taught balance. Hobb still says he could have dug it straighter.",
+   "name": "The Hole Under the Gate",
+   "offer": [
+    "There's a hole under a red gate, out east by the river. I didn't dig it. I dig most things round here, so I notice.",
+    "The old houses trained down it, by all accounts. Stood on logs and belted each other. Took it very serious.",
+    "Tha could go and look. Get a few fights in first, mind. Level four or so. It's a long way to fall for a beginner."
+   ],
+   "order": 590,
+   "requires": ["!cleared:still_water"],
+   "reward": {
+    "gold": 40,
+    "xp": {
+     "slaying": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_still_water",
+     "say": ["A low red gate, and a trapdoor under it with a paper charm on. Old Hobb was right. It is a hole."],
+     "text": "Find the red gate by the river, east of Ballusbag. Its mark is on your map: tap it and the embers will lead you there.",
+     "track": "Find the red gate by the river"
+    },
+    {
+     "do": "clear",
+     "hall": "still_water",
+     "say": [],
+     "text": "Go down into the Hall of Still Water and come out again. Combat level 4 is advised.",
+     "track": "Clear the Hall of Still Water"
+    },
+    {
+     "do": "talk",
+     "say": ["Logs, was it? And a heron. A heron with a sword. I've had worse Tuesdays, but not many."],
+     "text": "Tell Old Hobb what is down the hole.",
+     "to": "hobb",
+     "track": "Tell Old Hobb about the hole"
     }
    ]
   },
@@ -17865,7 +18013,8 @@
    "ACT_NAMES": {
     "1": "The Thirty-First",
     "2": "Send No One",
-    "3": "A Keeper"
+    "3": "A Keeper",
+    "4": "THE UNDER-HALLS"
    },
    "MAIN": [
     "a1_thirty_first",
