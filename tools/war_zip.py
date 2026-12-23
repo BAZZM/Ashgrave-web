@@ -90,6 +90,9 @@ C clan page     M map             NAME (top) changes what people call you
   more often the richer it is. A horn tells you. They bring a cannon, break a wall, empty the vault, then go for the banner.
   Cut them down, or hold still by their cannon with E to spike it. What they take is in their own vault: go and take it back.
   Cut all of them down with the cannon still whole and it is yours to drag home.
+- A keep (every stretch of wall at the last stage) shuts the vault: nobody robs it until a cannon has brought the keep down.
+- Watchtowers (on the build wheel, four a clan) shoot at strangers near them, whether you are playing or not. Each shot takes
+  an arrow from the vault. A cannon hits a tower when it is nearer than the walls.
 - Leave during a fight and your fighter stands there another 15 seconds. Camps can be raided while their owners are away.
 
 What you gather is trusted from each player's own game, so play with people you trust.
