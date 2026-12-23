@@ -22,6 +22,10 @@ var _torches: Array[OmniLight3D] = []
 var _t := 0.0
 
 
+## What stands round the floor, [place, radius, height]: the group fight's camera keeps clear of it (duel_fit.gd).
+var ring: Array = []
+
+
 func _ready() -> void:
 	var env := Environment.new()
 
@@ -117,6 +121,7 @@ func _ready() -> void:
 		var pillar := BoxMesh.new()
 		pillar.size = Vector3(0.9, 6.0 + (i % 3) * 1.2, 0.9)
 		_mesh(pillar, p + Vector3(0, pillar.size.y * 0.5, 0), stone)
+		ring.append([p, 0.75, pillar.size.y])
 		if i % 2 == 0:
 			var bowl := SphereMesh.new()
 			bowl.radius = 0.18
@@ -136,6 +141,7 @@ func _ready() -> void:
 			var a2 := TAU * i / 7.0 + 0.5
 			var rock := MeshKit.lathe([[0.0, 0.0], [0.7, 0.05], [0.55, 1.2 + (i % 3) * 0.6], [0.2, 1.9 + (i % 3) * 0.7], [0.0, 2.0 + (i % 3) * 0.7]], 6)
 			_mesh(rock, Vector3(cos(a2) * 7.5, 0, sin(a2) * 7.5), dark)
+			ring.append([Vector3(cos(a2) * 7.5, 0, sin(a2) * 7.5), 0.85, 2.1 + (i % 3) * 0.7])
 	var embers := CPUParticles3D.new()
 	embers.amount = 40
 	embers.lifetime = 5.0

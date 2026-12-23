@@ -265,6 +265,20 @@ static func fight_loading(duel: Node) -> bool:
 	return hidden_under(duel) or not _jobs_first.is_empty() or _joining > 0
 
 
+## The same for a fight with flanks (duel_group.gd): every one of the party counts until it wears its outfit, seen or not,
+## since its outfit is what says its role. A foe of the land that was still waiting among the crowd when the fight began
+## goes to the front of the queue, for the crowd's jobs stand still through a fight.
+static func party_loading(duel: Node) -> bool:
+	for i in range(_jobs.size() - 1, -1, -1):
+		var who := _jobs[i].get_object() as Node if _jobs[i].is_valid() else null
+		if who != null and duel.is_ancestor_of(who):
+			_jobs_first.push_front(_jobs[i])
+			_jobs.remove_at(i)
+	return fight_loading(duel) or (duel.get(&"foes") as Array).any(func(f: Dictionary) -> bool:
+		var mj: Variant = f.node.get(&"_mj") if is_instance_valid(f.node) else null
+		return mj != null and is_instance_valid(mj) and mj.get(&"_taken") != true)
+
+
 ## True while a fight is on: the crowd's jobs wait for its end.
 static func _crowd_waits() -> bool:
 	var f: Variant = _fight.get_ref() if _fight != null else null

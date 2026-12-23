@@ -51,8 +51,20 @@ var host: Node3D
 var player: FighterVisual
 var enemy: FighterVisual
 var foes: Array = []
+## Room laws (docs/DUNGEONS.md): {law: params}, set by a host before the duel is added to the tree. duel_laws.gd is
+## loaded for them; with none, `law` is null and every law_* below hands back what it was given.
+## The conductor of a group fight (duel_group.gd) reads the same dictionary: any number of Tune.GROUP by name (gap_min,
+## pending_max...), `party` (the most foes) and `ban` (answers not allowed: "L", "R", "U", "D", "block", "dodge").
+var laws := {}
+var law: Node = null
+## The index in `foes` of the foe that fell last (-1: none yet); a law hears "foe_down" after it is set.
+var last_down := -1
 var others: Array = []
 var slain: Array = []
+## The conductor of a fight with more than one foe (duel_group.gd, docs/GROUP_FIGHTS.md), or null: one-on-one and PvP.
+var group: Node
+## A beat of a group fight ended: the beat (duel_group.gd) and how: parry, perfect, dodge, block, crush, hit, broken.
+signal beat_answered(beat: Dictionary, how: String)
 
 var pvp := {}
 var pvp_turn := ""
@@ -72,6 +84,17 @@ var player_max_hp := 100.0
 var glance := 0.0
 ## Levels the foe stands above the hero past the free ones (Tune.GAP): 0 when matched, in the tutorial and in PvP.
 var gap := 0.0
+var _defence := 0.0
+
+
+## Armour glances and the level gap follow whoever strikes: the mark (no arguments; after a change of mark too), or a
+## flank of a group fight for the length of its blow (duel_group.gd).
+func face_threat(enc := {}, kind := "") -> void:
+	if not pvp.is_empty():
+		return
+	var lv := foe_level() if enc.is_empty() else level_of(enc)
+	glance = Rules.glance_chance(_defence, lv, String(def.kind) if enc.is_empty() else kind)
+	gap = 0.0 if tutorial else Rules.gap(lv, float(Run.combat_level()))
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
@@ -94,6 +117,8 @@ var surge_rate := 1.0
 var dodge_max := 3
 var leech := 0.0
 var dodge_regen := 0.6
+## A dodge takes this many times as long to come out of (a hexer's Mire, duel_roles.gd).
+var dodge_slow := 1.0
 var slash_lock := 0.24
 var break_mult := 1.0
 var perfect_block := 0.2
@@ -141,6 +166,8 @@ var was_in_tower := false
 var started := false
 ## The longest the opening waits for the fighters' figures (_process), and when that wait ends.
 const LOAD_WAIT_MS := 8000
+## ...and this much longer for each foe beside the mark.
+const LOAD_WAIT_FLANK := 2500
 var _load_wait := 0
 var paused := false
 var e_state := EState.INTRO
@@ -207,15 +234,19 @@ var _look := TITLE_LOOK
 ## shows under the name panel (0 for a foe of ordinary height). Both by fit_camera (duel_fit.gd).
 var foe_height := 0.0
 var cam_tall := 0.0
+## How far the fight camera leans over the hero's shoulder to hold a whole group (0 to 1; always 0 one-on-one).
+var cam_pan := 0.0
+## ...and how far it stands aside of a pillar, a tree or a wall (0 when nothing is in the way).
+var cam_side := 0.0
 
 
 ## The fight camera's place and aim: CAM_POS and CAM_LOOK, moved back and up for a tall foe.
 func cam_home() -> Vector3:
-	return CAM_POS + DuelFit.BACK * cam_tall
+	return DuelFit.home_shot(cam_tall, cam_pan, cam_side)[0]
 
 
 func cam_look() -> Vector3:
-	return CAM_LOOK + DuelFit.UP * cam_tall
+	return DuelFit.home_shot(cam_tall, cam_pan, cam_side)[1]
 
 
 ## Measure the foe and solve the fight camera again: when the fight begins, when the foe's figure is dressed
@@ -231,9 +262,18 @@ func fit_camera(move := true) -> void:
 		print("FIT foe=%s top_px=%d panel_px=%d cam_tall=%.3f height=%.2f view=%dx%d" % [enemy.get(&"_rig_kind"),
 			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
 			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
-	if is_equal_approx(k, cam_tall):
+	var pan := 0.0
+	var side := 0.0
+	if DuelFit.crowd(self):
+		var g := DuelFit.group_home(self)
+		k = g.x
+		pan = g.y
+		side = g.z
+	if is_equal_approx(k, cam_tall) and is_equal_approx(pan, cam_pan) and is_equal_approx(side, cam_side):
 		return
 	cam_tall = k
+	cam_pan = pan
+	cam_side = side
 	if move and started and lock < 0.0 and not fx._clamp_ground:
 		fx._cam_to(cam_home(), cam_look(), 0.6)
 
@@ -267,12 +307,16 @@ func _ready() -> void:
 	pvp_net = DuelPvp.new(self)
 	for part in [fx, posture, ai, stage, pvp_net]:
 		add_child(part)
+	if not laws.is_empty() and pvp.is_empty() and ResourceLoader.exists("res://scripts/duel_laws.gd"):
+		law = (load("res://scripts/duel_laws.gd") as GDScript).new(self)
+		add_child(law)
 	if Run.args_ask(BOT_ARGS):
 		_need_bots()
 	randomize()
 	if Tick.tick_mode():
 		rng = RandomNumberGenerator.new()
 	Run.ensure_loaded()
+	var party: Array = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tickseed=") and rng != null:
 			rng.seed = int(a.trim_prefix("--tickseed="))
@@ -292,6 +336,16 @@ func _ready() -> void:
 			Run.data.in_tower = true
 		elif a.begins_with("--wild="):
 			Run.encounter = {"id": "test", "wild": a.trim_prefix("--wild=")}
+		elif a.begins_with("--party="):  # role:foe,role:foe (a role alone may be left out); the first is the mark
+			for kv in a.trim_prefix("--party=").split(",", false):
+				party.append([kv.get_slice(":", 0) if kv.contains(":") else "", kv.get_slice(":", 1) if kv.contains(":") else kv])
+			Run.encounter = {"id": "test", "wild": party[0][1]}
+		elif a.begins_with("--law="):  # --law=gap_min:1.2,party:2,ban:U,ban:block (a room's laws, `laws`)
+			for kv in a.trim_prefix("--law=").split(",", false):
+				if kv.get_slice(":", 0) == "ban":
+					laws["ban"] = (laws.get("ban", []) as Array) + [kv.get_slice(":", 1)]
+				else:
+					laws[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))
 		elif a.begins_with("--skills="):
 			for sk in Craft.SKILLS:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))
@@ -359,15 +413,11 @@ func _ready() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--pack="):
 				for i in int(a.trim_prefix("--pack=")):
-					var d2 := EnemyDef.make_wild(Run.encounter.get("wild", "thrall"))
-					var extra: FighterVisual
-					if FighterVisual.foe_is_rig(wild):
-						extra = FighterVisual.add_foe(self, wild, d2.look)
-					else:
-						extra = (load("res://scenes/placeholder_fighter.tscn") as PackedScene).instantiate() as FighterVisual
-						add_child(extra)
-						extra.configure(d2.look)
-					foes.append({"node": extra, "def": d2, "enc": Run.encounter})
+					_add_test_foe("", Run.encounter.get("wild", "thrall"))
+		if not party.is_empty():
+			foes[0]["role"] = party[0][0]
+			for i in range(1, mini(party.size(), party_cap())):
+				_add_test_foe(party[i][0], party[i][1])
 	else:
 		enemy = foes[0].node
 		def = foes[0].def
@@ -383,14 +433,20 @@ func _ready() -> void:
 				_base_time = 1.0
 				Engine.time_scale = 1.0
 		stage._place_in_world()
+	if foes.size() > 1 and foes.size() > party_cap():
+		foes.resize(party_cap())
 	_enc = foes[0].enc
 	Run.encounter = _enc
 	for i in range(1, foes.size()):
 		var o: Dictionary = foes[i]
 		o.merge({"hp": o.def.max_hp, "pst": 0.0, "enr": false, "spd": o.def.speed, "side": -1.0 if i % 2 == 1 else 1.0,
-			"timer": 4.0 + i * 2.5, "tell": 0.0})
+			"timer": 0.0, "tell": 0.0})
 		others.append(o)
 		stage._seat(o)
+	if not others.is_empty():
+		group = (load("res://scripts/duel_group.gd") as GDScript).new(self)
+		add_child(group)
+		stage.muster()
 	e_hp = def.max_hp
 	e_speed = def.speed
 	var ps := Run.stats()
@@ -400,6 +456,7 @@ func _ready() -> void:
 	surge_rate = ps.surge_rate
 	parry_window = ps.parry_window
 	_tune_reading()
+	_defence = float(ps.get("defence", 0.0))
 	glance = Rules.glance_chance(float(ps.get("defence", 0.0)), foe_level(), String(def.kind)) if pvp.is_empty() else 0.0
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
@@ -490,10 +547,10 @@ func begin() -> void:
 	if started:
 		return
 	started = true
-	_load_wait = Time.get_ticks_msec() + LOAD_WAIT_MS
+	_load_wait = Time.get_ticks_msec() + LOAD_WAIT_MS + LOAD_WAIT_FLANK * others.size()
 	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
 	if not others.is_empty():
-		teach("pack", "MORE THAN ONE. WATCH THE EDGES FOR !")
+		teach("pack", "MORE THAN ONE. SWIPE TOWARD WHOEVER STRIKES. A SHOT: SWIPE UP.")
 	elif ranged_id != "":
 		teach("sidearm", "SIDEARM: LOOSE IT WHILE THE FOE WINDS UP.")
 	elif spell_id != "":
@@ -527,10 +584,56 @@ func begin() -> void:
 	if posture.classic():
 		hud.caption("Classic duel: their game is older.")
 	fit_camera(false)
+	law_event("begin")
 	fx._cam_to(cam_home(), cam_look(), 1.6)
 	var tw := create_tween()
 	tw.tween_interval(1.5)
 	tw.tween_property(self, "cinematic", 0.0, 0.5)
+
+
+## The most foes a fight fields: three on a phone (docs/PERF_BUDGET.md), four on a desktop at Full; a room's law may say fewer.
+func party_cap() -> int:
+	var cap := 4 if Run.quality_level() == "full" and not Run._handheld() else 3
+	return clampi(int(laws.get("party", cap)), 1, cap)
+
+
+## Another foe of the land in a test duel (`--pack=`, `--party=`).
+func _add_test_foe(role: String, wild: String) -> void:
+	var d2 := EnemyDef.make_wild(wild)
+	var extra: FighterVisual
+	if FighterVisual.foe_is_rig(wild):
+		extra = FighterVisual.add_foe(self, wild, d2.look)
+	else:
+		extra = (load("res://scenes/placeholder_fighter.tscn") as PackedScene).instantiate() as FighterVisual
+		add_child(extra)
+		extra.configure(d2.look)
+	foes.append({"node": extra, "def": d2, "enc": {"id": "test", "wild": wild}, "role": role})
+
+
+## Does a room law forbid `what` ("dodge", "flask", ...)? The law says why on screen.
+func law_stops(what: String) -> bool:
+	return law != null and law.call(&"stops", what) == true
+
+
+## A number of the fight as the room's laws change it ("cut", "hurt", "gold", ...).
+func law_value(what: String, v: float) -> float:
+	return v if law == null else float(law.call(&"value", what, v))
+
+
+## Something happened that a law may act on. True: the law took it over and the duel's own answer is skipped.
+func law_event(what: String) -> bool:
+	return law != null and law.call(&"event", what) == true
+
+
+## A room law took the hero off the floor: the fight stops with neither a win nor a loss, and the host (which asks
+## `result`) lets the hero fall. The foe stands where it stood, whole again.
+func fall_out() -> void:
+	if result != "" or host == null:
+		return
+	result = "fall"
+	fx._restore_time()
+	Music.duel_end(false)
+	proceed("")
 
 
 func _need_bots() -> Node:
@@ -555,7 +658,7 @@ func _process(delta: float) -> void:
 	# on (fight_loading: such a frame can be long enough to hide a blow), for LOAD_WAIT_MS at most. The fight's clock does
 	# not run meanwhile, so tick combat counts the same ticks however long the files took. Not in a two-player duel:
 	# both sides share its timing.
-	if e_state == EState.INTRO and pvp.is_empty() and Time.get_ticks_msec() < _load_wait and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"fight_loading", self) == true:
+	if e_state == EState.INTRO and pvp.is_empty() and Time.get_ticks_msec() < _load_wait and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"fight_loading" if group == null else &"party_loading", self) == true:
 		return
 	if Tick.on:
 		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);
@@ -578,8 +681,13 @@ func _sim(delta: float) -> void:
 		return
 	_tick_player(delta)
 	posture.tick(delta)
+	if law != null:
+		law.call(&"tick", delta)
+		if result != "":
+			return
 	ai._tick_enemy(delta)
-	ai._tick_others(delta)
+	if group != null:
+		group.tick(delta)
 	if _bot != "":
 		_need_bots()._tick_bot()
 
@@ -621,7 +729,7 @@ func _tick_player(delta: float) -> void:
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
-			if dodge_elapsed >= Tick.q(DODGE_TIME):
+			if dodge_elapsed >= Tick.q(DODGE_TIME * dodge_slow):
 				_player_ready()
 		PState.SWING, PState.HIT:
 			p_timer -= delta
@@ -750,10 +858,14 @@ func _lock_end(won: bool) -> void:
 ## The foe's level on the land's 2-22 scale: a land or quest foe's own, a roaming boss's own, a tower foe's by
 ## its tier and loop.
 func foe_level() -> float:
-	var w := String(_enc.get("wild", ""))
+	return level_of(_enc)
+
+
+func level_of(enc: Dictionary) -> float:
+	var w := String(enc.get("wild", ""))
 	if w != "":
 		return float(Land.FOES.get(w, Content.dict("foes", "quest").get(w, {})).get("level", 2))
-	var k := String(_enc.get("kind", ""))
+	var k := String(enc.get("kind", ""))
 	if Content.dict("foes", "roaming").has(k):
 		return float(Content.dict("foes", "roaming")[k].get("level", 14))
 	return 2.0 + 4.0 * int(Run.data.floor) + 4.0 * int(Run.data.loop)
@@ -829,8 +941,9 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		if fx.cel:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
+	dmg = law_value("hurt", dmg)
 	if gap > 0.0:
-		dmg *= 1.0 + float(Tune.GAP.dmg) * gap
+		dmg *= 1.0 + (float(Tune.GAP.dmg) + (group.num("gap_dmg") if group != null else 0.0)) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
 	if glance > 0.0 and randf() < glance:
 		dmg *= float(Tune.ARMOUR.glance_cut)
@@ -968,6 +1081,8 @@ func input_swipe(v: Vector2) -> void:
 		return
 	var letter := swipe_letter(v)
 	var anim_dir := {"L": -1, "R": 1, "U": 2, "D": 3} [letter] as int
+	if group != null and group.swipe(v, letter, anim_dir):
+		return
 	match e_state:
 		EState.FINISHER:
 			# The swipe that was the execution must not also be the choice (see _hold_finish).
@@ -1035,6 +1150,8 @@ func shot() -> String:
 
 
 func _parry_matches(letter: String) -> bool:
+	if group != null and group.refused(letter):
+		return false
 	if shot() != "":
 		return letter == "U"
 	match cur_attack.dir:
@@ -1061,6 +1178,8 @@ func _parry(side: int) -> void:
 	var perfect := (Tick.is_perfect(Tick.left_ticks(e_timer)) if Tick.on else e_timer <= perfect_window()) and not _tutorial_slowed
 	tlog("parry%s left=%d" % [" perfect" if perfect else "", roundi(e_timer / Tick.TICK)])
 	grade.perfect = perfect
+	if group != null:
+		group.mark_answered("perfect" if perfect else "parry")
 	stats.parries += 1
 	p_state = PState.SWING
 	p_timer = 0.1
@@ -1139,7 +1258,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			bonus = c.name
 			slash_seq.clear()
 			break
-	dmg *= _element_mult()
+	dmg = law_value("cut", dmg * _element_mult())
 	if not _el_told and element != "" and element in [def.weak, def.resist]:
 		_el_told = true
 		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
@@ -1242,6 +1361,8 @@ func input_dodge(dir: int) -> void:
 	if p_state != PState.READY:
 		_buffer("dodge", Vector2.ZERO, dir)
 		return
+	if law_stops("dodge") or (group != null and group.refused("dodge")):
+		return
 	if dodge_charges < 1.0:
 		hud.float_text("WINDED", player.get_clash_point() + Vector3(0, 0.6, 0), Color(0.7, 0.8, 1.0))
 		teach("winded", "WINDED. THE DIAMONDS REFILL.")
@@ -1271,6 +1392,8 @@ func input_block(down: bool) -> void:
 	if down and e_state == EState.FINISHER and can_spare:
 		if _choice_ready():
 			spare()
+		return
+	if down and group != null and group.refused("block"):
 		return
 	_block_wanted = down
 	if result != "" or not started or paused or p_state == PState.DEAD:
@@ -1332,6 +1455,8 @@ func input_ranged() -> void:
 	player.play(&"shoot", 1 if ranged_id == "throwing_knives" else 0, 0.12)
 	sfx.play("whoosh", -3.0, 0.2)
 	hud.shot_streak()
+	if group != null and group.sidearm():
+		return
 	fx._burst(enemy.get_clash_point(), 12)
 	enemy.flash(Color(1, 1, 0.8))
 	if e_state == EState.WINDUP:
@@ -1530,7 +1655,7 @@ func input_potion() -> void:
 		if _choice_ready():
 			flood()
 		return
-	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp:
+	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp or law_stops("flask"):
 		return
 	Run.data.potions -= 1
 	_taught("flask")
@@ -1608,28 +1733,42 @@ func _face_next(wait: float) -> bool:
 	return true
 
 
-func _bank_kill() -> void:
-	var bonus: int = int(stats.best_combo) * 2 if others.is_empty() else 0
-	if stats.hits_taken == 0 and others.is_empty():
+## `flank`: the row of a foe that fell while another was the mark (duel_group.gd); else the foe being fought.
+func _bank_kill(flank := {}) -> void:
+	if group != null and group.banked(flank.get("node", enemy)):
+		# Revived, and down again: its kill was paid the first time.
+		last_down = foes.find_custom(func(f): return f.node == flank.get("node", enemy))
+		law_event("foe_down")
+		return
+	var last := others.is_empty() and flank.is_empty()
+	var bonus: int = int(stats.best_combo) * 2 if last else 0
+	if stats.hits_taken == 0 and last:
 		bonus += 10
-	Run.encounter = _enc
+	bonus = int(law_value("gold", bonus))
+	var foe: Dictionary = flank if not flank.is_empty() else {"node": enemy, "def": def, "enc": _enc}
+	var enc: Dictionary = foe.enc
+	Run.encounter = enc
 	# Blade xp for the kill itself, so a stronger foe is worth more than its health alone: 17 a level on the land,
 	# 60 a tier in the tower (half as much again each loop). Counted before on_win, which may move the tier and loop on.
 	var kxp := 0
-	if _enc.has("wild"):
+	if enc.has("wild"):
 		# A quest foe (foes.json `quest`) is not in Land.FOES: its own row gives the level.
-		kxp = 17 * int(Land.FOES.get(_enc.wild, Content.dict("foes", "quest").get(_enc.wild, {})).get("level", 0))
-	elif _enc.get("kind", "") != "jamsheed":
+		kxp = 17 * int(Land.FOES.get(enc.wild, Content.dict("foes", "quest").get(enc.wild, {})).get("level", 0))
+	elif enc.get("kind", "") != "jamsheed":
 		kxp = int(60 * int(Run.data.floor) * (1.0 + 0.5 * int(Run.data.loop)))
 	reward.kill_xp = int(reward.get("kill_xp", 0)) + int(kxp * Run.slay_mult())
 	# A fight on the land (a host that lays loot) leaves the loot on the ground where the foe fell (overworld_loot.gd).
 	var r := Run.on_win(bonus, host != null and host.has_method("lay_loot"))
-	slain.append({"node": enemy, "def": def, "enc": _enc, "loot": r.get("ground", []), "spared": _sparing})
+	Run.encounter = _enc
+	slain.append({"node": foe.node, "def": foe.def, "enc": enc, "loot": r.get("ground", []), "spared": _sparing})
+	# For a room law (bell order): which foe of `foes` just fell.
+	last_down = foes.find_custom(func(f): return f.node == foe.node)
+	law_event("foe_down")
 	reward.gold = int(reward.get("gold", 0)) + int(r.gold)
 	reward.drops = (reward.get("drops", []) as Array) + (r.get("drops", []) as Array)
 	reward.cleared = reward.get("cleared", false) or r.get("cleared", false)
 	reward.kind = r.get("kind", "wild")
-	reward.vit = float(reward.get("vit", 0.0)) + def.max_hp * 0.25
+	reward.vit = float(reward.get("vit", 0.0)) + (foe.def as EnemyDef).max_hp * 0.25
 
 
 func _end(outcome: String) -> void:
@@ -1681,6 +1820,8 @@ func _end(outcome: String) -> void:
 		hud.show_result(outcome == "win")
 		if _bot != "":
 			tlog("end %s hp=%.2f foe=%.2f" % [outcome, p_hp, e_hp])
+			if group != null:
+				print(group.report(outcome))
 			print("RESULT %s %s time=%.1f parries=%d perfect=%d dodges=%d best_combo=%d hits_taken=%d hp=%.0f gold=%d execs=%d foes=%d" % [
 				outcome, def.display_name, stats.time, stats.parries,
 				stats.perfect, stats.dodges, stats.best_combo, stats.hits_taken, p_hp, int(reward.get("gold", 0)), stats.execs, slain.size()])

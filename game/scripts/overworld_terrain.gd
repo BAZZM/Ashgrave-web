@@ -762,6 +762,7 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			var f: Dictionary = Land.FOES[wild]
 			chunk.ents.append({"id": eid, "type": "foe", "kind": "wild", "wild": wild, "biome": b, "pos": pos, "home": pos,
 				"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
+			_add_party(chunk, eid, wild, b, pos)
 		"beast":
 			if not Run.respawn_due(eid):
 				return
@@ -1058,3 +1059,20 @@ func _turn(e: Dictionary, to: Vector3, dist: float, look: float) -> Vector3:
 				e.side = s
 				return v
 	return Vector3.ZERO
+
+
+## The rest of a land foe's party (groups.json `parties.land`): they stand behind it, near enough to join its fight
+## (overworld_duels.gd). Its own dice, from the foe's id: the chunk's go on as they did, so nothing else in it moves.
+func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Vector3) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("party" + eid)
+	var with := Land.party_for(b, lead, Run.combat_level(), dice.randf())
+	for i in with.size():
+		var id: String = eid + "cd"[i]
+		var p := pos + Vector3(-3.6 if i == 0 else 3.4, 0, -2.6 - 0.8 * i)
+		if Land.is_water(p.x, p.z) or not Run.respawn_due(id):
+			continue
+		p.y = Land.walk_height(p.x, p.z)
+		var f: Dictionary = Land.FOES[with[i]]
+		chunk.ents.append({"id": id, "type": "foe", "kind": "wild", "wild": with[i], "biome": b, "pos": p, "home": p, "party": eid,
+			"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})

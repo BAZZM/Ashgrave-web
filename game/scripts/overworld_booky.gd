@@ -15,10 +15,7 @@ func _init(owner_world: Overworld) -> void:
 
 
 static func foe_region(foe_id: String) -> String:
-	for b in Land.BIOMES:
-		if Land.BIOMES[b].foe == foe_id or Land.BIOMES[b].get("alt", "") == foe_id:
-			return b
-	return ""
+	return Land.biome_of(foe_id)
 
 
 static func place_region(id: String) -> String:

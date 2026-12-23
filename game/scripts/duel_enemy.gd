@@ -14,34 +14,6 @@ func _init(owner_duel: Duel) -> void:
 	d = owner_duel
 
 
-func _tick_others(delta: float) -> void:
-	for o in d.others:
-		var node: FighterVisual = o.node
-		if float(o.tell) > 0.0:
-			o.tell = Tick.q(float(o.tell) - delta)
-			if float(o.tell) <= 0.0:
-				_side_strike(o)
-			continue
-		o.timer = Tick.q(float(o.timer) - delta)
-		if float(o.timer) > 0.0:
-			continue
-		if d.e_state == Duel.EState.WINDUP or d.e_state in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD] \
-				or (d.e_state == Duel.EState.OPEN and d.open_reason == "posture"):
-			o.timer = 0.6
-			continue
-		o.tell = Tick.q(1.25)
-		# An archer draws its bow and a caster raises its hand; the rest wind up a thrust.
-		match _side_kind(o):
-			"bow":
-				node.play(&"aim", 0, 1.0)
-			"cast":
-				node.play(&"cast", 1, 1.0)
-			_:
-				node.play(&"windup", AttackDef.Dir.THRUST, 1.25)
-		node.set_tell(Color(1.0, 0.15, 0.1), 0.6)
-		d.sfx.play("tell", -8.0, 0.02)
-
-
 ## "bow" for a side foe that is an archer, "cast" for a caster, "" for the rest (EnemyDef.ranged, its look's "over").
 static func _side_kind(o: Dictionary) -> String:
 	var e := o.def as EnemyDef
@@ -49,39 +21,6 @@ static func _side_kind(o: Dictionary) -> String:
 		return ""
 	var over: Dictionary = e.look.get("over", {})
 	return "bow" if over.get("back_bow", false) else ("cast" if over.has("runes") else "")
-
-
-func _side_strike(o: Dictionary) -> void:
-	var node: FighterVisual = o.node
-	match _side_kind(o):
-		"bow":
-			node.play(&"shoot", 0, 0.05)
-		"cast":
-			node.play(&"cast", 0, 0.05)
-		_:
-			node.play(&"strike", AttackDef.Dir.THRUST, 0.1)
-	node.set_tell(Color.BLACK, 0.2)
-	o.timer = Tick.q(d.roll(3.5, 5.0) if (o.def as EnemyDef).ranged else d.roll(6.0, 9.0))
-	d.get_tree().create_timer(0.45).timeout.connect(func():
-		if is_instance_valid(node) and d.others.has(o):
-			node.play(&"idle"))
-	d.sfx.play("whoosh", -6.0)
-	var dmg: float = (o.def as EnemyDef).side_damage
-	if d.p_state == Duel.PState.DODGE and d.dodge_elapsed <= Tick.q(Duel.DODGE_IFRAME):
-		d.stats.dodges += 1
-		d.tlog("side dodged")
-		return
-	if d.blocking and d.p_state == Duel.PState.READY:
-		d.stats.blocks += 1
-		d.sfx.layer("L6")
-		d.posture.p_block(dmg)
-		if d.shield <= 0.0:
-			d.blocking = false
-			d.posture.p_check_break(true)
-			d._hurt(dmg * 0.6, AttackDef.Dir.THRUST)
-			d.posture.p_check_break()
-		return
-	d._hurt(dmg, AttackDef.Dir.RIGHT if float(o.side) > 0.0 else AttackDef.Dir.LEFT)
 
 
 func _tick_enemy(delta: float) -> void:
@@ -176,10 +115,15 @@ func _pick_combo() -> void:
 		d.tutorial_hint = ""
 		Run.data.tutorial_done = true
 		Run.save()
+	# In a group the conductor has chosen it already, to set the flanks around it.
+	d.combo = d.pick(combo_pool()) if d.group == null else d.group.take_combo()
+
+
+func combo_pool() -> Array:
 	var pool: Array = d.def.combos.duplicate()
 	if d.enraged:
 		pool.append_array(d.def.enraged_combos)
-	d.combo = d.pick(pool)
+	return pool
 
 
 func _to_idle(gap: float) -> void:
@@ -201,6 +145,8 @@ func _begin_attack() -> void:
 	elif d.cur_attack.heavy:
 		d.teach("heavy", "HEAVY CUTS CRUSH GUARD. PARRY OR DODGE.")
 	d.e_timer = d.cur_attack.windup / (d.e_speed * (0.8 if d.chill > 0.0 else 1.0))
+	if d.group != null:
+		d.e_timer = d.group.mark_begins(d.e_timer)
 	d.windup_total = d.e_timer
 	_feinted = false
 	_rung = false
@@ -215,6 +161,7 @@ func _begin_attack() -> void:
 			"cast": d.enemy.play(&"cast", 1, d.e_timer)
 			_: d.enemy.play(&"windup", d.cur_attack.dir, d.e_timer)
 	d.enemy.set_tell(d.tell_color(), d.e_timer * 0.6)
+	d.law_event("windup")
 	# Give the first tell a different pitch by threat, without another voice.
 	var pitch := 1.0
 	if d.fx.cel and d.pvp.is_empty():
@@ -272,6 +219,12 @@ func _dodge_avoids(dir: int) -> bool:
 	return true
 
 
+## In a group the mark's blows are beats too (duel_group.gd).
+func _answered(how: String) -> void:
+	if d.group != null:
+		d.group.mark_answered(how)
+
+
 func _resolve_strike() -> void:
 	var a := d.cur_attack
 	var shooter := d.shot()
@@ -292,6 +245,7 @@ func _resolve_strike() -> void:
 	d.sfx.play("whoosh", -6.0)
 	if _dodge_avoids(a.dir):
 		d.pvp_net._pvp_report("dodged")
+		_answered("dodge")
 		d.stats.dodges += 1
 		d.tlog("dodged%s" % (" perfect" if d.dodge_elapsed <= Tick.q(Duel.PERFECT_DODGE) else ""))
 		if d.dodge_elapsed <= Tick.q(Duel.PERFECT_DODGE):
@@ -315,6 +269,7 @@ func _resolve_strike() -> void:
 	if d.blocking and d.p_state == Duel.PState.READY:
 		d.stats.blocks += 1
 		d.tlog("blocked")
+		_answered("crush" if a.heavy else "block")
 		d.pvp_net._pvp_report.call_deferred("blocked")
 		d._shake = maxf(d._shake, float(Tune.B1.block_shake))
 		d.sfx.layer("L6")
@@ -359,5 +314,6 @@ func _resolve_strike() -> void:
 		cause = "feint"
 	elif a.heavy:
 		cause = "heavy"
+	_answered("hit")
 	d._hurt(a.damage, a.dir, cause)
 	d.pvp_net._pvp_report("hit")

@@ -359,6 +359,13 @@ func _g3_tick() -> void:
 	ow.cam_yaw = _g3_yaw
 	ow.hero.rotation.y = _g3_yaw
 	var foe := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 3.2)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--g3with="):  # more foes of the land in that fight (duel_group.gd)
+			Run.data.tutorial_done = true  # a save's first fight is one-on-one
+			for id in a.trim_prefix("--g3with=").split(",", false):
+				var more := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 4.0, id)
+				more["party"] = foe.id
+				ow.ents.append(more)
 	ow.mover._update_camera(1.0)
 	# Deferred (lane B1): started inside this frame's step, the rest of the step moved the hero again, now in the duel's frame, and it left the picture.
 	ow.duels._start_duel.call_deferred(foe)
@@ -1082,15 +1089,15 @@ func _ar_manual(lane: Dictionary) -> void:
 		not r_pvp.ok, not r_fight.ok, not r_foe.ok, r1.ok, moved1, not ow.terrain._blocked(at1), _ar_unstuck() - c0, r2.ok, r3.ok, r4.ok, moved4, not ow.terrain._blocked(ow.hero_pos)])
 
 
-func _ar_foe(pos: Vector3) -> Dictionary:
-	var wild := "thrall"
+func _ar_foe(pos: Vector3, id := "") -> Dictionary:
+	var wild := "thrall" if id == "" else id
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--g3foe="):  # debug (lane B1): which land foe the --g3duel fight is against
+		if a.begins_with("--g3foe=") and id == "":  # debug (lane B1): which land foe the --g3duel fight is against
 			wild = a.trim_prefix("--g3foe=")
 	var v := FighterVisual.add_foe(ow, wild, EnemyDef.make_wild(wild).look)
 	pos.y = Land.walk_height(pos.x, pos.z)
 	v.position = pos
-	return {"id": "agreal_foe", "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
+	return {"id": "agreal_foe" + id, "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
 		"node": v, "label": "Test", "height": 2.4}
 
 

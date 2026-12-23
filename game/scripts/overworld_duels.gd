@@ -62,8 +62,14 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	# fight the player picks. The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
 	var quest: bool = e.type == "qfoe"
 	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
-	for o in pool:
-		if o.type == "foe" and o != e and o.node != null and group.size() < 3 and (o.pos as Vector3).distance_to(e.pos) < 11.0:
+	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
+	# Up to two join: those of its own party (groups.json) first, then the nearest; one healer is enough for any fight.
+	var party := str(e.get("party", e.get("id", "")))
+	near.sort_custom(func(x, y):
+		var mx: bool = str(x.get("party", x.id)) == party
+		return mx if mx != (str(y.get("party", y.id)) == party) else (x.pos as Vector3).distance_squared_to(e.pos) < (y.pos as Vector3).distance_squared_to(e.pos))
+	for o in near:
+		if group.size() < 3 and not (_heals(o) and group.any(_heals)):
 			group.append(o)
 	var foes: Array = []
 	for g in group:
@@ -85,6 +91,11 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	ow.add_child(ow.duel)
 	if quest and qfoes.bot != null:
 		qfoes.bot.on_duel(ow.duel, e)
+
+
+## Is this foe of the land a healer (its row's `role`)?
+static func _heals(e: Dictionary) -> bool:
+	return str(Land.FOES.get(str(e.get("wild", "")), {}).get("role", "")) == "healer"
 
 
 func duel_done(won: bool, d) -> void:

@@ -118,7 +118,7 @@ static func _foe(foe: String, quest_id: String) -> Dictionary:
 		var row: Dictionary = rows[foe]
 		return _at_place(str(row.get("place", "")), quest_id, str(row.get("name", "")))
 	for b in Land.BIOMES:
-		if Land.BIOMES[b].foe == foe or Land.BIOMES[b].get("alt", "") == foe:
+		if b == Land.biome_of(foe):
 			if ANCHORS.has(b):
 				return {"quest": quest_id, "pos": ANCHORS[b], "label": str(Land.BIOMES[b].name), "r": 26.0, "foe": foe}
 	return {}

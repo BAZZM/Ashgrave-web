@@ -66,6 +66,8 @@ func _punch(fov: float) -> void:
 ## is the one away from any other foes; the camera stays above the ground.
 func _finisher_cam() -> void:
 	var side := _free_side()
+	if d.group != null:
+		d.stage.part(side)
 	# A side-on two-shot: back from the line between the fighters by at least fin_x, more when they stand apart.
 	var pp := d.to_local(d.player.global_position)
 	var ep := d.to_local(d.enemy.global_position)
@@ -102,6 +104,8 @@ func _push_in() -> void:
 func _cam_release(t := -1.0) -> void:
 	if t < 0.0:
 		t = float(Tune.B1.ease_back)
+	if d.group != null:
+		d.stage.settle()
 	_cam_to(d.cam_home(), d.cam_look(), t)
 	_cam_tw.chain().tween_callback(func(): _clamp_ground = false)
 

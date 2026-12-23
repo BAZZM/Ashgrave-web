@@ -612,6 +612,19 @@ func ground_y(p: Vector3) -> float:
 	return walk_y(p.x, p.z)
 
 
+## What stands near `at` and can hide a fighter, for the group fight's camera (duel_fit.gd `blocks`): the chunks'
+## obstacles as [place, radius, height]. An obstacle holds only its girth, so the rest is a guess: a thin one is a tree
+## (its crown is some three times its trunk), a middling one a rock or a ruin's wall, a wide one a building.
+func sight_blocks(at: Vector3) -> Array:
+	var out: Array = []
+	for k in _chunks:
+		for o: Vector3 in _chunks[k].obstacles:
+			if Vector2(o.x - at.x, o.y - at.z).length() < 18.0:
+				var p := Vector3(o.x, walk_y(o.x, o.y), o.y)
+				out.append([p, o.z * 3.2, 7.0] if o.z < 0.95 else [p, o.z, 2.2 if o.z < 2.0 else 8.0])
+	return out
+
+
 ## The home building part, loaded on first use.
 func builder() -> Variant:
 	if build == null:
