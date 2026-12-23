@@ -877,20 +877,24 @@ static func hall() -> String:
 	return str(h.get("here", "")) if h is Dictionary else ""
 
 
-static var _hall_arg := false
+## A test's `--hall=<id>` not acted on yet (descent.gd clears it).
+static var hall_arg := true
 
 
 ## Whether the game goes to a hall now (asked by the land as it starts): the save says so, or, once, `--hall=<id>` does.
 static func hall_boot() -> bool:
-	if not _hall_arg and args_ask(["--hall="]):
-		_hall_arg = true
-		(load("res://scripts/dungeon_save.gd") as GDScript).call(&"boot")
-	return hall() != "" and Content.dict("dungeons", "halls").has(hall())
+	return hall() != "" or (hall_arg and args_ask(["--hall="]))
+
+
+## The halls' scripts, data and scene are a pack of their own (halls_<hash>.wasm). True once it is here; the desktop
+## build's one pack always holds it.
+static func halls_here() -> bool:
+	return FileAccess.file_exists("res://data/dungeons.json")
 
 
 static func home_scene() -> String:
-	if hall() != "":
-		return "res://scenes/hall.tscn"
+	if hall_boot():
+		return "res://scenes/hall.tscn" if halls_here() and not (hall_arg and args_ask(["--hall="])) else "res://scenes/descent.tscn"
 	return "res://scenes/world.tscn" if data.in_tower else "res://scenes/overworld.tscn"
 
 

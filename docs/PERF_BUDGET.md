@@ -396,6 +396,25 @@ it. `check.js` pins `navigator.deviceMemory` to 8 in every client, so a scenario
 desktop tier on any runner. The `addon` scenario (about 40 s) proves the add-on is fetched and its textures held on
 Full in look a, and neither on Safe; it fails when the add-on file is missing.
 
+## The halls' pack (23 Dec 2026)
+
+The dungeon halls cost the start of the game nothing: they are a third pack, `halls_<hash>.wasm`, fetched on both tiers
+the first time a hall is entered, and kept by the browser's cache.
+
+- **What is in it**: `HALL_FILES` in `tools/build.py` (every `dungeon*.gd` but the entrances', `duel_laws.gd`, `hall.tscn`,
+  `dungeons.json`, and anything under `game/halls/`). The core pack holds the entrances (`dungeon_gate.gd`; its meshes'
+  script, `dungeon_gate_look.gd`, is read when the hero first comes within 100 m of one), `descent.gd`, and
+  `data/hall_gates.json`, which `build.py` makes from `dungeons.json`: name, level, kit and entrance of each hall.
+- **How it comes**: `Run.home_scene()` sends the hero to `descent.tscn` whenever a hall is due and the pack is not in. That
+  scene asks the page (`__ag.halls(true)`), which fetches it and copies it into the engine's file system as `halls.pck`;
+  `ProjectSettings.load_resource_pack` mounts it and the hall begins. From an entrance, a page reload in a hall and a test's
+  `--hall=` it is the same way. If it does not come: a message, TRY AGAIN (E) and BACK TO THE LAND (ESC). The desktop build
+  has everything in one pack and goes straight on.
+- **Rules**: no core script may `preload` one of these files or name one before `Run.halls_here()` (`content_lint.py` looks for
+  the preloads). A phone holds the pack's bytes (0.3 MB) outside the wasm heap while the page is open.
+- **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.25 MB gzip, three
+  times what three halls and all their scripts took (0.08), about a second on a slow phone line.
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the

@@ -99,6 +99,7 @@ def desktop_files() -> list:
         rel = p.relative_to(GAME).as_posix()
         if p.is_file() and rel not in skip:
             files[rel] = build.packed_bytes(p)
+    files[build.HALL_GATES] = build.hall_gates()
     for folder, pattern in STREAMED:
         for p in sorted((ROOT / folder).glob(pattern)):
             rel = "%s/%s" % (folder, p.name)

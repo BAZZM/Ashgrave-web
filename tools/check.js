@@ -1418,7 +1418,9 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, deskTotal: 19.75 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, deskTotal: 19.75, halls: 0.25 },
+  // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
+  // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
@@ -1479,7 +1481,9 @@ function downloadSizes() {
   if (pack) files.add(pack);
   for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
   const desk = (/var DESK="(desk_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
-  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, packFile: pack || null, deskFile: desk || null, missing: [] };
+  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, halls: 0, packFile: pack || null, deskFile: desk || null, hallsFile: (/var HALLS="(halls_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null, missing: [] };
+  if (out.hallsFile && fs.existsSync(path.join(ROOT, out.hallsFile))) out.halls = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.hallsFile)), { level: 6 }).length;
+  else out.missing.push(out.hallsFile || 'the halls pack (halls_*.wasm)');
   if (desk) {
     const fp = path.join(ROOT, desk);
     if (fs.existsSync(fp)) out.addon = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
@@ -1542,6 +1546,7 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line(d.total / M <= BUDGET.download.total, `download, phone tier: every file but the add-on (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
   line(d.addon / M <= BUDGET.download.addon, `download, desktop add-on ${d.deskFile || '(none)'} (gzip)`, (d.addon / M).toFixed(2), BUDGET.download.addon.toFixed(2), 'MB');
   line((d.total + d.addon) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file and the add-on (gzip)', ((d.total + d.addon) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
+  line(d.halls / M <= BUDGET.download.halls, `streamed later, the dungeon halls ${d.hallsFile || '(none)'} (gzip)`, (d.halls / M).toFixed(3), BUDGET.download.halls.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');
@@ -1549,9 +1554,9 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   const artDir = path.join(ROOT, 'art');
   const stills = fs.existsSync(artDir) ? fs.readdirSync(artDir).filter((f) => f.endsWith('.webp')).reduce((n, f) => n + fs.statSync(path.join(artDir, f)).size, 0) : 0;
   line(stills / M <= BUDGET.stills, 'streamed later, cutscene stills and portraits art/*.webp (raw)', (stills / M).toFixed(2), BUDGET.stills.toFixed(2), 'MB');
-  // BUDGET_ONLY=download stops here (no browser); BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
+  // BUDGET_ONLY=download stops here (no browser), BUDGET_ONLY=phone reads the phone tier alone; BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
   if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
-  for (const run of BUDGET.runs) {
+  for (const run of BUDGET.runs.filter((x) => process.env.BUDGET_ONLY !== 'phone' || x.quality === 'safe')) {
     const relay = await ctx.newRelay();
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
@@ -1638,6 +1643,48 @@ scenario('hall-test', 'the test hall, both floors: lever door, a duel on a beam,
   notes.push(...errorNotes([c]));
   await c.close();
   return { ok: notes.length === 0, notes: [...r.notes, ...notes, 'a reload goes back to the shrine: ' + (notes.length ? 'NO' : 'yes')] };
+});
+
+// The halls' own pack (docs/PERF_BUDGET.md, "The halls' pack"; game/scripts/descent.gd), as a player meets it: from an entrance on the land,
+// with the first fetch refused.
+scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an entrance fetches it and enters the hall; a fetch that fails says so, E tries again and ESC goes back to the land', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-pack');
+  c.quality = 'safe';
+  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5 });
+  const notes = [];
+  const asked = [];
+  let refuse = true;
+  const goto = c.start.bind(c);
+  const launch = goto(ctx.base, [], [relay.url]);
+  while (!c.page) await sleep(50);
+  c.page.on('request', (r) => { if (/halls_/.test(r.url())) asked.push(Date.now()); });
+  await c.page.route(/halls_[0-9a-f]+\.wasm/, (route) => (refuse ? route.fulfill({ status: 404, body: '' }) : route.continue()));
+  await launch;
+  const mode = () => c.page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.mode && o.run) return o.mode; } catch (e) {} } return ''; }).catch(() => '');
+  const until = async (done, s, key) => { const end = Date.now() + s * 1000; while (Date.now() < end) { if (await done()) return true; if (key) await c.page.keyboard.press(key); await sleep(700); } return false; };
+  const failed = () => c.lines.filter((l) => /^HALL FAILED the halls' files/.test(l)).length;
+  if (!(await until(async () => (await mode()) === 'title', 60))) notes.push('the title did not come');
+  if (asked.length) notes.push('the pack was fetched at the title');
+  await c.page.keyboard.press('Enter');
+  if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('the land did not start');
+  await sleep(2000);
+  if (asked.length) notes.push('the pack was fetched on the land');
+  if (!(await until(() => failed() === 1, 40, 'e'))) notes.push('a refused fetch was not told');
+  if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, 'hall-pack-failed.png') });
+  await sleep(500);
+  await c.page.keyboard.press('Escape');
+  if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('ESC did not go back to the land');
+  await sleep(1500);
+  if (!(await until(() => failed() === 2, 40, 'e'))) notes.push('a second refused fetch was not told');
+  refuse = false;
+  await sleep(500);
+  await c.page.keyboard.press('e');
+  if (!(await until(() => c.find(/^HALL IN still_water floor=1 /), 60))) notes.push('E did not fetch it again and enter the hall');
+  if (asked.length !== 3) notes.push(`${asked.length} fetches, want 3`);
+  notes.push(...errorNotes([{ label: c.label, errors: c.errors.filter((e) => !/404/.test(e)) }]));
+  await c.close();
+  return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
 });
 
 // The movement pieces (docs/DUNGEONS.md, "Movement pieces"). Each crossing is failed on its first try and crossed on its second

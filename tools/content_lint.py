@@ -360,6 +360,12 @@ def dungeons(dn, all_items, mats, foes):
     law_src = (scripts / "duel_laws.gd").read_text()
     laws = set(re.findall(r'^\t"(\w+)": \[', law_src[law_src.index("const LAWS"):], re.M))
     places = set(re.findall(r'"id": "(\w+)"', (scripts / "overworld_places.gd").read_text()))
+    # The halls are a pack of their own (tools/build.py HALL_FILES): a core script that preloads one breaks the start of the game.
+    for f in sorted(scripts.glob("*.gd")):
+        if not f.name.startswith("dungeon") or f.name.startswith("dungeon_gate"):
+            for m in re.finditer(r'preload\("res://(scripts/(?:dungeon|duel_laws)[^"]*|scenes/hall\.tscn)"', f.read_text()):
+                if f.name != "duel_laws.gd" and not m.group(1).startswith("scripts/dungeon_gate"):
+                    err("%s preloads %s, which is in the halls' pack: load() it once Run.halls_here()" % (f.name, m.group(1)))
     for hid, h in dn.get("halls", {}).items():
         at = "dungeons: %s" % hid
         for k in ("name", "floors"):

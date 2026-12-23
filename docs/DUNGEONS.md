@@ -112,7 +112,8 @@ The core is built and proved by one small hall, `test_hall` (two floors, six roo
 | `dungeon_hud.gd` | `dg.ui`: bar, strokes, help line, touch JUMP, map, and swipes and presses for a piece |
 | `dungeon_piece.gd`, `dungeon_piece_<type>.gd` | The piece interface; `lever` and `plate` are the reference pieces |
 | `dungeon_save.gd` | The save key `halls`, seals, records, test boot |
-| `dungeon_gate.gd` | Entrances on the land (the one hall script loaded with the land) |
+| `dungeon_gate.gd`, `dungeon_gate_look.gd` | Entrances on the land, and what they look like. In the core pack; all the rest here is in the halls' own |
+| `descent.gd` | The wait on the way down: fetches and mounts the halls' pack (`docs/PERF_BUDGET.md`, "The halls' pack") |
 | `dungeon_bot.gd` | The robot, and the players it can be |
 | `dungeon_log.gd` | The balance log: adds to the rows, keeps the last ten clears, copies a run out |
 | `duel_laws.gd` | Room laws, loaded by a duel whose host set `laws` |
@@ -124,7 +125,10 @@ The core is built and proved by one small hall, `test_hall` (two floors, six roo
   in the tower.
 - `Run.hall()` is the hall the hero is in. `Run.home_scene()` answers with the hall while there is one, so a duel's
   end, a page reload and a test boot all go to it. Leaving (`go_out`) clears it; the run is kept until the clear.
-- On the land: a hall's `entrance`. `{"test": true}` stands only with `--hall-gates`.
+- The first time, the pack of the halls is fetched: `Run.home_scene()` answers `descent.tscn` until it is there. No core script
+  may `preload` a hall script.
+- On the land: a hall's `entrance`, which `build.py` copies to `hall_gates.json` for the core pack. `at` [x, z], or `place` (a
+  `Land.PLACES` id) with `at` as an offset. `needs_place`: it stands only when the land has that place. `"test": true`: only with `--hall-gates`.
 - Tests: `--hall=<id>`, `--hall-floor=<n>`, `--skills=<level>`, `--equip=<a,b>`; add `--autoplay=dungeon` for the robot
   (its save is a made one, never written). Without it `--hall` uses and writes the page's save.
 - A floor is one scene. Stairs, a lost duel and a reload all load it again, so what must last is a fact, `gone`,
