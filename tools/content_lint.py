@@ -251,6 +251,10 @@ def main():
                 hall = s.get("hall") if s.get("do") == "clear" else s.get("place", "")[5:] if s.get("place", "").startswith("hall_") else None
                 if hall is not None and hall not in d["dungeons"]["halls"]:
                     err("%s: %r is not a hall" % (st, hall))
+                elif s.get("do") == "clear":  # the player is told what the door asks for before the walk to it
+                    for sk, lv in d["dungeons"]["halls"][hall].get("needs", {}).items():
+                        if "%s %d" % (sk.capitalize(), lv) not in s.get("text", ""):
+                            err("%s: does not say that the door asks for %s %d" % (st, sk.capitalize(), lv))
                 if "to" in s and s["to"] not in npcs:
                     err("%s: to %r is not an npc" % (st, s["to"]))
                 for pair in s.get("to_if", []):

@@ -15691,7 +15691,7 @@
      "do": "clear",
      "hall": "lantern_vault",
      "say": [],
-     "text": "Go down into the Lantern Vault and come out again. Combat level 10 is advised.",
+     "text": "Go down into the Lantern Vault and come out again. The door asks for Blade 10 and Guard 10.",
      "track": "Clear the Lantern Vault"
     }
    ]
@@ -15724,7 +15724,7 @@
      "do": "clear",
      "hall": "twelve",
      "say": [],
-     "text": "Go down into The Twelve Below and come out again. Combat level 20 is advised.",
+     "text": "Go down into The Twelve Below and come out again. The door asks for Blade 20, Guard 18 and Agility 10.",
      "track": "Clear The Twelve Below"
     }
    ]
@@ -15757,7 +15757,7 @@
      "do": "clear",
      "hall": "paper_keep",
      "say": [],
-     "text": "Go down into the Paper Keep and come out again. Combat level 16 is advised.",
+     "text": "Go down into the Paper Keep and come out again. The door asks for Blade 16 and Guard 14.",
      "track": "Clear the Paper Keep"
     }
    ]
@@ -15773,7 +15773,7 @@
    "offer": [
     "There's a hole under a red gate, out east by the river. I didn't dig it. I dig most things round here, so I notice.",
     "The old houses trained down it, by all accounts. Stood on logs and belted each other. Took it very serious.",
-    "Tha could go and look. Get a few fights in first, mind. Level four or so. It's a long way to fall for a beginner."
+    "Tha could go and look. Get some fights in first, mind. There's charms on the door, and they'll not have thee without Blade four and Agility three. It's a long way to fall for a beginner."
    ],
    "order": 590,
    "requires": ["!cleared:still_water"],
@@ -15795,7 +15795,7 @@
      "do": "clear",
      "hall": "still_water",
      "say": [],
-     "text": "Go down into the Hall of Still Water and come out again. Combat level 4 is advised.",
+     "text": "Go down into the Hall of Still Water and come out again. The door asks for Blade 4 and Agility 3.",
      "track": "Clear the Hall of Still Water"
     },
     {

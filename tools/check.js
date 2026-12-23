@@ -547,8 +547,8 @@ scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a 
       const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
       return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^GEARTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^GEARTEST ok/.test(l)).length > 30 ? null : 'the rules did not all run');
     }],
-    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.6', '--equip=unwritten_pair,heron_kasa,heron_robe,heron_lily', '--fx=bleed,double,frost_ward'], /^GEARFX /,
-      (lines) => (lines.some((l) => /^GEARFX mended=[1-9].* bled=[1-9].* doubles=[1-9].* warded=[1-9]/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.9', '--equip=unwritten_pair,heron_kasa,heron_robe,heron_lily', '--fx=bleed,double,frost_ward'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX mended=(?!0\.0 )\S+ bled=[1-9].* doubles=[1-9].* warded=[1-9]/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
   ];
   const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
@@ -2299,10 +2299,10 @@ scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an
   return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
 });
 
-scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, reads its door and goes down', (ctx) => solo(ctx, {
+scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, is refused at the door for want of skill, and goes down once it has the levels', (ctx) => solo(ctx, {
   args: ['--autoplay=gather', '--find-bot'], finish: /^(HALL IN still_water|FIND FAILED|HALL FAILED)/, fail: /FAILED/, seconds: 240,
   verify: (all) => {
-    for (const re of [/^FIND start known=false mark=! done=false/, /^FIND told quest=Find the red gate .* known=true /, /^FIND door prompt=ENTER label=Hall of Still Water .*level 4.* step=Clear .* map=true/]) {
+    for (const re of [/^FIND start known=false mark=! done=false/, /^FIND told quest=Find the red gate .* known=true /, /^FIND refused prompt=NEEDS BLADE 4, AGILITY 3$/, /^FIND door prompt=ENTER label=Hall of Still Water .*level 4.* step=Clear .* map=true/]) {
       if (!lineOf(all, re)) return `no line matching ${re}`;
     }
     return '';

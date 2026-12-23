@@ -1,6 +1,7 @@
 extends RefCounted
 ## `--autoplay=gather --find-bot` (tools/check.js scenario `hall-find`): a new hero hears of the first hall from Old Hobb,
-## follows its mark over the land on foot, reads the door and goes down. Prints FIND lines; the hall's own `HALL IN` ends it.
+## follows its mark over the land on foot, is refused at the door for
+## want of skill, gains the levels it asks for, and goes down. Prints FIND lines; the hall's own `HALL IN` ends it.
 
 const HallGate := preload("res://scripts/dungeon_gate.gd")
 
@@ -39,6 +40,15 @@ func dir(delta: float) -> Vector3:
 		3:
 			if _t > 1.2:  # the door's label is written twice a second
 				_step = 4
+				_t = 0.0
+				print("FIND refused prompt=%s" % ow.interaction.prompt())
+				ow.interact()
+		4:
+			if _t > 0.5:  # still on the land: the door held
+				_step = 5
+				var needs: Dictionary = Content.dict("hall_gates", "halls").still_water.needs
+				for sk: String in needs:
+					Run.data.skills[sk] = Craft.xp_for(int(needs[sk]))
 				print("FIND door prompt=%s label=%s step=%s map=%s" % [ow.interaction.prompt(), ow.near.get("label", ""), Quests.step("hall_water").track, HallGate._kept("found").has("still_water")])
 				ow.interact()
 	return Vector3.ZERO

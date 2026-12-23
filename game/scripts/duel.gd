@@ -1916,7 +1916,7 @@ func _end(outcome: String) -> void:
 			print("DUELEND %s hp=%.0f max=%.0f foe_hp=%.0f foe_max=%.0f time=%.1f" % [outcome, p_hp, player_max_hp, e_hp, def.max_hp, stats.time])
 			print("GLANCES %d chance=%.2f" % [int(stats.get("glances", 0)), glance])
 			if not gear_fx.is_empty():
-				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d" % [stats.get("mended", 0.0), stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0)])
+				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d" % [float(stats.get("mended", 0.0)) + _mended, stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0)])
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:
