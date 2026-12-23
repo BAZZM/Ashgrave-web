@@ -325,9 +325,6 @@ The next paragraph is how it was before.
 (`tools/land_parts.py`). The page fetches it on the Full tier in every look and the game mounts it (`Quality.land()`);
 without it `Kit.dressed()` is false and the land is drawn plain, as on a phone.
 
-On the phone tier everyone but the hero is joined with fewer corners (`mj_figure.gd` `_weld`: townsfolk to 4 cm, foes to
-2 cm, heads to 1.4 cm), which gives back the video memory the rounded clothes cost.
-
 **Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
 flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
 a probe at Full in the default look read `addon=-1` and no texture held. The page therefore asks for the add-on only when
