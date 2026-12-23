@@ -257,7 +257,44 @@ static func hidden_under(root: Node) -> bool:
 static var _fight: WeakRef
 static func fight_loading(duel: Node) -> bool:
 	_fight = weakref(duel)
+	_fighters_first(duel)
+	for f in _fighters(duel):
+		var fig: Variant = f.get(&"_mj")
+		if fig != null and is_instance_valid(fig) and fig.get(&"_taken") != true:
+			return true
 	return hidden_under(duel) or not _jobs_first.is_empty() or _joining > 0
+
+
+## The hero, the foe and the foes waiting their turn. On the land and in the tower they are the world's own figures,
+## not the duel's children.
+static func _fighters(duel: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for f: Variant in [duel.get(&"player"), duel.get(&"enemy")]:
+		if f is Node and is_instance_valid(f):
+			out.append(f)
+	var more: Variant = duel.get(&"others")
+	if more is Array:
+		for o: Variant in more:
+			var n: Variant = o.get("node") if o is Dictionary else null
+			if n is Node and is_instance_valid(n):
+				out.append(n)
+	return out
+
+
+## A fighter's jobs queued with the crowd (it stood on the land before the fight) go to the front: the crowd waits
+## for the fight's end, and the foe in front of the player must not wait with it (it was fought as bare blocks).
+static func _fighters_first(duel: Node) -> void:
+	if _jobs.is_empty():
+		return
+	var who := _fighters(duel)
+	var rest: Array[Callable] = []
+	for job in _jobs:
+		var o := job.get_object() as Node
+		if o != null and is_instance_valid(o) and who.any(func(f: Node) -> bool: return f == o or f.is_ancestor_of(o)):
+			_jobs_first.append(job)
+		else:
+			rest.append(job)
+	_jobs = rest
 
 
 ## True while a fight is on: the crowd's jobs wait for its end.
@@ -266,6 +303,7 @@ static func _crowd_waits() -> bool:
 	if f == null or not (f as Node).is_inside_tree() or String((f as Node).get(&"result")) != "":
 		_fight = null
 		return false
+	_fighters_first(f as Node)
 	return true
 
 
