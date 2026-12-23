@@ -252,3 +252,22 @@ True size, front to +Z. Sizes are those of `overworld_places.gd` on `claude/proj
 | `town_lock_wall` | 12 x 0.8, top at 1.0 | the lock's two sides at z +-4.6 |
 
 Still blocks: the church, the two warehouses and the keep. They are one-off buildings, not kit.
+
+### The wild land (`wild_pieces.py`, picture `qc_wild.jpg`), each with a `_low`
+
+True size, origin on the ground, front to +Z, undersides sunk a little for slopes. Rocks are flat-faced on purpose.
+
+| Part | Triangles, full / low | Stands for |
+|---|---|---|
+| `wild_rock_1` | 70 / 44 | the scatter `rock`: 1.2 high, about 1 m in radius, near the old 1.25 at size 1 |
+| `wild_rock_2` | 100 / 66 | `rock1`: 1.9 high, as its solid |
+| `wild_rock_3` | 174 / 110 | new, a group 4 x 2.7 and 2.2 high: needs a solid |
+| `wild_fallen_tree` | 760 / 426 | new, 5.9 long along X, trunk about 0.8 high: needs a solid |
+| `wild_stump` | 276 / 224 | `stump`, 0.54 high |
+| `wild_bamboo_1`, `_2` | 3612, 2064 / 1092, 624 | new, 5 m clumps: use few of the full ones |
+| `wild_reeds` | 700 / 312 | one clump for the four `reed` stalks |
+| `wild_shrine`, `wild_shrine_light` | 1370 + 90 / 696 + 36 | new, 2.2 high; the light is separate, jade, meant to glow |
+| `wild_guardian` | 458 / 210 | new, 1.15 high, for waysides and crossings |
+| `wild_grave_1`, `_2`, `_3` | 264, 442, 416 / 128, 258, 244 | new: upright stone, five rings, warrior's mound |
+
+The game tints scattered rock and leaf by biome. These carry their own colours, so tint lightly or only the stone.
