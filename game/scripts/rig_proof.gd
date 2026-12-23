@@ -15,6 +15,7 @@ extends Node3D
 ##                  (only the meshes whose name starts so: a weapon alone).
 ##   proof-line     the roll-out's cast in a row (docs/CHAR_PROOF.md section 6). `--proof-row=sets|kit|arms-a|arms-b|wild|
 ##                  guardians|elites|lessers|folk-a|folk-b`, or `--proof-figs=a,b,c` (any names fig() takes).
+##                  `--proof-hall=ID` dresses foes as they are met in that dungeon hall.
 ##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
 ##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
@@ -33,6 +34,7 @@ const RigLooks := preload("res://scripts/rig_looks.gd")
 const KITS := {
 	"start": "", "warden": "wardens_brand/watchers_helm/wardens_plate/tower_shield", "duelist": "twin_fangs/duelists_hood/duelists_leathers/buckler",
 	"hunter": "frostbite_pair/duelists_hood/duelists_leathers/buckler/hunters_bow@2", "knives": "iron_longsword/plain_sallet/worn_plate/heater/throwing_knives/ember_bolt@2",
+	"heron_set": "heron_blade/heron_kasa/heron_robe/heron_lily", "heron_twin": "reed_cutters/heron_kasa/heron_robe/heron_lily", "heron_great": "weir_breaker/heron_kasa/heron_robe/heron_lily",
 	"pyreknight": "pyre_greatsword/watchers_helm/wardens_plate/tower_shield//frost_bind@2", "storm": "stormcleaver/plain_sallet/worn_plate/buckler//ward@2",
 }
 const ROWS := {
@@ -87,6 +89,8 @@ static func fig(which: String) -> Dictionary:
 		var c: Dictionary
 		if Land.FOES.has(which):
 			c = (EnemyDef.make_wild(which).look as Dictionary).duplicate(true)
+		elif Content.dict("foes", "quest").has(which):
+			c = (EnemyDef.make_wild(which).look as Dictionary).duplicate(true)
 		elif Content.dict("foes", "roaming").has(which):
 			c = ((load("res://scripts/%s.gd" % which) as GDScript).call(&"look") as Dictionary).duplicate(true)
 		elif which.begins_with("npc_"):
@@ -135,6 +139,8 @@ func setup(mode: String, _seek: float) -> void:
 			_args[a.get_slice("=", 0).trim_prefix("--proof-")] = a.get_slice("=", 1)
 	_cam = get_viewport().get_camera_3d()
 	var yaw := deg_to_rad(float(_args.get("yaw", "0")))
+	if _args.has("hall"):
+		Run.halls()["here"] = str(_args.hall)
 	match mode:
 		"proof-sets":
 			_add("start", Vector3(-0.95, 0, 0), PI + 0.3 + yaw)

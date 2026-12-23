@@ -1,4 +1,4 @@
-{"cost": {"draw_calls":224,"material_objects":38,"mesh_objects":145,"nodes":524,"objects_drawn":224,"primitives":652494},
+{"cost": {"draw_calls":219,"material_objects":38,"mesh_objects":141,"nodes":524,"objects_drawn":219,"primitives":650430},
 "look": {
  "legend": {
   "007beb1a": "ArrayMesh{v600 i0 AABB(-160.0, 0.06, 40.0; 40.0, 1.8, 40.0)}",
@@ -171,10 +171,10 @@
  "materials": {
   "083d829e": 1,
   "0acc35f6": 1,
-  "0df9acb7": 3,
+  "0df9acb7": 1,
   "102f46c0": 1,
   "185cb99d": 5,
-  "33250b9f": 10,
+  "33250b9f": 8,
   "36f50845": 1,
   "39dae2c1": 4,
   "40b79e12": 3,
@@ -199,7 +199,7 @@
   "f4197bcc": 24,
   "fd2cc1f5": 1,
   "overlay 74dda399": 7,
-  "overlay 9b2233da": 16,
+  "overlay 9b2233da": 14,
   "p none": 2,
   "x 1605b918": 11,
   "x 33250b9f": 55,
@@ -259,8 +259,8 @@
   "82dd6811": 1,
   "83299259": 1,
   "8526fe99": 2,
-  "85b43811": 3,
-  "8758905a": 3,
+  "85b43811": 1,
+  "8758905a": 1,
   "8b273640": 1,
   "8c850a42": 1,
   "93498ad0": 10,
@@ -345,14 +345,15 @@
   "ColorRect": 1,
   "Control": 1,
   "DirectionalLight3D": 1,
-  "MeshInstance3D": 141,
+  "MeshInstance3D": 137,
   "MultiMeshInstance3D": 151,
   "Node": 10,
-  "Node3D": 153,
+  "Node3D": 154,
   "OmniLight3D": 2,
   "Skeleton3D": 11,
+  "Timer": 3,
   "WorldEnvironment": 1
  },
- "surfaces": 305
+ "surfaces": 301
 }
 }

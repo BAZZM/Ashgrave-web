@@ -573,6 +573,7 @@ def build(check=False):
     for row in tailor_import.rows():
         register_row(row)
     manifest["outfits"].update(tailor_import.WEAR)
+    manifest["outfits"].update(tailor_import.halls())
     manifest["outfits"]["npc_gaz_npc"] = tailor_import.WEAR["gaz"]
     for kind in ("npc_oswin", *tailor_import.TOWN, *tailor_import.HEALERS):
         tailor_import.town(kind, manifest["outfits"][kind])

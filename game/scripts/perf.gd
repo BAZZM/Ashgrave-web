@@ -159,6 +159,8 @@ func _ready() -> void:
 		if a.begins_with("--pin="):
 			add_child(load("res://scripts/pin_bot.gd").new())
 			break
+	if "--gear-test" in args:  # dungeon gear's rules (tools/check.js gear), debug only
+		add_child(load("res://scripts/gear_bot.gd").new())
 	if on:
 		_enable()
 	elif logging:

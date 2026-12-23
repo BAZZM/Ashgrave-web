@@ -134,7 +134,7 @@ The core is built and proved by one small hall, `test_hall` (two floors, six roo
   may `preload` a hall script.
 - On the land: a hall's `entrance`, which `build.py` copies to `hall_gates.json` for the core pack. `at` [x, z], or `place` (a
   `Land.PLACES` id) with `at` as an offset. `needs_place`: it stands only when the land has that place. `"test": true`: only with `--hall-gates`.
-- Tests: `--hall=<id>`, `--hall-floor=<n>`, `--skills=<level>`, `--equip=<a,b>`; add `--autoplay=dungeon` for the robot
+- Tests: `--hall=<id>`, `--hall-floor=<n>`, `--hall-room=<id>` (begin in that room), `--skills=<level>`, `--equip=<a,b>`; add `--autoplay=dungeon` for the robot
   (its save is a made one, never written). Without it `--hall` uses and writes the page's save.
 - A floor is one scene. Stairs, a lost duel and a reload all load it again, so what must last is a fact, `gone`,
   `spared` or a piece's `save_state`.
@@ -181,6 +181,20 @@ A `pos` is `[dx, dz]` from its room's centre; a link's `at` and every rect are a
   leaves, and floor 1 must have one). Any may have `opens_on` (with `"count": n`, any n of them, as a door may), `hint`, `prompt`, `label`, `yaw`.
 - Up to three foes of one room within 8 m join one duel, unless `alone`. Foes fight within 2.6 m.
 - Advice: start a floor at least 5 m from the wall behind (the camera), and put exits on a side or far wall.
+
+### How a player finds one
+
+- **Told.** Old Hobb in Ballusbag gives `hall_water` from the first minute (`quests_side.json`: find the red gate, clear it, tell him). Clearing a hall
+  starts the next one's quest by itself (`hall_forest`, `hall_ruins`, `hall_moor`; the last only when the land has its place), and the keepsake says where:
+  the hall's `leads` (`{"to", "say"}`). An entrance's `quest` puts the hall on the map while that quest is open.
+- **Seen.** Within 30 m a hall is known for good (`halls.found`).
+- **The map** draws known halls (`dungeon_gate.gd draw_marks`): a red gate, a jade dot once cleared, four pips for the seals. A tap on one sends the
+  ember trail there (`overworld_guide.gd lead_to`), a second tap back to the story.
+- **The door** says its name, its level and the hero's, and the seals; four levels short, it warns once as the hero comes up.
+- **First-time lines.** `lessons` in dungeons.json: one line of brush the first time a kind of piece is met in a save (`halls.taught`). They say which
+  habit of the fight is wanted, never the answer.
+- Quest steps know `"do": "reach", "place": "hall_<id>"` and `"do": "clear", "hall": "<id>"`; conditions `cleared:<hall>` and `gate:<hall>`.
+- `node tools/check.js hall-find` walks it: a new hero, Hobb, the trail, the door, the hall (half a minute).
 
 ### Movement
 
@@ -437,6 +451,8 @@ The floor plans are dropped from memory once the entrances stand (0.6 MB the pho
 
 **The halls.**
 
+Each door asks for skills (`needs`), and each hall has a theme, gear and drops of its own: `docs/GEAR_EFFECTS.md`.
+
 | Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
 |---|---|---|---|---|
 | `still_water` | 72, 15: the meadow by the river, 18 m off the road | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
@@ -475,13 +491,16 @@ The Twelve is short for a robot that knows the way; its boss falls to broken pos
 longer flames in the Lantern Vault, whose last statue has since gone from two bolts to one). Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
 not look for the way, so a person's time is expected at about twice theirs: check it with a copied log.
 
-Most draws on a floor, floors 1, 2, 3: Still Water 167, 171, 136 (Safe 104, 107, 94); Lantern Vault 141, 164, 166 (Safe 89,
-104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104); The Twelve Below 136, 160, 82 (Safe 91, 93, 73). The check fails above 200.
+Most draws on a floor, floors 1, 2, 3, with the modelled pieces: Still Water 126, 166, 131 (Safe, before them, 104, 107, 94); Lantern Vault
+140, 156, 154 (Safe 89, 104, 104); Paper Keep 168, 176, 157 (Safe 109, 101, 104); The Twelve Below 134, 160, 88 (Safe 91, 93, 73). The check fails above 200.
 
 ### Modelled pieces
 
-The laptop's hall pieces (`docs/art-to-3d/modular/oni/hall_*.glb`: flat colours, no bones, all of them 0.45 MB) can stand
-for the built ones on Full. The balance log is the first and the only one in so far; the Safe tier keeps the built log.
+The laptop's hall pieces (`docs/art-to-3d/modular/oni/hall_*.glb`: flat colours, no bones) stand for the built ones on Full; the Safe tier
+keeps the built ones. In: log, doors (the right leaf is the left one turned round) and seal, hung gate, counterweight, lever, plate, chest, lantern posts and their
+light, the stone lamp stands, bells, gong and frame, both statues. Colours come from the hall: `Dress.tint()` gives each of the laptop's colour names one of the
+theme's. Not in: `hall_log_post`, `hall_log_weight` (17 KB packed for shapes that are already read well), `hall_lantern_post_lit` (the same post, wider), solid
+doors for the kits of stone (the model is a paper one, so `vault` and `moor` keep the built leaves).
 
 A `.glb` needs no editor: put it in `game/halls/` and it goes into the halls' pack. `Mesher.model(file, xf)`
 (`dungeon_look.gd`) reads it once with `GLTFDocument` and writes its triangles into the floor's one mesh, with the ink
@@ -493,10 +512,29 @@ For each next piece:
    size the plan says (heights and walls are `dungeon_plan.gd`'s, never the model's).
 2. If it never moves (posts, frames, statues' bodies, a gate's jambs): in the function of `dungeon_dress.gd` that builds it, first
    `if models and l.model("hall_...", xf): return`.
-3. If it moves or lights up (gong, bell, lever arm, door leaves, chest lid, counterweight, a statue's sword and eye): make it
+3. `dg.build.models(node, [[file, transform], ...])` makes them one mesh under a node and says false when the caller must build its boxes; `dg.build.shape(file)` is a bare
+   mesh for a part whose material is swapped (an eye, a gong, a flame). If it moves or lights up (gong, bell, lever arm, door leaves, chest lid, counterweight, a statue's sword and eye): make it
    where the entity's node is made, with a Mesher of its own, so that it stays one mesh and one draw as now. The part that
    moves is a file of its own; its middle must be the hinge. Pieces with glowing parts keep the built glow over the model.
 4. Look at it with `--hall-cam`, then compare `HALL SUM draws=` on Full and Safe with before, and run `hall-pack` for the size.
+
+### Sound
+
+What a hall plays is the duel's own (`game/audio/sfx/`), and four of its own in `game/halls/sfx/` (`tools/audio/hall_sfx.py`, no editor needed).
+
+| Piece | It begins | It goes well | It fails |
+|---|---|---|---|
+| any | | `seal_break` when solved, then `door` | |
+| log | `tell`, `ting` in the window, `log_creak` as it tips | the parry's clash, `clang` for a plain one | `break`; then `splash` in water, `land_heavy` on a floor |
+| wind | `tell`, `ting`, `whoosh` | the parry's clash | the block's thud, then the fall |
+| paper floor | `paper_tear`, small, under the foot | | `paper_tear` full, `break` when it takes the hero |
+| counterweight | the clash; `ting` at the bottom of the swing; `clang` at each press | the heavy clash | `slam` |
+| sign | | a cut for each stroke | a foe's block |
+| bolt | the bow's `tell`, `ting` | clash; `bell` from a gong | the blow on the hero |
+| lantern | `spell_fire` | `spell_fire`, higher | `spell_hush` |
+| lever, plate | `block`, `slam`, low | | |
+
+Beams, decks and paper floors have wooden steps, also over water; stone and wet floors have stone ones.
 
 ### Movement pieces
 
@@ -569,7 +607,7 @@ room's centre. The pieces share `dungeon_piece_verb.gd`: windows are the duel's,
 |---|---|---|
 | `sign_lock` | the four swipes | `order` "LRUD", `clue` (`shown`, `lanterns`, `statues`, `foe`), `lanterns` / `statues` (places; lanterns in the order they gutter, statues from left to right), `foe` (the guard's id; `order` is then its room's law `form`), `beat` (0.8 s), `tries` (3 wrong strokes, then the fact `ambush:<id>`, once). Stand it in the doorway, its face to +z |
 | `deflect` | deflect | `spots`, `targets` (`[dx, dz, height 1.6]`), one for one; `look` (`gong`, `charm`), `order` (indices), `within` (0: no limit), `volley` (1 to 3 bolts, wound up as the land archer's combos*), `interval` (1.1 s), `dmg` (1, times a land archer's arrow*). Window, perfect window, touch bonus, slow motion*. Solid: not in the way to the door |
-| `lantern` | element, carrying | `dark` (places), `order` (indices), `burn` (6 s), `relight` (false: each lantern lit refills the flame), `keep` (true; false: a dead flame darkens all), `needs` (facts, e.g. `foe:<id>`: until they are on the lit lantern is shuttered, so a flame is never carried into a fight). A hit or a fall puts the flame out |
+| `lantern` | element, carrying | `snuff` (a foe of stands: each time it breaks off it puts these and the room's lamps out), `dark` (places), `order` (indices), `burn` (6 s), `relight` (false: each lantern lit refills the flame), `keep` (true; false: a dead flame darkens all), `needs` (facts, e.g. `foe:<id>`: until they are on the lit lantern is shuttered, so a flame is never carried into a fight). A hit or a fall puts the flame out |
 | `gate` | blade lock | `link` (whose door rises), `weight` (1), `rank` "guardian" (the pull grows, `lock_rage`*), `swing` (0; seconds of the weight's swing: taken inside the parry window it starts from `lock_perfect`*). `lock_start`, `lock_push`, `lock_drain`, `lock_time`*. Each drop takes 8% off the pull, to 60%. Lost: the fact `noise:<id>` |
 | `bells` | execution, target switch | `order` (ids of 2 or 3 foes that join one duel), `rise` (0.4 of health). Lays the law `bell_order` on its room itself |
 | `element` | the blade's element | `element`, `rect` (absolute): frost stills water, storm wakes an iron gate, grave parts a veil. Ember has the lantern line. Side ways only |
@@ -584,8 +622,8 @@ room's centre. The pieces share `dungeon_piece_verb.gd`: windows are the duel's,
 | `sealed` | Cuts without the `element` do 0.35 (`share`). An execution is not a cut |
 | `quiet` | A blow that lands sets the fact `noise:<room>` (`noise` renames it), once a duel; a block costs no guard |
 | `narrow` | `no_dodge` in other words |
-| `form` | The foes know one combo: `order`, e.g. "LRUL" (D is a thrust), timed and weighed as their own longest |
-| `thirds` | The foe's health is in as many parts as `order` has laws (names, or tables with parameters), each fought under its own; the turn is told, and comes between two of its blows |
+| `form` | The foes know one combo: `order`, e.g. "LRUL" (D is a thrust), timed and weighed as their own longest. `ink`: "shown" writes it over the foe, the stroke it is making in red; "hidden" writes it before the stand only, and the HUD's tell is gone too |
+| `stands` | For a guardian. Its health is in as many parts as `order` has rows, each a stand under its own laws (a name, a table, a list, `""` for none; `"unless": <fact>` leaves one out while the fact is on). A broken guard, or that part cut away, costs it a stand instead of opening it; only the last ends in an execution, so `exec_share` must be 1/`order` or more. `guard` (2: times its posture bar, what the length of the fight hangs on), `back` (metres it leaps away, the hero after it), `rest` (seconds: the fight stops, the hero is free to use the room, then it comes; `retreat` and `notice` on the foe), `say` (a line a turn). The stand reached is the fact `stand:<foe>:<n>`: a hero who falls comes back to it, one who loses starts again |
 | `bell_order` | A foe finished before its turn rises once. Laid by `bells` |
 | `shadow`, `echo` | Laid by the piece `shadow`; `echo` is silent and only listens |
 

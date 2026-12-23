@@ -350,6 +350,7 @@ func _face(rec: Dictionary, glide: float) -> void:
 	d.enraged = rec.get("enr", false)
 	d.e_speed = rec.get("spd", d.def.speed)
 	d.burn = 0.0
+	d.bleed = 0.0
 	d.chill = 0.0
 	d.hit_combo = 0
 	rec["seat"] = ""

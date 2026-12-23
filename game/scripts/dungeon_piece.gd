@@ -76,6 +76,7 @@ func solve() -> void:
 	if solved():
 		return
 	dg.set_fact("piece:" + id)
+	dg.sfx.play("seal_break", -7.0, 0.03)
 	dg.emit_event("piece_solved", {"id": id})
 	dg.save()
 

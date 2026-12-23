@@ -44,6 +44,8 @@ var _goal := {}
 var _goal_rev := -1
 ## A temporary detour. Leave the story selection and saved guide preference alone.
 var job := ""
+## A hall's door ("hall_<id>") the trail leads to for now, asked for by a tap on its mark on the map; "" for the story.
+var hall := ""
 var _was_on := false
 var _path := PackedVector2Array()
 var _path_t := 9.0
@@ -75,6 +77,16 @@ func toggle() -> void:
 	Run.captions.append("The embers lead on." if on else "The embers rest. (G wakes them.)")
 
 
+## The trail to a hall's door, or back to the story when it already leads there.
+func lead_to(key: String) -> void:
+	if job != "":
+		toggle_job()
+	hall = "" if hall == key else key
+	on = on or hall != ""
+	_goal_rev = -1
+	Run.captions.append("The embers lead to the red gate. Tap its mark again for your story." if hall != "" else "Back to the story.")
+
+
 # ---------------------------------------------------------------- where the story points
 
 ## The quest the trail follows: the first open main-line quest, else the first one that can be taken, else the
@@ -94,7 +106,7 @@ static func _place(id: String) -> Dictionary:
 	for pl in Land.PLACES:
 		if pl.id == id:
 			return pl
-	return {}
+	return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"place", id) if id.begins_with("hall_") else {}
 
 
 static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
@@ -156,6 +168,8 @@ static func goal() -> Dictionary:
 			return _npc(Quests.step_to(st), id)
 		"reach":
 			return _at_place(str(st.place), id)
+		"clear":
+			return _at_place("hall_" + str(st.hall), id)
 		"kill":
 			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
 		"find", "win":
@@ -322,7 +336,7 @@ func current() -> Dictionary:
 		return _job_goal()
 	if _goal_rev != Quests.rev:
 		_goal_rev = Quests.rev
-		_goal = goal()
+		_goal = goal() if hall == "" else _at_place(hall, "")
 		_path_t = 9.0
 	return _goal
 

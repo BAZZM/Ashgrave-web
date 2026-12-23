@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The menu pictures of the tier IV and V armour, drawn from the models the hero wears (tools/parts/oni/*.glb).
+"""The menu pictures of the tier IV and V armour and of the dungeon halls' gear, drawn from the models the hero wears (tools/parts/oni/*.glb).
 
 Each piece is turned to a three-quarter view, shaded in flat steps with one light, given an ink line where it ends or
 folds, and saved as the 96 px WebP the game reads (game/scripts/art.gd). Needs numpy and Pillow only.
@@ -28,9 +28,20 @@ for name, helm, armour, shield in [("ronin", "kabuto", "plate", "tate"), ("shogu
     SET_ICONS[f"{name}_{helm}"] = (["head_" + name], 32, 8, 0)
     SET_ICONS[f"{name}_{armour}"] = ([p % name for p in BODY], 26, 8, 0)
     SET_ICONS[f"{name}_{shield}"] = (["shield_" + name], 24, 8, -14 if shield == "tate" else 20)
+# The Hall of Still Water's gear, in the colours the hero wears it in (models/mod_wear.json `item_dyes`).
+SET_ICONS.update({
+    "heron_blade": (["wpn_katana"], 80, 0, -45),
+    "reed_cutters": (["wpn_twin_kama"], 20, 0, -40),
+    "weir_breaker": (["wpn_naginata"], 80, 0, -45),
+    "heron_kasa": (["head_town_kasa"], 32, 14, 0),
+    "heron_robe": (["torso_kitsune_do", "sleeves_kitsune_sode", "skirt_kitsune_hakama"], 26, 8, 0),
+    "heron_lily": (["shield_fox"], 24, 8, 20),
+})
+FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55)}  # long blades: drawn this much thicker, from this height up
+DYES = json.loads((ROOT / "models/mod_wear.json").read_text())["item_dyes"]
 
 
-def load(name):
+def load(name, dyes={}):
     """Triangles (n, 3, 3), corner normals (n, 3, 3) and colours (n, 3; sRGB) of one part."""
     b = (PARTS / (name + ".glb")).read_bytes()
     size = struct.unpack("<I", b[12:16])[0]
@@ -53,8 +64,17 @@ def load(name):
             tris.append(read(p["attributes"]["POSITION"])[idx])
             normals.append(read(p["attributes"]["NORMAL"])[idx])
             lin = np.array(j["materials"][p["material"]]["pbrMetallicRoughness"]["baseColorFactor"][:3])
-            colours.append(np.repeat([np.where(lin < 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)], len(idx), 0))
-    return np.concatenate(tris), np.concatenate(normals), np.concatenate(colours)
+            srgb = np.where(lin < 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+            dye = dyes.get(j["materials"][p["material"]]["name"])
+            if dye:
+                srgb = np.array([int(dye[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+            colours.append(np.repeat([srgb], len(idx), 0))
+    tris, normals, colours = np.concatenate(tris), np.concatenate(normals), np.concatenate(colours)
+    if name in FAT:
+        thick, low = FAT[name]
+        keep = tris[..., 1].min(1) > low
+        tris, normals, colours = tris[keep] * [thick, 1, thick], normals[keep], colours[keep]
+    return tris, normals, colours
 
 
 def turned(turn, tilt, roll):
@@ -65,8 +85,8 @@ def turned(turn, tilt, roll):
     return rz @ rx @ ry
 
 
-def draw(names, turn, tilt, roll):
-    parts = [load(n) for n in names]
+def draw(names, turn, tilt, roll, dyes={}):
+    parts = [load(n, dyes) for n in names]
     tris, normals, colours = (np.concatenate([p[i] for p in parts]) for i in range(3))
     m = turned(turn, tilt, roll)
     tris, normals = tris @ m.T, normals @ m.T
@@ -132,7 +152,7 @@ def main():
             ids.append(a)
     out.mkdir(parents=True, exist_ok=True)
     for i in ids or SET_ICONS:
-        draw(*SET_ICONS[i]).save(out / f"icon_{i}.webp", quality=70, method=6)
+        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=70, method=6)
         print(i, (out / f"icon_{i}.webp").stat().st_size)
 
 

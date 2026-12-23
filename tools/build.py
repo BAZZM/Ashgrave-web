@@ -168,9 +168,9 @@ def addon_paths() -> set:
 
 
 def hall_gates() -> bytes:
-    """What the land knows of the halls before one is entered: of each, its name, level, kit and entrance. Test entrances too."""
+    """What the land knows of the halls before one is entered: of each, its name, level, the skills its door asks for, kit and entrance. Test entrances too."""
     halls = json.loads((GAME / "data" / "dungeons.json").read_text())["halls"]
-    out = {h: dict(d["entrance"], name=d["name"], level=d.get("level", 1), kit=d.get("theme", {}).get("kit", "plain"))
+    out = {h: dict(d["entrance"], name=d["name"], level=d.get("level", 1), needs=d.get("needs", {}), kit=d.get("theme", {}).get("kit", "plain"))
            for h, d in halls.items() if d.get("entrance")}
     return json.dumps({"halls": out}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 

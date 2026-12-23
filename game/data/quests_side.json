@@ -393,6 +393,72 @@
    "finish": ["He has never once sat at my fire. I will leave a trout out for him, in case.", "A man does not cut a thing like that into a stone unless he wishes it read. You read it. That will have to do."],
    "reward": {"gold": 60, "xp": {"fishing": 100}},
    "journal": "Maren scratched 'A lie.' under the oath himself, with a cinder shard, after the tenth heir. Old Tam had guessed."
+  },
+  "hall_water": {
+   "name": "The Hole Under the Gate",
+   "act": 4,
+   "order": 590,
+   "giver": "hobb",
+   "requires": ["!cleared:still_water"],
+   "offer": ["There's a hole under a red gate, out east by the river. I didn't dig it. I dig most things round here, so I notice.", "The old houses trained down it, by all accounts. Stood on logs and belted each other. Took it very serious.", "Tha could go and look. Get a few fights in first, mind. Level four or so. It's a long way to fall for a beginner."],
+   "accept": "I'll have a look down it.",
+   "decline": "I've seen holes.",
+   "steps": [
+    {"do": "reach", "place": "hall_still_water", "text": "Find the red gate by the river, east of Ballusbag. Its mark is on your map: tap it and the embers will lead you there.", "track": "Find the red gate by the river", "say": ["A low red gate, and a trapdoor under it with a paper charm on. Old Hobb was right. It is a hole."]},
+    {"do": "clear", "hall": "still_water", "text": "Go down into the Hall of Still Water and come out again. Combat level 4 is advised.", "track": "Clear the Hall of Still Water", "say": []},
+    {"do": "talk", "to": "hobb", "text": "Tell Old Hobb what is down the hole.", "track": "Tell Old Hobb about the hole", "say": ["Logs, was it? And a heron. A heron with a sword. I've had worse Tuesdays, but not many."]}
+   ],
+   "finish": ["And it names another one, tha says. That's holes for thee. Tha never gets just the one."],
+   "reward": {"gold": 40, "xp": {"slaying": 60}},
+   "journal": "Under the red gate by the river is a hall where the old houses taught balance. Hobb still says he could have dug it straighter."
+  },
+  "hall_forest": {
+   "name": "One Hall for Light",
+   "act": 4,
+   "order": 591,
+   "giver": "hobb",
+   "auto": true,
+   "requires": ["cleared:still_water", "!cleared:lantern_vault"],
+   "offer": [],
+   "steps": [
+    {"do": "reach", "place": "hall_lantern_vault", "text": "Find the second red gate, under Gibbet Wood in the west. Its mark is on your map.", "track": "Find the red gate in Gibbet Wood", "say": ["The same red gate, with moss on it. The paper charm smells of lamp oil."]},
+    {"do": "clear", "hall": "lantern_vault", "text": "Go down into the Lantern Vault and come out again. Combat level 10 is advised.", "track": "Clear the Lantern Vault", "say": []}
+   ],
+   "finish": ["The vault is dark again. It was always going to be, once somebody left."],
+   "reward": {"gold": 80, "xp": {"slaying": 120}},
+   "journal": "Under Gibbet Wood the old houses taught light, and how to fight when there is none."
+  },
+  "hall_ruins": {
+   "name": "One Hall for Reading",
+   "act": 4,
+   "order": 592,
+   "giver": "hobb",
+   "auto": true,
+   "requires": ["cleared:lantern_vault", "!cleared:paper_keep"],
+   "offer": [],
+   "steps": [
+    {"do": "reach", "place": "hall_paper_keep", "text": "Find the third red gate, in the rubble of Kingsrubble. Its mark is on your map.", "track": "Find the red gate in Kingsrubble", "say": ["The gate stands and the castle does not. Somebody chose the better carpenter."]},
+    {"do": "clear", "hall": "paper_keep", "text": "Go down into the Paper Keep and come out again. Combat level 16 is advised.", "track": "Clear the Paper Keep", "say": []}
+   ],
+   "finish": ["Three halls, and you have read all of them to the end."],
+   "reward": {"gold": 140, "xp": {"slaying": 200}},
+   "journal": "Under Kingsrubble the old houses taught reading: a door, a foe, a floor that will not wait."
+  },
+  "hall_moor": {
+   "name": "The Twelve",
+   "act": 4,
+   "order": 593,
+   "giver": "hobb",
+   "auto": true,
+   "requires": ["cleared:paper_keep", "!cleared:twelve", "gate:twelve"],
+   "offer": [],
+   "steps": [
+    {"do": "reach", "place": "hall_twelve", "text": "Find the well under the stone circle on the moor. Its mark is on your map.", "track": "Find the well under the stones", "say": ["Twelve stones round a hole, and a thirteenth place where nothing stands. Nobody has written down why."]},
+    {"do": "clear", "hall": "twelve", "text": "Go down into The Twelve Below and come out again. Combat level 20 is advised.", "track": "Clear The Twelve Below", "say": []}
+   ],
+   "finish": ["All the old houses are shut now, and you have been through every one of them. There is no certificate."],
+   "reward": {"gold": 200, "xp": {"slaying": 300}},
+   "journal": "Under the moor's stones the three halls ask everything at once. You answered."
   }
  },
  "lore": {},

@@ -33,7 +33,7 @@ const LAWS := {
 	"quiet": ["QUIET", "Something sleeps beyond. A blow that lands on you will wake it."],
 	"form": ["ONE FORM", "It has only ever learned one form. Mind the order of it."],
 	"bell_order": ["THE BELLS", "The strokes they wear say who falls first."],
-	"thirds": ["THREE LAWS", "It keeps three laws, one after another. Watch for the turn."],
+	"stands": ["THREE STANDS", "It will not open at the first broken guard. Each one costs it a stand."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
@@ -49,14 +49,18 @@ var _risen := {}
 ## shadow: the cut the hero used most.
 var _known := ""
 var _ink_t := 0.0
-## thirds: which of its `order` holds now.
-var _third := 0
+## stands: which of its `order` holds now, the laws that came with it, and what is left of the pause before it.
+var _stand := 0
+var _laid: Array = []
 
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
-	if d.laws.has("thirds"):
-		_third_law(0)
+	if d.laws.has("stands"):
+		var n := 0
+		while d.host != null and d.host.has_method("has_fact") and n < _stands() - 1 and d.host.has_fact(_stand_fact(n + 1)):
+			n += 1
+		_set_stand(n)
 
 
 func has(law: String) -> bool:
@@ -87,7 +91,7 @@ func stops(what: String) -> bool:
 				_no("SWORN")
 				return true
 		"tell":
-			return has("dark") and d.e_state == Duel.EState.WINDUP and not d.tutorial
+			return (has("dark") or word("form", "ink") == "hidden") and d.e_state == Duel.EState.WINDUP and not d.tutorial
 	return false
 
 
@@ -103,6 +107,8 @@ func value(what: String, v: float) -> float:
 			if has("shadow") and _known != "" and not d.slash_seq.is_empty() and d.slash_seq[-1] == _known:
 				_no("KNOWN")
 				v *= num("shadow", "share", 0.35)
+			if has("stands") and _stand < _stands() - 1:
+				v = clampf(v, 0.0, maxf(d.e_hp - _stand_floor(), 1.0))
 		"hurt":
 			if has("quiet"):
 				_noise()
@@ -123,6 +129,11 @@ func event(what: String) -> bool:
 		"foe_down":
 			return has("bell_order") and _called_back()
 		"foe_break":
+			if has("stands"):
+				if _stand < _stands() - 1:
+					_next_stand("guard")
+					return true
+				return false  # the last one is a guard broken like any other: it opens for the execution
 			if has("beam"):
 				_foe_falls()
 				return true
@@ -137,37 +148,114 @@ func event(what: String) -> bool:
 	return false
 
 
-## thirds: the foe's health is in as many parts as `order` has laws (names, or tables as in a room's `laws`), and each part is
-## fought under its own. Called with the part; the one before it is taken off.
-func _third_law(n: int) -> void:
-	var order: Array = d.laws.thirds.order
-	for i in order.size():
-		var row: Variant = order[i]
+# ---------------------------------------------------------------- stands
+
+## stands: the foe's health is in as many parts as `order` has rows, and each part is a stand fought under its own laws (a
+## row is a law's name, a table as in a room's `laws`, a list of either, or "" for none; a table with `unless` is left out
+## while that fact is on). A stand ends with the foe's guard broken or that part of its health cut away: it gives ground
+## instead of opening. Only the last one ends in an execution. Numbers: `guard` (2: times its own posture bar), `back` (metres it leaps
+## away; the hero follows), `rest` (0: seconds; more than none, and the fight itself stops for that long, see dungeon.gd duel_event),
+## `say` (a line for each turn). The stand reached is a fact of the hall, "stand:<foe>:<n>", so a hero who fell comes back to it.
+func _stands() -> int:
+	return (d.laws.stands.order as Array).size()
+
+
+func _stand_fact(n: int) -> String:
+	return "stand:%s:%d" % [_foe_id(), n]
+
+
+func _foe_id() -> String:
+	return str((d.foes[0].enc as Dictionary).get("id", "")).get_slice(":", 2) if not d.foes.is_empty() else ""
+
+
+## The health this stand is fought down to.
+func _stand_floor() -> float:
+	return d.def.max_hp * (1.0 - float(_stand + 1) / _stands())
+
+
+func _set_stand(n: int) -> void:
+	for law in _laid:
+		d.laws.erase(law)
+	_laid = []
+	_stand = n
+	var rows: Variant = d.laws.stands.order[n]
+	for row: Variant in (rows if rows is Array else [rows]):
 		var law := str(row.law) if row is Dictionary else str(row)
-		if i == n:
-			d.laws[law] = row if row is Dictionary else {}
-		else:
-			d.laws.erase(law)
-	_third = n
+		if law == "" or (d.laws.has(law) and not _laid.has(law)):
+			continue
+		if row is Dictionary and row.has("unless") and d.host != null and d.host.has_fact(str(row.unless)):
+			continue
+		d.laws[law] = row if row is Dictionary else {}
+		_laid.append(law)
 
 
-func _tick_thirds() -> void:
-	var order: Array = d.laws.thirds.order
-	var n := clampi(int((1.0 - d.e_hp / d.def.max_hp) * order.size()), 0, order.size() - 1)
-	if n <= _third or d.e_state not in [Duel.EState.IDLE, Duel.EState.RECOVER]:
+func _next_stand(why: String) -> void:
+	var n := _stand + 1
+	var low := _stand_floor()
+	var rest := num("stands", "rest", 0.0)
+	var back := num("stands", "back", 0.0)
+	d.stats.sword_dmg += maxf(d.e_hp - low, 0.0)
+	d.e_hp = low
+	d.e_posture = 0.0
+	d.posture.reset_foe()
+	d.fx._restore_time()
+	d.fx._recoil_cancel()
+	d.fx._cam_release()
+	d.lock = -1.0
+	d.burn = 0.0
+	d.chill = 0.0
+	d.open_reason = ""
+	d.riposte = ""
+	d.e_state = Duel.EState.INTRO
+	d.e_timer = 2.6
+	d.enemy.set_tell(Color.BLACK, 0.1)
+	d.sfx.layer("L7")
+	var along := d.enemy.position - d.player.position  # the fighters' own line: they stand askew in the duel's frame
+	along = Vector3(along.x, 0, along.z).normalized() * back
+	var by := d.global_transform.basis * along
+	tell_host("stand", {"id": _foe_id(), "n": n, "of": _stands(), "why": why, "rest": rest, "by": by, "t": snappedf(float(d.stats.time), 0.1), "hp": int(d.p_hp)})
+	if rest > 0.0:
+		d.fall_out.call_deferred()
 		return
-	_third_law(n)
-	var law := str(order[n].law) if order[n] is Dictionary else str(order[n])
-	d.hud.banner(LAWS[law][0], Color(0.72, 0.9, 0.78), 2.0)
-	d.hud.caption(LAWS[law][1])
+	_set_stand(n)
+	var say: Array = d.laws.stands.get("say", [])
+	d.hud.banner("IT GIVES GROUND", Color(1.0, 0.85, 0.3), 1.4)
+	d.hud.caption(str(say[n - 1]) if n <= say.size() else (str(LAWS[_laid[-1]][1]) if not _laid.is_empty() else ""))
 	Sfx.ui("bell")
-	_lay(law)
-	tell_host("law", {"law": law, "part": n + 1})
+	for law in _laid:
+		_lay(law)
+	if back > 0.0:
+		_give_ground(by, along)
+	else:
+		d.enemy.play(&"taunt")
+
+
+## The foe leaps away along the line of the fight, and the hero walks after it: the duel's own frame moves, and with it
+## both fighters and the camera.
+func _give_ground(by: Vector3, along: Vector3) -> void:
+	var foe := d.enemy
+	var stand := foe.position
+	d.enemy.play(&"dodge", -2, 0.5)
+	var tw := d.create_tween()
+	tw.tween_property(foe, "position", stand + along * 0.5 + Vector3(0, 0.9, 0), 0.22).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(foe, "position", stand + along, 0.22).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func(): foe.play(&"land"))
+	tw.tween_interval(0.35)
+	tw.tween_callback(func(): d.player.set_walk(1.0))
+	tw.tween_property(d, "global_position", d.global_position + by, along.length() / 3.2)
+	tw.parallel().tween_property(foe, "position", stand, along.length() / 3.2)
+	tw.tween_callback(func(): d.player.set_walk(0.0))
+
+
+## The health of a stand can also be cut away.
+func _tick_stands() -> void:
+	if _stand < _stands() - 1 and d.e_hp <= _stand_floor() + 0.5 and d.e_state in [Duel.EState.IDLE, Duel.EState.RECOVER, Duel.EState.OPEN]:
+		_next_stand("cuts")
 
 
 func tick(delta: float) -> void:
-	if has("thirds"):
-		_tick_thirds()
+	if has("stands"):
+		_tick_stands()
 	if has("wind") and not d.blocking and not d.posture.p_stunned and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
 		# The guard's own recovery (Tune.B1.p_drain_rate a second) times `rate` blows away again: recovery is slower, and
 		# a guard that does not rest leaks. The wind alone never takes the last `floor` of it.
@@ -189,6 +277,10 @@ func tick(delta: float) -> void:
 
 func _begin() -> void:
 	var lines := PackedStringArray()
+	if has("stands"):
+		d.def.break_max *= num("stands", "guard", 2.0)
+		if _stand > 0:
+			d.e_hp = d.def.max_hp * (1.0 - float(_stand) / _stands())
 	for law in d.laws:
 		if LAWS.has(law):
 			d.hud.banner(LAWS[law][0], Color(0.72, 0.9, 0.78), 2.0)
@@ -198,7 +290,7 @@ func _begin() -> void:
 	_guard = d.shield
 	for law in d.laws.keys():
 		_lay(str(law))
-	if has("dark") or has("wind") or has("thirds"):
+	if has("dark") or has("wind") or has("form") or has("stands"):
 		_over = Over.new()
 		_over.law = self
 		_over.show_behind_parent = true
@@ -283,6 +375,8 @@ class Over extends Control:
 				var x := fposmod(t * (520.0 + 90.0 * i) + i * 371.0, s.x * 1.5) - s.x * 0.25
 				var y := s.y * (0.16 + 0.1 * i) + 14.0 * sin(t * 1.7 + i)
 				draw_line(Vector2(x, y), Vector2(x + 90.0 + 30.0 * (i % 3), y - 6.0), Color(Read.BONE, 0.16 * k), 2.0 + i % 2, true)
+		if law.has("form") and law.word("form", "ink") != "" and d.e_state not in [Duel.EState.FINISHER, Duel.EState.DEAD]:
+			_strokes(d, s)
 		if not law.has("dark"):
 			return
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0.01, 0.01, 0.04, float(law.num("dark", "depth", 0.55)) * k))
@@ -298,6 +392,25 @@ class Over extends Control:
 		var v: Vector2 = Read.DIRS[need] * Read.LENGTH * 0.42
 		draw_line(c - v, c + v, Color(Read.BONE, a), 3.0, true)
 		draw_circle(c + v, 5.0, Color(Read.BONE, a))
+
+
+	## form, with "ink": the foe's combo written over its head ("shown": the stroke it is making is red; "hidden": only
+	## while it catches its breath before the stand, then the ink dries).
+	func _strokes(d: Duel, s: Vector2) -> void:
+		if law.word("form", "ink") == "hidden" and d.e_state != Duel.EState.INTRO:
+			return
+		var letters: String = law.word("form", "order")
+		var at := s * Vector2(0.5, 0.2)
+		if d.cam != null:
+			var w := d.enemy.global_position + Vector3(0, 3.0, 0)
+			if not d.cam.is_position_behind(w):
+				at = d.cam.unproject_position(w)
+		at = Vector2(clampf(at.x, s.x * 0.25, s.x * 0.75), clampf(at.y, 130.0, s.y * 0.3))
+		for i in letters.length():
+			var c := at + Vector2((i - (letters.length() - 1) * 0.5) * 62.0, 0)
+			var v: Vector2 = Read.DIRS.get(letters[i], Vector2.DOWN) * 21.0
+			var now: bool = d.e_state == Duel.EState.WINDUP and d.combo_i == i
+			Read.brush(self, c - v, c + v, 11.0, Color(Read.BLOOD if now else Read.BONE, 0.95 * k))
 
 
 # ---------------------------------------------------------------- quiet
@@ -330,6 +443,8 @@ func _pattern(e: EnemyDef, letters: String) -> void:
 		out.append(AttackDef.make({"L": AttackDef.Dir.LEFT, "R": AttackDef.Dir.RIGHT, "U": AttackDef.Dir.OVER}.get(letters[i], AttackDef.Dir.THRUST), like.windup, like.damage))
 	e.combos = [out]
 	e.enraged_combos = []
+	d.combo = []
+	d.combo_i = 0
 
 
 func _teach_form(order: String) -> void:
@@ -407,6 +522,7 @@ func _called_back() -> bool:
 	d.riposte = ""
 	d.lock = -1.0
 	d.burn = 0.0
+	d.bleed = 0.0
 	d.chill = 0.0
 	d.e_hp = d.def.max_hp * num("bell_order", "rise", 0.4)
 	d.e_posture = 0.0

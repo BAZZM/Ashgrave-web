@@ -77,6 +77,11 @@ func _order() -> String:
 		if str(e.id) != str(data.get("foe", "")):
 			continue
 		var form: Dictionary = dg.plan.rooms[str(e.room)].laws.get("form", {})
+		# A guard that keeps stands (duel_laws.gd): the form of its last one.
+		for row: Variant in dg.plan.rooms[str(e.room)].laws.get("stands", {}).get("order", []):
+			for law: Variant in (row if row is Array else [row]):
+				if law is Dictionary and str(law.get("law", "")) == "form":
+					form = law
 		if form.has("order"):
 			return str(form.order)
 		var best := ""
@@ -114,11 +119,13 @@ func _clue() -> void:
 
 ## A stone swordsman facing +z, the blade held out the way of the stroke as it is seen from in front.
 func _statue(n: Node3D, letter: String) -> void:
-	boxes(n, [[Vector3(0.8, 0.3, 0.7), Vector3(0, 0.15, 0)], [Vector3(0.5, 0.9, 0.36), Vector3(0, 0.75, 0)], [Vector3(0.62, 0.55, 0.4), Vector3(0, 1.4, 0)],
-		[Vector3(0.3, 0.32, 0.3), Vector3(0, 1.85, 0)], [Vector3(0.62, 0.08, 0.5), Vector3(0, 2.02, 0)]], dg.build.mat("stone"))
 	var d: Vector2 = DIRS[letter]
 	var out := Vector3(d.x, -d.y, 0)
 	var grip := Vector3(0, 1.4, 0.32) + out * (0.3 if letter in ["L", "R"] else (0.75 if letter == "U" else 0.1))
+	if dg.build.models(n, [["hall_statue_guard", Transform3D.IDENTITY], ["hall_statue_sword", Transform3D(Basis(Quaternion(Vector3.UP, out) if letter != "D" else Quaternion(Vector3.BACK, PI)), grip)]]):
+		return
+	boxes(n, [[Vector3(0.8, 0.3, 0.7), Vector3(0, 0.15, 0)], [Vector3(0.5, 0.9, 0.36), Vector3(0, 0.75, 0)], [Vector3(0.62, 0.55, 0.4), Vector3(0, 1.4, 0)],
+		[Vector3(0.3, 0.32, 0.3), Vector3(0, 1.85, 0)], [Vector3(0.62, 0.08, 0.5), Vector3(0, 2.02, 0)]], dg.build.mat("stone"))
 	var turn := 0.0 if letter in ["U", "D"] else 90.0
 	boxes(n, [[Vector3(0.09, 1.15, 0.05), grip + out * 0.6, turn], [Vector3(0.34, 0.07, 0.1), grip, turn]], dg.build.mat("gold"))
 

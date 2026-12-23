@@ -180,6 +180,23 @@ func _log(r: Rect2, y: float) -> void:
 		l.turned(f2, [[rad + 0.05, -0.09], [rad + 0.05, 0.09]], 9, Color("#C8B07A"), false)
 
 
+## The laptop's colour names in this hall's own colours (Mesher.model `tint`).
+func tint() -> Dictionary:
+	if _tint.is_empty():
+		_tint = {"leather": [shade(t.wood, 1.25), 0.0], "robe_charcoal": [shade(t.trim, 1.25), 0.0], "iron_grey": [t.stone, 0.0], "iron_dark": [shade(t.stone, 0.72), 0.0],
+			"steel": [shade(t.gold, 0.8), 0.0], "bone_ivory": [Color("#C8B07A"), 0.0], "cloth_bone": [t.paper if kit != "water" else Color("#93A9D8"), 0.4],
+			"verdigris": [t.seal, 0.8], "ember": [Color("#FFD48A"), 1.0], "blood_dark": [shade(RED, 0.75), 0.0]}
+	return _tint
+
+
+var _tint := {}
+
+
+## A modelled piece into this mesh, in the hall's colours; false on the phone tier, or when it is not there: build it then.
+func put(file: String, at := Transform3D.IDENTITY, ink := true) -> bool:
+	return models and l.model(file, at, ink, tint())
+
+
 ## The same from the laptop's pieces (Full tier): 2 m middles, stretched to fit, between two bound ends. Their top is flat
 ## and at the walking height, as the built one's.
 func _modelled_log(r: Rect2, y: float, along_x: bool, w: float, e: float) -> bool:
@@ -488,6 +505,9 @@ func lantern(at: Vector3, k := 1.0, hung := true, cord := 0.6) -> void:
 ## A floor lantern: a stone foot, a post, a framed paper box, a small roof.
 func stand(at: Vector3) -> void:
 	var paper := Color("#FFD48A")
+	if kit != "paper" and kit != "plain" and put("hall_lantern_stand", Transform3D(Basis.IDENTITY, at)):
+		l.halo(at + Vector3(0, 0.025, 0), Vector3.UP, 1.5, AMBER, 0.12)
+		return
 	match kit:
 		"water", "vault", "moor":
 			l.box(Vector3(0.46, 0.2, 0.46), at + Vector3(0, 0.1, 0), t.stone)

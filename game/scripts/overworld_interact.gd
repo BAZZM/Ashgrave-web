@@ -113,7 +113,7 @@ func _check_surroundings(delta: float) -> void:
 					ow.near = e
 	if ow.mover.aloft() and not (ow.near.get("type", "") in ["node", "chest"] and absf(ow.near.pos.y - ow.hero_pos.y) <= REACH_UP):
 		ow.near = {}  # up on a roof or a wall: what is down in the street is out of reach
-	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower"] else ""
+	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower", "hall"] else ""
 	if here != _reached:
 		_reached = here
 		if here != "":
@@ -147,6 +147,8 @@ func prompt() -> String:
 		return "ATTACK" if ow.in_zone() and ow.near.get("zone", false) else "DUEL"
 	if ow.near.type == "station":
 		return {"smithing": "FORGE", "cooking": "COOK", "alchemy": "BREW", "fletching": "FLETCH"} [ow.near.skill]
+	if ow.near.type == "hall":
+		return (load("res://scripts/dungeon_gate.gd") as GDScript).prompt(ow.near.hall)
 	return PROMPTS.get(ow.near.type, "")
 
 
