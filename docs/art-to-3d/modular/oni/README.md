@@ -186,7 +186,7 @@ Sizes of `overworld_clan_keep.gd` on `claude/project-thread-1k2f9c`. Outside to 
 | Part | Stands for |
 |---|---|
 | `keep_bastion` | `bastion`, one 4 m edge, 4.8 to the wall's top |
-| `keep_gate` | `keepgate`: iron-bound stone posts at x +-1.7, two roofs; an empty iron plate at y 4.62, z 0.44 for the clan's crest |
+| `keep_gate` | `keepgate`: iron-bound stone posts at x +-1.7, two roofs; its old iron plate at y 4.62 is hidden by the lower roof: hang `clan_plate` and the mask as in "Clan masks" below |
 | `keep_tower_1` to `keep_tower_4` | `tenshu` in the four stages of `_grown`: legs and floor, lower storey, skirt roof and upper storey, crown. All four share one origin: show 1 to n |
 | `keep_hanging` | the clan's cloth, origin at its top edge: put it at y 6.45 on the lower storey's front, 2.75 out; the crest lies 0.05 before it |
 
@@ -284,3 +284,28 @@ True size, front to +Z, same footprints as `TOWN_BLOCKS`, `TOWN_ROOFS` and `_add
 | `town_keep` | 24172 / 9564 | `Land.KEEP`, y 0 at `ky`, no turn, gate to +Z. Corner towers' roofs start at 11.0, the storeys' at 13.0 and 16.8, tip at 21: the present solids fit |
 
 Roofs overhang the footprints by 0.3 to 0.95 m, above head height. The keep is the heaviest piece in the kit: use the light one beyond the castle ward.
+
+### Clan masks (`clan_masks.py`, picture `qc_clan_masks.jpg`), each with a `_low`
+
+One for each entry of `MASKS` in `clan.gd`. True size, front to +Z, origin at the middle of the back.
+
+| Part | Triangles, full / low |
+|---|---|
+| `clan_mask_fox` | 1190 / 776 |
+| `clan_mask_helm` | 1400 / 920 |
+| `clan_mask_reed` | 1750 / 972 |
+| `clan_mask_crow` | 1414 / 952 |
+| `clan_plate` | 228 / 204 |
+
+The knots and tassels alone are named `blood_dark`: tint that name with the clan's `CORDS` colour.
+
+`clan_plate` is 0.72 x 0.70, its back at 0 and its front at 0.07. Put both at x 0, on the gate's own origin:
+
+| Gate | Plate at y, z | Mask at y, z |
+|---|---|---|
+| `camp_gate` | 3.38, 0.17 | 3.38, 0.24 |
+| `camp_timbergate` | 3.76, 0.20 | 3.76, 0.27 |
+| `camp_stonegate` | 4.02, 0.20 | 4.02, 0.27 |
+| `keep_gate` | 3.94, 0.55 | 3.94, 0.62 |
+
+For the inner side as well, turn both half round and negate z. Hide them once the gate is not whole: its beams go first.
