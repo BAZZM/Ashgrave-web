@@ -1,0 +1,557 @@
+# Dungeons: the Under-Halls
+
+Creative direction for the dungeon layer (22 Dec 2026, owner's ask: "a dungeon layer that maintains the feel of
+the combat and leverages existing mechanics and transforms them so that the player can have immersive puzzles,
+balancing logs"). Names here are working names: the owner decides names and story after the looks
+(`docs/DECISIONS.md`, 22 Dec). The technical contract at the end is written by the lane that builds the core.
+
+## The idea in one line
+
+Under the land are hidden training halls of the old shinobi houses, sealed with paper charms. A hall is not
+solved with new buttons: **every puzzle is one of the fight's own verbs, used on the room instead of on a foe.**
+
+## Pillars
+
+1. **The fight's verbs are the keys.** The four swipe directions, the parry window, the dodge, the held block, the
+   deflect, the blade-lock mash, the execution, the spare, the weapon's element, posture. A player who is good at
+   duels is already good at halls, and a hall makes them better at duels.
+2. **Fights stay duels.** A room may change a duel's rules (a "room law") but the duel is the same duel, with the
+   same camera, tells and timings. No second combat system.
+3. **Read the room, not a text box.** The answer is drawn in the world: brush strokes on a door, the order
+   lanterns gutter in, the stance of a statue, the combo the last foe used. No riddles in prose, no inventory
+   puzzles, no pixel hunting.
+4. **Skills open side ways, never the main way.** Anyone can finish a hall. Agility, Mining, Woodcutting,
+   Fishing and Smithing open shortcuts and vaults with the better loot.
+5. **Failing costs and teaches.** A fall drops you to the under-floor and a fight, a wrong seal wakes an ambush,
+   a slow run lets the lantern burn down. Nothing sends you back to the door.
+6. **Short and whole.** A hall is 15 to 25 minutes, three floors, one idea taught, tested, twisted, then used by
+   its boss.
+
+## How it sits beside the Tower
+
+The Tower is the climb: pure fights, tiers, boons, a run you repeat. Halls are the descent: hand-made rooms, a
+puzzle idea each, finished once for the story reward and repeated for mastery seals. They share foes, duel rules,
+gear and the tower's interior way of building rooms in code. They do not share saves or boons.
+
+## The puzzle kit
+
+Each piece is a small script with data in `game/data/dungeons.json`. "Verb" is the combat skill it reuses.
+
+| Piece | Verb | What the player does |
+|---|---|---|
+| **Balance log** | posture, dodge | Cross a log or beam over a drop. A balance bar (the posture bar, turned on its side) drifts; gusts and swinging weights are telegraphed like a foe's tell and answered by leaning against them in the window. Agility widens the window and slows the drift. Fall: the under-floor. |
+| **Beam duel** (room law) | parry | A foe meets you mid-log. No dodge, and a posture break means a fall instead of an opening, for either fighter. |
+| **Sign lock** | swipe directions | A sealed door shows 3 to 6 brush strokes. Cut them in order. The order is hidden in the room: lantern order, statue stances, or the combo of the foe that guards it. |
+| **Deflect target** | deflect | A statue looses bolts. Deflect them (the swipe that returns an archer's arrow) from the right spot so they strike a gong or burn a charm. |
+| **Lantern line** | element | Carry flame on the blade from a lit lantern to dark ones before it gutters, in the order the room shows. Frost on a blade stills water to walk on; each weapon element has one use. |
+| **Weight plate** | chase, spare | Foes chase. Lure one onto a plate, or win the duel on it. A spared foe will stand on a plate for you; a killed one cannot. |
+| **Counterweight gate** | blade lock | A portcullis is a clash against a weight: mash to lift it, as in a blade lock. Lost: it drops and something heard it. |
+| **Bell order** | execution, target switch | A pack fight where the bells above each foe show the order they must fall in. Wrong order: they rise once. |
+| **Dark room** (room law) | hearing the tell | The lantern is out. Tells are a sound and a thin ink line. |
+| **Gather keys** | skills | A cracked wall to mine, a root curtain to cut, a key to fish from the sump, two key halves to join at the hall's forge. Always the side way. |
+| **Falling floor** | sprint, agility | Paper floor that tears behind you. Run it without stopping. |
+| **Ink shadow** (stretch) | everything | Your own shadow fights with the moves you used in the last duel. Win by doing what you did not. |
+
+More room laws, all made from numbers the duel already has: Narrow (no dodge), Wind (posture leaks), Oath (no
+flasks, better loot), Sealed (only the right element cuts), Quiet (a blocked hit is free but a missed parry wakes
+the next room).
+
+## The first three halls
+
+| Hall | Region | Idea | For |
+|---|---|---|---|
+| **Hall of Still Water** | the Delf | balance logs, beam duels, counterweight gates | the early game, Blade 4+ |
+| **Lantern Vault** | the forest | deflect targets, lantern lines, dark rooms | the mid game |
+| **Paper Keep** | the ruins | sign locks, bell order, the ink shadow | the late game |
+
+Each: three floors of five to seven rooms, a shrine (rest and checkpoint) per floor, one elite as gatekeeper, a
+boss that fights with the hall's idea, one skill vault per floor.
+
+## Rewards and return
+
+- First clear: a hall-only weapon or armour piece on the existing tier ladder, garlic, and a keepsake.
+- Mastery seals per hall: under par time, no falls, no flasks, every vault. Seals give cosmetic marks only.
+- A returning hall picks one extra room law, so a second run is not the first.
+- Clans are not needed for halls. A later link (clan trials, raids on a hall) stays open.
+
+## Balance logs (the other kind)
+
+Tuning is done from records, not guesses:
+
+- The hall bot (`--autoplay=dungeon`) plays every hall and prints one line per room: time, damage taken, falls,
+  tries, flasks, and for each puzzle its windows and margins. `tools/dungeon_log.js` gathers them into a table.
+- A human run keeps the same record in the save; the pause menu can copy it out, so a playtest gives numbers.
+- Targets to tune to: a room 1 to 3 minutes, a hall 15 to 25, first-try pass rate of a taught puzzle about 70%,
+  of its twist about 40%, no more than one flask a floor for a player at the hall's level.
+
+## Look
+
+Medieval Ninja Magic: timber and paper halls under stone, lantern amber on indigo, spirit jade only where
+something is magic (seals, charms, the shadow). Ink outlines and flat tones as everywhere else. Built in code
+from the tower's kit and `Mats`; nothing needs the editor.
+
+## Rules for the build
+
+- New scripts only (`dungeon*.gd`), loaded with `load()` when a hall is entered. Nothing at the start of the
+  game grows. No `class_name`. Materials from `Mats`.
+- Content in `game/data/dungeons.json`, read through `Content`; save under one new key in `Run`, which only grows.
+- Desktop first; the phone tier must load and play a hall inside the tower's draw and memory limits.
+- The land's solid shapes, ledges and jumping belong to the world physics work. A hall keeps its own floors and
+  takes shared movement pieces from there when they exist rather than copying them.
+- The tower's colours are being re-themed elsewhere: do not edit `world.gd`, `tiers.gd` or `look.gd` tables.
+
+## Technical contract
+
+The core is built and proved by one small hall, `test_hall` (two floors, six rooms). The file heads say the rest.
+
+| File (`game/scripts/`) | What it is |
+|---|---|
+| `dungeon.gd` | The scene root: hero, entities, pieces, facts, events, duels, the run. Everything a piece calls is `dg.<name>` |
+| `dungeon_plan.gd` | A floor as maths, no nodes: heights, walls, rooms, routes |
+| `dungeon_build.gd` | What it looks like (`dg.build`): `box`, `mesh`, `mat`, theme, walls, doors, lamps, entity models |
+| `dungeon_hud.gd` | `dg.ui`: bar, strokes, help line, touch JUMP, map, and swipes and presses for a piece |
+| `dungeon_piece.gd`, `dungeon_piece_<type>.gd` | The piece interface; `lever` and `plate` are the reference pieces |
+| `dungeon_save.gd` | The save key `halls`, seals, records, test boot |
+| `dungeon_gate.gd` | Entrances on the land (the one hall script loaded with the land) |
+| `dungeon_bot.gd` | The robot, and the players it can be |
+| `dungeon_log.gd` | The balance log: adds to the rows, keeps the last ten clears, copies a run out |
+| `duel_laws.gd` | Room laws, loaded by a duel whose host set `laws` |
+
+### Getting in
+
+- `game/scenes/hall.tscn` is a plain text scene of one node with `dungeon.gd` on it. The web engine reads text scenes
+  from the pack, so no editor import is needed, and `change_scene_to_file` and `reload_current_scene` work as they do
+  in the tower.
+- `Run.hall()` is the hall the hero is in. `Run.home_scene()` answers with the hall while there is one, so a duel's
+  end, a page reload and a test boot all go to it. Leaving (`go_out`) clears it; the run is kept until the clear.
+- On the land: a hall's `entrance`. `{"test": true}` stands only with `--hall-gates`.
+- Tests: `--hall=<id>`, `--hall-floor=<n>`, `--skills=<level>`, `--equip=<a,b>`; add `--autoplay=dungeon` for the robot
+  (its save is a made one, never written). Without it `--hall` uses and writes the page's save.
+- A floor is one scene. Stairs, a lost duel and a reload all load it again, so what must last is a fact, `gone`,
+  `spared` or a piece's `save_state`.
+
+### Data: `game/data/dungeons.json`
+
+Units are metres, angles degrees; x is right and **-z is ahead** at yaw 0. Rects are `[centre x, centre z, width, depth]`.
+A `pos` is `[dx, dz]` from its room's centre; a link's `at` and every rect are absolute. Ids are used once in a hall.
+`python3 tools/content_lint.py` checks all of it, and that a room can be walked to. List a new decimal key in `$float`.
+
+```json
+"my_hall": {
+  "name": "My Hall", "level": 5, "par": 1200, "fall_hurt": 0.15,
+  "entrance": {"at": [6, 12], "yaw": 0},
+  "reward": {"gold": 100, "item": "some_item"},
+  "theme": {"stone": {"$color": "#5E607A"}, "wall": 4.5},
+  "floors": [{
+    "start": {"room": "hall_a", "pos": [0, 1], "yaw": 0},
+    "rooms": [
+      {"id": "hall_a", "name": "First Room", "rect": [0, 0, 10, 10], "lamps": [[-4, -4]], "laws": ["no_dodge"]},
+      {"id": "over", "rect": [0, -14, 12, 12], "floor": false, "strips": [{"rect": [0, -14, 1.4, 12], "beam": true}]},
+      {"id": "under", "rect": [0, -14, 12, 12], "y": -4, "wall": 8}],
+    "links": [
+      {"id": "gate", "a": "hall_a", "b": "over", "rect": [0, -6.5, 3, 3.4], "door": {"opens_on": ["piece:lever"], "hint": "Shut."}},
+      {"id": "slip", "a": "over", "b": "under", "kind": "fall", "at": [2.5, -14]},
+      {"id": "climb", "a": "under", "b": "hall_a", "floors": [{"rect": [8, -8, 3, 8], "y": -4, "y2": 0, "axis": "z"}]}],
+    "ents": [{"id": "guard", "type": "foe", "kind": "bandit", "room": "under", "pos": [0, 2], "chase": true}],
+    "pieces": [{"id": "lever", "type": "lever", "room": "hall_a", "pos": [-3, -2], "label": "Lever"}]
+  }]
+}
+```
+
+- **Room**: `y` (floor height, 0), `wall` (height; the theme's), `floor: false` (no ground but its `strips`), `strips`
+  (more ground: `rect`, `y`, or a slope `y` to `y2` along `axis`; `beam` marks a beam, `rail` stops the hero walking
+  off, `look`), `lamps` (one in a corner unless given; at most 8 a floor), `laws`, `no_jump`, `nav` (points joined in a
+  line, for the robot; `[dx, dz, 1]` is reached from the one before by a jump).
+- **Walls** stand wherever ground ends and nothing lies below. Ground above ground is an edge to fall from, so an open
+  room needs an under-floor (or a `rail`).
+- **Link**: a passage (`rect`, or several `floors`; `flat` is a landing) or `kind: "fall"`, a drop at a point past the
+  edge. **Door**: `opens_on` (all of these facts; `any: true` for one), `shut`, `latch: false` (shuts again), `hint`,
+  and `at`, `axis`, `y`, `h` when the middle of the passage is not the place.
+- **Entities**: `foe` (`kind` of foes.json; `rank` elite or guardian, `hp`, `dmg` multiples, `name`, `chase`, `notice`, `alone`,
+  `spare`), `chest` (`gold`, `item`, `mats`, `vault`), `shrine`, `stairs` (`to`), `exit` (clears the hall; `clear: false` only
+  leaves, and floor 1 must have one). Any may have `opens_on`, `hint`, `prompt`, `label`, `yaw`.
+- Up to three foes of one room within 8 m join one duel, unless `alone`. Foes fight within 2.6 m.
+- Advice: start a floor at least 5 m from the wall behind (the camera), and put exits on a side or far wall.
+
+### Movement
+
+Walking 4.6 m/s, steps to 0.45 m, and one jump: the land's standing jump (1.2 m up, 2.5 m across). No sprint, dash or
+double jump. **Design gaps to 2.0 m and ledges to 1.0 m.** A drop of 1.5 m or more is a fall: counted, and the next
+duel starts `fall_hurt` (0.15) short of health, 0.6 at most, until a rest.
+
+### Pieces
+
+A piece is `dungeon_piece_<type>.gd`; the data's `type` finds it, nothing is registered. All methods are optional and
+described in `dungeon_piece.gd`. A whole one:
+
+```gdscript
+extends "res://scripts/dungeon_piece.gd"
+## A gong: struck by swipes, in the order of its data's `strokes`, e.g. "LRU".
+
+var _n := 0
+
+
+func setup(_dungeon, _data: Dictionary) -> void:
+	dg.build.box(self, Vector3(1, 1, 0.1), Vector3(0, 1.2, 0), "gold")
+
+
+func near_prompt() -> String:
+	return "" if solved() else "STRIKE"
+
+
+func interact() -> void:
+	_n = 0
+	dg.grab(self)
+	dg.ui.strokes(id, data.strokes, 0)
+
+
+func on_swipe(letter: String) -> void:
+	if letter != str(data.strokes)[_n]:
+		dg.failed(self)
+		on_cancel()
+		return
+	_n += 1
+	dg.ui.strokes(id, data.strokes, _n)
+	if _n == str(data.strokes).length():
+		solve()
+		on_cancel()
+
+
+func on_cancel() -> void:
+	dg.ui.clear(id)
+	dg.release(self)
+
+
+func bot_hint() -> Dictionary:
+	if solved():
+		return {}
+	return {"do": "swipe", "dir": str(data.strokes)[_n]} if dg.grabbed() == self else {"do": "use"}
+```
+
+- Lifecycle: `setup`, `load_state` when something was stored, `tick(dt)` (steps of at most 0.05 s, not during duels or
+  menus). `steers = true` puts `steer(dir, dt)` between the player's hands and the walk (balance, wind, mud).
+- A door a piece moves itself: `dg.build.door_lift(link, 0..1)` and `door_hide(link)`. The sound of a step: `dg.build.step_sound(surface)`.
+- Ask of the hall: `bodies()`, `hurt(share)`, `failed(self)`, `throw_hero(dir)`, `place_hero(p)`, `beam_under()`, `piece(id)`,
+  `say(text)`, `set_fact`, `has_fact`, `emit_event`. A piece may add to `dg.plan.solids` (`{"id", "rect", "y", "h", "on"}`) and
+  change a surface in `dg.plan.surfs` (a raft, a torn floor).
+- Input: `dg.grab(self)` sends swipes (drag, arrows, WASD) to `on_swipe`, presses (tap, click, SPACE) to `on_mash` and ESC to
+  `on_cancel`. `{"walk": true}` leaves walking on. A duel beginning cancels it.
+- HUD: `dg.ui.bar(id, 0..1, {"lo", "hi", "label", "color", "mark"})`, `strokes(id, "LRUD", done, {"bad"})`, `help(id, text)`, `clear(id)`.
+- **A script error is silent in the web build**: the call simply stops. If a piece goes dead, print your way through it.
+
+**Facts** (on or off, saved, what `opens_on` waits for): `piece:<id>` solved, `foe:<id>` beaten or spared, `chest:<id>`,
+`room:<id>` entered, `door:<id>`, or any name a piece makes up.
+
+**Events** (`on_event(name, args)`, or the `event` signal): `room` {id, from}, `fact` {name, on}, `fell` {room, drop}, `landed`,
+`duel` / `duel_won` / `duel_lost` / `duel_fell` {foes}, `foe_down` {id}, `foe_spared` {id}, `chest` {id}, `rest` {id}, `door` {id, open},
+`piece_solved` {id}, `piece_failed` {id}, `cleared` {t}, and `duel_<name>`, what a law reports.
+
+### Room laws
+
+`"laws": ["no_dodge", {"law": "oath", "gold": 0.5}]` on a room. With none, `duel.law` is null and each hook returns what it was
+given; the land and the tower never set any.
+
+| Hook (in the duel) | Law answers in | Asked |
+|---|---|---|
+| `law_stops(what)` | `stops` | `dodge` (`input_dodge`), `flask` (`input_potion`), `tell` (`hud.gd _draw_telegraph`) |
+| `law_value(what, v)` | `value` | `cut` (`_slash_hit`), `hurt` (`_hurt`), `gold` (`_bank_kill`) |
+| `law_event(what)` | `event` | `begin`, `windup`, `foe_break`, `hero_break`, `foe_down` (`_finish`) (true from the last three: the law took it over) |
+| each step | `tick(dt)` | always |
+
+| Law | State |
+|---|---|
+| `no_dodge` Narrow | Built. No dodge; slams become thrusts and every thrust can be blocked |
+| `oath` Oath | Built. No flasks; `gold` (0.5) of a foe's level pay on top |
+| `beam` Beam duel | Built. No dodge; a broken guard is a fall. A lesser foe is beaten by it, an elite or guardian loses an execution's share. The hero lands below with no win or loss |
+| the rest | Built: "Combat pieces and laws", below |
+
+To add one: a row in `LAWS` (name, caption) and its case in the calls it needs. A new question is one more
+`law_stops`, `law_value` or `law_event` in the duel; keep it free of effect with no law, and run `node tools/check.js pin duel`.
+
+### Save
+
+`halls` in the save, absent until a hall is entered and not in `Run.defaults()`:
+
+```
+{"here": "<id or ''>",
+ "runs": {id: {"floor", "at": shrine or "", "t", "facts": {}, "gone": [], "spared": [], "pieces": {id: state}, "rows": []}},
+ "done": {id: {"clears", "best", "seals": ["time", "falls", "flasks", "vaults"], "last": record}},
+ "log": {id: [up to ten texts, newest first: the last clears as COPY RUN LOG gives them]}}
+```
+
+A row is `{"floor", "room", "at", "t", "dmg", "falls", "tries", "flasks"}`; `t` and `at` are seconds of the hall's clock.
+`dungeon_log.gd` adds, when there is something to say, `duels`, `lost`, `laws` ("beam,oath") and `pieces` ({id: {type, fails, ok, t}}).
+`dg.record()`, or `record(id)` of `dungeon_save.gd` anywhere, gives `{"id", "t", "cleared", "rows"}`: the run going on, else the
+last clear. Only add keys, and read them with a default.
+
+### The robot and its lines
+
+`node tools/check.js --probe "--autoplay=dungeon --hall=test_hall --skills=8"` prints:
+
+```
+HALL BOT <player> seed=<n> level=<n> hp=<n> gear=<a,b> time=<x>          once
+HALL IN <id> floor=<n> at=(x,y,z) shrine=<id or -> t=<s>
+HALL EVENT <name> <json>                     falls, pieces solved or failed, foes spared, what laws report
+HALL piece=<id> type=<t> key=value ...       a piece's own (see "Balance logs: how to read them")
+HALL RETRY goal=<what> room=<id> ...         20 s without progress: another goal first (33 s: the map's UNSTUCK)
+HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
+HALL SUM floor=<n> draws=<most>@<room> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level at the end
+HALL CLEAR <id> t=<s> first=<bool> seals=<a,b>
+HALL DONE <id> t=<s> draws=<most in a frame outside duels>
+HALL TRAIL <t> <what>                        before a failure: the last ten things done
+HALL FAILED <why>; floor= room= goal= piece=<id/type/fails> hint=<json> at=(x,y,z) bot= seed= t= lost= shut=<door:id(facts it lacks),...>
+```
+
+It goes to every piece whose `bot_hint()` is not empty, every foe, chest and shrine it can reach, then the stairs; it
+takes a fall only when no other way is left. Hints: `go` (`at`, `near`), `use`, `swipe` (`dir`), `mash`, `jump` (`dir`), `stick` (`dir`),
+`wait`. It fails after 45 s without progress, a goal given up three times, a piece failed 15 times, six lost duels (twelve for a
+player who is not `perfect`), or 40 minutes. The piece, the goal and the last hint are in the line.
+
+A check: `scenario('hall-<name>', '...', (ctx) => hallRun(ctx, '<id>', {args: ['--skills=12'], rooms: [...], lines: [/.../], seconds: 600}));`
+in `tools/check.js` beside `hall-test`. It fails on a missing room, an `UNSTUCK` (hero in a wall) or over 200 draws (the
+phone's tower limit is 210). `hall-test` is in the quick tier; leave the long halls to the full run.
+
+### Balance logs: how to read them
+
+```bash
+node tools/dungeon_log.js --hall still_water --models perfect,average,new --seeds 5
+```
+
+plays the matrix (one run after another; a hall of 20 minutes takes 5 to 15 real ones), prints the tables, and leaves
+`<date>-<hall>.json` (raw) and `.md` in `logs/halls/` (not committed) and `/mnt/project-files/dungeons/logs/`. The options
+are at the head of the file. `--raw <file.json>` makes the tables again without playing.
+
+**Players** (`--hall-bot=`; `MODELS` in `dungeon_bot.gd`). `--seed=` fixes their choices; a duel still differs a little from
+run to run, because it is played by the frame (`--tick` fights on the tick clock: repeatable, not quite the live rules).
+
+| | perfect | good | average | new |
+|---|---|---|---|---|
+| foe's blows not answered | 0 | 12% | 25% | 45% |
+| answers late by (no `in`) / spread | 0 / 0 | 60 / 45 ms | 120 / 80 ms | 200 / 130 ms |
+| answers not given | 0 | 3% | 8% | 18% |
+| wrong answer in a puzzle's first try (each failed try: x0.4) | 0 | 12% | 30% | 55% |
+| looks at a new room / thinks at a piece (+-40%) | 0 | 3 / 3 s | 6 / 8 s | 10 / 15 s |
+| side ways and vaults | yes | yes | yes | no |
+
+These numbers are assumptions until people's logs are beside them: when a person's row and `average` part, change `MODELS`
+first, the hall second. `--hall-level=<n>` (`own`: the hall's) gives the hero the skills and gear of that level.
+
+**Reading.** `perfect` proves the hall can be done and shows the least time. `average` carries the verdict, unless a person's
+log is there. `new` shows the worst case. A cell is median / worst.
+
+| Verdict | Means | Turn |
+|---|---|---|
+| Room SHORT / LONG | under 1 or over 3 minutes | what it names: the room's pieces with their data, its foes. A robot knows the way, so believe LONG and check SHORT with a person |
+| Room DEADLY | a fight lost in most runs | the foe's `hp` or `dmg`, or the law |
+| Room SLIPPERY | three falls or more | the beam's width, the gap, the drift |
+| Floor THIRSTY | more than one flask | the foes' `dmg`, or the hall's `fall_hurt` |
+| Piece TOO HARD / TOO EASY | first try more than 15 points off 70% (taught) or 40% (twist) | the data named. If the margins sit inside the window and it still fails, it is the count or the order; if they are spread past it, the window |
+
+One change at a time, then the same seeds again. Under five runs a pass rate is a hint only.
+
+**What a piece must do for this**
+
+- Say how it went: `HALL piece=<id> type=<t> key=value ...`, no spaces in a value. Every numeric key gets a median and a range
+  (`ms=40,-12` is two readings); the words of `why`, `result`, `grade` and `src` are counted; `try`, `tries`, `ok`, `first`, `press`, `n`
+  and `at` are only for reading. Use `margin=<ms>` (+ early, - late)
+  and `window=<ms>` for anything timed.
+- Give the robot the moment: a timed `swipe`, `mash` or `jump` hint takes `"in": <seconds to the best moment>` from the start of
+  the tell, so that players can be early as well as late. Without it an answer is only late, and `swipe` counts as a puzzle's.
+- A piece that gives the robot's answers itself asks the player: `dg.bot.hand(self, <seconds before the blow it would answer>, <number of the blow in this try>)`
+  (`-INF`: no answer), and `dg.bot.errs(self)` for whether this try holds a wrong one. A piece that does neither plays
+  as `perfect` whatever the player, and its rows then say nothing about difficulty.
+- A swipe that is one of a puzzle's strokes, not an answer to a blow, says `"puzzle": true` (given at the player's pace). A `go` that
+  must follow a room's `nav` points says `"nav": true`. Presses a second: `dg.bot.mash_time(self)`; leaning on a beam: `dg.bot.slack()`.
+- For a puzzle solved by `go` or `use`, add `"wrong": {another hint}`: what a wrong guess would do.
+- Count time in `tick(delta)` only. Real time (`Time.get_ticks_msec`, tweens, timers) runs at another speed under the robot.
+- In the data: `"role": "taught" | "twist" | "test" | "free"` (else the first of its type is the taught one and the last the
+  twist), and `"side": true` for a side way.
+
+**A person's run.** COPY RUN LOG on the hall's map (M) copies the run going on and the last ten clears; the same words stand
+on the land for 25 seconds after a clear. Save the text to a file, then `node tools/dungeon_log.js --paste run.txt --raw
+logs/halls/<date>-<hall>.json` puts it beside the robots. Margins are not in it: they are only printed to the console.
+
+**Can the timing be trusted?** Between fights the hall's clock runs in steps of 0.05 s, so a margin is good to 50 ms at any
+`--time-scale`. A fight is played by the frame, so there the robot slows the game until a frame is at most 0.08 s of it (never
+below half speed). The table's last line counts the blows that landed in a longer frame.
+
+### Who owns what next
+
+| Lane | Files | Asks before touching |
+|---|---|---|
+| Pieces, movement | new `dungeon_piece_*.gd` (balance log, falling floor, raft, wind) | `dungeon.gd`, `dungeon_plan.gd` |
+| Pieces, combat and laws | new `dungeon_piece_*.gd` (sign lock, deflect, lantern, bell, gate), `duel_laws.gd` | `duel*.gd` beyond one-line hooks |
+| Content | `dungeons.json`, `dungeon_build.gd`, `dungeon_gate.gd` | the piece interface |
+| Robot and logs | `dungeon_bot.gd`, `dungeon_log.gd`, `tools/dungeon_log.js`, hall scenarios, the record's copy-out | `dungeon_save.gd` shapes |
+
+Each lane proves its pieces in a hall of its own (`test_<lane>`) and leaves `test_hall` as it is. The pack and
+`index.html` conflict on every merge: take either side and run `python3 tools/build.py`.
+
+### Look and content
+
+**Files.** `dungeon_look.gd` is the mesher (boxes, strokes, turned shapes, glows, mist and water gathered into one mesh each)
+and the hall shaders; `dungeon_dress.gd` is what is built with it (floors, walls, screens, scrolls, lanterns, charms) and
+the kits; `dungeon_build.gd` puts a floor together and stays the only one a piece talks to. A floor's fixed parts are
+about five draws; the rest is entities, doors and foes.
+
+**Kits.** A hall's `theme` is `{"kit": "water" | "vault" | "paper", "wall": 4.5}` (none: `plain`); any colour of the kit may be named
+beside it to change it. `water` is wet boards, vermilion rails and moonlight; `vault` is masonry, brown timber and hanging
+lanterns; `paper` is mats and lit screens. Jade is kept for magic: seals, charms, pieces that wait to be used.
+
+| Key | On | Does |
+|---|---|---|
+| `water` | room | A sheet of water this many metres above the floor |
+| `moon` | room | `[dx, dz, radius]`: a hole in the roof and its shaft of light |
+| `pines` | room | `[[dx, dz, yaw, size]]`: pines growing out of a wall |
+| `open` | room | No beams or hanging things overhead |
+| `dark` | room | No pools of light, dim colours. The look of the Dark law, not the law |
+| `look` | strip | `log`, `deck`, `plank`, `tatami`, `stone`, a colour of the theme, or `none` when a piece draws that surface itself |
+| `look: "gate"` | door | A lattice drawn upward, not two sliding leaves with a seal |
+
+**Light.** The cel look has no lamps: amber pools are worked out in the hall shader, 20 a floor (9 on the phone tier). A
+piece that lights or puts out a lantern calls `dg.build.pool(key, at, reach, color)` and `dg.build.unpool(key)`. Lamp stands
+are at most 8 a floor. `dg.build.mat("seal" | "light" | "moon")` glow; every other name is a colour of the theme.
+
+**Pictures.** `--hall-cam=x,y,z,yaw,pitch` holds the camera; `--hall-gates` also prints a `GATES` line for each entrance
+(biome, distance to road and water, how level, nearest solid thing and nearest foe's home).
+The floor plans are dropped from memory once the entrances stand (0.6 MB the phone tier does not have to spare).
+
+**The halls.**
+
+| Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
+|---|---|---|---|---|
+| `still_water` | 72, 15: the meadow by the river, 18 m off the road | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |
+| `lantern_vault` | -108, -20: the forest, 18 m off the road | 10, 22 min | `wickkeeper`, a caster in a dark room | `wickkeepers_hood`, 320 garlic |
+| `paper_keep` | 147, -139: the ruins, 20 m off the road | 16, 25 min | `unwritten`, fast twin blades | `unwritten_pair`, 650 garlic |
+
+A hall's boss has `"when": ["hall:<id>"]`, which is never true on the land, so it stands only in its hall. Give it
+`"rank": "guardian"` there: without a rank a boss on a beam is beaten by its first broken guard.
+
+**Laid out.** One idea a hall: Still Water balance (logs, beams, counterweights, wind), the Lantern Vault light and bolts
+(targets, lantern lines, dark), the Paper Keep reading (signs, bell order, torn floors). A hall teaches it, tests it, twists
+it with a second verb or a law, and the boss's room is the last use of it. What fails costs something (a fight below, a
+`sleeper` woken, a relit flame) and never sends the hero back to the door. `gather` pieces are side ways only. A sign whose
+`clue` is a foe that is already beaten shows its order faintly after two failed tries, so the door can always be opened.
+
+**Rows of a foe** may carry `"role": "striker" | "archer" | "healer" | "hexer"`; nothing in the halls reads it yet, it is for group fights.
+
+**Draws.** Figures and fittings further than `SEEN` (`dungeon.gd`), or behind a shut door of another room, are not drawn; a
+door with `"look": "gate"` is seen through for half as far. A new foe is some 15 draws in every room that sees it.
+
+**From the logs** (23 Dec 2026, 3 seeds each, level of the hall; the tables are `2026-12-23-<hall>.md` in the project's
+`dungeons/logs/`). Median time; every one of the 36 runs was cleared and no fight was lost.
+
+| Hall | perfect | good | average | new | average: falls, failed tries, flasks (worst run) | first try of the average, taught / twist |
+|---|---|---|---|---|---|---|
+| `still_water` | 4:13 | 6:31 | 8:19, then 9:00 | 12:18 | 4, 5, 1 | 100% / 60% |
+| `lantern_vault` | 4:28 | 6:58 | 9:23, then 8:51 | 13:01 | 2, 9, 2 | 67% / 8% |
+| `paper_keep` | 3:18 | 6:11 | 8:17 | 11:12 | 2, 6, 1 | 78% / 56% |
+
+"Then" is the average again after the last turns (Still Water's paddle beam and open weir harder, the great weight lighter;
+longer flames in the Lantern Vault, whose last statue has since gone from two bolts to one). Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
+not look for the way, so a person's time is expected at about twice theirs: check it with a copied log.
+
+Most draws on a floor, floors 1, 2, 3: Still Water 167, 171, 136 (Safe 104, 107, 94); Lantern Vault 141, 164, 166 (Safe 89,
+104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104). The check fails above 200.
+
+### Movement pieces
+
+Built and proved in `test_move` (four floors; `node tools/check.js hall-move`). `dungeon_crossing.gd` is what they share: where
+the hero is on a stretch, tries, windows, the look of a gust, the tuning lines, the robot's hands. `dungeon_tell.gd` draws
+the tell. The windows are the duel's (`Tune.READ`, by the hall's `level`), +0.6% an Agility level, and wider on a touch screen.
+A crossing gives 60 Agility the first time (`xp`) and 8 after, before the game's xp rate.
+
+**`balance`**: a beam over a drop. `pos` is anywhere on the beam; all beam strips of the room in that line are one crossing, so
+a broken beam (gap to 1.8 m) has a jump in it (SPACE, a tap). Forward walks; sideways, or a swipe against the push, answers.
+
+| Param | Default | |
+|---|---|---|
+| `gusts` | 2 | In a crossing walked without a stop; they go on while the hero is out there. 0 for none |
+| `pattern`, `seed` | from `seed` 1 | Answers in order, `"LRR"`, as seen looking ahead (-z or +x). `seed` also sets the drift |
+| `tell` | 1.15 | Seconds a gust gathers. At most 0.6 of it is window |
+| `window` | 0.3 x the hall's ease | Seconds (0.48 at an early hall); the perfect part is the duel's 0.11 x the ease |
+| `drift` | 0.3 | Worst tilt a second from walking (1 is a fall); -1% an Agility level |
+| `tip` | 0.65 | What an unanswered blow adds; each one unanswered makes the next 40% harder until one is answered |
+| `pace` | 0.5 | Share of the walk |
+| `weights` | none | `[{"at": 0.3, "period": 3.0, "phase": 0}]`: pendulums, no arrow. Parried, one swings back |
+
+Perfect: level again. Plain: 25% of `tip`. A lean already held: 50%. Within 0.15 s after: half is saved. Wrong swipe: 120%.
+Standing still settles the bar slowly. Keep 5 m of beam before the first weight.
+
+**`falling_floor`**: paper panels. `pos` is the near ledge (the robot starts there); the room is `floor: false` with ledges as strips.
+
+| Param | Default | |
+|---|---|---|
+| `rect` | needed | The whole floor, absolute |
+| `map` | needed | Rows, the first at low z: `#` paper, `x` old paper (0.7 of the time), `=` timber, `.` hole |
+| `tear` | 0.75 | Seconds from the first step. Keep `tear` x 0.7 over panel length / 4.6 by a tenth where there is an `x` |
+
+It is laid again on leaving the room, or 3 s after the hero is off it.
+
+**`gather`**: the skill side way. Never on the only way.
+
+| Param | Default | |
+|---|---|---|
+| `kind` | needed | `mine`, `chop`, `fish`, `forge` |
+| `level` | 1 | Shown on the prompt when too high for the hero ("MINING 12") |
+| `work` | 4 | Strokes; one pressed as the ring closes (0.24 s before to 0.1 after) never fails and counts two |
+| `link` | none | The wall or roots stand in that link's doorway. Its door still needs `"opens_on": ["piece:<id>"]` |
+| `needs` | none | Facts first: forge's halves, `["chest:half_a", "piece:sump"]` |
+| `xp` | the land's for that level | For each stroke that counts |
+
+**`wind`**: a walkway of strips, `"rail": true` where it has rails (the piece draws them). SPACE or E held, or a thumb held on the
+right half, stands fast; begun within 0.2 s of the blow it is a perfect block and the hero walks through.
+
+| Param | Default | |
+|---|---|---|
+| `rect` | needed | The walkway, absolute. 3 m wide teaches, 2.4 m tests |
+| `pattern` | `"L"` | Sides it blows from |
+| `every`, `tell`, `blow` | 2.8, 1.1, 0.7 | Seconds. The first lands 1.6 s after the hero steps on |
+| `push`, `pace` | 0.9, 0.65 | Shares of the walk |
+| `posts` | none | `[dx, dz]` from the middle: shelter within 0.8 m along the way |
+
+**Lines**, each `HALL piece=<id> type=<t> ...`: `begin try=n`; `gust=n grade=<g> left_ms=<ms before the blow, - after>`; `result=crossed|fell|back
+tries= first=0|1 t= gusts= perfect= ok= held= late= miss= wrong= margins=<grade:ms,...>` and the numbers in force; a gather prints `result=solved`.
+
+**The robot's hand**: with no `--answer=` the robot answers as its player does (`dg.bot.hand`). `--answer=<mode>[,<mode>...]`, one per try of a piece, the last for the rest: `perfect`, `ok`, `late`,
+`miss`, `wrong`, or `mix` (seeded human error). The piece answers for the robot itself, whatever it is walking to.
+### Combat pieces and laws
+
+All proved in `test_combat` (seven floors: signs, twice; bolts; lanterns and elements; gates; bells; laws). Places are `[dx, dz]` from the
+room's centre. The pieces share `dungeon_piece_verb.gd`: windows are the duel's, worked out from `Tune.READ` as
+`duel.gd _tune_reading` does it, with the hall's `level` as the foe's. A default marked * is a duel's number, read and not copied.
+
+| Piece | Verb | Data (default) |
+|---|---|---|
+| `sign_lock` | the four swipes | `order` "LRUD", `clue` (`shown`, `lanterns`, `statues`, `foe`), `lanterns` / `statues` (places; lanterns in the order they gutter, statues from left to right), `foe` (the guard's id; `order` is then its room's law `form`), `beat` (0.8 s), `tries` (3 wrong strokes, then the fact `ambush:<id>`, once). Stand it in the doorway, its face to +z |
+| `deflect` | deflect | `spots`, `targets` (`[dx, dz, height 1.6]`), one for one; `look` (`gong`, `charm`), `order` (indices), `within` (0: no limit), `volley` (1 to 3 bolts, wound up as the land archer's combos*), `interval` (1.1 s), `dmg` (1, times a land archer's arrow*). Window, perfect window, touch bonus, slow motion*. Solid: not in the way to the door |
+| `lantern` | element, carrying | `dark` (places), `order` (indices), `burn` (6 s), `relight` (false: each lantern lit refills the flame), `keep` (true; false: a dead flame darkens all). A hit or a fall puts the flame out |
+| `gate` | blade lock | `link` (whose door rises), `weight` (1), `rank` "guardian" (the pull grows, `lock_rage`*), `swing` (0; seconds of the weight's swing: taken inside the parry window it starts from `lock_perfect`*). `lock_start`, `lock_push`, `lock_drain`, `lock_time`*. Each drop takes 8% off the pull, to 60%. Lost: the fact `noise:<id>` |
+| `bells` | execution, target switch | `order` (ids of 2 or 3 foes that join one duel), `rise` (0.4 of health). Lays the law `bell_order` on its room itself |
+| `element` | the blade's element | `element`, `rect` (absolute): frost stills water, storm wakes an iron gate, grave parts a veil. Ember has the lantern line. Side ways only |
+| `sleeper` | | `foes` (ids, hidden), `wakes_on` (facts, any). The answer to `ambush:`, `noise:` |
+| `shadow` | everything | `foe` (id). Its blows are the three cuts the player last made most often in a row on this floor; the favourite cut does 0.35 |
+
+| Law | What it does (parameters) |
+|---|---|
+| `dark` | The HUD's tell is one thin line, the blade does not glow, the start of a blow is as loud as the ting (`depth` 0.55 of black) |
+| `wind` | Of the guard's own recovery (`p_drain_rate`*) 0.7 blows away (`rate`), at all times but while blocking; never below 0.25 of it (`floor`) |
+| `sealed` | Cuts without the `element` do 0.35 (`share`). An execution is not a cut |
+| `quiet` | A blow that lands sets the fact `noise:<room>` (`noise` renames it), once a duel; a block costs no guard |
+| `narrow` | `no_dodge` in other words |
+| `form` | The foes know one combo: `order`, e.g. "LRUL" (D is a thrust), timed and weighed as their own longest |
+| `bell_order` | A foe finished before its turn rises once. Laid by `bells` |
+| `shadow`, `echo` | Laid by the piece `shadow`; `echo` is silent and only listens |
+
+**The tuning line**: `HALL piece=<id> type=<t> result=<r> tries=<wrong answers> first=<bool> t=<s from the first touch> key=value ... ms=<a,b>`.
+`result` is `solved`, or a failure: `ambush`, `reset` (why: order, time), `out` (why: time, hit, order), `dropped`, `rose`; a sleeper
+prints `woken`. `ms` for each piece: `deflect` ms to the blow at each swipe (less is later, below 0 is too late; `win` and
+`perf` are the windows); `sign_lock` ms between strokes; `lantern` ms of flame left at each lantern; `gate` ms to the bottom of
+the swing. `gate` also gives `rate` (presses a second), `held`, `low`, `close`.
+
+`--hallmiss=<n>` makes the robot get each piece's first `n` answers wrong, to play the fail paths (`hall-combat` runs it with 3).
+
+Draws: a floor's rooms are all drawn at once while in view, and each figure costs some 15 draws and more. Two or three of these
+pieces, or two foes with one, a floor keep it under 200; the small shapes throw no shadow and are not drawn past 26 m for that.
+
+Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).

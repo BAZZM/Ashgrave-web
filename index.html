@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_a6e510607e.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_83b6c0e42a.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5006342,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4881382,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -331,7 +331,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// wins over the URL, as in mats.gd cel()). It is handed to the engine as desk.pck, which the game mounts
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
-		var DESK="desk_0a30fd4d76.wasm",DESK_SIZE=4725979,DESK_ALL=1;
+		var DESK="desk_c1bdd771d6.wasm",DESK_SIZE=4726331,DESK_ALL=1;
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
 		var LAND="land_f1d4cfcece.wasm",LAND_SIZE=1083715;
 		function addOn(file, size, as) {
@@ -341,9 +341,12 @@ const engine = new Engine(GODOT_CONFIG);
 			engine.start = function () { var a = arguments, me = this; return got.then(function () { return start0.apply(me, a); }); };
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
+		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
+		var ROBOTS="robots_c391c399dd.wasm",ROBOTS_SIZE=461273;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;
+			if (ROBOTS && user.length) { addOn(ROBOTS, ROBOTS_SIZE, 'robots.pck'); }
 			for (var gi = 0; gi < user.length; gi++) { if (String(user[gi]).indexOf('--look=') === 0) { lookWant = String(user[gi]).slice(7); } }
 			if (!lookWant) { lookWant = new URLSearchParams(location.search).get('look') || ''; }
 		} catch (e) {}

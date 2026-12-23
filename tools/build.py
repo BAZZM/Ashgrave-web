@@ -50,6 +50,15 @@ DESK_FILES = {"data/clan_pieces.bin",
               # The desktop build's own (tools/desktop.py packs everything): no browser runs them.
               "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_spots.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
               "scripts/music_desk.gd"}
+# The test robots and look tests: a pack of their own (robots_<hash>.wasm), which the page fetches only when it is given game
+# arguments, as tools/check.js does; a player never downloads them. perf.gd mounts it. Not here: what the game itself plays
+# with (war_bot.gd runs the raiders, dungeon_bot.gd dresses a test start).
+def is_robot(rel: str) -> bool:
+    name = rel[len("scripts/"):] if rel.startswith("scripts/") else ""
+    return name.endswith("_bot.gd") and name not in ("war_bot.gd", "dungeon_bot.gd") or name in (
+        "tex_looktest.gd", "rig_check.gd", "rig_proof.gd", "rig_looktest.gd", "rig_runtest.gd", "rig_cycle.gd", "duel_group_show.gd")
+
+
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
@@ -154,14 +163,14 @@ def addon_paths() -> set:
 
 
 def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
-    """part "core": what every device downloads; "desk": the desktop add-on (addon_paths); "land": LAND_DIR. --looktest packs everything in core."""
+    """part "core": what every device downloads; "desk": the desktop add-on (addon_paths); "land": LAND_DIR; "robots": is_robot. --looktest packs everything in core."""
     # Build 22: the rig is the game's figures, so every pack holds it and the grain its shader reads (RIG_TEXTURES).
     skip = set() if with_looktest else look_test_only(True)
     if not with_looktest:
         skip |= rig_paths(probe_only=True)  # only the look test uses the KayKit probe's imports
     addon = set() if with_looktest else addon_paths()
     def part_of(rel: str) -> str:
-        return "core" if with_looktest else "land" if rel.startswith(LAND_DIR) else "desk" if rel in addon else "core"
+        return "core" if with_looktest else "land" if rel.startswith(LAND_DIR) else "desk" if rel in addon else "robots" if is_robot(rel) else "core"
     files = sorted(
         (p.relative_to(GAME).as_posix(), packed_bytes(p))
         for p in GAME.rglob("*")
@@ -251,6 +260,8 @@ def main() -> int:
     pack = build_pack(looktest)
     desk = b"" if looktest else build_pack(False, "desk")
     land = b"" if looktest else build_pack(False, "land")
+    robots = b"" if looktest else build_pack(False, "robots")
+    rname = "robots_%s.wasm" % hashlib.sha1(robots).hexdigest()[:10] if robots else ""
     lname = "land_%s.wasm" % hashlib.sha1(land).hexdigest()[:10] if land else ""
     name = "game_%s.wasm" % hashlib.sha1(pack).hexdigest()[:10]
     dname = "desk_%s.wasm" % hashlib.sha1(desk).hexdigest()[:10] if desk else ""
@@ -266,6 +277,8 @@ def main() -> int:
     new_html = new_html.replace(m.group(0), 'var DESK="%s",DESK_SIZE=%d,DESK_ALL=%d;' % (dname, len(desk), int(desk_all)))
     new_html, n = re.subn(r'var LAND="[^"]*",LAND_SIZE=\d+;', 'var LAND="%s",LAND_SIZE=%d;' % (lname, len(land)), new_html)
     assert n == 1, "index.html no longer names the drawn map pieces (var LAND=...)"
+    new_html, n = re.subn(r'var ROBOTS="[^"]*",ROBOTS_SIZE=\d+;', 'var ROBOTS="%s",ROBOTS_SIZE=%d;' % (rname, len(robots)), new_html)
+    assert n == 1, "index.html no longer names the test robots (var ROBOTS=...)"
     new_html = splash_html(new_html)
     new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)
     assert n == 1, "index.html no longer has the pack size in GODOT_CONFIG"
@@ -274,24 +287,28 @@ def main() -> int:
         # The page must be exactly what a build would write (pack names and sizes, the add-on's name, size and DESK_ALL),
         # and both packs present with the bytes a build makes; a missing file reads as stale.
         same = lambda f, b: (ROOT / f).is_file() and (ROOT / f).read_bytes() == b
-        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk)) and (not lname or same(lname, land))
+        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk)) and (not lname or same(lname, land)) and (not rname or same(rname, robots))
         print("up to date" if ok else "stale: run tools/build.py")
         return 0 if ok else 1
 
-    for old in list(ROOT.glob("game_*.wasm")) + list(ROOT.glob("desk_*.wasm")) + list(ROOT.glob("land_*.wasm")):
-        if old.name not in (name, dname, lname):
+    for old in list(ROOT.glob("game_*.wasm")) + list(ROOT.glob("desk_*.wasm")) + list(ROOT.glob("land_*.wasm")) + list(ROOT.glob("robots_*.wasm")):
+        if old.name not in (name, dname, lname, rname):
             old.unlink()
     (ROOT / name).write_bytes(pack)
     if dname:
         (ROOT / dname).write_bytes(desk)
     if lname:
         (ROOT / lname).write_bytes(land)
+    if rname:
+        (ROOT / rname).write_bytes(robots)
     INDEX.write_text(new_html)
     print("%s  %d bytes  (was %s)" % (name, len(pack), current))
     if dname:
         print("%s  %d bytes  (desktop add-on; was %s)" % (dname, len(desk), dcurrent or "none"))
     if lname:
         print("%s  %d bytes  (drawn map pieces, desktop tier)" % (lname, len(land)))
+    if rname:
+        print("%s  %d bytes  (test robots, for the checks)" % (rname, len(robots)))
     return 0
 
 

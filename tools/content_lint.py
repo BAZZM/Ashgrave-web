@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "rig", "art", "cutscenes", "loot", "groups"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "rig", "art", "cutscenes", "loot", "groups", "dungeons"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -257,6 +257,7 @@ def main():
     cutscenes(d["cutscenes"], all_quests, foes)
     loot(d["loot"], all_items, mats, d["art"], foes)
     groups(d["groups"], foes)
+    dungeons(d["dungeons"], all_items, mats, foes)
     return report(len(all_items), len(craft["recipes"]), len(foes["wild"]) + n_arch, len(all_quests))
 
 
@@ -348,6 +349,152 @@ def rig(r, items, foes):
             part(p, "figures." + key)
         if key.startswith("npc_") and any(p[1] == "weapon" and p[0] not in ("WalkStaff", "Hammer", "Rod") for p in row.get("parts", [])):
             err("rig: figures.%s carries a weapon; the people of the vale carry tools only" % key)
+
+
+HALL_ENTS = {"foe", "chest", "shrine", "stairs", "exit"}
+
+
+def nums(v, n):
+    return isinstance(v, list) and len(v) == n and all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in v)
+
+
+def dungeons(dn, all_items, mats, foes):
+    """dungeons.json (docs/DUNGEONS.md, "Technical contract"): every id a hall names is there (rooms of links, entities
+    and pieces, foes, items, piece scripts, room laws, the facts doors wait on), and every room can be walked to."""
+    scripts = DATA.parent / "scripts"
+    law_src = (scripts / "duel_laws.gd").read_text()
+    laws = set(re.findall(r'^\t"(\w+)": \[', law_src[law_src.index("const LAWS"):], re.M))
+    places = set(re.findall(r'"id": "(\w+)"', (scripts / "overworld_places.gd").read_text()))
+    for hid, h in dn.get("halls", {}).items():
+        at = "dungeons: %s" % hid
+        for k in ("name", "floors"):
+            if not h.get(k):
+                err("%s has no %s" % (at, k))
+        gate = h.get("entrance", {})
+        if gate and not (nums(gate.get("at"), 2) or "place" in gate):
+            err("%s: entrance wants at [x, z] or a place" % at)
+        if gate.get("place", "") not in ("", *places):
+            err("%s: entrance place %r is not one of overworld_places.gd" % (at, gate["place"]))
+        gift = h.get("reward", {})
+        if gift.get("item", "") not in ("", *all_items):
+            err("%s: reward item %r is not an item" % (at, gift["item"]))
+        # Rows of the record, facts and `gone` are kept by id alone, so an id is used once in a whole hall.
+        rooms_all, ids_all, facts, waits, exits = set(), set(), set(), [], 0
+        for n, f in enumerate(h.get("floors", []), 1):
+            fl = "%s floor %d" % (at, n)
+            rooms = {}
+            for r in f.get("rooms", []):
+                if r.get("id") in rooms_all:
+                    err("%s: room %s is there twice (an id is used once in a hall)" % (fl, r["id"]))
+                rooms[r.get("id")] = r
+                rooms_all.add(r.get("id"))
+                facts.add("room:%s" % r.get("id"))
+                if not nums(r.get("rect"), 4):
+                    err("%s: room %s: rect is [centre x, centre z, width, depth]" % (fl, r.get("id")))
+                if r.get("floor") is False and not r.get("strips") and f.get("start", {}).get("room") == r.get("id"):
+                    err("%s: room %s has no floor to start on" % (fl, r.get("id")))
+                for s in r.get("strips", []):
+                    if not nums(s.get("rect"), 4):
+                        err("%s: room %s: a strip's rect is [centre x, centre z, width, depth]" % (fl, r.get("id")))
+                for law in r.get("laws", []):
+                    name = law.get("law") if isinstance(law, dict) else law
+                    if name not in laws:
+                        err("%s: room %s: law %r is not in duel_laws.gd LAWS" % (fl, r.get("id"), name))
+            if sum(len(r["lamps"]) if "lamps" in r else int(r.get("floor") is not False) for r in rooms.values()) > 8:
+                err("%s: more than 8 lamps, counting one for a room that names none (the renderer's limit on one object)" % fl)
+            start = f.get("start", {})
+            if start.get("room") not in rooms:
+                err("%s: start room %r is not on the floor" % (fl, start.get("room")))
+            ways = []
+            for l in f.get("links", []):
+                lk = "%s: link %s" % (fl, l.get("id"))
+                if l.get("id") in ids_all:
+                    err("%s: the id is used twice" % lk)
+                ids_all.add(l.get("id"))
+                for end in ("a", "b"):
+                    if l.get(end) not in rooms:
+                        err("%s: %s %r is not a room of the floor" % (lk, end, l.get(end)))
+                if l.get("kind", "way") not in ("way", "fall"):
+                    err("%s: kind is way or fall" % lk)
+                ways.append((l.get("a"), l.get("b")))
+                if l.get("kind") == "fall":
+                    if not nums(l.get("at"), 2):
+                        err("%s: a fall wants at [x, z], a point past the edge" % lk)
+                else:
+                    ways.append((l.get("b"), l.get("a")))
+                    for p in l.get("floors", [l]):
+                        if "rect" in p and not nums(p["rect"], 4):
+                            err("%s: rect is [centre x, centre z, width, depth]" % lk)
+                    if "door" in l:
+                        facts.add("door:%s" % l.get("id"))
+                        waits.append((lk, l["door"]))
+                        if "rect" not in l and not l.get("floors"):
+                            err("%s: a door needs the link's rect or floors" % lk)
+            seen, todo = set(), [start.get("room")]
+            while todo:
+                r = todo.pop()
+                if r not in seen:
+                    seen.add(r)
+                    todo += [b for a, b in ways if a == r]
+            for r in rooms:
+                if r not in seen:
+                    err("%s: no link leads to room %s" % (fl, r))
+            onward = 0
+            for e in f.get("ents", []) + f.get("pieces", []):
+                en = "%s: %s" % (fl, e.get("id"))
+                if not e.get("id") or e["id"] in ids_all:
+                    err("%s: no id, or one used twice" % en)
+                ids_all.add(e.get("id"))
+                if e.get("room") not in rooms:
+                    err("%s: room %r is not on the floor" % (en, e.get("room")))
+                elif nums(e.get("pos", [0, 0]), 2):
+                    rc = rooms[e["room"]].get("rect", [0, 0, 0, 0])
+                    if abs(e.get("pos", [0, 0])[0]) > rc[2] / 2 or abs(e.get("pos", [0, 0])[1]) > rc[3] / 2:
+                        err("%s: pos is outside its room (it is counted from the room's centre)" % en)
+                else:
+                    err("%s: pos is [x, z] from the room's centre" % en)
+                waits.append((en, e))
+                if e in f.get("pieces", []):
+                    facts.add("piece:%s" % e.get("id"))
+                    if "wants" in e and not isinstance((e["wants"] or {}).get("type") if isinstance(e["wants"], dict) else None, str):
+                        err("%s: wants names the type of the piece this one stands in for" % en)
+                    if not (scripts / ("dungeon_piece_%s.gd" % e.get("type"))).exists():
+                        err("%s: no script game/scripts/dungeon_piece_%s.gd" % (en, e.get("type")))
+                    continue
+                t = e.get("type")
+                if t not in HALL_ENTS:
+                    err("%s: type %r is not one of %s" % (en, t, sorted(HALL_ENTS)))
+                if t == "foe":
+                    facts.add("foe:%s" % e.get("id"))
+                    if e.get("kind") not in foes["wild"] and e.get("kind") not in foes.get("quest", {}):
+                        err("%s: kind %r is not a wild foe or a quest foe" % (en, e.get("kind")))
+                    if e.get("rank", "lesser") not in ("lesser", "elite", "guardian"):
+                        err("%s: rank is lesser, elite or guardian" % en)
+                elif t == "chest":
+                    facts.add("chest:%s" % e.get("id"))
+                    if e.get("item", "") not in ("", *all_items):
+                        err("%s: item %r is not an item" % (en, e["item"]))
+                    for m in e.get("mats", {}):
+                        if m not in mats:
+                            err("%s: %s is not a material" % (en, m))
+                elif t == "stairs":
+                    onward += 1
+                    if not (isinstance(e.get("to"), int) and 1 <= e["to"] <= len(h["floors"])):
+                        err("%s: stairs lead to floor %r, which is not there" % (en, e.get("to")))
+                elif t == "exit":
+                    onward += 1
+                    exits += e.get("clear", True)
+            if n == 1 and not any(e.get("type") == "exit" and not e.get("clear", True) for e in f.get("ents", [])):
+                err("%s: no way back out (an exit with \"clear\": false)" % fl)
+            if not onward:
+                err("%s: no stairs and no exit" % fl)
+        if not exits:
+            err("%s: no exit that clears the hall" % at)
+        # A fact with one of the core's names must have its source; any other name is one a piece makes up.
+        for where, d in waits:
+            for fact in d.get("opens_on", []):
+                if not isinstance(fact, str) or (fact.split(":")[0] in ("piece", "foe", "chest", "room", "door") and fact not in facts):
+                    err("%s: opens_on %r, which nothing in the hall turns on" % (where, fact))
 
 
 # The effect shapes game/scripts/fx.gd draws (tools/fx_prep.py makes them); no data row names them.

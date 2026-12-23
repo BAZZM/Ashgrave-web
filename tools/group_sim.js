@@ -65,6 +65,7 @@ if (opt.godot) {
   const wasm = fs.readdirSync(ROOT).find((f) => /^game_\w+\.wasm$/.test(f));
   pack = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'groupsim-')), 'game.pck');
   fs.copyFileSync(path.join(ROOT, wasm), pack);
+  process.env.AG_ROBOTS = path.join(ROOT, fs.readdirSync(ROOT).find((f) => /^robots_\w+\.wasm$/.test(f)));  // (perf.gd _mount_robots)
   process.on('exit', () => fs.rmSync(path.dirname(pack), { recursive: true, force: true }));
 }
 

@@ -311,6 +311,8 @@ func _input(event: InputEvent) -> void:
 					world.begin()
 				elif event.keycode == KEY_SPACE and world.is_land and screen == "":
 					world.mover.try_jump()  # on the land Space jumps; E and Enter still act
+				elif event.keycode == KEY_SPACE and screen == "" and world.has_method("try_jump"):
+					world.try_jump()  # and in a dungeon hall (dungeon.gd)
 				elif screen == "":
 					world.interact()
 			KEY_SHIFT:

@@ -15,6 +15,7 @@ var _miss := -1.0
 var _miss_in := false
 var _miss_last := 0.0
 var _miss_skip := false
+var _side_guard := false
 
 ## Golden Shots (tools/shots.js): `--golden=duel-mid` / `duel-hud` play a fixed fresh-save duel at a
 ## slowed pace (fine time steps on a slow machine), then stop time at the same moment of the
@@ -523,6 +524,16 @@ func _break_chant() -> void:
 		if is_same(d.others[i], m.from):
 			d.switch_target(i)
 			return
+
+
+## A hall's robot (dungeon_bot.gd) misses that share of the side foes' blows too, one roll a blow; every other bot sees all.
+func _side_seen(o: Dictionary) -> bool:
+	if d._bot != "dungeon" or _miss <= 0.0:
+		return true
+	if float(o.tell) > float(o.get("bot_tell", 0.0)) + 0.05:
+		o.bot_seen = randf() >= _miss
+	o.bot_tell = o.tell
+	return o.get("bot_seen", true)
 
 
 func _tick_bot() -> void:

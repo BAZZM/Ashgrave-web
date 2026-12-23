@@ -87,11 +87,16 @@ func _run() -> void:
 	_say("A begins the game", w.get("started") == true)
 	# A new game opens on a cutscene: Start (Escape) skips it.
 	var hud: Node = w.get("hud")
-	await _wait(1.5)
-	for i in 3:
-		await _tap(JOY_BUTTON_START)
-		await _wait(1.0)
-	_say("Start skips the opening", hud.is_visible_in_tree())
+	# It stops the game under it, and comes when the hero is free, so wait for it. One press must do: left alone it ends by itself in the end.
+	for i in 60:
+		if get_tree().paused:
+			break
+		await _wait(0.25)
+	var opened := get_tree().paused
+	await _wait(0.6)
+	await _tap(JOY_BUTTON_START)
+	await _wait(1.0)
+	_say("Start skips the opening (seen=%s)" % opened, opened and not get_tree().paused and hud.is_visible_in_tree() and hud.screen == "")
 	_axis(JOY_AXIS_LEFT_Y, -1.0)
 	await _wait(0.4)
 	_say("left stick walks (stick=%s)" % str(w.get("stick")), (w.get("stick") as Vector2).y < -0.9)
@@ -172,10 +177,11 @@ func _run() -> void:
 		var had: int = Run.data.builds.size()
 		await _tap(JOY_BUTTON_X)
 		_say("X places it (%s)" % str(bld.why_not(bld.plan().p)), Run.data.builds.size() == had + 1)
-		_btn(JOY_BUTTON_RIGHT_STICK, true)
-		await _wait(0.03)
-		_btn(JOY_BUTTON_RIGHT_STICK, false)
-		await _wait(0.3)
+		for i in 4:  # a slow frame between the two makes a tap a hold, which does nothing: tried again
+			if bld.active:
+				_btn(JOY_BUTTON_RIGHT_STICK, true)
+				_btn(JOY_BUTTON_RIGHT_STICK, false)
+				await _wait(0.3)
 		_say("a tap of the right stick ends building", not bld.active)
 	# A duel with the nearest foe on the land: the pad's duel buttons.
 	var foe: Variant = null

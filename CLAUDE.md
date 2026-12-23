@@ -39,6 +39,8 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/clan.gd` — a clan's rules alone (plain data in the save's `clan`, walls' tier and health too, commands in, no nodes);
     `overworld_clan.gd` claims the land and puts up the camp through `overworld_build.gd`, `overworld_clan_plans.gd` its saved plans, `overworld_clan_harm.gd` what a shot breaks and its mending, `overworld_clan_keep.gd` the last stage's walls and tower, `overworld_clan_pieces.gd` the Blender models it is all drawn with (`game/data/clan_pieces*.bin`, made by `tools/clan_pieces.py`), `world_hud_clan.gd` draws its
     pages. Loaded only once a clan's page is opened or the save holds a clan; `clan_bot.gd` is its check (`clan`).
+  - `game/scripts/dungeon*.gd`, `duel_laws.gd`, `game/data/dungeons.json`, `game/scenes/hall.tscn` — the dungeon halls, loaded
+    with `load()` only when one is entered (`--hall=<id>` to test); `docs/DUNGEONS.md`, "Technical contract".
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
@@ -95,6 +97,7 @@ where work is integrated, and that file says who owns which files.
 - `tools/land_parts.py` — the map's pieces drawn in Blender (`tools/parts/rocks/`: gates, pines, rocks, wayside things; `tools/parts/town/`: Ballusbag) into `game/land/`, which `build.py` packs as `land_<hash>.wasm` (fetched on the desktop tier only; without it the land is drawn plain, `Quality.land()`); `overworld_spots.gd` draws them on the desktop tier in the cel look (`drawn_mesh(key, scatter)`, `GATES`, `WAYSIDE`), `overworld_cel_town.gd` puts up the town (`LANDMARKS`).
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
+- `tools/dungeon_log.js` — the halls' balance log: the hall robot as several players, tables with a verdict, and people's copied runs beside them; `docs/DUNGEONS.md`, "Balance logs: how to read them".
 - `tools/midgame.js`, `game/scripts/test_start.gd` — test starts (`--start=act2|act3`, a mid-game save kept apart from the player's own) and the runner that measures the mid and late game with them; `docs/TEST_START.md`.
 - `tools/pins/*.json` — what the `pin` scenarios compare the game against.
   Written by `PIN_UPDATE=1 node tools/check.js pin`; never edit by hand.
