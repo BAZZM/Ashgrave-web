@@ -189,6 +189,11 @@ var land_nudges := 0
 ## Highest feet height (world y) of the jump in progress, for the landing sound; a fall longer than
 ## HEAVY_FALL units lands heavy (a sprint jump does, a run jump does not).
 var _fall_top := 0.0
+## A clan's ward turned the hero back: when it may show itself again, and how often it has (for tests).
+const WARD_AGAIN := 1.5
+var _ward_next := 0.0
+var ward_count := 0
+var _from_y := 0.0  # the height the jump or the fall began at
 const HEAVY_FALL := 5.0
 
 
@@ -282,6 +287,7 @@ func try_jump() -> bool:
 	_air_jumps = 0
 	_air = true
 	_air_y = _feet if _on else maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
+	_from_y = _air_y
 	_on = false
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
 	jump_count += 1
@@ -338,7 +344,24 @@ func chunks_ready(p: Vector3) -> bool:
 
 
 func is_free(p: Vector3) -> bool:
-	return chunks_ready(p) and not ow.terrain._blocked(p)
+	return chunks_ready(p) and not ow.terrain._blocked(p) and not _warded(p)
+
+
+## Whether a clan's ward keeps the hero from going to p, at any height (ward.gd). seen: it shows itself, now and then.
+func _warded(p: Vector3, seen := false) -> bool:
+	for s in ow.wards:
+		var ward: GDScript = load("res://scripts/ward.gd")
+		var key: String = ward.bars(s, Run.data.pid, Vector2(ow.hero_pos.x, ow.hero_pos.z), Vector2(p.x, p.z))
+		if key == "":
+			continue
+		if seen and _clock >= _ward_next:
+			_ward_next = _clock + WARD_AGAIN
+			ward_count += 1
+			ward.answer(ow, key, _air_y if _air else _feet)
+			if _air:
+				Run.captions.append("The ward turns you back. Break a wall and go in that way.")
+		return true
+	return false
 
 
 ## The nearest free point from min_r out to FREE_MAX, or null.
@@ -671,6 +694,8 @@ func _advance(v: Vector3) -> bool:
 ## Whether the hero may not be at p, at the height the feet are now. JUMP_CLEAR or more above the ground at p, only what
 ## is higher than the feet stops them, and the map's edges.
 func _hit(p: Vector3) -> bool:
+	if _warded(p, true):
+		return true
 	if not _air and not _on:
 		return ow.terrain._blocked(p)
 	var y := _air_y if _air else _feet
@@ -689,6 +714,7 @@ func _stand() -> void:
 		_on = false
 		_air = true
 		_air_y = _feet
+		_from_y = _feet
 		_vy = 0.0
 		_dash_t = -1.0
 		_air_jumps = 0
@@ -812,6 +838,8 @@ func _land() -> void:
 	ow.hero.play(&"land")
 	if ow.sfx != null:
 		ow.sfx.act("land_heavy" if _fall_top - _air_y > HEAVY_FALL else "land")
+	if not _on:
+		ow.interaction.drop_attack(_from_y - _feet)
 
 
 ## What the feet are on, for the footsteps: the bridge is wood, the village and stony lands are stone,

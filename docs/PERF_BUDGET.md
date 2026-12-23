@@ -928,6 +928,29 @@ comments out is the same walk and would be a smaller saving. The other tooling c
 (`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
 (`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.
 
+## The text of compiled scripts (22 Dec 2026)
+
+The engine keeps the text of every loaded script at four bytes a character, and needs it only to compile. `perf.gd`
+(`_drop_source`, every 2 s) now empties `source_code` on each script in `game/scripts/` that is already compiled. The
+running code, its constants and its line numbers in errors are untouched, and a script loaded later that uses an earlier one
+reads that one's file again. At the title 63 scripts held 979,830 characters, about 3.9 MB. `--keep-source` (debug)
+leaves the text alone, for measuring. **Nothing in the game may read a script's `source_code`.**
+
+Phone tier, malloc in use, MB, one run each; "solid ground" is the Delf build before this change:
+
+| Stop | Build 30 | Solid ground | After |
+|---|---|---|---|
+| title | 78.7 | 77.8 | 74.7 |
+| land-village | 68.4 | 69.4 | 64.6 |
+| land-forest | 67.0 | 67.9 | 63.0 |
+| land-marsh | 67.5 | 68.4 | 63.5 |
+| land-quarry | 67.8 | 68.9 | 64.1 |
+| duel-solo | 75.0 | 76.5 | 69.2 |
+| tower | 66.1 | 67.6 | 60.4 |
+| duel-pack | 69.5 | 71.1 | 64.1 |
+
+No limit was changed. Lowering them by the rule waits until the open work of 22 Dec is merged.
+
 ## The HUD split (lane N2, 4 Dec 2026)
 
 Stage 4 item 4. `world_hud.gd` (1,354 lines) is now a hub of 430 lines (state, input, the drawing primitives, which

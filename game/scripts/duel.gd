@@ -148,6 +148,8 @@ var e_timer := 1.4:
 var fin_left := 0.0
 var e_hp := 0.0
 var e_posture := 0.0
+## How far the hero fell onto the foe to open this fight (overworld_interact.gd drop_attack); 0: an ordinary start.
+var drop := 0.0
 var e_speed := 1.0
 var enraged := false
 var open_reason := ""
@@ -498,6 +500,11 @@ func begin() -> void:
 	hud.caption(Story.bark(def.display_name, "intro", _met_before))
 	if _start_note != "":
 		hud.banner(_start_note, Color(0.6, 1.0, 0.6), 1.6)
+	if drop > 0.0 and pvp.is_empty() and not tutorial:
+		# Landed on from a height: the foe starts off balance, part of its posture gone.
+		var fell: Dictionary = Tune.DROP
+		e_posture = def.break_max * clampf(float(fell.share) + float(fell.per_unit) * (drop - float(fell.min)), 0.0, float(fell.most))
+		hud.float_text("FROM ABOVE", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), true)
 	e_state = EState.INTRO
 	e_timer = 2.0
 	Music.duel_start(def, _enc)

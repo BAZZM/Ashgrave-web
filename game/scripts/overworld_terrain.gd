@@ -18,6 +18,7 @@ const STEP_PLACE := 3
 const STEP_BRIDGE := 4
 const STEP_BATCH := 5
 const STEP_WATER := 6
+const STEP_DELF := 8
 const STEP_TOWN := 7
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
@@ -438,6 +439,8 @@ func _do_step(step: Array) -> void:
 				_inst(rail, Kit.mat("wood", Color.WHITE), Transform3D(Basis.IDENTITY, Vector3(br.get_center().x, 1.6, br.get_center().y) + off))
 		STEP_TOWN:
 			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_DELF:
+			(load("res://scripts/overworld_delf.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
 			_step_batch()
 		STEP_WATER:
@@ -474,6 +477,8 @@ func _step_ground() -> void:
 			steps.append([STEP_BRIDGE, bi])
 	if rect.grow(4.0).intersects(Rect2(Land.VILLAGE - Vector2(Land.WALL_R, Land.WALL_R), Vector2(Land.WALL_R, Land.WALL_R) * 2.0)) or rect.has_point(Vector2(Land.LOCK_X, 72)) or rect.has_point(Land.WHARF):
 		steps.append([STEP_TOWN])
+	if centre.distance_to(Land.DELF) < Land.DELF_R + Land.CHUNK:
+		steps.append([STEP_DELF])
 	steps.append([STEP_BATCH])
 
 
@@ -499,6 +504,8 @@ func _step_row(cz: int) -> void:
 		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
+			continue
+		if p.distance_to(Land.DELF) < Land.DELF_R:
 			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue
@@ -741,18 +748,23 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 		"chest":
 			if Run.data.ow_opened.has(eid):
 				return
-			var n := Node3D.new()
-			n.position = pos
-			n.rotation.y = spin
-			chunk.root.add_child(n)
-			var box := BoxMesh.new()
-			box.size = Vector3(1.1, 0.7, 0.7)
-			Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
-			var band := BoxMesh.new()
-			band.size = Vector3(0.14, 0.76, 0.76)
-			Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
-			chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": 60 + rng.randi_range(0, 140)})
-			chunk.obstacles.append(Vector3(p.x, p.y, 0.7))
+			add_chest(chunk, eid, pos, spin, 60 + rng.randi_range(0, 140))
+
+
+## A chest at pos. mats: what it holds besides the garlic and the cinder, {id: count}.
+func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}) -> void:
+	var n := Node3D.new()
+	n.position = pos
+	n.rotation.y = spin
+	chunk.root.add_child(n)
+	var box := BoxMesh.new()
+	box.size = Vector3(1.1, 0.7, 0.7)
+	Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+	var band := BoxMesh.new()
+	band.size = Vector3(0.14, 0.76, 0.76)
+	Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
+	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
+	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 
 
 func _add_node(chunk: Dictionary, eid: String, node_id: String, pos: Vector3, size: float) -> void:

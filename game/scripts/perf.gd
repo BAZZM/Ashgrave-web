@@ -19,6 +19,8 @@ const REFRESH_USEC := 250_000
 ## Marks shorter than this are not worth listing.
 const MARK_MIN_USEC := 8_000
 const MARK_KEEP := 4
+const SCRIPT_DIR := "res://scripts/"
+const SOURCE_EVERY := 2.0
 const FONT_SIZE := 16
 
 ## Breadcrumbs: one small JSON string in localStorage every few seconds, so the next
@@ -58,6 +60,7 @@ var _next_refresh := 0
 var _times := PackedInt64Array()
 var _durs := PackedInt64Array()
 var _head := 0
+var _scripts := PackedStringArray()
 var _stutters := PackedInt64Array()
 var _bad := PackedInt64Array()
 var _marks: Array = []
@@ -100,6 +103,13 @@ func _ready() -> void:
 	if not "--physics-on" in OS.get_cmdline_user_args():
 		PhysicsServer3D.set_active(false)
 		PhysicsServer2D.set_active(false)
+	if not "--keep-source" in OS.get_cmdline_user_args():
+		var t := Timer.new()
+		t.wait_time = SOURCE_EVERY
+		t.ignore_time_scale = true
+		t.autostart = true
+		t.timeout.connect(_drop_source)
+		add_child(t)
 	var on :="--perf" in OS.get_cmdline_user_args()
 	if not on and OS.has_feature("web"):
 		var q: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('perf') || ''", true)
@@ -179,6 +189,29 @@ func _enable() -> void:
 	bg.add_child(_label)
 	_last = Time.get_ticks_usec()
 	set_process(true)
+
+
+## Let go of the text of every script that has been compiled. The engine keeps it, at four bytes a character, and needs it
+## only to compile; the running code, its line numbers and the constants stay. The scripts are found by path in the
+## engine's own cache, so this loads nothing. --keep-source (debug) leaves the text alone, for measuring.
+func _drop_source() -> void:
+	if _scripts.is_empty():
+		for f in DirAccess.get_files_at(SCRIPT_DIR):
+			if f.ends_with(".gd"):
+				_scripts.append(SCRIPT_DIR + f)
+	var n := 0
+	var chars := 0
+	for path in _scripts:
+		if not ResourceLoader.has_cached(path):
+			continue
+		var scr := ResourceLoader.get_cached_ref(path) as GDScript
+		if scr == null or not scr.has_source_code() or not scr.can_instantiate():
+			continue
+		n += 1
+		chars += scr.source_code.length()
+		scr.source_code = ""
+	if n > 0 and logging:
+		print("SOURCE dropped scripts=%d chars=%d" % [n, chars])
 
 
 ## Report a costly event. Ignored while the readout is off.

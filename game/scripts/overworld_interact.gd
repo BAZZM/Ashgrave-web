@@ -1,5 +1,7 @@
 extends Node
 
+const Tune := preload("res://scripts/combat_tune.gd")
+
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
 	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN"}
 
@@ -7,6 +9,8 @@ const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": 
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
 const CHASE := 6.5
 const CHASE_CALM := 0.5
+## How far above or below the hero a thing may be and still be used.
+const REACH_UP := 2.0
 
 var ow: Overworld
 var _reached := ""
@@ -79,9 +83,11 @@ func _check_surroundings(delta: float) -> void:
 				e.depleted = false
 				e.charges = int(Land.NODES[e.node_id].charges)
 				ow.terrain.show_node(e, true)
-			if not e.depleted and d < best:
+			if not e.depleted and d < best and absf(e.pos.y - ow.hero_pos.y) <= REACH_UP:
 				best = d
 				ow.near = e
+		elif absf(e.pos.y - ow.hero_pos.y) > REACH_UP and e.type != "player":
+			pass  # up on a ledge, or down from one
 		elif e.type == "npc" and not Quests.npc_seen(e):
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
 		elif e.get("id", "") == "villager" and ow.near.get("type", "") == "qfoe":
@@ -100,7 +106,7 @@ func _check_surroundings(delta: float) -> void:
 				if bd < shot:
 					shot = bd
 					ow.near = e
-	if ow.mover.aloft():
+	if ow.mover.aloft() and not (ow.near.get("type", "") in ["node", "chest"] and absf(ow.near.pos.y - ow.hero_pos.y) <= REACH_UP):
 		ow.near = {}  # up on a roof or a wall: what is down in the street is out of reach
 	var here: String = ow.near.get("id", "") if ow.near.get("type", "") in ["spot", "tower"] else ""
 	if here != _reached:
@@ -109,6 +115,22 @@ func _check_surroundings(delta: float) -> void:
 			Quests.on_reach(here)
 	if not foe_close and ow.mover.is_free(ow.hero_pos):
 		ow._last_safe = ow.hero_pos
+
+
+## The hero came down `fell` units below where the jump or the fall began. On a foe, that opens the fight with it off balance.
+func drop_attack(fell: float) -> void:
+	if fell < float(Tune.DROP.min) or ow.duel != null or ow.war != null or ow._bot in ["gather", "pvp_a", "pvp_b"]:
+		return
+	var best := float(Tune.DROP.reach)
+	var on := {}
+	for e in ow.ents:
+		if e.type in ["foe", "qfoe"] and e.node != null and is_instance_valid(e.node):
+			var d := Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
+			if d < best and absf(e.pos.y - ow.hero_pos.y) <= REACH_UP:
+				best = d
+				on = e
+	if not on.is_empty():
+		ow.duels._start_duel(on, fell)
 
 
 func prompt() -> String:
@@ -195,7 +217,12 @@ func interact() -> void:
 			Run.data.gold += int(e.gold)
 			Sfx.ui("coin")
 			Run.add_mat("cinder", 1)
-			Run.captions.append("The chest holds %d garlic and a cinder shard." % e.gold)
+			var held := "%d garlic and a cinder shard" % e.gold
+			var mats: Dictionary = e.get("mats", {})
+			for m: String in mats:
+				Run.add_mat(m, int(mats[m]))
+				held = "%d %s, %s" % [mats[m], String(Craft.MATS[m].name).to_lower(), held]
+			Run.captions.append("The chest holds %s." % held)
 			(e.node as Node3D).queue_free()
 			for k in ow._chunks:
 				ow._chunks[k].ents.erase(e)
