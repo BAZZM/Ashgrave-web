@@ -15,6 +15,14 @@ const START := Vector3(0, 0, 34)
 const DELF := Vector2(168, -28)
 const DELF_Y := 2.2
 const DELF_R := 34.0
+## The treetop lookout in Gibbet Wood (overworld_canopy.gd): the same three.
+const CANOPY := Vector2(-140, -60)
+const CANOPY_Y := 1.6
+const CANOPY_R := 31.0
+## The King's keep in Kingsrubble (overworld_crown.gd): the same three.
+const CROWN := Vector2(180, -220)
+const CROWN_Y := 1.8
+const CROWN_R := 33.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -375,6 +383,10 @@ static func height_in(x: float, z: float, b: String) -> float:
 	if b == "quarry":
 		h += 1.4 * sin(x * 0.12) * sin(z * 0.1) + 0.8
 		h = lerpf(DELF_Y, h, smoothstep(DELF_R, DELF_R + 12.0, Vector2(x, z).distance_to(DELF)))
+	elif b == "forest":
+		h = lerpf(CANOPY_Y, h, smoothstep(CANOPY_R, CANOPY_R + 12.0, Vector2(x, z).distance_to(CANOPY)))
+	elif b == "ruins":
+		h = lerpf(CROWN_Y, h, smoothstep(CROWN_R, CROWN_R + 12.0, Vector2(x, z).distance_to(CROWN)))
 	elif b == "marsh":
 		h = 0.35 + (h - 1.3) * 0.2
 	elif b == "ashlands":

@@ -19,6 +19,8 @@ const STEP_BRIDGE := 4
 const STEP_BATCH := 5
 const STEP_WATER := 6
 const STEP_DELF := 8
+const STEP_CANOPY := 20
+const STEP_CROWN := 21
 const STEP_TOWN := 7
 const STEP_TOFF := 9
 const TABLES := {
@@ -458,6 +460,10 @@ func _do_step(step: Array) -> void:
 			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_DELF:
 			(load("res://scripts/overworld_delf.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_CANOPY:
+			(load("res://scripts/overworld_canopy.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_CROWN:
+			(load("res://scripts/overworld_crown.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_TOFF:
 			_toff().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
@@ -498,6 +504,10 @@ func _step_ground() -> void:
 		steps.append([STEP_TOWN])
 	if centre.distance_to(Land.DELF) < Land.DELF_R + Land.CHUNK:
 		steps.append([STEP_DELF])
+	if centre.distance_to(Land.CANOPY) < Land.CANOPY_R + Land.CHUNK:
+		steps.append([STEP_CANOPY])
+	if centre.distance_to(Land.CROWN) < Land.CROWN_R + Land.CHUNK:
+		steps.append([STEP_CROWN])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
 		steps.append([STEP_TOFF])
 	steps.append([STEP_BATCH])
@@ -536,7 +546,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R:
 			continue
 		if p.x > Land.EAST_X and not _toff().open(p):
 			continue
