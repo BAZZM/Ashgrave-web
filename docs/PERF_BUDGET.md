@@ -451,7 +451,7 @@ found textures flat at 8 MB and the rest in vertex buffers (31 to 43 MB), in two
 - **Every desktop figure held its own joined mesh with the six build shapes.** A mesh with shapes costs each instance
   seven times the vertex data plus its own working copies, and seven foes in one outfit were seven such meshes. The
   phone tier already baked the build into the mesh and shared a dressed outfit ready-made (`mj_figure.gd` `_made`).
-  Now every tier does (`_lean`); the desktop keeps its spring bones and ink hull and holds the last 24 outfits
+  Now every tier does (`_lean`); the desktop keeps its spring bones and ink hull and holds the last 18 outfits
   (`MADE_MAX_DESK`; the phone 3). `--mjshapes` gives the old way, to compare.
 - **Every outfit piece read stayed packed for the session**, its meshes and shapes in video memory whether or not
   anyone wore it. Now only the body stays read on any tier; a piece is read for the figure that wears it and let go
@@ -1144,7 +1144,7 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
 
 ## The hero's outgrown outfits (23 Dec 2026)
 
-A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 24 on desktop).
+A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 18 on desktop).
 Every level the hero gains changes that build, so each level stored another hero, and six rounds of the tower held six of
 them that were never worn again. Only the hero's last two are kept now (`_made_me`). `perf-soak` on the combined build:
 video peak 57.3 before, 53.2 MB after.
@@ -1214,3 +1214,11 @@ The tower is the tightest phone stop: 65.8, 66.0 and 65.7 MB of malloc in three 
 keys, so both go) and the lettering drawn so far (`forget_glyphs`). The land makes them again. Also: a place's script must hold no
 `static var` (a script with one is never unloaded), and a place should draw into one chunk, not one per wall: the King's keep cost
 17 draws less in Kingsrubble (169 to 152) that way and with fewer materials on phones.
+
+### The long test's video peak and orphans (23 Dec 2026)
+
+`perf-soak` read 58.7 MB of video against 57 on dev 4b3d1b8. The buffers rise over the first three cycles and then stay: it is the
+kept ready-made outfits filling up. With `MADE_MAX_DESK` 18 in place of 24 the peak over four cycles went from 59.1 to 53.7 MB,
+for about three more outfits dressed a cycle. Its orphan count leaves out the bare bodies `rig_visual.gd` keeps out of the tree on
+purpose (five nodes per body type, at most one of each), which read as growth when a new type was first met in a late cycle. A cycle is now
+read once the town is dressed (up to 150 s): a figure half dressed has pieces out of the tree. Two cycles read 0 orphans each.

@@ -1553,7 +1553,7 @@ static func _put_by(mi: MeshInstance3D, away: bool) -> void:
 ## by what it wears. The next figure in the same outfit (the hero in every duel, a pack of one kind) takes it ready-made:
 ## no piece is fetched, read or joined, and they share the one mesh. The last MADE_MAX outfits are kept (each holds its mesh in video memory).
 const MADE_MAX := 2
-const MADE_MAX_DESK := 24  # the town (16 outfits), the hero and a tower tier fit; 12 kept re-dressing the town on every return
+const MADE_MAX_DESK := 18  # the town (16 outfits) and the hero (2); 12 kept re-dressing the town on every return, 24 held 5 MB of video more
 static var _made := {}
 static var _made_order: Array = []
 ## The hero's own among them, oldest first. Every level gained changes the hero's build and so makes another, and the old
