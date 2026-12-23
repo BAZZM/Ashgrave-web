@@ -142,3 +142,20 @@ Each keeps the size and the pivot of the boxes in `dungeon_build.gd` and `dungeo
 | `hall_statue_archer`, `hall_statue_eye` | floor | deflect statue; its eyes are a part of their own |
 | `hall_statue_guard`, `hall_statue_sword` | floor; the grip | sign lock's swordsman: turn the sword to the stroke |
 | `hall_chest`, `hall_chest_lid` | floor; the hinge (put it at y 0.575, z -0.37) | chest |
+
+### Toffley, the spa village (`village_pieces.py`, picture `qc_toffley.jpg`)
+
+True size, front to +Z, origin on the ground in the middle of the walls unless it says otherwise. Sizes are those of `overworld_toff.gd`, so its solids and walkable surfaces still hold. `ember` is lamp amber, except on the carved stone, where it is jade. Each is one merged mesh: place it once, do not repeat the big ones.
+
+| Part | Size | Notes |
+|---|---|---|
+| `toff_bathhouse` | 8.4 x 5.6, walls 3.5, ridge 5.8 | y 0 is the floor; stone foot runs 3 m down; three steps; louvred steam vent on the ridge, so let steam out at y 6.2 |
+| `toff_bath_gate` | 3.2 clear between posts, 4.3 high | posts at x +-1.75; stands across the path |
+| `toff_steam_lid` | 0.84 across | grated stone vent for the ground, steam out of its top |
+| `toff_teahouse` | 10.6 x 6.6, walls 5.4, ridge 8.2 | tiled porch at x 2.4 reaches z 5.5 with its posts at z 5.05; cake shelf at x -3.2 |
+| `toff_bridge` | 6 x 22 | y 0 is the world's 0, not the ground; origin at (322, 16). The setts follow the deck height formula; arches, piers and cutwaters stand where the boxes did, for water at -0.55 |
+| `toff_bandstand` | 6 m across, floor at 0.6 | new, so it needs a solid and a walkable floor; steps on +Z |
+| `toff_cottage` | 5 x 5.5, walls 4.5, ridge 6.7 | gritstone, single house; for a row, set them side by side |
+| `toff_signpost` | 3.2 high | three arms with brush marks, no words |
+| `toff_tub_a`, `toff_tub_b` | 0.84 across | red and white, white and gold |
+| `toff_ring_stone` | 3.6 x 2.7, top at 0.85 | scale for the other two stones |

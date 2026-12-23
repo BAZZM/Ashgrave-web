@@ -970,8 +970,9 @@ def sg_solid(o):
     return o
 
 
-def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None):
-    """A squared timber with soft edges along a path. w: half-width across, h: half-height along `up`; numbers or one a point. end: colour of its cut ends."""
+def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None, cut=True):
+    """A squared timber with soft edges along a path. w: half-width across, h: half-height along `up`; numbers or one a point. end: colour of its cut ends.
+    bev=0 is a plain four-sided bar (12 triangles), cut=False leaves the ends unbevelled (28)."""
     path = [_sV(p) for p in path]
     n = len(path)
     ww = w if isinstance(w, (list, tuple)) else [w] * n
@@ -984,7 +985,11 @@ def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None):
         a, b = max(ww[i] - inset, .0005), max(hh[i] - inset, .0005)
         k = min(bev, a * .6, b * .6)
         c = path[i] + t * along
+        if not bev:
+            return [c - s * a - u * b, c - s * a + u * b, c + s * a + u * b, c + s * a - u * b]
         return [c + s * x + u * y for x, y in ((-a, -b + k), (-a, b - k), (-a + k, b), (a - k, b), (a, b - k), (a, -b + k), (a - k, -b), (-a + k, -b))]
+    if not bev or not cut:
+        return sg_solid(sg_grid(name, [ring(i) for i in range(n)], mat, closed=True, hint=None))
     rows = [[path[0]] * 8, ring(0, 0, bev)] + [ring(i, bev if i == 0 else -bev if i == n - 1 else 0) for i in range(n)] + [ring(n - 1, 0, bev), [path[-1]] * 8]
     k = len(rows)
     return sg_solid(sg_grid(name, rows, lambda r, c: end if end and r in (0, k - 2) else mat, closed=True, hint=None))
@@ -1005,3 +1010,39 @@ def sg_turned(name, c, prof, mat, seg=12, sq=0.0, turn=0.0):
             row.append(c + _sV((_sm.sin(a) * r * k, _sm.cos(a) * r * k, z)))
         rows.append(row)
     return sg_solid(sg_grid(name, rows, mat, closed=True, hint=None))
+
+
+def sg_gable_roof(name, w, d, z0, rise, over=0.45, tile="cloth_slate", under="robe_charcoal", trim="iron_black", step=0.62, lift=0.16, x0=0.0, y0=0.0, ends=0.40, thick=0.16, groove="cloth_navy"):
+    """A tiled roof with a curved fall and lifted corners, ridge along x, over walls w x d whose tops are at z0. Returns [skin, ridge, ridge ends]; its
+    fall is roof_z(y) = z0 + rise * (1 - s) ** 1.25 for s = |y| / (d/2 + over) (sg_roof_z)."""
+    hw, hd = w / 2 + ends, d / 2 + over
+    n = max(4, int(round(2 * hw / step)))
+    xs = []
+    for i in range(n):
+        a = -hw + 2 * hw * i / n
+        p = 2 * hw / n
+        xs += [(a + p * .07, 0.0), (a + p * .17, .06), (a + p * .83, .06), (a + p * .93, 0.0)]
+    xs = [(-hw, .055)] + xs[2:-2] + [(hw, .055)]
+    ss = (1.0, .70, .35, .03)
+
+    def z_(s, x):
+        return z0 + rise * (1 - s) ** 1.25 - rise * .04 * s + lift * abs(x / hw) ** 5 * (.35 + .65 * s)
+    rows = []
+    for x, e in xs:
+        r = [_sV((x + x0, y0 - hd * s, z_(s, x) + e)) for s in ss] + [_sV((x + x0, y0 + hd * s, z_(s, x) + e)) for s in ss[::-1]]
+        r += [_sV((x + x0, y0 + hd * s, z_(s, x) - thick)) for s in ss] + [_sV((x + x0, y0 - hd * s, z_(s, x) - thick)) for s in ss[::-1]]
+        rows.append(r)
+    for i, x in ((0, -hw), (len(rows), hw)):  # the two ends close on the middle of the board
+        r = [_sV((x + x0, y0 + sy * hd * s, z_(s, x) - thick / 2)) for sy, q in ((-1, ss), (1, ss[::-1]), (1, ss), (-1, ss[::-1])) for s in q]
+        rows.insert(i, r)
+    m = len(rows[0])
+    skin = sg_solid(sg_grid(name, rows, lambda r, c: under if r in (0, len(rows) - 2) else (groove if (r - 1) % 4 == 2 else tile) if c < 7 else trim if c in (7, 15) else under, closed=True, hint=None))
+    out = [skin, sg_beam(name + "_ridge", [(x0 + x, y0, z_(0, x) + .02 - rise * .02) for x in (-hw - .04, -hw * .82, -hw * .5, 0, hw * .5, hw * .82, hw + .04)], .15, .15 + rise * .035, trim, bev=.04)]
+    for sg in (1, -1):
+        out.append(sg_ball(name + f"_end{sg}", _sV((x0 + sg * (hw + .02), y0, z_(0, hw) + .15)), .20, trim, 9, 6, (.7, 1, 1.15)))
+    return out
+
+
+def sg_roof_z(y, d, z0, rise, over=0.45):
+    s = min(abs(y) / (d / 2 + over), 1)
+    return z0 + rise * (1 - s) ** 1.25 - rise * .04 * s
