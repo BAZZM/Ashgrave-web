@@ -1079,3 +1079,87 @@ def sg_gable_roof(name, w, d, z0, rise, over=0.45, tile="cloth_slate", under="ro
 def sg_roof_z(y, d, z0, rise, over=0.45):
     s = min(abs(y) / (d / 2 + over), 1)
     return z0 + rise * (1 - s) ** 1.25 - rise * .04 * s
+
+
+# ================================================================ ruins: a built thing broken off at a height, and its rubble
+def sg_slice(o, co, no, cut):
+    """Keeps what lies behind the plane and closes the cut in the colour `cut`. Returns False if nothing is left."""
+    b = _sbm.new(); b.from_mesh(o.data)
+    r = _sbm.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], dist=1e-5, plane_co=co, plane_no=no, clear_outer=True)
+    if not b.faces:
+        b.free()
+        return False
+    ed = [e for e in r["geom_cut"] if isinstance(e, _sbm.types.BMEdge) and e.is_valid]
+    if ed:
+        if cut not in [m.name for m in o.data.materials]:
+            civ_mat(cut) if cut not in MAT else None
+            o.data.materials.append(MAT[cut])
+        ix = [m.name for m in o.data.materials].index(cut)
+        for f in _sbm.ops.holes_fill(b, edges=ed, sides=0)["faces"]:
+            f.material_index = ix; f.smooth = False
+    b.to_mesh(o.data); b.free()
+    return True
+
+
+def sg_break(objs, top, cut, rnd, chunk=0.8, lean=0.4):
+    """Copies of objs broken off at the height top(x): long ones in lengths, each with its own slanting break. cut: colour of the broken faces."""
+    out = []
+    for o in objs:
+        co = np.array([v.co[:] for v in o.data.vertices])
+        lo, hi = co.min(0), co.max(0)
+        tops = [top(x) for x in np.linspace(lo[0], hi[0], 9)]
+        c_ = o.copy(); c_.data = o.data.copy(); sc.collection.objects.link(c_)
+        if hi[2] <= min(tops) - .02:
+            out.append(c_); continue
+        n = max(1, int(round((hi[0] - lo[0]) / chunk))) if hi[0] - lo[0] > 1.4 else 1
+        es = [lo[0] + (hi[0] - lo[0]) * (i + (rnd.uniform(-.18, .18) if 0 < i < n else 0)) / n for i in range(n + 1)]
+        # lengths that stay whole are kept in one
+        runs = []
+        for a, b_ in zip(es, es[1:]):
+            t = top((a + b_) / 2)
+            k = "all" if hi[2] <= t - .02 else "none" if lo[2] >= t - .06 else "cut"
+            if runs and runs[-1][2] == k and k != "cut":
+                runs[-1][1] = b_
+            else:
+                runs.append([a, b_, k, t])
+        for a, b_, k, t in runs:
+            if k == "none":
+                continue
+            p = c_.copy(); p.data = c_.data.copy(); sc.collection.objects.link(p)
+            ok = (a <= lo[0] + 1e-4 or sg_slice(p, _sV((a, 0, 0)), _sV((-1, 0, rnd.uniform(-.25, .25))).normalized(), cut)) and (b_ >= hi[0] - 1e-4 or sg_slice(p, _sV((b_, 0, 0)), _sV((1, 0, rnd.uniform(-.25, .25))).normalized(), cut))
+            if ok and k == "cut":
+                ok = sg_slice(p, _sV(((a + b_) / 2, (lo[1] + hi[1]) / 2, t + rnd.uniform(-.10, .10))), _sV((rnd.uniform(-lean, lean), rnd.uniform(-.2, .2), 1)).normalized(), cut)
+            if ok and len(p.data.polygons):
+                out.append(p)
+    return out
+
+
+def sg_rubble(T, rnd, n, kinds, x=1.7, y=(0.45, 1.05), size=1.0):
+    """n fallen bits either side of an edge along x, none above knee height. kinds: [(mat, half length, half width, half height)]"""
+    out = []
+    for i in range(n):
+        m, L, w, h = kinds[i % len(kinds)]
+        k = rnd.uniform(.75, 1.15) * size
+        a = rnd.uniform(0, _sm.pi)
+        c = _sV((rnd.uniform(-x, x), rnd.uniform(*y) * (1 if i % 2 else -1), h * k * .7))
+        d = _sV((_sm.cos(a), _sm.sin(a), rnd.uniform(-.12, .12))) * L * k
+        out.append(sg_beam(f"{T}rub{i}", [c - d, c + d], w * k, h * k, m, up=(rnd.uniform(-.3, .3), rnd.uniform(-.3, .3), 1), bev=.03, cut=False))
+    return out
+
+
+def sg_ruins(name, objs, high, cut, kinds, gate=False, rubble=(4, 7, 11)):
+    """name_hurt (about five sixths of its height left), name_broken (about half) and name_down (a heap to step over)."""
+    rnd = __import__("random").Random(sum(map(ord, name)))
+    for tag, h_, bite, n in (("hurt", .86, .60, rubble[0]), ("broken", .54, .34, rubble[1]), ("down", 0, 0, rubble[2])):
+        s = rnd.choice((-1, 1))
+        if tag == "down":
+            top = lambda x: .22 + .12 * _sm.sin(5 * x + s)
+        elif gate:
+            top = lambda x: -9 if abs(x) < 1.15 else high * (h_ if x * s > 0 else (h_ + bite) / 2)
+        else:
+            top = lambda x: high * (h_ - (h_ - bite) * sg_bump(x, s * .7, .8)) + .05 * _sm.sin(9 * x)
+        o = sg_break(objs, top, cut, rnd)
+        o += sg_rubble(name + tag, rnd, n, kinds, x=2.2 if gate else 1.7, y=(.55, 1.1), size=1.0)
+        if gate:  # nothing lies in the way through
+            o = [q for q in o if "rub" not in q.name or abs(np.mean([v.co.x for v in q.data.vertices])) > 1.0 or tag == "down"]
+        sg_plain(f"{name}_{tag}", o)

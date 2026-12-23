@@ -220,3 +220,16 @@ Built by the same scripts with `SG_LOW=1`, so outline, footprint, origin and col
 | `toff_cottage_low` | 6,780 | 2,770 |
 | `toff_steam_lid_low` | 152 | 92 |
 | `toff_teahouse_low` | 10,516 | 3,652 |
+
+### Damaged forts (picture `qc_ruins.jpg`), each with a `_low`
+
+Cut from the whole pieces, same origin and footprint. The game's height for a damaged piece slides (`_whole`: 0.35 to 1 of `_high`), so pick by it: whole at 1, `_hurt` from 0.70 (its top is about 0.86), `_broken` below that (about 0.54), `_down` at 0. Scale y by up to a sixth if the top must meet the solid's exactly; the feet are deep enough.
+
+| Part | Stages | Stands for |
+|---|---|---|
+| `camp_fence`, `camp_palisade`, `camp_rampart`, `keep_bastion` | `_hurt`, `_broken`, `_down` | `pale`, `palisade`, `rampart`, `bastion` |
+| `camp_gate`, `camp_timbergate`, `camp_stonegate`, `keep_gate` | `_hurt`, `_broken`, `_down` | the four gates; nothing hangs or lies in the way through until it is down |
+| `camp_watchtower` | `_hurt` (deck at 3.02), `_broken` (deck at 1.87), `_down` | `watch`: its deck stands at 3.6 x `_whole` |
+| `camp_standard_down` | | `standard` at 0 |
+| `keep_tower_down` | | `tenshu`, `_grown` 0 |
+| `keep_tower_break_1`, `_2`, `_3` | | torn edge for `_grown` 1, 2, 3: show with `keep_tower_1` to `keep_tower_n`, same origin |

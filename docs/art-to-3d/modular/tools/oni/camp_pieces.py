@@ -54,6 +54,7 @@ def _oni_camp():
                     d = V((sin(R(t)) * .15, 0, cos(R(t)) * .15))
                     o.append(sg_sweep(nm(), [V((x, -.165, z)) - d, V((x, -.205, z)), V((x, -.165, z)) + d], [.022, .026, .022], ROPE, 5))
         sg_plain("camp_fence", o)
+        sg_ruins("camp_fence", o, 2.3, ROPE, [(WOOD, .55, .16, .09), (DARK, .45, .07, .06), (WOOD, .35, .16, .09)], rubble=(2, 4, 8))
         # timber wall: upright logs, battens both sides, a tiled cap
         o = []
         for i in range(10):
@@ -68,7 +69,9 @@ def _oni_camp():
                 if s < 0:
                     o += [sg_ball(nm(), V((x, -.30, z)), .045, BRASS, 7, 4, (1, .6, 1)) for x in (-1.35, 0, 1.35)]
         o.append(beam([(-2.0, 0, 3.18), (2.0, 0, 3.18)], .30, .07, TIM, cut=False))
-        sg_plain("camp_palisade", o + cap(3.24, .60, .32, .22))
+        o += cap(3.24, .60, .32, .22)
+        sg_plain("camp_palisade", o)
+        sg_ruins("camp_palisade", o, 3.2, ROPE, [(WOOD, .60, .17, .15), (TILE, .22, .20, .035), (TIM, .45, .10, .06), (WOOD, .40, .17, .15)])
         # stone wall: a battered foot of big blocks, plaster and timber above with loopholes, a tiled cap
         o = []
         prof = [(-.6, .62), (2.32, .47), (2.40, .52), (2.50, .52), (2.50, .30)]
@@ -94,7 +97,9 @@ def _oni_camp():
             for x in (-1.29, 0, 1.29):  # loopholes: tall, square, tall
                 w, h_ = (.09, .22) if x else (.14, .14)
                 o += [beam([(x, s * .285, 3.24 - h_ - .07), (x, s * .285, 3.24 + h_ + .07)], w + .07, .03, TIM, up=UY), beam([(x, s * .31, 3.24 - h_), (x, s * .31, 3.24 + h_)], w, .02, INK, up=UY)]
-        sg_plain("camp_rampart", o + cap(4.0, .70, .42, .34))
+        o += cap(4.0, .70, .42, .34)
+        sg_plain("camp_rampart", o)
+        sg_ruins("camp_rampart", o, 4.0, GRIT, [(SLATE, .30, .22, .17), (GRIT, .26, .20, .15), (WALL, .28, .24, .05), (TIM, .50, .08, .06), (TILE, .22, .20, .035)])
 
     if "gates" in want:
         # camp gate, the shape of a shrine gate in raw timber
@@ -105,6 +110,7 @@ def _oni_camp():
         o += [beam([(-2.0, 0, 3.08), (2.0, 0, 3.08)], .10, .13, WOOD), beam([(0, 0, 3.10), (0, 0, 3.66)], .13, .07, TIM, up=UY),
               beam([(-2.70, 0, 3.86), (-1.7, 0, 3.72), (0, 0, 3.68), (1.7, 0, 3.72), (2.70, 0, 3.86)], .17, .12, WOOD), beam([(-2.86, 0, 4.09), (-1.8, 0, 3.93), (0, 0, 3.88), (1.8, 0, 3.93), (2.86, 0, 4.09)], [.24, .25, .25, .25, .24], .085, TRIM)]
         sg_plain("camp_gate", o)
+        sg_ruins("camp_gate", o, 3.8, ROPE, [(WOOD, .70, .13, .11), (WOOD, .45, .13, .11), (TRIM, .55, .20, .06)], gate=True, rubble=(2, 3, 6))
 
         def gate(name, stone):
             o = []
@@ -131,6 +137,7 @@ def _oni_camp():
                 o += lantern((x, 0, 2.86 if not stone else 3.10), .95, RED, .22)
             o += sg_gable_roof(nm(), 4.7, d + .5, h + .06, .95, .50, TILE, TIM, TRIM, step=.55, lift=.24, ends=.42, thick=.13)
             sg_plain(name, o)
+            sg_ruins(name, o, h, GRIT if stone else ROPE, [(SLATE if stone else WOOD, .60, .15, .12), (TILE, .22, .20, .035), (TIM, .55, .10, .08), (TILE, .20, .18, .035)], gate=True)
         gate("camp_timbergate", False)
         gate("camp_stonegate", True)
 
@@ -144,6 +151,7 @@ def _oni_camp():
         cl = [sg_solid(sg_grid(nm(), rows, lambda r, c: TIM if r in (1, 7) or r > 8 else RED, closed=True, hint=None))]
         cl += [turned((x, 0, 5.08), [(-.07, .035), (-.06, .07), (.06, .07), (.07, .035)], TIM, 7) for x in (.18, .56, .94)]
         sg_plain("camp_standard_cloth", cl)
+        sg_plain("camp_standard_down", sg_break(o[:2], lambda x: .75, ROPE, __import__("random").Random(2)) + [beam([(.35, -.25, .10), (4.3, -.55, .10)], .075, .075, WOOD, bev=.03), beam([(1.4, -.95, .045), (2.0, -.90, .10), (2.7, -.95, .05), (3.8, -1.0, .06)], [.46, .50, .48, .44], .02, RED), sg_ball(nm(), V((4.42, -.56, .11)), .10, BRASS, 8, 5)])
 
         # watchtower: four raked legs, a railed deck at 3.6, a tiled hip roof
         o = []
@@ -185,6 +193,25 @@ def _oni_camp():
             o.append(beam([(-.28, 1.62 - .08 * (z + .4), z), (.28, 1.62 - .08 * (z + .4), z)], .035, .035, WOOD))
         o += lantern((0, 0, 5.02), 1.0, GLOW, .22)
         sg_plain("camp_watchtower", o)
+        # hurt: its hat is gone and it has settled; broken: only the stump of the frame. The deck stands at 3.6 times what is left, as the game's does.
+        rnd = __import__("random").Random(3)
+        for tag, k_2, up_ in (("hurt", .84, 1.15), ("broken", .52, .05)):
+            t_ = 3.62 + up_
+            q = sg_break([p for p in o if min(v.co.z for v in p.data.vertices) < t_], lambda x: t_ + .28 * sin(4 * x), ROPE, rnd, chunk=9)
+            drop = 3.6 * (1 - k_2)
+            q = [p for p in q if max(v.co.z for v in p.data.vertices) - drop > 0]
+            for p in q:
+                for v_ in p.data.vertices:
+                    v_.co.z -= drop
+            q = sg_break(q, lambda x: 99, ROPE, rnd)
+            for p in q:
+                sg_slice(p, V((0, 0, -.6)), V((0, 0, -1)), WOOD)
+            for sx in (1, -1):
+                for sy in (1, -1):
+                    q.append(turned((sx * 1.05, sy * 1.05, 0), [(-.4, .29), (.18, .29), (.28, .21)], SLATE, 9))
+            sg_plain("camp_watchtower_" + tag, q + sg_rubble("wt" + tag, rnd, 6 if up_ > 1 else 9, [(WOOD, .55, .11, .10), (TILE, .22, .20, .035), (DARK, .50, .07, .06)], x=1.6, y=(1.35, 1.8)))
+        q = sg_break(o, lambda x: .34 + .1 * sin(3 * x), ROPE, rnd)
+        sg_plain("camp_watchtower_down", q + sg_rubble("wtd", rnd, 14, [(WOOD, .80, .11, .10), (TILE, .24, .22, .035), (DARK, .60, .07, .06), (WOOD, .50, .20, .05)], x=1.5, y=(.1, 1.5)))
 
         # the vault: a strongbox under a corded lid
         o = [beam([(-.82, 0, .46), (.82, 0, .46)], .47, .42, WOOD, bev=.05), beam([(-.88, 0, .06), (.88, 0, .06)], .53, .07, TIM, bev=.02), beam([(-.92, 0, .96), (.92, 0, .96)], [.56, .56], .09, TIM, bev=.035), beam([(-.84, 0, 1.08), (.84, 0, 1.08)], .44, .06, DARK, bev=.04)]

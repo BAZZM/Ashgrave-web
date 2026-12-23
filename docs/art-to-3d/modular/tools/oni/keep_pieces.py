@@ -75,6 +75,7 @@ def _oni_keep():
                 o += [beam([(x, s * .445, 3.02), (x, s * .445, 3.98)], .20, .035, TIM, up=UY), beam([(x, s * .475, 3.10), (x, s * .475, 3.90)], .12, .025, INK, up=UY)]
         o += sg_gable_roof(nm(), 4.0, .92, 4.80, .55, .40, TILE, TIM, TRIM, step=.8, lift=0, ends=0, thick=.12)[:3 if SG_LOW else 2]
         sg_plain("keep_bastion", o)
+        sg_ruins("keep_bastion", o, 4.8, GRIT, [(SLATE, .30, .22, .17), (GRIT, .26, .20, .15), (WALL, .28, .24, .05), (TIM, .50, .08, .06), (TILE, .22, .20, .035)], rubble=(5, 9, 13))
 
     if "gate" in want:
         o = []
@@ -112,11 +113,16 @@ def _oni_keep():
         for s in (1, -1):  # gold fish-tail finials
             o.append(sg_sweep(nm(), [V((s * 2.55, 0, 6.80)), V((s * 2.66, 0, 7.02)), V((s * 2.56, 0, 7.26)), V((s * 2.40, 0, 7.42))], [.11, .12, .09, .02], BRASS, 7))
         sg_plain("keep_gate", o)
+        sg_ruins("keep_gate", o, 5.6, GRIT, [(GRIT, .28, .22, .17), (TILE, .22, .20, .035), (TIM, .55, .10, .08), (TILE, .20, .18, .035)], gate=True, rubble=(5, 8, 13))
 
     if "tower" in want:
-        def storey(w, z0, h_, name, lit=True):
+        def storey(w, z0, h_, name, hollow=False):
             q = w / 2
-            o = [loft([(z0, q - .02, q - .02), (z0 + h_, q - .02, q - .02)], WALL)]
+            o = [loft([(z0, q - .02, q - .02), (z0 + h_, q - .02, q - .02)], WALL)] if not hollow else []
+            for k in range(4 if hollow else 0):  # four thin walls in lengths, for a storey that is broken open
+                for i in range(6):
+                    u = -q + 2 * q * (i + .5) / 6
+                    o.append(beam([side(k, u, q - .09, z0), side(k, u, q - .09, z0 + h_)], q / 6, .07, WALL, up=side(k, 0, 1, 0), bev=0))
             for k in range(4):
                 for z in (z0 + .12, z0 + h_ - .14):
                     o.append(beam([side(k, -q - .10, q + .03, z), side(k, q + .10, q + .03, z)], .07, .13, TIM, cut=False))
@@ -148,6 +154,32 @@ def _oni_keep():
         for i in range(7):
             o.append(beam([(-2.72, -2.34 + .78 * i, 4.0), (2.72, -2.34 + .78 * i, 4.0)], .37, .085, WOOD))
         sg_plain("keep_tower_1", o)
+        rnd = __import__("random").Random(12)
+        bits = [(WOOD, .75, .15, .14), (TILE, .26, .24, .035), (TIM, .60, .10, .08), (GRIT, .28, .24, .18), (WALL, .34, .30, .05)]
+        sg_plain("keep_tower_down", sg_break(o, lambda x: .80 + .22 * sin(3 * x), GRIT, rnd) + sg_rubble("ktd", rnd, 22, bits, x=2.7, y=(1.35, 2.9), size=1.1))
+        # torn edges for a keep that is not whole: lay break_n over stages 1 to n
+        lo_ = storey(5.2, 4.1, 2.7, "lb", True)
+        o1 = sg_break(lo_, lambda x: 4.80 + .34 * sin(1.9 * x) + .16 * sin(7 * x), GRIT, rnd, chunk=.7, lean=.9)
+        up_ = [p for p in sg_rubble("kb", rnd, 7, bits, x=1.9, y=(.2, 1.7))]
+        for p in up_:
+            for v_ in p.data.vertices:
+                v_.co.z += 4.08
+        sg_plain("keep_tower_break_1", o1 + up_)
+        o2 = [beam([(-2.55, -2.2 + .88 * i, 6.84), (2.55, -2.2 + .88 * i, 6.84)], .41, .06, WOOD) for i in range(6)]
+        o2 = sg_break(o2, lambda x: 9 if abs(x) < 2.0 + .4 * rnd.random() else 0, ROPE, rnd, chunk=.5)
+        o2 += sg_break(storey(3.6, 6.88, 2.3, "ub", True), lambda x: 7.50 + .34 * sin(2.6 * x) + .14 * sin(8 * x), GRIT, rnd, chunk=.7, lean=.9)
+        for k in range(4):  # what is left of the skirt's rafters
+            for u in (-2.2, -.9, .6, 2.0):
+                e = rnd.uniform(.35, .85)
+                o2.append(beam([side(k, u, 2.5, 6.92), side(k, u, 2.5 + e, 6.92 - .28 * e)], .07, .07, DARK))
+        sg_plain("keep_tower_break_2", o2)
+        o3 = [beam([side(k, -1.86, 1.80, 9.62), side(k, 1.86, 1.80, 9.62)], .10, .10, TIM) for k in range(4)]
+        for k in range(4):  # the crown's bare rafters
+            for u in (-1.2, 0, 1.2):
+                e = rnd.uniform(.35, .95)
+                o3.append(beam([side(k, u * 1.25, 2.35, 9.48), side(k, u * (1 - .8 * e) + u * .25, 1.8 * (1 - e) + .1, 9.70 + 1.35 * e)], .07, .07, DARK))
+        o3.append(beam([(0, 0, 9.0), (.05, 0, 10.75)], .13, .13, WOOD, up=UY))
+        sg_plain("keep_tower_break_3", o3)
         # stage 2: the lower storey; stage 3: its skirt of tile and the upper storey; stage 4: the crown
         sg_plain("keep_tower_2", storey(5.2, 4.1, 2.7, "lo"))
         sg_plain("keep_tower_3", eaves(3.35, 6.62, 1.80, 7.72, lift=.34) + storey(3.6, 7.3, 2.3, "up"))
