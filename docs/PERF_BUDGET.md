@@ -1206,3 +1206,11 @@ allow for null.
 
 A figure at the lens of the camera behind a walking hero is not drawn at all (`rig_visual.gd` `_at_lens`), and a quest's
 boss on the land is walked round, not through (`overworld_hero.gd` `_in_boss`).
+
+### What the tower lets go of on phones (23 Dec 2026)
+
+The tower is the tightest phone stop: 65.8, 66.0 and 65.7 MB of malloc in three runs against a limit of 66. As it opens,
+`world.gd` drops the land's kit meshes and materials (`Kit.shed`, `Mats.shed`: a named material stands in the library under two
+keys, so both go) and the lettering drawn so far (`forget_glyphs`). The land makes them again. Also: a place's script must hold no
+`static var` (a script with one is never unloaded), and a place should draw into one chunk, not one per wall: the King's keep cost
+17 draws less in Kingsrubble (169 to 152) that way.

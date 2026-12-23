@@ -129,6 +129,8 @@ func _ready() -> void:
 	tier = int(Run.data.floor)
 	theme = Look.theme(Tiers.THEMES[tier], tier)
 	rects = Tiers.rects(tier)
+	if Look.lean():
+		Kit.shed()
 	_build_env()
 	_build_geometry()
 	var built := get_children()
@@ -183,6 +185,8 @@ func _ready() -> void:
 	add_child(sfx)
 
 	hud = WorldHud.attach(self)
+	hud.forget_glyphs()  # the land's, as overworld.gd does with the title's (phones only)
+	hud.LookUi.forget_glyphs(ThemeDB.fallback_font)  # its names over heads and its small print
 	started = Run.title_seen
 	if started:
 		Music.set_region("tower")

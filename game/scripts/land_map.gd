@@ -80,6 +80,8 @@ static func work(from: Vector2, ms: float, delta := 0.016) -> void:
 		_plan(from)
 	if _todo.is_empty() and not _dirty:
 		return
+	if _img == null:
+		_img = tex.get_image()
 	var t := Time.get_ticks_usec()
 	while not _todo.is_empty() and Time.get_ticks_usec() - t < ms * 1000.0:
 		var job: Array = _todo.pop_back()
@@ -90,6 +92,8 @@ static func work(from: Vector2, ms: float, delta := 0.016) -> void:
 		_wait = 0.25
 		_dirty = false
 		tex.update(_img)
+		if _todo.is_empty():
+			_img = null  # the picture is on the graphics side now; work() reads it back for the next painting
 
 
 static func finish() -> void:

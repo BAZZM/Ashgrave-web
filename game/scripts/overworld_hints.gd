@@ -7,10 +7,8 @@ extends RefCounted
 ## (`--hints` makes it for them too), nor in War mode or the shared war.
 
 const Clan := preload("res://scripts/clan.gd")
-const Delf := preload("res://scripts/overworld_delf.gd")
-const Canopy := preload("res://scripts/overworld_canopy.gd")
-## The places made for climbing: [middle, level ground, their red ropes].
-const HIGH := [[Land.DELF, Land.DELF_Y, Delf.ROPES], [Land.CANOPY, Land.CANOPY_Y, Canopy.ROPES]]
+## The places made for climbing: [middle, level ground, overworld_<name>.gd, whose ROPES say where its climbs begin].
+const HIGH := [[Land.DELF, Land.DELF_Y, "delf"], [Land.CANOPY, Land.CANOPY_Y, "canopy"], [Land.CROWN, Land.CROWN_Y, "crown"]]
 const InkUi := preload("res://scripts/ink_ui.gd")
 const Look := preload("res://scripts/look.gd")
 const DONE := 99
@@ -245,13 +243,22 @@ func _place() -> Variant:
 					return e.pos + Vector3(0, 2.4, 0)
 		"climb":
 			var best: Variant = null
-			for h: Array in HIGH:
-				for r: Array in h[2]:
-					var p := Vector3(h[0].x + r[0], h[1] + r[3] + 0.8, h[0].y + r[1])
-					if r[2] == 0.0 and (best == null or p.distance_to(ow.hero_pos) < (best as Vector3).distance_to(ow.hero_pos)):
-						best = p
+			for p: Vector3 in _climb_starts():
+				if best == null or p.distance_to(ow.hero_pos) < (best as Vector3).distance_to(ow.hero_pos):
+					best = p
 			return best
 	return null
+
+
+## Where a climb begins, off each place's own ROPES. The places' scripts are read once and let go: a phone has no room to keep them.
+var _starts: Array[Vector3] = []
+func _climb_starts() -> Array[Vector3]:
+	if _starts.is_empty():
+		for h: Array in HIGH:
+			for r: Array in load("res://scripts/overworld_%s.gd" % h[2]).ROPES:
+				if r[2] == 0.0:
+					_starts.append(Vector3(h[0].x + r[0], h[1] + r[3] + 0.8, h[0].y + r[1]))
+	return _starts
 
 
 ## Nearest first round the hero's square, from the start again when the hero has walked into another.

@@ -145,7 +145,7 @@ static func _bridge(t: Node, at: Vector2, l: Array, g: float, plank: Material, t
 
 ## Felled logs stacked between stakes, three high.
 static func _stack(t: Node, at: Vector2, l: Array, g: float, plank: Material, timber: Material, block: Mesh) -> void:
-	var log_ := _drum(0.5, 0.5)
+	var log_ := Kit.mesh("drum")
 	var rows := 3
 	var h: float = float(l[4]) / rows
 	var n := int(l[3] / h)
@@ -164,7 +164,7 @@ static func _stack(t: Node, at: Vector2, l: Array, g: float, plank: Material, ti
 static func _tree(t: Node, at: Vector3, tr: Array) -> void:
 	var bark := Kit.mat("canopy_bark", BARK, 0.95, 0.0, true)
 	var leaf := Kit.mat("canopy_needles", NEEDLES, 0.95, 0.0, true)
-	var drum := _drum(0.42, 0.5)
+	var drum := Kit.mesh("drum_thin")
 	var r: float = tr[2]
 	var h: float = tr[3]
 	var turn := Basis(Vector3.UP, deg_to_rad(tr[4]))
@@ -180,17 +180,3 @@ static func _beam(a: Vector3, b: Vector3, thick: float) -> Transform3D:
 	var y := (b - a).normalized()
 	var x := y.cross(Vector3.FORWARD if absf(y.z) < 0.9 else Vector3.UP).normalized()
 	return Transform3D(Basis(x * thick, y * (a.distance_to(b) + thick * 0.5), x.cross(y) * thick), (a + b) * 0.5)
-
-
-## A nine-sided drum one unit high and, at the foot, one across.
-static var _drums := {}
-static func _drum(top: float, foot: float) -> CylinderMesh:
-	if not _drums.has(top):
-		var m := CylinderMesh.new()
-		m.top_radius = top
-		m.bottom_radius = foot
-		m.height = 1.0
-		m.radial_segments = 9
-		m.rings = 0
-		_drums[top] = m
-	return _drums[top]

@@ -217,7 +217,7 @@ func _veil() -> void:
 	# Before the manifest is read nobody knows whether this kind has an outfit: hidden meanwhile, and _decide shows a
 	# kind without one again.
 	var kind := str(_rv.get(&"_rig_kind"))
-	if _man_read and kind != "hero" and not (_man_outfits.get(kind) is Dictionary):
+	if _man_read and kind != "hero" and not _man_outfits.has(kind):
 		return
 	if Run.quality_level() == "safe" and not _in_duel():
 		return
@@ -371,7 +371,7 @@ func _decide() -> void:
 	_read_manifest()
 	var kind := str(_rv.get(&"_rig_kind"))
 	_hero = kind == "hero"
-	if not _hero and not (_man_outfits.get(kind) is Dictionary):
+	if not _hero and not _man_outfits.has(kind):
 		print("MJ modular: no outfit for rig kind %s; its KayKit figure stays" % kind)
 		_unveil()
 		if _rv.get(&"_mj") == self:
@@ -379,7 +379,7 @@ func _decide() -> void:
 		queue_free()
 		return
 	_veil()
-	var o: Variant = _man_outfits.get(_outfit_name())
+	var o: Variant = _man_outfit(_outfit_name())
 	# Swatches belong to the outfit, never to a shared glTF material. The
 	# ready-made mesh key already includes _look_tint(), including on Safe.
 	if o is Dictionary and o.get("dyes") is Dictionary:
@@ -419,6 +419,12 @@ func _low_in() -> void:
 	_fetch_file("mod_manifest.json", _decide)
 
 
+## An outfit of the manifest, or null. They are kept as text and read when a figure dresses: ninety of them as
+## dictionaries were half a megabyte, at every stop of the phone tier.
+static func _man_outfit(outfit: String) -> Variant:
+	return JSON.parse_string((_man_outfits[outfit] as PackedByteArray).get_string_from_utf8()) if _man_outfits.has(outfit) else null
+
+
 static func _read_manifest() -> void:
 	if _man_read:
 		return
@@ -439,7 +445,9 @@ static func _read_manifest() -> void:
 				rows[alike] = pc
 			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
-		_man_outfits = man.outfits
+		for o: String in man.outfits:
+			if man.outfits[o] is Dictionary:
+				_man_outfits[o] = JSON.stringify(man.outfits[o], "", false, true).to_utf8_buffer()
 	_man_read = true
 	_bytes["mod_manifest.json"] = PackedByteArray()  # read
 
@@ -1720,8 +1728,8 @@ func _outfit_pieces() -> Array:
 	if (_outfit_forced and _hero) or not _hero:
 		var name_ := _outfit_name()
 		_wear_src = "outfit " + name_
-		if _man_outfits.get(name_) is Dictionary:
-			return _as_list(_man_outfits[name_].get("pieces", []))
+		if _man_outfits.has(name_):
+			return _as_list(_man_outfit(name_).get("pieces", []))
 		return OUTFITS.get(name_, OUTFITS.heir)
 	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
 	if not (t is Dictionary) or not ((t as Dictionary).get("default") is Dictionary):
@@ -1789,7 +1797,7 @@ func _stat_build() -> Dictionary:
 	var out := {}
 	if not _is_me():
 		# A foe, or a forced outfit on someone else: the outfit's own build.
-		var o: Variant = _man_outfits.get(_outfit_name())
+		var o: Variant = _man_outfit(_outfit_name())
 		return o.get("default_build", {}) if o is Dictionary else out
 	var top := maxi(Craft.MAX_LEVEL, 2)
 	var lv := {}
@@ -1996,12 +2004,12 @@ func _finish(t_worn: int) -> void:
 	if _hero:
 		_tier_blade()
 		_shield()
-	elif _man_outfits.get(_outfit_name()) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
+	elif _man_outfits.has(_outfit_name()) and is_instance_valid(_rv.get(&"_weapon")):
 		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
-		_wname = str(_man_outfits[_outfit_name()].get("weapon", ""))
+		_wname = str(_man_outfit(_outfit_name()).get("weapon", ""))
 		if _wname != "":
 			_fetch_file("weapons.json", _weapon_table)
-		var other: Variant = _man_outfits[_outfit_name()].get("offhand")
+		var other: Variant = _man_outfit(_outfit_name()).get("offhand")
 		if other is String and other == "":
 			_offhand_old(true)
 		elif other is String:

@@ -1361,24 +1361,31 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
-scenario('canopy', 'the lookout in Gibbet Wood: every deck is reached by its own jump, both bridges hold, the cache opens once, a drop from a bridge opens a fight, and the camera sees the hero on the decks and under them', async (ctx) => {
-  const relay = await ctx.newRelay();
-  const c = await ctx.client('bot');
-  c.stopRe = /^CANOPY done/;
-  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--canopy'], [relay.url]);
-  const r = await waitUntil([c], () => c.find(/^CANOPY done/), 120);
-  const notes = errorNotes([c]);
-  const rows = c.lines.filter((l) => /^CANOPY \w+ ok=/.test(l));
-  notes.push(...(r === 'ok' ? rows : [`no CANOPY done within 120s (${r})`]));
-  const v = await ctx.client('view');
-  v.stopRe = /^VIEW done/;
-  await v.start(ctx.base, ['--autoplay=gather', '--quality=full', '--view-test=-172,-80,-114,-34,2,18'], [relay.url]);
-  const s = await waitUntil([v], () => v.find(/^VIEW done/), 120);
-  const m = /views=(\d+) hid=(\d+) lens=(\d+)/.exec(v.find(/^VIEW done/) || '');
-  notes.push(...errorNotes([v]), m ? m[0] : `no VIEW done (${s})`);
-  const seen = !!m && +m[1] > 500 && +m[2] <= m[1] * 0.02 && +m[3] === 0;
-  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && seen && c.errors.length + v.errors.length === 0, notes };
-});
+// The high places after the Delf: [check, what it is, its moves, where the camera is asked from (view_bot.gd: x0,z0,x1,z1,step,top)].
+for (const [id, what, moves, at] of [
+  ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],
+  ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
+]) {
+  scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
+    const word = id.toUpperCase();
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('bot');
+    c.stopRe = new RegExp(`^${word} done`);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--${id}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 120);
+    const notes = errorNotes([c]);
+    const rows = c.lines.filter((l) => new RegExp(`^${word} \\w+ ok=`).test(l));
+    notes.push(...(r === 'ok' ? rows : [`no ${word} done within 120s (${r})`]));
+    const v = await ctx.client('view');
+    v.stopRe = /^VIEW done/;
+    await v.start(ctx.base, ['--autoplay=gather', '--quality=full', `--view-test=${at}`], [relay.url]);
+    const s = await waitUntil([v], () => v.find(/^VIEW done/), 120);
+    const m = /views=(\d+) hid=(\d+) lens=(\d+)/.exec(v.find(/^VIEW done/) || '');
+    notes.push(...errorNotes([v]), m ? m[0] : `no VIEW done (${s})`);
+    const seen = !!m && +m[1] > 500 && +m[2] <= m[1] * 0.02 && +m[3] === 0;
+    return { ok: rows.length === moves && rows.every((l) => / ok=true/.test(l)) && seen && c.errors.length + v.errors.length === 0, notes };
+  });
+}
 
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {

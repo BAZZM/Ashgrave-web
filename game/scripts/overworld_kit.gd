@@ -78,6 +78,15 @@ static func mesh(key: String) -> Mesh:
 		# A gable roof: a closed triangular prism, ridge along z, base at y -0.5 (overworld_places.gd _home).
 		"gable":
 			m = PrismMesh.new()
+		# A nine-sided drum one unit high and, at the foot, one across; the thin one narrows upwards (overworld_canopy.gd).
+		"drum", "drum_thin":
+			var dr := CylinderMesh.new()
+			dr.top_radius = 0.5 if key == "drum" else 0.42
+			dr.bottom_radius = 0.5
+			dr.height = 1.0
+			dr.radial_segments = 9
+			dr.rings = 0
+			m = dr
 		"block":
 			var bk := BoxMesh.new()
 			bk.size = Vector3.ONE
@@ -135,6 +144,18 @@ static func mesh(key: String) -> Mesh:
 	MeshKit.keep_arrays = keep
 	_meshes[key] = m
 	return m
+
+
+## The land is left behind (world.gd, on phones): its shapes and materials go, but for what something still wears. They
+## are made again when a chunk next asks.
+static func shed() -> void:
+	_meshes.clear()
+	MeshKit._arrays.clear()
+	for k in MeshKit._cache.keys():
+		var m: Mesh = MeshKit._cache[k]
+		if m == null or m.get_reference_count() <= 2:
+			MeshKit._cache.erase(k)
+	Mats.shed("kit|")
 
 
 ## A deer or boar in one mesh: hide (surface 0) and, for the deer, antlers (surface 1).
