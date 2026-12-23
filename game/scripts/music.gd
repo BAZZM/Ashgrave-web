@@ -28,7 +28,7 @@ const QUIET_ARGS := ["--autoplay", "--soak", "--golden", "--questbot", "--agilit
 	"--assettest", "--pin", "--towerbot", "--kind=", "--wild=", "--hold=", "--probe", "--rig"]
 const EXPLORE := "explore"
 ## Places with no ambience bed of their own borrow one.
-const BEDS := {"spa": "village", "dale": "meadow", "moor": "marsh", "strid": "forest", "brim": "quarry"}
+const BEDS := {"spa": "village", "dale": "meadow", "moor": "marsh", "strid": "forest", "brim": "quarry", "cove": "ruins"}
 ## Seconds of a crossfade: between tracks, to a duel, and of the beds between places.
 const FADE := 2.5
 const FADE_DUEL := 1.0
