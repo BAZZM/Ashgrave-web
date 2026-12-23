@@ -80,6 +80,7 @@ func _link(l: Dictionary) -> void:
 	var parts: Array = l.get("floors", [l] if l.has("rect") else [])
 	var from: Vector2 = (a.rect as Rect2).get_center() if a.has("rect") else Vector2.ZERO
 	var y0 := float(a.get("y", 0.0))
+	var feet := y0
 	for p: Dictionary in parts:
 		var s := _surface(p, float(p.get("y", y0)), "")
 		y0 = float(s.y)
@@ -87,19 +88,24 @@ func _link(l: Dictionary) -> void:
 		if p.get("flat", false):
 			out.way.append(Vector3(c.x, y0, c.y))
 			from = c
+			feet = y0
 			continue
 		# The passage is walked along its axis: `axis` when given, else its longer side.
 		var along_x: bool = str(p.get("axis", "x" if s.rect.size.x > s.rect.size.y else "z")) == "x"
 		var half := Vector2(s.rect.size.x * 0.5 - R, 0) if along_x else Vector2(0, s.rect.size.y * 0.5 - R)
 		var e0 := c - half
 		var e1 := c + half
-		if from.distance_squared_to(e1) < from.distance_squared_to(e0):
+		# A slope is entered at the end that is level with where one stands, a passage at the nearer end.
+		var d0 := absf(height(s, e0) - feet)
+		var d1 := absf(height(s, e1) - feet)
+		if d1 < d0 - 0.5 or (absf(d1 - d0) <= 0.5 and from.distance_squared_to(e1) < from.distance_squared_to(e0)):
 			var t := e0
 			e0 = e1
 			e1 = t
 		out.way.append(Vector3(e0.x, height(s, e0), e0.y))
 		out.way.append(Vector3(e1.x, height(s, e1), e1.y))
 		from = e1
+		feet = height(s, e1)
 	if l.has("door"):
 		var dr: Dictionary = l.door
 		var r0 := rect_of((parts[0] as Dictionary).rect)

@@ -605,7 +605,7 @@
       {"id": "tw_ba", "type": "foe", "kind": "hexer", "room": "tw2_bells", "pos": [-2, -2.6], "yaw": 90, "role": "hexer", "name": "Bell Hand", "hp": 2.9, "dmg": 1.7},
       {"id": "tw_bb", "type": "foe", "kind": "keeper", "room": "tw2_bells", "pos": [-0.6, 0], "yaw": 90, "role": "striker", "name": "Bell Hand", "hp": 1.4, "dmg": 1.15},
       {"id": "tw_bc", "type": "foe", "kind": "seer", "room": "tw2_bells", "pos": [-2, 2.6], "yaw": 90, "role": "hexer", "name": "Bell Hand", "hp": 1.7, "dmg": 1.2},
-      {"id": "tw_shade", "type": "foe", "kind": "keeper", "room": "tw2_ink", "pos": [-1.5, 0], "yaw": 90, "name": "Your Shadow", "rank": "elite", "hp": 1.9, "dmg": 1.3}
+      {"id": "tw_shade", "type": "foe", "kind": "keeper", "room": "tw2_ink", "pos": [-1.5, 0], "yaw": 90, "name": "Your Shadow", "rank": "elite", "hp": 2.3, "dmg": 1.3}
      ],
      "pieces": [
       {"id": "tw2_stones", "type": "stones", "room": "tw2_ring", "pos": [0, 0], "facts": ["piece:tw_log", "piece:tw_lamps", "piece:tw_bolts", "piece:tw_weight", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_gale", "foe:tw_sealed", "piece:tw_bells", "piece:tw_mirror"], "need": 9},
@@ -629,7 +629,7 @@
      ],
      "ents": [
       {"id": "tw3_shrine", "type": "shrine", "room": "tw3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "tw3_boss", "type": "foe", "kind": "thirteenth", "room": "tw3_stage", "pos": [0, 1.5], "rank": "guardian", "hp": 1.5},
+      {"id": "tw3_boss", "type": "foe", "kind": "thirteenth", "room": "tw3_stage", "pos": [0, 1.5], "rank": "guardian", "hp": 2.0},
       {"id": "tw3_out", "type": "exit", "room": "tw3_stage", "pos": [0, -10.8], "opens_on": ["foe:tw3_boss"], "hint": "The Thirteenth has not let you by."}
      ],
      "pieces": []
