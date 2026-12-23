@@ -355,3 +355,65 @@ A hall's boss has `"when": ["hall:<id>"]`, which is never true on the land, so i
 **Stand-ins.** The puzzle pieces of the three halls are levers for now. Each carries `wants`: the `type` it is to become and
 the data drafted for it. To put the real piece in, take the keys of `wants` in place of `"type": "lever"` and keep the `id`,
 which the doors wait for. A room's `wants_laws` is the same for laws that are not built yet; a finished hall has neither.
+
+### Movement pieces
+
+Built and proved in `test_move` (four floors; `node tools/check.js hall-move`). `dungeon_crossing.gd` is what they share: where
+the hero is on a stretch, tries, windows, the look of a gust, the tuning lines, the robot's hands. `dungeon_tell.gd` draws
+the tell. The windows are the duel's (`Tune.READ`, by the hall's `level`), +0.6% an Agility level, and wider on a touch screen.
+A crossing gives 60 Agility the first time (`xp`) and 8 after, before the game's xp rate.
+
+**`balance`**: a beam over a drop. `pos` is anywhere on the beam; all beam strips of the room in that line are one crossing, so
+a broken beam (gap to 1.8 m) has a jump in it (SPACE, a tap). Forward walks; sideways, or a swipe against the push, answers.
+
+| Param | Default | |
+|---|---|---|
+| `gusts` | 2 | In a crossing walked without a stop; they go on while the hero is out there. 0 for none |
+| `pattern`, `seed` | from `seed` 1 | Answers in order, `"LRR"`, as seen looking ahead (-z or +x). `seed` also sets the drift |
+| `tell` | 1.15 | Seconds a gust gathers. At most 0.6 of it is window |
+| `window` | 0.3 x the hall's ease | Seconds (0.48 at an early hall); the perfect part is the duel's 0.11 x the ease |
+| `drift` | 0.3 | Worst tilt a second from walking (1 is a fall); -1% an Agility level |
+| `tip` | 0.65 | What an unanswered blow adds; each one unanswered makes the next 40% harder until one is answered |
+| `pace` | 0.5 | Share of the walk |
+| `weights` | none | `[{"at": 0.3, "period": 3.0, "phase": 0}]`: pendulums, no arrow. Parried, one swings back |
+
+Perfect: level again. Plain: 25% of `tip`. A lean already held: 50%. Within 0.15 s after: half is saved. Wrong swipe: 120%.
+Standing still settles the bar slowly. Keep 5 m of beam before the first weight.
+
+**`falling_floor`**: paper panels. `pos` is the near ledge (the robot starts there); the room is `floor: false` with ledges as strips.
+
+| Param | Default | |
+|---|---|---|
+| `rect` | needed | The whole floor, absolute |
+| `map` | needed | Rows, the first at low z: `#` paper, `x` old paper (0.7 of the time), `=` timber, `.` hole |
+| `tear` | 0.75 | Seconds from the first step. Keep `tear` x 0.7 over panel length / 4.6 by a tenth where there is an `x` |
+
+It is laid again on leaving the room, or 3 s after the hero is off it.
+
+**`gather`**: the skill side way. Never on the only way.
+
+| Param | Default | |
+|---|---|---|
+| `kind` | needed | `mine`, `chop`, `fish`, `forge` |
+| `level` | 1 | Shown on the prompt when too high for the hero ("MINING 12") |
+| `work` | 4 | Strokes; one pressed as the ring closes (0.24 s before to 0.1 after) never fails and counts two |
+| `link` | none | The wall or roots stand in that link's doorway. Its door still needs `"opens_on": ["piece:<id>"]` |
+| `needs` | none | Facts first: forge's halves, `["chest:half_a", "piece:sump"]` |
+| `xp` | the land's for that level | For each stroke that counts |
+
+**`wind`**: a walkway of strips, `"rail": true` where it has rails (the piece draws them). SPACE or E held, or a thumb held on the
+right half, stands fast; begun within 0.2 s of the blow it is a perfect block and the hero walks through.
+
+| Param | Default | |
+|---|---|---|
+| `rect` | needed | The walkway, absolute. 3 m wide teaches, 2.4 m tests |
+| `pattern` | `"L"` | Sides it blows from |
+| `every`, `tell`, `blow` | 2.8, 1.1, 0.7 | Seconds. The first lands 1.6 s after the hero steps on |
+| `push`, `pace` | 0.9, 0.65 | Shares of the walk |
+| `posts` | none | `[dx, dz]` from the middle: shelter within 0.8 m along the way |
+
+**Lines**, each `HALL piece=<id> type=<t> ...`: `begin try=n`; `gust=n grade=<g> left_ms=<ms before the blow, - after>`; `result=crossed|fell|back
+tries= first=0|1 t= gusts= perfect= ok= held= late= miss= wrong= margins=<grade:ms,...>` and the numbers in force; a gather prints `result=solved`.
+
+**The robot's hand**: `--answer=<mode>[,<mode>...]`, one per try of a piece, the last for the rest: `perfect` (default), `ok`, `late`,
+`miss`, `wrong`, or `mix` (seeded human error). The piece answers for the robot itself, whatever it is walking to.

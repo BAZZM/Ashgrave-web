@@ -4,7 +4,7 @@ extends Control
 ## grab): swipes and presses. Pieces reach it as `dg.ui`; what they show is keyed by the piece's id and drawn until it
 ## is taken down.
 ##
-##   bar(id, value, opts)      value 0 to 1. opts: "lo" and "hi" (a lit stretch: the good part), "label", "color",
+##   bar(id, value, opts)      value 0 to 1. opts: "lo" and "hi" (a lit stretch: the good part; "band" its colour), "label", "color",
 ##                             "mark": true draws a marker at the value instead of filling up to it (a balance bar)
 ##   strokes(id, letters, done, opts)   a row of strokes ("L", "R", "U", "D"), the first `done` of them cut; "bad": true
 ##                             draws them red
@@ -127,7 +127,7 @@ func _draw() -> void:
 		draw_rect(r.grow(4.0), Color(0.02, 0.015, 0.015, 0.9))
 		draw_rect(r, Color(0.3, 0.28, 0.3, 0.9))
 		if b.o.has("lo"):
-			draw_rect(Rect2(r.position.x + w * float(b.o.lo), y, w * (float(b.o.hi) - float(b.o.lo)), 22), Color(JADE, 0.55))
+			draw_rect(Rect2(r.position.x + w * float(b.o.lo), y, w * (float(b.o.hi) - float(b.o.lo)), 22), Color(b.o.get("band", JADE), 0.55))
 		var col: Color = b.o.get("color", GOLD)
 		if b.o.get("mark", false):
 			draw_rect(Rect2(r.position.x + w * b.v - 4.0, y - 8.0, 8.0, 38.0), col)
