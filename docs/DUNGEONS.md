@@ -678,3 +678,61 @@ Draws: a floor's rooms are all drawn at once while in view, and each figure cost
 pieces, or two foes with one, a floor keep it under 200; the small shapes throw no shadow and are not drawn past 26 m for that.
 
 Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).
+
+## Court of the Old Pine
+
+`root_court`, level 7, under the marsh: its door stands at (-38, 134) in Mirefen, east of the Mire shrine. The door asks for
+Blade 7 and Agility 6. Kit `pine` (dark timber, pine-green plaster, moss; jade only as spirit light). The reward is garlic
+alone until the gear lane gives the hall its set. A working name, as the others are.
+
+**The idea**: the hall is alive and mends. Its puzzle is a guard to break and a finishing stroke, its law is a foe that heals
+when it is left in peace, and its boss is fed by two roots that the player cuts between his stands.
+
+| Floor | Rooms | West wing | East wing | Gatekeeper |
+|---|---|---|---|---|
+| 1 The Moss Stair | 9 | the seed room's pair, then **the twin roots** (a pair of knots), the lever | a counterweight gate, the nursery bed with a knot on its chest | The Moss Reeve |
+| 2 The Potting Floor | 11 | grafters under `regrow`, a balance log over the root bog, **the binding root** (a hard knot that is the wing's bar) | **the brier root** (two careless cuts wake the row), a windy trellis, a pack under `regrow` | The Graft Warden, under `regrow` |
+| 3 The Last Lantern | 9 | a pack under `regrow`, **the elder twins** (a pair that knits fast, with a hound hunting among them), the lever | the great bucket (a swinging counterweight), the hothouse | The Head Pruner, then **Grandfather Shears** |
+
+Each floor has a hub with a shrine, two wings that each give one of the two bars of the way on, a side vault behind a gather
+piece (chop 5, mine 5, fish 6) and a shortcut back from the far end of each wing. Geometry is Still Water's (rooms 24 to 28
+wide, links 6, walls 10.5, the boss's room 36 square under 14 m), so the robot's ways and the camera are the proved ones.
+
+**Grandfather Shears** (a `brute` as guardian, a name for now) keeps three stands (`stands`, `rest` 14). The second and third
+are fought under `regrow` unless the taproot of that stand has been cut (`"unless": "piece:rc3_tapa"`, `rc3_tapb`): the
+taproots are two knots at the sides of his room that can be cut once his first stand is broken, in the rests.
+
+### The piece `knot` (verbs: breaking a guard, the execution)
+
+`dungeon_piece_knot.gd`. The hero takes a stance before it (CUT). It shows the side it lies open on as a brush stroke and turns
+it; a cut from that side takes `bite` off its guard, a cut from another gives `bite` back and counts as a wrong answer. It
+mends at a foe's own recovery (`Tune.B1.drain_rate`, read and not copied) times `mend`, `hold` seconds after the last cut that
+told, whether it is held or not. Broken, it shows one red stroke for the execution's window (`Tune.B1.exec_window`): landed,
+it is cut through; wrong or late, it knits back to `Tune.B1.exec_miss_posture` of its guard.
+
+| Data (default) | |
+|---|---|
+| `guard` (60) | the size of its guard; a lesser foe's is 100 |
+| `bite` (12) | what a cut from the open side takes |
+| `mend` (1) | times a foe's recovery, 5 a second: 1.5 and more makes a slow hand lose ground |
+| `hold` (0.6) | seconds before it mends again |
+| `sides` ("LRUD") | the sides in turn; "?" for any, never the same twice |
+| `open` (1.3) | seconds a side stays open |
+| `finish` ("D"), `window` (1) | the finishing stroke, and times the execution's window |
+| `pair`, `within` (6) | another knot: neither is cut for good until both are down within so many seconds; the first knits back (`result=reset why=time`) |
+| `needs` | facts before it can be cut (a guard's `foe:<id>`, a boss's `stand:<foe>:<n>`) |
+| `tries` (0: never) | wrong cuts and missed finishes until the fact `ambush:<id>`, once (a `sleeper` wakes on it) |
+
+It is solid until cut. A door or a chest waits on `piece:<id>`. Its tuning line: `result=solved` (`guard`, `mend`), `knit`
+(`why=stroke|late`), `reset`, `ambush`; `ms` is the time between cuts. `--hallmiss=<n>` makes the robot's first n cuts at each
+knot wrong ones. Lesson: "It guards like a living thing. Break the guard, then finish it, as you would a foe."
+
+### The law `regrow`
+
+`{"law": "regrow", "rate": 0.012, "after": 3}`. A foe whose guard and health have taken nothing for `after` seconds mends
+`rate` of its full health a second, up to all of it (in a `stands` fight, up to what it had as the stand began). A parry, a cut
+and a chill all count; nothing mends while it lies open. It reports `duel_mend` once each time the mending starts. No new
+hook in the duel: it is `tick` alone. It is the first of the hall's laws of return.
+
+Proved in `test_pine` (`node tools/check.js hall-pine`): a knot, a pair, a kept knot, a loud one and its sleeper, a foe that
+mends; then again with wrong cuts first.

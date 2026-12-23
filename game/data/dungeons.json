@@ -1318,7 +1318,7 @@
    "needs": {"blade": 7, "agility": 6},
    "par": 1300,
    "fall_hurt": 0.12,
-   "entrance": {"at": [-60, 118], "yaw": 0},
+   "entrance": {"at": [-38, 134], "yaw": 0},
    "reward": {"gold": 230},
    "return": ["regrow", "wind", "oath"],
    "theme": {"kit": "pine", "wall": 10.5},
@@ -1472,7 +1472,7 @@
       {"id": "rc3_shrine2", "type": "shrine", "room": "rc3_door", "pos": [-12.6, -6], "yaw": 90},
       {"id": "rc3_cellar", "type": "chest", "gold": 130, "room": "rc3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "bogroot": 3}},
       {"id": "rc3_spoil", "type": "chest", "gold": 70, "room": "rc3_hot", "pos": [8.5, -6.5], "opens_on": ["piece:rc3_heart"], "hint": "A root has it by the lid.", "mats": {"bogroot": 3}},
-      {"id": "rc3_gardener", "type": "foe", "kind": "brute", "room": "rc3_pine", "pos": [0, -2], "hp": 2.6, "dmg": 0.85, "rank": "guardian", "name": "Grandfather Shears", "retreat": [0, -11], "notice": 30},
+      {"id": "rc3_gardener", "type": "foe", "kind": "brute", "room": "rc3_pine", "pos": [0, -2], "hp": 6.5, "dmg": 0.85, "rank": "guardian", "name": "Grandfather Shears", "retreat": [0, -11], "notice": 30},
       {"id": "rc3_out", "type": "exit", "room": "rc3_pine", "pos": [0, -16.5], "opens_on": ["foe:rc3_gardener"], "hint": "Not while the gardener stands."}
      ],
      "pieces": [
