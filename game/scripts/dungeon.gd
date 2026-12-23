@@ -87,6 +87,7 @@ var _save_t := 0.0
 var _pub_t := 0.0
 var _hero_rev := 0
 var _appearance_rev := 0
+var _worn := ""
 var _show_light: OmniLight3D
 var _duel_ents: Array = []
 var _pre_duel := Vector3.ZERO
@@ -126,6 +127,7 @@ func _ready() -> void:
 	FighterVisual.add_hero(self, hero)
 	_hero_rev = Run.quality_rev
 	_appearance_rev = Run.appearance_rev
+	_worn = _worn_now()
 	_spawn_ents()
 	_spawn_pieces()
 	_refresh_locks(true)
@@ -685,8 +687,17 @@ func _hero_follow_quality() -> void:
 	_hero_rev = FighterVisual.follow_quality(_hero_rev)
 	if _appearance_rev != Run.appearance_rev:
 		_appearance_rev = Run.appearance_rev
-		if not FighterVisual.is_placeholder(hero):
+		# A figure dressed again is not there until its outfit has loaded, and here it may be on a log: only for a change that shows.
+		var worn := _worn_now()
+		if worn != _worn and not FighterVisual.is_placeholder(hero):
 			hero.configure(FighterVisual.hero_cfg())
+		_worn = worn
+
+
+## What the hero's figure shows of the save: the gear, and the rank and trophies of the lineage.
+func _worn_now() -> String:
+	var line = load("res://scripts/heir_lineage.gd")
+	return str([FighterVisual.hero_cfg(), line.rank_for(Run.combat_level()), line.trophies(Run.data)])
 
 
 func refresh_hero() -> void:
