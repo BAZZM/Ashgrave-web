@@ -108,3 +108,16 @@ give them the skirt's weights, or hips if a knee comes through.
 
 Extra choices that replace nothing: `hair_heir_locks`, `head_heir_menpo` (over `head_heir_face`), `shoulder_l_heir_sode`.
 Short sleeves to close the armholes: `sleeves_fox_short`, `sleeves_raven_short`, and `sleeves_armour_short` to dye for any armour.
+
+### The moor (`moor_sets.py`, picture `qc_moor_sets.jpg`)
+
+Built at a man's size like every other set; the game scales them. All wear `feet_tabi_waraji`.
+
+| Who | Parts |
+|---|---|
+| Rombald | `head_rombald`, `torso_rombald_robe` (rope belt in it), `belt_rombald_cord`, `back_rombald_mino`, `sleeves_rombald_short`, `arms_rombald_wraps`, `legs_rombald_wraps`, `skirt_rombald_hakama`, weapon `wpn_boulder_club`; body skin `7D838C` |
+| Baht'at Ronin | `head_bahtat_ronin`, `torso_bahtat_robe`, `sleeves_bahtat_sode`, `legs_bahtat_wraps`, `skirt_bahtat_hakama`, `belt_bahtat_saya` (scabbard, on hips), weapon `wpn_nodachi` or `wpn_katana`; body skin `B4BDBD` |
+| Moor Slinger | `head_slinger_hood`, `torso_slinger_jacket`, `back_slinger_cape`, `sleeves_slinger_short`, `arms_slinger_wraps`, `legs_slinger_wraps`, `skirt_slinger_hakama`, `belt_slinger_pouch` (on hips), weapon `wpn_sling` (stone and cords are solids of their own) |
+
+The cape hangs from the chest to the hips: give its lower half hip and thigh weights as for the straw capes. Rombald's cord is a loop on the
+body's weights with a knot and two ends on hips.
