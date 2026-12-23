@@ -1093,4 +1093,12 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
   counts as Cinderlight: it never happened. `_text_look`, `text_width` and `_wrap` share them now; measure text with
   `text_width`, never at a size of your own. The title's and a closed menu's letters are let go (`LookUi.forget_glyphs`).
 - **The clothes' list.** 571 pieces had a dictionary each, 0.8 MB; alike rows are one row now.
-- **Download.** `land_parts.json` (0.12 MB gzipped, drawn on Full only) moved to `game/desk/`, out of what a phone fetches.
+- **Download.** Later the same night, on the combined build 6ac83f5, the core pack was 2.75 MB of its 2.60. What only the
+  desktop draws went into the land pack: `game/land/clan_pieces.bin` (phones keep `game/data/clan_pieces_low.bin`) and the
+  scripts in `LAND_SCRIPTS` of `tools/build.py` (they keep their paths). Load one of those scripts only behind
+  `Quality.land()` or `Kit.dressed()`. The desktop build's own `desk*.gd` are no longer in the web pack. Now 2.58 MB.
+- **An outfit's files.** Up to 2.2 MB of piece files were held until the whole crowd was dressed. On a phone a piece's file
+  goes once the last figure waiting for it has read it (`_wanted`), and an outfit asks for four files at a time.
+- **What a fight leaves.** The engine never lets go of a script once it is loaded. The first group fight of a session adds
+  about 2.5 MB for good (`duel_group*.gd`, `duel_roles.gd` and what they load), so the tower after one reads 65.8 to 66.1
+  of its 66. The survey's own order reads the tower before any group fight unless the meadow's fight happens to be one.

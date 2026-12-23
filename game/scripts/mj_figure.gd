@@ -700,6 +700,7 @@ static func _sweep() -> void:
 	# The merged meshes point at _paint_mats. Weapons and any unmerged
 	# surfaces retain their own references to the source materials.
 	_flat_mats.clear()
+	_wanted.clear()
 	for file in _packed.keys():
 		if not _pinned.has(file):
 			_packed.erase(file)
@@ -1484,8 +1485,14 @@ func _wear() -> void:
 		_making[_made_key] = []
 		_maker = true
 	_mod_left = pieces.size()
+	_to_fetch.clear()
 	for pc in pieces:
-		_fetch_file("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
+		var file := "mod_%s.glb" % pc
+		_to_fetch.append(file)
+		if _light:
+			_wanted[file] = int(_wanted.get(file, 0)) + 1
+	for i in mini(4, _to_fetch.size()) if _light else _to_fetch.size():
+		_next_piece()
 	if pieces.is_empty():
 		_worn()
 
@@ -1640,10 +1647,28 @@ static func glow_colour(preview := 0) -> Color:
 	return c
 
 
+## Phone tier: how many figures being dressed have yet to read a piece's file. The last of them lets the bytes go (the
+## browser keeps the download); an outfit's files are up to 2 MB, and were held until the whole crowd was dressed. A
+## figure freed meanwhile leaves its count standing: that file goes with the others, as before (_sweep).
+static var _wanted := {}
+## The outfit's pieces not asked for yet: a phone asks for four at a time, the next as each is read.
+var _to_fetch: PackedStringArray = []
+func _next_piece() -> void:
+	if not _to_fetch.is_empty():
+		var file := _to_fetch[0]
+		_to_fetch.remove_at(0)
+		_fetch_file(file, _piece.bind(file))
+
+
 func _piece(file: String) -> void:
+	if _light:
+		_wanted[file] = int(_wanted.get(file, 1)) - 1
 	if not is_instance_valid(_msk):
 		return
+	_next_piece()
 	var scene := _scene(file)
+	if _light and scene != null and int(_wanted[file]) <= 0 and not _pinned.has(file):
+		_bytes.erase(file)
 	if scene == null:
 		push_warning("MJ figure: no piece %s" % file)
 		_mod_lost = true

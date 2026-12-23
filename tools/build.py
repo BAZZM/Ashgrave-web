@@ -41,6 +41,8 @@ INDEX = ROOT / "index.html"
 GODOT_VERSION = (4, 5, 2)
 ALIGN = 16
 TEX_DIR = "assets/textures/"
+# Scripts only that tier runs, and only once the pack below is mounted (Kit.dressed(), Quality.land()): they travel with it.
+LAND_SCRIPTS = {"scripts/overworld_spots.gd", "scripts/overworld_dress.gd", "scripts/overworld_cel_town.gd"}
 LAND_DIR = "land/"  # the drawn map pieces (tools/land_parts.py): a small pack of their own, land_<hash>.wasm, for the desktop tier
 DESK_DIR = "desk/"  # desktop-only assets: all of it goes in the add-on (addon_paths)
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
@@ -154,11 +156,12 @@ def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
         skip |= rig_paths(probe_only=True)  # only the look test uses the KayKit probe's imports
     addon = set() if with_looktest else addon_paths()
     def part_of(rel: str) -> str:
-        return "core" if with_looktest else "land" if rel.startswith(LAND_DIR) else "desk" if rel in addon else "core"
+        return "core" if with_looktest else "land" if rel.startswith(LAND_DIR) or rel in LAND_SCRIPTS else "desk" if rel in addon else "core"
     files = sorted(
         (p.relative_to(GAME).as_posix(), packed_bytes(p))
         for p in GAME.rglob("*")
         if p.is_file() and p.relative_to(GAME).as_posix() not in skip
+        and not p.relative_to(GAME).as_posix().startswith("scripts/desk")  # the desktop build's own (tools/desktop.py packs them)
         and part_of(p.relative_to(GAME).as_posix()) == part
     )
     return pack_files(files)

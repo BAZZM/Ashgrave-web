@@ -541,7 +541,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	# BOOOKINESS: a booky region's air is dim and violet, as if haunted; a calm one's light and clear.
 	var h := Land.heal(b) if Land.HEAL.has(b) else 0.5
 	var smoke := Color("#4B4680")
-	if not lean():
+	if not lean() and Run.Quality.land():
 		if _land_art == null:
 			_land_art = load("res://scripts/overworld_dress.gd")
 		smoke = _land_art.SMOKE.get(b, smoke)

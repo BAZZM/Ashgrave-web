@@ -1,12 +1,12 @@
 extends RefCounted
 
-## The clan camp's modelled pieces (game/data/clan_pieces.bin, made by tools/clan_pieces.py from the Blender GLBs; lighter ones
-## for the phone tier in clan_pieces_low.bin) for overworld_build.gd, which draws them in the cel look in place of the boxes.
+## The clan camp's modelled pieces (game/land/clan_pieces.bin, in the desktop tier's own pack, made by tools/clan_pieces.py from the Blender GLBs; lighter ones
+## for the phone tier in game/data/clan_pieces_low.bin) for overworld_build.gd, which draws them in the cel look in place of the boxes.
 ## A piece less than whole takes its _hurt, _broken or _down model. Loaded when a clan's camp is first drawn. A piece has the edge along x, its outer side to +z, 0 at the piece's base and feet 0.6 under it.
 
 const Mats := preload("res://scripts/mats.gd")
 const Look := preload("res://scripts/look.gd")
-const FILE := "res://data/clan_pieces.bin"
+const FILE := "res://land/clan_pieces.bin"
 const FILE_LOW := "res://data/clan_pieces_low.bin"
 const FEET := 0.55
 ## How high the _hurt and _broken models stand, of the whole one: they are stretched to the height the piece's solid has.
@@ -112,7 +112,7 @@ static func mesh(key: String) -> Mesh:
 		_meshes[key] = _crest(key.get_slice("_", 2))
 		return _meshes[key]
 	if _head.is_empty():
-		_data = FileAccess.get_file_as_bytes(FILE_LOW if Look.lean() else FILE)
+		_data = FileAccess.get_file_as_bytes(FILE if not Look.lean() and Run.Quality.land() else FILE_LOW)
 		var top := _data.decode_u32(0)
 		_head = JSON.parse_string(_data.slice(4, 4 + top).get_string_from_utf8())
 		_data = _data.slice(4 + top)

@@ -180,6 +180,7 @@ func setup(mode: String, _seek: float) -> void:
 			var list := []
 			for i in keys.size():
 				list.append([keys[i], Transform3D(Basis(Vector3.UP, yaw + 0.35), STAGE + Vector3((i - 0.5 * (keys.size() - 1)) * gap, 0, 0))])
+			Run.Quality.land()  # its script is in that pack
 			(load("res://scripts/overworld_spots.gd") as GDScript).call(&"add", self, list)
 			var tall2 := float(_args.get("tall", "4"))
 			_aim(STAGE + Vector3(0, 0.75 * tall2, 0.5 * gap * keys.size() / tan(deg_to_rad(15.0)) * 0.6), STAGE + Vector3(0, 0.45 * tall2, 0), 30.0)
