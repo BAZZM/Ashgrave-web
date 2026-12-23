@@ -209,7 +209,7 @@ static func defaults() -> Dictionary:
 	return {
 		"bloodline": 1, "loop": 0, "floor": 1, "level": 1, "xp": 0,
 		"best_floor": 1, "kills": 0, "boons": {},
-		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false,
+		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false, "train": {},
 
 		"version": SAVE_VERSION, "gold": 0, "cinders": 0,
 		"inventory": Items.STARTING.values().filter(func(x): return x != ""),
@@ -381,7 +381,7 @@ static func test_seed() -> void:
 	var own: Variant = JSON.parse_string(own_text) if own_text.begins_with("{") else null
 	data = defaults()
 	if own is Dictionary:
-		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm"]:
+		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm", "train"]:
 			if own.has(k) and typeof(own[k]) == typeof(data[k]):
 				data[k] = own[k].duplicate(true) if own[k] is Dictionary else own[k]
 	test_script().call(&"fill", test_start, test_level)
