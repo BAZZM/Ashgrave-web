@@ -123,7 +123,7 @@ func _climbs() -> void:
 	_say("boss_ground", ow.mover.is_free(boss) and ow.terrain.top_under(boss.x, boss.z, g + 1.0) <= g + 0.1, "top=%.2f" % ow.terrain.top_under(boss.x, boss.z, g + 1.0))
 	for r in Land.ROADS.size():
 		var road: Array = Land.ROADS[r]
-		if road[-1].x > Land.BRIM_X:
+		if road[-1].x > Land.BRIM_X and road[-1].y > Land.EAST_Z:
 			await _road(r, road)
 	for pl in Land.PLACES:
 		if pl.pos.x < Land.BRIM_X:

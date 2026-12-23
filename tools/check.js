@@ -1366,7 +1366,7 @@ for (const [id, what, moves, at] of [
   ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],
   ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
   ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 28, '500,-44,584,36,3,20'],
-  ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '428,-176,472,-132,3,26'],
+  ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '428,-176,472,-132,1.5,26'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
     const word = id.toUpperCase();
