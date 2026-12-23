@@ -162,7 +162,7 @@ static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String
 		coal(hud, Vector2(x + sw, ry + 12.0), 5.0, burn)
 	hud.draw_string_outline(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 7 if Look.cel() else 4, Color(0.05, 0.06, 0.1, 0.9) if Look.cel() else Color(0, 0, 0, 0.7))
 	hud.draw_string(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(BONE.r, BONE.g, BONE.b, 0.95))
-	var go := "TAP TO BEGIN" if Look.touch() else "CLICK, OR PRESS ENTER"
+	var go := "TAP TO BEGIN" if Look.touch() else "PRESS A TO BEGIN" if Look.pad() else "CLICK, OR PRESS ENTER"
 	var gw := f.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	var gx := (s.x - gw) * 0.5
 	var gy := s.y * 0.9
@@ -187,8 +187,9 @@ static func prompt(hud: Control, s: Vector2, f: Font, text: String, sealed: bool
 	hud.draw_circle(c, 22.0, Color(SOOT.r, SOOT.g, SOOT.b, 0.8))
 	hud.draw_arc(c, 22.0, 0, TAU, 32, Color(tint.r, tint.g, tint.b, 0.7 + 0.3 * sin(clock * 5.0)), 2.0, true)
 	var bf := body(f)
-	var kw := bf.get_string_size("E", HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	hud.draw_string(bf, c + Vector2(-kw * 0.5, 8.0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BONE)
+	var key := Look.key("E")
+	var kw := bf.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	hud.draw_string(bf, c + Vector2(-kw * 0.5, 8.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BONE)
 	hud.draw_string_outline(f, c + Vector2(36.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8))
 	hud.draw_string(f, c + Vector2(36.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BONE)
 

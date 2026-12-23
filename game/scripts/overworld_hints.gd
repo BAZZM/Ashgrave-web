@@ -23,17 +23,17 @@ const WIDE := 330.0
 ## of each id is the rest of it.
 const HINTS := [
 	["horn", "horn", "That horn means raiders. Get back to your camp and stand by the vault.", ""],
-	["spike", "horn", "No cannon, no way in. Stand by it and press E to spike it.", "No cannon, no way in. Stand by it and tap SPIKE."],
+	["spike", "horn", "No cannon, no way in. Stand by it and press {E} to spike it.", "No cannon, no way in. Stand by it and tap SPIKE."],
 	["storm", "horn", "They are inside. Cut down whoever carries your goods, and win them back.", ""],
-	["mend", "clan", "Mend what they broke: press C, then MEND.", "Mend what they broke: tap CLAN, then MEND."],
+	["mend", "clan", "Mend what they broke: press {C}, then MEND.", "Mend what they broke: tap CLAN, then MEND."],
 	["hammer", "build", "Stay on your land while the walls go up. They stop when you leave.", ""],
-	["vault", "bag", "Put wood and ore in your vault with E. It pays for stronger walls.", "Put wood and ore in your vault. It pays for stronger walls."],
-	["raise", "clan", "Your vault can pay for a stronger wall: press C, then RAISE WALLS.", "Your vault can pay for a stronger wall: tap CLAN, then RAISE WALLS."],
-	["build", "build", "There is room to build inside your walls. Press B.", "There is room to build inside your walls. Tap BUILD."],
+	["vault", "bag", "Put wood and ore in your vault with {E}. It pays for stronger walls.", "Put wood and ore in your vault. It pays for stronger walls."],
+	["raise", "clan", "Your vault can pay for a stronger wall: press {C}, then RAISE WALLS.", "Your vault can pay for a stronger wall: tap CLAN, then RAISE WALLS."],
+	["build", "build", "There is room to build inside your walls. Press {B}.", "There is room to build inside your walls. Tap BUILD."],
 	["drop", "moves", "Drop on a foe from up here and the fight starts with them reeling.", ""],
 	["twice", "moves", "Jump again in the air to reach the next ledge.", ""],
-	["climb", "moves", "Red rope marks a way up. Run at it, then jump with SPACE.", "Red rope marks a way up. Run at it, then tap JUMP."],
-	["clan", "clan", "Land out here can be yours. Press C to found a clan: it is free.", "Land out here can be yours. Tap CLAN to found one: it is free."],
+	["climb", "moves", "Red rope marks a way up. Run at it, then jump with {SPACE}.", "Red rope marks a way up. Run at it, then tap JUMP."],
+	["clan", "clan", "Land out here can be yours. Press {C} to found a clan: it is free.", "Land out here can be yours. Tap CLAN to found one: it is free."],
 ]
 const RAID := ["horn", "spike", "storm"]
 
@@ -307,8 +307,14 @@ func draw(h: WorldHud) -> void:
 	if on.is_empty() or _raid() and h._banner_age < 1.5:
 		return
 	var touch := Look.touch()
-	var lines: Array = h._wrap(on[3] if touch and on[3] != "" else on[2], 19, WIDE - 70.0)
-	var r := Rect2(h.size.x - WIDE - 22.0, 212, WIDE, 46.0 + lines.size() * 25.0)
+	var lines: Array = h._wrap(on[3] if touch and on[3] != "" else Look.keyed(on[2]), 19, WIDE - 70.0)
+	var at0 := Vector2(h.size.x - WIDE - 22.0, 212.0)
+	var corner: Variant = h._part("mini")
+	if corner.shown():
+		# Under the corner map; beside it on a phone, where the buttons begin below.
+		var reach: float = corner.SIZES[corner.size_name()][0] + 16.0
+		at0 = Vector2(corner.centre().x - reach - WIDE - 22.0, 212.0) if touch else Vector2(at0.x, corner.centre().y + reach)
+	var r := Rect2(at0.x, at0.y, WIDE, 46.0 + lines.size() * 25.0)
 	_rect = h._tap(r)
 	var a := clampf(_age * 4.0, 0.0, 1.0)
 	r.position.x += (1.0 - a) * (1.0 - a) * (WIDE + 30.0)  # it is slid in from the edge
@@ -316,7 +322,7 @@ func draw(h: WorldHud) -> void:
 	InkUi.seal(h, r.position + Vector2(8, 34), 30.0, on[1], false, InkUi.RED if on[0] in RAID else InkUi.NAVY)
 	for i in lines.size():
 		InkUi.words(h, h._font, lines[i], r.position + Vector2(52, 31 + i * 25), 19)
-	InkUi.words(h, h._font, "Tap to put away" if touch else "N: put away", Vector2(r.position.x + 52, r.end.y - 12), 14, Color("#5A5348"))
+	InkUi.words(h, h._font, "Tap to put away" if touch else Look.keyed("{N}: put away"), Vector2(r.position.x + 52, r.end.y - 12), 14, Color("#5A5348"))
 	var at: Variant = _place()
 	if at != null:
 		_mark(h, at)

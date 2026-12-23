@@ -251,7 +251,7 @@ func _draw_people(st: Dictionary) -> void:
 	_ink(" ".join(String(st.get("code", "...")).split("")), o + Vector2(24, 80), 28, INK, false)
 	_ink("PEOPLE", o + Vector2(24, 122), 15, DIM, false)
 	if _clan().leads() and st.members.size() > 1:
-		_ink("Click a name: may take from the vault", o + Vector2(24, 144), 13, DIM, false, r.size.x - 44)
+		_ink(Look.tap("Tap a name: may take from the vault"), o + Vector2(24, 144), 13, DIM, false, r.size.x - 44)
 	var i := 0
 	for who: String in st.members:
 		var m: Dictionary = st.members[who]
@@ -387,7 +387,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 			_ink(str(i + 1), _plan_at(i) + Vector2(30, 18), 15, INK)
 	elif not h._at_war():
 		_head("PLANS", p, 474)
-		_ink("Hold B on something you built: TAKE, then PLAN.", o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
+		_ink(Look.keyed("Hold {B} on something you built: TAKE, then PLAN."), o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
 	_head("VAULT LOG", p, 550)
 	_draw_log(st, o + Vector2(34, 580), 1, p.size.x - 68)
 	_button(_quit(), "SURE?" if _sure else "LEAVE LAND" if _clan().leads() or not h._at_war() else "LEAVE CLAN", _sure, 16)
@@ -612,7 +612,7 @@ func _draw_vault(s: Vector2) -> void:
 			InkUi.tally(h, h._font, _many(list[i], vault), r.position + Vector2(5, 19))
 		if list.is_empty():
 			var room := c if vault else bag
-			_ink("Nothing in it yet. Click things in your bag." if vault else "Your bag holds no goods.", room.get_center() - Vector2(0, 40), 19, Color(PAPER, 0.75), true, room.size.x - 60)
+			_ink(Look.tap("Nothing in it yet. Tap things in your bag.") if vault else "Your bag holds no goods.", room.get_center() - Vector2(0, 40), 19, Color(PAPER, 0.75), true, room.size.x - 60)
 	var sheet := _sheet()
 	if _tab != "vault":
 		InkUi.slip(h, sheet)
@@ -674,7 +674,7 @@ func _draw_slip(st: Dictionary) -> void:
 		return
 	if _shown != "" and _many(_shown, true) + _many(_shown, false) == 0:
 		_shown = ""
-	var tip := "%s a thing to move it. The seals under your bag say how many at a time." % ("Tap" if Look.touch() else "Click")
+	var tip := "%s a thing to move it. The seals under your bag say how many at a time." % Look.tap("Tap")
 	if _shown != "":
 		_ink(_label(_shown), Vector2(x, y + 38), 26, INK, false, r.size.x - 44)
 		tip = "%d in the vault, %d in your bag" % [_many(_shown, true), _many(_shown, false)]

@@ -15,6 +15,7 @@ extends RefCounted
 ## The HUD reads `line()` for the words under the tracker and `map_route()` for the map.
 
 const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
 
 const WISPS := 12
 const GAP := 3.0
@@ -340,7 +341,7 @@ func line() -> String:
 	if g.is_empty():
 		return ""
 	if not on:
-		return "The embers rest  (G)"
+		return "The embers rest" if Look.pad() else "The embers rest  (G)"
 	if _path.is_empty():
 		return str(g.label)
 	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)

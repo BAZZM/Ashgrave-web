@@ -28,6 +28,7 @@ func press(pos: Vector2) -> bool:
 func draw(s: Vector2) -> void:
 	var p := h._shade(s)
 	var touch := Look.touch()
+	var pad := Look.pad()
 	var left := [
 		["MOVE", "Left stick" if touch else "W A S D", "Hold a straight run to sprint."],
 		["LOOK", "Drag on the right" if touch else "Drag the mouse", "Turn to frame a road or a foe."],
@@ -44,8 +45,12 @@ func draw(s: Vector2) -> void:
 		["BREAK", "Fill their posture", "Parry to break guard. Swipe when open to execute."],
 		["SURVIVE", "Use the flask" if touch else "Q  flask   F  surge   P  pause", "Dodge the red circle. Let the diamonds refill."]
 	]
+	if pad:
+		for i in 6:
+			left[i][1] = ["Left stick", "Right stick", "X", "B  /  A", "L3  /  LB", "Y  /  RB"][i]
+			right[i][1] = ["X or flick right stick", "Match the arrow", "Hold A", "LB  /  RB", "Fill their posture", "LT  flask   Y  surge   Start  pause"][i]
 	h._text("MOVES", p.position + Vector2(32, 61), 40, BONE, false)
-	h._text("Tap to return" if touch else "H   /   ESC     RETURN", Vector2(p.end.x - 284, p.position.y + 54), 17, BONE, false)
+	h._text("Tap to return" if touch else "B     RETURN" if pad else "H   /   ESC     RETURN", Vector2(p.end.x - 284, p.position.y + 54), 17, BONE, false)
 	h._close_button(h._close_rect())
 	h._box(_hints())
 	h._text("HINTS: OFF" if Run.data.settings.get("hints_off", false) else "HINTS: ON", _hints().get_center() + Vector2(0, 7), 18, Color.WHITE)

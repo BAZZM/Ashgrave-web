@@ -1,7 +1,7 @@
 extends Node
 ## The desktop build's self-tests (desk.gd loads this only when a game argument asks). PADTEST ok or FAIL lines.
 ## `--padtest`: no gamepad can be plugged into the build machine, so this sends pad 0's events through the engine's
-## input (Input.parse_input_event) and checks what the game did with them.
+## input (Input.parse_input_event) and checks what the game did with them. `--menutest`: the same for the menus (below).
 
 var _fails := 0
 
@@ -74,6 +74,9 @@ func _skip() -> void:
 func _run() -> void:
 	if "--skiptest" in OS.get_cmdline_user_args():
 		_skip()
+		return
+	if "--menutest" in OS.get_cmdline_user_args():
+		_menus()
 		return
 	var desk: Node = get_node("/root/Desk")
 	await _wait(3.0)
@@ -192,3 +195,161 @@ func _run() -> void:
 		_say("swipe, flick, dodge, spell, super and ranged ran", is_instance_valid(d))
 	print("PADTEST done fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## `--menutest` with `--start=act2 --start-fresh --at=72,30,0`: every menu with the pad alone. Opens each screen, checks the
+## points the pointer jumps between, then founds a clan and puts a thing in its vault. `--shots=<folder>` saves a picture of each
+## screen with its points marked.
+func _menus() -> void:
+	var spots: GDScript = load("res://scripts/desk_spots.gd")
+	var look: GDScript = load("res://scripts/look.gd")
+	var desk: Node = get_node("/root/Desk")
+	await _wait(4.0)
+	var w := get_tree().current_scene
+	var hud: Control = w.hud
+	await _tap(JOY_BUTTON_DPAD_DOWN)
+	_say("title: the pointer shows", desk.pad.pointer)
+	await _shot("title", hud, spots)
+	await _tap(JOY_BUTTON_B)
+	await _tap(JOY_BUTTON_A)
+	await _wait(3.0)
+	_say("the game began", w.started and hud.screen == "")
+	_say("prompts name the pad's buttons (%s, %s)" % [look.key("E"), look.key("I")], look.pad() and look.key("E") == "X" and look.key("I") == "Y")
+	if w.raid != null:  # `--start=raid --raid-in=3`: the buttons while a raider is near, then nothing more
+		for i in 60:
+			if w.raid.fight == null:
+				await _wait(0.5)
+		if w.raid.fight == null:
+			_say("a raid came", false)
+			get_tree().quit(1)
+			return
+		var lock: String = w.raid.fight.lock
+		var sent := {}
+		for near: String in ["", "someone"]:
+			w.raid.fight.lock = near
+			for b in [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_Y, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_X]:
+				desk.pad._button(b, true)
+				sent[near + str(b)] = desk.pad._down.get(b, 0)
+				desk.pad._button(b, false)
+			w.raid.fight.lock = lock
+			await _wait(0.3)
+			hud.screen = ""
+			await _wait(0.2)
+		_say("away from raiders RB is the skills", sent[str(JOY_BUTTON_RIGHT_SHOULDER)] == KEY_K)
+		_say("near one: heavy, guard, arrow, slam, use", [JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_Y, JOY_BUTTON_LEFT_STICK, JOY_BUTTON_X].map(func(b: int) -> int: return sent["someone" + str(b)]) == [KEY_K, KEY_F, KEY_R, KEY_L, KEY_E])
+		print("PADTEST done fails=%d" % _fails)
+		get_tree().quit(1 if _fails > 0 else 0)
+		return
+	for s: String in ["bag", "shop", "store", "craft", "skills", "perks", "boons", "quests", "moves", "players", "map"]:
+		if s == "craft":
+			hud.open_craft("smithing")
+		else:
+			hud.open(s)
+		await _wait(0.4)
+		var all: Array = spots.of(hud)
+		var view := Rect2(Vector2.ZERO, hud.size)
+		_say("%s: %d points, all on the screen" % [s, all.size()], not all.is_empty() and all.all(func(p: Vector2) -> bool: return view.has_point(p)))
+		_say("%s: the pointer starts on the first" % s, desk.pad.pointer and desk.pad._ptr.distance_to(all[0]) < 2.0)
+		# Every point can be reached from the first with the four directions.
+		var seen := {all[0]: true}
+		var todo: Array = [all[0]]
+		while not todo.is_empty():
+			var at: Vector2 = todo.pop_back()
+			for d in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+				var to: Vector2 = spots.next(all, at, d)
+				if not seen.has(to):
+					seen[to] = true
+					todo.append(to)
+		var missed := all.filter(func(p: Vector2) -> bool: return not seen.has(p))
+		_say("%s: all can be reached %s" % [s, missed], missed.is_empty())
+		if all.size() > 1:
+			var before: Vector2 = desk.pad._ptr
+			for b in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP]:
+				if desk.pad._ptr == before:
+					await _tap(b)
+			_say("%s: the d-pad jumps" % s, desk.pad._ptr != before and all.has(desk.pad._ptr))
+		await _shot(s, hud, spots)
+		if hud.screen == s:
+			await _tap(JOY_BUTTON_B)
+		_say("%s: B closes" % s, hud.screen == "" and not desk.pad.pointer)
+		hud.screen = ""
+	await _tap(JOY_BUTTON_DPAD_LEFT)
+	_say("d-pad left opens the moves", hud.screen == "moves")
+	await _shot("moves-pad", hud, null)
+	await _tap(JOY_BUTTON_B)
+	await _tap(JOY_BUTTON_START)
+	_say("Start goes to the row of seals", desk.pad.pointer and hud.screen == "")
+	await _shot("seals", hud, spots)
+	for i in 12:
+		if desk.pad._ptr.distance_to(hud._buttons().quests.get_center()) > 45.0:
+			await _tap(JOY_BUTTON_DPAD_RIGHT)
+	await _tap(JOY_BUTTON_A)
+	_say("along it and A opens the quests", hud.screen == "quests")
+	var page: int = hud._jr_page
+	await _tap(JOY_BUTTON_RIGHT_SHOULDER)
+	_say("RB turns the page (%d of %d)" % [hud._jr_page, hud.journal._pages.size()], hud._jr_page != page or hud.journal._pages.size() < 2)
+	await _tap(JOY_BUTTON_B)
+	await _tap(JOY_BUTTON_DPAD_UP)
+	_say("d-pad up opens the clan", hud.screen == "clan")
+	await _shot("found", hud, spots)
+	await _tap(JOY_BUTTON_A)
+	_say("A goes to plant the banner", w.clan != null and w.clan.planting)
+	await _shot("plant", hud, null)
+	await _tap(JOY_BUTTON_START)
+	_say("Start puts the banner away", not w.clan.planting)
+	await _tap(JOY_BUTTON_DPAD_UP)
+	await _wait(0.6)
+	await _tap(JOY_BUTTON_A)
+	await _wait(0.8)
+	var free: String = w.clan.why
+	_say("planting again (screen=%s)" % hud.screen, w.clan.planting)
+	await _tap(JOY_BUTTON_X)
+	await _wait(0.8)
+	_say("X plants it %s" % free, w.clans().has())
+	if not w.clans().has():
+		print("PADTEST done fails=%d" % _fails)
+		get_tree().quit(1)
+		return
+	await _tap(JOY_BUTTON_DPAD_UP)
+	await _shot("clan", hud, spots)
+	await _tap(JOY_BUTTON_B)
+	hud.open("vault")
+	await _wait(0.4)
+	var had: int = w.clans().state().vault.items.size()
+	await _tap(JOY_BUTTON_A)
+	await _shot("vault", hud, spots)
+	_say("A in the vault moves the first thing in", w.clans().state().vault.items.size() == had + 1)
+	await _tap(JOY_BUTTON_B)
+	_say("B closes the vault", hud.screen == "")
+	if w.get("build") != null:
+		w.build.toggle()
+		await _wait(0.3)
+		await _shot("build", hud, null)
+		_say("building", w.build.active)
+		await _tap(JOY_BUTTON_START)
+		_say("Start stops building", not w.build.active)
+	# The mouse takes over, and the prompts go back to keys.
+	await _wait(0.6)
+	var e := InputEventKey.new()
+	e.keycode = KEY_F9
+	e.pressed = true
+	Input.parse_input_event(e)
+	await _wait(0.2)
+	_say("a real key brings the keys back", look.key("E") == "E")
+	print("PADTEST done fails=%d" % _fails)
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
+func _shot(name: String, hud: Control, spots: GDScript) -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--shots="):
+			var marks: Array = spots.of(hud) if spots != null else []
+			var over := Control.new()
+			over.draw.connect(func() -> void:
+				for i in marks.size():
+					over.draw_circle(marks[i], 9.0, Color("#E0452F"))
+					over.draw_string(ThemeDB.fallback_font, marks[i] + Vector2(-5, 5), str(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE))
+			get_node("/root/Desk").pad.get_child(0).add_child(over)
+			await _wait(0.3)
+			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--shots=").path_join(name + ".png"))
+			over.queue_free()

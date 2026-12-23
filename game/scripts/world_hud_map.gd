@@ -502,11 +502,11 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 			_: pen.mark(row[0], at, row[2])
 		h._text(row[1], at + Vector2(20, 6), 17, Color.WHITE, false, r.size.x - 40.0)
 		y += 34.0
-	h._text(Look.tap("Drag to move, pinch to look closer") if Look.touch() else "Drag to move, wheel to look closer", Vector2(r.position.x + 6, y + 10), 13, Color(1, 1, 1, 0.6), false, r.size.x - 8)
+	h._text(Look.tap("Drag to move, pinch to look closer") if Look.touch() else "LB and RB look closer" if Look.pad() else "Drag to move, wheel to look closer", Vector2(r.position.x + 6, y + 10), 13, Color(1, 1, 1, 0.6), false, r.size.x - 8)
 	if Look.cel():
 		var m := _mini_rect()
 		h._box(m)
-		h._text("CORNER MAP: %s%s" % [Mini.size_name().to_upper(), "" if Look.touch() else "  (V)"], m.get_center() + Vector2(-4, 6), 15, Color.WHITE, true, m.size.x - 60)
+		h._text("CORNER MAP: %s%s" % [Mini.size_name().to_upper(), "" if Look.touch() or Look.pad() else "  (V)"], m.get_center() + Vector2(-4, 6), 15, Color.WHITE, true, m.size.x - 60)
 
 
 func draw(s: Vector2) -> void:

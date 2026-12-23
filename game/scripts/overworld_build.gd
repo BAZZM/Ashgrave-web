@@ -531,6 +531,7 @@ func toggle() -> void:
 		ow.clan.cancel()
 	if active:
 		Run.captions.append("Building: pick a piece, then PLACE in front of you. TAKE gives a piece's materials back." if Look.touch()
+			else "Building: X places, LT takes down. Hold R3 and use the right stick for the wheel." if Look.pad()
 			else "Building: click to place, drag to lay a run. Hold B or the right mouse button for the wheel.")
 	_run = []
 	_show_ghost()
