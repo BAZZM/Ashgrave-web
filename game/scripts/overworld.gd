@@ -36,8 +36,6 @@ var _walkers: Array = []
 var _remote := {}
 
 
-static var map_tex: ImageTexture
-
 var _chunks := {}
 var _gather := {}
 var _biome := ""
@@ -68,7 +66,7 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--cleanse-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--cleanse-test", "--map-test", "--hints-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
@@ -93,6 +91,8 @@ static var war_next := false
 static var war_left := false
 ## The ember trail along the main story (overworld_guide.gd): made when the land begins, never in War mode.
 var guide: RefCounted
+## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
+var hints: RefCounted
 
 
 func _ready() -> void:
@@ -579,6 +579,10 @@ func _process(delta: float) -> void:
 	# Not during a duel: the trail's route search every half second cost the fight frames (bosses check, 19 Dec).
 	if duel == null:
 		guide.tick(delta)
+	if hints != null:
+		hints.tick(delta)
+	elif not Run.data.settings.get("hints_off", false) and (bots == null or Run.args_ask(["--hints"])):
+		hints = (load("res://scripts/overworld_hints.gd") as GDScript).new(self)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:
@@ -688,41 +692,3 @@ func hero_follow_quality() -> void:
 
 func refresh_hero() -> void:
 	FighterVisual.redress(hero)
-
-
-static func build_map() -> ImageTexture:
-	if map_tex == null:
-		var w := int(Land.X_MAX * 2.0 / 4.0)
-		var h := int((Land.Z_MAX - Land.Z_MIN) / 4.0)
-		var img := Image.create(w, h, false, Image.FORMAT_RGB8)
-		for py in h:
-			for px in w:
-				var x := -Land.X_MAX + px * 4.0 + 2.0
-				var z := Land.Z_MIN + py * 4.0 + 2.0
-				var c := Land.ground_color(x, z).lightened(0.12)
-				if Land.is_water(x, z):
-					c = Look.tint(Color(0.2, 0.42, 0.6), "prop") if Look.cinder() else Color(0.2, 0.42, 0.6)
-				img.set_pixel(px, py, c)
-		# Ballusbag's buildings as roofs: the keep, the houses, the terrace rows, the church and the wharf's warehouses.
-		var roofs: Array = []
-		for i in 25:
-			roofs.append(Land.KEEP + Vector2(i % 5 - 2, floori(i / 5.0) - 2) * 2.6)
-		for hh in Land.HOUSES:
-			for i in 9:
-				roofs.append(hh + Vector2(i % 3 - 1, floori(i / 3.0) - 1) * 2.4)
-		for row in Land.TERRACES:
-			var a: Vector2 = row[0]
-			var along: Vector2 = row[1] - a
-			var back := Vector2(-along.y, along.x).normalized() * float(row[2])
-			for i in 36:
-				roofs.append(a + along * ((i % 9) / 8.0) + back * (floori(i / 9.0) / 3.0))
-		for i in 18:
-			roofs.append(Vector2(9.0 + (i % 6) * 2.6, -17.0 + floori(i / 6.0) * 2.5))  # the church (overworld_places.gd TOWN_BLOCKS)
-		for i in 40:
-			roofs.append(Land.WHARF + Vector2(-9.0 + (i % 10) * 2.2, -1.0 + floori(i / 10.0) * 2.0))
-		for q in roofs:
-			var at := Vector2i(int((q.x + Land.X_MAX) / 4.0), int((q.y - Land.Z_MIN) / 4.0))
-			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h:
-				img.set_pixelv(at, Color(0.56, 0.3, 0.2))
-		map_tex = ImageTexture.create_from_image(img)
-	return map_tex

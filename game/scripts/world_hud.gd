@@ -13,6 +13,7 @@ extends Control
 ##   world_hud_players.gd   the players online
 ##   world_hud_clan.gd      founding a clan, its page and its vault
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
+##   world_hud_mini.gd      the map in the corner while exploring
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
 ## here, under the names it always had.
 
@@ -40,6 +41,8 @@ var screen := "":
 		if fitting != null and value != screen:
 			fitting.close()
 			fitting = null
+		if screen == "map" and value != "map" and _parts.has("map"):
+			map.closed()
 		screen = value
 var craft_skill := "smithing"
 var page := 0
@@ -79,7 +82,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -256,9 +259,13 @@ func _input(event: InputEvent) -> void:
 	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
 	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
 		return
+	if screen == "" and world.started and world.get("hints") != null and world.hints.input(event):
+		return
 	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
 		return
 	if screen == "" and world.started and _can_build() and not _at_war() and _build_input(event):
+		return
+	if screen == "map" and world.is_land and map.input(event):
 		return
 	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):
 		return
@@ -322,6 +329,9 @@ func _input(event: InputEvent) -> void:
 					gear.track()
 				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
 					world.guide.toggle_job()
+			KEY_V:
+				if screen == "" and world.started and Look.cel() and (world is Overworld or world is World):
+					_part("mini").step()
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:
 					world.guide.toggle()
@@ -476,6 +486,8 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "quests":
 		journal.press(pos)
+		return
+	if screen == "moves" and _part("moves").press(pos):
 		return
 	if screen in ["map", "skills", "moves"]:
 		_close()

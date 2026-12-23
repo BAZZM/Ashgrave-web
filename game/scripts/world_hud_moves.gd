@@ -11,6 +11,20 @@ func _init(hud: WorldHud) -> void:
 	h = hud
 
 
+## The switch for the one-time guidance (overworld_hints.gd).
+func _hints() -> Rect2:
+	var p := h._panel()
+	return Rect2(p.get_center().x - 110, p.position.y + 24, 220, 46)
+
+
+func press(pos: Vector2) -> bool:
+	if not h._tap(_hints()).has_point(pos):
+		return false
+	(load("res://scripts/overworld_hints.gd") as GDScript).call(&"flip")
+	h.queue_redraw()
+	return true
+
+
 func draw(s: Vector2) -> void:
 	var p := h._shade(s)
 	var touch := Look.touch()
@@ -33,6 +47,8 @@ func draw(s: Vector2) -> void:
 	h._text("MOVES", p.position + Vector2(32, 61), 40, BONE, false)
 	h._text("Tap to return" if touch else "H   /   ESC     RETURN", Vector2(p.end.x - 284, p.position.y + 54), 17, BONE, false)
 	h._close_button(h._close_rect())
+	h._box(_hints())
+	h._text("HINTS: OFF" if Run.data.settings.get("hints_off", false) else "HINTS: ON", _hints().get_center() + Vector2(0, 7), 18, Color.WHITE)
 	var w := (p.size.x - 96.0) * 0.5
 	var step := (p.size.y - 136.0) / 6.0
 	for col in 2:
