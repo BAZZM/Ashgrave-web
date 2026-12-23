@@ -58,6 +58,9 @@ where work is integrated, and that file says who owns which files.
     ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.
   - `game/scripts/region_bot.gd` — finds where a player could get stuck: `node tools/check.js --probe "--autoplay=gather
     --region-test=x0,z0,x1,z1" --timeout=55` lists cut-off patches (TRAP: no way out); a fifth number drops a hero that many times.
+  - `game/scripts/view_bot.gd` — asks the drawn triangles what stands between the land's camera and the hero: `node tools/check.js --probe
+    "--autoplay=gather --view-test=x0,z0,x1,z1,step"` (check `view`). What comes near the lens thins out (`overworld_dress.gd` `thin_near`,
+    `look_through`; desktop tier): a new material on the land must be a `StandardMaterial3D` to take part.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
   - `game/scripts/overworld_hints.gd` — one-time guidance on the land: a table of hints, when each is of use (`_wanted`) and when it is

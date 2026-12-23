@@ -1361,6 +1361,27 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+// Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
+scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
+  const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };
+  const notes = [];
+  let ok = true;
+  await Promise.all(Object.entries(spots).map(async ([name, at]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(name);
+    c.stopRe = /^VIEW done/;
+    await c.start(ctx.base, ['--autoplay=gather', `--view-test=${at}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^VIEW done/), 150);
+    notes.push(...errorNotes([c]));
+    const m = /views=(\d+) hid=(\d+) lens=(\d+) under=(\d+) steep=(\d+)/.exec(c.find(/^VIEW done/) || '');
+    const good = r === 'ok' && !!m && +m[1] > 200 && +m[2] <= m[1] * 0.02 && +m[3] === 0 && +m[4] === 0 && +m[5] === 0 && c.errors.length === 0;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${name}: ${m ? m[0] : `no VIEW done (${r})`}`);
+    if (!good) notes.push(...c.lines.filter((l) => /^VIEW (hid|lens|under|steep)/.test(l)).slice(0, 12));
+    ok = ok && good;
+  }));
+  return { ok, notes };
+});
+
 scenario('map', 'the maps: the picture agrees with the land, strangers and foes show only near, a hidden camp stays hidden, and the flag, zoom, drag and corner map sizes work', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

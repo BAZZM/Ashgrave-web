@@ -68,7 +68,7 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--cleanse-test", "--map-test", "--hints-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.

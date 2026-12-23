@@ -131,6 +131,7 @@ func _ready() -> void:
 	rects = Tiers.rects(tier)
 	_build_env()
 	_build_geometry()
+	var built := get_children()
 	_spawn_entities()
 
 	hero = FighterVisual.make_hero()
@@ -166,6 +167,11 @@ func _ready() -> void:
 	cam.make_current()
 	Look.indoors(self, cam, get_meta("look_env") if has_meta("look_env") else null, theme.special == "open", theme.special in ["forge", "throne"])
 
+	if _hall:
+		for n in built:
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh is BoxMesh:
+				continue  # the floor's slab
+			Kit.dress().thin_near(n)
 	_show_light = OmniLight3D.new()
 	_show_light.position = Vector3(-0.6, 0.6, 0.2)
 	_show_light.light_color = Color(1.0, 0.95, 0.88)
@@ -765,6 +771,7 @@ func _clear_back(back: Vector3, far: float) -> float:
 	return maxf(d, 0.15)
 
 
+const CAM_LEAST := 2.9
 func _update_camera(delta: float) -> void:
 	var yaw := cam_yaw + (PI + 0.55 + sin(_t * 0.25) * 0.35 if not started else 0.0)
 	var back := Vector3(sin(yaw), 0, cos(yaw))
@@ -772,14 +779,19 @@ func _update_camera(delta: float) -> void:
 
 	var far := 3.3 if showcase else 5.2
 	var d := _clear_back(back, far)
-	# With the hero's back to a wall the camera stays in the room: it rises and looks down past them.
+	if _hall and not showcase:
+		# A drawn hall thins out round the lens (overworld_dress.gd look_through): with the hero's back to a wall the camera
+		# keeps CAM_LEAST and looks into the room through it.
+		Kit.dress().look_through(d < CAM_LEAST)
+		d = maxf(d, CAM_LEAST)
+	# In the plain halls it stays in the room then: it rises and looks down past them.
 	var near := 1.0 - smoothstep(0.9, 2.0, d)
 	cam.position = cam.position.lerp(hero_pos + back * d + Vector3(0, lerpf(1.35 if showcase else 1.7 + d * 0.24, 3.4, near), 0), clampf(delta * 8.0, 0.0, 1.0))
 	# On its way there it may not cut through a wall either.
 	var off := Vector3(cam.position.x - hero_pos.x, 0, cam.position.z - hero_pos.z)
 	var reach := off.length()
 	if reach > 0.01:
-		off *= minf(1.0, _clear_back(off / reach, reach) / reach)
+		off *= minf(1.0, maxf(_clear_back(off / reach, reach), CAM_LEAST if _hall and not showcase else 0.0) / reach)
 	cam.position = Vector3(hero_pos.x + off.x, cam.position.y, hero_pos.z + off.z)
 	cam.look_at(hero_pos + Vector3(0, 1.15 if showcase else 1.5, 0) - back * near * 0.7)
 

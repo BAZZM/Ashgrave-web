@@ -114,6 +114,58 @@ static func near_mat(m: Mesh, own: Material) -> Material:
 	return _near[own]
 
 
+## The same for all else a chunk stands on the land (walls, stalls, gate posts, signs, crags): what comes this near the lens
+## thins out, its ink line with it, so nothing close can fill the view. Called once a chunk is whole (overworld_terrain.gd).
+const LENS := 2.3
+static func _thinned(own: Material) -> Material:
+	var std := own as StandardMaterial3D
+	if std == null or std.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED or std.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		return own
+	if not _near.has(own):
+		var c: StandardMaterial3D = Mats.copy(own)
+		c.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		c.distance_fade_min_distance = LENS * 0.6
+		c.distance_fade_max_distance = LENS
+		_near[own] = c
+	return _near[own]
+
+
+## A hero with their back to a wall (overworld_hero.gd _camera): the lens stands in it or behind it and looks out through
+## it, so for as long as that lasts everything thins out from further off, and no ink line is drawn on what is round the lens.
+static var _through := false
+static func look_through(on: bool) -> void:
+	if on == _through:
+		return
+	_through = on
+	for own in _near:
+		var m: Material = _near[own]
+		if m is ShaderMaterial:
+			(m as ShaderMaterial).set_shader_parameter("near", 7.0 if on else LENS)
+		elif (m as StandardMaterial3D).distance_fade_max_distance < NEAR:
+			(m as StandardMaterial3D).distance_fade_min_distance = 2.9 if on else LENS * 0.6
+			(m as StandardMaterial3D).distance_fade_max_distance = 3.3 if on else LENS
+
+
+static func thin_near(n: Node) -> void:
+	var g := n as GeometryInstance3D
+	if g != null:
+		var m: Mesh = (n as MeshInstance3D).mesh if n is MeshInstance3D else (n as MultiMeshInstance3D).multimesh.mesh if n is MultiMeshInstance3D else null
+		if g.material_override != null:
+			g.material_override = _thinned(g.material_override)
+		elif m is ArrayMesh:  # a drawn piece wears its own, and is only ever one of the land's
+			for i in m.get_surface_count():
+				(m as ArrayMesh).surface_set_material(i, _thinned(m.surface_get_material(i)))
+		var line := g.material_overlay as ShaderMaterial
+		if line != null and line.shader == Mats.shader("celhull") and float(line.get_shader_parameter("near") if line.get_shader_parameter("near") != null else 0.0) == 0.0:
+			if not _near.has(line):
+				var l: ShaderMaterial = Mats.copy(line)
+				l.set_shader_parameter("near", LENS)
+				_near[line] = l
+			g.material_overlay = _near[line]
+	for c in n.get_children():
+		thin_near(c)
+
+
 # ---------------------------------------------------------------- street and yard props (Ballusbag, the cel look)
 
 ## The small things of a street, each a few boxes and lathes with their colours in the vertices, so that every prop of a

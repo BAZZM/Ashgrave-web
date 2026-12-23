@@ -95,6 +95,8 @@ func _init(owner_world: Overworld) -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--region-test="):
 			jumptest = (load("res://scripts/region_bot.gd") as GDScript).new(self, owner_world)
+		if a.begins_with("--view-test="):
+			jumptest = (load("res://scripts/view_bot.gd") as GDScript).new(self, owner_world)
 	if "--ward-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/ward_bot.gd") as GDScript).new(self, owner_world)
 	if "--raid-test" in OS.get_cmdline_user_args():

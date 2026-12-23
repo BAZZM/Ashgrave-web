@@ -1,5 +1,6 @@
 extends Node
 
+const Kit := preload("res://scripts/overworld_kit.gd")
 const Solids := preload("res://scripts/solids.gd")
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 
@@ -944,6 +945,14 @@ func _update_camera(delta: float) -> void:
 	_camera(delta)
 
 
+## The least of the way from the hero to `at` the camera keeps: CAM_LEAST from them, in the wall at their back if it must
+## be, where the drawn land thins out round the lens (overworld_dress.gd look_through). The plain land of the phone tier
+## does not: 0 there, and the camera comes up as close as it has to.
+const CAM_LEAST := 2.9
+func _least(at: Vector3) -> float:
+	return minf(1.0, CAM_LEAST / maxf(0.01, Vector2(at.x - ow.hero_pos.x, at.z - ow.hero_pos.z).length())) if Kit.dressed() else 0.0
+
+
 func _camera(delta: float) -> void:
 	var showcase: bool = ow.hud != null and ow.hud.screen in ["bag", "shop"]
 	var moving: bool = ow.started and ow.hud != null and ow.hud.screen == "" and not ow._leaving
@@ -976,7 +985,11 @@ func _camera(delta: float) -> void:
 	if not showcase:
 		# Pulled in before a house or the town wall: nearer but as high, so it looks down over the hero instead of up its back.
 		var k: float = ow.terrain.clear_line(ow.hero_pos, want)
+		k = maxf(k, _least(want))
 		want = Vector3(ow.hero_pos.x + (want.x - ow.hero_pos.x) * k, want.y, ow.hero_pos.z + (want.z - ow.hero_pos.z) * k)
+		if k < 1.0:
+			# Brought right up to the hero's back it comes down too: over a shoulder, not straight down on their hair.
+			want.y = minf(want.y, ow.hero_pos.y + 1.7 + Vector2(want.x - ow.hero_pos.x, want.z - ow.hero_pos.z).length())
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
 	if _on or _air:
 		want.y = maxf(want.y, float(ow.terrain.top_under(want.x, want.z, want.y)) + 1.0)  # not in the roof the hero is on
@@ -992,6 +1005,9 @@ func _camera(delta: float) -> void:
 		# Behind a dash or a landing the camera is still on its way: it may not go there through a house or the town wall.
 		var at: Vector3 = ow.cam.position
 		var k: float = ow.terrain.clear_line(ow.hero_pos, at, 0.0)
+		if Kit.dressed():
+			Kit.dress().look_through(k < _least(at))
+		k = maxf(k, _least(at))
 		if k < 1.0:
 			ow.cam.position = Vector3(lerpf(ow.hero_pos.x, at.x, k), at.y, lerpf(ow.hero_pos.z, at.z, k))
 	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6 + Look.cam_lift() + up, 0))

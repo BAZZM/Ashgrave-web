@@ -414,6 +414,10 @@ func _run_job(deadline: int) -> bool:
 func _finish_chunk() -> void:
 	var job := _job
 	_job = {}
+	if Kit.dressed():
+		for n in job.root.get_children():
+			if n != job.chunk.get("ground") and n != job.chunk.get("water") and n != job.chunk.get("verge"):
+				Kit.dress().thin_near(n)
 	(job.root as Node3D).visible = true
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
@@ -910,8 +914,11 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 	var best: float = 1.0 if ow.build == null or eaves <= 0.0 else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
-	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0 and o2.distance_to(Land.SPA) > Land.SPA_R + 8.0:
-		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the towns and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+	if l2 < 0.01:
+		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
+	# Round obstacles only in the towns and at the wharf: elsewhere they are trees, which thin out before the lens.
+	var town: bool = o2.distance_to(Land.VILLAGE) < Land.WALL_R + 12.0 or o2.distance_to(Land.WHARF) < 20.0 or o2.distance_to(Land.SPA) < Land.SPA_R + 8.0
+	var span := sqrt(l2) + EAVES
 	# The town wall: the camera stays on the hero's side of it.
 	var oc := Vector2(from.x, from.z) - Land.VILLAGE
 	var inside := oc.length() < Land.WALL_R
@@ -938,7 +945,7 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 			var ch: Variant = ow._chunks.get(c + Vector2i(dx, dz))
 			if ch == null:
 				continue
-			for o in ch.obstacles:
+			for o in ch.obstacles if town else []:
 				if float(o.z) < 2.0:
 					continue
 				var to_o := Vector2(o.x - from.x, o.y - from.z)
@@ -949,7 +956,7 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 					if t0 > 0.0 and t0 < best:
 						best = t0
 			for s in ch.solids:
-				if s[7] + s[8] > from.y + CAM_OVER:
+				if s[7] + s[8] > from.y + CAM_OVER and absf(from.x - s[0]) < s[9] + span and absf(from.z - s[1]) < s[9] + span:
 					var wall: float = Solids.enter(s, o2, Vector2(to.x, to.z))
 					best = minf(best, wall)
 					if wall < 0.3:

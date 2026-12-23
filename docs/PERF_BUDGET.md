@@ -1178,3 +1178,16 @@ vertex array and texture from one counter, never uses a number twice, and pads t
 lists grew with every mesh ever made. `engine452.js` carries one change of ours, in `getNewId`: each kind counts for
 itself. JS heap after two rounds: 52.5 MB before, 34.2 after; growth 8.7 MB a round before, 2.7 after. Make the same
 change in the next engine. The desktop game has its own engine file and no such lists.
+
+## What is near the lens thins out (23 Dec 2026, desktop tier)
+
+The land's camera knew the shapes in `solids.gd`, not the stalls, gate posts, signs and crags drawn round them. Now every
+`StandardMaterial3D` a chunk draws with (not the ground, water or verge) is swapped once, as the chunk is finished, for a
+copy that dithers away nearer than 2.3 m (`overworld_dress.gd` `thin_near`, one copy a material), and its ink line stops
+there too. With the hero's back to a wall the camera keeps 2.9 m from them and looks out through it (`look_through`: 3.3 m
+while that lasts). The tower's drawn halls do the same. The phone tier keeps its plain materials and the old rule.
+
+Measured by `view_bot.gd` (every open spot of a grid, eight headings, rays against the drawn triangles): bad views at the
+Cow and Calf, Toffley's west gate and western Ballusbag 140 of 2,472 before. After, over 17,984 views of four wider areas,
+148 (0.8%) had most of the hero covered, nearly all by one rock passing between, and nothing filled the screen. Its count
+changed on the way: before, it also counted triangles seen from behind, which are not drawn.
