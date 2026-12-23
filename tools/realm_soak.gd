@@ -13,7 +13,7 @@ const Clan := preload("res://scripts/clan.gd")
 const Ward := preload("res://scripts/ward.gd")
 ## Never built with and never spent, so what there is of it stays the same.
 const GOLD := "trout"
-const MADE := ["oak_log", "copper_ore", "marigold", "hide"]
+const MADE := ["oak_log", "copper_ore", "marigold", "hide", "iron_ore", "arrow"]
 
 var r: RefCounted
 var world := {}
@@ -349,7 +349,7 @@ func _ask(id: String, me: Dictionary, f: Dictionary) -> void:
 		3, 4:
 			if r.order(id, {"do": "take", "id": some, "n": n}) == "":
 				_bag(me, {some: n}, 1)
-		5: r.order(id, {"do": "raise", "keys": [walls[rng.randi() % walls.size()], "9,9,9"], "to": rng.randi_range(-1, 3)})
+		5: r.order(id, {"do": "raise", "keys": walls if rng.randf() < 0.5 else [walls[rng.randi() % walls.size()], "9,9,9"], "to": rng.randi_range(-1, 3)})
 		6: r.order(id, {"do": "mend", "keys": walls})
 		7, 8: r.order(id, {"do": "work", "key": at, "n": rng.randi_range(-5, 400)})
 		9: r.order(id, {"do": "patch", "key": at})

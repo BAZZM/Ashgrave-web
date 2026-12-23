@@ -713,6 +713,10 @@ func _event(e: Dictionary) -> void:
 					_horn(2)
 				elif e.down and not ours:
 					_alarm("THE KEEP IS DOWN", "The vault is open. Hold still by it, and get out alive.")
+			elif e.get("tower", false):
+				if ours:
+					_alarm("A WATCHTOWER IS DOWN" if e.down else "THEY FIRE ON YOUR WATCHTOWER")
+					_horn(1)
 			elif ours:
 				_alarm("THE WALL IS DOWN" if e.down else "YOUR WALL IS HIT", "" if not e.down else "They are through a wall you built." if e.built else "Your keep still shuts the vault." if Clan.keep_stands(mine()) else "Your vault is open to them.")
 				_horn(2 if e.down else 1)

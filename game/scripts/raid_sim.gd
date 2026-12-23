@@ -60,6 +60,8 @@ var _rng := RandomNumberGenerator.new()
 var _mid := Vector2i.ZERO
 var _out: Array = []
 var _robbers := {}
+## What is built in the land, for the watchtowers: func() -> Array of pieces.
+var buildings := Callable()
 
 
 ## state: the clan's (changed in place). land(x, z) is true where nobody can stand, walls and buildings included; redraw()
@@ -154,6 +156,7 @@ func step() -> Array:
 	_gun_tick()
 	_works_tick()
 	_piles_tick()
+	_watch_tick()
 	for e: Dictionary in sim.step():
 		_out.append(e)
 		if e.e == "downed":
@@ -166,6 +169,20 @@ func step() -> Array:
 	var out := _out
 	_out = []
 	return out
+
+
+## The clan's watchtowers shoot at the raiders, for an arrow of the vault's each time. The shared war's are war_realm.gd's.
+var _watch_next := {}
+
+
+func _watch_tick() -> void:
+	if not own or clan.is_empty() or _side() != HOME or sim.tick % 5 != 0:
+		return
+	for w: Dictionary in Clan.watches(clan, buildings.call() if buildings.is_valid() else clan.get("built", [])):
+		if sim.tick >= int(_watch_next.get(w.key, 0)) and int(clan.vault.items.get(Clan.WATCH.arrow, 0)) > 0 \
+				and sim.watch_loose("", Vector2i(w.at[0], w.at[1]) * 100, crew.keys(), Clan.WATCH, _out):
+			Clan.act(clan, {"do": "loose"}, 0)
+			_watch_next[w.key] = sim.tick + roundi(Clan.WATCH.every / Sim.TICK)
 
 
 func _say(e: String, more := {}) -> void:

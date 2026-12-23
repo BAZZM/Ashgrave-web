@@ -112,6 +112,7 @@ func begin(seed_ := 0) -> void:
 	_old = {"name": st.name, "mask": st.mask, "cord": st.cord}
 	away = false
 	rules = Raid.new(st, _world(), _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
+	rules.buildings = func() -> Array: return Run.data.builds
 	sim = rules.sim
 	if Run.data.rival.is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)

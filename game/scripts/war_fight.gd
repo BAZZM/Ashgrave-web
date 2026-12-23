@@ -377,6 +377,8 @@ func _arrow(e: Dictionary) -> void:
 		if _fig(e.by) == null:
 			return
 		from = _fig(e.by).position + Vector3(0, 1.4, 0)
+	elif e.has("from"):
+		from = war._spot(Vector2i(int(e.from[0]), int(e.from[1]))) + Vector3(0, 4.8, 0)
 	elif sim.forts.has(e.clan) and sim.forts[e.clan].pieces.has(e.n):
 		var at: Dictionary = Sim.piece_at(sim.forts[e.clan], sim.forts[e.clan].pieces[e.n])
 		from = war._spot(Vector2i(at.x, at.z)) + Vector3(0, 3.4, 0)

@@ -334,9 +334,12 @@ func _input(event: InputEvent) -> void:
 			KEY_X:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().remove()
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
-				if screen == "" and _builder() != null and _builder().active and event.keycode - KEY_1 < _builder().ORDER.size():
-					_builder().choose(_builder().ORDER[event.keycode - KEY_1])
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0:
+				if screen == "" and _builder() != null and _builder().active:
+					var pieces: Array = _builder().order()
+					var nth := posmod(event.keycode - KEY_1, 10)  # 0 is the tenth
+					if nth < pieces.size():
+						_builder().choose(pieces[nth])
 
 
 ## Home building's own input: the wheel (hold B or the right mouse button), the mouse's aim, a run laid by dragging and
@@ -407,7 +410,7 @@ func _can_build() -> bool:
 
 ## The piece bar shown while building: one box per piece, under the top buttons.
 func _build_bar() -> Array:
-	var n: int = 9 if _builder() == null else _builder().ORDER.size()  # overworld_build.gd ORDER: 9; War's forts: 7
+	var n: int = 9 if _builder() == null else _builder().order().size()
 	var w := minf(96.0, (size.x - 440.0) / n - 8.0)
 	var out: Array = []
 	for i in n:

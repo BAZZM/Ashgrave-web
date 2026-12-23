@@ -185,7 +185,7 @@ func _end_party(id: String, left: bool) -> void:
 
 ## A shot leaves for a wall: whoever fired it.
 func fire(at: Vector2i, cid: String, key: String) -> void:
-	var m := _mid_of(key) if key != Clan.KEEP else _vault(clans[cid])
+	var m := _aim_of(cid, key)
 	_balls.append([sim.tick + int(R.fly), cid, key])
 	_tell("o_fired", {"x0": at.x, "z0": at.y, "x": m.x, "z": m.y, "clan": cid})
 	if _bands.has(cid):
@@ -830,8 +830,8 @@ func _pulled(id: String) -> String:
 	return ""
 
 
-## What a cannon standing there would hit, as [clan id, key]: a keep with no wall in the way, else the nearest stretch that is
-## not the clan's own, or [].
+## What a cannon standing there would hit, as [clan id, key]: a keep with no wall in the way, else the nearest stretch or
+## watchtower (it stands above the walls) that is not the clan's own, or [].
 func target(at: Vector2i, own: String) -> Array:
 	for cid in clans:
 		if cid != own and Clan.keep_stands(clans[cid]) and Vector2(_vault(clans[cid]) - at).length() < float(C.range) and not _between({"x": at.x, "z": at.y}, {"x": _vault(clans[cid]).x, "z": _vault(clans[cid]).y}):
@@ -846,7 +846,22 @@ func target(at: Vector2i, own: String) -> Array:
 			if d < near:
 				near = d
 				best = [cid, w.k]
+		for w: Dictionary in Clan.watches(clans[cid], clans[cid].get("built", [])):
+			var d := Vector2(Vector2i(w.at[0], w.at[1]) * 100 - at).length()
+			if d < near:
+				near = d
+				best = [cid, w.key]
 	return best
+
+
+## The spot a shot at this key goes to.
+func _aim_of(cid: String, key: String) -> Vector2i:
+	if key == Clan.KEEP:
+		return _vault(clans[cid])
+	if key.begins_with("p|"):
+		var at := key.split("|")
+		return Vector2i(int(at[1]), int(at[2])) * 100
+	return _mid_of(key)
 
 
 ## What this player's hands can do here: a word for the button, or "".
@@ -988,6 +1003,13 @@ func _balls_tick() -> void:
 				_changed(b[1])
 				_tell("o_wall", {"clan": b[1], "key": b[2], "x": v.x, "z": v.y, "health": held, "down": held <= 0, "built": false, "keep": true})
 			continue
+		if String(b[2]).begins_with("p|"):
+			if clans.has(b[1]) and Clan.watches(clans[b[1]], clans[b[1]].get("built", [])).any(func(w): return w.key == b[2]):
+				var held := Clan.hit_built(clans[b[1]], b[2], "watch", int(R.shot[1]))
+				var v := _aim_of(b[1], b[2])
+				_changed(b[1])
+				_tell("o_wall", {"clan": b[1], "key": b[2], "x": v.x, "z": v.y, "health": held, "down": held <= 0, "built": true, "tower": true})
+			continue
 		var stands: Array = _rings.get(b[1], []).filter(func(w): return w.k == b[2])
 		if stands.is_empty():
 			continue
@@ -1003,6 +1025,32 @@ func _balls_tick() -> void:
 		var m := _mid_of(b[2])
 		_changed(b[1])
 		_tell("o_wall", {"clan": b[1], "key": b[2], "x": m.x, "z": m.y, "health": left, "down": left <= 0, "built": what != ""})
+
+
+## Watchtowers shoot at strangers near them, somebody of the clan at home or not. Nobody is shot at on their own clan's land.
+var _watch_next := {}
+
+
+func _watch_tick() -> void:
+	if sim.tick % 5 != 0:
+		return
+	for cid: String in clans:
+		var s: Dictionary = clans[cid]
+		if int(s.vault.items.get(Clan.WATCH.arrow, 0)) < 1:
+			continue
+		var towers := Clan.watches(s, s.get("built", []))
+		if towers.is_empty():
+			continue
+		var ids: Array = sim.players.keys().filter(func(id: String) -> bool:
+			var p: Dictionary = sim.players[id]
+			return p.clan != cid and not (clans.has(p.clan) and Clan.holds(clans[p.clan], p.x * 0.01, p.z * 0.01)))
+		for w: Dictionary in towers:
+			var k: String = cid + String(w.key)
+			if sim.tick >= int(_watch_next.get(k, 0)) and int(s.vault.items.get(Clan.WATCH.arrow, 0)) > 0 \
+					and sim.watch_loose(cid, Vector2i(w.at[0], w.at[1]) * 100, ids, Clan.WATCH, _out):
+				Clan.act(s, {"do": "loose"}, clock)
+				_watch_next[k] = sim.tick + roundi(Clan.WATCH.every / Sim.TICK)
+				rev += 1
 
 
 ## Carried goods: picked up where they lie, and somebody's own once they are home.
@@ -1092,6 +1140,7 @@ func step() -> Array:
 		var p: Dictionary = sim.players.get(id, {})
 		if not p.is_empty() and at[id] != Vector2i(p.x, p.z):
 			folk[id].push.append([sim.tick, int(p.x) - at[id].x, int(p.z) - at[id].y])
+	_watch_tick()
 	_hands_tick()
 	_balls_tick()
 	_goods_tick()

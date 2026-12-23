@@ -1548,6 +1548,21 @@ func _stagger(p: Dictionary, ticks_open: int) -> void:
 	p.a1 = tick + ticks_open
 
 
+## A clan's watchtower (Clan.WATCH) looses at the nearest of `ids` within its range. False when there is nobody to shoot at.
+func watch_loose(clan: String, at: Vector2i, ids: Array, watch: Dictionary, ev: Array) -> bool:
+	var target := ""
+	var best := int(watch.range * 100.0) + 1
+	var spot := {"x": at.x, "z": at.y}
+	for id: String in ids:
+		if players.has(id) and not safe_now(players[id]) and _dist(players[id], spot) < best:
+			target = id
+			best = _dist(players[id], spot)
+	if target == "":
+		return false
+	_loose({"by": "", "clan": clan, "n": "watch", "from": [at.x, at.y], "p": target, "dmg": int(watch.hurt)}, best, ev)
+	return true
+
+
 ## An arrow leaves for `shot.p`, `dist` centimetres away. It lands on the tick the `shot` event names.
 func _loose(shot: Dictionary, dist: int, ev: Array) -> void:
 	_shot_seq += 1

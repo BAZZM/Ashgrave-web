@@ -1063,7 +1063,7 @@ scenario('build', 'home building: a one-cell house goes up by the rules (costs, 
   return { ok, notes };
 });
 
-scenario('clan', 'a clan: its rules, claiming a square of land, the free camp (fence, gate, vault), goods in and out of the vault, a save round trip, the walls raised to timber, stone and iron, broken and mended, the keep up, down and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up', async (ctx) => {
+scenario('clan', 'a clan: its rules, claiming a square of land, the free camp (fence, gate, vault), goods in and out of the vault, a save round trip, the walls raised to timber, stone and iron, broken and mended, the keep up, down and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, watchtowers, and giving the land up', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^CLAN (done|fail)/;

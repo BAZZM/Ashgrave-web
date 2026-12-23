@@ -59,7 +59,7 @@ func _mid(q: Array) -> Vector2i:
 ## The game's clans raid: a camp with nobody at the wall loses all; an outer wall is shot down first; a spiked cannon ends it; and
 ## raiders cut down leave their cannon behind.
 func _raided() -> void:
-	for what in ["alone", "walls", "keep", "spike", "cut"]:
+	for what in ["alone", "walls", "keep", "watch", "spike", "cut"]:
 		heard.clear()
 		r = _make()
 		r.raid_in = 5
@@ -76,6 +76,11 @@ func _raided() -> void:
 			# The vault has a room of its own.
 			for p in [["stone", -39, 33, 0], ["stone", -39, 33, 1], ["stone", -38, 33, 1]]:
 				r.order("a", {"do": "build", "p": p})
+		if what == "watch":
+			for p in [["watch", -146, 126, 0], ["watch", -154, 126, 0]]:
+				_ok("watch: a tower is built", r.order("a", {"do": "build", "p": p}) == "", Clan.may_build(s, p))
+			_ok("watch: not two side by side", r.order("a", {"do": "build", "p": ["watch", -148, 127, 0]}) != "")
+			s.vault.items = {"arrow": 200}
 		if what == "keep":
 			s.vault.items = {"iron_ore": 90, "oak_log": 45}
 			_ok("keep: raised", r.order("a", {"do": "raise", "keys": Clan.edge(s), "to": 3}) == "", s.stage)
@@ -114,6 +119,24 @@ func _raided() -> void:
 			_ok("%s: the banner goes" % what, not r.clans.has(s.id) and r.folk.a.clan == "" and heard.has("o_fallen"), r.sim.tick - party._t0)
 			_ok("%s: walls fell on the way" % what, fell.any(func(e): return not e.built) and (what != "walls" or fell.any(func(e): return e.built)) and (what != "keep" or fell.any(func(e): return e.has("keep"))), fell.size())
 			_ok("%s: they are gone, cannon and all" % what, not r.guns.has(party.gun_id) and r.sim.players.keys().all(func(k): return not k.begins_with("r")))
+		elif what == "watch":
+			for i in 4200:
+				if not r._parties.has(id):
+					break
+				r.sim.players.a.prot = r.sim.tick + 10
+				_step()
+			var t := [["watch", 5, 5, 0]]
+			r.clans["t"] = {"vault": {"items": {}, "at": [0, 0]}, "claims": [[0, 0]], "harm": {}, "built": t, "members": {}, "gate": 0, "walls": {}, "stage": 0}
+			r._rings["t"] = []
+			_ok("watch: a cannon can bring one down", r.target(Vector2i(900, 500), "") == ["t", "p|5|5|0"] and r.target(Vector2i(900, 500), "t") != ["t", "p|5|5|0"])
+			r._balls.append([0, "t", "p|5|5|0"])
+			for i in 2:
+				r._balls.append([0, "t", "p|5|5|0"])
+			r._balls_tick()
+			_ok("watch: three shots do it", Clan.watches(r.clans.t, t).is_empty(), r.clans.t.harm)
+			r.clans.erase("t")
+			var loosed: int = heard.get("shot", []).size()
+			_ok("watch: the towers shoot the raiders, an arrow a time", loosed > 5 and heard.get("shot_hit", []).size() > 0 and heard.shot.all(func(e): return e.p != "a"), [loosed, heard.get("shot_hit", []).size(), party.rep.downed, party.rep.lost, party.rep.banner])
 		elif what == "spike":
 			for i in 1500:
 				if party.phase == "siege":
