@@ -127,6 +127,8 @@ def sg_sweep(name, path, rad, mat, sides=8, flat=1.0, up=None, cap=True):
     A radius of 0 at an end closes it to a point."""
     n = len(path)
     rad = rad if isinstance(rad, (list, tuple)) else [rad] * n
+    if len(rad) != n:  # a radius list of another length is stretched over the path
+        rad = [float(q) for q in np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(rad)), rad)]
     up = up or _sV((0, 0, 1))
     v, rings, cen = [], [], []
     ref = None
@@ -584,7 +586,8 @@ def sg_sode(T, sg, main, trim, cord, n=5, size=1.0, under="shadow", scallop=0.0,
 
 def sg_do(T, main, trim, shirt, lames=4, under="shadow", breast=True, top=1.262, swell=0.024):
     """A rounded chest armour: belly rows all round, one smooth swelling plate front and back, over a dark undershirt."""
-    out = [_civ_dec(shell(T + "shirt", _civ_faces("torso", "neck"), 0.012, shirt, smooth=8, clear=0.010), 260, 0.010)]
+    out = [_civ_dec(shell(T + "shirt", sg_trunk_faces("neck"), 0.012, shirt, smooth=8, clear=0.010), 340, 0.010)]
+    sg_cover(out[0], sg_trunk_faces("neck"), 0.007)
     belly = sg_plates(T + "belly", lambda s, u: sg_trunk(2 * _sm.pi * u, top - (top - 1.012) * s, 0.032 + 0.014 * _sm.sin(_sm.pi * s)),
                       lames, 18, main, trim, lift=0.011, closed=True, edge=0.18, back=False, under=under)
     out.append(_civ_skinw(sg_out(belly, 0.020)))
@@ -748,14 +751,14 @@ def sg_seat(T, mat, zt=0.990, zb=0.800):
     return [_civ_rigid(sg_grid(T + "seat", rows, mat, closed=True, hint=lambda p: p - _sV((0, 0.012, 0.93))), "hips")]
 
 
-def sg_robe(T, main, hem, inner, z0=1.010, z1=0.230, flare=0.150, folds=9, depth=0.055, gap=0.0, lean=0.03):
+def sg_robe(T, main, hem, inner, z0=1.010, z1=0.230, flare=0.150, folds=9, depth=0.085, gap=0.0, lean=0.03):
     """A long skirt: one thick bell of soft folds from the waist to the shins. gap > 0 opens it down the front by so many degrees."""
     rows = []
-    m = 36
+    m = 45
     for t, o in ((0, 0), (0.12, 0), (0.3, 0), (0.5, 0), (0.7, 0), (0.87, 0), (0.93, 0), (0.935, 0.008), (1.0, 0.008), (0.995, -0.012), (0.6, -0.014)):
         row = []
         for i in range(m + (1 if gap else 0)):
-            a = _sR(gap * t ** 0.7 + (360 - 2 * gap * t ** 0.7) * i / m) if gap else 2 * _sm.pi * i / m
+            a = _sR(gap * sg_ss(0.30, 1, t) + (360 - 2 * gap * sg_ss(0.30, 1, t)) * i / m) if gap else 2 * _sm.pi * i / m
             f = 1 + depth * sg_ss(0.10, 0.9, t) * _sm.cos(folds * a)
             rx = (0.172 + 0.052 * _sm.sin(_sm.pi * min(t * 1.6, 1) / 2) + flare * t ** 1.3) * f + o
             ry = (0.128 + 0.046 * _sm.sin(_sm.pi * min(t * 1.6, 1) / 2) + flare * t ** 1.3) * f + o
@@ -768,6 +771,78 @@ def sg_robe(T, main, hem, inner, z0=1.010, z1=0.230, flare=0.150, folds=9, depth
         _sbm.ops.reverse_faces(b_, faces=b_.faces[:])
     b_.to_mesh(g.data); b_.free()
     return [_civ_skinw(g)]
+
+
+# ================================================================ wrapped cloth, sashes, things carried on the back
+def sg_trunk_faces(*more):
+    """The trunk with the backs of the shoulders, which the body counts as upper arm."""
+    return _civ_faces("torso", *more) + [i for i in _civ_faces("upper_arms") if abs(FC[i][0]) < 0.215]
+
+
+def sg_cover(o, faces, clear=0.010, rounds=10):
+    """Push the cloth out wherever the body still shows through it (thinning the mesh cuts corners at the shoulder blades)."""
+    from mathutils.bvhtree import BVHTree
+    me = o.data
+    pts = [(_sV(FC[i]), BODY_BVH.find_nearest(_sV(FC[i]))[1]) for i in faces]
+    for _ in range(rounds):
+        t = BVHTree.FromPolygons([v.co[:] for v in me.vertices], [p.vertices[:] for p in me.polygons])
+        push = {}
+        for c, n in pts:
+            loc, _n, fi, _d = t.find_nearest(c)
+            gap_ = (loc - c).dot(n)
+            if gap_ < clear and (loc - c).length < 0.05:
+                for vi in me.polygons[fi].vertices:
+                    q = n * (clear - gap_)
+                    if vi not in push or push[vi].length < q.length:
+                        push[vi] = q
+        if not push:
+            break
+        for vi, q in push.items():
+            me.vertices[vi].co += q
+    me.update()
+    return o
+
+
+def sg_kimono(T, main, collar, under, wide=0.026, thick=0.018, low=1.050):
+    """A wrapped jacket: smooth cloth over the trunk, a thick collar band crossing on the breast, the left side lapped over."""
+    o = [_civ_dec(shell(T + "cloth", sg_trunk_faces(), thick, main, smooth=8, clear=thick - 0.004), 480, thick - 0.004)]
+    sg_cover(o[0], sg_trunk_faces())
+    V, hy = _sV, SG_HC.y
+    for sg, off, tail in ((-1, 0.026, ((8, 1.300), (0, 1.262))), (1, 0.036, ((12, 1.310), (-4, 1.225), (-17, 1.140), (-24, low)))):
+        pts = [V((0, hy + 0.106, 1.522)), V((sg * 0.074, hy + 0.076, 1.524)), V((sg * 0.108, hy + 0.004, 1.518)), V((sg * 0.102, hy - 0.080, 1.478))]
+        pts += [sg_trunk(_sR(sg * a) if a > 0 else _sR(a * sg), z, off + 0.004)[0] for a, z in (((27, 1.400),) + tail)]
+        cen = lambda p: V((0, hy if p.z > 1.45 else SG_YC, p.z))
+        o.append(_civ_skinw(sg_sweep(T + f"collar{sg}", sg_curve(pts, 16), wide, collar, 6, up=lambda p, cen=cen: p - cen(p), flat=0.46)))
+    return o
+
+
+def sg_sash(T, mat, z=1.030, h=0.060, off=0.040, cord=None, seg=24, dip=0.012):
+    """A broad stiff sash round the waist, with an optional round cord over the middle."""
+    base = [sg_trunk(2 * _sm.pi * i / seg, z, off)[0] + _sV((0, 0, dip * _sm.cos(2 * _sm.pi * i / seg) - dip)) for i in range(seg)]
+    out_ = lambda p: (p - _sV((0, SG_YC, p.z))).normalized()
+    rows = [[p + _sV((0, 0, q * h)) + out_(p) * d for p in base] for q, d in ((-1, -0.012), (-0.9, 0.010), (-0.3, 0.016), (0.3, 0.016), (0.9, 0.010), (1, -0.012))]
+    o = [sg_grid(T + "sash", rows, mat, closed=True, hint=lambda p: p - _sV((0, SG_YC, p.z)))]
+    if cord:
+        o.append(sg_sweep(T + "cord", [p + out_(p) * 0.020 for p in base] + [base[0] + out_(base[0]) * 0.020], 0.011, cord, 6, up=lambda p: out_(p), cap=False))
+        o.append(sg_ball(T + "knot", base[0] + out_(base[0]) * 0.030, 0.026, cord, 8, 5, (1.3, 1, 1)))
+    return [_civ_skinw(q) for q in o]
+
+
+def sg_beads(T, big, small, n=15, r=0.021, low=1.225, off=0.052):
+    """A loop of prayer beads round the neck and down to the breast, strung on a cord so nothing floats."""
+    V, hy = _sV, SG_HC.y
+    half = [V((0, hy + 0.112, 1.520)), V((0.080, hy + 0.076, 1.515)), V((0.108, hy, 1.500)), V((0.098, hy - 0.080, 1.455)), sg_trunk(_sR(24), 1.36, off)[0], sg_trunk(_sR(13), 1.27, off)[0], sg_trunk(0, low, off)[0]]
+    path = sg_curve(half, 10)
+    path = path + [V((-p.x, p.y, p.z)) for p in path[-2::-1]]
+    o = [sg_sweep(T + "string", path, 0.007, "shadow", 5, cap=False)]
+    at = np.cumsum([0] + [(b - a).length for a, b in zip(path, path[1:])])
+    for k in range(n):
+        s_ = at[-1] * (k + 0.5) / n
+        j = min(int(np.searchsorted(at, s_)) - 1, len(path) - 2)
+        p = path[j].lerp(path[j + 1], (s_ - at[j]) / (at[j + 1] - at[j]))
+        mid = k == n // 2
+        o.append(sg_ball(T + f"bead{k}", p, r * (1.5 if mid else 1), big if mid else small, 8, 5))
+    return [_civ_skinw(q) for q in o]
 
 
 # ================================================================ weapons: grip at the origin, blade along +Z here (+Y in the file)
