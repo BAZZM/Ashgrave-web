@@ -97,7 +97,7 @@ func store() -> void:
 
 
 ## What the robot should do now to solve this (dungeon_bot.gd), {} when it has nothing for a robot to do. One of:
-##   {"do": "go", "at": Vector3}         walk there (in this piece's room; add "near": metres to stop short)
+##   {"do": "go", "at": Vector3}         walk there (in this piece's room; add "near": metres to stop short, "nav": true to go by the room's `nav`)
 ##   {"do": "use"}                       come into reach and interact()
 ##   {"do": "swipe", "dir": "L"}         one swipe (while the piece holds the input)
 ##   {"do": "mash"}                      one press

@@ -280,6 +280,7 @@ func _struck_hero() -> void:
 	dg.hurt(float(Content.dict("foes", "wild_rules").ranged_damage) * float(data.get("dmg", 1.0)) / float(Run.stats().max_hp))
 	dg.hero.play(&"hit", 1, 0.15)
 	_say("NO DEFLECT")
+	wrong()
 	_next()
 
 
@@ -352,12 +353,12 @@ func bot_hint() -> Dictionary:
 			break
 	if want < 0:
 		return {"do": "wait"}
-	if _plan == "wrong" and not _order.is_empty():
+	if not _order.is_empty() and (_plan == "wrong" or dg.bot.errs(self)):
 		want = _order[-1]
 	if _on != want:
 		return {"do": "go", "at": _spots[want]}
 	if _left <= 0.0:
 		return {"do": "wait"}
-	if (_plan == "plain" and _left <= _win) or (_plan != "miss" and _plan != "plain" and _left <= _perf):
-		return {"do": "swipe", "dir": "U"}
-	return {"do": "wait"}
+	if _plan == "miss" or _left > _win:
+		return {"do": "wait"}
+	return {"do": "swipe", "dir": "U", "in": _left - (_perf * 0.5 if _plan != "plain" else _win)}

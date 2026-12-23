@@ -72,9 +72,7 @@ func _curtain() -> void:
 		var r: Rect2 = link.door.rect
 		wide = maxf(r.size.x, r.size.y)
 		place = Transform3D(Basis(Vector3.UP, 0.0 if r.size.x > r.size.y else PI * 0.5), Vector3(r.get_center().x, float(link.door.y), r.get_center().y))
-		var leaf: Node3D = dg.build._doors.get(link.id)
-		if leaf != null:
-			leaf.visible = false
+		dg.build.door_hide(link.id)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash(id)
 	var mine: bool = data.kind == "mine"
@@ -195,10 +193,19 @@ func tick(dt: float) -> void:
 	dg.ui.help(id, "PRESS AS IT CLOSES")
 	if was < _period() - BEAT and _t >= _period() - BEAT:
 		dg.sfx.play(str(Tune.READ.ting_sound), -9.0, 0.0, 1.3)
-	if dg.bot != null and not _pressed and robot() != "miss" and _t >= _period() - (0.1 if robot() != "late" else -0.05):
+	if dg.bot != null and not _pressed and _t >= _period() - _robot_press():
 		on_mash()
 	if _t >= _period() + BEAT_AFTER or (_pressed and _t >= _period()):
 		_stroke()
+
+
+## Seconds before the ring closes at which the robot presses (-INF: not at all).
+func _robot_press() -> float:
+	match robot():
+		"hand": return dg.bot.hand(self, 0.1, _strokes)
+		"miss": return -INF
+		"late": return -0.05
+	return 0.1
 
 
 func on_mash() -> void:

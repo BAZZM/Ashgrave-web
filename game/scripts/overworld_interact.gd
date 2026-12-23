@@ -72,8 +72,8 @@ func _check_surroundings(delta: float) -> void:
 				ow.near = e
 		elif e.type == "npc" and not Quests.npc_seen(e):
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
-		elif d < best:
-			best = d
+		elif d - (1.4 if e.type == "hall" else 0.0) < best:  # a hall's trapdoor wins over the herb beside it
+			best = d - (1.4 if e.type == "hall" else 0.0)
 			ow.near = e
 	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
 	if ow.near.is_empty() and not calm_foe.is_empty():

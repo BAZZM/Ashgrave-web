@@ -456,7 +456,7 @@ func _robot() -> void:
 	if dg.bot == null:
 		return
 	var mode := robot()
-	_robot_lean = -signf(tilt) if absf(tilt) > 0.15 and mode != "miss" and _blows.all(func(b): return b.left > window(b.total)) else 0.0
+	_robot_lean = -signf(tilt) if absf(tilt) > 0.15 + dg.bot.slack() and mode != "miss" and _blows.all(func(b): return b.left > window(b.total)) else 0.0
 	for b: Dictionary in _blows.duplicate():
 		if b.left <= robot_at(b.total, b.n):
 			_answer(b.push if mode == "wrong" else -b.push, true)

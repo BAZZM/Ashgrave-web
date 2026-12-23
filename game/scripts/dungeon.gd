@@ -26,6 +26,8 @@ const FALL_HURT := 0.15
 ## Health a hero can be short of at most when a fight starts.
 const WOUND_MAX := 0.6
 const FOE_REACH := 2.6
+## Figures and fittings of other rooms further off than this are not drawn.
+const SEEN := 27.0
 const FOE_WALK := 2.6
 const PROMPTS := {"chest": "OPEN", "shrine": "REST", "stairs": "DESCEND", "exit": "LEAVE", "door": "SEALED"}
 
@@ -502,7 +504,7 @@ func _process(delta: float) -> void:
 		return
 	var walked := Vector2(hero_pos.x - was.x, hero_pos.z - was.z).length()
 	if not air and sfx.stride(walked, walked / maxf(delta, 0.001)):
-		sfx.step("stone", walked / maxf(delta, 0.001))
+		sfx.step(build.step_sound(plan.surface(_q(hero_pos), hero_pos.y)), walked / maxf(delta, 0.001))
 	hero.set_walk(0.0 if air else amount)
 	hero.position = hero_pos
 	hero.rotation.y = hero_yaw
@@ -701,6 +703,9 @@ func _check_surroundings(dt: float) -> void:
 		var to: Vector3 = hero_pos - e.pos
 		var d := Vector2(to.x, to.z).length()
 		var level := absf(to.y) < 1.2
+		# Nothing hides a figure behind a wall from the renderer: one two rooms off is not drawn (some 15 draws each).
+		if e.has("node") and is_instance_valid(e.node):
+			(e.node as Node3D).visible = d < SEEN or e.room == room
 		if e.type == "foe":
 			var v: FighterVisual = e.node
 			if d < 14.0:

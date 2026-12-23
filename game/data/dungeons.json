@@ -62,7 +62,7 @@
    "level": 4,
    "par": 1200,
    "fall_hurt": 0.12,
-   "entrance": {"at": [131, 41], "yaw": -90},
+   "entrance": {"at": [72, 15], "yaw": 180},
    "reward": {"gold": 150, "item": "heron_blade"},
    "theme": {"kit": "water", "wall": 4.5},
    "floors": [
@@ -78,7 +78,7 @@
       {"id": "sw1_flood", "name": "The Flooded Cellar", "rect": [0, -51, 12, 16], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 6.9]]}
      ],
      "links": [
-      {"id": "sw1_l1", "a": "sw1_gate", "b": "sw1_weir", "rect": [0, -7.5, 3, 3.4], "door": {"opens_on": ["piece:sw1_latch"], "hint": "The leaves are barred from this side. The bar is by the lamp.", "look": "gate"}},
+      {"id": "sw1_l1", "a": "sw1_gate", "b": "sw1_weir", "rect": [0, -7.5, 3, 3.4], "door": {"opens_on": ["piece:sw1_latch"], "hint": "A gate hung on a chain. The weight beside it is the way to lift it.", "look": "gate"}},
       {"id": "sw1_l2", "a": "sw1_weir", "b": "sw1_boat", "rect": [0, -26.5, 3, 3.4]},
       {"id": "sw1_f1", "a": "sw1_weir", "b": "sw1_sump", "kind": "fall", "at": [2.2, -17]},
       {"id": "sw1_c1", "a": "sw1_sump", "b": "sw1_gate", "floors": [{"rect": [7.3, -11.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [7.6, -6.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [6.8, -1.5, 4.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -11.5], "axis": "x", "opens_on": ["foe:sw1_lurker"], "hint": "It holds while something stirs down here."}},
@@ -90,8 +90,8 @@
      "ents": [
       {"id": "sw1_back", "type": "exit", "clear": false, "room": "sw1_gate", "pos": [-4.8, 2], "yaw": 90, "label": "The way back"},
       {"id": "sw1_lurker", "type": "foe", "kind": "thrall", "room": "sw1_sump", "pos": [-3, -4], "chase": true},
-      {"id": "sw1_ferry", "type": "foe", "kind": "bandit", "room": "sw1_boat", "pos": [-1.5, -3]},
-      {"id": "sw1_oar", "type": "foe", "kind": "thrall", "room": "sw1_boat", "pos": [2, -4]},
+      {"id": "sw1_ferry", "type": "foe", "kind": "bandit", "room": "sw1_boat", "pos": [-1.5, -3], "role": "striker"},
+      {"id": "sw1_oar", "type": "foe", "kind": "thrall", "room": "sw1_boat", "pos": [2, -4], "role": "striker"},
       {"id": "sw1_shrine", "type": "shrine", "room": "sw1_boat", "pos": [4.6, 0], "yaw": -90},
       {"id": "sw1_vault", "type": "chest", "gold": 60, "room": "sw1_store", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"trout": 2, "iron_ore": 2}},
       {"id": "sw1_walker", "type": "foe", "kind": "bandit", "room": "sw1_beam", "pos": [0, -1], "name": "Beam Walker"},
@@ -99,57 +99,70 @@
       {"id": "sw1_down", "type": "stairs", "to": 2, "room": "sw1_beam", "pos": [0, -7.4]}
      ],
      "pieces": [
-      {"id": "sw1_latch", "type": "lever", "room": "sw1_gate", "pos": [-3, -3.5], "label": "The bar", "wants": {"type": "gate", "weight": 0.6, "link": "sw1_l1", "note": "teaches the mash: a light bar, no loss"}},
-      {"id": "sw1_log", "type": "lever", "room": "sw1_weir", "pos": [0, 6.6], "label": "The log", "wants": {"type": "balance", "strip": [0, -17, 0.9, 10], "drift": 0.6, "gusts": 0, "note": "teach: slow drift, nothing else"}},
-      {"id": "sw1_net", "type": "lever", "room": "sw1_boat", "pos": [-4.5, 3.5], "label": "The grating", "wants": {"type": "gather", "skill": "fishing", "level": 3, "gives": "key", "optional": true}}
+      {"id": "sw1_latch", "type": "gate", "role": "taught", "room": "sw1_gate", "pos": [2.9, -4.7], "label": "The counterweight", "weight": 0.6, "link": "sw1_l1"},
+      {"id": "sw1_log", "type": "balance", "role": "taught", "room": "sw1_weir", "pos": [0, 4], "gusts": 2, "pattern": "LR", "tell": 1.4, "tip": 0.45, "drift": 0.2},
+      {"id": "sw1_net", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 2, "work": 4, "room": "sw1_boat", "pos": [-4.4, 3.8], "label": "The grating"}
      ]
     },
     {
      "start": {"room": "sw2_quay", "pos": [0, 3], "yaw": 0},
      "rooms": [
       {"id": "sw2_quay", "name": "The Inner Quay", "rect": [0, 0, 12, 14], "lamps": [[-5, -6], [5, 6]], "moon": [2.5, -2, 1.5]},
-      {"id": "sw2_reach", "name": "The Broken Reach", "rect": [0, -20, 16, 20], "floor": false, "strips": [{"rect": [0, -11.5, 11, 3]}, {"rect": [-4, -16.5, 0.9, 7], "beam": true}, {"rect": [0, -21.5, 11, 3]}, {"rect": [4, -25, 0.9, 4], "beam": true}, {"rect": [0, -28.5, 11, 3]}], "lamps": [[0, -1.5]], "nav": [[0, 8.5], [-4, 8.5], [-4, -1.5], [4, -1.5], [4, -8.5], [0, -8.5]], "pines": [[7.7, 2, -90, 1.2], [-7.7, -7, 90, 0.9]]},
-      {"id": "sw2_under", "name": "The Weed Beds", "rect": [0, -20, 16, 20], "y": -4, "wall": 8, "water": 0.1, "lamps": [[6.5, 8.6]]},
-      {"id": "sw2_mill", "name": "The Wheel Room", "rect": [0, -40, 14, 14], "lamps": [[-6, -6], [6, 6]]},
-      {"id": "sw2_vault", "name": "The Miller's Box", "rect": [-13.5, -40, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "sw2_lock", "name": "The Lock", "rect": [14, -40, 9, 10], "lamps": [[3.6, -4]], "water": 0.05}
+      {"id": "sw2_reach", "name": "The Broken Reach", "rect": [0, -23, 16, 26], "floor": false, "strips": [{"rect": [0, -11.5, 11, 3]}, {"rect": [-4, -17.5, 0.9, 9], "beam": true}, {"rect": [0, -23.5, 11, 3]}, {"rect": [4, -29, 0.9, 8], "beam": true}, {"rect": [0, -34.5, 11, 3]}], "lamps": [[0, -0.5]], "nav": [[0, 11.5], [-4, 11.5], [-4, -0.5], [4, -0.5], [4, -11.5], [0, -11.5]], "pines": [[7.7, 2, -90, 1.2], [-7.7, -7, 90, 0.9]]},
+      {"id": "sw2_under", "name": "The Weed Beds", "rect": [0, -23, 16, 26], "y": -4, "wall": 8, "water": 0.1, "lamps": [[6.5, 11.6]]},
+      {"id": "sw2_mill", "name": "The Wheel Room", "rect": [0, -46, 14, 14], "lamps": [[-6, -6], [6, 6]]},
+      {"id": "sw2_vault", "name": "The Miller's Box", "rect": [-13.5, -46, 8, 8], "lamps": [[-3, -3]]},
+      {"id": "sw2_lock", "name": "The Lock", "rect": [14, -43, 9, 8], "lamps": [[3.6, -3]], "water": 0.05},
+      {"id": "sw2_race", "name": "The Mill Race", "rect": [0, -64, 12, 16], "floor": false, "strips": [{"rect": [0, -57.4, 3, 2.8], "rail": true}, {"rect": [0, -64, 3, 10.4]}, {"rect": [0, -70.6, 3, 2.8], "rail": true}], "lamps": [], "nav": [[0, 7.4], [0, -7.4]], "moon": [3.6, 1, 1.5]},
+      {"id": "sw2_tail", "name": "The Tail Race", "rect": [0, -64, 12, 16], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 6.9]]},
+      {"id": "sw2_land", "name": "The Stair House", "rect": [0, -79, 10, 8], "lamps": [[-4, -3]]}
      ],
      "links": [
       {"id": "sw2_l1", "a": "sw2_quay", "b": "sw2_reach", "rect": [0, -8.5, 3, 3.4], "door": {"opens_on": ["piece:sw2_gate"], "hint": "A gate hung on a counterweight. It would lift, for somebody stubborn.", "look": "gate"}},
-      {"id": "sw2_l2", "a": "sw2_reach", "b": "sw2_mill", "rect": [0, -31.5, 3, 3.4]},
+      {"id": "sw2_l2", "a": "sw2_reach", "b": "sw2_mill", "rect": [0, -37.5, 3, 3.4]},
       {"id": "sw2_f1", "a": "sw2_reach", "b": "sw2_under", "kind": "fall", "at": [-2.6, -16.5]},
       {"id": "sw2_c1", "a": "sw2_under", "b": "sw2_quay", "floors": [{"rect": [9.3, -12.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [9.6, -7.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.3, -2.5, 5.6, 3], "y": 0, "flat": true}], "door": {"at": [7.8, -12.5], "axis": "x", "opens_on": ["foe:sw2_drowned"], "hint": "It holds while something stirs down here."}},
-      {"id": "sw2_l3", "a": "sw2_mill", "b": "sw2_vault", "rect": [-8.25, -40, 3.4, 3], "door": {"opens_on": ["piece:sw2_crack"], "hint": "The wall beside it is cracked, and hollow behind. A pick would tell."}},
-      {"id": "sw2_l4", "a": "sw2_mill", "b": "sw2_lock", "rect": [8.25, -40, 3.4, 3], "door": {"opens_on": ["foe:sw2_miller", "foe:sw2_bow"], "hint": "Not while the wheel room is held."}}
+      {"id": "sw2_l3", "a": "sw2_mill", "b": "sw2_vault", "rect": [-8.25, -46, 3.4, 3], "door": {"opens_on": ["piece:sw2_crack"], "hint": "The wall beside it is cracked, and hollow behind. A pick would tell."}},
+      {"id": "sw2_l4", "a": "sw2_mill", "b": "sw2_lock", "rect": [8.25, -43, 3.4, 3], "door": {"opens_on": ["foe:sw2_miller", "foe:sw2_bow"], "hint": "Not while the wheel room is held."}},
+      {"id": "sw2_l5", "a": "sw2_mill", "b": "sw2_race", "rect": [0, -54.5, 3, 3.4], "door": {"opens_on": ["piece:sw2_sluice"], "hint": "The race runs over the walk. Somewhere there is a sluice.", "look": "gate"}},
+      {"id": "sw2_l6", "a": "sw2_race", "b": "sw2_land", "rect": [0, -73.5, 3, 3.4]},
+      {"id": "sw2_f2", "a": "sw2_race", "b": "sw2_tail", "kind": "fall", "at": [2.6, -64]},
+      {"id": "sw2_c2", "a": "sw2_tail", "b": "sw2_mill", "floors": [{"rect": [7.9, -58.5, 4.8, 3], "y": -4, "flat": true}, {"rect": [8.6, -53.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.4, -48.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -58.5], "axis": "x", "opens_on": ["foe:sw2_eel"], "hint": "It holds while something stirs down here."}}
      ],
      "ents": [
       {"id": "sw2_shrine", "type": "shrine", "room": "sw2_quay", "pos": [-4.6, 1], "yaw": 90},
       {"id": "sw2_drowned", "type": "foe", "kind": "wight", "room": "sw2_under", "pos": [-3, -4], "hp": 0.7, "dmg": 0.75, "chase": true},
       {"id": "sw2_chest", "type": "chest", "gold": 35, "room": "sw2_under", "pos": [-6.5, -8], "mats": {"trout": 1, "iron_ore": 2}},
-      {"id": "sw2_miller", "type": "foe", "kind": "bandit", "room": "sw2_mill", "pos": [-2, -3.5]},
-      {"id": "sw2_bow", "type": "foe", "kind": "poacher", "room": "sw2_mill", "pos": [3, -4.5]},
+      {"id": "sw2_miller", "type": "foe", "kind": "bandit", "room": "sw2_mill", "pos": [-2, -3.5], "role": "striker"},
+      {"id": "sw2_bow", "type": "foe", "kind": "poacher", "room": "sw2_mill", "pos": [3, -4.5], "role": "archer"},
       {"id": "sw2_box", "type": "chest", "gold": 90, "room": "sw2_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"iron_ore": 4, "trout": 2}},
       {"id": "sw2_warder", "type": "foe", "kind": "bandit", "room": "sw2_lock", "pos": [0.5, -1.5], "rank": "elite", "name": "Lock Hand", "hp": 0.9, "dmg": 0.9},
-      {"id": "sw2_down", "type": "stairs", "to": 3, "room": "sw2_mill", "pos": [0, -6.2], "opens_on": ["piece:sw2_sluice"], "hint": "The stair is under water. Somewhere there is a sluice."}
+      {"id": "sw2_down", "type": "stairs", "to": 3, "room": "sw2_land", "pos": [0, -2.6]},
+      {"id": "sw2_ear", "type": "foe", "kind": "thrall", "room": "sw2_quay", "pos": [4.2, 4.2], "chase": true},
+      {"id": "sw2_eel", "type": "foe", "kind": "thrall", "room": "sw2_tail", "pos": [-3, -4], "chase": true}
      ],
      "pieces": [
-      {"id": "sw2_gate", "type": "lever", "room": "sw2_quay", "pos": [2.4, -5.4], "label": "The counterweight", "wants": {"type": "gate", "weight": 1.0, "link": "sw2_l1", "lost": "wakes sw2_drowned"}},
-      {"id": "sw2_long", "type": "lever", "room": "sw2_reach", "pos": [-4, 8.2], "label": "The long log", "wants": {"type": "balance", "strip": [-4, -16.5, 0.9, 7], "drift": 0.8, "gusts": 2, "note": "test: gusts told like a foe's blow"}},
-      {"id": "sw2_short", "type": "lever", "room": "sw2_reach", "pos": [4, -1.2], "label": "The short log", "wants": {"type": "balance", "strip": [4, -25, 0.9, 4], "drift": 1.0, "gusts": 1, "swing": true, "note": "a hanging weight swings across"}},
-      {"id": "sw2_crack", "type": "lever", "room": "sw2_mill", "pos": [-6, 3], "label": "The cracked wall", "wants": {"type": "gather", "skill": "mining", "level": 5, "optional": true}},
-      {"id": "sw2_sluice", "type": "lever", "room": "sw2_lock", "pos": [3, 0], "label": "The sluice", "wants": {"type": "gate", "weight": 1.3, "link": "", "note": "lets the stair run dry"}}
+      {"id": "sw2_gate", "type": "gate", "role": "test", "room": "sw2_quay", "pos": [2.9, -5.7], "label": "The counterweight", "weight": 0.9, "link": "sw2_l1"},
+      {"id": "sw2_wake", "type": "sleeper", "room": "sw2_quay", "foes": ["sw2_ear"], "wakes_on": ["noise:sw2_gate"]},
+      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-4, 5], "gusts": 2, "pattern": "LR"},
+      {"id": "sw2_short", "type": "balance", "role": "twist", "room": "sw2_reach", "pos": [4, -6], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}]},
+      {"id": "sw2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 4, "work": 6, "link": "sw2_l3", "room": "sw2_mill", "pos": [-5.9, 0], "label": "The cracked wall"},
+      {"id": "sw2_sluice", "type": "gate", "role": "twist", "room": "sw2_lock", "pos": [3.2, 0], "yaw": -90, "label": "The sluice", "weight": 0.9, "rank": "guardian", "swing": 2.4, "link": "sw2_l5"},
+      {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 7.4], "rect": [0, -64, 3, 16], "every": 3.0, "pattern": "L", "posts": [[-1.25, 0]]}
      ]
     },
     {
      "start": {"room": "sw3_rest", "pos": [0, 3], "yaw": 0},
      "rooms": [
       {"id": "sw3_rest", "name": "The Last Dry Room", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]]},
-      {"id": "sw3_posts", "name": "The Heron's Steps", "rect": [0, -20, 14, 20], "floor": false, "strips": [{"rect": [0, -11.5, 9, 3]}, {"rect": [-1, -15.4, 1.8, 1.8]}, {"rect": [0, -18.7, 1.8, 1.8]}, {"rect": [0, -23.1, 0.9, 7], "beam": true}, {"rect": [0, -28.3, 9, 3.4]}], "lamps": [], "nav": [[0, 8.5], [-0.6, 7.3], [-1, 4.9, 1], [-1, 4.0], [0, 2.0, 1], [0, 1.0], [0, -8.3]], "moon": [2.6, 1.5, 1.8], "pines": [[-6.7, -3, 90, 1.2]]},
+      {"id": "sw3_posts", "name": "The Heron's Steps", "rect": [0, -20, 14, 20], "floor": false, "strips": [{"rect": [0, -11.5, 9, 3]}, {"rect": [0, -16.6, 0.9, 7.2], "beam": true}, {"rect": [0, -24.2, 0.9, 4.8], "beam": true}, {"rect": [0, -28.3, 9, 3.4]}], "lamps": [], "nav": [[0, 8.5], [0, -0.1], [0, -2.2, 1], [0, -8.3]], "moon": [2.6, 1.5, 1.8], "pines": [[-6.7, -3, 90, 1.2]]},
       {"id": "sw3_under", "name": "The Reeds", "rect": [0, -20, 14, 20], "y": -4, "wall": 8, "water": 0.1, "lamps": [[5.6, 8.8]]},
       {"id": "sw3_weir", "name": "The Weir", "rect": [0, -39, 14, 12], "lamps": [[-6, -5], [6, -5]]},
       {"id": "sw3_vault", "name": "The Root Cellar", "rect": [-13.5, -39, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "sw3_still", "name": "Still Water", "rect": [0, -60, 18, 24], "floor": false, "laws": ["beam", "no_dodge"], "strips": [{"rect": [0, -49.5, 8, 3]}, {"rect": [0, -59.5, 1.4, 17], "beam": true}, {"rect": [0, -70, 9, 4]}], "lamps": [[-3.4, 10.6], [3.4, 10.6]], "open": true, "nav": [[0, 10.5], [0, -9.6]], "moon": [0, 0, 4.2], "pines": [[-8.7, 3, 90, 1.6], [8.7, -5, -90, 1.7], [-8.7, -9, 90, 1.1]]},
-      {"id": "sw3_deep", "name": "Under Still Water", "rect": [0, -60, 18, 24], "y": -4, "wall": 8, "water": 0.12, "lamps": [[6.5, 10.8]]}
+      {"id": "sw3_span", "name": "The Open Weir", "rect": [0, -57, 12, 18], "floor": false, "laws": ["no_dodge", "wind"], "strips": [{"rect": [0, -49.2, 2.4, 2.4], "rail": true}, {"rect": [0, -55.2, 2.4, 9.6]}, {"rect": [0, -63, 12, 6]}], "lamps": [[-5.2, -8]], "nav": [[0, 8.2], [0, -4.4]], "moon": [-3.8, 2, 1.6], "pines": [[-5.7, 3, 90, 1.2]]},
+      {"id": "sw3_race", "name": "Under the Weir", "rect": [0, -57, 12, 18], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 7.9]]},
+      {"id": "sw3_still", "name": "Still Water", "rect": [0, -81, 18, 24], "floor": false, "laws": ["beam", {"law": "wind", "rate": 0.5}], "strips": [{"rect": [0, -70.5, 8, 3]}, {"rect": [0, -80.5, 1.4, 17], "beam": true}, {"rect": [0, -91, 9, 4]}], "lamps": [[-3.4, 10.6], [3.4, 10.6]], "open": true, "nav": [[0, 10.5], [0, -9.6]], "moon": [0, 0, 4.2], "pines": [[-8.7, 3, 90, 1.6], [8.7, -5, -90, 1.7], [-8.7, -9, 90, 1.1]]},
+      {"id": "sw3_deep", "name": "Under Still Water", "rect": [0, -81, 18, 24], "y": -4, "wall": 8, "water": 0.12, "lamps": [[6.5, 10.8]]}
      ],
      "links": [
       {"id": "sw3_l1", "a": "sw3_rest", "b": "sw3_posts", "rect": [0, -8.5, 3, 3.4]},
@@ -157,9 +170,12 @@
       {"id": "sw3_f1", "a": "sw3_posts", "b": "sw3_under", "kind": "fall", "at": [2.2, -23]},
       {"id": "sw3_c1", "a": "sw3_under", "b": "sw3_rest", "floors": [{"rect": [8.3, -12.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -7.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [7.8, -2.5, 4.6, 3], "y": 0, "flat": true}], "door": {"at": [6.8, -12.5], "axis": "x", "opens_on": ["foe:sw3_reed"], "hint": "It holds while something stirs down here."}},
       {"id": "sw3_l3", "a": "sw3_weir", "b": "sw3_vault", "rect": [-8.25, -39, 3.4, 3], "door": {"opens_on": ["piece:sw3_root"], "hint": "Roots have grown through the boards. An axe would clear them."}},
-      {"id": "sw3_l4", "a": "sw3_weir", "b": "sw3_still", "rect": [0, -46.5, 3, 3.4], "door": {"opens_on": ["foe:sw3_warden"], "hint": "The Weir Warden keeps this door."}},
-      {"id": "sw3_f2", "a": "sw3_still", "b": "sw3_deep", "kind": "fall", "at": [2.6, -60]},
-      {"id": "sw3_c2", "a": "sw3_deep", "b": "sw3_weir", "floors": [{"rect": [10.3, -50.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [10.6, -45.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [9.3, -40.5, 5.6, 3], "y": 0, "flat": true}]}
+      {"id": "sw3_f2", "a": "sw3_still", "b": "sw3_deep", "kind": "fall", "at": [2.6, -81]},
+      {"id": "sw3_c2", "a": "sw3_deep", "b": "sw3_span", "floors": [{"rect": [10.3, -71.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [10.6, -66.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.95, -61.5, 6.3, 3], "y": 0, "flat": true}]},
+      {"id": "sw3_l4", "a": "sw3_weir", "b": "sw3_span", "rect": [0, -46.5, 3, 3.4], "door": {"opens_on": ["foe:sw3_warden"], "hint": "The Weir Warden keeps this door."}},
+      {"id": "sw3_l5", "a": "sw3_span", "b": "sw3_still", "rect": [0, -67.5, 3, 3.4]},
+      {"id": "sw3_f3", "a": "sw3_span", "b": "sw3_race", "kind": "fall", "at": [2.4, -55]},
+      {"id": "sw3_c3", "a": "sw3_race", "b": "sw3_weir", "floors": [{"rect": [7.9, -50.5, 4.8, 3], "y": -4, "flat": true}, {"rect": [8.6, -45.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.4, -40.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -50.5], "axis": "x", "opens_on": ["foe:sw3_pike"], "hint": "It holds while something stirs down here."}}
      ],
      "ents": [
       {"id": "sw3_shrine", "type": "shrine", "room": "sw3_rest", "pos": [-4.6, 1], "yaw": 90},
@@ -167,12 +183,16 @@
       {"id": "sw3_warden", "type": "foe", "kind": "wight", "room": "sw3_weir", "pos": [0, -3], "rank": "elite", "name": "The Weir Warden", "hp": 1.35, "dmg": 0.85},
       {"id": "sw3_cellar", "type": "chest", "gold": 120, "room": "sw3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "iron_ore": 4}},
       {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian"},
-      {"id": "sw3_out", "type": "exit", "room": "sw3_still", "pos": [0, -11], "opens_on": ["foe:sw3_heron"], "hint": "Not while the Heron stands."}
+      {"id": "sw3_out", "type": "exit", "room": "sw3_still", "pos": [0, -11], "opens_on": ["foe:sw3_heron"], "hint": "Not while the Heron stands."},
+      {"id": "sw3_runner", "type": "foe", "kind": "bandit", "room": "sw3_span", "pos": [0, -1.5], "name": "Weir Runner"},
+      {"id": "sw3_pike", "type": "foe", "kind": "wight", "room": "sw3_race", "pos": [-3, -5], "hp": 0.7, "dmg": 0.75, "chase": true},
+      {"id": "sw3_shrine2", "type": "shrine", "room": "sw3_span", "pos": [-4.6, -5.4], "yaw": 90}
      ],
      "pieces": [
-      {"id": "sw3_wind", "type": "lever", "room": "sw3_posts", "pos": [3.6, 8.8], "label": "The weather vane", "wants": {"type": "wind", "dir": [1, 0], "every": 4.0, "push": 1.6, "note": "twist: the wind takes the jumps and the log together"}},
-      {"id": "sw3_log", "type": "lever", "room": "sw3_posts", "pos": [0.5, 1.3], "label": "The log", "wants": {"type": "balance", "strip": [0, -23.1, 0.9, 7], "drift": 1.1, "gusts": 2}},
-      {"id": "sw3_root", "type": "lever", "room": "sw3_weir", "pos": [-6, 3.5], "label": "The roots", "wants": {"type": "gather", "skill": "woodcutting", "level": 8, "optional": true}}
+      {"id": "sw3_log", "type": "balance", "role": "twist", "room": "sw3_posts", "pos": [0, 4], "gusts": 3, "pattern": "RLL", "drift": 0.32},
+      {"id": "sw3_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 6, "work": 6, "link": "sw3_l3", "room": "sw3_weir", "pos": [-5.9, 0], "label": "The roots"},
+      {"id": "sw3_wind", "type": "wind", "role": "twist", "room": "sw3_span", "pos": [0, 8.2], "rect": [0, -54, 2.4, 12], "every": 2.6, "pattern": "LRR"},
+      {"id": "sw3_wire", "type": "balance", "role": "test", "room": "sw3_still", "pos": [0, 8], "gusts": 4, "pattern": "LRRL", "tip": 0.55}
      ]
     }
    ]

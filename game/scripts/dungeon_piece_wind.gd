@@ -202,6 +202,8 @@ func _land() -> void:
 
 func _held() -> bool:
 	if dg.bot != null:
+		if robot() == "hand":
+			return not _through and _left > -_blow_time() and _left <= dg.bot.hand(self, _fresh() * 0.5, _n)
 		var early := robot() != "late" and _left > 0.0 and _left <= (0.1 if robot() != "ok" else 0.5)
 		return robot() != "miss" and not _through and (early or (_left <= 0.0 and _left > -_blow_time() and not (robot() == "late" and _left > -0.1)))
 	return Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_E) or dg.ui._touch != -1

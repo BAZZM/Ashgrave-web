@@ -330,13 +330,14 @@ func _look(letter: String) -> Vector3:
 	return {"L": -right, "R": right, "U": fore}.get(letter, -fore)
 
 
-## How the robot answers: --answer=<mode>[,<mode>...], one for each try, the last for all that follow. perfect
-## (default), ok, late, miss, wrong, or mix (a person's hand: seeded errors around the perfect moment). "" without a robot.
+## How the robot answers: --answer=<mode>[,<mode>...], one for each try, the last for all that follow: perfect,
+## ok, late, miss, wrong, or mix (a person's hand: seeded errors around the perfect moment). "" without a robot, and "hand"
+## with no --answer: then the player the robot is (dungeon_bot.gd MODELS) decides each answer, hand().
 func robot() -> String:
 	if dg.bot == null:
 		return ""
 	if _modes.is_empty():
-		_modes = PackedStringArray(["perfect"])
+		_modes = PackedStringArray(["hand"])
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--answer="):
 				_modes = a.trim_prefix("--answer=").split(",")
@@ -346,6 +347,8 @@ func robot() -> String:
 ## Seconds before the blow at which the robot answers the `n`th gust of this try (-INF: never).
 func robot_at(total: float, n: int) -> float:
 	match robot():
+		"hand":
+			return dg.bot.hand(self, perfect(total) * 0.6, n)
 		"perfect", "wrong":
 			return perfect(total) * 0.6
 		"ok":

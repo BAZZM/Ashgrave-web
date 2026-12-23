@@ -203,7 +203,7 @@ func bot_hint() -> Dictionary:
 		if (dg.hero_pos - position).length() > 0.5 and not dg.air and _under().is_empty() and gone() < 0.0:
 			var near := at(-0.45 if way() > 0.0 else span() + 0.45, _entry())
 			return {"do": "go", "at": near} if absf(c_of(dg.hero_pos) - _entry()) > 0.2 else _step()
-	elif robot() == "miss" and gone() > span() * 0.4:
+	elif (robot() == "miss" or (robot() == "hand" and dg.bot.errs(self))) and gone() > span() * 0.4:
 		return {"do": "wait"}
 	return _step()
 

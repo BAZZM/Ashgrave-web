@@ -238,4 +238,5 @@ func bot_hint() -> Dictionary:
 		return {"do": "wait"}
 	if slip():
 		return {"do": "swipe", "dir": "D" if order[_n] != "D" else "U"}
-	return {"do": "swipe", "dir": order[_n]}
+	# A stroke is remembered, not timed: the player may have it wrong (dungeon_bot.gd _puzzle).
+	return {"do": "swipe", "dir": order[_n], "puzzle": true}

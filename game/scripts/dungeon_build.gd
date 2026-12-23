@@ -28,6 +28,8 @@ var _mats := {}
 var _doors := {}
 var _dress: Dress
 var _lean := false
+## Rooms that lie under another (the under-floors).
+var _under := {}
 ## key -> [Vector3, reach, Color]: the pools of light on this floor, the first Mesher.MAX_POOLS of them drawn.
 var _pools := {}
 
@@ -150,7 +152,7 @@ func geometry() -> void:
 	var plan: RefCounted = dg.plan
 	var l := _mesher()
 	_dress = Dress.new(l, theme, _lean)
-	var under := {}
+	var under := _under
 	for a: Dictionary in plan.rooms.values():
 		for b: Dictionary in plan.rooms.values():
 			if a != b and float(a.y) < float(b.y) - 2.0 and (a.rect as Rect2).intersects(b.rect):
@@ -161,7 +163,7 @@ func geometry() -> void:
 		l.dim = _dim(s.room)
 		if s.room == "":
 			part += 1
-		_slab(s, under, 0.0 if s.room != "" else 0.012 + 0.004 * (part % 3))
+		_slab(s, 0.0 if s.room != "" else 0.012 + 0.004 * (part % 3))
 		if not (s.beam or (s.room != "" and not bool(rd.get("floor", true)))):
 			_walls(s)
 	for link: Dictionary in plan.links.values():
@@ -275,25 +277,38 @@ func _room(room: Dictionary, under: bool) -> void:
 		_dress.pine(Vector3(c.x, y, c.y), Vector3.BACK.rotated(Vector3.UP, deg_to_rad(float(p[2]))), float(p[3]))
 
 
-func _slab(s: Dictionary, under: Dictionary, sink: float) -> void:
+## What a surface is made of: its own `look`, or what the kit lays there.
+func look_of(s: Dictionary) -> String:
+	var look := str(s.look)
+	if look != "":
+		return look
+	var r: Rect2 = s.rect
+	if s.beam and minf(r.size.x, r.size.y) <= 0.95:
+		return "log"
+	if s.beam or (s.room != "" and not bool(dg.plan.rooms[s.room].data.get("floor", true))):
+		return "deck"
+	if _under.has(s.room) or theme.kit == "vault":
+		return "stone"
+	return "tatami" if theme.kit == "paper" and s.room != "" else "plank"
+
+
+## What a step on it sounds of (sfx.gd step).
+func step_sound(s: Dictionary) -> String:
+	if s.is_empty():
+		return "stone"
+	if s.room != "" and dg.plan.rooms[s.room].data.has("water"):
+		return "stone"
+	return "wood" if look_of(s) in ["log", "deck", "plank", "wood", "paper", "tatami", "none"] else "stone"
+
+
+func _slab(s: Dictionary, sink: float) -> void:
 	var plan: RefCounted = dg.plan
 	var r: Rect2 = s.rect
 	var rd: Dictionary = plan.rooms[s.room].data if s.room != "" else {}
 	var strip: bool = s.room != "" and not bool(rd.get("floor", true))
-	var look: String = s.look
+	var look := look_of(s)
 	if look == "none":
 		return  # drawn by a piece (a floor that tears)
-	if look == "":
-		if s.beam and minf(r.size.x, r.size.y) <= 0.95:
-			look = "log"
-		elif strip or s.beam:
-			look = "deck"
-		elif under.has(s.room) or theme.kit == "vault":
-			look = "stone"
-		elif theme.kit == "paper" and s.room != "":
-			look = "tatami"
-		else:
-			look = "plank"
 	if s.axis != "":
 		_dress.stairs(s)
 	else:
@@ -474,6 +489,23 @@ func door_moves(link: String, open: bool, at_once: bool) -> void:
 	move.call(node.get_node("L"), "position:x", -hw + 0.06 if open else 0.0)
 	move.call(node.get_node("R"), "position:x", hw - 0.06 if open else 0.0)
 	move.call(node.get_node("Seal"), "scale", Vector3.ONE * (0.001 if open else 1.0))
+
+
+## A door held part way up, `k` 0 (shut) to 1 (drawn up): a gate on a chain (dungeon_piece_gate.gd). Its facts open it for good.
+func door_lift(link: String, k: float) -> void:
+	var node: Node3D = _doors.get(link)
+	if node == null:
+		return
+	if node.has_node("Gate"):
+		(node.get_node("Gate") as Node3D).scale.y = lerpf(1.0, 0.09, k)
+	else:
+		node.position.y = float(dg.plan.links[link].door.y) + (float(dg.plan.links[link].door.h) + 0.3) * 0.9 * k
+
+
+## A piece stands in this doorway in place of the door's own leaves (rubble, roots).
+func door_hide(link: String) -> void:
+	if _doors.has(link):
+		(_doors[link] as Node3D).visible = false
 
 
 ## Lamps: a room's `lamps` ([dx, dz] each), or one in its corner. The first MAX_LAMPS of the floor are lit.

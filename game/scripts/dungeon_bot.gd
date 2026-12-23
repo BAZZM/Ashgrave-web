@@ -53,6 +53,8 @@ var _way: Array = []
 var _goal := {}
 ## The points of the way that a jump leads to (a `nav` point with a third number, see _through).
 var _jumps: Array = []
+## Where a "go" hint with `nav` led last.
+var _nav_to := Vector3.INF
 var _t := 0.0
 var _stall := 0.0
 var _best := INF
@@ -84,6 +86,8 @@ var _rest := 0.0
 var _mashed := -9.0
 ## The try at a puzzle going on: {"id", "wrong_at": the answer (counted from 0) that will be wrong, -1 for none, "n"}.
 var _try := {}
+## The same for every piece that was asked of, by its id.
+var _tries := {}
 var _sticks: Array = []
 var _stick := Vector3.ZERO
 var _hint := {}
@@ -175,13 +179,13 @@ func _on_event(event_name: String, args: Dictionary) -> void:
 			_progress()
 		"piece_failed":
 			_progress()
-			_try = {}
+			_tries.erase(args.id)
 			_due = {}
 			_fails[args.id] = int(_fails.get(args.id, 0)) + 1
 			if int(_fails[args.id]) >= FAILS:
 				fail("piece %s failed %d times" % [args.id, FAILS])
 		"piece_solved":
-			_try = {}
+			_tries.erase(args.id)
 			_due = {}
 		"duel_lost":
 			losses += 1
@@ -232,7 +236,26 @@ func _fight(d, delta: float) -> void:
 			d._bot = "perfect"
 		if d.bots != null and "_miss" in d.bots:
 			d.bots._miss = float(_m.miss)
+	_ring(d)
 	_duel_pace(d, delta)
+
+
+## Bells over a pack (dungeon_piece_bells.gd): the foe whose turn it is is taken on first, unless this try is to go wrong.
+func _ring(d) -> void:
+	if not d.laws.has("bell_order") or d.others.is_empty() or not d.e_state in [Duel.EState.IDLE, Duel.EState.RECOVER]:
+		return
+	var p: Node3D = null
+	for q in dg.pieces.values():
+		if q.data.type == "bells" and q.room == dg.room:
+			p = q
+	if p == null or p.slips > 0 or errs(p):
+		return
+	for id in d.laws.bell_order.order:
+		for i in range(-1, d.others.size()):
+			if str((d._enc if i < 0 else d.others[i].enc).get("id", "")).get_slice(":", 2) == str(id):
+				if i >= 0:
+					d.switch_target(i)
+				return
 
 
 ## A fight is played by the frame: at four times real time on a slow machine one frame steps over a whole parry window.
@@ -354,6 +377,14 @@ func _at_goal(dt: float) -> Vector3:
 			_waited = hint.do == "wait" or _waited and hint.do in ["swipe", "mash", "jump"]
 			match str(hint.do):
 				"go":
+					# `nav`: over the room's own ways, not straight there (a thing on the far side of a walkway).
+					if hint.get("nav", false) and hint.at != _nav_to:
+						_nav_to = hint.at
+						_way = []
+						_jumps = []
+						_through(p.room, hint.at)
+						_way.pop_back()
+						return Vector3.ZERO
 					return _to(hint.at, dt, float(hint.get("near", 0.15)), func(): pass)
 				"use":
 					return _use(p.position, p.ent, dt)
@@ -405,6 +436,17 @@ func errs(p: Node3D) -> bool:
 	return int(_try.wrong_at) >= 0
 
 
+## How far a beam's bar runs before this player leans against it.
+func slack() -> float:
+	return float(_m.lag) * 1.5
+
+
+## Seconds to the next press of a chain that is mashed: this player's hand, half as quick in a try that is to go wrong.
+func mash_time(p: Node3D) -> float:
+	var t := maxf(float(_m.mash), 0.125)
+	return maxf(t * (2.0 if errs(p) else 1.0) + _rng.randfn(0.0, float(_m.jitter) * 0.25), 0.06)
+
+
 ## An answer is asked for: given now by a perfect player, else decided on now and given at its time, right or not, even
 ## if the moment is gone by then. A hint with `in` (seconds to the best moment) is answered around that moment, early or
 ## late; one without is answered `lag` after it was seen.
@@ -418,10 +460,11 @@ func _answer(p: Node3D, hint: Dictionary) -> void:
 	var given := hint.duplicate()
 	var late := float(_m.lag)
 	# After a "wait" the piece has kept the robot for the moment: that is a timed answer too, though only late can be played.
-	var timed: bool = hint.has("in") or _waited
+	# A hint marked `puzzle` (a stroke of a sign) is remembered and not timed, whatever came before it.
+	var timed: bool = hint.has("in") or (_waited and not hint.get("puzzle", false))
 	if hint.has("in"):
 		late = float(hint["in"])
-	elif _waited:
+	elif timed:
 		late = 0.0
 	elif hint.do == "mash":
 		late = float(_m.mash) if _t - _mashed < 1.0 else late
@@ -446,10 +489,12 @@ func _answer(p: Node3D, hint: Dictionary) -> void:
 
 ## The try at a puzzle going on, with its wrong answer if this one is to have one.
 func _puzzle(p: Node3D) -> void:
-	if _try.get("id", "") == p.id:
+	_try = _tries.get(p.id, {})
+	if not _try.is_empty():
 		return
 	var chance := float(_m.wrong) * pow(0.4, int(_fails.get(p.id, 0)))
 	_try = {"id": p.id, "n": 0, "wrong_at": _rng.randi() % 3 if _roll(chance) else -1, "since": _t}
+	_tries[p.id] = _try
 
 
 ## A hint may carry `wrong`, the hint a wrong guess would follow (the lantern one would light first): taken for as long as
@@ -523,7 +568,8 @@ func _pick() -> void:
 	var cost := INF
 	var road: Array = []
 	for w: Dictionary in wants:
-		for falls in [false, true]:
+		# What lies under a fall and nowhere else is the price of falling: only the test halls send the robot down for it.
+		for falls in ([false, true] if w.rank == 3 or w.kind == "piece" or dg.hall.get("entrance", {}).get("test", false) else [false]):
 			var r: Array = dg.plan.route(here, w.room, falls)
 			if w.room != here and r.is_empty():
 				continue
@@ -541,6 +587,7 @@ func _pick() -> void:
 	_jumps = []
 	_goal = best
 	_best = INF
+	_nav_to = Vector3.INF
 	_sticks = []
 	_stick = Vector3.ZERO
 	_note("goal %s" % best.name)
@@ -566,22 +613,44 @@ static func _q(p: Vector3) -> Vector2:
 	return Vector2(p.x, p.z)
 
 
-## Across a room to `to`: straight, or along the room's `nav` ([dx, dz] points joined in a line) where it has one. A
-## point written [dx, dz, 1] is parted from the one before it by a gap: the robot jumps, that way and back.
+## Across a room to `to`: straight, or along the room's `nav` ([dx, dz] points joined in a line, which may come back through
+## a point to make a crossing) where it has one, the shortest way over it. A point written [dx, dz, 1] is parted from the
+## one before it by a gap: the robot jumps, that way and back.
 func _through(room: String, to: Vector3) -> void:
 	var nav: Array = dg.plan.rooms[room].data.get("nav", [])
 	if not nav.is_empty():
 		var from: Vector3 = _way[-1] if not _way.is_empty() else dg.hero_pos
-		var pts := nav.map(func(o): return dg.plan.spot(room, o))
+		var pts: Array = []
+		var next := {}  # point: {the one beside it: whether a jump parts them}
+		var was := -1
+		for o: Array in nav:
+			var p: Vector3 = dg.plan.spot(room, o)
+			var k := pts.find_custom(func(q): return _q(q - p).length() < 0.05)
+			if k < 0:
+				k = pts.size()
+				pts.append(p)
+				next[k] = {}
+			if was >= 0 and was != k:
+				next[was][k] = o.size() > 2
+				next[k][was] = o.size() > 2
+			was = k
 		var i := _nearest(pts, from)
 		var j := _nearest(pts, to)
+		var back := {j: j}
+		var queue := [j]
+		while not queue.is_empty() and not back.has(i):
+			var at: int = queue.pop_front()
+			for k: int in next[at]:
+				if not back.has(k):
+					back[k] = at
+					queue.append(k)
 		_way.append(pts[i])
-		while i != j:
-			var was := i
-			i += signi(j - i)
-			_way.append(pts[i])
-			if (nav[maxi(i, was)] as Array).size() > 2:
-				_jumps.append(pts[i])
+		while i != j and back.has(i):
+			var to_: int = back[i]
+			_way.append(pts[to_])
+			if next[i][to_]:
+				_jumps.append(pts[to_])
+			i = to_
 	_way.append(to)
 
 

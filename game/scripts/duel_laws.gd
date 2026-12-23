@@ -14,6 +14,9 @@ extends Node
 ## To add a law: a row in LAWS, and its case in the calls it needs. Its numbers come from the room's data ({"law": "wind",
 ## "rate": 3}), read with num(law, key, default). A law reports to its hall with tell_host(name, args): the hall's bus
 ## carries it as the event "duel_<name>".
+##
+## `Duel.laws` is shared with the fights against groups (docs/GROUP_FIGHTS.md: gap_min, party, ban, ...): a key that is not
+## asked for by name here is not a law of a room, and is left alone.
 
 const Tune := preload("res://scripts/combat_tune.gd")
 const Read := preload("res://scripts/duel_read.gd")
@@ -330,17 +333,27 @@ func _rank(enc: Dictionary) -> int:
 	return i if i >= 0 else 99
 
 
-## The foe in front has taken its last blow. Before its turn, and not called back yet: it falls, the bell tolls, and it
-## stands up with a part of its health. As it lies the duel is in its opening state, which nobody can strike in.
+## A foe has taken its last blow: the one in front, or, where the duel says which (`last_down`, an index in `foes`), that one.
+## Before its turn, and not called back yet: it falls, the bell tolls, and it stands up with a part of its health. As it
+## lies the duel is in its opening state, which nobody can strike in. A duel that can bring a foe back itself (`revive`)
+## does so instead.
 func _called_back() -> bool:
-	var mine := _rank(d._enc)
+	var fallen: Dictionary = d._enc
+	var i := int(d.get(&"last_down")) if d.get(&"last_down") != null else -1
+	if i >= 0 and i < d.foes.size():
+		fallen = d.foes[i].enc
+	var mine := _rank(fallen)
 	var first := mine
-	for o in d.others:
-		first = mini(first, _rank(o.enc))
-	var who := str(d._enc.get("id", "")).get_slice(":", 2)
+	for enc: Dictionary in [d._enc] + d.others.map(func(o): return o.enc):
+		first = mini(first, _rank(enc))
+	var who := str(fallen.get("id", "")).get_slice(":", 2)
 	if first == mine or _risen.has(who):
 		return false
 	_risen[who] = true
+	if i >= 0 and d.has_method(&"revive"):
+		d.call(&"revive", i)
+		_toll(who, first)
+		return true
 	d.fx._restore_time()
 	d.player.play(&"finisher", 1, float(d._wf().finish))
 	d.enemy.play(&"death")
@@ -358,13 +371,16 @@ func _called_back() -> bool:
 	d.posture.reset_foe()
 	d.fx._cam_release()
 	d.create_tween().tween_property(d, "cinematic", 0.0, 0.5)
-	d.hud.banner("OUT OF TURN", Color(0.45, 0.9, 0.65), 1.2)
-	d.hud.caption("The bell calls it back. Another must fall first.")
-	Sfx.ui("bell")
-	var order: Array = d.laws.bell_order.order
-	tell_host("rose", {"id": who, "wanted": str(order[first])})
+	_toll(who, first)
 	var node := d.enemy
 	d.get_tree().create_timer(1.1).timeout.connect(func():
 		if is_instance_valid(node) and d.result == "" and d.enemy == node and d.e_state == Duel.EState.INTRO:
 			node.play(&"taunt"))
 	return true
+
+
+func _toll(who: String, first: int) -> void:
+	d.hud.banner("OUT OF TURN", Color(0.45, 0.9, 0.65), 1.2)
+	d.hud.caption("The bell calls it back. Another must fall first.")
+	Sfx.ui("bell")
+	tell_host("rose", {"id": who, "wanted": str(d.laws.bell_order.order[first])})

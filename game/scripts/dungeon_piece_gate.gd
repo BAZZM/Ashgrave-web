@@ -39,11 +39,8 @@ func setup(_dungeon, _data: Dictionary) -> void:
 func _hang(k: float) -> void:
 	_weight.position.y = lerpf(2.3, 0.45, clampf(k, 0.0, 1.0))
 	var link: Dictionary = dg.plan.links.get(str(data.get("link", "")), {})
-	var doors: Variant = dg.build.get("_doors")
-	if solved() or link.is_empty() or not (doors is Dictionary) or not (doors as Dictionary).has(link.id):
-		return
-	var door: Node3D = doors[link.id]
-	door.position.y = float(link.door.y) + (float(link.door.h) + 0.3) * 0.9 * clampf(k, 0.0, 1.0)
+	if not solved() and not link.is_empty():
+		dg.build.door_lift(link.id, clampf(k, 0.0, 1.0))
 
 
 func near_prompt() -> String:
@@ -185,13 +182,14 @@ func bot_hint() -> Dictionary:
 		return {}
 	if _lock < 0.0:
 		_press_t = clock() + (99.0 if slip_now() else 0.0)
-		if _swing_time() > 0.0 and dg.near.get("id", "") == id and _swing_time() - _swing > 0.2:
+		if _swing_time() > 0.0 and not dg.bot.errs(self) and dg.near.get("id", "") == id and _swing_time() - _swing > 0.2:
 			return {"do": "wait"}
 		return {"do": "use"}
 	if clock() < _press_t:
 		return {"do": "wait"}
-	_press_t = clock() + 0.125
-	return {"do": "mash"}
+	_press_t = clock() + dg.bot.mash_time(self)
+	dg.input_mash()
+	return {"do": "wait"}
 
 
 ## Whether the lift about to begin is to be lost (asked every step, so it is not used up here).
