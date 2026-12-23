@@ -166,7 +166,7 @@ static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String
 	var gw := f.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	var gx := (s.x - gw) * 0.5
 	var gy := s.y * 0.9
-	var a := 0.6 + 0.4 * sin(clock * 3.0)
+	var a := 0.88 + 0.12 * sin(clock * 3.0)
 	hud.draw_string_outline(f, Vector2(gx, gy), go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0, 0, 0, 0.7 * a))
 	hud.draw_string(f, Vector2(gx, gy), go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(BONE.r, BONE.g, BONE.b, a))
 	var bw := bf.get_string_size(build, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x

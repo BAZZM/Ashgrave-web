@@ -166,7 +166,7 @@ func _row_icon(id: String, r: Rect2) -> float:
 	return 66.0 if id != "" and Art.draw_item(h, id, Rect2(r.position + Vector2(6, 13), Vector2(64, 64))) else 0.0
 
 
-## What a recipe makes, as an art.json key: an item, a material or "flask" ("" for a tool, which has no icon).
+## What a recipe makes, as an art.json key: an item, a material "flask", or a tool with its tier ("axe1").
 static func _made_by(r: Dictionary) -> String:
 	var out: Dictionary = r.out
 	if out.has("item"):
@@ -175,4 +175,6 @@ static func _made_by(r: Dictionary) -> String:
 		return out.mat
 	if out.has("flask"):
 		return "flask"
+	if out.has("tool"):
+		return "%s%d" % [out.tool[0], int(out.tool[1])]
 	return ""

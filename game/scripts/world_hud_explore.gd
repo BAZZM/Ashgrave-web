@@ -115,6 +115,9 @@ func draw_title(s: Vector2) -> void:
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
 		h._art_title = true
+		if Look.cel():
+			# Brush ink under the line that says how to begin: it falls on the hero, whatever stands behind.
+			InkUi.stroke(h, Rect2(s.x * 0.5 - 250.0, s.y * 0.9 - 38.0, 500, 56), InkUi.INK, 7, 0.85, "say ")
 		LookUi.title(h, s, h._font, h._clock, stats, ("Build %d" % h.build) + ("" if Run.test_start == "" else "     TEST SAVE: %s" % Run.test_script().call(&"title", Run.test_start)), null if Look.cel() else Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
 		_draw_war_button()
 		return
@@ -424,11 +427,11 @@ func _draw_clan() -> void:
 		var tip: String = cl.hint() + ("" if Look.touch() else Look.keyed("     {C}: back"))
 		var r := Rect2(maxf(h.size.x * 0.5 - 260.0, 480.0), 104, 520, 74)
 		InkUi.slip(h, r)
-		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.why == "" else InkUi.RED)
-		InkUi.words(h, h._font, cl.status(), Vector2(r.get_center().x + 16, r.position.y + 32), 21, Color("#1B6B48") if cl.why == "" else Color("#A8341F"), 430, true)
+		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.good() else InkUi.RED)
+		InkUi.words(h, h._font, cl.status(), Vector2(r.get_center().x + 16, r.position.y + 32), 21, Color("#1B6B48") if cl.good() else Color("#A8341F"), 430, true)
 		InkUi.words(h, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
 	elif cl != null and cl.planting:
-		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
+		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.good() else Color(1.0, 0.6, 0.5), true, 700.0)
 		h._text(cl.hint() + ("" if Look.touch() else Look.keyed("     {C}: back")), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
 
 

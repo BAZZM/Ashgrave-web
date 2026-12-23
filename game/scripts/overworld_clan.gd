@@ -4,12 +4,14 @@ extends RefCounted
 ## rules are clan.gd's; this asks the land whether a square will do, hands the camp's pieces to overworld_build.gd, which
 ## draws them and makes them solid, and moves goods between the bag and the vault.
 
+const Look := preload("res://scripts/look.gd")
 const Clan := preload("res://scripts/clan.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Mats := preload("res://scripts/mats.gd")
 ## Where the vault may stand, from the middle of the square: the first place nothing is in the way.
 const VAULT_AT := [Vector2(-4, 3), Vector2(4, 3), Vector2(-4, -3), Vector2(4, -3), Vector2(-6, 0), Vector2(6, 0), Vector2(0, 6), Vector2(0, -6), Vector2(-7, 7), Vector2(7, 7), Vector2(-7, -7), Vector2(7, -7)]
 
+var beside: Array = []  # while more land is chosen from the clan's own: the free squares that touch it
 var ow: Node
 ## The vault and the banner, as land entities (Overworld._collect_ents adds them).
 var ents: Array = []
@@ -156,6 +158,7 @@ func tick() -> void:
 	why = land.why_not(square) if more else site_why(square)
 	if key == _key and was == why:
 		return
+	beside = land.around().filter(func(q: Array) -> bool: return land.why_not(q) == "") if more and land.owner(square) == "ours" else []
 	_key = key
 	_draw_ghost()
 
@@ -206,6 +209,11 @@ func _vault_at(q: Array) -> Array:
 	return []
 
 
+## Whether to show the choosing as going well: the square is free, or free ones beside the clan's land are marked.
+func good() -> bool:
+	return why == "" or not beside.is_empty()
+
+
 func prompt() -> String:
 	if more:
 		return land.prompt()
@@ -213,6 +221,10 @@ func prompt() -> String:
 
 
 func hint() -> String:
+	if not beside.is_empty():
+		return Look.keyed("It lies beside your own. Press {E} there to claim it.") if not Look.touch() else "It lies beside your own. Tap CLAIM there."
+	if more and why == "":
+		return "A clan's land need not be walled."
 	return "Walk to a square that touches your land." if more else "Walk to the land you want. The gate faces the way you look."
 
 
@@ -342,6 +354,19 @@ func raise_one(p: Array, what: int) -> String:
 
 
 ## Everything the vault can pay for: the next material for each stretch that is behind (the ring's stage says which).
+## What the next stretch costs when the vault cannot pay for a single one, else {}.
+func short_of() -> Dictionary:
+	var to := int(state().stage) + 1
+	var out := {}
+	for k in Clan.edge(state()):
+		if to >= Clan.TIERS.size() or Clan.wall(state(), k)[0] >= to:
+			continue
+		out = Clan.price(state(), k, to)
+		if out.keys().all(func(id: String) -> bool: return int(state().vault.items.get(id, 0)) >= int(out[id])):
+			return {}
+	return out
+
+
 func raise_all() -> String:
 	return "The walls are as strong as anyone knows how to build" if int(state().stage) >= Clan.TIERS.size() - 1 else _pay_for(Clan.edge(state()), int(state().stage))
 
@@ -451,8 +476,12 @@ func _draw_ghost() -> void:
 	var b: Variant = ow.builder()
 	var xfs: Array = []
 	if more:
-		for part in land.posts([square]):
-			xfs.append_array(part)
+		var part: Array = land.posts([square] if beside.is_empty() else beside)
+		if not beside.is_empty():  # seen from inside the walls: poles that stand well over them
+			for i in part[0].size():
+				var foot: Vector3 = part[0][i].origin - Vector3(0, part[0][i].basis.y.length() * 0.5, 0)
+				part[0][i] = Transform3D(Basis.from_scale(Vector3(0.22, 6.0, 0.22)), foot + Vector3(0, 3.0, 0))
+		xfs = part[0] + part[1]
 	else:
 		for p in Clan.camp({"claims": [square], "gate": _gate(), "vault": {"at": v}}):
 			for bx in b.boxes(p):
@@ -468,7 +497,7 @@ func _draw_ghost() -> void:
 	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _ghost_mat == null:
 		_ghost_mat = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA})
-	_ghost_mat.albedo_color = Color(0.35, 1.0, 0.6, 0.4) if why == "" else Color(1.0, 0.3, 0.25, 0.4)  # after it is made: the cel look would grey it
+	_ghost_mat.albedo_color = Color(0.35, 1.0, 0.6, 0.4) if good() else Color(1.0, 0.3, 0.25, 0.4)  # after it is made: the cel look would grey it
 	_ghost.material_override = _ghost_mat
 	ow.add_child(_ghost)
 

@@ -508,9 +508,9 @@ def art(a, all_items, mats, extra=frozenset()):
     if rar != ["common", "uncommon", "rare", "legendary"]:
         err("art: rarities must be common, uncommon, rare, legendary (one frame_<rarity> each)")
     icons = a.get("icons", {})
-    keys = set(all_items) | set(mats) | {"flask"}
+    keys = set(all_items) | set(mats) | {"flask", "axe1", "axe2", "pick1", "pick2"}  # the tools by tier
     for k in sorted(keys - set(icons)):
-        err("art: icons has no row for %s (every item, material and \"flask\" needs one)" % k)
+        err("art: icons has no row for %s (every item, material, tool and \"flask\" needs one)" % k)
     for k, row in icons.items():
         if k not in keys:
             err("art: icons.%s is not an item, a material or \"flask\"" % k)

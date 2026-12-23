@@ -29,6 +29,7 @@ var amount := 0
 var _sure := false
 ## The plan pressed once: pressed again it is let go.
 var _letting := -1
+var _full := ""  # why the clan can hold no more land, after CLAIM LAND was pressed
 ## The vault's open strip: what it holds, its log, or who may take from it.
 var _tab := "vault"
 ## What the vault's slip is about: the thing last pointed at or moved.
@@ -146,8 +147,13 @@ func press(pos: Vector2) -> void:
 	var was := _letting
 	_sure = false
 	_letting = -1
+	_full = ""
 	if _clan().has() and _power_slip().has_point(pos):
 		if h._tap(_more_land()).has_point(pos):
+			_full = _clan().land.full()
+			if _full != "":
+				Sfx.ui("ui_close")
+				return
 			h._close()
 			_clan().land.start()
 		elif h._tap(_less_land()).has_point(pos):
@@ -283,6 +289,7 @@ func _draw_power(st: Dictionary) -> void:
 	InkUi.slip(h, r, 5)
 	_ink("POWER", o + Vector2(24, 34), 15, DIM, false)
 	_ink("%s of %d" % [Clan.said_power(Clan.power(st)), Clan.most(st) * st.members.size() / 100], o + Vector2(92, 36), 22, RUST if open else INK, false)
+	var said := 0
 	var n: int = mini(Clan.most(st) * st.members.size() / int(Clan.POWER.square), 10)
 	for i in n:
 		var at := o + Vector2(38 + i * minf(50.0, 250.0 / n), 70)
@@ -291,8 +298,13 @@ func _draw_power(st: Dictionary) -> void:
 		h.draw_circle(at, 14.5, PAPER)
 		if full > 0.0:
 			h.draw_circle(at, 14.5 * sqrt(full), RUST if open else InkUi.NAVY)
-	_lines("Your land needs %d. Raiders can take the edge of it." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
-	_button(_more_land(), "CLAIM LAND", not open, 19)
+	if _full != "":
+		for line in h._wrap(_full + ".", 16, r.size.x - 44):
+			_ink(line, o + Vector2(24, 112 + 22 * said), 16, RUST, false)
+			said += 1
+	else:
+		_lines("Your land needs %d. Raiders can take the edge of it." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
+	_button(_more_land(), "CLAIM LAND", not open and _full == "", 19)
 	_button(_less_land(), "LET THIS SQUARE GO", false, 15)
 
 
@@ -352,6 +364,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 
 	var job: Dictionary = _clan().next_job()
 	var mend: Dictionary = _clan().mending()
+	var short: Dictionary = _clan().short_of()
 	if job.left > 0:
 		var what: String = Clan.TIERS[int(st.stage) + 1].name
 		_head("NEXT: %s, %d TO GO" % [what.to_upper(), job.left], p, 318)
@@ -365,7 +378,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 		_head("WALLS", p, 318)
 		_ink("Stone all round. Nothing stronger is known yet.", o + Vector2(34, 354), 17, INK, false)
 	if job.left > 0:
-		_button(_raise(), "RAISE WALLS", true)
+		_button(_raise(), "RAISE WALLS", short.is_empty())
 	if mend.left > 0:
 		_button(_mend(), "MEND", true)
 	var pay: String = _clan().words(mend.cost)
@@ -377,8 +390,8 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 	elif tell == "" and mend.left > 0:
 		tell = "%d to mend: %s" % [mend.left, pay if pay != "" else "free"]
 	elif tell == "" and job.left > 0:
-		tell = "Paid from the vault, a stretch at a time."
-	_ink(tell, o + Vector2(34, 444), 16, RUST if _sure or _letting >= 0 else DIM, false, p.size.x - 68)
+		tell = "Paid from the vault, a stretch at a time." if short.is_empty() else "One stretch needs %s in the vault." % _clan().words(short)
+	_ink(tell, o + Vector2(34, 444), 16, RUST if _sure or _letting >= 0 or job.left > 0 and not short.is_empty() and _note() != "" else DIM, false, p.size.x - 68)
 
 	if _clan().plans.count() > 0:
 		_ink("PLANS", o + Vector2(34, 474), 15, DIM, false)

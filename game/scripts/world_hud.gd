@@ -313,6 +313,8 @@ func _input(event: InputEvent) -> void:
 		if screen in ["bag", "shop", "store"] and Look.cel():
 			gear.turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if screen == "talk" and talker.key(event.keycode):
+			return
 		match event.keycode:
 			KEY_E, KEY_SPACE, KEY_ENTER:
 				if not world.started:

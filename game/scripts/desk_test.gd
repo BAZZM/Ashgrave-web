@@ -369,6 +369,44 @@ func _menus() -> void:
 	Input.parse_input_event(e)
 	await _wait(0.2)
 	_say("a real key brings the keys back", look.key("E") == "E")
+	# The clan's page by the mouse: walls the vault cannot pay for say so, and claiming more land shows where.
+	hud.open("clan")
+	await _wait(0.3)
+	var sheet: Variant = hud._part("clan")
+	await _click(sheet._raise().get_center())
+	_say("RAISE WALLS says what is missing (%s)" % sheet._note(), hud.screen == "clan" and sheet._note() != "")
+	await _shot("raise", hud, null)
+	w.clans().state().members[w.clans().me()].power = 100
+	await _click(sheet._more_land().get_center())
+	_say("CLAIM LAND without the power says so (%s)" % sheet._full, hud.screen == "clan" and sheet._full != "")
+	await _shot("claim-weak", hud, null)
+	w.clans().state().members[w.clans().me()].power = 300
+	await _click(sheet._more_land().get_center())
+	_say("CLAIM LAND marks %d free squares (%s)" % [w.clan.beside.size(), w.clan.status()], hud.screen == "" and w.clan.planting and not w.clan.beside.is_empty() and w.prompt() == "")
+	await _wait(6.0)
+	await _shot("claim", hud, null)
+	if not w.clan.beside.is_empty():
+		var q: Array = w.clan.beside[0]
+		w.hero_pos = Vector3(q[0] * 20.0 + 10.0, w.walk_y(q[0] * 20.0 + 10.0, q[1] * 20.0 + 10.0), q[1] * 20.0 + 10.0)
+		await _wait(1.0)
+		_say("in one of them E claims it (%s)" % w.prompt(), w.prompt() == "CLAIM")
+		await _shot("claim-there", hud, null)
+		await _press(KEY_E)
+		_say("and it is the clan's", w.clans().state().claims.size() == 2)
+		w.clan.cancel()
+	# Talk by the keys: on, on, then the marked answer.
+	hud.talk({"name": "Tester", "lines": ["One.", "Two."], "choices": [["Stay a while", "nothing"], ["Farewell", "bye"]]})
+	await _wait(0.2)
+	await _press(KEY_SPACE, 0.0)
+	var on_two: bool = int(hud._talk.i) == 1 and hud.screen == "talk"
+	await _press(KEY_E, 0.0)
+	_say("Space reads on, and E straight after answers nothing yet", on_two and hud.screen == "talk")
+	await _wait(0.6)
+	await _press(KEY_DOWN)
+	_say("down marks the second answer", hud.screen == "talk" and hud.talker._mark == 1)
+	await _shot("talk", hud, null)
+	await _press(KEY_ENTER)
+	_say("down and Enter give the second answer", hud.screen == "")
 	print("PADTEST done fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
 
@@ -386,3 +424,26 @@ func _shot(name: String, hud: Control, spots: GDScript) -> void:
 			await _wait(0.3)
 			get_viewport().get_texture().get_image().save_png(a.trim_prefix("--shots=").path_join(name + ".png"))
 			over.queue_free()
+
+
+func _click(at: Vector2) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = get_tree().root.get_final_transform() * at
+		e.global_position = e.position
+		Input.parse_input_event(e)
+		await _wait(0.1)
+	await _wait(0.3)
+
+
+func _press(code: Key, rest := 0.3) -> void:
+	for down in [true, false]:
+		var e := InputEventKey.new()
+		e.keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await get_tree().process_frame
+	if rest > 0.0:
+		await _wait(rest)

@@ -90,6 +90,24 @@ func rest(secs: float) -> void:
 ## ---- Choosing
 
 
+## Why the clan can hold no more land whatever the square, or "": asked before the hero is sent out to look for some.
+func full() -> String:
+	for q: Array in around():
+		return Clan.may_grow(c.state(), q)
+	return ""
+
+
+## The squares beside the clan's that are not its own.
+func around() -> Array:
+	var out: Array = []
+	for q: Array in c.state().claims:
+		for d in [[0, -1], [1, 0], [0, 1], [-1, 0]]:
+			var by := [q[0] + d[0], q[1] + d[1]]
+			if not by in c.state().claims and not by in out:
+				out.append(by)
+	return out
+
+
 func start() -> void:
 	c.start("", "", "", true)
 
@@ -124,10 +142,14 @@ func ground(q: Array) -> String:
 
 
 func prompt() -> String:
+	if owner(c.square) == "ours":
+		return ""
 	return "BLOCKED" if c.why != "" else "TAKE BACK" if owner(c.square) == "rival" else "CLAIM"
 
 
 func status() -> String:
+	if owner(c.square) == "ours":
+		return "No land beside yours can be claimed" if c.beside.is_empty() else "Walk into a square marked in green"
 	if c.why != "":
 		return c.why
 	return "%s cannot hold this land: take it" % holder(c.square).name if owner(c.square) == "rival" else "This land is free: %d of %s power would hold it" % [c.state().claims.size() + 1, Clan.said_power(Clan.power(c.state()))]

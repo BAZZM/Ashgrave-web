@@ -246,7 +246,7 @@ A new item needs its row here or the lint fails; a new foe likewise. A piece tha
 
 ## Item art (`art.json`, Midjourney lane 1)
 
-`icons` has one row per item (the four tables of `items.json`), per material (`crafting.json`) and for `"flask"`
+`icons` has one row per item (the four tables of `items.json`), per material (`crafting.json`) and for `"flask"` and the tools by tier (`axe1`)
 (the smith's healing flask): `{"icon": "icon_<id>", "rarity": "common" | "uncommon" | "rare" | "legendary"}`.
 `icon` names the file `game/art/<icon>.webp`; `rarity` picks the frame drawn behind it, `game/art/frame_<rarity>.webp`.
 `rarities` is that list of four, in order. Nothing else in the game reads the rarity: it is the frame's colour only.
