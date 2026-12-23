@@ -127,6 +127,7 @@ static func cond(c: String) -> bool:
 		"relic": return d.relics.has(int(rest)) or d.relics.has(float(int(rest)))
 		"tier": return int(d.best_floor) > int(rest)
 		"cleared": return int(_hall_done(rest).get("clears", 0)) > 0  # a dungeon hall (docs/DUNGEONS.md)
+		"opened": return rest in d.ow_opened  # a chest on the land, by its id: the caches on the high places
 		"gate": return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"stands", rest)
 		"item": return d.inventory.has(rest)
 		"skill":
@@ -300,6 +301,7 @@ static func _state_ok(st: Dictionary) -> bool:
 		"find": return cond("relic:%d" % int(st.relic))
 		"win": return cond("tier:%d" % int(st.tier))
 		"clear": return cond("cleared:" + str(st.hall))
+		"open": return cond("opened:" + str(st.chest))
 	return false
 
 
@@ -319,7 +321,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in ["find", "win", "clear"] and _state_ok(step(id)):
+		if active(id) and step(id).do in ["find", "win", "clear", "open"] and _state_ok(step(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -344,7 +346,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in ["find", "win", "clear"] and _state_ok(step(id)):
+	if step(id).do in ["find", "win", "clear", "open"] and _state_ok(step(id)):
 		said.append_array(_advance(id))
 	return said
 
@@ -465,7 +467,7 @@ static func act(action: String) -> Array:
 			var first: Array = [step(id).text]
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
-			while active(id) and step(id).do in ["find", "win", "clear"] and _state_ok(step(id)):
+			while active(id) and step(id).do in ["find", "win", "clear", "open"] and _state_ok(step(id)):
 				for line in _advance(id):
 					Run.captions.append(line)
 				first = [step(id).text] if active(id) else []

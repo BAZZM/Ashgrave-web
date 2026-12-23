@@ -89,7 +89,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		chunk.obstacles.append(Vector3(fire.x, fire.y, 0.8))
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
-		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.25, 150, {"iron_ore": 3, "pine_log": 2})
+		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.25, 150, {"iron_ore": 3, "pine_log": 2}, 150)
 	for i in FOES.size():
 		var at: Vector2 = c + Vector2(FOES[i][1], FOES[i][2])
 		var id := "canopy_foe%d" % i

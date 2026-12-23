@@ -14281,7 +14281,9 @@
   "hall_forest",
   "hall_ruins",
   "hall_moor",
+  "high_prove",
   "cast_beds",
+  "high_five",
   "cast_bells",
   "cast_page",
   "cast_hush",
@@ -16553,6 +16555,118 @@
      "text": "Tell Old Hobb what is down the hole.",
      "to": "hobb",
      "track": "Tell Old Hobb about the hole"
+    }
+   ]
+  },
+  "high_five": {
+   "accept": "I will stand on all five.",
+   "act": 4,
+   "decline": "Not now.",
+   "finish": [
+    "You have stood in more places than anyone I have met. Most of the vale is still down here. Remember that it is."
+   ],
+   "giver": "ranger",
+   "journal": "Six places in the vale stand higher than its troubles. You have stood on every one of them.",
+   "name": "Five High Places",
+   "offer": [
+    "My teacher kept a list of five places she had stood where nobody else had. We learned it before she let us near a blade.",
+    "The top ledge of the Delf. The lookout in Gibbet Wood. The bell loft of the drowned hamlet in Mirefen. The King's keep in Kingsrubble. The needle over the Cinder Stair in the Ashlands.",
+    "She left a chest on each. Open all five. Then come and tell me the needle can be done."
+   ],
+   "order": 601,
+   "requires": ["quest:high_prove"],
+   "reward": {
+    "cinders": 1,
+    "gold": 400,
+    "xp": {
+     "agility": 800
+    }
+   },
+   "steps": [
+    {
+     "chest": "delf_cache",
+     "do": "open",
+     "say": ["The quarry is very quiet from up here. It was never the stone that made the noise."],
+     "text": "Climb the ledges of the Delf, east of Ballusbag, and open the chest on the top ledge.",
+     "track": "Open the chest on top of the Delf"
+    },
+    {
+     "chest": "canopy_cache",
+     "do": "open",
+     "say": ["The whole wood, and one road through it. One warden looks like enough from here. It is not."],
+     "text": "Climb the giant pines of Gibbet Wood, in the west, to the lookout and open the chest there.",
+     "track": "Open the chest at the Gibbet Wood lookout"
+    },
+    {
+     "chest": "mire_cache",
+     "do": "open",
+     "say": ["The bell is cracked. Nobody up here would have been warned of anything."],
+     "text": "Climb the drowned hamlet in the west of Mirefen to its bell loft and open the chest there.",
+     "track": "Open the chest in the hamlet's bell loft"
+    },
+    {
+     "chest": "crown_cache",
+     "do": "open",
+     "say": ["A king stood here to look at what was his. It is a good place to look at what is not."],
+     "text": "Climb the King's keep in Kingsrubble, in the north-east, and open the chest at the top.",
+     "track": "Open the chest on top of the King's keep"
+    },
+    {
+     "chest": "cinder_cache",
+     "do": "open",
+     "say": ["The watch fire is lit. Nobody has been up here to light it."],
+     "text": "Climb the Cinder Stair in the Ashlands, east of the Tower Road, leap to the needle and open the chest there.",
+     "track": "Open the chest on the needle"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Five. She managed four, and left the needle for somebody younger. She meant me.",
+      "I never made that leap. Do not tell the bandits it can be done. They will start looking up."
+     ],
+     "text": "Return to Warden Isolde at the end of the forest road.",
+     "to": "ranger",
+     "track": "Return to Warden Isolde"
+    }
+   ]
+  },
+  "high_prove": {
+   "accept": "I will climb it.",
+   "act": 4,
+   "decline": "Not now.",
+   "finish": ["Keep what was in the chest. It was left for whoever got there."],
+   "giver": "ranger",
+   "journal": "Warden Isolde learned to climb in a school's yard in the Pale Acres. The school is gone. The posts still stand.",
+   "name": "Before the Trees",
+   "offer": [
+    "I did not learn to count trees first. I learned to fall off posts, in a yard in the Pale Acres, north of Ballusbag and east of the Tower Road.",
+    "The school is gone. The yard is not. Climb it to the nest in the blossom tree and open what my teacher left there."
+   ],
+   "order": 600,
+   "requires": ["quest:poach"],
+   "reward": {
+    "gold": 40,
+    "xp": {
+     "agility": 150
+    }
+   },
+   "steps": [
+    {
+     "chest": "prove_cache",
+     "do": "open",
+     "say": ["Copper, oak and dried flowers. Somebody packed this for a pupil who did not come back for it."],
+     "text": "Climb the Proving Ground in the Pale Acres, north of Ballusbag and east of the Tower Road, and open the chest in the nest of the blossom tree.",
+     "track": "Open the chest in the blossom tree"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "You went up the posts in order. Everyone does, the first time.",
+      "She taught that the ground is only one of the places to stand. Most people never look for the others."
+     ],
+     "text": "Return to Warden Isolde at the end of the forest road.",
+     "to": "ranger",
+     "track": "Return to Warden Isolde"
     }
    ]
   },
@@ -21552,6 +21666,14 @@
     "moor": "Color(0.4784, 0.3686, 0.5255, 1.0)",
     "quarry": "Color(0.4314, 0.4157, 0.2824, 1.0)",
     "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)"
+   },
+   "HEIGHTS": {
+    "canopy_cache": ["Vector2(-140.0, -60.0)", "The lookout in Gibbet Wood"],
+    "cinder_cache": ["Vector2(48.0, -200.0)", "The Cinder Stair"],
+    "crown_cache": ["Vector2(180.0, -220.0)", "The King's keep"],
+    "delf_cache": ["Vector2(168.0, -28.0)", "The Delf"],
+    "mire_cache": ["Vector2(-180.0, 140.0)", "The drowned hamlet"],
+    "prove_cache": ["Vector2(26.0, -62.0)", "The Proving Ground"]
    },
    "HOUSES": [
     "Vector2(-26.0, 0.0)",

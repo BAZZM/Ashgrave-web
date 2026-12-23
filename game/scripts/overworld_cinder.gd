@@ -69,7 +69,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			_lantern(t, c + Vector2(q[0], q[1]), g + q[2], block, rock, cap, glow)
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
-		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.75, 320, {"ember_ore": 2, "ashbloom": 3})
+		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.75, 320, {"ember_ore": 2, "ashbloom": 3}, 260)
 	for i in FOES.size():
 		var at: Vector2 = c + Vector2(FOES[i][1], FOES[i][2])
 		var id := "cinder_foe%d" % i

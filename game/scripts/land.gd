@@ -35,6 +35,9 @@ const CINDER_R := 24.0
 const PROVE := Vector2(26, -62)
 const PROVE_Y := 1.35
 const PROVE_R := 20.0
+## The cache on each high place, by its chest's id: where it is and what a quest calls it (quests.gd, step `open`).
+const HEIGHTS := {"prove_cache": [PROVE, "The Proving Ground"], "delf_cache": [DELF, "The Delf"], "canopy_cache": [CANOPY, "The lookout in Gibbet Wood"],
+	"mire_cache": [MIRE, "The drowned hamlet"], "crown_cache": [CROWN, "The King's keep"], "cinder_cache": [CINDER, "The Cinder Stair"]}
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)

@@ -71,12 +71,15 @@ func run() -> void:
 	_say("under", ow.hero_pos.z < middle.y - 0.9 and not ow.mover.on_top(), "at=%.1f,%.1f" % [ow.hero_pos.x - middle.x, ow.hero_pos.z - middle.y])
 	var at: Vector3 = M.CACHE
 	var ore := Run.mat("copper_ore")
+	var feet := Run.skill_xp("agility")
+	Quests._begin("high_prove")  # Warden Isolde's errand waits for this chest
 	_put(Vector2(at.x - 1.3, at.z + 0.9), at.y, Vector2(1, -0.6))
 	bots._ar_step(DT, Vector2.ZERO, true)
 	var near: String = ow.near.get("id", "")
 	if near == M.CACHE_ID:
 		ow.interaction.interact()
-	_say("cache", Run.mat("copper_ore") == ore + 3 and M.CACHE_ID in Run.data.ow_opened, "near=%s ore=%d" % [near, Run.mat("copper_ore") - ore])
+	_say("cache", Run.mat("copper_ore") == ore + 3 and M.CACHE_ID in Run.data.ow_opened and Run.skill_xp("agility") > feet and int(Quests.state("high_prove").step) == 1,
+		"near=%s ore=%d agility=+%d quest_step=%d" % [near, Run.mat("copper_ore") - ore, Run.skill_xp("agility") - feet, int(Quests.state("high_prove").step)])
 	_put(Vector2(3.6, -12.2), 12.4, Vector2(1, 0))
 	t = 0.0
 	while (ow.mover.on_top() or ow.mover.airborne()) and t < 8.0:

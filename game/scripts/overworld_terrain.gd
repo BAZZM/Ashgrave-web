@@ -828,7 +828,8 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 
 
 ## A chest at pos. mats: what it holds besides the garlic and the cinder, {id: count}.
-func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}) -> void:
+## `agility`: Agility XP for reaching it, for a cache on a high place.
+func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}, agility := 0) -> void:
 	var n := Node3D.new()
 	n.position = pos
 	n.rotation.y = spin
@@ -842,7 +843,7 @@ func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: 
 		var band := BoxMesh.new()
 		band.size = Vector3(0.14, 0.76, 0.76)
 		Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
-	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
+	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats, "agility": agility})
 	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 
 

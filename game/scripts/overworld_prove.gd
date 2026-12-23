@@ -86,7 +86,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		t._inst(block, red, Transform3D(Basis.from_scale(Vector3(0.05, 3.4, 0.8)), Vector3(flag.x, g + 3.55, flag.y + 0.5)))
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
-		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.25, 120, {"copper_ore": 3, "oak_log": 4, "marigold": 2})
+		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.25, 120, {"copper_ore": 3, "oak_log": 4, "marigold": 2}, 60)
 	for i in FOES.size():
 		var at: Vector2 = c + Vector2(FOES[i][1], FOES[i][2])
 		var id := "prove_foe%d" % i
