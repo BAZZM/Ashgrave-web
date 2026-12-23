@@ -36,7 +36,7 @@ const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.
 const GROUP := {
 	## no two beats land closer than this
-	gap_min = [0.55, 0.38],
+	gap_min = [0.55, 0.45],
 	## most beats winding up at once, the mark's blow counted
 	pending_max = [2, 3],
 	## after this many beats in a row the whole group rests...
@@ -46,7 +46,7 @@ const GROUP := {
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
-	flank_dmg = [2.4, 1.7],
+	flank_dmg = [2.4, 2.1],
 	## every blow of a group, for each level the foe is above the hero past GAP.free: this much more on top of GAP.dmg
 	gap_dmg = 0.2,
 	## a flank's shot sent back perfectly hurts it this many times more than READ.deflect_mult alone
@@ -96,8 +96,8 @@ const GROUP := {
 	veil_time = [3.5, 5.0],
 	seal_rest = [6.0, 3.0],
 	## set plays: the first may come this long into the fight, the rest between two, and the longest the mark waits for one
-	play_first = [3.0, 1.5],
-	play_rest = [7.0, 4.0],
+	play_first = [2.0, 1.0],
+	play_rest = [4.0, 2.5],
 	play_hold = [2.0, 1.4],
 	## a hexer saves its seal this long for a play that is due
 	play_save = 4.0,

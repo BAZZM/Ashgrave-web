@@ -2,17 +2,17 @@
  "$float": ["chance", "weight", "gap"],
 
  "plays": {
-  "crossfire": {"needs": ["striker", "striker"], "level": 3, "weight": 1.0,
+  "crossfire": {"needs": ["striker", "striker"], "level": 2, "weight": 1.0,
    "steps": [{"who": "striker", "do": "blow"}, {"who": "striker", "do": "blow", "after": "prev", "gap": 0.0}]},
   "pin_and_loose": {"needs": ["striker", "archer"], "level": 4, "weight": 1.0,
    "steps": [{"who": "striker", "do": "combo"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.5}]},
-  "mend_under_guard": {"needs": ["healer", "striker"], "level": 4, "weight": 1.5,
+  "mend_under_guard": {"needs": ["healer", "striker"], "level": 3, "weight": 1.5,
    "steps": [{"who": "healer", "do": "mend"}, {"who": "striker", "do": "combo", "after": "start", "long": true}]},
   "volley": {"needs": ["archer", "archer"], "level": 5, "weight": 1.0,
    "steps": [{"who": "archer", "do": "shot"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.0}]},
   "bind_then_cut": {"needs": ["hexer", "striker"], "level": 8, "weight": 1.5,
    "steps": [{"who": "hexer", "do": "bind"}, {"who": "striker", "do": "blow", "dir": "sealed", "after": "prev", "gap": 0.9}]},
-  "blind_shot": {"needs": ["hexer", "archer"], "level": 12, "weight": 1.0,
+  "blind_shot": {"needs": ["hexer", "archer"], "level": 8, "weight": 1.0,
    "steps": [{"who": "hexer", "do": "veil"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.9}]}
  },
 
@@ -33,11 +33,11 @@
    {"region": "quarry", "hero": 10, "lead": ["brute"], "with": ["bonesetter"], "chance": 0.25},
    {"region": "quarry", "hero": 14, "lead": ["brute"], "with": ["brute", "bonesetter"], "chance": 0.12},
 
-   {"region": "ruins", "hero": 14, "lead": ["keeper"], "with": ["sutra"], "chance": 0.15},
-   {"region": "ruins", "hero": 15, "lead": ["keeper"], "with": ["seer"], "chance": 0.15},
+   {"region": "ruins", "hero": 15, "lead": ["keeper"], "with": ["sutra"], "chance": 0.15},
+   {"region": "ruins", "hero": 16, "lead": ["keeper"], "with": ["seer"], "chance": 0.15},
    {"region": "ruins", "hero": 18, "lead": ["keeper", "seer"], "with": ["keeper", "sutra"], "chance": 0.12},
 
-   {"region": "ashlands", "hero": 18, "lead": ["pyre"], "with": ["tender"], "chance": 0.25},
+   {"region": "ashlands", "hero": 20, "lead": ["pyre"], "with": ["tender"], "chance": 0.25},
    {"region": "ashlands", "hero": 22, "lead": ["pyre"], "with": ["pyre", "tender"], "chance": 0.15}
   ],
   "tower": [

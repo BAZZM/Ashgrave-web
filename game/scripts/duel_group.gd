@@ -863,6 +863,9 @@ func mark_begins(left: float) -> float:
 	for o in d.others:
 		if not (o.beat as Dictionary).is_empty() and _locked(o.beat):
 			locked.append(o.beat)
+	# A beat parried early still counts until the moment it was to land.
+	if _last_land > float(d.stats.time):
+		locked.append({"left": _last_land - float(d.stats.time)})
 	return Tick.q(_clear_of(left + hold, {"blows": []}, locked) - hold)
 
 
