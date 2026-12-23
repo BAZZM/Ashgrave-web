@@ -8,9 +8,13 @@ tables; each has one theme through its weapons and its characters; gear has effe
 | Hall | Door asks for | Theme | Weapons | Armour | Pieces now |
 |---|---|---|---|---|---|
 | Still Water (4) | Blade 4, Agility 3 | white straw, deep blue, red cord; frost | Chill | Mending | all six |
-| Lantern Vault (10) | Blade 10, Guard 10 | soot and lamp amber; fire | Burn | Fire ward | `wickkeepers_hood` |
-| Paper Keep (16) | Blade 16, Guard 14 | paper and ink | Bleed | Paper double | `unwritten_pair` |
-| Twelve Below (20) | Blade 20, Guard 18, Agility 10 | moor stone; cold | Quake | Frost ward | `cairn_plate` |
+| Lantern Vault (10) | Blade 10, Guard 10 | soot and lamp amber; fire | Burn | Fire ward | all six |
+| Paper Keep (16) | Blade 16, Guard 14 | paper and ink | Bleed | Paper double | all six |
+| Twelve Below (20) | Blade 20, Guard 18, Agility 10 | moor stone; cold | Quake | Frost ward | all six |
+
+Tiers follow the doors: Still Water II, Lantern Vault III, Paper Keep V for weapons and IV for armour (its door asks for less
+Guard), Twelve Below V. A hall's armour is a little under the best of its tier; its effect is the difference. Three pieces make
+the set: Heron and Paper are like Duelist, Wickkeeper and Cairn like Warden.
 
 A door is `needs` in `dungeons.json` (`build.py` copies it into `hall_gates.json`), asked by `dungeon_gate.gd` `missing`. A
 hall under way or once cleared stays open. Inside, the main way asks for no skill. The levels are set for the normal XP rate.
@@ -24,7 +28,7 @@ work in fights against foes only: `Duel.gear_fx` is empty in a duel with another
 |---|---|---|
 | Mending | heals a share of full health all the time, a piece (at most 0.4% a second) | 0.08 / 0.11 / 0.14% a second |
 | Fire ward, Frost ward | less from blows of that element, a piece (at most half) | 8 / 12 / 16% |
-| Paper double | takes a landed blow whole; ready as the fight begins, then folded again | 91 / 71 / 59 s |
+| Paper double | takes a landed blow whole; ready as the fight begins, then folded again, sooner with each piece (never under 25 s) | 91 / 71 / 59 s |
 | Bleed | a share of each cut again over 4 s; never the last blow, no combo, leech or posture | 10 / 15 / 20% |
 | Burn | an ember blade's burn is harder | 25 / 50 / 75% |
 | Chill | a frost blade's chill is longer | 1 / 2 / 3 s |
@@ -51,5 +55,5 @@ are pieces the hero does not have. A clear of Still Water gives about four piece
 3. `models/mod_wear.json`: the pieces worn (`items`), a model of its own (`weapons`, `shields`), its colours (`item_dyes`).
 4. Foes: `HALLS` in `tools/tailor_import.py` (`kind@hall`), then `python3 tools/tailor_cast.py`.
 
-See them: `--looktest=proof-line --proof-figs=heron_set,wight --proof-hall=still_water` (a `build.py --looktest` pack).
+See them: `--looktest=proof-line --proof-figs=heron_set,wick_twin,paper_great,cairn_set,wight --proof-hall=still_water` (a `build.py --looktest` pack).
 Check: `node tools/check.js gear`. `--fx=bleed,double` gives a duel robot effects at rank III whatever it wears.
