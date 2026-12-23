@@ -1,6 +1,7 @@
 extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Kit := preload("res://scripts/overworld_kit.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
 	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER"}
@@ -41,12 +42,15 @@ func _check_surroundings(delta: float) -> void:
 			elif e.node != null and d > 75.0:
 				(e.node as Node).queue_free()
 				e.node = null
+				e.erase("dressed_for")
 			if e.node == null:
 				continue
 			var v2: FighterVisual = e.node
 			var home_d: float = (e.pos as Vector3).distance_to(e.home)
 			var walking := 0.0
 			var calm := Land.calm_level(e.get("biome", ""))
+			if e.get("dressed_for") != calm and Kit.dressed() and Kit.heal().foe(v2, calm):
+				e.dressed_for = calm  # its ink shadow and mask say whether it will come for you
 			if calm >= 3 and d < calm_d:
 				calm_d = d
 				calm_foe = e
