@@ -981,6 +981,40 @@ func _changed() -> void:
 	Run.save()
 
 
+## The camp's modelled pieces (overworld_clan_pieces.gd), in the cel look.
+var _pieces: GDScript
+
+
+## What is drawn for piece p of `list`: its model where there is one, in the clan's colour `hue`, else its boxes.
+func _drawn(p: Array, list: Array, hue: Color) -> Array:
+	if not camp_piece(p) or not Look.cel():
+		return boxes(p)
+	if _pieces == null:
+		_pieces = load("res://scripts/overworld_clan_pieces.gd")
+	if not _pieces.OF.has(p[0]):
+		return boxes(p)
+	# Out is away from the banner in the middle of the piece's own land.
+	var o := centre(p)
+	var way := Vector2(0, 1)
+	var near := INF
+	for q in list:
+		if q[0] == "standard" and centre(q).distance_to(o) < near:
+			near = centre(q).distance_to(o)
+			way = o - centre(q)
+	var out: Array = _pieces.parts(self, p, way, hue)
+	# The crest is still a box, laid on the cloth.
+	if p[0] == "standard" and _whole(p) > 0.0 or p[0] == "tenshu" and _whole(p) >= 1.0:
+		var crest: Array = boxes(p).filter(func(bx): return bx[0] == "paper" or bx[0].begins_with("crest_"))
+		if not crest.is_empty():
+			out.append([crest[-1][0], crest[-1][1] * Transform3D(Basis.from_scale(Vector3(1, 1, 1.9) if p[0] == "standard" else Vector3(0.9, 0.9, 1)))])
+	return out
+
+
+## Whether p is one of the clan's own pieces, rather than a homestead's.
+static func camp_piece(p: Array) -> bool:
+	return not ORDER.has(p[0])
+
+
 ## Rebuild the batches, blockers, floor tops and stations from Run.data.builds.
 func _rebuild() -> void:
 	if _root != null:
@@ -1023,7 +1057,7 @@ func _rebuild() -> void:
 		var p: Array = list[i]
 		var def: Dictionary = PIECES[p[0]]
 		_crest = "" if i < mine else String(whose[i - mine].mask)
-		for bx in boxes(p):
+		for bx in _drawn(p, list, cord if i < mine else ow.clan.Clan.CORDS[whose[i - mine].cord]):
 			var key: String = bx[0] if i < mine or bx[0] != "cord" else "cord_" + String(whose[i - mine].cord)
 			if not groups.has(key):
 				groups[key] = []
@@ -1044,13 +1078,16 @@ func _rebuild() -> void:
 		var xfs: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
+		var model: bool = key.begins_with("piece_")
+		mm.mesh = _pieces.mesh(key) if model else Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
 		mm.instance_count = xfs.size()
 		for j in xfs.size():
 			mm.set_instance_transform(j, xfs[j])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = _mat(key)
+		mmi.material_override = Kit.baked_mat() if model else _mat(key)
+		if model:
+			mmi.material_overlay = _pieces.line()
 		_root.add_child(mmi)  # (groups is empty when _root is null)
 
 
