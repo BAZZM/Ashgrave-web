@@ -36,15 +36,15 @@ const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.
 const GROUP := {
 	## no two beats land closer than this
-	gap_min = [0.60, 0.38],
+	gap_min = [0.55, 0.38],
 	## most beats winding up at once, the mark's blow counted
 	pending_max = [2, 3],
 	## after this many beats in a row the whole group rests...
-	phrase_max = [4, 7],
+	phrase_max = [5, 7],
 	## ...for this long
-	breath = [1.8, 1.0],
+	breath = [1.5, 1.0],
 	## flank beats that may land while the mark stands open
-	open_cover = [0, 2],
+	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
 	flank_dmg = [0.75, 1.0],
 	## a parried flank waits this much longer before its next beat
@@ -52,9 +52,9 @@ const GROUP := {
 	## a parried flank beat: share of a parry's posture that goes to the mark
 	flank_posture = [0.35, 0.35],
 	## seconds a flank waits after a beat before it wants the next: [from, to] at each end
-	rest = [[1.6, 2.6], [0.7, 1.5]],
+	rest = [[0.8, 1.6], [0.5, 1.2]],
 	## ...and before its first, or after it was the mark
-	open_after = [1.2, 0.6],
+	open_after = [0.7, 0.4],
 	## the mark, about to begin a combo, waits at most this long for a flank that is ready and would have no room
 	yield_max = [1.0, 0.6],
 	## how long each kind of flank beat winds up (divided by the foe's speed)
@@ -89,6 +89,8 @@ const GROUP := {
 	play_first = [3.0, 1.5],
 	play_rest = [7.0, 4.0],
 	play_hold = [2.0, 1.4],
+	## a hexer saves its seal this long for a play that is due
+	play_save = 4.0,
 }
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}

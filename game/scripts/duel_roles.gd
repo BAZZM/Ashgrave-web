@@ -23,6 +23,7 @@ var _seal := {}
 ## The next seal may be cast from this time on; which of SEALS it will be.
 var _seal_at := 0.0
 var _seal_n := 0
+var _only := ""
 ## The player's dodge refill before Mire stopped it.
 var _regen := 0.0
 var _charges := 0.0
@@ -31,6 +32,8 @@ var _level := 0.0
 ## The set play running (see _start), or {}; seconds until the next may begin; the one before.
 var _play := {}
 var _play_in := 0.0
+## ...and how long one has been due with no moment for it.
+var _play_due := 0.0
 var _last_play := ""
 var _play_n := 0
 
@@ -50,6 +53,10 @@ func _init(conductor: Node) -> void:
 		_level += d.level_of(f.enc) / d.foes.size()
 	_play_in = Tick.q(g.num("play_first"))
 	_seal_n = int(d.roll(0.0, 2.99))
+	# Test aid (duel-group-hex): `--seal=bind`, only that seal.
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--seal="):
+			_only = a.trim_prefix("--seal=")
 
 
 # ---------------------------------------------------------------- what the conductor asks
@@ -87,7 +94,7 @@ func _healer(row: Dictionary) -> Dictionary:
 
 
 func _hexer(row: Dictionary, ctx: Dictionary) -> Dictionary:
-	if _seal_free():
+	if _seal_free() and not _saved_for_play():
 		for i in SEALS.size():
 			var id: String = SEALS[(_seal_n + i) % SEALS.size()]
 			var letter := _striker_side(ctx) if id == "bind" else ""
@@ -215,11 +222,25 @@ func _seal_free() -> bool:
 ## Every beat stays answerable: Bind leaves a dodge (one must be ready), and neither it nor Mire comes where a room law
 ## has taken the dodge away.
 func _fair(id: String, letter: String) -> bool:
+	if _only != "" and id != _only:
+		return false
 	var no_dodge: bool = g.banned("dodge") or (d.law != null and d.law.call(&"has", "no_dodge") == true)
 	match id:
 		"bind": return letter != "" and not no_dodge and d.dodge_charges >= 1.0 and not g.banned(letter)
 		"mire": return not no_dodge
 	return true
+
+
+## A play that opens with a seal is due: the hexer keeps its hand for it a while, and throws a bolt instead.
+func _saved_for_play() -> bool:
+	if _play_in > 0.0 or _play_due > g.num("play_save"):
+		return false
+	var table := Content.dict("groups", "plays")
+	for key in table:
+		if table[key].steps[0].do in SEALS and float(table[key].level) <= _level:
+			if (table[key].needs as Array).all(func(r): return r == g.mark.role or d.others.any(func(o): return o.role == r)):
+				return true
+	return false
 
 
 func _seal_beat(row: Dictionary, id: String, letter: String) -> Dictionary:
@@ -262,6 +283,8 @@ func _land_seal(b: Dictionary) -> void:
 			d.hud.banner("MIRED: DODGES DO NOT REFILL", VIOLET, 1.0)
 		"veil":
 			d.hud.banner("VEILED: WATCH THEIR BODIES", VIOLET, 1.0)
+	if d._bot != "" and g.veiled():
+		print("VEILED %.1f" % time)
 
 
 func _tick_seal(delta: float) -> void:
@@ -291,8 +314,9 @@ func _tick_plays(delta: float) -> void:
 		_run_play(delta)
 		return
 	_play_in = maxf(Tick.q(_play_in - delta), 0.0)
-	# A play opens on a mark that is standing idle, before it picks its next combo, and never in the group's rest.
-	if _play_in > 0.0 or d.e_state != Duel.EState.IDLE or g._rest > 0.0:
+	_play_due = _play_due + delta if _play_in <= 0.0 else 0.0
+	# A play opens on a mark between two combos (idle, or open to the player), and never in the group's rest.
+	if _play_in > 0.0 or not d.e_state in [Duel.EState.IDLE, Duel.EState.OPEN] or g._rest > 0.0:
 		return
 	var table := Content.dict("groups", "plays")
 	var fit: Array = []
@@ -316,7 +340,7 @@ func _tick_plays(delta: float) -> void:
 
 
 ## Who takes each step: a row per step, or [] when the party cannot play it now. A combo is the mark's if the mark has the
-## role; other steps go to the flanks, and the first may fall to the mark (its combo then stands for the blow or shot).
+## role; blows and shots go to the flanks first, else to the mark (its combo then stands for the blow or shot).
 func _fill(steps: Array) -> Array:
 	var used: Array = []
 	for i in steps.size():
@@ -324,14 +348,14 @@ func _fill(steps: Array) -> Array:
 		var pool: Array = d.others.filter(func(o): return (o.beat as Dictionary).get("phase", "queued") == "queued")
 		if s.do == "combo":
 			pool.push_front(g.mark)
-		elif i == 0 and s.do in ["blow", "shot"]:
+		elif s.do in ["blow", "shot"]:
 			pool.append(g.mark)
 		var who := {}
 		for row in pool:
 			if row.role == s.who and not used.any(func(u): return is_same(u, row)):
 				who = row
 				break
-		if who.is_empty():
+		if who.is_empty() or (s.get("dir", "") == "sealed" and is_same(who, g.mark) and _sided().is_empty()):
 			return []
 		match String(s.do):
 			"mend":
@@ -346,6 +370,7 @@ func _fill(steps: Array) -> Array:
 
 func _start(key: String, steps: Array, cast: Array) -> void:
 	_play_n += 1
+	_play_due = 0.0
 	_plays[key] = int(_plays.get(key, 0)) + 1
 	_play = {"key": key, "id": _play_n, "t0": d.stats.time, "hold": 0.0, "combo": [], "steps": []}
 	# The letter a Bind seals is the one the "sealed" blow after it will want.
@@ -380,13 +405,16 @@ func _start(key: String, steps: Array, cast: Array) -> void:
 	_run_play(0.0)
 
 
+## The mark's combos that begin with a cut from a side.
+func _sided() -> Array:
+	return d.ai.combo_pool().filter(func(c): return (c[0] as AttackDef).dir in [AttackDef.Dir.LEFT, AttackDef.Dir.RIGHT] and g._kind_of(c[0]) == "blade")
+
+
 ## The combo the mark brings to a play: `long` the longest it knows, `dir: sealed` one that begins from a side.
 func _mark_combo(s: Dictionary) -> Array:
 	var pool: Array = d.ai.combo_pool()
 	if s.get("dir", "") == "sealed":
-		var sided := pool.filter(func(c): return (c[0] as AttackDef).dir in [AttackDef.Dir.LEFT, AttackDef.Dir.RIGHT] and g._kind_of(c[0]) == "blade")
-		if not sided.is_empty():
-			return d.pick(sided)
+		return d.pick(_sided())
 	if s.get("long", false):
 		var most := 0
 		for c in pool:
@@ -446,7 +474,7 @@ func _hold(more: float) -> void:
 ## Seconds to the first and the last landing of the play's combo, as the mark stands; [] when it is over or gone.
 func _combo_span(spine: Dictionary) -> Array:
 	var blows: Array = spine.blows
-	if d.e_state == Duel.EState.IDLE and is_same(g._next_combo, _play.combo):
+	if d.e_state in [Duel.EState.IDLE, Duel.EState.OPEN] and is_same(g._next_combo, _play.combo):
 		return [blows[0].land, blows[-1].land]
 	if is_same(d.combo, _play.combo) and d.e_state in [Duel.EState.WINDUP, Duel.EState.RECOVER] and int(spine.left) > 0:
 		return [blows[0].land, blows[int(spine.left) - 1].land]
@@ -463,8 +491,12 @@ func _end_play() -> void:
 
 # ---------------------------------------------------------------- what the conductor tells
 
-func tick(delta: float) -> void:
+## Each step of the fight, an execution or a clash included: the seals wear off.
+func wear(delta: float) -> void:
 	_tick_seal(delta)
+
+
+func tick(delta: float) -> void:
 	_tick_mend(delta)
 	_tick_plays(delta)
 

@@ -284,6 +284,13 @@ func tick(delta: float) -> void:
 	if d.result != "":
 		return
 	_mark_watch()
+	# A seal wears off through an execution too.
+	for a in _bans.keys():
+		_bans[a] = Tick.q(float(_bans[a]) - delta)
+		if float(_bans[a]) <= 0.0:
+			_bans.erase(a)
+	if roles != null:
+		roles.call(&"wear", delta)
 	if frozen():
 		if not _frozen_last:
 			_frozen_last = true
@@ -298,10 +305,6 @@ func tick(delta: float) -> void:
 				o.timer = Tick.q(maxf(float(o.timer) - delta, 0.0))
 		return
 	_frozen_last = false
-	for a in _bans.keys():
-		_bans[a] = Tick.q(float(_bans[a]) - delta)
-		if float(_bans[a]) <= 0.0:
-			_bans.erase(a)
 	if roles != null and roles.has_method(&"tick"):
 		roles.call(&"tick", delta)
 	if d.e_state != Duel.EState.OPEN:

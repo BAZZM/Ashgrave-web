@@ -20,6 +20,7 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
 | `cutscenes.json` | `sequences` (cutscenes: shots of stills with drift and caption lines), `hooks` (which story event plays which), `cards` (the boss title cards) | `cutscene.gd` (`Cutscene.play`, `Cutscene.event`, `Cutscene.boss_card`); section "Cutscenes" below |
 | `loot.json` | Drop tables: `rarities` and their `chances`, `colors`, `kinds` (mob, elite, boss), the eight shared `pools`, a table per foe in `tables`, and the weapons' rarity colours (`weapons`) | `loot.gd` (`Loot.roll`, `roll_kill`, `grant`, `weapon_look`); section "Loot" below |
+| `groups.json` | Group fights: `plays` (set plays), `parties` (who stands together on the land, and tower roles) | `duel_roles.gd`, `Land.party_for()`, `world.gd`; section "Group fights" below |
 | `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
 
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
@@ -119,6 +120,38 @@ Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the 
 `--boss-bot=abbess,raider,gaz:spare` (`boss_bot.gd`, with `--autoplay=gather`) meets and fights them in that order,
 taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the
 scenario (BOSS_SHOTS=DIR saves the pictures).
+
+## Group fights (`groups.json`)
+
+Fights with more than one foe (`docs/GROUP_FIGHTS.md`). Read by `duel_roles.gd` (`plays`), `land.gd` `party_for` and
+`world.gd` (`parties`). A foe's part is `role` in its `foes.json` row: `striker`, `archer`, `healer` or `hexer` (none: from its
+`ranged`). `"ranged": "healer"` gives a healer's look and weak staff cuts.
+
+**`plays`**: short scores for the group, by name.
+
+| Key | What |
+|---|---|
+| `needs` | the role of each step, one entry a step |
+| `level` | the party's mean level (`foes.json` levels) from which it is played |
+| `weight` | how often it is picked among those that fit |
+| `steps` | in order; each `{"who": role, "do": what, ...}` |
+
+A step's `do`: `combo` (the mark's next combo; `"long": true` its longest), `blow` (one blade blow), `shot`, `mend`, or a seal
+(`bind`, `mire`, `veil`). `after` (every step but the first): `prev`, lands `gap` seconds after the step before it has landed,
+or `start`, does not wait. A combo has landed when its last blow has. `gap` 0 means the closest the rules allow (`gap_min`).
+`"dir": "sealed"` on a blow after a `bind`: it comes from the side the seal has taken, so it must be dodged or blocked.
+A flank takes a `blow` or `shot` before the mark does; the mark's combo then stands for it. A play starts only between the mark's
+combos and when every step has someone free for it; a combo that is broken ends it. The times are wishes: the conductor
+moves a beat later whenever a fairness rule asks for it, never earlier.
+
+**`parties.land`**: `region` (a biome of `land.gd`), `hero` (the hero's combat level from which it is met), `lead` (the foes of
+that region it forms round), `with` (one or two who stand by the lead) and `chance`; the chances of the rows that fit one lead
+add up, to 1 at most. Everyone must be the region's `foe`, `alt` or `aid` (its healer) in `land.gd`.
+**`parties.tower`**: per `tier`, the `roles` its foes (`lesser1`-`lesser3`, `elite`, as in `tiers.gd`) play when they fight in a pack.
+
+Test arguments, with `--autoplay=` and `--party=`: `--botheal=S` (the share of chants the bot breaks), `--botseal=S` (the share
+of seals it fails to cut), `--botforget` (it swipes at sealed blows), `--botspend` (mired, it throws a dodge away), `--seal=bind`
+(only that seal), `--revive=I` (foe I stands up again once), and any `Tune.GROUP` number through `--law=mend_rest:3`.
 
 ## Loot (`loot.json`, lane mj6)
 

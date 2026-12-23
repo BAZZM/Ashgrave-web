@@ -429,6 +429,10 @@ var _beat_skip := false
 var _heal_share := 0.6
 var _seal_share := 0.0
 var _forget := false
+## `--botspend`: once mired it dodges at nothing, so that a dodge is missing which must not come back.
+var _spend := false
+## `--revive=<i>`: foe i of the party stands up again once, the first time it has fallen (duel_group.gd `revive`).
+var _revive := -1
 ## The chant already thought about (its length left when last seen), and whether to break it.
 var _chant_left := 0.0
 var _chant_go := false
@@ -441,6 +445,12 @@ func _group_bot() -> bool:
 		_switch_at = d.stats.time
 		d.switch_target(0)
 	_break_chant()
+	if _spend and d.p_state == Duel.PState.READY and d.dodge_charges >= d.dodge_max and d.group.statuses().any(func(s): return s.id == "mire"):
+		d.input_dodge(1)
+		return true
+	if _revive >= 0 and d.group.revive(_revive, 0.3):
+		print("REVIVED %d" % _revive)
+		_revive = -1
 	var list: Array = d.group.beats().filter(func(b): return b.kind != "mend")
 	if list.is_empty() or list[0].mark or d.group.frozen():
 		return false
@@ -529,6 +539,10 @@ func _tick_bot() -> void:
 				_heal_share = float(arg.trim_prefix("--botheal="))
 			elif arg.begins_with("--botseal="):
 				_seal_share = float(arg.trim_prefix("--botseal="))
+			elif arg.begins_with("--revive="):
+				_revive = int(arg.trim_prefix("--revive="))
+			elif arg == "--botspend":
+				_spend = true
 			elif arg == "--botforget":
 				_forget = true
 	if d.group != null and _group_bot():
