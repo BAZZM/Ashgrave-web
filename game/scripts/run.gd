@@ -575,6 +575,13 @@ static func stats() -> Dictionary:
 		st.leech += float(a.get("leech", 0))
 		if a.has("perfect_block"):
 			st.perfect_block = float(a.perfect_block)
+	# A whole set's own numbers (items.json `sets` `stats`), over the bonus it shares with the set it is `like`.
+	var counts := set_counts()
+	for id in counts:
+		if int(counts[id]) >= 3:
+			var more: Dictionary = Items.SETS[id].get("stats", {})
+			for k in more:
+				st[k] += more[k]
 	return st
 
 const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]
@@ -744,8 +751,15 @@ static func is_slain(id: String) -> bool:
 	return data.slain.has(id) or data.tower_slain.has(id)
 
 
+## Three pieces of a set, counting the later sets that are `like` it (items.json `sets`), so a hero who changes one piece
+## at a time for the next tier keeps the bonus.
 static func set_bonus(set_id: String) -> bool:
-	return int(set_counts().get(set_id, 0)) >= 3
+	var n := 0
+	var counts := set_counts()
+	for id in counts:
+		if id == set_id or str(Items.SETS[id].get("like", "")) == set_id:
+			n += int(counts[id])
+	return n >= 3
 
 
 ## A kill's reward. Its loot is rolled on the foe's table (loot.gd); with `ground` (a land fight, whose host lays the loot

@@ -38,7 +38,7 @@ func _items() -> Array:
 		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock; the smith's
 		# weapon rack still shows it, as the ladder's found-only rungs, so the player sees what to hunt.
 		var found_only: bool = Items.info(id).get("loot", false)
-		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon")):
+		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon" or Items.tier(id) >= 4)):
 			out.append(id)
 	if h.tab == "weapon" and h.screen == "shop":
 		var next := Items.next_tier("blade", Run.skill("blade"))

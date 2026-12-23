@@ -24,6 +24,11 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `groups.json` | Group fights: `plays` (set plays), `parties` (who stands together on the land, and tower roles) | `duel_roles.gd`, `Land.party_for()`, `world.gd`; section "Group fights" below |
 | `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
 
+A set in `items.json` `sets` may carry `like` (the id of an older set whose bonus it also gives, so the
+duel code needs no new names) and `stats` (added to the hero's numbers while all three pieces are worn).
+Armour of tier IV and V is `"loot": true`: the smith shows it but never sells it, and `drops` says where
+it is found.
+
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
 caller changed. What `Content` returns is read-only all the way down, as the constants were.
 

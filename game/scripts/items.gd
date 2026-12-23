@@ -78,8 +78,8 @@ static func wieldable(id: String, level: int) -> bool:
 	return gate_skill(id) == "" or level >= tier_level(id)
 
 
-static func tier_limit(skill: String) -> int:
-	return 3 if skill == "guard" else (LADDER.levels as Array).size()
+static func tier_limit(_skill: String) -> int:
+	return (LADDER.levels as Array).size()
 
 
 static func next_tier(skill: String, level: int) -> int:

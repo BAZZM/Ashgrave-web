@@ -1,5 +1,5 @@
 {
- "about": "What the modular figure (?figures=mod, game/scripts/mj_figure.gd) wears. 'default' is the piece list for each body slot with nothing equipped that changes it (pieces are models/mod_<piece>.glb, described in mod_manifest.json). 'kinds' rows then 'items' rows replace whole body slots: a kinds row applies when the id equipped in its item slot (items.json slots: helm, armour, ...) contains one of id_has, or when the hero's look (Items.hero_look 'over') has one of the listed values; an items row applies to that exact item id and wins over kinds. A worn piece whose manifest row lists hides_slots takes the pieces of those slots off (the heir hood hides the default face and hair).",
+ "about": "What the modular figure (?figures=mod, game/scripts/mj_figure.gd) wears. 'default' is the piece list for each body slot with nothing equipped that changes it (pieces are models/mod_<piece>.glb, described in mod_manifest.json). 'kinds' rows then 'items' rows replace whole body slots: a kinds row applies when the id equipped in its item slot (items.json slots: helm, armour, ...) contains one of id_has, or when the hero's look (Items.hero_look 'over') has one of the listed values; an items row applies to that exact item id and wins over kinds. A worn piece whose manifest row lists hides_slots takes the pieces of those slots off (the heir hood hides the default face and hair). 'shields' names the model (models/wpn_<name>.glb, a row in weapons.json) the hero's left hand carries for a shield's id; a shield without a row is not shown.",
  "default": {
   "face": [
    "head_heir_veil"
@@ -182,6 +182,162 @@
    "feet": [
     "feet_keep"
    ]
+  },
+  "ronin_kabuto": {
+   "head": [
+    "head_ronin"
+   ],
+   "hair": [],
+   "face": [
+    "head_heir_veil"
+   ]
+  },
+  "fox_mask": {
+   "head": [
+    "head_fox"
+   ],
+   "hair": [],
+   "face": [
+    "head_heir_veil"
+   ]
+  },
+  "shogun_kabuto": {
+   "head": [
+    "head_shogun"
+   ],
+   "hair": [],
+   "face": [
+    "head_heir_veil"
+   ]
+  },
+  "raven_mask": {
+   "head": [
+    "head_raven"
+   ],
+   "hair": [],
+   "face": [
+    "head_heir_veil"
+   ]
+  },
+  "ronin_plate": {
+   "neck": [],
+   "cloak": [],
+   "kit": [],
+   "torso": [
+    "torso_ronin"
+   ],
+   "arms": [
+    "arms_civ_sleeves_charcoal",
+    "arms_ronin"
+   ],
+   "shoulder_l": [
+    "shoulder_l_ronin"
+   ],
+   "shoulder_r": [
+    "shoulder_r_ronin"
+   ],
+   "legs": [
+    "legs_civ_trousers_soot",
+    "legs_ronin"
+   ],
+   "skirt": [
+    "skirt_ronin"
+   ],
+   "feet": [
+    "feet_tabi_waraji"
+   ]
+  },
+  "fox_wraps": {
+   "neck": [],
+   "cloak": [],
+   "kit": [],
+   "torso": [
+    "torso_fox"
+   ],
+   "arms": [
+    "arms_civ_sleeves_charcoal",
+    "sleeves_fox_short",
+    "arms_fox"
+   ],
+   "shoulder_l": [
+    "shoulder_l_fox"
+   ],
+   "shoulder_r": [
+    "shoulder_r_fox"
+   ],
+   "legs": [
+    "legs_civ_trousers_soot",
+    "legs_fox"
+   ],
+   "skirt": [
+    "skirt_fox"
+   ],
+   "feet": [
+    "feet_tabi_waraji"
+   ]
+  },
+  "shogun_plate": {
+   "neck": [],
+   "cloak": [],
+   "kit": [],
+   "torso": [
+    "torso_shogun"
+   ],
+   "arms": [
+    "arms_civ_sleeves_charcoal",
+    "arms_shogun"
+   ],
+   "shoulder_l": [
+    "shoulder_l_shogun"
+   ],
+   "shoulder_r": [
+    "shoulder_r_shogun"
+   ],
+   "legs": [
+    "legs_civ_trousers_soot",
+    "legs_shogun"
+   ],
+   "skirt": [
+    "skirt_shogun"
+   ],
+   "feet": [
+    "feet_tabi_waraji"
+   ]
+  },
+  "raven_shroud": {
+   "neck": [],
+   "cloak": [],
+   "kit": [],
+   "torso": [
+    "torso_raven"
+   ],
+   "arms": [
+    "arms_civ_sleeves_charcoal",
+    "sleeves_raven_short",
+    "arms_raven"
+   ],
+   "shoulder_l": [
+    "shoulder_l_raven"
+   ],
+   "shoulder_r": [
+    "shoulder_r_raven"
+   ],
+   "legs": [
+    "legs_civ_trousers_soot",
+    "legs_raven"
+   ],
+   "skirt": [
+    "skirt_raven"
+   ],
+   "feet": [
+    "feet_tabi_waraji"
+   ]
   }
+ },
+ "shields": {
+  "ronin_tate": "shield_ronin",
+  "shogun_tate": "shield_shogun",
+  "fox_fan": "shield_fox",
+  "raven_fan": "shield_raven"
  }
 }

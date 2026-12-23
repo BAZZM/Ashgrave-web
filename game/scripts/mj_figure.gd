@@ -1157,6 +1157,15 @@ func _offhand_old(hide_it: bool) -> MeshInstance3D:
 	return old
 
 
+## The hero's shield, when the wear table names a model for it (`shields`); the older shields are not drawn on this body.
+func _shield() -> void:
+	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var what := str((t.get("shields", {}) as Dictionary).get(str(eq.get("shield", "")), "")) if t is Dictionary else ""
+	if what != "":
+		_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % what, _offhand_model.bind(what)))
+
+
 ## The same for what the outfit names for the other hand: it takes the place of the old one held there.
 func _offhand_model(what: String) -> void:
 	var t: Variant = JSON.parse_string((_bytes.get("weapons.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
@@ -1725,6 +1734,7 @@ func _finish(t_worn: int) -> void:
 	_take_over()
 	if _hero:
 		_tier_blade()
+		_shield()
 	elif _man_outfits.get(str(_rv.get(&"_rig_kind"))) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
 		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
 		_wname = str(_man_outfits[str(_rv.get(&"_rig_kind"))].get("weapon", ""))
