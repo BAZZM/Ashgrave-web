@@ -4714,53 +4714,6 @@
    "slot": "armour",
    "upgrade_price": [336, 672]
   },
-  "herons_leash": {
-   "describe": "Binds the guard, 100% damage, Frost",
-   "exists": true,
-   "hero_look": {
-    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
-    "body": "Color(0.62, 0.65, 0.72, 1.0)",
-    "over": {
-     "back_blade": false,
-     "blade": [0.9, 0.06],
-     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
-     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
-     "rune_power": 2.0,
-     "runes": true,
-     "shield_kind": "heater"
-    },
-    "style": "hero"
-   },
-   "hero_look_upgraded": {
-    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
-    "body": "Color(0.62, 0.65, 0.72, 1.0)",
-    "over": {
-     "back_blade": false,
-     "blade": [0.9, 0.06],
-     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
-     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
-     "rune_power": 7.0,
-     "runes": true,
-     "shield_kind": "heater"
-    },
-    "style": "hero"
-   },
-   "info": {
-    "break_mult": 1.25,
-    "damage": 1.0,
-    "drops": "Mire Chanters and Herbalists",
-    "element": "frost",
-    "family": "chain",
-    "lock": 0.2,
-    "loot": true,
-    "name": "Heron's Leash",
-    "price": 1000,
-    "tier": 3,
-    "window": -0.02
-   },
-   "slot": "weapon",
-   "upgrade_price": [600, 1200]
-  },
   "hook_and_chain": {
    "describe": "Binds the guard, 90% damage",
    "exists": true,
@@ -4973,6 +4926,53 @@
    },
    "slot": "shield",
    "upgrade_price": [1500, 3000]
+  },
+  "kingfisher_leash": {
+   "describe": "Binds the guard, 100% damage, Frost",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.25,
+    "damage": 1.0,
+    "drops": "Mire Chanters and Herbalists",
+    "element": "frost",
+    "family": "chain",
+    "lock": 0.2,
+    "loot": true,
+    "name": "Kingfisher's Leash",
+    "price": 1000,
+    "tier": 3,
+    "window": -0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [600, 1200]
   },
   "last_word": {
    "describe": "Heavy cuts, 198% damage, Bleed I: cuts bleed for 10% more",
@@ -6767,7 +6767,7 @@
     "moon_reaper",
     "pine_splitter",
     "hook_and_chain",
-    "herons_leash",
+    "kingfisher_leash",
     "shadow_tether",
     "charm_staff",
     "bell_staff",
@@ -7070,7 +7070,7 @@
      "entries": [
       {
        "chance": 0.06,
-       "id": "herons_leash",
+       "id": "kingfisher_leash",
        "rarity": "uncommon"
       },
       {
@@ -7246,7 +7246,7 @@
      "entries": [
       {
        "chance": 0.06,
-       "id": "herons_leash",
+       "id": "kingfisher_leash",
        "rarity": "uncommon"
       },
       {
@@ -7294,7 +7294,7 @@
         "pyre_greatsword",
         "stormcleaver",
         "moon_reaper",
-        "herons_leash",
+        "kingfisher_leash",
         "bell_staff",
         "gravecutter",
         "oathkeeper",
@@ -7331,7 +7331,7 @@
         "pyre_greatsword",
         "stormcleaver",
         "moon_reaper",
-        "herons_leash",
+        "kingfisher_leash",
         "bell_staff",
         "gravecutter",
         "oathkeeper",
@@ -7705,16 +7705,16 @@
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
     },
-    "herons_leash": {
-     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
-     "rarity": "uncommon"
-    },
     "iron_longsword": {
      "rarity": "common"
     },
     "jade_seal_staff": {
      "a": "Color(0.2471, 0.8784, 0.6902, 1.0)",
      "rarity": "rare"
+    },
+    "kingfisher_leash": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
     },
     "last_word": {
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
@@ -8806,7 +8806,7 @@
        "rarity": "common"
       },
       {
-       "id": "herons_leash",
+       "id": "kingfisher_leash",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -10969,7 +10969,7 @@
        "rarity": "common"
       },
       {
-       "id": "herons_leash",
+       "id": "kingfisher_leash",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -11518,7 +11518,7 @@
        "rarity": "common"
       },
       {
-       "id": "herons_leash",
+       "id": "kingfisher_leash",
        "n": 1,
        "rarity": "rare"
       },
@@ -19327,7 +19327,7 @@
    },
    {
     "buy": 1000,
-    "id": "herons_leash",
+    "id": "kingfisher_leash",
     "sell": 400,
     "starting": false,
     "tab": "weapon"
@@ -21662,19 +21662,6 @@
      "tier": 2,
      "window": 0.03
     },
-    "herons_leash": {
-     "break_mult": 1.25,
-     "damage": 1.0,
-     "drops": "Mire Chanters and Herbalists",
-     "element": "frost",
-     "family": "chain",
-     "lock": 0.2,
-     "loot": true,
-     "name": "Heron's Leash",
-     "price": 1000,
-     "tier": 3,
-     "window": -0.02
-    },
     "hook_and_chain": {
      "break_mult": 1.2,
      "damage": 0.9,
@@ -21710,6 +21697,19 @@
      "tier": 4,
      "trait": "leech",
      "window": 0.05
+    },
+    "kingfisher_leash": {
+     "break_mult": 1.25,
+     "damage": 1.0,
+     "drops": "Mire Chanters and Herbalists",
+     "element": "frost",
+     "family": "chain",
+     "lock": 0.2,
+     "loot": true,
+     "name": "Kingfisher's Leash",
+     "price": 1000,
+     "tier": 3,
+     "window": -0.02
     },
     "last_word": {
      "break_mult": 1.45,

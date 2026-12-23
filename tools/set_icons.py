@@ -60,7 +60,7 @@ SET_ICONS.update({
     "moon_reaper": (["wpn_naginata"], 80, 0, -45),
     "pine_splitter": (["wpn_pole_axe"], 80, 0, -45),
     "hook_and_chain": (["wpn_kusarigama"], 20, 0, -40),
-    "herons_leash": (["wpn_kusarigama"], 20, 0, -40),
+    "kingfisher_leash": (["wpn_kusarigama"], 20, 0, -40),
     "shadow_tether": (["wpn_kusarigama"], 20, 0, -40),
     "charm_staff": (["wpn_charm_staff"], 80, 0, -45),
     "bell_staff": (["wpn_bell_staff"], 80, 0, -45),

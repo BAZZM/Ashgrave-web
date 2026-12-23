@@ -33,11 +33,11 @@ and `effect` (docs/GEAR_EFFECTS.md): effects work on every family. Then `python3
 | Moon Reaper (storm) | polearm | III | Sutra Readers, tower elites |
 | Pine Splitter (breaks guards) | polearm | IV | Bonesetters, tower elites |
 | Hook and Chain | chain | II | smith, 700 |
-| Heron's Leash (frost) | chain | III | Mire Chanters, Herbalists |
+| Kingfisher's Leash (frost) | chain | III | Mire Chanters, Herbalists |
 | Shadow Tether (chains build fast) | chain | V | Pyre Tenders, raiders |
 | Charm Staff (ember) | staff | II | smith, 600 |
 | Bell Staff (storm) | staff | III | Menders, Bell Wraiths |
 | Jade Seal Staff (frost, cuts heal) | staff | IV | Choir Cantors, Penitents |
 
-Jamsheed's random weapon can also be a Moon Reaper, Heron's Leash or Bell Staff. The numbers are a first guess and
+Jamsheed's random weapon can also be a Moon Reaper, Kingfisher's Leash or Bell Staff. The numbers are a first guess and
 have only been fought by the robots.
