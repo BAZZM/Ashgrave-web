@@ -9,7 +9,7 @@ every family the longsword's feel (`Rules.family_feel(family, fair)`), so nothin
 | `twin` | Fast cuts | chains build fastest, combo enders 1.5x | dual | `wpn_twin_t1..5` |
 | `greatsword` | Heavy cuts | 30% of a cut crushes through a guard, CLEAVE 3x | two-handed | `wpn_greatsword_t1..5` |
 | `polearm` (23 Dec) | Long reach | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
-| `chain` (23 Dec) | Binds the guard | `bind`: a cut on a foe that is not open deals nothing but fills its posture as a landed cut would ("BIND") | one-handed | kusarigama |
+| `chain` (23 Dec) | Binds the guard | `bind`: a cut on a foe that is not open deals nothing but fills its posture as a landed cut would ("BIND") | thrown on its chain for side cuts | kusarigama |
 | `staff` (23 Dec) | Feeds the surge | `surge`: every gain of the surge meter 2.5x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
 
 The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind` and `surge` are read with `.get`, so a
@@ -30,13 +30,13 @@ and `effect` (docs/GEAR_EFFECTS.md): effects work on every family. Then `python3
 | Weapon | Family | Tier | Where |
 |---|---|---|---|
 | Watchman's Glaive | polearm | I | smith, 420 garlic |
-| Moon Reaper (storm) | polearm | III | Sutra Readers, tower elites |
-| Pine Splitter (breaks guards) | polearm | IV | Bonesetters, tower elites |
+| Moon Reaper (storm) | polearm | III | Pyre Guards (who carry one), Sutra Readers, tower elites |
+| Pine Splitter (breaks guards) | polearm | IV | Ruin Keepers (who carry one), Bonesetters, tower elites |
 | Hook and Chain | chain | II | smith, 700 |
-| Kingfisher's Leash (frost) | chain | III | Mire Chanters, Herbalists |
+| Kingfisher's Leash (frost) | chain | III | Stone Brutes (who carry one), Mire Chanters, Herbalists |
 | Shadow Tether (chains build fast) | chain | V | Pyre Tenders, raiders |
 | Charm Staff (ember) | staff | II | smith, 600 |
-| Bell Staff (storm) | staff | III | Menders, Bell Wraiths |
+| Bell Staff (storm) | staff | III | Mire Hexers (staff carriers), Menders, Bell Wraiths |
 | Jade Seal Staff (frost, cuts heal) | staff | IV | Choir Cantors, Penitents |
 
 Jamsheed's random weapon can also be a Moon Reaper, Kingfisher's Leash or Bell Staff. The numbers are a first guess and

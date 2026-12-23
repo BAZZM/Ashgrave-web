@@ -48,7 +48,13 @@ const MOVESETS := {
 		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.767, 0.833], "r": [0.833, 1.633]},
 		3: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1]},
 	},
-	# A staff is swung in both hands. The chain and sickle keeps the one-handed cuts (ATTACK).
+	# The chain and sickle is thrown out on its chain for the two side cuts (Throw: wound back at 0.40, the hand out in
+	# front at 0.70); the cuts from above and below stay the one-handed ones (ATTACK).
+	"chain": {
+		0: {"clip": &"Throw", "w": [0.0, 0.40], "s": [0.40, 0.70], "r": [0.70, 1.3667]},
+		1: {"clip": &"Throw", "w": [0.0, 0.40], "s": [0.40, 0.70], "r": [0.70, 1.3667]},
+	},
+	# A staff is swung in both hands.
 	"staff": {
 		0: {"clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.47, 0.40], "r": [0.40, 0.0]},
 		1: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1]},
