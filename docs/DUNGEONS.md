@@ -512,26 +512,24 @@ it with a second verb or a law, and the boss's room is the last use of it. What 
 **Draws.** Figures and fittings further than `SEEN` (`dungeon.gd`), or behind a shut door of another room, are not drawn; a
 door with `"look": "gate"` is seen through for half as far. A new foe is some 15 draws in every room that sees it.
 
-**From the logs** (23 Dec 2026, 3 seeds each, level of the hall; the tables are `2026-12-23-<hall>.md` in the project's
-`dungeons/logs/`). Median time; every one of the 36 runs was cleared and no fight was lost.
+**From the logs** (23 Dec 2026, after the halls were made wide and the hero ran; 3 seeds each, level of the hall; the tables are
+`2026-12-23-wide-<hall>.md` in the project's `dungeons/logs/`, the narrow halls' `2026-12-23-<hall>.md`). Median time. All were cleared; one fight was lost (the new player, once in a run of the Lantern Vault).
 
-| Hall | perfect | good | average | new | average: falls, failed tries, flasks (worst run) | first try of the average, taught / twist |
+| Hall | perfect (1 run) | average | new | average: falls, failed tries, flasks (median) | boss room, average | average's first tries, taught / test / twist |
 |---|---|---|---|---|---|---|
-| `still_water` | 4:13 | 6:31 | 8:19, then 9:00 | 12:18 | 4, 5, 1 | 100% / 60% |
-| `lantern_vault` | 4:28 | 6:58 | 9:23, then 8:51 | 13:01 | 2, 9, 2 | 67% / 8% |
-| `paper_keep` | 3:18 | 6:11 | 8:17 | 11:12 | 2, 6, 1 | 78% / 56% |
-| `twelve` | 3:32 | - | 6:47 | 9:15 (one run) | 1, 10, 0 | no taught ones; its nine pieces 56% / - |
+| `still_water` | 4:55 | 9:50 | 14:04 | 2, 2, 0 | 1:07, then 1:15 (1:53 with a fall) | 100% / 80% / 67% |
+| `lantern_vault` | 5:57 | 10:56 | 14:29 | 1, 7, 0 | 2:05 | 67% / 60% / 50% |
+| `paper_keep` | 3:29 | 8:50 | 11:39 | 1, 4, 1 | 1:29 | 78% / 72% / 56% |
+| `twelve` | 3:54 | 7:23 | 9:42 | 0, 3, 0 | 1:31 | none taught; its nine 71% |
 
-The Lantern Vault's twist lanterns were 0% for the average: with shutters over the relight (`needs`) and burns of 15 and 11 seconds it is
-9:26, 1 flask in the median run, and its twists 33% (four flames), 100% (the carried flame) and 0% (the last statue).
-The Twelve is short for a robot that knows the way; its boss falls to broken posture, so more health hardly lengthens the fight.
+`new` in the Paper Keep and the Twelve is from before the last turns (paper that holds 0.03 to 0.04 s longer, the Unwritten's health 3.6 to 4.1).
+The Heron's room: "then" is after its `guard` went from 3.2 to 4.4 (three runs of floor 3 alone). More health hardly lengthens a boss whose guard is broken; `guard` does, a little.
+Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
+not look for the way, so a person's time is expected at about twice theirs: check it with a copied log. Every hall is still shorter than
+the 15 to 25 minutes wanted, and most rooms under a minute, for a robot: running eats what the longer ways add.
 
-"Then" is the average again after the last turns (Still Water's paddle beam and open weir harder, the great weight lighter;
-longer flames in the Lantern Vault, whose last statue has since gone from two bolts to one). Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
-not look for the way, so a person's time is expected at about twice theirs: check it with a copied log.
-
-Most draws on a floor, floors 1, 2, 3, with the modelled pieces: Still Water 126, 166, 131 (Safe, before them, 104, 107, 94); Lantern Vault
-140, 156, 154 (Safe 89, 104, 104); Paper Keep 168, 176, 157 (Safe 109, 101, 104); The Twelve Below 134, 160, 88 (Safe 91, 93, 73). The check fails above 200.
+Most draws on a floor, floors 1, 2, 3: Still Water 126, 145, 113 (Safe 123, 118, 101); Lantern Vault 131, 134, 137 (Safe 88, 99, 104); Paper
+Keep 150, 137, 146 (Safe 99, 105, 99); The Twelve Below 123, 135, 73 (Safe 90, 79, 73). The aim is 150; the check fails above 200.
 
 ### Modelled pieces
 
