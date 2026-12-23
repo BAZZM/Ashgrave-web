@@ -16,6 +16,26 @@ Tiers follow the doors: Still Water II, Lantern Vault III, Paper Keep V for weap
 Guard), Twelve Below V. A hall's armour is a little under the best of its tier; its effect is the difference. Three pieces make
 the set: Heron and Paper are like Duelist, Wickkeeper and Cairn like Warden.
 
+## The route
+
+A hall's armour is made against the hall, and its blades are made for a later one. The keepers dress against their own
+element, so the armour that drops there (its ward, where it has one) makes the next clear of that hall safer. Its master
+`resist`s the element of its own hall's blades and is `weak` to an earlier hall's (`foes.json`), so the weapons are a
+reason to go on, and a hall is not farmed flat with its own drops.
+
+| Blades from | are the answer to |
+|---|---|
+| Still Water, frost | The Wickkeeper (Lantern Vault), weak to frost |
+| Lantern Vault, ember | The Unwritten (Paper Keep), weak to ember |
+| Paper Keep, bleed | any long fight: it has no element to resist |
+| Twelve Below, guard-break | masters whose guard decides the fight |
+
+The Still Heron resists frost and The Wickkeeper ember. Measured with the average robot (23 Dec, two or three runs a cell, so a
+hint): Still Water's boss room 57 s in plain gear and 63 to 74 s in its own set; the Lantern Vault 511 damage taken in its own
+set against 756 to 927 without; the Paper Keep 715 and 1029 against 831 and 1370. The Twelve Below: 478 and 680 in its own set, 591 and 952 in the Ronin set, and its
+master's room 67 to 70 s against 94 to 96 s with 40 to 84 damage against 242 to 262: the Cairn set is the strongest of the four in its own hall. New halls join by level (`docs/DUNGEONS.md`):
+give the master a `resist` of its hall's element and a `weak` of an earlier hall's.
+
 A door is `needs` in `dungeons.json` (`build.py` copies it into `hall_gates.json`), asked by `dungeon_gate.gd` `missing`. A
 hall under way or once cleared stays open. Inside, the main way asks for no skill. The levels are set for the normal XP rate.
 
@@ -45,8 +65,8 @@ a spare while something is left to grow with it, else sold (`loot.gd` `_wanted`)
 
 ## Drops
 
-`dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 25%, chests 35%, other foes 3%. Six in ten
-are pieces the hero does not have. A clear of Still Water gives about four pieces, so about five clears take all six to rank III. The first clear's reward stays as it was.
+`dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 20%, chests 20%, other foes 2%. Six in ten
+are pieces the hero does not have. A clear with every chest opened gives four to five pieces (counted from the halls of 23 Dec, 8 to 12 chests each; count again when floors change), so about four clears take all six to rank III. The first clear's reward stays as it was.
 
 ## Adding a hall's pieces
 
