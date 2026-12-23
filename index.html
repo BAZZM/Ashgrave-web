@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_c94a926be1.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_b9be7dd96c.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":6270822,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":5919846,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -332,6 +332,15 @@ const engine = new Engine(GODOT_CONFIG);
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
 		var DESK="desk_a8676b3034.wasm",DESK_SIZE=3387224,DESK_ALL=1;
+		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
+		var LAND="land_f1d4cfcece.wasm",LAND_SIZE=1083715;
+		function addOn(file, size, as) {
+			try { engine.config.fileSizes[file] = size; } catch (e) {}
+			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });
+			var start0 = engine.start;
+			engine.start = function () { var a = arguments, me = this; return got.then(function () { return start0.apply(me, a); }); };
+		}
+		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;
@@ -339,10 +348,7 @@ const engine = new Engine(GODOT_CONFIG);
 			if (!lookWant) { lookWant = new URLSearchParams(location.search).get('look') || ''; }
 		} catch (e) {}
 		if (DESK && window.__ag && window.__ag.tier === 'full' && (DESK_ALL || (lookWant !== '' && lookWant !== 'cel'))) {
-			try { engine.config.fileSizes[DESK] = DESK_SIZE; } catch (e) {}
-			var deskP = engine.preloadFile(DESK, 'desk.pck').catch(function (e) { console.warn('desktop add-on not loaded', e); });
-			var start0 = engine.start;
-			engine.start = function () { var a = arguments, me = this; return deskP.then(function () { return start0.apply(me, a); }); };
+			addOn(DESK, DESK_SIZE, 'desk.pck');
 		}
 		engine.startGame({
 			'onProgress': function (current, total) {
