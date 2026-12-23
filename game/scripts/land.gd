@@ -42,6 +42,10 @@ const STRID_Z := -205.0
 const PRIORY := Vector2(292, -122)
 const PRIORY_R := 26.0
 const STRID := Vector2(245.5, -92)
+## Saltcote (23 Dec 2026, docs/SALTCOTE.md): the mill town on the Wharr's north bank in Wharrdale, level ground within
+## SALT_R of SALT. No region of its own: it is Wharrdale with a town on it, built by overworld_salt.gd.
+const SALT := Vector2(406, -22)
+const SALT_R := 28.0
 const WHARR := [Vector2(236, -212), Vector2(240, -150), Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22)]
 
 const ROADS := [
@@ -65,6 +69,8 @@ const ROADS := [
 	[Vector2(328, -28), Vector2(318, -70), Vector2(300, -100), Vector2(292, -114)],
 	[Vector2(284, -122), Vector2(266, -104), Vector2(254, -92), Vector2(256, -130), Vector2(262, -168)],
 	[Vector2(298, -128), Vector2(312, -146), Vector2(322, -160)],
+	# Saltcote: the mill road from Verbeia's altar along the north bank, through the town's main street to the mill gate.
+	[Vector2(328, -28), Vector2(352, -24), Vector2(380, -22), Vector2(406, -22), Vector2(406, -4)],
 	[Vector2(330, 62), Vector2(322, 98), Vector2(318, 120), Vector2(330, 160), Vector2(343, 172)],
 ]
 
@@ -211,6 +217,18 @@ const PLACES := [
 	{"id": "apostles", "type": "spot", "pos": Vector2(346, 180), "label": "The Twelve Gobshites", "r": 8.0},
 	{"id": "skirtful", "type": "spot", "pos": Vector2(420, 176), "label": "Skirtful of Stones", "r": 5.0},
 	{"id": "missus", "type": "npc", "pos": Vector2(414, 170), "label": "Rombald's Missus", "r": 3.0},
+	# Saltcote (docs/SALTCOTE.md): the east's workshop town. Every craft's station in one mill yard, a fence, a rest fire.
+	{"id": "salt_fire", "type": "brazier", "pos": Vector2(410, -16), "label": "Mill Yard Fire", "r": 3.0},
+	{"id": "salt_anvil", "type": "station", "skill": "smithing", "pos": Vector2(394, -12), "label": "Mill Forge", "r": 2.5},
+	{"id": "salt_vats", "type": "station", "skill": "alchemy", "pos": Vector2(418, -10), "label": "Dye Vats", "r": 2.5},
+	{"id": "salt_bench", "type": "station", "skill": "fletching", "pos": Vector2(420, -26), "label": "Bobbin Bench", "r": 2.5},
+	{"id": "salt_range", "type": "station", "skill": "cooking", "pos": Vector2(392, -32), "label": "Canteen Range", "r": 2.5},
+	{"id": "salt_store", "type": "store", "pos": Vector2(398, -26), "label": "The Tally Shop", "r": 3.0},
+	{"id": "titus", "type": "npc", "pos": Vector2(402, -10), "label": "Titus Brass", "r": 2.5},
+	{"id": "nell", "type": "npc", "pos": Vector2(415, -13), "label": "Nell the Dyer", "r": 2.5},
+	{"id": "baz", "type": "npc", "pos": Vector2(414, -30), "label": "Shuttle Baz", "r": 2.5},
+	{"id": "mill", "type": "spot", "pos": Vector2(406, 0), "label": "Saltcote Mill", "r": 5.0},
+	{"id": "weir", "type": "spot", "pos": Vector2(388, 4), "label": "The Weir", "r": 4.0},
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},
@@ -408,6 +426,7 @@ static func height_in(x: float, z: float, b: String) -> float:
 	if x > EAST_X:
 		h += moor_lift(x, z)
 		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
+		h = lerpf(1.1, h, smoothstep(SALT_R - 8.0, SALT_R + 10.0, Vector2(x, z).distance_to(SALT)))
 		h = lerpf(1.2, h, smoothstep(PRIORY_R - 8.0, PRIORY_R + 12.0, Vector2(x, z).distance_to(PRIORY)))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
