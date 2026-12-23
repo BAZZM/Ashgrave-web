@@ -27,7 +27,7 @@ var _from := 0.5
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
-	if not dg.build.models(self, [["hall_counterweight_frame", Transform3D.IDENTITY]]):
+	if not dg.build.models(self, [["hall_counterweight_frame", Transform3D.IDENTITY]], false):
 		boxes(self, [[Vector3(0.22, 3.2, 0.22), Vector3(-0.6, 1.6, 0)], [Vector3(0.22, 3.2, 0.22), Vector3(0.6, 1.6, 0)], [Vector3(1.7, 0.2, 0.3), Vector3(0, 3.2, 0)]], dg.build.mat("wood"))
 	_weight = Node3D.new()
 	add_child(_weight)

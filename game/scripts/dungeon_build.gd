@@ -86,13 +86,16 @@ func box(parent: Node3D, size: Vector3, pos: Vector3, material: String) -> MeshI
 
 
 ## Modelled pieces (docs/DUNGEONS.md) as one mesh under `parent`: `files` is [[file, transform], ...]. False on the phone
-## tier, or when one is not there; the caller then builds its boxes.
-func models(parent: Node3D, files: Array) -> bool:
+## tier, or when one is not there; the caller then builds its boxes. The ink line is a draw call of its own: `ink` false for
+## what stands many times in a view. `posts` are plain boxes in the wood's colour, [[size, at], ...], in the same mesh.
+func models(parent: Node3D, files: Array, ink := true, posts: Array = []) -> bool:
 	var m := _mesher()
 	var d := Dress.new(m, theme, _lean)
 	for f: Array in files:
-		if not d.put(str(f[0]), f[1]):
+		if not d.put(str(f[0]), f[1], ink):
 			return false
+	for b: Array in posts:
+		m.box(b[0], b[1], Dress.shade(theme.wood, 1.25), ink)
 	m.commit(parent, _look_mats())
 	return true
 

@@ -489,8 +489,8 @@ The Twelve is short for a robot that knows the way; its boss falls to broken pos
 longer flames in the Lantern Vault, whose last statue has since gone from two bolts to one). Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
 not look for the way, so a person's time is expected at about twice theirs: check it with a copied log.
 
-Most draws on a floor, floors 1, 2, 3: Still Water 167, 171, 136 (Safe 104, 107, 94); Lantern Vault 141, 164, 166 (Safe 89,
-104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104); The Twelve Below 136, 160, 82 (Safe 91, 93, 73). The check fails above 200.
+Most draws on a floor, floors 1, 2, 3, with the modelled pieces: Still Water 126, 166, 131 (Safe, before them, 104, 107, 94); Lantern Vault
+140, 156, 154 (Safe 89, 104, 104); Paper Keep 168, 176, 157 (Safe 109, 101, 104); The Twelve Below 134, 160, 88 (Safe 91, 93, 73). The check fails above 200.
 
 ### Modelled pieces
 

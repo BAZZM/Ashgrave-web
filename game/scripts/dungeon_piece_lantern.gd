@@ -66,7 +66,7 @@ func setup(_dungeon, _data: Dictionary) -> void:
 
 
 func _post(n: Node3D, first: bool) -> Node3D:
-	if dg.build.models(n, [["hall_lantern_post", Transform3D(Basis.from_scale(Vector3(1.15, 1, 1.15) if first else Vector3.ONE), Vector3.ZERO)]]):
+	if dg.build.models(n, [["hall_lantern_post", Transform3D(Basis.from_scale(Vector3(1.15, 1, 1.15) if first else Vector3.ONE), Vector3.ZERO)]], false):
 		return n
 	boxes(n, [[Vector3(0.12, 1.5, 0.12), Vector3(0, 0.75, 0)], [Vector3(0.5, 0.06, 0.5), Vector3(0, 1.5, 0)], [Vector3(0.56, 0.08, 0.56), Vector3(0, 2.06, 0)],
 		[Vector3(0.7 if first else 0.4, 0.14, 0.7 if first else 0.4), Vector3(0, 0.07, 0)]], dg.build.mat("wood"))

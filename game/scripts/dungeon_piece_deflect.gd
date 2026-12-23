@@ -94,9 +94,8 @@ func _target(i: int, p: Vector3, g: Vector3) -> MeshInstance3D:
 	else:
 		# The modelled frame stands 0.97 under the gong's middle; a higher one is on two posts.
 		var gong: Mesh = dg.build.shape("hall_gong")
-		if gong != null and dg.build.models(n, [["hall_gong_frame", Transform3D(Basis.from_scale(Vector3(1, minf(h / 0.97, 1.0), 1)), Vector3.ZERO)]]):
-			if h > 1.0:
-				boxes(n, [[Vector3(0.14, h - 0.9, 0.14), Vector3(-0.72, -0.9 - (h - 0.9) * 0.5, 0)], [Vector3(0.14, h - 0.9, 0.14), Vector3(0.72, -0.9 - (h - 0.9) * 0.5, 0)]], dg.build.mat("wood"))
+		var posts := [] if h <= 1.0 else [[Vector3(0.14, h - 0.9, 0.14), Vector3(-0.72, -0.9 - (h - 0.9) * 0.5, 0)], [Vector3(0.14, h - 0.9, 0.14), Vector3(0.72, -0.9 - (h - 0.9) * 0.5, 0)]]
+		if gong != null and dg.build.models(n, [["hall_gong_frame", Transform3D(Basis.from_scale(Vector3(1, minf(h / 0.97, 1.0), 1)), Vector3.ZERO)]], false, posts):
 			face_ = dg.build.mesh(gong, n, Vector3.ZERO, dg.build.mat("gold"))
 			if not _order.is_empty():
 				tally(n, _order.find(i) + 1, Vector3(0, -0.95 if h > 1.2 else 1.0, 0.1))

@@ -193,8 +193,8 @@ var _tint := {}
 
 
 ## A modelled piece into this mesh, in the hall's colours; false on the phone tier, or when it is not there: build it then.
-func put(file: String, at := Transform3D.IDENTITY) -> bool:
-	return models and l.model(file, at, true, tint())
+func put(file: String, at := Transform3D.IDENTITY, ink := true) -> bool:
+	return models and l.model(file, at, ink, tint())
 
 
 ## The same from the laptop's pieces (Full tier): 2 m middles, stretched to fit, between two bound ends. Their top is flat
