@@ -540,7 +540,7 @@
       {"id": "pk2_down", "type": "stairs", "room": "pk2_end", "pos": [0, -4.6], "to": 3}
      ],
      "pieces": [
-      {"id": "pk2_run", "type": "falling_floor", "role": "test", "room": "pk2_tear", "pos": [10.75, -2], "rect": [-30.5, 12.25, 17, 12], "tear": 0.46, "map": ["##x###x", "#.##.##", "x####x.", "###.###"]},
+      {"id": "pk2_run", "type": "falling_floor", "role": "test", "room": "pk2_tear", "pos": [10.75, -2], "rect": [-30.5, 12.25, 17, 12], "tear": 0.48, "map": ["##x###x", "#.##.##", "x####xx", "###.###"]},
       {"id": "pk2_climb", "type": "gather", "role": "free", "room": "pk2_peal", "pos": [0, 9.3], "side": true, "kind": "chop", "level": 16, "work": 6, "link": "pk2_l3", "label": "The fallen shelf"},
       {"id": "pk2_glue", "type": "gather", "role": "free", "room": "pk2_hush", "pos": [-11.4, 0], "side": true, "kind": "mine", "level": 15, "work": 5, "link": "pk2_l4", "label": "The set glue"},
       {"id": "pk2_lines_f", "type": "falling_floor", "role": "test", "room": "pk2_lines", "pos": [-8.75, 0], "rect": [-59, -12, 13, 12], "tear": 0.52, "map": ["#.##x", "##x.#", "###=#", "x#.##", "#.##."]},
@@ -744,7 +744,7 @@
      ],
      "pieces": [
       {"id": "tw2_stones", "type": "stones", "room": "tw2_ring", "pos": [0, 0], "facts": ["piece:tw_log", "piece:tw_lamps", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_bolts", "piece:tw_weight", "piece:tw_gale", "piece:tw_mirror", "piece:tw_bells", "foe:tw_sealed"], "need": 9, "marks": [[1, "U"], [4, "R"], [6, "L"], [8, "D"], [11, "R"]]},
-      {"id": "tw_leaves0", "type": "falling_floor", "role": "test", "room": "tw2_leaves", "pos": [0, 15.4], "calm": true, "rect": [-11.5, -51, 9, 11], "tear": 0.42, "map": ["#.#", "##x", "x##", "#.#"]},
+      {"id": "tw_leaves0", "type": "falling_floor", "role": "test", "room": "tw2_leaves", "pos": [0, 15.4], "calm": true, "rect": [-11.5, -51, 9, 11], "tear": 0.42, "map": ["#.#", "##x", "x##", "###"]},
       {"id": "tw_leaves", "type": "falling_floor", "role": "twist", "room": "tw2_leaves", "pos": [0, 0.5], "calm": true, "rect": [-11.5, -66.5, 9, 12], "tear": 0.42, "map": ["##.", "x.#", "##x", ".##", "#x."]},
       {"id": "tw_bolts0", "type": "deflect", "role": "test", "room": "tw2_quiver", "pos": [-7.6, -6.5], "yaw": 90, "label": "The statue", "spots": [[2, -4.5], [0, 4.5]], "targets": [[-7.8, 2.5, 1.8], [-3, -8.2, 1.6]]},
       {"id": "tw_bolts", "type": "deflect", "role": "twist", "room": "tw2_bolts", "pos": [-9.8, 0], "yaw": 90, "label": "The statue", "spots": [[1, -6.5], [3, 0], [1, 6.5]], "targets": [[-9.9, -8.8], [-10.2, 4.6, 2.2], [-2.5, -9.2]], "order": [1, 2, 0], "within": 40},
