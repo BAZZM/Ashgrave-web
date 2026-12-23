@@ -542,7 +542,7 @@
    "level": 20,
    "par": 1500,
    "fall_hurt": 0.12,
-   "entrance": {"quest": "hall_moor", "needs_place": "apostles", "place": "apostles", "at": [0, 0], "yaw": 0},
+   "entrance": {"quest": "hall_moor", "needs_place": "apostles", "place": "apostles", "at": [3.5, 4.5], "yaw": 0},
    "reward": {"gold": 900, "item": "cairn_plate"},
    "return": ["wind", "oath", "no_dodge"],
    "theme": {"kit": "moor", "wall": 4.6},
