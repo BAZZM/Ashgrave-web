@@ -71,7 +71,8 @@ Their logic now lives in part scripts:
 | `tiers.gd` | Tower tier layouts, themes and entities as data. | World |
 | `dungeon.gd`, `dungeon_plan.gd`, `dungeon_build.gd`, `dungeon_hud.gd`, `dungeon_save.gd` | The dungeon halls (scene `hall.tscn`), loaded only when one is entered: the scene and its rules, a floor as maths, its look, its HUD, its save. `docs/DUNGEONS.md`, "Technical contract". | Dungeons |
 | `dungeon_piece.gd`, `dungeon_piece_*.gd` | The puzzle pieces: the interface, and one script a type. | Dungeons |
-| `dungeon_gate.gd` | The halls' entrances on the land (loaded with it). | Dungeons |
+| `dungeon_gate.gd`, `dungeon_gate_look.gd` | The halls' entrances on the land (loaded with it), and what one looks like (loaded near one). | Dungeons |
+| `descent.gd` | The wait on the way down: fetches the halls' pack the first time (scene `descent.tscn`). | Dungeons |
 | `dungeon_bot.gd` | The hall robot, `--autoplay=dungeon --hall=<id>`. | Dungeons |
 | `duel_laws.gd` | Room laws: a hall's room changing a duel's rules. Loaded only by a duel whose host set `laws`. | Dungeons |
 | `land.gd` | The land as data and functions: biomes, river, lake, roads, heights, colours, places, foes. | World (heights/colours: Smoothness, Visual) |

@@ -473,6 +473,26 @@ not look for the way, so a person's time is expected at about twice theirs: chec
 Most draws on a floor, floors 1, 2, 3: Still Water 167, 171, 136 (Safe 104, 107, 94); Lantern Vault 141, 164, 166 (Safe 89,
 104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104). The check fails above 200.
 
+### Modelled pieces
+
+The laptop's hall pieces (`docs/art-to-3d/modular/oni/hall_*.glb`: flat colours, no bones, all of them 0.45 MB) can stand
+for the built ones on Full. The balance log is the first and the only one in so far; the Safe tier keeps the built log.
+
+A `.glb` needs no editor: put it in `game/halls/` and it goes into the halls' pack. `Mesher.model(file, xf)`
+(`dungeon_look.gd`) reads it once with `GLTFDocument` and writes its triangles into the floor's one mesh, with the ink
+line, so it costs no draw and no material. If the file is missing it returns false and the built shape is used.
+
+For each next piece:
+
+1. Copy the `.glb` to `game/halls/`. Check its middle, which way it faces and its size: a step, post or plate must stay the
+   size the plan says (heights and walls are `dungeon_plan.gd`'s, never the model's).
+2. If it never moves (posts, frames, statues' bodies, a gate's jambs): in the function of `dungeon_dress.gd` that builds it, first
+   `if models and l.model("hall_...", xf): return`.
+3. If it moves or lights up (gong, bell, lever arm, door leaves, chest lid, counterweight, a statue's sword and eye): make it
+   where the entity's node is made, with a Mesher of its own, so that it stays one mesh and one draw as now. The part that
+   moves is a file of its own; its middle must be the hinge. Pieces with glowing parts keep the built glow over the model.
+4. Look at it with `--hall-cam`, then compare `HALL SUM draws=` on Full and Safe with before, and run `hall-pack` for the size.
+
 ### Movement pieces
 
 Built and proved in `test_move` (four floors; `node tools/check.js hall-move`). `dungeon_crossing.gd` is what they share: where

@@ -38,6 +38,8 @@ var l: Mesher
 var t := {}
 var kit := "plain"
 var lean := false
+## The laptop's modelled pieces (game/halls/) stand for the built ones: the desktop tier.
+var models := Run.quality_allows("models")
 ## The kits of stone: walls of blocks, stone steps.
 var stony := false
 ## Lamps found while dressing, beyond the stands: [at, reach, colour].
@@ -158,6 +160,8 @@ func _log(r: Rect2, y: float) -> void:
 	var along_x := r.size.x > r.size.y
 	var w := minf(r.size.x, r.size.y)
 	var e := maxf(r.size.x, r.size.y)
+	if models and _modelled_log(r, y, along_x, w, e):
+		return
 	var rad := w * 0.56
 	var frame := Transform3D(Basis(Vector3.BACK, -PI * 0.5) if along_x else Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, y - rad * 0.87, c.y))
 	var bark := Color("#5A4238")
@@ -174,6 +178,24 @@ func _log(r: Rect2, y: float) -> void:
 		var f2 := frame
 		f2.origin += Vector3(o, 0, 0) if along_x else Vector3(0, 0, o)
 		l.turned(f2, [[rad + 0.05, -0.09], [rad + 0.05, 0.09]], 9, Color("#C8B07A"), false)
+
+
+## The same from the laptop's pieces (Full tier): 2 m middles, stretched to fit, between two bound ends. Their top is flat
+## and at the walking height, as the built one's.
+func _modelled_log(r: Rect2, y: float, along_x: bool, w: float, e: float) -> bool:
+	if Mesher.model_of("hall_log_mid").is_empty() or Mesher.model_of("hall_log_end").is_empty():
+		return false
+	var c := r.get_center()
+	var mid := Vector3(c.x, y, c.y)
+	var turn := Basis(Vector3.UP, PI * 0.5) if along_x else Basis.IDENTITY
+	var fat := w / 0.9
+	var run := e - 1.0  # each end is half a metre long
+	var n := maxi(1, int(round(run / 2.0)))
+	for i in n:
+		l.model("hall_log_mid", Transform3D(turn * Basis.from_scale(Vector3(fat, 1.0, run / n * 0.5)), mid + turn * Vector3(0, 0, -run * 0.5 + (i + 0.5) * run / n)))
+	l.model("hall_log_end", Transform3D(turn * Basis.from_scale(Vector3(fat, 1, 1)), mid + turn * Vector3(0, 0, -e * 0.5 + 0.5)))
+	l.model("hall_log_end", Transform3D(turn * Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(fat, 1, 1)), mid + turn * Vector3(0, 0, e * 0.5 - 0.5)))
+	return true
 
 
 ## A slope: treads from the low edge to the high one, a stringer down each side.

@@ -181,6 +181,71 @@ func box(size: Vector3, at: Vector3, c: Color, ink := true, own := 0.0, turn := 
 			_hi.append_array([b + q[0], b + q[2], b + q[1], b + q[0], b + q[3], b + q[2]])
 
 
+## What a model of game/halls/ (plain .glb: no bones, flat colours; made on the laptop, docs/DUNGEONS.md "Modelled pieces")
+## holds, by file: [[points, normals, triangles, colour], ...]. Read once with GLTFDocument, which needs no import. [] if it
+## is not there: the caller then builds its own shape.
+static var _models := {}
+
+
+static func model_of(file: String) -> Array:
+	if _models.has(file):
+		return _models[file]
+	var out: Array = []
+	_models[file] = out
+	var path := "res://halls/%s.glb" % file
+	if not FileAccess.file_exists(path):
+		return out
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	if doc.append_from_buffer(FileAccess.get_file_as_bytes(path), "", st) != OK:
+		return out
+	var root := doc.generate_scene(st)
+	if root == null:
+		return out
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var a := mi.mesh.surface_get_arrays(i)
+			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			out.append([mi.transform * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array), a[Mesh.ARRAY_NORMAL], a[Mesh.ARRAY_INDEX], m.albedo_color if m != null else Color.WHITE])
+	root.free()
+	return out
+
+
+## A model put into the floor's one mesh, so it costs no draw of its own. False: there is no such model.
+func model(file: String, at: Transform3D, ink := true) -> bool:
+	var parts := model_of(file)
+	for p: Array in parts:
+		var pts: PackedVector3Array = p[0]
+		var ns: PackedVector3Array = p[1]
+		var tris: PackedInt32Array = p[2]
+		var col := _col(p[3], 0.0)
+		var k := _v.size()
+		for j in pts.size():
+			_v.append(at * pts[j])
+			_n.append((at.basis * ns[j]).normalized())
+			_c.append(col)
+		for j in tris:
+			_i.append(k + j)
+		if not (ink and inked):
+			continue
+		# The ink line: one corner for each place, its normal the mean of the faces that meet there.
+		var seen := {}
+		var b := _hv.size()
+		var sum: Array = []
+		for j in pts.size():
+			var key := pts[j].snapped(Vector3.ONE * 0.002)
+			if not seen.has(key):
+				seen[key] = sum.size()
+				sum.append(Vector3.ZERO)
+				_hv.append(at * pts[j])
+			sum[seen[key]] += ns[j]
+		for n: Vector3 in sum:
+			_hn.append((at.basis * n).normalized())
+		for j in tris:
+			_hi.append(b + int(seen[pts[j].snapped(Vector3.ONE * 0.002)]))
+	return not parts.is_empty()
+
+
 ## A flat quad, seen from the side `u` x `v` points to: `at` its middle, `u` and `v` half its sides.
 func quad(at: Vector3, u: Vector3, v: Vector3, c: Color, own := 0.0) -> void:
 	var k := _v.size()
