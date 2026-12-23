@@ -55,3 +55,13 @@ torn hems, closed ink line.
 
 `overworld_strid.gd` (lazy, `STEP_STRID` in `overworld_terrain.gd`): everything that stands in the corner; its `open(p)`
 keeps the land's scatter off what it builds.
+
+It is one mesh a chunk (shapes borrowed from `overworld_toff.gd`), one for water, one for lamps; both tiers share the solids. The
+Strid's line: `EAST` to `WEST` (the stride), `FLAT` (4 m), `HIGH` (4.8 m up, double jump), down to the path, back north to the
+first pair of red posts, then a sprint south to `STACK` (9.6 m, the chest `strid_chest`). The boss's ground is south of the
+tower, z -174 to -160.
+
+Pictures and climbs (`strid_bot.gd`, called from `delf_bot.gd`): `node tools/check.js --probe "--autoplay=gather --delf-test
+--strid-shot=N" --viewport=1280x720 --shots=DIR`: 0 and 1 the Strid, 2 the run-up, 3 gatehouse, 4 the nave, 5 the priory from the
+south, 6 cloister, 7 Barden Tower, 8 inside it, 9 the falls, 10 graves, 11 from above. `--strid-test` in its place makes every
+jump, climbs the tower, walks the roads and looks at every place (`STRID <name> ok=`, 27 of them, then `STRID done`).
