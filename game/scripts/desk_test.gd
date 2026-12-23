@@ -400,6 +400,25 @@ func _menus() -> void:
 		await _press(KEY_E)
 		_say("and it is the clan's", w.clans().state().claims.size() == 2)
 		w.clan.cancel()
+	# The page of a finished fort: iron all round, the keep up, then down. (Drawn from the state alone; nothing is built.)
+	var fort: Dictionary = w.clans().state()
+	var kept: Array = [fort.stage, fort.walls.duplicate(true), fort.harm.duplicate(true)]
+	var top: int = w.clan.Clan.TIERS.size() - 1
+	fort.stage = top
+	for k in w.clan.Clan.edge(fort):
+		fort.walls[k] = [top, w.clan.Clan.TIERS[top].health, w.clan.Clan.TIERS[top].health]
+	hud.open("clan")
+	await _wait(0.5)
+	await _shot("clan-iron", hud, null)
+	_say("a wall style for every tier of wall", hud._part("clan").WALLS.size() > top)
+	fort.harm[w.clan.Clan.KEEP] = ["tenshu", 0, 0]
+	hud.queue_redraw()
+	await _wait(0.5)
+	await _shot("clan-keep-down", hud, null)
+	hud._close()
+	fort.stage = kept[0]
+	fort.walls = kept[1]
+	fort.harm = kept[2]
 	# Talk by the keys: on, on, then the marked answer.
 	hud.talk({"name": "Tester", "lines": ["One.", "Two."], "choices": [["Stay a while", "nothing"], ["Farewell", "bye"]]})
 	await _wait(0.2)
