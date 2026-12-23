@@ -1,0 +1,55 @@
+# Toffley and Baht'at Moor (the east land)
+
+Owner, 23 Dec 2026: "expand the map and populate with new village this one can be based on ilkley". As Ballusbag is the
+game's Skipton, **Toffley** (working name; the owner picks the final one) is its Ilkley, in the Medieval Ninja Magic look.
+
+## The land (all in `game/scripts/land.gd`)
+
+The map grows east only: `X_MAX` 220 -> 460, `X_MIN` stays -220, so no old coordinate, chunk or save moves. The east land
+is x > `EAST_X` (220) and z > `EAST_Z` (-60); north of that is out of bounds. North = -z, east = +x.
+
+- **The Wharr** (`WHARR`, `wharr_dist`): a river down from the north, past the town's north side at about z 5-20, out east.
+  One bridge (`BRIDGES` last row, x 319-325, z 5-27): the three-arched packhorse bridge. Stepping stones belong near (352, 19).
+- **Toffley**, region `spa`: within `SPA_R` 38 of `SPA` (330, 62), ground levelled to 1.0. The Grove (main street) is the
+  road running west-east through (296,60) (330,62) (366,66); Brook Street runs north from (330,62) to the bridge.
+- **Wharrdale**, region `dale`: the green valley, trees and deer, no foes.
+- **Baht'at Moor**, region `moor`: south of z ~104 (`MOOR_Z`) the ground climbs 13 m over ~60 m (`moor_lift`). Heather
+  purple-brown, mist, gritstone. Foes: Baht'at Ronin (`hatless`: hatless swordsmen cursed for crossing the moor without a hat)
+  and Moor Slinger (`slinger`).
+- Roads: from the Delf road's end (126,-14) east to Toffley and on up to the Cow and Calf; Brook Street over the bridge to
+  Verbeia's altar; a path from town past the baths up to the stone circle.
+
+## Places (`Land.PLACES`, ids fixed)
+
+| id | what | where |
+|---|---|---|
+| teahouse (cooking station), hetty (npc) | Hetty's Fancies, the tea house on the Grove (after Bettys) | (342,54) |
+| maryjane (npc) | Mary Jane, courting on the green, whose lad went up the moor baht 'at | (316,70) |
+| manor (spot) | Olicana Manor: the manor house on the old fort's banks | (306,40) |
+| crosses (spot) | three carved stone crosses in the shrine yard (All Saints') | (340,36) |
+| verbeia (spot) | altar of Verbeia, the river's goddess, north bank | (334,-34) |
+| baths (brazier = rest point), butterfield (npc) | Whitewell Baths: a white bathhouse with a plunge pool on the moor's edge (White Wells) | (318,126) |
+| cowcalf (spot), wesley (npc) | The Cow and Calf: a great crag (the Cow) and a split-off boulder (the Calf), climbable | (392,138) |
+| tarn (spot) | a small round pond on the moor's shelf | (292,140) |
+| badger, nebstone, pancake (spots) | cup-and-ring carved stones (rings glow spirit jade) | moor |
+| apostles (spot) | The Twelve Gobshites: a ring of twelve standing stones on the top | (346,180) |
+| skirtful (spot), missus (npc) | a cairn of dropped boulders; Rombald's Missus, the giant's wife, sat by it | (420,176) |
+
+## Story hooks
+
+The giant Rombald ran from his Missus across the moor, stamped on the crag and split the Calf from the Cow; she dropped
+her skirtful of stones chasing him. The moor curses anyone who crosses it baht 'at (without a hat): catch your death,
+get buried, worms eat thee, ducks eat worms, folk eat ducks. Butterfield sells the cold-water cure. The carved rings are old magic.
+
+New characters talk northern (Yorkshire) chav slang, crude, swearing allowed, mixed with epic mythic lore. Currency is garlic.
+
+## Look
+
+Medieval Ninja Magic: ink #0D0F1A, indigo #2C3557, slate #69768F, paper #EFE7D2, pine #43654C, vermilion #D23A2A (about
+10%, and a red rope marks a climbable route), brass #D9A441, lantern amber #FFB347, spirit jade #3FE0B0 for magic only.
+Tiled ninja roofs, bonsai pines, mist, paper charms. No diamonds or kites, no torn hems, closed ink line.
+
+## Who builds what
+
+`overworld_toff.gd` (lazy, `STEP_TOFF` in `overworld_terrain.gd`): everything that stands in the east land. Its `open(p)`
+keeps the land's scatter off what it builds.

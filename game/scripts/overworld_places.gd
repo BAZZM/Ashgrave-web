@@ -18,6 +18,11 @@ const NPC_LOOKS := {
 	"tyler": {"style": "duelist", "scale": 0.9, "body": Color("#5C2626"), "accent": Color("#C9B79A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
 	"daz": {"style": "duelist", "scale": 1.0, "body": Color("#5E5236"), "accent": Color("#C9A24B"), "over": {"plume": false, "half_cape": false}},
 	"gaz_npc": {"style": "brute", "scale": 1.3, "body": Color("#141211"), "accent": Color("#FF731A"), "over": {"plume": false, "half_cape": false}},
+	"hetty": {"style": "duelist", "scale": 0.95, "body": Color("#D9CDB4"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
+	"maryjane": {"style": "duelist", "scale": 0.9, "body": Color("#3A4675"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"butterfield": {"style": "duelist", "scale": 1.0, "body": Color("#EFE7D2"), "accent": Color("#3FE0B0"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"wesley": {"style": "duelist", "scale": 0.96, "body": Color("#43654C"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false}},
+	"missus": {"style": "brute", "scale": 1.45, "body": Color("#69768F"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
