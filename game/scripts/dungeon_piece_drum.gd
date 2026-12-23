@@ -71,14 +71,14 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		_glow[s] = 0.0
 	var mi2 := MultiMeshInstance3D.new()
 	mi2.multimesh = mm
-	mi2.material_override = red()
+	mi2.material_override = wood
 	add_child(mi2)
 	# The stands, the great drum's frame, and brass bands.
 	boxes(self, [[Vector3(0.12, 1.0, 0.12), Vector3(-2.3, 0.3, -0.4)], [Vector3(0.12, 1.0, 0.12), Vector3(2.3, 0.3, -0.4)],
 		[Vector3(0.9, 0.08, 0.9), Vector3(-2.3, 0.04, -0.4)], [Vector3(0.9, 0.08, 0.9), Vector3(2.3, 0.04, -0.4)],
 		[Vector3(0.2, 4.0, 0.2), Vector3(-1.15, 2.0, -3.0)], [Vector3(0.2, 4.0, 0.2), Vector3(1.15, 2.0, -3.0)],
 		[Vector3(3.1, 0.22, 0.26), Vector3(0, 4.0, -3.0)], [Vector3(2.7, 0.14, 0.2), Vector3(0, 1.25, -3.0)],
-		[Vector3(1.2, 0.3, 0.9), Vector3(0, 0.15, -2.3)]], wood)
+		[Vector3(1.2, 0.3, 0.9), Vector3(0, 0.15, -2.3)]], ink())
 	boxes(self, [[Vector3(1.05, 0.05, 1.05), Vector3(0, 0.025, 0)], [Vector3(0.5, 0.06, 0.5), Vector3(0, 0.035, 0), 0.0, 45.0],
 		[Vector3(3.3, 0.08, 0.1), Vector3(0, 4.16, -3.0)]], dg.build.mat("gold"))
 	for r: Array in [[-2.3, -0.4, 1.0, 1.0], [2.3, -0.4, 1.0, 1.0], [0.0, -2.8, 2.6, 1.3]]:

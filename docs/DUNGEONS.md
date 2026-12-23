@@ -678,3 +678,48 @@ Draws: a floor's rooms are all drawn at once while in view, and each figure cost
 pieces, or two foes with one, a floor keep it under 200; the small shapes throw no shadow and are not drawn past 26 m for that.
 
 Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).
+
+## The Hollow Drum
+
+`hollow_drum`, level 13, under the Delf's side of the river (its gate at 150, -78; the door asks Blade 13 and Guard 13). The
+hall of the parry as rhythm: war drums that are met beat for beat, and fights that a drum keeps. Kit `drum` (red lacquer,
+brass, indigo plaster). The average robot clears it in about 12 minutes, the perfect one in 6; `par` is 1150.
+
+Three floors on one plan (the Lantern Vault's: a hub, a wing of three rooms to each side that comes back into the hub, an end
+room, a skill vault off the left wing), 9 to 10 rooms each:
+
+| Floor | Left wing | Right wing | End |
+|---|---|---|---|
+| 1 | a held row, a gong to ring with a turned bolt, **call-and-answer drums** | **drums twice over, quicker**, a pair fought to the beat, a slinger | The Tally Drummer (elite, to the beat) |
+| 2 | two foes under bells, **drums whose misses wake a sleeper** (phrase not written up), a counterweight shutter | **echo drums**, a pair with a healer to the beat, a dark room where only the beat is left | The Second Stick (elite, no dodge, quicker beat) |
+| 3 | an elite to the beat, **the long roll** (six beats, twice, quicker), a gong | **memory drums** (five), three under bells to the beat, a sworn fight | **the last bar** (eight beats at 0.66 s, not written up), then Old Thunderhide |
+
+Old Thunderhide keeps `stands`: three stands, each under `tempo` with a quicker drum (1.0, 0.8, 0.62 s).
+
+### The piece `drum` (`dungeon_piece_drum.gd`; verb: parry)
+
+Four drums round a mark. On the mark the hero takes them up; each beat is a tell from its side, met with that swipe inside
+the parry window for a windup of one beat (`windows()`, so the duel's own). A beat missed, early or from the wrong side lands
+and the phrase begins again from its first bar. Stand it with open floor on its +z side, clear of the line between two doors.
+
+| Data | Default | |
+|---|---|---|
+| `phrase` | "LRU" | the beats, of L R U D |
+| `beat` | 0.9 | seconds from beat to beat |
+| `bars`, `tempo_up` | 1, 0 | times the phrase is met in a row; the share each later bar is quicker |
+| `echo` | false | call and answer: played through once with nothing asked, then given back in time with no side shown |
+| `shown` | true | false: the phrase is not written on the HUD, only the tells show |
+| `dmg` | 0.04 | share of full health a landed beat takes |
+| `tries` | 3 | misses until the fact `noise:<id>` (a `sleeper` wakes on it), once |
+
+Tuning line: `result=solved` or `reset` (`why=late|early|wrong`, `at` the beat, `bar`); `ms` is the time left to the beat at
+each answer. `--hallmiss=<n>` plays a wrong side, a missed beat and an early answer.
+
+### The law `tempo`
+
+`{"law": "tempo", "beat": 1.0}`: a drum beats every `beat` seconds (a ring that closes on it at the foot of the screen). The
+wait before a foe's combo is drawn out to the next beat, so its blows begin on one. A cut within `share` (0.25) of a beat
+either side of one does `gain` (1.25) times its damage, any other `loss` (0.8). It uses the hooks there are (`value("cut")`
+and `tick`); nothing in `duel.gd` changed. Not in fights against a group's conductor or another player.
+
+Proved in `test_drum`; check `node tools/check.js hall-drum`.

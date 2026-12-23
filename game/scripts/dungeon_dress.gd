@@ -5,6 +5,7 @@ extends RefCounted
 ##   vault  tight stone and dark timber hung with paper lanterns
 ##   paper  bright paper screens, brush strokes and the shadows of people on them, tatami, black lacquer, jade seals
 ##   moor   the oldest: rough stone gone to moss, stone lanterns, nothing hung but a few lamps
+##   drum   red lacquer timber and brass on indigo plaster: dressed as plain is, in the drum hall's colours
 ##   plain  timber and plaster (a hall that names no kit)
 ## dungeon_build.gd calls it once a floor; nothing here is kept. What varies is picked from where it stands, so a floor
 ## looks the same every time. `lean` (the phone tier) drops the ink line, the small lattice and most of the lanterns.
