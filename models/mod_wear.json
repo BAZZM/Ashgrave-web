@@ -182,6 +182,154 @@
    "feet": [
     "feet_keep"
    ]
+  },
+  "ronin_kabuto": {
+   "head": [
+    "head_plate_watcher"
+   ],
+   "face": [
+    "face_keep"
+   ]
+  },
+  "fox_mask": {
+   "head": [
+    "head_foil"
+   ],
+   "hair": [],
+   "face": [
+    "face_foil"
+   ]
+  },
+  "shogun_kabuto": {
+   "head": [
+    "head_plate_watcher"
+   ],
+   "face": [
+    "face_keep"
+   ]
+  },
+  "raven_mask": {
+   "head": [
+    "head_foil"
+   ],
+   "hair": [],
+   "face": [
+    "face_foil"
+   ]
+  },
+  "ronin_plate": {
+   "neck": [
+    "neck_keep"
+   ],
+   "cloak": [
+    "cloak_keep"
+   ],
+   "kit": [
+    "kit_keep"
+   ],
+   "torso": [
+    "torso_keep"
+   ],
+   "arms": [
+    "arms_heir_cracks",
+    "arms_keep"
+   ],
+   "shoulder_l": [
+    "shoulder_l_keep"
+   ],
+   "shoulder_r": [
+    "shoulder_r_keep"
+   ],
+   "legs": [
+    "legs_heir_trousers",
+    "legs_keep"
+   ],
+   "feet": [
+    "feet_keep"
+   ]
+  },
+  "fox_wraps": {
+   "neck": [
+    "neck_foil"
+   ],
+   "torso": [
+    "torso_foil"
+   ],
+   "cloak": [
+    "cloak_foil"
+   ],
+   "shoulder_l": [],
+   "shoulder_r": [],
+   "arms": [
+    "arms_heir_cracks",
+    "arms_heir_wraps"
+   ],
+   "legs": [
+    "legs_foil"
+   ],
+   "skirt": [
+    "skirt_foil"
+   ],
+   "kit": [
+    "kit_foil"
+   ]
+  },
+  "shogun_plate": {
+   "neck": [
+    "neck_keep"
+   ],
+   "cloak": [
+    "cloak_keep"
+   ],
+   "kit": [
+    "kit_keep"
+   ],
+   "torso": [
+    "torso_keep"
+   ],
+   "arms": [
+    "arms_heir_cracks",
+    "arms_keep"
+   ],
+   "shoulder_l": [
+    "shoulder_l_keep"
+   ],
+   "shoulder_r": [
+    "shoulder_r_keep"
+   ],
+   "legs": [
+    "legs_heir_trousers",
+    "legs_keep"
+   ],
+   "feet": [
+    "feet_keep"
+   ]
+  },
+  "raven_shroud": {
+   "neck": [
+    "neck_foil"
+   ],
+   "torso": [
+    "torso_foil"
+   ],
+   "cloak": [
+    "cloak_foil"
+   ],
+   "shoulder_l": [],
+   "shoulder_r": [],
+   "arms": [
+    "arms_heir_cracks",
+    "arms_heir_wraps"
+   ],
+   "legs": [
+    "legs_foil"
+   ],
+   "skirt": [
+    "skirt_foil"
+   ],
+   "kit": [
+    "kit_foil"
+   ]
   }
  }
 }

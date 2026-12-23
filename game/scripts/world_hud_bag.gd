@@ -130,7 +130,7 @@ func _stock(g: String) -> Array:
 			if g == "sell":
 				if owned and Run.data.equipped.get(slot, "") != id and not Items.STARTING.values().has(id):
 					out.append(id)
-			elif SLOT_GROUP[slot] == g and (owned or slot == "weapon" or not Items.info(id).get("loot", false)):
+			elif SLOT_GROUP[slot] == g and (owned or slot == "weapon" or Items.tier(id) >= 4 or not Items.info(id).get("loot", false)):
 				out.append(id)
 	return out
 
@@ -343,7 +343,7 @@ func _price(id: String, slot: String, at: Vector2) -> void:
 	elif slot != "" and Run.data.inventory.has(id):
 		return
 	elif slot != "" and Items.info(id).get("loot", false):
-		h._text("find it", at + Vector2(0, 35), 15, Color(1, 1, 1, 0.7))
+		h._text("find it" if Craft.recipe_for_item(id).is_empty() else "forge it", at + Vector2(0, 35), 15, Color(1, 1, 1, 0.7))
 		return
 	var short: bool = not h.sell_mode and int(Run.data.gold) < n
 	h._text(InkUi.count(n), at + Vector2(0, 35), 15, Color(1.0, 0.62, 0.55) if short else Color.WHITE)
@@ -384,7 +384,9 @@ func _draw_slip(id: String) -> void:
 	elif hones:
 		InkUi.words(h, h._font, "Each hone adds 15% to its cuts.", Vector2(x, y + 98), 17, DIM_INK, room)
 	elif _shop() and slot != "" and not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
-		InkUi.words(h, h._font, "Only found: %s." % str(Items.info(id).get("drops", "the land's foes")), Vector2(x, y + 98), 17, Color("#A8341F"), room)
+		var how := Craft.recipe_for_item(id)
+		var whence := str(Items.info(id).get("drops", "the land's foes"))
+		InkUi.words(h, h._font, "Only found: %s." % whence if how.is_empty() else "Forge at Smithing %d, or found: %s." % [how.level, whence], Vector2(x, y + 98), 17, Color("#A8341F"), room)
 	elif slot != "" and Run.data.equipped.get(slot, "") == id:
 		var worn := "Worn now."
 		if slot == "weapon":
@@ -420,7 +422,7 @@ func _draw_hone(id: String, lvl: int) -> void:
 
 func _about(id: String, slot: String) -> String:
 	if slot != "":
-		var recipe := Craft.recipe_for_item(id) if _shop() and not Run.data.inventory.has(id) else {}
+		var recipe := Craft.recipe_for_item(id) if _shop() and not Run.data.inventory.has(id) and not Items.info(id).get("loot", false) else {}
 		return Items.describe(id) + ("" if recipe.is_empty() else ".  Or forge it at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level])
 	if id == "flask":
 		return "Heals 45%% in a fight. You can hold %d." % Items.MAX_FLASKS

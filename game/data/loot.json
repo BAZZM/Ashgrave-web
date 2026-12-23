@@ -28,9 +28,9 @@
   "wight": {"kind": "mob", "pools": ["grave", "mire"], "entries": [{"id": "gravecutter", "rarity": "uncommon", "chance": 0.06}]},
   "hexer": {"kind": "mob", "pools": ["mire"], "entries": [{"id": "gravecutter", "rarity": "uncommon", "chance": 0.06}]},
   "brute": {"kind": "mob", "pools": ["forge"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "iron_ore", "rarity": "common", "chance": 0.7}, {"id": "ember_ore", "rarity": "uncommon", "chance": 0.25}, {"id": "iron_rivets", "rarity": "common", "chance": 0.35}]},
-  "keeper": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "cinder", "rarity": "common", "chance": 0.6}]},
-  "seer": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "choir_needles", "rarity": "rare", "chance": 0.06}]},
-  "pyre": {"kind": "mob", "pools": ["ash"], "entries": [{"id": "ashen_headsman", "rarity": "rare", "chance": 0.06}, {"id": "ember_studs", "rarity": "uncommon", "chance": 0.35}]},
+  "keeper": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "oathkeeper", "rarity": "rare", "chance": 0.06}, {"id": "cinder", "rarity": "common", "chance": 0.6}, {"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.04}, {"id": "crown_shard", "rarity": "rare", "chance": 0.05}]},
+  "seer": {"kind": "mob", "pools": ["ruin"], "entries": [{"id": "choir_needles", "rarity": "rare", "chance": 0.06}, {"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.04}, {"id": "crown_shard", "rarity": "rare", "chance": 0.05}]},
+  "pyre": {"kind": "mob", "pools": ["ash"], "entries": [{"id": "ashen_headsman", "rarity": "rare", "chance": 0.06}, {"id": "ember_studs", "rarity": "uncommon", "chance": 0.35}, {"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.05}]},
 
   "ash_wolf": {"kind": "mob", "pools": ["beast"]},
   "barrow_knight": {"kind": "mob", "pools": ["grave", "sworn"]},
@@ -55,15 +55,15 @@
   "guardian1": {"kind": "boss", "pools": ["sworn"], "signature": [["wardens_brand", "uncommon"]]},
   "guardian2": {"kind": "boss", "pools": ["sworn", "mire"], "signature": [["twin_fangs", "uncommon"], ["duelists_hood", "uncommon"], ["buckler", "uncommon"]]},
   "guardian3": {"kind": "boss", "pools": ["sworn", "forge"], "signature": [["pyre_greatsword", "rare"]]},
-  "guardian4": {"kind": "boss", "pools": ["sworn"], "signature": [["oath_ring", "uncommon"]]},
-  "guardian5": {"kind": "boss", "pools": ["sworn", "grave"], "signature": [["stormcleaver", "rare"], ["ember_ring", "uncommon"]]},
+  "guardian4": {"kind": "boss", "pools": ["sworn"], "signature": [["oath_ring", "uncommon"]], "entries": [{"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.35}]},
+  "guardian5": {"kind": "boss", "pools": ["sworn", "grave"], "signature": [["stormcleaver", "rare"], ["ember_ring", "uncommon"]], "entries": [{"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.5}, {"one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"], "rarity": "legendary", "chance": 0.15}]},
   "usurper": {"kind": "boss", "pools": ["sworn"], "signature": [["oathkeeper", "rare"]]},
 
   "abbess": {"kind": "boss", "pools": ["mire", "grave"], "gold": 140, "signature": [["bell_bronze", "uncommon"], ["choir_needles", "rare"]]},
   "ledger_dunn": {"kind": "boss", "pools": ["outlaw"], "signature": [["tally_page", "common"]]},
-  "gaz": {"kind": "boss", "pools": ["ash"], "gold": 260, "signature": [["ember_glass_blade", "rare"]]},
-  "precentor": {"kind": "boss", "pools": ["ruin"], "gold": 220, "signature": [["choir_fork", "uncommon"]]},
-  "king": {"kind": "boss", "pools": ["ruin", "grave"], "gold": 420, "signature": [["crown_shard", "rare"], ["ashen_headsman", "rare"]]},
+  "gaz": {"kind": "boss", "pools": ["ash"], "gold": 260, "signature": [["ember_glass_blade", "rare"]], "entries": [{"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.5}, {"one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"], "rarity": "legendary", "chance": 0.2}]},
+  "precentor": {"kind": "boss", "pools": ["ruin"], "gold": 220, "signature": [["choir_fork", "uncommon"]], "entries": [{"one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"], "rarity": "rare", "chance": 0.5}, {"one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"], "rarity": "legendary", "chance": 0.25}]},
+  "king": {"kind": "boss", "pools": ["ruin", "grave"], "gold": 420, "signature": [["crown_shard", "rare"], ["ashen_headsman", "rare"]], "entries": [{"one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"], "rarity": "legendary", "chance": 0.5}]},
 
   "jamsheed": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "entries": [
    {"id": "tally_page", "rarity": "common", "first": true},

@@ -59,7 +59,9 @@ static func dress(slots: Dictionary, eq: Dictionary, preview: int) -> void:
 	var rank := rank_for(preview_level(preview))
 	var armour := str(eq.get("armour", "worn_plate"))
 	var helm := str(eq.get("helm", "plain_sallet"))
-	var cut := "foil" if armour == "duelists_leathers" else ("keep" if armour == "wardens_plate" else "ash")
+	var worn_set := str(Items.info(armour).get("set", ""))
+	var line := str(Items.SETS.get(worn_set, {}).get("like", worn_set))
+	var cut: String = {"duelist": "foil", "warden": "keep"}.get(line, "ash")
 	var bits := trophies(Run.data)
 	if preview == 17:
 		bits = (1 << TROPHIES.size()) - 1
