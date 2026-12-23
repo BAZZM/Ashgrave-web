@@ -16,6 +16,9 @@ func run() -> void:
 	if a.size() == 2:
 		await _way_out(Vector3(a[0], 0, a[1]))
 		return
+	if a.size() == 5:
+		await _monkey(a)
+		return
 	var from := Vector2i(int(a[0]), int(a[1]))
 	var size := Vector2i(int(a[2]) - from.x, int(a[3]) - from.y)
 	var free := PackedByteArray()  # 0 stopped, 1 free, 2 water
@@ -99,6 +102,68 @@ func _way_out(at: Vector3) -> void:
 				return
 		await bots._ar_frame()
 	print("REGION out ok=false from=%.1f,%.1f" % [at.x, at.z])
+	ow.get_tree().quit()
+
+
+## `--region-test=x0,z0,x1,z1,n`: n times, drops the hero on a random spot there (often a roof or a rock) and runs and
+## jumps about at random for 15 seconds of game time. Prints "REGION stuck" for a spot they never got 4 units away from,
+## and "REGION inside" where they came to rest within something solid; then "REGION monkey done". Also lists the things
+## to use there (people, chests, ore) that stand where nobody can walk up to them.
+func _monkey(a: PackedFloat64Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(a[0] * 7 + a[1])
+	var stuck := 0
+	var inside := 0
+	var tops := 0
+	for i in int(a[4]):
+		var at := Vector3(rng.randf_range(a[0], a[2]), 0, rng.randf_range(a[1], a[3]))
+		bots._ar_put(at)
+		if i % 4 == 0 or not ow.mover.chunks_ready(at):
+			await bots._ar_ready(at)
+		var m = ow.mover
+		var top: float = ow.terrain.top_under(at.x, at.z, 99.0)
+		if top > ow.walk_y(at.x, at.z):
+			m._on = true
+			m._feet = top
+			ow.hero_pos.y = top
+			tops += 1
+		elif ow.terrain._blocked(at):
+			continue
+		var far := 0.0
+		var stick := Vector2.ZERO
+		for n in 450:
+			if n % 20 == 0:
+				stick = Vector2(0, -1)
+				ow.cam_yaw = rng.randf() * TAU if n % 60 == 0 else ow.cam_yaw
+			if rng.randf() < 0.06:
+				m.try_jump()
+			bots._ar_step(1.0 / 30.0, stick)
+			far = maxf(far, Vector2(ow.hero_pos.x - at.x, ow.hero_pos.z - at.z).length())
+			if far > 25.0:
+				break
+		for n in 90:
+			bots._ar_step(1.0 / 30.0, Vector2.ZERO)
+		if far < 4.0:
+			stuck += 1
+			print("REGION stuck at=%.1f,%.1f y=%.1f far=%.1f" % [at.x, at.z, top, far])
+		if not m.chunks_ready(ow.hero_pos):
+			await bots._ar_ready(ow.hero_pos)
+		if m._hit(ow.hero_pos):
+			var free := 0
+			var end: Vector3 = ow.hero_pos
+			for d in 8:
+				ow.hero_pos = end
+				ow.cam_yaw = d * TAU / 8.0
+				for n in 45:
+					bots._ar_step(1.0 / 30.0, Vector2(0, -1))
+				if Vector2(ow.hero_pos.x - end.x, ow.hero_pos.z - end.z).length() > 2.0:
+					free += 1
+			ow.hero_pos = end
+			print("REGION inside walks out in %d of 8 directions, ground=%.2f top=%.2f" % [free, ow.walk_y(end.x, end.z), ow.terrain.top_under(end.x, end.z, 99.0)])
+			inside += 1
+			print("REGION inside at=%.1f,%.1f feet=%.1f from=%.1f,%.1f" % [ow.hero_pos.x, ow.hero_pos.z, m._feet, at.x, at.z])
+		await bots._ar_frame()
+	print("REGION monkey done n=%d from_tops=%d stuck=%d inside=%d nudged=%d dunks=%d" % [int(a[4]), tops, stuck, inside, ow.mover.unstuck_count, ow.mover.dunk_count])
 	ow.get_tree().quit()
 
 

@@ -48,6 +48,10 @@ const GOLDEN := {
 	"cl-ruins": {"at": Vector2(150, -170), "rot": 1.156, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
 	# Lane mj2 (docs/ART_BIBLE_CEL.md): the Ashlands themselves (b1-land stands in the Meadows below them).
 	"cl-ashlands": {"at": Vector2(-30, -150), "rot": -0.12, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 9.0, -40.0), "hud": false},
+	# The pieces drawn in Blender: the tower road's gates, Mirefen's shrine, the Delf's gritstone, a forest gate.
+	"gates": {"at": Vector2(0, -108), "hero": Vector3(-1.5, 0, -4), "hero_yaw": PI, "cam": Vector3(3.0, 2.2, 6.0), "look": Vector3(-0.5, 5.0, -40.0), "hud": false},
+	"shrine": {"at": Vector2(-90, 156), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.4, 5.0), "look": Vector3(-3, 1.5, -20.0), "hud": false},
+	"gate-wood": {"at": Vector2(-44, 11), "rot": 1.37, "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.2, 5.0), "look": Vector3(0, 4.0, -40.0), "hud": false},
 	"g4a-close-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 }
 var golden := ""
@@ -355,6 +359,13 @@ func _g3_tick() -> void:
 	ow.cam_yaw = _g3_yaw
 	ow.hero.rotation.y = _g3_yaw
 	var foe := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 3.2)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--g3with="):  # more foes of the land in that fight (duel_group.gd)
+			Run.data.tutorial_done = true  # a save's first fight is one-on-one
+			for id in a.trim_prefix("--g3with=").split(",", false):
+				var more := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 4.0, id)
+				more["party"] = foe.id
+				ow.ents.append(more)
 	ow.mover._update_camera(1.0)
 	# Deferred (lane B1): started inside this frame's step, the rest of the step moved the hero again, now in the duel's frame, and it left the picture.
 	ow.duels._start_duel.call_deferred(foe)
@@ -1078,15 +1089,15 @@ func _ar_manual(lane: Dictionary) -> void:
 		not r_pvp.ok, not r_fight.ok, not r_foe.ok, r1.ok, moved1, not ow.terrain._blocked(at1), _ar_unstuck() - c0, r2.ok, r3.ok, r4.ok, moved4, not ow.terrain._blocked(ow.hero_pos)])
 
 
-func _ar_foe(pos: Vector3) -> Dictionary:
-	var wild := "thrall"
+func _ar_foe(pos: Vector3, id := "") -> Dictionary:
+	var wild := "thrall" if id == "" else id
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--g3foe="):  # debug (lane B1): which land foe the --g3duel fight is against
+		if a.begins_with("--g3foe=") and id == "":  # debug (lane B1): which land foe the --g3duel fight is against
 			wild = a.trim_prefix("--g3foe=")
 	var v := FighterVisual.add_foe(ow, wild, EnemyDef.make_wild(wild).look)
 	pos.y = Land.walk_height(pos.x, pos.z)
 	v.position = pos
-	return {"id": "agreal_foe", "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
+	return {"id": "agreal_foe" + id, "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
 		"node": v, "label": "Test", "height": 2.4}
 
 

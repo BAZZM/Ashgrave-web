@@ -284,6 +284,8 @@ static func _carving(o: Array, at: Vector3, s: float, rot := Vector3.ZERO, col :
 # ---------------------------------------------------------------- pieces
 
 static func piece(key: String) -> Array:
+	if drawn().has(key):
+		return _baked_piece(key)
 	var o := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector3Array()]
 	match key:
 		"shrine":
@@ -632,6 +634,123 @@ static func _village(_o: Array, _key: String) -> void:
 	pass
 
 
+# ---------------------------------------------------------------- pieces drawn in Blender
+
+## game/assets/land_parts.json, packed by tools/land_parts.py from tools/parts/rocks: gates, pines and gritstone.
+static var _drawn := {}
+## Their colours by name, where a piece stands by itself (a pine's first, then everything else's).
+const PINE_TINT := {"verdigris": Color("#5B8266"), "cloth_slate": Color("#3C5A4E"), "robe_charcoal": Color("#4D4350")}
+const TINT := {"iron_grey": STONE, "iron_dark": STONE_DARK, "verdigris": MOSS, "blood_dark": Color("#B5382C"), "iron_black": TILE,
+	"bone_ivory": Color("#A89C90"), "cloth_bone": PAPER, "leather": ROPE}
+## The same in the scatter, where each stands for a share of its region's own stone, or of the leaf colour.
+const SHARE := {"verdigris": Color.WHITE, "cloth_slate": Color(0.72, 0.76, 0.8), "robe_charcoal": Color(0.46, 0.44, 0.46)}
+const ROCK_SHARE := {"iron_grey": Color.WHITE, "iron_dark": Color(0.72, 0.74, 0.8), "verdigris": Color(0.74, 0.92, 0.66)}
+
+## Gates over the roads where one region ends and the next begins: [piece, x, z, turn in degrees, scale].
+const GATES := [["gate_torii", 0, -126, 0, 1.5], ["gate_torii", 0, -135, 0, 1.5], ["gate_torii", 0, -144, 0, 1.5],
+	["gate_torii", -58, 8.4, 78.7, 1.4], ["gate_torii_old", -36, 96.8, -51.3, 1.4], ["gate_torii_old", 127.5, -135, 5.7, 1.5]]
+## Tall pines beside them: [x, z, turn, scale].
+const GATE_PINES := [[-9.5, -124, 20, 1.1], [10, -129, 200, 1.0], [-10.5, -146, 130, 1.15], [-56, 16.5, 60, 1.0], [-61, 0, 250, 1.1],
+	[-43.5, 94, 10, 1.0], [136, -131, 160, 1.0]]
+const GATE_POST := 1.7  # from the middle of the road to a gate's post, at scale 1
+
+
+static func drawn() -> Dictionary:
+	if _drawn.is_empty():
+		_drawn = JSON.parse_string(FileAccess.get_file_as_string("res://assets/land_parts.json"))
+	return _drawn
+
+
+static func _tints(key: String, scatter: bool) -> Dictionary:
+	if key.begins_with("pine"):
+		return SHARE if scatter else PINE_TINT
+	return ROCK_SHARE if scatter else TINT
+
+
+## The corners of a drawn piece, each once: [vertices, normals].
+static func _corners(d: Dictionary) -> Array:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var p: Array = d.pos
+	var q: Array = d.nor
+	for i in range(0, p.size(), 3):
+		v.append(Vector3(p[i], p[i + 1], p[i + 2]) * 0.01)
+		n.append(Vector3(q[i], q[i + 1], q[i + 2]).normalized())
+	return [v, n]
+
+
+## A drawn piece as `piece` gives one. Its ink runs along the normals, which are smooth.
+static func _baked_piece(key: String) -> Array:
+	var d: Dictionary = drawn()[key]
+	var at := _corners(d)
+	var tints := _tints(key, false)
+	var o := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector3Array()]
+	var k := 0
+	for run in d.col:
+		for i in int(run[1]) * 3:
+			# glTF winds the other way round from the arrays here.
+			var c := int(d.tri[k + [0, 2, 1][i % 3] - i % 3])
+			o[0].append(at[0][c])
+			o[1].append(at[1][c])
+			o[2].append(tints[run[0]])
+			o[3].append(at[1][c])
+			k += 1
+	return o
+
+
+## A drawn piece as one mesh for the scatter (overworld_kit.gd mesh), in shares of the colour each instance is given.
+static func scatter_mesh(key: String) -> ArrayMesh:
+	var d: Dictionary = drawn()[key]
+	var at := _corners(d)
+	var tints := _tints(key, true)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	var col := PackedColorArray()
+	col.resize(at[0].size())
+	var index := PackedInt32Array()
+	var k := 0
+	for run in d.col:
+		for i in int(run[1]) * 3:
+			var c := int(d.tri[k + [0, 2, 1][i % 3] - i % 3])
+			col[c] = tints[run[0]]
+			index.append(c)
+			k += 1
+	var uv := PackedVector2Array()
+	uv.resize(col.size())
+	arr[Mesh.ARRAY_VERTEX] = at[0]
+	arr[Mesh.ARRAY_NORMAL] = at[1]
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_INDEX] = index
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	MeshKit._arrays[m] = arr
+	Dress._trees[m] = true
+	return m
+
+
+## The gates and their pines that stand in the chunk `job` builds, as one mesh; only posts and trunks are in the way.
+static func gates(job: Dictionary) -> void:
+	var box := Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK))
+	var list: Array = []
+	for g in GATES:
+		if box.has_point(Vector2(g[1], g[2])):
+			_gate(list, job.chunk.obstacles, g[0], Vector2(g[1], g[2]), deg_to_rad(g[3]), g[4])
+	for t in GATE_PINES:
+		if box.has_point(Vector2(t[0], t[1])):
+			Dress._put(list, "pine_tall", Vector2(t[0], t[1]), deg_to_rad(t[2]), t[3])
+			job.chunk.obstacles.append(Vector3(t[0], t[1], 0.5 * float(t[3])))
+	if not list.is_empty():
+		add(job.root, list)
+
+
+static func _gate(list: Array, obstacles: Array, key: String, at: Vector2, yaw: float, s: float) -> void:
+	list.append([key, Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), Vector3(at.x, Land.height(at.x, at.y), at.y))])
+	for x: float in [-GATE_POST, GATE_POST]:
+		var post := at + Vector2(cos(yaw), -sin(yaw)) * x * s
+		obstacles.append(Vector3(post.x, post.y, 0.36 * s))
+
+
 # ---------------------------------------------------------------- drawing
 
 ## One mesh of pieces, as Dress.props_mesh makes one of street props (its keys may be mixed in).
@@ -693,6 +812,16 @@ static func place(n: Node3D, pl: Dictionary, e: Dictionary, obstacles: Array) ->
 			sl.omni_range = 9.0
 			n.add_child(sl)
 			e.height = 3.6 if key == "shrine" else 4.8
+			if key == "shrine":  # its gate, on the way up from the road, and two pines leaning over it
+				var list: Array = []
+				_gate(list, obstacles, "gate_torii", p + Vector2(0, 6.5), 0.0, 1.0)
+				Dress._put(list, "pine_wind", p + Vector2(-3.4, -2.6), 0.4, 1.0)
+				Dress._put(list, "pine_low", p + Vector2(3.6, -1.8), 2.4, 1.0)
+				for it in list:
+					it[1] = n.transform.affine_inverse() * (it[1] as Transform3D)
+				add(n, list)
+				for t in [Vector2(-3.4, -2.6), Vector2(3.6, -1.8)]:
+					obstacles.append(Vector3(p.x + t.x, p.y + t.y, 0.5))
 			obstacles.append(Vector3(p.x, p.y, 1.2))
 		"bell":
 			e.height = 4.2

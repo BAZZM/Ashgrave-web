@@ -15,7 +15,7 @@
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
 // Options: --jobs=N (scenarios run at once, default 1), --verbose (print every game
-// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --shots=DIR (probe).
+// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --until=REGEX (end the probe at this line), --shots=DIR (probe).
 //
 // Needs Playwright with Chromium (as smoke.js) and, for the relay,
 // `npm install` in tools/ (aedes and ws). Uses software WebGL, so the game runs
@@ -53,7 +53,7 @@ async function loadRelayPackages() {
   }
 }
 
-const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, list: false };
+const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, until: null, list: false };
 const names = [];
 for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
@@ -66,6 +66,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (a.startsWith('--shots=')) opts.shots = a.slice(8);
   else if (a.startsWith('--viewport=')) opts.viewport = a.slice(11);
   else if (a.startsWith('--timeout=')) opts.timeout = Number(a.slice(10));
+  else if (a.startsWith('--until=')) opts.until = new RegExp(a.slice(8));
   else if (a.startsWith('--dpr=')) opts.dpr = Number(a.slice(6));
   else if (a.startsWith('-')) { console.error(`unknown option ${a}`); process.exit(2); }
   else names.push(a);
@@ -364,7 +365,7 @@ class Client {
       this.lines.push(text);
       const wasDone = this.done;
       if (this.stopRe && this.stopRe.test(text)) this.done = true;
-      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^SOAK/.test(text) ? 50000 : 200)}`);
+      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^(SOAK|GROUP)/.test(text) ? 50000 : 200)}`);
       // Noise that is the browser's business: an unreachable relay, and vibration before a tap.
       if (wasDone) return;
       if (/^WebSocket connection to|^Blocked call to navigator\.vibrate/.test(text)) return;
@@ -453,7 +454,7 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'pin-content', 'pin-figures',
+const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
   'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
@@ -488,11 +489,11 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
     const bad = hl.find((l) => !/ hero=rig\b/.test(l));
     if (!hl.length || bad) { ok = false; notes.push(`the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
   }
-  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, 150)}`));
+  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, /^GROUP/.test(l) ? 1200 : 150)}`));
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GROUP|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -595,6 +596,72 @@ scenario('duel-pack', 'a duel against several foes at once runs to a result', (c
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));
 
+// A group fight (duel_group.gd, docs/GROUP_FIGHTS.md): every member strikes, the bot answers flanks' blades toward them and
+// sends shots back. Tick combat, so that the bot's timing does not hang on the frame rate; then the same on the plain clock,
+// with a flank weak enough to die of its own arrow, and four foes held to two by a law. `flank=` counts the flanks' beats alone.
+function groupLine(lines) {
+  const l = lineOf(lines, /^GROUP /);
+  if (!l) return null;
+  const pairs = (key) => Object.fromEntries((new RegExp(`(?:^| )${key}=(\\S+)`).exec(l) || ['', ''])[1].split(',').filter((x) => x.includes(':')).map((x) => x.split(':')).map(([k, v]) => [k, Number(v)]));
+  const from = /(?: )from=(\S+)/.exec(l)[1].split(',').map((x) => Number(x.split(':')[1]));
+  const num = (key) => Number(new RegExp(` ${key}=([\\d.]+)`).exec(l)[1]);
+  return { line: l, from, flank: pairs('flank'), num, mend: pairs('mend'), landed: pairs('landed'), cut: pairs('cut'), mire: pairs('mire'), plays: pairs('plays') };
+}
+// Steps of a group scenario: [name, args, want(g, lines) -> what is wrong or null]; the bot plays each to a result.
+async function groupRuns(ctx, runs) {
+  const notes = [];
+  for (const [name, args, want] of runs) {
+    const res = await solo(ctx, { args: [...(args.some((a) => a.startsWith('--autoplay=')) ? [] : ['--autoplay=x']), ...args], finish: /^RESULT /, seconds: 150,
+      verify: (lines) => {
+        const g = groupLine(lines);
+        if (!g) return 'no GROUP line';
+        const foes = /foes=(\d+)/.exec(lineOf(lines, /^RESULT /));
+        return want(g, lines) || (/ result=win /.test(g.line) && Number(foes[1]) !== g.from.length ? `won, but ${foes[1]} kills banked of ${g.from.length}` : null);
+      } });
+    notes.push(...res.notes.map((n) => `${name}: ${n}`));
+    if (!res.ok) return { ok: false, notes };
+  }
+  return { ok: true, notes };
+}
+scenario('duel-group', 'a mixed party fights at once: every member strikes, a flank is parried, a shot is sent back, a flank dies of one, a law caps the party, a fallen foe is revived', async (ctx) => {
+  const runs = [
+    ['mixed', ['--party=striker:brute,archer:poacher,striker:brute', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
+      (g.from.length !== 3 || g.from.some((n) => n < 1) ? 'a member of the party never struck' : null)
+      || (g.flank.parry + g.flank.perfect < 1 ? 'no flank blade was parried' : null)
+      || (g.flank.deflect < 1 ? 'no flank shot was deflected' : null)
+      || (g.num('mingap') < 0.5 ? 'two beats landed too close together' : null)],
+    ['shot kill', ['--party=keeper,poacher', '--skills=20', '--flankhp=0.02'], (g) => (g.num('shotkills') < 1 ? 'no flank died of its own shot' : null)],
+    ['law', ['--party=thrall,thrall,thrall', '--skills=20', '--law=party:2'], (g) => (g.from.length !== 2 ? 'the party law was not kept' : null)],
+    ['revive', ['--party=thrall,poacher,thrall', '--skills=12', '--revive=0', '--combat=tick', '--tickseed=5'], (g, lines) => (lines.some((l) => /^REVIVED 0/.test(l)) ? null : 'the first foe to fall never stood up again')],
+  ];
+  return groupRuns(ctx, runs);
+});
+
+// The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
+// turning on the healer and cutting it.
+scenario('duel-group-heal', 'a healer mends its ally; the sidearm breaks a chant; so does turning on the healer', (ctx) => {
+  const tick = ['--combat=tick', '--tickseed=3', '--law=play_first:0.5'];
+  return groupRuns(ctx, [
+    ['mended', ['--party=brute,mender', '--skills=8', '--botheal=0', ...tick], (g) => (g.mend.done < 1 || g.mend.healed < 1 ? 'no mend was completed' : null)],
+    ['sidearm', ['--party=brute,mender', '--skills=12', '--botheal=1', '--equip=throwing_knives', ...tick], (g) =>
+      (g.mend.broken < 1 ? 'no chant was broken' : null) || (g.mend.done > 0 ? 'a mend was completed all the same' : null)],
+    ['faced', ['--party=brute,mender', '--skills=12', '--botheal=1', ...tick], (g) =>
+      (g.num('switches') < 1 ? 'the bot never turned on the healer' : null) || (g.mend.broken < 1 ? 'no chant was broken' : null)],
+  ]);
+});
+
+// The hexer: each seal, landed alone (`--seal=`), does what it says, and one is cut by a swipe down.
+scenario('duel-group-hex', 'each seal lands and does its work: Bind refuses the sealed parry, Mire stops the dodge refill, Veil hides the guides; a seal is cut', (ctx) => {
+  const run = (seal, ...args) => [`--seal=${seal}`, '--party=gaz,hexer', '--skills=30', '--combat=tick', '--tickseed=3', '--law=seal_rest:1', ...args];
+  return groupRuns(ctx, [
+    ['bind', run('bind', '--botseal=1', '--botforget'), (g) => (g.landed.bind < 1 ? 'Bind never landed' : null) || (g.num('refused') < 1 ? 'the sealed parry was not refused' : null)],
+    ['mire', run('mire', '--botseal=1', '--botspend'), (g) => (g.landed.mire < 1 ? 'Mire never landed' : null)
+      || (g.mire.short < 1 ? 'the hero was never short of a dodge under Mire' : null) || (g.mire.refill > 0 ? 'dodges refilled under Mire' : null)],
+    ['veil', run('veil', '--botseal=1'), (g, lines) => (g.landed.veil < 1 ? 'Veil never landed' : null) || (lines.some((l) => /^VEILED /.test(l)) ? null : 'the guides were not told to hide')],
+    ['cut', run('veil'), (g) => (g.cut.veil < 1 ? 'no seal was cut' : null) || (g.landed.veil > 0 ? 'a seal landed on a bot that cuts them all' : null)],
+  ]);
+});
+
 scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--kind=guardian', '--floor=1'], finish: /^RESULT /, seconds: 180,
   verify: expectResult(/^RESULT \w+ The Cinder Warden /),
@@ -606,7 +673,7 @@ scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx)
 // of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
 // foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
 const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
-  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,elite1,elite2,elite3,elite4,elite5').split(',');
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5').split(',');
 scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
   const notes = [];
   let ok = true;
@@ -2852,6 +2919,7 @@ async function main() {
       await c.start(page.url, opts.probe.split(/\s+/).filter(Boolean), [relay.url]);
       const end = Date.now() + opts.timeout * 1000;
       for (let n = 0; Date.now() < end; n++) {
+        if (opts.until) { if (c.find(opts.until)) break; await sleep(500); continue; }
         await sleep(Number(process.env.PROBE_SHOT_MS) || 20000);  // PROBE_SHOT_MS: picture interval
         if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `probe-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
       }

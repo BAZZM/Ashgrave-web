@@ -31,8 +31,9 @@ func _init(owner_duel: Duel) -> void:
 
 ## Presses in a clash at `rate` a second by the clock, not one every few frames: a headless browser draws about eight
 ## frames a second, and a bot that pressed every other frame lost clashes a player's hand wins (duel-lock missed).
+## With no window (tools/group_sim.js) the fight runs many times faster than the clock, so there it goes by the fight's.
 func _mash(rate: float) -> void:
-	var now := Time.get_ticks_msec()
+	var now := roundi(d.stats.time * 1000.0) if DisplayServer.get_name() == "headless" else Time.get_ticks_msec()
 	var gap := int(1000.0 / rate)
 	_mash_at = maxi(_mash_at, now - 3 * gap)
 	while _mash_at <= now and d.lock >= 0.0:
@@ -436,6 +437,93 @@ func _frame(most: float) -> float:
 	return minf(d.get_process_delta_time() * 1.3, most)
 
 
+## `--botswitch=<seconds>`: in a group fight, turn to the first flank this often.
+var _switch_every := 0.0
+var _switch_at := 0.0
+var _beat_id := -1
+var _beat_skip := false
+## `--botheal=<0..1>`: the share of the healers' chants the bot goes to break (0.6 without it): with the sidearm when it
+## has a shot, else by turning on the healer. `--botseal=<0..1>`: the share of the seals it fails to cut (0).
+## `--botforget`: it swipes at blows from a side Bind has sealed, as a player who forgets (the swipe is refused).
+var _heal_share := 0.6
+var _seal_share := 0.0
+var _forget := false
+## `--botspend`: once mired it dodges at nothing, so that a dodge is missing which must not come back.
+var _spend := false
+## `--revive=<i>`: foe i of the party stands up again once, the first time it has fallen (duel_group.gd `revive`).
+var _revive := -1
+## The chant already thought about (its length left when last seen), and whether to break it.
+var _chant_left := 0.0
+var _chant_go := false
+
+
+## A group fight (duel_group.gd): answer the soonest beat when it is a flank's, as a player reads it. True: nothing else
+## this step (answered, or waiting with the blade free); false: the mark is the one to deal with.
+func _group_bot() -> bool:
+	if _switch_every > 0.0 and d.stats.time - _switch_at >= _switch_every and not d.others.is_empty():
+		_switch_at = d.stats.time
+		d.switch_target(0)
+	_break_chant()
+	if _spend and d.p_state == Duel.PState.READY and d.dodge_charges >= d.dodge_max and d.group.statuses().any(func(s): return s.id == "mire"):
+		d.input_dodge(1)
+		return true
+	if _revive >= 0 and d.group.revive(_revive, 0.3):
+		print("REVIVED %d" % _revive)
+		_revive = -1
+	var list: Array = d.group.beats().filter(func(b): return b.kind != "mend")
+	if list.is_empty() or list[0].mark or d.group.frozen():
+		return false
+	var b: Dictionary = list[0]
+	if b.id != _beat_id:
+		_beat_id = b.id
+		_beat_skip = (_miss > 0.0 and d.roll(0.0, 1.0) < _miss) or (b.kind == "hex" and _seal_share > 0.0 and d.roll(0.0, 1.0) < _seal_share)
+	if _beat_skip:
+		return false
+	var dodge: bool = b.need == "" or d._bot == "dodge" or _sealed(b.need)
+	# A frame's margin, as for the mark's blows: a long frame must not carry the bot past its last chance (_frame).
+	var at: float = _soon() if dodge else (float(b.window) if d._bot == "perfect" else maxf(b.window * 0.6, 0.0 if Tick.on else _frame(b.window)))
+	# The step's own time, not the smoothed one of the picture: a long frame plays several ticks.
+	var left := float(b.row.beat.left)
+	if left > at + 0.001:
+		# Not yet; with it this near, no cut that would still be swinging when it comes.
+		return d.e_state == Duel.EState.OPEN and left <= at + d.slash_lock
+	if d.p_state != Duel.PState.READY:
+		return true
+	if dodge:
+		d.input_dodge(1)
+	else:
+		if d._bot == "perfect":
+			b.row.beat.left = Tick.q(minf(b.row.beat.left, b.perfect * 0.5))
+		d.input_swipe({"L": Vector2.LEFT, "R": Vector2.RIGHT, "U": Vector2.UP, "D": Vector2.DOWN}[b.need])
+	return true
+
+
+## A parry the bot knows is sealed (Bind, or a room's ban): it dodges the blow instead.
+func _sealed(need: String) -> bool:
+	return d.group != null and need != "" and not _forget and d.group.banned(need)
+
+
+## A healer chants (duel_roles.gd): decide once, and act when a person would have seen it.
+func _break_chant() -> void:
+	var m: Dictionary = d.group.mend()
+	if m.is_empty():
+		_chant_left = 0.0
+		return
+	if float(m.left) > _chant_left:
+		_chant_go = d.roll(0.0, 1.0) < _heal_share
+	_chant_left = float(m.left)
+	if not _chant_go or _chant_left > float(m.total) * 0.7 or is_same(m.from, d.group.mark):
+		return
+	if d.shots > 0:
+		if d.p_state == Duel.PState.READY:
+			d.input_ranged()
+		return
+	for i in d.others.size():
+		if is_same(d.others[i], m.from):
+			d.switch_target(i)
+			return
+
+
 func _tick_bot() -> void:
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
@@ -460,33 +548,50 @@ func _tick_bot() -> void:
 		return
 	if d.super_meter >= 100.0:
 		d.input_super()
-	for o in d.others:
-		if float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.001 and d.p_state == Duel.PState.READY:
-			d.input_dodge(1)
-			return
 	if _miss < 0.0:
 		_miss = 0.0
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--botmiss="):
 				_miss = float(arg.trim_prefix("--botmiss="))
+			elif arg.begins_with("--botswitch="):
+				_switch_every = float(arg.trim_prefix("--botswitch="))
+			elif arg.begins_with("--botheal="):
+				_heal_share = float(arg.trim_prefix("--botheal="))
+			elif arg.begins_with("--botseal="):
+				_seal_share = float(arg.trim_prefix("--botseal="))
+			elif arg.begins_with("--revive="):
+				_revive = int(arg.trim_prefix("--revive="))
+			elif arg == "--botspend":
+				_spend = true
+			elif arg == "--botforget":
+				_forget = true
+	if d.group != null and _group_bot():
+		return
 	if _miss > 0.0:
 		if d.e_state == Duel.EState.WINDUP:
 			if not _miss_in or d.e_timer > _miss_last + 0.05:
-				_miss_skip = randf() < _miss
+				_miss_skip = d.roll(0.0, 1.0) < _miss  # the fight's own dice, so that a tick seed repeats the fight
 			_miss_in = true
 			_miss_last = d.e_timer
 			if _miss_skip:
 				return
 		else:
 			_miss_in = false
+	if d.law != null and d.blocking and d.e_state != Duel.EState.WINDUP:
+		d.input_block(false)
 	match d.e_state:
 		Duel.EState.WINDUP:
 			var dd := d.cur_attack.dir
-			if d._bot == "perfect" and d.shot() != "" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
+			if d.law != null and d.law.call(&"has", "no_dodge") and dd == AttackDef.Dir.THRUST and d.shot() == "":
+				# A room with no dodge (duel_laws.gd): a thrust is blocked, and the guard dropped after it.
+				if d.e_timer <= _soon() + 0.1 and d._feint_hold <= 0.0 and not d.blocking:
+					d.input_block(true)
+				return
+			if d._bot == "perfect" and d.shot() != "" and not _sealed("U") and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				# Test bot: sends every shot back (a swipe up inside the perfect window).
 				d.e_timer = minf(d.e_timer, d.perfect_window() * 0.5)
 				d.input_swipe(Vector2(0, -1))
-			elif d._bot == "dodge" or dd == AttackDef.Dir.THRUST:
+			elif d._bot == "dodge" or dd == AttackDef.Dir.THRUST or _sealed(d.parry_need()):
 				if d.e_timer <= _soon() and d._feint_hold <= 0.0:
 					d.input_dodge(1 if dd == AttackDef.Dir.LEFT else -1)
 			elif d._bot == "perfect" and d.e_timer <= d.window() and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:

@@ -27,14 +27,6 @@ const TREES := {
 	"pine0": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.08, 2.5, 0.03), Vector3(0.34, 7.0, 0.1)], 0.3, 0.04]],
 		"tiers": [[Vector3(0.07, 1.5, 0.0), 1.9, 1.9, 0.0], [Vector3(0.1, 2.6, 0.05), 1.5, 1.9, 40.0], [Vector3(0.16, 3.7, 0.0), 1.2, 1.8, 10.0],
 			[Vector3(0.22, 4.7, 0.05), 0.85, 1.6, 50.0], [Vector3(0.28, 5.6, 0.1), 0.5, 1.6, 20.0]]},
-	"dead": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.06, 0.9, 0), Vector3(-0.12, 1.9, 0.08), Vector3(0.1, 2.7, -0.05)], 0.32, 0.16],
-			[[Vector3(0.1, 2.7, -0.05), Vector3(0.7, 3.3, 0.1), Vector3(0.9, 4.2, -0.2), Vector3(1.5, 4.7, -0.1)], 0.13, 0.03],
-			[[Vector3(0.1, 2.7, -0.05), Vector3(-0.4, 3.4, -0.3), Vector3(-1.0, 3.7, -0.2), Vector3(-1.2, 4.6, -0.5)], 0.12, 0.03],
-			[[Vector3(0.9, 4.2, -0.2), Vector3(0.6, 4.9, 0.1), Vector3(0.75, 5.4, 0.0)], 0.06, 0.02],
-			[[Vector3(-1.0, 3.7, -0.2), Vector3(-1.7, 3.8, 0.1), Vector3(-2.0, 4.3, 0.15)], 0.06, 0.02],
-			[[Vector3(-0.12, 1.9, 0.08), Vector3(-0.6, 2.2, 0.5), Vector3(-0.7, 2.6, 0.6)], 0.08, 0.02]],
-		"pads": [[Vector3(1.3, 4.6, -0.1), Vector3(1.5, 0.5, 1.2)], [Vector3(0.5, 5.4, 0.0), Vector3(1.0, 0.42, 0.9)],
-			[Vector3(-1.3, 4.4, -0.4), Vector3(1.3, 0.45, 1.0)], [Vector3(-2.1, 3.9, 0.2), Vector3(0.9, 0.35, 0.8)], [Vector3(-0.8, 2.7, 0.7), Vector3(0.8, 0.32, 0.7)]]},
 	"oak1": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.1, 0.9, 0), Vector3(0.35, 1.9, 0.05), Vector3(0.5, 2.8, 0)], 0.34, 0.2],
 			[[Vector3(0.5, 2.8, 0), Vector3(1.0, 3.6, 0.2), Vector3(1.9, 4.2, 0.3)], 0.15, 0.07],
 			[[Vector3(0.5, 2.8, 0), Vector3(0.4, 3.8, -0.3), Vector3(0.9, 4.9, -0.4)], 0.15, 0.07],
@@ -54,21 +46,6 @@ const TREES := {
 			[[Vector3(0.1, 2.6, 0.1), Vector3(0.9, 3.0, 0.3), Vector3(1.3, 3.9, 0.2), Vector3(1.2, 4.6, 0.4)], 0.1, 0.02],
 			[[Vector3(0.9, 3.0, 0.3), Vector3(1.5, 2.9, 0.6), Vector3(1.9, 3.2, 0.7)], 0.05, 0.02],
 			[[Vector3(-0.08, 1.2, 0), Vector3(-0.5, 1.6, -0.2)], 0.07, 0.03]]},
-	"dead2": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.1, 0.7, 0.05), Vector3(0, 1.4, 0)], 0.36, 0.22],
-			[[Vector3(0, 1.4, 0), Vector3(-0.7, 2.0, 0.2), Vector3(-1.1, 3.0, 0.1), Vector3(-1.9, 3.5, 0.3)], 0.14, 0.03],
-			[[Vector3(0, 1.4, 0), Vector3(0.5, 2.3, -0.3), Vector3(0.4, 3.3, -0.5), Vector3(0.9, 4.1, -0.6)], 0.15, 0.03],
-			[[Vector3(0, 1.4, 0), Vector3(0.6, 1.8, 0.6), Vector3(1.4, 2.1, 0.9), Vector3(1.8, 2.9, 1.0)], 0.12, 0.03],
-			[[Vector3(-1.1, 3.0, 0.1), Vector3(-0.9, 3.8, -0.2)], 0.05, 0.02],
-			[[Vector3(0.4, 3.3, -0.5), Vector3(-0.1, 3.9, -0.7)], 0.05, 0.02]],
-		"pads": [[Vector3(-1.7, 3.5, 0.2), Vector3(1.4, 0.45, 1.1)], [Vector3(0.7, 4.2, -0.6), Vector3(1.4, 0.5, 1.1)],
-			[Vector3(1.6, 2.9, 0.9), Vector3(1.1, 0.38, 0.9)], [Vector3(-0.5, 4.2, -0.4), Vector3(0.8, 0.35, 0.8)]]},
-}
-## The cel look's rocks: rings of corners from the ground up, [height, lean, radii]; the last ring is the top face.
-const ROCKS := {
-	"rock": [[0.0, Vector2.ZERO, [1.0, 0.85, 1.05, 0.9, 1.0, 0.8]], [0.5, Vector2(0.05, 0), [0.95, 0.9, 0.78, 1.0, 0.72, 0.9]],
-		[0.98, Vector2(0.15, -0.1), [0.5, 0.72, 0.35, 0.6, 0.5, 0.3]], [1.27, Vector2(0.2, -0.15), [0.22, 0.36, 0.14, 0.3, 0.2, 0.12]]],
-	"rock1": [[0.0, Vector2.ZERO, [0.8, 0.95, 0.7, 0.9, 0.75]], [0.7, Vector2(-0.1, 0.05), [0.7, 0.85, 0.5, 0.8, 0.6]],
-		[1.5, Vector2(-0.3, 0.1), [0.3, 0.55, 0.2, 0.45, 0.25]], [1.9, Vector2(-0.42, 0.12), [0.08, 0.22, 0.05, 0.16, 0.06]]],
 }
 ## The trees' meshes: they take `tree_hull`, not the props' line.
 static var _trees := {}
@@ -91,11 +68,6 @@ static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
 		parts.append([MeshKit.lathe([[0.04, -0.7], [0.6, -0.56], [0.96, -0.18], [1.0, 0.25], [0.66, 0.78], [0.04, 1.0]], 7, 1.0, 0.9),
 			Transform3D(b * Basis(Vector3.UP, i * 2.4) * Basis.from_scale(c[1] * Vector3(1, 1.22, 1)), at), leaf * float(c[2])])
 		i += 1
-	# A bonsai's pads: flat cushions of needles lying on the limbs' ends (the bare trees of the ash years, grown again).
-	for c in spec.get("pads", []):
-		parts.append([MeshKit.lathe([[0.04, -0.5], [0.7, -0.42], [1.0, -0.05], [0.8, 0.5], [0.4, 0.95], [0.03, 1.0]], 8, 1.0, 0.9),
-			Transform3D(Basis(Vector3.UP, i * 1.7) * Basis.from_scale(c[1]), c[0]), leaf * (0.86 if i % 2 == 0 else 1.0)])
-		i += 1
 	for t in spec.get("tiers", []):
 		var r: float = t[1]
 		var tb := Basis(Vector3(1, 0, 0.3).normalized(), 0.13 * (1 if i % 2 == 0 else -1)) * Basis(Vector3.UP, deg_to_rad(t[3]))
@@ -104,42 +76,6 @@ static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
 		i += 1
 	var m := MeshKit.merge([parts], true)
 	_trees[m] = true
-	return m
-
-
-## A crag: flat faces between rings of corners (split normals: every face one tone).
-static func rock(key: String) -> ArrayMesh:
-	var rings: Array = ROCKS[key]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
-	st.set_uv(Vector2.ZERO)
-	var pts: Array = []
-	for j in rings.size():
-		var ring: Array = rings[j]
-		var n: int = ring[2].size()
-		var row := PackedVector3Array()
-		for i in n:
-			var a := TAU * (i + 0.37 * (j % 2)) / n
-			row.append(Vector3(ring[1].x + cos(a) * ring[2][i], ring[0] + (0.12 * cos(a + 1.0) if j == rings.size() - 1 else 0.0), ring[1].y + sin(a) * ring[2][i]))
-		pts.append(row)
-	for j in pts.size() - 1:
-		var lo: PackedVector3Array = pts[j]
-		var hi: PackedVector3Array = pts[j + 1]
-		for i in lo.size():
-			var k := (i + 1) % lo.size()
-			for v in [lo[i], lo[k], hi[i], lo[k], hi[k], hi[i]]:
-				st.add_vertex(v)
-	var top: PackedVector3Array = pts[-1]
-	for i in range(1, top.size() - 1):
-		for v in [top[0], top[i], top[i + 1]]:
-			st.add_vertex(v)
-	st.generate_normals()
-	st.index()
-	var arrays := st.commit_to_arrays()
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	MeshKit._arrays[m] = arrays
 	return m
 
 

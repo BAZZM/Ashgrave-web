@@ -51,6 +51,8 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
     what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
     ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.
+  - `game/scripts/region_bot.gd` — finds where a player could get stuck: `node tools/check.js --probe "--autoplay=gather
+    --region-test=x0,z0,x1,z1" --timeout=55` lists cut-off patches (TRAP: no way out); a fifth number drops a hero that many times.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
   - `game/scripts/overworld_hints.gd` — one-time guidance on the land: a table of hints, when each is of use (`_wanted`) and when it is
@@ -88,6 +90,7 @@ where work is integrated, and that file says who owns which files.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand. `game/scripts/desk*.gd` run only there (the `Desk` autoload is added in the desktop pack alone): the settings screen, the gamepad, the self-updater (`desk_update.gd`; a release tagged `desktop-v*` is what updates installed games). `tools/desktop/` holds the icon and the installer script.
 - `tools/tailor_*.py` — the figures' pieces (`models/mod_*.glb`): `tailor_modular`, `tailor_gear`, `tailor_lineage`, `tailor_import`, `tailor_cast`, run in that order. `tailor_import.py` rigs the parts drawn in Blender (`tools/parts/oni/`, plain meshes), `tailor_round.py` rounds every piece as it is saved, `tailor_hems.py` closes torn hems in source pieces. To see a figure move: `--looktest=proof-line --proof-figs=NAME --rig --proof-move=walk|run|fight`.
+- `tools/land_parts.py` — the land's pieces drawn in Blender (`tools/parts/rocks/`: gates, pines, gritstone) into `game/assets/land_parts.json`; `overworld_spots.gd` draws them on the desktop tier (`piece(key)`, `scatter_mesh(key)`, `GATES`).
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
 - `tools/midgame.js`, `game/scripts/test_start.gd` — test starts (`--start=act2|act3`, a mid-game save kept apart from the player's own) and the runner that measures the mid and late game with them; `docs/TEST_START.md`.

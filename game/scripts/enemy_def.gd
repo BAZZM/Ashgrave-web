@@ -20,6 +20,8 @@ var resist := ""
 var kind := "guardian"
 
 var ranged := false
+## Its part in a group (foes.json `role`): "" lets duel_group.gd say (striker, archer or hexer).
+var role := ""
 
 var side_damage: float:
 	get:
@@ -58,6 +60,7 @@ static func make_for(floor_n: int, loop: int) -> EnemyDef:
 	var a: Dictionary = arches[arches.size() - 1] if last else arches[floor_n - 1]
 	e.display_name = a.name
 	e.title = a.title
+	e.role = str(a.get("role", ""))
 	for k in a.stats:
 		e.set(k, a.stats[k])
 	e.look = (a.look as Dictionary).duplicate(true)
@@ -128,6 +131,7 @@ static func make_wild(id: String) -> EnemyDef:
 	e.display_name = f.name
 	e.title = ""
 	e.kind = "wild"
+	e.role = str(f.get("role", ""))
 	# A land foe may name its own weakness and resistance; otherwise its body's (the tower archetype's) stand.
 	e.weak = str(f.get("weak", e.weak))
 	e.resist = str(f.get("resist", e.resist))
