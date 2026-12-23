@@ -1,5 +1,5 @@
 {
- "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "water", "moon", "pines", "drift", "weight", "burn", "push", "every", "hold", "strip", "source", "line", "target", "dir", "tell", "window", "tip", "pace", "period", "phase", "tear", "blow", "posts"],
+ "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "water", "moon", "pines", "drift", "weight", "burn", "push", "every", "hold", "strip", "source", "line", "target", "dir", "tell", "window", "tip", "pace", "period", "phase", "tear", "blow", "posts", "lines"],
  "lessons": {
   "balance": "Lean against the gust, as you would meet a blow.",
   "weights": "A swinging weight is a slow blade. Meet it as one.",
@@ -14,7 +14,8 @@
   "element": "What burns on your blade may matter here.",
   "stones": "A stone for each chamber. They are waiting.",
   "shadow": "It has been watching your sword hand.",
-  "plate": "It wants weight. It does not ask whose."
+  "plate": "It wants weight. It does not ask whose.",
+  "shards": "Glass in the air is a thrust: it cannot be turned. Go through it."
  },
  "halls": {
   "test_hall": {
@@ -953,6 +954,152 @@
     }
    ]
   },
+  "glass_kiln": {
+   "name": "The Glass Kiln",
+   "level": 24,
+   "needs": {"blade": 24, "guard": 20, "agility": 16},
+   "strikes": "ember",
+   "par": 1500,
+   "fall_hurt": 0.15,
+   "entrance": {"at": [-33, -160], "yaw": 0},
+   "reward": {"gold": 1200},
+   "return": ["brittle", "dark", "oath"],
+   "theme": {"kit": "glass", "wall": 10.5},
+   "floors": [
+    {
+     "start": {"room": "gk1_rest", "pos": [0, 5], "yaw": 0},
+     "rooms": [
+      {"id": "gk1_rest", "name": "The Annealing Room", "rect": [0, 0, 26, 30], "lamps": [[-12, -14], [12, 14]]},
+      {"id": "gk1_cull", "name": "The Cullet Heap", "rect": [-30.5, 0, 24, 18], "lamps": [[-11, -8]]},
+      {"id": "gk1_first", "name": "The First Pipes", "rect": [-60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": [[11, -3]]},
+      {"id": "gk1_tally", "name": "The Tally Shelf", "rect": [-87.5, 0, 20, 18], "lamps": [[-9, -8]]},
+      {"id": "gk1_lamp", "name": "The Lampworkers", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]]},
+      {"id": "gk1_bench", "name": "The Long Bench", "rect": [60, 0, 24, 18], "laws": ["brittle"], "lamps": [[11, -8]]},
+      {"id": "gk1_yard", "name": "The Gaffer's Yard", "rect": [0, -32.75, 30, 25.5], "lamps": [[14, 11.75]]},
+      {"id": "gk1_vault", "name": "The Seconds Room", "rect": [0, 26, 16, 12], "lamps": []}
+     ],
+     "links": [
+      {"id": "gk1_w1", "a": "gk1_rest", "b": "gk1_cull", "rect": [-15.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk1_w2", "a": "gk1_cull", "b": "gk1_first", "rect": [-45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:gk1_ca", "foe:gk1_cb"], "hint": "Not while the heap is picked over.", "axis": "x"}},
+      {"id": "gk1_w3", "a": "gk1_first", "b": "gk1_tally", "rect": [-74.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk1_e1", "a": "gk1_rest", "b": "gk1_lamp", "rect": [15.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk1_e2", "a": "gk1_lamp", "b": "gk1_bench", "rect": [45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk1_flame"], "hint": "A cold lantern hangs by it. The lit one is across the room.", "axis": "x"}},
+      {"id": "gk1_n1", "a": "gk1_rest", "b": "gk1_yard", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk1_lever", "foe:gk1_ba", "foe:gk1_bb"], "hint": "Two bars. One is worked from the tally shelf, one is held at the long bench.", "axis": "z"}},
+      {"id": "gk1_s1", "a": "gk1_rest", "b": "gk1_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk1_seam"], "hint": "Slag has run over this door and set. A pick would shift it.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "gk1_back", "type": "exit", "clear": false, "room": "gk1_rest", "pos": [-11.8, 8], "yaw": 90, "label": "The way back"},
+      {"id": "gk1_shrine", "type": "shrine", "room": "gk1_rest", "pos": [11.6, 8], "yaw": -90},
+      {"id": "gk1_ca", "type": "foe", "kind": "pyre", "room": "gk1_cull", "pos": [-3, -2], "hp": 1.2, "dmg": 1.0, "name": "Kiln Hand", "role": "striker"},
+      {"id": "gk1_cb", "type": "foe", "kind": "keeper", "room": "gk1_cull", "pos": [3, 2], "hp": 1.6, "dmg": 1.3, "name": "Cullet Picker"},
+      {"id": "gk1_tchest", "type": "chest", "gold": 160, "room": "gk1_tally", "pos": [-8, -6], "yaw": 90, "mats": {"cinder": 2}},
+      {"id": "gk1_ba", "type": "foe", "kind": "pyre", "room": "gk1_bench", "pos": [-2, -3], "hp": 1.2, "dmg": 0.9, "name": "Kiln Hand", "role": "striker"},
+      {"id": "gk1_bb", "type": "foe", "kind": "seer", "room": "gk1_bench", "pos": [4, 2], "hp": 1.3, "dmg": 0.8, "name": "Glass Seer", "role": "hexer"},
+      {"id": "gk1_bchest", "type": "chest", "gold": 140, "room": "gk1_bench", "pos": [9.8, 6], "yaw": -90, "opens_on": ["foe:gk1_ba", "foe:gk1_bb"], "hint": "Not while the bench is worked.", "mats": {"ember_ore": 2}},
+      {"id": "gk1_gaffer", "type": "foe", "kind": "brute", "room": "gk1_yard", "pos": [0, -3], "hp": 3.6, "dmg": 1.7, "rank": "elite", "name": "The Gaffer", "role": "striker"},
+      {"id": "gk1_down", "type": "stairs", "to": 2, "room": "gk1_yard", "pos": [0, -10.6], "opens_on": ["foe:gk1_gaffer"], "hint": "The Gaffer keeps the stair."},
+      {"id": "gk1_vchest", "type": "chest", "gold": 260, "vault": true, "room": "gk1_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 3, "cinder": 2}}
+     ],
+     "pieces": [
+      {"id": "gk1_shards", "type": "shards", "role": "taught", "room": "gk1_first", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [10.0], "period": 2.4, "tell": 1.1, "calm": true},
+      {"id": "gk1_lever", "type": "lever", "role": "free", "room": "gk1_tally", "pos": [-8, 2], "label": "The yard bar"},
+      {"id": "gk1_flame", "type": "lantern", "role": "taught", "room": "gk1_lamp", "pos": [-8.6, -4.5], "label": "The lit lantern", "dark": [[10.2, -4]], "burn": 14},
+      {"id": "gk1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk1_s1", "room": "gk1_rest", "pos": [0, 13.9], "label": "The set slag"}
+     ]
+    },
+    {
+     "start": {"room": "gk2_rest", "pos": [0, 5], "yaw": 0},
+     "rooms": [
+      {"id": "gk2_rest", "name": "The Glory Hole", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
+      {"id": "gk2_marver", "name": "The Marver Table", "rect": [-30.5, 0, 24, 18], "lamps": [[11, 8]]},
+      {"id": "gk2_long", "name": "The Long Pipes", "rect": [-66, 0, 36, 8], "pillars": false, "no_jump": true, "lamps": [[17, -3]]},
+      {"id": "gk2_crown", "name": "The Crown Glass", "rect": [-99.5, 0, 20, 18], "laws": ["brittle"], "lamps": [[-9, 8]]},
+      {"id": "gk2_bolt", "name": "The Shot Tower", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]]},
+      {"id": "gk2_mid", "name": "The Pipe Walk", "rect": [60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": [[-11, -3]]},
+      {"id": "gk2_seconds", "name": "The Seconds", "rect": [87.5, 0, 20, 18], "lamps": [[9, -8]]},
+      {"id": "gk2_floor", "name": "The Blowing Floor", "rect": [0, -32.75, 30, 25.5], "laws": ["brittle"], "lamps": [[14, 11.75]]},
+      {"id": "gk2_vault", "name": "The Pattern Room", "rect": [0, 26, 16, 12], "lamps": []}
+     ],
+     "links": [
+      {"id": "gk2_w1", "a": "gk2_rest", "b": "gk2_marver", "rect": [-15.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk2_w2", "a": "gk2_marver", "b": "gk2_long", "rect": [-45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk2_sign"], "hint": "Cut shut. The strokes are on it.", "axis": "x"}},
+      {"id": "gk2_w3", "a": "gk2_long", "b": "gk2_crown", "rect": [-86.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk2_e1", "a": "gk2_rest", "b": "gk2_bolt", "rect": [15.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk2_e2", "a": "gk2_bolt", "b": "gk2_mid", "rect": [45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk2_gong"], "hint": "It answers to the gong, and the gong is out of a blade's reach.", "axis": "x"}},
+      {"id": "gk2_e3", "a": "gk2_mid", "b": "gk2_seconds", "rect": [74.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk2_n1", "a": "gk2_rest", "b": "gk2_floor", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_lever", "foe:gk2_crowner"], "hint": "Two bars. One is worked from the middle of the pipe walk, one is held under the crown glass.", "axis": "z"}},
+      {"id": "gk2_s1", "a": "gk2_rest", "b": "gk2_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_logs"], "hint": "Kiln wood is stacked across it to the lintel. An axe would clear it.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "gk2_shrine", "type": "shrine", "room": "gk2_rest", "pos": [11.6, 8], "yaw": -90},
+      {"id": "gk2_ma", "type": "foe", "kind": "pyre", "room": "gk2_marver", "pos": [-2, -3], "hp": 1.3, "dmg": 1.0, "name": "Kiln Hand", "role": "striker"},
+      {"id": "gk2_mb", "type": "foe", "kind": "keeper", "room": "gk2_marver", "pos": [3, 3], "hp": 1.7, "dmg": 1.3, "name": "Marver Hand"},
+      {"id": "gk2_crowner", "type": "foe", "kind": "pyre", "room": "gk2_crown", "pos": [0, 0], "hp": 1.9, "dmg": 1.0, "name": "The Crown Spinner", "role": "striker", "alone": true},
+      {"id": "gk2_cchest", "type": "chest", "gold": 200, "room": "gk2_crown", "pos": [-8, -6], "yaw": 90, "opens_on": ["foe:gk2_crowner"], "hint": "Not while the crown is spun.", "mats": {"cinder": 2, "ember_ore": 1}},
+      {"id": "gk2_sa", "type": "foe", "kind": "seer", "room": "gk2_seconds", "pos": [2, -2], "hp": 1.4, "dmg": 0.8, "name": "Glass Seer", "role": "hexer"},
+      {"id": "gk2_sb", "type": "foe", "kind": "brute", "room": "gk2_seconds", "pos": [-2, 2], "hp": 2.6, "dmg": 1.6, "name": "Batch Carrier", "role": "striker"},
+      {"id": "gk2_schest", "type": "chest", "gold": 220, "room": "gk2_seconds", "pos": [8, 6], "yaw": -90, "opens_on": ["foe:gk2_sa", "foe:gk2_sb"], "hint": "Not while the seconds are sorted.", "mats": {"ember_ore": 3}},
+      {"id": "gk2_blower", "type": "foe", "kind": "pyre", "room": "gk2_floor", "pos": [0, -3], "hp": 2.6, "dmg": 1.05, "rank": "elite", "name": "The Journeyman", "role": "striker"},
+      {"id": "gk2_down", "type": "stairs", "to": 3, "room": "gk2_floor", "pos": [0, -10.6], "opens_on": ["foe:gk2_blower"], "hint": "The Journeyman keeps the stair."},
+      {"id": "gk2_vchest", "type": "chest", "gold": 300, "vault": true, "room": "gk2_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 4, "cinder": 2}}
+     ],
+     "pieces": [
+      {"id": "gk2_sign", "type": "sign_lock", "role": "taught", "room": "gk2_marver", "pos": [-11.6, 0], "yaw": 90, "clue": "shown", "order": "LURD"},
+      {"id": "gk2_shards", "type": "shards", "role": "test", "room": "gk2_long", "pos": [15, 0], "rect": [-66, 0, 32, 8], "lines": [1.5, 4.1, 6.7, 9.3, 15.3, 17.9, 20.5, 23.1, 25.7], "pattern": [0, 1, 0, 1, 0, 1, 0, 1, 0], "calm": true},
+      {"id": "gk2_gong", "type": "deflect", "role": "taught", "room": "gk2_bolt", "pos": [-5, -7.6], "label": "The statue", "spots": [[0, 2.5]], "targets": [[7.5, -7.9, 1.9]], "interval": 1.2},
+      {"id": "gk2_walk", "type": "shards", "role": "twist", "room": "gk2_mid", "pos": [-9, 0], "rect": [60, 0, 20, 8], "lines": [1.5, 4.1, 6.7, 13.3, 15.9, 18.5]},
+      {"id": "gk2_lever", "type": "lever", "role": "free", "room": "gk2_mid", "pos": [0, -2.6], "label": "The floor bar"},
+      {"id": "gk2_logs", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "gk2_s1", "room": "gk2_rest", "pos": [0, 13.9], "label": "The stacked kiln wood"}
+     ]
+    },
+    {
+     "start": {"room": "gk3_rest", "pos": [0, 5], "yaw": 0},
+     "rooms": [
+      {"id": "gk3_rest", "name": "The Stoke Hole", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
+      {"id": "gk3_smoke", "name": "The Smoke Loft", "rect": [-30.5, 0, 24, 18], "dark": true, "laws": ["dark"], "lamps": []},
+      {"id": "gk3_fast", "name": "The Quick Pipes", "rect": [-60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": [[11, -3]]},
+      {"id": "gk3_west", "name": "The Damper", "rect": [-87.5, 0, 20, 18], "lamps": []},
+      {"id": "gk3_wicks", "name": "The Pilot Lights", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]]},
+      {"id": "gk3_slag", "name": "The Slag Pit", "rect": [60, 0, 24, 18], "laws": ["brittle"], "lamps": [[11, -8]]},
+      {"id": "gk3_throat", "name": "The Throat", "rect": [0, -32, 8, 24], "pillars": false, "no_jump": true, "lamps": []},
+      {"id": "gk3_ring", "name": "The Annealer's Ring", "rect": [0, -61.75, 30, 25.5], "laws": ["brittle"], "lamps": [[14, 11.75]]},
+      {"id": "gk3_kiln", "name": "The Kiln", "wall": 14, "rect": [0, -94.5, 32, 30], "lamps": [[-14, 13], [14, 13]], "laws": [{"law": "stands", "guard": 4.2, "order": ["brittle", "dark", ["brittle", "dark"]], "say": ["The fires are banked. It works by feel now.", "It opens every damper. Nothing here will hold."]}]},
+      {"id": "gk3_vault", "name": "The Master's Shelf", "rect": [0, 26, 16, 12], "lamps": []}
+     ],
+     "links": [
+      {"id": "gk3_w1", "a": "gk3_rest", "b": "gk3_smoke", "rect": [-15.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk3_w2", "a": "gk3_smoke", "b": "gk3_fast", "rect": [-45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:gk3_sa", "foe:gk3_sb"], "hint": "Not while something breathes in the smoke.", "axis": "x"}},
+      {"id": "gk3_w3", "a": "gk3_fast", "b": "gk3_west", "rect": [-74.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk3_e1", "a": "gk3_rest", "b": "gk3_wicks", "rect": [15.75, 0, 6.1, 6], "axis": "x"},
+      {"id": "gk3_e2", "a": "gk3_wicks", "b": "gk3_slag", "rect": [45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk3_pilot"], "hint": "It waits for two pilot lights.", "axis": "x"}},
+      {"id": "gk3_n1", "a": "gk3_rest", "b": "gk3_throat", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk3_damper", "foe:gk3_ga", "foe:gk3_gb"], "hint": "Two bars. One is the damper's, one is held at the slag pit.", "axis": "z"}},
+      {"id": "gk3_n2", "a": "gk3_throat", "b": "gk3_ring", "rect": [0, -46.5, 6, 5.6], "axis": "z"},
+      {"id": "gk3_n3", "a": "gk3_ring", "b": "gk3_kiln", "rect": [0, -77, 6, 5.6], "axis": "z", "door": {"opens_on": ["foe:gk3_annealer"], "hint": "The Annealer keeps this door.", "axis": "z"}},
+      {"id": "gk3_s1", "a": "gk3_rest", "b": "gk3_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk3_seam"], "hint": "Bricked up in a hurry, and badly. A pick would have it down.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "gk3_shrine", "type": "shrine", "room": "gk3_rest", "pos": [11.6, 8], "yaw": -90},
+      {"id": "gk3_sa", "type": "foe", "kind": "keeper", "room": "gk3_smoke", "pos": [-3, -2], "hp": 1.8, "dmg": 1.3, "name": "Smoke Walker"},
+      {"id": "gk3_sb", "type": "foe", "kind": "pyre", "room": "gk3_smoke", "pos": [3, 2], "hp": 1.3, "dmg": 1.0, "name": "Kiln Hand", "role": "striker"},
+      {"id": "gk3_wchest", "type": "chest", "gold": 240, "room": "gk3_west", "pos": [-8, -6], "yaw": 90, "mats": {"cinder": 3}},
+      {"id": "gk3_ga", "type": "foe", "kind": "pyre", "room": "gk3_slag", "pos": [-3, -3], "hp": 1.4, "dmg": 0.95, "name": "Kiln Hand", "role": "striker"},
+      {"id": "gk3_gb", "type": "foe", "kind": "brute", "room": "gk3_slag", "pos": [3, 1], "hp": 2.8, "dmg": 1.5, "name": "Slag Raker", "role": "striker"},
+      {"id": "gk3_gchest", "type": "chest", "gold": 260, "room": "gk3_slag", "pos": [9.8, 6], "yaw": -90, "opens_on": ["foe:gk3_ga", "foe:gk3_gb"], "hint": "Not while the pit is raked.", "mats": {"ember_ore": 3, "cinder": 1}},
+      {"id": "gk3_annealer", "type": "foe", "kind": "pyre", "room": "gk3_ring", "pos": [0, -3], "hp": 2.9, "dmg": 1.0, "rank": "elite", "name": "The Annealer", "role": "striker"},
+      {"id": "gk3_blower", "type": "foe", "kind": "pyre", "room": "gk3_kiln", "pos": [0, -2.7], "hp": 4.2, "dmg": 0.8, "rank": "guardian", "name": "The Glassblower", "notice": 30},
+      {"id": "gk3_out", "type": "exit", "room": "gk3_kiln", "pos": [0, -14.2], "opens_on": ["foe:gk3_blower"], "hint": "Not while the Glassblower has breath."},
+      {"id": "gk3_vchest", "type": "chest", "gold": 380, "vault": true, "room": "gk3_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 5, "cinder": 3}}
+     ],
+     "pieces": [
+      {"id": "gk3_shards", "type": "shards", "role": "test", "room": "gk3_fast", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [1.5, 4.1, 6.7, 9.3, 11.9, 14.5, 17.1], "pattern": [0, 1, 0, 1, 0, 1, 0], "period": 1.4, "calm": true},
+      {"id": "gk3_damper", "type": "lever", "role": "free", "room": "gk3_west", "pos": [-8, 2], "label": "The damper"},
+      {"id": "gk3_pilot", "type": "lantern", "role": "twist", "room": "gk3_wicks", "pos": [-9.8, 6.5], "label": "The lit lantern", "dark": [[9.5, -5], [9.5, 6.5]], "burn": 14},
+      {"id": "gk3_gullet", "type": "shards", "role": "twist", "room": "gk3_throat", "pos": [0, 9], "rect": [0, -32, 8, 20], "lines": [1.5, 4.1, 6.7, 13.3, 15.9, 18.5], "pattern": [0, 1, 2, 0, 1, 2], "stagger": 0.5, "period": 1.5},
+      {"id": "gk3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk3_s1", "room": "gk3_rest", "pos": [0, 13.9], "label": "The hasty brickwork"}
+     ]
+    }
+   ]
+  },
   "test_move": {
    "name": "The Hall of Steps",
    "level": 4,
@@ -1307,6 +1454,36 @@
      ],
      "pieces": [
       {"id": "swing2", "type": "logfake_swing", "room": "last", "pos": [-3.5, -2.5], "window": 0.1, "period": 1.2, "hits": 3, "own": true}
+     ]
+    }
+   ]
+  },
+  "test_glass": {
+   "name": "The Glass Test Hall",
+   "level": 24,
+   "par": 300,
+   "entrance": {"test": true, "at": [-10, 16], "yaw": 0},
+   "reward": {"gold": 25},
+   "theme": {"kit": "glass", "wall": 7},
+   "floors": [
+    {
+     "start": {"room": "tg_yard", "pos": [0, 2], "yaw": 0},
+     "rooms": [
+      {"id": "tg_yard", "name": "The Yard", "rect": [0, 0, 12, 12]},
+      {"id": "tg_pipes", "name": "The Pipes", "rect": [0, -19, 8, 20], "pillars": false, "no_jump": true},
+      {"id": "tg_end", "name": "The Glass Room", "rect": [0, -37, 12, 12], "laws": [{"law": "brittle", "cut": 1.4, "hurt": 1.4}]}
+     ],
+     "links": [
+      {"id": "tg_a", "a": "tg_yard", "b": "tg_pipes", "rect": [0, -7.5, 4, 3.4], "axis": "z"},
+      {"id": "tg_b", "a": "tg_pipes", "b": "tg_end", "rect": [0, -30, 4, 3.4], "axis": "z"}
+     ],
+     "ents": [
+      {"id": "tg_back", "type": "exit", "clear": false, "room": "tg_yard", "pos": [-4.8, 1], "yaw": 90, "label": "The way back"},
+      {"id": "tg_guard", "type": "foe", "kind": "keeper", "room": "tg_end", "pos": [0, -1], "hp": 0.8, "dmg": 1.0, "name": "Glass Guard"},
+      {"id": "tg_out", "type": "exit", "opens_on": ["foe:tg_guard", "piece:tg_shards"], "room": "tg_end", "pos": [0, -5.2]}
+     ],
+     "pieces": [
+      {"id": "tg_shards", "type": "shards", "room": "tg_pipes", "pos": [0, 8.6], "rect": [0, -19, 8, 16], "lines": [1.5, 4.1, 6.7, 12.5], "pattern": [0, 1, 0, 1]}
      ]
     }
    ]

@@ -35,6 +35,7 @@ const LAWS := {
 	"bell_order": ["THE BELLS", "The strokes they wear say who falls first."],
 	"stands": ["THREE STANDS", "It will not open at the first broken guard. Each one costs it a stand."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
+	"brittle": ["BRITTLE", "Brittle: all here is glass. Every blow that lands counts for more, yours and theirs."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
 
@@ -107,11 +108,15 @@ func value(what: String, v: float) -> float:
 			if has("shadow") and _known != "" and not d.slash_seq.is_empty() and d.slash_seq[-1] == _known:
 				_no("KNOWN")
 				v *= num("shadow", "share", 0.35)
+			if has("brittle"):
+				v *= num("brittle", "cut", 1.4)
 			if has("stands") and _stand < _stands() - 1:
 				v = clampf(v, 0.0, maxf(d.e_hp - _stand_floor(), 1.0))
 		"hurt":
 			if has("quiet"):
 				_noise()
+			if has("brittle"):
+				v *= num("brittle", "hurt", 1.4)
 		"gold":
 			if has("oath"):
 				# On top of the kill's own garlic: a share of what a foe of this level pays.
