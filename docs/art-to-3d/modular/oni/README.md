@@ -159,3 +159,22 @@ True size, front to +Z, origin on the ground in the middle of the walls unless i
 | `toff_signpost` | 3.2 high | three arms with brush marks, no words |
 | `toff_tub_a`, `toff_tub_b` | 0.84 across | red and white, white and gold |
 | `toff_ring_stone` | 3.6 x 2.7, top at 0.85 | scale for the other two stones |
+
+### The hero's starter outfit (`hero_start.py`, picture `qc_hero_start.jpg`)
+
+An option. It replaces nothing until the owner has seen it. Wear all of: `torso_start_kimono`, `sleeves_start_short`, `arms_start_wraps`, `legs_start_wraps`, `skirt_start_hakama`, `shoulder_l_start_sode`, `belt_start_pouch`, with `feet_tabi_waraji` and `hair_heir_locks`. The strap in `belt_start_pouch` runs over the right shoulder and is skinned to the trunk like the other straps. The scarf's tail is part of the torso.
+
+### Clan camp (`camp_pieces.py`, picture `qc_camp.jpg`)
+
+True size, the edge along X, outside to +Z, y 0 at the piece's base, feet running 0.6 below it. Each is the whole, finished piece for one 4 m edge of `overworld_build.gd`; keep the boxes for one that is damaged or down.
+
+| Part | Stands for | Triangles |
+|---|---|---|
+| `camp_fence` | `pale` | 776 |
+| `camp_palisade` | `palisade` | 1,600 |
+| `camp_rampart` | `rampart` | 2,168 |
+| `camp_gate` | `campgate` | 1,432 |
+| `camp_timbergate`, `camp_stonegate` | `timbergate`, `stonegate` | 3,064, 3,120 |
+| `camp_watchtower` | `watch` | 2,964; deck at 3.6, ladder on the back |
+| `camp_standard`, `camp_standard_cloth` | `standard` | 456, 432; the cloth is its own part so it can take the clan's colour (`blood_dark`); lay the crest at x 0.56, y 4.1, z 0.09 |
+| `camp_vault` | `vault` | 560 |
