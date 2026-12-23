@@ -77,6 +77,10 @@ C clan page     M map             NAME (top) changes what people call you
 
 - Clan page (C): choose land and plant a banner, or join a friend with the code on their clan page.
 - Gather wood and ore, put it in the vault, raise the walls.
+- Build (hold B): floors, walls, doorways, stone, roofs, anywhere on your clan's land. They belong to the clan. Everyone in it
+  may build; taking down, plans and mending from the vault are for those the leader trusts. What you put up yourself you can
+  take down again for five minutes.
+- More land (clan page) gives room for a second ring of walls. A cannon always hits the nearest one.
 - Every clan starts with a cannon outside its gate. E takes its rope, E lets go. Within 28 m of somebody's wall, E loads and fires.
 - Once a wall is down, hold still by their vault to take goods. Goods count only when you get them home. If you go down, you
   drop them for anyone.
@@ -84,7 +88,7 @@ C clan page     M map             NAME (top) changes what people call you
 - Going down costs power. A clan with more land than power can have its outer squares taken.
 - Leave during a fight and your fighter stands there another 15 seconds. Camps can be raided while their owners are away.
 
-NOT IN THIS TEST YET: building your own walls and rooms, and raids by the game's own two clans (they only guard their camps).
+NOT IN THIS TEST YET: raids by the game's own two clans (they only guard their camps).
 What you gather is trusted from each player's own game, so play with people you trust.
 
 Your normal game and its save are not touched.

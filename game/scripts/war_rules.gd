@@ -209,6 +209,8 @@ const ONLINE := {
 	"feet": 1500, "burst": 2600,
 	# metres: how far a player is told of other people and of camps, and from where a camp is theirs to see on the map
 	"sight": 110.0, "land": 220.0, "seen": 45.0,
+	# metres: from how far what another clan has built is told of; ticks in which whoever built a thing may take it down again
+	"look": 150.0, "undo": 3000,
 	# someone who leaves in a fight still stands there this long after they last gave or took a blow
 	"linger": 150,
 	# the game's own clans, and seconds before one that lost its camp has another

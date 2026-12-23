@@ -47,6 +47,7 @@ var _waiting := {}  # order number -> the command, until the server has done it
 var _looks := {}  # clan id -> how its camp was last drawn
 var _cloths := {}
 var _known := {}
+var _clan_news := {}  # clan id -> what the server last said of it
 var _view := {}
 var _nodes := {}  # cannon id -> node
 var _kit: Array = []
@@ -182,6 +183,7 @@ func _lost(t: int) -> void:
 	_ahead = -INF
 	_trips = []
 	_waiting = {}
+	_clan_news = {}
 	_guess = {}
 	_guard = {}
 	_gone_all()
@@ -240,6 +242,8 @@ func _told_by(m: Dictionary, t: int) -> void:
 				Run.add_mat(c.id, int(c.n))
 			elif c.get("do", "") == "take":
 				Run.add_mat(c.id, -mini(int(c.n), Run.mat(c.id)))
+			for q: String in c.get("paid", {}):
+				Run.add_mat(q, maxi(int(c.paid[q]), -Run.mat(q)))
 			Run.captions.append(ow.clan.said(String(m.why)) + ".")
 			Sfx.ui("ui_close")
 		"clans": _clans(m)
@@ -259,6 +263,8 @@ func _ordered(s: Dictionary, c: Dictionary) -> void:
 	if state != "in" or not is_same(s, Run.data.clan) or c.get("do", "") in ["rest", "died"]:
 		return
 	order(c)
+	if c.get("do", "") in ["build", "down", "swap"]:
+		_looks["own"] = _look_of(mine())  # the builder draws it itself
 
 
 func order(c: Dictionary) -> void:
@@ -267,7 +273,9 @@ func order(c: Dictionary) -> void:
 	c.erase("by")
 	c.erase("by_name")
 	c.erase("taken")
-	_waiting[_orders] = c
+	_waiting[_orders] = c.duplicate()
+	c.erase("paid")
+	c.erase("own")
 	_say({"k": "o", "i": _orders, "c": c})
 
 
@@ -281,25 +289,38 @@ func _look_of(s: Dictionary) -> int:
 	var walls := {}
 	for k in s.walls:
 		walls[k] = [s.walls[k][0], ow.clan.harm.share(s.walls[k][1], int(Clan.TIERS[s.walls[k][0]].health))]
-	return hash([s.name, s.mask, s.cord, s.claims, s.gate, s.vault.at, s.stage, walls, s.harm])
+	var harm := {}
+	for k in s.harm:
+		harm[k] = ow.clan.harm.share(s.harm[k][1], int(Clan.BUILT[s.harm[k][0]]))
+	return hash([s.name, s.mask, s.cord, s.claims, s.gate, s.vault.at, s.stage, walls, harm, s.get("built", []), s.site])
 
 
 func _clans(m: Dictionary) -> void:
 	for i: int in _waiting.keys():
 		if i <= int(m.get("a", 0)):
 			_waiting.erase(i)
+	for cid: String in _clan_news.keys():
+		if not cid in m.all:
+			_clan_news.erase(cid)
+	for cid: String in m.c:
+		m.c[cid]["built"] = _clan_news.get(cid, {}).get("built", [])
+		_clan_news[cid] = m.c[cid]
+	for cid: String in m.b:
+		if _clan_news.has(cid):
+			_clan_news[cid]["built"] = m.b[cid]
 	var others: Array = []
 	var looks := {}
 	var own := {}
-	for cid: String in m.c:
-		var s: Dictionary = Clan.clean(m.c[cid])
+	for cid: String in _clan_news:
+		var news: Dictionary = _clan_news[cid]
+		var s: Dictionary = Clan.clean(news)
 		if s.is_empty():
 			continue
 		if s.members.has(id):
 			own = s
 			continue
-		s["seen"] = bool(m.c[cid].get("seen", false))
-		s["goods"] = int(m.c[cid].get("goods", 0))
+		s["seen"] = bool(news.get("seen", false))
+		s["goods"] = int(news.get("goods", 0))
 		others.append(s)
 		looks[cid] = _look_of(s)
 		if s.seen and not _known.has(cid):
@@ -311,6 +332,7 @@ func _clans(m: Dictionary) -> void:
 		var had: String = _mine
 		_mine = String(own.get("id", ""))
 		Run.data.clan = own
+		Run.data.builds = own.get_or_add("built", []) if not own.is_empty() else []
 		if own.is_empty() and had != "":
 			ow.clan.cancel()
 			if ow.hud.screen in ["clan", "vault"]:
@@ -645,9 +667,9 @@ func _event(e: Dictionary) -> void:
 			_puff(at, 2.6)
 			_sound("break", at, 0.0)
 			if ours:
-				_alarm("THE WALL IS DOWN" if e.down else "YOUR WALL IS HIT", "Your vault is open to them." if e.down else "")
+				_alarm("THE WALL IS DOWN" if e.down else "YOUR WALL IS HIT", "" if not e.down else "They are through a wall you built." if e.built else "Your vault is open to them.")
 				_horn(2 if e.down else 1)
-			elif e.down:
+			elif e.down and not e.built:
 				_alarm("THE WALL IS DOWN", "The ward is broken there. Go in, hold still by the vault, and get out alive.")
 		"o_rob":
 			if ours:
@@ -705,6 +727,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 		return true
 	if _nearest() > 40.0 and not (event is InputEventKey and not event.pressed):
 		return event is InputEventKey and event.pressed and event.keycode in [KEY_J, KEY_K]
+	if ow.build != null and ow.build.active and not event is InputEventKey:
+		return false  # the hand is building: the keys still fight
 	return fight.input(h, event)
 
 

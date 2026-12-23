@@ -31,6 +31,7 @@ var choice := -1
 var target := -1
 ## The stretch of the clan's wall it was opened on (its index in the builder's camp), or -1.
 var stretch := -1
+var _aimed: Array = []  # the piece itself: in the shared war others build meanwhile
 var _by_tap := false
 var _since := 0
 var _rest := true
@@ -69,6 +70,12 @@ func open(pos: Vector2, size: Vector2, tap: bool) -> void:
 	stretch = b.pointed_camp()
 	if stretch >= 0:
 		target = -1
+	_aimed = Run.data.builds[target] if target >= 0 else []
+
+
+func _aim() -> void:
+	if target >= 0 and (target >= Run.data.builds.size() or Run.data.builds[target] != _aimed):
+		target = (Run.data.builds as Array).find(_aimed)
 
 
 ## The mouse is at `pos`.
@@ -116,6 +123,7 @@ func close() -> void:
 	if not on:
 		return
 	on = false
+	_aim()
 	if slice < 0:
 		if _by_tap and Time.get_ticks_msec() - _since < TAP_MS:
 			b.toggle()
@@ -144,6 +152,7 @@ func draw(h: WorldHud) -> void:
 	# A quick tap shows no wheel.
 	if not on or (_by_tap and slice < 0 and Time.get_ticks_msec() - _since < TAP_MS):
 		return
+	_aim()
 	h.draw_rect(Rect2(Vector2.ZERO, h.size), Color(INK, 0.3))
 	_ring(h, R * 0.46)
 	for i in 4:

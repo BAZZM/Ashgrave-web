@@ -35,7 +35,11 @@ func show_wear(b: Variant) -> void:
 	b.wear = {}
 	for o in b.others:
 		for p in o.pieces:
-			if b.PIECES[p[0]].kind == "edge":
+			if Clan.COST.has(p[0]):
+				var e: Array = o.state.harm.get(b.slot(p), [])
+				if not e.is_empty():
+					b.wear[b.slot(p)] = share(e[1], Clan.BUILT[e[0]])
+			elif b.PIECES[p[0]].kind == "edge":
 				var w := Clan.wall(o.state, Clan.key_of(p))
 				if w[1] < int(Clan.TIERS[w[0]].health):
 					b.wear[b.slot(p)] = share(w[1], int(Clan.TIERS[w[0]].health))
@@ -141,6 +145,12 @@ func gone(slot: String) -> float:
 	c.state().harm.erase(slot)
 	show_wear(c.ow.build)
 	return float(e[2]) / Clan.BUILT[e[0]]
+
+
+## The share of a building's materials that is still in it.
+func kept(slot: String) -> float:
+	var e: Array = c.state().harm.get(slot, []) if c.has() else []
+	return 1.0 if e.is_empty() else float(e[2]) / Clan.BUILT[e[0]]
 
 
 ## The claim ends: what is down is gone for good, and what still stands is the player's own again.

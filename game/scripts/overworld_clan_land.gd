@@ -45,7 +45,7 @@ func camps() -> Array:
 	c.ow.wards = []
 	for s: Dictionary in rivals():
 		if not s.get("band", false):
-			out.append({"pieces": Clan.camp(s), "cord": Clan.CORDS[s.cord], "mask": s.mask, "state": s})
+			out.append({"pieces": Clan.camp(s) + s.get("built", []), "cord": Clan.CORDS[s.cord], "mask": s.mask, "state": s})
 			c.ow.wards.append(s)
 	return out
 

@@ -62,6 +62,8 @@ var camp: Array = []
 var cord := Color("#D23A2A")
 ## Other clans' camps near by: [{"pieces": [...], "cord": Color, "mask"}], drawn and solid like the player's own (raid.gd sets them).
 var others: Array = []
+## Their walls by the cells they stand round, for their roofs.
+var others_walls := {}
 var _crest := ""  # the mask on the banner being drawn, when it is another clan's
 var _dyes := {}
 ## How whole a piece on the clan's land is, 0 to 1, by its slot (overworld_clan_harm.gd); those not named are whole.
@@ -89,8 +91,17 @@ func _init(owner_world: Node) -> void:
 	at = ow.get_viewport().get_mouse_position()
 
 
+## In the shared war what is built is the clan's: Run.data.builds is then its state's own list, clan.gd changes it, and
+## war_online.gd asks the server for the same.
+func _war() -> bool:
+	return ow.get("raid") != null and ow.raid.online
+
+
 ## Read the save's pieces (JSON gives floats; the rules compare whole numbers) and build them.
 func load_saved() -> void:
+	if _war():
+		_rebuild()
+		return
 	var clean: Array = []
 	for p in Run.data.get("builds", []):
 		if p is Array and p.size() == 4 and ORDER.has(p[0]):
@@ -181,6 +192,14 @@ func why_not(p: Array, paid := false) -> String:
 	for q in Run.data.builds + camp + _theirs():
 		if slot(q) == slot(p):
 			return "Something is built there"
+	if _war():
+		if not ow.raid.on():
+			return "The war is out of reach"
+		if not ow.clan.has():
+			return "Plant a banner or join a clan first (C)"
+		var no: String = ow.clan.Clan.may_build(ow.clan.state(), p)
+		if no != "":
+			return no
 	for o in _foot(p):
 		if not Land.in_bounds(o.x, o.y) or Land.is_water(o.x, o.y) or Land.on_bridge(o.x, o.y):
 			return "Not on water or off the land"
@@ -393,15 +412,33 @@ func swap(i: int, id: String) -> String:
 	for m in net:
 		if Run.mat(m) + int(net[m]) < 0:
 			return "Needs %d more %s" % [-int(net[m]) - Run.mat(m), Craft.MATS[m].name]
+	if _war():
+		var paid := {}
+		for m in net:
+			paid[m] = -int(net[m])
+		var no: String = _order({"do": "swap", "p": p.duplicate(), "id": id, "paid": paid, "own": _just_built(p)})
+		if no != "":
+			return no
 	for m in net:
 		Run.add_mat(m, int(net[m]))
 	for g in _placed:
 		var k := (g as Array).find(p)
 		if k >= 0:
 			g[k] = [id, p[1], p[2], p[3]]
-	Run.data.builds[i] = [id, p[1], p[2], p[3]]
+	if not _war():
+		Run.data.builds[i] = [id, p[1], p[2], p[3]]
 	_changed()
 	return ""
+
+
+## One of the clan's building orders, done here and asked of the server.
+func _order(c: Dictionary) -> String:
+	c["by"] = ow.clan.me()
+	return ow.clan.Clan.act(Run.data.clan, c, ow.clan.now())
+
+
+func _just_built(p: Array) -> bool:
+	return _placed.any(func(g): return p in g)
 
 
 func afford(id: String) -> bool:
@@ -477,7 +514,10 @@ func add(p: Array) -> String:
 func _pay(p: Array) -> void:
 	for m in PIECES[p[0]].cost:
 		Run.add_mat(m, -int(PIECES[p[0]].cost[m]))
-	(Run.data.builds as Array).append(p)
+	if _war():
+		_order({"do": "build", "p": p, "paid": PIECES[p[0]].cost})
+	else:
+		(Run.data.builds as Array).append(p)
 
 
 ## Take down the piece pointed at: its materials come back.
@@ -515,9 +555,20 @@ func take(i: int) -> String:
 		for q in list:
 			if PIECES[q[0]].kind == "roof" and _roof_needs(q, p):
 				return "Take the roof down first"
-	list.remove_at(i)
 	# Broken things give back less.
-	var left: float = ow.clan.harm.gone(slot(p)) if ow.clan != null else 1.0
+	var left := 1.0
+	if _war():
+		left = ow.clan.harm.kept(slot(p))
+		var paid := {}
+		for m in PIECES[p[0]].cost:
+			paid[m] = -floori(int(PIECES[p[0]].cost[m]) * left)
+		var no := _order({"do": "down", "p": p.duplicate(), "paid": paid, "own": _just_built(p)})
+		if no != "":
+			return no
+		ow.clan.harm.show_wear(self)
+	else:
+		list.remove_at(i)
+		left = ow.clan.harm.gone(slot(p)) if ow.clan != null else 1.0
 	for m in PIECES[p[0]].cost:
 		Run.add_mat(m, floori(int(PIECES[p[0]].cost[m]) * left))
 	_changed()
@@ -703,6 +754,8 @@ func _roof_foot(p: Array) -> float:
 	for q in Run.data.builds:
 		if WALLED.has(q[0]) and _edge_of(q, p[1], p[2]):
 			top = maxf(top, _base(q) + 3.0)
+	for q in others_walls.get(Vector2i(p[1], p[2]), []):
+		top = maxf(top, _base(q) + 3.0)
 	return top
 
 
@@ -921,10 +974,18 @@ func _rebuild() -> void:
 	_floors = {}
 	_screens = []
 	ents = []
-	for p in list:
+	others_walls = {}
+	var roofed := {}
+	for i in list.size():
+		var p: Array = list[i]
 		if PIECES[p[0]].kind == "cell":
 			var hs := _heights(p)
 			_floors[Vector2i(p[1], p[2])] = hs.y + 0.15
+		elif p[0] == "roof" and _whole(p) > 0.0:
+			roofed[Vector2i(p[1], p[2])] = true
+		elif i >= mine and WALLED.has(p[0]):
+			for at_ in _cells_by(p):
+				others_walls.get_or_add(at_, []).append(p)
 	var groups := {}
 	for i in list.size():
 		var p: Array = list[i]
@@ -942,7 +1003,7 @@ func _rebuild() -> void:
 			_blocks[k] = []
 		var solid := _solids_of(p)
 		_blocks[k].append_array(solid)
-		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not list.any(func(q): return q[0] == "roof" and _whole(q) > 0.0 and _edge_of(p, q[1], q[2])):
+		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not _cells_by(p).any(func(at_): return roofed.has(at_)):
 			_screens.append_array(solid)
 		if def.has("station") and _whole(p) > 0.0:
 			ents.append({"id": "build_%d_%d" % [p[1], p[2]], "type": "station", "skill": def.station, "label": def.label,
@@ -959,6 +1020,11 @@ func _rebuild() -> void:
 		mmi.multimesh = mm
 		mmi.material_override = _mat(key)
 		_root.add_child(mmi)  # (groups is empty when _root is null)
+
+
+## The two cells an edge stands between.
+static func _cells_by(p: Array) -> Array:
+	return [Vector2i(p[1], p[2]), Vector2i(p[1], p[2] - 1) if int(p[3]) == 0 else Vector2i(p[1] - 1, p[2])]
 
 
 ## The see-through piece where PLACE would put it: green when it may go there, red when not.

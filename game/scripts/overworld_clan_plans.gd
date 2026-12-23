@@ -203,6 +203,8 @@ func tick() -> void:
 	if site().is_empty() or Time.get_ticks_msec() < _next:
 		return
 	_next = Time.get_ticks_msec() + EACH
+	if c.ow.raid != null and c.ow.raid.online:
+		return  # the server puts it up, for everyone
 	if Clan.holds(c.state(), c.ow.hero_pos.x, c.ow.hero_pos.z, 12.0):
 		raise_next()
 

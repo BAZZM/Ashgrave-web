@@ -384,7 +384,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 		for i in _clan().plans.count():
 			InkUi.seal(h, _plan_at(i), 23.0, "close" if _letting == i else "build", false, RED if _letting == i else InkUi.NAVY)
 			_ink(str(i + 1), _plan_at(i) + Vector2(30, 18), 15, INK)
-	elif not h._at_war():
+	else:
 		_head("PLANS", p, 474)
 		_ink("Hold B on something you built: TAKE, then PLAN.", o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
 	_head("VAULT LOG", p, 550)

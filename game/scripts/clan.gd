@@ -10,6 +10,8 @@ extends RefCounted
 ## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
 ## "plans": [{"look", "pieces"}, ...] (overworld_clan_plans.gd) and "site": [piece, ...], paid for and still to go up,
 ## "harm": {where: [piece id, health, paid-up health]} for each damaged building on the land (overworld_clan_harm.gd),
+## "built": [[id, x, z, turn], ...] only in the shared war, where what a member builds is the whole clan's (elsewhere it is
+## the player's own, Run.data.builds),
 ## "members": {player id: {"name", "rank", "take", "power"}}, "log": [[time, player id, "put", "take" or "built", id, n], or
 ## [time, leader id, "trust", member id, 1 or 0], ...]}. Times are unix seconds.
 ## The first claim is the home square: the camp and its walls stand there, and only the banner's fall loses it. The others
@@ -44,6 +46,13 @@ const PROPS := ["fire", "bench", "banner"]
 ## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
 ## banner ("standard") is the ward's post: its harm is kept under POST.
 const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200}
+## What those cost, for the shared war's server, which works prices out for itself (the same as overworld_build.gd's PIECES;
+## the clan check compares them).
+const COST := {"floor": {"oak_log": 3}, "wall": {"oak_log": 3}, "door": {"oak_log": 2}, "stone": {"copper_ore": 4}, "fence": {"oak_log": 1},
+	"roof": {"oak_log": 2, "marigold": 2}, "fire": {"oak_log": 2}, "bench": {"oak_log": 4}, "banner": {"oak_log": 1, "hide": 1}}
+const WALLED := ["wall", "door", "stone"]
+const EDGES := ["wall", "door", "stone", "fence"]
+const BUILT_MOST := 300
 const POST := "post"
 const POST_COST := {"oak_log": 3}
 const NO_NEED := "Nothing here needs it"
@@ -91,6 +100,8 @@ static func tidy(text: String) -> String:
 ##   {"do": "unclaim", "by", "square"}   lets one go. Taking one from another clan is overclaim() below
 ##   {"do": "join", "by", "by_name"}   someone new, without leave to take; {"do": "quit", "by"} one who is not the leader goes;
 ##       {"do": "out", "by", "who"} the leader puts one out
+##   {"do": "build", "by", "p": piece}   {"do": "down", "by", "p", "own": bool}   {"do": "swap", "by", "p", "id"}   the shared war's
+##       buildings; the caller moves the materials. Only the trusted take down what others built (own: they put it up just now)
 ##   {"do": "rest", "by", "n"}   n of power grown back; {"do": "died", "by"} a rival downed them
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 	var no := _act(s, c, t)
@@ -211,6 +222,32 @@ static func _act(s: Dictionary, c: Dictionary, t: int) -> String:
 			if m.take != on:
 				m.take = on
 				_note(s, [t, c.by, "trust", c.who, 1 if on else 0])
+			return ""
+		"build":
+			var no := may_build(s, c.p)
+			if no == "" and c.p[0] == "roof" and walls_round(s, c.p[1], c.p[2]) < 2:
+				no = "A roof needs two walls under it"
+			if no == "":
+				s.get_or_add("built", []).append(c.p.duplicate())
+			return no
+		"down", "swap":
+			var i: int = s.get("built", []).find(c.p)
+			if i < 0:
+				return "Nothing there"
+			if not who.take and not c.get("own", false):
+				return "The leader has not given you leave to take that down"
+			var frees: bool = c.p[0] in WALLED and (c.do == "down" or not c.id in WALLED)
+			if frees and s.built.any(func(q): return q[0] == "roof" and _held(s, q) and _under(c.p, q[1], q[2]) and _held(s, c.p) and walls_round(s, q[1], q[2]) <= 2):
+				return "Take the roof down first"
+			if c.do == "down":
+				s.built.remove_at(i)
+				s.harm.erase(slot(c.p))
+				return ""
+			if not c.id in EDGES or not c.p[0] in EDGES:
+				return "Point at a wall, doorway or fence to swap it"
+			if s.harm.has(slot(c.p)):
+				return "It is damaged: mend it first"
+			s.built[i] = [c.id, c.p[1], c.p[2], c.p[3]]
 			return ""
 		"plan":
 			if s.plans.size() >= PLANS_MAX:
@@ -415,8 +452,16 @@ static func overclaim(to: Dictionary, of: Dictionary, q: Array, t: int, dry := f
 	if no != "" or dry:
 		return no
 	of.claims.erase(q)
+	var had: Array = of.get("built", []).duplicate()
+	var hurt: Dictionary = of.harm.duplicate()
 	_forget_off(of)
 	to.claims.append(q.duplicate())
+	# What stands on the land goes with it.
+	for p in had:
+		if not p in of.built and may_build(to, p) == "":
+			to.get_or_add("built", []).append(p)
+			if hurt.has(slot(p)):
+				to.harm[slot(p)] = hurt[slot(p)]
 	_note(of, [t, String(to.name), "seized", "land", 1])
 	if watch.is_valid():
 		watch.call(to, {"do": "claim", "square": q})
@@ -429,7 +474,9 @@ static func _forget_off(s: Dictionary) -> void:
 		var at := k.split("|")
 		if at.size() == 4 and not _on(s, at[0], int(at[1]), int(at[2]), int(at[3])):
 			s.harm.erase(k)
-	s.site = s.site.filter(func(p): return _on(s, "p" if p[0] in PROPS else "edge" if p[0] in ["fence", "door", "wall", "stone"] else "floor", p[1], p[2], p[3]))
+	s.site = s.site.filter(func(p): return _on(s, kind(p[0]), p[1], p[2], p[3]))
+	if s.has("built"):
+		s.built.assign(s.built.filter(func(p): return _on(s, kind(p[0]), p[1], p[2], p[3])))
 
 
 ## Whether a building's piece stands on the clan's land: its kind and numbers as overworld_build.gd's slot() has them.
@@ -439,6 +486,74 @@ static func _on(s: Dictionary, kind: String, x: int, z: int, turn: int) -> bool:
 	var cell := SQUARE / CELLS
 	var mid := Vector2(x + 0.5, z + 0.5) if kind != "edge" else Vector2(x + 0.5, z) if turn == 0 else Vector2(x, z + 0.5)
 	return holds(s, mid.x * cell, mid.y * cell, 0.1)
+
+
+## ---- What a clan builds together (the shared war)
+
+
+static func kind(id: String) -> String:
+	return "p" if id in PROPS else "edge" if id in EDGES else "roof" if id == "roof" else "cell"
+
+
+## A piece's spot, as overworld_build.gd's slot() writes it.
+static func slot(p: Array) -> String:
+	var k := kind(p[0])
+	return "%s|%d|%d|%d" % [k, p[1], p[2], p[3] if k == "edge" else 0]
+
+
+static func price_of(id: String) -> Dictionary:
+	return COST.get(id, {})
+
+
+## "" when the clan may have this piece where it says, else why not. The ground is the caller's to ask.
+static func may_build(s: Dictionary, p: Array) -> String:
+	if p.size() != 4 or not COST.has(p[0]):
+		return "Nobody knows how to build that"
+	if s.get("built", []).size() >= BUILT_MOST:
+		return "No more room: a clan builds %d pieces at most" % BUILT_MOST
+	if not _on(s, kind(p[0]), p[1], p[2], p[3]):
+		return "Build on your clan's own land"
+	var at := slot(p)
+	if s.get("built", []).any(func(q): return slot(q) == at) or p[0] in EDGES and key_of(p) in edge(s):
+		return "Something is built there"
+	return ""
+
+
+## Whether a built piece stands: a raid may have brought it down, and then it is a heap until it is mended.
+static func _held(s: Dictionary, p: Array) -> bool:
+	var e: Array = s.harm.get(slot(p), [])
+	return e.is_empty() or int(e[1]) > 0
+
+
+## Whether wall p is one of the four round cell (x, z).
+static func _under(p: Array, x: int, z: int) -> bool:
+	return p[1] == x and (p[2] == z or p[2] == z + 1) if int(p[3]) == 0 else p[2] == z and (p[1] == x or p[1] == x + 1)
+
+
+static func walls_round(s: Dictionary, x: int, z: int) -> int:
+	return s.get("built", []).filter(func(q): return q[0] in WALLED and _under(q, x, z) and _held(s, q)).size()
+
+
+## Roofs with fewer than two walls left under them come down. Returns their slots.
+static func fell(s: Dictionary) -> Array:
+	var out: Array = []
+	for q in s.get("built", []):
+		if q[0] == "roof" and _held(s, q) and walls_round(s, q[1], q[2]) < 2:
+			hit_built(s, slot(q), "roof", 1 << 20)
+			out.append(slot(q))
+	return out
+
+
+## What mending a damaged building takes, its harm being e: {id: n}.
+static func mend_price(e: Array) -> Dictionary:
+	var out := {}
+	var full: int = BUILT[e[0]]
+	var cost: Dictionary = POST_COST if e[0] == "standard" else price_of(e[0])
+	for id in cost:
+		var n := ceili(float(cost[id]) * (full - e[2]) / full)
+		if n > 0:
+			out[id] = n
+	return out
 
 
 ## ---- Walls
@@ -607,6 +722,8 @@ static func clean(raw: Variant) -> Dictionary:
 				walls[k] = [t, clampi(int(raw_walls[k][1]), 0, TIERS[t].health), clampi(int(raw_walls[k][2]), 0, TIERS[t].health)]
 	s.walls = walls
 	s.site = _pieces(s.get("site"))
+	if s.has("built"):
+		s.built = _pieces(s.built).filter(func(p): return COST.has(p[0]))
 	var harm := {}
 	if s.get("harm") is Dictionary:
 		for k in s.harm:

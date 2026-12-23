@@ -1133,7 +1133,7 @@ scenario('war-online', 'the shared war: a server and three players through it: t
     await Promise.race([Promise.all(bots.map((b) => b.over)), sleep(200000)]);
     const rows = bots.map((b) => b.text.split('\n').filter((l) => /^WARO \w \w+ ok=/.test(l)));
     rows.flat().forEach((l) => notes.push(l.slice(0, 220)));
-    [7, 8, 13].forEach((n, i) => { if (rows[i].length !== n || rows[i].some((l) => !/ ok=true/.test(l))) { ok = false; notes.push(`player ${'abc'[i]}: ${rows[i].length} rows, ${n} wanted, all ok`); } });
+    [11, 9, 14].forEach((n, i) => { if (rows[i].length !== n || rows[i].some((l) => !/ ok=true/.test(l))) { ok = false; notes.push(`player ${'abc'[i]}: ${rows[i].length} rows, ${n} wanted, all ok`); } });
     for (const p of all) for (const l of p.text.split('\n')) if (/SCRIPT ERROR|Parse Error/.test(l)) { ok = false; notes.push(l.slice(0, 200)); }
     // The page a friend opens, from the server itself.
     c.stopRe = /^WARO d done/;

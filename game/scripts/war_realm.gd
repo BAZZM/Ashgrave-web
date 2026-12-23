@@ -23,8 +23,8 @@ const C := Rules.CAMP
 const R := Rules.RAID
 const VERSION := 1
 const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
-## What a member may ask of clan.gd. Buildings and plans are not in the online test yet.
-const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out"]
+## What a member may ask of clan.gd.
+const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out", "build", "down", "swap", "plan", "forget", "stamp", "drop"]
 const SIDES := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]
 
 var sim: RefCounted
@@ -47,10 +47,13 @@ var rev := 0
 ## The code the first clan gets, for a check whose players start together.
 var first_code := ""
 
+## "clan id slot" -> [player id, tick] of what was put up lately: who built it may take it down again.
+var _fresh := {}
 var _bands := {}
 var _downed := {}  # band's clan id -> [clock when each guard fell]
 var _again := {}  # band's name -> clock when it settles anew
 var _rings := {}
+var _extents := {}
 var _balls: Array = []
 var _out: Array = []
 var _rng := RandomNumberGenerator.new()
@@ -114,6 +117,12 @@ func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vec
 		folk[id] = {"clan": "", "x": int(b.x), "z": int(b.z), "carry": {}, "seen": []}
 	var f: Dictionary = folk[id]
 	var there: bool = sim.players.has(id)  # still standing where they left a fight
+	for cid in clans:
+		if not there and cid != f.clan and Ward.inside(clans[cid], Vector2(f.x, f.z) * 0.01):
+			# Nobody waits inside another clan's walls for a quiet hour.
+			var by := _mid(clans[cid]) + Vector2i((SIDES[int(clans[cid].gate)] * 1500.0).round())
+			f.x = by.x
+			f.z = by.y
 	f.merge({"name": called, "on": true, "wear": wear, "epoch": int(f.get("epoch", 0)) + 1, "got": 0, "room": float(O.burst), "push": [], "gone": 0,
 		"at": sim.tick, "fought": int(f.get("fought", -100000)) if there else -100000}, true)
 	if not there:
@@ -247,8 +256,44 @@ func order(id: String, c: Dictionary) -> String:
 			if not Clan.holds(s, f.x * 0.01, f.z * 0.01, 14.0):
 				return "Go to your land"
 		"patch":
-			if String(c.get("key", "")) != Clan.POST or not c.get("cost") is Dictionary or c.cost.values().any(func(n): return int(n) < 0):
-				return "That is not in the online test yet"
+			var e: Array = s.harm.get(c.get("key", ""), [])
+			c.cost = Clan.mend_price(e) if not e.is_empty() else {}
+		"build":
+			var no := _room_for(f.clan, c.get("p", []))
+			if no != "":
+				return no
+		"down", "swap":
+			if not c.get("p") is Array or c.p.size() != 4 or c.do == "swap" and not c.get("id") is String:
+				return "Nothing there"
+			var by: Array = _fresh.get("%s %s" % [f.clan, Clan.slot(c.p)], ["", 0])
+			c.own = by[0] == id and sim.tick - int(by[1]) < int(O.undo)
+		"plan":
+			if not c.get("pieces") is Array or c.pieces.any(func(p): return not Clan.COST.has(p[0])):
+				return "That makes no sense"
+			c.look = posmod(int(c.get("look", 0)), 4)
+		"forget":
+			c.i = int(c.get("i", -1))
+		"stamp":
+			if not c.get("pieces") is Array or c.pieces.is_empty() or c.pieces.size() > Clan.PLAN_PIECES:
+				return "That makes no sense"
+			if s.get("built", []).size() + s.site.size() + c.pieces.size() > Clan.BUILT_MOST:
+				return "No more room: a clan builds %d pieces at most" % Clan.BUILT_MOST
+			var taken := {}
+			for p in s.site:
+				taken[Clan.slot(p)] = true
+			for p in c.pieces:
+				var no := _room_for(f.clan, p)
+				if no == "" and taken.has(Clan.slot(p)):
+					no = "Something is built there"
+				if no != "":
+					return no
+				taken[Clan.slot(p)] = true
+			c.cost = _bill(c.pieces)
+		"drop":
+			c.pieces = s.site.duplicate()
+			c.cost = _bill(c.pieces)
+			if not s.members.get(id, {}).get("take", false):
+				return "The leader has not given you leave to spend"
 		"claim", "unclaim":
 			var q: Array = _square(c.get("square"))
 			if q.is_empty() or q != Clan.square_at(f.x * 0.01, f.z * 0.01):
@@ -269,11 +314,70 @@ func order(id: String, c: Dictionary) -> String:
 	var no := Clan.act(s, c, clock)
 	if no != "":
 		return no
+	if what in ["build", "swap"]:
+		_fresh["%s %s" % [f.clan, Clan.slot(c.p)]] = [id, sim.tick]
 	if what in ["quit", "out"]:
 		var who: String = id if what == "quit" else String(c.who)
 		_enlist(who, "")
 		_say(who, "You are no longer of %s." % s.name)
 	_changed(s.id)
+	return ""
+
+
+static func _bill(pieces: Array) -> Dictionary:
+	var out := {}
+	for p in pieces:
+		_add(out, Clan.price_of(p[0]))
+	return out
+
+
+## "" when nothing of anybody's is in the way of a piece of this clan's.
+func _room_for(cid: String, p: Array) -> String:
+	var no := Clan.may_build(clans[cid], p)
+	if no != "":
+		return no
+	var at := Clan.slot(p)
+	for o in clans:
+		if o != cid and (clans[o].get("built", []).any(func(q): return Clan.slot(q) == at) or p[0] in Clan.EDGES and Clan.key_of(p) in Clan.edge(clans[o])):
+			return "Something is built there"
+	return ""
+
+
+## The next piece of a clan's plan goes up, while one of its people is there. A roof waits for its walls, and nothing goes up on
+## somebody's feet. One that no longer can is given up, its price back in the vault.
+func _raise(cid: String) -> void:
+	var s: Dictionary = clans[cid]
+	var here := folk.values().filter(func(f): return f.on)
+	if not here.any(func(f): return f.clan == cid and Clan.holds(s, f.x * 0.01, f.z * 0.01, 12.0)):
+		return
+	var walls: bool = s.site.any(func(p): return p[0] in Clan.WALLED)
+	for p: Array in s.site.duplicate():
+		var no := _room_for(cid, p)
+		if no == "" and p[0] == "roof" and Clan.walls_round(s, p[1], p[2]) < 2:
+			if walls:
+				continue
+			no = "A roof needs two walls under it"
+		if no == "" and p[0] != "roof" and here.any(func(f): return _on_feet(p, Vector2(f.x, f.z) * 0.01)):
+			continue
+		Clan.act(s, {"do": "drop", "by": _leader(s), "pieces": [p], "cost": {} if no == "" else _bill([p])}, clock)
+		if no == "":
+			s.get_or_add("built", []).append(p)
+		_changed(cid)
+		return
+
+
+static func _on_feet(p: Array, at: Vector2) -> bool:
+	match Clan.kind(p[0]):
+		"p": return at.distance_to(Vector2(p[1], p[2])) < 1.2
+		"cell": return false
+	var a := Vector2(p[1], p[2]) * 4.0
+	return at.distance_to(Geometry2D.get_closest_point_to_segment(at, a, a + (Vector2(4, 0) if int(p[3]) == 0 else Vector2(0, 4)))) < 0.9
+
+
+static func _leader(s: Dictionary) -> String:
+	for m in s.members:
+		if s.members[m].rank == "leader":
+			return m
 	return ""
 
 
@@ -316,6 +420,7 @@ func _found(id: String, c: Dictionary) -> String:
 		return "Another clan has that name"
 	s.id = "c%s-%d" % [id, clock + _n]
 	s.code = _code()
+	s.built = []
 	clans[s.id] = s
 	# The people of a clan that lost its land are together again, with the power they had left.
 	var old: Dictionary = lost.get(id, {})
@@ -382,6 +487,7 @@ func _end(cid: String) -> void:
 	var s: Dictionary = clans[cid]
 	clans.erase(cid)
 	_rings.erase(cid)
+	_extents.erase(cid)
 	if _bands.has(cid):
 		for g: String in _bands[cid].crew.keys():
 			_bands[cid]._drop_now(g)
@@ -410,6 +516,7 @@ func _changed(cid: String) -> void:
 	_rings.erase(cid)
 	if clans.has(cid):
 		_rings[cid] = _ring(clans[cid])
+		_extents[cid] = _extent(clans[cid])
 		if _bands.has(cid):
 			_bands[cid].walls()
 
@@ -424,14 +531,29 @@ static func _ring(s: Dictionary) -> Array:
 		var a := Vector2i(int(at[0]), int(at[1])) * 400
 		var w: Array = Clan.wall(s, ks[i])
 		if int(w[1]) > 0:
-			out.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "top": [220, 320, 400][w[0]]})
+			out.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "top": [220, 320, 400][w[0]], "built": ""})
+	# What its people built: a doorway is its two posts.
+	for p in s.get("built", []):
+		if not p[0] in Clan.EDGES or not Clan._held(s, p):
+			continue
+		var a := Vector2i(p[1], p[2]) * 400
+		var way := Vector2i(1, 0) if int(p[3]) == 0 else Vector2i(0, 1)
+		for part: Array in [[0, 130], [270, 400]] if p[0] == "door" else [[0, 400]]:
+			out.append({"k": Clan.slot(p), "a": a + way * part[0], "b": a + way * part[1], "gate": false, "top": 110 if p[0] == "fence" else 300, "built": p[0]})
 	return out
+
+
+## The land a clan's walls stand on, in centimetres.
+static func _extent(s: Dictionary) -> Rect2i:
+	var out := Rect2i(int(s.claims[0][0]) * 2000, int(s.claims[0][1]) * 2000, 2000, 2000)
+	for q in s.claims:
+		out = out.merge(Rect2i(int(q[0]) * 2000, int(q[1]) * 2000, 2000, 2000))
+	return out.grow(100)
 
 
 func _shut(x: int, z: int, side: String) -> bool:
 	for cid in _rings:
-		var q: Array = clans[cid].claims[0]
-		if absi(x - (int(q[0]) * 2000 + 1000)) > 1100 or absi(z - (int(q[1]) * 2000 + 1000)) > 1100:
+		if not (_extents[cid] as Rect2i).has_point(Vector2i(x, z)):
 			continue
 		for w: Dictionary in _rings[cid]:
 			if not (w.gate and side == cid) and x >= w.a.x - 20 and x <= w.b.x + 20 and z >= w.a.y - 20 and z <= w.b.y + 20:
@@ -443,12 +565,12 @@ func _between(p: Dictionary, q: Dictionary) -> bool:
 	var a := Vector2(p.x, p.z)
 	var b := Vector2(q.x, q.z)
 	var up := maxi(int(p.get("up", 0)), int(q.get("up", 0)))
+	var way := Rect2i(Vector2i(a), Vector2i.ZERO).expand(Vector2i(b)).grow(1)
 	for cid in _rings:
-		var o: Array = clans[cid].claims[0]
-		if Vector2(int(o[0]) * 2000 + 1000, int(o[1]) * 2000 + 1000).distance_to(a) > 4500.0:
+		if not way.intersects(_extents[cid]):
 			continue
 		for w: Dictionary in _rings[cid]:
-			if up < int(w.top) - 60 and Geometry2D.segment_intersects_segment(a, b, Vector2(w.a), Vector2(w.b)) != null:
+			if w.built != "fence" and up < int(w.top) - 60 and Geometry2D.segment_intersects_segment(a, b, Vector2(w.a), Vector2(w.b)) != null:
 				return true
 	return false
 
@@ -465,6 +587,11 @@ static func _mid(s: Dictionary) -> Vector2i:
 
 func _far(id: String, to: Vector2i) -> float:
 	return Vector2(int(sim.players[id].x) - to.x, int(sim.players[id].z) - to.y).length()
+
+
+## No hand goes through a wall.
+func _reaches(id: String, to: Vector2i) -> bool:
+	return not _between(sim.players[id], {"x": to.x, "z": to.y})
 
 
 func _gun_near(id: String) -> String:
@@ -515,9 +642,9 @@ func offer(id: String) -> String:
 		var s: Dictionary = clans[cid]
 		if cid == p.clan or _far(id, _mid(s)) > 1500.0:
 			continue
-		if Clan.stored(s) > 0 and _far(id, _vault(s)) <= float(C.reach):
+		if Clan.stored(s) > 0 and _far(id, _vault(s)) <= float(C.reach) and _reaches(id, _vault(s)):
 			return "ROB"
-		if Clan.stored(s) == 0 and _far(id, _mid(s)) <= float(C.reach):
+		if Clan.stored(s) == 0 and _far(id, _mid(s)) <= float(C.reach) and _reaches(id, _mid(s)):
 			return "PULL DOWN"
 	var g := _gun_near(id)
 	if g == "" or p.clan == "" or guns[g].by != "":
@@ -620,7 +747,7 @@ func _hands_tick() -> void:
 
 
 static func _mid_of(k: String) -> Vector2i:
-	var at := k.split(",")
+	var at := k.split(",") if not k.contains("|") else k.trim_prefix("edge|").split("|")
 	return Vector2i(int(at[0]), int(at[1])) * 400 + (Vector2i(200, 0) if int(at[2]) == 0 else Vector2i(0, 200))
 
 
@@ -629,14 +756,21 @@ func _balls_tick() -> void:
 		if sim.tick < int(b[0]):
 			continue
 		_balls.erase(b)
-		if not clans.has(b[1]) or int(Clan.wall(clans[b[1]], b[2])[1]) <= 0:
+		var stands: Array = _rings.get(b[1], []).filter(func(w): return w.k == b[2])
+		if stands.is_empty():
 			continue
 		var s: Dictionary = clans[b[1]]
-		Clan.hit(s, b[2], int(R.shot[Clan.wall(s, b[2])[0]]))
-		var left: int = Clan.wall(s, b[2])[1]
+		var what := String(stands[0].built)
+		var left := 0
+		if what == "":
+			Clan.hit(s, b[2], int(R.shot[Clan.wall(s, b[2])[0]]))
+			left = Clan.wall(s, b[2])[1]
+		else:
+			left = Clan.hit_built(s, b[2], what, int(R.shot[{"fence": 0, "stone": 2}.get(what, 1)]))
+			Clan.fell(s)
 		var m := _mid_of(b[2])
 		_changed(b[1])
-		_tell("o_wall", {"clan": b[1], "key": b[2], "x": m.x, "z": m.y, "health": left, "down": left <= 0})
+		_tell("o_wall", {"clan": b[1], "key": b[2], "x": m.x, "z": m.y, "health": left, "down": left <= 0, "built": what != ""})
 
 
 ## Carried goods: picked up where they lie, and somebody's own once they are home.
@@ -730,7 +864,7 @@ func step() -> Array:
 	return out
 
 
-## Once a second: power grows back while people play, guards come back, and what each has laid eyes on.
+## Once a second: plans go up, power grows back while people play, guards come back, and what each has laid eyes on.
 func _second() -> void:
 	var grow: bool = sim.tick % (int(Clan.POWER.every) * 10) == 0
 	for id: String in folk:
@@ -744,6 +878,13 @@ func _second() -> void:
 			if not cid in f.seen and Vector2(Vector2i(f.x, f.z) - _mid(clans[cid])).length() < float(O.seen) * 100.0:
 				f.seen.append(cid)
 				rev += 1
+	for cid in clans.keys():
+		if not clans[cid].site.is_empty():
+			_raise(cid)
+	if sim.tick % 600 == 0:
+		for k in _fresh.keys():
+			if sim.tick - int(_fresh[k][1]) > int(O.undo):
+				_fresh.erase(k)
 	for cid in _bands:
 		if grow:
 			Clan.act(clans[cid], {"do": "rest", "by": "band", "n": int(Clan.POWER.rest)}, clock)
@@ -876,7 +1017,8 @@ func clans_for(id: String) -> Dictionary:
 		var folks := {}
 		for m in s.members:
 			folks[m] = {"name": s.members[m].name, "rank": s.members[m].rank, "take": false, "power": s.members[m].power}
-		out[cid] = {"v": 1, "id": cid, "name": s.name, "mask": s.mask, "cord": s.cord, "founded": 0, "safe_until": 0, "stage": s.stage, "claims": s.claims, "gate": s.gate,
+		var by := Vector2(Vector2i(f.x, f.z) - _mid(s)).length() < float(O.look) * 100.0
+		out[cid] = {"v": 1, "built": s.get("built", []) if by else [], "id": cid, "name": s.name, "mask": s.mask, "cord": s.cord, "founded": 0, "safe_until": 0, "stage": s.stage, "claims": s.claims, "gate": s.gate,
 			"vault": {"at": s.vault.at, "items": {}}, "walls": s.walls, "harm": s.harm, "plans": [], "site": [], "log": [], "members": folks, "seen": seen,
 			"goods": Clan.stored(s) if seen else 0}
 	return out

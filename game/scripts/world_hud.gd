@@ -258,7 +258,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
 		return
-	if screen == "" and world.started and _can_build() and not _at_war() and _build_input(event):
+	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
 	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):
 		return
@@ -395,7 +395,7 @@ func _builder() -> Variant:
 	return world.get("build") if world.is_land else null
 
 
-## In the shared war (war_online.gd), where camps stand but nobody builds yet.
+## In the shared war (war_online.gd), where a page covers the land but does not stop it.
 func _at_war() -> bool:
 	return world.get("raid") != null and world.raid.online
 

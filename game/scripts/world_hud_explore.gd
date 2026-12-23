@@ -56,7 +56,7 @@ func press(index: int, pos: Vector2) -> void:
 		if world.get("war") == null and h._tap(_clan_seal()).has_point(pos) and (bld == null or not bld.active):
 			h.open("clan")
 			return
-		if not h._at_war() and h._tap(h._buttons().build).has_point(pos):
+		if h._tap(h._buttons().build).has_point(pos):
 			world.builder().toggle()
 			return
 		if bld != null and bld.active:
@@ -225,9 +225,7 @@ func draw(s: Vector2) -> void:
 	var bld: Variant = h._builder()
 	if h._can_build():
 		var on: bool = bld != null and bld.active
-		if h._at_war():
-			pass
-		elif Look.cel():
+		if Look.cel():
 			_seal(b.build, "build", "Done" if on else "Build", "B", on)
 		else:
 			h._box(b.build, on)

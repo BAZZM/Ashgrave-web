@@ -36,6 +36,8 @@ func _rules() -> void:
 	short.name = "x"
 	var no_name: String = Clan.act(s, short, 100)
 	var founded: String = Clan.act(s, f, 100)
+	var pieces: Dictionary = (load("res://scripts/overworld_build.gd") as GDScript).PIECES
+	_say("prices", Clan.COST.keys().all(func(k): return pieces[k].cost == Clan.COST[k]) and Clan.COST.size() == (load("res://scripts/overworld_build.gd") as GDScript).ORDER.size())
 	var twice: String = Clan.act(s, f, 101)
 	s.members.b = {"name": "B", "rank": "member", "take": false, "power": 300}
 	var put: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 30}, 102)

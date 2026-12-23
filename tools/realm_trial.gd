@@ -20,7 +20,7 @@ func _ok(what: String, yes: bool, more: Variant = "") -> void:
 
 
 func _world() -> Dictionary:
-	return {"bank": {"x": 0, "z": 4000, "r": 300}, "town": {"x": 0, "z": 0, "r": 4500}, "mats": {"oak_log": 1, "copper_ore": 1, "iron_ore": 1, "hide": 1, "trout": 1},
+	return {"bank": {"x": 0, "z": 4000, "r": 300}, "town": {"x": 0, "z": 0, "r": 4500}, "mats": {"oak_log": 1, "copper_ore": 1, "iron_ore": 1, "hide": 1, "trout": 1, "marigold": 1},
 		"gear": {Rules.KIT.weapon: {"dmg": 100, "heavy": false}}}
 
 
@@ -56,6 +56,71 @@ func _mid(q: Array) -> Vector2i:
 	return Vector2i(q[0] * 2000 + 1000, q[1] * 2000 + 1000)
 
 
+## a's clan is on [-8, 6], its cells -40..-36 by 30..34; b's on [-5, 6].
+func _building(ca: String, cb: String) -> void:
+	var s: Dictionary = r.clans[ca]
+	var build := func(who: String, p: Array) -> String: return r.order(who, {"do": "build", "p": p})
+	_ok("a member builds", build.call("c", ["wall", -39, 31, 0]) == "" and s.built.size() == 1, s.built)
+	_ok("not twice in one place", build.call("a", ["fence", -39, 31, 0]) != "")
+	_ok("not on the camp's own wall", build.call("a", ["wall", -39, 30, 0]) != "")
+	_ok("not off the land", build.call("a", ["wall", -30, 31, 0]) != "" and build.call("b", ["wall", -39, 32, 0]) != "")
+	_ok("nothing unheard of", build.call("a", ["palisade", -39, 32, 0]) != "" and r.order("a", {"do": "build"}) != "")
+	_ok("who built it may take it down", r.order("c", {"do": "down", "p": ["wall", -39, 31, 0]}) == "" and s.built.is_empty())
+	build.call("a", ["wall", -39, 31, 0])
+	_ok("but not another's without leave", r.order("c", {"do": "down", "p": ["wall", -39, 31, 0], "own": true}) != "")
+	_ok("a roof wants two walls", build.call("a", ["roof", -39, 31, 0]) != "")
+	build.call("a", ["wall", -39, 31, 1])
+	_ok("and then goes up", build.call("a", ["roof", -39, 31, 0]) == "")
+	_ok("and holds them", r.order("a", {"do": "down", "p": ["wall", -39, 31, 1]}) != "")
+	_ok("a wall into stone", r.order("a", {"do": "swap", "p": ["wall", -39, 31, 1], "id": "stone"}) == "" and s.built.has(["stone", -39, 31, 1]))
+	# A wall stops whoever the rules move, a doorway only at its posts, and neither hands nor blows go through.
+	build.call("a", ["door", -38, 32, 0])
+	_ok("a wall is shut", r._shut(-39 * 400 + 200, 31 * 400, ca) and not r._shut(-38 * 400 + 200, 32 * 400, cb) and r._shut(-38 * 400 + 50, 32 * 400, cb))
+	_ok("and between", r._between({"x": -15400, "z": 12300}, {"x": -15400, "z": 12500}) and not r._between({"x": -15000, "z": 12700}, {"x": -15000, "z": 12900}))
+	# A shot brings the wall down, and the roof with it; the vault mends it at the server's own price.
+	for i in 2:
+		r._balls.append([r.sim.tick, ca, "edge|-39|31|0"])
+		_step()
+	_ok("shot down, roof and all", s.harm.get("edge|-39|31|0", ["", 1])[1] == 0 and s.harm.get("roof|-39|31|0", ["", 1])[1] == 0 and not r._shut(-39 * 400 + 200, 31 * 400, ca), s.harm)
+	var short: String = r.order("a", {"do": "patch", "key": "edge|-39|31|0", "cost": {}})
+	_ok("mending is not free", short != "", short)
+	r.order("a", {"do": "put", "id": "oak_log", "n": 60})
+	_ok("mended from the vault", r.order("a", {"do": "patch", "key": "edge|-39|31|0", "cost": {}}) == "" and s.vault.items.oak_log == 57, s.vault.items)
+	for i in 3:
+		r.order("a", {"do": "work", "key": "edge|-39|31|0", "n": 200})
+	_ok("and up again", r._shut(-39 * 400 + 200, 31 * 400, ca) and not s.harm.has("edge|-39|31|0"), s.harm)
+	# A plan: kept, paid for by the vault at the server's price, put up by the server.
+	_ok("a plan is kept", r.order("c", {"do": "plan", "look": 0, "pieces": [["fence", 0, 0, 0], ["fence", 1, 0, 0]]}) == "")
+	_ok("c may not spend", r.order("c", {"do": "stamp", "pieces": [["fence", -38, 33, 0]], "cost": {}}) != "")
+	_ok("a stamps", r.order("a", {"do": "stamp", "pieces": [["fence", -38, 33, 0], ["fence", -37, 33, 0], ["fence", -37, 32, 0]], "cost": {}}) == "" and s.vault.items.oak_log == 54, s.vault.items)
+	_step(10)
+	_ok("it goes up piece by piece", s.site.size() == 2 and s.built.has(["fence", -38, 33, 0]), s.site)
+	_ok("the rest is called off", r.order("a", {"do": "drop", "pieces": [], "cost": {"oak_log": 500}}) == "" and s.site.is_empty() and s.vault.items.oak_log == 56, s.vault.items)
+	# More land, with a wall on it; it goes with the land when that is taken.
+	_walk("a", _mid([-7, 6]))
+	_ok("more land", r.order("a", {"do": "claim", "square": [-7, 6]}) == "" and build.call("a", ["stone", -34, 32, 1]) == "")
+	_ok("the outer wall is what a cannon meets first", r.target(Vector2i(-12600, 13000), cb) == [ca, "edge|-34|32|1"], r.target(Vector2i(-12600, 13000), cb))
+	var o: Dictionary = r.clans[cb]
+	var had := [s.members.a.power, s.members.c.power]
+	_walk("b", _mid([-6, 6]))
+	r.order("b", {"do": "claim", "square": [-6, 6]})
+	s.members.a.power = 0
+	s.members.c.power = 100
+	_walk("b", _mid([-7, 6]))
+	var no: String = r.order("b", {"do": "claim", "square": [-7, 6]})
+	_ok("taken with what stands on it", no == "" and o.built == [["stone", -34, 32, 1]] and not s.built.has(["stone", -34, 32, 1]), [no, o.built])
+	r.order("b", {"do": "unclaim", "square": [-7, 6]})
+	_ok("and gone when let go", o.built.is_empty())
+	_walk("b", _mid([-6, 6]))
+	r.order("b", {"do": "unclaim", "square": [-6, 6]})
+	s.members.a.power = had[0]
+	s.members.c.power = had[1]
+	_walk("b", _mid([-5, 6]))
+	_walk("a", _mid([-8, 6]))
+	r.order("a", {"do": "take", "id": "oak_log", "n": 56})
+	heard.clear()
+
+
 func _initialize() -> void:
 	r = _make()
 	r.settle_bands()
@@ -80,6 +145,7 @@ func _initialize() -> void:
 	_ok("b puts", no == "" and Clan.stored(r.clans[cb]) == 50, no)
 	_ok("the others do not see b's goods", r.clans_for("a").get(cb, {"vault": {"items": {}}}).vault.items.is_empty())
 	_ok("nobody is told b's code", not r.clans_for("a").get(cb, {}).has("code"))
+	_building(ca, cb)
 	# Feet: a jump across the map and through a wall.
 	var f: Dictionary = r.folk.a
 	_ok("teleport refused", not r.feet("a", {"x": 20000, "z": 20000, "n": f.epoch, "s": 0}).is_empty())
@@ -140,7 +206,7 @@ func _initialize() -> void:
 	r = _make()
 	_ok("loads", r.from_dict(d))
 	r.settle_bands()
-	_ok("the clan is the same", r.clans[ca].code == was.code and r.clans[ca].vault.items == was.vault.items and r.clans[ca].members.size() == 2, r.clans.keys())
+	_ok("the clan is the same", r.clans[ca].code == was.code and r.clans[ca].vault.items == was.vault.items and r.clans[ca].members.size() == 2 and r.clans[ca].built == was.built, r.clans.keys())
 	r.enter("b", "B", Rules.KIT.weapon, "", ["", ""])
 	_step(20)
 	_ok("b plants again", _walk("b", _mid([-5, 6])) and r.order("b", {"do": "found", "name": "Low Moon", "mask": "fox", "cord": "indigo", "square": [-5, 6], "gate": 3, "vault_at": [-87, 133]}) == "")

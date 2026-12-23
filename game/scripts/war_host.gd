@@ -40,6 +40,7 @@ class Conn:
 	var part := PackedByteArray()
 	var acked := 0
 	var rev := -1
+	var told := {}  # clan id -> hashes of what they were last told of it
 	var next_clans := 0
 	var spent := 0.0
 
@@ -468,12 +469,12 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 			if m.get("c") is Dictionary and _num(m.c, ["dx", "dz"]) and m.c.get("c") is String:
 				realm.fight(c.id, m.c)
 		"o":
-			if m.get("c") is Dictionary and _num(m, ["i"]) and _num(m.c, ["n", "to", "gate"]):
+			if m.get("c") is Dictionary and _num(m, ["i"]) and _num(m.c, ["n", "to", "gate", "look", "i"]):
 				c.acked = int(m.get("i", 0))
 				var no := _order(c.id, m.c)
 				c.rev = -1
 				c.next_clans = 0
-				if no != "":
+				if no != "" and m.c.get("do", "") != "work":  # a hammer's last blow may come after the wall is whole
 					_send(c, {"k": "no", "i": c.acked, "why": no})
 		"u": realm.use(c.id)
 		"x": realm.rope(c.id)
@@ -484,6 +485,38 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 				realm.rename(c.id, String(m.name).strip_edges().left(16))
 
 
+## A building's piece out of somebody's words, or [].
+static func _piece(v: Variant) -> Array:
+	if not v is Array or v.size() != 4 or not v[0] is String:
+		return []
+	for i in [1, 2, 3]:
+		if not typeof(v[i]) in [TYPE_INT, TYPE_FLOAT] or not absf(float(v[i])) < 10000.0:
+			return []
+	return [String(v[0]).left(12), int(v[1]), int(v[2]), posmod(int(v[3]), 4)]
+
+
+## The clans for one player, only what changed since they were last told: {"all": [ids], "c": {id: state}, "b": {id: what is
+## built there}}. The buildings go apart: they are much the larger part and change seldom.
+func _news(c: Conn) -> Dictionary:
+	var now: Dictionary = realm.clans_for(c.id)
+	var out := {"k": "clans", "a": c.acked, "all": now.keys(), "c": {}, "b": {}}
+	for cid: String in now:
+		var s: Dictionary = (now[cid] as Dictionary).duplicate()
+		var built: Array = s.get("built", [])
+		s.erase("built")
+		var was: Array = c.told.get(cid, [0, 0])
+		var is_ := [hash(s), hash(built)]
+		if is_[0] != was[0]:
+			out.c[cid] = s
+		if is_[1] != was[1]:
+			out.b[cid] = built
+		c.told[cid] = is_
+	for cid: String in c.told.keys():
+		if not now.has(cid):
+			c.told.erase(cid)
+	return out
+
+
 ## A clan's order with only the keys the rules read, each of its own kind.
 func _order(id: String, m: Dictionary) -> String:
 	var c := {}
@@ -492,9 +525,19 @@ func _order(id: String, m: Dictionary) -> String:
 			if not m[k] is String or String(m[k]).length() > 60:
 				return "That makes no sense"
 			c[k] = m[k]
-	for k in ["n", "to", "gate"]:
+	for k in ["n", "to", "gate", "look", "i"]:
 		if m.has(k):
 			c[k] = int(m[k])
+	if m.has("p"):
+		c["p"] = _piece(m.p)
+		if c.p.is_empty():
+			return "That makes no sense"
+	if m.has("pieces") and c.get("do", "") != "drop":
+		if not m.pieces is Array or m.pieces.size() > 100:
+			return "That makes no sense"
+		c["pieces"] = m.pieces.map(_piece)
+		if c.pieces.has([]):
+			return "That makes no sense"
 	if m.has("on"):
 		c["on"] = bool(m.on)
 	for k in ["square", "vault_at"]:
@@ -558,7 +601,7 @@ func _tick(now: int) -> void:
 		if c.rev != realm.rev and now >= c.next_clans or now >= c.next_clans + 2000:
 			c.rev = realm.rev
 			c.next_clans = now + 500
-			_send(c, {"k": "clans", "a": c.acked, "c": realm.clans_for(c.id)})
+			_send(c, _news(c))
 		var m: Dictionary = realm.view(c.id)
 		m["k"] = "s"
 		m["t"] = realm.sim.tick

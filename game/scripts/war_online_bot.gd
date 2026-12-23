@@ -133,10 +133,45 @@ func _a() -> void:
 	_say("vault", no == "" and Clan.stored(ow.clan.state()) == 40 and Run.mat("oak_log") == had - 40 and raid.refused.is_empty(), "why='%s' stored=%d" % [no, Clan.stored(ow.clan.state())])
 	print("WARO a code=%s" % ow.clan.state().code)
 	_say("friend", await _wait(func() -> bool: return ow.clan.state().get("members", {}).size() == 2, 120.0), str(ow.clan.state().get("members", {}).keys()))
+	await _house()
+	# A square more, before the gate, with a fence the cannon meets first: it is mended from the vault.
+	await _walk(_mid([HOME[0], HOME[1] - 1]))
+	ow.clan.land.start()
+	ow.clan.tick()
+	no = ow.clan.plant()
+	var fence := ["fence", 18, 3, 0]
+	var up: String = ow.builder().add(fence.duplicate())
+	await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
+	_say("more_land", no + up == "" and raid.refused.is_empty() and ow.clan.state().claims.size() == 2 and Run.data.builds.has(fence), "why='%s' '%s'" % [no, up])
 	await _walk(_mid(HOME) + Vector2(-5, -5))
+	await _wait(func() -> bool: return not ow.clan.state().harm.is_empty(), 240.0)
+	var hurt: Dictionary = ow.clan.state().harm.duplicate()
+	ow.clan.move("oak_log", 1, true)
+	no = ow.clan.mend_all()
+	_say("mend", hurt.has("edge|18|3|0") and no == "" and await _wait(func() -> bool: return ow.clan.state().harm.is_empty() and raid._waiting.is_empty(), 30.0) and raid.refused.is_empty(), "why='%s' harm=%s left=%s refused=%s" % [no, hurt, ow.clan.state().harm, raid.refused])
 	_say("struck", await _wait(func() -> bool: return _heard("o_wall").any(func(e): return e.down), 240.0), "hits=%d" % _heard("o_wall").size())
 	_say("robbed", await _wait(func() -> bool: return ow.clan.has() and Clan.stored(ow.clan.state()) == 0, 60.0) and not _heard("o_rob").is_empty(), "log=%s" % [ow.clan.state().get("log", []).slice(-1)])
 	_say("fallen", await _wait(func() -> bool: return not ow.clan.has(), 120.0) and not _heard("o_fallen").is_empty())
+
+
+## Cell corners of the hut in a's camp: the south-east cell but one, out of everybody's way.
+const HUT := [["floor", 18, 8, 0], ["wall", 18, 9, 0], ["wall", 18, 8, 1], ["door", 18, 8, 0]]
+
+
+## A hut goes up through the builder, as a press would put it there; one wall is swapped, one taken down and put back.
+func _house() -> void:
+	var b: Variant = ow.builder()
+	var had := Run.mat("oak_log")
+	var whys: Array = HUT.map(func(p): return b.add(p.duplicate()))
+	await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
+	_say("build", raid.refused.is_empty() and Run.data.builds.size() == 4 and is_same(Run.data.builds, ow.clan.state().built) and Run.mat("oak_log") == had - 11, "whys=%s left=%d" % [whys, Run.mat("oak_log")])
+	var i: int = Run.data.builds.find(HUT[2])
+	var no: String = b.swap(i, "stone")
+	var down: String = b.take(Run.data.builds.find(HUT[1]))
+	var back: String = b.add(HUT[1].duplicate())
+	await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
+	_say("change", no + down + back == "" and raid.refused.is_empty() and Run.data.builds.has(["stone", 18, 8, 1]) and Run.data.builds.size() == 4 and Run.mat("oak_log") == had - 8,
+		"why=%s %s %s left=%d" % [no, down, back, Run.mat("oak_log")])
 
 
 func _d() -> void:
@@ -158,6 +193,9 @@ func _b() -> void:
 	await _walk(_mid(HOME) + Vector2(0, -7))
 	_say("home", Clan.holds(ow.clan.state(), ow.hero_pos.x, ow.hero_pos.z) and _me().get("clan", "") == ow.clan.state().id, "at=%s" % ow.hero_pos)
 	_say("no_take", ow.clan.move("oak_log", 5, false) != "", "")
+	await _wait(func() -> bool: return Run.data.builds.size() >= 4 and Run.data.builds.has(["stone", 18, 8, 1]), 30.0)
+	var b: Variant = ow.builder()
+	_say("sees_hut", Run.data.builds.size() >= 4 and b.floor_top(74.0, 34.0) > -INF and b.take(0) != "" and b.add(["fence", 15, 8, 0]) == "", str(Run.data.builds))
 	await _walk(_gate_front())
 	var foe := await _wait(func() -> bool: return raid.fight.lock != "", 200.0)
 	_say("foe", foe, raid.fight.lock)
@@ -232,14 +270,14 @@ func _c() -> void:
 	await _wait(func() -> bool: return raid.prompt() == "FIRE", 3.0)
 	_say("aimed", raid.prompt() == "FIRE", raid.prompt())
 	for i in 6:
-		if _heard("o_wall").any(func(e): return e.down) or raid.prompt() != "FIRE":
+		if _heard("o_wall").any(func(e): return e.down and not e.built) or raid.prompt() != "FIRE":
 			break
 		raid.interact()
 		var n := _heard("o_wall").size()
 		await _wait(func() -> bool: return _heard("o_wall").size() > n, 20.0)
 	var hole := Vector2.ZERO
 	for e in _heard("o_wall"):
-		if e.down:
+		if e.down and not e.built:
 			hole = Vector2(e.x, e.z) * 0.01
 	_say("breach", hole != Vector2.ZERO, "shots=%d hole=%s" % [_heard("o_fired").size(), hole])
 	if hole == Vector2.ZERO:
@@ -249,6 +287,8 @@ func _c() -> void:
 	await _walk(hole - Vector2(0, 2.0))
 	await _walk(hole + Vector2(0, 2.0))
 	_say("inside", Clan.holds({"claims": [HOME]}, ow.hero_pos.x, ow.hero_pos.z), "at=%s in=%s" % [ow.hero_pos, in_])
+	var b: Variant = ow.builder()
+	_say("their_hut", b.others.any(func(o): return o.state.get("built", []).size() == 6) and ow.terrain._blocked(Vector3(74, 0, 36)) and b.floor_top(74.0, 34.0) > -INF, "")
 	var v: Array = []
 	for s in ow.wards:
 		if s.name == "Night Herons":
