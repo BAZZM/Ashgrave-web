@@ -45,6 +45,9 @@ var _acts := {}
 var _face := {}
 var _dirs := {}
 var _read: GDScript
+## war_fight_read.gd, once two or more strike at the hero, and the tick each last did.
+var _guide: GDScript
+var _struck_at := {}
 var _clock := 0.0
 
 
@@ -466,8 +469,17 @@ func draw(h: WorldHud) -> void:
 			h._text("OPEN", c + Vector2(0, -8), 16, Color(1, 1, 1, 0.9))
 		elif id == lock:
 			h._diamond(c + Vector2(0, -14), 6.0, Color(1.0, 0.48, 0.12))
-	for th: Dictionary in _threats().slice(0, 3):
-		_tell(h, th)
+	var ths := _threats()
+	for th: Dictionary in ths:
+		_struck_at[th.from] = sim.tick
+	var many: bool = _struck_at.values().filter(func(t: int) -> bool: return sim.tick - t < 50).size() > 1
+	if many and _guide == null:
+		_guide = load("res://scripts/war_fight_read.gd")
+	var guided: bool = many and Run.data.assist
+	if guided:
+		_guide.strip(h, s, ths, sim.tick + war.tick_part())
+	for i in mini(ths.size(), 4 if many else 3):
+		_tell(h, ths[i], i + 1 if guided else 0)
 	if _flash > 0.0:
 		var k := _flash / float(Tune.READ.panel_time)
 		# Reduce flashing (save key `calm`): a pale edge, no red.
@@ -480,15 +492,23 @@ func draw(h: WorldHud) -> void:
 
 ## The ink tell over whoever is winding up at the hero (or over the hero for an arrow): the stroke fills through the
 ## windup and is full, pale and pulsing while the parry window is open, with a blood core on the perfect tick.
-func _tell(h: WorldHud, th: Dictionary) -> void:
+## `order` is its place among the blows on their way when several strike, else 0.
+func _tell(h: WorldHud, th: Dictionary, order := 0) -> void:
 	var R := _ink()
 	var from := String(th.from)
 	var wp := ow.hero_pos + Vector3(0, 2.9, 0)
 	if th.kind != "shot" and sim.players.has(from):
 		wp = _where(from) + Vector3(0, 1.5, 0)
-	if wp.distance_to(ow.hero_pos) > NEAR or ow.cam.is_position_behind(wp):
+	if wp.distance_to(ow.hero_pos) > NEAR:
 		return
-	var c := ow.cam.unproject_position(wp)
+	var hid: bool = ow.cam.is_position_behind(wp)
+	var c := Vector2.ZERO if hid else ow.cam.unproject_position(wp)
+	if hid or not Rect2(Vector2.ZERO, h.size).has_point(c):
+		if order == 0:
+			return
+		c = _guide.edge(ow.cam, h.size, wp)
+	if order > 0:
+		_guide.number(h, order, c + Vector2(46.0, -30.0), 13.0, order == 1)
 	var length: float = R.LENGTH * 0.55
 	var width: float = R.WIDTH * 0.6
 	var left: int = int(th.lands) - sim.tick + 1

@@ -1493,7 +1493,7 @@ func _fight(id: String, p: Dictionary, ev: Array) -> void:
 		return
 	var q: Dictionary = players[at]
 	if k == "shoot":
-		_loose({"by": id, "clan": "", "n": "", "p": at, "dmg": int(Rules.SHOT.dmg) * int(gear[p.r].power) / 100}, _dist(p, q), ev)
+		_loose({"by": id, "clan": "", "n": "", "p": at, "dmg": int(Rules.SHOT.dmg) * int(gear[p.r].power) / 100 * int(p.get("blow", 100)) / 100}, _dist(p, q), ev)
 		return
 	var reach := int(Rules.FIGHT.slam_reach if k == "slam" else Rules.FIGHT.reach)
 	var d := _dist(p, q)
@@ -1515,7 +1515,7 @@ func _fight(id: String, p: Dictionary, ev: Array) -> void:
 		if k == "slam":
 			_stagger(p, secs("open"))
 		return
-	var dmg := int(Rules.FIGHT.dmg[k]) * int(weapon_of(p).dmg) / 100
+	var dmg := int(Rules.FIGHT.dmg[k]) * int(weapon_of(p).dmg) / 100 * int(p.get("blow", 100)) / 100 * int(q.get("take", 100)) / 100
 	if q.act == "stag":
 		dmg = dmg * int(Rules.FIGHT.open_pct) / 100
 	if k != "slam" and int(q.bt) >= 0:

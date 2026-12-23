@@ -28,7 +28,7 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/raid_sim.gd` — a raid on the clan's camp in the story's land, rules alone: it wraps `war_sim.gd` with the raiders,
     their cannon, the robbing and the banner (numbers in `war_rules.gd` `RAID`). `raid.gd` draws it and stands in as `war` for
     `war_fight.gd`; the story's own movement moves the hero. Runs only on the raid test save (`--start=raid`, `docs/TEST_START.md`);
-    `raid_bot.gd` is its check (`raid`), `tools/raid_trial.gd` measures how long a camp holds.
+    raiders and guards fight as a group on one beat line (`war_bot.gd` `_crowded`, numbers `RAID.beat`), `war_fight_read.gd` its guides; `raid_bot.gd` is its check (`raid`), `tools/raid_trial.gd` measures how long a camp holds.
   - `game/scripts/camp_sim.gd` — the same the other way round: the hero at the rival band's own camp (guards, robbing its vault,
     its banner; numbers in `war_rules.gd` `CAMP`, spots in its `homes`). `raid.gd` runs both (`away` is true for a visit),
     `camp_gun.gd` is the player's own cannon, pulled by its rope. `--raid-camp=N` begins outside the camp on spot N.

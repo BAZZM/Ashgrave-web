@@ -77,6 +77,7 @@ func away(n: int, skill: int, seed_: int) -> String:
 	r.join("me", "You", Vector2i(7000, 3000) + Vector2i(Raid.SIDES[0] * 2400.0), "iron_longsword", "")
 	var bot: RefCounted = Bot.new(r.sim, "me", {})
 	bot.skill = skill
+	bot.careful = true
 	bot.way = func(_a, b): return [b]
 	for i in 3000:
 		var best := ""
@@ -87,6 +88,10 @@ func away(n: int, skill: int, seed_: int) -> String:
 				near = d
 				best = id
 		# It keeps outside the walls and takes whoever comes out.
+		# One whose blow was just parried stands open: that one first.
+		for id in r.crew:
+			if r.sim.players[id].act == "stag" and r.sim._dist(r.sim.players.me, r.sim.players[id]) < 400:
+				best = id
 		bot.prey = best
 		var me: Dictionary = r.sim.players.me
 		if near < 700 or me.act != "":

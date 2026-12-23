@@ -6,6 +6,7 @@ extends RefCounted
 ## slam, a deflect for an arrow, each right `skill` times in a hundred) and goes for whoever swung, for a while. A
 ## `hunter` (`--war-fight`) looks for the nearest hostile player itself. Its dice are its own, from the world's seed.
 
+const Tick := preload("res://scripts/combat_tick.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 ## A hunter fights from this near; a bot keeps after whoever hit it for GRUDGE_TICKS and this far.
 const ENGAGE := 200
@@ -30,9 +31,11 @@ var prey := ""
 var way := Callable()
 ## Percent of blows and arrows it answers as it should.
 var skill := 65
-## Ticks kept between blows of several on one person, so that each can be answered. 0: no thought for the others.
-var beat := 0
-## The crew's last blow on each, shared by all of its bots: {who: [the tick it lands, whose]}.
+## Quick blows alone, as a careful player uses against several (the raid trial's hero).
+var careful := false
+## The beat line of the crew this bot fights in (Rules.RAID.beat), or {} for one who fights alone.
+var beat := {}
+## The crew's blows on each foe, shared by all of its bots.
 var beats := {}
 ## Where its commands go when not straight to the sim: the view's own way in, for the hero a bot plays.
 var via := Callable()
@@ -222,7 +225,7 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 			# An archer stands off and shoots while the foe is not yet on top of it.
 			if p.going:
 				_send({"c": "stop"})
-			if sim.can_act(p) and sim.tick >= _pause and not (beat > 0 and _crowded(foe, sim.tick + sim.windup_ticks("shoot") + int(d) / int(Rules.SHOT.speed))):
+			if sim.can_act(p) and sim.tick >= _pause and not (not beat.is_empty() and _crowded(foe, _shot_lands(d))):
 				_send({"c": "shoot", "at": foe})
 				_pause = sim.tick + 12 + _rng.randi() % 10
 		else:
@@ -236,22 +239,80 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 	var k := "light"
 	if bool(sim.weapon_of(p).heavy):
 		k = "slam" if roll < 35 else ("heavy" if roll < 55 else "light")
-	elif roll < 35:
+	elif roll < 35 and not careful:
 		k = "heavy"
-	if beat > 0 and _crowded(foe, sim.tick + sim.windup_ticks(k)):
+	if not beat.is_empty() and _crowded(foe, Tick.impact_tick(sim.tick, sim.windup_ticks(k))):
+		_spread(foe, here)
 		return true
 	_send({"c": "swing", "k": k, "at": foe})
 	_pause = sim.tick + sim.windup_ticks(k) + 3 + _rng.randi() % 6
 	return true
 
 
-## Whether a blow or an arrow that lands then comes too soon after another of the crew's on them. If not, it is this one's turn.
+## Whether a blow or an arrow that would land then has to wait: a crew's blows on one person are one beat line, as in the
+## main game's groups (docs/GROUP_FIGHTS.md). All of them are at it at once; the line keeps the blows `gap` ticks apart, at most
+## `pending` of them coming (one while a parried foe stands open), and after `phrase` of them everybody rests for `breath`.
 func _crowded(foe: String, lands: int) -> bool:
-	var last: Array = beats.get(foe, [-1000, id])
-	if last[1] != id and lands - int(last[0]) < beat:
+	var row: Dictionary = beats.get_or_add(foe, {"seen": {}, "lands": [], "n": 0, "rest": 0, "last": ""})
+	row.seen[id] = sim.tick
+	var p: Dictionary = sim.players[id]
+	var with := 0
+	var open := false
+	for other: String in row.seen:
+		if sim.tick - int(row.seen[other]) < 40 and sim.players.has(other):
+			with += 1
+			open = open or sim.players[other].act == "stag"
+	if with < 2:
+		# The last one standing fights on as one of the group until the foe has got away.
+		if sim.tick - int(row.get("group", -1000)) > 100:
+			p["blow"] = 100
+			p["take"] = 100
+		else:
+			row.group = sim.tick
+		row.n = 0
+		return false
+	row.group = sim.tick
+	p["blow"] = int(beat.dmg)
+	# They fall faster to one who stands alone, less so to several standing together.
+	var stand := beats.values().filter(func(b: Dictionary) -> bool: return sim.tick - int(b.get("group", -1000)) < 40).size()
+	p["take"] = 100 + (int(beat.take) - 100) / maxi(stand, 1)
+	# Each blow can be answered: none lands before they are done with a blow of their own and had time to raise a guard.
+	var h: Dictionary = sim.players[foe]
+	var free := int(h.cool)
+	if sim.BLOWS.has(h.act):
+		free = int(h.a1) + ceili(float(Rules.FIGHT.recover[h.act]) / float(sim.TICK))
+	if lands < free + int(beat.answer):
 		return true
-	beats[foe] = [lands, id]
+	row.lands = row.lands.filter(func(t: int) -> bool: return t > sim.tick - int(beat.gap))
+	if lands < int(row.rest) or row.lands.filter(func(t: int) -> bool: return t > sim.tick).size() >= (1 if open else int(beat.pending)) \
+			or row.last == id and not row.lands.is_empty() or row.lands.any(func(t: int) -> bool: return absi(t - lands) < int(beat.gap)):
+		return true
+	row.n += 1
+	if int(row.n) >= int(beat.phrase):
+		row.n = 0
+		row.rest = lands + int(beat.breath)
+	row.last = id
+	row.lands.append(lands)
 	return false
+
+
+## The tick an arrow shot now would land on somebody `d` away (war_sim.gd `_loose`).
+func _shot_lands(d: float) -> int:
+	return Tick.impact_tick(Tick.impact_tick(sim.tick, sim.windup_ticks("shoot")), maxi(int(Tick.TICKS.pvp_min_windup), ceili(d / float(Rules.SHOT.speed))))
+
+
+## Waiting for its turn, one who stands in a comrade's place moves round the foe, so that they come from all sides.
+func _spread(foe: String, here: Vector2i) -> void:
+	var q: Dictionary = sim.players[foe]
+	var from := Vector2(here.x - q.x, here.y - q.z)
+	for other: String in beats[foe].seen:
+		if other == id or not sim.players.has(other) or sim.players[other].tg != foe and other > id:
+			continue
+		var o: Dictionary = sim.players[other]
+		var turn := Vector2(o.x - q.x, o.z - q.z).angle_to(from)
+		if absf(turn) < 0.9 and Vector2(o.x - q.x, o.z - q.z).length() < ENGAGE * 1.5:
+			_toward(here, Vector2i(q.x, q.z) + Vector2i((from.rotated(0.7 if turn >= 0.0 else -0.7)).round()))
+			return
 
 
 ## Who a hunter goes for: the nearest hostile player who can be hurt, or "".

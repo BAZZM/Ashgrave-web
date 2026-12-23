@@ -167,9 +167,12 @@ const RAID := {
 		{"w": "wardens_brand", "wear": ["duelists_hood", "worn_plate"]},
 	],
 	"crew": 2, "names": ["Hollow Reed", "Two Knots", "Ash Heron", "Old Bell", "Wren", "Salt Moth", "Low Lantern"],
-	# how well they answer a blow (percent), how many go for one defender at a time, the ticks kept between the blows of two
-	# of them on one person (they take turns, so each can be parried), and from how far they come
-	"skill": 45, "at_once": 2, "beat": 22, "see": 1500, "leash": 2200, "pace": 60,
+	# how well they answer a blow (percent), how many go for one defender at a time, and from how far.
+	# `beat`: two or more on one person fight as a group, all at once on one beat line, like the main game's groups
+	# (combat_tune.gd GROUP). Ticks between two blows, blows on their way at most, blows in a row and the breath after them; the
+	# percent of its damage each deals and takes meanwhile (one alone against four could not live otherwise), and the ticks
+	# left to raise a guard after a blow of one's own
+	"skill": 45, "at_once": 4, "beat": {"gap": 6, "pending": 2, "phrase": 5, "breath": 15, "dmg": 50, "take": 200, "answer": 3}, "see": 1500, "leash": 2200, "pace": 60,
 	# they gather this far out from the wall, at most and at least
 	"gather": 200,  # ticks they stand there first, after the horn
 	"from": 7000, "from_least": 3600,
@@ -195,7 +198,7 @@ const CAMP := {
 	# how many guard it, and the seconds until one who was downed is back
 	"guards": 3, "back": 600,
 	# how far they see (not through a wall) and hear, how far from the camp's middle they chase, how far out only `out` go for a stranger, ticks until they calm down
-	"see": 1800, "hear": 500, "leash": 3800, "yard": 1700, "calm": 150, "stroll": 22, "out": 2,
+	"see": 1800, "hear": 500, "leash": 3800, "yard": 1700, "calm": 150, "stroll": 22, "out": 4,
 	# the hero takes `rob` things every `rob_every` ticks, from this near
 	"rob": 12, "rob_every": 10, "reach": 270,
 	# metres: the visit begins this near the camp's middle and ends this far; the camp is on the map once seen from `seen`

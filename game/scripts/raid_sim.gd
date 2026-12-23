@@ -124,7 +124,7 @@ func _muster(n: int, now: int) -> void:
 			sim._run(come, [])
 		var bot: RefCounted = (load("res://scripts/war_bot.gd") as GDScript).new(sim, id, {})
 		bot.skill = int(R.skill)
-		bot.beat = int(R.beat)
+		bot.beat = R.beat
 		bot.beats = _beats
 		bot.way = _way
 		crew[id] = {"bot": bot, "bow": kit.has("r"), "i": i, "wear": kit.wear, "w": kit.w, "goods": {}, "path": [], "goal": NONE, "re": 0, "sent": NONE, "last": NONE,

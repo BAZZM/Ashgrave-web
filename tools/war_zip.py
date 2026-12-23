@@ -93,6 +93,8 @@ C clan page     M map             NAME (top) changes what people call you
 - A keep (every stretch of wall at the last stage) shuts the vault: nobody robs it until a cannon has brought the keep down.
 - Watchtowers (on the build wheel, four a clan) shoot at strangers near them, whether you are playing or not. Each shot takes
   an arrow from the vault. A cannon hits a tower when it is nearer than the walls.
+- Raiders and guards all attack at once, but their blows come one after another. The numbers show the order: guard, dodge or
+  deflect each as it reaches the line, and strike in the breath after five.
 - Leave during a fight and your fighter stands there another 15 seconds. Camps can be raided while their owners are away.
 
 What you gather is trusted from each player's own game, so play with people you trust.
