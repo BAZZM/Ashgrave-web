@@ -339,6 +339,7 @@ are at most 8 a floor. `dg.build.mat("seal" | "light" | "moon")` glow; every oth
 
 **Pictures.** `--hall-cam=x,y,z,yaw,pitch` holds the camera; `--hall-gates` also prints a `GATES` line for each entrance
 (biome, distance to road and water, how level, nearest solid thing and nearest foe's home).
+The floor plans are dropped from memory once the entrances stand (0.6 MB the phone tier does not have to spare).
 
 **The halls.**
 

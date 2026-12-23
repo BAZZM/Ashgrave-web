@@ -34,6 +34,8 @@ static func stand(ow: Node3D) -> Array:
 		ow.add_child(g)
 		_build(g, str(halls[id].get("theme", {}).get("kit", "plain")))
 		out.append({"id": "hall_" + str(id), "type": "hall", "hall": str(id), "pos": g.position, "label": str(halls[id].name), "height": 2.9, "node": g})
+	# The floor plans are 0.6 MB once read, and the land needs none of them: they are read again when a hall is entered.
+	Content._files.erase("dungeons")
 	if not out.is_empty() and Run.args_ask(["--hall-gates"]):
 		ow.get_tree().create_timer(4.0).timeout.connect(_report.bind(ow, out))
 	return out
