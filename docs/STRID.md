@@ -55,3 +55,9 @@ torn hems, closed ink line.
 
 `overworld_strid.gd` (lazy, `STEP_STRID` in `overworld_terrain.gd`): everything that stands in the corner; its `open(p)`
 keeps the land's scatter off what it builds.
+
+## Quests (`game/data/quests_strid.json`)
+
+All four open after `a1_stair` and any one Toffley quest: Bet You Won't (Our Kyle), Vows, Broken (Sister Agnes, 5 of
+`sohei` / `bellman`), The Empty Window and The White Doe (Prior Moon; the doe is the quest foe `white_doe` at Barden
+Tower, then spare or end it). No bot plays them yet.
