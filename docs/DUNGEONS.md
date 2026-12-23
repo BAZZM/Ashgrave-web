@@ -699,7 +699,7 @@ Each floor is a hub with a shrine, two wings whose far ends hold the two bars of
 
 A walkway cut into bands. The pipes at the walls of a band glow (a line grows across the floor from both walls), then loose a sheet of glass across
 it. A press (SPACE, a click, a tap; the piece holds the input with `walk` on while the hero is among the bands) is the duel's dodge: a dash the way
-the hero faces for `Duel.DODGE_TIME`, safe for `Duel.DODGE_IFRAME` of it (Agility widens it as it does every window of the halls), paid for with the
+the hands push (with none, the way the hero faces) for `Duel.DODGE_TIME`, safe for `Duel.DODGE_IFRAME` of it (Agility widens it as it does every window of the halls), paid for with the
 duel's dodge charges (`Run.stats().dodge_max`, `dodge_regen`; the bar shows them). A sheet that finds the hero in its band outside a dodge takes
 `dmg`, sets the hero down at the end they came in by and counts a failed try. Nobody runs or jumps among the glass (`pace`; give the room `no_jump`).
 The room is the walkway: `"pillars": false`, and two metres of plain floor at each end of `rect`.

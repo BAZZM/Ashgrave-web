@@ -1,7 +1,7 @@
 extends "res://scripts/dungeon_crossing.gd"
 ## The shard gallery (docs/DUNGEONS.md, "The Glass Kiln"): a walkway cut into bands. Blowpipes at the walls of each band
 ## glow, then loose a sheet of glass across it. The answer is the duel's dodge: a press (SPACE, a click, a tap) is a short
-## dash the way the hero faces, and for the dodge's own safe time (Duel.DODGE_IFRAME of Duel.DODGE_TIME) the glass goes
+## dash the way the hands push, and for the dodge's own safe time (Duel.DODGE_IFRAME of Duel.DODGE_TIME) the glass goes
 ## through. Dodges are the duel's charges too (Run.stats().dodge_max, dodge_regen). Caught outside a dodge: hurt, and set
 ## down again at the end the hero came in by.
 ##
@@ -32,6 +32,8 @@ var _now := 0.0
 ## The dodge: seconds into it (-1: none), its way, and the charges left.
 var _dash := -1.0
 var _dash_dir := Vector3.ZERO
+var _heading := Vector3.FORWARD
+var _pushed := false
 var _charges := 3.0
 ## For each band, the sheet last answered (so that one sheet is graded once).
 var _graded: Array = []
@@ -309,7 +311,9 @@ func on_mash() -> void:
 		return
 	_charges -= 1.0
 	_dash = 0.0
-	_dash_dir = Vector3(-sin(dg.hero_yaw), 0, -cos(dg.hero_yaw))
+	# The way the hands are pushing; with none, the way the hero faces.
+	_dash_dir = _heading if _pushed else Vector3(-sin(dg.hero_yaw), 0, -cos(dg.hero_yaw))
+	dg.hero_yaw = atan2(-_dash_dir.x, -_dash_dir.z)
 	dg.hero.play(&"dodge", 1)
 	dg.sfx.play("dash", -6.0, 0.05)
 
@@ -319,6 +323,9 @@ func steer(dir: Vector3, _dt: float) -> Vector3:
 		return dir
 	if _dash >= 0.0:
 		return _dash_dir * minf(float(data.get("dash", 3.4)) / (Duel.DODGE_TIME * dg.SPEED), dg.RUN)
+	_pushed = dir.length() > 0.1
+	if _pushed:
+		_heading = dir.normalized()
 	dir = dir.limit_length(1.0) * float(data.get("pace", 0.5))
 	if dg.bot != null and _robot_waits(dir):
 		return Vector3.ZERO
@@ -345,14 +352,7 @@ func _robot(here: int, sh: Array) -> void:
 			return
 		if int(_graded[here]) == -2 - int(sh[0]):
 			return
-		_face_on()
 		on_mash()
-
-
-## The robot dodges onward, whatever it was looking at.
-func _face_on() -> void:
-	var go := ahead() * way()
-	dg.hero_yaw = atan2(-go.x, -go.z)
 
 
 ## It does not walk into a band whose glass is in the air or about to be: it stands at the edge as a person would.
