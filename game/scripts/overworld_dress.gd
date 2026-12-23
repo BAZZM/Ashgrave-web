@@ -52,7 +52,10 @@ static var _trees := {}  # mesh: its line's width
 
 
 static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
-	var spec: Dictionary = TREES[key]
+	return grown(TREES[key], bark, leaf)
+
+
+static func grown(spec: Dictionary, bark: Color, leaf: Color) -> ArrayMesh:
 	var parts: Array = []
 	for l in spec.limbs:
 		var pts := PackedVector3Array(l[0])
@@ -398,7 +401,7 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 		"forest":
 			detail = "bracken"
 			if kind == "tree" and n % 7 == 1:
-				_put(list, "waymark", p, spin, s)
+				load("res://land/heal.gd").waymark(job.chunk, p, spin, s)
 		"marsh":
 			detail = "sedge"
 			if kind == "dead":

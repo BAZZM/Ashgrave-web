@@ -817,8 +817,6 @@ static func wayside(t: Node, job: Dictionary) -> void:
 		var turn := Basis(Vector3.UP, deg_to_rad(w[3]))
 		var at := Transform3D(turn.scaled(Vector3.ONE * float(w[4])), Vector3(p.x, Land.height(p.x, p.y), p.y))
 		t._inst(drawn_mesh(w[0]), null, at)
-		if w[0] == "wild_shrine":
-			t._inst(drawn_mesh("wild_shrine_light"), null, at, false)
 		if w[0] == "wild_fallen_tree":
 			for x in [-2.4, -0.9, 0.6, 2.0]:
 				var o := at * Vector3(x, 0, 0)

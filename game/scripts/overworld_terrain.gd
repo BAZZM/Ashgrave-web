@@ -283,9 +283,12 @@ func _step_water() -> void:
 	_job.chunk.water = Kit._part(_job.root, _water_mesh(origin), Vector3.ZERO, TexKit.water(TexKit.GRAIN, TexKit.world_pal()))
 
 
-## BOOOKINESS rose: re-colour the loaded ground (one chunk a frame, through _follow_quality). Trees follow as chunks reload.
+## BOOOKINESS rose: re-colour the loaded ground and heal what stands on it (land/heal.gd), one chunk a frame through
+## _follow_quality, the nearest first. The other trees follow as chunks reload.
 func recolour() -> void:
 	_recolour = ow._chunks.keys()
+	var at := Vector2(ow.hero.position.x, ow.hero.position.z) / Land.CHUNK - Vector2(0.5, 0.5)
+	_recolour.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return at.distance_squared_to(a) > at.distance_squared_to(b))
 
 
 ## Put a chunk's ground and water (if any) into the current look.
@@ -343,6 +346,8 @@ func _follow_quality(build_all: bool) -> void:
 		var kr: Vector2i = _recolour.pop_back()
 		if ow._chunks.has(kr) and ow._chunks[kr].has("ground") and is_instance_valid(ow._chunks[kr].ground):
 			_apply_look(ow._chunks[kr], bool(ow._chunks[kr].get("tex", false)))
+			if ow._chunks[kr].has("heal") and Kit.dressed():
+				Kit.heal().show(ow._chunks[kr], ow._chunks[kr].heal.node.get_parent())
 	var want_any := want or _trees_textured()  # the textures are held while ground or trees use them (debug flags can split the two)
 	if _remesh.is_empty():
 		if _tex_state and not want_any:
@@ -538,6 +543,7 @@ func _step_batch() -> void:
 	if Kit.dressed():
 		Kit.dress().finish(_job)
 		Kit.spots().wayside(self, _job)
+		Kit.heal().finish(_job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
@@ -679,7 +685,9 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			var leaf := Color(0.12, 0.28, 0.16) if pine else Color(0.2, 0.42, 0.16).lerp(Color(0.34, 0.45, 0.14), rng.randf())
 			if Kit.dressed():
 				# The cel look, desktop tier: trunk and crown are one mesh, so one batch (and one ink line) for each shape of tree.
-				_scatter(multi, ("pine" if pine else "oak") + _variant(p, 2 if pine else 3, "0"), "leaf", leaf, p, spin, size)
+				var tree := ("pine" if pine else "oak") + _variant(p, 2 if pine else 3, "0")
+				if not Kit.heal().takes(chunk, tree, leaf, p, spin, size):
+					_scatter(multi, tree, "leaf", leaf, p, spin, size)
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.55 * size))
 				return
 			_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_pine" if pine else "bark_dec")

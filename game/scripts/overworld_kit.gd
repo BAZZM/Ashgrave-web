@@ -199,6 +199,16 @@ static func spots() -> GDScript:
 	return _spots
 
 
+## What BOOOKINESS does to the land (land/heal.gd, in the land add-on), loaded the same way.
+static var _heal: GDScript
+
+
+static func heal() -> GDScript:
+	if _heal == null:
+		_heal = load("res://land/heal.gd")
+	return _heal
+
+
 ## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.
 static func tree_hull(m: Mesh) -> Material:
 	return _dress.tree_hull(m) if _dress != null else null

@@ -49,6 +49,7 @@ static func code(name: String) -> String:
 		"celground": return CELGROUND
 		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
 		"verge": return load("res://scripts/overworld_dress.gd").VERGE
+		"healground": return load("res://land/heal.gd").GROUND
 		"mjcel": return MJCEL
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
