@@ -21,6 +21,7 @@ const STEP_WATER := 6
 const STEP_DELF := 8
 const STEP_TOWN := 7
 const STEP_TOFF := 9
+const STEP_STRID := 21
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -29,6 +30,7 @@ const TABLES := {
 	"ruins": [["wall", 0.22], ["rock", 0.08], ["rnode", 0.05], ["herb", 0.04], ["foe", 0.07], ["chest", 0.014], ["dead", 0.05], ["tnode", 0.03]],
 	"ashlands": [["dead", 0.14], ["rock", 0.1], ["tnode", 0.05], ["rnode", 0.04], ["herb", 0.035], ["foe", 0.06]],
 	"dale": [["tree", 0.3], ["tnode", 0.06], ["herb", 0.06], ["rock", 0.02], ["beast", 0.03]],
+	"strid": [["tree", 0.4], ["rock", 0.06], ["tnode", 0.07], ["herb", 0.07], ["foe", 0.03], ["beast", 0.03]],
 	"moor": [["rock", 0.12], ["dead", 0.03], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.04], ["beast", 0.015]],
 }
 
@@ -458,6 +460,8 @@ func _do_step(step: Array) -> void:
 			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_DELF:
 			(load("res://scripts/overworld_delf.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_STRID:
+			_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_TOFF:
 			_toff().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
@@ -500,11 +504,23 @@ func _step_ground() -> void:
 		steps.append([STEP_DELF])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
 		steps.append([STEP_TOFF])
+	if origin.x + Land.CHUNK > Land.EAST_X and origin.y < Land.EAST_Z:
+		steps.append([STEP_STRID])
 	steps.append([STEP_BATCH])
 
 
 ## The east land's buildings and rocks (overworld_toff.gd), loaded when a chunk of that land is first built.
 static var _toff_script: GDScript
+
+
+static var _strid_script: GDScript
+
+
+## The Strid Woods' buildings and rocks (overworld_strid.gd), loaded when a chunk of that corner is first built.
+static func _strid() -> GDScript:
+	if _strid_script == null:
+		_strid_script = load("res://scripts/overworld_strid.gd")
+	return _strid_script
 
 
 static func _toff() -> GDScript:
@@ -538,7 +554,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if p.distance_to(Land.DELF) < Land.DELF_R:
 			continue
-		if p.x > Land.EAST_X and not _toff().open(p):
+		if p.x > Land.EAST_X and not (_strid() if p.y < Land.EAST_Z else _toff()).open(p):
 			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue
