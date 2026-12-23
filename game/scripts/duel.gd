@@ -1070,6 +1070,8 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		sfx.play("clang", -8.0)
 		teach("glance", "YOUR ARMOUR TURNED THAT BLOW: HALF DAMAGE.")
 	p_hp -= dmg
+	if gear_fx.has("thorns") and e_state not in [EState.FINISHER, EState.DEAD]:
+		_back("thorned", dmg * float(gear_fx.thorns), Color("#7FBF6A"))
 	tlog("hurt %.2f hp=%.2f" % [dmg, p_hp])
 	hit_combo = 0
 	stats.hits_taken += 1
@@ -1334,9 +1336,11 @@ func _parry(side: int) -> void:
 	if perfect:
 		stats.perfect += 1
 		if element == "storm":
-			var sd := slash_damage * 2.5 * _element_mult()
+			var sd := slash_damage * 2.5 * _element_mult() * (1.0 + float(gear_fx.get("shock", 0.0)))
 			hud.float_text(str(int(round(sd))), enemy.get_clash_point() + Vector3(0, 0.5, 0), Items.ELEMENT_COLORS.storm, true)
 			_side_hit(sd)
+		if gear_fx.has("mirror") and shooter == "":
+			_back("mirrored", cur_attack.damage * float(gear_fx.mirror), Color("#9FE8E0"))
 	var gain := def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry)
 	gain *= 1.0 - float(Tune.GAP.posture) * gap
 	if cur_attack.heavy and shooter == "" and can_lock() and not tutorial and not posture.e_gain(gain * 0.5):
@@ -1379,6 +1383,9 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 			slash_seq.clear()
 			break
 	dmg = law_value("cut", dmg * _element_mult())
+	if gear_fx.has("keen") and open_reason in ["broken", "posture"]:
+		dmg *= 1.0 + float(gear_fx.keen)
+		stats["keen"] = int(stats.get("keen", 0)) + 1
 	if not _el_told and element != "" and element in [def.weak, def.resist]:
 		_el_told = true
 		hud.float_text("WEAK TO %s!" % element.to_upper() if element == def.weak else "RESISTS %s" % element.to_upper(),
@@ -1461,6 +1468,15 @@ func _damage_enemy(dmg: float, by_execution := false) -> void:
 			fx.killing_blow()
 	else:
 		_check_enrage()
+
+
+## Dungeon armour gives some of a blow back (thorns, mirror): a side blow, counted under `what` for the checks.
+func _back(what: String, dmg: float, col: Color) -> void:
+	if dmg < 0.5:
+		return
+	stats[what] = float(stats.get(what, 0.0)) + Rules.side_hit(e_hp, dmg)
+	hud.float_text(str(int(round(dmg))), enemy.get_clash_point() + Vector3(0.3, 0.6, 0), col)
+	_side_hit(dmg)
 
 
 ## A side blow (returned shot, storm parry, counter): never the killing blow (Rules.side_hit), but it can enrage.
@@ -1958,7 +1974,8 @@ func _end(outcome: String) -> void:
 			print("DUELEND %s hp=%.0f max=%.0f foe_hp=%.0f foe_max=%.0f time=%.1f" % [outcome, p_hp, player_max_hp, e_hp, def.max_hp, stats.time])
 			print("GLANCES %d chance=%.2f" % [int(stats.get("glances", 0)), glance])
 			if not gear_fx.is_empty():
-				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d" % [float(stats.get("mended", 0.0)) + _mended, stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0)])
+				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d thorned=%.1f mirrored=%.1f snared=%d keen=%d" % [float(stats.get("mended", 0.0)) + _mended, stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0),
+					stats.get("thorned", 0.0), stats.get("mirrored", 0.0), stats.get("snared", 0), stats.get("keen", 0)])
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:

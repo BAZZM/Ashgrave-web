@@ -192,6 +192,9 @@ func _open(duration: float, reason: String) -> void:
 	# A foe whose posture is broken stays open for the execution; nothing shortens that.
 	if d.e_state == Duel.EState.OPEN and d.open_reason == "posture" and reason != "posture":
 		return
+	if reason == "winded" and d.gear_fx.has("snare"):  # roots hold it (docs/GEAR_EFFECTS.md)
+		duration *= 1.0 + float(d.gear_fx.snare)
+		d.stats["snared"] = int(d.stats.get("snared", 0)) + 1
 	d.e_state = Duel.EState.OPEN
 	d.e_timer = duration
 	d.open_reason = reason
