@@ -19,7 +19,7 @@ const WALLS := [[6.0, Color("#9A7448")], [10.0, Color("#5A3B2A")], [14.0, Color(
 const NAMES := ["Night Herons", "Red Thread", "Quiet Lanterns", "Iron Foxes", "Paper Crows", "Low Moon", "Slate Wolves", "Nine Bells", "Fen Shadows", "Bent Pines"]
 const AMOUNTS := [1, 5, 25, 0]  # 0 = all of it
 const STRIPS := [["vault", "Vault"], ["log", "Log"], ["trust", "Trust"]]
-const DID := {"put": "put in", "take": "took", "built": "built with", "robbed": "stole"}
+const DID := {"put": "put in", "take": "took", "built": "built with", "robbed": "stole", "seized": "seized"}
 
 var h: WorldHud
 var name := ""
@@ -111,6 +111,13 @@ func press(pos: Vector2) -> void:
 	var was := _letting
 	_sure = false
 	_letting = -1
+	if _clan().has() and _power_slip().has_point(pos):
+		if h._tap(_more_land()).has_point(pos):
+			h._close()
+			_clan().land.start()
+		elif h._tap(_less_land()).has_point(pos):
+			_did(_clan().land.let_go(), "The land is let go.")
+		return
 	if pos.distance_to(_back()) < 40.0 or not _scroll().grow(20.0).has_point(pos):
 		h._close()
 		return
@@ -174,9 +181,43 @@ func draw(s: Vector2) -> void:
 	InkUi.banner(h, Rect2(p.end.x + 60, p.position.y, 124, 218), Clan.CORDS[st.cord if own else Clan.CORDS.keys()[cord]], st.mask if own else Clan.MASKS[mask])
 	if own:
 		_draw_page(p, st)
+		_draw_power(st)
 	else:
 		_draw_founding(p)
 	InkUi.seal(h, _back(), 22.0, "close", false, RED)
+
+
+func _power_slip() -> Rect2:
+	return Rect2(_scroll().end.x + 46, _scroll().position.y + 250, 300, 296)
+
+
+func _more_land() -> Rect2:
+	return Rect2(_power_slip().position + Vector2(24, 170), Vector2(250, 50))
+
+
+func _less_land() -> Rect2:
+	return Rect2(_power_slip().position + Vector2(24, 232), Vector2(250, 38))
+
+
+## The clan's power against the land it holds: a round for each square its power could hold, filled as far as it goes.
+func _draw_power(st: Dictionary) -> void:
+	var r := _power_slip()
+	var o := r.position
+	var open: bool = Clan.exposed(st)
+	InkUi.slip(h, r, 5)
+	_ink("POWER", o + Vector2(24, 34), 15, DIM, false)
+	_ink("%s of %d" % [Clan.said_power(Clan.power(st)), Clan.most(st) * st.members.size() / 100], o + Vector2(92, 36), 22, RUST if open else INK, false)
+	var n: int = mini(Clan.most(st) * st.members.size() / int(Clan.POWER.square), 10)
+	for i in n:
+		var at := o + Vector2(38 + i * minf(50.0, 250.0 / n), 70)
+		var full := clampf(Clan.power(st) / float(Clan.POWER.square) - i, 0.0, 1.0)
+		h.draw_circle(at, 17.0, INK)
+		h.draw_circle(at, 14.5, PAPER)
+		if full > 0.0:
+			h.draw_circle(at, 14.5 * sqrt(full), RUST if open else InkUi.NAVY)
+	_lines("Your land needs %d. Raiders can take the edge of it." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
+	_button(_more_land(), "CLAIM LAND", not open, 19)
+	_button(_less_land(), "LET THIS SQUARE GO", false, 15)
 
 
 ## A small heading with a brush line under it.
@@ -283,11 +324,11 @@ func _draw_log(st: Dictionary, at: Vector2, most: int, width: float, when := fal
 	for i in mini(st.log.size(), most):
 		var l: Array = st.log[-1 - i]
 		# A raider is not among the members: the line holds the name itself.
-		var who: String = l[1] if l[2] == "robbed" else _who(st, l[1])
+		var who: String = l[1] if l[2] in ["robbed", "seized"] else _who(st, l[1])
 		var line := "%s %s %d %s" % [who, DID.get(l[2], "took"), l[4], _label(l[3])]
 		if l[2] == "trust":
 			line = ("%s trusted %s with the vault" if l[4] > 0 else "%s no longer lets %s take from the vault") % [who, _who(st, l[3])]
-		_ink(line, at, 17, RUST if l[2] in ["take", "robbed"] else INK, false, width - (110.0 if when else 0.0))
+		_ink(line, at, 17, RUST if l[2] in ["take", "robbed", "seized"] else INK, false, width - (110.0 if when else 0.0))
 		if when:
 			_ink(_ago(int(l[0])), at + Vector2(width - 96, 0), 15, DIM, false)
 		at.y += 25

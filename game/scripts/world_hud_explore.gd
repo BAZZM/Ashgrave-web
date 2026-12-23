@@ -53,7 +53,7 @@ func press(index: int, pos: Vector2) -> void:
 		return
 	var bld: Variant = h._builder()
 	if h._can_build():
-		if h._tap(_clan_seal()).has_point(pos) and (bld == null or not bld.active):
+		if world.get("war") == null and h._tap(_clan_seal()).has_point(pos) and (bld == null or not bld.active):
 			h.open("clan")
 			return
 		if h._tap(h._buttons().build).has_point(pos):
@@ -61,7 +61,7 @@ func press(index: int, pos: Vector2) -> void:
 			return
 		if bld != null and bld.active:
 			var bar := h._build_bar()
-			for i in bar.size() if Look.touch() else 0:
+			for i in bar.size() if Look.touch() or world.get("war") != null else 0:
 				if h._tap(bar[i], 6.0).has_point(pos):
 					bld.choose(bld.ORDER[i])
 					return
@@ -145,6 +145,9 @@ func _draw_war_button() -> void:
 
 func draw(s: Vector2) -> void:
 	var world := h.world
+	if world.get("raid") != null and not world.raid.report.is_empty():
+		world.raid.draw(h)  # the report stands alone
+		return
 	var war: Variant = world.get("war")
 	var reach := 22.0 if world.is_land else 11.0
 	var labels: Array[Rect2] = []
@@ -229,7 +232,7 @@ func draw(s: Vector2) -> void:
 				h._text("B", Vector2((b.build as Rect2).end.x - 12, (b.build as Rect2).position.y + 18), 13, Color(1, 1, 1, 0.55))
 		if on:
 			_draw_build(s, bld, b)
-		else:
+		elif world.get("war") == null:
 			_draw_clan()
 
 	var base := h._stick_origin if h._stick_touch != -1 else Vector2(170, s.y - 170)
@@ -259,6 +262,8 @@ func draw(s: Vector2) -> void:
 		h.draw_circle(gc, 85.0, Color(0, 0, 0, 0.4))
 		h.draw_arc(gc, 85.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(world.gather_progress, 0.0, 1.0), 48, GOLD, 8.0, true)
 		h._text(world.gather_label, gc + Vector2(0, 10), 26, Color.WHITE)
+	if world.get("raid") != null:
+		world.raid.draw(h)
 	for i in h._pops.size():
 		var pp: Dictionary = h._pops[i]
 		if pp.age < 0.0:
@@ -270,7 +275,8 @@ func draw(s: Vector2) -> void:
 	if _trk_rev != Quests.rev:
 		_trk_rev = Quests.rev
 		_trk = h.tracker_lines()
-	var gd: Variant = world.get("guide")
+	# Its lines step aside while raiders are about (raid.gd).
+	var gd: Variant = world.get("guide") if world.get("raid") == null or not world.raid.on() else null
 	var detour: bool = gd != null and gd.job != ""
 	var qy := 166.0 if world.is_land and (detour or not Run.data.task.is_empty()) else 140.0
 	for line in ([] if war != null else _trk):
@@ -398,7 +404,7 @@ func _draw_clan() -> void:
 		if not Look.touch():
 			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	if cl != null and cl.planting and Look.cel():
-		var tip := "Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back")
+		var tip: String = cl.hint() + ("" if Look.touch() else "     C: back")
 		var r := Rect2(maxf(h.size.x * 0.5 - 260.0, 480.0), 104, 520, 74)
 		InkUi.slip(h, r)
 		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.why == "" else InkUi.RED)
@@ -406,14 +412,14 @@ func _draw_clan() -> void:
 		InkUi.words(h, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
 	elif cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
-		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
+		h._text(cl.hint() + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
 
 
 func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 	var bar := h._build_bar()
 	var mid: float = (bar[0].position.x + bar[-1].end.x) * 0.5
 	var hue := Color(0.6, 1.0, 0.65) if bld.prompt() == "PLACE" else Color(1.0, 0.6, 0.5)
-	if not Look.touch():
+	if not Look.touch() and bld.get("wheel") != null:
 		# Mouse, keys and pad choose on the wheel, so the row of boxes is for fingers only.
 		# Left of the MOVES card; the wheel says the same itself while it is open.
 		if not bld.wheel.on:

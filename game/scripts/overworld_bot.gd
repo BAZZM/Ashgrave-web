@@ -79,6 +79,8 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/clan_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--ward-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/ward_bot.gd") as GDScript).new(self, owner_world)
+	if "--raid-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/raid_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--delf-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/delf_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--cleanse-test" in OS.get_cmdline_user_args():

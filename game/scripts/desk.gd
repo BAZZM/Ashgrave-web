@@ -26,7 +26,7 @@ const SETTINGS := {
 	"perf": [false, [false, true]],
 	"debug": [false, [false, true]],
 	"jamsheed": ["", ["", "now", "always", "off"]],
-	"start": ["", ["", "act2", "act3"]],
+	"start": ["", ["", "act2", "act3", "raid"]],
 }
 ## The settings that are the web page's address options (?look=, ?figures=, ?combat=, ?aura=, ?perf=, ?debug=): the game
 ## reads them once at the start, as game arguments, so a change takes effect at the next launch. _enter_tree starts the

@@ -10,8 +10,14 @@ extends RefCounted
 ## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
 ## "plans": [{"look", "pieces"}, ...] (overworld_clan_plans.gd) and "site": [piece, ...], paid for and still to go up,
 ## "harm": {where: [piece id, health, paid-up health]} for each damaged building on the land (overworld_clan_harm.gd),
-## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put", "take" or "built", id, n], or
+## "members": {player id: {"name", "rank", "take", "power"}}, "log": [[time, player id, "put", "take" or "built", id, n], or
 ## [time, leader id, "trust", member id, 1 or 0], ...]}. Times are unix seconds.
+## The first claim is the home square: the camp and its walls stand there, and only the banner's fall loses it. The others
+## are open land joined to it. A raiding band (band()) has the same shape, "band": true, no home and perhaps no claims yet.
+##
+## Power, in hundredths: every member has some, it grows while they play and is lost when a rival downs them. A clan holds
+## a square for each whole one (POWER.square); one that has less than its land needs is exposed: a rival with power to
+## spare takes its outer squares, from the edge inward (overclaim), and it may take them back the same way.
 
 const SQUARE := 20.0  # metres; five of the building grid's cells
 const CELLS := 5
@@ -27,6 +33,13 @@ const ROOM := [200, 600, 1500, 4000]
 const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
+## Hundredths. `start` is a new member's, `most` the most one can have, `square` what a square needs, `death` what being downed
+## costs; `rest` grows back every `every` seconds of play (100 in 20 minutes). A band's is all its raiders' together.
+const POWER := {"start": 300, "most": 500, "square": 100, "death": 100, "rest": 1, "every": 12, "band": 400}
+const LAND_MOST := 25
+## What each square past the first adds to the vault's room.
+const ROOM_SQUARE := 100
+const PROPS := ["fire", "bench", "banner"]
 ## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
 ## banner ("standard") is the ward's post: its harm is kept under POST.
 const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200}
@@ -69,13 +82,37 @@ static func tidy(text: String) -> String:
 ##   {"do": "plan", "by", "look", "pieces"}   {"do": "forget", "by", "i"}   keep a plan or let it go
 ##   {"do": "stamp", "by", "pieces", "cost"}   pays for a plan from the vault: its pieces join the site
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
+##   {"do": "rob", "by", "by_name", "goods": {id: n}}   a raid takes goods, as many as there are; {"do": "won", "goods"} what
+##       a downed raider dropped goes back, whatever the room; {"do": "fall"} the banner is taken: the clan's land is lost
 ##   {"do": "trust", "by", "who": player id, "on": bool}   the leader lets a member take and spend from the vault, or stops it
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
+##   {"do": "claim", "by", "square", "taken": [[x, z], ...]}   one more square beside the clan's; taken are other clans'
+##   {"do": "unclaim", "by", "square"}   lets one go. Taking one from another clan is overclaim() below
+##   {"do": "rest", "by", "n"}   n of power grown back; {"do": "died", "by"} a rival downed them
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 	if c.get("do", "") == "found":
 		return _found(s, c, t)
 	if s.is_empty():
 		return "You have no clan yet"
+	# A raid's: done by people who are not of the clan.
+	if c.get("do", "") == "rob":
+		var got := {}
+		for id in c.goods:
+			var n := mini(int(c.goods[id]), int(s.vault.items.get(id, 0)))
+			if n > 0:
+				got[id] = n
+		if got.is_empty():
+			return "The vault does not hold that"
+		_move(s, got, -1)
+		for id in got:
+			_robbed(s, [t, String(c.get("by_name", "Raiders")), "robbed", id, got[id]])
+		return ""
+	if c.get("do", "") == "won":
+		_move(s, c.goods, 1)
+		return ""
+	if c.get("do", "") == "fall":
+		s.clear()
+		return ""
 	var who: Dictionary = s.members.get(c.get("by", ""), {})
 	if who.is_empty():
 		return "You are not of this clan"
@@ -183,6 +220,29 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 				s.site.erase(p)
 			_move(s, c.cost, 1)
 			return ""
+		"claim":
+			var no := may_grow(s, c.square)
+			if who.rank != "leader":
+				no = "Only the leader claims land"
+			elif c.square in c.get("taken", []):
+				no = "Another clan holds this land"
+			if no == "":
+				s.claims.append([int(c.square[0]), int(c.square[1])])
+			return no
+		"unclaim":
+			if who.rank != "leader":
+				return "Only the leader lets land go"
+			if not c.square in outer(s):
+				return "Only a square on the edge of your land can go"
+			s.claims.erase(c.square)
+			_forget_off(s)
+			return ""
+		"rest":
+			who.power = mini(int(who.power) + maxi(int(c.get("n", 0)), 0), most(s))
+			return ""
+		"died":
+			who.power = maxi(int(who.power) - int(POWER.death), 0)
+			return ""
 		"leave":
 			if who.rank != "leader":
 				return "Only the leader can give up the land"
@@ -203,8 +263,126 @@ static func _found(s: Dictionary, c: Dictionary, t: int) -> String:
 		return "A clan needs a leader"
 	s.merge({"v": 1, "id": "%s-%d" % [c.by, t], "name": name, "mask": c.mask, "cord": c.cord, "founded": t, "safe_until": t + SAFE, "stage": 0,
 		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {}, "plans": [], "site": [], "harm": {},
-		"members": {c.by: {"name": String(c.get("by_name", "")), "rank": "leader", "take": true}}, "log": []}, true)
+		"members": {c.by: {"name": String(c.get("by_name", "")), "rank": "leader", "take": true, "power": POWER.start}}, "log": []}, true)
 	return ""
+
+
+## ---- Power and land
+
+
+## A band of raiders as a clan: no home, no vault worth the name, one member who stands for them all.
+static func band(name: String, mask: String, cord: String, t: int) -> Dictionary:
+	return {"v": 1, "id": "band-%s" % name, "band": true, "name": name, "mask": mask, "cord": cord, "founded": t, "safe_until": 0, "stage": 0, "claims": [], "gate": 0,
+		"vault": {"at": [0, 0], "items": {}}, "walls": {}, "plans": [], "site": [], "harm": {},
+		"members": {"band": {"name": name, "rank": "leader", "take": true, "power": POWER.band}}, "log": []}
+
+
+static func most(s: Dictionary) -> int:
+	return POWER.band if s.get("band", false) else POWER.most
+
+
+static func power(s: Dictionary) -> int:
+	var n := 0
+	for id in s.get("members", {}):
+		n += int(s.members[id].get("power", POWER.start))
+	return n
+
+
+## Whether it holds more land than its power can.
+static func exposed(s: Dictionary) -> bool:
+	return not s.is_empty() and s.claims.size() * int(POWER.square) > power(s)
+
+
+static func beside(a: Array, b: Array) -> bool:
+	return absi(int(a[0]) - int(b[0])) + absi(int(a[1]) - int(b[1])) == 1
+
+
+## The squares that can go without cutting the rest in two, the farthest from home first. Never the home square.
+static func outer(s: Dictionary) -> Array:
+	var out: Array = []
+	var from := 0 if s.get("band", false) else 1
+	for i in range(from, s.claims.size()):
+		var rest: Array = s.claims.duplicate()
+		rest.remove_at(i)
+		if _joined(rest):
+			out.append(s.claims[i])
+	if s.claims.is_empty():
+		return out
+	var o: Array = s.claims[0]
+	out.sort_custom(func(a, b) -> bool:
+		var da := absi(a[0] - o[0]) + absi(a[1] - o[1])
+		var db := absi(b[0] - o[0]) + absi(b[1] - o[1])
+		return da > db if da != db else a < b)
+	return out
+
+
+static func _joined(squares: Array) -> bool:
+	if squares.is_empty():
+		return true
+	var seen := [squares[0]]
+	var i := 0
+	while i < seen.size():
+		for q in squares:
+			if not q in seen and beside(q, seen[i]):
+				seen.append(q)
+		i += 1
+	return seen.size() == squares.size()
+
+
+## "" when the clan could hold square q as well, whoever has it now, else why not. A band without land may start anywhere.
+static func may_grow(s: Dictionary, q: Array) -> String:
+	if s.is_empty():
+		return "You have no clan yet"
+	if q in s.claims:
+		return "This land is yours"
+	if not s.claims.is_empty() and not s.claims.any(func(o): return beside(o, q)):
+		return "New land has to touch your own"
+	if s.claims.size() >= LAND_MOST:
+		return "A clan holds %d squares at most" % LAND_MOST
+	var need: int = (s.claims.size() + 1) * int(POWER.square)
+	if power(s) < need:
+		return "%d squares need %d power, your clan has %s" % [s.claims.size() + 1, need / 100, said_power(power(s))]
+	return ""
+
+
+static func said_power(n: int) -> String:
+	return "%.1f" % (floorf(n / 10.0) / 10.0)
+
+
+## Clan `to` takes square q from clan `of`, which must be short of power. "" when done, else why not, with nothing changed.
+static func overclaim(to: Dictionary, of: Dictionary, q: Array, t: int, dry := false) -> String:
+	if not q in of.get("claims", []):
+		return "They do not hold this land"
+	if not exposed(of):
+		return "%s has the power to hold this land" % of.name
+	if not q in outer(of):
+		return "Take it from the edge inward"
+	var no := may_grow(to, q)
+	if no != "" or dry:
+		return no
+	of.claims.erase(q)
+	_forget_off(of)
+	to.claims.append(q.duplicate())
+	_note(of, [t, String(to.name), "seized", "land", 1])
+	return ""
+
+
+## Land was let go: damage and unbuilt pieces that are no longer on the clan's are nobody's to mend or raise.
+static func _forget_off(s: Dictionary) -> void:
+	for k: String in s.harm.keys():
+		var at := k.split("|")
+		if at.size() == 4 and not _on(s, at[0], int(at[1]), int(at[2]), int(at[3])):
+			s.harm.erase(k)
+	s.site = s.site.filter(func(p): return _on(s, "p" if p[0] in PROPS else "edge" if p[0] in ["fence", "door", "wall", "stone"] else "floor", p[1], p[2], p[3]))
+
+
+## Whether a building's piece stands on the clan's land: its kind and numbers as overworld_build.gd's slot() has them.
+static func _on(s: Dictionary, kind: String, x: int, z: int, turn: int) -> bool:
+	if kind == "p":
+		return holds(s, x, z, 0.1)
+	var cell := SQUARE / CELLS
+	var mid := Vector2(x + 0.5, z + 0.5) if kind != "edge" else Vector2(x + 0.5, z) if turn == 0 else Vector2(x, z + 0.5)
+	return holds(s, mid.x * cell, mid.y * cell, 0.1)
 
 
 ## ---- Walls
@@ -314,6 +492,17 @@ static func _move(s: Dictionary, goods: Dictionary, sign: int) -> void:
 			s.vault.items.erase(id)
 
 
+## A robbery in the log: one line for each raider and thing, its number growing. The line holds the raider's name, who is
+## not among the members.
+static func _robbed(s: Dictionary, line: Array) -> void:
+	for i in range(s.log.size() - 1, maxi(s.log.size() - 12, -1), -1):
+		var l: Array = s.log[i]
+		if l[2] == "robbed" and l[1] == line[1] and l[3] == line[3] and line[0] - l[0] < 600:
+			l[4] += line[4]
+			return
+	_note(s, line)
+
+
 static func _note(s: Dictionary, line: Array) -> void:
 	s.log.append(line)
 	if s.log.size() > LOG_MAX:
@@ -328,7 +517,7 @@ static func stored(s: Dictionary) -> int:
 
 
 static func room(s: Dictionary) -> int:
-	return ROOM[clampi(int(s.stage), 0, ROOM.size() - 1)]
+	return ROOM[clampi(int(s.stage), 0, ROOM.size() - 1)] + maxi(s.claims.size() - 1, 0) * ROOM_SQUARE
 
 
 ## A saved state made whole again: JSON turns whole numbers into floats. {} when it is not a clan this build can read.
@@ -337,7 +526,7 @@ static func clean(raw: Variant) -> Dictionary:
 		return {}
 	var s: Dictionary = (raw as Dictionary).duplicate(true)
 	if not s.claims is Array or not s.vault is Dictionary or not s.members is Dictionary or not s.log is Array or not s.vault.get("items") is Dictionary \
-			or not s.vault.get("at") is Array or s.claims.is_empty():
+			or not s.vault.get("at") is Array or (s.claims.is_empty() and not s.get("band", false)):
 		return {}
 	for k in ["v", "founded", "safe_until", "stage", "gate"]:
 		s[k] = int(s.get(k, 0))
@@ -352,6 +541,7 @@ static func clean(raw: Variant) -> Dictionary:
 			m.name = String(m.get("name", ""))
 			m.rank = String(m.get("rank", "member"))
 			m.take = m.rank == "leader" or bool(m.get("take", false))
+			m.power = clampi(int(m.get("power", POWER.start)), 0, most(s))
 	var walls := {}
 	var raw_walls: Variant = s.get("walls", {})
 	if raw_walls is Dictionary:

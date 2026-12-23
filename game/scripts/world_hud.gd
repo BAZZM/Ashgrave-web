@@ -253,6 +253,11 @@ func _input(event: InputEvent) -> void:
 			if event.index == _look_touch:
 				_look_touch = -1
 		return
+	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
+	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
+		return
+	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
+		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
 	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):
@@ -303,7 +308,9 @@ func _input(event: InputEvent) -> void:
 			KEY_C:
 				if screen != "":
 					_close()
-				elif world.started and _can_build():
+				elif world.get("clan") != null and world.clan.planting and world.clan.more:
+					world.clan.cancel()
+				elif world.started and _can_build() and world.get("war") == null:
 					open("clan")
 			KEY_H:
 				if screen == "moves":
@@ -328,7 +335,7 @@ func _input(event: InputEvent) -> void:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().remove()
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
-				if screen == "" and _builder() != null and _builder().active:
+				if screen == "" and _builder() != null and _builder().active and event.keycode - KEY_1 < _builder().ORDER.size():
 					_builder().choose(_builder().ORDER[event.keycode - KEY_1])
 
 
@@ -336,6 +343,12 @@ func _input(event: InputEvent) -> void:
 ## the camera on the middle button. True when it took the event.
 func _build_input(event: InputEvent) -> bool:
 	var bld: Variant = _builder()
+	if world.get("war") != null:
+		# War's forts (war_fort.gd) have the plain bar, not the wheel.
+		if event is InputEventKey and event.keycode == KEY_B and event.pressed and not event.echo:
+			bld.toggle()
+			return true
+		return false
 	if event is InputEventKey and event.keycode == KEY_B:
 		if event.pressed and not event.echo:
 			bld = world.builder()
@@ -384,12 +397,12 @@ func _builder() -> Variant:
 
 ## Whether this world can build at all (the land; not the pin's stand-in world).
 func _can_build() -> bool:
-	return world.is_land and world.has_method("builder") and world.get("war") == null
+	return world.is_land and world.has_method("builder") and (world.get("war") == null or world.war.fort.can_build())
 
 
 ## The piece bar shown while building: one box per piece, under the top buttons.
 func _build_bar() -> Array:
-	var n := 9  # overworld_build.gd ORDER
+	var n: int = 9 if _builder() == null else _builder().ORDER.size()  # overworld_build.gd ORDER: 9; War's forts: 7
 	var w := minf(96.0, (size.x - 440.0) / n - 8.0)
 	var out: Array = []
 	for i in n:

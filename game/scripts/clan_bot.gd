@@ -37,7 +37,7 @@ func _rules() -> void:
 	var no_name: String = Clan.act(s, short, 100)
 	var founded: String = Clan.act(s, f, 100)
 	var twice: String = Clan.act(s, f, 101)
-	s.members.b = {"name": "B", "rank": "member", "take": false}
+	s.members.b = {"name": "B", "rank": "member", "take": false, "power": 300}
 	var put: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 30}, 102)
 	var full: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 171}, 103)
 	var held: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 5}, 104)
@@ -61,6 +61,40 @@ func _rules() -> void:
 	var not_yours: String = Clan.act(s, {"do": "leave", "by": "b"}, 108)
 	_say("rules", no_name != "" and founded == "" and twice != "" and s.name == "Low Moon" and put == "" and full != "" and held != "" and stranger != "" and less != ""
 		and took == "" and s.vault.items.is_empty() and s.log.size() == 2 and not_yours != "" and s.safe_until == 100 + Clan.SAFE, "name='%s' log=%s" % [s.name, s.log])
+
+
+## Power, more land, and taking it: the rules alone.
+func _power_rules() -> void:
+	var s := {}
+	Clan.act(s, {"do": "found", "by": "a", "by_name": "A", "name": "Low Moon", "mask": "fox", "cord": "pine", "square": [0, 0], "gate": 0, "vault_at": [5, 5]}, 0)
+	var far: String = Clan.act(s, {"do": "claim", "by": "a", "square": [2, 0]}, 1)
+	var held: String = Clan.act(s, {"do": "claim", "by": "a", "square": [1, 0], "taken": [[1, 0]]}, 1)
+	var one: String = Clan.act(s, {"do": "claim", "by": "a", "square": [1, 0]}, 1)
+	var two: String = Clan.act(s, {"do": "claim", "by": "a", "square": [2, 0]}, 1)
+	var weak: String = Clan.act(s, {"do": "claim", "by": "a", "square": [3, 0]}, 1)
+	var cut: String = Clan.act(s, {"do": "unclaim", "by": "a", "square": [1, 0]}, 1)
+	var home: String = Clan.act(s, {"do": "unclaim", "by": "a", "square": [0, 0]}, 1)
+	_say("grow", far != "" and held != "" and one == "" and two == "" and weak != "" and cut != "" and home != "" and s.claims == [[0, 0], [1, 0], [2, 0]] and Clan.room(s) == 400, "weak='%s'" % weak)
+	var b := Clan.band("Ashen Kite", "fox", "indigo", 0)
+	var strong: String = Clan.overclaim(b, s, [2, 0], 2)
+	s.harm = {"p|50|10|0": ["fire", 10, 10], "edge|1|1|0": ["wall", 10, 10], "post": ["standard", 10, 10]}
+	s.site = [["fire", 50, 10, 0], ["wall", 1, 1, 0]]
+	Clan.act(s, {"do": "died", "by": "a"}, 3)
+	var inner: String = Clan.overclaim(b, s, [1, 0], 4)
+	var took: String = Clan.overclaim(b, s, [2, 0], 4)
+	var enough: String = Clan.overclaim(b, s, [1, 0], 5)
+	_say("overclaim", strong != "" and inner != "" and took == "" and enough != "" and s.claims == [[0, 0], [1, 0]] and b.claims == [[2, 0]] and s.harm.keys() == ["edge|1|1|0", "post"] and s.site == [["wall", 1, 1, 0]]
+		and s.log[-1] == [4, "Ashen Kite", "seized", "land", 1], "harm=%s site=%s" % [s.harm.keys(), s.site])
+	var back: String = Clan.overclaim(s, b, [2, 0], 6)
+	for i in 4:
+		Clan.act(b, {"do": "died", "by": "band"}, 6)
+	var short: String = Clan.overclaim(s, b, [2, 0], 6)
+	Clan.act(s, {"do": "rest", "by": "a", "n": 9999}, 7)
+	var again: String = Clan.overclaim(s, b, [2, 0], 8)
+	var kept: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(b)))
+	var old: Dictionary = s.duplicate(true)
+	old.members.a.erase("power")
+	_say("back", back != "" and short != "" and again == "" and b.claims.is_empty() and Clan.power(s) == 500 and Clan.power(b) == 0 and kept == b and Clan.power(Clan.clean(old)) == 300, "short='%s'" % short)
 
 
 ## What a stretch costs, what comes back out of it, and what a blow and mending do: the rules alone.
@@ -271,6 +305,7 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
 	_wall_rules()
+	_power_rules()
 	Run.data.builds = []
 	Run.data.clan = {}
 	var c = ow.clans()
