@@ -15,6 +15,8 @@ extends RefCounted
 ## `--war-assemble=N` (a cannon takes N ticks in the workshop). `--war-death` (`?war=death`): a griefer, three gatherers
 ## and a bounty hunter (war_death_bot.gd); with --autoplay=war the report comes when the bounty is paid.
 
+const InkUi := preload("res://scripts/ink_ui.gd")
+const Look := preload("res://scripts/look.gd")
 const Sim := preload("res://scripts/war_sim.gd")
 const World := preload("res://scripts/war_world.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
@@ -199,6 +201,9 @@ func start() -> Vector3:
 	ow.build = fort
 	fight = Fight.new(self, ME)
 	siege = Siege.new(self, ME)
+	if sim.zone_of(at.x, at.y) == "safe":
+		ow.cam_yaw = -PI * 0.5  # across the square: with the stalls and lanterns at the side, not between the camera and the hero
+		ow.hero_yaw = ow.cam_yaw
 	return _spot(at)
 
 
@@ -438,6 +443,17 @@ func hud_line() -> String:
 		sim.bank_count(ME), int(p.garlic) + int(p.stash)]
 
 
+## All the hero's garlic, carried and in the bank, as the line at the top says it.
+func purse() -> int:
+	return int(sim.players[ME].garlic) + int(sim.players[ME].stash) if sim.players.has(ME) else 0
+
+
+## What the hero has in "bag" or "bank", in words.
+func held(where: String) -> String:
+	var goods: Dictionary = sim.players[ME][where] if sim.players.has(ME) else {}
+	return Sim.cost_text(goods) if not goods.is_empty() else "nothing"
+
+
 func _leave_rect() -> Rect2:
 	return Rect2(56, 94, 150, 42)
 
@@ -458,6 +474,8 @@ func draw_hud(h: WorldHud) -> void:
 		h._box(_quit_rect())
 		h._text("LEAVE CLAN", _quit_rect().get_center() + Vector2(0, 7), 18, Color.WHITE)
 	fight.draw(h)
+	if Look.cel():
+		InkUi.stroke(h, Rect2(34, 139, 600, 30), InkUi.INK, 8, 0.78)
 	fort.draw_hud(h, Vector2(58, 160))
 	siege.draw_hud(h)
 	# Spawn protection, and who is Wanted.

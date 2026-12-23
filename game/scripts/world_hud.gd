@@ -172,7 +172,15 @@ func talk(d: Dictionary) -> void:
 	open("talk")
 
 
-func announce(text: String) -> void:
+var _banner_until := 0
+
+
+## Big words across the top. `keep`: for so many milliseconds nothing else takes their place (going down moves the hero
+## to another place, whose name would).
+func announce(text: String, keep := 0) -> void:
+	if keep == 0 and Time.get_ticks_msec() < _banner_until:
+		return
+	_banner_until = Time.get_ticks_msec() + keep
 	_banner = text
 	_banner_age = 0.0
 

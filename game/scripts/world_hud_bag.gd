@@ -271,8 +271,9 @@ func draw(s: Vector2) -> void:
 		var sr := _strip_rect(i)
 		InkUi.strip(h, sr, strips[i][0] == _group())
 		h._text(strips[i][1], Vector2(sr.get_center().x, sr.position.y + 28), 17, Color.WHITE, true, 74)
+	var war: Variant = h.world.get("war")  # War has a purse and goods of its own, apart from the story's
 	h._garlic(Vector2(c.end.x - 158, c.position.y + 44), 11.0)
-	h._text(InkUi.count(int(Run.data.gold)), Vector2(c.end.x - 140, c.position.y + 50), 20, Color.WHITE, false, 72)
+	h._text(InkUi.count(int(Run.data.gold) if war == null else war.purse()), Vector2(c.end.x - 140, c.position.y + 50), 20, Color.WHITE, false, 72)
 	InkUi.seal(h, _close_at(), 24.0, "close", false, InkUi.RED)
 	if _group() == "lineage" and h.fitting != null:
 		_draw_lineage(s)
@@ -362,6 +363,11 @@ func _draw_slip(id: String) -> void:
 	var x := r.position.x + 20
 	var y := r.position.y
 	var note := h._note if h._note_age < 2.5 else ""
+	if id == "" and h.world.get("war") != null:
+		InkUi.words(h, h._font, "Your bag in War", Vector2(x, y + 42), 30)
+		InkUi.words(h, h._font, "Carried: " + h.world.war.held("bag"), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
+		InkUi.words(h, h._font, "In the bank: " + h.world.war.held("bank"), Vector2(x, y + 98), 17, DIM_INK, r.size.x - 40)
+		return
 	if id == "":
 		InkUi.words(h, h._font, "The trader" if _till() else "The smith" if _shop() else "Your bag", Vector2(x, y + 42), 30)
 		var tip := "Tap a thing to read about it, and again to deal." if Look.touch() else "Point at a thing to read about it. A deals." if Look.pad() else "Point at a thing to read about it. Click to deal."
