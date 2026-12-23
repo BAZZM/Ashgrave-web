@@ -334,7 +334,7 @@ func draw(s: Vector2) -> void:
 		if not equipped:
 			var x := r.position.x + 16 + ix
 			for tok in _compare(id):
-				var tw := h._font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				var tw: float = h.text_width(tok[0], 15)
 				if x + tw > r.end.x - 12:
 					break
 				h._text(tok[0], Vector2(x, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if tok[1] else Color(1.0, 0.45, 0.4), false)

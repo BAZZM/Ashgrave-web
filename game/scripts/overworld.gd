@@ -488,6 +488,7 @@ func begin() -> void:
 	if started:
 		return
 	started = true
+	hud.forget_glyphs()  # the title's
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:

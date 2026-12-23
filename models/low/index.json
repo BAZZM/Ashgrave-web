@@ -1,0 +1,2402 @@
+{
+ "mod_arms_bandit_sleeves.glb": {
+  "of": "14da6395a5",
+  "low": true
+ },
+ "mod_arms_bandit_wraps.glb": {
+  "of": "c80adec64c",
+  "low": true
+ },
+ "mod_arms_brute_granite.glb": {
+  "of": "9315e16667",
+  "low": true
+ },
+ "mod_arms_brute_stone.glb": {
+  "of": "be27823b93",
+  "low": true
+ },
+ "mod_arms_civ_rolled_linen.glb": {
+  "of": "b578f93916",
+  "low": true
+ },
+ "mod_arms_civ_rolled_slate.glb": {
+  "of": "f22e5d06f3",
+  "low": true
+ },
+ "mod_arms_civ_sleeves_bone.glb": {
+  "of": "22762130ec",
+  "low": true
+ },
+ "mod_arms_civ_sleeves_charcoal.glb": {
+  "of": "9c9e37442a",
+  "low": true
+ },
+ "mod_arms_civ_sleeves_navy.glb": {
+  "of": "4969bb798b",
+  "low": true
+ },
+ "mod_arms_civ_sleeves_soot.glb": {
+  "of": "4409789515",
+  "low": true
+ },
+ "mod_arms_emperor_kote.glb": {
+  "of": "0f93b050d2",
+  "low": true
+ },
+ "mod_arms_fox.glb": {
+  "of": "8cd17253d9",
+  "low": true
+ },
+ "mod_arms_furnace_kote.glb": {
+  "of": "e8e461e25c",
+  "low": true
+ },
+ "mod_arms_gaz_wraps.glb": {
+  "of": "a4e1117448",
+  "low": true
+ },
+ "mod_arms_guardian1_plate.glb": {
+  "of": "4b0c214053",
+  "low": true
+ },
+ "mod_arms_guardian2_wraps.glb": {
+  "of": "c3dd4d457a",
+  "low": true
+ },
+ "mod_arms_guardian5_plate.glb": {
+  "of": "e24ea8ff60",
+  "low": true
+ },
+ "mod_arms_heir_cracks.glb": {
+  "of": "f5415abb3f",
+  "low": true
+ },
+ "mod_arms_heir_wraps.glb": {
+  "of": "6adb0bc013",
+  "low": true
+ },
+ "mod_arms_hexer_sleeves.glb": {
+  "of": "ee373dd98d",
+  "low": true
+ },
+ "mod_arms_jamsheed_cuffs.glb": {
+  "of": "afdf51dfa5",
+  "low": true
+ },
+ "mod_arms_jamsheed_wraps.glb": {
+  "of": "5a3680088c",
+  "low": true
+ },
+ "mod_arms_keep.glb": {
+  "of": "e121975718",
+  "low": true
+ },
+ "mod_arms_keeper_bracers.glb": {
+  "of": "0f1c4edc77",
+  "low": true
+ },
+ "mod_arms_keeper_kote.glb": {
+  "of": "474b848119",
+  "low": true
+ },
+ "mod_arms_kitsune_kote.glb": {
+  "of": "fdd10f200d",
+  "low": true
+ },
+ "mod_arms_oni_kote.glb": {
+  "of": "672f3bc5e9",
+  "low": true
+ },
+ "mod_arms_plate_vambraces.glb": {
+  "of": "d6e3efb5dc",
+  "low": true
+ },
+ "mod_arms_poacher_cuffs.glb": {
+  "of": "66d18a484c",
+  "low": true
+ },
+ "mod_arms_poacher_wraps.glb": {
+  "of": "5de069574f",
+  "low": true
+ },
+ "mod_arms_pyre_braces.glb": {
+  "of": "114ada5ed5",
+  "low": true
+ },
+ "mod_arms_pyre_kote.glb": {
+  "of": "5d89bd5e64",
+  "low": true
+ },
+ "mod_arms_raider_wraps.glb": {
+  "of": "726dbd52ab",
+  "low": true
+ },
+ "mod_arms_raven.glb": {
+  "of": "21c76c1747",
+  "low": true
+ },
+ "mod_arms_regent_kote.glb": {
+  "of": "946523401d",
+  "low": true
+ },
+ "mod_arms_rombald_wraps.glb": {
+  "of": "c370e43fe6",
+  "low": true
+ },
+ "mod_arms_ronin.glb": {
+  "of": "c226b65eec",
+  "low": true
+ },
+ "mod_arms_seer_sleeves.glb": {
+  "of": "bd08f47c00",
+  "low": true
+ },
+ "mod_arms_shogun.glb": {
+  "of": "90bb2348b9",
+  "low": true
+ },
+ "mod_arms_slinger_wraps.glb": {
+  "of": "6dd91f7cc1",
+  "low": true
+ },
+ "mod_arms_start_wraps.glb": {
+  "of": "bf6f7d4395",
+  "low": true
+ },
+ "mod_arms_tg_boneplates.glb": {
+  "of": "0aaf402f12",
+  "low": true
+ },
+ "mod_arms_tg_widowgauntlets.glb": {
+  "of": "3b2695dac4",
+  "low": true
+ },
+ "mod_arms_thrall_bare.glb": {
+  "of": "82276dce3f",
+  "low": true
+ },
+ "mod_arms_thrall_wraps.glb": {
+  "of": "9c6d6f39e0",
+  "low": true
+ },
+ "mod_arms_town_smith.glb": {
+  "of": "e5dc4cebad",
+  "low": true
+ },
+ "mod_arms_wight_bare.glb": {
+  "of": "abe807870b",
+  "low": true
+ },
+ "mod_arms_wight_wraps.glb": {
+  "of": "ee235224d2",
+  "low": true
+ },
+ "mod_back_abbess_ring.glb": {
+  "of": "1d02fd01eb",
+  "low": true
+ },
+ "mod_back_heir_sheath.glb": {
+  "of": "a5d89c20e0",
+  "low": true
+ },
+ "mod_back_jamsheed_roll.glb": {
+  "of": "f13b2aa97b",
+  "low": true
+ },
+ "mod_back_poacher_mino.glb": {
+  "of": "8bdf075e59",
+  "low": true
+ },
+ "mod_back_precentor_bell.glb": {
+  "of": "1d6765f110",
+  "low": true
+ },
+ "mod_back_pyre_banner.glb": {
+  "of": "0cd52c599b",
+  "low": true
+ },
+ "mod_back_rombald_mino.glb": {
+  "of": "7d0f742605",
+  "low": true
+ },
+ "mod_back_seer_moon.glb": {
+  "of": "f9f69eaaa3",
+  "low": true
+ },
+ "mod_back_slinger_cape.glb": {
+  "of": "b780009732",
+  "low": true
+ },
+ "mod_back_wight_shell.glb": {
+  "of": "c4bc4bad42",
+  "low": true
+ },
+ "mod_belt_bahtat_saya.glb": {
+  "of": "4230d1f189",
+  "low": true
+ },
+ "mod_belt_oni_rope.glb": {
+  "of": "03b38852f3",
+  "low": true
+ },
+ "mod_belt_rombald_cord.glb": {
+  "of": "33d5958c90",
+  "low": true
+ },
+ "mod_belt_slinger_pouch.glb": {
+  "of": "35a767a38f",
+  "low": false
+ },
+ "mod_belt_start_pouch.glb": {
+  "of": "ab50904eff",
+  "low": true
+ },
+ "mod_body.glb": {
+  "of": "6b1141d1b0",
+  "low": true
+ },
+ "mod_carry_greatsword.glb": {
+  "of": "afa8ed36ce",
+  "low": true
+ },
+ "mod_carry_longsword.glb": {
+  "of": "a2a49a1dde",
+  "low": true
+ },
+ "mod_carry_twin.glb": {
+  "of": "99c53161ba",
+  "low": true
+ },
+ "mod_cloak_foil.glb": {
+  "of": "98f0dd40a5",
+  "low": true
+ },
+ "mod_cloak_heir_ragged.glb": {
+  "of": "c568526059",
+  "low": true
+ },
+ "mod_cloak_heir_spire.glb": {
+  "of": "78affc507b",
+  "low": true
+ },
+ "mod_cloak_keep.glb": {
+  "of": "9ec732ba98",
+  "low": true
+ },
+ "mod_face_foil.glb": {
+  "of": "8d4d5eaf27",
+  "low": true
+ },
+ "mod_face_keep.glb": {
+  "of": "52f97fc3d4",
+  "low": true
+ },
+ "mod_face_lineage_steel.glb": {
+  "of": "b10773bf20",
+  "low": true
+ },
+ "mod_feet_bandit_wraps.glb": {
+  "of": "23a4a7141f",
+  "low": true
+ },
+ "mod_feet_brute_stone.glb": {
+  "of": "33dc90e5f7",
+  "low": true
+ },
+ "mod_feet_civ_boots_leather.glb": {
+  "of": "2a3276b9f7",
+  "low": true
+ },
+ "mod_feet_civ_shoewraps_leather_ash.glb": {
+  "of": "c529617803",
+  "low": true
+ },
+ "mod_feet_guardian1_sabatons.glb": {
+  "of": "44e7711e76",
+  "low": true
+ },
+ "mod_feet_guardian2_wraps.glb": {
+  "of": "fc70b7c144",
+  "low": true
+ },
+ "mod_feet_guardian5_sabatons.glb": {
+  "of": "80c40c7f33",
+  "low": true
+ },
+ "mod_feet_heir_bonecaps.glb": {
+  "of": "69575776dc",
+  "low": true
+ },
+ "mod_feet_heir_boots.glb": {
+  "of": "b7e7ad6da7",
+  "low": true
+ },
+ "mod_feet_hexer_boots.glb": {
+  "of": "96e2a41fd6",
+  "low": true
+ },
+ "mod_feet_jamsheed_sandals.glb": {
+  "of": "3f323b4b91",
+  "low": true
+ },
+ "mod_feet_keep.glb": {
+  "of": "dcf203d14a",
+  "low": true
+ },
+ "mod_feet_keeper_shoes.glb": {
+  "of": "069cf03cad",
+  "low": true
+ },
+ "mod_feet_plate_sabatons.glb": {
+  "of": "0b60a8a0d0",
+  "low": true
+ },
+ "mod_feet_poacher_wraps.glb": {
+  "of": "d00c4402b3",
+  "low": true
+ },
+ "mod_feet_pyre_sabatons.glb": {
+  "of": "1fe4c09134",
+  "low": true
+ },
+ "mod_feet_sabaton_heavy.glb": {
+  "of": "cfe0439f97",
+  "low": true
+ },
+ "mod_feet_seer_bare.glb": {
+  "of": "ce3ec4cb44",
+  "low": true
+ },
+ "mod_feet_tabi_waraji.glb": {
+  "of": "0ed8517168",
+  "low": true
+ },
+ "mod_feet_tg_bonefeet.glb": {
+  "of": "336e22eef3",
+  "low": true
+ },
+ "mod_feet_tg_widowsabatons.glb": {
+  "of": "c52e557cc8",
+  "low": true
+ },
+ "mod_feet_thrall_bare.glb": {
+  "of": "2a6c9332f0",
+  "low": true
+ },
+ "mod_feet_wight_sandals.glb": {
+  "of": "f475904b31",
+  "low": true
+ },
+ "mod_hair_cast_plaits.glb": {
+  "of": "aebd88e233",
+  "low": true
+ },
+ "mod_hair_cast_plaits__kayleigh.glb": {
+  "of": "fff0b2ff66",
+  "low": true
+ },
+ "mod_hair_civ_balding_dark.glb": {
+  "of": "59daca49a7",
+  "low": true
+ },
+ "mod_hair_civ_balding_dark__ketch.glb": {
+  "of": "c3071f0a78",
+  "low": true
+ },
+ "mod_hair_civ_balding_dark__smith.glb": {
+  "of": "74129f09ca",
+  "low": true
+ },
+ "mod_hair_civ_balding_white.glb": {
+  "of": "9d4eb03076",
+  "low": true
+ },
+ "mod_hair_civ_balding_white__hobb.glb": {
+  "of": "e8081989bc",
+  "low": true
+ },
+ "mod_hair_civ_crop_dark.glb": {
+  "of": "bfdfd3b833",
+  "low": true
+ },
+ "mod_hair_civ_crop_dark__daz.glb": {
+  "of": "c9a64f2dcb",
+  "low": true
+ },
+ "mod_hair_civ_crop_dark__dunn.glb": {
+  "of": "4fd269d369",
+  "low": true
+ },
+ "mod_hair_civ_crop_dark__store.glb": {
+  "of": "100ab7056f",
+  "low": true
+ },
+ "mod_hair_civ_crop_dark__villager0.glb": {
+  "of": "83cf944ed7",
+  "low": true
+ },
+ "mod_hair_civ_crop_dark__villager1.glb": {
+  "of": "f653ee74f4",
+  "low": true
+ },
+ "mod_hair_civ_long_grey.glb": {
+  "of": "1f12596e59",
+  "low": true
+ },
+ "mod_hair_civ_long_grey__fisher.glb": {
+  "of": "dd4cade1b4",
+  "low": true
+ },
+ "mod_hair_heir_locks.glb": {
+  "of": "e52201e0c9",
+  "low": true
+ },
+ "mod_hair_heir_long.glb": {
+  "of": "415be9bfcd",
+  "low": true
+ },
+ "mod_hair_heir_swept.glb": {
+  "of": "c49a894799",
+  "low": true
+ },
+ "mod_hair_heir_wild.glb": {
+  "of": "d3c4eeb341",
+  "low": true
+ },
+ "mod_hair_short_messy.glb": {
+  "of": "fec302b10f",
+  "low": true
+ },
+ "mod_hair_topknot.glb": {
+  "of": "9efbecf6b7",
+  "low": true
+ },
+ "mod_hands_bandit_gloves.glb": {
+  "of": "185956336b",
+  "low": true
+ },
+ "mod_hands_brute_gauntlets.glb": {
+  "of": "49cd907526",
+  "low": true
+ },
+ "mod_hands_guardian1_gauntlets.glb": {
+  "of": "4cef611007",
+  "low": true
+ },
+ "mod_hands_guardian2_wraps.glb": {
+  "of": "b2d790c08f",
+  "low": true
+ },
+ "mod_hands_guardian5_gloves.glb": {
+  "of": "d8e226ec0f",
+  "low": true
+ },
+ "mod_hands_heir_gloves.glb": {
+  "of": "95d9dfc4dd",
+  "low": true
+ },
+ "mod_hands_hexer_bare.glb": {
+  "of": "f8560f57e5",
+  "low": true
+ },
+ "mod_hands_jamsheed_wraps.glb": {
+  "of": "aa23a1542f",
+  "low": true
+ },
+ "mod_hands_pyre_gauntlets.glb": {
+  "of": "7890814870",
+  "low": true
+ },
+ "mod_hands_seer_gloves.glb": {
+  "of": "f9a231d352",
+  "low": true
+ },
+ "mod_hands_thrall_bare.glb": {
+  "of": "c9fa886b3c",
+  "low": true
+ },
+ "mod_hands_wight_bare.glb": {
+  "of": "3a42a2bde2",
+  "low": true
+ },
+ "mod_head_ashigaru.glb": {
+  "of": "8a47ac6e23",
+  "low": true
+ },
+ "mod_head_bahtat_ronin.glb": {
+  "of": "72a6ac8e26",
+  "low": true
+ },
+ "mod_head_bandit_brow.glb": {
+  "of": "f976cb6a2d",
+  "low": true
+ },
+ "mod_head_bandit_face.glb": {
+  "of": "e58ba16e11",
+  "low": true
+ },
+ "mod_head_bandit_hood.glb": {
+  "of": "a6f50d2b8c",
+  "low": true
+ },
+ "mod_head_brute_helm.glb": {
+  "of": "0cc4f5f9cd",
+  "low": true
+ },
+ "mod_head_choir_abbess.glb": {
+  "of": "28b61f3a4b",
+  "low": true
+ },
+ "mod_head_choir_precentor.glb": {
+  "of": "9580109dcd",
+  "low": true
+ },
+ "mod_head_civ_cap_blood.glb": {
+  "of": "cb2b25921b",
+  "low": true
+ },
+ "mod_head_civ_cap_blood__store.glb": {
+  "of": "42c2034005",
+  "low": true
+ },
+ "mod_head_civ_cap_brown.glb": {
+  "of": "4104226604",
+  "low": true
+ },
+ "mod_head_civ_cap_brown__daz.glb": {
+  "of": "6c653dc87f",
+  "low": true
+ },
+ "mod_head_civ_cap_brown__villager1.glb": {
+  "of": "c5fe8f1f2b",
+  "low": true
+ },
+ "mod_head_civ_face_beard_dark.glb": {
+  "of": "d3479afdb7",
+  "low": true
+ },
+ "mod_head_civ_face_beard_dark__daz.glb": {
+  "of": "68815c350a",
+  "low": true
+ },
+ "mod_head_civ_face_beard_dark__smith.glb": {
+  "of": "583c9c706e",
+  "low": true
+ },
+ "mod_head_civ_face_beard_grey_short.glb": {
+  "of": "f387f93cf2",
+  "low": true
+ },
+ "mod_head_civ_face_beard_grey_short__fisher.glb": {
+  "of": "3ad902e2f7",
+  "low": true
+ },
+ "mod_head_civ_face_beard_grey_short__hobb.glb": {
+  "of": "20cb506642",
+  "low": true
+ },
+ "mod_head_civ_face_beard_white.glb": {
+  "of": "4da1bff553",
+  "low": true
+ },
+ "mod_head_civ_face_beard_white__elder.glb": {
+  "of": "97661598b9",
+  "low": true
+ },
+ "mod_head_civ_hat_brown.glb": {
+  "of": "dfa0cc2431",
+  "low": true
+ },
+ "mod_head_civ_hat_brown__fisher.glb": {
+  "of": "04a368c37f",
+  "low": true
+ },
+ "mod_head_civ_hat_navy.glb": {
+  "of": "7458271934",
+  "low": true
+ },
+ "mod_head_civ_hat_navy__dunn.glb": {
+  "of": "3446f2e595",
+  "low": true
+ },
+ "mod_head_civ_headscarf_ash.glb": {
+  "of": "9a513a968c",
+  "low": true
+ },
+ "mod_head_civ_headscarf_ash__healer.glb": {
+  "of": "7751c5837c",
+  "low": true
+ },
+ "mod_head_civ_headscarf_ash__nan.glb": {
+  "of": "6d1b826fad",
+  "low": true
+ },
+ "mod_head_civ_headscarf_blood_dark.glb": {
+  "of": "aeab54a304",
+  "low": true
+ },
+ "mod_head_civ_headscarf_blood_dark__villager2.glb": {
+  "of": "8782c6c288",
+  "low": true
+ },
+ "mod_head_civ_hood_bone.glb": {
+  "of": "1f3f67fdbf",
+  "low": true
+ },
+ "mod_head_civ_hood_bone__abbess.glb": {
+  "of": "cc79c4cf60",
+  "low": true
+ },
+ "mod_head_civ_hood_bone__alchemist.glb": {
+  "of": "7a7b4dd4a7",
+  "low": true
+ },
+ "mod_head_civ_hood_charcoal.glb": {
+  "of": "0f61436331",
+  "low": true
+ },
+ "mod_head_civ_hood_charcoal__elder.glb": {
+  "of": "e844d219bc",
+  "low": true
+ },
+ "mod_head_civ_hood_cloakslate.glb": {
+  "of": "841f242a3d",
+  "low": true
+ },
+ "mod_head_civ_hood_cloakslate__ranger.glb": {
+  "of": "461bbead49",
+  "low": true
+ },
+ "mod_head_civ_hood_navy.glb": {
+  "of": "55489e4af8",
+  "low": true
+ },
+ "mod_head_civ_hood_navy__task.glb": {
+  "of": "766daad22f",
+  "low": true
+ },
+ "mod_head_civ_hood_navy__tyler.glb": {
+  "of": "86aa3f471d",
+  "low": true
+ },
+ "mod_head_emperor_king.glb": {
+  "of": "d16079be2e",
+  "low": true
+ },
+ "mod_head_face_base.glb": {
+  "of": "12ad3ffd2e",
+  "low": true
+ },
+ "mod_head_face_base__alchemist.glb": {
+  "of": "2c649f5db7",
+  "low": true
+ },
+ "mod_head_face_base__dunn.glb": {
+  "of": "986fa187c0",
+  "low": true
+ },
+ "mod_head_face_base__kayleigh.glb": {
+  "of": "d3a777adec",
+  "low": true
+ },
+ "mod_head_face_base__ketch.glb": {
+  "of": "6b7057553b",
+  "low": true
+ },
+ "mod_head_face_base__nan.glb": {
+  "of": "e507efdc90",
+  "low": true
+ },
+ "mod_head_face_base__ranger.glb": {
+  "of": "7242227881",
+  "low": true
+ },
+ "mod_head_face_base__store.glb": {
+  "of": "203e7d268a",
+  "low": true
+ },
+ "mod_head_face_base__task.glb": {
+  "of": "0ebd47841f",
+  "low": true
+ },
+ "mod_head_face_base__tyler.glb": {
+  "of": "c530d9d3b9",
+  "low": true
+ },
+ "mod_head_face_base__villager0.glb": {
+  "of": "dc0c2e9bef",
+  "low": true
+ },
+ "mod_head_face_base__villager1.glb": {
+  "of": "a1cb574ccc",
+  "low": true
+ },
+ "mod_head_face_base__villager2.glb": {
+  "of": "d536e0c97c",
+  "low": true
+ },
+ "mod_head_foil.glb": {
+  "of": "d695c12958",
+  "low": true
+ },
+ "mod_head_fox.glb": {
+  "of": "2f495ec1cc",
+  "low": true
+ },
+ "mod_head_guard_keeper.glb": {
+  "of": "d97a377828",
+  "low": true
+ },
+ "mod_head_guardian1_cage.glb": {
+  "of": "f38d1adab0",
+  "low": true
+ },
+ "mod_head_guardian2_wraps.glb": {
+  "of": "8e81806b94",
+  "low": true
+ },
+ "mod_head_guardian5_skull.glb": {
+  "of": "4284f692b9",
+  "low": true
+ },
+ "mod_head_hannya_widow.glb": {
+  "of": "0af46a1cac",
+  "low": true
+ },
+ "mod_head_heir_face.glb": {
+  "of": "d64c8cc43f",
+  "low": true
+ },
+ "mod_head_heir_face_a.glb": {
+  "of": "6bedf8352e",
+  "low": true
+ },
+ "mod_head_heir_face_b.glb": {
+  "of": "77a5a74bf3",
+  "low": true
+ },
+ "mod_head_heir_face_c.glb": {
+  "of": "bc31cfdbf3",
+  "low": true
+ },
+ "mod_head_heir_face_d.glb": {
+  "of": "d424ca84ba",
+  "low": true
+ },
+ "mod_head_heir_face_e.glb": {
+  "of": "017d59ee1f",
+  "low": true
+ },
+ "mod_head_heir_hood.glb": {
+  "of": "b5e29c3586",
+  "low": true
+ },
+ "mod_head_heir_hood_back.glb": {
+  "of": "9ff2a204fc",
+  "low": true
+ },
+ "mod_head_heir_hood_open.glb": {
+  "of": "cd8db18711",
+  "low": true
+ },
+ "mod_head_heir_menpo.glb": {
+  "of": "41f9344635",
+  "low": true
+ },
+ "mod_head_heir_veil.glb": {
+  "of": "6d3458a671",
+  "low": true
+ },
+ "mod_head_helm_test.glb": {
+  "of": "e575bb4756",
+  "low": true
+ },
+ "mod_head_hexer_eboshi.glb": {
+  "of": "20f85122b2",
+  "low": true
+ },
+ "mod_head_hexer_face.glb": {
+  "of": "aa46e906b8",
+  "low": false
+ },
+ "mod_head_hexer_hood.glb": {
+  "of": "a9e2cac572",
+  "low": true
+ },
+ "mod_head_jamsheed_skull.glb": {
+  "of": "ad1850f1a4",
+  "low": true
+ },
+ "mod_head_karasu_lesser4.glb": {
+  "of": "de15dc9154",
+  "low": true
+ },
+ "mod_head_keeper_face.glb": {
+  "of": "836f2aafe9",
+  "low": true
+ },
+ "mod_head_keeper_hood.glb": {
+  "of": "2cb0b04a5c",
+  "low": true
+ },
+ "mod_head_kitsune_duelist.glb": {
+  "of": "34264ff9fc",
+  "low": true
+ },
+ "mod_head_komainu_brute.glb": {
+  "of": "cd4d294939",
+  "low": true
+ },
+ "mod_head_lineage_ash.glb": {
+  "of": "2a2f7d0bc2",
+  "low": true
+ },
+ "mod_head_lineage_noble.glb": {
+  "of": "3fb2d0c954",
+  "low": true
+ },
+ "mod_head_moon_seer.glb": {
+  "of": "beae669fce",
+  "low": true
+ },
+ "mod_head_oni_furnace.glb": {
+  "of": "5999488eb4",
+  "low": true
+ },
+ "mod_head_oni_gaz.glb": {
+  "of": "f437ccdf3d",
+  "low": true
+ },
+ "mod_head_oni_gravemaul.glb": {
+  "of": "2e63ac3573",
+  "low": true
+ },
+ "mod_head_oni_pyre.glb": {
+  "of": "2bf9dd3203",
+  "low": true
+ },
+ "mod_head_oni_raider.glb": {
+  "of": "bae60cae4c",
+  "low": true
+ },
+ "mod_head_oni_wight.glb": {
+  "of": "fa4590b8e4",
+  "low": true
+ },
+ "mod_head_plate_sallet.glb": {
+  "of": "a02adfb2b8",
+  "low": true
+ },
+ "mod_head_plate_sallet__oswin.glb": {
+  "of": "ea11aff77d",
+  "low": true
+ },
+ "mod_head_plate_watcher.glb": {
+  "of": "80fac0afc5",
+  "low": true
+ },
+ "mod_head_poacher_face.glb": {
+  "of": "b65772d399",
+  "low": true
+ },
+ "mod_head_poacher_hood.glb": {
+  "of": "a410011867",
+  "low": true
+ },
+ "mod_head_poacher_kasa.glb": {
+  "of": "40118da7b4",
+  "low": true
+ },
+ "mod_head_pyre_helm.glb": {
+  "of": "cd9eba9b2a",
+  "low": true
+ },
+ "mod_head_raven.glb": {
+  "of": "510b5913bc",
+  "low": true
+ },
+ "mod_head_rombald.glb": {
+  "of": "0a6e90580b",
+  "low": true
+ },
+ "mod_head_ronin.glb": {
+  "of": "0a7013af23",
+  "low": true
+ },
+ "mod_head_ronin_jamsheed.glb": {
+  "of": "5bac9a0921",
+  "low": true
+ },
+ "mod_head_seer_face.glb": {
+  "of": "1bf949259c",
+  "low": true
+ },
+ "mod_head_seer_hood.glb": {
+  "of": "1bdd821c79",
+  "low": true
+ },
+ "mod_head_shogun.glb": {
+  "of": "6fdebb8308",
+  "low": true
+ },
+ "mod_head_shogun_regent.glb": {
+  "of": "230cbecdc8",
+  "low": true
+ },
+ "mod_head_slinger_hood.glb": {
+  "of": "df6dd65bc3",
+  "low": true
+ },
+ "mod_head_tg_gravehelm.glb": {
+  "of": "e2a1248f0a",
+  "low": true
+ },
+ "mod_head_tg_widowhelm.glb": {
+  "of": "2fe649f85a",
+  "low": false
+ },
+ "mod_head_thrall_kasa.glb": {
+  "of": "dc1faad5e2",
+  "low": true
+ },
+ "mod_head_thrall_skull.glb": {
+  "of": "0aa9b1c426",
+  "low": true
+ },
+ "mod_head_tl_flue.glb": {
+  "of": "a18ab3e8a9",
+  "low": true
+ },
+ "mod_head_tl_rook.glb": {
+  "of": "155bc331db",
+  "low": true
+ },
+ "mod_head_town_face_embereye.glb": {
+  "of": "876d415d48",
+  "low": true
+ },
+ "mod_head_town_face_embereye__oswin.glb": {
+  "of": "9834a73639",
+  "low": true
+ },
+ "mod_head_town_hachimaki.glb": {
+  "of": "3d1de903b0",
+  "low": true
+ },
+ "mod_head_town_hachimaki__oswin.glb": {
+  "of": "395b9a2dc5",
+  "low": true
+ },
+ "mod_head_town_kasa.glb": {
+  "of": "27a6509d18",
+  "low": true
+ },
+ "mod_head_town_kerchief.glb": {
+  "of": "b66c7dd07e",
+  "low": true
+ },
+ "mod_head_town_kerchief__nan.glb": {
+  "of": "d09a0611c7",
+  "low": true
+ },
+ "mod_head_town_kerchief__task.glb": {
+  "of": "2978cbc4a5",
+  "low": true
+ },
+ "mod_head_town_kerchief__villager2.glb": {
+  "of": "c228eda579",
+  "low": true
+ },
+ "mod_head_town_smithcloth.glb": {
+  "of": "9eaa3ef612",
+  "low": true
+ },
+ "mod_head_town_zukin.glb": {
+  "of": "a5d0a8d72a",
+  "low": true
+ },
+ "mod_head_town_zukin__alchemist.glb": {
+  "of": "0175fec979",
+  "low": true
+ },
+ "mod_head_town_zukin__elder.glb": {
+  "of": "1f51743050",
+  "low": true
+ },
+ "mod_head_town_zukin__ranger.glb": {
+  "of": "5da6e881f5",
+  "low": true
+ },
+ "mod_head_town_zukin__tyler.glb": {
+  "of": "dfff520a1e",
+  "low": true
+ },
+ "mod_head_ts_barbute.glb": {
+  "of": "c35ce1cf1e",
+  "low": true
+ },
+ "mod_head_ts_eyes.glb": {
+  "of": "f3de563dcc",
+  "low": false
+ },
+ "mod_head_ts_hood.glb": {
+  "of": "dad6d7b994",
+  "low": true
+ },
+ "mod_head_ts_mask.glb": {
+  "of": "f1a5c21b2c",
+  "low": true
+ },
+ "mod_head_ts_tallhelm.glb": {
+  "of": "77fe37d9b3",
+  "low": true
+ },
+ "mod_head_wight_head.glb": {
+  "of": "6fcd0fad22",
+  "low": true
+ },
+ "mod_hollow_bell.glb": {
+  "of": "924a95949a",
+  "low": true
+ },
+ "mod_hollow_cinder.glb": {
+  "of": "99fb0c2c30",
+  "low": true
+ },
+ "mod_hollow_edge.glb": {
+  "of": "8c2e6a0df2",
+  "low": false
+ },
+ "mod_hollow_ribs.glb": {
+  "of": "37fe9ea615",
+  "low": true
+ },
+ "mod_hollow_seal.glb": {
+  "of": "d868655b11",
+  "low": true
+ },
+ "mod_hollow_shard.glb": {
+  "of": "f381821f84",
+  "low": true
+ },
+ "mod_kit_abbess.glb": {
+  "of": "8b226548e3",
+  "low": true
+ },
+ "mod_kit_chemist.glb": {
+  "of": "6cebeabca9",
+  "low": true
+ },
+ "mod_kit_clerk.glb": {
+  "of": "c1879472b9",
+  "low": true
+ },
+ "mod_kit_duelist.glb": {
+  "of": "ae78c8ff39",
+  "low": true
+ },
+ "mod_kit_elder.glb": {
+  "of": "3e40b22e0f",
+  "low": true
+ },
+ "mod_kit_fisher.glb": {
+  "of": "7eed21b786",
+  "low": true
+ },
+ "mod_kit_foil.glb": {
+  "of": "42f9516d0d",
+  "low": true
+ },
+ "mod_kit_forge.glb": {
+  "of": "d1143d015f",
+  "low": true
+ },
+ "mod_kit_hunter.glb": {
+  "of": "948df8d7e4",
+  "low": true
+ },
+ "mod_kit_keep.glb": {
+  "of": "523d8c6494",
+  "low": true
+ },
+ "mod_kit_king.glb": {
+  "of": "71d7f9a623",
+  "low": true
+ },
+ "mod_kit_maul.glb": {
+  "of": "26393da9a2",
+  "low": true
+ },
+ "mod_kit_mire.glb": {
+  "of": "aa7c0acec8",
+  "low": true
+ },
+ "mod_kit_nan.glb": {
+  "of": "c129ffa521",
+  "low": true
+ },
+ "mod_kit_pilgrim.glb": {
+  "of": "15188e3b5a",
+  "low": true
+ },
+ "mod_kit_priest.glb": {
+  "of": "f68956d46c",
+  "low": true
+ },
+ "mod_kit_pyre.glb": {
+  "of": "2f6f2ac99a",
+  "low": true
+ },
+ "mod_kit_raider.glb": {
+  "of": "960e57dbc3",
+  "low": true
+ },
+ "mod_kit_regent.glb": {
+  "of": "81f4d8badd",
+  "low": true
+ },
+ "mod_kit_scout.glb": {
+  "of": "1151dd5522",
+  "low": true
+ },
+ "mod_kit_seer.glb": {
+  "of": "6a4ab9970b",
+  "low": true
+ },
+ "mod_kit_smith.glb": {
+  "of": "9b55d78722",
+  "low": true
+ },
+ "mod_kit_sworn.glb": {
+  "of": "160d9c746e",
+  "low": true
+ },
+ "mod_kit_tally.glb": {
+  "of": "97e55e0a6e",
+  "low": true
+ },
+ "mod_kit_trader.glb": {
+  "of": "73a2faafb3",
+  "low": true
+ },
+ "mod_kit_warden.glb": {
+  "of": "81a995abcc",
+  "low": true
+ },
+ "mod_kit_widow.glb": {
+  "of": "5dd3475e78",
+  "low": true
+ },
+ "mod_kit_woods.glb": {
+  "of": "9462989443",
+  "low": true
+ },
+ "mod_legs_bahtat_wraps.glb": {
+  "of": "b0a9118198",
+  "low": false
+ },
+ "mod_legs_bandit_trousers.glb": {
+  "of": "9c9500b397",
+  "low": true
+ },
+ "mod_legs_bandit_wraps.glb": {
+  "of": "a80a819a98",
+  "low": false
+ },
+ "mod_legs_brute_pillars.glb": {
+  "of": "c91accaf28",
+  "low": true
+ },
+ "mod_legs_brute_stone.glb": {
+  "of": "a7b8b81054",
+  "low": true
+ },
+ "mod_legs_civ_trousers_soot.glb": {
+  "of": "516e545834",
+  "low": true
+ },
+ "mod_legs_emperor_suneate.glb": {
+  "of": "e2d5cfd725",
+  "low": true
+ },
+ "mod_legs_foil.glb": {
+  "of": "e1aad3ce3e",
+  "low": true
+ },
+ "mod_legs_fox.glb": {
+  "of": "bc2127ec72",
+  "low": true
+ },
+ "mod_legs_furnace_suneate.glb": {
+  "of": "95e3d9daf7",
+  "low": true
+ },
+ "mod_legs_gaz_wraps.glb": {
+  "of": "c3e7a208c7",
+  "low": true
+ },
+ "mod_legs_guardian1_greaves.glb": {
+  "of": "399cbb289e",
+  "low": true
+ },
+ "mod_legs_guardian2_wraps.glb": {
+  "of": "f7fb026b50",
+  "low": true
+ },
+ "mod_legs_guardian5_greaves.glb": {
+  "of": "5b5d95d4d9",
+  "low": true
+ },
+ "mod_legs_heir_kneeguards.glb": {
+  "of": "5f81b331d8",
+  "low": true
+ },
+ "mod_legs_heir_trousers.glb": {
+  "of": "3c7803f5d7",
+  "low": true
+ },
+ "mod_legs_hexer_wraps.glb": {
+  "of": "d630a4006c",
+  "low": true
+ },
+ "mod_legs_jamsheed_trousers.glb": {
+  "of": "966a04500d",
+  "low": true
+ },
+ "mod_legs_jamsheed_wraps.glb": {
+  "of": "9213b384b3",
+  "low": false
+ },
+ "mod_legs_keep.glb": {
+  "of": "12166269d4",
+  "low": true
+ },
+ "mod_legs_keeper_plates.glb": {
+  "of": "91bf9bb0be",
+  "low": true
+ },
+ "mod_legs_keeper_suneate.glb": {
+  "of": "306e12460d",
+  "low": true
+ },
+ "mod_legs_kitsune_suneate.glb": {
+  "of": "09b353c8a5",
+  "low": false
+ },
+ "mod_legs_oni_suneate.glb": {
+  "of": "a5a671659f",
+  "low": true
+ },
+ "mod_legs_plate_greaves.glb": {
+  "of": "9931d654bc",
+  "low": true
+ },
+ "mod_legs_poacher_leggings.glb": {
+  "of": "7f3b1d8c2a",
+  "low": true
+ },
+ "mod_legs_poacher_wraps.glb": {
+  "of": "a9f73537bf",
+  "low": false
+ },
+ "mod_legs_pyre_greaves.glb": {
+  "of": "d5acd42aca",
+  "low": true
+ },
+ "mod_legs_pyre_suneate.glb": {
+  "of": "58fe30ccdb",
+  "low": true
+ },
+ "mod_legs_raider_wraps.glb": {
+  "of": "0916f78e96",
+  "low": false
+ },
+ "mod_legs_raven.glb": {
+  "of": "67fb182cc1",
+  "low": true
+ },
+ "mod_legs_regent_suneate.glb": {
+  "of": "1107866dfb",
+  "low": true
+ },
+ "mod_legs_rombald_wraps.glb": {
+  "of": "819fb76490",
+  "low": false
+ },
+ "mod_legs_ronin.glb": {
+  "of": "5a5d03c860",
+  "low": true
+ },
+ "mod_legs_seer_hose.glb": {
+  "of": "8d902d9954",
+  "low": true
+ },
+ "mod_legs_shins_soot.glb": {
+  "of": "38124cc7ca",
+  "low": true
+ },
+ "mod_legs_shogun.glb": {
+  "of": "efa54ab175",
+  "low": true
+ },
+ "mod_legs_slinger_wraps.glb": {
+  "of": "55e0b64105",
+  "low": false
+ },
+ "mod_legs_start_wraps.glb": {
+  "of": "ba5b2b140d",
+  "low": false
+ },
+ "mod_legs_tg_gravewraps.glb": {
+  "of": "8033d838c3",
+  "low": true
+ },
+ "mod_legs_tg_widowgreaves.glb": {
+  "of": "7f83e7239f",
+  "low": true
+ },
+ "mod_legs_thrall_shorts.glb": {
+  "of": "279dca618f",
+  "low": true
+ },
+ "mod_legs_thrall_wraps.glb": {
+  "of": "2e7b0e8e47",
+  "low": false
+ },
+ "mod_legs_town_wraps.glb": {
+  "of": "e121714db7",
+  "low": false
+ },
+ "mod_legs_wight_trousers.glb": {
+  "of": "885d6d605a",
+  "low": true
+ },
+ "mod_legs_wight_wraps.glb": {
+  "of": "62c1b0bfa4",
+  "low": false
+ },
+ "mod_mantle_ash_heir.glb": {
+  "of": "2d0ca8743d",
+  "low": true
+ },
+ "mod_mantle_ash_house.glb": {
+  "of": "e077ec56e7",
+  "low": true
+ },
+ "mod_mantle_ash_rag.glb": {
+  "of": "a9e006ab8f",
+  "low": true
+ },
+ "mod_mantle_ash_split.glb": {
+  "of": "21e9cc8ece",
+  "low": true
+ },
+ "mod_mantle_foil_heir.glb": {
+  "of": "39e89cd140",
+  "low": true
+ },
+ "mod_mantle_foil_house.glb": {
+  "of": "dc59a41a66",
+  "low": true
+ },
+ "mod_mantle_foil_rag.glb": {
+  "of": "f6a4ffb268",
+  "low": true
+ },
+ "mod_mantle_foil_split.glb": {
+  "of": "05af7296bd",
+  "low": true
+ },
+ "mod_mantle_keep_heir.glb": {
+  "of": "9fe038755e",
+  "low": true
+ },
+ "mod_mantle_keep_house.glb": {
+  "of": "1016ec7f63",
+  "low": true
+ },
+ "mod_mantle_keep_rag.glb": {
+  "of": "a508a88b5b",
+  "low": true
+ },
+ "mod_mantle_keep_split.glb": {
+  "of": "a8172e86e5",
+  "low": true
+ },
+ "mod_mask_cast_hush.glb": {
+  "of": "2ed39a3218",
+  "low": true
+ },
+ "mod_neck_bandit_scarf.glb": {
+  "of": "2242818f36",
+  "low": true
+ },
+ "mod_neck_brute_collar.glb": {
+  "of": "45153d919e",
+  "low": true
+ },
+ "mod_neck_cast_collar.glb": {
+  "of": "4e6b43004f",
+  "low": true
+ },
+ "mod_neck_cast_scarf.glb": {
+  "of": "4371a9ccbd",
+  "low": true
+ },
+ "mod_neck_civ_cloak_charcoal.glb": {
+  "of": "7598418032",
+  "low": true
+ },
+ "mod_neck_civ_cloak_cloakslate.glb": {
+  "of": "5a64856027",
+  "low": true
+ },
+ "mod_neck_civ_ragcape_ash_mantle.glb": {
+  "of": "5ddf94e594",
+  "low": true
+ },
+ "mod_neck_civ_ragcape_navy.glb": {
+  "of": "709649fd9e",
+  "low": true
+ },
+ "mod_neck_civ_shawl_ash.glb": {
+  "of": "10fa9400d2",
+  "low": true
+ },
+ "mod_neck_civ_shawl_blood.glb": {
+  "of": "a285e3982d",
+  "low": true
+ },
+ "mod_neck_foil.glb": {
+  "of": "6b4e008750",
+  "low": true
+ },
+ "mod_neck_guardian1_cape.glb": {
+  "of": "76731fb426",
+  "low": true
+ },
+ "mod_neck_guardian2_hood.glb": {
+  "of": "cc77f0c5a8",
+  "low": true
+ },
+ "mod_neck_guardian5_cloak.glb": {
+  "of": "7acc809b30",
+  "low": true
+ },
+ "mod_neck_heir_oxblood.glb": {
+  "of": "33455599ff",
+  "low": true
+ },
+ "mod_neck_heir_scarf.glb": {
+  "of": "de1257db5d",
+  "low": true
+ },
+ "mod_neck_heir_shawl.glb": {
+  "of": "5b11dee699",
+  "low": true
+ },
+ "mod_neck_hexer_cape.glb": {
+  "of": "b7fe008799",
+  "low": true
+ },
+ "mod_neck_jamsheed_mantle.glb": {
+  "of": "600b3f545e",
+  "low": true
+ },
+ "mod_neck_keep.glb": {
+  "of": "734a08209a",
+  "low": true
+ },
+ "mod_neck_keeper_mantle.glb": {
+  "of": "880124df8e",
+  "low": true
+ },
+ "mod_neck_pilgrim.glb": {
+  "of": "b88ff66631",
+  "low": true
+ },
+ "mod_neck_poacher_mantle.glb": {
+  "of": "4075aebae6",
+  "low": true
+ },
+ "mod_neck_pyre_gorget.glb": {
+  "of": "39aad2843b",
+  "low": true
+ },
+ "mod_neck_seer_mantle.glb": {
+  "of": "378e1dc1cf",
+  "low": true
+ },
+ "mod_neck_tg_hulkmantle.glb": {
+  "of": "79377d174d",
+  "low": true
+ },
+ "mod_neck_tg_widowveil.glb": {
+  "of": "79d788f413",
+  "low": true
+ },
+ "mod_neck_thrall_scarf.glb": {
+  "of": "b985bc142a",
+  "low": true
+ },
+ "mod_neck_tl_ashscarf.glb": {
+  "of": "466d2e513c",
+  "low": true
+ },
+ "mod_neck_tl_brazier.glb": {
+  "of": "cb4fb5f4bb",
+  "low": true
+ },
+ "mod_neck_tl_collar.glb": {
+  "of": "156da7151e",
+  "low": true
+ },
+ "mod_neck_tl_feathers.glb": {
+  "of": "5c58bd2e35",
+  "low": true
+ },
+ "mod_neck_ts_cloak.glb": {
+  "of": "3793e7ca08",
+  "low": true
+ },
+ "mod_neck_ts_sunmantle.glb": {
+  "of": "e353a3e9c0",
+  "low": true
+ },
+ "mod_neck_wight_scarf.glb": {
+  "of": "34e40ff901",
+  "low": true
+ },
+ "mod_rank_2.glb": {
+  "of": "0a2c18618f",
+  "low": true
+ },
+ "mod_rank_3.glb": {
+  "of": "6b437351fd",
+  "low": true
+ },
+ "mod_rank_4.glb": {
+  "of": "e4c2e80d33",
+  "low": true
+ },
+ "mod_rank_5.glb": {
+  "of": "44f4ba61df",
+  "low": true
+ },
+ "mod_shoulder_l_bandit_pad.glb": {
+  "of": "b35215b61a",
+  "low": false
+ },
+ "mod_shoulder_l_brute_boulder.glb": {
+  "of": "02125e0046",
+  "low": true
+ },
+ "mod_shoulder_l_brute_stone.glb": {
+  "of": "9447c058a9",
+  "low": true
+ },
+ "mod_shoulder_l_emperor_sode.glb": {
+  "of": "53d6f0cf92",
+  "low": true
+ },
+ "mod_shoulder_l_fox.glb": {
+  "of": "7e5d61a18d",
+  "low": false
+ },
+ "mod_shoulder_l_furnace_sode.glb": {
+  "of": "0f4f343e76",
+  "low": true
+ },
+ "mod_shoulder_l_gaz_lid.glb": {
+  "of": "48274331de",
+  "low": true
+ },
+ "mod_shoulder_l_guardian5_pauldron.glb": {
+  "of": "3c4cf5e77c",
+  "low": true
+ },
+ "mod_shoulder_l_heir_bone.glb": {
+  "of": "185064fcbb",
+  "low": true
+ },
+ "mod_shoulder_l_heir_pauldron.glb": {
+  "of": "4df27cffaa",
+  "low": true
+ },
+ "mod_shoulder_l_heir_sode.glb": {
+  "of": "19de572d91",
+  "low": true
+ },
+ "mod_shoulder_l_keep.glb": {
+  "of": "603228e86a",
+  "low": true
+ },
+ "mod_shoulder_l_keeper_sode.glb": {
+  "of": "32843f46cd",
+  "low": true
+ },
+ "mod_shoulder_l_oni_sode.glb": {
+  "of": "ca711f4bf4",
+  "low": true
+ },
+ "mod_shoulder_l_plate_pauldron.glb": {
+  "of": "cdf955b0e4",
+  "low": true
+ },
+ "mod_shoulder_l_pyre_pauldron.glb": {
+  "of": "720f0c5647",
+  "low": true
+ },
+ "mod_shoulder_l_pyre_sode.glb": {
+  "of": "271202faff",
+  "low": true
+ },
+ "mod_shoulder_l_raven.glb": {
+  "of": "549e3ef860",
+  "low": true
+ },
+ "mod_shoulder_l_regent_sode.glb": {
+  "of": "4f358c8486",
+  "low": true
+ },
+ "mod_shoulder_l_ronin.glb": {
+  "of": "0db5d1c713",
+  "low": true
+ },
+ "mod_shoulder_l_shogun.glb": {
+  "of": "9796c40759",
+  "low": true
+ },
+ "mod_shoulder_l_start_sode.glb": {
+  "of": "e54fdad13d",
+  "low": false
+ },
+ "mod_shoulder_l_tg_boneslab.glb": {
+  "of": "7fed257930",
+  "low": true
+ },
+ "mod_shoulder_l_tg_widowspaulder.glb": {
+  "of": "81dc5c6b3c",
+  "low": true
+ },
+ "mod_shoulder_l_ts_pauldron.glb": {
+  "of": "8aeda01bbf",
+  "low": true
+ },
+ "mod_shoulder_r_brute_boulder.glb": {
+  "of": "895df7f9d4",
+  "low": true
+ },
+ "mod_shoulder_r_brute_stone.glb": {
+  "of": "d46b75de3d",
+  "low": true
+ },
+ "mod_shoulder_r_emperor_sode.glb": {
+  "of": "0189da0e1c",
+  "low": true
+ },
+ "mod_shoulder_r_fox.glb": {
+  "of": "96632a335e",
+  "low": false
+ },
+ "mod_shoulder_r_furnace_sode.glb": {
+  "of": "c4f14668ac",
+  "low": true
+ },
+ "mod_shoulder_r_guardian5_pauldron.glb": {
+  "of": "ce476f3634",
+  "low": true
+ },
+ "mod_shoulder_r_keep.glb": {
+  "of": "0aadd24ff9",
+  "low": true
+ },
+ "mod_shoulder_r_keeper_sode.glb": {
+  "of": "0df4de9609",
+  "low": true
+ },
+ "mod_shoulder_r_oni_sode.glb": {
+  "of": "1f00fdd65e",
+  "low": true
+ },
+ "mod_shoulder_r_plate_pauldron.glb": {
+  "of": "e1dd9308d0",
+  "low": true
+ },
+ "mod_shoulder_r_pyre_pauldron.glb": {
+  "of": "3ce44959ee",
+  "low": true
+ },
+ "mod_shoulder_r_pyre_sode.glb": {
+  "of": "5db40687f5",
+  "low": true
+ },
+ "mod_shoulder_r_raider_sode.glb": {
+  "of": "b46bad9d10",
+  "low": true
+ },
+ "mod_shoulder_r_raven.glb": {
+  "of": "fad0864387",
+  "low": true
+ },
+ "mod_shoulder_r_regent_sode.glb": {
+  "of": "635be53e7c",
+  "low": true
+ },
+ "mod_shoulder_r_ronin.glb": {
+  "of": "f1d9af9956",
+  "low": true
+ },
+ "mod_shoulder_r_shogun.glb": {
+  "of": "25ec25585d",
+  "low": true
+ },
+ "mod_shoulder_r_tg_boneslab.glb": {
+  "of": "65bbb3f3e5",
+  "low": true
+ },
+ "mod_shoulder_r_tg_widowspaulder.glb": {
+  "of": "21281de9fb",
+  "low": true
+ },
+ "mod_shoulder_r_ts_pauldron.glb": {
+  "of": "0980feec41",
+  "low": true
+ },
+ "mod_skirt_abbess_robe.glb": {
+  "of": "bf155641fd",
+  "low": true
+ },
+ "mod_skirt_bahtat_hakama.glb": {
+  "of": "cf0db101a0",
+  "low": true
+ },
+ "mod_skirt_bandit_hakama.glb": {
+  "of": "4a26471415",
+  "low": true
+ },
+ "mod_skirt_bandit_tunic.glb": {
+  "of": "aa8b5fa0c4",
+  "low": true
+ },
+ "mod_skirt_brute_stone.glb": {
+  "of": "564b907ec3",
+  "low": true
+ },
+ "mod_skirt_brute_tassets.glb": {
+  "of": "b96d0e2b11",
+  "low": true
+ },
+ "mod_skirt_cast_pedlar.glb": {
+  "of": "401a52ba20",
+  "low": true
+ },
+ "mod_skirt_cast_sash.glb": {
+  "of": "609d76937b",
+  "low": true
+ },
+ "mod_skirt_civ_apron_brown_nobib.glb": {
+  "of": "28018831f0",
+  "low": true
+ },
+ "mod_skirt_civ_apron_leather.glb": {
+  "of": "e499549b34",
+  "low": true
+ },
+ "mod_skirt_civ_apron_leather__hammer_brass.glb": {
+  "of": "6329c3a4be",
+  "low": true
+ },
+ "mod_skirt_civ_gown_ash.glb": {
+  "of": "41ebab0ac3",
+  "low": true
+ },
+ "mod_skirt_civ_gown_bone.glb": {
+  "of": "e85c215f3f",
+  "low": true
+ },
+ "mod_skirt_civ_gown_brown_grave_mud.glb": {
+  "of": "9d3431dbcf",
+  "low": true
+ },
+ "mod_skirt_civ_gown_charcoal.glb": {
+  "of": "fc2d61f9ff",
+  "low": true
+ },
+ "mod_skirt_civ_gown_charcoal__gate_hair_white.glb": {
+  "of": "3359b5cefa",
+  "low": true
+ },
+ "mod_skirt_civ_gown_navy.glb": {
+  "of": "1233e77a0e",
+  "low": true
+ },
+ "mod_skirt_civ_gown_soot.glb": {
+  "of": "8bd6ff5f37",
+  "low": true
+ },
+ "mod_skirt_civ_skirt_bone.glb": {
+  "of": "028d14a1c6",
+  "low": true
+ },
+ "mod_skirt_emperor_kusazuri.glb": {
+  "of": "d312b0ec2f",
+  "low": true
+ },
+ "mod_skirt_foil.glb": {
+  "of": "362b6022b0",
+  "low": true
+ },
+ "mod_skirt_fox.glb": {
+  "of": "b10dd3a163",
+  "low": true
+ },
+ "mod_skirt_furnace_kusazuri.glb": {
+  "of": "b969f3a04f",
+  "low": true
+ },
+ "mod_skirt_gaz_hide.glb": {
+  "of": "4f72331d85",
+  "low": true
+ },
+ "mod_skirt_guardian1_tabard.glb": {
+  "of": "6a569b0b7d",
+  "low": true
+ },
+ "mod_skirt_guardian2_loin.glb": {
+  "of": "d61f938a08",
+  "low": true
+ },
+ "mod_skirt_guardian5_tassets.glb": {
+  "of": "e73cdd8a43",
+  "low": true
+ },
+ "mod_skirt_heir_tabard.glb": {
+  "of": "2d9a8cd0d7",
+  "low": true
+ },
+ "mod_skirt_hexer_long.glb": {
+  "of": "9c9d543803",
+  "low": true
+ },
+ "mod_skirt_hexer_robe.glb": {
+  "of": "f3fe8ec527",
+  "low": true
+ },
+ "mod_skirt_jamsheed_belts.glb": {
+  "of": "e1b77031f3",
+  "low": true
+ },
+ "mod_skirt_jamsheed_hakama.glb": {
+  "of": "e9dfc2b95f",
+  "low": true
+ },
+ "mod_skirt_keeper_kusazuri.glb": {
+  "of": "17b21cef7d",
+  "low": true
+ },
+ "mod_skirt_keeper_tabard.glb": {
+  "of": "b5371dcd87",
+  "low": true
+ },
+ "mod_skirt_kitsune_hakama.glb": {
+  "of": "125870ebd4",
+  "low": true
+ },
+ "mod_skirt_oni_kusazuri.glb": {
+  "of": "c7799e4a36",
+  "low": true
+ },
+ "mod_skirt_pilgrim.glb": {
+  "of": "f960199861",
+  "low": true
+ },
+ "mod_skirt_poacher_hakama.glb": {
+  "of": "5aaa65c59a",
+  "low": true
+ },
+ "mod_skirt_poacher_loin.glb": {
+  "of": "5aa1e8e7d1",
+  "low": true
+ },
+ "mod_skirt_precentor_robe.glb": {
+  "of": "da9e6ca42f",
+  "low": true
+ },
+ "mod_skirt_pyre_kusazuri.glb": {
+  "of": "a46c1a6a01",
+  "low": true
+ },
+ "mod_skirt_pyre_tabard.glb": {
+  "of": "3fa4d4c338",
+  "low": true
+ },
+ "mod_skirt_raider_hakama.glb": {
+  "of": "237f058252",
+  "low": true
+ },
+ "mod_skirt_raven.glb": {
+  "of": "0f6a5c8117",
+  "low": true
+ },
+ "mod_skirt_regent_kusazuri.glb": {
+  "of": "f87a5f130c",
+  "low": true
+ },
+ "mod_skirt_rombald_hakama.glb": {
+  "of": "af9eec5f3f",
+  "low": true
+ },
+ "mod_skirt_ronin.glb": {
+  "of": "94f4db8113",
+  "low": true
+ },
+ "mod_skirt_seer_gown.glb": {
+  "of": "bf051bf4c3",
+  "low": true
+ },
+ "mod_skirt_seer_robe.glb": {
+  "of": "c43b743cc8",
+  "low": true
+ },
+ "mod_skirt_shogun.glb": {
+  "of": "c4e39a7c4a",
+  "low": true
+ },
+ "mod_skirt_slinger_hakama.glb": {
+  "of": "ad4cb319be",
+  "low": true
+ },
+ "mod_skirt_start_hakama.glb": {
+  "of": "604d66a4ad",
+  "low": true
+ },
+ "mod_skirt_tg_bonetassets.glb": {
+  "of": "36c53356f5",
+  "low": true
+ },
+ "mod_skirt_tg_widowgown.glb": {
+  "of": "cd145ecd1d",
+  "low": true
+ },
+ "mod_skirt_tg_widowgown__gate_bone_ivory.glb": {
+  "of": "08cf8c7397",
+  "low": true
+ },
+ "mod_skirt_thrall_rags.glb": {
+  "of": "cb721d94d3",
+  "low": true
+ },
+ "mod_skirt_thrall_straw.glb": {
+  "of": "1b0c4fe2fb",
+  "low": true
+ },
+ "mod_skirt_town_elder.glb": {
+  "of": "c965237afc",
+  "low": true
+ },
+ "mod_skirt_town_farmer.glb": {
+  "of": "bf73e0bfc3",
+  "low": true
+ },
+ "mod_skirt_town_shop.glb": {
+  "of": "650c0733bb",
+  "low": true
+ },
+ "mod_skirt_town_smith.glb": {
+  "of": "fa220638da",
+  "low": true
+ },
+ "mod_skirt_town_weaver.glb": {
+  "of": "0b2c2f85ac",
+  "low": true
+ },
+ "mod_skirt_ts_skirt.glb": {
+  "of": "268ab5b807",
+  "low": true
+ },
+ "mod_skirt_widow_robe.glb": {
+  "of": "47ae5b3980",
+  "low": true
+ },
+ "mod_skirt_wight_coat.glb": {
+  "of": "991e352637",
+  "low": true
+ },
+ "mod_skirt_wight_reeds.glb": {
+  "of": "7f7c57322e",
+  "low": true
+ },
+ "mod_sleeves_abbess_sode.glb": {
+  "of": "7c7fc4af22",
+  "low": true
+ },
+ "mod_sleeves_armour_short.glb": {
+  "of": "0852b67fd1",
+  "low": true
+ },
+ "mod_sleeves_bahtat_sode.glb": {
+  "of": "f89b13da8a",
+  "low": true
+ },
+ "mod_sleeves_bandit_short.glb": {
+  "of": "21d64bbbfd",
+  "low": true
+ },
+ "mod_sleeves_fox_short.glb": {
+  "of": "7867e636cd",
+  "low": true
+ },
+ "mod_sleeves_hexer_sode.glb": {
+  "of": "327c93ee20",
+  "low": true
+ },
+ "mod_sleeves_jamsheed_sode.glb": {
+  "of": "9cfc88da37",
+  "low": true
+ },
+ "mod_sleeves_kitsune_sode.glb": {
+  "of": "b60704727e",
+  "low": true
+ },
+ "mod_sleeves_poacher_short.glb": {
+  "of": "9d68de3a78",
+  "low": true
+ },
+ "mod_sleeves_precentor_sode.glb": {
+  "of": "38384d4dee",
+  "low": true
+ },
+ "mod_sleeves_raven_short.glb": {
+  "of": "7a2a6e5729",
+  "low": true
+ },
+ "mod_sleeves_rombald_short.glb": {
+  "of": "7cdacf046e",
+  "low": true
+ },
+ "mod_sleeves_seer_sode.glb": {
+  "of": "efd390475b",
+  "low": true
+ },
+ "mod_sleeves_slinger_short.glb": {
+  "of": "847a7c412b",
+  "low": true
+ },
+ "mod_sleeves_start_short.glb": {
+  "of": "7970efc49f",
+  "low": true
+ },
+ "mod_sleeves_thrall_short.glb": {
+  "of": "4933c40daf",
+  "low": true
+ },
+ "mod_sleeves_town_elder.glb": {
+  "of": "038495866b",
+  "low": true
+ },
+ "mod_sleeves_town_farmer.glb": {
+  "of": "02f77b3da0",
+  "low": true
+ },
+ "mod_sleeves_town_shop.glb": {
+  "of": "71926873c2",
+  "low": true
+ },
+ "mod_sleeves_town_smith.glb": {
+  "of": "b04a7fe4f9",
+  "low": true
+ },
+ "mod_sleeves_town_weaver.glb": {
+  "of": "c0621fb3d8",
+  "low": true
+ },
+ "mod_sleeves_widow_sode.glb": {
+  "of": "376f86667f",
+  "low": true
+ },
+ "mod_sleeves_wight_short.glb": {
+  "of": "1c79f65bf9",
+  "low": true
+ },
+ "mod_torso_abbess_robe.glb": {
+  "of": "b22eb7cd69",
+  "low": true
+ },
+ "mod_torso_bahtat_robe.glb": {
+  "of": "3418fd099d",
+  "low": true
+ },
+ "mod_torso_bandit_jacket.glb": {
+  "of": "a006c63fc1",
+  "low": true
+ },
+ "mod_torso_bandit_tunic.glb": {
+  "of": "98048c65b4",
+  "low": true
+ },
+ "mod_torso_brute_do.glb": {
+  "of": "15956d1c9d",
+  "low": true
+ },
+ "mod_torso_brute_slab.glb": {
+  "of": "79943572eb",
+  "low": true
+ },
+ "mod_torso_cast_ledger.glb": {
+  "of": "838e3520c7",
+  "low": true
+ },
+ "mod_torso_civ_tunic_ash.glb": {
+  "of": "aa3bb92fc1",
+  "low": true
+ },
+ "mod_torso_civ_tunic_ash__tally_cloth_navy.glb": {
+  "of": "f1a9c124a8",
+  "low": true
+ },
+ "mod_torso_civ_tunic_ash_caps.glb": {
+  "of": "47c0a101e3",
+  "low": true
+ },
+ "mod_torso_civ_tunic_bone.glb": {
+  "of": "076260756b",
+  "low": true
+ },
+ "mod_torso_civ_tunic_bone__flask_bone_ivory.glb": {
+  "of": "84ccd78dcc",
+  "low": true
+ },
+ "mod_torso_civ_tunic_charcoal.glb": {
+  "of": "e0070d69ad",
+  "low": true
+ },
+ "mod_torso_civ_tunic_linen.glb": {
+  "of": "e973cf6cc8",
+  "low": true
+ },
+ "mod_torso_civ_tunic_navy.glb": {
+  "of": "8aec1051a3",
+  "low": true
+ },
+ "mod_torso_civ_tunic_slate.glb": {
+  "of": "fe5eb9f713",
+  "low": true
+ },
+ "mod_torso_civ_tunic_slate__fish_hair_white.glb": {
+  "of": "eb21a80f0d",
+  "low": true
+ },
+ "mod_torso_civ_tunic_soot.glb": {
+  "of": "2dea749d57",
+  "low": true
+ },
+ "mod_torso_civ_vest_bone.glb": {
+  "of": "692e3fec2f",
+  "low": true
+ },
+ "mod_torso_civ_vest_brown.glb": {
+  "of": "1f3c25a467",
+  "low": true
+ },
+ "mod_torso_emperor_do.glb": {
+  "of": "d3dc2ba20e",
+  "low": true
+ },
+ "mod_torso_foil.glb": {
+  "of": "dc8e81d5f2",
+  "low": true
+ },
+ "mod_torso_fox.glb": {
+  "of": "468f208c90",
+  "low": true
+ },
+ "mod_torso_furnace_do.glb": {
+  "of": "345c21e30f",
+  "low": true
+ },
+ "mod_torso_gaz_band.glb": {
+  "of": "d1ad091e90",
+  "low": true
+ },
+ "mod_torso_guardian1_surcoat.glb": {
+  "of": "51e1eda678",
+  "low": true
+ },
+ "mod_torso_guardian2_chest.glb": {
+  "of": "284cde4c4d",
+  "low": true
+ },
+ "mod_torso_guardian5_chest.glb": {
+  "of": "bb6598e0ad",
+  "low": true
+ },
+ "mod_torso_heir_harness.glb": {
+  "of": "6a7290cb2f",
+  "low": true
+ },
+ "mod_torso_heir_shirt.glb": {
+  "of": "7e4736b380",
+  "low": true
+ },
+ "mod_torso_hexer_robe.glb": {
+  "of": "297882ca01",
+  "low": true
+ },
+ "mod_torso_hexer_tunic.glb": {
+  "of": "8dbf4b59c1",
+  "low": true
+ },
+ "mod_torso_jamsheed_chest.glb": {
+  "of": "cf7b65a5e8",
+  "low": true
+ },
+ "mod_torso_jamsheed_kimono.glb": {
+  "of": "11b4674f75",
+  "low": true
+ },
+ "mod_torso_keep.glb": {
+  "of": "a74361e4e4",
+  "low": true
+ },
+ "mod_torso_keeper_do.glb": {
+  "of": "bc6d490dbd",
+  "low": true
+ },
+ "mod_torso_keeper_robe.glb": {
+  "of": "4eaa34d28a",
+  "low": true
+ },
+ "mod_torso_kitsune_do.glb": {
+  "of": "8ebdb30b2a",
+  "low": true
+ },
+ "mod_torso_oni_do.glb": {
+  "of": "92531320ce",
+  "low": true
+ },
+ "mod_torso_plate_cuirass.glb": {
+  "of": "1851e925d9",
+  "low": true
+ },
+ "mod_torso_plate_test.glb": {
+  "of": "9a496b9afc",
+  "low": true
+ },
+ "mod_torso_poacher_jacket.glb": {
+  "of": "5f70a5ebcd",
+  "low": true
+ },
+ "mod_torso_poacher_tunic.glb": {
+  "of": "fe46134648",
+  "low": true
+ },
+ "mod_torso_precentor_robe.glb": {
+  "of": "b0f238962a",
+  "low": true
+ },
+ "mod_torso_pyre_cuirass.glb": {
+  "of": "049c8bfbf5",
+  "low": true
+ },
+ "mod_torso_pyre_do.glb": {
+  "of": "b745df37d2",
+  "low": true
+ },
+ "mod_torso_raider_wrap.glb": {
+  "of": "d35353dcde",
+  "low": true
+ },
+ "mod_torso_raven.glb": {
+  "of": "360329ac30",
+  "low": true
+ },
+ "mod_torso_regent_do.glb": {
+  "of": "aacf6a4f86",
+  "low": true
+ },
+ "mod_torso_rombald_robe.glb": {
+  "of": "2bf3c7c707",
+  "low": true
+ },
+ "mod_torso_ronin.glb": {
+  "of": "93dc8a5859",
+  "low": true
+ },
+ "mod_torso_seer_bodice.glb": {
+  "of": "02a7523313",
+  "low": true
+ },
+ "mod_torso_seer_robe.glb": {
+  "of": "e25fa1d339",
+  "low": true
+ },
+ "mod_torso_shogun.glb": {
+  "of": "ce5a220d04",
+  "low": true
+ },
+ "mod_torso_slinger_jacket.glb": {
+  "of": "d6e05c2a3b",
+  "low": true
+ },
+ "mod_torso_start_kimono.glb": {
+  "of": "7c1e4de82d",
+  "low": true
+ },
+ "mod_torso_tg_gravecage.glb": {
+  "of": "739818431d",
+  "low": true
+ },
+ "mod_torso_tg_widowbodice.glb": {
+  "of": "a45cbdd338",
+  "low": true
+ },
+ "mod_torso_thrall_rags.glb": {
+  "of": "1a36241690",
+  "low": true
+ },
+ "mod_torso_thrall_tunic.glb": {
+  "of": "db42c83705",
+  "low": true
+ },
+ "mod_torso_town_elder.glb": {
+  "of": "aff367309d",
+  "low": true
+ },
+ "mod_torso_town_farmer.glb": {
+  "of": "6821faabd5",
+  "low": true
+ },
+ "mod_torso_town_shop.glb": {
+  "of": "75bec9f394",
+  "low": true
+ },
+ "mod_torso_town_smith.glb": {
+  "of": "c14e39dae4",
+  "low": true
+ },
+ "mod_torso_town_weaver.glb": {
+  "of": "590c896015",
+  "low": true
+ },
+ "mod_torso_ts_surcoat.glb": {
+  "of": "61faac015b",
+  "low": true
+ },
+ "mod_torso_vil_satchel.glb": {
+  "of": "7a2a90428f",
+  "low": true
+ },
+ "mod_torso_widow_kimono.glb": {
+  "of": "a6bfd287f0",
+  "low": true
+ },
+ "mod_torso_wight_belly.glb": {
+  "of": "a7aa908702",
+  "low": true
+ },
+ "mod_torso_wight_coat.glb": {
+  "of": "97265a9557",
+  "low": true
+ }
+}

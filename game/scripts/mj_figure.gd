@@ -189,7 +189,10 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 		# (but it is hidden meanwhile: _veil).
 		visible = false
 		_veil()
-		_fetch_file("mod_manifest.json", _decide)
+		if Run.quality_level() == "safe" and not _low_read:
+			_fetch_file("low/index.json", _low_in)
+		else:
+			_fetch_file("mod_manifest.json", _decide)
 		return
 	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
@@ -324,6 +327,24 @@ func _decide() -> void:
 		_fetch_file("wpn_%s.glb" % o.weapon, func() -> void: pass)
 
 
+## The phone tier's lighter clothes: the pieces that have a light copy at models/low/ (tools/low_figures.mjs lists them in
+## low/index.json), read before the first piece is asked for. Without the list a phone wears what the desktop wears.
+static var _low: PackedInt64Array = []  # their names' hashes, in order (the names are 0.1 MB)
+static var _low_read := false
+## A method of the figure, not a lambda in a static function: _later puts a duel's fighters first by whose call it is.
+func _low_in() -> void:
+	var b: PackedByteArray = _bytes.get("low/index.json", PackedByteArray())
+	var list: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() and not _low_read else null
+	_low_read = true  # each figure that waited comes by here; the first finds the list
+	if list is Dictionary:
+		for f: String in list:
+			if list[f].low:
+				_low.append(f.hash())
+		_low.sort()
+		_bytes["low/index.json"] = PackedByteArray()
+	_fetch_file("mod_manifest.json", _decide)
+
+
 static func _read_manifest() -> void:
 	if _man_read:
 		return
@@ -333,9 +354,16 @@ static func _read_manifest() -> void:
 		push_warning("MJ modular: no manifest; only the hero goes modular, in the built-in outfit")
 		_man_read = _bytes.has("mod_manifest.json")  # a request that failed is asked again by the next figure (_get)
 		return
+	# Hundreds of pieces and a few dozen different rows: alike ones share a row (a dictionary each was 0.8 MB).
+	var rows := {}
 	for pc in (man as Dictionary).get("pieces", []):
 		if pc is Dictionary:
-			_man_pieces[str(pc.get("file", "")).trim_suffix(".glb")] = pc
+			var file := str(pc.get("file", ""))
+			pc.erase("file")
+			var alike := JSON.stringify(pc)
+			if not rows.has(alike):
+				rows[alike] = pc
+			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
 		_man_outfits = man.outfits
 	_man_read = true
@@ -492,14 +520,16 @@ static func _rest_keys(lib: AnimationLibrary, rests: Dictionary) -> void:
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
 static func _fetch_file(file: String, done: Callable) -> void:
+	var at := _low.bsearch(file.hash())
+	var from := DIR + ("low/" if at < _low.size() and _low[at] == file.hash() else "") + file
 	if _bytes.has(file):
 		_later(done)
 		return
 	if not OS.has_feature("web"):
 		# The desktop build packs the files at res://models/ (tools/desktop.py); a run from the repo reads them beside game/.
-		var f := FileAccess.open("res://" + DIR + file, FileAccess.READ)
+		var f := FileAccess.open("res://" + from, FileAccess.READ)
 		if f == null:
-			f = FileAccess.open("res://../" + DIR + file, FileAccess.READ)
+			f = FileAccess.open("res://../" + from, FileAccess.READ)
 		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
 		_later(done)
 		return
@@ -513,7 +543,7 @@ static func _fetch_file(file: String, done: Callable) -> void:
 	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 		http.queue_free()
 		_got(file, body, result == HTTPRequest.RESULT_SUCCESS and code == 200))
-	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(from), true))
 	(func() -> void:
 		if http.request(url) != OK:
 			http.queue_free()
@@ -912,6 +942,9 @@ func _take_over() -> void:
 	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
 		if not (_slim and moved.has(g)):
 			(g as GeometryInstance3D).visible = false
+			# A hidden skinned mesh still holds a bent copy of itself in video memory, and the phone tier has no room for it.
+			if _light and g is MeshInstance3D and (g as MeshInstance3D).skin != null:
+				(g as MeshInstance3D).mesh = null
 
 
 ## Slim body: how much a piece of gear hung on `att`'s bone shrinks from KayKit's chibi body to the slim one (KayKit's
