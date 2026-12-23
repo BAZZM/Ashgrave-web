@@ -214,7 +214,7 @@ b=get(f3,"rooms","gk3_kiln")["laws"][0]
 b["guard"]=5.4
 get(f3,"ents","gk3_blower")["hp"]=4.8
 
-kiln={"name":"The Glass Kiln","level":24,"needs":{"blade":24,"guard":20,"agility":16},"strikes":"ember","par":900,"fall_hurt":0.15,
+kiln={"name":"The Glass Kiln","level":24,"needs":{"blade":24,"guard":20,"agility":16},"strikes":"ember","par":1300,"fall_hurt":0.15,
  "entrance":{"at":[-33,-160],"yaw":0},"reward":{"gold":1200},"return":["brittle","dark","oath"],"theme":{"kit":"glass","wall":10.5},"floors":[f1,f2,f3]}
 
 test={"name":"The Glass Test Hall","level":24,"par":300,"entrance":{"test":True,"at":[-10,16],"yaw":0},"reward":{"gold":25},"theme":{"kit":"glass","wall":7},
