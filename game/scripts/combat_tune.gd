@@ -126,7 +126,7 @@ const EFFECTS := {
 	quake = [0.35, 0.5, 0.65],
 }
 ## The most the worn pieces can add up to.
-const EFFECT_MOST := {mending = 0.004, fire_ward = 0.5, frost_ward = 0.5}
+const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5}
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1

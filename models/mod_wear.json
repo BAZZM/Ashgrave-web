@@ -219,6 +219,26 @@
     "head_heir_veil"
    ]
   },
+  "wickkeepers_hood": {"head": ["head_moon_seer"], "hair": [], "face": ["head_heir_veil"]},
+  "page_mask": {"head": ["head_fox"], "hair": [], "face": ["head_heir_veil"]},
+  "antler_helm": {"head": ["head_emperor_king"], "hair": [], "face": ["head_heir_veil"]},
+  "soot_robe": {
+   "neck": [], "cloak": [], "kit": [], "hands": [], "shoulder_l": [], "shoulder_r": [],
+   "torso": ["torso_seer_robe"], "arms": ["arms_civ_sleeves_charcoal", "sleeves_seer_sode"],
+   "legs": ["legs_shins_soot"], "skirt": ["skirt_seer_robe"], "feet": ["feet_tabi_waraji"]
+  },
+  "folded_robe": {
+   "neck": [], "cloak": [], "kit": [], "hands": [], "shoulder_l": [], "shoulder_r": [],
+   "torso": ["torso_widow_kimono"], "arms": ["arms_civ_sleeves_charcoal", "sleeves_widow_sode"],
+   "legs": ["legs_shins_soot"], "skirt": ["skirt_widow_robe"], "feet": ["feet_tabi_waraji"]
+  },
+  "cairn_plate": {
+   "neck": [], "cloak": [], "kit": [], "hands": ["hands_guardian5_gloves"],
+   "torso": ["torso_emperor_do"], "arms": ["arms_civ_sleeves_charcoal", "arms_emperor_kote"],
+   "shoulder_l": ["shoulder_l_emperor_sode"], "shoulder_r": ["shoulder_r_emperor_sode"],
+   "legs": ["legs_civ_trousers_soot", "legs_emperor_suneate"],
+   "skirt": ["skirt_emperor_kusazuri"], "feet": ["feet_sabaton_heavy"]
+  },
   "heron_kasa": {"head": ["head_town_kasa"], "hair": [], "face": ["head_heir_veil"]},
   "heron_robe": {
    "neck": [], "cloak": [], "kit": [], "hands": [],
@@ -347,9 +367,31 @@
   "ronin_tate": "shield_ronin",
   "shogun_tate": "shield_shogun",
   "fox_fan": "shield_fox",
-  "raven_fan": "shield_raven", "heron_lily": "shield_fox"},
- "weapons": {"heron_blade": "katana", "reed_cutters": "twin_kama", "weir_breaker": "naginata"},
+  "raven_fan": "shield_raven", "heron_lily": "shield_fox",
+  "brazier_lid": "shield_bandit_round", "writ_fan": "shield_raven", "kerbstone": "shield_keeper_tall"},
+ "weapons": {"heron_blade": "katana", "reed_cutters": "twin_kama", "weir_breaker": "naginata",
+  "wick_trimmer": "cleaver", "moth_sickles": "farm_sickle", "long_lamp": "lantern_crook",
+  "unwritten_pair": "tanto", "red_margin": "wakizashi", "last_word": "nodachi",
+  "grit_club": "kanabo", "quarry_picks": "pickaxe", "capstone": "gravemaul"},
  "item_dyes": {
+  "wick_trimmer": {"steel": "E8A24A", "cloth_bone": "E8C98E", "iron_grey": "D9A441", "iron_dark": "4A3A3C", "leather": "5A3426", "robe_charcoal": "33242B", "cloth_soot": "241C24", "cloth_slate": "A3442B", "ember": "FFB347", "bone_ivory": "CDA466", "blood_dark": "D23A2A"},
+  "moth_sickles": {"steel": "E8A24A", "cloth_bone": "E8C98E", "iron_grey": "D9A441", "iron_dark": "4A3A3C", "leather": "5A3426", "robe_charcoal": "33242B", "cloth_soot": "241C24", "cloth_slate": "A3442B", "ember": "FFB347", "bone_ivory": "CDA466", "blood_dark": "D23A2A"},
+  "long_lamp": {"steel": "E8A24A", "cloth_bone": "E8C98E", "iron_grey": "D9A441", "iron_dark": "4A3A3C", "leather": "5A3426", "robe_charcoal": "33242B", "cloth_soot": "241C24", "cloth_slate": "A3442B", "ember": "FFB347", "bone_ivory": "CDA466", "blood_dark": "D23A2A"},
+  "red_margin": {"steel": "EFE7D2", "cloth_bone": "EFE7D2", "iron_grey": "3A3D4A", "iron_dark": "20222E", "leather": "20222E", "robe_charcoal": "20222E", "cloth_soot": "20222E", "cloth_slate": "EFE7D2", "cloth_navy": "E8DFC8", "blood_dark": "B3342A"},
+  "last_word": {"steel": "EFE7D2", "cloth_bone": "EFE7D2", "iron_grey": "3A3D4A", "iron_dark": "20222E", "leather": "20222E", "robe_charcoal": "20222E", "cloth_soot": "20222E", "cloth_slate": "EFE7D2", "cloth_navy": "E8DFC8", "blood_dark": "B3342A"},
+  "grit_club": {"iron_black": "4F565C", "robe_charcoal": "333A44", "iron_grey": "7C847F", "verdigris": "69768F", "bone_ivory": "A9AEA6", "leather": "4A5148", "iron_dark": "69707A", "blood_dark": "4C6A5E", "cloth_soot": "2A2F38", "steel": "9AA3A4", "cloth_bone": "A9AEA6"},
+  "quarry_picks": {"iron_black": "4F565C", "robe_charcoal": "333A44", "iron_grey": "7C847F", "verdigris": "69768F", "bone_ivory": "A9AEA6", "leather": "4A5148", "iron_dark": "69707A", "blood_dark": "4C6A5E", "cloth_soot": "2A2F38", "steel": "9AA3A4", "cloth_bone": "A9AEA6"},
+  "capstone": {"iron_black": "4F565C", "robe_charcoal": "333A44", "iron_grey": "7C847F", "verdigris": "69768F", "bone_ivory": "A9AEA6", "leather": "4A5148", "iron_dark": "69707A", "blood_dark": "4C6A5E", "cloth_soot": "2A2F38", "steel": "9AA3A4", "cloth_bone": "A9AEA6"},
+  "soot_robe": {"steel": "E8A24A", "cloth_bone": "E8C98E", "iron_grey": "D9A441", "iron_dark": "4A3A3C", "leather": "5A3426", "robe_charcoal": "33242B", "cloth_soot": "241C24", "cloth_slate": "A3442B", "ember": "FFB347", "bone_ivory": "CDA466", "blood_dark": "D23A2A"},
+  "brazier_lid": {"steel": "E8A24A", "cloth_bone": "E8C98E", "iron_grey": "D9A441", "iron_dark": "4A3A3C", "leather": "5A3426", "robe_charcoal": "33242B", "cloth_soot": "241C24", "cloth_slate": "A3442B", "ember": "FFB347", "bone_ivory": "CDA466", "blood_dark": "D23A2A"},
+  "page_mask": {"steel": "EFE7D2", "cloth_bone": "EFE7D2", "iron_grey": "3A3D4A", "iron_dark": "20222E", "leather": "20222E", "robe_charcoal": "20222E", "cloth_soot": "20222E", "cloth_slate": "EFE7D2", "cloth_navy": "E8DFC8", "blood_dark": "B3342A"},
+  "folded_robe": {"steel": "EFE7D2", "cloth_bone": "EFE7D2", "iron_grey": "3A3D4A", "iron_dark": "20222E", "leather": "20222E", "robe_charcoal": "20222E", "cloth_soot": "20222E", "cloth_slate": "EFE7D2", "cloth_navy": "E8DFC8", "blood_dark": "B3342A"},
+  "writ_fan": {"steel": "EFE7D2", "cloth_bone": "EFE7D2", "iron_grey": "3A3D4A", "iron_dark": "20222E", "leather": "20222E", "robe_charcoal": "20222E", "cloth_soot": "20222E", "cloth_slate": "EFE7D2", "cloth_navy": "E8DFC8", "blood_dark": "B3342A"},
+  "antler_helm": {"iron_black": "4F565C", "robe_charcoal": "333A44", "iron_grey": "7C847F", "verdigris": "69768F", "bone_ivory": "A9AEA6", "leather": "4A5148", "iron_dark": "69707A", "blood_dark": "4C6A5E", "cloth_soot": "2A2F38", "steel": "9AA3A4", "cloth_bone": "A9AEA6"},
+  "kerbstone": {"iron_black": "4F565C", "robe_charcoal": "333A44", "iron_grey": "7C847F", "verdigris": "69768F", "bone_ivory": "A9AEA6", "leather": "4A5148", "iron_dark": "69707A", "blood_dark": "4C6A5E", "cloth_soot": "2A2F38", "steel": "9AA3A4", "cloth_bone": "A9AEA6"},
+  "wickkeepers_hood": {"steel": "E8A24A", "cloth_bone": "E8C98E", "iron_grey": "D9A441", "iron_dark": "4A3A3C", "leather": "5A3426", "robe_charcoal": "33242B", "cloth_soot": "241C24", "cloth_slate": "A3442B", "ember": "FFB347", "bone_ivory": "CDA466", "blood_dark": "D23A2A"},
+  "unwritten_pair": {"steel": "EFE7D2", "cloth_bone": "EFE7D2", "iron_grey": "3A3D4A", "iron_dark": "20222E", "leather": "20222E", "robe_charcoal": "20222E", "cloth_soot": "20222E", "cloth_slate": "EFE7D2", "cloth_navy": "E8DFC8", "blood_dark": "B3342A"},
+  "cairn_plate": {"iron_black": "4F565C", "robe_charcoal": "333A44", "iron_grey": "7C847F", "verdigris": "69768F", "bone_ivory": "A9AEA6", "leather": "4A5148", "iron_dark": "69707A", "blood_dark": "4C6A5E", "cloth_soot": "2A2F38", "steel": "9AA3A4", "cloth_bone": "A9AEA6"},
   "heron_kasa": {"leather": "D9DEE0", "iron_grey": "9DB2C8", "cloth_bone": "D23A2A"},
   "heron_robe": {"cloth_slate": "E2DCCB", "cloth_navy": "2C3557", "cloth_bone": "C8D4DE", "iron_grey": "9DB2C8", "blood_dark": "D23A2A"},
   "heron_lily": {"cloth_bone": "DCE9F2", "leather": "2C3557", "iron_dark": "4A668C", "iron_grey": "9DB2C8", "blood_dark": "D23A2A"},
