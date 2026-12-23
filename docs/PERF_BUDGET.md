@@ -1168,5 +1168,13 @@ figures waiting to dress is also cleared of freed ones now (it had reached 2,000
 **The renderer process's growth** (20 to 32 MB a round, open since 17 Dec) is the test's own: Playwright has the browser
 keep every fetched file's body, up to about 200 MB. The same 1,000 fetches end at 257 MB with Playwright and 90 MB in the
 same browser started plain. `perf-soak` now fills that store before its first reading (`fillNetworkLog` in
-`tools/check.js`), so `pss_renderer` shows only the game; its limit is unchanged. Tried on the small page above (level at
-252 MB from then on); the whole soak has not been run with it yet.
+`tools/check.js`), so `pss_renderer` shows only the game; its limit is unchanged. Its first version ran
+before the page had asked for the pack and did nothing, so a full run (efb8c64) still read 29 MB a round; it now waits,
+and fails the scenario if the store is not filled. On the game's page, 87 files fetched three times over: 367 to 490 MB
+without it, 526 to 539 with it. A full `perf-soak` with this version is still to come.
+
+**The page's JS heap** (5 to 13 MB a round, browser only) was the engine's own lists. Emscripten numbers every buffer,
+vertex array and texture from one counter, never uses a number twice, and pads the list of each kind up to it, so eight
+lists grew with every mesh ever made. `engine452.js` carries one change of ours, in `getNewId`: each kind counts for
+itself. JS heap after two rounds: 52.5 MB before, 34.2 after; growth 8.7 MB a round before, 2.7 after. Make the same
+change in the next engine. The desktop game has its own engine file and no such lists.

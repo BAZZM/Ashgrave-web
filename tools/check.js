@@ -1871,12 +1871,16 @@ function soakVerdict(lines) {
 // Playwright has the browser keep the body of every file a page fetches, in the page's own process, up to about 200 MB
 // (measured 23 Dec 2026: 1,000 fetches of 300 KB, 257 MB with Playwright and level, 90 MB in the same browser without it).
 // No player has that. Filled to its limit before the first reading, it stands still, and pss_renderer shows the game's own growth.
+// True once it is filled; false fails the scenario, so that it can never pass by silently again.
 async function fillNetworkLog(page) {
-  await page.evaluate(async () => {
-    const pack = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/game_[0-9a-f]+\.wasm/.test(n));
-    if (!pack) return;
-    for (let i = 0; i < 70; i++) await (await fetch(pack, { cache: 'no-store' })).arrayBuffer();
-  }).catch(() => {});
+  const isPack = "performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\\/game_[0-9a-f]+\\.wasm/.test(n))";
+  const pack = await page.waitForFunction(isPack, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!pack) return false;
+  return page.evaluate(async (url) => {
+    let got = 0;
+    for (let i = 0; i < 70; i++) got += (await (await fetch(url, { cache: 'no-store' })).arrayBuffer()).byteLength;
+    return got > 250e6;
+  }, pack).catch(() => false);
 }
 
 scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cycle and peaks under the limits in docs/PERF_BUDGET.md', async (ctx) => {
@@ -1900,14 +1904,15 @@ scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cy
   const cycles = Math.max(5, Number(process.env.SOAK_CYCLES) || 5);
   const limitS = 3600 * Math.ceil(cycles / 5);
   await c.start(ctx.base, ['--soak', `--soak-cycles=${cycles}`], [relay.url]);
-  await fillNetworkLog(c.page);
+  const filled = await fillNetworkLog(c.page);
   const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), limitS);
   const notes = errorNotes([c]);
+  if (!filled) notes.push('FAIL: the browser\'s store of fetched files was not filled first (fillNetworkLog)');
   if (r !== 'ok') notes.push(`no SOAK done within ${limitS}s (${r})`);
   if (c.find(/^SOAK fail/)) notes.push(c.find(/^SOAK fail/));
   const v = soakVerdict(c.lines);
   if (process.env.SOAK_LOG) fs.writeFileSync(process.env.SOAK_LOG, c.lines.join('\n'));
-  return { ok: phoneOk && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
+  return { ok: phoneOk && filled && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
 }, true);
 
 // ---- 4b'. the desktop add-on (desk_<hash>.wasm; docs/PERF_BUDGET.md, "Two tiers"): on the desktop tier in a look that

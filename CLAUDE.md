@@ -91,7 +91,7 @@ where work is integrated, and that file says who owns which files.
 - `e452-part0.wasm`–`e452-part2.wasm`, `engine452.js`, `engine452.audio*.js` —
   the stock Godot 4.5.2 web engine (no threads), split in three. `index.html`
   stitches the parts back together and maps `engine452.pck` to the current
-  `game_<hash>.wasm`. The engine's file names carry its version so a browser
+  `game_<hash>.wasm`. `engine452.js` has one change of ours (`getNewId`; `docs/PERF_BUDGET.md`, "The page's JS heap"). The engine's file names carry its version so a browser
   never mixes a cached old engine file with new ones; give the next engine new
   names the same way.
 - `tools/build.py` — packs `game/` and updates `index.html`.
