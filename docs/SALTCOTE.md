@@ -42,3 +42,10 @@ lantern amber #FFB347, spirit jade #3FE0B0 for magic only. No diamonds or kites,
 
 `overworld_salt.gd` (lazy, `STEP_SALT` in `overworld_terrain.gd`): everything that stands in the town; `open(p)` keeps
 the land's scatter off it.
+
+## Quests (`game/data/quests_salt.json`)
+
+Open like the Strid's: `a1_stair` and any one Toffley quest. No Ale in Saltcote (Titus: the weir, Baz, then grass him up,
++200 garlic, or keep quiet, +2 tonic; `quests.gd` `act`), Three Colours (Nell: bogroot, marigold, pine logs), Secret Brew
+(Baz: cooked trout and meat), A Day's Graft (Titus: nails, rivets, arrows; pays garlic and the Soot Robe). Check:
+`node tools/check.js salt-quests` (`toffq_bot.gd`, `--questbot=salt`).
