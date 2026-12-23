@@ -18,7 +18,7 @@ const SHOTS := [
 	["stones", Vector3(359, 4.5, 29), Vector3(350, 0.5, 15), Vector2(352, 27), 0.0],
 	["manor", Vector3(306, 7.5, 57), Vector3(303, 3.0, 36), Vector2(306, 43), 0.0],
 	["crosses", Vector3(337.5, 2.8, 42.2), Vector3(340.4, 2.4, 33), Vector2(339, 38), 0.0],
-	["baths", Vector3(320, 5.5, 110), Vector3(311, 1.0, 125), Vector2(317, 119), 150.0],
+	["baths", Vector3(325.5, 5.0, 98), Vector3(314, 1.4, 122), Vector2(320, 107), 190.0],
 	["cowcalf", Vector3(383, 6.0, 113), Vector3(391, 6.0, 145), Vector2(388, 128), 180.0],
 	["cow", Vector3(384, 10.0, 128), Vector3(402, 6.0, 150), Vector2(389, 136), 180.0],
 	["ring", Vector3(338, 5.5, 165), Vector3(347, 0.8, 181), Vector2(343, 173), 190.0],
@@ -134,14 +134,33 @@ func _test() -> void:
 	for e in ow.ents.duplicate():
 		if e.type == "foe":
 			ow.ents.erase(e)
-	_climb("cow_1", Vector2(390.5, 129), -INF, Vector2(390.5, 143), 8.6, false, F + 2.9)
-	_climb("cow_2", Vector2(387.6, 143.4), F + 2.9, Vector2(399, 143.4), 5.4, false, F + 6.0)
-	_climb("cow_3", Vector2(399, 140.6), F + 6.0, Vector2(395, 152), 3.6, true, F + 11.0)
-	_climb("cow_4", Vector2(390, 152), F + 11.0, Vector2(405, 152), 5.0, true, F + 16.0)
-	_put(Vector2(405.6, 153.0), F + 16.0, Vector2(1, 0))
+	var mo = Toff.models()
+	print("TOFF crag=%s" % ("boxes" if mo == null else "models"))
+	if mo == null:
+		_climb("cow_1", Vector2(390.5, 129), -INF, Vector2(390.5, 143), 8.6, false, F + 2.9)
+		_climb("cow_2", Vector2(387.6, 143.4), F + 2.9, Vector2(399, 143.4), 5.4, false, F + 6.0)
+		_climb("cow_3", Vector2(399, 140.6), F + 6.0, Vector2(395, 152), 3.6, true, F + 11.0)
+		_climb("cow_4", Vector2(390, 152), F + 11.0, Vector2(405, 152), 5.0, true, F + 16.0)
+		_put(Vector2(405.6, 153.0), F + 16.0, Vector2(1, 0))
+	else:
+		# The models' way up: the big boulder at the west end, the shelf over it, the one beside the summit, the summit.
+		var C: float = mo.COW_AT.y
+		var b: Array = mo.BOULDERS[0]
+		var step: float = Land.height(b[1], b[2]) - b[5] + 1.2 * b[3]
+		_climb("cow_1", Vector2(385.9, 141), -INF, Vector2(385.9, 153.5), 8.8, true, step)
+		_climb("cow_2", Vector2(384.2, 153), step, Vector2(391, 153), 2.2, true, C + 8.7)
+		_climb("cow_3", Vector2(388.9, 150.8), C + 8.7, Vector2(395, 150.8), 2.6, true, C + 11.6)
+		_climb("cow_4", Vector2(394.3, 150.8), C + 11.6, Vector2(401, 150.8), 1.8, false, C + 12.8)
+		# And by the back, a stride up from the hill; and the east end.
+		_climb("cow_back", Vector2(399.5, 163), -INF, Vector2(399.5, 155), 2.6, false, C + 5.8)
+		_climb("cow_east", Vector2(417, 151.4), -INF, Vector2(409, 151.4), 2.4, true, C + 6.3)
+		_put(Vector2(mo.CHEST.x - 1.4, mo.CHEST.z), C + 12.8, Vector2(1, 0))
 	bots._ar_step(DT, Vector2.ZERO, true)
 	_say("chest", ow.near.get("id", "") == Toff.CHEST_ID, "near=%s" % ow.near.get("id", ""))
-	_climb("calf", Vector2(379.6, 149.5), -INF, Vector2(379.6, 137), 6.4, true, F + 5.1)
+	if mo == null:
+		_climb("calf", Vector2(379.6, 149.5), -INF, Vector2(379.6, 137), 6.4, true, F + 5.1)
+	else:
+		_climb("calf", Vector2(375.6, 149.5), -INF, Vector2(375.6, 137), 6.8, true, mo.CALF_AT.y + 5.7)
 	await _walk("bridge_north", Vector2(322, 29), Vector2(322, 3))
 	await _walk("bridge_south", Vector2(322, 3), Vector2(322, 29))
 	await _walk("grove", Vector2(294, 60), Vector2(328, 61.8))
