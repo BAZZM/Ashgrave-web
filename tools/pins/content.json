@@ -10580,6 +10580,7 @@
   "floor": 1,
   "gesture_hint": false,
   "gold": 0,
+  "hints": {},
   "in_tower": false,
   "inventory": ["iron_longsword", "plain_sallet", "worn_plate", "heater"],
   "kills": 0,
