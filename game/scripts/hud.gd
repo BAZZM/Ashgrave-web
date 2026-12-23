@@ -130,7 +130,14 @@ func _menu_rects() -> Array:
 	# Row 2's right half: gestures or buttons. Row 3's right half: reduce flashing.
 	out.append(Rect2(s.x * 0.5 + 5.0, s.y * 0.3 + 78.0, w * 0.5 - 5.0, 62))
 	out.append(Rect2(s.x * 0.5 + 5.0, s.y * 0.3 + 2 * 78.0, w * 0.5 - 5.0, 62))
+	# Beside RESUME: the training panel (duel_train.gd), in fights against the game only.
+	out.append(Rect2(s.x * 0.5 + w * 0.5 + 24.0, s.y * 0.3, 230.0, 62))
 	return out
+
+
+## The training panel while it shows (duel_train.gd, loaded at the first press of TRAINING).
+var _train: RefCounted
+var _train_open := false
 
 
 ## Fight controls: gestures (default) or the old dodge and block buttons.
@@ -202,10 +209,17 @@ func _on_press(index: int, pos: Vector2) -> void:
 		_press_result(pos)
 		return
 	var r := _hit_rects()
+	if duel.paused and _train_open:
+		_train_open = _train.press(self, duel, pos)
+		return
 	if duel.paused:
 		var m := _menu_rects()
 		if m[0].has_point(pos) or r.pause.has_point(pos):
 			duel.set_paused(false)
+		elif m[7].has_point(pos) and duel.pvp.is_empty():
+			if _train == null:
+				_train = load("res://scripts/duel_train.gd").new()
+			_train_open = true
 		elif m[1].has_point(pos):
 			Run.data.assist = not Run.data.assist
 			Run.save()
@@ -1085,14 +1099,20 @@ func _draw_tutorial(s: Vector2) -> void:
 
 
 func _draw_pause(s: Vector2) -> void:
+	if _train_open and _train != null:
+		_train.draw(self, duel, get_process_delta_time())
+		return
 	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.72))
 	_text("PAUSED", Vector2(s.x * 0.5, s.y * 0.2), 60, GOLD)
 	var labels := ["RESUME", "ARROWS: %s" % ("ON" if Run.data.assist else "OFF"), "SOUND: %s" % ("ON" if Run.data.sound else "OFF"),
 		"MUSIC: " + Music.level_name(Music.music_level), "EFFECTS: " + Music.level_name(Music.sfx_level),
 		"CONTROLS: " + ("BUTTONS" if _buttons() else "GESTURES"),
-		"FLASHING: " + ("REDUCED" if bool(Run.data.get("calm", false)) else "FULL")]
+		"FLASHING: " + ("REDUCED" if bool(Run.data.get("calm", false)) else "FULL"),
+		"TRAINING" if (Run.data.get("train", {}) as Dictionary).is_empty() else "TRAINING: ON"]
 	var m := _menu_rects()
 	for i in m.size():
+		if i == 7 and not duel.pvp.is_empty():
+			continue
 		var r: Rect2 = m[i]
 		if Look.cinder():
 			LookUi.box(self, r, i == 0)

@@ -87,6 +87,8 @@ var gap := 0.0
 var _defence := 0.0
 ## Flasks drunk in this fight (a group fight allows Tune.GROUP.flasks).
 var _group_flasks := 0
+var _start_potions := 0
+var _train_arg := {}
 
 
 ## Armour glances and the level gap follow whoever strikes: the mark (no arguments; after a change of mark too), or a
@@ -363,6 +365,9 @@ func _ready() -> void:
 			for kv in a.trim_prefix("--party=").split(",", false):
 				party.append([kv.get_slice(":", 0) if kv.contains(":") else "", kv.get_slice(":", 1) if kv.contains(":") else kv])
 			Run.encounter = {"id": "test", "wild": party[0][1]}
+		elif a.begins_with("--train="):  # --train=gap=1.5,speed=0.8: the training panel's numbers for this run (its COPY line)
+			for kv in a.trim_prefix("--train=").split(",", false):
+				_train_arg[kv.get_slice("=", 0)] = float(kv.get_slice("=", 1))
 		elif a.begins_with("--law="):  # --law=gap_min:1.2,party:2,ban:U,ban:block (a room's laws, `laws`)
 			for kv in a.trim_prefix("--law=").split(",", false):
 				if kv.get_slice(":", 0) == "ban":
@@ -575,6 +580,7 @@ func begin() -> void:
 	if started:
 		return
 	started = true
+	_start_potions = int(Run.data.potions)
 	_load_wait = Time.get_ticks_msec() + LOAD_WAIT_MS + LOAD_WAIT_FLANK * others.size()
 	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
 	if not others.is_empty():
@@ -959,14 +965,49 @@ func _tune_reading() -> void:
 
 ## The parry window for the attack now winding up.
 ## A feint's window opens only after the feint (at 45% of the windup left).
+## A number of the training panel (duel_train.gd; the pause menu's TRAINING): `d` when the row was never moved, and
+## always in a fight against a player.
+func train(key: String, d := 1.0) -> float:
+	if not pvp.is_empty():
+		return d
+	if _train_arg.has(key):
+		return float(_train_arg[key])
+	var t: Variant = Run.data.get("train", {})
+	return float(t.get(key, d)) if t is Dictionary else d
+
+
+## TRAINING's RESTART FIGHT: the hero whole again with the flasks the fight began with, every foe back on its feet at
+## full health. Nothing is paid twice (a foe that rose again was paid when it fell).
+func train_restart() -> void:
+	if result != "" or not started or not pvp.is_empty() or e_state in [EState.FINISHER, EState.DEAD]:
+		return
+	p_hp = player_max_hp
+	shield = shield_max
+	dodge_charges = dodge_max
+	Run.data.potions = maxi(int(Run.data.potions), _start_potions)
+	_group_flasks = 0
+	e_hp = def.max_hp
+	e_posture = 0.0
+	enraged = false
+	e_speed = def.speed
+	for o in others:
+		o.hp = (o.def as EnemyDef).max_hp
+		o.pst = 0.0
+	if group != null:
+		for i in foes.size():
+			group.revive(i, 1.0)
+	ai._to_idle(1.2)
+	hud.banner("AGAIN", Color(1.0, 0.8, 0.5), 0.9)
+
+
 func window() -> float:
-	var share := float(Tune.READ.max_of_windup)
+	var share := minf(float(Tune.READ.max_of_windup) * train("window"), 0.9)
 	if cur_attack != null and cur_attack.feint:
 		share = minf(share, 0.4)
 	if Tick.on:
 		# Whole ticks, counted back from the tick the blow lands on (a touch screen gets one more).
-		return Tick.window_ticks(parry_window, windup_total, share, _touch) * Tick.TICK
-	return minf(parry_window, windup_total * share)
+		return Tick.window_ticks(parry_window * train("window"), windup_total, share, _touch) * Tick.TICK
+	return minf(parry_window * train("window"), windup_total * share)
 
 
 func perfect_window() -> float:
@@ -995,6 +1036,7 @@ func tell_color() -> Color:
 
 
 func _hurt(dmg: float, dir: int, cause := "") -> void:
+	dmg *= train("dmg")
 	var by: EnemyDef = hit_by if hit_by != null else def
 	hit_by = null
 	if warded:
@@ -1053,7 +1095,7 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	fx._buzz(60)
 	posture.p_gain(float(Tune.B1.p_gain_hit) * dmg)
 	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group != null and _group_flasks < int(group.num("flasks")):
-		teach("flask1", "HURT. ONE FLASK A GROUP FIGHT: PRESS Q." if hud._desk() else "HURT. ONE FLASK A GROUP FIGHT: TAP IT.")
+		teach("flask1", "HURT. FLASKS ARE FEW IN A GROUP FIGHT: PRESS Q." if hud._desk() else "HURT. FLASKS ARE FEW IN A GROUP FIGHT: TAP ONE.")
 	elif p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group == null:
 		teach("flask", "HURT. DRINK: PRESS Q." if hud._desk() else "HURT. DRINK: TAP THE FLASK.")
 	if p_hp <= 0.0 and tutorial:
@@ -1741,7 +1783,7 @@ func input_potion() -> void:
 		return
 	# A group fight allows Tune.GROUP.flasks of them (one): sloppy play is not drunk away while everyone attacks.
 	if group != null and _group_flasks >= int(group.num("flasks")):
-		hud.banner("ONE FLASK A GROUP FIGHT", Color(0.5, 1.0, 0.6), 0.9)
+		hud.banner("NO MORE FLASKS THIS FIGHT", Color(0.5, 1.0, 0.6), 0.9)
 		return
 	_group_flasks += 1
 	Run.data.potions -= 1

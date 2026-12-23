@@ -110,10 +110,16 @@ func _blank(row: Dictionary) -> void:
 
 ## A number of Tune.GROUP at this fight's progress; Duel.laws has the last word.
 func num(key: String) -> float:
-	if d.laws.has(key):
-		return float(d.laws[key])
-	var v: Variant = Tune.GROUP[key]
-	return lerpf(float(v[0]), float(v[1]), progress) if v is Array else float(v)
+	var v: Variant = d.laws[key] if d.laws.has(key) else Tune.GROUP[key]
+	var n := lerpf(float(v[0]), float(v[1]), progress) if v is Array else float(v)
+	# The training panel (duel_train.gd, Duel.tr) has the last word.
+	match key:
+		"gap_min": n *= d.train("gap")
+		"breath": n *= d.train("breath")
+		"wind_blade", "wind_shot", "wind_hex": n /= maxf(d.train("speed"), 0.1)
+		"pending_max": n = d.train("at_once", 0.0) if d.train("at_once", 0.0) > 0.0 else n
+		"flasks": n = d.train("flasks", 0.0) if d.train("flasks", 0.0) > 0.0 else n
+	return n
 
 
 ## The least time between two landings. Under tick combat rounded up to whole ticks, so it is never less than it says.
@@ -638,7 +644,7 @@ func _recall(row: Dictionary) -> void:
 func _done(row: Dictionary, delay := 0.0) -> void:
 	_blank(row)
 	var r: Array = Tune.GROUP.rest
-	row.timer = Tick.q((d.roll(lerpf(r[0][0], r[1][0], progress), lerpf(r[0][1], r[1][1], progress)) + delay) / maxf(float(row.spd), 0.05))
+	row.timer = Tick.q((d.roll(lerpf(r[0][0], r[1][0], progress), lerpf(r[0][1], r[1][1], progress)) + delay) / maxf(float(row.spd) * d.train("side"), 0.05))
 
 
 func _stand_up(row: Dictionary, after: float) -> void:
