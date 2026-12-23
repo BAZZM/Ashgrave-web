@@ -432,6 +432,386 @@ class SgFace:
         return sg_sweep(name, path, rr, mat, sides=sides, flat=flat, up=lambda p: _sV((p.x, p.y - self.cy, 0)))
 
 
+# ================================================================ heads: helmets, hoods, hair and masks
+class SgHead:
+    """Collects the parts of one head and writes them. rx, ry: the helmet or hood's half width and depth at the brow."""
+
+    def __init__(self, tag, colours):
+        self.T, self.o, self.n = tag + "_", [], 0
+        self.hy = SG_HC.y
+        sg_paint({"shadow": "121317", **colours})
+
+    def add(self, fn, *a, **k):
+        self.n += 1
+        o = fn(f"{self.T}{self.n}", *a, **k)
+        self.o.append(_civ_rigid(o, "head"))
+        return o
+
+    def p(self, an, r, z, k=1.12):
+        return _sV((_sm.sin(_sR(an)) * r, self.hy - _sm.cos(_sR(an)) * r * k, z))
+
+    def lathe(self, prof, mat, seg=16, k=1.12, wob=None):
+        """prof: [(z, r)] from the bottom up (z may go back down); mat(r, c) or a name."""
+        rows = [[self.p(360 * c / seg, r * (wob(360 * c / seg, i) if wob else 1), z, k) for c in range(seg)] for i, (z, r) in enumerate(prof)]
+        o = self.add(sg_grid, rows, mat, closed=True)
+        b_ = _sbm.new(); b_.from_mesh(o.data)
+        _sbm.ops.remove_doubles(b_, verts=b_.verts[:], dist=1e-5)
+        _sbm.ops.recalc_face_normals(b_, faces=b_.faces[:])
+        b_.to_mesh(o.data); b_.free()
+        return o
+
+    def lining(self, r=0.106, top=1.76):
+        self.add(sg_grid, [[self.p(a, w, z, 1.08) for a in range(0, 360, 36)] for z, w in ((1.525, r * .66), (1.60, r * .88), (1.69, r), (top, r))],
+                 "shadow", closed=True, hint=lambda q: q - _sV((0, self.hy, q.z)))
+
+    def kabuto(self, main, trim, rx=0.138, ry=0.156, zr=1.728, zt=1.905, ribs=10, brim=0.044, flare=0.092, drop=0.176, lames=4, lift=0.010):
+        """A ribbed war helmet with a peak and a flaring plated neck guard."""
+        hy = self.hy
+
+        def bowl(an, t, off=0.0):
+            k = _sm.cos(t * _sm.pi / 2) ** 0.80
+            return _sV((_sm.sin(an) * (rx + off) * k, hy - _sm.cos(an) * (ry + off) * k, zr + (zt - zr) * _sm.sin(t * _sm.pi / 2) + off * t))
+        st = 360 / ribs
+        angs = [a * st + d for a in range(ribs) for d in (-3.5, 3.5, st / 2)]
+        rows = [[bowl(_sR(a), t, o + (0.006 if i % 3 == 2 and t > 0.14 else 0)) for i, a in enumerate(angs)] for t, o in
+                ((0.0, -0.012), (0.0, 0.012), (0.13, 0.013), (0.15, 0.0), (0.45, 0), (0.74, 0), (0.95, 0))]
+        self.add(sg_grid, rows, lambda r, c: trim if r < 3 else ("shadow" if c % 3 == 0 else main), closed=True, hint=lambda p: p - _sV((0, hy, 1.74)))
+        self.add(sg_ball, _sV((0, hy, zt - 0.006)), 0.034, trim, 10, 4, (1, 1, 0.8))
+        if brim:
+            pk = [[_sV((_sm.sin(_sR(a)) * (rx + o * _sm.cos(_sR(a) * 0.9) ** 0.5), hy - _sm.cos(_sR(a)) * (ry + o), zr + dz + 0.012 * (a / 70) ** 2))
+                   for a in range(-70, 71, 14)] for o, dz in ((0, .016), (brim * .6, .010), (brim, -.002), (brim * .98, -.012), (0, -.004))]
+            self.add(sg_grid, pk, lambda r, c: ("shadow" if r == 3 else trim if r == 2 else main),
+                     hint=lambda p: _sV((0, -0.3, 1)) if p.z > zr - 0.003 else _sV((0, 0, -1)))
+        if lames:
+            def nape(s, u):
+                an = _sR(68 + 224 * u)
+                fl = 0.010 + flare * s ** 0.85
+                return (_sV((_sm.sin(an) * (rx + fl), hy - _sm.cos(an) * (ry + fl * 0.8), zr + 0.012 - drop * s + 0.030 * s * abs(2 * u - 1) ** 3)),
+                        _sV((_sm.sin(an), -_sm.cos(an), 0.45)).normalized())
+            self.add(sg_plates, nape, lames, 11, main, trim, lift=lift, edge=0.22)
+
+    def horn(self, pts, r, mat, base=None, n=8, sides=8, mirror=True):
+        """A thick tapering horn through (x, y from the head's centre, z) points, on both sides."""
+        rr = [r * x for x in np.interp(np.linspace(0, 1, n + 1), [0, .12, .35, .6, .8, .93, 1], [.92, 1, .86, .68, .46, .24, 0])]
+        for sg in ((1, -1) if mirror else (1,)):
+            self.add(sg_sweep, sg_curve([_sV((sg * x, self.hy + y, z)) for x, y, z in pts], n), [float(x) for x in rr],
+                     lambda i, j: base if base and i < 2 else mat, sides, cap=False)
+
+    def lock(self, an, z0, out, fall, r, mat, r0=0.104, lift=0.02, swing=0.0, flat=0.62, n=6, tip=0.75):
+        """One fat lock of hair: from the scalp at (an, z0), out by `out`, down by `fall`, its tip turned by `swing` degrees."""
+        pts = [self.p(an, r0 - 0.012, z0), self.p(an + swing * .2, r0 + out * .7, z0 + lift), self.p(an + swing * .6, r0 + out, z0 - fall * .45),
+               self.p(an + swing, r0 + out * tip, z0 - fall)]
+        rr = [float(x) * r for x in np.interp(np.linspace(0, 1, n + 1), [0, .3, .6, .85, 1], [.75, 1, .92, .55, 0])]
+        self.add(sg_sweep, sg_curve(pts, n), rr, mat, 6, flat=flat, up=lambda p: _sV((p.x, p.y - self.hy, 0.05)), cap=False)
+
+    def scalp(self, mat, r=0.108, lo=1.66, top=1.842, front=1.755, seg=16):
+        """A smooth cap of hair or cloth: low at the back, up at the hairline."""
+        rows = []
+        for t in (-0.06, 0.0, 0.3, 0.6, 0.85, 1.0):
+            row = []
+            for c in range(seg):
+                a = 360 * c / seg
+                f_ = 0.5 + 0.5 * _sm.cos(_sR(a))
+                z0 = lo + (front - lo) * sg_ss(0.35, 0.85, f_)
+                tt = max(t, 0)
+                row.append(self.p(a, max(r * _sm.cos(tt * _sm.pi / 2) ** .75, 0.002) - (0.02 if t < 0 else 0), z0 + (top - z0) * _sm.sin(tt * _sm.pi / 2)))
+            rows.append(row)
+        self.add(sg_grid, rows, mat, closed=True, hint=lambda p: p - _sV((0, self.hy, 1.70)))
+
+    def hood(self, mat, hem, peak=(0.03, 1.95), wide=0.150, op=62, lo=1.50, folds=0.0):
+        """A tall soft hood: open at the face, closed to a rounded crown at peak (y back, z), with a thick rolled hem."""
+        zs = [lo, 1.57, 1.65, 1.72, 1.78, 1.83, 1.83 + (peak[1] - 1.83) * .55, peak[1]]
+        wd = [wide * 1.10, wide * 1.04, wide, wide * .98, wide * .92, wide * .80, wide * .46, 0.012]
+        ops = [op * .55, op * .88, op, op * .95, op * .62, 4, 0, 0]
+        cy = [0.0, 0.0, 0.0, 0.004, 0.010, peak[0] * .4, peak[0] * .8, peak[0]]
+        for off, m_ in ((0.0, mat), (-0.014, "shadow")):
+            rows = []
+            for z, w, o_, c_ in zip(zs, wd, ops, cy):
+                row = []
+                for c in range(17):
+                    a = o_ + (360 - 2 * o_) * c / 16
+                    q = self.p(a, max(w + off + folds * _sm.cos(_sR(a * 6)) * (z < 1.7), 0.004), z + (off if z > 1.84 else 0))
+                    q.y += c_
+                    row.append(q)
+                rows.append(row)
+            self.add(sg_grid, rows, m_, hint=(lambda p: p - _sV((0, self.hy, min(p.z, 1.75)))) if off == 0 else
+                     (lambda p: _sV((0, self.hy, 1.70)) - p))
+            if off == 0:
+                rim = [row[0] for row in rows[:6]] + [(rows[5][0] + rows[5][-1]) / 2] + [row[-1] for row in rows[:6]][::-1]
+                rim = rim[:5] + [rim[6]] + rim[8:]
+        self.add(sg_sweep, sg_curve(rim, 16), [0.012] + [0.015] * 15 + [0.012], hem, 6, up=lambda p: _sV((p.x, p.y - self.hy - 0.05, 0)))
+
+    def ring(self, c, r, t, mat, gap=28, n=14, face=(0, -1, 0), flat=0.7):
+        """The town's crest: a brushed ring that is not closed."""
+        c = _sV(c) + _sV((0, self.hy, 0))
+        self.add(sg_sweep, [c + _sV((r * _sm.sin(_sR(gap + (360 - 2 * gap) * i / n)), 0, r * _sm.cos(_sR(gap + (360 - 2 * gap) * i / n)))) for i in range(n + 1)],
+                 [t * .5] + [t] * (n - 1) + [t * .5], mat, 6, up=_sV(face), flat=flat)
+
+    def done(self, name):
+        sg_plain(name, self.o)
+        return self.o
+
+
+# ================================================================ chest armour and shoulder shields
+def sg_sode(T, sg, main, trim, cord, n=5, size=1.0, under="shadow", scallop=0.0, length=0.226, knots=True):
+    """A curved shoulder shield of n rows round the upper arm (T-pose), with a round cap over the joint. sg: 1 left, -1 right."""
+    s_ = "l" if sg > 0 else "r"
+
+    def surf(s, u):
+        an = _sR(-100 + 200 * u)
+        x = 0.190 + length * s + scallop * abs(_sm.sin(_sm.pi * 4 * u)) * s
+        w = (0.142 + 0.030 * _sm.sin(_sm.pi * (0.25 + 0.6 * s))) * size
+        h = (0.112 + 0.024 * _sm.sin(_sm.pi * (0.30 + 0.5 * s)) + 0.016 * s) * (0.5 + 0.5 * size)
+        ca, sa = _sm.cos(an), _sm.sin(an)
+        return (_sV((sg * x, 0.065 + w * abs(sa) ** 0.85 * (1 if sa > 0 else -1), 1.441 + h * (abs(ca) ** 0.85 * (1 if ca > 0 else -1)))),
+                _sV((0.22 * sg, sa, ca)).normalized())
+    out = [sg_plates(T + "sode_" + s_, surf, n, 8, main, trim, lift=0.013, edge=0.22, under=under)]
+    rows = []
+    for t in (0.0, 0.35, 0.72, 1.0):
+        row = []
+        for c in range(9):
+            p, n_ = surf(0.0, c / 8)
+            p0 = _sV((sg * 0.128, 0.065 + (p.y - 0.065) * 0.35, 1.441 + 0.070))
+            row.append(p0.lerp(p, t) + _sV((0, 0, 1)) * 0.040 * _sm.sin(_sm.pi * t) * max(n_.z, 0) + n_ * 0.013 * t)
+        rows.append(row)
+    rows.append([q - _sV((0, 0, 0.010)) - surf(0, c / 8)[1] * 0.012 for c, q in enumerate(rows[-1])])
+    out.append(sg_grid(T + "cap_" + s_, rows, lambda r, c: (under if r == 3 else trim if r == 2 else main), hint=lambda p: p - _sV((sg * 0.20, 0.065, 1.40))))
+    if knots:
+        kn = [surf((k + 0.34) / n, u) for k in range(1, n) for u in (0.24, 0.5, 0.76)]
+        out.append(sg_studs(T + "cords_" + s_, [(p + d * 0.006, d) for p, d in kn], 0.015, 0.012, cord))
+    return [_civ_rigid(o, "upperarm." + s_) for o in out], surf
+
+
+def sg_do(T, main, trim, shirt, lames=4, under="shadow", breast=True, top=1.262, swell=0.024):
+    """A rounded chest armour: belly rows all round, one smooth swelling plate front and back, over a dark undershirt."""
+    out = [_civ_dec(shell(T + "shirt", _civ_faces("torso", "neck"), 0.012, shirt, smooth=8, clear=0.010), 260, 0.010)]
+    belly = sg_plates(T + "belly", lambda s, u: sg_trunk(2 * _sm.pi * u, top - (top - 1.012) * s, 0.032 + 0.014 * _sm.sin(_sm.pi * s)),
+                      lames, 18, main, trim, lift=0.011, closed=True, edge=0.18, back=False, under=under)
+    out.append(_civ_skinw(sg_out(belly, 0.020)))
+    for nm, cen in (("breast", 0.0), ("back", 180.0)) if breast else ():
+        g_ = []
+        for r in range(8):
+            t = r / 7
+            z = 1.440 - (1.440 - top + 0.008) * t
+            ha = 62 * (0.70 + 0.52 * sg_ss(0.0, 0.75, t))
+            row = []
+            for c in range(11):
+                u = 2 * c / 10 - 1
+                p, d = sg_trunk(_sR(cen + ha * u), z, 0.038 + swell * _sm.sin(_sm.pi * min(t * 0.75 + 0.2, 1)) * (1 - u * u))
+                if abs(u) == 1 or r in (0, 7):
+                    p -= d * 0.018
+                p.z += -0.020 * (1 - u * u) * (1 - t)
+                row.append(p)
+            g_.append(row)
+        out.append(_civ_skinw(sg_out(sg_grid(T + nm, g_, lambda r, c: trim if r == 0 or c in (0, 9) else main,
+                                            hint=lambda p: p - _sV((0, SG_YC, p.z))), 0.020)))
+    return out
+
+
+# ================================================================ forearms, shins, feet, wide sleeves
+def sg_arms(T, main, trim, under, plates=3, splints=(-48, 0, 48), r0=0.058, cap=True):
+    """A pair of armoured forearms: rows of soft plates with raised splints. Each side is one object."""
+    out = []
+    for s_, sg in (("l", 1), ("r", -1)):
+        a, b = BV[f"lowerarm.{s_}"], BV[f"wrist.{s_}"]
+        prof = lambda s: r0 + 0.012 * s
+        o = [sg_guard(T + f"kote_{s_}", a, b, f"lowerarm.{s_}", 0.10, 0.97, plates, prof, under, trim, cols=10, clear=0.018, lift=0.006)]
+        for k, an in enumerate(splints):
+            d = _sV((0, _sm.sin(_sR(an)), _sm.cos(_sR(an))))
+            path = [a.lerp(b, 0.14 + 0.76 * i / 4) + d * (prof(i / 4) + 0.009 + 0.004 * _sm.sin(_sm.pi * i / 4)) for i in range(5)]
+            o.append(_civ_rigid(sg_sweep(T + f"splint_{s_}{k}", path, [0.013, 0.021, 0.022, 0.021, 0.013], main, 6, flat=0.55, up=d), f"lowerarm.{s_}"))
+        if cap:  # a round plate over the elbow's back
+            o.append(sg_dome(T + f"elbow_{s_}", a + _sV((sg * 0.012, 0.050, 0.018)), _sV((0, 1, 0.35)), _sV((1, 0, 0)), 0.052, 0.026, main, trim, f"lowerarm.{s_}", 10))
+        out.append(sg_join(T + f"forearm_{s_}", o))
+    return out
+
+
+def sg_legs(T, main, trim, under, plates=3, splints=(-44, 0, 44), knee=0.074, puff=0.0):
+    """A pair of shin guards with raised splints and a round knee plate. Each side is one object."""
+    out = []
+    for s_, sg in (("l", 1), ("r", -1)):
+        a, b = BV[f"lowerleg.{s_}"], BV[f"foot.{s_}"]
+        mid_ = lambda t: _sV((sg * 0.089, float(np.interp(t, [0, 0.3, 1], [0.010, 0.030, 0.045])), a.z + (b.z - a.z) * t))
+        ps = lambda s: 0.078 + puff + 0.012 * _sm.sin(_sm.pi * min(s * 1.25, 1)) - 0.010 * s
+        o = [sg_guard(T + f"shin_{s_}", mid_(0), mid_(1), f"lowerleg.{s_}", 0.20, 0.92, plates, ps, under, trim, cols=12, clear=0.024, lift=0.006)]
+        for k, an in enumerate(splints):
+            d = _sV((_sm.sin(_sR(an)), -_sm.cos(_sR(an)), 0))
+            path = []
+            for i in range(5):
+                c = mid_(0.24 + 0.62 * i / 4)
+                hit, _, _, _ = BODY_BVH.ray_cast(c + d * 0.3, -d)
+                path.append(c + d * (max(ps(i / 4), (hit - c).length + 0.024) + 0.008))
+            o.append(_civ_rigid(sg_sweep(T + f"greave_{s_}{k}", path, [0.016, 0.026, 0.027, 0.025, 0.015], main, 6, flat=0.55, up=d), f"lowerleg.{s_}"))
+        if knee:
+            hit, _, _, _ = BODY_BVH.ray_cast(_sV((sg * 0.089, -0.6, 0.515)), _sV((0, 1, 0)))
+            o.append(sg_dome(T + f"knee_{s_}", hit + _sV((0, -0.022, 0)), _sV((0, -1, 0.10)), _sV((0, 0, 1)), knee, knee * 0.6, main, trim, f"lowerleg.{s_}", 12))
+        out.append(sg_join(T + f"shinguard_{s_}", o))
+    return out
+
+
+def sg_foot_table():
+    """Body foot outline on the left: stations from heel to toe, each (y, x middle, half width, top)."""
+    co = np.array([v.co[:] for v in body.data.vertices]) if "body" in globals() else None
+    if co is None:
+        co = np.array([FC[i][:] for i in range(len(FC))])
+    f = co[(co[:, 0] > 0.0) & (co[:, 2] < 0.115)]
+    y0, y1 = f[:, 1].max(), f[:, 1].min()
+    st = []
+    for t in np.linspace(0.04, 0.97, 9):
+        y = y0 + (y1 - y0) * t
+        b = f[abs(f[:, 1] - y) < 0.022]
+        st.append((y, (b[:, 0].min() + b[:, 0].max()) / 2, (b[:, 0].max() - b[:, 0].min()) / 2, b[:, 2].max()))
+    return y0, y1, st
+
+
+def sg_feet(T, kind, sock, sole, cord, plate=None, trim=None):
+    """A pair of feet. kind "tabi": split-toe sock on a straw sandal with thick thongs. "sabaton": lapped iron over the sock."""
+    y0, y1, st = sg_foot_table()
+    log(f"foot y {y0:.3f}..{y1:.3f} " + " ".join(f"({a:.3f},{b:.3f},{c:.3f},{d:.3f})" for a, b, c, d in st))
+    out = []
+    for s_, sg in (("l", 1), ("r", -1)):
+        o = []
+
+        def ring(y, cx, hw, top, off, n=12, split=0.0):
+            row = []
+            for k in range(n):
+                a = 2 * _sm.pi * k / n
+                x, z = _sm.sin(a), _sm.cos(a)
+                q = _sV((cx + abs(x) ** 0.8 * (1 if x > 0 else -1) * (hw + off), y, 0.012 + (top - 0.012 + off) * max(z, 0) ** 0.75 if z > 0 else 0.012 - 0.008 * abs(z) ** 0.5))
+                row.append(_sV((sg * q.x, q.y, q.z)))
+            return row
+        top = lambda i: min(st[i][3], [0.112, 0.112, 0.110, 0.104, 0.090, 0.074, 0.060, 0.050, 0.038][i])
+        rows = [ring(y0 + 0.016, st[0][1], st[0][2] * 0.72, 0.092, 0.0)] + [ring(*st[i][:3], top(i), 0.010) for i in range(9)]
+        rows.append(ring(y1 - 0.012, st[8][1], st[8][2] * 0.62, 0.030, 0.002))
+        cen = [sum(r, _sV()) / len(r) for r in rows]
+        rows = [[cen[0]] * 12] + rows + [[cen[-1]] * 12]
+        o.append(sg_grid(T + f"sock_{s_}", rows, sock, closed=True, hint=lambda p, cen=cen: p - min(cen, key=lambda q: (q - p).length)))
+        if kind == "tabi":  # the split between the big toe and the rest, as a thick dark seam
+            xs = lambda i: st[i][1] - st[i][2] * 0.38
+            o.append(sg_sweep(T + f"split_{s_}", [_sV((sg * xs(6), st[6][0], top(6) + 0.004)), _sV((sg * xs(7), st[7][0], top(7) + 0.006)), _sV((sg * xs(8), st[8][0], top(8) + 0.005)), _sV((sg * xs(8), y1 - 0.014, 0.020))],
+                              [0.003, 0.006, 0.007, 0.004], "shadow", 5))
+        so = []  # the sole: one rounded slab
+        for y, cx, hw in [(y0 + 0.022, st[0][1], st[0][2] * 0.75)] + [(q[0], q[1], q[2] + 0.018) for q in st] + [(y1 - 0.024, st[8][1], st[8][2] * 0.66)]:
+            so.append([_sV((sg * (cx + x * hw), y, z)) for x, z in ((-0.94, -0.006), (-1, 0.006), (-0.94, 0.018), (0.94, 0.018), (1, 0.006), (0.94, -0.006))])
+        sc_ = [sum(r, _sV()) / 6 for r in so]
+        so = [[sc_[0]] * 6] + so + [[sc_[-1]] * 6]
+        o.append(sg_grid(T + f"sole_{s_}", so, sole, closed=True, hint=lambda p, c=sc_: p - min(c, key=lambda q: (q - p).length)))
+        if kind == "tabi":
+            for sd in (1, -1):  # thongs from the split back to the sides, and one round the ankle
+                pts = [_sV((sg * (st[6][1] - st[6][2] * 0.38), st[6][0], top(6) + 0.010)), _sV((sg * (st[4][1] + sd * st[4][2] * 0.62), st[4][0], top(4) * 0.93 + 0.010)),
+                       _sV((sg * (st[3][1] + sd * (st[3][2] + 0.011)), st[3][0], 0.050)), _sV((sg * (st[2][1] + sd * (st[2][2] + 0.010)), st[2][0], 0.018))]
+                o.append(sg_sweep(T + f"thong_{s_}{sd}", sg_curve(pts, 7), 0.0085, cord, 6))
+        else:
+            for k, (i0, i1) in enumerate(((7, 8), (5, 7), (3, 5))):  # three lapped plates, the ankle's on top
+                pr = []
+                for i, of in ((i1, 0.016 + 0.004 * k), (i1, 0.026 + 0.004 * k), ((i0 + i1) // 2, 0.026 + 0.004 * k), (i0, 0.020 + 0.004 * k), (i0, 0.010)):
+                    y, cx, hw = st[i][:3]
+                    y -= 0.010 if i == i1 else 0
+                    pr.append([_sV((sg * (cx + _sm.sin(_sR(a)) * (hw + of)), y, 0.014 + (top(i) - 0.014 + of) * max(_sm.cos(_sR(a)), 0) ** 0.75)) for a in range(-90, 91, 20)])
+                o.append(sg_grid(T + f"plate_{s_}{k}", pr, lambda r, c: trim if r < 1 else plate, hint=lambda p, cx=st[i0][1]: p - _sV((sg * cx, p.y + 0.0, 0.0))))
+            o.append(sg_dome(T + f"cap_{s_}", _sV((sg * st[8][1], y1 + 0.006, 0.026)), _sV((0, -1, 0.5)), _sV((0, 0, 1)), 0.036, 0.022, plate, trim, f"foot.{s_}", 10, 1.25))
+        out.append(sg_join(T + f"foot_{s_}", [_civ_rigid(q, f"foot.{s_}") for q in o]))
+    return out
+
+
+def sg_sleeves(T, main, hem, inner, wide=0.135, start=0.300, end=0.700, back=0.045, folds=4):
+    """A pair of wide bell sleeves, open at the wrist, thick at the hem, falling to the back when the arm is down."""
+    out = []
+    for s_, sg in (("l", 1), ("r", -1)):
+        rows = []
+        for t, off in ((0.0, 0), (0.12, 0), (0.35, 0), (0.60, 0), (0.82, 0), (0.93, 0), (0.94, 0.007), (1.0, 0.007), (0.995, -0.010), (0.80, -0.014), (0.40, -0.016)):
+            r = 0.060 + (wide - 0.060) * sg_ss(0.10, 1.0, t) ** 0.9 + off
+            c = _sV((sg * (start + (end - start) * t), 0.066 + back * t ** 1.4, 1.441 - 0.010 * t))
+            rows.append([c + _sV((0, _sm.sin(a) * r * 1.12, _sm.cos(a) * r * (1 + 0.05 * t * _sm.cos(folds * a)))) for a in [2 * _sm.pi * k / 16 for k in range(16)]])
+        n = len(rows)
+        g = sg_grid(T + f"sleeve_{s_}", rows, lambda r, c: inner if r >= 8 else hem if r in (5, 6, 7) else main, closed=True, hint=None)
+        b_ = _sbm.new(); b_.from_mesh(g.data)
+        _sbm.ops.recalc_face_normals(b_, faces=b_.faces[:])
+        f = max((f for f in b_.faces if f.material_index == b_.faces[:][0].material_index), key=lambda f: f.calc_center_median().z)
+        if f.normal.z < 0:
+            _sbm.ops.reverse_faces(b_, faces=b_.faces[:])
+        b_.to_mesh(g.data); b_.free()
+        out.append(_civ_rigid(g, f"lowerarm.{s_}"))
+        # the upper sleeve: a soft tube from the shoulder to just past the elbow, its lower end inside the bell
+        up_ = [[_sV((sg * x, 0.065 + _sm.sin(a) * r * 1.08, 1.441 + dz + _sm.cos(a) * r)) for a in [2 * _sm.pi * k / 12 for k in range(12)]]
+               for x, r, dz in ((0.135, 0.070, 0.0), (0.165, 0.088, 0.004), (0.24, 0.086, 0.0), (0.33, 0.076, 0.0), (start + 0.025, 0.068, 0.0), (start + 0.03, 0.050, 0.0))]
+        out.append(_civ_rigid(sg_grid(T + f"upsleeve_{s_}", up_, main, closed=True, hint=lambda p: p - _sV((p.x, 0.065, 1.441))), f"upperarm.{s_}"))
+    return out
+
+
+def sg_seat(T, mat, zt=0.990, zb=0.800):
+    """The seat that joins loose trousers under a sash: one smooth closed bowl round the hips."""
+    rows = []
+    for t in (0, 0.3, 0.6, 0.82, 0.95, 1.0):
+        k = (1 - max(0, (t - 0.5) / 0.5) ** 2.4) ** 0.5
+        rows.append([_sV((_sm.sin(a) * (0.165 + 0.024 * min(t * 2, 1)) * max(k, 0.02), 0.012 - _sm.cos(a) * (0.128 + 0.014 * min(t * 2, 1)) * max(k, 0.02), zt + (zb - zt) * t)) for a in [2 * _sm.pi * i / 18 for i in range(18)]])
+    return [_civ_rigid(sg_grid(T + "seat", rows, mat, closed=True, hint=lambda p: p - _sV((0, 0.012, 0.93))), "hips")]
+
+
+def sg_robe(T, main, hem, inner, z0=1.010, z1=0.230, flare=0.150, folds=9, depth=0.055, gap=0.0, lean=0.03):
+    """A long skirt: one thick bell of soft folds from the waist to the shins. gap > 0 opens it down the front by so many degrees."""
+    rows = []
+    m = 36
+    for t, o in ((0, 0), (0.12, 0), (0.3, 0), (0.5, 0), (0.7, 0), (0.87, 0), (0.93, 0), (0.935, 0.008), (1.0, 0.008), (0.995, -0.012), (0.6, -0.014)):
+        row = []
+        for i in range(m + (1 if gap else 0)):
+            a = _sR(gap * t ** 0.7 + (360 - 2 * gap * t ** 0.7) * i / m) if gap else 2 * _sm.pi * i / m
+            f = 1 + depth * sg_ss(0.10, 0.9, t) * _sm.cos(folds * a)
+            rx = (0.172 + 0.052 * _sm.sin(_sm.pi * min(t * 1.6, 1) / 2) + flare * t ** 1.3) * f + o
+            ry = (0.128 + 0.046 * _sm.sin(_sm.pi * min(t * 1.6, 1) / 2) + flare * t ** 1.3) * f + o
+            row.append(_sV((_sm.sin(a) * rx, 0.012 + lean * t - _sm.cos(a) * ry, z0 + (z1 - z0) * t + 0.012 * _sm.cos(folds * a) * t)))
+        rows.append(row)
+    g = sg_grid(T + "robe", rows, lambda r, c: inner if r >= 9 else hem if r in (6, 7, 8) else main, closed=not gap, hint=None)
+    b_ = _sbm.new(); b_.from_mesh(g.data); _sbm.ops.recalc_face_normals(b_, faces=b_.faces[:])
+    f = max(b_.faces, key=lambda f: abs(f.calc_center_median().x) - abs(f.calc_center_median().z - 0.7))
+    if f.normal.x * f.calc_center_median().x < 0:
+        _sbm.ops.reverse_faces(b_, faces=b_.faces[:])
+    b_.to_mesh(g.data); b_.free()
+    return [_civ_skinw(g)]
+
+
+# ================================================================ weapons: grip at the origin, blade along +Z here (+Y in the file)
+def sg_blade(name, z0, L, w, curve, main="steel", edge="cloth_bone", spine="iron_dark", thick=0.0065, tip=0.10, n=9, widen=0.0):
+    """A curved single-edged blade: spine, ridge and a pale tempered edge. The edge looks to -Y here (+Z in the file)."""
+    rows = []
+    for i in range(n + 1):
+        t = i / n
+        ww = w * (1 + widen * _sm.sin(_sm.pi * min(t * 1.1, 1)))
+        k = 1.0
+        s_ = t * L
+        cy_ = curve * t * t
+        if s_ > L - tip:  # the point sweeps back to the spine
+            k = max(1 - ((s_ - (L - tip)) / tip) ** 1.6, 0.02)
+        sp = cy_ + ww * .5
+        th = thick * (0.55 + 0.45 * k) * (1 - .25 * t)
+        rows.append([_sV((x * th, sp - ww * q * k, z0 + s_)) for x, q in ((.75, 0), (1.0, .34), (.62, .70), (0, 1.0), (-.62, .70), (-1.0, .34), (-.75, 0))])
+    c = sum(rows[-1], _sV()) / 7
+    rows.append([c + _sV((0, 0, .004))] * 7)
+    rows.insert(0, [sum(rows[0], _sV()) / 7] * 7)
+    return sg_grid(name, rows, lambda r, c_: main if r > n - 2 else spine if c_ == 6 else edge if c_ in (2, 3) else main, closed=True,
+                   hint=lambda p: _sV((p.x * 30, 0, 0)) if abs(p.x) > .0015 else _sV((0, p.y - curve * min(max((p.z - z0) / L, 0), 1) ** 2, 0)))
+
+
+def sg_grip(T, za, zb, r, wrap, cord, trim, turns=6, guard=None, oval=1.25):
+    """A wrapped handle from za to zb: crossed cord as raised diagonal bands, a pommel cap, and a round guard of radius `guard`."""
+    ax = lambda z: _sV((0, 0, z))
+    out = [sg_sweep(T + "grip", [ax(za), ax((za + zb) / 2), ax(zb)], [r, r * .94, r], wrap, 8, up=_sV((0, 1, 0)), flat=oval)]
+    for sg in (1, -1):
+        n = turns * 6
+        out.append(sg_sweep(T + f"cord{sg}", [_sV((sg * _sm.sin(2 * _sm.pi * turns * .5 * i / n) * r * 1.02, _sm.cos(2 * _sm.pi * turns * .5 * i / n) * r * 1.02 * oval, za + .01 + (zb - za - .02) * i / n))
+                                              for i in range(n + 1)], .0055, cord, 4, up=lambda p: _sV((p.x, p.y, 0)), cap=False))
+    out.append(sg_sweep(T + "cap", [ax(za - .022), ax(za - .016), ax(za + .010), ax(za + .014)], [r * .75, r * 1.18, r * 1.2, r], trim, 8, up=_sV((0, 1, 0)), flat=oval))
+    if guard:
+        out.append(sg_sweep(T + "guard", [ax(zb - .003), ax(zb), ax(zb + .010), ax(zb + .013)], [guard * .86, guard, guard, guard * .86], trim, 14, up=_sV((0, 1, 0)), flat=1.12))
+        out.append(sg_sweep(T + "collar", [ax(zb + .010), ax(zb + .040)], [r * .92, r * .80], "iron_grey", 8, up=_sV((0, 1, 0)), flat=oval))
+    return out
+
+
+def sg_band(name, z, r, h, mat, seg=10):
+    ax = lambda q: _sV((0, 0, z + q))
+    return sg_sweep(name, [ax(-h), ax(-h * .6), ax(h * .6), ax(h)], [r * .75, r, r, r * .75], mat, seg, up=_sV((0, 1, 0)))
+
+
 # ================================================================ handing over
 def sg_plain(fname, objs, paint=None):
     """Write the objects as one plain GLB: no bones, no weights, no build shapes, in the T-pose, one flat colour each."""
