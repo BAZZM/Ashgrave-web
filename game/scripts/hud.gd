@@ -595,7 +595,8 @@ func _draw() -> void:
 
 	var ui: float = 1.0 - clampf(duel.cinematic * 2.0, 0.0, 1.0)
 	var crowd := _crowd()
-	if ui > 0.01 and not _result_shown:
+	# Not under the pause page: its title and help line share the rows of the name panel and the attack's name.
+	if ui > 0.01 and not _result_shown and not duel.paused:
 		_draw_meters(s)
 		if crowd:
 			_gread().draw(self, duel, s, _clock)
@@ -702,9 +703,10 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 	if _result_shown:
 		_draw_result(s)
 	elif ui > 0.01 or (duel.e_state == Duel.EState.FINISHER and duel.def.kind == "guardian"):
-		_draw_buttons()
 		if duel.paused:
 			_draw_pause(s)
+		else:
+			_draw_buttons()
 
 
 ## The lowest HUD row the foe's name panel covers: the plate and the line under it, and in the cel look the attack's
@@ -841,6 +843,11 @@ func _desk_end(r: Dictionary) -> void:
 		var c := _desk_origin() + Vector2(rr.get_center().x, rr.end.y) * DESK_K + Vector2(0, 4)
 		var t: String = PAD_KEYS[key] if Look.pad() else DESK_KEYS[key]
 		var w := body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		# The upper discs stand over the dodge charges: their key goes beside them (outward, under the count), not below.
+		if key in ["flask", "spell"]:
+			c = _desk_origin() + Vector2(rr.position.x, rr.get_center().y) * DESK_K + Vector2(-w * 0.5 - 8, -8)
+		elif key in ["super", "ranged"]:
+			c = _desk_origin() + Vector2(rr.end.x, rr.get_center().y) * DESK_K + Vector2(w * 0.5 + 8, -8)
 		draw_string_outline(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		draw_string(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.ui("text", Color(1, 1, 1, 0.85)))
 
@@ -972,7 +979,7 @@ func _draw_telegraph(s: Vector2) -> void:
 		return
 	var since: float = duel.stats.time - duel.gesture_from
 	if duel.started and since < 7.0 and not _buttons():
-		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * 0.84), 22, Color(1, 1, 1, 0.85))
+		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * (0.67 if _desk() else 0.84)), 22, Color(1, 1, 1, 0.85))
 	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
 
@@ -1017,7 +1024,8 @@ func _draw_tutorial(s: Vector2) -> void:
 		msg = duel.teach_text
 	elif hint == "":
 		return
-	var c := Vector2(s.x * 0.5, s.y * 0.76 if Look.cel() else s.y * 0.7)
+	# Above the flask and surge discs, which on a desktop sit at the foot of the screen either side of the middle.
+	var c := Vector2(s.x * 0.5, s.y * 0.67 if Look.cel() else s.y * 0.7)
 	var motion := "DRAG" if _desk() else "SWIPE"
 	match hint:
 		"parry":
@@ -1081,7 +1089,7 @@ func _draw_pause(s: Vector2) -> void:
 		_text(rows[i][0], Vector2(cx, y + 44.0), 22, GOLD)
 		var arr: Array = rows[i][1]
 		for j in arr.size():
-			_arrow(Vector2(cx + (j - (arr.size() - 1) * 0.5) * 46.0, y + 78.0), arr[j], Color(1, 1, 1, 0.85), 20.0, 4.0)
+			_arrow(Vector2(cx + (j - (arr.size() - 1) * 0.5) * 72.0, y + 78.0), arr[j], Color(1, 1, 1, 0.85), 20.0, 4.0)
 
 
 func _draw_result(s: Vector2) -> void:
