@@ -27,6 +27,10 @@ const CROWN_R := 33.0
 const MIRE := Vector2(-180, 140)
 const MIRE_Y := 0.35
 const MIRE_R := 32.0
+## The Cinder Stair in the Ashlands (overworld_cinder.gd): the same three.
+const CINDER := Vector2(48, -200)
+const CINDER_Y := 1.4
+const CINDER_R := 24.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -396,6 +400,7 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(MIRE_Y, h, smoothstep(MIRE_R, MIRE_R + 12.0, Vector2(x, z).distance_to(MIRE)))
 	elif b == "ashlands":
 		h += 0.5 * sin(x * 0.2 + z * 0.13)
+		h = lerpf(CINDER_Y, h, smoothstep(CINDER_R, CINDER_R + 12.0, Vector2(x, z).distance_to(CINDER)))
 
 	if x > EAST_X:
 		h += moor_lift(x, z)

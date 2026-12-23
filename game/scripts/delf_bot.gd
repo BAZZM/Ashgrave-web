@@ -77,6 +77,9 @@ func run() -> void:
 	if "--mire" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--mire-shot=")):
 		await (load("res://scripts/mire_bot.gd") as GDScript).new(bots, ow).run()  # the drowned hamlet
 		return
+	if "--cinder" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--cinder-shot=")):
+		await (load("res://scripts/cinder_bot.gd") as GDScript).new(bots, ow).run()  # the Cinder Stair
+		return
 	if "--crown" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--crown-shot=")):
 		await (load("res://scripts/crown_bot.gd") as GDScript).new(bots, ow).run()  # the King's keep
 		return
