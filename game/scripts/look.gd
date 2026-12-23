@@ -591,7 +591,7 @@ const SKY_ART := {
 	"spa": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
 	"dale": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
 	"moor": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
-	"strid": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
+	"strid": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
 ## Where the moon stands: over the north-west, beside the tower as the road from town sees it.
