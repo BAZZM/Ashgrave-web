@@ -16,6 +16,7 @@ const Rules := preload("res://scripts/war_rules.gd")
 const Tune := preload("res://scripts/combat_tune.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Look := preload("res://scripts/look.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
 const SWIPE_MIN := 60.0
 ## Health bars and tells are drawn this near the hero, in metres.
 const NEAR := 26.0
@@ -334,7 +335,9 @@ func event(e: Dictionary) -> void:
 			if mine:
 				_holding = false
 				_gest.clear()
-				Run.captions.append("You are down. %s You come round %s." % ["Nothing was lost." if e.sack == "" else "Your %s lie in a grave sack where you fell." % (
+				ow.hud.announce("YOU WENT DOWN")
+				ow.hud._caption = ""  # what was being said gives way to it
+				Run.captions.push_front("You are down. %s You come round %s." % ["Nothing was lost." if e.sack == "" else "Your %s lie in a grave sack where you fell." % (
 					"bag, your garlic and your gear" if e.zone == "full" else "bag and your garlic"), "at your clan's banner" if e.to == "banner" else "in Ballusbag"])
 			elif by == me:
 				Run.xp_log.append("%s is down" % sim.players[who].name)
@@ -412,6 +415,7 @@ func frame(delta: float) -> void:
 	_clock += delta
 	_flash = maxf(_flash - delta, 0.0)
 	_open_flash = maxf(_open_flash - delta * 4.0, 0.0)
+	ow.mover.aside = lock != ""
 	for id: String in _face:
 		var to: String = _face[id]
 		if to == "" or not sim.players.has(to) or not sim.players.has(id):
@@ -487,7 +491,17 @@ func draw(h: WorldHud) -> void:
 		h.draw_rect(Rect2(Vector2.ZERO, s), col)
 	if lock != "":
 		var keys := "Swipe: strike     Hold: guard     Tap: dodge     Swipe up: deflect" if Look.touch() else "J strike     K heavy     F guard     Shift dodge     Q deflect"
-		h._text(keys, Vector2(s.x * 0.5, 222.0 if war.has_method("figure") else 132.0), 16, Color(1, 1, 1, 0.6))
+		_line(h, keys, 220.0 if war.has_method("figure") else 232.0)
+
+
+## A line of keys on a brush stroke, so it reads against any sky.
+func _line(h: WorldHud, words: String, y: float, col := Color.WHITE) -> void:
+	var w := ceilf((h.text_width(words, 17) + 70.0) / 40.0) * 40.0  # in steps: each width is a shape kept
+	if Look.cel():
+		InkUi.stroke(h, Rect2((h.size.x - w) * 0.5, y - 22.0, w, 32), InkUi.INK, 5, 0.78, "keys ")
+	else:
+		h.draw_rect(Rect2((h.size.x - w) * 0.5, y - 20.0, w, 28), Color(0, 0, 0, 0.55))
+	h._text(words, Vector2(h.size.x * 0.5, y), 17, col)
 
 
 ## The ink tell over whoever is winding up at the hero (or over the hero for an arrow): the stroke fills through the

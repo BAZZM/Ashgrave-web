@@ -375,6 +375,8 @@ func tick() -> void:
 		ow.hero_pos = Land.START
 		ow.terrain._update_chunks(true)
 		ow.mover._relocate(Land.START, "raid")
+		if not away and rules.phase != "over":
+			Run.captions.append("The raid goes on without you. Your camp is on the map (M).")
 	elif not auto:
 		_push = Vector3(p.x - at.x, 0, p.z - at.y) * 0.01
 
@@ -760,7 +762,7 @@ func draw(h: WorldHud) -> void:
 		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
 	if away:
 		if cannon.near() and rules.target(cannon.at()) != "" and not cannon.pulling:
-			h._text("E: load and fire     X: take the rope", Vector2(s.x * 0.5, 250), 16, Color(1, 1, 1, 0.75))
+			fight._line(h, "E: load and fire     X: take the rope", 290.0)
 		if Clan.stored(rules.clan) > 0:
 			_mark(h, _spot(rules._vault()) + Vector3(0, 2.6, 0), "THEIR VAULT", PAPER)
 	elif not rules.clan.is_empty():

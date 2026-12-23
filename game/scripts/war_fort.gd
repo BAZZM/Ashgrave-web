@@ -87,6 +87,11 @@ func choose(id: String) -> void:
 	pick = id
 
 
+## The bar's pieces, in order.
+func order() -> Array:
+	return ORDER
+
+
 func can_build() -> bool:
 	return sim.players.has(me) and sim.players[me].clan != ""
 
@@ -139,6 +144,12 @@ func place() -> void:
 	else:
 		war._send({"c": "build", "k": _plan.k, "tier": _plan.tier, "a": _plan.a, "b": _plan.b, "o": _plan.c})
 	Sfx.ui("ui_click" if _plan.why == "" else "ui_close")
+
+
+## Asked by the camera (overworld_terrain.gd clear_line), as of home building: how far it sees before a piece of the
+## fort. Forts are open ground to it. Without this the call failed and the camera sat on the hero's shoulders.
+func sight(_a: Vector2, _b: Vector2, _over: float) -> float:
+	return 1.0
 
 
 ## Take down the clan's piece nearest the spot in front of the hero.

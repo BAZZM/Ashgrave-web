@@ -146,6 +146,12 @@ var _f_moved := 0.0
 var _f_want := 0.0
 var _look := Vector2.ZERO
 var _cam_done := false
+## Asked for each frame by a fight in the land (war_fight.gd) while a foe is locked: the view swings to the hero's right
+## and up a little, so the foe in front is not behind the hero's back.
+var aside := false
+var _aside := 0.0
+const ASIDE_TURN := 0.42
+const ASIDE_UP := 0.5
 ## Dash state: _dash_t is seconds into the dash, or -1 when not dashing.
 var _dash_t := -1.0
 var _dash_dir := Vector3.ZERO
@@ -942,6 +948,9 @@ func _camera(delta: float) -> void:
 	var showcase: bool = ow.hud != null and ow.hud.screen in ["bag", "shop"]
 	var moving: bool = ow.started and ow.hud != null and ow.hud.screen == "" and not ow._leaving
 	var yaw := ow.cam_yaw + (Look.title_yaw(ow._t) if not ow.started else 0.0)
+	_aside = lerpf(_aside, 1.0 if aside else 0.0, clampf(delta * 4.0, 0.0, 1.0))
+	aside = false
+	yaw += _aside * ASIDE_TURN
 	var back := Vector3(sin(yaw), 0, cos(yaw))
 	# Look-ahead: the view leans toward where the hero is going.
 	var ahead := (_vel * LOOK_TIME).limit_length(LOOK_MAX) if moving and not showcase else Vector2.ZERO
@@ -963,7 +972,7 @@ func _camera(delta: float) -> void:
 	if moving and not showcase and _dash_age < FOV_DASH_IN + FOV_DASH_OUT:
 		kick = _dash_age / FOV_DASH_IN if _dash_age < FOV_DASH_IN else 1.0 - (_dash_age - FOV_DASH_IN) / FOV_DASH_OUT
 	var d := 3.3 if showcase else lerpf(CAM_DIST, CAM_DIST_SPRINT, sprint) + minf(lift() * CAM_AIR_BACK, CAM_AIR_MAX)
-	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3 - Look.cam_drop(), 0)
+	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3 - Look.cam_drop() + _aside * ASIDE_UP, 0)
 	if not showcase:
 		# Pulled in before a house or the town wall: nearer but as high, so it looks down over the hero instead of up its back.
 		var k: float = ow.terrain.clear_line(ow.hero_pos, want)
