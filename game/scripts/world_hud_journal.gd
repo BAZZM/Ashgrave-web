@@ -157,8 +157,11 @@ func draw(s: Vector2) -> void:
 	var p := h._shade(s)
 	var page := h._jr_page
 	h._text("QUESTS", p.position + Vector2(28, 60), 38, GOLD, false)
-	h._box(_close_rect())
-	h._text("CLOSE", _close_rect().get_center() + Vector2(0, 7), 19, Color.WHITE)
+	if h._paper:
+		h._close_button(_close_rect())
+	else:
+		h._box(_close_rect())
+		h._text("CLOSE", _close_rect().get_center() + Vector2(0, 7), 19, Color.WHITE)
 	var y := p.position.y + 100.0
 	for i in _pages[page]:
 		var e: Dictionary = _entries[i]
@@ -177,8 +180,10 @@ func draw(s: Vector2) -> void:
 		y += e.h + GAP
 	if _pages.size() > 1:
 		h._text("Page %d of %d" % [page + 1, _pages.size()], Vector2(p.get_center().x, p.end.y - 40), 20, Color(1, 1, 1, 0.7))
-		h._box(_prev_rect(), page > 0)
-		h._text("PREV", _prev_rect().get_center() + Vector2(0, 7), 19, Color.WHITE if page > 0 else Color(1, 1, 1, 0.35))
 		var more := page < _pages.size() - 1
-		h._box(_next_rect(), more)
-		h._text("NEXT", _next_rect().get_center() + Vector2(0, 7), 19, Color.WHITE if more else Color(1, 1, 1, 0.35))
+		if page > 0 or not h._paper:
+			h._box(_prev_rect(), page > 0)
+			h._text("PREV", _prev_rect().get_center() + Vector2(0, 7), 19, Color.WHITE if page > 0 else Color(1, 1, 1, 0.35))
+		if more or not h._paper:
+			h._box(_next_rect(), more)
+			h._text("NEXT", _next_rect().get_center() + Vector2(0, 7), 19, Color.WHITE if more else Color(1, 1, 1, 0.35))

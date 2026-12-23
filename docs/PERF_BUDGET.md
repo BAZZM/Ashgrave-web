@@ -44,7 +44,7 @@ resources (49), objects, textures and wasm heap are flat on dev and on the branc
 
 Thresholds after the warm-up cycle, per cycle: wasm heap 2 MB (bytes in use since Build 16; see the heap step section), JS heap 10 MB, renderer
 20 MB, nodes 25, orphans 0, textures 0.25 MB, objects 150, resources 2. Ceilings: wasm heap
-128 MB, video 30 MB (320x180; 27.5 since 16 Dec 2026, "Figures share one mesh on every tier"), phone title video 48 MB. The soak runs with sound on (as
+128 MB, video 30 MB (320x180; 27.5 since 16 Dec 2026, "Figures share one mesh on every tier"; since 23 Dec 2026 heap 168 MB and video 57 MB for the redrawn town and cast, the owner's choice), phone title video 48 MB. The soak runs with sound on (as
 after a first tap): with a suspended audio context no sound ends and the engine keeps a
 copy of each, a headless artifact.
 
@@ -275,7 +275,7 @@ banner's report code (`node tools/crumb_test.js --decode CODE`) and the crumb's 
 canvas, dpr, device memory and GPU fields are for this.
 
 ## 2D item buffer size (lane G4a, 15 Nov)
-The Compatibility renderer keeps several 2D instance buffers of `rendering/gl_compatibility/item_buffer_size` items (default 16,384) at 128 bytes an item, about 2.1 MB each, and adds one when the GPU lags, never freeing it; this game draws few 2D items. `game/project.godot` now sets `gl_compatibility/item_buffer_size=1024`. A frame with more items is split into batches, not cut: checked by drawing the skills screen, map, quests, title, land HUD, tower map and a duel HUD (hit text, damage numbers) at the default, 1024 and even 64, and the pictures match.
+The Compatibility renderer keeps several 2D instance buffers of `rendering/gl_compatibility/item_buffer_size` items (default 16,384) at 128 bytes an item, about 2.1 MB each, and adds one when the GPU lags, never freeing it; this game draws few 2D items. `game/project.godot` sets `gl_compatibility/item_buffer_size=4096` (it was 1024 until 23 Dec 2026). **Keep it well above what any screen draws.** Godot 4.5.2 has a fault here: when the last item of a frame lands exactly on the end of a buffer (1,024, 2,048 ...), the frame is dropped but its batches are kept, pointing at commands the next frame frees, and the game dies (`Parameter "pb" is null`, then a FATAL index; `rasterizer_canvas_gles3.cpp`, `_render_items`, the `index == 0` return). A letter is an item, and its outline another. War with a cannon in reach drew 1,024 (`war-raid` found it); the land's map draws about 924, the land in play up to 680. A frame with more items is split into batches, not cut: checked by drawing the skills screen, map, quests, title, land HUD, tower map and a duel HUD (hit text, damage numbers) at the default, 1024 and even 64, and the pictures match.
 
 Measured in headless Chromium, 844x390 at dpr 3, `--perflog`, MB (bytes / 1,048,576), buffers (`RENDER_BUFFER_MEM_USED`) and video (textures + buffers):
 
@@ -302,7 +302,7 @@ and `?quality=full` or `?quality=safe` overrides it for one visit.
 
 | | Desktop (Full) | Phone (Safe) |
 |---|---|---|
-| Download | core pack + engine; in a look that is not the cel one, also the add-on (`desk_<hash>.wasm`) | core pack + engine |
+| Download | core pack + engine + the drawn map pieces (`land_<hash>.wasm`, 0.2 MB); in a look that is not the cel one, also the add-on (`desk_<hash>.wasm`) | core pack + engine |
 | Ground, water, tree and rig grain textures | only in the looks that are not the cel one (`?look=a`, `?look=classic`), from the add-on; the default cel look draws flat | no (flat colour) |
 | Shadows, shadow atlas | on, 1024 | off, released |
 | Pixel-ratio cap | 2 | 1.5 |
@@ -316,6 +316,19 @@ and `?quality=full` or `?quality=safe` overrides it for one visit.
 beside the game pack and hands it to the engine as `desk.pck` before the engine starts. `Quality.addon()` mounts it the
 first time a texture is asked for (`TexKit.tex`, `RigVisual._detail_tex`); if it is absent or the fetch failed the game
 draws flat, as Safe.
+
+**Since 23 Dec 2026 every desktop fetches it.** `game/desk/` holds its first assets (Toffley's rocks, gates and pines), so
+`DESK_ALL` is 1 and the default look fetches the add-on on the desktop tier too, about 3 MB more; the phone tier never does.
+The next paragraph is how it was before.
+
+**What else is in it (23 Dec 2026).** `DESK_FILES` in `tools/build.py` lists files that stay where they lie under `game/` but
+go in the add-on, as only the desktop tier reads them: the full models of the clan forts,
+ the drawn world's scripts (ground ink, dress, town, spots) and the installed desktop build's own scripts. What loads one asks `Kit.dressed()` or `Quality.addon()` first; when the add-on did not arrive, the
+desktop tier draws the phone's world. Add to the list, and never `preload` what is on it.
+
+`land_<hash>.wasm` is a second small add-on, `game/land/`: the town and land pieces drawn in Blender
+(`tools/land_parts.py`). The page fetches it on the Full tier in every look and the game mounts it (`Quality.land()`);
+without it `Kit.dressed()` is false and the land is drawn plain, as on a phone.
 
 **Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
 flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
@@ -960,6 +973,29 @@ comments out is the same walk and would be a smaller saving. The other tooling c
 (`soak_bot`, `pin_bot`, `tex_looktest`, the rig checks: all `load()`). The debug hooks inside runtime scripts
 (`CODE.md` counts 261 lines) and the look-test part of `tex_kit.gd` are still compiled with their scripts.
 
+## The text of compiled scripts (22 Dec 2026)
+
+The engine keeps the text of every loaded script at four bytes a character, and needs it only to compile. `perf.gd`
+(`_drop_source`, every 2 s) now empties `source_code` on each script in `game/scripts/` that is already compiled. The
+running code, its constants and its line numbers in errors are untouched, and a script loaded later that uses an earlier one
+reads that one's file again. At the title 63 scripts held 979,830 characters, about 3.9 MB. `--keep-source` (debug)
+leaves the text alone, for measuring. **Nothing in the game may read a script's `source_code`.**
+
+Phone tier, malloc in use, MB, one run each; "solid ground" is the Delf build before this change:
+
+| Stop | Build 30 | Solid ground | After |
+|---|---|---|---|
+| title | 78.7 | 77.8 | 74.7 |
+| land-village | 68.4 | 69.4 | 64.6 |
+| land-forest | 67.0 | 67.9 | 63.0 |
+| land-marsh | 67.5 | 68.4 | 63.5 |
+| land-quarry | 67.8 | 68.9 | 64.1 |
+| duel-solo | 75.0 | 76.5 | 69.2 |
+| tower | 66.1 | 67.6 | 60.4 |
+| duel-pack | 69.5 | 71.1 | 64.1 |
+
+No limit was changed. Lowering them by the rule waits until the open work of 22 Dec is merged.
+
 ## The HUD split (lane N2, 4 Dec 2026)
 
 Stage 4 item 4. `world_hud.gd` (1,354 lines) is now a hub of 430 lines (state, input, the drawing primitives, which
@@ -1050,3 +1086,121 @@ Malloc in use the same within 0.2 MB outside the stops that spread; video the sa
 (18.6 to 18.1 MB at Full, 12.2 to 11.8 at Safe: the seven torch posts and seven orbs now share one mesh each). The pack is 4.59 MB in gzip,
 as before. Limits unchanged. Golden shots before and after (g3 views, regions, road, tower hall, house wall) differ
 only by the run-to-run noise of the ash, the lantern's flicker and the hero's idle.
+
+## Dressing one at a time, and villagers who leave with the town (23 Dec 2026)
+
+Phone tier only (quality `safe`); the desktop tier is unchanged. Read on the third combined build (2b9d301), and for the
+second change with the east land (d28c2ee) on top.
+
+- **The title's peak** (malloc 80.4 MB against 77, video 29.1 against 27) was read while every figure in town was being
+  dressed at once, each outfit's files and raw pieces in memory together; what the dressed town keeps had not grown. A crowd
+  figure whose outfit is not being made now waits in `mj_figure.gd`'s `_line` until the outfit before it is done and its
+  files are let go; the hero and anyone in a duel go first. Title 67.6 MB and 22.9 MB video.
+- **The three villagers who walk the town's loops** stayed in memory over the whole land, about 1.2 MB of video and 0.4 MB
+  of malloc at stops they can't be seen from. They go when the hero is 130 units from the town's middle and are back at 105
+  (`overworld_places.gd` `_tick_walkers`). The Delf 19.6 to 18.4 MB video, the forest 17.8 to 16.8, the marsh 19.1 to 17.9.
+
+## Lighter clothes on phones, shared letters, and what a hidden body holds (23 Dec 2026)
+
+Phone tier only; the desktop draws as before. Before: the combined build 3719006 (twelve phone readings over). After: this change on c7957d7, the next one:
+
+| stop | malloc MB, limit | before | after | video MB, limit | before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| title | 77 | 70.4 | 69.0 | 27 | 24.4 | 19.5 |
+| land-village | 69 | 69.2 | 64.3 | 23.5 | 26.9 | 17.1 |
+| land-meadow | 70 | 71.2 | 65.8 | 24.5 | 28.6 | 17.2 |
+| land-forest | 67 | 67.5 | 63.2 | 20 | 18.6 | 14.2 |
+| land-marsh | 68 | 68.2 | 63.7 | 20 | 20.6 | 14.7 |
+| land-quarry | 68 | 68.7 | 64.4 | 20 | 22.7 | 15.8 |
+| land-ruins | 76 | 72.1 | 65.9 | 25.5 | 22.5 | 15.6 |
+| land-ashlands | 74 | 71.4 | 64.5 | 25 | 19.3 | 14.4 |
+| duel-solo | 78 | 76.9 | 67.3 | 25 | 28.0 | 16.5 |
+| tower | 66 | 66.7 | 63.4 | 17 | 18.0 | 14.0 |
+| duel-pack | 73 | 70.8 | 67.9 | 21 | 20.2 | 15.7 |
+
+- **Lighter clothes.** The redrawn cast's joined figures are about 6,500 vertices each, 0.5 MB with the bent copy the
+  renderer keeps. `tools/low_figures.mjs` makes `models/low/`, every piece with about half its triangles (build sliders, bones
+  and colours kept), and `models/low/index.json`, which `mj_figure.gd` reads first on a phone. A piece the list does not
+  name is worn as the desktop wears it, so a new piece works before the tool is run, only heavier. Run
+  `node tools/low_figures.mjs` after adding or changing a piece; `--check` says whether it is needed.
+- **Hidden bodies.** A skinned mesh that is not drawn still has its bent copy in video memory. Once the outfit is on, the
+  KayKit body under it lets its meshes go (`_take_over`).
+- **Letters.** Every size of a font is its own set of glyph pictures, 0.5 MB a size with its outline. The Safe HUDs were
+  meant to share three sizes (`LookUi.atlas_size`), but `world_hud.gd` did so only outside Cinderlight, and the cel look
+  counts as Cinderlight: it never happened. `_text_look`, `text_width` and `_wrap` share them now; measure text with
+  `text_width`, never at a size of your own. The title's and a closed menu's letters are let go (`LookUi.forget_glyphs`).
+- **The clothes' list.** 571 pieces had a dictionary each, 0.8 MB; alike rows are one row now.
+- **An outfit's files.** Up to 2.2 MB of piece files were held until the whole crowd was dressed. On a phone a piece's file
+  goes once the last figure waiting for it has read it (`_wanted`), and an outfit asks for four files at a time.
+- **The test robots** (0.13 MB) are in a pack of their own, `robots_<hash>.wasm` (`is_robot` in `tools/build.py`, mounted by
+  `perf.gd`): the page fetches it only when it is given game arguments, so no player does. Natively, `AG_ROBOTS` names it.
+- **The desktop dresses the same way.** One outfit at a time, files let go as worn, and the hidden body's meshes let go on
+  every tier. A town standing at Full, 320x180: malloc in use at its highest 111 to 97 MB, video 55 to 48 MB. It then holds
+  steady for as long as it stands (20 rounds of `--soak --soak-only=screens`), so what `perf-soak` reads over its 27.5 MB of
+  video is not a leak but the redrawn town and people (that ceiling is from 16 Dec, before both).
+- **What a fight leaves.** The engine never lets go of a script once it is loaded. The first group fight of a session adds
+  about 2.5 MB for good (`duel_group*.gd`, `duel_roles.gd` and what they load), so the tower after one reads 65.8 to 66.1
+  of its 66. The survey's own order reads the tower before any group fight unless the meadow's fight happens to be one.
+
+## The hero's outgrown outfits (23 Dec 2026)
+
+A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 24 on desktop).
+Every level the hero gains changes that build, so each level stored another hero, and six rounds of the tower held six of
+them that were never worn again. Only the hero's last two are kept now (`_made_me`). `perf-soak` on the combined build:
+video peak 57.3 before, 53.2 MB after.
+
+**What still grows** (nine rounds, `SOAK_CYCLES=9`): malloc 104 to 143 MB, 5.4 MB a round of 5 to 6 game minutes, and it does
+not level off; the heap then steps to 199 MB. Tower visits alone give about 1.6 of it, won and lost fights under 1. Ruled
+out: shader programs (175, flat), letters (flat after round 1), every script's static lists (flat), fetching the clothes'
+files and reading them (780 and 726 files in a row in the browser, malloc flat). The blocks that stay are mostly 128 KB.
+
+**Found the same day: figures freed while they were being joined.** `mj_figure.gd` spreads the join of an outfit over
+frames with `await`. Godot 4.5.2 never lets go of a function that was waiting when its object was freed, so everything
+in that function's variables (the half-made mesh, its arrays) stayed for good: 50 nodes freed so left 47 MB in a
+twelve-line test. Every walk away from a crowd still dressing did it. Now the join waits for the figure's own signal
+(`_join_step`), which is sent once more as the figure is freed, so the function runs to its end. 108 trips across the
+map: malloc 88 to 141 MB before, 88 to 93 after, and objects level. **The rule:** on a node that can be freed, do not
+`await` with meshes or large arrays in local variables, unless a signal of its own ends the wait as above; a static function is safe too. The list of
+figures waiting to dress is also cleared of freed ones now (it had reached 2,000).
+
+`perf-soak` with the fix, five rounds: malloc -0.4 MB a round (5.4 before), heap peak 138 MB (166 before), video 52.4.
+
+**The renderer process's growth** (20 to 32 MB a round, open since 17 Dec) is the test's own: Playwright has the browser
+keep every fetched file's body, up to about 200 MB. The same 1,000 fetches end at 257 MB with Playwright and 90 MB in the
+same browser started plain. `perf-soak` now fills that store before its first reading (`fillNetworkLog` in
+`tools/check.js`), so `pss_renderer` shows only the game; its limit is unchanged. Its first version ran
+before the page had asked for the pack and did nothing, so a full run (efb8c64) still read 29 MB a round; it now waits,
+and fails the scenario if the store is not filled. On the game's page, 87 files fetched three times over: 367 to 490 MB
+without it, 526 to 539 with it. A full `perf-soak` with this version is still to come.
+
+**The page's JS heap** (5 to 13 MB a round, browser only) was the engine's own lists. Emscripten numbers every buffer,
+vertex array and texture from one counter, never uses a number twice, and pads the list of each kind up to it, so eight
+lists grew with every mesh ever made. `engine452.js` carries one change of ours, in `getNewId`: each kind counts for
+itself. JS heap after two rounds: 52.5 MB before, 34.2 after; growth 8.7 MB a round before, 2.7 after. Make the same
+change in the next engine. The desktop game has its own engine file and no such lists.
+
+## What is near the lens thins out (23 Dec 2026, desktop tier)
+
+The land's camera knew the shapes in `solids.gd`, not the stalls, gate posts, signs and crags drawn round them. Now every
+`StandardMaterial3D` a chunk draws with (not the ground, water or verge) is swapped once, as the chunk is finished, for a
+copy that dithers away nearer than 2.3 m (`overworld_dress.gd` `thin_near`, one copy a material), and its ink line stops
+there too. With the hero's back to a wall the camera keeps 2.9 m from them and looks out through it (`look_through`: 3.3 m
+while that lasts). The tower's drawn halls do the same. The phone tier keeps its plain materials and the old rule.
+
+Measured by `view_bot.gd` (every open spot of a grid, eight headings, rays against the drawn triangles): bad views at the
+Cow and Calf, Toffley's west gate and western Ballusbag 140 of 2,472 before. After, over 17,984 views of four wider areas,
+148 (0.8%) had most of the hero covered, nearly all by one rock passing between, and nothing filled the screen. Its count
+changed on the way: before, it also counted triangles seen from behind, which are not drawn.
+
+### Figures nobody sees (23 Dec 2026, both tiers)
+
+The desktop's fight stop read 67.7 MB of video memory against 64. The renderer keeps a bent copy of the vertices of every
+skinned mesh in the scene, drawn or not, and by then 31 dressed figures stood round that fight: their bodies, their ink
+lines (a mesh as large again) and, since the wild foes got ink shadows, a third of that size each. Now a figure not drawn
+for a second gives those meshes up (`mj_figure.gd` `rest`) and has them again the frame it is seen: one past the nearest
+MOST, or off the screen and more than 25 m away (`rig_visual.gd` `_seen`). A villager's ink line left out at a distance
+does the same. In the budget check the fight stop reads 62.4 MB (59.2 when no other region was visited first). Code that reads a figure's `MJMerged` mesh must
+allow for null.
+
+A figure at the lens of the camera behind a walking hero is not drawn at all (`rig_visual.gd` `_at_lens`), and a quest's
+boss on the land is walked round, not through (`overworld_hero.gd` `_in_boss`).

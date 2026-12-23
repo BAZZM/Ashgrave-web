@@ -17,11 +17,18 @@ The game's behaviour did not change in the move: `tools/pins/content.json` is by
 | `foes.json` | `tower` (archetypes with their attack patterns; loop, tier, elite and lesser scaling), `wild` (the land's foes), `wild_rules`, `ranged` (archer and caster), `roaming` (Jamsheed), `quest` (the foes a quest stands at a place) | `EnemyDef.make_for()`, `make_encounter()`, `make_wild()`, `Land.FOES`, `Tiers.LESSER_NAMES` |
 | `quests.json` | `npcs` (display names), `main` (the main line, for the tracker), `small_talk` | `Quests.NPCS`, `Quests.MAIN`, `Quests.SMALL_TALK` |
 | `quests_core.json`, `quests_act1.json`, `quests_act2.json`, `quests_side.json` | `quests` (schema: `STORY_BIBLE.md` section 9), and for the acts and side quests `lore`, `barks`, `idle` | `Quests.QUESTS` (the four merged, in that order), `Story.Act1`, `Story.Act2`, `Story.Side` |
+| `quests_cast.json`, `quests_toff.json` | `quests`, `lore`, `barks`, `idle`: the lore brief's cast, and Toffley's five side quests (docs/TOFFLEY.md) | `Quests.QUESTS`, `Story.Cast`, `Story.Toff` |
 | `art.json` | Which 2D icon and rarity frame each item, material and the flask shows: `icons`, `rarities` | `art.gd` (`Art.icon()`, `Art.frame()`); section "Item art" below |
 | `cutscenes.json` | `sequences` (cutscenes: shots of stills with drift and caption lines), `hooks` (which story event plays which), `cards` (the boss title cards) | `cutscene.gd` (`Cutscene.play`, `Cutscene.event`, `Cutscene.boss_card`); section "Cutscenes" below |
 | `loot.json` | Drop tables: `rarities` and their `chances`, `colors`, `kinds` (mob, elite, boss), the eight shared `pools`, a table per foe in `tables`, and the weapons' rarity colours (`weapons`) | `loot.gd` (`Loot.roll`, `roll_kill`, `grant`, `weapon_look`); section "Loot" below |
+| `groups.json` | Group fights: `plays` (set plays), `parties` (who stands together on the land, and tower roles) | `duel_roles.gd`, `Land.party_for()`, `world.gd`; section "Group fights" below |
 | `dungeons.json` | `halls`: the dungeon halls, each with its floors, rooms, links, entities and pieces | `dungeon*.gd`; format in `docs/DUNGEONS.md`, "Technical contract" |
 | `rig.json` (test packs only: `tools/build.py` leaves it out of the release pack) | Who wears what on the rigged figures of the character roll-out: `bases` (the packed bodies), `hero` (the heir's body row and the piece for every weapon, helm, shield, armour, bow and spell focus), `figures` (one row per wild foe, `guardian1`-`5`, `elite1`-`5`, `lesser1`-`5` by tower tier, and `npc_<id>` for the people of the vale) | `rig_looks.gd` (`data()`, `has_figure()`, `cinder()`); section "The rigged figures" below |
+
+A set in `items.json` `sets` may carry `like` (the id of an older set whose bonus it also gives, so the
+duel code needs no new names) and `stats` (added to the hero's numbers while all three pieces are worn).
+Armour of tier IV and V is `"loot": true`: the smith shows it but never sells it, and `drops` says where
+it is found.
 
 The scripts keep the old names (`Items.WEAPONS`, `Land.FOES`), now as `static var`s filled from `Content`, so no
 caller changed. What `Content` returns is read-only all the way down, as the constants were.
@@ -121,6 +128,38 @@ Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the 
 taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the
 scenario (BOSS_SHOTS=DIR saves the pictures).
 
+## Group fights (`groups.json`)
+
+Fights with more than one foe (`docs/GROUP_FIGHTS.md`). Read by `duel_roles.gd` (`plays`), `land.gd` `party_for` and
+`world.gd` (`parties`). A foe's part is `role` in its `foes.json` row: `striker`, `archer`, `healer` or `hexer` (none: from its
+`ranged`). `"ranged": "healer"` gives a healer's look and weak staff cuts.
+
+**`plays`**: short scores for the group, by name.
+
+| Key | What |
+|---|---|
+| `needs` | the role of each step, one entry a step |
+| `level` | the party's mean level (`foes.json` levels) from which it is played |
+| `weight` | how often it is picked among those that fit |
+| `steps` | in order; each `{"who": role, "do": what, ...}` |
+
+A step's `do`: `combo` (the mark's next combo; `"long": true` its longest), `blow` (one blade blow), `shot`, `mend`, or a seal
+(`bind`, `mire`, `veil`). `after` (every step but the first): `prev`, lands `gap` seconds after the step before it has landed,
+or `start`, does not wait. A combo has landed when its last blow has. `gap` 0 means the closest the rules allow (`gap_min`).
+`"dir": "sealed"` on a blow after a `bind`: it comes from the side the seal has taken, so it must be dodged or blocked.
+A flank takes a `blow` or `shot` before the mark does; the mark's combo then stands for it. A play starts only between the mark's
+combos and when every step has someone free for it; a combo that is broken ends it. The times are wishes: the conductor
+moves a beat later whenever a fairness rule asks for it, never earlier.
+
+**`parties.land`**: `region` (a biome of `land.gd`), `hero` (the hero's combat level from which it is met), `lead` (the foes of
+that region it forms round), `with` (one or two who stand by the lead) and `chance`; the chances of the rows that fit one lead
+add up, to 1 at most. Everyone must be the region's `foe`, `alt` or `aid` (its healer) in `land.gd`.
+**`parties.tower`**: per `tier`, the `roles` its foes (`lesser1`-`lesser3`, `elite`, as in `tiers.gd`) play when they fight in a pack.
+
+Test arguments, with `--autoplay=` and `--party=`: `--botheal=S` (the share of chants the bot breaks), `--botseal=S` (the share
+of seals it fails to cut), `--botforget` (it swipes at sealed blows), `--botspend` (mired, it throws a dodge away), `--seal=bind`
+(only that seal), `--revive=I` (foe I stands up again once), and any `Tune.GROUP` number through `--law=mend_rest:3`.
+
 ## Loot (`loot.json`, lane mj6)
 
 The owner's brief, section 5 ("Rarity and roll rules", "The shared loot pools", "Every enemy and its table", "Who shares
@@ -207,7 +246,7 @@ A new item needs its row here or the lint fails; a new foe likewise. A piece tha
 
 ## Item art (`art.json`, Midjourney lane 1)
 
-`icons` has one row per item (the four tables of `items.json`), per material (`crafting.json`) and for `"flask"`
+`icons` has one row per item (the four tables of `items.json`), per material (`crafting.json`) and for `"flask"` and the tools by tier (`axe1`)
 (the smith's healing flask): `{"icon": "icon_<id>", "rarity": "common" | "uncommon" | "rare" | "legendary"}`.
 `icon` names the file `game/art/<icon>.webp`; `rarity` picks the frame drawn behind it, `game/art/frame_<rarity>.webp`.
 `rarities` is that list of four, in order. Nothing else in the game reads the rarity: it is the frame's colour only.

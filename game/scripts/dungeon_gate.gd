@@ -55,6 +55,28 @@ static func stand(ow: Node3D) -> Array:
 	return out
 
 
+## What the hero still lacks of a hall's `needs` ({skill: level}), in words: ["Agility 3 (you have 1)"]. A hall whose run is
+## under way, or that was cleared before, stays open.
+static func missing(id: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var h: Variant = Run.data.get("halls")
+	if h is Dictionary and ((h.get("runs", {}) as Dictionary).has(id) or (h.get("done", {}) as Dictionary).has(id)):
+		return out
+	var needs: Dictionary = Content.dict("hall_gates", "halls")[id].get("needs", {})
+	for sk: String in needs:
+		if Run.skill(sk) < int(needs[sk]):
+			out.append("%s %d (you have %d)" % [Craft.SKILLS[sk].name, int(needs[sk]), Run.skill(sk)])
+	return out
+
+
+## What the prompt at the door says: ENTER, or the levels still wanted.
+static func prompt(id: String) -> String:
+	var lacks := missing(id)
+	if lacks.is_empty():
+		return "ENTER"
+	return "NEEDS " + ", ".join(Array(lacks).map(func(l: String) -> String: return l.get_slice(" (", 0).to_upper()))
+
+
 ## Twice a second for each entrance: its meshes are made in time, it is put on the map when seen, and its door warns.
 static func _watch(ow: Node3D, e: Dictionary) -> void:
 	var d: float = (e.pos as Vector3).distance_to(ow.hero_pos)
@@ -69,7 +91,7 @@ static func _watch(ow: Node3D, e: Dictionary) -> void:
 				Run.captions.append("A red gate, off the road. It is marked on your map.")
 			find(e.hall)
 	var at_door := d < 4.0
-	if at_door and not e.get("at_door", false) and int(gate.level) - Run.combat_level() >= SHORT and clears(e.hall) == 0:
+	if at_door and not e.get("at_door", false) and int(gate.level) - Run.combat_level() >= SHORT and clears(e.hall) == 0 and missing(e.hall).is_empty():
 		Run.captions.append("The charms on this door are old and strong. Combat level %d would be safer; yours is %d." % [int(gate.level), Run.combat_level()])
 	e.at_door = at_door
 
@@ -160,6 +182,16 @@ static func tap(h: WorldHud, pos: Vector2, at: Callable) -> bool:
 
 
 static func enter(ow: Node3D, e: Dictionary) -> void:
+	var lacks := missing(str(e.hall))
+	if not lacks.is_empty():
+		# Said at once, over whatever was being said, and once however often E is pressed.
+		var line := "The charms on this door hold. %s wants %s." % [str(Content.dict("hall_gates", "halls")[e.hall].name), ", ".join(lacks)]
+		if ow.hud._caption != line:
+			Run.captions.erase(line)
+			Run.captions.push_front(line)
+			ow.hud._caption = ""
+		Sfx.ui("locked")
+		return
 	ow._leaving = true
 	var back: Vector3 = ow.mover.free_near(ow.hero_pos)
 	Run.data.ow_x = back.x

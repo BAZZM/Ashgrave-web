@@ -3,13 +3,18 @@ extends RefCounted
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 
-const X_MAX := 220.0
+const X_MIN := -220.0
+const X_MAX := 460.0
 const Z_MIN := -262.0
 const Z_MAX := 200.0
 const CHUNK := 40.0
 const VILLAGE := Vector2(0, 20)
 const VILLAGE_R := 44.0
 const START := Vector3(0, 0, 34)
+## The Delf's ledges (overworld_delf.gd): their middle, the level ground they stand on, and how far nothing else is strewn.
+const DELF := Vector2(168, -28)
+const DELF_Y := 2.2
+const DELF_R := 34.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -17,6 +22,19 @@ const LAKE_R := 38.0
 const BRIDGE := Rect2(66, -6, 28, 6)
 const STONES_Z := -150.0
 const WATER_Y := -0.55
+
+## The east land (23 Dec 2026, docs/TOFFLEY.md): the owner's village after Ilkley, as Ballusbag is after Skipton. It lies
+## east of EAST_X and no further north than EAST_Z (north of that the fells are scenery, out of bounds). Toffley, the
+## spa town, stands within SPA_R of SPA on the south bank of the Wharr; south of MOOR_Z the ground climbs MOOR_RISE to
+## Baht'at Moor; the rest is Wharrdale, the valley. What stands there is built by overworld_toff.gd.
+const EAST_X := 220.0
+const EAST_Z := -60.0
+const SPA := Vector2(330, 62)
+const SPA_R := 38.0
+const MOOR_Z := 104.0
+const MOOR_RISE := 13.0
+## The Wharr: down from the fells, past the town's north side and out to the east. Water within about 5 m of the line.
+const WHARR := [Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22)]
 
 const ROADS := [
 	[Vector2(0, 20), Vector2(0, -210)],
@@ -30,6 +48,11 @@ const ROADS := [
 	[Vector2(0, -13), Vector2(-15, -13)],
 	[Vector2(17, 36.6), Vector2(19, 50), Vector2(22, 60), Vector2(22, 64)],
 	[Vector2(46, 80), Vector2(38, 85.8), Vector2(12, 85.8)],
+	# The east land: the Toffley road from the Delf road's end, through the town (the Grove) and up to the Cow and Calf;
+	# Brook Street over the packhorse bridge to Verbeia's altar; the path up past the baths to the stones on the moor top.
+	[Vector2(126, -14), Vector2(160, 24), Vector2(205, 46), Vector2(250, 56), Vector2(296, 60), Vector2(330, 62), Vector2(366, 66), Vector2(388, 96), Vector2(390, 128)],
+	[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28)],
+	[Vector2(330, 62), Vector2(322, 98), Vector2(318, 120), Vector2(330, 160), Vector2(343, 172)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -41,7 +64,7 @@ const BASIN_AXES := Vector2(12, 4)
 const CANAL_K := 1.5
 ## Walkable decks over water: the river bridge (BRIDGE, kept first), the south-west and south-east road bridges over the
 ## canal, the lock's footbridge and the basin jetty. Their deck height is 0.75, or the ground where that is higher.
-const BRIDGES := [BRIDGE, Rect2(-23, 63.5, 6, 16), Rect2(43, 61.7, 6, 16), Rect2(-72, 64, 4, 16), Rect2(20, 63, 4, 9)]
+const BRIDGES := [BRIDGE, Rect2(-23, 63.5, 6, 16), Rect2(43, 61.7, 6, 16), Rect2(-72, 64, 4, 16), Rect2(20, 63, 4, 9), Rect2(319, 5, 6, 22)]
 const LOCK_X := -70.0
 
 ## The town wall: a ring around Ballusbag with a gap at each road and at the quay. GATES are angles atan2(z - 20, x).
@@ -60,12 +83,15 @@ const DISTRICTS := [["Market", 0, -6], ["Castle Ward", -22, -24], ["Craft Ward",
 ## Hearthvale, the Scar is Hearthvale's earth with the green taken out, the Ruins are a grey-blue stone.
 const BIOMES := {
 	"village": {"name": "Ballusbag", "ground": Color("#5E6B38"), "fog": Color("#918E85"), "key": Color("#FFE2B8"), "amb": Color("#8795A8"), "foe": ""},
-	"meadow": {"name": "The Pale Acres", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "beast": "deer"},
-	"forest": {"name": "Gibbet Wood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "alt": "poacher", "beast": "deer"},
-	"marsh": {"name": "Mirefen", "ground": Color("#4A4634"), "fog": Color("#66756E"), "key": Color("#E6E2D0"), "amb": Color("#6A7C82"), "foe": "wight", "alt": "hexer", "beast": "boar"},
-	"quarry": {"name": "The Delf", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute"},
-	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "alt": "seer"},
-	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre"},
+	"meadow": {"name": "The Pale Acres", "ground": Color("#5A6B3C"), "fog": Color("#888D85"), "key": Color("#F5E6C4"), "amb": Color("#7E8FA4"), "foe": "thrall", "aid": "mender", "beast": "deer"},
+	"forest": {"name": "Gibbet Wood", "ground": Color("#445A40"), "fog": Color("#4A5F54"), "amb_k": 1.7, "key": Color("#DDE8C4"), "amb": Color("#7C9186"), "foe": "bandit", "aid": "herbalist", "alt": "poacher", "beast": "deer"},
+	"marsh": {"name": "Mirefen", "ground": Color("#4A4634"), "fog": Color("#66756E"), "key": Color("#E6E2D0"), "amb": Color("#6A7C82"), "foe": "wight", "aid": "chanter", "alt": "hexer", "beast": "boar"},
+	"quarry": {"name": "The Delf", "ground": Color("#5A5248"), "fog": Color("#76706A"), "key": Color("#F0E2C8"), "amb": Color("#77716E"), "foe": "brute", "aid": "bonesetter"},
+	"ruins": {"name": "Kingsrubble", "ground": Color("#4F4F4A"), "fog": Color("#5F6068"), "key": Color("#D9DDE6"), "amb": Color("#5E6472"), "foe": "keeper", "aid": "sutra", "alt": "seer"},
+	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre", "aid": "tender"},
+	"spa": {"name": "Toffley", "ground": Color("#66703C"), "fog": Color("#9A968C"), "key": Color("#FFE6C0"), "amb": Color("#8C99AA"), "foe": ""},
+	"dale": {"name": "Wharrdale", "ground": Color("#52703A"), "fog": Color("#8A968C"), "key": Color("#F2E8C6"), "amb": Color("#7E93A0"), "foe": "", "beast": "deer"},
+	"moor": {"name": "Baht'at Moor", "ground": Color("#5C4A56"), "fog": Color("#7C7684"), "key": Color("#E8DCD6"), "amb": Color("#77708A"), "foe": "hatless", "alt": "slinger", "beast": "deer"},
 }
 
 ## BOOOKINESS (overworld_booky.gd): each region's level 0-3, set when the land loads and as it rises.
@@ -74,7 +100,7 @@ const BIOMES := {
 static var booky := {}
 const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
 const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
-	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48")}
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86")}
 const NOTICE := [11.0, 8.0, 5.0, 0.0]
 const LEASH := [30.0, 22.0, 15.0, 0.0]
 
@@ -152,6 +178,25 @@ const PLACES := [
 	# Big Gaz, spared, by the hearth he was thrown out from. `when` (Quests.cond, all of them) is asked as his chunk
 	# is built: until it holds he is not there at all.
 	{"id": "gaz_npc", "type": "npc", "pos": Vector2(7, 17), "label": "Big Gaz", "r": 2.5},
+	# The east land (docs/TOFFLEY.md). Toffley: the tea house on the Grove, the manor on the old fort, the three crosses.
+	{"id": "teahouse", "type": "station", "skill": "cooking", "pos": Vector2(342, 54), "label": "Tea House Range", "r": 2.5},
+	{"id": "hetty", "type": "npc", "pos": Vector2(345.5, 57), "label": "Hetty Fancy", "r": 2.5},
+	{"id": "maryjane", "type": "npc", "pos": Vector2(316, 70), "label": "Mary Jane", "r": 2.5},
+	{"id": "manor", "type": "spot", "pos": Vector2(306, 40), "label": "Olicana Manor", "r": 5.0},
+	{"id": "crosses", "type": "spot", "pos": Vector2(340, 36), "label": "The Three Crosses", "r": 4.0},
+	{"id": "verbeia", "type": "spot", "pos": Vector2(334, -34), "label": "Verbeia's Altar", "r": 4.0},
+	# The moor: the baths on its edge, the Cow and Calf over the town, the carved stones, the circle and the giants' ground.
+	{"id": "baths", "type": "brazier", "pos": Vector2(318, 126), "label": "Whitewell Baths", "r": 3.0},
+	{"id": "butterfield", "type": "npc", "pos": Vector2(322.5, 123), "label": "Butterfield", "r": 2.5},
+	{"id": "cowcalf", "type": "spot", "pos": Vector2(392, 138), "label": "The Cow and Calf", "r": 9.0},
+	{"id": "wesley", "type": "npc", "pos": Vector2(383, 149), "label": "Wesley", "r": 2.5},
+	{"id": "tarn", "type": "spot", "pos": Vector2(292, 140), "label": "The Tarn", "r": 9.0},
+	{"id": "badger", "type": "spot", "pos": Vector2(262, 156), "label": "Badger Stone", "r": 3.5},
+	{"id": "nebstone", "type": "spot", "pos": Vector2(300, 188), "label": "Neb Stone", "r": 3.5},
+	{"id": "pancake", "type": "spot", "pos": Vector2(424, 132), "label": "Pancake Stone", "r": 3.5},
+	{"id": "apostles", "type": "spot", "pos": Vector2(346, 180), "label": "The Twelve Gobshites", "r": 8.0},
+	{"id": "skirtful", "type": "spot", "pos": Vector2(420, 176), "label": "Skirtful of Stones", "r": 5.0},
+	{"id": "missus", "type": "npc", "pos": Vector2(414, 170), "label": "Rombald's Missus", "r": 3.0},
 ]
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
@@ -209,9 +254,44 @@ static func canal_point(p: Vector2) -> Vector2:
 	return best
 
 
-## River distance, or the canal's scaled by CANAL_K where that is nearer: what the carve, shore and banks follow.
+## Distance to the Wharr's line. Far from it: 9999.
+static func wharr_dist(x: float, z: float) -> float:
+	if x < 232.0 or z > 42.0 or z < -122.0:
+		return 9999.0
+	var p := Vector2(x, z)
+	var best := 9999.0
+	for i in WHARR.size() - 1:
+		var a: Vector2 = WHARR[i]
+		var b: Vector2 = WHARR[i + 1]
+		var t := clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		best = minf(best, p.distance_to(a + (b - a) * t))
+	return best
+
+
+## The nearest point of the Wharr's line to p (for facing the water).
+static func wharr_point(p: Vector2) -> Vector2:
+	var best: Vector2 = WHARR[0]
+	for i in WHARR.size() - 1:
+		var a: Vector2 = WHARR[i]
+		var b: Vector2 = WHARR[i + 1]
+		var q: Vector2 = a + (b - a) * clampf((p - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		if p.distance_to(q) < p.distance_to(best):
+			best = q
+	return best
+
+
+## How far the moor has climbed at a point: 0 in the valley and west of the east land, MOOR_RISE on the top.
+static func moor_lift(x: float, z: float) -> float:
+	if x < EAST_X + 5.0 or z < MOOR_Z - 20.0:
+		return 0.0
+	var wz := z + 9.0 * sin(x * 0.055 + 2.0) + 5.0 * sin(x * 0.15)
+	var k := smoothstep(MOOR_Z, MOOR_Z + 62.0, wz) * smoothstep(EAST_X + 5.0, EAST_X + 55.0, x)
+	return k * (MOOR_RISE + 1.1 * sin(x * 0.11) * sin(z * 0.09))
+
+
+## River distance, the canal's scaled by CANAL_K or the Wharr's, whichever is nearest: what the carve, shore and banks follow.
 static func water_dist(x: float, z: float) -> float:
-	return minf(river_dist(x, z), canal_dist(x, z) * CANAL_K)
+	return minf(minf(river_dist(x, z), canal_dist(x, z) * CANAL_K), wharr_dist(x, z))
 
 
 static func bridge_at(x: float, z: float) -> int:
@@ -236,6 +316,10 @@ static func wall_hit(x: float, z: float) -> bool:
 		if absf(angle_difference(a, float(g))) < GATE_HALF:
 			return false
 	return true
+
+
+## The walk along the top of the town wall, over the ground at its foot (overworld_places.gd _add_town).
+const WALL_TOP := 3.1
 
 
 static func is_water(x: float, z: float) -> bool:
@@ -263,6 +347,10 @@ static func biome(x: float, z: float) -> String:
 	var wz := z + 9.0 * sin(x * 0.055 + 2.0) + 5.0 * sin(x * 0.15)
 	if Vector2(x, z).distance_to(VILLAGE) < VILLAGE_R:
 		return "village"
+	if wx > EAST_X + 14.0 and wz > EAST_Z - 16.0:
+		if Vector2(x, z).distance_to(SPA) < SPA_R:
+			return "spa"
+		return "moor" if wz > MOOR_Z else "dale"
 	var east := x > river_x(z) + 8.0
 	if east and wz < -128.0:
 		return "ruins"
@@ -286,11 +374,15 @@ static func height_in(x: float, z: float, b: String) -> float:
 	var h := (sin(x * 0.045) * 0.9 + sin(z * 0.038 + 1.3) * 0.9 + sin((x + z) * 0.09) * 0.35) * 0.8 + 1.3
 	if b == "quarry":
 		h += 1.4 * sin(x * 0.12) * sin(z * 0.1) + 0.8
+		h = lerpf(DELF_Y, h, smoothstep(DELF_R, DELF_R + 12.0, Vector2(x, z).distance_to(DELF)))
 	elif b == "marsh":
 		h = 0.35 + (h - 1.3) * 0.2
 	elif b == "ashlands":
 		h += 0.5 * sin(x * 0.2 + z * 0.13)
 
+	if x > EAST_X:
+		h += moor_lift(x, z)
+		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
@@ -357,14 +449,32 @@ static func foe_for(b: String, roll: float) -> String:
 
 
 static func region_of(foe_id: String) -> String:
+	var b := biome_of(foe_id)
+	return BIOMES[b].name if b != "" else "the land"
+
+
+## The region a land foe belongs to: its foe, its `alt` or its `aid` (the healer that comes with a party); "" for none.
+static func biome_of(foe_id: String) -> String:
 	for b in BIOMES:
-		if BIOMES[b].foe == foe_id or BIOMES[b].get("alt", "") == foe_id:
-			return BIOMES[b].name
-	return "the land"
+		if foe_id != "" and foe_id in [BIOMES[b].foe, BIOMES[b].get("alt", ""), BIOMES[b].get("aid", "")]:
+			return b
+	return ""
+
+
+## Who stands with a land foe (groups.json `parties.land`): foe ids, or [] for the most part. `roll` is 0 to 1, `hero`
+## the hero's combat level. The rows that fit the region and the lead share the roll out by their `chance`.
+static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
+	for row in (Content.dict("groups", "parties").land as Array):
+		if row.region != b or not lead in row.lead or hero < int(row.hero):
+			continue
+		roll -= float(row.chance)
+		if roll < 0.0:
+			return row.with
+	return []
 
 
 static func in_bounds(x: float, z: float) -> bool:
-	return absf(x) < X_MAX and z > Z_MIN and z < Z_MAX
+	return x > X_MIN and x < X_MAX and z > Z_MIN and z < Z_MAX and (x < EAST_X or z > EAST_Z)
 
 
 static func fish_at(x: float, z: float) -> String:
@@ -384,6 +494,7 @@ static func rock_at(x: float, z: float) -> String:
 	match biome(x, z):
 		"ashlands", "ruins": return "ember"
 		"quarry": return "iron" if x > 135.0 or z < -60.0 else "copper"
+		"moor": return "iron"
 	return "copper"
 
 

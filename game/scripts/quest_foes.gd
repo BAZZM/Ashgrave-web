@@ -52,7 +52,9 @@ static func make_def(id: String) -> EnemyDef:
 	for k in f.get("stats", {}):
 		e.set(k, f.stats[k])
 	e.weak = f.get("weak", "")
+	e.role = str(f.get("role", ""))
 	e.resist = f.get("resist", "")
+	e.strikes = str(f.get("strikes", ""))
 	e.combos = EnemyDef._combos(f.combos, float(f.damage))
 	e.enraged_combos = EnemyDef._combos(f.get("enraged", []), float(f.damage))
 	e.look = {"style": f.style, "scale": f.scale, "body": f.body, "accent": f.accent}
@@ -190,6 +192,7 @@ func _stand(key: String, i: int) -> Dictionary:
 		return {}
 	var fg := figure(key)
 	var v := FighterVisual.add_foe(ow._chunks[ck].root, fg[0], fg[1])
+	v.set_meta(&"boss", true)  # it dresses before the crowd (mj_figure.gd _turn_of)
 	v.position = pos
 	var to := ow.hero_pos - pos
 	v.rotation.y = atan2(-to.x, -to.z)

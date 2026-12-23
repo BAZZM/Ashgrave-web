@@ -4,6 +4,8 @@ extends RefCounted
 ## own rules, then checks costs, the rules that refuse, blocking, walking in through the door, taking pieces down and a
 ## save round trip. Prints "BUILD <name> k=v" per check and "BUILD done" ("BUILD fail ..." when no site is found).
 
+const Look := preload("res://scripts/look.gd")
+
 var bots
 var ow
 
@@ -114,4 +116,60 @@ func run() -> void:
 	_say("take", w1 == "" and w2 == "" and held != "" and roof_gone == "" and door_gone == "" and m3.oak_log - m2.oak_log == 7 and m3.copper_ore - m2.copper_ore == 4
 		and m3.marigold - m2.marigold == 2 and not ow.terrain._blocked(Vector3(nx, 0, nz)) and (Run.data.builds as Array).size() == 3,
 		"held='%s' back=%s left=%d" % [held, [m3.oak_log - m2.oak_log, m3.copper_ore - m2.copper_ore, m3.marigold - m2.marigold], (Run.data.builds as Array).size()])
+	_wheel(b, cx, cz)
 	print("BUILD done")
+
+
+## The wheel, a run laid by dragging, undo, swap and the mouse's aim. Leaves the site as it found it.
+func _wheel(b, cx: int, cz: int) -> void:
+	var w = b.wheel
+	var before := JSON.stringify(Run.data.builds)
+	for m in ["oak_log", "copper_ore", "marigold", "hide"]:
+		Run.data.mats[m] = 40
+	var screen := Vector2(1280, 720)
+	# Every choice of BUILD by the mouse, then one by a pad's stick, which has sprung back by the time it is let go.
+	var picked := 0
+	for i in b.ORDER.size():
+		w.open(screen * 0.5, screen, false)
+		w.point(w.at + Vector2(0, -0.4) * w.R)
+		w.point(w.at + Vector2.from_angle(-PI * 0.5 + (i - (b.ORDER.size() - 1) * 0.5) * w.FAN.BUILD) * w.R * 0.8)
+		w.close()
+		picked += 1 if b.pick == b.ORDER[i] and b.active else 0
+	w.open(screen * 0.5, screen, true)
+	w.stick(Vector2(0, -1))
+	w.stick(Vector2.ZERO)
+	w.close()
+	var middle: String = b.pick
+	b.active = false
+	w.open(screen * 0.5, screen, true)
+	w.close()
+	_say("wheel", picked == b.ORDER.size() and middle == b.ORDER[4] and b.active, "picked=%d stick=%s tap=%s" % [picked, middle, b.active])
+	# The mouse on the site's floor finds that floor, and the cell the ground under it is in.
+	var eye := Vector3(cx * 4.0 + 2.0, 0, cz * 4.0 + 2.0)
+	ow.hero_pos = Vector3(eye.x, ow.walk_y(eye.x, eye.z + 8.0), eye.z + 8.0)
+	ow.cam.look_at_from_position(ow.hero_pos + Vector3(0, 9, 6), Vector3(eye.x, ow.walk_y(eye.x, eye.z), eye.z))
+	b.mouse = true
+	b.pick = "floor"
+	b.at = ow.cam.unproject_position(Vector3(eye.x, b.floor_top(eye.x, eye.z), eye.z))
+	var under: Array = b.piece_at(b.spot())
+	var found: int = b.pointed()
+	_say("aim", under == ["floor", cx, cz, 0] and found >= 0 and Run.data.builds[found] == under or Look.touch(), "under=%s found=%d" % [under, found])
+	# A run of three fences in one drag (the first lay across it, and turns), one undo for the lot, and a swap that pays the difference.
+	b.mouse = false
+	var row := cz + 1
+	var n0 := (Run.data.builds as Array).size()
+	var logs := Run.mat("oak_log")
+	b.add(["fence", cx - 1, row, 1])
+	b._placed.append([["fence", cx - 1, row, 1]])
+	b._run = ["fence", cx - 1, row, 1]
+	b._start = Vector3((cx - 1) * 4.0 + 0.5, 0, row * 4.0 + 1.0)
+	b.lay(Vector3((cx + 1) * 4.0 + 2.0, 0, row * 4.0 + 3.0))
+	b.release()
+	var ran := (Run.data.builds as Array).size() - n0
+	var i := (Run.data.builds as Array).find(["fence", cx, row, 0])
+	var sw: String = b.swap(i, "wall")
+	var paid := logs - Run.mat("oak_log")
+	var un: String = b.undo()
+	_say("run", ran == 3 and sw == "" and paid == 5 and un == "" and Run.mat("oak_log") == logs and JSON.stringify(Run.data.builds) == before,
+		"laid=%d swap='%s' paid=%d undo='%s' back=%d" % [ran, sw, paid, un, Run.mat("oak_log") - logs])
+	b.active = false

@@ -2,11 +2,14 @@
 """Tailor Ashgrave's modular cast. Run with --check to verify the shipped GLBs."""
 import argparse
 import json
+import re
 import math
 from functools import lru_cache
 
 import numpy as np
 
+import tailor_import
+import tailor_ninja
 from tailor_modular import Head, Part, ROOT, embroidery, material, outputs, publish
 
 
@@ -22,15 +25,23 @@ def palette():
             inks.setdefault(m["name"], m)
     inks["brass"] = material("brass", "E6B562")
     inks["verdigris"] = material("verdigris", "5FC1B1")
+    inks.update(tailor_ninja.inks())
     return inks
 
 
 class Cut(Head):
-    """Small folded shapes, rigid to the existing head joint. Coordinates in mm."""
+    """Small folded shapes, rigid to the existing head joint (or the one named by on()). Coordinates in mm."""
     def __init__(self, source):
         self.part = Part(source)
+        self.done = []
+        self.on("head")
+
+    def on(self, joint):
+        """The shapes cut from here on follow this joint."""
+        if getattr(self, "faces", None):
+            self.done.append((self.head, self.faces))
         self.head = next(j for j, i in enumerate(self.part.g["skins"][0]["joints"])
-                         if self.part.g["nodes"][i]["name"] == "head")
+                         if self.part.g["nodes"][i]["name"] == joint)
         self.faces = {}
 
     def face(self, ink, *pts, flat=False):
@@ -44,8 +55,14 @@ class Cut(Head):
             self.face(edge if i == 0 and edge else ink, a, b, tip)
 
     def stone(self, ink, x, y, z, w, h, depth=9):
-        self.fold(ink, (x, y, z+depth), (x-w, y, z), (x, y+h, z),
-                  (x+w, y, z), (x, y-h, z))
+        """A round boss: gem, stud, bead, buckle. (It was a kite until 23 Dec 2026; the owner wants no diamonds.)"""
+        w, h = w*.86, min(h*.8, w*1.35)
+        n = 12 if w > 24 else 8
+        rim = [(x+w*math.cos(a), y+h*math.sin(a), z) for a in ((i+.5)*math.tau/n for i in range(n))]
+        top = [(x+(i-x)*.72, y+(j-y)*.72, z+depth) for i, j, _ in rim]
+        for i in range(n):
+            self.face(ink, rim[i-1], rim[i], top[i], top[i-1], flat=True)
+        self.face(ink, *top, flat=True)
 
     def rings(self, ink, *rows, n=12):
         last = None
@@ -72,8 +89,9 @@ class Cut(Head):
                   edge=edge)
 
     def finish(self, dst):
-        for mat, geometry in self.faces.items():
-            self.part.surface(mat, *geometry, self.head)
+        for joint, faces in self.done + [(self.head, self.faces)]:
+            for mat, geometry in faces.items():
+                self.part.surface(mat, *geometry, joint)
         self.part.save(dst)
 
 
@@ -263,18 +281,8 @@ def hood(c, who):
 def foe(c, who, src):
     if src.endswith("_face") or src in ("head_ts_eyes","head_ts_mask"):
         return
-    if who == "bandit":
-        muzzle(c,"cloth_indigo",151)
-        for s in SIDES:
-            c.face("leather",(0,180,164),(s*96,213,99),(s*117,158,92),(0,151,165))
-        c.stone(BONE,0,187,168,18,37)
-        c.plume(-1,"cloth_ash",BONE,-93,165,88,97,174,114)
-    elif who == "poacher":
-        # A short, hooked bone bill below the existing branching antlers.
-        c.fold(BONE,(0,8,218),(-74,71,123),(0,96,142),(74,71,123),(0,-39,177))
-        for s in SIDES:
-            c.face("antler_dark",(0,144,157),(s*112,175,62),(s*74,139,121),(0,131,159))
-            c.stone(BONE,90*s,141,109,10,19)
+    if who in tailor_ninja.FOES:
+        tailor_ninja.FOES[who](c)
     elif who in ("thrall","lesser1"):
         for s in SIDES:
             c.fold("leather",(s*73,54,86),(s*77,92,64),(s*91,16,1),
@@ -371,13 +379,10 @@ def foe(c, who, src):
 # cloth rather than adding floating plaques or another skinned attachment.
 TAILOR = {
     ("guardian1","torso_guardian1_surcoat"): (2, DARK, "furnace", 1260, 105),
-    ("guardian2","skirt_guardian2_loin"): (1, RED, "fang", 817, 82),
     ("guardian4","skirt_tg_widowgown"): (0, BONE, "gate", 568, 134),
     ("guardian5","skirt_guardian5_tassets"): (1, GOLD, "sun", 640, 124),
     ("king","skirt_guardian5_tassets"): (1, SEA, "gate", 650, 122),
-    ("hexer","skirt_hexer_robe"): (1, "cloth_indigo", "fang", 675, 116),
     ("abbess","skirt_civ_gown_charcoal"): (0, SEA, "bell", 596, 132),
-    ("precentor","skirt_civ_gown_bone"): (0, RED, "furnace", 560, 136),
     ("pyre","skirt_pyre_tabard"): (1, "iron_pyre", "border", 658, 159),
     ("lesser5","skirt_pyre_tabard"): (1, "iron_pyre", "border", 658, 159),
     ("gaz","torso_civ_tunic_soot"): (1, DARK, "fang", 1210, 100),
@@ -395,7 +400,7 @@ def embroider(source, recipe):
     def stitch(*points):
         art.append([(x*size/1000,(y+v*size)/1000) for x,v in points])
     def kite(u,v,w,h):
-        stitch((u-w,v),(u,v+h),(u+w,v),(u,v-h))
+        stitch(*[(u+w*math.cos(a),v+h*math.sin(a)) for a in (i*math.tau/10 for i in range(10))])
     if motif == "hammer":
         stitch((-.18,-1),(.02,-1),(.38,.68),(.13,.72))
         stitch((-.9,.5),(-.21,.98),(.84,.78),(.74,.2),(-.14,.44))
@@ -448,58 +453,40 @@ def embroider(source, recipe):
     return p
 
 
-# Fixed fabric dyes in sRGB. Keep the source swatches and lighting bands.
+# Fixed fabric dyes in sRGB. Keep the source swatches and lighting bands. Ink, indigo, slate, bone and earth carry a
+# figure; one accent each, about a tenth of it; spirit jade only where there is magic (the owner, 23 Dec: not too colourful).
 DYES = {
-    "guardian1": "cloth_linen:AB3828 iron_grey:344455 iron_pyre:C08042",
-    "guardian2": "cloth_navy:415370 cloth_slate:692E43 blood_dark:C53831",
-    "guardian3": "bone_ivory:CBB78D iron_black:293239 robe_charcoal:334E53",
-    "guardian4": "cloth_navy:492E50 blood_dark:AC2847 iron_black:252030",
-    "guardian5": "cloth_slate:492142 cloth_navy:762133 iron_black:292134",
-    "thrall": "cloth_navy:723623 cloth_linen:B7A789 skin:9B9D9E",
-    "bandit": "cloth_indigo:96362F cloth_white:C5A679 cloth_ash:414052",
-    "poacher": "cloth_white:87A283 cloth_slate:2B514D cloth_navy:26403E",
-    "wight": "cloth_navy:285755 cloth_linen:82ACA6 skin:6C8A91",
-    "hexer": "cloth_indigo:512755 cloth_white:9FA5BB ember:70E9CE",
-    "brute": "stone_pale:AB9374 stone_grey:57483E blood_dark:B8422E",
-    "keeper": "cloth_white:C49451 cloth_navy:16484F cloak_slate:285962",
-    "seer": "cloth_slate:34466E cloth_navy:2F3862 paper_bone:C5B6D5",
-    "pyre": "cloth_linen:A33322 iron_grey:3C3A46 iron_pyre:BA6833",
-    "jamsheed": "robe_charcoal:4D2C33 iron_dark:332C3D iron_grey:756267",
-    "abbess": "cloth_bone:94B9AC cloth_ash:477473 robe_charcoal:253B43 ember:64E3CE",
-    "raider": "cloth_ash:A5412C cloth_white:C49B62 cloth_soot:38313B",
-    "gaz": "cloth_soot:633331 iron_dark:432C30 robe_charcoal:442836",
-    "precentor": "blood_dark:8F2634 cloth_bone:D3B680",
-    "king": "cloth_slate:183D45 robe_charcoal:325553 bone_ivory:C1B9A3 ember:6FDEBF",
-    "lesser1": "cloth_ash:A45733 cloth_linen:AD9473",
-    "lesser2": "cloth_slate:33685D cloth_white:6B9390 cloth_soot:24383D",
-    "lesser3": "cloth_soot:743021 iron_grey:764D39",
-    "lesser4": "robe_charcoal:393455 bone_ivory:BCA682",
-    "lesser5": "cloth_linen:BA542A cloth_soot:3F2826",
-    "elite1": "robe_charcoal:3D4E66 blood_dark:AB3531",
-    "elite2": "robe_charcoal:653428 blood_dark:BC7339",
-    "elite3": "robe_charcoal:20504B blood_dark:947749",
-    "elite4": "robe_charcoal:513652 blood_dark:9B3E50",
-    "elite5": "robe_charcoal:481B2E blood_dark:BA7539",
-    "npc_elder": "robe_charcoal:513143 blood_dark:AD3930",
-    "npc_alchemist": "cloth_bone:5F9C90 leather_brown:734A37",
-    "npc_smith": "cloth_ash:BD6236 leather:482F2B skin:BA805B",
-    "npc_store": "cloth_linen:E0BD87 leather_brown:26615E blood_dark:B93D30",
-    "npc_ranger": "cloak_slate:2D625A leather_brown:895338",
-    "npc_fisher": "cloth_slate:3F7189 leather_brown:B37643 skin:BC8565",
-    "npc_nan": "cloth_ash:AC6474 cloth_soot:563649",
-    "npc_oswin": "cloth_navy:314C75 steel:ABB2B9",
-    "npc_task": "cloth_navy:64333A cloth_ash:BF914D",
-    "npc_hobb": "cloth_ash:91A981 grave_mud:62432E",
-    "npc_kayleigh": "blood_dark:C64833 robe_charcoal:2F4453 cloth_ash:C79363",
-    "npc_ketch": "cloth_ash:487473 robe_charcoal:393842",
-    "npc_dunn": "cloth_navy:374673 leather_brown:AB6D42",
-    "npc_tyler": "cloth_navy:472E4F cloth_bone:BBA7A5",
-    "npc_daz": "cloth_slate:487479 cloth_bone:CFA870",
-    "npc_villager0": "cloth_bone:AA6347",
-    "npc_villager1": "leather_brown:6F4B32 cloth_soot:40555E",
-    "npc_villager2": "cloth_linen:CF9A4D blood_dark:933A40",
+    "thrall": "cloth_navy:2C3557 cloth_linen:A89E86 cloth_bone:2C3557 cloth_soot:3C4560 skin:8490A2 ember:3FE0B0",
+    "bandit": "cloth_indigo:252C4A cloth_white:3A4568 cloth_ash:20263F cloth_navy:343E60 cloth_bone:252C4A blood_dark:8E2C27",
+    "poacher": "cloth_white:8C6E44 cloth_slate:2E463F cloth_navy:23332F cloth_ash:8C6E44 cloth_bone:2A3B36",
+    "hexer": "cloth_indigo:29263F cloth_white:77749A robe_charcoal:4A4766 cloak_slate:29263F ember:3FE0B0",
+    "lesser2": "cloth_slate:2E4A4A cloth_white:62787A cloth_soot:25323A cloth_bone:2E4A4A",
+    "lesser3": "cloth_soot:54302C iron_grey:4A4448",
+    "lesser5": "cloth_linen:94442E cloth_soot:342B30",
+    "elite1": "robe_charcoal:343F56 blood_dark:9C352E",
+    "elite2": "robe_charcoal:46302E blood_dark:94643A",
+    "elite3": "robe_charcoal:28403F blood_dark:7E6C46",
+    "elite4": "robe_charcoal:392F46 blood_dark:813A4A",
+    "elite5": "robe_charcoal:3A2430 blood_dark:946236",
+    "npc_elder": "robe_charcoal:3B3040 blood_dark:97352E",
+    "npc_alchemist": "cloth_bone:58807C leather_brown:5C4236",
+    "npc_smith": "cloth_ash:8E523A leather:3E2E2E skin:BA805B",
+    "npc_store": "cloth_linen:B5A27E leather_brown:2F4F4E blood_dark:9C372D",
+    "npc_ranger": "cloak_slate:304A46 leather_brown:6E4C38",
+    "npc_fisher": "cloth_slate:3D5B70 leather_brown:8A6240 skin:BC8565",
+    "npc_nan": "cloth_ash:85586A cloth_soot:44364A",
+    "npc_oswin": "cloth_navy:2F405F cloak_slate:2F405F steel:9098A4",
+    "npc_task": "cloth_navy:4C3138 cloak_slate:4C3138 cloth_ash:9A7B4A",
+    "npc_hobb": "cloth_ash:76866E grave_mud:4F3C32",
+    "npc_kayleigh": "blood_dark:A5402F robe_charcoal:2F3E4C cloth_ash:94795A",
+    "npc_ketch": "cloth_ash:44605F cloak_slate:44605F robe_charcoal:32333E",
+    "npc_dunn": "cloth_navy:343F60 leather_brown:80583E",
+    "npc_tyler": "cloth_navy:3C3148 cloak_slate:463A54 cloth_bone:A39A98",
+    "npc_daz": "cloth_slate:425F64 cloth_bone:A08A62",
+    "npc_villager0": "cloth_bone:865646",
+    "npc_villager1": "leather_brown:5C4636 cloth_soot:3B4A55",
+    "npc_villager2": "cloth_linen:A07E4C blood_dark:7D3640",
 }
-DYES["npc_gaz_npc"] = DYES["gaz"]
 
 
 def build(check=False):
@@ -517,11 +504,21 @@ def build(check=False):
         assert index[dst] == row, f"Slot or coverage changed for {dst}"
         done.add(dst)
 
+    def register_row(row):
+        if row["file"][:-4] in index:
+            index[row["file"][:-4]].update(row)
+        else:
+            index[row["file"][:-4]] = row
+            pieces.append(row)
+
     for kind, dyes in DYES.items():
+        if kind in tailor_import.WEAR:
+            continue  # drawn in Blender as a whole set
         o = manifest["outfits"][kind]
         if kind == "npc_gaz_npc":
             o["pieces"] = list(manifest["outfits"]["gaz"]["pieces"])
         o["dyes"] = dict(pair.split(":") for pair in dyes.split())
+        o["pieces"] = [q for q in (tailor_ninja.WEAR.get(kind,{}).get(p.split("__")[0], p) for p in o["pieces"]) if q]
         who = kind.removeprefix("npc_")
         if kind=="npc_gaz_npc":
             continue
@@ -535,6 +532,8 @@ def build(check=False):
                     register(src, dst)
                 o["pieces"][i] = dst
                 continue
+            if old != src and not src.startswith(("head_", "hair_")):
+                o["pieces"][i] = src  # it was stitched once and is not now
             if not src.startswith(("head_", "hair_")):
                 continue
             c = Cut(src)
@@ -565,6 +564,25 @@ def build(check=False):
                 c.finish(dst)
                 register(src, dst)
             o["pieces"][i] = dst
+    src, dst = tailor_ninja.HEALER_HAT
+    c = Cut(src)
+    tailor_ninja.healer(c)
+    c.finish(dst)
+    register(src, dst)
+    manifest["outfits"].update(tailor_ninja.HEALERS)
+    for row in tailor_import.rows():
+        register_row(row)
+    manifest["outfits"].update(tailor_import.WEAR)
+    manifest["outfits"].update(tailor_import.halls())
+    manifest["outfits"]["npc_gaz_npc"] = tailor_import.WEAR["gaz"]
+    for kind in ("npc_oswin", *tailor_import.TOWN, *tailor_import.HEALERS):
+        if kind in tailor_import.NEW_FACES:
+            manifest["outfits"][kind] = json.loads(json.dumps(tailor_import.NEW_FACES[kind]))
+        tailor_import.town(kind, manifest["outfits"][kind])
+    # A piece cut for one character (its name has "__") goes when that character no longer wears it.
+    worn = {q for o in manifest["outfits"].values() for q in o["pieces"]}
+    worn |= set(re.findall(r'"(\w+__\w+)"', (ROOT / "mod_wear.json").read_text()))
+    manifest["pieces"] = [p for p in manifest["pieces"] if "__" not in p["file"] or p["file"][:-4] in worn]
     data = (json.dumps(manifest,ensure_ascii=False,separators=(",",":"))+"\n").encode()
     if json.loads(path.read_bytes()) != manifest:
         publish(path,data,check)
@@ -586,7 +604,7 @@ def build(check=False):
             assert np.allclose(weights.sum(1), 1, atol=.002), name
     for kind in DYES:
         names = manifest["outfits"][kind]["pieces"]
-        assert any(n in done for n in names), f"No tailored part for {kind}"
+        assert kind in tailor_import.WEAR or any(n in done for n in names), f"No tailored part for {kind}"
         assert all(n in index and (ROOT / f"mod_{n}.glb").exists() for n in names), kind
     print(f"{len(done)} pieces for {len(DYES)} outfits {'verified' if check else 'built'}")
 

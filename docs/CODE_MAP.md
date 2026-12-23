@@ -52,10 +52,12 @@ Their logic now lives in part scripts:
 | File | Responsible for | Track |
 |---|---|---|
 | `duel.gd` | Scene root, class `Duel`. All duel state the HUD reads, setup from gear and stats, the player's state and timers, every input (`input_swipe`, dodge, block, super, ranged, spell, potion), parry and slash rules and combos, damage both ways, element effects, spare/throne endings, rewards, result and handing back to the host. | Battle |
-| `duel_enemy.gd` | The enemy's state machine (intro, idle, windup with feints, strike, recover, open, finisher), combo choice, tutorial pacing, how a strike resolves against dodge/block/guard, and the side foes' attacks in a pack. | Battle |
+| `duel_enemy.gd` | The enemy's state machine (intro, idle, windup with feints, strike, recover, open, finisher), combo choice, tutorial pacing, how a strike resolves against dodge/block/guard. | Battle |
+| `duel_group.gd` | The conductor of a fight with more than one foe: the beat list, its fairness rules (`Tune.GROUP`, `Duel.laws`), the flanks' blows, answers and deaths, the `GROUP` line. Loaded only by such a fight. `docs/GROUP_FIGHTS.md`. | Battle |
 | `duel_stage.gd` | Placing the duel in the world (ground height from the host, reparenting fighters in and out), seating side foes, switching target. | Battle |
 | `duel_pvp.gd` | The player-vs-player turn protocol over the relay: turns, attack/result/ping/dead messages, leaving. Message format must stay compatible across builds. | Battle |
 | `duel_fx.gd` | Duel camera (moves, shake, sway), hit sparks, hitstop and slow motion (`_slow`, `_hitstop`, `_restore_time`), phone vibration. | Battle (feel pass); Visual for hit effects |
+| `duel_fit.gd` | How tall the foe stands, and the camera shots moved back and up until all of it shows under the name panel (`duel.gd` `fit_camera`; `check.js` `duel-fit`). Static functions, no node. | Battle |
 | `duel_bot.gd` | Duel test bots (solo and PvP) and screenshot timing for `--shot`. | Shared (tooling) |
 | `hud.gd` | Duel HUD: bars, tells, buttons, swipe input, result screen. Reads many `Duel` fields. | Battle |
 | `arena.gd` | Backdrop of the standalone duel scene (`duel.tscn`). | Visual |

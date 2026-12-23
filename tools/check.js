@@ -15,7 +15,7 @@
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
 // Options: --jobs=N (scenarios run at once, default 1), --verbose (print every game
-// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --shots=DIR (probe).
+// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --until=REGEX (end the probe at this line), --shots=DIR (probe).
 //
 // Needs Playwright with Chromium (as smoke.js) and, for the relay,
 // `npm install` in tools/ (aedes and ws). Uses software WebGL, so the game runs
@@ -28,6 +28,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -52,7 +53,7 @@ async function loadRelayPackages() {
   }
 }
 
-const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, list: false };
+const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, until: null, list: false };
 const names = [];
 // Required by another tool (tools/dungeon_log.js), the arguments are that tool's.
 for (let i = 2; require.main === module && i < process.argv.length; i++) {
@@ -66,6 +67,7 @@ for (let i = 2; require.main === module && i < process.argv.length; i++) {
   else if (a.startsWith('--shots=')) opts.shots = a.slice(8);
   else if (a.startsWith('--viewport=')) opts.viewport = a.slice(11);
   else if (a.startsWith('--timeout=')) opts.timeout = Number(a.slice(10));
+  else if (a.startsWith('--until=')) opts.until = new RegExp(a.slice(8));
   else if (a.startsWith('--dpr=')) opts.dpr = Number(a.slice(6));
   else if (a.startsWith('-')) { console.error(`unknown option ${a}`); process.exit(2); }
   else names.push(a);
@@ -364,7 +366,7 @@ class Client {
       this.lines.push(text);
       const wasDone = this.done;
       if (this.stopRe && this.stopRe.test(text)) this.done = true;
-      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^SOAK/.test(text) ? 50000 : 200)}`);
+      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^(SOAK|GROUP)/.test(text) ? 50000 : 200)}`);
       // Noise that is the browser's business: an unreachable relay, and vibration before a tap.
       if (wasDone) return;
       if (/^WebSocket connection to|^Blocked call to navigator\.vibrate/.test(text)) return;
@@ -453,8 +455,8 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'pin-content', 'pin-figures',
-  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test'];
+const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
+  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
 function errorNotes(clients) {
@@ -488,11 +490,11 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
     const bad = hl.find((l) => !/ hero=rig\b/.test(l));
     if (!hl.length || bad) { ok = false; notes.push(`the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
   }
-  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, 150)}`));
+  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, /^GROUP/.test(l) ? 1200 : 150)}`));
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK|HALL)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GROUP|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK|HALL)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -538,6 +540,19 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
+
+scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then a duel each where a bot bleeds, burns, mends, takes a blow on a paper double and wards', async (ctx) => {
+  const wants = [
+    [['--autoplay=gather', '--gear-test'], /^GEARTEST DONE/, (lines) => {
+      const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
+      return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^GEARTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^GEARTEST ok/.test(l)).length > 30 ? null : 'the rules did not all run');
+    }],
+    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.9', '--equip=unwritten_pair,heron_kasa,heron_robe,heron_lily', '--fx=bleed,double,frost_ward'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX mended=(?!0\.0 )\S+ bled=[1-9].* doubles=[1-9].* warded=[1-9]/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+  ];
+  const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));
+  return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
+});
 
 scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
   args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
@@ -595,10 +610,136 @@ scenario('duel-pack', 'a duel against several foes at once runs to a result', (c
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));
 
+// A group fight (duel_group.gd, docs/GROUP_FIGHTS.md): every member strikes, the bot answers flanks' blades toward them and
+// sends shots back. Tick combat, so that the bot's timing does not hang on the frame rate; then the same on the plain clock,
+// with a flank weak enough to die of its own arrow, and four foes held to two by a law. `flank=` counts the flanks' beats alone.
+function groupLine(lines) {
+  const l = lineOf(lines, /^GROUP /);
+  if (!l) return null;
+  const pairs = (key) => Object.fromEntries((new RegExp(`(?:^| )${key}=(\\S+)`).exec(l) || ['', ''])[1].split(',').filter((x) => x.includes(':')).map((x) => x.split(':')).map(([k, v]) => [k, Number(v)]));
+  const from = /(?: )from=(\S+)/.exec(l)[1].split(',').map((x) => Number(x.split(':')[1]));
+  const num = (key) => Number(new RegExp(` ${key}=([\\d.]+)`).exec(l)[1]);
+  return { line: l, from, flank: pairs('flank'), num, mend: pairs('mend'), landed: pairs('landed'), cut: pairs('cut'), mire: pairs('mire'), plays: pairs('plays') };
+}
+// Steps of a group scenario: [name, args, want(g, lines) -> what is wrong or null]; the bot plays each to a result.
+async function groupRuns(ctx, runs) {
+  const notes = [];
+  for (const [name, args, want] of runs) {
+    const res = await solo(ctx, { args: [...(args.some((a) => a.startsWith('--autoplay=')) ? [] : ['--autoplay=x']), ...args], finish: /^RESULT /, seconds: 150,
+      verify: (lines) => {
+        const g = groupLine(lines);
+        if (!g) return 'no GROUP line';
+        const foes = /foes=(\d+)/.exec(lineOf(lines, /^RESULT /));
+        return want(g, lines) || (/ result=win /.test(g.line) && Number(foes[1]) !== g.from.length ? `won, but ${foes[1]} kills banked of ${g.from.length}` : null);
+      } });
+    notes.push(...res.notes.map((n) => `${name}: ${n}`));
+    if (!res.ok) return { ok: false, notes };
+  }
+  return { ok: true, notes };
+}
+scenario('duel-group', 'a mixed party fights at once: every member strikes, a flank is parried, a shot is sent back, a flank dies of one, a law caps the party, a fallen foe is revived', async (ctx) => {
+  const runs = [
+    ['mixed', ['--party=striker:brute,archer:poacher,striker:brute', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
+      (g.from.length !== 3 || g.from.some((n) => n < 1) ? 'a member of the party never struck' : null)
+      || (g.flank.parry + g.flank.perfect < 1 ? 'no flank blade was parried' : null)
+      || (g.flank.deflect < 1 ? 'no flank shot was deflected' : null)
+      || (g.num('mingap') < 0.5 ? 'two beats landed too close together' : null)],
+    ['shot kill', ['--party=keeper,poacher', '--skills=20', '--flankhp=0.02'], (g) => (g.num('shotkills') < 1 ? 'no flank died of its own shot' : null)],
+    ['law', ['--party=thrall,thrall,thrall', '--skills=20', '--law=party:2'], (g) => (g.from.length !== 2 ? 'the party law was not kept' : null)],
+    ['revive', ['--party=thrall,poacher,thrall', '--skills=12', '--revive=0', '--combat=tick', '--tickseed=5'], (g, lines) => (lines.some((l) => /^REVIVED 0/.test(l)) ? null : 'the first foe to fall never stood up again')],
+  ];
+  return groupRuns(ctx, runs);
+});
+
+// The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
+// turning on the healer and cutting it.
+scenario('duel-group-heal', 'a healer mends its ally; the sidearm breaks a chant; so does turning on the healer', (ctx) => {
+  const tick = ['--combat=tick', '--tickseed=3', '--law=play_first:0.5'];
+  return groupRuns(ctx, [
+    ['mended', ['--party=brute,mender', '--skills=8', '--botheal=0', ...tick], (g) => (g.mend.done < 1 || g.mend.healed < 1 ? 'no mend was completed' : null)],
+    ['sidearm', ['--party=brute,mender', '--skills=12', '--botheal=1', '--equip=throwing_knives', ...tick], (g) =>
+      (g.mend.broken < 1 ? 'no chant was broken' : null) || (g.mend.done > 0 ? 'a mend was completed all the same' : null)],
+    ['faced', ['--party=brute,mender', '--skills=12', '--botheal=1', ...tick], (g) =>
+      (g.num('switches') < 1 ? 'the bot never turned on the healer' : null) || (g.mend.broken < 1 ? 'no chant was broken' : null)],
+  ]);
+});
+
+// The hexer: each seal, landed alone (`--seal=`), does what it says, and one is cut by a swipe down.
+scenario('duel-group-hex', 'each seal lands and does its work: Bind refuses the sealed parry, Mire stops the dodge refill, Veil hides the guides; a seal is cut', (ctx) => {
+  const run = (seal, ...args) => [`--seal=${seal}`, '--party=gaz,hexer', '--skills=30', '--combat=tick', '--tickseed=3', '--law=seal_rest:1', ...args];
+  return groupRuns(ctx, [
+    ['bind', run('bind', '--botseal=1', '--botforget'), (g) => (g.landed.bind < 1 ? 'Bind never landed' : null) || (g.num('refused') < 1 ? 'the sealed parry was not refused' : null)],
+    ['mire', run('mire', '--botseal=1', '--botspend'), (g) => (g.landed.mire < 1 ? 'Mire never landed' : null)
+      || (g.mire.short < 1 ? 'the hero was never short of a dodge under Mire' : null) || (g.mire.refill > 0 ? 'dodges refilled under Mire' : null)],
+    ['veil', run('veil', '--botseal=1'), (g, lines) => (g.landed.veil < 1 ? 'Veil never landed' : null) || (lines.some((l) => /^VEILED /.test(l)) ? null : 'the guides were not told to hide')],
+    ['cut', run('veil'), (g) => (g.cut.veil < 1 ? 'no seal was cut' : null) || (g.landed.veil > 0 ? 'a seal landed on a bot that cuts them all' : null)],
+  ]);
+});
+
 scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--kind=guardian', '--floor=1'], finish: /^RESULT /, seconds: 180,
   verify: expectResult(/^RESULT \w+ The Cinder Warden /),
 }));
+
+// The camera fit (duel_fit.gd): every foe stands whole on the screen, its head and headgear under the name panel.
+// The first client starts a duel with the Abbess, then faces each foe in turn (`--fit-tour`, duel_bot.gd), at 16:9, and
+// is resized to a narrow window on the last; the second is a tall window from the start. FIT_SHOTS=DIR keeps a picture
+// of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
+// foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
+const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5').split(',');
+scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const shots = process.env.FIT_SHOTS;
+  const size = (s, d) => { const [width, height] = (s || d).split('x').map(Number); return { width, height, dpr: 1 }; };
+  const keys = process.env.FIT_KEYS ? process.env.FIT_KEYS.split(',') : FIT_FOES;
+  const close = (process.env.FIT_CLOSE ?? 'abbess,king,jamsheed,guardian4,wight').split(',').filter((k) => keys.includes(k));
+  const runs = [['wide', size(process.env.FIT_VIEW, '640x360'), keys, { width: 817, height: 645 }],
+    ['narrow', size(null, '390x844'), ['abbess', 'king', 'jamsheed', 'thrall'], null]];
+  if (process.env.FIT_VIEW) runs.pop();
+  for (const [label, view, foes, then] of runs) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(label, view);
+    const how = process.env.FIT_ARGS ? process.env.FIT_ARGS.split(' ') : ['--autoplay=idle', `--wild=${foes[0]}`];
+    await c.start(ctx.base, [...how, `--fit-tour=${foes.join(',')}`, ...(label === 'wide' && close.length ? [`--fit-close=${close.join(',')}`] : []), `--fit-hold=${shots ? 6 : 0.3}`], [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 600 * 1000;
+    while (Date.now() < end && !c.find(/^FITTOUR done/) && !c.errors.length) {
+      await sleep(250);
+      if (!shots) continue;
+      const due = c.lines.filter((l) => /^(FITCHECK \S+ shot=home|FITVIEW) /.test(l));
+      while (taken < due.length) {
+        const [, key, shot] = /foe=(\w+) shot=(\w+)/.exec(due[taken++]);
+        await sleep(600);
+        fs.mkdirSync(shots, { recursive: true });
+        await c.page.screenshot({ path: path.join(shots, `${key}-${view.width}x${view.height}${shot === 'home' ? '' : `-${shot}`}.png`) }).catch(() => {});
+      }
+    }
+    if (then && !c.errors.length) {
+      await c.page.setViewportSize(then);
+      await waitUntil([c], () => c.find(/^FITTOUR resized/), 90);
+    }
+    notes.push(...errorNotes([c]));
+    const lines = c.lines.filter((l) => /^FITCHECK /.test(l));
+    const want = foes.length + (label === 'wide' ? 5 * close.length : 0) + (then ? 1 : 0);
+    if (lines.length !== want) { ok = false; notes.push(`${label}: wanted ${want} FITCHECK lines, saw ${lines.length}`); }
+    const bad = [];
+    lines.forEach((l, i) => {
+      const kv = Object.fromEntries(l.split(' ').slice(1).map((p) => p.split('=')));
+      // Under the panel (or, in the finisher, the cinematic bar) by most of the margin (3% of the screen; the fit aims at
+      // all of it), feet on the screen; and no step back for a foe of ordinary height. A punch only has to clear it.
+      const margin = kv.shot === 'punch' ? 0.02 : 0.025;
+      const good = Number(kv.height) > 1 && Number(kv.top_px) >= Number(kv.panel_px) + margin * Number(kv.screen_px) &&
+        Number(kv.feet_px) <= Number(kv.screen_px) && (kv.foe !== 'wight' || Number(kv.cam_tall) === 0);
+      if (!good) { ok = false; bad.push(l); }
+      if (kv.shot === 'home') notes.push(`${good ? 'ok ' : 'BAD'} ${label}${then && i === lines.length - 1 ? ' resized' : ''}: ${l.slice(9)}`);
+    });
+    notes.push(`${label}: ${lines.length - bad.length} of ${lines.length} shots whole${bad.map((l) => `\n        BAD ${l}`).join('')}`);
+    await c.close();
+  }
+  return { ok, notes };
+}, true);
 
 // ---- 2b. tower walls (world_bot.gd): the tower opens directly (--shot-when=towermap
 // with no --shot only routes the land to the tower) and the bot works in logic steps.
@@ -688,6 +829,266 @@ scenario('war-boot', 'War: three bots gather and bank for 60 s of ticks; two run
   if (Object.keys(banks).length !== 3) { ok = false; notes.push('not three bots'); }
   if (!(Number(field(done[0], 'banked')) > 0) || !Object.values(banks).some((n) => n > 0)) { ok = false; notes.push('no bot banked anything'); }
   if (!/^[0-9a-f]{64}$/.test(field(done[0], 'hash')) || done[0] !== done[1]) { ok = false; notes.push('the two runs differ'); }
+  return { ok, notes };
+});
+
+// ---- 4a3. War mode, phase 3: `--autoplay=war --war-fort` (war_fort_bot.gd) has a bot clan of three found itself,
+// plant its banner and build a timber fort with a store, a tower and a workshop that makes arrows; a fourth bot, of no
+// clan, walks up and is shot (one arrow from the clan store a shot); the clan stops paying, so the walls decay over the
+// war days (`--war-day=600` makes a day one minute of ticks; `--war-speed=10` runs ten ticks a frame); the raider
+// hacks the gate and the banner down, the fort falls and its store is looted. Two runs must print the same lines.
+// `WAR save ok` says the state came back whole from JSON mid-fight and that a phase 1 state still loads.
+scenario('war-fort', 'War: a bot clan builds a fort, its tower shoots a raider with the store\'s arrows, unpaid upkeep decays the walls, the banner breaks and the fort falls; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const done = [];
+  let saves = true;
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-fort', '--war-seed=44', '--war-day=600', '--war-speed=10'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 280);
+    const fort = c.find(/^WAR fort /) || '';
+    const line = c.find(/^WAR done /) || '';
+    if (c.find(/^WAR save /) !== 'WAR save ok') notes.push(`run ${run}: ${c.find(/^WAR save /) || 'no WAR save line'}`), (saves = false);
+    notes.push(...errorNotes([c]), `run ${run}: ${fort || 'no WAR fort line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    done.push(`${fort}\n${line}`);
+  }
+  const field = (k) => (done[0].match(new RegExp(` ${k}=(\\S+)`)) || [])[1] || '';
+  const num = (k) => Number(field(k));
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const built = JSON.parse(field('built') || '{}');
+  need(built.store >= 1 && built.tower >= 1 && built.workshop >= 1 && built.gate >= 1 && built.wall >= 8, `the fort is not whole: built ${JSON.stringify(built)}`);
+  need(num('shots') > 0 && num('made') > 0, 'the tower never shot the raider');
+  need(num('made') - num('shots') === num('arrows_left'), `arrows: ${field('made')} made, ${field('shots')} shot, ${field('arrows_left')} left in the store`);
+  need(num('unpaid') >= 1 && num('wall_low') < 100, `no decay: ${field('unpaid')} unpaid days, lowest wall at ${field('wall_low')} percent`);
+  need(field('fell') === 'broken' && num('forts') === 0, `the fort did not fall with its banner (fell=${field('fell')})`);
+  need(num('deflected') > 0, 'the raider never deflected a tower\'s arrow');
+  need(saves, 'the state does not survive a save, or an older save does not load');
+  need(/^[0-9a-f]{64}$/.test(field('hash')) && done[0] === done[1], 'the two runs differ');
+  return { ok, notes };
+});
+
+// ---- 4a5. War mode, phase 4: `--autoplay=war --war-raid` (war_raid_bot.gd) sets two forts down ready (the Magpies'
+// with timber walls, a stone wall behind the south one, an iron gate, a tower and a full store; the Jackdaws' with a
+// store of raw materials and a workshop), then the Jackdaws play by commands alone: gather the carriage's logs, forge
+// bars, make shot and powder, load the parts, assemble a light cannon (`--war-assemble=300`: 30 s of ticks, not ten
+// minutes), load it, push it to the Magpies' fort, break the timber wall and the stone wall behind it, try the iron
+// gate, break the store open under the tower's arrows, walk in and loot it. The game prints `WARS <tick> <event>
+// key=value...` for the siege's events. Every shot must take one powder and one shot, the timber wall must go before
+// the stone one, the iron gate must stand unhurt, the store must be looted, `WAR rules ok` must say the rules the raid
+// does not show hold (a mortar breaks iron, splash, a broken workshop's parts, capture, smashing, the keg, an older
+// save), and a second run with the same seed must print the same lines.
+scenario('war-raid', 'War: a bot clan makes powder, shot and a light cannon, pushes it to a fort, breaches a timber wall then a stone wall, cannot hurt iron, and loots the store; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const runs = [];
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-raid', '--war-seed=44', '--war-speed=10', '--war-assemble=300'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 240);
+    const raid = c.find(/^WAR raid /) || '';
+    const line = c.find(/^WAR done /) || '';
+    notes.push(...errorNotes([c]), `run ${run}: ${c.find(/^WAR rules /) || 'no WAR rules line'}`, `run ${run}: ${c.find(/^WAR stage /) || 'no WAR stage line'}`,
+      `run ${run}: ${raid || 'no WAR raid line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    runs.push({ log: c.lines.filter((l) => /^WARS /.test(l)), end: `${raid}\n${line}`, rules: c.find(/^WAR rules /) || '' });
+  }
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const ev = runs[0].log.map((l) => {
+    const p = l.split(' ');
+    const o = { t: Number(p[1]), e: p[2] };
+    for (const kv of p.slice(3)) { const i = kv.indexOf('='); o[kv.slice(0, i)] = kv.slice(i + 1); }
+    return o;
+  });
+  const of = (e) => ev.filter((x) => x.e === e);
+  const field = (k) => (runs[0].end.match(new RegExp(` ${k}=(\\S+)`)) || [])[1] || '';
+  const count = (list, k) => list.reduce((n, x) => n + Number((JSON.parse(x.items || '{}'))[k] || 0), 0);
+  const made = of('made');
+  const loaded = of('cannon_loaded');
+  const fired = of('cannon_fired');
+  const hits = of('ball_hit');
+  const gone = of('piece_gone');
+  need(runs[0].rules === 'WAR rules ok', `the rules check: ${runs[0].rules || 'no line'}`);
+  need(of('gathered').some((x) => /_log$/.test(x.mat)) && of('deposited').length > 0, 'no logs were gathered and stored for the carriage');
+  need(count(made, 'iron_bar') >= 4 && count(made, 'carriage') >= 1 && count(made, 'stone_shot') > 0 && count(made, 'powder') > 0,
+    `made ${count(made, 'iron_bar')} bars, ${count(made, 'carriage')} carriages, ${count(made, 'stone_shot')} shot, ${count(made, 'powder')} powder`);
+  const begun = of('assemble_begun')[0];
+  const cannon = of('cannon_made')[0];
+  need(of('parts_loaded').length > 0 && begun && cannon && cannon.k === 'light' && cannon.t - begun.t >= Number(begun.ticks) - 1,
+    `assembly: begun ${begun ? begun.t : 'never'}, made ${cannon ? cannon.t : 'never'}`);
+  need(of('cannon_grip').some((x) => x.on === 'true') && of('cannon_grip').some((x) => x.on === 'false'), 'the cannon was not pushed and let go');
+  // One powder and one shot a shot: what the cannon and the firer hold after each is one less than before it.
+  let powder = count(loaded, 'powder') + 2;
+  let shot = count(loaded, 'stone_shot') + 2;
+  const bad = [];
+  for (const f of fired) {
+    powder--; shot--;
+    if (Number(f.powder) !== powder || Number(f.shots) !== shot) bad.push(`shot ${f.id} at tick ${f.t}: ${f.powder} powder and ${f.shots} shot left, expected ${powder} and ${shot}`);
+    const h = hits.find((x) => x.id === f.id);
+    if (!h || h.t !== Number(f.lands)) bad.push(`shot ${f.id} did not land on tick ${f.lands}`);
+  }
+  notes.push(...bad.slice(0, 5));
+  need(fired.length >= 4 && bad.length === 0, `${fired.length} shots, ${bad.length} of them off`);
+  need(fired.some((f) => f.from === 'load') && fired.some((f) => f.from === 'bag'), 'powder was not taken from the cannon and then from the bag');
+  const wall = (tier) => hits.find((x) => x.k === 'wall' && x.tier === tier);
+  const broke = (tier) => gone.find((g) => g.why === 'broken' && hits.some((h) => h.slot === g.n && h.tier === tier && h.k === 'wall'));
+  need(broke('timber') && broke('stone') && broke('timber').t < broke('stone').t && wall('stone') && wall('stone').t > broke('timber').t,
+    `breaches: timber ${broke('timber') ? broke('timber').t : 'never'}, stone ${broke('stone') ? broke('stone').t : 'never'}`);
+  const iron = hits.filter((x) => x.tier === 'iron');
+  need(iron.length > 0 && iron.every((x) => x.dmg === '0') && !gone.some((g) => iron.some((x) => x.slot === g.n)), `iron: ${iron.length} hits, damage ${iron.map((x) => x.dmg).join(',')}`);
+  const store = gone.find((g) => g.k === 'store');
+  need(store && of('sack').some((x) => x.t === store.t) && of('looted').length > 0 && Number(field('looted')) > 0 && of('looted').every((x) => x.t > broke('stone').t),
+    `the store: broken ${store ? store.t : 'never'}, looted ${field('looted')}`);
+  need(Number(field('tower_shots')) > 0 && of('shot').every((x) => x.clan === 'c1') && of('downed').length === 0, `the tower shot ${field('tower_shots')} times, ${of('downed').length} downed`);
+  need(Number(field('pyre')) > 0 && field('astray') === '0', `pyre salt: ${field('pyre')} spots, ${field('astray')} outside the deadly regions`);
+  need(/^[0-9a-f]{64}$/.test(field('hash')) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
+  return { ok, notes };
+});
+
+// ---- 4a4. War mode, phase 2: `--autoplay=war --war-fight` puts three hunter bots (war_bot.gd: a greatsword, a bow, a
+// longsword) and the hero, played by a fourth bot through the hero's own commands, outside the town to fight for 2400
+// ticks. The game prints `WARF <tick> <event> key=value...` for every swing, parry, dodge, shot, deflect and downing
+// (war_fight.gd). A parry must fall on the tick its swing said it lands on, and a deflect on its shot's, each inside
+// its window and perfect only on the landing tick itself; a slam must be dodged, the hero must take part, somebody
+// must go down, the hero's keys and gestures must all be taken by the fight (`WAR input`: the hand sends a key or a
+// touch of each kind through the HUD's way in once), and a second run with the same seed must print the same lines.
+scenario('war-fight', 'War: bots and a bot-played hero fight in the world; parries and deflects land on the ticks their blows named, a slam is dodged, someone is downed; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const runs = [];
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-fight', '--war-seed=44', '--war-speed=10'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 240);
+    const fight = c.find(/^WAR fight /) || '';
+    const line = c.find(/^WAR done /) || '';
+    notes.push(...errorNotes([c]), `run ${run}: ${fight || 'no WAR fight line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    runs.push({ log: c.lines.filter((l) => /^WARF /.test(l)), end: `${fight}\n${line}`, keys: c.find(/^WAR input /) || '' });
+  }
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const ev = runs[0].log.map((l) => {
+    const p = l.split(' ');
+    const o = { t: Number(p[1]), e: p[2] };
+    for (const kv of p.slice(3)) { const i = kv.indexOf('='); o[kv.slice(0, i)] = kv.slice(i + 1); }
+    return o;
+  });
+  const of = (e) => ev.filter((x) => x.e === e);
+  const swings = of('swing');
+  const shots = of('shot');
+  const bad = [];
+  let perfect = 0;
+  for (const x of of('parried')) {
+    const s = swings.find((w) => w.p === x.by && w.at === x.p && Number(w.lands) === x.t);
+    const left = Number(x.left);
+    if (!s) bad.push(`parry at tick ${x.t} (${x.p} against ${x.by}) has no swing landing on that tick`);
+    else if (Number(s.w) !== x.t - s.t || s.k === 'slam') bad.push(`parry at tick ${x.t}: the swing was a ${s.k} begun on ${s.t} with windup ${s.w}`);
+    if (!(left >= 1 && left <= Number(x.win)) || (x.perfect === 'true') !== (left === 1)) bad.push(`parry at tick ${x.t}: left=${x.left} win=${x.win} perfect=${x.perfect}`);
+    if (x.perfect === 'true') perfect++;
+  }
+  for (const x of of('deflected')) {
+    const s = shots.find((w) => w.id === x.id && w.p === x.p && Number(w.lands) === x.t);
+    const left = Number(x.left);
+    if (!s) bad.push(`deflect at tick ${x.t} (${x.p}, shot ${x.id}) has no shot landing on that tick`);
+    else if (Number(s.fly) !== x.t - s.t) bad.push(`deflect at tick ${x.t}: shot ${x.id} left on ${s.t} to fly ${s.fly}`);
+    if (!(left >= 1 && left <= Number(x.win)) || (x.perfect === 'true') !== (left === 1)) bad.push(`deflect at tick ${x.t}: left=${x.left} win=${x.win} perfect=${x.perfect}`);
+  }
+  notes.push(...bad.slice(0, 6));
+  const hero = (x) => x.p === 'me' || x.by === 'me';
+  need(bad.length === 0, `${bad.length} parries or deflects off their tick`);
+  need(of('parried').length > 0 && perfect > 0, `parries: ${of('parried').length}, perfect: ${perfect}`);
+  need(of('deflected').length > 0, 'no arrow was deflected');
+  need(of('dodged').some((x) => x.k === 'slam'), 'no slam was dodged');
+  need(!ev.some((x) => x.e === 'parried' && swings.some((w) => w.k === 'slam' && w.p === x.by && Number(w.lands) === x.t && w.at === x.p)), 'a slam was parried');
+  need(of('downed').length > 0, 'nobody was downed');
+  need(of('parried').some(hero) && swings.some((w) => w.p === 'me') && swings.some((w) => w.at === 'me'), 'the hero took no part in the fight');
+  need(swings.some((w) => w.p !== 'me' && w.at !== 'me'), 'no bot fought a bot');
+  need(runs[0].keys === 'WAR input taken=8 of 8', `the hero's keys and gestures: ${runs[0].keys || 'no WAR input line'}`);
+  const hash = (runs[0].end.match(/ hash=(\S+)/) || [])[1] || '';
+  need(/^[0-9a-f]{64}$/.test(hash) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
+  notes.push(`tick log: ${runs[0].log.length} lines, sha256 ${crypto.createHash('sha256').update(runs[0].log.join('\n')).digest('hex').slice(0, 16)}`);
+  return { ok, notes };
+});
+
+// ---- 4a6. War mode, phase 5: `--autoplay=war --war-death` (war_death_bot.gd). First the death zones' rules are played
+// on a sim of their own and printed as `WARD rule <name> key=value...` lines, ending in `WAR rules ok`: the zone of
+// every region, nothing hurt or lost in the town, a bag drop (gear kept) and its sack looted, a full loot (gear
+// dropped) with the respawn at the clan's banner, spawn protection, the Wanted mark and its bounty, a mark running out,
+// a save, and a grave sack going when its time is up. Then five bots play by commands alone: a griefer with a greatsword
+// downs gatherers with the starting kit outside Ballusbag until it is Wanted, and a bounty hunter downs it and is paid
+// (`WARD <tick> <event> key=value...`). A second run with the same seed must print the same lines.
+scenario('war-death', 'War: nothing is lost in town, a bag drop keeps the gear, full loot takes it, a grave sack is looted and expires, respawn at banner or town with protection, a griefer becomes Wanted and a bounty hunter is paid; two runs with one seed give the same tick log', async (ctx) => {
+  const notes = [];
+  const runs = [];
+  for (const run of [1, 2]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(`bot${run}`);
+    c.stopRe = /^WAR done /;
+    await c.start(ctx.base, ['--autoplay=war', '--war-death', '--war-seed=44', '--war-speed=10'], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^WAR done /), 240);
+    const death = c.find(/^WAR death /) || '';
+    const line = c.find(/^WAR done /) || '';
+    notes.push(...errorNotes([c]), `run ${run}: ${c.find(/^WAR rules /) || 'no WAR rules line'}`, `run ${run}: ${death || 'no WAR death line'}`, `run ${run}: ${line || 'no WAR done line'}`);
+    if (r !== 'ok') return { ok: false, notes };
+    runs.push({ log: c.lines.filter((l) => /^WARD /.test(l)), end: `${death}\n${line}`, rules: c.find(/^WAR rules /) || '' });
+  }
+  let ok = true;
+  const need = (pass, what) => { if (!pass) { ok = false; notes.push(what); } };
+  const kv = (parts) => { const o = {}; for (const p of parts) { const i = p.indexOf('='); o[p.slice(0, i)] = p.slice(i + 1); } return o; };
+  const rule = {};
+  const ev = [];
+  for (const l of runs[0].log) {
+    const p = l.split(' ');
+    if (p[1] === 'rule') rule[p[2]] = Object.assign(kv(p.slice(3)), { line: l });
+    else ev.push(Object.assign(kv(p.slice(3)), { t: Number(p[1]), e: p[2] }));
+  }
+  const R = (name) => rule[name] || { line: `no WARD rule ${name} line` };
+  const of = (e) => ev.filter((x) => x.e === e);
+  need(runs[0].rules === 'WAR rules ok', `the rules check: ${runs[0].rules || 'no line'}`);
+  let r = R('zones');
+  need(r.town === 'safe' && r.meadow === 'bag' && r.forest === 'bag' && r.quarry === 'bag' && r.ashlands === 'full' && r.ruins === 'full' && r.marsh === 'full', `zones: ${r.line}`);
+  r = R('town');
+  need(r.refused === 'true' && r.hp === '100' && r.bag === '3' && r.garlic === '100' && r.sacks === '0', `the town: ${r.line}`);
+  r = R('bag');
+  need(r.zone === 'bag' && r.to === 'town' && r.w === 'wardens_brand' && r.r === 'hunters_bow' && r.bag === '0' && r.purse === '0' && r.oak_log === '3' && r.garlic === '100'
+    && r.wardens_brand === undefined, `bag drop: ${r.line}`);
+  r = R('loot');
+  need(r.bag === '3' && r.garlic === '200' && r.sacks === '0', `looting the grave sack: ${r.line}`);
+  r = R('full');
+  need(r.zone === 'full' && r.to === 'banner' && r.w === 'iron_longsword' && r.r === '' && r.wardens_brand === '1' && r.hunters_bow === '1' && r.pine_log === '2'
+    && r.garlic === '40' && Number(r.from_banner) <= 500, `full loot: ${r.line}`);
+  r = R('protection');
+  need(r.held === 'true' && Number(r.first_hit) >= Number(r.until) && r.ends_on_attack === 'true', `spawn protection: ${r.line}`);
+  r = R('wanted');
+  need(r.marked_after === '3' && r.bounty === '50' && r.garlic === '0' && r.stash === '20', `the Wanted mark: ${r.line}`);
+  r = R('bounty');
+  need(r.paid === '50' && r.hunter_garlic === '150' && r.wanted === '0' && r.claimed === 'true', `the bounty: ${r.line}`);
+  r = R('more');
+  need(r.expired === 'true' && r.equipped === 'stormcleaver' && r.stays_out === 'true' && r.goes_bare === 'true', `expiry of a mark, equipping, bots and zones: ${r.line}`);
+  r = R('expiry');
+  need(r.there_before === 'true' && r.gone === 'true', `a grave sack's time: ${r.line}`);
+  // The bots: the griefer's third far weaker kill marks it, and the bounty hunter is paid what the mark said.
+  const downed = of('downed');
+  const mark = of('wanted')[0];
+  const marks = of('wanted');
+  const paid = of('bounty')[0];
+  const weak = downed.filter((x) => x.by === 'bot0' && x.weak === 'true');
+  need(mark && mark.p === 'bot0' && weak.filter((x) => x.t <= mark.t).length === 3 && weak[2].t === mark.t, `the griefer: ${weak.length} far weaker kills, Wanted at ${mark ? mark.t : 'never'}`);
+  need(downed.length > 0 && downed.every((x) => x.zone === 'bag' || x.zone === 'full') && downed.every((x) => x.to === 'town'), 'a bot went down in the town, or stood up somewhere other than Ballusbag');
+  need(paid && paid.p === 'bot4' && paid.of === 'bot0' && paid.garlic === marks[marks.length - 1].bounty && Number(paid.garlic) >= 50
+    && downed.some((x) => x.t === paid.t && x.p === 'bot0' && x.by === 'bot4' && x.weak === 'false')
+    && of('wanted_end').some((x) => x.t === paid.t && x.p === 'bot0' && x.why === 'claimed'), `the bounty: ${paid ? `${paid.garlic} garlic to ${paid.p} at ${paid.t}` : 'never paid'}`);
+  need(of('sack').length > 0 && of('sack').every((x) => downed.some((d) => d.sack === x.n)), 'a sack that is nobody\'s grave sack');
+  const hash = (runs[0].end.match(/ hash=(\S+)/) || [])[1] || '';
+  need(/^[0-9a-f]{64}$/.test(hash) && runs[0].end === runs[1].end && runs[0].log.join('\n') === runs[1].log.join('\n'), 'the two runs differ');
+  notes.push(`tick log: ${runs[0].log.length} lines, sha256 ${crypto.createHash('sha256').update(runs[0].log.join('\n')).digest('hex').slice(0, 16)}`);
   return { ok, notes };
 });
 
@@ -783,6 +1184,28 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
   return { ok: ok && c.errors.length === 0, notes };
 }, true);
 
+// ---- 4b1. the hero stands straight after a win: `--autoplay=gather --facing-test=WEAPON` (game/scripts/facing_bot.gd).
+// The spinning killing blows (twin blades, greatsword) turn the skeleton's root bone; cut short by the next clip, the
+// turn stayed on the hero for good.
+scenario('duel-facing', 'after each weapon family\'s killing blow the hero stands, and then walks, facing straight ahead', async (ctx) => {
+  const one = async ([weapon, family]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(family);
+    c.stopRe = /^FACING (done|fail)/;
+    await c.start(ctx.base, ['--autoplay=gather', `--facing-test=${weapon}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^FACING (done|fail)/), 180);
+    const notes = errorNotes([c]);
+    if (r !== 'ok') notes.push(`${family}: no FACING done within 180s (${r})`);
+    const fail = c.find(/^FACING fail/);
+    if (fail) notes.push(fail);
+    const m = c.lines.map((l) => /^FACING \w+ family=(\w+) cut=(\d+) stood=(\d+) walked=(\d+) swept=(\d+)/.exec(l)).find(Boolean);
+    if (m) notes.push(`${m[1]}: turned ${m[2]} deg as the duel ends, ${m[3]} after standing, ${m[4]} after walking, ${m[5]} at worst after a blow cut short (at most 2 wanted from standing on)`);
+    return { ok: r === 'ok' && !fail && !!m && m[1] === family && [3, 4, 5].every((i) => Number(m[i]) <= 2), notes };
+  };
+  const all = await Promise.all([['iron_longsword', 'longsword'], ['twin_fangs', 'twin'], ['pyre_greatsword', 'greatsword']].map(one));
+  return { ok: all.every((a) => a.ok), notes: all.flatMap((a) => a.notes) };
+});
+
 // ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
 // keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
 scenario('build', 'home building: a one-cell house goes up by the rules (costs, refusals), blocks, lets the hero in by its door, survives a save and comes down for its materials', async (ctx) => {
@@ -803,6 +1226,201 @@ scenario('build', 'home building: a one-cell house goes up by the rules (costs, 
   return { ok, notes };
 });
 
+scenario('clan', 'a clan: its rules, claiming a square of land, the free camp (fence, gate, vault), goods in and out of the vault, a save round trip, the walls raised to timber, stone and iron, broken and mended, the keep up, down and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, watchtowers, and giving the land up', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^CLAN (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--clan-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^CLAN (done|fail)/), 300);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no CLAN done within 300s (${r})`); return { ok: false, notes }; }
+  if (c.find(/^CLAN fail/)) return { ok: false, notes: [...notes, c.find(/^CLAN fail/)] };
+  let ok = !notes.length;
+  for (const l of c.lines) {
+    if (!/^CLAN \w+ ok=/.test(l)) continue;
+    notes.push(l);
+    if (/ ok=false/.test(l)) ok = false;
+  }
+  return { ok, notes };
+});
+
+scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vault is emptied and the banner goes; a spiked cannon sends them off; the hero fights them on foot; a clan short of power loses an outer square to a stake and takes it back; the rival\'s own camp keeps the hero out until their cannon opens it, and can be robbed and brought down', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^RAID (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--start=raid', '--raid-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^RAID (done|fail)/), 180);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
+  notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
+  return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
+// 60 ms of made-up delay each way, and a browser that opens the page the server hands out. The Linux export template is all it
+// needs: `python3 tools/desktop.py --linux` fetches it, or GODOT_BIN names one. Without it a scenario says so and passes.
+async function sharedWar(play) {
+  const { spawn } = require('child_process');
+  const os = require('os');
+  const bin = process.env.GODOT_BIN || path.join(os.homedir(), '.cache/bonsai-desktop/4.5.2/linux_release.x86_64');
+  if (!fs.existsSync(bin)) return { ok: true, notes: ['NOT RUN: no Godot binary (python3 tools/desktop.py --linux fetches one, or set GODOT_BIN)'] };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'war-online-'));
+  const exe = path.join(dir, 'godot');
+  fs.copyFileSync(bin, exe);
+  fs.chmodSync(exe, 0o755);
+  const pack = path.join(ROOT, fs.readdirSync(ROOT).find((f) => /^game_\w+\.wasm$/.test(f)));
+  const robots = path.join(ROOT, fs.readdirSync(ROOT).find((f) => /^robots_\w+\.wasm$/.test(f)));  // (perf.gd _mount_robots)
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const all = [];
+  const run = (label, args) => {
+    const home = path.join(dir, label);
+    fs.mkdirSync(home);
+    const p = spawn(exe, ['--headless', '--main-pack', pack, ...args], { env: { ...process.env, AG_ROBOTS: robots, HOME: home, XDG_DATA_HOME: home, XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home } });
+    p.text = '';
+    p.over = new Promise((done) => p.on('exit', done));
+    for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { p.text += d; });
+    all.push(p);
+    return p;
+  };
+  const host = (more, label = 'host') => run(label, ['-s', 'res://scripts/war_host.gd', '--', '--offline', `--port=${port}`, `--save=${path.join(dir, 'war.json')}`, '--lag=60', ...(label === 'host' ? ['--fresh'] : []), ...more]);
+  const bot = (role, more = []) => run(role, ['--', '--autoplay=gather', '--start=war', '--start-fresh', '--offline', `--war-at=127.0.0.1:${port}`, `--war-bot=${role}`, ...more]);
+  // What each bot must have said: so many rows, all of them ok.
+  const judge = (bots, want, notes) => {
+    let ok = true;
+    bots.forEach((b, i) => {
+      const rows = b.text.split('\n').filter((l) => /^WARO \w \w+ ok=/.test(l));
+      notes.push(...rows.map((l) => l.slice(0, 220)));
+      if (rows.length !== want[i] || rows.some((l) => !/ ok=true/.test(l))) { ok = false; notes.push(`player ${i + 1}: ${rows.length} rows, ${want[i]} wanted, all ok`); }
+    });
+    for (const p of all) for (const l of p.text.split('\n')) if (/SCRIPT ERROR|Parse Error/.test(l)) { ok = false; notes.push(l.slice(0, 200)); }
+    return ok;
+  };
+  try {
+    return await play({ dir, port, host, bot, judge });
+  } finally {
+    all.forEach((p) => p.kill('SIGKILL'));
+    await Promise.all(all.map((p) => p.over));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+scenario('war-raiders', 'the shared war: the game\'s own clan raids a camp: the horn, the raiders and their cannon seen, spiking begun, and with nobody in the way the wall, the vault and the banner go', async () => sharedWar(async ({ host, bot, judge }) => {
+  host(['--raid-in=8']);
+  const e = bot('e');
+  await Promise.race([e.over, sleep(220000)]);
+  const notes = [];
+  return { ok: judge([e], [9], notes), notes };
+}), true);
+
+scenario('war-line', 'the shared war on a bad line: the line dropped again and again in the middle of orders, then the server killed and started again: no goods made or lost', async () => sharedWar(async ({ host, bot, judge }) => {
+  const first = host([]);
+  const f = bot('f');
+  await Promise.race([f.over, new Promise((done) => { const t = setInterval(() => { if (/^WARO f kill/m.test(f.text)) { clearInterval(t); done(); } }, 200); })]);
+  first.kill('SIGKILL');
+  await first.over;
+  await sleep(3000);
+  if (f.exitCode === null) host([], 'host2');
+  await Promise.race([f.over, sleep(120000)]);
+  const notes = [];
+  return { ok: judge([f], [5], notes), notes };
+}), true);
+
+scenario('war-online', 'the shared war: a server and three players through it: two in one clan by its code, a fight with parries, a cannon, a breach, a robbery carried home, a lost line, a banner pulled down; and a browser joins from the server\'s own page', async (ctx) => sharedWar(async ({ dir, port, host, bot, judge }) => {
+  const notes = [];
+  const c = await ctx.client('browser');
+  // The site as the server hands it out, its page starting the bot that only looks in.
+  const site = path.join(dir, 'site');
+  fs.mkdirSync(site);
+  for (const f of fs.readdirSync(ROOT)) if (/\.(wasm|js|png)$|^(loading|audio|models|art)$/.test(f)) fs.symlinkSync(path.join(ROOT, f), path.join(site, f));
+  fs.writeFileSync(path.join(site, 'index.html'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('"args":[]', '"args":["--","--start=war","--autoplay=gather","--war-bot=d"]'));
+  const server = host([`--site=${site}`, '--code=AAAAA']);
+  const bots = ['a', 'b', 'c'].map((r) => bot(r, ['--war-code=AAAAA']));
+  await Promise.race([Promise.all(bots.map((p) => p.over)), sleep(200000)]);
+  let ok = judge(bots, [11, 9, 14], notes);
+  // The page a friend opens, from the server itself.
+  c.stopRe = /^WARO d done/;
+  await c.start(`http://127.0.0.1:${port}`, [], []);
+  const r = await waitUntil([c], () => c.find(/^WARO d done/), 60);
+  const told = c.find(/^WARO d told/) || '';
+  notes.push(`browser: ${told || r}`, ...errorNotes([c]));
+  ok = ok && / ok=true/.test(told) && c.errors.length === 0 && server.exitCode === null;
+  return { ok, notes };
+}), true);
+
+scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway holds, the cache opens once, a drop from a ledge opens a fight with the foe off balance', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^DELF done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^DELF done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no DELF done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^DELF \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
+scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
+  const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };
+  const notes = [];
+  let ok = true;
+  await Promise.all(Object.entries(spots).map(async ([name, at]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(name);
+    c.stopRe = /^VIEW done/;
+    await c.start(ctx.base, ['--autoplay=gather', `--view-test=${at}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^VIEW done/), 150);
+    notes.push(...errorNotes([c]));
+    const m = /views=(\d+) hid=(\d+) lens=(\d+) under=(\d+) steep=(\d+)/.exec(c.find(/^VIEW done/) || '');
+    const good = r === 'ok' && !!m && +m[1] > 200 && +m[2] <= m[1] * 0.02 && +m[3] === 0 && +m[4] === 0 && +m[5] === 0 && c.errors.length === 0;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${name}: ${m ? m[0] : `no VIEW done (${r})`}`);
+    if (!good) notes.push(...c.lines.filter((l) => /^VIEW (hid|lens|under|steep)/.test(l)).slice(0, 12));
+    ok = ok && good;
+  }));
+  return { ok, notes };
+});
+
+scenario('map', 'the maps: the picture agrees with the land, strangers and foes show only near, a hidden camp stays hidden, and the flag, zoom, drag and corner map sizes work', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^MAP done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--map-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^MAP done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no MAP done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^MAP \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('hints', 'one-time hints on the land: each comes when it is of use and goes for good once the thing is done; free land is pointed out; one put aside stays away, one ignored comes twice, and the switch turns all off and starts them over', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HINT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--hints-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^HINT done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no HINT done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^HINT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^WARD (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--ward-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^WARD (done|fail)/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no WARD done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^WARD \w+ ok=/.test(l));
+  notes.push(...rows, ...c.lines.filter((l) => /^WARD fail/.test(l)));
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WELL BOOKY to FUCKING CHILLINGGGGG (banner, healed ground, Kingsrubble capped); calm foes do not start fights, a FIGHT the player picks still does', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
@@ -820,7 +1438,7 @@ scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WEL
   return { ok, notes };
 });
 
-scenario('jump', 'world jump: height grows with the run-up, a double jump doubles it, a sprint clears the tallest tree (8.6 u), water, foes and the rules hold', async (ctx) => {
+scenario('jump', 'world jump: height grows with the run-up, a double jump doubles it, a sprint clears the tallest tree (8.6 u) and the river, the lake puts the hero back on its shore, roofs hold them, foes go round houses, and the rules hold', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^JUMP (done|fail)/;
@@ -867,7 +1485,13 @@ scenario('jump', 'world jump: height grows with the run-up, a double jump double
   }
   const w = (a.water || [])[0] || {};
   if (w.missing) row('sprint jump at the lake', 'a shore with a clear run-up exists', 'missing', false);
-  else row('sprint jump at the lake: never over water, lands on the shore', 'in_water=false, landed, not blocked', `in_water=${w.in_water} landed=${w.landed} blocked=${w.blocked}`, w.in_water === 'false' && w.landed === 'true' && w.blocked === 'false');
+  else row('sprint jump at the lake: into the water once, then back on the shore', 'in_water=true, dunks=1, landed, not blocked', `in_water=${w.in_water} dunks=${w.dunks} landed=${w.landed} blocked=${w.blocked}`, w.in_water === 'true' && w.dunks === '1' && w.landed === 'true' && w.blocked === 'false');
+  const rv = (a.river || [])[0] || {};
+  row('sprint jump at the river: across it, dry', 'across=true, dunks=0, landed, not blocked', `across=${rv.across} over_water=${rv.over_water} dunks=${rv.dunks} landed=${rv.landed} blocked=${rv.blocked}`, rv.across === 'true' && rv.over_water === 'true' && rv.dunks === '0' && rv.landed === 'true' && rv.blocked === 'false');
+  const rf = (a.roof || [])[0] || {};
+  row('a running double jump lands on a house roof, stays there, and walks off it to free ground', 'on, 3 to 6 u up, stays, off, not blocked', `on=${rf.on} up=${rf.up} stays=${rf.stays} off=${rf.off} blocked=${rf.blocked}`, rf.on === 'true' && n(rf.up) >= 3 && n(rf.up) <= 6 && rf.stays === 'true' && rf.off === 'true' && rf.blocked === 'false');
+  const ch = (a.chase || [])[0] || {};
+  row('a foe behind a house comes round it, not through it', 'through=0, gap under 2.7, went further than the straight line', `through=${ch.through} gap=${ch.gap} went=${ch.went} t=${ch.t}`, ch.through === '0' && n(ch.gap) < 2.7 && n(ch.went) > 8.5);
   const f = (a.foe || [])[0] || {};
   row('sprint jump over a foe: no duel', 'duel=false, high over it', `duel=${f.duel} over=${f.over}`, f.duel === 'false' && n(f.over) >= 2);
   const an = (a.anim || [])[0] || {};
@@ -1196,7 +1820,9 @@ const SOAK_LIMITS = {
   js: 10 * 1048576, pss_renderer: 20 * 1048576,
   // absolute ceilings over the whole run (wasm heap; Godot video memory at the check's 320x180 viewport)
   // 16 Dec 2026: video 30 -> 27.5 by the rule (25.4 read + 2, rounded up to 0.5) once figures share one mesh an outfit.
-  peakHeap: 128 * 1048576, peakVid: 27.5 * 1048576,
+  // 23 Dec 2026, the owner's choice: video 27.5 -> 57 and heap 128 -> 168 for the town, land and cast redrawn in Blender (54.4 and
+  // 165.6 read; flat over 20 standing rounds, so not a leak). The growth limits above are as they were.
+  peakHeap: 168 * 1048576, peakVid: 57 * 1048576,
   // the title on an iPhone-shaped page (844x390 CSS pixels at devicePixelRatio 3): Godot video memory
   phoneVid: 48 * 1048576,
 };
@@ -1263,6 +1889,21 @@ function soakVerdict(lines) {
   return { bad, notes };
 }
 
+// Playwright has the browser keep the body of every file a page fetches, in the page's own process, up to about 200 MB
+// (measured 23 Dec 2026: 1,000 fetches of 300 KB, 257 MB with Playwright and level, 90 MB in the same browser without it).
+// No player has that. Filled to its limit before the first reading, it stands still, and pss_renderer shows the game's own growth.
+// True once it is filled; false fails the scenario, so that it can never pass by silently again.
+async function fillNetworkLog(page) {
+  const isPack = "performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\\/game_[0-9a-f]+\\.wasm/.test(n))";
+  const pack = await page.waitForFunction(isPack, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!pack) return false;
+  return page.evaluate(async (url) => {
+    let got = 0;
+    for (let i = 0; i < 70; i++) got += (await (await fetch(url, { cache: 'no-store' })).arrayBuffer()).byteLength;
+    return got > 250e6;
+  }, pack).catch(() => false);
+}
+
 scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cycle and peaks under the limits in docs/PERF_BUDGET.md', async (ctx) => {
   const relay = await ctx.newRelay();
   // First the title on a phone-shaped page at devicePixelRatio 3: the canvas and full-size buffers.
@@ -1284,13 +1925,15 @@ scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cy
   const cycles = Math.max(5, Number(process.env.SOAK_CYCLES) || 5);
   const limitS = 3600 * Math.ceil(cycles / 5);
   await c.start(ctx.base, ['--soak', `--soak-cycles=${cycles}`], [relay.url]);
+  const filled = await fillNetworkLog(c.page);
   const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), limitS);
   const notes = errorNotes([c]);
+  if (!filled) notes.push('FAIL: the browser\'s store of fetched files was not filled first (fillNetworkLog)');
   if (r !== 'ok') notes.push(`no SOAK done within ${limitS}s (${r})`);
   if (c.find(/^SOAK fail/)) notes.push(c.find(/^SOAK fail/));
   const v = soakVerdict(c.lines);
   if (process.env.SOAK_LOG) fs.writeFileSync(process.env.SOAK_LOG, c.lines.join('\n'));
-  return { ok: phoneOk && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
+  return { ok: phoneOk && filled && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
 }, true);
 
 // ---- 4b'. the desktop add-on (desk_<hash>.wasm; docs/PERF_BUDGET.md, "Two tiers"): on the desktop tier in a look that
@@ -1418,7 +2061,7 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, deskTotal: 19.75, halls: 0.25 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.25 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
@@ -1481,13 +2124,19 @@ function downloadSizes() {
   if (pack) files.add(pack);
   for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
   const desk = (/var DESK="(desk_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
-  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, halls: 0, packFile: pack || null, deskFile: desk || null, hallsFile: (/var HALLS="(halls_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null, missing: [] };
+  const land = (/var LAND="(land_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
+  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, land: 0, halls: 0, packFile: pack || null, deskFile: desk || null, hallsFile: (/var HALLS="(halls_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null, missing: [] };
   if (out.hallsFile && fs.existsSync(path.join(ROOT, out.hallsFile))) out.halls = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.hallsFile)), { level: 6 }).length;
   else out.missing.push(out.hallsFile || 'the halls pack (halls_*.wasm)');
   if (desk) {
     const fp = path.join(ROOT, desk);
     if (fs.existsSync(fp)) out.addon = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
     else out.missing.push(desk);
+  }
+  if (land) {
+    const fp = path.join(ROOT, land);
+    if (fs.existsSync(fp)) out.land = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
+    else out.missing.push(land);
   }
   for (const f of files) {
     const fp = path.join(ROOT, f);
@@ -1545,7 +2194,8 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
   line(d.total / M <= BUDGET.download.total, `download, phone tier: every file but the add-on (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
   line(d.addon / M <= BUDGET.download.addon, `download, desktop add-on ${d.deskFile || '(none)'} (gzip)`, (d.addon / M).toFixed(2), BUDGET.download.addon.toFixed(2), 'MB');
-  line((d.total + d.addon) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file and the add-on (gzip)', ((d.total + d.addon) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
+  line(d.land / M <= BUDGET.download.land, 'download, the map pieces only the desktop tier fetches, land_*.wasm (gzip)', (d.land / M).toFixed(2), BUDGET.download.land.toFixed(2), 'MB');
+  line((d.total + d.addon + d.land) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file, the add-on and the map pieces (gzip)', ((d.total + d.addon + d.land) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
   line(d.halls / M <= BUDGET.download.halls, `streamed later, the dungeon halls ${d.hallsFile || '(none)'} (gzip)`, (d.halls / M).toFixed(3), BUDGET.download.halls.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
@@ -1661,7 +2311,7 @@ scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an
   const relay = await ctx.newRelay();
   const c = await ctx.client('hall-pack');
   c.quality = 'safe';
-  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5 });
+  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5, skills: { blade: 5000, guard: 5000, agility: 5000 } });  // enough for the door
   const notes = [];
   const asked = [];
   let refuse = true;
@@ -1697,10 +2347,10 @@ scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an
   return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
 });
 
-scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, reads its door and goes down', (ctx) => solo(ctx, {
+scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, is refused at the door for want of skill, and goes down once it has the levels', (ctx) => solo(ctx, {
   args: ['--autoplay=gather', '--find-bot'], finish: /^(HALL IN still_water|FIND FAILED|HALL FAILED)/, fail: /FAILED/, seconds: 240,
   verify: (all) => {
-    for (const re of [/^FIND start known=false mark=! done=false/, /^FIND told quest=Find the red gate .* known=true /, /^FIND door prompt=ENTER label=Hall of Still Water .*level 4.* step=Clear .* map=true/]) {
+    for (const re of [/^FIND start known=false mark=! done=false/, /^FIND told quest=Find the red gate .* known=true /, /^FIND refused prompt=NEEDS BLADE 4, AGILITY 3$/, /^FIND door prompt=ENTER label=Hall of Still Water .*level 4.* step=Clear .* map=true/]) {
       if (!lineOf(all, re)) return `no line matching ${re}`;
     }
     return '';
@@ -2056,6 +2706,31 @@ scenario('act1', 'quest bot plays Act 1 start to finish: every quest started and
     notes.push(`pick ${pick}: ${res.ok ? 'ok' : 'FAILED'}`);
     notes.push(...res.notes);
     if (!res.ok) break;
+  }
+  return { ok, notes };
+}, true);
+
+// Toffley's five quests on the Act 2 test save (game/scripts/toffq_bot.gd): walked, talked and fought for real, the
+// bring materials granted. Twice: the desktop tier with the first choices, the phone tier (?quality=safe, the east
+// land in boxes) with the second.
+scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game save, on both tiers: real walks and duels, rewards paid, Rombald stands on open ground only while wanted', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [pick, quality, crag] of [[0, 'full', 'models'], [1, 'safe', 'boxes']]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(quality);
+    c.quality = quality;
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=toff', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=5\/5 fails=0$/) && !!c.find(new RegExp(`^TOFFQ rombald .* crag=${crag}$`));
+    ok = ok && good;
+    notes.push(`${quality}, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|rombald|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
   }
   return { ok, notes };
 }, true);
@@ -2607,7 +3282,11 @@ async function main() {
       await c.start(page.url, opts.probe.split(/\s+/).filter(Boolean), [relay.url]);
       const end = Date.now() + opts.timeout * 1000;
       for (let n = 0; Date.now() < end; n++) {
+        if (opts.until) { if (c.find(opts.until)) break; await sleep(500); continue; }
         await sleep(Number(process.env.PROBE_SHOT_MS) || 20000);  // PROBE_SHOT_MS: picture interval
+        // PROBE_KEYS=p,,Escape: a key pressed before each picture in turn (none where empty), for a paused or menu frame.
+        const key = (process.env.PROBE_KEYS || '').split(',')[n];
+        if (key) { await c.page.keyboard.press(key).catch(() => {}); await sleep(1500); }
         if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `probe-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
       }
       console.log('relay counts', relay.counts, 'errors', c.errors);

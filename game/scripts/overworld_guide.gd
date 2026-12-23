@@ -15,6 +15,7 @@ extends RefCounted
 ## The HUD reads `line()` for the words under the tracker and `map_route()` for the map.
 
 const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
 
 const WISPS := 12
 const GAP := 3.0
@@ -23,12 +24,13 @@ const NEAR := 9.0
 const STEP := 4.0
 ## A metre off the road counts this many on it, so the trail takes a road that goes roughly the right way.
 const OFF_ROAD := 1.35
-const EMBER := Color("#FF6A1A")
-const GOLD := Color("#F2B33D")
+const EMBER := Color("#FFB347")
+const GOLD := Color("#FFE3A0")
 
 ## Where a region's foes are looked for when none is in sight.
 const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh": Vector2(-60, 118),
-	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150)}
+	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150),
+	"spa": Vector2(330, 62), "dale": Vector2(270, 40), "moor": Vector2(340, 150)}
 ## Where a gathered material is found (the rest come from foes: loot.json).
 const MAT_AT := {"marigold": Vector2(30, 80), "bogroot": Vector2(-60, 118), "copper_ore": Vector2(120, -10),
 	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(88, 113.5),
@@ -128,7 +130,7 @@ static func _foe(foe: String, quest_id: String) -> Dictionary:
 		var row: Dictionary = rows[foe]
 		return _at_place(str(row.get("place", "")), quest_id, str(row.get("name", "")))
 	for b in Land.BIOMES:
-		if Land.BIOMES[b].foe == foe or Land.BIOMES[b].get("alt", "") == foe:
+		if b == Land.biome_of(foe):
 			if ANCHORS.has(b):
 				return {"quest": quest_id, "pos": ANCHORS[b], "label": str(Land.BIOMES[b].name), "r": 26.0, "foe": foe}
 	return {}
@@ -353,7 +355,7 @@ func line() -> String:
 	if g.is_empty():
 		return ""
 	if not on:
-		return "The embers rest  (G)"
+		return "The embers rest" if Look.pad() else "The embers rest  (G)"
 	if _path.is_empty():
 		return str(g.label)
 	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)

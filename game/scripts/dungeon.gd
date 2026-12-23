@@ -11,6 +11,7 @@ const Save := preload("res://scripts/dungeon_save.gd")
 const Build := preload("res://scripts/dungeon_build.gd")
 const DungeonHud := preload("res://scripts/dungeon_hud.gd")
 const Piece := preload("res://scripts/dungeon_piece.gd")
+const Gear := preload("res://scripts/dungeon_gear.gd")
 
 ## The land's own movement numbers (overworld_hero.gd; written here so that a hall does not load the land, and compared
 ## with it by tools/content_lint.py): its walk, its run and the stick that asks for one, how both are gained and lost,
@@ -531,6 +532,8 @@ func foe_def(src: Dictionary) -> EnemyDef:
 		def.kind = str(src.rank)
 	if src.has("name"):
 		def.display_name = str(src.name)
+	if def.strikes == "":
+		def.strikes = str(hall.get("strikes", ""))
 	return def
 
 
@@ -1110,6 +1113,7 @@ func _open_chest(e: Dictionary) -> void:
 		Run.add_mat(m, int(e.data.mats[m]))
 		msg += ", %s" % Craft.MATS[m].name
 	say(msg + ".")
+	Gear.find(self, id, "chest")
 	run.gone.append(e.id)
 	_remove(e)
 	set_fact("chest:" + e.id)
@@ -1145,6 +1149,7 @@ func _clear() -> void:
 		var extra := int(round(0.25 * float(gift.get("gold", 0))))
 		Run.data.gold += extra
 		say("%d garlic, for the law the hall kept." % extra)
+	Gear.cleared(self, id)
 	say("%s is quiet. %d:%02d%s." % [place_name(), int(t) / 60, int(t) % 60, ", your best" if won.best and not won.first else ""])
 	if not (won.seals as Array).is_empty():
 		say("Seals earned: %s." % ", ".join(PackedStringArray(won.seals)))
@@ -1281,6 +1286,7 @@ func duel_done(won: bool, d) -> void:
 	place_hero(_pre_duel if fell and not _broke_off else _settle_from(_pre_duel, hero.global_position))
 	hero.rotation = Vector3(0, hero_yaw, 0)
 	for e: Dictionary in down:
+		Gear.foe(self, id, e.data)
 		set_fact("foe:" + e.id)
 		emit_event("foe_spared" if e.type == "spared" else "foe_down", {"id": e.id})
 	emit_event("duel_fell" if fell else "duel_won", {"foes": ids})
