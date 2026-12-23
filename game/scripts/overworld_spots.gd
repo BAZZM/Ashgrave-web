@@ -286,6 +286,8 @@ static func _carving(o: Array, at: Vector3, s: float, rot := Vector3.ZERO, col :
 static func piece(key: String) -> Array:
 	if drawn().has(key):
 		return _baked_piece(key)
+	if key == "well":
+		return _baked_piece("town_well")
 	var o := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector3Array()]
 	match key:
 		"shrine":
@@ -618,14 +620,6 @@ static func _land(o: Array, key: String) -> void:
 				var x: float = [-0.4, -0.18, 0.18, 0.4][c]
 				_block(o, Vector3(x, 1.1 - 0.03 * (c % 2), 0.03), Vector3(0.16, 0.48, 0.022), PAPER, Vector3(0, 0, 5 - 3 * c), PAPER, 0.01)
 				_bar(o, [Vector3(x, 1.24, 0.045), Vector3(x + 0.01, 1.1, 0.05), Vector3(x - 0.01, 0.94, 0.045)], 0.022, 0.012, OLD_RED if c == 1 else DARK, 5)
-		"well":
-			_rings(o, Vector3.ZERO, [[0.92, 0.92, -0.1], [0.9, 0.9, 0.2], [0.84, 0.84, 0.66], [0.8, 0.8, 0.74], [0.58, 0.58, 0.74], [0.56, 0.56, 0.4], [0.0, 0.0, 0.4]], 16, [STONE_DARK, STONE, STONE_LIT, STONE_LIT, DARK, WATER], Vector3.ZERO, 0.015)
-			for sx in [-0.78, 0.78]:
-				_bar(o, [Vector3(sx, 0.0, 0), Vector3(sx, 2.05, 0)], 0.08, 0.07, OAK, 8)
-			_bar(o, [Vector3(-0.9, 1.82, 0), Vector3(0.9, 1.82, 0)], 0.06, 0.06, OAK, 8)
-			_roof(o, Vector3(0, 2.02, 0), 2.3, 1.7, 0.75, 0.9)
-			_bar(o, [Vector3(0.2, 1.8, 0), Vector3(0.2, 1.12, 0)], 0.022, 0.022, ROPE, 5)
-			_rings(o, Vector3(0.2, 0.84, 0), [[0.0, 0.0, 0.0], [0.12, 0.12, 0.0], [0.16, 0.16, 0.28], [0.13, 0.13, 0.28], [0.0, 0.0, 0.2]], 10, [OAK, OAK, OAK_LIT, WATER])
 
 
 # ---------------------------------------------------------------- the spa village
@@ -636,9 +630,11 @@ static func _village(_o: Array, _key: String) -> void:
 
 # ---------------------------------------------------------------- pieces drawn in Blender
 
-## game/assets/land_parts.json, packed by tools/land_parts.py from tools/parts/rocks: gates, pines and gritstone.
+## game/assets/land_parts.bin and town_parts.bin, packed by tools/land_parts.py (its head has the format) from
+## tools/parts: what each piece is, by name, then its bytes, read when it is first wanted.
+const PARTS := ["res://assets/land_parts.bin", "res://assets/town_parts.bin"]
 static var _drawn := {}
-## Their colours by name, where a piece stands by itself (a pine's first, then everything else's).
+## The gates', pines' and gritstone's colours by name, where one stands by itself. Every other piece has its own.
 const PINE_TINT := {"verdigris": Color("#5B8266"), "cloth_slate": Color("#3C5A4E"), "robe_charcoal": Color("#4D4350")}
 const TINT := {"iron_grey": STONE, "iron_dark": STONE_DARK, "verdigris": MOSS, "blood_dark": Color("#B5382C"), "iron_black": TILE,
 	"bone_ivory": Color("#A89C90"), "cloth_bone": PAPER, "leather": ROPE}
@@ -655,93 +651,180 @@ const GATE_PINES := [[-9.5, -124, 20, 1.1], [10, -129, 200, 1.0], [-10.5, -146, 
 const GATE_POST := 1.7  # from the middle of the road to a gate's post, at scale 1
 
 
+## Beside the roads: [piece, x, z, turn in degrees (its front is +z), scale, how much of it blocks walking (radius)].
+const WAYSIDE := [["wild_guardian", 4.6, -34, -90, 1.0, 0.5], ["wild_bamboo_1", -6.8, -60, 0, 1.0, 1.0], ["wild_bamboo_2", -9.4, -63, 70, 1.1, 0.9],
+	["wild_shrine", 5.2, -78, -90, 1.15, 1.0], ["wild_bamboo_2", 7.4, -93, 20, 1.0, 0.9], ["wild_bamboo_1", 9.6, -96.5, 140, 1.1, 1.0],
+	["wild_bamboo_1", -83, 9.6, 30, 1.0, 1.0], ["wild_bamboo_2", -86.5, 10.6, 200, 1.15, 0.9], ["wild_shrine", -121, 1.4, 191, 1.15, 1.0],
+	["wild_fallen_tree", -136, -12.9, -11, 1.0, 0.0], ["wild_guardian", -80.8, 126.9, 38, 1.0, 0.5], ["wild_fallen_tree", -58.4, 122.2, 40, 1.0, 0.0],
+	["wild_bamboo_1", 84.7, 98.9, 0, 1.0, 1.0], ["wild_guardian", 134.8, -84, -90, 1.0, 0.5]]
+
+
 static func drawn() -> Dictionary:
 	if _drawn.is_empty():
-		_drawn = JSON.parse_string(FileAccess.get_file_as_string("res://assets/land_parts.json"))
+		for path in PARTS:
+			var f := FileAccess.open(path, FileAccess.READ)
+			var table: Dictionary = JSON.parse_string(f.get_line())
+			for key in table:
+				table[key].at = int(table[key].at) + f.get_position()
+				table[key].path = path
+			_drawn.merge(table)
 	return _drawn
 
 
-static func _tints(key: String, scatter: bool) -> Dictionary:
+static func _colour(key: String, run: Array, scatter: bool) -> Color:
 	if key.begins_with("pine"):
-		return SHARE if scatter else PINE_TINT
-	return ROCK_SHARE if scatter else TINT
+		return (SHARE if scatter else PINE_TINT)[run[0]]
+	if scatter:
+		return ROCK_SHARE[run[0]]
+	if key.begins_with("rock") or key.begins_with("gate"):
+		return TINT[run[0]]
+	var own := Color(run[2])
+	return own * Color(0.8, 0.79, 0.8) if key.begins_with("town") and run[0] == "cloth_bone" else own  # plaster, dimmed to the moon
 
 
-## The corners of a drawn piece, each once: [vertices, normals].
+## A drawn piece's corners, each once: [vertices, normals, ink directions, triangles (clockwise from outside)]. The layout
+## of its bytes is told in tools/land_parts.py.
 static func _corners(d: Dictionary) -> Array:
+	var f := FileAccess.open(d.path, FileAccess.READ)
+	f.seek(d.at)
+	var many := int(d.v)
+	var b := f.get_buffer(many * 12 + int(d.t) * 6)
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
-	var p: Array = d.pos
-	var q: Array = d.nor
-	for i in range(0, p.size(), 3):
-		v.append(Vector3(p[i], p[i + 1], p[i + 2]) * 0.01)
-		n.append(Vector3(q[i], q[i + 1], q[i + 2]).normalized())
-	return [v, n]
+	var ink := PackedVector3Array()
+	v.resize(many)
+	n.resize(many)
+	ink.resize(many)
+	var p := Vector3.ZERO
+	for i in many:
+		for x in 3:
+			var c := x * many + i
+			var z := b[c] | b[c + many * 3] << 8
+			p[x] += (z >> 1) ^ -(z & 1)
+		v[i] = p * 0.01
+		var at := many * 6 + i
+		n[i] = Vector3(b.decode_s8(at), b.decode_s8(at + many), b.decode_s8(at + many * 2)).normalized()
+		at += many * 3
+		ink[i] = Vector3(b.decode_s8(at), b.decode_s8(at + many), b.decode_s8(at + many * 2)).normalized()
+	var tri := PackedInt32Array()
+	var count := int(d.t) * 3
+	tri.resize(count)
+	var next := 0
+	for i in count:
+		var c := next - (b[many * 12 + i] | b[many * 12 + count + i] << 8)
+		if c == next:
+			next += 1
+		# glTF winds the other way round: the second and third corner change places.
+		tri[i if i % 3 == 0 else i + 1 if i % 3 == 1 else i - 1] = c
+	return [v, n, ink, tri]
 
 
-## A drawn piece as `piece` gives one. Its ink runs along the normals, which are smooth.
+## A drawn piece as `piece` gives one.
 static func _baked_piece(key: String) -> Array:
 	var d: Dictionary = drawn()[key]
 	var at := _corners(d)
-	var tints := _tints(key, false)
 	var o := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector3Array()]
 	var k := 0
 	for run in d.col:
+		var col := _colour(key, run, false)
 		for i in int(run[1]) * 3:
-			# glTF winds the other way round from the arrays here.
-			var c := int(d.tri[k + [0, 2, 1][i % 3] - i % 3])
+			var c: int = at[3][k]
 			o[0].append(at[0][c])
 			o[1].append(at[1][c])
-			o[2].append(tints[run[0]])
-			o[3].append(at[1][c])
+			o[2].append(col)
+			o[3].append(at[2][c])
 			k += 1
 	return o
 
 
-## A drawn piece as one mesh for the scatter (overworld_kit.gd mesh), in shares of the colour each instance is given.
-static func scatter_mesh(key: String) -> ArrayMesh:
+static var _meshes := {}
+
+
+## A drawn piece as one mesh for batches (overworld_terrain.gd), with its ink line. `scatter`: in shares of the colour each
+## instance is given; else in its own colours, for Kit.baked_mat, and what shines (lit panes, a jade light) is a surface
+## of its own in the lamps' material: put it down with a null material.
+static func drawn_mesh(key: String, scatter := false) -> ArrayMesh:
+	if _meshes.has(key):
+		return _meshes[key]
 	var d: Dictionary = drawn()[key]
 	var at := _corners(d)
-	var tints := _tints(key, true)
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
 	var col := PackedColorArray()
 	col.resize(at[0].size())
-	var index := PackedInt32Array()
+	var index := [PackedInt32Array(), PackedInt32Array()]
 	var k := 0
 	for run in d.col:
+		var c := _colour(key, run, scatter)
+		var shines := int(run[0] == "ember" and not scatter)
 		for i in int(run[1]) * 3:
-			var c := int(d.tri[k + [0, 2, 1][i % 3] - i % 3])
-			col[c] = tints[run[0]]
-			index.append(c)
+			col[at[3][k]] = c
+			index[shines].append(at[3][k])
 			k += 1
 	var uv := PackedVector2Array()
 	uv.resize(col.size())
-	arr[Mesh.ARRAY_VERTEX] = at[0]
-	arr[Mesh.ARRAY_NORMAL] = at[1]
-	arr[Mesh.ARRAY_COLOR] = col
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_INDEX] = index
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	MeshKit._arrays[m] = arr
-	Dress._trees[m] = true
+	for s in 2:
+		if index[s].is_empty():
+			continue
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = at[0]
+		arr[Mesh.ARRAY_NORMAL] = at[1]
+		arr[Mesh.ARRAY_COLOR] = col
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		arr[Mesh.ARRAY_INDEX] = index[s]
+		if s == 0:
+			MeshKit._arrays[m] = arr.duplicate()
+		arr[Mesh.ARRAY_CUSTOM0] = (at[2] as PackedVector3Array).to_byte_array().to_float32_array()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+		if not scatter:
+			m.surface_set_material(m.get_surface_count() - 1, Kit.baked_mat() if s == 0 else (Kit.mat("jade_light", JADE, 0.5, 2.0) if key.begins_with("wild_shrine") else Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0)))
+	Kit.dress()  # Kit.tree_hull asks it for the line; a chunk of houses alone has not loaded it yet
+	# Stalks no thicker than the line itself take a hair line, or a clump turns black.
+	Dress._trees[m] = 0.01 if key.begins_with("wild_bamboo") or key == "wild_reeds" else 0.032
+	_meshes[key] = m
 	return m
 
 
-## The gates and their pines that stand in the chunk `job` builds, as one mesh; only posts and trunks are in the way.
-static func gates(job: Dictionary) -> void:
+## What stands by the roads in the chunk `job` builds: gates and their pines as one mesh, the small things in the batches of
+## `t` (overworld_terrain.gd). Of a gate or a pine only posts and trunk are in the way.
+static func wayside(t: Node, job: Dictionary) -> void:
 	var box := Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK))
 	var list: Array = []
 	for g in GATES:
 		if box.has_point(Vector2(g[1], g[2])):
 			_gate(list, job.chunk.obstacles, g[0], Vector2(g[1], g[2]), deg_to_rad(g[3]), g[4])
-	for t in GATE_PINES:
-		if box.has_point(Vector2(t[0], t[1])):
-			Dress._put(list, "pine_tall", Vector2(t[0], t[1]), deg_to_rad(t[2]), t[3])
-			job.chunk.obstacles.append(Vector3(t[0], t[1], 0.5 * float(t[3])))
+	for g in GATE_PINES:
+		if box.has_point(Vector2(g[0], g[1])):
+			Dress._put(list, "pine_tall", Vector2(g[0], g[1]), deg_to_rad(g[2]), g[3])
+			job.chunk.obstacles.append(Vector3(g[0], g[1], 0.5 * float(g[3])))
 	if not list.is_empty():
 		add(job.root, list)
+	for w in WAYSIDE:
+		var p := Vector2(w[1], w[2])
+		if not box.has_point(p):
+			continue
+		var turn := Basis(Vector3.UP, deg_to_rad(w[3]))
+		var at := Transform3D(turn.scaled(Vector3.ONE * float(w[4])), Vector3(p.x, Land.height(p.x, p.y), p.y))
+		t._inst(drawn_mesh(w[0]), null, at)
+		if w[0] == "wild_shrine":
+			t._inst(drawn_mesh("wild_shrine_light"), null, at, false)
+		if w[0] == "wild_fallen_tree":
+			for x in [-2.4, -0.9, 0.6, 2.0]:
+				var o := at * Vector3(x, 0, 0)
+				job.chunk.obstacles.append(Vector3(o.x, o.z, 0.6))
+		else:
+			job.chunk.obstacles.append(Vector3(p.x, p.y, w[5]))
+
+
+## True where one of them stands: the scatter leaves no tree or rock there (overworld_terrain.gd _place).
+static func taken(p: Vector2) -> bool:
+	for w in WAYSIDE + GATES:
+		if p.distance_squared_to(Vector2(w[1], w[2])) < 16.0:
+			return true
+	for g in GATE_PINES:
+		if p.distance_squared_to(Vector2(g[0], g[1])) < 9.0:
+			return true
+	return false
 
 
 static func _gate(list: Array, obstacles: Array, key: String, at: Vector2, yaw: float, s: float) -> void:

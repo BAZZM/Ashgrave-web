@@ -9,6 +9,7 @@ var d: Duel
 var _bot_decided := false
 var _heavy_set := false
 var _slam_set := false
+var _press_at := 0.0
 ## `--botmiss=<0..1>` (tools/midgame.js): that share of the foe's wind-ups the bot ignores, parry or dodge, as a person misses some.
 var _miss := -1.0
 var _miss_in := false
@@ -311,6 +312,8 @@ func _soon() -> float:
 
 
 func _tick_bot() -> void:
+	if d.lock < 0.0:
+		_press_at = d.stats.time
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
 	if not _heavy_set and "--heavy" in OS.get_cmdline_user_args():
@@ -370,9 +373,11 @@ func _tick_bot() -> void:
 			elif d._bot != "perfect" and d.e_timer <= d.window() * 0.6 and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
 		Duel.EState.OPEN, Duel.EState.FINISHER:
-			# A clash: mash with presses (the tap/click/SPACE path), every other frame.
+			# A clash: mash with presses (the tap/click/SPACE path), ten a second of the fight's time, so that a slow
+			# machine's frames do not lose it.
 			if d.lock >= 0.0:
-				if Engine.get_process_frames() % 2 == 0:
+				while _press_at <= d.stats.time and d.lock >= 0.0:
+					_press_at += 0.1
 					d.input_lock_push()
 			elif d.p_state == Duel.PState.READY:
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))

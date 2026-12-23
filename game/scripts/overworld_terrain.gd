@@ -426,6 +426,9 @@ func _do_step(step: Array) -> void:
 			ow.places._add_place(chunk, step[1])
 		STEP_BRIDGE:
 			var br: Rect2 = Land.BRIDGES[int(step[1])]
+			if Kit.dressed() and br.size.y > br.size.x:
+				Kit.town().bridge(self, br)
+				return
 			var deck := BoxMesh.new()
 			deck.size = Vector3(br.size.x, 0.4, br.size.y)
 			Kit._part(root, deck, Vector3(br.get_center().x, 0.55, br.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
@@ -534,7 +537,7 @@ func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
 		Kit.dress().finish(_job)
-		Kit.spots().gates(_job)
+		Kit.spots().wayside(self, _job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
@@ -665,6 +668,11 @@ func _variant(p: Vector2, n: int, first := "") -> String:
 
 func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: String, p: Vector2, spin: float, size: float, rng: RandomNumberGenerator) -> void:
 	var pos := Vector3(p.x, Land.height(p.x, p.y), p.y)
+	if kind in ["tree", "dead", "rock"] and Kit.dressed() and Kit.spots().taken(p):
+		# The rolls it would have made, so that what the chunk places next is the same on every tier.
+		for i in {"tree": 0 if Land.tree_at(p.x, p.y) == "pine" else 1, "dead": 0, "rock": 2}[kind]:
+			rng.randf()
+		return
 	match kind:
 		"tree":
 			var pine := Land.tree_at(p.x, p.y) == "pine"
@@ -698,8 +706,12 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			_scatter(multi, "rock" + _variant(p, 3 if Kit.dressed() else 2), "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * 1.3, rng.randf_range(0.7, 1.6))
-			chunk.obstacles.append(Vector3(p.x, p.y, 1.2 * size))
+			# Slabs of gritstone in the Delf and its like; round mossy boulders elsewhere.
+			var shape := "rock" + _variant(p, 3) if b in ["quarry", "moor"] or not Kit.dressed() else "wild_rock_" + _variant(p, 3, "3")
+			_scatter(multi, shape, "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * (1.0 if shape == "wild_rock_3" else 1.3), rng.randf_range(0.7, 1.6))
+			chunk.obstacles.append(Vector3(p.x, p.y, (1.8 if shape == "wild_rock_3" else 1.2) * size))
+		"reed" when Kit.dressed():
+			_inst(Kit.spots().drawn_mesh("wild_reeds"), null, Transform3D(Basis(Vector3.UP, spin).scaled(Vector3.ONE * size), pos), false)
 		"reed":
 			for i in 4:
 				_scatter(multi, "reed", "reed", Color(0.36, 0.44, 0.22), p + Vector2(rng.randf_range(-1.5, 1.5), rng.randf_range(-1.5, 1.5)), spin, size)
@@ -779,7 +791,7 @@ func _add_node(chunk: Dictionary, eid: String, node_id: String, pos: Vector3, si
 				var tk := "node_pine" if node_id == "pine" else "node_oak"
 				var tm: Material = TexKit.tree_mat(tk) if _trees_textured() else null
 				full.append(_inst(Kit.mesh(tk), tm if tm != null else Kit.baked_mat(), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * size), true, tk if tm != null else ""))
-			empty.append(_inst(Kit.mesh("stump"), bark, at))
+			empty.append(_inst(Kit.spots().drawn_mesh("wild_stump"), null, at) if Kit.dressed() else _inst(Kit.mesh("stump"), bark, at))
 		"mining":
 			radius = 1.1
 			# Rock and ore crystals are one mesh with two surfaces (two draws instead of six).

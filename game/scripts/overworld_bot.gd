@@ -52,6 +52,15 @@ const GOLDEN := {
 	"gates": {"at": Vector2(0, -108), "hero": Vector3(-1.5, 0, -4), "hero_yaw": PI, "cam": Vector3(3.0, 2.2, 6.0), "look": Vector3(-0.5, 5.0, -40.0), "hud": false},
 	"shrine": {"at": Vector2(-90, 156), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.4, 5.0), "look": Vector3(-3, 1.5, -20.0), "hud": false},
 	"gate-wood": {"at": Vector2(-44, 11), "rot": 1.37, "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.2, 5.0), "look": Vector3(0, 4.0, -40.0), "hud": false},
+	"town-market": {"at": Vector2(0, 14), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(0, 3.0, -40.0), "hud": false},
+	"town-gate": {"at": Vector2(3, -52), "rot": PI, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.8, 6.0), "look": Vector3(0, 3.5, -40.0), "hud": false},
+	"town-quay": {"at": Vector2(46, 84), "rot": 0.9, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.8, 5.0), "look": Vector3(0, 2.0, -30.0), "hud": false},
+	"town-row": {"at": Vector2(20, 30), "rot": -1.2, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(0, 3.0, -30.0), "hud": false},
+	"town-church": {"at": Vector2(12, 0), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(2.0, 5.0, -16.0), "hud": false},
+	"town-keep": {"at": Vector2(-18, 4), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(-3.0, 5.0, -20.0), "hud": false},
+	"town-wharf": {"at": Vector2(26, 84), "rot": PI, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.6, 3.0), "look": Vector3(0, 3.0, -14.0), "hud": false},
+	"wayside": {"at": Vector2(1, -48), "hero": Vector3(-1.5, 0, -3), "hero_yaw": PI, "cam": Vector3(1.0, 2.4, 5.0), "look": Vector3(0, 2.4, -30.0), "hud": false},
+	"wood-shrine": {"at": Vector2(-114, 2), "rot": 1.5, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(1.0, 2.4, 5.0), "look": Vector3(0, 2.0, -30.0), "hud": false},
 	"g4a-close-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 }
 var golden := ""
