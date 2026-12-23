@@ -26,6 +26,8 @@ var _help := {}
 var _touch := -1
 var _from := Vector2.ZERO
 var _moved := false
+## The finger that holds the RUN button on a beam (touch screens), -1 for none.
+var _run_touch := -1
 var _clock := 0.0
 var _copied := -9.0
 var _lesson := ""
@@ -85,8 +87,17 @@ func _input(ev: InputEvent) -> void:
 		RunLog.copy(dg.id)
 		get_viewport().set_input_as_handled()
 		return
+	if ev is InputEventScreenTouch and not ev.pressed and ev.index == _run_touch:
+		_run_touch = -1
+		get_viewport().set_input_as_handled()
+		return
 	if not _free():
 		_touch = -1
+		_run_touch = -1
+		return
+	if ev is InputEventScreenTouch and ev.pressed and _run_shown() and _run_rect().has_point(ev.position):
+		_run_touch = ev.index
+		get_viewport().set_input_as_handled()
 		return
 	if dg.grabbed() == null:
 		_touch = -1
@@ -136,6 +147,19 @@ func _log_at() -> Vector2:
 
 func _jump_rect() -> Rect2:
 	return dg.hud._buttons().jump
+
+
+## RUN, where the land has its DASH: only on a beam, where the feet go carefully until it is held.
+func _run_rect() -> Rect2:
+	return dg.hud._buttons().dash
+
+
+func _run_shown() -> bool:
+	return Look.touch() and dg.duel == null and (_run_touch != -1 or not dg.beam_under().is_empty())
+
+
+func run_held() -> bool:
+	return _run_touch != -1
 
 
 func _process(delta: float) -> void:
@@ -194,6 +218,11 @@ func _draw() -> void:
 	for key in _help:
 		_words(h, str(_help[key]), Vector2(s.x * 0.5, y + 6.0), 20, Color(1, 1, 1, 0.85))
 		y += 28.0
+	if _run_shown():
+		var b := _run_rect()
+		draw_circle(b.get_center(), 62.0, Color(GOLD, 0.4) if run_held() else Color(0, 0, 0, 0.4))
+		draw_arc(b.get_center(), 62.0, 0, TAU, 40, Color(1, 1, 1, 0.6), 3.0, true)
+		_words(h, "RUN", b.get_center() + Vector2(0, 8), 22, Color.WHITE)
 	if Look.touch() and dg.grabbed() == null:
 		var j := _jump_rect()
 		draw_circle(j.get_center(), 62.0, Color(0, 0, 0, 0.4))

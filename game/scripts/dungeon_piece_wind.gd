@@ -13,12 +13,14 @@ extends "res://scripts/dungeon_crossing.gd"
 ##   blow     seconds it blows (0.7)
 ##   push     how fast it carries, share of the walk (0.9)
 ##   pace     walking speed in the wind, share of the walk (0.65)
+## A hero caught running is thrown CAUGHT times as far.
 ##   posts    [[dx, dz], ...] from the middle of `rect`: shelter within SHELTER along the way
 ##   xp       Agility for the first crossing (60; 8 for each later one)
 
 const SHELTER := 0.8
 ## The duel's perfect block (run.gd perfect_block), and a little for a touch screen.
 const FRESH := 0.2
+const CAUGHT := 1.6
 
 var _left := 0.0
 var _n := 0
@@ -28,6 +30,7 @@ var _ting := false
 var _through := false
 var _graded := false
 var _posts: Array = []
+var _throw := 1.0
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
@@ -188,6 +191,7 @@ func tick(dt: float) -> void:
 
 
 func _land() -> void:
+	_throw = CAUGHT if dg.gait > float(data.get("pace", 0.65)) * 1.15 else 1.0
 	if _sheltered():
 		_graded = true
 		note("held", 0.0, "src=post")
@@ -222,7 +226,7 @@ func steer(dir: Vector3, _dt: float) -> Vector3:
 		return Vector3.ZERO
 	if _left > 0.0 or _left < -_blow_time() or _sheltered():
 		return dir
-	return dir * 0.5 + across() * _push_now() * float(data.get("push", 0.9))
+	return dir * 0.5 + across() * _push_now() * float(data.get("push", 0.9)) * _throw
 
 
 func on_mash() -> void:

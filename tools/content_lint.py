@@ -403,6 +403,12 @@ def dungeons(dn, all_items, mats, foes):
     for kind in dn.get("lessons", {}):
         if kind != "weights" and not (scripts / ("dungeon_piece_%s.gd" % kind)).exists():
             err("dungeons: lessons: no piece is called %s" % kind)
+    # The halls walk as the land walks: dungeon.gd has its own copy of the numbers.
+    land, hall = ({k: float(v) for k, v in re.findall(r"^const (\w+) := ([\d.]+)$", (scripts / f).read_text(), re.M)} for f in ("overworld_hero.gd", "dungeon.gd"))
+    for mine, theirs in (("SPEED", "WALK_SPEED"), ("RUN_SPEED",) * 2, ("RUN_STICK",) * 2, ("RUN_BUILD",) * 2, ("RUN_EASE",) * 2, ("ACCEL_UP",) * 2, ("ACCEL_DOWN",) * 2,
+                         ("TURN_WALK",) * 2, ("TURN_RUN",) * 2, ("JUMP_STAND",) * 2, ("JUMP_RUN",) * 2, ("GRAVITY", "JUMP_GRAVITY")):
+        if hall.get(mine) != land.get(theirs):
+            err("dungeon.gd %s is %s, the land's %s (overworld_hero.gd) is %s: a hall moves as the land does" % (mine, hall.get(mine), theirs, land.get(theirs)))
     for hid, h in dn.get("halls", {}).items():
         if "leads" in h and h["leads"].get("to") not in dn["halls"]:
             err("dungeons: %s leads to %r, which is not a hall" % (hid, h["leads"].get("to")))

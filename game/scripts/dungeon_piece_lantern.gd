@@ -5,6 +5,7 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##   dark     the dark lanterns
 ##   order    which is lit first, second, ...: indices into `dark`; marked on them in strokes. None: any order
 ##   burn     seconds the flame lasts (6: the burn of the Ember Bolt, duel.gd input_spell)
+## Running makes it gutter HASTE times as fast: a little further on one flame, and nothing left for a mistake.
 ##   needs    facts that must be on before the lit lantern gives its flame, e.g. ["foe:keeper"]: until then it is shuttered
 ##            (dark), so a flame is never carried into a fight. None: lit from the start
 ##   relight  true: each lantern lit feeds the flame back to full (false)
@@ -12,6 +13,7 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ## `keep` is false.
 
 const BURN := 6.0
+const HASTE := 1.5
 
 var _spots: Array = []
 var _orbs: Array = []
@@ -173,10 +175,12 @@ func tick(delta: float) -> void:
 		_show_fire(_born)
 	if _flame <= 0.0:
 		return
-	_flame -= delta
+	_flame -= delta * (HASTE if dg.running() and not _own_fire() else 1.0)
 	if _own_fire():
 		return
-	dg.ui.bar(id, _flame / _burn(), {"label": "FLAME", "color": Color(1.0, 0.6, 0.25)})
+	dg.ui.bar(id, _flame / _burn(), {"label": "FLAME", "color": Color(1.0, 0.35, 0.15) if dg.running() else Color(1.0, 0.6, 0.25)})
+	if tries < 2:
+		dg.ui.help(id, "RUNNING EATS THE FLAME" if Look.touch() else "RUNNING EATS THE FLAME. SHIFT TO WALK")
 	if _flame <= 0.0:
 		_gutter("time", not bool(data.get("keep", true)))
 	elif _hurts() > _harm:

@@ -576,6 +576,8 @@ def build(check=False):
     manifest["outfits"].update(tailor_import.halls())
     manifest["outfits"]["npc_gaz_npc"] = tailor_import.WEAR["gaz"]
     for kind in ("npc_oswin", *tailor_import.TOWN, *tailor_import.HEALERS):
+        if kind in tailor_import.NEW_FACES:
+            manifest["outfits"][kind] = json.loads(json.dumps(tailor_import.NEW_FACES[kind]))
         tailor_import.town(kind, manifest["outfits"][kind])
     # A piece cut for one character (its name has "__") goes when that character no longer wears it.
     worn = {q for o in manifest["outfits"].values() for q in o["pieces"]}
