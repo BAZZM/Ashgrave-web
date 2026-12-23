@@ -1649,6 +1649,20 @@ scenario('hall-move', 'the hall of movement pieces, four floors: logs, a swingin
   });
 });
 
+scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): every piece solved, every law fought under; then again with wrong answers first, so that each fail path is played and got past', async (ctx) => {
+  const solved = ['sign_shown', 'sign_lan', 'sign_stat', 'sign_foe', 'shot_one', 'shot_two', 'line_one', 'line_two', 'gate_one', 'gate_two', 'bells_one', 'bells_two', 'shade']
+    .map((id) => new RegExp(`^HALL piece=${id} .*result=solved `));
+  const rooms = ['s_yard', 's_lan', 's_stat', 's_guard', 'd_one', 'd_two', 'l_one', 'l_two', 'g_one', 'g_two', 'b_one', 'b_two', 'w_dark', 'w_wind', 'w_seal', 'w_quiet', 'w_near', 'w_ink'];
+  const clean = await hallRun(ctx, 'test_combat', { args: ['--skills=12'], rooms, lines: [...solved, /^HALL piece=bells_two .*result=rose /], seconds: 420 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_combat', {
+    args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 480,
+    lines: [...solved, /^HALL piece=sign_lan .*result=ambush /, /^HALL piece=wake_a .*result=woken /, /^HALL piece=shot_two .*result=reset .*why=order/,
+      /^HALL piece=shot_one .*missed=1 /, /^HALL piece=line_two .*result=out .*why=order/, /^HALL piece=gate_one .*result=dropped /, /^HALL piece=wake_g .*result=woken /],
+  });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
 // ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
 
 // Each pin is a text the game writes about itself, in two parts. `look` must match the pinned file letter for letter (the
