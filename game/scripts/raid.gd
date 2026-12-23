@@ -800,7 +800,7 @@ func _strip(h: WorldHud, words: String, under: String) -> void:
 
 ## A named mark over a place, held at the screen's edge while it is out of sight.
 func _hot() -> bool:
-	return on() and rules.phase in ["siege", "storm", "alarm"]
+	return on() and rules != null and rules.phase in ["siege", "storm", "alarm"]
 
 
 func _mark(h: WorldHud, at: Vector3, words: String, col: Color) -> void:

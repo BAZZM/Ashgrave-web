@@ -72,6 +72,11 @@ const COST := {"floor": {"oak_log": 3}, "wall": {"oak_log": 3}, "door": {"oak_lo
 const WALLED := ["wall", "door", "stone"]
 const EDGES := ["wall", "door", "stone", "fence"]
 const BUILT_MOST := 300
+## The plans a new clan starts with, as "plan" keeps them: a hut with a workbench, and a watchtower behind a bit of fence.
+const FIRST_PLANS := [
+	{"look": 0, "pieces": [["floor", 0, 0, 0], ["wall", 0, 0, 0], ["wall", 0, 0, 1], ["wall", 1, 0, 1], ["door", 0, 1, 0], ["roof", 0, 0, 0], ["bench", 2, 1, 0]]},
+	{"look": 0, "pieces": [["fence", 0, 0, 0], ["watch", 2, 2, 0]]},
+]
 
 ## ---- Names
 const POST := "post"
@@ -361,7 +366,7 @@ static func _found(s: Dictionary, c: Dictionary, t: int) -> String:
 	if String(c.get("by", "")) == "":
 		return "A clan needs a leader"
 	s.merge({"v": 1, "id": "%s-%d" % [c.by, t], "name": name, "mask": c.mask, "cord": c.cord, "founded": t, "safe_until": t + SAFE, "stage": 0,
-		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {}, "plans": [], "site": [], "harm": {},
+		"claims": [[int(c.square[0]), int(c.square[1])]], "gate": int(c.gate), "vault": {"at": [int(c.vault_at[0]), int(c.vault_at[1])], "items": {}}, "walls": {}, "plans": FIRST_PLANS.duplicate(true), "site": [], "harm": {},
 		"members": {c.by: {"name": String(c.get("by_name", "")), "rank": "leader", "take": true, "power": POWER.start}}, "log": []}, true)
 	return ""
 
