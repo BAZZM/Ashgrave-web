@@ -476,7 +476,7 @@ func stand(at: Vector3) -> void:
 
 
 ## A straw rope between two points with folded paper charms hanging from it.
-func charms(a: Vector3, b: Vector3) -> void:
+func charms(a: Vector3, b: Vector3, size := 1.0) -> void:
 	var n := maxi(3, int(round(a.distance_to(b) / 0.55)))
 	var last := a
 	var sag := a.distance_to(b) * 0.05
@@ -485,7 +485,7 @@ func charms(a: Vector3, b: Vector3) -> void:
 		var p := a.lerp(b, k) - Vector3.UP * sag * 4.0 * k * (1.0 - k)
 		l.limb([last, p], [0.045, 0.045], 5, Color("#C8B07A"), false)
 		if i < n:
-			charm(p - Vector3.UP * 0.03, (b - a).normalized(), 1.0 if i % 2 == 0 else 0.75)
+			charm(p - Vector3.UP * 0.03, (b - a).normalized(), size * (1.0 if i % 2 == 0 else 0.75))
 		last = p
 
 
@@ -546,7 +546,8 @@ func portal(at: Vector3, along_x: bool, wide: float, tall: float, sacred: bool) 
 	if tall > 3.8:
 		l.box(w * wide + d * 0.1 + Vector3.UP * (tall - 3.7), at + Vector3.UP * (3.62 + (tall - 3.7) * 0.5), t.wall_c if kit != "vault" else shade(t.stone, 0.6), false, 0.25 if kit == "paper" else 0.0)
 	if sacred and not lean:
-		charms(at - u * (wide * 0.5 - 0.1) + Vector3.UP * 3.32 + d * 0.27, at + u * (wide * 0.5 - 0.1) + Vector3.UP * 3.32 + d * 0.27)
+		# Small and high: the camera that follows the hero through passes just under them.
+		charms(at - u * (wide * 0.5 - 0.1) + Vector3.UP * 3.46 + d * 0.27, at + u * (wide * 0.5 - 0.1) + Vector3.UP * 3.46 + d * 0.27, 0.55)
 
 
 ## Moonlight falling into a room: a shaft, its pool on the ground and what floats in it.
