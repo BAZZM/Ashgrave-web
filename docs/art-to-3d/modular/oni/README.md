@@ -34,7 +34,7 @@ plain parts). Pictures are Blender drawings of the parts laid on the T-pose body
 | Abbess, jade | `head_choir_abbess`, `torso_abbess_robe`, `sleeves_abbess_sode`, `skirt_abbess_robe`, `back_abbess_ring`, `feet_tabi_waraji`, weapon `wpn_bell_staff` |
 | Precentor, crimson | `head_choir_precentor`, `torso_precentor_robe`, `sleeves_precentor_sode`, `skirt_precentor_robe`, `back_precentor_bell`, `feet_tabi_waraji`, weapon `wpn_bell_staff` |
 | Big Gaz, amber | `head_oni_gaz`, `torso_gaz_band` (bare chest, strap, rope), `shoulder_l_gaz_lid`, `arms_gaz_wraps`, `legs_gaz_wraps`, `skirt_gaz_hide`, `feet_sabaton_heavy`, weapon `wpn_kanabo` |
-| Jamsheed, red | `head_ronin_jamsheed`, `torso_jamsheed_kimono`, `sleeves_jamsheed_sode`, `arms_jamsheed_wraps`, `legs_jamsheed_wraps`, `skirt_jamsheed_hakama`, `back_jamsheed_roll`, `feet_tabi_waraji`, weapon `wpn_katana` |
+| Jamsheed, red | `head_ronin_jamsheed`, `torso_jamsheed_kimono`, `sleeves_jamsheed_sode`, `arms_jamsheed_cuffs`, `legs_jamsheed_wraps`, `skirt_jamsheed_hakama`, `back_jamsheed_roll`, `feet_tabi_waraji`, weapon `wpn_katana` |
 | Hero: Ronin, Shogun, Fox, Raven | `head_`, `torso_`, `shoulder_l_`, `shoulder_r_`, `arms_`, `legs_`, `skirt_`, `shield_` + `ronin`, `shogun`, `fox`, `raven`; feet `feet_tabi_waraji` |
 
 - The weapon beside each boss is a suggestion.
@@ -54,10 +54,10 @@ plain parts). Pictures are Blender drawings of the parts laid on the T-pose body
 | Foe | Parts, besides the feet |
 |---|---|
 | thrall | `head_thrall_kasa`, `torso_thrall_rags`, `sleeves_thrall_short`, `arms_thrall_wraps`, `legs_thrall_wraps`, `skirt_thrall_straw` |
-| bandit | `head_bandit_hood`, `torso_bandit_jacket`, `sleeves_bandit_short`, `shoulder_l_bandit_pad`, `arms_bandit_wraps`, `legs_bandit_wraps`, `skirt_bandit_hakama` |
-| poacher | `head_poacher_kasa`, `torso_poacher_jacket`, `sleeves_poacher_short`, `back_poacher_mino` (straw cape and quiver), `arms_poacher_wraps`, `legs_poacher_wraps`, `skirt_poacher_hakama` |
-| hexer | `head_hexer_eboshi`, `torso_hexer_robe`, `sleeves_hexer_sode`, `skirt_hexer_robe` |
-| brute | `head_komainu_brute`, `torso_brute_do`, `shoulder_l/r_brute_stone`, `arms_brute_stone`, `legs_brute_stone`, `skirt_brute_stone` |
+| bandit | `head_bandit_brow`, `torso_bandit_jacket`, `sleeves_bandit_short`, `shoulder_l_bandit_pad`, `arms_bandit_wraps`, `legs_bandit_wraps`, `skirt_bandit_hakama` |
+| poacher | `head_poacher_kasa`, `torso_poacher_jacket`, `sleeves_poacher_short`, `back_poacher_mino` (straw cape and quiver), `arms_poacher_cuffs`, `legs_poacher_wraps`, `skirt_poacher_hakama` |
+| hexer | `head_hexer_eboshi`, `torso_hexer_robe`, `sleeves_hexer_sode`, `skirt_hexer_long` |
+| brute | `head_komainu_brute`, `torso_brute_do`, `shoulder_l/r_brute_stone`, `arms_brute_granite`, `legs_brute_stone`, `skirt_brute_stone` |
 | wight | `head_oni_wight`, `torso_wight_belly`, `sleeves_wight_short`, `back_wight_shell`, `arms_wight_wraps`, `legs_wight_wraps`, `skirt_wight_reeds` |
 | keeper | `head_guard_keeper`, `torso_keeper_do`, `shoulder_l/r_keeper_sode`, `arms_keeper_kote`, `legs_keeper_suneate`, `skirt_keeper_kusazuri` |
 | seer | `head_moon_seer`, `torso_seer_robe`, `sleeves_seer_sode`, `skirt_seer_robe`, `back_seer_moon` |
@@ -72,3 +72,39 @@ Dye the wight's skin like its face (`verdigris`); the pictures show the plain te
 `gate_torii` (5.4 m wide, 4.5 m high, 2.7 m clear between the posts at the foot), `gate_torii_old` (one post snapped, the lintel leaning),
 `pine_wind` (5.1 m high), `pine_tall` (7.7 m), `pine_low` (2.5 m). Metres, true size, front to +Z, origin on the ground; they run
 0.4 m below 0 for slopes. Collide with the posts and trunks only.
+
+### Foe weapons (`foe_weapons.py`, picture `qc_foe_weapons.jpg`)
+
+Grip at the origin, head along +Y, cutting edge toward +Z. Shields face +Z with the hand at the origin.
+
+| Foe | Weapon |
+|---|---|
+| brute | `wpn_kusarigama` (chain and weight hang from the butt, one rigid piece) |
+| seer | `wpn_lantern_crook` (lamp glows, `ember`) |
+| keeper | `wpn_pole_axe`, `shield_keeper_tall` |
+| raider | `wpn_cleaver`, `wpn_tanto` |
+| wight | `wpn_pickaxe` (the point is toward +Z) |
+| poacher | `wpn_yumi` (belly of the bow toward +Z, string toward -Z) |
+| hexer | `wpn_charm_staff` (gem glows, `ember`) |
+| thrall | `wpn_farm_sickle` |
+| bandit | `wpn_wakizashi`, `shield_bandit_round` |
+
+### Townsfolk (`town_sets.py`, picture `qc_town_sets.jpg`)
+
+The heads are headwear only, drawn over `head_heir_face`; keep the game's own faces, and hair under the headband. All wear `feet_tabi_waraji`.
+
+| Who | Parts |
+|---|---|
+| farmer | `head_town_kasa`, `torso_town_farmer`, `sleeves_town_farmer`, `skirt_town_farmer`, `legs_town_wraps` |
+| shopkeeper | `head_town_hachimaki`, `torso_town_shop`, `sleeves_town_shop`, `skirt_town_shop` (apron in it) |
+| smith | `head_town_smithcloth`, `torso_town_smith`, `sleeves_town_smith`, `arms_town_smith`, `skirt_town_smith` (apron in it) |
+| weaver | `head_town_kerchief`, `torso_town_weaver`, `sleeves_town_weaver`, `skirt_town_weaver` |
+| elder | `head_town_zukin`, `torso_town_elder`, `sleeves_town_elder`, `skirt_town_elder` |
+
+Farmer and smith sleeves are short and ride on upperarm; the others are split like `sleeves_*_sode`. The aprons are solids of their own:
+give them the skirt's weights, or hips if a knee comes through.
+
+### Hero extras (`hero_extras.py`, picture `qc_hero_extras.jpg`)
+
+Extra choices that replace nothing: `hair_heir_locks`, `head_heir_menpo` (over `head_heir_face`), `shoulder_l_heir_sode`.
+Short sleeves to close the armholes: `sleeves_fox_short`, `sleeves_raven_short`, and `sleeves_armour_short` to dye for any armour.

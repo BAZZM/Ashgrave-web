@@ -13,6 +13,10 @@ def _oni_boss_sets():
         sg_paint({"robe_charcoal": "33343C", "iron_dark": "5B5D66", "iron_grey": "8B7F6B", "leather": "3F3732", "shadow": "121317"})
         sg_plain("feet_sabaton_heavy", sg_feet("fs_", "sabaton", "robe_charcoal", "leather", "leather", "iron_dark", "iron_grey"))
 
+    if "feet" in want:  # a plain pair for under any armour, to be dyed like its undershirt
+        sg_paint({"robe_charcoal": "33343C", "shadow": "121317"})
+        sg_plain("sleeves_armour_short", sg_short_sleeves("vund_", "robe_charcoal", "robe_charcoal", "shadow", .360))
+
     if "furnace" in want:  # Cinder Warden: heavy, square to the ground; a glow behind the knees' and hands' plates only as studs
         C = {"iron_black": "3E424B", "iron_dark": "6A6460", "ember": "FFB347", "robe_charcoal": "33343C", "iron_grey": "8B7B66", "shadow": "121317"}
         sg_paint(C)
@@ -25,7 +29,7 @@ def _oni_boss_sets():
         sg_plain("sleeves_kitsune_sode", sg_sleeves("vkit_", "cloth_slate", "cloth_bone", "cloth_navy", .150))
         sg_plain("arms_kitsune_kote", sg_arms("akit_", "cloth_slate", "iron_grey", "cloth_navy", 2, (0,), .052, cap=False))
         sg_plain("legs_kitsune_suneate", sg_legs("lkit_", "cloth_slate", "iron_grey", "cloth_navy", 2, (0,), 0))
-        sg_plain("skirt_kitsune_hakama", sg_hakama("skit_", "cloth_navy", full=.085, folds=6) + sg_seat("skit_", "cloth_navy"))
+        sg_plain("skirt_kitsune_hakama", sg_hakama("skit_", "cloth_navy", full=.090, folds=6) + sg_seat("skit_", "cloth_navy"))
 
 
     sin, cos, pi, R = _sm.sin, _sm.cos, _sm.pi, _sR
@@ -124,7 +128,7 @@ def _oni_boss_sets():
         sg_paint({"iron_dark": "55525E", "iron_grey": "8B8890", "cloth_navy": "33303C", "blood_dark": "B02E2A", "leather": "7D6A50", "shadow": "121317", "cloth_bone": "A8A292"})
         sg_plain("torso_jamsheed_kimono", sg_kimono("djam_", "iron_grey", "cloth_navy", "iron_dark") + sg_sash("djam_", "cloth_navy", 1.030, .046, .036, "blood_dark"))
         sg_plain("sleeves_jamsheed_sode", sg_sleeves("vjam_", "iron_grey", "iron_dark", "cloth_navy", .125, end=.640, back=.040))
-        sg_plain("arms_jamsheed_wraps", sg_arms("ajam_", "leather", "iron_dark", "cloth_navy", 3, (), .050, cap=False))
+        sg_plain("arms_jamsheed_cuffs", sg_arms("ajam_", "leather", "iron_dark", "cloth_navy", 3, (), .050, cap=False))
         sg_plain("legs_jamsheed_wraps", sg_legs("ljam_", "leather", "iron_dark", "cloth_navy", 3, (), 0))
         sg_plain("skirt_jamsheed_hakama", sg_hakama("sjam_", "iron_dark", full=.090, folds=6) + sg_seat("sjam_", "iron_dark"))
         a, b = V((-.230, .235, 1.130)), V((.250, .215, 1.420))

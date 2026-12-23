@@ -74,7 +74,7 @@ def _oni_foe_sets():
         h.add(sg_ball, kb, .024, "blood_dark", 8, 5)
         for sg in (1, -1):
             h.add(sg_sweep, sg_curve([kb, kb + V((sg * .036, .040, -.050)), kb + V((sg * .070, .064, -.190 + .03 * sg))], 5), [.012, .024, .028, .029, .026, .016], "blood_dark", 6, up=V((0, 1, 0)), flat=.34)
-        h.done("head_bandit_hood")
+        h.done("head_bandit_brow")
         sg_paint(C)
         o = sg_kimono("dban_", "cloth_slate", "cloth_navy", "cloth_navy", .022) + sg_sash("dban_", "cloth_navy", 1.035, .052, .034, "blood_dark")
         o.append(_civ_skinw(sg_sweep("dban_strap", sg_curve([sg_trunk(R(a), z, .034)[0] for a, z in ((-46, 1.110), (-22, 1.200), (4, 1.290), (28, 1.385))], 7), .021, "leather", 6, up=lambda p: p - V((0, SG_YC, p.z)), flat=.45)))
@@ -83,7 +83,7 @@ def _oni_foe_sets():
         sg_plain("sleeves_bandit_short", sg_short_sleeves("vban_", "cloth_slate", "cloth_navy", "cloth_navy"))
         sg_plain("arms_bandit_wraps", sg_arms("aban_", "iron_dark", "cloth_slate", "cloth_navy", 3, (0,), .046, cap=False))
         sg_plain("legs_bandit_wraps", sg_legs("lban_", "iron_dark", "cloth_slate", "cloth_navy", 3, (), 0))
-        sg_plain("skirt_bandit_hakama", sg_hakama("skban_", "cloth_navy", full=.070) + sg_seat("skban_", "cloth_navy"))
+        sg_plain("skirt_bandit_hakama", sg_hakama("skban_", "cloth_navy", full=.090, folds=6) + sg_seat("skban_", "cloth_navy"))
 
     # ================================================================ poacher: a hunter under a deep straw hat, straw cape and quiver
     if "poacher" in want:
@@ -110,9 +110,9 @@ def _oni_foe_sets():
             o.append(sg_ball(f"bpoa_flight{k}", p + d * (L - .010), .022, "cloth_bone", 6, 5, (.8, .8, 1.9)))
         sg_plain("back_poacher_mino", o)
         sg_plain("sleeves_poacher_short", sg_short_sleeves("vpoa_", "cloth_slate", "leather", "cloth_navy"))
-        sg_plain("arms_poacher_wraps", sg_arms("apoa_", "iron_dark", "leather", "cloth_navy", 3, (0,), .046, cap=False))
+        sg_plain("arms_poacher_cuffs", sg_arms("apoa_", "iron_dark", "leather", "cloth_navy", 3, (0,), .046, cap=False))
         sg_plain("legs_poacher_wraps", sg_legs("lpoa_", "iron_dark", "leather", "cloth_navy", 3, (), 0))
-        sg_plain("skirt_poacher_hakama", sg_hakama("skpoa_", "cloth_navy", full=.060) + sg_seat("skpoa_", "cloth_navy"))
+        sg_plain("skirt_poacher_hakama", sg_hakama("skpoa_", "cloth_navy", full=.090, folds=6) + sg_seat("skpoa_", "cloth_navy"))
 
     # ================================================================ hexer: a court sorcerer, tall black cap, paper over the face
     if "hexer" in want:
@@ -138,7 +138,7 @@ def _oni_foe_sets():
         sg_paint(C)
         sg_plain("torso_hexer_robe", sg_kimono("dhex_", "cloth_slate", "cloth_bone", "cloth_navy") + sg_sash("dhex_", "cloth_navy", 1.035, .050, .034, "blood_dark"))
         sg_plain("sleeves_hexer_sode", sg_sleeves("vhex_", "cloth_slate", "cloth_navy", "cloth_soot", .160, back=.060))
-        sg_plain("skirt_hexer_robe", sg_robe("shex_", "cloth_slate", "cloth_navy", "cloth_soot", 1.010, .150, .080, 9, .080))
+        sg_plain("skirt_hexer_long", sg_robe("shex_", "cloth_slate", "cloth_navy", "cloth_soot", 1.010, .150, .080, 9, .080))
 
     # ================================================================ brute: the stone lion-dog's body
     if "brute" in want:
@@ -160,7 +160,7 @@ def _oni_foe_sets():
             o.append(sg_sweep(f"sbru_s{sd}", [c + (sdv * cos(w) + u2 * sin(w)) * .150 * q + ax * (.112 * (1 - q ** 2.1) + .004) for w, q in ((0, .08), (1.2, .20), (2.4, .32), (3.6, .43), (4.8, .54), (6.0, .64), (7.2, .73))], [.005, .011, .013, .014, .013, .011, .005], "shadow", 5, up=ax, flat=.6))
             o.append(sg_ball(f"sbru_p{sd}", V((sg * .200, .064, 1.448)), .100, "robe_charcoal", 10, 6, (1.15, 1, .95)))
             sg_plain(f"shoulder_{sd}_brute_stone", o)
-        sg_plain("arms_brute_stone", sg_arms("abru_", "iron_dark", "iron_grey", "iron_dark", 2, (-60, 0, 60), .070))
+        sg_plain("arms_brute_granite", sg_arms("abru_", "iron_dark", "iron_grey", "iron_dark", 2, (-60, 0, 60), .070))
         sg_plain("legs_brute_stone", sg_legs("lbru_", "iron_dark", "iron_grey", "iron_dark", 2, (-36, 36), .086))
         sg_plain("skirt_brute_stone", sg_tassets("skbru_", TAS, 1.000, .270, 2, "iron_dark", "iron_grey", off=.060, bloom=.26))
 

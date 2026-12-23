@@ -41,7 +41,7 @@ def _oni_hero_sets():
         for k, z in enumerate((1.210, 1.150, 1.090)):  # lacing: pairs of fat stitches down the rows
             o.append(sg_studs(f"d{T}lace{k}", [(p + d * .010, d) for p, d in (sg_trunk(R(a + q), z, .052) for a in (-44, -15, 15, 44) for q in (-3.6, 3.6))], .0095, .010, "blood_dark", 5))
         for sg in (1, -1):  # the shoulder straps
-            o.append(_civ_skinw(sg_sweep(f"d{T}strap{sg}", sg_curve([sg_trunk(R(sg * 27), 1.395, .046)[0], V((sg * .108, hy - .070, 1.482)), V((sg * .116, hy + .010, 1.512)), V((sg * .108, hy + .078, 1.486)), sg_trunk(R(180 - sg * 27), 1.400, .044)[0]], 9),
+            o.append(_civ_skinw(sg_sweep(f"d{T}strap{sg}", sg_over(sg_curve([sg_trunk(R(sg * 27), 1.395, .046)[0], V((sg * .108, hy - .070, 1.482)), V((sg * .116, hy + .010, 1.512)), V((sg * .108, hy + .078, 1.486)), sg_trunk(R(180 - sg * 27), 1.400, .044)[0]], 12), o[0], .010),
                                                 .028, "iron_dark" if rich else "leather", 6, up=lambda p: p - V((p.x * .4, .04, 1.36)), flat=.42)))
         sash = [sg_trunk(2 * pi * i / 24, 1.005, .044)[0] for i in range(25)]
         o.append(_civ_skinw(sg_sweep(f"d{T}cord", sash, .017, "blood_dark", 6, up=lambda p: p - V((0, SG_YC, p.z)), cap=False)))
@@ -83,7 +83,7 @@ def _oni_hero_sets():
         T = who[:3] + "_"
         h = SgHead(who[:3] + "h", C)
         h.scalp("cloth_slate", .126, 1.545, 1.862, 1.752)
-        F = SgFace(.114, .134, hy, [(0, 1.628, 11, .028, .046 if not fe else .030), (0, 1.545, 26, .020, .018), (-36, 1.622, 16, .020, .010), (36, 1.622, 16, .020, .010)])
+        F = SgFace(.118, .145, hy, [(0, 1.628, 11, .028, .046 if not fe else .030), (0, 1.545, 26, .020, .018), (-36, 1.622, 16, .020, .010), (36, 1.622, 16, .020, .010)])
         h.add(lambda nm: F.sheet(nm, -90, 90, lambda a: 1.512 + .050 * (abs(a) / 90) ** 2, lambda a: 1.652 + .012 * (abs(a) / 90) + .016 * sg_bump(a, 0, 13), "cloth_bone", 18, 8))
         # a rolled brow band, tied behind with two tails
         band = [h.p(a, .129, 1.752 + .014 * cos(R(a)), 1.12) for a in range(0, 361, 20)]
@@ -117,12 +117,12 @@ def _oni_hero_sets():
 
         o = sg_kimono("d" + T, "cloth_slate", "cloth_navy", "cloth_navy", .022) + sg_sash("d" + T, "cloth_navy", 1.040, .062, .034, "blood_dark")
         # the scarf: one fat loose roll, its two ends down the back
-        ring_ = [V((sin(a) * .112, hy + .012 - cos(a) * .112 - .012 * max(cos(a), 0), 1.506 - .030 * max(cos(a), 0) ** 1.5 + .008 * sin(3 * a))) for a in [2 * pi * i / 20 for i in range(21)]]
+        ring_ = [V((sin(a) * .134, hy + .014 - cos(a) * .132 - .014 * max(cos(a), 0), 1.516 - .030 * max(cos(a), 0) ** 1.5 + .008 * sin(3 * a))) for a in [2 * pi * i / 20 for i in range(21)]]
         o.append(sg_sweep(f"d{T}scarf", ring_, [.036, .040, .034, .038] * 5 + [.036], "blood_dark", 7, up=V((0, 0, 1)), flat=.95, cap=False))
         for sg, L in ((1, .34), (-1, .26)):
-            b = V((sg * .034, hy + .118, 1.500))
+            b = V((sg * .034, hy + .144, 1.508))
             o.append(sg_sweep(f"d{T}tail{sg}", sg_curve([b, b + V((sg * .010, .040, -.090)), b + V((sg * .024, .046, -L * .7)), b + V((sg * .030, .058, -L))], 6), [.024, .032, .038, .042, .044, .044, .034], "blood_dark", 6, up=V((0, 1, 0)), flat=.30))
-        o.append(_civ_skinw(sg_sweep(f"d{T}belt", sg_curve([sg_trunk(R(a), z, .030)[0] for a, z in ((40, 1.120), (18, 1.200), (-8, 1.290), (-32, 1.375))], 7), .020, "leather", 6, up=lambda p: p - V((0, SG_YC, p.z)), flat=.45)))
+        o.append(_civ_skinw(sg_sweep(f"d{T}belt", sg_over(sg_curve([sg_trunk(R(a), z, .030)[0] for a, z in ((40, 1.120), (18, 1.200), (-8, 1.290), (-32, 1.375))], 9), o[0], .010), .020, "leather", 6, up=lambda p: p - V((0, SG_YC, p.z)), flat=.45)))
         o.append(sg_ball(f"d{T}pouch", sg_trunk(R(62), 1.010, .072)[0], .044, "leather", 10, 6, (1, .7, 1)))
         sg_plain(f"torso_{who}", o)
         for sg, sd in ((1, "l"), (-1, "r")):
@@ -138,6 +138,7 @@ def _oni_hero_sets():
             else:  # a small quilted pad of two rows
                 o = sg_sode(f"s{T}", sg, "cloth_slate", "cloth_navy", "iron_grey", n=2, size=.72, length=.130, knots=True)[0]
             sg_plain(f"shoulder_{sd}_{who}", o)
+        sg_plain(f"sleeves_{who}_short", sg_short_sleeves("v" + T, "cloth_slate", "cloth_navy", "cloth_navy"))
         sg_plain(f"arms_{who}", sg_arms("a" + T, "iron_dark", "cloth_bone", "cloth_navy", 4, (0,), .046, cap=False))
         sg_plain(f"legs_{who}", sg_legs("l" + T, "iron_dark", "cloth_bone", "cloth_navy", 4, (0,), 0))
         o = sg_tassets("k" + T, [("fl", 8, 74, "l", False), ("fr", -74, -8, "r", False), ("bl", 100, 176, "l", True), ("br", -176, -100, "r", True)], 1.000, .340, 1 if not fe else 2, "cloth_slate", "cloth_navy", off=.040, bloom=.18, cols=5)

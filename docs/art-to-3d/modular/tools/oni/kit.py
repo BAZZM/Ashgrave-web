@@ -815,6 +815,18 @@ def sg_cover(o, faces, clear=0.010, rounds=10):
     return o
 
 
+def sg_over(path, cloth, off=0.010):
+    """Lift a band's points so it lies on top of the cloth, seen from the middle of the chest."""
+    from mathutils.bvhtree import BVHTree
+    t = BVHTree.FromPolygons([v.co[:] for v in cloth.data.vertices], [p.vertices[:] for p in cloth.data.polygons])
+    c, out = _sV((0, 0.045, 1.30)), []
+    for p in path:
+        d = (p - c).normalized()
+        hit = t.ray_cast(c + d * 0.6, -d)
+        out.append(c + d * max((p - c).length, (hit[0] - c).length + off) if hit[0] is not None and (hit[0] - c).length < (p - c).length + 0.07 else p)
+    return out
+
+
 def sg_kimono(T, main, collar, under, wide=0.026, thick=0.018, low=1.050):
     """A wrapped jacket: smooth cloth over the trunk, a thick collar band crossing on the breast, the left side lapped over."""
     o = [_civ_dec(shell(T + "cloth", sg_trunk_faces(), thick, main, smooth=8, clear=thick - 0.004), 480, thick - 0.004)]
@@ -824,7 +836,7 @@ def sg_kimono(T, main, collar, under, wide=0.026, thick=0.018, low=1.050):
         pts = [V((0, hy + 0.106, 1.522)), V((sg * 0.074, hy + 0.076, 1.524)), V((sg * 0.108, hy + 0.004, 1.518)), V((sg * 0.102, hy - 0.080, 1.478))]
         pts += [sg_trunk(_sR(sg * a) if a > 0 else _sR(a * sg), z, off + 0.004)[0] for a, z in (((27, 1.400),) + tail)]
         cen = lambda p: V((0, hy if p.z > 1.45 else SG_YC, p.z))
-        o.append(_civ_skinw(sg_sweep(T + f"collar{sg}", sg_curve(pts, 16), wide, collar, 6, up=lambda p, cen=cen: p - cen(p), flat=0.46)))
+        o.append(_civ_skinw(sg_sweep(T + f"collar{sg}", sg_over(sg_curve(pts, 18), o[0], 0.009 if sg > 0 else 0.004), wide, collar, 6, up=lambda p, cen=cen: p - cen(p), flat=0.46)))
     return o
 
 
@@ -876,7 +888,7 @@ def sg_blade(name, z0, L, w, curve, main="steel", edge="cloth_bone", spine="iron
     rows.append([c + _sV((0, 0, .004))] * 7)
     rows.insert(0, [sum(rows[0], _sV()) / 7] * 7)
     return sg_grid(name, rows, lambda r, c_: main if r > n - 2 else spine if c_ == 6 else edge if c_ in (2, 3) else main, closed=True,
-                   hint=lambda p: _sV((p.x * 30, 0, 0)) if abs(p.x) > .0015 else _sV((0, p.y - curve * min(max((p.z - z0) / L, 0), 1) ** 2, 0)))
+                   hint=lambda p: _sV((p.x * 30, 0, 0)) if abs(p.x) > .0004 else _sV((0, p.y - curve * min(max((p.z - z0) / L, 0), 1) ** 2, 0)))
 
 
 def sg_grip(T, za, zb, r, wrap, cord, trim, turns=6, guard=None, oval=1.25):
