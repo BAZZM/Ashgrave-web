@@ -10,6 +10,8 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##   within    seconds from the first hit to have them all (0: no limit)
 ##   volley    1 to 3 (1): bolts in a volley, wound up as the archer's combo of that length (foes.json `ranged`)
 ##   interval  seconds between volleys (a foe's own idle gap, 1.1)
+##   flame     id of a lantern (dungeon_piece_lantern.gd): only a bolt turned by a blade that carries its flame counts.
+##             A bolt that lands puts the flame out
 ##   dmg       times the harm of a land archer's arrow (1)
 
 const STAND := 0.62
@@ -266,7 +268,9 @@ func _deflect(perfect: bool) -> void:
 		slow(float(Tune.B1.parry_slow), float(Tune.B1.parry_slow_time))
 	var i := _on
 	var to: Vector3 = _goals[i] if perfect else at.lerp(_goals[i], 0.5) * Vector3(1, 0, 1) + Vector3(0, _spots[i].y + 0.1, 0)
-	_fly(at, to, (func(): _struck(i)) if perfect else Callable())
+	if perfect and not _flaming():
+		_say("A COLD BOLT. IT WANTS A FLAME")
+	_fly(at, to, (func(): _struck(i)) if perfect and _flaming() else Callable())
 	_next()
 
 
@@ -282,6 +286,10 @@ func _fly(from: Vector3, to: Vector3, then := Callable()) -> void:
 		var tw := create_tween()
 		tw.tween_interval(FLIGHT)
 		tw.tween_callback(then)
+
+
+func _flaming() -> bool:
+	return not data.has("flame") or dg.piece(str(data.flame)).burning()
 
 
 ## Nobody turned it: the bolt lands.
@@ -316,6 +324,8 @@ func _struck(i: int) -> void:
 	_limit = 0.0
 	log_line("solved", _numbers())
 	dg.ui.clear(id)
+	if data.has("flame"):
+		dg.piece(str(data.flame)).spend()
 	solve()
 
 
@@ -359,6 +369,14 @@ func on_cancel() -> void:
 func bot_hint() -> Dictionary:
 	if solved():
 		return {}
+	if _left <= 0.0 and not _flaming():
+		var lamp: Node3D = dg.piece(str(data.flame))
+		if not lamp._open:
+			return {}
+		if dg.near.get("id", "") == lamp.id:
+			dg.interact()
+			return {"do": "wait"}
+		return {"do": "go", "at": lamp.position, "near": 0.9, "nav": true}
 	var want := -1
 	for i in (_order if not _order.is_empty() else range(_lit.size())):
 		if not _lit[i]:
@@ -369,7 +387,7 @@ func bot_hint() -> Dictionary:
 	if not _order.is_empty() and (_plan == "wrong" or dg.bot.errs(self)):
 		want = _order[-1]
 	if _on != want:
-		return {"do": "go", "at": _spots[want]}
+		return {"do": "go", "at": _spots[want], "nav": data.has("flame")}
 	if _left <= 0.0:
 		return {"do": "wait"}
 	if _plan == "miss" or _left > _win:
