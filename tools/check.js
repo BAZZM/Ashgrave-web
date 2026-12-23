@@ -2392,6 +2392,19 @@ scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Cour
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
 });
 
+// The war drums and the law of the kept beat (docs/DUNGEONS.md, "The Hollow Drum"; dungeon_piece_drum.gd, duel_laws.gd `tempo`).
+scenario('hall-drum', 'the drum test hall: plain drums, quickening drums and call-and-answer drums met beat for beat, a duel under the drum\'s beat; then again with wrong answers first (early, late, wrong side), and the misses wake what was listening', async (ctx) => {
+  const solved = ['td_one', 'td_two', 'td_three'].map((id) => new RegExp(`^HALL piece=${id} type=drum result=solved `));
+  const rooms = ['td_plain', 'td_echo', 'td_law'];
+  const clean = await hallRun(ctx, 'test_drum', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL room=td_law .*laws=tempo /, /^HALL CLEAR test_drum /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_drum', {
+    args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
+    lines: [...solved, /^HALL piece=td_one .*result=reset .*why=wrong/, /^HALL piece=td_two .*result=reset .*why=early/, /^HALL piece=td_three .*result=reset .*why=late/, /^HALL piece=td_heard .*result=woken /],
+  });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
 // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
 // whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
 const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;

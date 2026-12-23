@@ -5,6 +5,7 @@ extends RefCounted
 ##   vault  tight stone and dark timber hung with paper lanterns
 ##   paper  bright paper screens, brush strokes and the shadows of people on them, tatami, black lacquer, jade seals
 ##   moor   the oldest: rough stone gone to moss, stone lanterns, nothing hung but a few lamps
+##   drum   red lacquer timber and brass on indigo plaster: dressed as plain is, in the drum hall's colours
 ##   plain  timber and plaster (a hall that names no kit)
 ##   pine   the plain manner in dark timber and pine-green plaster, for a hall grown through with roots (root_court)
 ## dungeon_build.gd calls it once a floor; nothing here is kept. What varies is picked from where it stands, so a floor
@@ -25,6 +26,8 @@ const KITS := {
 		"fog": Color("#101A20"), "sky_top": Color("#0A0F14"), "sky_low": Color("#16252B")},
 	"pine": {"stone": Color("#4A5A4E"), "floor": Color("#4A4336"), "wood": Color("#30281F"), "wall_c": Color("#26402F"), "trim": Color("#131C17"), "rail_c": Color("#3A2F2A"),
 		"fog": Color("#10201A"), "sky_top": Color("#0A120F"), "sky_low": Color("#16281F")},
+	"drum": {"stone": Color("#4A4660"), "floor": Color("#4E3A36"), "wood": Color("#6A2420"), "wall_c": Color("#2C3557"), "trim": Color("#14151F"), "rail_c": Color("#D9A441"),
+		"fog": Color("#161426"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1C1830")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
 }
