@@ -76,7 +76,7 @@
   "still_water": {
    "name": "Hall of Still Water",
    "level": 4,
-   "par": 1200,
+   "par": 1460,
    "fall_hurt": 0.12,
    "entrance": {"quest": "hall_water", "at": [72, 15], "yaw": 180},
    "reward": {"gold": 150, "item": "heron_blade"},
@@ -307,7 +307,7 @@
   "lantern_vault": {
    "name": "The Lantern Vault",
    "level": 10,
-   "par": 1320,
+   "par": 1610,
    "fall_hurt": 0.15,
    "entrance": {"quest": "hall_forest", "at": [-108, -20], "yaw": 0},
    "reward": {"gold": 320, "item": "wickkeepers_hood"},
