@@ -959,7 +959,7 @@
    "level": 24,
    "needs": {"blade": 24, "guard": 20, "agility": 16},
    "strikes": "ember",
-   "par": 1500,
+   "par": 900,
    "fall_hurt": 0.15,
    "entrance": {"at": [-33, -160], "yaw": 0},
    "reward": {"gold": 1200},
