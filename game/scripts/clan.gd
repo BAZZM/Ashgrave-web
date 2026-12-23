@@ -10,7 +10,8 @@ extends RefCounted
 ## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
 ## "plans": [{"look", "pieces"}, ...] (overworld_clan_plans.gd) and "site": [piece, ...], paid for and still to go up,
 ## "harm": {where: [piece id, health, paid-up health]} for each damaged building on the land (overworld_clan_harm.gd),
-## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put", "take" or "built", id, n], ...]}. Times are unix seconds.
+## "members": {player id: {"name", "rank", "take"}}, "log": [[time, player id, "put", "take" or "built", id, n], or
+## [time, leader id, "trust", member id, 1 or 0], ...]}. Times are unix seconds.
 
 const SQUARE := 20.0  # metres; five of the building grid's cells
 const CELLS := 5
@@ -26,8 +27,11 @@ const ROOM := [200, 600, 1500, 4000]
 const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
-## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck.
-const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60}
+## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
+## banner ("standard") is the ward's post: its harm is kept under POST.
+const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200}
+const POST := "post"
+const POST_COST := {"oak_log": 3}
 const NO_NEED := "Nothing here needs it"
 const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"]]
 
@@ -65,6 +69,7 @@ static func tidy(text: String) -> String:
 ##   {"do": "plan", "by", "look", "pieces"}   {"do": "forget", "by", "i"}   keep a plan or let it go
 ##   {"do": "stamp", "by", "pieces", "cost"}   pays for a plan from the vault: its pieces join the site
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
+##   {"do": "trust", "by", "who": player id, "on": bool}   the leader lets a member take and spend from the vault, or stops it
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 	if c.get("do", "") == "found":
@@ -133,6 +138,19 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 			if w[1] >= w[2]:
 				return "It is as strong as it was paid for"
 			s.walls[c.key] = [w[0], mini(w[1] + maxi(int(c.get("n", 0)), 0), w[2]), w[2]]
+			return ""
+		"trust":
+			var m: Dictionary = s.members.get(c.get("who", ""), {})
+			if who.rank != "leader":
+				return "Only the leader says who may take from the vault"
+			if m.is_empty():
+				return "They are not of this clan"
+			if m.rank == "leader":
+				return "The leader always may"
+			var on := bool(c.get("on", false))
+			if m.take != on:
+				m.take = on
+				_note(s, [t, c.by, "trust", c.who, 1 if on else 0])
 			return ""
 		"plan":
 			if s.plans.size() >= PLANS_MAX:
@@ -281,6 +299,11 @@ static func hit_built(s: Dictionary, key: String, id: String, n: int) -> int:
 	return s.harm[key][1]
 
 
+## The banner's health: 0 when it is broken (it can be mended; the clan keeps its land).
+static func post(s: Dictionary) -> int:
+	return s.get("harm", {}).get(POST, ["standard", BUILT.standard])[1]
+
+
 ## Goods into the vault (sign 1) or out of it (-1), whatever the room.
 static func _move(s: Dictionary, goods: Dictionary, sign: int) -> void:
 	for id in goods:
@@ -323,6 +346,12 @@ static func clean(raw: Variant) -> Dictionary:
 	for id in s.vault.items:
 		s.vault.items[id] = int(s.vault.items[id])
 	s.log = s.log.map(func(l): return [int(l[0]), l[1], l[2], l[3], int(l[4])])
+	for id in s.members:
+		if s.members[id] is Dictionary:
+			var m: Dictionary = s.members[id]
+			m.name = String(m.get("name", ""))
+			m.rank = String(m.get("rank", "member"))
+			m.take = m.rank == "leader" or bool(m.get("take", false))
 	var walls := {}
 	var raw_walls: Variant = s.get("walls", {})
 	if raw_walls is Dictionary:

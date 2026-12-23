@@ -41,6 +41,20 @@ func _rules() -> void:
 	var put: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 30}, 102)
 	var full: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 171}, 103)
 	var held: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 5}, 104)
+	# The leader's trust: nobody else gives it, the leader keeps it, and it is logged once.
+	var mine: String = Clan.act(s, {"do": "trust", "by": "b", "who": "b", "on": true}, 104)
+	var lead: String = Clan.act(s, {"do": "trust", "by": "a", "who": "a", "on": false}, 104)
+	var ghost: String = Clan.act(s, {"do": "trust", "by": "a", "who": "z", "on": true}, 104)
+	var given: String = Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": true}, 104)
+	Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": true}, 104)
+	var took_b: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 1}, 104)
+	Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 1}, 104)
+	var ended: String = Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": false}, 104)
+	var after: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 1}, 104)
+	var read: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(s)))
+	_say("trust", mine != "" and lead != "" and ghost != "" and s.members.a.take and given == "" and took_b == "" and ended == "" and after != "" and s.log.map(func(l): return l[2]) == ["put", "trust", "take", "put", "trust"]
+		and JSON.stringify(read.members) == JSON.stringify(s.members) and JSON.stringify(read.log) == JSON.stringify(s.log), "log=%s" % [s.log])
+	s.log = [s.log[0]]
 	var stranger: String = Clan.act(s, {"do": "take", "by": "c", "id": "oak_log", "n": 5}, 105)
 	var less: String = Clan.act(s, {"do": "take", "by": "a", "id": "oak_log", "n": -5}, 106)
 	var took: String = Clan.act(s, {"do": "take", "by": "a", "id": "oak_log", "n": 30}, 107)
@@ -200,7 +214,7 @@ func _harm(c, sq: Array) -> void:
 	var mid := Vector3(x * 4 + 2, 0, z * 4)
 	mid.y = b._base(Run.data.builds[0]) + 1.0
 	var over: Dictionary = c.strike(mid + Vector3(0, 30, 0), 100)
-	var wide: Dictionary = c.strike(mid + Vector3(0, 0, -1.4), 100)
+	var wide: Dictionary = c.strike(mid + Vector3(1.9, 0, -1.4), 100)
 	var home: Dictionary = c.strike(Vector3(mid.x, Land.height(mid.x, mid.z - 800) + 1.0, mid.z - 800), 100)
 	var one: Dictionary = c.strike(mid + Vector3(0, 0, -0.4), 100)
 	var solid: bool = ow.terrain._blocked(mid)
@@ -228,6 +242,18 @@ func _harm(c, sq: Array) -> void:
 	for i in 30:
 		c.hammer(1.0)
 	_say("rebuild", job.left == 3 and job.cost == {"copper_ore": 4, "oak_log": 5, "marigold": 2} and held != "" and part == "" and short != "" and rest == "" and st.harm.is_empty() and b.wear.is_empty() and st.vault.items.is_empty() and ow.terrain._blocked(mid), "job=%s part='%s' short='%s' rest='%s' harm=%s wear=%s" % [job, part, short, rest, st.harm, b.wear])
+	# The clan's banner: struck, kept, broken, mended.
+	var std: Array = b.camp.filter(func(p): return p[0] == "standard")[0]
+	var sa := Vector3(b.centre(std).x, b._base(std) + 2.0, b.centre(std).y)
+	var p1: Dictionary = c.strike(sa, 150)
+	var p2: Dictionary = c.strike(sa, 150)
+	var kept_post: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(st)))
+	var down: bool = Clan.post(st) == 0 and b._whole(std) == 0.0 and c.strike(sa, 1).is_empty() and Clan.post(kept_post) == 0 and c.has()
+	st.vault.items = {"oak_log": 3}
+	var post_no: String = c.mend_all()
+	for i in 12:
+		c.hammer(1.0)
+	_say("post", p1 == {"key": "post", "health": 50, "down": false, "fell": []} and p2.down and down and post_no == "" and st.vault.items.is_empty() and Clan.post(st) == 200 and st.harm.is_empty() and b.wear.is_empty(), "%s %s why='%s'" % [p1, p2, post_no])
 	# A broken wall gives back what is left of it; giving up the land takes the ruins with it.
 	c.strike(mid, 5000)
 	var logs := Run.mat("oak_log")
