@@ -371,7 +371,7 @@ func bot_hint() -> Dictionary:
 		return {}
 	if _left <= 0.0 and not _flaming():
 		var lamp: Node3D = dg.piece(str(data.flame))
-		if not lamp._open:
+		if not lamp._ready_now():
 			return {}
 		if dg.near.get("id", "") == lamp.id:
 			dg.interact()
