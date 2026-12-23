@@ -252,6 +252,24 @@ func leave() -> String:
 	return ""
 
 
+## The leader lets a member take from the vault, or stops it. Returns "" or why not.
+func trust(who: String, on: bool) -> String:
+	var no := Clan.act(Run.data.clan, {"do": "trust", "by": me(), "who": who, "on": on}, now())
+	if no == "":
+		Run.save()
+	return no
+
+
+## Whether this player may take from the vault.
+func may_take() -> bool:
+	return has() and state().members.get(me(), {}).get("take", false)
+
+
+## Whether this player leads the clan.
+func leads() -> bool:
+	return has() and state().members.get(me(), {}).get("rank", "") == "leader"
+
+
 ## Move up to n of a material into the vault, or out of it. Returns "" or why not.
 func move(id: String, n: int, inward: bool) -> String:
 	if not has():

@@ -10,7 +10,8 @@ extends RefCounted
 ## "walls": {"x,z,c": [tier, health, paid-up health]} for each stretch of fence or gate that is no longer the plain whole one,
 ## "plans": [{"look", "pieces"}, ...] (overworld_clan_plans.gd) and "site": [piece, ...], paid for and still to go up,
 ## "harm": {where: [piece id, health, paid-up health]} for each damaged building on the land (overworld_clan_harm.gd),
-## "members": {player id: {"name", "rank", "take", "power"}}, "log": [[time, player id, "put", "take" or "built", id, n], ...]}. Times are unix seconds.
+## "members": {player id: {"name", "rank", "take", "power"}}, "log": [[time, player id, "put", "take" or "built", id, n], or
+## [time, leader id, "trust", member id, 1 or 0], ...]}. Times are unix seconds.
 ## The first claim is the home square: the camp and its walls stand there, and only the banner's fall loses it. The others
 ## are open land joined to it. A raiding band (band()) has the same shape, "band": true, no home and perhaps no claims yet.
 ##
@@ -83,6 +84,7 @@ static func tidy(text: String) -> String:
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
 ##   {"do": "rob", "by", "by_name", "goods": {id: n}}   a raid takes goods, as many as there are; {"do": "won", "goods"} what
 ##       a downed raider dropped goes back, whatever the room; {"do": "fall"} the banner is taken: the clan's land is lost
+##   {"do": "trust", "by", "who": player id, "on": bool}   the leader lets a member take and spend from the vault, or stops it
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 ##   {"do": "claim", "by", "square", "taken": [[x, z], ...]}   one more square beside the clan's; taken are other clans'
 ##   {"do": "unclaim", "by", "square"}   lets one go. Taking one from another clan is overclaim() below
@@ -173,6 +175,19 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 			if w[1] >= w[2]:
 				return "It is as strong as it was paid for"
 			s.walls[c.key] = [w[0], mini(w[1] + maxi(int(c.get("n", 0)), 0), w[2]), w[2]]
+			return ""
+		"trust":
+			var m: Dictionary = s.members.get(c.get("who", ""), {})
+			if who.rank != "leader":
+				return "Only the leader says who may take from the vault"
+			if m.is_empty():
+				return "They are not of this clan"
+			if m.rank == "leader":
+				return "The leader always may"
+			var on := bool(c.get("on", false))
+			if m.take != on:
+				m.take = on
+				_note(s, [t, c.by, "trust", c.who, 1 if on else 0])
 			return ""
 		"plan":
 			if s.plans.size() >= PLANS_MAX:
@@ -516,12 +531,17 @@ static func clean(raw: Variant) -> Dictionary:
 	for k in ["v", "founded", "safe_until", "stage", "gate"]:
 		s[k] = int(s.get(k, 0))
 	s.claims = s.claims.map(func(q): return [int(q[0]), int(q[1])])
-	for id in s.members:
-		s.members[id].power = clampi(int(s.members[id].get("power", POWER.start)), 0, most(s))
 	s.vault.at = [int(s.vault.at[0]), int(s.vault.at[1])]
 	for id in s.vault.items:
 		s.vault.items[id] = int(s.vault.items[id])
 	s.log = s.log.map(func(l): return [int(l[0]), l[1], l[2], l[3], int(l[4])])
+	for id in s.members:
+		if s.members[id] is Dictionary:
+			var m: Dictionary = s.members[id]
+			m.name = String(m.get("name", ""))
+			m.rank = String(m.get("rank", "member"))
+			m.take = m.rank == "leader" or bool(m.get("take", false))
+			m.power = clampi(int(m.get("power", POWER.start)), 0, most(s))
 	var walls := {}
 	var raw_walls: Variant = s.get("walls", {})
 	if raw_walls is Dictionary:

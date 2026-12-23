@@ -37,10 +37,24 @@ func _rules() -> void:
 	var no_name: String = Clan.act(s, short, 100)
 	var founded: String = Clan.act(s, f, 100)
 	var twice: String = Clan.act(s, f, 101)
-	s.members.b = {"name": "B", "rank": "member", "take": false}
+	s.members.b = {"name": "B", "rank": "member", "take": false, "power": 300}
 	var put: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 30}, 102)
 	var full: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 171}, 103)
 	var held: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 5}, 104)
+	# The leader's trust: nobody else gives it, the leader keeps it, and it is logged once.
+	var mine: String = Clan.act(s, {"do": "trust", "by": "b", "who": "b", "on": true}, 104)
+	var lead: String = Clan.act(s, {"do": "trust", "by": "a", "who": "a", "on": false}, 104)
+	var ghost: String = Clan.act(s, {"do": "trust", "by": "a", "who": "z", "on": true}, 104)
+	var given: String = Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": true}, 104)
+	Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": true}, 104)
+	var took_b: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 1}, 104)
+	Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 1}, 104)
+	var ended: String = Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": false}, 104)
+	var after: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 1}, 104)
+	var read: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(s)))
+	_say("trust", mine != "" and lead != "" and ghost != "" and s.members.a.take and given == "" and took_b == "" and ended == "" and after != "" and s.log.map(func(l): return l[2]) == ["put", "trust", "take", "put", "trust"]
+		and JSON.stringify(read.members) == JSON.stringify(s.members) and JSON.stringify(read.log) == JSON.stringify(s.log), "log=%s" % [s.log])
+	s.log = [s.log[0]]
 	var stranger: String = Clan.act(s, {"do": "take", "by": "c", "id": "oak_log", "n": 5}, 105)
 	var less: String = Clan.act(s, {"do": "take", "by": "a", "id": "oak_log", "n": -5}, 106)
 	var took: String = Clan.act(s, {"do": "take", "by": "a", "id": "oak_log", "n": 30}, 107)
