@@ -266,7 +266,7 @@ const PLACES := [
 	{"id": "nipper", "type": "npc", "pos": Vector2(509, -3), "label": "Crag Nipper", "r": 2.5},
 	{"id": "shipton", "type": "npc", "pos": Vector2(533, 30), "label": "Mam Shipton", "r": 2.5},
 	{"id": "springs", "type": "spot", "pos": Vector2(538, 27), "label": "The Brimstone Springs", "r": 6.0},
-	{"id": "idol", "type": "spot", "pos": Vector2(552, -11), "label": "The Idol", "r": 7.0},
+	{"id": "idol", "type": "spot", "pos": Vector2(546, -10), "label": "The Idol", "r": 4.0},
 	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
 ]
 

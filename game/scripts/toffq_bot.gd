@@ -22,7 +22,9 @@ const SETS := {
 		# and back from the weir to the yard.
 		"round": [[Vector2(406, -8), Vector2(390, -10), Vector2(387, -4)], [Vector2(387, -4), Vector2(390, -10), Vector2(404, -12)]]},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
-		"land": [466, 620, -60, 200, "brim"]},
+		"land": [466, 620, -60, 200, "brim"],
+		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
+		"round": [[Vector2(532, 22), Vector2(546, 14), Vector2(556, 3), Vector2(556, -8)], [Vector2(556, -8), Vector2(556, 3), Vector2(546, 14), Vector2(532, 22)]]},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}}
