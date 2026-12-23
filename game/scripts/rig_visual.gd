@@ -14,6 +14,7 @@ extends FighterVisual
 ## Nothing here uses physics (Build 19 stops the physics servers). The older KayKit-geared look of stages R1 and R2
 ## (its shader, its gear table and gear.glb) was dropped with Build 22.
 
+const InkLine := preload("res://scripts/ink_line.gd")
 const Looks := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const Clips := preload("res://scripts/rig_clips.gd")
@@ -610,9 +611,8 @@ static func _merged(list: Array) -> Mesh:
 	return _merged_cache[key]
 
 
-## The gear is built with flat facets (make_gear.py), so each face has its own normals and the ink contour (CELHULL,
-## pushed out along the normal) splits at every edge into slivers. Each vertex gets, in CUSTOM0, the average normal of
-## every vertex at its place: the contour follows that and stays one line; the facets' own shading is untouched.
+## The gear is built with flat facets (make_gear.py), so each face has its own normals, and an ink line pushed along them
+## would split at every edge. CUSTOM0 gets the directions of ink_line.gd; the facets' own shading is untouched.
 ## Done in place (the mesh's old buffers go, so no second copy waits for the gear file to close); a mesh that already has
 ## CUSTOM0 is left as it is.
 static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
@@ -622,27 +622,15 @@ static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
 	var surfs := []
 	for si in n_s:
 		surfs.append([m.surface_get_primitive_type(si), m.surface_get_arrays(si), m.surface_get_material(si), m.surface_get_name(si)])
+	var whole := surfs.all(func(q: Array) -> bool:
+		return q[0] == Mesh.PRIMITIVE_TRIANGLES and q[1][Mesh.ARRAY_NORMAL] != null and not (q[1][Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty())
+	var dirs: Array = InkLine.dirs(surfs.map(func(q: Array) -> Array: return q[1])) if whole else []
 	m.clear_surfaces()
 	for si in n_s:
 		var arr: Array = surfs[si][1]
-		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var flags := 0
-		if nor.size() == pos.size() and pos.size() > 0:
-			var sum := {}
-			for i in pos.size():
-				var k := pos[i].snapped(Vector3.ONE * 0.0005)
-				sum[k] = sum.get(k, Vector3.ZERO) + nor[i]
-			var c0 := PackedByteArray()  # 4 signed bytes a vertex, read back by the shader as -1..1
-			c0.resize(pos.size() * 4)
-			for i in pos.size():
-				var n: Vector3 = sum[pos[i].snapped(Vector3.ONE * 0.0005)]
-				n = n.normalized() if n.length_squared() > 1e-12 else nor[i]
-				c0.encode_s8(i * 4, roundi(n.x * 127.0))
-				c0.encode_s8(i * 4 + 1, roundi(n.y * 127.0))
-				c0.encode_s8(i * 4 + 2, roundi(n.z * 127.0))
-				c0.encode_s8(i * 4 + 3, 127)
-			arr[Mesh.ARRAY_CUSTOM0] = c0
+		if whole:
+			arr[Mesh.ARRAY_CUSTOM0] = InkLine.bytes(dirs[si])
 			flags |= Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		m.add_surface_from_arrays(surfs[si][0], arr, [], {}, flags)
 		m.surface_set_material(si, surfs[si][2])

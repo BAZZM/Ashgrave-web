@@ -31,7 +31,7 @@ palette, light and line. The shading itself is made in the material library:
 | Shading of every standard material | `Mats._cel_std`, `Mats.cel_color`, `Mats.cel_grey` |
 | The figures (rigs) | `Mats.CINDER_CEL` (chosen for the program `cinder`); `RigLooks.cinder` adds `rim`, `RigVisual` sets `rim_c` and the hull |
 | Sky, column | `Mats.SKY_CEL`, `Mats.BEACON_CEL` |
-| Ink line | `Mats.CELHULL`; `Look.hull`, `Look.hull_prop`, `Look._ink`, `Look._inkable` |
+| Ink line | figures `Mats.FIGHULL` with `ink_line.gd`, the rest `Mats.CELHULL`; `Look.hull`, `Look.hull_prop`, `Look._ink`, `Look._inkable` |
 | Region and tier palettes | `Look.CEL`, `Look.CEL_KIT`, `Look.CEL_TIERS`, `Look._tint_cel`, `Look.theme`, `Look.arena_theme` |
 | Light, fog, sky values | `Look._env_cel` (land), `Look._indoors_cel` (tower, arena), `Look._key_at` |
 | Ash | `Look._ash` (cel branch) |
@@ -362,6 +362,22 @@ stands low so the town, keep, moon and tower fill the screen. The old paper stri
 loading picture is made by `tools/make_splash.py` from a painting of the town.
 
 Not done: foes, icons, cutscene paintings, menus (a separate change), names and story.
+
+**Clean shapes, for every figure** (23 Dec, the owner: "always diamonds and hovering bits of outline ... make sure all
+are the same"):
+
+- **One closed ink line.** `ink_line.gd` gives every place on a figure one direction to be pushed in, across all its
+  colours, and pushes an open rim (a hem, a scarf, a paper charm) outward from the sheet. A dressed figure's line is a
+  mesh of its own (`MJInk`, made in `mj_figure.gd` `_merge`), one draw for the whole figure; gear in the hand carries the
+  directions in CUSTOM0. `Mats.FIGHULL` pushes across the picture only and sets the line behind the figure. Tangents do
+  not work for this: on the web renderer a skinned mesh's tangents reach a shader as one value a bone.
+- **No diamonds.** Gems, studs, buckles and beads are round: `Cut.stone()` draws them all.
+- **Whole cloth.** No torn hems, holes or patches: `tailor_ninja.WEAR` swaps those pieces for the plain ones, and
+  `tailor_modular.mend()` weaves the heir's cloaks as one sheet. New clothes start from the `civ` pieces.
+- **Chest gear lies on the clothes.** Plates, chains, straps and brooches were drawn up to 160 mm in front of the body and
+  hung in the air when a figure bent. `Gear.save()` in `tools/tailor_gear.py` now presses them onto the torso and neck
+  pieces named in `Gear.over`, for the body at rest and for each build shape. Give new chest gear its `over`.
+- No pale rim light on figures: beside the ink it broke into dashes.
 
 **Foes** (first four, 23 Dec; `tools/tailor_ninja.py`, written into the pieces by `tools/tailor_cast.py`). A foe says what it
 does by its outline first, then its colour, and matches the roles of a group fight:

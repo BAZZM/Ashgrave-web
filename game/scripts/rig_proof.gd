@@ -76,9 +76,11 @@ var _dressed := false
 
 
 ## The look of anyone in the game: a land foe's id, `guardianN` / `eliteN` / `lesserN` (a tower foe of tier N),
-## `npc_ID`, the heir in a kit of KITS, `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
+## `npc_ID`, the heir in a kit of KITS, any of these heirs with `#N` for the clothes of rank N (1 to 6, 17 for the last
+## one with every keepsake), `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
 ## starting set with that weapon).
 static func fig(which: String) -> Dictionary:
+	which = which.get_slice("#", 0)
 	if RigLooks.has_figure(which):
 		var c: Dictionary
 		if Land.FOES.has(which):
@@ -233,6 +235,9 @@ func _add(which: String, pos: Vector3, yaw: float, frozen := true) -> Node3D:
 	var r: FighterVisual = PlaceholderVisual.new() if mann else RigVisual.new()
 	var cfg := fig(which.trim_prefix("mann-"))
 	r.set_meta("fig", which)
+	if which.contains("#"):
+		cfg["me"] = true
+		r.set_meta(&"lineage_try", int(which.get_slice("#", 1)))
 	r.set("manual_clock", frozen)
 	if mann:  # the mannequin builds itself on entering the tree
 		r.set("has_shield", cfg.get("style", "") == "hero")

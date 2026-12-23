@@ -10,6 +10,7 @@ extends Node3D
 ## hidden once the model is in; the hand bones' attachments (weapon, shield, the trail's tip) move onto the model's
 ## hands, so weapons stay separate pieces held in the hand.
 
+const InkLine := preload("res://scripts/ink_line.gd")
 const Mats := preload("res://scripts/mats.gd")
 const Clips := preload("res://scripts/rig_clips.gd")
 const Looks := preload("res://scripts/look.gd")
@@ -1030,13 +1031,16 @@ func _weapon_model() -> void:
 	for i in plus:
 		var stud := MeshInstance3D.new()
 		stud.name = "Stud%d" % i
-		var bm := BoxMesh.new()
-		bm.size = Vector3.ONE * len_ * 0.05
+		var bm := SphereMesh.new()  # round, like every stud (ART_BIBLE_CEL.md section 10)
+		bm.radius = len_ * 0.028
+		bm.height = bm.radius * 2.0
+		bm.radial_segments = 8
+		bm.rings = 4
 		stud.mesh = bm
 		var sm := Mats.fresh({"albedo_color": Color(1.0, 0.42, 0.1)})
 		sm.resource_name = "ember_stud"
 		stud.material_override = sm
-		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
+		stud.transform = Transform3D(rot.inverse(), g + ax * len_ * (0.2 + 0.085 * i))
 		scene.add_child(stud)
 		_cel(stud, false)
 	if _mod and _hero:
@@ -1047,9 +1051,10 @@ func _weapon_model() -> void:
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
 
 
-## The ink outline pushes a copy of the mesh out along its normals; the generated meshes split their normals at every seam
-## and shard, so the copy tears into spikes. Here every vertex at one place gets the average normal of that place (and the
-## cel light reads the same calmer normals). `--mjsharp` keeps the model's own normals, for comparison.
+## The generated meshes split their normals at every seam and shard. Here every vertex at one place gets the average
+## normal of that place, for the cel light to read. `--mjsharp` keeps the model's own normals, for comparison. The ink
+## line's directions (ink_line.gd) are worked out here too, over the whole mesh: a rigid model carries them in CUSTOM0,
+## a skinned piece in the mesh's meta `ink` until _merge makes the line its own mesh.
 static func _smooth(m: MeshInstance3D) -> void:
 	var src := m.mesh as ArrayMesh
 	if src == null:
@@ -1058,8 +1063,17 @@ static func _smooth(m: MeshInstance3D) -> void:
 	for bi in src.get_blend_shape_count():  # the build sliders stay (their own normals are left as made)
 		out.add_blend_shape(src.get_blend_shape_name(bi))
 	out.blend_shape_mode = src.blend_shape_mode
+	var all: Array = []
 	for si in src.get_surface_count():
-		var arr := src.surface_get_arrays(si)
+		all.append(src.surface_get_arrays(si))
+	var inked := Mats.cel()
+	for arr in all:
+		var np: Variant = arr[Mesh.ARRAY_NORMAL]
+		inked = inked and np != null and (np as PackedVector3Array).size() == (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var ink: Array = InkLine.dirs(all) if inked else []
+	var bent := false
+	for si in src.get_surface_count():
+		var arr: Array = all[si]
 		var bs := src.surface_get_blend_shape_arrays(si)
 		for b in bs:
 			(b as Array)[Mesh.ARRAY_TANGENT] = null
@@ -1077,8 +1091,16 @@ static func _smooth(m: MeshInstance3D) -> void:
 			nor[i] = n.normalized() if n.length_squared() > 1e-12 else nor[i]
 		arr[Mesh.ARRAY_NORMAL] = nor
 		arr[Mesh.ARRAY_TANGENT] = null
-		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs)
+		var flags := 0
+		if arr[Mesh.ARRAY_BONES] != null:
+			bent = true
+		elif inked:
+			arr[Mesh.ARRAY_CUSTOM0] = InkLine.bytes(ink[si])
+			flags = Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs, {}, flags)
 		out.surface_set_material(si, src.surface_get_material(si))
+	if bent and inked:
+		out.set_meta(&"ink", ink)
 	m.mesh = out
 
 
@@ -1158,12 +1180,9 @@ func _hull() -> bool:
 	return _hero or not _light
 
 
-# At street distances the ink pass costs a second draw for every swatch.
-# Change only instance overrides, never the shared outfit. Hysteresis keeps
+# At street distances the ink line is left out. Hysteresis keeps
 # a villager standing at the threshold from switching on every frame.
 var _far_coat := false
-var _street_mats: Array = []
-static var _plain := {}
 func street_lod(distance_sq: float) -> void:
 	if not _taken or _light or not _mod or not Mats.cel():
 		return
@@ -1171,21 +1190,10 @@ func street_lod(distance_sq: float) -> void:
 	if far_now == _far_coat:
 		return
 	_far_coat = far_now
-	if _street_mats.is_empty():
-		for mi: MeshInstance3D in _mod_meshes:
-			if mi.mesh == null:
-				continue
-			for i in mi.mesh.get_surface_count():
-				var ink := mi.get_surface_override_material(i)
-				if ink == null or ink.next_pass == null:
-					continue
-				if not _plain.has(ink):
-					var plain := Mats.copy(ink)
-					plain.next_pass = null
-					_plain[ink] = plain
-				_street_mats.append([mi, i, ink, _plain[ink]])
-	for row in _street_mats:
-		row[0].set_surface_override_material(row[1], row[3] if far_now else row[2])
+	for mi: MeshInstance3D in _mod_meshes:
+		var ink := mi.get_node_or_null(^"MJInk") as MeshInstance3D
+		if ink != null:
+			ink.visible = not far_now
 
 
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
@@ -1244,7 +1252,8 @@ func _keep_made_now() -> void:
 	var mats: Array = []
 	for si in mi.mesh.get_surface_count():
 		mats.append(mi.get_surface_override_material(si))
-	_made[_made_key] = {"mesh": mi.mesh, "skin": mi.skin, "mats": mats, "bones": bones}
+	var ink := mi.get_node_or_null(^"MJInk") as MeshInstance3D
+	_made[_made_key] = {"mesh": mi.mesh, "ink": ink.mesh if ink != null else null, "skin": mi.skin, "mats": mats, "bones": bones}
 	_made_order.erase(_made_key)
 	_made_order.append(_made_key)
 	while _made_order.size() > (MADE_MAX if _light else MADE_MAX_DESK):
@@ -1276,6 +1285,8 @@ func _wear_made(made: Dictionary) -> void:
 	_msk.add_child(joined)
 	joined.skin = made.skin
 	joined.skeleton = joined.get_path_to(_msk)
+	if made.ink != null:
+		_ink_on(joined, made.ink)
 	_mod_meshes.append(joined)
 	_wear_src += ", ready-made"
 	_made_order.erase(_made_key)
@@ -1673,7 +1684,7 @@ func _merge() -> void:
 				var blank: Array = []
 				for s in shapes.size():
 					blank.append([PackedVector3Array(), PackedVector3Array()])
-				groups[key] = {"mat": part[1], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
+				groups[key] = {"mat": part[1], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "ink": PackedVector3Array(), "inked": part[5], "uv": PackedVector2Array(),
 					"paint": PackedColorArray(), "has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
 			var g: Dictionary = groups[key]
 			var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -1686,6 +1697,9 @@ func _merge() -> void:
 			var gn: PackedVector3Array = g.nor
 			gn.append_array(nor)
 			g.nor = gn
+			var gk: PackedVector3Array = g.ink
+			gk.append_array(part[4])
+			g.ink = gk
 			if arr[Mesh.ARRAY_COLOR] != null:
 				var colors: PackedColorArray = g.paint
 				colors.append_array(arr[Mesh.ARRAY_COLOR])
@@ -1755,6 +1769,7 @@ func _merge() -> void:
 	var joined := MeshInstance3D.new()
 	joined.name = "MJMerged"
 	var mats: Array = []
+	var line := {}  # the ink line's own mesh, gathered from every surface that has one
 	for key in groups:
 		var g: Dictionary = groups[key]
 		var arr: Array = []
@@ -1801,6 +1816,8 @@ func _merge() -> void:
 				bs.append(one)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
 		out.surface_set_material(mats.size(), g.mat)
+		if g.inked:
+			InkLine.gather(line, arr, g.ink, wide)
 		mats.append(g.mat)
 		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
@@ -1818,6 +1835,8 @@ func _merge() -> void:
 	_msk.add_child(joined)
 	joined.skin = skin
 	joined.skeleton = joined.get_path_to(_msk)
+	if not line.is_empty():
+		_ink_on(joined, InkLine.mesh(line, wide))
 	var left := 0
 	for mi in taken:
 		_mod_meshes.erase(mi)
@@ -1832,7 +1851,32 @@ func _merge() -> void:
 			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
 
 
-## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays];
+## The ink line of a joined figure: a mesh of its own, bent by the same skeleton (Mats.FIGHULL pushes it out along its
+## normals, which are ink_line.gd's directions). One draw for the whole figure, however many colours it wears.
+static func _ink_on(joined: MeshInstance3D, mesh: ArrayMesh) -> void:
+	var ink := MeshInstance3D.new()
+	ink.name = "MJInk"
+	ink.mesh = mesh
+	ink.material_override = Looks.hull(0.0)
+	ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	joined.add_child(ink)
+	ink.skin = joined.skin
+	ink.skeleton = ink.get_path_to(joined.get_node(joined.skeleton))
+
+
+## A textured material's twin for a joined figure, whose ink line is a mesh of its own.
+static var _joined_mats := {}
+static func _joined_look(mat: Material) -> Material:
+	var id := mat.get_instance_id()
+	if not _joined_mats.has(id):
+		var twin := Mats.copy(mat)
+		twin.next_pass = null
+		_joined_mats[id] = [mat, twin]
+	return _joined_mats[id][1]
+
+
+## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, the ink line's
+## directions, whether it has an ink line];
 ## empty when the mesh cannot be joined (not triangles, no bones, or a shape without its own points and normals).
 func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 	var parts: Array = []
@@ -1854,6 +1898,7 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 		var active := mi.get_active_material(si)
 		if active == null:
 			return []
+		var inked := active.next_pass != null
 		# Preserve textures and their UVs. Each imported material already has
 		# separate vertices along its boundaries, so dyes cannot bleed.
 		if active.has_meta(&"mj_rgb"):
@@ -1861,6 +1906,8 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 			paint.resize(n)
 			paint.fill(active.get_meta(&"mj_rgb"))
 			arr[Mesh.ARRAY_COLOR] = paint
-			active = _paint(active.next_pass != null, active.get_meta(&"mj_ember"))
-		parts.append([active.get_instance_id(), active, arr, bs])
+			active = _paint(active.next_pass != null and not _lean, active.get_meta(&"mj_ember"))
+		elif inked and _lean:
+			active = _joined_look(active)
+		parts.append([active.get_instance_id(), active, arr, bs, src.get_meta(&"ink")[si] if src.has_meta(&"ink") else arr[Mesh.ARRAY_NORMAL], inked and _lean])
 	return parts

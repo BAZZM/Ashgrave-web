@@ -316,8 +316,59 @@ def embroidery(part, swatch, shapes, *, front=None):
     part.parts.append(dict(attributes=attrs,material=mat,indices=part.push(triangles,5123,"SCALAR"),targets=targets))
 
 
+def mend(part, top=1.45, hem=.24, wide=(.15, .33), cols=12, rows=14):
+    """Weave the torn cloak whole: one sheet with soft folds and an even hem, on the old one's bones and body shapes.
+
+    Primitives stay as embroidery() expects them: the lining, the cloth, and every other fold in the second cloth."""
+    pos, jnt, wts = [np.concatenate([part.array(p["attributes"][k]).astype(float) for p in part.parts])
+                     for k in ("POSITION", "JOINTS_0", "WEIGHTS_0")]
+    shifts = np.concatenate([np.stack([deltas(part, t["POSITION"]) for t in p["targets"]], axis=1) for p in part.parts])
+    names = [part.mats[p["material"]]["name"] for p in part.parts]
+    order = [part.parts[names.index(n)]["material"] for n in ("shadow", "cloth_storm", "cloth_storm_b")]
+    point, bones, weight, morph = [], [], [], []
+    for r in range(rows+1):
+        k = r/rows
+        y = top+(hem-top)*k
+        for c in range(cols+1):
+            u = c/cols*2-1
+            x = u*(wide[0]+(wide[1]-wide[0])*k**.8)
+            near = np.argsort((pos[:, 0]-x)**2+(pos[:, 1]-y)**2)[:8]
+            d = 1/((pos[near, 0]-x)**2+(pos[near, 1]-y)**2+4e-4)
+            d /= d.sum()
+            fold = .016*k*(1 if c % 2 else -1)
+            point.append((x, y, d @ pos[near, 2]+fold))
+            total = np.bincount(jnt[near].astype(int).ravel(), (wts[near]*d[:, None]).ravel(), minlength=4)
+            best = np.argsort(-total)[:4]
+            bones.append(best)
+            weight.append(total[best]/total[best].sum())
+            morph.append(np.tensordot(d, shifts[near], axes=1))
+    point, morph = np.array(point), np.array(morph)
+    grid = np.arange(len(point)).reshape(rows+1, cols+1)
+    normal = np.zeros_like(point)
+    quads = [[], []]
+    for r in range(rows):
+        for c in range(cols):
+            a, b, e, d = grid[r, c], grid[r, c+1], grid[r+1, c+1], grid[r+1, c]
+            for t in ((a, b, e), (a, e, d)):
+                n = np.cross(point[t[1]]-point[t[0]], point[t[2]]-point[t[0]])
+                assert n[2] < 0  # facing away from the back
+                normal[list(t)] += n
+                quads[c//2 % 2].extend(t)
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    part.parts.clear()
+    inside = [i for t in np.array(quads[0]+quads[1]).reshape(-1, 3) for i in t[::-1]]
+    for mat, index, side in zip(order, (inside, quads[0], quads[1]), (-1, 1, 1)):
+        part.parts.append(dict(
+            attributes=dict(POSITION=part.push(point-normal*(.006 if side < 0 else 0), 5126, "VEC3", True),
+                            NORMAL=part.push(normal*side, 5126, "VEC3"),
+                            JOINTS_0=part.push(bones, 5121, "VEC4"), WEIGHTS_0=part.push(weight, 5126, "VEC4")),
+            material=mat, indices=part.push(index, 5123, "SCALAR"),
+            targets=[dict(POSITION=part.push(m, 5126, "VEC3", True)) for m in np.swapaxes(morph, 0, 1)]))
+
+
 def cloak():
     cape = Part("cloak_heir_ragged")
+    mend(cape)
     def fit(v):
         x,y,z=v.T
         waist=np.clip(1-abs(y-1.0)/.45,0,1)
