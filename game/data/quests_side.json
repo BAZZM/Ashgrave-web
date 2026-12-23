@@ -404,7 +404,7 @@
    "accept": "I'll have a look down it.",
    "decline": "I've seen holes.",
    "steps": [
-    {"do": "reach", "place": "hall_still_water", "text": "Find the red gate by the river, east of Ballusbag. Its mark is on your map: tap it and the embers will lead you there.", "track": "Find the red gate by the river", "say": ["A low red gate, and a trapdoor under it with a paper charm on. Old Hobb was right. It is a hole."]},
+    {"do": "reach", "place": "hall_still_water", "text": "Find the red gate by the river, east of Ballusbag. Its mark is on your map: tap it and the embers will lead you there.", "track": "Find the red gate by the river", "say": ["A red gate, and a trapdoor under it with a paper charm on. Old Hobb was right. It is a hole."]},
     {"do": "clear", "hall": "still_water", "text": "Go down into the Hall of Still Water and come out again. Combat level 4 is advised.", "track": "Clear the Hall of Still Water", "say": []},
     {"do": "talk", "to": "hobb", "text": "Tell Old Hobb what is down the hole.", "track": "Tell Old Hobb about the hole", "say": ["Logs, was it? And a heron. A heron with a sword. I've had worse Tuesdays, but not many."]}
    ],

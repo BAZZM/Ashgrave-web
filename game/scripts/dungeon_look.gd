@@ -19,9 +19,41 @@ uniform vec4 pool_at[20];
 uniform vec3 pool_col[20] : source_color;
 """
 
+## What stands between the camera and the hero is not drawn (dungeon.gd _open_behind, dungeon_build.gd see_through): with
+## the hero's back near a wall, all that is beyond that wall's face on the camera's side of the hero (`cut_a`, `cut_b`: an
+## axis, where, how much), and a tunnel round the line from the eye to the hero, for posts, lintels and charms. In
+## dots, so that it fades in and out; the floor and its kerb stay.
+const CUT := """
+uniform vec4 cut_a = vec4(1.0, 0.0, 0.0, 0.0);
+uniform vec4 cut_b = vec4(0.0, 1.0, 0.0, 0.0);
+uniform vec4 cut_hero = vec4(0.0);
+uniform vec3 cut_eye = vec3(0.0);
+uniform vec2 cut_back = vec2(0.0, 1.0);
+bool cut_away(vec3 p, vec2 px) {
+	vec3 rel = p - cut_hero.xyz;
+	if (cut_hero.w <= 0.0 || rel.y < 0.12) {
+		return false;
+	}
+	float hide = 0.0;
+	if (dot(rel.xz, cut_back) > -0.4 - 0.5 * length(rel.xz)) {
+		hide = max(cut_a.w * step(cut_a.z, dot(p.xz, cut_a.xy)), cut_b.w * step(cut_b.z, dot(p.xz, cut_b.xy)));
+	}
+	vec3 from = cut_hero.xyz + vec3(0.0, 1.2, 0.0);
+	vec3 way = cut_eye - from;
+	float len = length(way);
+	float along = dot(p - from, way) / max(len, 0.01);
+	if (along > 0.9 && len > 1.0) {
+		hide = max(hide, 1.0 - smoothstep(0.85, 1.05, length(p - from - way / len * along)));
+	}
+	vec2 q = floor(mod(px, 4.0));
+	float dots = mod(q.x * 5.0 + q.y * 3.0 + mod(q.y, 2.0) * 8.0, 16.0) / 16.0 + 0.03;
+	return hide > dots;
+}
+"""
+
 const SOLID := "shader_type spatial;
 render_mode diffuse_toon, specular_disabled;
-" + LAMPS + """
+" + LAMPS + CUT + """
 varying vec3 wp;
 varying vec3 wn;
 varying vec4 vc;
@@ -31,6 +63,9 @@ void vertex() {
 	vc = COLOR;
 }
 void fragment() {
+	if (cut_away(wp, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec3 e = vec3(0.0);
 	float wob = 0.05 * sin(wp.x * 2.3 + sin(wp.z * 1.7) * 1.4) * sin(wp.z * 2.1 + wp.y * 1.9);
 	for (int i = 0; i < n_pool; i++) {
@@ -132,7 +167,14 @@ const _FACES := [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vecto
 static func shader(which: String) -> Shader:
 	if not _shaders.has(which):
 		var s := Shader.new()
-		s.code = {"solid": SOLID, "glow": GLOW, "mist": MIST, "water": WATER}[which]
+		match which:
+			"solid": s.code = SOLID
+			"glow": s.code = GLOW
+			"mist": s.code = MIST
+			"water": s.code = WATER
+			"hull":
+				# The cel look's ink line (mats.gd), cut away with what it is drawn round.
+				s.code = Mats.CELHULL.replace("void vertex() {", CUT + "varying vec3 cut_p;\nvoid vertex() {\n\tcut_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;").replace("void fragment() {", "void fragment() {\n\tif (cut_away(cut_p, FRAGCOORD.xy)) { discard; }")
 		_shaders[which] = s
 	return _shaders[which]
 

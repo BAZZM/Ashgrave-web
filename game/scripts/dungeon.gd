@@ -12,11 +12,24 @@ const Build := preload("res://scripts/dungeon_build.gd")
 const DungeonHud := preload("res://scripts/dungeon_hud.gd")
 const Piece := preload("res://scripts/dungeon_piece.gd")
 
-const SPEED := 4.6
-## The jump is the land's standing jump (overworld_hero.gd JUMP_STAND, JUMP_GRAVITY): about 1.2 up and, at SPEED, 2.5
-## across. No dash, sprint or double jump in a hall: gaps and ledges are designed to this one jump.
-const JUMP_TOP := 1.2
+## The land's own movement numbers (overworld_hero.gd; written here so that a hall does not load the land, and compared
+## with it by tools/content_lint.py): its walk, its run and the stick that asks for one, how both are gained and lost,
+## its turn, and its jump, higher and further the faster the hero goes. Left out under a roof: the sprint and the jump
+## out of it (11 m up), the double jump, the dash. Everything a piece says in "shares of the walk" is a share of SPEED.
+const SPEED := 5.5
+const RUN_SPEED := 9.5
+const RUN_STICK := 0.8
+const RUN_BUILD := 0.25
+const RUN_EASE := 0.2
+const ACCEL_UP := 40.0
+const ACCEL_DOWN := 60.0
+const TURN_WALK := 720.0
+const TURN_RUN := 540.0
+const JUMP_STAND := 1.2
+const JUMP_RUN := 3.0
 const GRAVITY := 32.0
+## The run in shares of the walk: the longest `dir` there is.
+const RUN := RUN_SPEED / SPEED
 ## The longest step of the hall's clock (seconds): a long frame is played as several, for the hero and for every piece.
 const TICK := 0.05
 ## A drop of this much (units) is a fall: counted, and paid for. Lower ledges are only stepped off.
@@ -27,8 +40,19 @@ const FALL_HURT := 0.15
 const WOUND_MAX := 0.6
 const FOE_REACH := 2.6
 ## Figures and fittings of other rooms further off than this are not drawn.
-const SEEN := 21.0
-const FOE_WALK := 2.6
+const SEEN := 24.0
+## A foe that hunts: between the hero's walk and run, gained over HUNT_BUILD seconds. It is left behind in the open and
+## not in a dead end.
+const FOE_WALK := 7.2
+const HUNT_BUILD := 0.8
+## Foes of one room this near each other join one duel.
+const GROUP := 11.0
+## The camera: behind the hero and over them, nearer when a wall is behind (never nearer than CAM_NEAR: then the wall in
+## between is not drawn, see _cut), and what it looks at, over the hero's feet.
+const CAM_BACK := 7.0
+const CAM_UP := 3.7
+const CAM_NEAR := 4.6
+const CAM_LOOK := 1.5
 const PROMPTS := {"chest": "OPEN", "shrine": "REST", "stairs": "DESCEND", "exit": "LEAVE", "door": "SEALED"}
 
 ## Every event of the hall, as the pieces hear it (Piece.on_event): see emit_event.
@@ -89,6 +113,10 @@ var _hero_rev := 0
 var _appearance_rev := 0
 var _worn := ""
 var _show_light: OmniLight3D
+## Black over a floor just entered, till the hero's figure is dressed (it is built over some frames): at most VEIL seconds.
+var _veil: ColorRect
+var _veil_t := 0.0
+const VEIL := 2.5
 var _duel_ents: Array = []
 var _pre_duel := Vector3.ZERO
 var _duel_flasks := 0
@@ -96,6 +124,17 @@ var _last_safe := Vector3.ZERO
 var _grab: Piece = null
 var _grab_opts := {}
 var _air_dir := Vector3.ZERO
+## The hands' wish, smoothed as the land smooths its speed, in shares of the walk along the floor; `_run` is 0 (walk) to 1.
+var _vel := Vector3.ZERO
+var _run := 0.0
+## No hand on the stick: what is left of the speed does not carry the hero over an edge.
+var _coast := false
+## How fast the hero went in the last step, in shares of the walk. Above 1.1 it is a run.
+var gait := 0.0
+var _agi := 1.0
+## Walls and dress not drawn between the camera and the hero (_cut): axis -> [side, where, how much].
+var _cuts := {"x": [1.0, 0.0, 0.0], "z": [1.0, 0.0, 0.0]}
+var _trace := false
 ## A foe of several stands has broken off the fight for a while (duel_event "stand").
 var _broke_off := false
 
@@ -111,11 +150,13 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--autoplay="):
 			_bot = a.trim_prefix("--autoplay=")
+		elif a == "--hall-trace":
+			_trace = true
 	hall = Save.table()[id]
 	run = Save.run_of(id)
 	floor_n = int(run.floor)
 	floor_data = (hall.floors as Array)[floor_n - 1]
-	plan = Plan.new(floor_data)
+	plan = Plan.new(floor_data, float((hall.get("theme", {}) as Dictionary).get("wall", 4.5)))
 	if str(run.get("law", "")) != "":
 		# The law a returning hall keeps: in every room but the boss's.
 		for r: Dictionary in plan.rooms.values():
@@ -162,6 +203,7 @@ func _ready() -> void:
 	else:
 		Music.title("tower")
 	_update_camera(1.0)
+	_draw_veil()
 	print("HALL IN %s floor=%d at=(%.1f,%.1f,%.1f) shrine=%s t=%.0f" % [id, floor_n, hero_pos.x, hero_pos.y, hero_pos.z, str(run.at) if str(run.at) != "" else "-", float(run.t)])
 	if Run.resumed:
 		Run.resumed = false
@@ -171,6 +213,28 @@ func _ready() -> void:
 	_enter_room(plan.room_at(_q(hero_pos), hero_pos.y))
 	if _bot == "dungeon":
 		bot = (load("res://scripts/dungeon_bot.gd") as GDScript).new(self)
+
+
+func _draw_veil() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 0
+	add_child(layer)
+	_veil = ColorRect.new()
+	_veil.color = Color.BLACK
+	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_veil)
+
+
+func _lift_veil(delta: float) -> void:
+	_veil_t += delta / maxf(Engine.time_scale, 0.01)
+	var fig: Variant = hero.get(&"_mj")
+	if _veil_t < VEIL and is_instance_valid(fig) and not (fig as Node3D).visible:
+		return
+	_veil.color.a -= minf(delta / maxf(Engine.time_scale, 0.01), 0.1) * 4.0
+	if _veil.color.a <= 0.0:
+		_veil.get_parent().queue_free()
+		_veil = null
 
 
 ## The halls' own effects (tools/audio/hall_sfx.py), made known to Sfx under their names. Once a run.
@@ -380,6 +444,7 @@ func place_hero(p: Vector3) -> void:
 	air = false
 	hero_pos = p
 	hero.position = p
+	stand_still()
 
 
 ## Throw the hero off the edge toward `dir` (a lost balance, a broken guard on a beam): true if there is a drop within
@@ -491,6 +556,7 @@ func _place_at_start() -> void:
 		if p is Vector3:
 			hero_pos = p
 	cam_yaw = hero_yaw
+	stand_still()
 	hero.position = hero_pos
 	hero.rotation.y = hero_yaw
 	_last_safe = hero_pos
@@ -502,6 +568,8 @@ func _process(delta: float) -> void:
 	if hero == null:
 		return
 	_hero_follow_quality()
+	if _veil != null:
+		_lift_veil(delta)
 	_pub_t -= delta
 	if _pub_t <= 0.0:
 		_pub_t = 3.0
@@ -529,7 +597,10 @@ func _process(delta: float) -> void:
 	var walked := Vector2(hero_pos.x - was.x, hero_pos.z - was.z).length()
 	if not air and sfx.stride(walked, walked / maxf(delta, 0.001)):
 		sfx.step(build.step_sound(plan.surface(_q(hero_pos), hero_pos.y)), walked / maxf(delta, 0.001))
-	hero.set_walk(0.0 if air else amount)
+	hero.set_walk(0.0 if air else clampf(amount, 0.0, 1.0))
+	hero.set_pace(clampf(amount, 1.0, 2.5))
+	if _trace and fmod(_t, 0.25) < delta:
+		print("HALL trace at=(%.2f,%.2f,%.2f) speed=%.2f air=%s pitch=%.0f" % [hero_pos.x, hero_pos.y, hero_pos.z, walked / maxf(delta, 0.001), air, cam_pitch()])
 	hero.position = hero_pos
 	hero.rotation.y = hero_yaw
 	_update_camera(delta)
@@ -538,27 +609,39 @@ func _process(delta: float) -> void:
 		save()
 
 
-## One step of the hall's clock. Returns how much the hero walks (0 to 1).
+## One step of the hall's clock. Returns how fast the hero goes, in shares of the walk (0 to RUN).
 func _step(dt: float) -> float:
 	_tick_time(dt)
 	# The robot is asked while a piece holds the input too: its swipes and presses come from there.
-	var dir: Vector3 = bot.dir(dt) if bot != null else _input_dir()
+	_agi = 1.0 + 0.0035 * (Run.skill("agility") - 1)
+	var dir: Vector3 = bot.dir(dt) if bot != null else _hands(dt)
 	if _grab != null and not _grab_opts.get("walk", false):
 		dir = Vector3.ZERO
+		_vel = Vector3.ZERO
 	for p: Piece in pieces.values():
 		if p.steers:
 			dir = p.steer(dir, dt)
-	dir = dir.limit_length(1.0)
+	dir = dir.limit_length(RUN)
 	var amount := dir.length()
+	gait = 0.0 if air else amount
 	if amount > 0.05 and not air:
-		hero_yaw = lerp_angle(hero_yaw, atan2(-dir.x, -dir.z), minf(dt * 10.0, 1.0))
+		var turn := deg_to_rad(lerpf(TURN_WALK, TURN_RUN, clampf((amount - 1.0) / (RUN - 1.0), 0.0, 1.0))) * dt
+		hero_yaw += clampf(angle_difference(hero_yaw, atan2(-dir.x, -dir.z)), -turn, turn)
 		look_cool -= dt
 		if look_cool <= 0.0:
 			cam_yaw = _cam_follow(cam_yaw, hero_yaw, dt)
 	if air:
 		_fly(dt, dir)
 	elif amount > 0.05:
-		_walk(dir * SPEED * dt)
+		var was := _q(hero_pos)
+		var by := dir * SPEED * _agi * dt
+		_walk(by, dt)
+		var went := (_q(hero_pos) - was).length()
+		if went < by.length() * 0.3:
+			# Against a wall the speed bleeds away, as on the land, and the legs with it.
+			_vel = _vel.move_toward(Vector3.ZERO, 120.0 / SPEED * dt)
+			amount = minf(amount, went / maxf(by.length(), 0.001) * amount + 0.2)
+			gait = amount
 	if not air:
 		_guard()
 		_enter_room(plan.room_at(_q(hero_pos), hero_pos.y))
@@ -569,12 +652,54 @@ func _step(dt: float) -> float:
 	return amount
 
 
+## The way the hands push, in the hall's axes: length 0 to 1.
 func _input_dir() -> Vector3:
 	var input := WorldHud.move_keys(stick)
 	if input.length() <= 0.12:
 		return Vector3.ZERO
 	input = input.limit_length(1.0)
 	return Vector3(cos(cam_yaw), 0, -sin(cam_yaw)) * input.x + Vector3(sin(cam_yaw), 0, cos(cam_yaw)) * input.y
+
+
+## The hands as speed: the land's rule. A stick pushed to RUN_STICK or a key runs, gained and lost over a moment. On a beam
+## the feet go carefully and only run while the other pace is asked for (SHIFT, B on a pad, RUN on a touch screen); on a floor SHIFT walks.
+func _hands(dt: float) -> Vector3:
+	var push := _input_dir()
+	var share := push.length()
+	var run := share >= RUN_STICK and other_pace() == not beam_under().is_empty()
+	_run = move_toward(_run, 1.0 if run else 0.0, dt / (RUN_BUILD if run else RUN_EASE))
+	_coast = share <= 0.05
+	var want := push * lerpf(1.0, RUN, _run)
+	_vel = _vel.move_toward(want, (ACCEL_UP if want.length() > _vel.length() else ACCEL_DOWN) / SPEED * dt)
+	return _vel
+
+
+func other_pace() -> bool:
+	return Input.is_key_pressed(KEY_SHIFT) or ui.run_held()
+
+
+## All speed is gone (a fall, a duel, a place the hero is put).
+func stand_still() -> void:
+	_vel = Vector3.ZERO
+	_run = 0.0
+	gait = 0.0
+
+
+func running() -> bool:
+	return gait > 1.1
+
+
+## The jump's height at a speed in shares of the walk (overworld_hero.gd jump_height, without the sprint's part).
+static func jump_height(share: float) -> float:
+	return lerpf(JUMP_STAND, JUMP_RUN, clampf(share * SPEED / RUN_SPEED, 0.0, 1.0))
+
+
+## The speed (in shares of the walk) whose jump goes `far` metres on the level.
+func jump_share(far: float) -> float:
+	var share := 0.1
+	while share < RUN and share * SPEED * _agi * 2.0 * sqrt(2.0 * jump_height(share) / GRAVITY) < far:
+		share += 0.05
+	return share
 
 
 ## world.gd cam_follow (17 Dec 2026), written here so that a hall does not load the tower.
@@ -584,7 +709,7 @@ static func _cam_follow(from: float, to: float, dt: float) -> float:
 
 
 ## The hero walks `by`, each axis for itself so that walls are slid along, a small step at a time. Off an edge: a drop.
-func _walk(by: Vector3) -> void:
+func _walk(by: Vector3, dt: float) -> void:
 	var n := maxi(1, int(ceil(by.length() / 0.08)))
 	var part := by / n
 	for i in n:
@@ -594,10 +719,10 @@ func _walk(by: Vector3) -> void:
 				continue
 			var g := plan.ground(q, hero_pos.y)
 			if g < hero_pos.y - Plan.STEP:
-				if plan.surface(_q(hero_pos), hero_pos.y).get("rail", false):
+				if _coast and bot == null or plan.surface(_q(hero_pos), hero_pos.y).get("rail", false):
 					continue
 				hero_pos = Vector3(q.x, hero_pos.y, q.y)
-				_leave_ground(0.0, by.normalized() * maxf(by.length() / maxf(TICK, 0.001), 2.0))
+				_leave_ground(0.0, by.normalized() * maxf(by.length() / dt, 2.0))
 				return
 			hero_pos = Vector3(q.x, g, q.y)
 
@@ -607,28 +732,33 @@ func _leave_ground(up: float, along: Vector3) -> void:
 	air = true
 	vy = up
 	_jumped = up > 0.0
-	_air_dir = Vector3(along.x, 0, along.z).limit_length(SPEED)
+	_air_dir = Vector3(along.x, 0, along.z).limit_length(RUN_SPEED * _agi)
 
 
-## SPACE, the JUMP button, or a robot (`along`: its way, length 0 to 1).
+## SPACE, the JUMP button, or a robot or a piece (`along`: its way and speed, in shares of the walk).
 func try_jump(along := Vector3.ZERO) -> void:
 	if air or duel != null or _leaving or not started or (_grab != null and not _grab_opts.get("walk", false)):
 		return
 	if plan.rooms.get(room, {}).get("data", {}).get("no_jump", false):
 		return
-	_leave_ground(sqrt(2.0 * GRAVITY * JUMP_TOP), (along if along != Vector3.ZERO else _input_dir()) * SPEED)
+	if along == Vector3.ZERO:
+		along = _vel
+	_leave_ground(sqrt(2.0 * GRAVITY * jump_height(along.length())), along * SPEED * _agi)
 	hero.play(&"jump")
+	sfx.act("jump")
 
 
 func _fly(dt: float, dir: Vector3) -> void:
 	if dir.length() > 0.1:
-		_air_dir = _air_dir.move_toward(dir * SPEED, 12.0 * dt)
+		_air_dir = _air_dir.move_toward(dir * SPEED * _agi, 12.0 * dt)
 	var feet := hero_pos.y
 	for axis in 2:
 		var q := _q(hero_pos) + (Vector2(_air_dir.x, 0) if axis == 0 else Vector2(0, _air_dir.z)) * dt
 		if not plan.blocked(q, feet - Plan.STEP + 0.05, true):
 			hero_pos = Vector3(q.x, feet, q.y)
 	vy -= GRAVITY * dt
+	if vy > 0.0 and feet + Plan.HEAD > plan.ceiling(_q(hero_pos), feet) - 0.1:
+		vy = 0.0  # a walkway overhead
 	var y := feet + vy * dt
 	var g := plan.ground(_q(hero_pos), maxf(feet, y), 0.05)
 	if g == Plan.NONE:
@@ -650,9 +780,11 @@ func _land(g: float) -> void:
 			hero_pos = p
 	var drop := _from - g
 	if drop < FALL:
+		sfx.act("land")
 		emit_event("landed")
 		return
 	row.falls = int(row.falls) + 1
+	stand_still()
 	var under: Dictionary = plan.rooms.get(plan.room_at(_q(hero_pos), g), {}).get("data", {})
 	if under.has("water"):
 		sfx.play("splash", -3.0, 0.05)
@@ -691,23 +823,81 @@ func unstuck() -> bool:
 
 
 func _update_camera(delta: float) -> void:
+	var showcase: bool = hud != null and hud.screen in ["bag", "shop"]
 	var yaw := cam_yaw + (PI + 0.55 + sin(_t * 0.25) * 0.35 if not started else 0.0)
 	var back := Vector3(sin(yaw), 0, cos(yaw))
-	var showcase: bool = hud != null and hud.screen in ["bag", "shop"]
-	var feet := hero_pos.y
-	var want := hero_pos + back * 0.1 + Vector3(0, 3.8, 0)  # back to a wall: from above
-	for d: float in ([3.3, 2.6, 2.0] if showcase else [5.2, 4.2, 3.2, 2.4, 1.6, 0.9, 0.5]):
-		var c := hero_pos + back * d
-		# A little short of the wall, so a door standing against it is behind the camera.
-		if plan.ground(_q(c + back * 0.35), feet + 0.6) != Plan.NONE:
-			want = c + Vector3(0, 1.35 if showcase else 1.7 + d * 0.24 + maxf(1.6 - d, 0.0) * 1.4, 0)
-			break
-	# Under a walkway the camera stays below it.
-	want.y = minf(want.y, plan.ceiling(_q(want), feet + 1.0) - 0.8)
-	cam.position = cam.position.lerp(want, clampf(delta * 8.0, 0.0, 1.0))
-	cam.look_at(hero_pos + Vector3(0, 1.15 if showcase else 1.5, 0))
+	# A little ahead of where the hero is going, as on the land.
+	var lean := Vector3.ZERO if showcase or air or not started else (_vel * SPEED * 0.2).limit_length(1.6)
+	var look := hero_pos + Vector3(0, 1.15 if showcase else CAM_LOOK, 0)
+	var full := 3.3 if showcase else CAM_BACK
+	var open := _open_behind(back, full + 0.5, delta)
+	# Drawn in along its own line of sight, so the view never tips over: the wall it would then stand behind is cut away.
+	var d := clampf(open - 0.5, minf(CAM_NEAR, full), full)
+	var want := look + back * d + Vector3(0, 0.2 if showcase else (CAM_UP - CAM_LOOK) * d / CAM_BACK, 0)
+	# Under a walkway, and under the roof, the camera stays below it.
+	want.y = minf(want.y, plan.ceiling(_q(want), hero_pos.y + 1.0) - 0.7)
+	var follow := clampf(delta * (8.0 + 4.0 * clampf(_run, 0.0, 1.0)), 0.0, 1.0)
+	_lean = _lean.lerp(lean, clampf(delta * 4.0, 0.0, 1.0))
+	cam.position = cam.position.lerp(want + _lean, follow)
+	cam.look_at(look + _lean)
 	cam.h_offset = lerpf(cam.h_offset, 1.45 if showcase else 0.0, clampf(delta * 8.0, 0.0, 1.0))
 	_show_light.visible = showcase
+	build.see_through(hero_pos, cam.position, back, _cuts, 1.0)
+
+
+var _lean := Vector3.ZERO
+
+
+## How far the camera's line runs back from the hero over open floor, out to `far`. The wall or two it then meets are told
+## to `_cuts`, each fading in and out: what stands beyond them on the camera's side is not drawn (dungeon_look.gd CUT).
+func _open_behind(back: Vector3, far: float, delta: float) -> float:
+	var feet := hero_pos.y + 0.6
+	var at := _q(hero_pos)
+	var step := _q(back) * 0.2
+	var open := far
+	var met := {}
+	var gone := 0.0
+	while gone < far:
+		gone += 0.2
+		var next := at + step
+		if plan.ground(next, feet) != Plan.NONE:
+			at = next
+			continue
+		open = minf(open, gone)
+		# Which wall it was: the axis that alone runs into it. The way goes on along the wall, to find a second one.
+		var in_x := plan.ground(Vector2(next.x, at.y), feet) == Plan.NONE
+		var in_z := plan.ground(Vector2(at.x, next.y), feet) == Plan.NONE
+		if in_x or not in_z:
+			met["x"] = [signf(step.x), _wall_at(at, Vector2(step.x, 0), feet).x]
+			step.x = 0.0
+		if in_z or not in_x:
+			met["z"] = [signf(step.y), _wall_at(at, Vector2(0, step.y), feet).y]
+			step.y = 0.0
+		if step.length() < 0.02:
+			break
+	# A wall only behind the camera's nearest place hides nothing.
+	var on := clampf((CAM_NEAR + 0.6 - open) / 0.6, 0.0, 1.0)
+	for axis: String in _cuts:
+		var c: Array = _cuts[axis]
+		if met.has(axis) and on > 0.0:
+			if c[2] <= 0.01 or c[0] == met[axis][0]:
+				c[0] = met[axis][0]
+				c[1] = met[axis][1]
+		c[2] = move_toward(c[2], on if met.has(axis) and c[0] == met[axis][0] else 0.0, delta * 5.0)
+	return open
+
+
+## Where floor ends between `at` and `at + step`.
+func _wall_at(at: Vector2, step: Vector2, feet: float) -> Vector2:
+	var k := 0.5
+	for i in 4:
+		k += (-0.25 if plan.ground(at + step * k, feet) == Plan.NONE else 0.25) / (1 << i)
+	return at + step * k
+
+
+## Degrees the camera looks down.
+func cam_pitch() -> float:
+	return -cam.rotation_degrees.x
 
 
 func _hero_follow_quality() -> void:
@@ -754,14 +944,28 @@ func _check_surroundings(dt: float) -> void:
 				e.rest -= dt
 				v.set_walk(0.0)
 				continue
-			if (e.data.get("chase", false) or e.get("hunts", false)) and level and e.room == room and d < float(e.data.get("notice", 8.0)) and d > FOE_REACH:
-				var p := _foe_step(e.pos, to.normalized() * FOE_WALK * dt)
-				walking = 0.7 if p != e.pos else 0.0
+			if (e.data.get("chase", false) or e.get("hunts", false)) and level and e.room == room and d < float(e.data.get("notice", 14.0)) and d > FOE_REACH:
+				var hunt := minf(float(e.get("hunt", 0.3)) + dt / HUNT_BUILD, 1.0)
+				e.hunt = hunt
+				var p := _foe_step(e.pos, to.normalized() * FOE_WALK * hunt * dt)
+				walking = hunt * FOE_WALK / SPEED if p != e.pos else 0.0
 				e.pos = p
 				v.position = p
-			v.set_walk(walking)
+			else:
+				e.hunt = 0.3
+			v.set_walk(minf(walking, 1.0))
+			v.set_pace(maxf(walking, 1.0))
 			if d < 6.0:
 				foe_close = true
+			if air and d < 1.8 and e.room == room and to.y > 0.0 and to.y < 3.4 and plan.rooms[room].laws.has("beam"):
+				# Nobody is leapt over on a beam: it meets the hero in the air.
+				air = false
+				vy = 0.0
+				var b: Rect2 = plan.surface(_q(e.pos), e.pos.y).rect
+				var q := _q(e.pos - _air_dir.normalized() * 1.2).clamp(b.position + Vector2.ONE * 0.05, b.end - Vector2.ONE * 0.05)
+				hero_pos = Vector3(q.x, e.pos.y, q.y)
+				_start_duel(e)
+				return
 			if d < FOE_REACH and level and not air:
 				_start_duel(e)
 				return
@@ -968,10 +1172,13 @@ func _start_duel(e: Dictionary) -> void:
 	if _grab != null:
 		_grab.on_cancel()
 	stick = Vector2.ZERO
+	stand_still()
+	build.see_through(hero_pos, hero_pos, Vector3.BACK, _cuts, 0.0)
 	hero.set_walk(0.0)
+	hero.set_pace(1.0)
 	var group: Array = [e]
 	for o: Dictionary in ents:
-		if o.type == "foe" and o != e and group.size() < 3 and o.room == e.room and (o.pos as Vector3).distance_to(e.pos) < 8.0 and not o.data.get("alone", false) and not e.data.get("alone", false):
+		if o.type == "foe" and o != e and group.size() < 3 and o.room == e.room and (o.pos as Vector3).distance_to(e.pos) < GROUP and not o.data.get("alone", false) and not e.data.get("alone", false):
 			group.append(o)
 	var foes: Array = []
 	var ids: Array = []
@@ -1073,6 +1280,9 @@ func duel_done(won: bool, d) -> void:
 		set_fact("foe:" + e.id)
 		emit_event("foe_spared" if e.type == "spared" else "foe_down", {"id": e.id})
 	emit_event("duel_fell" if fell else "duel_won", {"foes": ids})
+	for axis: String in _cuts:
+		_cuts[axis][2] = 0.0
+	_update_camera(1.0)
 	if _broke_off:
 		_broke_off = false
 		wound = clampf(1.0 - float(d.p_hp) / float(d.player_max_hp), 0.0, WOUND_MAX)

@@ -66,7 +66,7 @@ static func _watch(ow: Node3D, e: Dictionary) -> void:
 		e.label = door_words(e.hall)
 		if not _kept("found").has(e.hall):
 			if not known(e.hall):
-				Run.captions.append("A low red gate, off the road. It is marked on your map.")
+				Run.captions.append("A red gate, off the road. It is marked on your map.")
 			find(e.hall)
 	var at_door := d < 4.0
 	if at_door and not e.get("at_door", false) and int(gate.level) - Run.combat_level() >= SHORT and clears(e.hall) == 0:

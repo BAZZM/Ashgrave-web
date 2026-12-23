@@ -94,10 +94,10 @@ func ground(r: Rect2, y: float, look: String, over_drop: bool) -> void:
 
 ## Boards running along x (or z), each its own tone; `thick` gives them an edge, for a walkway seen from below.
 func _planks(r: Rect2, y: float, c: Color, along_x: bool, thick := 0.0) -> void:
-	var long_ := 2.6 if not lean else 5.0
+	var long_ := 3.4 if not lean else 6.0
 	var w := r.size.y if along_x else r.size.x
 	var e := r.size.x if along_x else r.size.y
-	var n := maxi(1, int(round(w / (0.42 if not lean else 0.8))))
+	var n := maxi(1, int(round(w / (0.52 if not lean else 1.1))))
 	var bw := w / n
 	for i in n:
 		var a := -long_ * fposmod(i * 0.37, 1.0) if thick == 0.0 else 0.0
@@ -307,18 +307,101 @@ func wall(p: Vector3, along: Vector3, out: Vector3, length: float, height: float
 	else:
 		low = 0.0
 	var h := height - low
-	var bays := maxi(1, int(round(length / 2.5)))
+	# A hall's wall is in two storeys: the panels, and over a rail a row of high screens under the beams.
+	var grand := h > 5.4
+	var panel := minf(h - 0.7, 3.5 if grand else 2.7)
+	var bays := maxi(1, int(round(length / (3.3 if grand else 2.5))))
 	var w := length / bays
 	if low == 0.0:
 		_on(length * 0.5, 0.0, length, 0.34, 0.12, shade(t.stone, 0.9), true)
 	for i in bays:
-		_bay((i + 0.5) * w, low + 0.34, w - 0.2, minf(h - 0.7, 2.7), i)
+		_bay((i + 0.5) * w, low + 0.34, w - 0.2, panel, i)
+		if grand:
+			_high((i + 0.5) * w, low + panel + 0.6, w - 0.3, h - panel - 1.05, i)
 	if h > 2.6:
-		_on(length * 0.5, low + minf(h - 0.4, 3.04), length, 0.16, 0.12, t.trim if kit == "paper" else t.wood, true)
+		_on(length * 0.5, low + minf(h - 0.4, panel + 0.34), length, 0.16 if not grand else 0.24, 0.12 if not grand else 0.2, t.trim if kit == "paper" else t.wood, true)
 		_on(length * 0.5, low + h - 0.3, length, 0.34, 0.2, t.trim if not stony else t.wood, true)
 	for i in bays + 1:
 		var x := clampf(i * w, 0.11, length - 0.11)
-		_on(x, low, 0.22, h, 0.17, t.wood if kit != "paper" else t.trim, true)
+		_on(x, low, 0.22 if not grand else 0.32, h, 0.17 if not grand else 0.24, t.wood if kit != "paper" else t.trim, true)
+
+
+## The high screen of a bay in a tall hall: lit paper, moonlight, or a dark window with a lattice.
+func _high(x: float, y: float, w: float, h: float, i: int) -> void:
+	if h < 0.6:
+		return
+	var roll := at_random(_p.x + _a.x * x, _p.z + _a.z * x, 11.0)
+	if stony:
+		if i % 2 == 1:
+			_masonry(x - w * 0.5, y, w, h)
+			return
+		_sheet(x, y, w, h, INK)
+	elif kit == "paper":
+		_sheet(x, y, w, h, PAPER, 0.55 if roll < 0.7 else 0.3)
+	elif kit == "water":
+		_sheet(x, y, w, h, Color("#93A9D8"), 0.42 if roll < 0.6 else 0.14)
+	else:
+		_sheet(x, y, w, h, PAPER, 0.25)
+	var frame: Color = t.trim if kit != "vault" else t.wood
+	for e in [y, y + h - 0.09]:
+		_on(x, e, w, 0.09, 0.06, frame)
+	if lean:
+		return
+	var n := maxi(2, int(round(w / 0.62)))
+	for k in range(1, n):
+		_on(x - w * 0.5 + k * w / n, y, 0.05, h, 0.045, frame)
+
+
+## A free pillar: a stone foot, a square trunk, a bracket under the beams, and on some a long banner to the room.
+func pillar(at: Vector3, tall: float, into: Vector3, i: int, w: float) -> void:
+	var c: Color = {"water": t.rail_c, "paper": t.trim}.get(kit, t.wood if not stony else shade(t.stone, 0.8))
+	l.box(Vector3(w + 0.34, 0.4, w + 0.34), at + Vector3(0, 0.2, 0), t.stone)
+	l.box(Vector3(w, tall - 0.4, w), at + Vector3(0, tall * 0.5 + 0.2, 0), c)
+	l.box(Vector3(w + 0.1, 0.16, w + 0.1), at + Vector3(0, 0.52, 0), BRASS if kit != "moor" else t.stone, false)
+	var side := into.cross(Vector3.UP)
+	l.box(into.abs() * 2.2 + side.abs() * 0.34 + Vector3.UP * 0.34, at + Vector3(0, tall - 0.6, 0), shade(t.wood, 0.9), not lean)
+	l.box(into.abs() * 1.2 + side.abs() * 0.3 + Vector3.UP * 0.3, at + Vector3(0, tall - 0.95, 0), shade(t.wood, 0.75), false)
+	if i % 2 == 1 or kit == "moor":
+		return
+	# Hung clear of heads and of the camera's line, on the face that looks into the room.
+	var p := at + into * (w * 0.5 + 0.05) + Vector3(0, tall - 2.55, 0)
+	var right := Vector3.UP.cross(into)
+	var cloth: Color = {"water": Color("#22305E"), "vault": shade(RED, 0.5), "paper": PAPER}.get(kit, shade(RED, 0.5))
+	l.box(right.abs() * 1.16 + into.abs() * 0.07 + Vector3.UP * 0.07, p + Vector3(0, 1.32, 0), INK, false)
+	l.quad(p, right * 0.5, Vector3.UP * 1.3, cloth, 0.3)
+	l.quad(p + into * 0.004 - Vector3(0, 1.1, 0), right * 0.5, Vector3.UP * 0.1, RED if kit != "vault" else BRASS, 0.3)
+	if kit == "paper":
+		glyph(p + into * 0.012 + Vector3(0, 0.25, 0), right, 0.4, at.x * 3.1 + at.z)
+	else:
+		var ring: Array = []
+		var wide: Array = []
+		for k in 10:
+			ring.append(Vector2.from_angle(0.7 + k * 0.62) * 0.3)
+			wide.append(lerpf(0.075, 0.02, k / 9.0))
+		l.stroke(p + into * 0.012 + Vector3(0, 0.35, 0), right, Vector3.UP, ring, wide, PAPER, 0.4)
+
+
+## What is laid into the floor of a large room: a dark band round it, two lines that lead down its long way, a ring in the
+## middle. `y` is the floor.
+func inlay(r: Rect2, y: float) -> void:
+	var c: Color = {"paper": t.trim, "water": shade(t.wood, 0.72), "plain": t.trim}.get(kit, shade(t.stone, 0.42))
+	var hot: Color = {"water": shade(RED, 0.55), "paper": shade(RED, 0.6), "vault": shade(BRASS, 0.55)}.get(kit, shade(t.pine, 0.6))
+	var m := r.get_center()
+	var b := r.grow(-1.7)
+	for s: float in [-1.0, 1.0]:
+		l.quad(Vector3(m.x, y + 0.008, m.y + s * b.size.y * 0.5), Vector3(0, 0, 0.16), Vector3(b.size.x * 0.5 + 0.16, 0, 0), c)
+		l.quad(Vector3(m.x + s * b.size.x * 0.5, y + 0.008, m.y), Vector3(0, 0, b.size.y * 0.5 - 0.16), Vector3(0.16, 0, 0), c)
+		if r.size.y >= r.size.x * 0.6:
+			l.quad(Vector3(m.x + s * 2.6, y + 0.01, m.y), Vector3(0, 0, r.size.y * 0.5), Vector3(0.09, 0, 0), hot)
+	var out: Array = []
+	var wide: Array = []
+	for k in 25:
+		out.append(Vector2.from_angle(TAU * k / 24.0) * 2.6)
+		wide.append(0.13)
+	l.stroke(Vector3(m.x, y + 0.012, m.y), Vector3.RIGHT, Vector3.FORWARD, out, wide, hot)
+	for k in 4:
+		var d := Vector2.from_angle(TAU * k / 4.0 + PI * 0.25)
+		l.stroke(Vector3(m.x, y + 0.012, m.y), Vector3.RIGHT, Vector3.FORWARD, [d * 1.1, d * 2.0], [0.2, 0.03], hot)
 
 
 ## Moss on some of the old kit's stones: `share` of them.
@@ -503,10 +586,10 @@ func lantern(at: Vector3, k := 1.0, hung := true, cord := 0.6) -> void:
 
 
 ## A floor lantern: a stone foot, a post, a framed paper box, a small roof.
-func stand(at: Vector3) -> void:
+func stand(at: Vector3, k := 1.0) -> void:
 	var paper := Color("#FFD48A")
-	if kit != "paper" and kit != "plain" and put("hall_lantern_stand", Transform3D(Basis.IDENTITY, at)):
-		l.halo(at + Vector3(0, 0.025, 0), Vector3.UP, 1.5, AMBER, 0.12)
+	if kit != "paper" and kit != "plain" and put("hall_lantern_stand", Transform3D(Basis.from_scale(Vector3.ONE * k), at)):
+		l.halo(at + Vector3(0, 0.025, 0), Vector3.UP, 1.5 * k, AMBER, 0.12)
 		return
 	match kit:
 		"water", "vault", "moor":
@@ -530,9 +613,9 @@ func stand(at: Vector3) -> void:
 
 ## A straw rope between two points with folded paper charms hanging from it.
 func charms(a: Vector3, b: Vector3, size := 1.0) -> void:
-	var n := maxi(3, int(round(a.distance_to(b) / 0.55)))
+	var n := maxi(3, int(round(a.distance_to(b) / (0.55 * maxf(size, 1.0)))))
 	var last := a
-	var sag := a.distance_to(b) * 0.05
+	var sag := minf(a.distance_to(b) * 0.05, 0.8)
 	for i in range(1, n + 1):
 		var k := float(i) / n
 		var p := a.lerp(b, k) - Vector3.UP * sag * 4.0 * k * (1.0 - k)
@@ -559,48 +642,61 @@ func overhead(id: String, r: Rect2, y: float, tall: float, dark: bool, open: boo
 	var top := y + tall - 0.22
 	var along_x := r.size.x <= r.size.y
 	var e := r.size.y if along_x else r.size.x
-	var n := maxi(1, int(round(e / 3.4)))
+	var grand := tall > 5.6
+	var n := maxi(1, int(round(e / (3.4 if not grand else 4.6))))
 	var c := r.get_center()
 	for i in n:
 		var o := ((i + 0.5) / n - 0.5) * e
 		var at := c + (Vector2(0, o) if along_x else Vector2(o, 0))
 		if not open:
-			l.box(Vector3(r.size.x + 0.4, 0.3, 0.24) if along_x else Vector3(0.24, 0.3, r.size.y + 0.4), Vector3(at.x, top, at.y), shade(t.wood, 0.85) if kit != "paper" else t.trim, not lean)
+			l.box(Vector3(r.size.x + 0.4, 0.3 if not grand else 0.46, 0.24 if not grand else 0.38) if along_x else Vector3(0.24 if not grand else 0.38, 0.3 if not grand else 0.46, r.size.y + 0.4), Vector3(at.x, top, at.y), shade(t.wood, 0.85) if kit != "paper" else t.trim, not lean)
 		var half := (r.size.x if along_x else r.size.y) * 0.5
 		var dir := Vector3.RIGHT if along_x else Vector3.BACK
 		var m := Vector3(at.x, top - 0.15, at.y)
 		if dark or open:
 			continue
 		if kit == "vault":
-			var k := int(half * (3.2 if not lean else 0.9))
+			var k := int(half * ((3.2 if not grand else 1.9) if not lean else 0.6))
 			for j in k:
 				var a := (at_random(j, o + r.position.x) - 0.5) * 2.0 * (half - 0.4)
-				var cord := 0.15 + 0.75 * at_random(o + r.position.y, j, 5.0)
+				var cord := 0.15 + (0.75 if not grand else 1.5) * at_random(o + r.position.y, j, 5.0)
 				var side := (at_random(j, o, 9.0) - 0.5) * 2.2
-				lantern(m + dir * a + dir.cross(Vector3.UP) * side - Vector3.UP * (cord + 0.4), 0.7 + 0.5 * at_random(a, o), true, cord + 0.12)
-			pools.append([m - Vector3.UP * 0.7, 5.0, AMBER])
+				lantern(m + dir * a + dir.cross(Vector3.UP) * side - Vector3.UP * (cord + 0.4), (0.7 + 0.5 * at_random(a, o)) * (1.0 if not grand else 1.6), true, cord + 0.12)
+			if not grand:
+				pools.append([m - Vector3.UP * 0.7, 5.0, AMBER])
+			else:  # the light falls lower than the lanterns hang
+				for s: float in ([-0.5, 0.5] if half > 8.0 else [0.0]):
+					pools.append([Vector3(m.x, y + 2.7, m.z) + dir * half * s, 6.5, AMBER])
 		elif i % 2 == 0:
 			for s: float in [-1.0, 1.0]:
-				lantern(m + dir * s * half * 0.6 - Vector3.UP * 0.95, 1.15, true, 0.5)
-			pools.append([m + dir * half * 0.6 - Vector3.UP * 0.8, 4.2, AMBER])
+				if not grand:
+					lantern(m + dir * s * half * 0.6 - Vector3.UP * 0.95, 1.15, true, 0.5)
+					continue
+				lantern(m + dir * s * half * 0.62 - Vector3.UP * 1.9, 2.1, true, 1.0)
+				if half > 7.0:
+					lantern(m + dir * s * half * 0.24 - Vector3.UP * 1.35, 1.5, true, 0.7)
+				pools.append([Vector3(m.x, y + 2.7, m.z) + dir * s * half * 0.62, 6.0, AMBER])
+			if not grand:
+				pools.append([m + dir * half * 0.6 - Vector3.UP * 0.8, 4.2, AMBER])
 		elif not lean:
-			charms(m - dir * (half - 0.2), m + dir * (half - 0.2))
+			charms(m - dir * (half - 0.2), m + dir * (half - 0.2), 1.0 if not grand else 1.7)
 
 
 ## The frame of a passage where it leaves a room: two posts, a lintel, a boarded transom up to the wall's head.
-func portal(at: Vector3, along_x: bool, wide: float, tall: float, sacred: bool) -> void:
+func portal(at: Vector3, along_x: bool, wide: float, tall: float, sacred: bool, dh := 3.2) -> void:
+	var fat := 1.0 if wide < 4.0 else 1.6
 	var u := Vector3.RIGHT if along_x else Vector3.BACK
 	var w := u.abs()
 	var d := Vector3.ONE - w - Vector3.UP
 	var c: Color = t.rail_c if kit == "water" else (t.trim if kit == "paper" else t.wood)
 	for s: float in [-1.0, 1.0]:
-		l.box(w * 0.22 + d * 0.5 + Vector3.UP * 3.4, at + u * s * (wide * 0.5 - 0.02) + Vector3.UP * 1.7, c)
-	l.box(w * (wide + 0.7) + d * 0.46 + Vector3.UP * 0.26, at + Vector3.UP * 3.5, c)
-	if tall > 3.8:
-		l.box(w * wide + d * 0.1 + Vector3.UP * (tall - 3.7), at + Vector3.UP * (3.62 + (tall - 3.7) * 0.5), t.wall_c if not stony else shade(t.stone, 0.6), false, 0.25 if kit == "paper" else 0.0)
+		l.box(w * 0.22 * fat + d * 0.5 * fat + Vector3.UP * (dh + 0.2), at + u * s * (wide * 0.5 - 0.02) + Vector3.UP * (dh + 0.2) * 0.5, c)
+	l.box(w * (wide + 0.7 * fat) + d * 0.46 * fat + Vector3.UP * 0.26 * fat, at + Vector3.UP * (dh + 0.2 + 0.1 * fat), c)
+	if tall > dh + 0.6:
+		l.box(w * wide + d * 0.1 + Vector3.UP * (tall - dh - 0.5), at + Vector3.UP * (dh + 0.42 + (tall - dh - 0.5) * 0.5), t.wall_c if not stony else shade(t.stone, 0.6), false, 0.25 if kit == "paper" else 0.0)
 	if sacred and not lean:
 		# Small and high: the camera that follows the hero through passes just under them.
-		charms(at - u * (wide * 0.5 - 0.1) + Vector3.UP * 3.46 + d * 0.27, at + u * (wide * 0.5 - 0.1) + Vector3.UP * 3.46 + d * 0.27, 0.55)
+		charms(at - u * (wide * 0.5 - 0.1) + Vector3.UP * (dh + 0.2) + d * 0.27 * fat, at + u * (wide * 0.5 - 0.1) + Vector3.UP * (dh + 0.2) + d * 0.27 * fat, 0.55 * (1.0 if fat == 1.0 else 1.5))
 
 
 ## Moonlight falling into a room: a shaft, its pool on the ground and what floats in it.
