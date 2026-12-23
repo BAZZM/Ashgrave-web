@@ -59,8 +59,9 @@ static func mesh(key: String) -> Mesh:
 		# The cel look's own trees and rocks on the desktop tier (overworld_dress.gd): a scattered tree is trunk and crown in one mesh there.
 		"oak0", "oak1", "oak2", "pine0", "pine1": m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)
 		"dead1" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
-		"dead", "dead2" when dressed(): m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)  # bonsai pines there
-		"rock", "rock1" when dressed(): m = dress().rock(key)
+		# Drawn in Blender (tools/land_parts.py): pines bent by the wind, and gritstone.
+		"dead", "dead2", "rock", "rock1", "rock2" when dressed():
+			m = spots().scatter_mesh({"dead": "pine_wind", "dead2": "pine_low", "rock": "rock_grit_1", "rock1": "rock_grit_2", "rock2": "rock_grit_3"}[key])
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
 		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)

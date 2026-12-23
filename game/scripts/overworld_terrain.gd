@@ -534,6 +534,7 @@ func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
 		Kit.dress().finish(_job)
+		Kit.spots().gates(_job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
@@ -697,7 +698,7 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			_scatter(multi, "rock" + _variant(p, 2), "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * 1.3, rng.randf_range(0.7, 1.6))
+			_scatter(multi, "rock" + _variant(p, 3 if Kit.dressed() else 2), "stone", tint.darkened(rng.randf() * 0.2), p, spin, size * 1.3, rng.randf_range(0.7, 1.6))
 			chunk.obstacles.append(Vector3(p.x, p.y, 1.2 * size))
 		"reed":
 			for i in 4:

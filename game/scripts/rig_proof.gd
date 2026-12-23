@@ -336,7 +336,7 @@ func _process(delta: float) -> void:
 		_dressed = true
 		print("PROOF dressed %s" % _name)
 		if _args.has("move"):
-			Engine.time_scale = 0.2
+			Engine.time_scale = float(_args.get("slow", "0.2"))
 			for r in rigs:
 				r.set("manual_clock", false)
 	if _dressed and _args.has("move"):

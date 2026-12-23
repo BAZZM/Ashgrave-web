@@ -205,6 +205,7 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 ## figures). If the outfit is not on within VEIL_MS (a file missing, a slow fetch), the KayKit body shows again
 ## (sync). `--mjnoveil`: as before.
 const VEIL_MS := 6000
+const VEIL_LAND_MS := 20000  # on the land nobody waits for it, and a pack figure among the drawn ones looks wrong
 var _veiled: Array = []
 var _veil_t := 0
 func _veil() -> void:
@@ -215,12 +216,8 @@ func _veil() -> void:
 	var kind := str(_rv.get(&"_rig_kind"))
 	if _man_read and kind != "hero" and not (_man_outfits.get(kind) is Dictionary):
 		return
-	if Run.quality_level() == "safe":
-		var up: Node = self
-		while up != null and not Run.is_duel(up):
-			up = up.get_parent()
-		if up == null:
-			return
+	if Run.quality_level() == "safe" and not _in_duel():
+		return
 	_veil_t = Time.get_ticks_msec()
 	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
 		if (g as GeometryInstance3D).visible:
@@ -228,6 +225,13 @@ func _veil() -> void:
 			_veiled.append(g)
 	if not _veiled.is_empty():
 		_hidden[get_instance_id()] = true
+
+
+func _in_duel() -> bool:
+	var up: Node = self
+	while up != null and not Run.is_duel(up):
+		up = up.get_parent()
+	return up != null
 
 
 func _unveil() -> void:
@@ -861,7 +865,7 @@ func _gear_k(att: BoneAttachment3D) -> float:
 static var _twos := -1
 var _held_t := 0
 func sync() -> void:
-	if not _veiled.is_empty() and not _taken and Time.get_ticks_msec() - _veil_t > VEIL_MS:
+	if not _veiled.is_empty() and not _taken and Time.get_ticks_msec() - _veil_t > (VEIL_MS if _in_duel() else VEIL_LAND_MS):
 		_unveil()
 	if _msk == null:
 		return

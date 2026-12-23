@@ -47,8 +47,12 @@ def follow(name):
         return "head", ANY, "hair", ["head_top"], [], {}
     if kind == "torso":
         return "body", ANY, "torso", BARE.get(rest, ["torso", "neck"] if rest.endswith("_do") else ["torso"]), [], STIFF.get(name, {})
+    if name in ("belt_bahtat_saya", "belt_slinger_pouch"):  # what hangs from it goes with the hips, not the thigh
+        return "bone", ANY, "skirt", [], [], {"on": "hips"}
     if kind == "belt":
         return "body", ANY, "skirt", [], [], {"hips": (.09, .85, 1.03, .185)}
+    if kind == "back" and rest.endswith("_cape"):
+        return "cape", ANY, "cloak", [], [], {}
     if kind == "back":
         return "bone", ANY, "cloak", [], [], {"on": "chest"}
     if kind == "sleeves":
@@ -133,6 +137,15 @@ WEAR = {
                      weapon="yumi", default_build=dict(lean=.5)),
     "hexer": whole("hexer_eboshi", "hexer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
                    weapon="charm_staff", default_build=dict(lean=.8, narrow_waist=.2)),
+    # The moor's own: a stone giant, a hatless swordsman the cold took, and a stone thrower.
+    "rombald": whole("rombald", "rombald", feet="tabi_waraji", under=SHINS, hands="", weapon="boulder_club", offhand="",
+                     scale=1.2, dyes="skin:7D838C cloth_soot:"+SOOT, default_build=dict(bulk=1.5, heavy=1.0, broad=1.4, thick_arms=1.4)),
+    "hatless": whole("bahtat_ronin", "bahtat", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="katana", offhand="",
+                     scale=1.0, dyes="skin:B4BDBD cloth_soot:"+SOOT, default_build=dict(lean=.6)),
+    "slinger": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
+                     scale=1.0, default_build=dict(lean=.7)),
+    # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
+    "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
     "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,
                     dyes="cloth_slate:3A4560 cloth_navy:2A3048 blood_dark:844636", weapon="cleaver", default_build=dict(lean=.6)),
     "lesser2": whole("bandit_brow", "bandit", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
@@ -298,6 +311,14 @@ def rig(name, skin):
     elif follows == "bone":  # stiff on one bone
         w[:, col(solid["on"])] = 1
         sh[:] = skin.solid(solid["on"], pos)
+    elif follows == "cape":  # from the shoulders to below the hips: the back holds the top, the thighs push the hem
+        _, sh[:] = skin.near(pos, k=40)
+        y = pos[:, 1]
+        chest = np.clip((y-.92)/.22, 0, 1)
+        thigh = np.interp(y, (.66, .90), (.6, 0))*(1-chest)
+        left = np.clip(.5+pos[:, 0]/.16, 0, 1)
+        w[:, col("chest")], w[:, col("hips")] = chest, 1-chest-thigh
+        w[:, col("upperleg.l")], w[:, col("upperleg.r")] = thigh*left, thigh*(1-left)
     elif follows == "sleeves":  # the tube over the shoulder and the bell below the elbow, each one solid
         isle = islands(pos, tris)
         for i in np.unique(isle):
