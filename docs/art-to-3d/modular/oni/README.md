@@ -271,3 +271,16 @@ True size, origin on the ground, front to +Z, undersides sunk a little for slope
 | `wild_grave_1`, `_2`, `_3` | 264, 442, 416 / 128, 258, 244 | new: upright stone, five rings, warrior's mound |
 
 The game tints scattered rock and leaf by biome. These carry their own colours, so tint lightly or only the stone.
+
+### Ballusbag's one-off buildings (`town_landmarks.py`, picture `qc_town_landmarks.jpg`), each with a `_low`
+
+True size, front to +Z, same footprints as `TOWN_BLOCKS`, `TOWN_ROOFS` and `_add_town`. One mesh each: they replace every block, `TRIM` piece and cel addition of that building.
+
+| Part | Triangles, full / low | Where it goes |
+|---|---|---|
+| `town_church` | 15494 / 5580 | origin is the nave's middle: (16.7, -14.5), y 0 on the ground, no turn. Tower on -X with the west door, chancel on +X. The tower has an open bell loft at 8.9 to 12.3 and a tiled roof from 12.5 to 15.6 where the flat top was: give its entry in `TOWN_ROOFS` a rise of about 2.6 |
+| `town_warehouse_1` | 6100 / 2454 | (21, 95), y 0 at world height 0.9, turned half round so the doors face the quay. Eaves at 7.0 in the world, rise 2.6, as now |
+| `town_warehouse_2` | 5660 / 2378 | (31.5, 95), the same way. Eaves at 7.8 |
+| `town_keep` | 24172 / 9564 | `Land.KEEP`, y 0 at `ky`, no turn, gate to +Z. Corner towers' roofs start at 11.0, the storeys' at 13.0 and 16.8, tip at 21: the present solids fit |
+
+Roofs overhang the footprints by 0.3 to 0.95 m, above head height. The keep is the heaviest piece in the kit: use the light one beyond the castle ward.
