@@ -44,7 +44,7 @@ const RISE := 6.0
 const KEEP_RISE := 24.0
 ## Watchtowers: how many a clan may have and how far apart, and how one shoots at raiders, member at home or not: `hurt` to the
 ## nearest within `range` metres, once in `every` seconds, for one `arrow` of the vault's.
-const WATCH := {"most": 4, "apart": 5.0, "range": 16.0, "every": 4.0, "hurt": 6, "arrow": "arrow"}
+const WATCH := {"most": 4, "apart": 5.0, "range": 20.0, "every": 4.0, "hurt": 10, "arrow": "arrow"}
 const SAFE := 3 * 86400
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
