@@ -2413,6 +2413,31 @@ scenario('act1', 'quest bot plays Act 1 start to finish: every quest started and
   return { ok, notes };
 }, true);
 
+// Toffley's five quests on the Act 2 test save (game/scripts/toffq_bot.gd): walked, talked and fought for real, the
+// bring materials granted. Twice: the desktop tier with the first choices, the phone tier (?quality=safe, the east
+// land in boxes) with the second.
+scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game save, on both tiers: real walks and duels, rewards paid, Rombald stands on open ground only while wanted', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [pick, quality, crag] of [[0, 'full', 'models'], [1, 'safe', 'boxes']]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(quality);
+    c.quality = quality;
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=toff', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=5\/5 fails=0$/) && !!c.find(new RegExp(`^TOFFQ rombald .* crag=${crag}$`));
+    ok = ok && good;
+    notes.push(`${quality}, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|rombald|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
 // Act 2, part one, from Act 1 finished (game/scripts/overworld_bot.gd, `--questbot=act2`). The main line and the
 // nine side quests are played through the real talk, kill, reach and bring hooks; the tower's relics and Wardens are
 // set by hand. Text fit is audited, quest starts and finishes are logged in order, and each choice must show its

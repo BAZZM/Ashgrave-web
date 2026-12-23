@@ -73,3 +73,6 @@ Pictures and climbs (`toff_bot.gd`): `node tools/check.js --probe "--autoplay=ga
 --shots=DIR` holds one view: 0 the Grove, 1 tea house, 2 town, 3 bridge, 4 stepping stones, 5 manor, 6 crosses, 7 baths, 8 Cow and
 Calf, 9 the Cow, 10 the Twelve, 11 cairn, 12 Badger, 13 Neb, 14 Pancake, 15 Tarn, 16 Verbeia, 17 the green, 18 and 19 cottages, 20 lantern gate, 21 the crossroads, 22 from above. `--toff-test` in its
 place climbs the Cow, walks the roads, bridge and stones, and checks that every place's prompt comes up (`TOFF <name> ok=`).
+
+The quests (`toffq_bot.gd`, check `toff-quests`, not in the quick tier): all five played on the Act 2 test save on both
+tiers, the roads walked and every duel fought with nothing trimmed; only the materials asked for are granted.

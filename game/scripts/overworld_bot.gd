@@ -73,6 +73,7 @@ var _g_said := false
 var questbot := ""
 var _qb_pick := 0
 var _qb_started := false
+var _toffq: RefCounted  # toffq_bot.gd, held so it lives across its awaits
 
 
 func _init(owner_world: Overworld) -> void:
@@ -765,6 +766,9 @@ func _process(_delta: float) -> void:
 				_q2_main()
 			elif questbot == "act3":
 				_q3_main()
+			elif questbot == "toff":
+				_toffq = (load("res://scripts/toffq_bot.gd") as GDScript).new(self, ow)
+				_toffq.run()
 			elif questbot == "loot":
 				_lt_main()
 			elif questbot.begins_with("loot-shot-"):
