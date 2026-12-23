@@ -18,14 +18,34 @@ const OF := {"pale": "fence", "campgate": "gate", "palisade": "palisade", "timbe
 ## The colour in them that is the clan's own.
 const CORD := "blood_dark"
 
+## Where a clan's mask hangs on each gate: its plate's middle and back, the mask 0.07 before it.
+const HANG := {"campgate": Vector2(3.38, 0.17), "timbergate": Vector2(3.76, 0.2), "stonegate": Vector2(4.02, 0.2), "keepgate": Vector2(3.94, 0.55)}
+## The clans' masks painted on cloth, as world_hud_clan.gd draws them (y down, about 1 to each side): [colour, points] from the back.
+const INK := "0d0f1a"
+const PAPER := "efe7d2"
+const RED := "d23a2a"
+const BRASS := "d9a441"
+const MASK := {
+	"fox": [[INK, [-0.95, -1.05, -0.4, -0.55, 0.4, -0.55, 0.95, -1.05, 0.85, 0.1, 0.3, 0.6, 0, 1, -0.3, 0.6, -0.85, 0.1]],
+		[PAPER, [0.15, 0.12, 0.62, -0.22, 0.5, 0.1]], [PAPER, [-0.15, 0.12, -0.62, -0.22, -0.5, 0.1]],
+		[RED, [0.78, -0.75, 0.52, -0.42, 0.76, -0.35]], [RED, [-0.78, -0.75, -0.52, -0.42, -0.76, -0.35]]],
+	"helm": [[INK, [-0.75, -0.75, -0.4, -1, 0.4, -1, 0.75, -0.75, 0.8, 0.55, 0, 1, -0.8, 0.55]],
+		[PAPER, [-0.62, -0.3, 0.62, -0.3, 0.62, -0.08, -0.62, -0.08]], [BRASS, [-0.08, -0.85, 0.08, -0.85, 0.08, 0.8, -0.08, 0.8]]],
+	"reed": [[INK, [-0.55, -0.95, 0.55, -0.95, 0.85, 0.85, -0.85, 0.85]],
+		[BRASS, [-0.5, -0.66, 0.5, -0.66, 0.5, -0.57, -0.5, -0.57]], [BRASS, [-0.62, 0.28, 0.62, 0.28, 0.62, 0.37, -0.62, 0.37]],
+		[BRASS, [-0.68, 0.58, 0.68, 0.58, 0.68, 0.67, -0.68, 0.67]], [PAPER, [-0.47, -0.2, 0.47, -0.2, 0.47, 0.02, -0.47, 0.02]]],
+	"crow": [[INK, [-0.7, -0.8, 0, -1.05, 0.7, -0.8, 0.78, 0, 0.28, 0.35, 0, 1.15, -0.28, 0.35, -0.78, 0]],
+		[PAPER, [0.36, -0.44, 0.55, -0.25, 0.36, -0.06, 0.17, -0.25]], [PAPER, [-0.36, -0.44, -0.55, -0.25, -0.36, -0.06, -0.17, -0.25]],
+		[BRASS, [-0.13, 0.25, 0.13, 0.25, 0, 0.95]]]}
+
 static var _head := {}
 static var _data := PackedByteArray()
 static var _meshes := {}
 
 
 ## What draws piece p as it stands: [[key for the batch, its Transform3D], ...]. Boxes may be among them, under the keys of overworld_build.gd.
-## `out` is the way from the camp's middle to the piece, `cord` the clan's colour.
-static func parts(b: Variant, p: Array, out: Vector2, cord: Color) -> Array:
+## `out` is the way from the camp's middle to the piece, `cord` the clan's colour, `mask` its mask.
+static func parts(b: Variant, p: Array, out: Vector2, cord: Color, mask: String) -> Array:
 	var name: String = OF[p[0]]
 	var c: Vector2 = b.centre(p)
 	var base: float = b._base(p)
@@ -58,6 +78,10 @@ static func parts(b: Variant, p: Array, out: Vector2, cord: Color) -> Array:
 			all.append(["piece_keep_tower_break_%d" % grown + hue, at])
 		if grown == 4:
 			all.append(["piece_keep_hanging" + hue, at.translated_local(Vector3(0, 6.45, 2.75))])
+	elif HANG.has(p[0]) and stand >= 1.0:
+		for side in [at, at.rotated_local(Vector3.UP, PI)]:
+			all.append(["piece_clan_plate" + hue, side.translated_local(Vector3(0, HANG[p[0]].x, HANG[p[0]].y))])
+			all.append(["piece_clan_mask_" + mask + hue, side.translated_local(Vector3(0, HANG[p[0]].x, HANG[p[0]].y + 0.07))])
 	if edge or p[0] == "tenshu":
 		all.append_array(_foot(p, base, at))
 	return all
@@ -83,6 +107,9 @@ static func _foot(p: Array, base: float, at: Transform3D) -> Array:
 
 static func mesh(key: String) -> Mesh:
 	if _meshes.has(key):
+		return _meshes[key]
+	if key.begins_with("piece_crest_"):
+		_meshes[key] = _crest(key.get_slice("_", 2))
 		return _meshes[key]
 	if _head.is_empty():
 		_data = FileAccess.get_file_as_bytes(FILE_LOW if Look.lean() else FILE)
@@ -118,6 +145,44 @@ static func mesh(key: String) -> Mesh:
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	_meshes[key] = m
+	return m
+
+
+## A clan's mask on a paper round, on both faces of a box one wide: it takes the place of the plain patch of overworld_build.gd.
+static func _crest(mask: String) -> Mesh:
+	var layers: Array = [[PAPER, []]]
+	for i in 16:
+		layers[0][1].append_array([cos(TAU * i / 16.0) * 1.42, sin(TAU * i / 16.0) * 1.42])
+	layers.append_array(MASK.get(mask, MASK.fox))
+	var spots := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var cols := PackedColorArray()
+	for n in layers.size():
+		var poly := PackedVector2Array()
+		for i in range(0, layers[n][1].size(), 2):
+			poly.append(Vector2(layers[n][1][i], -layers[n][1][i + 1] + 0.03) * 0.5)
+		var tris := Geometry2D.triangulate_polygon(poly)
+		for face in [1.0, -1.0]:
+			for t in range(0, tris.size(), 3):
+				var a := poly[tris[t]]
+				var b := poly[tris[t + 1]]
+				var c := poly[tris[t + 2]]
+				# The front of a triangle is the side it runs clockwise on.
+				if ((b - a).cross(c - a) > 0.0) == (face > 0.0):
+					var swap := b
+					b = c
+					c = swap
+				for v: Vector2 in [a, b, c]:
+					spots.append(Vector3(v.x, v.y, face * (0.5 + 0.07 * mini(n, 2))))
+					normals.append(Vector3(0, 0, face))
+					cols.append(Color(String(layers[n][0])))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = spots
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = cols
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return m
 
 
