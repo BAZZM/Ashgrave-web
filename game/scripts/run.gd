@@ -332,6 +332,7 @@ static var test_start := ""
 static var test_level := 0
 static var test_fresh := false
 static var _ts_read := false
+static var _scratch := false
 
 
 static func test_script() -> GDScript:
@@ -351,6 +352,11 @@ static func test_start_read() -> void:
 			lv = a.substr(14)
 		elif a == "--start-fresh":
 			test_fresh = true
+		elif a == "--padtest" and not OS.has_feature("web"):
+			# The gamepad's self-test (desk_test.gd) plays a new game in a file of its own.
+			_scratch = true
+			for p in [SAVE_PATH, TMP_PATH, BAD_PATH]:
+				DirAccess.remove_absolute(_path(p))
 	if v == "" and OS.has_feature("web"):
 		var q: Variant = JavaScriptBridge.eval("(function(){var p=new URLSearchParams(location.search);return [p.get('start')||'',p.get('level')||'',p.get('fresh')||''].join('|')})()", true)
 		if q is String and q.count("|") == 2:
@@ -385,6 +391,8 @@ static func _key() -> String:
 
 
 static func _path(p: String) -> String:
+	if _scratch:
+		return p.replace("user://save", "user://pad_save")
 	return p if test_start == "" else p.replace("user://save", "user://war_save" if test_start == "war" else "user://test_save")
 
 

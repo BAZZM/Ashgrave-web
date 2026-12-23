@@ -139,6 +139,8 @@ func _duel_menu(d: Node) -> bool:
 func _hud() -> Control:
 	var s := get_tree().current_scene
 	var h: Variant = s.get("hud") if s != null else null
+	if get_tree().paused:
+		return null  # a cutscene plays over it (cutscene.gd): Start skips that, A goes on
 	return h if h is WorldHud and h.is_visible_in_tree() and _duel() == null else null
 
 
@@ -250,7 +252,7 @@ func _button(index: JoyButton, down: bool) -> void:
 			return
 		if pointer:
 			pointer = false
-		elif busy or not hud.is_visible_in_tree():
+		elif busy:
 			_send(KEY_ESCAPE, index, down)
 		else:
 			pointer = true
