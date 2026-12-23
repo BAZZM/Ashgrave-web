@@ -98,10 +98,15 @@ static func open(p: Vector2) -> bool:
 	for c in CLEAR:
 		if absf(p.x - c[0]) < c[2] and absf(p.y - c[1]) < c[2] and p.distance_squared_to(Vector2(c[0], c[1])) < c[2] * c[2]:
 			return false
-	return true
+	return _clear(p, models())
 
 
-## The Blender-made rocks, gates and pines (game/desk/toff_models.gd) the desktop tier draws in place of the boxes here,
+## Whether nothing of the desktop tier's models stands at p.
+static func _clear(p: Vector2, mo: GDScript) -> bool:
+	return mo == null or mo.open(p)
+
+
+## The Blender-made rocks, gates, pines and buildings (game/desk/toff_models.gd) the desktop tier draws in place of the boxes here,
 ## with what a body stands on read off them; null on the phone tier, or without the add-on, where all is as below.
 static func models() -> GDScript:
 	return Run.desk("res://desk/toff_models.gd")
@@ -111,23 +116,26 @@ static func models() -> GDScript:
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var o := _new()
 	var glow := _new()
+	var lamps := _new()  # the models' lanterns and lit panes
 	var mo := models()
 	if mo == null:
 		_crag(chunk, rect, o)
 	else:
 		mo.crag(chunk, rect, o)
 		mo.scatter(chunk, rect, o)
+		mo.village(chunk, rect, o, lamps)
 	var chest: Vector3 = mo.CHEST if mo != null else Vector3(CHEST.x, FOOT + CHEST.y, CHEST.z)
 	if rect.has_point(Vector2(chest.x, chest.z)) and not Run.data.ow_opened.has(CHEST_ID):
 		ow.terrain.add_chest(chunk, CHEST_ID, chest, 0.0, 300, {"iron_ore": 4, "ember_ore": 2})
-	_town(ow, chunk, rect, o)
-	_bridge(chunk, rect, o)
+	_town(ow, chunk, rect, o, lamps, mo)
+	# With the models only the bridge's solids are wanted: its shapes go in a list nobody draws.
+	_bridge(chunk, rect, o if mo == null else _new())
 	_stones(chunk, rect, o)
-	_baths(ow, chunk, rect, o)
-	_moor(chunk, rect, o, glow)
+	_baths(ow, chunk, rect, o, lamps, mo)
+	_moor(chunk, rect, o, glow, mo)
 	for i in PINES.size():
 		var p: Array = PINES[i]
-		if rect.has_point(Vector2(p[0], p[1])):
+		if rect.has_point(Vector2(p[0], p[1])) and _clear(Vector2(p[0], p[1]), mo):
 			if mo == null:
 				_pine(o, _at(p[0], p[1]), p[2], deg_to_rad(p[3]))
 			else:
@@ -135,10 +143,11 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			chunk.obstacles.append(Vector3(p[0], p[1], 0.45 * p[2]))
 	if Kit.dressed():
 		for p in PROPS:
-			if rect.has_point(Vector2(p[1], p[2])):
+			if rect.has_point(Vector2(p[1], p[2])) and _clear(Vector2(p[1], p[2]), mo):
 				_add(o, Kit.dress().prop(p[0]), Transform3D(Basis(Vector3.UP, deg_to_rad(p[3])), _at(p[1], p[2]) + Vector3.UP * p[4]))
 	_commit(chunk, o, Kit.baked_mat(), true)
 	_commit(chunk, glow, Kit.mat("toff_jade", JADE, 0.5, 1.2, true), false)
+	_commit(chunk, lamps, Kit.mat("window", Color(1.0, 0.8, 0.4), 0.5, 2.0), false)
 
 
 # ---------------------------------------------------------------- shapes, all added to a list `o` (see the top)
@@ -401,10 +410,12 @@ static func _crag(chunk: Dictionary, rect: Rect2, o: Array) -> void:
 
 
 ## ---- Toffley.
-static func _town(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void:
+static func _town(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array, lamps: Array, mo: GDScript) -> void:
 	for row in ROWS:
 		_row(ow, chunk, rect, row)
-	if rect.has_point(TEAHOUSE):
+	if rect.has_point(TEAHOUSE) and mo != null:
+		mo.teahouse(chunk, o, lamps)
+	elif rect.has_point(TEAHOUSE):
 		_house(ow, chunk, Vector3(TEAHOUSE.x, 0, TEAHOUSE.y), 0.0, 10.6, 5.4, 6.6, 2.8, 2.6, true, false, 3)
 		_tea_front(ow.terrain, o)
 	for m in MANOR:
@@ -430,7 +441,7 @@ static func _town(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void:
 		for i in 22:
 			var a := TAU * (i + 0.5) / 22.0
 			var p := Vector2(315.6, 71.6) + Vector2(cos(a) * 7.4, sin(a) * 5.0)
-			if absf(angle_difference(a, -PI * 0.5)) > 0.75:
+			if absf(angle_difference(a, -PI * 0.5)) > 0.75 and _clear(p, mo):
 				_box(o, _at(p.x, p.y) - Vector3.UP * 0.2, Vector3(1.1, 0.5, 0.4), SLATE, -atan2(cos(a) * 5.0, -sin(a) * 7.4), GRIT_LIT)
 	if Kit.dressed() and rect.has_point(Vector2(319.4, 75.4)):
 		chunk.obstacles.append(Vector3(319.4, 75.4, 0.8))  # the well
@@ -655,40 +666,20 @@ static func _stones(chunk: Dictionary, rect: Rect2, o: Array) -> void:
 
 
 ## ---- Whitewell Baths: a white bathhouse dug into the hill, a terrace before it, the plunge pool below.
-static func _baths(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void:
+static func _baths(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array, lamps: Array, mo: GDScript) -> void:
 	if not rect.has_point(BATHS):
 		return
-	var t: Node = ow.terrain
 	var white := Color("#F4F0E4")
 	var w := 8.4
 	var d := 5.6
 	var h := 3.5
 	var y := Land.height(BATHS.x, BATHS.y - d * 0.5) + 0.55  # the floor: over the ground at the door
 	var at := Transform3D(Basis(Vector3.UP, PI), Vector3(BATHS.x, y, BATHS.y))  # its front (+z of the frame) looks north over the town
-	_box(o, at * Vector3(0, -3.0, 0), Vector3(w + 0.5, 3.12, d + 0.5), SLATE, 0.0, GRIT_LIT)
-	_box(o, at * Vector3(0, 0.0, 0), Vector3(w, h, d), white)
 	chunk.solids.append(Solids.box(BATHS.x, BATHS.y, 0.0, w, d, -INF, y + h, 2.3))
-	_roof(t, at, w, h, d, 2.3)
-	t._inst(Kit.mesh("gable"), Kit.mat("toff_white", white), t.part_xf(at, Vector3(0, h + 2.3 * 0.43, 0), Vector3(0, 90, 0), Vector3(d * 0.98, 2.3 * 0.86, w - 0.04)))
-	# Timber: posts, rails; paper windows; a door under a jade curtain; steps down.
-	for x in [-0.5, -0.17, 0.17, 0.5]:
-		_box(o, at * Vector3(x * (w - 0.1), 0, d * 0.5 + 0.02), Vector3(0.2, h, 0.12), INDIGO)
-	for f in [0.12, h - 0.25]:
-		_box(o, at * Vector3(0, f, d * 0.5 + 0.02), Vector3(w + 0.06, 0.18, 0.12), INDIGO)
-	for x in [-w * 0.335, w * 0.335]:
-		_box(o, at * Vector3(x, 1.2, d * 0.5 + 0.03), Vector3(1.7, 1.3, 0.1), Color("#FFC873"))
-		for k in 3:
-			_box(o, at * Vector3(x - 0.6 + 0.6 * k, 1.2, d * 0.5 + 0.09), Vector3(0.07, 1.3, 0.06), INDIGO)
-		_box(o, at * Vector3(x, 1.8, d * 0.5 + 0.09), Vector3(1.8, 0.07, 0.06), INDIGO)
-	_box(o, at * Vector3(0, 0.1, d * 0.5 + 0.03), Vector3(1.5, 2.3, 0.1), INK)
-	for i in 3:
-		_box(o, at * Vector3(-0.48 + 0.48 * i, 1.55 - 0.08 * (i % 2), d * 0.5 + 0.12), Vector3(0.44, 0.9 + 0.08 * (i % 2), 0.05), JADE.darkened(0.45))
-	for i in 3:
-		_box(o, at * Vector3(0, -0.85 - 0.0 * i, d * 0.5 + 0.35 + 0.32 * i), Vector3(2.2, 0.85 - 0.22 * i, 0.5), SLATE, 0.0, GRIT_LIT)
-	for s in [-1.0, 1.0]:
-		var fr := at * Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3.ZERO)
-		_box(o, fr * Vector3(0, 1.3, w * 0.5 + 0.02), Vector3(0.12, 1.2, 1.4), Color("#FFC873"))
-		_box(o, fr * Vector3(0, 1.3, w * 0.5 + 0.06), Vector3(0.12, 1.2, 0.08), INDIGO)
+	if mo != null:
+		mo.bathhouse(chunk, o, lamps, at)
+	else:
+		_bathhouse(ow.terrain, o, at, w, h, d, white)
 	# The pool: a kerb of dressed stone level with the hill above it, and water with the spring's jade in it.
 	var c := POOL.get_center()
 	var top := Land.height(c.x, POOL.end.y) + 0.3
@@ -711,8 +702,35 @@ static func _baths(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void
 	Kit._part(chunk.root, pool, Vector3(c.x, top - 0.3, c.y), Kit.mat("toff_pool", Color("#57C9AE"), 0.2, 0.35))
 
 
+## The bathhouse in boxes (the phone tier); `at` is its floor's middle.
+static func _bathhouse(t: Node, o: Array, at: Transform3D, w: float, h: float, d: float, white: Color) -> void:
+	_box(o, at * Vector3(0, -3.0, 0), Vector3(w + 0.5, 3.12, d + 0.5), SLATE, 0.0, GRIT_LIT)
+	_box(o, at * Vector3(0, 0.0, 0), Vector3(w, h, d), white)
+	_roof(t, at, w, h, d, 2.3)
+	t._inst(Kit.mesh("gable"), Kit.mat("toff_white", white), t.part_xf(at, Vector3(0, h + 2.3 * 0.43, 0), Vector3(0, 90, 0), Vector3(d * 0.98, 2.3 * 0.86, w - 0.04)))
+	# Timber: posts, rails; paper windows; a door under a jade curtain; steps down.
+	for x in [-0.5, -0.17, 0.17, 0.5]:
+		_box(o, at * Vector3(x * (w - 0.1), 0, d * 0.5 + 0.02), Vector3(0.2, h, 0.12), INDIGO)
+	for f in [0.12, h - 0.25]:
+		_box(o, at * Vector3(0, f, d * 0.5 + 0.02), Vector3(w + 0.06, 0.18, 0.12), INDIGO)
+	for x in [-w * 0.335, w * 0.335]:
+		_box(o, at * Vector3(x, 1.2, d * 0.5 + 0.03), Vector3(1.7, 1.3, 0.1), Color("#FFC873"))
+		for k in 3:
+			_box(o, at * Vector3(x - 0.6 + 0.6 * k, 1.2, d * 0.5 + 0.09), Vector3(0.07, 1.3, 0.06), INDIGO)
+		_box(o, at * Vector3(x, 1.8, d * 0.5 + 0.09), Vector3(1.8, 0.07, 0.06), INDIGO)
+	_box(o, at * Vector3(0, 0.1, d * 0.5 + 0.03), Vector3(1.5, 2.3, 0.1), INK)
+	for i in 3:
+		_box(o, at * Vector3(-0.48 + 0.48 * i, 1.55 - 0.08 * (i % 2), d * 0.5 + 0.12), Vector3(0.44, 0.9 + 0.08 * (i % 2), 0.05), JADE.darkened(0.45))
+	for i in 3:
+		_box(o, at * Vector3(0, -0.85 - 0.0 * i, d * 0.5 + 0.35 + 0.32 * i), Vector3(2.2, 0.85 - 0.22 * i, 0.5), SLATE, 0.0, GRIT_LIT)
+	for s in [-1.0, 1.0]:
+		var fr := at * Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3.ZERO)
+		_box(o, fr * Vector3(0, 1.3, w * 0.5 + 0.02), Vector3(0.12, 1.2, 1.4), Color("#FFC873"))
+		_box(o, fr * Vector3(0, 1.3, w * 0.5 + 0.06), Vector3(0.12, 1.2, 0.08), INDIGO)
+
+
 ## ---- The moor's old stones, and Verbeia's altar on the north bank.
-static func _moor(chunk: Dictionary, rect: Rect2, o: Array, glow: Array) -> void:
+static func _moor(chunk: Dictionary, rect: Rect2, o: Array, glow: Array, mo: GDScript) -> void:
 	for i in CARVED.size():
 		var s: Array = CARVED[i]
 		var p := Vector2(s[0], s[1])
@@ -726,10 +744,14 @@ static func _moor(chunk: Dictionary, rect: Rect2, o: Array, glow: Array) -> void
 			for k in [-1.0, 1.0]:
 				var q: Vector2 = p + Vector2(cos(yaw), -sin(yaw)) * k * 0.95
 				_rock(o, Vector3(q.x, g - 1.2, q.y), Vector3(1.9, 2.1, 2.3), yaw, GRIT.darkened(0.12), 20 + int(k))
-			_rock_slab(o, Vector3(p.x, top - 0.5, p.y), Vector3(s[2] * 1.12, 0.5, s[3] * 1.12), yaw, 31)
-		else:
+			if mo == null:
+				_rock_slab(o, Vector3(p.x, top - 0.5, p.y), Vector3(s[2] * 1.12, 0.5, s[3] * 1.12), yaw, 31)
+		elif mo == null:
 			_rock_slab(o, Vector3(p.x, g - 1.0, p.y), Vector3(s[2] * 1.06, s[4] + 1.0, s[3] * 1.06), yaw, 30 + i)
 		chunk.solids.append(Solids.box(p.x, p.y, yaw, s[2] - 0.5, s[3] - 0.5, -INF, top))
+		if mo != null:
+			mo.ring_stone(o, glow, s, Vector3(p.x, top, p.y), i == 2)
+			continue
 		var turn := Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, top + 0.035, p.y))
 		_rings(glow, turn * Vector3(-0.5, 0, 0), 0.72, 3, 0.6 - yaw)
 		_rings(glow, turn * Vector3(0.85, 0, -0.42), 0.36, 2, 2.2 - yaw)
