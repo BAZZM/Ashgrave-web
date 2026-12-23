@@ -376,7 +376,7 @@ func tick() -> void:
 		ow.terrain._update_chunks(true)
 		ow.mover._relocate(Land.START, "raid")
 		if not away and rules.phase != "over":
-			Run.captions.append("The raid goes on without you. Your camp is on the map (M).")
+			Run.captions.insert(mini(1, Run.captions.size()), "The raid goes on without you. Your camp is on the map (M).")
 	elif not auto:
 		_push = Vector3(p.x - at.x, 0, p.z - at.y) * 0.01
 

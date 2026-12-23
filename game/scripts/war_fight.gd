@@ -335,7 +335,7 @@ func event(e: Dictionary) -> void:
 			if mine:
 				_holding = false
 				_gest.clear()
-				ow.hud.announce("YOU WENT DOWN")
+				ow.hud.announce("YOU WENT DOWN", 2500)
 				ow.hud._caption = ""  # what was being said gives way to it
 				Run.captions.push_front("You are down. %s You come round %s." % ["Nothing was lost." if e.sack == "" else "Your %s lie in a grave sack where you fell." % (
 					"bag, your garlic and your gear" if e.zone == "full" else "bag and your garlic"), "at your clan's banner" if e.to == "banner" else "in Ballusbag"])
