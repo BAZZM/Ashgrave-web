@@ -31,8 +31,9 @@ func _init(owner_duel: Duel) -> void:
 
 ## Presses in a clash at `rate` a second by the clock, not one every few frames: a headless browser draws about eight
 ## frames a second, and a bot that pressed every other frame lost clashes a player's hand wins (duel-lock missed).
+## With no window (tools/group_sim.js) the fight runs many times faster than the clock, so there it goes by the fight's.
 func _mash(rate: float) -> void:
-	var now := Time.get_ticks_msec()
+	var now := roundi(d.stats.time * 1000.0) if DisplayServer.get_name() == "headless" else Time.get_ticks_msec()
 	var gap := int(1000.0 / rate)
 	_mash_at = maxi(_mash_at, now - 3 * gap)
 	while _mash_at <= now and d.lock >= 0.0:

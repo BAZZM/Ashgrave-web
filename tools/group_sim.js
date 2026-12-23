@@ -122,7 +122,7 @@ function read(lines) {
       o.faced += p.faced - (p.broken || 0);
       for (const h of Object.keys(o.answered)) o.answered[h] += p[h] || 0;
     }
-    Object.assign(o, { flank: num(g, 'flankbeats'), dmg: pairs(g, 'dmg'), mend: pairs(g, 'mend'), landed: pairs(g, 'landed'), cut: pairs(g, 'cut'), plays: pairs(g, 'plays'),
+    Object.assign(o, { flank: num(g, 'flankbeats'), together: num(g, 'together'), tbeats: pairs(g, 'together').beats || 0, dmg: pairs(g, 'dmg'), mend: pairs(g, 'mend'), landed: pairs(g, 'landed'), cut: pairs(g, 'cut'), plays: pairs(g, 'plays'),
       gap: /mingap=([\d.]+)\/([\d.]+)/.exec(g).slice(1).map(Number), pend: num(g, 'maxpend'), run: /maxrun=(\d+)\/(\d+)/.exec(g).slice(1).map(Number), switches: num(g, 'switches'), shotkills: num(g, 'shotkills') });
   }
   return o;
@@ -174,6 +174,7 @@ const base = (c, seed) => ['--autoplay=x', `--skills=${c.level}`, ...(kit(c.leve
       cell: `${c.stage} ${c.name}`, party: c.party.replace(/,/g, ' '), hero: `${c.level} (${c.tag || c.who})`, miss: pct(c.miss), win: `${r.filter((x) => x.win).length}/${c.runs.length}`,
       time: f1(mean(r.map((x) => x.time))), hits: f1(mean(r.map((x) => x.hits))), lost: pct(mean(r.map((x) => x.taken / x.max))),
       'dmg by role': Object.entries(roles).map(([k, v]) => `${k} ${Math.round(v)}`).join(', ') || '-', 'beats/10s': f1(per((x) => x.faced)), 'flank/10s': f1(per((x) => x.flank)),
+      'while 2+ stand: s, beats/10s, flank/10s': `${f1(mean(r.map((x) => x.together)))}, ${f1(mean(r.map((x) => 10 * x.tbeats / Math.max(x.together, 1))))}, ${f1(mean(r.map((x) => 10 * x.flank / Math.max(x.together, 1))))}`,
       'parry/dodge/hit': `${pct(share(['parry', 'perfect']))}/${pct(share('dodge'))}/${pct(share(['hit', 'crush']))}`,
       'mends done/broken': r.some((x) => x.mend) ? `${f1(mean(r.map((x) => x.mend.done)))}/${f1(mean(r.map((x) => x.mend.broken)))} (${Math.round(mean(r.map((x) => x.mend.healed)))} hp)` : '-',
       'seals landed/cut': `${f1(mean(r.map((x) => (x.landed ? x.landed.bind + x.landed.mire + x.landed.veil : 0))))}/${f1(mean(r.map((x) => (x.cut ? x.cut.bind + x.cut.mire + x.cut.veil : 0))))}`,

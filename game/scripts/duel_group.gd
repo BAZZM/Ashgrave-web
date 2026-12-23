@@ -55,6 +55,9 @@ var _shot_kills := 0
 var _min_gap := 99.0
 var _max_pend := 0
 var _max_run := 0
+## Seconds with two foes or more still standing, and the beats that came in them.
+var _together := 0.0
+var _together_beats := 0
 
 
 func _init(owner_duel: Duel) -> void:
@@ -284,6 +287,8 @@ func tick(delta: float) -> void:
 	if d.result != "":
 		return
 	_mark_watch()
+	if not d.others.is_empty() and d.e_state != Duel.EState.INTRO:
+		_together += delta
 	# A seal wears off through an execution too.
 	for a in _bans.keys():
 		_bans[a] = Tick.q(float(_bans[a]) - delta)
@@ -906,6 +911,7 @@ func _answered(b: Dictionary, how: String) -> void:
 	_kinds[b.kind][how] = int(_kinds[b.kind].get(how, 0)) + 1
 	_faced[int((b.row as Dictionary).idx)] += 1
 	_flank_beats += 0 if b.mark else 1
+	_together_beats += 1 if how != "broken" and not d.others.is_empty() else 0
 	if how != "broken":
 		var at := float(d.stats.time) + maxf(float(b.left), 0.0)
 		if _last_land > -50.0:
@@ -943,7 +949,7 @@ func report(outcome: String) -> String:
 	for i in _faced.size():
 		from.append("%s:%d" % [_party[i].replace(":", "/"), _faced[i]])
 	s += " from=" + ",".join(from)
-	s += " flankbeats=%d" % _flank_beats
+	s += " flankbeats=%d together=%.1f,beats:%d" % [_flank_beats, _together, _together_beats]
 	s += " flank=parry:%d,perfect:%d,deflect:%d,cut:%d" % [_flank.parry, _flank.perfect, _flank.deflect, _flank.cut]
 	var hurt_s := PackedStringArray()
 	for role in _hurt_by:
