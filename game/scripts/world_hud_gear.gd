@@ -402,7 +402,7 @@ func _draw_stats(s: Vector2, st: Dictionary) -> void:
 func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 	var mid := s.x * 0.19
 	var edge := s.x * 0.36 - 20.0
-	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
+	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "" if Look.pad() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
 	var y := s.y - 155.0
 	_plate(Rect2(22.0, y, edge - 22.0, 131.0))
 	var preview := h.tab == "lineage" and h.page not in [0, 10]

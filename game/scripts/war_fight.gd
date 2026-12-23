@@ -472,7 +472,7 @@ func draw(h: WorldHud) -> void:
 		var col := Color(1, 1, 1, 0.12 * k) if bool(Run.data.get("calm", false)) else Color(_flash_col, 0.4 * k)
 		h.draw_rect(Rect2(Vector2.ZERO, s), col)
 	if lock != "":
-		var keys := "Swipe: strike     Hold: guard     Tap: dodge     Swipe up: deflect" if Look.touch() else "J strike     K heavy     F guard     Shift dodge     Q deflect"
+		var keys := "Swipe: strike     Hold: guard     Tap: dodge     Swipe up: deflect" if Look.touch() else "RT strike     RB heavy     LB guard     B dodge     LT deflect" if Look.pad() else "J strike     K heavy     F guard     Shift dodge     Q deflect"
 		h._text(keys, Vector2(s.x * 0.5, 222.0 if war.has_method("figure") else 132.0), 16, Color(1, 1, 1, 0.6))
 
 

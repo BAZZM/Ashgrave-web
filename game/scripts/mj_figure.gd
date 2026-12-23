@@ -189,11 +189,11 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 		# (but it is hidden meanwhile: _veil).
 		visible = false
 		_veil()
-		_get("mod_manifest.json", _decide)
+		_fetch_file("mod_manifest.json", _decide)
 		return
-	_get(_id + ".glb", _ready_bytes)
+	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
-		_get(_lib_file(), _anims_ready)
+		_fetch_file(_lib_file(), _anims_ready)
 
 
 ## Modular figure, the manifest in: the hero always goes modular; any other kind only when the manifest has an outfit
@@ -298,12 +298,16 @@ func _decide() -> void:
 		_scale *= more.to_float()
 	_light = Run.quality_level() == "safe"
 	_lean = _light or "--mjshapes" not in OS.get_cmdline_user_args()
-	_get(_id + ".glb", _ready_bytes)
+	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
+<<<<<<< HEAD
 		_get(_lib_file(), _anims_ready)
 	if o is Dictionary and str(o.get("weapon", "")) != "":  # on its way with the clothes, so the hand never swaps it in view
-		_get("weapons.json", func() -> void: pass)
-		_get("wpn_%s.glb" % o.weapon, func() -> void: pass)
+		_fetch_file("weapons.json", func() -> void: pass)
+		_fetch_file("wpn_%s.glb" % o.weapon, func() -> void: pass)
+=======
+		_fetch_file(_lib_file(), _anims_ready)
+>>>>>>> origin/claude/project-thread-1pzekd
 
 
 static func _read_manifest() -> void:
@@ -473,7 +477,7 @@ static func _rest_keys(lib: AnimationLibrary, rests: Dictionary) -> void:
 ## has failed FAIL_MAX times (then it is missing for the session, so a file that is not there is not asked for forever).
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
-static func _get(file: String, done: Callable) -> void:
+static func _fetch_file(file: String, done: Callable) -> void:
 	if _bytes.has(file):
 		_later(done)
 		return
@@ -799,13 +803,13 @@ func _ready_bytes() -> void:
 			for mi in scene.find_children("*", "MeshInstance3D", true, false):
 				mi.set_meta(&"mj_mesh", mi.mesh)
 				mi.mesh = null
-		_get("mod_wear.json", _wear)
+		_fetch_file("mod_wear.json", _wear)
 	else:
 		_take_over()
 		_springs()
 	sync()
 	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
-		_get("weapons.json", _weapon_table)
+		_fetch_file("weapons.json", _weapon_table)
 	elif WEAPONS.has(_id):
 		# No game weapon in the hand (Jamsheed's gear is built by his dress script): a stand-in where the game puts one.
 		var att := BoneAttachment3D.new()
@@ -824,7 +828,7 @@ func _ready_bytes() -> void:
 		stand.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0333, 0))
 		holder.add_child(stand)
 		_stand_in = stand
-		_get("weapons.json", _weapon_table)
+		_fetch_file("weapons.json", _weapon_table)
 	if ("--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir") or ("--mjstage=" + _id) in OS.get_cmdline_user_args():
 		_stage()
 	print("MJ figure on %s: %d bones copied, hip ratio %.2f, fit %.3f" % [_id, _pairs.size() / 2, _ratio, _fit])
@@ -1031,7 +1035,7 @@ func _tier_blade() -> void:
 	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
 		return
 	_wname = "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]
-	_get("weapons.json", _weapon_table)
+	_fetch_file("weapons.json", _weapon_table)
 
 
 func _weapon_name() -> String:
@@ -1053,7 +1057,7 @@ func _weapon_table() -> void:
 		print("MJ weapon table: %d bytes, no row for %s" % [b.size(), _weapon_name()])
 		return
 	_wrow = t[_weapon_name()]
-	_get("wpn_%s.glb" % _weapon_name(), _weapon_model)
+	_fetch_file("wpn_%s.glb" % _weapon_name(), _weapon_model)
 
 
 var _wrow := {}
@@ -1145,7 +1149,7 @@ func _shield() -> void:
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
 	var what := str((t.get("shields", {}) as Dictionary).get(str(eq.get("shield", "")), "")) if t is Dictionary else ""
 	if what != "":
-		_get("weapons.json", func() -> void: _get("wpn_%s.glb" % what, _offhand_model.bind(what)))
+		_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % what, _offhand_model.bind(what)))
 
 
 ## The same for what the outfit names for the other hand: it takes the place of the old one held there.
@@ -1434,7 +1438,7 @@ func _wear() -> void:
 		_maker = true
 	_mod_left = pieces.size()
 	for pc in pieces:
-		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
+		_fetch_file("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
 	if pieces.is_empty():
 		_worn()
 
@@ -1721,12 +1725,12 @@ func _finish(t_worn: int) -> void:
 		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
 		_wname = str(_man_outfits[str(_rv.get(&"_rig_kind"))].get("weapon", ""))
 		if _wname != "":
-			_get("weapons.json", _weapon_table)
+			_fetch_file("weapons.json", _weapon_table)
 		var other: Variant = _man_outfits[str(_rv.get(&"_rig_kind"))].get("offhand")
 		if other is String and other == "":
 			_offhand_old(true)
 		elif other is String:
-			_get("weapons.json", func() -> void: _get("wpn_%s.glb" % other, _offhand_model.bind(other)))
+			_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % other, _offhand_model.bind(other)))
 	_taken = true
 	visible = true
 	if not _mine:

@@ -179,6 +179,38 @@ static func touch() -> bool:
 	return _touch == 1
 
 
+## ---- The gamepad (desk_pad.gd, the desktop build): its buttons reach the HUDs as keys, marked as coming from PAD_DEVICE,
+## and while it is the last thing used the prompts name its buttons.
+const PAD_DEVICE := 44
+const PAD_KEYS := {"E": "X", "SPACE": "A", "SHIFT": "B", "I": "Y", "M": "LB", "K": "RB", "J": "L3", "B": "R3", "X": "LT", "C": "D-pad up", "H": "D-pad left",
+	"T": "D-pad right", "N": "D-pad down", "ESC": "B", "WASD": "Left stick"}
+static var _pad := false
+static var _pad_at := -10000
+
+
+static func pad() -> bool:
+	return _pad
+
+
+static func pad_used() -> void:
+	_pad = true
+	_pad_at = Time.get_ticks_msec()
+	if _held.is_empty():
+		_touch = 0
+
+
+## The name of a key, or of the pad's button for it.
+static func key(k: String) -> String:
+	return PAD_KEYS.get(k, k) if _pad else k
+
+
+## Words with their keys in braces: "Press {C} to found a clan".
+static func keyed(text: String) -> String:
+	for k: String in PAD_KEYS:
+		text = text.replace("{%s}" % k, key(k))
+	return text
+
+
 ## Every input event, from the HUDs' _input (before they act on it, so a first touch already lands on the thumb layout).
 ## A real touch turns the thumb controls on. A key press or the mouse moving turns them off, but not while a finger is
 ## down nor in the second after a touch (a browser may follow a touch with mouse events of its own). A mouse button
@@ -187,6 +219,12 @@ static func touch() -> bool:
 static func saw(event: InputEvent) -> void:
 	if event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
+	if event.device == PAD_DEVICE:
+		pad_used()
+		return
+	# The pad moves the mouse cursor too, and the engine reports that as the mouse's own a moment later.
+	if event is InputEventKey or event is InputEventScreenTouch or event is InputEventMouse and Time.get_ticks_msec() - _pad_at > 400:
+		_pad = false
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_held[event.index] = true
@@ -207,6 +245,8 @@ static func saw(event: InputEvent) -> void:
 static func tap(text: String) -> String:
 	if touch():
 		return text
+	if _pad:
+		return text.replace("Tap outside to close", "B closes").replace("Tap to close", "B closes").replace("TAP TO", "PRESS A TO").replace("Tap to", "Press A to").replace("Tap", "Pick").replace(" tap ", " pick ")
 	return text.replace("TAP", "CLICK").replace("Tap", "Click").replace(" tap ", " click ")
 
 

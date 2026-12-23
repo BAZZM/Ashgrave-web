@@ -364,8 +364,8 @@ func _draw_slip(id: String) -> void:
 	var note := h._note if h._note_age < 2.5 else ""
 	if id == "":
 		InkUi.words(h, h._font, "The trader" if _till() else "The smith" if _shop() else "Your bag", Vector2(x, y + 42), 30)
-		var tip := "Tap a thing to read about it, and again to deal." if Look.touch() else "Point at a thing to read about it. Click to deal."
-		InkUi.words(h, h._font, note if note != "" else tip if _shop() or _till() else ("Tap a thing to read about it, and again to put it on." if Look.touch() else "Point at a thing to read about it. Click to put it on."), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
+		var tip := "Tap a thing to read about it, and again to deal." if Look.touch() else "Point at a thing to read about it. A deals." if Look.pad() else "Point at a thing to read about it. Click to deal."
+		InkUi.words(h, h._font, note if note != "" else tip if _shop() or _till() else ("Tap a thing to read about it, and again to put it on." if Look.touch() else "Point at a thing to read about it. A puts it on." if Look.pad() else "Point at a thing to read about it. Click to put it on."), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
 		InkUi.words(h, h._font, "" if _till() else _sets(), Vector2(x, y + 98), 15, DIM_INK, r.size.x - 40)
 		return
 	var verb := _verb(id)

@@ -550,7 +550,7 @@ func _process(delta: float) -> void:
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from
 ## Run.data and the fixed tables), the quest revision, the input device's wording and the quality level (the faces).
 func _still_key() -> Array:
-	return [screen, fitting != null, size, tab, page, pick, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
+	return [screen, fitting != null, size, tab, page, pick, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Look.pad(), Run.quality_rev,
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 

@@ -662,9 +662,9 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		if duel.can_spare:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
-			_text("OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
+			_text("OR PRESS Y (SURGE) TO TAKE THE THRONE" if Look.pad() else "OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
 		if duel.can_flood():
-			_text("OR PRESS Q (FLASK) TO OPEN THE SLUICE" if _desk() else "OR TAP THE FLASK TO OPEN THE SLUICE", Vector2(s.x * 0.5, s.y * 0.77), 26, Color(0.55, 0.78, 1.0, 0.9))
+			_text("OR PRESS LT (FLASK) TO OPEN THE SLUICE" if Look.pad() else "OR PRESS Q (FLASK) TO OPEN THE SLUICE" if _desk() else "OR TAP THE FLASK TO OPEN THE SLUICE", Vector2(s.x * 0.5, s.y * 0.77), 26, Color(0.55, 0.78, 1.0, 0.9))
 	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "" and duel.lock < 0.0:
 		if Look.cel() and Run.data.assist and duel.pvp.is_empty() and not duel.tutorial and duel.open_reason == "winded":
 			var left := clampf(duel.e_left() / float(duel.reward.get("open_span", 1.0)), 0, 1)
@@ -798,6 +798,7 @@ func _draw_cel_meters(s: Vector2) -> void:
 ## screen, each with its key, clear of the fighters. Their click areas move with them (`_hit_rects`).
 const DESK_K := 0.5
 const DESK_KEYS := {"dodge_l": "A", "dodge_r": "D", "block": "SPACE", "flask": "Q", "super": "F", "ranged": "R", "spell": "C"}
+const PAD_KEYS := {"dodge_l": "LB", "dodge_r": "RB", "block": "A", "flask": "LT", "super": "Y", "ranged": "B", "spell": "RT"}
 
 
 func _desk() -> bool:
@@ -812,7 +813,7 @@ func _desk_end(r: Dictionary) -> void:
 			continue
 		var rr: Rect2 = r[key]
 		var c := _desk_origin() + Vector2(rr.get_center().x, rr.end.y) * DESK_K + Vector2(0, 4)
-		var t: String = DESK_KEYS[key]
+		var t: String = PAD_KEYS[key] if Look.pad() else DESK_KEYS[key]
 		var w := body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		draw_string(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.ui("text", Color(1, 1, 1, 0.85)))
@@ -952,7 +953,7 @@ func _draw_telegraph(s: Vector2) -> void:
 		return
 	var since: float = duel.stats.time - duel.gesture_from
 	if duel.started and since < 7.0 and not _buttons():
-		_text("DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * 0.84), 22, Color(1, 1, 1, 0.85))
+		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * 0.84), 22, Color(1, 1, 1, 0.85))
 	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
 
@@ -1009,7 +1010,7 @@ func _draw_tutorial(s: Vector2) -> void:
 		"block":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
-			msg = "KEEP HOLDING UNTIL THE HIT" if duel.blocking else ("HOLD SPACE TO BLOCK" if _desk() else ("HOLD THE SHIELD BUTTON" if _buttons() else "PRESS AND HOLD STILL TO BLOCK"))
+			msg = "KEEP HOLDING UNTIL THE HIT" if duel.blocking else ("HOLD A TO BLOCK" if Look.pad() else "HOLD SPACE TO BLOCK" if _desk() else ("HOLD THE SHIELD BUTTON" if _buttons() else "PRESS AND HOLD STILL TO BLOCK"))
 		"dodge":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
@@ -1052,7 +1053,7 @@ func _draw_pause(s: Vector2) -> void:
 		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (18 if i in [1, 2, 5, 6] else 22), Color.WHITE)
 	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
-		_text("P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
+		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]
@@ -1137,4 +1138,4 @@ func _draw_result(s: Vector2) -> void:
 		_text("+%d XP" % g[1], row.position + Vector2(250, 29), 20, Color(1, 1, 1, ga), false)
 		_text(("LEVEL %d!" if g[3] else "Level %d") % g[2], row.position + Vector2(430, 29), 20, Color(0.5, 1.0, 0.6, ga) if g[3] else Color(1, 1, 1, ga * 0.7), false)
 	if _result_age > 0.8:
-		_text("CLICK, OR PRESS ENTER" if _desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, s.y * 0.92), 30, Color(1, 1, 1, 0.6 + 0.4 * sin(_clock * 4.0)))
+		_text("PRESS A TO CONTINUE" if Look.pad() else "CLICK, OR PRESS ENTER" if _desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, s.y * 0.92), 30, Color(1, 1, 1, 0.6 + 0.4 * sin(_clock * 4.0)))
