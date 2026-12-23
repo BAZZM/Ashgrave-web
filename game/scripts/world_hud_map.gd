@@ -1,14 +1,28 @@
 extends RefCounted
 
-## The map on the HUD (world_hud.gd, screen "map"): the land's (tap a discovered place to travel, overworld_travel.gd)
+## The map on the HUD (world_hud.gd, screen "map"): the land's, a picture (land_map.gd) to drag and look closer at, with
+## who and what is about (world_hud_mini.gd) and a key; a tap on a discovered place travels (overworld_travel.gd),
 ## or the tower's (its tiers and the rooms of this one); on both, the close X at the top right like every full-panel
 ## screen, and Quality and Unstuck left of it with a clear gap (a missed X must not free the hero).
 
 const Look := preload("res://scripts/look.gd")
+const LookUi := preload("res://scripts/look_ui.gd")
+const LandMap := preload("res://scripts/land_map.gd")
+const Mini := preload("res://scripts/world_hud_mini.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
+const KEY_W := 226.0  # the key's column, right of the picture
+const ZOOM_MAX := 6.0
 const TOWER_COLORS := {"guardian": Color(1.0, 0.3, 0.2), "elite": Color(1.0, 0.6, 0.2), "lesser": Color(0.85, 0.8, 0.7)}
 
 var h: WorldHud
+var _zoom := 1.0
+var _mid := Vector2.INF  # the place in the middle of the picture
+var _fingers := {}
+var _dragged := 0.0
+var _taken: Array[Rect2] = []
+var _back: Control
+var _cut: Control
 
 
 func _init(hud: WorldHud) -> void:
@@ -103,23 +117,141 @@ func press(pos: Vector2) -> bool:
 	return h.world.is_land and _press_land(pos)
 
 
-func _map_xform() -> Dictionary:
+## The picture's place on the sheet: left of the key (_key_rect).
+func _area() -> Rect2:
 	var p := h._panel()
-	var area := Rect2(p.position.x + 30, p.position.y + 84, p.size.x - 60, p.size.y - 110)
-	var k := minf(area.size.x / (Land.X_MAX * 2.0), area.size.y / (Land.Z_MAX - Land.Z_MIN))
-	var msize := Vector2(Land.X_MAX * 2.0, Land.Z_MAX - Land.Z_MIN) * k
-	return {"k": k, "msize": msize, "origin": area.get_center() - msize * 0.5}
+	return Rect2(p.position.x + 26, p.position.y + 84, p.size.x - 52 - KEY_W, p.size.y - 106)
 
 
+func _key_rect() -> Rect2:
+	var a := _area()
+	return Rect2(a.end.x + 16, a.position.y, KEY_W - 16, a.size.y)
+
+
+## Pixels to a metre when the whole land shows.
+func _whole() -> float:
+	var a := _area().size / LandMap.bounds().size
+	return minf(a.x, a.y)
+
+
+func _k() -> float:
+	return _whole() * _zoom
+
+
+## Where a place of the land is on the screen.
 func _map_point(x: float, z: float) -> Vector2:
-	var m := _map_xform()
-	return m.origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * float(m.k)
+	return _area().get_center() + (Vector2(x, z) - _mid) * _k()
 
 
-# A tap on the land map: on a discovered place it starts fast travel (or says why not).
-# Returns false when the tap hit no marker, so the caller closes the map.
+func _place_at(pos: Vector2) -> Vector2:
+	return (pos - _area().get_center()) / _k() + _mid
+
+
+## Look at `mid`, `zoom` times closer than the whole land, never past the land's edge.
+func look(mid: Vector2, zoom: float) -> void:
+	_zoom = clampf(zoom, 1.0, ZOOM_MAX)
+	var b := LandMap.bounds()
+	var room := ((b.size - _area().size / _k()) * 0.5).max(Vector2.ZERO)
+	_mid = mid.clamp(b.get_center() - room, b.get_center() + room)
+
+
+## Closer or further with the place under `pos` staying where it is.
+func _zoom_at(pos: Vector2, times: float) -> void:
+	var under := _place_at(pos)
+	look(_mid, _zoom * times)
+	look(_mid + under - _place_at(pos), _zoom)
+
+
+## The land map's own input: the wheel, dragging, two fingers, + and -. A tap is told from a drag when it lifts, and then
+## goes to WorldHud._press like any other.
+func input(event: InputEvent) -> bool:
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom_at(event.position, 1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8)
+		return true
+	if event is InputEventKey and event.pressed:
+		if event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
+			_zoom_at(_area().get_center(), 0.8 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 1.25)
+			return true
+		if event.keycode == KEY_N and not event.echo:
+			Mini.step()
+			return true
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if not _area().has_point(event.position) or _tool(event.position) != "":
+				return false
+			_fingers[event.index] = event.position
+			_dragged = 0.0 if _fingers.size() == 1 else INF
+			return true
+		if not _fingers.has(event.index):
+			return false
+		_fingers.erase(event.index)
+		if _fingers.is_empty() and _dragged < 12.0:
+			h._press(event.index, event.position)
+		return true
+	if event is InputEventScreenDrag and _fingers.has(event.index):
+		var others: Array = _fingers.keys().filter(func(i: int) -> bool: return i != event.index)
+		var was: Vector2 = _fingers[event.index]
+		_fingers[event.index] = event.position
+		_dragged += was.distance_to(event.position)
+		if others.is_empty():
+			if _dragged >= 12.0:
+				look(_mid - (event.position - was) / _k(), _zoom)
+		else:
+			var o: Vector2 = _fingers[others[0]]
+			_zoom_at((event.position + o) * 0.5, event.position.distance_to(o) / maxf(was.distance_to(o), 1.0))
+		return true
+	return false
+
+
+## The round buttons at the picture's foot: [name, middle].
+func _tools() -> Array:
+	var a := _area()
+	return [["in", a.end - Vector2(34, 146)], ["out", a.end - Vector2(34, 90)], ["me", a.end - Vector2(34, 34)]]
+
+
+func _tool(pos: Vector2) -> String:
+	for t: Array in _tools():
+		if pos.distance_to(t[1]) < 27.0:
+			return t[0]
+	return ""
+
+
+func _mini_rect() -> Rect2:
+	var r := _key_rect()
+	return Rect2(r.position.x, r.end.y - 46, r.size.x, 42)
+
+
+## The middle of everything that can be pressed now, the likeliest first: what a gamepad steps through (desk_pad.gd).
+func spots() -> Array:
+	var out: Array = []
+	if h.world.is_land:
+		for m in h.world.travel.markers():
+			var at := _map_point(m.pos.x, m.pos.y)
+			if _area().has_point(at):
+				out.append(at)
+		for t: Array in _tools():
+			out.append(t[1])
+		if Look.cel():
+			out.append(_mini_rect().get_center())
+	return out + [_quality_rect().get_center(), _unstuck_rect().get_center(), h._close_rect().get_center()]
+
+
+# A tap on the land map: on a discovered place it starts fast travel (or says why not); on open land it plants the
+# player's flag, and on the flag takes it up. Returns false when the tap was off the picture, so the caller closes the map.
 func _press_land(pos: Vector2) -> bool:
-	var best := 34.0
+	match _tool(pos):
+		"in", "out":
+			_zoom_at(_area().get_center(), 1.5 if _tool(pos) == "in" else 1.0 / 1.5)
+			return true
+		"me":
+			look(Vector2(h.world.hero_pos.x, h.world.hero_pos.z), maxf(_zoom, 2.5))
+			return true
+	if Look.cel() and h._tap(_mini_rect()).has_point(pos):
+		Mini.step()
+		return true
+	if not _area().has_point(pos):
+		return _key_rect().has_point(pos)
+	var best := 30.0
 	var hit := ""
 	for m in h.world.travel.markers():
 		var d := pos.distance_to(_map_point(m.pos.x, m.pos.y))
@@ -127,7 +259,12 @@ func _press_land(pos: Vector2) -> bool:
 			best = d
 			hit = m.id
 	if hit == "":
-		return false
+		var at := _place_at(pos)
+		if Mini.pin != Vector2.INF and _map_point(Mini.pin.x, Mini.pin.y).distance_to(pos) < 22.0:
+			Mini.pin = Vector2.INF
+		elif LandMap.bounds().grow(-6.0).has_point(at):
+			Mini.pin = at
+		return true
 	var why: String = h.world.travel.request(hit)
 	h._close()
 	if why != "":
@@ -155,75 +292,220 @@ func _draw_unstuck() -> void:
 			h._text(line, Vector2(pr.end.x - 24.0 - lw, pr.position.y + 118.0 + 24.0 * i), 18, Color(1, 1, 1, 0.85), false)
 
 
+## The sheet and the picture lie on layers of their own behind the HUD, so that the picture can be cut to its frame
+## however close it is looked at; the HUD writes over them.
+func _lay(s: Vector2) -> void:
+	if _back == null:
+		_back = Control.new()
+		_back.show_behind_parent = true
+		_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cut = Control.new()
+		_cut.clip_contents = true
+		_cut.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_back.add_child(_cut)
+		_back.draw.connect(_draw_back)
+		_cut.draw.connect(_draw_cut)
+		h.add_child(_back)
+	_back.visible = true
+	_back.size = s
+	_cut.position = _area().position
+	_cut.size = _area().size
+	_back.queue_redraw()
+	_cut.queue_redraw()
+
+
+## The screen was closed: the layers go.
+func closed() -> void:
+	_fingers.clear()
+	if _back != null:
+		_back.hide()  # at once: its shapes may be let go before the frame ends
+		_back.queue_free()
+		_back = null
+		_cut = null
+
+
+func _draw_back() -> void:
+	var p := h._panel()
+	_back.draw_rect(Rect2(Vector2.ZERO, _back.size), Color(InkUi.INK, 0.5 if Look.cel() else 0.78))
+	if Look.cel():
+		InkUi.slip(_back, p)
+		InkUi.rod(_back, p.position + Vector2(0, 2), p.size.x)
+	else:
+		_back.draw_rect(p, Color(0.09, 0.08, 0.08, 0.97))
+		_back.draw_rect(_area(), LandMap.PAPER)
+
+
+func _draw_cut() -> void:
+	var w := h.world
+	var b := LandMap.bounds()
+	var k := _k()
+	var o := -_area().position
+	var at := func(q: Vector2) -> Vector2: return _map_point(q.x, q.y) + o
+	_cut.draw_texture_rect(LandMap.tex, Rect2(at.call(b.position), b.size * k), false)
+	if LandMap.done():
+		_cut.draw_mesh(LandMap.built(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+		_cut.draw_mesh(LandMap.signs(), null, Transform2D(0.0, Vector2(k, k), 0.0, at.call(Vector2.ZERO)))
+	if w is Overworld:
+		for q: Array in Mini.land(w):
+			var r := Rect2(at.call(q[0]), Vector2.ONE * 20.0 * k)
+			_cut.draw_rect(r, Color(q[1], 0.45))
+			_cut.draw_rect(r, InkUi.INK, false, 1.5)
+
+
+## A name on the picture, unless one written before it is in the way.
+func _word(text: String, at: Vector2, px: int, col := InkUi.INK) -> void:
+	var half := h.text_width(text, px) * 0.5
+	var room := Rect2(at.x - half, at.y - px * 0.8, half * 2.0, px)
+	if not _area().has_point(at) or _taken.any(func(r: Rect2) -> bool: return r.intersects(room)):
+		return
+	_taken.append(room)
+	if h._paper:
+		# A breath of bare paper behind the ink, so that a name reads over roads and trees.
+		var f := LookUi.font(h._font, px)
+		if not Look.lean():
+			var wide := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+			h.draw_string_outline(f, at - Vector2(wide * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 6, Color(LandMap.PAPER, 0.75))
+		InkUi.words(h, h._font, text, at, px, col, -1.0, true)
+	else:
+		h._text(text, at, px, Color.WHITE)
+
+
 func _draw_land(s: Vector2) -> void:
-	var p := h._shade(s)
+	var w := h.world
+	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
+	if w is Overworld:
+		LandMap.work(here, 14.0, h.get_process_delta_time())
+	else:
+		LandMap.finish()  # the pin's stand-in world: the same picture every time
+	if _mid == Vector2.INF:
+		look(LandMap.bounds().get_center(), 1.0)
+	else:
+		look(_mid, _zoom)
+	_lay(s)
+	h._paper = Look.cel()
+	var p := h._panel()
 	h._text("THE LAND", p.position + Vector2(28, 60), 38, GOLD, false)
 	var hint := _hint(238.0 if h._paper else 200.0)
-	h._text(Look.tap("Tap a place to travel. Tap elsewhere to close."), hint[0], 18, Color(1, 1, 1, 0.6), true, hint[1])
+	h._text(Look.tap("Tap a ringed place to travel, open land to plant a flag"), hint[0], 18, Color(1, 1, 1, 0.6), true, hint[1])
 	_draw_unstuck()
-	var tex: ImageTexture = Overworld.build_map()
-	var xf := _map_xform()
-	var k: float = xf.k
-	var msize: Vector2 = xf.msize
-	var origin: Vector2 = xf.origin
-	if h._paper:
-		h.draw_rect(Rect2(origin, msize).grow(4.0), Color("#0D0F1A"))
-		h._dark.append(Rect2(origin, msize))
-	h.draw_texture_rect(tex, Rect2(origin, msize), false, Color(0.78, 0.72, 0.66) if Look.cinder() else Color.WHITE)
-	if not h._paper:
-		h.draw_rect(Rect2(origin, msize), Look.ui_text(Color(GOLD.r, GOLD.g, GOLD.b, 0.6)) if Look.cinder() else Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
-	var at := func(x: float, z: float) -> Vector2: return origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * k
-	for label in [["Ballusbag", 0, 20, ""], ["Gibbet Wood", -140, 0, "forest"], ["Mirefen", -110, 140, "marsh"], ["The Delf", 150, 20, "quarry"],
-			["Lake Aren", 126, 132, ""], ["Kingsrubble", 150, -190, "ruins"], ["Ashlands", -40, -170, "ashlands"], ["Pale Acres", 30, 110, "meadow"]]:
-		h._text(label[0], at.call(float(label[1]), float(label[2])), 15, Color(1, 1, 1, 0.9))
-		if label[3] != "" and h.world.get("booky") != null:
-			# BOOOKINESS under the name: blood red when booky, green when calm.
-			var lv := int(Land.booky.get(label[3], 0))
-			h._text(Land.BOOKY_NAMES[lv], at.call(float(label[1]), float(label[2])) + Vector2(0, 16), 11,
-					Color(0.85, 0.25, 0.2).lerp(Color(0.5, 0.9, 0.45), lv / 3.0))
-	var gates: Array = Land.GATES.duplicate()
-	gates.sort()
-	for i in gates.size():
-		var a1: float = float(gates[i + 1]) if i + 1 < gates.size() else float(gates[0]) + TAU
-		h.draw_arc(at.call(Land.VILLAGE.x, Land.VILLAGE.y), Land.WALL_R * k, float(gates[i]) + Land.GATE_HALF, a1 - Land.GATE_HALF, 16, Color(0.85, 0.8, 0.7, 0.8), 2.0)
-	for d in Land.DISTRICTS:
-		h._text(d[0], at.call(float(d[1]), float(d[2])), 11, Color(1, 1, 1, 0.6))
-	h._diamond(at.call(Land.TOWER.x, Land.TOWER.y), 9.0, Color(1.0, 0.4, 0.15))
-	h._text("The Ashgrave", at.call(Land.TOWER.x, Land.TOWER.y - 16.0), 15, Color(1.0, 0.6, 0.3))
-	for m in h.world.travel.markers():
-		var c: Vector2 = at.call(m.pos.x, m.pos.y)
-		var col := GOLD if m.ok else Color(0.7, 0.7, 0.7, 0.8)
-		h.draw_circle(c, 11.0, Color(0, 0, 0, 0.7))
-		h.draw_arc(c, 11.0, 0.0, TAU, 20, col, 3.0)
-		h.draw_circle(c, 4.5, col)
-		h._text(m.label, c + Vector2(0, 28), 15, col)
-	# The ember trail (overworld_guide.gd): dots along the way and a ring on the spot the story leans toward.
-	var gd: Variant = h.world.get("guide")
+	var a := _area()
+	var pen: Variant = h._part("mini")
+	pen.begin_marks()
+	var words: Array = []
+	var small: Array = []
+	var seen := {"player": 0, "mate": 0, "foe": 0}
+	if w is Overworld:
+		if _zoom >= 2.0:
+			for pl: Dictionary in Land.PLACES:
+				if pl.type in ["smith", "store", "station", "task"]:
+					_put(pen, "work", pl.pos, Mini.WORK, 0.9)
+					if _zoom >= 3.5:
+						small.append([pl.label, pl.pos, 20.0, 13, InkUi.INK])
+		for q: Array in Mini.land(w):
+			if q[2] != "":
+				words.append([q[2], q[0] + Vector2(10, 10), 14.0 * _k(), 15, InkUi.INK])
+		for m: Array in Mini.about(w, Mini.REACH):
+			if seen.has(m[0]):
+				seen[m[0]] += 1
+			if _zoom >= 2.0 and m[0] != "growth" or m[0] in ["foe", "boss", "player", "mate"]:
+				_put(pen, m[0], m[1], m[2], 0.75 + 0.1 * _zoom)
+			if m[0] == "mate" or (m[0] == "player" and _zoom >= 2.0):
+				words.append([String(m[3]).get_slice("  Lv", 0), m[1], 20.0, 14, InkUi.INK])
+	var gate := _map_point(Land.TOWER.x, Land.TOWER.y)
+	if a.has_point(gate):
+		pen.shape(gate, [Vector2(-7, 9), Vector2(-4, -13), Vector2(0, -19), Vector2(4, -13), Vector2(7, 9)], 1.0, 0.0, InkUi.INK)
+	words.append(["The Ashgrave", Land.TOWER, 24.0, 16, Color("#A8341F")])
+	for m in w.travel.markers():
+		var c := _map_point(m.pos.x, m.pos.y)
+		if a.grow(-10.0).has_point(c):
+			pen.dot(c, 11.0, InkUi.INK)
+			pen.dot(c, 9.0, InkUi.PAPER)
+			pen.dot(c, 6.5, InkUi.RED if m.ok else Color("#8C857A"))
+		words.append([m.label, m.pos, 25.0, 15, Color("#A8341F") if m.ok else InkUi.INK])
+	# The ember trail (overworld_guide.gd): dots along the way, and a ring on the spot the story leans toward.
+	var gd: Variant = w.get("guide")
+	var goal := ""
 	if gd != null:
 		var pts: PackedVector2Array = gd.map_route()
-		var ember := Color(1.0, 0.42, 0.1)
-		var carry := 0.0
+		var gap := 13.0 / _k()
+		var left := gap
 		for i in pts.size() - 1:
 			var seg := pts[i].distance_to(pts[i + 1])
-			var d := 12.0 - carry
-			while d < seg:
-				var q := pts[i].lerp(pts[i + 1], d / seg)
-				h.draw_circle(at.call(q.x, q.y), 3.6, Color(0, 0, 0, 0.75))
-				h.draw_circle(at.call(q.x, q.y), 2.4, ember)
-				d += 12.0
-			carry = fmod(carry + seg, 12.0)
+			while left < seg:
+				_put(pen, "trail", pts[i].lerp(pts[i + 1], left / seg), Mini.EMBER, 0.55)
+				left += gap
+			left -= seg
 		if pts.size() > 1:
-			var g: Dictionary = gd.current()
-			var gc: Vector2 = at.call(pts[pts.size() - 1].x, pts[pts.size() - 1].y)
-			h.draw_arc(gc, 9.0 + 2.0 * sin(h._clock * 3.0), 0.0, TAU, 20, ember, 2.5)
-			h._diamond(gc, 4.0, ember)
-			h._text(str(g.label), gc + Vector2(0, -16), 14, ember)
-	if h.world.get("war") != null:
-		h.world.war.draw_map(h, at)
-	var cl: Variant = h.world.get("clan")
-	if cl != null and (cl.has() or not cl.land.rival().is_empty()):
-		cl.draw_mark(h, at)
-	h.draw_circle(at.call(h.world.hero_pos.x, h.world.hero_pos.z), 6.0 + sin(h._clock * 5.0), Color.WHITE)
+			goal = str(gd.current().label)
+			_put(pen, "trail", pts[-1], Mini.EMBER, 1.3 + 0.15 * sin(h._clock * 3.0))
+			words.append([goal, pts[-1], -14.0, 15, Color("#A8341F")])
+	if Mini.pin != Vector2.INF and a.grow(-8.0).has_point(_map_point(Mini.pin.x, Mini.pin.y)):
+		pen.flag(_map_point(Mini.pin.x, Mini.pin.y), 1.3)
+	var me := _map_point(here.x, here.y)
+	if a.has_point(me):
+		pen.dot(me, 15.0 + 2.0 * sin(h._clock * 4.0), Color(InkUi.RED, 0.28))
+		pen.me(me, -float(w.get("hero_yaw") if w.get("hero_yaw") != null else 0.0), 1.15)
+	_draw_key(pen, seen, goal)
+	pen.end_marks(h)
+	_taken.clear()
+	var names := LandMap.names()
+	for id: String in names:
+		var at := _map_point(names[id].x, names[id].y)
+		_word(Land.BIOMES[id].name, at, 22)
+		var foe: String = Land.BIOMES[id].get("foe", "")
+		if foe == "":
+			continue
+		_word("%s, level %d" % [Land.FOES[foe].name, int(Land.FOES[foe].level)], at + Vector2(0, 17), 14, Color(InkUi.INK, 0.8))
+		if w.get("booky") != null and id != "ashlands":
+			var lv := int(Land.booky.get(id, 0))
+			_word(Land.BOOKY_NAMES[lv], at + Vector2(0, 33), 13, Color("#A8341F").lerp(Color("#1B6B48"), lv / 3.0))
+	_word("Lake Aren", _map_point(Land.LAKE.x, Land.LAKE.y), 16, InkUi.NAVY)
+	for q: Array in words + small:
+		_word(q[0], _map_point(q[1].x, q[1].y) + Vector2(0, q[2]), q[3], q[4])
+	if _zoom >= 2.0 and _zoom < 3.5:
+		for d in Land.DISTRICTS:
+			_word(d[0], _map_point(d[1], d[2]), 14, Color(InkUi.INK, 0.75))
+	for t: Array in _tools():
+		if Look.cel():
+			InkUi.seal(h, t[1], 23.0, {"in": "plus", "out": "minus", "me": "here"}[t[0]])
+		else:
+			h.draw_circle(t[1], 23.0, InkUi.INK)
+			h._text({"in": "+", "out": "-", "me": "ME"}[t[0]], t[1] + Vector2(0, 7), 20, Color.WHITE)
+
+
+func _put(pen: Variant, kind: String, p: Vector2, col: Color, k: float) -> void:
+	var at := _map_point(p.x, p.y)
+	if _area().grow(-8.0).has_point(at):
+		pen.mark(kind, at, col, k)
+
+
+## What the marks mean, with how many are about, beside the picture; and the corner map's button at its foot.
+func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
+	var r := _key_rect()
+	var x := r.position.x + 16.0
+	var y := r.position.y + 16.0
+	var rows: Array = [["me", "You", Color.WHITE], ["travel", "Travel here", InkUi.RED], ["trail", goal if goal != "" else "The story", Mini.EMBER],
+		["flag", "Your flag", InkUi.RED], ["ask", "Has a quest", Mini.FOLK], ["work", "Shop or bench", Mini.WORK],
+		["player", "Players near: %d" % seen.player, Mini.PLAYER], ["foe", "Foes near: %d" % seen.foe, Mini.FOE]]
+	if h.world.get("raid") != null:
+		rows.insert(7, ["mate", "Clan: %d" % seen.mate, Mini.MATE])
+	for row: Array in rows:
+		var at := Vector2(x, y)
+		match row[0]:
+			"me": pen.me(at, 0.0)
+			"travel":
+				pen.dot(at, 10.0, InkUi.INK)
+				pen.dot(at, 8.2, InkUi.PAPER)
+				pen.dot(at, 6.0, InkUi.RED)
+			"flag": pen.flag(at + Vector2(-4, 7), 1.0)
+			_: pen.mark(row[0], at, row[2])
+		h._text(row[1], at + Vector2(20, 6), 17, Color.WHITE, false, r.size.x - 40.0)
+		y += 34.0
+	h._text(Look.tap("Drag to move, pinch to look closer") if Look.touch() else "Drag to move, wheel to look closer", Vector2(r.position.x + 6, y + 10), 13, Color(1, 1, 1, 0.6), false, r.size.x - 8)
+	if Look.cel():
+		var m := _mini_rect()
+		h._box(m)
+		h._text("CORNER MAP: %s%s" % [Mini.size_name().to_upper(), "" if Look.touch() else "  (N)"], m.get_center() + Vector2(-4, 6), 15, Color.WHITE, true, m.size.x - 60)
 
 
 func draw(s: Vector2) -> void:
@@ -231,6 +513,7 @@ func draw(s: Vector2) -> void:
 	if world.is_land:
 		_draw_land(s)
 		return
+	closed()
 	var p := h._shade(s)
 	h._text("THE TOWER", p.position + Vector2(28, 60), 38, GOLD, false)
 	var hint := _hint(262.0 if h._paper else 220.0)

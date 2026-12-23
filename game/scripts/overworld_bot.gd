@@ -85,6 +85,8 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/war_online_bot.gd") as GDScript).new(self, owner_world)
 	if "--delf-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/delf_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--map-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/map_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--cleanse-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/cleanse_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	for a in OS.get_cmdline_user_args():

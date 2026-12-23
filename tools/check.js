@@ -1245,6 +1245,19 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('map', 'the maps: the picture agrees with the land, strangers and foes show only near, a hidden camp stays hidden, and the flag, zoom, drag and corner map sizes work', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^MAP done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--map-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^MAP done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no MAP done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^MAP \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
