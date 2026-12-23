@@ -21,6 +21,9 @@ const SLOPE_RUN := 10
 const THEME := {"kit": "plain", "gold": Color("#D9A441"), "light": Color("#FFB347"), "seal": Color("#3FE0B0"), "paper": Color("#EFE7D2"), "ink": Color("#14151F"),
 	"red": Color("#E2402E"), "pine": Color("#54805F"), "moon": Color("#A9C2F2"), "amb": Color(0.36, 0.36, 0.52), "wall": 4.5}
 
+## Metres: past two open rooms a door is not made out.
+const DOOR_SEEN := 40.0
+
 var dg: Node3D
 var theme := {}
 var _env: Environment
@@ -570,6 +573,17 @@ func door_moves(link: String, open: bool, at_once: bool) -> void:
 	move.call(node.get_node("Seal"), "scale", Vector3.ONE * (0.001 if open else 1.0))
 
 
+## Only the doors of the rooms in sight (dungeon.gd _in_sight) and within DOOR_SEEN of the hero are drawn; a seal that is
+## broken is not.
+func doors_seen(rooms: Dictionary) -> void:
+	for link: String in _doors:
+		var l: Dictionary = dg.plan.links[link]
+		var node: Node3D = _doors[link]
+		node.visible = (rooms.has(l.a) or rooms.has(l.b)) and node.position.distance_to(dg.hero_pos) < DOOR_SEEN and not node.has_meta("hidden")
+		if node.has_node("Seal"):
+			(node.get_node("Seal") as Node3D).visible = node.get_node("Seal").scale.x > 0.01
+
+
 ## A door held part way up, `k` 0 (shut) to 1 (drawn up): a gate on a chain (dungeon_piece_gate.gd). Its facts open it for good.
 func door_lift(link: String, k: float) -> void:
 	var node: Node3D = _doors.get(link)
@@ -585,6 +599,7 @@ func door_lift(link: String, k: float) -> void:
 func door_hide(link: String) -> void:
 	if _doors.has(link):
 		(_doors[link] as Node3D).visible = false
+		(_doors[link] as Node3D).set_meta("hidden", true)
 
 
 ## Lamps: a room's `lamps` ([dx, dz] each), or one in its corner. The first MAX_LAMPS of the floor are lit.
