@@ -142,35 +142,38 @@ func _bot_dir(delta: float) -> Vector3:
 		_bot_step += 1
 		_bot_wait = 0.5
 		return Vector3.ZERO
-	return _walk_to(best.pos if _dry(ow.hero_pos, best.pos) else _by_bridge(best.pos), delta)
+	return _walk_to(_next_on_way(best.pos, delta), delta)
 
 
-## Whether the straight way from a to b, but for the last reach of it, crosses no water.
-func _dry(a: Vector3, b: Vector3) -> bool:
-	for i in range(1, int((a.distance_to(b) - 2.5) / 0.5)):
-		var p := a.move_toward(b, i * 0.5)
-		if Land.is_water(p.x, p.z):
-			return false
-	return true
+## The gather bot's way: found on a grid of one unit round houses, trees and water, and again every few seconds (the land
+## streams in, and nodes run out).
+const WAY_ROOM := 25
+var _way: Array = []
+var _way_to := Vector3.INF
+var _way_age := 0.0
 
 
-## Where to walk next to reach `goal` over the canal: the near end of the nearest bridge, then its far end.
-func _by_bridge(goal: Vector3) -> Vector3:
-	var h := Vector2(ow.hero_pos.x, ow.hero_pos.z)
-	var r := Rect2()
-	var bd := INF
-	for i in range(1, Land.BRIDGES.size()):  # the first spans the river, the other way about
-		var d: float = (Land.BRIDGES[i] as Rect2).get_center().distance_to(h)
-		if d < bd:
-			bd = d
-			r = Land.BRIDGES[i]
-	if bd > 60.0:
-		return goal
-	var c := r.get_center()
-	var on_it := absf(h.x - c.x) < 1.2
-	# Level with it: across, to the goal's side. Else to the end on the hero's side.
-	var z := r.end.y + 1.0 if (goal.z if on_it else h.y) > c.y else r.position.y - 1.0
-	return Vector3(c.x, 0, z)
+func _next_on_way(goal: Vector3, delta: float) -> Vector3:
+	_way_age += delta
+	if goal != _way_to or _way_age > 8.0 or ow._stuck > 1.0:
+		_way_to = goal
+		_way_age = 0.0
+		ow._stuck = 0.0
+		var a := Vector2i(roundi(ow.hero_pos.x), roundi(ow.hero_pos.z))
+		var b := Vector2i(roundi(goal.x), roundi(goal.z))
+		var grid := AStarGrid2D.new()
+		grid.region = Rect2i(a, Vector2i.ONE).expand(b).grow(WAY_ROOM)
+		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		grid.update()
+		for x in range(grid.region.position.x, grid.region.end.x):
+			for z in range(grid.region.position.y, grid.region.end.y):
+				if ow.terrain._blocked(Vector3(x, 0, z)):
+					grid.set_point_solid(Vector2i(x, z))
+		grid.set_point_solid(a, false)
+		_way = grid.get_id_path(a, b, true).slice(1)
+	while not _way.is_empty() and Vector2(_way[0]).distance_to(Vector2(ow.hero_pos.x, ow.hero_pos.z)) < 0.5:
+		_way.pop_front()
+	return goal if _way.is_empty() else Vector3(_way[0].x, 0, _way[0].y)
 
 
 func golden_begin(shot_name: String) -> void:
