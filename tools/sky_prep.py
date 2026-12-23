@@ -9,6 +9,7 @@
 
 Needs Pillow and numpy.  SRC_DIR defaults to /mnt/project-files/midjourney/picks and must hold
 place_hearthvale.png, place_meadows.png and place_tower.png (1456x816 Midjourney place paintings).
+The village and the forest have been redrawn since by tools/sky_ninja.py: run that after this one.
 The run is deterministic: the same paintings give the same files, byte for byte.
 
 What a strip is.  The sky shader (game/scripts/mats.gd, SKY_CEL, the pano_* uniforms) wraps the strip
