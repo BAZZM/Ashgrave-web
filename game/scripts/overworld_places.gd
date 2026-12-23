@@ -26,6 +26,9 @@ const NPC_LOOKS := {
 	"prior": {"style": "duelist", "scale": 1.02, "body": Color("#2C3557"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
 	"agnes": {"style": "knight", "scale": 1.05, "body": Color("#69768F"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
 	"kyle": {"style": "duelist", "scale": 0.92, "body": Color("#43654C"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.5}},
+	"titus": {"style": "duelist", "scale": 1.08, "body": Color("#2C3557"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 1.0}},
+	"nell": {"style": "duelist", "scale": 0.95, "body": Color("#43654C"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.4}},
+	"baz": {"style": "duelist", "scale": 0.97, "body": Color("#69768F"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.5}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
@@ -229,11 +232,10 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 				"task": {"style": "sentinel", "scale": 1.05, "body": Color(0.3, 0.3, 0.36), "accent": Color(0.8, 0.25, 0.2)},
 			} [pl.type]
 			var v := FighterVisual.add_foe(n, "npc_" + String(pl.type), look)
-			v.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y)) if p.x < Land.EAST_X else PI  # Saltcote's shop looks south over its street
+			v.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
 			var stall := BoxMesh.new()
 			stall.size = Vector3(2.6, 1.0, 0.9)
-			if p.x < Land.EAST_X or not Kit.dressed():  # Saltcote's drawn counter is overworld_salt.gd's
-				Kit._part(n, stall, Vector3(0, 0.5, 0).rotated(Vector3.UP, 0) + Vector3(sin(v.rotation.y) * -1.2, 0, cos(v.rotation.y) * -1.2), wood, Vector3(0, rad_to_deg(v.rotation.y), 0))
+			Kit._part(n, stall, Vector3(0, 0.5, 0).rotated(Vector3.UP, 0) + Vector3(sin(v.rotation.y) * -1.2, 0, cos(v.rotation.y) * -1.2), wood, Vector3(0, rad_to_deg(v.rotation.y), 0))
 		"station":
 			match pl.skill:
 				"smithing":
@@ -282,7 +284,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			# finds it shown: nothing of it is drawn or held in memory before then.
 			var make := func() -> void:
 				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-				var town := Land.PRIORY if p.y < Land.EAST_Z else Land.SALT if p.distance_to(Land.SALT) < Land.SALT_R else Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
+				var town := Land.SALT if p.distance_to(Land.SALT) < Land.SALT_R else Land.PRIORY if p.y < Land.EAST_Z else Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
 				nv.rotation.y = atan2(- (town.x - p.x), - (town.y - p.y))
 			if Quests.npc_shown(String(pl.id)):
 				make.call()

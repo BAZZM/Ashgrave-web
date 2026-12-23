@@ -52,3 +52,9 @@ Pictures and walks (`salt_bot.gd`, called from `delf_bot.gd`): `node tools/check
 --salt-shot=N" --viewport=1280x720 --shots=DIR`: 0 the mill, 1 from the river, 2 yard, 3 forge, 4 rows, 5 a lane, 6 and 7 the
 weir, 8 main street, 9 the Tally Shop, 10 mill gate, 11 from above, 12 the centre, 13 chimney. `--salt-test` in its place walks the
 road, the passage, the lanes and the weir and looks at every place (`SALT <name> ok=`, 23 of them, then `SALT done`).
+## Quests (`game/data/quests_salt.json`)
+
+Open like the Strid's: `a1_stair` and any one Toffley quest. No Ale in Saltcote (Titus: the weir, Baz, then grass him up,
++200 garlic, or keep quiet, +2 tonic; `quests.gd` `act`), Three Colours (Nell: bogroot, marigold, pine logs), Secret Brew
+(Baz: cooked trout and meat), A Day's Graft (Titus: nails, rivets, arrows; pays garlic and the Soot Robe). Check:
+`node tools/check.js salt-quests` (`toffq_bot.gd`, `--questbot=salt`).

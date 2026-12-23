@@ -584,7 +584,7 @@ static func add_props(root: Node3D, rect: Rect2) -> void:
 		if not wharf:
 			# Fold the three counters into the existing town mesh and ink pass.
 			for pl in Land.PLACES:
-				if pl.type in ["smith", "task", "store"]:
+				if pl.type in ["smith", "task", "store"] and pl.pos.x < Land.EAST_X:
 					var p: Vector2 = pl.pos
 					var toward := (Land.VILLAGE - p).normalized()
 					var mid := p + toward * 1.2

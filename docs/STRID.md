@@ -69,4 +69,4 @@ jump, climbs the tower, walks the roads and looks at every place (`STRID <name> 
 
 All four open after `a1_stair` and any one Toffley quest: Bet You Won't (Our Kyle), Vows, Broken (Sister Agnes, 5 of
 `sohei` / `bellman`), The Empty Window and The White Doe (Prior Moon; the doe is the quest foe `white_doe` at Barden
-Tower, then spare or end it). No bot plays them yet.
+Tower, then spare or end it). Check: `node tools/check.js strid-quests` (`toffq_bot.gd`).
