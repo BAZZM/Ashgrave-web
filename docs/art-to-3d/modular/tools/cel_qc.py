@@ -2,12 +2,12 @@
 
     blender -b --factory-startup -P cel_qc.py -- OUT.png [--yaws 0,180] [--size W,H] [--ortho H] [--cx X] [--cz Z]
         [--pitch DEG] [--hull M] [--bg RRGGBB] [--gap M] [--anims ANIMS.glb --clip Idle --frame 0.0] [--shape k=v,...]
-        [--skip MATERIAL] [--ember RRGGBB] -- A.glb [B.glb ...]
+        [--skip MATERIAL] [--ember RRGGBB] [--dye NAME=RRGGBB,...] -- A.glb [B.glb ...]
 
 Each material's flat colour in two hard tones (lit, cool dark), spot black where a face looks right away from the key,
 and anything darker than 0.05 linear as ink; "ember*" unshaded and lifted. The key is fixed to the view. Normals are
 averaged per place within one material, and the ink hull is pushed out along them, as the game does at load. Files are
-set side by side (--gap apart), each once per yaw (0 = front). Orthographic; --ortho is the height shown.
+set side by side (--gap apart), each once per yaw (0 = front). --dye recolours materials by name, as an outfit's `dyes` do. Orthographic; --ortho is the height shown.
 """
 import math
 import os
@@ -37,6 +37,7 @@ def srgb(h):
     return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))]
 
 
+DYE = dict(kv.split("=") for kv in g("--dye", "").split(",") if kv)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 KEY = Vector((-0.45, 0.55, 0.70))
@@ -132,7 +133,7 @@ def load(path):
             if nm == g("--skip"):
                 continue
             b = mt.node_tree.nodes.get("Principled BSDF")
-            d = parts.setdefault(nm, dict(col=list(b.inputs["Base Color"].default_value), v=[], f=[], ix={}, n=[]))
+            d = parts.setdefault(nm, dict(col=[*srgb(DYE[nm]), 1] if nm in DYE else list(b.inputs["Base Color"].default_value), v=[], f=[], ix={}, n=[]))
             fs = []
             for li in p.loop_indices:
                 vi = me.loops[li].vertex_index

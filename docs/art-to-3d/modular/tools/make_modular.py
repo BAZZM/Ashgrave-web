@@ -318,6 +318,10 @@ for _fn in sorted(os.listdir(SETS_DIR)) if os.path.isdir(SETS_DIR) else []:
         log(f"set {_fn}")
         exec(compile(open(os.path.join(SETS_DIR, _fn), encoding="utf-8").read(), os.path.join(SETS_DIR, _fn), "exec"),
              globals())
+for _fn in [x for x in os.environ.get("MOD_EXTRA", "").split(",") if x]:  # more set files, by path from here (tools/oni)
+    log(f"extra {_fn}")
+    _fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), _fn)
+    exec(compile(open(_fp, encoding="utf-8").read(), _fp, "exec"), globals())
 PIECES = [p if len(p) == 6 else tuple(p) + ({},) for p in PIECES]
 
 # ---------------------------------------------------------------- body: materials per region, keys
