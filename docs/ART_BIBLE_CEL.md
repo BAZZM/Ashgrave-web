@@ -371,7 +371,7 @@ does by its outline first, then its colour, and matches the roles of a group fig
 | Striker | close cowl, half mask, brow plate, long headband tails | dark indigo, vermilion scarf and tails | `bandit` |
 | Archer | antlers over a painted deer mask, bow, a fan of arrows above the shoulder | ochre cloth, pine cape (all pine vanished in the forest) | `poacher` |
 | Hexer | tall lacquer hat, paper charms round the brim and in a ring behind the shoulders | plum, jade marks | `hexer` |
-| Healer | round straw hat, a ring of prayer beads | pale robes, jade | not built |
+| Healer | round domed straw hat, a ring of big prayer beads | pale robes, one jade bead in six, scarf and shawl by region | `mender`, `herbalist`, `chanter`, `bonesetter`, `sutra`, `tender` (foes come with the group fights) |
 | Thrall | wide straw hat, one charm over the face: the charm commands it | straw and indigo, grey skin | `thrall` |
 
 Vermilion on a foe's body belongs to strikers. Jade is magic only.

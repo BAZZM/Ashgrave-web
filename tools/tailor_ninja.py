@@ -5,6 +5,7 @@ Each kind says what it does in a group fight by its outline, before its colour:
   striker  close cowl, half mask, long headband tails
   archer   antlers over a painted deer mask, a bow and a fan of arrows above the shoulder
   hexer    a tall lacquer hat, paper charms hung round the brim and in a ring behind the back
+  healer   a round straw hat and a ring of big prayer beads over the shoulders, pale robes
   thrall   nobody's fighter: a wide straw hat with one charm hung over the face, the charm that commands it
 Coordinates are mm from the jaw (y 0 = 1.6 m), as in tailor_cast.Cut. Shapes are rigid to one joint: the head, or
 the chest for what is carried on the back.
@@ -14,7 +15,8 @@ import math
 from tailor_modular import material
 
 SWATCHES = {"paper_charm": "EFE7D2", "vermilion": "D23A2A", "straw": "D3AE66", "straw_dark": "8A6636",
-            "lacquer": "1B1E33", "indigo": "2C3557", "steel_plate": "A9B4C6", "pine_dark": "24443A", "bow_wood": "7A4A2C"}
+            "lacquer": "1B1E33", "indigo": "2C3557", "steel_plate": "A9B4C6", "pine_dark": "24443A", "bow_wood": "7A4A2C",
+            "bead_wood": "8A3B2A"}
 SIDES = (-1, 1)
 
 
@@ -175,8 +177,52 @@ def hexer(c):
             c.face("ember", p(-20, -22, z), p(20, -14, z), p(20, -4, z), p(-20, -10, z))
 
 
+def healer(c):
+    # A dome, not the thrall's cone, over the scarf that was there already.
+    rows = [(150, 232, 226, -8), (166, 226, 220, -8), (214, 188, 182, -10), (252, 128, 124, -12), (274, 62, 60, -14), (282, 0, 0, -14)]
+    shell(c, rows, lambda r, a: "straw_dark" if r in (0, 2) else "straw")
+    shell(c, [(150, 232, 226, -8), (196, 0, 0, -10)], lambda r, a: "straw_dark")
+    c.on("chest")
+    n = 18
+    for i in range(n):  # larger and lower toward the front, where the great bead hangs
+        a = math.radians(360 * i / n)
+        front = (1 + math.cos(a)) / 2
+        x, z = 236 * math.sin(a), -30 + 218 * math.cos(a)
+        y, r = -92 - 190 * front ** 2, 30 + 10 * front
+        ink = "ember" if i % 6 == 0 else "bead_wood"
+        c.rings(ink, (x, y - r, z, r * .45, r * .45), (x, y - r * .4, z, r, r), (x, y + r * .4, z, r, r), (x, y + r, z, r * .45, r * .45), n=6)
+    ribbon(c, "vermilion", [(0, -320, 190), (-8, -400, 196), (6, -500, 190)], [26, 40, 52], (1, 0, 0))
+
+
 FOES = {"thrall": thrall, "bandit": striker, "poacher": archer, "hexer": hexer}
 # Parts left out of a piece: the two bone brooches on the archer's mantle read as eyes on the chest.
 PLAIN = {("poacher", "neck_poacher_mantle"): ("shadow", "bone_ivory")}
 # One piece in another colour than the rest of its cloth: the striker's scarf is red, his sleeves and legs are not.
 CLOTH = {("bandit", "neck_bandit_scarf"): ("cloth_indigo", "vermilion")}
+
+# The healers of group fights (docs/GROUP_FIGHTS.md): one hat and beads, the robes pale and the shawl and scarf in each
+# one's own colour. Foe ids and rig.json rows come with the group fights.
+HEALER_HAT = ("head_civ_headscarf_ash", "head_civ_headscarf_ash__healer")
+_ROBES = ["neck_civ_shawl_ash", "torso_civ_tunic_bone", "arms_civ_sleeves_bone", "skirt_civ_gown_bone"]
+_JADE = "ember:3FE0B0 "
+
+
+def _healer(face, more, build, dyes, **rest):
+    return dict(pieces=[HEALER_HAT[1], face] + _ROBES + more, default_build=build,
+                dyes=dict(p.split(":") for p in (_JADE + dyes).split()), **rest)
+
+
+HEALERS = {
+    "mender": _healer("head_face_base__nan", ["legs_civ_trousers_soot", "feet_thrall_bare", "kit_chemist"],
+                      {"lean": .6}, "cloth_bone:E4DAC0 cloth_ash:6FA07A cloth_soot:5A4A38"),
+    "herbalist": _healer("head_poacher_face", ["legs_poacher_leggings", "feet_poacher_wraps", "kit_chemist"],
+                         {"lean": .6}, "cloth_bone:D9D9B4 cloth_ash:5F7F3A cloth_white:A6A06A cloth_slate:4F5F34 cloth_navy:3B4A26"),
+    "chanter": _healer("head_hexer_face", ["hands_hexer_bare", "legs_hexer_wraps", "feet_hexer_boots", "kit_priest"],
+                       {"lean": .8}, "cloth_bone:C9DDD4 cloth_ash:2F6F6C cloth_indigo:1F5A58 cloth_white:A9D8C8"),
+    "bonesetter": _healer("head_civ_face_beard_grey_short__hobb", ["hands_heir_gloves", "legs_civ_trousers_soot", "feet_civ_boots_leather", "kit_smith"],
+                          {"broad": .8, "thick_arms": .7, "heavy": .5}, "cloth_bone:D8C9AE cloth_ash:A5762F cloth_soot:6E5A44 leather:54382A", scale=1.05),
+    "sutra": _healer("head_seer_face", ["hands_seer_gloves", "legs_seer_hose", "feet_seer_bare", "kit_clerk"],
+                     {"lean": .7}, "cloth_bone:EFE7D2 cloth_ash:C49A44 cloth_slate:9A7B3C cloth_navy:6B5324 paper_bone:F0E4C0"),
+    "tender": _healer("head_seer_face", ["hands_seer_gloves", "legs_seer_hose", "feet_seer_bare", "kit_priest"],
+                      {"lean": .7, "broad": .2}, "cloth_bone:EBD3B4 cloth_ash:C4602E cloth_slate:7A3A24 cloth_navy:4A2A22"),
+}

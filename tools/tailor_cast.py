@@ -577,6 +577,12 @@ def build(check=False):
                 c.finish(dst)
                 register(src, dst)
             o["pieces"][i] = dst
+    src, dst = tailor_ninja.HEALER_HAT
+    c = Cut(src)
+    tailor_ninja.healer(c)
+    c.finish(dst)
+    register(src, dst)
+    manifest["outfits"].update(tailor_ninja.HEALERS)
     data = (json.dumps(manifest,ensure_ascii=False,separators=(",",":"))+"\n").encode()
     if json.loads(path.read_bytes()) != manifest:
         publish(path,data,check)
