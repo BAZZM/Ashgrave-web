@@ -35,6 +35,14 @@ is x > `EAST_X` (220) and z > `EAST_Z` (-60); north of that is out of bounds. No
 | apostles (spot) | The Twelve Gobshites: a ring of twelve standing stones on the top | (346,180) |
 | skirtful (spot), missus (npc) | a cairn of dropped boulders; Rombald's Missus, the giant's wife, sat by it | (420,176) |
 
+## Tuning Rombald
+
+Every number is in the one `quest.rombald` row of `game/data/foes.json`: `max_hp` (how long), `damage` (each blow is this
+times the multiple in `combos` / `enraged`), `level` (shown on the prompt), and in `stats` `speed`, `idle_gap` (pause
+between combos), `winded_time` (your opening) and `break_per_parry` (lower: more parries to break him). After a change,
+`node tools/check.js toff-quests` prints the bot's fight time and health left (`TOFFQ duel rombald`). The bot parries far
+better than a player does, so it winning cleanly does not mean the fight is easy.
+
 ## Story hooks
 
 The giant Rombald ran from his Missus across the moor, stamped on the crag and split the Calf from the Cow; she dropped

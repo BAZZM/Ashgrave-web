@@ -7,8 +7,8 @@ const Look := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")
 
 # The same haunted violet clears with BOOOKINESS (look.gd): SMOKE is a booky region's air, DUSK its sky's lights.
-const SMOKE := {"meadow": Color("#667AB0"), "forest": Color("#34386B"), "marsh": Color("#3F5C7A"), "quarry": Color("#5E6696"), "ruins": Color("#5A4F8A"), "ashlands": Color("#5B3F8F"), "moor": Color("#5F4A7A")}
-const DUSK := {"meadow": Color("#9FB0EC"), "forest": Color("#7E86D8"), "marsh": Color("#7FB0C8"), "quarry": Color("#A6BAEA"), "ruins": Color("#B08FE0"), "moor": Color("#B49AD0")}
+const SMOKE := {"meadow": Color("#667AB0"), "forest": Color("#34386B"), "marsh": Color("#3F5C7A"), "quarry": Color("#5E6696"), "ruins": Color("#5A4F8A"), "ashlands": Color("#5B3F8F"), "moor": Color("#5F4A7A"), "strid": Color("#2C3557")}
+const DUSK := {"meadow": Color("#9FB0EC"), "forest": Color("#7E86D8"), "marsh": Color("#7FB0C8"), "quarry": Color("#A6BAEA"), "ruins": Color("#B08FE0"), "moor": Color("#B49AD0"), "strid": Color("#8FB4C0")}
 
 
 ## The cel look's trees (docs/ART_BIBLE_CEL.md): limbs are tubes [points, radius at the foot, at the tip]; an oak's crown
@@ -450,9 +450,9 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 			detail = "rye"
 			if kind == "rock" or (kind == "tree" and n % 2 == 0):
 				_put(list, "fence", p + v * 1.35, -spin, s)
-		"forest":
+		"forest", "strid":
 			detail = "bracken"
-			if kind == "tree" and n % 7 == 1:
+			if b == "forest" and kind == "tree" and n % 7 == 1:
 				load("res://land/heal.gd").waymark(job.chunk, p, spin, s)
 		"marsh":
 			detail = "sedge"
@@ -475,7 +475,7 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 	if detail == "" or kind in ["herb", "tnode", "rnode", "chest", "foe", "beast"]:
 		return
 	# Sweeps broken by open passages. Tight to the anchor on road verges.
-	var count := 1 + n % 3 if b in ["meadow", "dale", "moor", "marsh", "forest"] else 1
+	var count := 1 + n % 3 if b in ["meadow", "dale", "moor", "marsh", "forest", "strid"] else 1
 	for i in count:
 		var at := p + v.rotated(2.18 * i) * (0.6 + i * 0.52)
 		_put(list, detail, at, spin + float(i), s * (1.22 - 0.18 * i))
@@ -584,7 +584,7 @@ static func add_props(root: Node3D, rect: Rect2) -> void:
 		if not wharf:
 			# Fold the three counters into the existing town mesh and ink pass.
 			for pl in Land.PLACES:
-				if pl.type in ["smith", "task", "store"]:
+				if pl.type in ["smith", "task", "store"] and pl.pos.x < Land.EAST_X:
 					var p: Vector2 = pl.pos
 					var toward := (Land.VILLAGE - p).normalized()
 					var mid := p + toward * 1.2
