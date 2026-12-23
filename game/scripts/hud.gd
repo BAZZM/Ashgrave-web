@@ -652,8 +652,13 @@ func _draw() -> void:
 
 	_draw_banners(s)
 	if duel.e_state == Duel.EState.INTRO and duel.reward.get("short_intro", false) and not duel.paused:
+		# On a wide screen the card sits at the left under the hero's panel, clear of the foe in the middle (it lay
+		# on the foe's chest through the opening); a tall screen has no room beside the foe and keeps the middle.
 		var width := minf(590.0, s.x * 0.7)
 		var rect := Rect2((s.x - width) * 0.5, s.y * 0.39, width, 80)
+		if s.x > s.y * 1.3:
+			width = minf(430.0, s.x * 0.34)
+			rect = Rect2(26, 150, width, 80)
 		load("res://scripts/duel_marks.gd").draw_card(self, duel.reward.brief, rect, minf(1.0, duel.e_timer * 4))
 	_draw_prompts(s, ui)
 

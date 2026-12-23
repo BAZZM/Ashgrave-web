@@ -266,11 +266,27 @@ static var _fight: WeakRef
 static func fight_loading(duel: Node) -> bool:
 	_fight = weakref(duel)
 	_fighters_first(duel)
+	var loading := hidden_under(duel) or not _jobs_first.is_empty() or _joining > 0
 	for f in _fighters(duel):
 		var fig: Variant = f.get(&"_mj")
 		if fig != null and is_instance_valid(fig) and fig.get(&"_taken") != true:
-			return true
-	return hidden_under(duel) or not _jobs_first.is_empty() or _joining > 0
+			loading = true
+	if loading:
+		_held = Engine.get_process_frames()
+	return loading
+
+
+## The frame a fight last said it was held for its fighters. A held fight shows nothing moving and its clock stands
+## still, so the dressing takes most of each frame (_budget) and the wait is short: at a few milliseconds a frame a slow
+## machine ran out the whole wait (Duel.LOAD_WAIT_MS) and the foe was fought as its bare blocks.
+const HELD_MS := 40
+const HELD_MOST := 250
+static var _held := -9
+static func _budget(usual: int) -> int:
+	if _held < Engine.get_process_frames() - 1:
+		return usual
+	var frame := (Engine.get_main_loop() as SceneTree).root.get_process_delta_time() * 1000.0
+	return clampi(int(frame * 0.5), HELD_MS, HELD_MOST)
 
 
 ## The same for a fight with flanks (duel_group.gd): every one of the party counts until it wears its outfit, seen or not,
@@ -282,9 +298,12 @@ static func party_loading(duel: Node) -> bool:
 		if who != null and duel.is_ancestor_of(who):
 			_jobs_first.push_front(_jobs[i])
 			_jobs.remove_at(i)
-	return fight_loading(duel) or (duel.get(&"foes") as Array).any(func(f: Dictionary) -> bool:
+	var loading := fight_loading(duel) or (duel.get(&"foes") as Array).any(func(f: Dictionary) -> bool:
 		var mj: Variant = f.node.get(&"_mj") if is_instance_valid(f.node) else null
 		return mj != null and is_instance_valid(mj) and mj.get(&"_taken") != true)
+	if loading:
+		_held = Engine.get_process_frames()
+	return loading
 
 
 ## The hero, the foe and the foes waiting their turn. On the land and in the tower they are the world's own figures,
@@ -305,14 +324,31 @@ static func _fighters(duel: Node) -> Array[Node]:
 
 ## A fighter's jobs queued with the crowd (it stood on the land before the fight) go to the front: the crowd waits
 ## for the fight's end, and the foe in front of the player must not wait with it (it was fought as bare blocks).
+## So does a fighter waiting its turn in the crowd's line (_line: the crowd's jobs stand still through a fight, so the line
+## never moved and Big Gaz was fought as blocks to the end), and so does the figure of the crowd that is making the very
+## outfit a fighter waits for (_making). The fighters are marked `dress_first`, which _comes_first reads: whatever they
+## queue from now on goes to the front too, and their outfit does not join the line.
 static func _fighters_first(duel: Node) -> void:
+	var keys := {}
+	for f in _fighters(duel):
+		f.set_meta(&"dress_first", true)
+		var fig: Variant = f.get(&"_mj")
+		if fig != null and is_instance_valid(fig) and fig.get(&"_taken") != true and fig.get(&"_maker") != true and _making.has(fig.get(&"_made_key")):
+			keys[fig.get(&"_made_key")] = true
+	if not _line.is_empty():
+		var later: Array[Callable] = []
+		for job in _line:
+			if job.is_valid() and _comes_first(job.get_object()):
+				_jobs_first.append(job)
+			else:
+				later.append(job)
+		_line = later
 	if _jobs.is_empty():
 		return
-	var who := _fighters(duel)
 	var rest: Array[Callable] = []
 	for job in _jobs:
-		var o := job.get_object() as Node
-		if o != null and is_instance_valid(o) and who.any(func(f: Node) -> bool: return f == o or f.is_ancestor_of(o)):
+		var o: Object = job.get_object() if job.is_valid() else null
+		if o != null and (_comes_first(o) or (o.get(&"_maker") == true and keys.has(o.get(&"_made_key")))):
 			_jobs_first.append(job)
 		else:
 			rest.append(job)
@@ -675,7 +711,7 @@ static func _pump() -> void:
 	var t0 := Time.get_ticks_msec()
 	var first_only := _crowd_waits()
 	while not (_jobs_first.is_empty() and (first_only or _jobs.is_empty())):
-		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
+		var ms := _budget(JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS)  # the figure in front of the player may take more of a frame
 		var job: Callable = _jobs_first.pop_front() if not _jobs_first.is_empty() else _jobs.pop_front()
 		if job.is_valid():
 			var t1 := Time.get_ticks_msec()
@@ -2053,7 +2089,7 @@ func _merge() -> void:
 				sn.append_array(bs[s][Mesh.ARRAY_NORMAL])
 				g.bs[s][1] = sn
 		taken.append(mi)
-		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
+		if not whole and Time.get_ticks_msec() - t_slice >= _budget(JOIN_MS):
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
 			await _join_step
 			if _gone or not is_instance_valid(_msk):
@@ -2125,7 +2161,7 @@ func _merge() -> void:
 		if g.inked:
 			InkLine.gather(line, arr, g.ink, wide)
 		mats.append(g.mat)
-		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
+		if not whole and Time.get_ticks_msec() - t_slice >= _budget(JOIN_MS):
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
 			await _join_step
 			if _gone or not is_instance_valid(_msk):

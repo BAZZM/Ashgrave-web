@@ -179,7 +179,7 @@ var was_in_tower := false
 
 var started := false
 ## The longest the opening waits for the fighters' figures (_process), and when that wait ends.
-const LOAD_WAIT_MS := 8000
+const LOAD_WAIT_MS := 12000
 ## ...and this much longer for each foe beside the mark.
 const LOAD_WAIT_FLANK := 2500
 var _load_wait := 0
