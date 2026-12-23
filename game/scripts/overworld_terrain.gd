@@ -660,7 +660,7 @@ func _scatter(multi: Dictionary, mesh_key: String, mat_key: String, tint: Color,
 	var basis := Basis(Vector3.UP, spin).scaled(Vector3(size, size * squash, size))
 	multi[key][0].append(Transform3D(basis, Vector3(p.x, Land.height(p.x, p.y) - 0.05, p.y)))
 	var col := Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop"), false, Land.biome(p.x, p.y)) if Look.on() else tint
-	multi[key][1].append(col.lerp(Mats.CEL_ASH, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
+	multi[key][1].append(col.lerp(Mats.CEL_LEAF, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
 
 
 ## Which of a kind's `n` shapes stands at `p` in the cel look on the desktop tier (`first`, then "1", "2": overworld_dress.gd
@@ -697,7 +697,11 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 					_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 				return
-			_scatter(multi, "dead" + _variant(p, 3), "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
+			var shape := _variant(p, 3)
+			if Kit.dressed() and shape != "1":
+				_scatter(multi, "dead" + shape, "leaf", Color(0.2, 0.34, 0.22), p, spin, size)  # two in three are twisted pines there
+			else:
+				_scatter(multi, "dead" + shape, "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)

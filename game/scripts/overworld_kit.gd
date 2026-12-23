@@ -58,7 +58,8 @@ static func mesh(key: String) -> Mesh:
 		"trunk": m = MeshKit.lathe([[0.34, 0.0], [0.23, 0.4], [0.18, 2.2], [0.1, 3.0], [0.0, 3.1]], 7)
 		# The cel look's own trees and rocks on the desktop tier (overworld_dress.gd): a scattered tree is trunk and crown in one mesh there.
 		"oak0", "oak1", "oak2", "pine0", "pine1": m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)
-		"dead", "dead1", "dead2" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
+		"dead1" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
+		"dead", "dead2" when dressed(): m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)  # bonsai pines there
 		"rock", "rock1" when dressed(): m = dress().rock(key)
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
@@ -96,7 +97,7 @@ static func mesh(key: String) -> Mesh:
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
 			if dressed():
-				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_ASH, LEAF_LIFT))
+				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_LEAF, LEAF_LIFT))
 			else:
 				m = MeshKit.merge([[
 					[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
@@ -174,6 +175,16 @@ static func dress() -> GDScript:
 	if _dress == null:
 		_dress = load("res://scripts/overworld_dress.gd")
 	return _dress
+
+
+## The cel look's town drawn on that tier (overworld_cel_town.gd), loaded the same way.
+static var _town: GDScript
+
+
+static func town() -> GDScript:
+	if _town == null:
+		_town = load("res://scripts/overworld_cel_town.gd")
+	return _town
 
 
 ## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.
