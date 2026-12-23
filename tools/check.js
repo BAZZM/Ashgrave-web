@@ -2402,6 +2402,7 @@ scenario('hall-drum', 'the drum test hall: plain drums, quickening drums and cal
     args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
     lines: [...solved, /^HALL piece=td_one .*result=reset .*why=wrong/, /^HALL piece=td_two .*result=reset .*why=early/, /^HALL piece=td_three .*result=reset .*why=late/, /^HALL piece=td_heard .*result=woken /],
   });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 
 // The Glass Kiln's own piece and law (docs/DUNGEONS.md, "The Glass Kiln"), in the small hall test_glass.
