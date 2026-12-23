@@ -84,7 +84,7 @@
    "reward": {"gold": 150, "item": "heron_blade"},
    "leads": {"to": "lantern_vault", "say": "Cut small along the heron's blade: \"One hall for balance. One for light, under Gibbet Wood.\""},
    "return": ["wind", "no_dodge", "oath"],
-   "theme": {"kit": "water", "wall": 6.75},
+   "theme": {"kit": "water", "wall": 10.5},
    "floors": [
     {
      "start": {"room": "sw1_gate", "pos": [0, 3], "yaw": 0},
@@ -93,12 +93,12 @@
       {"id": "sw1_boat", "name": "The Boathouse", "rect": [0, 0, 26, 30], "lamps": [[12, 14]], "moon": [0, -3, 2.4]},
       {"id": "sw1_nets", "name": "The Net Room", "rect": [-30.5, 10.5, 24, 18], "lamps": [[-11, -8]]},
       {"id": "sw1_weir", "name": "The First Log", "rect": [-60, 0, 24, 39], "floor": false, "strips": [{"rect": [-60, 15, 24, 9]}, {"rect": [-60, 0, 0.9, 21.6], "beam": true}, {"rect": [-60, -15, 24, 9]}], "lamps": [[11, 18.5]], "nav": [[0, 15], [0, -15]], "moon": [-6.8, -1.5, 2.56]},
-      {"id": "sw1_sump", "name": "The Sump", "rect": [-60, 0, 24, 39], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw1_sump", "name": "The Sump", "rect": [-60, 0, 24, 39], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw1_slack", "name": "The Slack Log", "rect": [-30.5, -10.5, 24, 18], "floor": false, "strips": [{"rect": [-39.9, -10.5, 5.2, 18]}, {"rect": [-30.5, -10.5, 14.4, 1.1], "beam": true}, {"rect": [-21.1, -10.5, 5.2, 18]}], "lamps": [], "nav": [[-9.4, 0], [9.4, 0]], "pines": [[0, -8.7, 180, 1.3]]},
-      {"id": "sw1_silt", "name": "The Silt", "rect": [-30.5, -10.5, 24, 18], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw1_silt", "name": "The Silt", "rect": [-30.5, -10.5, 24, 18], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw1_chain", "name": "The Chain Walk", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
       {"id": "sw1_beam", "name": "The Long Beam", "rect": [60, 0, 24, 39], "floor": false, "laws": ["beam"], "strips": [{"rect": [60, 15, 24, 9]}, {"rect": [60, 0, 1.4, 21.6], "beam": true}, {"rect": [60, -15, 24, 9]}], "lamps": [], "nav": [[0, 15], [0, -15]], "pines": [[11.7, -3, -90, 1.59]]},
-      {"id": "sw1_flood", "name": "The Flooded Cellar", "rect": [60, 0, 24, 39], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw1_flood", "name": "The Flooded Cellar", "rect": [60, 0, 24, 39], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw1_rope", "name": "The Rope Loft", "rect": [30.5, -10.5, 24, 18], "laws": [{"law": "wind", "rate": 0.35}], "lamps": [[-11, 8]]},
       {"id": "sw1_end", "name": "The Slipway", "rect": [0, -32.5, 28, 25], "lamps": [[-13, -11.5]], "water": 0.05},
       {"id": "sw1_store", "name": "The Net Store", "rect": [-24, 30.5, 16, 12], "lamps": [[7, 5]]},
@@ -161,12 +161,12 @@
       {"id": "sw2_quay", "name": "The Inner Quay", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]], "moon": [5, -3, 2.4]},
       {"id": "sw2_land", "name": "The Weed Yard", "rect": [-30.5, 12, 24, 18], "lamps": [[-11, -8]]},
       {"id": "sw2_reach", "name": "The Broken Reach", "rect": [-60, 0, 24, 45], "floor": false, "strips": [{"rect": [-60, 17.5, 24, 10]}, {"rect": [-66, 7.4, 0.9, 10.7], "beam": true}, {"rect": [-60, 0, 22, 4.5]}, {"rect": [-54, -7.4, 0.9, 10.7], "beam": true}, {"rect": [-60, -17.5, 24, 10]}], "lamps": [[0, -1]], "nav": [[0, 16], [-6, 16], [-6, 0], [6, 0], [6, -16], [0, -16]], "pines": [[-11.7, 8, 90, 1.5]]},
-      {"id": "sw2_under", "name": "The Weed Beds", "rect": [-60, 0, 24, 45], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw2_under", "name": "The Weed Beds", "rect": [-60, 0, 24, 45], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw2_paddle", "name": "The Paddle Beam", "rect": [-30.5, -12, 24, 18], "floor": false, "laws": ["beam"], "strips": [{"rect": [-39.9, -12, 5.2, 18]}, {"rect": [-30.5, -12, 14.4, 1.4], "beam": true}, {"rect": [-21.1, -12, 5.2, 18]}], "lamps": [], "nav": [[-9.4, 0], [9.4, 0]]},
-      {"id": "sw2_wheel", "name": "Under the Paddles", "rect": [-30.5, -12, 24, 18], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw2_wheel", "name": "Under the Paddles", "rect": [-30.5, -12, 24, 18], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw2_lock", "name": "The Lock", "rect": [30.5, 12, 24, 18], "lamps": [[11, -8]], "water": 0.05},
       {"id": "sw2_race", "name": "The Mill Race", "rect": [60, 0, 24, 45], "floor": false, "strips": [{"rect": [60, 17.5, 24, 10]}, {"rect": [60, 11.2, 3.6, 2.9], "rail": true}, {"rect": [60, 7, 3.6, 5.6]}, {"rect": [60, 2.75, 12, 3.5]}, {"rect": [60, -17.5, 24, 10]}], "lamps": [], "nav": [[0, 16], [0, 2.75], [0, -16]], "moon": [7.2, 1.5, 2.4]},
-      {"id": "sw2_tail", "name": "The Tail Race", "rect": [60, 0, 24, 45], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw2_tail", "name": "The Tail Race", "rect": [60, 0, 24, 45], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw2_mill", "name": "The Wheel Room", "rect": [30.5, -12, 24, 18], "laws": ["no_dodge"], "lamps": [[-11, 8]]},
       {"id": "sw2_end", "name": "The Head Gate", "rect": [0, -32.5, 28, 25], "lamps": [[-13, -11.5]], "water": 0.05},
       {"id": "sw2_vault", "name": "The Miller's Box", "rect": [-24, 32, 16, 12], "lamps": [[7, 5]]},
@@ -235,16 +235,16 @@
       {"id": "sw3_rest", "name": "The Last Dry Room", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
       {"id": "sw3_weir", "name": "The Weir", "rect": [-30.5, 10.5, 24, 18], "lamps": [[-11, -8]]},
       {"id": "sw3_posts", "name": "The Heron's Steps", "rect": [-60, 0, 24, 39], "floor": false, "strips": [{"rect": [-60, 15, 24, 9]}, {"rect": [-60, 5.6, 0.9, 10.3], "beam": true}, {"rect": [-60, -6.2, 0.9, 9.1], "beam": true}, {"rect": [-60, -15, 24, 9]}], "lamps": [], "nav": [[0, 15], [0, 0.75], [0, -2.1, 1], [0, -15]], "moon": [5.2, 2.25, 2.88], "pines": [[-11.7, -4.5, 90, 1.74]]},
-      {"id": "sw3_under", "name": "The Reeds", "rect": [-60, 0, 24, 39], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw3_under", "name": "The Reeds", "rect": [-60, 0, 24, 39], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw3_sway", "name": "The Heron's Reach", "rect": [-30.5, -10.5, 24, 18], "floor": false, "strips": [{"rect": [-39.9, -10.5, 5.2, 18]}, {"rect": [-30.5, -10.5, 14.4, 0.9], "beam": true}, {"rect": [-21.1, -10.5, 5.2, 18]}], "lamps": [], "nav": [[-9.4, 0], [9.4, 0]]},
-      {"id": "sw3_mud", "name": "The Heron's Larder", "rect": [-30.5, -10.5, 24, 18], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw3_mud", "name": "The Heron's Larder", "rect": [-30.5, -10.5, 24, 18], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw3_twin", "name": "The Chain Room", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
       {"id": "sw3_span", "name": "The Open Weir", "rect": [60, 0, 24, 39], "floor": false, "laws": ["no_dodge", "wind"], "strips": [{"rect": [60, 15, 24, 9]}, {"rect": [60, 9.2, 3.2, 3.2], "rail": true}, {"rect": [60, -1.6, 3.2, 18.6]}, {"rect": [60, -15, 24, 9]}], "lamps": [], "nav": [[0, 15], [0, -15]], "moon": [-7.6, 3, 2.56], "pines": [[11.7, 4.5, -90, 1.74]]},
-      {"id": "sw3_race", "name": "Under the Weir", "rect": [60, 0, 24, 39], "y": -4, "wall": 10.35, "water": 0.1, "lamps": []},
+      {"id": "sw3_race", "name": "Under the Weir", "rect": [60, 0, 24, 39], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
       {"id": "sw3_racks", "name": "The Drying Racks", "rect": [30.5, -10.5, 24, 18], "laws": [{"law": "wind", "rate": 0.6}], "lamps": [[-11, 8]]},
       {"id": "sw3_door", "name": "The Warden's Weir", "rect": [0, -32.5, 28, 25], "lamps": [[-13, 11.5]], "water": 0.05},
-      {"id": "sw3_still", "name": "Still Water", "rect": [0, -68, 36, 36], "floor": false, "laws": ["beam", {"law": "stands", "back": 3.38, "guard": 4.4, "order": [{"law": "wind", "rate": 0.35}, {"law": "wind", "rate": 0.8}, {"law": "wind", "rate": 1.3}], "say": ["It lands on one foot, further out. The wind gets up.", "The end of the beam. The wind is in both your sleeves now."]}], "strips": [{"rect": [0, -52.25, 16, 4.5]}, {"rect": [0, -67.25, 1.4, 25.5], "beam": true}, {"rect": [0, -83, 18, 6]}], "lamps": [[-6.8, 15.9]], "open": true, "nav": [[0, 15.75], [0, -14.4]], "moon": [0, 0, 6.72], "pines": [[-17.7, 4.5, 90, 2.32], [17.7, -7.5, -90, 2.4], [-17.7, -13.5, 90, 1.59]]},
-      {"id": "sw3_deep", "name": "Under Still Water", "rect": [0, -68, 36, 36], "y": -4, "wall": 10.35, "water": 0.12, "lamps": [[13, 16.8]]},
+      {"id": "sw3_still", "wall": 13.5, "name": "Still Water", "rect": [0, -68, 36, 36], "floor": false, "laws": ["beam", {"law": "stands", "back": 3.38, "guard": 4.4, "order": [{"law": "wind", "rate": 0.35}, {"law": "wind", "rate": 0.8}, {"law": "wind", "rate": 1.3}], "say": ["It lands on one foot, further out. The wind gets up.", "The end of the beam. The wind is in both your sleeves now."]}], "strips": [{"rect": [0, -52.25, 16, 4.5]}, {"rect": [0, -67.25, 1.4, 25.5], "beam": true}, {"rect": [0, -83, 18, 6]}], "lamps": [[-6.8, 15.9]], "open": true, "nav": [[0, 15.75], [0, -14.4]], "moon": [0, 0, 6.72], "pines": [[-17.7, 4.5, 90, 2.32], [17.7, -7.5, -90, 2.4], [-17.7, -13.5, 90, 1.59]]},
+      {"id": "sw3_deep", "name": "Under Still Water", "rect": [0, -68, 36, 36], "y": -4, "wall": 17.5, "water": 0.12, "lamps": [[13, 16.8]]},
       {"id": "sw3_vault", "name": "The Root Cellar", "rect": [-24, 30.5, 16, 12], "lamps": [[7, 5]]},
       {"id": "sw3_eyrie", "name": "The Spare Chains", "rect": [24, 30.5, 16, 12], "lamps": []}
      ],
@@ -317,7 +317,7 @@
    "reward": {"gold": 320, "item": "wickkeepers_hood"},
    "leads": {"to": "paper_keep", "say": "Stitched inside the hood: \"One hall for light. One for reading, under Kingsrubble.\""},
    "return": ["oath", "wind", "no_dodge"],
-   "theme": {"kit": "vault", "wall": 7.2},
+   "theme": {"kit": "vault", "wall": 11},
    "floors": [
     {
      "start": {"room": "lv1_door", "pos": [0, 3], "yaw": 0},
@@ -381,9 +381,9 @@
       {"id": "lv2_rest", "name": "The Wick Store", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]], "nav": [[-9, -10.5], [-9, 10.5], [9, 10.5], [9, -10.5], [-9, -10.5]]},
       {"id": "lv2_dark", "name": "The Shutter Room", "rect": [-30.5, 10.5, 24, 18], "dark": true, "laws": ["dark"], "lamps": []},
       {"id": "lv2_span", "name": "The Well of Lanterns", "rect": [-60, 0, 24, 39], "floor": false, "strips": [{"rect": [-60, 15, 24, 9]}, {"rect": [-60, 0, 3, 21.6]}, {"rect": [-66.2, 0, 9.6, 2.6]}, {"rect": [-53.8, 0, 9.6, 2.6]}, {"rect": [-60, -15, 24, 9]}], "lamps": [[-11, 18.5]], "nav": [[0, 15], [0, 0], [-9.2, 0], [0, 0], [9.2, 0], [0, 0], [0, -15]]},
-      {"id": "lv2_pit", "name": "The Well Floor", "rect": [-60, 0, 24, 39], "y": -4, "wall": 10.8, "lamps": [[-11, 18.5]]},
+      {"id": "lv2_pit", "name": "The Well Floor", "rect": [-60, 0, 24, 39], "y": -4, "wall": 14.6, "lamps": [[-11, 18.5]]},
       {"id": "lv2_bridge", "name": "The Lit Bridge", "rect": [-30.5, -10.5, 24, 18], "floor": false, "strips": [{"rect": [-40.5, -10.5, 4, 18]}, {"rect": [-35.5, -13.5, 6.4, 1.1], "beam": true}, {"rect": [-30.5, -10.5, 4.4, 12]}, {"rect": [-25.5, -7, 6.4, 1.1], "beam": true}, {"rect": [-20.5, -10.5, 4, 18]}], "lamps": [], "nav": [[-10, -3], [0, -3], [0, 3.5], [10, 3.5]]},
-      {"id": "lv2_ash", "name": "The Ash Floor", "rect": [-30.5, -10.5, 24, 18], "y": -4, "wall": 10.8, "lamps": []},
+      {"id": "lv2_ash", "name": "The Ash Floor", "rect": [-30.5, -10.5, 24, 18], "y": -4, "wall": 14.6, "lamps": []},
       {"id": "lv2_court", "name": "The Second Court", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
       {"id": "lv2_moths", "name": "The Moth Hall", "rect": [60, 0, 24, 39], "lamps": [[-11, 18.5]], "nav": [[-8, 14.5], [0, 3], [-8, -9], [-8, -14.5]]},
       {"id": "lv2_dusk", "name": "The Dusk Room", "rect": [30.5, -10.5, 24, 18], "dark": true, "lamps": [], "laws": ["dark"]},
@@ -449,13 +449,13 @@
       {"id": "lv3_rest", "name": "The Trimming Room", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]], "nav": [[-9, -10.5], [-9, 10.5], [9, 10.5], [9, -10.5], [-9, -10.5]]},
       {"id": "lv3_hush", "name": "The Hushed Row", "rect": [-30.5, 10.5, 24, 18], "laws": ["quiet"], "lamps": [[-11, -8]]},
       {"id": "lv3_blind", "name": "The Blind Bridge", "rect": [-60, 0, 24, 39], "floor": false, "dark": true, "laws": ["beam", "dark"], "strips": [{"rect": [-60, 15, 24, 9]}, {"rect": [-60, 0, 1.4, 21.6], "beam": true}, {"rect": [-60, -15, 24, 9]}], "lamps": [[-5.6, 17]], "nav": [[0, 15], [0, -15]]},
-      {"id": "lv3_soot", "name": "The Soot Floor", "rect": [-60, 0, 24, 39], "y": -4, "wall": 10.8, "lamps": []},
+      {"id": "lv3_soot", "name": "The Soot Floor", "rect": [-60, 0, 24, 39], "y": -4, "wall": 14.6, "lamps": []},
       {"id": "lv3_blot", "name": "The Blotted Lamps", "rect": [-30.5, -10.5, 24, 18], "dark": true, "laws": ["dark"], "lamps": []},
       {"id": "lv3_quench", "name": "The Quenching Room", "rect": [30.5, 10.5, 24, 18], "dark": true, "laws": ["dark"], "lamps": []},
       {"id": "lv3_volley", "name": "The Burning Volley", "rect": [60, 0, 24, 39], "lamps": [[-11, 18.5]], "nav": [[-8, 14.5], [0, 3], [-8, -9], [-8, -14.5]]},
       {"id": "lv3_walk", "name": "The Volley Walk", "rect": [30.5, -10.5, 24, 18], "laws": ["quiet"], "lamps": [[-11, 8]]},
       {"id": "lv3_ring", "name": "The Breaker's Ring", "rect": [0, -32.75, 30, 25.5], "lamps": [[14, 11.75]]},
-      {"id": "lv3_count", "name": "The Counting Room", "rect": [0, -65.5, 32, 30], "lamps": [[-14, 13], [14, 13]], "laws": [{"law": "stands", "guard": 3.4, "rest": 16, "order": ["", {"law": "dark", "unless": "piece:lv3_wicks"}, {"law": "dark", "unless": "piece:lv3_wicks"}]}]},
+      {"id": "lv3_count", "wall": 14, "name": "The Counting Room", "rect": [0, -65.5, 32, 30], "lamps": [[-14, 13], [14, 13]], "laws": [{"law": "stands", "guard": 3.4, "rest": 16, "order": ["", {"law": "dark", "unless": "piece:lv3_wicks"}, {"law": "dark", "unless": "piece:lv3_wicks"}]}]},
       {"id": "lv3_vault", "name": "The Glass Room", "rect": [0, 26, 16, 12], "lamps": []},
       {"id": "lv3_trim", "name": "The Trimmings", "rect": [24, 30.5, 16, 12], "lamps": []}
      ],
@@ -517,7 +517,7 @@
    "reward": {"gold": 650, "item": "unwritten_pair"},
    "leads": {"to": "twelve", "say": "Etched on the two blades, half on each: \"Three halls make a pupil. The twelve are under the stones on the moor.\""},
    "return": ["dark", "wind", "no_dodge"],
-   "theme": {"kit": "paper", "wall": 6.9},
+   "theme": {"kit": "paper", "wall": 10.5},
    "floors": [
     {
      "start": {"room": "pk1_porch", "pos": [0, 3], "yaw": 0},
@@ -536,7 +536,7 @@
       {"id": "pk1_end", "name": "The Stair House", "rect": [0, -52, 20, 12], "lamps": []},
       {"id": "pk1_vault", "name": "The Seal Press", "rect": [-26.5, -34.75, 16, 12], "lamps": []},
       {"id": "pk1_store", "name": "The Ink Store", "rect": [30.5, 34.75, 16, 12], "lamps": []},
-      {"id": "pk1_bin", "name": "The Waste Bin", "rect": [-60, 14.25, 24, 20], "y": -4, "wall": 10.5, "lamps": []}
+      {"id": "pk1_bin", "name": "The Waste Bin", "rect": [-60, 14.25, 24, 20], "y": -4, "wall": 14.1, "lamps": []}
      ],
      "links": [
       {"id": "pk1_l1", "a": "pk1_porch", "b": "pk1_fold", "rect": [0, 17.25, 6, 5.1], "door": {"opens_on": ["piece:pk1_sign"], "hint": "Three strokes, and no brush.", "axis": "z"}, "axis": "z"},
@@ -612,9 +612,9 @@
       {"id": "pk2_end", "name": "The Stair House", "rect": [0, -52, 20, 12], "lamps": []},
       {"id": "pk2_vault", "name": "The Stamp Room", "rect": [30.5, 34.75, 16, 12], "lamps": []},
       {"id": "pk2_seams", "name": "The Glue Cellar", "rect": [-84.5, 14.25, 16, 12], "lamps": []},
-      {"id": "pk2_pulp", "name": "The Pulp Floor", "rect": [-30.5, 14.25, 26, 20], "y": -4, "wall": 10.5, "lamps": []},
-      {"id": "pk2_sump", "name": "Under the Lines", "rect": [-60, -12, 24, 23.5], "y": -4, "wall": 10.5, "lamps": []},
-      {"id": "pk2_shreds", "name": "The Shreds", "rect": [60, -12, 24, 23.5], "y": -4, "wall": 10.5, "lamps": []}
+      {"id": "pk2_pulp", "name": "The Pulp Floor", "rect": [-30.5, 14.25, 26, 20], "y": -4, "wall": 14.1, "lamps": []},
+      {"id": "pk2_sump", "name": "Under the Lines", "rect": [-60, -12, 24, 23.5], "y": -4, "wall": 14.1, "lamps": []},
+      {"id": "pk2_shreds", "name": "The Shreds", "rect": [60, -12, 24, 23.5], "y": -4, "wall": 14.1, "lamps": []}
      ],
      "links": [
       {"id": "pk2_a1", "a": "pk2_rest", "b": "pk2_tear", "rect": [-15.25, 9.6, 5.1, 6], "axis": "x"},
@@ -688,12 +688,12 @@
       {"id": "pk3_palimpsest", "name": "The Palimpsest", "rect": [60, -12, 24, 23.5], "lamps": [[11, 10.5]]},
       {"id": "pk3_ink", "name": "The Inkstone", "rect": [30.5, -12, 26, 23.5], "lamps": []},
       {"id": "pk3_fold", "name": "The Last Fold", "rect": [0, -30.5, 28, 22], "laws": ["no_dodge"], "lamps": []},
-      {"id": "pk3_name", "name": "The Name", "rect": [0, -61, 32, 30], "lamps": [[-14.5, 13.5], [14.5, 13.5]], "laws": [{"law": "stands", "guard": 5.6, "order": [{"law": "form", "order": "RUL", "ink": "shown"}, {"law": "form", "order": "RULR", "ink": "shown"}, {"law": "form", "order": "RULRL", "ink": "hidden"}], "say": ["It writes one stroke more.", "One stroke more, and the ink dries. Remember it."]}]},
+      {"id": "pk3_name", "wall": 13.5, "name": "The Name", "rect": [0, -61, 32, 30], "lamps": [[-14.5, 13.5], [14.5, 13.5]], "laws": [{"law": "stands", "guard": 5.6, "order": [{"law": "form", "order": "RUL", "ink": "shown"}, {"law": "form", "order": "RULR", "ink": "shown"}, {"law": "form", "order": "RULRL", "ink": "hidden"}], "say": ["It writes one stroke more.", "One stroke more, and the ink dries. Remember it."]}]},
       {"id": "pk3_vault", "name": "The Unsent Letters", "rect": [-30.5, 34.75, 16, 12], "lamps": []},
       {"id": "pk3_stack", "name": "The Pulpwood Stack", "rect": [26.5, -34.75, 16, 12], "lamps": []},
-      {"id": "pk3_blot", "name": "The Blot", "rect": [-60, 14.25, 24, 20], "y": -4, "wall": 10.5, "water": 0.08, "lamps": []},
+      {"id": "pk3_blot", "name": "The Blot", "rect": [-60, 14.25, 24, 20], "y": -4, "wall": 14.1, "water": 0.08, "lamps": []},
       {"id": "pk3_erased", "name": "The Erased Room", "rect": [-84.5, 14.25, 16, 12], "y": -4, "lamps": []},
-      {"id": "pk3_gutter", "name": "The Gutter", "rect": [30.5, 14.25, 26, 20], "y": -4, "wall": 10.5, "lamps": []}
+      {"id": "pk3_gutter", "name": "The Gutter", "rect": [30.5, 14.25, 26, 20], "y": -4, "wall": 14.1, "lamps": []}
      ],
      "links": [
       {"id": "pk3_a1", "a": "pk3_rest", "b": "pk3_long", "rect": [-15.25, 9.6, 5.1, 6], "axis": "x"},
@@ -769,15 +769,15 @@
    "entrance": {"quest": "hall_moor", "needs_place": "apostles", "place": "apostles", "at": [3.5, 4.5], "yaw": 0},
    "reward": {"gold": 900, "item": "cairn_plate"},
    "return": ["wind", "oath", "no_dodge"],
-   "theme": {"kit": "moor", "wall": 6.9},
+   "theme": {"kit": "moor", "wall": 10.5},
    "floors": [
     {
      "start": {"room": "tw1_ring", "pos": [0, 13.12], "yaw": 0},
      "rooms": [
-      {"id": "tw1_ring", "name": "The First Ring", "rect": [0, 0, 34, 32], "wall": 8.1, "nav": [[11.05, 8.8], [11.05, 0], [11.05, -8.8], [9.35, -10.4], [0, -10.4], [-9.35, -10.4], [-11.05, -8.8], [-11.05, 0], [-11.05, 8.8], [-8.5, 10.4], [0, 10.88], [8.5, 10.4], [11.05, 8.8]], "lamps": []},
+      {"id": "tw1_ring", "name": "The First Ring", "rect": [0, 0, 34, 32], "wall": 11.7, "nav": [[11.05, 8.8], [11.05, 0], [11.05, -8.8], [9.35, -10.4], [0, -10.4], [-9.35, -10.4], [-11.05, -8.8], [-11.05, 0], [-11.05, 8.8], [-8.5, 10.4], [0, 10.88], [8.5, 10.4], [11.05, 8.8]], "lamps": []},
       {"id": "tw1_poise", "name": "The Stone of Balance", "rect": [-11.5, -28.5, 20, 16], "laws": ["no_dodge"], "lamps": []},
       {"id": "tw1_span", "name": "Two Logs", "rect": [-11.5, -59, 20, 36], "floor": false, "lamps": [[8.6, 16.5]], "strips": [{"rect": [-11.5, -43.25, 20, 4.5]}, {"rect": [-14.5, -51, 0.95, 11], "beam": true}, {"rect": [-11.5, -58.5, 12, 4]}, {"rect": [-8.5, -66.5, 0.95, 12], "beam": true}, {"rect": [-11.5, -74.75, 20, 4.5]}], "nav": [[0, 15.75], [-3, 14.5], [-3, 2.2], [-3, 0.5], [3, 0.5], [3, -0.4], [3, -14.6], [0, -15.75]]},
-      {"id": "tw1_drop", "name": "Under Balance", "rect": [-11.5, -59, 20, 36], "y": -4, "wall": 10.5, "lamps": []},
+      {"id": "tw1_drop", "name": "Under Balance", "rect": [-11.5, -59, 20, 36], "y": -4, "wall": 14.1, "lamps": []},
       {"id": "tw1_wicks", "name": "The Stone of Flame", "rect": [11.5, -28.5, 20, 16], "lamps": []},
       {"id": "tw1_lamps", "name": "Five Lanterns", "rect": [11.5, -53, 20, 24], "floor": false, "strips": [{"rect": [11.5, -46.5, 20, 11]}, {"rect": [11.5, -54, 6, 4], "y": -1.2, "y2": 0, "axis": "z"}, {"rect": [11.5, -58.5, 20, 13], "y": -1.2}], "nav": [[0, 8.5], [0, 1.7], [0, -3.6], [0, -6]], "lamps": []},
       {"id": "tw1_letters", "name": "The Stone of Signs", "rect": [-30.5, 6, 18, 18], "lamps": []},
@@ -823,13 +823,13 @@
     {
      "start": {"room": "tw2_ring", "pos": [0, 13.12], "yaw": 0},
      "rooms": [
-      {"id": "tw2_ring", "name": "The Second Ring", "rect": [0, 0, 34, 32], "wall": 8.1, "nav": [[11.05, 8.8], [11.05, 0], [11.05, -8.8], [9.35, -10.4], [0, -10.4], [-9.35, -10.4], [-11.05, -8.8], [-11.05, 0], [-11.05, 8.8], [-8.5, 10.4], [0, 10.88], [8.5, 10.4], [11.05, 8.8]], "lamps": []},
+      {"id": "tw2_ring", "name": "The Second Ring", "rect": [0, 0, 34, 32], "wall": 11.7, "nav": [[11.05, 8.8], [11.05, 0], [11.05, -8.8], [9.35, -10.4], [0, -10.4], [-9.35, -10.4], [-11.05, -8.8], [-11.05, 0], [-11.05, 8.8], [-8.5, 10.4], [0, 10.88], [8.5, 10.4], [11.05, 8.8]], "lamps": []},
       {"id": "tw2_race", "name": "The Stone of Haste", "rect": [-11.5, -28.5, 20, 16], "lamps": []},
       {"id": "tw2_leaves", "name": "Two Floors of Leaves", "rect": [-11.5, -59, 20, 36], "floor": false, "lamps": [[8.6, 16.5]], "strips": [{"rect": [-11.5, -43.25, 20, 4.5]}, {"rect": [-11.5, -58.5, 12, 4]}, {"rect": [-11.5, -74.75, 20, 4.5]}], "nav": [[0, 15.75], [0, 0.5], [0, -15.75]]},
-      {"id": "tw2_under", "name": "Under Haste", "rect": [-11.5, -59, 20, 36], "y": -4, "wall": 10.5, "lamps": []},
+      {"id": "tw2_under", "name": "Under Haste", "rect": [-11.5, -59, 20, 36], "y": -4, "wall": 14.1, "lamps": []},
       {"id": "tw2_edge", "name": "The Stone of Nerve", "rect": [11.5, -28.5, 20, 16], "laws": ["no_dodge"], "lamps": []},
       {"id": "tw2_beam", "name": "Two on the Beam", "rect": [11.5, -59, 20, 36], "floor": false, "laws": ["beam"], "lamps": [[-8.6, 16.5]], "strips": [{"rect": [11.5, -43.25, 20, 4.5]}, {"rect": [14.5, -51, 1.4, 11], "beam": true}, {"rect": [11.5, -58.5, 12, 4]}, {"rect": [8.5, -66.5, 1.4, 12], "beam": true}, {"rect": [11.5, -74.75, 20, 4.5]}], "nav": [[0, 15.75], [3, 14.5], [3, 2.2], [3, 0.5], [-3, 0.5], [-3, -0.4], [-3, -14.6], [0, -15.75]]},
-      {"id": "tw2_pit", "name": "Under Nerve", "rect": [11.5, -59, 20, 36], "y": -4, "wall": 10.5, "lamps": []},
+      {"id": "tw2_pit", "name": "Under Nerve", "rect": [11.5, -59, 20, 36], "y": -4, "wall": 14.1, "lamps": []},
       {"id": "tw2_quiver", "name": "The Stone of Return", "rect": [-30.5, 6, 18, 18], "lamps": []},
       {"id": "tw2_bolts", "name": "The Statue's Volley", "rect": [-55, 6, 22, 20], "lamps": [[10, -9]]},
       {"id": "tw2_wheel", "name": "The Stone of Weight", "rect": [30.5, 6, 18, 18], "lamps": []},
@@ -879,10 +879,10 @@
     {
      "start": {"room": "tw2b_ring", "pos": [0, 12.2], "yaw": 0},
      "rooms": [
-      {"id": "tw2b_ring", "name": "The Third Ring", "rect": [0, 0, 34, 32], "wall": 8.1, "nav": [[11.05, 8.8], [11.05, 0], [11.05, -8.8], [9.35, -10.4], [0, -10.4], [-9.35, -10.4], [-11.05, -8.8], [-11.05, 0], [-11.05, 8.8], [-8.5, 10.4], [0, 10.88], [8.5, 10.4], [11.05, 8.8]], "lamps": []},
+      {"id": "tw2b_ring", "name": "The Third Ring", "rect": [0, 0, 34, 32], "wall": 11.7, "nav": [[11.05, 8.8], [11.05, 0], [11.05, -8.8], [9.35, -10.4], [0, -10.4], [-9.35, -10.4], [-11.05, -8.8], [-11.05, 0], [-11.05, 8.8], [-8.5, 10.4], [0, 10.88], [8.5, 10.4], [11.05, 8.8]], "lamps": []},
       {"id": "tw2b_lee", "name": "The Stone of Wind", "rect": [-11.5, -28.5, 20, 16], "laws": ["wind"], "lamps": []},
       {"id": "tw2b_gale", "name": "Two Walks in the Wind", "rect": [-11.5, -59, 20, 36], "floor": false, "lamps": [[8.6, 16.5]], "strips": [{"rect": [-11.5, -43.25, 20, 4.5]}, {"rect": [-14.5, -51, 3, 11]}, {"rect": [-11.5, -58.5, 12, 4]}, {"rect": [-8.5, -66.5, 2.8, 12]}, {"rect": [-11.5, -74.75, 20, 4.5]}], "nav": [[0, 15.75], [-3, 14.5], [-3, 2.2], [-3, 0.5], [3, 0.5], [3, -0.4], [3, -14.6], [0, -15.75]]},
-      {"id": "tw2b_hollow", "name": "Under Wind", "rect": [-11.5, -59, 20, 36], "y": -4, "wall": 10.5, "lamps": []},
+      {"id": "tw2b_hollow", "name": "Under Wind", "rect": [-11.5, -59, 20, 36], "y": -4, "wall": 14.1, "lamps": []},
       {"id": "tw2b_glass", "name": "The Stone of Self", "rect": [11.5, -28.5, 20, 16], "lamps": []},
       {"id": "tw2b_ink", "name": "Who You Are", "rect": [11.5, -53, 20, 24], "lamps": [[-9, 10.5]]},
       {"id": "tw2b_chime", "name": "The Stone of Order", "rect": [-30.5, 6, 18, 18], "lamps": []},
@@ -937,8 +937,8 @@
      "start": {"room": "tw3_rest", "pos": [0, 4.5], "yaw": 0},
      "rooms": [
       {"id": "tw3_rest", "name": "The Foot of the Well", "rect": [0, 0, 24, 21], "lamps": [[-11, -9.5]], "moon": [5.2, -1.5, 2.4]},
-      {"id": "tw3_stage", "name": "The Thirteenth", "rect": [0, -36, 32, 36], "floor": false, "wall": 9, "strips": [{"rect": [0, -20.25, 30.8, 4.5]}, {"rect": [0, -33.75, 4.2, 22.5], "beam": true, "look": "stone"}, {"rect": [0, -49.5, 30.8, 9]}], "lamps": [[-14, 15.9], [14, 15.9]], "nav": [[0, 15.75], [0, -13.5]], "laws": [{"law": "stands", "guard": 5.0, "back": 2.34, "order": ["beam", "dark", {"law": "form", "order": "LURLRD", "ink": "shown"}], "say": ["It turns, and the light goes with it.", "It turns again. This is all it ever learned, and it shows you."]}]},
-      {"id": "tw3_deep", "name": "The Bottom of the Shaft", "rect": [0, -36, 32, 36], "y": -4, "wall": 10.5, "water": 0.08, "lamps": []}
+      {"id": "tw3_stage", "name": "The Thirteenth", "rect": [0, -36, 32, 36], "floor": false, "wall": 15.6, "strips": [{"rect": [0, -20.25, 30.8, 4.5]}, {"rect": [0, -33.75, 4.2, 22.5], "beam": true, "look": "stone"}, {"rect": [0, -49.5, 30.8, 9]}], "lamps": [[-14, 15.9], [14, 15.9]], "nav": [[0, 15.75], [0, -13.5]], "laws": [{"law": "stands", "guard": 5.0, "back": 2.34, "order": ["beam", "dark", {"law": "form", "order": "LURLRD", "ink": "shown"}], "say": ["It turns, and the light goes with it.", "It turns again. This is all it ever learned, and it shows you."]}]},
+      {"id": "tw3_deep", "name": "The Bottom of the Shaft", "rect": [0, -36, 32, 36], "y": -4, "wall": 19.6, "water": 0.08, "lamps": []}
      ],
      "links": [
       {"id": "tw3_a", "a": "tw3_rest", "b": "tw3_stage", "rect": [0, -14.25, 6, 8.1], "axis": "z"},
