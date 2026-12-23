@@ -362,3 +362,16 @@ stands low so the town, keep, moon and tower fill the screen. The old paper stri
 loading picture is made by `tools/make_splash.py` from a painting of the town.
 
 Not done: foes, icons, cutscene paintings, menus (a separate change), names and story.
+
+**Foes** (first four, 23 Dec; `tools/tailor_ninja.py`, written into the pieces by `tools/tailor_cast.py`). A foe says what it
+does by its outline first, then its colour, and matches the roles of a group fight:
+
+| Role | Outline | Colour | Now |
+| --- | --- | --- | --- |
+| Striker | close cowl, half mask, brow plate, long headband tails | dark indigo, vermilion scarf and tails | `bandit` |
+| Archer | antlers over a painted deer mask, bow, a fan of arrows above the shoulder | ochre cloth, pine cape (all pine vanished in the forest) | `poacher` |
+| Hexer | tall lacquer hat, paper charms round the brim and in a ring behind the shoulders | plum, jade marks | `hexer` |
+| Healer | round domed straw hat, a ring of big prayer beads | pale robes, one jade bead in six, scarf and shawl by region | `mender`, `herbalist`, `chanter`, `bonesetter`, `sutra`, `tender` (foes come with the group fights) |
+| Thrall | wide straw hat, one charm over the face: the charm commands it | straw and indigo, grey skin | `thrall` |
+
+Vermilion on a foe's body belongs to strikers. Jade is magic only.

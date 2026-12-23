@@ -45,7 +45,7 @@
    "parts": [["Dirk", "weapon"], ["LA_AntlerSkull", "helm"], ["LA_FurCloak", "cloak"], ["LA_Longbow", "back"]]},
   "hexer": {"base": "mage", "head": 0.8, "bulk": 0.82, "tall": 1.0, "hunch": 8.0, "arm": 1.15, "clash": 1.3, "rust": 0.3, "fire": "accent", "fire_k": 1.0,
    "shape": {"spine": [0.8, 1.3, 0.8], "upperarm": [0.75, 1.2, 0.75], "lowerarm": [0.75, 1.2, 0.75], "upperleg": [0.8, 1.2, 0.8], "lowerleg": [0.8, 1.15, 0.8]},
-   "parts": [["LA_HexFlame", "weapon"], ["LA_HexHood", "helm"], ["LA_HexShroud", "cloak"], ["LA_HexBones", "mantle"]]},
+   "parts": [["LA_HexFlame", "weapon", 0.6], ["LA_HexHood", "helm"], ["LA_HexShroud", "cloak"], ["LA_HexBones", "mantle"]]},
   "seer": {"base": "mage", "head": 0.78, "bulk": 0.88, "tall": 1.06, "hunch": 3.0, "arm": 1.04, "clash": 1.3, "rust": 0.1, "fire": "eye", "fire_k": 1.4,
    "shape": {"spine": [0.9, 1.2, 0.9], "upperleg": [0.9, 1.2, 0.9]},
    "parts": [["LA_CrookLantern", "weapon"], ["LA_PageHood", "helm"], ["LA_PageRobe", "cloak"]]},
