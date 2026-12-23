@@ -49,6 +49,7 @@ const GROUP := {
 	flank_dmg = [2.6, 2.6],
 	## ...but never more than this share of the hero's full health in one blow (before GAP)
 	flank_most = 0.25,
+	flasks = 1,                  # flasks the hero may drink in one group fight (owner to judge; a big number = no limit)
 	## every blow of a group, for each level the foe is above the hero past GAP.free: this much more on top of GAP.dmg
 	gap_dmg = 0.2,
 	## a flank's shot sent back perfectly hurts it this many times more than READ.deflect_mult alone

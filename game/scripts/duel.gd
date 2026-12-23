@@ -85,6 +85,8 @@ var glance := 0.0
 ## Levels the foe stands above the hero past the free ones (Tune.GAP): 0 when matched, in the tutorial and in PvP.
 var gap := 0.0
 var _defence := 0.0
+## Flasks drunk in this fight (a group fight allows Tune.GROUP.flasks).
+var _group_flasks := 0
 
 
 ## Armour glances and the level gap follow whoever strikes: the mark (no arguments; after a change of mark too), or a
@@ -969,7 +971,9 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 	fx._hitstop(0.07)
 	fx._buzz(60)
 	posture.p_gain(float(Tune.B1.p_gain_hit) * dmg)
-	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0:
+	if p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group != null and _group_flasks < int(group.num("flasks")):
+		teach("flask1", "HURT. ONE FLASK A GROUP FIGHT: PRESS Q." if hud._desk() else "HURT. ONE FLASK A GROUP FIGHT: TAP IT.")
+	elif p_hp > 0.0 and p_hp < player_max_hp * 0.4 and int(Run.data.potions) > 0 and group == null:
 		teach("flask", "HURT. DRINK: PRESS Q." if hud._desk() else "HURT. DRINK: TAP THE FLASK.")
 	if p_hp <= 0.0 and tutorial:
 		p_hp = 1.0
@@ -1650,6 +1654,11 @@ func input_potion() -> void:
 		return
 	if int(Run.data.potions) <= 0 or p_hp >= player_max_hp or law_stops("flask"):
 		return
+	# A group fight allows Tune.GROUP.flasks of them (one): sloppy play is not drunk away while everyone attacks.
+	if group != null and _group_flasks >= int(group.num("flasks")):
+		hud.banner("ONE FLASK A GROUP FIGHT", Color(0.5, 1.0, 0.6), 0.9)
+		return
+	_group_flasks += 1
 	Run.data.potions -= 1
 	_taught("flask")
 	p_hp = minf(p_hp + player_max_hp * 0.45, player_max_hp)

@@ -260,3 +260,13 @@ owner's project files. Pressure is flank beats per 10 s while two or more foes s
 - `gap_dmg` adds to `GAP.dmg` in group fights only: a hero five levels short wins about six in ten.
 - Known misses against the targets: a bot that misses half its answers still wins most fights (its flask saves it), and
   breaking the chants shortens a fight more than it saves health.
+
+## Follow-ups, 23 Dec
+
+- **One flask a group fight** (`Tune.GROUP.flasks`, 1): a bot missing half its parries was winning on flasks. The flask
+  disc greys when spent, a banner says "ONE FLASK A GROUP FIGHT", and the low-health hint names the rule. A law may set
+  `flasks` too. Set the number high to undo it.
+- **Phone tier**: the designed parties of `groups.json` (healers and all) stand on the land on the desktop tier only
+  (`overworld_terrain.gd _add_party`); a phone's groups are a foe's neighbours, as before. Phone readings over the
+  limit fell from 11 to 7, all malloc within about 1 MB (the title was over on dev already); video memory is back under.
+- **Glances and the level gap** follow the attacker (`Duel.face_threat`).
