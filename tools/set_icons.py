@@ -132,7 +132,7 @@ def main():
             ids.append(a)
     out.mkdir(parents=True, exist_ok=True)
     for i in ids or SET_ICONS:
-        draw(*SET_ICONS[i]).save(out / f"icon_{i}.webp", quality=88, method=6)
+        draw(*SET_ICONS[i]).save(out / f"icon_{i}.webp", quality=70, method=6)
         print(i, (out / f"icon_{i}.webp").stat().st_size)
 
 
