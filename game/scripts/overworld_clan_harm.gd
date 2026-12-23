@@ -51,14 +51,22 @@ func show_wear(b: Variant) -> void:
 			var full := int(Clan.TIERS[w[0]].health)
 			if w[1] < full:
 				b.wear[b.slot(p)] = share(w[1], full)
-		elif p[0] == "standard" and c.state().harm.has(Clan.POST):
-			b.wear[b.slot(p)] = share(Clan.post(c.state()), Clan.BUILT.standard)
+		elif own_key(p) != "" and c.state().harm.has(own_key(p)):
+			b.wear[b.slot(p)] = share(c.state().harm[own_key(p)][1], Clan.BUILT[p[0]])
 	for i in (Run.data.builds as Array).size():
 		var k: String = b.slot(Run.data.builds[i])
 		b.wear.erase(k)  # what the player built stands in place of the camp's own stretch
 		var e := entry(i)
 		if not e.is_empty():
 			b.wear[k] = share(e[1], Clan.BUILT[e[0]])
+
+
+## Where the harm of the camp's banner or keep is kept, "" for any other piece.
+static func own_key(p: Array) -> String:
+	for k in Clan.OWN:
+		if Clan.OWN[k][0] == p[0]:
+			return k
+	return ""
 
 
 func redraw() -> void:
@@ -90,15 +98,15 @@ func strike(at: Vector3, power: int) -> Dictionary:
 				best = p
 	var ring := false
 	for p in b.camp:
-		if (b.PIECES[p[0]].kind == "edge" or p[0] == "standard") and not own.has(b.slot(p)) and b._whole(p) > 0.0:
+		if (b.PIECES[p[0]].kind == "edge" or own_key(p) != "") and not own.has(b.slot(p)) and b._whole(p) > 0.0:
 			var d := _off(b, p, at)
 			if d < bd:
 				bd = d
 				best = p
-				ring = p[0] != "standard"
+				ring = own_key(p) == ""
 	if best.is_empty():
 		return {}
-	var key: String = Clan.key_of(best) if ring else Clan.POST if best[0] == "standard" else b.slot(best)
+	var key: String = Clan.key_of(best) if ring else own_key(best) if own_key(best) != "" else b.slot(best)
 	var left := 0
 	if ring:
 		Clan.hit(c.state(), key, power)
@@ -134,6 +142,8 @@ func _off(b: Variant, p: Array, at: Vector3) -> float:
 			if at.y < b._base(p) - 1.5 or at.y > b._base(p) + high + 0.4:
 				return INF
 			return h.distance_to(Geometry2D.get_closest_point_to_segment(h, o - along, o + along))
+		"tower":
+			return b._keep().off(b, p, at)
 	return h.distance_to(o) if at.y > b._base(p) - 1.0 and at.y < b._base(p) + ({"banner": 3.8, "standard": 5.6}.get(p[0], 1.4)) else INF
 
 
@@ -178,10 +188,14 @@ func _share_of(cost: Dictionary, e: Array) -> Dictionary:
 	return out
 
 
-## The banner's [id, health, paid up to] while it is not paid whole, else [].
-func _post_owed() -> Array:
-	var e: Array = c.state().harm.get(Clan.POST, [])
-	return e if not e.is_empty() and e[2] < Clan.BUILT.standard else []
+## The banner and the keep while they are not paid whole: [[key, what paying takes], ...].
+func _owed() -> Array:
+	var out: Array = []
+	for k in Clan.OWN:
+		var e: Array = c.state().harm.get(k, [])
+		if not e.is_empty() and e[2] < Clan.BUILT[e[0]]:
+			out.append([k, _share_of(Clan.OWN[k][1], e)])
+	return out
 
 
 func _order(i: int) -> Dictionary:
@@ -199,15 +213,15 @@ func mend(i: int) -> String:
 	return no
 
 
-## The banner and every damaged building the vault can pay for. "" when any was, else why not.
+## The banner, the keep and every damaged building the vault can pay for. "" when any was, else why not.
 func mend_all() -> String:
 	var no := Clan.NO_NEED
 	var done := false
-	var post := _post_owed()
-	if not post.is_empty():
-		no = c.said(Clan.act(Run.data.clan, {"do": "patch", "by": c.me(), "key": Clan.POST, "cost": _share_of(Clan.POST_COST, post)}, c.now()))
-		done = no == ""
-		if done:
+	for o in _owed():
+		var short: String = c.said(Clan.act(Run.data.clan, {"do": "patch", "by": c.me(), "key": o[0], "cost": o[1]}, c.now()))
+		no = short if short != "" else no
+		if short == "":
+			done = true
 			Run.save()
 	for i in (Run.data.builds as Array).size():
 		var e := entry(i)
@@ -220,12 +234,10 @@ func mend_all() -> String:
 
 ## Add what the buildings need to a {"left", "cost"} (overworld_clan.gd's mending).
 func add_job(out: Dictionary) -> Dictionary:
-	var post := _post_owed()
-	if not post.is_empty():
+	for o in _owed():
 		out.left += 1
-		var owed := _share_of(Clan.POST_COST, post)
-		for id in owed:
-			out.cost[id] = int(out.cost.get(id, 0)) + int(owed[id])
+		for id in o[1]:
+			out.cost[id] = int(out.cost.get(id, 0)) + int(o[1][id])
 	for i in (Run.data.builds as Array).size():
 		var e := entry(i)
 		if not e.is_empty() and e[2] < Clan.BUILT[e[0]]:
@@ -240,9 +252,10 @@ func add_job(out: Dictionary) -> Dictionary:
 func due() -> Array:
 	var out: Array = []
 	var b: Variant = c.ow.build
-	var post: Array = c.state().harm.get(Clan.POST, [])
-	if not post.is_empty() and post[1] < post[2]:
-		out.append([0.0, Clan.POST, post[1], Clan.BUILT.standard])
+	for k in Clan.OWN:
+		var o: Array = c.state().harm.get(k, [])
+		if not o.is_empty() and o[1] < o[2]:
+			out.append([0.0 if k == Clan.POST else 99.0, k, o[1], Clan.BUILT[o[0]]])  # the keep after the walls
 	for i in (Run.data.builds as Array).size():
 		var e := entry(i)
 		if e.is_empty() or e[1] >= e[2]:

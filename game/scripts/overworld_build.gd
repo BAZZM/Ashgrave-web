@@ -33,6 +33,9 @@ const PIECES := {
 	"timbergate": {"short": "GATE", "label": "Timber gate", "kind": "edge", "cost": {}, "tall": true},
 	"rampart": {"short": "STONE", "label": "Stone wall", "kind": "edge", "cost": {}, "tall": true},
 	"stonegate": {"short": "GATE", "label": "Stone gate", "kind": "edge", "cost": {}, "tall": true},
+	"bastion": {"short": "IRON", "label": "Iron-bound wall", "kind": "edge", "cost": {}, "tall": true},
+	"keepgate": {"short": "GATE", "label": "Iron-bound gate", "kind": "edge", "cost": {}, "tall": true},
+	"tenshu": {"short": "KEEP", "label": "Clan keep", "kind": "tower", "cost": {}},
 	"standard": {"short": "BANNER", "label": "Clan banner", "kind": "prop", "cost": {}},
 	"vault": {"short": "VAULT", "label": "Clan vault", "kind": "prop", "cost": {}},
 }
@@ -637,7 +640,7 @@ func floor_top(x: float, z: float) -> float:
 
 func centre(p: Array) -> Vector2:
 	match PIECES[p[0]].kind:
-		"prop":
+		"prop", "tower":
 			return Vector2(p[1], p[2])
 		"edge":
 			return Vector2(p[1] * CELL + CELL * 0.5, p[2] * CELL) if int(p[3]) == 0 else Vector2(p[1] * CELL, p[2] * CELL + CELL * 0.5)
@@ -648,7 +651,7 @@ func centre(p: Array) -> Vector2:
 func _foot(p: Array) -> Array:
 	var c := centre(p)
 	match PIECES[p[0]].kind:
-		"prop":
+		"prop", "tower":
 			return [c]
 		"edge":
 			var along := Vector2(1.9, 0) if int(p[3]) == 0 else Vector2(0, 1.9)
@@ -724,22 +727,34 @@ func _solids_of(p: Array) -> Array:
 			return [Solids.box(c.x, c.y, 0.0, 1.2, 1.2, -INF, b + 0.8)]
 		"bench":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 2.0, 0.9, -INF, b + 0.92)]
-		"pale", "palisade", "rampart":
+		"pale", "palisade", "rampart", "bastion":
 			var up := _whole(p)
-			return [Solids.box(c.x, c.y, yaw, CELL, {"pale": 0.25, "palisade": 0.4, "rampart": 0.9}[p[0]], -INF, b + _high(p) * up)]
-		"campgate", "timbergate", "stonegate":
+			return [Solids.box(c.x, c.y, yaw, CELL, {"pale": 0.25, "palisade": 0.4, "rampart": 0.9, "bastion": 1.2}[p[0]], -INF, b + _high(p) * up)]
+		"campgate", "timbergate", "stonegate", "keepgate":
 			var post := Vector2(1.7, 0) if int(p[3]) == 0 else Vector2(0, 1.7)
-			var thick: float = {"campgate": 0.5, "timbergate": 0.7, "stonegate": 1.0}[p[0]]
+			var thick: float = {"campgate": 0.5, "timbergate": 0.7, "stonegate": 1.0, "keepgate": 1.3}[p[0]]
 			var tall := b + _high(p) * _whole(p)
 			return [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, thick, -INF, tall), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, thick, -INF, tall)]
 		"vault":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 1.8, 1.1, -INF, b + 1.15)]
+		"tenshu":
+			return _keep().solids(self, p)
 	return []
+
+
+## The last stage's walls and tower (overworld_clan_keep.gd), loaded when a clan first has some.
+var _keep_look: GDScript
+
+
+func _keep() -> GDScript:
+	if _keep_look == null:
+		_keep_look = load("res://scripts/overworld_clan_keep.gd")
+	return _keep_look
 
 
 ## How high a stretch of the camp's wall stands when whole.
 func _high(p: Array) -> float:
-	return {"pale": 2.2, "palisade": 3.2, "rampart": 4.0, "campgate": 3.8, "timbergate": 4.2, "stonegate": 4.6}[p[0]]
+	return {"pale": 2.2, "palisade": 3.2, "rampart": 4.0, "campgate": 3.8, "timbergate": 4.2, "stonegate": 4.6, "bastion": 4.8, "keepgate": 5.6}[p[0]]
 
 
 ## How much of that height stands now: a stretch half built or half broken is low, one that is down is 0.
@@ -904,6 +919,8 @@ func boxes(p: Array) -> Array:
 				var band := Vector2(sx2, 0).rotated(-face)
 				add.call("cord", Vector3(c.x + band.x, b + 0.62, c.y + band.y), Vector3(0.14, 1.12, 1.2), face)
 			add.call("paper", Vector3(c.x, b + 0.75, c.y), Vector3(0.3, 0.5, 1.22), face)
+		"bastion", "keepgate", "tenshu":
+			_keep().boxes(self, p, add)
 	return out
 
 
@@ -915,7 +932,10 @@ func _mat(key: String) -> Material:
 	match key:
 		"cord": return _dyed("cord", cord)
 		"tile": return _dyed("tile", Color("#2C3557"))
+		"hip", "skirt": return _dyed("tile", Color("#2C3557"))
+		"iron": return _dyed("iron", Color("#23262E"))
 		"paper": return _dyed("paper", Color("#EFE7D2"))
+		"daub": return _dyed("daub", Color("#CFC6B2"))
 		"plank": return Kit.mat("plank", Color("#6B5236"))
 		"wallstone": return Kit.mat("wallstone", Color("#6E6A62"))
 		"thatch": return Kit.mat("thatch", Color(0.4, 0.22, 0.14))
@@ -1012,7 +1032,7 @@ func _rebuild() -> void:
 		var xfs: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.mesh("block")
+		mm.mesh = Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
 		mm.instance_count = xfs.size()
 		for j in xfs.size():
 			mm.set_instance_transform(j, xfs[j])

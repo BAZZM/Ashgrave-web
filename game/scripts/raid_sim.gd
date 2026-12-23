@@ -261,6 +261,9 @@ func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
 	if clan.is_empty():
 		_leave()
 		return
+	if Clan.stored(clan) > 0 and Clan.keep_stands(clan):
+		_besiege()  # nobody robs a vault under a standing keep
+		return
 	if Clan.stored(clan) > 0:
 		var v := Vector2i(int(clan.vault.at[0]) * 100, int(clan.vault.at[1]) * 100)
 		if not _go(id, c, p, v, 270):
@@ -290,6 +293,16 @@ func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
 	elif _go(id, c, p, _mid, 270) and busy == "":
 		works[id] = {"what": "banner", "left": int(R.banner), "hp": int(p.hp)}
 		_say("raid_banner", {"p": id})
+
+
+## The cannon turns on the keep, through the gap. Without a cannon there is nothing more to be had.
+func _besiege() -> void:
+	if not gun.on:
+		_leave()
+		return
+	key = Clan.KEEP
+	gun.load = int(R.load)
+	phase = "siege" if Vector2(spot - _gun_at()).length() < 300.0 else "march"
 
 
 ## Who this raider goes for now: the nearest defender it can get at, unless enough of them are at that one already, or
@@ -416,6 +429,16 @@ func _gun_tick() -> void:
 func _strike() -> void:
 	if clan.is_empty() or phase != "siege":
 		return
+	if key == Clan.KEEP:
+		var stands := Clan.keep_stands(clan)
+		var held := Clan.hit_built(clan, Clan.KEEP, "tenshu", int(R.shot[1])) if stands else 0
+		_redraw.call()
+		_say("raid_wall", {"key": key, "health": held, "down": held <= 0})
+		if held <= 0:
+			if stands:
+				rep.broke.append("keep")
+			phase = "storm"
+		return
 	var tier: int = Clan.wall(clan, key)[0]
 	Clan.hit(clan, key, int(R.shot[tier]))
 	var left: int = Clan.wall(clan, key)[1]
@@ -505,7 +528,7 @@ func _walls() -> void:
 		var a := Vector2i(int(at[0]), int(at[1])) * 400
 		var w: Array = Clan.wall(clan, ks[i])
 		_ring.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "stands": int(w[1]) > 0, "health": int(w[1]),
-			"top": [220, 320, 400][w[0]]})
+			"top": R.top[w[0]]})
 
 
 ## A stretch that is down already, or "".
@@ -520,6 +543,8 @@ func _mid_of(k: String) -> Vector2i:
 	for w: Dictionary in _ring:
 		if w.k == k:
 			return (w.a + w.b) / 2
+	if k == Clan.KEEP and not clan.is_empty():
+		return Vector2i(int(clan.vault.at[0]) * 100, int(clan.vault.at[1]) * 100)
 	return _mid
 
 

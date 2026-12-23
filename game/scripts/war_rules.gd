@@ -174,7 +174,7 @@ const RAID := {
 	"from": 7000, "from_least": 3600,
 	# the cannon: centimetres a tick when pushed, how far from the wall it stops, ticks to load, ticks in the air, and
 	# what a shot does to each tier of wall (clan.gd TIERS: fence 100, timber 300, stone 900)
-	"gun_speed": 32, "gun_at": 2000, "load": 80, "fly": 7, "shot": [150, 150, 90],
+	"gun_speed": 32, "gun_at": 2000, "load": 80, "fly": 7, "shot": [150, 150, 90, 100], "top": [220, 320, 400, 480],
 	# holding still by the cannon this many ticks, unhurt, spikes it
 	"spike": 30, "spike_reach": 260,
 	# one raider takes `rob` things from the vault every `rob_every` ticks; the banner takes `banner` ticks to pull down

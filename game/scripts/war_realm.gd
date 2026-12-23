@@ -185,7 +185,7 @@ func _end_party(id: String, left: bool) -> void:
 
 ## A shot leaves for a wall: whoever fired it.
 func fire(at: Vector2i, cid: String, key: String) -> void:
-	var m := _mid_of(key)
+	var m := _mid_of(key) if key != Clan.KEEP else _vault(clans[cid])
 	_balls.append([sim.tick + int(R.fly), cid, key])
 	_tell("o_fired", {"x0": at.x, "z0": at.y, "x": m.x, "z": m.y, "clan": cid})
 	if _bands.has(cid):
@@ -443,6 +443,8 @@ func order(id: String, c: Dictionary) -> String:
 			var full := int(Clan.BUILT.get(s.harm[c.key][0], 1)) if s.harm.has(c.get("key", "")) else int(Clan.TIERS[Clan.wall(s, c.get("key", ""))[0]].health)
 			f.hammer = minf(float(f.hammer) + (sim.tick - int(f.hung)) * 0.06, 1.5)
 			f.hung = sim.tick
+			if c.get("key", "") == Clan.KEEP:
+				full = roundi(full * Clan.RISE / Clan.KEEP_RISE)
 			c.n = mini(c.n, floori(float(f.hammer) * full))
 			f.hammer = float(f.hammer) - float(c.n) / full
 		"patch":
@@ -745,7 +747,7 @@ static func _ring(s: Dictionary) -> Array:
 		var a := Vector2i(int(at[0]), int(at[1])) * 400
 		var w: Array = Clan.wall(s, ks[i])
 		if int(w[1]) > 0:
-			out.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "top": [220, 320, 400][w[0]], "built": ""})
+			out.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "top": R.top[w[0]], "built": ""})
 	# What its people built: a doorway is its two posts.
 	for p in s.get("built", []):
 		if not p[0] in Clan.EDGES or not Clan._held(s, p):
@@ -828,8 +830,12 @@ func _pulled(id: String) -> String:
 	return ""
 
 
-## The stretch a cannon standing there would hit, as [clan id, key]: the nearest that is not the clan's own, or [].
+## What a cannon standing there would hit, as [clan id, key]: a keep with no wall in the way, else the nearest stretch that is
+## not the clan's own, or [].
 func target(at: Vector2i, own: String) -> Array:
+	for cid in clans:
+		if cid != own and Clan.keep_stands(clans[cid]) and Vector2(_vault(clans[cid]) - at).length() < float(C.range) and not _between({"x": at.x, "z": at.y}, {"x": _vault(clans[cid]).x, "z": _vault(clans[cid]).y}):
+			return [cid, Clan.KEEP]
 	var best: Array = []
 	var near := float(C.range)
 	for cid in _rings:
@@ -861,7 +867,7 @@ func offer(id: String) -> String:
 		var s: Dictionary = clans[cid]
 		if cid == p.clan or _far(id, _mid(s)) > 1500.0:
 			continue
-		if Clan.stored(s) > 0 and _far(id, _vault(s)) <= float(C.reach) and _reaches(id, _vault(s)):
+		if Clan.stored(s) > 0 and not Clan.keep_stands(s) and _far(id, _vault(s)) <= float(C.reach) and _reaches(id, _vault(s)):
 			return "ROB"
 		if Clan.stored(s) == 0 and _far(id, _mid(s)) <= float(C.reach) and _reaches(id, _mid(s)):
 			return "PULL DOWN"
@@ -930,7 +936,7 @@ func _hands_tick() -> void:
 				for m in s.vault.items:
 					if most == "" or int(s.vault.items[m]) > int(s.vault.items[most]):
 						most = m
-				if most == "":
+				if most == "" or Clan.keep_stands(s):
 					works.erase(id)
 					continue
 				var goods := {most: mini(int(C.rob), int(s.vault.items[most]))}
@@ -975,6 +981,13 @@ func _balls_tick() -> void:
 		if sim.tick < int(b[0]):
 			continue
 		_balls.erase(b)
+		if b[2] == Clan.KEEP:
+			if clans.has(b[1]) and Clan.keep_stands(clans[b[1]]):
+				var held := Clan.hit_built(clans[b[1]], Clan.KEEP, "tenshu", int(R.shot[1]))
+				var v := _vault(clans[b[1]])
+				_changed(b[1])
+				_tell("o_wall", {"clan": b[1], "key": b[2], "x": v.x, "z": v.y, "health": held, "down": held <= 0, "built": false, "keep": true})
+			continue
 		var stands: Array = _rings.get(b[1], []).filter(func(w): return w.k == b[2])
 		if stands.is_empty():
 			continue

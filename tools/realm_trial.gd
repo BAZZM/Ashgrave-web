@@ -59,7 +59,7 @@ func _mid(q: Array) -> Vector2i:
 ## The game's clans raid: a camp with nobody at the wall loses all; an outer wall is shot down first; a spiked cannon ends it; and
 ## raiders cut down leave their cannon behind.
 func _raided() -> void:
-	for what in ["alone", "walls", "spike", "cut"]:
+	for what in ["alone", "walls", "keep", "spike", "cut"]:
 		heard.clear()
 		r = _make()
 		r.raid_in = 5
@@ -76,6 +76,21 @@ func _raided() -> void:
 			# The vault has a room of its own.
 			for p in [["stone", -39, 33, 0], ["stone", -39, 33, 1], ["stone", -38, 33, 1]]:
 				r.order("a", {"do": "build", "p": p})
+		if what == "keep":
+			s.vault.items = {"iron_ore": 90, "oak_log": 45}
+			_ok("keep: raised", r.order("a", {"do": "raise", "keys": Clan.edge(s), "to": 3}) == "", s.stage)
+			for k in Clan.edge(s):
+				s.walls[k][1] = s.walls[k][2]
+			var secs := 0
+			while Clan.keep(s) < int(Clan.BUILT.tenshu) and secs < 200:
+				r.order("a", {"do": "work", "key": Clan.KEEP, "n": 200})
+				_step(5)
+				secs += 1
+			_ok("keep: hammered up, no faster than it may be", Clan.keep_stands(s) and secs * 0.5 > 4.5, secs * 0.5)
+			s.vault.items = {}
+			r._raid_at = r._raid_at.duplicate()
+			for b in r._raid_at:
+				r._raid_at[b] = now + 5
 		r.order("a", {"do": "put", "id": "oak_log", "n": 100})
 		for i in 200:
 			if not r._parties.is_empty():
@@ -87,7 +102,7 @@ func _raided() -> void:
 		var id: String = r._parties.keys()[0]
 		var party: RefCounted = r._parties[id]
 		var had: int = Clan.stored(r.clans[id])
-		if what in ["alone", "walls"]:
+		if what in ["alone", "walls", "keep"]:
 			r.sim.players.a.hp = 100000
 			for i in 4200:
 				if not r._parties.has(id):
@@ -97,7 +112,7 @@ func _raided() -> void:
 			var fell: Array = heard.get("o_wall", []).filter(func(e): return e.down)
 			_ok("%s: the vault goes" % what, party.rep.lost.get("oak_log", 0) >= 50 and Clan.stored(r.clans[id]) == had + 100 - 0, [party.rep, fell.map(func(e): return e.key), party.phase, party.key])
 			_ok("%s: the banner goes" % what, not r.clans.has(s.id) and r.folk.a.clan == "" and heard.has("o_fallen"), r.sim.tick - party._t0)
-			_ok("%s: walls fell on the way" % what, fell.any(func(e): return not e.built) and (what == "alone" or fell.any(func(e): return e.built)), fell.size())
+			_ok("%s: walls fell on the way" % what, fell.any(func(e): return not e.built) and (what != "walls" or fell.any(func(e): return e.built)) and (what != "keep" or fell.any(func(e): return e.has("keep"))), fell.size())
 			_ok("%s: they are gone, cannon and all" % what, not r.guns.has(party.gun_id) and r.sim.players.keys().all(func(k): return not k.begins_with("r")))
 		elif what == "spike":
 			for i in 1500:

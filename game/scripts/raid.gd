@@ -427,11 +427,15 @@ func _event(e: Dictionary) -> void:
 			var at := _spot(rules._mid_of(e.key)) + Vector3(0, 1.4, 0)
 			_puff(at, 2.6)
 			_sound("break", at, 0.0)
-			if away:
+			if e.key == Clan.KEEP:
+				if e.down or rules.clan.harm.get(Clan.KEEP, [0, 0])[1] == Clan.BUILT.tenshu - int(Rules.RAID.shot[1]):
+					_alarm("THE KEEP IS DOWN" if e.down else "THEY FIRE ON THE KEEP", "Nothing shuts your vault now." if e.down else "Your vault is safe while it stands.")
+					_horn(1)
+			elif away:
 				if e.down:
 					_alarm("THEIR WALL IS DOWN", "Their ward is broken there. Go in, hold still by the vault, and get out alive.")
 			elif e.down:
-				_alarm("THE WALL IS DOWN", "They are through. Your vault is open to them.")
+				_alarm("THE WALL IS DOWN", "They are through. Your keep still shuts the vault." if Clan.keep_stands(rules.clan) else "They are through. Your vault is open to them.")
 				_horn(1)
 			elif rules.rep.shots == 1:
 				_alarm("YOUR WALL IS HIT")
@@ -740,7 +744,7 @@ func draw(h: WorldHud) -> void:
 		"quiet": what = "on watch      vault %d" % Clan.stored(rules.clan)
 		"alarm": what = "after you      vault %d" % Clan.stored(rules.clan)
 		"march": what = "gathering to the %s" % rules.rep.from if sim.tick < int(Rules.RAID.gather) else "coming from the %s with a cannon" % rules.rep.from
-		"siege": what = "loading the cannon, %d s      wall %d" % [ceili(rules.gun.load * Sim.TICK), Clan.wall(rules.clan, rules.key)[1]]
+		"siege": what = "loading the cannon, %d s      %s %d" % [ceili(rules.gun.load * Sim.TICK), "keep" if rules.key == Clan.KEEP else "wall", Clan.keep(rules.clan) if rules.key == Clan.KEEP else Clan.wall(rules.clan, rules.key)[1]]
 		"storm": what = "in your camp      vault %d left" % Clan.stored(rules.clan) if not rules.clan.is_empty() else "in your camp"
 		"leave": what = "leaving"
 	var folk := "%d %s%s" % [rules.crew.size(), "guard" if away else "raider", "" if rules.crew.size() == 1 else "s"]

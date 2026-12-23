@@ -47,7 +47,7 @@ func _between(p: Dictionary, q: Dictionary) -> bool:
 
 
 func _mid_of(k: String) -> Vector2i:
-	return _war.get_ref()._mid_of(k)
+	return _war.get_ref()._mid_of(k) if k != Clan.KEEP else _goal()
 
 
 func _walls() -> void:
@@ -93,9 +93,14 @@ func _open(a: Vector2i) -> bool:
 func _aim(a: Vector2i) -> bool:
 	var goal := _goal()
 	var hit := _across(a, goal)
-	if hit.is_empty():
-		return false
 	var line := Vector2(goal - a).normalized()
+	if hit.is_empty():
+		if not _locked():
+			return false
+		# Nothing but the keep is left in the way.
+		key = Clan.KEEP
+		spot = _free_near(a + Vector2i((line * maxf(Vector2(goal - a).length() - float(Rules.CAMP.range) + 300.0, 0.0)).round()))
+		return a == spot or not _way(a, spot).is_empty()
 	key = hit[0]
 	spot = _free_near(a + Vector2i((line * maxf(float(hit[1]) - float(R.gun_at), 0.0)).round()))
 	return a == spot or not _way(a, spot).is_empty()
@@ -133,7 +138,7 @@ func _health(w: Dictionary) -> float:
 
 
 func _gap() -> String:
-	return "open" if _open(from) else ""
+	return "open" if _open(from) and not _locked() else ""
 
 
 ## A wall of theirs changed, or something was built: the way is looked at again.
@@ -142,16 +147,29 @@ func walls() -> void:
 		return
 	_walls()
 	_chart_ring()
-	if phase == "siege" and not _ring.any(func(w): return w.k == key):
+	if phase == "siege" and not (_locked() if key == Clan.KEEP else _ring.any(func(w): return w.k == key)):
 		_on()
 
 
-## In, if there is a way in now, else the next wall.
+## Whether a standing keep shuts the vault they are after.
+func _locked() -> bool:
+	return Clan.stored(clan) > 0 and Clan.keep_stands(clan)
+
+
+func _besiege() -> void:
+	if gun.on:
+		_on()
+	else:
+		_leave()
+
+
+## In, if there is a way in now, else the next wall, or the keep.
 func _on() -> void:
-	if _open(_gun_at()):
+	if _open(_gun_at()) and not _locked():
 		phase = "storm"
 		return
 	if _aim(_gun_at()):
+		gun.load = int(R.load)
 		phase = "siege" if _far_from(spot) < 300 and Vector2(_mid_of(key) - _gun_at()).length() < float(Rules.CAMP.range) else "march"
 	else:
 		_leave()

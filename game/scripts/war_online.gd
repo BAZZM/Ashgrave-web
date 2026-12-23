@@ -707,8 +707,14 @@ func _event(e: Dictionary) -> void:
 			var at := _spot(Vector2i(e.x, e.z)) + Vector3(0, 1.4, 0)
 			_puff(at, 2.6)
 			_sound("break", at, 0.0)
-			if ours:
-				_alarm("THE WALL IS DOWN" if e.down else "YOUR WALL IS HIT", "" if not e.down else "They are through a wall you built." if e.built else "Your vault is open to them.")
+			if e.get("keep", false):
+				if ours and (e.down or int(e.health) == int(Clan.BUILT.tenshu) - int(Rules.RAID.shot[1])):
+					_alarm("THE KEEP IS DOWN" if e.down else "THEY FIRE ON YOUR KEEP", "Nothing shuts your vault now." if e.down else "Your vault is safe while it stands.")
+					_horn(2)
+				elif e.down and not ours:
+					_alarm("THE KEEP IS DOWN", "The vault is open. Hold still by it, and get out alive.")
+			elif ours:
+				_alarm("THE WALL IS DOWN" if e.down else "YOUR WALL IS HIT", "" if not e.down else "They are through a wall you built." if e.built else "Your keep still shuts the vault." if Clan.keep_stands(mine()) else "Your vault is open to them.")
 				_horn(2 if e.down else 1)
 			elif e.down and not e.built:
 				_alarm("THE WALL IS DOWN", "The ward is broken there. Go in, hold still by the vault, and get out alive.")
