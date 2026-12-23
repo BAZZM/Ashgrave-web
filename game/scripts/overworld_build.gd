@@ -13,6 +13,8 @@ const Look := preload("res://scripts/look.gd")
 const CELL := 4.0
 const MAX_PIECES := 300
 const REACH := 3.5
+## How far along its line the camera stands while the wall behind the hero is not drawn (sight).
+const PART_AT := 0.55
 ## How far from the hero the mouse may build.
 const MOUSE_REACH := 14.0
 ## kind: cell, roof, edge or prop. cost: materials (game/data/crafting.json). tall: blocks even a jump. station: a craft station.
@@ -86,6 +88,14 @@ var _screens: Array = []
 ## The modelled stretches of wall and gate: [their MultiMesh, which one in it, its Transform3D, whether it is hidden].
 var _stretches: Array = []
 var _parted := false
+## Those of them that are drawn as models, kept apart: they can give way to the camera (sight).
+var _modelled: Array = []
+## For a fight's camera (clear_fight): every MultiMesh with the piece each of its parts belongs to; the pieces near the
+## fight as [the box round it, its parts as [MultiMesh, which one in it, its Transform3D]]; and which of those are hidden.
+var _parts: Array = []
+var _near := {}
+var _unseen := {}
+var _eye := Vector3.INF
 
 
 func _init(owner_world: Node) -> void:
@@ -587,25 +597,81 @@ func solids_near(x: float, z: float) -> Array:
 
 ## How far along from a to b (0 to 1, seen from above) a wall standing higher than `over` is met; 1 when none is.
 func sight(a: Vector2, b: Vector2, over: float) -> float:
-	var best := 1.0
+	if _eye != Vector3.INF:
+		clear_fight(null)  # the fight is over: this is the land's own camera
+	var plain := 1.0
 	for s in _screens:
 		if s[7] > over and absf(s[0] - a.x) < s[9] + 12.0 and absf(s[1] - a.y) < s[9] + 12.0:
+			plain = minf(plain, Solids.enter(s, a, b))
+	var best := plain
+	for s in _modelled:
+		if s[7] > over and absf(s[0] - a.x) < s[9] + 12.0 and absf(s[1] - a.y) < s[9] + 12.0:
 			best = minf(best, Solids.enter(s, a, b))
-	_part_walls(a + (b - a) * maxf(best - 0.06, 0.14) if best < 0.25 else Vector2.INF)
-	return best
+	# With the hero's back to a wall there is no room before it for a camera that still has the hero in its view. A modelled
+	# stretch gives way: it is not drawn while the camera looks in from where it stands. Any other wall keeps it close.
+	var part: bool = best < (0.32 if _parted else 0.25) and plain > PART_AT
+	_part_walls(a, a + (b - a) * (PART_AT + 0.06) if part else Vector2.INF)
+	return PART_AT + 0.06 if part else best
 
 
-## With the hero's back to a wall the camera (seen from above at `eye`, INF when it stands clear) is inside the wall, and its
-## ink and timbers fill the picture: the modelled stretches round it are not drawn for as long.
-func _part_walls(eye: Vector2) -> void:
+## The modelled stretches near the line from the hero (`a`, seen from above) to the camera at `eye` are not drawn; all are
+## when `eye` is INF.
+func _part_walls(a: Vector2, eye: Vector2) -> void:
 	if eye == Vector2.INF and not _parted:
 		return
 	_parted = eye != Vector2.INF
 	for w in _stretches:
-		var gone: bool = _parted and Vector2(w[2].origin.x, w[2].origin.z).distance_to(eye) < 2.7
+		var o := Vector2(w[2].origin.x, w[2].origin.z)
+		var gone: bool = _parted and Geometry2D.get_closest_point_to_segment(o, a, eye).distance_to(o) < 2.7
 		if gone != w[3]:
 			w[3] = gone
 			w[0].set_instance_transform(w[1], w[2] * Transform3D(Basis.from_scale(Vector3.ONE * 0.001)) if gone else w[2])
+
+
+## While a duel is on, what is built between its camera and a fighter is not drawn: the fight is staged where the two meet,
+## so a wall, the gate or the banner's pole can stand in the way. A piece once hidden stays so until the fight is over (`d`
+## null), so nothing flickers as the camera moves.
+func clear_fight(d: Variant) -> void:
+	if d == null:
+		for i in _unseen:
+			_draw_piece(i, true)
+		_near = {}
+		_unseen = {}
+		_eye = Vector3.INF
+		return
+	var cam: Camera3D = ow.get_viewport().get_camera_3d()
+	if cam == null or cam.global_position.distance_to(_eye) < 0.03:
+		return
+	if _near.is_empty():
+		_part_walls(Vector2.ZERO, Vector2.INF)
+		for g in _parts:
+			var whole: AABB = (g[0].mesh as Mesh).get_aabb()
+			for j in (g[1] as PackedInt32Array).size():
+				var xf: Transform3D = g[0].get_instance_transform(j)
+				if xf.origin.distance_to(d.player.global_position) < 18.0:
+					var row: Array = _near.get_or_add(g[1][j], [(xf * whole).grow(0.1), []])
+					row[0] = row[0].merge((xf * whole).grow(0.1))
+					row[1].append([g[0], j, xf])
+	_eye = cam.global_position
+	var side := cam.global_basis.x * 0.45
+	var marks: Array = []
+	for f in [d.player] + d.foes.map(func(o): return o.node):
+		if is_instance_valid(f) and f.visible:
+			for h in [0.5, 1.6]:
+				var at_: Vector3 = f.global_position + Vector3(0, h, 0)
+				marks.append_array([at_ - side, at_ + side])
+	for i in _near:
+		if _unseen.has(i):
+			continue
+		var box: AABB = _near[i][0]
+		if box.grow(0.4).has_point(_eye) or marks.any(func(m): return box.intersects_segment(_eye, m)):
+			_unseen[i] = true
+			_draw_piece(i, false)
+
+
+func _draw_piece(i: int, on: bool) -> void:
+	for r in _near[i][1]:
+		r[0].set_instance_transform(r[1], r[2] if on else r[2] * Transform3D(Basis.from_scale(Vector3.ONE * 0.001)))
 
 
 ## The top of a built floor under (x, z), or -INF.
@@ -988,12 +1054,16 @@ func _rebuild() -> void:
 	_screens = []
 	_stretches = []
 	_parted = false
+	_modelled = []
+	clear_fight(null)
+	_parts = []
 	ents = []
 	for p in list:
 		if PIECES[p[0]].kind == "cell":
 			var hs := _heights(p)
 			_floors[Vector2i(p[1], p[2])] = hs.y + 0.15
 	var groups := {}
+	var whose_part := {}
 	var walls := {}
 	for i in list.size():
 		var p: Array = list[i]
@@ -1005,6 +1075,7 @@ func _rebuild() -> void:
 			if not groups.has(bx[0]):
 				groups[bx[0]] = []
 			groups[bx[0]].append(bx[1])
+			(whose_part.get_or_add(bx[0], []) as Array).append(i)
 		var c := centre(p)
 		var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
 		if not _blocks.has(k):
@@ -1012,7 +1083,7 @@ func _rebuild() -> void:
 		var solid := _solids_of(p)
 		_blocks[k].append_array(solid)
 		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not list.any(func(q): return q[0] == "roof" and _whole(q) > 0.0 and _edge_of(p, q[1], q[2])):
-			_screens.append_array(solid)
+			(_modelled if String(drawn[0][0]).begins_with("piece_") else _screens).append_array(solid)
 		if def.has("station") and _whole(p) > 0.0:
 			ents.append({"id": "build_%d_%d" % [p[1], p[2]], "type": "station", "skill": def.station, "label": def.label,
 				"pos": Vector3(c.x, _base(p), c.y), "height": 1.6, "node": null})
@@ -1025,6 +1096,7 @@ func _rebuild() -> void:
 		mm.instance_count = xfs.size()
 		for j in xfs.size():
 			mm.set_instance_transform(j, xfs[j])
+		_parts.append([mm, PackedInt32Array(whose_part[key])])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = Kit.baked_mat() if model else _mat(key)
