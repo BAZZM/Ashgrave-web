@@ -66,11 +66,13 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--cleanse-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--cleanse-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
 var build: RefCounted
+## The clan (overworld_clan.gd), loaded the same way: when the save holds one or its page is first opened (clans).
+var clan: RefCounted
 var booky: RefCounted
 var _booky_t := 0.0
 ## Compile the pickup pool along with its first drop. An empty landscape
@@ -214,6 +216,8 @@ func _ready() -> void:
 	places._build_tower()
 	if not (Run.data.get("builds", []) as Array).is_empty():
 		builder()
+	if not (Run.data.get("clan", {}) as Dictionary).is_empty():
+		clans()
 
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
@@ -506,6 +510,9 @@ func _collect_ents() -> void:
 		ents.append_array(_chunks[k].ents)
 	if build != null:
 		ents.append_array(build.ents)
+	if clan != null:
+		ents = ents.filter(clan.keep)
+		ents.append_array(clan.ents)
 
 
 func _process(delta: float) -> void:
@@ -542,6 +549,8 @@ func _process(delta: float) -> void:
 	mover._update_camera(delta)
 	if build != null:
 		build.tick()
+	if clan != null:
+		clan.tick()
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:
@@ -592,6 +601,14 @@ func builder() -> Variant:
 	return build
 
 
+## The clan's land and camp (overworld_clan.gd), loaded on first use.
+func clans() -> Variant:
+	if clan == null:
+		clan = (load("res://scripts/overworld_clan.gd") as GDScript).new(self)
+		clan.load_saved()
+	return clan
+
+
 ## Land.walk_height, or the top of a built floor where that is higher.
 func walk_y(x: float, z: float) -> float:
 	var h := Land.walk_height(x, z)
@@ -607,6 +624,8 @@ func prompt() -> String:
 		return war.prompt()
 	if build != null and build.active:
 		return build.prompt()
+	if clan != null and clan.planting:
+		return clan.prompt()
 	return interaction.prompt()
 
 
@@ -616,6 +635,9 @@ func interact() -> void:
 		return
 	if build != null and build.active:
 		build.place()
+		return
+	if clan != null and clan.planting:
+		clan.plant()
 		return
 	interaction.interact()
 

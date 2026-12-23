@@ -1,0 +1,365 @@
+extends RefCounted
+## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
+## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
+## round trip, the walls raised, broken and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+
+const Clan := preload("res://scripts/clan.gd")
+
+var bots
+var ow
+
+
+func _init(owner_bots, owner_world) -> void:
+	bots = owner_bots
+	ow = owner_world
+
+
+func _say(name: String, ok: bool, kv := "") -> void:
+	print("CLAN %s ok=%s %s" % [name, ok, kv])
+
+
+func _walk(from: Vector3, d: Vector3, secs: float) -> void:
+	bots._ar_put(from, atan2(-d.x, -d.z))
+	await bots._ar_ready(from)
+	bots._ar_step(1.0 / 60.0, Vector2.ZERO, true)
+	var t := 0.0
+	while t < secs:
+		bots._ar_step(1.0 / 60.0, Vector2(0, -1), true)
+		t += 1.0 / 60.0
+
+
+## The rules alone, on a dictionary of their own: no world, no save.
+func _rules() -> void:
+	var s := {}
+	var f := {"do": "found", "by": "a", "by_name": "A", "name": "  Low   Moon!! ", "mask": "fox", "cord": "pine", "square": [1, 2], "gate": 1, "vault_at": [25, 45]}
+	var short := f.duplicate()
+	short.name = "x"
+	var no_name: String = Clan.act(s, short, 100)
+	var founded: String = Clan.act(s, f, 100)
+	var twice: String = Clan.act(s, f, 101)
+	s.members.b = {"name": "B", "rank": "member", "take": false}
+	var put: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 30}, 102)
+	var full: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 171}, 103)
+	var held: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 5}, 104)
+	# The leader's trust: nobody else gives it, the leader keeps it, and it is logged once.
+	var mine: String = Clan.act(s, {"do": "trust", "by": "b", "who": "b", "on": true}, 104)
+	var lead: String = Clan.act(s, {"do": "trust", "by": "a", "who": "a", "on": false}, 104)
+	var ghost: String = Clan.act(s, {"do": "trust", "by": "a", "who": "z", "on": true}, 104)
+	var given: String = Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": true}, 104)
+	Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": true}, 104)
+	var took_b: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 1}, 104)
+	Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 1}, 104)
+	var ended: String = Clan.act(s, {"do": "trust", "by": "a", "who": "b", "on": false}, 104)
+	var after: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 1}, 104)
+	var read: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(s)))
+	_say("trust", mine != "" and lead != "" and ghost != "" and s.members.a.take and given == "" and took_b == "" and ended == "" and after != "" and s.log.map(func(l): return l[2]) == ["put", "trust", "take", "put", "trust"]
+		and JSON.stringify(read.members) == JSON.stringify(s.members) and JSON.stringify(read.log) == JSON.stringify(s.log), "log=%s" % [s.log])
+	s.log = [s.log[0]]
+	var stranger: String = Clan.act(s, {"do": "take", "by": "c", "id": "oak_log", "n": 5}, 105)
+	var less: String = Clan.act(s, {"do": "take", "by": "a", "id": "oak_log", "n": -5}, 106)
+	var took: String = Clan.act(s, {"do": "take", "by": "a", "id": "oak_log", "n": 30}, 107)
+	var not_yours: String = Clan.act(s, {"do": "leave", "by": "b"}, 108)
+	_say("rules", no_name != "" and founded == "" and twice != "" and s.name == "Low Moon" and put == "" and full != "" and held != "" and stranger != "" and less != ""
+		and took == "" and s.vault.items.is_empty() and s.log.size() == 2 and not_yours != "" and s.safe_until == 100 + Clan.SAFE, "name='%s' log=%s" % [s.name, s.log])
+
+
+## What a stretch costs, what comes back out of it, and what a blow and mending do: the rules alone.
+func _wall_rules() -> void:
+	var s := {}
+	Clan.act(s, {"do": "found", "by": "a", "by_name": "A", "name": "Low Moon", "mask": "fox", "cord": "pine", "square": [0, 0], "gate": 0, "vault_at": [5, 5]}, 0)
+	s.members.b = {"name": "B", "rank": "member", "take": false}
+	var ring: Array = Clan.edge(s)
+	var poor: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ring, "to": 1}, 1)
+	s.vault.items = {"oak_log": 7}
+	var held: String = Clan.act(s, {"do": "raise", "by": "b", "keys": ring, "to": 1}, 2)
+	var odd: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ["99,99,0"], "to": 1}, 2)
+	var beyond: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ring, "to": 9}, 2)
+	var some: String = Clan.act(s, {"do": "raise", "by": "a", "keys": ring, "to": 1}, 3)
+	var gate: Array = Clan.wall(s, ring[0])
+	_say("price", ring.size() == 20 and poor != "" and held != "" and odd != "" and beyond != "" and some == "" and s.vault.items == {"oak_log": 1} and s.walls.size() == 2 and gate == [1, 100, 300] and s.stage == 0, "poor='%s' gate=%s" % [poor, gate])
+	Clan.act(s, {"do": "work", "by": "a", "key": ring[0], "n": 9999}, 4)
+	Clan.hit(s, ring[0], 150)
+	var hurt: Array = Clan.wall(s, ring[0])
+	var short: String = Clan.act(s, {"do": "mend", "by": "a", "keys": [ring[0]]}, 5)
+	s.vault.items = {"oak_log": 2, "copper_ore": 4}
+	var mended: String = Clan.act(s, {"do": "mend", "by": "a", "keys": [ring[0]]}, 6)
+	Clan.act(s, {"do": "work", "by": "a", "key": ring[0], "n": 9999}, 7)
+	var whole: Array = Clan.wall(s, ring[0])
+	var stone: String = Clan.act(s, {"do": "raise", "by": "a", "keys": [ring[0]], "to": 2}, 8)
+	_say("mend", hurt == [1, 150, 150] and short != "" and mended == "" and whole == [1, 300, 300] and stone == "" and s.vault.items == {"oak_log": 3}, "hurt=%s vault=%s" % [hurt, s.vault.items])
+
+
+## The camp's own ring in the world: paid from the vault, hammered up, struck and mended.
+func _walls(c, x0: float, z0: float) -> void:
+	var st: Dictionary = Run.data.clan
+	var middle := Vector3(x0 + 10.0, 0, z0 + 10.0)
+	bots._ar_put(middle, 0.0)
+	st.vault.items = {}
+	var poor: String = c.raise_all()
+	st.vault.items = {"oak_log": 60}
+	var room := Clan.room(st)
+	var paid: String = c.raise_all()
+	var low: float = ow.build.wear.values().min()
+	var rounds := 0
+	while not ow.build.wear.is_empty() and rounds < 200:
+		c.hammer(1.0)
+		rounds += 1
+	var timber: int = ow.build.camp.filter(func(p): return p[0] == "palisade").size()
+	_say("raise", poor != "" and paid == "" and st.vault.items.is_empty() and st.stage == 1 and Clan.room(st) > room and timber == 19 and low < 1.0 and ow.build.wear.is_empty() and rounds < 60, "poor='%s' low=%.2f seconds=%d room=%d" % [poor, low, rounds, Clan.room(st)])
+	st.vault.items = {"copper_ore": 80}
+	var stone: String = c.raise_all()
+	while not ow.build.wear.is_empty() and rounds < 400:
+		c.hammer(1.0)
+		rounds += 1
+	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and c.raise_all() != "" and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
+	# With the hero by the wall the camera stays on their side of it.
+	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 18.0), z0 + 18.0)
+	var line: float = ow.terrain.clear_line(by, by + Vector3(4, 3.3, 6.6))
+	_say("camera", 6.6 * line < 2.0 and ow.terrain.clear_line(by, by + Vector3(0, 3.3, -6.6)) == 1.0, "line=%.2f" % line)
+	# A stretch brought down is a gap to walk through; mended and hammered, it shuts again.
+	var key := Clan.key_of(["", int(x0 / 4.0) + 5, int(z0 / 4.0) + 1, 1])
+	var at := Vector3(x0 + 20.0, 0, z0 + 6.0)
+	var shut: bool = ow.terrain._blocked(at)
+	Clan.hit(st, key, 5000)
+	c._show()
+	var gap: bool = not ow.terrain._blocked(at)
+	st.vault.items = {"copper_ore": 4}
+	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
+	c.load_saved()
+	st = Run.data.clan
+	var kept: Array = Clan.wall(st, key)
+	var mended: String = c.mend_all()
+	for i in 12:
+		c.hammer(1.0)
+	_say("breach", shut and gap and kept == [2, 0, 0] and mended == "" and st.vault.items.is_empty() and ow.terrain._blocked(at) and Clan.wall(st, key) == [2, 900, 900], "shut=%s gap=%s kept=%s why='%s'" % [shut, gap, kept, mended])
+
+
+## A hut built by hand is kept as a plan, stamped down turned, paid for by the vault, goes up by itself, and is called off.
+func _plans(c, sq: Array) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var pl = c.plans
+	var bag: Dictionary = Run.data.mats.duplicate()
+	var x: int = sq[0] * 5
+	var z: int = sq[1] * 5
+	var odd := 0
+	for p in [["wall", 3, -2, 0], ["wall", 0, 4, 1], ["floor", 2, 1, 0], ["bench", 2, 3, 1]]:
+		var kind: String = b.PIECES[p[0]].kind
+		var one: Array = pl.turned(p, kind, 1)
+		# A quarter turn to the right about the first cell's middle, by the piece's own middle.
+		var was: Vector2 = b.centre(p) - Vector2(2, 2)
+		odd += 0 if pl.turned(p, kind, 4) == p and b.centre(one).is_equal_approx(Vector2(-was.y, was.x) + Vector2(2, 2)) else 1
+	var hut := [["floor", x + 3, z + 1, 0], ["wall", x + 3, z + 1, 0], ["wall", x + 3, z + 2, 0], ["door", x + 4, z + 1, 1], ["roof", x + 3, z + 1, 0], ["bench", x * 4 + 14, z * 4 + 6, 0]]
+	Run.data.builds = hut.duplicate(true) + [["fence", x + 1, z + 3, 0]]
+	b._rebuild()
+	var kept: String = pl.keep(1)
+	var plan: Dictionary = st.plans[0] if st.plans.size() == 1 else {"pieces": []}
+	_say("plan", odd == 0 and kept == "" and plan.pieces.size() == 6 and plan.pieces[0] == ["floor", 0, 0, 0] and plan.pieces[-1] == ["bench", 2, 2, 0], "odd=%d why='%s' pieces=%s" % [odd, kept, plan.pieces])
+	Run.data.builds = []
+	b._rebuild()
+	bots._ar_put(Vector3(x * 4 + 10, 0, z * 4 + 18), 0.0)
+	plan.look = posmod(pl._look() + 1, 4)
+	st.vault.items = {"oak_log": 5}
+	# The first cell the land lets it stand on, away from the vault and the banner.
+	var all: Array = []
+	var why := "none"
+	var poor := ""
+	for i in 25:
+		var q: Array = pl.pieces_at(0, Vector3((x + i % 5) * 4 + 2, 0, (z + floori(i / 5.0)) * 4 + 2))
+		st.vault.items = {"oak_log": 5}
+		poor = pl.why_not(q)
+		st.vault.items = {"oak_log": 40, "marigold": 5}
+		why = pl.why_not(q)
+		if why == "":
+			all = q
+			break
+	var off: String = pl.why_not(pl.pieces_at(0, Vector3(x * 4 - 30, 0, z * 4 + 10)))
+	var no: String = pl.stamp(all) if why == "" else why
+	var cost: Dictionary = pl.bill(plan.pieces)
+	var paid: bool = st.vault.items == {"oak_log": 40 - int(cost.oak_log), "marigold": 5 - int(cost.marigold)}
+	var early := (Run.data.builds as Array).size()
+	_say("stamp", no == "" and "vault needs" in poor and off != "" and paid and early == 0 and pl.site().size() == 6 and Run.data.mats == bag, "why='%s' poor='%s' off='%s' cost=%s" % [no, poor, off, cost])
+	if no != "":
+		return
+	# Two pieces up, then a save and a load, then the rest; the last is called off and paid back.
+	pl.raise_next()
+	pl.raise_next()
+	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
+	c.load_saved()
+	st = Run.data.clan
+	var half: int = pl.site().size()
+	for i in 3:
+		pl.raise_next()
+	var up := (Run.data.builds as Array).duplicate(true)
+	var logs := int(st.vault.items.get("oak_log", 0))
+	var undone: String = b.undo()
+	var same: bool = up == all.slice(0, 5)
+	_say("rise", half == 4 and same and undone == "" and pl.site().is_empty() and int(st.vault.items.oak_log) == logs + 4 and st.plans.size() == 1, "half=%d up=%d logs=%d to %d" % [half, up.size(), logs, st.vault.items.oak_log])
+	_say("forget", pl.forget(0) == "" and pl.count() == 0 and pl.forget(0) != "")
+	Run.data.builds = []
+	b._rebuild()
+	Run.data.mats = bag
+
+
+## A hut on the land is shot at: what is struck, the roof that falls, the way through, the save, mending and what a ruin is worth.
+func _harm(c, sq: Array) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var x: int = sq[0] * 5 + 2
+	var z: int = sq[1] * 5 + 3
+	st.vault.items = {}
+	Run.data.builds = [["wall", x, z, 0], ["wall", x, z + 1, 0], ["roof", x, z, 0], ["bench", x * 4 + 2, z * 4 + 2, 0], ["wall", x, z - 200, 0]]
+	c._show()
+	bots._ar_put(Vector3(x * 4 - 3, 0, z * 4 + 2), 0.0)
+	var mid := Vector3(x * 4 + 2, 0, z * 4)
+	mid.y = b._base(Run.data.builds[0]) + 1.0
+	var over: Dictionary = c.strike(mid + Vector3(0, 30, 0), 100)
+	var wide: Dictionary = c.strike(mid + Vector3(1.9, 0, -1.4), 100)
+	var home: Dictionary = c.strike(Vector3(mid.x, Land.height(mid.x, mid.z - 800) + 1.0, mid.z - 800), 100)
+	var one: Dictionary = c.strike(mid + Vector3(0, 0, -0.4), 100)
+	var solid: bool = ow.terrain._blocked(mid)
+	var two: Dictionary = c.strike(mid, 5000)
+	var open: bool = not ow.terrain._blocked(mid)
+	var again: Dictionary = c.strike(mid, 100)
+	_say("strike", over.is_empty() and wide.is_empty() and home.is_empty() and one.get("health") == 200 and not one.down and solid and two.get("down") == true and two.fell.size() == 1 and open and again.is_empty() and b._whole(Run.data.builds[2]) == 0.0, "one=%s two=%s wide=%s home=%s again=%s" % [one, two, wide, home, again])
+	# The camp's gate stands until its health is gone; a stretch of the ring answers by its own key.
+	var gate: String = Clan.edge(st)[0]
+	var gp: Array = b.camp.filter(func(p): return Clan.key_of(p) == gate and b.PIECES[p[0]].kind == "edge")[0]
+	var ga := Vector3(b.centre(gp).x, b._base(gp) + 1.0, b.centre(gp).y)
+	var g1: Dictionary = c.strike(ga, 899)
+	var g2: Dictionary = c.strike(ga, 1)
+	_say("gate", g1.get("key") == gate and g1.health == 1 and not g1.down and g2.get("down") == true, "%s %s" % [g1, g2])
+	st.vault.items = {"copper_ore": 4, "oak_log": 1}
+	Run.data.clan = JSON.parse_string(JSON.stringify(Run.data.clan))
+	c.load_saved()
+	st = Run.data.clan
+	var job: Dictionary = c.mending()
+	var held: String = b.swap(0, "stone")
+	var part: String = c.mend_all()
+	var short: String = c.mend_all()
+	st.vault.items = {"oak_log": 5, "marigold": 2}
+	var rest: String = c.mend_all()
+	for i in 30:
+		c.hammer(1.0)
+	_say("rebuild", job.left == 3 and job.cost == {"copper_ore": 4, "oak_log": 5, "marigold": 2} and held != "" and part == "" and short != "" and rest == "" and st.harm.is_empty() and b.wear.is_empty() and st.vault.items.is_empty() and ow.terrain._blocked(mid), "job=%s part='%s' short='%s' rest='%s' harm=%s wear=%s" % [job, part, short, rest, st.harm, b.wear])
+	# The clan's banner: struck, kept, broken, mended.
+	var std: Array = b.camp.filter(func(p): return p[0] == "standard")[0]
+	var sa := Vector3(b.centre(std).x, b._base(std) + 2.0, b.centre(std).y)
+	var p1: Dictionary = c.strike(sa, 150)
+	var p2: Dictionary = c.strike(sa, 150)
+	var kept_post: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(st)))
+	var down: bool = Clan.post(st) == 0 and b._whole(std) == 0.0 and c.strike(sa, 1).is_empty() and Clan.post(kept_post) == 0 and c.has()
+	st.vault.items = {"oak_log": 3}
+	var post_no: String = c.mend_all()
+	for i in 12:
+		c.hammer(1.0)
+	_say("post", p1 == {"key": "post", "health": 50, "down": false, "fell": []} and p2.down and down and post_no == "" and st.vault.items.is_empty() and Clan.post(st) == 200 and st.harm.is_empty() and b.wear.is_empty(), "%s %s why='%s'" % [p1, p2, post_no])
+	# A broken wall gives back what is left of it; giving up the land takes the ruins with it.
+	c.strike(mid, 5000)
+	var logs := Run.mat("oak_log")
+	var took: String = b.take(0)
+	var worth := Run.mat("oak_log") - logs
+	c.strike(mid + Vector3(0, 0, 4), 5000)
+	c.harm.clear_ruins()
+	_say("ruins", took == "" and worth == 0 and Run.data.builds.map(func(p): return p[0]) == ["bench", "wall"] and st.harm.size() == 2, "worth=%d left=%s harm=%s" % [worth, Run.data.builds, st.harm])
+	st.harm = {}
+	Run.data.builds = []
+	c._show()
+
+
+func run() -> void:
+	Engine.time_scale = 1.0
+	_rules()
+	_wall_rules()
+	Run.data.builds = []
+	Run.data.clan = {}
+	var c = ow.clans()
+	# How much of the land may be claimed, and the free square nearest the start.
+	var free: Array = []
+	var asked := 0
+	for x in range(-11, 11):
+		for z in range(-13, 10):
+			asked += 1
+			if c.site_why([x, z]) == "":
+				free.append([x, z])
+	free.sort_custom(func(a, b): return Vector2(a[0], a[1] - 1).length() < Vector2(b[0], b[1] - 1).length())
+	_say("land", free.size() >= 40, "free=%d of %d nearest=%s" % [free.size(), asked, free.slice(0, 3)])
+	var sq: Array = []
+	var middle := Vector3.ZERO
+	for q in free.slice(0, 12):
+		middle = Vector3((q[0] + 0.5) * 20.0, 0, (q[1] + 0.5) * 20.0)
+		bots._ar_put(middle, 0.0)
+		await bots._ar_ready(middle)
+		if c.site_why(q) == "":
+			sq = q
+			break
+	if sq.is_empty():
+		print("CLAN fail no site")
+		ow.get_tree().quit()
+		return
+	# Town land is refused, and refusing leaves no clan behind.
+	bots._ar_put(Vector3(4, 0, 30), 0.0)
+	c.start("Low Moon", "fox", "pine")
+	var town: String = c.plant()
+	_say("refuse", town != "" and not c.has() and c.planting, "town='%s'" % town)
+	var wild := {"type": "foe", "home": middle, "node": null}
+	var was_wild: bool = c.keep(wild)
+	var t0 := Time.get_ticks_msec()
+	bots._ar_put(middle, 0.0)
+	c.start("Low Moon", "fox", "pine")
+	var lit: String = c.prompt()
+	var no: String = c.plant()
+	var st: Dictionary = Run.data.clan
+	_say("found", lit == "PLANT BANNER" and no == "" and c.has() and not c.planting and st.claims == [sq] and ow.build.camp.size() == 22, "why='%s' square=%s gate=%d vault=%s ms=%d" % [no, sq, st.get("gate", -1), st.vault.at, Time.get_ticks_msec() - t0])
+	_say("wild", was_wild and not c.keep(wild) and c.keep({"type": "foe", "home": middle + Vector3(40, 0, 0), "node": null}))
+	# The gate looks north (yaw 0): the fence stops a walk east, and the gate lets one out.
+	var x0: float = sq[0] * 20.0
+	var z0: float = sq[1] * 20.0
+	var shut := 0
+	var pieces: Array = ow.build.camp
+	for p in pieces:
+		var at: Vector2 = ow.build.centre(p)
+		if p[0] == "pale" and ow.terrain._blocked(Vector3(at.x, 0, at.y)):
+			shut += 1
+	var open: bool = not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0))
+	await _walk(Vector3(x0 + 10.0, 0, z0 + 2.5), Vector3(0, 0, -1), 1.0)
+	var out_z: float = ow.hero_pos.z
+	_say("camp", shut == 19 and open and out_z < z0 - 1.0, "fence=%d gate_open=%s out_to=%.1f line=%.0f" % [shut, open, out_z, z0])
+	# The vault, by its prompt; then goods in and out.
+	var ve: Dictionary = c.ents[1] if c.ents[1].type == "clan_vault" else c.ents[0]
+	var by: Vector3 = ow.mover.free_near(ve.pos + Vector3(0, 0, 1.9))
+	bots._ar_put(by, 0.0)
+	await bots._ar_ready(by)
+	bots._ar_surr = true  # the bot holds this check off while it drives
+	ow.interaction._check_surroundings(0.0)
+	bots._ar_surr = false
+	var near: String = ow.near.get("type", "")
+	Run.data.mats = {"oak_log": 250, "hide": 7}
+	var a: String = c.move("hide", 5, true)
+	var b: String = c.move("oak_log", 1 << 30, true)
+	var full: String = c.move("oak_log", 1, true)
+	var kept := [Run.mat("oak_log"), Run.mat("hide"), Clan.stored(st)]
+	var d: String = c.move("hide", 2, false)
+	_say("vault", near == "clan_vault" and a == "" and b == "" and full != "" and kept == [55, 2, 200] and d == "" and Run.mat("hide") == 4, "near=%s at=%s vault=%s aloft=%s kept=%s full='%s'" % [near, by, ve.pos, ow.mover.aloft(), kept, full])
+	# The save: through JSON and back, the same clan and the same fence; a broken one is no clan and no error.
+	var before := JSON.stringify(Run.data.clan)
+	Run.data.clan = JSON.parse_string(before)
+	c.load_saved()
+	var same := JSON.stringify(Run.data.clan) == before
+	var broken: Dictionary = Clan.clean({"v": 1, "name": "x"})
+	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
+	await _walls(c, x0, z0)
+	_plans(c, sq)
+	_harm(c, sq)
+	st = Run.data.clan
+	st.vault.items = {"oak_log": 200, "hide": 3}
+	pieces = ow.build.camp
+	# The player cannot take the camp apart, nor build over its fence.
+	for m in ["oak_log"]:
+		Run.data.mats[m] = 60
+	var over: String = ow.build.why_not(["fence", sq[0] * 5, sq[1] * 5, 0])
+	_say("own", ow.build.take(0) != "" and over == "Something is built there", "over='%s'" % over)
+	var logs := Run.mat("oak_log")
+	var left: String = c.leave()
+	_say("leave", left == "" and not c.has() and c.ents.is_empty() and ow.build.camp.is_empty() and Run.mat("oak_log") == logs + 200 and not ow.terrain._blocked(Vector3(x0 + 2.0, 0, z0)), "logs=%d" % Run.mat("oak_log"))
+	print("CLAN done")

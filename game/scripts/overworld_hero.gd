@@ -1,5 +1,6 @@
 extends Node
 
+const Solids := preload("res://scripts/solids.gd")
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 
 ## ---- World agility (docs/COMBAT_RULES.md section 6). Every number a phone playtest may want
@@ -98,14 +99,24 @@ const JUMP_STAND := 1.2
 const JUMP_RUN := 3.0
 const JUMP_TOP := 11.0
 const JUMP_GRAVITY := 32.0
-## In the air the hero keeps the take-off speed and turns at most JUMP_TURN degrees per second.
+## In the air, with the stick held, the hero keeps the take-off speed (at least AIR_MIN, so a jump up a wall carries onto
+## it) and turns at most JUMP_TURN degrees per second. Letting go, or pulling back, slows the flight by AIR_BRAKE
+## (u/s squared), to land where one means to.
 const JUMP_TURN := 120.0
+const AIR_MIN := 4.0
+const AIR_GAIN := 30.0
+const AIR_BRAKE := 14.0
 ## With the feet at least JUMP_CLEAR units above the ground, low obstacles (trees, rocks, walls,
-## chests, stations: radius under JUMP_TALL_R) no longer block. Houses and towers (JUMP_TALL_R and
-## up), water, the tower ground and the edge of the map always block, so a jump crosses no river
-## and leaves no bounds.
+## chests, stations: radius under JUMP_TALL_R) no longer block. Buildings, walls and rocks are solids (solids.gd): they
+## block up to their own height and hold the hero on top. Water does not stop a jump: a good one clears the river, a short
+## one falls in (SINK_TIME). The tower ground and the edge of the map always block.
 const JUMP_CLEAR := 1.6
 const JUMP_TALL_R := 2.5
+## Stepping off something higher than this over what is below is a fall, not a step down.
+const DROP := 0.6
+## In the water: seconds going under, before the hero is back on the bank they left.
+const SINK_TIME := 0.55
+const SINK_SPEED := 2.6
 ## Camera while airborne: extra distance back per unit of height, and its cap.
 const CAM_AIR_BACK := 0.25
 const CAM_AIR_MAX := 3.0
@@ -164,7 +175,15 @@ var jump_peak := 0.0
 ## wherever the hero is. _air_jumps counts the air jumps since take-off (at most AIR_JUMPS).
 const AIR_JUMPS := 1
 var _jump_h := 0.0
+var _air_spd := 0.0
 var _air_jumps := 0
+## Standing: the height of the feet (world y), and whether a solid holds them (a roof, a wall, a rock) and not the ground.
+var _feet := 0.0
+var _on := false
+## Seconds left under water, and the last dry ground the hero stood on.
+var _sink := 0.0
+var _bank := Vector3.INF
+var dunk_count := 0
 var air_jump_count := 0
 var land_nudges := 0
 ## Highest feet height (world y) of the jump in progress, for the landing sound; a fall longer than
@@ -203,16 +222,29 @@ func airborne() -> bool:
 	return _air
 
 
-## Feet height above the ground under the hero (0 on the ground).
+## Feet height above the ground under the hero (0 on the ground), in the air or on a roof.
 func lift() -> float:
-	if not _air:
+	if not _air and not _on:
 		return 0.0
-	return maxf(_air_y - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), 0.0)
+	return maxf((_air_y if _air else _feet) - ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), 0.0)
 
 
 ## High enough that low obstacles and foes are passed over (no duel starts, no prompt shows).
 func aloft() -> bool:
-	return _air and lift() >= JUMP_CLEAR
+	return lift() >= JUMP_CLEAR
+
+
+## Standing on a solid and not on the ground.
+func on_top() -> bool:
+	return _on and not _air
+
+
+## Before a fight: down off a roof or out of the air to the nearest free ground, where both sides can stand.
+func step_down() -> void:
+	if not _on and not _air:
+		return
+	var q: Variant = find_free(ow.hero_pos)
+	_relocate(q if q != null else _free_target(ow.hero_pos), "fight")
 
 
 func jump_ready() -> bool:
@@ -221,7 +253,7 @@ func jump_ready() -> bool:
 
 ## A second jump can start: in the air, the air jump not yet used.
 func air_jump_ready() -> bool:
-	return _air and _air_jumps < AIR_JUMPS and _can_move()
+	return _air and _sink <= 0.0 and _air_jumps < AIR_JUMPS and _can_move()
 
 
 ## The take-off height for a speed (units per second).
@@ -246,9 +278,11 @@ func try_jump() -> bool:
 		return false
 	var h := jump_height(_spd / maxf(_agi, 0.01))
 	_jump_h = h
+	_air_spd = _spd
 	_air_jumps = 0
 	_air = true
-	_air_y = maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
+	_air_y = _feet if _on else maxf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z))
+	_on = false
 	_vy = sqrt(2.0 * JUMP_GRAVITY * h)
 	jump_count += 1
 	jump_peak = 0.0
@@ -288,6 +322,7 @@ func reset_motion() -> void:
 	_dash_moved = 0.0
 	_air = false
 	_vy = 0.0
+	_sink = 0.0
 
 
 ## ---- Blocked space. The land builds its obstacles chunk by chunk, so a test against a chunk that
@@ -330,6 +365,8 @@ func _relocate(q: Vector3, why: String) -> void:
 	ow._gather = {}
 	ow.gather_progress = -1.0
 	reset_motion()
+	_on = false
+	_feet = q.y
 	_end_xz = Vector2(q.x, q.z)
 	unstuck_count += 1
 	_camera(1.0)
@@ -355,13 +392,15 @@ func _free_target(here: Vector3, min_r := 0.0) -> Vector3:
 func _safety_net() -> void:
 	if ow.duel != null or _air or not chunks_ready(ow.hero_pos):
 		return
-	if ow.terrain._blocked(ow.hero_pos):
+	if _hit(ow.hero_pos):
 		_relocate(_free_target(ow.hero_pos), "auto")
 
 
 ## For entry points that place the hero (a duel's end, a load, a jump): builds the land there if
 ## it is not yet built, then moves the hero out of blocked space. Returns whether it moved.
 func settle_position(why: String) -> bool:
+	if _on and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(_end_xz) < 0.5:
+		return false  # up on a roof, where nothing moved the hero
 	if not chunks_ready(ow.hero_pos):
 		ow.terrain._update_chunks(true)
 	if not chunks_ready(ow.hero_pos) or not ow.terrain._blocked(ow.hero_pos):
@@ -453,8 +492,13 @@ func _move_hero(delta: float) -> void:
 		_move_bot(delta)  # the old bots keep the whole frame, as they always did
 		return
 	delta = minf(delta, MAX_FRAME)
-	if ow._t - _last_t > raw * 1.5 + 0.05 or Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(_end_xz) > 0.5:
+	var put := Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(_end_xz) > 0.5
+	if ow._t - _last_t > raw * 1.5 + 0.05 or put:
+		put = put or _air
 		reset_motion()
+	if put:
+		_on = false
+		_feet = ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
 	_refresh_stats(delta)
 	var keys := Vector2.ZERO
 	if not scripted:
@@ -479,7 +523,7 @@ func _move_hero(delta: float) -> void:
 	if _air:
 		ow.hero_pos.y = _air_y
 	else:
-		ow.hero_pos.y = lerpf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
+		ow.hero_pos.y = lerpf(ow.hero_pos.y, _feet, clampf(delta * 12.0, 0.0, 1.0))
 	ow.hero.set_walk(1.0 if _dash_t >= 0.0 else clampf(_spd / WALK_SPEED, 0.0, 1.0))
 	ow.hero.set_pace(_pace)
 	ow.hero.position = ow.hero_pos
@@ -565,6 +609,7 @@ func _step(dt: float, stick: Vector2) -> void:
 	var fwd := Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
 	var step := fwd * _spd * dt
 	var moved := _try_move(step)
+	_stand()
 	_f_want += target * dt
 	_f_moved += moved
 	if ow.sfx != null and ow.sfx.stride(moved, _spd):
@@ -595,6 +640,12 @@ func _try_move(step: Vector3, stop_on_block := false) -> float:
 	var n := clampi(ceili(Vector2(step.x, step.z).length() / SUBSTEP), 1, 64)
 	var piece := step / n
 	for i in n:
+		if not stop_on_block and _hit(ow.hero_pos + piece):
+			# Along a building's side the step turns with the wall, whichever way the building stands.
+			var v: Vector3 = ow.terrain.slide(ow.hero_pos, piece, _air_y if _air else _feet)
+			if v != Vector3.ZERO and not _hit(ow.hero_pos + v):
+				ow.hero_pos += v
+				continue
 		var a := _advance(Vector3(piece.x, 0, 0))
 		var b := _advance(Vector3(0, 0, piece.z))
 		if (not a and not b) or (stop_on_block and (not a or not b)):
@@ -617,20 +668,90 @@ func _advance(v: Vector3) -> bool:
 	return false
 
 
-## Whether the hero may not stand at p: blocked space, but in the air with the feet JUMP_CLEAR or
-## more above the ground at p, only the tall things (houses, towers), water and the map's edges.
+## Whether the hero may not be at p, at the height the feet are now. JUMP_CLEAR or more above the ground at p, only what
+## is higher than the feet stops them, and the map's edges.
 func _hit(p: Vector3) -> bool:
-	if _air and _air_y - ow.walk_y(p.x, p.z) >= JUMP_CLEAR:
-		return ow.terrain._blocked(p, JUMP_TALL_R)
-	return ow.terrain._blocked(p)
+	if not _air and not _on:
+		return ow.terrain._blocked(p)
+	var y := _air_y if _air else _feet
+	var high := y - ow.walk_y(p.x, p.z) >= JUMP_CLEAR
+	return ow.terrain._blocked(p, JUMP_TALL_R if high else 0.0, y, _air or high)
+
+
+## After a step on foot: what holds the hero now. Off the edge of a roof, a wall or a rock, a fall begins; the double jump
+## is still there to be used.
+func _stand() -> void:
+	var x := ow.hero_pos.x
+	var z := ow.hero_pos.z
+	var ground := ow.walk_y(x, z)
+	var top: float = ow.terrain.top_under(x, z, _feet if _on else ground)
+	if _on and maxf(ground, top) < _feet - DROP:
+		_on = false
+		_air = true
+		_air_y = _feet
+		_vy = 0.0
+		_dash_t = -1.0
+		_air_jumps = 0
+		_jump_h = jump_height(_spd / maxf(_agi, 0.01))
+		_air_spd = _spd
+		_fall_top = _air_y
+		jump_peak = 0.0
+		ow.hero.play(&"jump")
+		return
+	_on = top > ground
+	_feet = maxf(ground, top)
+	if not _on:
+		_bank = Vector3(x, ground, z)
+
+
+## In the water: the hero goes under where they fell, then stands on the bank they left.
+func _splash() -> void:
+	_sink = SINK_TIME
+	_spd = 0.0
+	_vel = Vector2.ZERO
+	_vy = 0.0
+	dunk_count += 1
+	if ow.sfx != null:
+		ow.sfx.act("land_heavy")
+	Run.captions.append("Into the drink. You haul yourself back to the bank.")
+
+
+func _climb_out() -> void:
+	var q := _bank
+	if q == Vector3.INF or not is_free(q):
+		q = _free_target(q if q != Vector3.INF else ow.hero_pos)
+	q.y = ow.walk_y(q.x, q.z)
+	ow.hero_pos = q
+	reset_motion()
+	_on = false
+	_feet = q.y
+	_end_xz = Vector2(q.x, q.z)
+	ow.hero.play(&"land")
 
 
 ## One slice in the air: keep the take-off speed, turn a little toward the stick, fall, land.
 func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
+	if _sink > 0.0:
+		_sink -= dt
+		_air_y -= SINK_SPEED * dt
+		if _sink <= 0.0:
+			_climb_out()
+		return
 	if has_input:
 		var want_yaw := atan2(-want_dir.x, -want_dir.z)
 		var r := deg_to_rad(JUMP_TURN) * dt
-		ow.hero_yaw += clampf(angle_difference(ow.hero_yaw, want_yaw), -r, r)
+		var off := angle_difference(ow.hero_yaw, want_yaw)
+		if absf(off) > deg_to_rad(110.0) and _spd > TURN_SNAP_SPEED:
+			_spd = move_toward(_spd, 0.0, AIR_BRAKE * dt)
+		elif _spd <= TURN_SNAP_SPEED:
+			ow.hero_yaw = want_yaw
+			_spd = move_toward(_spd, AIR_MIN, AIR_GAIN * dt)
+			_air_spd = AIR_MIN
+		else:
+			ow.hero_yaw += clampf(off, -r, r)
+			_spd = move_toward(_spd, maxf(_air_spd, AIR_MIN), AIR_GAIN * dt)
+	else:
+		_spd = move_toward(_spd, 0.0, AIR_BRAKE * dt)
 	var fwd := Vector3(-sin(ow.hero_yaw), 0, -cos(ow.hero_yaw))
 	var step := fwd * _spd * dt
 	var moved := _try_move(step)
@@ -643,14 +764,26 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 	_walked += counted
 	xp_dist += counted
 	_vy -= JUMP_GRAVITY * dt
+	var x := ow.hero_pos.x
+	var z := ow.hero_pos.z
+	if _vy > 0.0 and _air_y + _vy * dt + Solids.HEAD > ow.terrain.ceiling(x, z, _air_y):
+		_vy = 0.0  # the head meets a roof from inside
+	# What can hold the hero is judged from where the feet were, so a fast fall does not pass through a roof.
+	var under := ow.walk_y(x, z)
+	var top: float = ow.terrain.top_under(x, z, _air_y)
+	var ground := maxf(under, top)
 	_air_y += _vy * dt
 	_fall_top = maxf(_fall_top, _air_y)
-	var ground := ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
 	jump_peak = maxf(jump_peak, _air_y - ground)
 	if _air_y <= ground:
 		_air_y = ground
 		if _vy <= 0.0:
-			_land()
+			if top <= under and Land.is_water(x, z):
+				_splash()
+			else:
+				_on = top > under
+				_feet = ground
+				_land()
 	elif _air_y - ground < JUMP_CLEAR:
 		_land_clear()
 	ow.hero_pos.y = _air_y
@@ -659,7 +792,7 @@ func _step_air(dt: float, has_input: bool, want_dir: Vector3) -> void:
 ## Coming down below JUMP_CLEAR inside a low obstacle (a tree trunk, a rock): step off it to the
 ## nearest free point (a short move: these are at most about 2 units across).
 func _land_clear() -> void:
-	if not chunks_ready(ow.hero_pos) or not ow.terrain._blocked(ow.hero_pos):
+	if not chunks_ready(ow.hero_pos) or not ow.terrain._blocked(ow.hero_pos, 0.0, _air_y, true):
 		return
 	var q: Variant = find_free(ow.hero_pos)
 	if q == null:
@@ -673,8 +806,9 @@ func _land() -> void:
 	_air = false
 	_vy = 0.0
 	ow.hero_pos.y = _air_y
-	if chunks_ready(ow.hero_pos) and ow.terrain._blocked(ow.hero_pos):
+	if not _on:
 		_land_clear()
+		_feet = ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.play(&"land")
 	if ow.sfx != null:
 		ow.sfx.act("land_heavy" if _fall_top - _air_y > HEAVY_FALL else "land")
@@ -705,6 +839,7 @@ func _step_dash(dt: float) -> void:
 	var u1 := clampf(_dash_t / DASH_TIME, 0.0, 1.0)
 	var dist := DASH_DIST * (_dash_ease(u1) - _dash_ease(u0))
 	var moved := _try_move(_dash_dir * dist, true)
+	_stand()
 	_dash_moved += moved
 	_vel = Vector2(_dash_dir.x, _dash_dir.z) * (dist / dt)
 	_pace = 2.5
@@ -752,6 +887,8 @@ func _move_bot(delta: float) -> void:
 		_pace = 1.0
 	_spd = 0.0
 	_vel = Vector2.ZERO
+	_on = false
+	_feet = ow.walk_y(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero_pos.y = lerpf(ow.hero_pos.y, ow.walk_y(ow.hero_pos.x, ow.hero_pos.z), clampf(delta * 12.0, 0.0, 1.0))
 	ow.hero.set_walk(amount)
 	ow.hero.set_pace(_pace)
@@ -802,6 +939,8 @@ func _camera(delta: float) -> void:
 		var k: float = ow.terrain.clear_line(ow.hero_pos, want)
 		want = Vector3(ow.hero_pos.x + (want.x - ow.hero_pos.x) * k, want.y, ow.hero_pos.z + (want.z - ow.hero_pos.z) * k)
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
+	if _on or _air:
+		want.y = maxf(want.y, float(ow.terrain.top_under(want.x, want.z, want.y)) + 1.0)  # not in the roof the hero is on
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))
 	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6 + Look.cam_lift(), 0))
 	ow.cam.fov = lerpf(lerpf(FOV, FOV_SPRINT, sprint), FOV_DASH, kick)
