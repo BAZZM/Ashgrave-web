@@ -1141,3 +1141,11 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
 - **What a fight leaves.** The engine never lets go of a script once it is loaded. The first group fight of a session adds
   about 2.5 MB for good (`duel_group*.gd`, `duel_roles.gd` and what they load), so the tower after one reads 65.8 to 66.1
   of its 66. The survey's own order reads the tower before any group fight unless the meadow's fight happens to be one.
+
+## The hero's outgrown outfits (23 Dec 2026)
+
+A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 24 on desktop).
+Every level the hero gains changes that build, so each level stored another hero, and six rounds of the tower held six of
+them that were never worn again. Only the hero's last two are kept now (`_made_me`). `perf-soak` on the combined build:
+video peak 57.3 before, 53.2 MB after. Its malloc still grows about 5 MB a round over five rounds; not the outfits, not
+the shader programs (175, flat), not the letters (flat after round 1).
