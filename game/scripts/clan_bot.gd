@@ -361,6 +361,31 @@ func _harm(c, sq: Array) -> void:
 	c._show()
 
 
+## Every modelled piece the camp can ask for, whole or not, is in the file of this tier and makes a sound mesh.
+func _models() -> void:
+	var d: GDScript = load("res://scripts/overworld_clan_pieces.gd")
+	var names: Array = ["keep_tower_down", "keep_hanging", "standard_cloth", "standard_down"]
+	for i in range(1, 5):
+		names.append("keep_tower_%d" % i)
+		if i < 4:
+			names.append("keep_tower_break_%d" % i)
+	for p in d.OF:
+		names.append(d.OF[p])
+		if not p in ["tenshu", "vault", "standard"]:
+			for s in ["_hurt", "_broken", "_down"]:
+				names.append(d.OF[p] + s)
+	var bad: Array = []
+	var triangles := 0
+	for n: String in names:
+		var m: ArrayMesh = d.mesh("piece_" + n + "_c02010")
+		var box := m.get_aabb() if m.get_surface_count() == 1 else AABB()
+		if box.size.y < 0.3 or box.size.length() > 16.0 or box.position.y < -3.0:
+			bad.append(n)
+		else:
+			triangles += m.surface_get_array_index_len(0) / 3
+	_say("models", bad.is_empty() and names.size() >= 45, "made=%d triangles=%d bad=%s" % [names.size(), triangles, bad])
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
@@ -441,6 +466,7 @@ func run() -> void:
 	c.load_saved()
 	var same := JSON.stringify(Run.data.clan) == before
 	var broken: Dictionary = Clan.clean({"v": 1, "name": "x"})
+	_models()
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
 	await _walls(c, x0, z0)
 	_keep(c)

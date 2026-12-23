@@ -120,7 +120,7 @@ static func _tower(b: Variant, p: Array, add: Callable) -> void:
 	var turn := int(p[3]) * PI * 0.5
 	var out := Vector2(0, -1).rotated(int(p[3]) * PI * 0.5) * (float(LOWER[0]) * 0.5 + 0.16)
 	add.call("cord", Vector3(c.x + out.x, base + 5.35, c.y + out.y), Vector3(1.3, 2.2, 0.08), turn)
-	add.call("crest_" + String(Run.data.clan.mask) if not (Run.data.clan as Dictionary).is_empty() else "paper", Vector3(c.x + out.x, base + 5.6, c.y + out.y), Vector3(0.9, 0.9, 0.14), turn)
+	add.call("crest_" + String(Run.data.clan.mask) if not (Run.data.clan as Dictionary).is_empty() else "paper", Vector3(c.x + out.x, base + 5.6, c.y + out.y), Vector3(0.9, 0.9, 0.2), turn)
 
 
 ## Plaster walls in a timber frame, with paper windows lit from inside.
