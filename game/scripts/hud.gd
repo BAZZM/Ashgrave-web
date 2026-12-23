@@ -912,6 +912,8 @@ func _draw_buttons() -> void:
 	_text("SURGE", cs + Vector2(0, 8), 20, Color(1, 1, 1, 1.0 if full else 0.45))
 
 	var flasks := int(Run.data.potions)
+	if duel.group != null:
+		flasks = mini(flasks, maxi(int(duel.group.num("flasks")) - duel._group_flasks, 0))
 	var cf := _disc(r.flask, false, Color(0.4, 1.0, 0.55) if flasks > 0 else Color(0.5, 0.5, 0.5))
 	draw_polyline(PackedVector2Array([cf + Vector2(-8, -24), cf + Vector2(8, -24), cf + Vector2(8, -10), cf + Vector2(20, 14),
 		cf + Vector2(12, 24), cf + Vector2(-12, 24), cf + Vector2(-20, 14), cf + Vector2(-8, -10), cf + Vector2(-8, -24)]),

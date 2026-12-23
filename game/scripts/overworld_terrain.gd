@@ -1066,6 +1066,10 @@ func _turn(e: Dictionary, to: Vector3, dist: float, look: float) -> Vector3:
 func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Vector3) -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash("party" + eid)
+	# The phone tier has no memory for more standing figures (docs/PERF_BUDGET.md): there a party is the foe's neighbours
+	# alone, as before; the desktop tier stands the designed party (healers and all) beside it.
+	if Run.quality_level() != "full" or Run._handheld():
+		return
 	var with := Land.party_for(b, lead, Run.combat_level(), dice.randf())
 	for i in with.size():
 		var id: String = eid + "cd"[i]
