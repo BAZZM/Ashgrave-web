@@ -26,6 +26,7 @@ const PIECES := {
 	"fire": {"short": "FIRE", "label": "Campfire", "kind": "prop", "cost": {"oak_log": 2}, "station": "cooking"},
 	"bench": {"short": "BENCH", "label": "Workbench", "kind": "prop", "cost": {"oak_log": 4}, "station": "fletching"},
 	"banner": {"short": "BANNER", "label": "Banner", "kind": "prop", "cost": {"oak_log": 1, "hide": 1}},
+	"watch": {"short": "TOWER", "label": "Watchtower", "kind": "prop", "cost": {"oak_log": 10, "copper_ore": 4}},
 	# A clan's camp (clan.gd): it comes with the claim, so it is not in ORDER and not taken down piece by piece.
 	"pale": {"short": "FENCE", "label": "Camp fence", "kind": "edge", "cost": {}, "tall": true},
 	"campgate": {"short": "GATE", "label": "Camp gate", "kind": "edge", "cost": {}, "tall": true},
@@ -40,6 +41,8 @@ const PIECES := {
 	"vault": {"short": "VAULT", "label": "Clan vault", "kind": "prop", "cost": {}},
 }
 const ORDER := ["floor", "wall", "door", "stone", "fence", "roof", "fire", "bench", "banner"]
+## Built like those, but only by a clan on its land.
+const CLAN_ORDER := ["watch"]
 const STEP_BACK := "Step back"
 const WALLED := ["wall", "door", "stone"]
 
@@ -93,7 +96,7 @@ func _init(owner_world: Node) -> void:
 func load_saved() -> void:
 	var clean: Array = []
 	for p in Run.data.get("builds", []):
-		if p is Array and p.size() == 4 and ORDER.has(p[0]):
+		if p is Array and p.size() == 4 and (ORDER.has(p[0]) or CLAN_ORDER.has(p[0])):
 			clean.append([String(p[0]), int(p[1]), int(p[2]), int(p[3])])
 	Run.data.builds = clean
 	_rebuild()
@@ -103,6 +106,11 @@ func load_saved() -> void:
 static func slot(p: Array) -> String:
 	var kind: String = PIECES[p[0]].kind
 	return "%s|%d|%d|%d" % [kind if kind != "prop" else "p", p[1], p[2], p[3] if kind == "edge" else 0]
+
+
+## What can be picked now.
+func order() -> Array:
+	return ORDER + (CLAN_ORDER if ow.clan != null and ow.clan.has() else [])
 
 
 ## Where a piece goes: the ground under the mouse (within reach of the hero), else the spot in front of the hero.
@@ -199,12 +207,16 @@ func why_not(p: Array, paid := false) -> String:
 			return "Too steep for a floor"
 	if def.kind == "roof" and not paid and _walls_round(p[1], p[2]) < 2:
 		return "A roof needs two walls under it"
+	if p[0] == "watch":
+		var no: String = ow.clans().Clan.may_watch(Run.data.clan, Run.data.builds, p[1], p[2])
+		if no != "":
+			return no
 	for m in def.cost if not paid else {}:
 		if Run.mat(m) < int(def.cost[m]):
 			return "Needs %d %s (you have %d)" % [def.cost[m], Craft.MATS[m].name, Run.mat(m)]
 	if def.kind != "edge" and def.kind != "roof":
 		var e := Vector3(c.x, 0, c.y)
-		if ow.hero_pos.distance_to(e) < 1.2:
+		if ow.hero_pos.distance_to(e) < (2.0 if p[0] == "watch" else 1.2):
 			return STEP_BACK
 	if def.kind == "edge":
 		# The mouse can point at the hero's own feet: a wall there would hold them.
@@ -683,7 +695,7 @@ func _solids_of(p: Array) -> Array:
 			return [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, thick, -INF, tall), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, thick, -INF, tall)]
 		"vault":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 1.8, 1.1, -INF, b + 1.15)]
-		"tenshu":
+		"tenshu", "watch":
 			return _keep().solids(self, p)
 	return []
 
@@ -729,7 +741,7 @@ func boxes(p: Array) -> Array:
 		out.append([mat, Transform3D(basis, at)])
 	var yaw := 0.0 if int(p[3]) == 0 else PI * 0.5
 	var up_to := _whole(p)
-	if up_to <= 0.0 and ORDER.has(p[0]):
+	if up_to <= 0.0 and (ORDER.has(p[0]) or CLAN_ORDER.has(p[0])):
 		# Down: a low heap, which is still there to point at and mend.
 		var stuff := "wallstone" if p[0] == "stone" else "thatch" if p[0] == "roof" else "wood"
 		for i in 4 if PIECES[p[0]].kind != "prop" else 1:
@@ -863,7 +875,7 @@ func boxes(p: Array) -> Array:
 				var band := Vector2(sx2, 0).rotated(-face)
 				add.call("cord", Vector3(c.x + band.x, b + 0.62, c.y + band.y), Vector3(0.14, 1.12, 1.2), face)
 			add.call("paper", Vector3(c.x, b + 0.75, c.y), Vector3(0.3, 0.5, 1.22), face)
-		"bastion", "keepgate", "tenshu":
+		"bastion", "keepgate", "tenshu", "watch":
 			_keep().boxes(self, p, add)
 	return out
 

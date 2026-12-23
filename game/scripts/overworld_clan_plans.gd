@@ -162,6 +162,8 @@ func why_not(pieces: Array) -> String:
 		if not Clan.holds(c.state(), at.x, at.y):
 			return "A plan goes up on the clan's own land"
 		var no: String = "Something is built there" if taken.has(b.slot(p)) else b.why_not(p, true)
+		if no == "" and p[0] == "watch":
+			no = Clan.may_watch(c.state(), site() + pieces.slice(0, pieces.find(p)) + Run.data.builds, p[1], p[2])
 		if no != "":
 			return no
 	return c.said(Clan.act(c.state().duplicate(true), _order(pieces), c.now()))

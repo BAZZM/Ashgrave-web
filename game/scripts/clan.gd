@@ -35,13 +35,16 @@ const TIERS := [
 const ROOM := [200, 600, 1500, 4000]
 ## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
 ## banner ("standard") is the ward's post, and its keep ("tenshu") locks the vault: their harm is kept under POST and KEEP.
-const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200, "tenshu": 1200}
+const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200, "tenshu": 1200, "watch": 400}
 ## What putting a broken banner or keep up again takes; part of it for part of the damage. The keep's first time is free.
 const POST_COST := {"oak_log": 3}
 const KEEP_COST := {"oak_log": 20, "iron_ore": 12}
 ## Seconds of hammering, with a member on the land, that put a whole stretch or building up, and the keep.
 const RISE := 6.0
 const KEEP_RISE := 24.0
+## Watchtowers: how many a clan may have and how far apart, and how one shoots at raiders, member at home or not: `hurt` to the
+## nearest within `range` metres, once in `every` seconds, for one `arrow` of the vault's.
+const WATCH := {"most": 4, "apart": 5.0, "range": 16.0, "every": 4.0, "hurt": 6, "arrow": "arrow"}
 const SAFE := 3 * 86400
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
@@ -89,12 +92,15 @@ static func tidy(text: String) -> String:
 ##   {"do": "stamp", "by", "pieces", "cost"}   pays for a plan from the vault: its pieces join the site
 ##   {"do": "drop", "by", "pieces", "cost"}   pieces leave the site, gone up (cost {}) or given up (their price goes back)
 ##   {"do": "trust", "by", "who": player id, "on": bool}   the leader lets a member take and spend from the vault, or stops it
+##   {"do": "loose"}   a watchtower takes an arrow: ordered by whoever runs the raid, not by a member, and not logged
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 	if c.get("do", "") == "found":
 		return _found(s, c, t)
 	if s.is_empty():
 		return "You have no clan yet"
+	if c.get("do", "") == "loose":
+		return "" if loose(s) else "The vault has no arrows"
 	var who: Dictionary = s.members.get(c.get("by", ""), {})
 	if who.is_empty():
 		return "You are not of this clan"
@@ -333,6 +339,42 @@ static func keep(s: Dictionary) -> int:
 
 static func keep_stands(s: Dictionary) -> bool:
 	return keep(s) > 0
+
+
+## ---- Watchtowers. `pieces` is what is built: the save's own list, or a server's.
+
+
+## Whether a watchtower may stand at (x, z): "" or why not.
+static func may_watch(s: Dictionary, pieces: Array, x: float, z: float) -> String:
+	if s.is_empty() or not holds(s, x, z, -1.5):
+		return "A watchtower stands on your clan's land, inside the walls"
+	var n := 0
+	for p in pieces:
+		if p[0] == "watch" and holds(s, p[1], p[2]):
+			n += 1
+			if Vector2(p[1] - x, p[2] - z).length() < WATCH.apart:
+				return "Too near another watchtower"
+	if n >= WATCH.most:
+		return "A clan keeps %d watchtowers at most" % WATCH.most
+	return "" if Vector2(s.vault.at[0] - x, s.vault.at[1] - z).length() > 2.6 else "Too near the vault"
+
+
+## The watchtowers that stand and can shoot: [{"key": where its harm is kept, "at": [x, z]}, ...].
+static func watches(s: Dictionary, pieces: Array) -> Array:
+	var out: Array = []
+	for p in pieces:
+		var key := "p|%d|%d|0" % [p[1], p[2]]
+		if p[0] == "watch" and holds(s, p[1], p[2]) and int(s.harm.get(key, ["", 1])[1]) > 0:
+			out.append({"key": key, "at": [int(p[1]), int(p[2])]})
+	return out
+
+
+## A watchtower looses one arrow of the vault's. No member gives this order: whoever runs the raid does. False when there is none.
+static func loose(s: Dictionary) -> bool:
+	if int(s.vault.items.get(WATCH.arrow, 0)) < 1:
+		return false
+	_move(s, {WATCH.arrow: 1}, -1)
+	return true
 
 
 ## Goods into the vault (sign 1) or out of it (-1), whatever the room.

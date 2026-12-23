@@ -1,7 +1,7 @@
 extends RefCounted
 ## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
 ## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
-## round trip, the walls raised, broken and mended, the keep over the vault, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+## round trip, the walls raised, broken and mended, the keep over the vault, a plan kept, stamped and raised, buildings shot at, broken and mended, watchtowers, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
 
@@ -180,6 +180,39 @@ func _keep(c) -> void:
 	st.walls = {}
 	for k in Clan.edge(st):
 		st.walls[k] = [2, 900, 900]
+	c._show()
+
+
+## Watchtowers: only on the clan's land, so many and so far apart, shooting the vault's arrows while they stand.
+func _watch(c, sq: Array) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var o := Vector2i(sq[0] * 20, sq[1] * 20)
+	Run.data.builds = []
+	c._show()
+	bots._ar_put(Vector3(o.x + 10, 0, o.y + 17), 0.0)
+	var bag: Dictionary = Run.data.mats.duplicate()
+	Run.data.mats = {"oak_log": 60, "copper_ore": 30}
+	var off: String = b.why_not(["watch", o.x + 26, o.y + 4, 0])
+	var edge: String = b.why_not(["watch", o.x + 1, o.y + 4, 0])
+	var one: String = b.add(["watch", o.x + 3, o.y + 4, 0])
+	var near: String = b.why_not(["watch", o.x + 5, o.y + 4, 0])
+	var plan: String = c.plans.why_not([["watch", o.x + 9, o.y + 4, 0], ["watch", o.x + 11, o.y + 4, 0]])
+	for p in [["watch", o.x + 17, o.y + 4, 0], ["watch", o.x + 3, o.y + 10, 0]]:
+		one += b.add(p)
+	Run.data.builds.append(["watch", o.x + 4, o.y + 17, 0])
+	var most: String = b.why_not(["watch", o.x + 12, o.y + 5, 0])
+	var paid: bool = Run.data.mats == {"oak_log": 30, "copper_ore": 18}
+	_say("watch", off != "" and edge != "" and one == "" and "Too near another" in near and "Too near another" in plan and "at most" in most and paid and "watch" in b.order() and ow.terrain._blocked(Vector3(o.x + 3, 0, o.y + 4)), "off='%s' edge='%s' one='%s' near='%s' plan='%s' most='%s'" % [off, edge, one, near, plan, most])
+	# One down does not shoot, and none do without arrows; its harm is kept where the drawing keeps it.
+	st.vault.items = {"arrow": 2}
+	var hit: Dictionary = c.strike(Vector3(o.x + 3, b._base(["watch", o.x + 3, o.y + 4, 0]) + 2.0, o.y + 4), 5000)
+	var up: Array = Clan.watches(st, Run.data.builds)
+	var shots := [Clan.act(st, {"do": "loose"}, 0) == "", Clan.loose(st), Clan.act(st, {"do": "loose"}, 0) == ""]
+	_say("loose", hit.get("down") == true and up.size() == 3 and up[0].at == [o.x + 17, o.y + 4] and shots == [true, true, false] and st.vault.items.is_empty() and Clan.watches(st, []).is_empty(), "hit=%s up=%s shots=%s" % [hit, up, shots])
+	st.harm = {}
+	Run.data.builds = []
+	Run.data.mats = bag
 	c._show()
 
 
@@ -401,6 +434,7 @@ func run() -> void:
 	_keep(c)
 	_plans(c, sq)
 	_harm(c, sq)
+	_watch(c, sq)
 	st = Run.data.clan
 	st.vault.items = {"oak_log": 200, "hide": 3}
 	pieces = ow.build.camp

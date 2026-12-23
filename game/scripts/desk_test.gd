@@ -147,6 +147,33 @@ func _run() -> void:
 	_say("B closes the settings", not desk.ui.is_open())
 	await _tap(JOY_BUTTON_START)
 	_say("Start closes the map", str(hud.get("screen")) == "")
+	# The build wheel: the right stick pressed in and held opens it, flicked it chooses, let go it is picked; X places.
+	Run.data.mats["oak_log"] = 40
+	w.hero_pos = Vector3(58, w.walk_y(58, 24), 24)
+	await _wait(1.0)
+	_btn(JOY_BUTTON_RIGHT_STICK, true)
+	await _wait(0.4)
+	var bld: Variant = w.get("build")
+	_say("the right stick held opens the build wheel", bld != null and bld.wheel.on)
+	if bld != null:
+		for v in [[JOY_AXIS_RIGHT_Y, -0.6], [JOY_AXIS_RIGHT_X, -0.75], [JOY_AXIS_RIGHT_Y, -0.65]]:
+			_axis(v[0], v[1])
+			await _wait(0.15)
+		var picks: String = str(bld.wheel.choice)
+		_btn(JOY_BUTTON_RIGHT_STICK, false)
+		await _wait(0.2)
+		_axis(JOY_AXIS_RIGHT_X, 0.0)
+		_axis(JOY_AXIS_RIGHT_Y, 0.0)
+		await _wait(0.4)
+		_say("a flick up and left picks a piece (choice %s, %s)" % [picks, bld.pick], bld.active and not bld.wheel.on and bld.pick in ["wall", "door"])
+		var had: int = Run.data.builds.size()
+		await _tap(JOY_BUTTON_X)
+		_say("X places it (%s)" % str(bld.why_not(bld.plan().p)), Run.data.builds.size() == had + 1)
+		_btn(JOY_BUTTON_RIGHT_STICK, true)
+		await _wait(0.03)
+		_btn(JOY_BUTTON_RIGHT_STICK, false)
+		await _wait(0.3)
+		_say("a tap of the right stick ends building", not bld.active)
 	# A duel with the nearest foe on the land: the pad's duel buttons.
 	var foe: Variant = null
 	for e in w.get("ents"):

@@ -60,7 +60,7 @@ func press(index: int, pos: Vector2) -> void:
 			var bar := h._build_bar()
 			for i in bar.size() if Look.touch() else 0:
 				if h._tap(bar[i], 6.0).has_point(pos):
-					bld.choose(bld.ORDER[i])
+					bld.choose(bld.order()[i])
 					return
 			if Look.touch() and h._buttons().jump.has_point(pos):
 				bld.remove()
@@ -399,10 +399,11 @@ func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 		# Left of the MOVES card; the wheel says the same itself while it is open.
 		if not bld.wheel.on:
 			h._text(bld.status(), Vector2(mid - 60.0, 124), 20, hue)
-			h._text("Click: place     Drag: lay a run     Hold B or right mouse: wheel     Tap B: done", Vector2(mid - 60.0, 150), 14, Color(1, 1, 1, 0.75), true, 620.0)
+			h._text("Click: place     Drag: lay a run     Hold B or right mouse: wheel     Tap B: done" if bld.mouse
+				else "X: place     Right stick, pressed and held: wheel     Pressed once: done", Vector2(mid - 60.0, 150), 14, Color(1, 1, 1, 0.75), true, 620.0)
 	else:
 		for i in bar.size():
-			var id: String = bld.ORDER[i]
+			var id: String = bld.order()[i]
 			h._box(bar[i], id == bld.pick)
 			h._text(String(bld.PIECES[id].short), bar[i].get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
 		h._text(bld.status(), Vector2(mid, 180), 17, hue)

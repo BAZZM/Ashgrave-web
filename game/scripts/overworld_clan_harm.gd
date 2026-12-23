@@ -134,7 +134,8 @@ func _off(b: Variant, p: Array, at: Vector3) -> float:
 			return h.distance_to(Geometry2D.get_closest_point_to_segment(h, o - along, o + along))
 		"tower":
 			return b._keep().off(b, p, at)
-	return h.distance_to(o) if at.y > b._base(p) - 1.0 and at.y < b._base(p) + ({"banner": 3.8, "standard": 5.6}.get(p[0], 1.4)) else INF
+	var wide := 0.9 if p[0] == "watch" else 0.0
+	return maxf(h.distance_to(o) - wide, 0.0) if at.y > b._base(p) - 1.0 and at.y < b._base(p) + ({"banner": 3.8, "standard": 5.6, "watch": 5.8}.get(p[0], 1.4)) else INF
 
 
 ## A building was taken down: what was left of its materials, by how whole it was, as a share of 1.
