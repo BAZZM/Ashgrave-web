@@ -72,6 +72,7 @@ var _cam: Camera3D
 var _name := ""
 var _frames := 0
 var _crowd := false
+var _dressed := false
 
 
 ## The look of anyone in the game: a land foe's id, `guardianN` / `eliteN` / `lesserN` (a tower foe of tier N),
@@ -123,6 +124,7 @@ static func fig(which: String) -> Dictionary:
 
 
 func setup(mode: String, _seek: float) -> void:
+	set_meta(&"dress_first", true)  # mj_figure.gd: these figures dress before the town behind them
 	_name = mode
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--proof-") and a.contains("="):
@@ -312,9 +314,22 @@ func _process(_delta: float) -> void:
 	_frames += 1
 	if _frames == 12:
 		print("PROOF ready %s" % _name)
+	# The default figures (mj_figure.gd) stream in and dress over some frames: a picture of them waits for this line.
+	if not _dressed and _frames > 12 and rigs.all(_is_dressed):
+		_dressed = true
+		print("PROOF dressed %s" % _name)
 	if _crowd and _frames % 60 == 0:
 		var st: Dictionary = RigVisual.stat
 		print("PROOF crowd figures=%d frames=60 animated=%d sat_out=%d not_drawn=%d half_rate=%s" % [rigs.size(), st.ticks, st.skips, st.hidden, RigVisual.half_rate])
 		st.ticks = 0
 		st.skips = 0
 		st.hidden = 0
+
+
+## Whether a figure wears its outfit (or never had one to wear). A held figure's clock stands still, so it is posed anew.
+func _is_dressed(r: Node3D) -> bool:
+	var mj: Variant = r.get(&"_mj")
+	if mj is Node and (mj as Node).get(&"_taken") != true:
+		return false
+	_tick(r, SUB)
+	return true

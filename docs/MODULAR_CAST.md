@@ -13,6 +13,11 @@ python tools/tailor_cast.py --check
 ```
 
 To regenerate after changing the designs, run the second command without --check.
+The Medieval Ninja Magic shapes (`thrall`, `bandit`, `poacher`, `hexer`) are in tools/tailor_ninja.py, which
+tailor_cast.py calls. Another NumPy version rounds a few untouched files differently (`--check` then names them):
+put those back with git rather than committing them.
+To see a row of foes dressed: `--looktest=proof-line --proof-figs=thrall,bandit --rig`, and wait for `PROOF dressed`.
+
 Generated model names use a double underscore after the original piece name.
 The original GLBs stay available as source assets. Each variant copies its source
 slot and hiding rules. Rigid details follow the head joint. Stitches on front

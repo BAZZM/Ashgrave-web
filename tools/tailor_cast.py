@@ -7,6 +7,7 @@ from functools import lru_cache
 
 import numpy as np
 
+import tailor_ninja
 from tailor_modular import Head, Part, ROOT, embroidery, material, outputs, publish
 
 
@@ -22,15 +23,23 @@ def palette():
             inks.setdefault(m["name"], m)
     inks["brass"] = material("brass", "E6B562")
     inks["verdigris"] = material("verdigris", "5FC1B1")
+    inks.update(tailor_ninja.inks())
     return inks
 
 
 class Cut(Head):
-    """Small folded shapes, rigid to the existing head joint. Coordinates in mm."""
+    """Small folded shapes, rigid to the existing head joint (or the one named by on()). Coordinates in mm."""
     def __init__(self, source):
         self.part = Part(source)
+        self.done = []
+        self.on("head")
+
+    def on(self, joint):
+        """The shapes cut from here on follow this joint."""
+        if getattr(self, "faces", None):
+            self.done.append((self.head, self.faces))
         self.head = next(j for j, i in enumerate(self.part.g["skins"][0]["joints"])
-                         if self.part.g["nodes"][i]["name"] == "head")
+                         if self.part.g["nodes"][i]["name"] == joint)
         self.faces = {}
 
     def face(self, ink, *pts, flat=False):
@@ -72,8 +81,9 @@ class Cut(Head):
                   edge=edge)
 
     def finish(self, dst):
-        for mat, geometry in self.faces.items():
-            self.part.surface(mat, *geometry, self.head)
+        for joint, faces in self.done + [(self.head, self.faces)]:
+            for mat, geometry in faces.items():
+                self.part.surface(mat, *geometry, joint)
         self.part.save(dst)
 
 
@@ -263,18 +273,8 @@ def hood(c, who):
 def foe(c, who, src):
     if src.endswith("_face") or src in ("head_ts_eyes","head_ts_mask"):
         return
-    if who == "bandit":
-        muzzle(c,"cloth_indigo",151)
-        for s in SIDES:
-            c.face("leather",(0,180,164),(s*96,213,99),(s*117,158,92),(0,151,165))
-        c.stone(BONE,0,187,168,18,37)
-        c.plume(-1,"cloth_ash",BONE,-93,165,88,97,174,114)
-    elif who == "poacher":
-        # A short, hooked bone bill below the existing branching antlers.
-        c.fold(BONE,(0,8,218),(-74,71,123),(0,96,142),(74,71,123),(0,-39,177))
-        for s in SIDES:
-            c.face("antler_dark",(0,144,157),(s*112,175,62),(s*74,139,121),(0,131,159))
-            c.stone(BONE,90*s,141,109,10,19)
+    if who in tailor_ninja.FOES:
+        tailor_ninja.FOES[who](c)
     elif who in ("thrall","lesser1"):
         for s in SIDES:
             c.fold("leather",(s*73,54,86),(s*77,92,64),(s*91,16,1),
@@ -455,11 +455,11 @@ DYES = {
     "guardian3": "bone_ivory:CBB78D iron_black:293239 robe_charcoal:334E53",
     "guardian4": "cloth_navy:492E50 blood_dark:AC2847 iron_black:252030",
     "guardian5": "cloth_slate:492142 cloth_navy:762133 iron_black:292134",
-    "thrall": "cloth_navy:723623 cloth_linen:B7A789 skin:9B9D9E",
-    "bandit": "cloth_indigo:96362F cloth_white:C5A679 cloth_ash:414052",
-    "poacher": "cloth_white:87A283 cloth_slate:2B514D cloth_navy:26403E",
+    "thrall": "cloth_navy:2C3557 cloth_linen:C9B98F skin:8F99A8 ember:3FE0B0",
+    "bandit": "cloth_indigo:252C4A cloth_white:3A4675 cloth_ash:20263F",
+    "poacher": "cloth_white:C28A42 cloth_slate:2F5A48 cloth_navy:1F3A36",
     "wight": "cloth_navy:285755 cloth_linen:82ACA6 skin:6C8A91",
-    "hexer": "cloth_indigo:512755 cloth_white:9FA5BB ember:70E9CE",
+    "hexer": "cloth_indigo:2E2750 cloth_white:8E86B8 ember:3FE0B0",
     "brute": "stone_pale:AB9374 stone_grey:57483E blood_dark:B8422E",
     "keeper": "cloth_white:C49451 cloth_navy:16484F cloak_slate:285962",
     "seer": "cloth_slate:34466E cloth_navy:2F3862 paper_bone:C5B6D5",
@@ -533,6 +533,18 @@ def build(check=False):
                 if dst not in done:
                     embroider(src, recipe).save(dst)
                     register(src, dst)
+                o["pieces"][i] = dst
+                continue
+            plain, cloth = tailor_ninja.PLAIN.get((kind,src)), tailor_ninja.CLOTH.get((kind,src))
+            if plain or cloth:  # the same piece without some of its parts, or with one in another colour
+                dst = src + "__" + who
+                part = Part(src)
+                if plain:
+                    part.parts[:] = [q for q in part.parts if part.mats[q["material"]]["name"] not in plain]
+                if cloth:
+                    part.swatch(cloth[0], palette()[cloth[1]])
+                part.save(dst)
+                register(src, dst)
                 o["pieces"][i] = dst
                 continue
             if not src.startswith(("head_", "hair_")):

@@ -487,7 +487,7 @@ static func _later(done: Callable) -> void:
 	var first: bool = who != null and who.get(&"_mine") == true  # the player's own hero dresses before the crowd
 	var up: Node = who as Node
 	while not first and up != null:  # and so do the fighters of a duel: the foe in front of the player, not the town behind
-		first = Run.is_duel(up)
+		first = Run.is_duel(up) or up.has_meta(&"dress_first")  # (rig_proof.gd's line of figures too)
 		up = up.get_parent()
 	if first:
 		_jobs_first.append(done)
