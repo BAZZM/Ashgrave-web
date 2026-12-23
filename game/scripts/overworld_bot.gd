@@ -138,7 +138,7 @@ func _bot_dir(delta: float) -> Vector3:
 		if not ow.near.is_empty() and ow.near.type == "tower":
 			ow.interaction.interact()
 			return Vector3.ZERO
-		return _walk_to(gate, delta)
+		return _on_way(gate, delta)  # (straight ahead it could stop for good behind a house)
 
 	if not ow._gather.is_empty():
 		return Vector3.ZERO
@@ -173,7 +173,7 @@ func _bot_dir(delta: float) -> Vector3:
 	return _on_way(best.pos, delta)
 
 
-## The gather bot's way: found on a grid of one unit round houses, trees and water, and again every few seconds (the land
+## The gather and tour bots' way: found on a grid of one unit round houses, trees and water, and again every few seconds (the land
 ## streams in, and nodes run out).
 const WAY_ROOM := 25
 var _way: Array = []
