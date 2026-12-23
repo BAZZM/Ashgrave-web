@@ -34,7 +34,7 @@ func _init(owner_duel: Duel) -> void:
 func _mash(rate: float) -> void:
 	var now := Time.get_ticks_msec()
 	var gap := int(1000.0 / rate)
-	_mash_at = maxi(_mash_at, now - 3 * gap)
+	_mash_at = maxi(_mash_at, now - 400)
 	while _mash_at <= now and d.lock >= 0.0:
 		_mash_at += gap
 		d.input_lock_push()
@@ -498,6 +498,7 @@ func _tick_bot() -> void:
 		Duel.EState.OPEN, Duel.EState.FINISHER:
 			# A clash: mash with presses (the tap/click/SPACE path).
 			if d.lock >= 0.0:
-				_mash(12.0)
+				# A bot's fight runs faster than the clock (Engine.time_scale): its presses keep pace with the fight.
+				_mash(12.0 * maxf(Engine.time_scale, 0.05))
 			elif d.p_state == Duel.PState.READY:
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))

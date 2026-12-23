@@ -229,6 +229,11 @@ func fit_camera(move := true) -> void:
 		print("FIT foe=%s top_px=%d panel_px=%d cam_tall=%.3f height=%.2f view=%dx%d" % [enemy.get(&"_rig_kind"),
 			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
 			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
+	if host == null:
+		# The standalone arena: nothing of its ring between this camera and the foe.
+		var ring := get_tree().current_scene.find_child("Arena", true, false) if is_inside_tree() else null
+		if ring != null and ring.has_method(&"clear_view"):
+			ring.call(&"clear_view", (ring as Node3D).to_local(to_global(CAM_POS + DuelFit.BACK * k)), (ring as Node3D).to_local(enemy.global_position))
 	if is_equal_approx(k, cam_tall):
 		return
 	cam_tall = k
