@@ -399,7 +399,7 @@ func _waypoints() -> Array:
 		seen[b] = null
 	var z := Land.Z_MIN + 20.0
 	while z < Land.Z_MAX - 20.0:
-		var x := -Land.X_MAX + 20.0
+		var x := Land.X_MIN + 20.0
 		while x < Land.X_MAX - 20.0:
 			var b := Land.biome(x, z)
 			if seen.has(b) and seen[b] == null and not Land.is_water(x, z) and Land.road_dist(x, z) > 6.0:
@@ -794,7 +794,7 @@ func _survey() -> void:
 	var spots := {"village": Land.START}
 	var z := Land.Z_MIN + 20.0
 	while z < Land.Z_MAX - 20.0:
-		var x := -Land.X_MAX + 20.0
+		var x := Land.X_MIN + 20.0
 		while x < Land.X_MAX - 20.0:
 			var b := Land.biome(x, z)
 			if not spots.has(b) and not Land.is_water(x, z) and Land.road_dist(x, z) > 6.0:

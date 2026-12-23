@@ -63,6 +63,9 @@ func _climb(name: String, from: Vector2, top: float, d: Vector2, run_: float, tw
 
 func run() -> void:
 	Engine.time_scale = 1.0
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--toff")):
+		await (load("res://scripts/toff_bot.gd") as GDScript).new(bots, ow).run()  # the east land's pictures and climbs
+		return
 	var mid := _at(Vector2.ZERO)
 	bots._ar_put(mid)
 	await bots._ar_ready(mid)

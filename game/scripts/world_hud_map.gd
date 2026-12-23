@@ -456,10 +456,11 @@ func _draw_land(s: Vector2) -> void:
 		if foe == "":
 			continue
 		_word("%s, level %d" % [Land.FOES[foe].name, int(Land.FOES[foe].level)], at + Vector2(0, 17), 14, Color(InkUi.INK, 0.8))
-		if w.get("booky") != null and id != "ashlands":
+		if w.get("booky") != null and Land.HEAL.has(id):
 			var lv := int(Land.booky.get(id, 0))
 			_word(Land.BOOKY_NAMES[lv], at + Vector2(0, 33), 13, Color("#A8341F").lerp(Color("#1B6B48"), lv / 3.0))
-	_word("Lake Aren", _map_point(Land.LAKE.x, Land.LAKE.y), 16, InkUi.NAVY)
+	for q: Array in LandMap.WATERS:
+		_word(q[0], _map_point(q[1].x, q[1].y), 16, InkUi.NAVY)
 	for q: Array in words + small:
 		_word(q[0], _map_point(q[1].x, q[1].y) + Vector2(0, q[2]), q[3], q[4])
 	if _zoom >= 2.0 and _zoom < 3.5:

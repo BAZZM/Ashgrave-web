@@ -6,6 +6,10 @@ extends RefCounted
 
 const REGIONS := ["meadow", "forest", "quarry", "marsh", "ruins", "ashlands"]
 const PER_REGION := 10
+## War's playfield is the land as it was before it grew east (Land.X_MAX): the seeded spots must not move.
+const HALF_W := 220.0
+## And only the roads of that time count for them (the first ten of Land.ROADS; the east land's come after).
+const OLD_ROADS := 10
 const BANK := Vector2(0, -6)
 const BANK_R := 8.0
 const SPACING := 12.0
@@ -26,7 +30,7 @@ static func make(world_seed: int) -> Dictionary:
 		for attempt in 600:
 			if made >= PER_REGION:
 				break
-			var p := Vector2(rng.randf_range(-Land.X_MAX, Land.X_MAX), rng.randf_range(Land.Z_MIN, Land.Z_MAX))
+			var p := Vector2(rng.randf_range(-HALF_W, HALF_W), rng.randf_range(Land.Z_MIN, Land.Z_MAX))
 			if region == "meadow":
 				# The Pale Acres' nodes stay within a walk of the town.
 				p = Land.VILLAGE + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(Land.WALL_R + 8.0, Land.WALL_R + 60.0)
@@ -60,7 +64,7 @@ static func make(world_seed: int) -> Dictionary:
 			for attempt in 900:
 				if made >= int(find.per):
 					break
-				var p := Vector2(rng2.randf_range(-Land.X_MAX, Land.X_MAX), rng2.randf_range(Land.Z_MIN, Land.Z_MAX))
+				var p := Vector2(rng2.randf_range(-HALF_W, HALF_W), rng2.randf_range(Land.Z_MIN, Land.Z_MAX))
 				if Land.biome(p.x, p.y) != region or not _open(p):
 					continue
 				var crowded := false
@@ -98,14 +102,22 @@ static func muster() -> Vector2i:
 
 
 static func _open(p: Vector2) -> bool:
-	if not Land.in_bounds(p.x, p.y) or absf(p.x) > Land.X_MAX - 6.0 or Land.water_dist(p.x, p.y) < 8.0 or Land.lake_dist(p.x, p.y) < Land.LAKE_R + 6.0:
+	if not Land.in_bounds(p.x, p.y) or absf(p.x) > HALF_W - 6.0 or Land.water_dist(p.x, p.y) < 8.0 or Land.lake_dist(p.x, p.y) < Land.LAKE_R + 6.0:
 		return false
-	if Land.road_dist(p.x, p.y) < 4.0 or p.distance_to(Land.VILLAGE) < Land.WALL_R + 6.0 or p.distance_to(Land.TOWER) < 30.0:
+	if _road_dist(p) < 4.0 or p.distance_to(Land.VILLAGE) < Land.WALL_R + 6.0 or p.distance_to(Land.TOWER) < 30.0:
 		return false
 	for pl in Land.PLACES:
 		if p.distance_to(pl.pos) < float(pl.r) + 3.0:
 			return false
 	return true
+
+
+static func _road_dist(p: Vector2) -> float:
+	var best := 9999.0
+	for road: Array in Land.ROADS.slice(0, OLD_ROADS):
+		for i in road.size() - 1:
+			best = minf(best, Geometry2D.get_closest_point_to_segment(p, road[i], road[i + 1]).distance_to(p))
+	return best
 
 
 ## For war_sim.gd's `blocked`: water, the town wall outside its gates, and the edge of the land.

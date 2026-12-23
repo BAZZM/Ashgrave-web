@@ -193,6 +193,16 @@ func interact() -> void:
 				"glass": Run.captions.append("The ground here melted once and set. The shards still hold a little of the fire.")
 				"throne": Run.captions.append("A stone throne, tipped back under the rubble. The seat is scorched in the shape of a man.")
 				"gate": Run.captions.append("The tower road. Nothing grows on it, and nobody has swept it.")
+				"manor": Run.captions.append("Olicana Manor, sat on the banks of a fort the legions left behind. The banks are still smug about it.")
+				"crosses": Run.captions.append("Three carved crosses in the shrine yard. Beasts, saints and knotwork. Somebody took ages.")
+				"verbeia": Run.captions.append("Verbeia, goddess of the river, with a snake in each fist. The Wharr takes a life now and then. She keeps score.")
+				"cowcalf": Run.captions.append("The Cow, and the Calf split off her. Rombald stamped here, running from his Missus. Mind the footprint.")
+				"tarn": Run.captions.append("A small round tarn. It's very still, and it's definitely deeper than it has any right to be.")
+				"badger": Run.captions.append("The Badger Stone. Cups and rings, cut before anyone wrote owt down. They glow when you look away.")
+				"nebstone": Run.captions.append("The Neb Stone, a great stone nose. The rings on it are warm. Don't pick at it.")
+				"pancake": Run.captions.append("The Pancake Stone. Flat, carved all over, and no use whatsoever with lemon.")
+				"apostles": Run.captions.append("The Twelve Gobshites. Twelve standing stones, all of them talking over each other since before the flood.")
+				"skirtful": Run.captions.append("A heap of boulders: one skirtful, dropped by a giant's wife mid-argument. She never picked them up.")
 		"station":
 			ow.hud.open_craft(e.skill)
 		"store":
@@ -206,9 +216,9 @@ func interact() -> void:
 		"brazier":
 			if int(Run.data.potions) < 2:
 				Run.data.potions = 2
-				Run.captions.append("You rest by the hearth. Your flasks are refilled.")
+				Run.captions.append("You rest at the baths. Bastard cold. Your flasks are refilled." if e.id == "baths" else "You rest by the hearth. Your flasks are refilled.")
 			else:
-				Run.captions.append("The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
+				Run.captions.append("The plunge pool is bastard cold. You feel no different, and lighter of dignity." if e.id == "baths" else "The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
 			# Cinders are spent here: the hearth kindles boons (world_hud_skills.gd, the "boons" screen).
 			if ow._bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
 				ow.hud.open("boons")

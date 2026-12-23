@@ -8,6 +8,7 @@ extends RefCounted
 ## where the hero stands outward; `finish` does the rest at once.
 
 const Places := preload("res://scripts/overworld_places.gd")
+const Toff := preload("res://scripts/overworld_toff.gd")
 const Look := preload("res://scripts/look.gd")
 
 const PAPER := Color("#EFE7D2")
@@ -17,11 +18,15 @@ const ROAD := Color("#F4E9CB")
 const ROOF := Color("#69768F")
 const WOOD := Color("#9A7650")
 const WASH := {"village": Color("#DCC694"), "meadow": Color("#BCC68C"), "forest": Color("#7FA082"), "marsh": Color("#A3AE8E"),
-	"quarry": Color("#CDB995"), "ruins": Color("#AAB2C2"), "ashlands": Color("#C09C94")}
+	"quarry": Color("#CDB995"), "ruins": Color("#AAB2C2"), "ashlands": Color("#C09C94"),
+	"spa": Color("#DCCBA0"), "dale": Color("#A9C08A"), "moor": Color("#B3A0BC")}
 const CALM := Color("#A9CB7C")
 ## Where a region's name stands. One that is not here has it in the middle of its ground (_middles).
 const NAMES := {"village": Vector2(0, -44), "forest": Vector2(-140, 34), "marsh": Vector2(-70, 172), "quarry": Vector2(158, 28),
-	"ruins": Vector2(168, -214), "ashlands": Vector2(-44, -160), "meadow": Vector2(30, 118)}
+	"ruins": Vector2(168, -214), "ashlands": Vector2(-44, -160), "meadow": Vector2(30, 118),
+	"spa": Vector2(340, 99), "dale": Vector2(254, 86), "moor": Vector2(292, 164)}
+## The waters' names, and where they stand.
+const WATERS := [["Lake Aren", Land.LAKE], ["The Wharr", Vector2(392, 13)]]
 const TILE := 8
 
 static var tex: ImageTexture
@@ -35,13 +40,9 @@ static var _built: ArrayMesh
 static var _mids := {}
 
 
-static func x_min() -> float:
-	return float((Land as GDScript).get_script_constant_map().get("X_MIN", -Land.X_MAX))
-
-
 ## The land the picture covers.
 static func bounds() -> Rect2:
-	return Rect2(x_min(), Land.Z_MIN, Land.X_MAX - x_min(), Land.Z_MAX - Land.Z_MIN)
+	return Rect2(Land.X_MIN, Land.Z_MIN, Land.X_MAX - Land.X_MIN, Land.Z_MAX - Land.Z_MIN)
 
 
 ## Metres to a dot of the picture.
@@ -102,7 +103,7 @@ static func roofs() -> Array:
 		for hh: Vector2 in Land.HOUSES:
 			var a := atan2(Land.VILLAGE.x - hh.x, Land.VILLAGE.y - hh.y)
 			_roofs.append([hh.x, hh.y, cos(a), sin(a), 3.6, 3.1])
-		for row: Array in Land.TERRACES:
+		for row: Array in Land.TERRACES + Toff.ROWS:
 			var along: Vector2 = row[1] - row[0]
 			var back := Vector2(-along.y, along.x).normalized() * float(row[2])
 			var c: Vector2 = row[0] + along * 0.5 + back * 0.5
@@ -110,6 +111,10 @@ static func roofs() -> Array:
 			_roofs.append([c.x, c.y, d.x, -d.y, along.length() * 0.5, absf(float(row[2])) * 0.5])
 		for r: Array in Places.TOWN_ROOFS:
 			_roofs.append([r[0].x, r[0].y, 1.0, 0.0, float(r[1]) * 0.5, float(r[2]) * 0.5])
+		for r: Array in Toff.MANOR:
+			_roofs.append([r[0], r[1], 1.0, 0.0, r[2] * 0.5, r[4] * 0.5])
+		_roofs.append([Toff.TEAHOUSE.x, Toff.TEAHOUSE.y, 1.0, 0.0, 4.0, 3.0])
+		_roofs.append([Toff.BATHS.x, Toff.BATHS.y, 1.0, 0.0, 4.2, 2.8])
 	return _roofs
 
 
@@ -184,7 +189,9 @@ static func _ink(p: Vector2, k: int, n: int, g: float, hs: PackedFloat32Array, b
 	c = c.lerp(INK, 0.32 * (1.0 - smoothstep(0.0, soft, absf(rd - 2.9))))
 	c = c.lerp(ROAD, 0.9 * (1.0 - smoothstep(2.2, 2.2 + soft, rd)))
 	var t := hs[k] - level
-	if t < 1.6 and (t > 0.0 or Land.water_dist(p.x, p.y) <= 10.0 or Land.lake_dist(p.x, p.y) <= Land.LAKE_R + 4.0 or Land.is_water(p.x, p.y)):
+	# A dry hollow has no shore: over the water's level, there has to be water just down the slope.
+	var down := p - Vector2(gx, gz) / maxf(slope, 0.01) * (t / maxf(slope, 0.12) + g)
+	if t < 1.6 and (t > 0.0 and Land.is_water(down.x, down.y) or Land.water_dist(p.x, p.y) <= 10.0 or Land.lake_dist(p.x, p.y) <= Land.LAKE_R + 4.0 or Land.is_water(p.x, p.y)):
 		var off := t / maxf(slope, 0.12)  # metres from the water's edge
 		if off < 0.0:
 			c = WATER.lerp(PAPER, 0.35 * exp(off * 0.45))
@@ -208,6 +215,7 @@ static func _ink(p: Vector2, k: int, n: int, g: float, hs: PackedFloat32Array, b
 			c = c.lerp(INK.lerp(ROOF, 1.0 - smoothstep(-1.1, -0.2, e)), 1.0 - smoothstep(0.2, 0.7 + soft, e))
 	# The paint stops short of the land's edge, unevenly, and leaves the paper bare.
 	var rim := minf(minf(p.x - b.position.x, b.end.x - p.x), minf(p.y - b.position.y, b.end.y - p.y))
+	rim = minf(rim, maxf(Land.EAST_X - p.x, p.y - Land.EAST_Z))  # north of the east land there is only scenery
 	rim += 3.0 * sin(p.x * 0.21 + p.y * 0.13) + 2.0 * sin(p.x * 0.47 - p.y * 0.39)
 	return Color(c, smoothstep(3.0, 11.0, rim))
 
@@ -314,6 +322,20 @@ static func built() -> ArrayMesh:
 			var x: Vector2 = ax * (float(r[4]) + float(coat[0]))
 			var z: float = float(r[5]) + float(coat[0])
 			fan.call([o - x + az * z * float(coat[2]), o + x + az * z * float(coat[2]), o + x + az * z, o - x + az * z], coat[1])
+	# The Tarn, and the Cow and Calf: great stones, each a rough ring, the higher ledges paler.
+	for coat: Array in [[0.7, INK], [0.0, WATER]]:
+		var pool: Array = []
+		for i in 16:
+			var d := Vector2(cos(TAU * i / 16.0) * (Toff.TARN_L + coat[0]), sin(TAU * i / 16.0) * (Toff.TARN_W + coat[0]))
+			pool.append(Toff.TARN + Toff.TARN_DIR * d.x + Toff.TARN_DIR.orthogonal() * d.y)
+		fan.call(pool, coat[1])
+	for r: Array in Toff.COW + Toff.CALF:
+		for coat: Array in [[0.7, INK], [0.0, ROOF.lerp(PAPER, 0.15 + 0.035 * float(r[4]))]]:
+			var ring: Array = []
+			for i in 9:
+				var d := Vector2.from_angle(TAU * i / 9.0 + 0.3) * (1.06 + 0.1 * sin(i * 4.1 + r[0]))
+				ring.append(Vector2(r[0], r[1]) + d * (Vector2(r[2], r[3]) * 0.5 + Vector2.ONE * float(coat[0])))
+			fan.call(ring, coat[1])
 	_built = _mesh(v, c)
 	return _built
 
@@ -339,6 +361,8 @@ static func _bare(p: Vector2) -> bool:
 	for d: Vector2 in [Vector2(7, 0), Vector2(-7, 0), Vector2(0, 6), Vector2(0, -6)]:
 		if Land.is_water(p.x + d.x, p.y + d.y):
 			return false
+	if p.x > Land.EAST_X - 14.0 and p.y < Land.EAST_Z + 14.0:
+		return false
 	for pl: Dictionary in Land.PLACES:
 		if p.distance_to(pl.pos) < 12.0:
 			return false
