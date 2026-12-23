@@ -30,6 +30,8 @@ const KITS := {
 		"fog": Color("#161426"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1C1830")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
+	"glass": {"stone": Color("#5A4A48"), "floor": Color("#4A3F42"), "wood": Color("#33262A"), "wall_c": Color("#3B2E33"), "trim": Color("#14151F"), "rail_c": Color("#8FD1C4"),
+		"fog": Color("#1C1216"), "sky_top": Color("#0D0A0E"), "sky_low": Color("#2A1712")},
 }
 const INK := Color("#14151F")
 const PAPER := Color("#EFE7D2")
@@ -453,6 +455,14 @@ func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 				_scroll(x, y + 0.35, 0.75, 1.9, roll)
 			else:
 				_boards(x, y, w, h)
+		"glass":
+			# Kiln brick, and now and then a pane of pale glass with the fire behind it.
+			_masonry(x - w * 0.5, y, w, h)
+			if roll < 0.3 and w > 1.1 and h > 1.6:
+				var ph := minf(h - 0.9, 2.2)
+				var pw := minf(w - 0.5, 1.1)
+				_on(x, y + 0.5, pw, ph, 0.05, INK)
+				_sheet(x, y + 0.58, pw - 0.16, ph - 0.16, Color("#8FD1C4") if roll < 0.2 else AMBER, 0.5, 0.07)
 		_:
 			if roll < 0.3:
 				_screen(x, y, w, h, PAPER, 0.3, 1.0)

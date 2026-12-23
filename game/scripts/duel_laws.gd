@@ -37,6 +37,7 @@ const LAWS := {
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
 	"regrow": ["REGROWTH", "Left in peace, it mends. Keep at its guard."],
 	"tempo": ["THE DRUM", "The drum keeps this fight. Its blows begin on the beat, and a cut on the beat bites deeper."],
+	"brittle": ["BRITTLE", "Brittle: all here is glass. Every blow that lands counts for more, yours and theirs."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
 
@@ -120,11 +121,15 @@ func value(what: String, v: float) -> float:
 				v *= num("tempo", "gain", 1.25) if on else num("tempo", "loss", 0.8)
 				if on:
 					d.hud.float_text("ON THE BEAT", d.enemy.get_clash_point() + Vector3(0, 1.4, 0), Color(0.85, 0.64, 0.25))
+			if has("brittle"):
+				v *= num("brittle", "cut", 1.4)
 			if has("stands") and _stand < _stands() - 1:
 				v = clampf(v, 0.0, maxf(d.e_hp - _stand_floor(), 1.0))
 		"hurt":
 			if has("quiet"):
 				_noise()
+			if has("brittle"):
+				v *= num("brittle", "hurt", 1.4)
 		"gold":
 			if has("oath"):
 				# On top of the kill's own garlic: a share of what a foe of this level pays.
