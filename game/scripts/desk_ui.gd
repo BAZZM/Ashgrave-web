@@ -17,6 +17,7 @@ const LABELS := {
 	"msaa": ["ANTI-ALIASING", {0: "Off", 1: "2x", 2: "4x"}],
 	"view": ["VIEW DISTANCE", {2: "Normal", 3: "Far"}],
 	"fps": ["FRAME RATE CAP", {0: "None", 30: "30", 60: "60", 120: "120", 144: "144"}],
+	"outfit": ["HERO'S CLOTHES *", {"": "As equipped", "start": "New starter outfit"}],
 	"look": ["LOOK *", {"": "Ink and cel", "a": "Cinderlight", "b": "Ash Ledger", "c": "Hearth and Hoar", "classic": "Classic"}],
 	"figures": ["FIGURES *", {"": "Default", "kaykit": "KayKit", "heir": "Heir", "slim": "Slim", "mj": "Art (test)"}],
 	"combat": ["DUEL TIMING *", {"": "Normal", "tick": "Ticks"}],
@@ -24,7 +25,7 @@ const LABELS := {
 	"perf": ["PERFORMANCE READOUT *", {false: "Off", true: "On"}],
 	"debug": ["DEBUG *", {false: "Off", true: "On"}],
 	"jamsheed": ["JAMSHEED *", {"": "Rare, from combat 12", "now": "Waiting at the start", "always": "Every visit to his regions", "off": "Never"}],
-	"start": ["TEST START *", {"": "Off: your own save", "act2": "Act 2, combat 25 (test save)", "act3": "Act 3, combat 35 (test save)"}],
+	"start": ["TEST START *", {"": "Off: your own save", "act2": "Act 2, combat 25 (test save)", "act3": "Act 3, combat 35 (test save)", "raid": "A raid on your camp (test save)"}],
 }
 ## Rows marked * are the web page's address options: they take effect when the game starts again.
 const RESTART_NOTE := "* takes effect the next time the game starts"

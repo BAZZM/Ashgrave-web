@@ -4,6 +4,7 @@ extends RefCounted
 ## perk trees (one point per four combat levels and per weapon mastery level).
 
 const Look := preload("res://scripts/look.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 
 var h: WorldHud
@@ -16,7 +17,7 @@ func _init(hud: WorldHud) -> void:
 ## The PERKS button on the skills screen.
 func perk_button() -> Rect2:
 	var p := h._panel()
-	return Rect2(p.position.x + 190, p.position.y + 18, 230, 56)
+	return Rect2(p.position.x + (222.0 if Look.cel() else 190.0), p.position.y + 18, 230, 56)
 
 
 ## The boons screen opens from a hearth (REST), in the land and in the tower, once the hero holds a cinder or a boon.
@@ -99,17 +100,26 @@ func draw_skills(s: Vector2) -> void:
 		var id: String = ids[i]
 		var r := Rect2(p.position.x + 24 + (i % 5) * (w + 12.0), p.position.y + 96 + (i / 5) * 178.0, w, 164)
 		var lvl := Run.skill(id)
-		h._box(r, lvl > 1)
+		h._box(r, lvl > 1 and not h._paper)
 		h._text(Craft.SKILLS[id].name, Vector2(r.get_center().x, r.position.y + 34), 22, GOLD, true, r.size.x - 16)
 		h._text(Craft.SKILLS[id].group, Vector2(r.get_center().x, r.position.y + 56), 13, Color(1, 1, 1, 0.5))
-		h._text(str(lvl), Vector2(r.get_center().x, r.position.y + 105), 44, Color.WHITE)
 		var unlock := _unlock(id, lvl)
-		if unlock != "":
-			h._text(unlock, Vector2(r.get_center().x, r.position.y + 123), 14, GOLD, true, r.size.x - 16)
+		if not h._paper:
+			h._text(str(lvl), Vector2(r.get_center().x, r.position.y + 105), 44, Color.WHITE)
+			if unlock != "":
+				h._text(unlock, Vector2(r.get_center().x, r.position.y + 123), 14, GOLD, true, r.size.x - 16)
 		var lo := Craft.xp_for(lvl)
 		var hi := Craft.xp_for(lvl + 1)
 		var capped := lvl >= Craft.MAX_LEVEL
 		var frac := 1.0 if capped else clampf(float(Run.skill_xp(id) - lo) / float(hi - lo), 0.0, 1.0)
+		if h._paper:
+			# The level in a ring that closes as the next one nears.
+			var mid := Vector2(r.get_center().x, r.position.y + 92)
+			InkUi.progress(h, mid, 29.0, frac)
+			h._text(str(lvl), mid + Vector2(0, 10), 28, Color.WHITE)
+			h._text(unlock, Vector2(mid.x, r.position.y + 140), 14, GOLD, true, r.size.x - 16)
+			h._text("Mastered" if capped else "%d XP to next" % (hi - Run.skill_xp(id)), Vector2(mid.x, r.end.y - 8), 12, Color(1, 1, 1, 0.6))
+			continue
 		var bar := Rect2(r.position.x + 14, r.end.y - 30, r.size.x - 28, 8)
 		h.draw_rect(bar, Color(0, 0, 0, 0.6))
 		h.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), Color(0.5, 0.9, 0.5))

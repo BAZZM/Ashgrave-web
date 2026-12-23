@@ -102,6 +102,6 @@ func _my_state() -> Dictionary:
 	var st := {"x": snappedf(ow.hero_pos.x, 0.01), "z": snappedf(ow.hero_pos.z, 0.01), "yw": snappedf(ow.hero_yaw, 0.01),
 		"cl": Run.combat_level(), "eq": Run.data.equipped, "up": Run.upgrade_level(Run.data.equipped.weapon),
 		"w": Run.data.pvp_w, "l": Run.data.pvp_l, "d": ow.duel != null, "tw": false, "zone": ow.in_zone()}
-	if ow.mover.airborne():
+	if ow.mover.airborne() or ow.mover.aloft():
 		st.h = snappedf(ow.mover.lift(), 0.1)  # an extra key: older builds ignore it
 	return st

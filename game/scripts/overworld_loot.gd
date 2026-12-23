@@ -50,6 +50,10 @@ func drop(at: Vector3, drops: Array) -> void:
 		var ang := float(i) * 2.399 + Loot.rng().randf() * 0.6
 		var r := 0.55 + 0.3 * float(i)
 		var p := at + Vector3(cos(ang) * r, 0.0, sin(ang) * r)
+		if not ow.mover.is_free(p):
+			# In a rock or against a wall nobody could stand near enough to pick it up.
+			var q: Variant = ow.mover.find_free(p)
+			p = q if q != null else at
 		p.y = Land.walk_height(p.x, p.z)
 		_spawn(p, d)
 		_say("LOOT drop %s x%d %s at=%.1f,%.1f" % [d.id, int(d.n), d.rarity, p.x, p.z])

@@ -19,6 +19,7 @@ const SETTINGS := {
 	"msaa": [2, [0, 1, 2]],
 	"view": [3, [2, 3]],
 	"fps": [0, [0, 30, 60, 120, 144]],
+	"outfit": ["", ["", "start"]],  # "start": the starter outfit on offer, worn whatever armour is on
 	"look": ["", ["", "a", "b", "c", "classic"]],
 	"figures": ["", ["", "kaykit", "heir", "slim", "mj"]],
 	"combat": ["", ["", "tick"]],
@@ -26,12 +27,12 @@ const SETTINGS := {
 	"perf": [false, [false, true]],
 	"debug": [false, [false, true]],
 	"jamsheed": ["", ["", "now", "always", "off"]],
-	"start": ["", ["", "act2", "act3"]],
+	"start": ["", ["", "act2", "act3", "raid"]],
 }
-## The settings that are the web page's address options (?look=, ?figures=, ?combat=, ?aura=, ?perf=, ?debug=): the game
+## The settings that are the web page's address options (?outfit=, ?look=, ?figures=, ?combat=, ?aura=, ?perf=, ?debug=): the game
 ## reads them once at the start, as game arguments, so a change takes effect at the next launch. _enter_tree starts the
 ## game again with them when this run lacks one (FLAG_MARK stops a loop); an argument given by hand wins.
-const FLAGS := ["look", "figures", "combat", "aura", "perf", "debug", "jamsheed", "start"]
+const FLAGS := ["outfit", "look", "figures", "combat", "aura", "perf", "debug", "jamsheed", "start"]
 const FLAG_MARK := "--desk-flags"
 ## What picking a quality level sets the two finer settings to.
 const PRESET := {"high": {"msaa": 2, "view": 3}, "full": {"msaa": 1, "view": 2}, "safe": {"msaa": 1, "view": 2}}
@@ -84,7 +85,7 @@ func _ready() -> void:
 	if "--settings" in OS.get_cmdline_user_args():
 		open_settings.call_deferred()
 	# The desktop build's own self-tests (desk_test.gd), loaded only when asked for.
-	if "--padtest" in OS.get_cmdline_user_args() or "--skiptest" in OS.get_cmdline_user_args():
+	if ["--padtest", "--skiptest", "--menutest", "--keytest"].any(func(a: String) -> bool: return a in OS.get_cmdline_user_args()):
 		add_child((load("res://scripts/desk_test.gd") as GDScript).new())
 
 

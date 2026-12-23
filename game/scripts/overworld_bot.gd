@@ -48,18 +48,33 @@ const GOLDEN := {
 	"cl-ruins": {"at": Vector2(150, -170), "rot": 1.156, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 7.0, -40.0), "hud": false},
 	# Lane mj2 (docs/ART_BIBLE_CEL.md): the Ashlands themselves (b1-land stands in the Meadows below them).
 	"cl-ashlands": {"at": Vector2(-30, -150), "rot": -0.12, "hero": Vector3(-1.5, 0, -2.2), "hero_yaw": 0.45, "cam": Vector3(2.2, 2.0, 6.0), "look": Vector3(-0.5, 9.0, -40.0), "hud": false},
+	# The pieces drawn in Blender: the tower road's gates, Mirefen's shrine, the Delf's gritstone, a forest gate.
+	"gates": {"at": Vector2(0, -108), "hero": Vector3(-1.5, 0, -4), "hero_yaw": PI, "cam": Vector3(3.0, 2.2, 6.0), "look": Vector3(-0.5, 5.0, -40.0), "hud": false},
+	"shrine": {"at": Vector2(-90, 156), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.4, 5.0), "look": Vector3(-3, 1.5, -20.0), "hud": false},
+	"gate-wood": {"at": Vector2(-44, 11), "rot": 1.37, "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.2, 5.0), "look": Vector3(0, 4.0, -40.0), "hud": false},
+	"town-market": {"at": Vector2(0, 14), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(0, 3.0, -40.0), "hud": false},
+	"town-gate": {"at": Vector2(3, -52), "rot": PI, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.8, 6.0), "look": Vector3(0, 3.5, -40.0), "hud": false},
+	"town-quay": {"at": Vector2(46, 84), "rot": 0.9, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.8, 5.0), "look": Vector3(0, 2.0, -30.0), "hud": false},
+	"town-row": {"at": Vector2(20, 30), "rot": -1.2, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(0, 3.0, -30.0), "hud": false},
+	"town-church": {"at": Vector2(12, 0), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(2.0, 5.0, -16.0), "hud": false},
+	"town-keep": {"at": Vector2(-18, 4), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.6, 5.0), "look": Vector3(-3.0, 5.0, -20.0), "hud": false},
+	"town-wharf": {"at": Vector2(26, 84), "rot": PI, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(2.0, 2.6, 3.0), "look": Vector3(0, 3.0, -14.0), "hud": false},
+	"wayside": {"at": Vector2(1, -48), "hero": Vector3(-1.5, 0, -3), "hero_yaw": PI, "cam": Vector3(1.0, 2.4, 5.0), "look": Vector3(0, 2.4, -30.0), "hud": false},
+	"wood-shrine": {"at": Vector2(-114, 2), "rot": 1.5, "hero": Vector3(-1.5, 0, 0), "hero_yaw": 0.0, "cam": Vector3(1.0, 2.4, 5.0), "look": Vector3(0, 2.0, -30.0), "hud": false},
 	"g4a-close-pine": {"at": Vector2(-170, 20), "hero": Vector3(0.0, 0, 9.0), "hero_yaw": PI, "cam": Vector3(0, 2.0, 0), "look": Vector3(0, 2.5, -5), "hud": false, "tree_close": true},
 }
 var golden := ""
 var _g := {}
 var _g_ok := 0
 var _g_said := false
+var _g_foes: Array = []
 
 
 ## Quest bot, `--autoplay=gather --questbot=act1|act2|act3|save [--pick=N]` (see quest_bot notes below).
 var questbot := ""
 var _qb_pick := 0
 var _qb_started := false
+var _toffq: RefCounted  # toffq_bot.gd, held so it lives across its awaits
 
 
 func _init(owner_world: Overworld) -> void:
@@ -75,9 +90,32 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/jump_bot.gd") as GDScript).new(self, owner_world)
 	if "--build-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/build_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--clan-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/clan_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--region-test="):
+			jumptest = (load("res://scripts/region_bot.gd") as GDScript).new(self, owner_world)
+		if a.begins_with("--view-test="):
+			jumptest = (load("res://scripts/view_bot.gd") as GDScript).new(self, owner_world)
+	if "--ward-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/ward_bot.gd") as GDScript).new(self, owner_world)
+	if "--raid-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/raid_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--war-bot=")):
+		jumptest = (load("res://scripts/war_online_bot.gd") as GDScript).new(self, owner_world)
+	if "--hints-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/hints_bot.gd") as GDScript).new(self, owner_world)
+	if "--delf-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/delf_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--map-test" in OS.get_cmdline_user_args():
+		jumptest = (load("res://scripts/map_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--cleanse-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/cleanse_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--find-bot" in OS.get_cmdline_user_args():
+		jambot = (load("res://scripts/hall_find_bot.gd") as GDScript).new(self, owner_world)
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--facing-test="):
+			jumptest = (load("res://scripts/facing_bot.gd") as GDScript).new(self, owner_world, a.trim_prefix("--facing-test="))  # same start as the jump test
 		if a.begins_with("--jam-bot="):
 			jambot = (load("res://scripts/jamsheed_bot.gd") as GDScript).new(self, owner_world, a.trim_prefix("--jam-bot="))
 
@@ -106,7 +144,7 @@ func _bot_dir(delta: float) -> Vector3:
 		if not ow.near.is_empty() and ow.near.type == "tower":
 			ow.interaction.interact()
 			return Vector3.ZERO
-		return _walk_to(gate, delta)
+		return _on_way(gate, delta)  # (straight ahead it could stop for good behind a house)
 
 	if not ow._gather.is_empty():
 		return Vector3.ZERO
@@ -138,20 +176,63 @@ func _bot_dir(delta: float) -> Vector3:
 		_bot_step += 1
 		_bot_wait = 0.5
 		return Vector3.ZERO
-	return _walk_to(best.pos, delta)
+	return _on_way(best.pos, delta)
+
+
+## The gather and tour bots' way: found on a grid of one unit round houses, trees and water, and again every few seconds (the land
+## streams in, and nodes run out).
+const WAY_ROOM := 25
+var _way: Array = []
+var _way_to := Vector3.INF
+var _way_age := 0.0
+
+
+func _on_way(goal: Vector3, delta: float) -> Vector3:
+	_way_age += delta
+	if goal != _way_to or _way_age > 8.0 or ow._stuck > 1.0:
+		_way_to = goal
+		_way_age = 0.0
+		ow._stuck = 0.0
+		var a := Vector2i(roundi(ow.hero_pos.x), roundi(ow.hero_pos.z))
+		var b := Vector2i(roundi(goal.x), roundi(goal.z))
+		var grid := AStarGrid2D.new()
+		grid.region = Rect2i(a, Vector2i.ONE).expand(b).grow(WAY_ROOM)
+		grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		grid.update()
+		for x in range(grid.region.position.x, grid.region.end.x):
+			for z in range(grid.region.position.y, grid.region.end.y):
+				if ow.terrain._blocked(Vector3(x, 0, z)):
+					grid.set_point_solid(Vector2i(x, z))
+		grid.set_point_solid(a, false)
+		_way = grid.get_id_path(a, b, true).slice(1)
+	# As far along it as this frame's step goes and no further: a slow machine's step is several cells long, and aiming at
+	# the next cell alone threw the bot past it and back.
+	var here := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	var step := maxf(ow.mover.SPEED * delta, 0.01)
+	while _way.size() > 1 and here.distance_to(_way[0]) < 0.3:
+		_way.pop_front()
+	var walked := here.distance_to(_way[0]) if not _way.is_empty() else 0.0
+	while _way.size() > 1 and ow._stuck == 0.0 and walked + Vector2(_way[0]).distance_to(_way[1]) <= step:
+		walked += Vector2(_way[0]).distance_to(_way[1])
+		_way.pop_front()
+	var to := (Vector2(_way[0]) if not _way.is_empty() else Vector2(goal.x, goal.z)) - here
+	return Vector3(to.x, 0, to.y) / maxf(step, to.length())
 
 
 func golden_begin(shot_name: String) -> void:
 	golden = shot_name
 	Run.no_save = true
 	Run.title_seen = true
-	if shot_name == "tower-hall":
+	if shot_name == "tower-hall" or shot_name.begins_with("in:"):
 		ow._shot_when = "world"
 		return
 	if shot_name.begins_with("duel-"):
 		ow._shot_when = "windup"
 		return
-	if not GOLDEN.has(shot_name):
+	var spot := shot_name.trim_prefix("at:").split_floats(",")  # `--golden=at:x,z,turn`: look at any place from there (degrees; 0 looks north, -z)
+	if shot_name.begins_with("at:") and spot.size() == 3:
+		_g = {"at": Vector2(spot[0], spot[1]), "rot": deg_to_rad(spot[2]), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.8, 5.0), "look": Vector3(0, 2.0, -14.0), "hud": false}
+	elif not GOLDEN.has(shot_name):
 		print("GOLDEN unknown ", shot_name)
 		return
 	Run.data = Run.defaults()
@@ -162,7 +243,8 @@ func golden_begin(shot_name: String) -> void:
 			for id in a.trim_prefix("--goldequip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
-	_g = GOLDEN[shot_name].duplicate()
+	if _g.is_empty():
+		_g = GOLDEN[shot_name].duplicate()
 	var hp := _golden_at(_g, _g.get("hero", Vector3.ZERO), true)
 	Run.data.ow_x = hp.x
 	Run.data.ow_z = hp.z
@@ -192,7 +274,21 @@ func _golden_tick() -> void:
 	ow._biome = Land.biome(ow.hero_pos.x, ow.hero_pos.z)
 	ow.sky._apply_light(1.0)
 	ow.hud.visible = bool(_g.hud)
-	if not _g_said and ow._t > 1.0 and ow.terrain._queue.is_empty() and ow.terrain._job.is_empty():
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--foes="):  # debug: these wild foes stand in a row before the camera, dressed for the region's level
+			var names := a.trim_prefix("--foes=").split(",")
+			for i in names.size():
+				if _g_foes.size() <= i:
+					var stand := Node3D.new()
+					stand.set_meta(&"dress_first", true)
+					ow.add_child(stand)
+					var v := FighterVisual.add_foe(stand, names[i], EnemyDef.make_wild(names[i]).look)
+					v.position = _golden_at(_g, Vector3((i - (names.size() - 1) * 0.5) * 2.2, 0, -3.5 - 1.2 * (i % 2)), true)
+					v.rotation.y = float(_g.get("rot", 0.0)) + PI
+					_g_foes.append([v, false])
+				if not _g_foes[i][1]:
+					_g_foes[i][1] = load("res://land/heal.gd").foe(_g_foes[i][0], Land.calm_level(ow._biome))
+	if not _g_said and ow._t > 1.0 and _g_foes.all(func(f: Array) -> bool: return f[1]) and ow.terrain._queue.is_empty() and ow.terrain._job.is_empty():
 		_g_ok += 1
 		if _g_ok >= 8:
 			_g_said = true
@@ -255,10 +351,14 @@ static func golden_world(w: Node3D, shot_name: String) -> void:
 	Run.no_save = true
 	Run.title_seen = true
 	Run.data = Run.defaults()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--floor="):
+			Run.data.floor = int(a.trim_prefix("--floor="))
 	Run.data.tutorial_done = true
 	Run.data.in_tower = true
 	w._leaving = true
 	var st := {"n": 0}
+	var spot := shot_name.trim_prefix("in:").split_floats(",")  # `--golden=in:x,z,turn`: anywhere on the floor (degrees; 0 looks at the far gate)
 	RenderingServer.frame_pre_draw.connect(func():
 		if w.hero == null or w.cam == null:
 			return
@@ -268,6 +368,9 @@ static func golden_world(w: Node3D, shot_name: String) -> void:
 		w.hud.visible = false
 		w.cam.position = Vector3(0.0, 2.7, 4.3)
 		w.cam.look_at(Vector3(0.0, 1.6, -10.0))
+		if shot_name.begins_with("in:"):
+			w.hero.visible = false
+			w.cam.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(spot[2])) * Basis(Vector3.RIGHT, -0.08), Vector3(spot[0], 2.4, spot[1]))
 		w.cam.h_offset = 0.0
 		st.n += 1
 		if st.n == 40:
@@ -296,6 +399,13 @@ func _g3_tick() -> void:
 	ow.cam_yaw = _g3_yaw
 	ow.hero.rotation.y = _g3_yaw
 	var foe := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 3.2)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--g3with="):  # more foes of the land in that fight (duel_group.gd)
+			Run.data.tutorial_done = true  # a save's first fight is one-on-one
+			for id in a.trim_prefix("--g3with=").split(",", false):
+				var more := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 4.0, id)
+				more["party"] = foe.id
+				ow.ents.append(more)
 	ow.mover._update_camera(1.0)
 	# Deferred (lane B1): started inside this frame's step, the rest of the step moved the hero again, now in the duel's frame, and it left the picture.
 	ow.duels._start_duel.call_deferred(foe)
@@ -422,6 +532,7 @@ func _ag_s() -> float:
 func _ag_clear_obstacles() -> void:
 	for k in ow._chunks:
 		ow._chunks[k].obstacles.clear()
+		ow._chunks[k].solids.clear()
 	if _ag_wall_on:
 		var ch: Variant = ow._chunks.get(ow.terrain._chunk_of(_ag_wall))
 		if ch != null:
@@ -685,6 +796,9 @@ func _process(_delta: float) -> void:
 				_q2_main()
 			elif questbot == "act3":
 				_q3_main()
+			elif questbot == "toff":
+				_toffq = (load("res://scripts/toffq_bot.gd") as GDScript).new(self, ow)
+				_toffq.run()
 			elif questbot == "loot":
 				_lt_main()
 			elif questbot.begins_with("loot-shot-"):
@@ -787,6 +901,8 @@ func _ar_put(p: Vector3, yaw := 0.0) -> void:
 	ow.mover._pips = ow.mover._pip_max
 	ow.mover._lock = 0.0
 	ow.mover._end_xz = Vector2(p.x, p.z)
+	ow.mover._on = false
+	ow.mover._feet = p.y
 	ow._last_safe = p
 	ow._gather = {}
 
@@ -797,6 +913,11 @@ func _ar_obstacles(near: Vector3, radius: float) -> Array:
 		for o in ow._chunks[k].obstacles:
 			if Vector2(o.x - near.x, o.y - near.z).length() < radius:
 				out.append({"chunk": ow._chunks[k], "o": o})
+		# The solids (solids.gd) as the circle round them: a rock by its radius, a detached house as 4.4.
+		for s in ow._chunks[k].solids:
+			if Vector2(s[0] - near.x, s[1] - near.z).length() < radius:
+				var r: float = s[4] - 0.3 if s[5] == 0.0 else (4.4 if absf(s[4] - 3.8) < 0.01 and absf(s[5] - 3.3) < 0.01 else s[9])
+				out.append({"chunk": ow._chunks[k], "o": Vector3(s[0], s[1], r), "s": s})
 	return out
 
 
@@ -914,25 +1035,28 @@ func _ar_slide() -> void:
 	for deg in [45, 60]:
 		var sa := sin(deg_to_rad(deg))
 		var ca := cos(deg_to_rad(deg))
-		var stick := Vector2(sa, ca) * 0.7
+		var stick := Vector2(sa, -ca) * 0.7
 		for fps in AR_FPS:
 			var ratio := -1.0
 			var wall_d := -1.0
 			var open_d := -1.0
 			for h in houses:
 				var o: Vector3 = h.o
-				var start := Vector3(o.x - (o.z + 0.35) - 0.03, 0, o.y + 0.3)
-				if not ow.mover.is_free(start) or not ow.mover.is_free(start + Vector3(0, 0, 4.0)):
+				# Beside a gable wall, walking along it and into it: the house's own turn is the view's.
+				var turn := atan2(float(h.s[3]), float(h.s[2]))
+				var side := Basis(Vector3.UP, turn)
+				var start: Vector3 = Vector3(o.x, 0, o.y) + side * Vector3(-float(h.s[4]) - 0.03, 0, 1.6)
+				if not ow.mover.is_free(start) or not ow.mover.is_free(start + side * Vector3(0, 0, -3.0)):
 					continue
 				var chunk: Dictionary = h.chunk
-				chunk.obstacles.erase(o)
-				_ar_put(start, 0.0)
-				ow.hero_yaw = atan2(-stick.x, -stick.y)
+				chunk.solids.erase(h.s)
+				_ar_put(start, turn)
+				ow.hero_yaw = turn + atan2(-stick.x, -stick.y)
 				await _ar_run(1.0, fps, stick)
 				open_d = (ow.hero_pos - start).length()
-				chunk.obstacles.append(o)
-				_ar_put(start, 0.0)
-				ow.hero_yaw = atan2(-stick.x, -stick.y)
+				chunk.solids.append(h.s)
+				_ar_put(start, turn)
+				ow.hero_yaw = turn + atan2(-stick.x, -stick.y)
 				await _ar_run(1.0, fps, stick)
 				wall_d = (ow.hero_pos - start).length()
 				ratio = wall_d / open_d if open_d > 0.1 else -1.0
@@ -1008,15 +1132,15 @@ func _ar_manual(lane: Dictionary) -> void:
 		not r_pvp.ok, not r_fight.ok, not r_foe.ok, r1.ok, moved1, not ow.terrain._blocked(at1), _ar_unstuck() - c0, r2.ok, r3.ok, r4.ok, moved4, not ow.terrain._blocked(ow.hero_pos)])
 
 
-func _ar_foe(pos: Vector3) -> Dictionary:
-	var wild := "thrall"
+func _ar_foe(pos: Vector3, id := "") -> Dictionary:
+	var wild := "thrall" if id == "" else id
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--g3foe="):  # debug (lane B1): which land foe the --g3duel fight is against
+		if a.begins_with("--g3foe=") and id == "":  # debug (lane B1): which land foe the --g3duel fight is against
 			wild = a.trim_prefix("--g3foe=")
 	var v := FighterVisual.add_foe(ow, wild, EnemyDef.make_wild(wild).look)
 	pos.y = Land.walk_height(pos.x, pos.z)
 	v.position = pos
-	return {"id": "agreal_foe", "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
+	return {"id": "agreal_foe" + id, "type": "foe", "kind": "wild", "wild": wild, "biome": "hearthvale", "pos": pos, "home": pos + Vector3(40, 0, 0),
 		"node": v, "label": "Test", "height": 2.4}
 
 
@@ -1273,7 +1397,7 @@ func _qb_audit() -> void:
 				if _qb_rows(l, 22, 716.0) > 3:
 					_qb_text_fail("caption", l, "ending %s %s" % [k, part])
 				n += 1
-	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, act3]:
+	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, Story.Toff, act3]:
 		for npc in tbl.idle:
 			for l in _qb_lines_of(tbl.idle[npc]):
 				_qb_check_line(l, false, "idle " + npc)
@@ -2458,7 +2582,7 @@ func _lt_collect() -> void:
 	while ow.loot != null and not ow.loot.live.is_empty() and guard < 20:
 		guard += 1
 		var k: Dictionary = ow.loot.live[0]
-		_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+		_ar_put(k.pos)
 		await _qb_frames(3)
 
 
@@ -2562,7 +2686,7 @@ func _lt_main() -> void:
 			var k: Dictionary = ow.loot.live[0]
 			var before := Run.mat(k.d.id)
 			var owned: bool = Run.data.inventory.has(k.d.id)
-			_ar_put((k.pos as Vector3) + Vector3(0.4, 0, 0.3))
+			_ar_put(k.pos)
 			await _qb_frames(3)
 			qb_check(not ow.loot.live.has(k), "walking onto %s picks it up" % k.d.id)
 			if Craft.MATS.has(k.d.id):

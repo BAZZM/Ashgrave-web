@@ -135,6 +135,17 @@ static func _pool_roll(pool: Array, rare_k: float) -> Variant:
 	return null
 
 
+## A piece of a dungeon's own gear, by chance: {} or a drop. Six times in ten it is one the hero does not have yet.
+static func roll_theme(from: String, chance: float) -> Dictionary:
+	var gear := Items.gear_of(from)
+	if gear.is_empty() or rng().randf() >= chance:
+		return {}
+	var missing := gear.filter(func(id): return not Run.data.inventory.has(id))
+	if not missing.is_empty() and rng().randf() < 0.6:
+		gear = missing
+	return {"id": gear[rng().randi_range(0, gear.size() - 1)], "n": 1, "rarity": "rare"}
+
+
 static func _add(drops: Array, id: String, n: int, rarity: String) -> void:
 	for d: Dictionary in drops:
 		if d.id == id:
@@ -160,8 +171,8 @@ static func label(d: Dictionary) -> String:
 	return name_of(d.id) if int(d.n) <= 1 else "%s x%d" % [name_of(d.id), int(d.n)]
 
 
-## Put a drop in the bag. A weapon already owned is tempered (one upgrade level); other gear already owned, or a weapon
-## at the cap, is sold on the spot for what the smith pays (40%). Returns the pop-up text.
+## Put a drop in the bag. A weapon or a piece of armour already owned is kept as a spare while there is something to fuse
+## it into; any other gear already owned is sold on the spot for what the smith pays (40%). Returns the pop-up text.
 ## Does not save (the caller does, once).
 static func grant(d: Dictionary) -> String:
 	var id: String = d.id
@@ -177,13 +188,28 @@ static func grant(d: Dictionary) -> String:
 	return text
 
 
+## Is another copy of a piece the hero owns worth keeping? One of a dungeon's pieces is, while any owned piece of that
+## dungeon's gear has a rank to gain that no spare in hand is for.
+static func _wanted(id: String) -> bool:
+	if Items.gate_skill(id) == "":
+		return false
+	var from := Items.theme(id)
+	if from == "":
+		return Run.upgrade_level(id) + Run.spares(id) < int(Items.UPGRADE_MAX)
+	var room := 0
+	for other: String in Items.gear_of(from):
+		if Run.data.inventory.has(other):
+			room += maxi(int(Items.UPGRADE_MAX) - Run.upgrade_level(other), 0)
+	return Run.fuse_count(id) < room
+
+
 static func _grant_one(id: String) -> String:
 	if Run.data.inventory.has(id):
-		# A weapon found again is a spare, to combine with the one you have at the smith (Smithing, items.json `combine`),
-		# while upgrades are left to make (items.json upgrade_max); past that it is sold.
-		if Items.WEAPONS.has(id) and Run.upgrade_level(id) + Run.spares(id) < int(Items.UPGRADE_MAX):
+		# A weapon or armour found again is a spare, to combine with the one you have at the smith (Smithing, items.json
+		# `combine`), while upgrades are left to make (items.json upgrade_max); past that it is sold.
+		if _wanted(id):
 			Run.add_spare(id)
-			return "%s: a spare. Combine it at the smith" % name_of(id)
+			return "%s: a spare. Fuse it at the smith" % name_of(id)
 		var g := int(int(Items.info(id).price) * 0.4)
 		Run.data.gold += g
 		return "%s  +%d garlic" % [name_of(id), g]
