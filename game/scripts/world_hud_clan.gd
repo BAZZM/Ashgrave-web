@@ -15,7 +15,7 @@ const PAPER := InkUi.PAPER
 const RED := InkUi.RED
 const DIM := Color("#5A5348")
 const RUST := Color("#A8341F")
-const WALLS := [[6.0, Color("#9A7448")], [10.0, Color("#5A3B2A")], [14.0, Color("#69768F")]]  # by tier: how thick, what colour
+const WALLS := [[6.0, Color("#9A7448")], [10.0, Color("#5A3B2A")], [14.0, Color("#69768F")], [18.0, Color("#2C3557")]]  # by tier: how thick, what colour
 const NAMES := ["Night Herons", "Red Thread", "Quiet Lanterns", "Iron Foxes", "Paper Crows", "Low Moon", "Slate Wolves", "Nine Bells", "Fen Shadows", "Bent Pines"]
 const AMOUNTS := [1, 5, 25, 0]  # 0 = all of it
 const STRIPS := [["vault", "Vault"], ["log", "Log"], ["trust", "Trust"]]
@@ -357,10 +357,13 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, o.y + 188), 17, INK, false)
 	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, o.y + 212), 17, INK, false)
 	var parts: Array = ["banner broken"] if Clan.post(st) <= 0 else []
+	if int(st.stage) >= 3 and not Clan.keep_stands(st):
+		var e: Array = st.harm.get(Clan.KEEP, ["", 0, 0])
+		parts.append("keep going up" if e[1] < e[2] else "keep down")
 	for k: Array in [[down, "down"], [hurt, "damaged"], [rising, "going up"]]:
 		if k[0] > 0:
 			parts.append("%d %s" % k)
-	_ink("The walls are whole" if parts.is_empty() else ", ".join(parts), Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 or Clan.post(st) <= 0 else Color("#1B6B48"), false, 180)
+	_ink("The walls are whole" if parts.is_empty() else ", ".join(parts), Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 or Clan.post(st) <= 0 or "keep down" in parts else Color("#1B6B48"), false, 180)
 
 	var job: Dictionary = _clan().next_job()
 	var mend: Dictionary = _clan().mending()
@@ -376,7 +379,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 			at.x += _ink("%d of %d %s" % [have, job.cost[id], _label(id)], at + Vector2(0, 20), 17, INK if have >= int(job.cost[id]) else RUST, false) + 18.0
 	else:
 		_head("WALLS", p, 318)
-		_ink("Stone all round. Nothing stronger is known yet.", o + Vector2(34, 354), 17, INK, false)
+		_ink("Iron all round. The keep guards the vault.", o + Vector2(34, 354), 17, INK, false)
 	if job.left > 0:
 		_button(_raise(), "RAISE WALLS", short.is_empty())
 	if mend.left > 0:
