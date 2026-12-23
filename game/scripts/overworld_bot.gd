@@ -108,6 +108,8 @@ func _init(owner_world: Overworld) -> void:
 		jumptest = (load("res://scripts/map_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
 	if "--cleanse-test" in OS.get_cmdline_user_args():
 		jumptest = (load("res://scripts/cleanse_bot.gd") as GDScript).new(self, owner_world)  # same start as the jump test
+	if "--find-bot" in OS.get_cmdline_user_args():
+		jambot = (load("res://scripts/hall_find_bot.gd") as GDScript).new(self, owner_world)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--facing-test="):
 			jumptest = (load("res://scripts/facing_bot.gd") as GDScript).new(self, owner_world, a.trim_prefix("--facing-test="))  # same start as the jump test

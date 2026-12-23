@@ -455,7 +455,7 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
+const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
   'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
@@ -2298,6 +2298,16 @@ scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an
   await c.close();
   return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
 });
+
+scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, reads its door and goes down', (ctx) => solo(ctx, {
+  args: ['--autoplay=gather', '--find-bot'], finish: /^(HALL IN still_water|FIND FAILED|HALL FAILED)/, fail: /FAILED/, seconds: 240,
+  verify: (all) => {
+    for (const re of [/^FIND start known=false mark=! done=false/, /^FIND told quest=Find the red gate .* known=true /, /^FIND door prompt=ENTER label=Hall of Still Water .*level 4.* step=Clear .* map=true/]) {
+      if (!lineOf(all, re)) return `no line matching ${re}`;
+    }
+    return '';
+  },
+}));
 
 // The movement pieces (docs/DUNGEONS.md, "Movement pieces"). Each crossing is failed on its first try and crossed on its second
 // (--answer=miss,perfect), so both ends of every piece are played: the fall, the climb back, and the crossing.

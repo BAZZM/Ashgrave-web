@@ -107,7 +107,7 @@ func tick(dt: float) -> void:
 	_track(dt)
 	if not on.is_empty() and on.kind != "=" and on.left < 0.0 and on.gone < 0.0:
 		on.left = tear_time() * (OLD if on.kind == "x" else 1.0)
-		dg.sfx.play("step_wood", -4.0, 0.1, 1.7)
+		dg.sfx.play("paper_tear", -12.0, 0.1, 1.4)
 	var moved := false
 	for cell: Dictionary in _cells:
 		if cell.left >= 0.0:
@@ -148,7 +148,7 @@ func _tear(cell: Dictionary) -> void:
 	cell.left = -1.0
 	cell.gone = 0.0
 	dg.plan.surfs.erase(cell.surf)
-	dg.sfx.play("whoosh", -8.0, 0.1, 1.5)
+	dg.sfx.play("paper_tear", -5.0, 0.12)
 	if not here.is_empty() and here.c == cell.c and here.r == cell.r:
 		var m: Vector2 = (cell.surf.rect as Rect2).get_center()
 		var to := Vector3(m.x - dg.hero_pos.x, 0, m.y - dg.hero_pos.z)

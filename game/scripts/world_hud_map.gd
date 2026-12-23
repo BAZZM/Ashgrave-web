@@ -10,6 +10,7 @@ const LookUi := preload("res://scripts/look_ui.gd")
 const LandMap := preload("res://scripts/land_map.gd")
 const Mini := preload("res://scripts/world_hud_mini.gd")
 const InkUi := preload("res://scripts/ink_ui.gd")
+const HallGate := preload("res://scripts/dungeon_gate.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const KEY_W := 226.0  # the key's column, right of the picture
 const ZOOM_MAX := 6.0
@@ -259,6 +260,8 @@ func _press_land(pos: Vector2) -> bool:
 			best = d
 			hit = m.id
 	if hit == "":
+		if HallGate.tap(h, pos, _map_point):
+			return true
 		var at := _place_at(pos)
 		if Mini.pin != Vector2.INF and _map_point(Mini.pin.x, Mini.pin.y).distance_to(pos) < 22.0:
 			Mini.pin = Vector2.INF
@@ -447,6 +450,8 @@ func _draw_land(s: Vector2) -> void:
 		pen.me(me, -float(w.get("hero_yaw") if w.get("hero_yaw") != null else 0.0), 1.15)
 	_draw_key(pen, seen, goal)
 	pen.end_marks(h)
+	if w is Overworld:
+		HallGate.draw_marks(h, _map_point)
 	_taken.clear()
 	var names := LandMap.names()
 	for id: String in names:

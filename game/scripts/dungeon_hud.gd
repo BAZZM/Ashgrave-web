@@ -28,6 +28,10 @@ var _from := Vector2.ZERO
 var _moved := false
 var _clock := 0.0
 var _copied := -9.0
+var _lesson := ""
+var _lesson_t := 0.0
+## Seconds a first-time line stands.
+const LESSON := 6.5
 
 
 static func attach(dungeon: Node3D) -> Control:
@@ -52,6 +56,16 @@ func strokes(key: String, letters: Variant, done := 0, opts := {}) -> void:
 
 func help(key: String, text: String) -> void:
 	_help[key] = text
+
+
+## A first-time line, in brush letters over the room (dungeon.gd _teach).
+func lesson(text: String) -> void:
+	_lesson = text
+	_lesson_t = LESSON
+
+
+func lesson_on() -> bool:
+	return _lesson_t > 0.0
 
 
 func clear(key: String) -> void:
@@ -126,6 +140,8 @@ func _jump_rect() -> Rect2:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	if _free():
+		_lesson_t -= delta
 	# Captions (a level gained, a word from the hall) would lie over a piece's bar and help: they wait until it is done.
 	var busy: bool = dg.duel == null and (dg.grabbed() != null or not _bars.is_empty() or not _strokes.is_empty())
 	if busy and not dg.hud.hush and dg.hud._caption != "":
@@ -143,6 +159,11 @@ func _draw() -> void:
 	var y := s.y * 0.68
 	if _clock < 6.0 and dg.run.get("law", "") != "":
 		_brush_line("THE HALL KEEPS: %s" % str(Laws.LAWS[dg.run.law][0]), Vector2(s.x * 0.5, s.y * 0.36), 46, Color(JADE, clampf(minf(_clock * 2.0, 6.0 - _clock), 0.0, 1.0)))
+	if _lesson_t > 0.0 and _strokes.is_empty():
+		var px := 36
+		while px > 18 and Brush.font().get_string_size(_lesson, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > s.x * 0.86:
+			px -= 2
+		_brush_line(_lesson, Vector2(s.x * 0.5, s.y * 0.38), px, Color(0.98, 0.94, 0.84, clampf(minf((LESSON - _lesson_t) * 2.0, _lesson_t), 0.0, 1.0)))
 	for key in _bars:
 		var b: Dictionary = _bars[key]
 		var w := 420.0

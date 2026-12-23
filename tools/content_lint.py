@@ -23,7 +23,7 @@ RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "
 RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
             "hetty", "maryjane", "butterfield", "wesley", "missus"]
-STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
+STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 ROLES = ("striker", "archer", "healer", "hexer", "captain")  # docs/GROUP_FIGHTS.md
 bad = []
@@ -248,6 +248,9 @@ def main():
                 st = "%s step %d" % (at, i)
                 if s.get("do") not in STEP_KINDS:
                     err("%s: do %r is not one of %s" % (st, s.get("do"), sorted(STEP_KINDS)))
+                hall = s.get("hall") if s.get("do") == "clear" else s.get("place", "")[5:] if s.get("place", "").startswith("hall_") else None
+                if hall is not None and hall not in d["dungeons"]["halls"]:
+                    err("%s: %r is not a hall" % (st, hall))
                 if "to" in s and s["to"] not in npcs:
                     err("%s: to %r is not an npc" % (st, s["to"]))
                 for pair in s.get("to_if", []):
@@ -393,7 +396,12 @@ def dungeons(dn, all_items, mats, foes):
             for m in re.finditer(r'preload\("res://(scripts/(?:dungeon|duel_laws)[^"]*|scenes/hall\.tscn)"', f.read_text()):
                 if f.name != "duel_laws.gd" and not m.group(1).startswith("scripts/dungeon_gate"):
                     err("%s preloads %s, which is in the halls' pack: load() it once Run.halls_here()" % (f.name, m.group(1)))
+    for kind in dn.get("lessons", {}):
+        if kind != "weights" and not (scripts / ("dungeon_piece_%s.gd" % kind)).exists():
+            err("dungeons: lessons: no piece is called %s" % kind)
     for hid, h in dn.get("halls", {}).items():
+        if "leads" in h and h["leads"].get("to") not in dn["halls"]:
+            err("dungeons: %s leads to %r, which is not a hall" % (hid, h["leads"].get("to")))
         at = "dungeons: %s" % hid
         for k in ("name", "floors"):
             if not h.get(k):
