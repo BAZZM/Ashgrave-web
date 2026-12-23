@@ -29,6 +29,7 @@ func _check_surroundings(delta: float) -> void:
 	var calm_d := 3.0
 	var foe_close := false
 	var now := Time.get_ticks_msec()
+	var camped: bool = ow.clan != null and ow.clan.home(ow.hero_pos)
 	for e in ow.ents:
 		var d: float = Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
 		if e.type == "foe":
@@ -49,7 +50,8 @@ func _check_surroundings(delta: float) -> void:
 			if calm >= 3 and d < calm_d:
 				calm_d = d
 				calm_foe = e
-			if d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			var was: Vector3 = e.pos
+			if not camped and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
@@ -58,7 +60,7 @@ func _check_surroundings(delta: float) -> void:
 				else:
 					walking = 1.0
 				v2.rotation.y = lerp_angle(v2.rotation.y, atan2(-way.x, -way.z), clampf(delta * 10.0, 0.0, 1.0))
-			elif home_d > 1.0 and d > 16.0:
+			elif home_d > 1.0 and (d > 16.0 or camped):
 				var back: Vector3 = (e.home - e.pos)
 				back.y = 0
 				var home_way: Vector3 = ow.terrain.steer(e, e.home, 1.8 * delta)
@@ -66,13 +68,16 @@ func _check_surroundings(delta: float) -> void:
 					back = home_way
 				v2.rotation.y = lerp_angle(v2.rotation.y, atan2(-back.x, -back.z), clampf(delta * 10.0, 0.0, 1.0))
 				walking = 0.5
+			if ow.clan != null and ow.clan.home(e.pos):
+				e.pos = was
+				walking = 0.0
 			e.pos.y = Land.walk_height(e.pos.x, e.pos.z)
 			v2.position = e.pos
 			v2.set_walk(walking)
 			v2.set_pace(CHASE / 5.5 if walking >= 1.0 else 1.0)
 			if d < 8.0:
 				foe_close = true
-			if d < 2.5 and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
+			if d < 2.5 and not camped and calm < 3 and ow._bot not in ["gather", "pvp_a", "pvp_b"] and not ow.mover.dash_iframes() and not ow.mover.aloft() \
 					and ow.terrain.open_line(e.pos, ow.hero_pos):
 				ow.duels._start_duel(e)
 				return
@@ -360,7 +365,7 @@ func _tick_beast(e: Dictionary, d: float, delta: float) -> void:
 			e.goal = e.home + Vector3(randf_range(-9, 9), 0, randf_range(-9, 9))
 		return
 	var next: Vector3 = e.pos + to.normalized() * speed * delta
-	if ow.terrain._blocked(next):
+	if ow.terrain._blocked(next) or ow.clan != null and ow.clan.home(next):
 		e.goal = e.pos
 		return
 	e.pos = next
