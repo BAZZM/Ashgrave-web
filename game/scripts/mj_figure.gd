@@ -482,14 +482,18 @@ const JOB_MS_FIRST := 12
 static var _jobs: Array[Callable] = []
 static var _jobs_first: Array[Callable] = []
 static var _pumping := false
-static func _later(done: Callable) -> void:
-	var who := done.get_object()
+## Whether this figure dresses before the crowd.
+static func _comes_first(who: Object) -> bool:
 	var first: bool = who != null and who.get(&"_mine") == true  # the player's own hero dresses before the crowd
 	var up: Node = who as Node
 	while not first and up != null:  # and so do the fighters of a duel: the foe in front of the player, not the town behind
 		first = Run.is_duel(up)
 		up = up.get_parent()
-	if first:
+	return first
+
+
+static func _later(done: Callable) -> void:
+	if _comes_first(done.get_object()):
 		_jobs_first.append(done)
 	else:
 		_jobs.append(done)
@@ -500,7 +504,25 @@ static func _later(done: Callable) -> void:
 
 ## Whether any figure is still waiting for a file or for its turn to dress (rig_cycle.gd waits for this to clear).
 static func busy() -> bool:
-	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
+	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty() and _line.is_empty())
+
+
+## Phone tier: the crowd dresses one outfit at a time. All at once, every outfit's files and raw pieces (each with its six
+## build shapes) were in memory together: at the title 12 MB of malloc and 7 MB of video over what the dressed town
+## keeps. The next in line starts when no outfit is being made, and the files of the last one's pieces are let go first.
+static var _line: Array[Callable] = []
+static func _next_in_line() -> void:
+	if _line.is_empty() or not _making.is_empty() or not _jobs.is_empty() or not _waiting.is_empty():
+		return
+	for file in _bytes.keys():
+		if (file as String).begins_with("mod_") and (file as String).ends_with(".glb") and not _pinned.has(file):
+			_bytes.erase(file)
+	_flat_mats.clear()
+	while not _line.is_empty():
+		var next: Callable = _line.pop_front()
+		if next.is_valid():
+			_jobs.append(next)
+			return
 
 
 ## A join in flight (_merge) takes its frames alone: the pump starts nothing else until it is done.
@@ -510,6 +532,7 @@ var _in_join := false
 static func _pump() -> void:
 	if _joining > 0:
 		return
+	_next_in_line()
 	var t0 := Time.get_ticks_msec()
 	while not (_jobs_first.is_empty() and _jobs.is_empty()):
 		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
@@ -570,7 +593,7 @@ static func _scene(file: String) -> Node3D:
 ## their build shapes) sit in memory only while a figure is being dressed. A dressed outfit is kept ready-made (_made).
 static var _pinned := {}
 static func _sweep() -> void:
-	if _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty()):
+	if busy():
 		return
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		var kb := 0
@@ -1271,6 +1294,9 @@ func _wear() -> void:
 			return
 		if _making.has(_made_key):  # another figure is dressing in this very outfit: wait for its mesh
 			(_making[_made_key] as Array).append(_wear)
+			return
+		if _light and not _making.is_empty() and not _comes_first(self):
+			_line.append(_wear)
 			return
 		_making[_made_key] = []
 		_maker = true
