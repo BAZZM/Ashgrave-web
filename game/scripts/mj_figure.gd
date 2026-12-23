@@ -407,6 +407,10 @@ static func _read_lib() -> AnimationLibrary:
 			a.track_set_path(t, NodePath(base + ":" + path.get_slice(":", 1)))
 		a.loop_mode = Animation.LOOP_LINEAR if gait_loop else (Animation.LOOP_NONE if extra else kk.get_animation(n).loop_mode)
 		out.add_animation(n, a)
+	var scene_rests := {}
+	for sk: Skeleton3D in scene.find_children("*", "Skeleton3D", true, false):
+		for b in sk.get_bone_count():
+			scene_rests[sk.get_bone_name(b)] = sk.get_bone_rest(b).basis.get_rotation_quaternion()
 	scene.free()
 	var missing := 0
 	for n in kk.get_animation_list():
@@ -415,9 +419,31 @@ static func _read_lib() -> AnimationLibrary:
 	if missing > 0:  # a clip anims_mj.glb lacks: KayKit's own
 		for n in kk.get_animation_list():
 			if not out.has_animation(n):
-				out.add_animation(n, kk.get_animation(n))
+				out.add_animation(n, kk.get_animation(n).duplicate(true))  # its own: _rest_keys adds to it
 		print("MJ clips: %d taken from KayKit" % missing)
+	_rest_keys(out, scene_rests)
 	return out
+
+
+## The glTF reader leaves out a bone's track where the clip holds it at rest, and a bone without a track keeps whatever
+## the last clip gave it. The spinning killing blows (2H_Melee_Attack_Spin, 2H_Melee_Attack_Spinning) alone turn `root`,
+## so one cut short by the victory pose left the hero turned round for good. Every clip here gets a rest key for each
+## bone that another clip turns, so any clip, the walk above all, puts the whole figure straight.
+static func _rest_keys(lib: AnimationLibrary, rests: Dictionary) -> void:
+	var turned := {}
+	for n in lib.get_animation_list():
+		var a := lib.get_animation(n)
+		for t in a.get_track_count():
+			if a.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+				turned[a.track_get_path(t)] = true
+	for n in lib.get_animation_list():
+		var a := lib.get_animation(n)
+		for path: NodePath in turned:
+			var bone := String(path).get_slice(":", 1)
+			if rests.has(bone) and a.find_track(path, Animation.TYPE_ROTATION_3D) < 0:
+				var t := a.add_track(Animation.TYPE_ROTATION_3D)
+				a.track_set_path(t, path)
+				a.rotation_track_insert_key(t, 0.0, rests[bone])
 
 
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.

@@ -782,6 +782,28 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
   return { ok: ok && c.errors.length === 0, notes };
 }, true);
 
+// ---- 4b1. the hero stands straight after a win: `--autoplay=gather --facing-test=WEAPON` (game/scripts/facing_bot.gd).
+// The spinning killing blows (twin blades, greatsword) turn the skeleton's root bone; cut short by the next clip, the
+// turn stayed on the hero for good.
+scenario('duel-facing', 'after each weapon family\'s killing blow the hero stands, and then walks, facing straight ahead', async (ctx) => {
+  const one = async ([weapon, family]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(family);
+    c.stopRe = /^FACING (done|fail)/;
+    await c.start(ctx.base, ['--autoplay=gather', `--facing-test=${weapon}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^FACING (done|fail)/), 180);
+    const notes = errorNotes([c]);
+    if (r !== 'ok') notes.push(`${family}: no FACING done within 180s (${r})`);
+    const fail = c.find(/^FACING fail/);
+    if (fail) notes.push(fail);
+    const m = c.lines.map((l) => /^FACING \w+ family=(\w+) cut=(\d+) stood=(\d+) walked=(\d+) swept=(\d+)/.exec(l)).find(Boolean);
+    if (m) notes.push(`${m[1]}: turned ${m[2]} deg as the duel ends, ${m[3]} after standing, ${m[4]} after walking, ${m[5]} at worst after a blow cut short (at most 2 wanted from standing on)`);
+    return { ok: r === 'ok' && !fail && !!m && m[1] === family && [3, 4, 5].every((i) => Number(m[i]) <= 2), notes };
+  };
+  const all = await Promise.all([['iron_longsword', 'longsword'], ['twin_fangs', 'twin'], ['pyre_greatsword', 'greatsword']].map(one));
+  return { ok: all.every((a) => a.ok), notes: all.flatMap((a) => a.notes) };
+});
+
 // ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
 // keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
 scenario('build', 'home building: a one-cell house goes up by the rules (costs, refusals), blocks, lets the hero in by its door, survives a save and comes down for its materials', async (ctx) => {
