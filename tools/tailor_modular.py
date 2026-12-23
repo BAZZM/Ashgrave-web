@@ -11,7 +11,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1] / "models"
 DT = {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
-DIM = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+DIM = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
 variants = {}
 
 
@@ -90,6 +90,8 @@ class Part:
                                targets=[dict(POSITION=zero) for _ in range(6)]))
 
     def save(self, name):
+        import tailor_round
+        tailor_round.rounded(self)
         variants[self.name] = name
         for node in self.g['nodes']:
             if 'mesh' in node:

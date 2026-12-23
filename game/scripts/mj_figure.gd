@@ -301,6 +301,9 @@ func _decide() -> void:
 	_get(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
 		_get(_lib_file(), _anims_ready)
+	if o is Dictionary and str(o.get("weapon", "")) != "":  # on its way with the clothes, so the hand never swaps it in view
+		_get("weapons.json", func() -> void: pass)
+		_get("wpn_%s.glb" % o.weapon, func() -> void: pass)
 
 
 static func _read_manifest() -> void:
@@ -857,6 +860,8 @@ func _kk_rel() -> Transform3D:
 
 ## Hide the KayKit body and gear; move what the hands hold onto the model's hands.
 func _take_over() -> void:
+	if _mod and _rv.get(&"_rig") is Node3D:  # rig.json's leg shapes sink or raise the KayKit body; this one has its own legs
+		(_rv.get(&"_rig") as Node3D).position.y = 0.0
 	var moved: Array = []
 	for c in _kk.get_children():
 		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or (_slim and not _dressed)):
@@ -946,8 +951,25 @@ func sync() -> void:
 	for p in range(0, _pairs.size(), 2):
 		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
+	if _mod:
+		_stand()
 	if not _arms.has(-1) and _lib_mj == null:
 		_arms_in()
+
+
+## A wide or crouched stance of KayKit's short legs puts longer ones through the ground: the hips rise by as much as the
+## lower foot is under where it stands at rest. A foot in the air is left alone.
+var _feet: Array = []  # [left bone, right bone, their height at rest]
+func _stand() -> void:
+	if _feet.is_empty():
+		_feet = [_msk.find_bone("foot.l"), _msk.find_bone("foot.r"), 0.0]
+		if _feet[0] >= 0 and _feet[1] >= 0:
+			_feet[2] = _msk.get_bone_global_rest(_feet[0]).origin.y
+	if _feet[0] < 0 or _feet[1] < 0:
+		return
+	var under: float = _feet[2] - minf(_msk.get_bone_global_pose(_feet[0]).origin.y, _msk.get_bone_global_pose(_feet[1]).origin.y)
+	if under > 0.0:
+		_msk.set_bone_pose_position(_hm, _msk.get_bone_pose_position(_hm) + Vector3(0, under, 0))
 
 
 ## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
@@ -1038,6 +1060,8 @@ var _wrow := {}
 var _stand_in: MeshInstance3D
 ## How tall a model stands, in KayKit skeleton units (the hero in its gear), before rig.json's per-figure scales.
 const HEIGHT := 2.2
+const DRAWN_MOST := 1.3  # a drawn weapon's largest scale, and its smallest
+const DRAWN_LEAST := 1.0
 const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
 const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
 
@@ -1066,6 +1090,9 @@ func _weapon_model() -> void:
 		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
 		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
 		k = length_scale
+	elif _mod and _wname != "":
+		k = _drawn_size(old, _wrow)  # drawn as one thing: its own proportions, the old reach
+		fitted = rot.scaled(Vector3.ONE * k)
 	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
@@ -1098,6 +1125,41 @@ func _weapon_model() -> void:
 			tip.position = holder.transform * (g + ax * len_)
 	old.visible = false
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
+
+
+## What the other hand holds from the figure's old kit; `hide` puts it away.
+func _offhand_old(hide_it: bool) -> MeshInstance3D:
+	var old: MeshInstance3D = null
+	for n in find_children("*", "BoneAttachment3D", true, false):
+		if (n as BoneAttachment3D).bone_name == "handslot.l":
+			for c in n.find_children("*", "MeshInstance3D", true, false):
+				old = c as MeshInstance3D if old == null else old
+				if hide_it:
+					(c as MeshInstance3D).visible = false
+	return old
+
+
+## The same for what the outfit names for the other hand: it takes the place of the old one held there.
+func _offhand_model(what: String) -> void:
+	var t: Variant = JSON.parse_string((_bytes.get("weapons.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	var old := _offhand_old(false)
+	var scene := _scene("wpn_%s.glb" % what)
+	if old == null or old.mesh == null or scene == null or not (t is Dictionary) or not (t as Dictionary).has(what):
+		return
+	var holder := Node3D.new()
+	holder.name = "MJOffhand"
+	var k := _drawn_size(old, t[what])
+	holder.transform = old.transform * Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO)
+	old.get_parent().add_child(holder)
+	holder.add_child(scene)
+	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		_cel(mi, not _light)
+	old.visible = false
+
+
+## How large a drawn weapon is held: its tip where the old one's was, within what a hand can hold.
+func _drawn_size(old: MeshInstance3D, row: Dictionary) -> float:
+	return clampf(old.mesh.get_aabb().end.y / maxf(0.01, float(row.tip)), DRAWN_LEAST, DRAWN_MOST)
 
 
 ## The generated meshes split their normals at every seam and shard. Here every vertex at one place gets the average
@@ -1645,6 +1707,16 @@ func _finish(t_worn: int) -> void:
 	_take_over()
 	if _hero:
 		_tier_blade()
+	elif _man_outfits.get(str(_rv.get(&"_rig_kind"))) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
+		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
+		_wname = str(_man_outfits[str(_rv.get(&"_rig_kind"))].get("weapon", ""))
+		if _wname != "":
+			_get("weapons.json", _weapon_table)
+		var other: Variant = _man_outfits[str(_rv.get(&"_rig_kind"))].get("offhand")
+		if other is String and other == "":
+			_offhand_old(true)
+		elif other is String:
+			_get("weapons.json", func() -> void: _get("wpn_%s.glb" % other, _offhand_model.bind(other)))
 	_taken = true
 	visible = true
 	if not _mine:

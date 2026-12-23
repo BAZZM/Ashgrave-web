@@ -782,12 +782,15 @@ func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: 
 	n.position = pos
 	n.rotation.y = spin
 	chunk.root.add_child(n)
-	var box := BoxMesh.new()
-	box.size = Vector3(1.1, 0.7, 0.7)
-	Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
-	var band := BoxMesh.new()
-	band.size = Vector3(0.14, 0.76, 0.76)
-	Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
+	if Kit.dressed():
+		Kit.spots().add(n, [["chest", Transform3D.IDENTITY]])
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(1.1, 0.7, 0.7)
+		Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+		var band := BoxMesh.new()
+		band.size = Vector3(0.14, 0.76, 0.76)
+		Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
 	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
 	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 

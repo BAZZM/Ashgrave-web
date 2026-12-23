@@ -66,7 +66,7 @@ static func mesh(key: String) -> Mesh:
 		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
 		"stump": m = MeshKit.lathe([[0.36, 0.0], [0.3, 0.5], [0.0, 0.52]], 7)
 		"rock": m = MeshKit.lathe([[0.0, 0.0], [1.0, 0.05], [0.92, 0.6], [0.5, 1.1], [0.0, 1.25]], 6)
-		"ore": m = MeshKit.lathe([[0.0, 0.0], [0.2, 0.15], [0.0, 0.42]], 4)
+		"ore": m = MeshKit.lathe([[0.1, 0.0], [0.21, 0.09], [0.2, 0.24], [0.11, 0.35], [0.0, 0.38]], 7)  # a round nugget, no diamond
 		"reed": m = MeshKit.lathe([[0.05, 0.0], [0.035, 1.3], [0.07, 1.45], [0.0, 1.7]], 4)
 		"herb": m = MeshKit.lathe([[0.0, 0.0], [0.05, 0.05], [0.03, 0.34], [0.17, 0.42], [0.0, 0.5]], 6)
 		"roof": m = MeshKit.lathe([[5.6, 0.0], [0.0, 2.9]], 4)
@@ -185,6 +185,16 @@ static func town() -> GDScript:
 	if _town == null:
 		_town = load("res://scripts/overworld_cel_town.gd")
 	return _town
+
+
+## The marked places' own shapes on that tier (overworld_spots.gd), loaded the same way.
+static var _spots: GDScript
+
+
+static func spots() -> GDScript:
+	if _spots == null:
+		_spots = load("res://scripts/overworld_spots.gd")
+	return _spots
 
 
 ## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.

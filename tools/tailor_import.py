@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""Rig the plain parts drawn in Blender (tools/parts/oni/*.glb: one mesh, no bones, flat colours, the body's own T-pose)
+and write them as pieces, models/mod_<name>.glb, that move and grow with the body like every other piece.
+
+follow() says for each part, by its name, which existing piece lends its skeleton and how the part follows it:
+  bone        rigid on one bone (what is carried on the back)
+  head        rigid on the head; build shapes leave it alone, so the face keeps its look
+  limb        rigid on one bone a side; it grows with that limb as one solid (an affine fit to the body's own shapes)
+  body        the bones and shapes of the skin nearest to it; small parts named in `solid` stay stiff on one bone
+  sleeves     a tube on the upper arm and a bell on the lower one, by where each solid stands
+  trousers    one wide tube a leg that bends at the knee, and a seat on the hips
+  plates      hanging hip plates: they swing on the lender's cloth chains and ride the thighs
+WEAR says who wears what; tools/tailor_cast.py puts both in the manifest. Weapons are copied as they are, with a row in
+models/weapons.json. Run this file when a part changes, then tailor_cast.py. Python 3 + NumPy."""
+import json
+import struct
+from pathlib import Path
+import numpy as np
+import tailor_modular as tm
+
+PARTS = Path(__file__).resolve().parent / "parts" / "oni"
+FACE = ["head_top", "face_upper", "face_lower"]
+LINING = .05  # metres between a long robe and its lining
+ANY = "torso_tg_gravecage"  # lends the plain skeleton; the hip plates need one with cloth chains
+HIPS = "skirt_tg_bonetassets"  # hip plates and short skirts
+SWINGS = {"skirt_town_shop": "skirt_civ_gown_charcoal", "skirt_town_weaver": "skirt_civ_gown_charcoal",
+          "skirt_town_elder": "skirt_civ_gown_charcoal", "skirt_abbess_robe": "skirt_civ_gown_charcoal", "skirt_precentor_robe": "skirt_civ_gown_charcoal",
+          "skirt_hexer_long": "skirt_civ_gown_charcoal", "skirt_seer_robe": "skirt_civ_gown_charcoal",
+          "skirt_widow_robe": "skirt_tg_widowgown"}  # long ones, on a gown's chains
+FRONT = {"spine": (.10, 1.03, 1.27, .155)}  # what is drawn on the front of these stays stiff
+STIFF = {"torso_oni_do": FRONT, "torso_furnace_do": FRONT, "torso_regent_do": FRONT}
+BARE = {"gaz_band": [], "raider_wrap": []}  # the chest shows above these
+HERO = ("ronin", "shogun", "fox", "raven")
+
+
+def follow(name):
+    """(how it follows, lender, slot, hides_regions, hides_slots, solid) for a part, by what its name says it is."""
+    kind, _, rest = name.partition("_")
+    side = rest[:1]
+    if kind == "head":
+        if rest in ("town_hachimaki", "heir_menpo"):  # tied over the wearer's own hair and face
+            return "head", ANY, "mask", [], [], {}
+        if rest in HERO or rest.startswith("town_"):  # the wearer's own face shows
+            return "head", ANY, "head", ["head_top"], ["hair"], {}
+        return "head", ANY, "head", FACE, ["hair", "face"], {}
+    if kind == "hair":
+        return "head", ANY, "hair", ["head_top"], [], {}
+    if kind == "torso":
+        return "body", ANY, "torso", BARE.get(rest, ["torso", "neck"] if rest.endswith("_do") else ["torso"]), [], STIFF.get(name, {})
+    if kind == "belt":
+        return "body", ANY, "skirt", [], [], {"hips": (.09, .85, 1.03, .185)}
+    if kind == "back":
+        return "bone", ANY, "cloak", [], [], {"on": "chest"}
+    if kind == "sleeves":
+        return "sleeves", ANY, "arms", [], [], {}
+    if kind == "skirt" and (rest.endswith("hakama") or rest in ("town_farmer", "town_smith")):
+        return "trousers", ANY, "skirt", [], [], {}
+    if kind == "skirt":
+        return "plates", SWINGS.get(name, HIPS), "skirt", [], [], {}
+    if kind == "shoulder":
+        return "limb", ANY, f"shoulder_{side}", [], [], {side: f"upperarm.{side}"}
+    bone = dict(arms="lowerarm", legs="lowerleg", feet="foot")[kind]
+    return "limb", ANY, kind, ["feet"] if kind == "feet" else [], [], {"l": bone+".l", "r": bone+".r"}
+
+
+ONI = {p.stem: follow(p.stem) for p in sorted(PARTS.glob("*.glb")) if not p.stem.startswith(("wpn_", "shield_"))}
+HAKAMA, ROPE, SLEEVES = "skirt_kitsune_hakama", "belt_oni_rope", "sleeves_kitsune_sode"
+SOOT = "33343F"  # the plain trousers and shins under a set
+SHINS = "legs_shins_soot"
+SLEEVE = "arms_civ_sleeves_charcoal"  # shows at the elbow, between the two halves of a wide sleeve
+
+
+def suit(head, torso, *more, sode="", arms="oni", legs="oni", feet="sabaton_heavy", sleeve="arms_civ_sleeves_charcoal",
+         under="legs_civ_trousers_soot", hands="hands_guardian5_gloves", **rest):
+    """An outfit from parts: names of the drawn ones, then the plain clothes that show between them."""
+    p = ["head_"+head, torso, *more, feet and "feet_"+feet, sleeve, under, hands]
+    p += ["arms_civ_sleeves_charcoal"] if any(q.startswith("sleeves_") for q in more) else []  # shows at the elbow, between the two halves
+    p += [f"shoulder_{s}_{sode}_sode" for s in "lr"] if sode else []
+    p += [f"arms_{arms}_kote"] if arms else []
+    p += [f"legs_{legs}_suneate"] if legs else []
+    dyes = dict(cloth_bone="8E8A84", cloth_white="6B6870", robe_charcoal="363B4B", cloth_soot="3A3B46", leather="4A3F38")
+    dyes.update(pair.split(":") for pair in rest.pop("dyes", "").split())
+    return dict(pieces=[q for q in p if q], dyes=dyes, **rest)
+
+
+def whole(head, part, *more, feet="sabaton_heavy", under="legs_civ_trousers_soot", hands="hands_guardian5_gloves", **rest):
+    """An outfit drawn as one set, in its own colours: every part named after it, and plain dark clothes under them."""
+    p = ["head_"+head] + [n for n in ONI if n.partition("_")[2].removeprefix("l_").removeprefix("r_").split("_")[0] == part
+                          and not n.startswith("head_")]
+    return dict(pieces=p+[q for q in (*more, "feet_"+feet, under, hands) if q],
+                dyes=dict(pair.split(":") for pair in rest.pop("dyes", "cloth_soot:"+SOOT).split()), **rest)
+
+
+SWORN = "iron_dark:39405C iron_grey:7F7A78 cloth_bone:9A3A30 cloth_navy:2B2E40 cloth_slate:39405C cloth_soot:33343F"
+
+# Who wears what. A weapon is a file models/wpn_<name>.glb; `offhand` is another one, or "" for an empty hand.
+WEAR = {
+    "guardian1": suit("oni_furnace", "torso_furnace_do", "skirt_furnace_kusazuri", sode="furnace", arms="furnace",
+                      legs="furnace", weapon="kanabo", scale=1.2, default_build=dict(bulk=.8, broad=.8, thick_arms=.6)),
+    "guardian2": suit("kitsune_duelist", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", sleeve="",
+                      under=SHINS, feet="tabi_waraji", hands="hands_guardian2_wraps", weapon="katana", offhand="katana", scale=1.15,
+                      dyes="cloth_slate:46546F cloth_navy:2B2E3E blood_dark:A5332B",
+                      default_build=dict(lean=.5, narrow_waist=.2)),
+    "guardian3": suit("oni_gravemaul", "torso_oni_do", ROPE, "skirt_oni_kusazuri", sode="oni", feet="sabaton_heavy",
+                      weapon="gravemaul", scale=1.2, default_build=dict(bulk=1.2, heavy=1.0, broad=1.2, thick_arms=1.0)),
+    "guardian4": whole("hannya_widow", "widow", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="twin_kama", offhand="twin_kama",
+                       scale=1.18, default_build=dict(lean=.6, narrow_waist=.6), dyes="robe_charcoal:252432 cloth_soot:252432"),
+    "guardian5": whole("shogun_regent", "regent", SLEEVE, weapon="nodachi", scale=1.2, default_build=dict(broad=.4, bulk=.3)),
+    "king": whole("emperor_king", "emperor", SLEEVE, weapon="naginata", scale=1.25,
+                  default_build=dict(bulk=1.0, heavy=.6, broad=1.1, thick_arms=.8)),
+    "abbess": whole("choir_abbess", "abbess", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="bell_staff", offhand="", scale=1.1,
+                    default_build=dict(lean=.6, narrow_waist=.3)),
+    "precentor": whole("choir_precentor", "precentor", SLEEVE, under=SHINS, feet="tabi_waraji", weapon="bell_staff", scale=1.1,
+                       default_build=dict(lean=.8, narrow_waist=.2)),
+    "gaz": whole("oni_gaz", "gaz", under="", hands="", weapon="kanabo", scale=1.2, dyes="skin:9A6A52",
+                 default_build=dict(bulk=1.5, heavy=1.2, broad=1.4, thick_arms=1.4)),
+    "jamsheed": whole("ronin_jamsheed", "jamsheed", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="katana",
+                      scale=1.2, dyes="skin:8A776C cloth_soot:33343F", default_build=dict(bulk=1.0, broad=1.1, thick_arms=.8, heavy=.4)),
+    "brute": whole("komainu_brute", "brute", SLEEVE, scale=1.1,
+                   weapon="kusarigama", default_build=dict(bulk=1.4, heavy=1.0, broad=1.3, thick_arms=1.2)),
+    "keeper": whole("guard_keeper", "keeper", SLEEVE, scale=1.0, weapon="pole_axe", offhand="shield_keeper_tall", default_build=dict(lean=.2, broad=.4)),
+    "seer": whole("moon_seer", "seer", SLEEVE, feet="tabi_waraji", under=SHINS, scale=1.0, weapon="lantern_crook", default_build=dict(lean=.6)),
+    "pyre": whole("oni_pyre", "pyre", SLEEVE, weapon="naginata", scale=1.0, default_build=dict(bulk=.3, broad=.4)),
+    "raider": whole("oni_raider", "raider", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+                    weapon="cleaver", offhand="tanto", default_build=dict(lean=.2, broad=.6, thick_arms=.5)),
+    "wight": whole("oni_wight", "wight", feet="tabi_waraji", under="", hands="", scale=1.0, dyes="skin:4F7470",
+                   weapon="pickaxe", default_build=dict(lean=.5, broad=.2)),
+    "thrall": whole("thrall_kasa", "thrall", feet="tabi_waraji", under="", hands="", scale=1.0,
+                    weapon="farm_sickle", offhand="farm_sickle", default_build=dict(lean=.7)),
+    "bandit": whole("bandit_brow", "bandit", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+                    weapon="wakizashi", offhand="shield_bandit_round", default_build=dict(lean=.3, broad=.3)),
+    "poacher": whole("poacher_kasa", "poacher", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+                     weapon="yumi", default_build=dict(lean=.5)),
+    "hexer": whole("hexer_eboshi", "hexer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+                   weapon="charm_staff", default_build=dict(lean=.8, narrow_waist=.2)),
+    "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,
+                    dyes="cloth_slate:3A4560 cloth_navy:2A3048 blood_dark:844636", weapon="cleaver", default_build=dict(lean=.6)),
+    "lesser2": whole("bandit_brow", "bandit", feet="tabi_waraji", under=SHINS, hands="", scale=1.0,
+                     dyes="cloth_navy:23242F cloth_slate:2C2E3B iron_dark:3A3C48 blood_dark:4F7470 cloth_soot:23242F",
+                     weapon="tanto", offhand="tanto", default_build=dict(lean=.9, narrow_waist=.3)),
+    "lesser3": whole("oni_furnace", "gaz", under="", hands="", scale=1.0, dyes="skin:7A5A4C",
+                     weapon="gravemaul", offhand="", default_build=dict(broad=.8, thick_arms=.7, bulk=.5)),
+    "lesser4": suit("karasu_lesser4", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short", "arms_raven",
+                    "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", scale=1.0,
+                    dyes="cloth_slate:3E4258 cloth_navy:2A2C3C iron_black:525A75 blood_dark:7E2A35 cloth_bone:4A4E63",
+                    default_build=dict(lean=.5, broad=.2)),
+    "lesser5": whole("oni_pyre", "pyre", SLEEVE, weapon="naginata", scale=.9, dyes="iron_dark:4A2E33 cloth_soot:33343F",
+                     default_build=dict(bulk=.2, broad=.3)),
+    # The Sworn, the tower's guards: one armour in dark indigo and red cord, told apart by the head and the build.
+    "elite1": whole("oni_raider", "keeper", SLEEVE, weapon="nodachi", dyes=SWORN, default_build=dict(lean=.4, broad=.2)),
+    "elite2": whole("guard_keeper", "keeper", SLEEVE, weapon="kanabo", offhand="shield_keeper_tall", dyes=SWORN,
+                    default_build=dict(bulk=.9, broad=.8, heavy=.6, thick_arms=.6)),
+    "elite3": whole("bandit_brow", "keeper", SLEEVE, weapon="katana", offhand="tanto", dyes=SWORN, default_build=dict(lean=.5)),
+    "elite4": whole("ashigaru", "keeper", SLEEVE, weapon="bell_staff", dyes=SWORN, default_build=dict(broad=.4, bulk=.2)),
+    "elite5": whole("oni_pyre", "keeper", SLEEVE, weapon="katana", offhand="wakizashi", dyes=SWORN, default_build=dict(lean=.2, broad=.3)),
+}
+WEAPONS = sorted(p.stem for q in ("wpn_*.glb", "shield_*.glb") for p in PARTS.glob(q))
+
+BELLS, SHORT = (SLEEVE, SHINS), (SHINS,)
+# Townsfolk keep their own face, hair and build (in the manifest) and take a drawn set: (set, headwear, what is worn
+# under it, colours). The main cloth is cloth_slate for the farmer, smith and weaver, cloth_navy for the shopkeeper
+# and cloth_bone for the elder.
+TOWN = {
+    "npc_elder": ("elder", "zukin", BELLS, "cloth_slate:5C4654 cloth_navy:3B3040"),
+    "npc_alchemist": ("elder", "zukin", BELLS, "cloth_bone:7C938C cloth_slate:3F6462 cloth_navy:2C4645"),
+    "npc_smith": ("smith", "smithcloth", ("legs_town_wraps",), "cloth_slate:744838 cloth_navy:33303A skin:BA805B"),
+    "npc_store": ("shop", "hachimaki", BELLS, "cloth_navy:2F4F4E cloth_slate:4C706C"),
+    "npc_fisher": ("farmer", "kasa", SHORT, "cloth_slate:3D5B70 skin:BC8565"),
+    "npc_ranger": ("farmer", "zukin", SHORT, "cloth_slate:304A46 cloth_navy:26343A robe_charcoal:3A3F42"),
+    "npc_nan": ("weaver", "kerchief", BELLS, "cloth_slate:6E4C5C cloth_navy:44364A"),
+    "npc_task": ("shop", "kerchief", BELLS, "cloth_navy:4C3138 cloth_slate:76504A cloth_bone:B49A6A"),
+    "npc_hobb": ("farmer", "kasa", SHORT, "cloth_slate:66745F cloth_navy:4F3C32"),
+    "npc_kayleigh": ("weaver", "", BELLS, "cloth_slate:80694F cloth_navy:2F3E4C leather:A5402F"),
+    "npc_ketch": ("farmer", "hachimaki", SHORT, "cloth_slate:44605F cloth_navy:32333E cloth_bone:8E3A30"),
+    "npc_dunn": ("shop", "hachimaki", BELLS, "cloth_navy:343F60 cloth_slate:56618A"),
+    "npc_tyler": ("elder", "zukin", BELLS, "cloth_bone:7A7080 cloth_slate:463A54 cloth_navy:3C3148"),
+    "npc_daz": ("shop", "hachimaki", BELLS, "cloth_navy:425F64 cloth_slate:6C8A88 cloth_bone:A08A62"),
+    "npc_villager0": ("farmer", "", SHORT, "cloth_slate:74503F"),
+    "npc_villager1": ("shop", "hachimaki", BELLS, "cloth_navy:3B4A55 cloth_slate:5D6E7A"),
+    "npc_villager2": ("weaver", "kerchief", BELLS, "cloth_slate:7E6644 cloth_navy:5C3038"),
+}
+HEALERS = ("mender", "herbalist", "chanter", "bonesetter", "sutra", "tender")  # white robes under their round hat
+
+
+def town(kind, outfit):
+    """The drawn clothes for a townsperson or a healer, over the face and hair the outfit has."""
+    if kind == "npc_oswin":  # the captain of the watch: the guard's armour, his own face
+        set_, head, under, dyes = "keeper", "hachimaki", (SLEEVE, "legs_civ_trousers_soot", "hands_guardian5_gloves"), \
+            "iron_dark:2F405F iron_grey:8C93A0 cloth_soot:"+SOOT
+    elif kind in HEALERS:
+        old = outfit["dyes"]
+        set_, head, under = "elder", "", BELLS
+        dyes = f"cloth_slate:{old.get('cloth_ash', '5F6A66')} cloth_navy:{old.get('cloth_ash', '5F6A66')}"
+    else:
+        set_, head, under, dyes = TOWN[kind]
+    own = [q for q in outfit["pieces"] if q.startswith("hair_") or "_face_" in q or q.endswith("__healer")
+           or q.startswith("mask_") or (kind in HEALERS and q.startswith("head_") and "_town_" not in q)]
+    drawn = [n for n in ONI if (n.endswith("town_"+set_) and not n.startswith("head_")) or
+             (set_ == "keeper" and "_keeper_" in n and not n.startswith("head_"))]
+    drawn += ["legs_town_wraps"] if set_ == "farmer" else []
+    outfit["pieces"] = own+drawn+["feet_sabaton_heavy" if set_ == "keeper" else "feet_tabi_waraji", *under]
+    outfit["pieces"] += ["head_town_"+head] if head else []
+    keep = {k: v for k, v in outfit.get("dyes", {}).items() if k in ("skin", "ember") or kind in HEALERS}
+    outfit["dyes"] = {**keep, **dict(cloth_soot=SOOT), **dict(p.split(":") for p in dyes.split())}
+
+def rows():
+    return [dict(file=SHINS+".glb", slot="legs", hides_regions=["legs"], hides_slots=[])]+[
+        dict(file=n+".glb", slot=r[2], hides_regions=r[3], hides_slots=r[4]) for n, r in ONI.items()]
+
+
+def plain(path):
+    """[(material, points, normals, triangles)] of a mesh with no bones."""
+    b = path.read_bytes()
+    n = struct.unpack_from("<I", b, 12)[0]
+    g, data = json.loads(b[20:20+n]), b[28+n:]
+    assert len(g["nodes"]) == 1 and not set(g["nodes"][0]) & {"translation", "rotation", "scale", "matrix"}, path.name
+
+    def array(i):
+        a = g["accessors"][i]
+        v = g["bufferViews"][a["bufferView"]]
+        assert not v.get("byteStride")
+        return np.ndarray((a["count"], tm.DIM[a["type"]]), tm.DT[a["componentType"]], data,
+                          v.get("byteOffset", 0)+a.get("byteOffset", 0))
+    return [(g["materials"][p["material"]], array(p["attributes"]["POSITION"]).astype(float),
+             array(p["attributes"]["NORMAL"]).astype(float), array(p["indices"]).astype(int).reshape(-1, 3))
+            for p in g["meshes"][0]["primitives"]]
+
+
+def islands(pos, tris):
+    """Which connected solid each point belongs to."""
+    _, weld = np.unique(pos.round(4), axis=0, return_inverse=True)
+    weld = weld.ravel()
+    lab = np.arange(weld.max()+1)
+    e = np.concatenate([weld[tris[:, [i, (i+1) % 3]]] for i in range(3)])
+    while True:
+        low = np.minimum(lab[e[:, 0]], lab[e[:, 1]])
+        new = lab.copy()
+        np.minimum.at(new, e[:, 0], low)
+        np.minimum.at(new, e[:, 1], low)
+        new = new[new]
+        if (new == lab).all():
+            return lab[weld]
+        lab = new
+
+
+class Skin:
+    """The body: its points, bones by name and build shapes."""
+    def __init__(self):
+        p = tm.Part("body")
+        self.names = [p.g["nodes"][j]["name"] for j in p.g["skins"][0]["joints"]]
+        got = [[p.array(q["attributes"][k]).astype(float) for q in p.parts] for k in ("POSITION", "JOINTS_0", "WEIGHTS_0")]
+        self.pos, self.j, self.w = map(np.concatenate, got)
+        self.sh = np.concatenate([np.stack([tm.deltas(p, t["POSITION"]) for t in q["targets"]], axis=1) for q in p.parts])
+        self.full = np.zeros((len(self.pos), len(self.names)))
+        for k in range(4):
+            np.add.at(self.full, (np.arange(len(self.pos)), self.j[:, k].astype(int)), self.w[:, k])
+
+    def near(self, pts, k=14, but=()):
+        """Bones and shapes of the skin round each point, evenly blended."""
+        ok = np.ones(len(self.pos), bool)
+        for b in but:
+            ok &= self.full[:, self.names.index(b)] < .5
+        at, full, sh = self.pos[ok], self.full[ok], self.sh[ok]
+        w, s = np.zeros((len(pts), len(self.names))), np.zeros((len(pts), 6, 3))
+        for i, p in enumerate(pts):
+            d = np.linalg.norm(at-p, axis=1)
+            q = np.argpartition(d, k)[:k]
+            f = np.exp(-((d[q]-d[q].min())/.025)**2)
+            f /= f.sum()
+            w[i], s[i] = f @ full[q], np.tensordot(f, sh[q], axes=1)
+        return w, s
+
+    def solid(self, bone, pts):
+        """Each build shape as one affine move of everything on `bone`, so nothing bends or parts."""
+        on = self.full[:, self.names.index(bone)] > .5
+        a = np.column_stack([self.pos[on], np.ones(on.sum())])
+        return np.stack([np.column_stack([pts, np.ones(len(pts))]) @ np.linalg.lstsq(a, self.sh[on][:, m], rcond=None)[0]
+                         for m in range(6)], axis=1)
+
+
+def rig(name, skin):
+    follows, lender, _, _, _, solid = ONI[name]
+    part = tm.Part(lender)
+    names = [part.g["nodes"][j]["name"] for j in part.g["skins"][0]["joints"]]
+    src = plain(PARTS / f"{name}.glb")
+    pos = np.concatenate([s[1] for s in src])
+    base = np.cumsum([0]+[len(s[1]) for s in src])
+    tris = np.concatenate([s[3]+b for s, b in zip(src, base)])
+    w, sh = np.zeros((len(pos), len(names))), np.zeros((len(pos), 6, 3))
+    col = names.index
+
+    def carry(rows_, weight):
+        for b, n in enumerate(skin.names):
+            if weight[:, b].any():
+                w[rows_, col(n)] += weight[:, b]
+    if follows == "head":
+        w[:, col("head")] = 1
+    elif follows == "bone":  # stiff on one bone
+        w[:, col(solid["on"])] = 1
+        sh[:] = skin.solid(solid["on"], pos)
+    elif follows == "sleeves":  # the tube over the shoulder and the bell below the elbow, each one solid
+        isle = islands(pos, tris)
+        for i in np.unique(isle):
+            on = isle == i
+            x = pos[on, 0].mean()
+            bone = ("upperarm" if abs(x) < .45 else "lowerarm")+(".l" if x > 0 else ".r")
+            w[on, col(bone)] = 1
+            sh[on] = skin.solid(bone, pos[on])
+    elif follows == "trousers":  # wide legs: over the knee they bend softly, at the top they hold to the hips
+        isle = islands(pos, tris)
+        mid = np.bincount(isle, pos[:, 0], minlength=len(pos))[isle]/np.bincount(isle, minlength=len(pos))[isle]
+        _, sh[:] = skin.near(pos, k=40)
+        y = pos[:, 1]
+        hip = np.where(np.abs(mid) < .03, 1, np.clip((y-.80)/.16, 0, .85))
+        low = np.clip((.60-y)/.14, 0, 1)
+        side = np.where(np.abs(mid) < .03, 0, np.sign(mid))
+        for s_, n in ((1, "l"), (-1, "r")):
+            on = side == s_
+            w[on, col("upperleg."+n)] = ((1-hip)*(1-low))[on]
+            w[on, col("lowerleg."+n)] = ((1-hip)*low)[on]
+        w[:, col("hips")] = hip
+    elif follows == "limb":
+        isle = islands(pos, tris)
+        mid = np.bincount(isle, pos[:, 0], minlength=len(pos))[isle]  # which side the whole solid is on: shins cross the middle
+        for side, bone in solid.items():
+            on = mid > 0 if side == "l" else mid < 0
+            w[on, col(bone)] = 1
+            sh[on] = skin.solid(bone, pos[on])*(.4 if bone.startswith("upperarm") else 1)  # a shoulder guard only eases out
+    else:
+        body, sh[:] = skin.near(pos, but=("upperarm.l", "upperarm.r"))
+        if follows == "body":
+            isle = islands(pos, tris)
+            carry(np.arange(len(pos)), body)
+            for bone, (x, low, high, front) in solid.items():
+                for i in np.unique(isle):
+                    on = isle == i
+                    p = pos[on]
+                    # a small thing that stands wholly in this box in front of the body
+                    if abs(p[:, 0]).max() < x and p[:, 1].min() > low and p[:, 1].max() < high and p[:, 2].max() > front:
+                        w[on], sh[on] = 0, sh[on].mean(0)
+                        w[on, col(bone)] = 1
+        else:
+            ibm = part.array(part.g["skins"][0]["inverseBindMatrices"])
+            rest = {n: np.linalg.inv(ibm[i].reshape(4, 4).T.astype(float))[:3, 3] for i, n in enumerate(names)} \
+                if ibm.shape[1] == 16 else None
+            chains = sorted({n[:-2] for n in names if n.startswith("cloth_")})
+            turn = {c: np.arctan2(rest[c+"_1"][0], rest[c+"_1"][2]) for c in chains}
+            # Round the hips, each point hangs between the two chains it stands between, so neighbours never part.
+            ring = sorted(chains, key=turn.get)
+            at = np.array([turn[c] for c in ring])
+            a = np.arctan2(pos[:, 0], pos[:, 2])
+            hi = np.searchsorted(at, a) % len(ring)
+            lo = (hi-1) % len(ring)
+            wide = (at[hi]-at[lo]) % (2*np.pi)
+            f = ((a-at[lo]) % (2*np.pi))/wide
+            y = pos[:, 1]
+            if name in SWINGS:  # the lining, whose faces look inward, stands clear of the robe over it
+                face = np.concatenate([q[2] for q in src])
+                inner = (face[:, [0, 2]]*pos[:, [0, 2]]).sum(1) < 0
+                away = np.hypot(pos[:, 0], pos[:, 2])
+                pos[:, [0, 2]] *= np.where(inner, 1-LINING/np.maximum(away, .05), 1)[:, None]
+                if name == "skirt_town_shop":  # and its apron stands clear in front
+                    apron = np.concatenate([[q[0]["name"] in ("cloth_bone", "leather")]*len(q[1]) for q in src])
+                    pos[apron, 2] += .025
+            loose = np.clip((y.max()-y-.03)/.12, 0, 1)
+            left = np.clip(.5+pos[:, 0]/.12, 0, 1)
+            front = np.cos(a)  # by the angle alone, so a lining moves with its robe
+            thigh = .45*loose*np.clip(.8+pos[:, 2]*3, .5, 1)
+            shin = 0*y
+            if name in SWINGS:  # a long robe goes with the knee under it, and hangs free below that
+                thigh = loose*np.interp(y, (.30, .52, .80), (.40, .80, .80))*np.clip(.75+.3*front, .45, 1)
+                shin = loose*np.interp(y, (.15, .50), (.35, 0))*np.clip(front*2, 0, 1)
+            w[:, col("hips")] = 1-loose
+            w[:, col("upperleg.l")] = thigh*left
+            w[:, col("upperleg.r")] = thigh*(1-left)
+            w[:, col("lowerleg.l")] = shin*left
+            w[:, col("lowerleg.r")] = shin*(1-left)
+            for i, c in enumerate(ring):
+                share = np.where(lo == i, 1-f, 0)+np.where(hi == i, f, 0)
+                down = np.interp(-y, [-rest[f"{c}_{q}"][1] for q in (1, 2, 3)], (0, 1, 2))
+                for q in range(3):
+                    w[:, col(f"{c}_{q+1}")] = (loose-thigh-shin)*share*np.clip(1-abs(down-q), 0, 1)
+    order = np.argsort(-w, axis=1)[:, :4]
+    wt = np.take_along_axis(w, order, axis=1)
+    assert (wt.sum(1) > .5).all(), name
+    wt /= wt.sum(1)[:, None]
+    order[wt == 0] = 0
+    part.parts.clear()
+    part.mats.clear()
+    for (mat, p, n, t), b in zip(src, base):
+        s = slice(b, b+len(p))
+        part.mats.append(dict(name=mat["name"], doubleSided=True, pbrMetallicRoughness=dict(
+            baseColorFactor=mat["pbrMetallicRoughness"]["baseColorFactor"], metallicFactor=0, roughnessFactor=.9)))
+        part.parts.append(dict(
+            attributes=dict(POSITION=part.push(pos[s].astype(np.float32), 5126, "VEC3", True), NORMAL=part.push(n, 5126, "VEC3"),
+                            JOINTS_0=part.push(order[s], 5121, "VEC4"), WEIGHTS_0=part.push(wt[s], 5126, "VEC4")),
+            material=len(part.mats)-1, indices=part.push(t, 5123, "SCALAR"), extras={"round": 1},  # smooth as drawn
+            targets=[dict(POSITION=part.push(sh[s][:, m], 5126, "VEC3", True)) for m in range(6)]))
+    part.save(name)
+    return {names[i]: round(v) for i, v in enumerate(w.sum(0)) if v > 1}
+
+
+def shins():
+    """The plain trousers from the knee down, worn under a long robe: nothing above to come through its cloth."""
+    part = tm.Part("legs_civ_trousers_soot")
+    for p in part.parts:
+        y = part.array(p["attributes"]["POSITION"])[:, 1]
+        t = part.array(p["indices"]).reshape(-1, 3)
+        p["indices"] = part.push(t[y[t].max(1) < .50], 5123, "SCALAR")
+    part.save(SHINS)
+
+
+def build():
+    shins()
+    skin = Skin()
+    for name in ONI:
+        print(name, rig(name, skin))
+    for path, data in tm.outputs.items():
+        tm.publish(path, data, False)
+    path = tm.ROOT / "weapons.json"
+    table = json.loads(path.read_text())
+    for n in WEAPONS:
+        (tm.ROOT / f"wpn_{n.removeprefix('wpn_')}.glb").write_bytes((PARTS / f"{n}.glb").read_bytes())
+        y = np.concatenate([q[1] for q in plain(PARTS / f"{n}.glb")])[:, 1]  # the grip stands at the origin
+        table[n.removeprefix("wpn_")] = dict(grip=[0, 0, 0], axis=[0, 1, 0], tip=round(y.max(), 2), butt=round(-y.min(), 2))
+    path.write_text(json.dumps(table, indent=1)+"\n")
+
+
+if __name__ == "__main__":
+    build()
