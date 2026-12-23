@@ -42,3 +42,13 @@ lantern amber #FFB347, spirit jade #3FE0B0 for magic only. No diamonds or kites,
 
 `overworld_salt.gd` (lazy, `STEP_SALT` in `overworld_terrain.gd`): everything that stands in the town; `open(p)` keeps
 the land's scatter off it.
+
+The mill is x 392 to 424, z -6.6 to 4: the road goes into it by a passage through its middle (the `mill` place is inside) and out
+to a quay on the river. The chimney is east of it, the wheelhouse and wheel on its south-west corner. The weir's sill is a dry
+way over the river. Three rows of four and four identical houses stand at z -35, -42.4 and -49.8; the last row's two west plots
+are left out, where the workers keep their still.
+
+Pictures and walks (`salt_bot.gd`, called from `delf_bot.gd`): `node tools/check.js --probe "--autoplay=gather --delf-test
+--salt-shot=N" --viewport=1280x720 --shots=DIR`: 0 the mill, 1 from the river, 2 yard, 3 forge, 4 rows, 5 a lane, 6 and 7 the
+weir, 8 main street, 9 the Tally Shop, 10 mill gate, 11 from above, 12 the centre, 13 chimney. `--salt-test` in its place walks the
+road, the passage, the lanes and the weir and looks at every place (`SALT <name> ok=`, 23 of them, then `SALT done`).
