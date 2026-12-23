@@ -324,7 +324,7 @@
       {"id": "lv2_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 6, "link": "lv2_l3", "room": "lv2_court", "pos": [6.4, 0], "label": "The seam"},
       {"id": "lv2_statue", "type": "deflect", "role": "twist", "room": "lv2_court", "pos": [3.8, -5.6], "label": "The statue", "spots": [[-3, 1.5], [2.6, 2]], "targets": [[-4.6, -5.9, 2.0], [-6.6, 3.4, 1.6]], "order": [1, 0], "within": 14, "volley": 2, "look": "gong"},
       {"id": "lv2_shutter", "type": "gate", "role": "test", "room": "lv2_dark", "pos": [-3.1, -3.6], "yaw": 90, "label": "The shutter", "weight": 0.95, "swing": 2.6},
-      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 18, "keep": false, "needs": ["foe:lv2_mb", "foe:lv2_mc"]}
+      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 15, "keep": false, "needs": ["foe:lv2_mb", "foe:lv2_mc"]}
      ]
     },
     {
@@ -363,7 +363,7 @@
       {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17},
       {"id": "lv3_forge", "type": "gather", "side": true, "role": "free", "kind": "forge", "level": 10, "work": 4, "needs": ["foe:lv3_breaker", "piece:lv3_twist"], "room": "lv3_ring", "pos": [-5.4, 5.6], "label": "The brazier"},
       {"id": "lv3_beam", "type": "balance", "role": "test", "room": "lv3_blind", "pos": [0, 5], "gusts": 3, "pattern": "LRL", "tip": 0.8},
-      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 13, "needs": ["foe:lv3_walker"]}
+      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 11, "needs": ["foe:lv3_walker"]}
      ]
     }
    ]
@@ -514,6 +514,125 @@
       {"id": "pk3_mirror", "type": "shadow", "role": "free", "room": "pk3_ink", "foe": "pk3_shade"},
       {"id": "pk3_last", "type": "sign_lock", "role": "test", "room": "pk3_name", "pos": [0, -7.2], "clue": "foe", "foe": "pk3_unwritten"}
      ]
+    }
+   ]
+  },
+  "twelve": {
+   "name": "The Twelve Below",
+   "level": 20,
+   "par": 1500,
+   "fall_hurt": 0.12,
+   "entrance": {"needs_place": "apostles", "place": "apostles", "at": [0, 0], "yaw": 0},
+   "reward": {"gold": 900, "item": "cairn_plate"},
+   "return": ["wind", "oath", "no_dodge"],
+   "theme": {"kit": "moor", "wall": 4.6},
+   "floors": [
+    {
+     "start": {"room": "tw1_ring", "pos": [0, 8.2], "yaw": 0},
+     "rooms": [
+      {"id": "tw1_ring", "name": "The Upper Ring", "rect": [0, 0, 20, 20], "wall": 5.4, "lamps": [], "nav": [[6.5, 5.5], [6.5, 0], [6.5, -5.5], [5.5, -6.5], [0, -6.5], [-5.5, -6.5], [-6.5, -5.5], [-6.5, 0], [-6.5, 5.5], [-5, 6.5], [0, 6.8], [5, 6.5], [6.5, 5.5]]},
+      {"id": "tw1_span", "name": "The Stone of Balance", "rect": [-5.5, -20, 9.5, 14], "floor": false, "strips": [{"rect": [-5.5, -14.5, 9.5, 3]}, {"rect": [-5.5, -20, 0.95, 8], "beam": true}, {"rect": [-5.5, -25.5, 9.5, 3]}], "lamps": [[3.9, 6.2]], "nav": [[0, 5.6], [0, -5.6]]},
+      {"id": "tw1_drop", "name": "Under Balance", "rect": [-5.5, -20, 9.5, 14], "y": -4, "wall": 8.3, "lamps": []},
+      {"id": "tw1_lamps", "name": "The Stone of Flame", "rect": [5.5, -20, 9.5, 14], "lamps": []},
+      {"id": "tw1_bolts", "name": "The Stone of Return", "rect": [18.5, -5.5, 11, 9.5], "lamps": [[-4.6, -4]]},
+      {"id": "tw1_weight", "name": "The Stone of Weight", "rect": [18, 5.5, 10, 9.5], "lamps": [[-4, 4]]},
+      {"id": "tw1_store", "name": "Behind the Weight", "rect": [28.5, 5.5, 5, 6], "lamps": []},
+      {"id": "tw1_signs", "name": "The Stone of Signs", "rect": [-18, -5.5, 10, 9.5], "lamps": []},
+      {"id": "tw1_blind", "name": "The Stone of Hearing", "rect": [-18, 5.5, 10, 9.5], "dark": true, "lamps": [], "laws": ["dark"]}
+     ],
+     "links": [
+      {"id": "tw1_a", "a": "tw1_ring", "b": "tw1_span", "rect": [-5.5, -11.5, 3, 3.4]},
+      {"id": "tw1_b", "a": "tw1_ring", "b": "tw1_lamps", "rect": [5.5, -11.5, 3, 3.4]},
+      {"id": "tw1_c", "a": "tw1_ring", "b": "tw1_bolts", "rect": [11.5, -5.5, 3.4, 3]},
+      {"id": "tw1_d", "a": "tw1_ring", "b": "tw1_weight", "rect": [11.5, 5.5, 3.4, 3]},
+      {"id": "tw1_e", "a": "tw1_ring", "b": "tw1_signs", "rect": [-11.5, -5.5, 3.4, 3]},
+      {"id": "tw1_f", "a": "tw1_ring", "b": "tw1_blind", "rect": [-11.5, 5.5, 3.4, 3]},
+      {"id": "tw1_g", "a": "tw1_weight", "b": "tw1_store", "rect": [24.5, 5.5, 3.4, 3], "door": {"opens_on": ["piece:tw_weight"], "hint": "A block of the hill hangs in the way. The wheel beside it still turns."}},
+      {"id": "tw1_fall", "a": "tw1_span", "b": "tw1_drop", "kind": "fall", "at": [-3.6, -20]},
+      {"id": "tw1_climb", "a": "tw1_drop", "b": "tw1_span", "floors": [{"rect": [-9.0, -20, 2.2, 8], "y": -4, "y2": 0, "axis": "z"}]}
+     ],
+     "ents": [
+      {"id": "tw1_back", "type": "exit", "clear": false, "room": "tw1_ring", "pos": [-9.2, 0], "yaw": 90, "label": "The way back"},
+      {"id": "tw1_shrine", "type": "shrine", "room": "tw1_ring", "pos": [8.8, 0], "yaw": -90},
+      {"id": "tw1_down", "type": "stairs", "to": 2, "room": "tw1_ring", "pos": [0, -9.0], "label": "The lower ring"},
+      {"id": "tw_blind", "type": "foe", "kind": "keeper", "room": "tw1_blind", "pos": [-1.5, 0], "yaw": 90, "role": "striker", "name": "The Listener", "rank": "elite", "hp": 2.0, "dmg": 1.45},
+      {"id": "tw1_gift", "type": "chest", "gold": 140, "room": "tw1_store", "pos": [1.4, 0], "yaw": -90, "mats": {"ember_ore": 2, "cinder": 1}}
+     ],
+     "pieces": [
+      {"id": "tw1_stones", "type": "stones", "room": "tw1_ring", "pos": [0, 0], "facts": ["piece:tw_log", "piece:tw_lamps", "piece:tw_bolts", "piece:tw_weight", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_gale", "foe:tw_sealed", "piece:tw_bells", "piece:tw_mirror"], "need": 9},
+      {"id": "tw_log", "type": "balance", "role": "test", "calm": true, "room": "tw1_span", "pos": [0, 3.6], "gusts": 3, "pattern": "LRL", "tip": 0.75, "drift": 0.34},
+      {"id": "tw_lamps", "type": "lantern", "role": "test", "room": "tw1_lamps", "pos": [0, 4.2], "label": "The lit lantern", "dark": [[-3.6, 1.5], [3.6, 1.5], [-3.6, -4.5], [3.6, -4.5]], "order": [2, 1, 3, 0], "burn": 16, "keep": false},
+      {"id": "tw_bolts", "type": "deflect", "role": "test", "room": "tw1_bolts", "pos": [4.4, 2.6], "yaw": -90, "label": "The statue", "spots": [[-1.6, -2.6], [-1.6, 0.4], [-1.6, 3.2]], "targets": [[4.6, -3.6], [5.0, -0.6, 2.2], [0.6, -4.2]], "order": [1, 2, 0], "within": 15},
+      {"id": "tw_weight", "type": "gate", "role": "test", "link": "tw1_g", "room": "tw1_weight", "pos": [4.0, 2.9], "yaw": -90, "label": "The wheel", "rank": "guardian", "swing": 2.3, "weight": 0.95},
+      {"id": "tw_signs", "type": "sign_lock", "role": "test", "room": "tw1_signs", "pos": [-4.4, 0], "yaw": 90, "clue": "lanterns", "order": "LURDL", "beat": 0.65, "lanterns": [[-3.6, 3.8], [2.6, -4], [-3.6, -3.8], [2.6, 4], [-0.6, -4]]}
+     ]
+    },
+    {
+     "start": {"room": "tw2_ring", "pos": [0, 8.2], "yaw": 0},
+     "rooms": [
+      {"id": "tw2_ring", "name": "The Lower Ring", "rect": [0, 0, 20, 20], "wall": 5.4, "lamps": [], "nav": [[6.5, 5.5], [6.5, 0], [6.5, -5.5], [5.5, -6.5], [0, -6.5], [-5.5, -6.5], [-6.5, -5.5], [-6.5, 0], [-6.5, 5.5], [-5, 6.5], [0, 6.8], [5, 6.5], [6.5, 5.5]]},
+      {"id": "tw2_leaves", "name": "The Stone of Haste", "rect": [-5.5, -20, 9.5, 14], "floor": false, "strips": [{"rect": [-5.5, -14.5, 9.5, 3]}, {"rect": [-5.5, -25.5, 9.5, 3]}], "lamps": [[3.9, 6.2]]},
+      {"id": "tw2_under", "name": "Under Haste", "rect": [-5.5, -20, 9.5, 14], "y": -4, "wall": 8.3, "lamps": []},
+      {"id": "tw2_beam", "name": "The Stone of Nerve", "rect": [5.5, -20, 9.5, 14], "floor": false, "laws": ["beam"], "strips": [{"rect": [5.5, -14.5, 9.5, 3]}, {"rect": [5.5, -20, 1.4, 8], "beam": true}, {"rect": [5.5, -25.5, 9.5, 3]}], "lamps": [[-3.9, 6.2]], "nav": [[0, 5.6], [0, -5.6]]},
+      {"id": "tw2_pit", "name": "Under Nerve", "rect": [5.5, -20, 9.5, 14], "y": -4, "wall": 8.3, "lamps": []},
+      {"id": "tw2_gale", "name": "The Stone of Wind", "rect": [20, -5.5, 14, 9.5], "floor": false, "strips": [{"rect": [14.5, -5.5, 3, 9.5]}, {"rect": [20, -5.5, 8, 2.2]}, {"rect": [25.5, -5.5, 3, 9.5]}], "lamps": [[-6.2, -3.9]], "nav": [[-5.6, 0], [5.6, 0]]},
+      {"id": "tw2_hollow", "name": "Under Wind", "rect": [20, -5.5, 14, 9.5], "y": -4, "wall": 8.3, "lamps": []},
+      {"id": "tw2_seal", "name": "The Stone of Patience", "rect": [18, 5.5, 10, 9.5], "lamps": [[-4, 4]], "laws": [{"law": "sealed", "element": "grave"}]},
+      {"id": "tw2_bells", "name": "The Stone of Order", "rect": [-18.5, -5.5, 11, 9.5], "lamps": [[4.6, -4]]},
+      {"id": "tw2_ink", "name": "The Stone of Self", "rect": [-18, 5.5, 10, 9.5], "lamps": [[4, 4]]}
+     ],
+     "links": [
+      {"id": "tw2_a", "a": "tw2_ring", "b": "tw2_leaves", "rect": [-5.5, -11.5, 3, 3.4]},
+      {"id": "tw2_b", "a": "tw2_ring", "b": "tw2_beam", "rect": [5.5, -11.5, 3, 3.4]},
+      {"id": "tw2_c", "a": "tw2_ring", "b": "tw2_gale", "rect": [11.5, -5.5, 3.4, 3]},
+      {"id": "tw2_d", "a": "tw2_ring", "b": "tw2_seal", "rect": [11.5, 5.5, 3.4, 3]},
+      {"id": "tw2_e", "a": "tw2_ring", "b": "tw2_bells", "rect": [-11.5, -5.5, 3.4, 3]},
+      {"id": "tw2_f", "a": "tw2_ring", "b": "tw2_ink", "rect": [-11.5, 5.5, 3.4, 3]},
+      {"id": "tw2_fall1", "a": "tw2_leaves", "b": "tw2_under", "kind": "fall", "at": [-2.4, -20]},
+      {"id": "tw2_climb1", "a": "tw2_under", "b": "tw2_leaves", "floors": [{"rect": [-9.0, -20, 2.2, 8], "y": -4, "y2": 0, "axis": "z"}]},
+      {"id": "tw2_fall2", "a": "tw2_beam", "b": "tw2_pit", "kind": "fall", "at": [3.4, -20]},
+      {"id": "tw2_climb2", "a": "tw2_pit", "b": "tw2_beam", "floors": [{"rect": [9.0, -20, 2.2, 8], "y": -4, "y2": 0, "axis": "z"}]},
+      {"id": "tw2_fall3", "a": "tw2_gale", "b": "tw2_hollow", "kind": "fall", "at": [20, -3.4]},
+      {"id": "tw2_climb3", "a": "tw2_hollow", "b": "tw2_gale", "floors": [{"rect": [20, -9.0, 8, 2.2], "y": 0, "y2": -4, "axis": "x"}]}
+     ],
+     "ents": [
+      {"id": "tw2_up", "type": "stairs", "to": 1, "room": "tw2_ring", "pos": [-9.2, 0], "yaw": 90, "label": "The upper ring"},
+      {"id": "tw2_shrine", "type": "shrine", "room": "tw2_ring", "pos": [8.8, 0], "yaw": -90},
+      {"id": "tw2_down", "type": "stairs", "to": 3, "room": "tw2_ring", "pos": [0, -9.0], "label": "Under the well", "opens_on": ["piece:tw_log", "piece:tw_lamps", "piece:tw_bolts", "piece:tw_weight", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_gale", "foe:tw_sealed", "piece:tw_bells", "piece:tw_mirror"], "count": 9, "hint": "Nine of the twelve stones must burn."},
+      {"id": "tw2_vault", "type": "chest", "gold": 600, "vault": true, "room": "tw2_ring", "pos": [7.6, 8.6], "yaw": 180, "opens_on": ["piece:tw_log", "piece:tw_lamps", "piece:tw_bolts", "piece:tw_weight", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_gale", "foe:tw_sealed", "piece:tw_bells", "piece:tw_mirror"], "hint": "It waits for all twelve stones.", "mats": {"cinder": 5, "ember_ore": 5}},
+      {"id": "tw_walker", "type": "foe", "kind": "keeper", "room": "tw2_beam", "pos": [0, 0], "name": "The Surefoot", "rank": "elite", "hp": 1.7, "dmg": 1.4},
+      {"id": "tw_sealed", "type": "foe", "kind": "keeper", "room": "tw2_seal", "pos": [1.5, 0], "yaw": -90, "name": "The Unopened", "rank": "elite", "hp": 1.5, "dmg": 1.4},
+      {"id": "tw_ba", "type": "foe", "kind": "hexer", "room": "tw2_bells", "pos": [-2, -2.6], "yaw": 90, "role": "hexer", "name": "Bell Hand", "hp": 2.9, "dmg": 1.7},
+      {"id": "tw_bb", "type": "foe", "kind": "keeper", "room": "tw2_bells", "pos": [-0.6, 0], "yaw": 90, "role": "striker", "name": "Bell Hand", "hp": 1.4, "dmg": 1.15},
+      {"id": "tw_bc", "type": "foe", "kind": "seer", "room": "tw2_bells", "pos": [-2, 2.6], "yaw": 90, "role": "hexer", "name": "Bell Hand", "hp": 1.7, "dmg": 1.2},
+      {"id": "tw_shade", "type": "foe", "kind": "keeper", "room": "tw2_ink", "pos": [-1.5, 0], "yaw": 90, "name": "Your Shadow", "rank": "elite", "hp": 1.9, "dmg": 1.3}
+     ],
+     "pieces": [
+      {"id": "tw2_stones", "type": "stones", "room": "tw2_ring", "pos": [0, 0], "facts": ["piece:tw_log", "piece:tw_lamps", "piece:tw_bolts", "piece:tw_weight", "piece:tw_signs", "foe:tw_blind", "piece:tw_leaves", "foe:tw_walker", "piece:tw_gale", "foe:tw_sealed", "piece:tw_bells", "piece:tw_mirror"], "need": 9},
+      {"id": "tw_leaves", "type": "falling_floor", "role": "test", "calm": true, "room": "tw2_leaves", "pos": [0, 5.6], "rect": [-5.5, -20, 4.8, 8], "tear": 0.68, "map": ["#.#", "##x", "x##", "#.#", "##x"]},
+      {"id": "tw_gale", "type": "wind", "role": "test", "calm": true, "room": "tw2_gale", "pos": [-5.6, 0], "rect": [20, -5.5, 8, 2.2], "every": 2.1, "pattern": "LRR", "push": 1.2},
+      {"id": "tw_bells", "type": "bells", "role": "test", "room": "tw2_bells", "order": ["tw_bc", "tw_ba", "tw_bb"]},
+      {"id": "tw_mirror", "type": "shadow", "role": "test", "room": "tw2_ink", "foe": "tw_shade"}
+     ]
+    },
+    {
+     "start": {"room": "tw3_rest", "pos": [0, 3], "yaw": 0},
+     "rooms": [
+      {"id": "tw3_rest", "name": "The Foot of the Well", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]], "moon": [2.6, -1, 1.5]},
+      {"id": "tw3_stage", "name": "The Thirteenth", "rect": [0, -24, 16, 24], "floor": false, "wall": 6, "strips": [{"rect": [0, -13.5, 15.4, 3]}, {"rect": [0, -22.5, 3.6, 15], "beam": true, "look": "stone"}, {"rect": [0, -33, 15.4, 6]}], "lamps": [[-7, 10.6], [7, 10.6]], "nav": [[0, 10.5], [0, -9]], "laws": [{"law": "thirds", "order": ["beam", "dark", {"law": "form", "order": "LURLRD"}]}]},
+      {"id": "tw3_deep", "name": "The Bottom of the Shaft", "rect": [0, -24, 16, 24], "y": -4, "wall": 10, "water": 0.08, "lamps": []}
+     ],
+     "links": [
+      {"id": "tw3_a", "a": "tw3_rest", "b": "tw3_stage", "rect": [0, -9.5, 3, 5.4]},
+      {"id": "tw3_fall", "a": "tw3_stage", "b": "tw3_deep", "kind": "fall", "at": [3.4, -22]},
+      {"id": "tw3_climb", "a": "tw3_deep", "b": "tw3_stage", "floors": [{"rect": [-6.5, -19, 2.2, 8], "y": -4, "y2": 0, "axis": "z"}]}
+     ],
+     "ents": [
+      {"id": "tw3_shrine", "type": "shrine", "room": "tw3_rest", "pos": [-4.6, 1], "yaw": 90},
+      {"id": "tw3_boss", "type": "foe", "kind": "thirteenth", "room": "tw3_stage", "pos": [0, 1.5], "rank": "guardian", "hp": 1.5},
+      {"id": "tw3_out", "type": "exit", "room": "tw3_stage", "pos": [0, -10.8], "opens_on": ["foe:tw3_boss"], "hint": "The Thirteenth has not let you by."}
+     ],
+     "pieces": []
     }
    ]
   },

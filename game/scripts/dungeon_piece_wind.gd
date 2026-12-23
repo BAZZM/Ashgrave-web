@@ -144,6 +144,8 @@ func _sheltered() -> bool:
 
 
 func tick(dt: float) -> void:
+	if stilled():
+		return
 	_track(dt)
 	if not active:
 		return

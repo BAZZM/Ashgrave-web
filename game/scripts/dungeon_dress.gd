@@ -4,6 +4,7 @@ extends RefCounted
 ##   water  flooded timber: weathered planks, vermilion rails over black water, plaster and moonlit screens, bonsai pines
 ##   vault  tight stone and dark timber hung with paper lanterns
 ##   paper  bright paper screens, brush strokes and the shadows of people on them, tatami, black lacquer, jade seals
+##   moor   the oldest: rough stone gone to moss, stone lanterns, nothing hung but a few lamps
 ##   plain  timber and plaster (a hall that names no kit)
 ## dungeon_build.gd calls it once a floor; nothing here is kept. What varies is picked from where it stands, so a floor
 ## looks the same every time. `lean` (the phone tier) drops the ink line, the small lattice and most of the lanterns.
@@ -19,6 +20,8 @@ const KITS := {
 		"fog": Color("#121934"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1A2347")},
 	"vault": {"stone": Color("#414963"), "floor": Color("#3E445E"), "wood": Color("#3E2B28"), "wall_c": Color("#222942"), "trim": Color("#17141E"), "rail_c": Color("#3E2B28"),
 		"fog": Color("#0E1020"), "sky_top": Color("#0B0C16"), "sky_low": Color("#0E1020")},
+	"moor": {"stone": Color("#4C5A5E"), "floor": Color("#43504F"), "wood": Color("#3A2F2A"), "wall_c": Color("#26313A"), "trim": Color("#161A20"), "rail_c": Color("#3A2F2A"),
+		"fog": Color("#101A20"), "sky_top": Color("#0A0F14"), "sky_low": Color("#16252B")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
 }
@@ -35,6 +38,8 @@ var l: Mesher
 var t := {}
 var kit := "plain"
 var lean := false
+## The kits of stone: walls of blocks, stone steps.
+var stony := false
 ## Lamps found while dressing, beyond the stands: [at, reach, colour].
 var pools: Array = []
 
@@ -43,6 +48,7 @@ func _init(look: Mesher, theme: Dictionary, on_phone: bool) -> void:
 	l = look
 	t = theme
 	kit = str(theme.get("kit", "plain"))
+	stony = kit in ["vault", "moor"]
 	lean = on_phone
 
 
@@ -141,7 +147,7 @@ func _flags(r: Rect2, y: float) -> void:
 			if r.size.x - x - w < 0.6:
 				w = r.size.x - x
 			var p := Vector3(r.position.x + x + w * 0.5, y, r.position.y + (i + 0.5) * d)
-			l.quad(p, Vector3(0, 0, d * 0.5 - 0.02), Vector3(w * 0.5 - 0.02, 0, 0), shade(t.stone, 0.8 + 0.3 * at_random(p.x, p.z)))
+			l.quad(p, Vector3(0, 0, d * 0.5 - 0.02), Vector3(w * 0.5 - 0.02, 0, 0), _mossy(shade(t.stone, 0.8 + 0.3 * at_random(p.x, p.z)), 0.3, p.x + p.z))
 			x += w
 			k += 1
 
@@ -183,7 +189,7 @@ func stairs(s: Dictionary) -> void:
 		var y := lerpf(s.y, s.y2, k)
 		var o := (k - 0.5) * run_
 		l.box(Vector3(run_ / n + 0.02, 0.3, r.size.y) if ax else Vector3(r.size.x, 0.3, run_ / n + 0.02), Vector3(c.x + (o if ax else 0.0), y - 0.15, c.y + (0.0 if ax else o)),
-			shade(t.floor if kit != "vault" else t.stone, 0.84 + 0.2 * (i % 2)), false)
+			shade(t.floor if not stony else t.stone, 0.84 + 0.2 * (i % 2)), false)
 
 
 ## What holds a walkway up: pairs of posts down to the floor below, braced, with a tie under the boards.
@@ -270,10 +276,15 @@ func wall(p: Vector3, along: Vector3, out: Vector3, length: float, height: float
 		_bay((i + 0.5) * w, low + 0.34, w - 0.2, minf(h - 0.7, 2.7), i)
 	if h > 2.6:
 		_on(length * 0.5, low + minf(h - 0.4, 3.04), length, 0.16, 0.12, t.trim if kit == "paper" else t.wood, true)
-		_on(length * 0.5, low + h - 0.3, length, 0.34, 0.2, t.trim if kit != "vault" else t.wood, true)
+		_on(length * 0.5, low + h - 0.3, length, 0.34, 0.2, t.trim if not stony else t.wood, true)
 	for i in bays + 1:
 		var x := clampf(i * w, 0.11, length - 0.11)
 		_on(x, low, 0.22, h, 0.17, t.wood if kit != "paper" else t.trim, true)
+
+
+## Moss on some of the old kit's stones: `share` of them.
+func _mossy(c: Color, share: float, at: float) -> Color:
+	return c.lerp(shade(PINE, 0.62), 0.55) if kit == "moor" and at_random(at, share, 7.0) < share else c
 
 
 func _masonry(x0: float, y0: float, w: float, h: float) -> void:
@@ -287,7 +298,7 @@ func _masonry(x0: float, y0: float, w: float, h: float) -> void:
 			var a := maxf(x, 0.0)
 			var b := minf(x + bw, w)
 			if b - a > 0.06:
-				_sheet(x0 + (a + b) * 0.5, y0 + r * rh + 0.015, b - a - 0.035, rh - 0.035, shade(t.stone, 0.62 + 0.26 * at_random(_p.x + a, _p.z + r)), 0.0, 0.03)
+				_sheet(x0 + (a + b) * 0.5, y0 + r * rh + 0.015, b - a - 0.035, rh - 0.035, _mossy(shade(t.stone, 0.62 + 0.26 * at_random(_p.x + a, _p.z + r)), 0.8 - 0.25 * r, _p.x + a), 0.0, 0.03)
 			x += bw
 			k += 1
 
@@ -296,7 +307,7 @@ func _masonry(x0: float, y0: float, w: float, h: float) -> void:
 func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 	var roll := at_random(_p.x + _a.x * x, _p.z + _a.z * x, 3.0)
 	match kit:
-		"vault":
+		"vault", "moor":
 			_masonry(x - w * 0.5, y, w, h)
 			if roll < 0.4 and w > 1.1:
 				# A niche with a small lantern in it.
@@ -456,7 +467,7 @@ func lantern(at: Vector3, k := 1.0, hung := true, cord := 0.6) -> void:
 func stand(at: Vector3) -> void:
 	var paper := Color("#FFD48A")
 	match kit:
-		"water", "vault":
+		"water", "vault", "moor":
 			l.box(Vector3(0.46, 0.2, 0.46), at + Vector3(0, 0.1, 0), t.stone)
 			l.box(Vector3(0.18, 0.95, 0.18), at + Vector3(0, 0.65, 0), shade(t.stone, 0.9))
 			l.box(Vector3(0.5, 0.12, 0.5), at + Vector3(0, 1.17, 0), t.stone)
@@ -544,7 +555,7 @@ func portal(at: Vector3, along_x: bool, wide: float, tall: float, sacred: bool) 
 		l.box(w * 0.22 + d * 0.5 + Vector3.UP * 3.4, at + u * s * (wide * 0.5 - 0.02) + Vector3.UP * 1.7, c)
 	l.box(w * (wide + 0.7) + d * 0.46 + Vector3.UP * 0.26, at + Vector3.UP * 3.5, c)
 	if tall > 3.8:
-		l.box(w * wide + d * 0.1 + Vector3.UP * (tall - 3.7), at + Vector3.UP * (3.62 + (tall - 3.7) * 0.5), t.wall_c if kit != "vault" else shade(t.stone, 0.6), false, 0.25 if kit == "paper" else 0.0)
+		l.box(w * wide + d * 0.1 + Vector3.UP * (tall - 3.7), at + Vector3.UP * (3.62 + (tall - 3.7) * 0.5), t.wall_c if not stony else shade(t.stone, 0.6), false, 0.25 if kit == "paper" else 0.0)
 	if sacred and not lean:
 		# Small and high: the camera that follows the hero through passes just under them.
 		charms(at - u * (wide * 0.5 - 0.1) + Vector3.UP * 3.46 + d * 0.27, at + u * (wide * 0.5 - 0.1) + Vector3.UP * 3.46 + d * 0.27, 0.55)

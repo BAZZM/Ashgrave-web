@@ -191,7 +191,7 @@ func _push_of(n: int) -> float:
 
 
 func tick(dt: float) -> void:
-	if not steers:
+	if not steers or stilled():
 		return
 	_time += dt
 	_track(dt)

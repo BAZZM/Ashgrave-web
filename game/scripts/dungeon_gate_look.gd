@@ -15,6 +15,7 @@ static func build(g: Node3D, kit: String) -> void:
 	var look: Array = {
 		"water": [Color("#5B6B70"), Color("#7E3A30"), Color("#43654C")],
 		"vault": [Color("#4B5058"), Color("#5A3A2A"), Color("#4C5F3C")],
+		"moor": [Color("#6F7A78"), Color("#4F4A46"), Color("#4E6B46")],
 		"paper": [Color("#8A8577"), Color("#8E4A3C"), Color("#6E6A58")]}.get(kit, [Color("#69768F"), Color("#7E3A30"), Color("#43654C")])
 	var stone: Color = look[0]
 	var red: Color = look[1]

@@ -287,7 +287,7 @@ func look_of(s: Dictionary) -> String:
 		return "log"
 	if s.beam or (s.room != "" and not bool(dg.plan.rooms[s.room].data.get("floor", true))):
 		return "deck"
-	if _under.has(s.room) or theme.kit == "vault":
+	if _under.has(s.room) or theme.kit in ["vault", "moor"]:
 		return "stone"
 	return "tatami" if theme.kit == "paper" and s.room != "" else "plank"
 
@@ -443,12 +443,12 @@ func _door(l: Dictionary) -> void:
 		node.add_child(leaf)
 		var m := _mesher()
 		var hw := w * 0.5
-		var c: Color = theme.trim if theme.kit != "vault" else theme.wood
+		var c: Color = theme.trim if not theme.kit in ["vault", "moor"] else theme.wood
 		m.box(Vector3(hw - 0.02, h, 0.1), Vector3(s * hw * 0.5, h * 0.5, 0), c)
 		for f: float in [-1.0, 1.0]:
 			var out: Vector3 = Vector3.BACK * f
 			var right := Vector3.RIGHT * f
-			if theme.kit == "vault":
+			if theme.kit in ["vault", "moor"]:
 				for y in [0.45, 1.6, 2.75]:
 					m.box(Vector3(hw - 0.06, 0.14, 0.05), Vector3(s * hw * 0.5, y, f * 0.07), Dress.shade(theme.gold, 0.7), false)
 			else:

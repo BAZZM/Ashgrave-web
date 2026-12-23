@@ -33,6 +33,7 @@ const LAWS := {
 	"quiet": ["QUIET", "Something sleeps beyond. A blow that lands on you will wake it."],
 	"form": ["ONE FORM", "It has only ever learned one form. Mind the order of it."],
 	"bell_order": ["THE BELLS", "The strokes they wear say who falls first."],
+	"thirds": ["THREE LAWS", "It keeps three laws, one after another. Watch for the turn."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
@@ -48,10 +49,14 @@ var _risen := {}
 ## shadow: the cut the hero used most.
 var _known := ""
 var _ink_t := 0.0
+## thirds: which of its `order` holds now.
+var _third := 0
 
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
+	if d.laws.has("thirds"):
+		_third_law(0)
 
 
 func has(law: String) -> bool:
@@ -132,7 +137,37 @@ func event(what: String) -> bool:
 	return false
 
 
+## thirds: the foe's health is in as many parts as `order` has laws (names, or tables as in a room's `laws`), and each part is
+## fought under its own. Called with the part; the one before it is taken off.
+func _third_law(n: int) -> void:
+	var order: Array = d.laws.thirds.order
+	for i in order.size():
+		var row: Variant = order[i]
+		var law := str(row.law) if row is Dictionary else str(row)
+		if i == n:
+			d.laws[law] = row if row is Dictionary else {}
+		else:
+			d.laws.erase(law)
+	_third = n
+
+
+func _tick_thirds() -> void:
+	var order: Array = d.laws.thirds.order
+	var n := clampi(int((1.0 - d.e_hp / d.def.max_hp) * order.size()), 0, order.size() - 1)
+	if n <= _third or d.e_state not in [Duel.EState.IDLE, Duel.EState.RECOVER]:
+		return
+	_third_law(n)
+	var law := str(order[n].law) if order[n] is Dictionary else str(order[n])
+	d.hud.banner(LAWS[law][0], Color(0.72, 0.9, 0.78), 2.0)
+	d.hud.caption(LAWS[law][1])
+	Sfx.ui("bell")
+	_lay(law)
+	tell_host("law", {"law": law, "part": n + 1})
+
+
 func tick(delta: float) -> void:
+	if has("thirds"):
+		_tick_thirds()
 	if has("wind") and not d.blocking and not d.posture.p_stunned and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
 		# The guard's own recovery (Tune.B1.p_drain_rate a second) times `rate` blows away again: recovery is slower, and
 		# a guard that does not rest leaks. The wind alone never takes the last `floor` of it.
@@ -161,28 +196,35 @@ func _begin() -> void:
 	if not lines.is_empty():
 		d.hud.caption(" ".join(lines))
 	_guard = d.shield
-	if has("form"):
-		_teach_form(word("form", "order"))
-	if has("shadow"):
-		_be_shadow(word("shadow", "moves"))
-	if has("dark") or has("wind"):
+	for law in d.laws.keys():
+		_lay(str(law))
+	if has("dark") or has("wind") or has("thirds"):
 		_over = Over.new()
 		_over.law = self
 		_over.show_behind_parent = true
 		_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		d.hud.add_child(_over)
 		_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	if has("no_dodge") or has("beam"):
-		# No blow that only a dodge answers: a slam is a plain thrust here, and a thrust can always be blocked.
-		var defs: Array = [d.def]
-		for o in d.others:
-			defs.append(o.def)
-		for e: EnemyDef in defs:
-			for combo: Array in e.combos + e.enraged_combos:
-				for a: AttackDef in combo:
-					a.slam = false
-					if a.dir == AttackDef.Dir.THRUST:
-						a.heavy = false
+
+
+## What a law changes in the foes when it begins.
+func _lay(law: String) -> void:
+	match law:
+		"form":
+			_teach_form(word("form", "order"))
+		"shadow":
+			_be_shadow(word("shadow", "moves"))
+		"no_dodge", "narrow", "beam":
+			# No blow that only a dodge answers: a slam is a plain thrust here, and a thrust can always be blocked.
+			var defs: Array = [d.def]
+			for o in d.others:
+				defs.append(o.def)
+			for e: EnemyDef in defs:
+				for combo: Array in e.combos + e.enraged_combos:
+					for a: AttackDef in combo:
+						a.slam = false
+						if a.dir == AttackDef.Dir.THRUST:
+							a.heavy = false
 
 
 ## The foe's guard breaks on a beam: a lesser foe falls and is beaten; an elite or a guardian loses an execution's share

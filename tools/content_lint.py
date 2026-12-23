@@ -374,7 +374,7 @@ def dungeons(dn, all_items, mats, foes):
         gate = h.get("entrance", {})
         if gate and not (nums(gate.get("at"), 2) or "place" in gate):
             err("%s: entrance wants at [x, z] or a place" % at)
-        if gate.get("place", "") not in ("", *places):
+        if gate.get("place", "") not in ("", gate.get("needs_place"), *places):  # needs_place: it may come with another build of the land
             err("%s: entrance place %r is not one of overworld_places.gd" % (at, gate["place"]))
         gift = h.get("reward", {})
         if gift.get("item", "") not in ("", *all_items):

@@ -98,6 +98,11 @@ func _begin() -> void:
 
 
 func tick(dt: float) -> void:
+	if stilled():
+		if _cells.any(func(c): return c.gone >= 0.0 or c.left >= 0.0) and not dg.air:
+			mend()  # the leaves lie down again, and stay
+			_draw_all()
+		return
 	var on := _under()
 	_track(dt)
 	if not on.is_empty() and on.kind != "=" and on.left < 0.0 and on.gone < 0.0:
