@@ -313,9 +313,12 @@ func bot_hint() -> Dictionary:
 		i = _order[-1]
 	elif dg.bot.errs(self):
 		# A wrong try: the wrong lantern first, or, where any will do, dawdling until the flame is out.
+		# A hero whose own blade burns cannot let it go out: that one makes no such mistake.
 		if _order.is_empty():
-			return {"do": "wait"} if not _own_fire() else {"do": "go", "at": _spots[i], "near": 0.9, "nav": true}
-		i = _order[-1]
+			if not _own_fire():
+				return {"do": "wait"}
+		else:
+			i = _order[-1]
 	if dg.near.get("id", "") == _ents[i].id:
 		slips = maxi(slips - 1, 0)
 		dg.interact()
