@@ -717,7 +717,7 @@ func _check_surroundings(dt: float) -> void:
 		var level := absf(to.y) < 1.2
 		# Nothing hides a figure behind a wall from the renderer: one far off or behind a shut door is not drawn (some 15 draws each).
 		if e.has("node") and is_instance_valid(e.node):
-			(e.node as Node3D).visible = e.room == room or (d < SEEN and shown.has(e.room))
+			(e.node as Node3D).visible = e.room == room or d < float(shown.get(e.room, 0.0))
 		if e.type == "foe":
 			var v: FighterVisual = e.node
 			if d < 14.0:
@@ -754,19 +754,21 @@ func _check_surroundings(dt: float) -> void:
 		_last_safe = hero_pos
 
 
-## The rooms no shut door hides from here. A gate's lattice is seen through.
+## How far into each room one sees from here: nothing past a shut door, less through a shut gate's lattice.
 func _in_sight() -> Dictionary:
-	var out := {room: true}
+	var out := {room: SEEN}
 	var grew := true
 	while grew:
 		grew = false
 		for l: Dictionary in plan.links.values():
 			if out.has(l.a) == out.has(l.b):
 				continue
-			if not (l.door as Dictionary).is_empty() and l.door.on and str(l.data.door.get("look", "")) != "gate":
-				continue
-			out[l.a] = true
-			out[l.b] = true
+			var far: float = out[l.a if out.has(l.a) else l.b]
+			if not (l.door as Dictionary).is_empty() and l.door.on:
+				if str(l.data.door.get("look", "")) != "gate":
+					continue
+				far = minf(far, SEEN * 0.5)
+			out[l.b if out.has(l.a) else l.a] = far
 			grew = true
 	return out
 

@@ -436,7 +436,7 @@ it with a second verb or a law, and the boss's room is the last use of it. What 
 **Rows of a foe** may carry `"role": "striker" | "archer" | "healer" | "hexer"`; nothing in the halls reads it yet, it is for group fights.
 
 **Draws.** Figures and fittings further than `SEEN` (`dungeon.gd`), or behind a shut door of another room, are not drawn; a
-door with `"look": "gate"` is seen through. A new foe is some 15 draws in every room that sees it.
+door with `"look": "gate"` is seen through for half as far. A new foe is some 15 draws in every room that sees it.
 
 @@TABLE@@
 

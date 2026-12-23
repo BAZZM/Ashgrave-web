@@ -3662,6 +3662,53 @@
    "slot": "shield",
    "upgrade_price": [150, 300]
   },
+  "heron_blade": {
+   "describe": "Balanced, 115% damage, Frost",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.1,
+    "damage": 1.15,
+    "drops": "The Hall of Still Water",
+    "element": "frost",
+    "family": "longsword",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Heron's Stillness",
+    "price": 650,
+    "tier": 2,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [390, 780]
+  },
   "hunters_bow": {
    "describe": "4 shots a fight. Interrupts a windup",
    "exists": true,
@@ -4115,6 +4162,51 @@
    "slot": "weapon",
    "upgrade_price": [270, 540]
   },
+  "unwritten_pair": {
+   "describe": "Fast cuts, 108% damage, Breaks guards",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.08,
+    "drops": "The Paper Keep",
+    "element": "",
+    "family": "twin",
+    "lock": 0.14,
+    "loot": true,
+    "name": "The Unwritten Pair",
+    "price": 2600,
+    "tier": 5,
+    "trait": "sunder",
+    "window": -0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1560, 3120]
+  },
   "ward": {
    "describe": "The next blow that lands is absorbed",
    "exists": true,
@@ -4283,6 +4375,50 @@
    "slot": "helm",
    "upgrade_price": [168, 336]
   },
+  "wickkeepers_hood": {
+   "describe": "11 defence, +1 dodge, wider parry",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 11,
+    "dodge": 1,
+    "drops": "The Lantern Vault",
+    "loot": true,
+    "name": "Wickkeeper's Hood",
+    "price": 700,
+    "set": "",
+    "slot": "helm",
+    "tier": 3,
+    "window": 0.03
+   },
+   "slot": "helm",
+   "upgrade_price": [420, 840]
+  },
   "worn_plate": {
    "describe": "6 defence",
    "exists": true,
@@ -4336,12 +4472,14 @@
     "rook_talons",
     "choir_needles",
     "barrow_cleaver",
-    "ashen_headsman"
+    "ashen_headsman",
+    "heron_blade",
+    "unwritten_pair"
    ]
   ],
   [
    "helm",
-   ["plain_sallet", "watchers_helm", "duelists_hood"]
+   ["plain_sallet", "watchers_helm", "duelists_hood", "wickkeepers_hood"]
   ],
   [
    "armour",
@@ -4634,6 +4772,15 @@
       ["ember_ring", "uncommon"]
      ]
     },
+    "heron": {
+     "gold": 80,
+     "kind": "boss",
+     "pools": ["mire"],
+     "signature": [
+      ["rook_feather", "uncommon"],
+      ["heron_blade", "uncommon"]
+     ]
+    },
     "hexer": {
      "entries": [
       {
@@ -4851,11 +4998,29 @@
      "kind": "mob",
      "pools": ["grave"]
     },
+    "unwritten": {
+     "gold": 280,
+     "kind": "boss",
+     "pools": ["ruin", "sworn"],
+     "signature": [
+      ["red_thread", "common"],
+      ["unwritten_pair", "rare"]
+     ]
+    },
     "usurper": {
      "kind": "boss",
      "pools": ["sworn"],
      "signature": [
       ["oathkeeper", "rare"]
+     ]
+    },
+    "wickkeeper": {
+     "gold": 150,
+     "kind": "boss",
+     "pools": ["ruin"],
+     "signature": [
+      ["cinder_vial", "rare"],
+      ["wickkeepers_hood", "rare"]
      ]
     },
     "wight": {
@@ -4899,6 +5064,10 @@
      "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
      "rarity": "uncommon"
     },
+    "heron_blade": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
+    },
     "iron_longsword": {
      "rarity": "common"
     },
@@ -4922,6 +5091,10 @@
      "a": "Color(0.549, 0.4157, 0.3529, 1.0)",
      "rarity": "uncommon",
      "span": [0.12, 1.0]
+    },
+    "unwritten_pair": {
+     "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
+     "rarity": "rare"
     },
     "wardens_brand": {
      "a": "Color(0.6902, 0.4784, 0.2039, 1.0)",
@@ -7610,6 +7783,137 @@
      "gold": 0
     }
    ],
+   "heron": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "heron_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "heron_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "heron_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "heron_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 80
+    }
+   ],
    "hexer": [
     {
      "drops": [
@@ -9714,6 +10018,188 @@
      "gold": 0
     }
    ],
+   "unwritten": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "unwritten_pair",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "unwritten_pair",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "unwritten_pair",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 280
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 280
+    }
+   ],
    "usurper": [
     {
      "drops": [
@@ -9844,6 +10330,148 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "wickkeeper": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 2,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wickkeepers_hood",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "wickkeepers_hood",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 150
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 150
     }
    ],
    "wight": [
@@ -13692,6 +14320,20 @@
     "tab": "weapon"
    },
    {
+    "buy": 650,
+    "id": "heron_blade",
+    "sell": 260,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2600,
+    "id": "unwritten_pair",
+    "sell": 1040,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 0,
     "id": "plain_sallet",
     "sell": 0,
@@ -13709,6 +14351,13 @@
     "buy": 380,
     "id": "duelists_hood",
     "sell": 152,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 700,
+    "id": "wickkeepers_hood",
+    "sell": 280,
     "starting": false,
     "tab": "helm"
    },
@@ -14936,6 +15585,18 @@
      "slot": "helm",
      "tier": 2
     },
+    "wickkeepers_hood": {
+     "def": 11,
+     "dodge": 1,
+     "drops": "The Lantern Vault",
+     "loot": true,
+     "name": "Wickkeeper's Hood",
+     "price": 700,
+     "set": "",
+     "slot": "helm",
+     "tier": 3,
+     "window": 0.03
+    },
     "worn_plate": {
      "def": 6,
      "name": "Worn Plate",
@@ -15091,6 +15752,19 @@
      "trait": "riposte",
      "window": 0.02
     },
+    "heron_blade": {
+     "break_mult": 1.1,
+     "damage": 1.15,
+     "drops": "The Hall of Still Water",
+     "element": "frost",
+     "family": "longsword",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Heron's Stillness",
+     "price": 650,
+     "tier": 2,
+     "window": 0.03
+    },
     "iron_longsword": {
      "break_mult": 1.0,
      "damage": 1.0,
@@ -15162,6 +15836,20 @@
      "price": 450,
      "tier": 1,
      "window": -0.05
+    },
+    "unwritten_pair": {
+     "break_mult": 1.0,
+     "damage": 1.08,
+     "drops": "The Paper Keep",
+     "element": "",
+     "family": "twin",
+     "lock": 0.14,
+     "loot": true,
+     "name": "The Unwritten Pair",
+     "price": 2600,
+     "tier": 5,
+     "trait": "sunder",
+     "window": -0.03
     },
     "wardens_brand": {
      "break_mult": 1.0,

@@ -64,6 +64,7 @@ var _printed := {}
 var _act_t := 0.0
 ## The most draw calls of a frame outside the fights (the tower's limit is in docs/PERF_BUDGET.md).
 static var _draws := 0
+var _settled := 0
 ## The same for this floor, and the room the hero was in.
 var _here := 0
 var _here_at := ""
@@ -216,12 +217,15 @@ func frame(delta: float) -> void:
 	if _ended:
 		return
 	if dg.duel != null:
+		_settled = 0
 		_progress()
 		_fight(dg.duel, delta)
 		return
 	_duel_was = null
 	Engine.time_scale = _speed
-	var drawn := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	# The count is of the frame before: the first ones of a floor are still of what stood there before it, and of a duel.
+	_settled += 1
+	var drawn := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)) if _settled > 3 else 0
 	if drawn > _here:
 		_here = drawn
 		_here_at = dg.room
