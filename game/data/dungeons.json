@@ -1,5 +1,5 @@
 {
- "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "water", "moon", "pines", "drift", "weight", "burn", "push", "every", "hold", "strip", "source", "line", "target", "dir", "tell", "window", "tip", "pace", "period", "phase", "tear", "blow", "posts"],
+ "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "water", "moon", "pines", "drift", "weight", "burn", "push", "every", "hold", "strip", "source", "line", "target", "dir", "tell", "window", "tip", "pace", "period", "phase", "tear", "blow", "posts", "mend", "open", "rate", "after", "guard"],
  "lessons": {
   "balance": "Lean against the gust, as you would meet a blow.",
   "weights": "A swinging weight is a slow blade. Meet it as one.",
@@ -14,7 +14,8 @@
   "element": "What burns on your blade may matter here.",
   "stones": "A stone for each chamber. They are waiting.",
   "shadow": "It has been watching your sword hand.",
-  "plate": "It wants weight. It does not ask whose."
+  "plate": "It wants weight. It does not ask whose.",
+  "knot": "It guards like a living thing. Break the guard, then finish it, as you would a foe."
  },
  "halls": {
   "test_hall": {
@@ -1307,6 +1308,236 @@
      ],
      "pieces": [
       {"id": "swing2", "type": "logfake_swing", "room": "last", "pos": [-3.5, -2.5], "window": 0.1, "period": 1.2, "hits": 3, "own": true}
+     ]
+    }
+   ]
+  },
+  "root_court": {
+   "name": "Court of the Old Pine",
+   "level": 7,
+   "needs": {"blade": 7, "agility": 6},
+   "par": 1300,
+   "fall_hurt": 0.12,
+   "entrance": {"at": [-60, 118], "yaw": 0},
+   "reward": {"gold": 230},
+   "return": ["regrow", "wind", "oath"],
+   "theme": {"kit": "pine", "wall": 10.5},
+   "floors": [
+    {
+     "start": {"room": "rc1_gate", "pos": [0, 3], "yaw": 0},
+     "rooms": [
+      {"id": "rc1_gate", "name": "The Moss Stair", "rect": [0, 29, 20, 18], "lamps": [[-9.1, -8.1]], "pines": [[-9.6, -2.25, 90, 1.2]]},
+      {"id": "rc1_court", "name": "The Outer Court", "rect": [0, 0, 26, 30], "lamps": [[12, 14]], "moon": [0, -3, 2.4], "pines": [[12.6, -6, -90, 1.5]]},
+      {"id": "rc1_seed", "name": "The Seed Room", "rect": [-30.5, 10.5, 24, 18], "lamps": [[-11, -8]]},
+      {"id": "rc1_twins", "name": "The Twin Roots", "rect": [-60, 0, 24, 39], "lamps": [[11, 18.5]], "pines": [[-11.7, 0, 90, 1.7]]},
+      {"id": "rc1_shed", "name": "The Tool Shed", "rect": [-30.5, -10.5, 24, 18], "lamps": []},
+      {"id": "rc1_hoist", "name": "The Sap Hoist", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
+      {"id": "rc1_bed", "name": "The Nursery Bed", "rect": [30.5, -10.5, 24, 18], "lamps": [[11, 8]], "pines": [[11.7, -3, -90, 1.3]]},
+      {"id": "rc1_end", "name": "The Graft House", "rect": [0, -32.5, 28, 25], "lamps": [[-13, -11.5]]},
+      {"id": "rc1_store", "name": "The Kindling Store", "rect": [-24, 30.5, 16, 12], "lamps": []}
+     ],
+     "links": [
+      {"id": "rc1_l1", "a": "rc1_gate", "b": "rc1_court", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc1_first"], "hint": "Roots have grown the doorway shut. They stand like a guard.", "axis": "z"}},
+      {"id": "rc1_a1", "a": "rc1_court", "b": "rc1_seed", "rect": [-15.75, 10.5, 6.1, 6], "axis": "x"},
+      {"id": "rc1_a2", "a": "rc1_seed", "b": "rc1_twins", "rect": [-45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:rc1_sa", "foe:rc1_sb"], "hint": "Not while the seed room is kept.", "axis": "x"}},
+      {"id": "rc1_a3", "a": "rc1_twins", "b": "rc1_shed", "rect": [-45.25, -14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:rc1_ta"], "hint": "Two roots hold this door between them. Cut one and the other mends it.", "axis": "x"}},
+      {"id": "rc1_a4", "a": "rc1_court", "b": "rc1_shed", "rect": [-15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:rc1_bar"], "hint": "Barred from the other side. The lever is past the twin roots.", "axis": "x"}},
+      {"id": "rc1_b1", "a": "rc1_court", "b": "rc1_hoist", "rect": [15.75, 10.5, 6.1, 6], "axis": "x"},
+      {"id": "rc1_b2", "a": "rc1_hoist", "b": "rc1_bed", "rect": [30.5, 0, 6, 3.6], "axis": "z", "door": {"opens_on": ["piece:rc1_lift"], "hint": "A hung gate. The weight beside it is the way to lift it.", "axis": "z", "look": "gate"}},
+      {"id": "rc1_b4", "a": "rc1_court", "b": "rc1_bed", "rect": [15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:rc1_ba", "foe:rc1_bb"], "hint": "Barred from the other side, by whoever tends the bed.", "axis": "x"}},
+      {"id": "rc1_l7", "a": "rc1_court", "b": "rc1_end", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc1_bar", "foe:rc1_ba", "foe:rc1_bb"], "hint": "Two bars. One runs to the lever past the twin roots, one is held at the nursery bed.", "axis": "z"}},
+      {"id": "rc1_l3", "a": "rc1_seed", "b": "rc1_store", "rect": [-24, 22, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc1_brush"], "hint": "Dead wood, packed to the lintel. An axe would clear it.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "rc1_back", "type": "exit", "clear": false, "room": "rc1_gate", "pos": [-9.8, 3], "yaw": 90, "label": "The way back"},
+      {"id": "rc1_shrine", "type": "shrine", "room": "rc1_court", "pos": [-11.6, 0], "yaw": 90},
+      {"id": "rc1_sa", "type": "foe", "kind": "thrall", "room": "rc1_seed", "pos": [-2.5, -3.5], "hp": 2.4, "dmg": 1.5, "role": "striker", "name": "Seed Hand"},
+      {"id": "rc1_sb", "type": "foe", "kind": "wight", "room": "rc1_seed", "pos": [-5, 2.5], "hp": 0.95, "dmg": 1.0, "role": "striker"},
+      {"id": "rc1_tw", "type": "foe", "kind": "bandit", "room": "rc1_twins", "pos": [0, -14], "hp": 2.0, "dmg": 1.4, "name": "Root Cutter"},
+      {"id": "rc1_sh", "type": "foe", "kind": "thrall", "room": "rc1_shed", "pos": [-3, 2], "hp": 2.4, "dmg": 1.5},
+      {"id": "rc1_ear", "type": "foe", "kind": "wight", "room": "rc1_hoist", "pos": [4, -5], "hp": 0.95, "dmg": 1.0, "chase": true},
+      {"id": "rc1_ba", "type": "foe", "kind": "poacher", "room": "rc1_bed", "pos": [-4, -4.5], "hp": 1.5, "dmg": 1.25, "role": "archer", "name": "Bed Hand"},
+      {"id": "rc1_bb", "type": "foe", "kind": "bandit", "room": "rc1_bed", "pos": [1, -1], "hp": 2.0, "dmg": 1.4, "role": "striker", "name": "Bed Hand"},
+      {"id": "rc1_reeve", "type": "foe", "kind": "wight", "room": "rc1_end", "pos": [0, -3], "hp": 2.7, "dmg": 1.15, "rank": "elite", "name": "The Moss Reeve"},
+      {"id": "rc1_vault", "type": "chest", "gold": 70, "room": "rc1_store", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4}},
+      {"id": "rc1_spoil", "type": "chest", "gold": 40, "room": "rc1_bed", "pos": [8.5, -6.5], "opens_on": ["piece:rc1_heart"], "hint": "A root has it by the lid.", "mats": {"bogroot": 2}},
+      {"id": "rc1_down", "type": "stairs", "to": 2, "room": "rc1_end", "pos": [0, -11.1], "opens_on": ["foe:rc1_reeve"], "hint": "The Moss Reeve keeps the stair."}
+     ],
+     "pieces": [
+      {"id": "rc1_first", "type": "knot", "role": "taught", "room": "rc1_gate", "pos": [0, -7.2], "label": "The door root", "guard": 36, "sides": "LRLR", "open": 1.8, "mend": 0.6},
+      {"id": "rc1_brush", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 5, "work": 5, "link": "rc1_l3", "room": "rc1_seed", "pos": [6.5, 7.9], "label": "The dead wood"},
+      {"id": "rc1_ta", "type": "knot", "role": "test", "room": "rc1_twins", "pos": [-4.5, -17.2], "label": "The left twin", "guard": 36, "sides": "LRUD", "open": 1.6, "mend": 0.8, "pair": "rc1_tb", "within": 9},
+      {"id": "rc1_tb", "type": "knot", "role": "test", "room": "rc1_twins", "pos": [4.5, -17.2], "label": "The right twin", "guard": 36, "sides": "RLDU", "open": 1.6, "mend": 0.8, "pair": "rc1_ta", "within": 9},
+      {"id": "rc1_bar", "type": "lever", "room": "rc1_shed", "pos": [9.6, 5.5], "label": "The wing's bar"},
+      {"id": "rc1_lift", "type": "gate", "role": "test", "room": "rc1_hoist", "pos": [4.6, -7.6], "label": "The sap bucket", "weight": 0.6, "link": "rc1_b2"},
+      {"id": "rc1_wake", "type": "sleeper", "room": "rc1_hoist", "foes": ["rc1_ear"], "wakes_on": ["noise:rc1_lift"]},
+      {"id": "rc1_heart", "type": "knot", "side": true, "role": "free", "room": "rc1_bed", "pos": [8.5, -4.6], "label": "The greedy root", "guard": 48, "sides": "?", "open": 1.4}
+     ]
+    },
+    {
+     "start": {"room": "rc2_rest", "pos": [0, 5], "yaw": 0},
+     "rooms": [
+      {"id": "rc2_rest", "name": "The Potting Floor", "rect": [0, 0, 26, 30], "lamps": [[12, 14]], "pines": [[-12.6, 9, 90, 1.4]]},
+      {"id": "rc2_graft", "name": "The Grafting Room", "rect": [-30.5, 10.5, 24, 18], "laws": ["regrow"], "lamps": [[-11, -8]]},
+      {"id": "rc2_bough", "name": "The Fallen Bough", "rect": [-60, 0, 24, 39], "floor": false, "strips": [{"rect": [-60, 15, 24, 9]}, {"rect": [-60, 0, 1.1, 21.6], "beam": true}, {"rect": [-60, -15, 24, 9]}], "lamps": [[11, 18.5]], "nav": [[0, 15], [0, -15]], "pines": [[-11.7, 3, 90, 1.8]]},
+      {"id": "rc2_bog", "name": "The Root Bog", "rect": [-60, 0, 24, 39], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
+      {"id": "rc2_bind", "name": "The Bindery", "rect": [-30.5, -10.5, 24, 18], "lamps": [[-11, 8]]},
+      {"id": "rc2_thorn", "name": "The Thorn Row", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
+      {"id": "rc2_span", "name": "The Draughty Trellis", "rect": [60, 0, 24, 39], "floor": false, "laws": ["no_dodge", "wind"], "strips": [{"rect": [60, 15, 24, 9]}, {"rect": [60, 9.2, 3.2, 3.2], "rail": true}, {"rect": [60, -1.6, 3.2, 18.6]}, {"rect": [60, -15, 24, 9]}], "lamps": [], "nav": [[0, 15], [0, -15]], "pines": [[11.7, 4.5, -90, 1.7]]},
+      {"id": "rc2_mulch", "name": "The Mulch Pit", "rect": [60, 0, 24, 39], "y": -4, "wall": 14.1, "water": 0.1, "lamps": []},
+      {"id": "rc2_racks", "name": "The Drying Boughs", "rect": [30.5, -10.5, 24, 18], "laws": ["regrow"], "lamps": [[-11, 8]]},
+      {"id": "rc2_end", "name": "The Warden's Bed", "rect": [0, -32.5, 28, 25], "laws": [{"law": "regrow", "rate": 0.015}], "lamps": [[-13, -11.5]]},
+      {"id": "rc2_cache", "name": "The Seed Cache", "rect": [24, 30.5, 16, 12], "lamps": [[-7, 5]]}
+     ],
+     "links": [
+      {"id": "rc2_a1", "a": "rc2_rest", "b": "rc2_graft", "rect": [-15.75, 10.5, 6.1, 6], "axis": "x"},
+      {"id": "rc2_a2", "a": "rc2_graft", "b": "rc2_bough", "rect": [-45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:rc2_ga", "foe:rc2_gb"], "hint": "Not while the grafters stand. Left alone, they mend.", "axis": "x"}},
+      {"id": "rc2_f1", "a": "rc2_bough", "b": "rc2_bog", "kind": "fall", "at": [-55.5, 0]},
+      {"id": "rc2_c1", "a": "rc2_bog", "b": "rc2_graft", "floors": [{"rect": [-54, 21.5, 6, 6], "y": -4, "flat": true}, {"rect": [-45.6, 22.25, 10.8, 4.5], "y": -4, "y2": 0, "axis": "x"}, {"rect": [-36.7, 21.5, 7, 6], "y": 0, "flat": true}], "door": {"at": [-54, 19.1], "axis": "z", "opens_on": ["foe:rc2_leech"], "hint": "It holds while something stirs down here."}},
+      {"id": "rc2_a3", "a": "rc2_bough", "b": "rc2_bind", "rect": [-45.25, -14.5, 6.1, 6], "axis": "x"},
+      {"id": "rc2_a4", "a": "rc2_rest", "b": "rc2_bind", "rect": [-15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:rc2_bound"], "hint": "Grown shut from the other side.", "axis": "x"}},
+      {"id": "rc2_b1", "a": "rc2_rest", "b": "rc2_thorn", "rect": [15.75, 10.5, 6.1, 6], "axis": "x"},
+      {"id": "rc2_b2", "a": "rc2_thorn", "b": "rc2_span", "rect": [45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:rc2_brier"], "hint": "A brier root across the way. Careless cuts wake the row.", "axis": "x"}},
+      {"id": "rc2_f3", "a": "rc2_span", "b": "rc2_mulch", "kind": "fall", "at": [65, 0]},
+      {"id": "rc2_c3", "a": "rc2_mulch", "b": "rc2_thorn", "floors": [{"rect": [54, 21.5, 6, 6], "y": -4, "flat": true}, {"rect": [45.6, 22.25, 10.8, 4.5], "y": 0, "y2": -4, "axis": "x"}, {"rect": [36.7, 21.5, 7, 6], "y": 0, "flat": true}], "door": {"at": [54, 19.1], "axis": "z", "opens_on": ["foe:rc2_grub"], "hint": "It holds while something stirs down here."}},
+      {"id": "rc2_b3", "a": "rc2_span", "b": "rc2_racks", "rect": [45.25, -14.5, 6.1, 6], "axis": "x"},
+      {"id": "rc2_b4", "a": "rc2_rest", "b": "rc2_racks", "rect": [15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:rc2_ka", "foe:rc2_kb", "foe:rc2_kc"], "hint": "Barred from the other side, by whoever keeps the boughs.", "axis": "x"}},
+      {"id": "rc2_l4", "a": "rc2_rest", "b": "rc2_end", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc2_bound", "foe:rc2_ka", "foe:rc2_kb", "foe:rc2_kc"], "hint": "Two holds. A root in the bindery, and the keepers of the drying boughs.", "axis": "z"}},
+      {"id": "rc2_l6", "a": "rc2_thorn", "b": "rc2_cache", "rect": [24, 22, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc2_crack"], "hint": "The wall is cracked, and hollow behind. A pick would tell.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "rc2_shrine", "type": "shrine", "room": "rc2_rest", "pos": [-11.6, 0], "yaw": 90},
+      {"id": "rc2_ga", "type": "foe", "kind": "wight", "room": "rc2_graft", "pos": [-2.5, -4], "hp": 1.15, "dmg": 1.1, "role": "striker", "name": "Grafter"},
+      {"id": "rc2_gb", "type": "foe", "kind": "poacher", "room": "rc2_graft", "pos": [-6, 1], "hp": 1.8, "dmg": 1.35, "role": "archer", "name": "Grafter"},
+      {"id": "rc2_leech", "type": "foe", "kind": "thrall", "room": "rc2_bog", "pos": [-4, -6.75], "hp": 2.8, "dmg": 1.7, "chase": true},
+      {"id": "rc2_bk", "type": "foe", "kind": "bandit", "room": "rc2_bind", "pos": [-3, -2], "hp": 2.4, "dmg": 1.5, "name": "Binder"},
+      {"id": "rc2_ta", "type": "foe", "kind": "thrall", "room": "rc2_thorn", "pos": [-6, -6.5], "hp": 2.8, "dmg": 1.7, "chase": true, "name": "Row Hand"},
+      {"id": "rc2_tb", "type": "foe", "kind": "wight", "room": "rc2_thorn", "pos": [6, -6.5], "hp": 1.1, "dmg": 1.1, "chase": true, "name": "Row Hand"},
+      {"id": "rc2_runner", "type": "foe", "kind": "bandit", "room": "rc2_span", "pos": [0, -2.25], "hp": 2.6, "dmg": 1.6, "name": "Trellis Runner"},
+      {"id": "rc2_grub", "type": "foe", "kind": "wight", "room": "rc2_mulch", "pos": [4, -6.75], "hp": 1.1, "dmg": 1.1, "chase": true},
+      {"id": "rc2_ka", "type": "foe", "kind": "bandit", "room": "rc2_racks", "pos": [1, -1.5], "hp": 2.2, "dmg": 1.5, "role": "striker", "name": "Bough Keeper"},
+      {"id": "rc2_kb", "type": "foe", "kind": "poacher", "room": "rc2_racks", "pos": [-4, -4], "hp": 1.7, "dmg": 1.35, "role": "archer", "name": "Bough Keeper"},
+      {"id": "rc2_kc", "type": "foe", "kind": "wight", "room": "rc2_racks", "pos": [-2, 3.5], "hp": 1.05, "dmg": 1.1, "role": "striker", "name": "Bough Keeper"},
+      {"id": "rc2_warden", "type": "foe", "kind": "wight", "room": "rc2_end", "pos": [0, -3], "hp": 3.0, "dmg": 1.25, "rank": "elite", "name": "The Graft Warden"},
+      {"id": "rc2_box", "type": "chest", "gold": 95, "room": "rc2_cache", "pos": [6.6, 0], "vault": true, "yaw": -90, "mats": {"iron_ore": 4, "bogroot": 2}},
+      {"id": "rc2_spoil", "type": "chest", "gold": 50, "room": "rc2_racks", "pos": [6, -7.8], "opens_on": ["foe:rc2_ka", "foe:rc2_kb", "foe:rc2_kc"], "hint": "Not while the boughs are kept.", "mats": {"oak_log": 2, "bogroot": 1}},
+      {"id": "rc2_down", "type": "stairs", "to": 3, "room": "rc2_end", "pos": [0, -11.1], "opens_on": ["foe:rc2_warden"], "hint": "The Graft Warden keeps the stair."}
+     ],
+     "pieces": [
+      {"id": "rc2_log", "type": "balance", "role": "test", "room": "rc2_bough", "pos": [0, 6], "gusts": 2, "pattern": "LR", "tell": 1.2, "tip": 0.5, "drift": 0.22},
+      {"id": "rc2_bound", "type": "knot", "role": "test", "room": "rc2_bind", "pos": [9.4, 0], "yaw": -90, "label": "The binding root", "guard": 60, "sides": "?", "open": 1.3, "mend": 1.2},
+      {"id": "rc2_brier", "type": "knot", "role": "twist", "room": "rc2_thorn", "pos": [9.4, 4], "yaw": -90, "label": "The brier root", "guard": 48, "sides": "LURD", "open": 1.2, "tries": 2},
+      {"id": "rc2_woken", "type": "sleeper", "room": "rc2_thorn", "foes": ["rc2_ta", "rc2_tb"], "wakes_on": ["ambush:rc2_brier"]},
+      {"id": "rc2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 5, "work": 6, "link": "rc2_l6", "room": "rc2_thorn", "pos": [-6.5, 7.9], "label": "The cracked wall"},
+      {"id": "rc2_wind", "type": "wind", "role": "test", "room": "rc2_span", "pos": [0, 12.3], "rect": [60, 0, 3.2, 21], "every": 2.5, "pattern": "LR", "push": 1.0}
+     ]
+    },
+    {
+     "start": {"room": "rc3_rest", "pos": [0, 5], "yaw": 0},
+     "rooms": [
+      {"id": "rc3_rest", "name": "The Last Lantern", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
+      {"id": "rc3_moss", "name": "The Moss Garden", "rect": [-30.5, 10.5, 24, 18], "laws": ["regrow"], "lamps": [[-11, -8]], "pines": [[-11.7, 3, 90, 1.3]]},
+      {"id": "rc3_old", "name": "The Old Roots", "rect": [-60, 0, 24, 39], "lamps": [[11, 18.5]], "pines": [[-11.7, -9, 90, 2.0], [11.7, 9, -90, 1.6]]},
+      {"id": "rc3_shears", "name": "The Shear Rack", "rect": [-30.5, -10.5, 24, 18], "lamps": []},
+      {"id": "rc3_well", "name": "The Sap Well", "rect": [30.5, 10.5, 24, 18], "lamps": []},
+      {"id": "rc3_hot", "name": "The Hothouse", "rect": [30.5, -10.5, 24, 18], "laws": [{"law": "regrow", "after": 2.5}], "lamps": [[11, 8]]},
+      {"id": "rc3_door", "name": "The Gardener's Gate", "rect": [0, -32.5, 28, 25], "laws": [{"law": "regrow", "rate": 0.015}], "lamps": [[-13, 11.5]]},
+      {"id": "rc3_pine", "wall": 14, "name": "The Old Pine", "rect": [0, -68, 36, 36], "lamps": [[-16, 16], [16, 16]], "moon": [0, -4, 6.4], "pines": [[-17.7, -6, 90, 2.4], [17.7, -6, -90, 2.4], [0, -17.7, 0, 2.8]], "laws": [{"law": "stands", "guard": 3.0, "rest": 14, "order": ["", {"law": "regrow", "rate": 0.02, "after": 2.5, "unless": "piece:rc3_tapa"}, {"law": "regrow", "rate": 0.03, "after": 2, "unless": "piece:rc3_tapb"}], "say": ["He steps back among the roots, and they feed him. Cut what feeds him.", "The last of the garden is in him now. Do not let him rest."]}]},
+      {"id": "rc3_vault", "name": "The Bulb Cellar", "rect": [-24, 30.5, 16, 12], "lamps": []}
+     ],
+     "links": [
+      {"id": "rc3_a1", "a": "rc3_rest", "b": "rc3_moss", "rect": [-15.75, 10.5, 6.1, 6], "axis": "x"},
+      {"id": "rc3_a2", "a": "rc3_moss", "b": "rc3_old", "rect": [-45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:rc3_ma", "foe:rc3_mb", "foe:rc3_mc"], "hint": "Not while the garden is tended.", "axis": "x"}},
+      {"id": "rc3_a3", "a": "rc3_old", "b": "rc3_shears", "rect": [-45.25, -14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:rc3_oa"], "hint": "The old twins. They knit faster than the young ones, and something hunts among them.", "axis": "x"}},
+      {"id": "rc3_a4", "a": "rc3_rest", "b": "rc3_shears", "rect": [-15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:rc3_bar"], "hint": "Barred from the other side. The lever is past the old roots.", "axis": "x"}},
+      {"id": "rc3_b1", "a": "rc3_rest", "b": "rc3_well", "rect": [15.75, 10.5, 6.1, 6], "axis": "x"},
+      {"id": "rc3_b2", "a": "rc3_well", "b": "rc3_hot", "rect": [30.5, 0, 6, 3.6], "axis": "z", "door": {"opens_on": ["piece:rc3_chain"], "hint": "The heaviest bucket in the court. It swings; take it as it rings.", "axis": "z", "look": "gate"}},
+      {"id": "rc3_b4", "a": "rc3_rest", "b": "rc3_hot", "rect": [15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:rc3_ha", "foe:rc3_hb", "foe:rc3_hc"], "hint": "Barred from the other side, by whoever keeps the hothouse.", "axis": "x"}},
+      {"id": "rc3_l4", "a": "rc3_rest", "b": "rc3_door", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc3_bar", "foe:rc3_ha", "foe:rc3_hb", "foe:rc3_hc"], "hint": "Two bars. One runs to the lever past the old roots, one is held in the hothouse.", "axis": "z"}},
+      {"id": "rc3_l5", "a": "rc3_door", "b": "rc3_pine", "rect": [0, -47.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["foe:rc3_prune"], "hint": "The Head Pruner keeps this gate.", "axis": "z"}},
+      {"id": "rc3_l3", "a": "rc3_moss", "b": "rc3_vault", "rect": [-24, 22, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:rc3_sump"], "hint": "A key glints in the drain, under the moss. A patient hand with a rod could have it.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "rc3_shrine", "type": "shrine", "room": "rc3_rest", "pos": [-11.6, 0], "yaw": 90},
+      {"id": "rc3_ma", "type": "foe", "kind": "bandit", "room": "rc3_moss", "pos": [-2.5, -4], "hp": 2.5, "dmg": 1.6, "role": "striker", "name": "Moss Hand"},
+      {"id": "rc3_mb", "type": "foe", "kind": "poacher", "room": "rc3_moss", "pos": [-6, 1], "hp": 1.9, "dmg": 1.45, "role": "archer", "name": "Moss Hand"},
+      {"id": "rc3_mc", "type": "foe", "kind": "wight", "room": "rc3_moss", "pos": [2, 3], "hp": 1.2, "dmg": 1.2, "role": "striker", "name": "Moss Hand"},
+      {"id": "rc3_hunter", "type": "foe", "kind": "wight", "room": "rc3_old", "pos": [0, 2], "hp": 1.3, "dmg": 1.2, "chase": true, "name": "Root Hound"},
+      {"id": "rc3_rk", "type": "foe", "kind": "bandit", "room": "rc3_shears", "pos": [-3, -2], "hp": 2.7, "dmg": 1.6, "name": "Shear Hand"},
+      {"id": "rc3_ear", "type": "foe", "kind": "thrall", "room": "rc3_well", "pos": [-5, -5], "hp": 3.2, "dmg": 1.8, "chase": true},
+      {"id": "rc3_ha", "type": "foe", "kind": "bandit", "room": "rc3_hot", "pos": [1, -1.5], "hp": 2.5, "dmg": 1.6, "role": "striker", "name": "Hothouse Keeper"},
+      {"id": "rc3_hb", "type": "foe", "kind": "poacher", "room": "rc3_hot", "pos": [-4, -4], "hp": 1.9, "dmg": 1.45, "role": "archer", "name": "Hothouse Keeper"},
+      {"id": "rc3_hc", "type": "foe", "kind": "wight", "room": "rc3_hot", "pos": [-2, 3.5], "hp": 1.2, "dmg": 1.2, "role": "striker", "name": "Hothouse Keeper"},
+      {"id": "rc3_prune", "type": "foe", "kind": "wight", "room": "rc3_door", "pos": [0, -3], "hp": 3.3, "dmg": 1.3, "rank": "elite", "name": "The Head Pruner"},
+      {"id": "rc3_shrine2", "type": "shrine", "room": "rc3_door", "pos": [-12.6, -6], "yaw": 90},
+      {"id": "rc3_cellar", "type": "chest", "gold": 130, "room": "rc3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "bogroot": 3}},
+      {"id": "rc3_spoil", "type": "chest", "gold": 70, "room": "rc3_hot", "pos": [8.5, -6.5], "opens_on": ["piece:rc3_heart"], "hint": "A root has it by the lid.", "mats": {"bogroot": 3}},
+      {"id": "rc3_gardener", "type": "foe", "kind": "brute", "room": "rc3_pine", "pos": [0, -2], "hp": 2.6, "dmg": 0.85, "rank": "guardian", "name": "Grandfather Shears", "retreat": [0, -11], "notice": 30},
+      {"id": "rc3_out", "type": "exit", "room": "rc3_pine", "pos": [0, -16.5], "opens_on": ["foe:rc3_gardener"], "hint": "Not while the gardener stands."}
+     ],
+     "pieces": [
+      {"id": "rc3_sump", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 6, "work": 5, "room": "rc3_moss", "pos": [0.5, 6.3], "label": "The drain"},
+      {"id": "rc3_oa", "type": "knot", "role": "twist", "room": "rc3_old", "pos": [-5, -17.2], "label": "The elder twin", "guard": 60, "sides": "?", "open": 1.2, "mend": 1.4, "pair": "rc3_ob", "within": 7},
+      {"id": "rc3_ob", "type": "knot", "role": "twist", "room": "rc3_old", "pos": [5, -17.2], "label": "The other elder", "guard": 60, "sides": "?", "open": 1.2, "mend": 1.4, "pair": "rc3_oa", "within": 7},
+      {"id": "rc3_bar", "type": "lever", "room": "rc3_shears", "pos": [9.6, 5.5], "label": "The wing's bar"},
+      {"id": "rc3_chain", "type": "gate", "role": "twist", "room": "rc3_well", "pos": [4.6, -7.6], "label": "The great bucket", "weight": 0.85, "rank": "guardian", "swing": 2.2, "link": "rc3_b2"},
+      {"id": "rc3_heard", "type": "sleeper", "room": "rc3_well", "foes": ["rc3_ear"], "wakes_on": ["noise:rc3_chain"]},
+      {"id": "rc3_heart", "type": "knot", "side": true, "role": "free", "room": "rc3_hot", "pos": [8.5, -4.6], "label": "The greedy root", "guard": 72, "sides": "?", "open": 1.1, "mend": 1.5},
+      {"id": "rc3_tapa", "type": "knot", "side": true, "role": "free", "room": "rc3_pine", "pos": [-13, 4], "yaw": 90, "label": "A taproot", "guard": 48, "sides": "?", "open": 1.2, "needs": ["stand:rc3_gardener:1"]},
+      {"id": "rc3_tapb", "type": "knot", "side": true, "role": "free", "room": "rc3_pine", "pos": [13, 4], "yaw": -90, "label": "A taproot", "guard": 48, "sides": "?", "open": 1.2, "needs": ["stand:rc3_gardener:1"]}
+     ]
+    }
+   ]
+  },
+  "test_pine": {
+   "name": "The Root Test Hall",
+   "level": 5,
+   "par": 300,
+   "entrance": {"test": true, "at": [-10, 16], "yaw": 0},
+   "reward": {"gold": 25},
+   "theme": {"kit": "pine"},
+   "floors": [
+    {
+     "start": {"room": "tp_a", "pos": [0, 4], "yaw": 0},
+     "rooms": [
+      {"id": "tp_a", "name": "One Root", "rect": [0, 0, 14, 14]},
+      {"id": "tp_b", "name": "Two Roots", "rect": [0, -18, 18, 14]},
+      {"id": "tp_c", "name": "A Kept Root", "rect": [0, -36, 18, 14]}
+     ],
+     "links": [
+      {"id": "tp_l1", "a": "tp_a", "b": "tp_b", "rect": [0, -9, 6, 4.4], "axis": "z", "door": {"opens_on": ["piece:tp_one"], "hint": "Grown shut.", "axis": "z"}},
+      {"id": "tp_l2", "a": "tp_b", "b": "tp_c", "rect": [0, -27, 6, 4.4], "axis": "z", "door": {"opens_on": ["piece:tp_left"], "hint": "Two roots hold it.", "axis": "z"}}
+     ],
+     "ents": [
+      {"id": "tp_back", "type": "exit", "clear": false, "room": "tp_a", "pos": [-6, 3], "yaw": 90, "label": "The way back"},
+      {"id": "tp_guard", "type": "foe", "kind": "thrall", "room": "tp_c", "pos": [-4, 0], "hp": 1.0, "dmg": 1.0},
+      {"id": "tp_asleep", "type": "foe", "kind": "thrall", "room": "tp_c", "pos": [5, 3], "hp": 1.0, "dmg": 1.0, "chase": true},
+      {"id": "tp_down", "type": "stairs", "to": 2, "room": "tp_c", "pos": [0, -5.6], "opens_on": ["piece:tp_kept", "piece:tp_loud"], "hint": "Two roots yet."}
+     ],
+     "pieces": [
+      {"id": "tp_one", "type": "knot", "room": "tp_a", "pos": [0, -5], "label": "A root", "guard": 36, "sides": "LRLR"},
+      {"id": "tp_left", "type": "knot", "room": "tp_b", "pos": [-4, -4.5], "label": "The left twin", "guard": 36, "pair": "tp_right", "within": 8},
+      {"id": "tp_right", "type": "knot", "room": "tp_b", "pos": [4, -4.5], "label": "The right twin", "guard": 36, "sides": "?", "pair": "tp_left", "within": 8},
+      {"id": "tp_kept", "type": "knot", "room": "tp_c", "pos": [-6, -4], "label": "A kept root", "guard": 48, "mend": 1.5, "needs": ["foe:tp_guard"]},
+      {"id": "tp_loud", "type": "knot", "room": "tp_c", "pos": [6, -4], "label": "A loud root", "guard": 36, "tries": 2},
+      {"id": "tp_wake", "type": "sleeper", "room": "tp_c", "foes": ["tp_asleep"], "wakes_on": ["ambush:tp_loud"]}
+     ]
+    },
+    {
+     "start": {"room": "tp_d", "pos": [0, 4], "yaw": 0},
+     "rooms": [
+      {"id": "tp_d", "name": "The Mending Room", "rect": [0, 0, 16, 16], "laws": [{"law": "regrow", "after": 0.5, "rate": 0.03}]}
+     ],
+     "links": [
+
+     ],
+     "ents": [
+      {"id": "tp_shrine", "type": "shrine", "room": "tp_d", "pos": [6, 5]},
+      {"id": "tp_mender", "type": "foe", "kind": "bandit", "room": "tp_d", "pos": [0, -3], "hp": 3.0, "dmg": 1.0},
+      {"id": "tp_out", "type": "exit", "room": "tp_d", "pos": [0, -6.6], "opens_on": ["foe:tp_mender"]}
+     ],
+     "pieces": [
+
      ]
     }
    ]

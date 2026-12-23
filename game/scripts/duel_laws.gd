@@ -35,6 +35,7 @@ const LAWS := {
 	"bell_order": ["THE BELLS", "The strokes they wear say who falls first."],
 	"stands": ["THREE STANDS", "It will not open at the first broken guard. Each one costs it a stand."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
+	"regrow": ["REGROWTH", "Left in peace, it mends. Keep at its guard."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
 
@@ -49,6 +50,9 @@ var _risen := {}
 ## shadow: the cut the hero used most.
 var _known := ""
 var _ink_t := 0.0
+## regrow: seconds since the foe's guard or health last took something, and what they stood at.
+var _peace := 0.0
+var _seen := Vector2.ZERO
 ## stands: which of its `order` holds now, the laws that came with it, and what is left of the pause before it.
 var _stand := 0
 var _laid: Array = []
@@ -256,6 +260,8 @@ func _tick_stands() -> void:
 func tick(delta: float) -> void:
 	if has("stands"):
 		_tick_stands()
+	if has("regrow"):
+		_regrow(delta)
 	if has("wind") and not d.blocking and not d.posture.p_stunned and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
 		# The guard's own recovery (Tune.B1.p_drain_rate a second) times `rate` blows away again: recovery is slower, and
 		# a guard that does not rest leaks. The wind alone never takes the last `floor` of it.
@@ -273,6 +279,28 @@ func tick(delta: float) -> void:
 			d.shield = maxf(d.shield, _guard)
 		_blocks = int(d.stats.blocks)
 		_guard = d.shield
+
+
+## regrow: a foe whose guard and health have taken nothing for `after` seconds (3) mends `rate` of its full health a second
+## (0.012), up to what it had when this stand began (all of it, with no stands). A parry, a cut and a chill all count as
+## pressure; nothing mends while it lies open.
+func _regrow(delta: float) -> void:
+	if d.e_state in [Duel.EState.INTRO, Duel.EState.OPEN, Duel.EState.FINISHER, Duel.EState.DEAD] or not d.pvp.is_empty():
+		return
+	var now := Vector2(d.e_posture, d.e_hp)
+	if now.x > _seen.x + 0.01 or now.y < _seen.y - 0.01 or d.chill > 0.0:
+		_peace = 0.0
+	_peace += delta
+	var top := d.def.max_hp * (1.0 - float(_stand) / _stands() if has("stands") else 1.0)
+	if _peace >= num("regrow", "after", 3.0) and d.e_hp < top:
+		if not _said.has("regrow"):
+			_said.regrow = 0
+			tell_host("mend", {"hp": roundi(d.e_hp)})
+			d.hud.float_text("MENDING", d.enemy.get_clash_point() + Vector3(0, 1.1, 0), Color(0.25, 0.88, 0.69))
+		d.e_hp = minf(d.e_hp + d.def.max_hp * num("regrow", "rate", 0.012) * delta, top)
+	elif _peace < 0.5:
+		_said.erase("regrow")
+	_seen = Vector2(d.e_posture, d.e_hp)
 
 
 func _begin() -> void:

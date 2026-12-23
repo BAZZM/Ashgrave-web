@@ -6,6 +6,7 @@ extends RefCounted
 ##   paper  bright paper screens, brush strokes and the shadows of people on them, tatami, black lacquer, jade seals
 ##   moor   the oldest: rough stone gone to moss, stone lanterns, nothing hung but a few lamps
 ##   plain  timber and plaster (a hall that names no kit)
+##   pine   the plain manner in dark timber and pine-green plaster, for a hall grown through with roots (root_court)
 ## dungeon_build.gd calls it once a floor; nothing here is kept. What varies is picked from where it stands, so a floor
 ## looks the same every time. `lean` (the phone tier) drops the ink line, the small lattice and most of the lanterns.
 
@@ -22,6 +23,8 @@ const KITS := {
 		"fog": Color("#0E1020"), "sky_top": Color("#0B0C16"), "sky_low": Color("#0E1020")},
 	"moor": {"stone": Color("#4C5A5E"), "floor": Color("#43504F"), "wood": Color("#3A2F2A"), "wall_c": Color("#26313A"), "trim": Color("#161A20"), "rail_c": Color("#3A2F2A"),
 		"fog": Color("#101A20"), "sky_top": Color("#0A0F14"), "sky_low": Color("#16252B")},
+	"pine": {"stone": Color("#4A5A4E"), "floor": Color("#4A4336"), "wood": Color("#30281F"), "wall_c": Color("#26402F"), "trim": Color("#131C17"), "rail_c": Color("#3A2F2A"),
+		"fog": Color("#10201A"), "sky_top": Color("#0A120F"), "sky_low": Color("#16281F")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
 }
