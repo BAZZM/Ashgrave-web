@@ -365,6 +365,12 @@ def dungeons(dn, all_items, mats, foes):
     law_src = (scripts / "duel_laws.gd").read_text()
     laws = set(re.findall(r'^\t"(\w+)": \[', law_src[law_src.index("const LAWS"):], re.M))
     places = set(re.findall(r'"id": "(\w+)"', (scripts / "overworld_places.gd").read_text()))
+    # The halls are a pack of their own (tools/build.py HALL_FILES): a core script that preloads one breaks the start of the game.
+    for f in sorted(scripts.glob("*.gd")):
+        if not f.name.startswith("dungeon") or f.name.startswith("dungeon_gate"):
+            for m in re.finditer(r'preload\("res://(scripts/(?:dungeon|duel_laws)[^"]*|scenes/hall\.tscn)"', f.read_text()):
+                if f.name != "duel_laws.gd" and not m.group(1).startswith("scripts/dungeon_gate"):
+                    err("%s preloads %s, which is in the halls' pack: load() it once Run.halls_here()" % (f.name, m.group(1)))
     for hid, h in dn.get("halls", {}).items():
         at = "dungeons: %s" % hid
         for k in ("name", "floors"):
@@ -373,12 +379,15 @@ def dungeons(dn, all_items, mats, foes):
         gate = h.get("entrance", {})
         if gate and not (nums(gate.get("at"), 2) or "place" in gate):
             err("%s: entrance wants at [x, z] or a place" % at)
-        if gate.get("place", "") not in ("", *places):
+        if gate.get("place", "") not in ("", gate.get("needs_place"), *places):  # needs_place: it may come with another build of the land
             err("%s: entrance place %r is not one of overworld_places.gd" % (at, gate["place"]))
         gift = h.get("reward", {})
         if gift.get("item", "") not in ("", *all_items):
             err("%s: reward item %r is not an item" % (at, gift["item"]))
         # Rows of the record, facts and `gone` are kept by id alone, so an id is used once in a whole hall.
+        for law in h.get("return", []):
+            if law not in laws:
+                err("%s: return law %r is not in duel_laws.gd LAWS" % (at, law))
         rooms_all, ids_all, facts, waits, exits = set(), set(), set(), [], 0
         for n, f in enumerate(h.get("floors", []), 1):
             fl = "%s floor %d" % (at, n)
@@ -492,9 +501,11 @@ def dungeons(dn, all_items, mats, foes):
             err("%s: no exit that clears the hall" % at)
         # A fact with one of the core's names must have its source; any other name is one a piece makes up.
         for where, d in waits:
-            for fact in d.get("opens_on", []):
+            if "count" in d and not 1 <= d["count"] <= len(d.get("opens_on", [])):
+                err("%s: count is from 1 to the length of opens_on" % where)
+            for fact in d.get("opens_on", []) + d.get("needs", []):
                 if not isinstance(fact, str) or (fact.split(":")[0] in ("piece", "foe", "chest", "room", "door") and fact not in facts):
-                    err("%s: opens_on %r, which nothing in the hall turns on" % (where, fact))
+                    err("%s: opens_on or needs %r, which nothing in the hall turns on" % (where, fact))
 
 
 # The effect shapes game/scripts/fx.gd draws (tools/fx_prep.py makes them); no data row names them.

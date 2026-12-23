@@ -30,6 +30,7 @@ pack in loading/; this script points index.html's splash at them when they exist
 that as part of being up to date.
 """
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -59,6 +60,10 @@ def is_robot(rel: str) -> bool:
         "tex_looktest.gd", "rig_check.gd", "rig_proof.gd", "rig_looktest.gd", "rig_runtest.gd", "rig_cycle.gd", "duel_group_show.gd")
 
 
+# The dungeon halls: a pack of their own, halls_<hash>.wasm, which the page fetches on every tier the first time a hall is
+# entered (game/scripts/descent.gd; docs/PERF_BUDGET.md, "The halls' pack"). Nothing in the core pack may preload these.
+HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "data/dungeons.json", "halls/")  # a path that begins with one of these
+HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
 RIG_SCRIPTS = {"scripts/rig_visual.gd", "scripts/rig_clips.gd", "scripts/rig_looks.gd", "scripts/rig_check.gd", "scripts/rig_looktest.gd", "scripts/rig_cycle.gd",
@@ -162,22 +167,34 @@ def addon_paths() -> set:
     return out
 
 
+def hall_gates() -> bytes:
+    """What the land knows of the halls before one is entered: of each, its name, level, kit and entrance. Test entrances too."""
+    halls = json.loads((GAME / "data" / "dungeons.json").read_text())["halls"]
+    out = {h: dict(d["entrance"], name=d["name"], level=d.get("level", 1), kit=d.get("theme", {}).get("kit", "plain"))
+           for h, d in halls.items() if d.get("entrance")}
+    return json.dumps({"halls": out}, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def is_hall(rel: str) -> bool:
+    return rel.startswith(HALL_FILES) and not rel.startswith("scripts/dungeon_gate")  # the entrances are the land's
+
+
 def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
-    """part "core": what every device downloads; "desk": the desktop add-on (addon_paths); "land": LAND_DIR; "robots": is_robot. --looktest packs everything in core."""
+    """part "core": what every device downloads; "desk": the desktop add-on (addon_paths); "land": LAND_DIR; "robots": is_robot; "halls": HALL_FILES. --looktest packs everything in core."""
     # Build 22: the rig is the game's figures, so every pack holds it and the grain its shader reads (RIG_TEXTURES).
     skip = set() if with_looktest else look_test_only(True)
     if not with_looktest:
         skip |= rig_paths(probe_only=True)  # only the look test uses the KayKit probe's imports
     addon = set() if with_looktest else addon_paths()
     def part_of(rel: str) -> str:
-        return "core" if with_looktest else "land" if rel.startswith(LAND_DIR) else "desk" if rel in addon else "robots" if is_robot(rel) else "core"
+        return "core" if with_looktest else "halls" if is_hall(rel) else "land" if rel.startswith(LAND_DIR) else "desk" if rel in addon else "robots" if is_robot(rel) else "core"
     files = sorted(
         (p.relative_to(GAME).as_posix(), packed_bytes(p))
         for p in GAME.rglob("*")
         if p.is_file() and p.relative_to(GAME).as_posix() not in skip
         and part_of(p.relative_to(GAME).as_posix()) == part
     )
-    return pack_files(files)
+    return pack_files(sorted(files + [(HALL_GATES, hall_gates())]) if part == "core" else files)
 
 
 def pack_files(files: list, embedded: bool = False) -> bytes:
@@ -263,6 +280,8 @@ def main() -> int:
     robots = b"" if looktest else build_pack(False, "robots")
     rname = "robots_%s.wasm" % hashlib.sha1(robots).hexdigest()[:10] if robots else ""
     lname = "land_%s.wasm" % hashlib.sha1(land).hexdigest()[:10] if land else ""
+    halls = b"" if looktest else build_pack(False, "halls")
+    hname = "halls_%s.wasm" % hashlib.sha1(halls).hexdigest()[:10] if halls else ""
     name = "game_%s.wasm" % hashlib.sha1(pack).hexdigest()[:10]
     dname = "desk_%s.wasm" % hashlib.sha1(desk).hexdigest()[:10] if desk else ""
     html = INDEX.read_text()
@@ -279,20 +298,22 @@ def main() -> int:
     assert n == 1, "index.html no longer names the drawn map pieces (var LAND=...)"
     new_html, n = re.subn(r'var ROBOTS="[^"]*",ROBOTS_SIZE=\d+;', 'var ROBOTS="%s",ROBOTS_SIZE=%d;' % (rname, len(robots)), new_html)
     assert n == 1, "index.html no longer names the test robots (var ROBOTS=...)"
+    new_html, n = re.subn(r'var HALLS="[^"]*",HALLS_SIZE=\d+;', 'var HALLS="%s",HALLS_SIZE=%d;' % (hname, len(halls)), new_html)
+    assert n == 1, "index.html no longer names the halls' pack (var HALLS=...)"
     new_html = splash_html(new_html)
     new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)
     assert n == 1, "index.html no longer has the pack size in GODOT_CONFIG"
 
     if "--check" in sys.argv:
         # The page must be exactly what a build would write (pack names and sizes, the add-on's name, size and DESK_ALL),
-        # and both packs present with the bytes a build makes; a missing file reads as stale.
+        # and the packs present with the bytes a build makes; a missing file reads as stale.
         same = lambda f, b: (ROOT / f).is_file() and (ROOT / f).read_bytes() == b
-        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk)) and (not lname or same(lname, land)) and (not rname or same(rname, robots))
+        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk)) and (not lname or same(lname, land)) and (not rname or same(rname, robots)) and (not hname or same(hname, halls))
         print("up to date" if ok else "stale: run tools/build.py")
         return 0 if ok else 1
 
-    for old in list(ROOT.glob("game_*.wasm")) + list(ROOT.glob("desk_*.wasm")) + list(ROOT.glob("land_*.wasm")) + list(ROOT.glob("robots_*.wasm")):
-        if old.name not in (name, dname, lname, rname):
+    for old in list(ROOT.glob("game_*.wasm")) + list(ROOT.glob("desk_*.wasm")) + list(ROOT.glob("land_*.wasm")) + list(ROOT.glob("robots_*.wasm")) + list(ROOT.glob("halls_*.wasm")):
+        if old.name not in (name, dname, lname, rname, hname):
             old.unlink()
     (ROOT / name).write_bytes(pack)
     if dname:
@@ -301,6 +322,8 @@ def main() -> int:
         (ROOT / lname).write_bytes(land)
     if rname:
         (ROOT / rname).write_bytes(robots)
+    if hname:
+        (ROOT / hname).write_bytes(halls)
     INDEX.write_text(new_html)
     print("%s  %d bytes  (was %s)" % (name, len(pack), current))
     if dname:
@@ -309,6 +332,8 @@ def main() -> int:
         print("%s  %d bytes  (drawn map pieces, desktop tier)" % (lname, len(land)))
     if rname:
         print("%s  %d bytes  (test robots, for the checks)" % (rname, len(robots)))
+    if hname:
+        print("%s  %d bytes  (the dungeon halls)" % (hname, len(halls)))
     return 0
 
 

@@ -14,6 +14,8 @@ extends Control
 const Look := preload("res://scripts/look.gd")
 const Read := preload("res://scripts/duel_read.gd")  # the brush of the duel's tells
 const RunLog := preload("res://scripts/dungeon_log.gd")
+const Laws := preload("res://scripts/duel_laws.gd")
+const Brush := preload("res://scripts/brush.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const JADE := Color(0.45, 0.9, 0.65)
 
@@ -124,6 +126,12 @@ func _jump_rect() -> Rect2:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	# Captions (a level gained, a word from the hall) would lie over a piece's bar and help: they wait until it is done.
+	var busy: bool = dg.duel == null and (dg.grabbed() != null or not _bars.is_empty() or not _strokes.is_empty())
+	if busy and not dg.hud.hush and dg.hud._caption != "":
+		Run.captions.push_front(dg.hud._caption)
+		dg.hud._caption = ""
+	dg.hud.hush = busy
 	queue_redraw()
 
 
@@ -133,6 +141,8 @@ func _draw() -> void:
 	var h: WorldHud = dg.hud
 	var s := size
 	var y := s.y * 0.68
+	if _clock < 6.0 and dg.run.get("law", "") != "":
+		_brush_line("THE HALL KEEPS: %s" % str(Laws.LAWS[dg.run.law][0]), Vector2(s.x * 0.5, s.y * 0.36), 46, Color(JADE, clampf(minf(_clock * 2.0, 6.0 - _clock), 0.0, 1.0)))
 	for key in _bars:
 		var b: Dictionary = _bars[key]
 		var w := 420.0
@@ -168,6 +178,12 @@ func _draw() -> void:
 		draw_circle(j.get_center(), 62.0, Color(0, 0, 0, 0.4))
 		draw_arc(j.get_center(), 62.0, 0, TAU, 40, Color(1, 1, 1, 0.6), 3.0, true)
 		_words(h, "JUMP", j.get_center() + Vector2(0, 8), 22, Color.WHITE)
+
+
+func _brush_line(text: String, at: Vector2, px: int, col: Color) -> void:
+	var p := at - Vector2(Brush.font().get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * 0.5, 0)
+	draw_string_outline(Brush.font(), p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 9, Color(0.02, 0.015, 0.015, 0.85 * col.a))
+	draw_string(Brush.font(), p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, col)
 
 
 ## Text on this layer (WorldHud._text draws on its own).

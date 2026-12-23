@@ -98,6 +98,11 @@ func _begin() -> void:
 
 
 func tick(dt: float) -> void:
+	if stilled():
+		if _cells.any(func(c): return c.gone >= 0.0 or c.left >= 0.0) and not dg.air:
+			mend()  # the leaves lie down again, and stay
+			_draw_all()
+		return
 	var on := _under()
 	_track(dt)
 	if not on.is_empty() and on.kind != "=" and on.left < 0.0 and on.gone < 0.0:
@@ -228,10 +233,21 @@ func _step() -> Dictionary:
 	return {"do": "go", "at": at(span() + 0.6 if way() > 0.0 else -0.6, c_of(_mid(next))) if last else _mid(next), "near": 0.05}
 
 
+## The way over it once it is won, from one side to the other, for a robot that only passes through: [] if both are on one side.
+func over(from: Vector3, to: Vector3) -> Array:
+	var a := s_of(from)
+	var b := s_of(to)
+	if minf(a, b) > 0.4 or maxf(a, b) < span() - 0.4:
+		return []
+	if stilled():
+		mend()
+	return _line(-1, -1, 1 if b > a else -1).map(_mid)
+
+
 ## Panels from (c, r), or from the near edge when c is -1, to the far edge: Dijkstra, old paper costing three.
-func _line(c0: int, r0: int) -> Array:
+func _line(c0: int, r0: int, toward := 0) -> Array:
 	var rows := _cols if along_x else _rows
-	var fwd := way() > 0.0
+	var fwd := way() > 0.0 if toward == 0 else toward > 0
 	var depth := func(cell: Dictionary) -> int:
 		var d: int = cell.c if along_x else cell.r
 		return d if fwd else rows - 1 - d

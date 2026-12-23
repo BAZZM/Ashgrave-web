@@ -76,6 +76,7 @@
 
   "heron": {"kind": "boss", "pools": ["mire"], "gold": 80, "signature": [["rook_feather", "uncommon"], ["heron_blade", "uncommon"]]},
   "wickkeeper": {"kind": "boss", "pools": ["ruin"], "gold": 150, "signature": [["cinder_vial", "rare"], ["wickkeepers_hood", "rare"]]},
+  "thirteenth": {"kind": "boss", "pools": ["ruin", "grave"], "gold": 360, "signature": [["cinder_vial", "rare"], ["cairn_plate", "rare"]]},
   "unwritten": {"kind": "boss", "pools": ["ruin", "sworn"], "gold": 280, "signature": [["red_thread", "common"], ["unwritten_pair", "rare"]]},
 
   "jamsheed": {"kind": "boss", "pools": ["beast", "outlaw"], "gold": 500, "entries": [

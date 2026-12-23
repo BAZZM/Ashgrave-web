@@ -92,7 +92,7 @@ static func sums(rows: Array) -> String:
 static func block(rec: Dictionary) -> String:
 	var id := str(rec.id)
 	var out := PackedStringArray()
-	out.append("HALL LOG %s t=%.0f cleared=%d level=%d hp=%.0f build=%d day=%s" % [id, float(rec.t), int(bool(rec.cleared)), Run.combat_level(), float(Run.stats().max_hp), Run.BUILD, Time.get_date_string_from_system()])
+	out.append("HALL LOG %s t=%.0f cleared=%d level=%d hp=%.0f build=%d day=%s%s" % [id, float(rec.t), int(bool(rec.cleared)), Run.combat_level(), float(Run.stats().max_hp), Run.BUILD, Time.get_date_string_from_system(), " law=" + str(rec.law) if str(rec.get("law", "")) != "" else ""])
 	var rows: Array = [Array(COLUMNS.split(" "))]
 	for r: Dictionary in rec.rows:
 		rows.append([str(int(r.floor)), str(r.room), "%.0f" % float(r.t), "%.0f" % float(r.dmg), str(int(r.falls)), str(int(r.tries)), str(int(r.flasks)),

@@ -629,6 +629,9 @@ static func _q(p: Vector3) -> Vector2:
 ## one before it by a gap: the robot jumps, that way and back.
 func _through(room: String, to: Vector3) -> void:
 	var nav: Array = dg.plan.rooms[room].data.get("nav", [])
+	for p in dg.pieces.values():
+		if p.room == room and p.solved() and p.has_method("over"):
+			_way.append_array(p.over(_way[-1] if not _way.is_empty() else dg.hero_pos, to))
 	if not nav.is_empty():
 		var from: Vector3 = _way[-1] if not _way.is_empty() else dg.hero_pos
 		var pts: Array = []

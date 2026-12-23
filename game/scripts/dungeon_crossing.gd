@@ -145,6 +145,11 @@ func _finish(_how: String) -> void:
 	pass
 
 
+## `"calm": true` in its data: once crossed, for good, it does nothing more (a hall whose hero comes back over it).
+func stilled() -> bool:
+	return won and not active and bool(data.get("calm", false))
+
+
 ## The piece's tuning numbers for its line: "key=value ...".
 func _numbers() -> String:
 	return ""

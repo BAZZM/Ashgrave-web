@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_2381cdaadb.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_fa3ebc3523.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4903045,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4588821,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -332,6 +332,24 @@ const engine = new Engine(GODOT_CONFIG);
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
 		var DESK="desk_4b3dc24304.wasm",DESK_SIZE=4730910,DESK_ALL=1;
+		// The dungeon halls' pack (tools/build.py HALL_FILES; docs/PERF_BUDGET.md, "The halls' pack"): fetched the first time a
+		// hall is entered. game/scripts/descent.gd calls __ag.halls(true) to ask for it, then __ag.halls() until it says 'ok'
+		// (the pack is in the engine's file system as halls.pck) or 'no'.
+		var HALLS="halls_e746b86056.wasm",HALLS_SIZE=365100;
+		if (HALLS && window.__ag) {
+			var hallsState = '';
+			window.__ag.halls = function (ask) {
+				if (ask && hallsState !== 'busy' && hallsState !== 'ok') {
+					hallsState = 'busy';
+					fetch(HALLS).then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.arrayBuffer(); }).then(function (b) {
+						if (b.byteLength !== HALLS_SIZE) { throw new Error(b.byteLength + ' bytes of ' + HALLS_SIZE); }
+						engine.copyToFS('/halls.pck', b);
+						hallsState = 'ok';
+					}).catch(function (e) { console.warn('the halls were not loaded', String(e)); hallsState = 'no'; });
+				}
+				return hallsState;
+			};
+		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
 		var LAND="land_a9eff35808.wasm",LAND_SIZE=1096867;
 		function addOn(file, size, as) {
