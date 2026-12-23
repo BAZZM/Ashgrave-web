@@ -861,7 +861,7 @@ func surface() -> String:
 	var b := Land.biome(x, z)
 	if b in ["village", "spa", "quarry", "ruins"]:
 		return "stone"
-	if b in ["forest", "ashlands", "moor"] or Land.road_dist(x, z) < ROAD_WIDTH + 0.6:
+	if b in ["forest", "ashlands", "moor", "strid"] or Land.road_dist(x, z) < ROAD_WIDTH + 0.6:
 		return "dirt"
 	return "grass"
 
