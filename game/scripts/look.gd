@@ -996,7 +996,10 @@ const AIR := {
 
 
 static func _air(biome: String) -> Gradient:
-	var row: Array = AIR.get(biome, AIR[""])
+	var row: Array = AIR.get(biome, AIR[""]).duplicate()
+	if Land.HEAL.has(biome):  # BOOOKINESS: flecks of ink where it is booky, blossom where it is calm
+		var h := Land.heal(biome)
+		row[0] = "#1C1638" if h <= 0.0 else "#E8C4CC" if h > 0.6 else row[0]
 	var g := Gradient.new()
 	g.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
 	g.offsets = PackedFloat32Array([0.0, 0.5, 0.875])
@@ -1080,8 +1083,9 @@ static func tick(ow: Node3D) -> void:
 		pass_q.visible = high()  # the level was changed on the QUALITY screen
 	var ash: CPUParticles3D = _nodes.get("ash")
 	if ash != null and is_instance_valid(ash) and cam != null:
-		if _cel and ash.get_meta("air", "") != ow._biome:
-			ash.set_meta("air", ow._biome)
+		var air := "%s%d" % [ow._biome, Land.booky.get(ow._biome, 0)]
+		if _cel and ash.get_meta("air", "") != air:
+			ash.set_meta("air", air)
 			ash.color_initial_ramp = _air(ow._biome)
 		cam.far = maxf(cam.far, 520.0)  # the pyre's column is seen from the far end of the land
 		var f: Vector3 = -cam.global_transform.basis.z
