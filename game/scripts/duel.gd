@@ -155,6 +155,8 @@ var was_in_tower := false
 var started := false
 ## The longest the opening waits for the fighters' figures (_process), and when that wait ends.
 const LOAD_WAIT_MS := 8000
+## ...and this much longer for each foe beside the mark.
+const LOAD_WAIT_FLANK := 2500
 var _load_wait := 0
 var paused := false
 var e_state := EState.INTRO
@@ -221,15 +223,17 @@ var foe_height := 0.0
 var cam_tall := 0.0
 ## How far the fight camera leans over the hero's shoulder to hold a whole group (0 to 1; always 0 one-on-one).
 var cam_pan := 0.0
+## ...and how far it stands aside of a pillar, a tree or a wall (0 when nothing is in the way).
+var cam_side := 0.0
 
 
 ## The fight camera's place and aim: CAM_POS and CAM_LOOK, moved back and up for a tall foe.
 func cam_home() -> Vector3:
-	return DuelFit.home_shot(cam_tall, cam_pan)[0]
+	return DuelFit.home_shot(cam_tall, cam_pan, cam_side)[0]
 
 
 func cam_look() -> Vector3:
-	return DuelFit.home_shot(cam_tall, cam_pan)[1]
+	return DuelFit.home_shot(cam_tall, cam_pan, cam_side)[1]
 
 
 ## Measure the foe and solve the fight camera again: when the fight begins, when the foe's figure is dressed
@@ -246,14 +250,17 @@ func fit_camera(move := true) -> void:
 			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
 			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
 	var pan := 0.0
+	var side := 0.0
 	if DuelFit.crowd(self):
 		var g := DuelFit.group_home(self)
 		k = g.x
 		pan = g.y
-	if is_equal_approx(k, cam_tall) and is_equal_approx(pan, cam_pan):
+		side = g.z
+	if is_equal_approx(k, cam_tall) and is_equal_approx(pan, cam_pan) and is_equal_approx(side, cam_side):
 		return
 	cam_tall = k
 	cam_pan = pan
+	cam_side = side
 	if move and started and lock < 0.0 and not fx._clamp_ground:
 		fx._cam_to(cam_home(), cam_look(), 0.6)
 
@@ -526,7 +533,7 @@ func begin() -> void:
 	if started:
 		return
 	started = true
-	_load_wait = Time.get_ticks_msec() + LOAD_WAIT_MS
+	_load_wait = Time.get_ticks_msec() + LOAD_WAIT_MS + LOAD_WAIT_FLANK * others.size()
 	# What this fight has that the hero has not met: more than one foe, a sidearm, a spell (one hint a fight).
 	if not others.is_empty():
 		teach("pack", "MORE THAN ONE. SWIPE TOWARD WHOEVER STRIKES. A SHOT: SWIPE UP.")
@@ -632,7 +639,7 @@ func _process(delta: float) -> void:
 	# on (fight_loading: such a frame can be long enough to hide a blow), for LOAD_WAIT_MS at most. The fight's clock does
 	# not run meanwhile, so tick combat counts the same ticks however long the files took. Not in a two-player duel:
 	# both sides share its timing.
-	if e_state == EState.INTRO and pvp.is_empty() and Time.get_ticks_msec() < _load_wait and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"fight_loading", self) == true:
+	if e_state == EState.INTRO and pvp.is_empty() and Time.get_ticks_msec() < _load_wait and ResourceLoader.has_cached("res://scripts/mj_figure.gd") and (load("res://scripts/mj_figure.gd") as GDScript).call(&"fight_loading" if group == null else &"party_loading", self) == true:
 		return
 	if Tick.on:
 		# The fight advances in whole ticks of game time (slow motion and hit-stop slow the clock with the picture);

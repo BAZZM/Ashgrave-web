@@ -479,7 +479,8 @@ func _group_bot() -> bool:
 	if _beat_skip:
 		return false
 	var dodge: bool = b.need == "" or d._bot == "dodge" or _sealed(b.need)
-	var at: float = _soon() if dodge else b.window * (1.0 if d._bot == "perfect" else 0.6)
+	# A frame's margin, as for the mark's blows: a long frame must not carry the bot past its last chance (_frame).
+	var at: float = _soon() if dodge else (float(b.window) if d._bot == "perfect" else maxf(b.window * 0.6, 0.0 if Tick.on else _frame(b.window)))
 	# The step's own time, not the smoothed one of the picture: a long frame plays several ticks.
 	var left := float(b.row.beat.left)
 	if left > at + 0.001:
@@ -568,7 +569,7 @@ func _tick_bot() -> void:
 	if _miss > 0.0:
 		if d.e_state == Duel.EState.WINDUP:
 			if not _miss_in or d.e_timer > _miss_last + 0.05:
-				_miss_skip = randf() < _miss
+				_miss_skip = d.roll(0.0, 1.0) < _miss  # the fight's own dice, so that a tick seed repeats the fight
 			_miss_in = true
 			_miss_last = d.e_timer
 			if _miss_skip:

@@ -20,6 +20,8 @@ const REACH := 20.0
 ## (`cam_pan`, 0 to 1), over the hero's right shoulder, so that everyone standing shows side by side; duel_stage.gd SEATS.
 const CROWD_POS := Vector3(0.95, 2.35, 4.4)
 const CROWD_LOOK := Vector3(0.75, 2.35, -0.8)
+## How far aside the camera steps, in this order, when scenery spoils the straight shot.
+const ASIDE := [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 3.0]
 ## Half a figure's width, arms and weapon at rest, for one unit of its height.
 const HALF := 0.21
 ## Nobody is drawn nearer the screen's left and right edges than this (share of its width).
@@ -141,9 +143,9 @@ static func crowd(d: Duel) -> bool:
 	return d.group != null and not d.others.is_empty()
 
 
-## The group's fight camera at `k` (cam_tall) and `pan` (cam_pan): [place, aim].
-static func home_shot(k: float, pan: float) -> Array:
-	return [Duel.CAM_POS.lerp(CROWD_POS, pan) + BACK * k, Duel.CAM_LOOK.lerp(CROWD_LOOK, pan) + UP * k]
+## The group's fight camera at `k` (cam_tall), `pan` (cam_pan) and `side` (cam_side, how far it steps aside): [place, aim].
+static func home_shot(k: float, pan: float, side := 0.0) -> Array:
+	return [Duel.CAM_POS.lerp(CROWD_POS, pan) + BACK * k + Vector3(side, 0.0, 0.0), Duel.CAM_LOOK.lerp(CROWD_LOOK, pan) + UP * k]
 
 
 ## Everyone standing, in the duel's space, each at its seat (not where it is walking): [feet, height].
@@ -171,40 +173,110 @@ static func frame(pos: Vector3, look: Vector3, fov: float, aspect: float, foot: 
 	return box
 
 
-## The group's fight camera (`cam_tall`, `cam_pan`): the nearest from which every foe standing is whole on the screen
-## under the beat strip, and none is behind the hero; of those the one that leans least.
-static func group_home(d: Duel) -> Vector2:
+## The scenery near a group fight that a camera must not have before it: [centre (duel space), radius, height] uprights.
+## The host says (a host of its own kind can answer `sight_blocks(at)` with [world place, radius, height] rows): the
+## arena's ring, the tower's columns, the land's trees, rocks and houses, whose heights are guessed by their girth.
+static func blocks(d: Duel) -> Array:
+	var rows: Array = []
+	var at := d.global_position
+	if d.host == null:
+		var arena := d.get_node_or_null("Arena")
+		if arena != null:
+			rows = arena.get(&"ring")
+	elif d.host.has_method("sight_blocks"):
+		rows = d.host.sight_blocks(at)
+	var out: Array = []
+	for r in rows:
+		var p := d.to_local(r[0])
+		if Vector2(p.x, p.z).length() < 18.0:
+			out.append([p, float(r[1]), float(r[2])])
+	return out
+
+
+## Nothing stands between a camera at `pos` and `to` (duel space): no upright of `rows`, no wall (a host that knows its
+## rooms, `_inside`), no rise of the ground.
+static func sees(d: Duel, rows: Array, pos: Vector3, to: Vector3) -> bool:
+	var a := Vector2(pos.x, pos.z)
+	var line := Vector2(to.x, to.z) - a
+	var l2 := maxf(line.length_squared(), 0.01)
+	for r in rows:
+		var c := Vector2(r[0].x, r[0].z)
+		var t := clampf((c - a).dot(line) / l2, 0.0, 1.0)
+		if (a + line * t).distance_to(c) < float(r[1]) and lerpf(pos.y, to.y, t) < r[0].y + float(r[2]):
+			return false
+	if d.host != null:
+		var walls := d.host.has_method("_inside")
+		var wall: float = float(d.host.theme.get("wall", 99.0)) if walls and "theme" in d.host else 99.0
+		for i in 7:
+			var p := d.to_global(pos.lerp(to, i / 8.0))
+			if walls:
+				if p.y < wall and not d.host._inside(Vector2(p.x, p.z)):
+					return false
+			elif p.y < d.stage._ground(p) + 0.25:
+				return false
+	return true
+
+
+## The group's fight camera (`cam_tall`, `cam_pan`, `cam_side`): the nearest from which every foe standing is whole on the
+## screen under the beat strip, none is behind the hero and no scenery is before anyone; of those the one that leans
+## least. When a pillar, a tree or a wall is in the way it steps aside; where even that does not help (a tight hall) it
+## takes the shot that shows the most of them, then the nearest.
+static func group_home(d: Duel) -> Vector3:
 	var view := d.get_viewport().get_visible_rect().size
 	var seen := Look.fov(55.0, view)
 	var aspect := view.x / view.y
 	var all := standing(d)
 	var lim := limit(d)
-	# The least pan (0 to 1) at which `k` holds everyone, or -1. `apart`: nobody behind the hero either.
-	var fits := func(k: float, apart: bool) -> float:
-		for i in 6:
-			var pan := i / 5.0
-			var at := home_shot(k, pan)
-			var hero := frame(at[0], at[1], seen, aspect, Stage.PLAYER_STAND, HERO.x, HERO.y)
-			var ok := true
-			for f in all:
-				var b := frame(at[0], at[1], seen, aspect, f[0], f[1], f[1] * HALF)
-				if b.size.y <= 0.0 or b.position.y < lim or b.end.y > FEET or b.position.x < EDGE or b.end.x > 1.0 - EDGE \
-						or (apart and hero.end.x - b.position.x > 0.15 * b.size.x):
-					ok = false
-					break
-			if ok:
-				return pan
-		return -1.0
+	# Does the shot hold everyone? `apart`: nobody behind the hero either.
+	var holds := func(at: Array, apart: bool) -> bool:
+		var hero := frame(at[0], at[1], seen, aspect, Stage.PLAYER_STAND, HERO.x, HERO.y)
+		for f in all:
+			var b := frame(at[0], at[1], seen, aspect, f[0], f[1], f[1] * HALF)
+			if b.size.y <= 0.0 or b.position.y < lim or b.end.y > FEET or b.position.x < EDGE or b.end.x > 1.0 - EDGE \
+					or (apart and hero.end.x - b.position.x > 0.15 * b.size.x):
+				return false
+		return true
+	var rows := blocks(d)
+	# How many of the fighters (the hero too) the scenery hides, wholly or in part, from `pos`.
+	var hidden := func(pos: Vector3) -> int:
+		var n := 0
+		for f in all + [[Stage.PLAYER_STAND, HERO.x]]:
+			if not sees(d, rows, pos, f[0] + Vector3(0.0, float(f[1]) * 0.25, 0.0)) or not sees(d, rows, pos, f[0] + Vector3(0.0, float(f[1]) * 0.8, 0.0)):
+				n += 1
+		return n
 	# From near to far: further back the hero and a foe beside the mark draw together again, so a search by halves would
 	# miss. A window too narrow for both keeps everyone whole and lets the hero stand before someone.
+	var best := Vector3(REACH, 0.0, 0.0)
+	var least := 99
 	for apart in [true, false]:
 		var k := 0.0
-		while k <= (6.0 if apart else REACH):
-			var pan: float = fits.call(k, apart)
-			if pan >= 0.0:
-				return Vector2(k, pan)
+		while k <= (6.0 if apart else REACH) and least == 99:
+			for i in 6:
+				var at := home_shot(k, i / 5.0)
+				if holds.call(at, apart):
+					least = hidden.call(at[0])
+					best = Vector3(k, i / 5.0, 0.0)
+					break
 			k += 0.1 if k < 3.0 else 0.4
-	return Vector2(REACH, 0.0)
+	if least == 0 or least == 99:
+		return best
+	# Something is in the way: the nearest clear shot from aside.
+	for apart in [true, false]:
+		var k := 0.0
+		while k <= 6.0:
+			for side in ASIDE:
+				for pan in [0.0, 0.4, 0.8]:
+					var at := home_shot(k, pan, side)
+					if holds.call(at, apart):
+						var n: int = hidden.call(at[0])
+						if n < least:
+							least = n
+							best = Vector3(k, pan, side)
+						if n == 0:
+							return best
+						break
+			k += 0.3
+	return best
 
 
 ## `cam_tall` for the fight camera.
