@@ -121,3 +121,24 @@ Built at a man's size like every other set; the game scales them. All wear `feet
 
 The cape hangs from the chest to the hips: give its lower half hip and thigh weights as for the straw capes. Rombald's cord is a loop on the
 body's weights with a knot and two ends on hips.
+
+### Dungeon pieces (`hall_pieces.py`, picture `qc_hall_pieces.jpg`)
+
+Each keeps the size and the pivot of the boxes in `dungeon_build.gd` and `dungeon_piece_*.gd` it stands for. The colour `ember` is lamp amber here.
+
+| Part | Origin | Stands for |
+|---|---|---|
+| `hall_door_l`, `hall_door_r` | middle of the door, on the floor | the two sliding leaves, for a door 2.4 m wide and 3.2 high: scale x to the door |
+| `hall_door_seal` | its middle (y 1.65 on the door) | the paper seal, both faces |
+| `hall_gate` | its top | the hung gate, 2.4 x 3.2 |
+| `hall_counterweight_frame`, `hall_counterweight` | floor; middle of the stone | the counterweight gate's puzzle, rope in the weight |
+| `hall_lever_base`, `hall_lever_arm` | floor; the pivot (put it at y 0.5) | lever |
+| `hall_log_mid`, `hall_log_end` | top of the log, middle | balance log, 0.9 m wide along Z: repeat the 2 m middle, then an end (its cut face is toward -Z; turn one round) |
+| `hall_log_post`, `hall_log_weight` | the log's top; where it hangs | end post; swinging weight, 3.3 m of rope |
+| `hall_lantern_post`, `hall_lantern_post_lit`, `hall_lantern_light` | floor; the light's middle (y 1.75) | lantern line: the light is its own part so it can be lit or dark |
+| `hall_lantern_stand` | floor | floor lantern |
+| `hall_plate` | floor | pressure plate, 1.6 m |
+| `hall_bell`, `hall_gong`, `hall_gong_frame` | middle | bell order; deflect target. Let the frame's posts down by scaling or add a post below |
+| `hall_statue_archer`, `hall_statue_eye` | floor | deflect statue; its eyes are a part of their own |
+| `hall_statue_guard`, `hall_statue_sword` | floor; the grip | sign lock's swordsman: turn the sword to the stroke |
+| `hall_chest`, `hall_chest_lid` | floor; the hinge (put it at y 0.575, z -0.37) | chest |

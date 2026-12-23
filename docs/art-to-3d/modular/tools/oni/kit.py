@@ -954,3 +954,54 @@ def sg_paint(cols):
         c_ = ns["lin"]("#" + hexc)
         MAT[n_].diffuse_color = c_
         MAT[n_].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = c_
+
+
+# ================================================================ things that are built: timbers, turned stone, sheets of paper
+def sg_solid(o):
+    """Weld, close and turn a mesh's faces outward."""
+    b = _sbm.new(); b.from_mesh(o.data)
+    _sbm.ops.remove_doubles(b, verts=b.verts[:], dist=1e-5)
+    if any(e.is_boundary for e in b.edges):
+        _sbm.ops.holes_fill(b, edges=[e for e in b.edges if e.is_boundary], sides=0)
+    _sbm.ops.recalc_face_normals(b, faces=b.faces[:])
+    if b.calc_volume(signed=True) < 0:
+        _sbm.ops.reverse_faces(b, faces=b.faces[:])
+    b.to_mesh(o.data); b.free()
+    return o
+
+
+def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None):
+    """A squared timber with soft edges along a path. w: half-width across, h: half-height along `up`; numbers or one a point. end: colour of its cut ends."""
+    path = [_sV(p) for p in path]
+    n = len(path)
+    ww = w if isinstance(w, (list, tuple)) else [w] * n
+    hh = h if isinstance(h, (list, tuple)) else [h] * n
+
+    def ring(i, along=0.0, inset=0.0):
+        t = (path[min(i + 1, n - 1)] - path[max(i - 1, 0)]).normalized()
+        u = _sV(up); u = (u - t * u.dot(t)).normalized()
+        s = t.cross(u)
+        a, b = max(ww[i] - inset, .0005), max(hh[i] - inset, .0005)
+        k = min(bev, a * .6, b * .6)
+        c = path[i] + t * along
+        return [c + s * x + u * y for x, y in ((-a, -b + k), (-a, b - k), (-a + k, b), (a - k, b), (a, b - k), (a, -b + k), (a - k, -b), (-a + k, -b))]
+    rows = [[path[0]] * 8, ring(0, 0, bev)] + [ring(i, bev if i == 0 else -bev if i == n - 1 else 0) for i in range(n)] + [ring(n - 1, 0, bev), [path[-1]] * 8]
+    k = len(rows)
+    return sg_solid(sg_grid(name, rows, lambda r, c: end if end and r in (0, k - 2) else mat, closed=True, hint=None))
+
+
+def sg_turned(name, c, prof, mat, seg=12, sq=0.0, turn=0.0):
+    """A turned shape on a standing axis at c: prof [(z, r)] from the bottom up. sq=1 makes it four-sided with soft corners. mat(r, c) or a name."""
+    c = _sV(c)
+    rows = []
+    for z, r in prof:
+        row = []
+        for j in range(seg):
+            a = 2 * _sm.pi * (j + .5) / seg + turn
+            k = 1.0
+            if sq:
+                q = max(abs(_sm.sin(a - turn)), abs(_sm.cos(a - turn)))
+                k = 1 + sq * (min(1 / q, 1.27) - 1)
+            row.append(c + _sV((_sm.sin(a) * r * k, _sm.cos(a) * r * k, z)))
+        rows.append(row)
+    return sg_solid(sg_grid(name, rows, mat, closed=True, hint=None))
