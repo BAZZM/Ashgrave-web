@@ -31,7 +31,8 @@ const AMBER := Color("#FFB45E")
 const LAMP := {"a": [2.2, 6.5], "c": [4.5, 13.0]}
 ## One spot colour per region for the Ash Ledger (the rest of the page is paper and ink).
 const SPOT := {"village": Color("#B9893A"), "meadow": Color("#8C9A4A"), "forest": Color("#4F6B4A"), "marsh": Color("#3F7A78"),
-	"quarry": Color("#A0603A"), "ruins": Color("#6A6488"), "ashlands": Color("#C4521E")}
+	"quarry": Color("#A0603A"), "ruins": Color("#6A6488"), "ashlands": Color("#C4521E"),
+	"spa": Color("#B9893A"), "dale": Color("#7A9A4A"), "moor": Color("#7A5E86")}
 
 ## Cinderlight, hand-set per region (docs/ART_BIBLE.md section 2). ground: the soot the land is made of; shade: canopies and
 ## whatever stands against the sky; stone: rock and built stone; accent: the one hue the region is allowed besides ember,
@@ -45,6 +46,9 @@ const CINDER := {
 	"quarry": {"ground": Color("#4A4540"), "shade": Color("#1E1C1B"), "stone": Color("#57514B"), "accent": Color("#E0762A"), "fog": Color("#2F2A26"), "sky": Color("#4E4A48"), "lift": 1.0},
 	"ruins": {"ground": Color("#3E3F45"), "shade": Color("#18191D"), "stone": Color("#55565E"), "accent": Color("#CFC6B4"), "fog": Color("#24252C"), "sky": Color("#444858"), "lift": 0.95},
 	"ashlands": {"ground": Color("#3A3636"), "shade": Color("#120F10"), "stone": Color("#2C2829"), "accent": Color("#FF6A1E"), "fog": Color("#2C1B16"), "sky": Color("#3A3436"), "lift": 0.8},
+	"spa": {"ground": Color("#5E5843"), "shade": Color("#2A2620"), "stone": Color("#59544C"), "accent": Color("#FFCC66"), "fog": Color("#3E3428"), "sky": Color("#7A746A"), "lift": 1.5},
+	"dale": {"ground": Color("#475040"), "shade": Color("#1F241D"), "stone": Color("#4A4945"), "accent": Color("#9CBA5A"), "fog": Color("#2F312A"), "sky": Color("#505860"), "lift": 1.1},
+	"moor": {"ground": Color("#46404A"), "shade": Color("#1D1A20"), "stone": Color("#4A4C55"), "accent": Color("#A884B4"), "fog": Color("#34303A"), "sky": Color("#4E5064"), "lift": 0.95},
 }
 ## Cinderlight inside the Ashgrave: each tier is the pyre seen through something. stone, the tier's own light, smoke, and
 ## the flat light in the air. Tier 4 stands open under the lit cloud.
@@ -67,6 +71,9 @@ const CEL := {
 	"quarry": {"ground": Color("#76829B"), "shade": Color("#2F5A48"), "stone": Color("#69768F"), "fog": Color("#8B9FC2"), "top": Color("#2B3A6B"), "cloud": Color("#DDE3EA"), "glow": 0.8},
 	"ruins": {"ground": Color("#64786F"), "shade": Color("#2A4F48"), "stone": Color("#7C89A3"), "fog": Color("#7F8FB5"), "top": Color("#2A2F62"), "cloud": Color("#C3CBE0"), "glow": 0.8},
 	"ashlands": {"ground": Color("#5A5478"), "shade": Color("#231D42"), "stone": Color("#463F6B"), "fog": Color("#5B4C86"), "top": Color("#1D1740"), "cloud": Color("#8C6BC8"), "glow": 1.3},
+	"spa": {"ground": Color("#B9B096"), "shade": Color("#2F5A48"), "stone": Color("#6F7C96"), "fog": Color("#7F95BD"), "top": Color("#2B3A6B"), "cloud": Color("#DDE3EA"), "glow": 0.8},
+	"dale": {"ground": Color("#5E9156"), "shade": Color("#2F7048"), "stone": Color("#69768F"), "fog": Color("#93B0C2"), "top": Color("#34477C"), "cloud": Color("#EFE7D2"), "glow": 0.6},
+	"moor": {"ground": Color("#7A5E86"), "shade": Color("#43654C"), "stone": Color("#69768F"), "fog": Color("#8F8AA8"), "top": Color("#2C3557"), "cloud": Color("#EFE7D2"), "glow": 0.6},
 }
 ## Kit keys with a colour of their own in the cel look: paper-pale walls between indigo timber, under indigo tiles.
 const CEL_KIT := {"plaster": Color("#DDD3BA"), "wood": Color("#232A47"), "thatch": Color("#3B4A78"), "bark_solo": Color("#2A2F45"),
@@ -508,6 +515,8 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	e.fog_light_color = _a_fog
 	e.fog_density = lerpf(0.008, 0.0025, h) if Land.HEAL.has(b) else 0.0042
+	if b == "moor":
+		e.fog_density = maxf(e.fog_density, 0.006)  # the moor stays misty however calm it gets
 	e.fog_sky_affect = 0.0
 	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_SPIRIT, "moon_dir": MOON_DIR, "moon_on": 1.0, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
 		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud_amount": 0.85,
@@ -529,6 +538,10 @@ const SKY_ART := {
 	"marsh": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
 	"quarry": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
 	"ruins": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
+	# The east land has no paintings of its own: it borrows.
+	"spa": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
+	"dale": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
+	"moor": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
 }
 const SKY_STREAM := "art/"
 ## Where the moon stands: over the north-west, beside the tower as the road from town sees it.
@@ -937,6 +950,9 @@ const AIR := {
 	"quarry": ["#8DB56A", "#EFE7D2", "#EFE7D2"],
 	"ruins": ["#EFE7D2", "#8FA3C4", "#3FE0B0"],
 	"ashlands": ["#8C6BC8", "#463F6B", "#3FE0B0"],
+	"spa": ["#EFE7D2", "#D23A2A", "#FFB347"],
+	"dale": ["#EFE7D2", "#8DB56A", "#8DB56A"],
+	"moor": ["#7A5E86", "#EFE7D2", "#69768F"],
 }
 
 

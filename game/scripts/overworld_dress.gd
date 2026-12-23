@@ -7,8 +7,8 @@ const Look := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")
 
 # The same haunted violet clears with BOOOKINESS (look.gd): SMOKE is a booky region's air, DUSK its sky's lights.
-const SMOKE := {"meadow": Color("#667AB0"), "forest": Color("#34386B"), "marsh": Color("#3F5C7A"), "quarry": Color("#5E6696"), "ruins": Color("#5A4F8A"), "ashlands": Color("#5B3F8F")}
-const DUSK := {"meadow": Color("#9FB0EC"), "forest": Color("#7E86D8"), "marsh": Color("#7FB0C8"), "quarry": Color("#A6BAEA"), "ruins": Color("#B08FE0")}
+const SMOKE := {"meadow": Color("#667AB0"), "forest": Color("#34386B"), "marsh": Color("#3F5C7A"), "quarry": Color("#5E6696"), "ruins": Color("#5A4F8A"), "ashlands": Color("#5B3F8F"), "moor": Color("#5F4A7A")}
+const DUSK := {"meadow": Color("#9FB0EC"), "forest": Color("#7E86D8"), "marsh": Color("#7FB0C8"), "quarry": Color("#A6BAEA"), "ruins": Color("#B08FE0"), "moor": Color("#B49AD0")}
 
 
 ## The cel look's trees (docs/ART_BIBLE_CEL.md): limbs are tubes [points, radius at the foot, at the tip]; an oak's crown
@@ -525,7 +525,7 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 	var v := Vector2.from_angle(spin)
 	var detail := ""
 	match b:
-		"meadow":
+		"meadow", "dale":
 			detail = "rye"
 			if kind == "rock" or (kind == "tree" and n % 2 == 0):
 				_put(list, "fence", p + v * 1.35, -spin, s)
@@ -545,6 +545,8 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 			detail = "shale"
 			if kind == "wall":
 				_put(list, "arch" if n % 3 else "spire", p, spin, s)
+		"moor":
+			detail = "shale" if kind == "rock" else "sedge"
 		"ashlands":
 			detail = "cinders"
 			if kind == "rock" and n % 2 == 0:
@@ -552,7 +554,7 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 	if detail == "" or kind in ["herb", "tnode", "rnode", "chest", "foe", "beast"]:
 		return
 	# Sweeps broken by open passages. Tight to the anchor on road verges.
-	var count := 1 + n % 3 if b in ["meadow", "marsh", "forest"] else 1
+	var count := 1 + n % 3 if b in ["meadow", "dale", "moor", "marsh", "forest"] else 1
 	for i in count:
 		var at := p + v.rotated(2.18 * i) * (0.6 + i * 0.52)
 		_put(list, detail, at, spin + float(i), s * (1.22 - 0.18 * i))

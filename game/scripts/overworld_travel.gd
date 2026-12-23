@@ -3,7 +3,7 @@ extends Node
 # Fast travel between discovered places, chosen on the map screen.
 # The map (world_hud.gd) asks for `markers()` to draw and calls `request(id)` on a tap.
 
-const DESTS := ["hearth", "camp_fire", "scar_anvil", "shrine", "altar", "circle", "watch", "tower"]
+const DESTS := ["hearth", "camp_fire", "scar_anvil", "shrine", "altar", "circle", "watch", "tower", "baths"]
 const FOE_RANGE := 12.0
 const FADE_OUT := 0.3
 const FADE_IN := 0.45

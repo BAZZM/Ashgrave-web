@@ -28,7 +28,8 @@ const GOLD := Color("#FFE3A0")
 
 ## Where a region's foes are looked for when none is in sight.
 const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh": Vector2(-60, 118),
-	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150)}
+	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150),
+	"spa": Vector2(330, 62), "dale": Vector2(270, 40), "moor": Vector2(340, 150)}
 ## Where a gathered material is found (the rest come from foes: loot.json).
 const MAT_AT := {"marigold": Vector2(30, 80), "bogroot": Vector2(-60, 118), "copper_ore": Vector2(120, -10),
 	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(88, 113.5),
