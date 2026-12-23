@@ -3,7 +3,7 @@
 People: Brother Scrawl (502.5,-1), Crag Nipper (509,-3), Mam Shipton (533,30). Rest fire `brim_fire` (fast travel).
 Spots: `desk`, `springs`, `idol`, `needle`.
 
-Foes: `cragrat` Crag Rat (20), `crowlad` Crow Lad (22), boss `dancing_bear` The Dancing Bear (25, at `idol` + (0,-4.5),
+Foes: `cragrat` Crag Rat (20), `crowlad` Crow Lad (22), boss `dancing_bear` The Dancing Bear (25, at `idol` + (6,-5.5),
 only while `brim_bear` is active; that spot must be open ground).
 
 All four quests open after `a1_stair` and any one Toffley quest (`game/data/quests_brim.json`).
