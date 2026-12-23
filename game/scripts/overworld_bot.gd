@@ -146,7 +146,7 @@ func _bot_dir(delta: float) -> Vector3:
 		_bot_step += 1
 		_bot_wait = 0.5
 		return Vector3.ZERO
-	return _walk_to(_next_on_way(best.pos, delta), delta)
+	return _on_way(best.pos, delta)
 
 
 ## The gather bot's way: found on a grid of one unit round houses, trees and water, and again every few seconds (the land
@@ -157,7 +157,7 @@ var _way_to := Vector3.INF
 var _way_age := 0.0
 
 
-func _next_on_way(goal: Vector3, delta: float) -> Vector3:
+func _on_way(goal: Vector3, delta: float) -> Vector3:
 	_way_age += delta
 	if goal != _way_to or _way_age > 8.0 or ow._stuck > 1.0:
 		_way_to = goal
@@ -175,9 +175,18 @@ func _next_on_way(goal: Vector3, delta: float) -> Vector3:
 					grid.set_point_solid(Vector2i(x, z))
 		grid.set_point_solid(a, false)
 		_way = grid.get_id_path(a, b, true).slice(1)
-	while not _way.is_empty() and Vector2(_way[0]).distance_to(Vector2(ow.hero_pos.x, ow.hero_pos.z)) < 0.5:
+	# As far along it as this frame's step goes and no further: a slow machine's step is several cells long, and aiming at
+	# the next cell alone threw the bot past it and back.
+	var here := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	var step := maxf(ow.mover.SPEED * delta, 0.01)
+	while _way.size() > 1 and here.distance_to(_way[0]) < 0.3:
 		_way.pop_front()
-	return goal if _way.is_empty() else Vector3(_way[0].x, 0, _way[0].y)
+	var walked := here.distance_to(_way[0]) if not _way.is_empty() else 0.0
+	while _way.size() > 1 and ow._stuck == 0.0 and walked + Vector2(_way[0]).distance_to(_way[1]) <= step:
+		walked += Vector2(_way[0]).distance_to(_way[1])
+		_way.pop_front()
+	var to := (Vector2(_way[0]) if not _way.is_empty() else Vector2(goal.x, goal.z)) - here
+	return Vector3(to.x, 0, to.y) / maxf(step, to.length())
 
 
 func golden_begin(shot_name: String) -> void:
