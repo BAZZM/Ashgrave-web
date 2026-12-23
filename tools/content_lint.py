@@ -658,6 +658,8 @@ def groups(gr, foes):
         if c > 1.0:
             err("groups: parties.land: the chances for %s in %s add up to %.2f" % (f, region, c))
     for region, who in at_home.items():
+        if not any(r.get("region") == region for r in parties.get("land", [])):
+            continue  # a region with no parties yet (the moor, from the Ilkley land)
         if not any(foes["wild"].get(f, {}).get("role") == "healer" for r in parties.get("land", []) if r.get("region") == region for f in r.get("with", [])):
             err("groups: no party of %s has a healer" % region)
     for i, row in enumerate(parties.get("tower", [])):
