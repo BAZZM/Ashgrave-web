@@ -743,14 +743,14 @@ mends; then again with wrong cuts first.
 hall of the parry as rhythm: war drums that are met beat for beat, and fights that a drum keeps. Kit `drum` (red lacquer,
 brass, indigo plaster). The average robot clears it in about 12 minutes, the perfect one in 6; `par` is 1150.
 
-Three floors on one plan (the Lantern Vault's: a hub, a wing of three rooms to each side that comes back into the hub, an end
-room, a skill vault off the left wing), 9 to 10 rooms each:
+Three floors, each on a plan of its own (10, 11 and 10 rooms; `tools/halls/hollow_drum_gen.py` writes floors 2 and 3, so a
+plan can be changed there):
 
-| Floor | Left wing | Right wing | End |
-|---|---|---|---|
-| 1 | a held row, a gong to ring with a turned bolt, **call-and-answer drums** | **drums twice over, quicker**, a pair fought to the beat, a slinger | The Tally Drummer (elite, to the beat) |
-| 2 | two foes under bells, **drums whose misses wake a sleeper** (phrase not written up), a counterweight shutter | **echo drums**, a pair with a healer to the beat, a dark room where only the beat is left | The Second Stick (elite, no dodge, quicker beat) |
-| 3 | an elite to the beat, **the long roll** (six beats, twice, quicker), a gong | **memory drums** (five), three under bells to the beat, a sworn fight | **the last bar** (eight beats at 0.66 s, not written up), then Old Thunderhide |
+| Floor | Plan | What is there |
+|---|---|---|
+| 1 The Stretching Hall | a hub with a wing of three rooms to each side that comes back into it (the Lantern Vault's plan) | west: a held row, a gong to ring with a turned bolt, **call-and-answer drums**; east: **drums twice over, quicker**, a pair fought to the beat, a slinger; The Tally Drummer (elite, to the beat) |
+| 2 The Ring | eight rooms in a ring about **the drum pit**, whose stepped drumhead holds the stair | west way round: two under bells, **drums whose misses wake a sleeper**, the counterweight shutter; east way round: **echo drums**, a pair with a healer to the beat, a dark room where only the beat is left. Both ways meet in the north gallery. The pit's door in the hub is a **sign door with blank charms: its order is the phrase of the echo drums next door** (`clue: "drum"`, nothing drawn; a solved echo drum plays its call again for LISTEN). Cut, it also opens the pit's north door, the short way back to the shrine. The Second Stick (elite, no dodge, quicker beat) stands on the drumhead; the stair also waits for the two bars (the shutter, the hand in the dark). **Secret**: dusty drums in the north gallery (the sign backwards) open The Maker's Bench |
+| 3 The Processional | an avenue of three great rooms running north and climbing (1.2 m a ramp) to the boss's loft, a chapel to either side of the first two | first room: the Hide Keeper (elite, to the beat) holds the avenue; west chapels: **the long roll** (six beats, twice, quicker), then a gong; east chapels: **memory drums** (five), then a sworn fight. Each far chapel has a barred door back into the avenue (the short way). Second room: three under bells to the beat; its far door wants the bells, the gong and the oath. Third: **the last bar** (eight beats at 0.66 s, not written up), then Old Thunderhide, 2.4 m above the hub |
 
 Old Thunderhide keeps `stands`: three stands, each under `tempo` with a quicker drum (1.0, 0.8, 0.62 s).
 

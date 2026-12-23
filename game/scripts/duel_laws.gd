@@ -36,7 +36,7 @@ const LAWS := {
 	"stands": ["THREE STANDS", "It will not open at the first broken guard. Each one costs it a stand."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
 	"regrow": ["REGROWTH", "Left in peace, it mends. Keep at its guard."],
-	"tempo": ["THE DRUM", "The drum keeps this fight. Its blows begin on the beat, and a cut on the beat bites deeper."],
+	"tempo": ["THE DRUM", "The drum keeps this fight. Cut on the beat."],
 	"brittle": ["BRITTLE", "Brittle: all here is glass. Every blow that lands counts for more, yours and theirs."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
