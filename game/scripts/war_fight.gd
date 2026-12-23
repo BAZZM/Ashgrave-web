@@ -473,7 +473,7 @@ func draw(h: WorldHud) -> void:
 		h.draw_rect(Rect2(Vector2.ZERO, s), col)
 	if lock != "":
 		var keys := "Swipe: strike     Hold: guard     Tap: dodge     Swipe up: deflect" if Look.touch() else "J strike     K heavy     F guard     Shift dodge     Q deflect"
-		h._text(keys, Vector2(s.x * 0.5, 190.0 if war.has_method("figure") else 132.0), 16, Color(1, 1, 1, 0.6))
+		h._text(keys, Vector2(s.x * 0.5, 222.0 if war.has_method("figure") else 132.0), 16, Color(1, 1, 1, 0.6))
 
 
 ## The ink tell over whoever is winding up at the hero (or over the hero for an arrow): the stroke fills through the
