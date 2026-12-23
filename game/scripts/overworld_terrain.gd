@@ -563,6 +563,7 @@ func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
 		Kit.dress().finish(_job)
+		Kit.spots().gates(_job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
@@ -726,7 +727,7 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			var shape := "rock" + _variant(p, 2)
+			var shape := "rock" + _variant(p, 3 if Kit.dressed() else 2)
 			tint = tint.darkened(rng.randf() * 0.2)
 			var squash := rng.randf_range(0.7, 1.6)
 			_scatter(multi, shape, "stone", tint, p, spin, size * 1.3, squash)
@@ -782,12 +783,15 @@ func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: 
 	n.position = pos
 	n.rotation.y = spin
 	chunk.root.add_child(n)
-	var box := BoxMesh.new()
-	box.size = Vector3(1.1, 0.7, 0.7)
-	Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
-	var band := BoxMesh.new()
-	band.size = Vector3(0.14, 0.76, 0.76)
-	Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
+	if Kit.dressed():
+		Kit.spots().add(n, [["chest", Transform3D.IDENTITY]])
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(1.1, 0.7, 0.7)
+		Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+		var band := BoxMesh.new()
+		band.size = Vector3(0.14, 0.76, 0.76)
+		Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
 	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
 	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 

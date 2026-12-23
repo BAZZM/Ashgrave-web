@@ -87,6 +87,8 @@ where work is integrated, and that file says who owns which files.
   names the same way.
 - `tools/build.py` — packs `game/` and updates `index.html`.
 - `tools/desktop.py` — the Windows/Linux desktop build (stock Godot template + one pack, into `dist/`, not committed); `docs/DESKTOP.md`, with the Steam costs and plan. `.github/workflows/desktop.yml` runs it on demand. `game/scripts/desk*.gd` run only there (the `Desk` autoload is added in the desktop pack alone): the settings screen, the gamepad, the self-updater (`desk_update.gd`; a release tagged `desktop-v*` is what updates installed games). `tools/desktop/` holds the icon and the installer script.
+- `tools/tailor_*.py` — the figures' pieces (`models/mod_*.glb`): `tailor_modular`, `tailor_gear`, `tailor_lineage`, `tailor_import`, `tailor_cast`, run in that order. `tailor_import.py` rigs the parts drawn in Blender (`tools/parts/oni/`, plain meshes), `tailor_round.py` rounds every piece as it is saved, `tailor_hems.py` closes torn hems in source pieces. To see a figure move: `--looktest=proof-line --proof-figs=NAME --rig --proof-move=walk|run|fight`.
+- `tools/land_parts.py` — the land's pieces drawn in Blender (`tools/parts/rocks/`: gates, pines, gritstone) into `game/assets/land_parts.json`; `overworld_spots.gd` draws them on the desktop tier (`piece(key)`, `scatter_mesh(key)`, `GATES`).
 - `tools/smoke.js` — loads the build in headless Chromium, fails on script errors.
 - `tools/check.js` — runs the game's built-in bots as pass/fail scenarios.
 - `tools/midgame.js`, `game/scripts/test_start.gd` — test starts (`--start=act2|act3`, a mid-game save kept apart from the player's own) and the runner that measures the mid and late game with them; `docs/TEST_START.md`.
