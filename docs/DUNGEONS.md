@@ -678,3 +678,54 @@ Draws: a floor's rooms are all drawn at once while in view, and each figure cost
 pieces, or two foes with one, a floor keep it under 200; the small shapes throw no shadow and are not drawn past 26 m for that.
 
 Not built: elements on the bolts or bells, a dark room outside the duel (give the room `"lamps": []`).
+
+## The Glass Kiln
+
+`glass_kiln`, level 24, under the Glass Fields; its door stands at (-33, -160), east of the place `glass` and outside its ring, where Big Gaz
+waits in Act 3. The door asks for Blade 24, Guard 20 and Agility 16; blows in it are `ember`. Kit `glass` (`dungeon_dress.gd KITS`): sooty kiln
+brick, panes of pale blue-green glass and of kiln amber in the walls. Its verb is the **dodge**, which no other hall's piece asks for. Gear,
+drops, outfits and a rumour quest are the gear thread's; the reward is garlic only until it has a set.
+
+| Floor | Rooms | What is there |
+|---|---|---|
+| 1 The Cooling Sheds | 8 | West: a pair to beat, **The First Pipes** (one wide slow band: the lesson), the yard's lever. East: a lantern line, a pair at the Long Bench under `brittle`. North: The Gaffer (elite) keeps the stair. South: a vault behind set slag (mine) |
+| 2 The Blowing Floor | 9 | West: a sign lock, **The Long Pipes** (a pulse of four bands, a rest, then a wave of five that runs at the hero), a duel under `brittle`. East: a gong to deflect a bolt onto, **The Pipe Walk** (two pulses with a lever on the plain floor between them), a side room. North: The Journeyman (elite, `brittle`). South: a vault behind kiln wood (chop) |
+| 3 The Kiln | 10 | West: a pair in the dark, **The Quick Pipes** (a wave of six), the damper's lever. East: a lantern line of two, a pair in the Slag Pit under `brittle`. North: **The Throat** (a gallery on the main way, pulsing every 1.1 s), The Annealer (elite, `brittle`), then **The Glassblower** in three stands: `brittle`, `dark`, both |
+
+Each floor is a hub with a shrine, two wings whose far ends hold the two bars of the north door, an elite before the stair, and one side vault.
+`return`: `brittle`, `dark`, `oath`.
+
+### The piece `shards`
+
+A walkway cut into bands. The pipes at the walls of a band glow (a line grows across the floor from both walls), then loose a sheet of glass across
+it. A press (SPACE, a click, a tap; the piece holds the input with `walk` on while the hero is among the bands) is the duel's dodge: a dash the way
+the hero faces for `Duel.DODGE_TIME`, safe for `Duel.DODGE_IFRAME` of it (Agility widens it as it does every window of the halls), paid for with the
+duel's dodge charges (`Run.stats().dodge_max`, `dodge_regen`; the bar shows them). A sheet that finds the hero in its band outside a dodge takes
+`dmg`, sets the hero down at the end they came in by and counts a failed try. Nobody runs or jumps among the glass (`pace`; give the room `no_jump`).
+The room is the walkway: `"pillars": false`, and two metres of plain floor at each end of `rect`.
+
+| Data | Default | |
+|---|---|---|
+| `rect` | | the gallery, absolute; it runs along its longer side |
+| `lines` | | the middle of each band, metres from the low end (the west, or the north). No band, no glass: a gap is a rest, and there the hands are free (a lever can stand in one) |
+| `thick` | 3.0 | a band's depth along the way |
+| `period` | 1.2 | seconds between two sheets of a band |
+| `stagger`, `pattern` | 0, none | band i looses `stagger` x `pattern[i]` (or x i) seconds after the first. None: the whole run pulses as one. `[0, 1, 2, ...]`: a wave; let it run at the hero, so that the band a dodge lands in has just loosed |
+| `tell` | 0.7 | seconds of glow |
+| `blow` | 0.12 | seconds a sheet is in the air; the window for the press is the safe time less this |
+| `dmg` | 0.05 | share of full health |
+| `pace` | 0.5 | share of the walk |
+| `dash` | 3.4 | metres a dodge carries |
+| `calm` | false | once crossed, spent (a dead-end wing the hero must come back through) |
+
+At the defaults a band cannot be walked through between two of its sheets (3.0 m at 2.75 m/s is 1.09 s of a 1.2 s period), so it is the dodge that
+is asked for and not patience; a wider, slower band (`thick` 7, `period` 2.4) teaches. With three charges and 0.6 back a second, about four dodges in
+a row are to be had, then a rest: lay the gaps by that. Lines: `HALL piece=<id> type=shards gust=<n> grade=perfect|ok|hit left_ms=<ms the press came
+before the sheet>` and `result=crossed|hit|back ... safe_ms= blow_ms= tell_ms= period_ms= bands=`. The robot stands at the edge of a band about to
+loose, as a person would, and dodges at its player's moment; `--hallmiss=<n>` lets the first n sheets through. Proved in `test_glass`
+(`node tools/check.js hall-glass`).
+
+### The law `brittle`
+
+Everything here is glass: every cut that lands does `cut` (1.4) times its harm, and every blow the hero takes `hurt` (1.4) times. Asked through
+`value("cut")` and `value("hurt")` only; under `stands` the cut is still held to the stand's share.
