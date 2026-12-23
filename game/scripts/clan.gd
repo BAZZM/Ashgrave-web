@@ -19,21 +19,40 @@ const MASKS := ["fox", "helm", "reed", "crow"]
 const CORDS := {"vermilion": Color("#D23A2A"), "indigo": Color("#4A5CA8"), "pine": Color("#4F8A5B"), "brass": Color("#D9A441"), "paper": Color("#EFE7D2")}
 const STAGES := ["Camp", "Timber fort", "Stone fort", "Keep"]
 const NAME_MAX := 18
-const SAFE := 3 * 86400
 const LOG_MAX := 40
-## How much the camp's small vault holds, all kinds together.
+
+## ---- Tuning: every price, strength and limit of a clan's fort is here and nowhere else.
+##
+## What the claim's edge is made of, stretch by stretch: 20 stretches, each with this health, for this much from the vault.
+## What the old stretch was made of comes back out of it. A paid stretch goes up from the health it had: hammered, not instant.
+const TIERS := [
+	{"name": "fence", "health": 100, "cost": {}},
+	{"name": "timber", "health": 300, "cost": {"oak_log": 3}},
+	{"name": "stone", "health": 900, "cost": {"copper_ore": 4}},
+	{"name": "iron", "health": 1800, "cost": {"iron_ore": 4, "oak_log": 2}},
+]
+## How much the vault holds at each of STAGES, all kinds together.
 const ROOM := [200, 600, 1500, 4000]
-## What the claim's edge is made of, stretch by stretch. A paid stretch goes up from the health it had: hammered, not instant.
-const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
+## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
+## banner ("standard") is the ward's post, and its keep ("tenshu") locks the vault: their harm is kept under POST and KEEP.
+const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200, "tenshu": 1200}
+## What putting a broken banner or keep up again takes; part of it for part of the damage. The keep's first time is free.
+const POST_COST := {"oak_log": 3}
+const KEEP_COST := {"oak_log": 20, "iron_ore": 12}
+## Seconds of hammering, with a member on the land, that put a whole stretch or building up, and the keep.
+const RISE := 6.0
+const KEEP_RISE := 24.0
+const SAFE := 3 * 86400
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
-## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
-## banner ("standard") is the ward's post: its harm is kept under POST.
-const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200}
+
+## ---- Names
 const POST := "post"
-const POST_COST := {"oak_log": 3}
+const KEEP := "keep"
+## The camp's own pieces that can be struck: where their harm is kept, the piece and what mending takes.
+const OWN := {POST: ["standard", POST_COST], KEEP: ["tenshu", KEEP_COST]}
 const NO_NEED := "Nothing here needs it"
-const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"]]
+const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"], ["bastion", "keepgate"]]
 
 
 static func square_at(x: float, z: float) -> Array:
@@ -111,7 +130,10 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 					done += 1
 				elif why != "-":
 					no = why
+			var was: int = s.stage
 			s.stage = stage_of(s)
+			if s.stage == STAGES.size() - 1 and was < s.stage:
+				s.harm[KEEP] = ["tenshu", 0, BUILT.tenshu]  # the ring is paid for: the keep goes up over the vault
 			return "" if done > 0 else no
 		"patch":
 			var e: Array = s.harm.get(c.key, [])
@@ -304,6 +326,15 @@ static func post(s: Dictionary) -> int:
 	return s.get("harm", {}).get(POST, ["standard", BUILT.standard])[1]
 
 
+## The keep's health: 0 while the clan has none, before it is up and once it is down. While it stands nobody robs the vault.
+static func keep(s: Dictionary) -> int:
+	return s.get("harm", {}).get(KEEP, ["tenshu", BUILT.tenshu])[1] if int(s.get("stage", 0)) >= STAGES.size() - 1 else 0
+
+
+static func keep_stands(s: Dictionary) -> bool:
+	return keep(s) > 0
+
+
 ## Goods into the vault (sign 1) or out of it (-1), whatever the room.
 static func _move(s: Dictionary, goods: Dictionary, sign: int) -> void:
 	for id in goods:
@@ -391,7 +422,7 @@ static func _pieces(raw: Variant) -> Array:
 
 
 ## The camp that stands on the claim, as pieces of the building grid (overworld_build.gd): a fence round the square with a
-## gate in the middle of one side, the clan's standard and its vault. Worked out from the state, so nothing of it is saved.
+## gate in the middle of one side, the clan's standard, its vault and, at the last stage, the keep over it. Worked out from the state, so nothing of it is saved.
 static func camp(s: Dictionary) -> Array:
 	var out: Array = []
 	for i in CELLS:
@@ -402,4 +433,7 @@ static func camp(s: Dictionary) -> Array:
 	var mid := [int((s.claims[0][0] + 0.5) * SQUARE), int((s.claims[0][1] + 0.5) * SQUARE)]
 	out.append(["standard", mid[0], mid[1], int(s.gate)])
 	out.append(["vault", s.vault.at[0], s.vault.at[1], int(s.gate)])
+	if int(s.get("stage", 0)) >= STAGES.size() - 1:
+		# Over the vault, but clear of the walls when the vault is near a corner.
+		out.append(["tenshu", clampi(s.vault.at[0], mid[0] - 6, mid[0] + 6), clampi(s.vault.at[1], mid[1] - 6, mid[1] + 6), int(s.gate)])
 	return out

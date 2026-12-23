@@ -69,6 +69,9 @@ static func mesh(key: String) -> Mesh:
 		"reed": m = MeshKit.lathe([[0.05, 0.0], [0.035, 1.3], [0.07, 1.45], [0.0, 1.7]], 4)
 		"herb": m = MeshKit.lathe([[0.0, 0.0], [0.05, 0.05], [0.03, 0.34], [0.17, 0.42], [0.0, 0.5]], 6)
 		"roof": m = MeshKit.lathe([[5.6, 0.0], [0.0, 2.9]], 4)
+		# A roof of four sides over a storey 1 wide, 1 high, its foot at 0 and its eaves past the storey: a clan's keep.
+		"hip":
+			m = MeshKit.merge([[[MeshKit.lathe([[0.0, -0.06], [0.95, -0.02], [0.96, 0.05], [0.5, 0.34], [0.0, 1.0]], 4), Transform3D(Basis(Vector3.UP, PI * 0.25), Vector3.ZERO), Color.WHITE]]])
 		# A gable roof: a closed triangular prism, ridge along z, base at y -0.5 (overworld_places.gd _home).
 		"gable":
 			m = PrismMesh.new()

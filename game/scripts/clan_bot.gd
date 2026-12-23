@@ -1,7 +1,7 @@
 extends RefCounted
 ## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
 ## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
-## round trip, the walls raised, broken and mended, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+## round trip, the walls raised, broken and mended, the keep over the vault, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
 
@@ -111,7 +111,7 @@ func _walls(c, x0: float, z0: float) -> void:
 	while not ow.build.wear.is_empty() and rounds < 400:
 		c.hammer(1.0)
 		rounds += 1
-	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and c.raise_all() != "" and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
+	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
 	# With the hero by the wall the camera stays on their side of it.
 	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 18.0), z0 + 18.0)
 	var line: float = ow.terrain.clear_line(by, by + Vector3(4, 3.3, 6.6))
@@ -132,6 +132,55 @@ func _walls(c, x0: float, z0: float) -> void:
 	for i in 12:
 		c.hammer(1.0)
 	_say("breach", shut and gap and kept == [2, 0, 0] and mended == "" and st.vault.items.is_empty() and ow.terrain._blocked(at) and Clan.wall(st, key) == [2, 900, 900], "shut=%s gap=%s kept=%s why='%s'" % [shut, gap, kept, mended])
+
+
+## The last stage: iron all round, then the keep rises over the vault, locks it, comes down and is mended.
+func _keep(c) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var wheel: Array = (load("res://scripts/overworld_build_wheel.gd") as GDScript).get_script_constant_map().RAISES
+	var fits: bool = wheel == Clan.TIERS.slice(1).map(func(t): return t.name) + ["mend"] and Clan.EDGE.size() == Clan.TIERS.size() and Clan.ROOM.size() == Clan.STAGES.size()
+	var before: bool = not Clan.keep_stands(st)
+	st.vault.items = {"iron_ore": 80, "oak_log": 40}
+	var no: String = c.raise_all()
+	var pieces: Array = b.camp.filter(func(p): return p[0] == "tenshu")
+	var rising: bool = pieces.size() == 1 and Clan.keep(st) == 0 and b._whole(pieces[0]) == 0.0
+	if pieces.is_empty():
+		_say("keep", false, "why='%s' stage=%d" % [no, st.stage])
+		return
+	var secs := 0
+	while not b.wear.is_empty() and secs < 400:
+		c.hammer(1.0)
+		secs += 1
+	var most: bool = c.next_job().left == 0 and c.raise_all() != "" and Clan.room(st) == Clan.ROOM[3]
+	_say("keep", fits and before and no == "" and st.stage == 3 and rising and secs < 120 and Clan.keep_stands(st) and Clan.keep(st) == Clan.BUILT.tenshu and st.vault.items == {"copper_ore": 80} and most, "why='%s' seconds=%d keep=%d vault=%s" % [no, secs, Clan.keep(st), st.vault.items])
+	# In under it to the vault, on two feet, with a roof overhead; its legs stop a body.
+	var o: Vector2 = b.centre(pieces[0])
+	var v := Vector2(st.vault.at[0], st.vault.at[1])
+	var by := Vector3(v.x, 0, v.y + 1.6)
+	by.y = ow.walk_y(by.x, by.z)
+	var under: bool = not ow.terrain._blocked(by) and ow.terrain.ceiling(by.x, by.z, by.y) < by.y + 6.0
+	var leg: bool = ow.terrain._blocked(Vector3(o.x + 2.35, 0, o.y + 2.35))
+	# Struck from outside, high on its wall; down it goes; what a save keeps of it; mending costs its own price.
+	var at := Vector3(o.x + 2.9, b._base(pieces[0]) + 5.5, o.y)
+	var miss: Dictionary = c.strike(at + Vector3(0, 30, 0), 100)
+	var one: Dictionary = c.strike(at, 100)
+	var two: Dictionary = c.strike(at, 5000)
+	var saved: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(st)))
+	var down: bool = two.get("down", false) and not Clan.keep_stands(st) and not Clan.keep_stands(saved) and saved.harm == st.harm and not ow.terrain._blocked(Vector3(o.x + 2.35, 0, o.y + 2.35))
+	st.vault.items = Clan.KEEP_COST.duplicate()
+	var bill: Dictionary = c.mending()
+	var mended: String = c.mend_all()
+	for i in 40:
+		c.hammer(1.0)
+	_say("tower", under and leg and miss.is_empty() and one.get("key") == Clan.KEEP and one.health == Clan.BUILT.tenshu - 100 and down and bill == {"left": 1, "cost": Clan.KEEP_COST} and mended == "" and Clan.keep(st) == Clan.BUILT.tenshu
+		and st.vault.items.is_empty() and st.harm.is_empty() and b.wear.is_empty(), "under=%s leg=%s miss=%s one=%s two=%s bill=%s why='%s'" % [under, leg, miss, one, two, bill, mended])
+	# The checks that follow want the stone fort back.
+	st.stage = 2
+	st.walls = {}
+	for k in Clan.edge(st):
+		st.walls[k] = [2, 900, 900]
+	c._show()
 
 
 ## A hut built by hand is kept as a plan, stamped down turned, paid for by the vault, goes up by itself, and is called off.
@@ -349,6 +398,7 @@ func run() -> void:
 	var broken: Dictionary = Clan.clean({"v": 1, "name": "x"})
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
 	await _walls(c, x0, z0)
+	_keep(c)
 	_plans(c, sq)
 	_harm(c, sq)
 	st = Run.data.clan
