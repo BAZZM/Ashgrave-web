@@ -41,6 +41,7 @@ INDEX = ROOT / "index.html"
 GODOT_VERSION = (4, 5, 2)
 ALIGN = 16
 TEX_DIR = "assets/textures/"
+LAND_DIR = "land/"  # the drawn map pieces (tools/land_parts.py): a small pack of their own, land_<hash>.wasm, for the desktop tier
 DESK_DIR = "desk/"  # desktop-only assets: all of it goes in the add-on (addon_paths)
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)
@@ -146,17 +147,19 @@ def addon_paths() -> set:
 
 
 def build_pack(with_looktest: bool = False, part: str = "core") -> bytes:
-    """part "core": what every device downloads; "desk": the desktop add-on (addon_paths). --looktest packs everything in core."""
+    """part "core": what every device downloads; "desk": the desktop add-on (addon_paths); "land": LAND_DIR. --looktest packs everything in core."""
     # Build 22: the rig is the game's figures, so every pack holds it and the grain its shader reads (RIG_TEXTURES).
     skip = set() if with_looktest else look_test_only(True)
     if not with_looktest:
         skip |= rig_paths(probe_only=True)  # only the look test uses the KayKit probe's imports
     addon = set() if with_looktest else addon_paths()
+    def part_of(rel: str) -> str:
+        return "core" if with_looktest else "land" if rel.startswith(LAND_DIR) else "desk" if rel in addon else "core"
     files = sorted(
         (p.relative_to(GAME).as_posix(), packed_bytes(p))
         for p in GAME.rglob("*")
         if p.is_file() and p.relative_to(GAME).as_posix() not in skip
-        and ((p.relative_to(GAME).as_posix() in addon) == (part == "desk"))
+        and part_of(p.relative_to(GAME).as_posix()) == part
     )
     return pack_files(files)
 
@@ -240,6 +243,8 @@ def main() -> int:
     looktest = "--looktest" in sys.argv
     pack = build_pack(looktest)
     desk = b"" if looktest else build_pack(False, "desk")
+    land = b"" if looktest else build_pack(False, "land")
+    lname = "land_%s.wasm" % hashlib.sha1(land).hexdigest()[:10] if land else ""
     name = "game_%s.wasm" % hashlib.sha1(pack).hexdigest()[:10]
     dname = "desk_%s.wasm" % hashlib.sha1(desk).hexdigest()[:10] if desk else ""
     html = INDEX.read_text()
@@ -252,6 +257,8 @@ def main() -> int:
     # add-on on the Full tier whatever the look; with 0 only a non-cel look fetches it (the textures alone are look-bound).
     desk_all = any(f.is_file() and f.name != "README.txt" for f in (GAME / DESK_DIR).rglob("*")) if (GAME / DESK_DIR).is_dir() else False
     new_html = new_html.replace(m.group(0), 'var DESK="%s",DESK_SIZE=%d,DESK_ALL=%d;' % (dname, len(desk), int(desk_all)))
+    new_html, n = re.subn(r'var LAND="[^"]*",LAND_SIZE=\d+;', 'var LAND="%s",LAND_SIZE=%d;' % (lname, len(land)), new_html)
+    assert n == 1, "index.html no longer names the drawn map pieces (var LAND=...)"
     new_html = splash_html(new_html)
     new_html, n = re.subn(r'"(\w+)\.pck":\d+', lambda m: '"%s.pck":%d' % (m.group(1), len(pack)), new_html)
     assert n == 1, "index.html no longer has the pack size in GODOT_CONFIG"
@@ -260,20 +267,24 @@ def main() -> int:
         # The page must be exactly what a build would write (pack names and sizes, the add-on's name, size and DESK_ALL),
         # and both packs present with the bytes a build makes; a missing file reads as stale.
         same = lambda f, b: (ROOT / f).is_file() and (ROOT / f).read_bytes() == b
-        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk))
+        ok = new_html == html and same(name, pack) and (not dname or same(dname, desk)) and (not lname or same(lname, land))
         print("up to date" if ok else "stale: run tools/build.py")
         return 0 if ok else 1
 
-    for old in list(ROOT.glob("game_*.wasm")) + list(ROOT.glob("desk_*.wasm")):
-        if old.name not in (name, dname):
+    for old in list(ROOT.glob("game_*.wasm")) + list(ROOT.glob("desk_*.wasm")) + list(ROOT.glob("land_*.wasm")):
+        if old.name not in (name, dname, lname):
             old.unlink()
     (ROOT / name).write_bytes(pack)
     if dname:
         (ROOT / dname).write_bytes(desk)
+    if lname:
+        (ROOT / lname).write_bytes(land)
     INDEX.write_text(new_html)
     print("%s  %d bytes  (was %s)" % (name, len(pack), current))
     if dname:
         print("%s  %d bytes  (desktop add-on; was %s)" % (dname, len(desk), dcurrent or "none"))
+    if lname:
+        print("%s  %d bytes  (drawn map pieces, desktop tier)" % (lname, len(land)))
     return 0
 
 

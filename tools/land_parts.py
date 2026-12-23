@@ -2,8 +2,8 @@
 """Pack the map pieces drawn in Blender (plain meshes, flat colours, metres, foot on the ground) for
 game/scripts/overworld_spots.gd, which draws them on the desktop tier:
 
-  tools/parts/rocks/*.glb  the land's gates, pines, rocks and wayside things  -> game/assets/land_parts.bin
-  tools/parts/town/*.glb   Ballusbag's houses, walls and bridges              -> game/assets/town_parts.bin
+  tools/parts/rocks/*.glb  the land's gates, pines, rocks and wayside things  -> game/land/land_parts.bin
+  tools/parts/town/*.glb   Ballusbag's houses, walls and bridges              -> game/land/town_parts.bin
 
 The first line of a file is JSON, {piece: {"at": where its bytes start after that line, "v": corners, "t": triangles,
 "col": [colour name, triangles, its colour in the part], in order}}. A piece's bytes, laid out so that the download's
@@ -19,7 +19,7 @@ import numpy as np
 from tailor_import import plain
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / "game" / "assets"
+OUT = HERE.parent / "game" / "land"
 
 
 def shown(linear):

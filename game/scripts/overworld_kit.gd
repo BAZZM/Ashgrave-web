@@ -170,7 +170,7 @@ const LEAF_LIFT := 0.42
 
 
 static func dressed() -> bool:
-	return Look.cel() and not Look.lean()
+	return Look.cel() and not Look.lean() and Run.Quality.land()
 
 
 static func dress() -> GDScript:

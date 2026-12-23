@@ -302,7 +302,7 @@ and `?quality=full` or `?quality=safe` overrides it for one visit.
 
 | | Desktop (Full) | Phone (Safe) |
 |---|---|---|
-| Download | core pack + engine; in a look that is not the cel one, also the add-on (`desk_<hash>.wasm`) | core pack + engine |
+| Download | core pack + engine + the drawn map pieces (`land_<hash>.wasm`, 0.2 MB); in a look that is not the cel one, also the add-on (`desk_<hash>.wasm`) | core pack + engine |
 | Ground, water, tree and rig grain textures | only in the looks that are not the cel one (`?look=a`, `?look=classic`), from the add-on; the default cel look draws flat | no (flat colour) |
 | Shadows, shadow atlas | on, 1024 | off, released |
 | Pixel-ratio cap | 2 | 1.5 |
@@ -316,6 +316,13 @@ and `?quality=full` or `?quality=safe` overrides it for one visit.
 beside the game pack and hands it to the engine as `desk.pck` before the engine starts. `Quality.addon()` mounts it the
 first time a texture is asked for (`TexKit.tex`, `RigVisual._detail_tex`); if it is absent or the fetch failed the game
 draws flat, as Safe.
+
+`land_<hash>.wasm` is a second small add-on, `game/land/`: the town and land pieces drawn in Blender
+(`tools/land_parts.py`). The page fetches it on the Full tier in every look and the game mounts it (`Quality.land()`);
+without it `Kit.dressed()` is false and the land is drawn plain, as on a phone.
+
+On the phone tier everyone but the hero is joined with fewer corners (`mj_figure.gd` `_weld`: townsfolk to 4 cm, foes to
+2 cm, heads to 1.4 cm), which gives back the video memory the rounded clothes cost.
 
 **Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
 flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:

@@ -1817,6 +1817,11 @@ func _merge() -> void:
 	joined.name = "MJMerged"
 	var mats: Array = []
 	var line := {}  # the ink line's own mesh, gathered from every surface that has one
+	var cells := {}  # _weld's: one place for all surfaces, or they would part at a colour's edge
+	var heads := {}
+	for b in binds.size():
+		if String(binds[b][0]).to_lower().contains("head"):
+			heads[b] = true
 	for key in groups:
 		var g: Dictionary = groups[key]
 		var arr: Array = []
@@ -1861,6 +1866,8 @@ func _merge() -> void:
 				one[Mesh.ARRAY_VERTEX] = g.bs[s][0]
 				one[Mesh.ARRAY_NORMAL] = g.bs[s][1]
 				bs.append(one)
+		if _light and not _hero:
+			arr = _weld(arr, wide, cells, heads, 0.04 if "npc_" in _wear_src else 0.02)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
 		out.surface_set_material(mats.size(), g.mat)
 		if g.inked:
@@ -1896,6 +1903,78 @@ func _merge() -> void:
 	if dbg:
 		print("MJ merge %s: %d meshes joined over %d frames (longest part %d ms), surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
 			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
+
+
+## A joined surface with its corners drawn together, for the phone tier: everyone but the hero is some 150 pixels tall there, and
+## the round edges the desktop shows cost video memory for each figure. Corners within a cube `cell` wide (at most WELD_HEAD on
+## the head; foes, seen close in a duel, take a finer one than townsfolk) that face about the same way become one; `cells` keeps the place and bones of a cube's first corner for all of a
+## figure's surfaces, so none part.
+const WELD_HEAD := 0.014
+static func _weld(arr: Array, wide: int, cells: Dictionary, heads: Dictionary, cell: float) -> Array:
+	var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+	var w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+	var o_pos := PackedVector3Array()
+	var o_nor := PackedVector3Array()
+	var o_bones := PackedInt32Array()
+	var o_w := PackedFloat32Array()
+	var from := PackedInt32Array()
+	var place := PackedInt32Array()
+	var mine := PackedInt32Array()
+	mine.resize(pos.size())
+	var at := {}
+	for i in pos.size():
+		var top := 0
+		for j in range(1, wide):
+			if w[i * wide + j] > w[i * wide + top]:
+				top = j
+		var head := heads.has(bones[i * wide + top])
+		# The bone is in the key: two shins that touch at rest are not one.
+		var c := Vector3i((pos[i] / (WELD_HEAD if head else cell)).round()) + Vector3i(0, 100000 * bones[i * wide + top], 0)
+		if not cells.has(c):
+			cells[c] = [pos[i], bones.slice(i * wide, i * wide + wide), w.slice(i * wide, i * wide + wide), cells.size()]
+		var f := Vector3i((nor[i] * 0.6).round()) + Vector3i.ONE  # which of 27 ways it faces
+		var k := Vector4i(c.x, c.y, c.z, f.x + f.y * 3 + f.z * 9)
+		var id: int = at.get(k, -1)
+		if id < 0:
+			id = at.size()
+			at[k] = id
+			var one: Array = cells[c]
+			o_pos.append(one[0])
+			o_nor.append(nor[i])
+			o_bones.append_array(one[1])
+			o_w.append_array(one[2])
+			from.append(i)
+			place.append(one[3])
+		mine[i] = id
+	var idx := PackedInt32Array()
+	var was: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	for t in range(0, was.size() - 2, 3):
+		var a := mine[was[t]]
+		var b := mine[was[t + 1]]
+		var d := mine[was[t + 2]]
+		if place[a] != place[b] and place[b] != place[d] and place[a] != place[d]:
+			idx.append_array([a, b, d])
+	if idx.is_empty():
+		return arr
+	var res := arr.duplicate()
+	res[Mesh.ARRAY_VERTEX] = o_pos
+	res[Mesh.ARRAY_NORMAL] = o_nor
+	res[Mesh.ARRAY_BONES] = o_bones
+	res[Mesh.ARRAY_WEIGHTS] = o_w
+	res[Mesh.ARRAY_INDEX] = idx
+	if arr[Mesh.ARRAY_COLOR] != null:
+		var col := PackedColorArray()
+		for i in from:
+			col.append(arr[Mesh.ARRAY_COLOR][i])
+		res[Mesh.ARRAY_COLOR] = col
+	if arr[Mesh.ARRAY_TEX_UV] != null:
+		var uv := PackedVector2Array()
+		for i in from:
+			uv.append(arr[Mesh.ARRAY_TEX_UV][i])
+		res[Mesh.ARRAY_TEX_UV] = uv
+	return res
 
 
 ## The ink line of a joined figure: a mesh of its own, bent by the same skeleton (Mats.FIGHULL pushes it out along its

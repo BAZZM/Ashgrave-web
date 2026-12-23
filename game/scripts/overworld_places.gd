@@ -139,7 +139,7 @@ func _cel_town() -> Variant:
 
 
 func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false) -> void:
-	if Look.cel() and not Look.lean():
+	if Kit.dressed():
 		_cel_town().home(ow.terrain, at, w, h, d, rise, stone)
 		return
 	var t: Node = ow.terrain
@@ -337,7 +337,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 	var put := func(p: Vector2, yaw: float, size: Vector3, bottom: float, m: Material) -> void:
 		t._inst(blk, m, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(p.x, bottom + size.y * 0.5, p.y)))
 	# The cel look on the desktop tier draws on the stone (overworld_cel_town.gd): relief, ink lines, slits, banners.
-	var cel: Variant = _cel_town() if Look.cel() and not Look.lean() else null
+	var cel: Variant = _cel_town() if Kit.dressed() else null
 	var gates: Array = Land.GATES.duplicate()
 	gates.sort()
 	for i in gates.size():

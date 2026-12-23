@@ -1417,7 +1417,7 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, deskTotal: 19.75 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75 },
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
@@ -1478,11 +1478,17 @@ function downloadSizes() {
   if (pack) files.add(pack);
   for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
   const desk = (/var DESK="(desk_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
-  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, packFile: pack || null, deskFile: desk || null, missing: [] };
+  const land = (/var LAND="(land_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
+  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, land: 0, packFile: pack || null, deskFile: desk || null, missing: [] };
   if (desk) {
     const fp = path.join(ROOT, desk);
     if (fs.existsSync(fp)) out.addon = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
     else out.missing.push(desk);
+  }
+  if (land) {
+    const fp = path.join(ROOT, land);
+    if (fs.existsSync(fp)) out.land = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
+    else out.missing.push(land);
   }
   for (const f of files) {
     const fp = path.join(ROOT, f);
@@ -1540,7 +1546,8 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
   line(d.total / M <= BUDGET.download.total, `download, phone tier: every file but the add-on (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
   line(d.addon / M <= BUDGET.download.addon, `download, desktop add-on ${d.deskFile || '(none)'} (gzip)`, (d.addon / M).toFixed(2), BUDGET.download.addon.toFixed(2), 'MB');
-  line((d.total + d.addon) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file and the add-on (gzip)', ((d.total + d.addon) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
+  line(d.land / M <= BUDGET.download.land, 'download, the map pieces only the desktop tier fetches, land_*.wasm (gzip)', (d.land / M).toFixed(2), BUDGET.download.land.toFixed(2), 'MB');
+  line((d.total + d.addon + d.land) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file, the add-on and the map pieces (gzip)', ((d.total + d.addon + d.land) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');
