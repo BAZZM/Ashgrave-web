@@ -1495,7 +1495,7 @@
    "name": "The Hollow Drum",
    "level": 13,
    "needs": {"blade": 13, "guard": 13},
-   "par": 1150,
+   "par": 1200,
    "fall_hurt": 0.15,
    "entrance": {"at": [150, -78], "yaw": 0},
    "reward": {"gold": 480},
