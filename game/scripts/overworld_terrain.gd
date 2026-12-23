@@ -237,7 +237,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 				rd = minf(rd, p.distance_to(a + d * t))
 			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
 			uv[i] = Vector2(smoothstep(4.2, 1.4, rd) if rd < 4.2 else 0.0, smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0)
-			uv2[i] = Vector2(0.0 if b in ["village", "meadow"] else 1.0, 1.0 if b == "ashlands" else 0.0)
+			uv2[i] = Vector2(0.0 if b in ["village", "meadow", "spa", "dale"] else 1.0, 1.0 if b == "ashlands" else 0.0)
 			verts[i] = Vector3(x, Land.height_in(x, z, b), z)
 			i += 1
 	return [verts, cols, uv, uv2]
