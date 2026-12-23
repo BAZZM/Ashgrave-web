@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_f386b301f8.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_0da012024f.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4647749,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4650277,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -351,7 +351,7 @@ const engine = new Engine(GODOT_CONFIG);
 			};
 		}
 		// The map's drawn pieces (game/land/, tools/build.py) go the same way as land.pck: on Full in every look, 0.2 MB.
-		var LAND="land_c307de27ca.wasm",LAND_SIZE=1116339;
+		var LAND="land_5839ff9809.wasm",LAND_SIZE=1116419;
 		function addOn(file, size, as) {
 			try { engine.config.fileSizes[file] = size; } catch (e) {}
 			var got = engine.preloadFile(file, as).catch(function (e) { console.warn(as + ' not loaded', e); });

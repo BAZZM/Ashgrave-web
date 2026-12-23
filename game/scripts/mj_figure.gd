@@ -1469,6 +1469,42 @@ func street_lod(distance_sq: float) -> void:
 		var ink := mi.get_node_or_null(^"MJInk") as MeshInstance3D
 		if ink != null:
 			ink.visible = not far_now
+			_put_by(ink, far_now or _resting)
+
+
+## The renderer keeps a bent copy of its vertices for every skinned mesh in the scene, drawn or not. A figure that has not
+## been drawn for a while (rig_visual.gd `_lod`: the crowd past the nearest MOST) and an ink line left out at a distance
+## give theirs back: the mesh leaves the figure, and returns with it (docs/PERF_BUDGET.md, "Figures nobody sees").
+var _resting := false
+func rest(on: bool) -> void:
+	if on == _resting or not _taken:
+		return
+	_resting = on
+	for mi: MeshInstance3D in _mod_meshes:
+		if is_instance_valid(mi):
+			_put_by(mi, on)
+			for c in mi.get_children():  # its ink line, and a wild foe's ink shadow and lit mask (game/land/heal.gd)
+				if c is MeshInstance3D:
+					_put_by(c, on or (_far_coat and c.name == &"MJInk"))
+
+
+static func _put_by(mi: MeshInstance3D, away: bool) -> void:
+	if away == mi.has_meta(&"put_by"):
+		return
+	if away:
+		if not (mi.mesh is ArrayMesh) or mi.get_blend_shape_count() > 0:
+			return  # nothing to give, or a build held in its sliders, which leave with the mesh
+		var coats: Array = []
+		for i in mi.mesh.get_surface_count():
+			coats.append(mi.get_surface_override_material(i))
+		mi.set_meta(&"put_by", [mi.mesh, coats])
+		mi.mesh = null
+		return
+	var kept: Array = mi.get_meta(&"put_by")
+	mi.remove_meta(&"put_by")
+	mi.mesh = kept[0]
+	for i in (kept[1] as Array).size():
+		mi.set_surface_override_material(i, kept[1][i])
 
 
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
