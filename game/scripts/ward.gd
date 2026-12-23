@@ -3,7 +3,7 @@ extends RefCounted
 ## A clan's ward: what stops raiders going over a fort's walls. Someone who is not of the clan cannot cross the outer edge
 ## of its home square at any height, on foot or in a jump, where the stretch of wall there still stands. A stretch that is down is
 ## open, and once the clan's banner in the middle of the land is down (the ward post, inside the walls) the whole edge is.
-## Going out is always free. Rules only, on the clan's plain state (clan.gd: claims, walls, harm, members), so a
+## Going out is always free, and a band (no home yet) has no ward. Rules only, on the clan's plain state (clan.gd: claims, walls, harm, members), so a
 ## server or a bot raider can ask the same question. The hero asks it for every land in Overworld.wards.
 
 const SQUARE_CELLS := 5
@@ -17,7 +17,7 @@ const SHOWN := 0.9  # seconds the talismans hang in the air
 
 ## The stretch of ward ("x,z,c", as clan.gd names it) that stops `who` going from a to b (x, z), or "" when none does.
 static func bars(s: Dictionary, who: String, a: Vector2, b: Vector2) -> String:
-	if s.get("claims", []).is_empty() or s.get("members", {}).has(who) or inside(s, a):
+	if s.get("claims", []).is_empty() or s.get("band", false) or s.get("members", {}).has(who) or inside(s, a):
 		return ""
 	var way := Rect2(a, Vector2.ZERO).expand(b).grow(REACH)
 	return crossed(standing(s), a, b) if way.intersects(home(s), true) else ""
@@ -27,7 +27,7 @@ static func bars(s: Dictionary, who: String, a: Vector2, b: Vector2) -> String:
 ## until a wall or the post changes, and ask crossed() with it, for strangers who are not inside() already.
 static func standing(s: Dictionary) -> Array:
 	var out: Array = []
-	if stands(s):
+	if stands(s) and not s.get("band", false):
 		for e in _edge(s.claims[0]):
 			if not is_open(s, e):
 				var p := Vector2(e[0], e[1]) * CELL
