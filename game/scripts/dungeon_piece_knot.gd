@@ -36,6 +36,8 @@ var _body: Node3D
 var _marks := {}
 var _solid := {}
 var _last := 0.0
+## The robot's next answer is to be wrong (`--hallmiss`): settled once for each answer.
+var _astray := false
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
@@ -125,6 +127,7 @@ func interact() -> void:
 		return
 	begin_clock()
 	_last = clock()
+	_astray = slip()
 	dg.grab(self)
 	face(global_position + Vector3(0, 1.2, 0), 1.0)
 	_turn()
@@ -165,6 +168,7 @@ func on_swipe(letter: String) -> void:
 		return
 	answers.append(roundi((clock() - _last) * 1000.0))
 	_last = clock()
+	_astray = slip()
 	_busy = float(Tune.WEAPON.longsword.swing) + 0.12
 	var p: Vector3 = global_position + Vector3(0, 1.3, 0)
 	if _fin_t >= 0.0:
@@ -295,6 +299,6 @@ func bot_hint() -> Dictionary:
 	if _busy > 0.0:
 		return {"do": "wait"}
 	var want := _fin() if _fin_t >= 0.0 else _side
-	if slip():
+	if _astray:
 		return {"do": "swipe", "dir": "D" if want != "D" else "U"}
 	return {"do": "swipe", "dir": want}

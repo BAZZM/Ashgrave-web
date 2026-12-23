@@ -2382,6 +2382,16 @@ scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): eve
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 
+scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Court of the Old Pine"): a knot, a pair, a kept one and a loud one cut; a foe that mends; then with wrong cuts first, so that a loud root wakes its sleeper', async (ctx) => {
+  const rooms = ['tp_a', 'tp_b', 'tp_c', 'tp_d'];
+  const solved = ['tp_one', 'tp_left', 'tp_right', 'tp_kept', 'tp_loud'].map((p) => new RegExp(`^HALL EVENT piece_solved .*"${p}"`));
+  const clean = await hallRun(ctx, 'test_pine', { args: ['--skills=10'], rooms, lines: [...solved, /^HALL EVENT duel_mend /, /^HALL CLEAR test_pine /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_pine', { args: ['--skills=12', '--hallmiss=3'], rooms, seconds: 420,
+    lines: [...solved, /^HALL piece=tp_\w+ type=knot result=reset .*why=time/, /^HALL piece=tp_loud type=knot result=ambush /, /^HALL CLEAR test_pine /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
+});
+
 // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
 // whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
 const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;

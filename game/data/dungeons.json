@@ -1364,14 +1364,14 @@
       {"id": "rc1_down", "type": "stairs", "to": 2, "room": "rc1_end", "pos": [0, -11.1], "opens_on": ["foe:rc1_reeve"], "hint": "The Moss Reeve keeps the stair."}
      ],
      "pieces": [
-      {"id": "rc1_first", "type": "knot", "role": "taught", "room": "rc1_gate", "pos": [0, -7.2], "label": "The door root", "guard": 36, "sides": "LRLR", "open": 1.8, "mend": 0.6},
+      {"id": "rc1_first", "type": "knot", "role": "taught", "room": "rc1_gate", "pos": [0, -7.2], "label": "The door root", "guard": 48, "sides": "LRLR", "open": 1.8, "mend": 0.6},
       {"id": "rc1_brush", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 5, "work": 5, "link": "rc1_l3", "room": "rc1_seed", "pos": [6.5, 7.9], "label": "The dead wood"},
-      {"id": "rc1_ta", "type": "knot", "role": "test", "room": "rc1_twins", "pos": [-4.5, -17.2], "label": "The left twin", "guard": 36, "sides": "LRUD", "open": 1.6, "mend": 0.8, "pair": "rc1_tb", "within": 9},
-      {"id": "rc1_tb", "type": "knot", "role": "test", "room": "rc1_twins", "pos": [4.5, -17.2], "label": "The right twin", "guard": 36, "sides": "RLDU", "open": 1.6, "mend": 0.8, "pair": "rc1_ta", "within": 9},
+      {"id": "rc1_ta", "type": "knot", "role": "test", "room": "rc1_twins", "pos": [-4.5, -17.2], "label": "The left twin", "guard": 60, "sides": "LRUD", "open": 1.6, "mend": 1.2, "pair": "rc1_tb", "within": 9},
+      {"id": "rc1_tb", "type": "knot", "role": "test", "room": "rc1_twins", "pos": [4.5, -17.2], "label": "The right twin", "guard": 60, "sides": "RLDU", "open": 1.6, "mend": 1.2, "pair": "rc1_ta", "within": 9},
       {"id": "rc1_bar", "type": "lever", "room": "rc1_shed", "pos": [9.6, 5.5], "label": "The wing's bar"},
       {"id": "rc1_lift", "type": "gate", "role": "test", "room": "rc1_hoist", "pos": [4.6, -7.6], "label": "The sap bucket", "weight": 0.6, "link": "rc1_b2"},
       {"id": "rc1_wake", "type": "sleeper", "room": "rc1_hoist", "foes": ["rc1_ear"], "wakes_on": ["noise:rc1_lift"]},
-      {"id": "rc1_heart", "type": "knot", "side": true, "role": "free", "room": "rc1_bed", "pos": [8.5, -4.6], "label": "The greedy root", "guard": 48, "sides": "?", "open": 1.4}
+      {"id": "rc1_heart", "type": "knot", "side": true, "role": "free", "room": "rc1_bed", "pos": [8.5, -4.6], "label": "The greedy root", "guard": 72, "sides": "?", "open": 1.4, "mend": 1.5}
      ]
     },
     {
@@ -1425,8 +1425,8 @@
      ],
      "pieces": [
       {"id": "rc2_log", "type": "balance", "role": "test", "room": "rc2_bough", "pos": [0, 6], "gusts": 2, "pattern": "LR", "tell": 1.2, "tip": 0.5, "drift": 0.22},
-      {"id": "rc2_bound", "type": "knot", "role": "test", "room": "rc2_bind", "pos": [9.4, 0], "yaw": -90, "label": "The binding root", "guard": 60, "sides": "?", "open": 1.3, "mend": 1.2},
-      {"id": "rc2_brier", "type": "knot", "role": "twist", "room": "rc2_thorn", "pos": [9.4, 4], "yaw": -90, "label": "The brier root", "guard": 48, "sides": "LURD", "open": 1.2, "tries": 2},
+      {"id": "rc2_bound", "type": "knot", "role": "test", "room": "rc2_bind", "pos": [9.4, 0], "yaw": -90, "label": "The binding root", "guard": 84, "sides": "?", "open": 1.3, "mend": 1.8},
+      {"id": "rc2_brier", "type": "knot", "role": "twist", "room": "rc2_thorn", "pos": [9.4, 4], "yaw": -90, "label": "The brier root", "guard": 72, "sides": "LURD", "open": 1.2, "mend": 1.5, "tries": 2},
       {"id": "rc2_woken", "type": "sleeper", "room": "rc2_thorn", "foes": ["rc2_ta", "rc2_tb"], "wakes_on": ["ambush:rc2_brier"]},
       {"id": "rc2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 5, "work": 6, "link": "rc2_l6", "room": "rc2_thorn", "pos": [-6.5, 7.9], "label": "The cracked wall"},
       {"id": "rc2_wind", "type": "wind", "role": "test", "room": "rc2_span", "pos": [0, 12.3], "rect": [60, 0, 3.2, 21], "every": 2.5, "pattern": "LR", "push": 1.0}
@@ -1477,14 +1477,14 @@
      ],
      "pieces": [
       {"id": "rc3_sump", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 6, "work": 5, "room": "rc3_moss", "pos": [0.5, 6.3], "label": "The drain"},
-      {"id": "rc3_oa", "type": "knot", "role": "twist", "room": "rc3_old", "pos": [-5, -17.2], "label": "The elder twin", "guard": 60, "sides": "?", "open": 1.2, "mend": 1.4, "pair": "rc3_ob", "within": 7},
-      {"id": "rc3_ob", "type": "knot", "role": "twist", "room": "rc3_old", "pos": [5, -17.2], "label": "The other elder", "guard": 60, "sides": "?", "open": 1.2, "mend": 1.4, "pair": "rc3_oa", "within": 7},
+      {"id": "rc3_oa", "type": "knot", "role": "twist", "room": "rc3_old", "pos": [-5, -17.2], "label": "The elder twin", "guard": 84, "sides": "?", "open": 1.2, "mend": 2, "pair": "rc3_ob", "within": 9},
+      {"id": "rc3_ob", "type": "knot", "role": "twist", "room": "rc3_old", "pos": [5, -17.2], "label": "The other elder", "guard": 84, "sides": "?", "open": 1.2, "mend": 2, "pair": "rc3_oa", "within": 9},
       {"id": "rc3_bar", "type": "lever", "room": "rc3_shears", "pos": [9.6, 5.5], "label": "The wing's bar"},
       {"id": "rc3_chain", "type": "gate", "role": "twist", "room": "rc3_well", "pos": [4.6, -7.6], "label": "The great bucket", "weight": 0.85, "rank": "guardian", "swing": 2.2, "link": "rc3_b2"},
       {"id": "rc3_heard", "type": "sleeper", "room": "rc3_well", "foes": ["rc3_ear"], "wakes_on": ["noise:rc3_chain"]},
-      {"id": "rc3_heart", "type": "knot", "side": true, "role": "free", "room": "rc3_hot", "pos": [8.5, -4.6], "label": "The greedy root", "guard": 72, "sides": "?", "open": 1.1, "mend": 1.5},
-      {"id": "rc3_tapa", "type": "knot", "side": true, "role": "free", "room": "rc3_pine", "pos": [-13, 4], "yaw": 90, "label": "A taproot", "guard": 48, "sides": "?", "open": 1.2, "needs": ["stand:rc3_gardener:1"]},
-      {"id": "rc3_tapb", "type": "knot", "side": true, "role": "free", "room": "rc3_pine", "pos": [13, 4], "yaw": -90, "label": "A taproot", "guard": 48, "sides": "?", "open": 1.2, "needs": ["stand:rc3_gardener:1"]}
+      {"id": "rc3_heart", "type": "knot", "side": true, "role": "free", "room": "rc3_hot", "pos": [8.5, -4.6], "label": "The greedy root", "guard": 96, "sides": "?", "open": 1.1, "mend": 2.2},
+      {"id": "rc3_tapa", "type": "knot", "side": true, "role": "free", "room": "rc3_pine", "pos": [-13, 4], "yaw": 90, "label": "A taproot", "guard": 60, "sides": "?", "open": 1.2, "mend": 1.5, "needs": ["stand:rc3_gardener:1"]},
+      {"id": "rc3_tapb", "type": "knot", "side": true, "role": "free", "room": "rc3_pine", "pos": [13, 4], "yaw": -90, "label": "A taproot", "guard": 60, "sides": "?", "open": 1.2, "mend": 1.5, "needs": ["stand:rc3_gardener:1"]}
      ]
     }
    ]
