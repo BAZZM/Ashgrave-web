@@ -62,7 +62,14 @@ add-on, asked for with `Run.desk`) places them, colours them by their parts' mat
 `overworld_toff.gd`'s boxes with their own ledges. The Cow's sheer face looks north; the ways up are the big boulder at its west end, the
 east end's shelf, and a stride from the hill behind. If a model changes, read its shelves again.
 
+**The village's models** (`toff_*`, the same route): the tea house, the bathhouse and the packhorse bridge stand in place of the
+boxes at the same spots; the bandstand is on the green (311.6, 74), its floor 0.6 m up over three steps; three cottages stand at
+(300,104), (372,100) and (363.6,94), a lantern gate at (320.9,104) below the baths' torii, two signposts, four tubs, two steam lids; the three
+carved stones are one ring stone at three sizes, the Pancake pressed flat on its two boulders. `toff_models.gd` holds their spots, colours
+(`TOWN`) and solids, and `open` keeps scatter, props and kerbs off them. Lanterns and lit panes go in one glowing mesh a chunk. The bridge
+keeps `overworld_toff.gd`'s own solids; its two north posts are drawn up out of the bank, which stands higher than the deck.
+
 Pictures and climbs (`toff_bot.gd`): `node tools/check.js --probe "--autoplay=gather --delf-test --toff-shot=N" --viewport=1280x720
 --shots=DIR` holds one view: 0 the Grove, 1 tea house, 2 town, 3 bridge, 4 stepping stones, 5 manor, 6 crosses, 7 baths, 8 Cow and
-Calf, 9 the Cow, 10 the Twelve, 11 cairn, 12 Badger, 13 Neb, 14 Pancake, 15 Tarn, 16 Verbeia, 17 from above. `--toff-test` in its
+Calf, 9 the Cow, 10 the Twelve, 11 cairn, 12 Badger, 13 Neb, 14 Pancake, 15 Tarn, 16 Verbeia, 17 the green, 18 and 19 cottages, 20 lantern gate, 21 the crossroads, 22 from above. `--toff-test` in its
 place climbs the Cow, walks the roads, bridge and stones, and checks that every place's prompt comes up (`TOFF <name> ok=`).
