@@ -42,7 +42,7 @@ window/stretch/aspect="expand"
 
 [rendering]
 
-gl_compatibility/item_buffer_size=1024
+gl_compatibility/item_buffer_size=4096
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
 anti_aliasing/quality/msaa_3d=1
