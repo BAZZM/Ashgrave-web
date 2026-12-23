@@ -12,7 +12,7 @@ extends RefCounted
 ##
 ## It prints, for every room of the record as it leaves the floor (and all of them before a failure):
 ##   HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
-##   HALL SUM floor=<n> rooms= t= dmg= falls= fails= flasks= duels= lost=        and the same with hall=<id> at the end
+##   HALL SUM floor=<n> draws=<most>@<room> rooms= t= dmg= falls= fails= flasks= duels= lost=        and the same with hall=<id> at the end
 ## and at the end HALL DONE <id> t=<s> draws=<the most of any frame outside a fight>, or HALL FAILED <why>, which always
 ## names the room, the goal, the piece and its last hint; before it HALL TRAIL lines, the last things done. HALL EVENT <name>
 ## <args> for falls, pieces solved or failed, foes spared and what a room law reports. A piece may print lines of its own
@@ -64,6 +64,9 @@ var _printed := {}
 var _act_t := 0.0
 ## The most draw calls of a frame outside the fights (the tower's limit is in docs/PERF_BUDGET.md).
 static var _draws := 0
+## The same for this floor, and the room the hero was in.
+var _here := 0
+var _here_at := ""
 static var losses := 0
 static var _done_floors := {}
 
@@ -218,7 +221,11 @@ func frame(delta: float) -> void:
 		return
 	_duel_was = null
 	Engine.time_scale = _speed
-	_draws = maxi(_draws, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	var drawn := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	if drawn > _here:
+		_here = drawn
+		_here_at = dg.room
+	_draws = maxi(_draws, drawn)
 	if dg.hud.screen != "":
 		dg.hud._close()
 	if float(dg.run.t) > LIMIT:
@@ -675,7 +682,7 @@ func _rows() -> void:
 		if int(r.floor) == dg.floor_n:
 			fresh = true
 	if fresh:
-		print("HALL SUM floor=%d %s" % [dg.floor_n, RunLog.sums((dg.run.rows as Array).filter(func(r): return int(r.floor) == dg.floor_n))])
+		print("HALL SUM floor=%d draws=%d@%s %s" % [dg.floor_n, _here, _here_at, RunLog.sums((dg.run.rows as Array).filter(func(r): return int(r.floor) == dg.floor_n))])
 
 
 func _pos() -> String:

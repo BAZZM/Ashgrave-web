@@ -7,7 +7,8 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##             "shown"     painted faintly on the charms (to teach the door)
 ##             "lanterns"  `lanterns`: [[dx, dz], ...] of this room, in the order they gutter; each bears its stroke
 ##             "statues"   `statues`: [[dx, dz], ...] from left to right; each holds its sword the way of its stroke
-##             "foe"       `foe`: the id of the guard; the order is its attack form (put the law "form" on its room)
+##             "foe"       `foe`: the id of the guard; the order is its attack form (put the law "form" on its room). With
+##                         the guard gone and two strokes wrong, the order shows itself faintly, as in "shown"
 ##   beat    seconds from one lantern's guttering to the next (0.8)
 ##   tries   wrong strokes until the ambush (3): the fact "ambush:<id>" is set once (dungeon_piece_sleeper.gd)
 ## A wrong stroke flares the seal and the strokes begin again.
@@ -63,7 +64,10 @@ func _x(i: int) -> float:
 
 
 func _shown() -> bool:
-	return str(data.get("clue", "shown")) == "shown"
+	if str(data.get("clue", "shown")) == "shown":
+		return true
+	# A dead foe shows nothing: once its guard is gone and two answers were wrong, what it knew stands on the charms.
+	return str(data.clue) == "foe" and tries >= 2 and dg.has_fact("foe:" + str(data.get("foe", "")))
 
 
 func _order() -> String:

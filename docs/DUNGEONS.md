@@ -294,7 +294,7 @@ HALL EVENT <name> <json>                     falls, pieces solved or failed, foe
 HALL piece=<id> type=<t> key=value ...       a piece's own (see "Balance logs: how to read them")
 HALL RETRY goal=<what> room=<id> ...         20 s without progress: another goal first (33 s: the map's UNSTUCK)
 HALL room=<id> t=<s> dmg=<n> falls=<n> tries=<n> flasks=<n> floor=<n> duels=<n> lost=<n> laws=<a,b> hp=<max> pieces=<id/type/fails/ok/t,...>
-HALL SUM floor=<n> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level at the end
+HALL SUM floor=<n> draws=<most>@<room> rooms= t= dmg= falls= fails= flasks= duels= lost=      leaving a floor; with hall=<id>, bot, seed, level at the end
 HALL CLEAR <id> t=<s> first=<bool> seals=<a,b>
 HALL DONE <id> t=<s> draws=<most in a frame outside duels>
 HALL TRAIL <t> <what>                        before a failure: the last ten things done

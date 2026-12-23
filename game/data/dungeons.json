@@ -72,10 +72,14 @@
       {"id": "sw1_gate", "name": "The Dry Step", "rect": [0, 0, 10, 12], "lamps": [[-4.1, -5.1]], "pines": [[-4.6, -1.5, 90, 0.8]]},
       {"id": "sw1_weir", "name": "The First Log", "rect": [0, -17, 12, 16], "floor": false, "strips": [{"rect": [0, -10.5, 6, 3]}, {"rect": [0, -17, 0.9, 10], "beam": true}, {"rect": [0, -23.5, 6, 3]}], "lamps": [[-2.4, 7.3]], "nav": [[0, 6.5], [0, -6.5]], "moon": [-3.4, -1, 1.6]},
       {"id": "sw1_sump", "name": "The Sump", "rect": [0, -17, 12, 16], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 7]]},
-      {"id": "sw1_boat", "name": "The Boathouse", "rect": [0, -34, 12, 12], "lamps": [[-5, -5], [5, 5]]},
+      {"id": "sw1_boat", "name": "The Boathouse", "rect": [0, -34, 12, 12], "lamps": [[5, 5]]},
       {"id": "sw1_store", "name": "The Net Store", "rect": [-12.5, -34, 8, 8], "lamps": [[-3, -3]]},
       {"id": "sw1_beam", "name": "The Long Beam", "rect": [0, -51, 12, 16], "floor": false, "laws": ["beam"], "strips": [{"rect": [0, -44.2, 6, 2.4]}, {"rect": [0, -50, 1.4, 9.4], "beam": true}, {"rect": [0, -56.8, 7, 4.4]}], "lamps": [], "nav": [[0, 6.8], [0, -5]], "pines": [[-5.7, -2, 90, 1.1]]},
-      {"id": "sw1_flood", "name": "The Flooded Cellar", "rect": [0, -51, 12, 16], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 6.9]]}
+      {"id": "sw1_flood", "name": "The Flooded Cellar", "rect": [0, -51, 12, 16], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 6.9]]},
+      {"id": "sw1_rope", "name": "The Rope Loft", "rect": [0, -68.5, 14, 13], "lamps": [[-6, 5.4]]},
+      {"id": "sw1_slack", "name": "The Slack Log", "rect": [0, -86.5, 12, 17], "floor": false, "strips": [{"rect": [0, -79.5, 8, 3]}, {"rect": [0, -86.5, 0.9, 11], "beam": true}, {"rect": [0, -93.5, 8, 3]}], "lamps": [], "nav": [[0, 7], [0, -7]], "moon": [3.4, 0, 1.5]},
+      {"id": "sw1_silt", "name": "The Silt", "rect": [0, -86.5, 12, 17], "y": -4, "wall": 8, "lamps": [], "water": 0.1},
+      {"id": "sw1_end", "name": "The Stair House", "rect": [0, -102.0, 10, 8], "lamps": []}
      ],
      "links": [
       {"id": "sw1_l1", "a": "sw1_gate", "b": "sw1_weir", "rect": [0, -7.5, 3, 3.4], "door": {"opens_on": ["piece:sw1_latch"], "hint": "A gate hung on a chain. The weight beside it is the way to lift it.", "look": "gate"}},
@@ -85,37 +89,49 @@
       {"id": "sw1_l3", "a": "sw1_boat", "b": "sw1_store", "rect": [-7.25, -34, 3.4, 3], "door": {"opens_on": ["piece:sw1_net"], "hint": "A key glints under the grating, in the water. A patient hand with a rod could have it."}},
       {"id": "sw1_l4", "a": "sw1_boat", "b": "sw1_beam", "rect": [0, -41.5, 3, 3.4], "door": {"opens_on": ["foe:sw1_ferry", "foe:sw1_oar"], "hint": "Not while the boathouse is held."}},
       {"id": "sw1_f2", "a": "sw1_beam", "b": "sw1_flood", "kind": "fall", "at": [2.6, -50]},
-      {"id": "sw1_c2", "a": "sw1_flood", "b": "sw1_boat", "floors": [{"rect": [7.3, -45.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [7.6, -40.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [7.3, -35.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -45.5], "axis": "x", "opens_on": ["foe:sw1_eel"], "hint": "It holds while something stirs down here."}}
+      {"id": "sw1_c2", "a": "sw1_flood", "b": "sw1_boat", "floors": [{"rect": [7.3, -45.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [7.6, -40.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [7.3, -35.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -45.5], "axis": "x", "opens_on": ["foe:sw1_eel"], "hint": "It holds while something stirs down here."}},
+      {"id": "sw1_l5", "a": "sw1_beam", "b": "sw1_rope", "rect": [0, -60.5, 3, 3.4]},
+      {"id": "sw1_l6", "a": "sw1_rope", "b": "sw1_slack", "rect": [0, -76.5, 3, 3.4], "door": {"opens_on": ["foe:sw1_bow", "foe:sw1_hand"], "hint": "Not while the loft is held."}},
+      {"id": "sw1_slack_f", "a": "sw1_slack", "b": "sw1_silt", "kind": "fall", "at": [4.4, -86.5]},
+      {"id": "sw1_slack_c", "a": "sw1_silt", "b": "sw1_rope", "floors": [{"rect": [7.8, -80.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -75.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.35, -70.5, 3.5, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -80.5], "axis": "x", "opens_on": ["foe:sw1_leech"], "hint": "It holds while something stirs down here."}},
+      {"id": "sw1_l7", "a": "sw1_slack", "b": "sw1_end", "rect": [0, -96.5, 3, 3.4]}
      ],
      "ents": [
       {"id": "sw1_back", "type": "exit", "clear": false, "room": "sw1_gate", "pos": [-4.8, 2], "yaw": 90, "label": "The way back"},
-      {"id": "sw1_lurker", "type": "foe", "kind": "thrall", "room": "sw1_sump", "pos": [-3, -4], "chase": true},
-      {"id": "sw1_ferry", "type": "foe", "kind": "bandit", "room": "sw1_boat", "pos": [-1.5, -3], "role": "striker"},
-      {"id": "sw1_oar", "type": "foe", "kind": "thrall", "room": "sw1_boat", "pos": [2, -4], "role": "striker"},
+      {"id": "sw1_lurker", "type": "foe", "kind": "thrall", "room": "sw1_sump", "pos": [-3, -4], "chase": true, "hp": 1.62, "dmg": 1.15},
+      {"id": "sw1_ferry", "type": "foe", "kind": "bandit", "room": "sw1_boat", "pos": [-1.5, -3], "role": "striker", "hp": 1.75, "dmg": 1.15},
+      {"id": "sw1_oar", "type": "foe", "kind": "thrall", "room": "sw1_boat", "pos": [2, -4], "role": "striker", "hp": 1.75, "dmg": 1.15},
       {"id": "sw1_shrine", "type": "shrine", "room": "sw1_boat", "pos": [4.6, 0], "yaw": -90},
       {"id": "sw1_vault", "type": "chest", "gold": 60, "room": "sw1_store", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"trout": 2, "iron_ore": 2}},
-      {"id": "sw1_walker", "type": "foe", "kind": "bandit", "room": "sw1_beam", "pos": [0, -1], "name": "Beam Walker"},
-      {"id": "sw1_eel", "type": "foe", "kind": "thrall", "room": "sw1_flood", "pos": [-3, -4], "chase": true},
-      {"id": "sw1_down", "type": "stairs", "to": 2, "room": "sw1_beam", "pos": [0, -7.4]}
+      {"id": "sw1_walker", "type": "foe", "kind": "bandit", "room": "sw1_beam", "pos": [0, -1], "name": "Beam Walker", "hp": 1.88, "dmg": 1.15},
+      {"id": "sw1_eel", "type": "foe", "kind": "thrall", "room": "sw1_flood", "pos": [-3, -4], "chase": true, "hp": 1.75, "dmg": 1.15},
+      {"id": "sw1_down", "type": "stairs", "to": 2, "room": "sw1_end", "pos": [0, -2.6]},
+      {"id": "sw1_bow", "type": "foe", "kind": "poacher", "room": "sw1_rope", "pos": [2.5, -3.5], "hp": 1.12, "role": "archer", "name": "Rope Hand", "dmg": 1.15},
+      {"id": "sw1_hand", "type": "foe", "kind": "thrall", "room": "sw1_rope", "pos": [-1.5, -1.5], "hp": 1.88, "role": "striker", "dmg": 1.15},
+      {"type": "foe", "room": "sw1_silt", "pos": [-3.0, -2], "chase": true, "id": "sw1_leech", "kind": "bandit", "hp": 1.25, "dmg": 1.15}
      ],
      "pieces": [
       {"id": "sw1_latch", "type": "gate", "role": "taught", "room": "sw1_gate", "pos": [2.9, -4.7], "label": "The counterweight", "weight": 0.6, "link": "sw1_l1"},
       {"id": "sw1_log", "type": "balance", "role": "taught", "room": "sw1_weir", "pos": [0, 4], "gusts": 2, "pattern": "LR", "tell": 1.4, "tip": 0.45, "drift": 0.2},
-      {"id": "sw1_net", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 2, "work": 4, "room": "sw1_boat", "pos": [-4.4, 3.8], "label": "The grating"}
+      {"id": "sw1_net", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 2, "work": 4, "room": "sw1_boat", "pos": [-4.4, 3.8], "label": "The grating"},
+      {"id": "sw1_slip", "type": "balance", "role": "test", "room": "sw1_slack", "pos": [0, 4], "gusts": 3, "pattern": "RLR", "tip": 0.95, "drift": 0.3}
      ]
     },
     {
      "start": {"room": "sw2_quay", "pos": [0, 3], "yaw": 0},
      "rooms": [
-      {"id": "sw2_quay", "name": "The Inner Quay", "rect": [0, 0, 12, 14], "lamps": [[-5, -6], [5, 6]], "moon": [2.5, -2, 1.5]},
+      {"id": "sw2_quay", "name": "The Inner Quay", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]], "moon": [2.5, -2, 1.5]},
       {"id": "sw2_reach", "name": "The Broken Reach", "rect": [0, -23, 16, 26], "floor": false, "strips": [{"rect": [0, -11.5, 11, 3]}, {"rect": [-4, -17.5, 0.9, 9], "beam": true}, {"rect": [0, -23.5, 11, 3]}, {"rect": [4, -29, 0.9, 8], "beam": true}, {"rect": [0, -34.5, 11, 3]}], "lamps": [[0, -0.5]], "nav": [[0, 11.5], [-4, 11.5], [-4, -0.5], [4, -0.5], [4, -11.5], [0, -11.5]], "pines": [[7.7, 2, -90, 1.2], [-7.7, -7, 90, 0.9]]},
       {"id": "sw2_under", "name": "The Weed Beds", "rect": [0, -23, 16, 26], "y": -4, "wall": 8, "water": 0.1, "lamps": [[6.5, 11.6]]},
-      {"id": "sw2_mill", "name": "The Wheel Room", "rect": [0, -46, 14, 14], "lamps": [[-6, -6], [6, 6]]},
+      {"id": "sw2_mill", "name": "The Wheel Room", "rect": [0, -46, 14, 14], "lamps": [[-6, -6]]},
       {"id": "sw2_vault", "name": "The Miller's Box", "rect": [-13.5, -46, 8, 8], "lamps": [[-3, -3]]},
       {"id": "sw2_lock", "name": "The Lock", "rect": [14, -43, 9, 8], "lamps": [[3.6, -3]], "water": 0.05},
       {"id": "sw2_race", "name": "The Mill Race", "rect": [0, -64, 12, 16], "floor": false, "strips": [{"rect": [0, -57.4, 3, 2.8], "rail": true}, {"rect": [0, -64, 3, 10.4]}, {"rect": [0, -70.6, 3, 2.8], "rail": true}], "lamps": [], "nav": [[0, 7.4], [0, -7.4]], "moon": [3.6, 1, 1.5]},
       {"id": "sw2_tail", "name": "The Tail Race", "rect": [0, -64, 12, 16], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 6.9]]},
-      {"id": "sw2_land", "name": "The Stair House", "rect": [0, -79, 10, 8], "lamps": [[-4, -3]]}
+      {"id": "sw2_land", "name": "The Weed Yard", "rect": [0, -81.5, 14, 13], "lamps": [[6, 5.4]]},
+      {"id": "sw2_paddle", "name": "The Paddle Beam", "rect": [0, -100.0, 12, 18], "floor": false, "strips": [{"rect": [0, -92.5, 8, 3]}, {"rect": [0, -100.0, 1.4, 12], "beam": true}, {"rect": [0, -107.5, 8, 3]}], "lamps": [], "nav": [[0, 7.5], [0, -7.5]], "laws": ["beam"]},
+      {"id": "sw2_wheel", "name": "Under the Paddles", "rect": [0, -100.0, 12, 18], "y": -4, "wall": 8, "lamps": [], "water": 0.1},
+      {"id": "sw2_end", "name": "The Stair House", "rect": [0, -116.0, 10, 8], "lamps": []}
      ],
      "links": [
       {"id": "sw2_l1", "a": "sw2_quay", "b": "sw2_reach", "rect": [0, -8.5, 3, 3.4], "door": {"opens_on": ["piece:sw2_gate"], "hint": "A gate hung on a counterweight. It would lift, for somebody stubborn.", "look": "gate"}},
@@ -127,28 +143,37 @@
       {"id": "sw2_l5", "a": "sw2_mill", "b": "sw2_race", "rect": [0, -54.5, 3, 3.4], "door": {"opens_on": ["piece:sw2_sluice"], "hint": "The race runs over the walk. Somewhere there is a sluice.", "look": "gate"}},
       {"id": "sw2_l6", "a": "sw2_race", "b": "sw2_land", "rect": [0, -73.5, 3, 3.4]},
       {"id": "sw2_f2", "a": "sw2_race", "b": "sw2_tail", "kind": "fall", "at": [2.6, -64]},
-      {"id": "sw2_c2", "a": "sw2_tail", "b": "sw2_mill", "floors": [{"rect": [7.9, -58.5, 4.8, 3], "y": -4, "flat": true}, {"rect": [8.6, -53.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.4, -48.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -58.5], "axis": "x", "opens_on": ["foe:sw2_eel"], "hint": "It holds while something stirs down here."}}
+      {"id": "sw2_c2", "a": "sw2_tail", "b": "sw2_mill", "floors": [{"rect": [7.8, -58.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -53.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.35, -48.5, 3.5, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -58.5], "axis": "x", "opens_on": ["foe:sw2_eel"], "hint": "It holds while something stirs down here."}},
+      {"id": "sw2_l7", "a": "sw2_land", "b": "sw2_paddle", "rect": [0, -89.5, 3, 3.4], "door": {"opens_on": ["foe:sw2_ya", "foe:sw2_yb"], "hint": "Not while the yard is held."}},
+      {"id": "sw2_paddle_f", "a": "sw2_paddle", "b": "sw2_wheel", "kind": "fall", "at": [4.4, -100.0]},
+      {"id": "sw2_paddle_c", "a": "sw2_wheel", "b": "sw2_land", "floors": [{"rect": [7.8, -93.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -88.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.35, -83.5, 3.5, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -93.5], "axis": "x", "opens_on": ["foe:sw2_toad"], "hint": "It holds while something stirs down here."}},
+      {"id": "sw2_l8", "a": "sw2_paddle", "b": "sw2_end", "rect": [0, -110.5, 3, 3.4]}
      ],
      "ents": [
       {"id": "sw2_shrine", "type": "shrine", "room": "sw2_quay", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "sw2_drowned", "type": "foe", "kind": "wight", "room": "sw2_under", "pos": [-3, -4], "hp": 0.7, "dmg": 0.75, "chase": true},
+      {"id": "sw2_drowned", "type": "foe", "kind": "wight", "room": "sw2_under", "pos": [-3, -4], "hp": 1.35, "dmg": 1.01, "chase": true},
       {"id": "sw2_chest", "type": "chest", "gold": 35, "room": "sw2_under", "pos": [-6.5, -8], "mats": {"trout": 1, "iron_ore": 2}},
-      {"id": "sw2_miller", "type": "foe", "kind": "bandit", "room": "sw2_mill", "pos": [-2, -3.5], "role": "striker"},
-      {"id": "sw2_bow", "type": "foe", "kind": "poacher", "room": "sw2_mill", "pos": [3, -4.5], "role": "archer"},
+      {"id": "sw2_miller", "type": "foe", "kind": "bandit", "room": "sw2_mill", "pos": [-2, -3.5], "role": "striker", "hp": 2.4, "dmg": 1.35},
+      {"id": "sw2_bow", "type": "foe", "kind": "poacher", "room": "sw2_mill", "pos": [3, -4.5], "role": "archer", "hp": 2.25, "dmg": 1.35},
       {"id": "sw2_box", "type": "chest", "gold": 90, "room": "sw2_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"iron_ore": 4, "trout": 2}},
-      {"id": "sw2_warder", "type": "foe", "kind": "bandit", "room": "sw2_lock", "pos": [0.5, -1.5], "rank": "elite", "name": "Lock Hand", "hp": 0.9, "dmg": 0.9},
-      {"id": "sw2_down", "type": "stairs", "to": 3, "room": "sw2_land", "pos": [0, -2.6]},
-      {"id": "sw2_ear", "type": "foe", "kind": "thrall", "room": "sw2_quay", "pos": [4.2, 4.2], "chase": true},
-      {"id": "sw2_eel", "type": "foe", "kind": "thrall", "room": "sw2_tail", "pos": [-3, -4], "chase": true}
+      {"id": "sw2_warder", "type": "foe", "kind": "bandit", "room": "sw2_lock", "pos": [0.5, -1.5], "rank": "elite", "name": "Lock Hand", "hp": 2.25, "dmg": 1.22},
+      {"id": "sw2_down", "type": "stairs", "to": 3, "room": "sw2_end", "pos": [0, -2.6]},
+      {"id": "sw2_ear", "type": "foe", "kind": "thrall", "room": "sw2_quay", "pos": [4.2, 4.2], "chase": true, "hp": 2.4, "dmg": 1.35},
+      {"id": "sw2_eel", "type": "foe", "kind": "thrall", "room": "sw2_tail", "pos": [-3, -4], "chase": true, "hp": 2.4, "dmg": 1.35},
+      {"id": "sw2_ya", "type": "foe", "kind": "bandit", "room": "sw2_land", "pos": [-2.6, -2.5], "hp": 1.95, "role": "striker", "dmg": 1.35},
+      {"id": "sw2_yb", "type": "foe", "kind": "poacher", "room": "sw2_land", "pos": [2.6, -3.5], "hp": 1.8, "role": "archer", "dmg": 1.35},
+      {"type": "foe", "room": "sw2_wheel", "pos": [-3.0, -2], "chase": true, "id": "sw2_toad", "kind": "wight", "hp": 1.2, "dmg": 1.08},
+      {"id": "sw2_strider", "type": "foe", "kind": "bandit", "room": "sw2_paddle", "pos": [0, -1], "hp": 2.4, "name": "Paddle Walker", "dmg": 1.35}
      ],
      "pieces": [
       {"id": "sw2_gate", "type": "gate", "role": "test", "room": "sw2_quay", "pos": [2.9, -5.7], "label": "The counterweight", "weight": 0.9, "link": "sw2_l1"},
       {"id": "sw2_wake", "type": "sleeper", "room": "sw2_quay", "foes": ["sw2_ear"], "wakes_on": ["noise:sw2_gate"]},
-      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-4, 5], "gusts": 2, "pattern": "LR"},
-      {"id": "sw2_short", "type": "balance", "role": "twist", "room": "sw2_reach", "pos": [4, -6], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}]},
+      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-4, 5], "gusts": 3, "pattern": "LRL", "tip": 0.95},
+      {"id": "sw2_short", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [4, -6], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}], "tip": 0.85, "drift": 0.36},
       {"id": "sw2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 4, "work": 6, "link": "sw2_l3", "room": "sw2_mill", "pos": [-5.9, 0], "label": "The cracked wall"},
       {"id": "sw2_sluice", "type": "gate", "role": "twist", "room": "sw2_lock", "pos": [3.2, 0], "yaw": -90, "label": "The sluice", "weight": 0.9, "rank": "guardian", "swing": 2.4, "link": "sw2_l5"},
-      {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 7.4], "rect": [0, -64, 3, 16], "every": 3.0, "pattern": "L", "posts": [[-1.25, 0]]}
+      {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 7.4], "rect": [0, -64, 3, 16], "every": 3.0, "pattern": "L", "posts": [[-1.25, 0]]},
+      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 5], "gusts": 2, "pattern": "LR", "tip": 0.8, "weights": [{"at": 0.5, "period": 2.8}, {"at": 0.82, "period": 2.8, "phase": 0.4}]}
      ]
     },
     {
@@ -157,12 +182,13 @@
       {"id": "sw3_rest", "name": "The Last Dry Room", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]]},
       {"id": "sw3_posts", "name": "The Heron's Steps", "rect": [0, -20, 14, 20], "floor": false, "strips": [{"rect": [0, -11.5, 9, 3]}, {"rect": [0, -16.6, 0.9, 7.2], "beam": true}, {"rect": [0, -24.2, 0.9, 4.8], "beam": true}, {"rect": [0, -28.3, 9, 3.4]}], "lamps": [], "nav": [[0, 8.5], [0, -0.1], [0, -2.2, 1], [0, -8.3]], "moon": [2.6, 1.5, 1.8], "pines": [[-6.7, -3, 90, 1.2]]},
       {"id": "sw3_under", "name": "The Reeds", "rect": [0, -20, 14, 20], "y": -4, "wall": 8, "water": 0.1, "lamps": [[5.6, 8.8]]},
-      {"id": "sw3_weir", "name": "The Weir", "rect": [0, -39, 14, 12], "lamps": [[-6, -5], [6, -5]]},
+      {"id": "sw3_weir", "name": "The Weir", "rect": [0, -39, 14, 12], "lamps": [[-6, -5]]},
       {"id": "sw3_vault", "name": "The Root Cellar", "rect": [-13.5, -39, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "sw3_span", "name": "The Open Weir", "rect": [0, -57, 12, 18], "floor": false, "laws": ["no_dodge", "wind"], "strips": [{"rect": [0, -49.2, 2.4, 2.4], "rail": true}, {"rect": [0, -55.2, 2.4, 9.6]}, {"rect": [0, -63, 12, 6]}], "lamps": [[-5.2, -8]], "nav": [[0, 8.2], [0, -4.4]], "moon": [-3.8, 2, 1.6], "pines": [[-5.7, 3, 90, 1.2]]},
-      {"id": "sw3_race", "name": "Under the Weir", "rect": [0, -57, 12, 18], "y": -4, "wall": 8, "water": 0.1, "lamps": [[4.8, 7.9]]},
-      {"id": "sw3_still", "name": "Still Water", "rect": [0, -81, 18, 24], "floor": false, "laws": ["beam", {"law": "wind", "rate": 0.5}], "strips": [{"rect": [0, -70.5, 8, 3]}, {"rect": [0, -80.5, 1.4, 17], "beam": true}, {"rect": [0, -91, 9, 4]}], "lamps": [[-3.4, 10.6], [3.4, 10.6]], "open": true, "nav": [[0, 10.5], [0, -9.6]], "moon": [0, 0, 4.2], "pines": [[-8.7, 3, 90, 1.6], [8.7, -5, -90, 1.7], [-8.7, -9, 90, 1.1]]},
-      {"id": "sw3_deep", "name": "Under Still Water", "rect": [0, -81, 18, 24], "y": -4, "wall": 8, "water": 0.12, "lamps": [[6.5, 10.8]]}
+      {"id": "sw3_span", "name": "The Open Weir", "rect": [0, -76, 12, 18], "floor": false, "laws": ["no_dodge", "wind"], "strips": [{"rect": [0, -68.2, 2.4, 2.4], "rail": true}, {"rect": [0, -74.2, 2.4, 9.6]}, {"rect": [0, -82, 12, 6]}], "lamps": [[-5.2, -8]], "nav": [[0, 8.2], [0, -4.4]], "moon": [-3.8, 2, 1.6], "pines": [[-5.7, 3, 90, 1.2]]},
+      {"id": "sw3_race", "name": "Under the Weir", "rect": [0, -76, 12, 18], "y": -4, "wall": 8, "water": 0.1, "lamps": []},
+      {"id": "sw3_still", "name": "Still Water", "rect": [0, -100, 18, 24], "floor": false, "laws": ["beam", {"law": "wind", "rate": 0.5}], "strips": [{"rect": [0, -89.5, 8, 3]}, {"rect": [0, -99.5, 1.4, 17], "beam": true}, {"rect": [0, -110, 9, 4]}], "lamps": [[-3.4, 10.6]], "open": true, "nav": [[0, 10.5], [0, -9.6]], "moon": [0, 0, 4.2], "pines": [[-8.7, 3, 90, 1.6], [8.7, -5, -90, 1.7], [-8.7, -9, 90, 1.1]]},
+      {"id": "sw3_deep", "name": "Under Still Water", "rect": [0, -100, 18, 24], "y": -4, "wall": 8, "water": 0.12, "lamps": [[6.5, 10.8]]},
+      {"id": "sw3_twin", "name": "The Chain Room", "rect": [0, -56.0, 14, 16], "lamps": [[-6, -7]]}
      ],
      "links": [
       {"id": "sw3_l1", "a": "sw3_rest", "b": "sw3_posts", "rect": [0, -8.5, 3, 3.4]},
@@ -170,29 +196,35 @@
       {"id": "sw3_f1", "a": "sw3_posts", "b": "sw3_under", "kind": "fall", "at": [2.2, -23]},
       {"id": "sw3_c1", "a": "sw3_under", "b": "sw3_rest", "floors": [{"rect": [8.3, -12.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -7.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [7.8, -2.5, 4.6, 3], "y": 0, "flat": true}], "door": {"at": [6.8, -12.5], "axis": "x", "opens_on": ["foe:sw3_reed"], "hint": "It holds while something stirs down here."}},
       {"id": "sw3_l3", "a": "sw3_weir", "b": "sw3_vault", "rect": [-8.25, -39, 3.4, 3], "door": {"opens_on": ["piece:sw3_root"], "hint": "Roots have grown through the boards. An axe would clear them."}},
-      {"id": "sw3_f2", "a": "sw3_still", "b": "sw3_deep", "kind": "fall", "at": [2.6, -81]},
-      {"id": "sw3_c2", "a": "sw3_deep", "b": "sw3_span", "floors": [{"rect": [10.3, -71.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [10.6, -66.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.95, -61.5, 6.3, 3], "y": 0, "flat": true}]},
-      {"id": "sw3_l4", "a": "sw3_weir", "b": "sw3_span", "rect": [0, -46.5, 3, 3.4], "door": {"opens_on": ["foe:sw3_warden"], "hint": "The Weir Warden keeps this door."}},
-      {"id": "sw3_l5", "a": "sw3_span", "b": "sw3_still", "rect": [0, -67.5, 3, 3.4]},
-      {"id": "sw3_f3", "a": "sw3_span", "b": "sw3_race", "kind": "fall", "at": [2.4, -55]},
-      {"id": "sw3_c3", "a": "sw3_race", "b": "sw3_weir", "floors": [{"rect": [7.9, -50.5, 4.8, 3], "y": -4, "flat": true}, {"rect": [8.6, -45.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.4, -40.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -50.5], "axis": "x", "opens_on": ["foe:sw3_pike"], "hint": "It holds while something stirs down here."}}
+      {"id": "sw3_f2", "a": "sw3_still", "b": "sw3_deep", "kind": "fall", "at": [2.6, -100]},
+      {"id": "sw3_c2", "a": "sw3_deep", "b": "sw3_span", "floors": [{"rect": [10.3, -90.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [10.6, -85.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.95, -80.5, 6.3, 3], "y": 0, "flat": true}]},
+      {"id": "sw3_l4", "a": "sw3_weir", "b": "sw3_twin", "rect": [0, -46.5, 3, 3.4], "door": {"opens_on": ["foe:sw3_warden"], "hint": "The Weir Warden keeps this door."}},
+      {"id": "sw3_l5", "a": "sw3_span", "b": "sw3_still", "rect": [0, -86.5, 3, 3.4]},
+      {"id": "sw3_f3", "a": "sw3_span", "b": "sw3_race", "kind": "fall", "at": [2.4, -74]},
+      {"id": "sw3_l6", "a": "sw3_twin", "b": "sw3_span", "rect": [0, -65.5, 3, 3.4], "door": {"opens_on": ["piece:sw3_chain"], "hint": "The heaviest gate in the hall. It swings; take it as it rings.", "look": "gate"}},
+      {"id": "sw3_c3", "a": "sw3_race", "b": "sw3_twin", "floors": [{"rect": [7.8, -69.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -64.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.35, -59.5, 3.5, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -69.5], "axis": "x", "opens_on": ["foe:sw3_pike"], "hint": "It holds while something stirs down here."}}
      ],
      "ents": [
       {"id": "sw3_shrine", "type": "shrine", "room": "sw3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "sw3_reed", "type": "foe", "kind": "wight", "room": "sw3_under", "pos": [-3, -5], "hp": 0.8, "dmg": 0.8, "chase": true},
-      {"id": "sw3_warden", "type": "foe", "kind": "wight", "room": "sw3_weir", "pos": [0, -3], "rank": "elite", "name": "The Weir Warden", "hp": 1.35, "dmg": 0.85},
+      {"id": "sw3_reed", "type": "foe", "kind": "wight", "room": "sw3_under", "pos": [-3, -5], "hp": 1.7, "dmg": 1.28, "chase": true},
+      {"id": "sw3_warden", "type": "foe", "kind": "wight", "room": "sw3_weir", "pos": [0, -3], "rank": "elite", "name": "The Weir Warden", "hp": 3.4, "dmg": 1.36},
       {"id": "sw3_cellar", "type": "chest", "gold": 120, "room": "sw3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "iron_ore": 4}},
-      {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian"},
+      {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian", "hp": 1.4, "dmg": 1.45},
       {"id": "sw3_out", "type": "exit", "room": "sw3_still", "pos": [0, -11], "opens_on": ["foe:sw3_heron"], "hint": "Not while the Heron stands."},
-      {"id": "sw3_runner", "type": "foe", "kind": "bandit", "room": "sw3_span", "pos": [0, -1.5], "name": "Weir Runner"},
-      {"id": "sw3_pike", "type": "foe", "kind": "wight", "room": "sw3_race", "pos": [-3, -5], "hp": 0.7, "dmg": 0.75, "chase": true},
-      {"id": "sw3_shrine2", "type": "shrine", "room": "sw3_span", "pos": [-4.6, -5.4], "yaw": 90}
+      {"id": "sw3_runner", "type": "foe", "kind": "bandit", "room": "sw3_span", "pos": [0, -1.5], "name": "Weir Runner", "hp": 3.06, "dmg": 1.6},
+      {"id": "sw3_pike", "type": "foe", "kind": "wight", "room": "sw3_race", "pos": [-3, -5], "hp": 1.7, "dmg": 1.2, "chase": true},
+      {"id": "sw3_shrine2", "type": "shrine", "room": "sw3_span", "pos": [-4.6, -5.4], "yaw": 90},
+      {"id": "sw3_ta", "type": "foe", "kind": "bandit", "room": "sw3_twin", "pos": [-3, -1.5], "hp": 3.06, "role": "striker", "name": "Chain Hand", "dmg": 1.6},
+      {"id": "sw3_tb", "type": "foe", "kind": "poacher", "room": "sw3_twin", "pos": [3, -3], "hp": 2.72, "role": "archer", "name": "Chain Hand", "dmg": 1.6},
+      {"id": "sw3_tc", "type": "foe", "kind": "thrall", "room": "sw3_twin", "pos": [4.5, 5.5], "hp": 3.4, "chase": true, "name": "Chain Hand", "dmg": 1.6}
      ],
      "pieces": [
-      {"id": "sw3_log", "type": "balance", "role": "twist", "room": "sw3_posts", "pos": [0, 4], "gusts": 3, "pattern": "RLL", "drift": 0.32},
+      {"id": "sw3_log", "type": "balance", "role": "twist", "room": "sw3_posts", "pos": [0, 4], "gusts": 4, "pattern": "RLLR", "drift": 0.32, "tip": 0.9, "tell": 1.05},
       {"id": "sw3_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 6, "work": 6, "link": "sw3_l3", "room": "sw3_weir", "pos": [-5.9, 0], "label": "The roots"},
-      {"id": "sw3_wind", "type": "wind", "role": "twist", "room": "sw3_span", "pos": [0, 8.2], "rect": [0, -54, 2.4, 12], "every": 2.6, "pattern": "LRR"},
-      {"id": "sw3_wire", "type": "balance", "role": "test", "room": "sw3_still", "pos": [0, 8], "gusts": 4, "pattern": "LRRL", "tip": 0.55}
+      {"id": "sw3_wind", "type": "wind", "role": "twist", "room": "sw3_span", "pos": [0, 8.2], "rect": [0, -73, 2.4, 12], "every": 2.4, "pattern": "LRR", "push": 1.1},
+      {"id": "sw3_wire", "type": "balance", "role": "test", "room": "sw3_still", "pos": [0, 8], "gusts": 4, "pattern": "LRRL", "tip": 0.55},
+      {"id": "sw3_chain", "type": "gate", "role": "twist", "room": "sw3_twin", "pos": [3.2, -6.7], "label": "The great weight", "weight": 1.05, "rank": "guardian", "swing": 2.2, "link": "sw3_l6"},
+      {"id": "sw3_heard", "type": "sleeper", "room": "sw3_twin", "foes": ["sw3_tc"], "wakes_on": ["noise:sw3_chain"]}
      ]
     }
    ]
@@ -209,32 +241,42 @@
     {
      "start": {"room": "lv1_door", "pos": [0, 2], "yaw": 0},
      "rooms": [
-      {"id": "lv1_door", "name": "The Unlit Door", "rect": [0, 0, 10, 12], "lamps": [[-4, -4.8]]},
+      {"id": "lv1_door", "name": "The Unlit Door", "rect": [0, 0, 10, 12], "lamps": [[-4.2, 4.8]]},
       {"id": "lv1_row", "name": "The Row", "rect": [0, -16.5, 8, 15], "lamps": [[3, 6.3]]},
-      {"id": "lv1_gong", "name": "The Bolt Court", "rect": [0, -34.5, 15, 15], "lamps": [[-6.5, 6.3], [6.5, -6.3]], "strips": [{"rect": [5.2, -31, 4.6, 5], "y": 0.4}, {"rect": [5.9, -31, 3.2, 3.6], "y": 0.8}]},
+      {"id": "lv1_gong", "name": "The Bolt Court", "rect": [0, -34.5, 15, 15], "lamps": [[6.5, 6.3]], "strips": [{"rect": [5.2, -31, 4.6, 5], "y": 0.4}, {"rect": [5.9, -31, 3.2, 3.6], "y": 0.8}]},
       {"id": "lv1_niche", "name": "The Oil Room", "rect": [-14.5, -34.5, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "lv1_black", "name": "The First Dark", "rect": [0, -52, 11, 14], "dark": true, "wants_laws": ["dark"], "lamps": []}
+      {"id": "lv1_black", "name": "The First Dark", "rect": [0, -52, 11, 14], "dark": true, "lamps": [], "laws": ["dark"]},
+      {"id": "lv1_wicks", "name": "The Three Wicks", "rect": [0, -69.0, 14, 14], "lamps": [[-6, 6]]},
+      {"id": "lv1_range", "name": "The Bolt Range", "rect": [0, -86.5, 15, 15], "lamps": [[-6.5, 6.4]]},
+      {"id": "lv1_end", "name": "The Stair House", "rect": [0, -101.0, 10, 8], "lamps": []}
      ],
      "links": [
       {"id": "lv1_l1", "a": "lv1_door", "b": "lv1_row", "rect": [0, -7.5, 3, 3.4], "door": {"opens_on": ["piece:lv1_flame"], "hint": "Two lanterns stand by the door. One is cold."}},
       {"id": "lv1_l2", "a": "lv1_row", "b": "lv1_gong", "rect": [0, -25.5, 3, 3.4]},
       {"id": "lv1_l3", "a": "lv1_gong", "b": "lv1_niche", "rect": [-9, -34.5, 3.4, 3], "door": {"opens_on": ["piece:lv1_split"], "hint": "Roots hold the shutter. An axe would clear them."}},
-      {"id": "lv1_l4", "a": "lv1_gong", "b": "lv1_black", "rect": [0, -43.5, 3, 3.4], "door": {"opens_on": ["piece:lv1_statue"], "hint": "A gong hangs over the door. A sword will not ring it."}}
+      {"id": "lv1_l4", "a": "lv1_gong", "b": "lv1_black", "rect": [0, -43.5, 3, 3.4], "door": {"opens_on": ["piece:lv1_statue"], "hint": "A gong hangs over the door. A sword will not ring it."}},
+      {"id": "lv1_l5", "a": "lv1_black", "b": "lv1_wicks", "rect": [0, -60.5, 3, 3.4], "door": {"opens_on": ["foe:lv1_blind"], "hint": "Something is breathing between you and the door."}},
+      {"id": "lv1_l6", "a": "lv1_wicks", "b": "lv1_range", "rect": [0, -77.5, 3, 3.4], "door": {"opens_on": ["piece:lv1_three"], "hint": "Three lanterns. The slips on them count."}},
+      {"id": "lv1_l7", "a": "lv1_range", "b": "lv1_end", "rect": [0, -95.5, 3, 3.4], "door": {"opens_on": ["piece:lv1_two", "foe:lv1_ra", "foe:lv1_rb"], "hint": "Two gongs, and a statue that will not hold its fire."}}
      ],
      "ents": [
       {"id": "lv1_back", "type": "exit", "clear": false, "room": "lv1_door", "pos": [-4.8, 2], "yaw": 90, "label": "The way back"},
-      {"id": "lv1_bow", "type": "foe", "kind": "poacher", "room": "lv1_row", "pos": [0, -5], "dmg": 1.15, "name": "Vault Archer"},
-      {"id": "lv1_shrine", "type": "shrine", "room": "lv1_gong", "pos": [-6.4, 0], "yaw": 90},
-      {"id": "lv1_hex", "type": "foe", "kind": "hexer", "room": "lv1_gong", "pos": [1, -5]},
+      {"id": "lv1_bow", "type": "foe", "kind": "poacher", "room": "lv1_row", "pos": [0, -5], "dmg": 1.15, "name": "Vault Archer", "role": "archer", "hp": 1.25},
+      {"id": "lv1_shrine", "type": "shrine", "room": "lv1_gong", "pos": [-6.4, 4.2], "yaw": 90},
+      {"id": "lv1_hex", "type": "foe", "kind": "hexer", "room": "lv1_gong", "pos": [1, -5], "role": "hexer", "hp": 1.25, "dmg": 1.0},
       {"id": "lv1_chest", "type": "chest", "gold": 50, "room": "lv1_gong", "pos": [5.9, 3.5], "yaw": -90, "mats": {"pine_log": 2}},
       {"id": "lv1_oil", "type": "chest", "gold": 130, "room": "lv1_niche", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"pine_log": 3, "ember_ore": 1}},
-      {"id": "lv1_blind", "type": "foe", "kind": "wight", "room": "lv1_black", "pos": [0, -1.5]},
-      {"id": "lv1_down", "type": "stairs", "to": 2, "room": "lv1_black", "pos": [0, -6.2], "opens_on": ["foe:lv1_blind"], "hint": "Something is breathing between you and the stair."}
+      {"id": "lv1_blind", "type": "foe", "kind": "wight", "room": "lv1_black", "pos": [0, -1.5], "role": "striker", "hp": 1.25, "dmg": 1.0},
+      {"id": "lv1_down", "type": "stairs", "to": 2, "room": "lv1_end", "pos": [0, -2.6]},
+      {"id": "lv1_ra", "type": "foe", "kind": "poacher", "room": "lv1_range", "pos": [-2.5, -2], "hp": 1.5, "name": "Vault Archer", "role": "archer", "dmg": 1.0},
+      {"id": "lv1_rb", "type": "foe", "kind": "wight", "room": "lv1_range", "pos": [2, -1], "hp": 1.38, "role": "striker", "dmg": 1.0}
      ],
      "pieces": [
-      {"id": "lv1_flame", "type": "lever", "room": "lv1_door", "pos": [3.4, -4], "label": "The cold lantern", "wants": {"type": "lantern", "source": [-4, -4.8], "line": [[3.4, -4.8]], "burn": 8, "note": "teach: one flame, one lantern"}},
-      {"id": "lv1_split", "type": "lever", "room": "lv1_gong", "pos": [-6, 4], "label": "The roots", "wants": {"type": "gather", "skill": "woodcutting", "level": 15, "optional": true}},
-      {"id": "lv1_statue", "type": "lever", "room": "lv1_gong", "pos": [0, -6.4], "label": "The statue", "wants": {"type": "deflect", "every": 3.0, "shot": "T", "target": [0, -7.3], "hits": 1, "note": "teach: swipe up sends the bolt to the gong"}}
+      {"id": "lv1_flame", "type": "lantern", "role": "taught", "room": "lv1_door", "pos": [-3.6, -3], "label": "The lit lantern", "dark": [[3.6, -4]], "burn": 9},
+      {"id": "lv1_split", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 10, "work": 6, "link": "lv1_l3", "room": "lv1_gong", "pos": [-6.4, 0], "label": "The roots"},
+      {"id": "lv1_statue", "type": "deflect", "role": "taught", "room": "lv1_gong", "pos": [-3.6, -6], "label": "The statue", "spots": [[0.6, 0.6]], "targets": [[3.6, -6.4, 1.9]], "interval": 1.5, "dmg": 0.6},
+      {"id": "lv1_three", "type": "lantern", "role": "test", "room": "lv1_wicks", "pos": [5, 4], "label": "The lit lantern", "dark": [[-5.2, 2], [5, -4.6], [-5.2, -4.6]], "order": [2, 0, 1], "relight": true, "burn": 5.5},
+      {"id": "lv1_two", "type": "deflect", "role": "test", "room": "lv1_range", "pos": [3, -5.9], "label": "The statue", "spots": [[-3.2, 1], [3.2, 1.6]], "targets": [[-4.6, -6.4, 1.8], [-6.6, 3.4, 1.6]], "within": 14}
      ]
     },
     {
@@ -245,63 +287,81 @@
       {"id": "lv2_pit", "name": "The Well Floor", "rect": [0, -20, 16, 20], "y": -4, "wall": 8.3, "lamps": [[6.5, 8.6]]},
       {"id": "lv2_court", "name": "The Second Court", "rect": [0, -40, 15, 14], "lamps": [[-6.5, 6], [6.5, 6]]},
       {"id": "lv2_vault", "name": "The Lampblack Room", "rect": [14.5, -40, 8, 8], "lamps": [[3, -3]]},
-      {"id": "lv2_dark", "name": "The Shutter Room", "rect": [-14.5, -40, 8, 11], "dark": true, "wants_laws": ["dark"], "lamps": []}
+      {"id": "lv2_dark", "name": "The Shutter Room", "rect": [-14.5, -40, 8, 11], "dark": true, "lamps": [], "laws": ["dark"]},
+      {"id": "lv2_moths", "name": "The Moth Hall", "rect": [0, -57.5, 15, 15], "lamps": [[-6.5, 6.4]]},
+      {"id": "lv2_dusk", "name": "The Dusk Room", "rect": [0, -75.0, 14, 14], "lamps": [], "laws": ["dark"]},
+      {"id": "lv2_end", "name": "The Stair House", "rect": [0, -89.0, 10, 8], "lamps": []}
      ],
      "links": [
       {"id": "lv2_l1", "a": "lv2_rest", "b": "lv2_span", "rect": [0, -8.5, 3, 3.4]},
-      {"id": "lv2_l2", "a": "lv2_span", "b": "lv2_court", "rect": [0, -31.5, 3, 3.4], "door": {"opens_on": ["piece:lv2_line"], "hint": "Four lanterns round the well. The door counts them."}},
+      {"id": "lv2_l2", "a": "lv2_span", "b": "lv2_court", "rect": [0, -31.5, 3, 3.4], "door": {"opens_on": ["piece:lv2_line"], "hint": "Three lanterns round the well. The door counts them."}},
       {"id": "lv2_f1", "a": "lv2_span", "b": "lv2_pit", "kind": "fall", "at": [2.6, -15.5]},
       {"id": "lv2_c1", "a": "lv2_pit", "b": "lv2_rest", "floors": [{"rect": [9.3, -12.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [9.6, -7.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.3, -2.5, 5.6, 3], "y": 0, "flat": true}], "door": {"at": [7.8, -12.5], "axis": "x", "opens_on": ["foe:lv2_moth"], "hint": "It holds while something stirs down here."}},
       {"id": "lv2_l3", "a": "lv2_court", "b": "lv2_vault", "rect": [9, -40, 3.4, 3], "door": {"opens_on": ["piece:lv2_seam"], "hint": "A seam of ore runs behind this door. A pick would find the way."}},
-      {"id": "lv2_l4", "a": "lv2_court", "b": "lv2_dark", "rect": [-9, -40, 3.4, 3], "door": {"opens_on": ["foe:lv2_bowa", "foe:lv2_bowb"], "hint": "Not while the court is held."}}
+      {"id": "lv2_l4", "a": "lv2_court", "b": "lv2_dark", "rect": [-9, -40, 3.4, 3], "door": {"opens_on": ["foe:lv2_bowa", "foe:lv2_bowb"], "hint": "Not while the court is held."}},
+      {"id": "lv2_l5", "a": "lv2_court", "b": "lv2_moths", "rect": [0, -48.5, 3, 3.4], "door": {"opens_on": ["piece:lv2_statue", "piece:lv2_shutter"], "hint": "Two bars hold it. One waits for a bolt, one for a weight."}},
+      {"id": "lv2_l6", "a": "lv2_moths", "b": "lv2_dusk", "rect": [0, -66.5, 3, 3.4], "door": {"opens_on": ["piece:lv2_four"], "hint": "Four lanterns. One flame has to see them all."}},
+      {"id": "lv2_l7", "a": "lv2_dusk", "b": "lv2_end", "rect": [0, -83.5, 3, 3.4], "door": {"opens_on": ["foe:lv2_da", "foe:lv2_db"], "hint": "Not while they are listening."}}
      ],
      "ents": [
       {"id": "lv2_shrine", "type": "shrine", "room": "lv2_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "lv2_moth", "type": "foe", "kind": "hexer", "room": "lv2_pit", "pos": [-3, -5], "chase": true, "name": "Well Moth"},
+      {"id": "lv2_moth", "type": "foe", "kind": "hexer", "room": "lv2_pit", "pos": [-3, -5], "chase": true, "name": "Well Moth", "role": "hexer", "hp": 1.4, "dmg": 1.1},
       {"id": "lv2_well", "type": "chest", "gold": 60, "room": "lv2_pit", "pos": [-6.4, -8], "mats": {"ember_ore": 1}},
-      {"id": "lv2_bowa", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [-3, -3.5], "hp": 1.3, "dmg": 1.3, "name": "Vault Archer"},
-      {"id": "lv2_bowb", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [3, -3.5], "hp": 1.3, "dmg": 1.3, "name": "Vault Archer"},
+      {"id": "lv2_bowa", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [-3, -3.5], "hp": 1.82, "dmg": 1.43, "name": "Vault Archer", "role": "archer"},
+      {"id": "lv2_bowb", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [3, -3.5], "hp": 1.82, "dmg": 1.43, "name": "Vault Archer", "role": "archer"},
       {"id": "lv2_black", "type": "chest", "gold": 170, "room": "lv2_vault", "pos": [2.6, 0], "vault": true, "yaw": -90, "mats": {"iron_ore": 5, "ember_ore": 2}},
-      {"id": "lv2_brute", "type": "foe", "kind": "brute", "room": "lv2_dark", "pos": [0, -1], "hp": 0.85, "dmg": 0.85},
-      {"id": "lv2_down", "type": "stairs", "to": 3, "room": "lv2_court", "pos": [0, -6.2], "opens_on": ["piece:lv2_statue", "piece:lv2_shutter"], "hint": "Two bars hold it. One waits for a bolt, one for a weight."}
+      {"id": "lv2_brute", "type": "foe", "kind": "brute", "room": "lv2_dark", "pos": [0, -1], "hp": 1.19, "dmg": 0.94, "role": "striker"},
+      {"id": "lv2_down", "type": "stairs", "to": 3, "room": "lv2_end", "pos": [0, -2.6]},
+      {"id": "lv2_mb", "type": "foe", "kind": "hexer", "room": "lv2_moths", "pos": [-1.5, -2], "hp": 1.68, "name": "Moth Keeper", "role": "hexer", "dmg": 1.1},
+      {"id": "lv2_mc", "type": "foe", "kind": "wight", "room": "lv2_moths", "pos": [2, -1], "hp": 1.68, "name": "Moth Keeper", "role": "striker", "dmg": 1.1},
+      {"id": "lv2_da", "type": "foe", "kind": "brute", "room": "lv2_dusk", "pos": [-2, -2], "hp": 1.4, "role": "striker", "dmg": 1.1},
+      {"id": "lv2_db", "type": "foe", "kind": "poacher", "room": "lv2_dusk", "pos": [2.4, -3.5], "hp": 1.82, "name": "Vault Archer", "role": "archer", "dmg": 1.1}
      ],
      "pieces": [
-      {"id": "lv2_line", "type": "lever", "room": "lv2_span", "pos": [-6, 0], "label": "The lantern line", "wants": {"type": "lantern", "source": [-3.4, 9], "line": [[-6.4, 0], [6.4, 0], [0, -9]], "burn": 7, "order": "shown by which gutters first"}},
-      {"id": "lv2_seam", "type": "lever", "room": "lv2_court", "pos": [6.2, 3.4], "label": "The seam", "wants": {"type": "gather", "skill": "mining", "level": 18, "optional": true}},
-      {"id": "lv2_statue", "type": "lever", "room": "lv2_court", "pos": [3.5, -5.9], "label": "The statue", "wants": {"type": "deflect", "every": 2.4, "shot": "TT", "target": [0, -6.8], "hits": 2, "note": "test: two bolts, one after the other"}},
-      {"id": "lv2_shutter", "type": "lever", "room": "lv2_dark", "pos": [-3, 0], "label": "The shutter", "wants": {"type": "gate", "weight": 1.4, "link": ""}}
+      {"id": "lv2_line", "type": "lantern", "role": "test", "room": "lv2_span", "pos": [-2.8, 8.7], "label": "The lit lantern", "dark": [[-6.5, 0], [6.5, 0], [2.8, -8.8]], "order": [1, 0, 2], "relight": true, "burn": 6.5},
+      {"id": "lv2_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 6, "link": "lv2_l3", "room": "lv2_court", "pos": [6.4, 0], "label": "The seam"},
+      {"id": "lv2_statue", "type": "deflect", "role": "twist", "room": "lv2_court", "pos": [3.8, -5.6], "label": "The statue", "spots": [[-3, 1.5], [2.6, 2]], "targets": [[-4.6, -5.9, 2.0], [-6.6, 3.4, 1.6]], "order": [1, 0], "within": 14, "volley": 2, "look": "gong"},
+      {"id": "lv2_shutter", "type": "gate", "role": "test", "room": "lv2_dark", "pos": [-3.1, -3.6], "yaw": 90, "label": "The shutter", "weight": 0.95, "swing": 2.6},
+      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 16, "keep": false}
      ]
     },
     {
      "start": {"room": "lv3_rest", "pos": [0, 3], "yaw": 0},
      "rooms": [
       {"id": "lv3_rest", "name": "The Trimming Room", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]]},
-      {"id": "lv3_ring", "name": "The Breaker's Ring", "rect": [0, -18.5, 15, 17], "lamps": [[-6.5, 7.5], [6.5, 7.5]]},
+      {"id": "lv3_ring", "name": "The Breaker's Ring", "rect": [0, -18.5, 15, 17], "lamps": [[6.5, 7.5]]},
       {"id": "lv3_vault", "name": "The Glass Room", "rect": [-14.5, -18.5, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "lv3_blind", "name": "The Blind Bridge", "rect": [0, -39, 14, 18], "floor": false, "dark": true, "laws": ["beam"], "wants_laws": ["dark"], "strips": [{"rect": [0, -31.5, 7, 3]}, {"rect": [0, -39, 1.4, 12], "beam": true}, {"rect": [0, -46.5, 7, 3]}], "lamps": [[-2.8, 8.3]], "nav": [[0, 7.5], [0, -7.5]]},
-      {"id": "lv3_soot", "name": "The Soot Floor", "rect": [0, -39, 14, 18], "y": -4, "wall": 8.3, "lamps": [[5.6, 7.8]]},
-      {"id": "lv3_count", "name": "The Counting Room", "rect": [0, -61, 20, 20], "dark": true, "wants_laws": ["dark"], "lamps": [[-8, 8], [8, 8]]}
+      {"id": "lv3_blind", "name": "The Blind Bridge", "rect": [0, -57, 14, 18], "floor": false, "dark": true, "laws": ["beam", "dark"], "strips": [{"rect": [0, -49.5, 7, 3]}, {"rect": [0, -57, 1.4, 12], "beam": true}, {"rect": [0, -64.5, 7, 3]}], "lamps": [[-2.8, 8.3]], "nav": [[0, 7.5], [0, -7.5]]},
+      {"id": "lv3_soot", "name": "The Soot Floor", "rect": [0, -57, 14, 18], "y": -4, "wall": 8.3, "lamps": [[5.6, 7.8]]},
+      {"id": "lv3_count", "name": "The Counting Room", "rect": [0, -79, 20, 20], "dark": true, "lamps": [[-8, 8], [8, 8]], "laws": ["dark"]},
+      {"id": "lv3_walk", "name": "The Volley Walk", "rect": [0, -37.5, 14, 15], "lamps": [[-6, 6.4]]}
      ],
      "links": [
       {"id": "lv3_l1", "a": "lv3_rest", "b": "lv3_ring", "rect": [0, -8.5, 3, 3.4]},
-      {"id": "lv3_l2", "a": "lv3_ring", "b": "lv3_vault", "rect": [-9, -18.5, 3.4, 3], "door": {"opens_on": ["piece:lv3_forge"], "hint": "The key is in two halves, and there is a brazier here hot enough."}},
-      {"id": "lv3_l3", "a": "lv3_ring", "b": "lv3_blind", "rect": [0, -28.5, 3, 3.4], "door": {"opens_on": ["foe:lv3_breaker", "piece:lv3_twist"], "hint": "The Lamp Breaker keeps this door, and the lantern over it is out."}},
-      {"id": "lv3_f1", "a": "lv3_blind", "b": "lv3_soot", "kind": "fall", "at": [2.6, -39]},
-      {"id": "lv3_c1", "a": "lv3_soot", "b": "lv3_ring", "floors": [{"rect": [8.55, -32.5, 4.1, 3], "y": -4, "flat": true}, {"rect": [9.1, -27.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.8, -22.5, 3.6, 3], "y": 0, "flat": true}], "door": {"at": [6.8, -32.5], "axis": "x", "opens_on": ["foe:lv3_soothand"], "hint": "It holds while something stirs down here."}},
-      {"id": "lv3_l4", "a": "lv3_blind", "b": "lv3_count", "rect": [0, -49.5, 3, 3.4]}
+      {"id": "lv3_l2", "a": "lv3_ring", "b": "lv3_vault", "rect": [-9, -18.5, 3.4, 3], "door": {"opens_on": ["piece:lv3_forge"], "hint": "The key is in two halves: the Breaker has one, the charms hold the other. There is a brazier here hot enough."}},
+      {"id": "lv3_l3", "a": "lv3_ring", "b": "lv3_walk", "rect": [0, -28.5, 3, 3.4], "door": {"opens_on": ["foe:lv3_breaker", "piece:lv3_twist"], "hint": "The Lamp Breaker keeps this door, and three charms hold it."}},
+      {"id": "lv3_f1", "a": "lv3_blind", "b": "lv3_soot", "kind": "fall", "at": [2.6, -57]},
+      {"id": "lv3_l4", "a": "lv3_blind", "b": "lv3_count", "rect": [0, -67.5, 3, 3.4], "door": {"opens_on": ["piece:lv3_carry"], "hint": "A cold lantern by the door, and the flame on the wrong side of the drop."}},
+      {"id": "lv3_l5", "a": "lv3_walk", "b": "lv3_blind", "rect": [0, -46.5, 3, 3.4], "door": {"opens_on": ["foe:lv3_va", "foe:lv3_vb", "foe:lv3_vc"], "hint": "Not while the walk is held."}},
+      {"id": "lv3_c1", "a": "lv3_soot", "b": "lv3_walk", "floors": [{"rect": [8.3, -50.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -45.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.35, -40.5, 3.5, 3], "y": 0, "flat": true}], "door": {"at": [6.8, -50.5], "axis": "x", "opens_on": ["foe:lv3_soothand"], "hint": "It holds while something stirs down here."}}
      ],
      "ents": [
       {"id": "lv3_shrine", "type": "shrine", "room": "lv3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "lv3_breaker", "type": "foe", "kind": "brute", "room": "lv3_ring", "pos": [0, -3], "rank": "elite", "name": "The Lamp Breaker", "hp": 1.25, "dmg": 0.95},
+      {"id": "lv3_breaker", "type": "foe", "kind": "brute", "room": "lv3_ring", "pos": [0, -3], "rank": "elite", "name": "The Lamp Breaker", "hp": 1.88, "dmg": 1.09, "role": "striker"},
       {"id": "lv3_glass", "type": "chest", "gold": 220, "room": "lv3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"ember_ore": 3, "cinder": 2}},
-      {"id": "lv3_walker", "type": "foe", "kind": "wight", "room": "lv3_blind", "pos": [0, 0], "name": "Blind Walker"},
-      {"id": "lv3_soothand", "type": "foe", "kind": "hexer", "room": "lv3_soot", "pos": [-3, -4], "chase": true},
-      {"id": "lv3_wick", "type": "foe", "kind": "wickkeeper", "room": "lv3_count", "pos": [0, -2], "rank": "guardian"},
-      {"id": "lv3_out", "type": "exit", "room": "lv3_count", "pos": [0, -9.2], "opens_on": ["foe:lv3_wick"], "hint": "Not while the Wickkeeper counts."}
+      {"id": "lv3_walker", "type": "foe", "kind": "wight", "room": "lv3_blind", "pos": [0, 0], "name": "Blind Walker", "hp": 1.5, "dmg": 1.15},
+      {"id": "lv3_soothand", "type": "foe", "kind": "hexer", "room": "lv3_soot", "pos": [-3, -4], "chase": true, "role": "hexer", "hp": 1.5, "dmg": 1.15},
+      {"id": "lv3_wick", "type": "foe", "kind": "wickkeeper", "room": "lv3_count", "pos": [0, -2], "rank": "guardian", "hp": 1.35, "dmg": 1.1},
+      {"id": "lv3_out", "type": "exit", "room": "lv3_count", "pos": [0, -9.2], "opens_on": ["foe:lv3_wick"], "hint": "Not while the Wickkeeper counts."},
+      {"id": "lv3_va", "type": "foe", "kind": "poacher", "room": "lv3_walk", "pos": [-3.2, -3], "hp": 1.95, "name": "Vault Archer", "role": "archer", "dmg": 1.15},
+      {"id": "lv3_vb", "type": "foe", "kind": "brute", "room": "lv3_walk", "pos": [0, -1], "hp": 1.35, "role": "striker", "dmg": 1.15},
+      {"id": "lv3_vc", "type": "foe", "kind": "hexer", "room": "lv3_walk", "pos": [3.2, -3.4], "hp": 1.8, "role": "hexer", "dmg": 1.15}
      ],
      "pieces": [
-      {"id": "lv3_twist", "type": "lever", "room": "lv3_ring", "pos": [5, -6], "label": "The cold lantern", "wants": {"type": "deflect", "every": 2.8, "shot": "T", "target": [0, -8], "lights": true, "source": [-6.5, 7.5], "note": "twist: the bolt must pass the lit lantern to carry the flame to the dark one over the door"}},
-      {"id": "lv3_forge", "type": "lever", "room": "lv3_ring", "pos": [-6, 4.5], "label": "The brazier", "wants": {"type": "gather", "skill": "smithing", "level": 15, "optional": true}}
+      {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17, "volley": 2},
+      {"id": "lv3_forge", "type": "gather", "side": true, "role": "free", "kind": "forge", "level": 10, "work": 4, "needs": ["foe:lv3_breaker", "piece:lv3_twist"], "room": "lv3_ring", "pos": [-5.4, 5.6], "label": "The brazier"},
+      {"id": "lv3_beam", "type": "balance", "role": "test", "room": "lv3_blind", "pos": [0, 5], "gusts": 2, "pattern": "LR", "tip": 0.7},
+      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 10}
      ]
     }
    ]
@@ -322,98 +382,134 @@
       {"id": "pk1_gallery", "name": "The Gallery of Strokes", "rect": [0, -17, 9, 16], "lamps": [[-3.6, 6.6]]},
       {"id": "pk1_fold", "name": "The Folding Room", "rect": [0, -35.5, 15, 15], "lamps": [[-6.5, -6.3], [6.5, 6.3]]},
       {"id": "pk1_vault", "name": "The Seal Press", "rect": [-14.5, -35.5, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "pk1_bell", "name": "The Bell Loft", "rect": [0, -52.5, 14, 13], "lamps": [[-6, 5.4]]}
+      {"id": "pk1_bell", "name": "The Bell Loft", "rect": [0, -52.5, 14, 13], "lamps": [[-6, 5.4]]},
+      {"id": "pk1_slide", "name": "The Loose Leaves", "rect": [0, -71.0, 12, 18], "floor": false, "strips": [{"rect": [0, -63.5, 9, 3]}, {"rect": [0, -78.5, 9, 3]}], "lamps": []},
+      {"id": "pk1_bin", "name": "The Waste Bin", "rect": [0, -71.0, 12, 18], "y": -4, "wall": 8, "lamps": []},
+      {"id": "pk1_end", "name": "The Stair House", "rect": [0, -87.0, 10, 8], "lamps": []}
      ],
      "links": [
       {"id": "pk1_l1", "a": "pk1_porch", "b": "pk1_gallery", "rect": [0, -7.5, 3, 3.4], "door": {"opens_on": ["piece:pk1_sign"], "hint": "Three strokes, and no brush."}},
-      {"id": "pk1_l2", "a": "pk1_gallery", "b": "pk1_fold", "rect": [0, -26.5, 3, 3.4]},
-      {"id": "pk1_l3", "a": "pk1_fold", "b": "pk1_vault", "rect": [-9, -35.5, 3.4, 3], "door": {"opens_on": ["piece:pk1_key"], "hint": "The key is in two halves. A smith could join them at the press."}},
-      {"id": "pk1_l4", "a": "pk1_fold", "b": "pk1_bell", "rect": [0, -44.5, 3, 3.4], "door": {"opens_on": ["foe:pk1_reader", "piece:pk1_combo"], "hint": "The one who guards this door has shown you how it opens."}}
+      {"id": "pk1_l2", "a": "pk1_gallery", "b": "pk1_fold", "rect": [0, -26.5, 3, 3.4], "door": {"opens_on": ["piece:pk1_gutter"], "hint": "The charms on this one are blank. The lanterns are not."}},
+      {"id": "pk1_l3", "a": "pk1_fold", "b": "pk1_vault", "rect": [-9, -35.5, 3.4, 3], "door": {"opens_on": ["piece:pk1_key"], "hint": "The key is in two halves, the Page's and the Reader's. A smith could join them at the press."}},
+      {"id": "pk1_l4", "a": "pk1_fold", "b": "pk1_bell", "rect": [0, -44.5, 3, 3.4], "door": {"opens_on": ["foe:pk1_reader", "piece:pk1_combo"], "hint": "Four stone swordsmen, each at the end of one stroke."}},
+      {"id": "pk1_l5", "a": "pk1_bell", "b": "pk1_slide", "rect": [0, -60.5, 3, 3.4], "door": {"opens_on": ["piece:pk1_bells"], "hint": "The bells have not finished."}},
+      {"id": "pk1_slide_f", "a": "pk1_slide", "b": "pk1_bin", "kind": "fall", "at": [4.4, -71.0]},
+      {"id": "pk1_slide_c", "a": "pk1_bin", "b": "pk1_bell", "floors": [{"rect": [7.8, -64.5, 4.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -59.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.35, -54.5, 3.5, 3], "y": 0, "flat": true}], "door": {"at": [5.8, -64.5], "axis": "x", "opens_on": ["foe:pk1_scrap"], "hint": "It holds while something stirs down here."}},
+      {"id": "pk1_l6", "a": "pk1_slide", "b": "pk1_end", "rect": [0, -81.5, 3, 3.4]}
      ],
      "ents": [
       {"id": "pk1_back", "type": "exit", "clear": false, "room": "pk1_porch", "pos": [-5.8, 2], "yaw": 90, "label": "The way back"},
-      {"id": "pk1_page", "type": "foe", "kind": "seer", "room": "pk1_gallery", "pos": [0, -4], "hp": 0.8, "dmg": 0.85, "name": "Page"},
+      {"id": "pk1_page", "type": "foe", "kind": "seer", "room": "pk1_gallery", "pos": [0, -4], "hp": 0.92, "dmg": 0.81, "name": "Page", "role": "hexer"},
       {"id": "pk1_shrine", "type": "shrine", "room": "pk1_fold", "pos": [-6.4, 1], "yaw": 90},
-      {"id": "pk1_reader", "type": "foe", "kind": "keeper", "room": "pk1_fold", "pos": [0, -3], "name": "The Reader"},
+      {"id": "pk1_reader", "type": "foe", "kind": "keeper", "room": "pk1_fold", "pos": [0, -3], "name": "The Reader", "role": "striker", "hp": 1.15, "dmg": 0.95},
       {"id": "pk1_press", "type": "chest", "gold": 220, "room": "pk1_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"ember_ore": 3, "cinder": 2}},
-      {"id": "pk1_low", "type": "foe", "kind": "keeper", "room": "pk1_bell", "pos": [-2.5, -2], "hp": 0.7, "dmg": 0.8, "name": "Bell Hand"},
-      {"id": "pk1_high", "type": "foe", "kind": "hexer", "room": "pk1_bell", "pos": [2.5, -2.5], "hp": 1.3, "dmg": 1.25, "name": "Bell Hand"},
-      {"id": "pk1_down", "type": "stairs", "to": 2, "room": "pk1_bell", "pos": [0, -5.7], "opens_on": ["foe:pk1_low", "foe:pk1_high", "piece:pk1_bells"], "hint": "The bells have not finished."}
+      {"id": "pk1_low", "type": "foe", "kind": "keeper", "room": "pk1_bell", "pos": [-2.5, -2], "hp": 0.8, "dmg": 0.76, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk1_high", "type": "foe", "kind": "hexer", "room": "pk1_bell", "pos": [2.5, -2.5], "hp": 1.49, "dmg": 1.19, "name": "Bell Hand", "role": "hexer"},
+      {"id": "pk1_down", "type": "stairs", "to": 2, "room": "pk1_end", "pos": [0, -2.6]},
+      {"id": "pk1_proof", "type": "foe", "kind": "keeper", "room": "pk1_gallery", "pos": [0, 5], "hp": 0.8, "dmg": 0.76, "chase": true, "name": "Proof Reader"},
+      {"type": "foe", "room": "pk1_bin", "pos": [-3.0, -2], "chase": true, "id": "pk1_scrap", "kind": "hexer", "name": "Scrap", "hp": 1.15, "dmg": 0.95}
      ],
      "pieces": [
-      {"id": "pk1_sign", "type": "lever", "room": "pk1_porch", "pos": [2.6, -4.6], "label": "The sealed door", "wants": {"type": "sign_lock", "strokes": "LRU", "clue": "lanterns", "note": "teach: the porch lanterns gutter left, right, high"}},
-      {"id": "pk1_key", "type": "lever", "room": "pk1_fold", "pos": [-6, 4.6], "label": "The seal press", "wants": {"type": "gather", "skill": "smithing", "level": 20, "optional": true}},
-      {"id": "pk1_combo", "type": "lever", "room": "pk1_fold", "pos": [3, -6.4], "label": "The sealed door", "wants": {"type": "sign_lock", "strokes": "LRUD", "clue": "combo", "foe": "pk1_reader", "note": "the Reader's opening combo is the word"}},
-      {"id": "pk1_bells", "type": "lever", "room": "pk1_bell", "pos": [5.6, 3], "label": "The bell rope", "wants": {"type": "bells", "order": ["pk1_high", "pk1_low"], "law": "bell_order", "note": "teach: two foes, two bells"}}
+      {"id": "pk1_sign", "type": "sign_lock", "role": "taught", "room": "pk1_porch", "pos": [0, -5.6], "clue": "shown", "order": "LRU"},
+      {"id": "pk1_gutter", "type": "sign_lock", "role": "test", "room": "pk1_gallery", "pos": [0, -7.6], "clue": "lanterns", "order": "ULRD", "lanterns": [[3.5, -5.2], [-3.5, -1.4], [-3.5, -5.2], [3.5, -1.4]]},
+      {"id": "pk1_wake", "type": "sleeper", "room": "pk1_gallery", "foes": ["pk1_proof"], "wakes_on": ["ambush:pk1_gutter"]},
+      {"id": "pk1_key", "type": "gather", "side": true, "role": "free", "kind": "forge", "level": 14, "work": 4, "needs": ["foe:pk1_page", "foe:pk1_reader"], "room": "pk1_fold", "pos": [-5.2, 4.8], "label": "The seal press"},
+      {"id": "pk1_combo", "type": "sign_lock", "role": "test", "room": "pk1_fold", "pos": [0, -7.1], "clue": "statues", "order": "RDLU", "statues": [[-5.4, -6.4], [-3.2, -6.4], [3.2, -6.4], [5.4, -6.4]]},
+      {"id": "pk1_bells", "type": "bells", "role": "taught", "room": "pk1_bell", "order": ["pk1_high", "pk1_low"]},
+      {"id": "pk1_run", "type": "falling_floor", "role": "taught", "room": "pk1_slide", "pos": [0, 7.6], "rect": [0, -71, 6, 12], "tear": 0.9, "map": ["####", "####", "####", "####", "####", "####"]}
      ]
     },
     {
      "start": {"room": "pk2_rest", "pos": [0, 3], "yaw": 0},
      "rooms": [
       {"id": "pk2_rest", "name": "The Drying Room", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]]},
-      {"id": "pk2_tear", "name": "The Paper Floor", "rect": [0, -20, 14, 20], "floor": false, "strips": [{"rect": [0, -11.5, 9, 3]}, {"rect": [0, -20, 3.2, 14], "look": "tatami", "id": "sheet"}, {"rect": [0, -28.5, 9, 3]}], "lamps": [[-3.8, 9]], "nav": [[0, 8.5], [0, -8.5]]},
+      {"id": "pk2_tear", "name": "The Paper Floor", "rect": [0, -20, 14, 20], "floor": false, "strips": [{"rect": [0, -11.5, 9, 3]}, {"rect": [0, -28.5, 9, 3]}], "lamps": [[-3.8, 9]]},
       {"id": "pk2_pulp", "name": "The Pulp Floor", "rect": [0, -20, 14, 20], "y": -4, "wall": 8, "lamps": [[5.6, 8.8]]},
-      {"id": "pk2_peal", "name": "The Peal", "rect": [0, -40.5, 16, 15], "lamps": [[-7, 6.4], [7, 6.4]]},
+      {"id": "pk2_peal", "name": "The Peal", "rect": [0, -40.5, 16, 15], "lamps": [[-7, 6.4]]},
       {"id": "pk2_vault", "name": "The Stamp Room", "rect": [15, -40.5, 8, 8], "lamps": [[3, -3]]},
-      {"id": "pk2_study", "name": "The Copyists' Room", "rect": [-15.5, -40.5, 9, 12], "lamps": [[-3.6, -5]]}
+      {"id": "pk2_study", "name": "The Copyists' Room", "rect": [-15.5, -40.5, 9, 12], "lamps": [[-3.6, -5]], "laws": [{"law": "form", "order": "LURL"}]},
+      {"id": "pk2_hush", "name": "The Hush", "rect": [0, -57.5, 13, 13], "lamps": [[-5.4, 5.4]], "laws": ["quiet"]},
+      {"id": "pk2_index", "name": "The Index", "rect": [0, -74.5, 14, 15], "lamps": [[6, 6.4]]},
+      {"id": "pk2_end", "name": "The Stair House", "rect": [0, -89.0, 10, 8], "lamps": []}
      ],
      "links": [
       {"id": "pk2_l1", "a": "pk2_rest", "b": "pk2_tear", "rect": [0, -8.5, 3, 3.4]},
       {"id": "pk2_l2", "a": "pk2_tear", "b": "pk2_peal", "rect": [0, -31.5, 3, 3.4]},
       {"id": "pk2_f1", "a": "pk2_tear", "b": "pk2_pulp", "kind": "fall", "at": [3.0, -20]},
       {"id": "pk2_c1", "a": "pk2_pulp", "b": "pk2_rest", "floors": [{"rect": [8.3, -12.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -7.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [7.8, -2.5, 4.6, 3], "y": 0, "flat": true}], "door": {"at": [6.8, -12.5], "axis": "x", "opens_on": ["foe:pk2_pulper"], "hint": "It holds while something stirs down here."}},
-      {"id": "pk2_l3", "a": "pk2_peal", "b": "pk2_vault", "rect": [9.5, -40.5, 3.4, 3], "door": {"opens_on": ["piece:pk2_climb"], "hint": "A shelf runs over this door, and there is a gap above it. Quick feet would have it."}},
-      {"id": "pk2_l4", "a": "pk2_peal", "b": "pk2_study", "rect": [-9.5, -40.5, 3.4, 3], "door": {"opens_on": ["piece:pk2_bells"], "hint": "The bells have not finished."}}
+      {"id": "pk2_l3", "a": "pk2_peal", "b": "pk2_vault", "rect": [9.5, -40.5, 3.4, 3], "door": {"opens_on": ["piece:pk2_climb"], "hint": "A shelf has come down across this door. An axe would clear it."}},
+      {"id": "pk2_l4", "a": "pk2_peal", "b": "pk2_study", "rect": [-9.5, -40.5, 3.4, 3], "door": {"opens_on": ["piece:pk2_bells"], "hint": "The bells have not finished."}},
+      {"id": "pk2_l5", "a": "pk2_peal", "b": "pk2_hush", "rect": [0, -49.5, 3, 3.4], "door": {"opens_on": ["piece:pk2_stances"], "hint": "Four strokes hold it, and the Copyist only knows the one word."}},
+      {"id": "pk2_l6", "a": "pk2_hush", "b": "pk2_index", "rect": [0, -65.5, 3, 3.4], "door": {"opens_on": ["foe:pk2_mute"], "hint": "The Mute keeps this door."}},
+      {"id": "pk2_l7", "a": "pk2_index", "b": "pk2_end", "rect": [0, -83.5, 3, 3.4], "door": {"opens_on": ["piece:pk2_word"], "hint": "Five strokes, and the lanterns are quick."}}
      ],
      "ents": [
       {"id": "pk2_shrine", "type": "shrine", "room": "pk2_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "pk2_pulper", "type": "foe", "kind": "brute", "room": "pk2_pulp", "pos": [-3, -5], "hp": 1.2, "dmg": 1.15, "chase": true, "name": "The Pulper"},
+      {"id": "pk2_pulper", "type": "foe", "kind": "brute", "room": "pk2_pulp", "pos": [-3, -5], "hp": 1.5, "dmg": 1.15, "chase": true, "name": "The Pulper", "role": "striker"},
       {"id": "pk2_chest", "type": "chest", "gold": 110, "room": "pk2_pulp", "pos": [-5.6, -8.4], "mats": {"ash_log": 2}},
-      {"id": "pk2_a", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [-3.6, -2.5], "hp": 0.7, "dmg": 0.75, "name": "Bell Hand"},
-      {"id": "pk2_b", "type": "foe", "kind": "hexer", "room": "pk2_peal", "pos": [0, -4], "hp": 1.3, "dmg": 1.2, "name": "Bell Hand"},
-      {"id": "pk2_c", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [3.6, -2.5], "hp": 0.7, "dmg": 0.75, "name": "Bell Hand"},
+      {"id": "pk2_a", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [-3.6, -2.5], "hp": 0.88, "dmg": 0.75, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk2_b", "type": "foe", "kind": "hexer", "room": "pk2_peal", "pos": [0, -4], "hp": 1.62, "dmg": 1.2, "name": "Bell Hand", "role": "hexer"},
+      {"id": "pk2_c", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [3.6, -2.5], "hp": 0.88, "dmg": 0.75, "name": "Bell Hand", "role": "striker"},
       {"id": "pk2_stamps", "type": "chest", "gold": 280, "room": "pk2_vault", "pos": [2.6, 0], "vault": true, "yaw": -90, "mats": {"ember_ore": 4, "ash_log": 3}},
-      {"id": "pk2_copyist", "type": "foe", "kind": "seer", "room": "pk2_study", "pos": [0, -1.5]},
-      {"id": "pk2_down", "type": "stairs", "to": 3, "room": "pk2_peal", "pos": [0, -6.8], "opens_on": ["piece:pk2_stances"], "hint": "Four strokes hold it, and the copyists have the order."}
+      {"id": "pk2_copyist", "type": "foe", "kind": "seer", "room": "pk2_study", "pos": [0, -1.5], "role": "hexer", "hp": 1.25, "dmg": 1.0},
+      {"id": "pk2_down", "type": "stairs", "to": 3, "room": "pk2_end", "pos": [0, -2.6]},
+      {"id": "pk2_mute", "type": "foe", "kind": "keeper", "room": "pk2_hush", "pos": [0, -1.5], "name": "The Mute", "role": "striker", "hp": 1.25, "dmg": 1.0},
+      {"id": "pk2_ia", "type": "foe", "kind": "keeper", "room": "pk2_index", "pos": [-4, 4], "hp": 1.0, "dmg": 0.8, "chase": true, "name": "Index Hand"},
+      {"id": "pk2_ib", "type": "foe", "kind": "hexer", "room": "pk2_index", "pos": [4, 3], "hp": 1.62, "dmg": 1.2, "chase": true, "name": "Index Hand"}
      ],
      "pieces": [
-      {"id": "pk2_run", "type": "lever", "room": "pk2_tear", "pos": [2.6, 8.6], "label": "The paper floor", "wants": {"type": "falling_floor", "strip": [0, -20, 3.2, 14], "hold": 0.9, "note": "test: do not stop"}},
-      {"id": "pk2_climb", "type": "lever", "room": "pk2_peal", "pos": [7, 2.5], "label": "The shelf", "wants": {"type": "gather", "skill": "agility", "level": 20, "optional": true}},
-      {"id": "pk2_bells", "type": "lever", "room": "pk2_peal", "pos": [-6.9, 1.5], "label": "The bell rope", "wants": {"type": "bells", "order": ["pk2_b", "pk2_a", "pk2_c"], "law": "bell_order"}},
-      {"id": "pk2_stances", "type": "lever", "room": "pk2_study", "pos": [-3.2, 0], "label": "The four statues", "wants": {"type": "sign_lock", "strokes": "URDL", "clue": "statues", "note": "test: four statues, each held at the end of one stroke"}}
+      {"id": "pk2_run", "type": "falling_floor", "role": "test", "room": "pk2_tear", "pos": [0, 7.6], "rect": [0, -20, 6, 14], "tear": 0.72, "map": ["#.##", "##x#", "x##.", "##=#", "#.##", "##x#", "####"]},
+      {"id": "pk2_climb", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 16, "work": 6, "link": "pk2_l3", "room": "pk2_peal", "pos": [6.9, 0], "label": "The fallen shelf"},
+      {"id": "pk2_bells", "type": "bells", "role": "twist", "room": "pk2_peal", "order": ["pk2_b", "pk2_a", "pk2_c"]},
+      {"id": "pk2_stances", "type": "sign_lock", "role": "test", "room": "pk2_peal", "pos": [0, -7.1], "clue": "foe", "foe": "pk2_copyist"},
+      {"id": "pk2_word", "type": "sign_lock", "role": "test", "room": "pk2_index", "pos": [0, -7.1], "clue": "lanterns", "order": "RULDR", "beat": 0.65, "tries": 2, "lanterns": [[-5.6, -5], [5.6, -1.5], [-3, -5.6], [5.6, -5], [-5.6, -1]]},
+      {"id": "pk2_wake", "type": "sleeper", "room": "pk2_index", "foes": ["pk2_ia", "pk2_ib"], "wakes_on": ["ambush:pk2_word", "noise:pk2_hush"]}
      ]
     },
     {
      "start": {"room": "pk3_rest", "pos": [0, 3], "yaw": 0},
      "rooms": [
       {"id": "pk3_rest", "name": "The Inkwell", "rect": [0, 0, 12, 14], "lamps": [[-5, -6]]},
-      {"id": "pk3_long", "name": "The Long Word", "rect": [0, -18, 13, 16], "lamps": [[-5.6, 7], [5.6, -7]]},
+      {"id": "pk3_long", "name": "The Long Word", "rect": [0, -18, 13, 16], "lamps": [[-5.6, 7]]},
       {"id": "pk3_vault", "name": "The Unsent Letters", "rect": [-13.5, -18, 8, 8], "lamps": [[-3, -3]]},
-      {"id": "pk3_edge", "name": "The Page's Edge", "rect": [0, -37, 14, 16], "floor": false, "laws": ["no_dodge"], "strips": [{"rect": [0, -30.2, 8, 2.4]}, {"rect": [0, -37, 3, 11.2]}, {"rect": [0, -43.8, 8, 2.4]}], "lamps": [[-3.4, 7.2]], "nav": [[0, 6.8], [0, -6.8]]},
-      {"id": "pk3_blot", "name": "The Blot", "rect": [0, -37, 14, 16], "y": -4, "wall": 8, "water": 0.08, "lamps": [[5.6, 6.9]]},
-      {"id": "pk3_name", "name": "The Name", "rect": [0, -58, 20, 20], "lamps": [[-8.5, 8.5], [8.5, 8.5]], "wants_laws": ["sealed"]}
+      {"id": "pk3_edge", "name": "The Page's Edge", "rect": [0, -40, 14, 22], "floor": false, "laws": ["no_dodge"], "strips": [{"rect": [0, -30.5, 8, 3]}, {"rect": [0, -46.5, 13, 9]}], "lamps": [[-5.6, -2.4]]},
+      {"id": "pk3_blot", "name": "The Blot", "rect": [0, -40, 14, 22], "y": -4, "wall": 8, "water": 0.08, "lamps": [[5.6, 9.9]]},
+      {"id": "pk3_name", "name": "The Name", "rect": [0, -97, 20, 20], "lamps": [[-8.5, 8.5], [8.5, 8.5]], "laws": [{"law": "form", "order": "RULRL"}]},
+      {"id": "pk3_peal", "name": "The Last Peal", "rect": [0, -61.0, 15, 14], "lamps": [], "laws": ["dark"]},
+      {"id": "pk3_ink", "name": "The Inkstone", "rect": [0, -77.5, 13, 13], "lamps": [[-5.4, 5.4]]}
      ],
      "links": [
       {"id": "pk3_l1", "a": "pk3_rest", "b": "pk3_long", "rect": [0, -8.5, 3, 3.4]},
       {"id": "pk3_l2", "a": "pk3_long", "b": "pk3_vault", "rect": [-8, -18, 3.4, 3], "door": {"opens_on": ["piece:pk3_wax"], "hint": "The wax is as hard as ore. A pick would do."}},
       {"id": "pk3_l3", "a": "pk3_long", "b": "pk3_edge", "rect": [0, -27.5, 3, 3.4], "door": {"opens_on": ["piece:pk3_word"], "hint": "Six strokes. A wrong one will be read by somebody."}},
-      {"id": "pk3_f1", "a": "pk3_edge", "b": "pk3_blot", "kind": "fall", "at": [2.6, -37]},
+      {"id": "pk3_f1", "a": "pk3_edge", "b": "pk3_blot", "kind": "fall", "at": [5, -37]},
       {"id": "pk3_c1", "a": "pk3_blot", "b": "pk3_long", "floors": [{"rect": [8.3, -31.5, 3.6, 3], "y": -4, "flat": true}, {"rect": [8.6, -26.5, 3, 7.2], "y": -4, "y2": 0, "axis": "z"}, {"rect": [8.05, -21.5, 4.1, 3], "y": 0, "flat": true}], "door": {"at": [6.8, -31.5], "axis": "x", "opens_on": ["foe:pk3_smear"], "hint": "It holds while something stirs down here."}},
-      {"id": "pk3_l4", "a": "pk3_edge", "b": "pk3_name", "rect": [0, -46.5, 3, 3.4], "door": {"opens_on": ["foe:pk3_warden"], "hint": "The Fold Warden keeps this door."}}
+      {"id": "pk3_l5", "a": "pk3_edge", "b": "pk3_peal", "rect": [0, -52.5, 3, 3.4], "door": {"opens_on": ["foe:pk3_warden"], "hint": "The Fold Warden keeps this door."}},
+      {"id": "pk3_l6", "a": "pk3_peal", "b": "pk3_ink", "rect": [0, -69.5, 3, 3.4], "door": {"opens_on": ["piece:pk3_bells"], "hint": "The bells have not finished."}},
+      {"id": "pk3_l7", "a": "pk3_ink", "b": "pk3_name", "rect": [0, -85.5, 3, 3.4], "door": {"opens_on": ["piece:pk3_mirror"], "hint": "Your own shadow is in the way."}}
      ],
      "ents": [
       {"id": "pk3_shrine", "type": "shrine", "room": "pk3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "pk3_scribe", "type": "foe", "kind": "seer", "room": "pk3_long", "pos": [0, -2.5]},
+      {"id": "pk3_scribe", "type": "foe", "kind": "seer", "room": "pk3_long", "pos": [0, -2.5], "role": "hexer", "hp": 1.3, "dmg": 1.05},
       {"id": "pk3_letters", "type": "chest", "gold": 360, "room": "pk3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"cinder": 4, "ember_ore": 4}},
-      {"id": "pk3_warden", "type": "foe", "kind": "keeper", "room": "pk3_edge", "pos": [0, -2], "rank": "elite", "name": "The Fold Warden", "hp": 1.3, "dmg": 0.9},
-      {"id": "pk3_smear", "type": "foe", "kind": "wight", "room": "pk3_blot", "pos": [-3, -4], "hp": 1.8, "dmg": 1.5, "chase": true, "name": "Smear"},
-      {"id": "pk3_unwritten", "type": "foe", "kind": "unwritten", "room": "pk3_name", "pos": [0, -2], "rank": "guardian"},
-      {"id": "pk3_out", "type": "exit", "room": "pk3_name", "pos": [0, -9.2], "opens_on": ["foe:pk3_unwritten", "piece:pk3_last"], "hint": "The name is not finished."}
+      {"id": "pk3_warden", "type": "foe", "kind": "keeper", "room": "pk3_edge", "pos": [0, -7], "rank": "elite", "name": "The Fold Warden", "hp": 1.69, "dmg": 0.95},
+      {"id": "pk3_smear", "type": "foe", "kind": "wight", "room": "pk3_blot", "pos": [-3, -4], "hp": 2.34, "dmg": 1.58, "chase": true, "name": "Smear"},
+      {"id": "pk3_unwritten", "type": "foe", "kind": "unwritten", "room": "pk3_name", "pos": [0, 0], "rank": "guardian"},
+      {"id": "pk3_out", "type": "exit", "room": "pk3_name", "pos": [0, -9.2], "opens_on": ["foe:pk3_unwritten", "piece:pk3_last"], "hint": "The name is not finished."},
+      {"id": "pk3_ba", "type": "foe", "kind": "hexer", "room": "pk3_peal", "pos": [-3.4, -2.5], "hp": 1.69, "dmg": 1.26, "name": "Bell Hand", "role": "hexer"},
+      {"id": "pk3_bb", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [0, -1], "hp": 0.91, "dmg": 0.79, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk3_bc", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [3.4, -2.5], "hp": 0.91, "dmg": 0.79, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk3_shade", "type": "foe", "kind": "keeper", "room": "pk3_ink", "pos": [0, -1.5], "name": "Your Shadow", "hp": 1.17, "dmg": 0.89, "rank": "elite"},
+      {"id": "pk3_eraser", "type": "foe", "kind": "keeper", "room": "pk3_long", "pos": [0, 6], "hp": 1.04, "dmg": 0.84, "chase": true, "name": "The Eraser"}
      ],
      "pieces": [
-      {"id": "pk3_word", "type": "lever", "room": "pk3_long", "pos": [3.2, -7], "label": "The long word", "wants": {"type": "sign_lock", "strokes": "LRUDRL", "clue": "shadows", "wrong": "ambush", "note": "twist: the order is acted by the shadows on the screens, and one of them lies"}},
-      {"id": "pk3_wax", "type": "lever", "room": "pk3_long", "pos": [-5.4, 3.4], "label": "The wax", "wants": {"type": "gather", "skill": "mining", "level": 30, "optional": true}},
-      {"id": "pk3_last", "type": "lever", "room": "pk3_name", "pos": [6, -8], "label": "The unfinished name", "wants": {"type": "sign_lock", "strokes": "LRUD", "clue": "combo", "foe": "pk3_unwritten", "note": "the boss's enraged combo, cut into its own seal"}}
+      {"id": "pk3_word", "type": "sign_lock", "role": "twist", "room": "pk3_long", "pos": [0, -7.6], "clue": "lanterns", "order": "LRUDRL", "beat": 0.65, "tries": 2, "lanterns": [[5.4, -1.5], [-5.4, -6.2], [5.4, -5.6], [-5.4, 4.4], [-5.4, -3.2], [5.4, 3]]},
+      {"id": "pk3_heard", "type": "sleeper", "room": "pk3_long", "foes": ["pk3_eraser"], "wakes_on": ["ambush:pk3_word"]},
+      {"id": "pk3_wax", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 18, "work": 6, "link": "pk3_l2", "room": "pk3_long", "pos": [-5.4, 0], "label": "The wax"},
+      {"id": "pk3_run", "type": "falling_floor", "role": "twist", "room": "pk3_edge", "pos": [0, 9.6], "rect": [0, -37, 6, 10], "tear": 0.66, "map": ["#.#x", "##.#", ".#x#", "x#.#", "##x#"]},
+      {"id": "pk3_bells", "type": "bells", "role": "test", "room": "pk3_peal", "order": ["pk3_ba", "pk3_bc", "pk3_bb"]},
+      {"id": "pk3_mirror", "type": "shadow", "role": "free", "room": "pk3_ink", "foe": "pk3_shade"},
+      {"id": "pk3_last", "type": "sign_lock", "role": "test", "room": "pk3_name", "pos": [0, -7.2], "clue": "foe", "foe": "pk3_unwritten"}
      ]
     }
    ]
