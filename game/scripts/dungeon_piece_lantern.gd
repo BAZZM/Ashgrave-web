@@ -304,7 +304,8 @@ func bot_hint() -> Dictionary:
 	if solved() or _next() < 0 or not _open or not _told():
 		return {}
 	if not burning():
-		return {"do": "use"}
+		# Back to the flame by the room's own ways: not off a walkway.
+		return {"do": "use"} if dg.hero_pos.distance_to(position) < 2.5 else {"do": "go", "at": position, "near": 1.2, "nav": true}
 	if slips == 1 and not _own_fire() and tries == 0:
 		return {"do": "wait"}
 	var i := _next()
