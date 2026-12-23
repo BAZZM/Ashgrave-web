@@ -97,8 +97,8 @@ func _check_surroundings(delta: float) -> void:
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
 		elif e.get("id", "") == "villager" and ow.near.get("type", "") == "qfoe":
 			pass  # a villager wandering past does not take the prompt from a quest foe in reach
-		elif d - (1.4 if e.type == "hall" else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":  # a hall's trapdoor wins over the herb beside it
-			best = d - (1.4 if e.type == "hall" else 0.0)
+		elif d - (1.4 if e.type in ["hall", "tower"] else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":  # a hall's trapdoor wins over the herb beside it, and the tower's ENTER reaches as far as the light in its gate
+			best = d - (1.4 if e.type in ["hall", "tower"] else 0.0)
 			ow.near = e
 	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
 	if ow.near.is_empty() and not calm_foe.is_empty():
