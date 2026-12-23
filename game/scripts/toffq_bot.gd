@@ -17,7 +17,10 @@ const SETS := {
 		"land": [220, 350, -205, -60, "strid"],
 		# Ways round the priory, tried when the route runs into its walls: from the falls, and from Barden by the Strid.
 		"round": [[Vector2(322, -160), Vector2(292, -114)], [Vector2(262, -168), Vector2(254, -92), Vector2(292, -114)]]},
-	"salt": {"order": ["salt_ale", "salt_dye", "salt_brew", "salt_graft"], "boss": "", "place": "", "land": []},
+	"salt": {"order": ["salt_ale", "salt_dye", "salt_brew", "salt_graft"], "boss": "", "place": "", "land": [],
+		# Ways round the mill, tried when the route runs into it: out of the passage and round its west end to the weir,
+		# and back from the weir to the yard.
+		"round": [[Vector2(406, -8), Vector2(390, -10), Vector2(387, -4)], [Vector2(387, -4), Vector2(390, -10), Vector2(404, -12)]]},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}}

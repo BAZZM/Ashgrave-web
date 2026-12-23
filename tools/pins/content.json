@@ -14908,7 +14908,11 @@
   "strid_bet",
   "strid_vows",
   "strid_window",
-  "strid_doe"
+  "strid_doe",
+  "salt_ale",
+  "salt_dye",
+  "salt_brew",
+  "salt_graft"
  ],
  "quests": {
   "a1_bone": {
@@ -17363,6 +17367,262 @@
      "text": "Return to Warden Isolde at the end of the forest road.",
      "to": "ranger",
      "track": "Return to Warden Isolde"
+    }
+   ]
+  },
+  "salt_ale": {
+   "accept": "I'll sniff it out.",
+   "act": 2,
+   "decline": "I'm no grass.",
+   "finish": [
+    {
+     "else": "Baz winks at thee from the rows. Titus sniffs the air and pretends he can't.",
+     "if": [
+      ["flag:salt_ale=grass", "Baz's barrels went in the river. The pike have been singing filthy songs ever since."]
+     ]
+    }
+   ],
+   "giver": "titus",
+   "journal": {
+    "else": "You found Shuttle Baz's barrels in the weir and told Titus Brass it was the river. Baz slipped you two tonics.",
+    "if": [
+     ["flag:salt_ale=grass", "You grassed Shuttle Baz to Titus Brass for extra garlic. The pike got the ale."]
+    ]
+   },
+   "name": "No Ale in Saltcote",
+   "offer": [
+    "Welcome to Saltcote, pilgrim. A model town. Clean homes, clean hearts, and not one drop of ale since I raised the first chimney.",
+    "Yet at night summat bubbles by the weir, like the Wyrm of the Wharr with wind. My weavers come in reeking of hops and singing.",
+    "Heaven sees all. Sadly Heaven won't tell me nowt. Go to the weir, then have a word with that Shuttle Baz. Fucking weavers."
+   ],
+   "order": 900,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 150,
+    "xp": {
+     "agility": 220
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "weir",
+     "say": [
+      "Under the wheel: three barrels, roped in the race to keep cool. One's chalked PROPERTY OF BAZ. TOUCH IT AND DIE."
+     ],
+     "text": "Look round the weir below Saltcote Mill for signs of brewing.",
+     "track": "Search the weir"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Who sent thee? Brass? That sanctimonious chimney-wanker? Aye, it's me brew. Me grandad got the recipe off a drowned god.",
+      "Tha can grass me, or tha can keep thi gob shut and I'll see thee right. Choose careful, sunshine. I know where tha sleeps."
+     ],
+     "text": "Have a word with Shuttle Baz in the workers' rows.",
+     "to": "baz",
+     "track": "Talk to Shuttle Baz"
+    },
+    {
+     "choices": [
+      ["It's Baz. Barrels in the weir.", "grass"],
+      ["Just the river gurgling.", "quiet"]
+     ],
+     "do": "choose",
+     "reply": {
+      "grass": [
+       "Praise be. Truth shines like a new-swept mill floor. Here's thi silver, well, thi garlic.",
+       "Them barrels go in the Wharr at dawn. I shall pour them out myself. Slowly. With a cup. For science."
+      ],
+      "quiet": [
+       "Gurgling. Aye. Rivers do that. I'll tell the Almighty He can stand down, then.",
+       "...If I find one hop, ONE, I'll nail somebody's bollocks to the clocking-in board. Bless thee."
+      ]
+     },
+     "say": ["Well? I've prayed on it, fasted on it, and had a pork pie over it. Who is defiling my dry and holy town?"],
+     "text": "Tell Titus Brass who is brewing, or keep it to yourself.",
+     "to": "titus",
+     "track": "Report to Titus, or don't"
+    }
+   ]
+  },
+  "salt_brew": {
+   "accept": "I'll get cooking.",
+   "act": 2,
+   "decline": "I've seen nowt, I'm doing nowt.",
+   "finish": ["First cup's thine. It tastes of trout and victory. Mostly trout."],
+   "giver": "baz",
+   "journal": "You cooked the mash for Shuttle Baz's secret brew and caught Titus Brass's hat spying at the weir.",
+   "name": "Secret Brew",
+   "offer": [
+    {
+     "else": "Now then, me old mucker. Tha kept thi trap shut, or tha never knew owt. Either road, I need a hand.",
+     "if": [
+      [
+       "flag:salt_ale=grass",
+       "Oh, look. It's Judas. Tha owes me three barrels, tha snidey get. Tha can start by fetching me new mash."
+      ]
+     ]
+    },
+    "Secret Brew takes three grilled trout and two roast meats. Cooked, mind. Canteen Range is there for a reason.",
+    "The old lore says Gog the Thirsty drank the sea dry for want of a butty. I'm not having that in my shed."
+   ],
+   "order": 920,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 220,
+    "mats": {
+     "meal_pike": 3
+    },
+    "xp": {
+     "alchemy": 120,
+     "cooking": 320
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "meal_meat": 2,
+      "meal_trout": 3
+     },
+     "say": [
+      "Get in. In the barrel wi' the lot, trout an' all. Don't pull that face. Now go check the weir's clear of Brass."
+     ],
+     "text": "Cook 3 grilled trout and 2 roast meats and bring them to Baz.",
+     "to": "baz",
+     "track": "Bring 3 trout, 2 roast meat"
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "say": ["No Brass. Just his hat bob-bob-bobbing behind a bush, pretending very hard to be a duck."],
+     "text": "Check the weir for Titus Brass while Baz stirs.",
+     "track": "Keep watch at the weir"
+    },
+    {
+     "do": "talk",
+     "say": ["His hat? HIS HAT? Ha! The holy bastard's after a free pint. I knew it. Gods help us, we've got a customer."],
+     "text": "Tell Baz what you saw at the weir.",
+     "to": "baz",
+     "track": "Report back to Baz"
+    }
+   ]
+  },
+  "salt_dye": {
+   "accept": "I'll fill your vats.",
+   "act": 2,
+   "decline": "Dye it yourself.",
+   "finish": ["Banners are up. Brass cried, said it were dust, and buggered off indoors."],
+   "giver": "nell",
+   "journal": "You filled Nell the Dyer's vats and rinsed her cloth at the weir. You are still blue to the elbows.",
+   "name": "Three Colours",
+   "offer": [
+    "Now then, love. Brass wants three banners for Founder's Day: indigo, red and pine. Me vats are empty as his soul.",
+    "Indigo's bogroot, don't ask how. Red's marigold, boiled till it's angry. Green's pine, the whole bloody log.",
+    "Three bogroot, four marigold, four pine logs. The Sky Weaver dyed the first dusk wi' less, but she weren't on piece rate."
+   ],
+   "order": 910,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 250,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "alchemy": 300,
+     "foraging": 150
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "bogroot": 3,
+      "marigold": 4,
+      "pine_log": 4
+     },
+     "say": [
+      "Ooh, lovely. Stand back, it spits. Now take this hank and rinse it at t'weir afore it eats through me apron."
+     ],
+     "text": "Bring Nell 3 bogroot, 4 marigold and 4 pine logs.",
+     "to": "nell",
+     "track": "Bring 3 bogroot, 4 marigold, 4 pine"
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "say": [
+      "The Wharr runs indigo, then red, then green. Somewhere downstream a heron is having the worst day of its life."
+     ],
+     "text": "Rinse the dyed cloth in the race at the weir.",
+     "track": "Rinse the cloth at the weir"
+    },
+    {
+     "do": "talk",
+     "say": ["Look at that! Proper colour. Tha's blue to the elbows, mind. That's on thee till Whitsun, you daft sod."],
+     "text": "Take the rinsed cloth back to Nell in the mill yard.",
+     "to": "nell",
+     "track": "Return to Nell"
+    }
+   ]
+  },
+  "salt_graft": {
+   "accept": "Clock me in.",
+   "act": 2,
+   "decline": "I'm on the sick.",
+   "finish": ["Take this robe. It's sooted by my own chimney, so it's practically a relic. Wash it and I'll dock thee."],
+   "giver": "titus",
+   "journal": "You did a full shift for Titus Brass in the mill yard: nails, rivets and arrows. He paid in garlic and a Soot Robe.",
+   "name": "A Day's Graft",
+   "offer": [
+    "Idle hands are the Devil's loom, pilgrim. In Saltcote a soul is weighed by its shift, and thine weighs less than a fart.",
+    "Four copper nails and three iron rivets off the Mill Forge. After that, thirty arrows. Bobbin Bench makes 'em.",
+    "Graft till the hooter and the Great Weaver smiles on thee. I'll do one better and fucking pay thee. Amen."
+   ],
+   "order": 930,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 700,
+    "item": "soot_robe",
+    "xp": {
+     "fletching": 220,
+     "smithing": 320
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "copper_nails": 4,
+      "iron_rivets": 3
+     },
+     "say": ["Straight nails. True rivets. I could weep. Now arrows: the crows on my chimney are mocking the Lord."],
+     "text": "Forge 4 copper nails and 3 iron rivets and bring them to Titus Brass.",
+     "to": "titus",
+     "track": "Bring 4 nails, 3 rivets"
+    },
+    {
+     "do": "bring",
+     "mats": {
+      "arrow": 30
+     },
+     "say": ["Thirty. Counted and blessed. Begone, crows, ye black-arsed heathens! ...Right. Hooter's gone. Wages."],
+     "text": "Fletch arrows at the Bobbin Bench and bring Titus Brass 30.",
+     "to": "titus",
+     "track": "Bring 30 arrows"
     }
    ]
   },
@@ -22928,6 +23188,87 @@
      "type": "npc"
     },
     {
+     "id": "salt_fire",
+     "label": "Mill Yard Fire",
+     "pos": "Vector2(410.0, -16.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "salt_anvil",
+     "label": "Mill Forge",
+     "pos": "Vector2(394.0, -12.0)",
+     "r": 2.5,
+     "skill": "smithing",
+     "type": "station"
+    },
+    {
+     "id": "salt_vats",
+     "label": "Dye Vats",
+     "pos": "Vector2(418.0, -10.0)",
+     "r": 2.5,
+     "skill": "alchemy",
+     "type": "station"
+    },
+    {
+     "id": "salt_bench",
+     "label": "Bobbin Bench",
+     "pos": "Vector2(420.0, -26.0)",
+     "r": 2.5,
+     "skill": "fletching",
+     "type": "station"
+    },
+    {
+     "id": "salt_range",
+     "label": "Canteen Range",
+     "pos": "Vector2(392.0, -32.0)",
+     "r": 2.5,
+     "skill": "cooking",
+     "type": "station"
+    },
+    {
+     "id": "salt_store",
+     "label": "The Tally Shop",
+     "pos": "Vector2(398.0, -26.0)",
+     "r": 3.0,
+     "type": "store"
+    },
+    {
+     "id": "titus",
+     "label": "Titus Brass",
+     "pos": "Vector2(402.0, -10.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "nell",
+     "label": "Nell the Dyer",
+     "pos": "Vector2(415.0, -13.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "baz",
+     "label": "Shuttle Baz",
+     "pos": "Vector2(414.0, -30.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "mill",
+     "label": "Saltcote Mill",
+     "pos": "Vector2(406.0, 0.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "weir",
+     "label": "The Weir",
+     "pos": "Vector2(388.0, 4.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
      "id": "priory",
      "label": "Boltby Priory",
      "pos": "Vector2(292.0, -122.0)",
@@ -23025,6 +23366,13 @@
     ],
     ["Vector2(298.0, -128.0)", "Vector2(312.0, -146.0)", "Vector2(322.0, -160.0)"],
     [
+     "Vector2(328.0, -28.0)",
+     "Vector2(352.0, -24.0)",
+     "Vector2(380.0, -22.0)",
+     "Vector2(406.0, -22.0)",
+     "Vector2(406.0, -4.0)"
+    ],
+    [
      "Vector2(330.0, 62.0)",
      "Vector2(322.0, 98.0)",
      "Vector2(318.0, 120.0)",
@@ -23033,6 +23381,8 @@
     ]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
+   "SALT": "Vector2(406.0, -22.0)",
+   "SALT_R": 28.0,
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
    "SPA": "Vector2(330.0, 62.0)",
    "SPA_R": 38.0,
@@ -23102,6 +23452,17 @@
       "focus": "Color(0.4, 1.0, 0.5, 1.0)"
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "baz": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "over": {
+      "cape": 0.5,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.97,
      "style": "duelist"
     },
     "butterfield": {
@@ -23252,6 +23613,17 @@
      "scale": 0.94,
      "style": "duelist"
     },
+    "nell": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.4,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.95,
+     "style": "duelist"
+    },
     "oswin": {
      "accent": "Color(0.7882, 0.6353, 0.2941, 1.0)",
      "body": "Color(0.6588, 0.6235, 0.5412, 1.0)",
@@ -23281,6 +23653,17 @@
       "cape": 0.9
      },
      "scale": 1.05,
+     "style": "duelist"
+    },
+    "titus": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 1.0,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.08,
      "style": "duelist"
     },
     "tyler": {
@@ -24277,6 +24660,7 @@
    "NPCS": {
     "agnes": "Sister Agnes",
     "alchemist": "Sister Wren",
+    "baz": "Shuttle Baz",
     "butterfield": "Butterfield",
     "daz": "Daz the Pedlar",
     "dunn": "Ledger Dunn",
@@ -24291,10 +24675,12 @@
     "maryjane": "Mary Jane",
     "missus": "Rombald's Missus",
     "nan": "Nan Harrow",
+    "nell": "Nell the Dyer",
     "oswin": "Keeper Oswin",
     "prior": "Prior Moon",
     "ranger": "Warden Isolde",
     "smith": "Brannoc the Smith",
+    "titus": "Titus Brass",
     "tyler": "Tyler",
     "villager": "Villager",
     "wesley": "Wesley"

@@ -21,8 +21,8 @@ const STEP_WATER := 6
 const STEP_DELF := 8
 const STEP_TOWN := 7
 const STEP_TOFF := 9
-const STEP_STRID := 21
-const STEP_SALT := 22
+const STEP_STRID := 31
+const STEP_SALT := 32
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
