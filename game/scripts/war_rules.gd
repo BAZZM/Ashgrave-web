@@ -215,4 +215,7 @@ const ONLINE := {
 	"linger": 150,
 	# the game's own clans, and seconds before one that lost its camp has another
 	"bands": [["Ashen Kite", "fox", "indigo"], ["Salt Moths", "reed", "brass"]], "again": 1200,
+	# their raids: seconds between one clan's, before its first, and before a new clan is worth a visit; how much a vault must
+	# hold to draw them; how many come (one more for each defender past the first, and for a vault this rich), and at most
+	"raid": {"every": 1500, "first": 600, "grace": 900, "least": 20, "crew": 2, "rich": 150, "most": 5},
 }

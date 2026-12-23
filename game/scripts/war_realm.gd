@@ -11,7 +11,8 @@ extends RefCounted
 ##
 ## step() returns war_sim.gd's events and its own, each {"t", "e", ...}: o_fired {x0, z0, x, z}, o_wall {clan, key, x, z,
 ## health, down}, o_rob {clan, p}, o_took {p, goods}, o_drop {p, x, z, goods}, o_got {p, goods}, o_home {p, goods, to: vault |
-## bag}, o_pull {clan, p}, o_fallen {clan, name, by}, o_power {clan, p, power, exposed}, o_seized {clan, by, square},
+## bag}, o_pull {clan, p}, o_fallen {clan, name, by}, o_power {clan, p, power, exposed}, o_seized {clan, by, square}, o_raid {clan, by,
+## what: begun | gun_set | vault | banner | spiked | leaving | over, from, n, downed, lost},
 ## o_say {p, text}, o_clans (something of the clans changed).
 
 const Sim := preload("res://scripts/war_sim.gd")
@@ -50,6 +51,10 @@ var first_code := ""
 ## "clan id slot" -> [player id, tick] of what was put up lately: who built it may take it down again.
 var _fresh := {}
 var _bands := {}
+var _parties := {}  # band's clan id -> war_party.gd, while its raiders are out
+var _raid_at := {}  # band's clan id -> clock of its next raid
+## Seconds until the first raid instead of the rules', with no grace for new clans: for a check.
+var raid_in := -1
 var _downed := {}  # band's clan id -> [clock when each guard fell]
 var _again := {}  # band's name -> clock when it settles anew
 var _rings := {}
@@ -106,6 +111,101 @@ func _man(id: String) -> void:
 	_n += 1
 	_bands[id] = (load("res://scripts/war_band.gd") as GDScript).new(clans[id], {"sim": sim, "tag": "g%d_" % _n}, _land, Callable(), int(C.guards), _rng.randi() | 1, clock)
 	_downed[id] = []
+	_raid_at[id] = clock + (int(O.raid.first) if raid_in < 0 else raid_in)
+
+
+## Raiders of the game's clans go where the goods are, and only while somebody is there to meet them.
+func _raids() -> void:
+	for id: String in _bands:
+		if _parties.has(id) or clock < int(_raid_at[id]) or Clan.power(clans[id]) < 200:
+			continue
+		var pick := ""
+		var most := 0.0
+		for cid: String in clans:
+			if _bands.has(cid) or _parties.values().any(func(q): return q.clan.get("id", "") == cid) or raid_in < 0 and clock - int(clans[cid].founded) < int(O.raid.grace):
+				continue
+			var held := Clan.stored(clans[cid])
+			if held < int(O.raid.least) or _here(cid) == 0:
+				continue
+			var draw := _rng.randf() * held
+			if draw > most:
+				most = draw
+				pick = cid
+		if pick == "":
+			_raid_at[id] = clock + 30
+			continue
+		_n += 1
+		var n := clampi(int(O.raid.crew) + _here(pick) - 1 + (1 if Clan.stored(clans[pick]) >= int(O.raid.rich) else 0), int(O.raid.crew), int(O.raid.most))
+		var party: RefCounted = (load("res://scripts/war_party.gd") as GDScript).new(self, clans[id], clans[pick], _land, "r%d_" % _n, n, _rng.randi() | 1)
+		_parties[id] = party
+		guns[party.gun_id] = {"x": party.gun.x, "z": party.gun.z, "by": "", "of": id, "raid": id}
+
+
+## How many of a clan are in the war now.
+func _here(cid: String) -> int:
+	return clans[cid].members.keys().filter(func(m): return folk.has(m) and folk[m].on).size()
+
+
+func _parties_tick() -> void:
+	for id: String in _parties.keys():
+		var party: RefCounted = _parties[id]
+		var cid: String = party.at
+		for e: Dictionary in party.think():
+			match e.e:
+				"raid_seized":
+					_tell("o_seized", {"clan": cid, "by": clans[id].name, "square": e.square})
+					_changed(cid)
+					_changed(id)
+				"raid_robbed": rev += 1
+				"raid_gone": rev += 1
+				"raid_begun", "raid_gun_set", "raid_vault", "raid_banner", "raid_spiked", "raid_leaving", "raid_over":
+					_tell("o_raid", {"clan": cid, "by": clans[id].name, "what": String(e.e).trim_prefix("raid_"), "from": party.rep.from, "n": party.rep.raiders,
+						"downed": party.rep.downed, "lost": party.rep.lost, "spiked": party.rep.spiked, "who": party.told})
+		var g: Dictionary = guns[party.gun_id]
+		g.x = int(party.gun.x)
+		g.z = int(party.gun.z)
+		g.by = party.gun.by if party.crew.has(party.gun.by) else ""
+		if party.phase == "over":
+			_end_party(id, party.rep.downed == party.rep.raiders and not party.rep.spiked)
+
+
+## The raid is over. A cannon whose people were all cut down is anybody's; else it went with them.
+func _end_party(id: String, left: bool) -> void:
+	var g: String = _parties[id].gun_id
+	_parties.erase(id)
+	_raid_at[id] = clock + (roundi(float(O.raid.every) * _rng.randf_range(0.7, 1.3)) if raid_in < 0 else raid_in)
+	if left and guns.size() < 40:
+		guns[g].erase("raid")
+		guns[g].by = ""
+	else:
+		guns.erase(g)
+
+
+## A shot leaves for a wall: whoever fired it.
+func fire(at: Vector2i, cid: String, key: String) -> void:
+	var m := _mid_of(key)
+	_balls.append([sim.tick + int(R.fly), cid, key])
+	_tell("o_fired", {"x0": at.x, "z0": at.y, "x": m.x, "z": m.y, "clan": cid})
+	if _bands.has(cid):
+		_bands[cid].alarm()
+
+
+func banner_down(cid: String, _by: String, called: String) -> void:
+	_tell("o_fallen", {"clan": cid, "name": clans[cid].name, "by": called, "who": clans[cid].members.keys()})
+	_end(cid)
+
+
+func drop(id: String, x: int, z: int, goods: Dictionary) -> void:
+	piles.append({"x": x, "z": z, "goods": goods, "at": sim.tick + 10})
+	_tell("o_drop", {"p": id, "x": x, "z": z, "goods": goods})
+
+
+## The raid whose cannon this player could spike, or null.
+func _spikes(id: String) -> RefCounted:
+	for b in _parties:
+		if sim.players[id].clan != b and _parties[b].can_spike(id):
+			return _parties[b]
+	return null
 
 
 # ---------------------------------------------------------------- people
@@ -488,6 +588,10 @@ func _end(cid: String) -> void:
 	clans.erase(cid)
 	_rings.erase(cid)
 	_extents.erase(cid)
+	if _parties.has(cid):
+		_parties[cid].disband()
+		_end_party(cid, false)
+	_raid_at.erase(cid)
 	if _bands.has(cid):
 		for g: String in _bands[cid].crew.keys():
 			_bands[cid]._drop_now(g)
@@ -519,6 +623,9 @@ func _changed(cid: String) -> void:
 		_extents[cid] = _extent(clans[cid])
 		if _bands.has(cid):
 			_bands[cid].walls()
+		for b in _parties:
+			if _parties[b].clan.get("id", "") == cid:
+				_parties[b].walls()
 
 
 # ---------------------------------------------------------------- walls
@@ -598,6 +705,8 @@ func _gun_near(id: String) -> String:
 	var best := ""
 	var near := float(C.gun_reach)
 	for g in guns:
+		if guns[g].has("raid"):
+			continue
 		var d := _far(id, Vector2i(guns[g].x, guns[g].z))
 		if d < near:
 			near = d
@@ -632,6 +741,9 @@ func offer(id: String) -> String:
 	var p: Dictionary = sim.players.get(id, {})
 	if p.is_empty():
 		return ""
+	for b in _parties:
+		if _parties[b].works.has(id):
+			return "SPIKING"
 	if works.has(id):
 		return {"rob": "TAKING", "banner": "PULLING DOWN", "load": "LOADING"}[works[id].what]
 	if _pulled(id) != "":
@@ -646,6 +758,8 @@ func offer(id: String) -> String:
 			return "ROB"
 		if Clan.stored(s) == 0 and _far(id, _mid(s)) <= float(C.reach) and _reaches(id, _mid(s)):
 			return "PULL DOWN"
+	if _spikes(id) != null:
+		return "SPIKE"
 	var g := _gun_near(id)
 	if g == "" or p.clan == "" or guns[g].by != "":
 		return ""
@@ -660,6 +774,8 @@ func use(id: String) -> void:
 			guns[_pulled(id)].by = ""
 		"TAKE ROPE", "TAKE CANNON":
 			rope(id)
+		"SPIKE":
+			_spikes(id).spike(id)
 		"FIRE":
 			works[id] = {"what": "load", "left": roundi(float(C.load) / Sim.TICK), "hp": int(sim.players[id].hp), "g": _gun_near(id)}
 		"ROB":
@@ -718,21 +834,15 @@ func _hands_tick() -> void:
 					works.erase(id)
 			"banner":
 				works.erase(id)
-				var name := String(clans[w.of].name)
-				_tell("o_fallen", {"clan": w.of, "name": name, "by": p.name, "who": clans[w.of].members.keys()})
-				_end(w.of)
+				banner_down(w.of, "", p.name)
 			"load":
 				works.erase(id)
 				var hit := target(at, p.clan)
 				if not hit.is_empty():
-					var m := _mid_of(hit[1])
-					_balls.append([sim.tick + int(R.fly), hit[0], hit[1]])
-					_tell("o_fired", {"x0": at.x, "z0": at.y, "x": m.x, "z": m.y, "clan": hit[0]})
-					if _bands.has(hit[0]):
-						_bands[hit[0]].alarm()
+					fire(at, hit[0], hit[1])
 	for g in guns:
 		var id: String = guns[g].by
-		if id == "":
+		if id == "" or guns[g].has("raid"):
 			continue
 		if not sim.players.has(id) or sim.players[id].act != "" or not folk[id].on:
 			guns[g].by = ""
@@ -841,6 +951,7 @@ func step() -> Array:
 		at[id] = Vector2i(x, z)
 	for b in _bands:
 		_bands[b].think()
+	_parties_tick()
 	var ev: Array = sim.step()
 	for e: Dictionary in ev:
 		_out.append(e)
@@ -896,6 +1007,7 @@ func _second() -> void:
 			_downed[cid] = gone  # not in the middle of a fight
 	if sim.tick % 100 == 0:
 		settle_bands()
+	_raids()
 
 
 func _down(e: Dictionary) -> void:
@@ -910,6 +1022,10 @@ func _down(e: Dictionary) -> void:
 			rev += 1
 			b._drop_now(e.p)
 			return
+	for b in _parties:
+		if _parties[b].crew.has(e.p):
+			rev += 1
+		_parties[b].downed(e)
 	if not folk.has(e.p):
 		return
 	var f: Dictionary = folk[e.p]
@@ -973,12 +1089,18 @@ func view(id: String) -> Dictionary:
 			for b in _bands:
 				if _bands[b].crew.has(q):
 					s.wear = _bands[b].crew[q].wear
+			for b in _parties:
+				if _parties[b].crew.has(q):
+					s.wear = _parties[b].crew[q].wear
 		out.p[q] = s
 		if works.has(q):
 			out.w[q] = [works[q].what, works[q].left]
+		for b in _parties:
+			if _parties[b].works.has(q):
+				out.w[q] = [_parties[b].works[q].what, _parties[b].works[q].left]
 	for g in guns:
 		if me.distance_to(Vector2(guns[g].x, guns[g].z)) < near or guns[g].of == f.clan and f.clan != "":
-			out.g.append([g, guns[g].x, guns[g].z, guns[g].of, guns[g].by])
+			out.g.append([g, guns[g].x, guns[g].z, guns[g].of, guns[g].by, guns[g].has("raid")])
 	for pl: Dictionary in piles:
 		if me.distance_to(Vector2(pl.x, pl.z)) < near:
 			out.l.append([pl.x, pl.z])
@@ -1031,7 +1153,15 @@ func to_dict() -> Dictionary:
 	for id in folk:
 		var f: Dictionary = folk[id]
 		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen}
-	return {"v": VERSION, "clans": clans, "folk": keep, "lost": lost, "guns": guns, "again": _again, "piles": piles, "n": _n}
+	return {"v": VERSION, "clans": clans, "folk": keep, "lost": lost, "guns": _kept_guns(), "again": _again, "piles": piles, "n": _n}
+
+
+func _kept_guns() -> Dictionary:
+	var out := {}
+	for g in guns:
+		if not guns[g].has("raid"):
+			out[g] = guns[g]
+	return out
 
 
 func from_dict(d: Dictionary) -> bool:

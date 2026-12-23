@@ -1096,8 +1096,8 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
 // 60 ms of made-up delay each way, and a browser that opens the page the server hands out. The Linux export template is all it
-// needs: `python3 tools/desktop.py --linux` fetches it, or GODOT_BIN names one. Without it the scenario says so and passes.
-scenario('war-online', 'the shared war: a server and three players through it: two in one clan by its code, a fight with parries, a cannon, a breach, a robbery carried home, a lost line, a banner pulled down; and a browser joins from the server\'s own page', async (ctx) => {
+// needs: `python3 tools/desktop.py --linux` fetches it, or GODOT_BIN names one. Without it a scenario says so and passes.
+async function sharedWar(play) {
   const { spawn } = require('child_process');
   const os = require('os');
   const bin = process.env.GODOT_BIN || path.join(os.homedir(), '.cache/bonsai-desktop/4.5.2/linux_release.x86_64');
@@ -1119,36 +1119,57 @@ scenario('war-online', 'the shared war: a server and three players through it: t
     all.push(p);
     return p;
   };
+  const host = (more) => run('host', ['-s', 'res://scripts/war_host.gd', '--', '--offline', `--port=${port}`, `--save=${path.join(dir, 'war.json')}`, '--fresh', '--lag=60', ...more]);
+  const bot = (role, more = []) => run(role, ['--', '--autoplay=gather', '--start=war', '--start-fresh', '--offline', `--war-at=127.0.0.1:${port}`, `--war-bot=${role}`, ...more]);
+  // What each bot must have said: so many rows, all of them ok.
+  const judge = (bots, want, notes) => {
+    let ok = true;
+    bots.forEach((b, i) => {
+      const rows = b.text.split('\n').filter((l) => /^WARO \w \w+ ok=/.test(l));
+      notes.push(...rows.map((l) => l.slice(0, 220)));
+      if (rows.length !== want[i] || rows.some((l) => !/ ok=true/.test(l))) { ok = false; notes.push(`player ${i + 1}: ${rows.length} rows, ${want[i]} wanted, all ok`); }
+    });
+    for (const p of all) for (const l of p.text.split('\n')) if (/SCRIPT ERROR|Parse Error/.test(l)) { ok = false; notes.push(l.slice(0, 200)); }
+    return ok;
+  };
+  try {
+    return await play({ dir, port, host, bot, judge });
+  } finally {
+    all.forEach((p) => p.kill('SIGKILL'));
+    await Promise.all(all.map((p) => p.over));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+scenario('war-raiders', 'the shared war: the game\'s own clan raids a camp: the horn, the raiders and their cannon seen, spiking begun, and with nobody in the way the wall, the vault and the banner go', async () => sharedWar(async ({ host, bot, judge }) => {
+  host(['--raid-in=8']);
+  const e = bot('e');
+  await Promise.race([e.over, sleep(220000)]);
   const notes = [];
-  let ok = true;
+  return { ok: judge([e], [9], notes), notes };
+}), true);
+
+scenario('war-online', 'the shared war: a server and three players through it: two in one clan by its code, a fight with parries, a cannon, a breach, a robbery carried home, a lost line, a banner pulled down; and a browser joins from the server\'s own page', async (ctx) => sharedWar(async ({ dir, port, host, bot, judge }) => {
+  const notes = [];
   const c = await ctx.client('browser');
   // The site as the server hands it out, its page starting the bot that only looks in.
   const site = path.join(dir, 'site');
   fs.mkdirSync(site);
   for (const f of fs.readdirSync(ROOT)) if (/\.(wasm|js|png)$|^(loading|audio|models|art)$/.test(f)) fs.symlinkSync(path.join(ROOT, f), path.join(site, f));
   fs.writeFileSync(path.join(site, 'index.html'), fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('"args":[]', '"args":["--","--start=war","--autoplay=gather","--war-bot=d"]'));
-  try {
-    const host = run('host', ['-s', 'res://scripts/war_host.gd', '--', '--offline', `--port=${port}`, `--site=${site}`, `--save=${path.join(dir, 'war.json')}`, '--fresh', '--lag=60', '--code=AAAAA']);
-    const bots = ['a', 'b', 'c'].map((r) => run(r, ['--', '--autoplay=gather', '--start=war', '--start-fresh', '--offline', `--war-at=127.0.0.1:${port}`, `--war-bot=${r}`, '--war-code=AAAAA']));
-    await Promise.race([Promise.all(bots.map((b) => b.over)), sleep(200000)]);
-    const rows = bots.map((b) => b.text.split('\n').filter((l) => /^WARO \w \w+ ok=/.test(l)));
-    rows.flat().forEach((l) => notes.push(l.slice(0, 220)));
-    [11, 9, 14].forEach((n, i) => { if (rows[i].length !== n || rows[i].some((l) => !/ ok=true/.test(l))) { ok = false; notes.push(`player ${'abc'[i]}: ${rows[i].length} rows, ${n} wanted, all ok`); } });
-    for (const p of all) for (const l of p.text.split('\n')) if (/SCRIPT ERROR|Parse Error/.test(l)) { ok = false; notes.push(l.slice(0, 200)); }
-    // The page a friend opens, from the server itself.
-    c.stopRe = /^WARO d done/;
-    await c.start(`http://127.0.0.1:${port}`, [], []);
-    const r = await waitUntil([c], () => c.find(/^WARO d done/), 60);
-    const told = c.find(/^WARO d told/) || '';
-    notes.push(`browser: ${told || r}`, ...errorNotes([c]));
-    ok = ok && / ok=true/.test(told) && c.errors.length === 0 && host.exitCode === null;
-  } finally {
-    all.forEach((p) => p.kill('SIGKILL'));
-    await Promise.all(all.map((p) => p.over));
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
+  const server = host([`--site=${site}`, '--code=AAAAA']);
+  const bots = ['a', 'b', 'c'].map((r) => bot(r, ['--war-code=AAAAA']));
+  await Promise.race([Promise.all(bots.map((p) => p.over)), sleep(200000)]);
+  let ok = judge(bots, [11, 9, 14], notes);
+  // The page a friend opens, from the server itself.
+  c.stopRe = /^WARO d done/;
+  await c.start(`http://127.0.0.1:${port}`, [], []);
+  const r = await waitUntil([c], () => c.find(/^WARO d done/), 60);
+  const told = c.find(/^WARO d told/) || '';
+  notes.push(`browser: ${told || r}`, ...errorNotes([c]));
+  ok = ok && / ok=true/.test(told) && c.errors.length === 0 && server.exitCode === null;
   return { ok, notes };
-}, true);
+}), true);
 
 scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway holds, the cache opens once, a drop from a ledge opens a fight with the foe off balance', async (ctx) => {
   const relay = await ctx.newRelay();

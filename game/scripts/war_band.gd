@@ -39,4 +39,5 @@ func guards(n: int, now: int) -> void:
 func _drop_now(id: String) -> void:
 	crew.erase(id)
 	if sim.players.has(id):
+		sim.players[id].clan = ""  # war_sim.gd's own clans know nothing of the realm's
 		sim._run({"c": "leave", "p": id}, [])

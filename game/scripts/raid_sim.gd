@@ -51,6 +51,7 @@ var who := {}
 ## Whether the tick is this raid's own.
 var own := true
 var _tag := "r"
+var _t0 := 0  # the tick the raid began on
 var _land: Callable
 var _redraw: Callable
 var _ring: Array = []
@@ -202,7 +203,7 @@ func _think(id: String) -> void:
 	if p.act != "":
 		return
 	p.pace = int(R.pace)
-	if sim.tick < int(R.gather):
+	if sim.tick - _t0 < int(R.gather):
 		return
 	if _stake(id, c, p):
 		return
@@ -271,7 +272,7 @@ func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
 			if most == "" or int(clan.vault.items[m]) > int(clan.vault.items[most]):
 				most = m
 		var goods := {most: mini(int(R.rob), int(clan.vault.items[most]))}
-		if Clan.act(clan, {"do": "rob", "by": id, "by_name": p.name, "goods": goods}, int(rep.began) + sim.tick / 10) == "":
+		if Clan.act(clan, {"do": "rob", "by": id, "by_name": p.name, "goods": goods}, int(rep.began) + (sim.tick - _t0) / 10) == "":
 			if _robbers.is_empty():
 				_say("raid_vault")
 			_robbers[id] = true
@@ -293,12 +294,16 @@ func _storm(id: String, c: Dictionary, p: Dictionary) -> void:
 
 ## Who this raider goes for now: the nearest defender it can get at, unless enough of them are at that one already, or
 ## there is work that matters more.
+func _enemy(o: Dictionary) -> bool:
+	return o.clan == HOME
+
+
 func _foe(id: String, c: Dictionary, p: Dictionary) -> String:
 	var best := ""
 	var near := int(R.see) + 1
 	for q: String in sim.players:
 		var o: Dictionary = sim.players[q]
-		if o.clan != HOME or sim.safe_now(o):
+		if not _enemy(o) or sim.safe_now(o):
 			continue
 		var d: int = sim._dist(p, o)
 		if d >= near or (not c.bow and int(o.get("up", 0)) > int(Rules.FIGHT.up)) or _between(p, o):
@@ -444,20 +449,24 @@ func _works_tick() -> void:
 			_leave()
 		elif w.what == "stake":
 			crew[id].stake = false
-			if Clan.overclaim(rival, clan, w.sq, int(rep.began) + sim.tick / 10) == "":
+			if Clan.overclaim(rival, clan, w.sq, int(rep.began) + (sim.tick - _t0) / 10) == "":
 				rep.land += 1
 				_say("raid_seized", {"square": w.sq})
 		else:
-			if before_fall.is_valid():
-				before_fall.call()
-			Clan.act(clan, {"do": "fall"}, 0)
-			rep.banner = true
-			_redraw.call()
-			_walls()
-			_chart_ring()
-			_say("raid_fallen")
-			_leave()
+			_take_banner(id)
 			return
+
+
+func _take_banner(_id: String) -> void:
+	if before_fall.is_valid():
+		before_fall.call()
+	Clan.act(clan, {"do": "fall"}, 0)
+	rep.banner = true
+	_redraw.call()
+	_walls()
+	_chart_ring()
+	_say("raid_fallen")
+	_leave()
 
 
 func _piles_tick() -> void:

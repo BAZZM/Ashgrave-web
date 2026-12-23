@@ -47,6 +47,8 @@ var _waiting := {}  # order number -> the command, until the server has done it
 var _looks := {}  # clan id -> how its camp was last drawn
 var _cloths := {}
 var _known := {}
+## The game clan whose raiders are at the hero's camp, or "".
+var raiders := ""
 var _clan_news := {}  # clan id -> what the server last said of it
 var _view := {}
 var _nodes := {}  # cannon id -> node
@@ -198,6 +200,7 @@ func _gone_all() -> void:
 		fight._arrow_gone(a)
 	_view = {}
 	_trail = {}
+	raiders = ""
 
 
 func _told_by(m: Dictionary, t: int) -> void:
@@ -351,6 +354,10 @@ func _clans(m: Dictionary) -> void:
 	ow.clan._show()
 	_hang(others)
 	ow.mover.settle_position("wall")
+
+
+func _hot() -> bool:
+	return raiders != ""
 
 
 func _hang(others: Array) -> void:
@@ -705,8 +712,37 @@ func _event(e: Dictionary) -> void:
 			if ours:
 				_alarm("LAND LOST", "%s holds a square of yours." % e.by)
 				_horn(2)
+		"o_raid":
+			if id in e.who:
+				_raid(e)
 		"o_say":
 			Run.captions.append(String(e.text))
+
+
+## Raiders of one of the game's clans at the hero's own camp.
+func _raid(e: Dictionary) -> void:
+	raiders = "" if e.what in ["leaving", "over"] else String(e.by)
+	match e.what:
+		"begun":
+			_alarm("THE HORN: RAIDERS", "%d of %s come from the %s with a cannon, for your vault." % [e.n, e.by, e.from])
+			_horn(3)
+		"gun_set": _alarm("THE CANNON IS IN PLACE", "They are loading. Hold still by it, unhurt, to spike it (E), or cut down whoever loads it.")
+		"vault":
+			_alarm("HANDS IN YOUR VAULT")
+			_horn(1)
+		"banner":
+			_alarm("THEY ARE AT YOUR BANNER", "If it comes down, the land is lost.")
+			_horn(3)
+		"spiked":
+			_alarm("THE CANNON IS SPIKED", "Without it they have no way in. They are leaving.")
+			if ow.sfx != null:
+				ow.sfx.play("clang", 0.0)
+		"over":
+			var took: String = ow.clan.words(e.lost)
+			if int(e.downed) >= int(e.n):
+				_alarm("THE RAID IS BROKEN", "All %d are down.%s" % [e.n, "" if e.get("spiked", false) else " Their cannon stands where they left it: take it."])
+			else:
+				_alarm("THE RAID IS OVER", "They got away with %s. It is in their vault now: go and fetch it." % took if took != "" else "They got away with nothing.")
 
 
 # ---------------------------------------------------------------- keys, taps and the screen
@@ -737,7 +773,7 @@ func prompt() -> String:
 
 
 func interact() -> void:
-	if not prompt() in ["", "TAKING", "PULLING DOWN", "LOADING"]:
+	if not prompt() in ["", "TAKING", "PULLING DOWN", "LOADING", "SPIKING"]:
 		_say({"k": "u"})
 
 
@@ -760,7 +796,7 @@ func draw(h: WorldHud) -> void:
 	var st := mine()
 	var near := folk()
 	if not ow.clan.planting:
-		_strip(h, "%s      %s" % [st.name if not st.is_empty() else "No clan yet (C)", "nobody in sight" if near == 0 else "%d in sight" % near], "Health %d%s%s%s" % [p.hp,
+		_strip(h, "%s      %s" % [st.name if not st.is_empty() else "No clan yet (C)", "%s are raiding you" % raiders if raiders != "" else "nobody in sight" if near == 0 else "%d in sight" % near], "Health %d%s%s%s" % [p.hp,
 			"      Vault %d" % Clan.stored(st) if not st.is_empty() else "", "      Carrying %d" % carried() if carried() > 0 else "", "      Arrows %d (R)" % p.quiver if p.r != "" else ""])
 	for who: String in _figs:
 		if not sim.players.has(who) or not who.begins_with("p"):
@@ -775,6 +811,8 @@ func draw(h: WorldHud) -> void:
 		var to := _spot(Vector2i(int(g[1]), int(g[2])))
 		if _mine != "" and g[3] == _mine and g[4] == "" and to.distance_to(ow.hero_pos) > 12.0 and to.distance_to(ow.hero_pos) < 140.0:
 			_mark(h, to + Vector3(0, 2.4, 0), "YOUR CANNON", PAPER)
+		elif raiders != "" and g[5] and to.distance_to(ow.hero_pos) > 12.0:
+			_mark(h, to + Vector3(0, 2.4, 0), "THEIR CANNON", RED)
 	for l: Array in _view.l:
 		_mark(h, _spot(Vector2i(int(l[0]), int(l[1]))) + Vector3(0, 1.4, 0), "DROPPED GOODS", InkUi.BRASS)
 	if not st.is_empty():
@@ -784,6 +822,6 @@ func draw(h: WorldHud) -> void:
 			_mark(h, home + Vector3(0, 6.5, 0), String(st.name).to_upper(), PAPER)
 	for who: String in _view.w:
 		var job: Array = _view.w[who]
-		var full := {"rob": float(Rules.CAMP.rob_every), "banner": float(Rules.RAID.banner), "load": float(Rules.CAMP.load) / Sim.TICK}[job[0]] as float
+		var full := {"rob": float(Rules.CAMP.rob_every), "banner": float(Rules.RAID.banner), "load": float(Rules.CAMP.load) / Sim.TICK, "spike": float(Rules.RAID.spike), "stake": float(Rules.RAID.stake)}[job[0]] as float
 		if who == id or _figs.has(who):
 			_ring(h, where(who) + Vector3(0, 2.9, 0), 1.0 - float(job[1]) / full, PAPER if who == id else RED)

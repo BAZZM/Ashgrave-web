@@ -781,7 +781,7 @@ func _ring(h: WorldHud, at: Vector3, part: float, col: Color) -> void:
 func _strip(h: WorldHud, words: String, under: String) -> void:
 	if h._banner_age < 3.0 and h._banner != "":
 		return  # the alarm's own words stand there for a moment
-	var hot: bool = on() and rules.phase in ["siege", "storm", "alarm"]
+	var hot := _hot()
 	var w := maxf(ceilf((h.text_width(words, 22) + 124.0) / 40.0) * 40.0, 400.0)  # in steps: each width is a shape kept
 	var r := Rect2(maxf((h.size.x - w) * 0.5, 480.0), 104, w, 52)  # clear of the purse and the guide's line
 	var mid := r.get_center().x
@@ -794,6 +794,10 @@ func _strip(h: WorldHud, words: String, under: String) -> void:
 
 
 ## A named mark over a place, held at the screen's edge while it is out of sight.
+func _hot() -> bool:
+	return on() and rules.phase in ["siege", "storm", "alarm"]
+
+
 func _mark(h: WorldHud, at: Vector3, words: String, col: Color) -> void:
 	var s := h.size
 	var c := s * 0.5

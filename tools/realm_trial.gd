@@ -56,6 +56,88 @@ func _mid(q: Array) -> Vector2i:
 	return Vector2i(q[0] * 2000 + 1000, q[1] * 2000 + 1000)
 
 
+## The game's clans raid: a camp with nobody at the wall loses all; an outer wall is shot down first; a spiked cannon ends it; and
+## raiders cut down leave their cannon behind.
+func _raided() -> void:
+	for what in ["alone", "walls", "spike", "cut"]:
+		heard.clear()
+		r = _make()
+		r.raid_in = 5
+		r.settle_bands()
+		r.enter("a", "A", Rules.KIT.weapon, "", ["", ""])
+		var q := [-8, 6]
+		_walk("a", _mid(q))
+		r.order("a", {"do": "found", "name": "Night Herons", "mask": "crow", "cord": "vermilion", "square": q, "gate": 1, "vault_at": [-153, 133]})
+		var s: Dictionary = r.clans[r.folk.a.clan]
+		if what == "walls":
+			for i in 5:
+				for p in [["wall", -40 + i, 31, 0], ["wall", -40 + i, 34, 0]]:
+					r.order("a", {"do": "build", "p": p})
+			# The vault has a room of its own.
+			for p in [["stone", -39, 33, 0], ["stone", -39, 33, 1], ["stone", -38, 33, 1]]:
+				r.order("a", {"do": "build", "p": p})
+		r.order("a", {"do": "put", "id": "oak_log", "n": 100})
+		for i in 200:
+			if not r._parties.is_empty():
+				break
+			_step()
+		_ok("%s: raiders come" % what, r._parties.size() >= 1 and r._parties.values()[0].at == s.id, r._raid_at)
+		if r._parties.is_empty():
+			continue
+		var id: String = r._parties.keys()[0]
+		var party: RefCounted = r._parties[id]
+		var had: int = Clan.stored(r.clans[id])
+		if what in ["alone", "walls"]:
+			r.sim.players.a.hp = 100000
+			for i in 4200:
+				if not r._parties.has(id):
+					break
+				r.sim.players.a.prot = r.sim.tick + 10  # nobody strikes them, and they do not strike
+				_step()
+			var fell: Array = heard.get("o_wall", []).filter(func(e): return e.down)
+			_ok("%s: the vault goes" % what, party.rep.lost.get("oak_log", 0) >= 50 and Clan.stored(r.clans[id]) == had + 100 - 0, [party.rep, fell.map(func(e): return e.key), party.phase, party.key])
+			_ok("%s: the banner goes" % what, not r.clans.has(s.id) and r.folk.a.clan == "" and heard.has("o_fallen"), r.sim.tick - party._t0)
+			_ok("%s: walls fell on the way" % what, fell.any(func(e): return not e.built) and (what == "alone" or fell.any(func(e): return e.built)), fell.size())
+			_ok("%s: they are gone, cannon and all" % what, not r.guns.has(party.gun_id) and r.sim.players.keys().all(func(k): return not k.begins_with("r")))
+		elif what == "spike":
+			for i in 1500:
+				if party.phase == "siege":
+					break
+				r.sim.players.a.prot = r.sim.tick + 10
+				_step()
+			_ok("spike: the cannon is set", party.phase == "siege", party.phase)
+			r.folk.a.x = party.gun.x + 100
+			r.folk.a.z = party.gun.z
+			for i in 60:
+				r.sim.players.a.prot = r.sim.tick + 10
+				if r.offer("a") == "SPIKE":
+					r.use("a")
+				_step()
+			_ok("spike: it works", party.rep.spiked, [r.offer("a"), party.works])
+			_ok("spike: the vault is whole", Clan.stored(s) == 100)
+		else:
+			_step(5)
+			for k in party.crew.keys():
+				r.sim.players[k].hp = 1
+				r.sim.players[k].x = r.folk.a.x + 100
+				r.sim.players[k].z = r.folk.a.z
+			for i in 900:
+				if not r._parties.has(id):
+					break
+				r.sim.players.a.hp = 100
+				var foe: String = r.sim.lock_of("a")
+				if foe != "" and r.sim.players.a.act == "":
+					r.fight("a", {"c": "swing", "k": "light", "at": foe, "dx": 0, "dz": 0})
+				_step()
+			_ok("cut: all of them", party.rep.downed == party.rep.raiders, party.rep.downed)
+			_ok("cut: their cannon stays", r.guns.has(party.gun_id) and not r.guns[party.gun_id].has("raid"))
+			if r.guns.has(party.gun_id):
+				r.folk.a.x = r.guns[party.gun_id].x
+				r.folk.a.z = r.guns[party.gun_id].z
+				_step(2)
+				_ok("cut: and is a's for the taking", r.offer("a") == "TAKE CANNON", r.offer("a"))
+
+
 ## a's clan is on [-8, 6], its cells -40..-36 by 30..34; b's on [-5, 6].
 func _building(ca: String, cb: String) -> void:
 	var s: Dictionary = r.clans[ca]
@@ -214,6 +296,8 @@ func _initialize() -> void:
 	r.leave("b")
 	_step(5)
 	_ok("b is gone", not r.sim.players.has("b"))
+	_raided()
+	r = _make()
 	var t0 := Time.get_ticks_usec()
 	for i in 24:
 		r.enter("n%d" % i, "N", Rules.KIT.weapon, "", ["", ""])

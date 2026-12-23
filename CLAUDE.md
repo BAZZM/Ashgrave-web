@@ -33,9 +33,9 @@ where work is integrated, and that file says who owns which files.
     its banner; numbers in `war_rules.gd` `CAMP`, spots in its `homes`). `raid.gd` runs both (`away` is true for a visit),
     `camp_gun.gd` is the player's own cannon, pulled by its rope. `--raid-camp=N` begins outside the camp on spot N.
   - `game/scripts/war_realm.gd` — the shared war of the story's land, rules alone: many clans, joining by code, feet checked, robbing, cannons, the banner (numbers in
-    building (`built`, the clan's together), `war_rules.gd` `ONLINE`), with `war_band.gd` for the game's own clans; node-free, tested by `tools/realm_trial.gd`. `war_host.gd` is its server, run as a main script
+    building (`built`, the clan's together), `war_rules.gd` `ONLINE`), with `war_band.gd` for the game's own clans at home and `war_party.gd` for them out raiding (host's `--raid-in=N`: the first raid after N seconds); node-free, tested by `tools/realm_trial.gd`. `war_host.gd` is its server, run as a main script
     (`-s res://scripts/war_host.gd`): one port gives browsers the page and games a WebSocket. `war_online.gd` is a player's side of it (extends `raid.gd`, `--start=war`): it sends
-    what `clan.gd`'s `watch` hears. `war_online_bot.gd` plays it (check `war-online`, needs a Linux Godot binary); `tools/war_zip.py` makes the zip for the owner's PC.
+    what `clan.gd`'s `watch` hears. `war_online_bot.gd` plays it (checks `war-online` and `war-raiders`, need a Linux Godot binary); `tools/war_zip.py` makes the zip for the owner's PC.
   - `game/scripts/clan.gd` — a clan's rules alone (plain data in the save's `clan`, walls' tier and health too, commands in, no nodes);
     `overworld_clan.gd` claims the land and puts up the camp through `overworld_build.gd`, `overworld_clan_plans.gd` its saved plans, `overworld_clan_harm.gd` what a shot breaks and its mending, `world_hud_clan.gd` draws its
     pages. Loaded only once a clan's page is opened or the save holds a clan; `clan_bot.gd` is its check (`clan`).

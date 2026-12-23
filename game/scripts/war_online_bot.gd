@@ -3,7 +3,7 @@ extends RefCounted
 ## `--autoplay=gather --start=war --war-at=HOST:PORT --war-bot=ROLE`. `a` founds a clan and prints its code; `b` joins it
 ## (`--war-code=CODE`), meets the raider before the gate and parries with the timing the ink shows; `c` founds one near by,
 ## fights b, brings its cannon, opens the wall, robs the vault, carries the goods home, drops the line and comes back, and
-## pulls the banner down; `d` only looks in (a browser on the server's own page). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
+## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `d` only looks in (a browser on the server's own page). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
 
 const Clan := preload("res://scripts/clan.gd")
 const HOME := [3, 1]
@@ -172,6 +172,45 @@ func _house() -> void:
 	await _wait(func() -> bool: return raid._waiting.is_empty(), 5.0)
 	_say("change", no + down + back == "" and raid.refused.is_empty() and Run.data.builds.has(["stone", 18, 8, 1]) and Run.data.builds.size() == 4 and Run.mat("oak_log") == had - 8,
 		"why=%s %s %s left=%d" % [no, down, back, Run.mat("oak_log")])
+
+
+func _raid_said(what: String) -> bool:
+	return _heard("o_raid").any(func(e): return e.what == what)
+
+
+## The game's own clans raid: the horn, the raiders and their cannon are there to see, a hand by it may spike it, and with nobody
+## in the way the wall, the vault and the banner go.
+func _e() -> void:
+	await _walk(_mid(HOME))
+	if not await _plant("Night Herons", "vermilion"):
+		return
+	ow.clan.move("oak_log", 60, true)
+	_say("horn", await _wait(func() -> bool: return _raid_said("begun"), 40.0) and raid.raiders != "", raid.raiders)
+	var gun := func() -> Array:
+		for g in raid._view.get("g", []):
+			if g[5]:
+				return g
+		return []
+	await _wait(func() -> bool: return not gun.call().is_empty(), 5.0)
+	var g: Array = gun.call()
+	if g.is_empty():
+		_say("cannon", false)
+		return
+	await _round(Vector2(g[1], g[2]) * 0.01, 2.0)
+	_say("cannon", await _wait(func() -> bool: return raid.prompt() == "SPIKE", 3.0) and raid._nodes.has(g[0]), "prompt=%s" % raid.prompt())
+	_say("raiders", await _wait(func() -> bool: return raid._figs.keys().any(func(k): return k.begins_with("r")), 5.0), str(raid._figs.keys()))
+	raid.interact()
+	_say("spiking", await _wait(func() -> bool: return (raid._view.get("w", {}) as Dictionary).has(raid.id), 3.0) and raid.pace() == 0.0, str(raid._view.get("w", {})))
+	# Off, before it is done, and out of their sight.
+	ow.hero_pos.x += 6.0
+	ow.mover._end_xz = Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	await _wait(func() -> bool: return raid.pace() > 0.0, 3.0)
+	var away: Vector2 = (Vector2(g[1], g[2]) * 0.01 - _mid(HOME)).normalized().orthogonal() * 45.0
+	await _round(_mid(HOME) + away)
+	_say("wall", await _wait(func() -> bool: return _heard("o_wall").any(func(e): return e.down), 90.0), "shots=%d" % _heard("o_fired").size())
+	_say("fallen", await _wait(func() -> bool: return not ow.clan.has(), 90.0) and _raid_said("vault") and _raid_said("banner"))
+	var over: bool = await _wait(func() -> bool: return _raid_said("over"), 60.0)
+	_say("over", over and int(_heard("o_raid")[-1].lost.get("oak_log", 0)) == 60 and raid.raiders == "" and gun.call().is_empty(), str(_heard("o_raid").slice(-1)))
 
 
 func _d() -> void:

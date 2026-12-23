@@ -86,9 +86,12 @@ C clan page     M map             NAME (top) changes what people call you
   drop them for anyone.
 - When a vault is empty its banner can be pulled down, and that clan loses its land.
 - Going down costs power. A clan with more land than power can have its outer squares taken.
+- The game's own two clans raid too: each about every 25 minutes, only a clan with somebody playing and something in its vault, and
+  more often the richer it is. A horn tells you. They bring a cannon, break a wall, empty the vault, then go for the banner.
+  Cut them down, or hold still by their cannon with E to spike it. What they take is in their own vault: go and take it back.
+  Cut all of them down with the cannon still whole and it is yours to drag home.
 - Leave during a fight and your fighter stands there another 15 seconds. Camps can be raided while their owners are away.
 
-NOT IN THIS TEST YET: raids by the game's own two clans (they only guard their camps).
 What you gather is trusted from each player's own game, so play with people you trust.
 
 Your normal game and its save are not touched.

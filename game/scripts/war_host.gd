@@ -120,6 +120,7 @@ func _begin() -> bool:
 	if not OS.get_cmdline_user_args().has("--fresh"):
 		_load()
 	realm.first_code = _arg("code")
+	realm.raid_in = int(_arg("raid-in", "-1"))
 	realm.settle_bands()
 	# Only this machine, which is all the tunnel needs, unless the home network is asked for.
 	var e := _server.listen(port, "*" if OS.get_cmdline_user_args().has("--lan") else "127.0.0.1")
