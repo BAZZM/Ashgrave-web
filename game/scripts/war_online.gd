@@ -42,6 +42,7 @@ var _trail := {}  # id -> [[server seconds, x, z, up]]
 var _worn := {}  # id -> what the figure wears
 var _guess := {}  # what the hero has begun that the server has not told of yet
 var _guard := {}
+var _run := str(Time.get_unix_time_from_system()) + str(randi())  # which run of the game its orders' numbers are of
 var _orders := 0
 var _waiting := {}  # order number -> the command, until the server has done it
 var _looks := {}  # clan id -> how its camp was last drawn
@@ -154,7 +155,7 @@ func _line(t: int) -> void:
 				_greeted = true
 				ow.clan.me()
 				_kit = _worn_now()
-				_say({"k": "hi", "key": _key(), "name": Run.data.pname, "w": _kit[0], "r": _kit[1], "wear": _kit[2]})
+				_say({"k": "hi", "key": _key(), "name": Run.data.pname, "w": _kit[0], "r": _kit[1], "wear": _kit[2], "run": _run})
 				_next_ping = 0
 			while _ws != null and _ws.get_available_packet_count() > 0:
 				_heard = t
@@ -184,7 +185,6 @@ func _lost(t: int) -> void:
 	_retry = t + RETRY
 	_ahead = -INF
 	_trips = []
-	_waiting = {}
 	_clan_news = {}
 	_guess = {}
 	_guard = {}
@@ -214,7 +214,7 @@ func _told_by(m: Dictionary, t: int) -> void:
 			_pushed = 0
 			_push = Vector3.ZERO
 			sim.tick = 0
-			_orders = 0
+			_again(m)
 			_looks = {"": 0}
 			var to := _spot(Vector2i(int(m.x), int(m.z)))
 			if to.distance_to(ow.hero_pos) > 1.0:
@@ -237,20 +237,39 @@ func _told_by(m: Dictionary, t: int) -> void:
 			_push = Vector3.ZERO
 			_put(_spot(Vector2i(int(m.x), int(m.z))))
 		"no":
-			var c: Dictionary = _waiting.get(int(m.i), {})
-			_waiting.erase(int(m.i))
-			refused.append([c.get("do", ""), m.why])
-			# What moved between the bag and the vault goes back.
-			if c.get("do", "") == "put":
-				Run.add_mat(c.id, int(c.n))
-			elif c.get("do", "") == "take":
-				Run.add_mat(c.id, -mini(int(c.n), Run.mat(c.id)))
-			for q: String in c.get("paid", {}):
-				Run.add_mat(q, maxi(int(c.paid[q]), -Run.mat(q)))
-			Run.captions.append(ow.clan.said(String(m.why)) + ".")
-			Sfx.ui("ui_close")
+			_refused(int(m.i), String(m.why))
 		"clans": _clans(m)
 		"s": _snapshot(m)
+
+
+func _refused(i: int, no: String) -> void:
+	if not _waiting.has(i):
+		return
+	var c: Dictionary = _waiting[i]
+	_waiting.erase(i)
+	refused.append([c.get("do", ""), no])
+	# What moved between the bag and the vault goes back.
+	if c.get("do", "") == "put":
+		Run.add_mat(c.id, int(c.n))
+	elif c.get("do", "") == "take":
+		Run.add_mat(c.id, -mini(int(c.n), Run.mat(c.id)))
+	for q: String in c.get("paid", {}):
+		Run.add_mat(q, maxi(int(c.paid[q]), -Run.mat(q)))
+	Run.captions.append(ow.clan.said(no) + ".")
+	Sfx.ui("ui_close")
+
+
+## The line is back: what the server did of the orders under way is settled, the rest is asked again.
+func _again(m: Dictionary) -> void:
+	for no: Array in m.get("nos", []):
+		_refused(int(no[0]), String(no[1]))
+	var left: Array = _waiting.keys()
+	left.sort()
+	for i: int in left:
+		if i <= int(m.get("a", 0)):
+			_waiting.erase(i)
+		else:
+			_send_order(i)
 
 
 func _put(to: Vector3) -> void:
@@ -263,7 +282,7 @@ func _put(to: Vector3) -> void:
 
 ## Told of everything clan.gd has done in this game: what was done to the hero's own clan is asked of the server too.
 func _ordered(s: Dictionary, c: Dictionary) -> void:
-	if state != "in" or not is_same(s, Run.data.clan) or c.get("do", "") in ["rest", "died"]:
+	if state == "full" or not is_same(s, Run.data.clan) or c.get("do", "") in ["rest", "died"] or state != "in" and c.get("do", "") == "work":
 		return
 	order(c)
 	if c.get("do", "") in ["build", "down", "swap"]:
@@ -276,10 +295,18 @@ func order(c: Dictionary) -> void:
 	c.erase("by")
 	c.erase("by_name")
 	c.erase("taken")
-	_waiting[_orders] = c.duplicate()
+	_waiting[_orders] = c
+	_send_order(_orders)
+
+
+## Without a line it waits for the next one.
+func _send_order(i: int) -> void:
+	if state != "in":
+		return
+	var c: Dictionary = _waiting[i].duplicate()
 	c.erase("paid")
 	c.erase("own")
-	_say({"k": "o", "i": _orders, "c": c})
+	_say({"k": "o", "i": i, "c": c})
 
 
 func join(code: String) -> void:
@@ -396,6 +423,13 @@ func _snapshot(m: Dictionary) -> void:
 			sim.players.erase(who)
 			_trail.erase(who)
 			_off(who)
+	# Goods brought to Ballusbag, told of until this game has said it has them.
+	var owed: Array = m.get("b", [])
+	if not owed.is_empty() and int(owed[0]) > int(Run.data.settings.get("war_got", 0)):
+		for g: String in owed[1]:
+			Run.add_mat(g, int(owed[1][g]))
+		Run.data.settings["war_got"] = int(owed[0])
+		Run.save()
 	if sim.players.has(id):
 		_expect(sim.players[id])
 	# What the rules moved the hero by, not yet walked here.
@@ -525,7 +559,7 @@ func frame(delta: float) -> void:
 		_next_feet = maxi(_next_feet + 100, t + 50)
 		var p: Dictionary = sim.players[id]
 		var at := _cm(ow.hero_pos + _push)
-		_say({"k": "f", "x": at.x, "z": at.y, "yaw": roundi(wrapf(ow.hero_yaw, -PI, PI) * 1000.0), "up": roundi(ow.mover.lift() * 100.0), "dx": p.dx, "dz": p.dz, "n": _epoch, "s": _pushed})
+		_say({"k": "f", "x": at.x, "z": at.y, "yaw": roundi(wrapf(ow.hero_yaw, -PI, PI) * 1000.0), "up": roundi(ow.mover.lift() * 100.0), "dx": p.dx, "dz": p.dz, "n": _epoch, "s": _pushed, "b": int(Run.data.settings.get("war_got", 0))})
 	if t >= _next_kit:
 		_next_kit = t + 1000
 		var kit := _worn_now()
@@ -688,9 +722,6 @@ func _event(e: Dictionary) -> void:
 			_sound("pickup", ow.hero_pos, 0.0)
 			Run.captions.append("Picked up: %s. Get it home." % ow.clan.words(e.goods))
 		"o_home":
-			if e.to == "bag":
-				for m in e.goods:
-					Run.add_mat(m, int(e.goods[m]))
 			_alarm("HOME WITH THE GOODS", "In your %s: %s." % [e.to, ow.clan.words(e.goods)])
 		"o_pull":
 			if ours:

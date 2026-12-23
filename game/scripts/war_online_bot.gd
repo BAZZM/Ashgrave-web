@@ -3,7 +3,7 @@ extends RefCounted
 ## `--autoplay=gather --start=war --war-at=HOST:PORT --war-bot=ROLE`. `a` founds a clan and prints its code; `b` joins it
 ## (`--war-code=CODE`), meets the raider before the gate and parries with the timing the ink shows; `c` founds one near by,
 ## fights b, brings its cannon, opens the wall, robs the vault, carries the goods home, drops the line and comes back, and
-## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `d` only looks in (a browser on the server's own page). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
+## pulls the banner down; `e` has a camp of its own and lets the game's raiders have it (check `war-raiders`); `f` has a bad line; `d` only looks in (a browser on the server's own page). Prints "WARO <role> <name> ok=" per check and "WARO <role> done".
 
 const Clan := preload("res://scripts/clan.gd")
 const HOME := [3, 1]
@@ -211,6 +211,35 @@ func _e() -> void:
 	_say("fallen", await _wait(func() -> bool: return not ow.clan.has(), 90.0) and _raid_said("vault") and _raid_said("banner"))
 	var over: bool = await _wait(func() -> bool: return _raid_said("over"), 60.0)
 	_say("over", over and int(_heard("o_raid")[-1].lost.get("oak_log", 0)) == 60 and raid.raiders == "" and gun.call().is_empty(), str(_heard("o_raid").slice(-1)))
+
+
+## `f`: a bad line, and a server that is killed and started again (check `war-line`): no goods made or lost.
+func _f() -> void:
+	await _walk(_mid(HOME))
+	if not await _plant("Night Herons", "vermilion"):
+		return
+	Run.add_mat("oak_log", 200)
+	var all := Run.mat("oak_log") + Clan.stored(ow.clan.state())
+	var got := func() -> int: return Run.mat("oak_log") + Clan.stored(ow.clan.state())
+	for i in 8:
+		ow.clan.move("oak_log", 7, true)
+		if i % 2 == 0:
+			await ow.get_tree().create_timer(0.03 * i).timeout
+		raid._ws.close()
+		ow.clan.move("oak_log", 5 if i % 3 != 0 else 2, i % 3 != 0)
+		raid._lost(Time.get_ticks_msec() - 1500)
+		ow.clan.move("oak_log", 3, true)
+		if not await _wait(func() -> bool: return raid.on() and raid._waiting.is_empty() and Clan.stored(ow.clan.state()) == Clan.stored(raid._clan_news.get(raid._mine, ow.clan.state())), 15.0):
+			break
+	# 8 times 7 and 3, and 5 more or 2 less.
+	_say("line", got.call() == all and Clan.stored(ow.clan.state()) == 99 and raid.refused.is_empty(), "all=%d of %d vault=%d waiting=%d" % [got.call(), all, Clan.stored(ow.clan.state()), raid._waiting.size()])
+	await ow.get_tree().create_timer(7.0).timeout  # the server saves within five seconds
+	print("WARO f kill")
+	var cut: bool = await _wait(func() -> bool: return not raid.on(), 40.0)
+	ow.clan.move("oak_log", 4, true)
+	_say("back", cut and await _wait(func() -> bool: return raid.on() and raid._waiting.is_empty(), 60.0))
+	await ow.get_tree().create_timer(1.5).timeout
+	_say("kept", got.call() == all and Clan.stored(ow.clan.state()) == 103, "all=%d of %d vault=%d" % [got.call(), all, Clan.stored(ow.clan.state())])
 
 
 func _d() -> void:

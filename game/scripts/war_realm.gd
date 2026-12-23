@@ -23,6 +23,8 @@ const O := Rules.ONLINE
 const C := Rules.CAMP
 const R := Rules.RAID
 const VERSION := 1
+## The Delf, whose ledges go high (land.gd, which a server without the game has no other need of).
+const HIGH := {"x": 16800, "z": -2800, "r": 5400}
 const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
 ## What a member may ask of clan.gd.
 const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out", "build", "down", "swap", "plan", "forget", "stamp", "drop"]
@@ -174,7 +176,7 @@ func _end_party(id: String, left: bool) -> void:
 	var g: String = _parties[id].gun_id
 	_parties.erase(id)
 	_raid_at[id] = clock + (roundi(float(O.raid.every) * _rng.randf_range(0.7, 1.3)) if raid_in < 0 else raid_in)
-	if left and guns.size() < 40:
+	if left and guns.size() < int(O.guns):
 		guns[g].erase("raid")
 		guns[g].by = ""
 	else:
@@ -192,12 +194,22 @@ func fire(at: Vector2i, cid: String, key: String) -> void:
 
 func banner_down(cid: String, _by: String, called: String) -> void:
 	_tell("o_fallen", {"clan": cid, "name": clans[cid].name, "by": called, "who": clans[cid].members.keys()})
+	# What somebody put in while the banner was coming down lies where the vault stood.
+	if Clan.stored(clans[cid]) > 0:
+		drop("", _vault(clans[cid]).x, _vault(clans[cid]).y, clans[cid].vault.items.duplicate())
 	_end(cid)
 
 
 func drop(id: String, x: int, z: int, goods: Dictionary) -> void:
-	piles.append({"x": x, "z": z, "goods": goods, "at": sim.tick + 10})
+	_pile(x, z, goods)
 	_tell("o_drop", {"p": id, "x": x, "z": z, "goods": goods})
+
+
+## Goods on the ground. There is an end to how much can lie about: the oldest goes first.
+func _pile(x: int, z: int, goods: Dictionary) -> void:
+	piles.append({"x": x, "z": z, "goods": goods, "at": sim.tick + 10})
+	if piles.size() > int(O.piles):
+		piles.pop_front()
 
 
 ## The raid whose cannon this player could spike, or null.
@@ -214,7 +226,7 @@ func _spikes(id: String) -> RefCounted:
 func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vector2i:
 	if not folk.has(id):
 		var b: Dictionary = sim.bank
-		folk[id] = {"clan": "", "x": int(b.x), "z": int(b.z), "carry": {}, "seen": []}
+		folk[id] = {"clan": "", "x": int(b.x), "z": int(b.z), "carry": {}, "seen": [], "power": int(Clan.POWER.start), "owe": {}}
 	var f: Dictionary = folk[id]
 	var there: bool = sim.players.has(id)  # still standing where they left a fight
 	for cid in clans:
@@ -223,8 +235,9 @@ func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vec
 			var by := _mid(clans[cid]) + Vector2i((SIDES[int(clans[cid].gate)] * 1500.0).round())
 			f.x = by.x
 			f.z = by.y
-	f.merge({"name": called, "on": true, "wear": wear, "epoch": int(f.get("epoch", 0)) + 1, "got": 0, "room": float(O.burst), "push": [], "gone": 0,
-		"at": sim.tick, "fought": int(f.get("fought", -100000)) if there else -100000}, true)
+	called = _plain(called)
+	f.merge({"name": called, "on": true, "wear": wear, "epoch": int(f.get("epoch", 0)) + 1, "got": 0, "room": float(f.get("room", O.burst)), "push": [], "gone": 0,
+		"at": int(f.get("at", sim.tick)), "back": sim.tick, "aloft": -1, "hammer": 0.0, "hung": sim.tick, "kit": [], "fought": int(f.get("fought", -100000)) if there else -100000}, true)
 	if not there:
 		sim._run({"c": "join", "p": id, "name": called, "x": f.x, "z": f.z}, [])
 	var p: Dictionary = sim.players[id]
@@ -234,6 +247,8 @@ func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vec
 	p.hx = int(f.x)
 	p.hz = int(f.z)
 	p.up = 0
+	if p.act == "":
+		p.w = ""
 	arm(id, w, r, wear)
 	_enlist(id, f.clan)
 	if clans.has(f.clan):
@@ -242,14 +257,28 @@ func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vec
 	return Vector2i(f.x, f.z)
 
 
+## What they wear and hold. Nobody changes weapons in the middle of a blow: it is changed once the blow is done.
 func arm(id: String, w: String, r: String, wear: Array) -> void:
 	var p: Dictionary = sim.players[id]
+	folk[id].kit = [w, r, wear] if p.act != "" else []
+	if p.act != "":
+		return
 	p.w = w if sim.gear.has(w) and sim.gear[w].has("dmg") else String(Rules.KIT.weapon)
 	p.r = r if sim.gear.has(r) and sim.gear[r].has("power") else ""
 	folk[id].wear = wear
 
 
+## A name on one line, without signs that cannot be seen.
+static func _plain(called: String) -> String:
+	var out := ""
+	for i in mini(called.length(), 16):
+		if called.unicode_at(i) >= 32 and called.unicode_at(i) != 127:
+			out += called[i]
+	return out if out.strip_edges() != "" else "Nobody"
+
+
 func rename(id: String, called: String) -> void:
+	called = _plain(called)
 	folk[id].name = called
 	if sim.players.has(id):
 		sim.players[id].name = called
@@ -282,11 +311,19 @@ func _enlist(id: String, cid: String) -> void:
 
 
 ## Where someone's feet are: {x, z, yaw, up, dx, dz, n (which start of theirs this counts from), s (the last tick they were
-## told of)}. Returns {} or where they are put back: {x, z, n}.
+## told of), b (the last goods for their bag they have taken in)}. Returns {} or where they are put back: {x, z, n}.
 func feet(id: String, m: Dictionary) -> Dictionary:
 	var f: Dictionary = folk.get(id, {})
-	if f.is_empty() or not f.on or not sim.players.has(id) or int(m.get("n", -1)) != int(f.epoch):
+	if f.is_empty() or not f.on or not sim.players.has(id):
 		return {}
+	if not f.owe.is_empty() and int(m.get("b", 0)) >= int(f.owe.n):
+		f.owe = {}
+	if int(m.get("n", -1)) != int(f.epoch):
+		# Word of where they were put may be on its way still, or lost.
+		if sim.tick - int(f.back) < 20:
+			return {}
+		f.back = sim.tick
+		return {"x": f.x, "z": f.z, "n": f.epoch}
 	var p: Dictionary = sim.players[id]
 	var to := Vector2i(int(m.get("x", 0)), int(m.get("z", 0)))
 	var was := Vector2i(f.x, f.z)
@@ -300,22 +337,40 @@ func feet(id: String, m: Dictionary) -> Dictionary:
 				no = true
 	if no:
 		f.epoch = int(f.epoch) + 1
+		f.back = sim.tick
 		return {"x": f.x, "z": f.z, "n": f.epoch}
 	f.room = float(f.room) - far
 	f.x = to.x
 	f.z = to.y
 	f.yaw = int(m.get("yaw", 0))
-	p.up = clampi(int(m.get("up", 0)), 0, 3000)
+	p.up = _height(f, clampi(int(m.get("up", 0)), 0, 3000))
 	p.dx = clampi(int(m.get("dx", 0)), -1000, 1000)
 	p.dz = clampi(int(m.get("dz", 0)), -1000, 1000)
 	f.got = maxi(int(f.got), mini(int(m.get("s", 0)), sim.tick))
 	return {}
 
 
+## How high above the ground somebody is, of what they say: for longer than a jump lasts only where there is something to
+## stand on that the realm knows of, the Delf's ledges and what clans have built. Else a sword would never reach them.
+func _height(f: Dictionary, up: int) -> int:
+	if up <= int(Rules.FIGHT.up):
+		f.aloft = -1
+		return up
+	var at := Vector2(f.x, f.z)
+	if at.distance_to(Vector2(HIGH.x, HIGH.z)) < HIGH.r:
+		return up
+	if int(f.aloft) < 0:
+		f.aloft = sim.tick
+	for cid in _rings:
+		if (_extents[cid] as Rect2i).grow(200).has_point(Vector2i(at)):
+			return mini(up, 900)
+	return mini(up, 900) if sim.tick - int(f.aloft) < int(O.aloft) else 0
+
+
 func fight(id: String, c: Dictionary) -> void:
 	if not sim.players.has(id) or not folk[id].on or not String(c.get("c", "")) in FIGHT:
 		return
-	var out := {"c": String(c.c), "p": id, "t": sim.tick, "on": bool(c.get("on", false)), "touch": bool(c.get("touch", false)), "dx": int(c.get("dx", 0)), "dz": int(c.get("dz", 0))}
+	var out := {"c": String(c.c), "p": id, "t": sim.tick, "on": _yes(c.get("on")), "touch": _yes(c.get("touch")), "dx": int(c.get("dx", 0)), "dz": int(c.get("dz", 0))}
 	if c.get("k") is String:
 		out.k = c.k if c.k in ["light", "heavy", "slam"] else "light"
 	if c.get("at") is String:
@@ -325,7 +380,34 @@ func fight(id: String, c: Dictionary) -> void:
 	sim.apply(out)
 
 
+static func _yes(v: Variant) -> bool:
+	return v is bool and v
+
+
 # ---------------------------------------------------------------- a clan's business
+
+## The orders of one run of somebody's game are numbered, so that one sent twice over a bad line is done once. Returns the last
+## one done and what was refused of late: [[number, why], ...].
+func run_of(id: String, run: String) -> Array:
+	var f: Dictionary = folk[id]
+	if not f.has("done") or f.run != run:
+		f.run = run
+		f.done = 0
+		f.nos = []
+	return [int(f.done), f.nos]
+
+
+## Whether order number i is still to be done; it counts as done from here on.
+func fresh(id: String, i: int) -> bool:
+	if i <= int(folk[id].get("done", 0)):
+		return false
+	folk[id].done = i
+	return true
+
+
+func refused(id: String, i: int, why: String) -> void:
+	folk[id].nos = (folk[id].get("nos", []) + [[i, why]]).slice(-40)
+
 
 ## One of clan.gd's commands, or "found" or "join" {code}, from this player. Returns "" or why not.
 func order(id: String, c: Dictionary) -> String:
@@ -344,6 +426,8 @@ func order(id: String, c: Dictionary) -> String:
 		return "You have no clan yet"
 	c = c.duplicate(true)
 	c.by = id
+	var had: int = s.members.get(id, {}).get("power", 0)
+	var put_out: int = s.members.get(c.get("who", ""), {}).get("power", 0)
 	match what:
 		"put", "take":
 			if not _mats.has(c.get("id", "")):
@@ -355,6 +439,12 @@ func order(id: String, c: Dictionary) -> String:
 			c.n = clampi(int(c.get("n", 0)), 0, 200)
 			if not Clan.holds(s, f.x * 0.01, f.z * 0.01, 14.0):
 				return "Go to your land"
+			# As fast as three stretches at once can be hammered up, and no faster.
+			var full := int(Clan.BUILT.get(s.harm[c.key][0], 1)) if s.harm.has(c.get("key", "")) else int(Clan.TIERS[Clan.wall(s, c.get("key", ""))[0]].health)
+			f.hammer = minf(float(f.hammer) + (sim.tick - int(f.hung)) * 0.06, 1.5)
+			f.hung = sim.tick
+			c.n = mini(c.n, floori(float(f.hammer) * full))
+			f.hammer = float(f.hammer) - float(c.n) / full
 		"patch":
 			var e: Array = s.harm.get(c.get("key", ""), [])
 			c.cost = Clan.mend_price(e) if not e.is_empty() else {}
@@ -418,6 +508,7 @@ func order(id: String, c: Dictionary) -> String:
 		_fresh["%s %s" % [f.clan, Clan.slot(c.p)]] = [id, sim.tick]
 	if what in ["quit", "out"]:
 		var who: String = id if what == "quit" else String(c.who)
+		folk[who].power = had if what == "quit" else put_out
 		_enlist(who, "")
 		_say(who, "You are no longer of %s." % s.name)
 	_changed(s.id)
@@ -523,20 +614,33 @@ func _found(id: String, c: Dictionary) -> String:
 	s.built = []
 	clans[s.id] = s
 	# The people of a clan that lost its land are together again, with the power they had left.
+	s.members[id].power = mini(int(f.power), int(Clan.POWER.start))
 	var old: Dictionary = lost.get(id, {})
 	lost.erase(id)
 	for m in old.get("members", {}):
 		if folk.has(m) and folk[m].clan == "":
 			s.members[m] = old.members[m]
+			s.members[m].power = int(folk[m].power)
 			_enlist(m, s.id)
 			_say(m, "%s has land again." % s.name)
 	_enlist(id, s.id)
 	if not guns.values().any(func(g): return g.of == s.id):
 		var by: Vector2 = SIDES[int(s.gate)]
 		var at := Vector2(q[0] + 0.5, q[1] + 0.5) * 2000.0 + by * 600.0 + by.orthogonal() * 400.0
+		if guns.size() >= int(O.guns):
+			_scrap()
 		guns["n%d" % _n] = {"x": roundi(at.x), "z": roundi(at.y), "by": "", "of": s.id}
 	_changed(s.id)
 	return ""
+
+
+## One cannon fewer: nobody's first, else the oldest that stands idle.
+func _scrap() -> void:
+	for nobodys in [true, false]:
+		for g in guns:
+			if guns[g].by == "" and not guns[g].has("raid") and (guns[g].of == "" or not nobodys):
+				guns.erase(g)
+				return
 
 
 func _code() -> String:
@@ -563,6 +667,8 @@ func _join(id: String, code: String) -> String:
 		if code != "" and s.get("code", "") == code:
 			var no := Clan.act(s, {"do": "join", "by": id, "by_name": folk[id].name}, clock)
 			if no == "":
+				# Power is a person's own: a new clan does not give back what was lost in the last.
+				s.members[id].power = mini(int(folk[id].power), int(Clan.POWER.start))
 				_enlist(id, cid)
 				_changed(cid)
 				for m in s.members:
@@ -604,6 +710,7 @@ func _end(cid: String) -> void:
 				lost[m].members.erase(m)
 		for m in s.members:
 			if folk.has(m):
+				folk[m].power = int(s.members[m].power)
 				_enlist(m, "")
 	for g in guns:
 		if guns[g].of == cid:
@@ -801,6 +908,8 @@ func rope(id: String) -> void:
 
 func _hands_tick() -> void:
 	for id: String in works.keys():
+		if not works.has(id):
+			continue  # the banner fell under somebody else's hands
 		var w: Dictionary = works[id]
 		var p: Dictionary = sim.players.get(id, {})
 		var at := Vector2i.ZERO
@@ -808,7 +917,7 @@ func _hands_tick() -> void:
 			at = _vault(clans[w.of]) if w.what == "rob" else _mid(clans[w.of])
 		elif w.has("g") and guns.has(w.g):
 			at = Vector2i(guns[w.g].x, guns[w.g].z)
-		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or _far(id, at) > float(C.reach) + 60.0:
+		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or int(p.get("up", 0)) > 100 or _far(id, at) > float(C.reach) + 60.0:
 			works.erase(id)
 			continue
 		w.left -= 1
@@ -902,7 +1011,10 @@ func _goods_tick() -> void:
 			_tell("o_home", {"p": id, "goods": f.carry, "to": "vault"})
 			f.carry = {}
 			rev += 1
-		elif sim.in_town(sim.players[id]):
+		elif sim.in_town(sim.players[id]) and f.owe.is_empty():
+			# Owed until their game says it has them in the bag: a line may drop at any moment.
+			f.owe_n = maxi(int(f.get("owe_n", 0)) + 1, clock)
+			f.owe = {"n": f.owe_n, "goods": f.carry}
 			_tell("o_home", {"p": id, "goods": f.carry, "to": "bag"})
 			f.carry = {}
 
@@ -935,6 +1047,8 @@ func step() -> Array:
 			sim._run({"c": "leave", "p": id}, [])
 			works.erase(id)
 			continue
+		if not f.kit.is_empty() and sim.players[id].act == "":
+			arm(id, f.kit[0], f.kit[1], f.kit[2])
 		# Where they say they are, and what the rules moved them by since that they have not heard of yet.
 		var p: Dictionary = sim.players[id]
 		var x := int(f.x)
@@ -985,6 +1099,8 @@ func _second() -> void:
 		if grow and clans.has(f.clan):
 			Clan.act(clans[f.clan], {"do": "rest", "by": id, "n": int(Clan.POWER.rest)}, clock)
 			rev += 1
+		elif grow:
+			f.power = maxi(int(f.power), mini(int(f.power) + int(Clan.POWER.rest), int(Clan.POWER.start)))
 		for cid in clans:
 			if not cid in f.seen and Vector2(Vector2i(f.x, f.z) - _mid(clans[cid])).length() < float(O.seen) * 100.0:
 				f.seen.append(cid)
@@ -1046,6 +1162,7 @@ func _down(e: Dictionary) -> void:
 	p.hz = f.z
 	f.push = []
 	f.epoch = int(f.epoch) + 1
+	f.back = sim.tick
 	e.tx = f.x
 	e.tz = f.z
 	e.n = f.epoch
@@ -1058,7 +1175,7 @@ func _drop_goods(id: String, x := 0, z := 0) -> void:
 	if x == 0 and z == 0:
 		x = int(f.x)
 		z = int(f.z)
-	piles.append({"x": x, "z": z, "goods": f.carry, "at": sim.tick + 10})
+	_pile(x, z, f.carry)
 	_tell("o_drop", {"p": id, "x": x, "z": z, "goods": f.carry})
 	f.carry = {}
 
@@ -1075,6 +1192,11 @@ func view(id: String) -> Dictionary:
 	var me := Vector2(f.x, f.z)
 	var near := float(O.sight) * 100.0
 	var out := {"p": {}, "g": [], "l": [], "o": offer(id), "w": {}, "c": f.carry, "m": f.push}
+	# Clanmates wherever they are, for the map.
+	if clans.has(f.clan):
+		out.f = clans[f.clan].members.keys().filter(func(m): return m != id and folk.has(m) and folk[m].on).map(func(m): return [folk[m].name, folk[m].x, folk[m].z])
+	if not f.owe.is_empty():
+		out.b = [f.owe.n, f.owe.goods]
 	for q: String in sim.players:
 		var p: Dictionary = sim.players[q]
 		if q != id and me.distance_to(Vector2(p.x, p.z)) > near:
@@ -1152,8 +1274,17 @@ func to_dict() -> Dictionary:
 	var keep := {}
 	for id in folk:
 		var f: Dictionary = folk[id]
-		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen}
-	return {"v": VERSION, "clans": clans, "folk": keep, "lost": lost, "guns": _kept_guns(), "again": _again, "piles": piles, "n": _n}
+		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen, "power": f.power, "owe": f.owe, "owe_n": f.get("owe_n", 0),
+			"run": f.get("run", ""), "done": f.get("done", 0), "nos": f.get("nos", [])}
+	# Raiders do not outlast a stop: what they were carrying off is back where they took it.
+	var all := clans.duplicate()
+	for b in _parties:
+		var cid: String = _parties[b].at if clans.has(_parties[b].at) else b
+		for q in _parties[b].crew:
+			if not _parties[b].crew[q].goods.is_empty():
+				all[cid] = (all[cid] as Dictionary).duplicate(true)
+				_add(all[cid].vault.items, _parties[b].crew[q].goods)
+	return {"v": VERSION, "clans": all, "folk": keep, "lost": lost, "guns": _kept_guns(), "again": _again, "piles": piles, "n": _n}
 
 
 func _kept_guns() -> Dictionary:
@@ -1175,7 +1306,11 @@ func from_dict(d: Dictionary) -> bool:
 	for id in d.folk:
 		var f: Dictionary = d.folk[id]
 		folk[id] = {"name": String(f.name), "clan": String(f.clan) if clans.has(f.clan) and clans[f.clan].members.has(id) else "", "x": int(f.x), "z": int(f.z), "carry": _whole(f.carry),
-			"seen": f.seen, "on": false, "gone": 0, "wear": ["", ""], "epoch": 0, "at": 0, "got": 0, "room": 0.0, "push": [], "fought": -100000}
+			"seen": f.seen, "on": false, "gone": 0, "wear": ["", ""], "epoch": 0, "at": 0, "got": 0, "room": 0.0, "push": [], "fought": -100000,
+			"power": clampi(int(f.get("power", Clan.POWER.start)), 0, int(Clan.POWER.most)), "owe": {}, "owe_n": int(f.get("owe_n", 0)), "kit": [],
+			"run": String(f.get("run", "")), "done": int(f.get("done", 0)), "nos": f.get("nos", [])}
+		if not f.get("owe", {}).is_empty():
+			folk[id].owe = {"n": int(f.owe.n), "goods": _whole(f.owe.goods)}
 	lost = d.get("lost", {})
 	_again = d.get("again", {})
 	_n = int(d.get("n", 0))

@@ -430,6 +430,8 @@ func _strike() -> void:
 
 func _works_tick() -> void:
 	for id: String in works.keys():
+		if not works.has(id):
+			continue  # ended by what another hand just did
 		var w: Dictionary = works[id]
 		var p: Dictionary = sim.players.get(id, {})
 		var at := _gun_at() if w.what == "spike" else Vector2i(w.x, w.z) if w.what == "stake" else _mid

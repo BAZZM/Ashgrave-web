@@ -213,6 +213,8 @@ const ONLINE := {
 	"look": 150.0, "undo": 3000,
 	# someone who leaves in a fight still stands there this long after they last gave or took a blow
 	"linger": 150,
+	# ticks somebody may be higher up than a sword reaches with nothing known under them; heaps of goods that lie about, and cannons, at most
+	"aloft": 30, "piles": 200, "guns": 40,
 	# the game's own clans, and seconds before one that lost its camp has another
 	"bands": [["Ashen Kite", "fox", "indigo"], ["Salt Moths", "reed", "brass"]], "again": 1200,
 	# their raids: seconds between one clan's, before its first, and before a new clan is worth a visit; how much a vault must

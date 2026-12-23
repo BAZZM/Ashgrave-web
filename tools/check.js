@@ -1119,7 +1119,7 @@ async function sharedWar(play) {
     all.push(p);
     return p;
   };
-  const host = (more) => run('host', ['-s', 'res://scripts/war_host.gd', '--', '--offline', `--port=${port}`, `--save=${path.join(dir, 'war.json')}`, '--fresh', '--lag=60', ...more]);
+  const host = (more, label = 'host') => run(label, ['-s', 'res://scripts/war_host.gd', '--', '--offline', `--port=${port}`, `--save=${path.join(dir, 'war.json')}`, '--lag=60', ...(label === 'host' ? ['--fresh'] : []), ...more]);
   const bot = (role, more = []) => run(role, ['--', '--autoplay=gather', '--start=war', '--start-fresh', '--offline', `--war-at=127.0.0.1:${port}`, `--war-bot=${role}`, ...more]);
   // What each bot must have said: so many rows, all of them ok.
   const judge = (bots, want, notes) => {
@@ -1147,6 +1147,19 @@ scenario('war-raiders', 'the shared war: the game\'s own clan raids a camp: the 
   await Promise.race([e.over, sleep(220000)]);
   const notes = [];
   return { ok: judge([e], [9], notes), notes };
+}), true);
+
+scenario('war-line', 'the shared war on a bad line: the line dropped again and again in the middle of orders, then the server killed and started again: no goods made or lost', async () => sharedWar(async ({ host, bot, judge }) => {
+  const first = host([]);
+  const f = bot('f');
+  await Promise.race([f.over, new Promise((done) => { const t = setInterval(() => { if (/^WARO f kill/m.test(f.text)) { clearInterval(t); done(); } }, 200); })]);
+  first.kill('SIGKILL');
+  await first.over;
+  await sleep(3000);
+  if (f.exitCode === null) host([], 'host2');
+  await Promise.race([f.over, sleep(120000)]);
+  const notes = [];
+  return { ok: judge([f], [5], notes), notes };
 }), true);
 
 scenario('war-online', 'the shared war: a server and three players through it: two in one clan by its code, a fight with parries, a cannon, a breach, a robbery carried home, a lost line, a banner pulled down; and a browser joins from the server\'s own page', async (ctx) => sharedWar(async ({ dir, port, host, bot, judge }) => {

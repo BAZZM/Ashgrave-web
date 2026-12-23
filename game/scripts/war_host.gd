@@ -20,11 +20,14 @@ const TYPES := {"html": "text/html; charset=utf-8", "js": "text/javascript", "wa
 	"m4a": "audio/mp4", "json": "application/json", "glb": "model/gltf-binary", "css": "text/css", "txt": "text/plain; charset=utf-8"}
 const GUID := "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 const HEAD_MAX := 16384
-const FRAME_MAX := 65536
+const READ_MAX := 65536
+const FRAME_MAX := 16384
 const CONNS := 200
 ## A game unheard of for this long is gone, in ms.
 const QUIET := 12000
 const SAVE_EVERY := 30000
+## As soon as this after something of the clans changed, so a crash costs nobody more than a few seconds of goods.
+const SAVE_SOON := 5000
 
 
 class Conn:
@@ -35,6 +38,7 @@ class Conn:
 	var ws := false
 	var id := ""
 	var closing := false
+	var dead := false  # let go: nothing more it said counts
 	var heard := 0
 	var late: Array = []  # what came in, held back by --lag
 	var part := PackedByteArray()
@@ -55,6 +59,7 @@ var _server := TCPServer.new()
 var _conns: Array[Conn] = []
 var _next := 0
 var _saved := 0
+var _saved_rev := -1
 var _stop := 0
 var _tunnel := -1
 var _tunnel_log := ""
@@ -87,7 +92,7 @@ func _process(_delta: float) -> bool:
 		_tick(now)
 	if now > _next + 1000:
 		_next = now  # the machine slept
-	if now - _saved > SAVE_EVERY:
+	if now - _saved > SAVE_EVERY or now - _saved > SAVE_SOON and realm.rev != _saved_rev:
 		_save(now)
 	if _tunnel >= 0 and link == "" and now >= _tunnel_at:
 		_tunnel_at = now + 500
@@ -164,6 +169,7 @@ func _load() -> void:
 ## The last save is kept beside the new one, so a stop halfway loses neither.
 func _save(now: int) -> void:
 	_saved = now
+	_saved_rev = realm.rev
 	var f := FileAccess.open(save_path + ".new", FileAccess.WRITE)
 	if f == null:
 		print("HOST cannot save to %s" % save_path)
@@ -261,6 +267,9 @@ func _accept(now: int) -> void:
 
 
 func _gone(c: Conn) -> void:
+	if c.dead:
+		return
+	c.dead = true
 	_conns.erase(c)
 	c.tcp.disconnect_from_host()
 	if c.id != "":
@@ -278,7 +287,7 @@ func _serve(c: Conn, now: int) -> void:
 	var n := c.tcp.get_available_bytes()
 	if n > 0:
 		c.heard = now
-		var got := c.tcp.get_partial_data(mini(n, FRAME_MAX))
+		var got := c.tcp.get_partial_data(mini(n, READ_MAX))
 		if got[0] != OK:
 			_gone(c)
 			return
@@ -287,10 +296,11 @@ func _serve(c: Conn, now: int) -> void:
 			_frames(c, now)
 		else:
 			_request(c)
-	while not c.late.is_empty() and now >= int(c.late[0][0]):
+	while not c.dead and not c.late.is_empty() and now >= int(c.late[0][0]):
 		var m: Array = c.late.pop_front()
 		_said(c, m[1], now)
-	_flush(c, now)
+	if not c.dead:
+		_flush(c, now)
 
 
 func _flush(c: Conn, now: int) -> void:
@@ -308,8 +318,7 @@ func _flush(c: Conn, now: int) -> void:
 		c.out.pop_front()
 		c.sent = 0
 	if c.closing and c.out.is_empty():
-		_conns.erase(c)
-		c.tcp.disconnect_from_host()
+		_gone(c)
 
 
 ## A page asked for, or a WebSocket.
@@ -380,7 +389,7 @@ func _answer(c: Conn, status: String, type: String, body: PackedByteArray, more 
 # ---------------------------------------------------------------- WebSocket frames (RFC 6455)
 
 func _frames(c: Conn, now: int) -> void:
-	while c.buf.size() >= 2:
+	while not c.dead and c.buf.size() >= 2:
 		var op := c.buf[0] & 15
 		var size := c.buf[1] & 127
 		var at := 2
@@ -417,6 +426,7 @@ func _frames(c: Conn, now: int) -> void:
 				_gone(c)
 				return
 			9:
+				c.spent += 1.0
 				c.out.append([0, _frame(10, body)])
 
 
@@ -449,7 +459,7 @@ static func _wear(v: Variant) -> Array:
 func _said(c: Conn, m: Dictionary, now: int) -> void:
 	# Forty things a second is far more than a game says.
 	c.spent += 1.0
-	if c.spent > 200.0:
+	if c.spent > 200.0 or c.closing:
 		_gone(c)
 		return
 	var k := String(m.get("k", "")) if m.get("k") is String else ""
@@ -462,7 +472,7 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 		return
 	match k:
 		"f":
-			if _num(m, ["x", "z", "yaw", "up", "dx", "dz", "n", "s"]):
+			if _num(m, ["x", "z", "yaw", "up", "dx", "dz", "n", "s", "b"]):
 				var back: Dictionary = realm.feet(c.id, m)
 				if not back.is_empty():
 					_send(c, {"k": "back"}.merged(back))
@@ -471,11 +481,15 @@ func _said(c: Conn, m: Dictionary, now: int) -> void:
 				realm.fight(c.id, m.c)
 		"o":
 			if m.get("c") is Dictionary and _num(m, ["i"]) and _num(m.c, ["n", "to", "gate", "look", "i"]):
-				c.acked = int(m.get("i", 0))
-				var no := _order(c.id, m.c)
+				var i := int(m.get("i", 0))
 				c.rev = -1
 				c.next_clans = 0
-				if no != "" and m.c.get("do", "") != "work":  # a hammer's last blow may come after the wall is whole
+				if not realm.fresh(c.id, i):
+					return
+				c.acked = i
+				var no := _order(c.id, m.c)
+				if no != "" and not (m.c.get("do") is String and m.c.do == "work"):  # a hammer's last blow may come after the wall is whole
+					realm.refused(c.id, i, no)
 					_send(c, {"k": "no", "i": c.acked, "why": no})
 		"u": realm.use(c.id)
 		"x": realm.rope(c.id)
@@ -540,7 +554,7 @@ func _order(id: String, m: Dictionary) -> String:
 		if c.pieces.has([]):
 			return "That makes no sense"
 	if m.has("on"):
-		c["on"] = bool(m.on)
+		c["on"] = m.on is bool and m.on
 	for k in ["square", "vault_at"]:
 		if m.has(k):
 			if not m[k] is Array or m[k].size() != 2 or not typeof(m[k][0]) in [TYPE_INT, TYPE_FLOAT] or not typeof(m[k][1]) in [TYPE_INT, TYPE_FLOAT]:
@@ -582,7 +596,10 @@ func _hello(c: Conn, m: Dictionary) -> void:
 	var called := String(m.name).strip_edges().left(16)
 	realm.enter(id, called if called != "" else "Nobody", String(m.get("w", "")) if m.get("w") is String else "", String(m.get("r", "")) if m.get("r") is String else "", _wear(m.get("wear")))
 	var f: Dictionary = realm.folk[id]
-	_send(c, {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick})
+	# What of their last orders was done, for a game whose line dropped: it sends the rest again.
+	var last: Array = realm.run_of(id, String(m.run).left(40) if m.get("run") is String else "")
+	c.acked = last[0]
+	_send(c, {"k": "in", "id": id, "x": f.x, "z": f.z, "n": f.epoch, "t": realm.sim.tick, "a": last[0], "nos": last[1]})
 	print("HOST joined %s %s" % [id, called])
 	_status()
 

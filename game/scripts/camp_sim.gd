@@ -158,6 +158,8 @@ func _vault() -> Vector2i:
 ## Holding still, unhurt, with both hands busy. Taking goes on by itself until the vault is bare.
 func _works_tick() -> void:
 	for id: String in works.keys():
+		if not works.has(id):
+			continue  # ended by what another hand just did
 		var w: Dictionary = works[id]
 		var p: Dictionary = sim.players.get(id, {})
 		if p.is_empty() or p.act != "" or int(p.hp) < int(w.hp) or _far(id, _vault() if w.what == "rob" else _mid) > int(C.reach) + 40:

@@ -227,8 +227,10 @@ func _drop(id: String) -> void:
 		sim._run({"c": "leave", "p": id}, [])
 
 
-## Their clan is no more: they are gone, with nothing.
+## Their clan is no more: they are gone, and what they carried lies where they stood.
 func disband() -> void:
 	for id: String in crew.keys():
+		if not crew[id].goods.is_empty() and sim.players.has(id):
+			_war.get_ref().drop(id, int(sim.players[id].x), int(sim.players[id].z), crew[id].goods)
 		_drop(id)
 	phase = "over"
