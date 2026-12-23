@@ -178,3 +178,45 @@ True size, the edge along X, outside to +Z, y 0 at the piece's base, feet runnin
 | `camp_watchtower` | `watch` | 2,964; deck at 3.6, ladder on the back |
 | `camp_standard`, `camp_standard_cloth` | `standard` | 456, 432; the cloth is its own part so it can take the clan's colour (`blood_dark`); lay the crest at x 0.56, y 4.1, z 0.09 |
 | `camp_vault` | `vault` | 560 |
+
+### The clan keep (`keep_pieces.py`, picture `qc_keep.jpg`: full above, phone below)
+
+Sizes of `overworld_clan_keep.gd` on `claude/project-thread-1k2f9c`. Outside to +Z, y 0 at the piece's base, feet 0.6 below it.
+
+| Part | Stands for |
+|---|---|
+| `keep_bastion` | `bastion`, one 4 m edge, 4.8 to the wall's top |
+| `keep_gate` | `keepgate`: iron-bound stone posts at x +-1.7, two roofs; an empty iron plate at y 4.62, z 0.44 for the clan's crest |
+| `keep_tower_1` to `keep_tower_4` | `tenshu` in the four stages of `_grown`: legs and floor, lower storey, skirt roof and upper storey, crown. All four share one origin: show 1 to n |
+| `keep_hanging` | the clan's cloth, origin at its top edge: put it at y 6.45 on the lower storey's front, 2.75 out; the crest lies 0.05 before it |
+
+### Phone versions (`*_low.glb`, pictures `qc_low.jpg`, `qc_keep.jpg`)
+
+Built by the same scripts with `SG_LOW=1`, so outline, footprint, origin and colours are those of the full piece. Left out: window bars, rope lashings, studs, balusters, tile relief (the tile lines stay as colour), ladder rungs.
+
+| Part | Full | Phone |
+|---|---|---|
+| `camp_fence_low` | 776 | 208 |
+| `camp_gate_low` | 1,432 | 856 |
+| `camp_palisade_low` | 1,600 | 406 |
+| `camp_rampart_low` | 2,168 | 826 |
+| `camp_standard_cloth_low` | 432 | 408 |
+| `camp_standard_low` | 456 | 244 |
+| `camp_stonegate_low` | 3,120 | 1,366 |
+| `camp_timbergate_low` | 3,064 | 1,270 |
+| `camp_vault_low` | 560 | 256 |
+| `camp_watchtower_low` | 2,964 | 1,736 |
+| `keep_bastion_low` | 2,544 | 730 |
+| `keep_gate_low` | 4,264 | 1,830 |
+| `keep_hanging_low` | 148 | 148 |
+| `keep_tower_1_low` | 2,420 | 1,444 |
+| `keep_tower_2_low` | 1,532 | 540 |
+| `keep_tower_3_low` | 2,424 | 920 |
+| `keep_tower_4_low` | 2,580 | 1,404 |
+| `toff_bandstand_low` | 4,528 | 2,368 |
+| `toff_bath_gate_low` | 2,892 | 1,170 |
+| `toff_bathhouse_low` | 7,244 | 2,824 |
+| `toff_bridge_low` | 5,832 | 1,976 |
+| `toff_cottage_low` | 6,780 | 2,770 |
+| `toff_steam_lid_low` | 152 | 92 |
+| `toff_teahouse_low` | 10,516 | 3,652 |

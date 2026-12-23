@@ -206,17 +206,18 @@ def _oni_village():
         PIER, SPAN, W0 = 1.1, 3.7, -.55
         s0 = -(3 * SPAN + 2 * PIER) / 2
         foot = W0 - 1.4
+        AR = 6 if SG_LOW else 12
         st = [(-9.6, foot)]
         for a in range(3):
             s = s0 + a * (SPAN + PIER)
-            st += [(s, foot)] + [(s + SPAN * (1 - cos(pi * i / 12)) / 2, W0 - .25 + (1.2 + (.22 if a == 1 else 0)) * sin(pi * i / 12)) for i in range(13)] + [(s + SPAN, foot)]
+            st += [(s, foot)] + [(s + SPAN * (1 - cos(pi * i / AR)) / 2, W0 - .25 + (1.2 + (.22 if a == 1 else 0)) * sin(pi * i / AR)) for i in range(AR + 1)] + [(s + SPAN, foot)]
         st.append((9.8, foot))
         rows = []
         for z, u in st:
             t = deck(z) - .012
             rows.append([V((-3.05, -z, u)), V((3.05, -z, u)), V((3.05, -z, max(t - .30, u + .02))), V((3.05, -z, t)), V((-3.05, -z, t)), V((-3.05, -z, max(t - .30, u + .02)))])
         o = [sg_solid(sg_grid(nm(), rows, lambda r, c: INK if c == 0 else SLATE, closed=True, hint=None))]
-        n = 24
+        n = 12 if SG_LOW else 24
         for i in range(n):  # setts, a joint of shadow between
             za, zb = -9.58 + 19.36 * i / n, -9.58 + 19.36 * (i + 1) / n
             o.append(beam([(0, -za - .02, deck(za) - .03), (0, -zb + .02, deck(zb) - .03)], 2.66, .032, GRIT if i % 2 else SLATE, bev=.012))
@@ -231,7 +232,7 @@ def _oni_village():
             for sg in (1, -1):
                 tri = [(3.0, -.62), (4.0, -.10), (4.0, .10), (3.0, .62)]
                 o.append(sg_solid(sg_grid(nm(), [[V((sg * (3.0 + (x - 3.0) * k), -z + y * k2, h_)) for x, y in tri] for h_, k, k2 in ((foot, 1, 1), (.08, 1, 1), (.12, 1.07, 1.10), (.24, 1.07, 1.10), (.62, .12, .5))], lambda r, c: SLATE if r == 0 else GRIT, closed=True, hint=None)))
-        m = 22
+        m = 10 if SG_LOW else 22
         zs = [-9.6 + 19.4 * i / m for i in range(m + 1)]
         for sg in (1, -1):
             hh = [(.42 + .62 * sin(pi * i / m)) for i in range(m + 1)]
@@ -252,6 +253,7 @@ def _oni_village():
         for i in range(3):
             o.append(beam([(-.95, -2.98 - .32 * i, .02 - .20 * i + .06), (.95, -2.98 - .32 * i, .02 - .20 * i + .06)], .24, .38, GRIT if i % 2 == 0 else SLATE, bev=.03))
         rp = 2.55
+        ST = 2 if SG_LOW else 1
         P = [V((sin(a) * rp, cos(a) * rp, 0)) for a in A]
         for k, p in enumerate(P):
             o += [beam([p + V((0, 0, .60)), p + V((0, 0, 3.32))], .085, .085, RED, up=V((p.x, p.y, 0)), bev=.025), turned(p, [(.60, .17), (.76, .17), (.82, .12)], TRIM, 8)]
@@ -269,9 +271,9 @@ def _oni_village():
             if k % 2:
                 o += lantern(p * .84 + V((0, 0, 2.66)), .9, GLOW, .30)
         rows = []
-        for t in (0, .10, .32, .56, .80, .95):  # the roof: eight falls, a rib on each corner, lifted at the corners
+        for t in ((0, .32, .95) if SG_LOW else (0, .10, .32, .56, .80, .95)):  # the roof: eight falls, a rib on each corner, lifted at the corners
             row = []
-            for j in range(32):
+            for j in range(0, 32, ST):
                 a = 2 * pi * (j / 4 + .5) / 8
                 e = j % 4
                 flat = cos(pi / 8) / cos((e / 4 - .5) * pi / 4)
@@ -279,12 +281,11 @@ def _oni_village():
                 corner = abs(e / 4 - .5) * 2 if e else 1.0
                 row.append(V((sin(a) * r_, cos(a) * r_, 3.30 + 1.75 * t ** 1.35 + .22 * corner ** 3 * (1 - t) ** 3)))
             rows.append(row)
-        inner = [[V((p.x * k_2, p.y * k_2, p.z - dz)) for p in rows[i]] for i, k_2, dz in ((3, .97, .16), (0, .985, .15))]
-        o.append(sg_solid(sg_grid(nm(), rows + [[V((0, 0, 5.02))] * 32], TILE, closed=True, hint=None)))
-        o.append(sg_solid(sg_grid(nm(), [[V((p.x * .985, p.y * .985, p.z + .02)) for p in rows[0]], [V((p.x * .985, p.y * .985, p.z - .15)) for p in rows[0]], [V((p.x * .60, p.y * .60, 3.52)) for p in rows[0]], [V((0, 0, 3.60))] * 32], TIM, closed=True, hint=None)))
+        o.append(sg_solid(sg_grid(nm(), rows + [[V((0, 0, 5.02))] * (32 // ST)], TILE, closed=True, hint=None)))
+        o.append(sg_solid(sg_grid(nm(), [[V((p.x * .985, p.y * .985, p.z + .02)) for p in rows[0]], [V((p.x * .985, p.y * .985, p.z - .15)) for p in rows[0]], [V((p.x * .60, p.y * .60, 3.52)) for p in rows[0]], [V((0, 0, 3.60))] * (32 // ST)], TIM, closed=True, hint=None)))
         for k in range(8):
-            o.append(sg_sweep(nm(), [rows[i][k * 4] + V((0, 0, .03)) for i in range(6)], [.10, .085, .08, .075, .07, .06], TRIM, 6))
-            o.append(ball(rows[0][k * 4] + V((0, 0, .05)), .12, TRIM, 7, 5))
+            o.append(sg_sweep(nm(), [rows[i][k * 4 // ST] + V((0, 0, .03)) for i in range(len(rows))], [.10, .085, .08, .075, .07, .06], TRIM, 6))
+            o.append(ball(rows[0][k * 4 // ST] + V((0, 0, .05)), .12, TRIM, 7, 5))
         o.append(turned((0, 0, 0), [(4.86, .30), (4.98, .34), (5.06, .22), (5.14, .12), (5.30, .17), (5.44, .13), (5.62, .01)], BRASS, 10))
         sg_plain("toff_bandstand", o)
 

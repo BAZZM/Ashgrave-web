@@ -35,7 +35,7 @@ def _oni_camp():
 
     def cap(z, d, rise, over, w=4.0):
         """A run of tiled cap that meets the next length edge to edge."""
-        return sg_gable_roof(nm(), w, d, z, rise, over, TILE, TIM, TRIM, step=.8, lift=0, ends=0, thick=.10)[:2]
+        return sg_gable_roof(nm(), w, d, z, rise, over, TILE, TIM, TRIM, step=.8, lift=0, ends=0, thick=.10)[:3 if SG_LOW else 2]
 
     def lantern(p, k=1.0, mat=GLOW, drop=.25):
         p = V(p)
@@ -100,7 +100,7 @@ def _oni_camp():
         # camp gate, the shape of a shrine gate in raw timber
         o = []
         for s in (1, -1):
-            o += [beam([(s * 1.72, 0, -.6), (s * 1.68, 0, 3.66)], [.24, .20], [.24, .20], WOOD, up=UY, bev=.06), turned((s * 1.72, 0, 0), [(-.5, .36), (.20, .36), (.32, .28)], SLATE, 10, sq=.8)] + cord(s * 1.69, 2.62, .235)
+            o += [beam([(s * 1.72, 0, -.6), (s * 1.68, 0, 3.66)], [.24, .20], [.24, .20], WOOD, up=UY, bev=.06), turned((s * 1.72, 0, 0), [(-.5, .36), (.20, .36), (.32, .28)], SLATE, 10, sq=.8)] + cord(s * 1.69, 2.62, .262)
             o += lantern((s * 1.02, 0, 2.50), .85, GLOW, .26)
         o += [beam([(-2.0, 0, 3.08), (2.0, 0, 3.08)], .10, .13, WOOD), beam([(0, 0, 3.10), (0, 0, 3.66)], .13, .07, TIM, up=UY),
               beam([(-2.70, 0, 3.86), (-1.7, 0, 3.72), (0, 0, 3.68), (1.7, 0, 3.72), (2.70, 0, 3.86)], .17, .12, WOOD), beam([(-2.86, 0, 4.09), (-1.8, 0, 3.93), (0, 0, 3.88), (1.8, 0, 3.93), (2.86, 0, 4.09)], [.24, .25, .25, .25, .24], .085, TRIM)]
@@ -121,7 +121,7 @@ def _oni_camp():
                     o += [beam([(s * 1.7, 0, -.6), (s * 1.7, 0, h)], .30, .30, WOOD, up=UY, bev=.07, cut=False), beam([(s * 1.7, 0, -.6), (s * 1.7, 0, .42)], .38, .38, SLATE, up=UY, bev=.06)]
                     for z in (1.35, 3.0):
                         o.append(beam([(s * 1.7, 0, z - .07), (s * 1.7, 0, z + .07)], .325, .325, TRIM, up=UY, bev=.05, cut=False))
-                o += cord(s * 1.7, 2.45 if not stone else 3.25, .33 if not stone else .30, 1.0, 3)
+                o += cord(s * 1.7, 2.45 if not stone else 3.25, .365 if not stone else .315, 1.0, 3)
                 o.append(beam([(s * 1.7, -d * .95, h - .16), (s * 1.7, d * .95, h - .16)], .12, .12, TIM))
             o += [beam([(-2.35, 0, 3.52 if not stone else 3.76), (2.35, 0, 3.52 if not stone else 3.76)], .20, .20, TIM, bev=.05), beam([(-2.5, 0, h - .02), (2.5, 0, h - .02)], .16, .12, TIM)]
             z = (3.52 if not stone else 3.76) + .34

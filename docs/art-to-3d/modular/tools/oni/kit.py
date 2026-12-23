@@ -122,10 +122,22 @@ def sg_plates(name, surf, n, cols, main, trim, lift=0.010, closed=False, edge=0.
     return o_
 
 
+SG_LOW = bool(os.environ.get("SG_LOW"))  # phone versions of the built things: the same outlines, plain bars, no trifles; files end in _low
+
+
+def sg_trifle(o, small):
+    """Marks what a phone version leaves out."""
+    if SG_LOW and small:
+        o["trifle"] = 1
+    return o
+
+
 def sg_sweep(name, path, rad, mat, sides=8, flat=1.0, up=None, cap=True):
     """A tapered tube along path (points). rad: number or list; flat squashes it across `up`. mat(i, j) or a name.
     A radius of 0 at an end closes it to a point."""
     n = len(path)
+    if SG_LOW:
+        sides = 4
     rad = rad if isinstance(rad, (list, tuple)) else [rad] * n
     if len(rad) != n:  # a radius list of another length is stretched over the path
         rad = [float(q) for q in np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(rad)), rad)]
@@ -163,7 +175,7 @@ def sg_sweep(name, path, rad, mat, sides=8, flat=1.0, up=None, cap=True):
         for r_, d in ((rings[0], path[0] - path[1]), (rings[-1], path[-1] - path[-2])):
             if len(r_) > 1:
                 f.append(tuple(r_)); m.append(mm(0 if r_ is rings[0] else n - 2, 0)); h.append(d)
-    return sg_mesh(name, v, f, m, h)
+    return sg_trifle(sg_mesh(name, v, f, m, h), max(rad) < .040)
 
 
 def sg_rope(name, path, r, light, dark, turns, strands=3, closed=False):
@@ -217,6 +229,8 @@ def sg_studs(name, spec, r, h, mat, seg=6):
 
 def sg_ball(name, c, r, mat, seg=12, ring=7, sq=(1, 1, 1)):
     """A round stud, bell or bead. mat(theta 0..1 from the top, angle) or a name."""
+    if SG_LOW:
+        seg, ring = 6, 4
     v = [c + _sV((0, 0, r * sq[2]))]
     for i in range(1, ring):
         th = _sm.pi * i / ring
@@ -232,7 +246,7 @@ def sg_ball(name, c, r, mat, seg=12, ring=7, sq=(1, 1, 1)):
             f.append((1 + i * seg + j, 1 + i * seg + k, 1 + (i + 1) * seg + k, 1 + (i + 1) * seg + j))
             m.append(mm((i + 1.5) / ring, 360 * (j + .5) / seg))
         f.append((len(v) - 1, 1 + (ring - 2) * seg + j, 1 + (ring - 2) * seg + k)); m.append(mm(1 - 0.5 / ring, 360 * (j + .5) / seg))
-    return sg_mesh(name, v, f, m, [sum((v[x] for x in q), _sV()) / len(q) - c for q in f])
+    return sg_trifle(sg_mesh(name, v, f, m, [sum((v[x] for x in q), _sV()) / len(q) - c for q in f]), r < .09)
 
 
 def sg_polar(an, rx, ry, z, cy=None):
@@ -917,6 +931,9 @@ def sg_plain(fname, objs, paint=None):
     dst = os.environ.get("SG_PLAIN")
     if not dst:
         return
+    if SG_LOW:
+        objs = [o for o in objs if not o.get("trifle")]
+        fname += "_low"
     os.makedirs(dst, exist_ok=True)
     cps = []
     for o in objs:
@@ -975,6 +992,7 @@ def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None, cut=True):
     bev=0 is a plain four-sided bar (12 triangles), cut=False leaves the ends unbevelled (28)."""
     path = [_sV(p) for p in path]
     n = len(path)
+    bev = 0 if SG_LOW else bev
     ww = w if isinstance(w, (list, tuple)) else [w] * n
     hh = h if isinstance(h, (list, tuple)) else [h] * n
 
@@ -989,7 +1007,7 @@ def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None, cut=True):
             return [c - s * a - u * b, c - s * a + u * b, c + s * a + u * b, c + s * a - u * b]
         return [c + s * x + u * y for x, y in ((-a, -b + k), (-a, b - k), (-a + k, b), (a - k, b), (a, b - k), (a, -b + k), (a - k, -b), (-a + k, -b))]
     if not bev or not cut:
-        return sg_solid(sg_grid(name, [ring(i) for i in range(n)], mat, closed=True, hint=None))
+        return sg_trifle(sg_solid(sg_grid(name, [ring(i) for i in range(n)], mat, closed=True, hint=None)), max(max(ww), max(hh)) < .042)
     rows = [[path[0]] * 8, ring(0, 0, bev)] + [ring(i, bev if i == 0 else -bev if i == n - 1 else 0) for i in range(n)] + [ring(n - 1, 0, bev), [path[-1]] * 8]
     k = len(rows)
     return sg_solid(sg_grid(name, rows, lambda r, c: end if end and r in (0, k - 2) else mat, closed=True, hint=None))
@@ -998,6 +1016,8 @@ def sg_beam(name, path, w, h, mat, up=(0, 0, 1), bev=0.012, end=None, cut=True):
 def sg_turned(name, c, prof, mat, seg=12, sq=0.0, turn=0.0):
     """A turned shape on a standing axis at c: prof [(z, r)] from the bottom up. sq=1 makes it four-sided with soft corners. mat(r, c) or a name."""
     c = _sV(c)
+    if SG_LOW:
+        seg = 8 if seg == 8 or max(r for _, r in prof) > .5 else 6
     rows = []
     for z, r in prof:
         row = []
@@ -1027,6 +1047,19 @@ def sg_gable_roof(name, w, d, z0, rise, over=0.45, tile="cloth_slate", under="ro
 
     def z_(s, x):
         return z0 + rise * (1 - s) ** 1.25 - rise * .04 * s + lift * abs(x / hw) ** 5 * (.35 + .65 * s)
+    if SG_LOW:  # a sheet of tiles drawn by colour alone, over a plain board
+        n = max(3, int(round(2 * hw / step / 1.6)))
+        xs = [-hw] + [x for i in range(1, n) for x in (-hw + 2 * hw * i / n - .05, -hw + 2 * hw * i / n + .05)] + [hw]
+        ss = (1.0, .5, .03)
+        sheet = [[_sV((x + x0, y0 + sy * hd * s, z_(s, x) + .03)) for sy, q in ((-1, ss), (1, ss[::-1])) for s in q] for x in xs]
+        top = sg_grid(name, sheet, lambda r, c: groove if r % 2 else tile, hint=lambda p: _sV((0, 0, 1)))
+        board = [[_sV((x + x0, y0 + sy * hd * s, z_(s, x) + e)) for sy, s, e in ((-1, 1, 0), (-1, .5, -.09), (-1, .03, -.09), (1, .03, -.09), (1, .5, -.09), (1, 1, 0), (1, 1, -thick), (1, .5, -thick), (1, .03, -thick), (-1, .03, -thick), (-1, .5, -thick), (-1, 1, -thick))] for x in ([-hw, hw] if not lift else [hw * q for q in (-1, -.87, -.7, -.4, .4, .7, .87, 1)])]
+        for i in (0, len(board)):  # the ends close on the middle of the board
+            q = board[min(i, len(board) - 1)]
+            board.insert(i, [(q[k] + q[11 - k]) / 2 for k in range(12)])
+        return [top, sg_solid(sg_grid(name + "_board", board, under, closed=True, hint=None)),
+                sg_beam(name + "_ridge", [(x0 + x, y0, z_(0, x) + .02 - rise * .02) for x in (-hw - .04, -hw * .7, hw * .7, hw + .04)], .15, .15 + rise * .035, trim),
+                *[sg_ball(name + f"_end{sg}", _sV((x0 + sg * (hw + .02), y0, z_(0, hw) + .15)), .20, trim, 6, 4, (.7, 1, 1.15)) for sg in (1, -1)]]
     rows = []
     for x, e in xs:
         r = [_sV((x + x0, y0 - hd * s, z_(s, x) + e)) for s in ss] + [_sV((x + x0, y0 + hd * s, z_(s, x) + e)) for s in ss[::-1]]
