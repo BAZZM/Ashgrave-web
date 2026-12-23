@@ -909,8 +909,6 @@ func _kk_rel() -> Transform3D:
 
 ## Hide the KayKit body and gear; move what the hands hold onto the model's hands.
 func _take_over() -> void:
-	if _mod and _rv.get(&"_rig") is Node3D:  # rig.json's leg shapes sink or raise the KayKit body; this one has its own legs
-		(_rv.get(&"_rig") as Node3D).position.y = 0.0
 	var moved: Array = []
 	for c in _kk.get_children():
 		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or (_slim and not _dressed)):

@@ -290,6 +290,17 @@ static func piece(key: String) -> Array:
 		return _baked_piece("town_well")
 	var o := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector3Array()]
 	match key:
+		"glass0", "glass1", "glass2":  # melted ground: dark at the foot, the ember still in the lip
+			var n := key.unicode_at(5) - 48
+			for t in [[0.0, 0.0, 4.6 + n, 0.62, 1.5], [0.75, 0.5, 2.4 + 0.7 * n, 0.44, 1.0], [-0.3, -0.85, 1.7 + 0.4 * n, 0.4, 0.7]]:
+				var h: float = t[2]
+				var rows: Array = []
+				for j in 9:
+					var f := j / 8.0
+					var r: float = t[3] * (1.0 - 0.8 * f * f) if j < 8 else 0.0
+					rows.append([r * 0.62, r * 1.25, h * (f - 0.18 * f * f * f) - 0.3, t[4] * f * f + 0.12 * sin(f * 7.0 + n), 0.16 * sin(f * 5.0 + n * 2.0)])
+				_rings(o, Vector3(t[0], 0, t[1]), rows, 10, [Color("#1E2440"), Color("#2C3557"), Color("#3D3F66"), Color("#5D4766"), Color("#8E4F55"), Color("#C76A3E"), EMBER, EMBER])
+			_rings(o, Vector3.ZERO, [[1.7, 1.5, -0.1], [1.45, 1.25, 0.1], [0.7, 0.6, 0.2], [0.0, 0.0, 0.22]], 12, [Color("#1E2440"), Color("#2C3557")], Vector3.ZERO, 0.12, n)
 		"shrine":
 			# A wayside shrine on two round-edged steps: posts, a curved roof, a rope of paper charms, the jade within.
 			_block(o, Vector3(0, 0.12, 0), Vector3(2.9, 0.5, 2.5), STONE, Vector3.ZERO, STONE_LIT, 0.12)
@@ -876,10 +887,21 @@ static func fire(parent: Node3D, at: Vector3, s: float) -> void:
 ## `e` is its entry (height of the label), `obstacles` the chunk's.
 static func place(n: Node3D, pl: Dictionary, e: Dictionary, obstacles: Array) -> bool:
 	var key: String = pl.skill if pl.type == "station" else (pl.id if pl.type == "spot" else pl.type)
-	if key not in ["shrine", "altar", "bell", "throne", "circle", "watch", "smithing", "cooking", "alchemy", "fletching", "brazier"]:
+	if key not in ["shrine", "altar", "bell", "throne", "circle", "watch", "smithing", "cooking", "alchemy", "fletching", "brazier", "glass"]:
 		return false
-	add(n, [[key, Transform3D.IDENTITY]])
 	var p: Vector2 = pl.pos
+	if key == "glass":  # a ring of tongues of melted ground, frozen as they leapt, leaning in on what stood there
+		var ring: Array = []
+		for i in 9:
+			var a := TAU * i / 9.0 + 0.3
+			var at := Vector2(cos(a), sin(a)) * (9.5 + 0.9 * sin(i * 2.4))
+			ring.append(["glass%d" % (i % 3), Transform3D(Basis(Vector3.UP, PI - a + 0.35 * sin(i * 1.9)).scaled(Vector3.ONE * (0.85 + 0.15 * (i % 4))),
+					Vector3(at.x, Land.height(p.x + at.x, p.y + at.y) - n.position.y, at.y))])
+			if i % 2 == 0:
+				obstacles.append(Vector3(p.x + at.x, p.y + at.y, 0.6))
+		add(n, ring)
+		return true
+	add(n, [[key, Transform3D.IDENTITY]])
 	match key:
 		"cooking":
 			fire(n, Vector3(0, 0.12, 0), 0.62)

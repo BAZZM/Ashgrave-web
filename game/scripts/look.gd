@@ -979,7 +979,6 @@ static func _beacon() -> Node3D:
 	return n
 
 
-## Ash in the air, everywhere: dark flakes and sparks (Cinderlight), flecks of ink (Ash Ledger), pale slow ash (Hearth and Hoar).
 ## What drifts in the air of the cel look: two leaf or petal colours and, one in eight, a mote of light. "" is indoors.
 const AIR := {
 	"": ["#EFE7D2", "#8FA3C4", "#3FE0B0"],
@@ -1005,6 +1004,19 @@ static func _air(biome: String) -> Gradient:
 	return g
 
 
+## A leaf: two bowed sides meeting in a tip and a stalk end.
+static func _leaf(m: Material) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 8:
+		for a: float in [-1.0, i / 8.0, (i + 1) / 8.0]:  # -1: the middle of the fan
+			var t := absf(a) * TAU
+			st.add_vertex(Vector3.ZERO if a < 0.0 else Vector3(-cos(t) * 0.045, -sin(t) * absf(sin(t * 0.5)) * 0.024, 0))
+	st.set_material(m)
+	return st.commit()
+
+
+## Ash in the air, everywhere: dark flakes and sparks (Cinderlight), flecks of ink (Ash Ledger), pale slow ash (Hearth and Hoar).
 static func _ash(_ow: Node3D) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.amount = {"a": 220, "b": 70, "c": 260} [id()]
@@ -1033,7 +1045,13 @@ static func _ash(_ow: Node3D) -> CPUParticles3D:
 		p.color_initial_ramp = _air("")
 		p.amount = 60 if lean() else 130
 		mp["albedo_color"] = Color.WHITE
-		q.size = Vector2(0.075, 0.04)
+		# None is drawn close to the camera, where one would be a slab across the view.
+		mp.merge({"cull_mode": BaseMaterial3D.CULL_DISABLED, "distance_fade_mode": BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA, "distance_fade_min_distance": 3.0, "distance_fade_max_distance": 6.0})
+		p.scale_amount_min = 1.0
+		p.scale_amount_max = 2.4
+		p.angle_max = 360.0
+		p.angular_velocity_min = -70.0
+		p.angular_velocity_max = 70.0
 	elif id() == "a":
 		# One flake in six is a live spark.
 		mp["vertex_color_use_as_albedo"] = true
@@ -1046,7 +1064,7 @@ static func _ash(_ow: Node3D) -> CPUParticles3D:
 		p.color_initial_ramp = g
 		mp["albedo_color"] = Color.WHITE
 	q.material = Mats.std(mp)
-	p.mesh = q
+	p.mesh = _leaf(q.material) if _cel else q
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_nodes["ash"] = p
 	return p

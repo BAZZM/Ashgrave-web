@@ -590,7 +590,7 @@ func _step_batch() -> void:
 		if clutter > 0.0:
 			mmi.position = shift
 			mmi.visibility_range_end = clutter
-		mmi.material_override = data[2]
+		mmi.material_override = Kit.near_mat(mm.mesh, data[2])
 		mmi.material_overlay = Kit.tree_hull(mm.mesh)
 		if tk != "":
 			var tm: Material = TexKit.tree_cards_mat() if tk == "cards" else TexKit.tree_mat(tk)
@@ -610,7 +610,7 @@ func _step_batch() -> void:
 		_fill(g)
 		var pmi := MultiMeshInstance3D.new()
 		pmi.multimesh = pm
-		pmi.material_override = g.mat
+		pmi.material_override = Kit.near_mat(g.mesh, g.mat)
 		pmi.material_overlay = Kit.tree_hull(g.mesh)
 		if not g.shadow:
 			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
