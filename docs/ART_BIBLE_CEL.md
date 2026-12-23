@@ -344,5 +344,21 @@ new download. A moon with one hard ring stands in the north-west (`MOON_DIR`), d
 **Figures.** The heir's rim is moonlight and the counter-light on drawn figures is pale blue. Their own colours, weapons
 and icons are unchanged.
 
-Not done: buildings' shapes (tiled eaves, lanterns), gibbets, graves and dead trees, foes, icons, cutscene and title
-paintings, names and story.
+**Town** (desktop tier, `overworld_cel_town.gd`). Every house, the church and the warehouses have a curved tiled roof
+(`baked("tiles")`: dark ribs, a pale line of tile ends, lifted eaves, a ridge that turns up at both ends); gate and keep
+towers have four-sided caps, and two timbered storeys rise out of the keep. The roof stays close to the straight slope a
+body stands on. Doors have a curtain or a paper lantern; banners carry a crest, one brushed ring that is not closed and
+one stroke. These meshes hold their colours in their vertices and share `Kit.baked_mat`. The phone keeps its plain
+houses in the new colours.
+
+**Props** (`overworld_dress.gd`). Gibbets became waymarks with paper charms and a lantern, gravestones stone lanterns
+(`toro`), crosses charm posts; lantern strings hang over the market. Two bare trees in three are bonsai pines (`pads`).
+
+**Homes and forts.** `piece(key)` gives overworld_build.gd a finer mesh for a box of the same size: tiles for `thatch` and
+`tile`, a crest for `cloth_red`, and a clan's own mark for `crest_fox`, `crest_helm`, `crest_reed` and `crest_crow`.
+
+**Title.** The name is painted straight on the view, paper with an ink edge over one vermilion stroke, and the camera
+stands low so the town, keep, moon and tower fill the screen. The old paper strip is no longer loaded in this look. The
+loading picture is made by `tools/make_splash.py` from a painting of the town.
+
+Not done: foes, icons, cutscene paintings, menus (a separate change), names and story.

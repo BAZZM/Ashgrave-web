@@ -98,8 +98,8 @@ is missing (so the `pin` scenarios cannot see this work); art can arrive one fil
 | Crafting rows | `world_hud_craft.gd` `draw`, `_row_icon`, `_made_by` | What the recipe makes (item, material or flask; tools have no icon), 64 px at the left |
 | The trader's sell list | same | The material's icon, 64 px |
 | Loot after a won duel | `hud.gd` `_draw_result`, `_drop_icons` | The drops' icons, 52 px, after the loot line (drops are held by name, so the material is found by its name) |
-| Title | `world_hud_explore.gd` `draw_title`, `look_ui.gd` `title`, `name_card` | `ui_title_backdrop` (bone paper strip, red stroke, bonsai) across the top with BONSAI BADMEN 44 drawn on it in the brush face (`brush.gd`); without the file the words stand alone in bone with an ink edge. Decoded at 1024 px, 768 at Safe; released when play begins. (`ui_logo` is not used: its lettering is gibberish) |
-| Loading screen | `index.html`, `tools/build.py` `splash_html` | `loading/ui_splash.webp` in place of `index.png` (the title card and words are baked into it), `loading/ui_logo.webp` over it if one is ever made |
+| Title | `world_hud_explore.gd` `draw_title`, `look_ui.gd` `title`, `name_card` | `ui_title_backdrop` (bone paper strip, red stroke, bonsai) across the top with BONSAI BADMEN 44 drawn on it in the brush face (`brush.gd`); without the file the words stand alone in bone with an ink edge. Decoded at 1024 px, 768 at Safe; released when play begins. The cel look (the default) does not load it: the words are painted on the view. (`ui_logo` is not used: its lettering is gibberish) |
+| Loading screen | `index.html`, `tools/build.py` `splash_html` | `loading/ui_splash.webp` in place of `index.png` (the name and LOADING are baked into it by `tools/make_splash.py`), `loading/ui_logo.webp` over it if one is ever made |
 
 **Memory.** Icons and frames are decoded at 128 px (`Art.ICON_PX`: 64 KB of texture each, the HUD draws them at 52-80
 px of a 1280x720 canvas) and the logo at 768 px (about 1 MB of texture for a 768x318 logo). The land HUD releases icons and

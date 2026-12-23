@@ -423,13 +423,15 @@ func _rebuild() -> void:
 		var xfs: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.mesh("block")
+		# On the desktop tier roofs are tiled and flags crested: the same boxes, another mesh.
+		var fine: Array = Kit.town().piece(key) if Kit.dressed() else []
+		mm.mesh = Kit.mesh("block") if fine.is_empty() else fine[0]
 		mm.instance_count = xfs.size()
 		for j in xfs.size():
 			mm.set_instance_transform(j, xfs[j])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = _mat(key)
+		mmi.material_override = _mat(key) if fine.is_empty() else fine[1]
 		_root.add_child(mmi)  # (groups is empty when _root is null)
 
 

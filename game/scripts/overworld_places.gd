@@ -28,7 +28,7 @@ const WALK_LOOPS := [
 ## t thatch, w wood, r red cloth (the church's glass too: the stalls' batch, not a window batch of its own); with ^ a gable
 ## roof (size: length, rise, width); with a the bottom is a height and the piece is canal-side, built with the basin's
 ## chunk, which draws the town's stone, wood and thatch already (the wharf's own chunk would draw three batches more),
-## otherwise it is over the ground. The church and its tower, the market cross, the wharf, warehouses and narrowboats.
+## otherwise it is over the ground. The church and its tower, the market's tall stone lantern, the wharf, warehouses and narrowboats.
 const TOWN_BLOCKS := [
 	[Vector2(10.5, -14.5), Vector3(4.4, 13, 4.4), -0.3, "s"], [Vector2(10.5, -14.5), Vector3(4.9, 0.5, 4.9), 12.5, "s"],
 	[Vector2(8.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"], [Vector2(12.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"],
@@ -45,8 +45,8 @@ const TOWN_BLOCKS := [
 	[Vector2(24.13, -14.5), Vector3(0.1, 2.0, 1.0), 1.6, "r"],
 	[Vector2(-3.6, -6), Vector3(3.0, 0.4, 3.0), -0.2, "s"], [Vector2(-3.6, -6), Vector3(2.2, 0.4, 2.2), 0.2, "s"],
 	[Vector2(-3.6, -6), Vector3(1.4, 0.4, 1.4), 0.6, "s"], [Vector2(-3.6, -6), Vector3(0.45, 3.4, 0.45), 1.0, "s"],
-	[Vector2(-3.6, -6), Vector3(0.9, 0.6, 0.9), 4.4, "s"], [Vector2(-3.6, -6), Vector3(1.1, 0.22, 0.22), 5.3, "s"],
-	[Vector2(-3.6, -6), Vector3(0.22, 0.9, 0.22), 5.0, "s"],
+	[Vector2(-3.6, -6), Vector3(0.9, 0.6, 0.9), 4.4, "s"], [Vector2(-3.6, -6), Vector3(1.5, 0.22, 1.5), 5.0, "s"],
+	[Vector2(-3.6, -6), Vector3(0.7, 0.4, 0.7), 5.22, "s"],
 	[Vector2(16, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(20, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
 	[Vector2(24, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(28, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
 	[Vector2(32, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(36, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
@@ -134,13 +134,8 @@ func _add_house(chunk: Dictionary, h: Vector2) -> void:
 ## town already has: the door is a block of the stalls' and keep's wood, not a mesh of its own.
 ## The cel look's drawn-on houses and town trim (overworld_cel_town.gd): the desktop tier's alone, so loaded when first
 ## wanted and never on the phone, whose houses stay as below.
-var _cel: Variant = null
-
-
 func _cel_town() -> Variant:
-	if _cel == null:
-		_cel = load("res://scripts/overworld_cel_town.gd")
-	return _cel
+	return Kit.town()
 
 
 func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false, sides := 3) -> void:
@@ -412,8 +407,14 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		var size: Vector3 = b[1]
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
 		if "^" in k:
-			# Slates on the church in the cel look: the timber's dark, as the stone houses' roofs (the same batch).
-			t._inst(Kit.mesh("gable"), wood if cel and k[0] == "s" else mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
+			var turn := Basis(Vector3.UP, PI / 2)
+			var mid := Vector3(p.x, y + size.y * 0.5, p.y)
+			if cel:
+				# The town's tiled roof over a gable wall of the building's stone, as on the houses.
+				t._inst(cel.baked("tiles"), Kit.baked_mat(), Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid + Vector3.UP * 0.06))
+				t._inst(Kit.mesh("gable"), stone, Transform3D(turn * Basis.from_scale(Vector3(size.z * 0.9, size.y * 0.86, size.x - 0.44)), mid + Vector3.DOWN * size.y * 0.07))
+			else:
+				t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid))
 		else:
 			put.call(p, 0.0, size, y, mats[k[0]])
 	for o in TOWN_SOLID:

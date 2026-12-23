@@ -689,7 +689,11 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 					_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 				return
-			_scatter(multi, "dead" + _variant(p, 3), "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
+			var shape := _variant(p, 3)
+			if Kit.dressed() and shape != "1":
+				_scatter(multi, "dead" + shape, "leaf", Color(0.2, 0.34, 0.22), p, spin, size)  # two in three are twisted pines there
+			else:
+				_scatter(multi, "dead" + shape, "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
