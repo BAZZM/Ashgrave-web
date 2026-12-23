@@ -40,20 +40,20 @@ const DROP := {min = 2.5, reach = 2.4, share = 0.3, per_unit = 0.03, most = 0.65
 ## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.
 const GROUP := {
 	## no two beats land closer than this
-	gap_min = [0.55, 0.45],
+	gap_min = [0.8, 0.6],
 	## most beats winding up at once, the mark's blow counted
-	pending_max = [2, 3],
+	pending_max = [2, 2],
 	## after this many beats in a row the whole group rests...
-	phrase_max = [5, 7],
+	phrase_max = [4, 6],
 	## ...for this long
-	breath = [1.5, 1.0],
+	breath = [2.2, 1.6],
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
 	flank_dmg = [2.6, 2.6],
 	## ...but never more than this share of the hero's full health in one blow (before GAP)
-	flank_most = 0.25,
-	flasks = 1,                  # flasks the hero may drink in one group fight (owner to judge; a big number = no limit)
+	flank_most = 0.18,
+	flasks = 2,                  # flasks the hero may drink in one group fight (owner to judge; a big number = no limit)
 	## every blow of a group, for each level the foe is above the hero past GAP.free: this much more on top of GAP.dmg
 	gap_dmg = 0.2,
 	## a flank's shot sent back perfectly hurts it this many times more than READ.deflect_mult alone
@@ -63,14 +63,14 @@ const GROUP := {
 	## a parried flank beat: share of a parry's posture that goes to the mark
 	flank_posture = [0.35, 0.35],
 	## seconds a flank waits after a beat before it wants the next: [from, to] at each end
-	rest = [[0.3, 0.8], [0.15, 0.5]],
+	rest = [[0.8, 1.6], [0.5, 1.1]],
 	## ...and before its first, or after it was the mark
 	open_after = [0.4, 0.2],
 	## the mark, about to begin a combo, waits at most this long for a flank that is ready and would have no room
 	yield_max = [1.0, 0.6],
 	## how long each kind of flank beat winds up (divided by the foe's speed)
-	wind_blade = [1.15, 0.85],
-	wind_shot = [1.25, 0.95],
+	wind_blade = [1.3, 1.0],
+	wind_shot = [1.4, 1.1],
 	wind_hex = [1.5, 1.15],
 	## a heavy flank blow: slower and harder
 	heavy_wind = 1.2,
@@ -126,7 +126,7 @@ const EFFECTS := {
 	quake = [0.35, 0.5, 0.65],
 }
 ## The most the worn pieces can add up to.
-const EFFECT_MOST := {mending = 0.004, fire_ward = 0.5, frost_ward = 0.5}
+const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5}
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1

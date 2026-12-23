@@ -22,6 +22,8 @@ const SHOTS := {
 	"real-bind": [], "real-mire": [], "real-veil": [], "real-mend": [],
 	"fallen": [],  # the first flank has just fallen and the rest have settled
 	"switch": [],  # the last flank has been made the mark
+	"train": [],  # the pause menu's training panel, open
+	"pause": [],  # the pause menu
 }
 
 var d: Duel
@@ -198,6 +200,16 @@ func _due(shot: String) -> bool:
 				d.grade = {}
 				g.hurt(d.others[0], 99999.0)
 			return _since > 1.6
+		"train", "pause":
+			if not _acted and _since > 1.5:
+				_acted = true
+				_since = 0.0
+				d.paused = true
+				d.hud._train_open = false
+				if shot == "train":
+					d.hud._train = load("res://scripts/duel_train.gd").new()
+					d.hud._train_open = true
+			return _acted
 		"switch":
 			if not _acted and d.e_state == Duel.EState.IDLE:
 				_acted = true

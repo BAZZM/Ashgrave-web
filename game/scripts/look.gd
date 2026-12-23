@@ -186,6 +186,7 @@ const PAD_KEYS := {"E": "X", "SPACE": "A", "SHIFT": "B", "I": "Y", "M": "LB", "K
 	"T": "D-pad right", "N": "D-pad down", "ESC": "B", "WASD": "Left stick"}
 static var _pad := false
 static var _pad_at := -10000
+static var pad_to := Vector2.INF  # where the pad last put the mouse cursor
 
 
 static func pad() -> bool:
@@ -222,7 +223,10 @@ static func saw(event: InputEvent) -> void:
 	if event.device == PAD_DEVICE:
 		pad_used()
 		return
-	# The pad moves the mouse cursor too, and the engine reports that as the mouse's own a moment later.
+	# The pad moves the mouse cursor too, and the engine reports that as the mouse's own a moment later (after a slow frame,
+	# later than any set time): told by its place.
+	if _pad and event is InputEventMouseMotion and event.position.distance_to(pad_to) < 3.0:
+		return
 	if event is InputEventKey or event is InputEventScreenTouch or event is InputEventMouse and Time.get_ticks_msec() - _pad_at > 400:
 		_pad = false
 	if event is InputEventScreenTouch:

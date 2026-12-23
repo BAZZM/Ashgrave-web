@@ -28,7 +28,7 @@ for name, helm, armour, shield in [("ronin", "kabuto", "plate", "tate"), ("shogu
     SET_ICONS[f"{name}_{helm}"] = (["head_" + name], 32, 8, 0)
     SET_ICONS[f"{name}_{armour}"] = ([p % name for p in BODY], 26, 8, 0)
     SET_ICONS[f"{name}_{shield}"] = (["shield_" + name], 24, 8, -14 if shield == "tate" else 20)
-# The Hall of Still Water's gear, in the colours the hero wears it in (models/mod_wear.json `item_dyes`).
+# The dungeon halls' gear, Still Water first, in the colours the hero wears it in (models/mod_wear.json `item_dyes`).
 SET_ICONS.update({
     "heron_blade": (["wpn_katana"], 80, 0, -45),
     "reed_cutters": (["wpn_twin_kama"], 20, 0, -40),
@@ -36,8 +36,27 @@ SET_ICONS.update({
     "heron_kasa": (["head_town_kasa"], 32, 14, 0),
     "heron_robe": (["torso_kitsune_do", "sleeves_kitsune_sode", "skirt_kitsune_hakama"], 26, 8, 0),
     "heron_lily": (["shield_fox"], 24, 8, 20),
+    # The Lantern Vault, the Paper Keep and the Twelve Below.
+    "wick_trimmer": (["wpn_cleaver"], 80, 0, -45),
+    "moth_sickles": (["wpn_farm_sickle"], 20, 0, -40),
+    "long_lamp": (["wpn_lantern_crook"], 80, 0, -45),
+    "wickkeepers_hood": (["head_moon_seer"], 32, 8, 0),
+    "soot_robe": (["torso_seer_robe", "sleeves_seer_sode", "skirt_seer_robe"], 26, 8, 0),
+    "brazier_lid": (["shield_bandit_round"], 24, 8, 0),
+    "unwritten_pair": (["wpn_tanto"], 80, 0, -45),
+    "red_margin": (["wpn_wakizashi"], 80, 0, -45),
+    "last_word": (["wpn_nodachi"], 80, 0, -45),
+    "page_mask": (["head_fox"], 32, 8, 0),
+    "folded_robe": (["torso_widow_kimono", "sleeves_widow_sode", "skirt_widow_robe"], 26, 8, 0),
+    "writ_fan": (["shield_raven"], 24, 8, 20),
+    "grit_club": (["wpn_kanabo"], 20, 0, -45),
+    "quarry_picks": (["wpn_pickaxe"], 20, 0, -40),
+    "capstone": (["wpn_gravemaul"], 20, 0, -45),
+    "antler_helm": (["head_emperor_king"], 32, 8, 0),
+    "cairn_plate": (["torso_emperor_do", "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "skirt_emperor_kusazuri"], 26, 8, 0),
+    "kerbstone": (["shield_keeper_tall"], 24, 8, -14),
 })
-FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55)}  # long blades: drawn this much thicker, from this height up
+FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9)}  # long blades: drawn this much thicker, from this height up
 DYES = json.loads((ROOT / "models/mod_wear.json").read_text())["item_dyes"]
 
 

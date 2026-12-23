@@ -3473,6 +3473,53 @@
   "style": "hero"
  },
  "items": {
+  "antler_helm": {
+   "describe": "Frost ward I: 8% off frost blows, 17 defence, +25 health, Cairn set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "fin": true,
+     "helm": "great",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "fin": true,
+     "helm": "great",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 17,
+    "drops": "The Twelve Below",
+    "effect": "frost_ward",
+    "hp": 25,
+    "loot": true,
+    "name": "Antler Helm",
+    "price": 2200,
+    "set": "cairn",
+    "slot": "helm",
+    "theme": "twelve",
+    "tier": 5
+   },
+   "slot": "helm",
+   "upgrade_price": [1320, 2640]
+  },
   "ashen_headsman": {
    "describe": "Heavy cuts, 210% damage, Ember, Harder counters",
    "exists": true,
@@ -3613,6 +3660,48 @@
    "slot": "weapon",
    "upgrade_price": [480, 960]
   },
+  "brazier_lid": {
+   "describe": "Fire ward I: 8% off fire blows, 11 defence, 80 shield, normal perfect block, Wickkeeper set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 11,
+    "drops": "The Lantern Vault",
+    "effect": "fire_ward",
+    "loot": true,
+    "name": "Brazier Lid",
+    "perfect_block": 0.2,
+    "price": 750,
+    "set": "wick",
+    "shield": 80,
+    "slot": "shield",
+    "theme": "lantern_vault",
+    "tier": 3
+   },
+   "slot": "shield",
+   "upgrade_price": [450, 900]
+  },
   "buckler": {
    "describe": "6 defence, 35 shield, wide perfect block, Duelist set",
    "exists": true,
@@ -3652,7 +3741,7 @@
    "upgrade_price": [180, 360]
   },
   "cairn_plate": {
-   "describe": "Frost ward I: 8% off frost blows, 25 defence, +60 health, dodge refills slower",
+   "describe": "Frost ward I: 8% off frost blows, 25 defence, +60 health, dodge refills slower, Cairn set",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.25, 0.88, 0.69, 1.0)",
@@ -3691,13 +3780,59 @@
     "loot": true,
     "name": "Cairn Plate",
     "price": 2400,
-    "set": "",
+    "set": "cairn",
     "slot": "armour",
     "theme": "twelve",
     "tier": 5
    },
    "slot": "armour",
    "upgrade_price": [1440, 2880]
+  },
+  "capstone": {
+   "describe": "Heavy cuts, 202% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.7,
+    "damage": 2.02,
+    "drops": "The Twelve Below",
+    "effect": "quake",
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.37,
+    "loot": true,
+    "name": "The Capstone",
+    "price": 2900,
+    "theme": "twelve",
+    "tier": 5,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [1740, 3480]
   },
   "choir_needles": {
    "describe": "Fast cuts, 95% damage, Storm, Cuts heal",
@@ -3906,6 +4041,56 @@
    },
    "slot": "ring",
    "upgrade_price": [150, 300]
+  },
+  "folded_robe": {
+   "describe": "Paper double I: takes a blow for you every 91 s, 16 defence, +28 health, dodge refills faster, Paper set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.1255, 0.1333, 0.1804, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.9,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.1255, 0.1333, 0.1804, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.9,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 16,
+    "dodge_regen": 1.35,
+    "drops": "The Paper Keep",
+    "effect": "double",
+    "hp": 28,
+    "loot": true,
+    "name": "Folded Robe",
+    "price": 1700,
+    "set": "paper",
+    "slot": "armour",
+    "theme": "paper_keep",
+    "tier": 4
+   },
+   "slot": "armour",
+   "upgrade_price": [1020, 2040]
   },
   "fox_fan": {
    "describe": "12 defence, 50 shield, wide perfect block, Fox set",
@@ -4166,6 +4351,52 @@
    },
    "slot": "weapon",
    "upgrade_price": [300, 600]
+  },
+  "grit_club": {
+   "describe": "Balanced, 145% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.3,
+    "damage": 1.45,
+    "drops": "The Twelve Below",
+    "effect": "quake",
+    "element": "",
+    "family": "longsword",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Gritstone Club",
+    "price": 2700,
+    "theme": "twelve",
+    "tier": 5,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [1620, 3240]
   },
   "heater": {
    "describe": "4 defence, 60 shield, normal perfect block",
@@ -4472,6 +4703,192 @@
    "slot": "weapon",
    "upgrade_price": [150, 300]
   },
+  "kerbstone": {
+   "describe": "Frost ward I: 8% off frost blows, 26 defence, 160 shield, tight perfect block, Cairn set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 26,
+    "drops": "The Twelve Below",
+    "effect": "frost_ward",
+    "loot": true,
+    "name": "Kerbstone",
+    "perfect_block": 0.13,
+    "price": 2500,
+    "set": "cairn",
+    "shield": 160,
+    "slot": "shield",
+    "theme": "twelve",
+    "tier": 5
+   },
+   "slot": "shield",
+   "upgrade_price": [1500, 3000]
+  },
+  "last_word": {
+   "describe": "Heavy cuts, 198% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.45,
+    "damage": 1.98,
+    "drops": "The Paper Keep",
+    "effect": "bleed",
+    "element": "",
+    "family": "greatsword",
+    "lock": 0.36,
+    "loot": true,
+    "name": "The Last Word",
+    "price": 2700,
+    "theme": "paper_keep",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [1620, 3240]
+  },
+  "long_lamp": {
+   "describe": "Heavy cuts, 162% damage, Ember, Burn I: burns 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.4,
+    "damage": 1.62,
+    "drops": "The Lantern Vault",
+    "effect": "burn",
+    "element": "ember",
+    "family": "greatsword",
+    "lock": 0.345,
+    "loot": true,
+    "name": "The Long Lamp",
+    "price": 950,
+    "theme": "lantern_vault",
+    "tier": 3,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [570, 1140]
+  },
+  "moth_sickles": {
+   "describe": "Fast cuts, 84% damage, Ember, Burn I: burns 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 0.9,
+    "damage": 0.84,
+    "drops": "The Lantern Vault",
+    "effect": "burn",
+    "element": "ember",
+    "family": "twin",
+    "lock": 0.155,
+    "loot": true,
+    "name": "Moth Sickles",
+    "price": 900,
+    "theme": "lantern_vault",
+    "tier": 3,
+    "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [540, 1080]
+  },
   "oath_ring": {
    "describe": "parries heal 4",
    "exists": true,
@@ -4554,6 +4971,51 @@
    "slot": "weapon",
    "upgrade_price": [900, 1800]
   },
+  "page_mask": {
+   "describe": "Paper double I: takes a blow for you every 91 s, 9 defence, wider parry, Paper set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 9,
+    "drops": "The Paper Keep",
+    "effect": "double",
+    "loot": true,
+    "name": "Page Mask",
+    "price": 1300,
+    "set": "paper",
+    "slot": "helm",
+    "theme": "paper_keep",
+    "tier": 4,
+    "window": 0.04
+   },
+   "slot": "helm",
+   "upgrade_price": [780, 1560]
+  },
   "plain_sallet": {
    "describe": "3 defence",
    "exists": true,
@@ -4634,6 +5096,52 @@
    },
    "slot": "weapon",
    "upgrade_price": [360, 720]
+  },
+  "quarry_picks": {
+   "describe": "Fast cuts, 102% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.1,
+    "damage": 1.02,
+    "drops": "The Twelve Below",
+    "effect": "quake",
+    "element": "",
+    "family": "twin",
+    "lock": 0.15,
+    "loot": true,
+    "name": "Quarry Picks",
+    "price": 2700,
+    "theme": "twelve",
+    "tier": 5,
+    "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [1620, 3240]
   },
   "raven_fan": {
    "describe": "18 defence, 65 shield, wide perfect block, Raven set",
@@ -4766,6 +5274,52 @@
    },
    "slot": "armour",
    "upgrade_price": [1800, 3600]
+  },
+  "red_margin": {
+   "describe": "Balanced, 150% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.5,
+    "drops": "The Paper Keep",
+    "effect": "bleed",
+    "element": "",
+    "family": "longsword",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Red Margin",
+    "price": 2600,
+    "theme": "paper_keep",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1560, 3120]
   },
   "reed_cutters": {
    "describe": "Fast cuts, 78% damage, Frost, Chill I: chills 1 s longer",
@@ -5124,6 +5678,52 @@
    },
    "slot": "shield",
    "upgrade_price": [1620, 3240]
+  },
+  "soot_robe": {
+   "describe": "Fire ward I: 8% off fire blows, 14 defence, +35 health, dodge refills slower, Wickkeeper set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(1.0, 0.702, 0.2784, 1.0)",
+    "body": "Color(0.2, 0.1412, 0.1686, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(1.0, 0.702, 0.2784, 1.0)",
+    "body": "Color(0.2, 0.1412, 0.1686, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 14,
+    "dodge_regen": 1,
+    "drops": "The Lantern Vault",
+    "effect": "fire_ward",
+    "hp": 35,
+    "loot": true,
+    "name": "Soot Robe",
+    "price": 850,
+    "set": "wick",
+    "slot": "armour",
+    "theme": "lantern_vault",
+    "tier": 3
+   },
+   "slot": "armour",
+   "upgrade_price": [510, 1020]
   },
   "stormcleaver": {
    "describe": "Heavy cuts, 180% damage, Storm",
@@ -5552,8 +6152,57 @@
    "slot": "weapon",
    "upgrade_price": [420, 840]
   },
+  "wick_trimmer": {
+   "describe": "Balanced, 122% damage, Ember, Burn I: burns 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.05,
+    "damage": 1.22,
+    "drops": "The Lantern Vault",
+    "effect": "burn",
+    "element": "ember",
+    "family": "longsword",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Wick Trimmer",
+    "price": 900,
+    "theme": "lantern_vault",
+    "tier": 3,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [540, 1080]
+  },
   "wickkeepers_hood": {
-   "describe": "Fire ward I: 8% off fire blows, 11 defence, +1 dodge, wider parry",
+   "describe": "Fire ward I: 8% off fire blows, 11 defence, +1 dodge, wider parry, Wickkeeper set",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -5589,7 +6238,7 @@
     "loot": true,
     "name": "Wickkeeper's Hood",
     "price": 700,
-    "set": "",
+    "set": "wick",
     "slot": "helm",
     "theme": "lantern_vault",
     "tier": 3,
@@ -5633,6 +6282,48 @@
    },
    "slot": "armour",
    "upgrade_price": [150, 300]
+  },
+  "writ_fan": {
+   "describe": "Paper double I: takes a blow for you every 91 s, 11 defence, 45 shield, wide perfect block, Paper set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 11,
+    "drops": "The Paper Keep",
+    "effect": "double",
+    "loot": true,
+    "name": "Writ Fan",
+    "perfect_block": 0.35,
+    "price": 1500,
+    "set": "paper",
+    "shield": 45,
+    "slot": "shield",
+    "theme": "paper_keep",
+    "tier": 4
+   },
+   "slot": "shield",
+   "upgrade_price": [900, 1800]
   }
  },
  "items_by_slot": [
@@ -5655,6 +6346,14 @@
     "heron_blade",
     "reed_cutters",
     "weir_breaker",
+    "wick_trimmer",
+    "moth_sickles",
+    "long_lamp",
+    "red_margin",
+    "last_word",
+    "grit_club",
+    "quarry_picks",
+    "capstone",
     "unwritten_pair"
    ]
   ],
@@ -5669,7 +6368,9 @@
     "shogun_kabuto",
     "raven_mask",
     "wickkeepers_hood",
-    "heron_kasa"
+    "heron_kasa",
+    "page_mask",
+    "antler_helm"
    ]
   ],
   [
@@ -5683,12 +6384,26 @@
     "shogun_plate",
     "raven_shroud",
     "cairn_plate",
-    "heron_robe"
+    "heron_robe",
+    "soot_robe",
+    "folded_robe"
    ]
   ],
   [
    "shield",
-   ["heron_lily", "heater", "buckler", "tower_shield", "ronin_tate", "fox_fan", "shogun_tate", "raven_fan"]
+   [
+    "heron_lily",
+    "brazier_lid",
+    "writ_fan",
+    "kerbstone",
+    "heater",
+    "buckler",
+    "tower_shield",
+    "ronin_tate",
+    "fox_fan",
+    "shogun_tate",
+    "raven_fan"
+   ]
   ],
   [
    "ring",
@@ -6460,6 +7175,10 @@
      "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
      "rarity": "uncommon"
     },
+    "capstone": {
+     "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "rarity": "rare"
+    },
     "choir_needles": {
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
      "rarity": "rare"
@@ -6472,6 +7191,10 @@
      "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
      "rarity": "uncommon"
     },
+    "grit_club": {
+     "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "rarity": "rare"
+    },
     "heron_blade": {
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
@@ -6479,12 +7202,32 @@
     "iron_longsword": {
      "rarity": "common"
     },
+    "last_word": {
+     "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
+     "rarity": "rare"
+    },
+    "long_lamp": {
+     "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
+    },
+    "moth_sickles": {
+     "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
+    },
     "oathkeeper": {
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
     },
     "pyre_greatsword": {
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
+     "rarity": "rare"
+    },
+    "quarry_picks": {
+     "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "rarity": "rare"
+    },
+    "red_margin": {
+     "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
      "rarity": "rare"
     },
     "reed_cutters": {
@@ -6516,6 +7259,10 @@
     "weir_breaker": {
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
+    },
+    "wick_trimmer": {
+     "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
     }
    }
   },
@@ -13425,6 +14172,7 @@
   "assist": true,
   "best_floor": 1,
   "bk": {},
+  "bk_slip": {},
   "bloodline": 1,
   "boons": {},
   "builds": [],
@@ -13484,6 +14232,7 @@
    "pick": 0
   },
   "tower_slain": [],
+  "train": {},
   "tutorial_done": false,
   "unlocked": 1,
   "upgrades": {},
@@ -17882,6 +18631,62 @@
     "tab": "weapon"
    },
    {
+    "buy": 900,
+    "id": "wick_trimmer",
+    "sell": 360,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 900,
+    "id": "moth_sickles",
+    "sell": 360,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 950,
+    "id": "long_lamp",
+    "sell": 380,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2600,
+    "id": "red_margin",
+    "sell": 1040,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2700,
+    "id": "last_word",
+    "sell": 1080,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2700,
+    "id": "grit_club",
+    "sell": 1080,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2700,
+    "id": "quarry_picks",
+    "sell": 1080,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2900,
+    "id": "capstone",
+    "sell": 1160,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 2600,
     "id": "unwritten_pair",
     "sell": 1040,
@@ -18018,6 +18823,55 @@
     "buy": 500,
     "id": "heron_lily",
     "sell": 200,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 850,
+    "id": "soot_robe",
+    "sell": 340,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 750,
+    "id": "brazier_lid",
+    "sell": 300,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 1300,
+    "id": "page_mask",
+    "sell": 520,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 1700,
+    "id": "folded_robe",
+    "sell": 680,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 1500,
+    "id": "writ_fan",
+    "sell": 600,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 2200,
+    "id": "antler_helm",
+    "sell": 880,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 2500,
+    "id": "kerbstone",
+    "sell": 1000,
     "starting": false,
     "tab": "shield"
    },
@@ -18286,6 +19140,7 @@
     "mend_say": 4.0
    },
    "EFFECT_MOST": {
+    "double": 0.04,
     "fire_ward": 0.5,
     "frost_ward": 0.5,
     "mending": 0.004
@@ -18299,16 +19154,16 @@
    },
    "GROUP": {
     "bind_time": [5.0, 6.0],
-    "breath": [1.5, 1.0],
+    "breath": [2.2, 1.6],
     "cover_in": [0.45, 0.3],
     "flank_dmg": [2.6, 2.6],
-    "flank_most": 0.25,
+    "flank_most": 0.18,
     "flank_posture": [0.35, 0.35],
     "flank_return": 1.6,
     "flank_stagger": [1.2, 0.8],
-    "flasks": 1,
+    "flasks": 2,
     "gap_dmg": 0.2,
-    "gap_min": [0.55, 0.45],
+    "gap_min": [0.8, 0.6],
     "heavy_dmg": 1.3,
     "heavy_wind": 1.2,
     "jab_chance": [0.5, 0.65],
@@ -18324,22 +19179,22 @@
     "mire_time": [4.5, 7.0],
     "open_after": [0.4, 0.2],
     "open_cover": [1, 2],
-    "pending_max": [2, 3],
-    "phrase_max": [5, 7],
+    "pending_max": [2, 2],
+    "phrase_max": [4, 6],
     "play_first": [2.0, 1.0],
     "play_hold": [2.0, 1.4],
     "play_rest": [4.0, 2.5],
     "play_save": 4.0,
     "push_max": 0.5,
     "rest": [
-     [0.3, 0.8],
-     [0.15, 0.5]
+     [0.8, 1.6],
+     [0.5, 1.1]
     ],
     "seal_rest": [6.0, 3.0],
     "veil_time": [3.5, 5.0],
-    "wind_blade": [1.15, 0.85],
+    "wind_blade": [1.3, 1.0],
     "wind_hex": [1.5, 1.15],
-    "wind_shot": [1.25, 0.95],
+    "wind_shot": [1.4, 1.1],
     "yield_max": [1.0, 0.6]
    },
    "LAYERS": {
@@ -19403,6 +20258,33 @@
   },
   "items": {
    "ARMOUR": {
+    "antler_helm": {
+     "def": 17,
+     "drops": "The Twelve Below",
+     "effect": "frost_ward",
+     "hp": 25,
+     "loot": true,
+     "name": "Antler Helm",
+     "price": 2200,
+     "set": "cairn",
+     "slot": "helm",
+     "theme": "twelve",
+     "tier": 5
+    },
+    "brazier_lid": {
+     "def": 11,
+     "drops": "The Lantern Vault",
+     "effect": "fire_ward",
+     "loot": true,
+     "name": "Brazier Lid",
+     "perfect_block": 0.2,
+     "price": 750,
+     "set": "wick",
+     "shield": 80,
+     "slot": "shield",
+     "theme": "lantern_vault",
+     "tier": 3
+    },
     "buckler": {
      "def": 6,
      "name": "Duelist's Buckler",
@@ -19422,7 +20304,7 @@
      "loot": true,
      "name": "Cairn Plate",
      "price": 2400,
-     "set": "",
+     "set": "cairn",
      "slot": "armour",
      "theme": "twelve",
      "tier": 5
@@ -19452,6 +20334,20 @@
      "set": "",
      "slot": "ring",
      "surge": 1.2
+    },
+    "folded_robe": {
+     "def": 16,
+     "dodge_regen": 1.35,
+     "drops": "The Paper Keep",
+     "effect": "double",
+     "hp": 28,
+     "loot": true,
+     "name": "Folded Robe",
+     "price": 1700,
+     "set": "paper",
+     "slot": "armour",
+     "theme": "paper_keep",
+     "tier": 4
     },
     "fox_fan": {
      "def": 12,
@@ -19539,12 +20435,39 @@
      "theme": "still_water",
      "tier": 2
     },
+    "kerbstone": {
+     "def": 26,
+     "drops": "The Twelve Below",
+     "effect": "frost_ward",
+     "loot": true,
+     "name": "Kerbstone",
+     "perfect_block": 0.13,
+     "price": 2500,
+     "set": "cairn",
+     "shield": 160,
+     "slot": "shield",
+     "theme": "twelve",
+     "tier": 5
+    },
     "oath_ring": {
      "leech": 4,
      "name": "Oath Ring",
      "price": 250,
      "set": "",
      "slot": "ring"
+    },
+    "page_mask": {
+     "def": 9,
+     "drops": "The Paper Keep",
+     "effect": "double",
+     "loot": true,
+     "name": "Page Mask",
+     "price": 1300,
+     "set": "paper",
+     "slot": "helm",
+     "theme": "paper_keep",
+     "tier": 4,
+     "window": 0.04
     },
     "plain_sallet": {
      "def": 3,
@@ -19662,6 +20585,20 @@
      "slot": "shield",
      "tier": 5
     },
+    "soot_robe": {
+     "def": 14,
+     "dodge_regen": 1,
+     "drops": "The Lantern Vault",
+     "effect": "fire_ward",
+     "hp": 35,
+     "loot": true,
+     "name": "Soot Robe",
+     "price": 850,
+     "set": "wick",
+     "slot": "armour",
+     "theme": "lantern_vault",
+     "tier": 3
+    },
     "tower_shield": {
      "def": 14,
      "name": "Warden's Tower Shield",
@@ -19699,7 +20636,7 @@
      "loot": true,
      "name": "Wickkeeper's Hood",
      "price": 700,
-     "set": "",
+     "set": "wick",
      "slot": "helm",
      "theme": "lantern_vault",
      "tier": 3,
@@ -19712,6 +20649,20 @@
      "set": "",
      "slot": "armour",
      "tier": 1
+    },
+    "writ_fan": {
+     "def": 11,
+     "drops": "The Paper Keep",
+     "effect": "double",
+     "loot": true,
+     "name": "Writ Fan",
+     "perfect_block": 0.35,
+     "price": 1500,
+     "set": "paper",
+     "shield": 45,
+     "slot": "shield",
+     "theme": "paper_keep",
+     "tier": 4
     }
    },
    "EFFECT_NAMES": {
@@ -19759,6 +20710,14 @@
     }
    },
    "SETS": {
+    "cairn": {
+     "desc": "A broken guard restores half the shield. +14 defence",
+     "like": "warden",
+     "name": "Cairn",
+     "stats": {
+      "defence": 14
+     }
+    },
     "duelist": {
      "desc": "Perfect dodges land a free hit",
      "name": "Duelist"
@@ -19777,6 +20736,14 @@
      "name": "Heron",
      "stats": {
       "defence": 4
+     }
+    },
+    "paper": {
+     "desc": "Perfect dodges land a free hit. +1 dodge",
+     "like": "duelist",
+     "name": "Paper",
+     "stats": {
+      "dodge_max": 1
      }
     },
     "raven": {
@@ -19807,6 +20774,14 @@
     "warden": {
      "desc": "A broken guard restores half the shield",
      "name": "Warden"
+    },
+    "wick": {
+     "desc": "A broken guard restores half the shield. +5 defence",
+     "like": "warden",
+     "name": "Wickkeeper",
+     "stats": {
+      "defence": 5
+     }
     }
    },
    "SLOTS": ["weapon", "helm", "armour", "shield", "ring", "ranged", "spell"],
@@ -19882,6 +20857,21 @@
      "trait": "sunder",
      "window": 0.05
     },
+    "capstone": {
+     "break_mult": 1.7,
+     "damage": 2.02,
+     "drops": "The Twelve Below",
+     "effect": "quake",
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.37,
+     "loot": true,
+     "name": "The Capstone",
+     "price": 2900,
+     "theme": "twelve",
+     "tier": 5,
+     "window": 0.04
+    },
     "choir_needles": {
      "break_mult": 0.95,
      "damage": 0.95,
@@ -19921,6 +20911,21 @@
      "trait": "riposte",
      "window": 0.02
     },
+    "grit_club": {
+     "break_mult": 1.3,
+     "damage": 1.45,
+     "drops": "The Twelve Below",
+     "effect": "quake",
+     "element": "",
+     "family": "longsword",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Gritstone Club",
+     "price": 2700,
+     "theme": "twelve",
+     "tier": 5,
+     "window": 0.02
+    },
     "heron_blade": {
      "break_mult": 1.1,
      "damage": 1.15,
@@ -19947,6 +20952,51 @@
      "tier": 1,
      "window": 0.0
     },
+    "last_word": {
+     "break_mult": 1.45,
+     "damage": 1.98,
+     "drops": "The Paper Keep",
+     "effect": "bleed",
+     "element": "",
+     "family": "greatsword",
+     "lock": 0.36,
+     "loot": true,
+     "name": "The Last Word",
+     "price": 2700,
+     "theme": "paper_keep",
+     "tier": 5,
+     "window": 0.05
+    },
+    "long_lamp": {
+     "break_mult": 1.4,
+     "damage": 1.62,
+     "drops": "The Lantern Vault",
+     "effect": "burn",
+     "element": "ember",
+     "family": "greatsword",
+     "lock": 0.345,
+     "loot": true,
+     "name": "The Long Lamp",
+     "price": 950,
+     "theme": "lantern_vault",
+     "tier": 3,
+     "window": 0.05
+    },
+    "moth_sickles": {
+     "break_mult": 0.9,
+     "damage": 0.84,
+     "drops": "The Lantern Vault",
+     "effect": "burn",
+     "element": "ember",
+     "family": "twin",
+     "lock": 0.155,
+     "loot": true,
+     "name": "Moth Sickles",
+     "price": 900,
+     "theme": "lantern_vault",
+     "tier": 3,
+     "window": -0.04
+    },
     "oathkeeper": {
      "break_mult": 1.1,
      "damage": 1.4,
@@ -19971,6 +21021,36 @@
      "price": 600,
      "tier": 3,
      "window": 0.05
+    },
+    "quarry_picks": {
+     "break_mult": 1.1,
+     "damage": 1.02,
+     "drops": "The Twelve Below",
+     "effect": "quake",
+     "element": "",
+     "family": "twin",
+     "lock": 0.15,
+     "loot": true,
+     "name": "Quarry Picks",
+     "price": 2700,
+     "theme": "twelve",
+     "tier": 5,
+     "window": -0.04
+    },
+    "red_margin": {
+     "break_mult": 1.0,
+     "damage": 1.5,
+     "drops": "The Paper Keep",
+     "effect": "bleed",
+     "element": "",
+     "family": "longsword",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Red Margin",
+     "price": 2600,
+     "theme": "paper_keep",
+     "tier": 5,
+     "window": 0.03
     },
     "reed_cutters": {
      "break_mult": 0.9,
@@ -20063,6 +21143,21 @@
      "theme": "still_water",
      "tier": 2,
      "window": 0.05
+    },
+    "wick_trimmer": {
+     "break_mult": 1.05,
+     "damage": 1.22,
+     "drops": "The Lantern Vault",
+     "effect": "burn",
+     "element": "ember",
+     "family": "longsword",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Wick Trimmer",
+     "price": 900,
+     "theme": "lantern_vault",
+     "tier": 3,
+     "window": 0.02
     }
    }
   },

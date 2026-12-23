@@ -209,7 +209,7 @@ static func defaults() -> Dictionary:
 	return {
 		"bloodline": 1, "loop": 0, "floor": 1, "level": 1, "xp": 0,
 		"best_floor": 1, "kills": 0, "boons": {},
-		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false,
+		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false, "train": {},
 
 		"version": SAVE_VERSION, "gold": 0, "cinders": 0,
 		"inventory": Items.STARTING.values().filter(func(x): return x != ""),
@@ -241,6 +241,8 @@ static func defaults() -> Dictionary:
 		"hints": {},
 
 		"bk": {},
+
+		"bk_slip": {},
 
 		"xpc": 2,
 	}
@@ -381,7 +383,7 @@ static func test_seed() -> void:
 	var own: Variant = JSON.parse_string(own_text) if own_text.begins_with("{") else null
 	data = defaults()
 	if own is Dictionary:
-		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm"]:
+		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm", "train"]:
 			if own.has(k) and typeof(own[k]) == typeof(data[k]):
 				data[k] = own[k].duplicate(true) if own[k] is Dictionary else own[k]
 	test_script().call(&"fill", test_start, test_level)
@@ -446,6 +448,14 @@ static func _migrate() -> void:
 			if r is String and v is Array and (v as Array).size() == 2 and typeof(v[0]) in [TYPE_INT, TYPE_FLOAT] and typeof(v[1]) in [TYPE_INT, TYPE_FLOAT]:
 				bk[r] = [maxi(int(v[0]), 0), maxi(int(v[1]), 0)]
 	data.bk = bk
+	# How far a calmed region has slipped (overworld_booky.gd _row): anything else there is dropped, and it has not slipped.
+	var slips := {}
+	if data.get("bk_slip") is Dictionary:
+		for r in data.bk_slip:
+			var v: Variant = data.bk_slip[r]
+			if r is String and v is Array and (v as Array).size() == 4 and (v as Array).all(func(x: Variant) -> bool: return typeof(x) in [TYPE_INT, TYPE_FLOAT]):
+				slips[r] = [clampi(int(v[0]), 0, 2), maxf(float(v[1]), 0.0), int(v[2]), int(v[3])]
+	data.bk_slip = slips
 
 
 static func add_item(id: String) -> void:

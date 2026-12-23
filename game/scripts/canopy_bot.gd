@@ -4,9 +4,9 @@ extends "res://scripts/delf_bot.gd"
 ## Prints "CANOPY <name> ok=..." per check and "CANOPY done". `--canopy-shot=N` holds picture N.
 
 const VIEWS := [
-	[Vector3(-34, 6, 38), Vector3(0, 8, -2), Vector2(-17, 27), 0.0, 0.0],
-	[Vector3(-22, 9.5, 17), Vector3(4, 6, 8), Vector2(-9, 11), 5.6, -90.0],
-	[Vector3(17, 15, -4), Vector3(-12, 9, -13), Vector2(8, -12), 10.8, 90.0],
+	[Vector3(4, 9, 33), Vector3(-7, 9, -6), Vector2(-9, 11), 5.6, -90.0],
+	[Vector3(-9.5, 10.5, 17.5), Vector3(5, 5, 7), Vector2(-3, 11), 5.6, -90.0],
+	[Vector3(-3, 17.5, -21), Vector3(6, 8, 0), Vector2(4, -12), 10.8, -90.0],
 	[Vector3(-32, 19.5, -15), Vector3(4, 5, 4), Vector2(-24.5, -10), 15.4, 240.0],
 	[Vector3(10, 3.0, 5), Vector3(-6, 7, 2), Vector2(4, 3), 0.0, 90.0],
 ]

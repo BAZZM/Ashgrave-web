@@ -146,7 +146,7 @@ func _begin_attack() -> void:
 		d.teach("deflect", "A SHOT. PARRY LATE TO SEND IT BACK.")
 	elif d.cur_attack.heavy:
 		d.teach("heavy", "HEAVY CUTS CRUSH GUARD. PARRY OR DODGE.")
-	d.e_timer = d.cur_attack.windup / (d.e_speed * (0.8 if d.chill > 0.0 else 1.0))
+	d.e_timer = d.cur_attack.windup / (d.e_speed * d.train("speed") * (0.8 if d.chill > 0.0 else 1.0))
 	if d.group != null:
 		d.e_timer = d.group.mark_begins(d.e_timer)
 	d.windup_total = d.e_timer

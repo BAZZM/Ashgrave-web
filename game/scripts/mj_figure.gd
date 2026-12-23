@@ -657,8 +657,9 @@ static var _jobs: Array[Callable] = []
 static var _jobs_first: Array[Callable] = []
 static var _pumping := false
 ## Whether this figure dresses before the crowd.
+var _ahead := false  # a boss whose turn in the line has come (_next_in_line)
 static func _comes_first(who: Object) -> bool:
-	var first: bool = who != null and who.get(&"_mine") == true  # the player's own hero dresses before the crowd
+	var first: bool = who != null and (who.get(&"_mine") == true or who.get(&"_ahead") == true)  # the player's own hero dresses before the crowd
 	var up: Node = who as Node
 	while not first and up != null:  # and so do the fighters of a duel: the foe in front of the player, not the town behind
 		first = Run.is_duel(up) or up.has_meta(&"dress_first")  # (rig_proof.gd's line of figures too)
@@ -693,11 +694,44 @@ static func _next_in_line() -> void:
 		if (file as String).begins_with("mod_") and (file as String).ends_with(".glb") and not _pinned.has(file):
 			_bytes.erase(file)
 	_flat_mats.clear()
-	while not _line.is_empty():
-		var next: Callable = _line.pop_front()
-		if next.is_valid():
-			_jobs.append(next)
-			return
+	_line = _line.filter(func(c: Callable) -> bool: return c.is_valid())
+	if _line.is_empty():
+		return
+	var cam := (Engine.get_main_loop() as SceneTree).root.get_camera_3d()
+	var at := 0
+	if cam != null:
+		var least := INF
+		for i in _line.size():
+			var far := _turn_of(_line[i].get_object() as Node3D, cam.global_position)
+			if far < least:
+				least = far
+				at = i
+	var next: Callable = _line.pop_at(at)
+	if _marked(next.get_object() as Node, &"boss"):  # and a boss's jobs take the larger share of a frame (JOB_MS_FIRST)
+		next.get_object().set(&"_ahead", true)
+	_later(next)
+
+
+## Whose turn comes next in the line: the nearest to the camera, where a foe counts as nearer than a townsman at the same
+## distance and a boss (marked `boss` by quest_foes.gd and jamsheed.gd) as nearer still. First come, first served left Big
+## Gaz as blocks until the whole crowd behind him was dressed. It is still one outfit at a time, so it costs no memory.
+const TURN_FOE := 0.7
+const TURN_BOSS := 0.2
+static func _turn_of(fig: Node3D, eye: Vector3) -> float:
+	if fig == null or not fig.is_inside_tree():
+		return INF
+	var far := fig.global_position.distance_to(eye)
+	if _marked(fig, &"boss"):
+		return far * TURN_BOSS
+	var rv: Variant = fig.get(&"_rv")
+	var kind := str((rv as Node).get(&"_rig_kind")) if is_instance_valid(rv) else ""
+	return far if kind == "hero" or kind.begins_with("npc_") else far * TURN_FOE
+
+
+static func _marked(who: Node, mark: StringName) -> bool:
+	while who != null and not who.has_meta(mark):
+		who = who.get_parent()
+	return who != null
 
 
 ## A join in flight (_merge) takes its frames alone: the pump starts nothing else until it is done.
