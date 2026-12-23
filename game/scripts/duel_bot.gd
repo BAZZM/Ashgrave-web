@@ -22,18 +22,29 @@ var _miss_skip := false
 var golden := ""
 var _gname := ""
 var _g_set := false
+var _mash_at := 0
 
 
 func _init(owner_duel: Duel) -> void:
 	d = owner_duel
 
 
+## Presses in a clash at `rate` a second by the clock, not one every few frames: a headless browser draws about eight
+## frames a second, and a bot that pressed every other frame lost clashes a player's hand wins (duel-lock missed).
+func _mash(rate: float) -> void:
+	var now := Time.get_ticks_msec()
+	var gap := int(1000.0 / rate)
+	_mash_at = maxi(_mash_at, now - 3 * gap)
+	while _mash_at <= now and d.lock >= 0.0:
+		_mash_at += gap
+		d.input_lock_push()
+
+
 func _pvp_bot() -> void:
 	var clash_test := Run.args_ask(["--clash"])
 	if d.lock >= 0.0:
-		# A clash: mash, a press every other frame (the decider) or every third (the other).
-		if Engine.get_process_frames() % (2 if d.pvp_net._cl_decider else 3) == 0:
-			d.input_lock_push()
+		# A clash: mash, the decider faster than the other.
+		_mash(12.0 if d.pvp_net._cl_decider else 8.0)
 		return
 	if Time.get_ticks_msec() < d.pvp_exec_until and d.pvp_net._pvp_cool <= 0.0 and d.p_state == Duel.PState.READY:
 		# The other player's posture is broken: execute, whatever the turn.
@@ -478,9 +489,8 @@ func _tick_bot() -> void:
 			elif d._bot != "perfect" and d.e_timer <= d.window() * 0.6 and d._feint_hold <= 0.0 and d.p_state == Duel.PState.READY:
 				d.input_swipe([Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1)][dd])
 		Duel.EState.OPEN, Duel.EState.FINISHER:
-			# A clash: mash with presses (the tap/click/SPACE path), every other frame.
+			# A clash: mash with presses (the tap/click/SPACE path).
 			if d.lock >= 0.0:
-				if Engine.get_process_frames() % 2 == 0:
-					d.input_lock_push()
+				_mash(12.0)
 			elif d.p_state == Duel.PState.READY:
 				d.input_swipe(Vector2([-1, 1][d.hit_combo % 2], 0.2))
