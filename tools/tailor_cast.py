@@ -2,6 +2,7 @@
 """Tailor Ashgrave's modular cast. Run with --check to verify the shipped GLBs."""
 import argparse
 import json
+import re
 import math
 from functools import lru_cache
 
@@ -455,29 +456,12 @@ def embroider(source, recipe):
 # Fixed fabric dyes in sRGB. Keep the source swatches and lighting bands. Ink, indigo, slate, bone and earth carry a
 # figure; one accent each, about a tenth of it; spirit jade only where there is magic (the owner, 23 Dec: not too colourful).
 DYES = {
-    "guardian1": "cloth_linen:7E2F2A iron_grey:343D54 iron_pyre:8A6238 cloak_slate:232A3E cloth_ash:3A3440",
-    "guardian2": "cloth_navy:39455F cloth_slate:3A3448 blood_dark:B53A30 cloth_bone:C9C0AA cloth_white:C9C0AA",
-    "guardian4": "cloth_navy:2E2A45 blood_dark:8E2C44 iron_black:1F2030",
-    "guardian5": "cloth_slate:2E2A40 cloth_navy:4A2436 iron_black:232636 cloak_slate:4A2436",
     "thrall": "cloth_navy:2C3557 cloth_linen:A89E86 cloth_bone:2C3557 cloth_soot:3C4560 skin:8490A2 ember:3FE0B0",
     "bandit": "cloth_indigo:252C4A cloth_white:3A4568 cloth_ash:20263F cloth_navy:343E60 cloth_bone:252C4A blood_dark:8E2C27",
     "poacher": "cloth_white:8C6E44 cloth_slate:2E463F cloth_navy:23332F cloth_ash:8C6E44 cloth_bone:2A3B36",
-    "wight": "cloth_navy:2C4048 cloth_linen:7E9498 skin:74868E cloth_bone:2C4048",
     "hexer": "cloth_indigo:29263F cloth_white:77749A robe_charcoal:4A4766 cloak_slate:29263F ember:3FE0B0",
-    "brute": "stone_pale:7C7A78 stone_grey:3A3D48 blood_dark:A83A2E",
-    "keeper": "cloth_white:A08658 cloth_navy:233A44 cloak_slate:2E434E cloth_bone:C8BEA6",
-    "seer": "cloth_slate:2E3A58 cloth_navy:293050 cloak_slate:67648C paper_bone:B9B0C0",
-    "pyre": "cloth_linen:7C2E2A iron_grey:33333F iron_pyre:8A5638",
-    "jamsheed": "robe_charcoal:38303C iron_dark:2A2836 iron_grey:5E5C68 cloth_soot:38303C cloth_bone:2A2633",
-    "abbess": "cloth_bone:8FA39E cloth_ash:3B5458 robe_charcoal:26343E ember:64E3CE",
-    "raider": "cloth_ash:93382C cloth_white:8F7C5C cloth_soot:2F2E3A cloth_bone:8F7C5C",
-    "gaz": "cloth_soot:4A2E34 iron_dark:33303C robe_charcoal:34303E",
-    "precentor": "blood_dark:842A34 cloth_bone:A8977A cloth_white:A8977A",
-    "king": "cloth_slate:213944 robe_charcoal:2F454C bone_ivory:9FA09A ember:6FDEBF",
-    "lesser1": "cloth_ash:844636 cloth_linen:8A7F6E cloth_soot:37363A",
     "lesser2": "cloth_slate:2E4A4A cloth_white:62787A cloth_soot:25323A cloth_bone:2E4A4A",
     "lesser3": "cloth_soot:54302C iron_grey:4A4448",
-    "lesser4": "robe_charcoal:302E46 bone_ivory:A39A86",
     "lesser5": "cloth_linen:94442E cloth_soot:342B30",
     "elite1": "robe_charcoal:343F56 blood_dark:9C352E",
     "elite2": "robe_charcoal:46302E blood_dark:94643A",
@@ -503,7 +487,6 @@ DYES = {
     "npc_villager1": "leather_brown:5C4636 cloth_soot:3B4A55",
     "npc_villager2": "cloth_linen:A07E4C blood_dark:7D3640",
 }
-DYES["npc_gaz_npc"] = DYES["gaz"]
 
 
 def build(check=False):
@@ -529,6 +512,8 @@ def build(check=False):
             pieces.append(row)
 
     for kind, dyes in DYES.items():
+        if kind in tailor_import.WEAR:
+            continue  # drawn in Blender as a whole set
         o = manifest["outfits"][kind]
         if kind == "npc_gaz_npc":
             o["pieces"] = list(manifest["outfits"]["gaz"]["pieces"])
@@ -588,6 +573,13 @@ def build(check=False):
     for row in tailor_import.rows():
         register_row(row)
     manifest["outfits"].update(tailor_import.WEAR)
+    manifest["outfits"]["npc_gaz_npc"] = tailor_import.WEAR["gaz"]
+    for kind in ("npc_oswin", *tailor_import.TOWN, *tailor_import.HEALERS):
+        tailor_import.town(kind, manifest["outfits"][kind])
+    # A piece cut for one character (its name has "__") goes when that character no longer wears it.
+    worn = {q for o in manifest["outfits"].values() for q in o["pieces"]}
+    worn |= set(re.findall(r'"(\w+__\w+)"', (ROOT / "mod_wear.json").read_text()))
+    manifest["pieces"] = [p for p in manifest["pieces"] if "__" not in p["file"] or p["file"][:-4] in worn]
     data = (json.dumps(manifest,ensure_ascii=False,separators=(",",":"))+"\n").encode()
     if json.loads(path.read_bytes()) != manifest:
         publish(path,data,check)
@@ -609,7 +601,7 @@ def build(check=False):
             assert np.allclose(weights.sum(1), 1, atol=.002), name
     for kind in DYES:
         names = manifest["outfits"][kind]["pieces"]
-        assert any(n in done for n in names), f"No tailored part for {kind}"
+        assert kind in tailor_import.WEAR or any(n in done for n in names), f"No tailored part for {kind}"
         assert all(n in index and (ROOT / f"mod_{n}.glb").exists() for n in names), kind
     print(f"{len(done)} pieces for {len(DYES)} outfits {'verified' if check else 'built'}")
 

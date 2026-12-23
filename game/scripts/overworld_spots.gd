@@ -32,6 +32,10 @@ const BRONZE := Color("#4F7A6C")
 const MOSS := Color("#5C8A5E")
 const WATER := Color("#4E8FA6")
 
+## The land's own structures and the streets' props that this file draws for overworld_dress.gd `prop`.
+const LAND := ["arch", "spire", "standard", "waymark", "hoist", "mire", "wall", "barrel", "crate", "lamp", "toro", "charm", "well"]
+const OLD_RED := Color("#9C3A32")
+
 static var _flame: Mesh
 
 
@@ -448,10 +452,25 @@ static func piece(key: String) -> Array:
 				var q := p + Vector3(cos(a) * 0.09, 0.62, sin(a) * 0.09)
 				_bar(o, [p, q], 0.012, 0.012, ROPE, 4)
 				_block(o, q, Vector3(0.07, 0.16, 0.02), RED if i % 2 else PAPER, Vector3(0, i * 40, 0), Color(0, 0, 0, 0), 0.01)
+		"chest":
+			# A lacquered travelling chest: round-edged body, a barrel lid, bronze straps and a ring lock, a tied cord.
+			_block(o, Vector3(0, 0.3, 0), Vector3(1.16, 0.56, 0.72), OLD_RED, Vector3.ZERO, Color(0, 0, 0, 0), 0.06)
+			_rings(o, Vector3(-0.6, 0.54, 0), [[0.0, 0.0, 0.0], [0.3, 0.36, 0.0], [0.32, 0.38, 0.05], [0.32, 0.38, 1.15], [0.3, 0.36, 1.2], [0.0, 0.0, 1.2]], 16, [OLD_RED], Vector3(0, 0, -90))
+			for x in [-0.4, 0.4]:
+				_rings(o, Vector3(x - 0.05, 0.54, 0), [[0.0, 0.0, 0.0], [0.345, 0.405, 0.0], [0.345, 0.405, 0.1], [0.0, 0.0, 0.1]], 16, [BRASS], Vector3(0, 0, -90))
+				_block(o, Vector3(x, 0.27, 0), Vector3(0.1, 0.56, 0.78), BRASS, Vector3.ZERO, BRASS, 0.02)
+			_disc(o, Vector3(0, 0.5, 0.36), 0.13, 0.05, BRASS)
+			_disc(o, Vector3(0, 0.44, 0.41), 0.09, 0.03, DARK, Vector3.ZERO, 0.055)
+			for x in [-0.44, 0.44]:
+				for z in [-0.24, 0.24]:
+					_rings(o, Vector3(x, -0.04, z), [[0.09, 0.09, 0.0], [0.11, 0.11, 0.08], [0.0, 0.0, 0.1]], 8, [DARK])
 		"stall_wood":
 			_block(o, Vector3(0, 0.5, 0), Vector3(2.6, 1.0, 0.9), OAK, Vector3.ZERO, OAK_LIT)
 		_:
-			_village(o, key)
+			if key in LAND:
+				_land(o, key)
+			else:
+				_village(o, key)
 	return o
 
 
@@ -476,6 +495,135 @@ static func _fire_ring(o: Array, r: float) -> void:
 	for i in 4:
 		var a := TAU * i / 4.0 + 0.3
 		_bar(o, [Vector3(cos(a) * r * 0.72, 0.1, sin(a) * r * 0.72), Vector3(-cos(a) * 0.08, 0.5, -sin(a) * 0.08)], 0.085, 0.07, OAK, 8)
+
+
+# ---------------------------------------------------------------- the land and the streets
+
+static func _land(o: Array, key: String) -> void:
+	match key:
+		"arch":
+			# Kingsrubble: half of a great gate still standing. One round post, the end of its curved beam, moss at the foot.
+			_rings(o, Vector3.ZERO, [[0.86, 0.86, -0.3], [0.82, 0.82, 0.5], [0.6, 0.6, 0.62]], 12, [STONE, STONE_LIT], Vector3.ZERO, 0.03)
+			_bar(o, [Vector3(0, 0.5, 0), Vector3(0.05, 3.0, 0), Vector3(0.12, 6.4, 0)], 0.5, 0.42, OLD_RED, 12)
+			_rings(o, Vector3(0, 0.6, 0), [[0.56, 0.56, 0.0], [0.56, 0.56, 0.5], [0.5, 0.5, 0.6]], 12, [DARK])
+			_block(o, Vector3(0.75, 4.9, 0), Vector3(3.5, 0.42, 0.34), OLD_RED, Vector3(0, 0, 1.5))
+			for i in 4:  # the beam: thick, turned up at its end, snapped where the other half fell
+				_block(o, Vector3(-1.45 + 1.2 * i, 6.62 + [0.3, 0.08, 0.0, -0.03][i], 0), Vector3(1.32, 0.52, 0.72), OLD_RED, Vector3(0, 0, [-15, -7, -1, 0][i]), OLD_RED, 0.09)
+				_block(o, Vector3(-1.5 + 1.2 * i, 7.02 + [0.32, 0.08, 0.0, -0.03][i], 0), Vector3(1.36, 0.28, 0.94), TILE, Vector3(0, 0, [-15, -7, -1, 0][i]), TILE_LIT, 0.08)
+			_rope(o, Vector3(0.3, 4.6, 0.3), Vector3(2.3, 4.66, 0.2), 0.28, 2, 0.09)
+			_boulder(o, Vector3(1.0, 0, 0.3), Vector3(0.6, 0.5, 0.5), STONE, 1.0, MOSS)
+			_boulder(o, Vector3(-0.8, 0, -0.5), Vector3(0.45, 0.34, 0.42), STONE, 2.6)
+		"spire":
+			# A stone pagoda of five small roofs, a little out of true.
+			_block(o, Vector3(0, 0.25, 0), Vector3(1.7, 0.9, 1.7), STONE, Vector3.ZERO, STONE_LIT, 0.12)
+			for i in 5:
+				var y := 0.66 + 1.12 * i
+				var k := 1.0 - 0.12 * i
+				var off := Vector3(0.03 * i * i * 0.5, y, 0)
+				_block(o, off + Vector3(0, 0.36, 0), Vector3(0.86 * k, 0.8, 0.86 * k), STONE, Vector3(0, 4.0 * i, 0), Color(0, 0, 0, 0), 0.06)
+				_disc(o, off + Vector3(0, 0.36, 0.43 * k), 0.17 * k, 0.03, JADE if i == 0 else DARK, Vector3(0, 4.0 * i, 0))
+				_rings(o, off + Vector3(0, 0.72, 0), [[0.0, 0.0, -0.02], [0.98 * k, 0.98 * k, 0.02], [0.96 * k, 0.96 * k, 0.12], [0.5 * k, 0.5 * k, 0.34], [0.36 * k, 0.36 * k, 0.42]], 12, [STONE_DARK, STONE, STONE_LIT, STONE_LIT])
+			_rings(o, Vector3(0.24, 6.2, 0), [[0.16, 0.16, 0.0], [0.09, 0.09, 0.3], [0.17, 0.17, 0.45], [0.08, 0.08, 0.62], [0.13, 0.13, 0.75], [0.0, 0.0, 1.05]], 10, [STONE])
+			_boulder(o, Vector3(0.95, 0, 0.7), Vector3(0.42, 0.34, 0.4), STONE, 0.4, MOSS)
+		"standard":
+			# A war banner on the ash: one long whole cloth on a tall pole and its arm, a ring painted on it.
+			_boulder(o, Vector3(0, 0, 0), Vector3(0.6, 0.42, 0.56), STONE_DARK, 0.7)
+			_bar(o, [Vector3(0, 0, 0), Vector3(0.04, 6.0, 0)], 0.1, 0.07, DARK, 8)
+			_bar(o, [Vector3(-0.12, 5.72, 0), Vector3(1.3, 5.78, 0)], 0.05, 0.045, DARK, 6)
+			_rings(o, Vector3(0.04, 5.95, 0), [[0.0, 0.0, 0.0], [0.15, 0.15, 0.12], [0.15, 0.15, 0.24], [0.0, 0.0, 0.4]], 10, [BRASS])
+			for i in 9:  # eased by the wind toward its foot
+				var a := func(t: float) -> Vector3: return Vector3(0.14, 5.66 - 3.9 * t, 0.1 * sin(t * 5.0))
+				var c := func(t: float) -> Vector3: return Vector3(1.2 + 0.16 * t, 5.7 - 3.9 * t, 0.2 * sin(t * 5.0 + 0.5) + 0.12 * t)
+				var t0 := i / 9.0
+				var t1 := (i + 1) / 9.0
+				var tone := DARK if i == 8 else OLD_RED
+				var mid := Vector3(0.7, 3.7, 0)
+				for s in [-1.0, 1.0]:
+					var d := Vector3(0, 0, 0.025 * s)
+					_quad(o, a.call(t0) + d, c.call(t0) + d, c.call(t1) + d, a.call(t1) + d, Vector3(0, 0, s), tone, mid - d * 20.0)
+			_disc(o, Vector3(0.69, 4.4, 0.2), 0.36, 0.05, PAPER, Vector3.ZERO, 0.2)
+			_disc(o, Vector3(0.69, 4.4, -0.06), 0.36, 0.05, PAPER, Vector3(0, 180, 0), 0.2)
+		"waymark":
+			# A waymark in the wood: a leaning post with a little roof, a rope of paper charms, a lantern at the arm's end.
+			_bar(o, [Vector3(0, -0.2, 0), Vector3(0.06, 2.6, 0), Vector3(-0.04, 5.3, 0)], 0.15, 0.11, OAK, 8)
+			_bar(o, [Vector3(-0.5, 4.62, 0), Vector3(0.7, 4.72, 0), Vector3(2.0, 4.95, 0)], 0.085, 0.06, OAK, 8)
+			_bar(o, [Vector3(0.02, 3.7, 0), Vector3(0.85, 4.7, 0)], 0.06, 0.05, OAK, 6)
+			_roof(o, Vector3(-0.04, 5.25, 0), 1.3, 1.2, 0.55)
+			_rope(o, Vector3(0.0, 4.5, 0.12), Vector3(1.6, 4.74, 0.1), 0.2, 4, 0.05)
+			_lantern(o, Vector3(1.9, 4.86, 0), 0.3)
+			_boulder(o, Vector3(0.1, 0, 0.1), Vector3(0.46, 0.4, 0.42), STONE, 3.0, MOSS)
+		"hoist":
+			# The Delf's lifting frame: two bent timbers, a wheel, a rope and a bound ore basket.
+			for s in [-1.0, 1.0]:
+				_bar(o, [Vector3(-0.5, -0.2, s * 1.0), Vector3(-0.1, 2.8, s * 0.55), Vector3(0.05, 5.7, s * 0.2)], 0.17, 0.13, OAK, 8)
+				_bar(o, [Vector3(1.6, -0.2, s * 0.8), Vector3(0.75, 3.0, s * 0.4), Vector3(0.15, 5.4, s * 0.2)], 0.13, 0.1, OAK, 8)
+			_bar(o, [Vector3(-0.35, 1.9, -0.75), Vector3(-0.35, 1.9, 0.75)], 0.08, 0.08, OAK, 6)
+			_bar(o, [Vector3(-1.4, 5.35, 0), Vector3(0.6, 5.78, 0), Vector3(3.5, 6.3, 0)], 0.17, 0.12, OAK, 8)
+			_disc(o, Vector3(3.3, 6.2, 0.06), 0.42, 0.12, DARK, Vector3.ZERO, 0.24)
+			_disc(o, Vector3(3.3, 6.2, -0.06), 0.42, 0.12, DARK, Vector3(0, 180, 0), 0.24)
+			_disc(o, Vector3(3.3, 6.2, 0.1), 0.1, 0.12, BRASS)
+			_bar(o, [Vector3(3.7, 6.1, 0), Vector3(3.7, 3.7, 0)], 0.035, 0.035, ROPE, 5)
+			for i in 4:
+				var a := TAU * i / 4.0 + 0.4
+				_bar(o, [Vector3(3.7, 3.75, 0), Vector3(3.7 + cos(a) * 0.55, 3.1, sin(a) * 0.55)], 0.03, 0.03, ROPE, 4)
+			_rings(o, Vector3(3.7, 2.35, 0), [[0.0, 0.0, 0.0], [0.4, 0.4, 0.02], [0.56, 0.56, 0.4], [0.62, 0.62, 0.78], [0.52, 0.52, 0.78], [0.0, 0.0, 0.7]], 12, [OAK, OAK, OAK_LIT, ROPE, DARK])
+			for i in 3:
+				_boulder(o, Vector3(3.7 + 0.24 * cos(i * 2.1), 3.0, 0.24 * sin(i * 2.1)), Vector3(0.24, 0.3, 0.22), STONE, i * 2.0)
+			_bar(o, [Vector3(-1.3, 5.4, 0), Vector3(-1.3, 5.0, 0)], 0.05, 0.05, ROPE, 5)
+			_boulder(o, Vector3(-1.3, 4.35, 0), Vector3(0.45, 0.8, 0.45), STONE_DARK, 1.0)
+		"mire":
+			# Three small stone travellers' guardians in the marsh, red bibs on, up to their knees in moss.
+			for i in 3:
+				var at := Vector3((i - 1) * 0.78, 0, 0.14 * (i % 2))
+				var h := [1.05, 1.35, 0.92][i] as float
+				var lean := Vector3(0, 0, [6, -3, -8][i])
+				_rings(o, at, [[0.36, 0.34, -0.2], [0.34, 0.32, h * 0.2], [0.29, 0.27, h * 0.55], [0.2, 0.19, h * 0.74], [0.0, 0.0, h * 0.8]], 10, [STONE_DARK, STONE, STONE, STONE], lean, 0.04, i)
+				var b := Basis.from_euler(lean * (PI / 180.0))
+				_rings(o, at + b * Vector3(0, h * 0.68, 0), [[0.0, 0.0, 0.0], [0.19, 0.19, 0.07], [0.225, 0.22, 0.2], [0.17, 0.17, 0.34], [0.0, 0.0, 0.42]], 10, [STONE, STONE, STONE_LIT, STONE_LIT], lean)
+				_rings(o, at + b * Vector3(0, h * 0.42, 0.03), [[0.34, 0.33, 0.0], [0.29, 0.28, h * 0.18], [0.2, 0.19, h * 0.31]], 10, [OLD_RED], lean)
+				_boulder(o, at + Vector3(0.2, 0, 0.26), Vector3(0.3, 0.16, 0.24), MOSS, i * 1.9)
+		"wall":
+			# A low field wall: two courses of round stones under a tiled cap.
+			for i in 5:
+				_boulder(o, Vector3(-0.98 + 0.49 * i, 0.02, 0.03 * (i % 2)), Vector3(0.31, 0.5, 0.27), STONE if i % 2 else STONE_DARK, i * 1.3)
+			for i in 4:
+				_boulder(o, Vector3(-0.74 + 0.49 * i, 0.36, 0.0), Vector3(0.3, 0.42, 0.24), STONE, i * 2.1 + 0.6)
+			_block(o, Vector3(0, 0.8, 0), Vector3(2.44, 0.14, 0.62), TILE, Vector3.ZERO, TILE_LIT, 0.06)
+			_bar(o, [Vector3(-1.2, 0.9, 0), Vector3(1.2, 0.9, 0)], 0.09, 0.09, TILE_LIT, 8)
+		"barrel":
+			_rings(o, Vector3.ZERO, [[0.28, 0.28, 0.0], [0.34, 0.34, 0.2], [0.365, 0.365, 0.45], [0.34, 0.34, 0.72], [0.3, 0.3, 0.9], [0.26, 0.26, 0.9], [0.0, 0.0, 0.86]], 14, [OAK, OAK, OAK, OAK, DARK, OAK_LIT])
+			for r in [[0.34, 0.2], [0.35, 0.68]]:
+				_rings(o, Vector3(0, r[1], 0), [[r[0] + 0.005, r[0] + 0.005, -0.045], [r[0] + 0.03, r[0] + 0.03, 0.0], [r[0] + 0.005, r[0] + 0.005, 0.045]], 14, [ROPE])
+		"crate":
+			_block(o, Vector3(0, 0.4, 0), Vector3(0.82, 0.8, 0.82), OAK, Vector3.ZERO, OAK_LIT, 0.05)
+			for y in [0.2, 0.6]:
+				_block(o, Vector3(0, y, 0), Vector3(0.88, 0.09, 0.88), WOOD, Vector3.ZERO, WOOD, 0.03)
+			_block(o, Vector3(0, 0.41, 0), Vector3(0.12, 0.83, 0.87), ROPE, Vector3.ZERO, ROPE, 0.03)
+		"lamp":
+			# A street lantern: a bent post on a stone, a small roof over the light.
+			_rings(o, Vector3.ZERO, [[0.24, 0.24, -0.05], [0.24, 0.24, 0.16], [0.15, 0.15, 0.24]], 10, [STONE, STONE_LIT])
+			_bar(o, [Vector3(0, 0.1, 0), Vector3(-0.03, 1.7, 0), Vector3(0.06, 2.45, 0), Vector3(0.48, 2.72, 0)], 0.075, 0.05, DARK, 8)
+			_lantern(o, Vector3(0.46, 2.7, 0), 0.22)
+			_rings(o, Vector3(0.46, 2.5, 0), [[0.0, 0.0, 0.0], [0.34, 0.34, 0.0], [0.32, 0.32, 0.05], [0.1, 0.1, 0.2], [0.0, 0.0, 0.27]], 12, [DARK, TILE, TILE_LIT, TILE_LIT])
+		"toro":
+			_toro(o, Vector3.ZERO)
+		"charm":
+			# A post of paper charms: a crossbar, a straw rope, strips of paper with a brushed mark each.
+			_bar(o, [Vector3(0, -0.1, 0), Vector3(0.03, 0.8, 0), Vector3(0, 1.6, 0)], 0.075, 0.06, OAK, 8)
+			_bar(o, [Vector3(-0.52, 1.38, 0), Vector3(0, 1.43, 0), Vector3(0.52, 1.38, 0)], 0.045, 0.045, OAK, 7)
+			_belt(o, Vector3(0, 0.55, 0), 0.09, 0.09, 0)
+			for c in 4:
+				var x: float = [-0.4, -0.18, 0.18, 0.4][c]
+				_block(o, Vector3(x, 1.1 - 0.03 * (c % 2), 0.03), Vector3(0.16, 0.48, 0.022), PAPER, Vector3(0, 0, 5 - 3 * c), PAPER, 0.01)
+				_bar(o, [Vector3(x, 1.24, 0.045), Vector3(x + 0.01, 1.1, 0.05), Vector3(x - 0.01, 0.94, 0.045)], 0.022, 0.012, OLD_RED if c == 1 else DARK, 5)
+		"well":
+			_rings(o, Vector3.ZERO, [[0.92, 0.92, -0.1], [0.9, 0.9, 0.2], [0.84, 0.84, 0.66], [0.8, 0.8, 0.74], [0.58, 0.58, 0.74], [0.56, 0.56, 0.4], [0.0, 0.0, 0.4]], 16, [STONE_DARK, STONE, STONE_LIT, STONE_LIT, DARK, WATER], Vector3.ZERO, 0.015)
+			for sx in [-0.78, 0.78]:
+				_bar(o, [Vector3(sx, 0.0, 0), Vector3(sx, 2.05, 0)], 0.08, 0.07, OAK, 8)
+			_bar(o, [Vector3(-0.9, 1.82, 0), Vector3(0.9, 1.82, 0)], 0.06, 0.06, OAK, 8)
+			_roof(o, Vector3(0, 2.02, 0), 2.3, 1.7, 0.75, 0.9)
+			_bar(o, [Vector3(0.2, 1.8, 0), Vector3(0.2, 1.12, 0)], 0.022, 0.022, ROPE, 5)
+			_rings(o, Vector3(0.2, 0.84, 0), [[0.0, 0.0, 0.0], [0.12, 0.12, 0.0], [0.16, 0.16, 0.28], [0.13, 0.13, 0.28], [0.0, 0.0, 0.2]], 10, [OAK, OAK, OAK_LIT, WATER])
 
 
 # ---------------------------------------------------------------- the spa village

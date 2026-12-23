@@ -21,6 +21,7 @@ extends Node3D
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
 ##                  Prints `PROOF crowd ...` (how many figure-frames animated, sat out or were not drawn).
+##   proof-props    the land's structures and street props in a row (overworld_spots.gd, overworld_dress.gd).
 ## Every scene prints `PROOF ready NAME` when its picture can be taken, and `PROOF tris ...` with what is drawn.
 
 const RigVisual := preload("res://scripts/rig_visual.gd")
@@ -172,6 +173,16 @@ func setup(mode: String, _seek: float) -> void:
 			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
 			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
 			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+		"proof-props":  # the land's and the streets' props in a row: `--proof-keys=arch,well --proof-gap=3 --proof-tall=4`
+			_stage()
+			var keys := String(_args.get("keys", "arch")).split(",")
+			var gap := float(_args.get("gap", "3"))
+			var list := []
+			for i in keys.size():
+				list.append([keys[i], Transform3D(Basis(Vector3.UP, yaw + 0.35), STAGE + Vector3((i - 0.5 * (keys.size() - 1)) * gap, 0, 0))])
+			(load("res://scripts/overworld_spots.gd") as GDScript).call(&"add", self, list)
+			var tall2 := float(_args.get("tall", "4"))
+			_aim(STAGE + Vector3(0, 0.75 * tall2, 0.5 * gap * keys.size() / tan(deg_to_rad(15.0)) * 0.6), STAGE + Vector3(0, 0.45 * tall2, 0), 30.0)
 		"proof-crowd":
 			var n := int(_args.get("n", "18"))
 			var mann2 := "--proof-mann" in OS.get_cmdline_user_args()
