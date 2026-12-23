@@ -106,14 +106,14 @@ func press(pos: Vector2) -> bool:
 func _map_xform() -> Dictionary:
 	var p := h._panel()
 	var area := Rect2(p.position.x + 30, p.position.y + 84, p.size.x - 60, p.size.y - 110)
-	var k := minf(area.size.x / (Land.X_MAX * 2.0), area.size.y / (Land.Z_MAX - Land.Z_MIN))
-	var msize := Vector2(Land.X_MAX * 2.0, Land.Z_MAX - Land.Z_MIN) * k
+	var k := minf(area.size.x / (Land.X_MAX - Land.X_MIN), area.size.y / (Land.Z_MAX - Land.Z_MIN))
+	var msize := Vector2(Land.X_MAX - Land.X_MIN, Land.Z_MAX - Land.Z_MIN) * k
 	return {"k": k, "msize": msize, "origin": area.get_center() - msize * 0.5}
 
 
 func _map_point(x: float, z: float) -> Vector2:
 	var m := _map_xform()
-	return m.origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * float(m.k)
+	return m.origin + Vector2(x - Land.X_MIN, z - Land.Z_MIN) * float(m.k)
 
 
 # A tap on the land map: on a discovered place it starts fast travel (or says why not).
@@ -172,11 +172,12 @@ func _draw_land(s: Vector2) -> void:
 	h.draw_texture_rect(tex, Rect2(origin, msize), false, Color(0.78, 0.72, 0.66) if Look.cinder() else Color.WHITE)
 	if not h._paper:
 		h.draw_rect(Rect2(origin, msize), Look.ui_text(Color(GOLD.r, GOLD.g, GOLD.b, 0.6)) if Look.cinder() else Color(GOLD.r, GOLD.g, GOLD.b, 0.6), false, 2.0)
-	var at := func(x: float, z: float) -> Vector2: return origin + Vector2(x + Land.X_MAX, z - Land.Z_MIN) * k
+	var at := func(x: float, z: float) -> Vector2: return origin + Vector2(x - Land.X_MIN, z - Land.Z_MIN) * k
 	for label in [["Ballusbag", 0, 20, ""], ["Gibbet Wood", -140, 0, "forest"], ["Mirefen", -110, 140, "marsh"], ["The Delf", 150, 20, "quarry"],
-			["Lake Aren", 126, 132, ""], ["Kingsrubble", 150, -190, "ruins"], ["Ashlands", -40, -170, "ashlands"], ["Pale Acres", 30, 110, "meadow"]]:
+			["Lake Aren", 126, 132, ""], ["Kingsrubble", 150, -190, "ruins"], ["Ashlands", -40, -170, "ashlands"], ["Pale Acres", 30, 110, "meadow"],
+			["Toffley", 330, 62, "spa"], ["Wharrdale", 270, 10, "dale"], ["Baht'at Moor", 340, 160, "moor"]]:
 		h._text(label[0], at.call(float(label[1]), float(label[2])), 15, Color(1, 1, 1, 0.9))
-		if label[3] != "" and h.world.get("booky") != null:
+		if Land.HEAL.has(label[3]) and h.world.get("booky") != null:
 			# BOOOKINESS under the name: blood red when booky, green when calm.
 			var lv := int(Land.booky.get(label[3], 0))
 			h._text(Land.BOOKY_NAMES[lv], at.call(float(label[1]), float(label[2])) + Vector2(0, 16), 11,

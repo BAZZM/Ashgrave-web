@@ -692,16 +692,19 @@ func refresh_hero() -> void:
 
 static func build_map() -> ImageTexture:
 	if map_tex == null:
-		var w := int(Land.X_MAX * 2.0 / 4.0)
+		var w := int((Land.X_MAX - Land.X_MIN) / 4.0)
 		var h := int((Land.Z_MAX - Land.Z_MIN) / 4.0)
 		var img := Image.create(w, h, false, Image.FORMAT_RGB8)
 		for py in h:
 			for px in w:
-				var x := -Land.X_MAX + px * 4.0 + 2.0
+				var x := Land.X_MIN + px * 4.0 + 2.0
 				var z := Land.Z_MIN + py * 4.0 + 2.0
 				var c := Land.ground_color(x, z).lightened(0.12)
-				if Land.is_water(x, z):
+				# The Wharr is narrow for a 4 m pixel: its line is painted whole.
+				if Land.is_water(x, z) or Land.wharr_dist(x, z) < 3.5 and not Land.on_bridge(x, z):
 					c = Look.tint(Color(0.2, 0.42, 0.6), "prop") if Look.cinder() else Color(0.2, 0.42, 0.6)
+				if x > Land.EAST_X and z < Land.EAST_Z:
+					c = c.darkened(0.55)  # the fells north of the Wharr: scenery, out of bounds
 				img.set_pixel(px, py, c)
 		# Ballusbag's buildings as roofs: the keep, the houses, the terrace rows, the church and the wharf's warehouses.
 		var roofs: Array = []
@@ -721,7 +724,7 @@ static func build_map() -> ImageTexture:
 		for i in 40:
 			roofs.append(Land.WHARF + Vector2(-9.0 + (i % 10) * 2.2, -1.0 + floori(i / 10.0) * 2.0))
 		for q in roofs:
-			var at := Vector2i(int((q.x + Land.X_MAX) / 4.0), int((q.y - Land.Z_MIN) / 4.0))
+			var at := Vector2i(int((q.x - Land.X_MIN) / 4.0), int((q.y - Land.Z_MIN) / 4.0))
 			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h:
 				img.set_pixelv(at, Color(0.56, 0.3, 0.2))
 		map_tex = ImageTexture.create_from_image(img)

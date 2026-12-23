@@ -118,7 +118,8 @@ func start() -> Vector3:
 		_ticks_goal = 2400
 	sim = Sim.new()
 	sim.gear = World.gear()
-	sim.blocked = func(x: int, z: int) -> bool: return World.blocked(x, z)
+	# War mode stays in the old land: nobody of War walks, or is walked, into the east land.
+	sim.blocked = func(x: int, z: int) -> bool: return absi(x) >= int(World.HALF_W * 100.0) or World.blocked(x, z)
 	sim.buildable = func(x: int, z: int) -> bool: return World.buildable(x, z)
 	sim.zone_at = func(x: int, z: int) -> String: return World.region(x, z)
 	var saved := {} if auto else _read()
