@@ -407,6 +407,49 @@ func _menus() -> void:
 	await _shot("talk", hud, null)
 	await _press(KEY_ENTER)
 	_say("down and Enter give the second answer", hud.screen == "")
+	# Every page by the keys alone: the arrows reach each thing that can be pressed, and Enter on the last closes it.
+	var keyed: GDScript = load("res://scripts/desk_spots.gd")
+	for leaf: String in ["bag", "shop", "store", "craft", "skills", "perks", "boons", "moves", "players", "quests", "map", "clan", "vault"]:
+		hud.open(leaf)
+		await _wait(0.3)
+		await _press(KEY_DOWN, 0.05)
+		var ring: Variant = hud._part("keys")
+		var there: Array = keyed.of(hud)
+		var seen := {}
+		var todo: Array = [ring.at]
+		while not todo.is_empty():
+			var p: Vector2 = todo.pop_back()
+			if seen.has(p):
+				continue
+			seen[p] = true
+			for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+				todo.append(keyed.next(there, p, d))
+		_say("%s: arrows show the ring and reach %d of %d" % [leaf, seen.size(), there.size()], ring.shown() and there.all(func(s: Vector2) -> bool: return seen.has(s)))
+		await _shot("keys-" + leaf, hud, null)
+		ring._go(there[-1])
+		await _press(KEY_ENTER, 0.1)
+		_say("%s: Enter on its cross closes it" % leaf, hud.screen != leaf)
+		hud._close()
+	# A quest taken by the keys, from the start of the talk to the end.
+	var asked := false
+	for npc: String in Quests.NPCS:
+		var said := Quests.talk(npc)
+		var offers: Array = said.choices.filter(func(c: Array) -> bool: return str(c[1]).begins_with("accept:"))
+		if offers.is_empty():
+			continue
+		asked = true
+		var quest := str(offers[0][1]).trim_prefix("accept:")
+		hud.talk(said)
+		await _wait(0.2)
+		for i in 30:
+			if int(hud._talk.i) >= (hud._talk.lines as Array).size() - 1:
+				break
+			await _press(KEY_E, 0.0)
+		await _wait(0.6)
+		await _press(KEY_ENTER)
+		_say("%s's quest %s is taken by E and Enter alone" % [npc, quest], Quests.active(quest))
+		break
+	_say("someone had a quest to give", asked)
 	print("PADTEST done fails=%d" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
 

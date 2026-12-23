@@ -32,7 +32,7 @@ func draw(s: Vector2) -> void:
 	var left := [
 		["MOVE", "Left stick" if touch else "W A S D", "Hold a straight run to sprint."],
 		["LOOK", "Drag on the right" if touch else "Drag the mouse", "Turn to frame a road or a foe."],
-		["USE", "Tap the action" if touch else "E  /  Enter", "Talk, gather, fight or work a station."],
+		["USE", "Tap the action" if touch else "E  /  Enter", "Talk, gather, fight. In a page: arrows, Enter." if not touch else "Talk, gather, fight or work a station."],
 		["CROSS", "Dash  /  Jump" if touch else "Shift  /  Space", "Jump again in the air. A run adds height."],
 		["FIND", "Tap the ember line" if touch else "G  /  J  /  M", "Follow the embers, read quests or open the map."],
 		["GEAR", "Bag  /  Skills" if touch else "I  /  K", "Blade opens weapons. Guard opens armour."]

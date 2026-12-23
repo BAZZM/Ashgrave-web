@@ -149,6 +149,12 @@ it. While it is open the scene under it is switched off (its HUD reads every tap
 keep running. It also shows the build and has CHECK FOR UPDATES. `Quality.desk_set` and `Quality.set_high` (quality.gd)
 are how the choices reach the game; both do nothing on the web.
 
+## Keyboard alone (23 Dec)
+
+On any page the arrows move a jade ring between what can be pressed, Enter, Space or E press it, Page Up and Page Down turn
+pages, Escape closes (`world_hud_keys.gd`, on the web too). A new page needs its line in `desk_spots.gd`, which the gamepad
+reads as well. In a conversation E, Space or Enter go on. Fights still need the mouse or a gamepad for a swipe.
+
 ## Gamepad (13 Dec, menus 23 Dec)
 
 `game/scripts/desk_pad.gd`. The HUDs read keys and taps, so the pad is turned into those.
