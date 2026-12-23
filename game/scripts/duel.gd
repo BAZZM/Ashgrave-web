@@ -84,6 +84,17 @@ var player_max_hp := 100.0
 var glance := 0.0
 ## Levels the foe stands above the hero past the free ones (Tune.GAP): 0 when matched, in the tutorial and in PvP.
 var gap := 0.0
+var _defence := 0.0
+
+
+## Armour glances and the level gap follow whoever strikes: the mark (no arguments; after a change of mark too), or a
+## flank of a group fight for the length of its blow (duel_group.gd).
+func face_threat(enc := {}, kind := "") -> void:
+	if not pvp.is_empty():
+		return
+	var lv := foe_level() if enc.is_empty() else level_of(enc)
+	glance = Rules.glance_chance(_defence, lv, String(def.kind) if enc.is_empty() else kind)
+	gap = 0.0 if tutorial else Rules.gap(lv, float(Run.combat_level()))
 var shield_max := 60.0
 var slash_damage := 7.0
 var parry_window := 0.3
@@ -443,6 +454,7 @@ func _ready() -> void:
 	surge_rate = ps.surge_rate
 	parry_window = ps.parry_window
 	_tune_reading()
+	_defence = float(ps.get("defence", 0.0))
 	glance = Rules.glance_chance(float(ps.get("defence", 0.0)), foe_level(), String(def.kind)) if pvp.is_empty() else 0.0
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen

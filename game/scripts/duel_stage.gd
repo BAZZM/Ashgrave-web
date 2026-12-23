@@ -354,5 +354,6 @@ func _face(rec: Dictionary, glide: float) -> void:
 	d.enemy.play(&"idle")
 	d.e_state = Duel.EState.IDLE
 	d.e_timer = 1.0
+	d.face_threat()
 	d.open_reason = ""
 	d.can_spare = false

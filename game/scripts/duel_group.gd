@@ -652,6 +652,13 @@ func _is_flank(row: Dictionary) -> bool:
 
 
 func _strike(row: Dictionary) -> void:
+	# The flank's own level decides armour glances and the level gap for its blow, not the mark's.
+	d.face_threat(row.enc, String((row.def as EnemyDef).kind))
+	_strike_as(row)
+	d.face_threat()
+
+
+func _strike_as(row: Dictionary) -> void:
 	var b: Dictionary = row.beat
 	var node: FighterVisual = row.node
 	match b.kind:
