@@ -593,6 +593,11 @@ const SKY_ART := {
 	"moor": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
 	"strid": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
 }
+## Paintings the desktop tier alone has (it is where Run.Quality.land() is true): a phone keeps the borrowed one above,
+## which its neighbour has loaded already, so a third 8 MB texture never stands at a border (tools/sky_ninja.py).
+const SKY_DESK := {
+	"strid": {"file": "sky_strid", "top": Color("#6E6E6D"), "h": 0.5},
+}
 const SKY_STREAM := "art/"
 ## Where the moon stands: over the north-west, beside the tower as the road from town sees it.
 const MOON_DIR := Vector3(-0.27, 0.26, -0.92)
@@ -642,6 +647,8 @@ static func _sky_art(sky: Node, biome: String, p: Dictionary) -> void:
 	var dt := clampf(float(now - _sky_tick), 0.0, 100.0) if _sky_tick > 0 else 0.0
 	_sky_tick = now
 	var row: Dictionary = {} if lean() else SKY_ART.get(biome, {})
+	if SKY_DESK.has(biome) and Run.Quality.land():
+		row = SKY_DESK[biome]
 	var want: String = row.get("file", "")
 	if want != _sky_cand:
 		_sky_cand = want
