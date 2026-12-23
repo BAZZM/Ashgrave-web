@@ -931,6 +931,10 @@ func _check_surroundings(dt: float) -> void:
 	var best := 2.2
 	var foe_close := false
 	var shown := _in_sight()
+	# Nor does a wall hide a piece or a shut door (six draws each): those of rooms with no open way to this one are not drawn.
+	for p: Piece in pieces.values():
+		p.visible = shown.has(p.room) and (p.room == room or p.position.distance_to(hero_pos) < Build.DOOR_SEEN)
+	build.doors_seen(shown)
 	for e: Dictionary in ents:
 		var to: Vector3 = hero_pos - e.pos
 		var d := Vector2(to.x, to.z).length()

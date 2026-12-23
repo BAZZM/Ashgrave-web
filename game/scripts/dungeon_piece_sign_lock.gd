@@ -9,6 +9,14 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##             "statues"   `statues`: [[dx, dz], ...] from left to right; each holds its sword the way of its stroke
 ##             "foe"       `foe`: the id of the guard; the order is its attack form (put the law "form" on its room). With
 ##                         the guard gone and two strokes wrong, the order shows itself faintly, as in "shown"
+##             "both"      the first strokes on `lanterns`, the rest on `statues`. A place may lie in the next room: offsets are
+##                         from this room's centre and may pass its walls
+##             "bells"     `bells`: the id of a bell pack whose data has `signs`; with the pack down and two strokes wrong, as "foe"
+##             "stones"    `stones`: the id of a ring of stones whose data has `marks`; after two wrong strokes, as "foe"
+##   lanterns_yaw, statues_yaw   which way they face, when not as the sign does
+##   mirror  true: the statues hold their swords the other way round, to be read in the water at their feet
+##   needs, needs_count   facts, so many of which must be on before it can be cut (none: at once)
+##   secret  true: the robot only cuts it if it came into the room for something else
 ##   beat    seconds from one lantern's guttering to the next (0.8)
 ##   tries   wrong strokes until the ambush (3): the fact "ambush:<id>" is set once (dungeon_piece_sleeper.gd)
 ## A wrong stroke flares the seal and the strokes begin again.
@@ -66,8 +74,16 @@ func _x(i: int) -> float:
 func _shown() -> bool:
 	if str(data.get("clue", "shown")) == "shown":
 		return true
+	if str(data.clue) in ["bells", "stones"]:
+		return tries >= 2 and dg.has_fact("piece:" + str(data.get("bells", ""))) if data.clue == "bells" else tries >= 2 and _open()
 	# A dead foe shows nothing: once its guard is gone and two answers were wrong, what it knew stands on the charms.
 	return str(data.clue) == "foe" and tries >= 2 and dg.has_fact("foe:" + str(data.get("foe", "")))
+
+
+## Whether its `needs` are met.
+func _open() -> bool:
+	var need: Array = data.get("needs", [])
+	return need.filter(func(f): return dg.has_fact(str(f))).size() >= int(data.get("needs_count", need.size()))
 
 
 func _order() -> String:
@@ -98,23 +114,29 @@ func _order() -> String:
 ## What the room shows of the order.
 func _clue() -> void:
 	var turned := float(data.get("yaw", 0.0))
-	match str(data.get("clue", "shown")):
-		"lanterns":
-			var posts: Array = []
-			var papers: Array = []
-			for i in mini(order.length(), (data.lanterns as Array).size()):
-				var n := node_at(spot(data.lanterns[i]), deg_to_rad(turned))
-				posts.append([Vector3(0.12, 1.7, 0.12), n.transform * Vector3(0, 0.85, 0), 0.0, turned])
-				posts.append([Vector3(0.6, 0.06, 0.4), n.transform * Vector3(0, 2.15, 0), 0.0, turned])
-				_orbs.append(dg.build.box(n, Vector3(0.36, 0.4, 0.3), Vector3(0, 1.9, 0), "light"))
-				papers.append([Vector3(0.56, 0.62, 0.03), n.transform * Vector3(0, 1.3, 0.1), 0.0, turned])
-				stroke(n, order[i], Vector3(0, 1.3, 0.13), 0.5, ink())
-			var all_ := node_at(Vector3.ZERO)
-			boxes(all_, posts, dg.build.mat("wood"))
-			boxes(all_, papers, paper())
-		"statues":
-			for i in mini(order.length(), (data.statues as Array).size()):
-				_statue(node_at(spot(data.statues[i]), deg_to_rad(turned)), order[i])
+	var kind := str(data.get("clue", "shown"))
+	var lit := 0
+	if kind in ["lanterns", "both"]:
+		var posts: Array = []
+		var papers: Array = []
+		lit = mini(order.length(), (data.lanterns as Array).size())
+		var faced := float(data.get("lanterns_yaw", turned))
+		for i in lit:
+			var n := node_at(spot(data.lanterns[i]), deg_to_rad(faced))
+			posts.append([Vector3(0.12, 1.7, 0.12), n.transform * Vector3(0, 0.85, 0), 0.0, faced])
+			posts.append([Vector3(0.6, 0.06, 0.4), n.transform * Vector3(0, 2.15, 0), 0.0, faced])
+			_orbs.append(dg.build.box(n, Vector3(0.36, 0.4, 0.3), Vector3(0, 1.9, 0), "light"))
+			papers.append([Vector3(0.56, 0.62, 0.03), n.transform * Vector3(0, 1.3, 0.1), 0.0, faced])
+			stroke(n, order[i], Vector3(0, 1.3, 0.13), 0.5, ink())
+		var all_ := node_at(Vector3.ZERO)
+		boxes(all_, posts, dg.build.mat("wood"))
+		boxes(all_, papers, paper())
+	if kind in ["statues", "both"]:
+		for i in mini(order.length() - lit, (data.statues as Array).size()):
+			var held := order[lit + i]
+			if data.get("mirror", false):
+				held = {"L": "R", "R": "L"}.get(held, held)
+			_statue(node_at(spot(data.statues[i]), deg_to_rad(float(data.get("statues_yaw", turned)))), held)
 
 
 ## A stone swordsman facing +z, the blade held out the way of the stroke as it is seen from in front.
@@ -146,7 +168,7 @@ func tick(delta: float) -> void:
 
 
 func near_prompt() -> String:
-	return "" if solved() or _bad > 0.0 else "CUT"
+	return "" if solved() or _bad > 0.0 or not _open() else "CUT"
 
 
 func reach() -> float:
@@ -241,7 +263,7 @@ func on_event(event_name: String, args: Dictionary) -> void:
 
 
 func bot_hint() -> Dictionary:
-	if solved():
+	if solved() or not _open() or (data.get("secret", false) and dg.room != room):
 		return {}
 	if dg.grabbed() != self:
 		return {"do": "use"} if _bad <= 0.0 else {"do": "wait"}

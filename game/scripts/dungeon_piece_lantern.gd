@@ -9,6 +9,9 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##   needs    facts that must be on before the lit lantern gives its flame, e.g. ["foe:keeper"]: until then it is shuttered
 ##            (dark), so a flame is never carried into a fight. None: lit from the start
 ##   relight  true: each lantern lit feeds the flame back to full (false)
+##   tally_on a fact: until it is on, the lanterns do not show their order (a gong that tells it, say)
+##   lights   true: once all are lit, the room's law `dark` is off
+##   `dark` may be empty: a flame for something else to use (a statue's bolts: `flame` of dungeon_piece_deflect.gd)
 ## Out of order, the wrong lantern spits and every one goes dark. A flame that dies leaves the lit ones lit, unless
 ## `keep` is false.
 
@@ -26,6 +29,7 @@ var _harm := 0.0
 var _born := false
 var _lamp: MeshInstance3D
 var _open := true
+var _tallies: Array = []
 
 
 ## One dark lantern: its own entity, so that it has its own prompt. Not in dg.pieces.
@@ -49,7 +53,8 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		var n := node_at(p, rotation.y)
 		_post(n, false)
 		if not _order.is_empty():
-			tally(n, _order.find(i) + 1, Vector3(0, 1.15, 0.14))
+			_tallies.append(tally(n, _order.find(i) + 1, Vector3(0, 1.15, 0.14)))
+			_tallies[-1].visible = _told()
 		_spots.append(p)
 		_orbs.append(dg.build.mesh(_orb(), n, Vector3(0, 1.75, 0), ink()))
 		_lit.append(solved())
@@ -65,6 +70,27 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		_ents.append(d.ent)
 		dg.ents.append(d.ent)
 	_paint()
+	if solved():
+		_lighten()
+
+
+## The order is known: from the start, or once the fact `tally_on` is on.
+func _told() -> bool:
+	return not data.has("tally_on") or dg.has_fact(str(data.tally_on))
+
+
+func _lighten() -> void:
+	if data.get("lights", false):
+		dg.plan.rooms[room].laws.erase("dark")
+		for i in _spots.size():
+			dg.build.pool("%s:%d" % [id, i], (_spots[i] as Vector3) + Vector3(0, 1.4, 0), 7.0)
+
+
+## The flame is used up by something else, and not lost.
+func spend() -> void:
+	_flame = 0.0
+	dg.ui.clear(id)
+	_show_fire(_own_fire())
 
 
 func _post(n: Node3D, first: bool) -> Node3D:
@@ -151,6 +177,7 @@ func light(i: int) -> void:
 	_flame = 0.0
 	_show_fire(false)
 	dg.ui.clear(id)
+	_lighten()
 	solve()
 
 
@@ -225,6 +252,9 @@ var _snuff_t := 0.0
 
 
 func on_event(event_name: String, args: Dictionary) -> void:
+	if event_name == "fact" and data.has("tally_on") and args.name == str(data.tally_on):
+		for t: Node3D in _tallies:
+			t.visible = bool(args.on)
 	if event_name != "duel_stand" or str(args.id) != str(data.get("snuff", "")):
 		return
 	for key: String in dg.build._pools:
@@ -271,10 +301,11 @@ func _next() -> int:
 ## The robot presses the dark lanterns itself: a hint can only name the piece's own place. With --hallmiss it first
 ## stands until the flame dies, then goes to the wrong lantern.
 func bot_hint() -> Dictionary:
-	if solved() or _next() < 0 or not _open:
+	if solved() or _next() < 0 or not _open or not _told():
 		return {}
 	if not burning():
-		return {"do": "use"}
+		# Back to the flame by the room's own ways: not off a walkway.
+		return {"do": "use"} if dg.hero_pos.distance_to(position) < 2.5 else {"do": "go", "at": position, "near": 1.2, "nav": true}
 	if slips == 1 and not _own_fire() and tries == 0:
 		return {"do": "wait"}
 	var i := _next()
