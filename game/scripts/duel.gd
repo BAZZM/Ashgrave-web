@@ -1688,6 +1688,7 @@ func _finish() -> void:
 	if _hold_finish:
 		_hold_finish = false
 		return
+	if law_event("foe_down"): return
 	e_state = EState.DEAD
 	if _spare_flag() != "":
 		Run.data.flags[_spare_flag()] = "kill"

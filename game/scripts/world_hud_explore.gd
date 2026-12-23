@@ -188,7 +188,7 @@ func draw(s: Vector2) -> void:
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
-		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()]
+		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()] if not world.has_method("hud_sub") else world.hud_sub()
 	if war != null:
 		h._text(war.hud_line(), Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
 		war.draw_hud(h)

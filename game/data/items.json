@@ -15,7 +15,9 @@
   "rook_talons": {"tier": 2, "drops": "Gibbet Wood bandits and poachers", "name": "Rook Talons", "family": "twin", "element": "", "damage": 0.8, "lock": 0.15, "window": -0.05, "break_mult": 0.9, "price": 600, "loot": true, "trait": "chain"},
   "choir_needles": {"tier": 4, "drops": "Ruin Seers and the Drowned Abbess", "name": "Choir Needles", "family": "twin", "element": "storm", "damage": 0.95, "lock": 0.14, "window": -0.04, "break_mult": 0.95, "price": 1600, "loot": true, "trait": "leech"},
   "barrow_cleaver": {"tier": 2, "drops": "Field Thralls", "name": "Barrow Cleaver", "family": "greatsword", "element": "grave", "damage": 1.55, "lock": 0.35, "window": 0.05, "break_mult": 1.5, "price": 800, "loot": true, "trait": "sunder"},
-  "ashen_headsman": {"tier": 5, "drops": "Pyre Guards and the Unburied King", "name": "Ashen Headsman", "family": "greatsword", "element": "ember", "damage": 2.1, "lock": 0.37, "window": 0.04, "break_mult": 1.6, "price": 2800, "loot": true, "trait": "riposte"}
+  "ashen_headsman": {"tier": 5, "drops": "Pyre Guards and the Unburied King", "name": "Ashen Headsman", "family": "greatsword", "element": "ember", "damage": 2.1, "lock": 0.37, "window": 0.04, "break_mult": 1.6, "price": 2800, "loot": true, "trait": "riposte"},
+  "heron_blade": {"tier": 2, "drops": "The Hall of Still Water", "name": "Heron's Stillness", "family": "longsword", "element": "frost", "damage": 1.15, "lock": 0.24, "window": 0.03, "break_mult": 1.1, "price": 650, "loot": true},
+  "unwritten_pair": {"tier": 5, "drops": "The Paper Keep", "name": "The Unwritten Pair", "family": "twin", "element": "", "damage": 1.08, "lock": 0.14, "window": -0.03, "break_mult": 1.0, "price": 2600, "loot": true, "trait": "sunder"}
  },
  "armour": {
   "plain_sallet": {"tier": 1, "def": 3, "name": "Plain Sallet", "slot": "helm", "set": "", "price": 0},
@@ -25,6 +27,7 @@
   "fox_mask": {"tier": 4, "def": 10, "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5", "name": "Fox Mask", "slot": "helm", "set": "fox", "window": 0.04, "price": 1300, "loot": true},
   "shogun_kabuto": {"tier": 5, "def": 20, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Shogun Kabuto", "slot": "helm", "set": "shogun", "dodge": 1, "hp": 30, "price": 2400, "loot": true},
   "raven_mask": {"tier": 5, "def": 15, "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian", "name": "Raven Mask", "slot": "helm", "set": "raven", "window": 0.05, "hp": 10, "price": 2400, "loot": true},
+  "wickkeepers_hood": {"tier": 3, "drops": "The Lantern Vault", "def": 11, "name": "Wickkeeper's Hood", "slot": "helm", "set": "", "window": 0.03, "dodge": 1, "price": 700, "loot": true},
   "worn_plate": {"tier": 1, "def": 6, "name": "Worn Plate", "slot": "armour", "set": "", "price": 0},
   "wardens_plate": {"tier": 3, "def": 16, "name": "Warden's Plate", "slot": "armour", "set": "warden", "hp": 45, "dodge_regen": 0.8, "price": 420},
   "duelists_leathers": {"tier": 3, "def": 10, "name": "Duelist's Leathers", "slot": "armour", "set": "duelist", "hp": 12, "dodge_regen": 1.3, "price": 420},
@@ -85,6 +88,9 @@
    "pyre_greatsword": {"over": {"blade_tint": {"$color": [0.35, 0.3, 0.3]}}},
    "stormcleaver": {"over": {"blade_tint": {"$color": [0.75, 0.7, 1.0]}}},
    "ballad_breaker": {"over": {"blade_tint": {"$color": [0.14, 0.13, 0.15]}}},
+   "heron_blade": {"over": {"blade_tint": {"$color": [0.72, 0.84, 0.95]}}},
+   "unwritten_pair": {"over": {"blade_tint": {"$color": [0.94, 0.91, 0.82]}}},
+   "wickkeepers_hood": {"over": {"plume": false, "half_cape": true}},
    "watchers_helm": {"over": {"helm": "great", "fin": true, "plume": false}},
    "duelists_hood": {"over": {"plume": false, "half_cape": true}},
    "wardens_plate": {"body": {"$color": [0.2, 0.2, 0.24]}, "accent": {"$color": [0.95, 0.35, 0.08]}, "over": {"bulk": 1.14, "tabard": true, "spikes": true}},

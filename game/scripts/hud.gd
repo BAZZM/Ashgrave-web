@@ -950,6 +950,7 @@ func _draw_buttons() -> void:
 func _draw_telegraph(s: Vector2) -> void:
 	if not Run.data.assist and not duel.tutorial:
 		return
+	if duel.law_stops("tell"): return
 	if duel.e_state == Duel.EState.WINDUP or duel.riposte != "" or duel.lock >= 0.0:
 		if Look.cel() and duel.e_state == Duel.EState.WINDUP and duel.tutorial_hint == "block":
 			var at: Vector2 = _read().anchor(duel, s)
@@ -1130,7 +1131,7 @@ func _draw_result(s: Vector2) -> void:
 		_text("Bloodline %d takes up the sword. Your skills and gear endure." % Run.data.bloodline, Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	else:
 		_text("DEFEATED", Vector2(s.x * 0.5, y), 68, Color(0.9, 0.3, 0.25, a))
-		_text("You are carried back to Ballusbag. Nothing is lost.", Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
+		_text(duel.reward.get("lost_line", "You are carried back to Ballusbag. Nothing is lost."), Vector2(s.x * 0.5, y + 56), 24, Color(1, 1, 1, a * 0.9))
 	_text(stat_line, Vector2(s.x * 0.5, y + 100), 18, Color(1, 1, 1, a * 0.6))
 	# Preserve the story/mercy ending and show the reward in the gap before XP.
 	var unlocks := PackedStringArray()

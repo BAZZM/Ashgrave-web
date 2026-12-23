@@ -3,7 +3,7 @@ extends Node
 const Tune := preload("res://scripts/combat_tune.gd")
 
 const PROMPTS := {"smith": "TRADE", "store": "SELL", "task": "TALK", "brazier": "REST", "tower": "ENTER",
-	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN"}
+	"stones": "CROSS", "chest": "OPEN", "npc": "TALK", "spot": "LOOK", "beast": "SHOOT", "foe": "FIGHT", "qfoe": "FIGHT", "clan_vault": "OPEN", "clan_banner": "CLAN", "hall": "ENTER"}
 
 ## How fast a foe that has seen the hero comes, units per second: faster than the hero's walk (5.5), slower than the run (9.5),
 ## so a stroll is caught and a run gets away. Each BOOOKINESS level takes CHASE_CALM off.
@@ -92,8 +92,8 @@ func _check_surroundings(delta: float) -> void:
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
 		elif e.get("id", "") == "villager" and ow.near.get("type", "") == "qfoe":
 			pass  # a villager wandering past does not take the prompt from a quest foe in reach
-		elif d < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":
-			best = d
+		elif d - (1.4 if e.type == "hall" else 0.0) < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":  # a hall's trapdoor wins over the herb beside it
+			best = d - (1.4 if e.type == "hall" else 0.0)
 			ow.near = e
 	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
 	if ow.near.is_empty() and not calm_foe.is_empty():
@@ -247,6 +247,9 @@ func interact() -> void:
 			ow.mover.settle_position("stones")
 			ow.mover.reset_motion()
 			Run.train("agility", 60)
+		"hall":
+			(load("res://scripts/dungeon_gate.gd") as GDScript).call(&"enter", ow, e)
+			return
 		"tower":
 			ow._leaving = true
 			Run.data.in_tower = true
