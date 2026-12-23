@@ -422,10 +422,14 @@ def rig(name, skin):
 
 
 def shins():
-    """The plain trousers from the knee down, worn under a long robe: nothing above to come through its cloth."""
+    """The plain trousers from the knee down, worn under a long robe: nothing above to come through its cloth. They end
+    at the top of a boot, so for low shoes the last of them is drawn out to the ankle."""
     part = tm.Part("legs_civ_trousers_soot")
     for p in part.parts:
-        y = part.array(p["attributes"]["POSITION"])[:, 1]
+        pos = part.array(p["attributes"]["POSITION"]).astype(np.float32).copy()
+        y = pos[:, 1].copy()
+        pos[:, 1] -= np.clip(.34-y, 0, .14)
+        p["attributes"]["POSITION"] = part.push(pos, 5126, "VEC3", True)
         t = part.array(p["indices"]).reshape(-1, 3)
         p["indices"] = part.push(t[y[t].max(1) < .50], 5123, "SCALAR")
     part.save(SHINS)

@@ -87,9 +87,9 @@ func press(index: int, pos: Vector2) -> void:
 		world.interact()
 		return
 	var b := h._buttons()
-	if h._tap(b.skills).has_point(pos):
+	if h._tap(b.skills).has_point(pos) and world.get("war") == null:
 		h.open("skills")
-	elif world.is_land and h._tap(b.quests).has_point(pos):
+	elif world.is_land and world.get("war") == null and h._tap(b.quests).has_point(pos):
 		h.open("quests")
 	elif world.is_land and world.get("war") == null and h._tap(b.online).has_point(pos):
 		h.open("players")
@@ -153,6 +153,7 @@ func draw(s: Vector2) -> void:
 	var war: Variant = world.get("war")
 	var reach := 22.0 if world.is_land else 11.0
 	var labels: Array[Rect2] = []
+	var b_left: float = _moves().position.x - 100.0  # the row of buttons begins here, with the clan's seal
 	for e in world.ents:
 		var wp: Vector3 = e.pos + Vector3(0, float(e.get("height", 2.0)), 0)
 		var d: float = (e.pos as Vector3).distance_to(world.hero_pos)
@@ -168,6 +169,8 @@ func draw(s: Vector2) -> void:
 				col = Color(1.0, 0.35, 0.3) if gap > 4 else (Color(1.0, 0.85, 0.4) if gap > -3 else Color(0.5, 1.0, 0.55))
 		col.a = clampf((reach - d) / 4.0, 0.0, 1.0)
 		var xy: Vector2 = world.cam.unproject_position(wp)
+		if xy.y < 112.0 and xy.x > b_left or xy.x < 420.0 and xy.y < (190.0 if war != null else 130.0):
+			continue  # never over the buttons or the lines in the corner
 		if e.type == "node" and d > 3.0:
 			var zone := Rect2(xy - Vector2(60, 19), Vector2(120, 24))
 			var covered := false
@@ -185,12 +188,15 @@ func draw(s: Vector2) -> void:
 	if Look.cel() and war == null:
 		InkUi.stroke(h, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
 		InkUi.stroke(h, Rect2(34, 62, 330, 58), InkUi.INK, 8, 0.72)
+	elif Look.cel():
+		InkUi.stroke(h, Rect2(24, 14, 372, 48), InkUi.NAVY, 3)
+		InkUi.stroke(h, Rect2(34, 60, 600, 30), InkUi.INK, 8, 0.78)
 	h._text(world.place_name(), Vector2(52, 52), 30, GOLD, false, 295)
 	var sub := "Combat %d     Total level %d" % [Run.combat_level(), Run.total_level()]
 	if not world.is_land:
 		sub = "Tier %d of %d     Combat %d" % [world.tier, Run.FLOORS, Run.combat_level()] if not world.has_method("hud_sub") else world.hud_sub()
 	if war != null:
-		h._text(war.hud_line(), Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
+		h._text(war.hud_line(), Vector2(58, 80), 18, Color.WHITE, false, 545.0)
 		war.draw_hud(h)
 	else:
 		h._text(sub, Vector2(58, 80), 18, Color(1, 1, 1, 0.75), false)
@@ -204,7 +210,8 @@ func draw(s: Vector2) -> void:
 			h._text("MOVES" if Look.touch() else "H   MOVES", mr.get_center() + Vector2(0, 7), 19, GOLD)
 
 	var b := h._buttons()
-	for key in (["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
+	# War has no quests, and its J and K are blows.
+	for key in (["bag", "map"] if war != null else ["bag", "map", "skills", "quests"] if world.is_land else ["bag", "map", "skills"]):
 		if Look.cel():
 			_seal(b[key], key, (key as String).capitalize(), KEYS[key])
 			continue
@@ -285,9 +292,10 @@ func draw(s: Vector2) -> void:
 	# Its lines step aside while raiders are about (raid.gd).
 	var gd: Variant = world.get("guide") if world.get("raid") == null or not world.raid.on() else null
 	var detour: bool = gd != null and gd.job != ""
+	var guide_w := 520.0 if world.get("raid") == null else 410.0  # clear of what the raid says beside them
 	var qy := 166.0 if world.is_land and (detour or not Run.data.task.is_empty()) else 140.0
 	for line in ([] if war != null else _trk):
-		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, 520.0)
+		h._text(line, Vector2(58, qy), 15, Color(1.0, 0.9, 0.6, 0.85), false, guide_w)
 		qy += 22.0
 	# The ember trail's line (overworld_guide.gd): where the story leans, and the tap that rests or wakes the trail.
 	guide_rect = Rect2()
@@ -295,7 +303,7 @@ func draw(s: Vector2) -> void:
 		var gl: String = gd.line()
 		if gl != "":
 			h._diamond(Vector2(48, qy - 5.0), 5.0, Color(1.0, 0.42, 0.1, 0.95 if gd.on else 0.4))
-			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, 520.0)
+			h._text(gl, Vector2(58, qy), 15, Color(1.0, 0.62, 0.3, 0.95 if gd.on else 0.55), false, guide_w)
 			guide_rect = h._tap(Rect2(40, qy - 18.0, 420, 24), 8.0)
 	job_rect = Rect2()
 	if world.is_land and (detour or not Run.data.task.is_empty()):
@@ -348,7 +356,7 @@ func draw(s: Vector2) -> void:
 						at - dir * r * 0.6 - side * r * 0.8]), o[0])
 	if world.get("hints") != null:
 		world.hints.draw(h)
-	if bld != null and h._can_build():
+	if bld != null and h._can_build() and war == null:
 		bld.wheel.draw(h)
 
 
@@ -439,6 +447,10 @@ func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 			var id: String = bld.order()[i]
 			h._box(bar[i], id == bld.pick)
 			h._text(String(bld.PIECES[id].short), bar[i].get_center() + Vector2(0, 6), 15, Color.WHITE if id == bld.pick else Color(1, 1, 1, 0.7))
+		if not Look.touch():
+			h.world.war.fight._line(h, bld.status(), 188.0, hue)
+			h.world.war.fight._line(h, Look.keyed("{E}: place     {X}: take down     1 to %d: choose     {B}: done") % bar.size(), 222.0)
+			return
 		h._text(bld.status(), Vector2(mid, 180), 17, hue)
 		var tr: Rect2 = b.jump
 		h.draw_circle(tr.get_center(), 62.0, Color(0, 0, 0, 0.4))

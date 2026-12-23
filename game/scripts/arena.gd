@@ -19,6 +19,9 @@ const OUTDOOR_FOG_MULT := 0.8
 const TORCH_ENERGY := 2.2
 
 var _torches: Array[OmniLight3D] = []
+## The pillars, their torch bowls and the rocks of the ring, and how near the camera's line one may stand (clear_view).
+const CLEAR := 1.5
+var _ring: Array[MeshInstance3D] = []
 var _t := 0.0
 
 
@@ -120,14 +123,14 @@ func _ready() -> void:
 		var p := Vector3(cos(a) * 7.5, 0, sin(a) * 7.5)
 		var pillar := BoxMesh.new()
 		pillar.size = Vector3(0.9, 6.0 + (i % 3) * 1.2, 0.9)
-		_mesh(pillar, p + Vector3(0, pillar.size.y * 0.5, 0), stone)
+		_ring.append(_mesh(pillar, p + Vector3(0, pillar.size.y * 0.5, 0), stone))
 		ring.append([p, 0.75, pillar.size.y])
 		if i % 2 == 0:
 			var bowl := SphereMesh.new()
 			bowl.radius = 0.18
 			bowl.height = 0.3
 			var tp := Vector3(cos(a) * 6.6, 2.4, sin(a) * 6.6)
-			_mesh(bowl, tp, ember)
+			_ring.append(_mesh(bowl, tp, ember))
 			var l := OmniLight3D.new()
 			l.position = tp
 			l.light_color = th.light
@@ -140,7 +143,7 @@ func _ready() -> void:
 		for i in 7:
 			var a2 := TAU * i / 7.0 + 0.5
 			var rock := MeshKit.lathe([[0.0, 0.0], [0.7, 0.05], [0.55, 1.2 + (i % 3) * 0.6], [0.2, 1.9 + (i % 3) * 0.7], [0.0, 2.0 + (i % 3) * 0.7]], 6)
-			_mesh(rock, Vector3(cos(a2) * 7.5, 0, sin(a2) * 7.5), dark)
+			_ring.append(_mesh(rock, Vector3(cos(a2) * 7.5, 0, sin(a2) * 7.5), dark))
 			ring.append([Vector3(cos(a2) * 7.5, 0, sin(a2) * 7.5), 0.85, 2.1 + (i % 3) * 0.7])
 	var embers := CPUParticles3D.new()
 	embers.amount = 40
@@ -160,12 +163,24 @@ func _ready() -> void:
 	Look.indoors(self, self, env, outdoor, false, Vector3(0, 2.5, 0))
 
 
-func _mesh(mesh: Mesh, pos: Vector3, mat: Material) -> void:
+func _mesh(mesh: Mesh, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.position = pos
 	mi.material_override = mat
 	add_child(mi)
+	return mi
+
+
+## The duel's camera stands at `cam` and looks at a foe at `foe` (this node's space): what stands on the ring between
+## them, or about the camera, is not drawn. A tall foe sends the camera back to the ring and past it (duel_fit.gd), and
+## one pillar stands right on its way: it filled the screen (owner's test build, 23 Dec: the Cinder Warden unseen).
+func clear_view(cam: Vector3, foe: Vector3) -> void:
+	var a := Vector2(foe.x, foe.z)
+	var b := Vector2(cam.x, cam.z)
+	for m: MeshInstance3D in _ring:
+		var p := Vector2(m.position.x, m.position.z)
+		m.visible = p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) > CLEAR
 
 
 func _process(delta: float) -> void:

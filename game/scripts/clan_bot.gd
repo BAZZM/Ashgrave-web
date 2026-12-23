@@ -149,9 +149,13 @@ func _walls(c, x0: float, z0: float) -> void:
 		rounds += 1
 	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
 	# With the hero by the wall the camera stays on their side of it.
-	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 18.0), z0 + 18.0)
+	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 17.0), z0 + 17.0)
 	var line: float = ow.terrain.clear_line(by, by + Vector3(4, 3.3, 6.6))
-	_say("camera", 6.6 * line < 2.0 and ow.terrain.clear_line(by, by + Vector3(0, 3.3, -6.6)) == 1.0, "line=%.2f" % line)
+	# With no room there, the wall gives way instead, and the camera stands far enough off to have the hero in view.
+	var tight := by + Vector3(0, 0, 1.9)
+	var near: float = ow.terrain.clear_line(tight, tight + Vector3(0, 3.3, 6.6))
+	var parted: int = _between(tight + Vector3(0, 3.3, 6.6 * near), tight + Vector3(0, 1.4, 0))
+	_say("camera", 6.6 * line < 2.6 and near > 0.5 and parted == 0 and ow.terrain.clear_line(by, by + Vector3(0, 3.3, -6.6)) == 1.0, "line=%.2f near=%.2f parted=%d" % [line, near, parted])
 	# A stretch brought down is a gap to walk through; mended and hammered, it shuts again.
 	var key := Clan.key_of(["", int(x0 / 4.0) + 5, int(z0 / 4.0) + 1, 1])
 	var at := Vector3(x0 + 20.0, 0, z0 + 6.0)
@@ -424,6 +428,75 @@ func _models() -> void:
 	_say("models", bad.is_empty() and names.size() >= 45, "made=%d triangles=%d bad=%s" % [names.size(), triangles, bad])
 
 
+## How many drawn parts of what is built stand between a camera at `eye` and `to`.
+func _between(eye: Vector3, to: Vector3) -> int:
+	var n := 0
+	for g in ow.build._parts:
+		for j in g[0].instance_count:
+			var xf: Transform3D = g[0].get_instance_transform(j)
+			if xf.basis.get_scale().length() > 0.02 and xf.origin.distance_to(to) < 16.0:
+				var inv := xf.affine_inverse()
+				if (g[0].mesh as Mesh).get_aabb().intersects_segment(inv * eye, inv * to):
+					n += 1
+	return n
+
+
+## Real duels in and beside the camp: nothing built hides the foe, all of it is drawn again after, and the camera is not
+## left in the fence. Then the wild things: none comes in or picks a fight inside.
+func _fights(middle: Vector3, pole: Vector3) -> void:
+	var rows: Array = []
+	var good := true
+	var was_bot: String = ow._bot
+	ow._bot = "clanfight"
+	for at_ in [[middle + Vector3(9.0, 0, 0), middle + Vector3(6.0, 0, 0)], [pole + Vector3(0.4, 0, 2.4), pole + Vector3(0, 0, -0.8)]]:
+		bots._ar_put(at_[0])
+		await bots._ar_ready(at_[0])
+		await bots._ar_frame()
+		var foe: Dictionary = bots._ar_foe(at_[1])
+		var whole := _drawn_parts()
+		ow.duels._start_duel(foe)
+		var d = ow.duel
+		var seen := 0
+		var hid := 0
+		var most := 0
+		var from := Time.get_ticks_msec()
+		while is_instance_valid(d) and ow.duel == d and (d.e_state == d.EState.INTRO or seen < 20) and Time.get_ticks_msec() - from < 40000:
+			await bots._ar_frame()
+			await bots._ar_frame()
+			var cam: Camera3D = ow.get_viewport().get_camera_3d()
+			if cam.global_position.distance_to(ow.build._eye) < 0.03:
+				seen += 1
+				var n := _between(cam.global_position, foe.node.global_position + Vector3(0, 1.4, 0))
+				hid += 1 if n > 0 else 0
+				most = maxi(most, whole - _drawn_parts())
+		print("CLANSHOT fight")
+		if OS.get_cmdline_user_args().has("--clan-shots"):
+			await ow.get_tree().create_timer(4.0).timeout
+		if is_instance_valid(d) and ow.duel == d:
+			d.others.clear()
+			d._finish()
+		await bots._ar_wait_duel()
+		await bots._qb_frames(4)
+		var left := whole - _drawn_parts()
+		var eye: Vector3 = ow.cam.global_position
+		var after := _between(eye, ow.hero_pos + Vector3(0, 1.4, 0))
+		good = good and seen > 5 and hid == 0 and after == 0
+		rows.append([seen, hid, most, left, after])
+		print("CLANSHOT after")
+		if OS.get_cmdline_user_args().has("--clan-shots"):
+			await ow.get_tree().create_timer(4.0).timeout
+	_say("fight", good, "[looks, foe hidden, parts not drawn, not drawn after, in the way after]=%s" % [rows])
+	ow._bot = was_bot
+
+
+func _drawn_parts() -> int:
+	var n := 0
+	for g in ow.build._parts:
+		for j in g[0].instance_count:
+			n += 1 if g[0].get_instance_transform(j).basis.get_scale().length() > 0.02 else 0
+	return n
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
@@ -515,6 +588,7 @@ func run() -> void:
 	st = Run.data.clan
 	st.vault.items = {"oak_log": 200, "hide": 3}
 	pieces = ow.build.camp
+	await _fights(middle, c.ents.filter(func(e): return e.type == "clan_banner")[0].pos)
 	# The player cannot take the camp apart, nor build over its fence.
 	for m in ["oak_log"]:
 		Run.data.mats[m] = 60

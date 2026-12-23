@@ -1100,6 +1100,12 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
 - **The clothes' list.** 571 pieces had a dictionary each, 0.8 MB; alike rows are one row now.
 - **An outfit's files.** Up to 2.2 MB of piece files were held until the whole crowd was dressed. On a phone a piece's file
   goes once the last figure waiting for it has read it (`_wanted`), and an outfit asks for four files at a time.
+- **The test robots** (0.13 MB) are in a pack of their own, `robots_<hash>.wasm` (`is_robot` in `tools/build.py`, mounted by
+  `perf.gd`): the page fetches it only when it is given game arguments, so no player does. Natively, `AG_ROBOTS` names it.
+- **The desktop dresses the same way.** One outfit at a time, files let go as worn, and the hidden body's meshes let go on
+  every tier. A town standing at Full, 320x180: malloc in use at its highest 111 to 97 MB, video 55 to 48 MB. It then holds
+  steady for as long as it stands (20 rounds of `--soak --soak-only=screens`), so what `perf-soak` reads over its 27.5 MB of
+  video is not a leak but the redrawn town and people (that ceiling is from 16 Dec, before both).
 - **What a fight leaves.** The engine never lets go of a script once it is loaded. The first group fight of a session adds
   about 2.5 MB for good (`duel_group*.gd`, `duel_roles.gd` and what they load), so the tower after one reads 65.8 to 66.1
   of its 66. The survey's own order reads the tower before any group fight unless the meadow's fight happens to be one.

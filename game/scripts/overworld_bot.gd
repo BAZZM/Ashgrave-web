@@ -217,13 +217,16 @@ func golden_begin(shot_name: String) -> void:
 	golden = shot_name
 	Run.no_save = true
 	Run.title_seen = true
-	if shot_name == "tower-hall":
+	if shot_name == "tower-hall" or shot_name.begins_with("in:"):
 		ow._shot_when = "world"
 		return
 	if shot_name.begins_with("duel-"):
 		ow._shot_when = "windup"
 		return
-	if not GOLDEN.has(shot_name):
+	var spot := shot_name.trim_prefix("at:").split_floats(",")  # `--golden=at:x,z,turn`: look at any place from there (degrees; 0 looks north, -z)
+	if shot_name.begins_with("at:") and spot.size() == 3:
+		_g = {"at": Vector2(spot[0], spot[1]), "rot": deg_to_rad(spot[2]), "hero": Vector3(-1.5, 0, 0), "hero_yaw": PI, "cam": Vector3(2.0, 2.8, 5.0), "look": Vector3(0, 2.0, -14.0), "hud": false}
+	elif not GOLDEN.has(shot_name):
 		print("GOLDEN unknown ", shot_name)
 		return
 	Run.data = Run.defaults()
@@ -234,7 +237,8 @@ func golden_begin(shot_name: String) -> void:
 			for id in a.trim_prefix("--goldequip=").split(","):
 				Run.data.inventory.append(id)
 				Run.equip(id)
-	_g = GOLDEN[shot_name].duplicate()
+	if _g.is_empty():
+		_g = GOLDEN[shot_name].duplicate()
 	var hp := _golden_at(_g, _g.get("hero", Vector3.ZERO), true)
 	Run.data.ow_x = hp.x
 	Run.data.ow_z = hp.z
@@ -327,10 +331,14 @@ static func golden_world(w: Node3D, shot_name: String) -> void:
 	Run.no_save = true
 	Run.title_seen = true
 	Run.data = Run.defaults()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--floor="):
+			Run.data.floor = int(a.trim_prefix("--floor="))
 	Run.data.tutorial_done = true
 	Run.data.in_tower = true
 	w._leaving = true
 	var st := {"n": 0}
+	var spot := shot_name.trim_prefix("in:").split_floats(",")  # `--golden=in:x,z,turn`: anywhere on the floor (degrees; 0 looks at the far gate)
 	RenderingServer.frame_pre_draw.connect(func():
 		if w.hero == null or w.cam == null:
 			return
@@ -340,6 +348,9 @@ static func golden_world(w: Node3D, shot_name: String) -> void:
 		w.hud.visible = false
 		w.cam.position = Vector3(0.0, 2.7, 4.3)
 		w.cam.look_at(Vector3(0.0, 1.6, -10.0))
+		if shot_name.begins_with("in:"):
+			w.hero.visible = false
+			w.cam.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(spot[2])) * Basis(Vector3.RIGHT, -0.08), Vector3(spot[0], 2.4, spot[1]))
 		w.cam.h_offset = 0.0
 		st.n += 1
 		if st.n == 40:

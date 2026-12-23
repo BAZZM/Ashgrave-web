@@ -37,7 +37,7 @@ func _init(owner_duel: Duel) -> void:
 func _mash(rate: float) -> void:
 	var now := roundi(d.stats.time * 1000.0) if DisplayServer.get_name() == "headless" else Time.get_ticks_msec()
 	var gap := int(1000.0 / rate)
-	_mash_at = maxi(_mash_at, now - 3 * gap)
+	_mash_at = maxi(_mash_at, now - 400)
 	while _mash_at <= now and d.lock >= 0.0:
 		_mash_at += gap
 		d.input_lock_push()
