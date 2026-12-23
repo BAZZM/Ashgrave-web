@@ -1169,7 +1169,6 @@ uniform vec3 ink : source_color = vec3(0.0510, 0.0588, 0.1020);
 uniform float width = 0.03;
 uniform float far_k = 4.0;
 uniform float sway = 0.0;
-varying flat float solid;
 void vertex() {
 	if (sway > 0.0) {
 		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
@@ -1177,7 +1176,7 @@ void vertex() {
 		VERTEX.z -= (0.5 + 0.5 * sin(TIME * 1.7 + VERTEX.x * 3.0)) * 0.12 * w * sway;
 		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
 	}
-	solid = step(0.25, dot(CUSTOM0.xyz, CUSTOM0.xyz));
+	float solid = step(0.25, dot(CUSTOM0.xyz, CUSTOM0.xyz));
 	vec3 dir = solid > 0.5 ? CUSTOM0.xyz : NORMAL;
 	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	dir = normalize(mat3(MODELVIEW_MATRIX) * dir);
@@ -1185,12 +1184,10 @@ void vertex() {
 	vec3 ray = VERTEX / max(d, 0.001);
 	float k = width * clamp(d * 0.15, 1.0, far_k);
 	// Outward across the picture only, never towards the eye, then a little back: the fatter copy stays behind the figure.
-	VERTEX += ((dir - ray * dot(dir, ray)) + ray * 1.8) * k;
+	// Gear goes further back: a blade seen edge on would else be inked over.
+	VERTEX += ((dir - ray * dot(dir, ray)) + ray * mix(1.8, 6.0, solid)) * k;
 }
 void fragment() {
-	if (solid > 0.5 && FRONT_FACING) {
-		discard;  // gear is closed, so its far side is enough; a blade seen edge on would else be inked over
-	}
 	ALBEDO = ink;
 }
 """

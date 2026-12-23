@@ -258,6 +258,10 @@ def hero_kits(wear):
         z += .077*np.clip((-z-.095)/.105,0,1)*np.clip((1.565-y)/.125,0,1)
         y += .7*np.clip(1.27-y,0,1)  # the torn ends, drawn up into a hem
     wear["default"]["neck"] = [piece("neck_heir_oxblood","neck_pilgrim",{},tuck_back)]
+    def over_plates(v):
+        v[:,0] *= 1.09
+        v[:,2] *= 1.12
+    wear["default"]["skirt"] = [piece("skirt_civ_skirt_bone","skirt_pilgrim",{"cloth_bone":"3A4152"},over_plates)]
     def cut_scarf(v):
         x,y,z = v.T
         hem = np.clip((1.47-y)/.4,0,1)
@@ -270,9 +274,6 @@ def hero_kits(wear):
         y += fall*(.41+.34*x)
         x += fall*.074
         z -= .028*fall
-    def cut_tails(v):
-        x,y,z = v.T
-        y += np.clip((.89-y)/.43,0,1)*(.11-.45*x)
     def collar(v):
         x,y,z = v.T
         fold = np.clip((1.52-y)/.45,0,1)
@@ -300,8 +301,7 @@ def hero_kits(wear):
         "arms":["arms_heir_cracks","arms_heir_wraps"],
         "legs":[piece("legs_heir_kneeguards","legs_foil",{"bone_ivory":JADE,
                  "cloth_dusk":"302831","leather":HIDE})],
-        "skirt":[piece("skirt_heir_tabard","skirt_foil",{"cloth_storm":JADE,
-                  "cloth_storm_b":"153D40","bone_ivory":GILT},cut_tails)],
+        "skirt":[piece("skirt_civ_skirt_bone","skirt_foil",{"cloth_bone":JADE},over_plates)],
         "kit":["kit_foil"]}
     plate = {
         "neck":[piece("neck_heir_oxblood","neck_keep",{"cloth_oxblood":"482A2F"},collar)],

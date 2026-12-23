@@ -56,11 +56,12 @@ def tailor_cloak(cut, level):
         else:
             stitch((22,1208),(52,1106),(52,957),(23,790))
             stitch((73,1083),(104,1030),(101,944),(74,901))
-        if level in ("house","heir"):
+        if level!="rag":  # a ring round the crest at every level: bare, its halves read as a diamond
             for i in range(9):
                 a,b = np.deg2rad([-67+i*16,-51+i*16])
                 stitch(*[(r*math.cos(t),1016+r*math.sin(t))
                          for t,r in ((a,181),(b,181),(b,163),(a,163))])
+        if level in ("house","heir"):
             stitch((27,806),(53,862),(41,773),(25,707))
             stitch((27,1232),(51,1205),(30,1179))
         if level=="heir":
@@ -141,15 +142,7 @@ def rank_garb(rank):
     if rank==2:
         g.strap(LEATHER,1,184)
     if rank>=3:
-        # The blackened demi-mantle sits outside the collar. Layer overlapping
-        # leaves onto one side, keeping the sword arm free.
-        for i in range(3):
-            x,y,z = 128+i*23,1426-i*25,193-i*12
-            g.fold(DARK,(x+13,y+17,z),(x-61,y+4,z-1),(x+40,y+84,z-95),
-                   (x+108,y+32,z-131),(x+61,y-39,z-66),(x-4,y-71,z-1),
-                   edge=IRON if rank==3 else GOLD)
-            g.face(IRON if rank==3 else GOLD,(x-4,y-65,z+3),(x+64,y-35,z-63),
-                   (x+37,y-64,z-44),(x-3,y-75,z+1))
+        # A clasp for the mantle, and the plates over the midriff.
         g.pendant(IRON if rank==3 else GOLD,RUBY,118,1404,208,27)
         for i in range(3):
             y = 1091+i*48
@@ -161,15 +154,9 @@ def rank_garb(rank):
         g.chain(GOLD,WINE,232,span=128,y=1292)
         g.pendant(GOLD,RUBY,0,996,237,34)
     if rank==5:
-        # The house colours come back as a second wine-red mantle, with
-        # a raised ivory border and a single ember set in the house seal.
-        for s in SIDES:
-            g.fold(WINE,(s*107,1442,204),(s*39,1444,189),(s*130,1540,100),
-                   (s*246,1490,37),(s*183,1388,154),(s*84,1362,218),edge=GOLD)
-            g.face(IVORY,(s*47,1441,203),(s*80,1355,220),(s*172,1374,173),
-                   (s*82,1378,225))
-            g.face(GOLD,(s*44,1461,207),(s*90,1410,225),(s*116,1419,211),
-                   (s*90,1397,226))
+        # A gold sash edge and a single ember in the house seal.
+        g.band(WINE,1048,30,9)
+        g.band(GOLD,1078,9,11)
         g.pendant(GOLD,"ember",0,1266,248,49)
     g.save("rank_"+str(rank))
 

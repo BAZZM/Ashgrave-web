@@ -1007,13 +1007,16 @@ func _weapon_model() -> void:
 	for i in plus:
 		var stud := MeshInstance3D.new()
 		stud.name = "Stud%d" % i
-		var bm := BoxMesh.new()
-		bm.size = Vector3.ONE * len_ * 0.05
+		var bm := SphereMesh.new()  # round, like every stud (ART_BIBLE_CEL.md section 10)
+		bm.radius = len_ * 0.028
+		bm.height = bm.radius * 2.0
+		bm.radial_segments = 8
+		bm.rings = 4
 		stud.mesh = bm
 		var sm := Mats.fresh({"albedo_color": Color(1.0, 0.42, 0.1)})
 		sm.resource_name = "ember_stud"
 		stud.material_override = sm
-		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
+		stud.transform = Transform3D(rot.inverse(), g + ax * len_ * (0.2 + 0.085 * i))
 		scene.add_child(stud)
 		_cel(stud, false)
 	if _mod and _hero:
