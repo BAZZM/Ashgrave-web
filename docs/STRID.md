@@ -65,3 +65,8 @@ Pictures and climbs (`strid_bot.gd`, called from `delf_bot.gd`): `node tools/che
 --strid-shot=N" --viewport=1280x720 --shots=DIR`: 0 and 1 the Strid, 2 the run-up, 3 gatehouse, 4 the nave, 5 the priory from the
 south, 6 cloister, 7 Barden Tower, 8 inside it, 9 the falls, 10 graves, 11 from above. `--strid-test` in its place makes every
 jump, climbs the tower, walks the roads and looks at every place (`STRID <name> ok=`, 27 of them, then `STRID done`).
+## Quests (`game/data/quests_strid.json`)
+
+All four open after `a1_stair` and any one Toffley quest: Bet You Won't (Our Kyle), Vows, Broken (Sister Agnes, 5 of
+`sohei` / `bellman`), The Empty Window and The White Doe (Prior Moon; the doe is the quest foe `white_doe` at Barden
+Tower, then spare or end it). No bot plays them yet.
