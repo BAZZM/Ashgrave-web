@@ -603,7 +603,7 @@ static func busy() -> bool:
 	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty() and _line.is_empty())
 
 
-## Phone tier: the crowd dresses one outfit at a time. All at once, every outfit's files and raw pieces (each with its six
+## The crowd dresses one outfit at a time (every tier since 23 Dec 2026: the desktop town held 47 MB of buffers doing it, 42 after). All at once, every outfit's files and raw pieces (each with its six
 ## build shapes) were in memory together: at the title 12 MB of malloc and 7 MB of video over what the dressed town
 ## keeps. The next in line starts when no outfit is being made, and the files of the last one's pieces are let go first.
 static var _line: Array[Callable] = []
@@ -943,8 +943,8 @@ func _take_over() -> void:
 	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
 		if not (_slim and moved.has(g)):
 			(g as GeometryInstance3D).visible = false
-			# A hidden skinned mesh still holds a bent copy of itself in video memory, and the phone tier has no room for it.
-			if _light and g is MeshInstance3D and (g as MeshInstance3D).skin != null:
+			# A hidden skinned mesh still holds a bent copy of itself in video memory, and no tier has it to spare.
+			if g is MeshInstance3D and (g as MeshInstance3D).skin != null:
 				(g as MeshInstance3D).mesh = null
 
 
@@ -1197,7 +1197,13 @@ func _shield() -> void:
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
 	var what := str((t.get("shields", {}) as Dictionary).get(str(eq.get("shield", "")), "")) if t is Dictionary else ""
 	if what != "":
-		_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % what, _offhand_model.bind(what)))
+		_fetch_file("weapons.json", _offhand_file.bind(what))
+
+
+## Not a lambda: one that uses its figure keeps a bare pointer to it, and asking it is_valid() once the figure is freed (_pump)
+## reads memory that is no longer the figure's ("slot >= slot_max"; the long memory check stopped on it). A bound method is safe.
+func _offhand_file(what: String) -> void:
+	_fetch_file("wpn_%s.glb" % what, _offhand_model.bind(what))
 
 
 ## The same for what the outfit names for the other hand: it takes the place of the old one held there.
@@ -1479,7 +1485,7 @@ func _wear() -> void:
 		if _making.has(_made_key):  # another figure is dressing in this very outfit: wait for its mesh
 			(_making[_made_key] as Array).append(_wear)
 			return
-		if _light and not _making.is_empty() and not _comes_first(self):
+		if not _making.is_empty() and not _comes_first(self):
 			_line.append(_wear)
 			return
 		_making[_made_key] = []
@@ -1489,9 +1495,8 @@ func _wear() -> void:
 	for pc in pieces:
 		var file := "mod_%s.glb" % pc
 		_to_fetch.append(file)
-		if _light:
-			_wanted[file] = int(_wanted.get(file, 0)) + 1
-	for i in mini(4, _to_fetch.size()) if _light else _to_fetch.size():
+		_wanted[file] = int(_wanted.get(file, 0)) + 1
+	for i in mini(4, _to_fetch.size()):
 		_next_piece()
 	if pieces.is_empty():
 		_worn()
@@ -1647,11 +1652,11 @@ static func glow_colour(preview := 0) -> Color:
 	return c
 
 
-## Phone tier: how many figures being dressed have yet to read a piece's file. The last of them lets the bytes go (the
+## How many figures being dressed have yet to read a piece's file. The last of them lets the bytes go (the
 ## browser keeps the download); an outfit's files are up to 2 MB, and were held until the whole crowd was dressed. A
 ## figure freed meanwhile leaves its count standing: that file goes with the others, as before (_sweep).
 static var _wanted := {}
-## The outfit's pieces not asked for yet: a phone asks for four at a time, the next as each is read.
+## The outfit's pieces not asked for yet: four are asked for at a time, the next as each is read.
 var _to_fetch: PackedStringArray = []
 func _next_piece() -> void:
 	if not _to_fetch.is_empty():
@@ -1661,13 +1666,12 @@ func _next_piece() -> void:
 
 
 func _piece(file: String) -> void:
-	if _light:
-		_wanted[file] = int(_wanted.get(file, 1)) - 1
+	_wanted[file] = int(_wanted.get(file, 1)) - 1
 	if not is_instance_valid(_msk):
 		return
 	_next_piece()
 	var scene := _scene(file)
-	if _light and scene != null and int(_wanted[file]) <= 0 and not _pinned.has(file):
+	if scene != null and int(_wanted[file]) <= 0 and not _pinned.has(file):
 		_bytes.erase(file)
 	if scene == null:
 		push_warning("MJ figure: no piece %s" % file)
@@ -1802,7 +1806,7 @@ func _finish(t_worn: int) -> void:
 		if other is String and other == "":
 			_offhand_old(true)
 		elif other is String:
-			_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % other, _offhand_model.bind(other)))
+			_fetch_file("weapons.json", _offhand_file.bind(other))
 	_taken = true
 	visible = true
 	if not _mine:
