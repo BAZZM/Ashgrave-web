@@ -85,7 +85,7 @@ func _ready() -> void:
 	if "--settings" in OS.get_cmdline_user_args():
 		open_settings.call_deferred()
 	# The desktop build's own self-tests (desk_test.gd), loaded only when asked for.
-	if ["--padtest", "--skiptest", "--menutest"].any(func(a: String) -> bool: return a in OS.get_cmdline_user_args()):
+	if ["--padtest", "--skiptest", "--menutest", "--keytest"].any(func(a: String) -> bool: return a in OS.get_cmdline_user_args()):
 		add_child((load("res://scripts/desk_test.gd") as GDScript).new())
 
 

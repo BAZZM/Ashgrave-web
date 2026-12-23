@@ -38,7 +38,7 @@ func draw(s: Vector2) -> void:
 		["GEAR", "Bag  /  Skills" if touch else "I  /  K", "Blade opens weapons. Guard opens armour."]
 	]
 	var right := [
-		["CUT", "Swipe" if touch else "Drag", "Chain cuts while the foe recovers."],
+		["CUT", "Swipe" if touch else "Drag  /  Arrow keys", "Chain cuts while the foe recovers."],
 		["PARRY", "Match the arrow", "Wait for white. Swipe up to deflect a shot."],
 		["BLOCK", "Hold still or hold shield" if touch else "Hold Space", "Release before you dodge or swing."],
 		["DODGE", "Tap a side or its button" if touch else "A  /  D", "Go opposite a side arrow. Sidestep thrusts."],

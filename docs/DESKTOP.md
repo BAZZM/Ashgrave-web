@@ -153,7 +153,8 @@ are how the choices reach the game; both do nothing on the web.
 
 On any page the arrows move a jade ring between what can be pressed, Enter, Space or E press it, Page Up and Page Down turn
 pages, Escape closes (`world_hud_keys.gd`, on the web too). A new page needs its line in `desk_spots.gd`, which the gamepad
-reads as well. In a conversation E, Space or Enter go on. Fights still need the mouse or a gamepad for a swipe.
+reads as well. In a conversation E, Space or Enter go on. In a duel the arrows are swipes, as in
+the halls' puzzles (a cut, a parry, the finishing blow), A and D dodge, Space blocks and TAB faces the next foe (`hud.gd`).
 
 ## Gamepad (13 Dec, menus 23 Dec)
 
@@ -184,7 +185,8 @@ otherwise; `Look.keyed("Press {C}")` does it inside a line of text. The table is
 Xbox pad's: a PlayStation pad works but reads A, B, X, Y.
 
 **Checks.** No pad can be plugged into the build machine, so `desk_test.gd` sends pad events through the engine's input:
-`--padtest` plays the opening, the settings and a duel; `--menutest` with `--start=act2 --start-fresh --at=72,30,0` opens
+`--padtest` plays the opening, the settings and a duel; `--keytest` with `--start=act2 --start-fresh`
+wins a group duel by the keys alone; `--menutest` with `--start=act2 --start-fresh --at=72,30,0` opens
 every menu, asks that every point can be reached with the d-pad, founds a clan and uses its vault (`--shots=<folder>` saves
 pictures with the points marked); `--menutest --start=raid --raid-in=3` checks the fight's buttons. Not checked: a real pad in a real
 hand (stick dead zones, how fast the camera and the pointer go: `DEAD`, `TURN`, `FREE`, `AGAIN` at the top of the script).

@@ -400,3 +400,147 @@ static func _span(o: Array, well: bool) -> void:
 	if not well:
 		_strip(o, Vector3(-0.7, 3.52, 0.06), 0.42, 5.0)
 		_strip(o, Vector3(1.0, 3.55, 0.06), 0.3, -8.0)
+
+
+# ---------------------------------------------------------------- the foes
+
+const MASK := Color("#FF4B2E")  # what shines in the mask of a foe that will come for you
+const MASK_OUT := Color("#2A2430")
+const SHADE := Color("#191231")
+const SHADE_EDGE := Color("#43307F")
+
+## The ink shadow that stands behind a foe: its own shape (the ink line's mesh) pushed out in slow tongues that climb, set
+## back behind the figure, so nothing floats free of it. Two flat tones, the tips in violet.
+const FOE_SHADE := """
+shader_type spatial;
+render_mode unshaded, skip_vertex_transform, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec3 ink : source_color;
+uniform vec3 edge : source_color;
+uniform float reach = 0.2;
+varying float tip;
+float wave(vec3 p) {
+	return 0.5 + 0.25 * sin(p.y * 9.0 + p.x * 4.0 + 1.3 * sin(p.z * 5.0)) + 0.25 * sin(p.y * 14.0 - p.x * 7.0 + p.z * 6.0 + 1.7);
+}
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 at = w - MODEL_MATRIX[3].xyz;
+	float n = wave(vec3(at.x, at.y - TIME * 0.45, at.z)) * 0.65 + wave(vec3(at.z, at.y - TIME * 0.7, at.x) * 1.7) * 0.35;
+	tip = smoothstep(0.35, 0.85, n) * (0.35 + 0.65 * smoothstep(0.1, 0.9, at.y));
+	vec3 dir = normalize(mat3(MODELVIEW_MATRIX) * NORMAL);
+	vec3 up = mat3(VIEW_MATRIX) * vec3(0.0, 1.0, 0.0);
+	VERTEX = (VIEW_MATRIX * vec4(w, 1.0)).xyz;
+	float d = length(VERTEX);
+	vec3 ray = VERTEX / max(d, 0.001);
+	float k = reach * (0.35 + 0.75 * tip) * clamp(d * 0.07, 1.0, 1.8);
+	VERTEX += (dir - ray * dot(dir, ray)) * k + up * k * tip * 0.9 + ray * 0.45;
+}
+void fragment() {
+	ALBEDO = mix(ink, edge, step(0.88, tip));
+}
+"""
+
+## What shines in a mask, again and a little larger, in front of it, so that it is seen from as far as the foe is.
+const FOE_MASK := """
+shader_type spatial;
+render_mode unshaded, skip_vertex_transform, cull_disabled, shadows_disabled, fog_disabled;
+uniform vec3 light : source_color;
+uniform float grow = 0.0;
+void vertex() {
+	vec3 dir = dot(NORMAL, NORMAL) > 0.01 ? normalize(mat3(MODELVIEW_MATRIX) * NORMAL) : vec3(0.0);
+	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float d = length(VERTEX);
+	vec3 ray = VERTEX / max(d, 0.001);
+	float k = grow * clamp(d * 0.12, 0.3, 3.0);
+	VERTEX += (dir - ray * dot(dir, ray)) * k - ray * (k + 0.004 + 0.07 * step(0.001, grow));
+}
+void fragment() {
+	ALBEDO = light;
+}
+"""
+
+
+## Dresses the wild foe `v` for how booky its region is (Land.calm_level): 0 a tall ink shadow and a lit mask, 1 a low
+## one, 2 the mask alone, 3 (it never starts a fight) neither, and its mask is dark. In a duel the shadow is put away
+## (`fight`), so every tell stays clear. False while its outfit is still being joined: ask again.
+static func foe(v: Node, level: int, fight := false) -> bool:
+	var body := v.find_child("MJMerged", true, false) as MeshInstance3D
+	if body == null:
+		return false
+	var lit := body.get_node_or_null(^"MaskLight") as MeshInstance3D
+	if lit == null:
+		var eyes := _eyes(body)
+		if eyes != null:
+			lit = _worn(body, "MaskLight", eyes)
+	if lit != null:
+		lit.material_override = Mats.shaded("foemask", {"light": MASK if level < 3 else MASK_OUT, "grow": [0.03, 0.024, 0.016, 0.0][level]})
+	var ink := body.get_node_or_null(^"MJInk") as MeshInstance3D
+	var shade := body.get_node_or_null(^"InkShade") as MeshInstance3D
+	if level > 1 or fight or ink == null:
+		if shade != null:
+			shade.queue_free()
+			shade.name = "gone"
+		return true
+	if shade == null:
+		shade = _worn(body, "InkShade", ink.mesh)
+	shade.material_override = Mats.shaded("foeshade", {"ink": SHADE, "edge": SHADE_EDGE, "reach": 0.2 if level == 0 else 0.1})
+	return true
+
+
+## A mesh of its own on the figure `body`, bent by the same bones.
+static func _worn(body: MeshInstance3D, name: String, mesh: Mesh) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	body.add_child(mi)
+	mi.skin = body.skin
+	mi.skeleton = mi.get_path_to(body.get_node(body.skeleton))
+	return mi
+
+
+static var _eye_meshes := {}
+
+
+## What shines in the figure's mask (its `ember` surface, near the head's front) as a mesh whose normals point out from
+## the middle of each eye or mark, so that FOE_MASK can make each larger where it is; null if nothing shines.
+static func _eyes(body: MeshInstance3D) -> ArrayMesh:
+	var id := body.mesh.get_instance_id()
+	if _eye_meshes.has(id):
+		return _eye_meshes[id]
+	var out: ArrayMesh = null
+	for si in body.mesh.get_surface_count():
+		var m := body.mesh.surface_get_material(si) as ShaderMaterial
+		var glow: Variant = m.get_shader_parameter("glow") if m != null else null
+		if glow == null or float(glow) <= 0.0:
+			continue
+		var arr := body.mesh.surface_get_arrays(si)
+		var at: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var spots: Array = []  # [middle, how many points]
+		var mine := PackedInt32Array()
+		for p in at:
+			var own := -1
+			for i in spots.size():
+				if p.distance_to(spots[i][0]) < 0.075 and (absf(p.x) < 0.012 or signf(p.x) == signf(spots[i][0].x) or absf(spots[i][0].x) < 0.012):
+					own = i
+					break
+			if own < 0:
+				own = spots.size()
+				spots.append([p, 0])
+			spots[own][1] += 1
+			spots[own][0] = (spots[own][0] as Vector3).lerp(p, 1.0 / spots[own][1])
+			mine.append(own)
+		var dirs := PackedVector3Array()
+		for i in at.size():
+			var d: Vector3 = at[i] - spots[mine[i]][0]
+			dirs.append((d * Vector3(1, 1, 0.2)).normalized() * Vector3(1.0, 0.6, 1.0) if d.length() > 0.001 else Vector3.ZERO)
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = at
+		a[Mesh.ARRAY_NORMAL] = dirs
+		a[Mesh.ARRAY_BONES] = arr[Mesh.ARRAY_BONES]
+		a[Mesh.ARRAY_WEIGHTS] = arr[Mesh.ARRAY_WEIGHTS]
+		a[Mesh.ARRAY_INDEX] = arr[Mesh.ARRAY_INDEX]
+		out = ArrayMesh.new() if out == null else out
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if arr[Mesh.ARRAY_BONES].size() / at.size() == 8 else 0)
+	_eye_meshes[id] = out
+	return out

@@ -138,6 +138,12 @@ func _buttons() -> bool:
 	return bool(Run.data.get("buttons", false))
 
 
+## The arrow keys are swipes, as in the halls' puzzles (dungeon_hud.gd): a cut, a parry or the finishing blow that way.
+const CUTS := {KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}
+var _by_keys := false  # the last cut was an arrow key's: the prompts say PRESS, not DRAG
+var _turn_to := 0  # which of the others TAB faces next
+
+
 func _input(event: InputEvent) -> void:
 	Look.saw(event)
 	if event is InputEventScreenTouch:
@@ -152,13 +158,23 @@ func _input(event: InputEvent) -> void:
 			_trail.append({"p": event.position, "t": 0.0})
 			var v: Vector2 = event.position - _swipe_start
 			if v.length() >= SWIPE_MIN:
+				_by_keys = false
 				duel.input_swipe(v)
 
 				_swipe_start = event.position
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
-			KEY_A, KEY_LEFT: duel.input_dodge(-1)
-			KEY_D, KEY_RIGHT: duel.input_dodge(1)
+			KEY_A: duel.input_dodge(-1)
+			KEY_D: duel.input_dodge(1)
+			KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN:
+				_by_keys = true
+				duel.input_swipe(CUTS[event.keycode] * 120.0)
+			KEY_TAB:
+				# One swap after another goes round them all.
+				if duel.started and not duel.paused and not duel.others.is_empty():
+					_turn_to %= duel.others.size()
+					duel.switch_target(_turn_to)
+					_turn_to += 1
 			KEY_SPACE:
 				if duel.lock >= 0.0:
 					duel.input_lock_push()
@@ -665,7 +681,7 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		var xp := 0.65 + 0.35 * sin(_clock * 14.0)
 		if Look.cel():
 			var at := Vector2(s.x * 0.5, s.y * 0.56)
-			var action := "DRAG ANY DIRECTION" if _desk() else "SWIPE ANY DIRECTION"
+			var action := "PRESS ANY ARROW KEY" if _desk() and _by_keys else "DRAG ANY DIRECTION" if _desk() else "SWIPE ANY DIRECTION"
 			_plate(Rect2(at - Vector2(172, 60), Vector2(344, 96)), BLOOD)
 			_text("EXECUTE", at, 60, BONE)
 			_text(action, at + Vector2(0, 25), 22, BONE)
@@ -676,7 +692,7 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 			_text("SWIPE TO EXECUTE", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1.0, 0.72, 0.3, xp))
 	elif duel.e_state == Duel.EState.FINISHER:
 		var pulse := 0.6 + 0.4 * sin(_clock * 12.0)
-		_text("DRAG TO FINISH" if _desk() else "SWIPE TO FINISH", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1, 0.9, 0.6, pulse))
+		_text("PRESS AN ARROW KEY TO FINISH" if _desk() and _by_keys else "DRAG TO FINISH" if _desk() else "SWIPE TO FINISH", Vector2(s.x * 0.5, s.y * 0.52), 60, Color(1, 0.9, 0.6, pulse))
 		if duel.can_spare:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
@@ -979,7 +995,7 @@ func _draw_telegraph(s: Vector2) -> void:
 		return
 	var since: float = duel.stats.time - duel.gesture_from
 	if duel.started and since < 7.0 and not _buttons():
-		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * (0.67 if _desk() else 0.84)), 22, Color(1, 1, 1, 0.85))
+		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG OR ARROW KEYS TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * (0.67 if _desk() else 0.84)), 22, Color(1, 1, 1, 0.85))
 	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
 
@@ -1026,7 +1042,8 @@ func _draw_tutorial(s: Vector2) -> void:
 		return
 	# Above the flask and surge discs, which on a desktop sit at the foot of the screen either side of the middle.
 	var c := Vector2(s.x * 0.5, s.y * 0.67 if Look.cel() else s.y * 0.7)
-	var motion := "DRAG" if _desk() else "SWIPE"
+	var keys: bool = _desk() and _by_keys
+	var motion := "PRESS" if keys else "DRAG" if _desk() else "SWIPE"
 	match hint:
 		"parry":
 			if duel.e_state != Duel.EState.WINDUP:
@@ -1043,7 +1060,7 @@ func _draw_tutorial(s: Vector2) -> void:
 				return
 			msg = "WAIT FOR THE THRUST" if duel.e_timer > Tick.q(Duel.DODGE_IFRAME) else ("PRESS A OR D NOW" if _desk() else ("TAP EITHER DODGE BUTTON NOW" if _buttons() else "TAP EITHER SIDE NOW"))
 		"strike":
-			msg = "%s TO CUT WHILE THE FOE IS OPEN" % motion
+			msg = "%s TO CUT WHILE THE FOE IS OPEN" % ("PRESS THE ARROW KEYS" if keys else motion)
 		"execute":
 			if duel.e_state != Duel.EState.OPEN or duel.open_reason != "posture":
 				return
@@ -1080,7 +1097,7 @@ func _draw_pause(s: Vector2) -> void:
 		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (18 if i in [1, 2, 5, 6] else 22), Color.WHITE)
 	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
-		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
+		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Drag the mouse or press the arrows to strike and parry; A and D dodge, SPACE blocks, Q drinks, F surges, TAB changes foe.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]
