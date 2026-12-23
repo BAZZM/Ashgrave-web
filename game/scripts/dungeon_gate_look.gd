@@ -5,7 +5,7 @@ extends RefCounted
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Mats := preload("res://scripts/mats.gd")
 ## Further than this an entrance is not drawn: it is meant to be come upon.
-const SEEN := 80.0
+const SEEN := 55.0
 
 
 ## What an entrance looks like: a trapdoor in a ring of old stone, and over its far side a gate barely taller than a

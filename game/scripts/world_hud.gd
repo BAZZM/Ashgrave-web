@@ -50,6 +50,8 @@ var _stick_origin := Vector2.ZERO
 var _look_touch := -1
 var _caption := ""
 var _caption_age := 0.0
+## True while something else holds the screen's lower half (a hall's puzzle, dungeon_hud.gd): captions wait their turn.
+var hush := false
 var _clock := 0.0
 var _vignette: GradientTexture2D
 var _note := ""
@@ -417,7 +419,7 @@ func _process(delta: float) -> void:
 		_art_title = false
 	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
 		Run.cutscene().call(&"play_waiting", world)  # a story beat the game reached (cutscene.gd): played once the hero is free
-	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
+	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "" and not hush:
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0
 	if _caption != "":

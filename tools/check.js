@@ -1730,6 +1730,13 @@ for (const id of PLAYER_HALLS) {
     const missed = hall.floors.flatMap((f, n) => f.rooms.filter((q) => !lineOf(seen, new RegExp(`^HALL room=${q.id} .*floor=${n + 1} `))).map((q) => `${n + 1}:${q.id}`));
     if (missed.length) r.notes.push(`rooms not entered: ${missed.join(', ')}`);
     r.notes.push(...seen.filter((l) => /^HALL (SUM|RETRY)/.test(l)));
+    // One hall, its last floor, as if cleared once before: it keeps the first law of its data's `return`.
+    if (r.ok && id === 'still_water') {
+      const law = hall.return[0];
+      const again = await hallRun(ctx, id, { args: ['--hall-level=own', '--seed=1', '--hall-floor=3', '--hall-return=1'], seconds: 900,
+        lines: [new RegExp(`^HALL CLEAR ${id} .*first=false .*law=${law}$`), new RegExp(`^HALL room=.* laws=\\S*${law}`)] });
+      return { ok: again.ok, notes: [...r.notes, 'again, with its law of return:', ...again.notes] };
+    }
     return r;
   }, true);
 }

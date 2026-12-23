@@ -5,6 +5,8 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ##   dark     the dark lanterns
 ##   order    which is lit first, second, ...: indices into `dark`; marked on them in strokes. None: any order
 ##   burn     seconds the flame lasts (6: the burn of the Ember Bolt, duel.gd input_spell)
+##   needs    facts that must be on before the lit lantern gives its flame, e.g. ["foe:keeper"]: until then it is shuttered
+##            (dark), so a flame is never carried into a fight. None: lit from the start
 ##   relight  true: each lantern lit feeds the flame back to full (false)
 ## Out of order, the wrong lantern spits and every one goes dark. A flame that dies leaves the lit ones lit, unless
 ## `keep` is false.
@@ -20,6 +22,8 @@ var _flame := 0.0
 var _fire: Node3D
 var _harm := 0.0
 var _born := false
+var _lamp: MeshInstance3D
+var _open := true
 
 
 ## One dark lantern: its own entity, so that it has its own prompt. Not in dg.pieces.
@@ -36,7 +40,8 @@ class Dark extends "res://scripts/dungeon_piece.gd":
 
 func setup(_dungeon, _data: Dictionary) -> void:
 	_order = (data.get("order", []) as Array).map(func(v): return int(v))
-	dg.build.mesh(_orb(), _post(self, true), Vector3(0, 1.75, 0), dg.build.mat("light"))
+	_open = _ready_now()
+	_lamp = dg.build.mesh(_orb(), _post(self, true), Vector3(0, 1.75, 0), dg.build.mat("light") if _open else ink())
 	for i in (data.dark as Array).size():
 		var p := spot(data.dark[i])
 		var n := node_at(p, rotation.y)
@@ -93,11 +98,20 @@ func burning() -> bool:
 	return _flame > 0.0 or _own_fire()
 
 
+func _ready_now() -> bool:
+	return (data.get("needs", []) as Array).all(func(f): return dg.has_fact(str(f)))
+
+
 func near_prompt() -> String:
+	if not _open:
+		return "" if solved() else "SHUTTERED"
 	return "" if solved() or _own_fire() or _flame > _burn() - 1.0 else "TAKE FLAME"
 
 
 func interact() -> void:
+	if not _open:
+		dg.say("Its shutter is held down. Whoever keeps this room keeps the flame.")
+		return
 	begin_clock()
 	_flame = _burn()
 	_harm = _hurts()
@@ -141,7 +155,11 @@ func _hurts() -> float:
 
 
 func tick(delta: float) -> void:
-	if solved():
+	if not _open and _ready_now():
+		_open = true
+		_lamp.material_override = dg.build.mat("light")
+		dg.sfx.play("spell_fire", -4.0, 0.04)
+	if solved() or not _open:
 		return
 	if _own_fire() != _born:
 		_born = _own_fire()
@@ -211,7 +229,7 @@ func _next() -> int:
 ## The robot presses the dark lanterns itself: a hint can only name the piece's own place. With --hallmiss it first
 ## stands until the flame dies, then goes to the wrong lantern.
 func bot_hint() -> Dictionary:
-	if solved() or _next() < 0:
+	if solved() or _next() < 0 or not _open:
 		return {}
 	if not burning():
 		return {"do": "use"}

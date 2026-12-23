@@ -64,6 +64,7 @@
    "fall_hurt": 0.12,
    "entrance": {"at": [72, 15], "yaw": 180},
    "reward": {"gold": 150, "item": "heron_blade"},
+   "return": ["wind", "no_dodge", "oath"],
    "theme": {"kit": "water", "wall": 4.5},
    "floors": [
     {
@@ -236,6 +237,7 @@
    "fall_hurt": 0.15,
    "entrance": {"at": [-108, -20], "yaw": 0},
    "reward": {"gold": 320, "item": "wickkeepers_hood"},
+   "return": ["oath", "wind", "no_dodge"],
    "theme": {"kit": "vault", "wall": 4.8},
    "floors": [
     {
@@ -322,7 +324,7 @@
       {"id": "lv2_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 6, "link": "lv2_l3", "room": "lv2_court", "pos": [6.4, 0], "label": "The seam"},
       {"id": "lv2_statue", "type": "deflect", "role": "twist", "room": "lv2_court", "pos": [3.8, -5.6], "label": "The statue", "spots": [[-3, 1.5], [2.6, 2]], "targets": [[-4.6, -5.9, 2.0], [-6.6, 3.4, 1.6]], "order": [1, 0], "within": 14, "volley": 2, "look": "gong"},
       {"id": "lv2_shutter", "type": "gate", "role": "test", "room": "lv2_dark", "pos": [-3.1, -3.6], "yaw": 90, "label": "The shutter", "weight": 0.95, "swing": 2.6},
-      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 18, "keep": false}
+      {"id": "lv2_four", "type": "lantern", "role": "twist", "room": "lv2_moths", "pos": [0, 5.6], "label": "The lit lantern", "dark": [[-6, 1], [6, 1], [-4.4, -5.6], [4.4, -5.6]], "order": [3, 0, 1, 2], "burn": 18, "keep": false, "needs": ["foe:lv2_mb", "foe:lv2_mc"]}
      ]
     },
     {
@@ -361,7 +363,7 @@
       {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17},
       {"id": "lv3_forge", "type": "gather", "side": true, "role": "free", "kind": "forge", "level": 10, "work": 4, "needs": ["foe:lv3_breaker", "piece:lv3_twist"], "room": "lv3_ring", "pos": [-5.4, 5.6], "label": "The brazier"},
       {"id": "lv3_beam", "type": "balance", "role": "test", "room": "lv3_blind", "pos": [0, 5], "gusts": 3, "pattern": "LRL", "tip": 0.8},
-      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 13}
+      {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 13, "needs": ["foe:lv3_walker"]}
      ]
     }
    ]
@@ -373,6 +375,7 @@
    "fall_hurt": 0.15,
    "entrance": {"at": [147, -139], "yaw": 0},
    "reward": {"gold": 650, "item": "unwritten_pair"},
+   "return": ["dark", "wind", "no_dodge"],
    "theme": {"kit": "paper", "wall": 4.6},
    "floors": [
     {

@@ -114,6 +114,11 @@ func _ready() -> void:
 	floor_n = int(run.floor)
 	floor_data = (hall.floors as Array)[floor_n - 1]
 	plan = Plan.new(floor_data)
+	if str(run.get("law", "")) != "":
+		# The law a returning hall keeps: in every room but the boss's.
+		for r: Dictionary in plan.rooms.values():
+			if not floor_data.get("ents", []).any(func(e): return e.room == r.id and e.get("rank", "") == "guardian"):
+				r.laws.merge({run.law: {}})
 	Engine.time_scale = base_time()
 	AudioServer.set_bus_mute(0, not Run.data.sound)
 	Run.apply_web_settings(get_viewport())
@@ -263,9 +268,11 @@ func has_fact(fact: String) -> bool:
 	return run.facts.has(fact)
 
 
-## Whether what `d` waits for has happened: every fact of its `opens_on` (or, with "any": true, one of them).
+## Whether what `d` waits for has happened: every fact of its `opens_on` (or, with "any": true, one of them; with "count": n, that many).
 func unlocked(d: Dictionary) -> bool:
 	var need: Array = d.get("opens_on", [])
+	if d.has("count"):
+		return need.reduce(func(n, f): return n + int(has_fact(str(f))), 0) >= int(d.count)
 	if need.is_empty():
 		return not d.get("shut", false)
 	for f in need:
@@ -879,10 +886,14 @@ func _clear() -> void:
 		if item != "" and not Run.data.inventory.has(item):
 			Run.data.inventory.append(item)
 			say("You carry out the %s." % Items.info(item).name)
+	elif str(won.law) != "":
+		var extra := int(round(0.25 * float(gift.get("gold", 0))))
+		Run.data.gold += extra
+		say("%d garlic, for the law the hall kept." % extra)
 	say("%s is quiet. %d:%02d%s." % [place_name(), int(t) / 60, int(t) % 60, ", your best" if won.best and not won.first else ""])
 	if not (won.seals as Array).is_empty():
 		say("Seals earned: %s." % ", ".join(PackedStringArray(won.seals)))
-	print("HALL CLEAR %s t=%.0f first=%s seals=%s" % [id, t, won.first, ",".join(PackedStringArray(won.seals))])
+	print("HALL CLEAR %s t=%.0f first=%s seals=%s%s" % [id, t, won.first, ",".join(PackedStringArray(won.seals)), " law=" + str(won.law) if str(won.law) != "" else ""])
 	if bot != null:
 		bot.cleared(t)
 	go_out()

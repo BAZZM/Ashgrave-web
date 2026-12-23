@@ -403,7 +403,7 @@ the first time a hall is entered, and kept by the browser's cache.
 
 - **What is in it**: `HALL_FILES` in `tools/build.py` (every `dungeon*.gd` but the entrances', `duel_laws.gd`, `hall.tscn`,
   `dungeons.json`, and anything under `game/halls/`). The core pack holds the entrances (`dungeon_gate.gd`; its meshes'
-  script, `dungeon_gate_look.gd`, is read when the hero first comes within 100 m of one), `descent.gd`, and
+  script, `dungeon_gate_look.gd`, is read when the hero first comes within 65 m of one), `descent.gd`, and
   `data/hall_gates.json`, which `build.py` makes from `dungeons.json`: name, level, kit and entrance of each hall.
 - **How it comes**: `Run.home_scene()` sends the hero to `descent.tscn` whenever a hall is due and the pack is not in. That
   scene asks the page (`__ag.halls(true)`), which fetches it and copies it into the engine's file system as `halls.pck`;
@@ -414,6 +414,19 @@ the first time a hall is entered, and kept by the browser's cache.
   the preloads). A phone holds the pack's bytes (0.3 MB) outside the wasm heap while the page is open.
 - **Checks**: `hall-pack` (the land fetches nothing; a refused fetch is told; try again; back) and `budget`: 0.25 MB gzip, three
   times what three halls and all their scripts took (0.08), about a second on a slow phone line.
+
+**What the halls cost the land** (23 Dec 2026, phone tier, malloc in use, MB; the land stops repeat to 0.02 from run to run):
+
+| | village | meadow | forest | marsh | quarry |
+|---|---|---|---|---|---|
+| dev (f4c2e38) | 68.4 | 69.0 | 67.0 | 67.5 | 67.8 |
+| halls | 64.1 | 64.6 | 62.6 | 63.1 | 63.4 |
+| dev with the text dropped too | 63.8 | 64.3 | 62.3 | 62.8 | 63.1 |
+
+The 4.7 MB is `perf.gd` letting go of the text of compiled scripts (`_drop_source`, taken as it stands from the solid-ground
+branch, fe62c12, so the two merge clean). Like for like the halls add 0.3 MB: 0.09 the entrances' script and their three
+nodes, 0.08 the bosses and items in `foes.json`, `items.json`, `loot.json`, `rig.json` and `art.json`, 0.05 the lines in `run.gd`, 0.10 those in the HUD, the land
+and `perf.gd`.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

@@ -3,7 +3,7 @@ extends RefCounted
 ##   halls = {"here": "<hall id>" or "",            the hall the hero stands in
 ##            "runs": {<hall id>: run},             a hall entered and not yet cleared: it goes on where it was left
 ##            "done": {<hall id>: {"clears", "best" (seconds), "seals": [...], "last": record of the last clear}}}
-##   run = {"floor", "at" (the shrine rested at, "" for the floor's start), "t" (seconds), "facts": {name: true},
+##   run = {"law" (a hall cleared before: the law it keeps this time, one of its data's `return`), "floor", "at" (the shrine rested at, "" for the floor's start), "t" (seconds), "facts": {name: true},
 ##          "gone": [ids of fallen foes and opened chests], "spared": [foe ids], "pieces": {piece id: its state}, "rows": [row]}
 ##   row = {"floor", "room", "at" (run time on first entering), "t", "dmg", "falls", "tries", "flasks"}
 ## Static functions only; loaded with the hall. Everything read back from a save goes through int() or float(): JSON
@@ -33,6 +33,11 @@ static func run_of(id: String) -> Dictionary:
 	var r: Variant = runs.get(id)
 	var fresh := new_run()
 	if not (r is Dictionary):
+		# A hall cleared before keeps one more law, the next of its list each time.
+		var again: Array = table()[id].get("return", [])
+		var clears := int(done(id).get("clears", 0))
+		if clears > 0 and not again.is_empty():
+			fresh["law"] = str(again[(clears - 1) % again.size()])
 		runs[id] = fresh
 		return fresh
 	for k in fresh:
@@ -62,7 +67,7 @@ static func leave() -> void:
 static func record(id: String) -> Dictionary:
 	var r: Variant = _sub("runs").get(id)
 	if r is Dictionary:
-		return {"id": id, "t": float(r.get("t", 0.0)), "cleared": false, "rows": (r.get("rows", []) as Array).duplicate(true)}
+		return {"id": id, "t": float(r.get("t", 0.0)), "law": str(r.get("law", "")), "cleared": false, "rows": (r.get("rows", []) as Array).duplicate(true)}
 	var last: Variant = done(id).get("last")
 	return (last as Dictionary).duplicate(true) if last is Dictionary else {"id": id, "t": 0.0, "cleared": false, "rows": []}
 
@@ -100,7 +105,7 @@ static func clear(id: String) -> Dictionary:
 	var r := run_of(id)
 	var d := done(id).duplicate(true)
 	var t := float(r.t)
-	var out := {"first": int(d.get("clears", 0)) == 0, "best": t < float(d.get("best", INF)), "seals": []}
+	var out := {"law": str(r.get("law", "")), "first": int(d.get("clears", 0)) == 0, "best": t < float(d.get("best", INF)), "seals": []}
 	var held: Array = d.get("seals", [])
 	for s in seals(id, r):
 		if not held.has(s):
@@ -149,6 +154,9 @@ static func boot() -> void:
 			for it in a.trim_prefix("--equip=").split(","):
 				Run.data.inventory.append(it)
 				Run.equip(it)
+		elif a.begins_with("--hall-return="):  # as if it had been cleared that many times
+			_sub("done")[id] = {"clears": int(a.trim_prefix("--hall-return=")), "best": 9999.0, "seals": [], "last": {}}
+			_sub("runs").erase(id)
 	Run.title_seen = true
 	enter(id)
 	if floor_n > 0:

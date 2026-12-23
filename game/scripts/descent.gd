@@ -42,6 +42,7 @@ func _go() -> void:
 		Run.hall_arg = false
 		(load("res://scripts/dungeon_save.gd") as GDScript).call(&"boot")
 	Run.hall_arg = false
+	Perf.set(&"_scripts", PackedStringArray())  # it lists the scripts whose text it lets go of once: the halls' are new
 	get_tree().change_scene_to_file.call_deferred(Run.home_scene())
 
 

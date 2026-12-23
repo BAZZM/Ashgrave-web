@@ -380,6 +380,9 @@ def dungeons(dn, all_items, mats, foes):
         if gift.get("item", "") not in ("", *all_items):
             err("%s: reward item %r is not an item" % (at, gift["item"]))
         # Rows of the record, facts and `gone` are kept by id alone, so an id is used once in a whole hall.
+        for law in h.get("return", []):
+            if law not in laws:
+                err("%s: return law %r is not in duel_laws.gd LAWS" % (at, law))
         rooms_all, ids_all, facts, waits, exits = set(), set(), set(), [], 0
         for n, f in enumerate(h.get("floors", []), 1):
             fl = "%s floor %d" % (at, n)
@@ -493,9 +496,11 @@ def dungeons(dn, all_items, mats, foes):
             err("%s: no exit that clears the hall" % at)
         # A fact with one of the core's names must have its source; any other name is one a piece makes up.
         for where, d in waits:
-            for fact in d.get("opens_on", []):
+            if "count" in d and not 1 <= d["count"] <= len(d.get("opens_on", [])):
+                err("%s: count is from 1 to the length of opens_on" % where)
+            for fact in d.get("opens_on", []) + d.get("needs", []):
                 if not isinstance(fact, str) or (fact.split(":")[0] in ("piece", "foe", "chest", "room", "door") and fact not in facts):
-                    err("%s: opens_on %r, which nothing in the hall turns on" % (where, fact))
+                    err("%s: opens_on or needs %r, which nothing in the hall turns on" % (where, fact))
 
 
 # The effect shapes game/scripts/fx.gd draws (tools/fx_prep.py makes them); no data row names them.

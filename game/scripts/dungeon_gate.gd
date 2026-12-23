@@ -5,8 +5,8 @@ extends RefCounted
 ## the land, or `place` (a Land.PLACES id, whose ground is kept clear of trees) and `at` as an offset from it. One with
 ## `needs_place` stands only when the land has that place; `"test": true` only with the game argument --hall-gates.
 
-## An entrance's meshes are made when the hero first comes this near (it is seen from 80 m: dungeon_gate_look.gd).
-const NEAR := 100.0
+## An entrance's meshes are made when the hero first comes this near (it is seen from 55 m: dungeon_gate_look.gd).
+const NEAR := 65.0
 
 
 static func _place(id: String) -> Dictionary:
