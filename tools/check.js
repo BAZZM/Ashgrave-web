@@ -1868,6 +1868,17 @@ function soakVerdict(lines) {
   return { bad, notes };
 }
 
+// Playwright has the browser keep the body of every file a page fetches, in the page's own process, up to about 200 MB
+// (measured 23 Dec 2026: 1,000 fetches of 300 KB, 257 MB with Playwright and level, 90 MB in the same browser without it).
+// No player has that. Filled to its limit before the first reading, it stands still, and pss_renderer shows the game's own growth.
+async function fillNetworkLog(page) {
+  await page.evaluate(async () => {
+    const pack = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/game_[0-9a-f]+\.wasm/.test(n));
+    if (!pack) return;
+    for (let i = 0; i < 70; i++) await (await fetch(pack, { cache: 'no-store' })).arrayBuffer();
+  }).catch(() => {});
+}
+
 scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cycle and peaks under the limits in docs/PERF_BUDGET.md', async (ctx) => {
   const relay = await ctx.newRelay();
   // First the title on a phone-shaped page at devicePixelRatio 3: the canvas and full-size buffers.
@@ -1889,6 +1900,7 @@ scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cy
   const cycles = Math.max(5, Number(process.env.SOAK_CYCLES) || 5);
   const limitS = 3600 * Math.ceil(cycles / 5);
   await c.start(ctx.base, ['--soak', `--soak-cycles=${cycles}`], [relay.url]);
+  await fillNetworkLog(c.page);
   const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), limitS);
   const notes = errorNotes([c]);
   if (r !== 'ok') notes.push(`no SOAK done within ${limitS}s (${r})`);
