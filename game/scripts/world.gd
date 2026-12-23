@@ -742,20 +742,46 @@ func unstuck() -> bool:
 	return _free("manual")
 
 
+## How far from the hero along `back` (a level direction) the camera can stand, up to `far`: short of the first wall, with
+## room for the lens, and in front of a column.
+func _clear_back(back: Vector3, far: float) -> float:
+	if theme.special == "open":
+		return far
+	var side := Vector2(back.z, -back.x) * 0.25
+	var at := Vector2(hero_pos.x, hero_pos.z)
+	var dir := Vector2(back.x, back.z)
+	var d := 0.0
+	while d < far:
+		var p := at + dir * (d + 0.35)
+		if not (_inside(p) and _inside(p + side) and _inside(p - side)):
+			break
+		d += 0.1
+	d = minf(d, far)
+	for c: Vector3 in COLUMNS:
+		var to := Vector2(c.x, c.z) - at
+		var along := to.dot(dir)
+		if along > 0.0 and absf(to.cross(dir)) < 0.6:
+			d = minf(d, maxf(along - 0.8, 0.0))
+	return maxf(d, 0.15)
+
+
 func _update_camera(delta: float) -> void:
 	var yaw := cam_yaw + (PI + 0.55 + sin(_t * 0.25) * 0.35 if not started else 0.0)
 	var back := Vector3(sin(yaw), 0, cos(yaw))
 	var showcase: bool = hud != null and hud.screen in ["bag", "shop"]
 
-	var want := hero_pos + back * 0.9 + Vector3(0, 3.4, 0)
-	var dists: Array = [3.3, 2.6, 2.0] if showcase else [5.2, 4.2, 3.2, 2.4, 1.6]
-	for d: float in dists:
-		var c := hero_pos + back * d
-		if theme.special == "open" or _inside(Vector2(c.x, c.z)):
-			want = c + Vector3(0, 1.35 if showcase else 1.7 + d * 0.24, 0)
-			break
-	cam.position = cam.position.lerp(want, clampf(delta * 8.0, 0.0, 1.0))
-	cam.look_at(hero_pos + Vector3(0, 1.15 if showcase else 1.5, 0))
+	var far := 3.3 if showcase else 5.2
+	var d := _clear_back(back, far)
+	# With the hero's back to a wall the camera stays in the room: it rises and looks down past them.
+	var near := 1.0 - smoothstep(0.9, 2.0, d)
+	cam.position = cam.position.lerp(hero_pos + back * d + Vector3(0, lerpf(1.35 if showcase else 1.7 + d * 0.24, 3.4, near), 0), clampf(delta * 8.0, 0.0, 1.0))
+	# On its way there it may not cut through a wall either.
+	var off := Vector3(cam.position.x - hero_pos.x, 0, cam.position.z - hero_pos.z)
+	var reach := off.length()
+	if reach > 0.01:
+		off *= minf(1.0, _clear_back(off / reach, reach) / reach)
+	cam.position = Vector3(hero_pos.x + off.x, cam.position.y, hero_pos.z + off.z)
+	cam.look_at(hero_pos + Vector3(0, 1.15 if showcase else 1.5, 0) - back * near * 0.7)
 
 	cam.h_offset = lerpf(cam.h_offset, 1.45 if showcase else 0.0, clampf(delta * 8.0, 0.0, 1.0))
 	_show_light.visible = showcase

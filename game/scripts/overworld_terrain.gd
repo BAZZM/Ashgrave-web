@@ -893,12 +893,13 @@ const EAVES := 0.7
 
 ## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
 ## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
-## inside it. 1 when nothing is in the way.
-func clear_line(from: Vector3, to: Vector3) -> float:
+## inside it. 1 when nothing is in the way. eaves: how far past its walls a roof counts; 0 also leaves out
+## what the player built, which gives way to the camera by itself.
+func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 	var d := Vector2(to.x - from.x, to.z - from.z)
 	var l2 := d.length_squared()
 	var o2 := Vector2(from.x, from.z)
-	var best: float = 1.0 if ow.build == null else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
+	var best: float = 1.0 if ow.build == null or eaves <= 0.0 else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
 	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0 and o2.distance_to(Land.SPA) > Land.SPA_R + 8.0:
@@ -915,7 +916,13 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 		var gate := false
 		for g in Land.GATES:
 			gate = gate or absf(angle_difference(atan2(at.y, at.x), float(g))) < Land.GATE_HALF * 0.8
-		if tw > 0.0 and tw < best and not gate:
+		if (oc.length() > rr) == inside and qb * (1.0 if inside else -1.0) > 0.0:
+			tw = 0.0  # the hero stands against it, nearer than the camera may come
+			at = oc
+			least = 0.1
+			for g in Land.GATES:
+				gate = gate or absf(angle_difference(atan2(at.y, at.x), float(g))) < Land.GATE_HALF * 0.8
+		if tw >= 0.0 and tw < best and not gate:
 			best = tw
 	var c := _chunk_of(from)
 	for dx in [-1, 0, 1]:
@@ -935,11 +942,26 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 						best = t0
 			for s in ch.solids:
 				if s[7] + s[8] > from.y + CAM_OVER:
-					best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z)))
-					if s[8] > 0.0:
+					var wall: float = Solids.enter(s, o2, Vector2(to.x, to.z))
+					best = minf(best, wall)
+					if wall < 0.3:
+						least = minf(least, 0.12)  # the hero's back is to a house: close behind them rather than in it
+					if s[8] > 0.0 and eaves > 0.0:
 						# A roof reaches past its walls: the camera stopped, or stood beside the house, with its eaves across the view.
-						best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z), EAVES))
+						best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z), eaves))
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
+
+
+## The lowest edge of a roof over (x, z), its overhang counted, or INF: the camera beside a house stays below it.
+func eave_over(x: float, z: float) -> float:
+	var best := INF
+	for s in _solids_near(Vector3(x, 0, z)):
+		if s[8] > 0.0 and s[7] < best:
+			var dx: float = x - s[0]
+			var dz: float = z - s[1]
+			if absf(dx * s[2] - dz * s[3]) < s[4] + EAVES and absf(dx * s[3] + dz * s[2]) < s[5] + EAVES:
+				best = s[7]
+	return best
 
 
 ## Whether a body may not be at p. min_r: round obstacles smaller than this radius are ignored (a jump passes over them;

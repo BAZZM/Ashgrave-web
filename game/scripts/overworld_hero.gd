@@ -980,12 +980,20 @@ func _camera(delta: float) -> void:
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
 	if _on or _air:
 		want.y = maxf(want.y, float(ow.terrain.top_under(want.x, want.z, want.y)) + 1.0)  # not in the roof the hero is on
+	elif not showcase:
+		want.y = minf(want.y, maxf(float(ow.terrain.eave_over(want.x, want.z)) - 0.7, ow.hero_pos.y + 1.9))  # beside a house: under its eaves, not in them
 	# The cel title: low behind the heir and looking up, so roofs, keep and moon fill the view under the name.
 	var up := 0.0
 	if not ow.started and Look.cel():
 		want.y = maxf(ow.hero_pos.y + 1.5, Land.height(want.x, want.z) + 0.8)
 		up = 1.9
 	ow.cam.position = ow.cam.position.lerp(want, clampf(delta * (CAM_FOLLOW + CAM_FOLLOW_RUN * _run), 0.0, 1.0))
+	if ow.started and not showcase:
+		# Behind a dash or a landing the camera is still on its way: it may not go there through a house or the town wall.
+		var at: Vector3 = ow.cam.position
+		var k: float = ow.terrain.clear_line(ow.hero_pos, at, 0.0)
+		if k < 1.0:
+			ow.cam.position = Vector3(lerpf(ow.hero_pos.x, at.x, k), at.y, lerpf(ow.hero_pos.z, at.z, k))
 	ow.cam.look_at(ow.hero_pos + lean + Vector3(0, 1.15 if showcase else 1.6 + Look.cam_lift() + up, 0))
 	ow.cam.fov = lerpf(lerpf(FOV, FOV_SPRINT, sprint), FOV_DASH, kick)
 	ow.cam.h_offset = lerpf(ow.cam.h_offset, 1.45 if showcase else 1.3 if up > 0.0 else 0.0, clampf(delta * 8.0, 0.0, 1.0))
