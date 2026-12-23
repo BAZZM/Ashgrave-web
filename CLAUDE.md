@@ -42,6 +42,8 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/dungeon*.gd`, `duel_laws.gd`, `game/data/dungeons.json`, `game/scenes/hall.tscn`, `game/halls/` (modelled pieces, `.glb`) — the dungeon halls, in a pack
     of their own that `descent.gd` fetches when one is entered (`--hall=<id>` to test); only `dungeon_gate*.gd` (the entrances) is core.
     Never `preload` the rest from a core script. `docs/DUNGEONS.md`, "Technical contract".
+  - `docs/GEAR_EFFECTS.md` — a hall's own weapons and armour: effects (`combat_tune.gd` `EFFECTS`, `Run.stats().fx`), fusing, drops
+    (`dungeon_gear.gd`), the skills a door asks for (`dungeons.json` `needs`). Check: `gear` (`gear_bot.gd`).
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.

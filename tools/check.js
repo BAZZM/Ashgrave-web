@@ -456,7 +456,7 @@ const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
 const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
-  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test'];
+  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
 function errorNotes(clients) {
@@ -540,6 +540,19 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
+
+scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then a duel each where a bot bleeds, burns, mends, takes a blow on a paper double and wards', async (ctx) => {
+  const wants = [
+    [['--autoplay=gather', '--gear-test'], /^GEARTEST DONE/, (lines) => {
+      const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
+      return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^GEARTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^GEARTEST ok/.test(l)).length > 30 ? null : 'the rules did not all run');
+    }],
+    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.6', '--equip=unwritten_pair,heron_kasa,heron_robe,heron_lily', '--fx=bleed,double,frost_ward'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX mended=[1-9].* bled=[1-9].* doubles=[1-9].* warded=[1-9]/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+  ];
+  const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));
+  return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
+});
 
 scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
   args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
@@ -2250,7 +2263,7 @@ scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an
   const relay = await ctx.newRelay();
   const c = await ctx.client('hall-pack');
   c.quality = 'safe';
-  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5 });
+  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5, skills: { blade: 5000, guard: 5000, agility: 5000 } });  // enough for the door
   const notes = [];
   const asked = [];
   let refuse = true;

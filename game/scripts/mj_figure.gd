@@ -412,7 +412,11 @@ static func _read_manifest() -> void:
 ## without `?outfit=` has none: it wears the wear table).
 func _outfit_name() -> String:
 	var kind := str(_rv.get(&"_rig_kind"))
-	return _outfit if _outfit_forced and kind == "hero" else ("" if kind == "hero" else kind)  # `?outfit=` dresses the hero only
+	if kind == "hero":
+		return _outfit if _outfit_forced else ""  # `?outfit=` dresses the hero only
+	# A foe met in a dungeon hall wears that hall's version of its clothes, where the manifest has one.
+	var there := "%s@%s" % [kind, Run.hall()]
+	return there if _man_outfits.has(there) else kind
 
 
 ## models/anims_mj.glb: the game's 27 clips under KayKit's names on KayKit's skeleton, made from motion-captured clips for
@@ -1118,8 +1122,23 @@ func _tier_blade() -> void:
 	var wid := str(eq.get("weapon", ""))
 	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
 		return
-	_wname = "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]
+	_wname = str(_wear_row("weapons").get(wid, "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]))
 	_fetch_file("weapons.json", _weapon_table)
+
+
+## A part of the hero's wear table (models/mod_wear.json), {} without it.
+func _wear_row(part: String) -> Dictionary:
+	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	return t.get(part, {}) if t is Dictionary else {}
+
+
+## The wear table's own colours for an item (`item_dyes`: swatch to hex), as _cel takes them.
+func _item_dyes(id: String) -> Dictionary:
+	var out := {}
+	var row: Dictionary = _wear_row("item_dyes").get(id, {})
+	for swatch: String in row:
+		out[swatch] = [Color.html(str(row[swatch])), 1.0]
+	return out
 
 
 func _weapon_name() -> String:
@@ -1173,7 +1192,7 @@ func _weapon_model() -> void:
 	# Fit the striking edge from the palm out. A long pommel must never
 	# shorten a tier blade. Keep the hilt narrower than the length gain.
 	var fitted := rot.scaled(Vector3.ONE * k)
-	if _mod and _hero and _wname != "":
+	if _mod and _hero and _wname.contains("_t"):
 		var reach := 0.83 if _wname.begins_with("greatsword") else (0.88 if _wname.begins_with("twin") else 0.80)
 		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
 		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
@@ -1184,7 +1203,9 @@ func _weapon_model() -> void:
 	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
-	_tint = _look_tint() if _mod else {}
+	_tint = _look_tint().duplicate() if _mod else {}
+	if _hero:
+		_tint.merge(_item_dyes(str((_rv.get(&"_eq") as Dictionary).get("weapon", ""))) if _rv.get(&"_eq") is Dictionary else {}, true)
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		# Keep the body silhouette on Safe. The blade's fine inlays and
 		# studs need no extra back-face pass at phone resolution.
@@ -1229,9 +1250,8 @@ func _offhand_old(hide_it: bool) -> MeshInstance3D:
 
 ## The hero's shield, when the wear table names a model for it (`shields`); the older shields are not drawn on this body.
 func _shield() -> void:
-	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
 	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
-	var what := str((t.get("shields", {}) as Dictionary).get(str(eq.get("shield", "")), "")) if t is Dictionary else ""
+	var what := str(_wear_row("shields").get(str(eq.get("shield", "")), ""))
 	if what != "":
 		_fetch_file("weapons.json", _offhand_file.bind(what))
 
@@ -1255,8 +1275,12 @@ func _offhand_model(what: String) -> void:
 	holder.transform = old.transform * Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO)
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
+	_tint = _outfit_dyes if _outfit_name().contains("@") else {}  # a hall's foes: shields in its colours too
+	if _hero and _rv.get(&"_eq") is Dictionary:
+		_tint = _item_dyes(str((_rv.get(&"_eq") as Dictionary).get("shield", "")))
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_cel(mi, not _light)
+	_tint = {}
 	old.visible = false
 
 
@@ -1514,7 +1538,7 @@ func _wear() -> void:
 	var pieces := _hide_slots(_outfit_pieces())
 	_bones0 = _msk.get_bone_count()
 	if _lean and "--mjnomerge" not in OS.get_cmdline_user_args():
-		_made_key = "%s|%s|%s|%s" % [",".join(PackedStringArray(pieces)), _stat_build(), _look_tint(), _hull()]
+		_made_key = "%s|%s|%s|%s" % [",".join(PackedStringArray(pieces)), _stat_build(), [_look_tint(), _dyed], _hull()]
 		if _made.has(_made_key):
 			_wear_made(_made[_made_key])
 			return
@@ -1562,6 +1586,8 @@ func _hide_slots(pieces: Array) -> Array:
 ## `id_has`, or whose look has one of the `look` values, as Items.hero_look gives `helm: great`), then `items` rows by
 ## exact id. `?outfit=NAME`, or no table, wears OUTFITS instead.
 var _outfit_dyes := {}
+## The hero's pieces an item with its own colours brought: piece to item id.
+var _dyed := {}
 var _wear_src := ""
 func _outfit_pieces() -> Array:
 	_wear_src = "outfit " + _outfit
@@ -1596,6 +1622,8 @@ func _outfit_pieces() -> Array:
 			for sl in row.wear:
 				by_slot[sl] = _as_list(row.wear[sl])
 			why.append("%s kind" % row.get("slot", "?"))
+	_dyed = {}
+	var own: Dictionary = t.get("item_dyes", {})
 	var items: Variant = t.get("items", {})
 	if items is Dictionary:
 		for item_slot in eq:
@@ -1603,6 +1631,9 @@ func _outfit_pieces() -> Array:
 			if w is Dictionary:
 				for sl in w:
 					by_slot[sl] = _as_list(w[sl])
+					if own.has(str(eq[item_slot])):
+						for pc in by_slot[sl]:
+							_dyed[pc] = str(eq[item_slot])
 				why.append(str(eq[item_slot]))
 	if _is_me():
 		Lineage.dress(by_slot, eq, _try_on)
@@ -1632,7 +1663,7 @@ func _stat_build() -> Dictionary:
 	var out := {}
 	if not _is_me():
 		# A foe, or a forced outfit on someone else: the outfit's own build.
-		var o: Variant = _man_outfits.get(str(_rv.get(&"_rig_kind")))
+		var o: Variant = _man_outfits.get(_outfit_name())
 		return o.get("default_build", {}) if o is Dictionary else out
 	var top := maxi(Craft.MAX_LEVEL, 2)
 	var lv := {}
@@ -1749,7 +1780,7 @@ func _piece(file: String) -> void:
 			mi.transform = Transform3D.IDENTITY
 			mi.skin = skin
 			mi.skeleton = mi.get_path_to(_msk)
-			_tint = _look_tint() if _mod else {}
+			_tint = _look_tint().duplicate() if _mod else {}
 			# Dye the heir's clothes only. Leave the whites of the eyes, face
 			# markings and blade inlay alone even where the swatches are shared.
 			if _mod and _is_me() and not file.begins_with("mod_head_") and not file.begins_with("mod_face_"):
@@ -1759,6 +1790,9 @@ func _piece(file: String) -> void:
 				if file.begins_with("mod_arms_") or file.begins_with("mod_neck_"):
 					_tint["ember"] = [Color("#946449").lerp(glow_colour(_try_on), 0.18), 1.0]
 					_tint["matte_trim"] = true
+			var of := str(_dyed.get(file.trim_prefix("mod_").trim_suffix(".glb"), ""))
+			if of != "":
+				_tint.merge(_item_dyes(of), true)
 			_cel(mi, _hull())
 			_tint = {}
 			_mod_meshes.append(mi)
@@ -1833,12 +1867,12 @@ func _finish(t_worn: int) -> void:
 	if _hero:
 		_tier_blade()
 		_shield()
-	elif _man_outfits.get(str(_rv.get(&"_rig_kind"))) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
+	elif _man_outfits.get(_outfit_name()) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
 		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
-		_wname = str(_man_outfits[str(_rv.get(&"_rig_kind"))].get("weapon", ""))
+		_wname = str(_man_outfits[_outfit_name()].get("weapon", ""))
 		if _wname != "":
 			_fetch_file("weapons.json", _weapon_table)
-		var other: Variant = _man_outfits[str(_rv.get(&"_rig_kind"))].get("offhand")
+		var other: Variant = _man_outfits[_outfit_name()].get("offhand")
 		if other is String and other == "":
 			_offhand_old(true)
 		elif other is String:

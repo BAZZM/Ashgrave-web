@@ -60,6 +60,8 @@
   "still_water": {
    "name": "Hall of Still Water",
    "level": 4,
+   "needs": {"blade": 4, "agility": 3},
+   "strikes": "frost",
    "par": 1200,
    "fall_hurt": 0.12,
    "entrance": {"at": [72, 15], "yaw": 180},
@@ -233,6 +235,8 @@
   "lantern_vault": {
    "name": "The Lantern Vault",
    "level": 10,
+   "needs": {"blade": 10, "guard": 10},
+   "strikes": "ember",
    "par": 1320,
    "fall_hurt": 0.15,
    "entrance": {"at": [-108, -20], "yaw": 0},
@@ -371,6 +375,7 @@
   "paper_keep": {
    "name": "The Paper Keep",
    "level": 16,
+   "needs": {"blade": 16, "guard": 14},
    "par": 1500,
    "fall_hurt": 0.15,
    "entrance": {"at": [147, -139], "yaw": 0},
@@ -520,6 +525,8 @@
   "twelve": {
    "name": "The Twelve Below",
    "level": 20,
+   "needs": {"blade": 20, "guard": 18, "agility": 10},
+   "strikes": "frost",
    "par": 1500,
    "fall_hurt": 0.12,
    "entrance": {"needs_place": "apostles", "place": "apostles", "at": [0, 0], "yaw": 0},

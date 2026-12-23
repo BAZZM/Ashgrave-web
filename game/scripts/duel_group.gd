@@ -684,6 +684,7 @@ func _strike_as(row: Dictionary) -> void:
 		_answered(b, "dodge")
 		return
 	var dir := AttackDef.Dir.RIGHT if float(row.side) > 0.0 else AttackDef.Dir.LEFT
+	d.hit_by = row.def
 	var dmg := minf(float(b.damage), d.player_max_hp * num("flank_most"))
 	if d.warded:
 		# The Ward spell takes the whole beat, a seal too.
@@ -705,6 +706,7 @@ func _strike_as(row: Dictionary) -> void:
 			d._hurt(dmg * 0.6, dir, "guard")
 			d.posture.p_check_break()
 		_damage_by(row.role)
+		d.hit_by = null
 		return
 	if b.need != "" and Time.get_ticks_msec() - int(d.grade.get("ms", -9999)) > int(float(b.wind) * 1000.0 / maxf(Engine.time_scale, 0.05)):
 		_grade("none", Vector2.ZERO, b)
@@ -714,6 +716,7 @@ func _strike_as(row: Dictionary) -> void:
 	if dmg > 0.0 and d.result == "":
 		d._hurt(dmg, dir, "shot" if b.kind == "shot" else ("heavy" if b.heavy else ""))
 	_damage_by(row.role)
+	d.hit_by = null
 
 
 ## duel.gd's input_swipe asks here first. True: the swipe was spent on a flank's beat. One swipe answers the soonest

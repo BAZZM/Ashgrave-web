@@ -144,6 +144,19 @@ WEAR = {
                      scale=1.0, dyes="skin:B4BDBD cloth_soot:"+SOOT, default_build=dict(lean=.6)),
     "slinger": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
                      scale=1.0, default_build=dict(lean=.7)),
+    # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
+    "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
+                  under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
+                  dyes="cloth_slate:E2DCCB cloth_navy:2C3557 cloth_bone:C8D4DE leather:D9DEE0 iron_grey:9DB2C8 blood_dark:D23A2A ember:3FE0B0"),
+    "wickkeeper": whole("moon_seer", "seer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="lantern_crook", offhand="",
+                        scale=1.12, default_build=dict(lean=.5, narrow_waist=.2),
+                        dyes="cloth_slate:A3442B robe_charcoal:33242B cloth_soot:241C24 cloth_bone:E8C98E ember:FFB347 iron_grey:D9A441"),
+    "unwritten": suit("fox", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
+                      under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.1, default_build=dict(lean=.8, narrow_waist=.5),
+                      dyes="cloth_slate:EFE7D2 cloth_navy:20222E cloth_bone:EFE7D2 leather:E2D8BE iron_grey:20222E blood_dark:20222E ember:D23A2A"),
+    "thirteenth": whole("emperor_king", "emperor", SLEEVE, weapon="nodachi", offhand="", scale=1.2,
+                        default_build=dict(bulk=.6, broad=.9, heavy=.6, thick_arms=.6),
+                        dyes="iron_black:4F565C robe_charcoal:333A44 iron_grey:7C847F verdigris:69768F bone_ivory:A9AEA6 leather:4A5148 cloth_soot:2A2F38"),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
     "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,
@@ -192,6 +205,39 @@ TOWN = {
     "npc_villager1": ("shop", "hachimaki", BELLS, "cloth_navy:3B4A55 cloth_slate:5D6E7A"),
     "npc_villager2": ("weaver", "kerchief", BELLS, "cloth_slate:7E6644 cloth_navy:5C3038"),
 }
+
+# A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
+# (kind@hall; mj_figure.gd `_outfit_name`). Still Water: white straw hats over deep blue, red cords. Lantern Vault: soot and
+# lamp amber. The Paper Keep: paper white and ink. The Twelve Below: moor stone.
+HALLS = {
+    "still_water": (("thrall", "bandit", "poacher", "wight"), {"bandit": "head_poacher_kasa"},
+                    "cloth_slate:4A668C cloth_navy:27304F cloth_bone:DCE4EA leather:D3D9DC iron_grey:9DB2C8 iron_dark:4A5B78 "
+                    "blood_dark:D23A2A cloth_soot:27304F verdigris:5F86A8 robe_charcoal:2C3557"),
+    "lantern_vault": (("poacher", "hexer", "wight", "brute"), {},
+                      "cloth_slate:7E3527 cloth_navy:2E2229 cloth_bone:E2BF86 leather:8A5A34 iron_grey:D9A441 iron_dark:4A3A3C "
+                      "blood_dark:D23A2A cloth_soot:241C24 verdigris:8A5A34 robe_charcoal:33242B ember:FFB347 skin:7A4A3C"),
+    "paper_keep": (("keeper", "hexer", "seer", "brute", "wight"), {},
+                   "cloth_slate:E2DAC5 cloth_navy:2A2C38 cloth_bone:EFE7D2 leather:CFC4A8 iron_grey:B9B09A iron_dark:3A3D4A "
+                   "blood_dark:B3342A cloth_soot:20222E verdigris:A79F8B robe_charcoal:2A2C38 ember:D23A2A skin:CFC4A8"),
+    "twelve": (("keeper", "hexer", "seer"), {},
+               "cloth_slate:69768F cloth_navy:39424E cloth_bone:A9AEA6 leather:59604F iron_grey:7C847F iron_dark:4F565C "
+               "blood_dark:69768F cloth_soot:2A2F38 verdigris:69768F robe_charcoal:39424E ember:3FE0B0"),
+}
+
+
+def halls():
+    """The outfits of HALLS, ready for the manifest."""
+    out = {}
+    for hall, (kinds, heads, dyes) in HALLS.items():
+        for kind in kinds:
+            o = json.loads(json.dumps(WEAR[kind]))
+            if kind in heads:
+                o["pieces"] = [heads[kind] if p.startswith("head_") else p for p in o["pieces"]]
+            o["dyes"] = {**o["dyes"], **dict(pair.split(":") for pair in dyes.split())}
+            out[f"{kind}@{hall}"] = o
+    return out
+
+
 HEALERS = ("mender", "herbalist", "chanter", "bonesetter", "sutra", "tender")  # white robes under their round hat
 
 

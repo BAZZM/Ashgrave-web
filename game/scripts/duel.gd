@@ -130,6 +130,18 @@ var w_trait := ""
 var element := ""
 var burn := 0.0
 var _burn_tick := 0.0
+## What the worn dungeon gear does (Run.stats().fx, Tune.EFFECTS); empty in PvP.
+var gear_fx := {}
+var _test_fx := {}
+## The bleed on the foe faced: damage still to come, and the time to its next share.
+var bleed := 0.0
+var _bleed_tick := 0.0
+## The paper double: 1 is ready to take a landed blow.
+var _double := 0.0
+var _mended := 0.0
+var _mend_say := 0.0
+## Whose blow is landing when it is not the mark's (duel_group.gd): a ward asks what element it strikes with.
+var hit_by: EnemyDef = null
 var chill := 0.0
 
 var ranged_id := ""
@@ -368,6 +380,9 @@ func _ready() -> void:
 				Run.equip(id)
 		elif a.begins_with("--plus="):  # the equipped weapon as combined that many times (after --equip)
 			Run.data.upgrades[String(Run.data.equipped.get("weapon", ""))] = int(a.trim_prefix("--plus="))
+		elif a.begins_with("--fx="):  # --fx=bleed,double: dungeon gear's effects at their last rank, whatever is worn
+			for what in a.trim_prefix("--fx=").split(","):
+				_test_fx[what] = Rules.effect(what, 3)
 		elif a.begins_with("--loop="):
 			Run.data.loop = int(a.trim_prefix("--loop="))
 		elif a.begins_with("--ending="):
@@ -472,6 +487,8 @@ func _ready() -> void:
 	dodge_max = ps.dodge_max
 	dodge_regen = ps.dodge_regen
 	leech = ps.leech
+	gear_fx = (ps.fx as Dictionary).merged(_test_fx, true) if pvp.is_empty() else {}
+	_double = 1.0 if gear_fx.has("double") else 0.0
 	slash_lock = ps.slash_lock
 	break_mult = ps.break_mult
 	perfect_block = ps.perfect_block
@@ -737,6 +754,8 @@ func _tick_player(delta: float) -> void:
 		mana = minf(mana + delta * mana_rate, 100.0)
 	if p_state != PState.DODGE:
 		dodge_charges = minf(dodge_charges + delta * dodge_regen, dodge_max)
+	if not gear_fx.is_empty() and p_state != PState.DEAD and e_state not in [EState.INTRO, EState.FINISHER, EState.DEAD]:
+		_tick_gear(delta)
 	match p_state:
 		PState.DODGE:
 			dodge_elapsed += delta
@@ -746,6 +765,38 @@ func _tick_player(delta: float) -> void:
 			p_timer -= delta
 			if p_timer <= 0.0:
 				_player_ready()
+
+
+## Dungeon armour at work: mending heals all the time, a paper double is folded again.
+func _tick_gear(delta: float) -> void:
+	if gear_fx.has("double"):
+		_double = minf(_double + delta * float(gear_fx.double), 1.0)
+	if gear_fx.has("mending"):
+		var was := p_hp
+		p_hp = minf(p_hp + player_max_hp * float(gear_fx.mending) * delta, player_max_hp)
+		_mended += p_hp - was
+		_mend_say += delta
+		if _mend_say >= float(Tune.EFFECT_FEEL.mend_say):
+			_mend_say = 0.0
+			if _mended >= 1.0:
+				hud.float_text("+%d" % roundi(_mended), player.get_clash_point() + Vector3(-0.35, 0.3, 0), Color("#3FE0B0"))
+				stats["mended"] = float(stats.get("mended", 0.0)) + _mended
+				_mended = 0.0
+
+
+## Bleeding: a cut's share dealt again over a few seconds. No cut of its own (no combo, leech or posture), and it leaves
+## the foe standing at 1: the last blow is the player's.
+func tick_bleed(delta: float) -> void:
+	_bleed_tick -= delta
+	if _bleed_tick > 0.0:
+		return
+	_bleed_tick = float(Tune.EFFECT_FEEL.bleed_step)
+	var part := maxf(bleed * float(Tune.EFFECT_FEEL.bleed_step) / float(Tune.EFFECT_FEEL.bleed_time), 1.0)
+	part = minf(part, bleed)
+	bleed -= part
+	stats["bled"] = float(stats.get("bled", 0.0)) + Rules.side_hit(e_hp, part)
+	hud.float_text(str(ceili(part)), enemy.get_clash_point() + Vector3(randf_range(-0.3, 0.3), 0.6, 0), Color("#D23A2A"))
+	_side_hit(part)
 
 
 func _player_ready() -> void:
@@ -944,6 +995,8 @@ func tell_color() -> Color:
 
 
 func _hurt(dmg: float, dir: int, cause := "") -> void:
+	var by: EnemyDef = hit_by if hit_by != null else def
+	hit_by = null
 	if warded:
 		warded = false
 		hud.banner("WARDED", Color(0.6, 0.75, 1.0), 0.6)
@@ -952,7 +1005,19 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		if fx.cel:
 			DuelFx.Fx.ward(self, fx.cel_feet(player), false)
 		return
+	if _double >= 1.0:
+		_double = 0.0
+		stats["doubles"] = int(stats.get("doubles", 0)) + 1
+		hud.banner("PAPER DOUBLE", Color("#EFE7D2"), 0.7)
+		sfx.play("whoosh", -4.0)
+		fx._burst(player.get_clash_point() + Vector3(0, 0, -0.4), 18)
+		return
 	dmg = law_value("hurt", dmg)
+	var ward := Rules.ward_mult(by.strikes, gear_fx)
+	if ward < 1.0:
+		dmg *= ward
+		stats["warded"] = int(stats.get("warded", 0)) + 1
+		hud.float_text("FIRE WARD" if by.strikes == "ember" else "FROST WARD", player.get_clash_point() + Vector3(0, 0.7, 0), Items.ELEMENT_COLORS[by.strikes])
 	if gap > 0.0:
 		dmg *= 1.0 + (float(Tune.GAP.dmg) + (group.num("gap_dmg") if group != null else 0.0)) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
@@ -1279,7 +1344,7 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if element == "ember":
 		burn = 3.0
 	if bonus != "" and element == "frost":
-		chill = 5.0
+		chill = 5.0 + float(gear_fx.get("chill", 0.0))
 		hud.float_text("CHILLED", enemy.get_clash_point() + Vector3(0, 0.8, 0), Items.ELEMENT_COLORS.frost)
 	if bonus != "":
 		p_hp = minf(p_hp + Rules.heal("ender", "", 0.0, Run.perk("b3")), player_max_hp)
@@ -1316,7 +1381,11 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	stats.sword_dmg += minf(dmg, e_hp)
 	tlog("cut %s %.2f" % [letter, dmg])
 	_damage_enemy(dmg)
-	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0))
+	if gear_fx.has("bleed"):
+		if bleed <= 0.0:
+			_bleed_tick = float(Tune.EFFECT_FEEL.bleed_step)
+		bleed += dmg * float(gear_fx.bleed)
+	posture.e_gain(float(Tune.B1.gain_ender if bonus != "" else Tune.B1.gain_cut) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0) * (1.0 + float(gear_fx.get("quake", 0.0))))
 
 
 func _cut_impact(side: int, v: Vector2, letter: String, ender: bool) -> void:
@@ -1846,6 +1915,8 @@ func _end(outcome: String) -> void:
 				stats.perfect, stats.dodges, stats.best_combo, stats.hits_taken, p_hp, int(reward.get("gold", 0)), stats.execs, slain.size()])
 			print("DUELEND %s hp=%.0f max=%.0f foe_hp=%.0f foe_max=%.0f time=%.1f" % [outcome, p_hp, player_max_hp, e_hp, def.max_hp, stats.time])
 			print("GLANCES %d chance=%.2f" % [int(stats.get("glances", 0)), glance])
+			if not gear_fx.is_empty():
+				print("GEARFX mended=%.1f bled=%.1f doubles=%d warded=%d" % [stats.get("mended", 0.0), stats.get("bled", 0.0), stats.get("doubles", 0), stats.get("warded", 0)])
 			if _bot == "tour" or host != null:
 				proceed("")
 			else:

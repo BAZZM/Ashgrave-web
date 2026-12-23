@@ -54,6 +54,7 @@ static func make_def(id: String) -> EnemyDef:
 	e.weak = f.get("weak", "")
 	e.role = str(f.get("role", ""))
 	e.resist = f.get("resist", "")
+	e.strikes = str(f.get("strikes", ""))
 	e.combos = EnemyDef._combos(f.combos, float(f.damage))
 	e.enraged_combos = EnemyDef._combos(f.get("enraged", []), float(f.damage))
 	e.look = {"style": f.style, "scale": f.scale, "body": f.body, "accent": f.accent}

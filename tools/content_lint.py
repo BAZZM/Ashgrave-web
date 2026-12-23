@@ -115,6 +115,28 @@ def main():
                 err("items: %s has no name" % iid)
             if row.get("set", "") not in ("", *items["sets"]):
                 err("items: %s is of set %r, which is not in sets" % (iid, row["set"]))
+    # A dungeon hall's gear (docs/GEAR_EFFECTS.md): an effect the fight knows, a theme that is a hall, a door that asks
+    # for real skills.
+    tune = (DATA.parent / "scripts/combat_tune.gd").read_text()
+    effects = re.findall(r"^\t(\w+) = \[", tune.split("const EFFECTS := {")[1].split("\n}")[0], re.M)
+    halls = json.loads((DATA / "dungeons.json").read_text())["halls"]
+    for iid, row in {**items["weapons"], **items["armour"]}.items():
+        if row.get("effect", "") not in ("", *effects):
+            err("items: %s has effect %r, not in Tune.EFFECTS" % (iid, row["effect"]))
+        if row.get("theme", "") not in ("", *halls):
+            err("items: %s has theme %r, not a hall of dungeons.json" % (iid, row["theme"]))
+        if "theme" in row and "effect" not in row:
+            err("items: %s has a theme and no effect" % iid)
+    for hid, hall in halls.items():
+        for sk in hall.get("needs", {}):
+            if sk not in skills["skills"]:
+                err("dungeons: %s needs %r, not a skill" % (hid, sk))
+        if hall.get("strikes", "") not in ("", *items["element_colors"]):
+            err("dungeons: %s strikes with %r, not an element" % (hid, hall["strikes"]))
+    for group in ("wild", "quest"):
+        for fid, row in foes[group].items():
+            if row.get("strikes", "") not in ("", *items["element_colors"]):
+                err("foes: %s strikes with %r, not an element" % (fid, row["strikes"]))
     for iid, row in items["weapons"].items():
         if row.get("family") not in items["families"]:
             err("items: weapon %s has family %r, not in families" % (iid, row.get("family")))

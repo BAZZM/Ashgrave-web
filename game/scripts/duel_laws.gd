@@ -407,6 +407,7 @@ func _called_back() -> bool:
 	d.riposte = ""
 	d.lock = -1.0
 	d.burn = 0.0
+	d.bleed = 0.0
 	d.chill = 0.0
 	d.e_hp = d.def.max_hp * num("bell_order", "rise", 0.4)
 	d.e_posture = 0.0

@@ -51,11 +51,27 @@ static func stand(ow: Node3D) -> Array:
 	return out
 
 
+## What the hero still lacks of a hall's `needs` ({skill: level}), in words: ["Agility 3 (you have 1)"]. A hall whose run is
+## under way, or that was cleared before, stays open.
+static func missing(id: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var h: Variant = Run.data.get("halls")
+	if h is Dictionary and ((h.get("runs", {}) as Dictionary).has(id) or (h.get("done", {}) as Dictionary).has(id)):
+		return out
+	var needs: Dictionary = Content.dict("hall_gates", "halls")[id].get("needs", {})
+	for sk: String in needs:
+		if Run.skill(sk) < int(needs[sk]):
+			out.append("%s %d (you have %d)" % [Craft.SKILLS[sk].name, int(needs[sk]), Run.skill(sk)])
+	return out
+
+
 static func enter(ow: Node3D, e: Dictionary) -> void:
+	var lacks := missing(str(e.hall))
+	if not lacks.is_empty():
+		Run.captions.append("The charms on this door hold. %s wants %s." % [e.label, ", ".join(lacks)])
+		Sfx.ui("locked")
+		return
 	ow._leaving = true
-	var level := int(Content.dict("hall_gates", "halls")[e.hall].level)
-	if Run.combat_level() < level:
-		Run.captions.append("The charms on this door are old and strong. Combat level %d would be safer; yours is %d." % [level, Run.combat_level()])
 	var back: Vector3 = ow.mover.free_near(ow.hero_pos)
 	Run.data.ow_x = back.x
 	Run.data.ow_z = back.z

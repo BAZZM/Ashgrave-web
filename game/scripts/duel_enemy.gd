@@ -30,12 +30,14 @@ func _tick_enemy(delta: float) -> void:
 		if was_intro or d.e_state == Duel.EState.IDLE:
 			return
 	d.chill = maxf(Tick.q(d.chill - delta), 0.0)
+	if d.bleed > 0.0 and d.e_state not in [Duel.EState.FINISHER, Duel.EState.DEAD, Duel.EState.INTRO]:
+		d.tick_bleed(delta)
 	if d.burn > 0.0 and d.e_state not in [Duel.EState.FINISHER, Duel.EState.DEAD, Duel.EState.INTRO]:
 		d.burn = Tick.q(d.burn - delta)
 		d._burn_tick = Tick.q(d._burn_tick - delta)
 		if d._burn_tick <= 0.0:
 			d._burn_tick = 0.5
-			var bd := d.slash_damage * 0.3 * d._element_mult()
+			var bd := d.slash_damage * 0.3 * d._element_mult() * (1.0 + float(d.gear_fx.get("burn", 0.0)))
 			d.hud.float_text(str(int(ceil(bd))), d.enemy.get_clash_point() + Vector3(randf_range(-0.3, 0.3), 0.6, 0), Items.ELEMENT_COLORS.ember)
 			d._damage_enemy(bd)
 			if d.e_state == Duel.EState.FINISHER:

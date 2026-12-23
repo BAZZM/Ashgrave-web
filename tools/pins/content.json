@@ -3652,7 +3652,7 @@
    "upgrade_price": [180, 360]
   },
   "cairn_plate": {
-   "describe": "25 defence, +60 health, dodge refills slower",
+   "describe": "Frost ward I: 8% off frost blows, 25 defence, +60 health, dodge refills slower",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.25, 0.88, 0.69, 1.0)",
@@ -3686,12 +3686,14 @@
     "def": 25,
     "dodge_regen": 0.9,
     "drops": "The Twelve Below",
+    "effect": "frost_ward",
     "hp": 60,
     "loot": true,
     "name": "Cairn Plate",
     "price": 2400,
     "set": "",
     "slot": "armour",
+    "theme": "twelve",
     "tier": 5
    },
    "slot": "armour",
@@ -4204,7 +4206,7 @@
    "upgrade_price": [150, 300]
   },
   "heron_blade": {
-   "describe": "Balanced, 115% damage, Frost",
+   "describe": "Balanced, 115% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4238,17 +4240,156 @@
     "break_mult": 1.1,
     "damage": 1.15,
     "drops": "The Hall of Still Water",
+    "effect": "chill",
     "element": "frost",
     "family": "longsword",
     "lock": 0.24,
     "loot": true,
     "name": "Heron's Stillness",
     "price": 650,
+    "theme": "still_water",
     "tier": 2,
     "window": 0.03
    },
    "slot": "weapon",
    "upgrade_price": [390, 780]
+  },
+  "heron_kasa": {
+   "describe": "Mending I: heals 4.8% a minute, 6 defence, wider parry, Heron set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 6,
+    "drops": "The Hall of Still Water",
+    "effect": "mending",
+    "loot": true,
+    "name": "Heron Kasa",
+    "price": 480,
+    "set": "heron",
+    "slot": "helm",
+    "theme": "still_water",
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "helm",
+   "upgrade_price": [288, 576]
+  },
+  "heron_lily": {
+   "describe": "Mending I: heals 4.8% a minute, 7 defence, 50 shield, wide perfect block, Heron set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 7,
+    "drops": "The Hall of Still Water",
+    "effect": "mending",
+    "loot": true,
+    "name": "Lily Fan",
+    "perfect_block": 0.26,
+    "price": 500,
+    "set": "heron",
+    "shield": 50,
+    "slot": "shield",
+    "theme": "still_water",
+    "tier": 2
+   },
+   "slot": "shield",
+   "upgrade_price": [300, 600]
+  },
+  "heron_robe": {
+   "describe": "Mending I: heals 4.8% a minute, 9 defence, +20 health, dodge refills faster, Heron set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.9,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.9,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 9,
+    "dodge_regen": 1.1,
+    "drops": "The Hall of Still Water",
+    "effect": "mending",
+    "hp": 20,
+    "loot": true,
+    "name": "Heron Robe",
+    "price": 560,
+    "set": "heron",
+    "slot": "armour",
+    "theme": "still_water",
+    "tier": 2
+   },
+   "slot": "armour",
+   "upgrade_price": [336, 672]
   },
   "hunters_bow": {
    "describe": "4 shots a fight. Interrupts a windup",
@@ -4625,6 +4766,55 @@
    },
    "slot": "armour",
    "upgrade_price": [1800, 3600]
+  },
+  "reed_cutters": {
+   "describe": "Fast cuts, 78% damage, Frost, Chill I: chills 1 s longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 0.9,
+    "damage": 0.78,
+    "drops": "The Hall of Still Water",
+    "effect": "chill",
+    "element": "frost",
+    "family": "twin",
+    "lock": 0.155,
+    "loot": true,
+    "name": "Reed Cutters",
+    "price": 650,
+    "theme": "still_water",
+    "tier": 2,
+    "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [390, 780]
   },
   "ronin_kabuto": {
    "describe": "14 defence, +15 health, +1 dodge, Ronin set",
@@ -5100,7 +5290,7 @@
    "upgrade_price": [270, 540]
   },
   "unwritten_pair": {
-   "describe": "Fast cuts, 108% damage, Breaks guards",
+   "describe": "Fast cuts, 108% damage, Bleed I: cuts bleed for 10% more",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -5131,14 +5321,15 @@
     "break_mult": 1.0,
     "damage": 1.08,
     "drops": "The Paper Keep",
+    "effect": "bleed",
     "element": "",
     "family": "twin",
     "lock": 0.14,
     "loot": true,
     "name": "The Unwritten Pair",
     "price": 2600,
+    "theme": "paper_keep",
     "tier": 5,
-    "trait": "sunder",
     "window": -0.03
    },
    "slot": "weapon",
@@ -5312,8 +5503,57 @@
    "slot": "helm",
    "upgrade_price": [168, 336]
   },
+  "weir_breaker": {
+   "describe": "Heavy cuts, 150% damage, Frost, Chill I: chills 1 s longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.45,
+    "damage": 1.5,
+    "drops": "The Hall of Still Water",
+    "effect": "chill",
+    "element": "frost",
+    "family": "greatsword",
+    "lock": 0.345,
+    "loot": true,
+    "name": "Weir Breaker",
+    "price": 700,
+    "theme": "still_water",
+    "tier": 2,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [420, 840]
+  },
   "wickkeepers_hood": {
-   "describe": "11 defence, +1 dodge, wider parry",
+   "describe": "Fire ward I: 8% off fire blows, 11 defence, +1 dodge, wider parry",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -5345,11 +5585,13 @@
     "def": 11,
     "dodge": 1,
     "drops": "The Lantern Vault",
+    "effect": "fire_ward",
     "loot": true,
     "name": "Wickkeeper's Hood",
     "price": 700,
     "set": "",
     "slot": "helm",
+    "theme": "lantern_vault",
     "tier": 3,
     "window": 0.03
    },
@@ -5411,6 +5653,8 @@
     "barrow_cleaver",
     "ashen_headsman",
     "heron_blade",
+    "reed_cutters",
+    "weir_breaker",
     "unwritten_pair"
    ]
   ],
@@ -5424,7 +5668,8 @@
     "fox_mask",
     "shogun_kabuto",
     "raven_mask",
-    "wickkeepers_hood"
+    "wickkeepers_hood",
+    "heron_kasa"
    ]
   ],
   [
@@ -5437,12 +5682,13 @@
     "fox_wraps",
     "shogun_plate",
     "raven_shroud",
-    "cairn_plate"
+    "cairn_plate",
+    "heron_robe"
    ]
   ],
   [
    "shield",
-   ["heater", "buckler", "tower_shield", "ronin_tate", "fox_fan", "shogun_tate", "raven_fan"]
+   ["heron_lily", "heater", "buckler", "tower_shield", "ronin_tate", "fox_fan", "shogun_tate", "raven_fan"]
   ],
   [
    "ring",
@@ -6241,6 +6487,10 @@
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
     },
+    "reed_cutters": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
+    },
     "rook_talons": {
      "a": "Color(0.2275, 0.2, 0.1882, 1.0)",
      "rarity": "uncommon"
@@ -6262,6 +6512,10 @@
      "a": "Color(0.6902, 0.4784, 0.2039, 1.0)",
      "rarity": "uncommon",
      "span": [0.17, 1.52]
+    },
+    "weir_breaker": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
     }
    }
   },
@@ -17466,6 +17720,20 @@
     "tab": "weapon"
    },
    {
+    "buy": 650,
+    "id": "reed_cutters",
+    "sell": 260,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 700,
+    "id": "weir_breaker",
+    "sell": 280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 2600,
     "id": "unwritten_pair",
     "sell": 1040,
@@ -17529,6 +17797,13 @@
     "tab": "helm"
    },
    {
+    "buy": 480,
+    "id": "heron_kasa",
+    "sell": 192,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
     "buy": 0,
     "id": "worn_plate",
     "sell": 0,
@@ -17583,6 +17858,20 @@
     "sell": 960,
     "starting": false,
     "tab": "armour"
+   },
+   {
+    "buy": 560,
+    "id": "heron_robe",
+    "sell": 224,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 500,
+    "id": "heron_lily",
+    "sell": 200,
+    "starting": false,
+    "tab": "shield"
    },
    {
     "buy": 0,
@@ -17833,6 +18122,27 @@
     "reach": 2.4,
     "share": 0.3
    },
+   "EFFECTS": {
+    "bleed": [0.1, 0.15, 0.2],
+    "burn": [0.25, 0.5, 0.75],
+    "chill": [1.0, 2.0, 3.0],
+    "double": [0.011, 0.014, 0.017],
+    "fire_ward": [0.08, 0.12, 0.16],
+    "frost_ward": [0.08, 0.12, 0.16],
+    "mending": [0.0008, 0.0011, 0.0014],
+    "quake": [0.35, 0.5, 0.65]
+   },
+   "EFFECT_FEEL": {
+    "bleed_step": 0.5,
+    "bleed_time": 4.0,
+    "mend_say": 4.0
+   },
+   "EFFECT_MOST": {
+    "fire_ward": 0.5,
+    "frost_ward": 0.5,
+    "mending": 0.004
+   },
+   "FUSE_ARMOUR": 0.1,
    "GAP": {
     "dmg": 0.25,
     "free": 2.0,
@@ -18959,12 +19269,14 @@
      "def": 25,
      "dodge_regen": 0.9,
      "drops": "The Twelve Below",
+     "effect": "frost_ward",
      "hp": 60,
      "loot": true,
      "name": "Cairn Plate",
      "price": 2400,
      "set": "",
      "slot": "armour",
+     "theme": "twelve",
      "tier": 5
     },
     "duelists_hood": {
@@ -19037,6 +19349,47 @@
      "shield": 60,
      "slot": "shield",
      "tier": 1
+    },
+    "heron_kasa": {
+     "def": 6,
+     "drops": "The Hall of Still Water",
+     "effect": "mending",
+     "loot": true,
+     "name": "Heron Kasa",
+     "price": 480,
+     "set": "heron",
+     "slot": "helm",
+     "theme": "still_water",
+     "tier": 2,
+     "window": 0.02
+    },
+    "heron_lily": {
+     "def": 7,
+     "drops": "The Hall of Still Water",
+     "effect": "mending",
+     "loot": true,
+     "name": "Lily Fan",
+     "perfect_block": 0.26,
+     "price": 500,
+     "set": "heron",
+     "shield": 50,
+     "slot": "shield",
+     "theme": "still_water",
+     "tier": 2
+    },
+    "heron_robe": {
+     "def": 9,
+     "dodge_regen": 1.1,
+     "drops": "The Hall of Still Water",
+     "effect": "mending",
+     "hp": 20,
+     "loot": true,
+     "name": "Heron Robe",
+     "price": 560,
+     "set": "heron",
+     "slot": "armour",
+     "theme": "still_water",
+     "tier": 2
     },
     "oath_ring": {
      "leech": 4,
@@ -19194,11 +19547,13 @@
      "def": 11,
      "dodge": 1,
      "drops": "The Lantern Vault",
+     "effect": "fire_ward",
      "loot": true,
      "name": "Wickkeeper's Hood",
      "price": 700,
      "set": "",
      "slot": "helm",
+     "theme": "lantern_vault",
      "tier": 3,
      "window": 0.03
     },
@@ -19210,6 +19565,26 @@
      "slot": "armour",
      "tier": 1
     }
+   },
+   "EFFECT_NAMES": {
+    "bleed": "Bleed",
+    "burn": "Burn",
+    "chill": "Chill",
+    "double": "Paper double",
+    "fire_ward": "Fire ward",
+    "frost_ward": "Frost ward",
+    "mending": "Mending",
+    "quake": "Quake"
+   },
+   "EFFECT_WORDS": {
+    "bleed": "cuts bleed for %d%% more",
+    "burn": "burns %d%% harder",
+    "chill": "chills %d s longer",
+    "double": "takes a blow for you every %d s",
+    "fire_ward": "%d%% off fire blows",
+    "frost_ward": "%d%% off frost blows",
+    "mending": "heals %.1f%% a minute",
+    "quake": "breaks guards %d%% faster"
    },
    "ELEMENT_COLORS": {
     "ember": "Color(1.0, 0.45, 0.1, 1.0)",
@@ -19246,6 +19621,14 @@
      "name": "Fox",
      "stats": {
       "dodge_max": 1
+     }
+    },
+    "heron": {
+     "desc": "Perfect dodges land a free hit. +4 defence",
+     "like": "duelist",
+     "name": "Heron",
+     "stats": {
+      "defence": 4
      }
     },
     "raven": {
@@ -19394,12 +19777,14 @@
      "break_mult": 1.1,
      "damage": 1.15,
      "drops": "The Hall of Still Water",
+     "effect": "chill",
      "element": "frost",
      "family": "longsword",
      "lock": 0.24,
      "loot": true,
      "name": "Heron's Stillness",
      "price": 650,
+     "theme": "still_water",
      "tier": 2,
      "window": 0.03
     },
@@ -19438,6 +19823,21 @@
      "price": 600,
      "tier": 3,
      "window": 0.05
+    },
+    "reed_cutters": {
+     "break_mult": 0.9,
+     "damage": 0.78,
+     "drops": "The Hall of Still Water",
+     "effect": "chill",
+     "element": "frost",
+     "family": "twin",
+     "lock": 0.155,
+     "loot": true,
+     "name": "Reed Cutters",
+     "price": 650,
+     "theme": "still_water",
+     "tier": 2,
+     "window": -0.04
     },
     "rook_talons": {
      "break_mult": 0.9,
@@ -19479,14 +19879,15 @@
      "break_mult": 1.0,
      "damage": 1.08,
      "drops": "The Paper Keep",
+     "effect": "bleed",
      "element": "",
      "family": "twin",
      "lock": 0.14,
      "loot": true,
      "name": "The Unwritten Pair",
      "price": 2600,
+     "theme": "paper_keep",
      "tier": 5,
-     "trait": "sunder",
      "window": -0.03
     },
     "wardens_brand": {
@@ -19499,6 +19900,21 @@
      "price": 320,
      "tier": 2,
      "window": 0.0
+    },
+    "weir_breaker": {
+     "break_mult": 1.45,
+     "damage": 1.5,
+     "drops": "The Hall of Still Water",
+     "effect": "chill",
+     "element": "frost",
+     "family": "greatsword",
+     "lock": 0.345,
+     "loot": true,
+     "name": "Weir Breaker",
+     "price": 700,
+     "theme": "still_water",
+     "tier": 2,
+     "window": 0.05
     }
    }
   },
@@ -19688,6 +20104,7 @@
      "resist": "frost",
      "role": "healer",
      "scale": 1.12,
+     "strikes": "frost",
      "style": "duelist",
      "weak": "storm"
     },
@@ -19783,6 +20200,7 @@
      "level": 22,
      "name": "Pyre Guard",
      "scale": 1.3,
+     "strikes": "ember",
      "style": "boss"
     },
     "seer": {
@@ -19838,6 +20256,7 @@
      "resist": "ember",
      "role": "healer",
      "scale": 1.2,
+     "strikes": "ember",
      "style": "duelist",
      "weak": "frost"
     },
@@ -19866,6 +20285,7 @@
      "name": "Bog Wight",
      "resist": "storm",
      "scale": 1.2,
+     "strikes": "frost",
      "style": "sentinel",
      "weak": "frost"
     }

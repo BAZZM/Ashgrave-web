@@ -437,6 +437,8 @@ The floor plans are dropped from memory once the entrances stand (0.6 MB the pho
 
 **The halls.**
 
+Each door asks for skills (`needs`), and each hall has a theme, gear and drops of its own: `docs/GEAR_EFFECTS.md`.
+
 | Hall | Entrance x, z | Level, par | Boss (`foes.json`, `quest`) | Reward |
 |---|---|---|---|---|
 | `still_water` | 72, 15: the meadow by the river, 18 m off the road | 4, 20 min | `heron`, fought on a beam | `heron_blade`, 150 garlic |

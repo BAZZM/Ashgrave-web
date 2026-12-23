@@ -109,6 +109,28 @@ const GROUP := {
 	## a hexer saves its seal this long for a play that is due
 	play_save = 4.0,
 }
+## What a dungeon's gear does (items.json `effect`; docs/GEAR_EFFECTS.md), at rank I, II and III: rank I as found, one more
+## for each fuse at the smith. Solo fights only. Pieces worn together add up.
+## mending: share of full health healed a second, a piece; fire_ward, frost_ward: share taken off a blow of that element,
+## a piece; double: a paper double takes a landed blow, ready as the fight begins, and this much of the next is made a
+## second, a piece; bleed: share of each cut dealt again over `bleed_time`; burn: how much harder an ember blade burns;
+## chill: seconds more of a frost blade's chill; quake: how much more posture a cut breaks.
+const EFFECTS := {
+	mending = [0.0008, 0.0011, 0.0014],
+	fire_ward = [0.08, 0.12, 0.16],
+	frost_ward = [0.08, 0.12, 0.16],
+	double = [0.011, 0.014, 0.017],
+	bleed = [0.10, 0.15, 0.20],
+	burn = [0.25, 0.5, 0.75],
+	chill = [1.0, 2.0, 3.0],
+	quake = [0.35, 0.5, 0.65],
+}
+## The most the worn pieces can add up to.
+const EFFECT_MOST := {mending = 0.004, fire_ward = 0.5, frost_ward = 0.5}
+const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
+## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
+const FUSE_ARMOUR := 0.1
+
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 

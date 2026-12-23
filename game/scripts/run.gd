@@ -34,6 +34,8 @@ static var resumed := false
 
 const Quality := preload("res://scripts/quality.gd")
 const Loot := preload("res://scripts/loot.gd")
+const Tune := preload("res://scripts/combat_tune.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 ## Set for this session only by ?quality=safe|full on the page address (or --quality=safe as a user arg):
 ## it wins over the saved level and is never saved.
 static var quality_override := ""
@@ -457,6 +459,29 @@ static func spares(id: String) -> int:
 	return int((data.get("spares", {}) as Dictionary).get(id, 0))
 
 
+## The spare a piece can be fused with: its own first, else any spare of the same dungeon's gear; "" for none.
+static func fuse_with(id: String) -> String:
+	if spares(id) > 0:
+		return id
+	var from := Items.theme(id)
+	if from != "" and data.get("spares") is Dictionary:
+		for other: String in data.spares:
+			if Items.theme(other) == from and spares(other) > 0:
+				return other
+	return ""
+
+
+## How many spares that is, of every kind it takes.
+static func fuse_count(id: String) -> int:
+	var from := Items.theme(id)
+	if from == "" or not (data.get("spares") is Dictionary):
+		return spares(id)
+	var n := 0
+	for other: String in data.spares:
+		n += spares(other) if Items.theme(other) == from else 0
+	return n
+
+
 static func add_spare(id: String, n := 1) -> void:
 	if not data.has("spares") or not (data.spares is Dictionary):
 		data["spares"] = {}
@@ -562,6 +587,7 @@ static func stats() -> Dictionary:
 		"spell_mult": 1.0 + 0.03 * (skill("sorcery") - 1),
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
 		"defence": float(guard),
+		"fx": {},
 	}
 	if perk("b1"):
 		st.damage *= 1.1
@@ -575,9 +601,10 @@ static func stats() -> Dictionary:
 		st.surge_rate *= 1.25
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
-		st.max_hp += float(a.get("hp", 0))
-		st.defence += float(a.get("def", 0))
-		st.shield_max += float(a.get("shield", 0))
+		var fused := 1.0 + float(Tune.FUSE_ARMOUR) * upgrade_level(data.equipped[slot])
+		st.max_hp += float(a.get("hp", 0)) * fused
+		st.defence += float(a.get("def", 0)) * fused
+		st.shield_max += float(a.get("shield", 0)) * fused
 		st.parry_window += float(a.get("window", 0.0))
 		st.dodge_max += int(a.get("dodge", 0))
 		st.dodge_regen *= float(a.get("dodge_regen", 1.0))
@@ -585,6 +612,12 @@ static func stats() -> Dictionary:
 		st.leech += float(a.get("leech", 0))
 		if a.has("perfect_block"):
 			st.perfect_block = float(a.perfect_block)
+	# What dungeon gear does (Tune.EFFECTS), each piece at its own rank.
+	for slot in ["weapon", "helm", "armour", "shield"]:
+		var worn := str(data.equipped[slot])
+		var what := str(Items.info(worn).get("effect", ""))
+		if what != "":
+			st.fx[what] = Rules.effect_sum(what, float(st.fx.get(what, 0.0)), Rules.effect(what, upgrade_level(worn) + 1))
 	# A whole set's own numbers (items.json `sets` `stats`), over the bonus it shares with the set it is `like`.
 	var counts := set_counts()
 	for id in counts:
