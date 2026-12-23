@@ -23,6 +23,7 @@ extends RefCounted
 ##            safety net, surroundings): inside/stuck as above, and the net must never fire.
 ## net: puts the hero inside walls and checks the safety net frees them within 1 s, then
 ##   exercises World.unstuck() and its refusals.
+## group: starts a pack fight (see _group_start).
 ## duelshot: starts a duel in the tier's first lesser corridor at the approach that used
 ##   to stand the hero deepest in a wall, then freezes time for screenshots.
 
@@ -94,6 +95,7 @@ func tick(delta: float) -> void:
 			match mode:
 				"walls": phase = "spawns"
 				"duelshot": phase = "shot"
+				"group": phase = "group"
 				_: phase = "net"
 		"spawns":
 			_spawns()
@@ -122,6 +124,8 @@ func tick(delta: float) -> void:
 			_shot_start()
 		"shot_wait":
 			_shot_wait(delta)
+		"group":
+			_group_start()
 
 
 func _event(kind: String, tier: int, pos: Vector3, speed: float, delta: float, extra := "") -> void:
@@ -587,6 +591,29 @@ func _shot_start() -> void:
 		_stand(null, _real_spot, _real_foe.pos, -1.0).x, _stand(null, _real_spot, _real_foe.pos, -1.0).z])
 	phase = "shot_wait"
 	_wait = 0.0
+
+
+## A pack fight for pictures (tools/group_shots.js --host=tower:TIER:FOE): the hero before the foe whose id ends in
+## `--foe=`, from the south, and the tier's lessers beside it.
+func _group_start() -> void:
+	var want := "lesser1"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--foe="):
+			want = a.trim_prefix("--foe=")
+	phase = "done"
+	var foe := {}
+	for e in w.ents:
+		if e.type == "foe" and str(e.id).ends_with(want):
+			foe = e
+	var n := 0
+	for e in w.ents:
+		if e.type == "foe" and e != foe and e.kind == "lesser" and n < 2:
+			n += 1
+			e.pos = (foe.pos as Vector3) + Vector3(1.2 if n == 1 else -1.2, 0, -1.8)
+	var from: Vector3 = w._settle((foe.pos as Vector3) + Vector3(0, 0, 3.0))
+	w.hero_pos = from
+	w.hero.position = from
+	w._start_duel.call_deferred(foe)
 
 
 func _shot_wait(delta: float) -> void:

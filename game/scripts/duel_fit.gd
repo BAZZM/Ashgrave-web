@@ -260,10 +260,11 @@ static func group_home(d: Duel) -> Vector3:
 			k += 0.1 if k < 3.0 else 0.4
 	if least == 0 or least == 99:
 		return best
-	# Something is in the way: the nearest clear shot from aside.
+	# Something is in the way: the nearest clear shot from aside, not much further off.
+	var far := best.x + 2.0
 	for apart in [true, false]:
 		var k := 0.0
-		while k <= 6.0:
+		while k <= far:
 			for side in ASIDE:
 				for pan in [0.0, 0.4, 0.8]:
 					var at := home_shot(k, pan, side)

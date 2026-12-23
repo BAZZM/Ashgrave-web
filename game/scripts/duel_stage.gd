@@ -23,7 +23,7 @@ const DODGE_REACH := 1.0
 
 
 func _place_in_world() -> void:
-	var xf := frame_for(d.host, d.player.global_position, d.enemy.global_position)
+	var xf := frame_for(d.host, d.player.global_position, d.enemy.global_position, d.foes.size() > 1)
 	xf.origin.y = _ground(xf.origin)
 	d.global_transform = xf
 	for f in [d.player, d.enemy]:
@@ -38,7 +38,9 @@ func _place_in_world() -> void:
 ## point, both sidestep ends and the foe's stand point are walkable, so no fighter is drawn
 ## in a wall. The camera rides in this frame, so its framing is unchanged. Open land and
 ## standalone duels (no _walkable) are not moved.
-static func frame_for(host: Node, hp: Vector3, ep: Vector3) -> Transform3D:
+## `party`: a fight with flanks may be turned right round, since the camera behind the hero must stand in the room (a wall
+## before it would hide everyone) and the flanks' seats should be on its floor.
+static func frame_for(host: Node, hp: Vector3, ep: Vector3, party := false) -> Transform3D:
 	var dir := ep - hp
 	dir.y = 0
 	dir = dir.normalized() if dir.length() > 0.1 else Vector3.FORWARD
@@ -54,7 +56,10 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3) -> Transform3D:
 			return own
 	var best := xf
 	var best_cost := INF
-	for ir in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]:
+	var turns := [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]
+	if party:
+		turns += [7, -7, 8, -8, 9, -9, 10, -10, 11, -11, 12]
+	for ir in turns:
 		var turn := deg_to_rad(15.0 * ir)
 		if absf(turn) * 2.0 >= best_cost:
 			continue
@@ -71,10 +76,24 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3) -> Transform3D:
 					if not host._walkable(t * p):
 						ok = false
 						break
-				if ok:
+				if ok and party:
+					cost += _party_cost(host, t)
+				if ok and cost < best_cost:
 					best = t
 					best_cost = cost
 	return best
+
+
+## What a frame costs a fight with flanks: a camera out of the room is worth any turn, a seat off the floor a small one.
+static func _party_cost(host: Node, t: Transform3D) -> float:
+	var c := 0.0
+	for z in [4.4, 5.6]:
+		if not host._walkable(t * Vector3(0.8, 0, z)):
+			c += 5.0
+	for k in ["fl", "fr", "br"]:
+		if not host._walkable(t * (SEATS[k] as Vector3)):
+			c += 0.4
+	return c
 
 
 func _adopt(f: Node3D) -> void:
@@ -124,7 +143,8 @@ func _places() -> Dictionary:
 		if out.values().any(func(x): return is_same(x, o)):
 			continue
 		# One blade before a back line takes the left, so that the back line has the right to itself.
-		var left: bool = float(o.side) < 0.0 or (front.size() == 1 and not rear.is_empty())
+		# A big one beside a big mark takes the right, where there is room for both.
+		var left: bool = (float(o.side) < 0.0 or (front.size() == 1 and not rear.is_empty())) and _crush(o, "fl") <= 0.3
 		var by: Array = ["fl", "fr", "fo"] if left else ["fr", "fl", "fo"]
 		for k in by:
 			if not out.has(k):
@@ -156,6 +176,21 @@ func _places() -> Dictionary:
 	return out
 
 
+## How much too near the mark a front seat is for two bodies as broad as these (a figure's looks fill about 0.83 of its
+## `scale` to each side).
+func _crush(o: Dictionary, seat: String) -> float:
+	var broad := float((o.def as EnemyDef).look.get("scale", 1.0)) + float(d.def.look.get("scale", 1.0))
+	return maxf(0.83 * broad - absf((SEATS[seat] as Vector3).x), 0.0)
+
+
+## The place of a seat for this foe: beside a broad mark the front line steps a little further out.
+func _seat_at(o: Dictionary, k: String) -> Vector3:
+	var at: Vector3 = SEATS[k]
+	if k in ["fl", "fr"]:
+		at.x += signf(at.x) * minf(_crush(o, k), 0.3)
+	return at
+
+
 ## Everyone to their seats. `glide` seconds: those whose seat changed walk there; 0 stands them there at once.
 func settle(glide := SETTLE) -> void:
 	var places := _places()
@@ -165,8 +200,8 @@ func settle(glide := SETTLE) -> void:
 			continue
 		o["seat"] = k
 		o["parted"] = false
-		o["at"] = _floor_of(SEATS[k])
-		o.side = signf((SEATS[k] as Vector3).x)
+		o["at"] = _floor_of(_seat_at(o, k), o)
+		o.side = signf((o.at as Vector3).x)  # the swipe that parries it goes toward where it stands
 		_go(o, o.at, glide)
 	if d.group != null:
 		d.fit_camera()
@@ -179,13 +214,23 @@ func muster() -> void:
 	settle(0.0)
 
 
-## A seat, brought in toward the mark as far as a hall's walls ask (a host with _walkable: the tower, the dungeon).
-func _floor_of(seat: Vector3) -> Vector3:
+## A seat, brought in toward the mark as far as a hall's walls ask (a host with _walkable: the tower, the dungeon); in a
+## passage too narrow for that, a place behind the mark that nobody has taken.
+const FILE := [Vector3(1.15, 0, -2.3), Vector3(-1.15, 0, -2.5), Vector3(1.0, 0, -4.0), Vector3(-1.0, 0, -4.2)]
+
+
+func _floor_of(seat: Vector3, me := {}) -> Vector3:
 	if d.host == null or not d.host.has_method("_walkable"):
 		return seat
-	for t in [1.0, 0.85, 0.7, 0.55]:
+	var taken := d.others.filter(func(o): return not is_same(o, me) and o.has("at") and o.get("seat", "") != "").map(func(o): return o.at)
+	var free := func(at: Vector3) -> bool:
+		return d.host._walkable(d.to_global(at)) and not taken.any(func(x: Vector3): return Vector2(x.x - at.x, x.z - at.z).length() < 1.1)
+	for t in [1.0, 0.85, 0.7]:
 		var at: Vector3 = FOE_STAND.lerp(seat, t)
-		if d.host._walkable(d.to_global(at)):
+		if free.call(at):
+			return at
+	for at in FILE:
+		if free.call(at):
 			return at
 	return FOE_STAND.lerp(seat, 0.55)
 
@@ -204,7 +249,7 @@ func part(side: float) -> void:
 	for o in d.others:
 		if o.has("at") and signf((o.at as Vector3).x) == side:
 			o["parted"] = true
-			_go(o, _floor_of((o.at as Vector3) + Vector3(0.9 * side, 0, -2.6)), 0.35)
+			_go(o, _floor_of((o.at as Vector3) + Vector3(0.9 * side, 0, -2.6), o), 0.35)
 
 
 func _seat(o: Dictionary, glide := 0.0) -> void:

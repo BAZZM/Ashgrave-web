@@ -116,13 +116,17 @@ func _process(delta: float) -> void:
 	d._hold_until = now + 3600000
 	Engine.time_scale = 0.0
 	_until = now + int(HOLD * 1000.0)
-	for i in 3:
-		await RenderingServer.frame_post_draw
 	var view := d.get_viewport().get_visible_rect().size
 	for f in d.DuelFit.standing(d):
 		var foot := d.cam.unproject_position(d.to_global(f[0]))
 		print("GROUPSEAT at=(%.1f, %.1f) height=%.2f x=%d top=%d feet=%d of %dx%d cam_tall=%.2f cam_pan=%.1f" % [f[0].x, f[0].z, f[1], foot.x,
 			d.cam.unproject_position(d.to_global(f[0] + Vector3(0, f[1], 0))).y, foot.y, view.x, view.y, d.cam_tall, d.cam_pan])
+	var rows: Array = d.DuelFit.blocks(d)
+	var at: Vector3 = d.cam_home()
+	print("GROUPCAM side=%.1f at=(%.1f, %.1f, %.1f) uprights=%d hidden=%d of %d" % [d.cam_side, at.x, at.y, at.z, rows.size(), d.DuelFit.standing(d).filter(
+		func(f): return not d.DuelFit.sees(d, rows, at, f[0] + Vector3(0, float(f[1]) * 0.6, 0))).size(), d.foes.size()])
+	for i in 3:
+		await RenderingServer.frame_post_draw
 	print("GROUPSHOT ", _queue[0])
 
 

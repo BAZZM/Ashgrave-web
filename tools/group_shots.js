@@ -3,7 +3,9 @@
 // moment asked for and says so; this takes the picture. OUT/<name>-<shot>.png.
 //
 //   node tools/group_shots.js --out=DIR [--party=striker:brute,archer:poacher,striker:brute] [--shots=phrase,party]
-//        [--w=1280 --h=720] [--phone=1] [--name=desk] [--args="--combat=tick --calm"] [--look=classic]
+//        [--w=1280 --h=720] [--phone=1] [--name=desk] [--args="--combat=tick --calm"] [--look=classic] [--host=tower:2:lesser1 | --host=land:X,Z,YAW]
+// --host stands the fight in the tower (tier, and the end of a foe's id) or on the land (the party's first foe the mark),
+// where the camera has walls, columns and trees to keep clear of ("GROUPCAM" says how it stands).
 //
 // Shots: duel_group_show.gd, SHOTS. Uses the current build (python3 tools/build.py first). DIR must be outside the repo.
 const http = require('http');
@@ -11,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const opt = { w: 1280, h: 720, dpr: 1, name: 'desk', phone: '', look: '', args: '', shots: 'phrase,party', party: 'striker:brute,archer:poacher,striker:brute' };
+const opt = { w: 1280, h: 720, dpr: 1, name: 'desk', phone: '', look: '', args: '', host: '', shots: 'phrase,party', party: 'striker:brute,archer:poacher,striker:brute' };
 for (const a of process.argv.slice(2)) {
   const m = /^--(\w+)=(.*)$/.exec(a);
   if (!m) { console.error(`unknown option ${a}`); process.exit(2); }
@@ -51,12 +53,17 @@ server.listen(0, '127.0.0.1', async () => {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => {
     const t = m.text();
-    if (/^(GROUPSHOT|FIT|GROUPSEAT)/.test(t)) console.log(t);
+    if (/^(GROUPSHOT|FIT|GROUPSEAT|GROUPCAM)/.test(t)) console.log(t);
     const s = /^GROUPSHOT (\S+)/.exec(t);
     if (s) { if (s[1] === 'done') over = true; else due.push(s[1]); }
     if ((m.type() === 'error' && !/WebSocket|vibrate/.test(t)) || /SCRIPT ERROR|Parse Error/.test(t)) errors.push(t);
   });
-  const args = ['--autoplay=x', `--party=${opt.party}`, '--skills=12', `--groupshot=${opt.shots}`, ...opt.args.split(' ').filter(Boolean)];
+  const ids = opt.party.split(',').map((p) => p.split(':').pop());
+  const [where, spot, foe] = opt.host.split(':');
+  const fight = where === 'tower' ? ['--shot-when=towermap', `--floor=${spot}`, '--towerbot=group', `--foe=${foe}`]
+    : where === 'land' ? ['--shot=/tmp/none.png', '--shot-when=pvp', `--at=${spot}`, `--g3duel=${spot.split(',')[2] || 0}`, `--g3foe=${ids[0]}`, `--g3with=${ids.slice(1).join(',')}`]
+      : ['--autoplay=x', `--party=${opt.party}`];
+  const args = [...fight, '--skills=12', `--groupshot=${opt.shots}`, ...opt.args.split(' ').filter(Boolean)];
   const q = ['relay=ws://127.0.0.1:9', ...(opt.look ? [`look=${opt.look}`] : [])].concat(args.map((a) => 'arg=' + encodeURIComponent(a))).join('&');
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html?${q}`);
   const end = Date.now() + 600000;
