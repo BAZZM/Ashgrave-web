@@ -358,7 +358,7 @@
       {"id": "lv3_vc", "type": "foe", "kind": "hexer", "room": "lv3_walk", "pos": [3.2, -3.4], "hp": 2.88, "role": "hexer", "dmg": 1.5}
      ],
      "pieces": [
-      {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17, "volley": 2},
+      {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17},
       {"id": "lv3_forge", "type": "gather", "side": true, "role": "free", "kind": "forge", "level": 10, "work": 4, "needs": ["foe:lv3_breaker", "piece:lv3_twist"], "room": "lv3_ring", "pos": [-5.4, 5.6], "label": "The brazier"},
       {"id": "lv3_beam", "type": "balance", "role": "test", "room": "lv3_blind", "pos": [0, 5], "gusts": 3, "pattern": "LRL", "tip": 0.8},
       {"id": "lv3_carry", "type": "lantern", "role": "twist", "room": "lv3_blind", "pos": [2.6, 7.9], "label": "The lit lantern", "dark": [[2.6, -8]], "burn": 13}

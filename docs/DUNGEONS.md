@@ -438,7 +438,21 @@ it with a second verb or a law, and the boss's room is the last use of it. What 
 **Draws.** Figures and fittings further than `SEEN` (`dungeon.gd`), or behind a shut door of another room, are not drawn; a
 door with `"look": "gate"` is seen through for half as far. A new foe is some 15 draws in every room that sees it.
 
-@@TABLE@@
+**From the logs** (23 Dec 2026, 3 seeds each, level of the hall; the tables are `2026-12-23-<hall>.md` in the project's
+`dungeons/logs/`). Median time; every one of the 36 runs was cleared and no fight was lost.
+
+| Hall | perfect | good | average | new | average: falls, failed tries, flasks (worst run) | first try of the average, taught / twist |
+|---|---|---|---|---|---|---|
+| `still_water` | 4:13 | 6:31 | 8:19, then 9:00 | 12:18 | 4, 5, 1 | 100% / 60% |
+| `lantern_vault` | 4:28 | 6:58 | 9:23, then 8:51 | 13:01 | 2, 9, 2 | 67% / 8% |
+| `paper_keep` | 3:18 | 6:11 | 8:17 | 11:12 | 2, 6, 1 | 78% / 56% |
+
+"Then" is the average again after the last turns (Still Water's paddle beam and open weir harder, the great weight lighter;
+longer flames in the Lantern Vault, whose last statue has since gone from two bolts to one). Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
+not look for the way, so a person's time is expected at about twice theirs: check it with a copied log.
+
+Most draws on a floor, floors 1, 2, 3: Still Water 167, 171, 136 (Safe 104, 107, 94); Lantern Vault 141, 164, 166 (Safe 89,
+104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104). The check fails above 200.
 
 ### Movement pieces
 
