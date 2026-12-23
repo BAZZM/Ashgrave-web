@@ -50,6 +50,8 @@ static func code(name: String) -> String:
 		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
 		"verge": return load("res://scripts/overworld_dress.gd").VERGE
 		"healground": return load("res://land/heal.gd").GROUND
+		"foeshade": return load("res://land/heal.gd").FOE_SHADE
+		"foemask": return load("res://land/heal.gd").FOE_MASK
 		"mjcel": return MJCEL
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT

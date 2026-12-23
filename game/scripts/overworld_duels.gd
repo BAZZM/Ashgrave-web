@@ -1,6 +1,7 @@
 extends Node
 
 const Tune := preload("res://scripts/combat_tune.gd")
+const Kit := preload("res://scripts/overworld_kit.gd")
 
 var ow: Overworld
 var _duel_ents: Array = []
@@ -66,6 +67,9 @@ func _start_duel(e: Dictionary) -> void:
 	var foes: Array = []
 	for g in group:
 		(g.node as FighterVisual).set_walk(0.0)
+		if g.has("dressed_for"):
+			Kit.heal().foe(g.node, g.dressed_for, true)
+			g.erase("dressed_for")  # dressed again if it lives
 		if quest:
 			foes.append({"node": g.node, "def": qfoes.make_def(g.quest), "enc": qfoes.encounter(g)})
 		else:

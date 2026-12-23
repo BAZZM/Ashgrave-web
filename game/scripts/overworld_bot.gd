@@ -67,6 +67,7 @@ var golden := ""
 var _g := {}
 var _g_ok := 0
 var _g_said := false
+var _g_foes: Array = []
 
 
 ## Quest bot, `--autoplay=gather --questbot=act1|act2|act3|save [--pick=N]` (see quest_bot notes below).
@@ -209,7 +210,21 @@ func _golden_tick() -> void:
 	ow._biome = Land.biome(ow.hero_pos.x, ow.hero_pos.z)
 	ow.sky._apply_light(1.0)
 	ow.hud.visible = bool(_g.hud)
-	if not _g_said and ow._t > 1.0 and ow.terrain._queue.is_empty() and ow.terrain._job.is_empty():
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--foes="):  # debug: these wild foes stand in a row before the camera, dressed for the region's level
+			var names := a.trim_prefix("--foes=").split(",")
+			for i in names.size():
+				if _g_foes.size() <= i:
+					var stand := Node3D.new()
+					stand.set_meta(&"dress_first", true)
+					ow.add_child(stand)
+					var v := FighterVisual.add_foe(stand, names[i], EnemyDef.make_wild(names[i]).look)
+					v.position = _golden_at(_g, Vector3((i - (names.size() - 1) * 0.5) * 2.2, 0, -3.5 - 1.2 * (i % 2)), true)
+					v.rotation.y = float(_g.get("rot", 0.0)) + PI
+					_g_foes.append([v, false])
+				if not _g_foes[i][1]:
+					_g_foes[i][1] = load("res://land/heal.gd").foe(_g_foes[i][0], Land.calm_level(ow._biome))
+	if not _g_said and ow._t > 1.0 and _g_foes.all(func(f: Array) -> bool: return f[1]) and ow.terrain._queue.is_empty() and ow.terrain._job.is_empty():
 		_g_ok += 1
 		if _g_ok >= 8:
 			_g_said = true
