@@ -82,6 +82,10 @@ func _init(owner_world: Overworld) -> void:
 			_pick = int(a.trim_prefix("--raid-camp="))
 
 
+## When the hero last went down, in milliseconds.
+var _struck_out := -10000
+
+
 func on() -> bool:
 	return rules != null
 
@@ -357,6 +361,8 @@ func tick() -> void:
 	for e: Dictionary in rules.step():
 		down = down or (e.e == "downed" and e.p == ME)
 		_event(e)
+	if down:
+		_struck_out = Time.get_ticks_msec()
 	if away and rules.phase != "over" and _camp_off(ow.hero_pos) > float(Rules.CAMP.away) and not down:
 		for e: Dictionary in rules.leave():
 			_event(e)
@@ -691,6 +697,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 		return false
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X and h.screen == "" and cannon.rope():
 		return true
+	if Time.get_ticks_msec() - _struck_out < 3000 and event is InputEventKey and event.pressed and event.keycode in [KEY_J, KEY_K]:
+		return true  # still hammering the strike keys as the hero goes down: they open no page over the news of it
 	if not on() or auto or _nearest() > 40.0 and not (event is InputEventKey and not event.pressed):
 		# Too far off to strike: the strike keys still do not open a page in the middle of a raid.
 		return on() and not auto and event is InputEventKey and event.pressed and event.keycode in [KEY_J, KEY_K]

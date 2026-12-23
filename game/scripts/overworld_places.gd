@@ -207,6 +207,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 	n.position = pos
 	chunk.root.add_child(n)
 	var e := {"id": pl.id, "type": pl.type, "pos": pos, "label": pl.label, "height": 2.4, "node": n}
+	if pl.type == "station":
+		e.skill = pl.skill  # before the match below, which the desktop tier's clean shapes skip
 	var stone := Kit.mat("stone_solo", Color(0.4, 0.38, 0.36))
 	var wood := Kit.mat("wood", Color(0.34, 0.22, 0.12))
 	# The desktop tier's cel look draws the marked places in clean shapes of their own (overworld_spots.gd).
@@ -229,7 +231,6 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			stall.size = Vector3(2.6, 1.0, 0.9)
 			Kit._part(n, stall, Vector3(0, 0.5, 0).rotated(Vector3.UP, 0) + Vector3(sin(v.rotation.y) * -1.2, 0, cos(v.rotation.y) * -1.2), wood, Vector3(0, rad_to_deg(v.rotation.y), 0))
 		"station":
-			e.skill = pl.skill
 			match pl.skill:
 				"smithing":
 					var blk := BoxMesh.new()

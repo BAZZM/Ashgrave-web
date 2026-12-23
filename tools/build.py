@@ -49,7 +49,7 @@ DESK_DIR = "desk/"  # desktop-only assets: all of it goes in the add-on (addon_p
 DESK_FILES = {"data/clan_pieces.bin",
               "scripts/ground_ink.gd", "scripts/overworld_dress.gd", "scripts/overworld_cel_town.gd", "scripts/overworld_spots.gd",
               # The desktop build's own (tools/desktop.py packs everything): no browser runs them.
-              "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_spots.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
+              "scripts/desk.gd", "scripts/desk_pad.gd", "scripts/desk_test.gd", "scripts/desk_ui.gd", "scripts/desk_update.gd",
               "scripts/music_desk.gd"}
 # The test robots and look tests: a pack of their own (robots_<hash>.wasm), which the page fetches only when it is given game
 # arguments, as tools/check.js does; a player never downloads them. perf.gd mounts it. Not here: what the game itself plays

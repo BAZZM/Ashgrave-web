@@ -4,6 +4,7 @@ extends RefCounted
 ## round trip, the walls raised, broken and mended, the keep over the vault, a plan kept, stamped and raised, buildings shot at, broken and mended, watchtowers, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
+const Solids := preload("res://scripts/solids.gd")
 
 var bots
 var ow
@@ -274,6 +275,17 @@ func _plans(c, sq: Array) -> void:
 			if pl.why_not(pl.pieces_at(n, Vector3((x + i % 5) * 4 + 2, 0, (z + floori(i / 5.0)) * 4 + 2))) == "":
 				fit.append(i)
 				break
+	# Over a rock no plan and no wall goes up; the same ones do once it is gone.
+	var spot: Vector3 = Vector3((x + fit[0] % 5) * 4 + 2, 0, (z + floori(fit[0] / 5.0)) * 4 + 2) if not fit.is_empty() else Vector3.ZERO
+	var on: Array = pl.pieces_at(0, spot)
+	var ch: Dictionary = ow._chunks[ow.terrain._chunk_of(spot)]
+	var c0: Vector2 = b.centre(on[1])
+	ch.solids.append(Solids.boulder(c0.x, c0.y, 1.2, Land.height(c0.x, c0.y), 2.0))
+	await bots._ar_frame()
+	var rock := [pl.why_not(on), b.why_not(on[1])]
+	ch.solids.pop_back()
+	await bots._ar_frame()
+	_say("rock", rock[0] == rock[1] and "in the way" in rock[0] and pl.why_not(on) == "" and b.why_not(on[1]) == "", "%s clear='%s'" % [rock, pl.why_not(on)])
 	_say("first", st.plans.size() == 2 and fit.size() == 2 and st.plans == Clan.FIRST_PLANS, "at=%s" % [fit])
 	st.plans = []
 	var odd := 0
@@ -582,7 +594,7 @@ func run() -> void:
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
 	await _walls(c, x0, z0)
 	_keep(c)
-	_plans(c, sq)
+	await _plans(c, sq)
 	_harm(c, sq)
 	_watch(c, sq)
 	st = Run.data.clan

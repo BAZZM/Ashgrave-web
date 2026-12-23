@@ -86,7 +86,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -282,6 +282,8 @@ func _input(event: InputEvent) -> void:
 	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
+		return
+	if screen != "" and _part("keys").input(event):
 		return
 	if screen == "map" and world.is_land and map.input(event):
 		return
@@ -769,6 +771,8 @@ func _draw() -> void:
 		"craft": lists.draw(s)
 		"store" when not Look.cel(): lists.draw(s)
 		_: gear.draw(s)
+	if _parts.has("keys"):
+		_part("keys").draw()
 
 
 ## Tracker: up to three open quests, each as "name: step" (see Quests.tracker_ids).

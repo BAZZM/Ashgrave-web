@@ -47,7 +47,7 @@ where work is integrated, and that file says who owns which files.
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
   - `game/scripts/ink_ui.gd`, `world_hud_bag.gd` — the menu set of the Medieval Ninja Magic theme in the cel look (paper
     tells you something, brush ink is an action or a name, cloth is what you own; round seals for buttons), drawn as
-    kept meshes with no textures, and the bag, the smith, the trader and the clan's screens (`world_hud_clan.gd`) made with it; the other screens turn to paper through `_sheet`, `_box` and `_text` in `world_hud.gd`. New menus take their shapes from `ink_ui.gd`, not `_box`.
+    kept meshes with no textures, and the bag, the smith, the trader and the clan's screens (`world_hud_clan.gd`) made with it; the other screens turn to paper through `_sheet`, `_box` and `_text` in `world_hud.gd`. New menus take their shapes from `ink_ui.gd`, not `_box`. What can be pressed on a page is listed in `desk_spots.gd`, for the keyboard (`world_hud_keys.gd`) and the gamepad.
   - `game/scripts/land_map.gd` — the land as a painted map, read off `land.gd` (new land shows by itself; a new region may
     want a colour in `WASH`, a name spot in `NAMES`, signs in `GROWS`), a few tiles a frame. `world_hud_mini.gd` is the map
     in the corner and decides what either map may tell of players, foes and camps; `world_hud_map.gd` is the full one.

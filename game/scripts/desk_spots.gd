@@ -1,5 +1,6 @@
 extends RefCounted
-## What can be pressed on the screen that is open, as points (the desktop build's gamepad, desk_pad.gd, jumps between them):
+## What can be pressed on the screen that is open, as points (the desktop build's gamepad, desk_pad.gd, and
+## the keyboard, world_hud_keys.gd, jump between them):
 ## the places each world_hud_*.gd part answers a tap at, asked of its own rectangles. The first is where the pointer starts.
 ## A part that has a `spots()` of its own is asked that instead.
 
