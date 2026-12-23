@@ -591,7 +591,7 @@ const SKY_ART := {
 	"spa": {"file": "sky_village", "top": Color("#6E6E6D"), "h": 0.5},
 	"dale": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},
 	"moor": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},
-	"strid": {"file": "sky_quarry", "top": Color("#A09F9D"), "h": 0.5},
+	"strid": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
 }
 ## Paintings the desktop tier alone has (it is where Run.Quality.land() is true): a phone keeps the borrowed one above,
 ## which its neighbour has loaded already, so a third 8 MB texture never stands at a border (tools/sky_ninja.py).
