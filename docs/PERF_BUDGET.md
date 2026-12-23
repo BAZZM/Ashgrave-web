@@ -1147,5 +1147,14 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
 A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 24 on desktop).
 Every level the hero gains changes that build, so each level stored another hero, and six rounds of the tower held six of
 them that were never worn again. Only the hero's last two are kept now (`_made_me`). `perf-soak` on the combined build:
-video peak 57.3 before, 53.2 MB after. Its malloc still grows about 5 MB a round over five rounds; not the outfits, not
-the shader programs (175, flat), not the letters (flat after round 1).
+video peak 57.3 before, 53.2 MB after.
+
+**What still grows** (nine rounds, `SOAK_CYCLES=9`): malloc 104 to 143 MB, 5.4 MB a round of 5 to 6 game minutes, and it does
+not level off; the heap then steps to 199 MB. Tower visits alone give about 1.6 of it, won and lost fights under 1. Ruled
+out: shader programs (175, flat), letters (flat after round 1), every script's static lists (flat), fetching the clothes'
+files and reading them (780 and 726 files in a row in the browser, malloc flat). The blocks that stay are mostly 128 KB.
+Not found yet.
+
+**The renderer process's growth** (20 to 32 MB a round, open since 17 Dec) does come from fetching: 87 files in a row add
+about 18 MB to the page's process while malloc stays flat. Probably the test browser keeping what was fetched (its
+tools hold response bodies); not checked in a browser without them.
