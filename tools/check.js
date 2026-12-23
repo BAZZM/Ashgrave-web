@@ -1367,6 +1367,7 @@ for (const [id, what, moves, at] of [
   ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
+  ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
     const word = id.toUpperCase();

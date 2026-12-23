@@ -31,6 +31,10 @@ const MIRE_R := 32.0
 const CINDER := Vector2(48, -200)
 const CINDER_Y := 1.4
 const CINDER_R := 24.0
+## The Proving Ground in the Pale Acres (overworld_prove.gd): the same three.
+const PROVE := Vector2(26, -62)
+const PROVE_Y := 1.35
+const PROVE_R := 20.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -401,6 +405,8 @@ static func height_in(x: float, z: float, b: String) -> float:
 	elif b == "ashlands":
 		h += 0.5 * sin(x * 0.2 + z * 0.13)
 		h = lerpf(CINDER_Y, h, smoothstep(CINDER_R, CINDER_R + 12.0, Vector2(x, z).distance_to(CINDER)))
+	elif b == "meadow":
+		h = lerpf(PROVE_Y, h, smoothstep(PROVE_R, PROVE_R + 12.0, Vector2(x, z).distance_to(PROVE)))
 
 	if x > EAST_X:
 		h += moor_lift(x, z)

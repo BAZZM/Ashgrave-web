@@ -8,7 +8,7 @@ extends RefCounted
 
 const Clan := preload("res://scripts/clan.gd")
 ## The places made for climbing: [middle, level ground, overworld_<name>.gd, whose ROPES say where its climbs begin].
-const HIGH := [[Land.DELF, Land.DELF_Y, "delf"], [Land.CANOPY, Land.CANOPY_Y, "canopy"], [Land.CROWN, Land.CROWN_Y, "crown"], [Land.MIRE, Land.MIRE_Y, "mire"], [Land.CINDER, Land.CINDER_Y, "cinder"]]
+const HIGH := [[Land.DELF, Land.DELF_Y, "delf"], [Land.CANOPY, Land.CANOPY_Y, "canopy"], [Land.CROWN, Land.CROWN_Y, "crown"], [Land.MIRE, Land.MIRE_Y, "mire"], [Land.CINDER, Land.CINDER_Y, "cinder"], [Land.PROVE, Land.PROVE_Y, "prove"]]
 const InkUi := preload("res://scripts/ink_ui.gd")
 const Look := preload("res://scripts/look.gd")
 const DONE := 99
