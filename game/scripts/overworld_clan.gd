@@ -68,7 +68,9 @@ static func now() -> int:
 
 ## Whether a land entity stays: wild things do not live inside a camp's fence, nor come near it on the raid test's save.
 func keep(e: Dictionary) -> bool:
-	if not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 90.0 if ow.raid != null else 1.5):
+	if e.type in ["foe", "beast"] and e.has("home") and ow.raid != null and ow.raid.guards_land(e.home):
+		pass
+	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 90.0 if ow.raid != null else 1.5):
 		return true
 	if e.get("node") != null:
 		(e.node as Node).queue_free()
@@ -79,11 +81,12 @@ func keep(e: Dictionary) -> bool:
 ## Put the camp on the land, or take it off.
 func _show() -> void:
 	ents = []
-	if not has() and ow.build == null:
+	if not has() and ow.build == null and land.camps().is_empty():
 		return
 	var b: Variant = ow.builder()
 	b.camp = Clan.camp(state()) if has() else []
 	b.cord = Clan.CORDS[state().cord] if has() else b.cord
+	b.others = land.camps()
 	harm.show_wear(b)
 	b._rebuild()
 	for p in b.camp:
@@ -151,7 +154,7 @@ func tick() -> void:
 ## "" when the square may be claimed, else why not.
 func site_why(q: Array) -> String:
 	if land.owner(q) == "rival":
-		return "%s holds this land" % land.rival().name
+		return "%s holds this land" % land.holder(q).name
 	var a := Vector2(q[0], q[1]) * Clan.SQUARE
 	for i in 11:
 		for j in 11:
@@ -250,6 +253,11 @@ func leave() -> String:
 	_show()
 	Run.save()
 	return ""
+
+
+## A member who does not lead goes their own way. Returns "" or why not.
+func quit() -> String:
+	return Clan.act(Run.data.clan, {"do": "quit", "by": me()}, now())
 
 
 ## The leader lets a member take from the vault, or stops it. Returns "" or why not.

@@ -48,6 +48,9 @@ var before_fall := Callable()
 var rival := {}
 var who := {}
 
+## Whether the tick is this raid's own.
+var own := true
+var _tag := "r"
 var _land: Callable
 var _redraw: Callable
 var _ring: Array = []
@@ -66,35 +69,65 @@ func _init(state: Dictionary, world: Dictionary, land: Callable, redraw: Callabl
 	_redraw = redraw
 	_rng.seed = seed_
 	_mid = Vector2i(((Vector2(clan.claims[0][0], clan.claims[0][1]) + Vector2(0.5, 0.5)) * Clan.SQUARE * 100.0).round())
-	sim = Sim.new()
-	sim.setup(world.merged({"seed": seed_, "nodes": []}, true))
-	sim.blocked = land
-	sim.shut = _shut
-	sim.between = _between
+	own = not world.has("sim")
+	if own:
+		sim = Sim.new()
+		sim.setup(world.merged({"seed": seed_, "nodes": []}, true))
+		sim.blocked = land
+		sim.shut = _shut
+		sim.between = _between
+	else:
+		sim = world.sim  # one tick shared by many (war_realm.gd), who steps it
+		_tag = world.tag
 	_walls()
 	_chart()
+	gun = {"x": 0, "z": 0, "by": "", "load": int(R.load), "on": false, "balls": []}
+	_begin(n, now)
+
+
+## Whose wall it is: the side its gate lets through (camp_sim.gd turns it round).
+func _side() -> String:
+	return HOME
+
+
+## The clan name its bots fight under.
+func _theirs() -> String:
+	return "raid"
+
+
+func _begin(n: int, now: int) -> void:
 	_plan()
+	_muster(n, now)
+	gun = {"x": from.x, "z": from.y, "by": "", "load": int(R.load), "on": true, "balls": []}
+	if _gap() != "":
+		phase = "storm"
+	_say("raid_begun", {"from": rep.from, "n": crew.size()})
+
+
+## The raiders (or guards) themselves, n of them round `from`.
+func _muster(n: int, now: int) -> void:
 	rep = {"began": now, "from": _side_name(), "raiders": 0, "downed": 0, "falls": 0, "shots": 0, "broke": [], "lost": {}, "back": {}, "banner": false, "land": 0,
 		"spiked": false, "seen": [], "secs": 0}
 	var kits: Array = R.kits
 	for i in mini(n, kits.size()):
 		var kit: Dictionary = kits[i]
-		var id := "r%d" % i
+		var id := _tag + str(i)
 		var at := _free_near(from + Vector2i((i % 3 - 1) * 200, (i / 3) * 200))
-		sim.apply({"c": "join", "p": id, "name": R.names[i % R.names.size()], "x": at.x, "z": at.y, "w": kit.w, "r": kit.get("r", "")})
+		var come := {"c": "join", "p": id, "name": R.names[i % R.names.size()], "x": at.x, "z": at.y, "w": kit.w, "r": kit.get("r", "")}
+		if own:
+			sim.apply(come)
+		else:
+			sim._run(come, [])
 		var bot: RefCounted = (load("res://scripts/war_bot.gd") as GDScript).new(sim, id, {})
 		bot.skill = int(R.skill)
 		bot.way = _way
 		crew[id] = {"bot": bot, "bow": kit.has("r"), "i": i, "wear": kit.wear, "w": kit.w, "goods": {}, "path": [], "goal": NONE, "re": 0, "sent": NONE, "last": NONE,
 			"still": 0, "stuck": 0}
 	rep.raiders = crew.size()
-	gun = {"x": from.x, "z": from.y, "by": "", "load": int(R.load), "on": true, "balls": []}
-	sim.step()
+	if own:
+		sim.step()
 	for id in crew:
-		_ready(id, "raid", int(R.pace))
-	if _gap() != "":
-		phase = "storm"
-	_say("raid_begun", {"from": rep.from, "n": crew.size()})
+		_ready(id, _theirs(), int(R.pace))
 
 
 ## Put a defender into the raid.
@@ -309,6 +342,8 @@ func _leave() -> void:
 ## Off the land, with what they carry.
 func _gone(id: String) -> void:
 	_add(rep.lost, crew[id].goods)
+	if not rival.is_empty():
+		Clan.act(rival, {"do": "won", "goods": crew[id].goods}, 0)  # it is in their vault now, to be fetched back
 	_say("raid_gone", {"p": id})
 	_drop(id)
 
@@ -480,7 +515,7 @@ func _mid_of(k: String) -> Vector2i:
 ## Standing walls stop everyone, and a standing gate stops whoever is not of the clan.
 func _shut(x: int, z: int, side: String) -> bool:
 	for w: Dictionary in _ring:
-		if w.stands and not (w.gate and side == HOME) and x >= w.a.x - 20 and x <= w.b.x + 20 and z >= w.a.y - 20 and z <= w.b.y + 20:
+		if w.stands and not (w.gate and side == _side()) and x >= w.a.x - 20 and x <= w.b.x + 20 and z >= w.a.y - 20 and z <= w.b.y + 20:
 			return true
 	return false
 
@@ -509,7 +544,7 @@ func _chart() -> void:
 
 
 func _solid(x: int, z: int) -> bool:
-	return _shut(x * CELL, z * CELL, "raid") or bool(_land.call(x * CELL, z * CELL))
+	return _shut(x * CELL, z * CELL, _theirs()) or bool(_land.call(x * CELL, z * CELL))
 
 
 ## The ring again, after a wall came down.
@@ -573,7 +608,7 @@ func _clear(a: Vector2i, b: Vector2i) -> bool:
 	var n := maxi(ceili(Vector2(a).distance_to(Vector2(b)) / 40.0), 1)
 	for i in range(1, n + 1):
 		var q := Vector2i(Vector2(a).lerp(Vector2(b), float(i) / n).round())
-		if _shut(q.x, q.y, "raid") or bool(_land.call(q.x, q.y)):
+		if _shut(q.x, q.y, _theirs()) or bool(_land.call(q.x, q.y)):
 			return false
 	return true
 

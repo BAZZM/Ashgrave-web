@@ -185,3 +185,32 @@ const RAID := {
 	# whoever has not left by now is gone
 	"longest": 4200,
 }
+## A rival clan's own camp in the story's land, to scout and raid (camp_sim.gd, camp_gun.gd). Centimetres, ticks, and
+## metres and seconds where it says so.
+const CAMP := {
+	# where it may stand: [square, side of the gate, vault], all found free by the raid check; one is picked for each new camp
+	"homes": [[[1, 7], 0, [26, 153]], [[-2, 6], 0, [-34, 133]], [[-4, -1], 1, [-74, -7]], [[-3, -3], 1, [-54, -47]]],
+	"tier": 1, "goods": {"copper_ore": 70, "oak_log": 60, "iron_ore": 40, "hide": 30, "ember_ore": 3},
+	# how many guard it, and the seconds until one who was downed is back
+	"guards": 3, "back": 600,
+	# how far they see (not through a wall) and hear, how far from the camp's middle they chase, how far out more than one goes for a stranger, ticks until they calm down
+	"see": 1800, "hear": 500, "leash": 3800, "yard": 1700, "calm": 150, "stroll": 22,
+	# the hero takes `rob` things every `rob_every` ticks, from this near
+	"rob": 12, "rob_every": 10, "reach": 270,
+	# metres: the visit begins this near the camp's middle and ends this far; the camp is on the map once seen from `seen`
+	"near": 55.0, "away": 70.0, "seen": 45.0,
+	# the hero's cannon: how far it shoots, how near the hand must be, the pace when pulled, seconds to load
+	"range": 2800, "gun_reach": 320, "gun_pace": 0.55, "load": 5.0,
+}
+## The shared war (war_realm.gd, on whoever's machine runs war_host.gd). Centimetres and ticks unless it says so.
+const ONLINE := {
+	"port": 8044, "seats": 24,
+	# how fast feet may go before the server puts them back: centimetres a second, and as much again at once for a dash or leap
+	"feet": 1500, "burst": 2600,
+	# metres: how far a player is told of other people and of camps, and from where a camp is theirs to see on the map
+	"sight": 110.0, "land": 220.0, "seen": 45.0,
+	# someone who leaves in a fight still stands there this long after they last gave or took a blow
+	"linger": 150,
+	# the game's own clans, and seconds before one that lost its camp has another
+	"bands": [["Ashen Kite", "fox", "indigo"], ["Salt Moths", "reed", "brass"]], "again": 1200,
+}

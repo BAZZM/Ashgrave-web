@@ -60,6 +60,9 @@ var stamp := -1
 ## the colour of its cords.
 var camp: Array = []
 var cord := Color("#D23A2A")
+## Other clans' camps near by: [{"pieces": [...], "cord": Color, "mask"}], drawn and solid like the player's own (raid.gd sets them).
+var others: Array = []
+var _crest := ""  # the mask on the banner being drawn, when it is another clan's
 var _dyes := {}
 ## How whole a piece on the clan's land is, 0 to 1, by its slot (overworld_clan_harm.gd); those not named are whole.
 var wear := {}
@@ -175,7 +178,7 @@ func why_not(p: Array, paid := false) -> String:
 	var c := centre(p)
 	if (Run.data.builds as Array).size() >= MAX_PIECES:
 		return "No more room: %d pieces at most" % MAX_PIECES
-	for q in Run.data.builds + camp:
+	for q in Run.data.builds + camp + _theirs():
 		if slot(q) == slot(p):
 			return "Something is built there"
 	for o in _foot(p):
@@ -839,7 +842,7 @@ func boxes(p: Array) -> Array:
 			add.call("wood", Vector3(c.x + out2.x, b + 5.1, c.y + out2.y), Vector3(1.4, 0.1, 0.1), turn)
 			add.call("cord", Vector3(c.x + out2.x, b + 3.6, c.y + out2.y), Vector3(1.0, 2.9, 0.06), turn)
 			# The clan's mask: a plain patch here, drawn finer on the desktop tier (Kit.town).
-			add.call("paper" if (Run.data.clan as Dictionary).is_empty() else "crest_" + String(Run.data.clan.mask), Vector3(c.x + out2.x, b + 4.1, c.y + out2.y), Vector3(0.6, 0.6, 0.1), turn)
+			add.call("crest_" + _crest if _crest != "" else "paper" if (Run.data.clan as Dictionary).is_empty() else "crest_" + String(Run.data.clan.mask), Vector3(c.x + out2.x, b + 4.1, c.y + out2.y), Vector3(0.6, 0.6, 0.1), turn)
 		"vault":
 			var face := int(p[3]) * PI * 0.5
 			add.call("plank", Vector3(c.x, b + 0.4, c.y), Vector3(1.7, 1.0, 1.0), face)
@@ -854,6 +857,8 @@ func boxes(p: Array) -> Array:
 func _mat(key: String) -> Material:
 	if key.begins_with("crest_"):
 		key = "paper"
+	if key.begins_with("cord_"):  # another clan's
+		return _dyed(key, ow.clan.Clan.CORDS[key.trim_prefix("cord_")])
 	match key:
 		"cord": return _dyed("cord", cord)
 		"tile": return _dyed("tile", Color("#2C3557"))
@@ -873,6 +878,13 @@ func _dyed(key: String, col: Color) -> Material:
 		_dyes[key] = Mats.fresh({"roughness": 0.9})
 	(_dyes[key] as StandardMaterial3D).albedo_color = col
 	return _dyes[key]
+
+
+func _theirs() -> Array:
+	var out: Array = []
+	for o in others:
+		out.append_array(o.pieces)
+	return out
 
 
 func _changed() -> void:
@@ -896,6 +908,12 @@ func _rebuild() -> void:
 	for p in camp:
 		if not own.has(slot(p)):  # what the player built there first stays
 			list.append(p)
+	var mine := list.size()
+	var whose: Array = []
+	for o in others:
+		for p in o.pieces:
+			list.append(p)
+			whose.append(o.state)
 	if not list.is_empty():
 		_root = Node3D.new()
 		ow.add_child(_root)
@@ -911,10 +929,13 @@ func _rebuild() -> void:
 	for i in list.size():
 		var p: Array = list[i]
 		var def: Dictionary = PIECES[p[0]]
+		_crest = "" if i < mine else String(whose[i - mine].mask)
 		for bx in boxes(p):
-			if not groups.has(bx[0]):
-				groups[bx[0]] = []
-			groups[bx[0]].append(bx[1])
+			var key: String = bx[0] if i < mine or bx[0] != "cord" else "cord_" + String(whose[i - mine].cord)
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(bx[1])
+		_crest = ""
 		var c := centre(p)
 		var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
 		if not _blocks.has(k):

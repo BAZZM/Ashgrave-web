@@ -56,7 +56,7 @@ func press(index: int, pos: Vector2) -> void:
 		if world.get("war") == null and h._tap(_clan_seal()).has_point(pos) and (bld == null or not bld.active):
 			h.open("clan")
 			return
-		if h._tap(h._buttons().build).has_point(pos):
+		if not h._at_war() and h._tap(h._buttons().build).has_point(pos):
 			world.builder().toggle()
 			return
 		if bld != null and bld.active:
@@ -214,8 +214,10 @@ func draw(s: Vector2) -> void:
 		var net := "OFFLINE"
 		if Online.enabled:
 			net = "ONLINE %d" % (Online.count() + 1) if Online.connected else "JOINING"
+		elif h._at_war():
+			net = "NAME" if world.raid.on() else "JOINING"
 		if Look.cel():
-			_seal(b.online, "online", net.capitalize(), "", Online.connected and Online.count() > 0, 1.0 if Online.connected else 0.65)
+			_seal(b.online, "online", net.capitalize(), "", Online.connected and Online.count() > 0, 1.0 if Online.connected or h._at_war() else 0.65)
 		else:
 			h._box(b.online, Online.connected and Online.count() > 0)
 			h._text(net, (b.online as Rect2).get_center() + Vector2(0, 8), 20, Color(0.6, 0.95, 1.0) if Online.connected else Color(1, 1, 1, 0.6))
@@ -223,7 +225,9 @@ func draw(s: Vector2) -> void:
 	var bld: Variant = h._builder()
 	if h._can_build():
 		var on: bool = bld != null and bld.active
-		if Look.cel():
+		if h._at_war():
+			pass
+		elif Look.cel():
 			_seal(b.build, "build", "Done" if on else "Build", "B", on)
 		else:
 			h._box(b.build, on)

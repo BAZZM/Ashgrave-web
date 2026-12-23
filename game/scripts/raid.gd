@@ -5,10 +5,13 @@ extends RefCounted
 ## after another, each a hand stronger once one was beaten off. raid_sim.gd is the rules; this shows them: the raiders and
 ## their cannon, the hero's place in the fight, the alarm and the report. The fight's keys, tells and bars are War's
 ## (war_fight.gd takes this for its `war`). Game arguments: `--raid-in=N` (seconds to the first raid) and `--raid-seed=N`
-## (where they come from). The hero walks, jumps and dashes by the land's own movement and only a blow,
+## (where they come from); `--raid-camp=N` begins outside the rival's camp instead, on spot N of war_rules.gd CAMP, cannon at hand.
+## The hero walks, jumps and dashes by the land's own movement and only a blow,
 ## a shove and a stagger are the rules'.
 
 const Raid := preload("res://scripts/raid_sim.gd")
+const Camp := preload("res://scripts/camp_sim.gd")
+const Gun := preload("res://scripts/camp_gun.gd")
 const Sim := preload("res://scripts/war_sim.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const World := preload("res://scripts/war_world.gd")
@@ -44,8 +47,16 @@ var calls := true
 var report := {}
 var strength := int(Rules.RAID.crew)
 
+## This is the shared war (war_online.gd), whose rules are a server's.
+var online := false
+## The fight is at the rival's camp (camp_sim.gd), not at the player's own.
+var away := false
+## The player's cannon (camp_gun.gd).
+var cannon: RefCounted
+
 var _wait := FIRST
 var _seed := 0
+var _pick := -1
 var _acc := 0.0
 var _figs := {}
 var _prev := {}
@@ -61,11 +72,14 @@ var _old := {}  # the clan as it was, to plant again
 
 func _init(owner_world: Overworld) -> void:
 	ow = owner_world
+	cannon = Gun.new(self)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--raid-in="):
 			_wait = float(a.trim_prefix("--raid-in="))
 		elif a.begins_with("--raid-seed="):
 			_seed = int(a.trim_prefix("--raid-seed="))
+		elif a.begins_with("--raid-camp="):
+			_pick = int(a.trim_prefix("--raid-camp="))
 
 
 func on() -> bool:
@@ -96,30 +110,143 @@ func begin(seed_ := 0) -> void:
 	report = {}
 	var st: Dictionary = ow.clan.state()
 	_old = {"name": st.name, "mask": st.mask, "cord": st.cord}
-	var here := _cm(ow.hero_pos)
-	var world := {"bank": {"x": roundi(Land.START.x * 100.0), "z": roundi(Land.START.z * 100.0), "r": 300}, "gear": World.gear(),
-		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)}}
-	rules = Raid.new(st, world, _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
+	away = false
+	rules = Raid.new(st, _world(), _land, ow.clan._show, strength, seed_ if seed_ != 0 else (randi() | 1), int(Time.get_unix_time_from_system()))
 	sim = rules.sim
 	if Run.data.rival.is_empty():
 		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, rules.rep.began)
 	rules.rival = Run.data.rival
 	rules.who = {ME: ow.clan.me()}
 	rules.before_fall = func() -> void: ow.clan.harm.clear_ruins()
-	var weapon := String(Run.data.equipped.get("weapon", ""))
-	var bow := String(Run.data.equipped.get("ranged", ""))
-	rules.join(ME, "You", here, weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")
-	fight = Fight.new(self, ME)
-	_push = Vector3.ZERO
-	_acc = 0.0
-	_gun = _gun_node()
-	_hang_cloth()
+	_join()
+	_gun = _gun_node(rules._gun_at())
+	_cloth = _hang_cloth(ow.build.camp, ow.clan.state())
 	_alarm("A HORN TO THE %s" % String(rules.rep.from).to_upper(), "Strangers gather to the %s of your land, %d of them, with a cannon." % [rules.rep.from, rules.rep.raiders])
 	_horn(2)
 
 
+func _world() -> Dictionary:
+	return {"bank": {"x": roundi(Land.START.x * 100.0), "z": roundi(Land.START.z * 100.0), "r": 300}, "gear": World.gear(),
+		"town": {"x": roundi(Land.VILLAGE.x * 100.0), "z": roundi(Land.VILLAGE.y * 100.0), "r": roundi(Land.WALL_R * 100.0)}}
+
+
+## The hero into the fight, with the weapon and bow they wear.
+func _join() -> void:
+	var weapon := String(Run.data.equipped.get("weapon", ""))
+	var bow := String(Run.data.equipped.get("ranged", ""))
+	rules.join(ME, "You", _cm(ow.hero_pos), weapon if sim.gear.has(weapon) else Rules.KIT.weapon, bow if sim.gear.has(bow) else "")
+	fight = Fight.new(self, ME)
+	_push = Vector3.ZERO
+	_acc = 0.0
+
+
+# ---------------------------------------------------------------- the rival's own camp
+
+func rival() -> Dictionary:
+	return Run.data.rival
+
+
+func _settled() -> bool:
+	return not rival().is_empty() and not rival().band and not rival().claims.is_empty()
+
+
+func _camp_off(p: Vector3) -> float:
+	if not _settled():
+		return INF
+	var q: Array = rival().claims[0]
+	return Vector2(p.x, p.z).distance_to(Vector2((q[0] + 0.5) * Clan.SQUARE, (q[1] + 0.5) * Clan.SQUARE))
+
+
+## Wild things keep off the rival's camp as well.
+func guards_land(home: Vector3) -> bool:
+	return _camp_off(home) < 70.0
+
+
+## The band pitches a camp, on one of the spots known to be good that is not the player's land.
+func settle(pick := -1) -> void:
+	if rival().is_empty():
+		Run.data.rival = Clan.band(Rules.RAID.band.name, Rules.RAID.band.mask, Rules.RAID.band.cord, ow.clan.now())
+	var homes: Array = (Rules.CAMP.homes as Array).filter(func(o): return not o[0] in ow.clan.state().get("claims", []))
+	var o: Array = homes[pick if pick >= 0 else randi() % homes.size()]
+	Clan.settle(rival(), o[0], o[1], o[2], int(Rules.CAMP.tier), Rules.CAMP.goods)
+	rival()["seen"] = false
+	rival()["down"] = []
+	ow.clan._show()
+
+
+func _go_there() -> void:
+	_pick = -1
+	var out: Vector2 = Raid.SIDES[int(rival().gate)]
+	var q: Array = rival().claims[0]
+	var mid := (Vector2(q[0], q[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE
+	var by := mid + out * 34.0
+	ow.hero_pos = Vector3(by.x, 0, by.y)
+	ow.terrain._update_chunks(true)
+	ow.hero_pos = ow.mover.free_near(ow.hero_pos)
+	ow.mover._relocate(ow.hero_pos, "raid")
+	ow.hero_yaw = atan2(out.x, out.y)
+	ow.cam_yaw = ow.hero_yaw
+	ow.clan.state()["gun"] = [roundi((ow.hero_pos.x + 2.0) * 100.0), roundi((ow.hero_pos.z + 1.0) * 100.0)]
+	_wait = 600.0
+
+
+## How many guards stand there now: the ones downed lately are not back yet.
+func _guards() -> int:
+	var t: int = ow.clan.now()
+	rival()["down"] = (rival().get("down", []) as Array).filter(func(d): return t - int(d) < int(Rules.CAMP.back))
+	return maxi(int(Rules.CAMP.guards) - rival().down.size(), 0)
+
+
+func visit(seed_ := 0) -> void:
+	if on() or not _settled():
+		return
+	away = true
+	rules = Camp.new(rival(), _world(), _land, ow.clan._show, _guards(), seed_ if seed_ != 0 else (randi() | 1), ow.clan.now())
+	sim = rules.sim
+	_join()
+	_cloth = _hang_cloth(Clan.camp(rival()), rival())
+	if not rival().get("seen", false):
+		rival()["seen"] = true
+		_alarm("%s'S CAMP" % String(rival().name).to_upper(), "It is on your map now: %s walls, %d guards, %d things in the vault." % [Clan.TIERS[int(rival().stage)].name, rules.crew.size(), Clan.stored(rival())])
+		Run.save()
+
+
+## The visit is over: what the hero got away with is theirs.
+func _home_again() -> void:
+	var got: Dictionary = rules.carry
+	var n := 0
+	for m in got:
+		Run.add_mat(m, int(got[m]))
+		n += int(got[m])
+	if n > 0:
+		_alarm("AWAY WITH %d" % n, "In your bag: %s." % ow.clan.words(got))
+	if rules.rep.banner:
+		# Their land is lost and their power broken: no raids until it has grown back, and then a new camp somewhere else.
+		var b: Dictionary = Clan.band(rival().name, rival().mask, rival().cord, ow.clan.now())
+		b.members.band.power = 0
+		Run.data.rival = b
+		_alarm("THEIR BANNER IS DOWN", "%s has no camp and no power. They will be back, somewhere else." % b.name)
+	_clear()
+	away = false
+	_wait = maxf(_wait, 30.0)
+	ow.clan._show()
+	ow.mover.settle_position("camp")
+	ow._collect_ents()
+	Run.save()
+
+
 func _end() -> void:
 	report = rules.rep
+	_clear()
+	if (report.lost as Dictionary).is_empty() and not report.banner:
+		strength = mini(strength + 1, (Rules.RAID.kits as Array).size())
+	_wait = NEXT
+	ow._collect_ents()
+	Run.save()
+	Sfx.ui("quest")
+
+
+func _clear() -> void:
 	for id in _figs:
 		(_figs[id] as Node).queue_free()
 	for k in _sacks:
@@ -137,16 +264,10 @@ func _end() -> void:
 	if fight != null:
 		for id: int in fight._arrows.keys():
 			fight._arrow_gone(id)
-	if (report.lost as Dictionary).is_empty() and not report.banner:
-		strength = mini(strength + 1, (Rules.RAID.kits as Array).size())
 	InkUi.release("raid ")
 	rules = null
 	sim = null
 	fight = null
-	_wait = NEXT
-	ow._collect_ents()
-	Run.save()
-	Sfx.ui("quest")
 
 
 func _alarm(words: String, more := "") -> void:
@@ -175,7 +296,17 @@ static func _cm(p: Vector3) -> Vector2i:
 
 func frame(delta: float) -> void:
 	_puff_frame(delta)
+	cannon.frame(delta)
 	if not on():
+		if calls and ow.clan != null and ow.clan.has() and (rival().is_empty() or rival().band and Clan.power(rival()) >= 200):
+			settle(_pick)
+			if _pick >= 0:
+				_go_there()
+		if calls and report.is_empty() and _camp_off(ow.hero_pos) < float(Rules.CAMP.near):
+			visit(_seed)
+			return
+		if calls and not rival().is_empty() and Clan.power(rival()) < int(Clan.POWER.square):
+			return
 		if calls and report.is_empty() and ow.clan != null and ow.clan.has():
 			_wait -= delta
 			if _wait <= 0.0:
@@ -225,8 +356,14 @@ func tick() -> void:
 	for e: Dictionary in rules.step():
 		down = down or (e.e == "downed" and e.p == ME)
 		_event(e)
+	if away and rules.phase != "over" and _camp_off(ow.hero_pos) > float(Rules.CAMP.away) and not down:
+		for e: Dictionary in rules.leave():
+			_event(e)
 	if rules.phase == "over":
-		_end()
+		if away:
+			_home_again()
+		else:
+			_end()
 		return
 	fight.after()
 	p = sim.players[ME]
@@ -260,8 +397,10 @@ func act(cmd: Dictionary) -> void:
 ## How much of the stick the hero's feet get: none in a blow or a stagger, less behind a guard or after a hit.
 func pace() -> float:
 	if not on() or not sim.players.has(ME) or auto:
-		return 1.0
+		return cannon.pace()
 	var p: Dictionary = sim.players[ME]
+	if cannon.pulling and p.act == "":
+		return cannon.pace()
 	if p.act != "" or rules.works.has(ME):
 		return 0.0
 	if int(p.bt) >= 0:
@@ -277,30 +416,40 @@ func _event(e: Dictionary) -> void:
 		"downed":
 			if figure(e.p) != null and e.p != ME:
 				_fall(e.p)
+			if away and e.p == ME and ow.clan.has():
+				Clan.act(ow.clan.state(), {"do": "died", "by": ow.clan.me()}, 0)
+				_alarm("POWER LOST", "Power %s. It grows back while you play." % Clan.said_power(Clan.power(ow.clan.state())))
 		"raid_gun_set":
 			_alarm("THE CANNON IS IN PLACE", "They are loading. Spike the cannon, or cut down whoever loads it.")
 		"raid_fired":
-			var from := _spot(Vector2i(e.x0, e.z0)) + Vector3(0, 1.0, 0)
-			var to := _spot(Vector2i(e.x, e.z)) + Vector3(0, 1.2, 0)
-			var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
-			_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
-			_puff(from, 1.4)
-			_sound("slam", from, 0.0)
+			_fired(e)
 		"raid_wall":
 			var at := _spot(rules._mid_of(e.key)) + Vector3(0, 1.4, 0)
 			_puff(at, 2.6)
 			_sound("break", at, 0.0)
-			if e.down:
+			if away:
+				if e.down:
+					_alarm("THEIR WALL IS DOWN", "Their ward is broken there. Go in, hold still by the vault, and get out alive.")
+			elif e.down:
 				_alarm("THE WALL IS DOWN", "They are through. Your vault is open to them.")
 				_horn(1)
 			elif rules.rep.shots == 1:
 				_alarm("YOUR WALL IS HIT")
-			if _cloth != null and e.down and e.key == Clan.edge(ow.clan.state())[0]:
+			if _cloth != null and e.down and e.key == Clan.edge(rules.clan)[0]:
 				_cloth.queue_free()
 				_cloth = null
 			if not auto:
 				ow.mover.settle_position("wall")
 			Run.save()
+		"camp_seen":
+			_alarm("THEY HAVE SEEN YOU")
+			_horn(1)
+		"camp_quiet":
+			Run.captions.append("They have lost sight of you.")
+		"camp_took":
+			_sound("pickup", ow.hero_pos, 0.0)
+		"camp_lost":
+			Run.captions.append("What you took is back in their vault: %s." % ow.clan.words(e.goods))
 		"raid_vault":
 			_alarm("HANDS IN YOUR VAULT")
 			_horn(1)
@@ -317,8 +466,11 @@ func _event(e: Dictionary) -> void:
 			_horn(2)
 			Run.save()
 		"raid_banner":
-			_alarm("THEY ARE AT YOUR BANNER", "If it comes down, the land is lost.")
-			_horn(3)
+			if away:
+				_alarm("YOUR HANDS ON THEIR BANNER")
+			else:
+				_alarm("THEY ARE AT YOUR BANNER", "If it comes down, the land is lost.")
+				_horn(3)
 		"raid_fallen":
 			_alarm("YOUR BANNER IS TAKEN")
 			if _cloth != null:
@@ -333,8 +485,10 @@ func _event(e: Dictionary) -> void:
 			if ow.sfx != null:
 				ow.sfx.play("clang", 0.0)
 		"raid_down":
+			if away:
+				rival()["down"] = rival().get("down", []) + [ow.clan.now()]
 			if not (e.goods as Dictionary).is_empty():
-				_sacks["%d,%d" % [e.x, e.z]] = Kit._part(ow, Kit.mesh("rock"), _spot(Vector2i(e.x, e.z)) + Vector3(0, 0.1, 0), Kit.mat("raid_sack", Color("#8A6B3F")), Vector3.ZERO, Vector3.ONE * 0.5)
+				_sack(Vector2i(e.x, e.z))
 		"raid_won":
 			if e.to == "bag":
 				for m in e.goods:
@@ -346,6 +500,19 @@ func _event(e: Dictionary) -> void:
 					(_sacks[k] as Node).queue_free()
 					_sacks.erase(k)
 			Run.save()
+
+
+func _fired(e: Dictionary) -> void:
+	var from := _spot(Vector2i(e.x0, e.z0)) + Vector3(0, 1.0, 0)
+	var to := _spot(Vector2i(e.x, e.z)) + Vector3(0, 1.2, 0)
+	var ball := Kit._part(ow, Kit.mesh("block"), from, Geo.mat("dark"), Vector3.ZERO, Vector3.ONE * 0.3)
+	_balls.append({"node": ball, "from": from, "to": to, "t0": sim.tick})
+	_puff(from, 1.4)
+	_sound("slam", from, 0.0)
+
+
+func _sack(at: Vector2i) -> void:
+	_sacks["%d,%d" % [at.x, at.y]] = Kit._part(ow, Kit.mesh("rock"), _spot(at) + Vector3(0, 0.1, 0), Kit.mat("raid_sack", Color("#8A6B3F")), Vector3.ZERO, Vector3.ONE * 0.5)
 
 
 func _sound(name: String, at: Vector3, db: float) -> void:
@@ -399,6 +566,10 @@ func _show(delta: float) -> void:
 		_gun.position = _gun.position.lerp(to, minf(delta * 8.0, 1.0)) if _gun.position.distance_to(to) < 6.0 else to
 		var aim: Vector3 = _spot(rules._mid_of(rules.key)) - to
 		_gun.rotation.y = lerp_angle(_gun.rotation.y, atan2(-aim.x, -aim.z), minf(delta * 4.0, 1.0))
+	_balls_show(k)
+
+
+func _balls_show(k: float) -> void:
 	for b: Dictionary in _balls.duplicate():
 		var f: float = (sim.tick + k - float(b.t0)) / float(Rules.RAID.fly)
 		(b.node as Node3D).position = (b.from as Vector3).lerp(b.to, clampf(f, 0.0, 1.0)) + Vector3(0, 6.0 * f * (1.0 - f), 0)
@@ -439,7 +610,7 @@ func _fall(id: String) -> void:
 			fig.queue_free())
 
 
-func _gun_node() -> Node3D:
+func _gun_node(at: Vector2i) -> Node3D:
 	var root := Node3D.new()
 	var block := Kit.mesh("block")
 	Kit._part(root, block, Vector3(0, 0.45, 0.1), Geo.mat("wood"), Vector3.ZERO, Vector3(0.7, 0.3, 1.5))
@@ -447,27 +618,28 @@ func _gun_node() -> Node3D:
 		Kit._part(root, block, Vector3(side * 0.48, 0.4, 0.0), Geo.mat("dark"), Vector3.ZERO, Vector3(0.14, 0.8, 0.8))
 	Kit._part(root, block, Vector3(0, 0.82, -0.35), Geo.mat("iron"), Vector3(6, 0, 0), Vector3(0.3, 0.3, 1.7))
 	ow.add_child(root)
-	root.position = _spot(rules._gun_at())
+	root.position = _spot(at)
 	return root
 
 
-## The clan's cloth hung in its gateway: it stops strangers and lets the clan through.
-func _hang_cloth() -> void:
+## A clan's cloth hung in its gateway: it stops strangers and lets the clan through.
+func _hang_cloth(camp: Array, st: Dictionary) -> Node3D:
 	var gate: Array = []
-	for p in ow.build.camp:
+	for p in camp:
 		if String(p[0]).ends_with("gate"):
 			gate = p
-	if gate.is_empty() or int(Clan.wall(ow.clan.state(), Clan.edge(ow.clan.state())[0])[1]) <= 0:
-		return
+	if gate.is_empty() or int(Clan.wall(st, Clan.edge(st)[0])[1]) <= 0:
+		return null
 	var c: Vector2 = ow.build.centre(gate)
-	_cloth = Node3D.new()
-	_cloth.position = Vector3(c.x, ow.build._base(gate), c.y)
-	_cloth.rotation.y = 0.0 if int(gate[3]) == 0 else PI * 0.5
-	var col: Color = Clan.CORDS[ow.clan.state().cord]
+	var cloth := Node3D.new()
+	cloth.position = Vector3(c.x, ow.build._base(gate), c.y)
+	cloth.rotation.y = 0.0 if int(gate[3]) == 0 else PI * 0.5
+	var col: Color = Clan.CORDS[st.cord]
 	var dye := Mats.fresh({"albedo_color": col, "roughness": 0.95})
 	for i in 4:
-		Kit._part(_cloth, Kit.mesh("block"), Vector3(-1.02 + i * 0.68, 1.55, 0), dye, Vector3.ZERO, Vector3(0.62, 1.9, 0.05))
-	ow.add_child(_cloth)
+		Kit._part(cloth, Kit.mesh("block"), Vector3(-1.02 + i * 0.68, 1.55, 0), dye, Vector3.ZERO, Vector3(0.62, 1.9, 0.05))
+	ow.add_child(cloth)
+	return cloth
 
 
 func _puff(at: Vector3, size: float) -> void:
@@ -510,6 +682,8 @@ func input(h: WorldHud, event: InputEvent) -> bool:
 			_close_report()
 			return true
 		return false
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_X and h.screen == "" and cannon.rope():
+		return true
 	if not on() or auto or _nearest() > 40.0 and not (event is InputEventKey and not event.pressed):
 		# Too far off to strike: the strike keys still do not open a page in the middle of a raid.
 		return on() and not auto and event is InputEventKey and event.pressed and event.keycode in [KEY_J, KEY_K]
@@ -528,12 +702,24 @@ func _close_report() -> void:
 
 func prompt() -> String:
 	if on() and rules.works.has(ME):
-		return "SPIKING"
-	return "SPIKE" if on() and rules.can_spike(ME) else ""
+		return {"spike": "SPIKING", "rob": "TAKING", "banner": "PULLING DOWN"}[rules.works[ME].what]
+	if on() and not cannon.pulling:
+		if away and rules.offer(ME) != "":
+			return rules.offer(ME)
+		if not away and rules.can_spike(ME):
+			return "SPIKE"
+	return cannon.prompt()
 
 
 func interact() -> void:
-	rules.spike(ME)
+	if on() and rules.works.has(ME):
+		return
+	if on() and not cannon.pulling and away and rules.offer(ME) != "":
+		rules.use(ME)
+	elif on() and not cannon.pulling and not away and rules.can_spike(ME):
+		rules.spike(ME)
+	else:
+		cannon.use()
 
 
 func draw(h: WorldHud) -> void:
@@ -541,49 +727,70 @@ func draw(h: WorldHud) -> void:
 	if not report.is_empty():
 		_draw_report(h)
 		return
+	if cannon.left >= 0.0:
+		_ring(h, cannon.node.position + Vector3(0, 2.2, 0), 1.0 - cannon.left / float(Rules.CAMP.load), PAPER)
 	if not on():
-		if calls and ow.clan != null and ow.clan.has() and _wait < 60.0:
+		if calls and ow.clan != null and ow.clan.has() and _wait < 60.0 and (rival().is_empty() or Clan.power(rival()) >= int(Clan.POWER.square)):
 			_strip(h, "Raiders come in %d s" % ceili(_wait), "Look to your walls and your vault (C), and find where you will stand")
 		return
 	fight.draw(h)
 	var p: Dictionary = sim.players[ME]
 	var what := ""
 	match rules.phase:
+		"quiet": what = "on watch      vault %d" % Clan.stored(rules.clan)
+		"alarm": what = "after you      vault %d" % Clan.stored(rules.clan)
 		"march": what = "gathering to the %s" % rules.rep.from if sim.tick < int(Rules.RAID.gather) else "coming from the %s with a cannon" % rules.rep.from
 		"siege": what = "loading the cannon, %d s      wall %d" % [ceili(rules.gun.load * Sim.TICK), Clan.wall(rules.clan, rules.key)[1]]
 		"storm": what = "in your camp      vault %d left" % Clan.stored(rules.clan) if not rules.clan.is_empty() else "in your camp"
 		"leave": what = "leaving"
-	_strip(h, "%d raider%s %s" % [rules.crew.size(), "" if rules.crew.size() == 1 else "s", what], "Health %d%s" % [p.hp, "      Arrows %d (R)" % p.quiver if p.r != "" else ""])
+	var folk := "%d %s%s" % [rules.crew.size(), "guard" if away else "raider", "" if rules.crew.size() == 1 else "s"]
+	if away and rules.crew.is_empty():
+		folk = "Nobody"
+		what = "on guard      vault %d" % Clan.stored(rules.clan)
+	var carried := 0
+	for m in (rules.carry if away else {}):
+		carried += int(rules.carry[m])
+	_strip(h, "%s %s" % [folk, what], "Health %d%s%s" % [p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (R)" % p.quiver if p.r != "" else ""])
 	if rules.gun.on and rules.phase in ["march", "siege"]:
 		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
-	if not rules.clan.is_empty():
+	if away:
+		if cannon.near() and rules.target(cannon.at()) != "" and not cannon.pulling:
+			h._text("E: load and fire     X: take the rope", Vector2(s.x * 0.5, 250), 16, Color(1, 1, 1, 0.75))
+		if Clan.stored(rules.clan) > 0:
+			_mark(h, _spot(rules._vault()) + Vector3(0, 2.6, 0), "THEIR VAULT", PAPER)
+	elif not rules.clan.is_empty():
 		var m := _spot(rules._mid)
 		if m.distance_to(ow.hero_pos) > 24.0:
 			_mark(h, m + Vector3(0, 6.5, 0), String(rules.clan.name).to_upper(), PAPER)
 	for w in rules.works:
 		var job: Dictionary = rules.works[w]
-		var full := float(Rules.RAID[job.what])
-		var at: Vector3 = _spot(rules._gun_at() if job.what == "spike" else Vector2i(job.x, job.z) if job.what == "stake" else rules._mid) + Vector3(0, 2.9, 0)
-		if not ow.cam.is_position_behind(at):
-			h.draw_arc(ow.cam.unproject_position(at), 26.0, -PI * 0.5, -PI * 0.5 + TAU * (1.0 - job.left / full), 40, PAPER if job.what == "spike" else RED, 7.0, true)
+		var full := float(Rules.CAMP.rob_every if job.what == "rob" else Rules.RAID[job.what])
+		var at: Vector3 = _spot(rules._gun_at() if job.what == "spike" else Vector2i(job.x, job.z) if job.what == "stake" else rules._vault() if job.what == "rob" else rules._mid) + Vector3(0, 2.9, 0)
+		_ring(h, at, 1.0 - job.left / full, PAPER if away or job.what == "spike" else RED)
 		if job.what == "stake":
 			_mark(h, at, "STAKE", RED)
+
+
+func _ring(h: WorldHud, at: Vector3, part: float, col: Color) -> void:
+	if not ow.cam.is_position_behind(at):
+		h.draw_arc(ow.cam.unproject_position(at), 26.0, -PI * 0.5, -PI * 0.5 + TAU * part, 40, col, 7.0, true)
 
 
 ## What they are doing, on a slip of paper under the buttons, stamped with the horn (red once they are at the wall), and how
 ## the hero stands on a brush stroke under it.
 func _strip(h: WorldHud, words: String, under: String) -> void:
-	var hot: bool = on() and rules.phase in ["siege", "storm"]
+	if h._banner_age < 3.0 and h._banner != "":
+		return  # the alarm's own words stand there for a moment
+	var hot: bool = on() and rules.phase in ["siege", "storm", "alarm"]
 	var w := maxf(ceilf((h.text_width(words, 22) + 124.0) / 40.0) * 40.0, 400.0)  # in steps: each width is a shape kept
 	var r := Rect2(maxf((h.size.x - w) * 0.5, 480.0), 104, w, 52)  # clear of the purse and the guide's line
 	var mid := r.get_center().x
 	InkUi.slip(h, r)
 	InkUi.seal(h, r.position + Vector2(12, 26), 32.0, "horn", false, RED if hot else InkUi.NAVY)
 	InkUi.words(h, h._font, words, r.get_center() + Vector2(20, 8), 22, Color("#A8341F") if hot else INK, w - 90.0, true)
-	if h._banner_age > 3.0 or h._banner == "":  # the alarm's own words stand there for a moment
-		var uw := ceilf((h.text_width(under, 18) + 70.0) / 40.0) * 40.0
-		InkUi.stroke(h, Rect2(mid - uw * 0.5, 164, uw, 34), INK, 7, 0.72, "raid ")
-		InkUi.words(h, h._font, under, Vector2(mid, 187), 18, PAPER, -1.0, true)
+	var uw := ceilf((h.text_width(under, 18) + 70.0) / 40.0) * 40.0
+	InkUi.stroke(h, Rect2(mid - uw * 0.5, 164, uw, 34), INK, 7, 0.72, "raid ")
+	InkUi.words(h, h._font, under, Vector2(mid, 187), 18, PAPER, -1.0, true)
 
 
 ## A named mark over a place, held at the screen's edge while it is out of sight.

@@ -377,11 +377,11 @@ static func test_seed() -> void:
 
 
 static func _key() -> String:
-	return WEB_KEY if test_start == "" else "ashgrave_test_save_v1"
+	return WEB_KEY if test_start == "" else "ashgrave_war_online_v1" if test_start == "war" else "ashgrave_test_save_v1"
 
 
 static func _path(p: String) -> String:
-	return p if test_start == "" else p.replace("user://save", "user://test_save")
+	return p if test_start == "" else p.replace("user://save", "user://war_save" if test_start == "war" else "user://test_save")
 
 
 static func _migrate() -> void:

@@ -2,7 +2,8 @@ extends RefCounted
 
 ## More land than the home square (overworld_clan.gd's `land`): choosing a square beside the clan's, taking one back from the
 ## band that seized it, power growing while the hero plays, and the marked edges of all of it on the ground and the map.
-## The rules are clan.gd's. The band (Run.data.rival) only exists once raiders have come for this clan (raid.gd).
+## The rules are clan.gd's. The band (Run.data.rival) only exists once raiders have come for this clan (raid.gd). In the shared
+## war there are many other clans, and war_online.gd gives them.
 
 const Clan := preload("res://scripts/clan.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
@@ -10,6 +11,8 @@ const Mats := preload("res://scripts/mats.gd")
 const STEP := 5.0  # metres between posts
 
 var c: RefCounted  # overworld_clan.gd
+## The other clans of the shared war as clan.gd states, or null where the band is the only one.
+var others: Variant = null
 var _rest := 0.0
 var _at := 0
 var _marks: Array = []
@@ -24,9 +27,32 @@ func rival() -> Dictionary:
 	return Run.data.rival
 
 
+func rivals() -> Array:
+	return others if others != null else [rival()] if not rival().is_empty() else []
+
+
+## The other clan that holds square q, or {}.
+func holder(q: Array) -> Dictionary:
+	for s: Dictionary in rivals():
+		if q in s.get("claims", []):
+			return s
+	return {}
+
+
+## The others' camps for the builder, where they have one, and their wards.
+func camps() -> Array:
+	var out: Array = []
+	c.ow.wards = []
+	for s: Dictionary in rivals():
+		if not s.get("band", false):
+			out.append({"pieces": Clan.camp(s), "cord": Clan.CORDS[s.cord], "mask": s.mask, "state": s})
+			c.ow.wards.append(s)
+	return out
+
+
 ## Whose square this is: "ours", "rival" or "".
 func owner(q: Array) -> String:
-	return "ours" if c.has() and q in c.state().claims else "rival" if q in rival().get("claims", []) else ""
+	return "ours" if c.has() and q in c.state().claims else "rival" if not holder(q).is_empty() else ""
 
 
 ## ---- Once a frame
@@ -45,7 +71,8 @@ func tick() -> void:
 	if who != _on:
 		_on = who
 		if who == "rival":
-			Run.captions.append("%s holds this land.%s" % [rival().name, " They are short of power: take it back from the clan's page (C)." if c.has() and Clan.exposed(rival()) else ""])
+			var s := holder(Clan.square_at(c.ow.hero_pos.x, c.ow.hero_pos.z))
+			Run.captions.append("%s holds this land.%s" % [s.name, " They are short of power: take it from the clan's page (C)." if c.has() and Clan.exposed(s) else ""])
 
 
 ## Power grows back with play, not with the clock on the wall.
@@ -70,7 +97,7 @@ func start() -> void:
 ## "" when the clan may take square q, free or the band's, else why not.
 func why_not(q: Array) -> String:
 	if owner(q) == "rival":
-		return Clan.overclaim(c.state(), rival(), q, 0, true)
+		return Clan.overclaim(c.state(), holder(q), q, 0, true)
 	var no := Clan.may_grow(c.state(), q)
 	return no if no != "" else ground(q)
 
@@ -103,7 +130,7 @@ func prompt() -> String:
 func status() -> String:
 	if c.why != "":
 		return c.why
-	return "%s cannot hold this land: take it" % rival().name if owner(c.square) == "rival" else "This land is free: %d of %s power would hold it" % [c.state().claims.size() + 1, Clan.said_power(Clan.power(c.state()))]
+	return "%s cannot hold this land: take it" % holder(c.square).name if owner(c.square) == "rival" else "This land is free: %d of %s power would hold it" % [c.state().claims.size() + 1, Clan.said_power(Clan.power(c.state()))]
 
 
 ## Take the square the hero is in. Returns "" or why not.
@@ -112,7 +139,7 @@ func take() -> String:
 	var back := owner(q) == "rival"
 	var no := why_not(q)
 	if no == "":
-		no = Clan.overclaim(c.state(), rival(), q, c.now()) if back else Clan.act(c.state(), {"do": "claim", "by": c.me(), "square": q, "taken": rival().get("claims", [])}, c.now())
+		no = Clan.overclaim(c.state(), holder(q), q, c.now()) if back else Clan.act(c.state(), {"do": "claim", "by": c.me(), "square": q, "taken": rivals().reduce(func(all: Array, s: Dictionary) -> Array: return all + s.claims, [])}, c.now())
 	if no != "":
 		Run.captions.append(no + ".")
 		Sfx.ui("ui_close")
@@ -173,7 +200,7 @@ func draw() -> void:
 	for n in _marks:
 		n.queue_free()
 	_marks = []
-	for s in [c.state(), rival()]:
+	for s in [c.state()] + rivals():
 		if s.is_empty():
 			continue
 		var xf := posts(s.claims, [] if s.get("band", false) or s.claims.is_empty() else s.claims[0])
@@ -201,12 +228,15 @@ func _many(xfs: Array, mat: Material) -> MultiMeshInstance3D:
 
 ## The squares on the map, in their cords' colours; the band's name on its first one.
 func draw_mark(h: WorldHud, at: Callable) -> void:
-	for s in [c.state(), rival()]:
+	for s in [c.state()] + rivals():
+		var theirs: bool = not is_same(s, c.state())
 		for q in s.get("claims", []):
+			if theirs and not s.get("band", false) and q == s.claims[0] and not s.get("seen", false):
+				continue  # nobody has found it yet
 			var p0: Vector2 = at.call(q[0] * Clan.SQUARE, q[1] * Clan.SQUARE)
 			var p1: Vector2 = at.call((q[0] + 1) * Clan.SQUARE, (q[1] + 1) * Clan.SQUARE)
 			var r := Rect2(p0, p1 - p0).abs()
 			h.draw_rect(r, Color(Clan.CORDS[s.cord], 0.55))
 			h.draw_rect(r, Color("#0D0F1A"), false, 1.5)
-			if s.get("band", false) and q == s.claims[0]:
+			if theirs and q == s.claims[0]:
 				h._text(s.name, r.get_center() + Vector2(0, r.size.y * 0.5 + 16.0), 14, Color("#EFE7D2"))

@@ -37,6 +37,7 @@ const PLAN_PIECES := 60
 ## costs; `rest` grows back every `every` seconds of play (100 in 20 minutes). A band's is all its raiders' together.
 const POWER := {"start": 300, "most": 500, "square": 100, "death": 100, "rest": 1, "every": 12, "band": 400}
 const LAND_MOST := 25
+const MEMBERS := 8
 ## What each square past the first adds to the vault's room.
 const ROOM_SQUARE := 100
 const PROPS := ["fire", "bench", "banner"]
@@ -88,8 +89,22 @@ static func tidy(text: String) -> String:
 ##   {"do": "leave", "by"}   gives the land up; the caller returns what the vault held
 ##   {"do": "claim", "by", "square", "taken": [[x, z], ...]}   one more square beside the clan's; taken are other clans'
 ##   {"do": "unclaim", "by", "square"}   lets one go. Taking one from another clan is overclaim() below
+##   {"do": "join", "by", "by_name"}   someone new, without leave to take; {"do": "quit", "by"} one who is not the leader goes;
+##       {"do": "out", "by", "who"} the leader puts one out
 ##   {"do": "rest", "by", "n"}   n of power grown back; {"do": "died", "by"} a rival downed them
 static func act(s: Dictionary, c: Dictionary, t: int) -> String:
+	var no := _act(s, c, t)
+	if no == "" and watch.is_valid():
+		watch.call(s, c)
+	return no
+
+
+## Told (state, command) of whatever was done: how a game that is joined to a war server passes its player's orders on
+## (war_online.gd).
+static var watch := Callable()
+
+
+static func _act(s: Dictionary, c: Dictionary, t: int) -> String:
 	if c.get("do", "") == "found":
 		return _found(s, c, t)
 	if s.is_empty():
@@ -112,6 +127,14 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 		return ""
 	if c.get("do", "") == "fall":
 		s.clear()
+		return ""
+	if c.get("do", "") == "join":
+		if s.members.size() >= MEMBERS:
+			return "A clan has %d people at most" % MEMBERS
+		if s.members.has(c.by):
+			return "You are of this clan"
+		s.members[c.by] = {"name": String(c.get("by_name", "")), "rank": "member", "take": false, "power": POWER.start}
+		_note(s, [t, c.by, "joined", "", 1])
 		return ""
 	var who: Dictionary = s.members.get(c.get("by", ""), {})
 	if who.is_empty():
@@ -243,6 +266,16 @@ static func act(s: Dictionary, c: Dictionary, t: int) -> String:
 		"died":
 			who.power = maxi(int(who.power) - int(POWER.death), 0)
 			return ""
+		"quit":
+			if who.rank == "leader":
+				return "The leader gives up the land instead"
+			s.members.erase(c.by)
+			return ""
+		"out":
+			if who.rank != "leader" or c.get("who", "") == c.by or not s.members.has(c.get("who", "")):
+				return "Only the leader can put someone out"
+			s.members.erase(c.who)
+			return ""
 		"leave":
 			if who.rank != "leader":
 				return "Only the leader can give up the land"
@@ -277,8 +310,27 @@ static func band(name: String, mask: String, cord: String, t: int) -> Dictionary
 		"members": {"band": {"name": name, "rank": "leader", "take": true, "power": POWER.band}}, "log": []}
 
 
+## A band that has settled: the same people with a camp of their own. "band" is false then, for its walls and ward stand.
+static func settle(s: Dictionary, square: Array, gate: int, vault_at: Array, tier: int, goods: Dictionary) -> void:
+	s.band = false
+	s.claims.erase(square)
+	s.claims.push_front(square.duplicate())
+	s.gate = gate
+	s.vault = {"at": vault_at.duplicate(), "items": goods.duplicate()}
+	s.walls = {}
+	s.harm = {}
+	for k in edge(s):
+		s.walls[k] = [tier, int(TIERS[tier].health), int(TIERS[tier].health)]
+	s.stage = tier
+
+
+## Whether the game runs this clan: one member stands for all its people, and its outer squares may lie anywhere.
+static func pooled(s: Dictionary) -> bool:
+	return s.get("members", {}).has("band")
+
+
 static func most(s: Dictionary) -> int:
-	return POWER.band if s.get("band", false) else POWER.most
+	return POWER.band if pooled(s) else POWER.most
 
 
 static func power(s: Dictionary) -> int:
@@ -301,6 +353,8 @@ static func beside(a: Array, b: Array) -> bool:
 static func outer(s: Dictionary) -> Array:
 	var out: Array = []
 	var from := 0 if s.get("band", false) else 1
+	if pooled(s):
+		return s.claims.slice(from)
 	for i in range(from, s.claims.size()):
 		var rest: Array = s.claims.duplicate()
 		rest.remove_at(i)
@@ -335,7 +389,7 @@ static func may_grow(s: Dictionary, q: Array) -> String:
 		return "You have no clan yet"
 	if q in s.claims:
 		return "This land is yours"
-	if not s.claims.is_empty() and not s.claims.any(func(o): return beside(o, q)):
+	if not s.claims.is_empty() and not pooled(s) and not s.claims.any(func(o): return beside(o, q)):
 		return "New land has to touch your own"
 	if s.claims.size() >= LAND_MOST:
 		return "A clan holds %d squares at most" % LAND_MOST
@@ -364,6 +418,8 @@ static func overclaim(to: Dictionary, of: Dictionary, q: Array, t: int, dry := f
 	_forget_off(of)
 	to.claims.append(q.duplicate())
 	_note(of, [t, String(to.name), "seized", "land", 1])
+	if watch.is_valid():
+		watch.call(to, {"do": "claim", "square": q})
 	return ""
 
 
