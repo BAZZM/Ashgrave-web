@@ -335,7 +335,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// The dungeon halls' pack (tools/build.py HALL_FILES; docs/PERF_BUDGET.md, "The halls' pack"): fetched the first time a
 		// hall is entered. game/scripts/descent.gd calls __ag.halls(true) to ask for it, then __ag.halls() until it says 'ok'
 		// (the pack is in the engine's file system as halls.pck) or 'no'.
-		var HALLS="halls_9e4b5aedf9.wasm",HALLS_SIZE=919788;
+		var HALLS="halls_6b098b7d09.wasm",HALLS_SIZE=919724;
 		if (HALLS && window.__ag) {
 			var hallsState = '';
 			window.__ag.halls = function (ask) {

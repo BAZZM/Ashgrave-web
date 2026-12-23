@@ -2063,9 +2063,10 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.25 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
+  // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
