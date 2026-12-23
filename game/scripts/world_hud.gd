@@ -259,6 +259,8 @@ func _input(event: InputEvent) -> void:
 	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
 	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
 		return
+	if screen == "" and world.started and world.get("hints") != null and world.hints.input(event):
+		return
 	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
 		return
 	if screen == "" and world.started and _can_build() and not _at_war() and _build_input(event):
@@ -484,6 +486,8 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if screen == "quests":
 		journal.press(pos)
+		return
+	if screen == "moves" and _part("moves").press(pos):
 		return
 	if screen in ["map", "skills", "moves"]:
 		_close()

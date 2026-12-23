@@ -1258,6 +1258,19 @@ scenario('map', 'the maps: the picture agrees with the land, strangers and foes 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('hints', 'one-time hints on the land: each comes when it is of use and goes for good once the thing is done; free land is pointed out; one put aside stays away, one ignored comes twice, and the switch turns all off and starts them over', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HINT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--hints-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^HINT done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no HINT done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^HINT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

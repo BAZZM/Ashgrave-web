@@ -66,7 +66,7 @@ var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--cleanse-test", "--map-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--cleanse-test", "--map-test", "--hints-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
@@ -91,6 +91,8 @@ static var war_next := false
 static var war_left := false
 ## The ember trail along the main story (overworld_guide.gd): made when the land begins, never in War mode.
 var guide: RefCounted
+## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
+var hints: RefCounted
 
 
 func _ready() -> void:
@@ -577,6 +579,10 @@ func _process(delta: float) -> void:
 	# Not during a duel: the trail's route search every half second cost the fight frames (bosses check, 19 Dec).
 	if duel == null:
 		guide.tick(delta)
+	if hints != null:
+		hints.tick(delta)
+	elif not Run.data.settings.get("hints_off", false) and (bots == null or Run.args_ask(["--hints"])):
+		hints = (load("res://scripts/overworld_hints.gd") as GDScript).new(self)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:
