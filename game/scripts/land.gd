@@ -451,9 +451,7 @@ static func biome(x: float, z: float) -> String:
 	if Vector2(x, z).distance_to(VILLAGE) < VILLAGE_R:
 		return "village"
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
-		return "strid"
-	if wx > STRID_X + 6.0 and wz <= EAST_Z - 16.0:
-		return "cove"
+		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > BRIM_X + 6.0:
 		return "brim"
 	if wx > EAST_X + 14.0:
