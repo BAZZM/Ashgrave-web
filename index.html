@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_54ad282c6a.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_93693c621d.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4835429,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4867685,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -331,7 +331,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// wins over the URL, as in mats.gd cel()). It is handed to the engine as desk.pck, which the game mounts
 		// (quality.gd). The engine waits for it before it starts; if it fails the game runs without it (flat, as Safe).
 		// DESK_ALL (tools/build.py): the add-on also holds game/desk/ assets, which any look may use: fetch it on Full always.
-		var DESK="desk_405ec626ec.wasm",DESK_SIZE=4731925,DESK_ALL=1;
+		var DESK="desk_cf9229e4c0.wasm",DESK_SIZE=4732101,DESK_ALL=1;
 		// The dungeon halls' pack (tools/build.py HALL_FILES; docs/PERF_BUDGET.md, "The halls' pack"): fetched the first time a
 		// hall is entered. game/scripts/descent.gd calls __ag.halls(true) to ask for it, then __ag.halls() until it says 'ok'
 		// (the pack is in the engine's file system as halls.pck) or 'no'.
@@ -360,7 +360,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_1ed5f57fb8.wasm",ROBOTS_SIZE=517097;
+		var ROBOTS="robots_edd0951f96.wasm",ROBOTS_SIZE=523049;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

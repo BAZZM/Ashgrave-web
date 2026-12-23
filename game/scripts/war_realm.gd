@@ -24,7 +24,7 @@ const C := Rules.CAMP
 const R := Rules.RAID
 const VERSION := 1
 ## The Delf, the lookout in Gibbet Wood and the King's keep, which go high (land.gd, which a server without the game has no other need of).
-const HIGH := [{"x": 16800, "z": -2800, "r": 5400}, {"x": -14000, "z": -6000, "r": 4000}, {"x": 18000, "z": -22000, "r": 4000}]
+const HIGH := [{"x": 16800, "z": -2800, "r": 5400}, {"x": -14000, "z": -6000, "r": 4000}, {"x": 18000, "z": -22000, "r": 4000}, {"x": 54000, "z": -400, "r": 5200}]
 const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
 ## What a member may ask of clan.gd.
 const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out", "build", "down", "swap", "plan", "forget", "stamp", "drop"]

@@ -4,7 +4,7 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 
 const X_MIN := -220.0
-const X_MAX := 460.0
+const X_MAX := 620.0
 const Z_MIN := -262.0
 const Z_MAX := 200.0
 const CHUNK := 40.0
@@ -54,7 +54,15 @@ const STRID := Vector2(245.5, -92)
 ## SALT_R of SALT. No region of its own: it is Wharrdale with a town on it, built by overworld_salt.gd.
 const SALT := Vector2(406, -22)
 const SALT_R := 28.0
-const WHARR := [Vector2(236, -212), Vector2(240, -150), Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22)]
+## Brimstone Rocks (23 Dec 2026, docs/BRIMSTONE.md): the land east of BRIM_X, the game's Brimham Rocks. The rock towers
+## stand on level ground (BRIM_Y) within BRIM_R of BRIM; the Wharr bends south round them along the moor's foot and leaves
+## by the east edge. What stands there is built by overworld_brim.gd.
+const BRIM_X := 460.0
+const BRIM := Vector2(540, -4)
+const BRIM_R := 46.0
+const BRIM_Y := 2.0
+const WHARR := [Vector2(236, -212), Vector2(240, -150), Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22),
+	Vector2(486, 40), Vector2(520, 72), Vector2(570, 84), Vector2(626, 76)]
 
 const ROADS := [
 	[Vector2(0, 20), Vector2(0, -210)],
@@ -80,6 +88,10 @@ const ROADS := [
 	# Saltcote: the mill road from Verbeia's altar along the north bank, through the town's main street to the mill gate.
 	[Vector2(328, -28), Vector2(352, -24), Vector2(380, -22), Vector2(406, -22), Vector2(406, -4)],
 	[Vector2(330, 62), Vector2(322, 98), Vector2(318, 120), Vector2(330, 160), Vector2(343, 172)],
+	# Brimstone Rocks: the crag road from Saltcote's main street east to the hermits' camp at the Writing Desk, and the
+	# path from the camp round the foot of the rocks to the springs.
+	[Vector2(406, -22), Vector2(436, -22), Vector2(466, -14), Vector2(498, -2)],
+	[Vector2(498, -2), Vector2(508, 14), Vector2(524, 26), Vector2(536, 28)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -119,6 +131,7 @@ const BIOMES := {
 	"spa": {"name": "Toffley", "ground": Color("#66703C"), "fog": Color("#9A968C"), "key": Color("#FFE6C0"), "amb": Color("#8C99AA"), "foe": ""},
 	"dale": {"name": "Wharrdale", "ground": Color("#52703A"), "fog": Color("#8A968C"), "key": Color("#F2E8C6"), "amb": Color("#7E93A0"), "foe": "", "beast": "deer"},
 	"strid": {"name": "The Strid Woods", "ground": Color("#3E5A3C"), "fog": Color("#6E8478"), "key": Color("#E6EBD2"), "amb": Color("#6E8C82"), "foe": "sohei", "alt": "bellman", "beast": "deer"},
+	"brim": {"name": "Brimstone Rocks", "ground": Color("#5E5A44"), "fog": Color("#8C8A7C"), "key": Color("#F2E4C0"), "amb": Color("#7C7E8E"), "foe": "cragrat", "alt": "crowlad"},
 	"moor": {"name": "Baht'at Moor", "ground": Color("#5C4A56"), "fog": Color("#7C7684"), "key": Color("#E8DCD6"), "amb": Color("#77708A"), "foe": "hatless", "alt": "slinger", "beast": "deer"},
 }
 
@@ -128,7 +141,7 @@ const BIOMES := {
 static var booky := {}
 const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
 const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
-	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46")}
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46"), "brim": Color("#74783E")}
 const NOTICE := [11.0, 8.0, 5.0, 0.0]
 const LEASH := [30.0, 22.0, 15.0, 0.0]
 
@@ -246,6 +259,15 @@ const PLACES := [
 	{"id": "strid", "type": "spot", "pos": Vector2(252, -92), "label": "The Strid", "r": 4.0},
 	{"id": "barden", "type": "spot", "pos": Vector2(262, -174), "label": "Barden Tower", "r": 6.0},
 	{"id": "desolation", "type": "spot", "pos": Vector2(324, -164), "label": "Valley of Desolation", "r": 5.0},
+	# Brimstone Rocks (docs/BRIMSTONE_CONTENT.md): the Writing Desk and the hermits' camp, the springs and the balanced rocks.
+	{"id": "desk", "type": "spot", "pos": Vector2(500, -4), "label": "The Writing Desk", "r": 4.0},
+	{"id": "brim_fire", "type": "brazier", "pos": Vector2(497, 3), "label": "Hermits' Fire", "r": 3.0},
+	{"id": "scrawl", "type": "npc", "pos": Vector2(502.5, -1), "label": "Brother Scrawl", "r": 2.5},
+	{"id": "nipper", "type": "npc", "pos": Vector2(509, -3), "label": "Crag Nipper", "r": 2.5},
+	{"id": "shipton", "type": "npc", "pos": Vector2(533, 30), "label": "Mam Shipton", "r": 2.5},
+	{"id": "springs", "type": "spot", "pos": Vector2(538, 27), "label": "The Brimstone Springs", "r": 6.0},
+	{"id": "idol", "type": "spot", "pos": Vector2(552, -11), "label": "The Idol", "r": 7.0},
+	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
 ]
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
@@ -305,7 +327,7 @@ static func canal_point(p: Vector2) -> Vector2:
 
 ## Distance to the Wharr's line. Far from it: 9999.
 static func wharr_dist(x: float, z: float) -> float:
-	if x < 232.0 or z > 42.0 or z < -222.0:
+	if x < 232.0 or z > (42.0 if x < 440.0 else 104.0) or z < -222.0:
 		return 9999.0
 	var p := Vector2(x, z)
 	var best := 9999.0
@@ -398,6 +420,8 @@ static func biome(x: float, z: float) -> String:
 		return "village"
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
 		return "strid"
+	if wx > BRIM_X + 6.0:
+		return "brim"
 	if wx > EAST_X + 14.0:
 		if Vector2(x, z).distance_to(SPA) < SPA_R:
 			return "spa"
@@ -440,6 +464,8 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
 		h = lerpf(1.1, h, smoothstep(SALT_R - 8.0, SALT_R + 10.0, Vector2(x, z).distance_to(SALT)))
 		h = lerpf(1.2, h, smoothstep(PRIORY_R - 8.0, PRIORY_R + 12.0, Vector2(x, z).distance_to(PRIORY)))
+		if x > BRIM_X:
+			h = lerpf(BRIM_Y, h, smoothstep(BRIM_R, BRIM_R + 12.0, Vector2(x, z).distance_to(BRIM)))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
@@ -544,6 +570,7 @@ static func tree_at(x: float, z: float) -> String:
 	match biome(x, z):
 		"ashlands", "ruins": return "ashwood"
 		"forest": return "pine" if x < -120.0 else "oak"
+		"brim": return "pine"
 	return "oak"
 
 
@@ -551,7 +578,7 @@ static func rock_at(x: float, z: float) -> String:
 	match biome(x, z):
 		"ashlands", "ruins": return "ember"
 		"quarry": return "iron" if x > 135.0 or z < -60.0 else "copper"
-		"moor": return "iron"
+		"moor", "brim": return "iron"
 	return "copper"
 
 

@@ -20,13 +20,13 @@ const WOOD := Color("#9A7650")
 const WASH := {"village": Color("#DCC694"), "meadow": Color("#BCC68C"), "forest": Color("#7FA082"), "marsh": Color("#A3AE8E"),
 	"quarry": Color("#CDB995"), "ruins": Color("#AAB2C2"), "ashlands": Color("#C09C94"),
 	"spa": Color("#DCCBA0"), "dale": Color("#A9C08A"), "moor": Color("#B3A0BC"),
-	"strid": Color("#8DAE9A")}
+	"strid": Color("#8DAE9A"), "brim": Color("#D4B26A")}
 const CALM := Color("#A9CB7C")
 ## Where a region's name stands. One that is not here has it in the middle of its ground (_middles).
 const NAMES := {"village": Vector2(0, -44), "forest": Vector2(-140, 34), "marsh": Vector2(-70, 172), "quarry": Vector2(158, 28),
 	"ruins": Vector2(168, -214), "ashlands": Vector2(-44, -160), "meadow": Vector2(30, 118),
 	"spa": Vector2(340, 99), "dale": Vector2(254, 86), "moor": Vector2(292, 164),
-	"strid": Vector2(300, -150)}
+	"strid": Vector2(300, -150), "brim": Vector2(540, 40)}
 ## The waters' names, and where they stand.
 const WATERS := [["Lake Aren", Land.LAKE], ["The Wharr", Vector2(392, 13)]]
 const TILE := 8
@@ -358,6 +358,9 @@ const GROWS := {
 	"moor": [0.4, [[-5, 2, -2, -1.6, 0.6, -2.4, 5, 2]], [[-3, 1, -2, -2], [0, 1, 0, -3], [3, 1, 2, -2]]],
 	"strid": [0.85, [[0, 3, 0, -5], [-3, 1, 0, -2.5, 3, 1], [-2.2, -1.5, 0, -5, 2.2, -1.5]], [[0, 3, 0.6, -1], [-3.4, -1.5, -1, -4, 2, -4, 3.8, -1.2, -3.4, -1.5]]],
 	"spa": [0.0, []],
+	# Balanced rocks: a broad cap on a narrow foot, and a stack of two.
+	"brim": [0.45, [[-1.8, 3, -0.7, 0.4, 0.7, 0.4, 1.8, 3], [-3.4, -0.6, -2.4, -3.4, 1.8, -3.8, 3.6, -1.6, 1.2, 0.4, -1.6, 0.4, -3.4, -0.6]],
+		[[-3, 3, -2.6, 0.4, 2.2, 0.2, 2.8, 3, -3, 3], [-1.6, 0.3, -2.2, -2.4, 0.4, -3.6, 2, -1.8, 1.2, 0.2]]],
 }
 
 

@@ -2761,8 +2761,8 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
   return { ok, notes };
 }, true);
 
-// The same bot on the Strid Woods' four and Saltcote's four (toffq_bot.gd `SETS`), with one Toffley quest marked done.
-for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests']]) {
+// The same bot on the Strid Woods' four, Saltcote's four and Brimstone Rocks' four (toffq_bot.gd `SETS`), with one Toffley quest marked done.
+for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought']]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;

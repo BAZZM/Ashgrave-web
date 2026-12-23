@@ -1,7 +1,7 @@
 extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
-## `--questbot=strid` and `--questbot=salt` walk the Strid Woods' and Saltcote's four the same way (`SETS`).
+## `--questbot=strid`, `salt` and `brim` walk the Strid Woods', Saltcote's and Brimstone Rocks' four the same way (`SETS`).
 ## Each quest is taken from its giver, every step done through the game's own hooks, and the reward read back from
 ## the save. The hero walks the roads by the real movement code (overworld_guide.gd's route), presses E at people and
 ## fights real duels with nothing cut from the foe or added to the hero. The shortcuts: the materials a bring step
@@ -21,9 +21,11 @@ const SETS := {
 		# Ways round the mill, tried when the route runs into it: out of the passage and round its west end to the weir,
 		# and back from the weir to the yard.
 		"round": [[Vector2(406, -8), Vector2(390, -10), Vector2(387, -4)], [Vector2(387, -4), Vector2(390, -10), Vector2(404, -12)]]},
+	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
+		"land": [466, 620, -60, 200, "brim"]},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
-const CHOICE_GOLD := {"salt_ale": {"grass": 200}}
+const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"
@@ -305,7 +307,7 @@ func _snap(r: Dictionary) -> Dictionary:
 func _paid(id: String, before: Dictionary) -> void:
 	var r: Dictionary = Quests.QUESTS[id].reward.duplicate()
 	var extra := int((CHOICE_GOLD.get(id, {}) as Dictionary).get(str(Run.data.flags.get(id, "")), 0))
-	if extra > 0:
+	if extra != 0:
 		r["gold"] = int(r.get("gold", 0)) + extra
 	if r.has("item"):
 		_need(Run.data.inventory.has(r.item), "%s gave the %s" % [id, r.item])
