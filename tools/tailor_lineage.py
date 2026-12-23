@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from tailor_modular import ROOT, Part, embroidery, material, outputs, publish
+from tailor_modular import ROOT, Part, embroidery, mend, material, outputs, publish
 from tailor_cast import Cut
 from tailor_gear import Gear, SIDES
 
@@ -18,6 +18,7 @@ WINE, RUBY, MOSS = "56252E", "902E32", "27413F"
 
 def tailor_cloak(cut, level):
     p = Part("cloak_heir_ragged")
+    mend(p)
     # Keep the chains, bind matrices and six body targets. Tailor the length
     # in rest space so the original stride and cloth simulation still work.
     def hem(v):

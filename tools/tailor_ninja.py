@@ -154,12 +154,12 @@ def archer(c):
 
 def hexer(c):
     # A tall lacquer hat on a flat brim, over the hood.
-    shell(c, [(168, 214, 206, 0), (176, 214, 206, 0), (182, 104, 116, -8), (300, 84, 92, -26), (430, 62, 66, -62),
-              (520, 34, 36, -104), (548, 0, 0, -122)], lambda r, a: "lacquer")
-    shell(c, [(184, 110, 122, -8), (214, 106, 117, -12)], lambda r, a: "vermilion")
+    shell(c, [(190, 214, 206, -14), (198, 214, 206, -14), (204, 104, 116, -18), (320, 84, 92, -34), (450, 62, 66, -68),
+              (540, 34, 36, -108), (568, 0, 0, -126)], lambda r, a: "lacquer")
+    shell(c, [(206, 110, 122, -18), (236, 106, 117, -22)], lambda r, a: "vermilion")
     for i, a in enumerate((-78, -47, 47, 78, 118, 180, -118)):
         x, z = at(a, 196, 188)
-        charm(c, x, 172, z, 50, 128 + 24 * (i % 3), turn=a)
+        charm(c, x, 194, z - 14, 50, 128 + 24 * (i % 3), turn=a)
     # Seven charms in a ring behind the shoulders, held up by nothing.
     c.on("chest")
     for i in range(7):
@@ -195,10 +195,27 @@ def healer(c):
 
 
 FOES = {"thrall": thrall, "bandit": striker, "poacher": archer, "hexer": hexer}
-# Parts left out of a piece: the two bone brooches on the archer's mantle read as eyes on the chest.
-PLAIN = {("poacher", "neck_poacher_mantle"): ("shadow", "bone_ivory")}
-# One piece in another colour than the rest of its cloth: the striker's scarf is red, his sleeves and legs are not.
-CLOTH = {("bandit", "neck_bandit_scarf"): ("cloth_indigo", "vermilion")}
+# Whole, clean-hemmed clothes in place of the torn ones (23 Dec 2026: tatters and shards read as noise under the ink line).
+WEAR = {
+    "thrall": {"torso_thrall_tunic": "torso_civ_tunic_linen", "skirt_thrall_rags": "skirt_civ_skirt_bone",
+               "legs_thrall_shorts": "legs_civ_trousers_soot"},
+    "bandit": {"torso_bandit_tunic": "torso_civ_tunic_navy", "skirt_bandit_tunic": "skirt_civ_skirt_bone",
+               "neck_bandit_scarf": "neck_civ_shawl_blood"},
+    "poacher": {"torso_poacher_tunic": "torso_civ_tunic_slate", "neck_poacher_mantle": "neck_civ_shawl_ash",
+                "skirt_poacher_loin": "skirt_civ_skirt_bone"},
+    "hexer": {"torso_hexer_tunic": "torso_civ_tunic_charcoal", "arms_hexer_sleeves": "arms_civ_sleeves_charcoal",
+              "neck_hexer_cape": "neck_civ_cloak_cloakslate", "skirt_hexer_robe": "skirt_civ_gown_charcoal"},
+    "lesser1": {"torso_thrall_tunic": "torso_civ_tunic_linen", "legs_thrall_shorts": "legs_civ_trousers_soot"},
+    "lesser2": {"skirt_poacher_loin": "skirt_civ_skirt_bone"},
+    "wight": {"torso_wight_coat": "torso_civ_tunic_linen", "skirt_wight_coat": "skirt_civ_skirt_bone"},
+    "keeper": {"arms_keeper_bracers": "arms_civ_sleeves_bone"},
+    "raider": {"skirt_guardian2_loin": "skirt_civ_skirt_bone"},
+    "guardian1": {"neck_guardian1_cape": "neck_civ_cloak_cloakslate", "skirt_guardian1_tabard": "skirt_civ_gown_ash"},
+    "guardian2": {"torso_guardian2_chest": "torso_civ_tunic_navy", "skirt_guardian2_loin": "skirt_civ_skirt_bone"},
+    "guardian5": {"neck_guardian5_cloak": "neck_civ_cloak_cloakslate"},
+    "gaz": {"skirt_tg_bonetassets": "skirt_civ_apron_leather"},
+    "jamsheed": {"legs_jamsheed_trousers": "legs_civ_trousers_soot", "neck_jamsheed_mantle": "neck_civ_cloak_charcoal"},
+}
 
 # The healers of group fights (docs/GROUP_FIGHTS.md): one hat and beads, the robes pale and the shawl and scarf in each
 # one's own colour. Foe ids and rig.json rows come with the group fights.

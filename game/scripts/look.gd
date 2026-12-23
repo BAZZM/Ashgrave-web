@@ -851,7 +851,7 @@ static func hull_prop() -> ShaderMaterial:
 
 ## The figures' contour (inverted hull) in the cel look: about 2% of a figure's height on screen. `sway` for a cloak.
 static func hull(sway := 0.0) -> ShaderMaterial:
-	return Mats.shaded("celhull", {"width": 0.034, "far_k": 3.5, "sway": sway}, "look|hull|%.1f" % sway)
+	return Mats.shaded("fighull", {"width": 0.022, "far_k": 3.5, "sway": sway}, "look|hull|%.1f" % sway)
 
 
 # ---------------------------------------------------------------- ambient effects (the land)

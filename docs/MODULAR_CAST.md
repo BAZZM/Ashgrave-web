@@ -14,7 +14,8 @@ python tools/tailor_cast.py --check
 
 To regenerate after changing the designs, run the second command without --check.
 The Medieval Ninja Magic shapes (`thrall`, `bandit`, `poacher`, `hexer`) are in tools/tailor_ninja.py, which
-tailor_cast.py calls. Another NumPy version rounds a few untouched files differently (`--check` then names them):
+tailor_cast.py calls, with the clean clothes other foes wear (`WEAR`). After a change to `Cut.stone()` or `mend()` run
+tailor_modular, tailor_gear, tailor_lineage and tailor_cast, in that order. Another NumPy version rounds a few untouched files differently (`--check` then names them):
 put those back with git rather than committing them.
 To see a row of foes dressed: `--looktest=proof-line --proof-figs=thrall,bandit --rig`, and wait for `PROOF dressed`.
 

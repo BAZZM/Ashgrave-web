@@ -5,7 +5,7 @@ import json
 import math
 import numpy as np
 
-from tailor_modular import Part, ROOT, material, outputs, publish
+from tailor_modular import Part, ROOT, material, mend, outputs, publish
 from tailor_cast import Cut
 
 INK = "241E2A"
@@ -256,6 +256,7 @@ def hero_kits(wear):
     def tuck_back(v):
         x,y,z = v.T
         z += .077*np.clip((-z-.095)/.105,0,1)*np.clip((1.565-y)/.125,0,1)
+        y += .7*np.clip(1.27-y,0,1)  # the torn ends, drawn up into a hem
     wear["default"]["neck"] = [piece("neck_heir_oxblood","neck_pilgrim",{},tuck_back)]
     def cut_scarf(v):
         x,y,z = v.T
@@ -280,6 +281,7 @@ def hero_kits(wear):
 
     from tailor_modular import embroidery
     mantle = Part("cloak_heir_ragged")
+    mend(mantle)
     mantle.deform(cut_mantle)
     mantle.swatch("cloth_storm",material("cloth_storm",JADE))
     mantle.swatch("cloth_storm_b",material("cloth_storm_b","164344"))
@@ -369,9 +371,8 @@ def kit(role):
             g.buckle(trim)
         if role=="maul":
             for s in SIDES:
-                g.fold(INK,(s*211,1340,218),(s*89,1381,193),(s*230,1500,92),
-                       (s*257,1325,89),(s*160,1140,176),edge=BONE)
-                g.stone("ember",s*180,1337,224,17,45)
+                g.stone(BONE,s*150,1330,214,40,40,14)
+                g.stone("ember",s*150,1330,228,20,20)
         elif role=="duelist":
             g.strap(RED,-1,156)
             g.pendant(RED,"ember",-99,1405,165,22)

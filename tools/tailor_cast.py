@@ -53,8 +53,14 @@ class Cut(Head):
             self.face(edge if i == 0 and edge else ink, a, b, tip)
 
     def stone(self, ink, x, y, z, w, h, depth=9):
-        self.fold(ink, (x, y, z+depth), (x-w, y, z), (x, y+h, z),
-                  (x+w, y, z), (x, y-h, z))
+        """A round boss: gem, stud, bead, buckle. (It was a kite until 23 Dec 2026; the owner wants no diamonds.)"""
+        w, h = w*.86, min(h*.8, w*1.35)
+        n = 12 if w > 24 else 8
+        rim = [(x+w*math.cos(a), y+h*math.sin(a), z) for a in ((i+.5)*math.tau/n for i in range(n))]
+        top = [(x+(i-x)*.72, y+(j-y)*.72, z+depth) for i, j, _ in rim]
+        for i in range(n):
+            self.face(ink, rim[i-1], rim[i], top[i], top[i-1], flat=True)
+        self.face(ink, *top, flat=True)
 
     def rings(self, ink, *rows, n=12):
         last = None
@@ -371,13 +377,10 @@ def foe(c, who, src):
 # cloth rather than adding floating plaques or another skinned attachment.
 TAILOR = {
     ("guardian1","torso_guardian1_surcoat"): (2, DARK, "furnace", 1260, 105),
-    ("guardian2","skirt_guardian2_loin"): (1, RED, "fang", 817, 82),
     ("guardian4","skirt_tg_widowgown"): (0, BONE, "gate", 568, 134),
     ("guardian5","skirt_guardian5_tassets"): (1, GOLD, "sun", 640, 124),
     ("king","skirt_guardian5_tassets"): (1, SEA, "gate", 650, 122),
-    ("hexer","skirt_hexer_robe"): (1, "cloth_indigo", "fang", 675, 116),
     ("abbess","skirt_civ_gown_charcoal"): (0, SEA, "bell", 596, 132),
-    ("precentor","skirt_civ_gown_bone"): (0, RED, "furnace", 560, 136),
     ("pyre","skirt_pyre_tabard"): (1, "iron_pyre", "border", 658, 159),
     ("lesser5","skirt_pyre_tabard"): (1, "iron_pyre", "border", 658, 159),
     ("gaz","torso_civ_tunic_soot"): (1, DARK, "fang", 1210, 100),
@@ -395,7 +398,7 @@ def embroider(source, recipe):
     def stitch(*points):
         art.append([(x*size/1000,(y+v*size)/1000) for x,v in points])
     def kite(u,v,w,h):
-        stitch((u-w,v),(u,v+h),(u+w,v),(u,v-h))
+        stitch(*[(u+w*math.cos(a),v+h*math.sin(a)) for a in (i*math.tau/10 for i in range(10))])
     if motif == "hammer":
         stitch((-.18,-1),(.02,-1),(.38,.68),(.13,.72))
         stitch((-.9,.5),(-.21,.98),(.84,.78),(.74,.2),(-.14,.44))
@@ -450,28 +453,28 @@ def embroider(source, recipe):
 
 # Fixed fabric dyes in sRGB. Keep the source swatches and lighting bands.
 DYES = {
-    "guardian1": "cloth_linen:AB3828 iron_grey:344455 iron_pyre:C08042",
-    "guardian2": "cloth_navy:415370 cloth_slate:692E43 blood_dark:C53831",
+    "guardian1": "cloth_linen:AB3828 iron_grey:344455 iron_pyre:C08042 cloak_slate:2A3346 cloth_ash:AB3828",
+    "guardian2": "cloth_navy:415370 cloth_slate:692E43 blood_dark:C53831 cloth_bone:C53831",
     "guardian3": "bone_ivory:CBB78D iron_black:293239 robe_charcoal:334E53",
     "guardian4": "cloth_navy:492E50 blood_dark:AC2847 iron_black:252030",
-    "guardian5": "cloth_slate:492142 cloth_navy:762133 iron_black:292134",
-    "thrall": "cloth_navy:2C3557 cloth_linen:C9B98F skin:8F99A8 ember:3FE0B0",
-    "bandit": "cloth_indigo:252C4A cloth_white:3A4675 cloth_ash:20263F",
-    "poacher": "cloth_white:C28A42 cloth_slate:2F5A48 cloth_navy:1F3A36",
-    "wight": "cloth_navy:285755 cloth_linen:82ACA6 skin:6C8A91",
-    "hexer": "cloth_indigo:2E2750 cloth_white:8E86B8 ember:3FE0B0",
+    "guardian5": "cloth_slate:492142 cloth_navy:762133 iron_black:292134 cloak_slate:762133",
+    "thrall": "cloth_navy:2C3557 cloth_linen:C9B98F cloth_bone:2C3557 cloth_soot:4A5470 skin:8F99A8 ember:3FE0B0",
+    "bandit": "cloth_indigo:252C4A cloth_white:3A4675 cloth_ash:20263F cloth_navy:3A4675 cloth_bone:252C4A blood_dark:D23A2A",
+    "poacher": "cloth_white:C28A42 cloth_slate:2F5A48 cloth_navy:1F3A36 cloth_ash:C28A42 cloth_bone:24443A",
+    "wight": "cloth_navy:285755 cloth_linen:82ACA6 skin:6C8A91 cloth_bone:285755",
+    "hexer": "cloth_indigo:2E2750 cloth_white:8E86B8 robe_charcoal:7A70A8 cloak_slate:2E2750 ember:3FE0B0",
     "brute": "stone_pale:AB9374 stone_grey:57483E blood_dark:B8422E",
-    "keeper": "cloth_white:C49451 cloth_navy:16484F cloak_slate:285962",
+    "keeper": "cloth_white:C49451 cloth_navy:16484F cloak_slate:285962 cloth_bone:E6D9BE",
     "seer": "cloth_slate:34466E cloth_navy:2F3862 paper_bone:C5B6D5",
     "pyre": "cloth_linen:A33322 iron_grey:3C3A46 iron_pyre:BA6833",
-    "jamsheed": "robe_charcoal:4D2C33 iron_dark:332C3D iron_grey:756267",
+    "jamsheed": "robe_charcoal:4D2C33 iron_dark:332C3D iron_grey:756267 cloth_soot:4D2C33",
     "abbess": "cloth_bone:94B9AC cloth_ash:477473 robe_charcoal:253B43 ember:64E3CE",
-    "raider": "cloth_ash:A5412C cloth_white:C49B62 cloth_soot:38313B",
+    "raider": "cloth_ash:A5412C cloth_white:C49B62 cloth_soot:38313B cloth_bone:C49B62",
     "gaz": "cloth_soot:633331 iron_dark:432C30 robe_charcoal:442836",
     "precentor": "blood_dark:8F2634 cloth_bone:D3B680",
     "king": "cloth_slate:183D45 robe_charcoal:325553 bone_ivory:C1B9A3 ember:6FDEBF",
-    "lesser1": "cloth_ash:A45733 cloth_linen:AD9473",
-    "lesser2": "cloth_slate:33685D cloth_white:6B9390 cloth_soot:24383D",
+    "lesser1": "cloth_ash:A45733 cloth_linen:AD9473 cloth_soot:4A4438",
+    "lesser2": "cloth_slate:33685D cloth_white:6B9390 cloth_soot:24383D cloth_bone:33685D",
     "lesser3": "cloth_soot:743021 iron_grey:764D39",
     "lesser4": "robe_charcoal:393455 bone_ivory:BCA682",
     "lesser5": "cloth_linen:BA542A cloth_soot:3F2826",
@@ -522,6 +525,7 @@ def build(check=False):
         if kind == "npc_gaz_npc":
             o["pieces"] = list(manifest["outfits"]["gaz"]["pieces"])
         o["dyes"] = dict(pair.split(":") for pair in dyes.split())
+        o["pieces"] = [q for q in (tailor_ninja.WEAR.get(kind,{}).get(p.split("__")[0], p) for p in o["pieces"]) if q]
         who = kind.removeprefix("npc_")
         if kind=="npc_gaz_npc":
             continue
@@ -535,18 +539,8 @@ def build(check=False):
                     register(src, dst)
                 o["pieces"][i] = dst
                 continue
-            plain, cloth = tailor_ninja.PLAIN.get((kind,src)), tailor_ninja.CLOTH.get((kind,src))
-            if plain or cloth:  # the same piece without some of its parts, or with one in another colour
-                dst = src + "__" + who
-                part = Part(src)
-                if plain:
-                    part.parts[:] = [q for q in part.parts if part.mats[q["material"]]["name"] not in plain]
-                if cloth:
-                    part.swatch(cloth[0], palette()[cloth[1]])
-                part.save(dst)
-                register(src, dst)
-                o["pieces"][i] = dst
-                continue
+            if old != src and not src.startswith(("head_", "hair_")):
+                o["pieces"][i] = src  # it was stitched once and is not now
             if not src.startswith(("head_", "hair_")):
                 continue
             c = Cut(src)
