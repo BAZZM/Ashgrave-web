@@ -59,7 +59,7 @@ row = `archer`; a `ranged: caster` row = `hexer`. Role behaviour lives in `game/
 | --- | --- | --- | --- |
 | **Striker** (blade) | front, beside you | Blade beats from its own combos, toward-attacker parries. | Parry, cut. |
 | **Archer** (ranged support) | back line | Shots placed in the gaps of the strikers' combos; *covering fire* while the mark is open, to punish greedy cutting. | Swipe up; a perfect deflect hurts it. Sidearm. |
-| **Healer** | back line, far side | *Mend*: a chant of `mend_time` s on the most hurt ally, a thread of light between them, then heals `mend_heal` of that ally's max health and clears half its posture. Never heals itself. Weak staff jab if it is the mark. | Any damage to the healer breaks the chant (returned shot, sidearm, spell, burn, making it the mark and cutting). A perfect parry of the *ally being mended* also cuts the thread. Kill it first. |
+| **Healer** | back line, far side | *Mend*: a chant of `mend_time` s on the most hurt ally, a thread of light between them, then heals `mend_heal` of that ally's max health and clears most of its posture; while it chants the ally takes only `mend_guard` of the posture damage. Never heals itself. Weak staff jab if it is the mark. | Any damage to the healer breaks the chant (returned shot, sidearm, spell, burn, making it the mark and cutting). A perfect parry of the *ally being mended* also cuts the thread. Kill it first. |
 | **Hexer** (control magic) | back line | *Seals*, one at a time, each a hex beat (swipe down): **Bind** (one parry direction is sealed for `bind_time` s: blows from that side must be dodged; the guide shows the sealed direction crossed out), **Mire** (dodges do not refill and the dodge is `mire_slow` slower for `mire_time` s), **Veil** (the guide arrows and beat strip hide for `veil_time` s; the fighters' own body tells stay). | Cut the seal (swipe down), dodge it, or silence the hexer by hitting it. |
 | **Captain** (stretch, not in the first build) | front | War cry: the group's `gap_min` tightens while he stands; the rest falter for a breath when he falls. | Kill or break him. |
 
@@ -109,8 +109,10 @@ when someone falls or the mark changes. Phones: at most 3 foes and the existing 
 - `duel_bot.gd` answers beats like a player (and misses at `--botmiss`).
 - Every group fight prints one `GROUP` line at its end (bot runs): party, time, beats by kind (faced / parried /
   perfect / dodged / blocked / hit), damage taken by role, healing done by healers, seals landed, mark switches.
-- `tools/group_sim.js` runs a matrix (party x hero level x bot miss rate) through `check.js --probe` style clients
-  and writes a table; results go to `/mnt/project-files/group-fights/BALANCE.md`.
+- `tools/group_sim.js` runs a matrix (party x hero level x bot miss rate) and writes a table: through browser clients, or with
+  `--godot=PATH` (`tools/get_godot.sh`) in the native engine without a window, about a second a fight on four cores. `--cells=REGEX`
+  picks cells (`--list` names them), `--law=gap_min:0.5` tries a number without a build, `--solo` adds the same foes one by one,
+  `--args="--botseal=1 --seal=bind"` passes test arguments on. "While 2+ stand" is the honest measure of pressure. Results go to `/mnt/project-files/group-fights/BALANCE.md`.
 - New arguments: `--party=striker:thrall,archer:poacher,healer:mender` (builds a group in a test duel), kept
   beside `--pack=N`.
 - Scenarios: `duel-pack` stays; add `duel-group` (mixed party runs to a result, every role acted),
@@ -208,7 +210,8 @@ Lane 2 provides on the conductor, lane 3 only reads:
 
 - **Beats.** `group.beats()` entries also carry `hex` ("bind", "mire", "veil" or "") and `letter` (the swipe a Bind is about
   to seal, else ""). A chant is an entry of kind `mend`: `need` "", `window` 0, and it takes a number in `order`.
-- **Healer.** A mend heals `mend_heal` of the most hurt ally after `mend_time`. A blade hit, a shot, or a perfect parry of the
+- **Healer.** A mend heals `mend_heal` of the most hurt ally after `mend_time`, each one `mend_fade` as much as the one before. It starts the
+  moment an ally drops under `mend_from` (a jab not yet begun is put away) and passes to the next one hurt if its ally falls. A blade hit, a shot, or a perfect parry of the
   ally being healed breaks it. Made the mark in mid-chant, the healer stands open and the first cut breaks it. `group.sidearm()` sends the hero's shot
   at a chanting flank healer first, or at a hexer that is casting while the mark is not winding up.
 - **Hexer.** Seals come one at a time, from a random start in the order bind, mire, veil. Cutting the seal's hex lands nothing.
@@ -233,3 +236,27 @@ Lane 2 provides on the conductor, lane 3 only reads:
 - `duel_fit.gd` `group_home()`: `cam_tall` (back) and `cam_pan` (toward `CROWD_POS`), the nearest shot that holds everyone.
 - Pictures: `node tools/group_shots.js --out=DIR --shots=phrase,bind,mend` (`duel_group_show.gd`, `--groupshot=`,
   `--groupshow=bind,mire,veil,mend`).
+- When scenery would hide a foe the camera looks for a shot from the side (`group_home`, `duel_stage.gd frame_for`). A place
+  that draws a group fight says what stands in the way through `sight_blocks` (`world.gd`, `overworld.gd`, `arena.gd ring`):
+  any new place, such as a dungeon, needs it too.
+- `group_shots.js --host=tower:TIER:FOE | land:X,Z,YAW` takes the pictures in a tower room or on the land; the shots `real-bind`,
+  `real-mire`, `real-veil` and `real-mend` photograph the true statuses, not posed ones.
+
+## Tuning as shipped
+
+From `tools/group_sim.js`, 880 fights, 23 Dec 2026. The numbers are `Tune.GROUP`; the full record is `BALANCE.md` with the
+owner's project files. Pressure is flank beats per 10 s while two or more foes stand, health lost is a share of full health.
+
+| Three-foe parties, hero at level | Early | Middle | Late |
+| --- | --- | --- | --- |
+| Pressure (bot misses 25%) | 4.0 | 4.5 | 4.9 |
+| Time; the same foes one by one | 22 s; 30 s | 23 s; 27 s | 18 s; 26 s |
+| Lost, no misses / 25% / 50% | 0 / 34 / 66% | 0 / 42 / 97% | 0 / 29 / 98% |
+| Won, no misses / 25% / 50% | 15, 15, 15 of 15 | 20, 20, 15 of 20 | 20, 20, 19 of 20 |
+
+- `flank_dmg` is 2.6 because `side_damage` is itself a small share of a blow; `flank_most` (a quarter of full health) is the real
+  limit from the middle of the game on. To make groups softer or harder, turn `flank_most` first, then `flank_dmg`.
+- `gap_min` does not go under 0.45 s: at 0.4 a clean dodge left no time to parry the next blow.
+- `gap_dmg` adds to `GAP.dmg` in group fights only: a hero five levels short wins about six in ten.
+- Known misses against the targets: a bot that misses half its answers still wins most fights (its flask saves it), and
+  breaking the chants shortens a fight more than it saves health.
