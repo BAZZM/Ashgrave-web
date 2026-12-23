@@ -1047,8 +1047,8 @@
       {"id": "gk2_sign", "type": "sign_lock", "role": "taught", "room": "gk2_marver", "pos": [-11.6, 0], "yaw": 90, "clue": "shown", "order": "LURD"},
       {"id": "gk2_shards", "type": "shards", "role": "test", "room": "gk2_long", "pos": [15, 0], "rect": [-66, 0, 32, 8], "lines": [1.7, 4.7, 7.7, 10.7, 17.5, 20.5, 23.5, 26.5, 29.5], "pattern": [0, 0, 0, 0, 0, 1, 2, 3, 4], "stagger": 0.3, "calm": true},
       {"id": "gk2_gong", "type": "deflect", "role": "taught", "room": "gk2_bolt", "pos": [-5, -7.6], "label": "The statue", "spots": [[0, 2.5]], "targets": [[7.5, -7.9, 1.9]], "interval": 1.2},
-      {"id": "gk2_walk", "type": "shards", "role": "twist", "room": "gk2_mid", "pos": [-9, 0], "rect": [60, 0, 20, 8], "lines": [1.7, 4.7, 7.7, 14.7, 17.7]},
-      {"id": "gk2_lever", "type": "lever", "role": "free", "room": "gk2_mid", "pos": [1.2, -1.5], "label": "The floor bar"},
+      {"id": "gk2_walk", "type": "shards", "role": "twist", "room": "gk2_mid", "pos": [-9, 0], "rect": [60, 0, 20, 8], "lines": [1.7, 4.7, 15.3, 18.3]},
+      {"id": "gk2_lever", "type": "lever", "role": "free", "room": "gk2_mid", "pos": [0, -1.5], "label": "The floor bar"},
       {"id": "gk2_logs", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "gk2_s1", "room": "gk2_rest", "pos": [0, 13.9], "label": "The stacked kiln wood"}
      ]
     },

@@ -231,7 +231,7 @@ func tick(dt: float) -> void:
 		return
 	var here := _band_at(s_of(dg.hero_pos))
 	# The hands are held only among the glass: on a gap of plain floor a lever can be pulled.
-	var among := here >= 0 or _band_at(s_of(dg.hero_pos) - 0.5) >= 0 or _band_at(s_of(dg.hero_pos) + 0.5) >= 0
+	var among := here >= 0 or _band_at(s_of(dg.hero_pos) - 0.3) >= 0 or _band_at(s_of(dg.hero_pos) + 0.3) >= 0
 	if among and dg.grabbed() == null and not dg.air:
 		_hold()
 	elif not among and dg.grabbed() == self and _dash < 0.0:
