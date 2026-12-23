@@ -8,7 +8,7 @@ extends RefCounted
 const SLICES := ["BUILD", "SWAP", "UNDO", "TAKE"]
 const SWAPS := ["wall", "stone", "door", "fence"]
 ## On a stretch of the clan's own wall SWAP is RAISE, and these are its choices (clan.gd TIERS, then mending).
-const RAISES := ["timber", "stone", "mend"]
+const RAISES := ["timber", "stone", "iron", "mend"]
 const R := 236.0  # the outer edge, in the HUD's 1280x720
 const HUB := 0.27  # of R: inside it nothing is chosen
 const RING := 0.6  # of R: beyond it a slice's own choices are

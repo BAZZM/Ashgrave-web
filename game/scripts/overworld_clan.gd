@@ -283,27 +283,32 @@ static func said(no: String) -> String:
 	return no
 
 
-## Whether the vault could pay for wheel choice `what` (0 timber, 1 stone, 2 mend) on this stretch: "" or why not.
+## The wheel's last choice is mending; those before it raise a stretch to the tier after their own number.
+static func _mends(what: int) -> bool:
+	return what == Clan.TIERS.size() - 1
+
+
+## Whether the vault could pay for wheel choice `what` (0 timber, 1 stone, 2 iron, 3 mend) on this stretch: "" or why not.
 func why_not_raise(p: Array, what: int) -> String:
 	var no := Clan.act(state().duplicate(true), _order([Clan.key_of(p)], what), now())
 	return said(no)
 
 
 func _order(keys: Array, what: int) -> Dictionary:
-	return {"do": "mend", "by": me(), "keys": keys} if what == 2 else {"do": "raise", "by": me(), "keys": keys, "to": what + 1}
+	return {"do": "mend", "by": me(), "keys": keys} if _mends(what) else {"do": "raise", "by": me(), "keys": keys, "to": what + 1}
 
 
 func raise_one(p: Array, what: int) -> String:
 	return _pay_for([Clan.key_of(p)], what)
 
 
-## Everything the vault can pay for: the next material for each stretch that is behind (what = 0 or 1), or mending (2).
+## Everything the vault can pay for: the next material for each stretch that is behind (the ring's stage says which).
 func raise_all() -> String:
 	return "The walls are as strong as anyone knows how to build" if int(state().stage) >= Clan.TIERS.size() - 1 else _pay_for(Clan.edge(state()), int(state().stage))
 
 
 func mend_all() -> String:
-	var no := _pay_for(Clan.edge(state()), 2)
+	var no := _pay_for(Clan.edge(state()), Clan.TIERS.size() - 1)
 	var more: String = harm.mend_all()
 	return "" if no == "" or more == "" else more if no == Clan.NO_NEED else no
 
@@ -324,7 +329,7 @@ func _pay_for(keys: Array, what: int) -> String:
 	return said(no)
 
 
-## What the whole ring still needs: {"what": 0 or 1 or -1, "cost": {id: n}, "left": stretches}, and the same for mending.
+## What the whole ring still needs: {"cost": {id: n}, "left": stretches}, and the same for mending.
 func next_job() -> Dictionary:
 	var to := int(state().stage) + 1
 	return {"left": 0, "cost": {}} if to >= Clan.TIERS.size() else _job(to)
@@ -354,12 +359,12 @@ func wall_text(p: Array, what: int) -> String:
 	var w := Clan.wall(state(), k)
 	if what >= 0:
 		var no := why_not_raise(p, what)
-		var cost := words(Clan.price(state(), k, -1 if what == 2 else what + 1))
+		var cost := words(Clan.price(state(), k, -1 if _mends(what) else what + 1))
 		return no if no != "" else cost if cost != "" else "Free"
 	return "%d of %d" % [w[1], Clan.TIERS[w[0]].health]
 
 
-## Paid stretches go up while the hero is on the land or by it: the three nearest at a time, about six seconds each.
+## Paid stretches go up while the hero is on the land or by it: the three nearest at a time, Clan.RISE seconds each.
 func _hammer() -> void:
 	var t := Time.get_ticks_msec()
 	if t < _work_at:
@@ -384,7 +389,7 @@ func hammer(secs: float) -> void:
 	var changed := false
 	for d in due.slice(0, 3):
 		var full: int = d[3]
-		Clan.act(Run.data.clan, {"do": "work", "by": me(), "key": d[1], "n": maxi(int(full * secs / 6.0), 1)}, now())
+		Clan.act(Run.data.clan, {"do": "work", "by": me(), "key": d[1], "n": maxi(int(full * secs / (Clan.KEEP_RISE if d[1] == Clan.KEEP else Clan.RISE)), 1)}, now())
 		# The land is drawn again only when a stretch has grown enough to see.
 		var h: int = state().harm[d[1]][1] if state().harm.has(d[1]) else Clan.wall(state(), d[1])[1] if state().walls.has(d[1]) else full
 		changed = changed or harm.share(h, full) != harm.share(d[2], full)

@@ -25,7 +25,7 @@ where work is integrated, and that file says who owns which files.
     the land, `war_bot.gd` the bot players. Loaded only by the title's War button or `--autoplay=war`; its save is
     the localStorage key `ashgrave_war`, apart from the story's.
   - `game/scripts/clan.gd` — a clan's rules alone (plain data in the save's `clan`, walls' tier and health too, commands in, no nodes);
-    `overworld_clan.gd` claims the land and puts up the camp through `overworld_build.gd`, `overworld_clan_plans.gd` its saved plans, `overworld_clan_harm.gd` what a shot breaks and its mending, `world_hud_clan.gd` draws its
+    `overworld_clan.gd` claims the land and puts up the camp through `overworld_build.gd`, `overworld_clan_plans.gd` its saved plans, `overworld_clan_harm.gd` what a shot breaks and its mending, `overworld_clan_keep.gd` the last stage's walls and tower, `world_hud_clan.gd` draws its
     pages. Loaded only once a clan's page is opened or the save holds a clan; `clan_bot.gd` is its check (`clan`).
   - `game/scripts/ground_ink.gd`, `overworld_dress.gd`, `overworld_cel_town.gd` — the drawn world of the cel look on
     the desktop tier (inked ground; trees, rocks and Ballusbag's street props; house and town-wall detail). Loaded with
