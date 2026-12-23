@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_46653dc58d.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_e52a94270c.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4896629,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4911493,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -335,7 +335,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// The dungeon halls' pack (tools/build.py HALL_FILES; docs/PERF_BUDGET.md, "The halls' pack"): fetched the first time a
 		// hall is entered. game/scripts/descent.gd calls __ag.halls(true) to ask for it, then __ag.halls() until it says 'ok'
 		// (the pack is in the engine's file system as halls.pck) or 'no'.
-		var HALLS="halls_181fd63257.wasm",HALLS_SIZE=767036;
+		var HALLS="halls_3fd4ed06d0.wasm",HALLS_SIZE=824412;
 		if (HALLS && window.__ag) {
 			var hallsState = '';
 			window.__ag.halls = function (ask) {
@@ -360,7 +360,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_d5c8c205ac.wasm",ROBOTS_SIZE=528969;
+		var ROBOTS="robots_1e32b8c7f2.wasm",ROBOTS_SIZE=533385;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

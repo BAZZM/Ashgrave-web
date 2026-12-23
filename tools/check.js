@@ -1254,7 +1254,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
@@ -1365,6 +1365,7 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
 for (const [id, what, moves, at] of [
   ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],
   ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
+  ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 28, '500,-44,584,36,3,20'],
   ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '428,-176,472,-132,1.5,26'],
 ]) {
@@ -2108,8 +2109,7 @@ const BUDGET = {
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
         'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, 500]])),
-      // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68. With the Strid Woods beside
-      // it the reading swings 62.6 to 64.6 MB run to run; neither the woods' buildings nor their trees are the cause.
+      // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68 (62.6 to 64.6 read with the Strid Woods beside it).
     },
     {
       // The phone tier keeps its per-stop limits: the reading plus a little, set from three runs (docs/PERF_BUDGET.md).
