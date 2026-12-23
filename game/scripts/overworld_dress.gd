@@ -12,8 +12,8 @@ const DUSK := {"meadow": Color("#9FB0EC"), "forest": Color("#7E86D8"), "marsh": 
 
 
 ## The cel look's trees (docs/ART_BIBLE_CEL.md): limbs are tubes [points, radius at the foot, at the tip]; an oak's crown
-## is clumps [centre, radii, shade], each a flat-bottomed lump leaning out from the trunk, so the toon light gives every
-## clump a lit top and a dark underside; a pine's is tiers [foot, radius, height, turn in degrees], skirts whose rims droop.
+## is clumps [centre, radii, shade], each a flat-bottomed pad, as a garden pine's is trained, leaning out from the trunk, so the
+## toon light gives every pad a lit top and a dark underside; a pine's is tiers [foot, radius, height, turn in degrees], skirts whose rims droop.
 ## Nothing is symmetric, so one mesh turned by the scatter looks like several trees.
 const TREES := {
 	"oak0": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.05, 0.7, 0), Vector3(-0.08, 1.6, 0.05), Vector3(0, 2.3, 0)], 0.38, 0.24],
@@ -65,13 +65,17 @@ static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
 		var at: Vector3 = c[0]
 		var out := Vector3(at.x, 0, at.z)
 		var b := Basis(Vector3.UP.cross(out).normalized(), minf(out.length() * 0.14, 0.4)) if out.length() > 0.05 else Basis.IDENTITY
-		parts.append([MeshKit.lathe([[0.04, -0.7], [0.6, -0.56], [0.96, -0.18], [1.0, 0.25], [0.66, 0.78], [0.04, 1.0]], 7, 1.0, 0.9),
-			Transform3D(b * Basis(Vector3.UP, i * 2.4) * Basis.from_scale(c[1] * Vector3(1, 1.22, 1)), at), leaf * float(c[2])])
+		# A pad of trained foliage: domed above, flat beneath, with two smaller lobes breaking its rim.
+		for lobe in [[Vector3.ZERO, 1.0, 11], [Vector3(0.62, 0.1, 0.34), 0.56, 8], [Vector3(-0.5, 0.14, -0.5), 0.6, 8]]:
+			var turn := b * Basis(Vector3.UP, i * 2.4)
+			var size: Vector3 = c[1] * Vector3(1.06, 0.92, 1.06)
+			parts.append([MeshKit.lathe([[0.04, -0.34], [0.74, -0.36], [1.0, -0.12], [0.95, 0.2], [0.68, 0.56], [0.32, 0.78], [0.03, 0.84]], lobe[2]),
+				Transform3D(turn * Basis.from_scale(size * float(lobe[1])), at + turn * (lobe[0] * size)), leaf * float(c[2])])
 		i += 1
 	for t in spec.get("tiers", []):
 		var r: float = t[1]
 		var tb := Basis(Vector3(1, 0, 0.3).normalized(), 0.13 * (1 if i % 2 == 0 else -1)) * Basis(Vector3.UP, deg_to_rad(t[3]))
-		parts.append([MeshKit.lathe([[0.03, 1.0], [0.42, 0.42], [1.0, -0.26], [0.5, 0.06], [0.04, 0.2]], 5),
+		parts.append([MeshKit.lathe([[0.03, 1.0], [0.42, 0.42], [1.0, -0.26], [0.5, 0.06], [0.04, 0.2]], 9),
 			Transform3D(tb * Basis.from_scale(Vector3(r, t[2], r * 0.9)), t[0]), leaf * (0.9 if i % 2 == 0 else 1.0)])
 		i += 1
 	var m := MeshKit.merge([parts], true)
