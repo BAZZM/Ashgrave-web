@@ -1316,7 +1316,7 @@
    "name": "Court of the Old Pine",
    "level": 7,
    "needs": {"blade": 7, "agility": 6},
-   "par": 1300,
+   "par": 1100,
    "fall_hurt": 0.12,
    "entrance": {"at": [-38, 134], "yaw": 0},
    "reward": {"gold": 230},
