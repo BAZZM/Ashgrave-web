@@ -1,0 +1,478 @@
+{
+ "quests": {
+  "toff_hat": {
+   "name": "Baht 'at",
+   "act": 2,
+   "order": 700,
+   "giver": "maryjane",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Our lad's gone up t'moor. Baht 'at. No bloody hat! I said, tha'll catch thi death, and he said summat rude.",
+    "Tha knows how it goes. Catch thi death, they bury thee, worms eat thee, ducks eat t'worms. Then we eat t'ducks.",
+    "I am NOT having our lad on a plate wi' orange sauce. Go up to t'Cow and Calf and find him. Them hatless bastards'll be about."
+   ],
+   "accept": "I'll find him.",
+   "decline": "Sounds like his problem.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "cowcalf",
+     "text": "Look for Mary Jane's lad at the Cow and Calf, up on Baht'at Moor.",
+     "track": "Search the Cow and Calf",
+     "say": [
+      "No lad. One love bite's worth of scarf, and footprints going uphill. The wind says summat about ducks."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "hatless"
+     ],
+     "need": 4,
+     "text": "Put down 4 Baht'at Ronin, hatless swordsmen cursed for crossing the moor.",
+     "track": "Defeat 4 Baht'at Ronin",
+     "say": [
+      "The last one dies sneezing. In his sleeve: a note. 'Mam, I've gone to Butterfield's for a bath. Don't fuss.'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "maryjane",
+     "text": "Tell Mary Jane what you found, on the green in Toffley.",
+     "track": "Tell Mary Jane",
+     "say": [
+      "A BATH? He's having a bath? I've had worms picked out for him. I've been rude to a duck.",
+      "Right. He's getting a hat nailed to his head. Here's for thi trouble, love. Don't eat owt wi' feathers on the way."
+     ]
+    }
+   ],
+   "finish": [
+    "And if tha sees a duck looking smug up there, tha knows what it's had."
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "slaying": 220,
+     "agility": 80
+    }
+   },
+   "journal": "Mary Jane's lad crossed the moor baht 'at. He was at the baths the whole time. A duck has been wrongly accused."
+  },
+  "toff_cure": {
+   "name": "The Cold Cure",
+   "act": 2,
+   "order": 710,
+   "giver": "butterfield",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Step right up! Butterfield's Miracle Plunge! Cures gout, curses, piles and death by hatlessness. Mostly.",
+    "It's water. MAGIC water. Magic bein' that it's bastard freezing and nobody's awake enough after to complain.",
+    "Customers want summat floatin' in it, though. Fetch us three hearthbloom and three bogroot. For the vapours."
+   ],
+   "accept": "Fine, I'll fetch it.",
+   "decline": "Keep your puddle.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "butterfield",
+     "mats": {
+      "marigold": 3,
+      "bogroot": 3
+     },
+     "text": "Bring Butterfield 3 hearthbloom and 3 bogroot at Whitewell Baths.",
+     "track": "Bring 3 hearthbloom, 3 bogroot",
+     "say": [
+      "Lovely. Smells like a wet dog's armpit. That's how you know it's medicine."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "butterfield",
+     "choices": [
+      [
+       "Say Verbeia blessed it.",
+       "blessed"
+      ],
+      [
+       "Tell them it's just cold.",
+       "honest"
+      ]
+     ],
+     "reply": {
+      "blessed": [
+       "Oh, tha's a wrong 'un. I like thee. A garlic a dip, two if they want to hear the goddess."
+      ],
+      "honest": [
+       "Honest? In HEALTH? Bloody hell. Fine. 'Freezing water, no refunds.' Watch it sell even better."
+      ]
+     },
+     "text": "Decide what Butterfield tells the next poor sod about the water.",
+     "track": "Decide on the sales patter",
+     "say": [
+      "Now then. Next customer: do I say it's blessed by the river goddess, or do I say it's cold?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:toff_cure=honest",
+       "There's a queue for the honest water. Folk are proper daft. Here's thi cut."
+      ]
+     ],
+     "else": "Blessed water's flying out. Summat in the pool winked at us, mind. Here's thi cut."
+    }
+   ],
+   "reward": {
+    "gold": 180,
+    "xp": {
+     "alchemy": 200,
+     "foraging": 80
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:toff_cure=honest",
+      "Butterfield sells freezing water as freezing water, and Toffley queues for it."
+     ]
+    ],
+    "else": "Butterfield sells freezing water as the river goddess's own. Something in the pool has started winking."
+   }
+  },
+  "toff_rascals": {
+   "name": "Fat Rascals",
+   "act": 2,
+   "order": 720,
+   "giver": "hetty",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Good afternoon. Welcome to Hetty's Fancies. One does a rascal. The finest rascal north of the Wharr.",
+    "Alas, the larder is bare. Some utter... gentleman... has nicked the lot.",
+    "Might one trouble you for three cuts of raw meat, for suet, and two hearthbloom, for colour? Thank you SO much."
+   ],
+   "accept": "Of course, madam.",
+   "decline": "I'm not your grocer.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "hetty",
+     "mats": {
+      "raw_meat": 3,
+      "marigold": 2
+     },
+     "text": "Bring Hetty Fancy 3 raw meat and 2 hearthbloom at the tea house on the Grove.",
+     "track": "Bring 3 raw meat, 2 hearthbloom",
+     "say": [
+      "Marvellous. Exquisite. Now bugger off while I bake. ...Sorry. While I BAKE."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "maryjane",
+     "text": "Take a fat rascal, still warm, to Mary Jane on the green.",
+     "track": "Deliver a rascal to Mary Jane",
+     "say": [
+      "For me? It's got a face. Two cherries and a gob full of almonds. It's looking at me like me ex.",
+      "Tell Hetty it's gorgeous. Tell her I know it were her what nicked me ladle."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hetty",
+     "text": "Tell Hetty Fancy what Mary Jane said.",
+     "track": "Report back to Hetty",
+     "say": [
+      "Her LADLE? That gobby, hat-mithering, duck-bothering COW. I'll shove her ladle where t'sun don't shine!",
+      "...One does beg your pardon. Do have a rascal. Do have two. Say nowt to the vicar."
+     ]
+    }
+   ],
+   "finish": [
+    "Proper rascals, them. Eat one before a scrap and tha'll feel like Rombald hissen."
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "cooking": 260
+    },
+    "mats": {
+     "meal_meat": 3
+    }
+   },
+   "journal": "Hetty Fancy bakes fat rascals in a very posh voice. It lasted until somebody mentioned a ladle."
+  },
+  "toff_rings": {
+   "name": "Cup and Ring",
+   "act": 2,
+   "order": 730,
+   "giver": "wesley",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Ey up. Tha sees them rings carved on t'stones? Owd magic. Older than t'tower, older than garlic.",
+    "Folk say it's doodles. Folk are thick. They glow when summat's waking, and they're glowing to buggery.",
+    "Go and lay thi hand on t'Badger, t'Neb and t'Pancake, then stand in t'middle of t'Twelve Gobshites. In order, mind."
+   ],
+   "accept": "I'll go and look.",
+   "decline": "Not today, Wesley.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "badger",
+     "text": "Find the Badger Stone, out west on the moor.",
+     "track": "Find the Badger Stone",
+     "say": [
+      "The rings are warm. Something under the stone turns over, like a badger, or a god."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "nebstone",
+     "text": "Find the Neb Stone, on the high moor.",
+     "track": "Find the Neb Stone",
+     "say": [
+      "A carved nose of rock. It glows jade and smells of rain. You swear it sniffs you back."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "pancake",
+     "text": "Find the Pancake Stone, east past the Cow and Calf.",
+     "track": "Find the Pancake Stone",
+     "say": [
+      "Flat as owt, covered in cups. One has water in it, and the water shows a sky with two moons."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "apostles",
+     "text": "Stand in the ring of the Twelve Gobshites on the moor top.",
+     "track": "Stand with the Twelve Gobshites",
+     "say": [
+      "Twelve stones, all talking at once. Mostly about whose turn it is. One says, quietly: the giant's still running."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "wesley",
+     "choices": [
+      [
+       "Chalk them over.",
+       "chalk"
+      ],
+      [
+       "Leave them lit.",
+       "lit"
+      ]
+     ],
+     "reply": {
+      "chalk": [
+       "Sensible. Boring as a wet Tuesday, but sensible. I'll do it in me best chalk."
+      ],
+      "lit": [
+       "YES. Proper. If an owd god comes up I'm selling him a brew and asking about t'pyramids."
+      ]
+     },
+     "text": "Tell Wesley what to do about the waking rings.",
+     "track": "Tell Wesley about the rings",
+     "say": [
+      "Well? I can chalk 'em over and they'll go back to sleep, or leave 'em lit and see who turns up."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:toff_rings=lit",
+       "Stones are still going. Sheep's started speaking Latin. Grand."
+      ]
+     ],
+     "else": "All quiet. The Gobshites are still gobbing off, but that's just them."
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "agility": 220,
+     "foraging": 120
+    },
+    "mats": {
+     "cinder": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:toff_rings=lit",
+      "You woke the cup-and-ring stones and left them lit. Wesley is waiting for an old god to pop round for a brew."
+     ]
+    ],
+    "else": "You laid hands on the cup-and-ring stones and Wesley chalked them back to sleep. The Gobshites did not notice."
+   }
+  },
+  "toff_skirt": {
+   "name": "Skirtful of Stones",
+   "act": 2,
+   "order": 740,
+   "giver": "missus",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Thee. Little 'un. Has tha seen me husband? Big lad. Beard like a hedge. Runs like a shit-house in a gale.",
+    "Rombald. He legged it over this moor, stamped on t'crag and split t'Calf off t'Cow. I chucked a skirtful of rocks at him.",
+    "Missed wi' every one. He's sulking by t'Cow and Calf. Go and give him a hiding, then fetch him home to me."
+   ],
+   "accept": "I'll sort him.",
+   "decline": "I'm not messing with giants.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "rombald"
+     ],
+     "need": 1,
+     "text": "Fight Rombald, the runaway giant, by the Cow and Calf.",
+     "track": "Defeat Rombald",
+     "say": [
+      "Rombald sits down hard and the whole moor bounces. 'Don't tell her where I am,' he says. 'She's got more rocks.'"
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "missus",
+     "choices": [
+      [
+       "He's by the Cow and Calf.",
+       "told"
+      ],
+      [
+       "Never found him.",
+       "lied"
+      ]
+     ],
+     "reply": {
+      "told": [
+       "ROMBALD! Get thi arse home! Ta, love. He'll be doing the pots till t'sun goes out."
+      ],
+      "lied": [
+       "Hm. Tha's gone a bit squishy. ...Fair do's. A lass can enjoy t'quiet. Let him stew."
+      ]
+     },
+     "text": "Tell Rombald's Missus where her husband is, or don't.",
+     "track": "Tell the Missus, or don't",
+     "say": [
+      "Well? Where's the great daft article? And think on: I can tell when folk are fibbing. They go squishy."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:toff_skirt=told",
+       "There's a new dent in t'moor where she's sat him down. Here, pocket money. Giant's pocket, mind."
+      ]
+     ],
+     "else": "Take this. It's out of his trouser pocket. He weren't in them, so dunt ask."
+    }
+   ],
+   "reward": {
+    "gold": 350,
+    "xp": {
+     "slaying": 350,
+     "guard": 120
+    },
+    "mats": {
+     "ember_ore": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:toff_skirt=told",
+      "You flattened the giant Rombald and grassed him up to his Missus. He is doing the pots until the sun goes out."
+     ]
+    ],
+    "else": "You flattened the giant Rombald and told his Missus you never found him. She knew, and let it lie."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {
+  "Rombald": {
+   "intro": "Did SHE send thee? Aw, bollocks.",
+   "again": "Thee again? Has tha no home?",
+   "enrage": "I'VE HAD NINE HUNDRED YEARS OF NAGGING!",
+   "death": "Don't... tell her... where I am."
+  }
+ },
+ "idle": {
+  "maryjane": {
+   "if": [
+    [
+     "quest:toff_hat",
+     "He's got a hat on now. Tied under t'chin. He hates it. Good."
+    ]
+   ],
+   "else": "Courting's off. Lad's gone up t'moor wi' nowt on his head. Men. Thick as mince."
+  },
+  "butterfield": {
+   "if": [
+    [
+     "quest:toff_cure",
+     "Fancy a dip? First one's half price. Second one's to get thi feeling back."
+    ]
+   ],
+   "else": "Plunge bath! Cures owt! If tha can still feel thi bits after, have another go on us."
+  },
+  "hetty": {
+   "if": [
+    [
+     "quest:toff_rascals",
+     "Lovely to see you again. Do sit. Don't sit THERE, that's the best chair, you mucky sod."
+    ]
+   ],
+   "else": "Good day. Tea is two garlic. A table by the window is also two garlic. Breathing is complimentary."
+  },
+  "wesley": {
+   "if": [
+    [
+     "flag:toff_rings=lit",
+     "Owd magic's up. I can taste it. Or that's me brew."
+    ],
+    [
+     "quest:toff_rings",
+     "Stones are asleep. Me an' all, soon."
+    ]
+   ],
+   "else": "Sithee. Them rings on t'rocks were old when t'first king were still shitting hissen."
+  },
+  "missus": {
+   "if": [
+    [
+     "flag:toff_skirt=told",
+     "He's home. He's doing t'pots. He's broke nine."
+    ],
+    [
+     "quest:toff_skirt",
+     "Quiet, innit? I could get used to it."
+    ]
+   ],
+   "else": "Don't mind t'rocks, love. I dropped 'em. Long story. Husband-shaped."
+  }
+ }
+}

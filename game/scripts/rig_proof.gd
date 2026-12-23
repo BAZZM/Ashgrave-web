@@ -15,11 +15,13 @@ extends Node3D
 ##                  (only the meshes whose name starts so: a weapon alone).
 ##   proof-line     the roll-out's cast in a row (docs/CHAR_PROOF.md section 6). `--proof-row=sets|kit|arms-a|arms-b|wild|
 ##                  guardians|elites|lessers|folk-a|folk-b`, or `--proof-figs=a,b,c` (any names fig() takes).
-##                  `--proof-pose=` as below; `--proof-mann` draws today's mannequins of the same looks.
+##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
+##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
 ##                  Prints `PROOF crowd ...` (how many figure-frames animated, sat out or were not drawn).
+##   proof-props    the land's structures and street props in a row (overworld_spots.gd, overworld_dress.gd).
 ## Every scene prints `PROOF ready NAME` when its picture can be taken, and `PROOF tris ...` with what is drawn.
 
 const RigVisual := preload("res://scripts/rig_visual.gd")
@@ -72,12 +74,15 @@ var _cam: Camera3D
 var _name := ""
 var _frames := 0
 var _crowd := false
+var _dressed := false
 
 
 ## The look of anyone in the game: a land foe's id, `guardianN` / `eliteN` / `lesserN` (a tower foe of tier N),
-## `npc_ID`, the heir in a kit of KITS, `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
+## `npc_ID`, the heir in a kit of KITS, any of these heirs with `#N` for the clothes of rank N (1 to 6, 17 for the last
+## one with every keepsake), `brandN` (the Warden set with the Brand at level N), or `w:ITEM@LEVEL` (the
 ## starting set with that weapon).
 static func fig(which: String) -> Dictionary:
+	which = which.get_slice("#", 0)
 	if RigLooks.has_figure(which):
 		var c: Dictionary
 		if Land.FOES.has(which):
@@ -123,6 +128,7 @@ static func fig(which: String) -> Dictionary:
 
 
 func setup(mode: String, _seek: float) -> void:
+	set_meta(&"dress_first", true)  # mj_figure.gd: these figures dress before the town behind them
 	_name = mode
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--proof-") and a.contains("="):
@@ -167,6 +173,16 @@ func setup(mode: String, _seek: float) -> void:
 			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
 			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
 			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+		"proof-props":  # the land's and the streets' props in a row: `--proof-keys=arch,well --proof-gap=3 --proof-tall=4`
+			_stage()
+			var keys := String(_args.get("keys", "arch")).split(",")
+			var gap := float(_args.get("gap", "3"))
+			var list := []
+			for i in keys.size():
+				list.append([keys[i], Transform3D(Basis(Vector3.UP, yaw + 0.35), STAGE + Vector3((i - 0.5 * (keys.size() - 1)) * gap, 0, 0))])
+			(load("res://scripts/overworld_spots.gd") as GDScript).call(&"add", self, list)
+			var tall2 := float(_args.get("tall", "4"))
+			_aim(STAGE + Vector3(0, 0.75 * tall2, 0.5 * gap * keys.size() / tan(deg_to_rad(15.0)) * 0.6), STAGE + Vector3(0, 0.45 * tall2, 0), 30.0)
 		"proof-crowd":
 			var n := int(_args.get("n", "18"))
 			var mann2 := "--proof-mann" in OS.get_cmdline_user_args()
@@ -231,6 +247,9 @@ func _add(which: String, pos: Vector3, yaw: float, frozen := true) -> Node3D:
 	var r: FighterVisual = PlaceholderVisual.new() if mann else RigVisual.new()
 	var cfg := fig(which.trim_prefix("mann-"))
 	r.set_meta("fig", which)
+	if which.contains("#"):
+		cfg["me"] = true
+		r.set_meta(&"lineage_try", int(which.get_slice("#", 1)))
 	r.set("manual_clock", frozen)
 	if mann:  # the mannequin builds itself on entering the tree
 		r.set("has_shield", cfg.get("style", "") == "hero")
@@ -308,13 +327,48 @@ func _backdrop(at: Vector3) -> void:
 	add_child(wall)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_frames += 1
 	if _frames == 12:
 		print("PROOF ready %s" % _name)
+	# The default figures (mj_figure.gd) stream in and dress over some frames: a picture of them waits for this line.
+	if not _dressed and _frames > 12 and rigs.all(_is_dressed):
+		_dressed = true
+		print("PROOF dressed %s" % _name)
+		if _args.has("move"):
+			Engine.time_scale = float(_args.get("slow", "0.2"))
+			for r in rigs:
+				r.set("manual_clock", false)
+	if _dressed and _args.has("move"):
+		_move(delta)
 	if _crowd and _frames % 60 == 0:
 		var st: Dictionary = RigVisual.stat
 		print("PROOF crowd figures=%d frames=60 animated=%d sat_out=%d not_drawn=%d half_rate=%s" % [rigs.size(), st.ticks, st.skips, st.hidden, RigVisual.half_rate])
 		st.ticks = 0
 		st.skips = 0
 		st.hidden = 0
+
+
+## `--proof-move=`: what every figure in the row does, and the seconds each step of the fight starts at.
+const FIGHT := [[0.1, &"windup", AttackDef.Dir.LEFT, 0.6], [0.7, &"strike", AttackDef.Dir.LEFT, 0.1], [1.3, &"hit", 0, 0.3],
+	[1.8, &"windup", AttackDef.Dir.OVER, 0.6], [2.4, &"strike", AttackDef.Dir.OVER, 0.1], [3.0, &"dodge", 1, 0.35], [3.6, &"idle", 0, 0.3]]
+var _moved := 0.0
+func _move(delta: float) -> void:
+	var was := _moved
+	_moved += delta
+	for r in rigs:
+		if _args.move != "fight":
+			r.set(&"_test_v", 9.5 if _args.move == "run" else 3.0)
+			continue
+		for s in FIGHT:
+			if was <= s[0] and _moved > s[0]:
+				r.call(&"play", s[1], s[2], s[3])
+
+
+## Whether a figure wears its outfit (or never had one to wear). A held figure's clock stands still, so it is posed anew.
+func _is_dressed(r: Node3D) -> bool:
+	var mj: Variant = r.get(&"_mj")
+	if mj is Node and (mj as Node).get(&"_taken") != true:
+		return false
+	_tick(r, SUB)
+	return true

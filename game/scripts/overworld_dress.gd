@@ -6,10 +6,9 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")
 
-# The same sick red sky clears with BOOOKINESS, but the air underneath it
-# carries different amounts of silt, mist and coal dust.
-const SMOKE := {"meadow": Color("#B78762"), "forest": Color("#45414B"), "marsh": Color("#66686B"), "quarry": Color("#98634B"), "ruins": Color("#65525B"), "ashlands": Color("#881F18")}
-const DUSK := {"meadow": Color("#DB8050"), "forest": Color("#9B3330"), "marsh": Color("#AC6263"), "quarry": Color("#DC5631"), "ruins": Color("#B03E4B")}
+# The same haunted violet clears with BOOOKINESS (look.gd): SMOKE is a booky region's air, DUSK its sky's lights.
+const SMOKE := {"meadow": Color("#667AB0"), "forest": Color("#34386B"), "marsh": Color("#3F5C7A"), "quarry": Color("#5E6696"), "ruins": Color("#5A4F8A"), "ashlands": Color("#5B3F8F"), "moor": Color("#5F4A7A")}
+const DUSK := {"meadow": Color("#9FB0EC"), "forest": Color("#7E86D8"), "marsh": Color("#7FB0C8"), "quarry": Color("#A6BAEA"), "ruins": Color("#B08FE0"), "moor": Color("#B49AD0")}
 
 
 ## The cel look's trees (docs/ART_BIBLE_CEL.md): limbs are tubes [points, radius at the foot, at the tip]; an oak's crown
@@ -28,12 +27,6 @@ const TREES := {
 	"pine0": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.08, 2.5, 0.03), Vector3(0.34, 7.0, 0.1)], 0.3, 0.04]],
 		"tiers": [[Vector3(0.07, 1.5, 0.0), 1.9, 1.9, 0.0], [Vector3(0.1, 2.6, 0.05), 1.5, 1.9, 40.0], [Vector3(0.16, 3.7, 0.0), 1.2, 1.8, 10.0],
 			[Vector3(0.22, 4.7, 0.05), 0.85, 1.6, 50.0], [Vector3(0.28, 5.6, 0.1), 0.5, 1.6, 20.0]]},
-	"dead": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.06, 0.9, 0), Vector3(-0.12, 1.9, 0.08), Vector3(0.1, 2.7, -0.05)], 0.32, 0.16],
-			[[Vector3(0.1, 2.7, -0.05), Vector3(0.7, 3.3, 0.1), Vector3(0.9, 4.2, -0.2), Vector3(1.5, 4.7, -0.1)], 0.13, 0.03],
-			[[Vector3(0.1, 2.7, -0.05), Vector3(-0.4, 3.4, -0.3), Vector3(-1.0, 3.7, -0.2), Vector3(-1.2, 4.6, -0.5)], 0.12, 0.03],
-			[[Vector3(0.9, 4.2, -0.2), Vector3(0.6, 4.9, 0.1), Vector3(0.75, 5.4, 0.0)], 0.06, 0.02],
-			[[Vector3(-1.0, 3.7, -0.2), Vector3(-1.7, 3.8, 0.1), Vector3(-2.0, 4.3, 0.15)], 0.06, 0.02],
-			[[Vector3(-0.12, 1.9, 0.08), Vector3(-0.6, 2.2, 0.5), Vector3(-0.7, 2.6, 0.6)], 0.08, 0.02]]},
 	"oak1": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.1, 0.9, 0), Vector3(0.35, 1.9, 0.05), Vector3(0.5, 2.8, 0)], 0.34, 0.2],
 			[[Vector3(0.5, 2.8, 0), Vector3(1.0, 3.6, 0.2), Vector3(1.9, 4.2, 0.3)], 0.15, 0.07],
 			[[Vector3(0.5, 2.8, 0), Vector3(0.4, 3.8, -0.3), Vector3(0.9, 4.9, -0.4)], 0.15, 0.07],
@@ -53,19 +46,6 @@ const TREES := {
 			[[Vector3(0.1, 2.6, 0.1), Vector3(0.9, 3.0, 0.3), Vector3(1.3, 3.9, 0.2), Vector3(1.2, 4.6, 0.4)], 0.1, 0.02],
 			[[Vector3(0.9, 3.0, 0.3), Vector3(1.5, 2.9, 0.6), Vector3(1.9, 3.2, 0.7)], 0.05, 0.02],
 			[[Vector3(-0.08, 1.2, 0), Vector3(-0.5, 1.6, -0.2)], 0.07, 0.03]]},
-	"dead2": {"limbs": [[[Vector3(0, 0, 0), Vector3(0.1, 0.7, 0.05), Vector3(0, 1.4, 0)], 0.36, 0.22],
-			[[Vector3(0, 1.4, 0), Vector3(-0.7, 2.0, 0.2), Vector3(-1.1, 3.0, 0.1), Vector3(-1.9, 3.5, 0.3)], 0.14, 0.03],
-			[[Vector3(0, 1.4, 0), Vector3(0.5, 2.3, -0.3), Vector3(0.4, 3.3, -0.5), Vector3(0.9, 4.1, -0.6)], 0.15, 0.03],
-			[[Vector3(0, 1.4, 0), Vector3(0.6, 1.8, 0.6), Vector3(1.4, 2.1, 0.9), Vector3(1.8, 2.9, 1.0)], 0.12, 0.03],
-			[[Vector3(-1.1, 3.0, 0.1), Vector3(-0.9, 3.8, -0.2)], 0.05, 0.02],
-			[[Vector3(0.4, 3.3, -0.5), Vector3(-0.1, 3.9, -0.7)], 0.05, 0.02]]},
-}
-## The cel look's rocks: rings of corners from the ground up, [height, lean, radii]; the last ring is the top face.
-const ROCKS := {
-	"rock": [[0.0, Vector2.ZERO, [1.0, 0.85, 1.05, 0.9, 1.0, 0.8]], [0.5, Vector2(0.05, 0), [0.95, 0.9, 0.78, 1.0, 0.72, 0.9]],
-		[0.98, Vector2(0.15, -0.1), [0.5, 0.72, 0.35, 0.6, 0.5, 0.3]], [1.27, Vector2(0.2, -0.15), [0.22, 0.36, 0.14, 0.3, 0.2, 0.12]]],
-	"rock1": [[0.0, Vector2.ZERO, [0.8, 0.95, 0.7, 0.9, 0.75]], [0.7, Vector2(-0.1, 0.05), [0.7, 0.85, 0.5, 0.8, 0.6]],
-		[1.5, Vector2(-0.3, 0.1), [0.3, 0.55, 0.2, 0.45, 0.25]], [1.9, Vector2(-0.42, 0.12), [0.08, 0.22, 0.05, 0.16, 0.06]]],
 }
 ## The trees' meshes: they take `tree_hull`, not the props' line.
 static var _trees := {}
@@ -99,42 +79,6 @@ static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
 	return m
 
 
-## A crag: flat faces between rings of corners (split normals: every face one tone).
-static func rock(key: String) -> ArrayMesh:
-	var rings: Array = ROCKS[key]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
-	st.set_uv(Vector2.ZERO)
-	var pts: Array = []
-	for j in rings.size():
-		var ring: Array = rings[j]
-		var n: int = ring[2].size()
-		var row := PackedVector3Array()
-		for i in n:
-			var a := TAU * (i + 0.37 * (j % 2)) / n
-			row.append(Vector3(ring[1].x + cos(a) * ring[2][i], ring[0] + (0.12 * cos(a + 1.0) if j == rings.size() - 1 else 0.0), ring[1].y + sin(a) * ring[2][i]))
-		pts.append(row)
-	for j in pts.size() - 1:
-		var lo: PackedVector3Array = pts[j]
-		var hi: PackedVector3Array = pts[j + 1]
-		for i in lo.size():
-			var k := (i + 1) % lo.size()
-			for v in [lo[i], lo[k], hi[i], lo[k], hi[k], hi[i]]:
-				st.add_vertex(v)
-	var top: PackedVector3Array = pts[-1]
-	for i in range(1, top.size() - 1):
-		for v in [top[0], top[i], top[i + 1]]:
-			st.add_vertex(v)
-	st.generate_normals()
-	st.index()
-	var arrays := st.commit_to_arrays()
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	MeshKit._arrays[m] = arrays
-	return m
-
-
 ## The ink line of a tree of the cel look, or null (any other mesh, look or the phone tier: the caller leaves it to Look._ink).
 ## Pushed along the normals, which are smooth on tubes and clumps, not from the mesh's origin: that line would sit on the
 ## top and far side of each clump only, and leave trunks bare.
@@ -151,12 +95,12 @@ static func tree_hull(m: Mesh) -> Material:
 ## colours, ink directions], triangle after triangle, standing on y 0 at its own origin. The ink direction (CUSTOM0, which
 ## Mats.CELHULL pushes along) points away from each box's or lathe's own middle: the line stays closed round every part.
 static var _props := {}
-const P_WOOD := Color("#4A4541")
-const P_DARK := Color("#221F1D")
-const P_BONE := Color("#CFC7B8")
-const P_STONE := Color("#9A948C")
-const P_RED := Color("#B3121B")
-const P_EMBER := Color("#FF6A1A")
+const P_WOOD := Color("#33395A")
+const P_DARK := Color("#181C33")
+const P_BONE := Color("#E3DAC2")
+const P_STONE := Color("#8593AE")
+const P_RED := Color("#D23A2A")
+const P_EMBER := Color("#FFB347")
 
 
 static func _pbox(o: Array, at: Vector3, size: Vector3, col: Color, rot := Vector3.ZERO, top := Color(0, 0, 0, 0)) -> void:
@@ -200,10 +144,10 @@ static func _plathe(o: Array, at: Vector3, prof: Array, segs: int, cols: Array, 
 ## Trade counters face local -Z, as in OverworldPlaces. Put the tall silhouette
 ## on one end so the trader and their name stay visible from the square.
 static func _counter(o: Array, kind: String) -> void:
-	var iron := Color("#363337")
-	var oak := Color("#725749")
+	var iron := Color("#2B3048")
+	var oak := Color("#6B5648")
 	var brass := Color("#D99E55")
-	var cloth := P_RED if kind == "smith" else (Color("#6A3532") if kind == "task" else Color("#38454B"))
+	var cloth := P_RED if kind == "smith" else (Color("#7C2A2C") if kind == "task" else Color("#2C3557"))
 	# Three boards, iron straps and a runner folded down the customer side.
 	for i in 3:
 		_pbox(o, Vector3(0, 1.035, (i - 1) * 0.34), Vector3(2.83, 0.09, 0.327), oak, Vector3.ZERO, Color("#967762"))
@@ -267,8 +211,20 @@ static func _counter(o: Array, kind: String) -> void:
 				_plathe(o, at, [[0.116, 0], [0.116, h], [0, h]], 8, [brass, P_BONE])
 
 
+## A round paper lantern hanging from `at` + 0.6: dark caps, a bellied shade.
+static func _paper(o: Array, at: Vector3, r: float, shade: Color) -> void:
+	_plathe(o, at, [[r * 0.5, 0.0], [r, r * 0.6], [r, r * 1.6], [r * 0.5, r * 2.2]], 7, [shade, shade.lerp(Color.WHITE, 0.18), shade])
+	for y in [0.0, r * 2.2]:
+		_plathe(o, at + Vector3.UP * y, [[0.0, -0.03], [r * 0.56, -0.03], [r * 0.56, 0.04], [0.0, 0.04]], 7, [P_DARK])
+	_pbox(o, at + Vector3(0, r * 1.1 + 0.32, 0), Vector3(0.025, 0.64 - r * 0.6, 0.025), P_DARK)
+
+
 static func prop(key: String) -> Array:
 	if _props.has(key):
+		return _props[key]
+	var fine: GDScript = load("res://scripts/overworld_spots.gd")  # the round, clean shapes; what it lacks is drawn below
+	if key in fine.LAND:
+		_props[key] = fine.piece(key)
 		return _props[key]
 	var o := [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedVector3Array()]
 	var w := P_WOOD
@@ -277,15 +233,15 @@ static func prop(key: String) -> Array:
 		"smith", "task", "store":
 			_counter(o, key)
 		"buttress":
-			# The black shaft stays visible from town. Narrow fire-lit cuts
+			# The dark shaft stays visible from town. Narrow spirit-lit cuts
 			# between the ribs carry the colour of the beacon down to the gate.
-			var black := Color("#100D11")
+			var black := Color("#0D0F1A")
 			_pbox(o, Vector3(0, 42, 14.6), Vector3(3.1, 90, 4.0), black, Vector3(-2, 0, 0))
 			_pbox(o, Vector3(0, 84, 14.1), Vector3(4.2, 4.0, 5.2), black)
 			_plathe(o, Vector3(0, 86, 14.1), [[3.5,0.0],[1.9,5.0],[0.0,15.0]], 4, [black, black])
 			for y in [18.0, 44.0, 70.0]:
-				_pbox(o, Vector3(0, y, 18.2 - y * 0.035), Vector3(0.83, 17.0, 0.16), P_RED)
-				_pbox(o, Vector3(0, y + 6.0, 18.4 - y * 0.035), Vector3(1.4, 1.4, 0.22), P_EMBER, Vector3(0,0,45))
+				_pbox(o, Vector3(0, y, 18.2 - y * 0.035), Vector3(0.83, 17.0, 0.16), Color("#12866A"))
+				fine._disc(o, Vector3(0, y + 6.0, 18.4 - y * 0.035), 0.95, 0.22, Mats.CEL_SPIRIT, Vector3.ZERO, 0.45)
 				_pbox(o, Vector3(0, y - 10.0, 16.2 - y * 0.035), Vector3(4.1, 1.15, 4.8), black)
 			_pbox(o, Vector3(0, 105, 14), Vector3(3.4, 17, 3.4), black, Vector3(14,0,0))
 			_plathe(o, Vector3(0, 113, 16), [[2.4,0.0],[0.0,12.0]], 4, [black], Vector3(14,0,0))
@@ -294,7 +250,7 @@ static func prop(key: String) -> Array:
 			# wind weights. Broken fans leave the ground marks between them.
 			var stalk := key in ["sedge", "rye", "bracken"]
 			var high := 1.22 if key == "sedge" else (0.58 if key == "rye" else 0.43)
-			var shade := Color("#262126") if key != "cinders" else Color("#1A1114")
+			var shade := Color("#1F3A3A") if key != "cinders" else Color("#1D1740")
 			for i in (19 if stalk else 10):
 				var angle := 2.4 * i
 				var side := Vector3(cos(angle), 0, sin(angle))
@@ -302,76 +258,13 @@ static func prop(key: String) -> Array:
 				var h := high * (0.65 + 0.34 * cos(3.8 * i))
 				var span := Vector3(-side.z, 0.0, side.x) * (0.085 if stalk else 0.17)
 				var tip := base + side * (0.15 if key == "sedge" else 0.34) + Vector3.UP * (h + 0.1)
-				var light := Color("#D8BD8A") if key == "rye" else Color("#95826B") if key == "sedge" else Color("#787267")
+				var light := Color("#C9C78A") if key == "rye" else Color("#7FA36A") if key == "sedge" else Color("#6F8F7A")
 				if key == "cinders":
-					light = Color("#E4431D") if i == 3 else dk
+					light = Color("#3FE0B0") if i == 3 else dk
 				var tint := light if i % 4 == 0 else shade if i % 2 else w
 				_wedge(o, base - span, base + span, tip, tint, 0.85 if stalk else 0.0)
 				if key == "sedge" and i % 4 == 0:
-					_wedge(o, tip - span * 0.5, tip + span * 0.5, tip + Vector3.UP * 0.18, Color("#B17244"), 0.9, 0.85)
-		"hoist":
-			# The Delf. A tilted derrick, pulley, suspended ore skip and ties.
-			for s in [-1.0, 1.0]:
-				_pbox(o, Vector3(0, 2.75, s * 0.55), Vector3(0.28, 5.75, 0.24), dk, Vector3(s * 10.0, 0, -5))
-				_pbox(o, Vector3(0.8, 4.3, s * 0.18), Vector3(0.18, 3.6, 0.15), w, Vector3(0, 0, -37))
-			_pbox(o, Vector3(0.82, 5.68, 0), Vector3(5.5, 0.27, 0.4), dk, Vector3(0, 0, 9), P_STONE)
-			_pbox(o, Vector3(-1.2, 4.98, 0), Vector3(0.86, 0.72, 0.7), w)
-			_plathe(o, Vector3(3.1, 6.12, -0.18), [[0.0, 0], [0.43, 0], [0.43, 0.36], [0.0, 0.36]], 9, [dk, w, dk], Vector3(90,0,0))
-			_pbox(o, Vector3(3.4, 4.94, 0), Vector3(0.055, 2.35, 0.055), dk)
-			for s in [-1.0, 1.0]:
-				_pbox(o, Vector3(3.4 + s * 0.25, 3.54, 0), Vector3(0.05, 0.74, 0.05), dk, Vector3(0, 0, s * 42))
-			_plathe(o, Vector3(3.4, 2.68, 0), [[0.0, 0], [0.39, 0], [0.62, 0.47], [0.63, 0.56], [0.0, 0.56]], 6, [dk, w, P_RED, dk])
-			for y in [3.0, 3.25, 5.38]:
-				_pbox(o, Vector3(0.1, y, 0), Vector3(0.64, 0.14, 0.81), P_BONE)
-		"arch", "spire":
-			# Kingsrubble. A chipped pier astride the existing wall hitbox.
-			var stone := Color("#79706B")
-			_pbox(o, Vector3(0, 2.5, 0), Vector3(1.39, 5.5, 1.3), stone, Vector3(0, 0, 2))
-			for y in [1.4, 4.65, 5.06]:
-				_pbox(o, Vector3(-0.08, y, 0), Vector3(1.76, 0.24, 1.6), w, Vector3.ZERO, P_BONE)
-			for s in [-1.0, 1.0]:
-				_pbox(o, Vector3(-0.04, 3.75, s * 0.67), Vector3(0.13, 1.55, 0.04), dk)
-				_pbox(o, Vector3(-0.04, 4.0, s * 0.7), Vector3(0.52, 0.52, 0.07), P_RED, Vector3(0,0,45))
-			if key == "arch":
-				for i in 5:
-					var a := (i + 0.5) * 0.26
-					_pbox(o, Vector3(3.6 - 3.7 * cos(a), 5.1 + 3.7 * sin(a), 0), Vector3(1.06, 0.93, 1.1), stone if i % 2 else P_STONE, Vector3(0,0,-rad_to_deg(a)))
-			else:
-				_plathe(o, Vector3(-0.1, 5.1, 0), [[0.9, 0.0], [0.53, 0.6], [0.22, 2.52], [0.0, 2.6]], 4, [dk, stone, P_BONE])
-		"gibbet", "standard":
-			var burnt := key == "standard"
-			var x := 0.66 if not burnt else 0.0
-			_pbox(o, Vector3(0, 2.62, 0), Vector3(0.21, 5.9, 0.19), dk, Vector3(0,0,2))
-			_pbox(o, Vector3(x, 5.12, 0), Vector3(3.0, 0.2, 0.22), dk, Vector3(0,0,-3))
-			if not burnt:
-				_pbox(o, Vector3(0.46, 4.38, 0), Vector3(0.16, 1.92, 0.16), w, Vector3(0,0,-43))
-				_pbox(o, Vector3(1.77, 4.37, 0), Vector3(0.05, 1.32, 0.05), dk)
-				_plathe(o, Vector3(1.77, 2.82, 0), [[0.0, 0], [0.38, 0.2], [0.36, 0.76], [0, 0.95]], 6, [dk, P_RED, dk])
-				for j in 4:
-					_pbox(o, Vector3(1.77 + 0.36 * cos(j * PI * 0.5), 3.3, 0.36 * sin(j * PI * 0.5)), Vector3(0.07, 0.62, 0.07), dk)
-			else:
-				for j in 6:
-					var a := Vector3(-1.12 + j * 0.36, 5.1, 0.16)
-					var d := Vector3(0.37, 0, 0)
-					var fall := Vector3(0.26, -1.4 - fposmod(j * 0.74, 1.3), 0)
-					var tone := Color("#85202A") if j % 2 else P_RED
-					_wedge(o, a, a + d, a + d + fall, tone, 1.0)
-					_wedge(o, a + d + fall, a + fall * 0.81, a, tone, 0.0, 1.0)
-				_pbox(o, Vector3(-0.2, 5.75, 0), Vector3(0.48, 0.48, 0.18), P_EMBER, Vector3(0, 0, 45))
-		"mire":
-			for i in 3:
-				var x := float(i - 1) * 0.68
-				_pbox(o, Vector3(x, 0.6, 0), Vector3(0.19, 1.72 + 0.43 * sin(i * 3.8), 0.18), dk, Vector3(0,0,6 - 9 * i))
-				_pbox(o, Vector3(x, 1.02, 0), Vector3(0.23, 0.12, 0.22), P_BONE)
-			_pbox(o, Vector3(0.18, 0.75, 0.1), Vector3(2.6, 0.2, 0.1), w, Vector3(0,0,-16))
-			_pbox(o, Vector3(0.78, 1.55, 0), Vector3(0.27, 0.31, 0.24), P_RED)
-			_pbox(o, Vector3(0.78, 1.72, 0), Vector3(0.35, 0.09, 0.34), dk)
-		"barrel":
-			_plathe(o, Vector3.ZERO, [[0.3, 0.0], [0.35, 0.2], [0.36, 0.28], [0.36, 0.62], [0.35, 0.7], [0.3, 0.9], [0.0, 0.9]], 8, [w, dk, w, dk, w, Color("#5A5550")])
-		"crate":
-			_pbox(o, Vector3(0, 0.4, 0), Vector3(0.8, 0.8, 0.8), w, Vector3.ZERO, Color("#5E5954"))
-			_pbox(o, Vector3(0, 0.4, 0.41), Vector3(1.0, 0.1, 0.04), dk, Vector3(0, 0, 45))
-			_pbox(o, Vector3(0.41, 0.4, 0), Vector3(0.04, 0.1, 1.0), dk, Vector3(45, 0, 0))
+					_wedge(o, tip - span * 0.5, tip + span * 0.5, tip + Vector3.UP * 0.18, Color("#C9BFA2"), 0.9, 0.85)
 		"sack":
 			_plathe(o, Vector3.ZERO, [[0.2, 0.0], [0.3, 0.14], [0.27, 0.4], [0.09, 0.55], [0.15, 0.64], [0.0, 0.62]], 6, [P_BONE])
 		"bench":
@@ -379,20 +272,13 @@ static func prop(key: String) -> Array:
 			for sx in [-0.55, 0.55]:
 				_pbox(o, Vector3(sx, 0.2, 0), Vector3(0.08, 0.42, 0.32), dk)
 		"cart":
-			_pbox(o, Vector3(0, 0.6, 0), Vector3(1.0, 0.1, 1.7), w, Vector3.ZERO, Color("#5E5954"))
+			_pbox(o, Vector3(0, 0.6, 0), Vector3(1.0, 0.1, 1.7), w, Vector3.ZERO, Color("#4A5278"))
 			_pbox(o, Vector3(0, 0.8, -0.85), Vector3(1.0, 0.3, 0.06), w)
 			for sx in [-1.0, 1.0]:
 				_pbox(o, Vector3(0.5 * sx, 0.8, 0), Vector3(0.06, 0.3, 1.7), w)
 				_pbox(o, Vector3(0.4 * sx, 0.6, 1.3), Vector3(0.06, 0.06, 1.0), dk)
 				_pbox(o, Vector3(0.4 * sx, 0.28, 0.75), Vector3(0.06, 0.56, 0.06), dk)
 				_plathe(o, Vector3(0.57 * sx - 0.04, 0.42, -0.15), [[0.0, 0.0], [0.42, 0.0], [0.42, 0.08], [0.0, 0.08]], 8, [dk, w, dk], Vector3(0, 0, -90))
-		"lamp":
-			_pbox(o, Vector3(0, 1.3, 0), Vector3(0.14, 2.6, 0.14), dk)
-			_pbox(o, Vector3(0, 0.1, 0), Vector3(0.32, 0.2, 0.32), dk)
-			_pbox(o, Vector3(0.25, 2.5, 0), Vector3(0.64, 0.08, 0.08), dk)
-			_pbox(o, Vector3(0.45, 2.33, 0), Vector3(0.28, 0.06, 0.28), dk)
-			_pbox(o, Vector3(0.45, 2.15, 0), Vector3(0.18, 0.3, 0.18), P_EMBER)
-			_pbox(o, Vector3(0.45, 1.98, 0), Vector3(0.22, 0.05, 0.22), dk)
 		# A hanging sign: the origin is on the wall where the bracket is fixed, +z out into the street.
 		"sign_red", "sign_bone":
 			_pbox(o, Vector3(0, 0, 0.45), Vector3(0.06, 0.06, 0.9), dk)
@@ -404,18 +290,6 @@ static func prop(key: String) -> Array:
 				_pbox(o, Vector3(-1.1 + 1.1 * i, 0.5, 0), Vector3(0.1, 1.0 + 0.08 * (i % 2), 0.1), dk, Vector3(0, 0, 4.0 * (i - 1)))
 			_pbox(o, Vector3(0, 0.78, 0), Vector3(2.4, 0.07, 0.05), w, Vector3(0, 0, 1.5))
 			_pbox(o, Vector3(0, 0.42, 0), Vector3(2.4, 0.07, 0.05), w, Vector3(0, 0, -1.5))
-		"wall":
-			_pbox(o, Vector3(0, 0.33, 0), Vector3(2.4, 0.66, 0.42), P_STONE)
-			for i in 3:
-				_pbox(o, Vector3(-0.8 + 0.8 * i, 0.72, 0.02 * (i - 1)), Vector3(0.74 - 0.1 * (i % 2), 0.14 + 0.05 * (i % 2), 0.48), Color("#B4AEA4"), Vector3(0, 3.0 * (i - 1), 0))
-		"well":
-			_plathe(o, Vector3.ZERO, [[0.85, 0.0], [0.85, 0.7], [0.6, 0.7], [0.6, 0.25], [0.0, 0.25]], 8, [P_STONE, Color("#B4AEA4"), dk, Color("#0E0C0B")])
-			for sx in [-0.72, 0.72]:
-				_pbox(o, Vector3(sx, 1.0, 0), Vector3(0.1, 2.0, 0.1), dk)
-			_pbox(o, Vector3(0, 1.82, 0), Vector3(1.7, 0.1, 0.1), dk)
-			for sz in [-1.0, 1.0]:
-				_pbox(o, Vector3(0, 2.12, 0.27 * sz), Vector3(1.9, 0.06, 0.7), w, Vector3(32.0 * sz, 0, 0))
-			_plathe(o, Vector3(0.3, 0.7, 0.66), [[0.11, 0.0], [0.15, 0.26], [0.11, 0.26]], 6, [w, dk])
 		"trough":
 			_pbox(o, Vector3(0, 0.22, 0), Vector3(1.6, 0.1, 0.5), w)
 			for sz in [-0.25, 0.25]:
@@ -423,7 +297,7 @@ static func prop(key: String) -> Array:
 			for sx in [-0.8, 0.8]:
 				_pbox(o, Vector3(sx, 0.42, 0), Vector3(0.06, 0.4, 0.5), w)
 				_pbox(o, Vector3(sx * 0.75, 0.1, 0), Vector3(0.12, 0.2, 0.56), dk)
-			_pbox(o, Vector3(0, 0.52, 0), Vector3(1.56, 0.02, 0.44), Color("#0E0C0B"))
+			_pbox(o, Vector3(0, 0.52, 0), Vector3(1.56, 0.02, 0.44), Color("#0D0F1A"))
 		# A washing line 3 m long: the origin is the middle of the rope, the ends on two walls.
 		"line":
 			for sx in [-1.0, 1.0]:
@@ -431,12 +305,19 @@ static func prop(key: String) -> Array:
 			var cloths := [[-1.05, 0.5, 0.62, P_BONE], [-0.45, 0.42, 0.48, P_RED], [0.25, 0.7, 0.44, P_BONE], [0.98, 0.38, 0.66, P_RED]]
 			for c in cloths:
 				_pbox(o, Vector3(c[0], -0.17 + absf(c[0]) * 0.1 - c[2] * 0.5, 0), Vector3(c[1], c[2], 0.03), c[3], Vector3(0, 0, -5.7 * signf(c[0])))
-		"grave":
-			_pbox(o, Vector3(0, 0.06, 0), Vector3(0.62, 0.12, 0.3), P_STONE)
-			_pbox(o, Vector3(0, 0.5, 0), Vector3(0.5, 0.82, 0.12), P_STONE, Vector3(-5, 0, 3), Color("#B4AEA4"))
-		"cross":
-			_pbox(o, Vector3(0, 0.6, 0), Vector3(0.1, 1.2, 0.1), dk, Vector3(0, 0, -6))
-			_pbox(o, Vector3(0.03, 0.86, 0), Vector3(0.62, 0.1, 0.1), dk, Vector3(0, 0, -6))
+		# Paper lanterns on a rope 8 m long between two poles that stand at its ends.
+		"lanterns":
+			for sx in [-1.0, 1.0]:
+				_pbox(o, Vector3(4.0 * sx, 2.1, 0), Vector3(0.14, 4.2, 0.14), dk)
+				_pbox(o, Vector3(4.0 * sx, 0.12, 0), Vector3(0.34, 0.24, 0.34), dk)
+			for c in 8:
+				var x0 := -4.0 + c
+				var y0 := 3.5 + 0.035 * x0 * x0
+				var y1 := 3.5 + 0.035 * (x0 + 1.0) * (x0 + 1.0)
+				_pbox(o, Vector3(x0 + 0.5, (y0 + y1) * 0.5, 0), Vector3(1.03, 0.035, 0.035), dk, Vector3(0, 0, rad_to_deg(atan(y1 - y0))))
+			for c in 5:
+				var lx := -2.8 + 1.4 * c
+				_paper(o, Vector3(lx, 3.5 + 0.035 * lx * lx - 0.62, 0), 0.2 + 0.04 * (c % 2), P_RED if c % 2 else P_EMBER)
 		# A mooring post with its coil of rope.
 		"post":
 			_plathe(o, Vector3.ZERO, [[0.16, 0.0], [0.14, 0.7], [0.2, 0.74], [0.2, 0.86], [0.0, 0.9]], 6, [dk])
@@ -487,14 +368,14 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 	var v := Vector2.from_angle(spin)
 	var detail := ""
 	match b:
-		"meadow":
+		"meadow", "dale":
 			detail = "rye"
 			if kind == "rock" or (kind == "tree" and n % 2 == 0):
 				_put(list, "fence", p + v * 1.35, -spin, s)
 		"forest":
 			detail = "bracken"
 			if kind == "tree" and n % 7 == 1:
-				_put(list, "gibbet", p, spin, s)
+				_put(list, "waymark", p, spin, s)
 		"marsh":
 			detail = "sedge"
 			if kind == "dead":
@@ -507,6 +388,8 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 			detail = "shale"
 			if kind == "wall":
 				_put(list, "arch" if n % 3 else "spire", p, spin, s)
+		"moor":
+			detail = "shale" if kind == "rock" else "sedge"
 		"ashlands":
 			detail = "cinders"
 			if kind == "rock" and n % 2 == 0:
@@ -514,7 +397,7 @@ static func accent(job: Dictionary, b: String, kind: String, p: Vector2, spin: f
 	if detail == "" or kind in ["herb", "tnode", "rnode", "chest", "foe", "beast"]:
 		return
 	# Sweeps broken by open passages. Tight to the anchor on road verges.
-	var count := 1 + n % 3 if b in ["meadow", "marsh", "forest"] else 1
+	var count := 1 + n % 3 if b in ["meadow", "dale", "moor", "marsh", "forest"] else 1
 	for i in count:
 		var at := p + v.rotated(2.18 * i) * (0.6 + i * 0.52)
 		_put(list, detail, at, spin + float(i), s * (1.22 - 0.18 * i))
@@ -599,14 +482,15 @@ const PROPS := [
 	["sack", -8.4, -0.6, 0], ["barrel", 8.45, -1.1, 0], ["barrel", 8.5, -1.85, 30], ["crate", 8.5, -10.9, 352], ["sack", 8.4, -9.9, 0],
 	["sack", 8.6, -9.3, 60], ["lamp", 3.55, 1.05, 180], ["lamp", -10.05, 0.95, 0], ["lamp", 10.55, -10, 180], ["lamp", 3.6, -16.1, 180],
 	["lamp", 2.7, -22.6, 180], ["lamp", 24.9, 11.75, 107], ["lamp", 33.05, 19.1, 180], ["lamp", -29.55, 25.05, 0], ["lamp", 14.55, 45.45, 0],
-	["lamp", -16.7, 44.3, 0], ["lamp", 14.6, 89.2, 90], ["lamp", 25.9, 90.9, 90], ["lamp", 38.6, 89, 90], ["grave", 18.6, -9.9, 8],
-	["grave", 20.2, -10.2, 354], ["cross", 21.9, -9.7, 12], ["grave", 19.4, -7.9, 350], ["cross", 21.1, -7.6, 4], ["grave", 23, -9, 15],
-	["grave", 22.9, -7.2, 356], ["wall", 19, -6.1, 2], ["wall", 21.5, -6.15, 357], ["wall", 24.5, -10.3, 92], ["barrel", 3.6, -17.3, 0],
+	["lamp", -16.7, 44.3, 0], ["lamp", 14.6, 89.2, 90], ["lamp", 25.9, 90.9, 90], ["lamp", 38.6, 89, 90], ["toro", 18.6, -9.9, 8],
+	["toro", 20.2, -10.2, 354], ["charm", 21.9, -9.7, 12], ["toro", 19.4, -7.9, 350], ["charm", 21.1, -7.6, 4], ["toro", 23, -9, 15],
+	["toro", 22.9, -7.2, 356], ["wall", 19, -6.1, 2], ["wall", 21.5, -6.15, 357], ["wall", 24.5, -10.3, 92], ["barrel", 3.6, -17.3, 0],
 	["crate", -3.5, -17.2, 5], ["sack", 8.95, 3.2, 0], ["sack", 9, 3.75, 40], ["crate", 9, 8.6, 10], ["barrel", 8.95, 7.8, 0],
 	["line", -32.4, 24.5, 90, 2.7, 0.67], ["line", -34.6, 24.5, 90, 2.9, 0.67], ["line", 37.6, 27.5, 90, 2.8], ["barrel", 16.9, 91, 0],
 	["barrel", 17.6, 90.85, 20], ["crate", 21.3, 90.9, 5], ["crate", 21.35, 90.9, 40, 0.8, 0.62], ["sack", 22.2, 91, 0], ["sack", 29.3, 91, 30],
 	["barrel", 33.4, 90.95, 0], ["crate", 34.3, 90.9, 350], ["sack", 34.2, 90.2, 80], ["post", 15.6, 81.9, 0, 1.1], ["post", 21.6, 81.9, 120, 1.1],
 	["post", 28.1, 81.9, 200, 1.1], ["post", 37.4, 81.9, 60, 1.1],
+	["lanterns", 0, -9.9, 0], ["lanterns", 0, -20.5, 0], ["lanterns", 0, 2.6, 0], ["lanterns", 26, 90.4, 0],
 ]
 
 

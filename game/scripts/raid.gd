@@ -736,7 +736,7 @@ func draw(h: WorldHud) -> void:
 		_ring(h, cannon.node.position + Vector3(0, 2.2, 0), 1.0 - cannon.left / float(Rules.CAMP.load), PAPER)
 	if not on():
 		if calls and ow.clan != null and ow.clan.has() and _wait < 60.0 and (rival().is_empty() or Clan.power(rival()) >= int(Clan.POWER.square)):
-			_strip(h, "Raiders come in %d s" % ceili(_wait), "Look to your walls and your vault (C), and find where you will stand")
+			_strip(h, "Raiders come in %d s" % ceili(_wait), Look.keyed("Look to your walls and your vault ({C}), and find where you will stand"))
 		return
 	fight.draw(h)
 	var p: Dictionary = sim.players[ME]
@@ -755,12 +755,12 @@ func draw(h: WorldHud) -> void:
 	var carried := 0
 	for m in (rules.carry if away else {}):
 		carried += int(rules.carry[m])
-	_strip(h, "%s %s" % [folk, what], "Health %d%s%s" % [p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (R)" % p.quiver if p.r != "" else ""])
+	_strip(h, "%s %s" % [folk, what], "Health %d%s%s" % [p.hp, "      Carrying %d" % carried if carried > 0 else "", "      Arrows %d (%s)" % [p.quiver, "Y" if Look.pad() else "R"] if p.r != "" else ""])
 	if rules.gun.on and rules.phase in ["march", "siege"]:
 		_mark(h, _spot(rules._gun_at()) + Vector3(0, 2.4, 0), "CANNON", RED)
 	if away:
 		if cannon.near() and rules.target(cannon.at()) != "" and not cannon.pulling:
-			h._text("E: load and fire     X: take the rope", Vector2(s.x * 0.5, 250), 16, Color(1, 1, 1, 0.75))
+			h._text(Look.keyed("{E}: load and fire     {X}: take the rope"), Vector2(s.x * 0.5, 250), 16, Color(1, 1, 1, 0.75))
 		if Clan.stored(rules.clan) > 0:
 			_mark(h, _spot(rules._vault()) + Vector3(0, 2.6, 0), "THEIR VAULT", PAPER)
 	elif not rules.clan.is_empty():

@@ -18,6 +18,11 @@ const NPC_LOOKS := {
 	"tyler": {"style": "duelist", "scale": 0.9, "body": Color("#5C2626"), "accent": Color("#C9B79A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
 	"daz": {"style": "duelist", "scale": 1.0, "body": Color("#5E5236"), "accent": Color("#C9A24B"), "over": {"plume": false, "half_cape": false}},
 	"gaz_npc": {"style": "brute", "scale": 1.3, "body": Color("#141211"), "accent": Color("#FF731A"), "over": {"plume": false, "half_cape": false}},
+	"hetty": {"style": "duelist", "scale": 0.95, "body": Color("#D9CDB4"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
+	"maryjane": {"style": "duelist", "scale": 0.9, "body": Color("#3A4675"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
+	"butterfield": {"style": "duelist", "scale": 1.0, "body": Color("#EFE7D2"), "accent": Color("#3FE0B0"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"wesley": {"style": "duelist", "scale": 0.96, "body": Color("#43654C"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false}},
+	"missus": {"style": "brute", "scale": 1.45, "body": Color("#69768F"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
@@ -29,7 +34,7 @@ const WALK_LOOPS := [
 ## t thatch, w wood, r red cloth (the church's glass too: the stalls' batch, not a window batch of its own); with ^ a gable
 ## roof (size: length, rise, width); with a the bottom is a height and the piece is canal-side, built with the basin's
 ## chunk, which draws the town's stone, wood and thatch already (the wharf's own chunk would draw three batches more),
-## otherwise it is over the ground. The church and its tower, the market cross, the wharf, warehouses and narrowboats.
+## otherwise it is over the ground. The church and its tower, the market's tall stone lantern, the wharf, warehouses and narrowboats.
 const TOWN_BLOCKS := [
 	[Vector2(10.5, -14.5), Vector3(4.4, 13, 4.4), -0.3, "s"], [Vector2(10.5, -14.5), Vector3(4.9, 0.5, 4.9), 12.5, "s"],
 	[Vector2(8.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"], [Vector2(12.5, -16.5), Vector3(0.7, 2.2, 0.7), 13.0, "s"],
@@ -46,8 +51,8 @@ const TOWN_BLOCKS := [
 	[Vector2(24.13, -14.5), Vector3(0.1, 2.0, 1.0), 1.6, "r"],
 	[Vector2(-3.6, -6), Vector3(3.0, 0.4, 3.0), -0.2, "s"], [Vector2(-3.6, -6), Vector3(2.2, 0.4, 2.2), 0.2, "s"],
 	[Vector2(-3.6, -6), Vector3(1.4, 0.4, 1.4), 0.6, "s"], [Vector2(-3.6, -6), Vector3(0.45, 3.4, 0.45), 1.0, "s"],
-	[Vector2(-3.6, -6), Vector3(0.9, 0.6, 0.9), 4.4, "s"], [Vector2(-3.6, -6), Vector3(1.1, 0.22, 0.22), 5.3, "s"],
-	[Vector2(-3.6, -6), Vector3(0.22, 0.9, 0.22), 5.0, "s"],
+	[Vector2(-3.6, -6), Vector3(0.9, 0.6, 0.9), 4.4, "s"], [Vector2(-3.6, -6), Vector3(1.5, 0.22, 1.5), 5.0, "s"],
+	[Vector2(-3.6, -6), Vector3(0.7, 0.4, 0.7), 5.22, "s"],
 	[Vector2(16, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(20, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
 	[Vector2(24, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(28, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
 	[Vector2(32, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"], [Vector2(36, 82.9), Vector3(4, 3, 3.4), -1.9, "sa"],
@@ -116,13 +121,15 @@ func _build_tower() -> void:
 
 func _spawn_walkers() -> void:
 	for i in WALK_LOOPS.size():
-		var look: Dictionary = NPC_LOOKS.villager.duplicate()
-		look.body = [Color(0.5, 0.42, 0.34), Color(0.36, 0.4, 0.5), Color(0.45, 0.5, 0.36)][i]
-		look = Look.npc(look, "villager", i)
-		var wv := FighterVisual.add_foe(ow, "npc_villager%d" % i, look)
 		var start: Vector2 = WALK_LOOPS[i][0]
 		ow._walkers.append({"id": "villager", "type": "npc", "pos": Vector3(start.x, Land.walk_height(start.x, start.y), start.y), "label": "Villager",
-			"height": 2.2, "node": wv, "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
+			"height": 2.2, "node": _walker(i), "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
+
+
+func _walker(i: int) -> FighterVisual:
+	var look: Dictionary = NPC_LOOKS.villager.duplicate()
+	look.body = [Color(0.5, 0.42, 0.34), Color(0.36, 0.4, 0.5), Color(0.45, 0.5, 0.36)][i]
+	return FighterVisual.add_foe(ow, "npc_villager%d" % i, Look.npc(look, "villager", i))
 
 
 ## A house is instances of the chunk's batches (lane O1: ow.terrain._inst), placed as the parts of one turned node were.
@@ -138,13 +145,8 @@ func _add_house(chunk: Dictionary, h: Vector2) -> void:
 ## town already has: the door is a block of the stalls' and keep's wood, not a mesh of its own.
 ## The cel look's drawn-on houses and town trim (overworld_cel_town.gd): the desktop tier's alone, so loaded when first
 ## wanted and never on the phone, whose houses stay as below.
-var _cel: Variant = null
-
-
 func _cel_town() -> Variant:
-	if _cel == null:
-		_cel = load("res://scripts/overworld_cel_town.gd")
-	return _cel
+	return Kit.town()
 
 
 func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false, sides := 3) -> void:
@@ -203,7 +205,14 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 	var e := {"id": pl.id, "type": pl.type, "pos": pos, "label": pl.label, "height": 2.4, "node": n}
 	var stone := Kit.mat("stone_solo", Color(0.4, 0.38, 0.36))
 	var wood := Kit.mat("wood", Color(0.34, 0.22, 0.12))
-	match pl.type:
+	# The desktop tier's cel look draws the marked places in clean shapes of their own (overworld_spots.gd).
+	var clean: bool = Kit.dressed() and pl.type in ["station", "brazier", "spot"] and Kit.spots().place(n, pl, e, chunk.obstacles)
+	if clean:
+		if pl.id == "watch":
+			chunk.obstacles.append(Vector3(p.x, p.y - 3.0, 2.8))
+		if pl.type == "brazier" or pl.get("skill", "") == "cooking":
+			_fire_light(n)
+	match pl.type if not clean else "":
 		"smith", "store", "task":
 			var look: Dictionary = {
 				"smith": {"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)},
@@ -264,7 +273,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			# finds it shown: nothing of it is drawn or held in memory before then.
 			var make := func() -> void:
 				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-				nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+				var town := Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
+				nv.rotation.y = atan2(- (town.x - p.x), - (town.y - p.y))
 			if Quests.npc_shown(String(pl.id)):
 				make.call()
 			else:
@@ -368,7 +378,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			put.call(q, -a, Vector3(3.6, 0.6, 3.6), qy + 6.5, dark)
 			if cel:
 				cel.tower(t, q, a, qy)
-			chunk.solids.append(Solids.box(q.x, q.y, -a, 3.0, 3.0, -INF, qy + 7.1))
+			chunk.solids.append(Solids.box(q.x, q.y, -a, 3.0, 3.0, -INF, qy + 7.1, 2.3 if cel else 0.0))
 	if rect.has_point(Land.KEEP):
 		var k := Land.KEEP
 		var ky := Land.height(k.x, k.y) - 0.5
@@ -384,7 +394,11 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		chunk.solids.append(Solids.box(k.x, k.y, 0.0, 11.0, 11.0, -INF, ky + 8.0))
 		for cx in [-5.5, 5.5]:
 			for cz in [-5.5, 5.5]:
-				chunk.solids.append(Solids.box(k.x + cx, k.y + cz, 0.0, 3.2, 3.2, -INF, ky + 11.1))
+				chunk.solids.append(Solids.box(k.x + cx, k.y + cz, 0.0, 3.2, 3.2, -INF, ky + 11.1, 2.6 if cel else 0.0))
+		if cel:
+			# The two storeys and their roofs that overworld_cel_town.gd's keep() stacks on it.
+			chunk.solids.append(Solids.box(k.x, k.y, 0.0, 6.8, 6.8, -INF, ky + 13.2, 2.0))
+			chunk.solids.append(Solids.box(k.x, k.y, 0.0, 4.3, 4.3, -INF, ky + 16.8, 3.2))
 	for i in Land.STALLS.size():
 		var sp: Vector2 = Land.STALLS[i]
 		if not rect.has_point(sp):
@@ -415,8 +429,14 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		var size: Vector3 = b[1]
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
 		if "^" in k:
-			# Slates on the church in the cel look: the timber's dark, as the stone houses' roofs (the same batch).
-			t._inst(Kit.mesh("gable"), wood if cel and k[0] == "s" else mats[k[0]], Transform3D(Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(size.z, size.y, size.x)), Vector3(p.x, y + size.y * 0.5, p.y)))
+			var turn := Basis(Vector3.UP, PI / 2)
+			var mid := Vector3(p.x, y + size.y * 0.5, p.y)
+			if cel:
+				# The town's tiled roof over a gable wall of the building's stone, as on the houses.
+				t._inst(cel.baked("tiles"), Kit.baked_mat(), Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid + Vector3.UP * 0.06))
+				t._inst(Kit.mesh("gable"), stone, Transform3D(turn * Basis.from_scale(Vector3(size.z * 0.9, size.y * 0.86, size.x - 0.44)), mid + Vector3.DOWN * size.y * 0.07))
+			else:
+				t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid))
 		else:
 			put.call(p, 0.0, size, y, mats[k[0]])
 	for o in TOWN_SOLID:
@@ -440,8 +460,22 @@ func _fire_light(n: Node3D) -> void:
 	n.add_child(l)
 
 
+## The phone tier has no video memory for villagers nobody can see: they leave with the town and are back before it is in view.
 func _tick_walkers(delta: float) -> void:
-	for w in ow._walkers:
+	const GO := 130.0  # units from the town's middle
+	const BACK := 105.0
+	var off := Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.VILLAGE) if Run.quality_level() == "safe" else 0.0
+	for i in ow._walkers.size():
+		var w: Dictionary = ow._walkers[i]
+		if w.node == null:
+			if off > BACK:
+				continue
+			w.node = _walker(i)
+			(w.node as Node3D).position = w.pos
+		elif off > GO:
+			(w.node as Node).queue_free()
+			w.node = null
+			continue
 		var v: FighterVisual = w.node
 		if float(w.pause) > 0.0 or ow.hud.screen == "talk":
 			w.pause = float(w.pause) - delta

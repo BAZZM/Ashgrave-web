@@ -1041,3 +1041,16 @@ Malloc in use the same within 0.2 MB outside the stops that spread; video the sa
 (18.6 to 18.1 MB at Full, 12.2 to 11.8 at Safe: the seven torch posts and seven orbs now share one mesh each). The pack is 4.59 MB in gzip,
 as before. Limits unchanged. Golden shots before and after (g3 views, regions, road, tower hall, house wall) differ
 only by the run-to-run noise of the ash, the lantern's flicker and the hero's idle.
+
+## Dressing one at a time, and villagers who leave with the town (23 Dec 2026)
+
+Phone tier only (quality `safe`); the desktop tier is unchanged. Read on the third combined build (2b9d301), and for the
+second change with the east land (d28c2ee) on top.
+
+- **The title's peak** (malloc 80.4 MB against 77, video 29.1 against 27) was read while every figure in town was being
+  dressed at once, each outfit's files and raw pieces in memory together; what the dressed town keeps had not grown. A crowd
+  figure whose outfit is not being made now waits in `mj_figure.gd`'s `_line` until the outfit before it is done and its
+  files are let go; the hero and anyone in a duel go first. Title 67.6 MB and 22.9 MB video.
+- **The three villagers who walk the town's loops** stayed in memory over the whole land, about 1.2 MB of video and 0.4 MB
+  of malloc at stops they can't be seen from. They go when the hero is 130 units from the town's middle and are back at 105
+  (`overworld_places.gd` `_tick_walkers`). The Delf 19.6 to 18.4 MB video, the forest 17.8 to 16.8, the marsh 19.1 to 17.9.

@@ -86,34 +86,65 @@ static func coal(hud: Control, c: Vector2, rad: float, a := 1.0) -> void:
 
 ## The game's name as a card: the title backdrop (ui_title_backdrop, art.gd: a bone paper strip with a red brush stroke
 ## and a bonsai) `width` wide with its top at `top`, centred, and BONSAI BADMEN in ink with 44 in blood red on it, in the
-## brush face (brush.gd). Without the backdrop the words stand alone in bone with an ink edge. Returns the card's rect.
+## brush face (brush.gd). Without the backdrop (the cel look) the words are painted on the view itself: paper with an ink
+## edge over one vermilion stroke. Returns the card's rect.
 static func name_card(hud: CanvasItem, s: Vector2, top: float, width: float, backdrop: Texture2D) -> Rect2:
 	var f := Brush.font()
 	var h := width * (backdrop.get_height() / float(backdrop.get_width()) if backdrop != null else 0.24)
 	var r := Rect2((s.x - width) * 0.5, top, width, h)
 	if backdrop != null:
 		hud.draw_texture_rect(backdrop, r, false)
-	var size := maxi(16, int(width * 0.072))
+	var size := maxi(16, int(width * (0.072 if backdrop != null else 0.08)))
 	var w1 := f.get_string_size(NAME + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var w2 := f.get_string_size(NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	# Centred a little left of the middle, standing on the stroke: the bonsai keeps the right end.
-	var x := r.position.x + width * 0.45 - (w1 + w2) * 0.5
+	# On the backdrop: a little left of the middle, standing on its stroke (the bonsai keeps the right end).
+	var x := r.position.x + width * (0.45 if backdrop != null else 0.5) - (w1 + w2) * 0.5
 	var y := r.position.y + h * 0.56
 	if backdrop != null:
 		hud.draw_string(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, INK)
 	else:
-		hud.draw_string_outline(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(4, size / 14), INK)
-		hud.draw_string(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, BONE)
-	hud.draw_string_outline(f, Vector2(x + w1, y), NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(3, size / 24), INK)
-	hud.draw_string(f, Vector2(x + w1, y), NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size, BLOOD)
+		_stroke(hud, Vector2(x - size * 0.35, y + size * 0.3), w1 + w2 + size * 0.7, size * 0.3)
+		hud.draw_string_outline(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(4, size / 6), INK)
+		hud.draw_string(f, Vector2(x, y), NAME, HORIZONTAL_ALIGNMENT_LEFT, -1, size, PAPER)
+	hud.draw_string_outline(f, Vector2(x + w1, y), NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(3, size / (24 if backdrop != null else 6)), INK)
+	hud.draw_string(f, Vector2(x + w1, y), NUMBER, HORIZONTAL_ALIGNMENT_LEFT, -1, size, BLOOD if backdrop != null else VERMILION)
 	return r
+
+
+## The title's own two colours in the cel look (docs/ART_BIBLE_CEL.md section 10).
+const PAPER := Color("#EFE7D2")
+const VERMILION := Color("#D23A2A")
+
+
+## One vermilion brush stroke `w` long and `t` thick, from `at` (its left end, half way down): loaded at the left, dry and
+## split at the right.
+static func _stroke(hud: CanvasItem, at: Vector2, w: float, t: float) -> void:
+	for edge in [[t * 0.3, INK], [0.0, VERMILION]]:
+		var grow: float = edge[0]
+		var up := PackedVector2Array()
+		var down := PackedVector2Array()
+		for i in 41:
+			var k := i / 40.0
+			var thick := t * (0.06 + 1.34 * sqrt(minf(k * 5.0, 1.0)) - 1.3 * pow(k, 1.6)) + grow * (1.0 - 0.6 * k)
+			var mid := at + Vector2(w * k - grow * 0.4 * (1.0 - k), t * (0.9 * sin(k * PI) - 0.9 * k))
+			up.append(mid - Vector2(0, maxf(thick, 1.0) * (0.5 + 0.06 * sin(i * 2.3))))
+			down.append(mid + Vector2(0, maxf(thick, 1.0) * (0.5 + 0.1 * sin(i * 3.1))))
+		down.reverse()
+		up.append_array(down)
+		hud.draw_colored_polygon(up, edge[1])
+	# Where the brush runs dry: ink shows between its hairs.
+	for i in 3:
+		var k0 := 0.52 + 0.09 * i
+		var a := at + Vector2(w * k0, t * (0.9 * sin(k0 * PI) - 0.9 * k0 - 0.12 + 0.14 * i))
+		var b := at + Vector2(w * 0.9, t * (0.9 * sin(0.9 * PI) - 0.81 - 0.04 + 0.05 * i))
+		hud.draw_line(a, b, INK, maxf(1.0, t * 0.05))
 
 
 ## The title: the name card across the top over the northward view (the Ashgrave and its column of light are the
 ## picture), the bloodline line under it. `stats`: the bloodline line; `build`: the build line.
 static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String, build: String, backdrop: Texture2D = null) -> void:
-	# A band of soot behind the card only, fading down: the view stays clear.
-	for i in 8:
+	# A band of soot behind the card only, fading down: the view stays clear. The cel title's words carry their own edge.
+	for i in (0 if backdrop == null and Look.cel() else 8):
 		hud.draw_rect(Rect2(0, i * s.y * 0.04, s.x, s.y * 0.04 + 1.0), Color(0.03, 0.03, 0.04, 0.5 * (1.0 - i / 8.0)))
 	var card := name_card(hud, s, s.y * 0.03, minf(s.x * 0.92, s.y * 1.7), backdrop)
 	var bf := body(f)
@@ -121,15 +152,17 @@ static func title(hud: Control, s: Vector2, f: Font, clock: float, stats: String
 	var x := (s.x - sw) * 0.5
 	var ry := card.end.y + 22.0
 	# A plate of soot under the line, so it reads over a bright view too (the cel look's snow-pale ground).
-	hud.draw_rect(Rect2(x - 18.0, ry - 22.0, sw + 36.0, 42.0), Color(SOOT.r, SOOT.g, SOOT.b, 0.6))
+	if not Look.cel():
+		hud.draw_rect(Rect2(x - 18.0, ry - 22.0, sw + 36.0, 42.0), Color(SOOT.r, SOOT.g, SOOT.b, 0.6))
 	# The rule under the bloodline line burns from its right end like a wick.
-	hud.draw_line(Vector2(x, ry + 12.0), Vector2(x + sw, ry + 12.0), _c(rule(), 0.95), 2.0)
-	var burn := 0.75 + 0.25 * sin(clock * 5.0) * sin(clock * 1.7)
-	hud.draw_line(Vector2(x + sw * 0.7, ry + 12.0), Vector2(x + sw, ry + 12.0), _c(ember(), 0.7 * burn), 2.0)
-	coal(hud, Vector2(x + sw, ry + 12.0), 5.0, burn)
-	hud.draw_string_outline(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 4, Color(0, 0, 0, 0.7))
+	if not Look.cel():
+		hud.draw_line(Vector2(x, ry + 12.0), Vector2(x + sw, ry + 12.0), _c(rule(), 0.95), 2.0)
+		var burn := 0.75 + 0.25 * sin(clock * 5.0) * sin(clock * 1.7)
+		hud.draw_line(Vector2(x + sw * 0.7, ry + 12.0), Vector2(x + sw, ry + 12.0), _c(ember(), 0.7 * burn), 2.0)
+		coal(hud, Vector2(x + sw, ry + 12.0), 5.0, burn)
+	hud.draw_string_outline(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 7 if Look.cel() else 4, Color(0.05, 0.06, 0.1, 0.9) if Look.cel() else Color(0, 0, 0, 0.7))
 	hud.draw_string(bf, Vector2(x, ry), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(BONE.r, BONE.g, BONE.b, 0.95))
-	var go := "TAP TO BEGIN" if Look.touch() else "CLICK, OR PRESS ENTER"
+	var go := "TAP TO BEGIN" if Look.touch() else "PRESS A TO BEGIN" if Look.pad() else "CLICK, OR PRESS ENTER"
 	var gw := f.get_string_size(go, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 	var gx := (s.x - gw) * 0.5
 	var gy := s.y * 0.9
@@ -154,8 +187,9 @@ static func prompt(hud: Control, s: Vector2, f: Font, text: String, sealed: bool
 	hud.draw_circle(c, 22.0, Color(SOOT.r, SOOT.g, SOOT.b, 0.8))
 	hud.draw_arc(c, 22.0, 0, TAU, 32, Color(tint.r, tint.g, tint.b, 0.7 + 0.3 * sin(clock * 5.0)), 2.0, true)
 	var bf := body(f)
-	var kw := bf.get_string_size("E", HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	hud.draw_string(bf, c + Vector2(-kw * 0.5, 8.0), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BONE)
+	var key := Look.key("E")
+	var kw := bf.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	hud.draw_string(bf, c + Vector2(-kw * 0.5, 8.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, BONE)
 	hud.draw_string_outline(f, c + Vector2(36.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.8))
 	hud.draw_string(f, c + Vector2(36.0, 9.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, BONE)
 

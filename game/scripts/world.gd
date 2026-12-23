@@ -256,6 +256,8 @@ func _glow_mat(c: Color, energy := 3.0) -> StandardMaterial3D:
 	return Mats.std({"albedo_color": c, "emission_enabled": true, "emission": c, "emission_energy_multiplier": energy})
 
 
+const COLUMNS := [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4),
+	Vector3(-7, 0, -33), Vector3(7, 0, -33), Vector3(-7, 0, -43), Vector3(7, 0, -43)]
 ## One MultiMeshInstance3D drawing `mesh` at each of `at` (lane O1: the columns, one batch per room).
 func _batch(mesh: Mesh, at: Array, mat: Material) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
@@ -329,8 +331,8 @@ func _build_geometry() -> void:
 	if theme.special != "open":
 		var col := MeshKit.lathe([[0.55, 0.0], [0.5, 0.25], [0.36, 0.4], [0.33, wall_h - 0.5], [0.5, wall_h - 0.2], [0.55, wall_h]], 10)
 		# Two batches, the hall's four and the far room's four, so each is still culled with its room.
-		_batch(col, [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4)], _stone)
-		_batch(col, [Vector3(-7, 0, -33), Vector3(7, 0, -33), Vector3(-7, 0, -43), Vector3(7, 0, -43)], _stone)
+		_batch(col, COLUMNS.slice(0, 4), _stone)
+		_batch(col, COLUMNS.slice(4), _stone)
 	_torches([Vector3(-6, 0, 0), Vector3(6, 0, -3), Vector3(-4.5, 0, -21.5), Vector3(4.5, 0, -14.5), Vector3(-8, 0, -38), Vector3(8, 0, -38), Vector3(-15 * m, 0, -15)])
 	match theme.special:
 		"water":
@@ -764,6 +766,13 @@ func _check_surroundings() -> void:
 				_trail.pop_front()
 
 
+## The columns, for the group fight's camera (duel_fit.gd `blocks`): [place, radius, height].
+func sight_blocks(_at: Vector3) -> Array:
+	if theme.special == "open":
+		return []
+	return COLUMNS.map(func(c: Vector3) -> Array: return [c, 0.6, float(theme.wall)])
+
+
 func ground_y(_p: Vector3) -> float:
 	return 0.0
 
@@ -779,7 +788,8 @@ func _start_duel(e: Dictionary) -> void:
 			group.append(o)
 	var foes: Array = []
 	for g in group:
-		foes.append({"node": g.node, "def": EnemyDef.make_encounter(g.kind, tier, int(Run.data.loop)), "enc": {"id": g.id, "kind": g.kind}})
+		foes.append({"node": g.node, "def": EnemyDef.make_encounter(g.kind, tier, int(Run.data.loop)), "enc": {"id": g.id, "kind": g.kind},
+			"role": _pack_role(g.id) if group.size() > 1 else ""})
 	_duel_ents = group
 	_pre_duel = hero_pos
 	Run.spawn = _last_safe
@@ -789,6 +799,14 @@ func _start_duel(e: Dictionary) -> void:
 	duel.foes = foes
 	hud.visible = false
 	add_child(duel)
+
+
+## The part a tower foe plays when it fights in a pack (groups.json `parties.tower`); "" for the plain striker.
+func _pack_role(id: String) -> String:
+	for row in (Content.dict("groups", "parties").tower as Array):
+		if int(row.tier) == tier:
+			return str(row.roles.get(id.trim_prefix("t%d_" % tier), ""))
+	return ""
 
 
 func duel_done(won: bool, d) -> void:

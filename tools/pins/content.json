@@ -2701,6 +2701,50 @@
    "weak": "storm",
    "winded_time": 1.1
   },
+  "make_wild bonesetter": {
+   "break_max": 100.0,
+   "break_per_parry": 26.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=12.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=12.6 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=12.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=12.6 recover=0.35",
+     "LEFT windup=0.8 damage=12.6 recover=0.35"
+    ]
+   ],
+   "display_name": "Delf Bonesetter",
+   "enraged_combos": [],
+   "idle_gap": 1.3,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.9412, 0.7843, 0.4706, 1.0)",
+    "body": "Color(0.4314, 0.3529, 0.2667, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.9412, 0.7843, 0.4706, 1.0)"
+    },
+    "scale": 1.15,
+    "style": "brute"
+   },
+   "max_hp": 194.4,
+   "ranged": true,
+   "resist": "storm",
+   "side_damage": 10.08,
+   "speed": 0.88,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "ember",
+   "winded_time": 1.5
+  },
   "make_wild brute": {
    "break_max": 100.0,
    "break_per_parry": 26.0,
@@ -2751,6 +2795,152 @@
    "title": "",
    "weak": "ember",
    "winded_time": 1.5
+  },
+  "make_wild chanter": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=11.2 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=11.2 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=11.2 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=11.2 recover=0.35",
+     "LEFT windup=0.8 damage=11.2 recover=0.35"
+    ]
+   ],
+   "display_name": "Mire Chanter",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.4902, 0.9098, 0.8157, 1.0)",
+    "body": "Color(0.1725, 0.2902, 0.2902, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.4902, 0.9098, 0.8157, 1.0)"
+    },
+    "scale": 1.12,
+    "style": "duelist"
+   },
+   "max_hp": 172.8,
+   "ranged": true,
+   "resist": "frost",
+   "side_damage": 8.96,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "storm",
+   "winded_time": 1.1
+  },
+  "make_wild hatless": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=0.95 damage=27.0 recover=0.35",
+     "RIGHT windup=0.7 damage=27.0 recover=0.35"
+    ],
+    [
+     "OVER windup=1.1 damage=37.8 recover=0.35 heavy"
+    ],
+    [
+     "RIGHT windup=1.0 damage=27.0 recover=0.35 feint",
+     "LEFT windup=0.6 damage=27.0 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.0 damage=32.4 recover=0.35",
+     "OVER windup=0.8 damage=35.1 recover=0.35"
+    ],
+    [
+     "LEFT windup=0.9 damage=27.0 recover=0.35",
+     "LEFT windup=0.7 damage=27.0 recover=0.35",
+     "RIGHT windup=0.6 damage=27.0 recover=0.35"
+    ]
+   ],
+   "display_name": "Baht'at Ronin",
+   "enraged_combos": [
+    [
+     "RIGHT windup=0.8 damage=27.0 recover=0.35",
+     "LEFT windup=0.6 damage=27.0 recover=0.35",
+     "THRUST windup=0.7 damage=32.4 recover=0.35",
+     "OVER windup=0.8 damage=37.8 recover=0.35 heavy"
+    ],
+    [
+     "OVER windup=1.0 damage=35.1 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=27.0 recover=0.35",
+     "LEFT windup=0.55 damage=27.0 recover=0.35"
+    ]
+   ],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.2275, 0.1882, 0.3137, 1.0)",
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 345.6,
+   "ranged": false,
+   "resist": "frost",
+   "side_damage": 21.6,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "ember",
+   "winded_time": 1.1
+  },
+  "make_wild herbalist": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=7.7 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=7.7 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=7.7 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=7.7 recover=0.35",
+     "LEFT windup=0.8 damage=7.7 recover=0.35"
+    ]
+   ],
+   "display_name": "Gibbet Wood Herbalist",
+   "enraged_combos": [],
+   "idle_gap": 0.8,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.651, 0.851, 0.4157, 1.0)",
+    "body": "Color(0.2902, 0.3216, 0.1961, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.651, 0.851, 0.4157, 1.0)"
+    },
+    "scale": 1.08,
+    "style": "duelist"
+   },
+   "max_hp": 113.4,
+   "ranged": true,
+   "resist": "frost",
+   "side_damage": 6.16,
+   "speed": 1.22,
+   "stagger_time": 1.2,
+   "title": "healer",
+   "weak": "storm",
+   "winded_time": 1.1
   },
   "make_wild hexer": {
    "break_max": 100.0,
@@ -2856,6 +3046,50 @@
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild mender": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=6.3 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=6.3 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=6.3 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=6.3 recover=0.35",
+     "LEFT windup=0.8 damage=6.3 recover=0.35"
+    ]
+   ],
+   "display_name": "Field Mender",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.5608, 0.8392, 0.6275, 1.0)",
+    "body": "Color(0.5608, 0.5176, 0.4078, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.5608, 0.8392, 0.6275, 1.0)"
+    },
+    "scale": 1.05,
+    "style": "duelist"
+   },
+   "max_hp": 93.15,
+   "ranged": true,
+   "resist": "frost",
+   "side_damage": 5.04,
+   "speed": 1.0,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "ember",
    "winded_time": 1.1
   },
   "make_wild poacher": {
@@ -3005,6 +3239,136 @@
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "caster",
+   "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild slinger": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "THRUST windup=1.0 damage=22.4 recover=0.35"
+    ],
+    [
+     "THRUST windup=0.9 damage=22.4 recover=0.35",
+     "THRUST windup=0.6 damage=22.4 recover=0.35"
+    ],
+    [
+     "THRUST windup=0.8 damage=22.4 recover=0.35",
+     "THRUST windup=0.55 damage=22.4 recover=0.35",
+     "THRUST windup=0.55 damage=22.4 recover=0.35"
+    ]
+   ],
+   "display_name": "Moor Slinger",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+    "body": "Color(0.2902, 0.2667, 0.3451, 1.0)",
+    "over": {
+     "back_bow": true,
+     "blade": [0.7, 0.05]
+    },
+    "scale": 1.15,
+    "style": "duelist"
+   },
+   "max_hp": 324.0,
+   "ranged": true,
+   "resist": "ember",
+   "side_damage": 17.92,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "archer",
+   "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild sutra": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=16.8 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=16.8 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=16.8 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=16.8 recover=0.35",
+     "LEFT windup=0.8 damage=16.8 recover=0.35"
+    ]
+   ],
+   "display_name": "Ruin Sutra-Keeper",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.949, 0.851, 0.549, 1.0)",
+    "body": "Color(0.7216, 0.6588, 0.5333, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.949, 0.851, 0.549, 1.0)"
+    },
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 324.0,
+   "ranged": true,
+   "resist": "ember",
+   "side_damage": 13.44,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild tender": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=19.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=19.6 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=19.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=19.6 recover=0.35",
+     "LEFT windup=0.8 damage=19.6 recover=0.35"
+    ]
+   ],
+   "display_name": "Shrine Flame-Tender",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(1.0, 0.7529, 0.4784, 1.0)",
+    "body": "Color(0.4157, 0.1804, 0.1412, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(1.0, 0.7529, 0.4784, 1.0)"
+    },
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 367.2,
+   "ranged": true,
+   "resist": "ember",
+   "side_damage": 15.68,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "healer",
    "weak": "frost",
    "winded_time": 1.1
   },
@@ -3495,6 +3859,137 @@
    "slot": "ring",
    "upgrade_price": [150, 300]
   },
+  "fox_fan": {
+   "describe": "12 defence, 50 shield, wide perfect block, Fox set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 12,
+    "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+    "loot": true,
+    "name": "Fox War Fan",
+    "perfect_block": 0.34,
+    "price": 1500,
+    "set": "fox",
+    "shield": 50,
+    "slot": "shield",
+    "tier": 4
+   },
+   "slot": "shield",
+   "upgrade_price": [900, 1800]
+  },
+  "fox_mask": {
+   "describe": "10 defence, wider parry, Fox set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 10,
+    "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+    "loot": true,
+    "name": "Fox Mask",
+    "price": 1300,
+    "set": "fox",
+    "slot": "helm",
+    "tier": 4,
+    "window": 0.04
+   },
+   "slot": "helm",
+   "upgrade_price": [780, 1560]
+  },
+  "fox_wraps": {
+   "describe": "18 defence, +30 health, dodge refills faster, Fox set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.94, 0.91, 0.82, 1.0)",
+    "body": "Color(0.41, 0.46, 0.56, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.88,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.94, 0.91, 0.82, 1.0)",
+    "body": "Color(0.41, 0.46, 0.56, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.88,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 18,
+    "dodge_regen": 1.4,
+    "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+    "hp": 30,
+    "loot": true,
+    "name": "Fox Wraps",
+    "price": 1700,
+    "set": "fox",
+    "slot": "armour",
+    "tier": 4
+   },
+   "slot": "armour",
+   "upgrade_price": [1020, 2040]
+  },
   "frost_bind": {
    "describe": "Freezes the enemy open and slows it",
    "exists": true,
@@ -3906,6 +4401,270 @@
    "slot": "weapon",
    "upgrade_price": [360, 720]
   },
+  "raven_fan": {
+   "describe": "18 defence, 65 shield, wide perfect block, Raven set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 18,
+    "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+    "loot": true,
+    "name": "Raven War Fan",
+    "perfect_block": 0.36,
+    "price": 2700,
+    "set": "raven",
+    "shield": 65,
+    "slot": "shield",
+    "tier": 5
+   },
+   "slot": "shield",
+   "upgrade_price": [1620, 3240]
+  },
+  "raven_mask": {
+   "describe": "15 defence, +10 health, wider parry, Raven set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 15,
+    "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+    "hp": 10,
+    "loot": true,
+    "name": "Raven Mask",
+    "price": 2400,
+    "set": "raven",
+    "slot": "helm",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "helm",
+   "upgrade_price": [1440, 2880]
+  },
+  "raven_shroud": {
+   "describe": "26 defence, +50 health, dodge refills faster, Raven set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.55, 0.2, 0.18, 1.0)",
+    "body": "Color(0.1, 0.11, 0.16, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.88,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.55, 0.2, 0.18, 1.0)",
+    "body": "Color(0.1, 0.11, 0.16, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.88,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 26,
+    "dodge_regen": 1.5,
+    "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+    "hp": 50,
+    "loot": true,
+    "name": "Raven Shroud",
+    "price": 3000,
+    "set": "raven",
+    "slot": "armour",
+    "tier": 5
+   },
+   "slot": "armour",
+   "upgrade_price": [1800, 3600]
+  },
+  "ronin_kabuto": {
+   "describe": "14 defence, +15 health, +1 dodge, Ronin set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "fin": true,
+     "helm": "great",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "fin": true,
+     "helm": "great",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 14,
+    "dodge": 1,
+    "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+    "hp": 15,
+    "loot": true,
+    "name": "Ronin Kabuto",
+    "price": 1300,
+    "set": "ronin",
+    "slot": "helm",
+    "tier": 4
+   },
+   "slot": "helm",
+   "upgrade_price": [780, 1560]
+  },
+  "ronin_plate": {
+   "describe": "26 defence, +75 health, dodge refills slower, Ronin set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.65, 0.47, 0.24, 1.0)",
+    "body": "Color(0.17, 0.21, 0.34, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.14,
+     "shield_kind": "heater",
+     "spikes": true,
+     "tabard": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.65, 0.47, 0.24, 1.0)",
+    "body": "Color(0.17, 0.21, 0.34, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.14,
+     "shield_kind": "heater",
+     "spikes": true,
+     "tabard": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 26,
+    "dodge_regen": 0.82,
+    "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+    "hp": 75,
+    "loot": true,
+    "name": "Ronin Plate",
+    "price": 1700,
+    "set": "ronin",
+    "slot": "armour",
+    "tier": 4
+   },
+   "slot": "armour",
+   "upgrade_price": [1020, 2040]
+  },
+  "ronin_tate": {
+   "describe": "22 defence, 135 shield, tight perfect block, Ronin set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 22,
+    "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+    "loot": true,
+    "name": "Ronin War Shield",
+    "perfect_block": 0.13,
+    "price": 1500,
+    "set": "ronin",
+    "shield": 135,
+    "slot": "shield",
+    "tier": 4
+   },
+   "slot": "shield",
+   "upgrade_price": [900, 1800]
+  },
   "rook_talons": {
    "describe": "Fast cuts, 80% damage, Chains build fast",
    "exists": true,
@@ -3950,6 +4709,138 @@
    },
    "slot": "weapon",
    "upgrade_price": [360, 720]
+  },
+  "shogun_kabuto": {
+   "describe": "20 defence, +30 health, +1 dodge, Shogun set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "fin": true,
+     "helm": "great",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "fin": true,
+     "helm": "great",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 20,
+    "dodge": 1,
+    "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+    "hp": 30,
+    "loot": true,
+    "name": "Shogun Kabuto",
+    "price": 2400,
+    "set": "shogun",
+    "slot": "helm",
+    "tier": 5
+   },
+   "slot": "helm",
+   "upgrade_price": [1440, 2880]
+  },
+  "shogun_plate": {
+   "describe": "36 defence, +105 health, dodge refills slower, Shogun set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.85, 0.64, 0.25, 1.0)",
+    "body": "Color(0.2, 0.2, 0.24, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.16,
+     "shield_kind": "heater",
+     "spikes": true,
+     "tabard": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.85, 0.64, 0.25, 1.0)",
+    "body": "Color(0.2, 0.2, 0.24, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.16,
+     "shield_kind": "heater",
+     "spikes": true,
+     "tabard": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 36,
+    "dodge_regen": 0.85,
+    "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+    "hp": 105,
+    "loot": true,
+    "name": "Shogun Plate",
+    "price": 3000,
+    "set": "shogun",
+    "slot": "armour",
+    "tier": 5
+   },
+   "slot": "armour",
+   "upgrade_price": [1800, 3600]
+  },
+  "shogun_tate": {
+   "describe": "30 defence, 170 shield, tight perfect block, Shogun set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 30,
+    "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+    "loot": true,
+    "name": "Shogun War Shield",
+    "perfect_block": 0.14,
+    "price": 2700,
+    "set": "shogun",
+    "shield": 170,
+    "slot": "shield",
+    "tier": 5
+   },
+   "slot": "shield",
+   "upgrade_price": [1620, 3240]
   },
   "stormcleaver": {
    "describe": "Heavy cuts, 180% damage, Storm",
@@ -4341,15 +5232,23 @@
   ],
   [
    "helm",
-   ["plain_sallet", "watchers_helm", "duelists_hood"]
+   ["plain_sallet", "watchers_helm", "duelists_hood", "ronin_kabuto", "fox_mask", "shogun_kabuto", "raven_mask"]
   ],
   [
    "armour",
-   ["worn_plate", "wardens_plate", "duelists_leathers"]
+   [
+    "worn_plate",
+    "wardens_plate",
+    "duelists_leathers",
+    "ronin_plate",
+    "fox_wraps",
+    "shogun_plate",
+    "raven_shroud"
+   ]
   ],
   [
    "shield",
-   ["heater", "buckler", "tower_shield"]
+   ["heater", "buckler", "tower_shield", "ronin_tate", "fox_fan", "shogun_tate", "raven_fan"]
   ],
   [
    "ring",
@@ -4366,15 +5265,20 @@
  ],
  "land_foe_by_roll": {
   "ashlands": ["pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre"],
+  "dale": ["", "", "", "", "", "", "", "", "", ""],
   "forest": ["poacher", "poacher", "poacher", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit"],
   "marsh": ["hexer", "hexer", "hexer", "wight", "wight", "wight", "wight", "wight", "wight", "wight"],
   "meadow": ["thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall"],
+  "moor": ["slinger", "slinger", "slinger", "hatless", "hatless", "hatless", "hatless", "hatless", "hatless", "hatless"],
   "quarry": ["brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute"],
   "ruins": ["seer", "seer", "seer", "keeper", "keeper", "keeper", "keeper", "keeper", "keeper", "keeper"],
+  "spa": ["", "", "", "", "", "", "", "", "", ""],
   "village": ["", "", "", "", "", "", "", "", "", ""]
  },
  "land_region_of_foe": [
   ["thrall", "The Pale Acres"],
+  ["hatless", "Baht'at Moor"],
+  ["slinger", "Baht'at Moor"],
   ["bandit", "Gibbet Wood"],
   ["wight", "Mirefen"],
   ["brute", "The Delf"],
@@ -4382,6 +5286,12 @@
   ["poacher", "Gibbet Wood"],
   ["hexer", "Mirefen"],
   ["seer", "Kingsrubble"],
+  ["mender", "The Pale Acres"],
+  ["herbalist", "Gibbet Wood"],
+  ["chanter", "Mirefen"],
+  ["bonesetter", "The Delf"],
+  ["sutra", "Kingsrubble"],
+  ["tender", "The Ashlands"],
   ["pyre", "The Ashlands"]
  ],
  "level_for_xp": [
@@ -4530,6 +5440,22 @@
      "kind": "mob",
      "pools": ["grave", "mire"]
     },
+    "bonesetter": {
+     "entries": [
+      {
+       "chance": 0.4,
+       "id": "iron_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.35,
+       "id": "bogroot",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["forge"]
+    },
     "brute": {
      "entries": [
       {
@@ -4555,6 +5481,17 @@
      ],
      "kind": "mob",
      "pools": ["forge"]
+    },
+    "chanter": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "bogroot",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["mire"]
     },
     "choir_cantor": {
      "kind": "mob",
@@ -4585,6 +5522,18 @@
      "pools": ["sworn"]
     },
     "gaz": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.2,
+       "one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"],
+       "rarity": "legendary"
+      }
+     ],
      "gold": 260,
      "kind": "boss",
      "pools": ["ash"],
@@ -4620,6 +5569,13 @@
      ]
     },
     "guardian4": {
+     "entries": [
+      {
+       "chance": 0.35,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      }
+     ],
      "kind": "boss",
      "pools": ["sworn"],
      "signature": [
@@ -4627,12 +5583,51 @@
      ]
     },
     "guardian5": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.15,
+       "one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"],
+       "rarity": "legendary"
+      }
+     ],
      "kind": "boss",
      "pools": ["sworn", "grave"],
      "signature": [
       ["stormcleaver", "rare"],
       ["ember_ring", "uncommon"]
      ]
+    },
+    "hatless": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.12,
+       "id": "broken_blade",
+       "rarity": "uncommon"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["grave", "outlaw"]
+    },
+    "herbalist": {
+     "entries": [
+      {
+       "chance": 0.65,
+       "id": "marigold",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw"]
     },
     "hexer": {
      "entries": [
@@ -4727,12 +5722,29 @@
        "chance": 0.6,
        "id": "cinder",
        "rarity": "common"
+      },
+      {
+       "chance": 0.04,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.05,
+       "id": "crown_shard",
+       "rarity": "rare"
       }
      ],
      "kind": "mob",
      "pools": ["ruin"]
     },
     "king": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"],
+       "rarity": "legendary"
+      }
+     ],
      "gold": 420,
      "kind": "boss",
      "pools": ["ruin", "grave"],
@@ -4775,6 +5787,17 @@
      "kind": "mob",
      "pools": ["ash"]
     },
+    "mender": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "marigold",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["grave"]
+    },
     "poacher": {
      "entries": [
       {
@@ -4792,6 +5815,18 @@
      "pools": ["outlaw", "beast"]
     },
     "precentor": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.25,
+       "one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"],
+       "rarity": "legendary"
+      }
+     ],
      "gold": 220,
      "kind": "boss",
      "pools": ["ruin"],
@@ -4810,6 +5845,11 @@
        "chance": 0.35,
        "id": "ember_studs",
        "rarity": "uncommon"
+      },
+      {
+       "chance": 0.05,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
       }
      ],
      "kind": "mob",
@@ -4820,12 +5860,58 @@
      "kind": "mob",
      "pools": ["ash"]
     },
+    "rombald": {
+     "gold": 240,
+     "kind": "boss",
+     "pools": ["beast", "forge"],
+     "signature": [
+      ["oath_ring", "rare"],
+      ["wolf_pelt", "rare"]
+     ]
+    },
     "seer": {
      "entries": [
       {
        "chance": 0.06,
        "id": "choir_needles",
        "rarity": "rare"
+      },
+      {
+       "chance": 0.04,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.05,
+       "id": "crown_shard",
+       "rarity": "rare"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ruin"]
+    },
+    "slinger": {
+     "entries": [
+      {
+       "chance": 0.55,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.3,
+       "id": "iron_ore",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw", "beast"]
+    },
+    "sutra": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "red_thread",
+       "rarity": "common"
       }
      ],
      "kind": "mob",
@@ -4834,6 +5920,17 @@
     "tallyman": {
      "kind": "mob",
      "pools": ["outlaw"]
+    },
+    "tender": {
+     "entries": [
+      {
+       "chance": 0.45,
+       "id": "ashbloom",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ash"]
     },
     "thrall": {
      "entries": [
@@ -5652,6 +6749,112 @@
      "gold": 0
     }
    ],
+   "bonesetter": [
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "brute": [
     {
      "drops": [
@@ -5794,6 +6997,102 @@
        "id": "ember_ore",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "chanter": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -6582,33 +7881,28 @@
     {
      "drops": [
       {
-       "id": "ember_ore",
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 260
-    },
-    {
-     "drops": [
+      },
       {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 260
-    },
-    {
-     "drops": [
-      {
-       "id": "ashen_headsman",
+       "id": "ronin_tate",
        "n": 1,
        "rarity": "rare"
       },
       {
-       "id": "cinder",
+       "id": "raven_mask",
        "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
        "rarity": "common"
       },
       {
@@ -6622,16 +7916,6 @@
     {
      "drops": [
       {
-       "id": "ember_ore",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 260
-    },
-    {
-     "drops": [
-      {
        "id": "cinder",
        "n": 1,
        "rarity": "common"
@@ -6647,9 +7931,9 @@
        "rarity": "common"
       },
       {
-       "id": "ember_glass_blade",
+       "id": "raven_mask",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "legendary"
       }
      ],
      "gold": 260
@@ -6660,6 +7944,16 @@
        "id": "ember_ore",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "shogun_plate",
+       "n": 1,
+       "rarity": "legendary"
       }
      ],
      "gold": 260
@@ -6667,9 +7961,14 @@
     {
      "drops": [
       {
-       "id": "lung_pipe",
+       "id": "fox_mask",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "rare"
+      },
+      {
+       "id": "shogun_kabuto",
+       "n": 1,
+       "rarity": "legendary"
       }
      ],
      "gold": 260
@@ -6677,9 +7976,39 @@
     {
      "drops": [
       {
-       "id": "ember_glass",
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
+      },
+      {
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 260
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 260
@@ -7305,7 +8634,7 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "broken_blade",
        "n": 1,
        "rarity": "common"
       }
@@ -7315,39 +8644,14 @@
     {
      "drops": [
       {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "tower_shield",
+       "id": "oath_ring",
        "n": 1,
        "rarity": "rare"
       },
       {
-       "id": "broken_blade",
+       "id": "tower_shield",
        "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "oath_ring",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -7370,9 +8674,14 @@
        "rarity": "common"
       },
       {
-       "id": "oath_ring",
+       "id": "cinder",
        "n": 1,
-       "rarity": "uncommon"
+       "rarity": "common"
+      },
+      {
+       "id": "ronin_plate",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -7380,9 +8689,9 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "rook_feather",
        "n": 1,
-       "rarity": "common"
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -7405,6 +8714,11 @@
     {
      "drops": [
       {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
        "id": "rook_feather",
        "n": 1,
        "rarity": "uncommon"
@@ -7413,6 +8727,41 @@
        "id": "oath_ring",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "fox_fan",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -7442,7 +8791,37 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "tower_shield",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "stormcleaver",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
        "n": 1,
        "rarity": "common"
       },
@@ -7452,24 +8831,9 @@
        "rarity": "common"
       },
       {
-       "id": "warden_bell",
+       "id": "raven_mask",
        "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
+       "rarity": "legendary"
       }
      ],
      "gold": 0
@@ -7482,54 +8846,9 @@
        "rarity": "common"
       },
       {
-       "id": "broken_blade",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
        "id": "warden_bell",
        "n": 1,
        "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "rook_feather",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ember_ring",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "rook_feather",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
       },
       {
        "id": "stormcleaver",
@@ -7548,8 +8867,28 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 2,
+       "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "fox_fan",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -7567,12 +8906,47 @@
        "rarity": "common"
       },
       {
-       "id": "grave_dust",
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "shogun_kabuto",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "ember_ring",
+       "id": "bone",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
        "n": 1,
        "rarity": "uncommon"
       }
@@ -7581,13 +8955,55 @@
     },
     {
      "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "rook_feather",
        "n": 1,
        "rarity": "uncommon"
       },
       {
+       "id": "fox_fan",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
        "id": "grave_dust",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "raven_fan",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "hatless": [
+    {
+     "drops": [
+      {
+       "id": "bone",
        "n": 1,
        "rarity": "common"
       }
@@ -7597,12 +9013,233 @@
     {
      "drops": [
       {
-       "id": "oathkeeper",
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "gravecutter",
        "n": 1,
        "rarity": "rare"
       },
       {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
        "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "arrow",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "herbalist": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "throwing_knives",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
        "n": 1,
        "rarity": "common"
       }
@@ -8112,14 +9749,19 @@
     {
      "drops": [
       {
-       "id": "red_thread",
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
       },
       {
-       "id": "cinder",
+       "id": "ronin_tate",
        "n": 1,
-       "rarity": "common"
+       "rarity": "rare"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -8127,22 +9769,7 @@
     {
      "drops": [
       {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "oathkeeper",
+       "id": "crown_shard",
        "n": 1,
        "rarity": "rare"
       }
@@ -8162,8 +9789,22 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "red_thread",
        "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -8197,15 +9838,10 @@
     {
      "drops": [
       {
-       "id": "cinder",
+       "id": "choir_fork",
        "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
+       "rarity": "uncommon"
+      },
       {
        "id": "cinder",
        "n": 1,
@@ -8244,41 +9880,6 @@
        "rarity": "common"
       },
       {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "warden_bell",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 420
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "bone",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 420
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
        "id": "cinder",
        "n": 1,
        "rarity": "common"
@@ -8287,44 +9888,9 @@
        "id": "warden_bell",
        "n": 1,
        "rarity": "uncommon"
-      }
-     ],
-     "gold": 420
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
       },
       {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "grave_dust",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
-      }
-     ],
-     "gold": 420
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
+       "id": "bone",
        "n": 1,
        "rarity": "common"
       },
@@ -8332,11 +9898,66 @@
        "id": "crown_shard",
        "n": 1,
        "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
       },
       {
-       "id": "ashen_headsman",
+       "id": "bone",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "shogun_tate",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "shogun_tate",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 2,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "shogun_kabuto",
+       "n": 1,
+       "rarity": "legendary"
       }
      ],
      "gold": 420
@@ -8347,12 +9968,42 @@
        "id": "red_thread",
        "n": 2,
        "rarity": "common"
+      },
+      {
+       "id": "shogun_tate",
+       "n": 1,
+       "rarity": "legendary"
       }
      ],
      "gold": 420
     },
     {
      "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
       {
        "id": "cinder",
        "n": 1,
@@ -8367,11 +10018,6 @@
        "id": "grave_dust",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 420
@@ -8379,29 +10025,39 @@
     {
      "drops": [
       {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "grave_dust",
+       "id": "red_thread",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 420
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_needles",
-       "n": 1,
-       "rarity": "rare"
       },
       {
        "id": "bone",
        "n": 1,
        "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "shogun_plate",
+       "n": 1,
+       "rarity": "legendary"
       }
      ],
      "gold": 420
@@ -8987,6 +10643,112 @@
      "gold": 0
     }
    ],
+   "mender": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "poacher": [
     {
      "drops": [
@@ -9138,49 +10900,19 @@
     {
      "drops": [
       {
-       "id": "red_thread",
+       "id": "cinder",
        "n": 1,
        "rarity": "common"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
+      },
       {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_bolt",
+       "id": "ronin_tate",
        "n": 1,
        "rarity": "rare"
       },
       {
-       "id": "cinder",
+       "id": "raven_mask",
        "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
+       "rarity": "legendary"
       }
      ],
      "gold": 220
@@ -9189,57 +10921,117 @@
      "drops": [
       {
        "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      },
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
-       "n": 1,
-       "rarity": "uncommon"
-      },
-      {
-       "id": "red_thread",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 220
-    },
-    {
-     "drops": [
-      {
-       "id": "choir_fork",
        "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "shogun_plate",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "raven_mask",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "shogun_plate",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "fox_mask",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "shogun_kabuto",
+       "n": 1,
+       "rarity": "legendary"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ronin_tate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_fork",
+       "n": 1,
        "rarity": "uncommon"
       }
      ],
@@ -9260,15 +11052,20 @@
     {
      "drops": [
       {
-       "id": "ember_ore",
+       "id": "ember_studs",
        "n": 1,
-       "rarity": "common"
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
     },
     {
      "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      },
       {
        "id": "ember_studs",
        "n": 1,
@@ -9283,11 +11080,6 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
-      },
-      {
-       "id": "ashen_headsman",
-       "n": 1,
-       "rarity": "rare"
       }
      ],
      "gold": 0
@@ -9298,6 +11090,31 @@
        "id": "cinder",
        "n": 1,
        "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_studs",
+       "n": 1,
+       "rarity": "uncommon"
       }
      ],
      "gold": 0
@@ -9309,40 +11126,20 @@
     {
      "drops": [
       {
-       "id": "ember_ore",
+       "id": "ember_glass",
        "n": 1,
-       "rarity": "common"
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
       },
-      {
-       "id": "ember_studs",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "cinder",
-       "n": 1,
-       "rarity": "common"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
-      {
-       "id": "ember_studs",
-       "n": 1,
-       "rarity": "uncommon"
-      }
-     ],
-     "gold": 0
-    },
-    {
-     "drops": [
       {
        "id": "ember_studs",
        "n": 1,
@@ -9436,6 +11233,173 @@
      "gold": 60
     }
    ],
+   "rombald": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "oath_ring",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 240
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 240
+    }
+   ],
    "seer": [
     {
      "drops": [
@@ -9452,7 +11416,261 @@
      "gold": 0
     },
     {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "fox_mask",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
      "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "slinger": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "sutra": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -9473,9 +11691,9 @@
        "rarity": "rare"
       },
       {
-       "id": "choir_needles",
+       "id": "red_thread",
        "n": 1,
-       "rarity": "rare"
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -9486,6 +11704,21 @@
        "id": "crown_shard",
        "n": 1,
        "rarity": "rare"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -9495,11 +11728,13 @@
      "gold": 0
     },
     {
-     "drops": [],
-     "gold": 0
-    },
-    {
-     "drops": [],
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
      "gold": 0
     },
     {
@@ -9590,6 +11825,94 @@
      "drops": [
       {
        "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "tender": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "ashbloom",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "ashbloom",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ashbloom",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
        "n": 1,
        "rarity": "common"
       }
@@ -9983,6 +12306,7 @@
   "floor": 1,
   "gesture_hint": false,
   "gold": 0,
+  "hints": {},
   "in_tower": false,
   "inventory": ["iron_longsword", "plain_sallet", "worn_plate", "heater"],
   "kills": 0,
@@ -10070,7 +12394,12 @@
   "cast_page",
   "cast_hush",
   "cast_glowy",
-  "cast_cart"
+  "cast_cart",
+  "toff_hat",
+  "toff_cure",
+  "toff_rascals",
+  "toff_rings",
+  "toff_skirt"
  ],
  "quests": {
   "a1_bone": {
@@ -12914,6 +15243,341 @@
      "track": "Post the tally or hold it"
     }
    ]
+  },
+  "toff_cure": {
+   "accept": "Fine, I'll fetch it.",
+   "act": 2,
+   "decline": "Keep your puddle.",
+   "finish": [
+    {
+     "else": "Blessed water's flying out. Summat in the pool winked at us, mind. Here's thi cut.",
+     "if": [
+      ["flag:toff_cure=honest", "There's a queue for the honest water. Folk are proper daft. Here's thi cut."]
+     ]
+    }
+   ],
+   "giver": "butterfield",
+   "journal": {
+    "else": "Butterfield sells freezing water as the river goddess's own. Something in the pool has started winking.",
+    "if": [
+     ["flag:toff_cure=honest", "Butterfield sells freezing water as freezing water, and Toffley queues for it."]
+    ]
+   },
+   "name": "The Cold Cure",
+   "offer": [
+    "Step right up! Butterfield's Miracle Plunge! Cures gout, curses, piles and death by hatlessness. Mostly.",
+    "It's water. MAGIC water. Magic bein' that it's bastard freezing and nobody's awake enough after to complain.",
+    "Customers want summat floatin' in it, though. Fetch us three hearthbloom and three bogroot. For the vapours."
+   ],
+   "order": 710,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 180,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "alchemy": 200,
+     "foraging": 80
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "bogroot": 3,
+      "marigold": 3
+     },
+     "say": ["Lovely. Smells like a wet dog's armpit. That's how you know it's medicine."],
+     "text": "Bring Butterfield 3 hearthbloom and 3 bogroot at Whitewell Baths.",
+     "to": "butterfield",
+     "track": "Bring 3 hearthbloom, 3 bogroot"
+    },
+    {
+     "choices": [
+      ["Say Verbeia blessed it.", "blessed"],
+      ["Tell them it's just cold.", "honest"]
+     ],
+     "do": "choose",
+     "reply": {
+      "blessed": ["Oh, tha's a wrong 'un. I like thee. A garlic a dip, two if they want to hear the goddess."],
+      "honest": ["Honest? In HEALTH? Bloody hell. Fine. 'Freezing water, no refunds.' Watch it sell even better."]
+     },
+     "say": ["Now then. Next customer: do I say it's blessed by the river goddess, or do I say it's cold?"],
+     "text": "Decide what Butterfield tells the next poor sod about the water.",
+     "to": "butterfield",
+     "track": "Decide on the sales patter"
+    }
+   ]
+  },
+  "toff_hat": {
+   "accept": "I'll find him.",
+   "act": 2,
+   "decline": "Sounds like his problem.",
+   "finish": ["And if tha sees a duck looking smug up there, tha knows what it's had."],
+   "giver": "maryjane",
+   "journal": "Mary Jane's lad crossed the moor baht 'at. He was at the baths the whole time. A duck has been wrongly accused.",
+   "name": "Baht 'at",
+   "offer": [
+    "Our lad's gone up t'moor. Baht 'at. No bloody hat! I said, tha'll catch thi death, and he said summat rude.",
+    "Tha knows how it goes. Catch thi death, they bury thee, worms eat thee, ducks eat t'worms. Then we eat t'ducks.",
+    "I am NOT having our lad on a plate wi' orange sauce. Go up to t'Cow and Calf and find him. Them hatless bastards'll be about."
+   ],
+   "order": 700,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "agility": 80,
+     "slaying": 220
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "cowcalf",
+     "say": ["No lad. One love bite's worth of scarf, and footprints going uphill. The wind says summat about ducks."],
+     "text": "Look for Mary Jane's lad at the Cow and Calf, up on Baht'at Moor.",
+     "track": "Search the Cow and Calf"
+    },
+    {
+     "do": "kill",
+     "foes": ["hatless"],
+     "need": 4,
+     "say": [
+      "The last one dies sneezing. In his sleeve: a note. 'Mam, I've gone to Butterfield's for a bath. Don't fuss.'"
+     ],
+     "text": "Put down 4 Baht'at Ronin, hatless swordsmen cursed for crossing the moor.",
+     "track": "Defeat 4 Baht'at Ronin"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "A BATH? He's having a bath? I've had worms picked out for him. I've been rude to a duck.",
+      "Right. He's getting a hat nailed to his head. Here's for thi trouble, love. Don't eat owt wi' feathers on the way."
+     ],
+     "text": "Tell Mary Jane what you found, on the green in Toffley.",
+     "to": "maryjane",
+     "track": "Tell Mary Jane"
+    }
+   ]
+  },
+  "toff_rascals": {
+   "accept": "Of course, madam.",
+   "act": 2,
+   "decline": "I'm not your grocer.",
+   "finish": ["Proper rascals, them. Eat one before a scrap and tha'll feel like Rombald hissen."],
+   "giver": "hetty",
+   "journal": "Hetty Fancy bakes fat rascals in a very posh voice. It lasted until somebody mentioned a ladle.",
+   "name": "Fat Rascals",
+   "offer": [
+    "Good afternoon. Welcome to Hetty's Fancies. One does a rascal. The finest rascal north of the Wharr.",
+    "Alas, the larder is bare. Some utter... gentleman... has nicked the lot.",
+    "Might one trouble you for three cuts of raw meat, for suet, and two hearthbloom, for colour? Thank you SO much."
+   ],
+   "order": 720,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 200,
+    "mats": {
+     "meal_meat": 3
+    },
+    "xp": {
+     "cooking": 260
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "marigold": 2,
+      "raw_meat": 3
+     },
+     "say": ["Marvellous. Exquisite. Now bugger off while I bake. ...Sorry. While I BAKE."],
+     "text": "Bring Hetty Fancy 3 raw meat and 2 hearthbloom at the tea house on the Grove.",
+     "to": "hetty",
+     "track": "Bring 3 raw meat, 2 hearthbloom"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "For me? It's got a face. Two cherries and a gob full of almonds. It's looking at me like me ex.",
+      "Tell Hetty it's gorgeous. Tell her I know it were her what nicked me ladle."
+     ],
+     "text": "Take a fat rascal, still warm, to Mary Jane on the green.",
+     "to": "maryjane",
+     "track": "Deliver a rascal to Mary Jane"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Her LADLE? That gobby, hat-mithering, duck-bothering COW. I'll shove her ladle where t'sun don't shine!",
+      "...One does beg your pardon. Do have a rascal. Do have two. Say nowt to the vicar."
+     ],
+     "text": "Tell Hetty Fancy what Mary Jane said.",
+     "to": "hetty",
+     "track": "Report back to Hetty"
+    }
+   ]
+  },
+  "toff_rings": {
+   "accept": "I'll go and look.",
+   "act": 2,
+   "decline": "Not today, Wesley.",
+   "finish": [
+    {
+     "else": "All quiet. The Gobshites are still gobbing off, but that's just them.",
+     "if": [
+      ["flag:toff_rings=lit", "Stones are still going. Sheep's started speaking Latin. Grand."]
+     ]
+    }
+   ],
+   "giver": "wesley",
+   "journal": {
+    "else": "You laid hands on the cup-and-ring stones and Wesley chalked them back to sleep. The Gobshites did not notice.",
+    "if": [
+     [
+      "flag:toff_rings=lit",
+      "You woke the cup-and-ring stones and left them lit. Wesley is waiting for an old god to pop round for a brew."
+     ]
+    ]
+   },
+   "name": "Cup and Ring",
+   "offer": [
+    "Ey up. Tha sees them rings carved on t'stones? Owd magic. Older than t'tower, older than garlic.",
+    "Folk say it's doodles. Folk are thick. They glow when summat's waking, and they're glowing to buggery.",
+    "Go and lay thi hand on t'Badger, t'Neb and t'Pancake, then stand in t'middle of t'Twelve Gobshites. In order, mind."
+   ],
+   "order": 730,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 260,
+    "mats": {
+     "cinder": 3
+    },
+    "xp": {
+     "agility": 220,
+     "foraging": 120
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "badger",
+     "say": ["The rings are warm. Something under the stone turns over, like a badger, or a god."],
+     "text": "Find the Badger Stone, out west on the moor.",
+     "track": "Find the Badger Stone"
+    },
+    {
+     "do": "reach",
+     "place": "nebstone",
+     "say": ["A carved nose of rock. It glows jade and smells of rain. You swear it sniffs you back."],
+     "text": "Find the Neb Stone, on the high moor.",
+     "track": "Find the Neb Stone"
+    },
+    {
+     "do": "reach",
+     "place": "pancake",
+     "say": ["Flat as owt, covered in cups. One has water in it, and the water shows a sky with two moons."],
+     "text": "Find the Pancake Stone, east past the Cow and Calf.",
+     "track": "Find the Pancake Stone"
+    },
+    {
+     "do": "reach",
+     "place": "apostles",
+     "say": [
+      "Twelve stones, all talking at once. Mostly about whose turn it is. One says, quietly: the giant's still running."
+     ],
+     "text": "Stand in the ring of the Twelve Gobshites on the moor top.",
+     "track": "Stand with the Twelve Gobshites"
+    },
+    {
+     "choices": [
+      ["Chalk them over.", "chalk"],
+      ["Leave them lit.", "lit"]
+     ],
+     "do": "choose",
+     "reply": {
+      "chalk": ["Sensible. Boring as a wet Tuesday, but sensible. I'll do it in me best chalk."],
+      "lit": ["YES. Proper. If an owd god comes up I'm selling him a brew and asking about t'pyramids."]
+     },
+     "say": ["Well? I can chalk 'em over and they'll go back to sleep, or leave 'em lit and see who turns up."],
+     "text": "Tell Wesley what to do about the waking rings.",
+     "to": "wesley",
+     "track": "Tell Wesley about the rings"
+    }
+   ]
+  },
+  "toff_skirt": {
+   "accept": "I'll sort him.",
+   "act": 2,
+   "decline": "I'm not messing with giants.",
+   "finish": [
+    {
+     "else": "Take this. It's out of his trouser pocket. He weren't in them, so dunt ask.",
+     "if": [
+      [
+       "flag:toff_skirt=told",
+       "There's a new dent in t'moor where she's sat him down. Here, pocket money. Giant's pocket, mind."
+      ]
+     ]
+    }
+   ],
+   "giver": "missus",
+   "journal": {
+    "else": "You flattened the giant Rombald and told his Missus you never found him. She knew, and let it lie.",
+    "if": [
+     [
+      "flag:toff_skirt=told",
+      "You flattened the giant Rombald and grassed him up to his Missus. He is doing the pots until the sun goes out."
+     ]
+    ]
+   },
+   "name": "Skirtful of Stones",
+   "offer": [
+    "Thee. Little 'un. Has tha seen me husband? Big lad. Beard like a hedge. Runs like a shit-house in a gale.",
+    "Rombald. He legged it over this moor, stamped on t'crag and split t'Calf off t'Cow. I chucked a skirtful of rocks at him.",
+    "Missed wi' every one. He's sulking by t'Cow and Calf. Go and give him a hiding, then fetch him home to me."
+   ],
+   "order": 740,
+   "requires": ["quest:a1_stair"],
+   "reward": {
+    "gold": 350,
+    "mats": {
+     "ember_ore": 3
+    },
+    "xp": {
+     "guard": 120,
+     "slaying": 350
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["rombald"],
+     "need": 1,
+     "say": [
+      "Rombald sits down hard and the whole moor bounces. 'Don't tell her where I am,' he says. 'She's got more rocks.'"
+     ],
+     "text": "Fight Rombald, the runaway giant, by the Cow and Calf.",
+     "track": "Defeat Rombald"
+    },
+    {
+     "choices": [
+      ["He's by the Cow and Calf.", "told"],
+      ["Never found him.", "lied"]
+     ],
+     "do": "choose",
+     "reply": {
+      "lied": ["Hm. Tha's gone a bit squishy. ...Fair do's. A lass can enjoy t'quiet. Let him stew."],
+      "told": ["ROMBALD! Get thi arse home! Ta, love. He'll be doing the pots till t'sun goes out."]
+     },
+     "say": ["Well? Where's the great daft article? And think on: I can tell when folk are fibbing. They go squishy."],
+     "text": "Tell Rombald's Missus where her husband is, or don't.",
+     "to": "missus",
+     "track": "Tell the Missus, or don't"
+    }
+   ]
   }
  },
  "recipes_by_skill": {
@@ -13483,6 +16147,60 @@
     }
    },
    {
+    "inputs": "0/4 Rough hide,  0/2 Red thread,  0/1 Ember studs",
+    "name": "Fox Mask",
+    "recipe": {
+     "in": {
+      "ember_studs": 1,
+      "hide": 4,
+      "red_thread": 2
+     },
+     "level": 16,
+     "name": "Fox Mask",
+     "out": {
+      "item": "fox_mask"
+     },
+     "skill": "smithing",
+     "xp": 560
+    }
+   },
+   {
+    "inputs": "0/3 Iron rivets,  0/2 Red thread,  0/1 Ember studs",
+    "name": "Ronin Kabuto",
+    "recipe": {
+     "in": {
+      "ember_studs": 1,
+      "iron_rivets": 3,
+      "red_thread": 2
+     },
+     "level": 17,
+     "name": "Ronin Kabuto",
+     "out": {
+      "item": "ronin_kabuto"
+     },
+     "skill": "smithing",
+     "xp": 600
+    }
+   },
+   {
+    "inputs": "0/2 Iron rivets,  0/1 Rook feather,  0/1 Ember studs",
+    "name": "Fox War Fan",
+    "recipe": {
+     "in": {
+      "ember_studs": 1,
+      "iron_rivets": 2,
+      "rook_feather": 1
+     },
+     "level": 17,
+     "name": "Fox War Fan",
+     "out": {
+      "item": "fox_fan"
+     },
+     "skill": "smithing",
+     "xp": 600
+    }
+   },
+   {
     "inputs": "0/3 Ember ore",
     "name": "Ember Ring",
     "recipe": {
@@ -13496,6 +16214,60 @@
      },
      "skill": "smithing",
      "xp": 480
+    }
+   },
+   {
+    "inputs": "0/3 Iron rivets,  0/4 Pine log,  0/1 Ember studs",
+    "name": "Ronin War Shield",
+    "recipe": {
+     "in": {
+      "ember_studs": 1,
+      "iron_rivets": 3,
+      "pine_log": 4
+     },
+     "level": 18,
+     "name": "Ronin War Shield",
+     "out": {
+      "item": "ronin_tate"
+     },
+     "skill": "smithing",
+     "xp": 640
+    }
+   },
+   {
+    "inputs": "0/8 Rough hide,  0/4 Red thread,  0/2 Ember studs",
+    "name": "Fox Wraps",
+    "recipe": {
+     "in": {
+      "ember_studs": 2,
+      "hide": 8,
+      "red_thread": 4
+     },
+     "level": 19,
+     "name": "Fox Wraps",
+     "out": {
+      "item": "fox_wraps"
+     },
+     "skill": "smithing",
+     "xp": 700
+    }
+   },
+   {
+    "inputs": "0/5 Iron rivets,  0/4 Red thread,  0/2 Ember studs",
+    "name": "Ronin Plate",
+    "recipe": {
+     "in": {
+      "ember_studs": 2,
+      "iron_rivets": 5,
+      "red_thread": 4
+     },
+     "level": 20,
+     "name": "Ronin Plate",
+     "out": {
+      "item": "ronin_plate"
+     },
+     "skill": "smithing",
+     "xp": 760
     }
    },
    {
@@ -13548,6 +16320,114 @@
      },
      "skill": "smithing",
      "xp": 1100
+    }
+   },
+   {
+    "inputs": "0/2 Rook feather,  0/1 Ember-glass shard,  0/2 Ember studs",
+    "name": "Raven Mask",
+    "recipe": {
+     "in": {
+      "ember_glass": 1,
+      "ember_studs": 2,
+      "rook_feather": 2
+     },
+     "level": 26,
+     "name": "Raven Mask",
+     "out": {
+      "item": "raven_mask"
+     },
+     "skill": "smithing",
+     "xp": 1200
+    }
+   },
+   {
+    "inputs": "0/4 Iron rivets,  0/2 Ember-glass shard,  0/3 Ember studs",
+    "name": "Shogun Kabuto",
+    "recipe": {
+     "in": {
+      "ember_glass": 2,
+      "ember_studs": 3,
+      "iron_rivets": 4
+     },
+     "level": 27,
+     "name": "Shogun Kabuto",
+     "out": {
+      "item": "shogun_kabuto"
+     },
+     "skill": "smithing",
+     "xp": 1250
+    }
+   },
+   {
+    "inputs": "0/2 Rook feather,  0/2 Ember-glass shard,  0/2 Ember studs",
+    "name": "Raven War Fan",
+    "recipe": {
+     "in": {
+      "ember_glass": 2,
+      "ember_studs": 2,
+      "rook_feather": 2
+     },
+     "level": 27,
+     "name": "Raven War Fan",
+     "out": {
+      "item": "raven_fan"
+     },
+     "skill": "smithing",
+     "xp": 1250
+    }
+   },
+   {
+    "inputs": "0/5 Iron rivets,  0/2 Ember-glass shard,  0/3 Ember studs",
+    "name": "Shogun War Shield",
+    "recipe": {
+     "in": {
+      "ember_glass": 2,
+      "ember_studs": 3,
+      "iron_rivets": 5
+     },
+     "level": 28,
+     "name": "Shogun War Shield",
+     "out": {
+      "item": "shogun_tate"
+     },
+     "skill": "smithing",
+     "xp": 1300
+    }
+   },
+   {
+    "inputs": "0/3 Rook feather,  0/1 Crown shard,  0/3 Ember studs",
+    "name": "Raven Shroud",
+    "recipe": {
+     "in": {
+      "crown_shard": 1,
+      "ember_studs": 3,
+      "rook_feather": 3
+     },
+     "level": 29,
+     "name": "Raven Shroud",
+     "out": {
+      "item": "raven_shroud"
+     },
+     "skill": "smithing",
+     "xp": 1400
+    }
+   },
+   {
+    "inputs": "0/3 Ember-glass shard,  0/1 Crown shard,  0/4 Ember studs",
+    "name": "Shogun Plate",
+    "recipe": {
+     "in": {
+      "crown_shard": 1,
+      "ember_glass": 3,
+      "ember_studs": 4
+     },
+     "level": 30,
+     "name": "Shogun Plate",
+     "out": {
+      "item": "shogun_plate"
+     },
+     "skill": "smithing",
+     "xp": 1500
     }
    }
   ],
@@ -13715,6 +16595,34 @@
     "tab": "helm"
    },
    {
+    "buy": 1300,
+    "id": "ronin_kabuto",
+    "sell": 520,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 1300,
+    "id": "fox_mask",
+    "sell": 520,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 2400,
+    "id": "shogun_kabuto",
+    "sell": 960,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 2400,
+    "id": "raven_mask",
+    "sell": 960,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
     "buy": 0,
     "id": "worn_plate",
     "sell": 0,
@@ -13736,6 +16644,34 @@
     "tab": "armour"
    },
    {
+    "buy": 1700,
+    "id": "ronin_plate",
+    "sell": 680,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 1700,
+    "id": "fox_wraps",
+    "sell": 680,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 3000,
+    "id": "shogun_plate",
+    "sell": 1200,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 3000,
+    "id": "raven_shroud",
+    "sell": 1200,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
     "buy": 0,
     "id": "heater",
     "sell": 0,
@@ -13753,6 +16689,34 @@
     "buy": 360,
     "id": "tower_shield",
     "sell": 144,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 1500,
+    "id": "ronin_tate",
+    "sell": 600,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 1500,
+    "id": "fox_fan",
+    "sell": 600,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 2700,
+    "id": "shogun_tate",
+    "sell": 1080,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 2700,
+    "id": "raven_fan",
+    "sell": 1080,
     "starting": false,
     "tab": "shield"
    },
@@ -13961,6 +16925,51 @@
     "free": 2.0,
     "max": 8.0,
     "posture": 0.08
+   },
+   "GROUP": {
+    "bind_time": [5.0, 6.0],
+    "breath": [1.5, 1.0],
+    "cover_in": [0.45, 0.3],
+    "flank_dmg": [2.6, 2.6],
+    "flank_most": 0.25,
+    "flank_posture": [0.35, 0.35],
+    "flank_return": 1.6,
+    "flank_stagger": [1.2, 0.8],
+    "flasks": 1,
+    "gap_dmg": 0.2,
+    "gap_min": [0.55, 0.45],
+    "heavy_dmg": 1.3,
+    "heavy_wind": 1.2,
+    "jab_chance": [0.5, 0.65],
+    "jab_dmg": 0.6,
+    "mend_calm": 0.2,
+    "mend_fade": 0.75,
+    "mend_from": 0.9,
+    "mend_guard": 0.3,
+    "mend_heal": [0.5, 0.4],
+    "mend_rest": [1.5, 1.5],
+    "mend_time": [2.6, 2.4],
+    "mire_slow": [1.25, 1.5],
+    "mire_time": [4.5, 7.0],
+    "open_after": [0.4, 0.2],
+    "open_cover": [1, 2],
+    "pending_max": [2, 3],
+    "phrase_max": [5, 7],
+    "play_first": [2.0, 1.0],
+    "play_hold": [2.0, 1.4],
+    "play_rest": [4.0, 2.5],
+    "play_save": 4.0,
+    "push_max": 0.5,
+    "rest": [
+     [0.3, 0.8],
+     [0.15, 0.5]
+    ],
+    "seal_rest": [6.0, 3.0],
+    "veil_time": [3.5, 5.0],
+    "wind_blade": [1.15, 0.85],
+    "wind_hex": [1.5, 1.15],
+    "wind_shot": [1.25, 0.95],
+    "yield_max": [1.0, 0.6]
    },
    "LAYERS": {
     "L1": [
@@ -14550,6 +17559,48 @@
     },
     {
      "in": {
+      "ember_studs": 1,
+      "hide": 4,
+      "red_thread": 2
+     },
+     "level": 16,
+     "name": "Fox Mask",
+     "out": {
+      "item": "fox_mask"
+     },
+     "skill": "smithing",
+     "xp": 560
+    },
+    {
+     "in": {
+      "ember_studs": 1,
+      "iron_rivets": 3,
+      "red_thread": 2
+     },
+     "level": 17,
+     "name": "Ronin Kabuto",
+     "out": {
+      "item": "ronin_kabuto"
+     },
+     "skill": "smithing",
+     "xp": 600
+    },
+    {
+     "in": {
+      "ember_studs": 1,
+      "iron_rivets": 2,
+      "rook_feather": 1
+     },
+     "level": 17,
+     "name": "Fox War Fan",
+     "out": {
+      "item": "fox_fan"
+     },
+     "skill": "smithing",
+     "xp": 600
+    },
+    {
+     "in": {
       "ember_ore": 3
      },
      "level": 18,
@@ -14559,6 +17610,48 @@
      },
      "skill": "smithing",
      "xp": 480
+    },
+    {
+     "in": {
+      "ember_studs": 1,
+      "iron_rivets": 3,
+      "pine_log": 4
+     },
+     "level": 18,
+     "name": "Ronin War Shield",
+     "out": {
+      "item": "ronin_tate"
+     },
+     "skill": "smithing",
+     "xp": 640
+    },
+    {
+     "in": {
+      "ember_studs": 2,
+      "hide": 8,
+      "red_thread": 4
+     },
+     "level": 19,
+     "name": "Fox Wraps",
+     "out": {
+      "item": "fox_wraps"
+     },
+     "skill": "smithing",
+     "xp": 700
+    },
+    {
+     "in": {
+      "ember_studs": 2,
+      "iron_rivets": 5,
+      "red_thread": 4
+     },
+     "level": 20,
+     "name": "Ronin Plate",
+     "out": {
+      "item": "ronin_plate"
+     },
+     "skill": "smithing",
+     "xp": 760
     },
     {
      "in": {
@@ -14599,6 +17692,90 @@
      },
      "skill": "smithing",
      "xp": 1100
+    },
+    {
+     "in": {
+      "ember_glass": 1,
+      "ember_studs": 2,
+      "rook_feather": 2
+     },
+     "level": 26,
+     "name": "Raven Mask",
+     "out": {
+      "item": "raven_mask"
+     },
+     "skill": "smithing",
+     "xp": 1200
+    },
+    {
+     "in": {
+      "ember_glass": 2,
+      "ember_studs": 3,
+      "iron_rivets": 4
+     },
+     "level": 27,
+     "name": "Shogun Kabuto",
+     "out": {
+      "item": "shogun_kabuto"
+     },
+     "skill": "smithing",
+     "xp": 1250
+    },
+    {
+     "in": {
+      "ember_glass": 2,
+      "ember_studs": 2,
+      "rook_feather": 2
+     },
+     "level": 27,
+     "name": "Raven War Fan",
+     "out": {
+      "item": "raven_fan"
+     },
+     "skill": "smithing",
+     "xp": 1250
+    },
+    {
+     "in": {
+      "ember_glass": 2,
+      "ember_studs": 3,
+      "iron_rivets": 5
+     },
+     "level": 28,
+     "name": "Shogun War Shield",
+     "out": {
+      "item": "shogun_tate"
+     },
+     "skill": "smithing",
+     "xp": 1300
+    },
+    {
+     "in": {
+      "crown_shard": 1,
+      "ember_studs": 3,
+      "rook_feather": 3
+     },
+     "level": 29,
+     "name": "Raven Shroud",
+     "out": {
+      "item": "raven_shroud"
+     },
+     "skill": "smithing",
+     "xp": 1400
+    },
+    {
+     "in": {
+      "crown_shard": 1,
+      "ember_glass": 3,
+      "ember_studs": 4
+     },
+     "level": 30,
+     "name": "Shogun Plate",
+     "out": {
+      "item": "shogun_plate"
+     },
+     "skill": "smithing",
+     "xp": 1500
     },
     {
      "in": {
@@ -14891,6 +18068,41 @@
      "slot": "ring",
      "surge": 1.2
     },
+    "fox_fan": {
+     "def": 12,
+     "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+     "loot": true,
+     "name": "Fox War Fan",
+     "perfect_block": 0.34,
+     "price": 1500,
+     "set": "fox",
+     "shield": 50,
+     "slot": "shield",
+     "tier": 4
+    },
+    "fox_mask": {
+     "def": 10,
+     "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+     "loot": true,
+     "name": "Fox Mask",
+     "price": 1300,
+     "set": "fox",
+     "slot": "helm",
+     "tier": 4,
+     "window": 0.04
+    },
+    "fox_wraps": {
+     "def": 18,
+     "dodge_regen": 1.4,
+     "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+     "hp": 30,
+     "loot": true,
+     "name": "Fox Wraps",
+     "price": 1700,
+     "set": "fox",
+     "slot": "armour",
+     "tier": 4
+    },
     "heater": {
      "def": 4,
      "name": "Heater Shield",
@@ -14915,6 +18127,114 @@
      "set": "",
      "slot": "helm",
      "tier": 1
+    },
+    "raven_fan": {
+     "def": 18,
+     "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+     "loot": true,
+     "name": "Raven War Fan",
+     "perfect_block": 0.36,
+     "price": 2700,
+     "set": "raven",
+     "shield": 65,
+     "slot": "shield",
+     "tier": 5
+    },
+    "raven_mask": {
+     "def": 15,
+     "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+     "hp": 10,
+     "loot": true,
+     "name": "Raven Mask",
+     "price": 2400,
+     "set": "raven",
+     "slot": "helm",
+     "tier": 5,
+     "window": 0.05
+    },
+    "raven_shroud": {
+     "def": 26,
+     "dodge_regen": 1.5,
+     "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+     "hp": 50,
+     "loot": true,
+     "name": "Raven Shroud",
+     "price": 3000,
+     "set": "raven",
+     "slot": "armour",
+     "tier": 5
+    },
+    "ronin_kabuto": {
+     "def": 14,
+     "dodge": 1,
+     "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+     "hp": 15,
+     "loot": true,
+     "name": "Ronin Kabuto",
+     "price": 1300,
+     "set": "ronin",
+     "slot": "helm",
+     "tier": 4
+    },
+    "ronin_plate": {
+     "def": 26,
+     "dodge_regen": 0.82,
+     "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+     "hp": 75,
+     "loot": true,
+     "name": "Ronin Plate",
+     "price": 1700,
+     "set": "ronin",
+     "slot": "armour",
+     "tier": 4
+    },
+    "ronin_tate": {
+     "def": 22,
+     "drops": "Ruin Keepers, Ruin Seers, Pyre Guards and tower guardians 4 and 5",
+     "loot": true,
+     "name": "Ronin War Shield",
+     "perfect_block": 0.13,
+     "price": 1500,
+     "set": "ronin",
+     "shield": 135,
+     "slot": "shield",
+     "tier": 4
+    },
+    "shogun_kabuto": {
+     "def": 20,
+     "dodge": 1,
+     "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+     "hp": 30,
+     "loot": true,
+     "name": "Shogun Kabuto",
+     "price": 2400,
+     "set": "shogun",
+     "slot": "helm",
+     "tier": 5
+    },
+    "shogun_plate": {
+     "def": 36,
+     "dodge_regen": 0.85,
+     "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+     "hp": 105,
+     "loot": true,
+     "name": "Shogun Plate",
+     "price": 3000,
+     "set": "shogun",
+     "slot": "armour",
+     "tier": 5
+    },
+    "shogun_tate": {
+     "def": 30,
+     "drops": "Big Gaz, the Precentor, the Unburied King and the last guardian",
+     "loot": true,
+     "name": "Shogun War Shield",
+     "perfect_block": 0.14,
+     "price": 2700,
+     "set": "shogun",
+     "shield": 170,
+     "slot": "shield",
+     "tier": 5
     },
     "tower_shield": {
      "def": 14,
@@ -14982,6 +18302,39 @@
     "duelist": {
      "desc": "Perfect dodges land a free hit",
      "name": "Duelist"
+    },
+    "fox": {
+     "desc": "Perfect dodges land a free hit. +1 dodge",
+     "like": "duelist",
+     "name": "Fox",
+     "stats": {
+      "dodge_max": 1
+     }
+    },
+    "raven": {
+     "desc": "Perfect dodges land a free hit. +1 dodge, +8 defence",
+     "like": "duelist",
+     "name": "Raven",
+     "stats": {
+      "defence": 8,
+      "dodge_max": 1
+     }
+    },
+    "ronin": {
+     "desc": "A broken guard restores half the shield. +8 defence",
+     "like": "warden",
+     "name": "Ronin",
+     "stats": {
+      "defence": 8
+     }
+    },
+    "shogun": {
+     "desc": "A broken guard restores half the shield. +16 defence",
+     "like": "warden",
+     "name": "Shogun",
+     "stats": {
+      "defence": 16
+     }
     },
     "warden": {
      "desc": "A broken guard restores half the shield",
@@ -15190,6 +18543,7 @@
    "BASIN_AXES": "Vector2(12.0, 4.0)",
    "BIOMES": {
     "ashlands": {
+     "aid": "tender",
      "amb": "Color(0.4, 0.3961, 0.3961, 1.0)",
      "amb_k": 1.7,
      "foe": "pyre",
@@ -15198,7 +18552,17 @@
      "key": "Color(0.8667, 0.8353, 0.8157, 1.0)",
      "name": "The Ashlands"
     },
+    "dale": {
+     "amb": "Color(0.4941, 0.5765, 0.6275, 1.0)",
+     "beast": "deer",
+     "foe": "",
+     "fog": "Color(0.5412, 0.5882, 0.549, 1.0)",
+     "ground": "Color(0.3216, 0.4392, 0.2275, 1.0)",
+     "key": "Color(0.949, 0.9098, 0.7765, 1.0)",
+     "name": "Wharrdale"
+    },
     "forest": {
+     "aid": "herbalist",
      "alt": "poacher",
      "amb": "Color(0.4863, 0.5686, 0.5255, 1.0)",
      "amb_k": 1.7,
@@ -15210,6 +18574,7 @@
      "name": "Gibbet Wood"
     },
     "marsh": {
+     "aid": "chanter",
      "alt": "hexer",
      "amb": "Color(0.4157, 0.4863, 0.5098, 1.0)",
      "beast": "boar",
@@ -15220,6 +18585,7 @@
      "name": "Mirefen"
     },
     "meadow": {
+     "aid": "mender",
      "amb": "Color(0.4941, 0.5608, 0.6431, 1.0)",
      "beast": "deer",
      "foe": "thrall",
@@ -15228,7 +18594,18 @@
      "key": "Color(0.9608, 0.902, 0.7686, 1.0)",
      "name": "The Pale Acres"
     },
+    "moor": {
+     "alt": "slinger",
+     "amb": "Color(0.4667, 0.4392, 0.5412, 1.0)",
+     "beast": "deer",
+     "foe": "hatless",
+     "fog": "Color(0.4863, 0.4627, 0.5176, 1.0)",
+     "ground": "Color(0.3608, 0.2902, 0.3373, 1.0)",
+     "key": "Color(0.9098, 0.8627, 0.8392, 1.0)",
+     "name": "Baht'at Moor"
+    },
     "quarry": {
+     "aid": "bonesetter",
      "amb": "Color(0.4667, 0.4431, 0.4314, 1.0)",
      "foe": "brute",
      "fog": "Color(0.4627, 0.4392, 0.4157, 1.0)",
@@ -15237,6 +18614,7 @@
      "name": "The Delf"
     },
     "ruins": {
+     "aid": "sutra",
      "alt": "seer",
      "amb": "Color(0.3686, 0.3922, 0.4471, 1.0)",
      "foe": "keeper",
@@ -15244,6 +18622,14 @@
      "ground": "Color(0.3098, 0.3098, 0.2902, 1.0)",
      "key": "Color(0.851, 0.8667, 0.902, 1.0)",
      "name": "Kingsrubble"
+    },
+    "spa": {
+     "amb": "Color(0.549, 0.6, 0.6667, 1.0)",
+     "foe": "",
+     "fog": "Color(0.6039, 0.5882, 0.549, 1.0)",
+     "ground": "Color(0.4, 0.4392, 0.2353, 1.0)",
+     "key": "Color(1.0, 0.902, 0.7529, 1.0)",
+     "name": "Toffley"
     },
     "village": {
      "amb": "Color(0.5294, 0.5843, 0.6588, 1.0)",
@@ -15261,7 +18647,8 @@
     "Rect2(-23.0, 63.5, 6.0, 16.0)",
     "Rect2(43.0, 61.7, 6.0, 16.0)",
     "Rect2(-72.0, 64.0, 4.0, 16.0)",
-    "Rect2(20.0, 63.0, 4.0, 9.0)"
+    "Rect2(20.0, 63.0, 4.0, 9.0)",
+    "Rect2(319.0, 5.0, 6.0, 22.0)"
    ],
    "CANAL": [
     "Vector2(-112.0, 76.0)",
@@ -15283,6 +18670,8 @@
     ["Canal Ward", 24, 88],
     ["Residential", 18, 40]
    ],
+   "EAST_X": 220.0,
+   "EAST_Z": -60.0,
    "FOES": {
     "bandit": {
      "accent": "Color(0.5, 0.75, 0.3, 1.0)",
@@ -15296,6 +18685,20 @@
      "scale": 1.15,
      "style": "duelist"
     },
+    "bonesetter": {
+     "accent": "Color(0.9412, 0.7843, 0.4706, 1.0)",
+     "arche": 3,
+     "body": "Color(0.4314, 0.3529, 0.2667, 1.0)",
+     "dmg": 0.9,
+     "drop": "hide",
+     "hp": 0.4,
+     "level": 13,
+     "name": "Delf Bonesetter",
+     "ranged": "healer",
+     "role": "healer",
+     "scale": 1.15,
+     "style": "brute"
+    },
     "brute": {
      "accent": "Color(0.8, 0.5, 0.2, 1.0)",
      "arche": 3,
@@ -15307,6 +18710,50 @@
      "name": "Stone Brute",
      "scale": 1.5,
      "style": "brute"
+    },
+    "chanter": {
+     "accent": "Color(0.4902, 0.9098, 0.8157, 1.0)",
+     "arche": 4,
+     "body": "Color(0.1725, 0.2902, 0.2902, 1.0)",
+     "dmg": 0.8,
+     "drop": "bogroot",
+     "hp": 0.4,
+     "level": 9,
+     "name": "Mire Chanter",
+     "ranged": "healer",
+     "resist": "frost",
+     "role": "healer",
+     "scale": 1.12,
+     "style": "duelist",
+     "weak": "storm"
+    },
+    "hatless": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "arche": 4,
+     "body": "Color(0.2275, 0.1882, 0.3137, 1.0)",
+     "dmg": 1.5,
+     "drop": "hide",
+     "hp": 0.8,
+     "level": 14,
+     "name": "Baht'at Ronin",
+     "resist": "frost",
+     "scale": 1.2,
+     "style": "duelist",
+     "weak": "ember"
+    },
+    "herbalist": {
+     "accent": "Color(0.651, 0.851, 0.4157, 1.0)",
+     "arche": 2,
+     "body": "Color(0.2902, 0.3216, 0.1961, 1.0)",
+     "dmg": 0.55,
+     "drop": "marigold",
+     "hp": 0.42,
+     "level": 6,
+     "name": "Gibbet Wood Herbalist",
+     "ranged": "healer",
+     "role": "healer",
+     "scale": 1.08,
+     "style": "duelist"
     },
     "hexer": {
      "accent": "Color(0.75, 0.4, 1.0, 1.0)",
@@ -15332,6 +18779,22 @@
      "name": "Ruin Keeper",
      "scale": 1.4,
      "style": "knight"
+    },
+    "mender": {
+     "accent": "Color(0.5608, 0.8392, 0.6275, 1.0)",
+     "arche": 1,
+     "body": "Color(0.5608, 0.5176, 0.4078, 1.0)",
+     "dmg": 0.45,
+     "drop": "marigold",
+     "hp": 0.3,
+     "level": 4,
+     "name": "Field Mender",
+     "ranged": "healer",
+     "resist": "frost",
+     "role": "healer",
+     "scale": 1.05,
+     "style": "duelist",
+     "weak": "ember"
     },
     "poacher": {
      "accent": "Color(0.6, 0.5, 0.2, 1.0)",
@@ -15371,6 +18834,49 @@
      "scale": 1.3,
      "style": "duelist"
     },
+    "slinger": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "arche": 4,
+     "body": "Color(0.2902, 0.2667, 0.3451, 1.0)",
+     "dmg": 1.6,
+     "drop": "hide",
+     "hp": 0.75,
+     "level": 15,
+     "name": "Moor Slinger",
+     "ranged": "archer",
+     "scale": 1.15,
+     "style": "duelist"
+    },
+    "sutra": {
+     "accent": "Color(0.949, 0.851, 0.549, 1.0)",
+     "arche": 4,
+     "body": "Color(0.7216, 0.6588, 0.5333, 1.0)",
+     "dmg": 1.2,
+     "drop": "red_thread",
+     "hp": 0.75,
+     "level": 17,
+     "name": "Ruin Sutra-Keeper",
+     "ranged": "healer",
+     "role": "healer",
+     "scale": 1.2,
+     "style": "duelist"
+    },
+    "tender": {
+     "accent": "Color(1.0, 0.7529, 0.4784, 1.0)",
+     "arche": 4,
+     "body": "Color(0.4157, 0.1804, 0.1412, 1.0)",
+     "dmg": 1.4,
+     "drop": "cinder",
+     "hp": 0.85,
+     "level": 21,
+     "name": "Shrine Flame-Tender",
+     "ranged": "healer",
+     "resist": "ember",
+     "role": "healer",
+     "scale": 1.2,
+     "style": "duelist",
+     "weak": "frost"
+    },
     "thrall": {
      "accent": "Color(0.7, 0.6, 0.2, 1.0)",
      "arche": 1,
@@ -15407,6 +18913,7 @@
     "forest": "Color(0.3059, 0.4784, 0.2275, 1.0)",
     "marsh": "Color(0.3608, 0.4314, 0.2275, 1.0)",
     "meadow": "Color(0.4314, 0.5412, 0.2431, 1.0)",
+    "moor": "Color(0.4784, 0.3686, 0.5255, 1.0)",
     "quarry": "Color(0.4314, 0.4157, 0.2824, 1.0)",
     "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)"
    },
@@ -15425,6 +18932,8 @@
    "LAKE_R": 38.0,
    "LEASH": [30.0, 22.0, 15.0, 0.0],
    "LOCK_X": -70.0,
+   "MOOR_RISE": 13.0,
+   "MOOR_Z": 104.0,
    "NODES": {
     "ashbloom": {
      "charges": 1,
@@ -15785,6 +19294,126 @@
      "pos": "Vector2(7.0, 17.0)",
      "r": 2.5,
      "type": "npc"
+    },
+    {
+     "id": "teahouse",
+     "label": "Tea House Range",
+     "pos": "Vector2(342.0, 54.0)",
+     "r": 2.5,
+     "skill": "cooking",
+     "type": "station"
+    },
+    {
+     "id": "hetty",
+     "label": "Hetty Fancy",
+     "pos": "Vector2(345.5, 57.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "maryjane",
+     "label": "Mary Jane",
+     "pos": "Vector2(316.0, 70.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "manor",
+     "label": "Olicana Manor",
+     "pos": "Vector2(306.0, 40.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "crosses",
+     "label": "The Three Crosses",
+     "pos": "Vector2(340.0, 36.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "verbeia",
+     "label": "Verbeia's Altar",
+     "pos": "Vector2(334.0, -34.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "baths",
+     "label": "Whitewell Baths",
+     "pos": "Vector2(318.0, 126.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "butterfield",
+     "label": "Butterfield",
+     "pos": "Vector2(322.5, 123.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "cowcalf",
+     "label": "The Cow and Calf",
+     "pos": "Vector2(392.0, 138.0)",
+     "r": 9.0,
+     "type": "spot"
+    },
+    {
+     "id": "wesley",
+     "label": "Wesley",
+     "pos": "Vector2(383.0, 149.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "tarn",
+     "label": "The Tarn",
+     "pos": "Vector2(292.0, 140.0)",
+     "r": 9.0,
+     "type": "spot"
+    },
+    {
+     "id": "badger",
+     "label": "Badger Stone",
+     "pos": "Vector2(262.0, 156.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "nebstone",
+     "label": "Neb Stone",
+     "pos": "Vector2(300.0, 188.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "pancake",
+     "label": "Pancake Stone",
+     "pos": "Vector2(424.0, 132.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "apostles",
+     "label": "The Twelve Gobshites",
+     "pos": "Vector2(346.0, 180.0)",
+     "r": 8.0,
+     "type": "spot"
+    },
+    {
+     "id": "skirtful",
+     "label": "Skirtful of Stones",
+     "pos": "Vector2(420.0, 176.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "missus",
+     "label": "Rombald's Missus",
+     "pos": "Vector2(414.0, 170.0)",
+     "r": 3.0,
+     "type": "npc"
     }
    ],
    "ROADS": [
@@ -15803,10 +19432,31 @@
     ["Vector2(-110.0, 67.0)", "Vector2(-70.0, 64.0)", "Vector2(-30.0, 63.5)", "Vector2(-20.0, 63.5)"],
     ["Vector2(0.0, -13.0)", "Vector2(-15.0, -13.0)"],
     ["Vector2(17.0, 36.6)", "Vector2(19.0, 50.0)", "Vector2(22.0, 60.0)", "Vector2(22.0, 64.0)"],
-    ["Vector2(46.0, 80.0)", "Vector2(38.0, 85.8)", "Vector2(12.0, 85.8)"]
+    ["Vector2(46.0, 80.0)", "Vector2(38.0, 85.8)", "Vector2(12.0, 85.8)"],
+    [
+     "Vector2(126.0, -14.0)",
+     "Vector2(160.0, 24.0)",
+     "Vector2(205.0, 46.0)",
+     "Vector2(250.0, 56.0)",
+     "Vector2(296.0, 60.0)",
+     "Vector2(330.0, 62.0)",
+     "Vector2(366.0, 66.0)",
+     "Vector2(388.0, 96.0)",
+     "Vector2(390.0, 128.0)"
+    ],
+    ["Vector2(330.0, 62.0)", "Vector2(322.0, 30.0)", "Vector2(322.0, 4.0)", "Vector2(328.0, -28.0)"],
+    [
+     "Vector2(330.0, 62.0)",
+     "Vector2(322.0, 98.0)",
+     "Vector2(318.0, 120.0)",
+     "Vector2(330.0, 160.0)",
+     "Vector2(343.0, 172.0)"
+    ]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
+   "SPA": "Vector2(330.0, 62.0)",
+   "SPA_R": 38.0,
    "STALLS": ["Vector2(-7.0, -2.0)", "Vector2(7.0, -2.0)", "Vector2(-7.0, -10.0)", "Vector2(7.0, -10.0)"],
    "START": "Vector3(0.0, 0.0, 34.0)",
    "STONES_Z": -150.0,
@@ -15833,7 +19483,17 @@
    "WALL_TOP": 3.1,
    "WATER_Y": -0.55,
    "WHARF": "Vector2(26.0, 92.0)",
-   "X_MAX": 220.0,
+   "WHARR": [
+    "Vector2(244.0, -110.0)",
+    "Vector2(250.0, -60.0)",
+    "Vector2(262.0, -22.0)",
+    "Vector2(290.0, 8.0)",
+    "Vector2(340.0, 20.0)",
+    "Vector2(400.0, 10.0)",
+    "Vector2(462.0, 22.0)"
+   ],
+   "X_MAX": 460.0,
+   "X_MIN": -220.0,
    "Z_MAX": 200.0,
    "Z_MIN": -262.0
   },
@@ -15847,6 +19507,17 @@
       "focus": "Color(0.4, 1.0, 0.5, 1.0)"
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "butterfield": {
+     "accent": "Color(0.2471, 0.8784, 0.6902, 1.0)",
+     "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "over": {
+      "cape": 0.9,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
      "style": "duelist"
     },
     "daz": {
@@ -15899,6 +19570,17 @@
      "scale": 1.3,
      "style": "brute"
     },
+    "hetty": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.851, 0.8039, 0.7059, 1.0)",
+     "over": {
+      "cape": 0.6,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.95,
+     "style": "duelist"
+    },
     "hobb": {
      "accent": "Color(0.7216, 0.3843, 0.1647, 1.0)",
      "body": "Color(0.2902, 0.2588, 0.2196, 1.0)",
@@ -15931,6 +19613,27 @@
      },
      "scale": 0.96,
      "style": "duelist"
+    },
+    "maryjane": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.2275, 0.2745, 0.4588, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.9,
+     "style": "duelist"
+    },
+    "missus": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "over": {
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.45,
+     "style": "brute"
     },
     "nan": {
      "accent": "Color(0.8, 0.66, 0.2, 1.0)",
@@ -15983,6 +19686,16 @@
      },
      "scale": 0.92,
      "style": "duelist"
+    },
+    "wesley": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
+     "style": "duelist"
     }
    },
    "TOWN_BLOCKS": [
@@ -16014,8 +19727,8 @@
     ["Vector2(-3.6, -6.0)", "Vector3(1.4, 0.4, 1.4)", 0.6, "s"],
     ["Vector2(-3.6, -6.0)", "Vector3(0.45, 3.4, 0.45)", 1.0, "s"],
     ["Vector2(-3.6, -6.0)", "Vector3(0.9, 0.6, 0.9)", 4.4, "s"],
-    ["Vector2(-3.6, -6.0)", "Vector3(1.1, 0.22, 0.22)", 5.3, "s"],
-    ["Vector2(-3.6, -6.0)", "Vector3(0.22, 0.9, 0.22)", 5.0, "s"],
+    ["Vector2(-3.6, -6.0)", "Vector3(1.5, 0.22, 1.5)", 5.0, "s"],
+    ["Vector2(-3.6, -6.0)", "Vector3(0.7, 0.4, 0.7)", 5.22, "s"],
     ["Vector2(16.0, 82.9)", "Vector3(4.0, 3.0, 3.4)", -1.9, "sa"],
     ["Vector2(20.0, 82.9)", "Vector3(4.0, 3.0, 3.4)", -1.9, "sa"],
     ["Vector2(24.0, 82.9)", "Vector3(4.0, 3.0, 3.4)", -1.9, "sa"],
@@ -16945,20 +20658,25 @@
    ],
    "NPCS": {
     "alchemist": "Sister Wren",
+    "butterfield": "Butterfield",
     "daz": "Daz the Pedlar",
     "dunn": "Ledger Dunn",
     "elder": "Elder Maren",
     "fisher": "Old Tam",
     "gaz_npc": "Big Gaz Cindermouth",
+    "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
     "kayleigh": "Kayleigh",
     "ketch": "Brother Ketch",
+    "maryjane": "Mary Jane",
+    "missus": "Rombald's Missus",
     "nan": "Nan Harrow",
     "oswin": "Keeper Oswin",
     "ranger": "Warden Isolde",
     "smith": "Brannoc the Smith",
     "tyler": "Tyler",
-    "villager": "Villager"
+    "villager": "Villager",
+    "wesley": "Wesley"
    },
    "NPC_SHOW": {
     "elder": ["!flag:flooded=maren"],

@@ -15,7 +15,7 @@
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
 // Options: --jobs=N (scenarios run at once, default 1), --verbose (print every game
-// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --shots=DIR (probe).
+// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --until=REGEX (end the probe at this line), --shots=DIR (probe).
 //
 // Needs Playwright with Chromium (as smoke.js) and, for the relay,
 // `npm install` in tools/ (aedes and ws). Uses software WebGL, so the game runs
@@ -53,7 +53,7 @@ async function loadRelayPackages() {
   }
 }
 
-const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, list: false };
+const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, until: null, list: false };
 const names = [];
 for (let i = 2; i < process.argv.length; i++) {
   const a = process.argv[i];
@@ -66,6 +66,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (a.startsWith('--shots=')) opts.shots = a.slice(8);
   else if (a.startsWith('--viewport=')) opts.viewport = a.slice(11);
   else if (a.startsWith('--timeout=')) opts.timeout = Number(a.slice(10));
+  else if (a.startsWith('--until=')) opts.until = new RegExp(a.slice(8));
   else if (a.startsWith('--dpr=')) opts.dpr = Number(a.slice(6));
   else if (a.startsWith('-')) { console.error(`unknown option ${a}`); process.exit(2); }
   else names.push(a);
@@ -364,7 +365,7 @@ class Client {
       this.lines.push(text);
       const wasDone = this.done;
       if (this.stopRe && this.stopRe.test(text)) this.done = true;
-      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^SOAK/.test(text) ? 50000 : 200)}`);
+      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^(SOAK|GROUP)/.test(text) ? 50000 : 200)}`);
       // Noise that is the browser's business: an unreachable relay, and vibration before a tap.
       if (wasDone) return;
       if (/^WebSocket connection to|^Blocked call to navigator\.vibrate/.test(text)) return;
@@ -453,7 +454,7 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'pin-content', 'pin-figures',
+const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
   'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
@@ -488,11 +489,11 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
     const bad = hl.find((l) => !/ hero=rig\b/.test(l));
     if (!hl.length || bad) { ok = false; notes.push(`the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
   }
-  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, 150)}`));
+  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, /^GROUP/.test(l) ? 1200 : 150)}`));
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GROUP|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -595,10 +596,136 @@ scenario('duel-pack', 'a duel against several foes at once runs to a result', (c
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));
 
+// A group fight (duel_group.gd, docs/GROUP_FIGHTS.md): every member strikes, the bot answers flanks' blades toward them and
+// sends shots back. Tick combat, so that the bot's timing does not hang on the frame rate; then the same on the plain clock,
+// with a flank weak enough to die of its own arrow, and four foes held to two by a law. `flank=` counts the flanks' beats alone.
+function groupLine(lines) {
+  const l = lineOf(lines, /^GROUP /);
+  if (!l) return null;
+  const pairs = (key) => Object.fromEntries((new RegExp(`(?:^| )${key}=(\\S+)`).exec(l) || ['', ''])[1].split(',').filter((x) => x.includes(':')).map((x) => x.split(':')).map(([k, v]) => [k, Number(v)]));
+  const from = /(?: )from=(\S+)/.exec(l)[1].split(',').map((x) => Number(x.split(':')[1]));
+  const num = (key) => Number(new RegExp(` ${key}=([\\d.]+)`).exec(l)[1]);
+  return { line: l, from, flank: pairs('flank'), num, mend: pairs('mend'), landed: pairs('landed'), cut: pairs('cut'), mire: pairs('mire'), plays: pairs('plays') };
+}
+// Steps of a group scenario: [name, args, want(g, lines) -> what is wrong or null]; the bot plays each to a result.
+async function groupRuns(ctx, runs) {
+  const notes = [];
+  for (const [name, args, want] of runs) {
+    const res = await solo(ctx, { args: [...(args.some((a) => a.startsWith('--autoplay=')) ? [] : ['--autoplay=x']), ...args], finish: /^RESULT /, seconds: 150,
+      verify: (lines) => {
+        const g = groupLine(lines);
+        if (!g) return 'no GROUP line';
+        const foes = /foes=(\d+)/.exec(lineOf(lines, /^RESULT /));
+        return want(g, lines) || (/ result=win /.test(g.line) && Number(foes[1]) !== g.from.length ? `won, but ${foes[1]} kills banked of ${g.from.length}` : null);
+      } });
+    notes.push(...res.notes.map((n) => `${name}: ${n}`));
+    if (!res.ok) return { ok: false, notes };
+  }
+  return { ok: true, notes };
+}
+scenario('duel-group', 'a mixed party fights at once: every member strikes, a flank is parried, a shot is sent back, a flank dies of one, a law caps the party, a fallen foe is revived', async (ctx) => {
+  const runs = [
+    ['mixed', ['--party=striker:brute,archer:poacher,striker:brute', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
+      (g.from.length !== 3 || g.from.some((n) => n < 1) ? 'a member of the party never struck' : null)
+      || (g.flank.parry + g.flank.perfect < 1 ? 'no flank blade was parried' : null)
+      || (g.flank.deflect < 1 ? 'no flank shot was deflected' : null)
+      || (g.num('mingap') < 0.5 ? 'two beats landed too close together' : null)],
+    ['shot kill', ['--party=keeper,poacher', '--skills=20', '--flankhp=0.02'], (g) => (g.num('shotkills') < 1 ? 'no flank died of its own shot' : null)],
+    ['law', ['--party=thrall,thrall,thrall', '--skills=20', '--law=party:2'], (g) => (g.from.length !== 2 ? 'the party law was not kept' : null)],
+    ['revive', ['--party=thrall,poacher,thrall', '--skills=12', '--revive=0', '--combat=tick', '--tickseed=5'], (g, lines) => (lines.some((l) => /^REVIVED 0/.test(l)) ? null : 'the first foe to fall never stood up again')],
+  ];
+  return groupRuns(ctx, runs);
+});
+
+// The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
+// turning on the healer and cutting it.
+scenario('duel-group-heal', 'a healer mends its ally; the sidearm breaks a chant; so does turning on the healer', (ctx) => {
+  const tick = ['--combat=tick', '--tickseed=3', '--law=play_first:0.5'];
+  return groupRuns(ctx, [
+    ['mended', ['--party=brute,mender', '--skills=8', '--botheal=0', ...tick], (g) => (g.mend.done < 1 || g.mend.healed < 1 ? 'no mend was completed' : null)],
+    ['sidearm', ['--party=brute,mender', '--skills=12', '--botheal=1', '--equip=throwing_knives', ...tick], (g) =>
+      (g.mend.broken < 1 ? 'no chant was broken' : null) || (g.mend.done > 0 ? 'a mend was completed all the same' : null)],
+    ['faced', ['--party=brute,mender', '--skills=12', '--botheal=1', ...tick], (g) =>
+      (g.num('switches') < 1 ? 'the bot never turned on the healer' : null) || (g.mend.broken < 1 ? 'no chant was broken' : null)],
+  ]);
+});
+
+// The hexer: each seal, landed alone (`--seal=`), does what it says, and one is cut by a swipe down.
+scenario('duel-group-hex', 'each seal lands and does its work: Bind refuses the sealed parry, Mire stops the dodge refill, Veil hides the guides; a seal is cut', (ctx) => {
+  const run = (seal, ...args) => [`--seal=${seal}`, '--party=gaz,hexer', '--skills=30', '--combat=tick', '--tickseed=3', '--law=seal_rest:1', ...args];
+  return groupRuns(ctx, [
+    ['bind', run('bind', '--botseal=1', '--botforget'), (g) => (g.landed.bind < 1 ? 'Bind never landed' : null) || (g.num('refused') < 1 ? 'the sealed parry was not refused' : null)],
+    ['mire', run('mire', '--botseal=1', '--botspend'), (g) => (g.landed.mire < 1 ? 'Mire never landed' : null)
+      || (g.mire.short < 1 ? 'the hero was never short of a dodge under Mire' : null) || (g.mire.refill > 0 ? 'dodges refilled under Mire' : null)],
+    ['veil', run('veil', '--botseal=1'), (g, lines) => (g.landed.veil < 1 ? 'Veil never landed' : null) || (lines.some((l) => /^VEILED /.test(l)) ? null : 'the guides were not told to hide')],
+    ['cut', run('veil'), (g) => (g.cut.veil < 1 ? 'no seal was cut' : null) || (g.landed.veil > 0 ? 'a seal landed on a bot that cuts them all' : null)],
+  ]);
+});
+
 scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--kind=guardian', '--floor=1'], finish: /^RESULT /, seconds: 180,
   verify: expectResult(/^RESULT \w+ The Cinder Warden /),
 }));
+
+// The camera fit (duel_fit.gd): every foe stands whole on the screen, its head and headgear under the name panel.
+// The first client starts a duel with the Abbess, then faces each foe in turn (`--fit-tour`, duel_bot.gd), at 16:9, and
+// is resized to a narrow window on the last; the second is a tall window from the start. FIT_SHOTS=DIR keeps a picture
+// of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
+// foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
+const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5').split(',');
+scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const shots = process.env.FIT_SHOTS;
+  const size = (s, d) => { const [width, height] = (s || d).split('x').map(Number); return { width, height, dpr: 1 }; };
+  const keys = process.env.FIT_KEYS ? process.env.FIT_KEYS.split(',') : FIT_FOES;
+  const close = (process.env.FIT_CLOSE ?? 'abbess,king,jamsheed,guardian4,wight').split(',').filter((k) => keys.includes(k));
+  const runs = [['wide', size(process.env.FIT_VIEW, '640x360'), keys, { width: 817, height: 645 }],
+    ['narrow', size(null, '390x844'), ['abbess', 'king', 'jamsheed', 'thrall'], null]];
+  if (process.env.FIT_VIEW) runs.pop();
+  for (const [label, view, foes, then] of runs) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(label, view);
+    const how = process.env.FIT_ARGS ? process.env.FIT_ARGS.split(' ') : ['--autoplay=idle', `--wild=${foes[0]}`];
+    await c.start(ctx.base, [...how, `--fit-tour=${foes.join(',')}`, ...(label === 'wide' && close.length ? [`--fit-close=${close.join(',')}`] : []), `--fit-hold=${shots ? 6 : 0.3}`], [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 600 * 1000;
+    while (Date.now() < end && !c.find(/^FITTOUR done/) && !c.errors.length) {
+      await sleep(250);
+      if (!shots) continue;
+      const due = c.lines.filter((l) => /^(FITCHECK \S+ shot=home|FITVIEW) /.test(l));
+      while (taken < due.length) {
+        const [, key, shot] = /foe=(\w+) shot=(\w+)/.exec(due[taken++]);
+        await sleep(600);
+        fs.mkdirSync(shots, { recursive: true });
+        await c.page.screenshot({ path: path.join(shots, `${key}-${view.width}x${view.height}${shot === 'home' ? '' : `-${shot}`}.png`) }).catch(() => {});
+      }
+    }
+    if (then && !c.errors.length) {
+      await c.page.setViewportSize(then);
+      await waitUntil([c], () => c.find(/^FITTOUR resized/), 90);
+    }
+    notes.push(...errorNotes([c]));
+    const lines = c.lines.filter((l) => /^FITCHECK /.test(l));
+    const want = foes.length + (label === 'wide' ? 5 * close.length : 0) + (then ? 1 : 0);
+    if (lines.length !== want) { ok = false; notes.push(`${label}: wanted ${want} FITCHECK lines, saw ${lines.length}`); }
+    const bad = [];
+    lines.forEach((l, i) => {
+      const kv = Object.fromEntries(l.split(' ').slice(1).map((p) => p.split('=')));
+      // Under the panel (or, in the finisher, the cinematic bar) by most of the margin (3% of the screen; the fit aims at
+      // all of it), feet on the screen; and no step back for a foe of ordinary height. A punch only has to clear it.
+      const margin = kv.shot === 'punch' ? 0.02 : 0.025;
+      const good = Number(kv.height) > 1 && Number(kv.top_px) >= Number(kv.panel_px) + margin * Number(kv.screen_px) &&
+        Number(kv.feet_px) <= Number(kv.screen_px) && (kv.foe !== 'wight' || Number(kv.cam_tall) === 0);
+      if (!good) { ok = false; bad.push(l); }
+      if (kv.shot === 'home') notes.push(`${good ? 'ok ' : 'BAD'} ${label}${then && i === lines.length - 1 ? ' resized' : ''}: ${l.slice(9)}`);
+    });
+    notes.push(`${label}: ${lines.length - bad.length} of ${lines.length} shots whole${bad.map((l) => `\n        BAD ${l}`).join('')}`);
+    await c.close();
+  }
+  return { ok, notes };
+}, true);
 
 // ---- 2b. tower walls (world_bot.gd): the tower opens directly (--shot-when=towermap
 // with no --shot only routes the land to the tower) and the bot works in logic steps.
@@ -1043,6 +1170,28 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
   return { ok: ok && c.errors.length === 0, notes };
 }, true);
 
+// ---- 4b1. the hero stands straight after a win: `--autoplay=gather --facing-test=WEAPON` (game/scripts/facing_bot.gd).
+// The spinning killing blows (twin blades, greatsword) turn the skeleton's root bone; cut short by the next clip, the
+// turn stayed on the hero for good.
+scenario('duel-facing', 'after each weapon family\'s killing blow the hero stands, and then walks, facing straight ahead', async (ctx) => {
+  const one = async ([weapon, family]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(family);
+    c.stopRe = /^FACING (done|fail)/;
+    await c.start(ctx.base, ['--autoplay=gather', `--facing-test=${weapon}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^FACING (done|fail)/), 180);
+    const notes = errorNotes([c]);
+    if (r !== 'ok') notes.push(`${family}: no FACING done within 180s (${r})`);
+    const fail = c.find(/^FACING fail/);
+    if (fail) notes.push(fail);
+    const m = c.lines.map((l) => /^FACING \w+ family=(\w+) cut=(\d+) stood=(\d+) walked=(\d+) swept=(\d+)/.exec(l)).find(Boolean);
+    if (m) notes.push(`${m[1]}: turned ${m[2]} deg as the duel ends, ${m[3]} after standing, ${m[4]} after walking, ${m[5]} at worst after a blow cut short (at most 2 wanted from standing on)`);
+    return { ok: r === 'ok' && !fail && !!m && m[1] === family && [3, 4, 5].every((i) => Number(m[i]) <= 2), notes };
+  };
+  const all = await Promise.all([['iron_longsword', 'longsword'], ['twin_fangs', 'twin'], ['pyre_greatsword', 'greatsword']].map(one));
+  return { ok: all.every((a) => a.ok), notes: all.flatMap((a) => a.notes) };
+});
+
 // ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
 // keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
 scenario('build', 'home building: a one-cell house goes up by the rules (costs, refusals), blocks, lets the hero in by its door, survives a save and comes down for its materials', async (ctx) => {
@@ -1195,6 +1344,32 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   const rows = c.lines.filter((l) => /^DELF \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('map', 'the maps: the picture agrees with the land, strangers and foes show only near, a hidden camp stays hidden, and the flag, zoom, drag and corner map sizes work', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^MAP done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--map-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^MAP done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no MAP done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^MAP \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('hints', 'one-time hints on the land: each comes when it is of use and goes for good once the thing is done; free land is pointed out; one put aside stays away, one ignored comes twice, and the switch turns all off and starts them over', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HINT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--hints-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^HINT done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no HINT done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^HINT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
@@ -2778,6 +2953,7 @@ async function main() {
       await c.start(page.url, opts.probe.split(/\s+/).filter(Boolean), [relay.url]);
       const end = Date.now() + opts.timeout * 1000;
       for (let n = 0; Date.now() < end; n++) {
+        if (opts.until) { if (c.find(opts.until)) break; await sleep(500); continue; }
         await sleep(Number(process.env.PROBE_SHOT_MS) || 20000);  // PROBE_SHOT_MS: picture interval
         if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `probe-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
       }

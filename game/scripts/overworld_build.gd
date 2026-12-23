@@ -600,6 +600,7 @@ func toggle() -> void:
 		ow.clan.cancel()
 	if active:
 		Run.captions.append("Building: pick a piece, then PLACE in front of you. TAKE gives a piece's materials back." if Look.touch()
+			else "Building: X places, LT takes down. Hold R3 and use the right stick for the wheel." if Look.pad()
 			else "Building: click to place, drag to lay a run. Hold B or the right mouse button for the wheel.")
 	_run = []
 	_show_ghost()
@@ -1103,13 +1104,15 @@ func _rebuild() -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var model: bool = key.begins_with("piece_")
-		mm.mesh = _pieces.mesh(key) if model else Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
+		# On the desktop tier roofs are tiled and flags crested: the same boxes, another mesh.
+		var fine: Array = Kit.town().piece(key) if Kit.dressed() and not model else []
+		mm.mesh = _pieces.mesh(key) if model else fine[0] if not fine.is_empty() else Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
 		mm.instance_count = xfs.size()
 		for j in xfs.size():
 			mm.set_instance_transform(j, xfs[j])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = Kit.baked_mat() if model else _mat(key)
+		mmi.material_override = Kit.baked_mat() if model else fine[1] if not fine.is_empty() else _mat(key)
 		if model:
 			mmi.material_overlay = _pieces.line()
 			for j in xfs.size():

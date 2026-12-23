@@ -10,6 +10,7 @@ extends Node3D
 ## hidden once the model is in; the hand bones' attachments (weapon, shield, the trail's tip) move onto the model's
 ## hands, so weapons stay separate pieces held in the hand.
 
+const InkLine := preload("res://scripts/ink_line.gd")
 const Mats := preload("res://scripts/mats.gd")
 const Clips := preload("res://scripts/rig_clips.gd")
 const Looks := preload("res://scripts/look.gd")
@@ -188,11 +189,11 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 		# (but it is hidden meanwhile: _veil).
 		visible = false
 		_veil()
-		_get("mod_manifest.json", _decide)
+		_fetch_file("mod_manifest.json", _decide)
 		return
-	_get(_id + ".glb", _ready_bytes)
+	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
-		_get(_lib_file(), _anims_ready)
+		_fetch_file(_lib_file(), _anims_ready)
 
 
 ## Modular figure, the manifest in: the hero always goes modular; any other kind only when the manifest has an outfit
@@ -204,6 +205,7 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 ## figures). If the outfit is not on within VEIL_MS (a file missing, a slow fetch), the KayKit body shows again
 ## (sync). `--mjnoveil`: as before.
 const VEIL_MS := 6000
+const VEIL_LAND_MS := 20000  # on the land nobody waits for it, and a pack figure among the drawn ones looks wrong
 var _veiled: Array = []
 var _veil_t := 0
 func _veil() -> void:
@@ -214,12 +216,8 @@ func _veil() -> void:
 	var kind := str(_rv.get(&"_rig_kind"))
 	if _man_read and kind != "hero" and not (_man_outfits.get(kind) is Dictionary):
 		return
-	if Run.quality_level() == "safe":
-		var up: Node = self
-		while up != null and not Run.is_duel(up):
-			up = up.get_parent()
-		if up == null:
-			return
+	if Run.quality_level() == "safe" and not _in_duel():
+		return
 	_veil_t = Time.get_ticks_msec()
 	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
 		if (g as GeometryInstance3D).visible:
@@ -227,6 +225,13 @@ func _veil() -> void:
 			_veiled.append(g)
 	if not _veiled.is_empty():
 		_hidden[get_instance_id()] = true
+
+
+func _in_duel() -> bool:
+	var up: Node = self
+	while up != null and not Run.is_duel(up):
+		up = up.get_parent()
+	return up != null
 
 
 func _unveil() -> void:
@@ -249,6 +254,38 @@ static func hidden_under(root: Node) -> bool:
 		elif root.is_ancestor_of(f):
 			return true
 	return false
+
+
+## The fight being fought (duel.gd asks fight_loading through its opening). A fighter still hidden, a piece of a
+## fighter still to dress or a join in flight is a fight still loading: its foe does not attack yet. And while the fight
+## lasts the crowd behind it is not dressed (_pump): one figure's dressing can take a frame long enough to hide a blow.
+static var _fight: WeakRef
+static func fight_loading(duel: Node) -> bool:
+	_fight = weakref(duel)
+	return hidden_under(duel) or not _jobs_first.is_empty() or _joining > 0
+
+
+## The same for a fight with flanks (duel_group.gd): every one of the party counts until it wears its outfit, seen or not,
+## since its outfit is what says its role. A foe of the land that was still waiting among the crowd when the fight began
+## goes to the front of the queue, for the crowd's jobs stand still through a fight.
+static func party_loading(duel: Node) -> bool:
+	for i in range(_jobs.size() - 1, -1, -1):
+		var who := _jobs[i].get_object() as Node if _jobs[i].is_valid() else null
+		if who != null and duel.is_ancestor_of(who):
+			_jobs_first.push_front(_jobs[i])
+			_jobs.remove_at(i)
+	return fight_loading(duel) or (duel.get(&"foes") as Array).any(func(f: Dictionary) -> bool:
+		var mj: Variant = f.node.get(&"_mj") if is_instance_valid(f.node) else null
+		return mj != null and is_instance_valid(mj) and mj.get(&"_taken") != true)
+
+
+## True while a fight is on: the crowd's jobs wait for its end.
+static func _crowd_waits() -> bool:
+	var f: Variant = _fight.get_ref() if _fight != null else null
+	if f == null or not (f as Node).is_inside_tree() or String((f as Node).get(&"result")) != "":
+		_fight = null
+		return false
+	return true
 
 
 func _decide() -> void:
@@ -279,9 +316,12 @@ func _decide() -> void:
 		_scale *= more.to_float()
 	_light = Run.quality_level() == "safe"
 	_lean = _light or "--mjshapes" not in OS.get_cmdline_user_args()
-	_get(_id + ".glb", _ready_bytes)
+	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
-		_get(_lib_file(), _anims_ready)
+		_fetch_file(_lib_file(), _anims_ready)
+	if o is Dictionary and str(o.get("weapon", "")) != "":  # on its way with the clothes, so the hand never swaps it in view
+		_fetch_file("weapons.json", func() -> void: pass)
+		_fetch_file("wpn_%s.glb" % o.weapon, func() -> void: pass)
 
 
 static func _read_manifest() -> void:
@@ -407,6 +447,10 @@ static func _read_lib() -> AnimationLibrary:
 			a.track_set_path(t, NodePath(base + ":" + path.get_slice(":", 1)))
 		a.loop_mode = Animation.LOOP_LINEAR if gait_loop else (Animation.LOOP_NONE if extra else kk.get_animation(n).loop_mode)
 		out.add_animation(n, a)
+	var scene_rests := {}
+	for sk: Skeleton3D in scene.find_children("*", "Skeleton3D", true, false):
+		for b in sk.get_bone_count():
+			scene_rests[sk.get_bone_name(b)] = sk.get_bone_rest(b).basis.get_rotation_quaternion()
 	scene.free()
 	var missing := 0
 	for n in kk.get_animation_list():
@@ -415,9 +459,31 @@ static func _read_lib() -> AnimationLibrary:
 	if missing > 0:  # a clip anims_mj.glb lacks: KayKit's own
 		for n in kk.get_animation_list():
 			if not out.has_animation(n):
-				out.add_animation(n, kk.get_animation(n))
+				out.add_animation(n, kk.get_animation(n).duplicate(true))  # its own: _rest_keys adds to it
 		print("MJ clips: %d taken from KayKit" % missing)
+	_rest_keys(out, scene_rests)
 	return out
+
+
+## The glTF reader leaves out a bone's track where the clip holds it at rest, and a bone without a track keeps whatever
+## the last clip gave it. The spinning killing blows (2H_Melee_Attack_Spin, 2H_Melee_Attack_Spinning) alone turn `root`,
+## so one cut short by the victory pose left the hero turned round for good. Every clip here gets a rest key for each
+## bone that another clip turns, so any clip, the walk above all, puts the whole figure straight.
+static func _rest_keys(lib: AnimationLibrary, rests: Dictionary) -> void:
+	var turned := {}
+	for n in lib.get_animation_list():
+		var a := lib.get_animation(n)
+		for t in a.get_track_count():
+			if a.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+				turned[a.track_get_path(t)] = true
+	for n in lib.get_animation_list():
+		var a := lib.get_animation(n)
+		for path: NodePath in turned:
+			var bone := String(path).get_slice(":", 1)
+			if rests.has(bone) and a.find_track(path, Animation.TYPE_ROTATION_3D) < 0:
+				var t := a.add_track(Animation.TYPE_ROTATION_3D)
+				a.track_set_path(t, path)
+				a.rotation_track_insert_key(t, 0.0, rests[bone])
 
 
 ## The bytes of `file` (under DIR at the site root), then `done` is called (empty bytes: missing). Cached for the session.
@@ -425,7 +491,7 @@ static func _read_lib() -> AnimationLibrary:
 ## has failed FAIL_MAX times (then it is missing for the session, so a file that is not there is not asked for forever).
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
-static func _get(file: String, done: Callable) -> void:
+static func _fetch_file(file: String, done: Callable) -> void:
 	if _bytes.has(file):
 		_later(done)
 		return
@@ -482,14 +548,18 @@ const JOB_MS_FIRST := 12
 static var _jobs: Array[Callable] = []
 static var _jobs_first: Array[Callable] = []
 static var _pumping := false
-static func _later(done: Callable) -> void:
-	var who := done.get_object()
+## Whether this figure dresses before the crowd.
+static func _comes_first(who: Object) -> bool:
 	var first: bool = who != null and who.get(&"_mine") == true  # the player's own hero dresses before the crowd
 	var up: Node = who as Node
 	while not first and up != null:  # and so do the fighters of a duel: the foe in front of the player, not the town behind
-		first = Run.is_duel(up)
+		first = Run.is_duel(up) or up.has_meta(&"dress_first")  # (rig_proof.gd's line of figures too)
 		up = up.get_parent()
-	if first:
+	return first
+
+
+static func _later(done: Callable) -> void:
+	if _comes_first(done.get_object()):
 		_jobs_first.append(done)
 	else:
 		_jobs.append(done)
@@ -500,7 +570,25 @@ static func _later(done: Callable) -> void:
 
 ## Whether any figure is still waiting for a file or for its turn to dress (rig_cycle.gd waits for this to clear).
 static func busy() -> bool:
-	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty())
+	return _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty() and _line.is_empty())
+
+
+## Phone tier: the crowd dresses one outfit at a time. All at once, every outfit's files and raw pieces (each with its six
+## build shapes) were in memory together: at the title 12 MB of malloc and 7 MB of video over what the dressed town
+## keeps. The next in line starts when no outfit is being made, and the files of the last one's pieces are let go first.
+static var _line: Array[Callable] = []
+static func _next_in_line() -> void:
+	if _line.is_empty() or not _making.is_empty() or not _jobs.is_empty() or not _waiting.is_empty():
+		return
+	for file in _bytes.keys():
+		if (file as String).begins_with("mod_") and (file as String).ends_with(".glb") and not _pinned.has(file):
+			_bytes.erase(file)
+	_flat_mats.clear()
+	while not _line.is_empty():
+		var next: Callable = _line.pop_front()
+		if next.is_valid():
+			_jobs.append(next)
+			return
 
 
 ## A join in flight (_merge) takes its frames alone: the pump starts nothing else until it is done.
@@ -510,8 +598,10 @@ var _in_join := false
 static func _pump() -> void:
 	if _joining > 0:
 		return
+	_next_in_line()
 	var t0 := Time.get_ticks_msec()
-	while not (_jobs_first.is_empty() and _jobs.is_empty()):
+	var first_only := _crowd_waits()
+	while not (_jobs_first.is_empty() and (first_only or _jobs.is_empty())):
 		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
 		var job: Callable = _jobs_first.pop_front() if not _jobs_first.is_empty() else _jobs.pop_front()
 		if job.is_valid():
@@ -570,7 +660,7 @@ static func _scene(file: String) -> Node3D:
 ## their build shapes) sit in memory only while a figure is being dressed. A dressed outfit is kept ready-made (_made).
 static var _pinned := {}
 static func _sweep() -> void:
-	if _joining > 0 or not (_jobs.is_empty() and _jobs_first.is_empty() and _waiting.is_empty()):
+	if busy():
 		return
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		var kb := 0
@@ -710,6 +800,11 @@ func _ready_bytes() -> void:
 	_fit = (HEIGHT / mh if mh > 0.01 else 1.0 / _ratio) * _scale
 	_give_gaits()
 	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
+	# The KayKit figure is raised for legs its build lengthens (rig_visual.gd _shape_from); this body's legs are its own
+	# length, so it would hover by that much: it stands on the ground instead.
+	var rig := _rv.get(&"_rig") as Node3D
+	if rig != null:
+		position.y -= rig.position.y
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_tint = _look_tint() if _mod else {}
 		_cel(mi, _hull())
@@ -722,13 +817,13 @@ func _ready_bytes() -> void:
 			for mi in scene.find_children("*", "MeshInstance3D", true, false):
 				mi.set_meta(&"mj_mesh", mi.mesh)
 				mi.mesh = null
-		_get("mod_wear.json", _wear)
+		_fetch_file("mod_wear.json", _wear)
 	else:
 		_take_over()
 		_springs()
 	sync()
 	if WEAPONS.has(_id) and is_instance_valid(_rv.get(&"_weapon")):
-		_get("weapons.json", _weapon_table)
+		_fetch_file("weapons.json", _weapon_table)
 	elif WEAPONS.has(_id):
 		# No game weapon in the hand (Jamsheed's gear is built by his dress script): a stand-in where the game puts one.
 		var att := BoneAttachment3D.new()
@@ -747,7 +842,7 @@ func _ready_bytes() -> void:
 		stand.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0333, 0))
 		holder.add_child(stand)
 		_stand_in = stand
-		_get("weapons.json", _weapon_table)
+		_fetch_file("weapons.json", _weapon_table)
 	if ("--mjstage" in OS.get_cmdline_user_args() and _id == "char_heir") or ("--mjstage=" + _id) in OS.get_cmdline_user_args():
 		_stage()
 	print("MJ figure on %s: %d bones copied, hip ratio %.2f, fit %.3f" % [_id, _pairs.size() / 2, _ratio, _fit])
@@ -783,6 +878,8 @@ func _kk_rel() -> Transform3D:
 
 ## Hide the KayKit body and gear; move what the hands hold onto the model's hands.
 func _take_over() -> void:
+	if _mod and _rv.get(&"_rig") is Node3D:  # rig.json's leg shapes sink or raise the KayKit body; this one has its own legs
+		(_rv.get(&"_rig") as Node3D).position.y = 0.0
 	var moved: Array = []
 	for c in _kk.get_children():
 		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or (_slim and not _dressed)):
@@ -855,7 +952,7 @@ func _gear_k(att: BoneAttachment3D) -> float:
 static var _twos := -1
 var _held_t := 0
 func sync() -> void:
-	if not _veiled.is_empty() and not _taken and Time.get_ticks_msec() - _veil_t > VEIL_MS:
+	if not _veiled.is_empty() and not _taken and Time.get_ticks_msec() - _veil_t > (VEIL_MS if _in_duel() else VEIL_LAND_MS):
 		_unveil()
 	if _msk == null:
 		return
@@ -872,8 +969,25 @@ func sync() -> void:
 	for p in range(0, _pairs.size(), 2):
 		_msk.set_bone_pose_rotation(_pairs[p], _kk.get_bone_pose_rotation(_pairs[p + 1]))
 	_msk.set_bone_pose_position(_hm, _mrest + (_kk.get_bone_pose_position(_hk) - _krest) * _ratio)
+	if _mod:
+		_stand()
 	if not _arms.has(-1) and _lib_mj == null:
 		_arms_in()
+
+
+## A wide or crouched stance of KayKit's short legs puts longer ones through the ground: the hips rise by as much as the
+## lower foot is under where it stands at rest. A foot in the air is left alone.
+var _feet: Array = []  # [left bone, right bone, their height at rest]
+func _stand() -> void:
+	if _feet.is_empty():
+		_feet = [_msk.find_bone("foot.l"), _msk.find_bone("foot.r"), 0.0]
+		if _feet[0] >= 0 and _feet[1] >= 0:
+			_feet[2] = _msk.get_bone_global_rest(_feet[0]).origin.y
+	if _feet[0] < 0 or _feet[1] < 0:
+		return
+	var under: float = _feet[2] - minf(_msk.get_bone_global_pose(_feet[0]).origin.y, _msk.get_bone_global_pose(_feet[1]).origin.y)
+	if under > 0.0:
+		_msk.set_bone_pose_position(_hm, _msk.get_bone_pose_position(_hm) + Vector3(0, under, 0))
 
 
 ## KayKit's clips hold the arms well out from a wide chibi body; on the model's slim one they float. Each upper arm is
@@ -935,7 +1049,7 @@ func _tier_blade() -> void:
 	if not Items.WEAPONS.has(wid) or not is_instance_valid(_rv.get(&"_weapon")):
 		return
 	_wname = "%s_t%d" % [Items.WEAPONS[wid].family, Items.tier(wid)]
-	_get("weapons.json", _weapon_table)
+	_fetch_file("weapons.json", _weapon_table)
 
 
 func _weapon_name() -> String:
@@ -957,13 +1071,15 @@ func _weapon_table() -> void:
 		print("MJ weapon table: %d bytes, no row for %s" % [b.size(), _weapon_name()])
 		return
 	_wrow = t[_weapon_name()]
-	_get("wpn_%s.glb" % _weapon_name(), _weapon_model)
+	_fetch_file("wpn_%s.glb" % _weapon_name(), _weapon_model)
 
 
 var _wrow := {}
 var _stand_in: MeshInstance3D
 ## How tall a model stands, in KayKit skeleton units (the hero in its gear), before rig.json's per-figure scales.
 const HEIGHT := 2.2
+const DRAWN_MOST := 1.3  # a drawn weapon's largest scale, and its smallest
+const DRAWN_LEAST := 1.0
 const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
 const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
 
@@ -992,6 +1108,9 @@ func _weapon_model() -> void:
 		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
 		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
 		k = length_scale
+	elif _mod and _wname != "":
+		k = _drawn_size(old, _wrow)  # drawn as one thing: its own proportions, the old reach
+		fitted = rot.scaled(Vector3.ONE * k)
 	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
@@ -1006,13 +1125,16 @@ func _weapon_model() -> void:
 	for i in plus:
 		var stud := MeshInstance3D.new()
 		stud.name = "Stud%d" % i
-		var bm := BoxMesh.new()
-		bm.size = Vector3.ONE * len_ * 0.05
+		var bm := SphereMesh.new()  # round, like every stud (ART_BIBLE_CEL.md section 10)
+		bm.radius = len_ * 0.028
+		bm.height = bm.radius * 2.0
+		bm.radial_segments = 8
+		bm.rings = 4
 		stud.mesh = bm
 		var sm := Mats.fresh({"albedo_color": Color(1.0, 0.42, 0.1)})
 		sm.resource_name = "ember_stud"
 		stud.material_override = sm
-		stud.transform = Transform3D(rot.inverse() * Basis(Vector3.UP, PI / 4.0) * Basis(Vector3.RIGHT, PI / 4.0), g + ax * len_ * (0.2 + 0.085 * i))
+		stud.transform = Transform3D(rot.inverse(), g + ax * len_ * (0.2 + 0.085 * i))
 		scene.add_child(stud)
 		_cel(stud, false)
 	if _mod and _hero:
@@ -1023,9 +1145,54 @@ func _weapon_model() -> void:
 	print("MJ weapon %s in %s's hand (x%.2f)" % [_weapon_name(), _id, k])
 
 
-## The ink outline pushes a copy of the mesh out along its normals; the generated meshes split their normals at every seam
-## and shard, so the copy tears into spikes. Here every vertex at one place gets the average normal of that place (and the
-## cel light reads the same calmer normals). `--mjsharp` keeps the model's own normals, for comparison.
+## What the other hand holds from the figure's old kit; `hide` puts it away.
+func _offhand_old(hide_it: bool) -> MeshInstance3D:
+	var old: MeshInstance3D = null
+	for n in find_children("*", "BoneAttachment3D", true, false):
+		if (n as BoneAttachment3D).bone_name == "handslot.l":
+			for c in n.find_children("*", "MeshInstance3D", true, false):
+				old = c as MeshInstance3D if old == null else old
+				if hide_it:
+					(c as MeshInstance3D).visible = false
+	return old
+
+
+## The hero's shield, when the wear table names a model for it (`shields`); the older shields are not drawn on this body.
+func _shield() -> void:
+	var t: Variant = JSON.parse_string((_bytes.get("mod_wear.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	var eq: Dictionary = _rv.get(&"_eq") if _rv.get(&"_eq") is Dictionary else {}
+	var what := str((t.get("shields", {}) as Dictionary).get(str(eq.get("shield", "")), "")) if t is Dictionary else ""
+	if what != "":
+		_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % what, _offhand_model.bind(what)))
+
+
+## The same for what the outfit names for the other hand: it takes the place of the old one held there.
+func _offhand_model(what: String) -> void:
+	var t: Variant = JSON.parse_string((_bytes.get("weapons.json", PackedByteArray()) as PackedByteArray).get_string_from_utf8())
+	var old := _offhand_old(false)
+	var scene := _scene("wpn_%s.glb" % what)
+	if old == null or old.mesh == null or scene == null or not (t is Dictionary) or not (t as Dictionary).has(what):
+		return
+	var holder := Node3D.new()
+	holder.name = "MJOffhand"
+	var k := _drawn_size(old, t[what])
+	holder.transform = old.transform * Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO)
+	old.get_parent().add_child(holder)
+	holder.add_child(scene)
+	for mi in scene.find_children("*", "MeshInstance3D", true, false):
+		_cel(mi, not _light)
+	old.visible = false
+
+
+## How large a drawn weapon is held: its tip where the old one's was, within what a hand can hold.
+func _drawn_size(old: MeshInstance3D, row: Dictionary) -> float:
+	return clampf(old.mesh.get_aabb().end.y / maxf(0.01, float(row.tip)), DRAWN_LEAST, DRAWN_MOST)
+
+
+## The generated meshes split their normals at every seam and shard. Here every vertex at one place gets the average
+## normal of that place, for the cel light to read. `--mjsharp` keeps the model's own normals, for comparison. The ink
+## line's directions (ink_line.gd) are worked out here too, over the whole mesh: a rigid model carries them in CUSTOM0,
+## a skinned piece in the mesh's meta `ink` until _merge makes the line its own mesh.
 static func _smooth(m: MeshInstance3D) -> void:
 	var src := m.mesh as ArrayMesh
 	if src == null:
@@ -1034,8 +1201,17 @@ static func _smooth(m: MeshInstance3D) -> void:
 	for bi in src.get_blend_shape_count():  # the build sliders stay (their own normals are left as made)
 		out.add_blend_shape(src.get_blend_shape_name(bi))
 	out.blend_shape_mode = src.blend_shape_mode
+	var all: Array = []
 	for si in src.get_surface_count():
-		var arr := src.surface_get_arrays(si)
+		all.append(src.surface_get_arrays(si))
+	var inked := Mats.cel()
+	for arr in all:
+		var np: Variant = arr[Mesh.ARRAY_NORMAL]
+		inked = inked and np != null and (np as PackedVector3Array).size() == (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var ink: Array = InkLine.dirs(all) if inked else []
+	var bent := false
+	for si in src.get_surface_count():
+		var arr: Array = all[si]
 		var bs := src.surface_get_blend_shape_arrays(si)
 		for b in bs:
 			(b as Array)[Mesh.ARRAY_TANGENT] = null
@@ -1053,8 +1229,16 @@ static func _smooth(m: MeshInstance3D) -> void:
 			nor[i] = n.normalized() if n.length_squared() > 1e-12 else nor[i]
 		arr[Mesh.ARRAY_NORMAL] = nor
 		arr[Mesh.ARRAY_TANGENT] = null
-		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs)
+		var flags := 0
+		if arr[Mesh.ARRAY_BONES] != null:
+			bent = true
+		elif inked:
+			arr[Mesh.ARRAY_CUSTOM0] = InkLine.bytes(ink[si])
+			flags = Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		out.add_surface_from_arrays(src.surface_get_primitive_type(si), arr, bs, {}, flags)
 		out.surface_set_material(si, src.surface_get_material(si))
+	if bent and inked:
+		out.set_meta(&"ink", ink)
 	m.mesh = out
 
 
@@ -1134,12 +1318,9 @@ func _hull() -> bool:
 	return _hero or not _light
 
 
-# At street distances the ink pass costs a second draw for every swatch.
-# Change only instance overrides, never the shared outfit. Hysteresis keeps
+# At street distances the ink line is left out. Hysteresis keeps
 # a villager standing at the threshold from switching on every frame.
 var _far_coat := false
-var _street_mats: Array = []
-static var _plain := {}
 func street_lod(distance_sq: float) -> void:
 	if not _taken or _light or not _mod or not Mats.cel():
 		return
@@ -1147,21 +1328,10 @@ func street_lod(distance_sq: float) -> void:
 	if far_now == _far_coat:
 		return
 	_far_coat = far_now
-	if _street_mats.is_empty():
-		for mi: MeshInstance3D in _mod_meshes:
-			if mi.mesh == null:
-				continue
-			for i in mi.mesh.get_surface_count():
-				var ink := mi.get_surface_override_material(i)
-				if ink == null or ink.next_pass == null:
-					continue
-				if not _plain.has(ink):
-					var plain := Mats.copy(ink)
-					plain.next_pass = null
-					_plain[ink] = plain
-				_street_mats.append([mi, i, ink, _plain[ink]])
-	for row in _street_mats:
-		row[0].set_surface_override_material(row[1], row[3] if far_now else row[2])
+	for mi: MeshInstance3D in _mod_meshes:
+		var ink := mi.get_node_or_null(^"MJInk") as MeshInstance3D
+		if ink != null:
+			ink.visible = not far_now
 
 
 ## Phone-light: a dressed figure's joined mesh (the build baked in), its skin, materials and the bones its pieces added,
@@ -1220,7 +1390,8 @@ func _keep_made_now() -> void:
 	var mats: Array = []
 	for si in mi.mesh.get_surface_count():
 		mats.append(mi.get_surface_override_material(si))
-	_made[_made_key] = {"mesh": mi.mesh, "skin": mi.skin, "mats": mats, "bones": bones}
+	var ink := mi.get_node_or_null(^"MJInk") as MeshInstance3D
+	_made[_made_key] = {"mesh": mi.mesh, "ink": ink.mesh if ink != null else null, "skin": mi.skin, "mats": mats, "bones": bones}
 	_made_order.erase(_made_key)
 	_made_order.append(_made_key)
 	while _made_order.size() > (MADE_MAX if _light else MADE_MAX_DESK):
@@ -1252,6 +1423,8 @@ func _wear_made(made: Dictionary) -> void:
 	_msk.add_child(joined)
 	joined.skin = made.skin
 	joined.skeleton = joined.get_path_to(_msk)
+	if made.ink != null:
+		_ink_on(joined, made.ink)
 	_mod_meshes.append(joined)
 	_wear_src += ", ready-made"
 	_made_order.erase(_made_key)
@@ -1272,11 +1445,14 @@ func _wear() -> void:
 		if _making.has(_made_key):  # another figure is dressing in this very outfit: wait for its mesh
 			(_making[_made_key] as Array).append(_wear)
 			return
+		if _light and not _making.is_empty() and not _comes_first(self):
+			_line.append(_wear)
+			return
 		_making[_made_key] = []
 		_maker = true
 	_mod_left = pieces.size()
 	for pc in pieces:
-		_get("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
+		_fetch_file("mod_%s.glb" % pc, _piece.bind("mod_%s.glb" % pc))
 	if pieces.is_empty():
 		_worn()
 
@@ -1558,20 +1734,36 @@ func _finish(t_worn: int) -> void:
 	_take_over()
 	if _hero:
 		_tier_blade()
+		_shield()
+	elif _man_outfits.get(str(_rv.get(&"_rig_kind"))) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
+		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
+		_wname = str(_man_outfits[str(_rv.get(&"_rig_kind"))].get("weapon", ""))
+		if _wname != "":
+			_fetch_file("weapons.json", _weapon_table)
+		var other: Variant = _man_outfits[str(_rv.get(&"_rig_kind"))].get("offhand")
+		if other is String and other == "":
+			_offhand_old(true)
+		elif other is String:
+			_fetch_file("weapons.json", func() -> void: _fetch_file("wpn_%s.glb" % other, _offhand_model.bind(other)))
 	_taken = true
 	visible = true
-	if not _mine:  # a foe in a duel: these figures stand taller than the pack ones, so the camera stands back (duel.gd set_tall)
-		var up: Node = get_parent()
-		while up != null and not Run.is_duel(up):
-			up = up.get_parent()
-		if up != null:
-			up.call(&"set_tall", _scale + 0.1)
+	if not _mine:
+		_fit_duel()
 	_apply_lib()
 	sync()
 	if "--mjdebug" in OS.get_cmdline_user_args():
 		print("MJ mode %s (%s): %s, scale %.2f" % [_id, _rv.get(&"_rig_kind"), ("phone-light (no spring bones%s)" % ("" if _hull() else ", no ink hull")) if _light else "full (spring bones, ink hull)", _scale])
 	# _pump releases unused pieces at the end of the last queued job.
 	print("MJ modular %s: %s, %d meshes, build %s; glTF read %d ms so far, dressing %d ms" % [_id, _wear_src, _mod_meshes.size(), build, _ms, Time.get_ticks_msec() - t_worn])
+
+
+## A foe in a duel, now dressed: the camera is fitted to its height (duel.gd fit_camera).
+func _fit_duel() -> void:
+	var up: Node = get_parent()
+	while up != null and not Run.is_duel(up):
+		up = up.get_parent()
+	if up != null:
+		up.call(&"fit_camera")
 
 
 ## One mesh for the whole dressed figure: every worn piece and what is left of the body, joined into one ArrayMesh with
@@ -1644,7 +1836,7 @@ func _merge() -> void:
 				var blank: Array = []
 				for s in shapes.size():
 					blank.append([PackedVector3Array(), PackedVector3Array()])
-				groups[key] = {"mat": part[1], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "uv": PackedVector2Array(),
+				groups[key] = {"mat": part[1], "pos": PackedVector3Array(), "nor": PackedVector3Array(), "ink": PackedVector3Array(), "inked": part[5], "uv": PackedVector2Array(),
 					"paint": PackedColorArray(), "has_uv": false, "bones": PackedInt32Array(), "w": PackedFloat32Array(), "idx": PackedInt32Array(), "bs": blank}
 			var g: Dictionary = groups[key]
 			var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -1657,6 +1849,9 @@ func _merge() -> void:
 			var gn: PackedVector3Array = g.nor
 			gn.append_array(nor)
 			g.nor = gn
+			var gk: PackedVector3Array = g.ink
+			gk.append_array(part[4])
+			g.ink = gk
 			if arr[Mesh.ARRAY_COLOR] != null:
 				var colors: PackedColorArray = g.paint
 				colors.append_array(arr[Mesh.ARRAY_COLOR])
@@ -1726,6 +1921,7 @@ func _merge() -> void:
 	var joined := MeshInstance3D.new()
 	joined.name = "MJMerged"
 	var mats: Array = []
+	var line := {}  # the ink line's own mesh, gathered from every surface that has one
 	for key in groups:
 		var g: Dictionary = groups[key]
 		var arr: Array = []
@@ -1772,6 +1968,8 @@ func _merge() -> void:
 				bs.append(one)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
 		out.surface_set_material(mats.size(), g.mat)
+		if g.inked:
+			InkLine.gather(line, arr, g.ink, wide)
 		mats.append(g.mat)
 		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
@@ -1789,6 +1987,8 @@ func _merge() -> void:
 	_msk.add_child(joined)
 	joined.skin = skin
 	joined.skeleton = joined.get_path_to(_msk)
+	if not line.is_empty():
+		_ink_on(joined, InkLine.mesh(line, wide))
 	var left := 0
 	for mi in taken:
 		_mod_meshes.erase(mi)
@@ -1803,7 +2003,32 @@ func _merge() -> void:
 			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
 
 
-## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays];
+## The ink line of a joined figure: a mesh of its own, bent by the same skeleton (Mats.FIGHULL pushes it out along its
+## normals, which are ink_line.gd's directions). One draw for the whole figure, however many colours it wears.
+static func _ink_on(joined: MeshInstance3D, mesh: ArrayMesh) -> void:
+	var ink := MeshInstance3D.new()
+	ink.name = "MJInk"
+	ink.mesh = mesh
+	ink.material_override = Looks.hull(0.0)
+	ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	joined.add_child(ink)
+	ink.skin = joined.skin
+	ink.skeleton = ink.get_path_to(joined.get_node(joined.skeleton))
+
+
+## A textured material's twin for a joined figure, whose ink line is a mesh of its own.
+static var _joined_mats := {}
+static func _joined_look(mat: Material) -> Material:
+	var id := mat.get_instance_id()
+	if not _joined_mats.has(id):
+		var twin := Mats.copy(mat)
+		twin.next_pass = null
+		_joined_mats[id] = [mat, twin]
+	return _joined_mats[id][1]
+
+
+## One mesh's surfaces for _merge, each as [key, the material it is drawn with, arrays, shape arrays, the ink line's
+## directions, whether it has an ink line];
 ## empty when the mesh cannot be joined (not triangles, no bones, or a shape without its own points and normals).
 func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 	var parts: Array = []
@@ -1825,6 +2050,7 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 		var active := mi.get_active_material(si)
 		if active == null:
 			return []
+		var inked := active.next_pass != null
 		# Preserve textures and their UVs. Each imported material already has
 		# separate vertices along its boundaries, so dyes cannot bleed.
 		if active.has_meta(&"mj_rgb"):
@@ -1832,6 +2058,8 @@ func _merge_parts(mi: MeshInstance3D, src: ArrayMesh) -> Array:
 			paint.resize(n)
 			paint.fill(active.get_meta(&"mj_rgb"))
 			arr[Mesh.ARRAY_COLOR] = paint
-			active = _paint(active.next_pass != null, active.get_meta(&"mj_ember"))
-		parts.append([active.get_instance_id(), active, arr, bs])
+			active = _paint(active.next_pass != null and not _lean, active.get_meta(&"mj_ember"))
+		elif inked and _lean:
+			active = _joined_look(active)
+		parts.append([active.get_instance_id(), active, arr, bs, src.get_meta(&"ink")[si] if src.has_meta(&"ink") else arr[Mesh.ARRAY_NORMAL], inked and _lean])
 	return parts

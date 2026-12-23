@@ -48,6 +48,8 @@ func press(index: int, pos: Vector2) -> void:
 	var size := h.size
 	if world.get("war") != null and world.war.press(h, pos):
 		return
+	if (world is Overworld or world is World) and h._part("mini").press(pos):
+		return
 	if world.get("war") == null and h._tap(_moves(), 6.0).has_point(pos):
 		h.open("moves")
 		return
@@ -113,7 +115,7 @@ func draw_title(s: Vector2) -> void:
 		if int(dd.loop) > 0:
 			stats += "     Ascension %d" % dd.loop
 		h._art_title = true
-		LookUi.title(h, s, h._font, h._clock, stats, ("Build %d" % h.build) + ("" if Run.test_start == "" else "     TEST SAVE: %s" % Run.test_script().call(&"title", Run.test_start)), Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
+		LookUi.title(h, s, h._font, h._clock, stats, ("Build %d" % h.build) + ("" if Run.test_start == "" else "     TEST SAVE: %s" % Run.test_script().call(&"title", Run.test_start)), null if Look.cel() else Art.tex("ui_title_backdrop", BACKDROP_PX_SAFE if Look.lean() else BACKDROP_PX))
 		_draw_war_button()
 		return
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.3))
@@ -243,6 +245,9 @@ func draw(s: Vector2) -> void:
 		h.draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
 		h.draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
 
+	if world is Overworld or world is World:
+		h._part("mini").draw()
+
 	var prompt: String = world.prompt()
 	if not Look.touch():
 		# Mouse and keyboard: no thumb buttons; the key and the word, low and centred.
@@ -302,7 +307,7 @@ func draw(s: Vector2) -> void:
 				label = ("Collect %d garlic" % tk.gold) if int(tk.have) >= int(tk.need) else ("%s  ·  %d garlic" % [label, tk.gold])
 		if gd != null:
 			var action := "Story" if detour else "Track job"
-			label += "     " + (action if Look.touch() else "[T] " + action)
+			label += "     " + (action if Look.touch() else Look.keyed("[{T}] ") + action)
 			job_rect = Rect2(38, 120, 426, 31)
 			if detour:
 				h.draw_rect(job_rect, Color(0.13, 0.055, 0.06, 0.9))
@@ -341,6 +346,8 @@ func draw(s: Vector2) -> void:
 				var r: float = 17.0 * k * float(o[1])
 				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
 						at - dir * r * 0.6 - side * r * 0.8]), o[0])
+	if world.get("hints") != null:
+		world.hints.draw(h)
 	if bld != null and h._can_build():
 		bld.wheel.draw(h)
 
@@ -406,7 +413,7 @@ func _draw_clan() -> void:
 		if not Look.touch():
 			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	if cl != null and cl.planting and Look.cel():
-		var tip: String = cl.hint() + ("" if Look.touch() else "     C: back")
+		var tip: String = cl.hint() + ("" if Look.touch() else Look.keyed("     {C}: back"))
 		var r := Rect2(maxf(h.size.x * 0.5 - 260.0, 480.0), 104, 520, 74)
 		InkUi.slip(h, r)
 		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.why == "" else InkUi.RED)
@@ -414,7 +421,7 @@ func _draw_clan() -> void:
 		InkUi.words(h, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
 	elif cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
-		h._text(cl.hint() + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
+		h._text(cl.hint() + ("" if Look.touch() else Look.keyed("     {C}: back")), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
 
 
 func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
@@ -426,8 +433,7 @@ func _draw_build(s: Vector2, bld: Variant, b: Dictionary) -> void:
 		# Left of the MOVES card; the wheel says the same itself while it is open.
 		if not bld.wheel.on:
 			h._text(bld.status(), Vector2(mid - 60.0, 124), 20, hue)
-			h._text("Click: place     Drag: lay a run     Hold B or right mouse: wheel     Tap B: done" if bld.mouse
-				else "X: place     Right stick, pressed and held: wheel     Pressed once: done", Vector2(mid - 60.0, 150), 14, Color(1, 1, 1, 0.75), true, 620.0)
+			h._text("X: place     LT: take down     Hold R3, right stick: wheel     Tap R3: done" if Look.pad() else "Click: place     Drag: lay a run     Hold B or right mouse: wheel     Tap B: done", Vector2(mid - 60.0, 150), 14, Color(1, 1, 1, 0.75), true, 620.0)
 	else:
 		for i in bar.size():
 			var id: String = bld.order()[i]
@@ -457,7 +463,7 @@ func _draw_dash(r: Rect2) -> void:
 			InkUi.stroke(h, Rect2(x - 22, h.size.y - 66, 440, 42), InkUi.INK, 6, 0.78)
 		else:
 			h.draw_rect(Rect2(x - 8, h.size.y - 63, 400, 36), Color(0.055, 0.04, 0.05, 0.78))
-		h._text("WASD  move    E  interact    SHIFT  dash    SPACE  jump", Vector2(x, h.size.y - 39.0), 16, Color.WHITE, false, 384)
+		h._text("X  interact    B  dash    A  jump    START  menus" if Look.pad() else "WASD  move    E  interact    SHIFT  dash    SPACE  jump", Vector2(x, h.size.y - 39.0), 16, Color.WHITE, false, 384)
 		return
 	if h._builder() == null or not h._builder().active:
 		_draw_jump(h._buttons().jump)
@@ -493,7 +499,22 @@ func _seal(r: Rect2, sign_: String, label: String, key: String, lit := false, al
 	h._text(label, Vector2(at.x, r.end.y - 4), 15, Color(1, 1, 1, alpha), true, r.size.x)
 	if key != "" and not Look.touch():
 		InkUi.seal(h, at + Vector2(23, 20), 10.0, "", false, InkUi.PAPER)
-		InkUi.words(h, h._font, key, at + Vector2(19 if key != "I" else 21, 25), 13)
+		if Look.pad():
+			_pad_key(key, at + Vector2(23, 20))
+		else:
+			InkUi.words(h, h._font, key, at + Vector2(19 if key != "I" else 21, 25), 13)
+
+
+## The pad's button for a key, on its scrap of paper: its letters, or an arrow for the d-pad.
+func _pad_key(key: String, at: Vector2) -> void:
+	var name := Look.key(key)
+	var way: Variant = {"D-pad up": Vector2.UP, "D-pad left": Vector2.LEFT, "D-pad right": Vector2.RIGHT, "D-pad down": Vector2.DOWN}.get(name)
+	if way == null:
+		InkUi.words(h, h._font, name, at + Vector2(0, 4 if name.length() > 1 else 5), 11 if name.length() > 1 else 13, InkUi.INK, -1.0, true)
+		return
+	var d: Vector2 = way
+	var side := Vector2(-d.y, d.x)
+	h.draw_colored_polygon(PackedVector2Array([at + d * 6.0, at - d * 4.0 + side * 5.5, at - d * 4.0 - side * 5.5]), InkUi.INK)
 
 
 ## A thumb button (DASH, JUMP): a seal in the cel look, a box before it.

@@ -58,14 +58,16 @@ static func mesh(key: String) -> Mesh:
 		"trunk": m = MeshKit.lathe([[0.34, 0.0], [0.23, 0.4], [0.18, 2.2], [0.1, 3.0], [0.0, 3.1]], 7)
 		# The cel look's own trees and rocks on the desktop tier (overworld_dress.gd): a scattered tree is trunk and crown in one mesh there.
 		"oak0", "oak1", "oak2", "pine0", "pine1": m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)
-		"dead", "dead1", "dead2" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
-		"rock", "rock1" when dressed(): m = dress().rock(key)
+		"dead1" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
+		# Drawn in Blender (tools/land_parts.py): pines bent by the wind, and gritstone.
+		"dead", "dead2", "rock", "rock1", "rock2" when dressed():
+			m = spots().scatter_mesh({"dead": "pine_wind", "dead2": "pine_low", "rock": "rock_grit_1", "rock1": "rock_grit_2", "rock2": "rock_grit_3"}[key])
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
 		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
 		"stump": m = MeshKit.lathe([[0.36, 0.0], [0.3, 0.5], [0.0, 0.52]], 7)
 		"rock": m = MeshKit.lathe([[0.0, 0.0], [1.0, 0.05], [0.92, 0.6], [0.5, 1.1], [0.0, 1.25]], 6)
-		"ore": m = MeshKit.lathe([[0.0, 0.0], [0.2, 0.15], [0.0, 0.42]], 4)
+		"ore": m = MeshKit.lathe([[0.1, 0.0], [0.21, 0.09], [0.2, 0.24], [0.11, 0.35], [0.0, 0.38]], 7)  # a round nugget, no diamond
 		"reed": m = MeshKit.lathe([[0.05, 0.0], [0.035, 1.3], [0.07, 1.45], [0.0, 1.7]], 4)
 		"herb": m = MeshKit.lathe([[0.0, 0.0], [0.05, 0.05], [0.03, 0.34], [0.17, 0.42], [0.0, 0.5]], 6)
 		"roof": m = MeshKit.lathe([[5.6, 0.0], [0.0, 2.9]], 4)
@@ -99,7 +101,7 @@ static func mesh(key: String) -> Mesh:
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
 			if dressed():
-				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_ASH, LEAF_LIFT))
+				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_LEAF, LEAF_LIFT))
 			else:
 				m = MeshKit.merge([[
 					[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
@@ -177,6 +179,26 @@ static func dress() -> GDScript:
 	if _dress == null:
 		_dress = load("res://scripts/overworld_dress.gd")
 	return _dress
+
+
+## The cel look's town drawn on that tier (overworld_cel_town.gd), loaded the same way.
+static var _town: GDScript
+
+
+static func town() -> GDScript:
+	if _town == null:
+		_town = load("res://scripts/overworld_cel_town.gd")
+	return _town
+
+
+## The marked places' own shapes on that tier (overworld_spots.gd), loaded the same way.
+static var _spots: GDScript
+
+
+static func spots() -> GDScript:
+	if _spots == null:
+		_spots = load("res://scripts/overworld_spots.gd")
+	return _spots
 
 
 ## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.

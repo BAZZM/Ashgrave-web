@@ -115,9 +115,7 @@ func _desk_origin() -> Vector2:
 
 
 func _alert_rect(i: int) -> Rect2:
-	var o: Dictionary = duel.others[i]
-	var x := 250.0 if float(o.side) < 0.0 else size.x - 250.0 - 96.0
-	return Rect2(x, 130 + (i / 2) * 110.0, 96, 96)
+	return _gread().disc_rect(duel, i, size)
 
 
 func _menu_rects() -> Array:
@@ -282,6 +280,22 @@ func _read() -> GDScript:
 	if _read_script == null:
 		_read_script = load("res://scripts/duel_read.gd")
 	return _read_script
+
+
+## duel_group_read.gd (the guides of a fight with more than one foe), loaded at the first frame of a group fight; null in any other.
+var _gread_script: GDScript
+
+
+func _gread() -> GDScript:
+	if _gread_script == null and duel.group != null:
+		_gread_script = load("res://scripts/duel_group_read.gd")
+		_gread_script.call(&"begin", duel)
+	return _gread_script
+
+
+## Flanks stand beside the mark: the group's guides are drawn, and take the place of the mark's own word plate.
+func _crowd() -> bool:
+	return duel.group != null and not duel.others.is_empty()
 
 
 ## The parry window opened (duel_fx.gd window_open).
@@ -580,8 +594,11 @@ func _draw() -> void:
 		draw_rect(Rect2(0, s.y - bars, s.x, bars), Color.BLACK)
 
 	var ui: float = 1.0 - clampf(duel.cinematic * 2.0, 0.0, 1.0)
+	var crowd := _crowd()
 	if ui > 0.01 and not _result_shown:
 		_draw_meters(s)
+		if crowd:
+			_gread().draw(self, duel, s, _clock)
 		_draw_telegraph(s)
 		if not duel.grade.is_empty() and (duel.grade.has("pin") or Time.get_ticks_msec() - int(duel.grade.ms) < 1300):
 			_read().grade(self, duel, s)
@@ -625,7 +642,7 @@ func _draw() -> void:
 
 
 func _draw_banners(s: Vector2) -> void:
-	var by := s.y * 0.3
+	var by := maxf(s.y * 0.3, 242.0) if _crowd() else s.y * 0.3  # clear of the beat strip
 	for b in _banners:
 		var k2: float = b.age / b.life
 		var bc: Color = b.color
@@ -662,9 +679,11 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		if duel.can_spare:
 			_text("OR HOLD BLOCK TO STAY YOUR HAND" if _buttons() or _desk() else "OR PRESS AND HOLD TO STAY YOUR HAND", Vector2(s.x * 0.5, s.y * 0.62), 28, Color(0.7, 0.85, 1.0, 0.9))
 		if duel.def.display_name in ["The Hollow Regent", "The Usurper King"]:
-			_text("OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
+			_text("OR PRESS Y (SURGE) TO TAKE THE THRONE" if Look.pad() else "OR PRESS F (SURGE) TO TAKE THE THRONE" if _desk() else "OR TAP SURGE TO TAKE THE THRONE", Vector2(s.x * 0.5, s.y * 0.7), 26, Color(1.0, 0.6, 0.25, 0.9))
 		if duel.can_flood():
-			_text("OR PRESS Q (FLASK) TO OPEN THE SLUICE" if _desk() else "OR TAP THE FLASK TO OPEN THE SLUICE", Vector2(s.x * 0.5, s.y * 0.77), 26, Color(0.55, 0.78, 1.0, 0.9))
+			_text("OR PRESS LT (FLASK) TO OPEN THE SLUICE" if Look.pad() else "OR PRESS Q (FLASK) TO OPEN THE SLUICE" if _desk() else "OR TAP THE FLASK TO OPEN THE SLUICE", Vector2(s.x * 0.5, s.y * 0.77), 26, Color(0.55, 0.78, 1.0, 0.9))
+	elif _crowd():
+		pass  # duel_group_read.gd says STRIKE at the mark: the strip is where the plate would be
 	elif duel.e_state == Duel.EState.OPEN and duel.result == "" and duel.tutorial_hint == "" and duel.lock < 0.0:
 		if Look.cel() and Run.data.assist and duel.pvp.is_empty() and not duel.tutorial and duel.open_reason == "winded":
 			var left := clampf(duel.e_left() / float(duel.reward.get("open_span", 1.0)), 0, 1)
@@ -686,6 +705,19 @@ func _draw_prompts(s: Vector2, ui: float) -> void:
 		_draw_buttons()
 		if duel.paused:
 			_draw_pause(s)
+
+
+## The lowest HUD row the foe's name panel covers: the plate and the line under it, and in the cel look the attack's
+## name under those at every wind-up (_draw_attack_read). The duel camera keeps the foe's head below it (duel_fit.gd).
+static func panel_bottom() -> float:
+	return 194.0 if Look.cel() else 124.0
+
+
+## The beat strip of a group fight (duel_group_read.gd): in the cel look it has the row of the attack's name, else the
+## one under the panel. Its foot is what the camera keeps the group's heads below (duel_fit.gd `limit`).
+static func strip_rect(s: Vector2) -> Rect2:
+	var w := minf(s.x * 0.46, 600.0)
+	return Rect2((s.x - w) * 0.5, 146.0 if Look.cel() else 126.0, w, 48.0)
 
 
 func _draw_meters(s: Vector2) -> void:
@@ -732,7 +764,7 @@ func _draw_meters(s: Vector2) -> void:
 
 	draw_set_transform(Vector2.ZERO)
 	if duel.hit_combo >= 2:
-		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 190, s.y * 0.3), 38, Color(1.0, 0.9, 0.5))
+		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 190, 172.0 if _crowd() else s.y * 0.3), 38, Color(1.0, 0.9, 0.5))
 
 
 func _plate(r: Rect2, accent: Color, alpha := 1.0) -> void:
@@ -785,13 +817,14 @@ func _draw_cel_meters(s: Vector2) -> void:
 		_diamond(Vector2(51 + i * 24.0, 132), 9.0 if i == floor_now else 6.0,
 			BLOOD if i == floor_now else Color(BONE, 0.7 if i < floor_now else 0.25))
 	if duel.hit_combo >= 2:
-		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 150, s.y * 0.30), 38, BONE)
+		_text("%d HITS" % duel.hit_combo, Vector2(s.x - 150, 172.0 if _crowd() else s.y * 0.30), 38, BONE)
 
 
 ## Mouse and keyboard (a look, no touch screen): the thumb discs are drawn at half size in a cluster at the foot of the
 ## screen, each with its key, clear of the fighters. Their click areas move with them (`_hit_rects`).
 const DESK_K := 0.5
 const DESK_KEYS := {"dodge_l": "A", "dodge_r": "D", "block": "SPACE", "flask": "Q", "super": "F", "ranged": "R", "spell": "C"}
+const PAD_KEYS := {"dodge_l": "LB", "dodge_r": "RB", "block": "A", "flask": "LT", "super": "Y", "ranged": "B", "spell": "RT"}
 
 
 func _desk() -> bool:
@@ -806,7 +839,7 @@ func _desk_end(r: Dictionary) -> void:
 			continue
 		var rr: Rect2 = r[key]
 		var c := _desk_origin() + Vector2(rr.get_center().x, rr.end.y) * DESK_K + Vector2(0, 4)
-		var t: String = DESK_KEYS[key]
+		var t: String = PAD_KEYS[key] if Look.pad() else DESK_KEYS[key]
 		var w := body.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0, 0, 0, 0.8))
 		draw_string(body, c + Vector2(-w * 0.5, 12), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.ui("text", Color(1, 1, 1, 0.85)))
@@ -879,6 +912,8 @@ func _draw_buttons() -> void:
 	_text("SURGE", cs + Vector2(0, 8), 20, Color(1, 1, 1, 1.0 if full else 0.45))
 
 	var flasks := int(Run.data.potions)
+	if duel.group != null:
+		flasks = mini(flasks, maxi(int(duel.group.num("flasks")) - duel._group_flasks, 0))
 	var cf := _disc(r.flask, false, Color(0.4, 1.0, 0.55) if flasks > 0 else Color(0.5, 0.5, 0.5))
 	draw_polyline(PackedVector2Array([cf + Vector2(-8, -24), cf + Vector2(8, -24), cf + Vector2(8, -10), cf + Vector2(20, 14),
 		cf + Vector2(12, 24), cf + Vector2(-12, 24), cf + Vector2(-20, 14), cf + Vector2(-8, -10), cf + Vector2(-8, -24)]),
@@ -902,19 +937,7 @@ func _draw_buttons() -> void:
 	if desk:
 		_desk_end(r)
 	for i in duel.others.size():
-		var o: Dictionary = duel.others[i]
-		var ar := _alert_rect(i)
-		var ac := ar.get_center()
-		var warn: bool = float(o.tell) > 0.0
-		var acol := Color(1.0, 0.2, 0.15) if warn else Color(1.0, 0.8, 0.5)
-		draw_circle(ac, 48.0, Color(0, 0, 0, 0.45))
-		draw_circle(ac, 48.0, Color(acol.r, acol.g, acol.b, 0.35 + 0.3 * sin(_clock * 16.0) if warn else 0.12))
-		draw_arc(ac, 48.0, -PI * 0.5, -PI * 0.5 + TAU * clampf(float(o.hp) / (o.def as EnemyDef).max_hp, 0.0, 1.0), 40, acol, 5.0, true)
-		if warn:
-			_text("!", ac + Vector2(0, 20), 60, acol)
-		else:
-			_arrow(ac, Vector2.LEFT if float(o.side) < 0.0 else Vector2.RIGHT, Color(1, 1, 1, 0.8), 40.0, 5.0)
-		_text((o.def as EnemyDef).display_name, ac + Vector2(0, 70), 15, Color(1, 1, 1, 0.8))
+		_gread().disc(self, duel, i, _clock)
 	if duel.warded:
 		_text("WARDED", Vector2(size.x * 0.5, size.y - 190), 20, Color(0.6, 0.75, 1.0, 0.9))
 	var pc: Vector2 = r.pause.get_center()
@@ -934,11 +957,13 @@ func _draw_telegraph(s: Vector2) -> void:
 			var shield := PackedVector2Array([at + Vector2(-33, -35), at + Vector2(33, -35), at + Vector2(33, 6), at + Vector2(0, 38), at + Vector2(-33, 6), at + Vector2(-33, -35)])
 			draw_polyline(shield, SOOT, 12.0, true)
 			draw_polyline(shield, col, 5.0, true)
-		else:
+		elif not _crowd() or not _gread().veiled(duel):
 			_read().tell(self, duel, s, _clock, _win_flash)
+			if _crowd():
+				_gread().over_tell(self, duel, s)
 		_read().riposte(self, duel, s, _clock)
 		_read().lock_bar(self, duel, s, _clock)
-		if Look.cel() and duel.pvp.is_empty() and duel.e_state == Duel.EState.WINDUP:
+		if Look.cel() and duel.pvp.is_empty() and duel.e_state == Duel.EState.WINDUP and not _crowd():
 			_draw_attack_read(s)
 	# Once per save, seven seconds of a fight (not in `flags`, which are quest state): after the scripted tutorial, not
 	# over its boxes. The keys are those of _input; a mouse drag is a swipe (emulate_touch_from_mouse).
@@ -946,7 +971,7 @@ func _draw_telegraph(s: Vector2) -> void:
 		return
 	var since: float = duel.stats.time - duel.gesture_from
 	if duel.started and since < 7.0 and not _buttons():
-		_text("DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * 0.84), 22, Color(1, 1, 1, 0.85))
+		_text("RIGHT STICK CUTS  ·  LB / RB DODGE  ·  HOLD A TO BLOCK" if Look.pad() else "DRAG TO CUT  ·  A / D TO DODGE  ·  HOLD SPACE TO BLOCK" if _desk() else "SWIPE TO CUT  ·  TAP A SIDE TO DODGE  ·  HOLD STILL TO BLOCK", Vector2(s.x * 0.5, s.y * 0.84), 22, Color(1, 1, 1, 0.85))
 	elif since >= 7.0:
 		Run.data["gesture_hint"] = true
 
@@ -1003,7 +1028,7 @@ func _draw_tutorial(s: Vector2) -> void:
 		"block":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
-			msg = "KEEP HOLDING UNTIL THE HIT" if duel.blocking else ("HOLD SPACE TO BLOCK" if _desk() else ("HOLD THE SHIELD BUTTON" if _buttons() else "PRESS AND HOLD STILL TO BLOCK"))
+			msg = "KEEP HOLDING UNTIL THE HIT" if duel.blocking else ("HOLD A TO BLOCK" if Look.pad() else "HOLD SPACE TO BLOCK" if _desk() else ("HOLD THE SHIELD BUTTON" if _buttons() else "PRESS AND HOLD STILL TO BLOCK"))
 		"dodge":
 			if duel.e_state != Duel.EState.WINDUP:
 				return
@@ -1046,7 +1071,7 @@ func _draw_pause(s: Vector2) -> void:
 		_text(labels[i], r.get_center() + Vector2(0, 10), 28 if i == 0 else (18 if i in [1, 2, 5, 6] else 22), Color.WHITE)
 	var y := s.y * 0.3 + 4 * 78.0 + 40.0
 	if _desk():
-		_text("P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
+		_text("START resumes.  Strike and parry by flicking the right stick; LB and RB dodge, A blocks, LT drinks, Y surges." if Look.pad() else "P or ESC resumes.  Strike and parry by dragging the mouse; A and D dodge, SPACE blocks, Q drinks, F surges.", Vector2(s.x * 0.5, s.y * 0.3 - 26.0), 16, Color(1, 1, 1, 0.6))
 	_text("COMBOS WHILE THE ENEMY IS OPEN", Vector2(s.x * 0.5, y), 20, Color(1, 1, 1, 0.6))
 	var rows := [["FLURRY", [Vector2.LEFT, Vector2.RIGHT, Vector2.LEFT]], ["CLEAVE", [Vector2.LEFT, Vector2.LEFT, Vector2.RIGHT, Vector2.RIGHT]],
 		["TEMPEST", [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]]]
@@ -1131,4 +1156,4 @@ func _draw_result(s: Vector2) -> void:
 		_text("+%d XP" % g[1], row.position + Vector2(250, 29), 20, Color(1, 1, 1, ga), false)
 		_text(("LEVEL %d!" if g[3] else "Level %d") % g[2], row.position + Vector2(430, 29), 20, Color(0.5, 1.0, 0.6, ga) if g[3] else Color(1, 1, 1, ga * 0.7), false)
 	if _result_age > 0.8:
-		_text("CLICK, OR PRESS ENTER" if _desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, s.y * 0.92), 30, Color(1, 1, 1, 0.6 + 0.4 * sin(_clock * 4.0)))
+		_text("PRESS A TO CONTINUE" if Look.pad() else "CLICK, OR PRESS ENTER" if _desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, s.y * 0.92), 30, Color(1, 1, 1, 0.6 + 0.4 * sin(_clock * 4.0)))

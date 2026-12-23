@@ -20,6 +20,7 @@ const STEP_BATCH := 5
 const STEP_WATER := 6
 const STEP_DELF := 8
 const STEP_TOWN := 7
+const STEP_TOFF := 9
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -27,6 +28,8 @@ const TABLES := {
 	"quarry": [["rock", 0.28], ["rnode", 0.13], ["foe", 0.045], ["dead", 0.02]],
 	"ruins": [["wall", 0.22], ["rock", 0.08], ["rnode", 0.05], ["herb", 0.04], ["foe", 0.07], ["chest", 0.014], ["dead", 0.05], ["tnode", 0.03]],
 	"ashlands": [["dead", 0.14], ["rock", 0.1], ["tnode", 0.05], ["rnode", 0.04], ["herb", 0.035], ["foe", 0.06]],
+	"dale": [["tree", 0.3], ["tnode", 0.06], ["herb", 0.06], ["rock", 0.02], ["beast", 0.03]],
+	"moor": [["rock", 0.12], ["dead", 0.03], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.04], ["beast", 0.015]],
 }
 
 var ow: Overworld
@@ -234,7 +237,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 				rd = minf(rd, p.distance_to(a + d * t))
 			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
 			uv[i] = Vector2(smoothstep(4.2, 1.4, rd) if rd < 4.2 else 0.0, smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0)
-			uv2[i] = Vector2(0.0 if b in ["village", "meadow"] else 1.0, 1.0 if b == "ashlands" else 0.0)
+			uv2[i] = Vector2(0.0 if b in ["village", "meadow", "spa", "dale"] else 1.0, 1.0 if b == "ashlands" else 0.0)
 			verts[i] = Vector3(x, Land.height_in(x, z, b), z)
 			i += 1
 	return [verts, cols, uv, uv2]
@@ -381,7 +384,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "solids": [], "origin": origin, "trees": []}, "multi": {}, "parts": {}, "rng": rng,
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
-	if not Land.in_bounds(clampf(centre.x, -Land.X_MAX - 30, Land.X_MAX + 30), centre.y) and absf(centre.x) > Land.X_MAX + 30:
+	if centre.x < Land.X_MIN - 30.0 or centre.x > Land.X_MAX + 30.0:
 		job.steps = []
 	return job
 
@@ -428,6 +431,8 @@ func _do_step(step: Array) -> void:
 			ow.places._add_place(chunk, step[1])
 		STEP_BRIDGE:
 			var br: Rect2 = Land.BRIDGES[int(step[1])]
+			if br.position.x > Land.EAST_X:
+				return  # the Wharr's stone bridge: overworld_toff.gd
 			var deck := BoxMesh.new()
 			deck.size = Vector3(br.size.x, 0.4, br.size.y)
 			Kit._part(root, deck, Vector3(br.get_center().x, 0.55, br.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
@@ -441,6 +446,8 @@ func _do_step(step: Array) -> void:
 			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_DELF:
 			(load("res://scripts/overworld_delf.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_TOFF:
+			_toff().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
 			_step_batch()
 		STEP_WATER:
@@ -455,7 +462,7 @@ func _step_ground() -> void:
 	_tex_state = _tex_state or textured or _trees_textured()
 	_job.chunk.tex = textured
 	_job.chunk.ground = Kit._part(root, _ground_mesh(origin, textured), Vector3.ZERO, _ground_material(textured))
-	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
+	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0 or Land.wharr_dist(centre.x, minf(centre.y, 41.0)) < 44.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
 		else:
@@ -479,7 +486,19 @@ func _step_ground() -> void:
 		steps.append([STEP_TOWN])
 	if centre.distance_to(Land.DELF) < Land.DELF_R + Land.CHUNK:
 		steps.append([STEP_DELF])
+	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
+		steps.append([STEP_TOFF])
 	steps.append([STEP_BATCH])
+
+
+## The east land's buildings and rocks (overworld_toff.gd), loaded when a chunk of that land is first built.
+static var _toff_script: GDScript
+
+
+static func _toff() -> GDScript:
+	if _toff_script == null:
+		_toff_script = load("res://scripts/overworld_toff.gd")
+	return _toff_script
 
 
 ## One row of the five by five grid of scatter cells. Rows must run in order: they share
@@ -501,11 +520,13 @@ func _step_row(cz: int) -> void:
 		if not Land.in_bounds(p.x, p.y):
 			continue
 		var b := Land.biome(p.x, p.y)
-		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
+		if b == "village" or b == "spa" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
 		if p.distance_to(Land.DELF) < Land.DELF_R:
+			continue
+		if p.x > Land.EAST_X and not _toff().open(p):
 			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue
@@ -542,6 +563,7 @@ func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
 		Kit.dress().finish(_job)
+		Kit.spots().gates(_job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
@@ -660,7 +682,7 @@ func _scatter(multi: Dictionary, mesh_key: String, mat_key: String, tint: Color,
 	var basis := Basis(Vector3.UP, spin).scaled(Vector3(size, size * squash, size))
 	multi[key][0].append(Transform3D(basis, Vector3(p.x, Land.height(p.x, p.y) - 0.05, p.y)))
 	var col := Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop"), false, Land.biome(p.x, p.y)) if Look.on() else tint
-	multi[key][1].append(col.lerp(Mats.CEL_ASH, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
+	multi[key][1].append(col.lerp(Mats.CEL_LEAF, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
 
 
 ## Which of a kind's `n` shapes stands at `p` in the cel look on the desktop tier (`first`, then "1", "2": overworld_dress.gd
@@ -697,11 +719,15 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 					_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 				return
-			_scatter(multi, "dead" + _variant(p, 3), "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
+			var shape := _variant(p, 3)
+			if Kit.dressed() and shape != "1":
+				_scatter(multi, "dead" + shape, "leaf", Color(0.2, 0.34, 0.22), p, spin, size)  # two in three are twisted pines there
+			else:
+				_scatter(multi, "dead" + shape, "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			var shape := "rock" + _variant(p, 2)
+			var shape := "rock" + _variant(p, 3 if Kit.dressed() else 2)
 			tint = tint.darkened(rng.randf() * 0.2)
 			var squash := rng.randf_range(0.7, 1.6)
 			_scatter(multi, shape, "stone", tint, p, spin, size * 1.3, squash)
@@ -736,6 +762,7 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			var f: Dictionary = Land.FOES[wild]
 			chunk.ents.append({"id": eid, "type": "foe", "kind": "wild", "wild": wild, "biome": b, "pos": pos, "home": pos,
 				"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
+			_add_party(chunk, eid, wild, b, pos)
 		"beast":
 			if not Run.respawn_due(eid):
 				return
@@ -757,12 +784,15 @@ func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: 
 	n.position = pos
 	n.rotation.y = spin
 	chunk.root.add_child(n)
-	var box := BoxMesh.new()
-	box.size = Vector3(1.1, 0.7, 0.7)
-	Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
-	var band := BoxMesh.new()
-	band.size = Vector3(0.14, 0.76, 0.76)
-	Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
+	if Kit.dressed():
+		Kit.spots().add(n, [["chest", Transform3D.IDENTITY]])
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(1.1, 0.7, 0.7)
+		Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+		var band := BoxMesh.new()
+		band.size = Vector3(0.14, 0.76, 0.76)
+		Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
 	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
 	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 
@@ -825,6 +855,8 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	if Land.lake_dist(p.x, p.y) < Land.LAKE_R + 10.0:
 		to_water = (Land.LAKE - p).normalized()
 		reach = 5.0
+	if Land.wharr_dist(p.x, p.y) < 12.0:
+		to_water = (Land.wharr_point(p) - p).normalized()
 	var spot := p + to_water * reach
 	var n := Node3D.new()
 	n.position = Vector3(spot.x, Land.WATER_Y + 0.05, spot.y)
@@ -855,8 +887,8 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 	var best: float = 1.0 if ow.build == null else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
-	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
-		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0 and o2.distance_to(Land.SPA) > Land.SPA_R + 8.0:
+		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the towns and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
 	# The town wall: the camera stays on the hero's side of it.
 	var oc := Vector2(from.x, from.z) - Land.VILLAGE
 	var inside := oc.length() < Land.WALL_R
@@ -897,7 +929,10 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 ## overworld_hero.gd). feet: how high the body is, for what it stands on or passes over (solids.gd); left out, it stands on
 ## the ground at p. over_water: water does not stop it (a body in the air).
 func _blocked(p: Vector3, min_r := 0.0, feet := NAN, over_water := false) -> bool:
-	if not Land.in_bounds(p.x, p.z) or not over_water and Land.is_water(p.x, p.z):
+	if not Land.in_bounds(p.x, p.z):
+		return true
+	# Water stops a body on foot, unless a stone in it is under its feet (the Wharr's stepping stones).
+	if not over_water and Land.is_water(p.x, p.z) and (is_nan(feet) or top_under(p.x, p.z, feet) == -INF):
 		return true
 	if Land.wall_hit(p.x, p.z) and (is_nan(feet) or Land.height(p.x, p.z) + Land.WALL_TOP > feet + Solids.STEP):
 		return true
@@ -1024,3 +1059,24 @@ func _turn(e: Dictionary, to: Vector3, dist: float, look: float) -> Vector3:
 				e.side = s
 				return v
 	return Vector3.ZERO
+
+
+## The rest of a land foe's party (groups.json `parties.land`): they stand behind it, near enough to join its fight
+## (overworld_duels.gd). Its own dice, from the foe's id: the chunk's go on as they did, so nothing else in it moves.
+func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Vector3) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("party" + eid)
+	# The phone tier has no memory for more standing figures (docs/PERF_BUDGET.md): there a party is the foe's neighbours
+	# alone, as before; the desktop tier stands the designed party (healers and all) beside it.
+	if Run.quality_level() != "full" or Run._handheld():
+		return
+	var with := Land.party_for(b, lead, Run.combat_level(), dice.randf())
+	for i in with.size():
+		var id: String = eid + "cd"[i]
+		var p := pos + Vector3(-3.6 if i == 0 else 3.4, 0, -2.6 - 0.8 * i)
+		if Land.is_water(p.x, p.z) or not Run.respawn_due(id):
+			continue
+		p.y = Land.walk_height(p.x, p.z)
+		var f: Dictionary = Land.FOES[with[i]]
+		chunk.ents.append({"id": id, "type": "foe", "kind": "wild", "wild": with[i], "biome": b, "pos": p, "home": p, "party": eid,
+			"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})

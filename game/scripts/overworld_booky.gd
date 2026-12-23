@@ -5,7 +5,7 @@ extends RefCounted
 ## Land.booky holds the levels for the rest of the game; loaded by overworld.gd only (not at the title).
 
 const AT := [2, 6, 12]
-const REGIONS := ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]
+const REGIONS := ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "moor"]
 
 var ow: Overworld
 
@@ -15,10 +15,7 @@ func _init(owner_world: Overworld) -> void:
 
 
 static func foe_region(foe_id: String) -> String:
-	for b in Land.BIOMES:
-		if Land.BIOMES[b].foe == foe_id or Land.BIOMES[b].get("alt", "") == foe_id:
-			return b
-	return ""
+	return Land.biome_of(foe_id)
 
 
 static func place_region(id: String) -> String:
@@ -93,5 +90,5 @@ func refresh(first := false) -> void:
 		if int(now[r]) > 0:
 			Run.captions.append("Kills here pay %d%% more garlic. Rock, tree and water give %d%% more often." % [10 * int(now[r]), 8 * int(now[r])])
 	Sfx.ui("quest")
-	Overworld.map_tex = null
+	(load("res://scripts/land_map.gd") as GDScript).call(&"repaint", Vector2(ow.hero_pos.x, ow.hero_pos.z))
 	ow.terrain.recolour()
