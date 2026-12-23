@@ -770,7 +770,7 @@ func _parry(b: Dictionary, v: Vector2) -> void:
 	_flank["deflect" if b.kind == "shot" else ("cut" if b.kind == "hex" else ("perfect" if perfect else "parry"))] += 1
 	if b.kind == "shot":
 		# Back at the one who loosed it: the shot's own weight, before the share a flank's beats are cut to.
-		var back := float(b.power) * Rules.deflect_mult(perfect, b.shot)
+		var back := float(b.power) * Rules.deflect_mult(perfect, b.shot) * (num("flank_return") if perfect else 1.0)
 		d.fx.shot_flies(d.player.get_clash_point(), node.get_clash_point(), b.shot)
 		hurt(row, back, "shot")
 	if perfect:

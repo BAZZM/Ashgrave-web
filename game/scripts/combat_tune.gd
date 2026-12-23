@@ -46,7 +46,11 @@ const GROUP := {
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
-	flank_dmg = [1.3, 1.5],
+	flank_dmg = [2.4, 1.7],
+	## every blow of a group, for each level the foe is above the hero past GAP.free: this much more on top of GAP.dmg
+	gap_dmg = 0.2,
+	## a flank's shot sent back perfectly hurts it this many times more than READ.deflect_mult alone
+	flank_return = 1.6,
 	## a parried flank waits this much longer before its next beat
 	flank_stagger = [1.2, 0.8],
 	## a parried flank beat: share of a parry's posture that goes to the mark
@@ -86,7 +90,7 @@ const GROUP := {
 	jab_chance = [0.5, 0.65],
 	jab_dmg = 0.6,
 	## hexer: how long each seal lasts, how much longer a mired dodge takes, and the rest between seals
-	bind_time = [4.0, 6.0],
+	bind_time = [5.0, 6.0],
 	mire_time = [4.5, 7.0],
 	mire_slow = [1.25, 1.5],
 	veil_time = [3.5, 5.0],

@@ -296,6 +296,7 @@ func _land_seal(b: Dictionary) -> void:
 	match id:
 		"bind":
 			g.ban(b.letter, time)
+			_press_bound(String(b.letter))
 			d.hud.banner("BOUND: DODGE FROM THE %s" % ("LEFT" if b.letter == "L" else "RIGHT"), VIOLET, 1.0)
 		"mire":
 			_regen = d.dodge_regen
@@ -307,6 +308,16 @@ func _land_seal(b: Dictionary) -> void:
 			d.hud.banner("VEILED: WATCH THEIR BODIES", VIOLET, 1.0)
 	if d._bot != "" and g.veiled():
 		print("VEILED %.1f" % time)
+
+
+## The mark knows which side is bound: a combo it has not begun becomes one with a cut from there.
+func _press_bound(letter: String) -> void:
+	if g.mark.role != "striker" or not _play.is_empty() or not d.e_state in [Duel.EState.IDLE, Duel.EState.OPEN]:
+		return
+	var dir: int = AttackDef.Dir.LEFT if letter == "L" else AttackDef.Dir.RIGHT
+	var pool: Array = d.ai.combo_pool().filter(func(c): return c.any(func(a): return a.dir == dir and g._kind_of(a) == "blade"))
+	if not pool.is_empty():
+		g._next_combo = d.pick(pool)
 
 
 func _tick_seal(delta: float) -> void:

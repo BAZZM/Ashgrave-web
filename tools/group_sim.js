@@ -114,6 +114,7 @@ function read(lines) {
   const at = (t) => (seals.find((s) => t > s.from && t <= (s.to || last)) || { id: 'none' }).id;
   for (const [t, d] of hurts) { o.under[at(t)].hits++; o.under[at(t)].dmg += d; }
   for (const t of dodges) o.under[at(t)].dodges++;
+  o.arrows = lines.map((l) => /flank archer hurt ([\d.]+) hp=([\d.]+)/.exec(l)).filter(Boolean).map((x) => [Number(x[1]), Number(x[2])]);
   if (g) {
     for (const k of ['blade', 'thrust', 'slam', 'shot', 'hex']) {
       const p = pairs(g, k);

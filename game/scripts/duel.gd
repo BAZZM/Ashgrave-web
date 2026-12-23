@@ -924,7 +924,7 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 		return
 	dmg = law_value("hurt", dmg)
 	if gap > 0.0:
-		dmg *= 1.0 + float(Tune.GAP.dmg) * gap
+		dmg *= 1.0 + (float(Tune.GAP.dmg) + (group.num("gap_dmg") if group != null else 0.0)) * gap
 		teach("gap", "THIS FOE IS ABOVE YOUR LEVEL: IT HITS HARDER AND ITS GUARD HOLDS LONGER.")
 	if glance > 0.0 and randf() < glance:
 		dmg *= float(Tune.ARMOUR.glance_cut)
