@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_93fee8cfb0.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_e340e2859e.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -218,7 +218,7 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 <script src="engine452.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4887558,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"engine452","experimentalVK":false,"fileSizes":{"engine452.pck":4890486,"engine452.wasm":38047590},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -342,7 +342,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_735aa0d3cf.wasm",ROBOTS_SIZE=462169;
+		var ROBOTS="robots_c74faf9b3e.wasm",ROBOTS_SIZE=464937;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

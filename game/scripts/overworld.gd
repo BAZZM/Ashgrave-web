@@ -542,6 +542,8 @@ func _process(delta: float) -> void:
 	if war == null:
 		remotes._publish(delta)
 	if duel != null:
+		if build != null:
+			build.clear_fight(duel)
 		return
 	if war == null:
 		remotes._tick_remote(delta)

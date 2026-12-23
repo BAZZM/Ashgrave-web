@@ -71,11 +71,20 @@ func keep(e: Dictionary) -> bool:
 	if e.type in ["foe", "beast"] and e.has("home") and ow.raid != null and ow.raid.guards_land(e.home):
 		pass
 	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 90.0 if ow.raid != null else 1.5):
+		if e.has("home") and e.type in ["foe", "beast"] and home(e.pos) and not home(e.home):
+			e.pos = e.home  # it stood here before the camp did
+			if e.get("node") != null:
+				(e.node as Node3D).position = e.pos
 		return true
 	if e.get("node") != null:
 		(e.node as Node).queue_free()
 		e.node = null
 	return false
+
+
+## Whether (x, z) is inside the camp's fence, where wild things neither come nor pick a fight, whatever way in is open.
+func home(at: Vector3) -> bool:
+	return has() and Clan.holds({"claims": state().claims.slice(0, 1)}, at.x, at.z)
 
 
 ## Put the camp on the land, or take it off.
