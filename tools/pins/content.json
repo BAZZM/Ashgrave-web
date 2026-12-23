@@ -2888,6 +2888,115 @@
    "weak": "storm",
    "winded_time": 1.1
   },
+  "make_wild cragrat": {
+   "break_max": 100.0,
+   "break_per_parry": 26.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "OVER windup=1.3 damage=48.825 recover=0.35 heavy"
+    ],
+    [
+     "LEFT windup=1.1 damage=32.55 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=32.55 recover=0.35"
+    ],
+    [
+     "LEFT windup=1.1 damage=32.55 recover=0.35",
+     "OVER windup=1.0 damage=48.825 recover=0.35 heavy"
+    ],
+    [
+     "THRUST windup=1.2 damage=39.06 recover=0.35"
+    ]
+   ],
+   "display_name": "Crag Rat",
+   "enraged_combos": [
+    [
+     "RIGHT windup=1.0 damage=32.55 recover=0.35",
+     "LEFT windup=0.8 damage=32.55 recover=0.35",
+     "OVER windup=1.0 damage=48.825 recover=0.35 heavy"
+    ],
+    [
+     "LEFT windup=1.1 damage=32.55 recover=0.35 heavy feint"
+    ]
+   ],
+   "idle_gap": 1.3,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
+    "scale": 1.18,
+    "style": "duelist"
+   },
+   "max_hp": 510.3,
+   "ranged": false,
+   "resist": "storm",
+   "side_damage": 39.06,
+   "speed": 0.88,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "frost",
+   "winded_time": 1.5
+  },
+  "make_wild crowlad": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=0.95 damage=29.7 recover=0.35",
+     "RIGHT windup=0.7 damage=29.7 recover=0.35"
+    ],
+    [
+     "OVER windup=1.1 damage=41.58 recover=0.35 heavy"
+    ],
+    [
+     "RIGHT windup=1.0 damage=29.7 recover=0.35 feint",
+     "LEFT windup=0.6 damage=29.7 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.0 damage=35.64 recover=0.35",
+     "OVER windup=0.8 damage=38.61 recover=0.35"
+    ],
+    [
+     "LEFT windup=0.9 damage=29.7 recover=0.35",
+     "LEFT windup=0.7 damage=29.7 recover=0.35",
+     "RIGHT windup=0.6 damage=29.7 recover=0.35"
+    ]
+   ],
+   "display_name": "Crow Lad",
+   "enraged_combos": [
+    [
+     "RIGHT windup=0.8 damage=29.7 recover=0.35",
+     "LEFT windup=0.6 damage=29.7 recover=0.35",
+     "THRUST windup=0.7 damage=35.64 recover=0.35",
+     "OVER windup=0.8 damage=41.58 recover=0.35 heavy"
+    ],
+    [
+     "OVER windup=1.0 damage=38.61 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=29.7 recover=0.35",
+     "LEFT windup=0.55 damage=29.7 recover=0.35"
+    ]
+   ],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+    "body": "Color(0.1176, 0.1216, 0.1686, 1.0)",
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 410.4,
+   "ranged": false,
+   "resist": "frost",
+   "side_damage": 23.76,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "ember",
+   "winded_time": 1.1
+  },
   "make_wild hatless": {
    "break_max": 100.0,
    "break_per_parry": 34.0,
@@ -6519,6 +6628,7 @@
  ],
  "land_foe_by_roll": {
   "ashlands": ["pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre"],
+  "brim": ["crowlad", "crowlad", "crowlad", "cragrat", "cragrat", "cragrat", "cragrat", "cragrat", "cragrat", "cragrat"],
   "dale": ["", "", "", "", "", "", "", "", "", ""],
   "forest": ["poacher", "poacher", "poacher", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit"],
   "marsh": ["hexer", "hexer", "hexer", "wight", "wight", "wight", "wight", "wight", "wight", "wight"],
@@ -6535,6 +6645,8 @@
   ["hatless", "Baht'at Moor"],
   ["sohei", "The Strid Woods"],
   ["bellman", "The Strid Woods"],
+  ["cragrat", "Brimstone Rocks"],
+  ["crowlad", "Brimstone Rocks"],
   ["slinger", "Baht'at Moor"],
   ["bandit", "Gibbet Wood"],
   ["wight", "Mirefen"],
@@ -6778,6 +6890,57 @@
     "choir_penitent": {
      "kind": "mob",
      "pools": ["ruin"]
+    },
+    "cragrat": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.35,
+       "id": "iron_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.15,
+       "id": "broken_blade",
+       "rarity": "uncommon"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw", "beast"]
+    },
+    "crowlad": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "rook_feather",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.04,
+       "id": "rook_talons",
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.02,
+       "one_of": ["raven_mask", "raven_shroud", "raven_fan"],
+       "rarity": "rare"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ruin", "sworn"]
+    },
+    "dancing_bear": {
+     "gold": 420,
+     "kind": "boss",
+     "pools": ["beast", "forge"],
+     "signature": [
+      ["crown_shard", "rare"],
+      ["ember_glass", "rare"]
+     ]
     },
     "elite1": {
      "kind": "elite",
@@ -8798,6 +8961,420 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "cragrat": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "crowlad": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_talons",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "dancing_bear": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 420
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 420
     }
    ],
    "elite1": [
@@ -14912,7 +15489,11 @@
   "salt_ale",
   "salt_dye",
   "salt_brew",
-  "salt_graft"
+  "salt_graft",
+  "brim_road",
+  "brim_ink",
+  "brim_well",
+  "brim_bear"
  ],
  "quests": {
   "a1_bone": {
@@ -16626,6 +17207,291 @@
      "text": "Go to Elder Maren by the hearth. Kayleigh, a lit child, has been taken.",
      "to": "elder",
      "track": "Speak to Elder Maren"
+    }
+   ]
+  },
+  "brim_bear": {
+   "accept": "I'll cut in.",
+   "act": 2,
+   "decline": "I don't dance.",
+   "finish": [
+    {
+     "else": "Idol's stopped nodding. Quiet up there now. Too quiet, if tha asks me.",
+     "if": [
+      [
+       "flag:brim_bear=spared",
+       "He's up and about. Waltzes wi' me of a Sunday. Treads on me bunions, the great lump."
+      ]
+     ]
+    }
+   ],
+   "giver": "shipton",
+   "journal": {
+    "else": "You ended the Dancing Bear's dance. His clogs hang in the springs, turning slowly to stone.",
+    "if": [
+     [
+      "flag:brim_bear=spared",
+      "You sat the Dancing Bear down and Mam Shipton stoppered his ears. The Idol holds still."
+     ]
+    ]
+   },
+   "name": "The Dancing Bear",
+   "offer": [
+    "There's a hermit under the Idol in a bear's head. Big Bruno. Danced for the mountain kami to keep it asleep.",
+    "Forty year he danced, lovely and slow. Now the tengu have piped him a new tune and he can't bloody stop.",
+    "Every stomp, that rock nods. If it nods off its neck we're all jam. Go and sit him down, one road or t'other."
+   ],
+   "order": 1030,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 600,
+    "mats": {
+     "cinder": 4,
+     "crown_shard": 1
+    },
+    "xp": {
+     "guard": 220,
+     "slaying": 460,
+     "sorcery": 200
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["dancing_bear"],
+     "need": 1,
+     "say": ["The Bear drops to his arse under the Idol. Feet still twitching to it. Behind the mask, an old man, crying."],
+     "text": "Face the Dancing Bear under the Idol.",
+     "track": "Face the Dancing Bear"
+    },
+    {
+     "choices": [
+      ["Stop the tune. Let him live.", "spared"],
+      ["End his dance.", "struck"]
+     ],
+     "do": "choose",
+     "reply": {
+      "spared": ["Then I'll bung his lugs wi' wax and feed him broth. He can dance again when he's learnt some taste."],
+      "struck": ["Then he's done. Forty year. I'll set his clogs in the watter, so they last as long as the rock does."]
+     },
+     "say": ["He's sat. Tune's still in him, mind. I can stopper his ears, or tha can finish it. Tha beat him. Tha says."],
+     "text": "Tell Mam Shipton what becomes of the Dancing Bear.",
+     "to": "shipton",
+     "track": "Decide the Bear's fate"
+    }
+   ]
+  },
+  "brim_ink": {
+   "accept": "I'll get your ink.",
+   "act": 2,
+   "decline": "Buy a biro.",
+   "finish": ["There. A charm on thi back. It says PROTECT THIS DAFT SOD. It's very old magic."],
+   "giver": "scrawl",
+   "journal": "You fetched feathers, cinders and bogroot for Brother Scrawl's charm ink. He wrote summat rude and holy on your back.",
+   "name": "Ink for the Desk",
+   "offer": [
+    "Hush. Brush is wet. This rock is a desk; a god of letters sat here and wrote the first rude word on t'world.",
+    "My charms keep the tengu off. No ink, no charms. No charms, and some crow-faced prick shits on my futon.",
+    "Two rook feathers for quills, three cinders for black, three bogroot to bind it. Fetch 'em, there's a love."
+   ],
+   "order": 1010,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 360,
+    "mats": {
+     "ember_ore": 2
+    },
+    "xp": {
+     "alchemy": 260,
+     "sorcery": 420
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "bogroot": 3,
+      "cinder": 3,
+      "rook_feather": 2
+     },
+     "say": ["Lovely. Grind, spit, stir. Now take this pot to t'springs and warm it in the yellow water. Don't drink it."],
+     "text": "Bring Brother Scrawl 2 rook feathers, 3 cinders and 3 bogroot.",
+     "to": "scrawl",
+     "track": "Bring 2 feathers, 3 cinder, 3 bogroot"
+    },
+    {
+     "do": "reach",
+     "place": "springs",
+     "say": ["The ink hisses, stinks of bad eggs, and writes KNOBHEAD on the inside of the pot all by itself. It's ready."],
+     "text": "Warm the ink pot in the yellow water of the Brimstone Springs.",
+     "track": "Warm the ink at the springs"
+    },
+    {
+     "do": "talk",
+     "say": ["Feel that? Power. One stroke o' this and Fujin himself would trip on his own wind-bag. Sit still."],
+     "text": "Carry the hot ink back to Brother Scrawl.",
+     "to": "scrawl",
+     "track": "Return the ink to Scrawl"
+    }
+   ]
+  },
+  "brim_road": {
+   "accept": "Hold my clogs.",
+   "act": 2,
+   "decline": "I like the ground.",
+   "finish": ["Tha's all right, thee. Don't tell nobody I said that or I'll bite thi."],
+   "giver": "nipper",
+   "journal": "You did the Crow Road for the Crag Nipper. The Nipper claims to have done it first, backwards, with no eyes.",
+   "name": "The Crow Road",
+   "offer": [
+    "Eh up, short-arse. See them rocks? Giants stacked 'em, got bored, and fucked off to Valhalla for their tea.",
+    "Crow Road goes up 'em. Needle, t'Eagle, then the Idol. Crows' own path, that. Me cousin did it in clogs.",
+    "Bet tha can't. There's stashes up top, an' all. Go on, or are tha scared of a bit o' gritstone, tha big jessie?"
+   ],
+   "order": 1000,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 300,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 450,
+     "slaying": 180
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "needle",
+     "say": [
+      "The Needle. It points at heaven like it's got a complaint. A crow looks down at you and laughs, the feathery twat."
+     ],
+     "text": "Start the Crow Road at the Needle, south of the hermits' camp.",
+     "track": "Find the Needle"
+    },
+    {
+     "do": "kill",
+     "foes": ["cragrat", "crowlad"],
+     "need": 4,
+     "say": ["The last one goes over the edge shouting summat about his mam. The road's clear. Now for the Idol."],
+     "text": "Knock 4 Crag Rats or Crow Lads off the Crow Road.",
+     "track": "Clear 4 off the Crow Road"
+    },
+    {
+     "do": "reach",
+     "place": "idol",
+     "say": [
+      "Two hundred ton of god's own head on a neck like a pint glass. It wobbles. It does not. It definitely wobbles."
+     ],
+     "text": "Go on to the Idol, the great rock balanced on a tiny neck.",
+     "track": "Get to the Idol"
+    },
+    {
+     "do": "talk",
+     "say": ["Tha did it? Tha never. ...Shit. Tha did. Right, well, I did it first. Backwards. Wi' me eyes shut."],
+     "text": "Go back and tell the Crag Nipper you did the Crow Road.",
+     "to": "nipper",
+     "track": "Brag to the Crag Nipper"
+    }
+   ]
+  },
+  "brim_well": {
+   "accept": "Tell me my future.",
+   "act": 2,
+   "decline": "I'd rather not know.",
+   "finish": [
+    {
+     "else": "She keeps thi stone pike. Call it a tip.",
+     "if": [
+      [
+       "flag:brim_well=paid",
+       "The pike sits on her mantel. She calls it Keith. It's the best prophecy-pike in t'Ridings."
+      ]
+     ]
+    }
+   ],
+   "giver": "shipton",
+   "journal": {
+    "else": "You turned pike, hide and bone to stone for Mam Shipton and took the free prophecy. It was mostly abuse.",
+    "if": [
+     [
+      "flag:brim_well=paid",
+      "You turned pike, hide and bone to stone for Mam Shipton and paid for the whole prophecy. Keith the pike approves."
+     ]
+    ]
+   },
+   "name": "Set in Stone",
+   "offer": [
+    "Come 'ere, I seen thee coming. Seen it last Tuesday. Me watter turns owt to stone: hats, cats, one bailiff.",
+    "I were born in a cave in a thunderstorm, nose first. The Norns took one look and said she'll do, she's mouthy.",
+    "Fetch two pike, three hides and four bones. Hang 'em in me springs, and I'll tell thee what's coming."
+   ],
+   "order": 1020,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 420,
+    "mats": {
+     "tonic": 3
+    },
+    "xp": {
+     "cooking": 240,
+     "foraging": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "bone": 4,
+      "hide": 3,
+      "pike": 2
+     },
+     "say": ["Grand. Bit whiffy. Go hang 'em on the line under the drip, and don't stand there gawping or tha'll set."],
+     "text": "Bring Mam Shipton 2 pike, 3 hides and 4 bones.",
+     "to": "shipton",
+     "track": "Bring 2 pike, 3 hides, 4 bones"
+    },
+    {
+     "do": "reach",
+     "place": "springs",
+     "say": ["Drip. Drip. The pike goes grey and hard with its gob open, like a bloke who's just seen the price of ale."],
+     "text": "Hang Shipton's things under the drip at the Brimstone Springs.",
+     "track": "Hang them in the springs"
+    },
+    {
+     "choices": [
+      [
+       "Here's 150. Give me the whole lot.",
+       "paid",
+       ["gold>=150"]
+      ],
+      ["Keep it. Free bit will do.", "tight"]
+     ],
+     "do": "choose",
+     "reply": {
+      "paid": [
+       "Right. When the Idol nods, the bear shall dance. When the bear stops, the crows come home to roost on thee.",
+       "And tha'll die... eventually. Here, sommat to be going on wi'. Ember glass. Don't say I never give thee owt."
+      ],
+      "tight": ["Free bit: a tall dark stranger will batter thee. That's it. Tight get. Shut the gate on thi way out."]
+     },
+     "say": ["Stone, the lot. Now then. Prophecy. The free bit's short and the dear bit's got weather in it."],
+     "text": "Hear Mam Shipton's prophecy, and pay for all of it or not.",
+     "to": "shipton",
+     "track": "Hear the prophecy"
     }
    ]
   },
@@ -22282,6 +23148,15 @@
      "key": "Color(0.8667, 0.8353, 0.8157, 1.0)",
      "name": "The Ashlands"
     },
+    "brim": {
+     "alt": "crowlad",
+     "amb": "Color(0.4863, 0.4941, 0.5569, 1.0)",
+     "foe": "cragrat",
+     "fog": "Color(0.549, 0.5412, 0.4863, 1.0)",
+     "ground": "Color(0.3686, 0.3529, 0.2667, 1.0)",
+     "key": "Color(0.949, 0.8941, 0.7529, 1.0)",
+     "name": "Brimstone Rocks"
+    },
     "dale": {
      "amb": "Color(0.4941, 0.5765, 0.6275, 1.0)",
      "beast": "deer",
@@ -22390,6 +23265,10 @@
     "Rect2(20.0, 63.0, 4.0, 9.0)",
     "Rect2(319.0, 5.0, 6.0, 22.0)"
    ],
+   "BRIM": "Vector2(540.0, -4.0)",
+   "BRIM_R": 46.0,
+   "BRIM_X": 460.0,
+   "BRIM_Y": 2.0,
    "CANAL": [
     "Vector2(-112.0, 76.0)",
     "Vector2(-70.0, 72.0)",
@@ -22486,6 +23365,35 @@
      "strikes": "frost",
      "style": "duelist",
      "weak": "storm"
+    },
+    "cragrat": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "arche": 3,
+     "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
+     "dmg": 1.55,
+     "drop": "hide",
+     "hp": 1.05,
+     "level": 20,
+     "name": "Crag Rat",
+     "resist": "storm",
+     "role": "striker",
+     "scale": 1.18,
+     "style": "duelist",
+     "weak": "frost"
+    },
+    "crowlad": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "arche": 4,
+     "body": "Color(0.1176, 0.1216, 0.1686, 1.0)",
+     "dmg": 1.65,
+     "drop": "hide",
+     "hp": 0.95,
+     "level": 22,
+     "name": "Crow Lad",
+     "resist": "frost",
+     "scale": 1.2,
+     "style": "duelist",
+     "weak": "ember"
     },
     "hatless": {
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
@@ -22687,6 +23595,7 @@
    "GATE_HALF": 0.1,
    "HEAL": {
     "ashlands": "Color(0.3686, 0.3608, 0.2824, 1.0)",
+    "brim": "Color(0.4549, 0.4706, 0.2431, 1.0)",
     "forest": "Color(0.3059, 0.4784, 0.2275, 1.0)",
     "marsh": "Color(0.3608, 0.4314, 0.2275, 1.0)",
     "meadow": "Color(0.4314, 0.5412, 0.2431, 1.0)",
@@ -23329,6 +24238,62 @@
      "pos": "Vector2(324.0, -164.0)",
      "r": 5.0,
      "type": "spot"
+    },
+    {
+     "id": "desk",
+     "label": "The Writing Desk",
+     "pos": "Vector2(500.0, -4.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "brim_fire",
+     "label": "Hermits' Fire",
+     "pos": "Vector2(497.0, 3.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "scrawl",
+     "label": "Brother Scrawl",
+     "pos": "Vector2(502.5, -1.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "nipper",
+     "label": "Crag Nipper",
+     "pos": "Vector2(509.0, -3.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "shipton",
+     "label": "Mam Shipton",
+     "pos": "Vector2(533.0, 30.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "springs",
+     "label": "The Brimstone Springs",
+     "pos": "Vector2(538.0, 27.0)",
+     "r": 6.0,
+     "type": "spot"
+    },
+    {
+     "id": "idol",
+     "label": "The Idol",
+     "pos": "Vector2(546.0, -10.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "needle",
+     "label": "The Needle",
+     "pos": "Vector2(522.59998, -28.0)",
+     "r": 4.0,
+     "type": "spot"
     }
    ],
    "PRIORY": "Vector2(292.0, -122.0)",
@@ -23384,7 +24349,9 @@
      "Vector2(318.0, 120.0)",
      "Vector2(330.0, 160.0)",
      "Vector2(343.0, 172.0)"
-    ]
+    ],
+    ["Vector2(406.0, -22.0)", "Vector2(436.0, -22.0)", "Vector2(466.0, -14.0)", "Vector2(498.0, -2.0)"],
+    ["Vector2(498.0, -2.0)", "Vector2(508.0, 14.0)", "Vector2(524.0, 26.0)", "Vector2(536.0, 28.0)"]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SALT": "Vector2(406.0, -22.0)",
@@ -23430,9 +24397,13 @@
     "Vector2(290.0, 8.0)",
     "Vector2(340.0, 20.0)",
     "Vector2(400.0, 10.0)",
-    "Vector2(462.0, 22.0)"
+    "Vector2(462.0, 22.0)",
+    "Vector2(486.0, 40.0)",
+    "Vector2(520.0, 72.0)",
+    "Vector2(570.0, 84.0)",
+    "Vector2(626.0, 76.0)"
    ],
-   "X_MAX": 460.0,
+   "X_MAX": 620.0,
    "X_MIN": -220.0,
    "Z_MAX": 200.0,
    "Z_MIN": -262.0
@@ -23630,6 +24601,17 @@
      "scale": 0.95,
      "style": "duelist"
     },
+    "nipper": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.8,
+     "style": "duelist"
+    },
     "oswin": {
      "accent": "Color(0.7882, 0.6353, 0.2941, 1.0)",
      "body": "Color(0.6588, 0.6235, 0.5412, 1.0)",
@@ -23659,6 +24641,28 @@
       "cape": 0.9
      },
      "scale": 1.05,
+     "style": "duelist"
+    },
+    "scrawl": {
+     "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "over": {
+      "cape": 0.9,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.98,
+     "style": "duelist"
+    },
+    "shipton": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 0.8,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.92,
      "style": "duelist"
     },
     "titus": {
@@ -24682,9 +25686,12 @@
     "missus": "Rombald's Missus",
     "nan": "Nan Harrow",
     "nell": "Nell the Dyer",
+    "nipper": "Crag Nipper",
     "oswin": "Keeper Oswin",
     "prior": "Prior Moon",
     "ranger": "Warden Isolde",
+    "scrawl": "Brother Scrawl",
+    "shipton": "Mam Shipton",
     "smith": "Brannoc the Smith",
     "titus": "Titus Brass",
     "tyler": "Tyler",
