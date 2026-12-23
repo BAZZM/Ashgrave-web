@@ -61,7 +61,8 @@ static func mesh(key: String) -> Mesh:
 		"dead1" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
 		# Drawn in Blender (tools/land_parts.py): pines bent by the wind, and gritstone.
 		"dead", "dead2", "rock", "rock1", "rock2" when dressed():
-			m = spots().scatter_mesh({"dead": "pine_wind", "dead2": "pine_low", "rock": "rock_grit_1", "rock1": "rock_grit_2", "rock2": "rock_grit_3"}[key])
+			m = spots().drawn_mesh({"dead": "pine_wind", "dead2": "pine_low", "rock": "rock_grit_1", "rock1": "rock_grit_2", "rock2": "rock_grit_3"}[key], true)
+		"wild_rock_1", "wild_rock_2", "wild_rock_3": m = spots().drawn_mesh(key, true)
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
 		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
@@ -172,7 +173,8 @@ const LEAF_LIFT := 0.42
 
 
 static func dressed() -> bool:
-	return Look.cel() and not Look.lean() and Run.Quality.addon()  # what draws it is in the add-on (tools/build.py DESK_FILES)
+	# What draws it is in the two add-ons (tools/build.py DESK_FILES and LAND_DIR).
+	return Look.cel() and not Look.lean() and Run.Quality.addon() and Run.Quality.land()
 
 
 static func dress() -> GDScript:

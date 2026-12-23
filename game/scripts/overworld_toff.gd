@@ -439,7 +439,7 @@ static func _town(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void:
 ## A house of the town kit and its solid. `at.y` is not read: it stands 0.3 m in the ground. yaw turns its front from +z.
 static func _house(ow: Node3D, chunk: Dictionary, at: Vector3, yaw: float, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone: bool, sides: int) -> void:
 	var y := Land.height(at.x, at.z) - 0.3
-	ow.places._home(Transform3D(Basis(Vector3.UP, yaw), Vector3(at.x, y, at.z)), w, h, d, rise, door_x, chimney, stone, sides)
+	ow.places._home(Transform3D(Basis(Vector3.UP, yaw), Vector3(at.x, y, at.z)), w, h, d, rise, door_x, chimney, stone)
 	chunk.solids.append(Solids.box(at.x, at.z, yaw, w, d, -INF, y + h, rise))
 
 

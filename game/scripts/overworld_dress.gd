@@ -48,7 +48,7 @@ const TREES := {
 			[[Vector3(-0.08, 1.2, 0), Vector3(-0.5, 1.6, -0.2)], 0.07, 0.03]]},
 }
 ## The trees' meshes: they take `tree_hull`, not the props' line.
-static var _trees := {}
+static var _trees := {}  # mesh: its line's width
 
 
 static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
@@ -75,7 +75,7 @@ static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
 			Transform3D(tb * Basis.from_scale(Vector3(r, t[2], r * 0.9)), t[0]), leaf * (0.9 if i % 2 == 0 else 1.0)])
 		i += 1
 	var m := MeshKit.merge([parts], true)
-	_trees[m] = true
+	_trees[m] = 0.032
 	return m
 
 
@@ -85,6 +85,8 @@ static func tree(key: String, bark: Color, leaf: Color) -> ArrayMesh:
 static func tree_hull(m: Mesh) -> Material:
 	if not _trees.has(m) or Look.lean():
 		return null
+	if float(_trees[m]) < 0.02:
+		return Mats.shaded("celhull", {"width": 0.01, "far_k": 1.6}, "look|hull|thin")
 	return Mats.shaded("celhull", {"width": 0.032, "far_k": 2.6}, "look|hull|tree")
 
 

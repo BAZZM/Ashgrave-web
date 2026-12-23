@@ -149,9 +149,9 @@ func _cel_town() -> Variant:
 	return Kit.town()
 
 
-func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false, sides := 3) -> void:
-	if Look.cel() and not Look.lean():
-		_cel_town().home(ow.terrain, at, w, h, d, rise, door_x, chimney, stone, sides)
+func _home(at: Transform3D, w: float, h: float, d: float, rise: float, door_x: float, chimney: bool, stone := false) -> void:
+	if Kit.dressed():
+		_cel_town().home(ow.terrain, at, w, h, d, rise, stone)
 		return
 	var t: Node = ow.terrain
 	var walls := Kit.mesh("block" if stone else "house")
@@ -187,9 +187,7 @@ func _terrace(chunk: Dictionary, rect: Rect2, row: Array) -> void:
 		if not rect.has_point(c):
 			continue
 		var k := int(absf(c.x * 7.0 + c.y * 3.0)) % 5
-		# The row's two end walls stand free (the house's +x is the row's start when it backs to its left).
-		var ends := (2 if (i == 0) == (row[2] > 0.0) else 1) if i == 0 or i == int(row[3]) - 1 else 0
-		_home(Transform3D(Basis(Vector3.UP, atan2(-back.x, -back.y)), Vector3(c.x, Land.height(c.x, c.y) - 0.3, c.y)), w + 0.02, 4.5 + 0.45 * k, d, 1.8 + 0.3 * ((k * 3) % 5), -w * 0.22, k % 2 == 0, c.y < 0.0, 3 if int(row[3]) == 1 else ends)
+		_home(Transform3D(Basis(Vector3.UP, atan2(-back.x, -back.y)), Vector3(c.x, Land.height(c.x, c.y) - 0.3, c.y)), w + 0.02, 4.5 + 0.45 * k, d, 1.8 + 0.3 * ((k * 3) % 5), -w * 0.22, k % 2 == 0, c.y < 0.0)
 		chunk.solids.append(Solids.box(c.x, c.y, atan2(-back.x, -back.y), w, d, -INF, Land.height(c.x, c.y) - 0.3 + 4.5 + 0.45 * k, 1.8 + 0.3 * ((k * 3) % 5)))
 
 
@@ -347,7 +345,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 	var put := func(p: Vector2, yaw: float, size: Vector3, bottom: float, m: Material) -> void:
 		t._inst(blk, m, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(p.x, bottom + size.y * 0.5, p.y)))
 	# The cel look on the desktop tier draws on the stone (overworld_cel_town.gd): relief, ink lines, slits, banners.
-	var cel: Variant = _cel_town() if Look.cel() and not Look.lean() else null
+	var cel: Variant = _cel_town() if Kit.dressed() else null
 	var gates: Array = Land.GATES.duplicate()
 	gates.sort()
 	for i in gates.size():
@@ -364,33 +362,36 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 			var yaw := -a - PI * 0.5
 			var y := Land.height(p.x, p.y) - 0.5
 			var length := step * Land.WALL_R + 0.3
+			if cel:
+				cel.wall(t, p, yaw, length, y)
+				continue
 			put.call(p, yaw, Vector3(length, 3.6, 1.2), y, stone)
 			for side in [-0.25, 0.25]:
 				put.call(p + tng * length * side, yaw, Vector3(0.9, 0.8, 1.3), y + 3.6, stone)
-			if cel:
-				cel.wall(t, p, yaw, length, y, j)
 		for a in [a0, a1]:
 			var q := Land.VILLAGE + Vector2(cos(a), sin(a)) * Land.WALL_R
 			if not rect.has_point(q):
 				continue
 			var qy := Land.height(q.x, q.y) - 0.5
-			put.call(q, -a, Vector3(3.0, 6.5, 3.0), qy, stone)
-			put.call(q, -a, Vector3(3.6, 0.6, 3.6), qy + 6.5, dark)
 			if cel:
 				cel.tower(t, q, a, qy)
+			else:
+				put.call(q, -a, Vector3(3.0, 6.5, 3.0), qy, stone)
+				put.call(q, -a, Vector3(3.6, 0.6, 3.6), qy + 6.5, dark)
 			chunk.solids.append(Solids.box(q.x, q.y, -a, 3.0, 3.0, -INF, qy + 7.1, 2.3 if cel else 0.0))
 	if rect.has_point(Land.KEEP):
 		var k := Land.KEEP
 		var ky := Land.height(k.x, k.y) - 0.5
-		put.call(k, 0.0, Vector3(11, 8, 11), ky, dark)
-		for cx in [-1.0, 1.0]:
-			for cz in [-1.0, 1.0]:
-				put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.2, 10.5, 3.2), ky, dark)
-				put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.8, 0.6, 3.8), ky + 10.5, stone)
-		put.call(k + Vector2(0, 5.6), 0.0, Vector3(2.2, 3.2, 0.3), ky + 0.5, wood)
-		put.call(k + Vector2(0, 5.65), 0.0, Vector3(1.6, 3.4, 0.1), ky + 4.2, red)
 		if cel:
 			cel.keep(t, k, ky)
+		else:
+			put.call(k, 0.0, Vector3(11, 8, 11), ky, dark)
+			for cx in [-1.0, 1.0]:
+				for cz in [-1.0, 1.0]:
+					put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.2, 10.5, 3.2), ky, dark)
+					put.call(k + Vector2(cx, cz) * 5.5, 0.0, Vector3(3.8, 0.6, 3.8), ky + 10.5, stone)
+			put.call(k + Vector2(0, 5.6), 0.0, Vector3(2.2, 3.2, 0.3), ky + 0.5, wood)
+			put.call(k + Vector2(0, 5.65), 0.0, Vector3(1.6, 3.4, 0.1), ky + 4.2, red)
 		chunk.solids.append(Solids.box(k.x, k.y, 0.0, 11.0, 11.0, -INF, ky + 8.0))
 		for cx in [-5.5, 5.5]:
 			for cz in [-5.5, 5.5]:
@@ -404,6 +405,9 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		if not rect.has_point(sp):
 			continue
 		var sy := Land.height(sp.x, sp.y)
+		chunk.obstacles.append(Vector3(sp.x, sp.y, 1.4))
+		if cel:
+			continue
 		var back := 1.0 if sp.x < 0.0 else -1.0
 		put.call(sp, 0.0, Vector3(1.2, 0.9, 2.6), sy, wood)
 		for pz in [-1.3, 1.3]:
@@ -412,7 +416,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		put.call(sp, 0.0, Vector3(1.9, 0.15, 3.0), sy + 2.4, red)
 		chunk.solids.append(Solids.box(sp.x, sp.y, 0.0, 1.9, 3.0, -INF, sy + 2.55))
 	var lock := Vector2(Land.LOCK_X, 72)
-	if rect.has_point(lock):
+	if not cel and rect.has_point(lock):
 		for gx in [-5.0, 5.0]:
 			put.call(lock + Vector2(gx, 0), 0.0, Vector3(0.5, 2.6, 9.0), Land.WATER_Y - 1.4, wood)
 			put.call(lock + Vector2(gx, -7.0), 0.0, Vector3(0.3, 0.3, 5.0), 1.1, wood)
@@ -424,19 +428,14 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 	for b in TOWN_BLOCKS:
 		var p: Vector2 = b[0]
 		var k: String = b[3]
-		if not rect.has_point(Land.BASIN if "a" in k else p):
+		if not rect.has_point(Land.BASIN if "a" in k else p) or (cel and cel.replaces(p)):
 			continue
 		var size: Vector3 = b[1]
 		var y: float = float(b[2]) + (0.0 if "a" in k else Land.walk_height(p.x, p.y))
 		if "^" in k:
 			var turn := Basis(Vector3.UP, PI / 2)
 			var mid := Vector3(p.x, y + size.y * 0.5, p.y)
-			if cel:
-				# The town's tiled roof over a gable wall of the building's stone, as on the houses.
-				t._inst(cel.baked("tiles"), Kit.baked_mat(), Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid + Vector3.UP * 0.06))
-				t._inst(Kit.mesh("gable"), stone, Transform3D(turn * Basis.from_scale(Vector3(size.z * 0.9, size.y * 0.86, size.x - 0.44)), mid + Vector3.DOWN * size.y * 0.07))
-			else:
-				t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid))
+			t._inst(Kit.mesh("gable"), mats[k[0]], Transform3D(turn * Basis.from_scale(Vector3(size.z, size.y, size.x)), mid))
 		else:
 			put.call(p, 0.0, size, y, mats[k[0]])
 	for o in TOWN_SOLID:
@@ -447,7 +446,7 @@ func _add_town(chunk: Dictionary, rect: Rect2) -> void:
 		if rect.has_point(m):
 			chunk.solids.append(Solids.box(m.x, m.y, 0.0, b[1], b[2], -INF, float(b[3]) + (0.0 if b[5] else Land.walk_height(m.x, m.y)), b[4]))
 	if cel:
-		cel.trim(t, rect)
+		cel.street(t, rect)
 	_add_props(chunk, rect)
 
 
