@@ -887,6 +887,8 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 
 ## What stands less than this over the hero's feet is below the camera's line (it rides 3.3 up).
 const CAM_OVER := 2.6
+## How far a roof reaches past the walls, and room for the lens.
+const EAVES := 0.7
 
 
 ## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
@@ -934,6 +936,9 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 			for s in ch.solids:
 				if s[7] + s[8] > from.y + CAM_OVER:
 					best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z)))
+					if s[8] > 0.0:
+						# A roof reaches past its walls: the camera stopped, or stood beside the house, with its eaves across the view.
+						best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z), EAVES))
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
 
 
