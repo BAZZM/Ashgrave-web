@@ -1,16 +1,34 @@
 extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
+## `--questbot=strid` and `--questbot=salt` walk the Strid Woods' and Saltcote's four the same way (`SETS`).
 ## Each quest is taken from its giver, every step done through the game's own hooks, and the reward read back from
 ## the save. The hero walks the roads by the real movement code (overworld_guide.gd's route), presses E at people and
-## fights real duels with nothing cut from the foe or added to the hero. The one shortcut is that the materials a
-## bring step asks for are granted. It prints TOFFQ lines and ends "TOFFQ DONE quests=N/5 fails=N".
+## fights real duels with nothing cut from the foe or added to the hero. The shortcuts: the materials a bring step
+## asks for are granted, and the later sets start with one Toffley quest marked done (their gate). It prints TOFFQ
+## lines and ends "TOFFQ DONE quests=N/M fails=N".
 
 const DT := 1.0 / 60.0
-const ORDER := ["toff_hat", "toff_cure", "toff_rascals", "toff_rings", "toff_skirt"]
-const ROMBALD := "rombald"
+## boss: the quest foe one quest stands at `place`; land: where a kill step's wild foes are (x0, x1, z0, z1, region).
+const SETS := {
+	"toff": {"order": ["toff_hat", "toff_cure", "toff_rascals", "toff_rings", "toff_skirt"], "boss": "rombald",
+		"place": "cowcalf", "land": [238, 420, 100, 200, "moor"]},
+	"strid": {"order": ["strid_bet", "strid_vows", "strid_window", "strid_doe"], "boss": "white_doe", "place": "barden",
+		"land": [220, 350, -205, -60, "strid"],
+		# Ways round the priory, tried when the route runs into its walls: from the falls, and from Barden by the Strid.
+		"round": [[Vector2(322, -160), Vector2(292, -114)], [Vector2(262, -168), Vector2(254, -92), Vector2(292, -114)]]},
+	"salt": {"order": ["salt_ale", "salt_dye", "salt_brew", "salt_graft"], "boss": "", "place": "", "land": [],
+		# Ways round the mill, tried when the route runs into it: out of the passage and round its west end to the weir,
+		# and back from the weir to the yard.
+		"round": [[Vector2(406, -8), Vector2(390, -10), Vector2(387, -4)], [Vector2(387, -4), Vector2(390, -10), Vector2(404, -12)]]},
+}
+## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
+const CHOICE_GOLD := {"salt_ale": {"grass": 200}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
+var set_name := "toff"
+var boss := ""
+var lair := ""
 var bots
 var ow
 var _g  # overworld_guide.gd, for its road routes
@@ -143,7 +161,14 @@ func _go(id: String, stop := 6.0) -> void:
 			round_.reverse()
 		for p: Vector2 in round_:
 			await _walk(p, 3.0)
-	if not await _walk(to, stop):
+	var there: bool = await _walk(to, stop)
+	for way: Array in SETS[set_name].get("round", []):
+		if there:
+			break
+		for p: Vector2 in way:
+			await _walk(p, 3.0)
+		there = await _walk(to, stop)
+	if not there:
 		_fail("could not walk to %s: held at %.1f,%.1f, %.1f short" % [id, ow.hero_pos.x, ow.hero_pos.z, _xz(ow.hero_pos).distance_to(to)])
 		bots._ar_put(Vector3(to.x + 3.0, 0, to.y))
 		await bots._ar_ready(ow.hero_pos)
@@ -166,9 +191,10 @@ func _report_if(r: Dictionary) -> void:
 ## The land's foes of `wilds` out on the moor, fought one at a time until done.call().
 func _hunt(wilds: Array, done: Callable) -> void:
 	var spots: Array = []
-	for x in range(int(Land.EAST_X) + 10, int(Land.X_MAX), 16):
-		for z in range(100, 200, 16):
-			if Land.in_bounds(x, z) and not Land.is_water(x, z) and Land.biome(x, z) == "moor":
+	var land: Array = SETS[set_name].land
+	for x in range(int(land[0]), int(land[1]), 16):
+		for z in range(int(land[2]), int(land[3]), 16):
+			if Land.in_bounds(x, z) and not Land.is_water(x, z) and Land.biome(x, z) == land[4]:
 				spots.append(Vector2(x, z))
 	spots.sort_custom(func(a, b): return a.distance_squared_to(_xz(ow.hero_pos)) < b.distance_squared_to(_xz(ow.hero_pos)))
 	var si := 0
@@ -202,11 +228,11 @@ func _hunt(wilds: Array, done: Callable) -> void:
 		_fail("could not put down enough of %s (%d duels tried, %d lost)" % [str(wilds), tries, losses])
 
 
-func _rombald_ents() -> Array:
+func _boss_ents() -> Array:
 	var q = ow.duels.qfoes
 	if q == null:
 		return []
-	return q.ents.filter(func(e: Dictionary) -> bool: return e.quest == ROMBALD and is_instance_valid(e.node))
+	return q.ents.filter(func(e: Dictionary) -> bool: return e.quest == boss and is_instance_valid(e.node))
 
 
 ## By the Cow and Calf long enough for a quest foe that is due to stand (they are asked for once a second).
@@ -216,16 +242,16 @@ func _wait_foes() -> void:
 
 
 func _absent(when: String) -> void:
-	await _go("cowcalf", 8.0)
+	await _go(lair, 8.0)
 	await _wait_foes()
-	_need(_rombald_ents().is_empty(), "Rombald is not at his place %s" % when)
+	_need(_boss_ents().is_empty(), "%s is not at its place %s" % [boss, when])
 
 
-func _fight_rombald(done: Callable) -> void:
-	await _go("cowcalf", 8.0)
+func _fight_boss(done: Callable) -> void:
+	await _go(lair, 8.0)
 	await _wait_foes()
-	var ents := _rombald_ents()
-	_need(ents.size() == 1, "Rombald stands at his place while his quest asks (found %d)" % ents.size())
+	var ents := _boss_ents()
+	_need(ents.size() == 1, "%s stands at its place while the quest asks (found %d)" % [boss, ents.size()])
 	if ents.is_empty():
 		return
 	var e: Dictionary = ents[0]
@@ -237,32 +263,32 @@ func _fight_rombald(done: Callable) -> void:
 		var q := at + Vector2.from_angle(TAU * i / 16.0) * 1.8
 		if ow.mover.is_free(Vector3(q.x, 0, q.y)):
 			free += 1
-	print("TOFFQ rombald at=%.1f,%.1f ground=%.2f top=%.2f blocked=%s free_round=%d/16 crag=%s" % [at.x, at.y, ground, top, ow.terrain._blocked(e.pos),
+	print("TOFFQ %s at=%.1f,%.1f ground=%.2f top=%.2f blocked=%s free_round=%d/16 crag=%s" % [boss, at.x, at.y, ground, top, ow.terrain._blocked(e.pos),
 		free, "boxes" if (load("res://scripts/overworld_toff.gd") as GDScript).call(&"models") == null else "models"])
-	_need(not ow.terrain._blocked(e.pos) and top <= ground + 0.1 and free >= 10, "Rombald stands on open ground, not in rock")
+	_need(not ow.terrain._blocked(e.pos) and top <= ground + 0.1 and free >= 10, "%s stands on open ground, not in rock" % boss)
 	# From the place on the road to him on foot, and no teleport if that fails.
-	var spot := _place("cowcalf")
+	var spot := _place(lair)
 	bots._ar_put(Vector3(spot.x, 0, spot.y))
 	await bots._ar_ready(ow.hero_pos)
 	var tries := 0
 	while not done.call() and tries < 3:
 		tries += 1
 		var there: bool = await _walk(at, 2.6)
-		_need(there or ow.duel != null, "Rombald can be walked to (hero %.1f,%.1f)" % [ow.hero_pos.x, ow.hero_pos.z])
+		_need(there or ow.duel != null, "%s can be walked to (hero %.1f,%.1f)" % [boss, ow.hero_pos.x, ow.hero_pos.z])
 		if ow.duel == null:
 			await bots._qb_frames(3)
 			var prompt: String = ow.prompt()
-			_need(prompt.contains("FIGHT"), "Rombald is offered as a fight (prompt %s)" % prompt)
+			_need(prompt.contains("FIGHT"), "%s is offered as a fight (prompt %s)" % [boss, prompt])
 			ow.interact()
 			await bots._ar_frame()
 			if ow.duel == null:
-				_fail("E at Rombald started no duel")
+				_fail("E at %s started no duel" % boss)
 				return
 		var r := await _duel()
-		_report("rombald", r)
+		_report(boss, r)
 		await bots._qb_frames(2)
 		await bots._lt_collect()
-	_need(done.call(), "Rombald is beaten")
+	_need(done.call(), "%s is beaten" % boss)
 
 
 # ---------------------------------------------------------------- the quests
@@ -277,7 +303,12 @@ func _snap(r: Dictionary) -> Dictionary:
 
 
 func _paid(id: String, before: Dictionary) -> void:
-	var r: Dictionary = Quests.QUESTS[id].reward
+	var r: Dictionary = Quests.QUESTS[id].reward.duplicate()
+	var extra := int((CHOICE_GOLD.get(id, {}) as Dictionary).get(str(Run.data.flags.get(id, "")), 0))
+	if extra > 0:
+		r["gold"] = int(r.get("gold", 0)) + extra
+	if r.has("item"):
+		_need(Run.data.inventory.has(r.item), "%s gave the %s" % [id, r.item])
 	_need(int(Run.data.gold) - before.gold == int(r.get("gold", 0)), "%s paid %d garlic (paid %d)" % [id, r.get("gold", 0), int(Run.data.gold) - before.gold])
 	for sk in before.xp:
 		var want := int(round(int(r.xp[sk]) * Craft.XP_RATE))
@@ -289,7 +320,8 @@ func _paid(id: String, before: Dictionary) -> void:
 func _quest(id: String) -> void:
 	var q: Dictionary = Quests.QUESTS[id]
 	_need(Quests.offerable(id), "%s is offered on this save" % id)
-	if id == "toff_skirt":
+	var has_boss: bool = q.steps.any(func(st: Dictionary) -> bool: return st.do == "kill" and boss in st.foes)
+	if has_boss:
 		await _absent("before the quest is taken")
 	await _go(q.giver)
 	_report_if(await _duel())
@@ -310,8 +342,8 @@ func _quest(id: String) -> void:
 				await _go(st.place)
 				await bots._qb_reach(st.place)
 			"kill":
-				if (st.foes as Array)[0] == ROMBALD:
-					await _fight_rombald(moved)
+				if (st.foes as Array)[0] == boss:
+					await _fight_boss(moved)
 				else:
 					await _hunt(st.foes, moved)
 			"bring", "talk", "choose":
@@ -337,19 +369,26 @@ func _quest(id: String) -> void:
 			return
 		print("TOFFQ step %s %d/%d done" % [id, cur + 1, q.steps.size()])
 	_need(bots._qb_state(id) == 99, "%s is done" % id)
-	_need(Quests.marker(q.giver) == "" or q.giver == "maryjane" or q.giver == "hetty", "%s leaves no mark over %s" % [id, q.giver])
-	if id == "toff_skirt":
+	var more: bool = SETS[set_name].order.any(func(o: String) -> bool: return Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
+	_need(Quests.marker(q.giver) == "" or more or q.giver == "maryjane" or q.giver == "hetty", "%s leaves no mark over %s" % [id, q.giver])
+	if has_boss:
 		await _absent("after he is beaten")
 
 
 func run() -> void:
+	boss = SETS[set_name].boss
+	lair = SETS[set_name].place
+	var order: Array = SETS[set_name].order
+	if set_name != "toff":
+		Run.data.quests["toff_hat"] = {"step": Quests.QUESTS["toff_hat"].steps.size(), "count": 0, "done": true}
+		Quests.touch()
 	_g = (load("res://scripts/overworld_guide.gd") as GDScript).new(Node3D.new())
 	print("TOFFQ start test=%s combat=%d pick=%d quality=%s" % [Run.test_start, Run.combat_level(), bots._qb_pick, Run.quality_level()])
 	await bots._ar_ready(ow.hero_pos)
 	bots._qb_audit()
 	var audit_fails := int(Engine.get_meta("qb_fails", 0))
 	var done := 0
-	for id in ORDER:
+	for id in order:
 		_bad = []
 		var t0 := Time.get_ticks_msec()
 		await _quest(id)
@@ -363,5 +402,5 @@ func run() -> void:
 	var fails := int(Engine.get_meta("qb_fails", 0))
 	print("TOFFQ walked=%.0f jumps=%d fights_on_the_way=%d audit_fails=%d" % [_walked, _jumps, _wild_fights, audit_fails])
 	(_g.ow as Node).free()
-	print("TOFFQ DONE quests=%d/%d fails=%d" % [done, ORDER.size(), fails])
+	print("TOFFQ DONE quests=%d/%d fails=%d" % [done, order.size(), fails])
 	ow.get_tree().quit()

@@ -1,0 +1,349 @@
+{
+ "quests": {
+  "salt_ale": {
+   "name": "No Ale in Saltcote",
+   "act": 2,
+   "order": 900,
+   "giver": "titus",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Welcome to Saltcote, pilgrim. A model town. Clean homes, clean hearts, and not one drop of ale since I raised the first chimney.",
+    "Yet at night summat bubbles by the weir, like the Wyrm of the Wharr with wind. My weavers come in reeking of hops and singing.",
+    "Heaven sees all. Sadly Heaven won't tell me nowt. Go to the weir, then have a word with that Shuttle Baz. Fucking weavers."
+   ],
+   "accept": "I'll sniff it out.",
+   "decline": "I'm no grass.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Look round the weir below Saltcote Mill for signs of brewing.",
+     "track": "Search the weir",
+     "say": [
+      "Under the wheel: three barrels, roped in the race to keep cool. One's chalked PROPERTY OF BAZ. TOUCH IT AND DIE."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "baz",
+     "text": "Have a word with Shuttle Baz in the workers' rows.",
+     "track": "Talk to Shuttle Baz",
+     "say": [
+      "Who sent thee? Brass? That sanctimonious chimney-wanker? Aye, it's me brew. Me grandad got the recipe off a drowned god.",
+      "Tha can grass me, or tha can keep thi gob shut and I'll see thee right. Choose careful, sunshine. I know where tha sleeps."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "titus",
+     "choices": [
+      [
+       "It's Baz. Barrels in the weir.",
+       "grass"
+      ],
+      [
+       "Just the river gurgling.",
+       "quiet"
+      ]
+     ],
+     "reply": {
+      "grass": [
+       "Praise be. Truth shines like a new-swept mill floor. Here's thi silver, well, thi garlic.",
+       "Them barrels go in the Wharr at dawn. I shall pour them out myself. Slowly. With a cup. For science."
+      ],
+      "quiet": [
+       "Gurgling. Aye. Rivers do that. I'll tell the Almighty He can stand down, then.",
+       "...If I find one hop, ONE, I'll nail somebody's bollocks to the clocking-in board. Bless thee."
+      ]
+     },
+     "text": "Tell Titus Brass who is brewing, or keep it to yourself.",
+     "track": "Report to Titus, or don't",
+     "say": [
+      "Well? I've prayed on it, fasted on it, and had a pork pie over it. Who is defiling my dry and holy town?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:salt_ale=grass",
+       "Baz's barrels went in the river. The pike have been singing filthy songs ever since."
+      ]
+     ],
+     "else": "Baz winks at thee from the rows. Titus sniffs the air and pretends he can't."
+    }
+   ],
+   "reward": {
+    "gold": 150,
+    "xp": {
+     "agility": 220
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:salt_ale=grass",
+      "You grassed Shuttle Baz to Titus Brass for extra garlic. The pike got the ale."
+     ]
+    ],
+    "else": "You found Shuttle Baz's barrels in the weir and told Titus Brass it was the river. Baz slipped you two tonics."
+   }
+  },
+  "salt_dye": {
+   "name": "Three Colours",
+   "act": 2,
+   "order": 910,
+   "giver": "nell",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Now then, love. Brass wants three banners for Founder's Day: indigo, red and pine. Me vats are empty as his soul.",
+    "Indigo's bogroot, don't ask how. Red's marigold, boiled till it's angry. Green's pine, the whole bloody log.",
+    "Three bogroot, four marigold, four pine logs. The Sky Weaver dyed the first dusk wi' less, but she weren't on piece rate."
+   ],
+   "accept": "I'll fill your vats.",
+   "decline": "Dye it yourself.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "nell",
+     "mats": {
+      "bogroot": 3,
+      "marigold": 4,
+      "pine_log": 4
+     },
+     "text": "Bring Nell 3 bogroot, 4 marigold and 4 pine logs.",
+     "track": "Bring 3 bogroot, 4 marigold, 4 pine",
+     "say": [
+      "Ooh, lovely. Stand back, it spits. Now take this hank and rinse it at t'weir afore it eats through me apron."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Rinse the dyed cloth in the race at the weir.",
+     "track": "Rinse the cloth at the weir",
+     "say": [
+      "The Wharr runs indigo, then red, then green. Somewhere downstream a heron is having the worst day of its life."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nell",
+     "text": "Take the rinsed cloth back to Nell in the mill yard.",
+     "track": "Return to Nell",
+     "say": [
+      "Look at that! Proper colour. Tha's blue to the elbows, mind. That's on thee till Whitsun, you daft sod."
+     ]
+    }
+   ],
+   "finish": [
+    "Banners are up. Brass cried, said it were dust, and buggered off indoors."
+   ],
+   "reward": {
+    "gold": 250,
+    "xp": {
+     "alchemy": 300,
+     "foraging": 150
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You filled Nell the Dyer's vats and rinsed her cloth at the weir. You are still blue to the elbows."
+  },
+  "salt_brew": {
+   "name": "Secret Brew",
+   "act": 2,
+   "order": 920,
+   "giver": "baz",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    {
+     "if": [
+      [
+       "flag:salt_ale=grass",
+       "Oh, look. It's Judas. Tha owes me three barrels, tha snidey get. Tha can start by fetching me new mash."
+      ]
+     ],
+     "else": "Now then, me old mucker. Tha kept thi trap shut, or tha never knew owt. Either road, I need a hand."
+    },
+    "Secret Brew takes three grilled trout and two roast meats. Cooked, mind. Canteen Range is there for a reason.",
+    "The old lore says Gog the Thirsty drank the sea dry for want of a butty. I'm not having that in my shed."
+   ],
+   "accept": "I'll get cooking.",
+   "decline": "I've seen nowt, I'm doing nowt.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "baz",
+     "mats": {
+      "meal_trout": 3,
+      "meal_meat": 2
+     },
+     "text": "Cook 3 grilled trout and 2 roast meats and bring them to Baz.",
+     "track": "Bring 3 trout, 2 roast meat",
+     "say": [
+      "Get in. In the barrel wi' the lot, trout an' all. Don't pull that face. Now go check the weir's clear of Brass."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Check the weir for Titus Brass while Baz stirs.",
+     "track": "Keep watch at the weir",
+     "say": [
+      "No Brass. Just his hat bob-bob-bobbing behind a bush, pretending very hard to be a duck."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "baz",
+     "text": "Tell Baz what you saw at the weir.",
+     "track": "Report back to Baz",
+     "say": [
+      "His hat? HIS HAT? Ha! The holy bastard's after a free pint. I knew it. Gods help us, we've got a customer."
+     ]
+    }
+   ],
+   "finish": [
+    "First cup's thine. It tastes of trout and victory. Mostly trout."
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "cooking": 320,
+     "alchemy": 120
+    },
+    "mats": {
+     "meal_pike": 3
+    }
+   },
+   "journal": "You cooked the mash for Shuttle Baz's secret brew and caught Titus Brass's hat spying at the weir."
+  },
+  "salt_graft": {
+   "name": "A Day's Graft",
+   "act": 2,
+   "order": 930,
+   "giver": "titus",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Idle hands are the Devil's loom, pilgrim. In Saltcote a soul is weighed by its shift, and thine weighs less than a fart.",
+    "Four copper nails and three iron rivets off the Mill Forge. After that, thirty arrows. Bobbin Bench makes 'em.",
+    "Graft till the hooter and the Great Weaver smiles on thee. I'll do one better and fucking pay thee. Amen."
+   ],
+   "accept": "Clock me in.",
+   "decline": "I'm on the sick.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "titus",
+     "mats": {
+      "copper_nails": 4,
+      "iron_rivets": 3
+     },
+     "text": "Forge 4 copper nails and 3 iron rivets and bring them to Titus Brass.",
+     "track": "Bring 4 nails, 3 rivets",
+     "say": [
+      "Straight nails. True rivets. I could weep. Now arrows: the crows on my chimney are mocking the Lord."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "titus",
+     "mats": {
+      "arrow": 30
+     },
+     "text": "Fletch arrows at the Bobbin Bench and bring Titus Brass 30.",
+     "track": "Bring 30 arrows",
+     "say": [
+      "Thirty. Counted and blessed. Begone, crows, ye black-arsed heathens! ...Right. Hooter's gone. Wages."
+     ]
+    }
+   ],
+   "finish": [
+    "Take this robe. It's sooted by my own chimney, so it's practically a relic. Wash it and I'll dock thee."
+   ],
+   "reward": {
+    "gold": 700,
+    "item": "soot_robe",
+    "xp": {
+     "smithing": 320,
+     "fletching": 220
+    }
+   },
+   "journal": "You did a full shift for Titus Brass in the mill yard: nails, rivets and arrows. He paid in garlic and a Soot Robe."
+  }
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {
+  "titus": {
+   "if": [
+    [
+     "quest:salt_graft",
+     "A grafter! Saints preserve us. Don't stand there, tha's making the place look idle."
+    ]
+   ],
+   "else": "No ale. No dice. No leaning. Cleanliness is next to godliness and tha's next to neither."
+  },
+  "nell": {
+   "if": [
+    [
+     "quest:salt_dye",
+     "Tha still blue? Good. Suits thee."
+    ]
+   ],
+   "else": "Don't touch the red. It's still cross. Last lad who touched it glows on a night."
+  },
+  "baz": {
+   "if": [
+    [
+     "flag:salt_ale=grass",
+     "Grass. Big, green, mowable grass."
+    ],
+    [
+     "quest:salt_brew",
+     "Shh. Second batch is on. If it starts chanting, leg it."
+    ]
+   ],
+   "else": "What brew? No brew. Never heard of brew. That smell's me feet."
+  }
+ }
+}
