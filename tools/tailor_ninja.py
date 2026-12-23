@@ -4,7 +4,7 @@
 Each kind says what it does in a group fight by its outline, before its colour:
   striker  close cowl, half mask, long headband tails
   archer   antlers over a painted deer mask, a bow and a fan of arrows above the shoulder
-  hexer    a tall lacquer hat, paper charms hung round the brim and in a ring behind the back
+  hexer    a tall lacquer hat, paper charms hung round the brim and on a hoop carried on the back
   healer   a round straw hat and a ring of big prayer beads over the shoulders, pale robes
   thrall   nobody's fighter: a wide straw hat with one charm hung over the face, the charm that commands it
 Coordinates are mm from the jaw (y 0 = 1.6 m), as in tailor_cast.Cut. Shapes are rigid to one joint: the head, or
@@ -14,7 +14,7 @@ import math
 
 from tailor_modular import material
 
-SWATCHES = {"paper_charm": "EFE7D2", "vermilion": "D23A2A", "straw": "D3AE66", "straw_dark": "8A6636",
+SWATCHES = {"paper_charm": "EFE7D2", "vermilion": "9C332B", "straw": "D3AE66", "straw_dark": "8A6636",
             "lacquer": "1B1E33", "indigo": "2C3557", "steel_plate": "A9B4C6", "pine_dark": "24443A", "bow_wood": "7A4A2C",
             "bead_wood": "8A3B2A"}
 SIDES = (-1, 1)
@@ -160,8 +160,25 @@ def hexer(c):
     for i, a in enumerate((-78, -47, 47, 78, 118, 180, -118)):
         x, z = at(a, 196, 188)
         charm(c, x, 194, z - 14, 50, 128 + 24 * (i % 3), turn=a)
-    # Seven charms in a ring behind the shoulders, held up by nothing.
+    # Seven charms pegged along a bent wooden hoop on the back, as a thunder god carries his drums: nothing hovers.
     c.on("chest")
+
+    def tube(pts, r, n=6):
+        rows = []
+        for i, q in enumerate(pts):
+            d = [b - a for a, b in zip(pts[max(i - 1, 0)], pts[min(i + 1, len(pts) - 1)])]
+            size = math.hypot(d[0], d[1]) or 1
+            side = (-d[1] / size, d[0] / size)
+            rows.append([(q[0] + r * math.cos(k * math.tau / n) * side[0], q[1] + r * math.cos(k * math.tau / n) * side[1],
+                          q[2] + r * math.sin(k * math.tau / n)) for k in range(n)])
+        for lo, hi in zip(rows, rows[1:]):
+            for k in range(n):
+                c.face("bow_wood", lo[k], hi[k], hi[(k + 1) % n], lo[(k + 1) % n])
+        for row in (rows[0][::-1], rows[-1]):
+            c.face("bow_wood", *row)
+    tube([(390 * math.sin(math.radians(a)), -110 + 390 * math.cos(math.radians(a)), -226) for a in range(-150, 151, 15)], 15)
+    for s in SIDES:  # the two arms that hold it to the back
+        tube([(s * 195, -448, -226), (s * 150, -400, -190), (s * 80, -330, -120)], 15)
     for i in range(7):
         a = math.radians(-96 + i * 32)
         x, y = 390 * math.sin(a), -110 + 390 * math.cos(a)

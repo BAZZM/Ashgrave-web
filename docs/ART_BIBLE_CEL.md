@@ -371,6 +371,13 @@ are the same"):
   mesh of its own (`MJInk`, made in `mj_figure.gd` `_merge`), one draw for the whole figure; gear in the hand carries the
   directions in CUSTOM0. `Mats.FIGHULL` pushes across the picture only and sets the line behind the figure. Tangents do
   not work for this: on the web renderer a skinned mesh's tangents reach a shader as one value a bone.
+- **Quiet colours, one accent (owner, 23 Dec).** Ink, indigo, slate, bone and earth carry a figure; one accent takes about a
+  tenth of it. The table is `DYES` in `tools/tailor_cast.py`.
+- **Smooth, not boxy (owner, 23 Dec).** Every piece is rounded as it is saved (`tools/tailor_round.py`), and chipped stone and
+  bone have their dents ironed out (`IRON`). Gravemaul (`guardian3`) is the standard for new parts: real samurai armour
+  drawn in Blender as plain meshes (`tools/parts/oni/`), given bones and build shapes by `tools/tailor_import.py`. Look at a
+  new figure moving as well as standing (`--proof-move=walk|run|fight`).
+- **Nothing hovers.** What a figure carries hangs from, or is pegged to, something on the body.
 - **No diamonds.** Gems, studs, buckles and beads are round: `Cut.stone()` draws them all.
 - **Whole cloth.** No torn hems, holes or patches: `tailor_ninja.WEAR` swaps those pieces for the plain ones, and
   `tailor_modular.mend()` weaves the heir's cloaks as one sheet. New clothes start from the `civ` pieces.
@@ -386,7 +393,7 @@ does by its outline first, then its colour, and matches the roles of a group fig
 | --- | --- | --- | --- |
 | Striker | close cowl, half mask, brow plate, long headband tails | dark indigo, vermilion scarf and tails | `bandit` |
 | Archer | antlers over a painted deer mask, bow, a fan of arrows above the shoulder | ochre cloth, pine cape (all pine vanished in the forest) | `poacher` |
-| Hexer | tall lacquer hat, paper charms round the brim and in a ring behind the shoulders | plum, jade marks | `hexer` |
+| Hexer | tall lacquer hat, paper charms round the brim and pegged on a wooden hoop carried on the back | plum, jade marks | `hexer` |
 | Healer | round domed straw hat, a ring of big prayer beads | pale robes, one jade bead in six, scarf and shawl by region | `mender`, `herbalist`, `chanter`, `bonesetter`, `sutra`, `tender` (foes come with the group fights) |
 | Thrall | wide straw hat, one charm over the face: the charm commands it | straw and indigo, grey skin | `thrall` |
 

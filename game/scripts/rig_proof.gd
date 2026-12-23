@@ -15,7 +15,8 @@ extends Node3D
 ##                  (only the meshes whose name starts so: a weapon alone).
 ##   proof-line     the roll-out's cast in a row (docs/CHAR_PROOF.md section 6). `--proof-row=sets|kit|arms-a|arms-b|wild|
 ##                  guardians|elites|lessers|folk-a|folk-b`, or `--proof-figs=a,b,c` (any names fig() takes).
-##                  `--proof-pose=` as below; `--proof-mann` draws today's mannequins of the same looks.
+##                  `--proof-move=walk|run|fight` sets them moving once dressed, at a fifth of the speed, so a row of
+##                  pictures shows how clothes and feet follow. `--proof-pose=` as above; `--proof-mann` draws today's mannequins of the same looks.
 ##   proof-crowd    the crowded land of docs/FIDELITY.md 1.6: the heir, 3 foes, 8 villagers and 6 other players (18), or
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
@@ -315,7 +316,7 @@ func _backdrop(at: Vector3) -> void:
 	add_child(wall)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_frames += 1
 	if _frames == 12:
 		print("PROOF ready %s" % _name)
@@ -323,12 +324,34 @@ func _process(_delta: float) -> void:
 	if not _dressed and _frames > 12 and rigs.all(_is_dressed):
 		_dressed = true
 		print("PROOF dressed %s" % _name)
+		if _args.has("move"):
+			Engine.time_scale = 0.2
+			for r in rigs:
+				r.set("manual_clock", false)
+	if _dressed and _args.has("move"):
+		_move(delta)
 	if _crowd and _frames % 60 == 0:
 		var st: Dictionary = RigVisual.stat
 		print("PROOF crowd figures=%d frames=60 animated=%d sat_out=%d not_drawn=%d half_rate=%s" % [rigs.size(), st.ticks, st.skips, st.hidden, RigVisual.half_rate])
 		st.ticks = 0
 		st.skips = 0
 		st.hidden = 0
+
+
+## `--proof-move=`: what every figure in the row does, and the seconds each step of the fight starts at.
+const FIGHT := [[0.1, &"windup", AttackDef.Dir.LEFT, 0.6], [0.7, &"strike", AttackDef.Dir.LEFT, 0.1], [1.3, &"hit", 0, 0.3],
+	[1.8, &"windup", AttackDef.Dir.OVER, 0.6], [2.4, &"strike", AttackDef.Dir.OVER, 0.1], [3.0, &"dodge", 1, 0.35], [3.6, &"idle", 0, 0.3]]
+var _moved := 0.0
+func _move(delta: float) -> void:
+	var was := _moved
+	_moved += delta
+	for r in rigs:
+		if _args.move != "fight":
+			r.set(&"_test_v", 9.5 if _args.move == "run" else 3.0)
+			continue
+		for s in FIGHT:
+			if was <= s[0] and _moved > s[0]:
+				r.call(&"play", s[1], s[2], s[3])
 
 
 ## Whether a figure wears its outfit (or never had one to wear). A held figure's clock stands still, so it is posed anew.

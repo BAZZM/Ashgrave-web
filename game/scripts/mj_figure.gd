@@ -283,6 +283,9 @@ func _decide() -> void:
 	_get(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
 		_get(_lib_file(), _anims_ready)
+	if o is Dictionary and str(o.get("weapon", "")) != "":  # on its way with the clothes, so the hand never swaps it in view
+		_get("weapons.json", func() -> void: pass)
+		_get("wpn_%s.glb" % o.weapon, func() -> void: pass)
 
 
 static func _read_manifest() -> void:
@@ -993,6 +996,9 @@ func _weapon_model() -> void:
 		var length_scale := old.mesh.get_aabb().end.y * reach / maxf(0.01, float(_wrow.tip))
 		fitted = rot.scaled(Vector3(k * 1.24, length_scale, k * 1.24))
 		k = length_scale
+	elif _mod and _wname != "":
+		k = old.mesh.get_aabb().end.y / maxf(0.01, float(_wrow.tip))  # drawn as one thing: its own proportions, the old reach
+		fitted = rot.scaled(Vector3.ONE * k)
 	holder.transform = old.transform * Transform3D(fitted, -(fitted * g))
 	old.get_parent().add_child(holder)
 	holder.add_child(scene)
@@ -1569,6 +1575,11 @@ func _finish(t_worn: int) -> void:
 	_take_over()
 	if _hero:
 		_tier_blade()
+	elif _man_outfits.get(str(_rv.get(&"_rig_kind"))) is Dictionary and is_instance_valid(_rv.get(&"_weapon")):
+		# A foe's outfit may name the weapon drawn for it (models/wpn_<name>.glb, tools/tailor_import.py).
+		_wname = str(_man_outfits[str(_rv.get(&"_rig_kind"))].get("weapon", ""))
+		if _wname != "":
+			_get("weapons.json", _weapon_table)
 	_taken = true
 	visible = true
 	if not _mine:  # a foe in a duel: these figures stand taller than the pack ones, so the camera stands back (duel.gd set_tall)
