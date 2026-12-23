@@ -132,6 +132,7 @@ func duel_done(won: bool, d) -> void:
 		ow.hero_pos = ow.hero.global_position
 	else:
 		ow.hero_pos = Land.START
+		ow.hero_yaw = 0.0  # up the square, with the camera behind: it does not swing round to the way they fell
 		ow.cam_yaw = 0.0
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
@@ -176,7 +177,9 @@ func _pvp_done(won: bool, d) -> void:
 		ow.hero_pos = ow.hero.global_position
 	else:
 		ow.hero_pos = Land.START
+		ow.hero_yaw = 0.0  # up the square, with the camera behind: it does not swing round to the way they fell
 		ow.cam_yaw = 0.0
+		ow.hero.rotation = Vector3.ZERO
 		Run.captions.append("You wake by the hearth. %s took %d of your garlic." % [d.pvp.name, int(d.reward.get("lost_gold", 0))])
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos

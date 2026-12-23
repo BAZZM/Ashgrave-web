@@ -44,7 +44,7 @@ resources (49), objects, textures and wasm heap are flat on dev and on the branc
 
 Thresholds after the warm-up cycle, per cycle: wasm heap 2 MB (bytes in use since Build 16; see the heap step section), JS heap 10 MB, renderer
 20 MB, nodes 25, orphans 0, textures 0.25 MB, objects 150, resources 2. Ceilings: wasm heap
-128 MB, video 30 MB (320x180; 27.5 since 16 Dec 2026, "Figures share one mesh on every tier"), phone title video 48 MB. The soak runs with sound on (as
+128 MB, video 30 MB (320x180; 27.5 since 16 Dec 2026, "Figures share one mesh on every tier"; since 23 Dec 2026 heap 168 MB and video 57 MB for the redrawn town and cast, the owner's choice), phone title video 48 MB. The soak runs with sound on (as
 after a first tap): with a suspended audio context no sound ends and the engine keeps a
 copy of each, a headless artifact.
 

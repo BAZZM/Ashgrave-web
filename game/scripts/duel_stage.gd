@@ -36,8 +36,8 @@ func _place_in_world() -> void:
 ## host with _walkable) it is slid and, if that is not enough, turned (both fighters are
 ## stood afresh, so only the facing changes), the least that works, until the hero's stand
 ## point, both sidestep ends and the foe's stand point are walkable, so no fighter is drawn
-## in a wall. The camera rides in this frame, so its framing is unchanged. Open land and
-## standalone duels (no _walkable) are not moved.
+## in a wall. The camera rides in this frame, so its framing is unchanged. On the open land
+## `_clearing` does the same for what would hide a fighter; standalone duels (no host) are not moved.
 ## `party`: a fight with flanks may be turned right round, since the camera behind the hero must stand in the room (a wall
 ## before it would hide everyone) and the flanks' seats should be on its floor.
 static func frame_for(host: Node, hp: Vector3, ep: Vector3, party := false) -> Transform3D:
@@ -48,7 +48,7 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3, party := false) -> T
 	mid.y = 0.0
 	var xf := Transform3D(Basis.looking_at(dir, Vector3.UP), mid)
 	if host == null or not host.has_method("_walkable"):
-		return _clearing(host, xf) if party and host != null and host.has_method("sight_blocks") else xf
+		return _clearing(host, xf, party) if host != null and host.has_method("sight_blocks") else xf
 	if host.has_method("duel_frame"):
 		# A hall's beam (dungeon.gd): both fighters are stood along it.
 		var own: Variant = host.duel_frame(hp, ep)
@@ -84,10 +84,16 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3, party := false) -> T
 	return best
 
 
-## The open land's frame for a fight with flanks: turned and moved the least that puts the camera, every seat and the
-## lines between them clear of trees, rocks and houses (overworld.gd sight_blocks). A clear place keeps its frame.
-static func _clearing(host: Node, xf: Transform3D) -> Transform3D:
+## The open land's frame: turned and moved the least that puts the camera, every stand point and the lines between them
+## clear of trees and rocks (overworld.gd sight_blocks), houses, ledges and the town wall (overworld_terrain.gd hides). A
+## clear place keeps its frame. This is the one rule for the land's own scenery, which is drawn in pieces too large to hide
+## one by one; what a player built gives way instead (overworld_build.gd clear_fight).
+static func _clearing(host: Node, xf: Transform3D, party: bool) -> Transform3D:
 	var rows: Array = host.sight_blocks(xf.origin)
+	var land: Variant = host.get("terrain")
+	var solids: Array = [] if land == null else land.solids_round(xf.origin, 14.0)
+	var stands: Array = [PLAYER_STAND, FOE_STAND]
+	stands.append_array([SEATS.fr, SEATS.br, SEATS.bo] if party else [PLAYER_STAND + Vector3(DODGE_REACH, 0, 0), PLAYER_STAND - Vector3(DODGE_REACH, 0, 0)])
 	var best := xf
 	var best_cost := INF
 	for ir in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]:
@@ -100,17 +106,21 @@ static func _clearing(host: Node, xf: Transform3D) -> Transform3D:
 				var t := turned.translated_local(Vector3(ix, 0, iz))
 				var cam := t * Vector3(0.9, 0, 4.9)
 				var from := Vector2(cam.x, cam.z)
-				for p in [PLAYER_STAND, FOE_STAND, SEATS.fr, SEATS.br, SEATS.bo]:
+				for p in stands:
 					var w: Vector3 = t * (p as Vector3)
 					var to := Vector2(w.x, w.z)
 					var line := to - from
 					for r in rows:
 						var c := Vector2(r[0].x, r[0].z)
 						var u := clampf((c - from).dot(line) / line.length_squared(), 0.0, 1.0)
-						if (from + line * u).distance_to(c) < float(r[1]) + 0.15:
+						# A lone foe is seen under a tree's crown: only its trunk counts. For a group, whose camera rides higher, all of it.
+						if (from + line * u).distance_to(c) < (float(r[1]) + 0.15 if party or r.size() < 4 else float(r[3]) + 0.35):
 							cost += 2.0
-					if (ix != 0 or iz != 0 or ir != 0) and host.get("terrain") != null and host.terrain._blocked(w):
-						cost += 8.0
+					if land != null:
+						if land.hides(solids, cam, w):
+							cost += 6.0
+						if land._blocked(w):
+							cost += 8.0
 					if cost >= best_cost:
 						break
 				if cost < best_cost:

@@ -949,7 +949,55 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 					if s[8] > 0.0 and eaves > 0.0:
 						# A roof reaches past its walls: the camera stopped, or stood beside the house, with its eaves across the view.
 						best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z), eaves))
+	# The trade signs over the three counters hang as high as the line runs.
+	for at_ in _signs():
+		var to_s: Vector2 = at_ - o2
+		var ts := to_s.dot(d) / l2
+		var hs := 0.6 - (to_s - d * ts).length_squared()
+		if hs > 0.0:
+			var t1 := ts - sqrt(hs / l2)
+			if t1 > 0.0 and t1 < best:
+				best = t1
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
+
+
+## Where the signs of the smith, the trader and the Tally Post hang (overworld_dress.gd _counter), seen from above.
+static var _sign_at: Array = []
+static func _signs() -> Array:
+	if _sign_at.is_empty():
+		for pl in Land.PLACES:
+			if pl.type in ["smith", "task", "store"]:
+				var toward: Vector2 = (Land.VILLAGE - pl.pos).normalized()
+				var hang := Basis(Vector3.UP, atan2(-toward.x, -toward.y)) * Vector3(1.95, 0, 0.35)
+				_sign_at.append(pl.pos + toward * 1.2 + Vector2(hang.x, hang.z))
+	return _sign_at
+
+
+## Every solid shape within `far` of p, for a fight's place (duel_stage.gd _clearing).
+func solids_round(p: Vector3, far: float) -> Array:
+	var out: Array = []
+	for k in ow._chunks:
+		for s in ow._chunks[k].solids:
+			if Vector2(p.x - s[0], p.z - s[1]).length() < far + s[9]:
+				out.append(s)
+	return out
+
+
+## Whether one of `solids` or the town wall stands before `to` for a fight's camera at `from` (or holds the camera): what
+## rises over a fighter's knees, and is not a roof high over the line.
+func hides(solids: Array, from: Vector3, to: Vector3) -> bool:
+	var a := Vector2(from.x, from.z)
+	var b := Vector2(to.x, to.z)
+	var foot := Land.walk_height(to.x, to.z)
+	for s in solids:
+		if s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2 and (Solids.enter(s, a, b, 0.2) <= 1.0 or Solids.top_at(s, a.x, a.y) != -INF):
+			return true
+	if absf(a.distance_to(Land.VILLAGE) - Land.WALL_R) < 10.0:
+		for i in 9:
+			var p := a.lerp(b, i / 8.0)
+			if Land.wall_hit(p.x, p.y):
+				return true
+	return false
 
 
 ## The lowest edge of a roof over (x, z), its overhang counted, or INF: the camera beside a house stays below it.
@@ -975,7 +1023,7 @@ func _blocked(p: Vector3, min_r := 0.0, feet := NAN, over_water := false) -> boo
 		return true
 	if Land.wall_hit(p.x, p.z) and (is_nan(feet) or Land.height(p.x, p.z) + Land.WALL_TOP > feet + Solids.STEP):
 		return true
-	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
+	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 20.0:  # as far as the light in its gate, which only ENTER goes through
 		return true
 	for s in _solids_near(p):
 		if Solids.top_at(s, p.x, p.z) == -INF:
