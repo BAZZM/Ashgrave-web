@@ -264,7 +264,8 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			# finds it shown: nothing of it is drawn or held in memory before then.
 			var make := func() -> void:
 				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-				nv.rotation.y = atan2(- (Land.VILLAGE.x - p.x), - (Land.VILLAGE.y - p.y))
+				var town := Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
+				nv.rotation.y = atan2(- (town.x - p.x), - (town.y - p.y))
 			if Quests.npc_shown(String(pl.id)):
 				make.call()
 			else:

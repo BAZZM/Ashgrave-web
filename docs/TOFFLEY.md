@@ -53,3 +53,8 @@ Tiled ninja roofs, bonsai pines, mist, paper charms. No diamonds or kites, no to
 
 `overworld_toff.gd` (lazy, `STEP_TOFF` in `overworld_terrain.gd`): everything that stands in the east land. Its `open(p)`
 keeps the land's scatter off what it builds.
+
+Pictures and climbs (`toff_bot.gd`): `node tools/check.js --probe "--autoplay=gather --delf-test --toff-shot=N" --viewport=1280x720
+--shots=DIR` holds one view: 0 the Grove, 1 tea house, 2 town, 3 bridge, 4 stepping stones, 5 manor, 6 crosses, 7 baths, 8 Cow and
+Calf, 9 the Cow, 10 the Twelve, 11 cairn, 12 Badger, 13 Neb, 14 Pancake, 15 Tarn, 16 Verbeia, 17 from above. `--toff-test` in its
+place climbs the Cow, walks the roads, bridge and stones, and checks that every place's prompt comes up (`TOFF <name> ok=`).

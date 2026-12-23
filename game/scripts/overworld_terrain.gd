@@ -431,6 +431,8 @@ func _do_step(step: Array) -> void:
 			ow.places._add_place(chunk, step[1])
 		STEP_BRIDGE:
 			var br: Rect2 = Land.BRIDGES[int(step[1])]
+			if br.position.x > Land.EAST_X:
+				return  # the Wharr's stone bridge: overworld_toff.gd
 			var deck := BoxMesh.new()
 			deck.size = Vector3(br.size.x, 0.4, br.size.y)
 			Kit._part(root, deck, Vector3(br.get_center().x, 0.55, br.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
@@ -460,7 +462,7 @@ func _step_ground() -> void:
 	_tex_state = _tex_state or textured or _trees_textured()
 	_job.chunk.tex = textured
 	_job.chunk.ground = Kit._part(root, _ground_mesh(origin, textured), Vector3.ZERO, _ground_material(textured))
-	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
+	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0 or Land.wharr_dist(centre.x, minf(centre.y, 41.0)) < 44.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
 		else:
@@ -848,6 +850,8 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	if Land.lake_dist(p.x, p.y) < Land.LAKE_R + 10.0:
 		to_water = (Land.LAKE - p).normalized()
 		reach = 5.0
+	if Land.wharr_dist(p.x, p.y) < 12.0:
+		to_water = (Land.wharr_point(p) - p).normalized()
 	var spot := p + to_water * reach
 	var n := Node3D.new()
 	n.position = Vector3(spot.x, Land.WATER_Y + 0.05, spot.y)
@@ -878,8 +882,8 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 	var best: float = 1.0 if ow.build == null else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
-	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
-		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0 and o2.distance_to(Land.SPA) > Land.SPA_R + 8.0:
+		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the towns and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
 	# The town wall: the camera stays on the hero's side of it.
 	var oc := Vector2(from.x, from.z) - Land.VILLAGE
 	var inside := oc.length() < Land.WALL_R
@@ -920,7 +924,10 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 ## overworld_hero.gd). feet: how high the body is, for what it stands on or passes over (solids.gd); left out, it stands on
 ## the ground at p. over_water: water does not stop it (a body in the air).
 func _blocked(p: Vector3, min_r := 0.0, feet := NAN, over_water := false) -> bool:
-	if not Land.in_bounds(p.x, p.z) or not over_water and Land.is_water(p.x, p.z):
+	if not Land.in_bounds(p.x, p.z):
+		return true
+	# Water stops a body on foot, unless a stone in it is under its feet (the Wharr's stepping stones).
+	if not over_water and Land.is_water(p.x, p.z) and (is_nan(feet) or top_under(p.x, p.z, feet) == -INF):
 		return true
 	if Land.wall_hit(p.x, p.z) and (is_nan(feet) or Land.height(p.x, p.z) + Land.WALL_TOP > feet + Solids.STEP):
 		return true
