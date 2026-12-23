@@ -171,8 +171,8 @@ const RAID := {
 	# `beat`: two or more on one person fight as a group, all at once on one beat line, like the main game's groups
 	# (combat_tune.gd GROUP). Ticks between two blows, blows on their way at most, blows in a row and the breath after them; the
 	# percent of its damage each deals and takes meanwhile (one alone against four could not live otherwise), and the ticks
-	# left to raise a guard after a blow of one's own
-	"skill": 45, "at_once": 4, "beat": {"gap": 6, "pending": 2, "phrase": 5, "breath": 15, "dmg": 50, "take": 200, "answer": 3}, "see": 1500, "leash": 2200, "pace": 60,
+	# left to raise a guard after a blow of one's own. Gentler since 23 Dec 2026, with the duels: the owner found three at once quite difficult
+	"skill": 45, "at_once": 4, "beat": {"gap": 8, "pending": 2, "phrase": 4, "breath": 22, "dmg": 50, "take": 200, "answer": 3}, "see": 1500, "leash": 2200, "pace": 60,
 	# they gather this far out from the wall, at most and at least
 	"gather": 200,  # ticks they stand there first, after the horn
 	"from": 7000, "from_least": 3600,
