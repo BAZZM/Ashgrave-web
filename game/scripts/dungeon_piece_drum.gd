@@ -322,6 +322,13 @@ func bot_hint() -> Dictionary:
 	if solved():
 		return {}
 	if dg.grabbed() != self:
+		# The mark is come to from the open side, round the drums.
+		var at: Vector3 = transform.affine_inverse() * dg.hero_pos
+		if dg.near.get("id", "") != id:
+			if at.z < 0.3 and absf(at.x) < 5.0:
+				return {"do": "go", "at": transform * Vector3(5.2 if at.x >= 0.0 else -5.2, 0, 1.4), "near": 0.4}
+			if absf(at.x) > 1.0 and at.z < 1.2:
+				return {"do": "go", "at": transform * Vector3(0, 0, 2.4), "near": 0.4}
 		return {"do": "use"}
 	if _mode != "answer" or _left <= 0.0 or _mute > 0.0:
 		return {"do": "wait"}

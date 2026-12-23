@@ -1006,11 +1006,11 @@
       {"id": "hd1_down", "type": "stairs", "to": 2, "room": "hd1_end", "pos": [0, -11.6], "opens_on": ["foe:hd1_tally"], "hint": "The Tally Drummer keeps the stair."}
      ],
      "pieces": [
-      {"id": "hd1_first", "type": "drum", "role": "taught", "room": "hd1_door", "pos": [0, -3.2], "label": "The door drums", "phrase": "LRU", "beat": 1.1},
+      {"id": "hd1_first", "type": "drum", "role": "taught", "room": "hd1_door", "pos": [-5.5, -2], "label": "The door drums", "phrase": "LRU", "beat": 1.1},
       {"id": "hd1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 13, "work": 6, "link": "hd1_l3", "room": "hd1_row", "pos": [6.5, 7.9], "label": "The cracked wall"},
       {"id": "hd1_gong", "type": "deflect", "role": "taught", "room": "hd1_court", "pos": [-7.2, -9.75], "label": "The statue", "spots": [[1.2, 0.9]], "targets": [[7.2, -10.15, 1.9]], "interval": 1.5, "dmg": 0.6},
-      {"id": "hd1_echo", "type": "drum", "role": "test", "room": "hd1_range", "pos": [-4, 1.5], "yaw": 90, "label": "The answering drums", "phrase": "RLU", "beat": 1.0, "echo": true},
-      {"id": "hd1_roll", "type": "drum", "role": "test", "room": "hd1_loft", "pos": [3, 1.5], "yaw": -90, "label": "The stick drums", "phrase": "LRLR", "beat": 0.95, "bars": 2, "tempo_up": 0.12}
+      {"id": "hd1_echo", "type": "drum", "role": "test", "room": "hd1_range", "pos": [0, -4.5], "label": "The answering drums", "phrase": "RLU", "beat": 1.0, "echo": true},
+      {"id": "hd1_roll", "type": "drum", "role": "test", "room": "hd1_loft", "pos": [0, -4.5], "label": "The stick drums", "phrase": "LRLR", "beat": 0.95, "bars": 2, "tempo_up": 0.12}
      ]
     },
     {
@@ -1054,10 +1054,10 @@
      "pieces": [
       {"id": "hd2_bells", "type": "bells", "role": "taught", "room": "hd2_row", "pos": [0, 0], "order": ["hd2_high", "hd2_low"]},
       {"id": "hd2_ropes", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 13, "work": 6, "link": "hd2_l3", "room": "hd2_row", "pos": [6.5, 7.9], "label": "The drum ropes"},
-      {"id": "hd2_call", "type": "drum", "role": "twist", "room": "hd2_court", "pos": [0, -8], "label": "The calling drums", "phrase": "LURD", "beat": 0.9, "tries": 2, "shown": false},
+      {"id": "hd2_call", "type": "drum", "role": "twist", "room": "hd2_court", "pos": [-5, 0], "label": "The calling drums", "phrase": "LURD", "beat": 0.9, "tries": 2, "shown": false},
       {"id": "hd2_heard", "type": "sleeper", "room": "hd2_court", "foes": ["hd2_woken"], "wakes_on": ["noise:hd2_call"]},
       {"id": "hd2_weight", "type": "gate", "role": "test", "room": "hd2_range", "pos": [10.8, 4.6], "yaw": -90, "label": "The shutter", "weight": 1.0, "swing": 2.4, "link": "hd2_a4"},
-      {"id": "hd2_echo", "type": "drum", "role": "test", "room": "hd2_loft", "pos": [3, 1.5], "yaw": -90, "label": "The echo drums", "phrase": "ULRD", "beat": 0.9, "echo": true}
+      {"id": "hd2_echo", "type": "drum", "role": "test", "room": "hd2_loft", "pos": [0, -4.5], "label": "The echo drums", "phrase": "ULRD", "beat": 0.9, "echo": true}
      ]
     },
     {
@@ -1101,11 +1101,11 @@
      ],
      "pieces": [
       {"id": "hd3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 15, "work": 7, "link": "hd3_l3", "room": "hd3_row", "pos": [6.5, 7.9], "label": "The cracked wall"},
-      {"id": "hd3_long", "type": "drum", "role": "test", "room": "hd3_court", "pos": [0, -8], "label": "The long roll", "phrase": "LRLURD", "beat": 0.85, "bars": 2, "tempo_up": 0.12},
+      {"id": "hd3_long", "type": "drum", "role": "test", "room": "hd3_court", "pos": [-5, 0], "label": "The long roll", "phrase": "LRLURD", "beat": 0.85, "bars": 2, "tempo_up": 0.12},
       {"id": "hd3_gong", "type": "deflect", "role": "test", "room": "hd3_range", "pos": [-3, -7.6], "label": "The statue", "spots": [[1.5, 2.6]], "targets": [[9, -6.5, 1.8]], "volley": 2, "interval": 1.3, "dmg": 0.7},
-      {"id": "hd3_echo", "type": "drum", "role": "test", "room": "hd3_loft", "pos": [3, 1.5], "yaw": -90, "label": "The memory drums", "phrase": "RULDL", "beat": 0.85, "echo": true},
+      {"id": "hd3_echo", "type": "drum", "role": "test", "room": "hd3_loft", "pos": [0, -4.5], "label": "The memory drums", "phrase": "RULDL", "beat": 0.85, "echo": true},
       {"id": "hd3_bells", "type": "bells", "role": "test", "room": "hd3_pit", "pos": [0, 0], "order": ["hd3_two", "hd3_three", "hd3_one"]},
-      {"id": "hd3_last", "type": "drum", "role": "twist", "room": "hd3_end", "pos": [0, -6.5], "label": "The last bar", "phrase": "LRUDRLUD", "beat": 0.66, "shown": false}
+      {"id": "hd3_last", "type": "drum", "role": "twist", "room": "hd3_end", "pos": [-8, 0], "label": "The last bar", "phrase": "LRUDRLUD", "beat": 0.66, "shown": false}
      ]
     }
    ]
@@ -1497,7 +1497,7 @@
       {"id": "td_one", "type": "drum", "room": "td_plain", "pos": [-4.5, 0], "label": "The drums", "phrase": "LRU", "beat": 1.0},
       {"id": "td_two", "type": "drum", "room": "td_plain", "pos": [4.5, 0], "label": "The quick drums", "phrase": "LRDU", "beat": 0.8, "bars": 2, "tempo_up": 0.1, "tries": 2},
       {"id": "td_heard", "type": "sleeper", "room": "td_plain", "foes": ["td_woken"], "wakes_on": ["noise:td_two"]},
-      {"id": "td_three", "type": "drum", "room": "td_echo", "pos": [0, 0], "label": "The echo drums", "phrase": "RULD", "beat": 0.9, "echo": true}
+      {"id": "td_three", "type": "drum", "room": "td_echo", "pos": [-5, 0], "label": "The echo drums", "phrase": "RULD", "beat": 0.9, "echo": true}
      ]
     }
    ]
