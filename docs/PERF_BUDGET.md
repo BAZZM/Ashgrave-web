@@ -1153,7 +1153,15 @@ video peak 57.3 before, 53.2 MB after.
 not level off; the heap then steps to 199 MB. Tower visits alone give about 1.6 of it, won and lost fights under 1. Ruled
 out: shader programs (175, flat), letters (flat after round 1), every script's static lists (flat), fetching the clothes'
 files and reading them (780 and 726 files in a row in the browser, malloc flat). The blocks that stay are mostly 128 KB.
-Not found yet.
+
+**Found the same day: figures freed while they were being joined.** `mj_figure.gd` spreads the join of an outfit over
+frames with `await`. Godot 4.5.2 never lets go of a function that was waiting when its object was freed, so everything
+in that function's variables (the half-made mesh, its arrays) stayed for good: 50 nodes freed so left 47 MB in a
+twelve-line test. Every walk away from a crowd still dressing did it. Now the join waits for the figure's own signal
+(`_join_step`), which is sent once more as the figure is freed, so the function runs to its end. 108 trips across the
+map: malloc 88 to 141 MB before, 88 to 93 after, and objects level. **The rule:** on a node that can be freed, do not
+`await` with meshes or large arrays in local variables, unless a signal of its own ends the wait as above; a static function is safe too. The list of
+figures waiting to dress is also cleared of freed ones now (it had reached 2,000).
 
 **The renderer process's growth** (20 to 32 MB a round, open since 17 Dec) does come from fetching: 87 files in a row add
 about 18 MB to the page's process while malloc stays flat. Probably the test browser keeping what was fetched (its

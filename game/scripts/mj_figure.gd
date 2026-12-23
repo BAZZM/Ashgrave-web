@@ -645,6 +645,7 @@ static func busy() -> bool:
 ## build shapes) were in memory together: at the title 12 MB of malloc and 7 MB of video over what the dressed town
 ## keeps. The next in line starts when no outfit is being made, and the files of the last one's pieces are let go first.
 static var _line: Array[Callable] = []
+const LINE_SWEEP := 64
 static func _next_in_line() -> void:
 	if _line.is_empty() or not _making.is_empty() or not _jobs.is_empty() or not _waiting.is_empty():
 		return
@@ -1438,11 +1439,18 @@ func _made_done() -> void:
 		_later(cb)
 
 
+## A join in flight waits for this, sent every frame, and once more when the figure is freed: a function left waiting by
+## a freed object is never let go by the engine (Godot 4.5), with every mesh and array it holds (docs/PERF_BUDGET.md).
+signal _join_step
+var _gone := false
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		if _in_join:  # freed in the middle of a join: the pump must not wait for it for ever
-			_in_join = false
-			_joining -= 1
+		_hidden.erase(get_instance_id())
+		if _in_join:  # freed in the middle of a join: it goes on once more to its end, below
+			_gone = true
+			_join_step.emit()
 		_made_done()
 
 
@@ -1532,6 +1540,8 @@ func _wear() -> void:
 			(_making[_made_key] as Array).append(_wear)
 			return
 		if not _making.is_empty() and not _comes_first(self):
+			if _line.size() >= LINE_SWEEP:  # those freed while they waited: a hero crossing the land leaves many
+				_line = _line.filter(func(c: Callable) -> bool: return c.is_valid())
 			_line.append(_wear)
 			return
 		_making[_made_key] = []
@@ -1817,10 +1827,13 @@ func _worn() -> void:
 	if "--mjnomerge" not in OS.get_cmdline_user_args():
 		_in_join = true
 		_joining += 1
+		var frame := (Engine.get_main_loop() as SceneTree).process_frame
+		frame.connect(_join_step.emit)
 		await _merge()
+		frame.disconnect(_join_step.emit)
 		_in_join = false
 		_joining -= 1
-		if not is_instance_valid(_msk):
+		if _gone or not is_instance_valid(_msk):
 			return
 	_keep_made()
 	_finish(t_worn)
@@ -1884,7 +1897,6 @@ func _fit_duel() -> void:
 func _merge() -> void:
 	var dbg := "--mjdebug" in OS.get_cmdline_user_args()
 	var whole := "--mjjoinwhole" in OS.get_cmdline_user_args()
-	var tree := Engine.get_main_loop() as SceneTree
 	var t_slice := Time.get_ticks_msec()
 	var frames := 1
 	var longest := 0
@@ -2009,8 +2021,8 @@ func _merge() -> void:
 		taken.append(mi)
 		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
-			await tree.process_frame
-			if not is_instance_valid(_msk):
+			await _join_step
+			if _gone or not is_instance_valid(_msk):
 				return
 			t_slice = Time.get_ticks_msec()
 			frames += 1
@@ -2081,8 +2093,9 @@ func _merge() -> void:
 		mats.append(g.mat)
 		if not whole and Time.get_ticks_msec() - t_slice >= JOIN_MS:
 			longest = maxi(longest, Time.get_ticks_msec() - t_slice)
-			await tree.process_frame
-			if not is_instance_valid(_msk):
+			await _join_step
+			if _gone or not is_instance_valid(_msk):
+				joined.free()
 				return
 			t_slice = Time.get_ticks_msec()
 			frames += 1
