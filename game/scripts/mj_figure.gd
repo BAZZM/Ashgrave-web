@@ -1441,6 +1441,9 @@ const MADE_MAX := 2
 const MADE_MAX_DESK := 24  # the town (16 outfits), the hero and a tower tier fit; 12 kept re-dressing the town on every return
 static var _made := {}
 static var _made_order: Array = []
+## The hero's own among them, oldest first. Every level gained changes the hero's build and so makes another, and the old
+## ones are never worn again: only the last two stay (what is worn, and what a change of gear came from).
+static var _made_me: Array = []
 var _made_key := ""
 var _maker := false
 static var _making := {}
@@ -1494,6 +1497,13 @@ func _keep_made_now() -> void:
 	_made[_made_key] = {"mesh": mi.mesh, "ink": ink.mesh if ink != null else null, "skin": mi.skin, "mats": mats, "bones": bones}
 	_made_order.erase(_made_key)
 	_made_order.append(_made_key)
+	if _is_me():
+		_made_me.erase(_made_key)
+		_made_me.append(_made_key)
+		if _made_me.size() > 2:
+			var old: String = _made_me.pop_front()
+			_made.erase(old)
+			_made_order.erase(old)
 	while _made_order.size() > (MADE_MAX if _light else MADE_MAX_DESK):
 		_made.erase(_made_order.pop_front())
 
