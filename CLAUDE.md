@@ -30,6 +30,8 @@ where work is integrated, and that file says who owns which files.
   - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
     what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
     ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.
+  - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
+    stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
   - `game/data/*.json` — content (items, crafting, skills, foes, quests),
     read by `game/scripts/content.gd`; format in `docs/CONTENT_DATA.md`,
     checked offline by `python3 tools/content_lint.py`.
