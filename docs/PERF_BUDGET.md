@@ -1163,6 +1163,10 @@ map: malloc 88 to 141 MB before, 88 to 93 after, and objects level. **The rule:*
 `await` with meshes or large arrays in local variables, unless a signal of its own ends the wait as above; a static function is safe too. The list of
 figures waiting to dress is also cleared of freed ones now (it had reached 2,000).
 
-**The renderer process's growth** (20 to 32 MB a round, open since 17 Dec) does come from fetching: 87 files in a row add
-about 18 MB to the page's process while malloc stays flat. Probably the test browser keeping what was fetched (its
-tools hold response bodies); not checked in a browser without them.
+`perf-soak` with the fix, five rounds: malloc -0.4 MB a round (5.4 before), heap peak 138 MB (166 before), video 52.4.
+
+**The renderer process's growth** (20 to 32 MB a round, open since 17 Dec) is the test's own: Playwright has the browser
+keep every fetched file's body, up to about 200 MB. The same 1,000 fetches end at 257 MB with Playwright and 90 MB in the
+same browser started plain. `perf-soak` now fills that store before its first reading (`fillNetworkLog` in
+`tools/check.js`), so `pss_renderer` shows only the game; its limit is unchanged. Tried on the small page above (level at
+252 MB from then on); the whole soak has not been run with it yet.
