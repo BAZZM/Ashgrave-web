@@ -200,3 +200,25 @@ Lane 2 provides on the conductor, lane 3 only reads:
 - `group.mend()` -> `{}` or `{from: row, to: row, left, total}` while a healer chants.
 - `group.veiled()` -> bool: hide the strip, numbers and arrows (body tells stay).
 - Beat kinds lane 3 must draw: `blade`, `thrust`, `shot`, `hex` (with `hex`: "bind"|"mire"|"veil"), `mend` (not answerable by swipe; drawn as a chant ring).
+
+## Roles API (lane 2)
+
+`duel_roles.gd` plays the archer, the healer, the hexer and the set plays (`data/groups.json`, format in
+`CONTENT_DATA.md`). It exists only where the conductor does: in a fight that began with more than one foe.
+
+- **Beats.** `group.beats()` entries also carry `hex` ("bind", "mire", "veil" or "") and `letter` (the swipe a Bind is about
+  to seal, else ""). A chant is an entry of kind `mend`: `need` "", `window` 0, and it takes a number in `order`.
+- **Healer.** A mend heals `mend_heal` of the most hurt ally after `mend_time`. A blade hit, a shot, or a perfect parry of the
+  ally being healed breaks it. Made the mark in mid-chant, the healer stands open and the first cut breaks it. `group.sidearm()` sends the hero's shot
+  at a chanting flank healer first, or at a hexer that is casting while the mark is not winding up.
+- **Hexer.** Seals come one at a time, from a random start in the order bind, mire, veil. Cutting the seal's hex lands nothing.
+  Bind needs a dodge charge in hand and no law against dodging. Mire stops the refill of charges and lengthens the dodge by
+  `mire_slow`. `roles.wear(delta)` runs seals down through executions as well.
+- **Set plays.** One is due `play_first` seconds in, then every `play_rest`. A hexer holds its seal for a play that is
+  about to start, for at most `play_save` seconds.
+- **Raising the dead.** `group.revive(i, share = 0.5)` stands foe `i` of `Duel.foes` up again with that share of its health and
+  returns false when it cannot. A raised foe's second death pays nothing, but sets `last_down` and fires `foe_down` as usual.
+- **`GROUP` line.** Adds `mend=healed:,done:,broken:,lost:`, `landed=` and `cut=` per seal, `refused=` (swipes a Bind refused),
+  `mire=refill:,short:` and `plays=name:times`.
+- **Bot arguments.** `--botheal=0.6` (chance to go for a chanting healer), `--botseal=0.5` (share of seals it fails to
+  cut), `--botforget` (swipes at sealed sides), `--botspend` (once mired it dodges at nothing), `--revive=I` (raise foe I once it has fallen), `--seal=bind|mire|veil` (that seal only).
