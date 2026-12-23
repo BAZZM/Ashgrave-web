@@ -116,13 +116,15 @@ func _build_tower() -> void:
 
 func _spawn_walkers() -> void:
 	for i in WALK_LOOPS.size():
-		var look: Dictionary = NPC_LOOKS.villager.duplicate()
-		look.body = [Color(0.5, 0.42, 0.34), Color(0.36, 0.4, 0.5), Color(0.45, 0.5, 0.36)][i]
-		look = Look.npc(look, "villager", i)
-		var wv := FighterVisual.add_foe(ow, "npc_villager%d" % i, look)
 		var start: Vector2 = WALK_LOOPS[i][0]
 		ow._walkers.append({"id": "villager", "type": "npc", "pos": Vector3(start.x, Land.walk_height(start.x, start.y), start.y), "label": "Villager",
-			"height": 2.2, "node": wv, "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
+			"height": 2.2, "node": _walker(i), "loop": WALK_LOOPS[i], "at": 0, "pause": 0.0})
+
+
+func _walker(i: int) -> FighterVisual:
+	var look: Dictionary = NPC_LOOKS.villager.duplicate()
+	look.body = [Color(0.5, 0.42, 0.34), Color(0.36, 0.4, 0.5), Color(0.45, 0.5, 0.36)][i]
+	return FighterVisual.add_foe(ow, "npc_villager%d" % i, Look.npc(look, "villager", i))
 
 
 ## A house is instances of the chunk's batches (lane O1: ow.terrain._inst), placed as the parts of one turned node were.
@@ -440,8 +442,22 @@ func _fire_light(n: Node3D) -> void:
 	n.add_child(l)
 
 
+## The phone tier has no video memory for villagers nobody can see: they leave with the town and are back before it is in view.
 func _tick_walkers(delta: float) -> void:
-	for w in ow._walkers:
+	const GO := 130.0  # units from the town's middle
+	const BACK := 105.0
+	var off := Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.VILLAGE) if Run.quality_level() == "safe" else 0.0
+	for i in ow._walkers.size():
+		var w: Dictionary = ow._walkers[i]
+		if w.node == null:
+			if off > BACK:
+				continue
+			w.node = _walker(i)
+			(w.node as Node3D).position = w.pos
+		elif off > GO:
+			(w.node as Node).queue_free()
+			w.node = null
+			continue
 		var v: FighterVisual = w.node
 		if float(w.pause) > 0.0 or ow.hud.screen == "talk":
 			w.pause = float(w.pause) - delta
