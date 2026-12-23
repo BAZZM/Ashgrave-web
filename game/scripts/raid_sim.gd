@@ -60,6 +60,7 @@ var _rng := RandomNumberGenerator.new()
 var _mid := Vector2i.ZERO
 var _out: Array = []
 var _robbers := {}
+var _beats := {}
 ## What is built in the land, for the watchtowers: func() -> Array of pieces.
 var buildings := Callable()
 
@@ -123,6 +124,8 @@ func _muster(n: int, now: int) -> void:
 			sim._run(come, [])
 		var bot: RefCounted = (load("res://scripts/war_bot.gd") as GDScript).new(sim, id, {})
 		bot.skill = int(R.skill)
+		bot.beat = int(R.beat)
+		bot.beats = _beats
 		bot.way = _way
 		crew[id] = {"bot": bot, "bow": kit.has("r"), "i": i, "wear": kit.wear, "w": kit.w, "goods": {}, "path": [], "goal": NONE, "re": 0, "sent": NONE, "last": NONE,
 			"still": 0, "stuck": 0}

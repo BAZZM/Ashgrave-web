@@ -30,6 +30,10 @@ var prey := ""
 var way := Callable()
 ## Percent of blows and arrows it answers as it should.
 var skill := 65
+## Ticks kept between blows of several on one person, so that each can be answered. 0: no thought for the others.
+var beat := 0
+## The crew's last blow on each, shared by all of its bots: {who: [the tick it lands, whose]}.
+var beats := {}
 ## Where its commands go when not straight to the sim: the view's own way in, for the hero a bot plays.
 var via := Callable()
 ## For the `war-fight` check: the HUD's way in for a key or a touch (takes the event, true when the fight took it).
@@ -218,7 +222,7 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 			# An archer stands off and shoots while the foe is not yet on top of it.
 			if p.going:
 				_send({"c": "stop"})
-			if sim.can_act(p) and sim.tick >= _pause:
+			if sim.can_act(p) and sim.tick >= _pause and not (beat > 0 and _crowded(foe, sim.tick + sim.windup_ticks("shoot") + int(d) / int(Rules.SHOT.speed))):
 				_send({"c": "shoot", "at": foe})
 				_pause = sim.tick + 12 + _rng.randi() % 10
 		else:
@@ -234,9 +238,20 @@ func _fight(p: Dictionary, here: Vector2i) -> bool:
 		k = "slam" if roll < 35 else ("heavy" if roll < 55 else "light")
 	elif roll < 35:
 		k = "heavy"
+	if beat > 0 and _crowded(foe, sim.tick + sim.windup_ticks(k)):
+		return true
 	_send({"c": "swing", "k": k, "at": foe})
 	_pause = sim.tick + sim.windup_ticks(k) + 3 + _rng.randi() % 6
 	return true
+
+
+## Whether a blow or an arrow that lands then comes too soon after another of the crew's on them. If not, it is this one's turn.
+func _crowded(foe: String, lands: int) -> bool:
+	var last: Array = beats.get(foe, [-1000, id])
+	if last[1] != id and lands - int(last[0]) < beat:
+		return true
+	beats[foe] = [lands, id]
+	return false
 
 
 ## Who a hunter goes for: the nearest hostile player who can be hurt, or "".

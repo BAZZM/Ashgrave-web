@@ -121,12 +121,12 @@ func _mark_for(id: String, c: Dictionary, p: Dictionary) -> String:
 		if int(o.get("up", 0)) > int(Rules.FIGHT.up) and not c.bow or _between(p, o) and sim._dist(p, o) < 700:
 			continue
 		var others := 0
-		# Outside the walls one comes out and the rest keep the camp; inside, they are on the stranger together.
+		# Outside the walls a few come out and the rest keep the camp; inside, they are on the stranger together.
 		var out := Vector2(o.x - _mid.x, o.z - _mid.y).length() > float(C.yard)
 		for r: String in crew:
 			if r != id and crew[r].bot.prey == q and (not crew[r].bow or out):
 				others += 1
-		if c.bow and not out or others < (1 if out else int(R.at_once)):
+		if c.bow and not out or others < (int(C.out) if out else int(R.at_once)):
 			return q
 	return ""
 
