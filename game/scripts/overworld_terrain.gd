@@ -30,7 +30,7 @@ const TABLES := {
 	"ruins": [["wall", 0.22], ["rock", 0.08], ["rnode", 0.05], ["herb", 0.04], ["foe", 0.07], ["chest", 0.014], ["dead", 0.05], ["tnode", 0.03]],
 	"ashlands": [["dead", 0.14], ["rock", 0.1], ["tnode", 0.05], ["rnode", 0.04], ["herb", 0.035], ["foe", 0.06]],
 	"dale": [["tree", 0.3], ["tnode", 0.06], ["herb", 0.06], ["rock", 0.02], ["beast", 0.03]],
-	"strid": [["tree", 0.4], ["rock", 0.06], ["tnode", 0.07], ["herb", 0.07], ["foe", 0.03], ["beast", 0.03]],
+	"strid": [["tree", 0.24], ["rock", 0.04], ["tnode", 0.05], ["herb", 0.05], ["foe", 0.03], ["beast", 0.02]],
 	"moor": [["rock", 0.12], ["dead", 0.03], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.04], ["beast", 0.015]],
 }
 
