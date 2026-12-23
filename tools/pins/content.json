@@ -2701,6 +2701,50 @@
    "weak": "storm",
    "winded_time": 1.1
   },
+  "make_wild bonesetter": {
+   "break_max": 100.0,
+   "break_per_parry": 26.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=12.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=12.6 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=12.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=12.6 recover=0.35",
+     "LEFT windup=0.8 damage=12.6 recover=0.35"
+    ]
+   ],
+   "display_name": "Delf Bonesetter",
+   "enraged_combos": [],
+   "idle_gap": 1.3,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.9412, 0.7843, 0.4706, 1.0)",
+    "body": "Color(0.4314, 0.3529, 0.2667, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.9412, 0.7843, 0.4706, 1.0)"
+    },
+    "scale": 1.15,
+    "style": "brute"
+   },
+   "max_hp": 194.4,
+   "ranged": true,
+   "resist": "storm",
+   "side_damage": 10.08,
+   "speed": 0.88,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "ember",
+   "winded_time": 1.5
+  },
   "make_wild brute": {
    "break_max": 100.0,
    "break_per_parry": 26.0,
@@ -2751,6 +2795,50 @@
    "title": "",
    "weak": "ember",
    "winded_time": 1.5
+  },
+  "make_wild chanter": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=11.2 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=11.2 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=11.2 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=11.2 recover=0.35",
+     "LEFT windup=0.8 damage=11.2 recover=0.35"
+    ]
+   ],
+   "display_name": "Mire Chanter",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.4902, 0.9098, 0.8157, 1.0)",
+    "body": "Color(0.1725, 0.2902, 0.2902, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.4902, 0.9098, 0.8157, 1.0)"
+    },
+    "scale": 1.12,
+    "style": "duelist"
+   },
+   "max_hp": 172.8,
+   "ranged": true,
+   "resist": "frost",
+   "side_damage": 8.96,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "storm",
+   "winded_time": 1.1
   },
   "make_wild hatless": {
    "break_max": 100.0,
@@ -2808,6 +2896,50 @@
    "stagger_time": 1.25,
    "title": "",
    "weak": "ember",
+   "winded_time": 1.1
+  },
+  "make_wild herbalist": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=7.7 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=7.7 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=7.7 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=7.7 recover=0.35",
+     "LEFT windup=0.8 damage=7.7 recover=0.35"
+    ]
+   ],
+   "display_name": "Gibbet Wood Herbalist",
+   "enraged_combos": [],
+   "idle_gap": 0.8,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.651, 0.851, 0.4157, 1.0)",
+    "body": "Color(0.2902, 0.3216, 0.1961, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.651, 0.851, 0.4157, 1.0)"
+    },
+    "scale": 1.08,
+    "style": "duelist"
+   },
+   "max_hp": 113.4,
+   "ranged": true,
+   "resist": "frost",
+   "side_damage": 6.16,
+   "speed": 1.22,
+   "stagger_time": 1.2,
+   "title": "healer",
+   "weak": "storm",
    "winded_time": 1.1
   },
   "make_wild hexer": {
@@ -2914,6 +3046,50 @@
    "stagger_time": 1.25,
    "title": "",
    "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild mender": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=6.3 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=6.3 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=6.3 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=6.3 recover=0.35",
+     "LEFT windup=0.8 damage=6.3 recover=0.35"
+    ]
+   ],
+   "display_name": "Field Mender",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.5608, 0.8392, 0.6275, 1.0)",
+    "body": "Color(0.5608, 0.5176, 0.4078, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.5608, 0.8392, 0.6275, 1.0)"
+    },
+    "scale": 1.05,
+    "style": "duelist"
+   },
+   "max_hp": 93.15,
+   "ranged": true,
+   "resist": "frost",
+   "side_damage": 5.04,
+   "speed": 1.0,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "ember",
    "winded_time": 1.1
   },
   "make_wild poacher": {
@@ -3105,6 +3281,94 @@
    "speed": 1.1,
    "stagger_time": 1.25,
    "title": "archer",
+   "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild sutra": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=16.8 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=16.8 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=16.8 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=16.8 recover=0.35",
+     "LEFT windup=0.8 damage=16.8 recover=0.35"
+    ]
+   ],
+   "display_name": "Ruin Sutra-Keeper",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.949, 0.851, 0.549, 1.0)",
+    "body": "Color(0.7216, 0.6588, 0.5333, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.949, 0.851, 0.549, 1.0)"
+    },
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 324.0,
+   "ranged": true,
+   "resist": "ember",
+   "side_damage": 13.44,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "healer",
+   "weak": "frost",
+   "winded_time": 1.1
+  },
+  "make_wild tender": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=1.2 damage=19.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.2 damage=19.6 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.2 damage=19.6 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=19.6 recover=0.35",
+     "LEFT windup=0.8 damage=19.6 recover=0.35"
+    ]
+   ],
+   "display_name": "Shrine Flame-Tender",
+   "enraged_combos": [],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(1.0, 0.7529, 0.4784, 1.0)",
+    "body": "Color(0.4157, 0.1804, 0.1412, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(1.0, 0.7529, 0.4784, 1.0)"
+    },
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 367.2,
+   "ranged": true,
+   "resist": "ember",
+   "side_damage": 15.68,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "healer",
    "weak": "frost",
    "winded_time": 1.1
   },
@@ -4487,6 +4751,12 @@
   ["poacher", "Gibbet Wood"],
   ["hexer", "Mirefen"],
   ["seer", "Kingsrubble"],
+  ["mender", "The Pale Acres"],
+  ["herbalist", "Gibbet Wood"],
+  ["chanter", "Mirefen"],
+  ["bonesetter", "The Delf"],
+  ["sutra", "Kingsrubble"],
+  ["tender", "The Ashlands"],
   ["pyre", "The Ashlands"]
  ],
  "level_for_xp": [
@@ -4635,6 +4905,22 @@
      "kind": "mob",
      "pools": ["grave", "mire"]
     },
+    "bonesetter": {
+     "entries": [
+      {
+       "chance": 0.4,
+       "id": "iron_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.35,
+       "id": "bogroot",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["forge"]
+    },
     "brute": {
      "entries": [
       {
@@ -4660,6 +4946,17 @@
      ],
      "kind": "mob",
      "pools": ["forge"]
+    },
+    "chanter": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "bogroot",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["mire"]
     },
     "choir_cantor": {
      "kind": "mob",
@@ -4754,6 +5051,17 @@
      ],
      "kind": "mob",
      "pools": ["grave", "outlaw"]
+    },
+    "herbalist": {
+     "entries": [
+      {
+       "chance": 0.65,
+       "id": "marigold",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw"]
     },
     "hexer": {
      "entries": [
@@ -4896,6 +5204,17 @@
      "kind": "mob",
      "pools": ["ash"]
     },
+    "mender": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "marigold",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["grave"]
+    },
     "poacher": {
      "entries": [
       {
@@ -4977,9 +5296,31 @@
      "kind": "mob",
      "pools": ["outlaw", "beast"]
     },
+    "sutra": {
+     "entries": [
+      {
+       "chance": 0.6,
+       "id": "red_thread",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ruin"]
+    },
     "tallyman": {
      "kind": "mob",
      "pools": ["outlaw"]
+    },
+    "tender": {
+     "entries": [
+      {
+       "chance": 0.45,
+       "id": "ashbloom",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ash"]
     },
     "thrall": {
      "entries": [
@@ -5798,6 +6139,112 @@
      "gold": 0
     }
    ],
+   "bonesetter": [
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "brute": [
     {
      "drops": [
@@ -5940,6 +6387,102 @@
        "id": "ember_ore",
        "n": 1,
        "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "chanter": [
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "frost_bind",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
       }
      ],
      "gold": 0
@@ -7893,6 +8436,117 @@
      "gold": 0
     }
    ],
+   "herbalist": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hunters_bow",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "throwing_knives",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "hexer": [
     {
      "drops": [
@@ -9270,6 +9924,112 @@
      "gold": 0
     }
    ],
+   "mender": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "gravecutter",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "marigold",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "poacher": [
     {
      "drops": [
@@ -10110,6 +10870,112 @@
      "gold": 0
     }
    ],
+   "sutra": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_bolt",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "tallyman": [
     {
      "drops": [
@@ -10187,6 +11053,94 @@
      "drops": [
       {
        "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "tender": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "ashbloom",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ashen_headsman",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "ashbloom",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ashbloom",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
        "n": 1,
        "rarity": "common"
       }
@@ -14900,6 +15854,50 @@
     "max": 8.0,
     "posture": 0.08
    },
+   "GROUP": {
+    "bind_time": [5.0, 6.0],
+    "breath": [1.5, 1.0],
+    "cover_in": [0.45, 0.3],
+    "flank_dmg": [2.6, 2.6],
+    "flank_most": 0.25,
+    "flank_posture": [0.35, 0.35],
+    "flank_return": 1.6,
+    "flank_stagger": [1.2, 0.8],
+    "gap_dmg": 0.2,
+    "gap_min": [0.55, 0.45],
+    "heavy_dmg": 1.3,
+    "heavy_wind": 1.2,
+    "jab_chance": [0.5, 0.65],
+    "jab_dmg": 0.6,
+    "mend_calm": 0.2,
+    "mend_fade": 0.75,
+    "mend_from": 0.9,
+    "mend_guard": 0.3,
+    "mend_heal": [0.5, 0.4],
+    "mend_rest": [1.5, 1.5],
+    "mend_time": [2.6, 2.4],
+    "mire_slow": [1.25, 1.5],
+    "mire_time": [4.5, 7.0],
+    "open_after": [0.4, 0.2],
+    "open_cover": [1, 2],
+    "pending_max": [2, 3],
+    "phrase_max": [5, 7],
+    "play_first": [2.0, 1.0],
+    "play_hold": [2.0, 1.4],
+    "play_rest": [4.0, 2.5],
+    "play_save": 4.0,
+    "push_max": 0.5,
+    "rest": [
+     [0.3, 0.8],
+     [0.15, 0.5]
+    ],
+    "seal_rest": [6.0, 3.0],
+    "veil_time": [3.5, 5.0],
+    "wind_blade": [1.15, 0.85],
+    "wind_hex": [1.5, 1.15],
+    "wind_shot": [1.25, 0.95],
+    "yield_max": [1.0, 0.6]
+   },
    "LAYERS": {
     "L1": [
      ["hit", 0.0, 1.0, 0.0, 0.15],
@@ -16128,6 +17126,7 @@
    "BASIN_AXES": "Vector2(12.0, 4.0)",
    "BIOMES": {
     "ashlands": {
+     "aid": "tender",
      "amb": "Color(0.4, 0.3961, 0.3961, 1.0)",
      "amb_k": 1.7,
      "foe": "pyre",
@@ -16146,6 +17145,7 @@
      "name": "Wharrdale"
     },
     "forest": {
+     "aid": "herbalist",
      "alt": "poacher",
      "amb": "Color(0.4863, 0.5686, 0.5255, 1.0)",
      "amb_k": 1.7,
@@ -16157,6 +17157,7 @@
      "name": "Gibbet Wood"
     },
     "marsh": {
+     "aid": "chanter",
      "alt": "hexer",
      "amb": "Color(0.4157, 0.4863, 0.5098, 1.0)",
      "beast": "boar",
@@ -16167,6 +17168,7 @@
      "name": "Mirefen"
     },
     "meadow": {
+     "aid": "mender",
      "amb": "Color(0.4941, 0.5608, 0.6431, 1.0)",
      "beast": "deer",
      "foe": "thrall",
@@ -16186,6 +17188,7 @@
      "name": "Baht'at Moor"
     },
     "quarry": {
+     "aid": "bonesetter",
      "amb": "Color(0.4667, 0.4431, 0.4314, 1.0)",
      "foe": "brute",
      "fog": "Color(0.4627, 0.4392, 0.4157, 1.0)",
@@ -16194,6 +17197,7 @@
      "name": "The Delf"
     },
     "ruins": {
+     "aid": "sutra",
      "alt": "seer",
      "amb": "Color(0.3686, 0.3922, 0.4471, 1.0)",
      "foe": "keeper",
@@ -16264,6 +17268,20 @@
      "scale": 1.15,
      "style": "duelist"
     },
+    "bonesetter": {
+     "accent": "Color(0.9412, 0.7843, 0.4706, 1.0)",
+     "arche": 3,
+     "body": "Color(0.4314, 0.3529, 0.2667, 1.0)",
+     "dmg": 0.9,
+     "drop": "hide",
+     "hp": 0.4,
+     "level": 13,
+     "name": "Delf Bonesetter",
+     "ranged": "healer",
+     "role": "healer",
+     "scale": 1.15,
+     "style": "brute"
+    },
     "brute": {
      "accent": "Color(0.8, 0.5, 0.2, 1.0)",
      "arche": 3,
@@ -16275,6 +17293,22 @@
      "name": "Stone Brute",
      "scale": 1.5,
      "style": "brute"
+    },
+    "chanter": {
+     "accent": "Color(0.4902, 0.9098, 0.8157, 1.0)",
+     "arche": 4,
+     "body": "Color(0.1725, 0.2902, 0.2902, 1.0)",
+     "dmg": 0.8,
+     "drop": "bogroot",
+     "hp": 0.4,
+     "level": 9,
+     "name": "Mire Chanter",
+     "ranged": "healer",
+     "resist": "frost",
+     "role": "healer",
+     "scale": 1.12,
+     "style": "duelist",
+     "weak": "storm"
     },
     "hatless": {
      "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
@@ -16289,6 +17323,20 @@
      "scale": 1.2,
      "style": "duelist",
      "weak": "ember"
+    },
+    "herbalist": {
+     "accent": "Color(0.651, 0.851, 0.4157, 1.0)",
+     "arche": 2,
+     "body": "Color(0.2902, 0.3216, 0.1961, 1.0)",
+     "dmg": 0.55,
+     "drop": "marigold",
+     "hp": 0.42,
+     "level": 6,
+     "name": "Gibbet Wood Herbalist",
+     "ranged": "healer",
+     "role": "healer",
+     "scale": 1.08,
+     "style": "duelist"
     },
     "hexer": {
      "accent": "Color(0.75, 0.4, 1.0, 1.0)",
@@ -16314,6 +17362,22 @@
      "name": "Ruin Keeper",
      "scale": 1.4,
      "style": "knight"
+    },
+    "mender": {
+     "accent": "Color(0.5608, 0.8392, 0.6275, 1.0)",
+     "arche": 1,
+     "body": "Color(0.5608, 0.5176, 0.4078, 1.0)",
+     "dmg": 0.45,
+     "drop": "marigold",
+     "hp": 0.3,
+     "level": 4,
+     "name": "Field Mender",
+     "ranged": "healer",
+     "resist": "frost",
+     "role": "healer",
+     "scale": 1.05,
+     "style": "duelist",
+     "weak": "ember"
     },
     "poacher": {
      "accent": "Color(0.6, 0.5, 0.2, 1.0)",
@@ -16365,6 +17429,36 @@
      "ranged": "archer",
      "scale": 1.15,
      "style": "duelist"
+    },
+    "sutra": {
+     "accent": "Color(0.949, 0.851, 0.549, 1.0)",
+     "arche": 4,
+     "body": "Color(0.7216, 0.6588, 0.5333, 1.0)",
+     "dmg": 1.2,
+     "drop": "red_thread",
+     "hp": 0.75,
+     "level": 17,
+     "name": "Ruin Sutra-Keeper",
+     "ranged": "healer",
+     "role": "healer",
+     "scale": 1.2,
+     "style": "duelist"
+    },
+    "tender": {
+     "accent": "Color(1.0, 0.7529, 0.4784, 1.0)",
+     "arche": 4,
+     "body": "Color(0.4157, 0.1804, 0.1412, 1.0)",
+     "dmg": 1.4,
+     "drop": "cinder",
+     "hp": 0.85,
+     "level": 21,
+     "name": "Shrine Flame-Tender",
+     "ranged": "healer",
+     "resist": "ember",
+     "role": "healer",
+     "scale": 1.2,
+     "style": "duelist",
+     "weak": "frost"
     },
     "thrall": {
      "accent": "Color(0.7, 0.6, 0.2, 1.0)",
