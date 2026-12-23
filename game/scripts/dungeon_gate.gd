@@ -88,7 +88,7 @@ static func _watch(ow: Node3D, e: Dictionary) -> void:
 		e.label = door_words(e.hall)
 		if not _kept("found").has(e.hall):
 			if not known(e.hall):
-				Run.captions.append("A low red gate, off the road. It is marked on your map.")
+				Run.captions.append("A red gate, off the road. It is marked on your map.")
 			find(e.hall)
 	var at_door := d < 4.0
 	if at_door and not e.get("at_door", false) and int(gate.level) - Run.combat_level() >= SHORT and clears(e.hall) == 0 and missing(e.hall).is_empty():
@@ -166,7 +166,10 @@ static func draw_marks(h: WorldHud, at: Callable) -> void:
 		var gd: Variant = h.world.get("guide")
 		if gd != null and gd.hall == pl.id:
 			h.draw_arc(c, 17.0, 0.0, TAU, 24, Color(1.0, 0.42, 0.1), 2.5)
-		h._text("%s, level %d" % [pl.label, int(Content.dict("hall_gates", "halls")[id].level)], c + Vector2(0, -17), 13, Color(1.0, 0.72, 0.62))
+		# A hall under a named place (the stone circle) writes its name under its mark: the place's own name is above.
+		var row: Dictionary = Content.dict("hall_gates", "halls")[id]
+		var under := str(row.get("place", row.get("needs_place", ""))) != ""
+		h._text("%s, level %d" % [pl.label, int(row.level)], c + Vector2(0, (30 if clears(id) > 0 else 24) if under else -17), 13, Color(1.0, 0.72, 0.62))
 
 
 ## A tap on a hall's mark sends the ember trail there, and a second one back to the story. True when it was a mark.

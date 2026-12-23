@@ -1,17 +1,20 @@
 extends "res://scripts/dungeon_crossing.gd"
 ## The falling floor (docs/DUNGEONS.md, "Movement pieces"): a floor of paper on a thin lattice, over the under-floor. A
-## panel stepped on inks over with cracks and tears a moment later, whoever is on it or not. It asks two things: do not
-## stop, and choose a line. It is laid again when the hero leaves the room, or has stood off it for MEND seconds.
+## panel stepped on inks over with cracks and tears a moment later, whoever is on it or not. It asks two things: run,
+## and choose a line. Whoever comes down on it from a jump goes nearly straight through, so it is not leapt over. It is laid again when the hero leaves the room, or has stood off it for MEND seconds.
 ##
 ## `pos` is the near ledge: where the hero steps on from (the robot starts there). Data:
 ##   rect   [centre x, centre z, width, depth] of the whole floor, absolute
 ##   map    rows of letters, the first row at the low z end, the first letter at the low x side:
 ##          "#" paper   "x" old paper, cracked already: it goes in OLD of the time   "=" timber, for good   "." a hole
-##   tear   seconds from the first step to the tear (0.75; Agility adds 0.6% a level). A panel is walked over in its
-##          length / 4.6 s, old paper too: keep `tear` * OLD above that by a tenth
+##   tear   seconds from the first step to the tear (0.75; Agility adds 0.6% a level). A panel is run over
+##          in its length / 9.5 s and walked over in its length / 5.5: `tear` between the two makes it a floor to run,
+##          and `tear` * OLD must stay above the first by a tenth of a second
 ##   xp     Agility for the first crossing (60; 8 for each later one)
 
-const OLD := 0.7
+const OLD := 0.8
+## Seconds a panel holds under a landing.
+const LANDED := 0.16
 const MEND := 3.0
 const FALL_TIME := 0.7
 
@@ -167,6 +170,10 @@ func mend() -> void:
 
 
 func on_event(event_name: String, args: Dictionary) -> void:
+	if event_name == "landed" and not stilled():
+		var on := _under()
+		if not on.is_empty() and on.kind != "=" and on.gone < 0.0:
+			on.left = minf(on.left, LANDED) if on.left >= 0.0 else LANDED
 	if event_name == "room" and args.id != room:
 		_left_room = true
 

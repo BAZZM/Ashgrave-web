@@ -16,6 +16,8 @@ extends "res://scripts/dungeon_crossing.gd"
 ##   tip      what an unanswered gust or weight adds, share of a half bar (0.65)
 ##   pace     walking speed on the beam, share of the walk (0.5)
 ##   weights  [{"at": 0 to 1 along the beam, "period": 2.8, "phase": 0 to 1}]
+## Running (SHIFT, B on a pad, RUN on a touch screen) is allowed: the log rolls HASTE times as fast under the feet, and
+## fewer gusts come, since they keep their own time.
 ##   xp       Agility for the first crossing (60; 8 for each later one)
 
 const LATE := 0.15
@@ -29,6 +31,9 @@ const SHAKEN := 0.4
 ## The bar runs away from its middle by this share of itself a second, and comes back by SETTLE when standing still.
 const TOPPLE := 0.45
 const SETTLE := 0.4
+## What a full run does to the drift, and to the falling away from the middle.
+const HASTE := 2.6
+const HASTE_TOPPLE := 1.9
 ## A weight reaches this far along the beam.
 const REACH := 0.6
 const ROPE := 3.3
@@ -44,6 +49,8 @@ var _lock := 0.0
 var _lean := 0.0
 var _edge := false
 var _walked := 0.0
+## How much of a run the feet go at, 0 to 1.
+var _hurry := 0.0
 var _most := 0.0
 var _creak := false
 var _shaken := 0
@@ -179,7 +186,7 @@ func _drift() -> float:
 ## From one gust's landing to the next one's tell, so that `gusts` of them fit a crossing without a stop.
 func _gap() -> float:
 	var n := int(data.get("gusts", 2))
-	return INF if n <= 0 else maxf(span() / (dg.SPEED * _pace()) / n - _tell_time(), 0.4)
+	return INF if n <= 0 else maxf(span() / (dg.SPEED * dg._agi * _pace()) / n - _tell_time(), 0.4)
 
 
 ## The push of the `n`th gust, +1 toward +c: against its answer.
@@ -253,6 +260,7 @@ func _done(b: Dictionary, grade: String, left: float) -> void:
 	_blows.erase(b)
 	if b.has("w"):
 		b.w.blow = {}
+		b.w.met = true
 	note(grade, left, "src=%s tilt=%.2f" % ["weight" if b.has("w") else "gust", tilt])
 
 
@@ -318,7 +326,7 @@ func on_swipe(letter: String) -> void:
 
 ## A tap or SPACE: the hall's jump, along the beam only.
 func on_mash() -> void:
-	dg.try_jump(ahead() * _walked if _walked != 0.0 else ahead() * 0.01)
+	dg.try_jump(ahead() * _walked * (1.0 + _hurry * (dg.RUN - 1.0)) if _walked != 0.0 else ahead() * 0.01)
 
 
 func on_event(event_name: String, _args: Dictionary) -> void:
@@ -338,6 +346,7 @@ func steer(dir: Vector3, dt: float) -> Vector3:
 		_answer(signf(_lean), false)
 	_edge = over if over or absf(_lean) < 0.3 else _edge
 	_walked = signf(run) if absf(run) > 0.1 else 0.0
+	_hurry = clampf((absf(run) - 1.05) / (dg.RUN - 1.05), 0.0, 1.0)
 	return ahead() * run * (1.0 if dg.air else _pace())
 
 
@@ -350,8 +359,8 @@ func _funnel(dir: Vector3, run: float, dt: float) -> Vector3:
 	var short := -s if run > 0.0 else s - span()
 	if short < -0.05 or short > 1.0 or absf(c) > 2.2 or absf(c) < half() * 0.5:
 		return dir
-	var aside: float = -signf(c) * minf(absf(c) / (dg.SPEED * dt), 0.8)
-	return across() * aside + ahead() * (run * 0.5 if short > 0.3 else 0.0)
+	var aside: float = -signf(c) * minf(absf(c) / (dg.SPEED * dg._agi * dt), 0.8)
+	return across() * aside + ahead() * (clampf(run, -1.0, 1.0) * 0.5 if short > 0.3 else 0.0)
 
 
 func _sway(dt: float) -> void:
@@ -360,7 +369,7 @@ func _sway(dt: float) -> void:
 	var s := s_of(dg.hero_pos)
 	var go := absf(_walked)
 	var wave := sin(s * 1.7 + _seed * 2.1) * 0.65 + sin(s * 0.8 + _seed * 4.7) * 0.35
-	tilt += (_drift() * wave * go + tilt * TOPPLE * (0.4 + 0.6 * go) + _lean * LEAN) * dt
+	tilt += (_drift() * wave * go * lerpf(1.0, HASTE, _hurry) + tilt * TOPPLE * (0.4 + 0.6 * go) * lerpf(1.0, HASTE_TOPPLE, _hurry) + _lean * LEAN) * dt
 	if go == 0.0 and absf(_lean) < 0.3:
 		tilt = move_toward(tilt, 0.0, SETTLE * dt)
 	_most = maxf(_most, minf(absf(tilt), 1.0))
@@ -412,6 +421,8 @@ func _show() -> void:
 	var col := Color("#E6D9B8").lerp(Color("#E8702A"), smoothstep(0.35, 0.65, a)).lerp(Color("#C81E1E"), smoothstep(0.65, 0.95, a))
 	var seen := side_of("R")
 	dg.ui.bar(id, 0.5 + 0.5 * tilt * (seen if seen != 0.0 else 1.0), {"mark": true, "color": col, "label": "BALANCE", "lo": 0.32, "hi": 0.68, "band": Color(0.55, 0.48, 0.38)})
+	if tries < 3:
+		dg.ui.help(id, "HOLD RUN TO RUN: THE LOG ROLLS FASTER" if Look.touch() else "HOLD SHIFT TO RUN: THE LOG ROLLS FASTER")
 
 
 # ---------------------------------------------------------------- the weights
@@ -466,6 +477,9 @@ func bot_hint() -> Dictionary:
 	if solved() or not steers:
 		return {}
 	if active:
+		# A check of its answers (--answer=) stands still under a weight till it has come, instead of slipping by between two.
+		if robot() != "hand" and _weights.any(func(w): return not w.get("met", false) and absf(s_of(dg.hero_pos) - w.s) < REACH * 0.7):
+			return {"do": "wait"}
 		# A break in the beam: jump it from its edge.
 		var s := s_of(dg.hero_pos) + way() * 0.35
 		var p := at(s)

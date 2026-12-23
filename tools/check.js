@@ -2247,6 +2247,9 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
 
 // ---- 4e2. the dungeon halls (docs/DUNGEONS.md, "Technical contract"; game/scripts/dungeon_bot.gd)
 
+// The steepest a hall's camera may look, degrees below level.
+const MAX_PITCH = 55;
+
 // One hall from its first floor to its clear by the hall robot. `rooms` must all be in its record, and `lines` printed; `also` is given everything it printed.
 function hallRun(ctx, id, { args = [], rooms = [], lines = [], seconds = 420, draws = 200, also = null }) {
   return solo(ctx, {
@@ -2257,6 +2260,13 @@ function hallRun(ctx, id, { args = [], rooms = [], lines = [], seconds = 420, dr
       for (const re of lines) if (!lineOf(all, re)) return `no line matching ${re}`;
       const stuck = lineOf(all, /^UNSTUCK/);
       if (stuck) return `the hero was in a wall: ${stuck}`;
+      // Indoors the hero runs as fast as on the land, and the camera never looks down from the ceiling (docs/DUNGEONS.md, "Movement").
+      const [, top, land] = /top=([\d.]+) land=([\d.]+)/.exec(lineOf(all, /^HALL speed /)) || [];
+      if (!(Math.abs(top - land) <= 0.1)) return `the hero's top speed in the hall was ${top} m/s, on the land it is ${land}`;
+      const cams = all.map((l) => /^HALL cam pitch=(-?\d+) at=(\w+)/.exec(l)).filter(Boolean);
+      if (!cams.some((m) => m[2] === 'back_wall')) return 'no camera sample at the start room\'s back wall';
+      const steep = cams.find((m) => Number(m[1]) > MAX_PITCH);
+      if (steep) return `the camera looks ${steep[1]} degrees down at ${steep[2]}, more than ${MAX_PITCH}`;
       const d = Number((/draws=(\d+)/.exec(lineOf(all, /^HALL DONE/)) || [])[1]);
       return d > draws ? `${d} draw calls in a frame, more than ${draws}` : '';
     },

@@ -25,11 +25,23 @@ var links := {}
 ## Things that stop a body: {"id", "rect": Rect2, "y", "h", "on"}. Doors are here, and a piece may add its own.
 var solids: Array = []
 
+## Pillars standing free in the large rooms, on their feet: [Vector3, height, the way into the room]. Each is a solid too.
+var posts: Array = []
+## A room this wide (and with walls this high) has two rows of them, POST_IN metres from its side walls.
+const POST_ROOM := 17.0
+const POST_WALL := 5.6
+const POST_IN := 3.4
+const POST_STEP := 6.0
+const POST := 0.62
+
 var _dirs := PackedVector2Array()
+## How high a doorway stands under the hall's walls.
+var door_h := 3.2
 
 
-func _init(floor_data: Dictionary) -> void:
+func _init(floor_data: Dictionary, wall := 4.5) -> void:
 	data = floor_data
+	door_h = clampf(wall * 0.7, 3.2, 4.8)
 	for k in 8:
 		_dirs.append(Vector2.from_angle(TAU * k / 8.0) * R)
 	for r: Dictionary in floor_data.get("rooms", []):
@@ -42,6 +54,55 @@ func _init(floor_data: Dictionary) -> void:
 			_surface(s, y, room.id)
 	for l: Dictionary in floor_data.get("links", []):
 		_link(l)
+	for r: Dictionary in rooms.values():
+		if bool(r.data.get("floor", true)) and bool(r.data.get("pillars", true)) and float(r.data.get("wall", wall)) >= POST_WALL and minf(r.rect.size.x, r.rect.size.y) >= 13.0:
+			_pillars(r, float(r.data.get("wall", wall)))
+
+
+## Two rows of pillars down the long way of a room, where nothing of its data stands and nobody walks through a door.
+func _pillars(room: Dictionary, wall: float) -> void:
+	var r: Rect2 = room.rect
+	if maxf(r.size.x, r.size.y) < POST_ROOM:
+		return
+	for o: Dictionary in rooms.values():  # not in a cellar under another room
+		if o != room and float(o.y) > float(room.y) + 1.0 and (o.rect as Rect2).intersects(r):
+			return
+	var keep: Array = []  # places to stay clear of
+	var c := r.get_center()
+	for e: Dictionary in (data.get("ents", []) as Array) + (data.get("pieces", []) as Array):
+		if str(e.get("room", "")) != room.id:
+			continue
+		keep.append(c + Vector2(float(e.get("pos", [0, 0])[0]), float(e.get("pos", [0, 0])[1])))
+		for key in ["spots", "targets", "dark", "lanterns", "statues"]:
+			for p: Array in (e.get(key, []) if e.get(key) is Array else []):
+				keep.append(c + Vector2(float(p[0]), float(p[1])))
+		for i in (e.get("spots", []) as Array).size():  # a bolt's way out from its stone
+			var a := c + Vector2(float(e.spots[i][0]), float(e.spots[i][1]))
+			var b := c + Vector2(float(e.targets[i][0]), float(e.targets[i][1]))
+			for k in 9:
+				keep.append(a.lerp(b, k / 8.0))
+				keep.append((keep[keep.size() - 1] as Vector2).lerp(c + Vector2(float(e.pos[0]), float(e.pos[1])), k / 8.0))
+	for p: Array in room.data.get("lamps", []):
+		keep.append(c + Vector2(float(p[0]), float(p[1])))
+	var low: Array = room.data.get("strips", [])
+	var long_x := r.size.x > r.size.y
+	var run := maxf(r.size.x, r.size.y)
+	var n := maxi(2, int(round(run / POST_STEP)))
+	if long_x:  # none before the door in the middle
+		n -= n % 2
+	for side: float in [-1.0, 1.0]:
+		for i in n:
+			var o := ((i + 0.5) / n - 0.5) * run
+			var off := side * (minf(r.size.x, r.size.y) * 0.5 - POST_IN)
+			var q := c + (Vector2(o, off) if long_x else Vector2(off, o))
+			if keep.any(func(p): return (p as Vector2).distance_to(q) < 2.0):
+				continue
+			if low.any(func(s): return rect_of(s.rect).grow(1.0).has_point(q)):
+				continue
+			if surfs.any(func(s): return s.room != room.id and (s.rect as Rect2).grow(2.6).has_point(q) and absf(float(s.y) - float(room.y)) < 1.0):
+				continue  # a doorway
+			posts.append([Vector3(q.x, float(room.y), q.y), wall, Vector3(0, 0, -side) if long_x else Vector3(-side, 0, 0)])
+			solids.append({"id": "post", "rect": Rect2(q - Vector2.ONE * POST * 0.5, Vector2.ONE * POST), "y": float(room.y), "h": wall, "on": true})
 
 
 ## [centre x, centre z, width, depth] as a Rect2 on the plan.
@@ -115,7 +176,7 @@ func _link(l: Dictionary) -> void:
 		var dx: bool = str(dr.get("axis", "x" if r0.size.x > r0.size.y else "z")) == "x"
 		var size := Vector2(0.3, r0.size.y) if dx else Vector2(r0.size.x, 0.3)
 		var y := float(dr.get("y", ground(c0, float(surfs[-parts.size()].y) + STEP)))
-		out.door = {"id": out.id, "rect": Rect2(c0 - size * 0.5, size), "y": y, "h": float(dr.get("h", 3.2)), "on": true}
+		out.door = {"id": out.id, "rect": Rect2(c0 - size * 0.5, size), "y": y, "h": float(dr.get("h", door_h)), "on": true}
 		solids.append(out.door)
 
 

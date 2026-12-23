@@ -25,6 +25,8 @@ var active := false
 ## Entered at the low end (s = 0).
 var from_low := true
 var clock := 0.0
+## The end the hero last stood off it at (-1 low, +1 high, 0 not yet): a leap onto the middle has come from there.
+var _end := 0.0
 ## How often this stretch was begun, over the whole run (saved), and whether it was ever crossed.
 var tries := 0
 var won := false
@@ -97,10 +99,12 @@ func _track(dt: float) -> void:
 	var p: Vector3 = dg.hero_pos
 	var s := s_of(p)
 	var inside := s > 0.0 and s < span() and absf(c_of(p)) <= half() + 0.05
+	if not inside and not dg.air and absf(p.y - floor_y) < 0.5:
+		_end = -1.0 if s < span() * 0.5 else 1.0
 	if not active:
 		if inside and not dg.air and absf(p.y - floor_y) < 0.3:
 			active = true
-			from_low = s < span() * 0.5
+			from_low = _end < 0.0 if _end != 0.0 else s < span() * 0.5
 			clock = 0.0
 			tries += 1
 			grades = {}

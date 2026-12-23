@@ -194,7 +194,11 @@ func geometry() -> void:
 	for room: Dictionary in plan.rooms.values():
 		l.dim = _dim(room.id)
 		_room(room, under.has(room.id))
+		if not under.has(room.id) and room.data.get("floor", true) and float(room.data.get("wall", theme.wall)) > 5.6 and minf(room.rect.size.x, room.rect.size.y) >= 13.0:
+			_dress.inlay(room.rect, float(room.y))
 	l.dim = 1.0
+	for i in plan.posts.size():
+		_dress.pillar(plan.posts[i][0], plan.posts[i][1], plan.posts[i][2], i, plan.POST)
 	_lamps()
 	l.commit(dg, _look_mats())
 	for p: Array in _dress.pools:
@@ -223,7 +227,9 @@ func _look_mats() -> Dictionary:
 	if not _mats.has("~solid"):
 		for k in ["solid", "glow", "mist", "water"]:
 			_mats["~" + k] = Mesher.material(k)
-		_mats["~hull"] = Mats.shaded("celhull", {"width": 0.022, "far_k": 3.2}, "hall|hull")
+		_mats["~hull"] = Mesher.material("hull")
+		(_mats["~hull"] as ShaderMaterial).set_shader_parameter("width", 0.022)
+		(_mats["~hull"] as ShaderMaterial).set_shader_parameter("far_k", 3.2)
 		(_mats["~mist"] as ShaderMaterial).set_shader_parameter("tint", (theme.fog as Color).lightened(0.32))
 		(_mats["~water"] as ShaderMaterial).set_shader_parameter("sheen", theme.wall_c)
 	return {"solid": _mats["~solid"], "glow": _mats["~glow"], "mist": _mats["~mist"], "water": _mats["~water"], "hull": _mats["~hull"]}
@@ -262,6 +268,18 @@ func _show_pools() -> void:
 		sm.set_shader_parameter("n_pool", n)
 		sm.set_shader_parameter("pool_at", at)
 		sm.set_shader_parameter("pool_col", col)
+
+
+## What hides the hero from the camera is not drawn (dungeon_look.gd CUT); `on` 0: all of it is, for a duel's own camera.
+func see_through(hero: Vector3, eye: Vector3, back: Vector3, cuts: Dictionary, on: float) -> void:
+	for m in ["solid", "hull"]:
+		var sm: ShaderMaterial = _look_mats()[m]
+		# The wall's own dress (posts, scrolls, a rail) stands a little out from its face.
+		sm.set_shader_parameter("cut_a", Vector4(cuts.x[0], 0.0, cuts.x[0] * cuts.x[1] - 0.3, cuts.x[2] * on))
+		sm.set_shader_parameter("cut_b", Vector4(0.0, cuts.z[0], cuts.z[0] * cuts.z[1] - 0.3, cuts.z[2] * on))
+		sm.set_shader_parameter("cut_hero", Vector4(hero.x, hero.y, hero.z, on))
+		sm.set_shader_parameter("cut_eye", eye)
+		sm.set_shader_parameter("cut_back", Vector2(back.x, back.z))
 
 
 func _rank(key: String) -> int:
@@ -361,7 +379,7 @@ func _portals(link: Dictionary) -> void:
 				continue
 			var tall := float(plan.rooms[room].data.get("wall", theme.wall))
 			_dress.l.dim = _dim(room)
-			_dress.portal(Vector3(at.x, ry, at.y), along_x, r.size.x if along_x else r.size.y, minf(tall, float(theme.wall)), not (link.door as Dictionary).is_empty())
+			_dress.portal(Vector3(at.x, ry, at.y), along_x, r.size.x if along_x else r.size.y, minf(tall, float(theme.wall)), not (link.door as Dictionary).is_empty(), plan.door_h)
 	_dress.l.dim = 1.0
 
 
@@ -486,9 +504,10 @@ func _door(l: Dictionary) -> void:
 		m.commit(leaf, _look_mats())
 	var seal := Node3D.new()
 	seal.name = "Seal"
-	seal.position.y = 1.65
+	seal.position.y = h * 0.52
+	var big := clampf(h / 3.2, 1.0, 1.5)
 	node.add_child(seal)
-	if models(seal, [["hall_door_seal", Transform3D.IDENTITY]]):
+	if models(seal, [["hall_door_seal", Transform3D(Basis.from_scale(Vector3(big, big, 1)), Vector3.ZERO)]]):
 		return
 	var sm := _mesher()
 	var d := Dress.new(sm, theme, _lean)
@@ -549,8 +568,9 @@ func _lamps() -> void:
 				push_warning("Hall %s: more than %d lamps on floor %d" % [dg.id, MAX_LAMPS, dg.floor_n])
 				return
 			var p: Vector3 = dg.plan.spot(room.id, at)
-			_dress.stand(p)
-			_pools["lamp%d" % n] = [p + Vector3(0, 1.4, 0), 5.2, theme.light]
+			var grand: bool = float(theme.wall) > 5.6
+			_dress.stand(p, 1.35 if grand else 1.0)
+			_pools["lamp%d" % n] = [p + Vector3(0, 1.9 if grand else 1.4, 0), 7.5 if grand else 5.2, theme.light]
 			n += 1
 			if not Look.cel():
 				var l := OmniLight3D.new()
@@ -610,7 +630,9 @@ func entity(e: Dictionary) -> Node3D:
 			d.charms(Vector3(-0.44, 1.38, 0.37), Vector3(0.44, 1.38, 0.37))
 		"stairs", "exit":
 			name_ = "Stairs" if e.type == "stairs" else "Way out"
-			e.height = 3.2
+			var tall := 1.0 if float(theme.wall) < 5.6 else 1.4
+			node.scale = Vector3.ONE * tall
+			e.height = 3.2 * tall
 			for s: float in [-1.0, 1.0]:
 				l.turned(Transform3D(Basis(Vector3.BACK, s * 0.04), Vector3(s * 1.25, 0, 0)), [[0.2, 0.0], [0.2, 0.3], [0.16, 0.31], [0.14, 3.1]], 8, [theme.ink, theme.ink, Dress.RED])
 				l.box(Vector3(1.1, 0.24, 0.36), Vector3(s * 1.35, 3.27, 0), theme.ink, true, 0.0, Basis(Vector3.BACK, s * 0.13))

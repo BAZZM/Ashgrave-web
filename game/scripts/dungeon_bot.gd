@@ -103,6 +103,11 @@ var _eased := 0
 var _duel_was = null
 var _pace := 0.0
 var _duels := 0
+## The fastest it was seen to go on the ground, m/s (whole hall), and where it was a step ago.
+static var _top := 0.0
+var _was := Vector3.INF
+var _was_dt := 0.0
+var _looked_round := false
 
 
 func _init(dungeon) -> void:
@@ -223,6 +228,9 @@ func frame(delta: float) -> void:
 		return
 	_duel_was = null
 	Engine.time_scale = _speed
+	if not _looked_round:
+		_looked_round = true
+		_camera_spots()
 	# The count is of the frame before: the first ones of a floor are still of what stood there before it, and of a duel.
 	_settled += 1
 	var drawn := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)) if _settled > 3 else 0
@@ -234,6 +242,52 @@ func frame(delta: float) -> void:
 		dg.hud._close()
 	if float(dg.run.t) > LIMIT:
 		fail("longer than %d s" % LIMIT)
+
+
+## What the camera does at the hard places of a floor, printed for the checks: HALL cam pitch=<degrees down> at=<which> back=<metres
+## from the hero> wall=<how much of a wall is cut away>. The hero is put there and back within the frame.
+func _camera_spots() -> void:
+	var home: Vector3 = dg.hero_pos
+	var yaw: float = dg.cam_yaw
+	var r: Rect2 = dg.plan.rooms[str(dg.floor_data.start.room)].rect
+	var c := r.get_center()
+	var spots := [["start", _q(home), yaw], ["back_wall", Vector2(c.x, r.end.y - 0.5), 0.0], ["side_wall", Vector2(r.end.x - 0.5, c.y), PI * 0.5], ["corner", r.end - Vector2(0.5, 0.5), PI * 0.25]]
+	for l: Dictionary in dg.plan.links.values():
+		if l.kind == "way" and l.way.size() >= 2:
+			var m: Vector3 = l.way[0].lerp(l.way[1], 0.5)
+			spots.append(["link", _q(m), 0.0])
+			spots.append(["link_across", _q(m), PI * 0.5])
+			break
+	for s: Array in spots:
+		var p: Variant = dg.plan.free_near(s[1], home.y)
+		if not p is Vector3:
+			continue
+		dg.place_hero(p)
+		dg.cam_yaw = s[2]
+		dg._update_camera(1.0)
+		print("HALL cam pitch=%.0f at=%s back=%.1f up=%.1f wall=%.1f floor=%d" % [dg.cam_pitch(), s[0], _q(dg.cam.position - p).length(), dg.cam.position.y - p.y, maxf(dg._cuts.x[2], dg._cuts.z[2]), dg.floor_n])
+	dg.place_hero(home)
+	dg.cam_yaw = yaw
+	dg._update_camera(1.0)
+
+
+## The hero's speed on the ground, by where it was a step ago.
+func _clock_speed(dt: float) -> void:
+	var by: float = _q(dg.hero_pos - _was).length() if _was != Vector3.INF else 0.0
+	if not dg.air and dg.grabbed() == null and _was_dt >= 0.03 and by < 0.6 and dg.gait > 0.5:
+		_top = maxf(_top, by / _was_dt)
+	_was = dg.hero_pos
+	_was_dt = dt
+
+
+## Running is for floors: not on a beam, not where a piece has the hero's feet, not with a flame to carry.
+func _pace_now() -> float:
+	if dg.air or dg.grabbed() != null or not dg.beam_under().is_empty():
+		return 1.0
+	for p in dg.pieces.values():
+		if p.data.type == "lantern" and p.burning() and not p.solved():
+			return 1.0
+	return dg.RUN
 
 
 ## The duel's own bot fights (duel_bot.gd); here it is made this player, and the game slowed to what the machine draws.
@@ -288,6 +342,7 @@ func dir(dt: float) -> Vector3:
 	if _ended:
 		return Vector3.ZERO
 	_t += dt
+	_clock_speed(dt)
 	_act_t -= dt
 	_rest -= dt
 	if _wait > 0.0:
@@ -322,7 +377,7 @@ func dir(dt: float) -> Vector3:
 				_note("jump missed")
 				_jumps.erase(_way[0])
 				return Vector3.ZERO
-			dg.try_jump((_way[0] - dg.hero_pos).normalized())
+			dg.try_jump((_way[0] - dg.hero_pos).normalized() * dg.jump_share(_q(_way[0] - dg.hero_pos).length() + 0.3))
 			return Vector3.ZERO
 		return _to(_way[0], dt, 0.05 if _way.size() > 1 and _jumps.has(_way[1]) else 0.25, func(): _way.pop_front())
 	return _at_goal(dt)
@@ -367,7 +422,15 @@ func _to(at: Vector3, dt: float, near: float, there: Callable) -> Vector3:
 		_best = d
 		_stall = 0.0
 	# Never past the point in one step.
-	return to.normalized() * minf(d / (dg.SPEED * maxf(dt, 0.001)), 1.0)
+	var on := to.normalized()
+	for p: Array in dg.plan.posts:  # round a pillar
+		var by := _q(p[0] - dg.hero_pos)
+		var ahead := by.dot(_q(on))
+		var aside := by.dot(_q(on).orthogonal())
+		if ahead > 0.0 and ahead < minf(d, 2.4) and absf(aside) < 0.95:
+			var out := _q(on) - _q(on).orthogonal() * (signf(aside) if aside != 0.0 else 1.0) * 1.2
+			return Vector3(out.x, 0, out.y).normalized()
+	return on * minf(d / (dg.SPEED * dg._agi * maxf(dt, 0.001)), _pace_now())
 
 
 func _at_goal(dt: float) -> Vector3:
@@ -697,6 +760,8 @@ func _pos() -> String:
 
 
 func _sum() -> void:
+	var land: Dictionary = (load("res://scripts/overworld_hero.gd") as GDScript).get_script_constant_map()
+	print("HALL speed top=%.2f land=%.2f" % [_top, float(land.RUN_SPEED) * dg._agi])
 	print("HALL SUM hall=%s %s bot=%s seed=%d level=%d" % [dg.id, RunLog.sums(dg.run.rows), _who, _seed, Run.combat_level()])
 
 
