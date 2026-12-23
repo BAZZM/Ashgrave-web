@@ -990,7 +990,9 @@ static func _ash(_ow: Node3D) -> CPUParticles3D:
 		p.amount = 60 if lean() else 130
 		mp["albedo_color"] = Color.WHITE
 		# None is drawn close to the camera, where one would be a slab across the view.
-		mp.merge({"distance_fade_mode": BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA, "distance_fade_min_distance": 3.0, "distance_fade_max_distance": 6.0})
+		mp.merge({"cull_mode": BaseMaterial3D.CULL_DISABLED, "distance_fade_mode": BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA, "distance_fade_min_distance": 3.0, "distance_fade_max_distance": 6.0})
+		p.scale_amount_min = 1.0
+		p.scale_amount_max = 2.4
 		p.angle_max = 360.0
 		p.angular_velocity_min = -70.0
 		p.angular_velocity_max = 70.0
