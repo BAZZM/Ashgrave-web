@@ -27,7 +27,7 @@ const FALL_HURT := 0.15
 const WOUND_MAX := 0.6
 const FOE_REACH := 2.6
 ## Figures and fittings of other rooms further off than this are not drawn.
-const SEEN := 27.0
+const SEEN := 21.0
 const FOE_WALK := 2.6
 const PROMPTS := {"chest": "OPEN", "shrine": "REST", "stairs": "DESCEND", "exit": "LEAVE", "door": "SEALED"}
 
@@ -699,13 +699,14 @@ func _check_surroundings(dt: float) -> void:
 	near = {}
 	var best := 2.2
 	var foe_close := false
+	var shown := _in_sight()
 	for e: Dictionary in ents:
 		var to: Vector3 = hero_pos - e.pos
 		var d := Vector2(to.x, to.z).length()
 		var level := absf(to.y) < 1.2
-		# Nothing hides a figure behind a wall from the renderer: one two rooms off is not drawn (some 15 draws each).
+		# Nothing hides a figure behind a wall from the renderer: one far off or behind a shut door is not drawn (some 15 draws each).
 		if e.has("node") and is_instance_valid(e.node):
-			(e.node as Node3D).visible = d < SEEN or e.room == room
+			(e.node as Node3D).visible = e.room == room or (d < SEEN and shown.has(e.room))
 		if e.type == "foe":
 			var v: FighterVisual = e.node
 			if d < 14.0:
@@ -740,6 +741,23 @@ func _check_surroundings(dt: float) -> void:
 				near = {"id": l.id, "type": "door", "pos": hero_pos, "data": l.data.door}
 	if not foe_close and not air and not beam_under().has("rect"):
 		_last_safe = hero_pos
+
+
+## The rooms no shut door hides from here. A gate's lattice is seen through.
+func _in_sight() -> Dictionary:
+	var out := {room: true}
+	var grew := true
+	while grew:
+		grew = false
+		for l: Dictionary in plan.links.values():
+			if out.has(l.a) == out.has(l.b):
+				continue
+			if not (l.door as Dictionary).is_empty() and l.door.on and str(l.data.door.get("look", "")) != "gate":
+				continue
+			out[l.a] = true
+			out[l.b] = true
+			grew = true
+	return out
 
 
 ## A foe's step: it never leaves its height, and slides along walls.

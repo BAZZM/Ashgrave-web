@@ -1655,11 +1655,11 @@ scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): eve
   const solved = ['sign_shown', 'sign_lan', 'sign_stat', 'sign_foe', 'shot_one', 'shot_two', 'line_one', 'line_two', 'gate_one', 'gate_two', 'bells_one', 'bells_two', 'shade']
     .map((id) => new RegExp(`^HALL piece=${id} .*result=solved `));
   const rooms = ['s_yard', 's_lan', 's_stat', 's_guard', 'd_one', 'd_two', 'l_one', 'l_two', 'g_one', 'g_two', 'b_one', 'b_two', 'w_dark', 'w_wind', 'w_seal', 'w_quiet', 'w_near', 'w_ink'];
-  const clean = await hallRun(ctx, 'test_combat', { args: ['--skills=12'], rooms, lines: [...solved, /^HALL piece=bells_two .*result=rose /], seconds: 420 });
+  const clean = await hallRun(ctx, 'test_combat', { args: ['--skills=12'], rooms, lines: solved, seconds: 420 });
   if (!clean.ok) return clean;
   const missed = await hallRun(ctx, 'test_combat', {
     args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 480,
-    lines: [...solved, /^HALL piece=sign_lan .*result=ambush /, /^HALL piece=wake_a .*result=woken /, /^HALL piece=shot_two .*result=reset .*why=order/,
+    lines: [...solved, /^HALL piece=bells_two .*result=rose /, /^HALL piece=sign_lan .*result=ambush /, /^HALL piece=wake_a .*result=woken /, /^HALL piece=shot_two .*result=reset .*why=order/,
       /^HALL piece=shot_one .*missed=1 /, /^HALL piece=line_two .*result=out .*why=order/, /^HALL piece=gate_one .*result=dropped /, /^HALL piece=wake_g .*result=woken /],
   });
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };

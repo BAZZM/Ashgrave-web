@@ -98,23 +98,23 @@
      ],
      "ents": [
       {"id": "sw1_back", "type": "exit", "clear": false, "room": "sw1_gate", "pos": [-4.8, 2], "yaw": 90, "label": "The way back"},
-      {"id": "sw1_lurker", "type": "foe", "kind": "thrall", "room": "sw1_sump", "pos": [-3, -4], "chase": true, "hp": 1.62, "dmg": 1.15},
-      {"id": "sw1_ferry", "type": "foe", "kind": "bandit", "room": "sw1_boat", "pos": [-1.5, -3], "role": "striker", "hp": 1.75, "dmg": 1.15},
-      {"id": "sw1_oar", "type": "foe", "kind": "thrall", "room": "sw1_boat", "pos": [2, -4], "role": "striker", "hp": 1.75, "dmg": 1.15},
+      {"id": "sw1_lurker", "type": "foe", "kind": "thrall", "room": "sw1_sump", "pos": [-3, -4], "chase": true, "hp": 2.08, "dmg": 1.3},
+      {"id": "sw1_ferry", "type": "foe", "kind": "bandit", "room": "sw1_boat", "pos": [-1.5, -3], "role": "striker", "hp": 2.24, "dmg": 1.3},
+      {"id": "sw1_oar", "type": "foe", "kind": "thrall", "room": "sw1_boat", "pos": [2, -4], "role": "striker", "hp": 2.24, "dmg": 1.3},
       {"id": "sw1_shrine", "type": "shrine", "room": "sw1_boat", "pos": [4.6, 0], "yaw": -90},
       {"id": "sw1_vault", "type": "chest", "gold": 60, "room": "sw1_store", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"trout": 2, "iron_ore": 2}},
-      {"id": "sw1_walker", "type": "foe", "kind": "bandit", "room": "sw1_beam", "pos": [0, -1], "name": "Beam Walker", "hp": 1.88, "dmg": 1.15},
-      {"id": "sw1_eel", "type": "foe", "kind": "thrall", "room": "sw1_flood", "pos": [-3, -4], "chase": true, "hp": 1.75, "dmg": 1.15},
+      {"id": "sw1_walker", "type": "foe", "kind": "bandit", "room": "sw1_beam", "pos": [0, -1], "name": "Beam Walker", "hp": 2.4, "dmg": 1.3},
+      {"id": "sw1_eel", "type": "foe", "kind": "thrall", "room": "sw1_flood", "pos": [-3, -4], "chase": true, "hp": 2.24, "dmg": 1.3},
       {"id": "sw1_down", "type": "stairs", "to": 2, "room": "sw1_end", "pos": [0, -2.6]},
-      {"id": "sw1_bow", "type": "foe", "kind": "poacher", "room": "sw1_rope", "pos": [2.5, -3.5], "hp": 1.12, "role": "archer", "name": "Rope Hand", "dmg": 1.15},
-      {"id": "sw1_hand", "type": "foe", "kind": "thrall", "room": "sw1_rope", "pos": [-1.5, -1.5], "hp": 1.88, "role": "striker", "dmg": 1.15},
-      {"type": "foe", "room": "sw1_silt", "pos": [-3.0, -2], "chase": true, "id": "sw1_leech", "kind": "bandit", "hp": 1.25, "dmg": 1.15}
+      {"id": "sw1_bow", "type": "foe", "kind": "poacher", "room": "sw1_rope", "pos": [2.5, -3.5], "hp": 1.44, "role": "archer", "name": "Rope Hand", "dmg": 1.3},
+      {"id": "sw1_hand", "type": "foe", "kind": "thrall", "room": "sw1_rope", "pos": [-1.5, -1.5], "hp": 2.4, "role": "striker", "dmg": 1.3},
+      {"type": "foe", "room": "sw1_silt", "pos": [-3.0, -2], "chase": true, "id": "sw1_leech", "kind": "bandit", "hp": 1.6, "dmg": 1.3}
      ],
      "pieces": [
-      {"id": "sw1_latch", "type": "gate", "role": "taught", "room": "sw1_gate", "pos": [2.9, -4.7], "label": "The counterweight", "weight": 0.6, "link": "sw1_l1"},
+      {"id": "sw1_latch", "type": "gate", "role": "taught", "room": "sw1_gate", "pos": [2.9, -4.7], "label": "The counterweight", "weight": 0.45, "link": "sw1_l1"},
       {"id": "sw1_log", "type": "balance", "role": "taught", "room": "sw1_weir", "pos": [0, 4], "gusts": 2, "pattern": "LR", "tell": 1.4, "tip": 0.45, "drift": 0.2},
       {"id": "sw1_net", "type": "gather", "side": true, "role": "free", "kind": "fish", "level": 2, "work": 4, "room": "sw1_boat", "pos": [-4.4, 3.8], "label": "The grating"},
-      {"id": "sw1_slip", "type": "balance", "role": "test", "room": "sw1_slack", "pos": [0, 4], "gusts": 3, "pattern": "RLR", "tip": 0.95, "drift": 0.3}
+      {"id": "sw1_slip", "type": "balance", "role": "test", "room": "sw1_slack", "pos": [0, 4], "gusts": 3, "pattern": "RLR", "tip": 0.8, "drift": 0.3}
      ]
     },
     {
@@ -151,29 +151,29 @@
      ],
      "ents": [
       {"id": "sw2_shrine", "type": "shrine", "room": "sw2_quay", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "sw2_drowned", "type": "foe", "kind": "wight", "room": "sw2_under", "pos": [-3, -4], "hp": 1.35, "dmg": 1.01, "chase": true},
+      {"id": "sw2_drowned", "type": "foe", "kind": "wight", "room": "sw2_under", "pos": [-3, -4], "hp": 2.07, "dmg": 1.35, "chase": true},
       {"id": "sw2_chest", "type": "chest", "gold": 35, "room": "sw2_under", "pos": [-6.5, -8], "mats": {"trout": 1, "iron_ore": 2}},
-      {"id": "sw2_miller", "type": "foe", "kind": "bandit", "room": "sw2_mill", "pos": [-2, -3.5], "role": "striker", "hp": 2.4, "dmg": 1.35},
-      {"id": "sw2_bow", "type": "foe", "kind": "poacher", "room": "sw2_mill", "pos": [3, -4.5], "role": "archer", "hp": 2.25, "dmg": 1.35},
+      {"id": "sw2_miller", "type": "foe", "kind": "bandit", "room": "sw2_mill", "pos": [-2, -3.5], "role": "striker", "hp": 3.68, "dmg": 1.8},
+      {"id": "sw2_bow", "type": "foe", "kind": "poacher", "room": "sw2_mill", "pos": [3, -4.5], "role": "archer", "hp": 3.45, "dmg": 1.8},
       {"id": "sw2_box", "type": "chest", "gold": 90, "room": "sw2_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"iron_ore": 4, "trout": 2}},
-      {"id": "sw2_warder", "type": "foe", "kind": "bandit", "room": "sw2_lock", "pos": [0.5, -1.5], "rank": "elite", "name": "Lock Hand", "hp": 2.25, "dmg": 1.22},
+      {"id": "sw2_warder", "type": "foe", "kind": "bandit", "room": "sw2_lock", "pos": [0.5, -1.5], "rank": "elite", "name": "Lock Hand", "hp": 3.45, "dmg": 1.62},
       {"id": "sw2_down", "type": "stairs", "to": 3, "room": "sw2_end", "pos": [0, -2.6]},
-      {"id": "sw2_ear", "type": "foe", "kind": "thrall", "room": "sw2_quay", "pos": [4.2, 4.2], "chase": true, "hp": 2.4, "dmg": 1.35},
-      {"id": "sw2_eel", "type": "foe", "kind": "thrall", "room": "sw2_tail", "pos": [-3, -4], "chase": true, "hp": 2.4, "dmg": 1.35},
-      {"id": "sw2_ya", "type": "foe", "kind": "bandit", "room": "sw2_land", "pos": [-2.6, -2.5], "hp": 1.95, "role": "striker", "dmg": 1.35},
-      {"id": "sw2_yb", "type": "foe", "kind": "poacher", "room": "sw2_land", "pos": [2.6, -3.5], "hp": 1.8, "role": "archer", "dmg": 1.35},
-      {"type": "foe", "room": "sw2_wheel", "pos": [-3.0, -2], "chase": true, "id": "sw2_toad", "kind": "wight", "hp": 1.2, "dmg": 1.08},
-      {"id": "sw2_strider", "type": "foe", "kind": "bandit", "room": "sw2_paddle", "pos": [0, -1], "hp": 2.4, "name": "Paddle Walker", "dmg": 1.35}
+      {"id": "sw2_ear", "type": "foe", "kind": "thrall", "room": "sw2_quay", "pos": [4.2, 4.2], "chase": true, "hp": 3.68, "dmg": 1.8},
+      {"id": "sw2_eel", "type": "foe", "kind": "thrall", "room": "sw2_tail", "pos": [-3, -4], "chase": true, "hp": 3.68, "dmg": 1.8},
+      {"id": "sw2_ya", "type": "foe", "kind": "bandit", "room": "sw2_land", "pos": [-2.6, -2.5], "hp": 2.99, "role": "striker", "dmg": 1.8},
+      {"id": "sw2_yb", "type": "foe", "kind": "poacher", "room": "sw2_land", "pos": [2.6, -3.5], "hp": 2.76, "role": "archer", "dmg": 1.8},
+      {"type": "foe", "room": "sw2_wheel", "pos": [-3.0, -2], "chase": true, "id": "sw2_toad", "kind": "wight", "hp": 1.84, "dmg": 1.44},
+      {"id": "sw2_strider", "type": "foe", "kind": "bandit", "room": "sw2_paddle", "pos": [0, -1], "hp": 3.68, "name": "Paddle Walker", "dmg": 1.8}
      ],
      "pieces": [
       {"id": "sw2_gate", "type": "gate", "role": "test", "room": "sw2_quay", "pos": [2.9, -5.7], "label": "The counterweight", "weight": 0.9, "link": "sw2_l1"},
       {"id": "sw2_wake", "type": "sleeper", "room": "sw2_quay", "foes": ["sw2_ear"], "wakes_on": ["noise:sw2_gate"]},
-      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-4, 5], "gusts": 3, "pattern": "LRL", "tip": 0.95},
-      {"id": "sw2_short", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [4, -6], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}], "tip": 0.85, "drift": 0.36},
+      {"id": "sw2_long", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [-4, 5], "gusts": 3, "pattern": "LRL", "tip": 0.8},
+      {"id": "sw2_short", "type": "balance", "role": "test", "room": "sw2_reach", "pos": [4, -6], "gusts": 1, "pattern": "R", "weights": [{"at": 0.68, "period": 3.0}], "tip": 0.8, "drift": 0.34},
       {"id": "sw2_crack", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 4, "work": 6, "link": "sw2_l3", "room": "sw2_mill", "pos": [-5.9, 0], "label": "The cracked wall"},
       {"id": "sw2_sluice", "type": "gate", "role": "twist", "room": "sw2_lock", "pos": [3.2, 0], "yaw": -90, "label": "The sluice", "weight": 0.9, "rank": "guardian", "swing": 2.4, "link": "sw2_l5"},
       {"id": "sw2_wind", "type": "wind", "role": "taught", "room": "sw2_race", "pos": [0, 7.4], "rect": [0, -64, 3, 16], "every": 3.0, "pattern": "L", "posts": [[-1.25, 0]]},
-      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 5], "gusts": 2, "pattern": "LR", "tip": 0.8, "weights": [{"at": 0.5, "period": 2.8}, {"at": 0.82, "period": 2.8, "phase": 0.4}]}
+      {"id": "sw2_turn", "type": "balance", "role": "twist", "room": "sw2_paddle", "pos": [0, 5], "gusts": 2, "pattern": "LR", "tip": 1.0, "weights": [{"at": 0.5, "period": 2.8}, {"at": 0.82, "period": 2.8, "phase": 0.4}]}
      ]
     },
     {
@@ -206,24 +206,24 @@
      ],
      "ents": [
       {"id": "sw3_shrine", "type": "shrine", "room": "sw3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "sw3_reed", "type": "foe", "kind": "wight", "room": "sw3_under", "pos": [-3, -5], "hp": 1.7, "dmg": 1.28, "chase": true},
-      {"id": "sw3_warden", "type": "foe", "kind": "wight", "room": "sw3_weir", "pos": [0, -3], "rank": "elite", "name": "The Weir Warden", "hp": 3.4, "dmg": 1.36},
+      {"id": "sw3_reed", "type": "foe", "kind": "wight", "room": "sw3_under", "pos": [-3, -5], "hp": 2.7, "dmg": 1.76, "chase": true},
+      {"id": "sw3_warden", "type": "foe", "kind": "wight", "room": "sw3_weir", "pos": [0, -3], "rank": "elite", "name": "The Weir Warden", "hp": 5.4, "dmg": 1.87},
       {"id": "sw3_cellar", "type": "chest", "gold": 120, "room": "sw3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "iron_ore": 4}},
-      {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian", "hp": 1.4, "dmg": 1.45},
+      {"id": "sw3_heron", "type": "foe", "kind": "heron", "room": "sw3_still", "pos": [0, 0], "rank": "guardian", "hp": 2.4, "dmg": 1.9},
       {"id": "sw3_out", "type": "exit", "room": "sw3_still", "pos": [0, -11], "opens_on": ["foe:sw3_heron"], "hint": "Not while the Heron stands."},
-      {"id": "sw3_runner", "type": "foe", "kind": "bandit", "room": "sw3_span", "pos": [0, -1.5], "name": "Weir Runner", "hp": 3.06, "dmg": 1.6},
-      {"id": "sw3_pike", "type": "foe", "kind": "wight", "room": "sw3_race", "pos": [-3, -5], "hp": 1.7, "dmg": 1.2, "chase": true},
+      {"id": "sw3_runner", "type": "foe", "kind": "bandit", "room": "sw3_span", "pos": [0, -1.5], "name": "Weir Runner", "hp": 4.86, "dmg": 2.2},
+      {"id": "sw3_pike", "type": "foe", "kind": "wight", "room": "sw3_race", "pos": [-3, -5], "hp": 2.7, "dmg": 1.65, "chase": true},
       {"id": "sw3_shrine2", "type": "shrine", "room": "sw3_span", "pos": [-4.6, -5.4], "yaw": 90},
-      {"id": "sw3_ta", "type": "foe", "kind": "bandit", "room": "sw3_twin", "pos": [-3, -1.5], "hp": 3.06, "role": "striker", "name": "Chain Hand", "dmg": 1.6},
-      {"id": "sw3_tb", "type": "foe", "kind": "poacher", "room": "sw3_twin", "pos": [3, -3], "hp": 2.72, "role": "archer", "name": "Chain Hand", "dmg": 1.6},
-      {"id": "sw3_tc", "type": "foe", "kind": "thrall", "room": "sw3_twin", "pos": [4.5, 5.5], "hp": 3.4, "chase": true, "name": "Chain Hand", "dmg": 1.6}
+      {"id": "sw3_ta", "type": "foe", "kind": "bandit", "room": "sw3_twin", "pos": [-3, -1.5], "hp": 4.86, "role": "striker", "name": "Chain Hand", "dmg": 2.2},
+      {"id": "sw3_tb", "type": "foe", "kind": "poacher", "room": "sw3_twin", "pos": [3, -3], "hp": 4.32, "role": "archer", "name": "Chain Hand", "dmg": 2.2},
+      {"id": "sw3_tc", "type": "foe", "kind": "thrall", "room": "sw3_twin", "pos": [4.5, 5.5], "hp": 5.4, "chase": true, "name": "Chain Hand", "dmg": 2.2}
      ],
      "pieces": [
-      {"id": "sw3_log", "type": "balance", "role": "twist", "room": "sw3_posts", "pos": [0, 4], "gusts": 4, "pattern": "RLLR", "drift": 0.32, "tip": 0.9, "tell": 1.05},
+      {"id": "sw3_log", "type": "balance", "role": "twist", "room": "sw3_posts", "pos": [0, 4], "gusts": 4, "pattern": "RLLR", "drift": 0.32, "tip": 1.0, "tell": 0.95},
       {"id": "sw3_root", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 6, "work": 6, "link": "sw3_l3", "room": "sw3_weir", "pos": [-5.9, 0], "label": "The roots"},
       {"id": "sw3_wind", "type": "wind", "role": "twist", "room": "sw3_span", "pos": [0, 8.2], "rect": [0, -73, 2.4, 12], "every": 2.4, "pattern": "LRR", "push": 1.1},
       {"id": "sw3_wire", "type": "balance", "role": "test", "room": "sw3_still", "pos": [0, 8], "gusts": 4, "pattern": "LRRL", "tip": 0.55},
-      {"id": "sw3_chain", "type": "gate", "role": "twist", "room": "sw3_twin", "pos": [3.2, -6.7], "label": "The great weight", "weight": 1.05, "rank": "guardian", "swing": 2.2, "link": "sw3_l6"},
+      {"id": "sw3_chain", "type": "gate", "role": "twist", "room": "sw3_twin", "pos": [3.2, -6.7], "label": "The great weight", "weight": 0.97, "rank": "guardian", "swing": 2.2, "link": "sw3_l6"},
       {"id": "sw3_heard", "type": "sleeper", "room": "sw3_twin", "foes": ["sw3_tc"], "wakes_on": ["noise:sw3_chain"]}
      ]
     }
@@ -261,18 +261,18 @@
      ],
      "ents": [
       {"id": "lv1_back", "type": "exit", "clear": false, "room": "lv1_door", "pos": [-4.8, 2], "yaw": 90, "label": "The way back"},
-      {"id": "lv1_bow", "type": "foe", "kind": "poacher", "room": "lv1_row", "pos": [0, -5], "dmg": 1.15, "name": "Vault Archer", "role": "archer", "hp": 1.25},
+      {"id": "lv1_bow", "type": "foe", "kind": "poacher", "room": "lv1_row", "pos": [0, -5], "dmg": 1.44, "name": "Vault Archer", "role": "archer", "hp": 1.8},
       {"id": "lv1_shrine", "type": "shrine", "room": "lv1_gong", "pos": [-6.4, 4.2], "yaw": 90},
-      {"id": "lv1_hex", "type": "foe", "kind": "hexer", "room": "lv1_gong", "pos": [1, -5], "role": "hexer", "hp": 1.25, "dmg": 1.0},
+      {"id": "lv1_hex", "type": "foe", "kind": "hexer", "room": "lv1_gong", "pos": [1, -5], "role": "hexer", "hp": 1.8, "dmg": 1.25},
       {"id": "lv1_chest", "type": "chest", "gold": 50, "room": "lv1_gong", "pos": [5.9, 3.5], "yaw": -90, "mats": {"pine_log": 2}},
       {"id": "lv1_oil", "type": "chest", "gold": 130, "room": "lv1_niche", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"pine_log": 3, "ember_ore": 1}},
-      {"id": "lv1_blind", "type": "foe", "kind": "wight", "room": "lv1_black", "pos": [0, -1.5], "role": "striker", "hp": 1.25, "dmg": 1.0},
+      {"id": "lv1_blind", "type": "foe", "kind": "wight", "room": "lv1_black", "pos": [0, -1.5], "role": "striker", "hp": 1.8, "dmg": 1.25},
       {"id": "lv1_down", "type": "stairs", "to": 2, "room": "lv1_end", "pos": [0, -2.6]},
-      {"id": "lv1_ra", "type": "foe", "kind": "poacher", "room": "lv1_range", "pos": [-2.5, -2], "hp": 1.5, "name": "Vault Archer", "role": "archer", "dmg": 1.0},
-      {"id": "lv1_rb", "type": "foe", "kind": "wight", "room": "lv1_range", "pos": [2, -1], "hp": 1.38, "role": "striker", "dmg": 1.0}
+      {"id": "lv1_ra", "type": "foe", "kind": "poacher", "room": "lv1_range", "pos": [-2.5, -2], "hp": 2.16, "name": "Vault Archer", "role": "archer", "dmg": 1.25},
+      {"id": "lv1_rb", "type": "foe", "kind": "wight", "room": "lv1_range", "pos": [2, -1], "hp": 1.98, "role": "striker", "dmg": 1.25}
      ],
      "pieces": [
-      {"id": "lv1_flame", "type": "lantern", "role": "taught", "room": "lv1_door", "pos": [-3.6, -3], "label": "The lit lantern", "dark": [[3.6, -4]], "burn": 9},
+      {"id": "lv1_flame", "type": "lantern", "role": "taught", "room": "lv1_door", "pos": [-3.6, -3], "label": "The lit lantern", "dark": [[3.6, -4]], "burn": 14},
       {"id": "lv1_split", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 10, "work": 6, "link": "lv1_l3", "room": "lv1_gong", "pos": [-6.4, 0], "label": "The roots"},
       {"id": "lv1_statue", "type": "deflect", "role": "taught", "room": "lv1_gong", "pos": [-3.6, -6], "label": "The statue", "spots": [[0.6, 0.6]], "targets": [[3.6, -6.4, 1.9]], "interval": 1.5, "dmg": 0.6},
       {"id": "lv1_three", "type": "lantern", "role": "test", "room": "lv1_wicks", "pos": [5, 4], "label": "The lit lantern", "dark": [[-5.2, 2], [5, -4.6], [-5.2, -4.6]], "order": [2, 0, 1], "relight": true, "burn": 5.5},
@@ -305,17 +305,17 @@
      ],
      "ents": [
       {"id": "lv2_shrine", "type": "shrine", "room": "lv2_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "lv2_moth", "type": "foe", "kind": "hexer", "room": "lv2_pit", "pos": [-3, -5], "chase": true, "name": "Well Moth", "role": "hexer", "hp": 1.4, "dmg": 1.1},
+      {"id": "lv2_moth", "type": "foe", "kind": "hexer", "room": "lv2_pit", "pos": [-3, -5], "chase": true, "name": "Well Moth", "role": "hexer", "hp": 2.2, "dmg": 1.45},
       {"id": "lv2_well", "type": "chest", "gold": 60, "room": "lv2_pit", "pos": [-6.4, -8], "mats": {"ember_ore": 1}},
-      {"id": "lv2_bowa", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [-3, -3.5], "hp": 1.82, "dmg": 1.43, "name": "Vault Archer", "role": "archer"},
-      {"id": "lv2_bowb", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [3, -3.5], "hp": 1.82, "dmg": 1.43, "name": "Vault Archer", "role": "archer"},
+      {"id": "lv2_bowa", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [-3, -3.5], "hp": 2.86, "dmg": 1.89, "name": "Vault Archer", "role": "archer"},
+      {"id": "lv2_bowb", "type": "foe", "kind": "poacher", "room": "lv2_court", "pos": [3, -3.5], "hp": 2.86, "dmg": 1.89, "name": "Vault Archer", "role": "archer"},
       {"id": "lv2_black", "type": "chest", "gold": 170, "room": "lv2_vault", "pos": [2.6, 0], "vault": true, "yaw": -90, "mats": {"iron_ore": 5, "ember_ore": 2}},
-      {"id": "lv2_brute", "type": "foe", "kind": "brute", "room": "lv2_dark", "pos": [0, -1], "hp": 1.19, "dmg": 0.94, "role": "striker"},
+      {"id": "lv2_brute", "type": "foe", "kind": "brute", "room": "lv2_dark", "pos": [0, -1], "hp": 1.87, "dmg": 1.23, "role": "striker"},
       {"id": "lv2_down", "type": "stairs", "to": 3, "room": "lv2_end", "pos": [0, -2.6]},
-      {"id": "lv2_mb", "type": "foe", "kind": "hexer", "room": "lv2_moths", "pos": [-1.5, -2], "hp": 1.68, "name": "Moth Keeper", "role": "hexer", "dmg": 1.1},
-      {"id": "lv2_mc", "type": "foe", "kind": "wight", "room": "lv2_moths", "pos": [2, -1], "hp": 1.68, "name": "Moth Keeper", "role": "striker", "dmg": 1.1},
-      {"id": "lv2_da", "type": "foe", "kind": "brute", "room": "lv2_dusk", "pos": [-2, -2], "hp": 1.4, "role": "striker", "dmg": 1.1},
-      {"id": "lv2_db", "type": "foe", "kind": "poacher", "room": "lv2_dusk", "pos": [2.4, -3.5], "hp": 1.82, "name": "Vault Archer", "role": "archer", "dmg": 1.1}
+      {"id": "lv2_mb", "type": "foe", "kind": "hexer", "room": "lv2_moths", "pos": [-1.5, -2], "hp": 2.64, "name": "Moth Keeper", "role": "hexer", "dmg": 1.45},
+      {"id": "lv2_mc", "type": "foe", "kind": "wight", "room": "lv2_moths", "pos": [2, -1], "hp": 2.64, "name": "Moth Keeper", "role": "striker", "dmg": 1.45},
+      {"id": "lv2_da", "type": "foe", "kind": "brute", "room": "lv2_dusk", "pos": [-2, -2], "hp": 2.2, "role": "striker", "dmg": 1.45},
+      {"id": "lv2_db", "type": "foe", "kind": "poacher", "room": "lv2_dusk", "pos": [2.4, -3.5], "hp": 2.86, "name": "Vault Archer", "role": "archer", "dmg": 1.45}
      ],
      "pieces": [
       {"id": "lv2_line", "type": "lantern", "role": "test", "room": "lv2_span", "pos": [-2.8, 8.7], "label": "The lit lantern", "dark": [[-6.5, 0], [6.5, 0], [2.8, -8.8]], "order": [1, 0, 2], "relight": true, "burn": 6.5},
@@ -347,15 +347,15 @@
      ],
      "ents": [
       {"id": "lv3_shrine", "type": "shrine", "room": "lv3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "lv3_breaker", "type": "foe", "kind": "brute", "room": "lv3_ring", "pos": [0, -3], "rank": "elite", "name": "The Lamp Breaker", "hp": 1.88, "dmg": 1.09, "role": "striker"},
+      {"id": "lv3_breaker", "type": "foe", "kind": "brute", "room": "lv3_ring", "pos": [0, -3], "rank": "elite", "name": "The Lamp Breaker", "hp": 3.0, "dmg": 1.42, "role": "striker"},
       {"id": "lv3_glass", "type": "chest", "gold": 220, "room": "lv3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"ember_ore": 3, "cinder": 2}},
-      {"id": "lv3_walker", "type": "foe", "kind": "wight", "room": "lv3_blind", "pos": [0, 0], "name": "Blind Walker", "hp": 1.5, "dmg": 1.15},
-      {"id": "lv3_soothand", "type": "foe", "kind": "hexer", "room": "lv3_soot", "pos": [-3, -4], "chase": true, "role": "hexer", "hp": 1.5, "dmg": 1.15},
-      {"id": "lv3_wick", "type": "foe", "kind": "wickkeeper", "room": "lv3_count", "pos": [0, -2], "rank": "guardian", "hp": 1.35, "dmg": 1.1},
+      {"id": "lv3_walker", "type": "foe", "kind": "wight", "room": "lv3_blind", "pos": [0, 0], "name": "Blind Walker", "hp": 2.4, "dmg": 1.5},
+      {"id": "lv3_soothand", "type": "foe", "kind": "hexer", "room": "lv3_soot", "pos": [-3, -4], "chase": true, "role": "hexer", "hp": 2.4, "dmg": 1.5},
+      {"id": "lv3_wick", "type": "foe", "kind": "wickkeeper", "room": "lv3_count", "pos": [0, -2], "rank": "guardian", "hp": 2.6, "dmg": 1.45},
       {"id": "lv3_out", "type": "exit", "room": "lv3_count", "pos": [0, -9.2], "opens_on": ["foe:lv3_wick"], "hint": "Not while the Wickkeeper counts."},
-      {"id": "lv3_va", "type": "foe", "kind": "poacher", "room": "lv3_walk", "pos": [-3.2, -3], "hp": 1.95, "name": "Vault Archer", "role": "archer", "dmg": 1.15},
-      {"id": "lv3_vb", "type": "foe", "kind": "brute", "room": "lv3_walk", "pos": [0, -1], "hp": 1.35, "role": "striker", "dmg": 1.15},
-      {"id": "lv3_vc", "type": "foe", "kind": "hexer", "room": "lv3_walk", "pos": [3.2, -3.4], "hp": 1.8, "role": "hexer", "dmg": 1.15}
+      {"id": "lv3_va", "type": "foe", "kind": "poacher", "room": "lv3_walk", "pos": [-3.2, -3], "hp": 3.12, "name": "Vault Archer", "role": "archer", "dmg": 1.5},
+      {"id": "lv3_vb", "type": "foe", "kind": "brute", "room": "lv3_walk", "pos": [0, -1], "hp": 2.16, "role": "striker", "dmg": 1.5},
+      {"id": "lv3_vc", "type": "foe", "kind": "hexer", "room": "lv3_walk", "pos": [3.2, -3.4], "hp": 2.88, "role": "hexer", "dmg": 1.5}
      ],
      "pieces": [
       {"id": "lv3_twist", "type": "deflect", "role": "twist", "look": "charm", "room": "lv3_ring", "pos": [5, -6.6], "label": "The statue", "spots": [[-4.2, 1.5], [0, 3], [4.2, 1.5]], "targets": [[-6.4, -6.4], [-3.2, -7.6, 2.3], [6.8, -2.4]], "order": [1, 2, 0], "within": 17, "volley": 2},
@@ -399,15 +399,15 @@
      ],
      "ents": [
       {"id": "pk1_back", "type": "exit", "clear": false, "room": "pk1_porch", "pos": [-5.8, 2], "yaw": 90, "label": "The way back"},
-      {"id": "pk1_page", "type": "foe", "kind": "seer", "room": "pk1_gallery", "pos": [0, -4], "hp": 0.92, "dmg": 0.81, "name": "Page", "role": "hexer"},
+      {"id": "pk1_page", "type": "foe", "kind": "seer", "room": "pk1_gallery", "pos": [0, -4], "hp": 1.32, "dmg": 0.98, "name": "Page", "role": "hexer"},
       {"id": "pk1_shrine", "type": "shrine", "room": "pk1_fold", "pos": [-6.4, 1], "yaw": 90},
-      {"id": "pk1_reader", "type": "foe", "kind": "keeper", "room": "pk1_fold", "pos": [0, -3], "name": "The Reader", "role": "striker", "hp": 1.15, "dmg": 0.95},
+      {"id": "pk1_reader", "type": "foe", "kind": "keeper", "room": "pk1_fold", "pos": [0, -3], "name": "The Reader", "role": "striker", "hp": 1.65, "dmg": 1.15},
       {"id": "pk1_press", "type": "chest", "gold": 220, "room": "pk1_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"ember_ore": 3, "cinder": 2}},
-      {"id": "pk1_low", "type": "foe", "kind": "keeper", "room": "pk1_bell", "pos": [-2.5, -2], "hp": 0.8, "dmg": 0.76, "name": "Bell Hand", "role": "striker"},
-      {"id": "pk1_high", "type": "foe", "kind": "hexer", "room": "pk1_bell", "pos": [2.5, -2.5], "hp": 1.49, "dmg": 1.19, "name": "Bell Hand", "role": "hexer"},
+      {"id": "pk1_low", "type": "foe", "kind": "keeper", "room": "pk1_bell", "pos": [-2.5, -2], "hp": 1.15, "dmg": 0.92, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk1_high", "type": "foe", "kind": "hexer", "room": "pk1_bell", "pos": [2.5, -2.5], "hp": 2.15, "dmg": 1.44, "name": "Bell Hand", "role": "hexer"},
       {"id": "pk1_down", "type": "stairs", "to": 2, "room": "pk1_end", "pos": [0, -2.6]},
-      {"id": "pk1_proof", "type": "foe", "kind": "keeper", "room": "pk1_gallery", "pos": [0, 5], "hp": 0.8, "dmg": 0.76, "chase": true, "name": "Proof Reader"},
-      {"type": "foe", "room": "pk1_bin", "pos": [-3.0, -2], "chase": true, "id": "pk1_scrap", "kind": "hexer", "name": "Scrap", "hp": 1.15, "dmg": 0.95}
+      {"id": "pk1_proof", "type": "foe", "kind": "keeper", "room": "pk1_gallery", "pos": [0, 5], "hp": 1.15, "dmg": 0.92, "chase": true, "name": "Proof Reader"},
+      {"type": "foe", "room": "pk1_bin", "pos": [-3.0, -2], "chase": true, "id": "pk1_scrap", "kind": "hexer", "name": "Scrap", "hp": 1.65, "dmg": 1.15}
      ],
      "pieces": [
       {"id": "pk1_sign", "type": "sign_lock", "role": "taught", "room": "pk1_porch", "pos": [0, -5.6], "clue": "shown", "order": "LRU"},
@@ -445,17 +445,17 @@
      ],
      "ents": [
       {"id": "pk2_shrine", "type": "shrine", "room": "pk2_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "pk2_pulper", "type": "foe", "kind": "brute", "room": "pk2_pulp", "pos": [-3, -5], "hp": 1.5, "dmg": 1.15, "chase": true, "name": "The Pulper", "role": "striker"},
+      {"id": "pk2_pulper", "type": "foe", "kind": "brute", "room": "pk2_pulp", "pos": [-3, -5], "hp": 2.4, "dmg": 1.49, "chase": true, "name": "The Pulper", "role": "striker"},
       {"id": "pk2_chest", "type": "chest", "gold": 110, "room": "pk2_pulp", "pos": [-5.6, -8.4], "mats": {"ash_log": 2}},
-      {"id": "pk2_a", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [-3.6, -2.5], "hp": 0.88, "dmg": 0.75, "name": "Bell Hand", "role": "striker"},
-      {"id": "pk2_b", "type": "foe", "kind": "hexer", "room": "pk2_peal", "pos": [0, -4], "hp": 1.62, "dmg": 1.2, "name": "Bell Hand", "role": "hexer"},
-      {"id": "pk2_c", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [3.6, -2.5], "hp": 0.88, "dmg": 0.75, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk2_a", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [-3.6, -2.5], "hp": 1.4, "dmg": 0.98, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk2_b", "type": "foe", "kind": "hexer", "room": "pk2_peal", "pos": [0, -4], "hp": 2.6, "dmg": 1.56, "name": "Bell Hand", "role": "hexer"},
+      {"id": "pk2_c", "type": "foe", "kind": "keeper", "room": "pk2_peal", "pos": [3.6, -2.5], "hp": 1.4, "dmg": 0.98, "name": "Bell Hand", "role": "striker"},
       {"id": "pk2_stamps", "type": "chest", "gold": 280, "room": "pk2_vault", "pos": [2.6, 0], "vault": true, "yaw": -90, "mats": {"ember_ore": 4, "ash_log": 3}},
-      {"id": "pk2_copyist", "type": "foe", "kind": "seer", "room": "pk2_study", "pos": [0, -1.5], "role": "hexer", "hp": 1.25, "dmg": 1.0},
+      {"id": "pk2_copyist", "type": "foe", "kind": "seer", "room": "pk2_study", "pos": [0, -1.5], "role": "hexer", "hp": 2.0, "dmg": 1.3},
       {"id": "pk2_down", "type": "stairs", "to": 3, "room": "pk2_end", "pos": [0, -2.6]},
-      {"id": "pk2_mute", "type": "foe", "kind": "keeper", "room": "pk2_hush", "pos": [0, -1.5], "name": "The Mute", "role": "striker", "hp": 1.25, "dmg": 1.0},
-      {"id": "pk2_ia", "type": "foe", "kind": "keeper", "room": "pk2_index", "pos": [-4, 4], "hp": 1.0, "dmg": 0.8, "chase": true, "name": "Index Hand"},
-      {"id": "pk2_ib", "type": "foe", "kind": "hexer", "room": "pk2_index", "pos": [4, 3], "hp": 1.62, "dmg": 1.2, "chase": true, "name": "Index Hand"}
+      {"id": "pk2_mute", "type": "foe", "kind": "keeper", "room": "pk2_hush", "pos": [0, -1.5], "name": "The Mute", "role": "striker", "hp": 2.0, "dmg": 1.3},
+      {"id": "pk2_ia", "type": "foe", "kind": "keeper", "room": "pk2_index", "pos": [-4, 4], "hp": 1.6, "dmg": 1.04, "chase": true, "name": "Index Hand"},
+      {"id": "pk2_ib", "type": "foe", "kind": "hexer", "room": "pk2_index", "pos": [4, 3], "hp": 2.6, "dmg": 1.56, "chase": true, "name": "Index Hand"}
      ],
      "pieces": [
       {"id": "pk2_run", "type": "falling_floor", "role": "test", "room": "pk2_tear", "pos": [0, 7.6], "rect": [0, -20, 6, 14], "tear": 0.72, "map": ["#.##", "##x#", "x##.", "##=#", "#.##", "##x#", "####"]},
@@ -490,17 +490,17 @@
      ],
      "ents": [
       {"id": "pk3_shrine", "type": "shrine", "room": "pk3_rest", "pos": [-4.6, 1], "yaw": 90},
-      {"id": "pk3_scribe", "type": "foe", "kind": "seer", "room": "pk3_long", "pos": [0, -2.5], "role": "hexer", "hp": 1.3, "dmg": 1.05},
+      {"id": "pk3_scribe", "type": "foe", "kind": "seer", "room": "pk3_long", "pos": [0, -2.5], "role": "hexer", "hp": 2.1, "dmg": 1.3},
       {"id": "pk3_letters", "type": "chest", "gold": 360, "room": "pk3_vault", "pos": [-2.6, 0], "vault": true, "yaw": 90, "mats": {"cinder": 4, "ember_ore": 4}},
-      {"id": "pk3_warden", "type": "foe", "kind": "keeper", "room": "pk3_edge", "pos": [0, -7], "rank": "elite", "name": "The Fold Warden", "hp": 1.69, "dmg": 0.95},
-      {"id": "pk3_smear", "type": "foe", "kind": "wight", "room": "pk3_blot", "pos": [-3, -4], "hp": 2.34, "dmg": 1.58, "chase": true, "name": "Smear"},
-      {"id": "pk3_unwritten", "type": "foe", "kind": "unwritten", "room": "pk3_name", "pos": [0, 0], "rank": "guardian"},
+      {"id": "pk3_warden", "type": "foe", "kind": "keeper", "room": "pk3_edge", "pos": [0, -7], "rank": "elite", "name": "The Fold Warden", "hp": 2.73, "dmg": 1.17},
+      {"id": "pk3_smear", "type": "foe", "kind": "wight", "room": "pk3_blot", "pos": [-3, -4], "hp": 3.78, "dmg": 1.95, "chase": true, "name": "Smear"},
+      {"id": "pk3_unwritten", "type": "foe", "kind": "unwritten", "room": "pk3_name", "pos": [0, 0], "rank": "guardian", "hp": 1.5},
       {"id": "pk3_out", "type": "exit", "room": "pk3_name", "pos": [0, -9.2], "opens_on": ["foe:pk3_unwritten", "piece:pk3_last"], "hint": "The name is not finished."},
-      {"id": "pk3_ba", "type": "foe", "kind": "hexer", "room": "pk3_peal", "pos": [-3.4, -2.5], "hp": 1.69, "dmg": 1.26, "name": "Bell Hand", "role": "hexer"},
-      {"id": "pk3_bb", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [0, -1], "hp": 0.91, "dmg": 0.79, "name": "Bell Hand", "role": "striker"},
-      {"id": "pk3_bc", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [3.4, -2.5], "hp": 0.91, "dmg": 0.79, "name": "Bell Hand", "role": "striker"},
-      {"id": "pk3_shade", "type": "foe", "kind": "keeper", "room": "pk3_ink", "pos": [0, -1.5], "name": "Your Shadow", "hp": 1.17, "dmg": 0.89, "rank": "elite"},
-      {"id": "pk3_eraser", "type": "foe", "kind": "keeper", "room": "pk3_long", "pos": [0, 6], "hp": 1.04, "dmg": 0.84, "chase": true, "name": "The Eraser"}
+      {"id": "pk3_ba", "type": "foe", "kind": "hexer", "room": "pk3_peal", "pos": [-3.4, -2.5], "hp": 2.73, "dmg": 1.56, "name": "Bell Hand", "role": "hexer"},
+      {"id": "pk3_bb", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [0, -1], "hp": 1.47, "dmg": 0.98, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk3_bc", "type": "foe", "kind": "keeper", "room": "pk3_peal", "pos": [3.4, -2.5], "hp": 1.47, "dmg": 0.98, "name": "Bell Hand", "role": "striker"},
+      {"id": "pk3_shade", "type": "foe", "kind": "keeper", "room": "pk3_ink", "pos": [0, -1.5], "name": "Your Shadow", "hp": 1.89, "dmg": 1.1, "rank": "elite"},
+      {"id": "pk3_eraser", "type": "foe", "kind": "keeper", "room": "pk3_long", "pos": [0, 6], "hp": 1.68, "dmg": 1.04, "chase": true, "name": "The Eraser"}
      ],
      "pieces": [
       {"id": "pk3_word", "type": "sign_lock", "role": "twist", "room": "pk3_long", "pos": [0, -7.6], "clue": "lanterns", "order": "LRUDRL", "beat": 0.65, "tries": 2, "lanterns": [[5.4, -1.5], [-5.4, -6.2], [5.4, -5.6], [-5.4, 4.4], [-5.4, -3.2], [5.4, 3]]},
