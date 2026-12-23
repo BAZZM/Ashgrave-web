@@ -16,7 +16,8 @@ const SHOTS := {
 	"exec": [],  # the mark's posture is broken: the execution's side shot
 	"hex": [],  # a hex winding up
 	"early": [], "wrong": [], "good": [],  # the swipe ghost at a flank
-	"bind": ["bind"], "mire": ["mire"], "veil": ["veil"], "mend": ["mend"], "seals": ["bind", "mire", "mend"],
+	"bind": ["bind"],  # with a blow from the sealed side
+	 "mire": ["mire"], "veil": ["veil"], "mend": ["mend"], "seals": ["bind", "mire", "mend"],
 	"fallen": [],  # the first flank has just fallen and the rest have settled
 	"switch": [],  # the last flank has been made the mark
 }
@@ -135,7 +136,9 @@ func _due(shot: String) -> bool:
 			return beats.size() >= want and beats[0].lands < beats[0].windup * 0.75 and beats[-1].lands < beats[-1].windup * 0.9
 		"open":
 			return not flanks.is_empty() and flanks[0].open and beats.size() > 1
-		"party", "bind", "mire":
+		"bind":
+			return beats.any(func(b): return b.need == "L" and b.lands < b.windup * 0.6)
+		"party", "mire":
 			return _since > 1.0 and (beats.is_empty() or _since > 12.0) and d.e_state != Duel.EState.OPEN
 		"mend", "seals", "veil":
 			return _since > 1.0 and not beats.is_empty() and d.e_state != Duel.EState.OPEN

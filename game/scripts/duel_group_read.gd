@@ -61,6 +61,19 @@ static func _px(size: int) -> int:
 	return size + 4 if Look.touch() else size
 
 
+## A swipe that a seal or a room's law forbids now: its guides are crossed out, and the blow is to be dodged.
+static func sealed(duel: Duel, need: String, seals: Array) -> bool:
+	return need != "" and (duel.group.banned(need) or seals.any(func(st): return st.id == "bind" and str(st.get("letter", "")) == need))
+
+
+static func _cross(ci: CanvasItem, c: Vector2, r: float, a := 1.0) -> void:
+	for x in [-1.0, 1.0]:
+		var from := c + Vector2(-x, 0.8) * r
+		var to := c + Vector2(x, -0.8) * r
+		ci.draw_line(from, to, Color(INK, 0.9 * a), r * 0.3 + 4.0, true)
+		ci.draw_line(from, to, Color(BLOOD, a), r * 0.3, true)
+
+
 static func _pulse(clock: float, rate: float) -> float:
 	return 0.5 if bool(Run.data.get("calm", false)) else 0.5 + 0.5 * sin(clock * rate)
 
@@ -90,7 +103,7 @@ static func draw(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
 		_veil(hud, seals, clock)
 		return
 	var beats: Array = duel.group.beats(true)
-	_strip(hud, duel, beats, clock)
+	_strip(hud, duel, beats, seals, clock)
 	var n := 0
 	for b in beats:
 		if b.phase != "windup":
@@ -99,8 +112,9 @@ static func draw(hud: Control, duel: Duel, s: Vector2, clock: float) -> void:
 		if b.kind == "mend":
 			continue
 		var c: Vector2 = Read.anchor(duel, s) if b.mark else spot(duel, s, b.from)
+		var shut := sealed(duel, b.need, seals)
 		if not b.mark:
-			_tell(hud, b, c, clock)
+			_tell(hud, b, c, clock, shut)
 		# Beside the stroke, clear of the word under it.
 		var k := 1.0 if b.mark else SMALL
 		var at := Vector2(-42.0 * k - 14.0, 0.0) if b.need in ["U", "D"] else Vector2(0.0, -26.0 * k - 18.0)
@@ -119,7 +133,15 @@ static func spot(duel: Duel, s: Vector2, of: FighterVisual) -> Vector2:
 	return Vector2(clampf(c.x, half, s.x - half), clampf(c.y, Hud.strip_rect(s).end.y + half, s.y - 260.0))
 
 
-static func _tell(hud: Control, b: Dictionary, c: Vector2, clock: float) -> void:
+## Over the mark's own arrow (hud.gd draws it, then asks for this): crossed out when its swipe is sealed.
+static func over_tell(hud: Control, duel: Duel, s: Vector2) -> void:
+	if duel.e_state == Duel.EState.WINDUP and sealed(duel, duel.parry_need(), _ask(duel, &"statuses", [])):
+		var c := Read.anchor(duel, s)
+		_cross(hud, c, 52.0)
+		hud._text("SEALED: DODGE", c + Vector2(0, 102), 24, BLOOD.lerp(Color.WHITE, 0.25))
+
+
+static func _tell(hud: Control, b: Dictionary, c: Vector2, clock: float, shut: bool) -> void:
 	var col := tint(b)
 	var fill := clampf((b.windup - b.lands) / maxf(b.windup - b.window, 0.01), 0.0, 1.0)
 	if b.need == "":
@@ -134,9 +156,13 @@ static func _tell(hud: Control, b: Dictionary, c: Vector2, clock: float) -> void
 		var d: Vector2 = Read.DIRS[b.need] * Read.LENGTH * SMALL * 0.5
 		Read.brush(hud, c - d, c + d, Read.WIDTH * SMALL, Color(col, 0.55), 0.0, 2.0)
 	Read.arrow(hud, c, Read.DIRS[b.need], SMALL, col, fill, b.open, b.open and b.lands <= b.perfect, flash if b.open else 0.0, _pulse(clock, 30.0))
+	if shut:
+		_cross(hud, c, 30.0)
+		hud._text("SEALED: DODGE", c + Vector2(0, Read.LENGTH * SMALL * 0.5 + 24.0 if b.need in ["U", "D"] else 50.0), _px(17), BLOOD.lerp(Color.WHITE, 0.25))
+		return
 	var word := "CUT THE SEAL" if b.kind == "hex" else ("DEFLECT" if b.kind == "shot" else ("NO BLOCK" if b.heavy else ""))
 	if word != "":
-		hud._text(word, c + Vector2(0, Read.LENGTH * SMALL * 0.5 + 24.0 if b.need in ["U", "D"] else 40.0), _px(17), col)
+		hud._text(word, c + Vector2(0, Read.LENGTH * SMALL * 0.5 + 24.0 if b.need in ["U", "D"] else 40.0), _px(17), col.lerp(Color.WHITE, 0.35) if b.kind == "hex" else col)
 
 
 # ---------------------------------------------------------------- strokes
@@ -214,7 +240,7 @@ static func _band(ci: CanvasItem, r: Rect2, col: Color) -> void:
 		r.position + Vector2(-11, 9)]), col)
 
 
-static func _strip(hud: Control, duel: Duel, beats: Array, clock: float) -> void:
+static func _strip(hud: Control, duel: Duel, beats: Array, seals: Array, clock: float) -> void:
 	var r: Rect2 = Hud.strip_rect(hud.size)
 	var up := beats.filter(func(b): return b.phase == "windup")
 	_band(hud, r, Color(INK, 0.86 if not up.is_empty() else 0.6))
@@ -255,6 +281,8 @@ static func _strip(hud: Control, duel: Duel, beats: Array, clock: float) -> void
 			var d: Vector2 = Read.DIRS[b.need]
 			var half := 17.0 + (2.0 * _pulse(clock, 30.0) if b.open else 0.0)
 			Read.brush(hud, c - d * half, c + d * half, 14.0, col, 0.0)
+			if sealed(duel, b.need, seals):
+				_cross(hud, c, 13.0, a)
 		glyph(hud, b.role, who, 10.0, Color(BONE, a * 0.9))
 
 
@@ -293,9 +321,9 @@ static func _seals(hud: Control, seals: Array, clock: float) -> void:
 		match st.id:
 			"bind":
 				var d: Vector2 = Read.DIRS.get(str(st.get("letter", "")), Vector2.ZERO)
-				Read.brush(hud, c - d * 16.0, c + d * 16.0, 12.0, bone, 0.0)
-				Read.brush(hud, c + Vector2(-17, 15), c + Vector2(18, -16), 6.0, Color(BLOOD, a), 0.0)
-				Read.brush(hud, c + Vector2(17, 15), c + Vector2(-18, -16), 6.0, Color(BLOOD, a), 0.0)
+				Read.brush(hud, c - d * 19.0, c + d * 19.0, 15.0, bone, 0.0)
+				Read.brush(hud, c + Vector2(-17, 15), c + Vector2(18, -16), 4.0, Color(BLOOD, a), 0.0)
+				Read.brush(hud, c + Vector2(17, 15), c + Vector2(-18, -16), 4.0, Color(BLOOD, a), 0.0)
 			"mire":
 				for i in 3:
 					var pts := PackedVector2Array()

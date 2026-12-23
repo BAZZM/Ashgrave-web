@@ -956,6 +956,8 @@ func _draw_telegraph(s: Vector2) -> void:
 			draw_polyline(shield, col, 5.0, true)
 		elif not _crowd() or not _gread().veiled(duel):
 			_read().tell(self, duel, s, _clock, _win_flash)
+			if _crowd():
+				_gread().over_tell(self, duel, s)
 		_read().riposte(self, duel, s, _clock)
 		_read().lock_bar(self, duel, s, _clock)
 		if Look.cel() and duel.pvp.is_empty() and duel.e_state == Duel.EState.WINDUP and not _crowd():
