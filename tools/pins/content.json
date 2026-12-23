@@ -2997,6 +2997,115 @@
    "weak": "ember",
    "winded_time": 1.1
   },
+  "make_wild drumlad": {
+   "break_max": 100.0,
+   "break_per_parry": 26.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "OVER windup=1.3 damage=63.0 recover=0.35 heavy"
+    ],
+    [
+     "LEFT windup=1.1 damage=42.0 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=42.0 recover=0.35"
+    ],
+    [
+     "LEFT windup=1.1 damage=42.0 recover=0.35",
+     "OVER windup=1.0 damage=63.0 recover=0.35 heavy"
+    ],
+    [
+     "THRUST windup=1.2 damage=50.4 recover=0.35"
+    ]
+   ],
+   "display_name": "Thunder Drummer",
+   "enraged_combos": [
+    [
+     "RIGHT windup=1.0 damage=42.0 recover=0.35",
+     "LEFT windup=0.8 damage=42.0 recover=0.35",
+     "OVER windup=1.0 damage=63.0 recover=0.35 heavy"
+    ],
+    [
+     "LEFT windup=1.1 damage=42.0 recover=0.35 heavy feint"
+    ]
+   ],
+   "idle_gap": 1.3,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+    "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+    "scale": 1.3,
+    "style": "brute"
+   },
+   "max_hp": 656.1,
+   "ranged": false,
+   "resist": "storm",
+   "side_damage": 50.4,
+   "speed": 0.88,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "frost",
+   "winded_time": 1.5
+  },
+  "make_wild gryker": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=0.95 damage=44.1 recover=0.35",
+     "RIGHT windup=0.7 damage=44.1 recover=0.35"
+    ],
+    [
+     "OVER windup=1.1 damage=61.74 recover=0.35 heavy"
+    ],
+    [
+     "RIGHT windup=1.0 damage=44.1 recover=0.35 feint",
+     "LEFT windup=0.6 damage=44.1 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.0 damage=52.92 recover=0.35",
+     "OVER windup=0.8 damage=57.33 recover=0.35"
+    ],
+    [
+     "LEFT windup=0.9 damage=44.1 recover=0.35",
+     "LEFT windup=0.7 damage=44.1 recover=0.35",
+     "RIGHT windup=0.6 damage=44.1 recover=0.35"
+    ]
+   ],
+   "display_name": "Gryke Lurker",
+   "enraged_combos": [
+    [
+     "RIGHT windup=0.8 damage=44.1 recover=0.35",
+     "LEFT windup=0.6 damage=44.1 recover=0.35",
+     "THRUST windup=0.7 damage=52.92 recover=0.35",
+     "OVER windup=0.8 damage=61.74 recover=0.35 heavy"
+    ],
+    [
+     "OVER windup=1.0 damage=57.33 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=44.1 recover=0.35",
+     "LEFT windup=0.55 damage=44.1 recover=0.35"
+    ]
+   ],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+    "body": "Color(0.8471, 0.8392, 0.8, 1.0)",
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 583.2,
+   "ranged": false,
+   "resist": "frost",
+   "side_damage": 35.28,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "ember",
+   "winded_time": 1.1
+  },
   "make_wild hatless": {
    "break_max": 100.0,
    "break_per_parry": 34.0,
@@ -6629,6 +6738,7 @@
  "land_foe_by_roll": {
   "ashlands": ["pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre", "pyre"],
   "brim": ["crowlad", "crowlad", "crowlad", "cragrat", "cragrat", "cragrat", "cragrat", "cragrat", "cragrat", "cragrat"],
+  "cove": ["gryker", "gryker", "gryker", "drumlad", "drumlad", "drumlad", "drumlad", "drumlad", "drumlad", "drumlad"],
   "dale": ["", "", "", "", "", "", "", "", "", ""],
   "forest": ["poacher", "poacher", "poacher", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit", "bandit"],
   "marsh": ["hexer", "hexer", "hexer", "wight", "wight", "wight", "wight", "wight", "wight", "wight"],
@@ -6647,6 +6757,8 @@
   ["bellman", "The Strid Woods"],
   ["cragrat", "Brimstone Rocks"],
   ["crowlad", "Brimstone Rocks"],
+  ["drumlad", "Malhollow"],
+  ["gryker", "Malhollow"],
   ["slinger", "Baht'at Moor"],
   ["bandit", "Gibbet Wood"],
   ["wight", "Mirefen"],
@@ -6942,6 +7054,27 @@
       ["ember_glass", "rare"]
      ]
     },
+    "drumlad": {
+     "entries": [
+      {
+       "chance": 0.45,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.35,
+       "id": "ember_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.2,
+       "id": "broken_blade",
+       "rarity": "uncommon"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["outlaw", "sworn"]
+    },
     "elite1": {
      "kind": "elite",
      "pools": ["sworn"]
@@ -6985,6 +7118,27 @@
     "glass_golem": {
      "kind": "mob",
      "pools": ["ash", "forge"]
+    },
+    "gryker": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.3,
+       "id": "rook_feather",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.02,
+       "one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"],
+       "rarity": "rare"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ruin", "sworn"]
     },
     "guardian1": {
      "kind": "boss",
@@ -7247,6 +7401,15 @@
      ],
      "kind": "mob",
      "pools": ["grave"]
+    },
+    "peregrine": {
+     "gold": 600,
+     "kind": "boss",
+     "pools": ["sworn", "ash"],
+     "signature": [
+      ["crown_shard", "rare"],
+      ["ember_glass_blade", "rare"]
+     ]
     },
     "poacher": {
      "entries": [
@@ -9377,6 +9540,127 @@
      "gold": 420
     }
    ],
+   "drumlad": [
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "tally_page",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "elite1": [
     {
      "drops": [
@@ -10229,6 +10513,137 @@
      "drops": [
       {
        "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "gryker": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
        "n": 1,
        "rarity": "common"
       }
@@ -12991,6 +13406,183 @@
      "gold": 0
     }
    ],
+   "peregrine": [
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_glass_blade",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 600
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 600
+    }
+   ],
    "poacher": [
     {
      "drops": [
@@ -15493,7 +16085,11 @@
   "brim_road",
   "brim_ink",
   "brim_well",
-  "brim_bear"
+  "brim_bear",
+  "cove_flock",
+  "cove_foss",
+  "cove_scar",
+  "cove_bird"
  ],
  "quests": {
   "a1_bone": {
@@ -17862,6 +18458,253 @@
      "text": "Show Elder Maren the page from the Tallymen's ledger.",
      "to": "elder",
      "track": "Show Maren the ledger page"
+    }
+   ]
+  },
+  "cove_bird": {
+   "accept": "I'll have her.",
+   "act": 2,
+   "decline": "Sounds like your problem.",
+   "finish": [
+    {
+     "else": "Sky's quiet. Pigeons are smug. I almost miss the mardy cow.",
+     "if": [
+      ["flag:cove_bird=spared", "She sits on t'Cove at dusk and shrieks TWAT at passers-by. Best guard I've had."]
+     ]
+    }
+   ],
+   "giver": "jenny",
+   "journal": {
+    "else": "You grounded The Peregrine for good and gave the storm back to the sky.",
+    "if": [
+     [
+      "flag:cove_bird=spared",
+      "You grounded The Peregrine and let her fly again. She guards the Cove and swears at people."
+     ]
+    ]
+   },
+   "name": "The Peregrine",
+   "offer": [
+    "There's a bird on me roof. Not a bird. A lass in a falcon mask what drank a storm and kept it down.",
+    "Odin's ravens won't fly past her. She stoops off t'sky faster than gossip, and she's had all me pigeons.",
+    "She's up on t'Pavement. Climb up and clip her wings, or she'll have the whole Dale. Then me."
+   ],
+   "order": 1070,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
+   ],
+   "reward": {
+    "gold": 1000,
+    "mats": {
+     "cinder": 6,
+     "crown_shard": 2
+    },
+    "xp": {
+     "guard": 450,
+     "slaying": 800,
+     "sorcery": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["peregrine"],
+     "need": 1,
+     "say": ["The Peregrine hits the limestone on her arse. The thunder stops mid-word. She glares through the mask."],
+     "text": "Face The Peregrine on the Pavement, on top of the Cove.",
+     "track": "Face The Peregrine"
+    },
+    {
+     "choices": [
+      ["Let her fly. No more pigeons.", "spared"],
+      ["Take her sky off her.", "struck"]
+     ],
+     "do": "choose",
+     "reply": {
+      "spared": ["Mercy. Disgusting. Fine: she swears on her eggs to leave me pigeons be, and guard me roof."],
+      "struck": ["Then the storm goes back up where she nicked it. She can walk home like the rest of us."]
+     },
+     "say": ["She's grounded, feathers everywhere, calling thee every name. So. Does she keep her sky or not?"],
+     "text": "Tell Queen Jenny what becomes of The Peregrine.",
+     "to": "jenny",
+     "track": "Decide the Peregrine's fate"
+    }
+   ]
+  },
+  "cove_flock": {
+   "accept": "I'll sort 'em.",
+   "act": 2,
+   "decline": "Find your own sheep.",
+   "finish": ["Tha's a good 'un. Get that down thi neck: it's mostly tea."],
+   "giver": "shep",
+   "journal": "You battered the storm lads for Shep Arkwright. One sheep came home. It is somebody else's.",
+   "name": "Sheep in a Storm",
+   "offer": [
+    "Nah then. Sit thee down, brew's on. Had three hundred yows till t'thunder lads came banging their drums.",
+    "Drummers on t'tops, and them pale bastards what hide in t'cracks. Sheep's scattered fro' here to Asgard.",
+    "Batter five on 'em, love. They come down low an' all, cheeky sods. Then me flock might walk home."
+   ],
+   "order": 1040,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
+   ],
+   "reward": {
+    "gold": 550,
+    "mats": {
+     "ember_ore": 2,
+     "tonic": 3
+    },
+    "xp": {
+     "guard": 300,
+     "slaying": 650
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["drumlad", "gryker"],
+     "need": 5,
+     "say": ["The last drum goes flat with a fart of thunder. Somewhere up the fell, a sheep says summat rude."],
+     "text": "Put down 5 Thunder Drummers or Gryke Lurkers in Malhollow.",
+     "track": "Batter 5 storm lads"
+    },
+    {
+     "do": "talk",
+     "say": ["Five? Ey up. I've had one yow back already. It's not mine, but I'm not telling."],
+     "text": "Tell Shep Arkwright the storm lads are sorted.",
+     "to": "shep",
+     "track": "Tell Shep"
+    }
+   ]
+  },
+  "cove_foss": {
+   "accept": "Aye, your Majesty.",
+   "act": 2,
+   "decline": "Get your own tea.",
+   "finish": [
+    {
+     "else": "The court thanks thee. The court is me and a frog.",
+     "if": [
+      ["flag:cove_foss=paid", "Tha may call me Jen. Once. Quietly."]
+     ]
+    }
+   ],
+   "giver": "jenny",
+   "journal": {
+    "else": "You paid tribute to Queen Jenny and not a clove more. The royal ledger has you under Bellends.",
+    "if": [
+     [
+      "flag:cove_foss=paid",
+      "You paid tribute to Queen Jenny, fish, flowers and garlic. You may call her Jen. Once."
+     ]
+    ]
+   },
+   "name": "Tribute to the Foss",
+   "offer": [
+    "Kneel. Or don't, me knees are shot an' all. I am Jenny, Queen under the Foss, older than thi nan's nan.",
+    "Once, mortals brought me gold, mead and virgins. Now I get crisp packets. It's a bloody disgrace.",
+    "Bring us a proper tribute: two cinderfish, three ashbloom, three marigold. And wipe thi feet."
+   ],
+   "order": 1050,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
+   ],
+   "reward": {
+    "gold": 600,
+    "mats": {
+     "ember_glass": 1
+    },
+    "xp": {
+     "alchemy": 400,
+     "sorcery": 600
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "ashbloom": 3,
+      "cinderfish": 2,
+      "marigold": 3
+     },
+     "say": ["Acceptable. The fish is a bit gobby, but we've had worse at this court. We've married worse."],
+     "text": "Bring Queen Jenny 2 cinderfish, 3 ashbloom and 3 marigold.",
+     "to": "jenny",
+     "track": "Bring 2 cinderfish, 3+3 blooms"
+    },
+    {
+     "choices": [
+      [
+       "Here's 200 on top, your Maj.",
+       "paid",
+       ["gold>=200"]
+      ],
+      ["That's thi lot, love.", "tight"]
+     ],
+     "do": "choose",
+     "reply": {
+      "paid": ["Oh, tha charmer. Here, a wolf pelt. Fella what wore it tried it on wi' me. Don't ask."],
+      "tight": ["Tight as a duck's arse. So noted in the royal ledger, under Bellends."]
+     },
+     "say": ["Now then. A queen never asks for garlic. A queen stares at thi purse till summat happens."],
+     "text": "Decide whether to add garlic to Queen Jenny's tribute.",
+     "to": "jenny",
+     "track": "Finish the tribute"
+    }
+   ]
+  },
+  "cove_scar": {
+   "accept": "Watch me.",
+   "act": 2,
+   "decline": "I've got a bad knee.",
+   "finish": ["Right. Tha's an honorary goat now. It's not an honour, it's just what tha is."],
+   "giver": "tup",
+   "journal": "You climbed Gordle Scar for Mad Tup's dare. You are now an honorary goat.",
+   "name": "Up the Scar",
+   "offer": [
+    "OI. Tha looks soft. See that crack in t'world? Thor did that wi' one swing, pissed, aiming for his mate.",
+    "Gordle Scar. Watter coming down, rock going up. Me goats do it backwards. Me nan does it wi' a hip.",
+    "Get to t'mouth on it, then get theesen up to t'Pavement. Bet tha bottles it, tha wet lettuce."
+   ],
+   "order": 1060,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:brim_road", "quest:brim_ink", "quest:brim_well", "quest:brim_bear"]
+   ],
+   "reward": {
+    "gold": 650,
+    "mats": {
+     "tonic": 3
+    },
+    "xp": {
+     "agility": 800,
+     "foraging": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "scar",
+     "say": ["The walls close in and the sky shrinks to a strip. The waterfall roars summat that sounds like WANKER."],
+     "text": "Go to the mouth of Gordle Scar.",
+     "track": "Get to Gordle Scar"
+    },
+    {
+     "do": "reach",
+     "place": "pavement",
+     "say": ["Over the last lip on your belly. Flat white stone, big cracks, and a wind that nicks your eyebrows."],
+     "text": "Climb out of the Scar and on to the Pavement on top.",
+     "track": "Climb to the Pavement"
+    },
+    {
+     "do": "talk",
+     "say": ["Tha did it wi' both legs? Show-off. I've got a goat up there what still can't get down."],
+     "text": "Go back down and tell Mad Tup you climbed the Scar.",
+     "to": "tup",
+     "track": "Brag to Mad Tup"
     }
    ]
   },
@@ -23157,6 +24000,16 @@
      "key": "Color(0.949, 0.8941, 0.7529, 1.0)",
      "name": "Brimstone Rocks"
     },
+    "cove": {
+     "alt": "gryker",
+     "amb": "Color(0.5176, 0.5647, 0.6431, 1.0)",
+     "beast": "deer",
+     "foe": "drumlad",
+     "fog": "Color(0.6039, 0.651, 0.7059, 1.0)",
+     "ground": "Color(0.4392, 0.4863, 0.4314, 1.0)",
+     "key": "Color(0.9333, 0.9412, 0.902, 1.0)",
+     "name": "Malhollow"
+    },
     "dale": {
      "amb": "Color(0.4941, 0.5765, 0.6275, 1.0)",
      "beast": "deer",
@@ -23282,6 +24135,11 @@
    "CANOPY_R": 31.0,
    "CANOPY_Y": 1.6,
    "CHUNK": 40.0,
+   "COVE": "Vector2(450.0, -140.0)",
+   "COVE_R": 38.0,
+   "COVE_TOP": 24.0,
+   "COVE_WEST": 356.0,
+   "COVE_Z": -140.0,
    "CROWN": "Vector2(180.0, -220.0)",
    "CROWN_R": 33.0,
    "CROWN_Y": 1.8,
@@ -23390,6 +24248,36 @@
      "hp": 0.95,
      "level": 22,
      "name": "Crow Lad",
+     "resist": "frost",
+     "scale": 1.2,
+     "style": "duelist",
+     "weak": "ember"
+    },
+    "drumlad": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "arche": 3,
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "dmg": 2.0,
+     "drop": "hide",
+     "hp": 1.35,
+     "level": 28,
+     "name": "Thunder Drummer",
+     "resist": "storm",
+     "role": "striker",
+     "scale": 1.3,
+     "strikes": "storm",
+     "style": "brute",
+     "weak": "frost"
+    },
+    "gryker": {
+     "accent": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "arche": 4,
+     "body": "Color(0.8471, 0.8392, 0.8, 1.0)",
+     "dmg": 2.45,
+     "drop": "hide",
+     "hp": 1.35,
+     "level": 30,
+     "name": "Gryke Lurker",
      "resist": "frost",
      "scale": 1.2,
      "style": "duelist",
@@ -23596,6 +24484,7 @@
    "HEAL": {
     "ashlands": "Color(0.3686, 0.3608, 0.2824, 1.0)",
     "brim": "Color(0.4549, 0.4706, 0.2431, 1.0)",
+    "cove": "Color(0.4941, 0.6039, 0.3843, 1.0)",
     "forest": "Color(0.3059, 0.4784, 0.2275, 1.0)",
     "marsh": "Color(0.3608, 0.4314, 0.2275, 1.0)",
     "meadow": "Color(0.4314, 0.5412, 0.2431, 1.0)",
@@ -24294,6 +25183,62 @@
      "pos": "Vector2(522.59998, -28.0)",
      "r": 4.0,
      "type": "spot"
+    },
+    {
+     "id": "cove_fire",
+     "label": "Shepherd's Fire",
+     "pos": "Vector2(444.0, -132.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "shep",
+     "label": "Shep Arkwright",
+     "pos": "Vector2(447.5, -135.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "cove",
+     "label": "Malhollow Cove",
+     "pos": "Vector2(450.0, -166.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "foss",
+     "label": "Jenny's Foss",
+     "pos": "Vector2(505.0, -112.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "jenny",
+     "label": "Queen Jenny",
+     "pos": "Vector2(510.0, -117.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "scar",
+     "label": "Gordle Scar",
+     "pos": "Vector2(560.0, -130.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "tup",
+     "label": "Mad Tup",
+     "pos": "Vector2(555.0, -127.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "pavement",
+     "label": "The Pavement",
+     "pos": "Vector2(450.0, -190.0)",
+     "r": 5.0,
+     "type": "spot"
     }
    ],
    "PRIORY": "Vector2(292.0, -122.0)",
@@ -24351,14 +25296,43 @@
      "Vector2(343.0, 172.0)"
     ],
     ["Vector2(406.0, -22.0)", "Vector2(436.0, -22.0)", "Vector2(466.0, -14.0)", "Vector2(498.0, -2.0)"],
-    ["Vector2(498.0, -2.0)", "Vector2(508.0, 14.0)", "Vector2(524.0, 26.0)", "Vector2(536.0, 28.0)"]
+    ["Vector2(498.0, -2.0)", "Vector2(508.0, 14.0)", "Vector2(524.0, 26.0)", "Vector2(536.0, 28.0)"],
+    [
+     "Vector2(436.0, -22.0)",
+     "Vector2(440.0, -60.0)",
+     "Vector2(446.0, -96.0)",
+     "Vector2(446.0, -130.0)",
+     "Vector2(450.0, -166.0)"
+    ],
+    [
+     "Vector2(446.0, -130.0)",
+     "Vector2(480.0, -116.0)",
+     "Vector2(505.0, -108.0)",
+     "Vector2(540.0, -118.0)",
+     "Vector2(560.0, -128.0)"
+    ],
+    [
+     "Vector2(446.0, -130.0)",
+     "Vector2(412.0, -131.0)",
+     "Vector2(396.0, -138.0)",
+     "Vector2(396.0, -192.0)",
+     "Vector2(425.0, -195.0)",
+     "Vector2(450.0, -191.0)"
+    ]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
    "SALT": "Vector2(406.0, -22.0)",
    "SALT_R": 28.0,
+   "SCAR": "Vector2(560.0, -140.0)",
+   "SCAR_END": -182.0,
+   "SCAR_HALF": 7.0,
+   "SCAR_Y": 1.5,
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
    "SPA": "Vector2(330.0, 62.0)",
    "SPA_R": 38.0,
+   "STAIR_END": -190.0,
+   "STAIR_HALF": 4.0,
+   "STAIR_X": 396.0,
    "STALLS": ["Vector2(-7.0, -2.0)", "Vector2(7.0, -2.0)", "Vector2(-7.0, -10.0)", "Vector2(7.0, -10.0)"],
    "START": "Vector3(0.0, 0.0, 34.0)",
    "STONES_Z": -150.0,
@@ -24525,6 +25499,17 @@
      "scale": 0.88,
      "style": "duelist"
     },
+    "jenny": {
+     "accent": "Color(0.2471, 0.8784, 0.6902, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 1.1,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.95,
+     "style": "duelist"
+    },
     "kayleigh": {
      "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
      "body": "Color(0.3529, 0.3137, 0.2824, 1.0)",
@@ -24654,6 +25639,17 @@
      "scale": 0.98,
      "style": "duelist"
     },
+    "shep": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
+     "over": {
+      "cape": 0.7,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.0,
+     "style": "duelist"
+    },
     "shipton": {
      "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
@@ -24674,6 +25670,17 @@
       "plume": false
      },
      "scale": 1.08,
+     "style": "duelist"
+    },
+    "tup": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.2902, 0.2667, 0.3451, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
      "style": "duelist"
     },
     "tyler": {
@@ -25679,6 +26686,7 @@
     "gaz_npc": "Big Gaz Cindermouth",
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
+    "jenny": "Queen Jenny",
     "kayleigh": "Kayleigh",
     "ketch": "Brother Ketch",
     "kyle": "Our Kyle",
@@ -25691,9 +26699,11 @@
     "prior": "Prior Moon",
     "ranger": "Warden Isolde",
     "scrawl": "Brother Scrawl",
+    "shep": "Shep Arkwright",
     "shipton": "Mam Shipton",
     "smith": "Brannoc the Smith",
     "titus": "Titus Brass",
+    "tup": "Mad Tup",
     "tyler": "Tyler",
     "villager": "Villager",
     "wesley": "Wesley"
