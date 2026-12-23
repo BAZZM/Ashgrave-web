@@ -74,6 +74,9 @@ func run() -> void:
 	if "--canopy" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--canopy-shot=")):
 		await (load("res://scripts/canopy_bot.gd") as GDScript).new(bots, ow).run()  # Gibbet Wood's lookout
 		return
+	if "--mire" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--mire-shot=")):
+		await (load("res://scripts/mire_bot.gd") as GDScript).new(bots, ow).run()  # the drowned hamlet
+		return
 	if "--crown" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--crown-shot=")):
 		await (load("res://scripts/crown_bot.gd") as GDScript).new(bots, ow).run()  # the King's keep
 		return

@@ -23,6 +23,10 @@ const CANOPY_R := 31.0
 const CROWN := Vector2(180, -220)
 const CROWN_Y := 1.8
 const CROWN_R := 33.0
+## The drowned hamlet in Mirefen (overworld_mire.gd): the same three.
+const MIRE := Vector2(-180, 140)
+const MIRE_Y := 0.35
+const MIRE_R := 32.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -432,6 +436,7 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(CROWN_Y, h, smoothstep(CROWN_R, CROWN_R + 12.0, Vector2(x, z).distance_to(CROWN)))
 	elif b == "marsh":
 		h = 0.35 + (h - 1.3) * 0.2
+		h = lerpf(MIRE_Y, h, smoothstep(MIRE_R, MIRE_R + 12.0, Vector2(x, z).distance_to(MIRE)))
 	elif b == "ashlands":
 		h += 0.5 * sin(x * 0.2 + z * 0.13)
 
