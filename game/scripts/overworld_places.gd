@@ -198,7 +198,14 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 	var e := {"id": pl.id, "type": pl.type, "pos": pos, "label": pl.label, "height": 2.4, "node": n}
 	var stone := Kit.mat("stone_solo", Color(0.4, 0.38, 0.36))
 	var wood := Kit.mat("wood", Color(0.34, 0.22, 0.12))
-	match pl.type:
+	# The desktop tier's cel look draws the marked places in clean shapes of their own (overworld_spots.gd).
+	var clean: bool = Kit.dressed() and pl.type in ["station", "brazier", "spot"] and Kit.spots().place(n, pl, e, chunk.obstacles)
+	if clean:
+		if pl.id == "watch":
+			chunk.obstacles.append(Vector3(p.x, p.y - 3.0, 2.8))
+		if pl.type == "brazier" or pl.get("skill", "") == "cooking":
+			_fire_light(n)
+	match pl.type if not clean else "":
 		"smith", "store", "task":
 			var look: Dictionary = {
 				"smith": {"style": "knight", "scale": 1.0, "body": Color(0.45, 0.32, 0.2), "accent": Color(0.9, 0.7, 0.3)},

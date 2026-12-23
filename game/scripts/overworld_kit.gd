@@ -187,6 +187,16 @@ static func town() -> GDScript:
 	return _town
 
 
+## The marked places' own shapes on that tier (overworld_spots.gd), loaded the same way.
+static var _spots: GDScript
+
+
+static func spots() -> GDScript:
+	if _spots == null:
+		_spots = load("res://scripts/overworld_spots.gd")
+	return _spots
+
+
 ## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.
 static func tree_hull(m: Mesh) -> Material:
 	return _dress.tree_hull(m) if _dress != null else null

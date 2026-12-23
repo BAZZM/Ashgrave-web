@@ -213,6 +213,11 @@ WEAR = {
     "guardian1": {"neck_guardian1_cape": "neck_civ_cloak_cloakslate", "skirt_guardian1_tabard": "skirt_civ_gown_ash"},
     "guardian2": {"torso_guardian2_chest": "torso_civ_tunic_navy", "skirt_guardian2_loin": "skirt_civ_skirt_bone"},
     "guardian5": {"neck_guardian5_cloak": "neck_civ_cloak_cloakslate"},
+    "npc_task": {"neck_civ_ragcape_navy": "neck_civ_cloak_cloakslate"},
+    "npc_tyler": {"neck_civ_ragcape_navy": "neck_civ_cloak_cloakslate"},
+    "npc_oswin": {"neck_civ_ragcape_navy": "neck_civ_cloak_cloakslate"},
+    "npc_ketch": {"neck_civ_ragcape_ash_mantle": "neck_civ_cloak_cloakslate"},
+    "seer": {"neck_seer_mantle": "neck_civ_cloak_cloakslate"},
     "gaz": {"skirt_tg_bonetassets": "skirt_civ_apron_leather"},
     "jamsheed": {"legs_jamsheed_trousers": "legs_civ_trousers_soot", "neck_jamsheed_mantle": "neck_civ_cloak_charcoal", "skirt_jamsheed_belts": "skirt_civ_skirt_bone"},
 }
