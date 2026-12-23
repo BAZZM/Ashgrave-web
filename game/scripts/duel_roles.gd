@@ -88,7 +88,7 @@ func _healer(row: Dictionary) -> Dictionary:
 		_chant(row, to)
 		return {"rest": float(_mend.total)}
 	if d.roll(0.0, 1.0) > g.num("jab_chance"):
-		return {"rest": d.roll(1.2, 2.4)}
+		return {"rest": d.roll(0.8, 1.6)}
 	# From the back line its jab is a weak bolt of light: sent back, it wounds the healer.
 	return _cast(row, "shot", "cast", g.num("jab_dmg"))
 
@@ -132,6 +132,19 @@ func _most_hurt(healer: Dictionary) -> Dictionary:
 	return best
 
 
+## A healer does not wait its turn to chant: the moment an ally is hurt enough, a jab it has not begun is put away.
+func _wake() -> void:
+	for o in d.others:
+		if o.role != "healer" or d.stats.time < float(o.get("mend_at", 0.0)) or (o.beat as Dictionary).get("phase", "queued") != "queued":
+			continue
+		var to := _most_hurt(o)
+		if not to.is_empty():
+			o.beat = {}
+			_chant(o, to)
+			o.timer = float(_mend.total)
+			return
+
+
 func _chant(row: Dictionary, to: Dictionary) -> void:
 	var total := Tick.q(g.num("mend_time"))
 	_mend = {"from": row, "to": to, "left": total, "total": total}
@@ -144,8 +157,14 @@ func _chant(row: Dictionary, to: Dictionary) -> void:
 
 func _tick_mend(delta: float) -> void:
 	if _mend.is_empty():
+		_wake()
 		return
 	var from: Dictionary = _mend.from
+	if _of(from) and not _of(_mend.to):
+		# Its ally fell: it chants on for the next one hurt.
+		var next := _most_hurt(from)
+		if not next.is_empty():
+			_mend.to = next
 	if not _of(from) or not _of(_mend.to):
 		_end_mend("lost")
 		return
@@ -170,13 +189,16 @@ func _heal() -> void:
 	var most: float = (to.def as EnemyDef).max_hp
 	var on_mark := is_same(to, g.mark)
 	var hp: float = d.e_hp if on_mark else float(to.hp)
-	var gain: float = minf(most * g.num("mend_heal"), most - hp)
+	var from: Dictionary = _mend.from
+	var n := int(from.get("mended", 0))
+	from["mended"] = n + 1
+	var gain: float = minf(most * g.num("mend_heal") * pow(g.num("mend_fade"), n), most - hp)
 	if on_mark:
 		d.e_hp += gain
-		d.e_posture *= 0.5
+		d.e_posture *= g.num("mend_calm")
 	else:
 		to.hp = hp + gain
-		to.pst = float(to.pst) * 0.5
+		to.pst = float(to.pst) * g.num("mend_calm")
 	_healed += gain
 	var node: FighterVisual = to.node
 	node.flash(GREEN)
@@ -519,7 +541,8 @@ func hurt(row: Dictionary, _dmg: float, _how: String) -> void:
 
 
 func fell(row: Dictionary) -> void:
-	if not _mend.is_empty() and (is_same(row, _mend.from) or is_same(row, _mend.to)):
+	# (When its ally falls, _tick_mend finds the next one hurt.)
+	if not _mend.is_empty() and is_same(row, _mend.from):
 		_end_mend("lost")
 
 

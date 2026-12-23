@@ -73,6 +73,8 @@ func e_gain(amount: float) -> bool:
 	if d.e_state == Duel.EState.OPEN and d.open_reason == "posture":
 		return false
 	_e_idle = 0.0
+	if d.group != null:
+		amount *= float(d.group.guard())
 	d.e_posture = minf(d.e_posture + amount * d.break_mult, d.def.break_max)
 	if d.e_posture >= d.def.break_max * 0.5:
 		d.teach("posture", "PARRIES FILL THE GOLD BAR. FILL IT TO BREAK THE GUARD.")

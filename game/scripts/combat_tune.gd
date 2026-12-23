@@ -46,15 +46,15 @@ const GROUP := {
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
-	flank_dmg = [0.75, 1.0],
+	flank_dmg = [1.3, 1.5],
 	## a parried flank waits this much longer before its next beat
 	flank_stagger = [1.2, 0.8],
 	## a parried flank beat: share of a parry's posture that goes to the mark
 	flank_posture = [0.35, 0.35],
 	## seconds a flank waits after a beat before it wants the next: [from, to] at each end
-	rest = [[0.8, 1.6], [0.5, 1.2]],
+	rest = [[0.3, 0.8], [0.15, 0.5]],
 	## ...and before its first, or after it was the mark
-	open_after = [0.7, 0.4],
+	open_after = [0.4, 0.2],
 	## the mark, about to begin a combo, waits at most this long for a flank that is ready and would have no room
 	yield_max = [1.0, 0.6],
 	## how long each kind of flank beat winds up (divided by the foe's speed)
@@ -72,12 +72,18 @@ const GROUP := {
 	cover_in = [0.45, 0.3],
 	## healer: the chant's length, the share of the ally's health it heals, the rest after one, and it chants only for an
 	## ally below this share of its health
-	mend_time = [4.5, 3.2],
-	mend_heal = [0.16, 0.26],
-	mend_rest = [9.0, 6.0],
-	mend_from = 0.85,
+	mend_time = [2.6, 2.4],
+	mend_heal = [0.5, 0.4],
+	mend_rest = [1.5, 1.5],
+	mend_from = 0.9,
+	## ...and it steadies the ally: this share of its posture damage is left
+	mend_calm = 0.2,
+	## ...while the chant runs, the ally it is for takes this share of the posture damage: break the chant first
+	mend_guard = 0.3,
+	## each chant that heals makes the healer's next one heal this share as much, so that no fight goes on for ever
+	mend_fade = 0.75,
 	## ...with nobody to mend, how often it throws a jab when asked, and the jab's weight
-	jab_chance = [0.3, 0.45],
+	jab_chance = [0.5, 0.65],
 	jab_dmg = 0.6,
 	## hexer: how long each seal lasts, how much longer a mired dodge takes, and the rest between seals
 	bind_time = [4.0, 6.0],

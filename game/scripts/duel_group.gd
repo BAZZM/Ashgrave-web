@@ -971,6 +971,12 @@ func mend() -> Dictionary:
 	return roles.call(&"mend") if roles != null else {}
 
 
+## The share of posture damage the mark takes now: less while a healer chants for it (duel_posture.gd e_gain).
+func guard() -> float:
+	var m := mend()
+	return num("mend_guard") if not m.is_empty() and is_same(m.to, mark) else 1.0
+
+
 ## Veil: the strip, the numbers and the arrows hide; the fighters' own tells stay.
 func veiled() -> bool:
 	return statuses().any(func(s): return s.id == "veil")
