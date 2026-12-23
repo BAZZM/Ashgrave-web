@@ -46,7 +46,9 @@ const GROUP := {
 	## flank beats that may land while the mark stands open
 	open_cover = [1, 2],
 	## flank beats: times the foe's side_damage
-	flank_dmg = [2.4, 2.1],
+	flank_dmg = [2.6, 2.6],
+	## ...but never more than this share of the hero's full health in one blow (before GAP)
+	flank_most = 0.25,
 	## every blow of a group, for each level the foe is above the hero past GAP.free: this much more on top of GAP.dmg
 	gap_dmg = 0.2,
 	## a flank's shot sent back perfectly hurts it this many times more than READ.deflect_mult alone

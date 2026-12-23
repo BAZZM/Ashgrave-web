@@ -677,7 +677,7 @@ func _strike(row: Dictionary) -> void:
 		_answered(b, "dodge")
 		return
 	var dir := AttackDef.Dir.RIGHT if float(row.side) > 0.0 else AttackDef.Dir.LEFT
-	var dmg := float(b.damage)
+	var dmg := minf(float(b.damage), d.player_max_hp * num("flank_most"))
 	if d.warded:
 		# The Ward spell takes the whole beat, a seal too.
 		_answered(b, "block")
