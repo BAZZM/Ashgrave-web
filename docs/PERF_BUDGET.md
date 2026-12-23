@@ -1213,4 +1213,4 @@ The tower is the tightest phone stop: 65.8, 66.0 and 65.7 MB of malloc in three 
 `world.gd` drops the land's kit meshes and materials (`Kit.shed`, `Mats.shed`: a named material stands in the library under two
 keys, so both go) and the lettering drawn so far (`forget_glyphs`). The land makes them again. Also: a place's script must hold no
 `static var` (a script with one is never unloaded), and a place should draw into one chunk, not one per wall: the King's keep cost
-17 draws less in Kingsrubble (169 to 152) that way.
+17 draws less in Kingsrubble (169 to 152) that way and with fewer materials on phones.
