@@ -80,7 +80,7 @@ func _raided() -> void:
 			for p in [["watch", -146, 126, 0], ["watch", -154, 126, 0]]:
 				_ok("watch: a tower is built", r.order("a", {"do": "build", "p": p}) == "", Clan.may_build(s, p))
 			_ok("watch: not two side by side", r.order("a", {"do": "build", "p": ["watch", -148, 127, 0]}) != "")
-			s.vault.items = {"arrow": 200}
+			s.vault.items = {"arrow": 40}
 		if what == "keep":
 			s.vault.items = {"iron_ore": 90, "oak_log": 45}
 			_ok("keep: raised", r.order("a", {"do": "raise", "keys": Clan.edge(s), "to": 3}) == "", s.stage)
