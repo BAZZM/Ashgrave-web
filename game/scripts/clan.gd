@@ -277,8 +277,27 @@ static func band(name: String, mask: String, cord: String, t: int) -> Dictionary
 		"members": {"band": {"name": name, "rank": "leader", "take": true, "power": POWER.band}}, "log": []}
 
 
+## A band that has settled: the same people with a camp of their own. "band" is false then, for its walls and ward stand.
+static func settle(s: Dictionary, square: Array, gate: int, vault_at: Array, tier: int, goods: Dictionary) -> void:
+	s.band = false
+	s.claims.erase(square)
+	s.claims.push_front(square.duplicate())
+	s.gate = gate
+	s.vault = {"at": vault_at.duplicate(), "items": goods.duplicate()}
+	s.walls = {}
+	s.harm = {}
+	for k in edge(s):
+		s.walls[k] = [tier, int(TIERS[tier].health), int(TIERS[tier].health)]
+	s.stage = tier
+
+
+## Whether the game runs this clan: one member stands for all its people, and its outer squares may lie anywhere.
+static func pooled(s: Dictionary) -> bool:
+	return s.get("members", {}).has("band")
+
+
 static func most(s: Dictionary) -> int:
-	return POWER.band if s.get("band", false) else POWER.most
+	return POWER.band if pooled(s) else POWER.most
 
 
 static func power(s: Dictionary) -> int:
@@ -301,6 +320,8 @@ static func beside(a: Array, b: Array) -> bool:
 static func outer(s: Dictionary) -> Array:
 	var out: Array = []
 	var from := 0 if s.get("band", false) else 1
+	if pooled(s):
+		return s.claims.slice(from)
 	for i in range(from, s.claims.size()):
 		var rest: Array = s.claims.duplicate()
 		rest.remove_at(i)
@@ -335,7 +356,7 @@ static func may_grow(s: Dictionary, q: Array) -> String:
 		return "You have no clan yet"
 	if q in s.claims:
 		return "This land is yours"
-	if not s.claims.is_empty() and not s.claims.any(func(o): return beside(o, q)):
+	if not s.claims.is_empty() and not pooled(s) and not s.claims.any(func(o): return beside(o, q)):
 		return "New land has to touch your own"
 	if s.claims.size() >= LAND_MOST:
 		return "A clan holds %d squares at most" % LAND_MOST

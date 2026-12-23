@@ -24,6 +24,16 @@ func rival() -> Dictionary:
 	return Run.data.rival
 
 
+## The band's camp for the builder, once it has one, and its ward.
+func camps() -> Array:
+	var s := rival()
+	var out: Array = []
+	if not s.is_empty() and not s.band:
+		out.append({"pieces": Clan.camp(s), "cord": Clan.CORDS[s.cord], "state": s})
+	c.ow.wards = [s] if not out.is_empty() else []
+	return out
+
+
 ## Whose square this is: "ours", "rival" or "".
 func owner(q: Array) -> String:
 	return "ours" if c.has() and q in c.state().claims else "rival" if q in rival().get("claims", []) else ""
@@ -203,10 +213,12 @@ func _many(xfs: Array, mat: Material) -> MultiMeshInstance3D:
 func draw_mark(h: WorldHud, at: Callable) -> void:
 	for s in [c.state(), rival()]:
 		for q in s.get("claims", []):
+			if s == rival() and not s.band and q == s.claims[0] and not s.get("seen", false):
+				continue  # nobody has found it yet
 			var p0: Vector2 = at.call(q[0] * Clan.SQUARE, q[1] * Clan.SQUARE)
 			var p1: Vector2 = at.call((q[0] + 1) * Clan.SQUARE, (q[1] + 1) * Clan.SQUARE)
 			var r := Rect2(p0, p1 - p0).abs()
 			h.draw_rect(r, Color(Clan.CORDS[s.cord], 0.55))
 			h.draw_rect(r, Color("#0D0F1A"), false, 1.5)
-			if s.get("band", false) and q == s.claims[0]:
+			if s == rival() and q == s.claims[0]:
 				h._text(s.name, r.get_center() + Vector2(0, r.size.y * 0.5 + 16.0), 14, Color("#EFE7D2"))

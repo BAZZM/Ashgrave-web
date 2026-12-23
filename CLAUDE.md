@@ -29,6 +29,9 @@ where work is integrated, and that file says who owns which files.
     their cannon, the robbing and the banner (numbers in `war_rules.gd` `RAID`). `raid.gd` draws it and stands in as `war` for
     `war_fight.gd`; the story's own movement moves the hero. Runs only on the raid test save (`--start=raid`, `docs/TEST_START.md`);
     `raid_bot.gd` is its check (`raid`), `tools/raid_trial.gd` measures how long a camp holds.
+  - `game/scripts/camp_sim.gd` — the same the other way round: the hero at the rival band's own camp (guards, robbing its vault,
+    its banner; numbers in `war_rules.gd` `CAMP`, spots in its `homes`). `raid.gd` runs both (`away` is true for a visit),
+    `camp_gun.gd` is the player's own cannon, pulled by its rope. `--raid-camp=N` begins outside the camp on spot N.
   - `game/scripts/clan.gd` — a clan's rules alone (plain data in the save's `clan`, walls' tier and health too, commands in, no nodes);
     `overworld_clan.gd` claims the land and puts up the camp through `overworld_build.gd`, `overworld_clan_plans.gd` its saved plans, `overworld_clan_harm.gd` what a shot breaks and its mending, `world_hud_clan.gd` draws its
     pages. Loaded only once a clan's page is opened or the save holds a clan; `clan_bot.gd` is its check (`clan`).

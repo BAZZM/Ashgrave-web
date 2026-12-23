@@ -122,6 +122,7 @@ static func _camp(d: Dictionary) -> void:
 		Clan.act(d.clan, {"do": "work", "by": d.pid, "key": k, "n": 9999}, 0)
 	for q in OUTER:
 		Clan.act(d.clan, {"do": "claim", "by": d.pid, "square": q}, 0)
+	d.clan.gun = [7300, 2700]  # a cannon of their own, to raid the rival's camp with
 	d.clan.vault.items = {"oak_log": 90, "copper_ore": 60, "iron_ore": 24, "hide": 18, "trout": 12}
 	d.ow_x = 66.0
 	d.ow_z = 27.0

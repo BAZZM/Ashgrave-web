@@ -73,7 +73,26 @@ func _init(state: Dictionary, world: Dictionary, land: Callable, redraw: Callabl
 	sim.between = _between
 	_walls()
 	_chart()
+	gun = {"x": 0, "z": 0, "by": "", "load": int(R.load), "on": false, "balls": []}
+	_begin(n, now)
+
+
+## Whose wall it is: the side its gate lets through (camp_sim.gd turns it round).
+func _side() -> String:
+	return HOME
+
+
+func _begin(n: int, now: int) -> void:
 	_plan()
+	_muster(n, now)
+	gun = {"x": from.x, "z": from.y, "by": "", "load": int(R.load), "on": true, "balls": []}
+	if _gap() != "":
+		phase = "storm"
+	_say("raid_begun", {"from": rep.from, "n": crew.size()})
+
+
+## The raiders (or guards) themselves, n of them round `from`.
+func _muster(n: int, now: int) -> void:
 	rep = {"began": now, "from": _side_name(), "raiders": 0, "downed": 0, "falls": 0, "shots": 0, "broke": [], "lost": {}, "back": {}, "banner": false, "land": 0,
 		"spiked": false, "seen": [], "secs": 0}
 	var kits: Array = R.kits
@@ -88,13 +107,9 @@ func _init(state: Dictionary, world: Dictionary, land: Callable, redraw: Callabl
 		crew[id] = {"bot": bot, "bow": kit.has("r"), "i": i, "wear": kit.wear, "w": kit.w, "goods": {}, "path": [], "goal": NONE, "re": 0, "sent": NONE, "last": NONE,
 			"still": 0, "stuck": 0}
 	rep.raiders = crew.size()
-	gun = {"x": from.x, "z": from.y, "by": "", "load": int(R.load), "on": true, "balls": []}
 	sim.step()
 	for id in crew:
 		_ready(id, "raid", int(R.pace))
-	if _gap() != "":
-		phase = "storm"
-	_say("raid_begun", {"from": rep.from, "n": crew.size()})
 
 
 ## Put a defender into the raid.
@@ -309,6 +324,8 @@ func _leave() -> void:
 ## Off the land, with what they carry.
 func _gone(id: String) -> void:
 	_add(rep.lost, crew[id].goods)
+	if not rival.is_empty():
+		Clan.act(rival, {"do": "won", "goods": crew[id].goods}, 0)  # it is in their vault now, to be fetched back
 	_say("raid_gone", {"p": id})
 	_drop(id)
 
@@ -480,7 +497,7 @@ func _mid_of(k: String) -> Vector2i:
 ## Standing walls stop everyone, and a standing gate stops whoever is not of the clan.
 func _shut(x: int, z: int, side: String) -> bool:
 	for w: Dictionary in _ring:
-		if w.stands and not (w.gate and side == HOME) and x >= w.a.x - 20 and x <= w.b.x + 20 and z >= w.a.y - 20 and z <= w.b.y + 20:
+		if w.stands and not (w.gate and side == _side()) and x >= w.a.x - 20 and x <= w.b.x + 20 and z >= w.a.y - 20 and z <= w.b.y + 20:
 			return true
 	return false
 

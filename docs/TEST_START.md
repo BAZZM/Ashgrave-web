@@ -7,7 +7,7 @@ late tower; it is not a feature for players.
 |---|---|---|---|
 | `act2` | Act 1 done (the kind road), relic 1, tier 1 beaten | combat 25 (Blade 28, Guard 22, Vitality 25), other skills 12, Smithing 10 | Warden's Brand, Watcher's Helm, Throwing Knives; Rook Talons and Barrow Cleaver in the bag; 600 garlic |
 | `act3` | Acts 1 and 2, every side and cast quest done, relics 1 to 4, tier 4 beaten; The Lit Child starts itself | combat 35, other skills 20, Smithing 16 | Oathkeeper, the Warden set, Oath Ring, Hunter's Bow, Ward; the other families and the Duelist set in the bag; 2000 garlic |
-| `raid` | The offline raid test: a small clan camp with goods in the vault, and raiders on the way behind a cannon. Every number is in `war_rules.gd` `RAID`. `--raid-in=N` sets the seconds to the first raid, `--raid-seed=N` fixes the dice | combat 25 | as `act2` |
+| `raid` | The offline raid test: a small clan camp with goods in the vault, and raiders on the way behind a cannon. Every number is in `war_rules.gd` `RAID`. `--raid-in=N` sets the seconds to the first raid, `--raid-seed=N` fixes the dice. The raiders have a camp of their own to find and rob (`CAMP`); `--raid-camp=N` (0 to 3) begins outside it with the cannon at hand | combat 25 | as `act2` |
 
 ## How to ask for one
 

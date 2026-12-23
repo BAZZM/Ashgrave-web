@@ -60,6 +60,8 @@ var stamp := -1
 ## the colour of its cords.
 var camp: Array = []
 var cord := Color("#D23A2A")
+## Other clans' camps near by: [{"pieces": [...], "cord": Color, "mask"}], drawn and solid like the player's own (raid.gd sets them).
+var others: Array = []
 var _dyes := {}
 ## How whole a piece on the clan's land is, 0 to 1, by its slot (overworld_clan_harm.gd); those not named are whole.
 var wear := {}
@@ -175,7 +177,7 @@ func why_not(p: Array, paid := false) -> String:
 	var c := centre(p)
 	if (Run.data.builds as Array).size() >= MAX_PIECES:
 		return "No more room: %d pieces at most" % MAX_PIECES
-	for q in Run.data.builds + camp:
+	for q in Run.data.builds + camp + _theirs():
 		if slot(q) == slot(p):
 			return "Something is built there"
 	for o in _foot(p):
@@ -856,6 +858,7 @@ func _mat(key: String) -> Material:
 		key = "paper"
 	match key:
 		"cord": return _dyed("cord", cord)
+		"cord_theirs": return _dyed("cord_theirs", others[0].cord if not others.is_empty() else cord)
 		"tile": return _dyed("tile", Color("#2C3557"))
 		"paper": return _dyed("paper", Color("#EFE7D2"))
 		"plank": return Kit.mat("plank", Color("#6B5236"))
@@ -873,6 +876,13 @@ func _dyed(key: String, col: Color) -> Material:
 		_dyes[key] = Mats.fresh({"roughness": 0.9})
 	(_dyes[key] as StandardMaterial3D).albedo_color = col
 	return _dyes[key]
+
+
+func _theirs() -> Array:
+	var out: Array = []
+	for o in others:
+		out.append_array(o.pieces)
+	return out
 
 
 func _changed() -> void:
@@ -896,6 +906,8 @@ func _rebuild() -> void:
 	for p in camp:
 		if not own.has(slot(p)):  # what the player built there first stays
 			list.append(p)
+	var mine := list.size()
+	list.append_array(_theirs())
 	if not list.is_empty():
 		_root = Node3D.new()
 		ow.add_child(_root)
@@ -912,9 +924,10 @@ func _rebuild() -> void:
 		var p: Array = list[i]
 		var def: Dictionary = PIECES[p[0]]
 		for bx in boxes(p):
-			if not groups.has(bx[0]):
-				groups[bx[0]] = []
-			groups[bx[0]].append(bx[1])
+			var key: String = bx[0] if i < mine or bx[0] != "cord" else "cord_theirs"
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(bx[1])
 		var c := centre(p)
 		var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
 		if not _blocks.has(k):

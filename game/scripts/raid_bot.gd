@@ -177,6 +177,8 @@ func run() -> void:
 	_say("stake", bad.is_empty() and had.size() == 3 and room == 800 and sq_ok and said == "TAKE BACK" and Run.data.rival.claims.is_empty() and Run.data.clan.claims.size() == 3, "bad=%s lost=%s said=%s why=%s" % [bad, lost_sq, said, c.why])
 	c.cancel()
 
+	await _away()
+
 	# The robbery in the clan's log, through a save.
 	_camp()
 	Clan.act(Run.data.clan, {"do": "rob", "by": "r0", "by_name": "Hollow Reed", "goods": {"hide": 5}}, 10)
@@ -185,3 +187,128 @@ func run() -> void:
 	ow.clan.load_saved()
 	_say("log", (Run.data.clan.log as Array)[-1] == [10, "Hollow Reed", "robbed", "hide", 18] and not (Run.data.clan.vault.items as Dictionary).has("hide"), "last=%s" % [Run.data.clan.log[-1]])
 	print("RAID done")
+
+
+func _bag(kinds: Dictionary) -> int:
+	var n := 0
+	for m in kinds:
+		n += int(Run.data.mats.get(m, 0))
+	return n
+
+
+func _hero(p: Vector3) -> void:
+	bots._ar_put(p, 0.0)
+	await bots._ar_ready(p)
+	raid.tick() if raid.on() else null
+
+
+## The rival's own camp: every spot it may stand on is free; its ward and walls keep the hero out; a guard sees them; the
+## cannon opens the wall; goods taken are lost when downed and kept once away; without its banner the band has no camp.
+func _away() -> void:
+	_camp()
+	Run.data.rival = {}
+	raid.report = {}
+	var homes: Array = raid.Rules.CAMP.homes
+	var bad: Array = []
+	for i in homes.size():
+		Run.data.rival = {}
+		ow.clan._show()
+		var q: Array = homes[i][0]
+		await _hero(Vector3(q[0] * 20.0 + 10.0, 0, q[1] * 20.0 + 10.0))
+		var why: String = ow.clan.site_why(q)
+		if why != "":
+			bad.append([q, why])
+			continue
+		raid.settle(i)
+		var v: Array = homes[i][2]
+		if not Clan.edge(Run.data.rival).size() == 20 or not ow.wards.size() == 1 or not raid._land(v[0] * 100, v[1] * 100):
+			bad.append([q, "camp"])
+	_say("homes", bad.is_empty(), "bad=%s" % [bad])
+
+	# On foot from outside: seen by the guards, and not through the wall.
+	Run.data.rival = {}
+	raid.settle(1)
+	var r: Dictionary = Run.data.rival
+	var out: Vector2 = raid.Raid.SIDES[int(r.gate)]
+	var mid := Vector3(r.claims[0][0] * 20.0 + 10.0, 0, r.claims[0][1] * 20.0 + 10.0)
+	var by: Vector3 = ow.mover.free_near(mid + Vector3(out.x, 0, out.y) * 26.0)
+	await _hero(by)
+	var t0 := Time.get_ticks_msec()
+	raid.visit(5)
+	var ms := Time.get_ticks_msec() - t0
+	var guards: int = raid.rules.crew.size()
+	await _run(300, func() -> bool: return raid.rules.phase == "alarm")
+	var seen: bool = raid.on() and raid.rules.phase == "alarm"
+	var closest := func() -> float: return raid.rules.crew.keys().map(func(id): return Vector2(raid.sim.players[id].x * 0.01 - ow.hero_pos.x, raid.sim.players[id].z * 0.01 - ow.hero_pos.z).length()).min()
+	await _run(200, func() -> bool: return closest.call() < 4.0)
+	var near: float = closest.call()
+	var gate_in := mid + Vector3(out.x, 0, out.y) * 8.0
+	ow.hero_pos = mid + Vector3(out.x, 0, out.y) * 11.0
+	var kept: bool = not ow.mover.is_free(gate_in)
+	_say("guards", guards == 3 and seen and near < 4.0 and kept and r.seen, "guards=%d seen=%s nearest=%.1f ward=%s ms=%d" % [guards, seen, near, kept, ms])
+
+	# The cannon, with the guards gone.
+	for id in raid.rules.crew.keys():
+		raid.rules._downed({"p": id, "by": "me", "x": 0, "z": 0})
+	var power: int = Clan.power(r)
+	var p: Dictionary = raid.sim.players["me"]
+	p.act = ""
+	p.hp = 100
+	await _hero(by)
+	Run.data.clan.gun = [roundi(by.x * 100.0), roundi(by.z * 100.0)]
+	var asked: String = raid.prompt()
+	var shots := 0
+	var key: String = raid.rules.target(raid.cannon.at())
+	while shots < 12 and key != "" and int(Clan.wall(r, key)[1]) > 0:
+		raid.interact()
+		raid.cannon.frame(3.0)
+		raid.cannon.frame(3.0)
+		shots += 1
+		await _run(30)
+	var c: Vector2i = raid.rules._mid_of(key) if key != "" else Vector2i.ZERO
+	var gap := Vector3(c.x * 0.01, 0, c.y * 0.01)
+	var side := Vector3(signf(gap.x - mid.x), 0, 0) if absf(gap.x - mid.x) > 9.0 else Vector3(0, 0, signf(gap.z - mid.z))
+	await _hero(gap - side * 3.0)  # the land within is whole before it is asked
+	ow.hero_pos = gap + side * 1.5
+	var open: bool = ow.mover.is_free(gap) and ow.mover.is_free(gap - side)
+	_say("cannon", asked == "FIRE" and shots >= 1 and shots < 12 and open, "prompt=%s shots=%d open=%s power=%d" % [asked, shots, open, power])
+
+	# The vault: lost when downed, kept when away.
+	var had: int = Clan.stored(r)
+	var kinds: Dictionary = r.vault.items.duplicate()
+	var bag := _bag(kinds)
+	var at := Vector3(r.vault.at[0], 0, r.vault.at[1])
+	var stand := at
+	for i in 16:
+		var o := at + Vector3(cos(i * PI / 8.0), 0, sin(i * PI / 8.0)) * 2.0
+		if not ow.terrain._blocked(o):
+			stand = o
+			break
+	await _hero(stand)
+	asked = raid.prompt()
+	raid.interact()
+	await _run(25)
+	var took: int = had - Clan.stored(r)
+	raid.rules._downed({"p": "me", "by": "x", "x": 0, "z": 0})
+	var back: bool = took > 0 and Clan.stored(r) == had and raid.rules.carry.is_empty()
+	raid.interact()
+	await _run(400, func() -> bool: return Clan.stored(r) == 0)
+	var pull := mid
+	for i in 16:
+		var o := mid + Vector3(cos(i * PI / 8.0), 0, sin(i * PI / 8.0)) * 1.8
+		if not ow.terrain._blocked(o):
+			pull = o
+			break
+	if raid.on():
+		await _hero(mid + Vector3(out.x, 0, out.y) * 80.0)
+	var kept_goods: int = _bag(kinds) - bag
+	_say("vault", asked == "ROB" and back and kept_goods == had and not raid.on(), "prompt=%s took=%d back=%s kept=%d of %d" % [asked, took, back, kept_goods, had])
+
+	await _hero(pull)
+	raid.visit(6)
+	raid.tick()
+	var few: int = raid.rules.crew.size()
+	asked = raid.prompt()
+	raid.interact()
+	await _run(400)
+	_say("banner", few == 0 and asked == "PULL DOWN" and not raid.on() and Run.data.rival.band and Run.data.rival.claims.is_empty() and Clan.power(Run.data.rival) == 0 and ow.wards.is_empty(), "guards=%d prompt=%s band=%s" % [few, asked, Run.data.rival.band])

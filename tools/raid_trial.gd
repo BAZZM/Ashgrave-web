@@ -1,10 +1,11 @@
 extends SceneTree
 ## A raid measured without the game: how long the walls hold, what is lost with nobody home, and how a bot defender does.
-## Needs a Godot 4.5.2 editor binary. Copy raid_sim.gd, clan.gd, war_sim.gd, war_rules.gd, war_bot.gd, combat_tick.gd and
+## Needs a Godot 4.5.2 editor binary. Copy raid_sim.gd, camp_sim.gd, clan.gd, war_sim.gd, war_rules.gd, war_bot.gd, combat_tick.gd and
 ## combat_tune.gd from game/scripts/ into scripts/ of an empty project, with a war_world.gd there that only has
 ## `static func route(_a, b) -> Array: return [b]` and `static func muster() -> Vector2i: return Vector2i.ZERO`, this file beside it, and run
 ## `godot --headless --path <project> -s res://raid_trial.gd`. The numbers are bots', not people's.
 const Raid := preload("res://scripts/raid_sim.gd")
+const Camp := preload("res://scripts/camp_sim.gd")
 const Clan := preload("res://scripts/clan.gd")
 const Bot := preload("res://scripts/war_bot.gd")
 const GEAR := {"iron_longsword": {"dmg": 100, "heavy": false}, "wardens_brand": {"dmg": 115, "heavy": false}, "pyre_greatsword": {"dmg": 160, "heavy": true}, "hunters_bow": {"power": 320}}
@@ -68,7 +69,43 @@ func land(n: int, seed_: int) -> String:
 			break
 	return "land n %d: %s from=%s band=%s" % [n, " ".join(marks), r.rep.from, r.rival.claims]
 
+## The other way round: a hero of the bot's skill walks up to a rival's camp with n guards.
+func away(n: int, skill: int, seed_: int) -> String:
+	var s := Clan.band("Ashen Kite", "fox", "indigo", 0)
+	Clan.settle(s, [3, 1], 0, [74, 33], 1, {"oak_log": 60})
+	var r = Camp.new(s, {"bank": {"x": 0, "z": 0, "r": 100}, "town": {"x": 0, "z": 0, "r": 3000}, "gear": GEAR}, func(_x, _z): return false, func(): pass, n, seed_, 0)
+	r.join("me", "You", Vector2i(7000, 3000) + Vector2i(Raid.SIDES[0] * 2400.0), "iron_longsword", "")
+	var bot: RefCounted = Bot.new(r.sim, "me", {})
+	bot.skill = skill
+	bot.way = func(_a, b): return [b]
+	for i in 3000:
+		var best := ""
+		var near := 1 << 30
+		for id in r.crew:
+			var d: int = r.sim._dist(r.sim.players.me, r.sim.players[id])
+			if d < near:
+				near = d
+				best = id
+		# It keeps outside the walls and takes whoever comes out.
+		bot.prey = best
+		var me: Dictionary = r.sim.players.me
+		if near < 700 or me.act != "":
+			bot.think()
+		elif i % 10 == 0:
+			var out := Vector2i(7000, 3000) + Vector2i(Raid.SIDES[0] * 2400.0)
+			r.sim.apply({"c": "goto", "p": "me", "x": out.x, "z": out.y})
+			if i > 60:
+				r.alarm()
+		r.step()
+		if r.rep.falls > 0 or r.crew.is_empty():
+			return "away n %d skill %d: %s after %d s, downed %d, health %d" % [n, skill, "beaten" if r.rep.falls > 0 else "won", i / 10, r.rep.downed, r.sim.players.me.hp]
+	return "away n %d skill %d: nobody won, downed %d" % [n, skill, r.rep.downed]
+
 func _init() -> void:
+	for n in [1, 2, 3]:
+		for skill in [65, 80, 95]:
+			for sd in 6:
+				print(away(n, skill, 60 + sd))
 	for sd in 6:
 		print(land(1 + sd % 3, 40 + sd))
 	for t in 3:

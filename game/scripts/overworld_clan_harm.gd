@@ -33,6 +33,12 @@ func entry(i: int) -> Array:
 ## Tell the builder how whole each piece is.
 func show_wear(b: Variant) -> void:
 	b.wear = {}
+	for o in b.others:
+		for p in o.pieces:
+			if b.PIECES[p[0]].kind == "edge":
+				var w := Clan.wall(o.state, Clan.key_of(p))
+				if w[1] < int(Clan.TIERS[w[0]].health):
+					b.wear[b.slot(p)] = share(w[1], int(Clan.TIERS[w[0]].health))
 	if not c.has():
 		return
 	for p in b.camp:
