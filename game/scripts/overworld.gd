@@ -33,10 +33,10 @@ var gather_progress := -1.0
 var gather_label := ""
 var duel = null  # a Duel (duel.gd), untyped so the duel's scripts compile at the first fight, not at the title (10 Dec)
 var _walkers: Array = []
+## The entrances of the dungeon halls (dungeon_gate.gd), as entries of `ents`.
+var halls: Array = []
 var _remote := {}
 
-
-static var map_tex: ImageTexture
 
 var _chunks := {}
 var _gather := {}
@@ -60,13 +60,15 @@ var terrain: OverworldTerrain
 var places: OverworldPlaces
 var sky: OverworldSky
 var mover: OverworldHero
+## The states (clan.gd) of the clans whose land is near and keeps strangers out (ward.gd). Empty until there are other clans.
+var wards: Array = []
 var interaction: OverworldInteract
 var remotes: OverworldRemote
 var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--cleanse-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
@@ -85,10 +87,14 @@ var jam: RefCounted
 ## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
 ## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
 var war: RefCounted
+## Raids on the clan's camp (raid.gd), or null: a test, loaded only on its own save (`--start=raid`).
+var raid: RefCounted
 static var war_next := false
 static var war_left := false
 ## The ember trail along the main story (overworld_guide.gd): made when the land begins, never in War mode.
 var guide: RefCounted
+## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
+var hints: RefCounted
 
 
 func _ready() -> void:
@@ -110,6 +116,9 @@ func _ready() -> void:
 		if part != null:
 			add_child(part)
 	Run.ensure_loaded()
+	if Run.hall_boot():
+		get_tree().change_scene_to_file.call_deferred(Run.home_scene())
+		return
 	var war_on := war_next or "--autoplay=war" in OS.get_cmdline_user_args()
 	war_next = false
 	if war_left:
@@ -190,6 +199,8 @@ func _ready() -> void:
 			Run.data.mats[m] = 6
 	Engine.time_scale = 4.0 if _bot in ["tour", "gather"] else 1.0
 	AudioServer.set_bus_mute(0, not Run.data.sound)
+	if Run.test_start == "war":
+		Online.enabled = false  # the war's own server says who is there
 	if not war_on:
 		Online.start()
 		Online.message.connect(duels._net_message)
@@ -214,10 +225,17 @@ func _ready() -> void:
 	booky.refresh(true)
 	sky._build_sky()
 	places._build_tower()
+	if war == null:
+		halls = (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"stand", self)
 	if not (Run.data.get("builds", []) as Array).is_empty():
 		builder()
 	if not (Run.data.get("clan", {}) as Dictionary).is_empty():
 		clans()
+		if Run.test_start == "raid":
+			raid = (load("res://scripts/raid.gd") as GDScript).new(self)
+	if Run.test_start == "war":
+		clans()
+		raid = (load("res://scripts/war_online.gd") as GDScript).new(self)
 
 	hero = FighterVisual.make_hero()
 	FighterVisual.add_hero(self, hero)
@@ -477,6 +495,7 @@ func begin() -> void:
 	if started:
 		return
 	started = true
+	hud.forget_glyphs()  # the title's
 	Run.title_seen = true
 	Music.set_region(Land.biome(hero_pos.x, hero_pos.z))
 	if Run.data.quests.is_empty() and int(Run.data.bloodline) == 1:
@@ -505,6 +524,7 @@ func _collect_ents() -> void:
 		ents.append_array(_remote.values())
 		return
 	ents.append_array(_walkers)
+	ents.append_array(halls)
 	ents.append_array(_remote.values())
 	for k in _chunks:
 		ents.append_array(_chunks[k].ents)
@@ -522,6 +542,8 @@ func _process(delta: float) -> void:
 	if war == null:
 		remotes._publish(delta)
 	if duel != null:
+		if build != null:
+			build.clear_fight(duel)
 		return
 	if war == null:
 		remotes._tick_remote(delta)
@@ -544,6 +566,8 @@ func _process(delta: float) -> void:
 		mover._update_camera(delta)
 		if hud.screen in ["bag", "shop"]:
 			hud.show_gear(hero, cam, cam_yaw, _t)
+		if raid != null and raid.online:
+			raid.frame(delta)  # others do not wait for a page to be closed
 		return
 	mover._move_hero(delta)
 	mover._update_camera(delta)
@@ -551,6 +575,8 @@ func _process(delta: float) -> void:
 		build.tick()
 	if clan != null:
 		clan.tick()
+	if raid != null:
+		raid.frame(delta)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)
 	if jam != null and duel == null:
@@ -564,6 +590,10 @@ func _process(delta: float) -> void:
 	# Not during a duel: the trail's route search every half second cost the fight frames (bosses check, 19 Dec).
 	if duel == null:
 		guide.tick(delta)
+	if hints != null:
+		hints.tick(delta)
+	elif not Run.data.settings.get("hints_off", false) and (bots == null or Run.args_ask(["--hints"])):
+		hints = (load("res://scripts/overworld_hints.gd") as GDScript).new(self)
 	var b := Land.biome(hero_pos.x, hero_pos.z)
 	if b != _biome:
 		if loot != null:
@@ -572,7 +602,7 @@ func _process(delta: float) -> void:
 		theme.name = place_name()
 		hud.announce(theme.name)
 		Music.set_region(b)
-		if jam == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
+		if jam == null and raid == null and b in (Content.dict("foes", "roaming").jamsheed.spawn.regions as Array):
 			jam = (load("res://scripts/jamsheed.gd") as GDScript).call(&"roll", self, b)
 	places._tick_walkers(delta)
 	sky._tick_weather(delta)
@@ -591,6 +621,19 @@ func _process(delta: float) -> void:
 
 func ground_y(p: Vector3) -> float:
 	return walk_y(p.x, p.z)
+
+
+## What stands near `at` and can hide a fighter, for the group fight's camera (duel_fit.gd `blocks`): the chunks'
+## obstacles as [place, radius, height, and for a tree its trunk's radius]. An obstacle holds only its girth, so the rest is a guess: a thin one is a tree
+## (its crown is some three times its trunk), a middling one a rock or a ruin's wall, a wide one a building.
+func sight_blocks(at: Vector3) -> Array:
+	var out: Array = []
+	for k in _chunks:
+		for o: Vector3 in _chunks[k].obstacles:
+			if Vector2(o.x - at.x, o.y - at.z).length() < 18.0:
+				var p := Vector3(o.x, walk_y(o.x, o.y), o.y)
+				out.append([p, o.z * 3.2, 7.0, o.z] if o.z < 0.95 else [p, o.z, 2.2 if o.z < 2.0 else 8.0])
+	return out
 
 
 ## The home building part, loaded on first use.
@@ -622,6 +665,8 @@ func in_zone() -> bool:
 func prompt() -> String:
 	if war != null:
 		return war.prompt()
+	if raid != null and raid.prompt() != "":
+		return raid.prompt()
 	if build != null and build.active:
 		return build.prompt()
 	if clan != null and clan.planting:
@@ -632,6 +677,9 @@ func prompt() -> String:
 func interact() -> void:
 	if war != null:
 		war.interact()
+		return
+	if raid != null and raid.prompt() != "":
+		raid.interact()
 		return
 	if build != null and build.active:
 		build.place()
@@ -668,41 +716,3 @@ func hero_follow_quality() -> void:
 
 func refresh_hero() -> void:
 	FighterVisual.redress(hero)
-
-
-static func build_map() -> ImageTexture:
-	if map_tex == null:
-		var w := int(Land.X_MAX * 2.0 / 4.0)
-		var h := int((Land.Z_MAX - Land.Z_MIN) / 4.0)
-		var img := Image.create(w, h, false, Image.FORMAT_RGB8)
-		for py in h:
-			for px in w:
-				var x := -Land.X_MAX + px * 4.0 + 2.0
-				var z := Land.Z_MIN + py * 4.0 + 2.0
-				var c := Land.ground_color(x, z).lightened(0.12)
-				if Land.is_water(x, z):
-					c = Look.tint(Color(0.2, 0.42, 0.6), "prop") if Look.cinder() else Color(0.2, 0.42, 0.6)
-				img.set_pixel(px, py, c)
-		# Ballusbag's buildings as roofs: the keep, the houses, the terrace rows, the church and the wharf's warehouses.
-		var roofs: Array = []
-		for i in 25:
-			roofs.append(Land.KEEP + Vector2(i % 5 - 2, floori(i / 5.0) - 2) * 2.6)
-		for hh in Land.HOUSES:
-			for i in 9:
-				roofs.append(hh + Vector2(i % 3 - 1, floori(i / 3.0) - 1) * 2.4)
-		for row in Land.TERRACES:
-			var a: Vector2 = row[0]
-			var along: Vector2 = row[1] - a
-			var back := Vector2(-along.y, along.x).normalized() * float(row[2])
-			for i in 36:
-				roofs.append(a + along * ((i % 9) / 8.0) + back * (floori(i / 9.0) / 3.0))
-		for i in 18:
-			roofs.append(Vector2(9.0 + (i % 6) * 2.6, -17.0 + floori(i / 6.0) * 2.5))  # the church (overworld_places.gd TOWN_BLOCKS)
-		for i in 40:
-			roofs.append(Land.WHARF + Vector2(-9.0 + (i % 10) * 2.2, -1.0 + floori(i / 10.0) * 2.0))
-		for q in roofs:
-			var at := Vector2i(int((q.x + Land.X_MAX) / 4.0), int((q.y - Land.Z_MIN) / 4.0))
-			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h:
-				img.set_pixelv(at, Color(0.56, 0.3, 0.2))
-		map_tex = ImageTexture.create_from_image(img)
-	return map_tex

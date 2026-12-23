@@ -5,7 +5,7 @@ extends RefCounted
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
 ## docs/story/ACT2.md), quests_act3.json (Act 3, docs/story/ACT3_PLAN.md; the game runs without the file),
 ## quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
-## new cast of the lore brief, docs/story/CAST.md); quests.json holds the
+## new cast of the lore brief, docs/story/CAST.md) and quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md); quests.json holds the
 ## NPC names, the main line, the villagers' small talk and `npc_show` (who stands in the world, by condition).
 ## The schema is docs/STORY_BIBLE.md section 9; what Act 3 added to it is listed in docs/story/ACT3_PLAN.md
 ## section 4 and above the functions here (opt, all, step_to, npc_shown). This file only runs them.
@@ -15,7 +15,7 @@ extends RefCounted
 
 static var NPCS: Dictionary = Content.dict("quests", "npcs")
 
-const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper"}
+const ACT_NAMES := {1: "The Thirty-First", 2: "Send No One", 3: "A Keeper", 4: "THE UNDER-HALLS"}  # 4 is no act: the dungeon halls' own quests
 
 ## Act 3's file. It is written by another lane and may be absent, empty or without some of its tables: read it
 ## only through opt(), which then gives an empty table and reports no error. (Static vars, not constants, and
@@ -38,7 +38,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff"]:
 		merged.merge(Content.dict(f, "quests"))
 	merged.merge(opt(ACT3, "quests"))
 	return merged
@@ -105,7 +105,7 @@ static func _split_cmp(s: String) -> Array:
 
 
 ## One condition from the schema: quest:id (done), active:id, started:id (active or done), flag:id=value,
-## relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N]; a leading ! negates.
+## relic:N, tier:N (beaten), loop>=N, bloodline>=N, skill:id>=N, item:id, mat:id[>=N], cleared:hall, gate:hall (its entrance stands on this land); a leading ! negates.
 static func cond(c: String) -> bool:
 	if c.begins_with("!"):
 		return not cond(c.substr(1))
@@ -126,6 +126,8 @@ static func cond(c: String) -> bool:
 			return str(d.flags.get(kv[0], "")) == (kv[1] if kv.size() > 1 else "")
 		"relic": return d.relics.has(int(rest)) or d.relics.has(float(int(rest)))
 		"tier": return int(d.best_floor) > int(rest)
+		"cleared": return int(_hall_done(rest).get("clears", 0)) > 0  # a dungeon hall (docs/DUNGEONS.md)
+		"gate": return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"stands", rest)
 		"item": return d.inventory.has(rest)
 		"skill":
 			var s := _split_cmp(rest)
@@ -136,6 +138,11 @@ static func cond(c: String) -> bool:
 				return Run.mat(rest) >= 1
 			return _cmp(Run.mat(m[0]), m[1], m[2])
 	return false
+
+
+static func _hall_done(id: String) -> Dictionary:
+	var h: Variant = Run.data.get("halls")
+	return h.get("done", {}).get(id, {}) if h is Dictionary else {}
 
 
 ## A line, a list of lines or a variant {"if": [[condition, value], ...], "else": value}, as a flat
@@ -292,6 +299,7 @@ static func _state_ok(st: Dictionary) -> bool:
 	match st.do:
 		"find": return cond("relic:%d" % int(st.relic))
 		"win": return cond("tier:%d" % int(st.tier))
+		"clear": return cond("cleared:" + str(st.hall))
 	return false
 
 
@@ -311,7 +319,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in ["find", "win"] and _state_ok(step(id)):
+		if active(id) and step(id).do in ["find", "win", "clear"] and _state_ok(step(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -336,7 +344,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in ["find", "win"] and _state_ok(step(id)):
+	if step(id).do in ["find", "win", "clear"] and _state_ok(step(id)):
 		said.append_array(_advance(id))
 	return said
 
@@ -441,7 +449,7 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast"]:
+	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
@@ -457,7 +465,7 @@ static func act(action: String) -> Array:
 			var first: Array = [step(id).text]
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
-			while active(id) and step(id).do in ["find", "win"] and _state_ok(step(id)):
+			while active(id) and step(id).do in ["find", "win", "clear"] and _state_ok(step(id)):
 				for line in _advance(id):
 					Run.captions.append(line)
 				first = [step(id).text] if active(id) else []

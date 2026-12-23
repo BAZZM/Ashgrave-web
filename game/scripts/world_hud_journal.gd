@@ -83,7 +83,7 @@ func _refresh() -> void:
 			acts.append(a)
 	acts.sort()
 	for a in acts:
-		_entries.append({"head": "ACT %d: %s" % [a, Quests.ACT_NAMES.get(a, "")], "h": 44.0})
+		_entries.append({"head": ("ACT %d: %s" % [a, Quests.ACT_NAMES.get(a, "")]) if a < 4 else str(Quests.ACT_NAMES.get(a, "")), "h": 44.0})
 		for rank in 3:
 			for id in Quests.ids():
 				var q: Dictionary = Quests.QUESTS[id]

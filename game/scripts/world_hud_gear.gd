@@ -38,7 +38,7 @@ func _items() -> Array:
 		# Loot-only gear (items.json "loot": true, such as Jamsheed's maul) is never in the smith's stock; the smith's
 		# weapon rack still shows it, as the ladder's found-only rungs, so the player sees what to hunt.
 		var found_only: bool = Items.info(id).get("loot", false)
-		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon")):
+		if Run.data.inventory.has(id) or (h.screen == "shop" and (not found_only or h.tab == "weapon" or Items.tier(id) >= 4)):
 			out.append(id)
 	if h.tab == "weapon" and h.screen == "shop":
 		var next := Items.next_tier("blade", Run.skill("blade"))
@@ -88,7 +88,24 @@ func _forge_rect(i: int) -> Rect2:
 
 
 func _show_forge() -> bool:
-	return h.screen == "shop" and h.tab == "weapon" and not h.sell_mode and Run.upgrade_level(Run.data.equipped.weapon) < Items.UPGRADE_MAX
+	return h.screen == "shop" and not h.sell_mode and _can_grow(str(Run.data.equipped.get(h.tab, "")))
+
+
+## A weapon, helm, armour or shield with a rank left to gain. Garlic hones plain weapons only: armour, and a dungeon's
+## own gear, grow by fusing.
+static func _can_grow(id: String) -> bool:
+	return id != "" and Items.gate_skill(id) != "" and Run.upgrade_level(id) < Items.UPGRADE_MAX
+
+
+static func _garlic_hones(id: String) -> bool:
+	return Items.WEAPONS.has(id) and Items.theme(id) == ""
+
+
+## What one more rank adds.
+static func _gain_words(id: String) -> String:
+	var lvl := Run.upgrade_level(id)
+	var gain := "+15% base cut damage" if Items.WEAPONS.has(id) else "+10% to what it gives"
+	return gain if not Items.info(id).has("effect") else "%s, %s" % [gain, Items.effect_text(id, lvl + 2)]
 
 
 func _job_rect() -> Rect2:
@@ -131,7 +148,7 @@ func press(pos: Vector2) -> void:
 	if _show_forge():
 		for i in 2:
 			if _forge_rect(i).has_point(pos):
-				_forge(Run.data.equipped.weapon, i == 1)
+				_forge(Run.data.equipped[h.tab], i == 1)
 				return
 	var items := _items()
 	var pages := _pages(items)
@@ -199,8 +216,8 @@ func _use(id: String) -> void:
 		h.world.refresh_hero()
 		return
 
-	if tab == "weapon" and h.screen == "shop":
-		h._say("Choose how to improve the blade below." if _show_forge() else "This blade is fully honed.")
+	if h.screen == "shop" and (tab == "weapon" or _can_grow(id)):
+		h._say("Choose how to improve it below." if _can_grow(id) else "This blade is as good as it gets.")
 	elif Items.STARTING[tab] == "":
 		Run.data.equipped[tab] = ""
 		Run.save()
@@ -212,11 +229,15 @@ func _forge(id: String, combine: bool) -> void:
 	var lvl := Run.upgrade_level(id)
 	if combine:
 		var need := Items.combine_smithing(lvl)
-		if Run.spares(id) == 0 or Run.skill("smithing") < need:
-			h._say("Combining needs another copy and Smithing %d." % need)
+		var feed := Run.fuse_with(id)
+		if feed == "" or Run.skill("smithing") < need:
+			h._say("Fusing needs %s and Smithing %d." % ["another copy" if Items.theme(id) == "" else "a spare from the same dungeon", need])
 			return
-		Run.add_spare(id, -1)
+		Run.add_spare(feed, -1)
 		Run.train("smithing", 40 * (lvl + 1))
+	elif not _garlic_hones(id):
+		h._say("Garlic will not improve this. Fuse %s into it." % ("a spare from the same dungeon" if Items.theme(id) != "" else "another copy"))
+		return
 	else:
 		var cost := Items.upgrade_price(id, lvl)
 		if int(Run.data.gold) < cost:
@@ -231,8 +252,9 @@ func _forge(id: String, combine: bool) -> void:
 			return
 		Run.data.gold -= cost
 	Run.data.upgrades[id] = lvl + 1
-	var note := "%s +%d  •  +15%% base cut damage" % [Items.info(id).name, lvl + 1]
-	var excess := Run.spares(id) - (Items.UPGRADE_MAX - lvl - 1)
+	var note := "%s +%d" % [Items.info(id).name, lvl + 1]
+	note += "  •  " + (Items.effect_text(id, lvl + 2) if Items.info(id).has("effect") else "+15% base cut damage" if Items.WEAPONS.has(id) else "+10% to what it gives")
+	var excess := Run.spares(id) - (Items.UPGRADE_MAX - lvl - 1) if Items.theme(id) == "" else 0
 	if excess > 0:
 		var proceeds := excess * int(int(Items.info(id).price) * 0.4)
 		Run.add_spare(id, -excess)
@@ -318,11 +340,11 @@ func draw(s: Vector2) -> void:
 		var mastery := tab == "weapon" and owned and Run.mastery_level(id) > 0
 		var name_w := r.size.x - 24 - ix - (72.0 if mastery else 0.0) if ix > 0.0 else r.size.x - 150
 		var rung := ("  " + Items.tier_name(id)) if Items.gate_skill(id) != "" else ""
-		if tab == "weapon" and Run.spares(id) > 0:
+		if Run.spares(id) > 0:
 			rung += "  (%d spare)" % Run.spares(id)
 		h._text(info.name + (" +%d" % lvl if lvl > 0 else "") + rung, r.position + Vector2(16 + ix, 32), 21, GOLD if owned else Color(1, 1, 1, 0.9), false, name_w)
 		var found_only: bool = info.get("loot", false) and not owned
-		var detail := Items.describe(id)
+		var detail := Items.describe(id, lvl)
 		var recipe := {} if owned else Craft.recipe_for_item(id)
 		if found_only:
 			detail = str(info.get("drops", "The land's foes"))
@@ -334,7 +356,7 @@ func draw(s: Vector2) -> void:
 		if not equipped:
 			var x := r.position.x + 16 + ix
 			for tok in _compare(id):
-				var tw := h._font.get_string_size(tok[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+				var tw: float = h.text_width(tok[0], 15)
 				if x + tw > r.end.x - 12:
 					break
 				h._text(tok[0], Vector2(x, r.position.y + 82), 15, Color(0.45, 1.0, 0.5) if tok[1] else Color(1.0, 0.45, 0.4), false)
@@ -362,17 +384,17 @@ func draw(s: Vector2) -> void:
 	for set_id in counts:
 		foot += "%s set %d of 3: %s.   " % [Items.SETS[set_id].name, counts[set_id], Items.SETS[set_id].desc]
 	if _show_forge():
-		var id: String = Run.data.equipped.weapon
+		var id: String = Run.data.equipped[tab]
 		var level := Run.upgrade_level(id)
 		var cost := Items.upgrade_price(id, level)
 		var need := Items.combine_smithing(level)
-		var able := [int(Run.data.gold) >= cost, Run.spares(id) > 0 and Run.skill("smithing") >= need]
-		var actions := ["HONE (%d GARLIC)" % cost, "COMBINE (%d SPARE • SMITHING %d)" % [Run.spares(id), need]]
+		var able := [_garlic_hones(id) and int(Run.data.gold) >= cost, Run.fuse_with(id) != "" and Run.skill("smithing") >= need]
+		var actions := ["HONE (%d GARLIC)" % cost if _garlic_hones(id) else "GROWS BY FUSING ONLY", "FUSE (%d SPARE • SMITHING %d)" % [Run.fuse_count(id), need]]
 		for i in 2:
 			var action := _forge_rect(i)
 			h._box(action, able[i])
 			h._text(actions[i], action.get_center() + Vector2(0, 6), 17, GOLD if able[i] else Color(1, 1, 1, 0.52), true, action.size.x - 18)
-		foot = "%s +%d  •  Adds 15%% base cut damage" % [Items.info(id).name, level + 1]
+		foot = "%s +%d  •  %s" % [Items.info(id).name, level + 1, _gain_words(id)]
 	elif tab == "weapon":
 		foot = "Mastery earns perk points. Tower clears earn cinders for boons."
 	if h._note_age < 2.5:
@@ -402,7 +424,7 @@ func _draw_stats(s: Vector2, st: Dictionary) -> void:
 func _draw_fitting(s: Vector2, st: Dictionary) -> void:
 	var mid := s.x * 0.19
 	var edge := s.x * 0.36 - 20.0
-	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
+	h._text("DRAG TO TURN   •   TAP TO ZOOM" if Look.touch() else "" if Look.pad() else "DRAG TO TURN   •   CLICK TO ZOOM", Vector2(mid, 58), 17, GOLD, true, edge - 44)
 	var y := s.y - 155.0
 	_plate(Rect2(22.0, y, edge - 22.0, 131.0))
 	var preview := h.tab == "lineage" and h.page not in [0, 10]

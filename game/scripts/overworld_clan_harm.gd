@@ -33,6 +33,16 @@ func entry(i: int) -> Array:
 ## Tell the builder how whole each piece is.
 func show_wear(b: Variant) -> void:
 	b.wear = {}
+	for o in b.others:
+		for p in o.pieces:
+			if Clan.COST.has(p[0]):
+				var e: Array = o.state.harm.get(b.slot(p), [])
+				if not e.is_empty():
+					b.wear[b.slot(p)] = share(e[1], Clan.BUILT[e[0]])
+			elif b.PIECES[p[0]].kind == "edge":
+				var w := Clan.wall(o.state, Clan.key_of(p))
+				if w[1] < int(Clan.TIERS[w[0]].health):
+					b.wear[b.slot(p)] = share(w[1], int(Clan.TIERS[w[0]].health))
 	if not c.has():
 		return
 	for p in b.camp:
@@ -134,7 +144,8 @@ func _off(b: Variant, p: Array, at: Vector3) -> float:
 			return h.distance_to(Geometry2D.get_closest_point_to_segment(h, o - along, o + along))
 		"tower":
 			return b._keep().off(b, p, at)
-	return h.distance_to(o) if at.y > b._base(p) - 1.0 and at.y < b._base(p) + ({"banner": 3.8, "standard": 5.6}.get(p[0], 1.4)) else INF
+	var wide := 0.9 if p[0] == "watch" else 0.0
+	return maxf(h.distance_to(o) - wide, 0.0) if at.y > b._base(p) - 1.0 and at.y < b._base(p) + ({"banner": 3.8, "standard": 5.6, "watch": 5.8}.get(p[0], 1.4)) else INF
 
 
 ## A building was taken down: what was left of its materials, by how whole it was, as a share of 1.
@@ -145,6 +156,12 @@ func gone(slot: String) -> float:
 	c.state().harm.erase(slot)
 	show_wear(c.ow.build)
 	return float(e[2]) / Clan.BUILT[e[0]]
+
+
+## The share of a building's materials that is still in it.
+func kept(slot: String) -> float:
+	var e: Array = c.state().harm.get(slot, []) if c.has() else []
+	return 1.0 if e.is_empty() else float(e[2]) / Clan.BUILT[e[0]]
 
 
 ## The claim ends: what is down is gone for good, and what still stands is the player's own again.

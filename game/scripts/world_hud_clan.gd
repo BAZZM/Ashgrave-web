@@ -19,7 +19,7 @@ const WALLS := [[6.0, Color("#9A7448")], [10.0, Color("#5A3B2A")], [14.0, Color(
 const NAMES := ["Night Herons", "Red Thread", "Quiet Lanterns", "Iron Foxes", "Paper Crows", "Low Moon", "Slate Wolves", "Nine Bells", "Fen Shadows", "Bent Pines"]
 const AMOUNTS := [1, 5, 25, 0]  # 0 = all of it
 const STRIPS := [["vault", "Vault"], ["log", "Log"], ["trust", "Trust"]]
-const DID := {"put": "put in", "take": "took", "built": "built with", "robbed": "stole"}
+const DID := {"put": "put in", "take": "took", "built": "built with", "robbed": "stole", "seized": "seized"}
 
 var h: WorldHud
 var name := ""
@@ -29,6 +29,7 @@ var amount := 0
 var _sure := false
 ## The plan pressed once: pressed again it is let go.
 var _letting := -1
+var _full := ""  # why the clan can hold no more land, after CLAIM LAND was pressed
 ## The vault's open strip: what it holds, its log, or who may take from it.
 var _tab := "vault"
 ## What the vault's slip is about: the thing last pointed at or moved.
@@ -83,6 +84,41 @@ func _cord_at(i: int) -> Vector2:
 	return Vector2(_scroll().position.x + 64 + i * 78, _scroll().position.y + 392)
 
 
+## In the shared war: join a friend's clan with its code, beside the page that founds one.
+func _join() -> Rect2:
+	return Rect2(_scroll().end.x + 60, _scroll().position.y + 420, 250, 56)
+
+
+func _join_slip() -> Rect2:
+	return Rect2(_scroll().end.x + 36, _scroll().position.y + 250, 300, 250)
+
+
+## The people of the clan, in the shared war: a line each, and the leader's two choices about them.
+func _people_slip() -> Rect2:
+	return Rect2(_power_slip().end.x + 26, _scroll().position.y, minf(330.0, h.size.x - _power_slip().end.x - 46), 546)
+
+
+func _take_at(i: int) -> Rect2:
+	return Rect2(_people_slip().position + Vector2(20, 158 + i * 47), Vector2(_people_slip().size.x - 96, 40))
+
+
+func _out_at(i: int) -> Vector2:
+	return Vector2(_people_slip().end.x - 38, _people_slip().position.y + 178 + i * 47)
+
+
+func _ask_code() -> void:
+	var with := func(typed: String) -> void:
+		if typed.strip_edges() != "":
+			h.world.raid.join(typed)
+			h._close()
+	if OS.has_feature("web"):
+		var typed: Variant = JavaScriptBridge.eval("prompt('The clan\\'s code (its people see it on their clan page):') || ''", true)
+		if typed is String:
+			with.call(typed)
+	elif DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_INPUT):
+		DisplayServer.dialog_input_text("Join a clan", "The clan's code (its people see it on their clan page):", "", with)
+
+
 func _another() -> Vector2:
 	return Vector2(_scroll().end.x - 62, _scroll().position.y + 146)
 
@@ -111,6 +147,33 @@ func press(pos: Vector2) -> void:
 	var was := _letting
 	_sure = false
 	_letting = -1
+	_full = ""
+	if _clan().has() and _power_slip().has_point(pos):
+		if h._tap(_more_land()).has_point(pos):
+			_full = _clan().land.full()
+			if _full != "":
+				Sfx.ui("ui_close")
+				return
+			h._close()
+			_clan().land.start()
+		elif h._tap(_less_land()).has_point(pos):
+			_did(_clan().land.let_go(), "The land is let go.")
+		return
+	if h._at_war() and not _clan().has() and h._tap(_join()).has_point(pos):
+		_ask_code()
+		return
+	if h._at_war() and _clan().has() and _people_slip().has_point(pos):
+		var folk: Dictionary = _clan().state().members
+		for i in folk.size():
+			var who: String = folk.keys()[i]
+			if _clan().leads() and who != _clan().me():
+				if pos.distance_to(_out_at(i)) < 20.0:
+					_did(Clan.act(_clan().state(), {"do": "out", "by": _clan().me(), "who": who}, _clan().now()), "Put out of the clan.")
+					return
+				if _take_at(i).has_point(pos):
+					_did(_clan().trust(who, not folk[who].take), "Done.")
+					return
+		return
 	if pos.distance_to(_back()) < 40.0 or not _scroll().grow(20.0).has_point(pos):
 		h._close()
 		return
@@ -121,7 +184,7 @@ func press(pos: Vector2) -> void:
 			_did(_clan().mend_all())
 		elif h._tap(_quit()).has_point(pos):
 			if had:
-				h._say(_clan().leave())
+				h._say(_clan().leave() if _clan().leads() else _clan().quit())
 				h._close()
 			_sure = not had
 		else:
@@ -174,9 +237,75 @@ func draw(s: Vector2) -> void:
 	InkUi.banner(h, Rect2(p.end.x + 60, p.position.y, 124, 218), Clan.CORDS[st.cord if own else Clan.CORDS.keys()[cord]], st.mask if own else Clan.MASKS[mask])
 	if own:
 		_draw_page(p, st)
+		_draw_power(st)
+		if h._at_war():
+			_draw_people(st)
 	else:
 		_draw_founding(p)
+		if h._at_war():
+			InkUi.slip(h, _join_slip(), 5)
+			_lines("A friend has a clan? They see its code on this page. Join with it and you share the land, the vault and the fights.", _join_slip().position + Vector2(24, 40), 17, _join_slip().size.x - 48)
+			_button(_join(), "JOIN WITH CODE", true, 19)
 	InkUi.seal(h, _back(), 22.0, "close", false, RED)
+
+
+func _draw_people(st: Dictionary) -> void:
+	var r := _people_slip()
+	var o := r.position
+	InkUi.slip(h, r, 5)
+	_ink("CODE FOR FRIENDS", o + Vector2(24, 36), 15, DIM, false)
+	_ink(" ".join(String(st.get("code", "...")).split("")), o + Vector2(24, 80), 28, INK, false)
+	_ink("PEOPLE", o + Vector2(24, 122), 15, DIM, false)
+	if _clan().leads() and st.members.size() > 1:
+		_ink(Look.tap("Tap a name: may take from the vault"), o + Vector2(24, 144), 13, DIM, false, r.size.x - 44)
+	var i := 0
+	for who: String in st.members:
+		var m: Dictionary = st.members[who]
+		var at := _take_at(i).position
+		_ink(String(m.name), at + Vector2(6, 18), 19, INK, false, _take_at(i).size.x - 12)
+		_ink("%s, power %s, %s" % ["leads" if m.rank == "leader" else "member", Clan.said_power(int(m.power)), "may take" if m.take else "may only put in"], at + Vector2(6, 36), 13, DIM, false, _take_at(i).size.x - 6)
+		if _clan().leads() and who != _clan().me():
+			InkUi.seal(h, _out_at(i), 15.0, "close", false, RED)
+		i += 1
+
+
+func _power_slip() -> Rect2:
+	return Rect2(_scroll().end.x + 46, _scroll().position.y + 250, 300, 296)
+
+
+func _more_land() -> Rect2:
+	return Rect2(_power_slip().position + Vector2(24, 170), Vector2(250, 50))
+
+
+func _less_land() -> Rect2:
+	return Rect2(_power_slip().position + Vector2(24, 232), Vector2(250, 38))
+
+
+## The clan's power against the land it holds: a round for each square its power could hold, filled as far as it goes.
+func _draw_power(st: Dictionary) -> void:
+	var r := _power_slip()
+	var o := r.position
+	var open: bool = Clan.exposed(st)
+	InkUi.slip(h, r, 5)
+	_ink("POWER", o + Vector2(24, 34), 15, DIM, false)
+	_ink("%s of %d" % [Clan.said_power(Clan.power(st)), Clan.most(st) * st.members.size() / 100], o + Vector2(92, 36), 22, RUST if open else INK, false)
+	var said := 0
+	var n: int = mini(Clan.most(st) * st.members.size() / int(Clan.POWER.square), 10)
+	for i in n:
+		var at := o + Vector2(38 + i * minf(50.0, 250.0 / n), 70)
+		var full := clampf(Clan.power(st) / float(Clan.POWER.square) - i, 0.0, 1.0)
+		h.draw_circle(at, 17.0, INK)
+		h.draw_circle(at, 14.5, PAPER)
+		if full > 0.0:
+			h.draw_circle(at, 14.5 * sqrt(full), RUST if open else InkUi.NAVY)
+	if _full != "":
+		for line in h._wrap(_full + ".", 16, r.size.x - 44):
+			_ink(line, o + Vector2(24, 112 + 22 * said), 16, RUST, false)
+			said += 1
+	else:
+		_lines("Your land needs %d. Raiders can take the edge of it." % st.claims.size() if open else "Each square needs 1. Falling to a raider costs 1. It grows back as you play.", o + Vector2(24, 112), 16, r.size.x - 44)
+	_button(_more_land(), "CLAIM LAND", not open and _full == "", 19)
+	_button(_less_land(), "LET THIS SQUARE GO", false, 15)
 
 
 ## A small heading with a brush line under it.
@@ -238,6 +367,7 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 
 	var job: Dictionary = _clan().next_job()
 	var mend: Dictionary = _clan().mending()
+	var short: Dictionary = _clan().short_of()
 	if job.left > 0:
 		var what: String = Clan.TIERS[int(st.stage) + 1].name
 		_head("NEXT: %s, %d TO GO" % [what.to_upper(), job.left], p, 318)
@@ -251,20 +381,20 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 		_head("WALLS", p, 318)
 		_ink("Iron all round. The keep guards the vault.", o + Vector2(34, 354), 17, INK, false)
 	if job.left > 0:
-		_button(_raise(), "RAISE WALLS", true)
+		_button(_raise(), "RAISE WALLS", short.is_empty())
 	if mend.left > 0:
 		_button(_mend(), "MEND", true)
 	var pay: String = _clan().words(mend.cost)
 	var tell := _note()
 	if _sure:
-		tell = "Give up the land? Your goods come back."
+		tell = "Give up the land? Your goods come back." if _clan().leads() or not h._at_war() else "Leave the clan? Its land and goods stay."
 	elif _letting >= 0:
 		tell = "Let plan %d go? Press it again." % (_letting + 1)
 	elif tell == "" and mend.left > 0:
 		tell = "%d to mend: %s" % [mend.left, pay if pay != "" else "free"]
 	elif tell == "" and job.left > 0:
-		tell = "Paid from the vault, a stretch at a time."
-	_ink(tell, o + Vector2(34, 444), 16, RUST if _sure or _letting >= 0 else DIM, false, p.size.x - 68)
+		tell = "Paid from the vault, a stretch at a time." if short.is_empty() else "One stretch needs %s in the vault." % _clan().words(short)
+	_ink(tell, o + Vector2(34, 444), 16, RUST if _sure or _letting >= 0 or job.left > 0 and not short.is_empty() and _note() != "" else DIM, false, p.size.x - 68)
 
 	if _clan().plans.count() > 0:
 		_ink("PLANS", o + Vector2(34, 474), 15, DIM, false)
@@ -273,10 +403,10 @@ func _draw_page(p: Rect2, st: Dictionary) -> void:
 			_ink(str(i + 1), _plan_at(i) + Vector2(30, 18), 15, INK)
 	else:
 		_head("PLANS", p, 474)
-		_ink("Hold B on something you built: TAKE, then PLAN.", o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
+		_ink(Look.keyed("Hold {B} on something you built: TAKE, then PLAN."), o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
 	_head("VAULT LOG", p, 550)
 	_draw_log(st, o + Vector2(34, 580), 1, p.size.x - 68)
-	_button(_quit(), "SURE?" if _sure else "LEAVE LAND", _sure, 16)
+	_button(_quit(), "SURE?" if _sure else "LEAVE LAND" if _clan().leads() or not h._at_war() else "LEAVE CLAN", _sure, 16)
 
 
 ## The log's last lines, newest first: who did what, theft in red.
@@ -286,11 +416,11 @@ func _draw_log(st: Dictionary, at: Vector2, most: int, width: float, when := fal
 	for i in mini(st.log.size(), most):
 		var l: Array = st.log[-1 - i]
 		# A raider is not among the members: the line holds the name itself.
-		var who: String = l[1] if l[2] == "robbed" else _who(st, l[1])
-		var line := "%s %s %d %s" % [who, DID.get(l[2], "took"), l[4], _label(l[3])]
+		var who: String = l[1] if l[2] in ["robbed", "seized"] else _who(st, l[1])
+		var line := "%s joined" % who if l[2] == "joined" else "%s %s %d %s" % [who, DID.get(l[2], "took"), l[4], _label(l[3])]
 		if l[2] == "trust":
 			line = ("%s trusted %s with the vault" if l[4] > 0 else "%s no longer lets %s take from the vault") % [who, _who(st, l[3])]
-		_ink(line, at, 17, RUST if l[2] in ["take", "robbed"] else INK, false, width - (110.0 if when else 0.0))
+		_ink(line, at, 17, RUST if l[2] in ["take", "robbed", "seized"] else INK, false, width - (110.0 if when else 0.0))
 		if when:
 			_ink(_ago(int(l[0])), at + Vector2(width - 96, 0), 15, DIM, false)
 		at.y += 25
@@ -498,7 +628,7 @@ func _draw_vault(s: Vector2) -> void:
 			InkUi.tally(h, h._font, _many(list[i], vault), r.position + Vector2(5, 19))
 		if list.is_empty():
 			var room := c if vault else bag
-			_ink("Nothing in it yet. Click things in your bag." if vault else "Your bag holds no goods.", room.get_center() - Vector2(0, 40), 19, Color(PAPER, 0.75), true, room.size.x - 60)
+			_ink(Look.tap("Nothing in it yet. Tap things in your bag.") if vault else "Your bag holds no goods.", room.get_center() - Vector2(0, 40), 19, Color(PAPER, 0.75), true, room.size.x - 60)
 	var sheet := _sheet()
 	if _tab != "vault":
 		InkUi.slip(h, sheet)
@@ -560,7 +690,7 @@ func _draw_slip(st: Dictionary) -> void:
 		return
 	if _shown != "" and _many(_shown, true) + _many(_shown, false) == 0:
 		_shown = ""
-	var tip := "%s a thing to move it. The seals under your bag say how many at a time." % ("Tap" if Look.touch() else "Click")
+	var tip := "%s a thing to move it. The seals under your bag say how many at a time." % Look.tap("Tap")
 	if _shown != "":
 		_ink(_label(_shown), Vector2(x, y + 38), 26, INK, false, r.size.x - 44)
 		tip = "%d in the vault, %d in your bag" % [_many(_shown, true), _many(_shown, false)]

@@ -13,6 +13,7 @@ extends Control
 ##   world_hud_players.gd   the players online
 ##   world_hud_clan.gd      founding a clan, its page and its vault
 ##   world_hud_map.gd       the land's map and the tower's (with Unstuck and Quality)
+##   world_hud_mini.gd      the map in the corner while exploring
 ## The parts hold no state of the HUD's own (only caches of what they lay out); everything a robot or a test reads stays
 ## here, under the names it always had.
 
@@ -40,6 +41,10 @@ var screen := "":
 		if fitting != null and value != screen:
 			fitting.close()
 			fitting = null
+		if screen == "map" and value != "map" and _parts.has("map"):
+			map.closed()
+		if value == "" and screen not in ["", "talk"]:
+			forget_glyphs()
 		screen = value
 var craft_skill := "smithing"
 var page := 0
@@ -57,6 +62,8 @@ var _stick_origin := Vector2.ZERO
 var _look_touch := -1
 var _caption := ""
 var _caption_age := 0.0
+## True while something else holds the screen's lower half (a hall's puzzle, dungeon_hud.gd): captions wait their turn.
+var hush := false
 var _clock := 0.0
 var _vignette: GradientTexture2D
 var _note := ""
@@ -79,7 +86,7 @@ var _drawn_key: Array = []
 var explore: Explore
 ## The screens other than exploring are compiled on first use, not at the title (10 Dec, phone tier: a compiled script
 ## costs malloc for as long as the session lasts; docs/PERF_BUDGET.md, "Two tiers"). Read them through these names.
-const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan"}
+const PARTS := {"talker": "talk", "gear": "gear", "lists": "craft", "skills": "skills", "journal": "journal", "players": "players", "map": "map", "moves": "moves", "clan": "clan", "mini": "mini", "keys": "keys"}
 var _parts := {}
 var talker:
 	get: return _part("talker")
@@ -95,6 +102,12 @@ var players:
 	get: return _part("players")
 var map:
 	get: return _part("map")
+
+
+func forget_glyphs() -> void:
+	LookUi.forget_glyphs(_font)
+	_drawn_key = []
+	queue_redraw()
 
 
 func _part(key: String) -> Variant:
@@ -161,7 +174,15 @@ func talk(d: Dictionary) -> void:
 	open("talk")
 
 
-func announce(text: String) -> void:
+var _banner_until := 0
+
+
+## Big words across the top. `keep`: for so many milliseconds nothing else takes their place (going down moves the hero
+## to another place, whose name would).
+func announce(text: String, keep := 0) -> void:
+	if keep == 0 and Time.get_ticks_msec() < _banner_until:
+		return
+	_banner_until = Time.get_ticks_msec() + keep
 	_banner = text
 	_banner_age = 0.0
 
@@ -253,7 +274,18 @@ func _input(event: InputEvent) -> void:
 			if event.index == _look_touch:
 				_look_touch = -1
 		return
+	# War's fighting (war_fight.gd) has its own keys, and its gestures on the right of the screen while a foe is near.
+	if screen == "" and world.started and world.get("war") != null and world.war.input(self, event):
+		return
+	if screen == "" and world.started and world.get("hints") != null and world.hints.input(event):
+		return
+	if screen == "" and world.started and world.get("raid") != null and world.raid.input(self, event):
+		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
+		return
+	if screen != "" and _part("keys").input(event):
+		return
+	if screen == "map" and world.is_land and map.input(event):
 		return
 	if screen == "clan" and event is InputEventKey and event.pressed and _part("clan").key(event):
 		return
@@ -285,12 +317,16 @@ func _input(event: InputEvent) -> void:
 		if screen in ["bag", "shop", "store"] and Look.cel():
 			gear.turn(1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif event is InputEventKey and event.pressed and not event.echo:
+		if screen == "talk" and talker.key(event.keycode):
+			return
 		match event.keycode:
 			KEY_E, KEY_SPACE, KEY_ENTER:
 				if not world.started:
 					world.begin()
 				elif event.keycode == KEY_SPACE and world.is_land and screen == "":
 					world.mover.try_jump()  # on the land Space jumps; E and Enter still act
+				elif event.keycode == KEY_SPACE and screen == "" and world.has_method("try_jump"):
+					world.try_jump()  # and in a dungeon hall (dungeon.gd)
 				elif screen == "":
 					world.interact()
 			KEY_SHIFT:
@@ -303,7 +339,9 @@ func _input(event: InputEvent) -> void:
 			KEY_C:
 				if screen != "":
 					_close()
-				elif world.started and _can_build():
+				elif world.get("clan") != null and world.clan.planting and world.clan.more:
+					world.clan.cancel()
+				elif world.started and _can_build() and world.get("war") == null:
 					open("clan")
 			KEY_H:
 				if screen == "moves":
@@ -315,6 +353,9 @@ func _input(event: InputEvent) -> void:
 					gear.track()
 				elif screen == "" and world.started and world.get("guide") != null and (world.guide.job != "" or not Run.data.task.is_empty()):
 					world.guide.toggle_job()
+			KEY_V:
+				if screen == "" and world.started and Look.cel() and (world is Overworld or world is World):
+					_part("mini").step()
 			KEY_G:
 				if screen == "" and world.started and world.get("guide") != null:
 					world.guide.toggle()
@@ -327,15 +368,24 @@ func _input(event: InputEvent) -> void:
 			KEY_X:
 				if screen == "" and _builder() != null and _builder().active:
 					_builder().remove()
-			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0:
 				if screen == "" and _builder() != null and _builder().active:
-					_builder().choose(_builder().ORDER[event.keycode - KEY_1])
+					var pieces: Array = _builder().order()
+					var nth := posmod(event.keycode - KEY_1, 10)  # 0 is the tenth
+					if nth < pieces.size():
+						_builder().choose(pieces[nth])
 
 
 ## Home building's own input: the wheel (hold B or the right mouse button), the mouse's aim, a run laid by dragging and
 ## the camera on the middle button. True when it took the event.
 func _build_input(event: InputEvent) -> bool:
 	var bld: Variant = _builder()
+	if world.get("war") != null:
+		# War's forts (war_fort.gd) have the plain bar, not the wheel.
+		if event is InputEventKey and event.keycode == KEY_B and event.pressed and not event.echo:
+			bld.toggle()
+			return true
+		return false
 	if event is InputEventKey and event.keycode == KEY_B:
 		if event.pressed and not event.echo:
 			bld = world.builder()
@@ -382,14 +432,19 @@ func _builder() -> Variant:
 	return world.get("build") if world.is_land else null
 
 
+## In the shared war (war_online.gd), where a page covers the land but does not stop it.
+func _at_war() -> bool:
+	return world.get("raid") != null and world.raid.online
+
+
 ## Whether this world can build at all (the land; not the pin's stand-in world).
 func _can_build() -> bool:
-	return world.is_land and world.has_method("builder") and world.get("war") == null
+	return world.is_land and world.has_method("builder") and (world.get("war") == null or world.war.fort.can_build())
 
 
 ## The piece bar shown while building: one box per piece, under the top buttons.
 func _build_bar() -> Array:
-	var n := 9  # overworld_build.gd ORDER
+	var n: int = 9 if _builder() == null else _builder().order().size()
 	var w := minf(96.0, (size.x - 440.0) / n - 8.0)
 	var out: Array = []
 	for i in n:
@@ -459,6 +514,8 @@ func _press(index: int, pos: Vector2) -> void:
 	if screen == "quests":
 		journal.press(pos)
 		return
+	if screen == "moves" and _part("moves").press(pos):
+		return
 	if screen in ["map", "skills", "moves"]:
 		_close()
 		return
@@ -499,7 +556,7 @@ func _process(delta: float) -> void:
 		_art_title = false
 	if Run.cutscene_waiting() and world.started and screen == "" and world.get("duel") == null and not world.get("_leaving"):
 		Run.cutscene().call(&"play_waiting", world)  # a story beat the game reached (cutscene.gd): played once the hero is free
-	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "":
+	if _caption == "" and not Run.captions.is_empty() and world.started and screen == "" and not hush:
 		_caption = Run.captions.pop_front()
 		_caption_age = 0.0
 	if _caption != "":
@@ -520,7 +577,7 @@ func _process(delta: float) -> void:
 ## Everything a still screen's drawing reads: the HUD's own state, the save (every figure these screens show comes from
 ## Run.data and the fixed tables), the quest revision, the input device's wording and the quality level (the faces).
 func _still_key() -> Array:
-	return [screen, fitting != null, size, tab, page, pick, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Run.quality_rev,
+	return [screen, fitting != null, size, tab, page, pick, sell_mode, craft_skill, _jr_page, _note if _note_age < 2.5 else "", Look.touch(), Look.pad(), Run.quality_rev,
 		Quests.rev, Run.data.hash(), is_visible_in_tree()]
 
 
@@ -548,9 +605,13 @@ func _text_look(text: String, pos: Vector2, font_size: int, color: Color, center
 	var f := LookUi.font(_font, font_size)
 	if text.is_valid_int():
 		f = LookUi.body(_font)  # figures: Cinzel's 1 reads as a capital I
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var zoom := 1.0
-	if max_w > 0.0 and w > max_w:
+	if Look.lean():  # three sizes for every text: each size of a face is 0.5 MB of glyph pictures on a phone
+		var px := LookUi.atlas_size(font_size)
+		zoom = float(font_size) / px
+		font_size = px
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if max_w > 0.0 and w * zoom > max_w:
 		zoom = max_w / w
 	var p := Vector2(-w * 0.5, 0) if centered else Vector2.ZERO
 	draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
@@ -710,6 +771,8 @@ func _draw() -> void:
 		"craft": lists.draw(s)
 		"store" when not Look.cel(): lists.draw(s)
 		_: gear.draw(s)
+	if _parts.has("keys"):
+		_part("keys").draw()
 
 
 ## Tracker: up to three open quests, each as "name: step" (see Quests.tracker_ids).
@@ -731,6 +794,9 @@ func rows_for(text: String, font_size: int, width: float) -> int:
 
 
 func text_width(text: String, font_size: int) -> float:
+	if Look.lean():  # measured at a size it is drawn from: measuring makes glyph pictures too
+		var px := LookUi.atlas_size(font_size)
+		return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x * font_size / px
 	return _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
@@ -752,7 +818,7 @@ func _wrap(text: String, font_size: int, width: float) -> Array:
 	var cur := ""
 	for word in text.split(" "):
 		var trial := word if cur == "" else cur + " " + word
-		if _font.get_string_size(trial, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width and cur != "":
+		if text_width(trial, font_size) > width and cur != "":
 			lines.append(cur)
 			cur = word
 		else:

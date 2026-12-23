@@ -162,6 +162,10 @@ func why_not(pieces: Array) -> String:
 		if not Clan.holds(c.state(), at.x, at.y):
 			return "A plan goes up on the clan's own land"
 		var no: String = "Something is built there" if taken.has(b.slot(p)) else b.why_not(p, true)
+		if no == "":
+			no = b.in_way(p)
+		if no == "" and p[0] == "watch":
+			no = Clan.may_watch(c.state(), site() + pieces.slice(0, pieces.find(p)) + Run.data.builds, p[1], p[2])
 		if no != "":
 			return no
 	return c.said(Clan.act(c.state().duplicate(true), _order(pieces), c.now()))
@@ -203,6 +207,8 @@ func tick() -> void:
 	if site().is_empty() or Time.get_ticks_msec() < _next:
 		return
 	_next = Time.get_ticks_msec() + EACH
+	if c.ow.raid != null and c.ow.raid.online:
+		return  # the server puts it up, for everyone
 	if Clan.holds(c.state(), c.ow.hero_pos.x, c.ow.hero_pos.z, 12.0):
 		raise_next()
 

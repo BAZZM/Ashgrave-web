@@ -37,6 +37,7 @@ static func code(name: String) -> String:
 		"hoar": return HOAR
 		"sky": return SKY
 		"veil": return VEIL
+		"wash": return WASH
 		"beacon": return BEACON
 		"banner": return BANNER
 		"cloth": return CLOTH
@@ -44,10 +45,14 @@ static func code(name: String) -> String:
 		"tree": return _tree_code()
 		"treecard": return _treecard_code()
 		"celhull": return CELHULL
+		"fighull": return FIGHULL
 		"inkscreen": return INKSCREEN
 		"celground": return CELGROUND
 		"celink": return load("res://scripts/ground_ink.gd").CELINK  # desktop tier only: its source is not held on a phone
 		"verge": return load("res://scripts/overworld_dress.gd").VERGE
+		"healground": return load("res://land/heal.gd").GROUND
+		"foeshade": return load("res://land/heal.gd").FOE_SHADE
+		"foemask": return load("res://land/heal.gd").FOE_MASK
 		"mjcel": return MJCEL
 		"fxcard": return FXCARD
 		"fxdot": return FXDOT
@@ -106,15 +111,20 @@ static func copy(m: Material) -> Material:
 
 # ---------------------------------------------------------------- the ink-and-cel look (docs/ART_BIBLE_CEL.md)
 
-## The palette of docs/ART_BIBLE_CEL.md: ink, deep ash, ash grey, bone; blood red and ember the only accents; gold for the
-## hottest flame. Greys are given at the luminance they have, so `cel_grey` maps each one to itself.
-const CEL_INK := Color("#0E0C0B")
-const CEL_DEEP := Color("#3A3633")
-const CEL_ASH := Color("#8A8580")
-const CEL_BONE := Color("#E8E0CF")
-const CEL_BLOOD := Color("#B3121B")
-const CEL_EMBER := Color("#FF6A1A")
-const CEL_GOLD := Color("#F2B33D")
+## The palette of docs/ART_BIBLE_CEL.md section 10 (Medieval Ninja Magic, 22 Dec 2026; the constants keep their first
+## names): night ink, indigo (DEEP), moonlit slate (ASH), paper (BONE); vermilion (BLOOD) the loud accent, lantern amber
+## (EMBER), brass (GOLD); spirit jade is magic's light and nothing else's. `cel_grey` is the ramp ink, indigo, slate,
+## paper: each is placed at the luminance it has, so it maps to itself.
+const CEL_INK := Color("#0D0F1A")
+const CEL_DEEP := Color("#2C3557")
+const CEL_ASH := Color("#69768F")
+const CEL_BONE := Color("#EFE7D2")
+const CEL_BLOOD := Color("#D23A2A")
+const CEL_EMBER := Color("#FFB347")
+const CEL_GOLD := Color("#D9A441")
+const CEL_SPIRIT := Color("#3FE0B0")
+## What a crown of leaves is lifted toward on the desktop tier (overworld_kit.gd LEAF_LIFT).
+const CEL_LEAF := Color("#6FA67A")
 ## The programs that have a cel version (`cel_code`); the rest are the same in every look.
 const CEL_OF := {"sky": true, "beacon": true, "cinder": true}
 
@@ -150,14 +160,18 @@ static func cel_grey(l: float) -> Color:
 	return CEL_BONE
 
 
-## Any colour in the palette: a strong red is blood, a strong orange ember (gold when it is the brightest yellow),
-## anything else the grey of its luminance. Alpha is kept.
+## Any colour in the palette: a strong red is vermilion, a strong orange or yellow lantern amber, a strong bright
+## blue-green spirit jade; a leaf or moss green stays a green; anything else the ramp's colour of its luminance. Alpha is kept.
 static func cel_color(c: Color) -> Color:
 	var o: Color
 	if c.s > 0.5 and c.v > 0.3 and (c.h < 0.035 or c.h > 0.93):
 		o = CEL_BLOOD if c.v > 0.45 else CEL_BLOOD.darkened(0.45)
 	elif c.s > 0.5 and c.v > 0.6 and c.h < 0.16:
 		o = CEL_EMBER
+	elif c.s > 0.5 and c.v > 0.6 and c.h > 0.38 and c.h < 0.52:
+		o = CEL_SPIRIT
+	elif c.s > 0.18 and c.h > 0.2 and c.h < 0.47:
+		o = Color.from_hsv(c.h, clampf(c.s, 0.25, 0.5), c.v)
 	else:
 		o = cel_grey(c.get_luminance())
 	o.a = c.a
@@ -427,6 +441,15 @@ void sky() {
 }
 """
 
+
+## The phone tier's grey wash over the picture (overworld_drain.gd): a quad laid on the screen in the 3D pass, last of all.
+## Not a canvas layer: one more of those costs 1 MB of video.
+const WASH := """shader_type spatial;
+render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_disabled, shadows_disabled;
+uniform vec4 col : source_color = vec4(0.0);
+void vertex() { POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0); }
+void fragment() { ALBEDO = col.rgb; ALPHA = col.a; }
+"""
 
 ## The frame's edge, darkened (a canvas item multiplied over the scene; it reads nothing from the screen).
 const VEIL := """
@@ -978,13 +1001,13 @@ void fragment() {
 ## The palette's four greys as a ramp by luminance (GLSL; `Mats.cel_grey`).
 const CEL_RAMP := """
 vec3 cel_grey(float l) {
-	const vec3 INK = vec3(0.0549, 0.0471, 0.0431);
-	const vec3 DEEP = vec3(0.2275, 0.2118, 0.2);
-	const vec3 ASH = vec3(0.5412, 0.5216, 0.502);
-	const vec3 BONE = vec3(0.9098, 0.8784, 0.8118);
-	if (l < 0.2143) { return mix(INK, DEEP, clamp((l - 0.0484) / 0.1659, 0.0, 1.0)); }
-	if (l < 0.5243) { return mix(DEEP, ASH, (l - 0.2143) / 0.31); }
-	return mix(ASH, BONE, clamp((l - 0.5243) / 0.356, 0.0, 1.0));
+	const vec3 INK = vec3(0.0510, 0.0588, 0.1020);
+	const vec3 DEEP = vec3(0.1725, 0.2078, 0.3412);
+	const vec3 ASH = vec3(0.4118, 0.4627, 0.5608);
+	const vec3 BONE = vec3(0.9373, 0.9059, 0.8235);
+	if (l < 0.2100) { return mix(INK, DEEP, clamp((l - 0.0603) / 0.1497, 0.0, 1.0)); }
+	if (l < 0.4590) { return mix(DEEP, ASH, (l - 0.2100) / 0.2490); }
+	return mix(ASH, BONE, clamp((l - 0.4590) / 0.4476, 0.0, 1.0));
 }
 """
 
@@ -1030,10 +1053,6 @@ void fragment() {
 		col = min(c * (1.0 + 0.35 * glow), vec3(1.0));
 	} else {
 		col *= grade;
-		// A thin warm counter-light on the shadow edge, inside the black line.
-		// Leave eyes, hair ink and level-coloured ember surfaces alone.
-		float edge = smoothstep(0.73, 0.83, n.x) * (1.0 - smoothstep(0.16, 0.29, abs(n.z)));
-		col = mix(col, vec3(0.98, 0.60, 0.32), edge * step(0.07, l) * 0.74);
 	}
 	ALBEDO = mix(col, flash.rgb, flash.a);
 }
@@ -1049,7 +1068,7 @@ const INKSCREEN := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, shadows_disabled, fog_disabled, skip_vertex_transform;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
-uniform vec3 ink : source_color = vec3(0.0549, 0.0471, 0.0431);
+uniform vec3 ink : source_color = vec3(0.0510, 0.0588, 0.1020);
 uniform float edge = 0.045;
 uniform float px = 1.0;
 uniform float fade0 = 60.0;
@@ -1113,11 +1132,12 @@ void fragment() {
 const CELHULL := """
 shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, fog_disabled, depth_draw_never;
-uniform vec3 ink : source_color = vec3(0.0549, 0.0471, 0.0431);
+uniform vec3 ink : source_color = vec3(0.0510, 0.0588, 0.1020);
 uniform float width = 0.03;
 uniform float far_k = 4.0;
 uniform float sway = 0.0;
 uniform float radial = 0.0;
+uniform float near = 0.0;  // not drawn closer than this
 void vertex() {
 	if (sway > 0.0) {
 		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
@@ -1144,6 +1164,45 @@ void vertex() {
 		}
 		VERTEX += mi * wdir * k;
 	}
+}
+void fragment() {
+	if (length(VERTEX) < near) {
+		discard;
+	}
+	ALBEDO = ink;
+}
+"""
+
+
+## A figure's ink line (Look.hull): the figure again, pushed out by `width` as above, along ink_line.gd's directions, and
+## set back from the camera by a little more than that. Both faces are drawn: what shows is the figure's fattened shape
+## behind the figure, so the line has no holes, and it draws inside a figure only where one part stands clear of another
+## (an arm across the chest). The directions are in CUSTOM0, or are the normals. It writes no depth, or every line would
+## be drawn once more for the shadows.
+const FIGHULL := """
+shader_type spatial;
+render_mode unshaded, skip_vertex_transform, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
+uniform vec3 ink : source_color = vec3(0.0510, 0.0588, 0.1020);
+uniform float width = 0.03;
+uniform float far_k = 4.0;
+uniform float sway = 0.0;
+void vertex() {
+	if (sway > 0.0) {
+		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
+		w *= w;
+		VERTEX.z -= (0.5 + 0.5 * sin(TIME * 1.7 + VERTEX.x * 3.0)) * 0.12 * w * sway;
+		VERTEX.x += sin(TIME * 1.3 + VERTEX.y * 4.0) * 0.035 * w * sway;
+	}
+	float solid = step(0.25, dot(CUSTOM0.xyz, CUSTOM0.xyz));
+	vec3 dir = solid > 0.5 ? CUSTOM0.xyz : NORMAL;
+	VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	dir = normalize(mat3(MODELVIEW_MATRIX) * dir);
+	float d = length(VERTEX);
+	vec3 ray = VERTEX / max(d, 0.001);
+	float k = width * clamp(d * 0.15, 1.0, far_k);
+	// Outward across the picture only, never towards the eye, then a little back: the fatter copy stays behind the figure.
+	// Gear goes further back: a blade seen edge on would else be inked over.
+	VERTEX += ((dir - ray * dot(dir, ray)) + ray * mix(1.8, 6.0, solid)) * k;
 }
 void fragment() {
 	ALBEDO = ink;
@@ -1180,6 +1239,10 @@ uniform float pano_reps = 4.0;
 uniform vec3 grade_lo : source_color = vec3(0.0);
 uniform vec3 grade_hi : source_color = vec3(1.0);
 uniform float grade_k = 0.0;
+// The moon: a flat disc with one hard ring of light round it, behind the drawn clouds and the painting's skyline.
+uniform vec3 moon_dir = vec3(0.0, 1.0, 0.0);
+uniform vec3 moon : source_color = vec3(0.94, 0.95, 0.86);
+uniform float moon_on = 0.0;
 float bands(vec2 p) {
 	float v = sin(p.x * 1.3 + sin(p.y * 0.7) * 1.6) * 0.5 + sin(p.y * 2.1 + sin(p.x * 0.9) * 1.2) * 0.3 + sin((p.x + p.y) * 3.7) * 0.2;
 	return v * 0.5 + 0.5;
@@ -1188,6 +1251,10 @@ void sky() {
 	vec3 d = normalize(EYEDIR);
 	float h = clamp(d.y, 0.0, 1.0);
 	vec3 c = mix(horizon, top, step(0.2, h + 0.03 * sin(d.x * 9.0 + d.z * 7.0)));
+	float md = dot(d, normalize(moon_dir));
+	float disc = step(0.9976, md) * moon_on;
+	float halo = step(0.9944, md) * moon_on;
+	c = mix(mix(c, moon, halo * 0.22), moon, disc);
 	vec2 p = d.xz / max(d.y + 0.12, 0.08);
 	float cl = step(0.62, bands(p * 1.4)) * step(0.05, d.y);
 	c = mix(c, cloud, cl * cloud_amount);
@@ -1208,6 +1275,8 @@ void sky() {
 		}
 		float lum = dot(art, vec3(0.299, 0.587, 0.114));
 		art = mix(art, mix(grade_lo, grade_hi, lum), grade_k);
+		float open = step(0.1, lum);
+		art = mix(mix(art, moon, halo * 0.22 * open), moon, disc * open);
 		c = mix(c, art, pano_on);
 	}
 	if (d.y < 0.0) {
@@ -1218,12 +1287,13 @@ void sky() {
 """
 
 
-## The pyre's column in the cel look: a flat flame, gold core and ember tongues with hard edges, drawn over (not added to)
+## The tower's column in the cel look: a flat spirit fire, pale core and jade tongues with hard edges, drawn over (not added to)
 ## the sky. Same uniforms and turn as BEACON.
 const BEACON_CEL := """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
-uniform vec3 col : source_color = vec3(1.0, 0.4, 0.1);
+uniform vec3 col : source_color = vec3(0.07, 0.52, 0.41);
+uniform vec3 core_c : source_color = vec3(0.72, 1.0, 0.86);
 uniform float power = 1.0;
 void vertex() {
 	vec3 base = MODEL_MATRIX[3].xyz;
@@ -1239,7 +1309,7 @@ void fragment() {
 	float reach = mix(0.42, 0.04, smoothstep(0.0, 0.85, up));
 	float band = step(x, reach + tongue);
 	float core = step(x, reach * 0.4 + tongue * 0.5) * step(up, 0.55);
-	ALBEDO = mix(col, vec3(0.949, 0.702, 0.239), core);
+	ALBEDO = mix(col, core_c, core);
 	ALPHA = band * step(0.01, up) * clamp(power, 0.0, 1.0);
 }
 """
@@ -1307,7 +1377,7 @@ void fragment() {
 	alb += cloth.rgb * mix(0.75, 1.0, step(0.25, lum)) * clo;
 	alb += cel_grey(mix(0.5, 0.78, step(0.5, lum))) * bon;
 	alb += cel_grey(mix(0.16, 0.3, step(0.3, lum))) * lea;
-	alb += cel_grey(clamp(dot(skin_c.rgb, LUMA) * 1.4 + 0.3, 0.0, 0.88)) * skin;
+	alb += cel_grey(clamp(dot(skin_c.rgb, LUMA) * 1.4 + 0.3, 0.0, 0.88)) * vec3(1.12, 0.96, 0.8) * skin;
 	// A weapon's rarity (loot.json, weapons; only the weapon's material sets rar). Along the piece's own Y the hilt is
 	// below rar_span.x. Uncommon: one muted tint on the metal of the hilt (pommel, guard). Rare: one bold colour over the
 	// blade's metal. Legendary: everything above the hilt black-based, with bands of two hues that shift along the blade

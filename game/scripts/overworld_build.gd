@@ -13,6 +13,8 @@ const Look := preload("res://scripts/look.gd")
 const CELL := 4.0
 const MAX_PIECES := 300
 const REACH := 3.5
+## How far along its line the camera stands while the wall behind the hero is not drawn (sight).
+const PART_AT := 0.55
 ## How far from the hero the mouse may build.
 const MOUSE_REACH := 14.0
 ## kind: cell, roof, edge or prop. cost: materials (game/data/crafting.json). tall: blocks even a jump. station: a craft station.
@@ -26,6 +28,7 @@ const PIECES := {
 	"fire": {"short": "FIRE", "label": "Campfire", "kind": "prop", "cost": {"oak_log": 2}, "station": "cooking"},
 	"bench": {"short": "BENCH", "label": "Workbench", "kind": "prop", "cost": {"oak_log": 4}, "station": "fletching"},
 	"banner": {"short": "BANNER", "label": "Banner", "kind": "prop", "cost": {"oak_log": 1, "hide": 1}},
+	"watch": {"short": "TOWER", "label": "Watchtower", "kind": "prop", "cost": {"oak_log": 10, "copper_ore": 4}},
 	# A clan's camp (clan.gd): it comes with the claim, so it is not in ORDER and not taken down piece by piece.
 	"pale": {"short": "FENCE", "label": "Camp fence", "kind": "edge", "cost": {}, "tall": true},
 	"campgate": {"short": "GATE", "label": "Camp gate", "kind": "edge", "cost": {}, "tall": true},
@@ -40,6 +43,8 @@ const PIECES := {
 	"vault": {"short": "VAULT", "label": "Clan vault", "kind": "prop", "cost": {}},
 }
 const ORDER := ["floor", "wall", "door", "stone", "fence", "roof", "fire", "bench", "banner"]
+## Built like those, but only by a clan on its land.
+const CLAN_ORDER := ["watch"]
 const STEP_BACK := "Step back"
 const WALLED := ["wall", "door", "stone"]
 
@@ -63,6 +68,11 @@ var stamp := -1
 ## the colour of its cords.
 var camp: Array = []
 var cord := Color("#D23A2A")
+## Other clans' camps near by: [{"pieces": [...], "cord": Color, "mask"}], drawn and solid like the player's own (raid.gd sets them).
+var others: Array = []
+## Their walls by the cells they stand round, for their roofs.
+var others_walls := {}
+var _crest := ""  # the mask on the banner being drawn, when it is another clan's
 var _dyes := {}
 ## How whole a piece on the clan's land is, 0 to 1, by its slot (overworld_clan_harm.gd); those not named are whole.
 var wear := {}
@@ -74,12 +84,26 @@ var _ghost_ok: Material
 var _ghost_bad: Material
 var _plan := {}
 var _asked := 0
+## The land's trees and rocks as [place, radius], and the frame they were read in (in_way).
+var _stands: Array = []
+var _stands_at := -1
 var _ghost_key := ""
 ## What stops a body and what holds one, by 4 m cell: solids (solids.gd).
 var _blocks := {}
 var _floors := {}
 ## The solids of walls the camera must not end up behind: those with no roof over them.
 var _screens: Array = []
+## The modelled stretches of wall and gate: [their MultiMesh, which one in it, its Transform3D, whether it is hidden].
+var _stretches: Array = []
+var _parted := false
+## Those of them that are drawn as models, kept apart: they can give way to the camera (sight).
+var _modelled: Array = []
+## For a fight's camera (clear_fight): every MultiMesh with the piece each of its parts belongs to; the pieces near the
+## fight as [the box round it, its parts as [MultiMesh, which one in it, its Transform3D]]; and which of those are hidden.
+var _parts: Array = []
+var _near := {}
+var _unseen := {}
+var _eye := Vector3.INF
 
 
 func _init(owner_world: Node) -> void:
@@ -89,11 +113,20 @@ func _init(owner_world: Node) -> void:
 	at = ow.get_viewport().get_mouse_position()
 
 
+## In the shared war what is built is the clan's: Run.data.builds is then its state's own list, clan.gd changes it, and
+## war_online.gd asks the server for the same.
+func _war() -> bool:
+	return ow.get("raid") != null and ow.raid.online
+
+
 ## Read the save's pieces (JSON gives floats; the rules compare whole numbers) and build them.
 func load_saved() -> void:
+	if _war():
+		_rebuild()
+		return
 	var clean: Array = []
 	for p in Run.data.get("builds", []):
-		if p is Array and p.size() == 4 and ORDER.has(p[0]):
+		if p is Array and p.size() == 4 and (ORDER.has(p[0]) or CLAN_ORDER.has(p[0])):
 			clean.append([String(p[0]), int(p[1]), int(p[2]), int(p[3])])
 	Run.data.builds = clean
 	_rebuild()
@@ -103,6 +136,11 @@ func load_saved() -> void:
 static func slot(p: Array) -> String:
 	var kind: String = PIECES[p[0]].kind
 	return "%s|%d|%d|%d" % [kind if kind != "prop" else "p", p[1], p[2], p[3] if kind == "edge" else 0]
+
+
+## What can be picked now.
+func order() -> Array:
+	return ORDER + (CLAN_ORDER if ow.clan != null and ow.clan.has() else [])
 
 
 ## Where a piece goes: the ground under the mouse (within reach of the hero), else the spot in front of the hero.
@@ -178,9 +216,17 @@ func why_not(p: Array, paid := false) -> String:
 	var c := centre(p)
 	if (Run.data.builds as Array).size() >= MAX_PIECES:
 		return "No more room: %d pieces at most" % MAX_PIECES
-	for q in Run.data.builds + camp:
+	for q in Run.data.builds + camp + _theirs():
 		if slot(q) == slot(p):
 			return "Something is built there"
+	if _war():
+		if not ow.raid.on():
+			return "The war is out of reach"
+		if not ow.clan.has():
+			return "Plant a banner or join a clan first (C)"
+		var no: String = ow.clan.Clan.may_build(ow.clan.state(), p)
+		if no != "":
+			return no
 	for o in _foot(p):
 		if not Land.in_bounds(o.x, o.y) or Land.is_water(o.x, o.y) or Land.on_bridge(o.x, o.y):
 			return "Not on water or off the land"
@@ -199,12 +245,16 @@ func why_not(p: Array, paid := false) -> String:
 			return "Too steep for a floor"
 	if def.kind == "roof" and not paid and _walls_round(p[1], p[2]) < 2:
 		return "A roof needs two walls under it"
+	if p[0] == "watch":
+		var no: String = ow.clans().Clan.may_watch(Run.data.clan, Run.data.builds, p[1], p[2])
+		if no != "":
+			return no
 	for m in def.cost if not paid else {}:
 		if Run.mat(m) < int(def.cost[m]):
 			return "Needs %d %s (you have %d)" % [def.cost[m], Craft.MATS[m].name, Run.mat(m)]
 	if def.kind != "edge" and def.kind != "roof":
 		var e := Vector3(c.x, 0, c.y)
-		if ow.hero_pos.distance_to(e) < 1.2:
+		if ow.hero_pos.distance_to(e) < (2.0 if p[0] == "watch" else 1.2):
 			return STEP_BACK
 	if def.kind == "edge":
 		# The mouse can point at the hero's own feet: a wall there would hold them.
@@ -212,6 +262,33 @@ func why_not(p: Array, paid := false) -> String:
 		var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
 		if hero.distance_to(Geometry2D.get_closest_point_to_segment(hero, c - along, c + along)) < 0.9:
 			return STEP_BACK
+	return "" if paid else in_way(p)
+
+
+## What of the land stands where p would, so that it would come through it: a tree, a rock, a post. "" when nothing does.
+## A roof is over it all. What is paid for already goes up (overworld_clan_plans.gd asks this before a plan is paid).
+func in_way(p: Array) -> String:
+	var kind: String = PIECES[p[0]].kind
+	if kind == "roof":
+		return ""
+	if _stands_at != Engine.get_process_frames():
+		_stands_at = Engine.get_process_frames()
+		_stands = []
+		for ch in ow._chunks.values():
+			for o: Vector3 in ch.obstacles:
+				_stands.append([Vector2(o.x, o.y), o.z])
+			for s in ch.solids:
+				# Boulders, but not the low ones a floor covers. Whole buildings stand in places that may not be built on.
+				if s[5] == 0.0 and s[7] + s[8] > Land.height(s[0], s[1]) + 0.5:
+					_stands.append([Vector2(s[0], s[1]), s[4] - Solids.BODY])
+	var half := Vector2(2, 2) if kind == "cell" else Vector2(0.6, 0.6)
+	if kind == "edge":
+		half = Vector2(2, 0.2) if int(p[3]) == 0 else Vector2(0.2, 2)
+	var c := centre(p)
+	for s in _stands:
+		var off: Vector2 = (s[0] - c).abs() - half
+		if off.x < s[1] and off.y < s[1] and off.max(Vector2.ZERO).length() < s[1] - 0.1:
+			return "A tree or a rock is in the way"
 	return ""
 
 
@@ -393,15 +470,33 @@ func swap(i: int, id: String) -> String:
 	for m in net:
 		if Run.mat(m) + int(net[m]) < 0:
 			return "Needs %d more %s" % [-int(net[m]) - Run.mat(m), Craft.MATS[m].name]
+	if _war():
+		var paid := {}
+		for m in net:
+			paid[m] = -int(net[m])
+		var no: String = _order({"do": "swap", "p": p.duplicate(), "id": id, "paid": paid, "own": _just_built(p)})
+		if no != "":
+			return no
 	for m in net:
 		Run.add_mat(m, int(net[m]))
 	for g in _placed:
 		var k := (g as Array).find(p)
 		if k >= 0:
 			g[k] = [id, p[1], p[2], p[3]]
-	Run.data.builds[i] = [id, p[1], p[2], p[3]]
+	if not _war():
+		Run.data.builds[i] = [id, p[1], p[2], p[3]]
 	_changed()
 	return ""
+
+
+## One of the clan's building orders, done here and asked of the server.
+func _order(c: Dictionary) -> String:
+	c["by"] = ow.clan.me()
+	return ow.clan.Clan.act(Run.data.clan, c, ow.clan.now())
+
+
+func _just_built(p: Array) -> bool:
+	return _placed.any(func(g): return p in g)
 
 
 func afford(id: String) -> bool:
@@ -477,7 +572,10 @@ func add(p: Array) -> String:
 func _pay(p: Array) -> void:
 	for m in PIECES[p[0]].cost:
 		Run.add_mat(m, -int(PIECES[p[0]].cost[m]))
-	(Run.data.builds as Array).append(p)
+	if _war():
+		_order({"do": "build", "p": p, "paid": PIECES[p[0]].cost})
+	else:
+		(Run.data.builds as Array).append(p)
 
 
 ## Take down the piece pointed at: its materials come back.
@@ -515,9 +613,20 @@ func take(i: int) -> String:
 		for q in list:
 			if PIECES[q[0]].kind == "roof" and _roof_needs(q, p):
 				return "Take the roof down first"
-	list.remove_at(i)
 	# Broken things give back less.
-	var left: float = ow.clan.harm.gone(slot(p)) if ow.clan != null else 1.0
+	var left := 1.0
+	if _war():
+		left = ow.clan.harm.kept(slot(p))
+		var paid := {}
+		for m in PIECES[p[0]].cost:
+			paid[m] = -floori(int(PIECES[p[0]].cost[m]) * left)
+		var no := _order({"do": "down", "p": p.duplicate(), "paid": paid, "own": _just_built(p)})
+		if no != "":
+			return no
+		ow.clan.harm.show_wear(self)
+	else:
+		list.remove_at(i)
+		left = ow.clan.harm.gone(slot(p)) if ow.clan != null else 1.0
 	for m in PIECES[p[0]].cost:
 		Run.add_mat(m, floori(int(PIECES[p[0]].cost[m]) * left))
 	_changed()
@@ -531,6 +640,7 @@ func toggle() -> void:
 		ow.clan.cancel()
 	if active:
 		Run.captions.append("Building: pick a piece, then PLACE in front of you. TAKE gives a piece's materials back." if Look.touch()
+			else "Building: X places, LT takes down. Hold R3 and use the right stick for the wheel." if Look.pad()
 			else "Building: click to place, drag to lay a run. Hold B or the right mouse button for the wheel.")
 	_run = []
 	_show_ghost()
@@ -572,11 +682,81 @@ func solids_near(x: float, z: float) -> Array:
 
 ## How far along from a to b (0 to 1, seen from above) a wall standing higher than `over` is met; 1 when none is.
 func sight(a: Vector2, b: Vector2, over: float) -> float:
-	var best := 1.0
+	if _eye != Vector3.INF:
+		clear_fight(null)  # the fight is over: this is the land's own camera
+	var plain := 1.0
 	for s in _screens:
 		if s[7] > over and absf(s[0] - a.x) < s[9] + 12.0 and absf(s[1] - a.y) < s[9] + 12.0:
+			plain = minf(plain, Solids.enter(s, a, b))
+	var best := plain
+	for s in _modelled:
+		if s[7] > over and absf(s[0] - a.x) < s[9] + 12.0 and absf(s[1] - a.y) < s[9] + 12.0:
 			best = minf(best, Solids.enter(s, a, b))
-	return best
+	# With the hero's back to a wall there is no room before it for a camera that still has the hero in its view. A modelled
+	# stretch gives way: it is not drawn while the camera looks in from where it stands. Any other wall keeps it close.
+	var part: bool = best < (0.32 if _parted else 0.25) and plain > PART_AT
+	_part_walls(a, a + (b - a) * (PART_AT + 0.06) if part else Vector2.INF)
+	return PART_AT + 0.06 if part else best
+
+
+## The modelled stretches near the line from the hero (`a`, seen from above) to the camera at `eye` are not drawn; all are
+## when `eye` is INF.
+func _part_walls(a: Vector2, eye: Vector2) -> void:
+	if eye == Vector2.INF and not _parted:
+		return
+	_parted = eye != Vector2.INF
+	for w in _stretches:
+		var o := Vector2(w[2].origin.x, w[2].origin.z)
+		var gone: bool = _parted and Geometry2D.get_closest_point_to_segment(o, a, eye).distance_to(o) < 2.7
+		if gone != w[3]:
+			w[3] = gone
+			w[0].set_instance_transform(w[1], w[2] * Transform3D(Basis.from_scale(Vector3.ONE * 0.001)) if gone else w[2])
+
+
+## While a duel is on, what is built between its camera and a fighter is not drawn: the fight is staged where the two meet,
+## so a wall, the gate or the banner's pole can stand in the way. A piece once hidden stays so until the fight is over (`d`
+## null), so nothing flickers as the camera moves.
+func clear_fight(d: Variant) -> void:
+	if d == null:
+		for i in _unseen:
+			_draw_piece(i, true)
+		_near = {}
+		_unseen = {}
+		_eye = Vector3.INF
+		return
+	var cam: Camera3D = ow.get_viewport().get_camera_3d()
+	if cam == null or cam.global_position.distance_to(_eye) < 0.03:
+		return
+	if _near.is_empty():
+		_part_walls(Vector2.ZERO, Vector2.INF)
+		for g in _parts:
+			var whole: AABB = (g[0].mesh as Mesh).get_aabb()
+			for j in (g[1] as PackedInt32Array).size():
+				var xf: Transform3D = g[0].get_instance_transform(j)
+				if xf.origin.distance_to(d.player.global_position) < 18.0:
+					var row: Array = _near.get_or_add(g[1][j], [(xf * whole).grow(0.1), []])
+					row[0] = row[0].merge((xf * whole).grow(0.1))
+					row[1].append([g[0], j, xf])
+	_eye = cam.global_position
+	var side := cam.global_basis.x * 0.45
+	var marks: Array = []
+	for f in [d.player] + d.foes.map(func(o): return o.node):
+		if is_instance_valid(f) and f.visible:
+			for h in [0.5, 1.6]:
+				var at_: Vector3 = f.global_position + Vector3(0, h, 0)
+				marks.append_array([at_ - side, at_ + side])
+	for i in _near:
+		if _unseen.has(i):
+			continue
+		var box: AABB = _near[i][0]
+		if box.grow(0.4).has_point(_eye) or marks.any(func(m): return box.intersects_segment(_eye, m)):
+			_unseen[i] = true
+			_draw_piece(i, false)
+
+
+func _draw_piece(i: int, on: bool) -> void:
+	for r in _near[i][1]:
+		r[0].set_instance_transform(r[1], r[2] if on else r[2] * Transform3D(Basis.from_scale(Vector3.ONE * 0.001)))
 
 
 ## The top of a built floor under (x, z), or -INF.
@@ -683,7 +863,7 @@ func _solids_of(p: Array) -> Array:
 			return [Solids.box(c.x - post.x, c.y - post.y, yaw, 0.6, thick, -INF, tall), Solids.box(c.x + post.x, c.y + post.y, yaw, 0.6, thick, -INF, tall)]
 		"vault":
 			return [Solids.box(c.x, c.y, int(p[3]) * PI * 0.5, 1.8, 1.1, -INF, b + 1.15)]
-		"tenshu":
+		"tenshu", "watch":
 			return _keep().solids(self, p)
 	return []
 
@@ -715,6 +895,8 @@ func _roof_foot(p: Array) -> float:
 	for q in Run.data.builds:
 		if WALLED.has(q[0]) and _edge_of(q, p[1], p[2]):
 			top = maxf(top, _base(q) + 3.0)
+	for q in others_walls.get(Vector2i(p[1], p[2]), []):
+		top = maxf(top, _base(q) + 3.0)
 	return top
 
 
@@ -729,7 +911,7 @@ func boxes(p: Array) -> Array:
 		out.append([mat, Transform3D(basis, at)])
 	var yaw := 0.0 if int(p[3]) == 0 else PI * 0.5
 	var up_to := _whole(p)
-	if up_to <= 0.0 and ORDER.has(p[0]):
+	if up_to <= 0.0 and (ORDER.has(p[0]) or CLAN_ORDER.has(p[0])):
 		# Down: a low heap, which is still there to point at and mend.
 		var stuff := "wallstone" if p[0] == "stone" else "thatch" if p[0] == "roof" else "wood"
 		for i in 4 if PIECES[p[0]].kind != "prop" else 1:
@@ -854,7 +1036,7 @@ func boxes(p: Array) -> Array:
 			add.call("wood", Vector3(c.x + out2.x, b + 5.1, c.y + out2.y), Vector3(1.4, 0.1, 0.1), turn)
 			add.call("cord", Vector3(c.x + out2.x, b + 3.6, c.y + out2.y), Vector3(1.0, 2.9, 0.06), turn)
 			# The clan's mask: a plain patch here, drawn finer on the desktop tier (Kit.town).
-			add.call("paper" if (Run.data.clan as Dictionary).is_empty() else "crest_" + String(Run.data.clan.mask), Vector3(c.x + out2.x, b + 4.1, c.y + out2.y), Vector3(0.6, 0.6, 0.1), turn)
+			add.call("crest_" + _crest if _crest != "" else "paper" if (Run.data.clan as Dictionary).is_empty() else "crest_" + String(Run.data.clan.mask), Vector3(c.x + out2.x, b + 4.1, c.y + out2.y), Vector3(0.6, 0.6, 0.1), turn)
 		"vault":
 			var face := int(p[3]) * PI * 0.5
 			add.call("plank", Vector3(c.x, b + 0.4, c.y), Vector3(1.7, 1.0, 1.0), face)
@@ -863,7 +1045,7 @@ func boxes(p: Array) -> Array:
 				var band := Vector2(sx2, 0).rotated(-face)
 				add.call("cord", Vector3(c.x + band.x, b + 0.62, c.y + band.y), Vector3(0.14, 1.12, 1.2), face)
 			add.call("paper", Vector3(c.x, b + 0.75, c.y), Vector3(0.3, 0.5, 1.22), face)
-		"bastion", "keepgate", "tenshu":
+		"bastion", "keepgate", "tenshu", "watch":
 			_keep().boxes(self, p, add)
 	return out
 
@@ -871,6 +1053,8 @@ func boxes(p: Array) -> Array:
 func _mat(key: String) -> Material:
 	if key.begins_with("crest_"):
 		key = "paper"
+	if key.begins_with("cord_"):  # another clan's
+		return _dyed(key, ow.clan.Clan.CORDS[key.trim_prefix("cord_")])
 	match key:
 		"cord": return _dyed("cord", cord)
 		"tile": return _dyed("tile", Color("#2C3557"))
@@ -895,6 +1079,13 @@ func _dyed(key: String, col: Color) -> Material:
 	return _dyes[key]
 
 
+func _theirs() -> Array:
+	var out: Array = []
+	for o in others:
+		out.append_array(o.pieces)
+	return out
+
+
 func _changed() -> void:
 	_rebuild()
 	ow._collect_ents()
@@ -902,6 +1093,41 @@ func _changed() -> void:
 		_plan = plan()
 		_show_ghost()
 	Run.save()
+
+
+## The camp's modelled pieces (overworld_clan_pieces.gd), in the cel look.
+var _pieces: GDScript
+
+
+## What is drawn for piece p of `list`: its model where there is one, in the clan's colour `hue`, else its boxes.
+func _drawn(p: Array, list: Array, hue: Color) -> Array:
+	if not camp_piece(p) or not Look.cel():
+		return boxes(p)
+	if _pieces == null:
+		_pieces = load("res://scripts/overworld_clan_pieces.gd")
+	if not _pieces.OF.has(p[0]):
+		return boxes(p)
+	# Out is away from the banner in the middle of the piece's own land.
+	var o := centre(p)
+	var way := Vector2(0, 1)
+	var near := INF
+	for q in list:
+		if q[0] == "standard" and centre(q).distance_to(o) < near:
+			near = centre(q).distance_to(o)
+			way = o - centre(q)
+	var mask: String = _crest if _crest != "" else (Run.data.clan as Dictionary).get("mask", "fox")
+	var out: Array = _pieces.parts(self, p, way, hue, mask)
+	# On cloth the clan's mask is painted, where the boxes have a plain patch.
+	if p[0] == "standard" and _whole(p) > 0.0 or p[0] == "tenshu" and _whole(p) >= 1.0:
+		var crest: Array = boxes(p).filter(func(bx): return bx[0] == "paper" or bx[0].begins_with("crest_"))
+		if not crest.is_empty():
+			out.append(["piece_crest_%s_x" % mask, crest[-1][1] * Transform3D(Basis.from_scale(Vector3(1, 1, 1.9) if p[0] == "standard" else Vector3(0.9, 0.9, 1)))])
+	return out
+
+
+## Whether p is one of the clan's own pieces, rather than a homestead's.
+static func camp_piece(p: Array) -> bool:
+	return not ORDER.has(p[0])
 
 
 ## Rebuild the batches, blockers, floor tops and stations from Run.data.builds.
@@ -916,33 +1142,61 @@ func _rebuild() -> void:
 	for p in camp:
 		if not own.has(slot(p)):  # what the player built there first stays
 			list.append(p)
+	var mine := list.size()
+	var whose: Array = []
+	for o in others:
+		for p in o.pieces:
+			list.append(p)
+			whose.append(o.state)
 	if not list.is_empty():
 		_root = Node3D.new()
 		ow.add_child(_root)
 	_blocks = {}
 	_floors = {}
 	_screens = []
+	_stretches = []
+	_parted = false
+	_modelled = []
+	clear_fight(null)
+	_parts = []
 	ents = []
-	for p in list:
+	others_walls = {}
+	var roofed := {}
+	for i in list.size():
+		var p: Array = list[i]
 		if PIECES[p[0]].kind == "cell":
 			var hs := _heights(p)
 			_floors[Vector2i(p[1], p[2])] = hs.y + 0.15
+		elif p[0] == "roof" and _whole(p) > 0.0:
+			roofed[Vector2i(p[1], p[2])] = true
+		elif i >= mine and WALLED.has(p[0]):
+			for at_ in _cells_by(p):
+				others_walls.get_or_add(at_, []).append(p)
 	var groups := {}
+	var whose_part := {}
+	var walls := {}
 	for i in list.size():
 		var p: Array = list[i]
 		var def: Dictionary = PIECES[p[0]]
-		for bx in boxes(p):
-			if not groups.has(bx[0]):
-				groups[bx[0]] = []
-			groups[bx[0]].append(bx[1])
+		_crest = "" if i < mine else String(whose[i - mine].mask)
+		var drawn := _drawn(p, list, cord if i < mine else ow.clan.Clan.CORDS[whose[i - mine].cord])
+		if def.kind == "edge" and String(drawn[0][0]).begins_with("piece_"):
+			walls[drawn[0][1]] = true
+		for bx in drawn:
+			var key: String = bx[0] if i < mine or bx[0] != "cord" else "cord_" + String(whose[i - mine].cord)
+			if not groups.has(key):
+				groups[key] = []
+			groups[key].append(bx[1])
+			(whose_part.get_or_add(key, []) as Array).append(i)
+		_crest = ""
 		var c := centre(p)
 		var k := Vector2i(floori(c.x / CELL), floori(c.y / CELL))
 		if not _blocks.has(k):
 			_blocks[k] = []
 		var solid := _solids_of(p)
 		_blocks[k].append_array(solid)
-		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not list.any(func(q): return q[0] == "roof" and _whole(q) > 0.0 and _edge_of(p, q[1], q[2])):
-			_screens.append_array(solid)
+		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not _cells_by(p).any(func(at_): return roofed.has(at_)):
+			(_modelled if String(drawn[0][0]).begins_with("piece_") else _screens).append_array(solid)
 		if def.has("station") and _whole(p) > 0.0:
 			ents.append({"id": "build_%d_%d" % [p[1], p[2]], "type": "station", "skill": def.station, "label": def.label,
 				"pos": Vector3(c.x, _base(p), c.y), "height": 1.6, "node": null})
@@ -950,14 +1204,28 @@ func _rebuild() -> void:
 		var xfs: Array = groups[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
+		var model: bool = key.begins_with("piece_")
+		# On the desktop tier roofs are tiled and flags crested: the same boxes, another mesh.
+		var fine: Array = Kit.town().piece(key) if Kit.dressed() and not model else []
+		mm.mesh = _pieces.mesh(key) if model else fine[0] if not fine.is_empty() else Kit.mesh("hip" if key == "skirt" else key if key == "hip" else "block")
 		mm.instance_count = xfs.size()
 		for j in xfs.size():
 			mm.set_instance_transform(j, xfs[j])
+		_parts.append([mm, PackedInt32Array(whose_part[key])])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = _mat(key)
+		mmi.material_override = Kit.baked_mat() if model else fine[1] if not fine.is_empty() else _mat(key)
+		if model:
+			mmi.material_overlay = _pieces.line()
+			for j in xfs.size():
+				if walls.has(xfs[j]):
+					_stretches.append([mm, j, xfs[j], false])
 		_root.add_child(mmi)  # (groups is empty when _root is null)
+
+
+## The two cells an edge stands between.
+static func _cells_by(p: Array) -> Array:
+	return [Vector2i(p[1], p[2]), Vector2i(p[1], p[2] - 1) if int(p[3]) == 0 else Vector2i(p[1] - 1, p[2])]
 
 
 ## The see-through piece where PLACE would put it: green when it may go there, red when not.

@@ -4,12 +4,14 @@ extends RefCounted
 ## rules are clan.gd's; this asks the land whether a square will do, hands the camp's pieces to overworld_build.gd, which
 ## draws them and makes them solid, and moves goods between the bag and the vault.
 
+const Look := preload("res://scripts/look.gd")
 const Clan := preload("res://scripts/clan.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Mats := preload("res://scripts/mats.gd")
 ## Where the vault may stand, from the middle of the square: the first place nothing is in the way.
 const VAULT_AT := [Vector2(-4, 3), Vector2(4, 3), Vector2(-4, -3), Vector2(4, -3), Vector2(-6, 0), Vector2(6, 0), Vector2(0, 6), Vector2(0, -6), Vector2(-7, 7), Vector2(7, 7), Vector2(-7, -7), Vector2(7, -7)]
 
+var beside: Array = []  # while more land is chosen from the clan's own: the free squares that touch it
 var ow: Node
 ## The vault and the banner, as land entities (Overworld._collect_ents adds them).
 var ents: Array = []
@@ -19,6 +21,10 @@ var planting := false
 var plans: RefCounted
 ## What raids break, and its mending (overworld_clan_harm.gd).
 var harm: RefCounted
+## Land past the home square, and the band that may take it (overworld_clan_land.gd).
+var land: RefCounted
+## Choosing one more square, not the first.
+var more := false
 var draft := {}
 var square: Array = []
 var why := ""
@@ -32,11 +38,13 @@ var _ghost_mat: StandardMaterial3D
 func _init(owner_world: Node) -> void:
 	ow = owner_world
 	harm = (load("res://scripts/overworld_clan_harm.gd") as GDScript).new(self)
+	land = (load("res://scripts/overworld_clan_land.gd") as GDScript).new(self)
 	plans = (load("res://scripts/overworld_clan_plans.gd") as GDScript).new(self)
 
 
 func load_saved() -> void:
 	Run.data.clan = Clan.clean(Run.data.clan)
+	Run.data.rival = Clan.clean(Run.data.rival)
 	_show()
 
 
@@ -60,9 +68,15 @@ static func now() -> int:
 	return int(Time.get_unix_time_from_system())
 
 
-## Whether a land entity stays: wild things do not live inside a camp's fence.
+## Whether a land entity stays: wild things do not live inside a camp's fence, nor come near it on the raid test's save.
 func keep(e: Dictionary) -> bool:
-	if not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 1.5):
+	if e.type in ["foe", "beast"] and e.has("home") and ow.raid != null and ow.raid.guards_land(e.home):
+		pass
+	elif not has() or not e.type in ["foe", "beast"] or not e.has("home") or not Clan.holds(state(), e.home.x, e.home.z, 90.0 if ow.raid != null else 1.5):
+		if e.has("home") and e.type in ["foe", "beast"] and home(e.pos) and not home(e.home):
+			e.pos = e.home  # it stood here before the camp did
+			if e.get("node") != null:
+				(e.node as Node3D).position = e.pos
 		return true
 	if e.get("node") != null:
 		(e.node as Node).queue_free()
@@ -70,14 +84,20 @@ func keep(e: Dictionary) -> bool:
 	return false
 
 
+## Whether (x, z) is inside the camp's fence, where wild things neither come nor pick a fight, whatever way in is open.
+func home(at: Vector3) -> bool:
+	return has() and Clan.holds({"claims": state().claims.slice(0, 1)}, at.x, at.z)
+
+
 ## Put the camp on the land, or take it off.
 func _show() -> void:
 	ents = []
-	if not has() and ow.build == null:
+	if not has() and ow.build == null and land.camps().is_empty():
 		return
 	var b: Variant = ow.builder()
 	b.camp = Clan.camp(state()) if has() else []
 	b.cord = Clan.CORDS[state().cord] if has() else b.cord
+	b.others = land.camps()
 	harm.show_wear(b)
 	b._rebuild()
 	for p in b.camp:
@@ -88,12 +108,14 @@ func _show() -> void:
 				"pos": Vector3(c.x, b._base(p), c.y), "height": 1.9 if vault else 6.2, "node": null})
 	ow._collect_ents()
 	plans.draw()
+	land.draw()
 
 
 ## ---- Choosing the land
 
 
-func start(name: String, mask: String, cord: String) -> void:
+func start(name: String, mask: String, cord: String, more_ := false) -> void:
+	more = more_
 	draft = {"name": name, "mask": mask, "cord": cord}
 	if ow.build != null:
 		ow.build.active = false
@@ -105,6 +127,7 @@ func start(name: String, mask: String, cord: String) -> void:
 
 func cancel() -> void:
 	planting = false
+	more = false
 	if _ghost != null:
 		_ghost.queue_free()
 		_ghost = null
@@ -122,6 +145,7 @@ func tick() -> void:
 	if has():
 		_hammer()
 		plans.tick()
+	land.tick()
 	if not planting:
 		return
 	square = Clan.square_at(ow.hero_pos.x, ow.hero_pos.z)
@@ -131,15 +155,18 @@ func tick() -> void:
 		return
 	_next = Time.get_ticks_msec() + 700
 	var was := why
-	why = site_why(square)
+	why = land.why_not(square) if more else site_why(square)
 	if key == _key and was == why:
 		return
+	beside = land.around().filter(func(q: Array) -> bool: return land.why_not(q) == "") if more and land.owner(square) == "ours" else []
 	_key = key
 	_draw_ghost()
 
 
 ## "" when the square may be claimed, else why not.
 func site_why(q: Array) -> String:
+	if land.owner(q) == "rival":
+		return "%s holds this land" % land.holder(q).name
 	var a := Vector2(q[0], q[1]) * Clan.SQUARE
 	for i in 11:
 		for j in 11:
@@ -182,16 +209,35 @@ func _vault_at(q: Array) -> Array:
 	return []
 
 
+## Whether to show the choosing as going well: the square is free, or free ones beside the clan's land are marked.
+func good() -> bool:
+	return why == "" or not beside.is_empty()
+
+
 func prompt() -> String:
+	if more:
+		return land.prompt()
 	return "PLANT BANNER" if why == "" else "BLOCKED"
 
 
+func hint() -> String:
+	if not beside.is_empty():
+		return Look.keyed("It lies beside your own. Press {E} there to claim it.") if not Look.touch() else "It lies beside your own. Tap CLAIM there."
+	if more and why == "":
+		return "A clan's land need not be walled."
+	return "Walk to a square that touches your land." if more else "Walk to the land you want. The gate faces the way you look."
+
+
 func status() -> String:
+	if more:
+		return land.status()
 	return "This land is free: plant your banner" if why == "" else why
 
 
 ## Plant the banner on the square the hero is in: the clan, its land and its camp, at once. Returns "" or why not.
 func plant() -> String:
+	if more:
+		return land.take()
 	var no := site_why(square)
 	if no == "":
 		var v := _vault_at(square)
@@ -228,6 +274,11 @@ func leave() -> String:
 	_show()
 	Run.save()
 	return ""
+
+
+## A member who does not lead goes their own way. Returns "" or why not.
+func quit() -> String:
+	return Clan.act(Run.data.clan, {"do": "quit", "by": me()}, now())
 
 
 ## The leader lets a member take from the vault, or stops it. Returns "" or why not.
@@ -303,6 +354,19 @@ func raise_one(p: Array, what: int) -> String:
 
 
 ## Everything the vault can pay for: the next material for each stretch that is behind (the ring's stage says which).
+## What the next stretch costs when the vault cannot pay for a single one, else {}.
+func short_of() -> Dictionary:
+	var to := int(state().stage) + 1
+	var out := {}
+	for k in Clan.edge(state()):
+		if to >= Clan.TIERS.size() or Clan.wall(state(), k)[0] >= to:
+			continue
+		out = Clan.price(state(), k, to)
+		if out.keys().all(func(id: String) -> bool: return int(state().vault.items.get(id, 0)) >= int(out[id])):
+			return {}
+	return out
+
+
 func raise_all() -> String:
 	return "The walls are as strong as anyone knows how to build" if int(state().stage) >= Clan.TIERS.size() - 1 else _pay_for(Clan.edge(state()), int(state().stage))
 
@@ -407,13 +471,21 @@ func _draw_ghost() -> void:
 		_ghost.queue_free()
 		_ghost = null
 	var v := _vault_at(square)
-	if v.is_empty():
+	if v.is_empty() and not more:
 		v = [int((square[0] + 0.5) * Clan.SQUARE) + 4, int((square[1] + 0.5) * Clan.SQUARE) + 3]
 	var b: Variant = ow.builder()
 	var xfs: Array = []
-	for p in Clan.camp({"claims": [square], "gate": _gate(), "vault": {"at": v}}):
-		for bx in b.boxes(p):
-			xfs.append(bx[1])
+	if more:
+		var part: Array = land.posts([square] if beside.is_empty() else beside)
+		if not beside.is_empty():  # seen from inside the walls: poles that stand well over them
+			for i in part[0].size():
+				var foot: Vector3 = part[0][i].origin - Vector3(0, part[0][i].basis.y.length() * 0.5, 0)
+				part[0][i] = Transform3D(Basis.from_scale(Vector3(0.22, 6.0, 0.22)), foot + Vector3(0, 3.0, 0))
+		xfs = part[0] + part[1]
+	else:
+		for p in Clan.camp({"claims": [square], "gate": _gate(), "vault": {"at": v}}):
+			for bx in b.boxes(p):
+				xfs.append(bx[1])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = Kit.mesh("block")
@@ -425,14 +497,15 @@ func _draw_ghost() -> void:
 	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if _ghost_mat == null:
 		_ghost_mat = Mats.fresh({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA})
-	_ghost_mat.albedo_color = Color(0.35, 1.0, 0.6, 0.4) if why == "" else Color(1.0, 0.3, 0.25, 0.4)  # after it is made: the cel look would grey it
+	_ghost_mat.albedo_color = Color(0.35, 1.0, 0.6, 0.4) if good() else Color(1.0, 0.3, 0.25, 0.4)  # after it is made: the cel look would grey it
 	_ghost.material_override = _ghost_mat
 	ow.add_child(_ghost)
 
 
 ## The clan's land on the map: its square in its cord's colour, and its name. `at` turns a place into a point on the map.
 func draw_mark(h: WorldHud, at: Callable) -> void:
-	for q in state().claims:
+	land.draw_mark(h, at)
+	for q in state().get("claims", []).slice(0, 1):
 		var p0: Vector2 = at.call(q[0] * Clan.SQUARE, q[1] * Clan.SQUARE)
 		var p1: Vector2 = at.call((q[0] + 1) * Clan.SQUARE, (q[1] + 1) * Clan.SQUARE)
 		var c := (p0 + p1) * 0.5

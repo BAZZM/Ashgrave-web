@@ -149,35 +149,47 @@ it. While it is open the scene under it is switched off (its HUD reads every tap
 keep running. It also shows the build and has CHECK FOR UPDATES. `Quality.desk_set` and `Quality.set_high` (quality.gd)
 are how the choices reach the game; both do nothing on the web.
 
-## Gamepad (13 Dec)
+## Keyboard alone (23 Dec)
 
-`game/scripts/desk_pad.gd`. The HUDs read keys and taps, so the pad is turned into those and no HUD was changed.
+On any page the arrows move a jade ring between what can be pressed, Enter, Space or E press it, Page Up and Page Down turn
+pages, Escape closes (`world_hud_keys.gd`, on the web too). A new page needs its line in `desk_spots.gd`, which the gamepad
+reads as well. In a conversation E, Space or Enter go on. In a duel the arrows are swipes, as in
+the halls' puzzles (a cut, a parry, the finishing blow), A and D dodge, Space blocks and TAB faces the next foe (`hud.gd`).
 
-| | Walking (the land, the tower) | In a duel |
-|---|---|---|
-| Left stick | walk | flick left or right: dodge |
-| Right stick | turn the camera | flick: attack that way (a swipe) |
-| A | jump (land), act (tower), begin on the title | block while held; begin, and leave the result |
-| B | dash; closes an open screen | ranged attack |
-| X | act (talk, gather, enter) | attack |
-| Y | bag | super |
-| LB, RB | map, skills | dodge left, right |
-| LT, RT | | potion, spell |
-| Stick clicks | journal (left), build (right; hold it and push the right stick for the build wheel) | |
-| Start | close a screen | pause |
-| Select | settings | settings |
-| D-pad | the pointer | dodge left, right; the pointer in its menus |
+## Gamepad (13 Dec, menus 23 Dec)
 
-**Menus.** The d-pad moves a pointer (the mouse cursor) and A clicks where it is, which works every screen the mouse
-works: bag, map, skills, crafting, shops, talk, the duel's pause menu and result. The left stick or B puts the pointer
-away. The settings screen is worked directly (d-pad up and down, A, left and right, B to close). Not done: stepping
-from button to button inside the game's own screens (they are drawn, not made of buttons) and button pictures on screen; the first is the real "Steam Deck verified" job.
+`game/scripts/desk_pad.gd`. The HUDs read keys and taps, so the pad is turned into those.
 
-Checked 13 Dec with `--padtest` (`desk_test.gd`): no pad can be plugged into the build machine, so it sends pad
-events through the engine's input and checks what the game did: begin, skip the opening, walk, turn, bag, map, the
-pointer, a click that opens the settings, stepping and closing them, then a duel (start, block, pause, and the attack,
-dodge, spell, super and ranged buttons without an error). All pass. Not checked: a real pad in a real hand (stick
-dead zones, how fast the camera should turn: `DEAD`, `TURN` and `POINTER` at the top of the script).
+| | Walking (the land, the tower) | A raider or guard near | In a duel | On an open screen |
+|---|---|---|---|---|
+| Left stick | walk | walk | flick left or right: dodge | jump to the next thing that way |
+| Right stick | turn the camera | turn the camera | flick: attack that way | move the pointer freely |
+| A | jump (land), act (tower) | jump | block while held; begin, leave the result | press |
+| B | dash | dash | ranged attack | close |
+| X | act (talk, gather, plant, place) | act | attack | |
+| Y | bag | arrow | super | |
+| LB, RB | map, skills | guard (held), heavy | dodge left, right | page back, on; the mouse wheel elsewhere |
+| LT, RT | take a built piece down (LT) | deflect, strike | potion, spell | |
+| Stick clicks | journal (left), build (right; held with the right stick: the build wheel) | slam (left) | | |
+| Start | the row of seals along the top; stops building or planting | same | pause | close |
+| Select | settings | settings | settings | settings |
+| D-pad | up clan, left moves, right the job, down puts a hint away | same | dodge left, right | jump to the next thing that way |
+
+**Menus.** `desk_spots.gd` lists what can be pressed on the open screen, asked of the screen's own rectangles, and the
+pointer (the mouse cursor, with a jade ring) jumps between those. It starts on the first when a screen is opened with the
+pad. A new screen needs a line there, or a `spots()` of its own as the map has. Where there is nothing listed (the duel's
+pause and result) the d-pad moves the pointer freely.
+
+**Prompts.** `Look.key("E")` gives the name of the pad's button while the pad was the last thing used, and the key's
+otherwise; `Look.keyed("Press {C}")` does it inside a line of text. The table is `PAD_KEYS` in `look.gd`. The names are an
+Xbox pad's: a PlayStation pad works but reads A, B, X, Y.
+
+**Checks.** No pad can be plugged into the build machine, so `desk_test.gd` sends pad events through the engine's input:
+`--padtest` plays the opening, the settings and a duel; `--keytest` with `--start=act2 --start-fresh`
+wins a group duel by the keys alone; `--menutest` with `--start=act2 --start-fresh --at=72,30,0` opens
+every menu, asks that every point can be reached with the d-pad, founds a clan and uses its vault (`--shots=<folder>` saves
+pictures with the points marked); `--menutest --start=raid --raid-in=3` checks the fight's buttons. Not checked: a real pad in a real
+hand (stick dead zones, how fast the camera and the pointer go: `DEAD`, `TURN`, `FREE`, `AGAIN` at the top of the script).
 
 ## The icon and the installer (13 Dec)
 

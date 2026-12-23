@@ -11,6 +11,8 @@ const FLOOR := 3.9
 const LOWER := [5.2, 4.1, 2.7]
 const UPPER := [3.6, 7.3, 2.3]
 const TOP := 11.6
+## The floor of a watchtower.
+const DECK := 3.6
 
 
 ## How much of the keep shows: 0 down, 1 legs, 2 the lower storey, 3 the upper one, 4 whole.
@@ -24,6 +26,7 @@ static func boxes(b: Variant, p: Array, add: Callable) -> void:
 		"bastion": _wall(b, p, add)
 		"keepgate": _gate(b, p, add)
 		"tenshu": _tower(b, p, add)
+		"watch": _watch(b, p, add)
 
 
 ## A leaning stone foot, plaster between iron-shod timbers, and a tiled cap.
@@ -117,7 +120,7 @@ static func _tower(b: Variant, p: Array, add: Callable) -> void:
 	var turn := int(p[3]) * PI * 0.5
 	var out := Vector2(0, -1).rotated(int(p[3]) * PI * 0.5) * (float(LOWER[0]) * 0.5 + 0.16)
 	add.call("cord", Vector3(c.x + out.x, base + 5.35, c.y + out.y), Vector3(1.3, 2.2, 0.08), turn)
-	add.call("crest_" + String(Run.data.clan.mask) if not (Run.data.clan as Dictionary).is_empty() else "paper", Vector3(c.x + out.x, base + 5.6, c.y + out.y), Vector3(0.9, 0.9, 0.14), turn)
+	add.call("crest_" + b._crest if b._crest != "" else "crest_" + String(Run.data.clan.mask) if not (Run.data.clan as Dictionary).is_empty() else "paper", Vector3(c.x + out.x, base + 5.6, c.y + out.y), Vector3(0.9, 0.9, 0.2), turn)
 
 
 ## Plaster walls in a timber frame, with paper windows lit from inside.
@@ -138,9 +141,37 @@ static func _storey(c: Vector2, base: float, st: Array, add: Callable) -> void:
 			add.call("fire", Vector3(at.x, mid + 0.15, at.y), Vector3(w * 0.17, st[2] * 0.34, 0.1), yaw)
 
 
+## A clan's watchtower: crossed legs, a railed floor above the timber wall's top, and a tiled hat. Broken, it loses the hat first.
+static func _watch(b: Variant, p: Array, add: Callable) -> void:
+	var c: Vector2 = b.centre(p)
+	var base: float = b._base(p)
+	var stand: float = b._whole(p)
+	var deck := DECK * stand
+	for x in [-0.95, 0.95]:
+		for z in [-0.95, 0.95]:
+			var foot := Land.height(c.x + x, c.y + z) - 0.3
+			var top := base + (deck if stand < 1.0 else DECK + 1.9)
+			add.call("wood", Vector3(c.x + x, (foot + top) * 0.5, c.y + z), Vector3(0.24, top - foot, 0.24))
+	for side in [-1.0, 1.0]:
+		add.call("wood", Vector3(c.x, base + deck * 0.45, c.y + side * 0.95), Vector3(0.14, 0.14, 2.3), PI * 0.5, side * 0.6)
+		add.call("wood", Vector3(c.x + side * 0.95, base + deck * 0.45, c.y), Vector3(0.14, 0.14, 2.3), 0.0, side * 0.6)
+	add.call("plank", Vector3(c.x, base + deck, c.y), Vector3(2.5, 0.2, 2.5))
+	if stand < 0.7:
+		return
+	for side in [-1.0, 1.0]:
+		add.call("plank", Vector3(c.x, base + deck + 0.5, c.y + side * 1.15), Vector3(2.4, 0.75, 0.1))
+		add.call("plank", Vector3(c.x + side * 1.15, base + deck + 0.5, c.y), Vector3(0.1, 0.75, 2.4))
+		if stand >= 1.0:
+			add.call("cord", Vector3(c.x + side * 1.22, base + deck + 0.35, c.y), Vector3(0.06, 1.2, 0.7))
+	if stand >= 1.0:
+		add.call("hip", Vector3(c.x, base + DECK + 1.9, c.y), Vector3(2.3, 1.2, 2.3))
+
+
 static func solids(b: Variant, p: Array) -> Array:
 	var c: Vector2 = b.centre(p)
 	var base: float = b._base(p)
+	if p[0] == "watch":
+		return [Solids.box(c.x, c.y, 0.0, 2.1, 2.1, -INF, base + DECK * b._whole(p) + 0.1)]
 	var out: Array = []
 	for x in [-LEG, LEG]:
 		for z in [-LEG, LEG]:

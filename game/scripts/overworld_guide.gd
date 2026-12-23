@@ -15,6 +15,7 @@ extends RefCounted
 ## The HUD reads `line()` for the words under the tracker and `map_route()` for the map.
 
 const Mats := preload("res://scripts/mats.gd")
+const Look := preload("res://scripts/look.gd")
 
 const WISPS := 12
 const GAP := 3.0
@@ -23,12 +24,13 @@ const NEAR := 9.0
 const STEP := 4.0
 ## A metre off the road counts this many on it, so the trail takes a road that goes roughly the right way.
 const OFF_ROAD := 1.35
-const EMBER := Color("#FF6A1A")
-const GOLD := Color("#F2B33D")
+const EMBER := Color("#FFB347")
+const GOLD := Color("#FFE3A0")
 
 ## Where a region's foes are looked for when none is in sight.
 const ANCHORS := {"meadow": Vector2(8, -62), "forest": Vector2(-110, -8), "marsh": Vector2(-60, 118),
-	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150)}
+	"quarry": Vector2(126, -30), "ruins": Vector2(126, -160), "ashlands": Vector2(-20, -150),
+	"spa": Vector2(330, 62), "dale": Vector2(270, 40), "moor": Vector2(340, 150)}
 ## Where a gathered material is found (the rest come from foes: loot.json).
 const MAT_AT := {"marigold": Vector2(30, 80), "bogroot": Vector2(-60, 118), "copper_ore": Vector2(120, -10),
 	"iron_ore": Vector2(140, -30), "oak_log": Vector2(-80, 2), "pine_log": Vector2(-140, -8), "trout": Vector2(88, 113.5),
@@ -42,6 +44,8 @@ var _goal := {}
 var _goal_rev := -1
 ## A temporary detour. Leave the story selection and saved guide preference alone.
 var job := ""
+## A hall's door ("hall_<id>") the trail leads to for now, asked for by a tap on its mark on the map; "" for the story.
+var hall := ""
 var _was_on := false
 var _path := PackedVector2Array()
 var _path_t := 9.0
@@ -73,6 +77,16 @@ func toggle() -> void:
 	Run.captions.append("The embers lead on." if on else "The embers rest. (G wakes them.)")
 
 
+## The trail to a hall's door, or back to the story when it already leads there.
+func lead_to(key: String) -> void:
+	if job != "":
+		toggle_job()
+	hall = "" if hall == key else key
+	on = on or hall != ""
+	_goal_rev = -1
+	Run.captions.append("The embers lead to the red gate. Tap its mark again for your story." if hall != "" else "Back to the story.")
+
+
 # ---------------------------------------------------------------- where the story points
 
 ## The quest the trail follows: the first open main-line quest, else the first one that can be taken, else the
@@ -92,7 +106,7 @@ static func _place(id: String) -> Dictionary:
 	for pl in Land.PLACES:
 		if pl.id == id:
 			return pl
-	return {}
+	return (load("res://scripts/dungeon_gate.gd") as GDScript).call(&"place", id) if id.begins_with("hall_") else {}
 
 
 static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
@@ -116,7 +130,7 @@ static func _foe(foe: String, quest_id: String) -> Dictionary:
 		var row: Dictionary = rows[foe]
 		return _at_place(str(row.get("place", "")), quest_id, str(row.get("name", "")))
 	for b in Land.BIOMES:
-		if Land.BIOMES[b].foe == foe or Land.BIOMES[b].get("alt", "") == foe:
+		if b == Land.biome_of(foe):
 			if ANCHORS.has(b):
 				return {"quest": quest_id, "pos": ANCHORS[b], "label": str(Land.BIOMES[b].name), "r": 26.0, "foe": foe}
 	return {}
@@ -154,6 +168,8 @@ static func goal() -> Dictionary:
 			return _npc(Quests.step_to(st), id)
 		"reach":
 			return _at_place(str(st.place), id)
+		"clear":
+			return _at_place("hall_" + str(st.hall), id)
 		"kill":
 			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
 		"find", "win":
@@ -320,7 +336,7 @@ func current() -> Dictionary:
 		return _job_goal()
 	if _goal_rev != Quests.rev:
 		_goal_rev = Quests.rev
-		_goal = goal()
+		_goal = goal() if hall == "" else _at_place(hall, "")
 		_path_t = 9.0
 	return _goal
 
@@ -339,7 +355,7 @@ func line() -> String:
 	if g.is_empty():
 		return ""
 	if not on:
-		return "The embers rest  (G)"
+		return "The embers rest" if Look.pad() else "The embers rest  (G)"
 	if _path.is_empty():
 		return str(g.label)
 	var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)

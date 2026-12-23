@@ -1,9 +1,10 @@
 extends RefCounted
 ## ---- Clan test (tools/check.js scenario `clan`): `--autoplay=gather --clan-test`. Asks how much of the land may be
 ## claimed, plants a banner through overworld_clan.gd, then checks the camp (fence, gate, vault), the vault's rules, a save
-## round trip, the walls raised, broken and mended, the keep over the vault, a plan kept, stamped and raised, buildings shot at, broken and mended, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
+## round trip, the walls raised, broken and mended, the keep over the vault, a plan kept, stamped and raised, buildings shot at, broken and mended, watchtowers, and giving the land up. Prints "CLAN <name> ok=" per check and "CLAN done" ("CLAN fail ..." when no land is found).
 
 const Clan := preload("res://scripts/clan.gd")
+const Solids := preload("res://scripts/solids.gd")
 
 var bots
 var ow
@@ -36,8 +37,10 @@ func _rules() -> void:
 	short.name = "x"
 	var no_name: String = Clan.act(s, short, 100)
 	var founded: String = Clan.act(s, f, 100)
+	var pieces: Dictionary = (load("res://scripts/overworld_build.gd") as GDScript).PIECES
+	_say("prices", Clan.COST.keys().all(func(k): return pieces[k].cost == Clan.COST[k]) and Clan.COST.size() == (load("res://scripts/overworld_build.gd") as GDScript).ORDER.size() + 1)
 	var twice: String = Clan.act(s, f, 101)
-	s.members.b = {"name": "B", "rank": "member", "take": false}
+	s.members.b = {"name": "B", "rank": "member", "take": false, "power": 300}
 	var put: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 30}, 102)
 	var full: String = Clan.act(s, {"do": "put", "by": "b", "id": "oak_log", "n": 171}, 103)
 	var held: String = Clan.act(s, {"do": "take", "by": "b", "id": "oak_log", "n": 5}, 104)
@@ -61,6 +64,40 @@ func _rules() -> void:
 	var not_yours: String = Clan.act(s, {"do": "leave", "by": "b"}, 108)
 	_say("rules", no_name != "" and founded == "" and twice != "" and s.name == "Low Moon" and put == "" and full != "" and held != "" and stranger != "" and less != ""
 		and took == "" and s.vault.items.is_empty() and s.log.size() == 2 and not_yours != "" and s.safe_until == 100 + Clan.SAFE, "name='%s' log=%s" % [s.name, s.log])
+
+
+## Power, more land, and taking it: the rules alone.
+func _power_rules() -> void:
+	var s := {}
+	Clan.act(s, {"do": "found", "by": "a", "by_name": "A", "name": "Low Moon", "mask": "fox", "cord": "pine", "square": [0, 0], "gate": 0, "vault_at": [5, 5]}, 0)
+	var far: String = Clan.act(s, {"do": "claim", "by": "a", "square": [2, 0]}, 1)
+	var held: String = Clan.act(s, {"do": "claim", "by": "a", "square": [1, 0], "taken": [[1, 0]]}, 1)
+	var one: String = Clan.act(s, {"do": "claim", "by": "a", "square": [1, 0]}, 1)
+	var two: String = Clan.act(s, {"do": "claim", "by": "a", "square": [2, 0]}, 1)
+	var weak: String = Clan.act(s, {"do": "claim", "by": "a", "square": [3, 0]}, 1)
+	var cut: String = Clan.act(s, {"do": "unclaim", "by": "a", "square": [1, 0]}, 1)
+	var home: String = Clan.act(s, {"do": "unclaim", "by": "a", "square": [0, 0]}, 1)
+	_say("grow", far != "" and held != "" and one == "" and two == "" and weak != "" and cut != "" and home != "" and s.claims == [[0, 0], [1, 0], [2, 0]] and Clan.room(s) == 400, "weak='%s'" % weak)
+	var b := Clan.band("Ashen Kite", "fox", "indigo", 0)
+	var strong: String = Clan.overclaim(b, s, [2, 0], 2)
+	s.harm = {"p|50|10|0": ["fire", 10, 10], "edge|1|1|0": ["wall", 10, 10], "post": ["standard", 10, 10]}
+	s.site = [["fire", 50, 10, 0], ["wall", 1, 1, 0]]
+	Clan.act(s, {"do": "died", "by": "a"}, 3)
+	var inner: String = Clan.overclaim(b, s, [1, 0], 4)
+	var took: String = Clan.overclaim(b, s, [2, 0], 4)
+	var enough: String = Clan.overclaim(b, s, [1, 0], 5)
+	_say("overclaim", strong != "" and inner != "" and took == "" and enough != "" and s.claims == [[0, 0], [1, 0]] and b.claims == [[2, 0]] and s.harm.keys() == ["edge|1|1|0", "post"] and s.site == [["wall", 1, 1, 0]]
+		and s.log[-1] == [4, "Ashen Kite", "seized", "land", 1], "harm=%s site=%s" % [s.harm.keys(), s.site])
+	var back: String = Clan.overclaim(s, b, [2, 0], 6)
+	for i in 4:
+		Clan.act(b, {"do": "died", "by": "band"}, 6)
+	var short: String = Clan.overclaim(s, b, [2, 0], 6)
+	Clan.act(s, {"do": "rest", "by": "a", "n": 9999}, 7)
+	var again: String = Clan.overclaim(s, b, [2, 0], 8)
+	var kept: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(b)))
+	var old: Dictionary = s.duplicate(true)
+	old.members.a.erase("power")
+	_say("back", back != "" and short != "" and again == "" and b.claims.is_empty() and Clan.power(s) == 500 and Clan.power(b) == 0 and kept == b and Clan.power(Clan.clean(old)) == 300, "short='%s'" % short)
 
 
 ## What a stretch costs, what comes back out of it, and what a blow and mending do: the rules alone.
@@ -113,9 +150,13 @@ func _walls(c, x0: float, z0: float) -> void:
 		rounds += 1
 	_say("stone", stone == "" and st.stage == 2 and st.vault.items == {"oak_log": 60} and not ow.terrain._blocked(Vector3(x0 + 10.0, 0, z0)))
 	# With the hero by the wall the camera stays on their side of it.
-	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 18.0), z0 + 18.0)
+	var by := Vector3(x0 + 10.0, ow.walk_y(x0 + 10.0, z0 + 17.0), z0 + 17.0)
 	var line: float = ow.terrain.clear_line(by, by + Vector3(4, 3.3, 6.6))
-	_say("camera", 6.6 * line < 2.0 and ow.terrain.clear_line(by, by + Vector3(0, 3.3, -6.6)) == 1.0, "line=%.2f" % line)
+	# With no room there, the wall gives way instead, and the camera stands far enough off to have the hero in view.
+	var tight := by + Vector3(0, 0, 1.9)
+	var near: float = ow.terrain.clear_line(tight, tight + Vector3(0, 3.3, 6.6))
+	var parted: int = _between(tight + Vector3(0, 3.3, 6.6 * near), tight + Vector3(0, 1.4, 0))
+	_say("camera", 6.6 * line < 2.6 and near > 0.5 and parted == 0 and ow.terrain.clear_line(by, by + Vector3(0, 3.3, -6.6)) == 1.0, "line=%.2f near=%.2f parted=%d" % [line, near, parted])
 	# A stretch brought down is a gap to walk through; mended and hammered, it shuts again.
 	var key := Clan.key_of(["", int(x0 / 4.0) + 5, int(z0 / 4.0) + 1, 1])
 	var at := Vector3(x0 + 20.0, 0, z0 + 6.0)
@@ -183,6 +224,39 @@ func _keep(c) -> void:
 	c._show()
 
 
+## Watchtowers: only on the clan's land, so many and so far apart, shooting the vault's arrows while they stand.
+func _watch(c, sq: Array) -> void:
+	var b = ow.build
+	var st: Dictionary = Run.data.clan
+	var o := Vector2i(sq[0] * 20, sq[1] * 20)
+	Run.data.builds = []
+	c._show()
+	bots._ar_put(Vector3(o.x + 10, 0, o.y + 17), 0.0)
+	var bag: Dictionary = Run.data.mats.duplicate()
+	Run.data.mats = {"oak_log": 60, "copper_ore": 30}
+	var off: String = b.why_not(["watch", o.x + 26, o.y + 4, 0])
+	var edge: String = b.why_not(["watch", o.x + 1, o.y + 4, 0])
+	var one: String = b.add(["watch", o.x + 3, o.y + 4, 0])
+	var near: String = b.why_not(["watch", o.x + 5, o.y + 4, 0])
+	var plan: String = c.plans.why_not([["watch", o.x + 9, o.y + 4, 0], ["watch", o.x + 11, o.y + 4, 0]])
+	for p in [["watch", o.x + 17, o.y + 4, 0], ["watch", o.x + 3, o.y + 10, 0]]:
+		one += b.add(p)
+	Run.data.builds.append(["watch", o.x + 4, o.y + 17, 0])
+	var most: String = b.why_not(["watch", o.x + 12, o.y + 5, 0])
+	var paid: bool = Run.data.mats == {"oak_log": 30, "copper_ore": 18}
+	_say("watch", off != "" and edge != "" and one == "" and "Too near another" in near and "Too near another" in plan and "at most" in most and paid and "watch" in b.order() and ow.terrain._blocked(Vector3(o.x + 3, 0, o.y + 4)), "off='%s' edge='%s' one='%s' near='%s' plan='%s' most='%s'" % [off, edge, one, near, plan, most])
+	# One down does not shoot, and none do without arrows; its harm is kept where the drawing keeps it.
+	st.vault.items = {"arrow": 2}
+	var hit: Dictionary = c.strike(Vector3(o.x + 3, b._base(["watch", o.x + 3, o.y + 4, 0]) + 2.0, o.y + 4), 5000)
+	var up: Array = Clan.watches(st, Run.data.builds)
+	var shots := [Clan.act(st, {"do": "loose"}, 0) == "", Clan.loose(st), Clan.act(st, {"do": "loose"}, 0) == ""]
+	_say("loose", hit.get("down") == true and up.size() == 3 and up[0].at == [o.x + 17, o.y + 4] and shots == [true, true, false] and st.vault.items.is_empty() and Clan.watches(st, []).is_empty(), "hit=%s up=%s shots=%s" % [hit, up, shots])
+	st.harm = {}
+	Run.data.builds = []
+	Run.data.mats = bag
+	c._show()
+
+
 ## A hut built by hand is kept as a plan, stamped down turned, paid for by the vault, goes up by itself, and is called off.
 func _plans(c, sq: Array) -> void:
 	var b = ow.build
@@ -191,6 +265,29 @@ func _plans(c, sq: Array) -> void:
 	var bag: Dictionary = Run.data.mats.duplicate()
 	var x: int = sq[0] * 5
 	var z: int = sq[1] * 5
+	# A new clan's own first plans go up somewhere on its land.
+	var fit: Array = []
+	Run.data.builds = []
+	bots._ar_put(Vector3(x * 4 + 10, 0, z * 4 + 18), 0.0)
+	st.vault.items = {"oak_log": 60, "marigold": 5, "copper_ore": 10}
+	for n in st.plans.size():
+		for i in 25:
+			if pl.why_not(pl.pieces_at(n, Vector3((x + i % 5) * 4 + 2, 0, (z + floori(i / 5.0)) * 4 + 2))) == "":
+				fit.append(i)
+				break
+	# Over a rock no plan and no wall goes up; the same ones do once it is gone.
+	var spot: Vector3 = Vector3((x + fit[0] % 5) * 4 + 2, 0, (z + floori(fit[0] / 5.0)) * 4 + 2) if not fit.is_empty() else Vector3.ZERO
+	var on: Array = pl.pieces_at(0, spot)
+	var ch: Dictionary = ow._chunks[ow.terrain._chunk_of(spot)]
+	var c0: Vector2 = b.centre(on[1])
+	ch.solids.append(Solids.boulder(c0.x, c0.y, 1.2, Land.height(c0.x, c0.y), 2.0))
+	await bots._ar_frame()
+	var rock := [pl.why_not(on), b.why_not(on[1])]
+	ch.solids.pop_back()
+	await bots._ar_frame()
+	_say("rock", rock[0] == rock[1] and "in the way" in rock[0] and pl.why_not(on) == "" and b.why_not(on[1]) == "", "%s clear='%s'" % [rock, pl.why_not(on)])
+	_say("first", st.plans.size() == 2 and fit.size() == 2 and st.plans == Clan.FIRST_PLANS, "at=%s" % [fit])
+	st.plans = []
 	var odd := 0
 	for p in [["wall", 3, -2, 0], ["wall", 0, 4, 1], ["floor", 2, 1, 0], ["bench", 2, 3, 1]]:
 		var kind: String = b.PIECES[p[0]].kind
@@ -316,10 +413,107 @@ func _harm(c, sq: Array) -> void:
 	c._show()
 
 
+## Every modelled piece the camp can ask for, whole or not, is in the file of this tier and makes a sound mesh.
+func _models() -> void:
+	var d: GDScript = load("res://scripts/overworld_clan_pieces.gd")
+	var names: Array = ["keep_tower_down", "keep_hanging", "standard_cloth", "standard_down", "clan_plate"]
+	for i in range(1, 5):
+		names.append("keep_tower_%d" % i)
+		if i < 4:
+			names.append("keep_tower_break_%d" % i)
+	for p in d.OF:
+		names.append(d.OF[p])
+		if not p in ["tenshu", "vault", "standard"]:
+			for s in ["_hurt", "_broken", "_down"]:
+				names.append(d.OF[p] + s)
+	for k in Clan.MASKS:
+		names.append_array(["crest_" + k, "clan_mask_" + k])
+	var bad: Array = []
+	var triangles := 0
+	for n: String in names:
+		var m: ArrayMesh = d.mesh("piece_" + n + "_c02010")
+		var box := m.get_aabb() if m.get_surface_count() == 1 else AABB()
+		if box.size.y < 0.3 or box.size.length() > 16.0 or box.position.y < -3.0:
+			bad.append(n)
+		else:
+			triangles += m.surface_get_array_index_len(0) / 3
+	_say("models", bad.is_empty() and names.size() >= 45, "made=%d triangles=%d bad=%s" % [names.size(), triangles, bad])
+
+
+## How many drawn parts of what is built stand between a camera at `eye` and `to`.
+func _between(eye: Vector3, to: Vector3) -> int:
+	var n := 0
+	for g in ow.build._parts:
+		for j in g[0].instance_count:
+			var xf: Transform3D = g[0].get_instance_transform(j)
+			if xf.basis.get_scale().length() > 0.02 and xf.origin.distance_to(to) < 16.0:
+				var inv := xf.affine_inverse()
+				if (g[0].mesh as Mesh).get_aabb().intersects_segment(inv * eye, inv * to):
+					n += 1
+	return n
+
+
+## Real duels in and beside the camp: nothing built hides the foe, all of it is drawn again after, and the camera is not
+## left in the fence. Then the wild things: none comes in or picks a fight inside.
+func _fights(middle: Vector3, pole: Vector3) -> void:
+	var rows: Array = []
+	var good := true
+	var was_bot: String = ow._bot
+	ow._bot = "clanfight"
+	for at_ in [[middle + Vector3(9.0, 0, 0), middle + Vector3(6.0, 0, 0)], [pole + Vector3(0.4, 0, 2.4), pole + Vector3(0, 0, -0.8)]]:
+		bots._ar_put(at_[0])
+		await bots._ar_ready(at_[0])
+		await bots._ar_frame()
+		var foe: Dictionary = bots._ar_foe(at_[1])
+		var whole := _drawn_parts()
+		ow.duels._start_duel(foe)
+		var d = ow.duel
+		var seen := 0
+		var hid := 0
+		var most := 0
+		var from := Time.get_ticks_msec()
+		while is_instance_valid(d) and ow.duel == d and (d.e_state == d.EState.INTRO or seen < 20) and Time.get_ticks_msec() - from < 40000:
+			await bots._ar_frame()
+			await bots._ar_frame()
+			var cam: Camera3D = ow.get_viewport().get_camera_3d()
+			if cam.global_position.distance_to(ow.build._eye) < 0.03:
+				seen += 1
+				var n := _between(cam.global_position, foe.node.global_position + Vector3(0, 1.4, 0))
+				hid += 1 if n > 0 else 0
+				most = maxi(most, whole - _drawn_parts())
+		print("CLANSHOT fight")
+		if OS.get_cmdline_user_args().has("--clan-shots"):
+			await ow.get_tree().create_timer(4.0).timeout
+		if is_instance_valid(d) and ow.duel == d:
+			d.others.clear()
+			d._finish()
+		await bots._ar_wait_duel()
+		await bots._qb_frames(4)
+		var left := whole - _drawn_parts()
+		var eye: Vector3 = ow.cam.global_position
+		var after := _between(eye, ow.hero_pos + Vector3(0, 1.4, 0))
+		good = good and seen > 5 and hid == 0 and after == 0
+		rows.append([seen, hid, most, left, after])
+		print("CLANSHOT after")
+		if OS.get_cmdline_user_args().has("--clan-shots"):
+			await ow.get_tree().create_timer(4.0).timeout
+	_say("fight", good, "[looks, foe hidden, parts not drawn, not drawn after, in the way after]=%s" % [rows])
+	ow._bot = was_bot
+
+
+func _drawn_parts() -> int:
+	var n := 0
+	for g in ow.build._parts:
+		for j in g[0].instance_count:
+			n += 1 if g[0].get_instance_transform(j).basis.get_scale().length() > 0.02 else 0
+	return n
+
+
 func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
 	_wall_rules()
+	_power_rules()
 	Run.data.builds = []
 	Run.data.clan = {}
 	var c = ow.clans()
@@ -396,14 +590,17 @@ func run() -> void:
 	c.load_saved()
 	var same := JSON.stringify(Run.data.clan) == before
 	var broken: Dictionary = Clan.clean({"v": 1, "name": "x"})
+	_models()
 	_say("save", same and broken.is_empty() and ow.build.camp == pieces and "\"clan\"" in JSON.stringify(Run.data), "bytes=%d" % before.length())
 	await _walls(c, x0, z0)
 	_keep(c)
-	_plans(c, sq)
+	await _plans(c, sq)
 	_harm(c, sq)
+	_watch(c, sq)
 	st = Run.data.clan
 	st.vault.items = {"oak_log": 200, "hide": 3}
 	pieces = ow.build.camp
+	await _fights(middle, c.ents.filter(func(e): return e.type == "clan_banner")[0].pos)
 	# The player cannot take the camp apart, nor build over its fence.
 	for m in ["oak_log"]:
 		Run.data.mats[m] = 60

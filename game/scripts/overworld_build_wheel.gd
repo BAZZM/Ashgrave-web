@@ -31,6 +31,7 @@ var choice := -1
 var target := -1
 ## The stretch of the clan's wall it was opened on (its index in the builder's camp), or -1.
 var stretch := -1
+var _aimed: Array = []  # the piece itself: in the shared war others build meanwhile
 var _by_tap := false
 var _since := 0
 var _rest := true
@@ -42,7 +43,7 @@ func _init(builder: RefCounted) -> void:
 
 func kids(i: int) -> Array:
 	if i == 0:
-		return b.ORDER + range(_plans())  # the clan's plans after the pieces
+		return b.order() + range(_plans())  # the clan's plans after the pieces
 	if i == 3:
 		# A plain flick left still takes; keeping a plan is below it, and nothing is above.
 		return ["plan", "take", ""] if target >= 0 and b.ow.clan != null and b.ow.clan.has() else []
@@ -69,6 +70,12 @@ func open(pos: Vector2, size: Vector2, tap: bool) -> void:
 	stretch = b.pointed_camp()
 	if stretch >= 0:
 		target = -1
+	_aimed = Run.data.builds[target] if target >= 0 else []
+
+
+func _aim() -> void:
+	if target >= 0 and (target >= Run.data.builds.size() or Run.data.builds[target] != _aimed):
+		target = (Run.data.builds as Array).find(_aimed)
 
 
 ## The mouse is at `pos`.
@@ -116,16 +123,17 @@ func close() -> void:
 	if not on:
 		return
 	on = false
+	_aim()
 	if slice < 0:
 		if _by_tap and Time.get_ticks_msec() - _since < TAP_MS:
 			b.toggle()
 		return
 	match SLICES[slice]:
 		"BUILD":
-			if choice >= b.ORDER.size():
-				b.choose_plan(choice - b.ORDER.size())
+			if choice >= b.order().size():
+				b.choose_plan(choice - b.order().size())
 			elif choice >= 0:
-				b.choose(b.ORDER[choice])
+				b.choose(b.order()[choice])
 		"SWAP":
 			if choice >= 0:
 				b.tell(b.ow.clan.harm.mend(target) if stretch < 0 and b.hurt(target) else b.swap(target, SWAPS[choice]) if stretch < 0 else b.ow.clan.raise_one(b.camp[stretch], choice))
@@ -144,6 +152,7 @@ func draw(h: WorldHud) -> void:
 	# A quick tap shows no wheel.
 	if not on or (_by_tap and slice < 0 and Time.get_ticks_msec() - _since < TAP_MS):
 		return
+	_aim()
 	h.draw_rect(Rect2(Vector2.ZERO, h.size), Color(INK, 0.3))
 	_ring(h, R * 0.46)
 	for i in 4:
@@ -161,16 +170,16 @@ func draw(h: WorldHud) -> void:
 			_seal(h, at + Vector2.from_angle(mid) * R * 0.86, SLIP, "PLAN %d" % (list[j] + 1) if is_plan else String(b.PIECES[list[j]].short) if not on_wall and slice != 3 and list[j] != "mend" else String(list[j]).to_upper(), 14, j == choice, not can)
 	var top := ""
 	var sub := ""
-	if slice == 0 and choice >= b.ORDER.size():
-		var pl: Dictionary = b.ow.clan.state().plans[choice - b.ORDER.size()]
+	if slice == 0 and choice >= b.order().size():
+		var pl: Dictionary = b.ow.clan.state().plans[choice - b.order().size()]
 		top = "%d pieces" % pl.pieces.size()
 		sub = b.ow.clan.words(b.ow.clan.plans.bill(pl.pieces))
 	elif slice == 3 and choice == 0:
 		top = "Keep its plan"
 		sub = "%d pieces" % b.ow.clan.plans.joined(target).size()
 	elif slice == 0 and choice >= 0:
-		top = b.PIECES[b.ORDER[choice]].label
-		sub = b.cost_text(b.ORDER[choice])
+		top = b.PIECES[b.order()[choice]].label
+		sub = b.cost_text(b.order()[choice])
 	elif stretch >= 0:
 		top = b.PIECES[b.camp[stretch][0]].label
 		sub = b.ow.clan.wall_text(b.camp[stretch], choice if slice == 1 else -1)

@@ -3,7 +3,7 @@ extends Node
 # Fast travel between discovered places, chosen on the map screen.
 # The map (world_hud.gd) asks for `markers()` to draw and calls `request(id)` on a tap.
 
-const DESTS := ["hearth", "camp_fire", "scar_anvil", "shrine", "altar", "circle", "watch", "tower"]
+const DESTS := ["hearth", "camp_fire", "scar_anvil", "shrine", "altar", "circle", "watch", "tower", "baths"]
 const FOE_RANGE := 12.0
 const FADE_OUT := 0.3
 const FADE_IN := 0.45
@@ -110,6 +110,8 @@ func _process(delta: float) -> void:
 
 # Why travel is not possible right now, or "" if it is.
 func refusal() -> String:
+	if ow.raid != null and ow.raid.online:
+		return "No short cuts in the war. Walk, and keep your eyes open."
 	if ow.duel != null:
 		return "No travelling during a duel."
 	if ow.duels._pvp_pending != "":

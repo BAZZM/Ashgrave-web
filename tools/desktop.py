@@ -99,8 +99,11 @@ def desktop_files() -> list:
         rel = p.relative_to(GAME).as_posix()
         if p.is_file() and rel not in skip:
             files[rel] = build.packed_bytes(p)
+    files[build.HALL_GATES] = build.hall_gates()
     for folder, pattern in STREAMED:
         for p in sorted((ROOT / folder).glob(pattern)):
+            if not p.is_file():
+                continue  # models/low/: the phone tier's lighter clothes, which the desktop never reads
             rel = "%s/%s" % (folder, p.name)
             assert rel not in files, "%s is both under game/ and streamed from the site root" % rel
             files[rel] = p.read_bytes()

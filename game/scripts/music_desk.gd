@@ -95,7 +95,7 @@ func _start(v: Voice, path: String, loop: bool) -> bool:
 	return true
 
 
-func _set(kind: String, name: String, sec: float) -> void:
+func _play(kind: String, name: String, sec: float) -> void:
 	var ch: Dictionary = _ch[kind]
 	if ch.name == name:
 		return
@@ -111,20 +111,20 @@ func _set(kind: String, name: String, sec: float) -> void:
 
 func track(name: String, sec: float) -> void:
 	_after = Callable()
-	_set("music", name, sec)
+	_play("music", name, sec)
 
 
 func amb(name: String, sec: float) -> void:
-	_set("amb", name, sec)
+	_play("amb", name, sec)
 
 
 ## A short piece: the music fades out, the piece plays once, then `next` comes in (after the piece ends, or `dur`).
 func sting(name: String, next: String, dur: float) -> void:
-	_set("music", "", 0.6)
+	_play("music", "", 0.6)
 	var v: Voice = _stings[0] if _stings[1].p.playing else _stings[1]
 	if not _start(v, DIRS.music + name + ".ogg", false):
 		if next != "":
-			_set("music", next, FADE_IN)
+			_play("music", next, FADE_IN)
 		return
 	v.cur = 1.0
 	v.tgt = 1.0
@@ -133,7 +133,7 @@ func sting(name: String, next: String, dur: float) -> void:
 	_after = func() -> void:
 		_fade(v, 0.0, 0.3)
 		if next != "":
-			_set("music", next, FADE_IN)
+			_play("music", next, FADE_IN)
 	if not v.p.finished.is_connected(_run_after):
 		v.p.finished.connect(_run_after, CONNECT_ONE_SHOT)
 
