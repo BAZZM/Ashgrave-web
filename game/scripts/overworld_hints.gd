@@ -7,7 +7,8 @@ extends RefCounted
 ## (`--hints` makes it for them too), nor in War mode or the shared war.
 
 const Clan := preload("res://scripts/clan.gd")
-const Delf := preload("res://scripts/overworld_delf.gd")
+## The places made for climbing: [middle, level ground, overworld_<name>.gd, whose ROPES say where its climbs begin].
+const HIGH := [[Land.DELF, Land.DELF_Y, "delf"], [Land.CANOPY, Land.CANOPY_Y, "canopy"], [Land.CROWN, Land.CROWN_Y, "crown"]]
 const InkUi := preload("res://scripts/ink_ui.gd")
 const Look := preload("res://scripts/look.gd")
 const DONE := 99
@@ -164,11 +165,11 @@ func _wanted(id: String) -> bool:
 		"build":
 			return _home() and ow.builder().afford("wall")
 		"climb":
-			return _delf(42.0) and not ow.mover.on_top()
+			return _high(42.0) and not ow.mover.on_top()
 		"twice":
-			return _delf(42.0) and ow.mover.on_top()
+			return _high(42.0) and ow.mover.on_top()
 		"drop":
-			return _delf(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
+			return _high(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
 		"clan":
 			return not _held() and _laden() >= LADEN and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and ow.near.is_empty()
 	return false
@@ -193,7 +194,7 @@ func _done(id: String) -> bool:
 		"build":
 			return not (Run.data.builds as Array).is_empty() or shown and ow.build != null and ow.build.active
 		"climb":
-			return _delf(42.0) and ow.mover.on_top()
+			return _high(42.0) and ow.mover.on_top()
 		"twice":
 			return ow.mover.air_jump_count > 0
 		"drop":
@@ -223,8 +224,9 @@ func _can_raise() -> bool:
 	return Clan.edge(st).any(func(k: String) -> bool: return Clan.act(trial, ow.clan._order([k], int(st.stage)), ow.clan.now()) == "")
 
 
-func _delf(reach: float) -> bool:
-	return Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.DELF) < reach
+func _high(reach: float) -> bool:
+	var at := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	return HIGH.any(func(h: Array) -> bool: return at.distance_to(h[0]) < reach)
 
 
 func _foe_below() -> bool:
@@ -241,12 +243,22 @@ func _place() -> Variant:
 					return e.pos + Vector3(0, 2.4, 0)
 		"climb":
 			var best: Variant = null
-			for r: Array in Delf.ROPES.slice(0, 2):  # the two that begin on the ground
-				var p := Vector3(Land.DELF.x + r[0], Land.DELF_Y + r[3] + 0.8, Land.DELF.y + r[1])
+			for p: Vector3 in _climb_starts():
 				if best == null or p.distance_to(ow.hero_pos) < (best as Vector3).distance_to(ow.hero_pos):
 					best = p
 			return best
 	return null
+
+
+## Where a climb begins, off each place's own ROPES. The places' scripts are read once and let go: a phone has no room to keep them.
+var _starts: Array[Vector3] = []
+func _climb_starts() -> Array[Vector3]:
+	if _starts.is_empty():
+		for h: Array in HIGH:
+			for r: Array in load("res://scripts/overworld_%s.gd" % h[2]).ROPES:
+				if r[2] == 0.0:
+					_starts.append(Vector3(h[0].x + r[0], h[1] + r[3] + 0.8, h[0].y + r[1]))
+	return _starts
 
 
 ## Nearest first round the hero's square, from the start again when the hero has walked into another.

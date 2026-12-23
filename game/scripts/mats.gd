@@ -78,6 +78,24 @@ static func code(name: String) -> String:
 	return ""
 
 
+## Let go of the shared materials named under `prefix` that nothing wears now; asked for again, they are made again. A named
+## material stands here under its own key as well (std, shaded), so both entries go.
+static func shed(prefix: String) -> void:
+	var names := {}  # object id -> its keys
+	for k: String in _mats:
+		if _mats[k] != null:
+			var id: int = _mats[k].get_instance_id()
+			if not names.has(id):
+				names[id] = []
+			names[id].append(k)
+	for keys: Array in names.values():
+		if keys.any(func(k: String) -> bool: return k.begins_with(prefix)):
+			var m: Material = _mats[keys[0]]
+			if m.get_reference_count() <= keys.size() + 1:  # the entries' own and `m`
+				for k: String in keys:
+					_mats.erase(k)
+
+
 # ---------------------------------------------------------------- own materials (one object per call)
 
 ## A new StandardMaterial3D with `props` set (property name -> value, in the order given).

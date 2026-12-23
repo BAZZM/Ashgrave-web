@@ -1153,7 +1153,8 @@ func _ar_wait_duel() -> void:
 	await _ar_frame()
 
 
-## Finding 1(b): a duel that ends with the hero on the stand point inside an obstacle.
+## Finding 1(b): a duel that ends with the hero on the stand point inside an obstacle. The land now always picks a clear
+## place to fight (duel_stage.gd _clearing), so for the third fight, "pushed", the running duel is moved onto the house.
 func _ar_duels() -> void:
 	var here: Vector2i = ow.terrain._chunk_of(Land.START)
 	var picks: Array = []
@@ -1172,8 +1173,8 @@ func _ar_duels() -> void:
 		await _ar_ready(edge)
 		for e in _ar_obstacles(edge, 30.0):
 			picks.append(e.o)
-	var want := {"tree": [0.0, 0.8], "house": [4.35, 4.45]}
-	for kind in ["tree", "house"]:
+	var want := {"tree": [0.0, 0.8], "house": [4.35, 4.45], "pushed": [4.35, 4.45]}
+	for kind in ["tree", "house", "pushed"]:
 		var o_found = null
 		var h_found = null
 		var f_found = null
@@ -1201,6 +1202,10 @@ func _ar_duels() -> void:
 		var foe := _ar_foe(f_found)
 		var c0 := _ar_unstuck()
 		ow.duels._start_duel(foe)
+		if kind == "pushed" and ow.duel != null:
+			await _ar_frame()
+			var by: Vector3 = Vector3(o_found.x, 0, o_found.y) - ow.hero.global_position
+			ow.duel.global_position += Vector3(by.x, 0, by.z)
 		await _ar_wait_duel()
 		var saved := Vector3(float(Run.data.ow_x), 0, float(Run.data.ow_z))
 		var at_start: bool = ow.hero_pos.distance_to(Land.START) < 1.0
