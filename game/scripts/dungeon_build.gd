@@ -280,6 +280,37 @@ func see_through(hero: Vector3, eye: Vector3, back: Vector3, cuts: Dictionary, o
 		sm.set_shader_parameter("cut_hero", Vector4(hero.x, hero.y, hero.z, on))
 		sm.set_shader_parameter("cut_eye", eye)
 		sm.set_shader_parameter("cut_back", Vector2(back.x, back.z))
+	if on > 0.0:
+		_out_of_sight()
+
+
+## Doors and pieces of rooms behind shut doors, or further than FAR from the hero in another room, are not drawn: the rule
+## dungeon.gd has for figures (_in_sight), for the fittings. Asked again every few frames.
+const FAR := 32.0
+var _sight_n := 0
+var _unseen := {}
+
+
+func _out_of_sight() -> void:
+	_sight_n += 1
+	if _sight_n % 4 != 1:
+		return
+	var shown: Dictionary = dg._in_sight()
+	for id: String in _doors:
+		var l: Dictionary = dg.plan.links[id]
+		_seen_if(_doors[id], l.a == dg.room or l.b == dg.room or ((shown.has(l.a) or shown.has(l.b)) and (_doors[id] as Node3D).position.distance_to(dg.hero_pos) < FAR))
+	for p: Node3D in dg.pieces.values():
+		_seen_if(p, p.room == dg.room or (shown.has(p.room) and p.position.distance_to(dg.hero_pos) < FAR))
+
+
+## Hidden here is shown again here; what something else has hidden (door_hide) stays so.
+func _seen_if(n: Node3D, on: bool) -> void:
+	if on and _unseen.has(n):
+		_unseen.erase(n)
+		n.visible = true
+	elif not on and n.visible:
+		_unseen[n] = true
+		n.visible = false
 
 
 func _rank(key: String) -> int:
