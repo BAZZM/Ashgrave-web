@@ -646,6 +646,9 @@ static func _street(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array, lamps:
 
 
 ## Setts: the main street from the gate, the way down to the mill, the forge's floor and round the vats, some gone to grass.
+const EARTH := Color("#4B4A52")
+
+
 static func _paving(rect: Rect2, o: Array) -> void:
 	var fine: bool = Kit.dressed()
 	for q in [[383.0, -24.0, 47.0, 4.0], [403.2, -20.0, 5.6, 13.2], [391.6, -14.6, 5.2, 5.2], [417.0, -17.0, 12.0, 9.0]]:
@@ -661,12 +664,15 @@ static func _paving(rect: Rect2, o: Array) -> void:
 				var h := absf(sin(i * 12.9 + k * 78.2 + q[0]) * 43.7)
 				h -= floorf(h)
 				var edge := i in [0, nx - 1] or k in [0, nz - 1]
-				if fine and h < (0.34 if edge else 0.1):
-					continue
 				var p := r.position + Vector2(w * (i + (0.5 if k % 2 == 0 or not fine else 0.72)), d * (k + 0.5))
 				if not rect.has_point(p):
 					continue
 				var y := Land.height(p.x, p.y)
+				if fine:
+					# Trodden earth under the setts and where one is gone, so the street is a street and not stones on a lawn.
+					Toff._box(o, Vector3(p.x, y - 0.15, p.y), Vector3(w + 0.5, 0.16, d + 0.5), EARTH, 0.3 * (h - 0.5), EARTH.lerp(Toff.TURF, 0.5 * h if edge else 0.12 * h))
+				if fine and h < (0.2 if edge else 0.05):
+					continue
 				Toff._box(o, Vector3(p.x, y - 0.12, p.y), Vector3(w - 0.09, 0.145 + 0.02 * h, d - 0.08), Toff.SLATE.darkened(0.2), 0.05 * (h - 0.5), Toff.SLATE.lerp(Toff.GRIT_LIT, 0.55 * h))
 
 

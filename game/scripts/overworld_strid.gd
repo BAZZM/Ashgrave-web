@@ -18,6 +18,7 @@ const JADE_WATER := Color("#8FCDBB")
 const BRONZE := Color("#4F7A6C")
 const LAMP := Color("#FFB347")
 const MOSS := Color("#5F6650")
+const STRAW := Color("#C9B27A")
 const DEAD := Color("#6F6A74")
 
 ## ---- The Strid: gritstone standing in the Wharr, [x, z, width, depth, top (world height)]. The line of jumps is EAST,
@@ -233,6 +234,12 @@ static func _ruin(chunk: Dictionary, o: Array, a: Vector2, b: Vector2, thick: fl
 			# What is left of the next course, so that the top is broken and not cut.
 			var k := absf(sin((seed_ + i) * 2.3))
 			Toff._block(o, f * Transform3D(Basis.IDENTITY, Vector3((k - 0.5) * w * 0.4, h + 0.5, 0)), w * (0.3 + 0.3 * k), 0.3 + 0.3 * k, thick * 0.8, OLD, 0.8, OLD_LIT)
+			# Moss along the top where rain sits, and a fall of it down one face.
+			Toff._block(o, f * Transform3D(Basis.IDENTITY, Vector3((0.5 - k) * w * 0.22, h + 0.46, 0)), w * (0.5 + 0.3 * k), 0.12, thick * 1.06, MOSS, 0.9, MOSS.lerp(OLD_LIT, 0.3))
+			if (seed_ + i) % 2 == 0:
+				var side := 1.0 if (seed_ + i) % 4 == 0 else -1.0
+				for q in 3:
+					Toff._block(o, f * Transform3D(Basis.IDENTITY, Vector3((k - 0.5) * w * 0.5 + 0.34 * (q - 1), h + 0.5 - (0.9 + 0.7 * absf(sin(seed_ + q * 2.1))), side * thick * 0.5)), 0.3, 0.9 + 0.7 * absf(sin(seed_ + q * 2.1)), 0.07, MOSS.darkened(0.1 * q), 0.7)
 		chunk.solids.append(Solids.box(c.x, c.y, yaw, w, thick, -INF, foot + h))
 
 
@@ -311,6 +318,23 @@ static func _rope(o: Array, a: Vector3, b: Vector3) -> void:
 	Toff._bar(o, a, b, 0.14, Toff.RED)
 	for k in int(a.distance_to(b) / 1.1) + 1:
 		Toff._box(o, a.move_toward(b, 0.3 + 1.1 * k), Vector3(0.32, 0.2, 0.32), Toff.RED.darkened(0.2))
+
+
+## A sacred straw rope from a to b, sagging, with folded paper hanging from it: what marks a place the spirits keep.
+static func _shime(o: Array, a: Vector3, b: Vector3, sag: float) -> void:
+	var n := 6
+	var last := a
+	for k in range(1, n + 1):
+		var t := float(k) / n
+		var p := a.lerp(b, t) - Vector3.UP * sag * 4.0 * t * (1.0 - t)
+		Toff._bar(o, last, p, 0.2, STRAW)
+		if k < n:
+			Toff._box(o, p - Vector3.UP * 0.16, Vector3(0.14, 0.34, 0.14), STRAW.darkened(0.18))
+			var m := last.lerp(p, 0.5)
+			var yaw := atan2(b.x - a.x, b.z - a.z) + PI * 0.5
+			Toff._box(o, m - Vector3.UP * 0.5, Vector3(0.26, 0.4, 0.03), Toff.PAPER, yaw)
+			Toff._box(o, m - Vector3.UP * 0.86 + Basis(Vector3.UP, yaw) * Vector3(0.1, 0, 0), Vector3(0.26, 0.4, 0.03), Toff.PAPER, yaw)
+		last = p
 
 
 ## A dead pine: a grey trunk that leans, and bare limbs.
@@ -418,6 +442,8 @@ static func _nave(chunk: Dictionary, rect: Rect2, o: Array) -> void:
 		_ruin(chunk, o, Vector2(NAVE_W, NAVE_N), Vector2(NAVE_W, -125.7), 1.1, g, [3.4, 5.6], 30)
 		_ruin(chunk, o, Vector2(NAVE_W, -122.3), Vector2(NAVE_W, NAVE_S), 1.1, g, [7.0, 7.4], 34)
 		_arch(chunk, o, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(NAVE_W, g, -124)), 3.4, 2.8, 5.2, 6.2, 1.1)
+		if Kit.dressed():
+			_shime(o, Vector3(NAVE_W - 0.62, g + 3.5, -125.6), Vector3(NAVE_W - 0.62, g + 3.5, -122.4), 0.5)
 	if rect.has_point(Vector2(NAVE_E, -124)):
 		_east(chunk, o, g)
 	if not Kit.dressed():
@@ -490,14 +516,28 @@ static func _cloister(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array, lamp
 		_torii(chunk, o)
 	if rect.has_point(BELL):
 		_bell(chunk, o)
-	for s in GRAVES:
+	for k in GRAVES.size():
+		var s: Array = GRAVES[k]
 		if rect.has_point(Vector2(s[0], s[1])):
-			var f := Transform3D(Basis(Vector3.UP, 0.09 * sin(s[0])) * Basis(Vector3.BACK, deg_to_rad(s[3])), Toff._at(s[0], s[1]) - Vector3.UP * 0.25)
-			Toff._block(o, f, 0.8, 0.45, 0.6, Toff.SLATE, 1.0, OLD_LIT)
-			Toff._block(o, f * Transform3D(Basis.IDENTITY, Vector3(0, 0.4, 0)), 0.56, s[2], 0.26, OLD, 0.94, OLD_LIT)
-			Toff._block(o, f * Transform3D(Basis.IDENTITY, Vector3(0, 0.4 + float(s[2]), 0)), 0.52, 0.16, 0.24, OLD, 0.5, OLD_LIT)
-			if Kit.dressed():
-				Toff._block(o, f * Transform3D(Basis.IDENTITY, Vector3(0, 0.62, 0.13)), 0.1, float(s[2]) * 0.6, 0.03, Toff.INK)
+			# The monks' row: little stone guardians in red bibs, and five-ring towers between them (23 Dec 2026: these were
+			# headstones, which is the old ash-and-grave look).
+			var at := Toff._at(s[0], s[1]) - Vector3.UP * 0.12
+			var u: float = float(s[2]) * 0.92
+			var segs := 9 if Kit.dressed() else 5
+			if k % 3 == 2:
+				Toff._box(o, at - Vector3.UP * 0.1, Vector3(0.84 * u, 0.3, 0.84 * u), Toff.SLATE, 0.5 * k, OLD_LIT)
+				Toff._lathe(o, at + Vector3.UP * 0.2, [[0.3 * u, 0.0], [0.33 * u, 0.3 * u], [0.2 * u, 0.36 * u], [0.3 * u, 0.56 * u], [0.3 * u, 0.66 * u], [0.18 * u, 0.82 * u], [0.46 * u, 0.86 * u], [0.12 * u, 1.14 * u], [0.16 * u, 1.24 * u], [0.0, 1.42 * u]], segs,
+					[OLD, OLD.darkened(0.15), OLD_LIT, OLD_LIT, OLD, OLD.darkened(0.2), OLD_LIT, OLD, OLD_LIT])
+			else:
+				Toff._lathe(o, at, [[0.36 * u, 0.0], [0.38 * u, 0.12 * u], [0.3 * u, 0.16 * u], [0.25 * u, 0.5 * u], [0.24 * u, 0.74 * u], [0.13 * u, 0.86 * u], [0.2 * u, 0.9 * u], [0.24 * u, 1.04 * u], [0.2 * u, 1.2 * u], [0.0, 1.28 * u]], segs,
+					[Toff.SLATE, Toff.SLATE, OLD, OLD, Toff.RED, OLD_LIT, OLD_LIT, OLD_LIT, OLD_LIT], 0.86)
+				if Kit.dressed():
+					# The bib's fall down the front, and closed eyes.
+					var yaw: float = 0.09 * sin(s[0])
+					var b := Basis(Vector3.UP, yaw)
+					Toff._block(o, Transform3D(b * Basis(Vector3.RIGHT, 0.12), at + b * Vector3(0, 0.5 * u, 0.2 * u)), 0.3 * u, 0.3 * u, 0.04, Toff.RED)
+					for e in [-1.0, 1.0]:
+						Toff._box(o, at + b * Vector3(0.075 * u * e, 1.03 * u, 0.2 * u), Vector3(0.07 * u, 0.018, 0.03), Toff.INK, yaw)
 			chunk.obstacles.append(Vector3(s[0], s[1], 0.4))
 	for s in TOROS:
 		if rect.has_point(Vector2(s[0], s[1])):
@@ -633,6 +673,14 @@ static func _falls(chunk: Dictionary, rect: Rect2, o: Array, water: Array) -> vo
 		return
 	var face: float = CRAG[0][1] + CRAG[0][3] * 0.5  # the front of the step
 	var top: float = FALLS_Y + CRAG[0][4]
+	if Kit.dressed():
+		_shime(o, Vector3(POOL.x - 4.6, top - 1.3, face + 0.25), Vector3(POOL.x + 4.6, top - 1.3, face + 0.25), 0.9)
+		# Gritstone heaped at the step's feet and on its corners, so that it is a crag and not a wall.
+		for q: Array in [[-6.2, 1.2, 0.0, 2.6, 20, 1], [6.4, 1.0, 0.0, 2.4, 200, 2], [-10.6, 3.2, 0.0, 2.2, 110, 3], [10.8, 3.6, 0.0, 2.3, 300, 1], [-14.4, 9.4, 0.0, 1.9, 60, 2], [15.6, 11.0, 0.0, 2.0, 250, 3],
+				[-5.6, -1.2, 10.2, 1.7, 40, 3], [5.8, -1.6, 10.2, 1.6, 160, 1], [-12.2, 1.6, 7.4, 1.5, 280, 2], [12.0, 2.2, 8.4, 1.5, 100, 3], [-16.2, 6.0, 4.8, 1.3, 30, 1], [16.4, 8.0, 5.4, 1.4, 220, 2]]:
+			Toff._add(o, _drawn("rock_grit_%d" % q[5]), Transform3D(Basis(Vector3.UP, deg_to_rad(q[4])).scaled(Vector3.ONE * float(q[3])), Vector3(POOL.x + q[0], FALLS_Y + float(q[2]) - 0.3, face + q[1])))
+		Toff._add(o, _drawn("pine_wind"), Transform3D(Basis(Vector3.UP, 2.4).scaled(Vector3.ONE * 0.9), Vector3(POOL.x - 9.6, FALLS_Y + 7.5, face - 3.0)))
+		Toff._add(o, _drawn("pine_low"), Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3.ONE * 1.1), Vector3(POOL.x + 9.8, FALLS_Y + 8.5, face - 3.4)))
 	var y := FALLS_Y + 0.26
 	# The lip the water has worn, and the sheet: over it, out, and down, in strands of white and jade.
 	var strands := 15 if Kit.dressed() else 4
