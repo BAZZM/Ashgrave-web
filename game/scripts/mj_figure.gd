@@ -251,6 +251,24 @@ static func hidden_under(root: Node) -> bool:
 	return false
 
 
+## The fight being fought (duel.gd asks fight_loading through its opening). A fighter still hidden, a piece of a
+## fighter still to dress or a join in flight is a fight still loading: its foe does not attack yet. And while the fight
+## lasts the crowd behind it is not dressed (_pump): one figure's dressing can take a frame long enough to hide a blow.
+static var _fight: WeakRef
+static func fight_loading(duel: Node) -> bool:
+	_fight = weakref(duel)
+	return hidden_under(duel) or not _jobs_first.is_empty() or _joining > 0
+
+
+## True while a fight is on: the crowd's jobs wait for its end.
+static func _crowd_waits() -> bool:
+	var f: Variant = _fight.get_ref() if _fight != null else null
+	if f == null or not (f as Node).is_inside_tree() or String((f as Node).get(&"result")) != "":
+		_fight = null
+		return false
+	return true
+
+
 func _decide() -> void:
 	if not is_instance_valid(_rv) or not is_instance_valid(_kk):
 		return
@@ -511,7 +529,8 @@ static func _pump() -> void:
 	if _joining > 0:
 		return
 	var t0 := Time.get_ticks_msec()
-	while not (_jobs_first.is_empty() and _jobs.is_empty()):
+	var first_only := _crowd_waits()
+	while not (_jobs_first.is_empty() and (first_only or _jobs.is_empty())):
 		var ms := JOB_MS_FIRST if not _jobs_first.is_empty() else JOB_MS  # the figure in front of the player may take more of a frame
 		var job: Callable = _jobs_first.pop_front() if not _jobs_first.is_empty() else _jobs.pop_front()
 		if job.is_valid():

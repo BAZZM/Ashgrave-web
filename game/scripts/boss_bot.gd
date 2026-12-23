@@ -153,7 +153,6 @@ func on_duel(d: Duel, e: Dictionary) -> void:
 	print("BOSS duel %s name=%s kind=%s hp=%d kind_shot=%s slams=%d heavies=%d longest=%d enraged=%d spare_flag=%s can_spare=%s scale=%.2f hook=%s" % [e.quest,
 		d.def.display_name.replace(" ", "_"), d.def.kind, int(d.def.max_hp), shooter, slams, heavies, longest, d.def.enraged_combos.size(),
 		str(Run.encounter.get("spare_flag", "-")), d.can_spare, float(d.def.look.get("scale", 1.0)), d.has_method(&"_spare_foe")])
-	_settle(d)
 	if hold > 0.0:
 		# Pictures (BOSS_SHOTS, `--boss-hold=SECONDS`): time all but stops on the foe for `hold` real seconds, just after the duel's opening.
 		d.get_tree().create_timer(0.9, true, false, true).timeout.connect(func():
@@ -173,22 +172,3 @@ func on_duel(d: Duel, e: Dictionary) -> void:
 				d.spare()
 		tree.process_frame.connect(watch)
 		d.tree_exited.connect(func(): tree.process_frame.disconnect(watch))
-
-
-## The fight waits until the figures are dressed (the foe's own, and the town's behind it). A headless browser takes
-## 300 to 500 ms over a frame in which one dresses, and a slam that lands in such a frame cannot be dodged by anyone:
-## the bot met Big Gaz ten seconds after the page opened and lost to three slams it never saw coming.
-func _settle(d: Duel) -> void:
-	var mj: GDScript = load("res://scripts/mj_figure.gd")
-	var end := Time.get_ticks_msec() + 30000
-	d._hold_until = end
-	var quiet := 0
-	while is_instance_valid(d) and Time.get_ticks_msec() < end and quiet < 5:
-		await d.get_tree().create_timer(0.2, true, false, true).timeout
-		var foe: Variant = d.enemy.get(&"_mj") if is_instance_valid(d) and d.enemy != null else null
-		var busy: bool = not (mj.get(&"_jobs") as Array).is_empty() or not (mj.get(&"_jobs_first") as Array).is_empty() \
-			or (foe != null and is_instance_valid(foe) and not foe.get(&"_taken"))
-		quiet = 0 if busy else quiet + 1
-	if is_instance_valid(d):
-		d._hold_until = 0
-
