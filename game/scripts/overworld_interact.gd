@@ -84,7 +84,9 @@ func _check_surroundings(delta: float) -> void:
 				ow.near = e
 		elif e.type == "npc" and not Quests.npc_seen(e):
 			pass  # gone from the world for now (quests.json npc_show): not drawn, not in reach
-		elif d < best:
+		elif e.get("id", "") == "villager" and ow.near.get("type", "") == "qfoe":
+			pass  # a villager wandering past does not take the prompt from a quest foe in reach
+		elif d < best or d < 3.0 and e.type == "qfoe" and ow.near.get("id", "") == "villager":
 			best = d
 			ow.near = e
 	# A calm foe takes the prompt (FIGHT) only when nothing else is in reach: E by a tree chops, whoever stands near.
