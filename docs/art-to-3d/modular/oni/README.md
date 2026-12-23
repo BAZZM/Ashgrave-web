@@ -66,3 +66,9 @@ plain parts). Pictures are Blender drawings of the parts laid on the T-pose body
 
 Feet: `feet_sabaton_heavy` for brute, keeper and pyre, `feet_tabi_waraji` for the rest. `sleeves_*_short` ride on upperarm.
 Dye the wight's skin like its face (`verdigris`); the pictures show the plain test body underneath.
+
+### Shrine gates and pines (`map_shrine.py`, picture `qc_shrine.jpg`)
+
+`gate_torii` (5.4 m wide, 4.5 m high, 2.7 m clear between the posts at the foot), `gate_torii_old` (one post snapped, the lintel leaning),
+`pine_wind` (5.1 m high), `pine_tall` (7.7 m), `pine_low` (2.5 m). Metres, true size, front to +Z, origin on the ground; they run
+0.4 m below 0 for slopes. Collide with the posts and trunks only.
