@@ -2382,6 +2382,17 @@ scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): eve
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 
+// The Glass Kiln's own piece and law (docs/DUNGEONS.md, "The Glass Kiln"), in the small hall test_glass.
+scenario('hall-glass', 'the shard gallery and the law brittle: the gallery crossed by dodging through its sheets and a duel fought under the law; then with the first two sheets let through, so that the hero is cut, set back and crosses on a later try', async (ctx) => {
+  const rooms = ['tg_yard', 'tg_pipes', 'tg_end'];
+  const clean = await hallRun(ctx, 'test_glass', { args: ['--skills=24'], rooms, seconds: 300,
+    lines: [/^HALL piece=tg_shards type=shards result=crossed tries=1 first=1 /, /^HALL piece=tg_shards .*grade=(perfect|ok) /, /^HALL room=tg_end .*laws=brittle /, /^HALL CLEAR test_glass /] });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_glass', { args: ['--skills=24', '--hallmiss=2'], rooms, seconds: 300,
+    lines: [/^HALL piece=tg_shards .*grade=hit /, /^HALL piece=tg_shards type=shards result=hit /, /^HALL piece=tg_shards type=shards result=crossed tries=3 /, /^HALL CLEAR test_glass /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
 // The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
 // whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
 const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;

@@ -1001,7 +1001,7 @@
       {"id": "gk1_vchest", "type": "chest", "gold": 260, "vault": true, "room": "gk1_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 3, "cinder": 2}}
      ],
      "pieces": [
-      {"id": "gk1_shards", "type": "shards", "role": "taught", "room": "gk1_first", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [10.0], "period": 2.4, "tell": 1.1, "calm": true},
+      {"id": "gk1_shards", "type": "shards", "role": "taught", "room": "gk1_first", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [10.0], "thick": 7.0, "period": 2.4, "tell": 1.1, "calm": true},
       {"id": "gk1_lever", "type": "lever", "role": "free", "room": "gk1_tally", "pos": [-8, 2], "label": "The yard bar"},
       {"id": "gk1_flame", "type": "lantern", "role": "taught", "room": "gk1_lamp", "pos": [-8.6, -4.5], "label": "The lit lantern", "dark": [[10.2, -4]], "burn": 14},
       {"id": "gk1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk1_s1", "room": "gk1_rest", "pos": [0, 13.9], "label": "The set slag"}
@@ -1045,10 +1045,10 @@
      ],
      "pieces": [
       {"id": "gk2_sign", "type": "sign_lock", "role": "taught", "room": "gk2_marver", "pos": [-11.6, 0], "yaw": 90, "clue": "shown", "order": "LURD"},
-      {"id": "gk2_shards", "type": "shards", "role": "test", "room": "gk2_long", "pos": [15, 0], "rect": [-66, 0, 32, 8], "lines": [1.5, 4.1, 6.7, 9.3, 15.3, 17.9, 20.5, 23.1, 25.7], "pattern": [0, 1, 0, 1, 0, 1, 0, 1, 0], "calm": true},
+      {"id": "gk2_shards", "type": "shards", "role": "test", "room": "gk2_long", "pos": [15, 0], "rect": [-66, 0, 32, 8], "lines": [1.7, 4.7, 7.7, 10.7, 17.5, 20.5, 23.5, 26.5, 29.5], "pattern": [0, 0, 0, 0, 0, 1, 2, 3, 4], "stagger": 0.3, "calm": true},
       {"id": "gk2_gong", "type": "deflect", "role": "taught", "room": "gk2_bolt", "pos": [-5, -7.6], "label": "The statue", "spots": [[0, 2.5]], "targets": [[7.5, -7.9, 1.9]], "interval": 1.2},
-      {"id": "gk2_walk", "type": "shards", "role": "twist", "room": "gk2_mid", "pos": [-9, 0], "rect": [60, 0, 20, 8], "lines": [1.5, 4.1, 6.7, 13.3, 15.9, 18.5]},
-      {"id": "gk2_lever", "type": "lever", "role": "free", "room": "gk2_mid", "pos": [0, -2.6], "label": "The floor bar"},
+      {"id": "gk2_walk", "type": "shards", "role": "twist", "room": "gk2_mid", "pos": [-9, 0], "rect": [60, 0, 20, 8], "lines": [1.7, 4.7, 7.7, 14.7, 17.7]},
+      {"id": "gk2_lever", "type": "lever", "role": "free", "room": "gk2_mid", "pos": [1.2, -1.5], "label": "The floor bar"},
       {"id": "gk2_logs", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "gk2_s1", "room": "gk2_rest", "pos": [0, 13.9], "label": "The stacked kiln wood"}
      ]
     },
@@ -1091,10 +1091,10 @@
       {"id": "gk3_vchest", "type": "chest", "gold": 380, "vault": true, "room": "gk3_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 5, "cinder": 3}}
      ],
      "pieces": [
-      {"id": "gk3_shards", "type": "shards", "role": "test", "room": "gk3_fast", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [1.5, 4.1, 6.7, 9.3, 11.9, 14.5, 17.1], "pattern": [0, 1, 0, 1, 0, 1, 0], "period": 1.4, "calm": true},
+      {"id": "gk3_shards", "type": "shards", "role": "test", "room": "gk3_fast", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [1.7, 4.7, 7.7, 10.7, 13.7, 16.7], "pattern": [0, 1, 2, 3, 4, 5], "stagger": 0.3, "calm": true},
       {"id": "gk3_damper", "type": "lever", "role": "free", "room": "gk3_west", "pos": [-8, 2], "label": "The damper"},
       {"id": "gk3_pilot", "type": "lantern", "role": "twist", "room": "gk3_wicks", "pos": [-9.8, 6.5], "label": "The lit lantern", "dark": [[9.5, -5], [9.5, 6.5]], "burn": 14},
-      {"id": "gk3_gullet", "type": "shards", "role": "twist", "room": "gk3_throat", "pos": [0, 9], "rect": [0, -32, 8, 20], "lines": [1.5, 4.1, 6.7, 13.3, 15.9, 18.5], "pattern": [0, 1, 2, 0, 1, 2], "stagger": 0.5, "period": 1.5},
+      {"id": "gk3_gullet", "type": "shards", "role": "twist", "room": "gk3_throat", "pos": [0, 9], "rect": [0, -32, 8, 20], "lines": [1.7, 4.7, 7.7, 12.3, 15.3, 18.3], "period": 1.1},
       {"id": "gk3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk3_s1", "room": "gk3_rest", "pos": [0, 13.9], "label": "The hasty brickwork"}
      ]
     }
@@ -1483,7 +1483,7 @@
       {"id": "tg_out", "type": "exit", "opens_on": ["foe:tg_guard", "piece:tg_shards"], "room": "tg_end", "pos": [0, -5.2]}
      ],
      "pieces": [
-      {"id": "tg_shards", "type": "shards", "room": "tg_pipes", "pos": [0, 8.6], "rect": [0, -19, 8, 16], "lines": [1.5, 4.1, 6.7, 12.5], "pattern": [0, 1, 0, 1]}
+      {"id": "tg_shards", "type": "shards", "room": "tg_pipes", "pos": [0, 8.6], "rect": [0, -19, 8, 16], "lines": [1.7, 4.7, 7.7, 13.5]}
      ]
     }
    ]

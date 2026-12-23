@@ -9,14 +9,17 @@ extends "res://scripts/dungeon_crossing.gd"
 ## Data:
 ##   rect     [centre x, centre z, width, depth] of the gallery, absolute; it runs along its longer side
 ##   lines    the middle of each band, metres from the low end ([1.5, 4.1, ...]); where no band lies the floor is safe
-##   thick    how deep a band is along the way (2.6)
-##   period   seconds from one sheet of a band to its next (1.6)
-##   stagger  seconds a band is behind the one before it (half a period)
-##   pattern  instead of that: for each band, how many staggers it is behind the first ([0, 1, 0, 2])
-##   tell     seconds the pipes glow before they loose (0.8)
+##   thick    how deep a band is along the way (3.0)
+##   period   seconds from one sheet of a band to its next (1.2)
+##   stagger  seconds a band is behind the one before it (0: the whole run looses as one, a pulse to be dodged in time)
+##   pattern  for each band, how many staggers it is behind the first ([0, 1, 2, 3]: a wave that runs up the gallery;
+##            have it run at the hero, so that the band a dodge lands in has just loosed)
+##   tell     seconds the pipes glow before they loose (0.7)
 ##   blow     seconds a sheet is in the air (0.12)
 ##   dmg      share of full health a sheet takes (0.05)
-##   pace     walking speed among the glass, share of the walk (0.7); nobody runs on it
+##   pace     walking speed among the glass, share of the walk (0.5); nobody runs on it
+## A band is meant to be a test of the dodge and not of patience: at these numbers it cannot be walked through between
+## two of its sheets (thick / (pace x 5.5 m/s) is as long as the period). A wider, slower band teaches; a gap rests.
 ##   dash     metres a dodge carries (3.4)
 ##   calm     true: once crossed the pipes are spent
 ##   xp       Agility for the first crossing (60)
@@ -62,15 +65,15 @@ func _lines() -> Array:
 
 
 func _thick() -> float:
-	return float(data.get("thick", 2.6))
+	return float(data.get("thick", 3.0))
 
 
 func _period() -> float:
-	return float(data.get("period", 1.6))
+	return float(data.get("period", 1.2))
 
 
 func _tell_time() -> float:
-	return minf(float(data.get("tell", 0.8)), _period() - _blow_time())
+	return minf(float(data.get("tell", 0.7)), _period() - _blow_time())
 
 
 func _blow_time() -> float:
@@ -78,7 +81,7 @@ func _blow_time() -> float:
 
 
 func _phase(i: int) -> float:
-	var st := float(data.get("stagger", _period() * 0.5))
+	var st := float(data.get("stagger", 0.0))
 	var pat: Array = data.get("pattern", [])
 	return st * (float(pat[i % pat.size()]) if not pat.is_empty() else float(i)) + _tell_time() + 0.6
 
@@ -182,7 +185,6 @@ func _begin() -> void:
 	for i in _graded.size():
 		_graded[i] = -1
 		_rung[i] = -1
-	begin_help()
 	_hold()
 
 
@@ -191,6 +193,7 @@ func begin_help() -> void:
 
 
 func _hold() -> void:
+	begin_help()
 	var stick: Vector2 = dg.stick
 	dg.grab(self, {"walk": true})
 	dg.stick = stick
@@ -226,9 +229,14 @@ func tick(dt: float) -> void:
 	_show()
 	if not active:
 		return
-	if dg.grabbed() == null and not dg.air:
-		_hold()
 	var here := _band_at(s_of(dg.hero_pos))
+	# The hands are held only among the glass: on a gap of plain floor a lever can be pulled.
+	var among := here >= 0 or _band_at(s_of(dg.hero_pos) - 0.5) >= 0 or _band_at(s_of(dg.hero_pos) + 0.5) >= 0
+	if among and dg.grabbed() == null and not dg.air:
+		_hold()
+	elif not among and dg.grabbed() == self and _dash < 0.0:
+		dg.release(self)
+		dg.ui.clear(id)
 	_sounds()
 	if here < 0:
 		tell().hide_tell()
@@ -311,7 +319,7 @@ func steer(dir: Vector3, _dt: float) -> Vector3:
 		return dir
 	if _dash >= 0.0:
 		return _dash_dir * minf(float(data.get("dash", 3.4)) / (Duel.DODGE_TIME * dg.SPEED), dg.RUN)
-	dir = dir.limit_length(1.0) * float(data.get("pace", 0.7))
+	dir = dir.limit_length(1.0) * float(data.get("pace", 0.5))
 	if dg.bot != null and _robot_waits(dir):
 		return Vector3.ZERO
 	return dir
