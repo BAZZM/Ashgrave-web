@@ -5,7 +5,7 @@ extends RefCounted
 ## Land.booky holds the levels for the rest of the game; loaded by overworld.gd only (not at the title).
 
 const AT := [2, 6, 12]
-const REGIONS := ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]
+const REGIONS := ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "moor"]
 
 var ow: Overworld
 
