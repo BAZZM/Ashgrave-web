@@ -189,7 +189,10 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 		# (but it is hidden meanwhile: _veil).
 		visible = false
 		_veil()
-		_read_low(func() -> void: _fetch_file("mod_manifest.json", _decide))
+		if Run.quality_level() == "safe" and not _low_read:
+			_fetch_file("low/index.json", _low_in)
+		else:
+			_fetch_file("mod_manifest.json", _decide)
 		return
 	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
@@ -328,22 +331,18 @@ func _decide() -> void:
 ## low/index.json), read before the first piece is asked for. Without the list a phone wears what the desktop wears.
 static var _low: PackedInt64Array = []  # their names' hashes, in order (the names are 0.1 MB)
 static var _low_read := false
-static func _read_low(done: Callable) -> void:
-	if Run.quality_level() != "safe" or _low_read:
-		done.call()
-		return
-	_fetch_file("low/index.json", func() -> void:
-		var b: PackedByteArray = _bytes.get("low/index.json", PackedByteArray())
-		var list: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() else null
-		_low_read = true  # each figure that waited comes by here; the first finds the list
-		if list is Dictionary:
-			for f: String in list:
-				if list[f].low:
-					_low.append(f.hash())
-			_low.sort()
-			_bytes["low/index.json"] = PackedByteArray()
-		if done.is_valid():
-			done.call())
+## A method of the figure, not a lambda in a static function: _later puts a duel's fighters first by whose call it is.
+func _low_in() -> void:
+	var b: PackedByteArray = _bytes.get("low/index.json", PackedByteArray())
+	var list: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() and not _low_read else null
+	_low_read = true  # each figure that waited comes by here; the first finds the list
+	if list is Dictionary:
+		for f: String in list:
+			if list[f].low:
+				_low.append(f.hash())
+		_low.sort()
+		_bytes["low/index.json"] = PackedByteArray()
+	_fetch_file("mod_manifest.json", _decide)
 
 
 static func _read_manifest() -> void:

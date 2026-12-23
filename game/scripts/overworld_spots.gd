@@ -656,7 +656,8 @@ const GATE_POST := 1.7  # from the middle of the road to a gate's post, at scale
 
 
 static func drawn() -> Dictionary:
-	if _drawn.is_empty() and FileAccess.file_exists("res://desk/land_parts.json"):  # not there when the add-on did not arrive
+	# Empty when the add-on did not arrive: the scatter is then the phone's, and the gates are not there.
+	if _drawn.is_empty() and Run.Quality.addon() and FileAccess.file_exists("res://desk/land_parts.json"):
 		_drawn = JSON.parse_string(FileAccess.get_file_as_string("res://desk/land_parts.json"))
 	return _drawn
 
@@ -731,6 +732,8 @@ static func scatter_mesh(key: String) -> ArrayMesh:
 
 ## The gates and their pines that stand in the chunk `job` builds, as one mesh; only posts and trunks are in the way.
 static func gates(job: Dictionary) -> void:
+	if drawn().is_empty():
+		return
 	var box := Rect2(job.origin, Vector2(Land.CHUNK, Land.CHUNK))
 	var list: Array = []
 	for g in GATES:
