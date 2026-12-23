@@ -176,14 +176,32 @@ const DIRS := {"L": Vector2.LEFT, "R": Vector2.RIGHT, "U": Vector2.UP, "D": Vect
 
 
 ## Over the foe's body, kept on the screen.
-## `of`: another foe of the group than the one faced.
-static func anchor(duel: Duel, s: Vector2, of: FighterVisual = null) -> Vector2:
+static func anchor(duel: Duel, s: Vector2) -> Vector2:
 	var c := s * Vector2(0.5, 0.42)
 	if duel.cam != null and duel.enemy != null:
-		var w := (of if of != null else duel.enemy).get_clash_point()
+		var w := duel.enemy.get_clash_point()
 		if not duel.cam.is_position_behind(w):
 			c = duel.cam.unproject_position(w)
 	return Vector2(clampf(c.x, LENGTH * 0.7, s.x - LENGTH * 0.7), clampf(c.y, 200.0, s.y - 260.0))
+
+
+## One brush arrow through `c` toward `d`, `k` times the mark's own size: it fills to `fill` while a blow winds up, and once
+## `open` (the parry window) it is full and beats with `pulse` (0 to 1), a blood core in its perfect part. `flash` (1 to 0)
+## is the moment the window opened. duel_group_read.gd draws the flanks' with it.
+static func arrow(hud: Control, c: Vector2, d: Vector2, k: float, base: Color, fill: float, open: bool, perfect: bool, flash: float, pulse: float, feint := false) -> void:
+	var tail := c - d * LENGTH * k * 0.5
+	var tip := c + d * LENGTH * k * 0.5
+	var w := WIDTH * k
+	if not open:
+		brush(hud, tail, tip, w, Color(INK, 0.35), 0.0)
+		brush(hud, tail, tail.lerp(tip, maxf(fill, 0.08)), w * 0.8, Color(base, 0.3 if feint else 0.45 + 0.4 * fill))
+		return
+	var col := BONE.lerp(Color.WHITE, 0.5 * pulse) if base == BONE else base.lerp(BONE, 0.4 * pulse)
+	brush(hud, tail - d * 12.0 * k * flash, tip + d * 30.0 * k * flash, w * (1.15 + 0.25 * flash), col)
+	if perfect:
+		brush(hud, tail.lerp(tip, 0.15), tail.lerp(tip, 0.8), w * 0.35, BLOOD, 0.0)
+	if flash > 0.0:
+		hud.draw_arc(c, (40.0 + 140.0 * (1.0 - flash)) * k, 0, TAU, 48, Color(BONE, flash), 4.0, true)
 
 
 ## The tell: the stroke fills while the foe winds up and is full, white and pulsing once the parry window is
@@ -204,22 +222,9 @@ static func tell(hud: Control, duel: Duel, s: Vector2, clock: float, flash: floa
 		hud._text("SLAM: DODGE" if a.slam else "DODGE", c + Vector2(0, 74), 26, BLOOD)
 		return
 	var d: Vector2 = DIRS["U" if shooter != "" else "LRU"[a.dir]]
-	var tail := c - d * LENGTH * 0.5
-	var tip := c + d * LENGTH * 0.5
 	var open := left <= win and not feint
-	var base := EMBER if a.heavy else BONE
-	if not open:
-		var fill := clampf((duel.windup_total - left) / maxf(duel.windup_total - win, 0.01), 0.0, 1.0)
-		brush(hud, tail, tip, WIDTH, Color(INK, 0.35), 0.0)
-		brush(hud, tail, tail.lerp(tip, maxf(fill, 0.08)), WIDTH * 0.8, Color(base, 0.3 if feint else 0.45 + 0.4 * fill))
-	else:
-		var pulse := 0.5 + 0.5 * sin(clock * 30.0)
-		var col := BONE.lerp(Color.WHITE, 0.5 * pulse) if not a.heavy else EMBER.lerp(BONE, 0.4 * pulse)
-		brush(hud, tail - d * 12.0 * flash, tip + d * 30.0 * flash, WIDTH * (1.15 + 0.25 * flash), col)
-		if left <= duel.perfect_window():
-			brush(hud, tail.lerp(tip, 0.15), tail.lerp(tip, 0.8), WIDTH * 0.35, BLOOD, 0.0)
-		if flash > 0.0:
-			hud.draw_arc(c, 40.0 + 140.0 * (1.0 - flash), 0, TAU, 48, Color(BONE, flash), 4.0, true)
+	var fill := clampf((duel.windup_total - left) / maxf(duel.windup_total - win, 0.01), 0.0, 1.0)
+	arrow(hud, c, d, 1.0, EMBER if a.heavy else BONE, fill, open, open and left <= duel.perfect_window(), flash, 0.5 + 0.5 * sin(clock * 30.0), feint)
 	if shooter != "":
 		hud._text("DEFLECT", c + Vector2(0, 70), 26, BONE)
 	elif a.heavy:
@@ -251,15 +256,17 @@ static func grade(hud: Control, duel: Duel, s: Vector2) -> void:
 	if age >= life or (g.kind == "riposte" and duel.e_state == Duel.EState.WINDUP):
 		return
 	var a := clampf((life - age) / 0.35, 0.0, 1.0) * clampf(age / 0.06, 0.0, 1.0) * float(Tune.READ.grade_alpha)
-	var c := anchor(duel, s, g.from if is_instance_valid(g.get("from")) else null)
+	# A flank's beat (duel_group.gd): drawn at that foe, at the size and place of its own arrow.
+	var flank: bool = is_instance_valid(g.get("from")) and g.from != duel.enemy and duel.group != null
+	var c: Vector2 = hud._gread().spot(duel, s, g.from) if flank else anchor(duel, s)
 	var need: String = g.need
 	var u: Vector2 = g.v
 	var right := need != "" and u != Vector2.ZERO and Duel.swipe_letter(u) == need
 	if need != "" and not g.perfect:
 		var d: Vector2 = DIRS[need]
-		var half := LENGTH * 0.42
+		var half := LENGTH * (0.27 if flank else 0.42)
 		# While the blow is still winding up the tell's own arrow is the stroke that was wanted.
-		if duel.e_state != Duel.EState.WINDUP or not (Run.data.assist or duel.tutorial):
+		if flank or duel.e_state != Duel.EState.WINDUP or not (Run.data.assist or duel.tutorial):
 			brush(hud, c - d * half, c + d * half, WIDTH, Color(BONE, a * 0.8), 0.0, 2.5)
 		if u != Vector2.ZERO:
 			brush(hud, c - u * half * 0.9, c + u * half * 0.9, WIDTH * 0.45, Color(Color.WHITE if right else Color(0.42, 0.42, 0.45), a * 0.9), 0.7)
@@ -282,7 +289,7 @@ static func grade(hud: Control, duel: Duel, s: Vector2) -> void:
 				word = ("WRONG WAY, AND " if not right else "") + "%.2fs TOO EARLY" % (left - win)
 			else:
 				word = "WRONG WAY"
-	var y := c.y + (96.0 if need != "U" and need != "D" else LENGTH * 0.42 + 34.0)
+	var y := c.y + ((74.0 if flank else 96.0) if need != "U" and need != "D" else LENGTH * 0.42 + (22.0 if flank else 34.0))
 	if g.kind in ["swipe", "none", "late"] and win > 0.0:
 		# The strip: `span` seconds before the blow on the left, the blow at 5/6, a little after it on the right.
 		var w := 230.0

@@ -222,3 +222,14 @@ Lane 2 provides on the conductor, lane 3 only reads:
   `mire=refill:,short:` and `plays=name:times`.
 - **Bot arguments.** `--botheal=0.6` (chance to go for a chanting healer), `--botseal=0.5` (share of seals it fails to
   cut), `--botforget` (swipes at sealed sides), `--botspend` (once mired it dodges at nothing), `--revive=I` (raise foe I once it has fallen), `--seal=bind|mire|veil` (that seal only).
+
+## Guides, seats and camera as built (lane 3)
+
+- `duel_group_read.gd` draws from `group.beats(true)`; `hud.gd` calls it (`_gread()`) while flanks stand (`_crowd()`). The
+  strip takes the row of the mark's word plate, which a group fight does not show (`Hud.strip_rect`). A swipe that is
+  `group.banned()` or the letter of a `bind` status is crossed out: "SEALED: DODGE".
+- `duel_stage.gd` `SEATS`, `settle()`: seats by role; a row keeps `seat` and `at`, and its `side` follows the seat.
+  `part()` moves those in the way of the execution's side shot, `_cam_release` brings them back.
+- `duel_fit.gd` `group_home()`: `cam_tall` (back) and `cam_pan` (toward `CROWD_POS`), the nearest shot that holds everyone.
+- Pictures: `node tools/group_shots.js --out=DIR --shots=phrase,bind,mend` (`duel_group_show.gd`, `--groupshot=`,
+  `--groupshow=bind,mire,veil,mend`).

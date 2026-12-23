@@ -216,15 +216,17 @@ var _look := TITLE_LOOK
 ## shows under the name panel (0 for a foe of ordinary height). Both by fit_camera (duel_fit.gd).
 var foe_height := 0.0
 var cam_tall := 0.0
+## How far the fight camera leans over the hero's shoulder to hold a whole group (0 to 1; always 0 one-on-one).
+var cam_pan := 0.0
 
 
 ## The fight camera's place and aim: CAM_POS and CAM_LOOK, moved back and up for a tall foe.
 func cam_home() -> Vector3:
-	return CAM_POS + DuelFit.BACK * cam_tall
+	return DuelFit.home_shot(cam_tall, cam_pan)[0]
 
 
 func cam_look() -> Vector3:
-	return CAM_LOOK + DuelFit.UP * cam_tall
+	return DuelFit.home_shot(cam_tall, cam_pan)[1]
 
 
 ## Measure the foe and solve the fight camera again: when the fight begins, when the foe's figure is dressed
@@ -240,9 +242,15 @@ func fit_camera(move := true) -> void:
 		print("FIT foe=%s top_px=%d panel_px=%d cam_tall=%.3f height=%.2f view=%dx%d" % [enemy.get(&"_rig_kind"),
 			roundi(DuelFit.frac(CAM_POS + DuelFit.BACK * k, CAM_LOOK + DuelFit.UP * k, Look.fov(55.0, h), head) * h.y),
 			roundi(Hud.panel_bottom()), k, foe_height, int(h.x), int(h.y)])
-	if is_equal_approx(k, cam_tall):
+	var pan := 0.0
+	if DuelFit.crowd(self):
+		var g := DuelFit.group_home(self)
+		k = g.x
+		pan = g.y
+	if is_equal_approx(k, cam_tall) and is_equal_approx(pan, cam_pan):
 		return
 	cam_tall = k
+	cam_pan = pan
 	if move and started and lock < 0.0 and not fx._clamp_ground:
 		fx._cam_to(cam_home(), cam_look(), 0.6)
 
@@ -415,6 +423,7 @@ func _ready() -> void:
 	if not others.is_empty():
 		group = (load("res://scripts/duel_group.gd") as GDScript).new(self)
 		add_child(group)
+		stage.muster()
 	e_hp = def.max_hp
 	e_speed = def.speed
 	var ps := Run.stats()
