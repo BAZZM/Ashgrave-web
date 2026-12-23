@@ -17,6 +17,7 @@ const LABELS := {
 	"msaa": ["ANTI-ALIASING", {0: "Off", 1: "2x", 2: "4x"}],
 	"view": ["VIEW DISTANCE", {2: "Normal", 3: "Far"}],
 	"fps": ["FRAME RATE CAP", {0: "None", 30: "30", 60: "60", 120: "120", 144: "144"}],
+	"outfit": ["HERO'S CLOTHES *", {"": "As equipped", "start": "New starter outfit"}],
 	"look": ["LOOK *", {"": "Ink and cel", "a": "Cinderlight", "b": "Ash Ledger", "c": "Hearth and Hoar", "classic": "Classic"}],
 	"figures": ["FIGURES *", {"": "Default", "kaykit": "KayKit", "heir": "Heir", "slim": "Slim", "mj": "Art (test)"}],
 	"combat": ["DUEL TIMING *", {"": "Normal", "tick": "Ticks"}],
