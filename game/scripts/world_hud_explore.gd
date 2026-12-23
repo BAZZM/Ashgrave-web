@@ -48,7 +48,7 @@ func press(index: int, pos: Vector2) -> void:
 	var size := h.size
 	if world.get("war") != null and world.war.press(h, pos):
 		return
-	if world is Overworld and h._part("mini").press(pos):
+	if (world is Overworld or world is World) and h._part("mini").press(pos):
 		return
 	if world.get("war") == null and h._tap(_moves(), 6.0).has_point(pos):
 		h.open("moves")
@@ -247,7 +247,7 @@ func draw(s: Vector2) -> void:
 		h.draw_arc(base, 80.0, 0, TAU, 48, Color(1, 1, 1, alpha), 3.0, true)
 		h.draw_circle(base + world.stick * 80.0, 34.0, Color(1, 1, 1, alpha * 0.6))
 
-	if world is Overworld:
+	if world is Overworld or world is World:
 		h._part("mini").draw()
 
 	var prompt: String = world.prompt()

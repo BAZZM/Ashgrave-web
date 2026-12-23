@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## The map in the corner while exploring the land, and the marks it shares with the full map (world_hud_map.gd): who and
-## what is about. It turns with the view, so up is always the way the camera looks. A tap opens the full map; N, or the
+## what is about. It turns with the view, so up is always the way the camera looks. A tap opens the full map; V, or the
 ## full map's button, makes it larger or puts it away (kept in the save's settings, `mini`).
 ##
 ## What it may tell: strangers and foes only while they are near (REACH, and in the shared war only those the server
@@ -55,10 +55,14 @@ static func step() -> void:
 	Run.save()
 
 
-## Whether it is up: on the open land in the story or the shared war, in the cel look, and not under the thumb build bar.
+## Whether it is up: in the tower, and on the open land in the story or the shared war, in the cel look, and not under the thumb build bar.
 func shown() -> bool:
 	var w: Variant = h.world
-	if not (w is Overworld) or not Look.cel() or w.war != null or size_name() == "off":
+	if not Look.cel() or size_name() == "off" or not (w is Overworld or w is World):
+		return false
+	if w is World:
+		return true
+	if w.war != null:
 		return false
 	return w.build == null or not w.build.active or not Look.touch()
 
@@ -70,7 +74,7 @@ func centre() -> Vector2:
 
 ## A tap on it opens the full map. Not in a fight, where the right of the screen is for blows.
 func press(pos: Vector2) -> bool:
-	if not shown() or pos.distance_to(centre()) > float(SIZES[size_name()][0]) + 6.0 or (h.world.raid != null and h.world.raid.on() and not h.world.raid.online):
+	if not shown() or pos.distance_to(centre()) > float(SIZES[size_name()][0]) + 6.0 or (h.world is Overworld and h.world.raid != null and h.world.raid.on() and not h.world.raid.online):
 		return false
 	h.open("map")
 	return true
@@ -248,8 +252,54 @@ func _solids(at: Vector2, reach: float) -> void:
 	_rocks.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 
 
+## The tower's: this tier's rooms, pale on the dark, and what stands in them.
+func _draw_tower() -> void:
+	var w: World = h.world
+	var here := Vector2(w.hero_pos.x, w.hero_pos.z)
+	var r: float = SIZES[size_name()][0]
+	var reach: float = float(SIZES[size_name()][1]) * 0.6
+	var k := r / reach
+	var c := centre()
+	var turn := w.cam_yaw
+	h.draw_mesh(InkUi._keep("mini dark %d" % int(r), func(pen: InkUi.Pen) -> void:
+		pen.poly(InkUi._blob(r + 6.0, 11, 0.012), InkUi.INK)
+		pen.poly(InkUi._circle(Vector2.ZERO, r), InkUi.NAVY.darkened(0.35))), null, Transform2D(0.0, c))
+	var ring := PackedVector2Array()
+	for i in 40:
+		ring.append(c + Vector2.from_angle(TAU * i / 40.0) * r)
+	# Every wall first, then every floor, so that rooms that meet are open to each other.
+	for coat: Array in [[0.7, InkUi.INK], [0.0, InkUi.PAPER.darkened(0.12)]]:
+		for room: Rect2 in w.rects:
+			var q := room.grow(coat[0])
+			if not Rect2(here - Vector2.ONE * reach, Vector2.ONE * reach * 2.0).grow(0.1).intersects(q) and not q.grow(reach).has_point(here):
+				continue
+			var pts := PackedVector2Array()
+			for p: Vector2 in [q.position, Vector2(q.end.x, q.position.y), q.end, Vector2(q.position.x, q.end.y)]:
+				pts.append(c + (p - here).rotated(turn) * k)
+			for part in Geometry2D.intersect_polygons(pts, ring):
+				h.draw_colored_polygon(part, coat[1])
+	begin_marks()
+	for e: Dictionary in w.ents:
+		var off := Vector2(e.pos.x, e.pos.z) - here
+		var what: Array = {"foe": ["boss" if e.get("kind", "") == "guardian" else "foe", FOE], "smith": ["work", WORK], "chest": ["chest", WORK],
+			"relic": ["player", InkUi.JADE], "brazier": ["trail", EMBER], "exit": ["way", InkUi.RED], "entry": ["way", InkUi.PAPER]}.get(e.type, [])
+		if what.is_empty():
+			continue
+		var at := c + off.rotated(turn) * k
+		if off.length() > reach - 1.5:
+			if e.type == "exit":
+				_edge(c, off.rotated(turn).angle(), r, InkUi.RED)
+		else:
+			mark(what[0], at, what[1])
+	me(c, turn - w.hero_yaw)
+	end_marks(h)
+
+
 func draw() -> void:
 	if not shown():
+		return
+	if h.world is World:
+		_draw_tower()
 		return
 	var w: Overworld = h.world
 	var here := Vector2(w.hero_pos.x, w.hero_pos.z)

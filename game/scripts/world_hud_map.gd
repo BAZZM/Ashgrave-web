@@ -172,7 +172,7 @@ func input(event: InputEvent) -> bool:
 		if event.keycode in [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT]:
 			_zoom_at(_area().get_center(), 0.8 if event.keycode in [KEY_MINUS, KEY_KP_SUBTRACT] else 1.25)
 			return true
-		if event.keycode == KEY_N and not event.echo:
+		if event.keycode == KEY_V and not event.echo:
 			Mini.step()
 			return true
 	if event is InputEventScreenTouch:
@@ -505,7 +505,7 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 	if Look.cel():
 		var m := _mini_rect()
 		h._box(m)
-		h._text("CORNER MAP: %s%s" % [Mini.size_name().to_upper(), "" if Look.touch() else "  (N)"], m.get_center() + Vector2(-4, 6), 15, Color.WHITE, true, m.size.x - 60)
+		h._text("CORNER MAP: %s%s" % [Mini.size_name().to_upper(), "" if Look.touch() else "  (V)"], m.get_center() + Vector2(-4, 6), 15, Color.WHITE, true, m.size.x - 60)
 
 
 func draw(s: Vector2) -> void:
