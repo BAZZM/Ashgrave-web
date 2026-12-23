@@ -514,11 +514,11 @@ was left as it was. Phone tier (Safe, 844x390 at ratio 2), [malloc in use MB, vi
 | land-meadow | 65.9, 22.2, 158 | 66, 24, 190 | 70, 24.5, 200 |
 | land-forest | 62.7, 17.1, 144 | 64, 20, 145 | 67, 20, 180 |
 | land-marsh | 63.2, 18, 173 | 64, 20, 190 | 68, 20, 220 |
-| land-quarry | 63.3, 17.7, 175 | 65, 20, 230 | 68, 20, 230 |
+| land-quarry | 63.3, 17.7, 175 | 65, 20, 230 | 68, 20, 230; **71, 20, 230 from 23 Dec** (owner, 70.5 read with the Strid Woods beside it) |
 | land-ruins | 70.3, 22.3, 119 | 72, 25.5, 120 | 76, 25.5, 150; **76, 25.5, 165 from 20 Dec** (owner, 162 draws read) |
 | land-ashlands | 68.8, 19.9, 107 | 70, 25, 110 | 74, 25, 140; **74, 25, 155 from 20 Dec** (owner, 151 read) |
 | duel-solo | 71.2, 23, 211 | 73, 25, 320 | 76, 25, 320; **78, 25, 320 from 20 Dec** (owner, 77.2 read) |
-| tower | 59.7, 15, 161 | 61, 15.5, 170 | 64, 17, 210; **66, 17, 210 from 20 Dec** (owner, 64.3 read) |
+| tower | 59.7, 15, 161 | 61, 15.5, 170 | 64, 17, 210; **66, 17, 210 from 20 Dec** (owner, 64.3 read); **67, 17, 210 from 23 Dec** (owner, 66.6 read) |
 | duel-pack | 66.5, 18.7, 196 | 67, 19.5, 220 | 71, 21, 250; **73, 21, 250 from 20 Dec** (owner, 71.1 read) |
 
 The wasm memory size limit stays at 116 MB (115 read).
