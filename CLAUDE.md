@@ -32,7 +32,7 @@ where work is integrated, and that file says who owns which files.
     `load()` only on Full in the cel look: the phone tier has no memory room for them, so never `preload` them.
   - `game/scripts/ink_ui.gd`, `world_hud_bag.gd` — the menu set of the Medieval Ninja Magic theme in the cel look (paper
     tells you something, brush ink is an action or a name, cloth is what you own; round seals for buttons), drawn as
-    kept meshes with no textures, and the bag, the smith and the trader made with it; the other screens turn to paper through `_sheet`, `_box` and `_text` in `world_hud.gd`. New menus take their shapes from `ink_ui.gd`, not `_box`.
+    kept meshes with no textures, and the bag, the smith, the trader and the clan's screens (`world_hud_clan.gd`) made with it; the other screens turn to paper through `_sheet`, `_box` and `_text` in `world_hud.gd`. New menus take their shapes from `ink_ui.gd`, not `_box`.
   - `game/scripts/solids.gd` — solid shapes with tops (rocks, houses, walls, homestead pieces, ledges): what stops a body and
     what it can stand on. `overworld_terrain.gd` holds them per chunk in `chunk.solids`. `overworld_delf.gd` is the Delf's
     ledges as one table of boxes, the test region for height; `node tools/check.js delf` climbs every one of them.

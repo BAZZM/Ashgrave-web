@@ -37,9 +37,9 @@ func _moves() -> Rect2:
 	return Rect2(h.size.x - 176, 104, 126, 48)
 
 
-## The clan's seal, under MOVES.
-func _clan_seal() -> Vector2:
-	return Vector2(h.size.x - 92, 200)
+## The clan's seal: at the end of the row beside MOVES, or under it in the fallback look.
+func _clan_seal() -> Rect2:
+	return Rect2(h.size.x - 114 - 7 * 86.0, 12, 80, 84) if Look.cel() else Rect2(h.size.x - 132, 160, 80, 80)
 
 
 ## A tap while exploring (no screen open).
@@ -53,7 +53,7 @@ func press(index: int, pos: Vector2) -> void:
 		return
 	var bld: Variant = h._builder()
 	if h._can_build():
-		if pos.distance_to(_clan_seal()) < 42.0 and (bld == null or not bld.active):
+		if h._tap(_clan_seal()).has_point(pos) and (bld == null or not bld.active):
 			h.open("clan")
 			return
 		if h._tap(h._buttons().build).has_point(pos):
@@ -385,16 +385,26 @@ func _seal_word(word: String, at: Vector2, font_size: int, color: Color) -> void
 	h.draw_set_transform(Vector2.ZERO)
 
 
-## The clan's seal: paper and ink, no panel. While land is being chosen, what stands in the way, or that nothing does.
+## The clan's seal. While land is being chosen, what stands in the way, or that nothing does.
 func _draw_clan() -> void:
-	var c := _clan_seal()
-	h.draw_circle(c, 35.0, Color("#0D0F1A"))
-	h.draw_circle(c, 32.0, Color("#EFE7D2"))
-	_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
-	if not Look.touch():
-		_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
 	var cl: Variant = h.world.get("clan")
-	if cl != null and cl.planting:
+	if Look.cel():
+		_seal(_clan_seal(), "clan", "Clan", "C", cl != null and cl.planting)
+	else:
+		var c := _clan_seal().get_center()
+		h.draw_circle(c, 35.0, Color("#0D0F1A"))
+		h.draw_circle(c, 32.0, Color("#EFE7D2"))
+		_seal_word("CLAN", c + Vector2(0, 6), 17, Color("#0D0F1A"))
+		if not Look.touch():
+			_seal_word("C", c + Vector2(0, 22), 12, Color("#0D0F1A", 0.6))
+	if cl != null and cl.planting and Look.cel():
+		var tip := "Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back")
+		var r := Rect2(maxf(h.size.x * 0.5 - 260.0, 480.0), 104, 520, 74)
+		InkUi.slip(h, r)
+		InkUi.seal(h, r.position + Vector2(8, 37), 32.0, "clan", false, Color("#1B6B48") if cl.why == "" else InkUi.RED)
+		InkUi.words(h, h._font, cl.status(), Vector2(r.get_center().x + 16, r.position.y + 32), 21, Color("#1B6B48") if cl.why == "" else Color("#A8341F"), 430, true)
+		InkUi.words(h, h._font, tip, Vector2(r.get_center().x + 16, r.position.y + 58), 15, Color("#5A5348"), 430, true)
+	elif cl != null and cl.planting:
 		h._text(cl.status(), Vector2(h.size.x * 0.6, 124), 20, Color(0.6, 1.0, 0.65) if cl.why == "" else Color(1.0, 0.6, 0.5), true, 700.0)
 		h._text("Walk to the land you want. The gate faces the way you look." + ("" if Look.touch() else "     C: back"), Vector2(h.size.x * 0.6, 150), 14, Color(1, 1, 1, 0.75), true, 560.0)
 

@@ -1,21 +1,25 @@
 extends RefCounted
 
-## The clan's screens (docs/DECISIONS.md, 22 Dec: Medieval Ninja Magic): founding one, its page, and its vault. No boxes:
-## what someone tells you is on paper that hangs at one side with the land in view, what you own is laid out on cloth, and
-## what you can do is a round stamped seal, red for the main one. What is chosen has a jade glow.
+## The clan's screens, drawn with the menu set (ink_ui.gd): founding one and its page on hung paper at one side, with the
+## land in view and its banner beside them, and its vault laid out on cloth like a bank, the bag on a cloth of its own.
+## The ring on the clan's page is its walls seen from above, north at the top: a stretch each, thicker as it is stronger,
+## red where it is damaged, thin while it goes up, open where it is down.
+## raid.gd's report borrows _paper, _title, _ink, _stroke and _seal.
 
 const Clan := preload("res://scripts/clan.gd")
 const Art := preload("res://scripts/art.gd")
 const Look := preload("res://scripts/look.gd")
-const Brush := preload("res://scripts/brush.gd")
-const INK := Color("#0D0F1A")
-const CLOTH := Color("#2C3557")
-const PAPER := Color("#EFE7D2")
-const RED := Color("#D23A2A")
-const BRASS := Color("#D9A441")
-const JADE := Color("#3FE0B0")
+const InkUi := preload("res://scripts/ink_ui.gd")
+const INK := InkUi.INK
+const PAPER := InkUi.PAPER
+const RED := InkUi.RED
+const DIM := Color("#5A5348")
+const RUST := Color("#A8341F")
+const WALLS := [[6.0, Color("#9A7448")], [10.0, Color("#5A3B2A")], [14.0, Color("#69768F")]]  # by tier: how thick, what colour
 const NAMES := ["Night Herons", "Red Thread", "Quiet Lanterns", "Iron Foxes", "Paper Crows", "Low Moon", "Slate Wolves", "Nine Bells", "Fen Shadows", "Bent Pines"]
 const AMOUNTS := [1, 5, 25, 0]  # 0 = all of it
+const STRIPS := [["vault", "Vault"], ["log", "Log"], ["trust", "Trust"]]
+const DID := {"put": "put in", "take": "took", "built": "built with", "robbed": "stole"}
 
 var h: WorldHud
 var name := ""
@@ -25,7 +29,10 @@ var amount := 0
 var _sure := false
 ## The plan pressed once: pressed again it is let go.
 var _letting := -1
-var _tip := ""
+## The vault's open strip: what it holds, its log, or who may take from it.
+var _tab := "vault"
+## What the vault's slip is about: the thing last pointed at or moved.
+var _shown := ""
 
 
 func _init(hud: WorldHud) -> void:
@@ -41,43 +48,43 @@ func _clan() -> Variant:
 
 
 func _scroll() -> Rect2:
-	return Rect2(44, 26, 430, h.size.y - 52)
-
-
-func _go() -> Vector2:
-	return Vector2(_scroll().get_center().x + 60, _scroll().end.y - 92)
-
-
-func _raise() -> Vector2:
-	return Vector2(_scroll().position.x + 252, _scroll().end.y - 88)
-
-
-func _mend() -> Vector2:
-	return Vector2(_scroll().position.x + 152, _scroll().end.y - 78)
-
-
-func _plan_at(i: int) -> Vector2:
-	return Vector2(_scroll().position.x + 72 + i * 74, _scroll().position.y + 378)
-
-
-func _quit() -> Vector2:
-	return Vector2(_scroll().end.x - 66, _scroll().end.y - 78)
+	return Rect2(44, 30, 450, h.size.y - 58)
 
 
 func _back() -> Vector2:
-	return Vector2(_scroll().position.x + (62 if _clan().has() else 88), _scroll().end.y - 80)
+	return Vector2(_scroll().end.x - 36, _scroll().position.y + 42)
+
+
+func _go() -> Rect2:
+	return Rect2(_scroll().position.x + 60, _scroll().end.y - 100, 330, 64)
+
+
+func _raise() -> Rect2:
+	return Rect2(_scroll().position.x + 34, _scroll().position.y + 372, 232, 50)
+
+
+func _mend() -> Rect2:
+	return Rect2(_scroll().position.x + 280, _scroll().position.y + 372, 136, 50)
+
+
+func _quit() -> Rect2:
+	return Rect2(_scroll().position.x + 34, _scroll().end.y - 52, 172, 38)
+
+
+func _plan_at(i: int) -> Vector2:
+	return Vector2(_scroll().position.x + 64 + i * 66, _scroll().position.y + 506)
 
 
 func _mask_at(i: int) -> Vector2:
-	return Vector2(_scroll().position.x + 74 + i * 94, _scroll().position.y + 268)
+	return Vector2(_scroll().position.x + 76 + i * 98, _scroll().position.y + 266)
 
 
 func _cord_at(i: int) -> Vector2:
-	return Vector2(_scroll().position.x + 63 + i * 76, _scroll().position.y + 392)
+	return Vector2(_scroll().position.x + 64 + i * 78, _scroll().position.y + 392)
 
 
 func _another() -> Vector2:
-	return Vector2(_scroll().end.x - 62, _scroll().position.y + 152)
+	return Vector2(_scroll().end.x - 62, _scroll().position.y + 146)
 
 
 ## A key while the page is open. True when it was used: letters while a new clan is being named.
@@ -101,37 +108,40 @@ func press(pos: Vector2) -> void:
 		_press_vault(pos)
 		return
 	var had := _sure
+	var was := _letting
 	_sure = false
-	if pos.distance_to(_back()) < 44.0 or not _scroll().grow(20.0).has_point(pos):
+	_letting = -1
+	if pos.distance_to(_back()) < 40.0 or not _scroll().grow(20.0).has_point(pos):
 		h._close()
 		return
 	if _clan().has():
-		if pos.distance_to(_raise()) < 54.0:
+		if _raise().has_point(pos):
 			_did(_clan().raise_all())
-		elif pos.distance_to(_mend()) < 38.0:
+		elif _mend().has_point(pos):
 			_did(_clan().mend_all())
-		for i in _clan().plans.count():
-			if pos.distance_to(_plan_at(i)) < 30.0:
-				if _letting == i:
-					_did(_clan().plans.forget(i), "The plan is let go.")
-				_letting = -1 if _letting == i else i
-				return
-		_letting = -1
-		if pos.distance_to(_quit()) < 38.0:
+		elif h._tap(_quit()).has_point(pos):
 			if had:
 				h._say(_clan().leave())
 				h._close()
 			_sure = not had
+		else:
+			for i in _clan().plans.count():
+				if pos.distance_to(_plan_at(i)) < 31.0:
+					if was == i:
+						_did(_clan().plans.forget(i), "The plan is let go.")
+					else:
+						_letting = i
+					return
 		return
-	if pos.distance_to(_another()) < 38.0:
+	if pos.distance_to(_another()) < 36.0:
 		name = NAMES[(NAMES.find(name) + 1) % NAMES.size()]
-	elif pos.distance_to(_go()) < 62.0:
+	elif _go().has_point(pos):
 		_choose_land()
 	for i in Clan.MASKS.size():
-		if pos.distance_to(_mask_at(i)) < 44.0:
+		if pos.distance_to(_mask_at(i)) < 46.0:
 			mask = i
 	for i in Clan.CORDS.size():
-		if pos.distance_to(_cord_at(i)) < 34.0:
+		if pos.distance_to(_cord_at(i)) < 36.0:
 			cord = i
 
 
@@ -148,6 +158,10 @@ func _choose_land() -> void:
 	_clan().start(Clan.tidy(name), Clan.MASKS[mask], Clan.CORDS.keys()[cord])
 
 
+func _note() -> String:
+	return h._note if h._note_age < 2.5 else ""
+
+
 func draw(s: Vector2) -> void:
 	if h.screen == "vault":
 		_draw_vault(s)
@@ -155,130 +169,234 @@ func draw(s: Vector2) -> void:
 	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.25))
 	var p := _scroll()
 	_paper(p)
-	var mid := p.get_center().x
-	if _clan().has():
-		_draw_page(p, mid)
-	else:
-		_draw_founding(p, mid)
-	_seal(_back(), 36, "BACK", 14, false)
-
-
-func _draw_founding(p: Rect2, mid: float) -> void:
-	_title("Found a clan", Vector2(mid, p.position.y + 78), 40, p.size.x - 70)
-	var y := p.position.y
-	_ink("NAME", Vector2(p.position.x + 38, y + 122), 14, Color(INK, 0.6), false)
-	_ink(name + ("_" if fmod(h._clock, 1.0) < 0.5 and not Look.touch() else ""), Vector2(p.position.x + 38, y + 160), 27, INK, false, 280)
-	_stroke(Vector2(p.position.x + 36, y + 172), Vector2(p.end.x - 112, y + 172), 3.0)
-	_seal(_another(), 30, "OTHER", 12, false)
-	_ink("MASK", Vector2(p.position.x + 38, y + 214), 14, Color(INK, 0.6), false)
-	for i in Clan.MASKS.size():
-		var c := _mask_at(i)
-		if i == mask:
-			_glow(c, 43)
-		h.draw_circle(c, 39, INK)
-		h.draw_circle(c, 36, Color("#D8CDB2"))
-		draw_mask(Clan.MASKS[i], c, 25.0)
-	_ink("CORD", Vector2(p.position.x + 38, y + 344), 14, Color(INK, 0.6), false)
-	for i in Clan.CORDS.size():
-		var c := _cord_at(i)
-		if i == cord:
-			_glow(c, 28)
-		h.draw_circle(c, 25, INK)
-		h.draw_circle(c, 22, Clan.CORDS.values()[i])
-	var note: String = h._note if h._note_age < 2.5 and h._note != "" else "Free: one square of land, 20 metres a side, with a fence, a gate and a small vault."
-	_lines(note, Vector2(p.position.x + 38, y + 450), 17, p.size.x - 76)
-	_seal(_go(), 58, "CHOOSE LAND", 17, true)
-
-
-func _draw_page(p: Rect2, mid: float) -> void:
+	var own: bool = _clan().has()
 	var st: Dictionary = _clan().state()
-	_title(st.name, Vector2(mid, p.position.y + 78), 40, p.size.x - 70)
-	var c := Vector2(p.position.x + 92, p.position.y + 160)
-	h.draw_circle(c, 52, INK)
-	h.draw_circle(c, 49, Clan.CORDS[st.cord])
-	h.draw_circle(c, 40, PAPER)
-	draw_mask(st.mask, c, 27.0)
-	var x := p.position.x + 168
-	_ink(Clan.STAGES[clampi(int(st.stage), 0, 3)], Vector2(x, p.position.y + 146), 25, INK, false)
+	InkUi.banner(h, Rect2(p.end.x + 60, p.position.y, 124, 218), Clan.CORDS[st.cord if own else Clan.CORDS.keys()[cord]], st.mask if own else Clan.MASKS[mask])
+	if own:
+		_draw_page(p, st)
+	else:
+		_draw_founding(p)
+	InkUi.seal(h, _back(), 22.0, "close", false, RED)
+
+
+## A small heading with a brush line under it.
+func _head(text: String, p: Rect2, y: float) -> void:
+	_ink(text, Vector2(p.position.x + 34, p.position.y + y), 15, DIM, false)
+	InkUi.rule(h, p.position + Vector2(32, y + 9), p.size.x - 64, 0.45)
+
+
+func _button(r: Rect2, text: String, red: bool, px := 20) -> void:
+	InkUi.stroke(h, r, RED if red else InkUi.NAVY, 4, 1.0, "bag ")
+	InkUi.words(h, h._font, text, r.get_center() + Vector2(-4, px * 0.34), px, PAPER, r.size.x - 40, true)
+
+
+func _draw_founding(p: Rect2) -> void:
+	var x := p.position.x + 34
+	var y := p.position.y
+	_title("Found a clan", Vector2(x, y + 72), 40, p.size.x - 110, INK, false)
+	_ink("NAME", Vector2(x, y + 116), 15, DIM, false)
+	_ink(name + ("_" if fmod(h._clock, 1.0) < 0.5 and not Look.touch() else ""), Vector2(x, y + 154), 28, INK, false, 300)
+	InkUi.rule(h, Vector2(x - 2, y + 167), 306, 0.7)
+	InkUi.seal(h, _another(), 25.0, "next")
+	_ink("another", _another() + Vector2(0, 42), 14, DIM)
+	_ink("MASK", Vector2(x, y + 214), 15, DIM, false)
+	for i in Clan.MASKS.size():
+		InkUi.seal(h, _mask_at(i), 38.0, "", i == mask, Color("#D8CDB2"))
+		InkUi.mask(h, _mask_at(i), 23.0, Clan.MASKS[i])
+	_ink("CORD", Vector2(x, y + 346), 15, DIM, false)
+	for i in Clan.CORDS.size():
+		InkUi.seal(h, _cord_at(i), 24.0, "", i == cord, Clan.CORDS.values()[i])
+	_lines(_note() if _note() != "" else "Free: one square of land, 20 metres a side, with a fence, a gate and a small vault.", Vector2(x, y + 460), 18, p.size.x - 72)
+	_button(_go(), "CHOOSE LAND", true, 24)
+
+
+func _draw_page(p: Rect2, st: Dictionary) -> void:
+	var o := p.position
+	_title(st.name, o + Vector2(34, 72), 40, p.size.x - 110, INK, false)
+	var hurt := 0
+	var down := 0
+	var rising := 0
+	for k in Clan.edge(st):
+		match _stands(Clan.wall(st, k)):
+			"hurt": hurt += 1
+			"down": down += 1
+			"rising": rising += 1
+	_fort(o + Vector2(122, 196), st)
+	var x := o.x + 238
+	_ink(Clan.STAGES[clampi(int(st.stage), 0, 3)], Vector2(x, o.y + 160), 26, INK, false)
 	var n: int = st.claims.size()
-	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, p.position.y + 174), 17, Color(INK, 0.8), false)
-	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, p.position.y + 198), 17, Color(INK, 0.8), false)
-	var top := p.position.y + 246
-	_ink("WALLS", Vector2(p.position.x + 38, top), 14, Color(INK, 0.6), false)
-	_stroke(Vector2(p.position.x + 36, top + 10), Vector2(p.end.x - 40, top + 10), 2.0)
+	_ink("%d square%s of land" % [n, "" if n == 1 else "s"], Vector2(x, o.y + 188), 17, INK, false)
+	_ink("Vault: %d of %d" % [Clan.stored(st), Clan.room(st)], Vector2(x, o.y + 212), 17, INK, false)
+	var parts: Array = ["banner broken"] if Clan.post(st) <= 0 else []
+	for k: Array in [[down, "down"], [hurt, "damaged"], [rising, "going up"]]:
+		if k[0] > 0:
+			parts.append("%d %s" % k)
+	_ink("The walls are whole" if parts.is_empty() else ", ".join(parts), Vector2(x, o.y + 236), 17, RUST if hurt + down > 0 or Clan.post(st) <= 0 else Color("#1B6B48"), false, 180)
+
 	var job: Dictionary = _clan().next_job()
 	var mend: Dictionary = _clan().mending()
-	var stage := int(st.stage)
-	var told: Array = []
 	if job.left > 0:
-		told.append("%s next, %d to go: %s" % [String(Clan.TIERS[stage + 1].name).capitalize(), job.left, _clan().words(job.cost)])
-		var held: Array = []
-		for id in Clan.TIERS[stage + 1].cost:
-			held.append("%d %s" % [int(st.vault.items.get(id, 0)), _label(id)])
-		told.append("In the vault: " + ", ".join(held))
+		var what: String = Clan.TIERS[int(st.stage) + 1].name
+		_head("NEXT: %s, %d TO GO" % [what.to_upper(), job.left], p, 318)
+		var at := o + Vector2(34, 334)
+		for id in job.cost:
+			var have := int(st.vault.items.get(id, 0))
+			_picture(id, at + Vector2(16, 14), 34.0)
+			at.x += 40.0
+			at.x += _ink("%d of %d %s" % [have, job.cost[id], _label(id)], at + Vector2(0, 20), 17, INK if have >= int(job.cost[id]) else RUST, false) + 18.0
 	else:
-		told.append("Stone all round. Nothing stronger is known yet.")
+		_head("WALLS", p, 318)
+		_ink("Stone all round. Nothing stronger is known yet.", o + Vector2(34, 354), 17, INK, false)
+	if job.left > 0:
+		_button(_raise(), "RAISE WALLS", true)
 	if mend.left > 0:
-		var pay: String = _clan().words(mend.cost)
-		told.append("%d damaged: %s to mend" % [mend.left, pay if pay != "" else "free"])
-	for line in told:
-		top += 26
-		_ink(line, Vector2(p.position.x + 38, top + 10), 16, INK, false, p.size.x - 76)
+		_button(_mend(), "MEND", true)
+	var pay: String = _clan().words(mend.cost)
+	var tell := _note()
+	if _sure:
+		tell = "Give up the land? Your goods come back."
+	elif _letting >= 0:
+		tell = "Let plan %d go? Press it again." % (_letting + 1)
+	elif tell == "" and mend.left > 0:
+		tell = "%d to mend: %s" % [mend.left, pay if pay != "" else "free"]
+	elif tell == "" and job.left > 0:
+		tell = "Paid from the vault, a stretch at a time."
+	_ink(tell, o + Vector2(34, 444), 16, RUST if _sure or _letting >= 0 else DIM, false, p.size.x - 68)
+
 	if _clan().plans.count() > 0:
+		_ink("PLANS", o + Vector2(34, 474), 15, DIM, false)
 		for i in _clan().plans.count():
-			_seal(_plan_at(i), 27, "GO?" if _letting == i else "PLAN %d" % (i + 1), 12, _letting == i)
+			InkUi.seal(h, _plan_at(i), 23.0, "close" if _letting == i else "build", false, RED if _letting == i else InkUi.NAVY)
+			_ink(str(i + 1), _plan_at(i) + Vector2(30, 18), 15, INK)
 	else:
-		_lines("No plans yet. Hold B on something you built: TAKE, then PLAN.", Vector2(p.position.x + 38, p.position.y + 378), 15, p.size.x - 76)
-	var y := p.position.y + 456
-	_ink("VAULT LOG", Vector2(p.position.x + 38, y - 24), 14, Color(INK, 0.6), false)
-	_stroke(Vector2(p.position.x + 36, y - 14), Vector2(p.end.x - 40, y - 14), 2.0)
-	y += 10
+		_head("PLANS", p, 474)
+		_ink("Hold B on something you built: TAKE, then PLAN.", o + Vector2(34, 506), 16, DIM, false, p.size.x - 68)
+	_head("VAULT LOG", p, 550)
+	_draw_log(st, o + Vector2(34, 580), 1, p.size.x - 68)
+	_button(_quit(), "SURE?" if _sure else "LEAVE LAND", _sure, 16)
+
+
+## The log's last lines, newest first: who did what, theft in red.
+func _draw_log(st: Dictionary, at: Vector2, most: int, width: float, when := false) -> void:
 	if st.log.is_empty():
-		_ink("Nothing has been put in or taken yet.", Vector2(p.position.x + 38, y), 16, Color(INK, 0.7), false)
-	for i in mini(st.log.size(), 2):
+		_ink("Nothing has been put in or taken yet.", at, 17, DIM, false)
+	for i in mini(st.log.size(), most):
 		var l: Array = st.log[-1 - i]
-		var who: String = st.members.get(l[1], {}).get("name", "Someone")
-		_ink("%s %s %d %s" % [who, {"put": "put in", "built": "built with"}.get(l[2], "took"), l[4], _label(l[3])], Vector2(p.position.x + 38, y), 16, Color(INK, 0.85) if l[2] != "take" else Color("#9A2418"), false, p.size.x - 76)
-		y += 24
-	_seal(_raise(), 50, "RAISE WALLS", 16, job.left > 0)
-	_seal(_mend(), 34, "MEND", 14, false)
-	_seal(_quit(), 34, "SURE?" if _sure else "LEAVE", 13, _sure)
-	var note := "Give up the land? Your goods come back." if _sure else "Let plan %d go? Press it again." % (_letting + 1) if _letting >= 0 else h._note if h._note_age < 2.5 else ""
-	if note != "":
-		_ink(note, Vector2(mid, _raise().y - 64), 15, INK, true, p.size.x - 60)
+		# A raider is not among the members: the line holds the name itself.
+		var who: String = l[1] if l[2] == "robbed" else _who(st, l[1])
+		var line := "%s %s %d %s" % [who, DID.get(l[2], "took"), l[4], _label(l[3])]
+		if l[2] == "trust":
+			line = ("%s trusted %s with the vault" if l[4] > 0 else "%s no longer lets %s take from the vault") % [who, _who(st, l[3])]
+		_ink(line, at, 17, RUST if l[2] in ["take", "robbed"] else INK, false, width - (110.0 if when else 0.0))
+		if when:
+			_ink(_ago(int(l[0])), at + Vector2(width - 96, 0), 15, DIM, false)
+		at.y += 25
 
 
-## ---- The vault (screen "vault"): goods and how many, laid out on cloth, and the bag on paper beside it
+func _ago(t: int) -> String:
+	var s := maxi(_clan().now() - t, 0)
+	return "just now" if s < 60 else "%d min ago" % (s / 60) if s < 3600 else "%d h ago" % (s / 3600) if s < 86400 else "%d d ago" % (s / 86400)
+
+
+## How a stretch stands: "whole", "hurt", "down", or "rising" when all it lacks is paid for.
+func _stands(w: Array) -> String:
+	var full := int(Clan.TIERS[w[0]].health)
+	if w[1] >= full:
+		return "whole"
+	return "rising" if w[2] >= full else "down" if w[1] == 0 else "hurt"
+
+
+## The camp's walls from above, round the clan's mask.
+func _fort(at: Vector2, st: Dictionary, on_cloth := false) -> void:
+	if on_cloth:
+		InkUi.seal(h, at, 104.0, "", false, PAPER)
+	var parts: Array = []
+	for side in 4:
+		for i in Clan.CELLS:
+			var w := Clan.wall(st, Clan.key_of(Clan._edge_at(st, side, i)))
+			# North and east run clockwise, south and west the other way.
+			var turn: float = [-135 + i * 18, -45 + i * 18, 117 - i * 18, 207 - i * 18][side]
+			parts.append([turn, w[0], _stands(w), side == int(st.gate) and i == 2])
+	h.draw_mesh(InkUi._keep("bag fort %s" % hash(parts), func(pen: InkUi.Pen) -> void:
+		for part: Array in parts:
+			var wide: float = WALLS[part[1]][0] * (0.5 if part[2] == "rising" else 1.0)
+			if part[2] == "down":
+				for d: float in [4.0, 9.0, 14.0]:
+					pen.poly(Transform2D(0.0, Vector2.from_angle(deg_to_rad(part[0] + d)) * 80.0) * InkUi._blob(2.2, 1), Color(RED, 0.8))
+				continue
+			var gate: bool = part[3]
+			_arc(pen, part[0] + 0.4, 17.2, 80.0, wide + 5.0, INK)
+			_arc(pen, part[0] + 1.4, 15.2, 80.0, wide, RED if part[2] == "hurt" else InkUi.BRASS if gate else WALLS[part[1]][1])
+			if gate:
+				for d: float in [0.5, 17.5]:
+					pen.poly(Transform2D(0.0, Vector2.from_angle(deg_to_rad(part[0] + d)) * 80.0) * InkUi._blob(9.0, 2), INK)), null, Transform2D(0.0, at))
+	InkUi.ring(h, at, 52.0, Clan.CORDS[st.cord])
+	InkUi.mask(h, at, 29.0, st.mask)
+
+
+func _arc(pen: InkUi.Pen, from: float, span: float, r: float, w: float, col: Color) -> void:
+	var out := PackedVector2Array()
+	var inn := PackedVector2Array()
+	for i in 6:
+		var d := Vector2.from_angle(deg_to_rad(from + span * i / 5.0))
+		out.append(d * (r + w * 0.5))
+		inn.append(d * (r - w * 0.5))
+	inn.reverse()
+	out.append_array(inn)
+	pen.poly(out, col)
+
+
+## ---- The vault (screen "vault"): a bank. What the clan holds on one cloth, the bag on another, how much moves at a
+## click under it, and a slip of paper about the thing pointed at.
 
 
 func _cloth() -> Rect2:
-	return Rect2(48, 40, h.size.x * 0.56, h.size.y - 80)
+	return Rect2(40, 24, h.size.x * 0.6 - 34, h.size.y - 46)
 
 
 func _bag() -> Rect2:
-	return Rect2(h.size.x * 0.56 + 84, 60, h.size.x * 0.44 - 130, h.size.y - 222)
+	return Rect2(h.size.x * 0.6 + 62, 24, h.size.x * 0.4 - 102, h.size.y - 176)
 
 
-func _spots(r: Rect2, cell: float) -> int:
-	return maxi(int((r.size.x - 50.0) / cell), 1)
+func _slip() -> Rect2:
+	var c := _cloth()
+	return Rect2(c.position.x + 26, c.end.y - 106, c.size.x - 52, 84)
 
 
-func _spot(r: Rect2, cell: float, i: int) -> Vector2:
-	var cols := _spots(r, cell)
-	var pad := (r.size.x - cols * cell) * 0.5
-	return r.position + Vector2(pad + (i % cols + 0.5) * cell, 104 + (floorf(float(i) / cols) + 0.5) * cell)
+func _strip_rect(i: int) -> Rect2:
+	return Rect2(_cloth().position.x + 24 + i * 91.0, _cloth().position.y + 6, 84, 60 if _tab == STRIPS[i][0] else 48)
+
+
+func _shut() -> Vector2:
+	return Vector2(_bag().end.x - 34, _bag().position.y + 42)
 
 
 func _amount_at(i: int) -> Vector2:
-	return Vector2(_bag().position.x + 40 + i * 78, h.size.y - 78)
+	return Vector2(_bag().position.x + 26 + i * 62, h.size.y - 84)
+
+
+func _all_in() -> Rect2:
+	return Rect2(_bag().position.x + 246, h.size.y - 112, _bag().size.x - 240, 56)
+
+
+## Where thing i of n lies. The cells draw together when there would be no room for them all.
+func _spot(vault: bool, i: int, n: int) -> Rect2:
+	var r := _cloth() if vault else _bag()
+	var foot := _slip().position.y - 8.0 if vault else r.end.y - 14.0
+	var top := r.position.y + 82.0
+	var cell := 78.0
+	while cell > 40.0 and int((r.size.x - 30.0) / cell) * int((foot - top) / cell) < n:
+		cell -= 3.0
+	var across := int((r.size.x - 30.0) / cell)
+	return Rect2(r.position.x + (r.size.x - across * cell) * 0.5 + (i % across) * cell, top + (i / across) * cell, cell, cell)
 
 
 func _held(vault: bool) -> Array:
-	var out: Array = []
-	for id in Craft.MATS:
-		if (int(_clan().state().vault.items.get(id, 0)) if vault else Run.mat(id)) > 0:
-			out.append(id)
-	return out
+	return Craft.MATS.keys().filter(func(id: String) -> bool: return _many(id, vault) > 0)
+
+
+func _many(id: String, vault: bool) -> int:
+	return int(_clan().state().vault.items.get(id, 0)) if vault else Run.mat(id)
 
 
 func _label(id: String) -> String:
@@ -286,198 +404,215 @@ func _label(id: String) -> String:
 
 
 func _press_vault(pos: Vector2) -> void:
-	if not _clan().has() or pos.distance_to(_shut()) < 40.0:
+	if not _clan().has() or pos.distance_to(_shut()) < (44.0 if Look.touch() else 30.0):
 		h._close()
 		return
+	for i in STRIPS.size():
+		if h._tap(_strip_rect(i)).has_point(pos):
+			_tab = STRIPS[i][0]
+			return
+	if _tab == "trust":
+		var who: Array = _clan().state().members.keys()
+		for i in who.size():
+			if _member_rect(i, who.size()).has_point(pos):
+				var on: bool = not _clan().state().members[who[i]].take
+				var no: String = _clan().trust(who[i], on)
+				h._say(no)
+				Sfx.ui("ui_close" if no != "" else "quest")
+				return
 	for i in AMOUNTS.size():
-		if pos.distance_to(_amount_at(i)) < 36.0:
+		if pos.distance_to(_amount_at(i)) < 31.0:
 			amount = i
 			return
-	for vault in [true, false]:
+	if _all_in().has_point(pos):
+		_put_all()
+		return
+	for vault: bool in [true, false]:
 		var hit := _under(pos, vault)
 		if hit != "":
-			var n: int = AMOUNTS[amount] if AMOUNTS[amount] > 0 else 1 << 30
-			var no: String = _clan().move(hit, n, not vault)
-			h._say(no)
-			Sfx.ui("ui_close" if no != "" else "coin")
+			_shown = hit
+			_moved(_clan().move(hit, AMOUNTS[amount] if AMOUNTS[amount] > 0 else 1 << 30, not vault))
 			return
+
+
+func _moved(no: String) -> void:
+	h._say(no)
+	Sfx.ui("ui_close" if no != "" else "coin")
+
+
+func _put_all() -> void:
+	var no := "Nothing to put in"
+	for id in _held(false):
+		no = _clan().move(id, 1 << 30, true)
+		if no != "":
+			break
+	_moved(no)
 
 
 func _under(pos: Vector2, vault: bool) -> String:
-	var r := _cloth() if vault else _bag()
 	var list := _held(vault)
-	for i in list.size():
-		if Rect2(_spot(r, 78.0, i) - Vector2(36, 36), Vector2(72, 72)).has_point(pos):
+	for i in list.size() if not vault or _tab == "vault" else 0:
+		if _spot(vault, i, list.size()).has_point(pos):
 			return list[i]
 	return ""
 
 
-func _shut() -> Vector2:
-	return Vector2(h.size.x - 92, h.size.y - 78)
-
-
 func _draw_vault(s: Vector2) -> void:
-	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.45))
+	h.draw_rect(Rect2(Vector2.ZERO, s), Color(INK, 0.25))
 	if not _clan().has():
 		return
 	var st: Dictionary = _clan().state()
-	var cl := _cloth()
-	_hang(cl, CLOTH, Clan.CORDS[st.cord])
-	_title("Clan vault", cl.position + Vector2(cl.size.x * 0.5, 62), 34, cl.size.x - 80, PAPER)
-	_ink("%d of %d" % [Clan.stored(st), Clan.room(st)], cl.position + Vector2(cl.size.x * 0.5, 88), 16, Color(PAPER, 0.75), true)
+	var c := _cloth()
 	var bag := _bag()
-	_paper(bag)
-	_title("Your bag", bag.position + Vector2(bag.size.x * 0.5, 66), 28, bag.size.x - 60)
-	var mouse := h.get_viewport().get_mouse_position()
-	_tip = ""
-	for vault in [true, false]:
-		var r := cl if vault else bag
+	InkUi.cloth(h, c, Look.lean())
+	InkUi.cloth(h, bag, Look.lean())
+	for i in STRIPS.size():
+		InkUi.strip(h, _strip_rect(i), _tab == STRIPS[i][0])
+		InkUi.words(h, h._font, STRIPS[i][1], _strip_rect(i).position + Vector2(42, 28), 17, PAPER, 74, true)
+	_title(st.name, Vector2(c.position.x + 312, c.position.y + 54), 32, c.size.x - 480, PAPER, false)
+	var full := Clan.stored(st) >= Clan.room(st)
+	_ink("%d / %d" % [Clan.stored(st), Clan.room(st)], Vector2(c.end.x - 84, c.position.y + 52), 20, InkUi.COUNT if not full else Color("#FFB09A"))
+	_title("Your bag", bag.position + Vector2(28, 54), 32, bag.size.x - 110, PAPER, false)
+	InkUi.seal(h, _shut(), 24.0, "close", false, RED)
+	var on := ""
+	if not Look.touch():
+		var mouse := h.get_viewport().get_mouse_position()
+		for vault: bool in [true, false]:
+			var under := _under(mouse, vault)
+			if under != "":
+				_shown = under
+				on = under + str(vault)
+	for vault: bool in [true, false]:
+		if vault and _tab != "vault":
+			continue
 		var list := _held(vault)
-		var on := "" if Look.touch() else _under(mouse, vault)
 		for i in list.size():
-			var c := _spot(r, 78.0, i)
-			var n: int = int(st.vault.items[list[i]]) if vault else Run.mat(list[i])
-			if list[i] == on:
-				_glow(c, 30)
-				_tip = "%s  x%d     Click to %s" % [_label(on), n, "take" if vault else "put in"]
-			# The thing alone, without the frame other screens give it: nothing here sits in a box.
-			var pic: Texture2D = Art.icon(list[i])
-			if pic != null:
-				h.draw_texture_rect(pic, Rect2(c - Vector2(29, 29), Vector2(58, 58)), false)
-			else:
-				_ink(_label(list[i]), c + Vector2(0, 8), 13, PAPER if vault else INK, true, 70)
-			# The count sits on the thing itself, top left.
-			h._text(str(n), c + Vector2(-32, -20), 17, BRASS if vault else PAPER, false)
+			var r := _spot(vault, i, list.size())
+			var at := r.get_center()
+			if on == list[i] + str(vault):
+				InkUi.glow(h, at, r.size.x * 0.55)
+			_picture(list[i], at, r.size.x * 0.82, 0.45 if vault and not _clan().may_take() else 1.0)
+			InkUi.tally(h, h._font, _many(list[i], vault), r.position + Vector2(5, 19))
 		if list.is_empty():
-			_ink("Empty. Click things in your bag to put them in." if vault else "Nothing to put in.", r.get_center(), 17, Color(PAPER, 0.7) if vault else Color(INK, 0.7), true, r.size.x - 60)
+			var room := c if vault else bag
+			_ink("Nothing in it yet. Click things in your bag." if vault else "Your bag holds no goods.", room.get_center() - Vector2(0, 40), 19, Color(PAPER, 0.75), true, room.size.x - 60)
+	var sheet := _sheet()
+	if _tab != "vault":
+		InkUi.slip(h, sheet)
+	if _tab == "trust":
+		_draw_members(st)
+	if _tab == "log":
+		_draw_log(st, sheet.position + Vector2(24, 40), int((sheet.size.y - 40.0) / 25.0), sheet.size.x - 48, true)
 	for i in AMOUNTS.size():
-		_seal(_amount_at(i), 31, str(AMOUNTS[i]) if AMOUNTS[i] > 0 else "ALL", 17, i == amount)
-	_seal(_shut(), 34, "CLOSE", 14, false)
-	var foot: String = h._note if h._note_age < 2.5 and h._note != "" else _tip
-	if foot != "":
-		h._text(foot, Vector2(bag.get_center().x, h.size.y - 124), 17, PAPER, true, bag.size.x + 60)
+		InkUi.seal(h, _amount_at(i), 27.0, "", i == amount, RED if i == amount else InkUi.NAVY)
+		InkUi.words(h, h._font, str(AMOUNTS[i]) if AMOUNTS[i] > 0 else "All", _amount_at(i) + Vector2(0, 7), 19, PAPER, 44, true)
+	_button(_all_in(), "PUT ALL IN", false, 19)
+	_draw_slip(st)
 
 
-## ---- Paper, cloth, ink and seals
+func _sheet() -> Rect2:
+	var c := _cloth()
+	return Rect2(c.position.x + 26, c.position.y + 86, c.size.x - 52, _slip().position.y - c.position.y - 98)
 
 
-func _ink(text: String, pos: Vector2, font_size: int, col: Color, centred := true, max_w := -1.0) -> void:
-	_letters(h._font, text, pos, font_size, col, centred, max_w)
+## Member i of n, in two columns; the rows draw together in a big clan.
+func _member_rect(i: int, n: int) -> Rect2:
+	var s := _sheet()
+	var tall := clampf((s.size.y - 40.0) / ceilf(n / 2.0), 26.0, 64.0)
+	return Rect2(s.position.x + 20 + (i % 2) * (s.size.x - 40.0) * 0.5, s.position.y + 20 + (i / 2) * tall, (s.size.x - 40.0) * 0.5 - 12.0, tall)
 
 
-## Brush lettering is for titles; the phone tier keeps the face it already has in memory.
-func _title(text: String, pos: Vector2, font_size: int, max_w: float, col := INK) -> void:
-	_letters(h._font if Look.lean() else Brush.font(), text, pos, font_size, col, true, max_w)
+## Everyone in the clan, a red stamp by those who may take from the vault. The leader presses one to change it.
+func _draw_members(st: Dictionary) -> void:
+	var ids: Array = st.members.keys()
+	for i in ids.size():
+		var m: Dictionary = st.members[ids[i]]
+		var r := _member_rect(i, ids.size())
+		var big := r.size.y > 44.0
+		var at := Vector2(r.position.x + 26, r.get_center().y)
+		InkUi.seal(h, at, 21.0 if big else 12.0, "pouch" if m.take else "", false, RED if m.take else Color("#D8CDB2"))
+		var said: String = "leads the clan" if m.rank == "leader" else "may take and spend" if m.take else "may only put in"
+		_ink(_who(st, ids[i]), Vector2(r.position.x + 58, at.y - 3 if big else at.y + 6), 19 if big else 16, INK, false, r.size.x - 66)
+		if big:
+			_ink(said, Vector2(r.position.x + 58, at.y + 17), 15, DIM, false)
+			InkUi.rule(h, Vector2(r.position.x + 4, r.end.y - 2), r.size.x - 8, 0.25)
 
 
-func _letters(f: Font, text: String, pos: Vector2, font_size: int, col: Color, centred: bool, max_w: float) -> void:
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var zoom := minf(1.0, max_w / w) if max_w > 0.0 and w > 0.0 else 1.0
-	h.draw_set_transform(pos, 0.0, Vector2(zoom, zoom))
-	h.draw_string(f, Vector2(-w * 0.5 if centred else 0.0, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
-	h.draw_set_transform(Vector2.ZERO)
+func _who(st: Dictionary, id: String) -> String:
+	var n: String = st.members.get(id, {}).get("name", "")
+	return n if n != "" else "Someone"
+
+
+## The slip under the vault: the thing pointed at, or who may take things out.
+func _draw_slip(st: Dictionary) -> void:
+	var r := _slip()
+	InkUi.slip(h, r)
+	var x := r.position.x + 22
+	var y := r.position.y
+	if _tab == "log" or _tab == "trust":
+		var some: Array = st.members.values().filter(func(m: Dictionary) -> bool: return m.take)
+		_ink("%d of %d may take from the vault" % [some.size(), st.members.size()], Vector2(x, y + 36), 21, INK, false, r.size.x - 44)
+		var told := "Press a member to trust them, or to stop." if _tab == "trust" and _clan().leads() else "Anyone in the clan may put things in. The leader decides who takes."
+		_ink(_note() if _note() != "" else told, Vector2(x, y + 64), 17, RUST if _note() != "" else DIM, false, r.size.x - 44)
+		return
+	if _shown != "" and _many(_shown, true) + _many(_shown, false) == 0:
+		_shown = ""
+	var tip := "%s a thing to move it. The seals under your bag say how many at a time." % ("Tap" if Look.touch() else "Click")
+	if _shown != "":
+		_ink(_label(_shown), Vector2(x, y + 38), 26, INK, false, r.size.x - 44)
+		tip = "%d in the vault, %d in your bag" % [_many(_shown, true), _many(_shown, false)]
+	else:
+		_ink("The clan's vault", Vector2(x, y + 38), 26, INK, false)
+	if not _clan().may_take():
+		tip = "You may put things in. The leader has not given you leave to take."
+	var note := _note()
+	_ink(note if note != "" else tip, Vector2(x, y + 64), 17, RUST if note != "" else DIM, false, r.size.x - 44)
+
+
+## A thing alone, `px` across, or its name on a pouch while it has no picture.
+func _picture(id: String, at: Vector2, px: float, alpha := 1.0) -> void:
+	var t: Texture2D = Art.icon(id)
+	if t != null:
+		h.draw_texture_rect(t, Rect2(at - Vector2(px, px) * 0.5, Vector2(px, px)), false, Color(1, 1, 1, alpha))
+		return
+	if px < 50.0:
+		InkUi.mark(h, at, px / 70.0, "pouch", PAPER)
+		return
+	InkUi.mark(h, at + Vector2(3, -11), 0.62, "pouch", PAPER)
+	var rows := h._wrap(_label(id), 13, px + 4.0).slice(-2)
+	for i in rows.size():
+		h._text(rows[i], at + Vector2(0, 19 + i * 13), 13, Color.WHITE, true, px + 8.0)
+
+
+## ---- Paper and ink
+
+
+func _ink(text: String, pos: Vector2, font_size: int, col := INK, centred := true, max_w := -1.0) -> float:
+	return InkUi.words(h, h._font, text, pos, font_size, col, max_w, centred)
+
+
+func _title(text: String, pos: Vector2, font_size: int, max_w: float, col := INK, centred := true) -> void:
+	InkUi.words(h, h._font, text, pos, font_size, col, max_w, centred)
 
 
 func _lines(text: String, pos: Vector2, font_size: int, width: float) -> void:
 	for line in h._wrap(text, font_size, width):
-		_ink(line, pos, font_size, Color(INK, 0.85), false)
+		_ink(line, pos, font_size, INK, false)
 		pos.y += font_size * 1.4
 
 
-## A sheet with worn sides, hanging between two rods.
 func _paper(r: Rect2) -> void:
-	h.draw_colored_polygon(_worn(r.grow(3.0)), INK)
-	h.draw_colored_polygon(_worn(r), PAPER)
-	for y in [r.position.y, r.end.y]:
-		h.draw_line(Vector2(r.position.x - 16, y), Vector2(r.end.x + 16, y), INK, 17.0)
-		h.draw_line(Vector2(r.position.x - 13, y - 1), Vector2(r.end.x + 13, y - 1), Color("#5A3B2A"), 11.0)
-		for x in [r.position.x - 18, r.end.x + 18]:
-			h.draw_circle(Vector2(x, y), 10.0, INK)
-			h.draw_circle(Vector2(x, y), 7.0, BRASS)
+	InkUi.slip(h, r)
+	InkUi.rod(h, r.position + Vector2(0, 2), r.size.x)
 
 
-## A cloth on a rod, its foot cut in long tails and hemmed with the clan's cord.
-func _hang(r: Rect2, col: Color, hem: Color) -> void:
-	for pass_no in 2:
-		var g := 4.0 if pass_no == 0 else 0.0
-		var pts := PackedVector2Array([r.position + Vector2(-g, 0), Vector2(r.end.x + g, r.position.y)])
-		var tails := 7
-		for i in range(tails, -1, -1):
-			var x := r.position.x + r.size.x * i / tails
-			pts.append(Vector2(clampf(x, r.position.x - g, r.end.x + g) + (g if i == tails else -g if i == 0 else 0.0), r.end.y + g))
-			if i > 0:
-				pts.append(Vector2(x - r.size.x / tails * 0.5, r.end.y - 14.0 + g))
-		h.draw_colored_polygon(pts, INK if pass_no == 0 else col)
-	for x in [r.position.x + 10, r.end.x - 10]:
-		h.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y - 6), hem, 4.0)
-	h.draw_line(r.position + Vector2(-18, 0), Vector2(r.end.x + 18, r.position.y), INK, 17.0)
-	h.draw_line(r.position + Vector2(-15, -1), Vector2(r.end.x + 15, r.position.y - 1), Color("#5A3B2A"), 11.0)
+func _stroke(a: Vector2, b: Vector2, _w: float) -> void:
+	InkUi.rule(h, a, b.x - a.x, 0.7)
 
 
-func _worn(r: Rect2) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in 25:
-		var y := r.size.y * i / 24.0
-		pts.append(r.position + Vector2(sin(y * 0.11) * 1.6 + sin(y * 0.037) * 2.4, y))
-	for i in 25:
-		var y := r.size.y * (1.0 - i / 24.0)
-		pts.append(r.position + Vector2(r.size.x + sin(y * 0.09 + 2.0) * 1.6 + sin(y * 0.031) * 2.4, y))
-	return pts
-
-
-## A brush line: thick where it starts, thin where the ink runs out.
-func _stroke(a: Vector2, b: Vector2, w: float) -> void:
-	h.draw_colored_polygon(PackedVector2Array([a + Vector2(0, -w * 0.6), a.lerp(b, 0.3) + Vector2(0, -w * 0.5), b, a.lerp(b, 0.4) + Vector2(0, w * 0.5), a + Vector2(-3, w * 0.4)]), Color(INK, 0.8))
-
-
-func _glow(c: Vector2, r: float) -> void:
-	for i in 3:
-		h.draw_circle(c, r + 10.0 - i * 3.0, Color(JADE, 0.18 + i * 0.1))
-
-
+## A seal with words on it, for when no sign says it.
 func _seal(c: Vector2, r: float, words: String, font_size: int, main: bool) -> void:
-	var pts := PackedVector2Array()
-	var rim := PackedVector2Array()
-	for i in 36:
-		var a := i * TAU / 36.0
-		var d := Vector2.from_angle(a) * r * (1.0 + sin(a * 3.0 + c.x) * 0.018 + sin(a * 7.0 + c.y) * 0.012)
-		pts.append(c + d)
-		rim.append(c + d + Vector2.from_angle(a) * 3.0)
-	h.draw_colored_polygon(rim, INK)
-	h.draw_colored_polygon(pts, RED if main else Color("#D8CDB2"))
-	h.draw_arc(c, r - 5.0, 0, TAU, 36, Color(PAPER, 0.7) if main else Color(INK, 0.35), 1.5, true)
-	var rows := words.split(" ") if words.length() > 7 else PackedStringArray([words])
-	if rows.size() == 3:
-		rows = PackedStringArray([rows[0] + " " + rows[1], rows[2]])
+	InkUi.seal(h, c, r, "", false, RED if main else InkUi.NAVY)
+	var rows := words.split(" ")
 	for i in rows.size():
-		_ink(rows[i], c + Vector2(0, font_size * 0.36 + (i - (rows.size() - 1) * 0.5) * font_size * 1.15), font_size, PAPER if main else INK, true, r * 1.6)
-
-
-## A clan's mask, in ink on whatever it is drawn on. r: half its height, about.
-func draw_mask(which: String, c: Vector2, r: float) -> void:
-	var at := func(list: Array) -> PackedVector2Array:
-		var out := PackedVector2Array()
-		for p in list:
-			out.append(c + Vector2(p[0], p[1]) * r)
-		return out
-	match which:
-		"fox":
-			h.draw_colored_polygon(at.call([[-0.95, -1.05], [-0.4, -0.55], [0.4, -0.55], [0.95, -1.05], [0.85, 0.1], [0.3, 0.6], [0.0, 1.0], [-0.3, 0.6], [-0.85, 0.1]]), INK)
-			for k in [-1.0, 1.0]:
-				h.draw_colored_polygon(at.call([[0.15 * k, 0.12], [0.62 * k, -0.22], [0.5 * k, 0.1]]), PAPER)
-				h.draw_colored_polygon(at.call([[0.78 * k, -0.75], [0.52 * k, -0.42], [0.76 * k, -0.35]]), RED)
-		"helm":
-			h.draw_colored_polygon(at.call([[-0.75, -0.75], [-0.4, -1.0], [0.4, -1.0], [0.75, -0.75], [0.8, 0.55], [0.0, 1.0], [-0.8, 0.55]]), INK)
-			h.draw_colored_polygon(at.call([[-0.62, -0.28], [0.62, -0.28], [0.62, -0.1], [-0.62, -0.1]]), PAPER)
-			h.draw_colored_polygon(at.call([[-0.07, -0.85], [0.07, -0.85], [0.07, 0.8], [-0.07, 0.8]]), BRASS)
-		"reed":
-			h.draw_colored_polygon(at.call([[-0.55, -0.95], [0.55, -0.95], [0.85, 0.85], [-0.85, 0.85]]), INK)
-			for i in 5:
-				var y := -0.62 + i * 0.32
-				h.draw_line(c + Vector2(-0.6 - i * 0.05, y) * r, c + Vector2(0.6 + i * 0.05, y) * r, BRASS, 2.0)
-			h.draw_colored_polygon(at.call([[-0.45, -0.14], [0.45, -0.14], [0.45, 0.02], [-0.45, 0.02]]), PAPER)
-		_:
-			h.draw_colored_polygon(at.call([[-0.7, -0.8], [0.0, -1.05], [0.7, -0.8], [0.78, 0.0], [0.28, 0.35], [0.0, 1.15], [-0.28, 0.35], [-0.78, 0.0]]), INK)
-			for k in [-1.0, 1.0]:
-				h.draw_circle(c + Vector2(0.36 * k, -0.25) * r, 0.17 * r, PAPER)
-			h.draw_colored_polygon(at.call([[-0.13, 0.25], [0.13, 0.25], [0.0, 0.95]]), BRASS)
+		_ink(rows[i], c + Vector2(0, font_size * 0.36 + (i - (rows.size() - 1) * 0.5) * font_size * 1.15), font_size, PAPER, true, r * 1.6)
