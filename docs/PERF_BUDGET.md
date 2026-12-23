@@ -330,9 +330,6 @@ desktop tier draws the phone's world. Add to the list, and never `preload` what 
 (`tools/land_parts.py`). The page fetches it on the Full tier in every look and the game mounts it (`Quality.land()`);
 without it `Kit.dressed()` is false and the land is drawn plain, as on a phone.
 
-On the phone tier everyone but the hero is joined with fewer corners (`mj_figure.gd` `_weld`: townsfolk to 4 cm, foes to
-2 cm, heads to 1.4 cm), which gives back the video memory the rounded clothes cost.
-
 **Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
 flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
 a probe at Full in the default look read `addon=-1` and no texture held. The page therefore asks for the add-on only when
@@ -1070,3 +1067,35 @@ second change with the east land (d28c2ee) on top.
 - **The three villagers who walk the town's loops** stayed in memory over the whole land, about 1.2 MB of video and 0.4 MB
   of malloc at stops they can't be seen from. They go when the hero is 130 units from the town's middle and are back at 105
   (`overworld_places.gd` `_tick_walkers`). The Delf 19.6 to 18.4 MB video, the forest 17.8 to 16.8, the marsh 19.1 to 17.9.
+
+## Lighter clothes on phones, shared letters, and what a hidden body holds (23 Dec 2026)
+
+Phone tier only; the desktop draws as before. Before: the combined build 3719006 (twelve phone readings over). After: this change on c7957d7, the next one:
+
+| stop | malloc MB, limit | before | after | video MB, limit | before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| title | 77 | 70.4 | 69.0 | 27 | 24.4 | 19.5 |
+| land-village | 69 | 69.2 | 64.3 | 23.5 | 26.9 | 17.1 |
+| land-meadow | 70 | 71.2 | 65.8 | 24.5 | 28.6 | 17.2 |
+| land-forest | 67 | 67.5 | 63.2 | 20 | 18.6 | 14.2 |
+| land-marsh | 68 | 68.2 | 63.7 | 20 | 20.6 | 14.7 |
+| land-quarry | 68 | 68.7 | 64.4 | 20 | 22.7 | 15.8 |
+| land-ruins | 76 | 72.1 | 65.9 | 25.5 | 22.5 | 15.6 |
+| land-ashlands | 74 | 71.4 | 64.5 | 25 | 19.3 | 14.4 |
+| duel-solo | 78 | 76.9 | 67.3 | 25 | 28.0 | 16.5 |
+| tower | 66 | 66.7 | 63.4 | 17 | 18.0 | 14.0 |
+| duel-pack | 73 | 70.8 | 67.9 | 21 | 20.2 | 15.7 |
+
+- **Lighter clothes.** The redrawn cast's joined figures are about 6,500 vertices each, 0.5 MB with the bent copy the
+  renderer keeps. `tools/low_figures.mjs` makes `models/low/`, every piece with about half its triangles (build sliders, bones
+  and colours kept), and `models/low/index.json`, which `mj_figure.gd` reads first on a phone. A piece the list does not
+  name is worn as the desktop wears it, so a new piece works before the tool is run, only heavier. Run
+  `node tools/low_figures.mjs` after adding or changing a piece; `--check` says whether it is needed.
+- **Hidden bodies.** A skinned mesh that is not drawn still has its bent copy in video memory. Once the outfit is on, the
+  KayKit body under it lets its meshes go (`_take_over`).
+- **Letters.** Every size of a font is its own set of glyph pictures, 0.5 MB a size with its outline. The Safe HUDs were
+  meant to share three sizes (`LookUi.atlas_size`), but `world_hud.gd` did so only outside Cinderlight, and the cel look
+  counts as Cinderlight: it never happened. `_text_look`, `text_width` and `_wrap` share them now; measure text with
+  `text_width`, never at a size of your own. The title's and a closed menu's letters are let go (`LookUi.forget_glyphs`).
+- **The clothes' list.** 571 pieces had a dictionary each, 0.8 MB; alike rows are one row now.
+- **Download.** `land_parts.json` (0.12 MB gzipped, drawn on Full only) moved to `game/desk/`, out of what a phone fetches.

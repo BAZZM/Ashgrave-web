@@ -189,7 +189,10 @@ func setup(rv: Node3D, kk: Skeleton3D, id: String) -> void:
 		# (but it is hidden meanwhile: _veil).
 		visible = false
 		_veil()
-		_fetch_file("mod_manifest.json", _decide)
+		if Run.quality_level() == "safe" and not _low_read:
+			_fetch_file("low/index.json", _low_in)
+		else:
+			_fetch_file("mod_manifest.json", _decide)
 		return
 	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
@@ -324,6 +327,24 @@ func _decide() -> void:
 		_fetch_file("wpn_%s.glb" % o.weapon, func() -> void: pass)
 
 
+## The phone tier's lighter clothes: the pieces that have a light copy at models/low/ (tools/low_figures.mjs lists them in
+## low/index.json), read before the first piece is asked for. Without the list a phone wears what the desktop wears.
+static var _low: PackedInt64Array = []  # their names' hashes, in order (the names are 0.1 MB)
+static var _low_read := false
+## A method of the figure, not a lambda in a static function: _later puts a duel's fighters first by whose call it is.
+func _low_in() -> void:
+	var b: PackedByteArray = _bytes.get("low/index.json", PackedByteArray())
+	var list: Variant = JSON.parse_string(b.get_string_from_utf8()) if not b.is_empty() and not _low_read else null
+	_low_read = true  # each figure that waited comes by here; the first finds the list
+	if list is Dictionary:
+		for f: String in list:
+			if list[f].low:
+				_low.append(f.hash())
+		_low.sort()
+		_bytes["low/index.json"] = PackedByteArray()
+	_fetch_file("mod_manifest.json", _decide)
+
+
 static func _read_manifest() -> void:
 	if _man_read:
 		return
@@ -333,9 +354,16 @@ static func _read_manifest() -> void:
 		push_warning("MJ modular: no manifest; only the hero goes modular, in the built-in outfit")
 		_man_read = _bytes.has("mod_manifest.json")  # a request that failed is asked again by the next figure (_get)
 		return
+	# Hundreds of pieces and a few dozen different rows: alike ones share a row (a dictionary each was 0.8 MB).
+	var rows := {}
 	for pc in (man as Dictionary).get("pieces", []):
 		if pc is Dictionary:
-			_man_pieces[str(pc.get("file", "")).trim_suffix(".glb")] = pc
+			var file := str(pc.get("file", ""))
+			pc.erase("file")
+			var alike := JSON.stringify(pc)
+			if not rows.has(alike):
+				rows[alike] = pc
+			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
 		_man_outfits = man.outfits
 	_man_read = true
@@ -492,14 +520,16 @@ static func _rest_keys(lib: AnimationLibrary, rests: Dictionary) -> void:
 ## Static, and its callbacks too: a figure freed while a file is on its way (a duel's configure, a kind without an
 ## outfit) must not take the request's own callback with it, or the file would never arrive for the others.
 static func _fetch_file(file: String, done: Callable) -> void:
+	var at := _low.bsearch(file.hash())
+	var from := DIR + ("low/" if at < _low.size() and _low[at] == file.hash() else "") + file
 	if _bytes.has(file):
 		_later(done)
 		return
 	if not OS.has_feature("web"):
 		# The desktop build packs the files at res://models/ (tools/desktop.py); a run from the repo reads them beside game/.
-		var f := FileAccess.open("res://" + DIR + file, FileAccess.READ)
+		var f := FileAccess.open("res://" + from, FileAccess.READ)
 		if f == null:
-			f = FileAccess.open("res://../" + DIR + file, FileAccess.READ)
+			f = FileAccess.open("res://../" + from, FileAccess.READ)
 		_bytes[file] = f.get_buffer(f.get_length()) if f != null else PackedByteArray()
 		_later(done)
 		return
@@ -513,7 +543,7 @@ static func _fetch_file(file: String, done: Callable) -> void:
 	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
 		http.queue_free()
 		_got(file, body, result == HTTPRequest.RESULT_SUCCESS and code == 200))
-	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(DIR + file), true))
+	var url := str(JavaScriptBridge.eval("new URL(%s, document.baseURI).href" % JSON.stringify(from), true))
 	(func() -> void:
 		if http.request(url) != OK:
 			http.queue_free()
@@ -912,6 +942,9 @@ func _take_over() -> void:
 	for g in _kk.find_children("*", "GeometryInstance3D", true, false):
 		if not (_slim and moved.has(g)):
 			(g as GeometryInstance3D).visible = false
+			# A hidden skinned mesh still holds a bent copy of itself in video memory, and the phone tier has no room for it.
+			if _light and g is MeshInstance3D and (g as MeshInstance3D).skin != null:
+				(g as MeshInstance3D).mesh = null
 
 
 ## Slim body: how much a piece of gear hung on `att`'s bone shrinks from KayKit's chibi body to the slim one (KayKit's
@@ -1922,11 +1955,6 @@ func _merge() -> void:
 	joined.name = "MJMerged"
 	var mats: Array = []
 	var line := {}  # the ink line's own mesh, gathered from every surface that has one
-	var cells := {}  # _weld's: one place for all surfaces, or they would part at a colour's edge
-	var heads := {}
-	for b in binds.size():
-		if String(binds[b][0]).to_lower().contains("head"):
-			heads[b] = true
 	for key in groups:
 		var g: Dictionary = groups[key]
 		var arr: Array = []
@@ -1971,8 +1999,6 @@ func _merge() -> void:
 				one[Mesh.ARRAY_VERTEX] = g.bs[s][0]
 				one[Mesh.ARRAY_NORMAL] = g.bs[s][1]
 				bs.append(one)
-		if _light and not _hero:
-			arr = _weld(arr, wide, cells, heads, 0.04 if "npc_" in _wear_src else 0.02)
 		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, bs, {}, Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if wide == 8 else 0)
 		out.surface_set_material(mats.size(), g.mat)
 		if g.inked:
@@ -2008,78 +2034,6 @@ func _merge() -> void:
 	if dbg:
 		print("MJ merge %s: %d meshes joined over %d frames (longest part %d ms), surfaces %d -> %d (each drawn twice with the ink hull: %d -> %d draws), %d binds, %d weights a vertex" % [
 			_id, taken.size(), frames, maxi(longest, Time.get_ticks_msec() - t_slice), before, out.get_surface_count() + left, before * 2, (out.get_surface_count() + left) * 2, binds.size(), wide])
-
-
-## A joined surface with its corners drawn together, for the phone tier: everyone but the hero is some 150 pixels tall there, and
-## the round edges the desktop shows cost video memory for each figure. Corners within a cube `cell` wide (at most WELD_HEAD on
-## the head; foes, seen close in a duel, take a finer one than townsfolk) that face about the same way become one; `cells` keeps the place and bones of a cube's first corner for all of a
-## figure's surfaces, so none part.
-const WELD_HEAD := 0.014
-static func _weld(arr: Array, wide: int, cells: Dictionary, heads: Dictionary, cell: float) -> Array:
-	var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
-	var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
-	var w: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
-	var o_pos := PackedVector3Array()
-	var o_nor := PackedVector3Array()
-	var o_bones := PackedInt32Array()
-	var o_w := PackedFloat32Array()
-	var from := PackedInt32Array()
-	var place := PackedInt32Array()
-	var mine := PackedInt32Array()
-	mine.resize(pos.size())
-	var at := {}
-	for i in pos.size():
-		var top := 0
-		for j in range(1, wide):
-			if w[i * wide + j] > w[i * wide + top]:
-				top = j
-		var head := heads.has(bones[i * wide + top])
-		# The bone is in the key: two shins that touch at rest are not one.
-		var c := Vector3i((pos[i] / (WELD_HEAD if head else cell)).round()) + Vector3i(0, 100000 * bones[i * wide + top], 0)
-		if not cells.has(c):
-			cells[c] = [pos[i], bones.slice(i * wide, i * wide + wide), w.slice(i * wide, i * wide + wide), cells.size()]
-		var f := Vector3i((nor[i] * 0.6).round()) + Vector3i.ONE  # which of 27 ways it faces
-		var k := Vector4i(c.x, c.y, c.z, f.x + f.y * 3 + f.z * 9)
-		var id: int = at.get(k, -1)
-		if id < 0:
-			id = at.size()
-			at[k] = id
-			var one: Array = cells[c]
-			o_pos.append(one[0])
-			o_nor.append(nor[i])
-			o_bones.append_array(one[1])
-			o_w.append_array(one[2])
-			from.append(i)
-			place.append(one[3])
-		mine[i] = id
-	var idx := PackedInt32Array()
-	var was: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-	for t in range(0, was.size() - 2, 3):
-		var a := mine[was[t]]
-		var b := mine[was[t + 1]]
-		var d := mine[was[t + 2]]
-		if place[a] != place[b] and place[b] != place[d] and place[a] != place[d]:
-			idx.append_array([a, b, d])
-	if idx.is_empty():
-		return arr
-	var res := arr.duplicate()
-	res[Mesh.ARRAY_VERTEX] = o_pos
-	res[Mesh.ARRAY_NORMAL] = o_nor
-	res[Mesh.ARRAY_BONES] = o_bones
-	res[Mesh.ARRAY_WEIGHTS] = o_w
-	res[Mesh.ARRAY_INDEX] = idx
-	if arr[Mesh.ARRAY_COLOR] != null:
-		var col := PackedColorArray()
-		for i in from:
-			col.append(arr[Mesh.ARRAY_COLOR][i])
-		res[Mesh.ARRAY_COLOR] = col
-	if arr[Mesh.ARRAY_TEX_UV] != null:
-		var uv := PackedVector2Array()
-		for i in from:
-			uv.append(arr[Mesh.ARRAY_TEX_UV][i])
-		res[Mesh.ARRAY_TEX_UV] = uv
-	return res
 
 
 ## The ink line of a joined figure: a mesh of its own, bent by the same skeleton (Mats.FIGHULL pushes it out along its
