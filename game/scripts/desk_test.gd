@@ -2,6 +2,7 @@ extends Node
 ## The desktop build's self-tests (desk.gd loads this only when a game argument asks). PADTEST ok or FAIL lines.
 ## `--padtest`: no gamepad can be plugged into the build machine, so this sends pad 0's events through the engine's
 ## input (Input.parse_input_event) and checks what the game did with them. `--menutest`: the same for the menus (below).
+## `--keytest` with `--start=act2 --start-fresh`: a group duel fought and won by the keys alone.
 
 var _fails := 0
 
@@ -77,6 +78,11 @@ func _run() -> void:
 		return
 	if "--menutest" in OS.get_cmdline_user_args():
 		_menus()
+		return
+	if "--keytest" in OS.get_cmdline_user_args():
+		await _keys()
+		print("PADTEST done fails=%d" % _fails)
+		get_tree().quit(1 if _fails > 0 else 0)
 		return
 	var desk: Node = get_node("/root/Desk")
 	await _wait(3.0)
@@ -490,3 +496,77 @@ func _press(code: Key, rest := 0.3) -> void:
 		await get_tree().process_frame
 	if rest > 0.0:
 		await _wait(rest)
+
+
+## Holds nothing, moves no mouse: the arrows cut, parry and finish, A dodges, TAB faces the next foe.
+func _keys() -> void:
+	var w: Node = get_tree().current_scene
+	for i in 60:
+		if w is Overworld:
+			break
+		await _wait(0.5)
+		w = get_tree().current_scene
+	w.begin()
+	await _wait(3.0)
+	# The foe with the most others near it.
+	var foes: Array = w.ents.filter(func(e: Dictionary) -> bool: return e.type == "foe" and e.node != null)
+	var by := func(e: Dictionary) -> int: return foes.filter(func(o: Dictionary) -> bool: return (o.pos as Vector3).distance_to(e.pos) < 11.0).size()
+	foes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return by.call(a) > by.call(b))
+	_say("a foe on the land to fight", not foes.is_empty())
+	if foes.is_empty():
+		return
+	w.duels._start_duel(foes[0])
+	await _wait(1.0)
+	var d: Duel = w.duel
+	for i in 20:
+		if d.started:
+			break
+		await _press(KEY_ENTER)
+	_say("Enter starts the duel (%d foes)" % (d.others.size() + 1), d.started)
+	while d.e_state == Duel.EState.INTRO:
+		await get_tree().process_frame
+	if not d.others.is_empty():
+		var met := {d.enemy: true}
+		var all: int = d.others.size() + 1
+		for i in all - 1:
+			await _press(KEY_TAB, 0.0)
+			met[d.enemy] = true
+		_say("TAB faces each of the %d in turn" % all, met.size() == all)
+	var charges: float = d.dodge_charges
+	await _press(KEY_LEFT, 0.0)
+	await _wait(0.1)
+	_say("left is a swipe, not a dodge", d.dodge_charges >= charges)
+	Engine.time_scale = 0.5  # the build machine draws few frames a second
+	var way := {"L": KEY_LEFT, "R": KEY_RIGHT, "U": KEY_UP, "D": KEY_DOWN}
+	var did := {}
+	var turn := 0
+	var from := Time.get_ticks_msec()
+	while d.result == "" and Time.get_ticks_msec() - from < 150000:
+		await get_tree().process_frame
+		if not is_instance_valid(d) or d.p_state != Duel.PState.READY:
+			continue
+		match d.e_state:
+			Duel.EState.WINDUP:
+				var need := d.parry_need()
+				if need != "" and d.e_timer <= d.window() * 0.8:
+					did.parry = did.get("parry", 0) + 1
+					await _press(way[need], 0.0)
+					await _wait(0.15)
+				elif need == "" and d.e_timer <= 0.2:
+					did.dodge = did.get("dodge", 0) + 1
+					await _press(KEY_A, 0.0)
+					await _wait(0.15)
+			Duel.EState.OPEN, Duel.EState.FINISHER:
+				var what := "finish" if d.e_state == Duel.EState.FINISHER else "execute" if d.open_reason == "posture" else "cut"
+				if not did.has(what):
+					await _shot("keys-duel-" + what, d.hud, null)
+				did[what] = did.get(what, 0) + 1
+				await _press(way[d.riposte] if d.riposte != "" else way.values()[turn % 4], 0.0)
+				turn += 1
+				await _wait(0.12)
+	Engine.time_scale = 1.0
+	_say("the duel is won by the keys alone: %s (%s)" % [d.result, did], d.result == "win" and did.has("parry") and did.has("cut"))
+	await _wait(2.5)
+	await _press(KEY_ENTER)
+	await _wait(1.5)
+	_say("Enter leaves the result", w.duel == null)
