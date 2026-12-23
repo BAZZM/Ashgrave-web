@@ -1107,6 +1107,19 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^WARD (done|fail)/;
+  await c.start(ctx.base, ['--autoplay=gather', '--ward-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^WARD (done|fail)/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no WARD done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^WARD \w+ ok=/.test(l));
+  notes.push(...rows, ...c.lines.filter((l) => /^WARD fail/.test(l)));
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('cleanse', 'BOOOKINESS: kills, hunts and quests raise a region from WELL BOOKY to FUCKING CHILLINGGGGG (banner, healed ground, Kingsrubble capped); calm foes do not start fights, a FIGHT the player picks still does', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');

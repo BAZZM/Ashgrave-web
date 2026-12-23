@@ -60,13 +60,15 @@ var terrain: OverworldTerrain
 var places: OverworldPlaces
 var sky: OverworldSky
 var mover: OverworldHero
+## The states (clan.gd) of the clans whose land is near and keeps strangers out (ward.gd). Empty until there are other clans.
+var wards: Array = []
 var interaction: OverworldInteract
 var remotes: OverworldRemote
 var duels: OverworldDuels
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
-const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--raid-test", "--cleanse-test"]
+const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--cleanse-test"]
 var travel: OverworldTravel
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
