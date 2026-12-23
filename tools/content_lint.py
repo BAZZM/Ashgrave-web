@@ -14,14 +14,15 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "rig", "art", "cutscenes", "loot"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "rig", "art", "cutscenes", "loot"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
 ACT3_MAIN = {"a2_bell", "a3_taken", "a3_raid", "a3_glass", "a3_rite", "a3_ledger", "a3_sluice", "a3_court", "a3_after"}
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
 RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
-            "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz"]
+            "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
+            "hetty", "maryjane", "butterfield", "wesley", "missus"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 bad = []
@@ -81,7 +82,7 @@ def main():
         if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
             err("%s.json: \"$float\" must be a list of key names" % name)
         walk(d[name], "", name)
-    quest_files = FILES[5:10]
+    quest_files = FILES[5:11]
     if (DATA / (ACT3 + ".json")).exists():
         quest_files = quest_files + [ACT3]
         try:

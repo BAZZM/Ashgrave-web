@@ -27,6 +27,8 @@ const DESK_SETTINGS := "user://audio.json"
 const QUIET_ARGS := ["--autoplay", "--soak", "--golden", "--questbot", "--agility", "--shot", "--g3duel", "--looktest",
 	"--assettest", "--pin", "--towerbot", "--kind=", "--wild=", "--hold=", "--probe", "--rig"]
 const EXPLORE := "explore"
+## Places with no ambience bed of their own borrow one.
+const BEDS := {"spa": "village", "dale": "meadow", "moor": "marsh"}
 ## Seconds of a crossfade: between tracks, to a duel, and of the beds between places.
 const FADE := 2.5
 const FADE_DUEL := 1.0
@@ -168,7 +170,7 @@ func stinger(sting: String, then := "", seconds := 8.0) -> void:
 
 
 func set_ambience(bed: String) -> void:
-	_js("amb", [bed, FADE_BED])
+	_js("amb", [BEDS.get(bed, bed), FADE_BED])
 
 
 func set_region(region: String) -> void:
