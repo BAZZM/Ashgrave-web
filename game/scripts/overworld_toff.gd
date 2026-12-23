@@ -101,19 +101,37 @@ static func open(p: Vector2) -> bool:
 	return true
 
 
+## The Blender-made rocks, gates and pines (game/desk/toff_models.gd) the desktop tier draws in place of the boxes here,
+## with what a body stands on read off them; null on the phone tier, or without the add-on, where all is as below.
+static func models() -> GDScript:
+	return Run.desk("res://desk/toff_models.gd")
+
+
 ## A chunk's share: whatever has its middle in `rect`.
 static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var o := _new()
 	var glow := _new()
-	_crag(ow, chunk, rect, o)
+	var mo := models()
+	if mo == null:
+		_crag(chunk, rect, o)
+	else:
+		mo.crag(chunk, rect, o)
+		mo.scatter(chunk, rect, o)
+	var chest: Vector3 = mo.CHEST if mo != null else Vector3(CHEST.x, FOOT + CHEST.y, CHEST.z)
+	if rect.has_point(Vector2(chest.x, chest.z)) and not Run.data.ow_opened.has(CHEST_ID):
+		ow.terrain.add_chest(chunk, CHEST_ID, chest, 0.0, 300, {"iron_ore": 4, "ember_ore": 2})
 	_town(ow, chunk, rect, o)
 	_bridge(chunk, rect, o)
 	_stones(chunk, rect, o)
 	_baths(ow, chunk, rect, o)
 	_moor(chunk, rect, o, glow)
-	for p in PINES:
+	for i in PINES.size():
+		var p: Array = PINES[i]
 		if rect.has_point(Vector2(p[0], p[1])):
-			_pine(o, _at(p[0], p[1]), p[2], deg_to_rad(p[3]))
+			if mo == null:
+				_pine(o, _at(p[0], p[1]), p[2], deg_to_rad(p[3]))
+			else:
+				mo.pine(o, mo.PINE_KINDS[i][0], _at(p[0], p[1]), deg_to_rad(p[3]), mo.PINE_KINDS[i][1])
 			chunk.obstacles.append(Vector3(p[0], p[1], 0.45 * p[2]))
 	if Kit.dressed():
 		for p in PROPS:
@@ -353,8 +371,8 @@ static func _roof(t: Node, at: Transform3D, w: float, h: float, d: float, rise: 
 		t._inst(Kit.mesh("gable"), Kit.mat("toff_tile", TILE), xf)
 
 
-## ---- The Cow and Calf.
-static func _crag(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void:
+## ---- The Cow and Calf, in boxes (the phone tier).
+static func _crag(chunk: Dictionary, rect: Rect2, o: Array) -> void:
 	for i in COW.size() + CALF.size():
 		var l: Array = COW[i] if i < COW.size() else CALF[i - COW.size()]
 		var at := Vector2(l[0], l[1])
@@ -380,8 +398,6 @@ static func _crag(ow: Node3D, chunk: Dictionary, rect: Rect2, o: Array) -> void:
 			var s: float = f[2]
 			_rock(o, _at(f[0], f[1]) - Vector3.UP * 0.25, Vector3(s * 1.5, s, s * 1.2), f[0], GRIT, int(f[0]))
 			chunk.solids.append(Solids.boulder(f[0], f[1], s * 0.6, Land.height(f[0], f[1]), s * 0.75))
-	if rect.has_point(Vector2(CHEST.x, CHEST.z)) and not Run.data.ow_opened.has(CHEST_ID):
-		ow.terrain.add_chest(chunk, CHEST_ID, Vector3(CHEST.x, FOOT + CHEST.y, CHEST.z), 0.0, 300, {"iron_ore": 4, "ember_ore": 2})
 
 
 ## ---- Toffley.

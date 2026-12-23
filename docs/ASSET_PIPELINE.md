@@ -10,7 +10,7 @@ python3 tools/import_assets.py                  # assets_src/** -> game/assets/*
 python3 tools/build.py
 node tools/test_assets/shot.js out.png "--assettest=0.25"   # 0.75 for the other pose; no value = animates
 ```
-Sources go in `assets_src/<path>` (git-ignored) and load as `res://assets/<path>`.
+Sources go in `assets_src/<path>` (git-ignored) and load as `res://assets/<path>`. Desktop-only ones go in `assets_src/desk/<path>` and load as `Run.desk("res://desk/<path>")` (in the add-on; first used by `game/desk/toff_models.gd`).
 
 ## What is committed / packed
 - Commit: `game/assets/**/*.import`, `game/.godot/imported/<name>-<hash>.scn|.ctex`, the merged `game/.godot/uid_cache.bin`.

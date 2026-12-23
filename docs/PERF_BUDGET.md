@@ -317,6 +317,10 @@ beside the game pack and hands it to the engine as `desk.pck` before the engine 
 first time a texture is asked for (`TexKit.tex`, `RigVisual._detail_tex`); if it is absent or the fetch failed the game
 draws flat, as Safe.
 
+**Since 23 Dec 2026 every desktop fetches it.** `game/desk/` holds its first assets (Toffley's rocks, gates and pines), so
+`DESK_ALL` is 1 and the default look fetches the add-on on the desktop tier too, about 3 MB more; the phone tier never does.
+The next paragraph is how it was before.
+
 **Only the looks that are not the cel one fetch it.** The default ink-and-cel look draws ground, water, trees and figures
 flat (`Look.flat_world()`; `RigVisual._detail_tex()` is null under `Mats.cel()`), so it samples nothing the add-on holds:
 a probe at Full in the default look read `addon=-1` and no texture held. The page therefore asks for the add-on only when
