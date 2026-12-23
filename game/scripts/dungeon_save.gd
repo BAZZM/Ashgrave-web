@@ -139,6 +139,9 @@ static func boot() -> void:
 	Run.data.tutorial_done = true
 	Run.data.in_tower = false
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--hall-level="):  # a hero of that level (0 or a word: the hall's own), skills and gear
+			var lv := int(a.trim_prefix("--hall-level="))
+			(load("res://scripts/dungeon_bot.gd") as GDScript).call(&"outfit", lv if lv > 0 else int(table()[id].get("level", 1)))
 		if a.begins_with("--skills="):
 			for sk in Craft.SKILLS:
 				Run.data.skills[sk] = Craft.xp_for(int(a.trim_prefix("--skills=")))

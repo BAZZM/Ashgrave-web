@@ -76,6 +76,8 @@ var _from := 0.0
 var _jumped := false
 ## Test robot (dungeon_bot.gd), or null.
 var bot: RefCounted
+## The balance log (dungeon_log.gd): it adds to the rows and copies a run out.
+var run_log: RefCounted
 
 var _bot := ""
 var _t := 0.0
@@ -153,6 +155,7 @@ func _ready() -> void:
 		Run.resumed = false
 		Run.captions.append("Picked up where you left off.")
 	hud.announce(place_name())
+	run_log = (load("res://scripts/dungeon_log.gd") as GDScript).new(self)
 	_enter_room(plan.room_at(_q(hero_pos), hero_pos.y))
 	if _bot == "dungeon":
 		bot = (load("res://scripts/dungeon_bot.gd") as GDScript).new(self)
@@ -231,7 +234,7 @@ func _tick_time(dt: float) -> void:
 ## Tell the hall something happened. Pieces hear it (on_event), and so does anyone connected to the `event` signal.
 ## The core's own events: "room" {id, from}, "fact" {name, on}, "fell" {room, drop}, "landed" {}, "duel" {foes: [ids]},
 ## "duel_won" / "duel_lost" / "duel_fell" {foes}, "foe_down" {id}, "foe_spared" {id}, "chest" {id}, "rest" {id},
-## "door" {id, open}, "piece_solved" {id}, "piece_failed" {id}, "duel_<name>" (what a room law reports).
+## "door" {id, open}, "piece_solved" {id}, "piece_failed" {id}, "duel_<name>" (what a room law reports), "cleared" {t}.
 func emit_event(event_name: String, args := {}) -> void:
 	event.emit(event_name, args)
 	for p: Piece in pieces.values():
@@ -832,6 +835,7 @@ func _remove(e: Dictionary) -> void:
 func _clear() -> void:
 	var t := float(run.t)
 	var won := Save.clear(id)
+	emit_event("cleared", {"t": t})
 	var gift: Dictionary = hall.get("reward", {})
 	if won.first:
 		Run.data.gold += int(gift.get("gold", 0))

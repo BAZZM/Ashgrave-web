@@ -13,6 +13,7 @@ extends Control
 
 const Look := preload("res://scripts/look.gd")
 const Read := preload("res://scripts/duel_read.gd")  # the brush of the duel's tells
+const RunLog := preload("res://scripts/dungeon_log.gd")
 const GOLD := Color(1.0, 0.84, 0.55)
 const JADE := Color(0.45, 0.9, 0.65)
 
@@ -24,6 +25,7 @@ var _touch := -1
 var _from := Vector2.ZERO
 var _moved := false
 var _clock := 0.0
+var _copied := -9.0
 
 
 static func attach(dungeon: Node3D) -> Control:
@@ -62,6 +64,11 @@ func _free() -> bool:
 
 ## Runs before the world HUD's own (it is later in the tree), and keeps from it what a piece took.
 func _input(ev: InputEvent) -> void:
+	if dg.hud.screen == "map" and ev is InputEventScreenTouch and ev.pressed and RunLog.words_rect(_log_at()).has_point(ev.position):
+		_copied = _clock
+		RunLog.copy(dg.id)
+		get_viewport().set_input_as_handled()
+		return
 	if not _free():
 		_touch = -1
 		return
@@ -103,6 +110,12 @@ func _input(ev: InputEvent) -> void:
 		else:
 			return
 		get_viewport().set_input_as_handled()
+
+
+## COPY RUN LOG on the map screen (dungeon_log.gd): under the map, at the left.
+func _log_at() -> Vector2:
+	var p: Rect2 = dg.hud._panel()
+	return Vector2(p.position.x + 150, p.end.y - 40)
 
 
 func _jump_rect() -> Rect2:
@@ -192,3 +205,4 @@ func draw_map(h: WorldHud, p: Rect2) -> void:
 			"chest": h.draw_rect(Rect2(c - Vector2(6, 5), Vector2(12, 10)), Color(0.9, 0.7, 0.2))
 			"stairs", "exit": h.draw_rect(Rect2(c - Vector2(12, 3), Vector2(24, 6)), GOLD)
 	h.draw_circle(Vector2(dg.hero_pos.x, dg.hero_pos.z) * k + off, 7.0 + sin(_clock * 5.0), Color.WHITE)
+	RunLog.draw_words(h, _log_at(), "COPIED" if _clock - _copied < 2.0 else RunLog.WORDS)

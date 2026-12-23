@@ -104,5 +104,7 @@ func store() -> void:
 ##   {"do": "jump", "dir": Vector3}      jump that way
 ##   {"do": "stick", "dir": Vector3}     push the stick that way, world axes
 ##   {"do": "wait"}                      stand still
+## A timed swipe, mash or jump adds "in": seconds to its best moment, from the start of the tell on (the robots that play as
+## people answer around it); a puzzle's hint may add "wrong": the hint a wrong guess would follow.
 func bot_hint() -> Dictionary:
 	return {}

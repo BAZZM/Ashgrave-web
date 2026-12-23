@@ -54,7 +54,8 @@ async function loadRelayPackages() {
 
 const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, list: false };
 const names = [];
-for (let i = 2; i < process.argv.length; i++) {
+// Required by another tool (tools/dungeon_log.js), the arguments are that tool's.
+for (let i = 2; require.main === module && i < process.argv.length; i++) {
   const a = process.argv[i];
   if (a === '--verbose') opts.verbose = true;
   else if (a === '--list') opts.list = true;
@@ -1591,11 +1592,12 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
 
 // ---- 4e2. the dungeon halls (docs/DUNGEONS.md, "Technical contract"; game/scripts/dungeon_bot.gd)
 
-// One hall from its first floor to its clear by the hall robot. `rooms` must all be in its record, and `lines` printed.
-function hallRun(ctx, id, { args = [], rooms = [], lines = [], seconds = 420, draws = 200 }) {
+// One hall from its first floor to its clear by the hall robot. `rooms` must all be in its record, and `lines` printed; `also` is given everything it printed.
+function hallRun(ctx, id, { args = [], rooms = [], lines = [], seconds = 420, draws = 200, also = null }) {
   return solo(ctx, {
     args: ['--autoplay=dungeon', `--hall=${id}`, ...args], finish: /^HALL (DONE|FAILED)/, fail: /^HALL FAILED/, seconds,
     verify: (all) => {
+      if (also) also(all);
       for (const r of rooms) if (!lineOf(all, new RegExp(`^HALL room=${r} `))) return `no record of room ${r}`;
       for (const re of lines) if (!lineOf(all, re)) return `no line matching ${re}`;
       const stuck = lineOf(all, /^UNSTUCK/);
@@ -1662,6 +1664,99 @@ scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): eve
   });
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
+
+// The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
+// whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
+const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;
+const PLAYER_HALLS = [...new Set(['still_water', 'lantern_vault', 'paper_keep', ...Object.keys(HALLS_DATA).filter((h) => !(HALLS_DATA[h].entrance || {}).test)])];
+for (const id of PLAYER_HALLS) {
+  scenario(`hall-${id}`, `the hall ${id}, every floor, played to its clear by the perfect robot at the hall's level`, async (ctx) => {
+    const hall = HALLS_DATA[id];
+    if (!hall) return { ok: true, skipped: true, notes: [`no hall ${id} in game/data/dungeons.json yet: nothing to play`] };
+    let seen = [];
+    const r = await hallRun(ctx, id, {
+      args: ['--hall-level=own', '--seed=1'], seconds: 2400,
+      lines: [new RegExp(`^HALL CLEAR ${id} `), ...hall.floors.map((f, n) => new RegExp(`^HALL SUM floor=${n + 1} `))],
+      also: (lines) => { seen = lines; },
+    });
+    // Under-floors and side rooms need not be entered: a room missed is told, not failed.
+    const missed = hall.floors.flatMap((f, n) => f.rooms.filter((q) => !lineOf(seen, new RegExp(`^HALL room=${q.id} .*floor=${n + 1} `))).map((q) => `${n + 1}:${q.id}`));
+    if (missed.length) r.notes.push(`rooms not entered: ${missed.join(', ')}`);
+    r.notes.push(...seen.filter((l) => /^HALL (SUM|RETRY)/.test(l)));
+    return r;
+  }, true);
+}
+
+// The balance log (tools/dungeon_log.js, dungeon_log.gd): a table comes out of a robot's run, jitter and wrong tries reach it,
+// and a person can copy a run: from the map of a hall, and from the words shown on the land after a clear.
+scenario('hall-log', 'the balance log: tools/dungeon_log.js makes its tables of the test halls; a person copies the run log from the hall\'s map and after a clear, the last ten are kept, and the copied text goes through the same table', async (ctx) => {
+  const notes = [];
+  const bad = (t) => notes.push(`FAIL: ${t}`);
+  const out = fs.mkdtempSync(path.join(require('os').tmpdir(), 'hall-log-'));
+  const tool = (args) => new Promise((resolve) => require('child_process').execFile(process.execPath, [path.join(__dirname, 'dungeon_log.js'), ...args], { maxBuffer: 1 << 26 }, (e, text, err) => resolve({ code: e ? e.code || 1 : 0, text, err })));
+  for (const [hall, model, wants] of [
+    ['test_hall', 'perfect', [/\| perfect \| 1\/1 \|/, /^\| 1 gallery \| perfect \|.*\| beam \|/m, /^\| lever \| lever \| free \| perfect \| 1 \| 100% \|/m]],
+    ['test_log', 'new', [/^\| 1 bench \| new \|/m, /^\| swing \| logfake_swing \| taught \| new \| 1 \| \d+% \|.*margin -?\d+/m, /^\| order \| logfake_order \|/m]]]) {
+    const r = await tool(['--hall', hall, '--models', model, '--seeds', '1', '--out', out, '--copy', 'none', '--timeout', '300']);
+    if (r.code !== 0) bad(`dungeon_log.js on ${hall} ended with ${r.code}: ${r.err.slice(-300)}`);
+    for (const re of wants) if (!re.test(r.text)) bad(`${hall}: no table line like ${re}`);
+    if (!fs.readdirSync(out).some((f) => f.endsWith(`-${hall}.json`))) bad(`${hall}: no raw file`);
+    notes.push(...r.err.split('\n').filter((l) => /seed 1:/.test(l)));
+  }
+  // By hand: a save in front of the exit of test_log's last floor, with ten clears kept already.
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-copy', { width: 1280, height: 720, dpr: 1 });
+  const row = (floor, room, more) => ({ floor, room, at: 0, t: 40, dmg: 12, falls: 1, tries: 2, flasks: 1, ...more });
+  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, halls: { here: 'test_log', done: {}, log: { test_log: Array.from({ length: 10 }, (_, i) => `HALL LOG test_log t=${100 + i} cleared=1 level=5 hp=130 build=1 day=2026-01-01\nfloor room t dmg falls tries flasks duels lost laws pieces\n1 bench 40 0 0 1 0 0 0 - -`) },
+    runs: { test_log: { floor: 2, at: '', t: 95, facts: { 'piece:swing2': true, 'room:last': true }, gone: [], spared: [], pieces: {}, rows: [row(1, 'bench', { duels: 1, lost: 1, laws: 'beam,oath', pieces: { swing: { type: 'logfake_swing', fails: 2, ok: 1, t: 33 } } }), row(1, 'ring')] } } } });
+  await c.start(ctx.base, [], [relay.url]);
+  const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+  const copied = () => c.page.evaluate(() => window.__hallLog || '');
+  if (!(await until(/^HALL IN test_log floor=2 /, 90))) bad('the seeded save did not wake in the hall');
+  else {
+    // Past the title, open the map and press the words (dungeon_hud.gd _log_at).
+    for (let i = 0; i < 12 && !(await copied()); i++) {
+      await sleep(1500);
+      if (i < 2) await c.page.mouse.click(640, 430);
+      else {
+        await c.page.keyboard.press('m');
+        await sleep(1200);
+        if (process.env.HALL_SHOTS) await c.page.screenshot({ path: path.join(process.env.HALL_SHOTS, 'hall-log-map.png') });
+        await c.page.mouse.click(200, 650);
+        await sleep(800);
+        if (!(await copied())) await c.page.keyboard.press('Escape');
+      }
+    }
+    const first = await copied();
+    if (!/^HALL LOG test_log t=9\d+ cleared=0 /.test(first)) bad(`the map did not copy the run going on: "${first.slice(0, 80)}"`);
+    if ((first.match(/^HALL LOG /gm) || []).length !== 11) bad(`the copy from the map holds ${(first.match(/^HALL LOG /gm) || []).length} runs, wanted this one and ten`);
+    if (!/^1 +bench +40 +12 +1 +2 +1 +1 +1 +beam,oath +swing\/logfake_swing\/2\/1\/33$/m.test(first)) bad('the copied row is not the row of the save');
+    // Out by the exit, which is in reach, and the words on the land.
+    await c.page.evaluate(() => { window.__hallLog = ''; });
+    await c.page.keyboard.press('m');
+    for (let i = 0; i < 12 && !c.find(/^HALL CLEAR /); i++) { await sleep(900); if (i % 2) await c.page.keyboard.press('Escape'); await c.page.keyboard.press('e'); }
+    if (!c.find(/^HALL CLEAR test_log /)) bad('E at the exit did not clear the hall');
+    await sleep(6000);
+    if (process.env.HALL_SHOTS) await c.page.screenshot({ path: path.join(process.env.HALL_SHOTS, 'hall-log-land.png') });
+    for (let i = 0; i < 6 && !(await copied()); i++) { await c.page.mouse.click(640, 144); await sleep(900); }
+    const text = await copied();
+    // Writing is the page's own right after a press; reading it back is only this check's.
+    await c.page.context().grantPermissions(['clipboard-read'], { origin: ctx.base });
+    const board = await c.page.evaluate(() => navigator.clipboard.readText().catch((e) => String(e)));
+    if (board.trim() !== text.trim()) bad(`the clipboard does not hold the log: "${board.slice(0, 80)}"`);
+    if (!/^HALL LOG test_log t=\d+ cleared=1 /.test(text)) bad(`the words after the clear did not copy it: "${text.slice(0, 80)}"`);
+    if ((text.match(/^HALL LOG /gm) || []).length !== 10) bad('more or fewer than ten clears are kept');
+    const file = path.join(out, 'human.txt');
+    fs.writeFileSync(file, text || first);
+    const raw = fs.readdirSync(out).find((f) => f.endsWith('-test_log.json'));
+    const both = await tool(['--paste', file, '--raw', path.join(out, raw || 'none')]);
+    if (!/^\| human \| 10\/10 \|/m.test(both.text) || !/^\| new \| [01]\/1 \|/m.test(both.text)) bad(`the pasted log is not beside the robot's: ${both.err.slice(-200)}`);
+  }
+  notes.push(...errorNotes([c]));
+  await c.close();
+  fs.rmSync(out, { recursive: true, force: true });
+  return { ok: !notes.some((n) => /^FAIL|script error/.test(n)), notes };
+}, true);
 
 // ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
 
@@ -2489,3 +2584,5 @@ if (require.main === module) {
   if (opts.list) { for (const s of scenarios) console.log(`${s.name.padEnd(11)} ${s.describe}`); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0), (e) => { console.error(e); process.exit(1); });
 }
+
+module.exports = { ROOT, loadRelayPackages, startStatic, startRelay, Client, waitUntil, sleep };

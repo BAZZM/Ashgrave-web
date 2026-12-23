@@ -14,6 +14,7 @@ var _miss := -1.0
 var _miss_in := false
 var _miss_last := 0.0
 var _miss_skip := false
+var _side_guard := false
 
 ## Golden Shots (tools/shots.js): `--golden=duel-mid` / `duel-hud` play a fixed fresh-save duel at a
 ## slowed pace (fine time steps on a slow machine), then stop time at the same moment of the
@@ -310,6 +311,16 @@ func _soon() -> float:
 	return maxf(0.12, Tick.TICK) if Tick.on else 0.12
 
 
+## A hall's robot (dungeon_bot.gd) misses that share of the side foes' blows too, one roll a blow; every other bot sees all.
+func _side_seen(o: Dictionary) -> bool:
+	if d._bot != "dungeon" or _miss <= 0.0:
+		return true
+	if float(o.tell) > float(o.get("bot_tell", 0.0)) + 0.05:
+		o.bot_seen = randf() >= _miss
+	o.bot_tell = o.tell
+	return o.get("bot_seen", true)
+
+
 func _tick_bot() -> void:
 	if d._bot == "idle" or not d.pvp.is_empty():
 		return
@@ -334,8 +345,20 @@ func _tick_bot() -> void:
 		return
 	if d.super_meter >= 100.0:
 		d.input_super()
+	# Where no dodge is allowed (duel_laws.gd: Narrow, the beam) a side foe's thrust and a shot are taken on the guard.
+	var narrow: bool = d.law != null and (d.law.call(&"has", "no_dodge") or d.law.call(&"has", "beam"))
+	if narrow:
+		var near_tell := d.others.any(func(o): return float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.1 and _side_seen(o))
+		if near_tell:
+			if not d.blocking:
+				d.input_block(true)
+			_side_guard = true
+			return
+		if _side_guard:
+			_side_guard = false
+			d.input_block(false)
 	for o in d.others:
-		if float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.001 and d.p_state == Duel.PState.READY:
+		if float(o.tell) > 0.0 and float(o.tell) < _soon() + 0.001 and d.p_state == Duel.PState.READY and _side_seen(o):
 			d.input_dodge(1)
 			return
 	if _miss < 0.0:
@@ -358,7 +381,7 @@ func _tick_bot() -> void:
 	match d.e_state:
 		Duel.EState.WINDUP:
 			var dd := d.cur_attack.dir
-			if d.law != null and d.law.call(&"has", "no_dodge") and dd == AttackDef.Dir.THRUST and d.shot() == "":
+			if narrow and dd == AttackDef.Dir.THRUST and (d.shot() == "" or d._bot != "perfect"):
 				# A room with no dodge (duel_laws.gd): a thrust is blocked, and the guard dropped after it.
 				if d.e_timer <= _soon() + 0.1 and d._feint_hold <= 0.0 and not d.blocking:
 					d.input_block(true)
