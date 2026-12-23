@@ -460,4 +460,8 @@ static func disc(hud: Control, duel: Duel, i: int, clock: float) -> void:
 			hud.draw_circle(c, rad - 7.0, Color(BLOOD, 0.35 + 0.25 * _pulse(clock, 16.0)))
 		glyph(hud, str(o.get("role", "")), c, rad * 0.46, BONE)
 	var full: String = (o.def as EnemyDef).display_name
-	hud._text(full.get_slice(" ", full.get_slice_count(" ") - 1).to_upper(), Vector2(c.x, r.end.y + 17.0), _px(13) if r.size.x > 80.0 else 13, Color(1, 1, 1, 0.85))
+	var name := full.get_slice(" ", full.get_slice_count(" ") - 1).get_slice("-", 0).to_upper()  # "Ruin Sutra-Keeper": SUTRA
+	var px := _px(13) if r.size.x > 80.0 else 13
+	# A long name draws in to its own disc's width, clear of the next one's.
+	var wide: float = hud._face(name, px).get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	hud._text(name, Vector2(c.x, r.end.y + 17.0), px, Color(1, 1, 1, 0.85), true, minf((r.size.x + 2.0) / maxf(wide, 1.0), 1.0))

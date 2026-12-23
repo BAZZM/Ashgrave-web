@@ -18,6 +18,8 @@ const SHOTS := {
 	"early": [], "wrong": [], "good": [],  # the swipe ghost at a flank
 	"bind": ["bind"],  # with a blow from the sealed side
 	 "mire": ["mire"], "veil": ["veil"], "mend": ["mend"], "seals": ["bind", "mire", "mend"],
+	# The roles' own: a seal that landed, with a blow on its way under it; a chant half told, drawn from what is there.
+	"real-bind": [], "real-mire": [], "real-veil": [], "real-mend": [],
 	"fallen": [],  # the first flank has just fallen and the rest have settled
 	"switch": [],  # the last flank has been made the mark
 }
@@ -53,6 +55,8 @@ static func asked() -> bool:
 
 
 func statuses() -> Array:
+	if not _queue.is_empty() and _queue[0].begins_with("real-"):
+		return d.group.statuses()
 	var out: Array = []
 	for i in 3:
 		var id: String = ["bind", "mire", "veil"][i]
@@ -63,6 +67,8 @@ func statuses() -> Array:
 
 ## From the healer (else the last flank) to the mark.
 func mend() -> Dictionary:
+	if not _queue.is_empty() and _queue[0].begins_with("real-"):
+		return d.group.mend()
 	if not "mend" in fakes or d.others.is_empty():
 		return {}
 	var from: Dictionary = d.others[-1]
@@ -73,6 +79,8 @@ func mend() -> Dictionary:
 
 
 func veiled() -> bool:
+	if not _queue.is_empty() and _queue[0].begins_with("real-"):
+		return d.group.veiled()
 	return "veil" in fakes
 
 
@@ -101,12 +109,12 @@ func _process(delta: float) -> void:
 		return
 	_since += delta
 	d.p_hp = d.player_max_hp
-	d.e_hp = d.def.max_hp
+	d.e_hp = d.def.max_hp * (0.6 if _queue[0] == "real-mend" else 1.0)
 	if not _acted:
 		d.e_posture = 0.0
 	d.slash_damage = 1.0
 	for o in d.others:
-		o.hp = (o.def as EnemyDef).max_hp
+		o.hp = (o.def as EnemyDef).max_hp * (0.6 if _queue[0] == "real-mend" else 1.0)
 	# Until every figure wears its outfit.
 	if d.foes.any(func(f): return f.node.get(&"_mj") != null and is_instance_valid(f.node._mj) and not f.node._mj.get(&"_taken")):
 		_since = 0.0
@@ -147,6 +155,12 @@ func _due(shot: String) -> bool:
 			return _since > 1.0 and (beats.is_empty() or _since > 12.0) and d.e_state != Duel.EState.OPEN
 		"mend", "seals", "veil":
 			return _since > 1.0 and not beats.is_empty() and d.e_state != Duel.EState.OPEN
+		"real-bind", "real-mire", "real-veil":
+			return g.statuses().any(func(st): return "real-" + str(st.id) == shot and st.total - st.left > 0.8) and not beats.is_empty() \
+				and beats[0].lands < beats[0].windup * 0.6 and d.e_state != Duel.EState.OPEN
+		"real-mend":
+			var m: Dictionary = g.mend()
+			return not m.is_empty() and m.left < m.total * 0.45 and d.e_state != Duel.EState.OPEN
 		"strike":
 			return d.e_state == Duel.EState.OPEN and d.open_reason == "winded"
 		"exec":
