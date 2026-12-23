@@ -65,10 +65,23 @@ static func missing(id: String) -> PackedStringArray:
 	return out
 
 
+## What the prompt at the door says: ENTER, or the levels still wanted.
+static func prompt(id: String) -> String:
+	var lacks := missing(id)
+	if lacks.is_empty():
+		return "ENTER"
+	return "NEEDS " + ", ".join(Array(lacks).map(func(l: String) -> String: return l.get_slice(" (", 0).to_upper()))
+
+
 static func enter(ow: Node3D, e: Dictionary) -> void:
 	var lacks := missing(str(e.hall))
 	if not lacks.is_empty():
-		Run.captions.append("The charms on this door hold. %s wants %s." % [e.label, ", ".join(lacks)])
+		# Said at once, over whatever was being said, and once however often E is pressed.
+		var line := "The charms on this door hold. %s wants %s." % [e.label, ", ".join(lacks)]
+		if ow.hud._caption != line:
+			Run.captions.erase(line)
+			Run.captions.push_front(line)
+			ow.hud._caption = ""
 		Sfx.ui("locked")
 		return
 	ow._leaving = true

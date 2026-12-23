@@ -147,6 +147,8 @@ func prompt() -> String:
 		return "ATTACK" if ow.in_zone() and ow.near.get("zone", false) else "DUEL"
 	if ow.near.type == "station":
 		return {"smithing": "FORGE", "cooking": "COOK", "alchemy": "BREW", "fletching": "FLETCH"} [ow.near.skill]
+	if ow.near.type == "hall":
+		return (load("res://scripts/dungeon_gate.gd") as GDScript).prompt(ow.near.hall)
 	return PROMPTS.get(ow.near.type, "")
 
 

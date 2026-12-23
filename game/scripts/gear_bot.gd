@@ -97,6 +97,7 @@ func _doors() -> void:
 	Run.data.erase("halls")
 	Run.data.skills = {}
 	_is("a new hero is turned away", Gate.missing("still_water").size() == 2, Gate.missing("still_water"))
+	_is("and the door says what it needs", Gate.prompt("still_water") == "NEEDS BLADE 4, AGILITY 3", Gate.prompt("still_water"))
 	for row: Array in [["still_water", {"blade": 4, "agility": 3}], ["lantern_vault", {"blade": 10, "guard": 10}],
 			["paper_keep", {"blade": 16, "guard": 14}], ["twelve", {"blade": 20, "guard": 18, "agility": 10}]]:
 		Run.data.skills = {}
