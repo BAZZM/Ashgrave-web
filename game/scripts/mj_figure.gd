@@ -300,14 +300,10 @@ func _decide() -> void:
 	_lean = _light or "--mjshapes" not in OS.get_cmdline_user_args()
 	_fetch_file(_id + ".glb", _ready_bytes)
 	if "--mjkaykit" not in OS.get_cmdline_user_args():
-<<<<<<< HEAD
-		_get(_lib_file(), _anims_ready)
+		_fetch_file(_lib_file(), _anims_ready)
 	if o is Dictionary and str(o.get("weapon", "")) != "":  # on its way with the clothes, so the hand never swaps it in view
 		_fetch_file("weapons.json", func() -> void: pass)
 		_fetch_file("wpn_%s.glb" % o.weapon, func() -> void: pass)
-=======
-		_fetch_file(_lib_file(), _anims_ready)
->>>>>>> origin/claude/project-thread-1pzekd
 
 
 static func _read_manifest() -> void:
