@@ -224,6 +224,18 @@ func _plans(c, sq: Array) -> void:
 	var bag: Dictionary = Run.data.mats.duplicate()
 	var x: int = sq[0] * 5
 	var z: int = sq[1] * 5
+	# A new clan's own first plans go up somewhere on its land.
+	var fit: Array = []
+	Run.data.builds = []
+	bots._ar_put(Vector3(x * 4 + 10, 0, z * 4 + 18), 0.0)
+	st.vault.items = {"oak_log": 60, "marigold": 5, "copper_ore": 10}
+	for n in st.plans.size():
+		for i in 25:
+			if pl.why_not(pl.pieces_at(n, Vector3((x + i % 5) * 4 + 2, 0, (z + floori(i / 5.0)) * 4 + 2))) == "":
+				fit.append(i)
+				break
+	_say("first", st.plans.size() == 2 and fit.size() == 2 and st.plans == Clan.FIRST_PLANS, "at=%s" % [fit])
+	st.plans = []
 	var odd := 0
 	for p in [["wall", 3, -2, 0], ["wall", 0, 4, 1], ["floor", 2, 1, 0], ["bench", 2, 3, 1]]:
 		var kind: String = b.PIECES[p[0]].kind
