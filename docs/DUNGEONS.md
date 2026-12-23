@@ -465,13 +465,18 @@ door with `"look": "gate"` is seen through for half as far. A new foe is some 15
 | `still_water` | 4:13 | 6:31 | 8:19, then 9:00 | 12:18 | 4, 5, 1 | 100% / 60% |
 | `lantern_vault` | 4:28 | 6:58 | 9:23, then 8:51 | 13:01 | 2, 9, 2 | 67% / 8% |
 | `paper_keep` | 3:18 | 6:11 | 8:17 | 11:12 | 2, 6, 1 | 78% / 56% |
+| `twelve` | 3:32 | - | 6:47 | 9:15 (one run) | 1, 10, 0 | no taught ones; its nine pieces 56% / - |
+
+The Lantern Vault's twist lanterns were 0% for the average: with shutters over the relight (`needs`) and burns of 15 and 11 seconds it is
+9:26, 1 flask in the median run, and its twists 33% (four flames), 100% (the carried flame) and 0% (the last statue).
+The Twelve is short for a robot that knows the way; its boss falls to broken posture, so more health hardly lengthens the fight.
 
 "Then" is the average again after the last turns (Still Water's paddle beam and open weir harder, the great weight lighter;
 longer flames in the Lantern Vault, whose last statue has since gone from two bolts to one). Three runs a cell: a rate is a hint. For signs, lanterns and bells it is close to what `MODELS` assumes, not a finding. Robots do
 not look for the way, so a person's time is expected at about twice theirs: check it with a copied log.
 
 Most draws on a floor, floors 1, 2, 3: Still Water 167, 171, 136 (Safe 104, 107, 94); Lantern Vault 141, 164, 166 (Safe 89,
-104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104). The check fails above 200.
+104, 104); Paper Keep 176, 183, 157 (Safe 109, 101, 104); The Twelve Below 136, 160, 82 (Safe 91, 93, 73). The check fails above 200.
 
 ### Modelled pieces
 

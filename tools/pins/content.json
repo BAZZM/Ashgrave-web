@@ -3287,6 +3287,52 @@
    "slot": "shield",
    "upgrade_price": [180, 360]
   },
+  "cairn_plate": {
+   "describe": "25 defence, +60 health, dodge refills slower",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.25, 0.88, 0.69, 1.0)",
+    "body": "Color(0.3, 0.35, 0.34, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.14,
+     "shield_kind": "heater",
+     "spikes": true,
+     "tabard": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.25, 0.88, 0.69, 1.0)",
+    "body": "Color(0.3, 0.35, 0.34, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.14,
+     "shield_kind": "heater",
+     "spikes": true,
+     "tabard": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 25,
+    "dodge_regen": 0.9,
+    "drops": "The Twelve Below",
+    "hp": 60,
+    "loot": true,
+    "name": "Cairn Plate",
+    "price": 2400,
+    "set": "",
+    "slot": "armour",
+    "tier": 5
+   },
+   "slot": "armour",
+   "upgrade_price": [1440, 2880]
+  },
   "choir_needles": {
    "describe": "Fast cuts, 95% damage, Storm, Cuts heal",
    "exists": true,
@@ -4483,7 +4529,7 @@
   ],
   [
    "armour",
-   ["worn_plate", "wardens_plate", "duelists_leathers"]
+   ["worn_plate", "wardens_plate", "duelists_leathers", "cairn_plate"]
   ],
   [
    "shield",
@@ -4981,6 +5027,15 @@
     "tallyman": {
      "kind": "mob",
      "pools": ["outlaw"]
+    },
+    "thirteenth": {
+     "gold": 360,
+     "kind": "boss",
+     "pools": ["ruin", "grave"],
+     "signature": [
+      ["cinder_vial", "rare"],
+      ["cairn_plate", "rare"]
+     ]
     },
     "thrall": {
      "entries": [
@@ -9901,6 +9956,198 @@
      "gold": 0
     }
    ],
+   "thirteenth": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cairn_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cairn_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cairn_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 360
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 360
+    }
+   ],
    "thrall": [
     {
      "drops": [
@@ -14383,6 +14630,13 @@
     "tab": "armour"
    },
    {
+    "buy": 2400,
+    "id": "cairn_plate",
+    "sell": 960,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
     "buy": 0,
     "id": "heater",
     "sell": 0,
@@ -15504,6 +15758,18 @@
      "shield": 35,
      "slot": "shield",
      "tier": 2
+    },
+    "cairn_plate": {
+     "def": 25,
+     "dodge_regen": 0.9,
+     "drops": "The Twelve Below",
+     "hp": 60,
+     "loot": true,
+     "name": "Cairn Plate",
+     "price": 2400,
+     "set": "",
+     "slot": "armour",
+     "tier": 5
     },
     "duelists_hood": {
      "def": 5,
