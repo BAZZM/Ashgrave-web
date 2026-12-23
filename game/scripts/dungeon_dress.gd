@@ -22,6 +22,8 @@ const KITS := {
 		"fog": Color("#0E1020"), "sky_top": Color("#0B0C16"), "sky_low": Color("#0E1020")},
 	"moor": {"stone": Color("#4C5A5E"), "floor": Color("#43504F"), "wood": Color("#3A2F2A"), "wall_c": Color("#26313A"), "trim": Color("#161A20"), "rail_c": Color("#3A2F2A"),
 		"fog": Color("#101A20"), "sky_top": Color("#0A0F14"), "sky_low": Color("#16252B")},
+	"drum": {"stone": Color("#4A4660"), "floor": Color("#4E3A36"), "wood": Color("#6A2420"), "wall_c": Color("#2C3557"), "trim": Color("#14151F"), "rail_c": Color("#D9A441"),
+		"fog": Color("#161426"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1C1830")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
 }

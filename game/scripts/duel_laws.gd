@@ -35,6 +35,7 @@ const LAWS := {
 	"bell_order": ["THE BELLS", "The strokes they wear say who falls first."],
 	"stands": ["THREE STANDS", "It will not open at the first broken guard. Each one costs it a stand."],
 	"shadow": ["INK SHADOW", "It fights as you fought last. Do what you did not."],
+	"tempo": ["THE DRUM", "The drum keeps this fight. Its blows begin on the beat, and a cut on the beat bites deeper."],
 }
 ## Laws that say nothing: "echo" only listens (the piece `shadow` lays it).
 
@@ -52,6 +53,9 @@ var _ink_t := 0.0
 ## stands: which of its `order` holds now, the laws that came with it, and what is left of the pause before it.
 var _stand := 0
 var _laid: Array = []
+## tempo: seconds since the drum's last beat; whether the foe's next blow has been set to a beat.
+var _beat_t := 0.0
+var _snapped := false
 
 
 func _init(owner_duel: Duel) -> void:
@@ -107,6 +111,11 @@ func value(what: String, v: float) -> float:
 			if has("shadow") and _known != "" and not d.slash_seq.is_empty() and d.slash_seq[-1] == _known:
 				_no("KNOWN")
 				v *= num("shadow", "share", 0.35)
+			if has("tempo"):
+				var on := on_beat()
+				v *= num("tempo", "gain", 1.25) if on else num("tempo", "loss", 0.8)
+				if on:
+					d.hud.float_text("ON THE BEAT", d.enemy.get_clash_point() + Vector3(0, 1.4, 0), Color(0.85, 0.64, 0.25))
 			if has("stands") and _stand < _stands() - 1:
 				v = clampf(v, 0.0, maxf(d.e_hp - _stand_floor(), 1.0))
 		"hurt":
@@ -256,6 +265,8 @@ func _tick_stands() -> void:
 func tick(delta: float) -> void:
 	if has("stands"):
 		_tick_stands()
+	if has("tempo") and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
+		_tick_tempo(delta)
 	if has("wind") and not d.blocking and not d.posture.p_stunned and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
 		# The guard's own recovery (Tune.B1.p_drain_rate a second) times `rate` blows away again: recovery is slower, and
 		# a guard that does not rest leaks. The wind alone never takes the last `floor` of it.
@@ -275,6 +286,32 @@ func tick(delta: float) -> void:
 		_guard = d.shield
 
 
+## tempo: a drum beats every `beat` seconds (1.0). The foe's blows begin on a beat (the wait before a combo is drawn out to
+## the next one, never cut short); a cut that lands within `share` (0.25) of a beat either side of one does `gain` (1.25)
+## times its damage, any other `loss` (0.8).
+func beat_phase() -> float:
+	return clampf(_beat_t / maxf(num("tempo", "beat", 1.0), 0.05), 0.0, 1.0)
+
+
+func on_beat() -> bool:
+	var p := beat_phase()
+	return minf(p, 1.0 - p) <= num("tempo", "share", 0.25)
+
+
+func _tick_tempo(delta: float) -> void:
+	var period := maxf(num("tempo", "beat", 1.0), 0.05)
+	_beat_t += delta
+	if _beat_t >= period:
+		_beat_t = fmod(_beat_t, period)
+		d.sfx.play("land_heavy", -9.0, 0.0, 0.8)
+	if d.e_state != Duel.EState.IDLE or not d.pvp.is_empty() or d.group != null:
+		_snapped = false
+	elif not _snapped:
+		_snapped = true
+		var to_beat := period - _beat_t
+		d.e_timer = to_beat + maxf(ceilf((d.e_timer - to_beat) / period), 0.0) * period
+
+
 func _begin() -> void:
 	var lines := PackedStringArray()
 	if has("stands"):
@@ -290,7 +327,7 @@ func _begin() -> void:
 	_guard = d.shield
 	for law in d.laws.keys():
 		_lay(str(law))
-	if has("dark") or has("wind") or has("form") or has("stands"):
+	if has("dark") or has("wind") or has("form") or has("stands") or has("tempo"):
 		_over = Over.new()
 		_over.law = self
 		_over.show_behind_parent = true
@@ -377,6 +414,12 @@ class Over extends Control:
 				draw_line(Vector2(x, y), Vector2(x + 90.0 + 30.0 * (i % 3), y - 6.0), Color(Read.BONE, 0.16 * k), 2.0 + i % 2, true)
 		if law.has("form") and law.word("form", "ink") != "" and d.e_state not in [Duel.EState.FINISHER, Duel.EState.DEAD]:
 			_strokes(d, s)
+		if law.has("tempo") and d.e_state not in [Duel.EState.INTRO, Duel.EState.FINISHER, Duel.EState.DEAD]:
+			# The drum: a ring that closes on the beat, its dot red while a cut would be on it.
+			var p: float = law.beat_phase()
+			var c := s * Vector2(0.5, 0.84)
+			draw_arc(c, 12.0 + 34.0 * (1.0 - p), 0, TAU, 32, Color(Read.BONE, (0.2 + 0.5 * p) * k), 3.0, true)
+			draw_circle(c, 7.0, Color(Read.BLOOD if law.on_beat() else Read.BONE, 0.85 * k))
 		if not law.has("dark"):
 			return
 		draw_rect(Rect2(Vector2.ZERO, s), Color(0.01, 0.01, 0.04, float(law.num("dark", "depth", 0.55)) * k))
