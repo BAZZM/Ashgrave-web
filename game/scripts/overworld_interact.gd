@@ -214,6 +214,12 @@ func interact() -> void:
 				"pancake": Run.captions.append("The Pancake Stone. Flat, carved all over, and no use whatsoever with lemon.")
 				"apostles": Run.captions.append("The Twelve Gobshites. Twelve standing stones, all of them talking over each other since before the flood.")
 				"skirtful": Run.captions.append("A heap of boulders: one skirtful, dropped by a giant's wife mid-argument. She never picked them up.")
+				"priory": Run.captions.append("Boltby Priory. No roof, no glass, plenty of monks. The arches still point up, out of habit.")
+				"strid": Run.captions.append("The Strid. It looks a stride wide. Nobody who fell in came out.")
+				"barden": Run.captions.append("Barden Tower, a lord's hunting lodge gone to ivy. Hoofprints go in. None of them come out.")
+				"mill": Run.captions.append("Saltcote Mill. One chimney, a thousand looms and a sign: NO ALE. Somebody has added 'ha'.")
+				"weir": Run.captions.append("The weir. The wheel turns, the Wharr grumbles, and summat down there smells strongly of hops.")
+				"desolation": Run.captions.append("The Valley of Desolation. A waterfall, dead pines and a hermit who reckons it's quite homely.")
 		"station":
 			ow.hud.open_craft(e.skill)
 		"store":
@@ -227,9 +233,9 @@ func interact() -> void:
 		"brazier":
 			if int(Run.data.potions) < 2:
 				Run.data.potions = 2
-				Run.captions.append("You rest at the baths. Bastard cold. Your flasks are refilled." if e.id == "baths" else "You rest by the hearth. Your flasks are refilled.")
+				Run.captions.append("You rest at the baths. Bastard cold. Your flasks are refilled." if e.id == "baths" else "You rest by the Cloister Fire. A monk tuts. Your flasks are refilled." if e.id == "cloister" else "You rest at the Mill Yard Fire. The hooter goes off. Your flasks are refilled." if e.id == "salt_fire" else "You rest by the hearth. Your flasks are refilled.")
 			else:
-				Run.captions.append("The plunge pool is bastard cold. You feel no different, and lighter of dignity." if e.id == "baths" else "The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
+				Run.captions.append("The plunge pool is bastard cold. You feel no different, and lighter of dignity." if e.id == "baths" else "The Cloister Fire crackles in Latin. Meals cooked on a fire give extra health in your next fight." if e.id == "cloister" else "The Mill Yard Fire is warm, and no doubt docked from someone's wages. Meals give extra health in your next fight." if e.id == "salt_fire" else "The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
 			# Cinders are spent here: the hearth kindles boons (world_hud_skills.gd, the "boons" screen).
 			if ow._bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
 				ow.hud.open("boons")

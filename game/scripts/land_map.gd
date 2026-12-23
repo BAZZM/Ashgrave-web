@@ -19,12 +19,14 @@ const ROOF := Color("#69768F")
 const WOOD := Color("#9A7650")
 const WASH := {"village": Color("#DCC694"), "meadow": Color("#BCC68C"), "forest": Color("#7FA082"), "marsh": Color("#A3AE8E"),
 	"quarry": Color("#CDB995"), "ruins": Color("#AAB2C2"), "ashlands": Color("#C09C94"),
-	"spa": Color("#DCCBA0"), "dale": Color("#A9C08A"), "moor": Color("#B3A0BC")}
+	"spa": Color("#DCCBA0"), "dale": Color("#A9C08A"), "moor": Color("#B3A0BC"),
+	"strid": Color("#8DAE9A")}
 const CALM := Color("#A9CB7C")
 ## Where a region's name stands. One that is not here has it in the middle of its ground (_middles).
 const NAMES := {"village": Vector2(0, -44), "forest": Vector2(-140, 34), "marsh": Vector2(-70, 172), "quarry": Vector2(158, 28),
 	"ruins": Vector2(168, -214), "ashlands": Vector2(-44, -160), "meadow": Vector2(30, 118),
-	"spa": Vector2(340, 99), "dale": Vector2(254, 86), "moor": Vector2(292, 164)}
+	"spa": Vector2(340, 99), "dale": Vector2(254, 86), "moor": Vector2(292, 164),
+	"strid": Vector2(300, -150)}
 ## The waters' names, and where they stand.
 const WATERS := [["Lake Aren", Land.LAKE], ["The Wharr", Vector2(392, 13)]]
 const TILE := 8
@@ -219,7 +221,7 @@ static func _ink(p: Vector2, k: int, n: int, g: float, hs: PackedFloat32Array, b
 			c = c.lerp(INK.lerp(ROOF, 1.0 - smoothstep(-1.1, -0.2, e)), 1.0 - smoothstep(0.2, 0.7 + soft, e))
 	# The paint stops short of the land's edge, unevenly, and leaves the paper bare.
 	var rim := minf(minf(p.x - b.position.x, b.end.x - p.x), minf(p.y - b.position.y, b.end.y - p.y))
-	rim = minf(rim, maxf(Land.EAST_X - p.x, p.y - Land.EAST_Z))  # north of the east land there is only scenery
+	rim = minf(rim, maxf(maxf(Land.EAST_X - p.x, p.y - Land.EAST_Z), minf(Land.STRID_X - p.x, p.y - Land.STRID_Z)))  # beyond the land there is only scenery
 	rim += 3.0 * sin(p.x * 0.21 + p.y * 0.13) + 2.0 * sin(p.x * 0.47 - p.y * 0.39)
 	return Color(c, smoothstep(3.0, 11.0, rim))
 
@@ -354,6 +356,7 @@ const GROWS := {
 	"ruins": [0.42, [[-2.4, 3, -2.4, -4], [1.6, 3, 1.6, -1.6], [-3.6, 3, 3.4, 3], [-3.6, -4, -1.2, -4]]],
 	"ashlands": [0.42, [[0, 3, -0.2, -1, -2.6, -4], [-0.2, -1, 2.2, -3.6], [1, -2.2, 3.4, -2]]],
 	"moor": [0.4, [[-5, 2, -2, -1.6, 0.6, -2.4, 5, 2]], [[-3, 1, -2, -2], [0, 1, 0, -3], [3, 1, 2, -2]]],
+	"strid": [0.85, [[0, 3, 0, -5], [-3, 1, 0, -2.5, 3, 1], [-2.2, -1.5, 0, -5, 2.2, -1.5]], [[0, 3, 0.6, -1], [-3.4, -1.5, -1, -4, 2, -4, 3.8, -1.2, -3.4, -1.5]]],
 	"spa": [0.0, []],
 }
 
@@ -365,7 +368,7 @@ static func _bare(p: Vector2) -> bool:
 	for d: Vector2 in [Vector2(7, 0), Vector2(-7, 0), Vector2(0, 6), Vector2(0, -6)]:
 		if Land.is_water(p.x + d.x, p.y + d.y):
 			return false
-	if p.x > Land.EAST_X - 14.0 and p.y < Land.EAST_Z + 14.0:
+	if p.x > Land.EAST_X - 14.0 and p.y < Land.EAST_Z + 14.0 and (p.x > Land.STRID_X - 14.0 or p.y < Land.STRID_Z + 14.0):
 		return false
 	for pl: Dictionary in Land.PLACES:
 		if p.distance_to(pl.pos) < 12.0:

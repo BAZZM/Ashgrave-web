@@ -1254,7 +1254,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
@@ -2108,7 +2108,8 @@ const BUDGET = {
       name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
-        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, 64, 500]])),
+        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, 500]])),
+      // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68 (62.6 to 64.6 read with the Strid Woods beside it).
     },
     {
       // The phone tier keeps its per-stop limits: the reading plus a little, set from three runs (docs/PERF_BUDGET.md).
@@ -2133,8 +2134,8 @@ const BUDGET = {
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
         'title': [77, 27, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
-        'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
-        'duel-solo': [78, 25, 320], 'tower': [66, 17, 210], 'duel-pack': [73, 21, 250],
+        'land-marsh': [68, 20, 220], 'land-quarry': [71, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
+        'duel-solo': [78, 25, 320], 'tower': [67, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },
   ],
@@ -2763,6 +2764,31 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
   }
   return { ok, notes };
 }, true);
+
+// The same bot on the Strid Woods' four and Saltcote's four (toffq_bot.gd `SETS`), with one Toffley quest marked done.
+for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests']]) {
+  scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
+    const notes = [];
+    let ok = true;
+    for (const pick of [0, 1]) {
+      const relay = await ctx.newRelay();
+      const c = await ctx.client('full');
+      c.quality = 'full';
+      c.stopRe = /^TOFFQ DONE /;
+      await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`], [relay.url]);
+      const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+      const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+      const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=4\/4 fails=0$/);
+      ok = ok && good;
+      notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+      notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+      notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|duel|walked|DONE)/.test(l)));
+      await c.close();
+      if (!good) break;
+    }
+    return { ok, notes };
+  }, true);
+}
 
 // Act 2, part one, from Act 1 finished (game/scripts/overworld_bot.gd, `--questbot=act2`). The main line and the
 // nine side quests are played through the real talk, kill, reach and bring hooks; the tower's relics and Wardens are

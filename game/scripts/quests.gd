@@ -5,7 +5,7 @@ extends RefCounted
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
 ## docs/story/ACT2.md), quests_act3.json (Act 3, docs/story/ACT3_PLAN.md; the game runs without the file),
 ## quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
-## new cast of the lore brief, docs/story/CAST.md) and quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md); quests.json holds the
+## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) and quests_salt.json (Saltcote, docs/SALTCOTE.md); quests.json holds the
 ## NPC names, the main line, the villagers' small talk and `npc_show` (who stands in the world, by condition).
 ## The schema is docs/STORY_BIBLE.md section 9; what Act 3 added to it is listed in docs/story/ACT3_PLAN.md
 ## section 4 and above the functions here (opt, all, step_to, npc_shown). This file only runs them.
@@ -38,7 +38,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt"]:
 		merged.merge(Content.dict(f, "quests"))
 	merged.merge(opt(ACT3, "quests"))
 	return merged
@@ -451,7 +451,7 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff"]:
+	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
@@ -483,6 +483,12 @@ static func act(action: String) -> Array:
 				"choose:poach:bribe":
 					Run.data.gold += 300
 					Run.captions.append("You keep the poachers' 300 garlic. Isolde says nothing.")
+				"choose:salt_ale:grass":
+					Run.data.gold += 200
+					Run.captions.append("Titus Brass counts you out 200 garlic extra, and prays over every one.")
+				"choose:salt_ale:quiet":
+					Run.add_mat("tonic", 2)
+					Run.captions.append("Baz slips you two tonics on your way past. You didn't see owt.")
 			return _advance(id, parts[2])
 	return []
 

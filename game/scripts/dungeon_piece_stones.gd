@@ -3,6 +3,8 @@ extends "res://scripts/dungeon_piece.gd"
 ## each fact that is on. Nothing is pressed. Data:
 ##   facts   the facts, one a stone, from the stone behind the hero's right shoulder round (any number, twelve here)
 ##   need    how many open the way down (only what is said on the way; the stairs' own `count` opens them)
+##   marks   [[stone, stroke], ...], stones counted from 0: once `need` burn, these (lit or not) bear a brush stroke each,
+##           with as many dots under it as its place in the list. Together they are the order of a sign lock with the clue "stones"
 ## What waits for them names the same facts in `opens_on` with "count".
 
 const OUT := 3.5
@@ -72,11 +74,22 @@ func _paint() -> void:
 	add_child(_lit)
 	var l: RefCounted = dg.build._mesher()
 	for i in _count():
-		if not _on[i]:
+		if not _on[i] and _mark(i) < 0:
 			continue
 		var f := _frame(i)
 		var y := _tall(i) * 0.55
-		for face: float in [-1.0, 1.0]:
+		var mark := _mark(i)
+		if mark >= 0:
+			var letter := str(data.marks[mark][1])
+			var mi: MeshInstance3D = dg.build.mesh((load("res://scripts/dungeon_piece_verb.gd") as GDScript).stroke_mesh(), _lit, f * Vector3(0, y + 0.1, 0.28), dg.build.mat("seal"))
+			# "seal" is drawn on one side, the stroke's back: turned about, with left and right changed over.
+			mi.basis = (f.basis * Basis(Vector3.UP, PI) * Basis(Vector3.BACK, {"U": 0.0, "L": -PI * 0.5, "D": PI, "R": PI * 0.5}[letter])).scaled(Vector3.ONE * 0.75)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			for k in mark + 1:
+				l.box(Vector3(0.07, 0.07, 0.03), f * Vector3((k - mark * 0.5) * 0.13, y - 0.42, 0.27), JADE, false, 1.0, f.basis)
+		if not _on[i]:
+			continue
+		for face: float in ([-1.0, 1.0] if mark < 0 else [-1.0]):
 			# A mark of its own on each: three strokes, laid by its number.
 			for k in 3:
 				var w: float = [0.5, 0.42, 0.34][k]
@@ -86,6 +99,13 @@ func _paint() -> void:
 	l.commit(_lit, dg.build._look_mats())
 	if _on.count(true) > 0:
 		dg.build.pool("stones:" + id, global_position + Vector3(0, 0.6, 0), 3.0 + 0.3 * _on.count(true), JADE)
+
+
+## The place of stone `i` among the marks, -1 for none (or while too few burn).
+func _mark(i: int) -> int:
+	if _on.count(true) < int(data.get("need", _count())):
+		return -1
+	return (data.get("marks", []) as Array).find_custom(func(m): return int(m[0]) == i)
 
 
 func on_event(event_name: String, _args: Dictionary) -> void:

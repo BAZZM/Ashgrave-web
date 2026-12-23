@@ -153,6 +153,9 @@ static func outfit(lv: int) -> void:
 			var have := Run.skill(Items.gate_skill(it))
 			if slot == "weapon" and Items.info(it).get("family", "") != "longsword":
 				continue
+			# A hall's own gear is not a first visitor's: it is tried on purpose with --equip.
+			if Items.info(it).has("theme"):
+				continue
 			if Items.tier(it) > (Items.tier(best) if best != "" else 0) and Items.wieldable(it, have - 3):
 				best = it
 		if best != "" and best != str(Run.data.equipped.get(slot, "")):
