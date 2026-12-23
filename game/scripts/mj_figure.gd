@@ -718,6 +718,11 @@ func _ready_bytes() -> void:
 	_fit = (HEIGHT / mh if mh > 0.01 else 1.0 / _ratio) * _scale
 	_give_gaits()
 	transform = _kk_rel() * Transform3D(Basis.from_scale(Vector3.ONE * _fit), Vector3.ZERO) * rel.affine_inverse()
+	# The KayKit figure is raised for legs its build lengthens (rig_visual.gd _shape_from); this body's legs are its own
+	# length, so it would hover by that much: it stands on the ground instead.
+	var rig := _rv.get(&"_rig") as Node3D
+	if rig != null:
+		position.y -= rig.position.y
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
 		_tint = _look_tint() if _mod else {}
 		_cel(mi, _hull())
@@ -791,8 +796,6 @@ func _kk_rel() -> Transform3D:
 
 ## Hide the KayKit body and gear; move what the hands hold onto the model's hands.
 func _take_over() -> void:
-	if _mod and _rv.get(&"_rig") is Node3D:  # rig.json's leg shapes sink or raise the KayKit body; this one has its own legs
-		(_rv.get(&"_rig") as Node3D).position.y = 0.0
 	var moved: Array = []
 	for c in _kk.get_children():
 		if c is BoneAttachment3D and ((c as BoneAttachment3D).bone_name in HANDS or (_slim and not _dressed)):
