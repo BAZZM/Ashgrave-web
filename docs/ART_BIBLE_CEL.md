@@ -374,6 +374,9 @@ are the same"):
 - **No diamonds.** Gems, studs, buckles and beads are round: `Cut.stone()` draws them all.
 - **Whole cloth.** No torn hems, holes or patches: `tailor_ninja.WEAR` swaps those pieces for the plain ones, and
   `tailor_modular.mend()` weaves the heir's cloaks as one sheet. New clothes start from the `civ` pieces.
+- **Chest gear lies on the clothes.** Plates, chains, straps and brooches were drawn up to 160 mm in front of the body and
+  hung in the air when a figure bent. `Gear.save()` in `tools/tailor_gear.py` now presses them onto the torso and neck
+  pieces named in `Gear.over`, for the body at rest and for each build shape. Give new chest gear its `over`.
 - No pale rim light on figures: beside the ink it broke into dashes.
 
 **Foes** (first four, 23 Dec; `tools/tailor_ninja.py`, written into the pieces by `tools/tailor_cast.py`). A foe says what it

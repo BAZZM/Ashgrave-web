@@ -467,7 +467,7 @@ DYES = {
     "keeper": "cloth_white:C49451 cloth_navy:16484F cloak_slate:285962 cloth_bone:E6D9BE",
     "seer": "cloth_slate:34466E cloth_navy:2F3862 paper_bone:C5B6D5",
     "pyre": "cloth_linen:A33322 iron_grey:3C3A46 iron_pyre:BA6833",
-    "jamsheed": "robe_charcoal:4D2C33 iron_dark:332C3D iron_grey:756267 cloth_soot:4D2C33",
+    "jamsheed": "robe_charcoal:4D2C33 iron_dark:332C3D iron_grey:756267 cloth_soot:4D2C33 cloth_bone:2A2633",
     "abbess": "cloth_bone:94B9AC cloth_ash:477473 robe_charcoal:253B43 ember:64E3CE",
     "raider": "cloth_ash:A5412C cloth_white:C49B62 cloth_soot:38313B cloth_bone:C49B62",
     "gaz": "cloth_soot:633331 iron_dark:432C30 robe_charcoal:442836",

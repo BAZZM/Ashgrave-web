@@ -22,6 +22,89 @@ VELVET = "422445"
 SIDES = (-1, 1)
 
 
+# What the heir may have on under a chest piece: the neck and torso of the starting set, the Foil set and the Keep set.
+HERO_CHEST = {"pilgrim": ["neck_pilgrim","torso_heir_harness"], "foil": ["neck_foil","torso_foil"],
+              "keep": ["neck_keep","torso_keep"]}
+CELL = 8  # mm, the grid the chest's front is read on
+
+
+def chest_front(names):
+    """How far the front of these pieces reaches (metres), on a grid of x and y: one sheet for the body at rest and one
+    for each of the six build shapes."""
+    xs, ys = np.arange(-280,281,CELL)/1000, np.arange(1050,1521,CELL)/1000
+    sheets = np.full((7,len(ys),len(xs)),-1.0)
+    for name in names:
+        p = Part(name)
+        for a in p.parts:
+            v = p.array(a["attributes"]["POSITION"]).astype(float)
+            tris = p.array(a["indices"]).reshape(-1,3).astype(int)
+            for k in range(7):
+                w = v
+                if k:
+                    acc = p.g["accessors"][a["targets"][k-1]["POSITION"]]
+                    w = v + (p.array(a["targets"][k-1]["POSITION"]) if "bufferView" in acc else 0)
+                for t in w[tris]:
+                    lo,hi = t.min(0),t.max(0)
+                    if hi[2] < 0 or hi[1] < ys[0] or lo[1] > ys[-1]:
+                        continue
+                    i = np.flatnonzero((xs>=lo[0]-1e-6)&(xs<=hi[0]+1e-6))
+                    j = np.flatnonzero((ys>=lo[1]-1e-6)&(ys<=hi[1]+1e-6))
+                    (ax,ay,az),(bx,by,bz),(cx,cy,cz) = t
+                    d = (bx-ax)*(cy-ay)-(cx-ax)*(by-ay)
+                    if not len(i) or not len(j) or abs(d) < 1e-10:
+                        continue
+                    gx,gy = np.meshgrid(xs[i],ys[j])
+                    u = ((gx-ax)*(cy-ay)-(cx-ax)*(gy-ay))/d
+                    q = ((bx-ax)*(gy-ay)-(gx-ax)*(by-ay))/d
+                    z = np.where((u>=-.02)&(q>=-.02)&(u+q<=1.02), az+u*(bz-az)+q*(cz-az), -1)
+                    at = np.ix_([k],j,i)
+                    sheets[at] = np.maximum(sheets[at],z[None])
+    for sheet in sheets:
+        # Holes take the nearest front in their own row, then the whole is eased so that a flat plate does not dip.
+        for row in sheet:
+            ok = np.flatnonzero(row > -.5)
+            if len(ok):
+                row[:] = np.interp(np.arange(len(row)),ok,row[ok])
+        good = sheet[:,0] > -.5
+        for i in np.flatnonzero(~good):
+            sheet[i] = sheet[np.flatnonzero(good)[np.abs(np.flatnonzero(good)-i).argmin()]]
+        wide = np.pad(sheet,2,mode="edge")
+        ring = [wide[2+a:2+a+len(ys),2+b:2+b+len(xs)] for a in (-2,-1,0,1,2) for b in (-2,-1,0,1,2)]
+        top = np.pad(np.max(ring,0),2,mode="edge")
+        sheet[:] = np.mean([top[2+a:2+a+len(ys),2+b:2+b+len(xs)] for a in (-2,0,2) for b in (-2,0,2)],0)
+    return xs,ys,sheets
+
+
+def read_front(front, k, x, y):
+    xs,ys,sheets = front
+    i = np.clip((x-xs[0])/(xs[1]-xs[0]),0,len(xs)-1.001)
+    j = np.clip((y-ys[0])/(ys[1]-ys[0]),0,len(ys)-1.001)
+    a,b = i.astype(int),j.astype(int)
+    u,v,s = i-a,j-b,sheets[k]
+    return (s[b,a]*(1-u)+s[b,a+1]*u)*(1-v)+(s[b+1,a]*(1-u)+s[b+1,a+1]*u)*v
+
+
+def finer(v, normals, tris, size=.05):
+    """Cut long triangles on the chest so that they can follow it. Positions and normals are shared along each cut."""
+    v,normals,tris = [list(map(tuple,np.asarray(q,float))) for q in (v,normals)] + [[tuple(map(int,t)) for t in np.asarray(tris).reshape(-1,3)]]
+    out = []
+    while tris:
+        t = tris.pop()
+        p = [np.array(v[i]) for i in t]
+        edge = [np.linalg.norm((p[i]-p[(i+1)%3])[:2]) for i in range(3)]
+        i = int(np.argmax(edge))
+        if edge[i] <= size or max(q[1] for q in p) < 1.09 or max(q[2] for q in p) < .02:
+            out.append(t)
+            continue
+        a,b,c = t[i],t[(i+1)%3],t[(i+2)%3]
+        n = np.array(normals[a])+normals[b]
+        v.append(tuple((p[i]+p[(i+1)%3])/2))
+        normals.append(tuple(n/max(np.linalg.norm(n),1e-9)))
+        m = len(v)-1
+        tris += [(a,m,c),(m,b,c)]
+    return np.array(v),np.array(normals),np.array(out)
+
+
 class Gear(Cut):
     """Coordinates in millimetres from the soles, on the common rest skeleton."""
     def __init__(self, width=183, depth=161):
@@ -29,6 +112,7 @@ class Gear(Cut):
         self.part.parts.clear()
         self.part.mats.clear()
         self.width, self.depth = width, depth
+        self.over = []  # the clothes a chest piece lies on: save() presses it onto them
 
     def face(self, ink, *pts, flat=False):
         name = "ember_inlay" if ink == "ember" else "detail_" + ink
@@ -39,12 +123,24 @@ class Gear(Cut):
     def save(self, name):
         p = self.part
         joints = [p.g["nodes"][i]["name"] for i in p.g["skins"][0]["joints"]]
+        front = chest_front(self.over) if self.over else None
         # The belt stays on the pelvis. Blend into the two upper spine joints
         # through the midriff so the cuirass can follow a parry or a dodge.
         for mat, (points,normals,indices) in self.faces.items():
-            v = np.array(points)
+            v = np.array(points,float)
+            if front:
+                v,normals,indices = finer(v,normals,indices)
             x,y,z = v.T
             n = len(v)
+            press = np.zeros(n)
+            if front:
+                # Everything on the chest lies on the clothes: 14 mm for the lowest layer, and the layers over it keep
+                # their order. Drawn further out it hangs in the air as soon as the figure turns or bends.
+                press = np.clip((y-1.09)/.05,0,1)*np.clip((z-.02)/.03,0,1)
+                body = read_front(front,0,x,y)
+                lift = np.clip(z-body,0,None)
+                lift = np.minimum(lift,.014+lift*.2)
+                v[:,2] = z = z+(np.minimum(z,body+lift)-z)*press
             spine = np.clip((y-1.025)/.12,0,1)
             chest = np.clip((y-1.145)/.14,0,1)
             weights = np.array([1-spine,spine-chest,chest,np.zeros(n)]).T
@@ -60,8 +156,11 @@ class Gear(Cut):
             sz = np.clip(z/.122,-1,1)
             shifts = [(25,22+chest*10),(-17,-19),(10+22*chest,2*chest),
                       (chest*6,13*chest),(24,22-chest*6),(-14+12*chest,-7+7*chest)]
-            for dx,dz in shifts:
+            for k,(dx,dz) in enumerate(shifts):
                 delta = np.column_stack((sx*dx,np.zeros(n),sz*dz))/1000
+                if front:
+                    own = read_front(front,k+1,x+delta[:,0],y)-read_front(front,0,x,y)
+                    delta[:,2] += (own-delta[:,2])*press
                 targets.append(dict(POSITION=p.push(delta,5126,"VEC3",True)))
             p.parts.append(dict(attributes=attrs, material=mat, targets=targets,
                                 indices=p.push(indices,5123,"SCALAR")))
@@ -483,6 +582,8 @@ def build(check=False):
         if not g.faces:
             g = work_kit(role)
         assert g.faces, role
+        g.over = HERO_CHEST.get(role) or sorted({n for who in ROLES[role].split() for n in m["outfits"][who]["pieces"]
+                                                 if n.startswith(("torso_","neck_"))})
         g.save("kit_"+role)
         for who in ROLES.get(role,"").split():
             outfit = m["outfits"][who]

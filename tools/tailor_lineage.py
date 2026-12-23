@@ -8,7 +8,7 @@ import numpy as np
 
 from tailor_modular import ROOT, Part, embroidery, mend, material, outputs, publish
 from tailor_cast import Cut
-from tailor_gear import Gear, SIDES
+from tailor_gear import HERO_CHEST, Gear, SIDES
 
 INK, SLATE, DARK = "201E25", "47474F", "282934"
 IVORY, BONE, IRON = "DAC89E", "B8AC8E", "76757A"
@@ -158,6 +158,7 @@ def rank_garb(rank):
         g.band(WINE,1048,30,9)
         g.band(GOLD,1078,9,11)
         g.pendant(GOLD,"ember",0,1266,248,49)
+    g.over = sum(HERO_CHEST.values(),[])
     g.save("rank_"+str(rank))
 
 def hollow():
@@ -168,6 +169,7 @@ def hollow():
     g.stone("ember",-111,1397,222,13,16)
     g.fold(BONE,(-108,1341,224),(-139,1385,208),(-88,1385,222),
            (-92,1339,227),(-129,1273,210))
+    g.over = sum(HERO_CHEST.values(),[])
     g.save("hollow_cinder")
     c = Cut("head_heir_veil")
     c.part.parts.clear()
@@ -204,6 +206,7 @@ def hollow():
         x = 91+37*i
         g.fold(IRON,(x,1118,208),(x-19,1034,206),(x+19,1063,201),
                (x+25,1214-i*32,173),(x-13,1147,192),edge=GOLD)
+    g.over = sum(HERO_CHEST.values(),[])
     g.save("hollow_shard")
 
 

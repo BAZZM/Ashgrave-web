@@ -214,7 +214,7 @@ WEAR = {
     "guardian2": {"torso_guardian2_chest": "torso_civ_tunic_navy", "skirt_guardian2_loin": "skirt_civ_skirt_bone"},
     "guardian5": {"neck_guardian5_cloak": "neck_civ_cloak_cloakslate"},
     "gaz": {"skirt_tg_bonetassets": "skirt_civ_apron_leather"},
-    "jamsheed": {"legs_jamsheed_trousers": "legs_civ_trousers_soot", "neck_jamsheed_mantle": "neck_civ_cloak_charcoal"},
+    "jamsheed": {"legs_jamsheed_trousers": "legs_civ_trousers_soot", "neck_jamsheed_mantle": "neck_civ_cloak_charcoal", "skirt_jamsheed_belts": "skirt_civ_skirt_bone"},
 }
 
 # The healers of group fights (docs/GROUP_FIGHTS.md): one hat and beads, the robes pale and the shawl and scarf in each
