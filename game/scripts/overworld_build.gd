@@ -88,6 +88,9 @@ var _blocks := {}
 var _floors := {}
 ## The solids of walls the camera must not end up behind: those with no roof over them.
 var _screens: Array = []
+## The modelled stretches of wall and gate: [their MultiMesh, which one in it, its Transform3D, whether it is hidden].
+var _stretches: Array = []
+var _parted := false
 
 
 func _init(owner_world: Node) -> void:
@@ -642,7 +645,21 @@ func sight(a: Vector2, b: Vector2, over: float) -> float:
 	for s in _screens:
 		if s[7] > over and absf(s[0] - a.x) < s[9] + 12.0 and absf(s[1] - a.y) < s[9] + 12.0:
 			best = minf(best, Solids.enter(s, a, b))
+	_part_walls(a + (b - a) * maxf(best - 0.06, 0.14) if best < 0.25 else Vector2.INF)
 	return best
+
+
+## With the hero's back to a wall the camera (seen from above at `eye`, INF when it stands clear) is inside the wall, and its
+## ink and timbers fill the picture: the modelled stretches round it are not drawn for as long.
+func _part_walls(eye: Vector2) -> void:
+	if eye == Vector2.INF and not _parted:
+		return
+	_parted = eye != Vector2.INF
+	for w in _stretches:
+		var gone: bool = _parted and Vector2(w[2].origin.x, w[2].origin.z).distance_to(eye) < 2.7
+		if gone != w[3]:
+			w[3] = gone
+			w[0].set_instance_transform(w[1], w[2] * Transform3D(Basis.from_scale(Vector3.ONE * 0.001)) if gone else w[2])
 
 
 ## The top of a built floor under (x, z), or -INF.
@@ -1001,12 +1018,13 @@ func _drawn(p: Array, list: Array, hue: Color) -> Array:
 		if q[0] == "standard" and centre(q).distance_to(o) < near:
 			near = centre(q).distance_to(o)
 			way = o - centre(q)
-	var out: Array = _pieces.parts(self, p, way, hue)
-	# The crest is still a box, laid on the cloth.
+	var mask: String = _crest if _crest != "" else (Run.data.clan as Dictionary).get("mask", "fox")
+	var out: Array = _pieces.parts(self, p, way, hue, mask)
+	# On cloth the clan's mask is painted, where the boxes have a plain patch.
 	if p[0] == "standard" and _whole(p) > 0.0 or p[0] == "tenshu" and _whole(p) >= 1.0:
 		var crest: Array = boxes(p).filter(func(bx): return bx[0] == "paper" or bx[0].begins_with("crest_"))
 		if not crest.is_empty():
-			out.append([crest[-1][0], crest[-1][1] * Transform3D(Basis.from_scale(Vector3(1, 1, 1.9) if p[0] == "standard" else Vector3(0.9, 0.9, 1)))])
+			out.append(["piece_crest_%s_x" % mask, crest[-1][1] * Transform3D(Basis.from_scale(Vector3(1, 1, 1.9) if p[0] == "standard" else Vector3(0.9, 0.9, 1)))])
 	return out
 
 
@@ -1039,6 +1057,8 @@ func _rebuild() -> void:
 	_blocks = {}
 	_floors = {}
 	_screens = []
+	_stretches = []
+	_parted = false
 	ents = []
 	others_walls = {}
 	var roofed := {}
@@ -1053,11 +1073,15 @@ func _rebuild() -> void:
 			for at_ in _cells_by(p):
 				others_walls.get_or_add(at_, []).append(p)
 	var groups := {}
+	var walls := {}
 	for i in list.size():
 		var p: Array = list[i]
 		var def: Dictionary = PIECES[p[0]]
 		_crest = "" if i < mine else String(whose[i - mine].mask)
-		for bx in _drawn(p, list, cord if i < mine else ow.clan.Clan.CORDS[whose[i - mine].cord]):
+		var drawn := _drawn(p, list, cord if i < mine else ow.clan.Clan.CORDS[whose[i - mine].cord])
+		if def.kind == "edge" and String(drawn[0][0]).begins_with("piece_"):
+			walls[drawn[0][1]] = true
+		for bx in drawn:
 			var key: String = bx[0] if i < mine or bx[0] != "cord" else "cord_" + String(whose[i - mine].cord)
 			if not groups.has(key):
 				groups[key] = []
@@ -1088,6 +1112,9 @@ func _rebuild() -> void:
 		mmi.material_override = Kit.baked_mat() if model else _mat(key)
 		if model:
 			mmi.material_overlay = _pieces.line()
+			for j in xfs.size():
+				if walls.has(xfs[j]):
+					_stretches.append([mm, j, xfs[j], false])
 		_root.add_child(mmi)  # (groups is empty when _root is null)
 
 

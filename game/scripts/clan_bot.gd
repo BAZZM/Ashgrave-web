@@ -400,7 +400,7 @@ func _harm(c, sq: Array) -> void:
 ## Every modelled piece the camp can ask for, whole or not, is in the file of this tier and makes a sound mesh.
 func _models() -> void:
 	var d: GDScript = load("res://scripts/overworld_clan_pieces.gd")
-	var names: Array = ["keep_tower_down", "keep_hanging", "standard_cloth", "standard_down"]
+	var names: Array = ["keep_tower_down", "keep_hanging", "standard_cloth", "standard_down", "clan_plate"]
 	for i in range(1, 5):
 		names.append("keep_tower_%d" % i)
 		if i < 4:
@@ -410,6 +410,8 @@ func _models() -> void:
 		if not p in ["tenshu", "vault", "standard"]:
 			for s in ["_hurt", "_broken", "_down"]:
 				names.append(d.OF[p] + s)
+	for k in Clan.MASKS:
+		names.append_array(["crest_" + k, "clan_mask_" + k])
 	var bad: Array = []
 	var triangles := 0
 	for n: String in names:

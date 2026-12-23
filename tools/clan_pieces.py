@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the clan camp's modelled pieces (docs/art-to-3d/modular/oni/camp_*.glb and keep_*.glb) into two files the game reads
+"""Pack the clan camp's modelled pieces (docs/art-to-3d/modular/oni/camp_*.glb, keep_*.glb and clan_*.glb) into two files the game reads
 straight into meshes (overworld_clan_pieces.gd): game/data/clan_pieces.bin, and clan_pieces_low.bin for the phone tier (*_low.glb).
 Run it again when a GLB changes, then tools/build.py.
 
@@ -85,7 +85,7 @@ def pack(out: Path, paths: list) -> None:
 
 
 def main() -> None:
-    every = sorted([*SRC.glob("camp_*.glb"), *SRC.glob("keep_*.glb")])
+    every = sorted([*SRC.glob("camp_*.glb"), *SRC.glob("keep_*.glb"), *SRC.glob("clan_*.glb")])
     pack(OUT / "clan_pieces.bin", [p for p in every if not p.stem.endswith("_low")])
     pack(OUT / "clan_pieces_low.bin", [p for p in every if p.stem.endswith("_low")])
 
