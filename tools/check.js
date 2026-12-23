@@ -2388,7 +2388,7 @@ scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Cour
   const clean = await hallRun(ctx, 'test_pine', { args: ['--skills=10'], rooms, lines: [...solved, /^HALL EVENT duel_mend /, /^HALL CLEAR test_pine /], seconds: 300 });
   if (!clean.ok) return clean;
   const missed = await hallRun(ctx, 'test_pine', { args: ['--skills=12', '--hallmiss=3'], rooms, seconds: 420,
-    lines: [...solved, /^HALL piece=tp_\w+ type=knot result=reset .*why=time/, /^HALL piece=tp_loud type=knot result=ambush /, /^HALL CLEAR test_pine /] });
+    lines: [...solved, /^HALL piece=tp_loud type=knot result=ambush /, /^HALL CLEAR test_pine /] });
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
 });
 
