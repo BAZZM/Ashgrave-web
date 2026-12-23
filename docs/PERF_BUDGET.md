@@ -321,6 +321,11 @@ draws flat, as Safe.
 `DESK_ALL` is 1 and the default look fetches the add-on on the desktop tier too, about 3 MB more; the phone tier never does.
 The next paragraph is how it was before.
 
+**What else is in it (23 Dec 2026).** `DESK_FILES` in `tools/build.py` lists files that stay where they lie under `game/` but
+go in the add-on, as only the desktop tier reads them: the full models of the clan forts,
+ the drawn world's scripts (ground ink, dress, town, spots) and the installed desktop build's own scripts. What loads one asks `Kit.dressed()` or `Quality.addon()` first; when the add-on did not arrive, the
+desktop tier draws the phone's world. Add to the list, and never `preload` what is on it.
+
 `land_<hash>.wasm` is a second small add-on, `game/land/`: the town and land pieces drawn in Blender
 (`tools/land_parts.py`). The page fetches it on the Full tier in every look and the game mounts it (`Quality.land()`);
 without it `Kit.dressed()` is false and the land is drawn plain, as on a phone.
@@ -1093,10 +1098,6 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
   counts as Cinderlight: it never happened. `_text_look`, `text_width` and `_wrap` share them now; measure text with
   `text_width`, never at a size of your own. The title's and a closed menu's letters are let go (`LookUi.forget_glyphs`).
 - **The clothes' list.** 571 pieces had a dictionary each, 0.8 MB; alike rows are one row now.
-- **Download.** Later the same night, on the combined build 6ac83f5, the core pack was 2.75 MB of its 2.60. What only the
-  desktop draws went into the land pack: `game/land/clan_pieces.bin` (phones keep `game/data/clan_pieces_low.bin`) and the
-  scripts in `LAND_SCRIPTS` of `tools/build.py` (they keep their paths). Load one of those scripts only behind
-  `Quality.land()` or `Kit.dressed()`. The desktop build's own `desk*.gd` are no longer in the web pack. Now 2.58 MB.
 - **An outfit's files.** Up to 2.2 MB of piece files were held until the whole crowd was dressed. On a phone a piece's file
   goes once the last figure waiting for it has read it (`_wanted`), and an outfit asks for four files at a time.
 - **What a fight leaves.** The engine never lets go of a script once it is loaded. The first group fight of a session adds

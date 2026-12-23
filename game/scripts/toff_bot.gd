@@ -18,16 +18,21 @@ const SHOTS := [
 	["stones", Vector3(359, 4.5, 29), Vector3(350, 0.5, 15), Vector2(352, 27), 0.0],
 	["manor", Vector3(306, 7.5, 57), Vector3(303, 3.0, 36), Vector2(306, 43), 0.0],
 	["crosses", Vector3(337.5, 2.8, 42.2), Vector3(340.4, 2.4, 33), Vector2(339, 38), 0.0],
-	["baths", Vector3(325.5, 5.0, 98), Vector3(314, 1.4, 122), Vector2(320, 107), 190.0],
+	["baths", Vector3(320.6, 3.4, 113.6), Vector3(309.6, 1.6, 125), Vector2(319.0, 119.6), 230.0],
 	["cowcalf", Vector3(383, 6.0, 113), Vector3(391, 6.0, 145), Vector2(388, 128), 180.0],
 	["cow", Vector3(384, 10.0, 128), Vector3(402, 6.0, 150), Vector2(389, 136), 180.0],
 	["ring", Vector3(338, 5.5, 165), Vector3(347, 0.8, 181), Vector2(343, 173), 190.0],
 	["cairn", Vector3(413, 4.0, 163), Vector3(424, 1.0, 178), Vector2(417.5, 173.5), 200.0],
 	["badger", Vector3(265.6, 3.4, 152), Vector3(262, 0.9, 156), Vector2(259.6, 157), -80.0],
 	["nebstone", Vector3(296, 3.6, 183), Vector3(300, 0.9, 188), Vector2(297.4, 188.6), -80.0],
-	["pancake", Vector3(417, 4.2, 126), Vector3(424, 0.8, 132), Vector2(421, 130), 220.0],
+	["pancake", Vector3(418, 6.4, 128), Vector3(424, 0.8, 132), Vector2(421.4, 134), 270.0],
 	["tarn", Vector3(281, 8.0, 142), Vector3(291, 0.8, 138), Vector2(292.6, 141), 0.0],
 	["verbeia", Vector3(330, 3.8, -26), Vector3(334, 1.2, -34.5), Vector2(332, -30.4), -30.0],
+	["green", Vector3(320.5, 4.6, 64.5), Vector3(311.6, 1.6, 74), Vector2(316.6, 72.4), 60.0],
+	["cottages", Vector3(360.5, 4.2, 82), Vector3(367.4, 2.2, 97), Vector2(364.6, 88), 200.0],
+	["cottage", Vector3(309, 5.0, 97), Vector3(300, 2.2, 104), Vector2(305, 101), 60.0],
+	["gate", Vector3(324, 3.6, 92), Vector3(319, 2.6, 110), Vector2(321.6, 99), 190.0],
+	["crossroads", Vector3(331.5, 3.6, 60.5), Vector3(325.4, 1.8, 66.4), Vector2(328.6, 65), 60.0],
 	["over", Vector3(345, 75, 150), Vector3(330, 0, 55), Vector2(330, 66), 0.0],
 ]
 
@@ -170,6 +175,8 @@ func _test() -> void:
 	await _walk("baths_lane", Vector2(322, 98), Vector2(318.4, 118))
 	await _walk("baths_up", Vector2(319.6, 121), Vector2(330, 158))
 	await _walk("manor", Vector2(306, 57), Vector2(306, 41))
+	if mo != null:
+		await _village(mo)
 	await _walk("ring", Vector2(340.6, 169), Vector2(346, 180))
 	await _walk("tarn", Vector2(294, 144), Vector2(290.4, 138.4))
 	# The stepping stones, a hop at a time: over them dry.
@@ -224,3 +231,53 @@ func _test() -> void:
 				if ow.terrain._blocked(Vector3(p.x, 0, p.y)):
 					hit += " %.0f,%.0f" % [p.x, p.y]
 	_say("roads", hit == "", hit)
+
+
+## The models' own ground: up the bandstand's steps, over its floor and off it, its rail and the tea house's front hold a
+## body, the bridge's deck is where the model's setts are.
+func _village(mo: GDScript) -> void:
+	var g := Land.height(mo.STAND.x, mo.STAND.y)
+	var way := Vector2(sin(mo.STAND_YAW), cos(mo.STAND_YAW))
+	await _walk("bandstand", mo.STAND + way * 6.0, mo.STAND)
+	_say("bandstand_floor", absf(ow.mover._feet - g - mo.STAND_FLOOR) < 0.06, "feet=%.2f want=%.2f" % [ow.mover._feet, g + mo.STAND_FLOOR])
+	# On from the middle against the far rail: it stops there. Then back down the steps.
+	_put(mo.STAND, g + mo.STAND_FLOOR, -way)
+	for i in 180:
+		bots._ar_step(DT, Vector2(0, -0.6))
+	var r := Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(mo.STAND)
+	_say("bandstand_rail", r > 1.5 and r < 2.4 and absf(ow.mover._feet - g - mo.STAND_FLOOR) < 0.06, "out=%.2f feet=%.2f" % [r, ow.mover._feet])
+	_put(mo.STAND, g + mo.STAND_FLOOR, way)
+	for i in 240:
+		bots._ar_step(DT, Vector2(0, -0.6))
+	r = Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(mo.STAND)
+	_say("bandstand_off", r > 4.5 and absf(ow.mover._feet - Land.height(ow.hero_pos.x, ow.hero_pos.z)) < 0.1, "out=%.2f feet=%.2f" % [r, ow.mover._feet])
+	await _walk("tea_porch", Vector2(347.4, 58), Vector2(347.4, 52.2))
+	await _walk("lantern_gate", Vector2(322, 98), Vector2(319.6, 110))
+	# The bridge's solids and its model's deck, down the middle.
+	await _go(Vector2(322, 16))
+	var deck := {}
+	var m: Array = mo.model("toff_bridge")
+	for i in range(0, (m[0] as PackedVector3Array).size(), 3):
+		var a: Vector3 = m[0][i]
+		var b: Vector3 = m[0][i + 1]
+		var c: Vector3 = m[0][i + 2]
+		var n := (b - a).cross(c - a)
+		if absf(n.y) < 0.9 * n.length():
+			continue
+		for k in 17:
+			var z := -8.0 + k
+			if Geometry2D.point_is_inside_triangle(Vector2(0.2, z + 0.01), Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)):
+				deck[k] = maxf(deck.get(k, -INF), a.y + (b.y - a.y + c.y - a.y) / 3.0)
+	var off := 0.0
+	var where := ""
+	for k in deck:
+		if Land.height(322.2, 8.0 + k) > deck[k]:
+			continue  # the bank covers the bridge's end there
+		var stand := maxf(ow.terrain.top_under(322.2, 8.0 + k, 3.0), Land.walk_height(322.2, 8.0 + k))
+		off = maxf(off, absf(stand - deck[k]))
+		where += " %d:%.2f/%.2f" % [8 + k, stand, deck[k]]
+	_say("bridge_deck", deck.size() == 17 and off < 0.12, "spots=%d off=%.2f stand/setts%s" % [deck.size(), off, where])
+	# Each cottage stops a body at its walls, and has open ground at its door.
+	for c in mo.COTTAGES:
+		await _go(Vector2(c[0], c[1]) + Vector2(sin(deg_to_rad(c[2])), cos(deg_to_rad(c[2]))) * 5.0)
+		_say("cottage_%d" % int(c[0]), ow.terrain._blocked(Vector3(c[0], 0, c[1])) and not ow.terrain._blocked(ow.hero_pos))

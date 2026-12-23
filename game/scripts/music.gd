@@ -111,7 +111,7 @@ v:all.map(function(v){return [v.kind,v.path,v.on,v.el.paused,Math.round(v.cur*10
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
-	var desk := not OS.has_feature("web") and FileAccess.file_exists("res://audio/music/explore.ogg")
+	var desk := not OS.has_feature("web") and FileAccess.file_exists("res://audio/music/explore.ogg") and ResourceLoader.exists("res://scripts/music_desk.gd")
 	if not OS.has_feature("web") and not desk:
 		return
 	var args := OS.get_cmdline_user_args()

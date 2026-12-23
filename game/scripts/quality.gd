@@ -34,8 +34,8 @@ static var _high := -1
 static var desk_set := {}
 static var _atlas := -1
 static var _soft := -1
-## The desktop add-on (desk.pck, tools/build.py): the grain textures, which only a look that is not the ink-and-cel one
-## samples. index.html fetches it on the Full tier in such a look only; -1 not tried yet, 0 absent, 1 mounted.
+## The desktop add-on (desk.pck, tools/build.py): the grain textures, game/desk/ and what else only the desktop tier draws
+## (DESK_FILES there). index.html fetches it on the Full tier; -1 not tried yet, 0 absent, 1 mounted.
 static var _addon := -1
 static var _land := -1
 
@@ -44,7 +44,7 @@ static var _land := -1
 ## RigVisual's grain); false means draw without it. Outside the web build everything is in the one pack.
 static func addon() -> bool:
 	if _addon < 0:
-		_addon = _mount("desk.pck")
+		_addon = _mount("desk.pck", "res://scripts/ground_ink.gd")
 	return _addon == 1
 
 
@@ -52,13 +52,15 @@ static func addon() -> bool:
 ## tier only. False: the land is drawn plain (Kit.dressed()).
 static func land() -> bool:
 	if _land < 0:
-		_land = _mount("land.pck")
+		_land = _mount("land.pck", "res://land/land_parts.bin")
 	return _land == 1
 
 
-static func _mount(pack: String) -> int:
+## `holds` is a file of the pack's: a native run on the web's core pack alone (the shared war's server and test players) is
+## without it too.
+static func _mount(pack: String, holds: String) -> int:
 	if not OS.has_feature("web"):
-		return 1
+		return 1 if FileAccess.file_exists(holds) else 0
 	for f in [pack, "/" + pack]:
 		if FileAccess.file_exists(f) and ProjectSettings.load_resource_pack(f, false):
 			return 1
