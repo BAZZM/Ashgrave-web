@@ -79,6 +79,9 @@ var _ghost_ok: Material
 var _ghost_bad: Material
 var _plan := {}
 var _asked := 0
+## The land's trees and rocks as [place, radius], and the frame they were read in (in_way).
+var _stands: Array = []
+var _stands_at := -1
 var _ghost_key := ""
 ## What stops a body and what holds one, by 4 m cell: solids (solids.gd).
 var _blocks := {}
@@ -237,6 +240,33 @@ func why_not(p: Array, paid := false) -> String:
 		var hero := Vector2(ow.hero_pos.x, ow.hero_pos.z)
 		if hero.distance_to(Geometry2D.get_closest_point_to_segment(hero, c - along, c + along)) < 0.9:
 			return STEP_BACK
+	return "" if paid else in_way(p)
+
+
+## What of the land stands where p would, so that it would come through it: a tree, a rock, a post. "" when nothing does.
+## A roof is over it all. What is paid for already goes up (overworld_clan_plans.gd asks this before a plan is paid).
+func in_way(p: Array) -> String:
+	var kind: String = PIECES[p[0]].kind
+	if kind == "roof":
+		return ""
+	if _stands_at != Engine.get_process_frames():
+		_stands_at = Engine.get_process_frames()
+		_stands = []
+		for ch in ow._chunks.values():
+			for o: Vector3 in ch.obstacles:
+				_stands.append([Vector2(o.x, o.y), o.z])
+			for s in ch.solids:
+				# Boulders, but not the low ones a floor covers. Whole buildings stand in places that may not be built on.
+				if s[5] == 0.0 and s[7] + s[8] > Land.height(s[0], s[1]) + 0.5:
+					_stands.append([Vector2(s[0], s[1]), s[4] - Solids.BODY])
+	var half := Vector2(2, 2) if kind == "cell" else Vector2(0.6, 0.6)
+	if kind == "edge":
+		half = Vector2(2, 0.2) if int(p[3]) == 0 else Vector2(0.2, 2)
+	var c := centre(p)
+	for s in _stands:
+		var off: Vector2 = (s[0] - c).abs() - half
+		if off.x < s[1] and off.y < s[1] and off.max(Vector2.ZERO).length() < s[1] - 0.1:
+			return "A tree or a rock is in the way"
 	return ""
 
 
