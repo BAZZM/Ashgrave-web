@@ -298,6 +298,7 @@ func _g3_tick() -> void:
 	var foe := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 3.2)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--g3with="):  # more foes of the land in that fight (duel_group.gd)
+			Run.data.tutorial_done = true  # a save's first fight is one-on-one
 			for id in a.trim_prefix("--g3with=").split(",", false):
 				var more := _ar_foe(ow.hero_pos + Vector3(sin(_g3_yaw), 0, cos(_g3_yaw)) * 4.0, id)
 				more["party"] = foe.id

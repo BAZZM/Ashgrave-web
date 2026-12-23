@@ -85,6 +85,7 @@ func _next() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	d._shot_path = ""  # the land's `--shot=` stands the fight up; the picture is taken by the page
 	if _queue.is_empty() or not d.started or d.cinematic > 0.0:
 		return
 	var now := Time.get_ticks_msec()

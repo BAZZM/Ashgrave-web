@@ -48,7 +48,7 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3, party := false) -> T
 	mid.y = 0.0
 	var xf := Transform3D(Basis.looking_at(dir, Vector3.UP), mid)
 	if host == null or not host.has_method("_walkable"):
-		return xf
+		return _clearing(host, xf) if party and host != null and host.has_method("sight_blocks") else xf
 	if host.has_method("duel_frame"):
 		# A hall's beam (dungeon.gd): both fighters are stood along it.
 		var own: Variant = host.duel_frame(hp, ep)
@@ -79,6 +79,41 @@ static func frame_for(host: Node, hp: Vector3, ep: Vector3, party := false) -> T
 				if ok and party:
 					cost += _party_cost(host, t)
 				if ok and cost < best_cost:
+					best = t
+					best_cost = cost
+	return best
+
+
+## The open land's frame for a fight with flanks: turned and moved the least that puts the camera, every seat and the
+## lines between them clear of trees, rocks and houses (overworld.gd sight_blocks). A clear place keeps its frame.
+static func _clearing(host: Node, xf: Transform3D) -> Transform3D:
+	var rows: Array = host.sight_blocks(xf.origin)
+	var best := xf
+	var best_cost := INF
+	for ir in [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]:
+		var turned := Transform3D(Basis(Vector3.UP, deg_to_rad(30.0 * ir)) * xf.basis, xf.origin)
+		for ix in [0, 1, -1, 2, -2, 3, -3]:
+			for iz in [0, 1, -1, 2, -2, 3, -3]:
+				var cost: float = 0.5 * absf(ir) + Vector2(ix, iz).length()
+				if cost >= best_cost:
+					continue
+				var t := turned.translated_local(Vector3(ix, 0, iz))
+				var cam := t * Vector3(0.9, 0, 4.9)
+				var from := Vector2(cam.x, cam.z)
+				for p in [PLAYER_STAND, FOE_STAND, SEATS.fr, SEATS.br, SEATS.bo]:
+					var w: Vector3 = t * (p as Vector3)
+					var to := Vector2(w.x, w.z)
+					var line := to - from
+					for r in rows:
+						var c := Vector2(r[0].x, r[0].z)
+						var u := clampf((c - from).dot(line) / line.length_squared(), 0.0, 1.0)
+						if (from + line * u).distance_to(c) < float(r[1]) + 0.15:
+							cost += 2.0
+					if (ix != 0 or iz != 0 or ir != 0) and host.get("terrain") != null and host.terrain._blocked(w):
+						cost += 8.0
+					if cost >= best_cost:
+						break
+				if cost < best_cost:
 					best = t
 					best_cost = cost
 	return best
