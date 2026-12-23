@@ -48,3 +48,21 @@ plain parts). Pictures are Blender drawings of the parts laid on the T-pose body
 - Heads hide the hair and face under them, as Gravemaul's does.
 - `rock_cow`, `rock_calf`, `rock_grit_1..3`: metres, true size, origin on the ground in the middle, face to +Z. The Cow and
   Calf run 0.6 m below 0 so they can sit in a slope. Colours: `iron_grey` stone, `iron_dark` undersides, `verdigris` turf.
+
+### The common foes (`foe_sets.py`, picture `qc_foe_sets.jpg`)
+
+| Foe | Parts, besides the feet |
+|---|---|
+| thrall | `head_thrall_kasa`, `torso_thrall_rags`, `sleeves_thrall_short`, `arms_thrall_wraps`, `legs_thrall_wraps`, `skirt_thrall_straw` |
+| bandit | `head_bandit_hood`, `torso_bandit_jacket`, `sleeves_bandit_short`, `shoulder_l_bandit_pad`, `arms_bandit_wraps`, `legs_bandit_wraps`, `skirt_bandit_hakama` |
+| poacher | `head_poacher_kasa`, `torso_poacher_jacket`, `sleeves_poacher_short`, `back_poacher_mino` (straw cape and quiver), `arms_poacher_wraps`, `legs_poacher_wraps`, `skirt_poacher_hakama` |
+| hexer | `head_hexer_eboshi`, `torso_hexer_robe`, `sleeves_hexer_sode`, `skirt_hexer_robe` |
+| brute | `head_komainu_brute`, `torso_brute_do`, `shoulder_l/r_brute_stone`, `arms_brute_stone`, `legs_brute_stone`, `skirt_brute_stone` |
+| wight | `head_oni_wight`, `torso_wight_belly`, `sleeves_wight_short`, `back_wight_shell`, `arms_wight_wraps`, `legs_wight_wraps`, `skirt_wight_reeds` |
+| keeper | `head_guard_keeper`, `torso_keeper_do`, `shoulder_l/r_keeper_sode`, `arms_keeper_kote`, `legs_keeper_suneate`, `skirt_keeper_kusazuri` |
+| seer | `head_moon_seer`, `torso_seer_robe`, `sleeves_seer_sode`, `skirt_seer_robe`, `back_seer_moon` |
+| pyre | `head_oni_pyre`, `torso_pyre_do`, `shoulder_l/r_pyre_sode`, `arms_pyre_kote`, `legs_pyre_suneate`, `skirt_pyre_kusazuri`, `back_pyre_banner` |
+| raider | `head_oni_raider`, `torso_raider_wrap`, `shoulder_r_raider_sode`, `arms_raider_wraps`, `legs_raider_wraps`, `skirt_raider_hakama` |
+
+Feet: `feet_sabaton_heavy` for brute, keeper and pyre, `feet_tabi_waraji` for the rest. `sleeves_*_short` ride on upperarm.
+Dye the wight's skin like its face (`verdigris`); the pictures show the plain test body underneath.

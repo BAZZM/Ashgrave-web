@@ -39,8 +39,8 @@ def _oni_boss_sets():
         sg_paint({"iron_black": "3B4550", "iron_grey": "7F8878", "verdigris": "4F8578", "bone_ivory": "C3BCA6", "robe_charcoal": "2C343E", "leather": "5C6358", "shadow": "121317", "ember": "3FE0B0"})
         o = sg_do("demp_", "iron_black", "verdigris", "robe_charcoal", lames=4, swell=.034)
         hy = SG_HC.y
-        ring_ = [V((sin(a) * .128, hy + .012 - cos(a) * .118 - .020 * max(cos(a), 0), 1.492 - .050 * max(cos(a), 0) ** 1.5)) for a in [2 * pi * i / 24 for i in range(25)]]
-        o.append(_civ_skinw(sg_rope("demp_rope", ring_, .030, "iron_grey", "leather", 7, closed=True)))
+        ring_ = [V((sin(a) * .146, hy + .014 - cos(a) * .138 - .022 * max(cos(a), 0), 1.506 - .050 * max(cos(a), 0) ** 1.5)) for a in [2 * pi * i / 24 for i in range(25)]]
+        o.append(_civ_skinw(sg_rope("demp_rope", ring_, .036, "iron_grey", "leather", 7, closed=True)))
         c0 = sg_trunk(0, 1.330, .058)[0]  # a scallop shell: nine fat ribs fanning from one point
         for k in range(7):
             a = R(-66 + 22 * k)

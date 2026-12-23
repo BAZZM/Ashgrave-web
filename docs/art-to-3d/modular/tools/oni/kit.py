@@ -742,6 +742,18 @@ def sg_sleeves(T, main, hem, inner, wide=0.135, start=0.300, end=0.700, back=0.0
     return out
 
 
+def sg_short_sleeves(T, main, hem, inner, end=0.345):
+    """A pair of short sleeves over the upper arm: a soft tube with a thick hem, open and dark inside."""
+    out = []
+    for s_, sg in (("l", 1), ("r", -1)):
+        rows = [[_sV((sg * x, 0.065 + _sm.sin(a) * r * 1.08, 1.441 + _sm.cos(a) * r)) for a in [2 * _sm.pi * k / 14 for k in range(14)]]
+                for x, r in ((0.130, 0.072), (0.165, 0.092), (0.225, 0.094), (end - 0.030, 0.096), (end - 0.028, 0.104), (end, 0.105), (end - 0.002, 0.086), (0.24, 0.074))]
+        o = sg_grid(T + f"short_{s_}", rows, lambda r, c: inner if r >= 5 else hem if r in (3, 4) else main, closed=True,
+                    hint=lambda p, sg=sg: _sV((sg, 0, 0)) if abs(p.x) > end - 0.0035 else (p - _sV((p.x, 0.065, 1.441))) * (1 if _sm.hypot((p.y - 0.065) / 1.08, p.z - 1.441) > 0.0815 else -1) if abs(p.x) > 0.2 else p - _sV((p.x, 0.065, 1.441)))
+        out.append(_civ_rigid(o, f"upperarm.{s_}"))
+    return out
+
+
 def sg_seat(T, mat, zt=0.990, zb=0.800):
     """The seat that joins loose trousers under a sash: one smooth closed bowl round the hips."""
     rows = []
