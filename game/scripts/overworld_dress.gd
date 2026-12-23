@@ -87,7 +87,24 @@ static func tree_hull(m: Mesh) -> Material:
 		return null
 	if float(_trees[m]) < 0.02:
 		return Mats.shaded("celhull", {"width": 0.01, "far_k": 1.6}, "look|hull|thin")
-	return Mats.shaded("celhull", {"width": 0.032, "far_k": 2.6}, "look|hull|tree")
+	return Mats.shaded("celhull", {"width": 0.032, "far_k": 2.6, "near": NEAR}, "look|hull|tree")
+
+
+## A tree or rock thins out as the camera comes up to it, so no crown fills the view: gone this side of 3.2 m.
+const NEAR := 4.6
+static var _near := {}
+
+
+static func near_mat(m: Mesh, own: Material) -> Material:
+	if not (own is StandardMaterial3D) or not _trees.has(m) or Look.lean():
+		return own
+	if not _near.has(own):
+		var c: StandardMaterial3D = Mats.copy(own)
+		c.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		c.distance_fade_min_distance = 3.2
+		c.distance_fade_max_distance = NEAR
+		_near[own] = c
+	return _near[own]
 
 
 # ---------------------------------------------------------------- street and yard props (Ballusbag, the cel look)

@@ -204,6 +204,10 @@ static func tree_hull(m: Mesh) -> Material:
 	return _dress.tree_hull(m) if _dress != null else null
 
 
+static func near_mat(m: Mesh, own: Material) -> Material:
+	return _dress.near_mat(m, own) if _dress != null else own
+
+
 static func _part(parent: Node3D, m: Mesh, pos: Vector3, material: Material, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = m

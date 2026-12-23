@@ -1124,6 +1124,7 @@ uniform float width = 0.03;
 uniform float far_k = 4.0;
 uniform float sway = 0.0;
 uniform float radial = 0.0;
+uniform float near = 0.0;  // not drawn closer than this
 void vertex() {
 	if (sway > 0.0) {
 		float w = clamp((0.3 - VERTEX.y) * 0.85, 0.0, 1.0);
@@ -1152,6 +1153,9 @@ void vertex() {
 	}
 }
 void fragment() {
+	if (length(VERTEX) < near) {
+		discard;
+	}
 	ALBEDO = ink;
 }
 """

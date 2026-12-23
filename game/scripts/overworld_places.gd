@@ -97,15 +97,21 @@ func _build_tower() -> void:
 	beacon.omni_range = 70.0
 	ow.add_child(beacon)
 	var g := Vector3(Land.TOWER_GATE.x, 0.8, Land.TOWER_GATE.y)
-	var post := BoxMesh.new()
-	post.size = Vector3(1.4, 8.0, 1.4)
-	Kit._part(ow, post, g + Vector3(-3.4, 4, -5), dark)
-	Kit._part(ow, post, g + Vector3(3.4, 4, -5), dark)
-	var lintel := BoxMesh.new()
-	lintel.size = Vector3(9.0, 1.4, 1.8)
-	Kit._part(ow, lintel, g + Vector3(0, 8.4, -5), dark)
+	if Kit.dressed():
+		var door := []  # the roads' gate at twice its size, stone lamps and flags beside it
+		for it in [["gate_torii", 0.0, -5.0, 2.0], ["toro", -5.6, -3.4, 1.5], ["toro", 5.6, -3.4, 1.5], ["standard", -7.4, -5.6, 1.5], ["standard", 7.4, -5.6, 1.5]]:
+			door.append([it[0], Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * it[3]), Vector3(g.x + it[1], Land.height(g.x + it[1], g.z + it[2]), g.z + it[2]))])
+		Kit.spots().add(ow, door)
+	else:
+		var post := BoxMesh.new()
+		post.size = Vector3(1.4, 8.0, 1.4)
+		Kit._part(ow, post, g + Vector3(-3.4, 4, -5), dark)
+		Kit._part(ow, post, g + Vector3(3.4, 4, -5), dark)
+		var lintel := BoxMesh.new()
+		lintel.size = Vector3(9.0, 1.4, 1.8)
+		Kit._part(ow, lintel, g + Vector3(0, 8.4, -5), dark)
 	var veil := Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
-		"albedo_color": Color(1.0, 0.45, 0.15, 0.4), "cull_mode": BaseMaterial3D.CULL_DISABLED})
+		"albedo_color": Color(0.25, 0.88, 0.69, 0.3) if Kit.dressed() else Color(1.0, 0.45, 0.15, 0.4), "cull_mode": BaseMaterial3D.CULL_DISABLED})
 	var q := QuadMesh.new()
 	q.size = Vector2(5.4, 7.6)
 	Kit._part(ow, q, g + Vector3(0, 3.8, -5), veil)
