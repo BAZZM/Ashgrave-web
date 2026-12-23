@@ -138,6 +138,45 @@ func run() -> void:
 	_say("fight", won, "tries=%d downed=%d falls=%d" % [tries, raid.report.downed, raid.report.falls])
 	raid.report = {}
 
+	# Short of power, with outer land: a raider stakes the edge of it; the band's own losses let the hero take it back.
+	_camp()
+	Run.data.rival = {}
+	var c = ow.clan
+	var had: Array = Run.data.clan.claims.duplicate(true)
+	var bad: Array = had.slice(1).filter(func(q): return c.land.ground(q) != "")
+	var room := Clan.room(Run.data.clan)
+	raid.strength = 2
+	bots._ar_put(Land.START, 0.0)
+	await bots._ar_ready(Land.START)
+	raid.begin(31)
+	await _run(900, func() -> bool: return raid.rules.phase == "siege")
+	var safe: int = Run.data.clan.claims.size()
+	raid.rules._downed({"p": "me", "by": "r0", "x": 0, "z": 0})
+	await _run(900, func() -> bool: return raid.rules.rep.land > 0 or raid.rules.clan.is_empty())
+	var lost_sq: Array = Run.data.rival.claims.duplicate(true)
+	print("RAID stake begun=%s at %d s phase=%s" % [had, raid.sim.tick / 10 if raid.on() else -1, raid.rules.phase if raid.on() else "over"])
+	var sq_ok: bool = safe == had.size() and lost_sq.size() == 1 and lost_sq[0] in had and Run.data.clan.claims.size() == had.size() - 1
+	if not sq_ok:
+		_say("stake", false, "claims=%s" % [Run.data.clan.get("claims", [])])
+		print("RAID done")
+		return
+	for id in raid.rules.crew.keys():
+		raid.rules._gone(id)
+	raid.tick()
+	raid.report = {}
+	for i in 4:
+		Clan.act(Run.data.rival, {"do": "died", "by": "band"}, 0)
+	Clan.act(Run.data.clan, {"do": "rest", "by": c.me(), "n": 100}, 0)
+	var on := Vector3(lost_sq[0][0] * 20.0 + 10.0, 0, lost_sq[0][1] * 20.0 + 10.0)
+	bots._ar_put(on, 0.0)
+	await bots._ar_ready(on)
+	c.land.start()
+	c.tick()
+	var said: String = c.prompt()
+	ow.interact()
+	_say("stake", bad.is_empty() and had.size() == 3 and room == 800 and sq_ok and said == "TAKE BACK" and Run.data.rival.claims.is_empty() and Run.data.clan.claims.size() == 3, "bad=%s lost=%s said=%s why=%s" % [bad, lost_sq, said, c.why])
+	c.cancel()
+
 	# The robbery in the clan's log, through a save.
 	_camp()
 	Clan.act(Run.data.clan, {"do": "rob", "by": "r0", "by_name": "Hollow Reed", "goods": {"hide": 5}}, 10)

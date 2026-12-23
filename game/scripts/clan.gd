@@ -32,8 +32,6 @@ const ROOM := [200, 600, 1500, 4000]
 const TIERS := [{"name": "fence", "health": 100, "cost": {}}, {"name": "timber", "health": 300, "cost": {"oak_log": 3}}, {"name": "stone", "health": 900, "cost": {"copper_ore": 4}}]
 const PLANS_MAX := 4
 const PLAN_PIECES := 60
-## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck.
-const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60}
 ## Hundredths. `start` is a new member's, `most` the most one can have, `square` what a square needs, `death` what being downed
 ## costs; `rest` grows back every `every` seconds of play (100 in 20 minutes). A band's is all its raiders' together.
 const POWER := {"start": 300, "most": 500, "square": 100, "death": 100, "rest": 1, "every": 12, "band": 400}
@@ -41,6 +39,11 @@ const LAND_MOST := 25
 ## What each square past the first adds to the vault's room.
 const ROOM_SQUARE := 100
 const PROPS := ["fire", "bench", "banner"]
+## The health of what is built on the clan's land, by piece (overworld_build.gd). Floors are not struck. The clan's own
+## banner ("standard") is the ward's post: its harm is kept under POST.
+const BUILT := {"fence": 60, "door": 250, "wall": 300, "stone": 900, "roof": 150, "fire": 80, "bench": 80, "banner": 60, "standard": 200}
+const POST := "post"
+const POST_COST := {"oak_log": 3}
 const NO_NEED := "Nothing here needs it"
 const EDGE := [["pale", "campgate"], ["palisade", "timbergate"], ["rampart", "stonegate"]]
 
@@ -457,6 +460,11 @@ static func hit_built(s: Dictionary, key: String, id: String, n: int) -> int:
 		e = [id, BUILT[id], BUILT[id]]
 	s.harm[key] = [id, maxi(e[1] - n, 0), maxi(e[2] - n, 0)]
 	return s.harm[key][1]
+
+
+## The banner's health: 0 when it is broken (it can be mended; the clan keeps its land).
+static func post(s: Dictionary) -> int:
+	return s.get("harm", {}).get(POST, ["standard", BUILT.standard])[1]
 
 
 ## Goods into the vault (sign 1) or out of it (-1), whatever the room.

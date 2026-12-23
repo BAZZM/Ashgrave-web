@@ -203,7 +203,7 @@ func _think(id: String) -> void:
 func _stake(id: String, c: Dictionary, p: Dictionary) -> bool:
 	if works.has(id):
 		return works[id].what == "stake"
-	if rival.is_empty() or clan.is_empty() or not phase in ["march", "siege"] or id == gun.by or gun.by == "" or not Clan.exposed(clan):
+	if rival.is_empty() or clan.is_empty() or phase == "leave" or id == gun.by or gun.by == "" or not Clan.exposed(clan):
 		return false
 	for o: String in crew:
 		if o != id and crew[o].get("stake", false):

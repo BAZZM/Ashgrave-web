@@ -35,6 +35,7 @@ const STARTS := {
 	},
 }
 ## The raid start's land: free ground the clan check found, south of Ballusbag's gate road.
+const OUTER := [[3, 2], [3, 3]]
 const CAMP := {"square": [3, 1], "gate": 0, "vault_at": [74, 33]}
 ## Act 1 as the kind road ends it (the quest bot's own seed, overworld_bot.gd q2_seed).
 const ACT1 := ["forge", "line", "poach", "mire", "oath", "a1_thirty_first", "a1_bone", "a1_tam", "a1_struck", "a1_diggers", "a1_hand", "a1_stair"]
@@ -119,6 +120,8 @@ static func _camp(d: Dictionary) -> void:
 	Clan.act(d.clan, {"do": "raise", "by": d.pid, "keys": ring, "to": 1}, 0)
 	for k in ring:
 		Clan.act(d.clan, {"do": "work", "by": d.pid, "key": k, "n": 9999}, 0)
+	for q in OUTER:
+		Clan.act(d.clan, {"do": "claim", "by": d.pid, "square": q}, 0)
 	d.clan.vault.items = {"oak_log": 90, "copper_ore": 60, "iron_ore": 24, "hide": 18, "trout": 12}
 	d.ow_x = 66.0
 	d.ow_z = 27.0

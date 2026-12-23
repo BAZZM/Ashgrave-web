@@ -1081,7 +1081,7 @@ scenario('clan', 'a clan: its rules, claiming a square of land, the free camp (f
   return { ok, notes };
 });
 
-scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vault is emptied and the banner goes; a spiked cannon sends them off; the hero fights them on foot', async (ctx) => {
+scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vault is emptied and the banner goes; a spiked cannon sends them off; the hero fights them on foot; a clan short of power loses an outer square to a stake and takes it back', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^RAID (done|fail)/;
@@ -1091,7 +1091,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 7 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 8 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway holds, the cache opens once, a drop from a ledge opens a fight with the foe off balance', async (ctx) => {

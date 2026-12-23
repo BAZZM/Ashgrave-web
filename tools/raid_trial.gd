@@ -51,7 +51,26 @@ func raid(tier: int, n: int, defend: String, seed_: int, wall := -1) -> String:
 			break
 	return "tier %d n %d %s: %s lost=%s back=%s from=%s downed=%d falls=%d" % [tier, n, defend, " ".join(marks), r.rep.lost, r.rep.back, r.rep.from, r.rep.downed, r.rep.falls]
 
+## A camp with two outer squares, one fall short of the power for them, nobody defending: when the edge goes.
+func land(n: int, seed_: int) -> String:
+	var s := camp(1)
+	for q in [[3, 2], [3, 3]]:
+		Clan.act(s, {"do": "claim", "by": "a", "square": q}, 0)
+	Clan.act(s, {"do": "died", "by": "a"}, 0)
+	var r = Raid.new(s, {"bank": {"x": 0, "z": 0, "r": 100}, "town": {"x": 0, "z": 0, "r": 3000}, "gear": GEAR}, func(_x, _z): return false, func(): pass, n, seed_, 0)
+	r.rival = Clan.band("Ashen Kite", "fox", "indigo", 0)
+	var marks := []
+	for i in 6000:
+		for e in r.step():
+			if e.e in ["raid_gun_set", "raid_stake", "raid_seized", "raid_vault", "raid_fallen", "raid_over"]:
+				marks.append("%s@%d" % [e.e.trim_prefix("raid_"), int(e.t) / 10])
+		if r.phase == "over":
+			break
+	return "land n %d: %s from=%s band=%s" % [n, " ".join(marks), r.rep.from, r.rival.claims]
+
 func _init() -> void:
+	for sd in 6:
+		print(land(1 + sd % 3, 40 + sd))
 	for t in 3:
 		print(raid(t, 4, "", 1 + t))
 	for sd in 6:

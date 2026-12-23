@@ -49,6 +49,40 @@ func _rules() -> void:
 		and took == "" and s.vault.items.is_empty() and s.log.size() == 2 and not_yours != "" and s.safe_until == 100 + Clan.SAFE, "name='%s' log=%s" % [s.name, s.log])
 
 
+## Power, more land, and taking it: the rules alone.
+func _power_rules() -> void:
+	var s := {}
+	Clan.act(s, {"do": "found", "by": "a", "by_name": "A", "name": "Low Moon", "mask": "fox", "cord": "pine", "square": [0, 0], "gate": 0, "vault_at": [5, 5]}, 0)
+	var far: String = Clan.act(s, {"do": "claim", "by": "a", "square": [2, 0]}, 1)
+	var held: String = Clan.act(s, {"do": "claim", "by": "a", "square": [1, 0], "taken": [[1, 0]]}, 1)
+	var one: String = Clan.act(s, {"do": "claim", "by": "a", "square": [1, 0]}, 1)
+	var two: String = Clan.act(s, {"do": "claim", "by": "a", "square": [2, 0]}, 1)
+	var weak: String = Clan.act(s, {"do": "claim", "by": "a", "square": [3, 0]}, 1)
+	var cut: String = Clan.act(s, {"do": "unclaim", "by": "a", "square": [1, 0]}, 1)
+	var home: String = Clan.act(s, {"do": "unclaim", "by": "a", "square": [0, 0]}, 1)
+	_say("grow", far != "" and held != "" and one == "" and two == "" and weak != "" and cut != "" and home != "" and s.claims == [[0, 0], [1, 0], [2, 0]] and Clan.room(s) == 400, "weak='%s'" % weak)
+	var b := Clan.band("Ashen Kite", "fox", "indigo", 0)
+	var strong: String = Clan.overclaim(b, s, [2, 0], 2)
+	s.harm = {"p|50|10|0": ["fire", 10, 10], "edge|1|1|0": ["wall", 10, 10], "post": ["standard", 10, 10]}
+	s.site = [["fire", 50, 10, 0], ["wall", 1, 1, 0]]
+	Clan.act(s, {"do": "died", "by": "a"}, 3)
+	var inner: String = Clan.overclaim(b, s, [1, 0], 4)
+	var took: String = Clan.overclaim(b, s, [2, 0], 4)
+	var enough: String = Clan.overclaim(b, s, [1, 0], 5)
+	_say("overclaim", strong != "" and inner != "" and took == "" and enough != "" and s.claims == [[0, 0], [1, 0]] and b.claims == [[2, 0]] and s.harm.keys() == ["edge|1|1|0", "post"] and s.site == [["wall", 1, 1, 0]]
+		and s.log[-1] == [4, "Ashen Kite", "seized", "land", 1], "harm=%s site=%s" % [s.harm.keys(), s.site])
+	var back: String = Clan.overclaim(s, b, [2, 0], 6)
+	for i in 4:
+		Clan.act(b, {"do": "died", "by": "band"}, 6)
+	var short: String = Clan.overclaim(s, b, [2, 0], 6)
+	Clan.act(s, {"do": "rest", "by": "a", "n": 9999}, 7)
+	var again: String = Clan.overclaim(s, b, [2, 0], 8)
+	var kept: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(b)))
+	var old: Dictionary = s.duplicate(true)
+	old.members.a.erase("power")
+	_say("back", back != "" and short != "" and again == "" and b.claims.is_empty() and Clan.power(s) == 500 and Clan.power(b) == 0 and kept == b and Clan.power(Clan.clean(old)) == 300, "short='%s'" % short)
+
+
 ## What a stretch costs, what comes back out of it, and what a blow and mending do: the rules alone.
 func _wall_rules() -> void:
 	var s := {}
@@ -200,7 +234,7 @@ func _harm(c, sq: Array) -> void:
 	var mid := Vector3(x * 4 + 2, 0, z * 4)
 	mid.y = b._base(Run.data.builds[0]) + 1.0
 	var over: Dictionary = c.strike(mid + Vector3(0, 30, 0), 100)
-	var wide: Dictionary = c.strike(mid + Vector3(0, 0, -1.4), 100)
+	var wide: Dictionary = c.strike(mid + Vector3(1.9, 0, -1.4), 100)
 	var home: Dictionary = c.strike(Vector3(mid.x, Land.height(mid.x, mid.z - 800) + 1.0, mid.z - 800), 100)
 	var one: Dictionary = c.strike(mid + Vector3(0, 0, -0.4), 100)
 	var solid: bool = ow.terrain._blocked(mid)
@@ -228,6 +262,18 @@ func _harm(c, sq: Array) -> void:
 	for i in 30:
 		c.hammer(1.0)
 	_say("rebuild", job.left == 3 and job.cost == {"copper_ore": 4, "oak_log": 5, "marigold": 2} and held != "" and part == "" and short != "" and rest == "" and st.harm.is_empty() and b.wear.is_empty() and st.vault.items.is_empty() and ow.terrain._blocked(mid), "job=%s part='%s' short='%s' rest='%s' harm=%s wear=%s" % [job, part, short, rest, st.harm, b.wear])
+	# The clan's banner: struck, kept, broken, mended.
+	var std: Array = b.camp.filter(func(p): return p[0] == "standard")[0]
+	var sa := Vector3(b.centre(std).x, b._base(std) + 2.0, b.centre(std).y)
+	var p1: Dictionary = c.strike(sa, 150)
+	var p2: Dictionary = c.strike(sa, 150)
+	var kept_post: Dictionary = Clan.clean(JSON.parse_string(JSON.stringify(st)))
+	var down: bool = Clan.post(st) == 0 and b._whole(std) == 0.0 and c.strike(sa, 1).is_empty() and Clan.post(kept_post) == 0 and c.has()
+	st.vault.items = {"oak_log": 3}
+	var post_no: String = c.mend_all()
+	for i in 12:
+		c.hammer(1.0)
+	_say("post", p1 == {"key": "post", "health": 50, "down": false, "fell": []} and p2.down and down and post_no == "" and st.vault.items.is_empty() and Clan.post(st) == 200 and st.harm.is_empty() and b.wear.is_empty(), "%s %s why='%s'" % [p1, p2, post_no])
 	# A broken wall gives back what is left of it; giving up the land takes the ruins with it.
 	c.strike(mid, 5000)
 	var logs := Run.mat("oak_log")
@@ -245,6 +291,7 @@ func run() -> void:
 	Engine.time_scale = 1.0
 	_rules()
 	_wall_rules()
+	_power_rules()
 	Run.data.builds = []
 	Run.data.clan = {}
 	var c = ow.clans()

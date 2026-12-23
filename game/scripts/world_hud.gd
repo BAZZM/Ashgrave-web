@@ -308,6 +308,8 @@ func _input(event: InputEvent) -> void:
 			KEY_C:
 				if screen != "":
 					_close()
+				elif world.get("clan") != null and world.clan.planting and world.clan.more:
+					world.clan.cancel()
 				elif world.started and _can_build() and world.get("war") == null:
 					open("clan")
 			KEY_H:
