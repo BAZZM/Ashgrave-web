@@ -25,6 +25,7 @@ var _lit: Array = []
 var _order: Array = []
 var _flame := 0.0
 var _fire: Node3D
+var _fire_on := false
 var _harm := 0.0
 var _born := false
 var _lamp: MeshInstance3D
@@ -191,6 +192,7 @@ func _hurts() -> float:
 
 func tick(delta: float) -> void:
 	_snuffing(delta)
+	_place_fire()
 	if not _open and _ready_now():
 		_open = true
 		_lamp.material_override = dg.build.mat("light")
@@ -229,7 +231,11 @@ func _gutter(why: String, all: bool) -> void:
 	store()
 
 
+## The flame the hero carries: a small glow at the blade's tip (beside the hand on a figure with no blade to ask). Shown
+## only where it matters: a flame taken from this lamp, or an ember blade in this piece's own room while it is unsolved;
+## never in a duel, which borrows the hero's figure (tick, and the "duel" event).
 func _show_fire(on: bool) -> void:
+	_fire_on = on
 	if _fire == null:
 		if not on:
 			return
@@ -237,12 +243,22 @@ func _show_fire(on: bool) -> void:
 		dg.hero.add_child(_fire)
 		var cone := CylinderMesh.new()
 		cone.top_radius = 0.0
-		cone.bottom_radius = 0.13
-		cone.height = 0.6
+		cone.bottom_radius = 0.055
+		cone.height = 0.24
 		cone.radial_segments = 6
 		cone.rings = 0
-		dg.build.mesh(cone, _fire, Vector3(0.45, 1.5, -0.35), dg.build.mat("light"))
-	_fire.visible = on
+		dg.build.mesh(cone, _fire, Vector3(0, 0.1, 0), dg.build.mat("light"))
+	_place_fire()
+
+
+func _place_fire() -> void:
+	if _fire == null:
+		return
+	_fire.visible = _fire_on and dg.duel == null and (_flame > 0.0 or (dg.room == room and not solved()))
+	if _fire.visible:
+		# The rig's own mark at the blade's tip (rig_visual.gd `_tip`; a frame behind the bone, which a glow may be).
+		var tip := dg.hero.get(&"_tip") as Node3D
+		_fire.position = dg.hero.to_local(tip.global_position) if tip != null and tip.is_inside_tree() else Vector3(0.4, 1.2, -0.3)
 
 
 ## `snuff`: the id of a foe of several stands (duel_laws.gd): each time it breaks off, it puts out these lanterns and the
@@ -252,6 +268,8 @@ var _snuff_t := 0.0
 
 
 func on_event(event_name: String, args: Dictionary) -> void:
+	if event_name == "duel" and _fire != null:
+		_fire.visible = false
 	if event_name == "fact" and data.has("tally_on") and args.name == str(data.tally_on):
 		for t: Node3D in _tallies:
 			t.visible = bool(args.on)

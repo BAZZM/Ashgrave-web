@@ -1021,6 +1021,8 @@ func _check_surroundings(dt: float) -> void:
 ## The first time a kind of piece is met in this save, one line says which of the fight's habits it wants (dungeons.json
 ## `lessons`), never the answer. Told once (`taught` in the save).
 func _teach(p: Piece) -> void:
+	if p.solved():
+		return  # nothing is left of it to learn from (a line cut short by its own fight would come up after it)
 	var lessons := Content.dict("dungeons", "lessons")
 	for kind: String in [str(p.data.type)] + (["weights"] if p.data.has("weights") else []):
 		if not lessons.has(kind) or ui.lesson_on():
@@ -1030,7 +1032,7 @@ func _teach(p: Piece) -> void:
 		if Run.halls().taught.has(kind):
 			continue
 		Run.halls().taught[kind] = true
-		ui.lesson(str(lessons[kind]))
+		ui.lesson(str(lessons[kind]), kind)
 		print("HALL LESSON %s" % kind)
 
 
@@ -1202,6 +1204,10 @@ func _start_duel(e: Dictionary) -> void:
 		_grab.on_cancel()
 	stick = Vector2.ZERO
 	stand_still()
+	# A first-time line that came up as the fight did is told again at the next such piece, not after the fight.
+	var unread: String = ui.lesson_cut()
+	if unread != "" and Run.halls().get("taught") is Dictionary:
+		Run.halls().taught.erase(unread)
 	build.see_through(hero_pos, hero_pos, Vector3.BACK, _cuts, 0.0)
 	hero.set_walk(0.0)
 	hero.set_pace(1.0)

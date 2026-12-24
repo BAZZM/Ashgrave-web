@@ -16,6 +16,7 @@ const Read := preload("res://scripts/duel_read.gd")  # the brush of the duel's t
 const RunLog := preload("res://scripts/dungeon_log.gd")
 const Laws := preload("res://scripts/duel_laws.gd")
 const Brush := preload("res://scripts/brush.gd")
+const InkUi := preload("res://scripts/ink_ui.gd")  # core, and already loaded by the bag: the paper slip
 const GOLD := Color(1.0, 0.84, 0.55)
 const JADE := Color(0.45, 0.9, 0.65)
 
@@ -31,9 +32,13 @@ var _run_touch := -1
 var _clock := 0.0
 var _copied := -9.0
 var _lesson := ""
+var _lesson_kind := ""
 var _lesson_t := 0.0
 ## Seconds a first-time line stands.
 const LESSON := 6.5
+## A line shown for less than this before a fight took the screen was not read.
+const LESSON_READ := 3.0
+const LESSON_WIDE := 468.0
 
 
 static func attach(dungeon: Node3D) -> Control:
@@ -60,10 +65,20 @@ func help(key: String, text: String) -> void:
 	_help[key] = text
 
 
-## A first-time line, in brush letters over the room (dungeon.gd _teach).
-func lesson(text: String) -> void:
+## A first-time line, on a paper slip at the head of the screen (dungeon.gd _teach). One at a time: dungeon.gd keeps a
+## second until this one is read. `kind`: its row in dungeons.json `lessons`.
+func lesson(text: String, kind := "") -> void:
 	_lesson = text
+	_lesson_kind = kind
 	_lesson_t = LESSON
+
+
+## A fight begins: the slip is put away, and does not wait the fight out to be shown in whatever room comes after.
+## Returns the kind of a line that had no time to be read (under LESSON_READ seconds), for dungeon.gd to tell again.
+func lesson_cut() -> String:
+	var unread := _lesson_kind if _lesson_t > LESSON - LESSON_READ else ""
+	_lesson_t = 0.0
+	return unread
 
 
 func lesson_on() -> bool:
@@ -183,11 +198,17 @@ func _draw() -> void:
 	var y := s.y * 0.68
 	if _clock < 6.0 and dg.run.get("law", "") != "":
 		_brush_line("THE HALL KEEPS: %s" % str(Laws.LAWS[dg.run.law][0]), Vector2(s.x * 0.5, s.y * 0.36), 46, Color(JADE, clampf(minf(_clock * 2.0, 6.0 - _clock), 0.0, 1.0)))
-	if _lesson_t > 0.0 and _strokes.is_empty():
-		var px := 36
-		while px > 18 and Brush.font().get_string_size(_lesson, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > s.x * 0.86:
-			px -= 2
-		_brush_line(_lesson, Vector2(s.x * 0.5, s.y * 0.38), px, Color(0.98, 0.94, 0.84, clampf(minf((LESSON - _lesson_t) * 2.0, _lesson_t), 0.0, 1.0)))
+	if _lesson_t > 0.0:
+		# Paper, as all that tells you something is (ink_ui.gd). In the head strip between the hall's name and the
+		# buttons, where no label over a figure is drawn (world_hud_explore.gd) and above the room's title, a piece's
+		# strokes and its bar; it slides in from the edge and out again.
+		var lines: Array = h._wrap(_lesson, 19, LESSON_WIDE - 44.0)
+		var tall := 26.0 + lines.size() * 25.0
+		var slide := clampf(minf((LESSON - _lesson_t) * 4.0, _lesson_t * 4.0), 0.0, 1.0)
+		var r := Rect2(roundf(s.x * 0.5 - LESSON_WIDE * 0.5 + 8.0), roundf(lerpf(-tall - 8.0, 14.0, slide)), LESSON_WIDE, tall)
+		InkUi.slip(self, r)
+		for i in lines.size():
+			InkUi.words(self, h._font, str(lines[i]), Vector2(s.x * 0.5 + 8.0, r.position.y + 31.0 + i * 25.0), 19, InkUi.INK, LESSON_WIDE - 36.0, true)
 	for key in _bars:
 		var b: Dictionary = _bars[key]
 		var w := 420.0
