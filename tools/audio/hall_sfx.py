@@ -3,7 +3,7 @@
 
     python3 tools/audio/hall_sfx.py
 
-Four short sounds the duel's own effects do not have; everything else a hall plays is from game/audio/sfx/. Same form as
+Six short sounds the duel's own effects do not have; everything else a hall plays is from game/audio/sfx/. Same form as
 those (tools/audio/CONTRACT.md: mono Vorbis, 44.1 kHz, no import needed), made from numpy alone and ffmpeg. The noise is
 seeded by the name, so a re-run gives the same samples.
 """
@@ -78,9 +78,31 @@ def splash(rng):
     return x
 
 
+def taiko(rng):
+    """A war drum: the skin's slap, then a deep body whose pitch falls as it rings, and the shell's low hum under it."""
+    t = span(0.9)
+    f = 80 + 70 * np.exp(-t * 26)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6.5)
+    over = 0.32 * np.sin(2 * np.pi * np.cumsum(f * 1.59) / SR + 0.6) * np.exp(-t * 13)
+    over += 0.16 * np.sin(2 * np.pi * np.cumsum(f * 2.14) / SR + 1.9) * np.exp(-t * 19)
+    slap = band(rng.standard_normal(len(t)), 500, 4200) * np.exp(-t * 85) * 0.55
+    thud = band(rng.standard_normal(len(t)), 60, 260) * np.exp(-t * 30) * 0.5
+    x = (body + over + slap + thud) * np.minimum(t / 0.0015, 1)
+    return np.tanh(x * 1.6)
+
+
+def drum_rim(rng):
+    """The stick on the drum's wooden rim: a dry knock, for a beat that was not met."""
+    t = span(0.22)
+    x = band(rng.standard_normal(len(t)), 900, 7000) * np.exp(-t * 160) * 0.8
+    for f, a, d in [(820, 0.8, 55), (1330, 0.5, 70), (2260, 0.25, 90)]:
+        x += a * np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) * np.exp(-t * d)
+    return x * np.minimum(t / 0.001, 1)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for make, peak in ((log_creak, 0.55), (paper_tear, 0.5), (seal_break, 0.5), (splash, 0.6)):
+    for make, peak in ((log_creak, 0.55), (paper_tear, 0.5), (seal_break, 0.5), (splash, 0.6), (taiko, 0.8), (drum_rim, 0.5)):
         name = make.__name__
         x = make(np.random.default_rng(zlib.crc32(name.encode())))
         x = x / np.max(np.abs(x)) * peak

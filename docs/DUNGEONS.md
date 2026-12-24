@@ -743,16 +743,22 @@ mends; then again with wrong cuts first.
 hall of the parry as rhythm: war drums that are met beat for beat, and fights that a drum keeps. Kit `drum` (red lacquer,
 brass, indigo plaster). The average robot clears it in about 13 minutes (792 s, 21 failed tries, no duel lost), the perfect one in 6; `par` is 1200.
 
-Three floors, each on a plan of its own (10, 11 and 10 rooms; `tools/halls/hollow_drum_gen.py` writes floors 2 and 3, so a
+Three floors, each on a plan of its own (10, 11 and 10 rooms; `tools/halls/hollow_drum_gen.py` writes all three, so a
 plan can be changed there):
 
 | Floor | Plan | What is there |
 |---|---|---|
-| 1 The Stretching Hall | a hub with a wing of three rooms to each side that comes back into it (the Lantern Vault's plan) | west: a held row, a gong to ring with a turned bolt, **call-and-answer drums**; east: **drums twice over, quicker**, a pair fought to the beat, a slinger; The Tally Drummer (elite, to the beat) |
+| 1 The Drum Yard | an entry hall, then a dojo court: two stepped terraces (1.2 m, the shrine on one, a chest on the other) either side of the ramp up to the stair; a wing to each side (10 rooms) | entry: **the door drums** (the plain phrase, the lesson). West, a loop that comes back into the yard: **drums twice over, quicker** in the long Stick Loft (the skill vault off it), a gong to ring with a turned bolt in the Gong Court, **call-and-answer drums** in the Answering Room, whose bar is the shortcut. East: a pair fought to the beat on the Marching Floor, then a bearer over a chest and a slinger in two side rooms. The Tally Drummer (elite, to the beat) keeps the stair, 1.2 m above the yard |
 | 2 The Ring | eight rooms in a ring about **the drum pit**, whose stepped drumhead holds the stair | west way round: two under bells, **drums whose misses wake a sleeper**, the counterweight shutter; east way round: **echo drums**, a pair with a healer to the beat, a dark room where only the beat is left. Both ways meet in the north gallery. The pit's door in the hub is a **sign door with blank charms: its order is the phrase of the echo drums next door** (`clue: "drum"`, nothing drawn; a solved echo drum plays its call again for LISTEN). Cut, it also opens the pit's north door, the short way back to the shrine. The Second Stick (elite, no dodge, quicker beat) stands on the drumhead; the stair also waits for the two bars (the shutter, the hand in the dark). **Secret**: dusty drums in the north gallery (the sign backwards) open The Maker's Bench |
 | 3 The Processional | an avenue of three great rooms running north and climbing (1.2 m a ramp) to the boss's loft, a chapel to either side of the first two | first room: the Hide Keeper (elite, to the beat) holds the avenue; west chapels: **the long roll** (six beats, twice, quicker), then a gong; east chapels: **memory drums** (five), then a sworn fight. Each far chapel has a barred door back into the avenue (the short way). Second room: three under bells to the beat; its far door wants the bells, the gong and the oath. Third: **the last bar** (eight beats at 0.66 s, not written up), then Old Thunderhide, 2.4 m above the hub |
 
 Old Thunderhide keeps `stands`: three stands, each under `tempo` with a quicker drum (1.0, 0.8, 0.62 s).
+
+**Sound.** `taiko` (a deep drum: a body that falls from 150 to 80 Hz, two overtones, a skin slap; 0.9 s) and `drum_rim` (a dry knock on the
+rim, for a beat not met) are made in code by `tools/audio/hall_sfx.py` into `game/halls/sfx/`, so they ride in the halls' pack and the
+core pack is unchanged. The piece makes them known to `Sfx` itself (`dungeon_piece_drum.gd drum_sound`); the four sides are four
+pitches of the one drum, and `tempo`'s beat in a duel is the same drum, low. Without the files a heavy landing stands in, as before.
+Measured, not heard: nobody has listened to them.
 
 ### The piece `drum` (`dungeon_piece_drum.gd`; verb: parry)
 

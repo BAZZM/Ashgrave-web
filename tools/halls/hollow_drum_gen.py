@@ -3,9 +3,53 @@ P='game/data/dungeons.json'
 txt=open(P).read()
 d=json.loads(txt)
 h=d['halls']['hollow_drum']
-f1=h['floors'][0]
 def door(on,hint,axis,**k):
     o={"opens_on":on,"hint":hint,"axis":axis}; o.update(k); return o
+# ---------------- floor 1: the drum yard (a dojo court with two terraces by the stair's ramp, a wing to each side)
+f1={"start":{"room":"hd1_door","pos":[0,5],"yaw":0},
+"rooms":[
+ {"id":"hd1_door","name":"The Skin Door","rect":[0,29,20,18],"lamps":[[-9.2,7.8]]},
+ {"id":"hd1_hub","name":"The Drum Yard","rect":[0,0,28,30],"lamps":[[13,14]],"strips":[
+   {"rect":[-9,-11.5,10,7],"y":0.4},{"rect":[-9,-12,10,6],"y":0.8},{"rect":[-9,-12.5,10,5],"y":1.2},
+   {"rect":[9,-11.5,10,7],"y":0.4},{"rect":[9,-12,10,6],"y":0.8},{"rect":[9,-12.5,10,5],"y":1.2}]},
+ {"id":"hd1_loft","name":"The Stick Loft","rect":[-33.5,11,28,14],"lamps":[[-13,-6]]},
+ {"id":"hd1_court","name":"The Gong Court","rect":[-64,0,24,39],"lamps":[[11,18.5]],"strips":[{"rect":[-58,-1,7,7.5],"y":0.4},{"rect":[-57,-1,5,5.4],"y":0.8}],"nav":[[8,14.5],[0,3],[8,-9],[8,-14.5]]},
+ {"id":"hd1_range","name":"The Answering Room","rect":[-33.5,-9,28,18],"lamps":[]},
+ {"id":"hd1_pit","name":"The Marching Floor","rect":[31.5,2,24,24],"lamps":[[11,11]],"laws":[{"law":"tempo","beat":1.1}]},
+ {"id":"hd1_row","name":"The Bearers' Row","rect":[61,2,24,14],"lamps":[]},
+ {"id":"hd1_mute","name":"The Slack Room","rect":[31.5,-23,24,16],"lamps":[]},
+ {"id":"hd1_end","name":"The Tally Stair","rect":[0,-33.25,28,25.5],"y":1.2,"lamps":[[13,11.75]],"laws":[{"law":"tempo","beat":1.0}]},
+ {"id":"hd1_vault","name":"The Hide Store","rect":[-33.5,29,16,12],"lamps":[]}],
+"links":[
+ {"id":"hd1_l1","a":"hd1_door","b":"hd1_hub","rect":[0,17.5,6,5.6],"axis":"z","door":door(["piece:hd1_first"],"Four drums stand round a mark on the floor. The door is listening.","z")},
+ {"id":"hd1_a1","a":"hd1_hub","b":"hd1_loft","rect":[-16.75,10.5,6.1,6],"axis":"x"},
+ {"id":"hd1_a2","a":"hd1_loft","b":"hd1_court","rect":[-49.75,14.5,6.1,6],"axis":"x","door":door(["piece:hd1_roll"],"The drums in the loft want it twice, and quicker the second time.","x")},
+ {"id":"hd1_a3","a":"hd1_court","b":"hd1_range","rect":[-49.75,-14.5,6.1,6],"axis":"x","door":door(["piece:hd1_gong"],"A gong hangs in the court. A sword will not ring it.","x")},
+ {"id":"hd1_a4","a":"hd1_hub","b":"hd1_range","rect":[-16.75,-4.5,6.1,6],"axis":"x","door":door(["piece:hd1_echo"],"Barred from the other side. Something in there is waiting to be answered.","x")},
+ {"id":"hd1_b1","a":"hd1_hub","b":"hd1_pit","rect":[16.75,8,6.1,6],"axis":"x"},
+ {"id":"hd1_b2","a":"hd1_pit","b":"hd1_row","rect":[46.25,2,6.1,6],"axis":"x","door":door(["foe:hd1_left","foe:hd1_right"],"Not while they march.","x")},
+ {"id":"hd1_b3","a":"hd1_pit","b":"hd1_mute","rect":[31.5,-12.5,6,5.6],"axis":"z","door":door(["foe:hd1_left","foe:hd1_right"],"Not while they march.","z")},
+ {"id":"hd1_l7","a":"hd1_hub","b":"hd1_end","floors":[{"rect":[0,-17.75,6,6.1],"y":1.2,"y2":0,"axis":"z"}],"door":door(["piece:hd1_echo","foe:hd1_sling"],"Two bars. One waits for an answer in the west, one is held in the slack room in the east.","z",at=[0,-15.3],y=0)},
+ {"id":"hd1_l3","a":"hd1_loft","b":"hd1_vault","rect":[-33.5,20.5,6,5.6],"axis":"z","door":door(["piece:hd1_seam"],"The wall is cracked, and hollow behind. A pick would tell.","z")}],
+"ents":[
+ {"id":"hd1_back","type":"exit","clear":False,"room":"hd1_door","pos":[-9.8,3],"yaw":90,"label":"The way back"},
+ {"id":"hd1_shrine","type":"shrine","room":"hd1_hub","pos":[-9,-13.4]},
+ {"id":"hd1_chest","type":"chest","gold":70,"room":"hd1_hub","pos":[9,-13.4],"mats":{"iron_ore":2}},
+ {"id":"hd1_left","type":"foe","kind":"brute","room":"hd1_pit","pos":[-3,-4],"name":"Left Stick","hp":1.1,"dmg":1.0},
+ {"id":"hd1_right","type":"foe","kind":"hexer","room":"hd1_pit","pos":[4,-8],"name":"Right Stick","role":"hexer","hp":1.4,"dmg":1.1},
+ {"id":"hd1_bearer","type":"foe","kind":"brute","room":"hd1_row","pos":[3,-1],"name":"Drum Bearer","hp":1.2,"dmg":1.05},
+ {"id":"hd1_load","type":"chest","gold":60,"room":"hd1_row","pos":[10.4,0],"yaw":-90,"opens_on":["foe:hd1_bearer"],"hint":"Not while the bearer stands over it.","mats":{"oak_log":2}},
+ {"id":"hd1_sling","type":"foe","kind":"slinger","room":"hd1_mute","pos":[3,-3],"name":"Slack Hand","role":"archer","hp":1.1,"dmg":1.0},
+ {"id":"hd1_spoil","type":"chest","gold":80,"room":"hd1_mute","pos":[5,-6.8],"opens_on":["foe:hd1_sling"],"hint":"Not while the sling is loaded.","mats":{"iron_ore":2}},
+ {"id":"hd1_tally","type":"foe","kind":"brute","room":"hd1_end","pos":[0,-3],"name":"The Tally Drummer","rank":"elite","hp":2.6,"dmg":1.1},
+ {"id":"hd1_hides","type":"chest","gold":160,"room":"hd1_vault","pos":[-6.6,0],"vault":True,"yaw":90,"mats":{"iron_ore":4,"oak_log":3}},
+ {"id":"hd1_down","type":"stairs","to":2,"room":"hd1_end","pos":[0,-11.6],"opens_on":["foe:hd1_tally"],"hint":"The Tally Drummer keeps the stair."}],
+"pieces":[
+ {"id":"hd1_first","type":"drum","role":"taught","room":"hd1_door","pos":[-5.5,-2],"label":"The door drums","phrase":"LRU","beat":1.1},
+ {"id":"hd1_roll","type":"drum","role":"test","room":"hd1_loft","pos":[4,-3.4],"label":"The stick drums","phrase":"LRLR","beat":0.95,"bars":2,"tempo_up":0.12},
+ {"id":"hd1_seam","type":"gather","side":True,"role":"free","kind":"mine","level":12,"work":6,"link":"hd1_l3","room":"hd1_loft","pos":[0,5.9],"label":"The cracked wall"},
+ {"id":"hd1_gong","type":"deflect","role":"taught","room":"hd1_court","pos":[-7.2,-9.75],"label":"The statue","spots":[[1.2,0.9]],"targets":[[7.2,-10.15,1.9]],"interval":1.5,"dmg":0.6},
+ {"id":"hd1_echo","type":"drum","role":"test","room":"hd1_range","pos":[4,-4.5],"label":"The answering drums","phrase":"RLU","beat":1.0,"echo":True}]}
 # ---------------- floor 2: the ring about the pit
 f2={"start":{"room":"hd2_hub","pos":[0,5],"yaw":0},
 "rooms":[
@@ -67,7 +111,7 @@ f3={"start":{"room":"hd3_hub","pos":[0,5],"yaw":0},
  {"id":"hd3_mute","name":"The Dead Skin","rect":[31.5,-62,24,24],"lamps":[],"laws":["oath",{"law":"tempo","beat":0.8}]},
  {"id":"hd3_end","name":"The Last Bar","rect":[0,-91.5,28,24],"y":1.2,"lamps":[[13,-11]]},
  {"id":"hd3_vault","name":"The Brass Store","rect":[-31.5,-9,16,12],"lamps":[]},
- {"id":"hd3_drum","wall":14,"name":"The Hollow Drum","rect":[0,-124,34,30],"y":2.4,"lamps":[[-15,13],[15,13]],"pillars":False,"laws":f1 and h['floors'][2]['rooms'][-1]['laws']}],
+ {"id":"hd3_drum","wall":14,"name":"The Hollow Drum","rect":[0,-124,34,30],"y":2.4,"lamps":[[-15,13],[15,13]],"pillars":False,"laws":h['floors'][2]['rooms'][-1]['laws']}],
 "links":[
  {"id":"hd3_a1","a":"hd3_hub","b":"hd3_row","rect":[0,-17.75,6,6.1],"axis":"z"},
  {"id":"hd3_c1","a":"hd3_row","b":"hd3_court","rect":[-16.75,-27.5,6.1,6],"axis":"x"},
