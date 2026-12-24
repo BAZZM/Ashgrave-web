@@ -12,7 +12,10 @@ const DT := 1.0 / 60.0
 ## boss: the quest foe one quest stands at `place`; land: where a kill step's wild foes are (x0, x1, z0, z1, region).
 const SETS := {
 	"toff": {"order": ["toff_hat", "toff_cure", "toff_rascals", "toff_rings", "toff_skirt"], "boss": "rombald",
-		"place": "cowcalf", "land": [238, 420, 100, 200, "moor"]},
+		"place": "cowcalf", "land": [238, 420, 100, 200, "moor"],
+		# A way into the town from the moor behind it, tried when a straight walk ends against the backs of the houses:
+		# in by the lantern gate and round to the Grove.
+		"round": [[Vector2(322, 98), Vector2(333, 84), Vector2(330, 63)]]},
 	"strid": {"order": ["strid_bet", "strid_vows", "strid_window", "strid_doe"], "boss": "white_doe", "place": "barden",
 		"land": [220, 350, -205, -60, "strid"],
 		# Ways round the priory, tried when the route runs into its walls: from the falls, and from Barden by the Strid.
