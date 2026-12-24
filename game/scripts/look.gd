@@ -112,6 +112,8 @@ static var _cel := false
 static var _id := ""
 static var _nodes := {}
 static var _a_fog := Color("#302D29")
+## The far land under the horizon, where the built ground ends: the region's ground, a little into its air (SKY_CEL).
+static var _a_below := Color("#5F7F52")
 static var _a_sky := Color("#4C4E56")
 static var _a_lift := 1.0
 static var _a_first := true
@@ -563,6 +565,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 		smoke = _land_art.SMOKE.get(b, smoke)
 	_a_fog = _a_fog.lerp(_booky(pal.fog, b, smoke, 0.45, Color("#C4D6EC"), 0.4), kk)
 	_a_sky = _a_sky.lerp(_booky(pal.top, b, Color("#17123A"), 0.5, Color("#4A6FB0"), 0.35), kk)
+	_a_below = _a_below.lerp((pal.ground as Color).lerp(_a_fog, 0.22), kk)
 	_a_lift = lerpf(_a_lift, float(pal.glow) * (1.5 - h), kk)
 	sun.light_color = Color.WHITE
 	_key_at(sun, ow.get_viewport().get_camera_3d())
@@ -582,7 +585,7 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 		e.fog_density = maxf(e.fog_density, _a_mist)
 	# In the thick of it the sky goes too: nothing to steer by but the lanterns.
 	e.fog_sky_affect = clampf((_a_mist - 0.011) * 24.0, 0.0, 0.92)
-	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_SPIRIT, "moon_dir": MOON_DIR, "moon_on": 1.0, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
+	return {"top": _a_sky, "horizon": _a_fog, "below": _a_below, "glow": Mats.CEL_SPIRIT, "moon_dir": MOON_DIR, "moon_on": 1.0, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
 		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud_amount": 0.85,
 		"cloud": _booky(pal.cloud, b, Color("#5B4A8C"), 0.5, Color("#F2F5FA"), 0.6)}
 
@@ -1467,7 +1470,7 @@ static func _indoors_cel(scene: Node3D, cam: Node3D, env: Environment, open_sky:
 		env.fog_density = minf(env.fog_density, 0.008)
 		if env.sky != null:
 			var top: Color = env.sky.sky_material.get("sky_top_color") if env.sky.sky_material is ProceduralSkyMaterial else Mats.CEL_INK
-			env.sky.sky_material = Mats.shaded("sky", {"top": top, "horizon": env.fog_light_color, "glow": Mats.CEL_SPIRIT, "moon_on": 0.0,
+			env.sky.sky_material = Mats.shaded("sky", {"top": top, "horizon": env.fog_light_color, "below": env.fog_light_color, "glow": Mats.CEL_SPIRIT, "moon_on": 0.0,
 				"glow_dir": Vector3(0.0, 0.5, -1.0).normalized(), "glow_power": 5.0, "glow_amount": 1.0 if open_sky else 0.4,
 				"cloud": Mats.CEL_DEEP, "cloud_amount": 0.8 if open_sky else 0.0})
 	if key != null:

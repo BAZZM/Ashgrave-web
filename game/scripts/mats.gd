@@ -1234,6 +1234,9 @@ const SKY_CEL := """
 shader_type sky;
 uniform vec3 top : source_color = vec3(0.1);
 uniform vec3 horizon : source_color = vec3(0.3);
+// Under the horizon, where a high place sees past the built ground: far land in the region's ground colour, going off
+// into the air in two hard steps (24 Dec 2026: it was one flat slab of `horizon`, "the land ends in a grey slab").
+uniform vec3 below : source_color = vec3(0.3);
 uniform vec3 glow : source_color = vec3(1.0, 0.4, 0.1);
 uniform vec3 glow_dir = vec3(0.0, 0.25, -1.0);
 uniform float glow_power = 6.0;
@@ -1298,7 +1301,10 @@ void sky() {
 		c = mix(c, art, pano_on);
 	}
 	if (d.y < 0.0) {
-		c = horizon;
+		float w = 0.012 * sin(atan(d.x, d.z) * 9.0) + 0.007 * sin(atan(d.x, d.z) * 23.0 + 1.7);
+		vec3 far = mix(c, below, 0.45);
+		c = mix(far, mix(far, below, 0.6), step(0.035 + w, -d.y));
+		c = mix(c, below, step(0.1 + w * 1.6, -d.y));
 	}
 	COLOR = c;
 }
