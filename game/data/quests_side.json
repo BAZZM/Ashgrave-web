@@ -444,6 +444,54 @@
    "reward": {"gold": 140, "xp": {"slaying": 200}},
    "journal": "Under Kingsrubble the old houses taught reading: a door, a foe, a floor that will not wait."
   },
+  "hall_pine": {
+   "name": "The Garden Nobody Weeds",
+   "act": 4,
+   "order": 594,
+   "giver": "hobb",
+   "auto": true,
+   "requires": ["cleared:still_water", "!cleared:root_court"],
+   "offer": [],
+   "steps": [
+    {"do": "reach", "place": "hall_root_court", "text": "Old Hobb has heard of a red gate with a pine growing through it. Its mark is on your map.", "track": "Find the red gate under the old pine", "say": ["A red gate with a root through it. The root was here first and it is not moving."]},
+    {"do": "clear", "hall": "root_court", "text": "Go down into the Court of the Old Pine and come out again. The door asks for Blade 7 and Agility 6.", "track": "Clear the Court of the Old Pine", "say": []}
+   ],
+   "finish": ["The pine is still growing. The gardener has stopped."],
+   "reward": {"gold": 60, "xp": {"slaying": 90}},
+   "journal": "Under the old pine the houses taught patience: what is cut grows back, so cut it where it matters."
+  },
+  "hall_drum": {
+   "name": "Somebody Is Still Drumming",
+   "act": 4,
+   "order": 595,
+   "giver": "hobb",
+   "auto": true,
+   "requires": ["cleared:lantern_vault", "!cleared:hollow_drum"],
+   "offer": [],
+   "steps": [
+    {"do": "reach", "place": "hall_hollow_drum", "text": "Something is drumming under the ground. Find the red gate it comes from. Its mark is on your map.", "track": "Find the red gate that drums", "say": ["The gate hums against the hand. Whoever is drumming has not stopped to eat in a long while."]},
+    {"do": "clear", "hall": "hollow_drum", "text": "Go down into The Hollow Drum and come out again. The door asks for Blade 13 and Guard 13.", "track": "Clear The Hollow Drum", "say": []}
+   ],
+   "finish": ["It is quiet under there now. You notice how loud it was only when it stops."],
+   "reward": {"gold": 110, "xp": {"slaying": 160}},
+   "journal": "Under the drum the houses taught time: every blow has its beat, and the beat can be learnt."
+  },
+  "hall_glass": {
+   "name": "A Light Under the Ash",
+   "act": 4,
+   "order": 596,
+   "giver": "hobb",
+   "auto": true,
+   "requires": ["cleared:twelve", "!cleared:glass_kiln"],
+   "offer": [],
+   "steps": [
+    {"do": "reach", "place": "hall_glass_kiln", "text": "A furnace is still lit under a red gate. Its mark is on your map.", "track": "Find the red gate with the lit furnace", "say": ["The charm on this door is glass, and warm. Nobody has fed that fire, and it has not gone out."]},
+    {"do": "clear", "hall": "glass_kiln", "text": "Go down into The Glass Kiln and come out again. The door asks for Blade 24, Guard 20 and Agility 16.", "track": "Clear The Glass Kiln", "say": []}
+   ],
+   "finish": ["The furnace is out. The glass he made is still the clearest thing you have seen."],
+   "reward": {"gold": 260, "xp": {"slaying": 380}},
+   "journal": "Under the ash the houses taught breaking: everything hard has a place where it gives."
+  },
   "hall_moor": {
    "name": "The Twelve",
    "act": 4,

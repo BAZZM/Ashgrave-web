@@ -36,7 +36,10 @@ static func rows() -> Dictionary:
 ## multiplies), `stats` (any of the fields above), `combos` and `enraged`, `weak`, `resist`, `kind` ("guardian" gives
 ## the boss rules: the blade lock on a heavy blow, the finisher, a share of health for a broken guard) and, for one
 ## that throws, `ranged` (the `ranged` table's look and title; the attacks stay the row's own). A row with `as` is a
-## roaming boss met by appointment (`jamsheed_last`): that boss's own def and look, `hp` and `dmg` times his.
+## roaming boss met by appointment (`jamsheed_last`): that boss's own def and look, `hp` and `dmg` times his. A row
+## with `like` is a land foe (foes.json `wild`) under a name, a figure and a weakness of its own: that foe's attacks
+## and numbers (`hp` and `dmg` times them), and whichever of `weak`, `resist`, `strikes`, `stats`, `style`, `scale`,
+## `body`, `accent` the row gives. The masters of the newer dungeon halls are these.
 static func make_def(id: String) -> EnemyDef:
 	var f: Dictionary = Content.dict("foes", "quest")[id]
 	if f.has("as"):
@@ -44,6 +47,22 @@ static func make_def(id: String) -> EnemyDef:
 		e2.max_hp *= float(f.get("hp", 1.0))
 		EnemyDef._scale_damage(e2, float(f.get("dmg", 1.0)))
 		return e2
+	if f.has("like"):
+		var e3 := EnemyDef.make_wild(str(f.like))
+		e3.display_name = f.name
+		e3.title = f.get("title", "")
+		e3.kind = f.get("kind", "wild")
+		e3.max_hp *= float(f.get("hp", 1.0))
+		EnemyDef._scale_damage(e3, float(f.get("dmg", 1.0)))
+		for k in f.get("stats", {}):
+			e3.set(k, f.stats[k])
+		for k: String in ["weak", "resist", "strikes"]:
+			if f.has(k):
+				e3.set(k, str(f[k]))
+		for k: String in ["style", "scale", "body", "accent"]:
+			if f.has(k):
+				e3.look[k] = f[k]
+		return e3
 	var e := EnemyDef.new()
 	e.display_name = f.name
 	e.title = f.get("title", "")

@@ -3,7 +3,7 @@
 The owner's idea (23 Dec 2026): some dungeons and their bosses ask for skills; those hold the larger weapon and armour
 tables; each has one theme through its weapons and its characters; gear has effects that grow by fusing pieces together.
 
-## The four halls
+## The seven halls
 
 | Hall | Door asks for | Theme | Weapons | Armour | Pieces now |
 |---|---|---|---|---|---|
@@ -11,10 +11,41 @@ tables; each has one theme through its weapons and its characters; gear has effe
 | Lantern Vault (10) | Blade 10, Guard 10 | soot and lamp amber; fire | Burn | Fire ward | all six |
 | Paper Keep (16) | Blade 16, Guard 14 | paper and ink | Bleed | Paper double | all six |
 | Twelve Below (20) | Blade 20, Guard 18, Agility 10 | moor stone; cold | Quake | Frost ward | all six |
+| Court of the Old Pine (7) | Blade 7, Agility 6 | moss green, bark and straw; grave | Snare | Thorns | all six |
+| Hollow Drum (13) | Blade 13, Guard 13 | red lacquer, brass and drum hide; storm | Shock | Steady | all six |
+| Glass Kiln (24) | Blade 24, Guard 20, Agility 16 | pale glass over dark iron, furnace orange; ember | Keen | Mirror | all six |
 
 Tiers follow the doors: Still Water II, Lantern Vault III, Paper Keep V for weapons and IV for armour (its door asks for less
 Guard), Twelve Below V. A hall's armour is a little under the best of its tier; its effect is the difference. Three pieces make
 the set: Heron and Paper are like Duelist, Wickkeeper and Cairn like Warden.
+
+## The route
+
+A hall's armour is made against the hall, and its blades are made for a later one. The keepers dress against their own
+element, so the armour that drops there (its ward, where it has one) makes the next clear of that hall safer. Its master
+`resist`s the element of its own hall's blades and is `weak` to an earlier hall's (`foes.json`), so the weapons are a
+reason to go on, and a hall is not farmed flat with its own drops.
+
+| Blades from | are the answer to |
+|---|---|
+| Still Water, frost | The Wickkeeper (Lantern Vault), weak to frost |
+| Lantern Vault, ember | The Unwritten (Paper Keep), weak to ember |
+| Paper Keep, bleed | any long fight: it has no element to resist |
+| Twelve Below, guard-break | masters whose guard decides the fight |
+| Old Pine, grave | foes that tire: a winded one stays open longer |
+| Hollow Drum, storm | The Thirteenth (Twelve Below) and The Glassblower (Glass Kiln), weak to storm |
+| Glass Kiln, ember | Old Thunderhide (Hollow Drum) on a return, weak to ember; any broken guard |
+
+The newer masters follow the same rule: Grandfather Shears resists grave and is weak to frost (Still Water's blades),
+Old Thunderhide resists storm and is weak to ember (the Lantern Vault's), The Glassblower resists ember and is weak
+to storm (the Hollow Drum's). They are rows of foes.json `quest` with `like`: a land foe's attacks under a name, a
+figure and a weakness of its own (quest_foes.gd).
+
+The Still Heron resists frost and The Wickkeeper ember. Measured with the average robot (23 Dec, two or three runs a cell, so a
+hint): Still Water's boss room 57 s in plain gear and 63 to 74 s in its own set; the Lantern Vault 511 damage taken in its own
+set against 756 to 927 without; the Paper Keep 715 and 1029 against 831 and 1370. The Twelve Below: 478 and 680 in its own set, 591 and 952 in the Ronin set, and its
+master's room 67 to 70 s against 94 to 96 s with 40 to 84 damage against 242 to 262: the Cairn set is the strongest of the four in its own hall. New halls join by level (`docs/DUNGEONS.md`):
+give the master a `resist` of its hall's element and a `weak` of an earlier hall's.
 
 A door is `needs` in `dungeons.json` (`build.py` copies it into `hall_gates.json`), asked by `dungeon_gate.gd` `missing`. A
 hall under way or once cleared stays open. Inside, the main way asks for no skill. The levels are set for the normal XP rate.
@@ -33,6 +64,12 @@ work in fights against foes only: `Duel.gear_fx` is empty in a duel with another
 | Burn | an ember blade's burn is harder | 25 / 50 / 75% |
 | Chill | a frost blade's chill is longer | 1 / 2 / 3 s |
 | Quake | cuts break guards faster | 35 / 50 / 65% |
+| Snare | a winded foe stays open longer | 10 / 15 / 20% |
+| Shock | a storm blade's bolt on a perfect parry is harder | 25 / 50 / 75% |
+| Keen | cuts do more to a foe whose guard is broken | 15 / 22 / 30% |
+| Thorns | a share of a blow that lands on you goes back, a piece (at most half); never the last blow | 8 / 12 / 16% |
+| Steady | a blocked blow costs less shield, a piece (at most half) | 8 / 12 / 16% |
+| Mirror | a perfect parry sends a share of the blow back, a piece (at most 90%); never the last blow | 15 / 22 / 30% |
 
 A blow has an element when its foe `strikes` with one (`foes.json`), or, in a hall, when the hall does (`dungeons.json`).
 
@@ -45,8 +82,8 @@ a spare while something is left to grow with it, else sold (`loot.gd` `_wanted`)
 
 ## Drops
 
-`dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 25%, chests 35%, other foes 3%. Six in ten
-are pieces the hero does not have. A clear of Still Water gives about four pieces, so about five clears take all six to rank III. The first clear's reward stays as it was.
+`dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 20%, chests 20%, other foes 2%. Six in ten
+are pieces the hero does not have. A clear with every chest opened gives four to five pieces (counted from the halls of 23 Dec, 8 to 12 chests each; count again when floors change), so about four clears take all six to rank III. The first clear's reward stays as it was.
 
 ## Adding a hall's pieces
 

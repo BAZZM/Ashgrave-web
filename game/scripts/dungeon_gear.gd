@@ -5,7 +5,7 @@ extends RefCounted
 const Loot := preload("res://scripts/loot.gd")
 
 ## The chance of a piece: from an ordinary foe, an elite, a chest, and a second one with the piece every clear gives.
-const CHANCE := {foe = 0.03, elite = 0.25, chest = 0.35, clear = 1.0, second = 0.35}
+const CHANCE := {foe = 0.02, elite = 0.2, chest = 0.2, clear = 1.0, second = 0.35}
 
 
 ## Roll for a piece of `hall`'s gear, put it in the bag and say so. The caller saves.

@@ -55,6 +55,25 @@ SET_ICONS.update({
     "antler_helm": (["head_emperor_king"], 32, 8, 0),
     "cairn_plate": (["torso_emperor_do", "shoulder_l_emperor_sode", "shoulder_r_emperor_sode", "skirt_emperor_kusazuri"], 26, 8, 0),
     "kerbstone": (["shield_keeper_tall"], 24, 8, -14),
+    # The Court of the Old Pine, the Hollow Drum and the Glass Kiln.
+    "graft_knife": (["wpn_wakizashi"], 80, 0, -45),
+    "pine_shears": (["wpn_twin_kama"], 20, 0, -40),
+    "root_maul": (["wpn_boulder_club"], 20, 0, -45),
+    "moss_kasa": (["head_poacher_kasa"], 32, 14, 0),
+    "bark_coat": (["torso_poacher_jacket", "sleeves_poacher_short", "skirt_poacher_hakama", "back_poacher_mino"], 26, 8, 0),
+    "knot_board": (["shield_ronin"], 24, 8, -14),
+    "hide_knife": (["wpn_cleaver"], 80, 0, -45),
+    "thunder_sticks": (["wpn_kanabo"], 20, 0, -45),
+    "thunder_mallet": (["wpn_gravemaul"], 20, 0, -45),
+    "drummers_jingasa": (["head_ashigaru"], 32, 8, 0),
+    "drum_coat": (["torso_oni_do", "shoulder_l_oni_sode", "shoulder_r_oni_sode", "skirt_oni_kusazuri"], 26, 8, 0),
+    "drumhead": (["shield_bandit_round"], 24, 8, 0),
+    "kiln_edge": (["wpn_katana"], 80, 0, -45),
+    "glass_fangs": (["wpn_tanto"], 80, 0, -45),
+    "gathering_iron": (["wpn_pole_axe"], 80, 0, -45),
+    "blowers_mask": (["head_kitsune_duelist"], 32, 8, 0),
+    "annealed_coat": (["torso_pyre_do", "shoulder_l_pyre_sode", "shoulder_r_pyre_sode", "skirt_pyre_kusazuri"], 26, 8, 0),
+    "the_pane": (["shield_shogun"], 24, 8, -14),
     # The polearms, chain-sickles and staffs (three more weapon families, 23 Dec).
     "watch_glaive": (["wpn_naginata"], 80, 0, -45),
     "moon_reaper": (["wpn_naginata"], 80, 0, -45),
@@ -181,7 +200,7 @@ def main():
             ids.append(a)
     out.mkdir(parents=True, exist_ok=True)
     for i in ids or SET_ICONS:
-        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=70, method=6)
+        draw(*SET_ICONS[i], DYES.get(i, {})).save(out / f"icon_{i}.webp", quality=40, alpha_quality=60, method=6)
         print(i, (out / f"icon_{i}.webp").stat().st_size)
 
 

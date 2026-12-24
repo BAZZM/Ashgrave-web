@@ -1320,8 +1320,8 @@
    "needs": {"blade": 7, "agility": 6},
    "par": 1100,
    "fall_hurt": 0.12,
-   "entrance": {"at": [-38, 134], "yaw": 0},
-   "reward": {"gold": 230},
+   "entrance": {"quest": "hall_pine", "at": [-38, 134], "yaw": 0},
+   "reward": {"gold": 230, "item": "pine_shears"},
    "return": ["regrow", "wind", "oath"],
    "theme": {"kit": "pine", "wall": 10.5},
    "floors": [
@@ -1474,7 +1474,7 @@
       {"id": "rc3_shrine2", "type": "shrine", "room": "rc3_door", "pos": [-12.6, -6], "yaw": 90},
       {"id": "rc3_cellar", "type": "chest", "gold": 130, "room": "rc3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "bogroot": 3}},
       {"id": "rc3_spoil", "type": "chest", "gold": 70, "room": "rc3_hot", "pos": [8.5, -6.5], "opens_on": ["piece:rc3_heart"], "hint": "A root has it by the lid.", "mats": {"bogroot": 3}},
-      {"id": "rc3_gardener", "type": "foe", "kind": "brute", "room": "rc3_pine", "pos": [0, -2], "hp": 6.5, "dmg": 0.85, "rank": "guardian", "name": "Grandfather Shears", "retreat": [0, -11], "notice": 30},
+      {"id": "rc3_gardener", "type": "foe", "kind": "shears", "room": "rc3_pine", "pos": [0, -2], "hp": 6.5, "dmg": 0.85, "rank": "guardian", "name": "Grandfather Shears", "retreat": [0, -11], "notice": 30},
       {"id": "rc3_out", "type": "exit", "room": "rc3_pine", "pos": [0, -16.5], "opens_on": ["foe:rc3_gardener"], "hint": "Not while the gardener stands."}
      ],
      "pieces": [
@@ -1497,8 +1497,8 @@
    "needs": {"blade": 13, "guard": 13},
    "par": 1150,
    "fall_hurt": 0.15,
-   "entrance": {"at": [150, -78], "yaw": 0},
-   "reward": {"gold": 480},
+   "entrance": {"quest": "hall_drum", "at": [150, -78], "yaw": 0},
+   "reward": {"gold": 480, "item": "thunder_mallet"},
    "return": ["no_dodge", "oath", "wind"],
    "theme": {"kit": "drum", "wall": 10.5},
    "floors": [
@@ -1633,7 +1633,7 @@
       {"id": "hd3_dead", "type": "foe", "kind": "keeper", "room": "hd3_mute", "pos": [3, -4], "name": "The Sworn Stick", "hp": 1.6, "dmg": 1.15},
       {"id": "hd3_hide_chest", "type": "chest", "gold": 110, "room": "hd3_range", "pos": [-6, -7.8], "mats": {"iron_ore": 3}},
       {"id": "hd3_brass", "type": "chest", "gold": 240, "room": "hd3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"iron_ore": 6, "oak_log": 3}},
-      {"id": "hd3_thunder", "type": "foe", "kind": "brute", "room": "hd3_drum", "pos": [0, -2.7], "name": "Old Thunderhide", "notice": 30, "rank": "guardian", "hp": 4.4, "dmg": 1.0},
+      {"id": "hd3_thunder", "type": "foe", "kind": "thunderhide", "room": "hd3_drum", "pos": [0, -2.7], "name": "Old Thunderhide", "notice": 30, "rank": "guardian", "hp": 4.4, "dmg": 1.0},
       {"id": "hd3_out", "type": "exit", "room": "hd3_drum", "pos": [0, -14.2], "opens_on": ["foe:hd3_thunder"], "hint": "Not while Old Thunderhide keeps the beat."}
      ],
      "pieces": [
@@ -1654,8 +1654,8 @@
    "strikes": "ember",
    "par": 900,
    "fall_hurt": 0.15,
-   "entrance": {"at": [-33, -160], "yaw": 0},
-   "reward": {"gold": 1200},
+   "entrance": {"quest": "hall_glass", "at": [-33, -160], "yaw": 0},
+   "reward": {"gold": 1200, "item": "kiln_edge"},
    "return": ["brittle", "dark", "oath"],
    "theme": {"kit": "glass", "wall": 10.5},
    "floors": [
@@ -1779,7 +1779,7 @@
       {"id": "gk3_gb", "type": "foe", "kind": "brute", "room": "gk3_slag", "pos": [3, 1], "hp": 2.8, "dmg": 1.5, "name": "Slag Raker", "role": "striker"},
       {"id": "gk3_gchest", "type": "chest", "gold": 260, "room": "gk3_slag", "pos": [9.8, 6], "yaw": -90, "opens_on": ["foe:gk3_ga", "foe:gk3_gb"], "hint": "Not while the pit is raked.", "mats": {"ember_ore": 3, "cinder": 1}},
       {"id": "gk3_annealer", "type": "foe", "kind": "pyre", "room": "gk3_ring", "pos": [0, -3], "hp": 2.9, "dmg": 1.0, "rank": "elite", "name": "The Annealer", "role": "striker"},
-      {"id": "gk3_blower", "type": "foe", "kind": "pyre", "room": "gk3_kiln", "pos": [0, -2.7], "hp": 4.2, "dmg": 0.8, "rank": "guardian", "name": "The Glassblower", "notice": 30},
+      {"id": "gk3_blower", "type": "foe", "kind": "glassblower", "room": "gk3_kiln", "pos": [0, -2.7], "hp": 4.2, "dmg": 0.8, "rank": "guardian", "name": "The Glassblower", "notice": 30},
       {"id": "gk3_out", "type": "exit", "room": "gk3_kiln", "pos": [0, -14.2], "opens_on": ["foe:gk3_blower"], "hint": "Not while the Glassblower has breath."},
       {"id": "gk3_vchest", "type": "chest", "gold": 380, "vault": true, "room": "gk3_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 5, "cinder": 3}}
      ],

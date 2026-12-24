@@ -121,6 +121,10 @@ const GROUP := {
 ## a piece; double: a paper double takes a landed blow, ready as the fight begins, and this much of the next is made a
 ## second, a piece; bleed: share of each cut dealt again over `bleed_time`; burn: how much harder an ember blade burns;
 ## chill: seconds more of a frost blade's chill; quake: how much more posture a cut breaks.
+## snare: how much longer a winded foe stays open; shock: how much harder a storm blade's perfect-parry bolt strikes;
+## keen: how much more a cut does to a foe whose guard is broken; thorns: share of a blow that lands on the hero dealt
+## back, a piece; steady: share less the shield pays for a blocked blow, a piece; mirror: share of a perfectly parried
+## blow dealt back, a piece. What is dealt back is a side blow: never the last one.
 const EFFECTS := {
 	mending = [0.0008, 0.0011, 0.0014],
 	fire_ward = [0.08, 0.12, 0.16],
@@ -130,9 +134,15 @@ const EFFECTS := {
 	burn = [0.25, 0.5, 0.75],
 	chill = [1.0, 2.0, 3.0],
 	quake = [0.35, 0.5, 0.65],
+	snare = [0.10, 0.15, 0.20],
+	shock = [0.25, 0.5, 0.75],
+	keen = [0.15, 0.22, 0.30],
+	thorns = [0.08, 0.12, 0.16],
+	steady = [0.08, 0.12, 0.16],
+	mirror = [0.15, 0.22, 0.30],
 }
 ## The most the worn pieces can add up to.
-const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5}
+const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5, thorns = 0.5, steady = 0.5, mirror = 0.9}
 const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
 ## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
 const FUSE_ARMOUR := 0.1

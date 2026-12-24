@@ -670,6 +670,12 @@ def quest_foes(foes, mats, lt):
             if f["as"] not in foes.get("roaming", {}):
                 err("%s: as %r is not a roaming boss" % (at, f["as"]))
             continue
+        if "like" in f:
+            if f["like"] not in foes["wild"]:
+                err("%s: like %r is not a wild foe" % (at, f["like"]))
+            if not isinstance(f.get("name"), str):
+                err("%s has no name" % at)
+            continue
         for k in ("name", "style"):
             if not isinstance(f.get(k), str):
                 err("%s has no %s" % (at, k))
