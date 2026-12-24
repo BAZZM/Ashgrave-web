@@ -169,7 +169,8 @@ func _ready() -> void:
 	Run.encounter = {}
 
 	build = Build.new(self)
-	theme = build.make_theme(hall.get("theme", {}))
+	# A floor may lay its own `theme` over the hall's (the Glass Kiln: a `tint` for each floor).
+	theme = build.make_theme((hall.get("theme", {}) as Dictionary).merged(floor_data.get("theme", {}), true))
 	build.environment()
 	build.geometry()
 	hero = FighterVisual.make_hero()

@@ -52,7 +52,7 @@ f1={"start":{"room":"gk1_rest","pos":[0,5],"yaw":0},
   {"id":"gk1_seam","type":"gather","side":True,"role":"free","kind":"mine","level":12,"work":8,"link":"gk1_s1","room":"gk1_rest","pos":[0,13.9],"label":"The set slag"}]}
 
 # ---------------- floor 2: The Blowing Floor
-f2={"start":{"room":"gk2_rest","pos":[0,5],"yaw":0},
+f2={"start":{"room":"gk2_rest","pos":[0,5],"yaw":0},"theme":{"tint":"cool"},
  "rooms":[
   {"id":"gk2_rest","name":"The Glory Hole","rect":[0,0,26,30],"lamps":[[-12,-14]]},
   {"id":"gk2_marver","name":"The Marver Table","rect":[-30.5,0,24,18],"lamps":[[11,8]]},
@@ -93,7 +93,7 @@ f2={"start":{"room":"gk2_rest","pos":[0,5],"yaw":0},
   {"id":"gk2_logs","type":"gather","side":True,"role":"free","kind":"chop","level":12,"work":6,"link":"gk2_s1","room":"gk2_rest","pos":[0,13.9],"label":"The stacked kiln wood"}]}
 
 # ---------------- floor 3: The Kiln
-f3={"start":{"room":"gk3_rest","pos":[0,5],"yaw":0},
+f3={"start":{"room":"gk3_rest","pos":[0,5],"yaw":0},"theme":{"tint":"deep"},
  "rooms":[
   {"id":"gk3_rest","name":"The Stoke Hole","rect":[0,0,26,30],"lamps":[[-12,-14]]},
   {"id":"gk3_smoke","name":"The Smoke Loft","rect":[-30.5,0,24,18],"dark":True,"laws":["dark"],"lamps":[]},

@@ -30,8 +30,17 @@ const KITS := {
 		"fog": Color("#161426"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1C1830")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
-	"glass": {"stone": Color("#5A4A48"), "floor": Color("#4A3F42"), "wood": Color("#33262A"), "wall_c": Color("#3B2E33"), "trim": Color("#14151F"), "rail_c": Color("#8FD1C4"),
-		"fog": Color("#1C1216"), "sky_top": Color("#0D0A0E"), "sky_low": Color("#2A1712")},
+	"glass": {"stone": Color("#8A6A58"), "floor": Color("#6E5C54"), "wood": Color("#4E3430"), "wall_c": Color("#5A443E"), "trim": Color("#14151F"), "rail_c": Color("#8FD1C4"),
+		"fog": Color("#2A1A16"), "sky_top": Color("#120C0E"), "sky_low": Color("#3A2016"), "amb": Color(0.58, 0.48, 0.44), "west": Color("#8FD1C4"), "east": Color("#FFB347"), "mid": Color("#A9C2F2")},
+}
+## A floor's own colours over its hall's kit (dungeons.json, a floor's `theme.tint`). The Glass Kiln: the warm sheds are
+## the kit itself, then the glass house by moonlight, then the pit under the furnace. `west`, `east` and `mid` are the
+## glass of each wing, so that the windows say which way one is facing.
+const TINTS := {
+	"cool": {"stone": Color("#64798A"), "floor": Color("#586A72"), "wood": Color("#2C3557"), "wall_c": Color("#3C4E66"), "fog": Color("#17262E"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1E3440"),
+		"amb": Color(0.44, 0.54, 0.66), "west": Color("#8FD1C4"), "east": Color("#A9C2F2"), "mid": Color("#DDEFE6")},
+	"deep": {"stone": Color("#5A3A34"), "floor": Color("#4A3432"), "wood": Color("#2A1A1C"), "wall_c": Color("#3A2426"), "fog": Color("#30140C"), "sky_top": Color("#0D0A0E"), "sky_low": Color("#4A1E10"),
+		"amb": Color(0.6, 0.38, 0.3), "west": Color("#FFB347"), "east": Color("#C9482E"), "mid": Color("#FF8A3C"), "paper": Color("#B9A383"), "high": 0.5},
 }
 const INK := Color("#14151F")
 const PAPER := Color("#EFE7D2")
@@ -348,6 +357,8 @@ func _high(x: float, y: float, w: float, h: float, i: int) -> void:
 		_sheet(x, y, w, h, PAPER, 0.55 if roll < 0.7 else 0.3)
 	elif kit == "water":
 		_sheet(x, y, w, h, Color("#93A9D8"), 0.42 if roll < 0.6 else 0.14)
+	elif kit == "glass":
+		_pane(x, y, w, h, 0.7 if roll < 0.7 else 0.35, roll)
 	else:
 		_sheet(x, y, w, h, PAPER, 0.25)
 	var frame: Color = t.trim if kit != "vault" else t.wood
@@ -375,6 +386,8 @@ func pillar(at: Vector3, tall: float, into: Vector3, i: int, w: float) -> void:
 	var p := at + into * (w * 0.5 + 0.05) + Vector3(0, tall - 2.55, 0)
 	var right := Vector3.UP.cross(into)
 	var cloth: Color = {"water": Color("#22305E"), "vault": shade(RED, 0.5), "paper": PAPER}.get(kit, shade(RED, 0.5))
+	if kit == "glass":
+		cloth = shade(_wing(at.x), 0.55)
 	l.box(right.abs() * 1.16 + into.abs() * 0.07 + Vector3.UP * 0.07, p + Vector3(0, 1.32, 0), INK, false)
 	l.quad(p, right * 0.5, Vector3.UP * 1.3, cloth, 0.3)
 	l.quad(p + into * 0.004 - Vector3(0, 1.1, 0), right * 0.5, Vector3.UP * 0.1, RED if kit != "vault" else BRASS, 0.3)
@@ -394,6 +407,8 @@ func pillar(at: Vector3, tall: float, into: Vector3, i: int, w: float) -> void:
 func inlay(r: Rect2, y: float) -> void:
 	var c: Color = {"paper": t.trim, "water": shade(t.wood, 0.72), "plain": t.trim}.get(kit, shade(t.stone, 0.42))
 	var hot: Color = {"water": shade(RED, 0.55), "paper": shade(RED, 0.6), "vault": shade(BRASS, 0.55)}.get(kit, shade(t.pine, 0.6))
+	if kit == "glass":
+		hot = shade(t.mid, 0.5)
 	var m := r.get_center()
 	var b := r.grow(-1.7)
 	for s: float in [-1.0, 1.0]:
@@ -456,13 +471,13 @@ func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 			else:
 				_boards(x, y, w, h)
 		"glass":
-			# Kiln brick, and now and then a pane of pale glass with the fire behind it.
+			# Kiln brick, and in most bays a tall pane of the wing's glass with the fire behind it.
 			_masonry(x - w * 0.5, y, w, h)
-			if roll < 0.3 and w > 1.1 and h > 1.6:
-				var ph := minf(h - 0.9, 2.2)
-				var pw := minf(w - 0.5, 1.1)
-				_on(x, y + 0.5, pw, ph, 0.05, INK)
-				_sheet(x, y + 0.58, pw - 0.16, ph - 0.16, Color("#8FD1C4") if roll < 0.2 else AMBER, 0.5, 0.07)
+			if roll < 0.62 and w > 1.1 and h > 1.6:
+				var ph := minf(h - 0.7, 2.6)
+				var pw := minf(w - 0.5, 1.5 if roll < 0.3 else 1.0)
+				_on(x, y + 0.4, pw, ph, 0.05, INK)
+				_pane(x, y + 0.48, pw - 0.16, ph - 0.16, 0.6, roll)
 		_:
 			if roll < 0.3:
 				_screen(x, y, w, h, PAPER, 0.3, 1.0)
@@ -470,6 +485,24 @@ func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 				_scroll(x, y + 0.35, 0.75, 1.9, roll)
 			else:
 				_boards(x, y, w, h)
+
+
+## The glass of the wing a wall stands in (theme `west`, `east`, `mid`).
+func _wing(x: float) -> Color:
+	return t.west if x < -15.0 else (t.east if x > 15.0 else t.mid)
+
+
+## A pane of the wing's glass, lit from behind: a paler streak down it, and a glint.
+func _pane(x: float, y: float, w: float, h: float, own: float, roll: float) -> void:
+	var c := _wing(_p.x + _a.x * x)
+	_sheet(x, y, w, h, shade(c, 0.86 if y < 4.0 else float(t.get("high", 0.86))), own, 0.07)
+	if lean:
+		return
+	var u := _right()
+	var at := _p + _a * x + Vector3.UP * y + _o * 0.075
+	var k := (roll * 7.0 - floorf(roll * 7.0) - 0.5) * 0.4
+	l.poly(at, u, Vector3.UP, [Vector2(w * (k - 0.2), 0), Vector2(w * (k - 0.06), 0), Vector2(w * (k + 0.22), h), Vector2(w * (k + 0.08), h)], c.lerp(Color.WHITE, 0.45), own)
+	l.poly(at + _o * 0.002, u, Vector3.UP, [Vector2(w * (k + 0.02), 0), Vector2(w * (k + 0.05), 0), Vector2(w * (k + 0.33), h), Vector2(w * (k + 0.3), h)], c.lerp(Color.WHITE, 0.45), own)
 
 
 ## Plaster over a boarded foot.

@@ -45,6 +45,7 @@ func make_theme(from: Dictionary) -> Dictionary:
 	theme = THEME.duplicate()
 	theme.merge(Dress.KITS.get(from.get("kit", "plain"), Dress.KITS.plain), true)
 	theme.merge(from, true)
+	theme.merge(Dress.TINTS.get(str(theme.get("tint", "")), {}), true)
 	_lean = Look.lean()
 	theme["name"] = dg.place_name()
 	theme["special"] = ""
