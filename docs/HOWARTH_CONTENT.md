@@ -4,7 +4,7 @@ People: Currer Bell (305.5,266), Ellis Bell (309,252), Acton Bell (294.5,270), t
 the ghost at Top Withens (no place row; her figure is `npc_cath`). Rest fire `edge_fire` (fast travel).
 Spots: `parsonage`, `window`, `bull`, `withens`.
 
-Foes: `gytrash` Gytrash (31), `barguest` Barguest (34). No boss.
+Foes: `gytrash` Gytrash (29), `barguest` Barguest (31). No boss.
 
 All five quests open after `a1_stair` and any one Brimstone quest; `edge_ghost` also wants `edge_lamps`
 (`game/data/quests_edge.json`).

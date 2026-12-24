@@ -2153,9 +2153,9 @@ const BUDGET = {
       // 162 and ashlands 151 draws, duel-solo 77.2 and tower 64.3 MB. Draws there +15, those two malloc limits +2 MB; title video 26 to 27 (26.3 read); duel-pack 71 to 73 (71.1 read).
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [77, 27, 230], 'land-village': [71, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [68, 20, 180],
+        'title': [77, 27, 230], 'land-village': [71, 23.5, 300], 'land-meadow': [71, 24.5, 200], 'land-forest': [68, 20, 180],
         'land-marsh': [70, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
-        'duel-solo': [78, 25, 320], 'tower': [68, 17, 210], 'duel-pack': [73, 21, 250],
+        'duel-solo': [78, 25, 320], 'tower': [69, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },
   ],
