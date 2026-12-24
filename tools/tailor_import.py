@@ -224,9 +224,13 @@ WEAR = {
                          default_build=dict(bulk=1.5, heavy=1.2, broad=1.4, thick_arms=1.4),
                          dyes="skin:6F6A8C cloth_slate:8E2A25 cloth_navy:2A2230 cloth_bone:D8C08A leather:7A4A2A iron_grey:C9A24A iron_dark:8E2A25 "
                               "blood_dark:C9A24A cloth_soot:221C26 verdigris:8A6CC8 robe_charcoal:2A2230 ember:BFA0FF"),
-    "glassblower": whole("oni_furnace", "pyre", SLEEVE, weapon="pole_axe", offhand="", scale=1.18, default_build=dict(lean=.3, broad=.6),
-                         dyes="cloth_slate:7FB8B0 cloth_navy:243338 cloth_bone:DDEBE6 leather:3A4A4C iron_grey:BFE0DA iron_dark:4E7A7A blood_dark:E0662A "
-                              "cloth_soot:1E2A2E verdigris:7FD0C4 robe_charcoal:243338 ember:FF8A3A iron_black:35494C"),
+    # The Glassblower is a craftsman among his armoured servants: smith's apron, soot cloth, a ring of glass at his back and
+    # his pipe with its gather in hand, so that he is not one more teal samurai (the play-test of 24 Dec).
+    "glassblower": suit("oni_furnace", "torso_town_smith", "skirt_town_smith", "sleeves_town_smith", "arms_town_smith", "back_abbess_ring",
+                        "shoulder_l_furnace_sode", "legs_shins_soot", arms="", legs="", feet="tabi_waraji", sleeve="", under="", hands="", weapon="lantern_crook",
+                        offhand="", scale=1.3, default_build=dict(broad=1.0, thick_arms=.9, bulk=.7),
+                        dyes="cloth_slate:2A2226 cloth_navy:1B1719 cloth_bone:FFD9A0 leather:6A3A26 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:FF8A3A "
+                             "cloth_soot:171416 verdigris:9FE8DC robe_charcoal:231C20 ember:FF8A3A iron_black:2A2226 skin:B5533A"),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
     "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,

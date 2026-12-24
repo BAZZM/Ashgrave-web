@@ -169,7 +169,8 @@ func _ready() -> void:
 	Run.encounter = {}
 
 	build = Build.new(self)
-	theme = build.make_theme(hall.get("theme", {}))
+	# A floor may lay its own `theme` over the hall's (the Glass Kiln: a `tint` for each floor).
+	theme = build.make_theme((hall.get("theme", {}) as Dictionary).merged(floor_data.get("theme", {}), true))
 	build.environment()
 	build.geometry()
 	hero = FighterVisual.make_hero()
@@ -993,7 +994,8 @@ func _check_surroundings(dt: float) -> void:
 				hero_pos = Vector3(q.x, e.pos.y, q.y)
 				_start_duel(e)
 				return
-			if d < FOE_REACH and level and not air:
+			# A first-time line just put up is read first: the fight waits its three seconds, once a save for each line.
+			if d < FOE_REACH and level and not air and not ui.lesson_fresh():
 				_start_duel(e)
 				return
 			continue
