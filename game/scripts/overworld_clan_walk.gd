@@ -1,14 +1,15 @@
 extends RefCounted
-## Height in a clan's camp: the fighting step behind its stone and iron-bound walls, the stairs up to it, and the steps
+## Height in a clan's camp: the fighting step behind its timber, stone and iron-bound walls, the stairs up to it, and the steps
 ## up the watchtower. All of it is solids (solids.gd), so whoever is in the camp, its people or raiders who have got in,
 ## climbs it with the land's own movement; the rules already know of height (war_rules.gd FIGHT `up`: a sword does not
-## reach someone that far above, an arrow does). Nothing here changes a rule, a price or what a raid takes.
+## reach someone that far above, an arrow does). Nothing here changes a rule, a price or what a raid takes; camp_sim.gd
+## posts a camp's bowman on the step by the gate (war_rules.gd CAMP `post`), which stands a metre under the wall's top.
 ## overworld_build.gd asks for `solids` and `parts` of a piece; "in" is toward the camp's banner.
 
 const Solids := preload("res://scripts/solids.gd")
 ## The walk's top over the wall's foot, and how many stairs lead up to it. The wall stands a waist higher: a parapet.
-const WALK := {"rampart": [3.0, 2], "bastion": [3.8, 3]}
-const HALF := {"rampart": 0.45, "bastion": 0.6}
+const WALK := {"palisade": [2.2, 1], "rampart": [3.0, 2], "bastion": [3.8, 3]}
+const HALF := {"palisade": 0.2, "rampart": 0.45, "bastion": 0.6}
 const DEEP := 1.2
 const TREAD := Vector2(0.85, 0.9)
 const CELL := 4.0
