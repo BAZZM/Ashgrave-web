@@ -15,6 +15,7 @@ const REACH_UP := 2.0
 
 var ow: Overworld
 var _reached := ""
+var _wide_t := 0.0
 
 
 func _init(owner_world: Overworld) -> void:
@@ -124,6 +125,20 @@ func _check_surroundings(delta: float) -> void:
 		_reached = here
 		if here != "":
 			Quests.on_reach(here)
+	# A place a quest sends the hero to counts from anywhere inside its own radius, not only from where its LOOK prompt
+	# shows (a cairn on a hilltop, a ruin behind a low wall). Only on the south land (Howarth Edge, the Three Nabs), which
+	# has no climbs: elsewhere a place can stand on a tower's top, out of reach of someone under it. Asked a few times a
+	# second: it reads every quest.
+	_wide_t -= delta
+	if _wide_t <= 0.0:
+		_wide_t = 0.3
+		for id in Quests.ids():
+			if Quests.active(id) and Quests.step(id).do == "reach" and str(Quests.step(id).place) != here:
+				for pl: Dictionary in Land.PLACES:
+					if pl.id == Quests.step(id).place:
+						if float(pl.get("r", 3.0)) > 3.0 and pl.pos.y > Land.Z_MAX and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(pl.pos) < float(pl.r):
+							Quests.on_reach(pl.id)
+						break
 	if not foe_close and ow.mover.is_free(ow.hero_pos):
 		ow._last_safe = ow.hero_pos
 

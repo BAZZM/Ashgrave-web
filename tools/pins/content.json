@@ -23692,7 +23692,7 @@
    "offer": [
     "Tha wants to run t'Three Nabs? Nobody runs it till they've walked it. House rule. My rule.",
     "Whern Nab, Pen Nab, under Batty Arches, up Ingle Nab and back to t'clock. Touch each cairn.",
-    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs."
+    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs. Boots on. I'll be here, winding summat."
    ],
    "order": 1130,
    "requires": [
@@ -23710,13 +23710,6 @@
     }
    },
    "steps": [
-    {
-     "do": "talk",
-     "say": ["Right. Boots on. I'll be here, winding summat."],
-     "text": "Hear Tick Clegg out about the round.",
-     "to": "tick",
-     "track": "Talk to Tick"
-    },
     {
      "do": "reach",
      "place": "whern",
@@ -30759,7 +30752,7 @@
     ["Vector2(594.0, 232.0)", 21.0, 18.0, "Pen Nab"],
     ["Vector2(598.0, 306.0)", 23.0, 13.0, "Ingle Nab"]
    ],
-   "NAB_CLOCK": "Vector2(519.0, 296.0)",
+   "NAB_CLOCK": "Vector2(522.0, 295.5)",
    "NAB_ROUND": ["Vector2(538.0, 236.0)", "Vector2(594.0, 232.0)", "Vector2(568.0, 268.0)", "Vector2(598.0, 306.0)"],
    "NODES": {
     "ashbloom": {
@@ -31452,14 +31445,14 @@
     {
      "id": "tick",
      "label": "Tick",
-     "pos": "Vector2(521.5, 298.5)",
+     "pos": "Vector2(524.5, 299.5)",
      "r": 2.5,
      "type": "npc"
     },
     {
      "id": "nab_clock",
      "label": "The Clocking Inn",
-     "pos": "Vector2(519.0, 296.0)",
+     "pos": "Vector2(522.0, 295.5)",
      "r": 3.5,
      "type": "spot"
     },

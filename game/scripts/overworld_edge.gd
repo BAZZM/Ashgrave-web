@@ -181,7 +181,7 @@ static func _withens(chunk: Dictionary, o: Array) -> void:
 			Toff._box(o, at, size, Toff.GRIT.darkened(0.06 * (k % 3)), 0.0, SOOT)
 		if i == 0:
 			# The lintel still spans the window, high in the gable.
-			Toff._box(o, Vector3(x, g + float(w[4]) * 0.8 + 1.7, z), Vector3(2.6, 0.45, float(w[3]) + 0.1), Toff.GRIT_LIT, 0.0, SOOT)
+			Toff._box(o, Vector3(x, g + float(w[4]) * 0.8 + 1.55, z), Vector3(3.6, 0.45, float(w[3]) + 0.1), Toff.GRIT_LIT, 0.0, SOOT)  # its ends bedded in the jambs
 		chunk.solids.append(Solids.box(x, z, 0.0, w[2], w[3], -INF, g + float(w[4])))
 	# What came down lies where it fell, inside the walls and out.
 	for r: Array in [[-3.2, -2.2, 0.9, 30], [1.2, -3.4, 0.7, 110], [-4.4, 0.8, 0.6, 200], [7.6, -0.4, 0.8, 70], [-7.4, -4.6, 0.7, 250], [2.6, 0.6, 0.5, 320]]:

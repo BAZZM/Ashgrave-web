@@ -60,6 +60,7 @@ func _process(delta: float) -> void:
 			var now: Array = on.duplicate()
 			now.append(i)
 			Run.data["edge_lamps"] = now
+			Quests.rev += 1  # the tracker counts them
 			Run.save()
 			Sfx.ui("spell_ward")
 			Run.captions.append("The lantern takes. The mist draws back. (%d of %d)" % [now.size(), Land.LAMPS.size()])

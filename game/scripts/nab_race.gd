@@ -56,7 +56,7 @@ func _ready() -> void:
 		_len += (_line[i] as Vector2).distance_to(_line[i + 1])
 	_beacon = MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(0.35, 14.0, 0.35)
+	box.size = Vector3(0.8, 16.0, 0.8)
 	_beacon.mesh = box
 	_beacon.material_override = Kit.mat("nab_beacon", Color("#D23A2A"), 0.9, 1.6)
 	_beacon.visible = false
@@ -213,6 +213,7 @@ func tick(delta: float) -> void:
 		_stop("The clock at the inn has stopped waiting. The round does not count.")
 		return
 	_rival_run(delta)
+	_read_out()
 	if long:
 		_long_tick(here)
 		return
@@ -233,6 +234,22 @@ func tick(delta: float) -> void:
 		_beacon.position = Vector3(home.x, Land.height(home.x, home.y) + 9.0, home.y)
 		if here.distance_to(home) < 4.2:
 			_finish()
+
+
+## What the land's screen shows over the quest lines while the clock runs (world_hud_explore.gd reads the overworld's
+## "race_lines"): the clock and how soon the rival is home, then the next mark, or on the Long Round the marks left.
+func _read_out() -> void:
+	var home_in := maxf(0.0, (_len - _fig_d) / _pace())
+	var first := "%s   %s is home in %s" % [_time(t), _name(rival), _time(home_in)] if home_in > 0.0 else "%s   %s is home" % [_time(t), _name(rival)]
+	var then := ""
+	if long:
+		var names: Array = []
+		for i: int in _left:
+			names.append(str(LONG[i][1]).trim_prefix("the "))
+		then = ("Left: " + ", ".join(names)) if not names.is_empty() else "All seven. Back to the clock"
+	else:
+		then = ("Next: %s" % _mark(next)) if next < Land.NAB_ROUND.size() else "Back to the clock"
+	ow.set_meta("race_lines", [first, then])
 
 
 ## The Long Round's step: any mark not yet taken counts when the runner comes by it.
@@ -292,6 +309,7 @@ func _end() -> void:
 	for b: MeshInstance3D in _beams:
 		b.visible = false
 	ow.set_meta("racing", false)
+	ow.set_meta("race_lines", [])
 	ow.set_meta("laden", false)
 	if _sack != null:
 		_sack.queue_free()
