@@ -83,6 +83,9 @@ func run() -> void:
 	if "--prove" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--prove-shot=")):
 		await (load("res://scripts/prove_bot.gd") as GDScript).new(bots, ow).run()  # the Proving Ground
 		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--walk")):
+		await (load("res://scripts/walk_bot.gd") as GDScript).new(bots, ow).run()  # height in a clan's camp
+		return
 	if "--crown" in OS.get_cmdline_user_args() or Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--crown-shot=")):
 		await (load("res://scripts/crown_bot.gd") as GDScript).new(bots, ow).run()  # the King's keep
 		return

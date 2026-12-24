@@ -1396,6 +1396,23 @@ for (const [id, what, moves, at] of [
   });
 }
 
+// Height in a clan's camp (walk_bot.gd): stone walls first, then iron-bound ones, which stand higher and have a third stair.
+scenario('walk', "a clan camp's height: the stairs, the fighting step behind stone and iron-bound walls, the wall's top and the watchtower's steps are climbed, the step is walked under, a sword does not reach up it, and it falls with its wall", async (ctx) => {
+  const relay = await ctx.newRelay();
+  const notes = [];
+  let ok = true;
+  for (const [wall, moves] of [['rampart', 12], ['bastion', 13]]) {
+    const c = await ctx.client(wall);
+    c.stopRe = /^WALK (done|fail)/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--walk', `--walk-wall=${wall}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 120);
+    const rows = c.lines.filter((l) => /^WALK \w+ ok=/.test(l));
+    notes.push(...errorNotes([c]), ...(r === 'ok' ? rows.map((l) => `${wall}: ${l}`) : [`${wall}: no WALK done within 120s (${r})`]), ...c.lines.filter((l) => /^WALK fail/.test(l)));
+    ok = ok && r === 'ok' && rows.length === moves && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
+  }
+  return { ok, notes };
+});
+
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
   const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };

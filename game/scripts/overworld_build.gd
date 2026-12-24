@@ -72,6 +72,8 @@ var cord := Color("#D23A2A")
 var others: Array = []
 ## Their walls by the cells they stand round, for their roofs.
 var others_walls := {}
+## Where the banners of the camps drawn now stand: "in" for a wall's fighting step (overworld_clan_walk.gd).
+var banners: Array = []
 var _crest := ""  # the mask on the banner being drawn, when it is another clan's
 var _dyes := {}
 ## How whole a piece on the clan's land is, 0 to 1, by its slot (overworld_clan_harm.gd); those not named are whole.
@@ -869,7 +871,14 @@ func _solids_of(p: Array) -> Array:
 
 
 ## The last stage's walls and tower (overworld_clan_keep.gd), loaded when a clan first has some.
+var _walk_look: GDScript
 var _keep_look: GDScript
+
+
+func _walk() -> GDScript:
+	if _walk_look == null:
+		_walk_look = load("res://scripts/overworld_clan_walk.gd")
+	return _walk_look
 
 
 func _keep() -> GDScript:
@@ -1047,6 +1056,7 @@ func boxes(p: Array) -> Array:
 			add.call("paper", Vector3(c.x, b + 0.75, c.y), Vector3(0.3, 0.5, 1.22), face)
 		"bastion", "keepgate", "tenshu", "watch":
 			_keep().boxes(self, p, add)
+	out.append_array(_walk().parts(self, p))
 	return out
 
 
@@ -1117,6 +1127,7 @@ func _drawn(p: Array, list: Array, hue: Color) -> Array:
 			way = o - centre(q)
 	var mask: String = _crest if _crest != "" else (Run.data.clan as Dictionary).get("mask", "fox")
 	var out: Array = _pieces.parts(self, p, way, hue, mask)
+	out.append_array(_walk().parts(self, p))
 	# On cloth the clan's mask is painted, where the boxes have a plain patch.
 	if p[0] == "standard" and _whole(p) > 0.0 or p[0] == "tenshu" and _whole(p) >= 1.0:
 		var crest: Array = boxes(p).filter(func(bx): return bx[0] == "paper" or bx[0].begins_with("crest_"))
@@ -1161,6 +1172,10 @@ func _rebuild() -> void:
 	_parts = []
 	ents = []
 	others_walls = {}
+	banners = []
+	for p in list:
+		if p[0] == "standard":
+			banners.append(centre(p))
 	var roofed := {}
 	for i in list.size():
 		var p: Array = list[i]
@@ -1195,6 +1210,11 @@ func _rebuild() -> void:
 			_blocks[k] = []
 		var solid := _solids_of(p)
 		_blocks[k].append_array(solid)
+		# The fighting step and its stairs. The camera keeps out from under the step, as it keeps out of the wall; the
+		# stairs are low, and it looks over them.
+		var walk: Array = _walk().solids(self, p)
+		_blocks[k].append_array(walk)
+		_screens.append_array(walk.filter(func(s_: Array) -> bool: return s_[6] != -INF))
 		if def.kind == "edge" and p[0] != "fence" and p[0] != "door" and not _cells_by(p).any(func(at_): return roofed.has(at_)):
 			(_modelled if String(drawn[0][0]).begins_with("piece_") else _screens).append_array(solid)
 		if def.has("station") and _whole(p) > 0.0:
