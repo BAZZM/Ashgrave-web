@@ -3,11 +3,18 @@ extends "res://scripts/dungeon_piece_verb.gd"
 ## (duel_laws.gd): a foe finished before its turn is called back once, with part of its health. Solved when all are down.
 ## Data:
 ##   order   ids of the foes, first to fall first (2 or 3; more would not join one duel)
-##   signs   strokes each of them bears under its tally, in the same order, e.g. ["LU", "R"]: together, in the order they
+##   signs   strokes each of them bears beside its tally, in the same order, e.g. ["LU", "R"]: together, in the order they
 ##           fall, they are the order of a sign lock with the clue "bells"
 ##   rise    the share of health a foe is called back with (0.4)
 
 var _bells := {}
+
+
+## The slips under a bell: the tally's size (times dungeon_piece_verb.gd's own), the strokes' beside it, and how far
+## under the bell's crown they hang.
+const TAG := 0.72
+const SIGN := 0.62
+const TAG_Y := -0.42
 
 
 func setup(_dungeon, _data: Dictionary) -> void:
@@ -31,18 +38,23 @@ func setup(_dungeon, _data: Dictionary) -> void:
 		n.position.y = 2.95
 		(e.node as Node3D).add_child(n)
 		dg.build.mesh(bell if bell != null else cup, n, Vector3.ZERO, dg.build.mat("gold"))
-		# The slip hangs before the chest, where neither the head nor the duel's own marks cover it.
-		tally(n, i + 1, Vector3(0, -1.6, -0.6), 1.2)
-		if data.has("signs"):
-			_sign(n, str(data.signs[i]))
+		# The slip hangs from the bell as a wind bell's paper does, over the head: before the chest it covered the foe
+		# and crowded the duel's own marks (play-test, 24 Dec 2026). Strokes to cut hang beside it, on the same line.
+		var signs := str(data.signs[i]) if data.has("signs") else ""
+		var wide := (0.16 + 0.15 * (i + 1)) * TAG
+		var sign_wide := (0.46 * signs.length() + 0.08) * SIGN
+		tally(n, i + 1, Vector3(-(sign_wide + 0.06) * 0.5 if signs != "" else 0.0, TAG_Y, 0), TAG)
+		if signs != "":
+			_sign(n, signs, (wide + 0.06) * 0.5)
 		_bells[e.id] = n
 
 
-## A second slip under the tally, read from in front of the foe (which faces -z).
-func _sign(bell: Node3D, letters: String) -> void:
+## A second slip beside the tally, read from in front of the foe (which faces -z).
+func _sign(bell: Node3D, letters: String, x: float) -> void:
 	var n := Node3D.new()
-	n.position = Vector3(0, -2.13, -0.62)
+	n.position = Vector3(x, TAG_Y, -0.01)
 	n.rotation.y = PI
+	n.scale = Vector3.ONE * SIGN
 	bell.add_child(n)
 	boxes(n, [[Vector3(0.46 * letters.length() + 0.08, 0.5, 0.02), Vector3.ZERO]], paper())
 	var st := SurfaceTool.new()  # one mesh: a stroke is a draw, and there are three foes

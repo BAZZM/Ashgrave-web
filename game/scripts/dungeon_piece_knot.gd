@@ -136,6 +136,9 @@ func interact() -> void:
 
 func tick(delta: float) -> void:
 	if solved():
+		# Cut and gone: its name does not stay in the air where it stood (nor on a floor come back to).
+		if ent.get("label", "") != "":
+			ent.label = ""
 		return
 	_busy = maxf(_busy - delta, 0.0)
 	_idle += delta
