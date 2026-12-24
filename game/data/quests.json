@@ -14,7 +14,7 @@
   "tyler": "Tyler",
   "kayleigh": "Kayleigh",
   "daz": "Daz the Pedlar",
-  "gaz_npc": "Big Gaz Cindermouth", "hetty": "Hetty Fancy", "maryjane": "Mary Jane", "butterfield": "Butterfield", "wesley": "Wesley", "missus": "Rombald's Missus", "prior": "Prior Moon", "agnes": "Sister Agnes", "kyle": "Our Kyle", "titus": "Titus Brass", "nell": "Nell the Dyer", "baz": "Shuttle Baz"
+  "gaz_npc": "Big Gaz Cindermouth", "hetty": "Hetty Fancy", "maryjane": "Mary Jane", "butterfield": "Butterfield", "wesley": "Wesley", "missus": "Rombald's Missus", "prior": "Prior Moon", "agnes": "Sister Agnes", "kyle": "Our Kyle", "titus": "Titus Brass", "nell": "Nell the Dyer", "baz": "Shuttle Baz", "scrawl": "Brother Scrawl", "nipper": "Crag Nipper", "shipton": "Mam Shipton", "shep": "Shep Arkwright", "jenny": "Queen Jenny", "tup": "Mad Tup"
  },
  "main": ["a1_thirty_first", "oath", "a1_hand", "a1_stair", "a2_flood", "a2_ending", "a2_mark", "a2_rune", "a2_letter",
   "a2_bell", "a3_taken", "a3_raid", "a3_glass", "a3_rite", "a3_ledger", "a3_sluice", "a3_court", "a3_after"],

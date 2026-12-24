@@ -4,7 +4,7 @@ extends RefCounted
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 
 const X_MIN := -220.0
-const X_MAX := 460.0
+const X_MAX := 620.0
 const Z_MIN := -262.0
 const Z_MAX := 200.0
 const CHUNK := 40.0
@@ -69,7 +69,32 @@ const STRID := Vector2(245.5, -92)
 ## SALT_R of SALT. No region of its own: it is Wharrdale with a town on it, built by overworld_salt.gd.
 const SALT := Vector2(406, -22)
 const SALT_R := 28.0
-const WHARR := [Vector2(236, -212), Vector2(240, -150), Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22)]
+## Brimstone Rocks (23 Dec 2026, docs/BRIMSTONE.md): the land east of BRIM_X, the game's Brimham Rocks. The rock towers
+## stand on level ground (BRIM_Y) within BRIM_R of BRIM; the Wharr bends south round them along the moor's foot and leaves
+## by the east edge. What stands there is built by overworld_brim.gd.
+const BRIM_X := 460.0
+const BRIM := Vector2(540, -4)
+const BRIM_R := 46.0
+const BRIM_Y := 2.0
+## Malhollow (23 Dec 2026, docs/MALHOLLOW.md): the corner east of STRID_X and north of EAST_Z, the game's Malham Cove.
+## North of COVE_Z the ground is a limestone plateau COVE_TOP high (cove_edge says how far inside its rim a point is). Three
+## things are cut into it: the Cove, a bite COVE_R round COVE; Gordle Scar, a gorge SCAR_HALF either side of SCAR.x running
+## north from the rim to SCAR_END, its floor level at SCAR_Y; and the stair, a ramp STAIR_HALF either side of STAIR_X from
+## the rim up to STAIR_END. The cliff faces, ledges and people are overworld_cove.gd's.
+const COVE := Vector2(450, -140)
+const COVE_R := 38.0
+const COVE_Z := -140.0
+const COVE_TOP := 24.0
+const COVE_WEST := 356.0
+const SCAR := Vector2(560, -140)
+const SCAR_HALF := 7.0
+const SCAR_END := -182.0
+const SCAR_Y := 1.5
+const STAIR_X := 396.0
+const STAIR_HALF := 4.0
+const STAIR_END := -190.0
+const WHARR := [Vector2(236, -212), Vector2(240, -150), Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22),
+	Vector2(486, 40), Vector2(520, 72), Vector2(570, 84), Vector2(626, 76)]
 
 const ROADS := [
 	[Vector2(0, 20), Vector2(0, -210)],
@@ -95,6 +120,15 @@ const ROADS := [
 	# Saltcote: the mill road from Verbeia's altar along the north bank, through the town's main street to the mill gate.
 	[Vector2(328, -28), Vector2(352, -24), Vector2(380, -22), Vector2(406, -22), Vector2(406, -4)],
 	[Vector2(330, 62), Vector2(322, 98), Vector2(318, 120), Vector2(330, 160), Vector2(343, 172)],
+	# Brimstone Rocks: the crag road from Saltcote's main street east to the hermits' camp at the Writing Desk, and the
+	# path from the camp round the foot of the rocks to the springs.
+	[Vector2(406, -22), Vector2(436, -22), Vector2(466, -14), Vector2(498, -2)],
+	[Vector2(498, -2), Vector2(508, 14), Vector2(524, 26), Vector2(536, 28)],
+	# Malhollow: the drove road north from the crag road to the shepherd's fire in the mouth of the Cove and on to the
+	# cliff's foot; the beck path east past Jenny's Foss to the Scar; the stair up the plateau and along it to the Pavement.
+	[Vector2(436, -22), Vector2(440, -60), Vector2(446, -96), Vector2(446, -130), Vector2(450, -166)],
+	[Vector2(446, -130), Vector2(480, -116), Vector2(505, -108), Vector2(540, -118), Vector2(560, -128)],
+	[Vector2(446, -130), Vector2(412, -131), Vector2(396, -138), Vector2(396, -192), Vector2(425, -195), Vector2(450, -191)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -134,6 +168,8 @@ const BIOMES := {
 	"spa": {"name": "Toffley", "ground": Color("#66703C"), "fog": Color("#9A968C"), "key": Color("#FFE6C0"), "amb": Color("#8C99AA"), "foe": ""},
 	"dale": {"name": "Wharrdale", "ground": Color("#52703A"), "fog": Color("#8A968C"), "key": Color("#F2E8C6"), "amb": Color("#7E93A0"), "foe": "", "beast": "deer"},
 	"strid": {"name": "The Strid Woods", "ground": Color("#3E5A3C"), "fog": Color("#6E8478"), "key": Color("#E6EBD2"), "amb": Color("#6E8C82"), "foe": "sohei", "alt": "bellman", "beast": "deer"},
+	"brim": {"name": "Brimstone Rocks", "ground": Color("#5E5A44"), "fog": Color("#8C8A7C"), "key": Color("#F2E4C0"), "amb": Color("#7C7E8E"), "foe": "cragrat", "alt": "crowlad"},
+	"cove": {"name": "Malhollow", "ground": Color("#707C6E"), "fog": Color("#9AA6B4"), "key": Color("#EEF0E6"), "amb": Color("#8490A4"), "foe": "drumlad", "alt": "gryker", "beast": "deer"},
 	"moor": {"name": "Baht'at Moor", "ground": Color("#5C4A56"), "fog": Color("#7C7684"), "key": Color("#E8DCD6"), "amb": Color("#77708A"), "foe": "hatless", "alt": "slinger", "beast": "deer"},
 }
 
@@ -143,7 +179,7 @@ const BIOMES := {
 static var booky := {}
 const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
 const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
-	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46")}
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46"), "brim": Color("#74783E"), "cove": Color("#7E9A62")}
 const NOTICE := [11.0, 8.0, 5.0, 0.0]
 const LEASH := [30.0, 22.0, 15.0, 0.0]
 
@@ -261,6 +297,24 @@ const PLACES := [
 	{"id": "strid", "type": "spot", "pos": Vector2(252, -92), "label": "The Strid", "r": 4.0},
 	{"id": "barden", "type": "spot", "pos": Vector2(262, -174), "label": "Barden Tower", "r": 6.0},
 	{"id": "desolation", "type": "spot", "pos": Vector2(324, -164), "label": "Valley of Desolation", "r": 5.0},
+	# Brimstone Rocks (docs/BRIMSTONE_CONTENT.md): the Writing Desk and the hermits' camp, the springs and the balanced rocks.
+	{"id": "desk", "type": "spot", "pos": Vector2(500, -4), "label": "The Writing Desk", "r": 4.0},
+	{"id": "brim_fire", "type": "brazier", "pos": Vector2(497, 3), "label": "Hermits' Fire", "r": 3.0},
+	{"id": "scrawl", "type": "npc", "pos": Vector2(502.5, -1), "label": "Brother Scrawl", "r": 2.5},
+	{"id": "nipper", "type": "npc", "pos": Vector2(509, -3), "label": "Crag Nipper", "r": 2.5},
+	{"id": "shipton", "type": "npc", "pos": Vector2(533, 30), "label": "Mam Shipton", "r": 2.5},
+	{"id": "springs", "type": "spot", "pos": Vector2(538, 27), "label": "The Brimstone Springs", "r": 6.0},
+	{"id": "idol", "type": "spot", "pos": Vector2(546, -10), "label": "The Idol", "r": 4.0},
+	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
+	# Malhollow (docs/MALHOLLOW_CONTENT.md): the great Cove and its Pavement, Jenny's Foss and Gordle Scar.
+	{"id": "cove_fire", "type": "brazier", "pos": Vector2(444, -132), "label": "Shepherd's Fire", "r": 3.0},
+	{"id": "shep", "type": "npc", "pos": Vector2(447.5, -135), "label": "Shep Arkwright", "r": 2.5},
+	{"id": "cove", "type": "spot", "pos": Vector2(450, -166), "label": "Malhollow Cove", "r": 5.0},
+	{"id": "foss", "type": "spot", "pos": Vector2(505, -112), "label": "Jenny's Foss", "r": 5.0},
+	{"id": "jenny", "type": "npc", "pos": Vector2(510, -117), "label": "Queen Jenny", "r": 2.5},
+	{"id": "scar", "type": "spot", "pos": Vector2(560, -130), "label": "Gordle Scar", "r": 4.0},
+	{"id": "tup", "type": "npc", "pos": Vector2(555, -127), "label": "Mad Tup", "r": 2.5},
+	{"id": "pavement", "type": "spot", "pos": Vector2(450, -190), "label": "The Pavement", "r": 5.0},
 ]
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
@@ -320,7 +374,7 @@ static func canal_point(p: Vector2) -> Vector2:
 
 ## Distance to the Wharr's line. Far from it: 9999.
 static func wharr_dist(x: float, z: float) -> float:
-	if x < 232.0 or z > 42.0 or z < -222.0:
+	if x < 232.0 or z > (42.0 if x < 440.0 else 104.0) or z < -222.0:
 		return 9999.0
 	var p := Vector2(x, z)
 	var best := 9999.0
@@ -412,7 +466,9 @@ static func biome(x: float, z: float) -> String:
 	if Vector2(x, z).distance_to(VILLAGE) < VILLAGE_R:
 		return "village"
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
-		return "strid"
+		return "cove" if wx > STRID_X + 6.0 else "strid"
+	if wx > BRIM_X + 6.0:
+		return "brim"
 	if wx > EAST_X + 14.0:
 		if Vector2(x, z).distance_to(SPA) < SPA_R:
 			return "spa"
@@ -459,6 +515,14 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
 		h = lerpf(1.1, h, smoothstep(SALT_R - 8.0, SALT_R + 10.0, Vector2(x, z).distance_to(SALT)))
 		h = lerpf(1.2, h, smoothstep(PRIORY_R - 8.0, PRIORY_R + 12.0, Vector2(x, z).distance_to(PRIORY)))
+		if x > STRID_X and z < EAST_Z:
+			h = lerpf(SCAR_Y, h, smoothstep(0.0, 8.0, maxf(scar_off(x, z), z - COVE_Z - 12.0)))
+			if absf(x - STAIR_X) < STAIR_HALF:
+				h = lerpf(h, COVE_TOP, clampf((COVE_Z - z) / (COVE_Z - STAIR_END), 0.0, 1.0))
+			else:
+				h = lerpf(h, COVE_TOP, smoothstep(0.0, 2.0, cove_edge(x, z)))
+		if x > BRIM_X:
+			h = lerpf(BRIM_Y, h, smoothstep(BRIM_R, BRIM_R + 12.0, Vector2(x, z).distance_to(BRIM)))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
@@ -550,7 +614,23 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 
 
 static func in_bounds(x: float, z: float) -> bool:
-	return x > X_MIN and x < X_MAX and z > Z_MIN and z < Z_MAX and (x < EAST_X or z > EAST_Z or (x < STRID_X and z > STRID_Z))
+	return x > X_MIN and x < X_MAX and z > Z_MIN and z < Z_MAX and (x < EAST_X or z > STRID_Z)
+
+
+## How far outside Gordle Scar's gorge a point is; under 0 in it.
+static func scar_off(x: float, z: float) -> float:
+	return maxf(absf(x - SCAR.x) - SCAR_HALF, SCAR_END - z)
+
+
+## The same for the stair cut into the plateau, beside it; past its head the plateau is whole.
+static func stair_off(x: float, z: float) -> float:
+	return absf(x - STAIR_X) - STAIR_HALF if z > STAIR_END else 9999.0
+
+
+## How far inside the rim of Malhollow's plateau a point is: over 0 on the top, under 0 on the low ground, in the Cove,
+## the gorge or the stair.
+static func cove_edge(x: float, z: float) -> float:
+	return minf(minf(COVE_Z - z, Vector2(x, z).distance_to(COVE) - COVE_R), minf(minf(scar_off(x, z), stair_off(x, z)), x - COVE_WEST))
 
 
 static func fish_at(x: float, z: float) -> String:
@@ -563,6 +643,7 @@ static func tree_at(x: float, z: float) -> String:
 	match biome(x, z):
 		"ashlands", "ruins": return "ashwood"
 		"forest": return "pine" if x < -120.0 else "oak"
+		"brim", "cove": return "pine"
 	return "oak"
 
 
@@ -570,7 +651,8 @@ static func rock_at(x: float, z: float) -> String:
 	match biome(x, z):
 		"ashlands", "ruins": return "ember"
 		"quarry": return "iron" if x > 135.0 or z < -60.0 else "copper"
-		"moor": return "iron"
+		"moor", "brim": return "iron"
+		"cove": return "ember"
 	return "copper"
 
 

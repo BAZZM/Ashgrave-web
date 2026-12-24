@@ -1,0 +1,369 @@
+{
+ "quests": {
+  "cove_flock": {
+   "name": "Sheep in a Storm",
+   "act": 2,
+   "order": 1040,
+   "giver": "shep",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:brim_road",
+     "quest:brim_ink",
+     "quest:brim_well",
+     "quest:brim_bear"
+    ]
+   ],
+   "offer": [
+    "Nah then. Sit thee down, brew's on. Had three hundred yows till t'thunder lads came banging their drums.",
+    "Drummers on t'tops, and them pale bastards what hide in t'cracks. Sheep's scattered fro' here to Asgard.",
+    "Batter five on 'em, love. They come down low an' all, cheeky sods. Then me flock might walk home."
+   ],
+   "accept": "I'll sort 'em.",
+   "decline": "Find your own sheep.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "drumlad",
+      "gryker"
+     ],
+     "need": 5,
+     "text": "Put down 5 Thunder Drummers or Gryke Lurkers in Malhollow.",
+     "track": "Batter 5 storm lads",
+     "say": [
+      "The last drum goes flat with a fart of thunder. Somewhere up the fell, a sheep says summat rude."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "shep",
+     "text": "Tell Shep Arkwright the storm lads are sorted.",
+     "track": "Tell Shep",
+     "say": [
+      "Five? Ey up. I've had one yow back already. It's not mine, but I'm not telling."
+     ]
+    }
+   ],
+   "finish": [
+    "Tha's a good 'un. Get that down thi neck: it's mostly tea."
+   ],
+   "reward": {
+    "gold": 550,
+    "xp": {
+     "slaying": 650,
+     "guard": 300
+    },
+    "mats": {
+     "tonic": 3,
+     "ember_ore": 2
+    }
+   },
+   "journal": "You battered the storm lads for Shep Arkwright. One sheep came home. It is somebody else's."
+  },
+  "cove_foss": {
+   "name": "Tribute to the Foss",
+   "act": 2,
+   "order": 1050,
+   "giver": "jenny",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:brim_road",
+     "quest:brim_ink",
+     "quest:brim_well",
+     "quest:brim_bear"
+    ]
+   ],
+   "offer": [
+    "Kneel. Or don't, me knees are shot an' all. I am Jenny, Queen under the Foss, older than thi nan's nan.",
+    "Once, mortals brought me gold, mead and virgins. Now I get crisp packets. It's a bloody disgrace.",
+    "Bring us a proper tribute: two cinderfish, three ashbloom, three marigold. And wipe thi feet."
+   ],
+   "accept": "Aye, your Majesty.",
+   "decline": "Get your own tea.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "jenny",
+     "mats": {
+      "cinderfish": 2,
+      "ashbloom": 3,
+      "marigold": 3
+     },
+     "text": "Bring Queen Jenny 2 cinderfish, 3 ashbloom and 3 marigold.",
+     "track": "Bring 2 cinderfish, 3+3 blooms",
+     "say": [
+      "Acceptable. The fish is a bit gobby, but we've had worse at this court. We've married worse."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "jenny",
+     "choices": [
+      [
+       "Here's 200 on top, your Maj.",
+       "paid",
+       [
+        "gold>=200"
+       ]
+      ],
+      [
+       "That's thi lot, love.",
+       "tight"
+      ]
+     ],
+     "reply": {
+      "paid": [
+       "Oh, tha charmer. Here, a wolf pelt. Fella what wore it tried it on wi' me. Don't ask."
+      ],
+      "tight": [
+       "Tight as a duck's arse. So noted in the royal ledger, under Bellends."
+      ]
+     },
+     "text": "Decide whether to add garlic to Queen Jenny's tribute.",
+     "track": "Finish the tribute",
+     "say": [
+      "Now then. A queen never asks for garlic. A queen stares at thi purse till summat happens."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:cove_foss=paid",
+       "Tha may call me Jen. Once. Quietly."
+      ]
+     ],
+     "else": "The court thanks thee. The court is me and a frog."
+    }
+   ],
+   "reward": {
+    "gold": 600,
+    "xp": {
+     "sorcery": 600,
+     "alchemy": 400
+    },
+    "mats": {
+     "ember_glass": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:cove_foss=paid",
+      "You paid tribute to Queen Jenny, fish, flowers and garlic. You may call her Jen. Once."
+     ]
+    ],
+    "else": "You paid tribute to Queen Jenny and not a clove more. The royal ledger has you under Bellends."
+   }
+  },
+  "cove_scar": {
+   "name": "Up the Scar",
+   "act": 2,
+   "order": 1060,
+   "giver": "tup",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:brim_road",
+     "quest:brim_ink",
+     "quest:brim_well",
+     "quest:brim_bear"
+    ]
+   ],
+   "offer": [
+    "OI. Tha looks soft. See that crack in t'world? Thor did that wi' one swing, pissed, aiming for his mate.",
+    "Gordle Scar. Watter coming down, rock going up. Me goats do it backwards. Me nan does it wi' a hip.",
+    "Get to t'mouth on it, then get theesen up to t'Pavement. Bet tha bottles it, tha wet lettuce."
+   ],
+   "accept": "Watch me.",
+   "decline": "I've got a bad knee.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "scar",
+     "text": "Go to the mouth of Gordle Scar.",
+     "track": "Get to Gordle Scar",
+     "say": [
+      "The walls close in and the sky shrinks to a strip. The waterfall roars summat that sounds like WANKER."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "pavement",
+     "text": "Climb out of the Scar and on to the Pavement on top.",
+     "track": "Climb to the Pavement",
+     "say": [
+      "Over the last lip on your belly. Flat white stone, big cracks, and a wind that nicks your eyebrows."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tup",
+     "text": "Go back down and tell Mad Tup you climbed the Scar.",
+     "track": "Brag to Mad Tup",
+     "say": [
+      "Tha did it wi' both legs? Show-off. I've got a goat up there what still can't get down."
+     ]
+    }
+   ],
+   "finish": [
+    "Right. Tha's an honorary goat now. It's not an honour, it's just what tha is."
+   ],
+   "reward": {
+    "gold": 650,
+    "xp": {
+     "agility": 800,
+     "foraging": 300
+    },
+    "mats": {
+     "tonic": 3
+    }
+   },
+   "journal": "You climbed Gordle Scar for Mad Tup's dare. You are now an honorary goat."
+  },
+  "cove_bird": {
+   "name": "The Peregrine",
+   "act": 2,
+   "order": 1070,
+   "giver": "jenny",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:brim_road",
+     "quest:brim_ink",
+     "quest:brim_well",
+     "quest:brim_bear"
+    ]
+   ],
+   "offer": [
+    "There's a bird on me roof. Not a bird. A lass in a falcon mask what drank a storm and kept it down.",
+    "Odin's ravens won't fly past her. She stoops off t'sky faster than gossip, and she's had all me pigeons.",
+    "She's up on t'Pavement. Climb up and clip her wings, or she'll have the whole Dale. Then me."
+   ],
+   "accept": "I'll have her.",
+   "decline": "Sounds like your problem.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "peregrine"
+     ],
+     "need": 1,
+     "text": "Face The Peregrine on the Pavement, on top of the Cove.",
+     "track": "Face The Peregrine",
+     "say": [
+      "The Peregrine hits the limestone on her arse. The thunder stops mid-word. She glares through the mask."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "jenny",
+     "choices": [
+      [
+       "Let her fly. No more pigeons.",
+       "spared"
+      ],
+      [
+       "Take her sky off her.",
+       "struck"
+      ]
+     ],
+     "reply": {
+      "spared": [
+       "Mercy. Disgusting. Fine: she swears on her eggs to leave me pigeons be, and guard me roof."
+      ],
+      "struck": [
+       "Then the storm goes back up where she nicked it. She can walk home like the rest of us."
+      ]
+     },
+     "text": "Tell Queen Jenny what becomes of The Peregrine.",
+     "track": "Decide the Peregrine's fate",
+     "say": [
+      "She's grounded, feathers everywhere, calling thee every name. So. Does she keep her sky or not?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:cove_bird=spared",
+       "She sits on t'Cove at dusk and shrieks TWAT at passers-by. Best guard I've had."
+      ]
+     ],
+     "else": "Sky's quiet. Pigeons are smug. I almost miss the mardy cow."
+    }
+   ],
+   "reward": {
+    "gold": 1000,
+    "xp": {
+     "slaying": 800,
+     "guard": 450,
+     "sorcery": 400
+    },
+    "mats": {
+     "cinder": 6,
+     "crown_shard": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:cove_bird=spared",
+      "You grounded The Peregrine and let her fly again. She guards the Cove and swears at people."
+     ]
+    ],
+    "else": "You grounded The Peregrine for good and gave the storm back to the sky."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {
+  "The Peregrine": {
+   "intro": "Look up, dickhead.",
+   "again": "Back? I've not even finished laughing.",
+   "enrage": "RIGHT. FROM THE TOP OF THE SKY, THEN!",
+   "death": "...Who put the ground there?"
+  }
+ },
+ "idle": {
+  "shep": {
+   "if": [
+    [
+     "quest:cove_flock",
+     "Still counting. Keep nodding off at seven. Brew?"
+    ]
+   ],
+   "else": "Kettle's on. Kettle's allus on. Last time it went off, a god knocked."
+  },
+  "jenny": {
+   "if": [
+    [
+     "quest:cove_bird",
+     {
+      "if": [
+       [
+        "flag:cove_bird=spared",
+        "Me pigeons are back. So is the shrieking. Swings and roundabouts."
+       ]
+      ],
+      "else": "Quiet reign, this. Boring as fuck. I love it."
+     }
+    ]
+   ],
+   "else": "We are not amused. We are a bit damp."
+  },
+  "tup": {
+   "if": [
+    [
+     "quest:cove_scar",
+     "Do it again. In t'dark. Wi' a goat up thi jumper."
+    ]
+   ],
+   "else": "Goats don't look down. Goats don't look owt. Thick as mince, and twice as brave as thee."
+  }
+ }
+}

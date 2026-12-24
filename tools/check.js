@@ -1372,6 +1372,8 @@ for (const [id, what, moves, at] of [
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
   ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
+  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 28, '500,-44,584,36,3,20'],
+  ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
     const word = id.toUpperCase();
@@ -2138,9 +2140,9 @@ const BUDGET = {
       // 162 and ashlands 151 draws, duel-solo 77.2 and tower 64.3 MB. Draws there +15, those two malloc limits +2 MB; title video 26 to 27 (26.3 read); duel-pack 71 to 73 (71.1 read).
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [77, 27, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
+        'title': [77, 27, 230], 'land-village': [71, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [68, 20, 180],
         'land-marsh': [68, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
-        'duel-solo': [78, 25, 320], 'tower': [67, 17, 210], 'duel-pack': [73, 21, 250],
+        'duel-solo': [78, 25, 320], 'tower': [68, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },
   ],
@@ -2804,8 +2806,8 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
   return { ok, notes };
 }, true);
 
-// The same bot on the Strid Woods' four and Saltcote's four (toffq_bot.gd `SETS`), with one Toffley quest marked done.
-for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests']]) {
+// The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
+for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought']]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;

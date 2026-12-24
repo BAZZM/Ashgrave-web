@@ -1,0 +1,405 @@
+{
+ "quests": {
+  "brim_road": {
+   "name": "The Crow Road",
+   "act": 2,
+   "order": 1000,
+   "giver": "nipper",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Eh up, short-arse. See them rocks? Giants stacked 'em, got bored, and fucked off to Valhalla for their tea.",
+    "Crow Road goes up 'em. Needle, t'Eagle, then the Idol. Crows' own path, that. Me cousin did it in clogs.",
+    "Bet tha can't. There's stashes up top, an' all. Go on, or are tha scared of a bit o' gritstone, tha big jessie?"
+   ],
+   "accept": "Hold my clogs.",
+   "decline": "I like the ground.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "needle",
+     "text": "Start the Crow Road at the Needle, south of the hermits' camp.",
+     "track": "Find the Needle",
+     "say": [
+      "The Needle. It points at heaven like it's got a complaint. A crow looks down at you and laughs, the feathery twat."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "cragrat",
+      "crowlad"
+     ],
+     "need": 4,
+     "text": "Knock 4 Crag Rats or Crow Lads off the Crow Road.",
+     "track": "Clear 4 off the Crow Road",
+     "say": [
+      "The last one goes over the edge shouting summat about his mam. The road's clear. Now for the Idol."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "idol",
+     "text": "Go on to the Idol, the great rock balanced on a tiny neck.",
+     "track": "Get to the Idol",
+     "say": [
+      "Two hundred ton of god's own head on a neck like a pint glass. It wobbles. It does not. It definitely wobbles."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nipper",
+     "text": "Go back and tell the Crag Nipper you did the Crow Road.",
+     "track": "Brag to the Crag Nipper",
+     "say": [
+      "Tha did it? Tha never. ...Shit. Tha did. Right, well, I did it first. Backwards. Wi' me eyes shut."
+     ]
+    }
+   ],
+   "finish": [
+    "Tha's all right, thee. Don't tell nobody I said that or I'll bite thi."
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "agility": 450,
+     "slaying": 180
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You did the Crow Road for the Crag Nipper. The Nipper claims to have done it first, backwards, with no eyes."
+  },
+  "brim_ink": {
+   "name": "Ink for the Desk",
+   "act": 2,
+   "order": 1010,
+   "giver": "scrawl",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Hush. Brush is wet. This rock is a desk; a god of letters sat here and wrote the first rude word on t'world.",
+    "My charms keep the tengu off. No ink, no charms. No charms, and some crow-faced prick shits on my futon.",
+    "Two rook feathers for quills, three cinders for black, three bogroot to bind it. Fetch 'em, there's a love."
+   ],
+   "accept": "I'll get your ink.",
+   "decline": "Buy a biro.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "scrawl",
+     "mats": {
+      "rook_feather": 2,
+      "cinder": 3,
+      "bogroot": 3
+     },
+     "text": "Bring Brother Scrawl 2 rook feathers, 3 cinders and 3 bogroot.",
+     "track": "Bring 2 feathers, 3 cinder, 3 bogroot",
+     "say": [
+      "Lovely. Grind, spit, stir. Now take this pot to t'springs and warm it in the yellow water. Don't drink it."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "springs",
+     "text": "Warm the ink pot in the yellow water of the Brimstone Springs.",
+     "track": "Warm the ink at the springs",
+     "say": [
+      "The ink hisses, stinks of bad eggs, and writes KNOBHEAD on the inside of the pot all by itself. It's ready."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "scrawl",
+     "text": "Carry the hot ink back to Brother Scrawl.",
+     "track": "Return the ink to Scrawl",
+     "say": [
+      "Feel that? Power. One stroke o' this and Fujin himself would trip on his own wind-bag. Sit still."
+     ]
+    }
+   ],
+   "finish": [
+    "There. A charm on thi back. It says PROTECT THIS DAFT SOD. It's very old magic."
+   ],
+   "reward": {
+    "gold": 360,
+    "xp": {
+     "sorcery": 420,
+     "alchemy": 260
+    },
+    "mats": {
+     "ember_ore": 2
+    }
+   },
+   "journal": "You fetched feathers, cinders and bogroot for Brother Scrawl's charm ink. He wrote summat rude and holy on your back."
+  },
+  "brim_well": {
+   "name": "Set in Stone",
+   "act": 2,
+   "order": 1020,
+   "giver": "shipton",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Come 'ere, I seen thee coming. Seen it last Tuesday. Me watter turns owt to stone: hats, cats, one bailiff.",
+    "I were born in a cave in a thunderstorm, nose first. The Norns took one look and said she'll do, she's mouthy.",
+    "Fetch two pike, three hides and four bones. Hang 'em in me springs, and I'll tell thee what's coming."
+   ],
+   "accept": "Tell me my future.",
+   "decline": "I'd rather not know.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "shipton",
+     "mats": {
+      "pike": 2,
+      "hide": 3,
+      "bone": 4
+     },
+     "text": "Bring Mam Shipton 2 pike, 3 hides and 4 bones.",
+     "track": "Bring 2 pike, 3 hides, 4 bones",
+     "say": [
+      "Grand. Bit whiffy. Go hang 'em on the line under the drip, and don't stand there gawping or tha'll set."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "springs",
+     "text": "Hang Shipton's things under the drip at the Brimstone Springs.",
+     "track": "Hang them in the springs",
+     "say": [
+      "Drip. Drip. The pike goes grey and hard with its gob open, like a bloke who's just seen the price of ale."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "shipton",
+     "choices": [
+      [
+       "Here's 150. Give me the whole lot.",
+       "paid",
+       [
+        "gold>=150"
+       ]
+      ],
+      [
+       "Keep it. Free bit will do.",
+       "tight"
+      ]
+     ],
+     "reply": {
+      "paid": [
+       "Right. When the Idol nods, the bear shall dance. When the bear stops, the crows come home to roost on thee.",
+       "And tha'll die... eventually. Here, sommat to be going on wi'. Ember glass. Don't say I never give thee owt."
+      ],
+      "tight": [
+       "Free bit: a tall dark stranger will batter thee. That's it. Tight get. Shut the gate on thi way out."
+      ]
+     },
+     "text": "Hear Mam Shipton's prophecy, and pay for all of it or not.",
+     "track": "Hear the prophecy",
+     "say": [
+      "Stone, the lot. Now then. Prophecy. The free bit's short and the dear bit's got weather in it."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:brim_well=paid",
+       "The pike sits on her mantel. She calls it Keith. It's the best prophecy-pike in t'Ridings."
+      ]
+     ],
+     "else": "She keeps thi stone pike. Call it a tip."
+    }
+   ],
+   "reward": {
+    "gold": 420,
+    "xp": {
+     "foraging": 300,
+     "cooking": 240
+    },
+    "mats": {
+     "tonic": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:brim_well=paid",
+      "You turned pike, hide and bone to stone for Mam Shipton and paid for the whole prophecy. Keith the pike approves."
+     ]
+    ],
+    "else": "You turned pike, hide and bone to stone for Mam Shipton and took the free prophecy. It was mostly abuse."
+   }
+  },
+  "brim_bear": {
+   "name": "The Dancing Bear",
+   "act": 2,
+   "order": 1030,
+   "giver": "shipton",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "There's a hermit under the Idol in a bear's head. Big Bruno. Danced for the mountain kami to keep it asleep.",
+    "Forty year he danced, lovely and slow. Now the tengu have piped him a new tune and he can't bloody stop.",
+    "Every stomp, that rock nods. If it nods off its neck we're all jam. Go and sit him down, one road or t'other."
+   ],
+   "accept": "I'll cut in.",
+   "decline": "I don't dance.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "dancing_bear"
+     ],
+     "need": 1,
+     "text": "Face the Dancing Bear under the Idol.",
+     "track": "Face the Dancing Bear",
+     "say": [
+      "The Bear drops to his arse under the Idol. Feet still twitching to it. Behind the mask, an old man, crying."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "shipton",
+     "choices": [
+      [
+       "Stop the tune. Let him live.",
+       "spared"
+      ],
+      [
+       "End his dance.",
+       "struck"
+      ]
+     ],
+     "reply": {
+      "spared": [
+       "Then I'll bung his lugs wi' wax and feed him broth. He can dance again when he's learnt some taste."
+      ],
+      "struck": [
+       "Then he's done. Forty year. I'll set his clogs in the watter, so they last as long as the rock does."
+      ]
+     },
+     "text": "Tell Mam Shipton what becomes of the Dancing Bear.",
+     "track": "Decide the Bear's fate",
+     "say": [
+      "He's sat. Tune's still in him, mind. I can stopper his ears, or tha can finish it. Tha beat him. Tha says."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:brim_bear=spared",
+       "He's up and about. Waltzes wi' me of a Sunday. Treads on me bunions, the great lump."
+      ]
+     ],
+     "else": "Idol's stopped nodding. Quiet up there now. Too quiet, if tha asks me."
+    }
+   ],
+   "reward": {
+    "gold": 600,
+    "xp": {
+     "slaying": 460,
+     "guard": 220,
+     "sorcery": 200
+    },
+    "mats": {
+     "cinder": 4,
+     "crown_shard": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:brim_bear=spared",
+      "You sat the Dancing Bear down and Mam Shipton stoppered his ears. The Idol holds still."
+     ]
+    ],
+    "else": "You ended the Dancing Bear's dance. His clogs hang in the springs, turning slowly to stone."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {
+  "The Dancing Bear": {
+   "intro": "Dance wi' me, petal!",
+   "again": "Back for another turn? Get thi clogs on!",
+   "enrage": "FASTER! THE PIPES SAY FASTER!",
+   "death": "...Has the music stopped?"
+  }
+ },
+ "idle": {
+  "scrawl": {
+   "if": [
+    [
+     "quest:brim_ink",
+     "Charm's holding. Don't wash thi back. Ever. I mean it."
+    ]
+   ],
+   "else": "Shh. I'm writing. Been on this one word since the Heian. It's a bastard to spell."
+  },
+  "nipper": {
+   "if": [
+    [
+     "quest:brim_road",
+     "Do it again, then. Bet tha can't do it twice. Bet. Tha. Can't."
+    ]
+   ],
+   "else": "What you looking at? Never seen a kid sat on a god's arse before?"
+  },
+  "shipton": {
+   "if": [
+    [
+     "quest:brim_bear",
+     {
+      "if": [
+       [
+        "flag:brim_bear=spared",
+        "Bruno's asleep. Snores like a landslide. Ta for that, love."
+       ]
+      ],
+      "else": "I seen thee coming again. Still can't stop thee. Wipe thi feet."
+     }
+    ]
+   ],
+   "else": "Carriages wi' no horses, and a pie that costs a week's garlic. That's coming, that. Brace thisen."
+  }
+ }
+}

@@ -28,6 +28,8 @@ const STEP_TOWN := 7
 const STEP_TOFF := 9
 const STEP_STRID := 31
 const STEP_SALT := 32
+const STEP_BRIM := 41
+const STEP_COVE := 42
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -37,6 +39,8 @@ const TABLES := {
 	"ashlands": [["dead", 0.14], ["rock", 0.1], ["tnode", 0.05], ["rnode", 0.04], ["herb", 0.035], ["foe", 0.06]],
 	"dale": [["tree", 0.3], ["tnode", 0.06], ["herb", 0.06], ["rock", 0.02], ["beast", 0.03]],
 	"strid": [["tree", 0.24], ["rock", 0.04], ["tnode", 0.05], ["herb", 0.05], ["foe", 0.03], ["beast", 0.02]],
+	"cove": [["rock", 0.1], ["tree", 0.04], ["rnode", 0.04], ["herb", 0.04], ["foe", 0.05], ["beast", 0.02]],
+	"brim": [["rock", 0.16], ["tree", 0.05], ["rnode", 0.05], ["herb", 0.03], ["foe", 0.05]],
 	"moor": [["rock", 0.12], ["dead", 0.03], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.04], ["beast", 0.015]],
 }
 
@@ -470,6 +474,10 @@ func _do_step(step: Array) -> void:
 			(load("res://scripts/overworld_canopy.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_CROWN:
 			(load("res://scripts/overworld_crown.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_COVE:
+			_cove().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_BRIM:
+			_brim().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_SALT:
 			_salt().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_STRID:
@@ -536,6 +544,10 @@ func _step_ground() -> void:
 		steps.append([STEP_SALT])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_STRID])
+	if origin.x + Land.CHUNK > Land.BRIM_X:
+		steps.append([STEP_BRIM])
+	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
+		steps.append([STEP_COVE])
 	steps.append([STEP_BATCH])
 
 
@@ -554,6 +566,22 @@ static func _salt() -> GDScript:
 
 
 static var _strid_script: GDScript
+static var _brim_script: GDScript
+static var _cove_script: GDScript
+
+
+## Malhollow's cliffs, gorge and people (overworld_cove.gd), loaded when a chunk of that corner is first built.
+static func _cove() -> GDScript:
+	if _cove_script == null:
+		_cove_script = load("res://scripts/overworld_cove.gd")
+	return _cove_script
+
+
+## Brimstone Rocks' towers, camp and springs (overworld_brim.gd), loaded when a chunk of that land is first built.
+static func _brim() -> GDScript:
+	if _brim_script == null:
+		_brim_script = load("res://scripts/overworld_brim.gd")
+	return _brim_script
 
 
 ## The Strid Woods' buildings and rocks (overworld_strid.gd), loaded when a chunk of that corner is first built.
@@ -597,6 +625,10 @@ func _step_row(cz: int) -> void:
 		if p.x > Land.EAST_X and not (_strid() if p.y < Land.EAST_Z else _toff()).open(p):
 			continue
 		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _salt().open(p):
+			continue
+		if p.x > Land.BRIM_X - 8.0 and not _brim().open(p):
+			continue
+		if p.x > Land.STRID_X - 8.0 and p.y < Land.EAST_Z and not _cove().open(p):
 			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue

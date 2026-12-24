@@ -16,7 +16,7 @@ const SLIP_MIN := 45.0
 const SLIP_FLOOR := 1
 const SLIP_TEND := 5
 const SLIP_ENTER := 2.0  # seconds inside before it slips: past the border, and the region's name shown
-const REGIONS := ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "moor", "strid"]
+const REGIONS := ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands", "moor", "strid", "brim", "cove"]
 
 var ow: Overworld
 var _slip_s := SLIP_MIN * 60.0

@@ -89,6 +89,12 @@ func run() -> void:
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--salt")):
 		await (load("res://scripts/salt_bot.gd") as GDScript).new(bots, ow).run()  # Saltcote's pictures and walks
 		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--cove")):
+		await (load("res://scripts/cove_bot.gd") as GDScript).new(bots, ow).run()  # Malhollow's pictures and climbs
+		return
+	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--brim")):
+		await (load("res://scripts/brim_bot.gd") as GDScript).new(bots, ow).run()  # Brimstone Rocks' pictures and climbs
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--strid")):
 		await (load("res://scripts/strid_bot.gd") as GDScript).new(bots, ow).run()  # the Strid Woods' pictures and climbs
 		return

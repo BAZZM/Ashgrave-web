@@ -1,7 +1,7 @@
 extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
-## `--questbot=strid` and `--questbot=salt` walk the Strid Woods' and Saltcote's four the same way (`SETS`).
+## `--questbot=strid`, `salt`, `brim` and `cove` walk the Strid Woods', Saltcote's, Brimstone Rocks' and Malhollow's four the same way (`SETS`).
 ## Each quest is taken from its giver, every step done through the game's own hooks, and the reward read back from
 ## the save. The hero walks the roads by the real movement code (overworld_guide.gd's route), presses E at people and
 ## fights real duels with nothing cut from the foe or added to the hero. The shortcuts: the materials a bring step
@@ -21,9 +21,16 @@ const SETS := {
 		# Ways round the mill, tried when the route runs into it: out of the passage and round its west end to the weir,
 		# and back from the weir to the yard.
 		"round": [[Vector2(406, -8), Vector2(390, -10), Vector2(387, -4)], [Vector2(387, -4), Vector2(390, -10), Vector2(404, -12)]]},
+	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
+		"land": [466, 620, -60, 200, "brim"],
+		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
+		"round": [[Vector2(532, 22), Vector2(546, 14), Vector2(556, 3), Vector2(556, -8)], [Vector2(556, -8), Vector2(556, 3), Vector2(546, 14), Vector2(532, 22)]]},
+	# `cliff`: the routes do not climb, so a walk between the foot and the top of the Cove is skipped (the hero is set down).
+	"cove": {"order": ["cove_flock", "cove_foss", "cove_scar", "cove_bird"], "boss": "peregrine", "place": "pavement",
+		"land": [350, 620, -205, -76, "cove"], "cliff": true},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
-const CHOICE_GOLD := {"salt_ale": {"grass": 200}}
+const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"
@@ -155,6 +162,11 @@ func _go(id: String, stop := 6.0) -> void:
 	# The crag stands between the road below it and the moor behind: a player goes round its east end, and the routes
 	# (overworld_guide.gd) know water and walls, not rock.
 	var here := _xz(ow.hero_pos)
+	if SETS[set_name].get("cliff", false) and absf(Land.walk_height(here.x, here.y) - Land.walk_height(to.x, to.y)) > 8.0:
+		print("TOFFQ climb skipped, set down at %s" % id)
+		bots._ar_put(Vector3(to.x + 3.0, 0, to.y))
+		await bots._ar_ready(ow.hero_pos)
+		return
 	if range(33).any(func(i: int) -> bool: return CRAG.has_point(here.lerp(to, i / 32.0))):
 		var round_: Array = [Vector2(422, 134), Vector2(422, 163)]
 		if here.y > CRAG.get_center().y:
@@ -305,7 +317,7 @@ func _snap(r: Dictionary) -> Dictionary:
 func _paid(id: String, before: Dictionary) -> void:
 	var r: Dictionary = Quests.QUESTS[id].reward.duplicate()
 	var extra := int((CHOICE_GOLD.get(id, {}) as Dictionary).get(str(Run.data.flags.get(id, "")), 0))
-	if extra > 0:
+	if extra != 0:
 		r["gold"] = int(r.get("gold", 0)) + extra
 	if r.has("item"):
 		_need(Run.data.inventory.has(r.item), "%s gave the %s" % [id, r.item])
@@ -381,6 +393,9 @@ func run() -> void:
 	var order: Array = SETS[set_name].order
 	if set_name != "toff":
 		Run.data.quests["toff_hat"] = {"step": Quests.QUESTS["toff_hat"].steps.size(), "count": 0, "done": true}
+		Quests.touch()
+	if set_name == "cove":  # its gate: any one Brimstone quest
+		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
 	_g = (load("res://scripts/overworld_guide.gd") as GDScript).new(Node3D.new())
 	print("TOFFQ start test=%s combat=%d pick=%d quality=%s" % [Run.test_start, Run.combat_level(), bots._qb_pick, Run.quality_level()])
