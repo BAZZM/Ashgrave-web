@@ -89,7 +89,7 @@ f3={"start":{"room":"hd3_hub","pos":[0,5],"yaw":0},
  {"id":"hd3_dead","type":"foe","kind":"keeper","room":"hd3_mute","pos":[3,-4],"name":"The Sworn Stick","hp":1.6,"dmg":1.15},
  {"id":"hd3_hide_chest","type":"chest","gold":110,"room":"hd3_range","pos":[-9,9.6],"yaw":180,"mats":{"iron_ore":3}},
  {"id":"hd3_brass","type":"chest","gold":240,"room":"hd3_vault","pos":[-6.6,0],"vault":True,"yaw":90,"mats":{"iron_ore":6,"oak_log":3}},
- {"id":"hd3_thunder","type":"foe","kind":"brute","room":"hd3_drum","pos":[0,-2.7],"name":"Old Thunderhide","notice":30,"rank":"guardian","hp":4.4,"dmg":1.0},
+ {"id":"hd3_thunder","type":"foe","kind":"brute","room":"hd3_drum","pos":[0,-2.7],"name":"Old Thunderhide","notice":30,"rank":"guardian","hp":5.4,"dmg":1.0},
  {"id":"hd3_out","type":"exit","room":"hd3_drum","pos":[0,-14.2],"opens_on":["foe:hd3_thunder"],"hint":"Not while Old Thunderhide keeps the beat."}],
 "pieces":[
  {"id":"hd3_seam","type":"gather","side":True,"role":"free","kind":"mine","level":12,"work":7,"link":"hd3_l3","room":"hd3_court","pos":[0,10.9],"label":"The cracked wall"},

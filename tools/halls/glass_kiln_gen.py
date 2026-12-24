@@ -125,7 +125,7 @@ f3={"start":{"room":"gk3_rest","pos":[0,5],"yaw":0},
   foe("gk3_gb","brute","gk3_slag",[3,1],2.8,1.5,name="Slag Raker",role="striker"),
   {"id":"gk3_gchest","type":"chest","gold":260,"room":"gk3_slag","pos":[9.8,6],"yaw":-90,"opens_on":["foe:gk3_ga","foe:gk3_gb"],"hint":"Not while the pit is raked.","mats":{"ember_ore":3,"cinder":1}},
   foe("gk3_annealer","pyre","gk3_ring",[0,-3],2.9,1.0,rank="elite",name="The Annealer",role="striker"),
-  foe("gk3_blower","pyre","gk3_kiln",[0,-2.7],4.2,0.8,rank="guardian",name="The Glassblower",notice=30),
+  foe("gk3_blower","pyre","gk3_kiln",[0,-2.7],4.2,1.1,rank="guardian",name="The Glassblower",notice=30),
   {"id":"gk3_out","type":"exit","room":"gk3_kiln","pos":[0,-14.2],"opens_on":["foe:gk3_blower"],"hint":"Not while the Glassblower has breath."},
   {"id":"gk3_vchest","type":"chest","gold":380,"vault":True,"room":"gk3_vault","pos":[0,4.6],"yaw":180,"mats":{"ember_ore":5,"cinder":3}}],
  "pieces":[
@@ -211,7 +211,7 @@ get(f3,"links","gk3_n1")["door"]["hint"]="Two bars. One is the damper's, past th
 get(f3,"rooms","gk3_wicks")["pillars"]=False
 piece(f3,{"id":"gk3_veil","type":"shards","role":"twist","room":"gk3_wicks","pos":[-9,0],"rect":[30.5,0,20,18],"lines":[10.0]})
 b=get(f3,"rooms","gk3_kiln")["laws"][0]
-b["guard"]=5.4
+b["guard"]=6.8
 get(f3,"ents","gk3_blower")["hp"]=4.8
 
 kiln={"name":"The Glass Kiln","level":24,"needs":{"blade":24,"guard":20,"agility":16},"strikes":"ember","par":1300,"fall_hurt":0.15,
