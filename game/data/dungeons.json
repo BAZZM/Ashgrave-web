@@ -1576,7 +1576,7 @@
       {"id": "hd2_b2", "a": "hd2_loft", "b": "hd2_pit", "rect": [32.5, 17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_echo"], "hint": "It plays four, then waits for four.", "axis": "z"}},
       {"id": "hd2_b3", "a": "hd2_pit", "b": "hd2_mute", "rect": [32.5, -17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["foe:hd2_stamp", "foe:hd2_bone"], "hint": "Not while they stamp.", "axis": "z"}},
       {"id": "hd2_b4", "a": "hd2_mute", "b": "hd2_north", "rect": [17.75, -30.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd2_deaf"], "hint": "Barred from the east side. No lamp in there, only the beat.", "axis": "x"}},
-      {"id": "hd2_l7", "a": "hd2_hub", "b": "hd2_end", "rect": [0, 17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_sign"], "hint": "Four blank charms. The loft's drums called four, and will call again for anyone who asks.", "axis": "z"}},
+      {"id": "hd2_l7", "a": "hd2_hub", "b": "hd2_end", "rect": [0, 17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_sign"], "hint": "Four blank charms. The drums in the Echo Loft, next door, call four, and will call again for anyone who asks.", "axis": "z"}},
       {"id": "hd2_l8", "a": "hd2_north", "b": "hd2_end", "rect": [0, -17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_sign"], "hint": "Barred from the pit side.", "axis": "z"}},
       {"id": "hd2_l3", "a": "hd2_row", "b": "hd2_vault", "rect": [-32.5, 43.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_ropes"], "hint": "Old drum ropes hold the shutter. An axe would clear them.", "axis": "z"}},
       {"id": "hd2_l9", "a": "hd2_north", "b": "hd2_secret", "rect": [0, -43.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_bench"], "hint": "A plain wall, but it hums when the dusty drums are touched.", "axis": "z"}}
@@ -1602,7 +1602,7 @@
       {"id": "hd2_heard", "type": "sleeper", "room": "hd2_court", "foes": ["hd2_woken"], "wakes_on": ["noise:hd2_call"]},
       {"id": "hd2_weight", "type": "gate", "role": "test", "room": "hd2_range", "pos": [10.8, 4.6], "yaw": -90, "label": "The shutter", "weight": 1.0, "swing": 2.4, "link": "hd2_a4"},
       {"id": "hd2_echo", "type": "drum", "role": "test", "room": "hd2_loft", "pos": [5.6, 2], "label": "The echo drums", "phrase": "ULRD", "beat": 0.9, "echo": true},
-      {"id": "hd2_sign", "type": "sign_lock", "role": "test", "room": "hd2_hub", "pos": [0, -8.6], "clue": "drum", "drum": "hd2_echo", "order": "ULRD", "label": "Blank charms"},
+      {"id": "hd2_sign", "type": "sign_lock", "role": "test", "room": "hd2_hub", "pos": [0, -8.6], "clue": "drum", "drum": "hd2_echo", "order": "ULRD", "label": "Blank charms, for the Echo Loft's drums"},
       {"id": "hd2_bench", "type": "drum", "side": true, "role": "free", "room": "hd2_north", "pos": [8.5, 2], "label": "Dusty drums", "phrase": "DRLU", "beat": 0.8, "echo": true}
      ]
     },

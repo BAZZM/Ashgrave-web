@@ -580,6 +580,9 @@ func _process(delta: float) -> void:
 	if bot != null:
 		bot.frame(delta)
 	if duel != null:
+		# A pillar or a post between the duel's camera and its fighters is not drawn while it lasts.
+		if duel.cam != null and is_instance_valid(duel.enemy):
+			build.see_duel(duel.enemy.global_position, duel.cam.global_position, hero.global_position)
 		return
 	_t += delta
 	if not started or hud.screen != "" or _leaving:
@@ -863,10 +866,19 @@ func _open_behind(back: Vector3, far: float, delta: float) -> float:
 	while gone < far:
 		gone += 0.2
 		var next := at + step
-		if plan.ground(next, feet) != Plan.NONE:
+		var leaf := _shut_at(next, feet)
+		if leaf.is_empty() and plan.ground(next, feet) != Plan.NONE:
 			at = next
 			continue
 		open = minf(open, gone)
+		if not leaf.is_empty():
+			# A shut door is a wall across its way: the whole leaf goes, not a round hole in it.
+			var r: Rect2 = leaf.rect
+			if r.size.x < r.size.y and step.x != 0.0:
+				met["x"] = [signf(step.x), r.get_center().x - signf(step.x) * r.size.x * 0.5]
+			elif r.size.x >= r.size.y and step.y != 0.0:
+				met["z"] = [signf(step.y), r.get_center().y - signf(step.y) * r.size.y * 0.5]
+			break
 		# Which wall it was: the axis that alone runs into it. The way goes on along the wall, to find a second one.
 		var in_x := plan.ground(Vector2(next.x, at.y), feet) == Plan.NONE
 		var in_z := plan.ground(Vector2(at.x, next.y), feet) == Plan.NONE
@@ -891,6 +903,14 @@ func _open_behind(back: Vector3, far: float, delta: float) -> float:
 
 
 ## Where floor ends between `at` and `at + step`.
+## The shut door standing at `q`, or {}.
+func _shut_at(q: Vector2, feet: float) -> Dictionary:
+	for s: Dictionary in plan.solids:
+		if s.on and plan.links.has(s.id) and feet > float(s.y) - 0.2 and feet < float(s.y) + float(s.h) and (s.rect as Rect2).has_point(q):
+			return s
+	return {}
+
+
 func _wall_at(at: Vector2, step: Vector2, feet: float) -> Vector2:
 	var k := 0.5
 	for i in 4:
@@ -1001,6 +1021,8 @@ func _check_surroundings(dt: float) -> void:
 ## The first time a kind of piece is met in this save, one line says which of the fight's habits it wants (dungeons.json
 ## `lessons`), never the answer. Told once (`taught` in the save).
 func _teach(p: Piece) -> void:
+	if p.solved():
+		return  # nothing is left of it to learn from (a line cut short by its own fight would come up after it)
 	var lessons := Content.dict("dungeons", "lessons")
 	for kind: String in [str(p.data.type)] + (["weights"] if p.data.has("weights") else []):
 		if not lessons.has(kind) or ui.lesson_on():
@@ -1010,7 +1032,7 @@ func _teach(p: Piece) -> void:
 		if Run.halls().taught.has(kind):
 			continue
 		Run.halls().taught[kind] = true
-		ui.lesson(str(lessons[kind]))
+		ui.lesson(str(lessons[kind]), kind)
 		print("HALL LESSON %s" % kind)
 
 
@@ -1182,6 +1204,10 @@ func _start_duel(e: Dictionary) -> void:
 		_grab.on_cancel()
 	stick = Vector2.ZERO
 	stand_still()
+	# A first-time line that came up as the fight did is told again at the next such piece, not after the fight.
+	var unread: String = ui.lesson_cut()
+	if unread != "" and Run.halls().get("taught") is Dictionary:
+		Run.halls().taught.erase(unread)
 	build.see_through(hero_pos, hero_pos, Vector3.BACK, _cuts, 0.0)
 	hero.set_walk(0.0)
 	hero.set_pace(1.0)
