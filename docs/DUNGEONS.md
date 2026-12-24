@@ -743,7 +743,7 @@ mends; then again with wrong cuts first.
 hall of the parry as rhythm: war drums that are met beat for beat, and fights that a drum keeps. Kit `drum` (red lacquer,
 brass, indigo plaster). The average robot clears it in about 13 minutes (792 s, 21 failed tries, no duel lost), the perfect one in 6; `par` is 1200.
 
-Three floors, each on a plan of its own (10, 11 and 10 rooms; `tools/halls/hollow_drum_gen.py` writes floors 2 and 3, so a
+Three floors, each on a plan of its own (10, 11 and 10 rooms; `tools/halls/hollow_drum_gen.py` writes all three, so a
 plan can be changed there):
 
 | Floor | Plan | What is there |
