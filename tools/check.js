@@ -1258,7 +1258,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
@@ -1401,7 +1401,7 @@ scenario('walk', "a clan camp's height: the stairs, the fighting step behind sto
   const relay = await ctx.newRelay();
   const notes = [];
   let ok = true;
-  for (const [wall, moves] of [['rampart', 12], ['bastion', 13]]) {
+  for (const [wall, moves] of [['palisade', 11], ['rampart', 12], ['bastion', 13]]) {
     const c = await ctx.client(wall);
     c.stopRe = /^WALK (done|fail)/;
     await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--walk', `--walk-wall=${wall}`], [relay.url]);

@@ -562,6 +562,10 @@ func _show(delta: float) -> void:
 			rules.rep.seen.append(p.name)
 		var fig: FighterVisual = _figs[id]
 		var moving := was != now
+		# Up on a fighting step (camp_sim.gd `_post`): the figure climbs and comes down at a jump's pace.
+		var lift := move_toward(float(fig.get_meta("lift", 0.0)), int(p.get("up", 0)) * 0.01, delta * 5.0)
+		fig.set_meta("lift", lift)
+		pos.y += lift
 		fig.position = pos
 		if moving:
 			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(-float(now.x - was.x), -float(now.y - was.y)), minf(delta * 10.0, 1.0))
