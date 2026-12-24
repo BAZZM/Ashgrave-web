@@ -222,7 +222,7 @@ static func _ink(p: Vector2, k: int, n: int, g: float, hs: PackedFloat32Array, b
 	# The paint stops short of the land's edge, unevenly, and leaves the paper bare.
 	var rim := minf(minf(p.x - b.position.x, b.end.x - p.x), minf(p.y - b.position.y, b.end.y - p.y))
 	rim = minf(rim, maxf(Land.EAST_X - p.x, p.y - Land.STRID_Z))  # beyond the land there is only scenery
-	rim = minf(rim, maxf(Land.Z_MAX - p.y, minf(p.x - Land.EAST_X, Land.EDGE_X - p.x)))  # south of the old edge only Howarth Edge goes on
+	rim = minf(rim, maxf(Land.Z_MAX - p.y, p.x - Land.EAST_X))  # south of the old edge only Howarth Edge goes on
 	rim += 3.0 * sin(p.x * 0.21 + p.y * 0.13) + 2.0 * sin(p.x * 0.47 - p.y * 0.39)
 	return Color(c, smoothstep(3.0, 11.0, rim))
 

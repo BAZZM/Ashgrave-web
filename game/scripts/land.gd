@@ -84,6 +84,21 @@ const BRIM_Y := 2.0
 const Z_FAR := 340.0
 const EDGE_X := 500.0
 const HOWARTH := Vector2(300, 292)
+## The Three Nabs (24 Dec 2026, docs/NABS.md): the corner south of Brimstone Rocks and east of the Edge (x past EDGE_X, as far
+## as X_MAX and Z_FAR); the game's Three Peaks. Three hills NABS ([middle, radius, height, name]) stand round the village
+## of HAWTON, where the fell race starts and ends at the inn's clock (NAB_CLOCK). The round goes by the cairn on each
+## hill in NAB_ROUND's order and under the middle arch of the viaduct (ARCH_A to ARCH_B, the gate at ARCH_GATE). BOGS
+## ([middle, radius]) are the wet ground that slows a runner. What stands there is overworld_nab.gd's, the race nab_race.gd's.
+const HAWTON := Vector2(524, 302)
+const HAWTON_R := 16.0
+const HAWTON_Y := 13.6
+const NAB_CLOCK := Vector2(519, 296)
+const NABS := [[Vector2(538, 236), 24.0, 15.0, "Whern Nab"], [Vector2(594, 232), 21.0, 18.0, "Pen Nab"], [Vector2(598, 306), 23.0, 13.0, "Ingle Nab"]]
+const ARCH_A := Vector2(546, 268)
+const ARCH_B := Vector2(590, 268)
+const ARCH_GATE := Vector2(568, 268)
+const NAB_ROUND := [Vector2(538, 236), Vector2(594, 232), Vector2(568, 268), Vector2(598, 306)]
+const BOGS := [[Vector2(566, 244), 7.0], [Vector2(584, 286), 6.0], [Vector2(556, 300), 6.5]]
 const STREET_X := 300.0
 const STREET_TOP := 262.0
 const STREET_END := 318.0
@@ -134,6 +149,8 @@ const ROADS := [
 	# head of Howarth's street, and down the street to the valley bottom. (West of the rocks a road runs into the Calf and two cottages.
 	# It must join the other roads: the guide and the quest robot route by them.)
 	[Vector2(390, 128), Vector2(422, 134), Vector2(422, 163), Vector2(346, 204), Vector2(316, 238), Vector2(300, 262), Vector2(300, 318), Vector2(322, 330)],
+	# The Three Nabs: the rim road from the foot of Howarth's street along the moor's south edge to Hawton.
+	[Vector2(322, 330), Vector2(380, 331), Vector2(440, 328), Vector2(490, 320), Vector2(516, 308), Vector2(524, 302)],
 	# The Strid Woods: the pilgrims' road from Verbeia's altar to the priory, the path down to the Strid and on up the
 	# bank to Barden Tower, and the track into the Valley of Desolation.
 	[Vector2(328, -28), Vector2(318, -70), Vector2(300, -100), Vector2(292, -114)],
@@ -191,6 +208,7 @@ const BIOMES := {
 	"dale": {"name": "Wharrdale", "ground": Color("#52703A"), "fog": Color("#8A968C"), "key": Color("#F2E8C6"), "amb": Color("#7E93A0"), "foe": "", "beast": "deer"},
 	"strid": {"name": "The Strid Woods", "ground": Color("#3E5A3C"), "fog": Color("#6E8478"), "key": Color("#E6EBD2"), "amb": Color("#6E8C82"), "foe": "sohei", "alt": "bellman", "beast": "deer"},
 	"edge": {"name": "Howarth Edge", "ground": Color("#4E4654"), "fog": Color("#8E8C98"), "key": Color("#DCDCE6"), "amb": Color("#74748C"), "foe": "gytrash", "alt": "barguest"},
+	"nab": {"name": "The Three Nabs", "ground": Color("#56603E"), "fog": Color("#8E968C"), "key": Color("#F2ECD0"), "amb": Color("#7E8C96"), "foe": "rustler", "alt": "boggart", "beast": "deer"},
 	"brim": {"name": "Brimstone Rocks", "ground": Color("#5E5A44"), "fog": Color("#8C8A7C"), "key": Color("#F2E4C0"), "amb": Color("#7C7E8E"), "foe": "cragrat", "alt": "crowlad"},
 	"cove": {"name": "Malhollow", "ground": Color("#707C6E"), "fog": Color("#9AA6B4"), "key": Color("#EEF0E6"), "amb": Color("#8490A4"), "foe": "drumlad", "alt": "gryker", "beast": "deer"},
 	"moor": {"name": "Baht'at Moor", "ground": Color("#5C4A56"), "fog": Color("#7C7684"), "key": Color("#E8DCD6"), "amb": Color("#77708A"), "foe": "hatless", "alt": "slinger", "beast": "deer"},
@@ -202,7 +220,7 @@ const BIOMES := {
 static var booky := {}
 const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
 const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
-	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46"), "brim": Color("#74783E"), "cove": Color("#7E9A62"), "edge": Color("#6E5E7E")}
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46"), "brim": Color("#74783E"), "cove": Color("#7E9A62"), "edge": Color("#6E5E7E"), "nab": Color("#7C9A4E")}
 const NOTICE := [11.0, 8.0, 5.0, 0.0]
 const LEASH := [30.0, 22.0, 15.0, 0.0]
 
@@ -330,6 +348,17 @@ const PLACES := [
 	{"id": "window", "type": "spot", "pos": Vector2(298.5, 254.5), "label": "The parsonage window", "r": 3.0},
 	{"id": "bull", "type": "spot", "pos": Vector2(292, 316), "label": "The Black Bull", "r": 4.0},
 	{"id": "withens", "type": "spot", "pos": Vector2(452, 246), "label": "Top Withens", "r": 6.0},
+	# The Three Nabs: Hawton and the inn's clock, the timekeeper and the three runners, the cairns and the arches.
+	{"id": "nab_fire", "type": "brazier", "pos": Vector2(528, 306), "label": "Hawton Hearth", "r": 3.0},
+	{"id": "tick", "type": "npc", "pos": Vector2(521.5, 298.5), "label": "Tick", "r": 2.5},
+	{"id": "nab_clock", "type": "spot", "pos": Vector2(519, 296), "label": "The Clocking Inn", "r": 3.5},
+	{"id": "dot", "type": "npc", "pos": Vector2(526, 293), "label": "Dot", "r": 2.5},
+	{"id": "bob", "type": "npc", "pos": Vector2(530, 297), "label": "Bob", "r": 2.5},
+	{"id": "joss", "type": "npc", "pos": Vector2(532, 302), "label": "Joss", "r": 2.5},
+	{"id": "whern", "type": "spot", "pos": Vector2(538, 236), "label": "Whern Nab", "r": 5.0},
+	{"id": "pen", "type": "spot", "pos": Vector2(594, 232), "label": "Pen Nab", "r": 5.0},
+	{"id": "ingle", "type": "spot", "pos": Vector2(598, 306), "label": "Ingle Nab", "r": 5.0},
+	{"id": "arches", "type": "spot", "pos": Vector2(568, 268), "label": "Batty Arches", "r": 6.0},
 	{"id": "desk", "type": "spot", "pos": Vector2(500, -4), "label": "The Writing Desk", "r": 4.0},
 	{"id": "brim_fire", "type": "brazier", "pos": Vector2(497, 3), "label": "Hermits' Fire", "r": 3.0},
 	{"id": "scrawl", "type": "npc", "pos": Vector2(502.5, -1), "label": "Brother Scrawl", "r": 2.5},
@@ -500,7 +529,7 @@ static func biome(x: float, z: float) -> String:
 	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
-		return "edge"
+		return "nab" if wx > EDGE_X + 4.0 else "edge"
 	if wx > BRIM_X + 6.0:
 		return "brim"
 	if wx > EAST_X + 14.0:
@@ -560,6 +589,9 @@ static func height_in(x: float, z: float, b: String) -> float:
 		if z > Z_MAX - 30.0:
 			h -= edge_drop(x, z)
 			h = lerpf(WITHENS_Y, h, smoothstep(WITHENS_R, WITHENS_R + 10.0, Vector2(x, z).distance_to(WITHENS)))
+			if x > EDGE_X - 30.0:
+				h += nab_lift(x, z)
+				h = lerpf(HAWTON_Y, h, smoothstep(HAWTON_R - 6.0, HAWTON_R + 10.0, Vector2(x, z).distance_to(HAWTON)))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
@@ -651,11 +683,34 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 
 
 static func in_bounds(x: float, z: float) -> bool:
-	return x > X_MIN and x < X_MAX and z > Z_MIN and (z < Z_MAX or (x > EAST_X and x < EDGE_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
+	return x > X_MIN and x < X_MAX and z > Z_MIN and (z < Z_MAX or (x > EAST_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
 
 
 ## How far the moor has fallen toward Howarth's valley at a spot: none on the moor top, the whole of it at the valley floor.
 ## The fall begins at the head of the street and further south the further east, so the east of the Edge is all moor.
+## How far the Three Nabs' hills stand over the moor at a point: round-shouldered, walkable all the way up, flat enough
+## on top for a cairn. Wet ground (BOGS) lies a little low.
+static func nab_lift(x: float, z: float) -> float:
+	var up := 0.0
+	var p := Vector2(x, z)
+	for n: Array in NABS:
+		var k := 1.0 - smoothstep(4.0, float(n[1]), p.distance_to(n[0]))
+		up = maxf(up, float(n[2]) * k * k * (3.0 - 2.0 * k))
+	for b: Array in BOGS:
+		up -= 0.5 * (1.0 - smoothstep(float(b[1]) * 0.5, float(b[1]) + 2.0, p.distance_to(b[0])))
+	return up
+
+
+## Whether a spot is in one of the Three Nabs' bogs.
+static func in_bog(x: float, z: float) -> bool:
+	if x < EDGE_X or z < Z_MAX:
+		return false
+	for b: Array in BOGS:
+		if Vector2(x, z).distance_to(b[0]) < float(b[1]):
+			return true
+	return false
+
+
 static func edge_drop(x: float, z: float) -> float:
 	var top := STREET_TOP + maxf(0.0, x - 340.0) * 0.6
 	return (MOOR_RISE - 2.5) * clampf((z - top) / (STREET_END - STREET_TOP), 0.0, 1.0)
@@ -664,7 +719,7 @@ static func edge_drop(x: float, z: float) -> float:
 ## Whether a spot on the Edge is out of the Wuthering: off the misty moor altogether (the village, its valley, the old
 ## moor north of the edge), or within LAMP_R of a lit lantern (`lit`, their numbers in LAMPS) or of the parsonage's own, or in the farm's yard.
 static func edge_lit(p: Vector2, lit: Array) -> bool:
-	if p.y < Z_MAX + 6.0 or p.x < STREET_X + 10.0 or edge_drop(p.x, p.y) > 2.0:
+	if p.y < Z_MAX + 6.0 or p.x < STREET_X + 10.0 or edge_drop(p.x, p.y) > 2.0 or p.y > Z_FAR - 24.0:  # the rim road to Hawton is kept clear by the wind
 		return true
 	if p.distance_to(LAMP_HOME) < LAMP_R or p.distance_to(WITHENS) < WITHENS_R - 3.0:
 		return true
@@ -708,7 +763,7 @@ static func rock_at(x: float, z: float) -> String:
 	match biome(x, z):
 		"ashlands", "ruins": return "ember"
 		"quarry": return "iron" if x > 135.0 or z < -60.0 else "copper"
-		"moor", "brim", "edge": return "iron"
+		"moor", "brim", "edge", "nab": return "iron"
 		"cove": return "ember"
 	return "copper"
 

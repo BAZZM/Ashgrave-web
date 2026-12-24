@@ -31,6 +31,7 @@ const STEP_SALT := 32
 const STEP_BRIM := 41
 const STEP_COVE := 42
 const STEP_EDGE := 43
+const STEP_NAB := 44
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -43,6 +44,7 @@ const TABLES := {
 	"cove": [["rock", 0.1], ["tree", 0.04], ["rnode", 0.04], ["herb", 0.04], ["foe", 0.05], ["beast", 0.02]],
 	"brim": [["rock", 0.16], ["tree", 0.05], ["rnode", 0.05], ["herb", 0.03], ["foe", 0.05]],
 	"moor": [["rock", 0.12], ["dead", 0.03], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.04], ["beast", 0.015]],
+	"nab": [["rock", 0.05], ["herb", 0.06], ["rnode", 0.02], ["foe", 0.03], ["beast", 0.03]],
 	"edge": [["rock", 0.07], ["dead", 0.04], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.05]],
 }
 
@@ -484,6 +486,9 @@ func _do_step(step: Array) -> void:
 		STEP_EDGE:
 			if _edge() != null:
 				_edge().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_NAB:
+			if _nab() != null:
+				_nab().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BRIM:
 			if _brim() != null:
 				_brim().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
@@ -559,6 +564,8 @@ func _step_ground() -> void:
 		steps.append([STEP_BRIM])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
 		steps.append([STEP_EDGE])
+	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+		steps.append([STEP_NAB])
 	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_COVE])
 	steps.append([STEP_BATCH])
@@ -625,6 +632,14 @@ static func _cove() -> GDScript:
 	return _cove_script
 
 
+## Hawton, the cairns and Batty Arches (overworld_nab.gd), loaded when a chunk of that land is first built.
+static var _nab_script: GDScript
+static func _nab() -> GDScript:
+	if _nab_script == null and east() and _east == 1:
+		_nab_script = load("res://scripts/overworld_nab.gd")
+	return _nab_script
+
+
 ## Howarth's street, the moor's lanterns and Top Withens (overworld_edge.gd), loaded when a chunk of that land is first built.
 static var _edge_script: GDScript
 static func _edge() -> GDScript:
@@ -685,6 +700,8 @@ func _step_row(cz: int) -> void:
 		if p.x > Land.BRIM_X - 8.0 and not _is_open(_brim(), p):
 			continue
 		if p.x > Land.EAST_X and p.y > Land.Z_MAX - 10.0 and not _is_open(_edge(), p):
+			continue
+		if p.x > Land.EDGE_X - 4.0 and p.y > Land.Z_MAX - 10.0 and not _is_open(_nab(), p):
 			continue
 		if p.x > Land.STRID_X - 8.0 and p.y < Land.EAST_Z and not _is_open(_cove(), p):
 			continue

@@ -627,6 +627,8 @@ func _step(dt: float, stick: Vector2) -> void:
 	_on_road = 1.0 if Land.road_dist(ow.hero_pos.x, ow.hero_pos.z) < ROAD_WIDTH else 0.0
 	_road = move_toward(_road, _on_road, dt * ROAD_BLEND)
 	var base := lerpf(lerpf(WALK_SPEED, RUN_SPEED, _run), SPRINT_SPEED, _sprint)
+	if ow.hero_pos.x > Land.EDGE_X and Land.in_bog(ow.hero_pos.x, ow.hero_pos.z):
+		base *= 0.55  # the Three Nabs' bogs: knee-deep peat
 	var road_mult := 1.0 + (ROAD_BONUS - 1.0) * _road
 	var target := base * stick_len * road_mult * _agi if has_input else 0.0
 	_spd = move_toward(_spd, target, (ACCEL_UP if target > _spd else ACCEL_DOWN) * dt)

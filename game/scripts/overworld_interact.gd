@@ -57,7 +57,7 @@ func _check_surroundings(delta: float) -> void:
 				calm_d = d
 				calm_foe = e
 			var was: Vector3 = e.pos
-			if not camped and not lamplit and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			if not camped and not lamplit and not ow.get_meta("racing", false) and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
@@ -195,6 +195,10 @@ func interact() -> void:
 			return
 		"spot":
 			match e.id:
+				"nab_clock":
+					var race: Node = ow.get_node_or_null("NabRace")
+					if race != null:
+						race.clock()
 				"circle":
 					if int(Run.data.potions) < 2:
 						Run.data.potions = 2

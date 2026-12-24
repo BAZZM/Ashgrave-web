@@ -536,13 +536,14 @@ static func on_reach(place: String) -> void:
 
 
 ## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
-## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to).
+## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to). The Three Nabs' one:
+## step_event("race", the rival beaten round the fell race).
 static func step_event(kind: String, value: Variant) -> void:
 	for id in ids():
 		if not active(id) or step(id).do != kind:
 			continue
 		var st := step(id)
-		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)):
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
