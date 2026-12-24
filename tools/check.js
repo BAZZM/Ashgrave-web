@@ -1717,7 +1717,9 @@ scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place
     const c = await ctx.client(force, pics ? { width: 817, height: 645, dpr: 1 } : undefined);
     if (pics) c.look = 'cel';
     c.stopRe = /^BOSS end/;
-    const args = ['--autoplay=gather', `--questfoe=${force}`, `--boss-bot=${plan}`];
+    // At Act 3's level, as a player meets them: a new hero (combat 1) is 19 levels under Big Gaz, whose blows then land
+    // three times as hard (250 a slam on 500 health), and the robot lost to him by luck of the frames.
+    const args = ['--start=act3', '--autoplay=gather', `--questfoe=${force}`, `--boss-bot=${plan}`];
     if (pics) args.push('--boss-hold=5', '--boss-view=5');
     await c.start(ctx.base, args, [relay.url]);
     let taken = 0;
