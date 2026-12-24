@@ -221,8 +221,21 @@ func _light(s: String, k: float) -> void:
 	(_skins[s] as MeshInstance3D).material_override = dg.build.mat("light")
 
 
+## The hall's drum (tools/audio/hall_sfx.py `taiko`, `drum_rim`), made known to Sfx under its name once a run, as
+## dungeon.gd does for the halls' other sounds. False when the file is not in the pack: then a heavy landing stands in.
+static func drum_sound(n := "taiko") -> bool:
+	if not Sfx._streams.has(n):
+		var st := AudioStreamOggVorbis.load_from_file("res://halls/sfx/%s.ogg" % n) if FileAccess.file_exists("res://halls/sfx/%s.ogg" % n) else null
+		Sfx._streams[n] = [st] if st != null else []
+	return not (Sfx._streams[n] as Array).is_empty()
+
+
 func _sound(s: String, loud: bool) -> void:
-	dg.sfx.play("land_heavy", -3.0 if loud else -9.0, 0.02, {"U": 0.7, "D": 0.85, "L": 1.05, "R": 1.25}[s])
+	var pitch: float = {"U": 0.78, "D": 0.9, "L": 1.06, "R": 1.24}[s]
+	if drum_sound():
+		dg.sfx.play("taiko", -2.0 if loud else -8.0, 0.015, pitch)
+	else:
+		dg.sfx.play("land_heavy", -3.0 if loud else -9.0, 0.02, pitch)
 
 
 ## A beat is over, met or (in the call) only heard.
@@ -285,6 +298,8 @@ func on_swipe(letter: String) -> void:
 func _miss(why: String, letter := "") -> void:
 	wrong()
 	_say({"late": "NOT MET", "early": "TOO EARLY", "wrong": "WRONG SIDE"}[why])
+	if drum_sound("drum_rim"):
+		dg.sfx.play("drum_rim", -4.0, 0.03)
 	_sound(_phrase[_i], true)
 	if letter != "":
 		dg.hero.play(&"slash", SWING[letter], 0.14)

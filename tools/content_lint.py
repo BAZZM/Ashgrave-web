@@ -133,6 +133,9 @@ def main():
         for sk in hall.get("needs", {}):
             if sk not in skills["skills"]:
                 err("dungeons: %s needs %r, not a skill" % (hid, sk))
+        for k, v in hall.get("drops", {}).items():
+            if k not in ("foe", "elite", "chest", "clear", "second") or not (isinstance(v, (int, float)) and 0 <= v <= 1):
+                err("dungeons: %s drops.%s: a chance from 0 to 1 for foe, elite, chest, clear or second" % (hid, k))
         if hall.get("strikes", "") not in ("", *items["element_colors"]):
             err("dungeons: %s strikes with %r, not an element" % (hid, hall["strikes"]))
     for group in ("wild", "quest"):

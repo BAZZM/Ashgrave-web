@@ -82,7 +82,7 @@ a spare while something is left to grow with it, else sold (`loot.gd` `_wanted`)
 
 ## Drops
 
-`dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 20%, chests 20%, other foes 2%. Six in ten
+`dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 20%, chests 20%, other foes 2%. A hall with fewer chests names its own chances in dungeons.json `drops` (the Court of the Old Pine and the Hollow Drum: chests 30%), so that every hall gives four to five pieces a clear: counted on 24 Dec, 4.3 to 5.1. Six in ten
 are pieces the hero does not have. A clear with every chest opened gives four to five pieces (counted from the halls of 23 Dec, 8 to 12 chests each; count again when floors change), so about four clears take all six to rank III. The first clear's reward stays as it was.
 
 ## Adding a hall's pieces
