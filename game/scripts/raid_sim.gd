@@ -547,7 +547,7 @@ func _walls() -> void:
 		var at: PackedStringArray = (ks[i] as String).split(",")
 		var a := Vector2i(int(at[0]), int(at[1])) * 400
 		var w: Array = Clan.wall(clan, ks[i])
-		_ring.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "stands": int(w[1]) > 0, "health": int(w[1]),
+		_ring.append({"k": ks[i], "a": a, "b": a + (Vector2i(400, 0) if int(at[2]) == 0 else Vector2i(0, 400)), "gate": i == 0, "stands": int(w[1]) > 0, "health": int(w[1]), "tier": int(w[0]),
 			"top": R.top[w[0]]})
 
 
@@ -581,7 +581,8 @@ func _between(p: Dictionary, q: Dictionary) -> bool:
 	var b := Vector2(q.x, q.z)
 	var up := maxi(int(p.get("up", 0)), int(q.get("up", 0)))
 	for w: Dictionary in _ring:
-		if w.stands and up < int(w.top) - 60 and Geometry2D.segment_intersects_segment(a, b, Vector2(w.a), Vector2(w.b)) != null:
+		# From the fighting step, a metre under the wall's top, one sees and is seen over it.
+		if w.stands and up < int(w.top) - 110 and Geometry2D.segment_intersects_segment(a, b, Vector2(w.a), Vector2(w.b)) != null:
 			return true
 	return false
 
