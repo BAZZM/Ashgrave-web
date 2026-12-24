@@ -4299,7 +4299,7 @@
    "upgrade_price": [480, 960]
   },
   "bearers_pole": {
-   "describe": "Long reach, 150% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 150% damage, Storm, Shock I: its parry bolt strikes 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4348,7 +4348,7 @@
    "upgrade_price": [930, 1860]
   },
   "bell_staff": {
-   "describe": "Feeds the surge, 85% damage, Storm",
+   "describe": "Surge fills 2.5x faster, 85% damage, Storm",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4441,7 +4441,7 @@
    "upgrade_price": [1560, 3120]
   },
   "blowpipe": {
-   "describe": "Long reach, 162% damage, Ember, Keen I: 15% more to a broken guard",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 162% damage, Ember, Keen I: 15% more to a broken guard",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4532,7 +4532,7 @@
    "upgrade_price": [450, 900]
   },
   "brush_staff": {
-   "describe": "Feeds the surge, 105% damage, Bleed I: cuts bleed for 10% more",
+   "describe": "Surge fills 2.5x faster, 105% damage, Bleed I: cuts bleed for 10% more",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4710,7 +4710,7 @@
    "upgrade_price": [1740, 3480]
   },
   "censer_chain": {
-   "describe": "Binds the guard, 100% damage, Ember, Burn I: burns 25% harder",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 100% damage, Ember, Burn I: burns 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4759,7 +4759,7 @@
    "upgrade_price": [570, 1140]
   },
   "charm_staff": {
-   "describe": "Feeds the surge, 75% damage, Ember",
+   "describe": "Surge fills 2.5x faster, 75% damage, Ember",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4852,7 +4852,7 @@
    "upgrade_price": [960, 1920]
   },
   "dowsing_staff": {
-   "describe": "Feeds the surge, 105% damage, Quake I: breaks guards 35% faster",
+   "describe": "Surge fills 2.5x faster, 105% damage, Quake I: breaks guards 35% faster",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -5115,7 +5115,7 @@
    "upgrade_price": [252, 504]
   },
   "eel_line": {
-   "describe": "Binds the guard, 90% damage, Frost, Chill I: chills 1 s longer",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 90% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -5597,7 +5597,7 @@
    "upgrade_price": [1800, 3600]
   },
   "glass_thread": {
-   "describe": "Binds the guard, 125% damage, Ember, Keen I: 15% more to a broken guard",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Ember, Keen I: 15% more to a broken guard",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6062,7 +6062,7 @@
    "upgrade_price": [900, 1800]
   },
   "hook_and_chain": {
-   "describe": "Binds the guard, 90% damage",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 90% damage",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6185,7 +6185,7 @@
    "upgrade_price": [150, 300]
   },
   "ivy_snare": {
-   "describe": "Binds the guard, 90% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 90% damage, Grave, Snare I: a winded foe stays open 10% longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6234,7 +6234,7 @@
    "upgrade_price": [480, 960]
   },
   "jade_seal_staff": {
-   "describe": "Feeds the surge, 95% damage, Frost, Cuts heal",
+   "describe": "Surge fills 2.5x faster, 95% damage, Frost, Cuts heal",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6373,7 +6373,7 @@
    "upgrade_price": [1800, 3600]
   },
   "kingfisher_leash": {
-   "describe": "Binds the guard, 100% damage, Frost",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 100% damage, Frost",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6557,7 +6557,7 @@
    "upgrade_price": [570, 1140]
   },
   "long_snuffer": {
-   "describe": "Long reach, 130% damage, Ember, Burn I: burns 25% harder",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 130% damage, Ember, Burn I: burns 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6606,7 +6606,7 @@
    "upgrade_price": [570, 1140]
   },
   "menhir_pike": {
-   "describe": "Long reach, 162% damage, Quake I: breaks guards 35% faster",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 162% damage, Quake I: breaks guards 35% faster",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6652,7 +6652,7 @@
    "upgrade_price": [1650, 3300]
   },
   "moon_reaper": {
-   "describe": "Long reach, 130% damage, Storm",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 130% damage, Storm",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6969,7 +6969,7 @@
    "upgrade_price": [450, 900]
   },
   "pine_splitter": {
-   "describe": "Long reach, 150% damage, Breaks guards",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 150% damage, Breaks guards",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7050,7 +7050,7 @@
    "upgrade_price": [150, 300]
   },
   "plumb_line": {
-   "describe": "Binds the guard, 125% damage, Quake I: breaks guards 35% faster",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Quake I: breaks guards 35% faster",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7096,7 +7096,7 @@
    "upgrade_price": [1650, 3300]
   },
   "pruning_pole": {
-   "describe": "Long reach, 120% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 120% damage, Grave, Snare I: a winded foe stays open 10% longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7145,7 +7145,7 @@
    "upgrade_price": [480, 960]
   },
   "punty_rod": {
-   "describe": "Feeds the surge, 105% damage, Ember, Keen I: 15% more to a broken guard",
+   "describe": "Surge fills 2.5x faster, 105% damage, Ember, Keen I: 15% more to a broken guard",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7285,7 +7285,7 @@
    "upgrade_price": [1620, 3240]
   },
   "rattle_chain": {
-   "describe": "Binds the guard, 112% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 112% damage, Storm, Shock I: its parry bolt strikes 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7512,7 +7512,7 @@
    "upgrade_price": [1560, 3120]
   },
   "red_ribbon": {
-   "describe": "Binds the guard, 125% damage, Bleed I: cuts bleed for 10% more",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Bleed I: cuts bleed for 10% more",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7607,7 +7607,7 @@
    "upgrade_price": [390, 780]
   },
   "reed_staff": {
-   "describe": "Feeds the surge, 75% damage, Frost, Chill I: chills 1 s longer",
+   "describe": "Surge fills 2.5x faster, 75% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7882,7 +7882,7 @@
    "upgrade_price": [480, 960]
   },
   "rooted_staff": {
-   "describe": "Feeds the surge, 75% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "describe": "Surge fills 2.5x faster, 75% damage, Grave, Snare I: a winded foe stays open 10% longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7931,7 +7931,7 @@
    "upgrade_price": [480, 960]
   },
   "ruling_pen": {
-   "describe": "Long reach, 162% damage, Bleed I: cuts bleed for 10% more",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 162% damage, Bleed I: cuts bleed for 10% more",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7977,7 +7977,7 @@
    "upgrade_price": [1590, 3180]
   },
   "shadow_tether": {
-   "describe": "Binds the guard, 125% damage, Chains build fast",
+   "describe": "Binds: a cut on a guard does no damage but fills posture, 125% damage, Chains build fast",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8200,7 +8200,7 @@
    "upgrade_price": [510, 1020]
   },
   "storm_baton": {
-   "describe": "Feeds the surge, 95% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "describe": "Surge fills 2.5x faster, 95% damage, Storm, Shock I: its parry bolt strikes 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8294,7 +8294,7 @@
    "upgrade_price": [720, 1440]
   },
   "taper_staff": {
-   "describe": "Feeds the surge, 85% damage, Ember, Burn I: burns 25% harder",
+   "describe": "Surge fills 2.5x faster, 85% damage, Ember, Burn I: burns 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8648,7 +8648,7 @@
    "upgrade_price": [1560, 3120]
   },
   "wading_spear": {
-   "describe": "Long reach, 120% damage, Frost, Chill I: chills 1 s longer",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 120% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8822,7 +8822,7 @@
    "upgrade_price": [252, 504]
   },
   "watch_glaive": {
-   "describe": "Long reach, 110% damage",
+   "describe": "Long reach: the first cut of each opening hits 1.6x, 110% damage",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",

@@ -146,9 +146,9 @@
   "longsword": {"word": "Balanced", "blade": [1.1, 0.085], "back_blade": false},
   "twin": {"word": "Fast cuts", "blade": [0.82, 0.06], "back_blade": true},
   "greatsword": {"word": "Heavy cuts", "blade": [1.5, 0.14], "back_blade": false},
-  "polearm": {"word": "Long reach", "blade": [1.9, 0.07], "back_blade": false},
-  "chain": {"word": "Binds the guard", "blade": [0.9, 0.06], "back_blade": false},
-  "staff": {"word": "Feeds the surge", "blade": [1.6, 0.05], "back_blade": false}
+  "polearm": {"word": "Long reach: the first cut of each opening hits 1.6x", "blade": [1.9, 0.07], "back_blade": false},
+  "chain": {"word": "Binds: a cut on a guard does no damage but fills posture", "blade": [0.9, 0.06], "back_blade": false},
+  "staff": {"word": "Surge fills 2.5x faster", "blade": [1.6, 0.05], "back_blade": false}
  },
  "hero_look": {
   "style": "hero",

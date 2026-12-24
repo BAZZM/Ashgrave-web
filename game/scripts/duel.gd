@@ -1422,6 +1422,8 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	if pvp.is_empty() and fx.cel and player.has_method(&"step_to_cut") and dmg < e_hp:
 		var contact := float(wf.swing) * 0.82
 		player.call(&"step_to_cut", enemy.global_position, contact, family)
+		if family == "chain" and letter in ["L", "R"] and player.has_method(&"chain_lash"):
+			player.call(&"chain_lash", enemy.get_clash_point(), contact)
 		var target := enemy
 		var follow := create_tween()
 		follow.tween_interval(contact)

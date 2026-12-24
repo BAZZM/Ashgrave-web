@@ -8,9 +8,9 @@ every family the longsword's feel (`Rules.family_feel(family, fair)`), so nothin
 | `longsword` | Balanced | counters 1.25x, FLURRY 1.2x | one-handed | `wpn_longsword_t1..5` |
 | `twin` | Fast cuts | chains build fastest, combo enders 1.5x | dual | `wpn_twin_t1..5` |
 | `greatsword` | Heavy cuts | 30% of a cut crushes through a guard, CLEAVE 3x | two-handed | `wpn_greatsword_t1..5` |
-| `polearm` (23 Dec) | Long reach | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
-| `chain` (23 Dec) | Binds the guard | `bind`: a cut on a foe that is not open deals nothing but fills its posture as a landed cut would ("BIND") | thrown on its chain for side cuts | kusarigama |
-| `staff` (23 Dec) | Feeds the surge | `surge`: every gain of the surge meter 2.5x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
+| `polearm` (23 Dec) | Long reach: the first cut... | `first`: the first cut of every opening 1.6x ("REACH"); 15% through a guard | two-handed thrusts | naginata, pole_axe |
+| `chain` (23 Dec) | Binds: a cut on a guard... | `bind`: a cut on a foe that is not open deals nothing but fills its posture as a landed cut would ("BIND") | thrown on its chain for side cuts | kusarigama |
+| `staff` (23 Dec) | Surge fills 2.5x faster | `surge`: every gain of the surge meter 2.5x; low damage, wider parry on the items | two-handed | charm_staff, bell_staff |
 
 The numbers are `Tune.WEAPON` (game/scripts/combat_tune.gd); `first`, `bind` and `surge` are read with `.get`, so a
 family without them is unchanged. Swings are `Clips.MOVESETS` and `Clips.FINISHERS` (rig_clips.gd), the step into a
