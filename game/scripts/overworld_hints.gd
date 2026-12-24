@@ -253,12 +253,25 @@ func _place() -> Variant:
 ## Where a climb begins, off each place's own ROPES. The places' scripts are read once and let go: a phone has no room to keep them.
 var _starts: Array[Vector3] = []
 func _climb_starts() -> Array[Vector3]:
-	if _starts.is_empty():
-		for h: Array in HIGH:
-			for r: Array in load("res://scripts/overworld_%s.gd" % h[2]).ROPES:
-				if r[2] == 0.0:
-					_starts.append(Vector3(h[0].x + r[0], h[1] + r[3] + 0.8, h[0].y + r[1]))
-	return _starts
+	if not _starts.is_empty():
+		return _starts
+	# The east's far places are in a pack of their own that may still be on its way (overworld_terrain.gd east()): without
+	# it the nearer climbs are given, and the list is made again next time; where there is no such pack, they are left out.
+	var got: Array[Vector3] = []
+	var whole := true
+	for h: Array in HIGH:
+		var path := "res://scripts/overworld_%s.gd" % h[2]
+		if not ResourceLoader.exists(path):
+			var here := bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east"))
+			if not ResourceLoader.exists(path):
+				whole = whole and here
+				continue
+		for r: Array in load(path).ROPES:
+			if r[2] == 0.0:
+				got.append(Vector3(h[0].x + r[0], h[1] + r[3] + 0.8, h[0].y + r[1]))
+	if whole:
+		_starts = got
+	return got
 
 
 ## Nearest first round the hero's square, from the start again when the hero has walked into another.
