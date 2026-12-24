@@ -72,11 +72,11 @@ step fires where the race's mark does. The clock moved 3 m out from the inn (the
 ragged round with standing water and says once that it halves the pace. Beams are 0.8 wide. Clocking On no longer begins
 with a second talk to Tick.
 
+The marks still to take are red on the corner map and the full map (the overworld's `race_marks`). The rivals' figures
+are made, out of sight, while the hero is within 60 m of Hawton (`_warm`), so the one who sets off is already dressed.
+
 ## Open
 
-- The marks are not on either map.
 
-- A rival's figure is a second copy of the runner standing on the green, and for its first seconds it shows the plain
-  body while its clothes are put on.
 - Other players' times are not shown. A board of best times at the inn would want the online side.
 - The viaduct and cairns are code shapes. Names are working names.

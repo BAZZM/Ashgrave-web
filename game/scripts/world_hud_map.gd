@@ -425,6 +425,13 @@ func _draw_land(s: Vector2) -> void:
 			pen.dot(c, 9.0, InkUi.PAPER)
 			pen.dot(c, 6.5, InkUi.RED if m.ok else Color("#8C857A"))
 		words.append([m.label, m.pos, 25.0, 15, Color("#A8341F") if m.ok else InkUi.INK])
+	# A race's marks still to take (nab_race.gd).
+	for race_at: Vector2 in w.get_meta("race_marks", []):
+		var rc := _map_point(race_at.x, race_at.y)
+		if a.has_point(rc):
+			pen.dot(rc, 9.0, InkUi.INK)
+			pen.dot(rc, 7.0, InkUi.RED)
+			pen.dot(rc, 2.6, InkUi.PAPER)
 	# The ember trail (overworld_guide.gd): dots along the way, and a ring on the spot the story leans toward.
 	var gd: Variant = w.get("guide")
 	var goal := ""
