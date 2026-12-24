@@ -112,7 +112,10 @@ func _echo() -> bool:
 
 
 func near_prompt() -> String:
-	return "" if solved() or _mode != "" else "DRUM"
+	if solved():
+		# A drum that called once will call again for whoever asks: a door further on may want its phrase.
+		return "LISTEN" if _echo() and _mode == "" else ""
+	return "" if _mode != "" else "DRUM"
 
 
 func reach() -> float:
@@ -121,6 +124,10 @@ func reach() -> float:
 
 func interact() -> void:
 	if solved():
+		if _echo() and _mode == "":
+			_mode = "again"
+			_i = 0
+			_left = _beat()
 		return
 	begin_clock()
 	_bar = 0
@@ -156,6 +163,16 @@ func tick(delta: float) -> void:
 			_glow[s] = maxf(_glow[s] - delta * 4.0, 0.0)
 			if _glow[s] <= 0.0:
 				(_skins[s] as MeshInstance3D).material_override = paper()
+	if _mode == "again":
+		_left -= delta
+		if _left <= 0.0:
+			_left = _beat()
+			_light(_phrase[_i], 1.0)
+			_sound(_phrase[_i], true)
+			_i += 1
+			if _i >= _phrase.length():
+				_mode = ""
+		return
 	if _mode == "" or solved():
 		return
 	if dg.grabbed() != self:
