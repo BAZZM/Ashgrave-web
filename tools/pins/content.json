@@ -20210,7 +20210,8 @@
   "nab_bob",
   "nab_joss",
   "nab_rustlers",
-  "nab_tea"
+  "nab_tea",
+  "nab_long"
  ],
  "quests": {
   "a1_bone": {
@@ -23844,6 +23845,51 @@
      "text": "Talk to Joss after the race.",
      "to": "joss",
      "track": "Talk to Joss"
+    }
+   ]
+  },
+  "nab_long": {
+   "accept": "Where's the post?",
+   "act": 2,
+   "decline": "Seven is too many.",
+   "finish": ["Runner's purse. It's heavier than the short one. So are you, now. Legs."],
+   "giver": "tick",
+   "journal": "You beat Dot Fleet round the Long Round: seven marks from Hawton to the Cow and Calf and back. Tick wrote it down in ink.",
+   "name": "The Long Round",
+   "offer": [
+    "The short round's for visitors. There's another. We don't talk about it much. It talks about us.",
+    "A sack of coal on your back and seven marks. Three cairns, the arch, Top Withens, the lantern at Howarth parsonage, the Cow and Calf. Any order. Then my clock.",
+    "Roads are quick and go the long way. The straight way's bog and mist. Dot takes the road. Dot is not daft."
+   ],
+   "order": 1190,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
+    "quest:nab_dot"
+   ],
+   "reward": {
+    "gold": 1400,
+    "mats": {
+     "ember_glass": 1
+    },
+    "xp": {
+     "agility": 2200
+    }
+   },
+   "steps": [
+    {
+     "do": "race",
+     "rival": "long_dot",
+     "say": ["Tick looks at his watch. Then at you. Then at his watch. \"Well,\" he says. From Tick, that is a speech."],
+     "text": "Beat Dot Fleet round the Long Round. Press the pennant post on Hawton green to start.",
+     "track": "Beat Dot round the Long Round"
+    },
+    {
+     "do": "talk",
+     "say": ["I've written it in the book. In ink. I use pencil for Bob."],
+     "text": "Talk to Tick Clegg after the Long Round.",
+     "to": "tick",
+     "track": "Talk to Tick"
     }
    ]
   },
@@ -31415,6 +31461,13 @@
      "label": "The Clocking Inn",
      "pos": "Vector2(519.0, 296.0)",
      "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "nab_post",
+     "label": "The Long Round's post",
+     "pos": "Vector2(518.0, 303.0)",
+     "r": 2.6,
      "type": "spot"
     },
     {

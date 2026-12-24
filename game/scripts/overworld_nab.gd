@@ -93,6 +93,13 @@ static func _clock(chunk: Dictionary, o: Array) -> void:
 	Toff._box(o, q + Vector3(0.21, 3.0, 0.14), Vector3(0.04, 0.07, 0.32), Toff.RED)
 	Toff._box(o, q + Vector3.UP * 3.6, Vector3(0.5, 0.14, 1.3), Toff.RED)
 	chunk.obstacles.append(Vector3(c.x, c.y, 0.35))
+	# The Long Round's post: a tall pole on the green with a pennant for each of its seven marks.
+	var lp := Toff._at(518.0, 303.0)
+	Toff._box(o, lp - Vector3.UP * 0.2, Vector3(0.6, 0.5, 0.6), Toff.GRIT)
+	Toff._box(o, lp + Vector3.UP * 0.3, Vector3(0.2, 4.6, 0.2), Toff.INK.lightened(0.15))
+	for k in 7:
+		Toff._box(o, lp + Vector3(0.0, 1.5 + 0.44 * k, 0.32), Vector3(0.05, 0.3, 0.46), Toff.RED if k % 2 == 0 else Toff.PAPER)
+	chunk.obstacles.append(Vector3(518.0, 303.0, 0.4))
 	# The start line: two poles and a cord of red pennants over the road out of the green.
 	for side: float in [-1.0, 1.0]:
 		var p := Toff._at(Land.NAB_CLOCK.x + 3.0, Land.NAB_CLOCK.y + 2.6 * side - 2.4)

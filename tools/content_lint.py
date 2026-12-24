@@ -266,7 +266,7 @@ def main():
                     err("%s: lamps wants n, a whole number from 1 to 10" % st)
                 if s.get("do") == "escort" and s.get("place") not in land_places:
                     err("%s: escort: place %r is not a place of land.gd" % (st, s.get("place")))
-                if s.get("do") == "race" and s.get("rival") not in ("dot", "bob", "joss"):
+                if s.get("do") == "race" and s.get("rival") not in ("dot", "bob", "joss", "long_dot", "long_bob", "long_joss"):
                     err("%s: race: rival %r is not one of dot, bob, joss" % (st, s.get("rival")))
                 if s.get("do") == "open" and s.get("chest") not in CACHES:
                     err("%s: chest %r is not a cache on a high place" % (st, s.get("chest")))

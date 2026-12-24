@@ -629,6 +629,8 @@ func _step(dt: float, stick: Vector2) -> void:
 	var base := lerpf(lerpf(WALK_SPEED, RUN_SPEED, _run), SPRINT_SPEED, _sprint)
 	if ow.hero_pos.x > Land.EDGE_X and Land.in_bog(ow.hero_pos.x, ow.hero_pos.z):
 		base *= 0.55  # the Three Nabs' bogs: knee-deep peat
+	if ow.get_meta("laden", false):
+		base *= 0.62  # the Long Round's sack of coal (nab_race.gd)
 	var road_mult := 1.0 + (ROAD_BONUS - 1.0) * _road
 	var target := base * stick_len * road_mult * _agi if has_input else 0.0
 	_spd = move_toward(_spd, target, (ACCEL_UP if target > _spd else ACCEL_DOWN) * dt)

@@ -352,6 +352,7 @@ const PLACES := [
 	{"id": "nab_fire", "type": "brazier", "pos": Vector2(527, 304.5), "label": "Hawton Hearth", "r": 3.0},
 	{"id": "tick", "type": "npc", "pos": Vector2(521.5, 298.5), "label": "Tick", "r": 2.5},
 	{"id": "nab_clock", "type": "spot", "pos": Vector2(519, 296), "label": "The Clocking Inn", "r": 3.5},
+	{"id": "nab_post", "type": "spot", "pos": Vector2(518, 303), "label": "The Long Round's post", "r": 2.6},
 	{"id": "dot", "type": "npc", "pos": Vector2(519.5, 310.5), "label": "Dot", "r": 2.5},
 	{"id": "bob", "type": "npc", "pos": Vector2(524.5, 310), "label": "Bob", "r": 2.5},
 	{"id": "joss", "type": "npc", "pos": Vector2(530.5, 309), "label": "Joss", "r": 2.5},

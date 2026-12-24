@@ -38,18 +38,33 @@ It has **no climb and no boss**. What it has is a race.
 - While the clock runs the land's foes do not come for the runner (`overworld_interact.gd`, the overworld's
   `racing`).
 
+### The Long Round
+
+The pennant post on the green (place `nab_post`) starts a second race on the same clock.
+
+- The runner carries a sack of coal from the inn's cellar (the overworld's `laden`: `overworld_hero.gd` runs at 0.62 of
+  the usual speed under it), so the ground chosen matters.
+- Seven marks, taken in **any order** (`LONG`): the three cairns, the middle arch, Top Withens, the parsonage lantern
+  in Howarth and the Cow and Calf on Baht'at Moor. Then the clock. Every mark not yet taken has a red beam over it.
+- The roads are quick (the road bonus) and go the long way about; the straight lines cross the bogs and the Edge's
+  mist, where the beams cannot be seen until the lanterns are lit.
+- The rivals keep to the road (`LONG_LINE`, about a kilometre) and are home in `LONG_TIMES`: Dot 2:40, Bob 2:15, Joss
+  1:58. A clean sprint by the road is 2:05, so Joss is only beaten with a short cut.
+- A win is kept as `long_dot`, `long_bob`, `long_joss` in the save's `nab_race.beat`, the best time as `long_best`;
+  a finished round pays 1,500 Agility, a win twice that. Tick's quest `nab_long` asks for Dot's.
+- There is no leaving-the-fells rule on this round; eight minutes away ends it.
+
 One quest step kind was added for it (`docs/CONTENT_DATA.md`): `race`, done when its `rival` is beaten (or already
 has been).
 
 ## Checks
 
 - `node tools/check.js nab`: the hills, the bog, the clock stopped and a cairn out of turn, the whole round won
-  against Dot, the road and places (23 lines). Also runs `nab-quests`: the quest robot on three of the quests.
+  against Dot, the road and places (29 lines). Also runs `nab-quests`: the quest robot on three of the quests.
 - Pictures: `--probe "--autoplay=gather --delf-test --nab-shot=0..7 --booky=2"` (`--nab-run` starts a race first).
 
 ## Open
 
-- The round is short: about half a minute at a sprint. A second, longer round (twice round, or out to Top Withens
-  and back) would suit the same clock.
+- The sack of coal is not drawn on the runner's back.
 - Other players' times are not shown. A board of best times at the inn would want the online side.
 - The viaduct and cairns are code shapes. Names are working names.

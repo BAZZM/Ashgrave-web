@@ -55,7 +55,7 @@ func _view(s: Array) -> void:
 
 
 ## Run to `to` with the race's clock stepped by the robot's own steps, so the time is the walk's and not the frames'.
-func _run_to(to: Vector2, limit: float, race: Node) -> bool:
+func _run_to(to: Vector2, limit: float, race: Node, every := 4) -> bool:
 	var t := 0.0
 	while t < limit:
 		var v: Vector2 = to - Vector2(ow.hero_pos.x, ow.hero_pos.z)
@@ -66,7 +66,7 @@ func _run_to(to: Vector2, limit: float, race: Node) -> bool:
 		bots._ar_step(DT, Vector2(0, -1))
 		race.tick(DT)
 		t += DT
-		if int(t / DT) % 4 == 0:
+		if int(t / DT) % every == 0:
 			await bots._ar_frame()
 	return false
 
@@ -132,6 +132,32 @@ func _nab_walks() -> void:
 	_say("beat_dot", (s.beat as Array).has("dot") and float(s.best) > 20.0 and float(s.best) < race._len / 7.0, "best=%.1f hers=%.1f" % [float(s.best), race._len / 7.0])
 	_say("agility_paid", Run.skill_xp("agility") > before, "xp=%d" % (Run.skill_xp("agility") - before))
 	_say("next_rival", race.against() == 1)
+	# The Long Round: the post starts it, the clock before the last mark stops it, the marks count in any order (the
+	# robot goes by the road, Howarth first), and home inside Dot's time is a win kept apart from the short round's.
+	await _go(Vector2(519.5, 304.5))
+	race.post()
+	_say("long_runs", race.running and race.long and race._left.size() == race.LONG.size(), "len=%.0f" % race._len)
+	await _go(Land.NAB_CLOCK + Vector2(2.0, 1.0))
+	race.clock()
+	_say("long_stopped", not race.running and not (s.beat as Array).has("long_dot"))
+	await _go(Vector2(519.5, 304.5))
+	before = Run.skill_xp("agility")
+	race.manual = true
+	race.post()
+	var way: Array = []
+	for p: Vector2 in race.LONG_LINE:
+		way.append(p + (Vector2(-1.5, 0.0) if p.x > Land.EDGE_X + 30.0 and p.y < 310.0 and p != Land.ARCH_GATE else Vector2.ZERO))  # beside a cairn, not in it
+	way.append(Land.NAB_CLOCK + Vector2(8.0, -2.0))  # round the timekeeper, who stands on the straight line home
+	way.append(Land.NAB_CLOCK + Vector2(1.0, 0.5))
+	var reached := 0
+	for p: Vector2 in way:
+		_no_foes()
+		reached += int(await _run_to(p, 90.0, race, 14))
+	race.manual = false
+	await _wait(10)
+	_say("long_round", reached >= way.size() - 1 and not race.running and race._left.is_empty(), "reached=%d/%d left=%d t=%.1f at=%.0f,%.0f" % [reached, way.size(), race._left.size(), race.t, ow.hero_pos.x, ow.hero_pos.z])
+	_say("long_beat_dot", (s.beat as Array).has("long_dot") and float(s.get("long_best", 0.0)) > 60.0 and float(s.best) < 60.0, "best=%.1f hers=%.1f" % [float(s.get("long_best", 0.0)), float(race.LONG_TIMES[0])])
+	_say("long_paid", Run.skill_xp("agility") > before and race.against(true) == 1 and race.against() == 1)
 	for r in Land.ROADS.size():
 		var road: Array = Land.ROADS[r]
 		if road[-1].y > Land.Z_MAX and road[-1].x > Land.EDGE_X:

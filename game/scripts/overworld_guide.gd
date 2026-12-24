@@ -170,7 +170,7 @@ static func goal() -> Dictionary:
 		"reach", "escort":
 			return _at_place(str(st.place), id)
 		"race":
-			return _at_place("nab_clock", id)
+			return _at_place("nab_post" if str(st.rival).begins_with("long_") else "nab_clock", id)
 		"clear":
 			return _at_place("hall_" + str(st.hall), id)
 		"open":
