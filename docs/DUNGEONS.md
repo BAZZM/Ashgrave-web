@@ -741,16 +741,16 @@ mends; then again with wrong cuts first.
 
 `hollow_drum`, level 13, under the Delf's side of the river (its gate at 150, -78; the door asks Blade 13 and Guard 13). The
 hall of the parry as rhythm: war drums that are met beat for beat, and fights that a drum keeps. Kit `drum` (red lacquer,
-brass, indigo plaster). The average robot clears it in about 12 minutes, the perfect one in 6; `par` is 1150.
+brass, indigo plaster). The average robot clears it in about 13 minutes (792 s, 21 failed tries, no duel lost), the perfect one in 6; `par` is 1200.
 
-Three floors on one plan (the Lantern Vault's: a hub, a wing of three rooms to each side that comes back into the hub, an end
-room, a skill vault off the left wing), 9 to 10 rooms each:
+Three floors, each on a plan of its own (10, 11 and 10 rooms; `tools/halls/hollow_drum_gen.py` writes floors 2 and 3, so a
+plan can be changed there):
 
-| Floor | Left wing | Right wing | End |
-|---|---|---|---|
-| 1 | a held row, a gong to ring with a turned bolt, **call-and-answer drums** | **drums twice over, quicker**, a pair fought to the beat, a slinger | The Tally Drummer (elite, to the beat) |
-| 2 | two foes under bells, **drums whose misses wake a sleeper** (phrase not written up), a counterweight shutter | **echo drums**, a pair with a healer to the beat, a dark room where only the beat is left | The Second Stick (elite, no dodge, quicker beat) |
-| 3 | an elite to the beat, **the long roll** (six beats, twice, quicker), a gong | **memory drums** (five), three under bells to the beat, a sworn fight | **the last bar** (eight beats at 0.66 s, not written up), then Old Thunderhide |
+| Floor | Plan | What is there |
+|---|---|---|
+| 1 The Stretching Hall | a hub with a wing of three rooms to each side that comes back into it (the Lantern Vault's plan) | west: a held row, a gong to ring with a turned bolt, **call-and-answer drums**; east: **drums twice over, quicker**, a pair fought to the beat, a slinger; The Tally Drummer (elite, to the beat) |
+| 2 The Ring | eight rooms in a ring about **the drum pit**, whose stepped drumhead holds the stair | west way round: two under bells, **drums whose misses wake a sleeper**, the counterweight shutter; east way round: **echo drums**, a pair with a healer to the beat, a dark room where only the beat is left. Both ways meet in the north gallery. The pit's door in the hub is a **sign door with blank charms: its order is the phrase of the echo drums next door** (`clue: "drum"`, nothing drawn; a solved echo drum plays its call again for LISTEN). Cut, it also opens the pit's north door, the short way back to the shrine. The Second Stick (elite, no dodge, quicker beat) stands on the drumhead; the stair also waits for the two bars (the shutter, the hand in the dark). **Secret**: dusty drums in the north gallery (the sign backwards) open The Maker's Bench |
+| 3 The Processional | an avenue of three great rooms running north and climbing (1.2 m a ramp) to the boss's loft, a chapel to either side of the first two | first room: the Hide Keeper (elite, to the beat) holds the avenue; west chapels: **the long roll** (six beats, twice, quicker), then a gong; east chapels: **memory drums** (five), then a sworn fight. Each far chapel has a barred door back into the avenue (the short way). Second room: three under bells to the beat; its far door wants the bells, the gong and the oath. Third: **the last bar** (eight beats at 0.66 s, not written up), then Old Thunderhide, 2.4 m above the hub |
 
 Old Thunderhide keeps `stands`: three stands, each under `tempo` with a quicker drum (1.0, 0.8, 0.62 s).
 
@@ -791,11 +791,13 @@ drops, outfits and a rumour quest are the gear thread's; the reward is garlic on
 
 | Floor | Rooms | What is there |
 |---|---|---|
-| 1 The Cooling Sheds | 8 | West: a pair to beat, **The First Pipes** (one wide slow band: the lesson), the yard's lever. East: a lantern line, a pair at the Long Bench under `brittle`. North: The Gaffer (elite) keeps the stair. South: a vault behind set slag (mine) |
-| 2 The Blowing Floor | 9 | West: a sign lock, **The Long Pipes** (a pulse of four bands, a rest, then a wave of five that runs at the hero), a duel under `brittle`. East: a gong to deflect a bolt onto, **The Pipe Walk** (two pulses with a lever on the plain floor between them), a side room. North: The Journeyman (elite, `brittle`). South: a vault behind kiln wood (chop) |
-| 3 The Kiln | 10 | West: a pair in the dark, **The Quick Pipes** (a wave of six), the damper's lever. East: a lantern line of two, a pair in the Slag Pit under `brittle`. North: **The Throat** (a gallery on the main way, pulsing every 1.1 s), The Annealer (elite, `brittle`), then **The Glassblower** in three stands: `brittle`, `dark`, both |
+| 1 The Cooling Sheds | 11 | West: a pair to beat, **The First Pipes** (one wide slow band: the lesson), a chest on the tally shelf; then north and back east: a pair at the Pot Stacks under `brittle`, **The Rack Pipes** (two pulses) with The Wheel Minder waiting past them, who hunts, and the yard's lever at the Kick Wheel, whose south door is the short way back (barred from the far side). East: a lantern line, a pair at the Long Bench under `brittle`. North: The Gaffer (elite) keeps the stair. South: a vault behind set slag (Mining 12) |
+| 2 The Blowing Floor | 13 | West: a sign lock, **The Long Pipes** (a pulse of four bands, a rest, then a wave of five that runs at the hero), The Crown Spinner under `brittle`; then north and back east: a pair at the Cane Racks, **The Gong Pipes** (a wide gallery; the statue and its gong stand on the plain floor in its middle, so the bolt is turned between two crossings), the Lehr with the second bar, the short way back, and a door nobody uses (a sign lock read off four glass men, `secret`) to **The Master's Colours**, the hall's secret room. East: a gong to deflect a bolt onto, **The Pipe Walk** (two pulses with a lever on the plain floor between them), a pair. North: The Journeyman (elite). South: a vault behind stacked kiln wood (Woodcutting 12) |
+| 3 The Kiln | 14 | West: a pair in the dark, **The Quick Pipes** (a wave of six), a chest at the Flue Foot; then north and back east: **The Flue** (a wave of four) and straight after it **The Pit Walk**, a paper floor over the Kiln Pit (the under-floor: The Pit Stoker hunts there, a chest, a ramp back to the near ledge), a pair at the Damper under `brittle` with the damper's lever, the short way back. East: **The Pilot Lights**, a lantern line of two whose flame is carried through one band of glass (a sheet that lands puts it out), a pair in the Slag Pit under `brittle`. North: **The Throat** (a gallery on the main way, pulsing every 1.1 s), The Annealer (elite), then The Glassblower. South: a vault behind hasty brickwork (Mining 12) |
 
-Each floor is a hub with a shrine, two wings whose far ends hold the two bars of the north door, an elite before the stair, and one side vault.
+Each floor is a hub with a shrine, two wings that hold the two bars of the north door, an elite before the stair, and one side vault. The west wing
+goes out along the hub's line, turns north and comes back east in a second row of three rooms; the last of them opens a barred door (`room:<id>`) into
+the wing's first room. The layout is written by `tools/halls/glass_kiln_gen.py`, which replaces the hall's rows where they stand.
 `return`: `brittle`, `dark`, `oath`.
 
 ### The piece `shards`

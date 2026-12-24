@@ -1,5 +1,5 @@
 {
- "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "water", "moon", "pines", "drift", "weight", "burn", "push", "every", "hold", "strip", "source", "line", "target", "dir", "tell", "window", "tip", "pace", "period", "phase", "tear", "blow", "posts", "mend", "open", "rate", "after", "guard", "beat", "tempo_up", "lines"],
+ "$float": ["y", "y2", "wall", "h", "hp", "dmg", "rect", "pos", "at", "size", "lamps", "nav", "yaw", "par", "fall_hurt", "water", "moon", "pines", "drift", "weight", "burn", "push", "every", "hold", "strip", "source", "line", "target", "dir", "tell", "window", "tip", "pace", "period", "phase", "tear", "blow", "posts", "mend", "open", "rate", "after", "guard", "beat", "tempo_up", "lines", "thick", "stagger", "dash", "cut"],
  "lessons": {
   "balance": "Lean against the gust, as you would meet a blow.",
   "weights": "A swinging weight is a slow blade. Meet it as one.",
@@ -1495,7 +1495,7 @@
    "name": "The Hollow Drum",
    "level": 13,
    "needs": {"blade": 13, "guard": 13},
-   "par": 1150,
+   "par": 1200,
    "fall_hurt": 0.15,
    "entrance": {"quest": "hall_drum", "at": [150, -78], "yaw": 0},
    "reward": {"gold": 480, "item": "thunder_mallet"},
@@ -1553,94 +1553,101 @@
     {
      "start": {"room": "hd2_hub", "pos": [0, 5], "yaw": 0},
      "rooms": [
-      {"id": "hd2_hub", "name": "The Rolling Floor", "rect": [0, 0, 26, 30], "lamps": [[12, 14]], "nav": [[-9, -10.5], [-9, 10.5], [9, 10.5], [9, -10.5], [-9, -10.5]]},
-      {"id": "hd2_row", "name": "The Belled Row", "rect": [-30.5, 10.5, 24, 18], "lamps": [[-11, -8]]},
-      {"id": "hd2_court", "name": "The Calling Court", "rect": [-60, 0, 24, 39], "lamps": [[11, 18.5]]},
-      {"id": "hd2_range", "name": "The Counterweight", "rect": [-30.5, -10.5, 24, 18], "lamps": []},
-      {"id": "hd2_loft", "name": "The Echo Loft", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
-      {"id": "hd2_pit", "name": "The Stamping Ground", "rect": [60, 0, 24, 39], "lamps": [[-11, 18.5]], "laws": [{"law": "tempo", "beat": 0.95}], "nav": [[-8, 14.5], [0, 3], [-8, -9], [-8, -14.5]]},
-      {"id": "hd2_mute", "name": "The Deaf Room", "rect": [30.5, -10.5, 24, 18], "lamps": [], "dark": true, "laws": ["dark", {"law": "tempo", "beat": 1.0}]},
-      {"id": "hd2_end", "name": "The Second Stick's Stair", "rect": [0, -32.75, 30, 25.5], "lamps": [[14, 11.75]], "laws": ["no_dodge", {"law": "tempo", "beat": 0.85}]},
-      {"id": "hd2_vault", "name": "The Rope Store", "rect": [-24, 30.5, 16, 12], "lamps": []}
+      {"id": "hd2_hub", "name": "The Rolling Floor", "rect": [0, 30.5, 30, 20], "lamps": [[14, 9]]},
+      {"id": "hd2_row", "name": "The Belled Row", "rect": [-32.5, 30.5, 24, 20], "lamps": [[-11, 9]]},
+      {"id": "hd2_court", "name": "The Calling Court", "rect": [-32.5, 0, 24, 30], "lamps": [[-11, -14]]},
+      {"id": "hd2_range", "name": "The Counterweight", "rect": [-32.5, -30.5, 24, 20], "lamps": [[-11, -9]]},
+      {"id": "hd2_north", "name": "The Listening Gallery", "rect": [0, -30.5, 30, 20], "lamps": [[14, -9]]},
+      {"id": "hd2_loft", "name": "The Echo Loft", "rect": [32.5, 30.5, 24, 20], "lamps": [[11, 9]]},
+      {"id": "hd2_pit", "name": "The Stamping Ground", "rect": [32.5, 0, 24, 30], "lamps": [[11, 14]], "laws": [{"law": "tempo", "beat": 0.95}]},
+      {"id": "hd2_mute", "name": "The Deaf Room", "rect": [32.5, -30.5, 24, 20], "lamps": [], "dark": true, "laws": ["dark", {"law": "tempo", "beat": 1.0}]},
+      {"id": "hd2_end", "name": "The Drum Pit", "rect": [0, 0, 30, 30], "lamps": [[14, 14]], "pillars": false, "strips": [{"rect": [0, 0, 9, 9], "y": 0.4}, {"rect": [0, 0, 6.5, 6.5], "y": 0.8}], "laws": ["no_dodge", {"law": "tempo", "beat": 0.85}]},
+      {"id": "hd2_vault", "name": "The Rope Store", "rect": [-32.5, 52, 16, 12], "lamps": []},
+      {"id": "hd2_secret", "name": "The Maker's Bench", "rect": [0, -52, 16, 12], "lamps": []}
      ],
      "links": [
-      {"id": "hd2_a1", "a": "hd2_hub", "b": "hd2_row", "rect": [-15.75, 10.5, 6.1, 6], "axis": "x"},
-      {"id": "hd2_a2", "a": "hd2_row", "b": "hd2_court", "rect": [-45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd2_bells"], "hint": "Two of them, each under a bell. Bells are rung in an order.", "axis": "x"}},
-      {"id": "hd2_a3", "a": "hd2_court", "b": "hd2_range", "rect": [-45.25, -14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd2_call"], "hint": "The court's drums call. Miss them often and something else answers.", "axis": "x"}},
-      {"id": "hd2_a4", "a": "hd2_hub", "b": "hd2_range", "rect": [-15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd2_weight"], "hint": "A shutter on a weight, worked from the other side.", "axis": "x", "look": "gate"}},
-      {"id": "hd2_b1", "a": "hd2_hub", "b": "hd2_loft", "rect": [15.75, 10.5, 6.1, 6], "axis": "x"},
-      {"id": "hd2_b2", "a": "hd2_loft", "b": "hd2_pit", "rect": [45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd2_echo"], "hint": "It plays four, then waits for four.", "axis": "x"}},
-      {"id": "hd2_b3", "a": "hd2_pit", "b": "hd2_mute", "rect": [45.25, -14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd2_stamp", "foe:hd2_bone"], "hint": "Not while they stamp.", "axis": "x"}},
-      {"id": "hd2_b4", "a": "hd2_hub", "b": "hd2_mute", "rect": [15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd2_deaf"], "hint": "Barred from the other side. No lamp, only the beat.", "axis": "x"}},
-      {"id": "hd2_l7", "a": "hd2_hub", "b": "hd2_end", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:hd2_weight", "foe:hd2_deaf"], "hint": "Two bars. One is a weight to lift, one is held in the dark.", "axis": "z"}},
-      {"id": "hd2_l3", "a": "hd2_row", "b": "hd2_vault", "rect": [-24, 22, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:hd2_ropes"], "hint": "Old drum ropes hold the shutter. An axe would clear them.", "axis": "z"}}
+      {"id": "hd2_a1", "a": "hd2_hub", "b": "hd2_row", "rect": [-17.75, 30.5, 6.1, 6], "axis": "x"},
+      {"id": "hd2_a2", "a": "hd2_row", "b": "hd2_court", "rect": [-32.5, 17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_bells"], "hint": "Two of them, each under a bell. Bells are rung in an order.", "axis": "z"}},
+      {"id": "hd2_a3", "a": "hd2_court", "b": "hd2_range", "rect": [-32.5, -17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_call"], "hint": "The court's drums call. Miss them often and something else answers.", "axis": "z"}},
+      {"id": "hd2_a4", "a": "hd2_range", "b": "hd2_north", "rect": [-17.75, -30.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd2_weight"], "hint": "A shutter on a weight. The chain hangs on the west side.", "axis": "x", "look": "gate"}},
+      {"id": "hd2_b1", "a": "hd2_hub", "b": "hd2_loft", "rect": [17.75, 30.5, 6.1, 6], "axis": "x"},
+      {"id": "hd2_b2", "a": "hd2_loft", "b": "hd2_pit", "rect": [32.5, 17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_echo"], "hint": "It plays four, then waits for four.", "axis": "z"}},
+      {"id": "hd2_b3", "a": "hd2_pit", "b": "hd2_mute", "rect": [32.5, -17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["foe:hd2_stamp", "foe:hd2_bone"], "hint": "Not while they stamp.", "axis": "z"}},
+      {"id": "hd2_b4", "a": "hd2_mute", "b": "hd2_north", "rect": [17.75, -30.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd2_deaf"], "hint": "Barred from the east side. No lamp in there, only the beat.", "axis": "x"}},
+      {"id": "hd2_l7", "a": "hd2_hub", "b": "hd2_end", "rect": [0, 17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_sign"], "hint": "Four blank charms. The loft's drums called four, and will call again for anyone who asks.", "axis": "z"}},
+      {"id": "hd2_l8", "a": "hd2_north", "b": "hd2_end", "rect": [0, -17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_sign"], "hint": "Barred from the pit side.", "axis": "z"}},
+      {"id": "hd2_l3", "a": "hd2_row", "b": "hd2_vault", "rect": [-32.5, 43.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_ropes"], "hint": "Old drum ropes hold the shutter. An axe would clear them.", "axis": "z"}},
+      {"id": "hd2_l9", "a": "hd2_north", "b": "hd2_secret", "rect": [0, -43.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd2_bench"], "hint": "A plain wall, but it hums when the dusty drums are touched.", "axis": "z"}}
      ],
      "ents": [
-      {"id": "hd2_shrine", "type": "shrine", "room": "hd2_hub", "pos": [-11.6, 0], "yaw": 90},
-      {"id": "hd2_high", "type": "foe", "kind": "brute", "room": "hd2_row", "pos": [-3, -3], "name": "High Bell", "hp": 1.2, "dmg": 1.05},
-      {"id": "hd2_low", "type": "foe", "kind": "hatless", "room": "hd2_row", "pos": [2, -5], "name": "Low Bell", "hp": 1.1, "dmg": 1.0},
+      {"id": "hd2_shrine", "type": "shrine", "room": "hd2_hub", "pos": [-13.6, 6.5], "yaw": 90},
+      {"id": "hd2_high", "type": "foe", "kind": "brute", "room": "hd2_row", "pos": [-4, -2], "name": "High Bell", "hp": 1.2, "dmg": 1.05},
+      {"id": "hd2_low", "type": "foe", "kind": "hatless", "room": "hd2_row", "pos": [3, -4], "name": "Low Bell", "hp": 1.1, "dmg": 1.0},
       {"id": "hd2_woken", "type": "foe", "kind": "brute", "room": "hd2_court", "pos": [6, 8], "name": "The One Who Answers", "chase": true, "hp": 1.3, "dmg": 1.1},
-      {"id": "hd2_stamp", "type": "foe", "kind": "hatless", "room": "hd2_pit", "pos": [-3, -4], "name": "Stamper", "hp": 1.3, "dmg": 1.1},
-      {"id": "hd2_bone", "type": "foe", "kind": "bonesetter", "room": "hd2_pit", "pos": [4, -8], "name": "Skin Mender", "role": "healer", "hp": 1.2, "dmg": 1.0},
-      {"id": "hd2_deaf", "type": "foe", "kind": "hexer", "room": "hd2_mute", "pos": [3, -4], "name": "The Deaf Hand", "role": "hexer", "alone": true, "hp": 1.5, "dmg": 1.15},
-      {"id": "hd2_second", "type": "foe", "kind": "hatless", "room": "hd2_end", "pos": [0, -3], "name": "The Second Stick", "rank": "elite", "hp": 2.8, "dmg": 1.15},
+      {"id": "hd2_stamp", "type": "foe", "kind": "hatless", "room": "hd2_pit", "pos": [-3, -2], "name": "Stamper", "hp": 1.3, "dmg": 1.1},
+      {"id": "hd2_bone", "type": "foe", "kind": "bonesetter", "room": "hd2_pit", "pos": [4, -6], "name": "Skin Mender", "role": "healer", "hp": 1.2, "dmg": 1.0},
+      {"id": "hd2_deaf", "type": "foe", "kind": "hexer", "room": "hd2_mute", "pos": [4, -3], "name": "The Deaf Hand", "role": "hexer", "alone": true, "hp": 1.5, "dmg": 1.15},
+      {"id": "hd2_second", "type": "foe", "kind": "hatless", "room": "hd2_end", "pos": [0, 0], "name": "The Second Stick", "rank": "elite", "hp": 2.8, "dmg": 1.15},
       {"id": "hd2_chest", "type": "chest", "gold": 90, "room": "hd2_range", "pos": [-6, -7.8], "mats": {"iron_ore": 3}},
       {"id": "hd2_coil", "type": "chest", "gold": 190, "room": "hd2_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"oak_log": 4, "iron_ore": 3}},
-      {"id": "hd2_down", "type": "stairs", "to": 3, "room": "hd2_end", "pos": [0, -11.6], "opens_on": ["foe:hd2_second"], "hint": "The Second Stick keeps the stair."}
+      {"id": "hd2_makers", "type": "chest", "gold": 260, "room": "hd2_secret", "pos": [0, -4.6], "vault": true, "mats": {"iron_ore": 5, "oak_log": 4}},
+      {"id": "hd2_down", "type": "stairs", "to": 3, "room": "hd2_end", "pos": [-12.8, 0], "yaw": 90, "opens_on": ["foe:hd2_second", "piece:hd2_weight", "foe:hd2_deaf"], "hint": "The Second Stick keeps the stair, and two bars with him: a weight to lift in the north-west, a hand in the dark in the north-east."}
      ],
      "pieces": [
       {"id": "hd2_bells", "type": "bells", "role": "taught", "room": "hd2_row", "pos": [0, 0], "order": ["hd2_high", "hd2_low"]},
-      {"id": "hd2_ropes", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "hd2_l3", "room": "hd2_row", "pos": [6.5, 7.9], "label": "The drum ropes"},
-      {"id": "hd2_call", "type": "drum", "role": "twist", "room": "hd2_court", "pos": [-5, 0], "label": "The calling drums", "phrase": "LURD", "beat": 0.9, "tries": 2, "shown": false},
+      {"id": "hd2_ropes", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "hd2_l3", "room": "hd2_row", "pos": [0, 8.9], "label": "The drum ropes"},
+      {"id": "hd2_call", "type": "drum", "role": "twist", "room": "hd2_court", "pos": [-5.6, 0], "label": "The calling drums", "phrase": "LURD", "beat": 0.9, "tries": 2, "shown": false},
       {"id": "hd2_heard", "type": "sleeper", "room": "hd2_court", "foes": ["hd2_woken"], "wakes_on": ["noise:hd2_call"]},
       {"id": "hd2_weight", "type": "gate", "role": "test", "room": "hd2_range", "pos": [10.8, 4.6], "yaw": -90, "label": "The shutter", "weight": 1.0, "swing": 2.4, "link": "hd2_a4"},
-      {"id": "hd2_echo", "type": "drum", "role": "test", "room": "hd2_loft", "pos": [0, -4.5], "label": "The echo drums", "phrase": "ULRD", "beat": 0.9, "echo": true}
+      {"id": "hd2_echo", "type": "drum", "role": "test", "room": "hd2_loft", "pos": [5.6, 2], "label": "The echo drums", "phrase": "ULRD", "beat": 0.9, "echo": true},
+      {"id": "hd2_sign", "type": "sign_lock", "role": "test", "room": "hd2_hub", "pos": [0, -8.6], "clue": "drum", "drum": "hd2_echo", "order": "ULRD", "label": "Blank charms"},
+      {"id": "hd2_bench", "type": "drum", "side": true, "role": "free", "room": "hd2_north", "pos": [8.5, 2], "label": "Dusty drums", "phrase": "DRLU", "beat": 0.8, "echo": true}
      ]
     },
     {
      "start": {"room": "hd3_hub", "pos": [0, 5], "yaw": 0},
      "rooms": [
-      {"id": "hd3_hub", "name": "The Drumhead", "rect": [0, 0, 26, 30], "lamps": [[12, 14]], "nav": [[-9, -10.5], [-9, 10.5], [9, 10.5], [9, -10.5], [-9, -10.5]]},
-      {"id": "hd3_row", "name": "The Hide Row", "rect": [-30.5, 10.5, 24, 18], "lamps": [[-11, -8]], "laws": [{"law": "tempo", "beat": 0.9}]},
-      {"id": "hd3_court", "name": "The Long Roll", "rect": [-60, 0, 24, 39], "lamps": [[11, 18.5]]},
-      {"id": "hd3_range", "name": "The Thunder Range", "rect": [-30.5, -10.5, 24, 18], "lamps": []},
-      {"id": "hd3_loft", "name": "The Memory Loft", "rect": [30.5, 10.5, 24, 18], "lamps": [[11, -8]]},
-      {"id": "hd3_pit", "name": "The Three Bells", "rect": [60, 0, 24, 39], "lamps": [[-11, 18.5]], "laws": [{"law": "tempo", "beat": 0.9}], "nav": [[-8, 14.5], [0, 3], [-8, -9], [-8, -14.5]]},
-      {"id": "hd3_mute", "name": "The Dead Skin", "rect": [30.5, -10.5, 24, 18], "lamps": [], "laws": ["oath", {"law": "tempo", "beat": 0.8}]},
-      {"id": "hd3_end", "name": "The Last Bar", "rect": [0, -32.75, 30, 25.5], "lamps": [[14, 11.75]]},
-      {"id": "hd3_vault", "name": "The Brass Store", "rect": [-24, 30.5, 16, 12], "lamps": []},
-      {"id": "hd3_drum", "wall": 14, "name": "The Hollow Drum", "rect": [0, -65.5, 34, 30], "lamps": [[-15, 13], [15, 13]], "pillars": false, "laws": [{"law": "stands", "guard": 3.2, "back": 3.0, "order": [{"law": "tempo", "beat": 1.0}, {"law": "tempo", "beat": 0.8}, {"law": "tempo", "beat": 0.62}], "say": ["He steps back and beats it quicker. The floor is a drumskin.", "Quicker again. There is no room between the beats now but the one you make."]}]}
+      {"id": "hd3_hub", "name": "The Drumhead", "rect": [0, 0, 26, 30], "lamps": [[12, 14]]},
+      {"id": "hd3_row", "name": "The Hide Row", "rect": [0, -32.5, 28, 24], "lamps": [[13, -11]], "laws": [{"law": "tempo", "beat": 0.9}]},
+      {"id": "hd3_court", "name": "The Long Roll", "rect": [-31.5, -32.5, 24, 24], "lamps": [[-11, -11]]},
+      {"id": "hd3_loft", "name": "The Memory Loft", "rect": [31.5, -32.5, 24, 24], "lamps": [[11, -11]]},
+      {"id": "hd3_pit", "name": "The Three Bells", "rect": [0, -62, 28, 24], "lamps": [[-13, -11]], "laws": [{"law": "tempo", "beat": 0.9}]},
+      {"id": "hd3_range", "name": "The Thunder Range", "rect": [-31.5, -62, 24, 24], "lamps": []},
+      {"id": "hd3_mute", "name": "The Dead Skin", "rect": [31.5, -62, 24, 24], "lamps": [], "laws": ["oath", {"law": "tempo", "beat": 0.8}]},
+      {"id": "hd3_end", "name": "The Last Bar", "rect": [0, -91.5, 28, 24], "y": 1.2, "lamps": [[13, -11]]},
+      {"id": "hd3_vault", "name": "The Brass Store", "rect": [-31.5, -9, 16, 12], "lamps": []},
+      {"id": "hd3_drum", "wall": 14, "name": "The Hollow Drum", "rect": [0, -124, 34, 30], "y": 2.4, "lamps": [[-15, 13], [15, 13]], "pillars": false, "laws": [{"law": "stands", "guard": 4.8, "back": 3.0, "order": [{"law": "tempo", "beat": 1.0}, {"law": "tempo", "beat": 0.8}, {"law": "tempo", "beat": 0.62}], "say": ["He steps back and beats it quicker. The floor is a drumskin.", "Quicker again. There is no room between the beats now but the one you make."]}]}
      ],
      "links": [
-      {"id": "hd3_a1", "a": "hd3_hub", "b": "hd3_row", "rect": [-15.75, 10.5, 6.1, 6], "axis": "x"},
-      {"id": "hd3_a2", "a": "hd3_row", "b": "hd3_court", "rect": [-45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd3_hide"], "hint": "Not while the row is held.", "axis": "x"}},
-      {"id": "hd3_a3", "a": "hd3_court", "b": "hd3_range", "rect": [-45.25, -14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd3_long"], "hint": "Six beats, twice over, and the second time does not wait.", "axis": "x"}},
-      {"id": "hd3_a4", "a": "hd3_hub", "b": "hd3_range", "rect": [-15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd3_gong"], "hint": "Barred from the other side. A gong hangs over it.", "axis": "x"}},
-      {"id": "hd3_b1", "a": "hd3_hub", "b": "hd3_loft", "rect": [15.75, 10.5, 6.1, 6], "axis": "x"},
-      {"id": "hd3_b2", "a": "hd3_loft", "b": "hd3_pit", "rect": [45.25, 14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd3_echo"], "hint": "Five beats, played once. It will not play them twice for nothing.", "axis": "x"}},
-      {"id": "hd3_b3", "a": "hd3_pit", "b": "hd3_mute", "rect": [45.25, -14.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd3_bells"], "hint": "Three of them, each under a bell.", "axis": "x"}},
-      {"id": "hd3_b4", "a": "hd3_hub", "b": "hd3_mute", "rect": [15.75, -10.5, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd3_dead"], "hint": "Barred from the other side. It has sworn something in there.", "axis": "x"}},
-      {"id": "hd3_l7", "a": "hd3_hub", "b": "hd3_end", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:hd3_gong", "foe:hd3_dead"], "hint": "Two bars. One hangs under a gong, one is held by an oath.", "axis": "z"}},
-      {"id": "hd3_l8", "a": "hd3_end", "b": "hd3_drum", "rect": [0, -48, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:hd3_last"], "hint": "Eight beats with no breath in them. Old Thunderhide is listening for every one.", "axis": "z"}},
-      {"id": "hd3_l3", "a": "hd3_row", "b": "hd3_vault", "rect": [-24, 22, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:hd3_seam"], "hint": "The wall is cracked, and hollow behind. A pick would tell.", "axis": "z"}}
+      {"id": "hd3_a1", "a": "hd3_hub", "b": "hd3_row", "rect": [0, -17.75, 6, 6.1], "axis": "z"},
+      {"id": "hd3_c1", "a": "hd3_row", "b": "hd3_court", "rect": [-16.75, -27.5, 6.1, 6], "axis": "x"},
+      {"id": "hd3_d1", "a": "hd3_row", "b": "hd3_loft", "rect": [16.75, -27.5, 6.1, 6], "axis": "x"},
+      {"id": "hd3_a2", "a": "hd3_row", "b": "hd3_pit", "rect": [0, -47.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["foe:hd3_hide"], "hint": "Not while the Hide Keeper holds the avenue.", "axis": "z"}},
+      {"id": "hd3_c2", "a": "hd3_court", "b": "hd3_range", "rect": [-31.5, -47.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd3_long"], "hint": "Six beats, twice over, and the second time does not wait.", "axis": "z"}},
+      {"id": "hd3_c3", "a": "hd3_range", "b": "hd3_pit", "rect": [-16.75, -57, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:hd3_gong"], "hint": "Barred from the west side. A gong hangs over it.", "axis": "x"}},
+      {"id": "hd3_d2", "a": "hd3_loft", "b": "hd3_mute", "rect": [31.5, -47.25, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd3_echo"], "hint": "Five beats, played once. It will not play them twice for nothing.", "axis": "z"}},
+      {"id": "hd3_d3", "a": "hd3_mute", "b": "hd3_pit", "rect": [16.75, -57, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:hd3_dead"], "hint": "Barred from the east side. It has sworn something in there.", "axis": "x"}},
+      {"id": "hd3_l7", "a": "hd3_pit", "b": "hd3_end", "floors": [{"rect": [0, -76.75, 6, 6.1], "y": 1.2, "y2": 0, "axis": "z"}], "door": {"opens_on": ["piece:hd3_gong", "foe:hd3_dead", "piece:hd3_bells"], "hint": "Three bars: the bells in this room, a gong to the west, an oath to the east.", "axis": "z", "at": [0, -74.3], "y": 0}},
+      {"id": "hd3_l8", "a": "hd3_end", "b": "hd3_drum", "floors": [{"rect": [0, -106.25, 6, 6.1], "y": 2.4, "y2": 1.2, "axis": "z"}], "door": {"opens_on": ["piece:hd3_last"], "hint": "Eight beats with no breath in them. Old Thunderhide is listening for every one.", "axis": "z", "at": [0, -103.8], "y": 1.2}},
+      {"id": "hd3_l3", "a": "hd3_court", "b": "hd3_vault", "rect": [-31.5, -17.75, 6, 6.1], "axis": "z", "door": {"opens_on": ["piece:hd3_seam"], "hint": "The wall is cracked, and hollow behind. A pick would tell.", "axis": "z"}}
      ],
      "ents": [
       {"id": "hd3_shrine", "type": "shrine", "room": "hd3_hub", "pos": [-11.6, 0], "yaw": 90},
-      {"id": "hd3_hide", "type": "foe", "kind": "keeper", "room": "hd3_row", "pos": [-5, -4], "name": "Hide Keeper", "rank": "elite", "hp": 2.2, "dmg": 1.05},
+      {"id": "hd3_hide", "type": "foe", "kind": "keeper", "room": "hd3_row", "pos": [0, -6], "name": "Hide Keeper", "rank": "elite", "hp": 2.2, "dmg": 1.05},
       {"id": "hd3_one", "type": "foe", "kind": "hatless", "room": "hd3_pit", "pos": [0, 1], "name": "First Bell", "hp": 1.2, "dmg": 1.05},
       {"id": "hd3_two", "type": "foe", "kind": "brute", "room": "hd3_pit", "pos": [-3, -1.5], "name": "Second Bell", "hp": 1.2, "dmg": 1.05},
       {"id": "hd3_three", "type": "foe", "kind": "slinger", "room": "hd3_pit", "pos": [3, -1.5], "name": "Third Bell", "role": "archer", "hp": 1.2, "dmg": 1.0},
       {"id": "hd3_dead", "type": "foe", "kind": "keeper", "room": "hd3_mute", "pos": [3, -4], "name": "The Sworn Stick", "hp": 1.6, "dmg": 1.15},
-      {"id": "hd3_hide_chest", "type": "chest", "gold": 110, "room": "hd3_range", "pos": [-6, -7.8], "mats": {"iron_ore": 3}},
+      {"id": "hd3_hide_chest", "type": "chest", "gold": 110, "room": "hd3_range", "pos": [-9, 9.6], "yaw": 180, "mats": {"iron_ore": 3}},
       {"id": "hd3_brass", "type": "chest", "gold": 240, "room": "hd3_vault", "pos": [-6.6, 0], "vault": true, "yaw": 90, "mats": {"iron_ore": 6, "oak_log": 3}},
-      {"id": "hd3_thunder", "type": "foe", "kind": "thunderhide", "room": "hd3_drum", "pos": [0, -2.7], "name": "Old Thunderhide", "notice": 30, "rank": "guardian", "hp": 4.4, "dmg": 1.0},
+      {"id": "hd3_thunder", "type": "foe", "kind": "thunderhide", "room": "hd3_drum", "pos": [0, -2.7], "name": "Old Thunderhide", "notice": 30, "rank": "guardian", "hp": 5.4, "dmg": 1.0},
       {"id": "hd3_out", "type": "exit", "room": "hd3_drum", "pos": [0, -14.2], "opens_on": ["foe:hd3_thunder"], "hint": "Not while Old Thunderhide keeps the beat."}
      ],
      "pieces": [
-      {"id": "hd3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 7, "link": "hd3_l3", "room": "hd3_row", "pos": [6.5, 7.9], "label": "The cracked wall"},
-      {"id": "hd3_long", "type": "drum", "role": "test", "room": "hd3_court", "pos": [-5, 0], "label": "The long roll", "phrase": "LRLURD", "beat": 0.85, "bars": 2, "tempo_up": 0.12},
+      {"id": "hd3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 7, "link": "hd3_l3", "room": "hd3_court", "pos": [0, 10.9], "label": "The cracked wall"},
+      {"id": "hd3_long", "type": "drum", "role": "test", "room": "hd3_court", "pos": [-5.6, -1], "label": "The long roll", "phrase": "LRLURD", "beat": 0.85, "bars": 2, "tempo_up": 0.12},
       {"id": "hd3_gong", "type": "deflect", "role": "test", "room": "hd3_range", "pos": [-3, -7.6], "label": "The statue", "spots": [[1.5, 2.6]], "targets": [[9, -6.5, 1.8]], "volley": 2, "interval": 1.3, "dmg": 0.7},
-      {"id": "hd3_echo", "type": "drum", "role": "test", "room": "hd3_loft", "pos": [0, -4.5], "label": "The memory drums", "phrase": "RULDL", "beat": 0.85, "echo": true},
+      {"id": "hd3_echo", "type": "drum", "role": "test", "room": "hd3_loft", "pos": [5.6, -1], "label": "The memory drums", "phrase": "RULDL", "beat": 0.85, "echo": true},
       {"id": "hd3_bells", "type": "bells", "role": "test", "room": "hd3_pit", "pos": [0, 0], "order": ["hd3_two", "hd3_three", "hd3_one"]},
       {"id": "hd3_last", "type": "drum", "role": "twist", "room": "hd3_end", "pos": [-8, 0], "label": "The last bar", "phrase": "LRUDRLUD", "beat": 0.66, "shown": false}
      ]
@@ -1652,7 +1659,7 @@
    "level": 24,
    "needs": {"blade": 24, "guard": 20, "agility": 16},
    "strikes": "ember",
-   "par": 900,
+   "par": 1300,
    "fall_hurt": 0.15,
    "entrance": {"quest": "hall_glass", "at": [-33, -160], "yaw": 0},
    "reward": {"gold": 1200, "item": "kiln_edge"},
@@ -1662,14 +1669,17 @@
     {
      "start": {"room": "gk1_rest", "pos": [0, 5], "yaw": 0},
      "rooms": [
-      {"id": "gk1_rest", "name": "The Annealing Room", "rect": [0, 0, 26, 30], "lamps": [[-12, -14], [12, 14]]},
+      {"id": "gk1_rest", "name": "The Annealing Room", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
       {"id": "gk1_cull", "name": "The Cullet Heap", "rect": [-30.5, 0, 24, 18], "lamps": [[-11, -8]]},
       {"id": "gk1_first", "name": "The First Pipes", "rect": [-60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": [[11, -3]]},
       {"id": "gk1_tally", "name": "The Tally Shelf", "rect": [-87.5, 0, 20, 18], "lamps": [[-9, -8]]},
       {"id": "gk1_lamp", "name": "The Lampworkers", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]]},
       {"id": "gk1_bench", "name": "The Long Bench", "rect": [60, 0, 24, 18], "laws": ["brittle"], "lamps": [[11, -8]]},
       {"id": "gk1_yard", "name": "The Gaffer's Yard", "rect": [0, -32.75, 30, 25.5], "lamps": [[14, 11.75]]},
-      {"id": "gk1_vault", "name": "The Seconds Room", "rect": [0, 26, 16, 12], "lamps": []}
+      {"id": "gk1_vault", "name": "The Seconds Room", "rect": [0, 26, 16, 12], "lamps": []},
+      {"id": "gk1_stack", "name": "The Pot Stacks", "rect": [-87.5, -23, 20, 18], "laws": ["brittle"], "lamps": []},
+      {"id": "gk1_rack", "name": "The Rack Pipes", "rect": [-60, -23, 24, 8], "pillars": false, "no_jump": true, "lamps": []},
+      {"id": "gk1_kick", "name": "The Kick Wheel", "rect": [-31.5, -23, 22, 18], "lamps": [[10, -8]]}
      ],
      "links": [
       {"id": "gk1_w1", "a": "gk1_rest", "b": "gk1_cull", "rect": [-15.75, 0, 6.1, 6], "axis": "x"},
@@ -1677,8 +1687,12 @@
       {"id": "gk1_w3", "a": "gk1_first", "b": "gk1_tally", "rect": [-74.75, 0, 6.1, 6], "axis": "x"},
       {"id": "gk1_e1", "a": "gk1_rest", "b": "gk1_lamp", "rect": [15.75, 0, 6.1, 6], "axis": "x"},
       {"id": "gk1_e2", "a": "gk1_lamp", "b": "gk1_bench", "rect": [45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk1_flame"], "hint": "A cold lantern hangs by it. The lit one is across the room.", "axis": "x"}},
-      {"id": "gk1_n1", "a": "gk1_rest", "b": "gk1_yard", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk1_lever", "foe:gk1_ba", "foe:gk1_bb"], "hint": "Two bars. One is worked from the tally shelf, one is held at the long bench.", "axis": "z"}},
-      {"id": "gk1_s1", "a": "gk1_rest", "b": "gk1_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk1_seam"], "hint": "Slag has run over this door and set. A pick would shift it.", "axis": "z"}}
+      {"id": "gk1_n1", "a": "gk1_rest", "b": "gk1_yard", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk1_lever", "foe:gk1_ba", "foe:gk1_bb"], "hint": "Two bars. One is worked from the kick wheel, past both runs of pipes; one is held at the long bench.", "axis": "z"}},
+      {"id": "gk1_s1", "a": "gk1_rest", "b": "gk1_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk1_seam"], "hint": "Slag has run over this door and set. A pick would shift it.", "axis": "z"}},
+      {"id": "gk1_w4", "a": "gk1_tally", "b": "gk1_stack", "rect": [-87.5, -11.5, 6, 5.6], "axis": "z"},
+      {"id": "gk1_w5", "a": "gk1_stack", "b": "gk1_rack", "rect": [-74.75, -23, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:gk1_pa", "foe:gk1_pb"], "hint": "Not while the stacks are minded.", "axis": "x"}},
+      {"id": "gk1_w6", "a": "gk1_rack", "b": "gk1_kick", "rect": [-45.25, -23, 6.1, 6], "axis": "x"},
+      {"id": "gk1_cut", "a": "gk1_kick", "b": "gk1_cull", "rect": [-31.5, -11.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["room:gk1_kick"], "hint": "Barred from the far side.", "axis": "z"}}
      ],
      "ents": [
       {"id": "gk1_back", "type": "exit", "clear": false, "room": "gk1_rest", "pos": [-11.8, 8], "yaw": 90, "label": "The way back"},
@@ -1691,13 +1705,18 @@
       {"id": "gk1_bchest", "type": "chest", "gold": 140, "room": "gk1_bench", "pos": [9.8, 6], "yaw": -90, "opens_on": ["foe:gk1_ba", "foe:gk1_bb"], "hint": "Not while the bench is worked.", "mats": {"ember_ore": 2}},
       {"id": "gk1_gaffer", "type": "foe", "kind": "brute", "room": "gk1_yard", "pos": [0, -3], "hp": 3.6, "dmg": 1.7, "rank": "elite", "name": "The Gaffer", "role": "striker"},
       {"id": "gk1_down", "type": "stairs", "to": 2, "room": "gk1_yard", "pos": [0, -10.6], "opens_on": ["foe:gk1_gaffer"], "hint": "The Gaffer keeps the stair."},
-      {"id": "gk1_vchest", "type": "chest", "gold": 260, "vault": true, "room": "gk1_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 3, "cinder": 2}}
+      {"id": "gk1_vchest", "type": "chest", "gold": 260, "vault": true, "room": "gk1_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 3, "cinder": 2}},
+      {"id": "gk1_pa", "type": "foe", "kind": "brute", "room": "gk1_stack", "pos": [-3, -2], "hp": 2.4, "dmg": 1.5, "name": "Pot Carrier", "role": "striker"},
+      {"id": "gk1_pb", "type": "foe", "kind": "pyre", "room": "gk1_stack", "pos": [3, 2], "hp": 1.2, "dmg": 0.95, "name": "Kiln Hand", "role": "striker"},
+      {"id": "gk1_hound", "type": "foe", "kind": "keeper", "room": "gk1_kick", "pos": [-5, 0], "hp": 1.7, "dmg": 1.3, "name": "The Wheel Minder", "chase": true},
+      {"id": "gk1_kchest", "type": "chest", "gold": 180, "room": "gk1_kick", "pos": [8.6, 6], "yaw": -90, "mats": {"cinder": 2, "ember_ore": 1}}
      ],
      "pieces": [
       {"id": "gk1_shards", "type": "shards", "role": "taught", "room": "gk1_first", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [10.0], "thick": 7.0, "period": 2.4, "tell": 1.1, "calm": true},
-      {"id": "gk1_lever", "type": "lever", "role": "free", "room": "gk1_tally", "pos": [-8, 2], "label": "The yard bar"},
       {"id": "gk1_flame", "type": "lantern", "role": "taught", "room": "gk1_lamp", "pos": [-8.6, -4.5], "label": "The lit lantern", "dark": [[10.2, -4]], "burn": 14},
-      {"id": "gk1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk1_s1", "room": "gk1_rest", "pos": [0, 13.9], "label": "The set slag"}
+      {"id": "gk1_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk1_s1", "room": "gk1_rest", "pos": [0, 13.9], "label": "The set slag"},
+      {"id": "gk1_rackp", "type": "shards", "role": "test", "room": "gk1_rack", "pos": [-9, 0], "rect": [-60, -23, 20, 8], "lines": [1.7, 4.7, 7.7, 13.5, 16.5]},
+      {"id": "gk1_lever", "type": "lever", "role": "free", "room": "gk1_kick", "pos": [8, -6], "label": "The yard bar"}
      ]
     },
     {
@@ -1705,13 +1724,17 @@
      "rooms": [
       {"id": "gk2_rest", "name": "The Glory Hole", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
       {"id": "gk2_marver", "name": "The Marver Table", "rect": [-30.5, 0, 24, 18], "lamps": [[11, 8]]},
-      {"id": "gk2_long", "name": "The Long Pipes", "rect": [-66, 0, 36, 8], "pillars": false, "no_jump": true, "lamps": [[17, -3]]},
+      {"id": "gk2_long", "name": "The Long Pipes", "rect": [-66, 0, 36, 8], "pillars": false, "no_jump": true, "lamps": []},
       {"id": "gk2_crown", "name": "The Crown Glass", "rect": [-99.5, 0, 20, 18], "laws": ["brittle"], "lamps": [[-9, 8]]},
       {"id": "gk2_bolt", "name": "The Shot Tower", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]]},
-      {"id": "gk2_mid", "name": "The Pipe Walk", "rect": [60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": [[-11, -3]]},
+      {"id": "gk2_mid", "name": "The Pipe Walk", "rect": [60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": []},
       {"id": "gk2_seconds", "name": "The Seconds", "rect": [87.5, 0, 20, 18], "lamps": [[9, -8]]},
       {"id": "gk2_floor", "name": "The Blowing Floor", "rect": [0, -32.75, 30, 25.5], "laws": ["brittle"], "lamps": [[14, 11.75]]},
-      {"id": "gk2_vault", "name": "The Pattern Room", "rect": [0, 26, 16, 12], "lamps": []}
+      {"id": "gk2_vault", "name": "The Pattern Room", "rect": [0, 26, 16, 12], "lamps": []},
+      {"id": "gk2_cane", "name": "The Cane Racks", "rect": [-99.5, -23, 20, 18], "lamps": [[-9, -8]]},
+      {"id": "gk2_gap", "name": "The Gong Pipes", "rect": [-66, -23, 36, 18], "pillars": false, "no_jump": true, "lamps": []},
+      {"id": "gk2_lehr", "name": "The Lehr", "rect": [-31.5, -23, 22, 18], "lamps": [[10, 7.5]]},
+      {"id": "gk2_hid", "name": "The Master's Colours", "rect": [-31.5, -43, 16, 12], "lamps": []}
      ],
      "links": [
       {"id": "gk2_w1", "a": "gk2_rest", "b": "gk2_marver", "rect": [-15.75, 0, 6.1, 6], "axis": "x"},
@@ -1720,8 +1743,13 @@
       {"id": "gk2_e1", "a": "gk2_rest", "b": "gk2_bolt", "rect": [15.75, 0, 6.1, 6], "axis": "x"},
       {"id": "gk2_e2", "a": "gk2_bolt", "b": "gk2_mid", "rect": [45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk2_gong"], "hint": "It answers to the gong, and the gong is out of a blade's reach.", "axis": "x"}},
       {"id": "gk2_e3", "a": "gk2_mid", "b": "gk2_seconds", "rect": [74.75, 0, 6.1, 6], "axis": "x"},
-      {"id": "gk2_n1", "a": "gk2_rest", "b": "gk2_floor", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_lever", "foe:gk2_crowner"], "hint": "Two bars. One is worked from the middle of the pipe walk, one is held under the crown glass.", "axis": "z"}},
-      {"id": "gk2_s1", "a": "gk2_rest", "b": "gk2_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_logs"], "hint": "Kiln wood is stacked across it to the lintel. An axe would clear it.", "axis": "z"}}
+      {"id": "gk2_n1", "a": "gk2_rest", "b": "gk2_floor", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_lever", "piece:gk2_bar"], "hint": "Two bars. One is worked from the middle of the pipe walk, one from the lehr, past the crown glass and the gong.", "axis": "z"}},
+      {"id": "gk2_s1", "a": "gk2_rest", "b": "gk2_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_logs"], "hint": "Kiln wood is stacked across it to the lintel. An axe would clear it.", "axis": "z"}},
+      {"id": "gk2_w4", "a": "gk2_crown", "b": "gk2_cane", "rect": [-99.5, -11.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["foe:gk2_crowner"], "hint": "Not while the crown is spun.", "axis": "z"}},
+      {"id": "gk2_w5", "a": "gk2_cane", "b": "gk2_gap", "rect": [-86.75, -23, 6.1, 6], "axis": "x", "door": {"opens_on": ["foe:gk2_ka", "foe:gk2_kb"], "hint": "Not while the canes are pulled.", "axis": "x"}},
+      {"id": "gk2_w6", "a": "gk2_gap", "b": "gk2_lehr", "rect": [-45.25, -23, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk2_gong2"], "hint": "It answers to the gong among the pipes.", "axis": "x"}},
+      {"id": "gk2_cut", "a": "gk2_lehr", "b": "gk2_marver", "rect": [-31.5, -11.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["room:gk2_lehr"], "hint": "Barred from the far side.", "axis": "z"}},
+      {"id": "gk2_hide", "a": "gk2_lehr", "b": "gk2_hid", "rect": [-31.5, -34.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk2_other"], "hint": "A door nobody uses. The glass men by it hold their rods four ways.", "axis": "z"}}
      ],
      "ents": [
       {"id": "gk2_shrine", "type": "shrine", "room": "gk2_rest", "pos": [11.6, 8], "yaw": -90},
@@ -1734,7 +1762,11 @@
       {"id": "gk2_schest", "type": "chest", "gold": 220, "room": "gk2_seconds", "pos": [8, 6], "yaw": -90, "opens_on": ["foe:gk2_sa", "foe:gk2_sb"], "hint": "Not while the seconds are sorted.", "mats": {"ember_ore": 3}},
       {"id": "gk2_blower", "type": "foe", "kind": "pyre", "room": "gk2_floor", "pos": [0, -3], "hp": 2.6, "dmg": 1.05, "rank": "elite", "name": "The Journeyman", "role": "striker"},
       {"id": "gk2_down", "type": "stairs", "to": 3, "room": "gk2_floor", "pos": [0, -10.6], "opens_on": ["foe:gk2_blower"], "hint": "The Journeyman keeps the stair."},
-      {"id": "gk2_vchest", "type": "chest", "gold": 300, "vault": true, "room": "gk2_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 4, "cinder": 2}}
+      {"id": "gk2_vchest", "type": "chest", "gold": 300, "vault": true, "room": "gk2_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 4, "cinder": 2}},
+      {"id": "gk2_ka", "type": "foe", "kind": "keeper", "room": "gk2_cane", "pos": [-3, -2], "hp": 1.7, "dmg": 1.3, "name": "Cane Puller"},
+      {"id": "gk2_kb", "type": "foe", "kind": "seer", "room": "gk2_cane", "pos": [3, 2], "hp": 1.4, "dmg": 0.8, "name": "Glass Seer", "role": "hexer"},
+      {"id": "gk2_lchest", "type": "chest", "gold": 210, "room": "gk2_lehr", "pos": [8.6, 6], "yaw": -90, "mats": {"ember_ore": 2, "cinder": 1}},
+      {"id": "gk2_hchest", "type": "chest", "gold": 420, "vault": true, "room": "gk2_hid", "pos": [0, -4.6], "mats": {"ember_ore": 5, "cinder": 4}}
      ],
      "pieces": [
       {"id": "gk2_sign", "type": "sign_lock", "role": "taught", "room": "gk2_marver", "pos": [-11.6, 0], "yaw": 90, "clue": "shown", "order": "LURD"},
@@ -1742,7 +1774,11 @@
       {"id": "gk2_gong", "type": "deflect", "role": "taught", "room": "gk2_bolt", "pos": [-5, -7.6], "label": "The statue", "spots": [[0, 2.5]], "targets": [[7.5, -7.9, 1.9]], "interval": 1.2},
       {"id": "gk2_walk", "type": "shards", "role": "twist", "room": "gk2_mid", "pos": [-9, 0], "rect": [60, 0, 20, 8], "lines": [1.7, 4.7, 15.3, 18.3]},
       {"id": "gk2_lever", "type": "lever", "role": "free", "room": "gk2_mid", "pos": [0, -1.5], "label": "The floor bar"},
-      {"id": "gk2_logs", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "gk2_s1", "room": "gk2_rest", "pos": [0, 13.9], "label": "The stacked kiln wood"}
+      {"id": "gk2_logs", "type": "gather", "side": true, "role": "free", "kind": "chop", "level": 12, "work": 6, "link": "gk2_s1", "room": "gk2_rest", "pos": [0, 13.9], "label": "The stacked kiln wood"},
+      {"id": "gk2_cross", "type": "shards", "role": "twist", "room": "gk2_gap", "pos": [-17, 0], "rect": [-66, -23, 32, 18], "lines": [1.7, 4.7, 7.7, 24.3, 27.3, 30.3]},
+      {"id": "gk2_gong2", "type": "deflect", "role": "twist", "room": "gk2_gap", "pos": [-4, -7.6], "label": "The statue", "spots": [[0, 2.5]], "targets": [[5.5, -7.9, 1.9]], "interval": 1.2},
+      {"id": "gk2_bar", "type": "lever", "role": "free", "room": "gk2_lehr", "pos": [8, -6], "label": "The lehr bar"},
+      {"id": "gk2_other", "type": "sign_lock", "role": "free", "side": true, "secret": true, "room": "gk2_lehr", "pos": [0, -8.6], "clue": "statues", "order": "RDLU", "statues": [[-7, -7.8], [-4.3, -7.8], [4.3, -7.8], [7, -7.8]]}
      ]
     },
     {
@@ -1751,13 +1787,17 @@
       {"id": "gk3_rest", "name": "The Stoke Hole", "rect": [0, 0, 26, 30], "lamps": [[-12, -14]]},
       {"id": "gk3_smoke", "name": "The Smoke Loft", "rect": [-30.5, 0, 24, 18], "dark": true, "laws": ["dark"], "lamps": []},
       {"id": "gk3_fast", "name": "The Quick Pipes", "rect": [-60, 0, 24, 8], "pillars": false, "no_jump": true, "lamps": [[11, -3]]},
-      {"id": "gk3_west", "name": "The Damper", "rect": [-87.5, 0, 20, 18], "lamps": []},
-      {"id": "gk3_wicks", "name": "The Pilot Lights", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]]},
+      {"id": "gk3_west", "name": "The Flue Foot", "rect": [-87.5, 0, 20, 18], "lamps": []},
+      {"id": "gk3_wicks", "name": "The Pilot Lights", "rect": [30.5, 0, 24, 18], "lamps": [[-11, 8]], "pillars": false},
       {"id": "gk3_slag", "name": "The Slag Pit", "rect": [60, 0, 24, 18], "laws": ["brittle"], "lamps": [[11, -8]]},
       {"id": "gk3_throat", "name": "The Throat", "rect": [0, -32, 8, 24], "pillars": false, "no_jump": true, "lamps": []},
       {"id": "gk3_ring", "name": "The Annealer's Ring", "rect": [0, -61.75, 30, 25.5], "laws": ["brittle"], "lamps": [[14, 11.75]]},
-      {"id": "gk3_kiln", "name": "The Kiln", "wall": 14, "rect": [0, -94.5, 32, 30], "lamps": [[-14, 13], [14, 13]], "laws": [{"law": "stands", "guard": 4.2, "order": ["brittle", "dark", ["brittle", "dark"]], "say": ["The fires are banked. It works by feel now.", "It opens every damper. Nothing here will hold."]}]},
-      {"id": "gk3_vault", "name": "The Master's Shelf", "rect": [0, 26, 16, 12], "lamps": []}
+      {"id": "gk3_kiln", "name": "The Kiln", "wall": 14, "rect": [0, -94.5, 32, 30], "lamps": [[-14, 13], [14, 13]], "laws": [{"law": "stands", "guard": 6.8, "order": ["brittle", "dark", ["brittle", "dark"]], "say": ["The fires are banked. It works by feel now.", "It opens every damper. Nothing here will hold."]}]},
+      {"id": "gk3_vault", "name": "The Master's Shelf", "rect": [0, 26, 16, 12], "lamps": []},
+      {"id": "gk3_flue", "name": "The Flue", "rect": [-87.5, -25.5, 8, 23], "pillars": false, "no_jump": true, "lamps": []},
+      {"id": "gk3_walk", "name": "The Pit Walk", "rect": [-65, -29, 26, 20], "floor": false, "strips": [{"rect": [-75.75, -29, 4.5, 20]}, {"rect": [-54.25, -29, 4.5, 20]}], "nav": [[-10.75, -2], [10.75, -2]], "lamps": [[-12, 9]]},
+      {"id": "gk3_pit", "name": "The Kiln Pit", "rect": [-65, -29, 26, 20], "y": -4, "wall": 14.1, "lamps": []},
+      {"id": "gk3_damp", "name": "The Damper", "rect": [-34.5, -24.5, 24, 21], "laws": ["brittle"], "lamps": []}
      ],
      "links": [
       {"id": "gk3_w1", "a": "gk3_rest", "b": "gk3_smoke", "rect": [-15.75, 0, 6.1, 6], "axis": "x"},
@@ -1765,10 +1805,16 @@
       {"id": "gk3_w3", "a": "gk3_fast", "b": "gk3_west", "rect": [-74.75, 0, 6.1, 6], "axis": "x"},
       {"id": "gk3_e1", "a": "gk3_rest", "b": "gk3_wicks", "rect": [15.75, 0, 6.1, 6], "axis": "x"},
       {"id": "gk3_e2", "a": "gk3_wicks", "b": "gk3_slag", "rect": [45.25, 0, 6.1, 6], "axis": "x", "door": {"opens_on": ["piece:gk3_pilot"], "hint": "It waits for two pilot lights.", "axis": "x"}},
-      {"id": "gk3_n1", "a": "gk3_rest", "b": "gk3_throat", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk3_damper", "foe:gk3_ga", "foe:gk3_gb"], "hint": "Two bars. One is the damper's, one is held at the slag pit.", "axis": "z"}},
+      {"id": "gk3_n1", "a": "gk3_rest", "b": "gk3_throat", "rect": [0, -17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk3_damper", "foe:gk3_ga", "foe:gk3_gb"], "hint": "Two bars. One is the damper's, past the flue and the pit walk; one is held at the slag pit.", "axis": "z"}},
       {"id": "gk3_n2", "a": "gk3_throat", "b": "gk3_ring", "rect": [0, -46.5, 6, 5.6], "axis": "z"},
       {"id": "gk3_n3", "a": "gk3_ring", "b": "gk3_kiln", "rect": [0, -77, 6, 5.6], "axis": "z", "door": {"opens_on": ["foe:gk3_annealer"], "hint": "The Annealer keeps this door.", "axis": "z"}},
-      {"id": "gk3_s1", "a": "gk3_rest", "b": "gk3_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk3_seam"], "hint": "Bricked up in a hurry, and badly. A pick would have it down.", "axis": "z"}}
+      {"id": "gk3_s1", "a": "gk3_rest", "b": "gk3_vault", "rect": [0, 17.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["piece:gk3_seam"], "hint": "Bricked up in a hurry, and badly. A pick would have it down.", "axis": "z"}},
+      {"id": "gk3_w4", "a": "gk3_west", "b": "gk3_flue", "rect": [-87.5, -11.5, 6, 5.6], "axis": "z"},
+      {"id": "gk3_w5", "a": "gk3_flue", "b": "gk3_walk", "rect": [-80.75, -31, 6.1, 6], "axis": "x"},
+      {"id": "gk3_f1", "a": "gk3_walk", "b": "gk3_pit", "kind": "fall", "at": [-65, -23.05]},
+      {"id": "gk3_c1", "a": "gk3_pit", "b": "gk3_walk", "floors": [{"rect": [-66, -20.95, 15, 3.74], "y": 0, "y2": -4, "axis": "x"}, {"rect": [-74.6, -20.95, 0.5, 0.5], "y": 0, "flat": true}, {"rect": [-76.5, -31, 0.5, 0.5], "y": 0, "flat": true}]},
+      {"id": "gk3_w6", "a": "gk3_walk", "b": "gk3_damp", "rect": [-49.25, -31, 6.1, 6], "axis": "x"},
+      {"id": "gk3_cut", "a": "gk3_damp", "b": "gk3_smoke", "rect": [-32, -11.5, 6, 5.6], "axis": "z", "door": {"opens_on": ["room:gk3_damp"], "hint": "Barred from the far side.", "axis": "z"}}
      ],
      "ents": [
       {"id": "gk3_shrine", "type": "shrine", "room": "gk3_rest", "pos": [11.6, 8], "yaw": -90},
@@ -1779,16 +1825,23 @@
       {"id": "gk3_gb", "type": "foe", "kind": "brute", "room": "gk3_slag", "pos": [3, 1], "hp": 2.8, "dmg": 1.5, "name": "Slag Raker", "role": "striker"},
       {"id": "gk3_gchest", "type": "chest", "gold": 260, "room": "gk3_slag", "pos": [9.8, 6], "yaw": -90, "opens_on": ["foe:gk3_ga", "foe:gk3_gb"], "hint": "Not while the pit is raked.", "mats": {"ember_ore": 3, "cinder": 1}},
       {"id": "gk3_annealer", "type": "foe", "kind": "pyre", "room": "gk3_ring", "pos": [0, -3], "hp": 2.9, "dmg": 1.0, "rank": "elite", "name": "The Annealer", "role": "striker"},
-      {"id": "gk3_blower", "type": "foe", "kind": "glassblower", "room": "gk3_kiln", "pos": [0, -2.7], "hp": 4.2, "dmg": 0.8, "rank": "guardian", "name": "The Glassblower", "notice": 30},
+      {"id": "gk3_blower", "type": "foe", "kind": "glassblower", "room": "gk3_kiln", "pos": [0, -2.7], "hp": 4.8, "dmg": 1.1, "rank": "guardian", "name": "The Glassblower", "notice": 30},
       {"id": "gk3_out", "type": "exit", "room": "gk3_kiln", "pos": [0, -14.2], "opens_on": ["foe:gk3_blower"], "hint": "Not while the Glassblower has breath."},
-      {"id": "gk3_vchest", "type": "chest", "gold": 380, "vault": true, "room": "gk3_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 5, "cinder": 3}}
+      {"id": "gk3_vchest", "type": "chest", "gold": 380, "vault": true, "room": "gk3_vault", "pos": [0, 4.6], "yaw": 180, "mats": {"ember_ore": 5, "cinder": 3}},
+      {"id": "gk3_stoker", "type": "foe", "kind": "brute", "room": "gk3_pit", "pos": [4, -4], "hp": 2.6, "dmg": 1.5, "name": "The Pit Stoker", "role": "striker", "chase": true},
+      {"id": "gk3_pchest", "type": "chest", "gold": 230, "room": "gk3_pit", "pos": [11.5, -8], "mats": {"cinder": 3}},
+      {"id": "gk3_da", "type": "foe", "kind": "keeper", "room": "gk3_damp", "pos": [-3, -2], "hp": 1.9, "dmg": 1.3, "name": "Damper Hand"},
+      {"id": "gk3_db", "type": "foe", "kind": "seer", "room": "gk3_damp", "pos": [4, 3], "hp": 1.5, "dmg": 0.85, "name": "Glass Seer", "role": "hexer"}
      ],
      "pieces": [
       {"id": "gk3_shards", "type": "shards", "role": "test", "room": "gk3_fast", "pos": [9, 0], "rect": [-60, 0, 20, 8], "lines": [1.7, 4.7, 7.7, 10.7, 13.7, 16.7], "pattern": [0, 1, 2, 3, 4, 5], "stagger": 0.3, "calm": true},
-      {"id": "gk3_damper", "type": "lever", "role": "free", "room": "gk3_west", "pos": [-8, 2], "label": "The damper"},
       {"id": "gk3_pilot", "type": "lantern", "role": "twist", "room": "gk3_wicks", "pos": [-9.8, 6.5], "label": "The lit lantern", "dark": [[9.5, -5], [9.5, 6.5]], "burn": 14},
       {"id": "gk3_gullet", "type": "shards", "role": "twist", "room": "gk3_throat", "pos": [0, 9], "rect": [0, -32, 8, 20], "lines": [1.7, 4.7, 7.7, 12.3, 15.3, 18.3], "period": 1.1},
-      {"id": "gk3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk3_s1", "room": "gk3_rest", "pos": [0, 13.9], "label": "The hasty brickwork"}
+      {"id": "gk3_seam", "type": "gather", "side": true, "role": "free", "kind": "mine", "level": 12, "work": 8, "link": "gk3_s1", "room": "gk3_rest", "pos": [0, 13.9], "label": "The hasty brickwork"},
+      {"id": "gk3_fluep", "type": "shards", "role": "test", "room": "gk3_flue", "pos": [0, 9.5], "rect": [-87.5, -23.5, 8, 13], "lines": [1.7, 4.7, 7.7, 10.7], "pattern": [0, 1, 2, 3], "stagger": 0.3},
+      {"id": "gk3_paper", "type": "falling_floor", "role": "test", "room": "gk3_walk", "pos": [-10.75, -2], "rect": [-65, -31, 17, 12], "tear": 0.48, "map": ["##x###x", "#.##.##", "x####xx", "###.###"]},
+      {"id": "gk3_damper", "type": "lever", "role": "free", "room": "gk3_damp", "pos": [9, -7], "label": "The damper"},
+      {"id": "gk3_veil", "type": "shards", "role": "twist", "room": "gk3_wicks", "pos": [-9, 0], "rect": [30.5, 0, 20, 18], "lines": [10.0]}
      ]
     }
    ]
