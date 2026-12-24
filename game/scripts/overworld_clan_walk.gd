@@ -3,12 +3,13 @@ extends RefCounted
 ## up the watchtower. All of it is solids (solids.gd), so whoever is in the camp, its people or raiders who have got in,
 ## climbs it with the land's own movement; the rules already know of height (war_rules.gd FIGHT `up`: a sword does not
 ## reach someone that far above, an arrow does). Nothing here changes a rule, a price or what a raid takes; camp_sim.gd
-## posts a camp's bowman on the step by the gate (war_rules.gd CAMP `post`), which stands a metre under the wall's top.
+## posts a camp's bowman on the step by the gate (war_rules.gd CAMP `post`), so high that chest and bow show over the wall.
 ## overworld_build.gd asks for `solids` and `parts` of a piece; "in" is toward the camp's banner.
 
 const Solids := preload("res://scripts/solids.gd")
-## The walk's top over the wall's foot, and how many stairs lead up to it. The wall stands a waist higher: a parapet.
-const WALK := {"palisade": [2.2, 1], "rampart": [3.0, 2], "bastion": [3.8, 3]}
+## The walk's top over the wall's foot, and how many stairs lead up to it. The wall stands 0.3 m higher and its
+## tiled ridge, as drawn, waist high over the walk: a parapet.
+const WALK := {"palisade": [2.9, 2], "rampart": [3.7, 3], "bastion": [4.5, 4]}
 const HALF := {"palisade": 0.2, "rampart": 0.45, "bastion": 0.6}
 const DEEP := 1.2
 const TREAD := Vector2(0.85, 0.9)
@@ -56,7 +57,7 @@ static func _plan(b: Variant, p: Array) -> Dictionary:
 		return {}
 	var inn := _in(b, p, true)
 	var top: float = base + WALK[p[0]][0]
-	if inn == Vector2.ZERO or base + b._high(p) * whole < top + 0.5:
+	if inn == Vector2.ZERO or base + b._high(p) * whole < top:
 		return {}  # no banner to be behind, or the wall has come down past its walk
 	var along := Vector2(1, 0) if int(p[3]) == 0 else Vector2(0, 1)
 	var out := {"top": top, "deck": c + inn * (HALF[p[0]] + DEEP * 0.5), "yaw": 0.0 if int(p[3]) == 0 else PI * 0.5, "along": along, "inn": inn, "steps": []}

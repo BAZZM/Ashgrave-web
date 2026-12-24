@@ -570,6 +570,8 @@ func _show(delta: float) -> void:
 		if moving:
 			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(-float(now.x - was.x), -float(now.y - was.y)), minf(delta * 10.0, 1.0))
 		fig.set_walk(1.0 if moving else 0.0)
+		if rules.crew[id].get("bow", false):
+			_arm(fig, id, p)
 	for id: String in _figs.keys():
 		if not rules.crew.has(id):
 			(_figs[id] as Node).queue_free()
@@ -595,12 +597,27 @@ func _balls_show(k: float) -> void:
 			_balls.erase(b)
 
 
+## An archer holds the bow while there are arrows and nobody is at sword's reach, and the sword otherwise. Both are worn
+## (`_dress`; the modular figure's MJOffhand and MJWeapon): one of them is out of sight.
+func _arm(fig: Node3D, id: String, p: Dictionary) -> void:
+	var o: Dictionary = sim.players.get(rules.crew[id].bot.prey, {})
+	var near: bool = not o.is_empty() and sim._dist(p, o) < 320 and absi(int(o.get("up", 0)) - int(p.get("up", 0))) <= int(Rules.FIGHT.up)
+	var bow: bool = int(p.quiver) > 0 and not near
+	for hand: Array in [["MJOffhand", bow], ["MJWeapon", not bow]]:
+		var held: Node3D = fig.get_meta(hand[0]) if fig.has_meta(hand[0]) else fig.find_child(hand[0], true, false)
+		if held != null:
+			fig.set_meta(hand[0], held)
+			held.visible = hand[1]
+
+
 func _dress(c: Dictionary) -> FighterVisual:
 	var fig := FighterVisual.add_player(ow)
 	var eq: Dictionary = Items.STARTING.duplicate()
 	eq.weapon = c.w
 	eq.helm = c.wear[0]
 	eq.armour = c.wear[1]
+	if c.get("bow", false):
+		eq.shield = "yumi"  # what the left hand carries (models/mod_wear.json `shields`)
 	var cfg := Items.hero_look(eq, {eq.weapon: 0})
 	cfg["eq"] = eq
 	cfg["lvl"] = 0

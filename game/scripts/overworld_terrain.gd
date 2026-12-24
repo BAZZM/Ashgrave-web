@@ -1078,6 +1078,7 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 	var l2 := d.length_squared()
 	var o2 := Vector2(from.x, from.z)
 	var best: float = 1.0 if ow.build == null or eaves <= 0.0 else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
+	var camp := best
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
 	if l2 < 0.01:
@@ -1139,6 +1140,8 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 			var t1 := ts - sqrt(hs / l2)
 			if t1 > 0.0 and t1 < best:
 				best = t1
+	if best == camp and best < 0.2:
+		return maxf(best - 0.025, 0.06)  # the hero's back is to a camp's wall: before it, not in it
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
 
 

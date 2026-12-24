@@ -386,6 +386,7 @@
   }
  },
  "shields": {
+  "yumi": "yumi",
   "ronin_tate": "shield_ronin",
   "shogun_tate": "shield_shogun",
   "fox_fan": "shield_fox",

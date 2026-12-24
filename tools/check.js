@@ -1410,11 +1410,11 @@ scenario('edge', 'Howarth Edge: every lantern lights and stays lit, the lit way 
 });
 
 // Height in a clan's camp (walk_bot.gd): stone walls first, then iron-bound ones, which stand higher and have a third stair.
-scenario('walk', "a clan camp's height: the stairs, the fighting step behind stone and iron-bound walls, the wall's top and the watchtower's steps are climbed, the step is walked under, a sword does not reach up it, and it falls with its wall", async (ctx) => {
+scenario('walk', "a clan camp's height: the stairs, the fighting step behind timber, stone and iron-bound walls, the wall's top and the watchtower's steps are climbed, the step is walked under, a sword does not reach up it, and it falls with its wall", async (ctx) => {
   const relay = await ctx.newRelay();
   const notes = [];
   let ok = true;
-  for (const [wall, moves] of [['palisade', 11], ['rampart', 12], ['bastion', 13]]) {
+  for (const [wall, moves] of [['palisade', 12], ['rampart', 13], ['bastion', 14]]) {
     const c = await ctx.client(wall);
     c.stopRe = /^WALK (done|fail)/;
     await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--walk', `--walk-wall=${wall}`], [relay.url]);
@@ -1440,15 +1440,15 @@ scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, 
 });
 
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
-scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
-  const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };
+scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate, Ballusbag and a rival clan\'s camp nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
+  const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4', camp: '17,137,43,165,2.5' };
   const notes = [];
   let ok = true;
   await Promise.all(Object.entries(spots).map(async ([name, at]) => {
     const relay = await ctx.newRelay();
     const c = await ctx.client(name);
     c.stopRe = /^VIEW done/;
-    await c.start(ctx.base, ['--autoplay=gather', `--view-test=${at}`], [relay.url]);
+    await c.start(ctx.base, ['--autoplay=gather', `--view-test=${at}`, ...(name === 'camp' ? ['--start=raid', '--raid-camp=0'] : [])], [relay.url]);
     const r = await waitUntil([c], () => c.find(/^VIEW done/), 150);
     notes.push(...errorNotes([c]));
     const m = /views=(\d+) hid=(\d+) lens=(\d+) under=(\d+) steep=(\d+)/.exec(c.find(/^VIEW done/) || '');
