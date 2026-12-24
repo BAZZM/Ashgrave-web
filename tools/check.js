@@ -2090,9 +2090,10 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.25 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
+  // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
@@ -2409,6 +2410,40 @@ scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): eve
     lines: [...solved, /^HALL piece=bells_two .*result=rose /, /^HALL piece=sign_lan .*result=ambush /, /^HALL piece=wake_a .*result=woken /, /^HALL piece=shot_two .*result=reset .*why=order/,
       /^HALL piece=shot_one .*missed=1 /, /^HALL piece=line_two .*result=out .*why=order/, /^HALL piece=gate_one .*result=dropped /, /^HALL piece=wake_g .*result=woken /],
   });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
+scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Court of the Old Pine"): a knot, a pair, a kept one and a loud one cut; a foe that mends; then with wrong cuts first, so that a loud root wakes its sleeper', async (ctx) => {
+  const rooms = ['tp_a', 'tp_b', 'tp_c', 'tp_d'];
+  const solved = ['tp_one', 'tp_left', 'tp_right', 'tp_kept', 'tp_loud'].map((p) => new RegExp(`^HALL EVENT piece_solved .*"${p}"`));
+  const clean = await hallRun(ctx, 'test_pine', { args: ['--skills=10'], rooms, lines: [...solved, /^HALL EVENT duel_mend /, /^HALL CLEAR test_pine /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_pine', { args: ['--skills=12', '--hallmiss=3'], rooms, seconds: 420,
+    lines: [...solved, /^HALL piece=tp_loud type=knot result=ambush /, /^HALL CLEAR test_pine /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
+});
+
+// The war drums and the law of the kept beat (docs/DUNGEONS.md, "The Hollow Drum"; dungeon_piece_drum.gd, duel_laws.gd `tempo`).
+scenario('hall-drum', 'the drum test hall: plain drums, quickening drums and call-and-answer drums met beat for beat, a duel under the drum\'s beat; then again with wrong answers first (early, late, wrong side), and the misses wake what was listening', async (ctx) => {
+  const solved = ['td_one', 'td_two', 'td_three'].map((id) => new RegExp(`^HALL piece=${id} type=drum result=solved `));
+  const rooms = ['td_plain', 'td_echo', 'td_law'];
+  const clean = await hallRun(ctx, 'test_drum', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL room=td_law .*laws=tempo /, /^HALL CLEAR test_drum /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_drum', {
+    args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
+    lines: [...solved, /^HALL piece=td_one .*result=reset .*why=wrong/, /^HALL piece=td_two .*result=reset .*why=early/, /^HALL piece=td_three .*result=reset .*why=late/, /^HALL piece=td_heard .*result=woken /],
+  });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
+// The Glass Kiln's own piece and law (docs/DUNGEONS.md, "The Glass Kiln"), in the small hall test_glass.
+scenario('hall-glass', 'the shard gallery and the law brittle: the gallery crossed by dodging through its sheets and a duel fought under the law; then with the first two sheets let through, so that the hero is cut, set back and crosses on a later try', async (ctx) => {
+  const rooms = ['tg_yard', 'tg_pipes', 'tg_end'];
+  const clean = await hallRun(ctx, 'test_glass', { args: ['--skills=24'], rooms, seconds: 300,
+    lines: [/^HALL piece=tg_shards type=shards result=crossed tries=1 first=1 /, /^HALL piece=tg_shards .*grade=(perfect|ok) /, /^HALL room=tg_end .*laws=brittle /, /^HALL CLEAR test_glass /] });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_glass', { args: ['--skills=24', '--hallmiss=2'], rooms, seconds: 300,
+    lines: [/^HALL piece=tg_shards .*grade=hit /, /^HALL piece=tg_shards type=shards result=hit /, /^HALL piece=tg_shards type=shards result=crossed tries=3 /, /^HALL CLEAR test_glass /] });
   return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
 });
 

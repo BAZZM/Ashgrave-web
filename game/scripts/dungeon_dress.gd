@@ -5,7 +5,9 @@ extends RefCounted
 ##   vault  tight stone and dark timber hung with paper lanterns
 ##   paper  bright paper screens, brush strokes and the shadows of people on them, tatami, black lacquer, jade seals
 ##   moor   the oldest: rough stone gone to moss, stone lanterns, nothing hung but a few lamps
+##   drum   red lacquer timber and brass on indigo plaster: dressed as plain is, in the drum hall's colours
 ##   plain  timber and plaster (a hall that names no kit)
+##   pine   the plain manner in dark timber and pine-green plaster, for a hall grown through with roots (root_court)
 ## dungeon_build.gd calls it once a floor; nothing here is kept. What varies is picked from where it stands, so a floor
 ## looks the same every time. `lean` (the phone tier) drops the ink line, the small lattice and most of the lanterns.
 
@@ -22,8 +24,14 @@ const KITS := {
 		"fog": Color("#0E1020"), "sky_top": Color("#0B0C16"), "sky_low": Color("#0E1020")},
 	"moor": {"stone": Color("#4C5A5E"), "floor": Color("#43504F"), "wood": Color("#3A2F2A"), "wall_c": Color("#26313A"), "trim": Color("#161A20"), "rail_c": Color("#3A2F2A"),
 		"fog": Color("#101A20"), "sky_top": Color("#0A0F14"), "sky_low": Color("#16252B")},
+	"pine": {"stone": Color("#4A5A4E"), "floor": Color("#4A4336"), "wood": Color("#30281F"), "wall_c": Color("#26402F"), "trim": Color("#131C17"), "rail_c": Color("#3A2F2A"),
+		"fog": Color("#10201A"), "sky_top": Color("#0A120F"), "sky_low": Color("#16281F")},
+	"drum": {"stone": Color("#4A4660"), "floor": Color("#4E3A36"), "wood": Color("#6A2420"), "wall_c": Color("#2C3557"), "trim": Color("#14151F"), "rail_c": Color("#D9A441"),
+		"fog": Color("#161426"), "sky_top": Color("#0D0F1A"), "sky_low": Color("#1C1830")},
 	"paper": {"stone": Color("#5E6884"), "floor": Color("#75714E"), "wood": Color("#2B2432"), "wall_c": Color("#A9A290"), "trim": Color("#15141F"), "rail_c": Color("#15141F"),
 		"fog": Color("#2C3557"), "sky_top": Color("#141830"), "sky_low": Color("#2C3557")},
+	"glass": {"stone": Color("#5A4A48"), "floor": Color("#4A3F42"), "wood": Color("#33262A"), "wall_c": Color("#3B2E33"), "trim": Color("#14151F"), "rail_c": Color("#8FD1C4"),
+		"fog": Color("#1C1216"), "sky_top": Color("#0D0A0E"), "sky_low": Color("#2A1712")},
 }
 const INK := Color("#14151F")
 const PAPER := Color("#EFE7D2")
@@ -447,6 +455,14 @@ func _bay(x: float, y: float, w: float, h: float, i: int) -> void:
 				_scroll(x, y + 0.35, 0.75, 1.9, roll)
 			else:
 				_boards(x, y, w, h)
+		"glass":
+			# Kiln brick, and now and then a pane of pale glass with the fire behind it.
+			_masonry(x - w * 0.5, y, w, h)
+			if roll < 0.3 and w > 1.1 and h > 1.6:
+				var ph := minf(h - 0.9, 2.2)
+				var pw := minf(w - 0.5, 1.1)
+				_on(x, y + 0.5, pw, ph, 0.05, INK)
+				_sheet(x, y + 0.58, pw - 0.16, ph - 0.16, Color("#8FD1C4") if roll < 0.2 else AMBER, 0.5, 0.07)
 		_:
 			if roll < 0.3:
 				_screen(x, y, w, h, PAPER, 0.3, 1.0)
