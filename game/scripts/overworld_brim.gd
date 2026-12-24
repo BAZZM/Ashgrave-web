@@ -57,7 +57,8 @@ const CHESTS := [["brim_eagle_chest", 30.2, -7.6, 16.0, 400, {"iron_ore": 4, "em
 const RUN_FROM := Vector2(-14.0, -46.0)
 const RUN_JUMP := Vector2(-14.0, -29.6)
 ## Crag Rats under the Turtle and the Crow's rock, for a drop from above.
-const FOES := [Vector2(-17.0, 2.0), Vector2(-4.0, -8.5)]
+## The first stood by the Anvil and came for whoever lined up the Crow Road's first jump (play-test, 24 Dec): it is past the Crow now.
+const FOES := [Vector2(-9.0, -13.0), Vector2(-4.0, -8.5)]
 ## Loose gritstone and bent pines between the towers: [x, z, size, turn in degrees].
 const ROCKS := [[-31.0, -9.0, 1.3, 20], [-20.0, 10.0, 1.6, 80], [-3.0, -14.0, 1.2, 140], [18.0, 12.0, 1.5, 30], [34.0, -2.0, 1.2, 200], [4.0, -34.0, 1.4, 60], [-12.0, 18.0, 1.1, 110],
 	[22.0, 30.0, 1.5, 10], [-38.0, 12.0, 1.0, 70], [40.0, -24.0, 1.3, 160], [16.0, -38.0, 1.1, 95]]

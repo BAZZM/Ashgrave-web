@@ -200,10 +200,16 @@ static func _fold(chunk: Dictionary, o: Array) -> void:
 ## A sheep: a woolly lump, a dark head, four legs. Nobody has taught it to move.
 static func _sheep(chunk: Dictionary, o: Array, at: Vector3, yaw: float, n: int) -> void:
 	var b := Basis(Vector3.UP, yaw)
-	Toff._rock(o, at + Vector3.UP * 0.34, Vector3(1.25, 0.72, 0.8), yaw, WOOL, 90 + n)
-	Toff._block(o, Transform3D(b, at + b * Vector3(0.66, 0.62, 0.0)), 0.3, 0.3, 0.26, Toff.INK.lightened(0.1))
-	for q: Vector3 in [Vector3(0.36, 0, 0.2), Vector3(0.36, 0, -0.2), Vector3(-0.36, 0, 0.2), Vector3(-0.36, 0, -0.2)]:
-		Toff._block(o, Transform3D(b, at + b * q), 0.1, 0.4, 0.1, Toff.INK.lightened(0.1))
+	# Up on its legs, so it reads as a beast and not a pale boulder: the fleece clear of the ground, a dark face held
+	# out in front with two ears, a stub of a tail.
+	Toff._rock(o, at + Vector3.UP * 0.5, Vector3(1.15, 0.66, 0.74), yaw, WOOL, 90 + n)
+	Toff._block(o, Transform3D(b, at + b * Vector3(0.44, 0.74, 0.0)), 0.3, 0.34, 0.4, WOOL.darkened(0.06))
+	Toff._block(o, Transform3D(b, at + b * Vector3(0.78, 0.66, 0.0)), 0.36, 0.3, 0.24, Toff.INK.lightened(0.1))
+	for e: float in [-1.0, 1.0]:
+		Toff._block(o, Transform3D(b, at + b * Vector3(0.66, 0.9, 0.17 * e)), 0.1, 0.08, 0.16, Toff.INK.lightened(0.1))
+	Toff._block(o, Transform3D(b, at + b * Vector3(-0.62, 0.7, 0.0)), 0.14, 0.14, 0.14, WOOL.darkened(0.06))
+	for q: Vector3 in [Vector3(0.34, 0, 0.2), Vector3(0.34, 0, -0.2), Vector3(-0.34, 0, 0.2), Vector3(-0.34, 0, -0.2)]:
+		Toff._block(o, Transform3D(b, at + b * q), 0.1, 0.56, 0.1, Toff.INK.lightened(0.1))
 	chunk.obstacles.append(Vector3(at.x, at.z, 0.6))
 
 

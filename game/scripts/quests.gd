@@ -253,6 +253,8 @@ static func progress(id: String) -> String:
 	var text: String = st.text
 	if st.do == "kill":
 		text += "  (%d of %d)" % [int(state(id).get("count", 0)), st.need]
+	elif st.do == "lamps":
+		text += "  (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
 	return text
 
 
@@ -262,6 +264,8 @@ static func track_text(id: String) -> String:
 	var t: String = st.get("track", st.text)
 	if st.do == "kill" and int(st.need) > 1:
 		t += " (%d of %d)" % [int(state(id).get("count", 0)), st.need]
+	elif st.do == "lamps":
+		t += " (%d of %d)" % [mini((Run.data.get("edge_lamps", []) as Array).size(), int(st.n)), int(st.n)]
 	return "%s: %s" % [QUESTS[id].name, t]
 
 

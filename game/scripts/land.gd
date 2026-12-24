@@ -92,7 +92,7 @@ const HOWARTH := Vector2(300, 292)
 const HAWTON := Vector2(524, 302)
 const HAWTON_R := 16.0
 const HAWTON_Y := 13.6
-const NAB_CLOCK := Vector2(519, 296)
+const NAB_CLOCK := Vector2(522, 295.5)
 const NABS := [[Vector2(538, 236), 24.0, 15.0, "Whern Nab"], [Vector2(594, 232), 21.0, 18.0, "Pen Nab"], [Vector2(598, 306), 23.0, 13.0, "Ingle Nab"]]
 const ARCH_A := Vector2(546, 268)
 const ARCH_B := Vector2(590, 268)
@@ -350,8 +350,8 @@ const PLACES := [
 	{"id": "withens", "type": "spot", "pos": Vector2(452, 246), "label": "Top Withens", "r": 6.0},
 	# The Three Nabs: Hawton and the inn's clock, the timekeeper and the three runners, the cairns and the arches.
 	{"id": "nab_fire", "type": "brazier", "pos": Vector2(527, 304.5), "label": "Hawton Hearth", "r": 3.0},
-	{"id": "tick", "type": "npc", "pos": Vector2(521.5, 298.5), "label": "Tick", "r": 2.5},
-	{"id": "nab_clock", "type": "spot", "pos": Vector2(519, 296), "label": "The Clocking Inn", "r": 3.5},
+	{"id": "tick", "type": "npc", "pos": Vector2(524.5, 299.5), "label": "Tick", "r": 2.5},
+	{"id": "nab_clock", "type": "spot", "pos": Vector2(522, 295.5), "label": "The Clocking Inn", "r": 3.5},
 	{"id": "nab_post", "type": "spot", "pos": Vector2(518, 303), "label": "The Long Round's post", "r": 2.6},
 	{"id": "dot", "type": "npc", "pos": Vector2(519.5, 310.5), "label": "Dot", "r": 2.5},
 	{"id": "bob", "type": "npc", "pos": Vector2(524.5, 310), "label": "Bob", "r": 2.5},

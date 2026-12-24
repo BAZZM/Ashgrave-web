@@ -18,20 +18,11 @@
    "offer": [
     "Tha wants to run t'Three Nabs? Nobody runs it till they've walked it. House rule. My rule.",
     "Whern Nab, Pen Nab, under Batty Arches, up Ingle Nab and back to t'clock. Touch each cairn.",
-    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs."
+    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs. Boots on. I'll be here, winding summat."
    ],
    "accept": "I'll walk the round.",
    "decline": "Walking's for sheep.",
    "steps": [
-    {
-     "do": "talk",
-     "to": "tick",
-     "text": "Hear Tick Clegg out about the round.",
-     "track": "Talk to Tick",
-     "say": [
-      "Right. Boots on. I'll be here, winding summat."
-     ]
-    },
     {
      "do": "reach",
      "place": "whern",

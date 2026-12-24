@@ -60,6 +60,8 @@ const LOOK_MAX := 2.5
 const LOOK_EASE := 4.0
 const CAM_FOLLOW := 8.0
 const CAM_FOLLOW_RUN := 4.0
+## Ground this much above the hero's feet, between them and the camera, is a cliff the camera does not go into or over.
+const CAM_CLIFF := 4.5
 const CAM_DIST := 6.6
 const CAM_DIST_SPRINT := 7.4
 const FOV := 60.0
@@ -129,6 +131,7 @@ var ow: Overworld
 var _walked := 0.0
 var _pace := 1.0
 var _road := 0.0
+var _bog_said := 0.0
 var _on_road := 0.0
 var _run := 0.0
 var _sprint := 0.0
@@ -624,11 +627,15 @@ func _step(dt: float, stick: Vector2) -> void:
 	else:
 		_in_hist.clear()
 	_sprint = move_toward(_sprint, 1.0 if _sprinting else 0.0, dt / (SPRINT_BUILD if _sprinting else SPRINT_EASE))
+	_bog_said = maxf(0.0, _bog_said - dt)
 	_on_road = 1.0 if Land.road_dist(ow.hero_pos.x, ow.hero_pos.z) < ROAD_WIDTH else 0.0
 	_road = move_toward(_road, _on_road, dt * ROAD_BLEND)
 	var base := lerpf(lerpf(WALK_SPEED, RUN_SPEED, _run), SPRINT_SPEED, _sprint)
 	if ow.hero_pos.x > Land.EDGE_X and Land.in_bog(ow.hero_pos.x, ow.hero_pos.z):
 		base *= 0.55  # the Three Nabs' bogs: knee-deep peat
+		if _bog_said <= 0.0:
+			Run.captions.append("Bog. Knee-deep peat: half your pace until you are out of it. Go round the dark ground.")
+		_bog_said = 20.0
 	if ow.get_meta("laden", false):
 		base *= 0.62  # the Long Round's sack of coal (nab_race.gd)
 	var road_mult := 1.0 + (ROAD_BONUS - 1.0) * _road
@@ -1001,7 +1008,17 @@ func _camera(delta: float) -> void:
 	if not showcase:
 		# Pulled in before a house or the town wall: nearer but as high, so it looks down over the hero instead of up its back.
 		var k: float = ow.terrain.clear_line(ow.hero_pos, want)
+		# A cliff of real ground behind the hero (Malhollow's plateau, Gordle Scar's walls) is a wall too: the camera would
+		# stand inside it, or be lifted to its top and look down through rock. It stays on the hero's side of the rise.
+		# (Looked for after the least distance is kept, and stronger than it: nearer than usual beats inside the rock.)
 		k = maxf(k, _least(want))
+		for i in range(1, 17):
+			var f := i / 16.0
+			if f > k:
+				break
+			if Land.height(lerpf(ow.hero_pos.x, want.x, f), lerpf(ow.hero_pos.z, want.z, f)) > ow.hero_pos.y + CAM_CLIFF:
+				k = maxf((i - 1) / 16.0, 0.1)
+				break
 		want = Vector3(ow.hero_pos.x + (want.x - ow.hero_pos.x) * k, want.y, ow.hero_pos.z + (want.z - ow.hero_pos.z) * k)
 		if k < 1.0:
 			# Brought right up to the hero's back it comes down too: over a shoulder, not straight down on their hair.

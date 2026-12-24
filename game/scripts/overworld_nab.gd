@@ -149,11 +149,18 @@ static func _pier(chunk: Dictionary, o: Array, x: float, top: float, span: float
 ## A bog: black peat water in the hollow, reeds at its rim.
 static func _bog(o: Array, at: Vector2, r: float) -> void:
 	var g := Land.height(at.x, at.y)
-	Toff._box(o, Vector3(at.x, g - 0.05, at.y), Vector3(r * 1.5, 0.12, r * 1.1), PEAT, 0.4)
-	Toff._box(o, Vector3(at.x + r * 0.2, g - 0.03, at.y - r * 0.1), Vector3(r * 0.9, 0.12, r * 1.4), PEAT.lightened(0.06), -0.5)
-	for k in 12:
-		var a := TAU * k / 12.0 + r
-		var p := at + Vector2(cos(a), sin(a)) * r * (0.75 + 0.2 * sin(k * 2.3))
+	# Dark peat as a ragged round of overlapping slabs (not one hard-edged slab), pale standing water in it, reeds round it.
+	for k in 7:
+		var turn := PI * k / 7.0 + r
+		Toff._box(o, Vector3(at.x + cos(turn * 2.0) * r * 0.12, g - 0.06 + 0.004 * k, at.y + sin(turn * 2.0) * r * 0.12),
+			Vector3(r * (1.75 - 0.07 * k), 0.12, r * (0.85 + 0.06 * k)), PEAT.lightened(0.03 * (k % 3)), turn)
+	for k in 4:
+		var wa := TAU * k / 4.0 + r * 0.7
+		var wp := at + Vector2(cos(wa), sin(wa)) * r * 0.38
+		Toff._box(o, Vector3(wp.x, Land.height(wp.x, wp.y) + 0.03, wp.y), Vector3(r * 0.34, 0.06, r * 0.2), Color("#7E93A8"), wa * 1.3)
+	for k in 22:
+		var a := TAU * k / 22.0 + r
+		var p := at + Vector2(cos(a), sin(a)) * r * (0.6 + 0.38 * absf(sin(k * 2.3)))
 		var q := Toff._at(p.x, p.y)
 		Toff._box(o, q - Vector3.UP * 0.1, Vector3(0.07, 0.9 + 0.3 * sin(k * 1.7), 0.07), REED, a)
 		Toff._box(o, q + Vector3(0.12, -0.1, 0.1), Vector3(0.06, 0.7, 0.06), REED.darkened(0.15), a)
