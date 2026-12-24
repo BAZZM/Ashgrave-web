@@ -81,6 +81,11 @@ func lesson_cut() -> String:
 	return unread
 
 
+## A line that has not had its LESSON_READ seconds yet: dungeon.gd holds a fight's start for it.
+func lesson_fresh() -> bool:
+	return _lesson_t > LESSON - LESSON_READ
+
+
 func lesson_on() -> bool:
 	return _lesson_t > 0.0
 

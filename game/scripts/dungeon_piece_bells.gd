@@ -68,6 +68,13 @@ func _sign(bell: Node3D, letters: String, x: float) -> void:
 	dg.build.mesh(st.commit(), n, Vector3.ZERO, ink()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Its first-time line is about the fight under the bells, so it is told at the room's door, not nine metres from the
+## bells where the Bell Hands already stand (the play-test of 24 Dec: the fight began before the line could be read).
+func tick(_delta: float) -> void:
+	if dg.room == room and not solved() and not (Run.halls().get("taught", {}) as Dictionary).has("bells"):
+		dg._teach(self)
+
+
 func on_event(event_name: String, args: Dictionary) -> void:
 	match event_name:
 		"duel":

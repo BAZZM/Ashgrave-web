@@ -994,7 +994,8 @@ func _check_surroundings(dt: float) -> void:
 				hero_pos = Vector3(q.x, e.pos.y, q.y)
 				_start_duel(e)
 				return
-			if d < FOE_REACH and level and not air:
+			# A first-time line just put up is read first: the fight waits its three seconds, once a save for each line.
+			if d < FOE_REACH and level and not air and not ui.lesson_fresh():
 				_start_duel(e)
 				return
 			continue
