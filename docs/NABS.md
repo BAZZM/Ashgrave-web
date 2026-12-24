@@ -30,6 +30,8 @@ It has **no climb and no boss**. What it has is a race.
   next mark. A mark out of turn does not count.
 - A rival sets off beside the runner and keeps a steady pace round the same line: Dot (7.0 m a second), then Bob
   (8.2), then Joss (9.2), each one once the last is beaten (`RIVALS`). A clean sprint all the way is about 9.6.
+- While the clock runs the land's screen shows, above the quests' lines, the clock, how soon the rival is home, and the
+  next mark (on the Long Round, the marks left): the overworld's `race_lines`, drawn by `world_hud_explore.gd`.
 - At each mark a line says the time and how far ahead or behind the rival is.
 - Home before the rival is a win. Any finished round pays Agility, a win twice as much. The save's `nab_race` keeps
   the best time and who has been beaten.
@@ -63,7 +65,16 @@ has been).
   against Dot, the road and places (29 lines). Also runs `nab-quests`: the quest robot on three of the quests.
 - Pictures: `--probe "--autoplay=gather --delf-test --nab-shot=0..7 --booky=2"` (`--nab-run` starts a race first).
 
+## After the first hand play-test (24 Dec 2026)
+
+A quest's place on the south land counts from anywhere inside its own radius (`overworld_interact.gd`), so a cairn's
+step fires where the race's mark does. The clock moved 3 m out from the inn (the camera sat in the awning). A bog is a
+ragged round with standing water and says once that it halves the pace. Beams are 0.8 wide. Clocking On no longer begins
+with a second talk to Tick.
+
 ## Open
+
+- The marks are not on either map.
 
 - A rival's figure is a second copy of the runner standing on the green, and for its first seconds it shows the plain
   body while its clothes are put on.
