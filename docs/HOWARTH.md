@@ -12,7 +12,7 @@ It is the one area with **no climb and no boss**. What it has instead is the Wut
   `Land.EDGE_X` (500). `Land.Z_MAX` stays 200, because War mode seeds its field with it.
 - The moor top carries on south from Baht'at Moor at the same height, then falls to the valley (`Land.edge_drop`). The
   village `Land.HOWARTH` stands on the fall: the street runs from `STREET_TOP` down to `STREET_END`.
-- The road starts at the stone circle on the moor top, crosses the moor and comes down the street.
+- The road goes on from the Cow and Calf road's end, round the east end of the rocks, over the moor top and down the street.
 - Top Withens (`Land.WITHENS`), the ruined farm, stands on a level pad far out on the moor to the east.
 - `overworld_edge.gd` (in the east's pack, `STEP_EDGE` 43) builds the cottages, the parsonage and its window, the
   chapel, the Black Bull, the posts, the lanterns and the ruin.

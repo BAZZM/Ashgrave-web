@@ -130,9 +130,10 @@ const ROADS := [
 	# Brook Street over the packhorse bridge to Verbeia's altar; the path up past the baths to the stones on the moor top.
 	[Vector2(126, -14), Vector2(160, 24), Vector2(205, 46), Vector2(250, 56), Vector2(296, 60), Vector2(330, 62), Vector2(366, 66), Vector2(388, 96), Vector2(390, 128)],
 	[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28)],
-	# Howarth Edge: the packhorse way from the stone circle on the moor top to the head of Howarth's street, and down the
-	# street to the valley bottom. (It does not start at the Cow and Calf: a road there runs into the rocks either side.)
-	[Vector2(345, 193), Vector2(344, 206), Vector2(316, 238), Vector2(300, 262), Vector2(300, 318), Vector2(322, 330)],
+	# Howarth Edge: the packhorse way from the Cow and Calf road's end, round the east end of the rocks and over the moor top to the
+	# head of Howarth's street, and down the street to the valley bottom. (West of the rocks a road runs into the Calf and two cottages.
+	# It must join the other roads: the guide and the quest robot route by them.)
+	[Vector2(390, 128), Vector2(422, 134), Vector2(422, 163), Vector2(346, 204), Vector2(316, 238), Vector2(300, 262), Vector2(300, 318), Vector2(322, 330)],
 	# The Strid Woods: the pilgrims' road from Verbeia's altar to the priory, the path down to the Strid and on up the
 	# bank to Barden Tower, and the track into the Valley of Desolation.
 	[Vector2(328, -28), Vector2(318, -70), Vector2(300, -100), Vector2(292, -114)],
