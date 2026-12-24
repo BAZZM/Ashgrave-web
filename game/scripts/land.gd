@@ -297,7 +297,7 @@ const PLACES := [
 	{"id": "needle", "type": "spot", "pos": Vector2(522.6, -28), "label": "The Needle", "r": 4.0},
 	# Malhollow (docs/MALHOLLOW_CONTENT.md): the great Cove and its Pavement, Jenny's Foss and Gordle Scar.
 	{"id": "cove_fire", "type": "brazier", "pos": Vector2(444, -132), "label": "Shepherd's Fire", "r": 3.0},
-	{"id": "shep", "type": "npc", "pos": Vector2(447.5, -135), "label": "Shep Arkwright", "r": 2.5},
+	{"id": "shep", "type": "npc", "pos": Vector2(440.5, -135.5), "label": "Shep Arkwright", "r": 2.5},
 	{"id": "cove", "type": "spot", "pos": Vector2(450, -166), "label": "Malhollow Cove", "r": 5.0},
 	{"id": "foss", "type": "spot", "pos": Vector2(505, -112), "label": "Jenny's Foss", "r": 5.0},
 	{"id": "jenny", "type": "npc", "pos": Vector2(510, -117), "label": "Queen Jenny", "r": 2.5},

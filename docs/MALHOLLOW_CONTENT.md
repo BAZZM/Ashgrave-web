@@ -1,6 +1,6 @@
 # Malhollow: people, foes, quests
 
-People: Shep Arkwright (447.5,-135), Queen Jenny (510,-117), Mad Tup (555,-127). Rest fire `cove_fire` (fast travel).
+People: Shep Arkwright (440.5,-135.5), Queen Jenny (510,-117), Mad Tup (555,-127). Rest fire `cove_fire` (fast travel).
 Spots: `cove`, `foss`, `scar`, `pavement`.
 
 Foes: `drumlad` Thunder Drummer (28), `gryker` Gryke Lurker (30), boss `peregrine` The Peregrine (33, at `pavement` +

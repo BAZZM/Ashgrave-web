@@ -40,7 +40,7 @@ const FOSS_POOL := Vector3(503.0, -115.2, 2.2)
 ## The shepherd's fold: its middle and how wide; and his sheep, [x, z, turn in degrees].
 const FOLD := Vector2(437.0, -139.0)
 const FOLD_R := 3.6
-const SHEEP := [[436.2, -138.4, 30], [438.4, -140.0, 200], [437.4, -137.2, 110], [452.0, -128.4, 60], [441.0, -124.0, 300], [456.4, -150.0, 150]]
+const SHEEP := [[436.2, -138.4, 30], [438.4, -140.0, 200], [437.4, -137.2, 110], [453.0, -122.6, 60], [441.0, -124.0, 300], [456.4, -150.0, 150]]
 ## Nothing of the land's scatter within these: [x, z, radius].
 const CLEAR := [[444, -134, 12], [505, -114, 11], [557, -128, 8], [452, -190, 15], [560, -188, 5], [396, -194, 7], [450, -166, 7]]
 
