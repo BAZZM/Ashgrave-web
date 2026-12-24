@@ -336,7 +336,9 @@ func _tick_tempo(delta: float) -> void:
 	_beat_t += delta
 	if _beat_t >= period:
 		_beat_t = fmod(_beat_t, period)
-		d.sfx.play("land_heavy", -9.0, 0.0, 0.8)
+		# The hall's own drum (dungeon_piece_drum.gd `drum_sound`), a heavy landing where the pack has none.
+		var drum: bool = load("res://scripts/dungeon_piece_drum.gd").drum_sound()
+		d.sfx.play("taiko" if drum else "land_heavy", -8.0 if drum else -9.0, 0.0, 0.8)
 	if d.e_state != Duel.EState.IDLE or not d.pvp.is_empty() or d.group != null:
 		_snapped = false
 	elif not _snapped:
