@@ -4071,6 +4071,55 @@
    "slot": "weapon",
    "upgrade_price": [480, 960]
   },
+  "bearers_pole": {
+   "describe": "Long reach, 150% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.3,
+    "damage": 1.5,
+    "drops": "The Hollow Drum",
+    "effect": "shock",
+    "element": "storm",
+    "family": "polearm",
+    "lock": 0.305,
+    "loot": true,
+    "name": "Bearer's Pole",
+    "price": 1550,
+    "theme": "hollow_drum",
+    "tier": 4,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [930, 1860]
+  },
   "bell_staff": {
    "describe": "Feeds the surge, 85% damage, Storm",
    "exists": true,
@@ -4164,6 +4213,55 @@
    "slot": "helm",
    "upgrade_price": [1560, 3120]
   },
+  "blowpipe": {
+   "describe": "Long reach, 162% damage, Ember, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.35,
+    "damage": 1.62,
+    "drops": "The Glass Kiln",
+    "effect": "keen",
+    "element": "ember",
+    "family": "polearm",
+    "lock": 0.31,
+    "loot": true,
+    "name": "The Blowpipe",
+    "price": 3050,
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1830, 3660]
+  },
   "brazier_lid": {
    "describe": "Fire ward I: 8% off fire blows, 11 defence, 80 shield, normal perfect block, Wickkeeper set",
    "exists": true,
@@ -4205,6 +4303,52 @@
    },
    "slot": "shield",
    "upgrade_price": [450, 900]
+  },
+  "brush_staff": {
+   "describe": "Feeds the surge, 105% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.05,
+    "drops": "The Paper Keep",
+    "effect": "bleed",
+    "element": "",
+    "family": "staff",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Brush Staff",
+    "price": 2650,
+    "theme": "paper_keep",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [1590, 3180]
   },
   "buckler": {
    "describe": "6 defence, 35 shield, wide perfect block, Duelist set",
@@ -4338,6 +4482,55 @@
    "slot": "weapon",
    "upgrade_price": [1740, 3480]
   },
+  "censer_chain": {
+   "describe": "Binds the guard, 100% damage, Ember, Burn I: burns 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.25,
+    "damage": 1.0,
+    "drops": "The Lantern Vault",
+    "effect": "burn",
+    "element": "ember",
+    "family": "chain",
+    "lock": 0.2,
+    "loot": true,
+    "name": "Censer Chain",
+    "price": 950,
+    "theme": "lantern_vault",
+    "tier": 3,
+    "window": -0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [570, 1140]
+  },
   "charm_staff": {
    "describe": "Feeds the surge, 75% damage, Ember",
    "exists": true,
@@ -4430,6 +4623,52 @@
    },
    "slot": "weapon",
    "upgrade_price": [960, 1920]
+  },
+  "dowsing_staff": {
+   "describe": "Feeds the surge, 105% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 1.05,
+    "drops": "The Twelve Below",
+    "effect": "quake",
+    "element": "",
+    "family": "staff",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Dowsing Staff",
+    "price": 2750,
+    "theme": "twelve",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [1650, 3300]
   },
   "drum_coat": {
    "describe": "Steady I: blocking costs 8% less guard, 23 defence, +65 health, dodge refills slower, Drum set",
@@ -4647,6 +4886,55 @@
    },
    "slot": "armour",
    "upgrade_price": [252, 504]
+  },
+  "eel_line": {
+   "describe": "Binds the guard, 90% damage, Frost, Chill I: chills 1 s longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 0.9,
+    "drops": "The Hall of Still Water",
+    "effect": "chill",
+    "element": "frost",
+    "family": "chain",
+    "lock": 0.2,
+    "loot": true,
+    "name": "Eel Line",
+    "price": 700,
+    "theme": "still_water",
+    "tier": 2,
+    "window": -0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [420, 840]
   },
   "ember_bolt": {
    "describe": "Heavy fire damage and a long burn",
@@ -5080,6 +5368,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [1800, 3600]
+  },
+  "glass_thread": {
+   "describe": "Binds the guard, 125% damage, Ember, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.4,
+    "damage": 1.25,
+    "drops": "The Glass Kiln",
+    "effect": "keen",
+    "element": "ember",
+    "family": "chain",
+    "lock": 0.19,
+    "loot": true,
+    "name": "Glass Thread",
+    "price": 3050,
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": -0.01
+   },
+   "slot": "weapon",
+   "upgrade_price": [1830, 3660]
   },
   "graft_knife": {
    "describe": "Balanced, 118% damage, Grave, Snare I: a winded foe stays open 10% longer",
@@ -5620,6 +5957,55 @@
    "slot": "weapon",
    "upgrade_price": [150, 300]
   },
+  "ivy_snare": {
+   "describe": "Binds the guard, 90% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 0.9,
+    "drops": "Court of the Old Pine",
+    "effect": "snare",
+    "element": "grave",
+    "family": "chain",
+    "lock": 0.2,
+    "loot": true,
+    "name": "Ivy Snare",
+    "price": 800,
+    "theme": "root_court",
+    "tier": 2,
+    "window": -0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [480, 960]
+  },
   "jade_seal_staff": {
    "describe": "Feeds the surge, 95% damage, Frost, Cuts heal",
    "exists": true,
@@ -5942,6 +6328,101 @@
    },
    "slot": "weapon",
    "upgrade_price": [570, 1140]
+  },
+  "long_snuffer": {
+   "describe": "Long reach, 130% damage, Ember, Burn I: burns 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.25,
+    "damage": 1.3,
+    "drops": "The Lantern Vault",
+    "effect": "burn",
+    "element": "ember",
+    "family": "polearm",
+    "lock": 0.3,
+    "loot": true,
+    "name": "The Long Snuffer",
+    "price": 950,
+    "theme": "lantern_vault",
+    "tier": 3,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [570, 1140]
+  },
+  "menhir_pike": {
+   "describe": "Long reach, 162% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.55,
+    "damage": 1.62,
+    "drops": "The Twelve Below",
+    "effect": "quake",
+    "element": "",
+    "family": "polearm",
+    "lock": 0.31,
+    "loot": true,
+    "name": "Menhir Pike",
+    "price": 2750,
+    "theme": "twelve",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1650, 3300]
   },
   "moon_reaper": {
    "describe": "Long reach, 130% damage, Storm",
@@ -6341,6 +6822,150 @@
    "slot": "helm",
    "upgrade_price": [150, 300]
   },
+  "plumb_line": {
+   "describe": "Binds the guard, 125% damage, Quake I: breaks guards 35% faster",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.62, 0.68, 0.68, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.6,
+    "damage": 1.25,
+    "drops": "The Twelve Below",
+    "effect": "quake",
+    "element": "",
+    "family": "chain",
+    "lock": 0.19,
+    "loot": true,
+    "name": "Plumb Line",
+    "price": 2750,
+    "theme": "twelve",
+    "tier": 5,
+    "window": -0.01
+   },
+   "slot": "weapon",
+   "upgrade_price": [1650, 3300]
+  },
+  "pruning_pole": {
+   "describe": "Long reach, 120% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 1.2,
+    "drops": "Court of the Old Pine",
+    "effect": "snare",
+    "element": "grave",
+    "family": "polearm",
+    "lock": 0.3,
+    "loot": true,
+    "name": "Pruning Pole",
+    "price": 800,
+    "theme": "root_court",
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [480, 960]
+  },
+  "punty_rod": {
+   "describe": "Feeds the surge, 105% damage, Ember, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.05,
+    "drops": "The Glass Kiln",
+    "effect": "keen",
+    "element": "ember",
+    "family": "staff",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Punty Rod",
+    "price": 3050,
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [1830, 3660]
+  },
   "pyre_greatsword": {
    "describe": "Heavy cuts, 160% damage, Ember",
    "exists": true,
@@ -6431,6 +7056,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [1620, 3240]
+  },
+  "rattle_chain": {
+   "describe": "Binds the guard, 112% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.3,
+    "damage": 1.12,
+    "drops": "The Hollow Drum",
+    "effect": "shock",
+    "element": "storm",
+    "family": "chain",
+    "lock": 0.195,
+    "loot": true,
+    "name": "Rattle Chain",
+    "price": 1550,
+    "theme": "hollow_drum",
+    "tier": 4,
+    "window": -0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [930, 1860]
   },
   "raven_fan": {
    "describe": "18 defence, 65 shield, wide perfect block, Raven set",
@@ -6610,6 +7284,52 @@
    "slot": "weapon",
    "upgrade_price": [1560, 3120]
   },
+  "red_ribbon": {
+   "describe": "Binds the guard, 125% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [0.9, 0.06],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.4,
+    "damage": 1.25,
+    "drops": "The Paper Keep",
+    "effect": "bleed",
+    "element": "",
+    "family": "chain",
+    "lock": 0.19,
+    "loot": true,
+    "name": "Red Ribbon",
+    "price": 2650,
+    "theme": "paper_keep",
+    "tier": 5,
+    "window": -0.01
+   },
+   "slot": "weapon",
+   "upgrade_price": [1590, 3180]
+  },
   "reed_cutters": {
    "describe": "Fast cuts, 78% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
@@ -6658,6 +7378,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [390, 780]
+  },
+  "reed_staff": {
+   "describe": "Feeds the surge, 75% damage, Frost, Chill I: chills 1 s longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 0.75,
+    "drops": "The Hall of Still Water",
+    "effect": "chill",
+    "element": "frost",
+    "family": "staff",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Reed Staff",
+    "price": 700,
+    "theme": "still_water",
+    "tier": 2,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [420, 840]
   },
   "ronin_kabuto": {
    "describe": "14 defence, +15 health, +1 dodge, Ronin set",
@@ -6885,6 +7654,101 @@
    "slot": "weapon",
    "upgrade_price": [480, 960]
   },
+  "rooted_staff": {
+   "describe": "Feeds the surge, 75% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 0.75,
+    "drops": "Court of the Old Pine",
+    "effect": "snare",
+    "element": "grave",
+    "family": "staff",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Rooted Staff",
+    "price": 800,
+    "theme": "root_court",
+    "tier": 2,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [480, 960]
+  },
+  "ruling_pen": {
+   "describe": "Long reach, 162% damage, Bleed I: cuts bleed for 10% more",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.94, 0.91, 0.82, 1.0)",
+     "rune_color": "Color(1.0, 0.9, 0.6, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.35,
+    "damage": 1.62,
+    "drops": "The Paper Keep",
+    "effect": "bleed",
+    "element": "",
+    "family": "polearm",
+    "lock": 0.31,
+    "loot": true,
+    "name": "The Ruling Pen",
+    "price": 2650,
+    "theme": "paper_keep",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1590, 3180]
+  },
   "shadow_tether": {
    "describe": "Binds the guard, 125% damage, Chains build fast",
    "exists": true,
@@ -7108,6 +7972,55 @@
    "slot": "armour",
    "upgrade_price": [510, 1020]
   },
+  "storm_baton": {
+   "describe": "Feeds the surge, 95% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 0.95,
+    "drops": "The Hollow Drum",
+    "effect": "shock",
+    "element": "storm",
+    "family": "staff",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Storm Baton",
+    "price": 1550,
+    "theme": "hollow_drum",
+    "tier": 4,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [930, 1860]
+  },
   "stormcleaver": {
    "describe": "Heavy cuts, 180% damage, Storm",
    "exists": true,
@@ -7152,6 +8065,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [720, 1440]
+  },
+  "taper_staff": {
+   "describe": "Feeds the surge, 85% damage, Ember, Burn I: burns 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.6, 0.05],
+     "blade_tint": "Color(1.0, 0.72, 0.42, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 0.85,
+    "drops": "The Lantern Vault",
+    "effect": "burn",
+    "element": "ember",
+    "family": "staff",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Taper Staff",
+    "price": 950,
+    "theme": "lantern_vault",
+    "tier": 3,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [570, 1140]
   },
   "the_pane": {
    "describe": "Mirror I: a perfect parry sends 15% back, 17 defence, 60 shield, wide perfect block, Glass set",
@@ -7457,6 +8419,55 @@
    },
    "slot": "weapon",
    "upgrade_price": [1560, 3120]
+  },
+  "wading_spear": {
+   "describe": "Long reach, 120% damage, Frost, Chill I: chills 1 s longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.9, 0.07],
+     "blade_tint": "Color(0.72, 0.84, 0.95, 1.0)",
+     "rune_color": "Color(0.4, 0.8, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.2,
+    "damage": 1.2,
+    "drops": "The Hall of Still Water",
+    "effect": "chill",
+    "element": "frost",
+    "family": "polearm",
+    "lock": 0.3,
+    "loot": true,
+    "name": "Wading Spear",
+    "price": 700,
+    "theme": "still_water",
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [420, 840]
   },
   "ward": {
    "describe": "The next blow that lands is absorbed",
@@ -7937,7 +8948,28 @@
     "shadow_tether",
     "charm_staff",
     "bell_staff",
-    "jade_seal_staff"
+    "jade_seal_staff",
+    "wading_spear",
+    "eel_line",
+    "reed_staff",
+    "pruning_pole",
+    "ivy_snare",
+    "rooted_staff",
+    "long_snuffer",
+    "censer_chain",
+    "taper_staff",
+    "bearers_pole",
+    "rattle_chain",
+    "storm_baton",
+    "ruling_pen",
+    "red_ribbon",
+    "brush_staff",
+    "menhir_pike",
+    "plumb_line",
+    "dowsing_staff",
+    "blowpipe",
+    "glass_thread",
+    "punty_rod"
    ]
   ],
   [
@@ -9061,17 +10093,41 @@
      "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
      "rarity": "uncommon"
     },
+    "bearers_pole": {
+     "a": "Color(0.5412, 0.4235, 0.7843, 1.0)",
+     "rarity": "rare"
+    },
     "bell_staff": {
      "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "rarity": "uncommon"
+    },
+    "blowpipe": {
+     "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
+     "rarity": "rare"
+    },
+    "brush_staff": {
+     "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
+     "rarity": "rare"
     },
     "capstone": {
      "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "rarity": "rare"
     },
+    "censer_chain": {
+     "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
+    },
     "choir_needles": {
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
      "rarity": "rare"
+    },
+    "dowsing_staff": {
+     "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "rarity": "rare"
+    },
+    "eel_line": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
     },
     "frostbite_pair": {
      "a": "Color(0.3725, 0.8471, 0.9412, 1.0)",
@@ -9082,6 +10138,10 @@
      "rarity": "rare"
     },
     "glass_fangs": {
+     "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
+     "rarity": "rare"
+    },
+    "glass_thread": {
      "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
      "rarity": "rare"
     },
@@ -9108,6 +10168,10 @@
     "iron_longsword": {
      "rarity": "common"
     },
+    "ivy_snare": {
+     "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
+     "rarity": "rare"
+    },
     "jade_seal_staff": {
      "a": "Color(0.2471, 0.8784, 0.6902, 1.0)",
      "rarity": "rare"
@@ -9126,6 +10190,14 @@
     },
     "long_lamp": {
      "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
+    },
+    "long_snuffer": {
+     "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rarity": "rare"
+    },
+    "menhir_pike": {
+     "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "rarity": "rare"
     },
     "moon_reaper": {
@@ -9148,6 +10220,18 @@
      "a": "Color(0.2627, 0.3961, 0.298, 1.0)",
      "rarity": "rare"
     },
+    "plumb_line": {
+     "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "rarity": "rare"
+    },
+    "pruning_pole": {
+     "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
+     "rarity": "rare"
+    },
+    "punty_rod": {
+     "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
+     "rarity": "rare"
+    },
     "pyre_greatsword": {
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
@@ -9156,11 +10240,23 @@
      "a": "Color(0.4118, 0.4627, 0.5608, 1.0)",
      "rarity": "rare"
     },
+    "rattle_chain": {
+     "a": "Color(0.5412, 0.4235, 0.7843, 1.0)",
+     "rarity": "rare"
+    },
     "red_margin": {
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
      "rarity": "rare"
     },
+    "red_ribbon": {
+     "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
+     "rarity": "rare"
+    },
     "reed_cutters": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
+    },
+    "reed_staff": {
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
     },
@@ -9172,12 +10268,28 @@
      "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
      "rarity": "rare"
     },
+    "rooted_staff": {
+     "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
+     "rarity": "rare"
+    },
+    "ruling_pen": {
+     "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
+     "rarity": "rare"
+    },
     "shadow_tether": {
      "a": "Color(0.1725, 0.2078, 0.3412, 1.0)",
      "rarity": "rare"
     },
+    "storm_baton": {
+     "a": "Color(0.5412, 0.4235, 0.7843, 1.0)",
+     "rarity": "rare"
+    },
     "stormcleaver": {
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
+     "rarity": "rare"
+    },
+    "taper_staff": {
+     "a": "Color(0.851, 0.6431, 0.2549, 1.0)",
      "rarity": "rare"
     },
     "thunder_mallet": {
@@ -9196,6 +10308,10 @@
     "unwritten_pair": {
      "a": "Color(0.8471, 0.8157, 0.7373, 1.0)",
      "rarity": "rare"
+    },
+    "wading_spear": {
+     "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
+     "rarity": "uncommon"
     },
     "wardens_brand": {
      "a": "Color(0.6902, 0.4784, 0.2039, 1.0)",
@@ -23957,6 +25073,153 @@
     "tab": "weapon"
    },
    {
+    "buy": 700,
+    "id": "wading_spear",
+    "sell": 280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 700,
+    "id": "eel_line",
+    "sell": 280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 700,
+    "id": "reed_staff",
+    "sell": 280,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 800,
+    "id": "pruning_pole",
+    "sell": 320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 800,
+    "id": "ivy_snare",
+    "sell": 320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 800,
+    "id": "rooted_staff",
+    "sell": 320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 950,
+    "id": "long_snuffer",
+    "sell": 380,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 950,
+    "id": "censer_chain",
+    "sell": 380,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 950,
+    "id": "taper_staff",
+    "sell": 380,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1550,
+    "id": "bearers_pole",
+    "sell": 620,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1550,
+    "id": "rattle_chain",
+    "sell": 620,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1550,
+    "id": "storm_baton",
+    "sell": 620,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2650,
+    "id": "ruling_pen",
+    "sell": 1060,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2650,
+    "id": "red_ribbon",
+    "sell": 1060,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2650,
+    "id": "brush_staff",
+    "sell": 1060,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2750,
+    "id": "menhir_pike",
+    "sell": 1100,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2750,
+    "id": "plumb_line",
+    "sell": 1100,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 2750,
+    "id": "dowsing_staff",
+    "sell": 1100,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3050,
+    "id": "blowpipe",
+    "sell": 1220,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3050,
+    "id": "glass_thread",
+    "sell": 1220,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3050,
+    "id": "punty_rod",
+    "sell": 1220,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 0,
     "id": "plain_sallet",
     "sell": 0,
@@ -26384,6 +27647,21 @@
      "trait": "sunder",
      "window": 0.05
     },
+    "bearers_pole": {
+     "break_mult": 1.3,
+     "damage": 1.5,
+     "drops": "The Hollow Drum",
+     "effect": "shock",
+     "element": "storm",
+     "family": "polearm",
+     "lock": 0.305,
+     "loot": true,
+     "name": "Bearer's Pole",
+     "price": 1550,
+     "theme": "hollow_drum",
+     "tier": 4,
+     "window": 0.03
+    },
     "bell_staff": {
      "break_mult": 1.0,
      "damage": 0.85,
@@ -26396,6 +27674,36 @@
      "price": 1000,
      "tier": 3,
      "window": 0.04
+    },
+    "blowpipe": {
+     "break_mult": 1.35,
+     "damage": 1.62,
+     "drops": "The Glass Kiln",
+     "effect": "keen",
+     "element": "ember",
+     "family": "polearm",
+     "lock": 0.31,
+     "loot": true,
+     "name": "The Blowpipe",
+     "price": 3050,
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": 0.03
+    },
+    "brush_staff": {
+     "break_mult": 1.0,
+     "damage": 1.05,
+     "drops": "The Paper Keep",
+     "effect": "bleed",
+     "element": "",
+     "family": "staff",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Brush Staff",
+     "price": 2650,
+     "theme": "paper_keep",
+     "tier": 5,
+     "window": 0.05
     },
     "capstone": {
      "break_mult": 1.7,
@@ -26411,6 +27719,21 @@
      "theme": "twelve",
      "tier": 5,
      "window": 0.04
+    },
+    "censer_chain": {
+     "break_mult": 1.25,
+     "damage": 1.0,
+     "drops": "The Lantern Vault",
+     "effect": "burn",
+     "element": "ember",
+     "family": "chain",
+     "lock": 0.2,
+     "loot": true,
+     "name": "Censer Chain",
+     "price": 950,
+     "theme": "lantern_vault",
+     "tier": 3,
+     "window": -0.02
     },
     "charm_staff": {
      "break_mult": 1.0,
@@ -26436,6 +27759,36 @@
      "tier": 4,
      "trait": "leech",
      "window": -0.04
+    },
+    "dowsing_staff": {
+     "break_mult": 1.2,
+     "damage": 1.05,
+     "drops": "The Twelve Below",
+     "effect": "quake",
+     "element": "",
+     "family": "staff",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Dowsing Staff",
+     "price": 2750,
+     "theme": "twelve",
+     "tier": 5,
+     "window": 0.05
+    },
+    "eel_line": {
+     "break_mult": 1.2,
+     "damage": 0.9,
+     "drops": "The Hall of Still Water",
+     "effect": "chill",
+     "element": "frost",
+     "family": "chain",
+     "lock": 0.2,
+     "loot": true,
+     "name": "Eel Line",
+     "price": 700,
+     "theme": "still_water",
+     "tier": 2,
+     "window": -0.02
     },
     "frostbite_pair": {
      "break_mult": 0.9,
@@ -26477,6 +27830,21 @@
      "theme": "glass_kiln",
      "tier": 5,
      "window": -0.03
+    },
+    "glass_thread": {
+     "break_mult": 1.4,
+     "damage": 1.25,
+     "drops": "The Glass Kiln",
+     "effect": "keen",
+     "element": "ember",
+     "family": "chain",
+     "lock": 0.19,
+     "loot": true,
+     "name": "Glass Thread",
+     "price": 3050,
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": -0.01
     },
     "graft_knife": {
      "break_mult": 1.05,
@@ -26574,6 +27942,21 @@
      "tier": 1,
      "window": 0.0
     },
+    "ivy_snare": {
+     "break_mult": 1.2,
+     "damage": 0.9,
+     "drops": "Court of the Old Pine",
+     "effect": "snare",
+     "element": "grave",
+     "family": "chain",
+     "lock": 0.2,
+     "loot": true,
+     "name": "Ivy Snare",
+     "price": 800,
+     "theme": "root_court",
+     "tier": 2,
+     "window": -0.02
+    },
     "jade_seal_staff": {
      "break_mult": 1.0,
      "damage": 0.95,
@@ -26646,6 +28029,36 @@
      "tier": 3,
      "window": 0.05
     },
+    "long_snuffer": {
+     "break_mult": 1.25,
+     "damage": 1.3,
+     "drops": "The Lantern Vault",
+     "effect": "burn",
+     "element": "ember",
+     "family": "polearm",
+     "lock": 0.3,
+     "loot": true,
+     "name": "The Long Snuffer",
+     "price": 950,
+     "theme": "lantern_vault",
+     "tier": 3,
+     "window": 0.02
+    },
+    "menhir_pike": {
+     "break_mult": 1.55,
+     "damage": 1.62,
+     "drops": "The Twelve Below",
+     "effect": "quake",
+     "element": "",
+     "family": "polearm",
+     "lock": 0.31,
+     "loot": true,
+     "name": "Menhir Pike",
+     "price": 2750,
+     "theme": "twelve",
+     "tier": 5,
+     "window": 0.03
+    },
     "moon_reaper": {
      "break_mult": 1.25,
      "damage": 1.3,
@@ -26717,6 +28130,51 @@
      "trait": "sunder",
      "window": 0.03
     },
+    "plumb_line": {
+     "break_mult": 1.6,
+     "damage": 1.25,
+     "drops": "The Twelve Below",
+     "effect": "quake",
+     "element": "",
+     "family": "chain",
+     "lock": 0.19,
+     "loot": true,
+     "name": "Plumb Line",
+     "price": 2750,
+     "theme": "twelve",
+     "tier": 5,
+     "window": -0.01
+    },
+    "pruning_pole": {
+     "break_mult": 1.2,
+     "damage": 1.2,
+     "drops": "Court of the Old Pine",
+     "effect": "snare",
+     "element": "grave",
+     "family": "polearm",
+     "lock": 0.3,
+     "loot": true,
+     "name": "Pruning Pole",
+     "price": 800,
+     "theme": "root_court",
+     "tier": 2,
+     "window": 0.02
+    },
+    "punty_rod": {
+     "break_mult": 1.0,
+     "damage": 1.05,
+     "drops": "The Glass Kiln",
+     "effect": "keen",
+     "element": "ember",
+     "family": "staff",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Punty Rod",
+     "price": 3050,
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": 0.05
+    },
     "pyre_greatsword": {
      "break_mult": 1.4,
      "damage": 1.6,
@@ -26743,6 +28201,21 @@
      "tier": 5,
      "window": -0.04
     },
+    "rattle_chain": {
+     "break_mult": 1.3,
+     "damage": 1.12,
+     "drops": "The Hollow Drum",
+     "effect": "shock",
+     "element": "storm",
+     "family": "chain",
+     "lock": 0.195,
+     "loot": true,
+     "name": "Rattle Chain",
+     "price": 1550,
+     "theme": "hollow_drum",
+     "tier": 4,
+     "window": -0.02
+    },
     "red_margin": {
      "break_mult": 1.0,
      "damage": 1.5,
@@ -26758,6 +28231,21 @@
      "tier": 5,
      "window": 0.03
     },
+    "red_ribbon": {
+     "break_mult": 1.4,
+     "damage": 1.25,
+     "drops": "The Paper Keep",
+     "effect": "bleed",
+     "element": "",
+     "family": "chain",
+     "lock": 0.19,
+     "loot": true,
+     "name": "Red Ribbon",
+     "price": 2650,
+     "theme": "paper_keep",
+     "tier": 5,
+     "window": -0.01
+    },
     "reed_cutters": {
      "break_mult": 0.9,
      "damage": 0.78,
@@ -26772,6 +28260,21 @@
      "theme": "still_water",
      "tier": 2,
      "window": -0.04
+    },
+    "reed_staff": {
+     "break_mult": 1.0,
+     "damage": 0.75,
+     "drops": "The Hall of Still Water",
+     "effect": "chill",
+     "element": "frost",
+     "family": "staff",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Reed Staff",
+     "price": 700,
+     "theme": "still_water",
+     "tier": 2,
+     "window": 0.04
     },
     "rook_talons": {
      "break_mult": 0.9,
@@ -26802,6 +28305,36 @@
      "tier": 2,
      "window": 0.05
     },
+    "rooted_staff": {
+     "break_mult": 1.0,
+     "damage": 0.75,
+     "drops": "Court of the Old Pine",
+     "effect": "snare",
+     "element": "grave",
+     "family": "staff",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Rooted Staff",
+     "price": 800,
+     "theme": "root_court",
+     "tier": 2,
+     "window": 0.04
+    },
+    "ruling_pen": {
+     "break_mult": 1.35,
+     "damage": 1.62,
+     "drops": "The Paper Keep",
+     "effect": "bleed",
+     "element": "",
+     "family": "polearm",
+     "lock": 0.31,
+     "loot": true,
+     "name": "The Ruling Pen",
+     "price": 2650,
+     "theme": "paper_keep",
+     "tier": 5,
+     "window": 0.03
+    },
     "shadow_tether": {
      "break_mult": 1.4,
      "damage": 1.25,
@@ -26816,6 +28349,21 @@
      "trait": "chain",
      "window": -0.01
     },
+    "storm_baton": {
+     "break_mult": 1.0,
+     "damage": 0.95,
+     "drops": "The Hollow Drum",
+     "effect": "shock",
+     "element": "storm",
+     "family": "staff",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Storm Baton",
+     "price": 1550,
+     "theme": "hollow_drum",
+     "tier": 4,
+     "window": 0.05
+    },
     "stormcleaver": {
      "break_mult": 1.4,
      "damage": 1.8,
@@ -26826,6 +28374,21 @@
      "price": 1200,
      "tier": 3,
      "window": 0.05
+    },
+    "taper_staff": {
+     "break_mult": 1.0,
+     "damage": 0.85,
+     "drops": "The Lantern Vault",
+     "effect": "burn",
+     "element": "ember",
+     "family": "staff",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Taper Staff",
+     "price": 950,
+     "theme": "lantern_vault",
+     "tier": 3,
+     "window": 0.04
     },
     "thunder_mallet": {
      "break_mult": 1.5,
@@ -26882,6 +28445,21 @@
      "theme": "paper_keep",
      "tier": 5,
      "window": -0.03
+    },
+    "wading_spear": {
+     "break_mult": 1.2,
+     "damage": 1.2,
+     "drops": "The Hall of Still Water",
+     "effect": "chill",
+     "element": "frost",
+     "family": "polearm",
+     "lock": 0.3,
+     "loot": true,
+     "name": "Wading Spear",
+     "price": 700,
+     "theme": "still_water",
+     "tier": 2,
+     "window": 0.02
     },
     "wardens_brand": {
      "break_mult": 1.0,

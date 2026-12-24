@@ -80,19 +80,19 @@ func _drops() -> void:
 	Run.data.spares = {}
 	Run.data.inventory = ["iron_longsword"]
 	var seen := {}
-	for i in 60:
+	for i in 160:
 		var d := Loot.roll_theme("still_water", 1.0)
 		seen[d.id] = true
 		Loot.grant(d)
-	_is("all six pieces drop", seen.size() == 6, seen.keys())
+	_is("all nine pieces drop", seen.size() == 9, seen.keys())
 	for hall: String in ["still_water", "root_court", "lantern_vault", "hollow_drum", "paper_keep", "twelve", "glass_kiln"]:
 		var slots := {}
 		for table: Dictionary in [Items.WEAPONS, Items.ARMOUR]:
 			for id: String in table:
 				if table[id].get("theme", "") == hall:
 					slots[table[id].get("family", table[id].get("slot", ""))] = id
-		_is("%s has a full set" % hall, slots.size() == 6, slots)
-	_is("spares stop when nothing is left to grow", Run.fuse_count("heron_robe") == 12, Run.data.spares)
+		_is("%s has a full set" % hall, slots.size() == 9, slots)
+	_is("spares stop when nothing is left to grow", Run.fuse_count("heron_robe") == 18, Run.data.spares)
 	var gold := int(Run.data.gold)
 	Loot.grant({"id": "heron_robe", "n": 1, "rarity": "rare"})
 	_is("and one more is sold", int(Run.data.gold) > gold, int(Run.data.gold) - gold)

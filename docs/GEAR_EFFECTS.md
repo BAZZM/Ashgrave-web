@@ -7,13 +7,13 @@ tables; each has one theme through its weapons and its characters; gear has effe
 
 | Hall | Door asks for | Theme | Weapons | Armour | Pieces now |
 |---|---|---|---|---|---|
-| Still Water (4) | Blade 4, Agility 3 | white straw, deep blue, red cord; frost | Chill | Mending | all six |
-| Lantern Vault (10) | Blade 10, Guard 10 | soot and lamp amber; fire | Burn | Fire ward | all six |
-| Paper Keep (16) | Blade 16, Guard 14 | paper and ink | Bleed | Paper double | all six |
-| Twelve Below (20) | Blade 20, Guard 18, Agility 10 | moor stone; cold | Quake | Frost ward | all six |
-| Court of the Old Pine (7) | Blade 7, Agility 6 | moss green, bark and straw; grave | Snare | Thorns | all six |
-| Hollow Drum (13) | Blade 13, Guard 13 | red lacquer, brass and drum hide; storm | Shock | Steady | all six |
-| Glass Kiln (24) | Blade 24, Guard 20, Agility 16 | pale glass over dark iron, furnace orange; ember | Keen | Mirror | all six |
+| Still Water (4) | Blade 4, Agility 3 | white straw, deep blue, red cord; frost | Chill | Mending | all nine |
+| Lantern Vault (10) | Blade 10, Guard 10 | soot and lamp amber; fire | Burn | Fire ward | all nine |
+| Paper Keep (16) | Blade 16, Guard 14 | paper and ink | Bleed | Paper double | all nine |
+| Twelve Below (20) | Blade 20, Guard 18, Agility 10 | moor stone; cold | Quake | Frost ward | all nine |
+| Court of the Old Pine (7) | Blade 7, Agility 6 | moss green, bark and straw; grave | Snare | Thorns | all nine |
+| Hollow Drum (13) | Blade 13, Guard 13 | red lacquer, brass and drum hide; storm | Shock | Steady | all nine |
+| Glass Kiln (24) | Blade 24, Guard 20, Agility 16 | pale glass over dark iron, furnace orange; ember | Keen | Mirror | all nine |
 
 Tiers follow the doors: Still Water II, Lantern Vault III, Paper Keep V for weapons and IV for armour (its door asks for less
 Guard), Twelve Below V. A hall's armour is a little under the best of its tier; its effect is the difference. Three pieces make
@@ -83,7 +83,7 @@ a spare while something is left to grow with it, else sold (`loot.gd` `_wanted`)
 ## Drops
 
 `dungeon_gear.gd`: every clear gives a piece, and a second 35% of the time; elites 20%, chests 20%, other foes 2%. A hall with fewer chests names its own chances in dungeons.json `drops` (the Court of the Old Pine and the Hollow Drum: chests 30%), so that every hall gives four to five pieces a clear: counted on 24 Dec, 4.3 to 5.1. Six in ten
-are pieces the hero does not have. A clear with every chest opened gives four to five pieces (counted from the halls of 23 Dec, 8 to 12 chests each; count again when floors change), so about four clears take all six to rank III. The first clear's reward stays as it was.
+are pieces the hero does not have. A clear with every chest opened gives four to five pieces (counted from the halls of 23 Dec, 8 to 12 chests each; count again when floors change), so about six clears take all nine to rank III (each hall also has a polearm, a chain and a staff of its own since 24 Dec; the chances did not change, so a set takes longer to finish, not more pieces a clear). The first clear's reward stays as it was.
 
 ## Adding a hall's pieces
 
