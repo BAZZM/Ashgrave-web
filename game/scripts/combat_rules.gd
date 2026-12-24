@@ -84,6 +84,22 @@ static func gap(foe_level: float, hero_level: float) -> float:
 	return clampf(foe_level - hero_level - float(Tune.GAP.free), 0.0, float(Tune.GAP.max))
 
 
+## What `effect` is worth at `rank` 1 to 3 (Tune.EFFECTS), 0 for none.
+static func effect(what: String, rank: int) -> float:
+	var row: Array = Tune.EFFECTS.get(what, [])
+	return 0.0 if row.is_empty() else float(row[clampi(rank, 1, row.size()) - 1])
+
+
+## Several pieces' worth of one effect together: added up, to the most it may be.
+static func effect_sum(what: String, a: float, b: float) -> float:
+	return minf(a + b, float(Tune.EFFECT_MOST.get(what, INF)))
+
+
+## What is left of a blow of `element` past the wards worn (`fx`: Run.stats().fx).
+static func ward_mult(element: String, fx: Dictionary) -> float:
+	return 1.0 - float(fx.get({"ember": "fire_ward", "frost": "frost_ward"}.get(element, ""), 0.0))
+
+
 ## A side blow (a returned shot, a storm parry, a counter) cannot be the killing blow: the foe is left at 1 at least.
 static func side_hit(hp: float, dmg: float) -> float:
 	return minf(dmg, maxf(hp - 1.0, 0.0))

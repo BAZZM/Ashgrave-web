@@ -19,6 +19,8 @@ const REFRESH_USEC := 250_000
 ## Marks shorter than this are not worth listing.
 const MARK_MIN_USEC := 8_000
 const MARK_KEEP := 4
+const SCRIPT_DIR := "res://scripts/"
+const SOURCE_EVERY := 2.0
 const FONT_SIZE := 16
 
 ## Breadcrumbs: one small JSON string in localStorage every few seconds, so the next
@@ -58,6 +60,7 @@ var _next_refresh := 0
 var _times := PackedInt64Array()
 var _durs := PackedInt64Array()
 var _head := 0
+var _scripts := PackedStringArray()
 var _stutters := PackedInt64Array()
 var _bad := PackedInt64Array()
 var _marks: Array = []
@@ -86,7 +89,19 @@ var _notice_caption := false
 var _q_deaths := 0
 
 
+## The test robots are not in the pack players load (tools/build.py is_robot). The page hands them over as robots.pck when it
+## is given game arguments; a native run on the web's pack (tools/check.js war-online) names the file in AG_ROBOTS. Done here,
+## before any scene is up. In the desktop build they are in its one pack.
+func _mount_robots() -> void:
+	if OS.get_cmdline_user_args().is_empty():
+		return
+	for f in ["robots.pck", "/robots.pck"] if OS.has_feature("web") else [OS.get_environment("AG_ROBOTS")]:
+		if f != "" and FileAccess.file_exists(f) and ProjectSettings.load_resource_pack(f, false):
+			return
+
+
 func _ready() -> void:
+	_mount_robots()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	# Every HUD reads touches, and project.godot asks the engine to make one from each mouse click. The engine drops that
@@ -100,6 +115,13 @@ func _ready() -> void:
 	if not "--physics-on" in OS.get_cmdline_user_args():
 		PhysicsServer3D.set_active(false)
 		PhysicsServer2D.set_active(false)
+	if not "--keep-source" in OS.get_cmdline_user_args():
+		var t := Timer.new()
+		t.wait_time = SOURCE_EVERY
+		t.ignore_time_scale = true
+		t.autostart = true
+		t.timeout.connect(_drop_source)
+		add_child(t)
 	var on :="--perf" in OS.get_cmdline_user_args()
 	if not on and OS.has_feature("web"):
 		var q: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('perf') || ''", true)
@@ -137,6 +159,8 @@ func _ready() -> void:
 		if a.begins_with("--pin="):
 			add_child(load("res://scripts/pin_bot.gd").new())
 			break
+	if "--gear-test" in args:  # dungeon gear's rules (tools/check.js gear), debug only
+		add_child(load("res://scripts/gear_bot.gd").new())
 	if on:
 		_enable()
 	elif logging:
@@ -179,6 +203,29 @@ func _enable() -> void:
 	bg.add_child(_label)
 	_last = Time.get_ticks_usec()
 	set_process(true)
+
+
+## Let go of the text of every script that has been compiled. The engine keeps it, at four bytes a character, and needs it
+## only to compile; the running code, its line numbers and the constants stay. The scripts are found by path in the
+## engine's own cache, so this loads nothing. --keep-source (debug) leaves the text alone, for measuring.
+func _drop_source() -> void:
+	if _scripts.is_empty():
+		for f in DirAccess.get_files_at(SCRIPT_DIR):
+			if f.ends_with(".gd"):
+				_scripts.append(SCRIPT_DIR + f)
+	var n := 0
+	var chars := 0
+	for path in _scripts:
+		if not ResourceLoader.has_cached(path):
+			continue
+		var scr := ResourceLoader.get_cached_ref(path) as GDScript
+		if scr == null or not scr.has_source_code() or not scr.can_instantiate():
+			continue
+		n += 1
+		chars += scr.source_code.length()
+		scr.source_code = ""
+	if n > 0 and logging:
+		print("SOURCE dropped scripts=%d chars=%d" % [n, chars])
 
 
 ## Report a costly event. Ignored while the readout is off.
@@ -445,7 +492,7 @@ func _crumb_data() -> Dictionary:
 		else:
 			d.mode = "tower"
 			d.tier = int(sc.get("tier"))
-			d.place = "Tier %d" % d.tier
+			d.place = "Tier %d" % d.tier if not sc.has_method("hud_sub") else sc.place_name()
 	if Run.is_duel(duel):
 		d.mode = "duel"
 		var def: Variant = duel.get("def")

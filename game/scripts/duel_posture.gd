@@ -73,6 +73,8 @@ func e_gain(amount: float) -> bool:
 	if d.e_state == Duel.EState.OPEN and d.open_reason == "posture":
 		return false
 	_e_idle = 0.0
+	if d.group != null:
+		amount *= float(d.group.guard())
 	d.e_posture = minf(d.e_posture + amount * d.break_mult, d.def.break_max)
 	if d.e_posture >= d.def.break_max * 0.5:
 		d.teach("posture", "PARRIES FILL THE GOLD BAR. FILL IT TO BREAK THE GUARD.")
@@ -84,6 +86,8 @@ func e_gain(amount: float) -> bool:
 
 func _e_full() -> void:
 	d.e_posture = d.def.break_max
+	if d.law_event("foe_break"):
+		return
 	d.ai._open(float(Tune.B1.exec_window), "posture")
 	d.hud.banner("POSTURE BROKEN", Color(1.0, 0.85, 0.3), 0.9)
 	d.fx.posture_broken()
@@ -153,7 +157,7 @@ func p_gain(amount: float) -> void:
 ## Blocking: the shield pays in full, as it always has.
 func p_block(amount: float) -> void:
 	_p_idle = 0.0
-	d.shield = maxf(d.shield - amount, 0.0)
+	d.shield = maxf(d.shield - amount * (1.0 - float(d.gear_fx.get("steady", 0.0))), 0.0)
 
 
 ## Percent of a full bar (used for the parried player in a duel between players).
@@ -172,6 +176,8 @@ func p_check_break(from_block := false) -> void:
 				d.shield = d.shield_max * 0.5
 		return
 	if p_stunned or d.shield > 0.0 or d.p_state == Duel.PState.DEAD or d.result != "":
+		return
+	if d.law_event("hero_break"):
 		return
 	p_stunned = true
 	d.blocking = false

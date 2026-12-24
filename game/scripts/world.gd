@@ -4,6 +4,7 @@ extends Node3D
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const SPEED := 4.6
+const Kit := preload("res://scripts/overworld_kit.gd")
 ## The test robots are loaded where an argument asks for one, so a player's session never compiles them.
 const WALL_BOT := "res://scripts/world_bot.gd"
 ## Longest single move test (units): about one 60 fps walking step (4.6 / 60), so a long
@@ -57,6 +58,7 @@ var _t := 0.0
 var _last_safe := Vector3.ZERO
 var _leaving := false
 var _stone: StandardMaterial3D
+var _hall: GDScript  # draws the halls on the desktop tier (land/hall.gd); null: the plain shapes below
 var _show_light: OmniLight3D
 ## Tower wall test bot (`--towerbot=walls`, see world_bot.gd); null in normal play.
 var _wbot: RefCounted
@@ -127,8 +129,11 @@ func _ready() -> void:
 	tier = int(Run.data.floor)
 	theme = Look.theme(Tiers.THEMES[tier], tier)
 	rects = Tiers.rects(tier)
+	if Look.lean():
+		Kit.shed()
 	_build_env()
 	_build_geometry()
+	var built := get_children()
 	_spawn_entities()
 
 	hero = FighterVisual.make_hero()
@@ -164,6 +169,11 @@ func _ready() -> void:
 	cam.make_current()
 	Look.indoors(self, cam, get_meta("look_env") if has_meta("look_env") else null, theme.special == "open", theme.special in ["forge", "throne"])
 
+	if _hall:
+		for n in built:
+			if n is MeshInstance3D and (n as MeshInstance3D).mesh is BoxMesh:
+				continue  # the floor's slab
+			Kit.dress().thin_near(n)
 	_show_light = OmniLight3D.new()
 	_show_light.position = Vector3(-0.6, 0.6, 0.2)
 	_show_light.light_color = Color(1.0, 0.95, 0.88)
@@ -175,6 +185,8 @@ func _ready() -> void:
 	add_child(sfx)
 
 	hud = WorldHud.attach(self)
+	hud.forget_glyphs()  # the land's, as overworld.gd does with the title's (phones only)
+	hud.LookUi.forget_glyphs(ThemeDB.fallback_font)  # its names over heads and its small print
 	started = Run.title_seen
 	if started:
 		Music.set_region("tower")
@@ -256,6 +268,8 @@ func _glow_mat(c: Color, energy := 3.0) -> StandardMaterial3D:
 	return Mats.std({"albedo_color": c, "emission_enabled": true, "emission": c, "emission_energy_multiplier": energy})
 
 
+const COLUMNS := [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4),
+	Vector3(-7, 0, -33), Vector3(7, 0, -33), Vector3(-7, 0, -43), Vector3(7, 0, -43)]
 ## One MultiMeshInstance3D drawing `mesh` at each of `at` (lane O1: the columns, one batch per room).
 func _batch(mesh: Mesh, at: Array, mat: Material) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
@@ -282,6 +296,10 @@ func _torches(spots: Array) -> void:
 	orb.height = 0.28
 	var glow := _glow_mat(theme.light)
 	for p: Vector3 in spots:
+		if _hall:
+			_hall.lamp(self, p)
+			_torch_light(p)
+			continue
 		_mesh(post, p, _stone)
 		_mesh(orb, p + Vector3(0, 2.25, 0), glow)
 		_torch_light(p)
@@ -300,14 +318,22 @@ func _build_geometry() -> void:
 	_stone = Mats.std({"albedo_color": theme.stone, "roughness": 0.92})
 	var floor_mat := Mats.std({"albedo_color": (theme.stone as Color).lightened(0.08), "roughness": 0.85})
 	var wall_h: float = theme.wall
+	if Kit.dressed():
+		_hall = load("res://land/hall.gd")
+		floor_mat = Kit.mat("hall_gap", Color("#1B1D2E"))
 	var wall_xf: Array = []
 	for i in rects.size():
 		var r: Rect2 = rects[i]
 		var slab := BoxMesh.new()
 		slab.size = Vector3(r.size.x, 0.5, r.size.y)
-		_mesh(slab, Vector3(r.get_center().x, -0.25 - i * 0.003, r.get_center().y), floor_mat)
+		_mesh(slab, Vector3(r.get_center().x, (-0.27 if _hall else -0.25) - i * 0.003, r.get_center().y), floor_mat)
 
-	for piece in _wall_layout():
+	var spans: Array = []
+	var layout := _wall_layout(spans)
+	if _hall:
+		_hall.build(self, spans)
+		layout.clear()
+	for piece in layout:
 		var fp: Rect2 = piece
 		var c := fp.get_center()
 		wall_xf.append(Transform3D(Basis.from_scale(Vector3(fp.size.x, 1, fp.size.y)), Vector3(c.x, wall_h * 0.5, c.y)))
@@ -326,11 +352,11 @@ func _build_geometry() -> void:
 
 	var m := Tiers.mirror(tier)
 
-	if theme.special != "open":
+	if theme.special != "open" and not _hall:
 		var col := MeshKit.lathe([[0.55, 0.0], [0.5, 0.25], [0.36, 0.4], [0.33, wall_h - 0.5], [0.5, wall_h - 0.2], [0.55, wall_h]], 10)
 		# Two batches, the hall's four and the far room's four, so each is still culled with its room.
-		_batch(col, [Vector3(-5, 0, -4), Vector3(5, 0, -4), Vector3(-5, 0, 4), Vector3(5, 0, 4)], _stone)
-		_batch(col, [Vector3(-7, 0, -33), Vector3(7, 0, -33), Vector3(-7, 0, -43), Vector3(7, 0, -43)], _stone)
+		_batch(col, COLUMNS.slice(0, 4), _stone)
+		_batch(col, COLUMNS.slice(4), _stone)
 	_torches([Vector3(-6, 0, 0), Vector3(6, 0, -3), Vector3(-4.5, 0, -21.5), Vector3(4.5, 0, -14.5), Vector3(-8, 0, -38), Vector3(8, 0, -38), Vector3(-15 * m, 0, -15)])
 	match theme.special:
 		"water":
@@ -349,7 +375,7 @@ func _build_geometry() -> void:
 			var anvil := BoxMesh.new()
 			anvil.size = Vector3(1.4, 0.9, 0.7)
 			_mesh(anvil, Vector3(14 * m, 0.45, -21.5), _stone)
-		"throne":
+		"throne" when not _hall:
 			var seat := BoxMesh.new()
 			seat.size = Vector3(2.6, 1.0, 1.6)
 			_mesh(seat, Vector3(6.5, 0.5, -43.5), _stone)
@@ -381,7 +407,7 @@ func _edge_point(r: Rect2, edge: int, along: float, out: float) -> Vector2:
 ## Footprints (x, z) of the wall pieces: along every room edge, a wall covers exactly the
 ## stretches the hero cannot walk across (sampled every WALL_RES), so what is drawn is what
 ## blocks; it stands outside the edge, up to 0.7 thick, thinner where another room is near.
-func _wall_layout() -> Array:
+func _wall_layout(spans := []) -> Array:
 	var out: Array = []
 	for r: Rect2 in rects:
 		for edge in 4:
@@ -396,6 +422,7 @@ func _wall_layout() -> Array:
 					run = k
 				elif not closed and run >= 0:
 					out.append(_wall_piece(r, edge, run * h, k * h))
+					spans.append([r, edge, run * h, k * h])
 					run = -1
 	return out
 
@@ -416,13 +443,16 @@ func _gate(pos: Vector3, sealed: bool) -> Node3D:
 	var g := Node3D.new()
 	g.position = pos
 	add_child(g)
-	var post := BoxMesh.new()
-	post.size = Vector3(0.7, 4.2, 0.7)
-	_mesh(post, Vector3(-1.7, 2.1, 0), _stone, g)
-	_mesh(post, Vector3(1.7, 2.1, 0), _stone, g)
-	var lintel := BoxMesh.new()
-	lintel.size = Vector3(4.6, 0.7, 0.9)
-	_mesh(lintel, Vector3(0, 4.3, 0), _stone, g)
+	if _hall:
+		_hall.gate(self, g)
+	else:
+		var post := BoxMesh.new()
+		post.size = Vector3(0.7, 4.2, 0.7)
+		_mesh(post, Vector3(-1.7, 2.1, 0), _stone, g)
+		_mesh(post, Vector3(1.7, 2.1, 0), _stone, g)
+		var lintel := BoxMesh.new()
+		lintel.size = Vector3(4.6, 0.7, 0.9)
+		_mesh(lintel, Vector3(0, 4.3, 0), _stone, g)
 	var veil := Mats.std({"shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED, "transparency": BaseMaterial3D.TRANSPARENCY_ALPHA,
 		"albedo_color": Color(1.0, 0.15, 0.1, 0.55) if sealed else Color(1.0, 0.85, 0.5, 0.3), "cull_mode": BaseMaterial3D.CULL_DISABLED})
 	var q := QuadMesh.new()
@@ -456,11 +486,12 @@ func _spawn_entities() -> void:
 			"brazier":
 				node = Node3D.new()
 				add_child(node)
-				_mesh(MeshKit.lathe([[0.35, 0.0], [0.12, 0.15], [0.1, 0.8], [0.45, 1.0], [0.5, 1.15], [0.0, 1.05]], 12), Vector3.ZERO, _stone, node)
-				var fire := SphereMesh.new()
-				fire.radius = 0.3
-				fire.height = 0.7
-				_mesh(fire, Vector3(0, 1.35, 0), _glow_mat(Color(1.0, 0.6, 0.2), 4.0), node)
+				if not _hall or not _hall.thing(self, "brazier", node):
+					_mesh(MeshKit.lathe([[0.35, 0.0], [0.12, 0.15], [0.1, 0.8], [0.45, 1.0], [0.5, 1.15], [0.0, 1.05]], 12), Vector3.ZERO, _stone, node)
+					var fire := SphereMesh.new()
+					fire.radius = 0.3
+					fire.height = 0.7
+					_mesh(fire, Vector3(0, 1.35, 0), _glow_mat(Color(1.0, 0.6, 0.2), 4.0), node)
 				var l := OmniLight3D.new()
 				l.position = Vector3(0, 1.8, 0)
 				l.light_color = Color(1.0, 0.6, 0.25)
@@ -474,13 +505,14 @@ func _spawn_entities() -> void:
 					continue
 				node = Node3D.new()
 				add_child(node)
-				var box := BoxMesh.new()
-				box.size = Vector3(1.1, 0.6, 0.7)
-				_mesh(box, Vector3(0, 0.3, 0), wood, node)
-				_mesh(MeshKit.lathe([[0.0, -0.56], [0.36, -0.55], [0.36, 0.55], [0.0, 0.56]], 10), Vector3(0, 0.6, 0), wood, node, Vector3(0, 0, 90))
-				var band := BoxMesh.new()
-				band.size = Vector3(0.12, 0.98, 0.76)
-				_mesh(band, Vector3(0, 0.48, 0), gold, node)
+				if not _hall or not _hall.thing(self, "chest", node):
+					var box := BoxMesh.new()
+					box.size = Vector3(1.1, 0.6, 0.7)
+					_mesh(box, Vector3(0, 0.3, 0), wood, node)
+					_mesh(MeshKit.lathe([[0.0, -0.56], [0.36, -0.55], [0.36, 0.55], [0.0, 0.56]], 10), Vector3(0, 0.6, 0), wood, node, Vector3(0, 0, 90))
+					var band := BoxMesh.new()
+					band.size = Vector3(0.12, 0.98, 0.76)
+					_mesh(band, Vector3(0, 0.48, 0), gold, node)
 				e.label = "Chest"
 				e.height = 1.4
 			"relic":
@@ -488,8 +520,9 @@ func _spawn_entities() -> void:
 					continue
 				node = Node3D.new()
 				add_child(node)
-				_mesh(MeshKit.lathe([[0.0, -0.3], [0.18, 0.0], [0.0, 0.3]], 4), Vector3(0, 1.2, 0), _glow_mat(Color(0.7, 0.9, 1.0), 3.0), node)
-				_mesh(MeshKit.lathe([[0.4, 0.0], [0.3, 0.1], [0.25, 0.7], [0.32, 0.8]], 8), Vector3.ZERO, _stone, node)
+				if not _hall or not _hall.thing(self, "relic", node):
+					_mesh(MeshKit.lathe([[0.0, -0.3], [0.18, 0.0], [0.0, 0.3]], 4), Vector3(0, 1.2, 0), _glow_mat(Color(0.7, 0.9, 1.0), 3.0), node)
+					_mesh(MeshKit.lathe([[0.4, 0.0], [0.3, 0.1], [0.25, 0.7], [0.32, 0.8]], 8), Vector3.ZERO, _stone, node)
 				var rl := OmniLight3D.new()
 				rl.position = Vector3(0, 1.4, 0)
 				rl.light_color = Look.glow(Color(0.6, 0.85, 1.0))
@@ -719,20 +752,52 @@ func unstuck() -> bool:
 	return _free("manual")
 
 
+## How far from the hero along `back` (a level direction) the camera can stand, up to `far`: short of the first wall, with
+## room for the lens, and in front of a column.
+func _clear_back(back: Vector3, far: float) -> float:
+	if theme.special == "open":
+		return far
+	var side := Vector2(back.z, -back.x) * 0.25
+	var at := Vector2(hero_pos.x, hero_pos.z)
+	var dir := Vector2(back.x, back.z)
+	var d := 0.0
+	while d < far:
+		var p := at + dir * (d + 0.35)
+		if not (_inside(p) and _inside(p + side) and _inside(p - side)):
+			break
+		d += 0.1
+	d = minf(d, far)
+	for c: Vector3 in COLUMNS:
+		var to := Vector2(c.x, c.z) - at
+		var along := to.dot(dir)
+		if along > 0.0 and absf(to.cross(dir)) < 0.6:
+			d = minf(d, maxf(along - 0.8, 0.0))
+	return maxf(d, 0.15)
+
+
+const CAM_LEAST := 2.9
 func _update_camera(delta: float) -> void:
 	var yaw := cam_yaw + (PI + 0.55 + sin(_t * 0.25) * 0.35 if not started else 0.0)
 	var back := Vector3(sin(yaw), 0, cos(yaw))
 	var showcase: bool = hud != null and hud.screen in ["bag", "shop"]
 
-	var want := hero_pos + back * 0.9 + Vector3(0, 3.4, 0)
-	var dists: Array = [3.3, 2.6, 2.0] if showcase else [5.2, 4.2, 3.2, 2.4, 1.6]
-	for d: float in dists:
-		var c := hero_pos + back * d
-		if theme.special == "open" or _inside(Vector2(c.x, c.z)):
-			want = c + Vector3(0, 1.35 if showcase else 1.7 + d * 0.24, 0)
-			break
-	cam.position = cam.position.lerp(want, clampf(delta * 8.0, 0.0, 1.0))
-	cam.look_at(hero_pos + Vector3(0, 1.15 if showcase else 1.5, 0))
+	var far := 3.3 if showcase else 5.2
+	var d := _clear_back(back, far)
+	if _hall and not showcase:
+		# A drawn hall thins out round the lens (overworld_dress.gd look_through): with the hero's back to a wall the camera
+		# keeps CAM_LEAST and looks into the room through it.
+		Kit.dress().look_through(d < CAM_LEAST)
+		d = maxf(d, CAM_LEAST)
+	# In the plain halls it stays in the room then: it rises and looks down past them.
+	var near := 1.0 - smoothstep(0.9, 2.0, d)
+	cam.position = cam.position.lerp(hero_pos + back * d + Vector3(0, lerpf(1.35 if showcase else 1.7 + d * 0.24, 3.4, near), 0), clampf(delta * 8.0, 0.0, 1.0))
+	# On its way there it may not cut through a wall either.
+	var off := Vector3(cam.position.x - hero_pos.x, 0, cam.position.z - hero_pos.z)
+	var reach := off.length()
+	if reach > 0.01:
+		off *= minf(1.0, maxf(_clear_back(off / reach, reach), CAM_LEAST if _hall and not showcase else 0.0) / reach)
+	cam.position = Vector3(hero_pos.x + off.x, cam.position.y, hero_pos.z + off.z)
+	cam.look_at(hero_pos + Vector3(0, 1.15 if showcase else 1.5, 0) - back * near * 0.7)
 
 	cam.h_offset = lerpf(cam.h_offset, 1.45 if showcase else 0.0, clampf(delta * 8.0, 0.0, 1.0))
 	_show_light.visible = showcase
@@ -764,6 +829,13 @@ func _check_surroundings() -> void:
 				_trail.pop_front()
 
 
+## The columns, for the group fight's camera (duel_fit.gd `blocks`): [place, radius, height].
+func sight_blocks(_at: Vector3) -> Array:
+	if theme.special == "open":
+		return []
+	return COLUMNS.map(func(c: Vector3) -> Array: return [c, 0.6, float(theme.wall)])
+
+
 func ground_y(_p: Vector3) -> float:
 	return 0.0
 
@@ -779,7 +851,8 @@ func _start_duel(e: Dictionary) -> void:
 			group.append(o)
 	var foes: Array = []
 	for g in group:
-		foes.append({"node": g.node, "def": EnemyDef.make_encounter(g.kind, tier, int(Run.data.loop)), "enc": {"id": g.id, "kind": g.kind}})
+		foes.append({"node": g.node, "def": EnemyDef.make_encounter(g.kind, tier, int(Run.data.loop)), "enc": {"id": g.id, "kind": g.kind},
+			"role": _pack_role(g.id) if group.size() > 1 else ""})
 	_duel_ents = group
 	_pre_duel = hero_pos
 	Run.spawn = _last_safe
@@ -789,6 +862,14 @@ func _start_duel(e: Dictionary) -> void:
 	duel.foes = foes
 	hud.visible = false
 	add_child(duel)
+
+
+## The part a tower foe plays when it fights in a pack (groups.json `parties.tower`); "" for the plain striker.
+func _pack_role(id: String) -> String:
+	for row in (Content.dict("groups", "parties").tower as Array):
+		if int(row.tier) == tier:
+			return str(row.roles.get(id.trim_prefix("t%d_" % tier), ""))
+	return ""
 
 
 func duel_done(won: bool, d) -> void:

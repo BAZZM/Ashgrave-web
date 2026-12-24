@@ -1,0 +1,50 @@
+{
+ "$float": ["chance", "weight", "gap"],
+
+ "plays": {
+  "crossfire": {"needs": ["striker", "striker"], "level": 2, "weight": 1.0,
+   "steps": [{"who": "striker", "do": "blow"}, {"who": "striker", "do": "blow", "after": "prev", "gap": 0.0}]},
+  "pin_and_loose": {"needs": ["striker", "archer"], "level": 4, "weight": 1.0,
+   "steps": [{"who": "striker", "do": "combo"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.5}]},
+  "mend_under_guard": {"needs": ["healer", "striker"], "level": 3, "weight": 1.5,
+   "steps": [{"who": "healer", "do": "mend"}, {"who": "striker", "do": "combo", "after": "start", "long": true}]},
+  "volley": {"needs": ["archer", "archer"], "level": 5, "weight": 1.0,
+   "steps": [{"who": "archer", "do": "shot"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.0}]},
+  "bind_then_cut": {"needs": ["hexer", "striker"], "level": 8, "weight": 1.5,
+   "steps": [{"who": "hexer", "do": "bind"}, {"who": "striker", "do": "blow", "dir": "sealed", "after": "prev", "gap": 0.9}]},
+  "blind_shot": {"needs": ["hexer", "archer"], "level": 8, "weight": 1.0,
+   "steps": [{"who": "hexer", "do": "veil"}, {"who": "archer", "do": "shot", "after": "prev", "gap": 0.9}]}
+ },
+
+ "parties": {
+  "land": [
+   {"region": "meadow", "hero": 4, "lead": ["thrall"], "with": ["mender"], "chance": 0.3},
+   {"region": "meadow", "hero": 7, "lead": ["thrall"], "with": ["thrall", "mender"], "chance": 0.2},
+
+   {"region": "forest", "hero": 4, "lead": ["bandit"], "with": ["poacher"], "chance": 0.2},
+   {"region": "forest", "hero": 5, "lead": ["bandit", "poacher"], "with": ["herbalist"], "chance": 0.15},
+   {"region": "forest", "hero": 8, "lead": ["bandit"], "with": ["poacher", "herbalist"], "chance": 0.15},
+   {"region": "forest", "hero": 8, "lead": ["poacher"], "with": ["poacher"], "chance": 0.15},
+
+   {"region": "marsh", "hero": 7, "lead": ["wight"], "with": ["chanter"], "chance": 0.2},
+   {"region": "marsh", "hero": 8, "lead": ["wight"], "with": ["hexer"], "chance": 0.15},
+   {"region": "marsh", "hero": 11, "lead": ["wight", "hexer"], "with": ["wight", "chanter"], "chance": 0.15},
+
+   {"region": "quarry", "hero": 10, "lead": ["brute"], "with": ["bonesetter"], "chance": 0.25},
+   {"region": "quarry", "hero": 14, "lead": ["brute"], "with": ["brute", "bonesetter"], "chance": 0.12},
+
+   {"region": "ruins", "hero": 15, "lead": ["keeper"], "with": ["sutra"], "chance": 0.15},
+   {"region": "ruins", "hero": 16, "lead": ["keeper"], "with": ["seer"], "chance": 0.15},
+   {"region": "ruins", "hero": 18, "lead": ["keeper", "seer"], "with": ["keeper", "sutra"], "chance": 0.12},
+
+   {"region": "ashlands", "hero": 20, "lead": ["pyre"], "with": ["tender"], "chance": 0.25},
+   {"region": "ashlands", "hero": 22, "lead": ["pyre"], "with": ["pyre", "tender"], "chance": 0.15}
+  ],
+  "tower": [
+   {"tier": 2, "roles": {"lesser2": "archer"}},
+   {"tier": 3, "roles": {"lesser2": "hexer", "lesser3": "healer"}},
+   {"tier": 4, "roles": {"lesser2": "archer", "lesser3": "healer"}},
+   {"tier": 5, "roles": {"lesser2": "healer", "lesser3": "hexer"}}
+  ]
+ }
+}

@@ -157,10 +157,16 @@ func draw(s: Vector2) -> void:
 
 
 func _row_icon(id: String, r: Rect2) -> float:
+	if h._paper:
+		# On paper the picture stands alone, without its frame.
+		var t: Texture2D = Art.icon(id) if id != "" else null
+		if t != null:
+			h.draw_texture_rect(t, Rect2(r.position + Vector2(6, 13), Vector2(64, 64)), false)
+		return 66.0 if t != null else 0.0
 	return 66.0 if id != "" and Art.draw_item(h, id, Rect2(r.position + Vector2(6, 13), Vector2(64, 64))) else 0.0
 
 
-## What a recipe makes, as an art.json key: an item, a material or "flask" ("" for a tool, which has no icon).
+## What a recipe makes, as an art.json key: an item, a material "flask", or a tool with its tier ("axe1").
 static func _made_by(r: Dictionary) -> String:
 	var out: Dictionary = r.out
 	if out.has("item"):
@@ -169,4 +175,6 @@ static func _made_by(r: Dictionary) -> String:
 		return out.mat
 	if out.has("flask"):
 		return "flask"
+	if out.has("tool"):
+		return "%s%d" % [out.tool[0], int(out.tool[1])]
 	return ""

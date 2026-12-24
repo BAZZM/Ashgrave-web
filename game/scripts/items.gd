@@ -78,8 +78,8 @@ static func wieldable(id: String, level: int) -> bool:
 	return gate_skill(id) == "" or level >= tier_level(id)
 
 
-static func tier_limit(skill: String) -> int:
-	return 3 if skill == "guard" else (LADDER.levels as Array).size()
+static func tier_limit(_skill: String) -> int:
+	return (LADDER.levels as Array).size()
 
 
 static func next_tier(skill: String, level: int) -> int:
@@ -104,6 +104,42 @@ static func gate_label(id: String) -> String:
 	return "%s %d" % [skill.capitalize(), tier_level(id)] if skill != "" else ""
 
 
+## The dungeon a piece belongs to (items.json `theme`), "" for none. Its pieces fuse with each other's spares, and grow by
+## fusing only: the smith does not hone them for garlic.
+static func theme(id: String) -> String:
+	return str(info(id).get("theme", ""))
+
+
+## Every piece of a dungeon's gear.
+static func gear_of(from: String) -> Array:
+	var out: Array = []
+	for table: Dictionary in [WEAPONS, ARMOUR]:
+		for id: String in table:
+			if str(table[id].get("theme", "")) == from:
+				out.append(id)
+	return out
+
+
+## An effect's name, and what it does at `rank` in a few words.
+const EFFECT_NAMES := {"mending": "Mending", "fire_ward": "Fire ward", "frost_ward": "Frost ward", "double": "Paper double",
+	"bleed": "Bleed", "burn": "Burn", "chill": "Chill", "quake": "Quake",
+	"snare": "Snare", "shock": "Shock", "keen": "Keen", "thorns": "Thorns", "steady": "Steady", "mirror": "Mirror"}
+const EFFECT_WORDS := {"mending": "heals %.1f%% a minute", "fire_ward": "%d%% off fire blows", "frost_ward": "%d%% off frost blows",
+	"double": "takes a blow for you every %d s", "bleed": "cuts bleed for %d%% more", "burn": "burns %d%% harder",
+	"chill": "chills %d s longer", "quake": "breaks guards %d%% faster",
+	"snare": "a winded foe stays open %d%% longer", "shock": "its parry bolt strikes %d%% harder", "keen": "%d%% more to a broken guard",
+	"thorns": "%d%% of a blow goes back", "steady": "blocking costs %d%% less guard", "mirror": "a perfect parry sends %d%% back"}
+
+
+static func effect_text(id: String, rank: int) -> String:
+	var what := str(info(id).get("effect", ""))
+	if what == "":
+		return ""
+	var v := float(preload("res://scripts/combat_rules.gd").effect(what, rank))
+	var shown: float = {"mending": v * 6000.0, "double": 1.0 / v, "chill": v}.get(what, v * 100.0)
+	return "%s %s: %s" % [EFFECT_NAMES[what], ["I", "II", "III"][clampi(rank, 1, 3) - 1], str(EFFECT_WORDS[what]) % (shown if what == "mending" else roundi(shown))]
+
+
 static func slot_of(id: String) -> String:
 	if WEAPONS.has(id):
 		return "weapon"
@@ -123,7 +159,8 @@ static func upgrade_price(id: String, level: int) -> int:
 	return int(maxf(float(info(id).price), 250.0) * 0.6 * (level + 1))
 
 
-static func describe(id: String) -> String:
+## `level`: its upgrade level (0: as found), for what grows with it.
+static func describe(id: String, level := 0) -> String:
 	var d := info(id)
 	var parts: Array = []
 	if SPELLS.has(id):
@@ -137,10 +174,14 @@ static func describe(id: String) -> String:
 			parts.append(String(d.element).capitalize())
 		if str(d.get("trait", "")) != "":
 			parts.append(str(preload("res://scripts/combat_tune.gd").TRAIT_WORDS.get(d.trait, "")))
+		if d.has("effect"):
+			parts.append(effect_text(id, level + 1))
 		return ", ".join(parts)
-	if d.has("def"): parts.append("%d defence" % d.def)
-	if d.has("hp"): parts.append("+%d health" % d.hp)
-	if d.has("shield"): parts.append("%d shield" % d.shield)
+	var k := 1.0 + float(preload("res://scripts/combat_tune.gd").FUSE_ARMOUR) * level
+	if d.has("effect"): parts.append(effect_text(id, level + 1))
+	if d.has("def"): parts.append("%d defence" % roundi(float(d.def) * k))
+	if d.has("hp"): parts.append("+%d health" % roundi(float(d.hp) * k))
+	if d.has("shield"): parts.append("%d shield" % roundi(float(d.shield) * k))
 	if d.has("perfect_block"): parts.append("%s perfect block" % ("wide" if d.perfect_block > 0.25 else ("tight" if d.perfect_block < 0.15 else "normal")))
 	if d.has("dodge"): parts.append("+%d dodge" % d.dodge)
 	if d.has("dodge_regen"): parts.append("dodge refills %s" % ("faster" if d.dodge_regen > 1.0 else "slower"))

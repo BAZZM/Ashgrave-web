@@ -14,6 +14,7 @@ extends FighterVisual
 ## Nothing here uses physics (Build 19 stops the physics servers). The older KayKit-geared look of stages R1 and R2
 ## (its shader, its gear table and gear.glb) was dropped with Build 22.
 
+const InkLine := preload("res://scripts/ink_line.gd")
 const Looks := preload("res://scripts/look.gd")
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const Clips := preload("res://scripts/rig_clips.gd")
@@ -50,6 +51,7 @@ var _gear := {}
 var _eq := {}
 var _speed := 0.0  # measured ground speed (u/s) of this node
 var _gp := Vector3.INF
+var _unseen := 0.0  # seconds since this figure was last drawn
 var _owed := 0.0  # time skipped while hidden or off screen
 ## The head bone's scale: rig.json gives it per figure (the heir 0.68).
 var _head_scale := 0.85
@@ -610,9 +612,8 @@ static func _merged(list: Array) -> Mesh:
 	return _merged_cache[key]
 
 
-## The gear is built with flat facets (make_gear.py), so each face has its own normals and the ink contour (CELHULL,
-## pushed out along the normal) splits at every edge into slivers. Each vertex gets, in CUSTOM0, the average normal of
-## every vertex at its place: the contour follows that and stays one line; the facets' own shading is untouched.
+## The gear is built with flat facets (make_gear.py), so each face has its own normals, and an ink line pushed along them
+## would split at every edge. CUSTOM0 gets the directions of ink_line.gd; the facets' own shading is untouched.
 ## Done in place (the mesh's old buffers go, so no second copy waits for the gear file to close); a mesh that already has
 ## CUSTOM0 is left as it is.
 static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
@@ -622,27 +623,15 @@ static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
 	var surfs := []
 	for si in n_s:
 		surfs.append([m.surface_get_primitive_type(si), m.surface_get_arrays(si), m.surface_get_material(si), m.surface_get_name(si)])
+	var whole := surfs.all(func(q: Array) -> bool:
+		return q[0] == Mesh.PRIMITIVE_TRIANGLES and q[1][Mesh.ARRAY_NORMAL] != null and not (q[1][Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty())
+	var dirs: Array = InkLine.dirs(surfs.map(func(q: Array) -> Array: return q[1])) if whole else []
 	m.clear_surfaces()
 	for si in n_s:
 		var arr: Array = surfs[si][1]
-		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var nor: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		var flags := 0
-		if nor.size() == pos.size() and pos.size() > 0:
-			var sum := {}
-			for i in pos.size():
-				var k := pos[i].snapped(Vector3.ONE * 0.0005)
-				sum[k] = sum.get(k, Vector3.ZERO) + nor[i]
-			var c0 := PackedByteArray()  # 4 signed bytes a vertex, read back by the shader as -1..1
-			c0.resize(pos.size() * 4)
-			for i in pos.size():
-				var n: Vector3 = sum[pos[i].snapped(Vector3.ONE * 0.0005)]
-				n = n.normalized() if n.length_squared() > 1e-12 else nor[i]
-				c0.encode_s8(i * 4, roundi(n.x * 127.0))
-				c0.encode_s8(i * 4 + 1, roundi(n.y * 127.0))
-				c0.encode_s8(i * 4 + 2, roundi(n.z * 127.0))
-				c0.encode_s8(i * 4 + 3, 127)
-			arr[Mesh.ARRAY_CUSTOM0] = c0
+		if whole:
+			arr[Mesh.ARRAY_CUSTOM0] = InkLine.bytes(dirs[si])
 			flags |= Mesh.ARRAY_CUSTOM_RGBA8_SNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 		m.add_surface_from_arrays(surfs[si][0], arr, [], {}, flags)
 		m.surface_set_material(si, surfs[si][2])
@@ -685,11 +674,12 @@ func _lod(delta: float) -> bool:
 		return true
 	var d2 := global_position.distance_squared_to(cam.global_position)
 	_rank(d2)
-	if is_instance_valid(_mj) and _rig_kind.begins_with("npc_"):
-		_mj.call(&"street_lod", d2)
-	var drawn := d2 <= _cut_most
+	if is_instance_valid(_mj) and not _me:
+		_mj.call(&"street_lod", d2 / maxf(scale.y * scale.y, 1.0))  # a big foe keeps its ink line for longer
+	var drawn := d2 <= _cut_most and not _at_lens(cam)
 	if _rig.visible != drawn:
 		_rig.visible = drawn
+	_seen(drawn, delta)
 	if not drawn:
 		stat.hidden += 1
 		_owed = minf(_owed + delta, 0.5)
@@ -700,6 +690,35 @@ func _lod(delta: float) -> bool:
 		return false
 	stat.ticks += 1
 	return true
+
+
+## Whether the camera behind a walking hero stands in or right behind this figure (walking past Big Gaz put it inside him):
+## then it is not drawn. `walks` is the frame such a camera last moved (overworld_hero.gd, world.gd); a fight's camera has none.
+func _at_lens(cam: Camera3D) -> bool:
+	if _me or int(cam.get_meta(&"walks", -9)) < Engine.get_process_frames() - 2:
+		return false
+	var off := cam.global_position - global_position
+	var k := absf(scale.y)
+	if off.y > 2.8 * k:
+		return false
+	var away := Vector2(off.x, off.z).length()
+	if away < 0.8 * k + 0.9:
+		return true
+	# A little further on, only square in front of it, over the hero.
+	var ahead := -cam.global_basis.z
+	return away < 1.4 * k + 1.4 and absf(off.x * ahead.z - off.z * ahead.x) < 0.4 * k and off.x * ahead.x + off.z * ahead.z < 0.0
+
+
+## A figure not drawn for a second gives its bent meshes' video memory back, and has them again the frame it is seen
+## (mj_figure.gd `rest`).
+func _seen(drawn: bool, delta: float) -> void:
+	_unseen = 0.0 if drawn else _unseen + delta
+	if is_instance_valid(_mj):
+		_mj.call(&"rest", _unseen > 1.0)
+
+
+## Past this a figure off the screen rests: nearer, its shadow may still fall into view, and a turn of the head finds it.
+const REST_FAR := 25.0
 
 
 ## The duel's sparks, numbers and camera aim here. A KayKit figure's head is the top half of it, so the base formula
@@ -731,6 +750,9 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree() or not _on_screen():
 		_owed = minf(_owed + delta, 0.5)
 		_gp = Vector3.INF
+		var cam := get_viewport().get_camera_3d()
+		if cam != null and global_position.distance_squared_to(cam.global_position) > REST_FAR * REST_FAR:
+			_seen(false, delta)
 		return
 	if not _lod(delta):
 		return
@@ -1279,7 +1301,7 @@ func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 		_step_tw.kill()
 	var delta := to_local(target)
 	delta.y = 0
-	var reach := 2.05 if family == "greatsword" else (1.40 if family == "twin" else 1.76)
+	var reach: float = {"greatsword": 2.05, "twin": 1.40, "polearm": 2.45, "staff": 2.1, "chain": 2.2}.get(family, 1.76)
 	var step := delta.normalized() * clampf(delta.length() - reach, 0.0, 1.55)
 	_step_tw = _rig.create_tween().set_parallel()
 	for axis in ["x", "z"]:

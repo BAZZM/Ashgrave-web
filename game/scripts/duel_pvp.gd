@@ -101,7 +101,7 @@ func clash_begin(decider: bool) -> void:
 	d.hud.banner("CLASH!", Color(1.0, 0.85, 0.6), 0.8)
 	d.sfx.layer("L3")
 	var look := d.to_local(d.enemy.get_clash_point())
-	d.fx._cam_to(d.cam_home().lerp(look, 0.25), look, 0.25, 46.0)
+	d.fx._cam_near(d.cam_home().lerp(look, 0.25), look, 0.25, 46.0)
 	print("PVP clash begin decider=%s" % decider)
 	if decider:
 		_send({"k": "res", "o": "clash", "hp": maxf(d.p_hp, 0.0), "dmg": _clash_blow()})
