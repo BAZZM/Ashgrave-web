@@ -1248,6 +1248,7 @@ var _stand_in: MeshInstance3D
 const HEIGHT := 2.2
 const DRAWN_MOST := 1.3  # a drawn weapon's largest scale, and its smallest
 const DRAWN_LEAST := 1.0
+const DRAWN_BIG := {"kusarigama": 1.75}  # short in the hand and long below it: drawn larger, or the body hides the sickle
 const WEAPON_SIZE := 0.65  # the art's weapons against the game's own blade length
 const STAND_IN_LEN := 1.3  # KayKit units: a big two-hander for a stand-in
 
@@ -1365,7 +1366,7 @@ func _offhand_model(what: String) -> void:
 
 ## How large a drawn weapon is held: its tip where the old one's was, within what a hand can hold.
 func _drawn_size(old: MeshInstance3D, row: Dictionary) -> float:
-	return clampf(old.mesh.get_aabb().end.y / maxf(0.01, float(row.tip)), DRAWN_LEAST, DRAWN_MOST)
+	return clampf(old.mesh.get_aabb().end.y / maxf(0.01, float(row.tip)), DRAWN_LEAST, float(DRAWN_BIG.get(_wname, DRAWN_MOST)))
 
 
 ## The generated meshes split their normals at every seam and shard. Here every vertex at one place gets the average

@@ -1293,6 +1293,32 @@ func _set_flash(c: Color) -> void:
 
 # Move the drawn body inside the combatant. Never change the duel anchor,
 # hit tests, dodge lane or the positions shared by multiplayer.
+## The chain and sickle's side cut: the chain runs out from the hand to `target` in `contact` seconds, stays a moment
+## and is gone. Drawn only; the cut is scored by the duel.
+func chain_lash(target: Vector3, contact: float) -> void:
+	if _tip == null or not is_inside_tree():
+		return
+	var from := (_tip.get_parent() as Node3D).global_position
+	var line := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.045, 0.045, 1.0)
+	line.mesh = box
+	line.material_override = Mats.std({"albedo_color": Color("#20222E"), "shading_mode": BaseMaterial3D.SHADING_MODE_UNSHADED}, "chain_lash")
+	get_tree().current_scene.add_child(line)
+	var span := target - from
+	var grow := func(t: float) -> void:
+		if not is_instance_valid(line) or span.length() < 0.2:
+			return
+		line.global_position = from + span * t * 0.5
+		line.look_at(from + span, Vector3.UP)
+		line.scale = Vector3(1, 1, maxf(0.01, span.length() * t))
+	grow.call(0.05)
+	var tw := line.create_tween()
+	tw.tween_method(grow, 0.05, 1.0, maxf(contact, 0.03))
+	tw.tween_interval(0.09)
+	tw.tween_callback(line.queue_free)
+
+
 var _step_tw: Tween
 func step_to_cut(target: Vector3, contact: float, family: String) -> void:
 	if not is_instance_valid(_mj) or not is_instance_valid(_rig):

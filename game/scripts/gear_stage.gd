@@ -60,16 +60,24 @@ func pose(yaw: float, time: float, viewport: Vector2) -> void:
 	if not _turned and not _portrait:
 		_turn = sin(time * 0.9) * 0.30
 	_hero.rotation.y = yaw + PI + _turn
+	var long_ := _long()
 	var axis := Vector3(sin(yaw), 0.0, cos(yaw))
 	var target := _hero.global_position + Vector3.UP * (1.78 if _portrait else 0.89)
 	var close := maxf(1.24, 1.84 * viewport.y / maxf(1.0, viewport.x))
-	_cam.global_position = target + axis * (close if _portrait else 3.58) + Vector3.UP * (0.025 if _portrait else 0.33)
+	_cam.global_position = target + axis * (close if _portrait else 3.58 * (LONG_BACK if long_ else 1.0)) + Vector3.UP * (0.025 if _portrait else 0.33)
 	_cam.look_at(target)
 	var aspect := viewport.x / maxf(viewport.y, 1.0)
 	var span := 2.0 * _cam.global_position.distance_to(target) * tan(deg_to_rad(_cam.fov) * 0.5)
-	_cam.h_offset = span * aspect * 0.31
+	_cam.h_offset = span * aspect * (0.27 if long_ and not _portrait else 0.31)
 	if is_instance_valid(_back):
 		(_back.material_override as ShaderMaterial).set_shader_parameter("aspect", aspect)
+
+
+## A polearm or a staff in the hand: the camera stands LONG_BACK times further off and the figure a little nearer the
+## middle, so the weapon's head is inside the frame.
+const LONG_BACK := 1.3
+func _long() -> bool:
+	return str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", "")) in ["polearm", "staff"]
 
 
 func press(index: int, pos: Vector2, width: float) -> bool:
