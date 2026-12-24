@@ -135,7 +135,86 @@ f3={"start":{"room":"gk3_rest","pos":[0,5],"yaw":0},
   {"id":"gk3_gullet","type":"shards","role":"twist","room":"gk3_throat","pos":[0,9],"rect":[0,-32,8,20],"lines":[1.7,4.7,7.7,12.3,15.3,18.3],"period":1.1},
   {"id":"gk3_seam","type":"gather","side":True,"role":"free","kind":"mine","level":12,"work":8,"link":"gk3_s1","room":"gk3_rest","pos":[0,13.9],"label":"The hasty brickwork"}]}
 
-kiln={"name":"The Glass Kiln","level":24,"needs":{"blade":24,"guard":20,"agility":16},"strikes":"ember","par":900,"fall_hurt":0.15,
+
+# ================ second pass (23 Dec): each west wing goes on north and comes back to the hub's side by a barred door
+def room(f,r): f["rooms"].append(r)
+def link(f,l): f["links"].append(l)
+def ent(f,e): f["ents"].append(e)
+def piece(f,p): f["pieces"].append(p)
+def drop(f,k,id): f[k][:]=[x for x in f[k] if x["id"]!=id]
+def get(f,k,id): return [x for x in f[k] if x["id"]==id][0]
+PIT=["##x###x","#.##.##","x####xx","###.###"]
+
+get(f1,"rooms","gk1_rest")["lamps"]=[[-12,-14]]
+get(f2,"rooms","gk2_long")["lamps"]=[]
+get(f2,"rooms","gk2_mid")["lamps"]=[]
+# ---- floor 1: the pot stacks, the rack pipes with something waiting at their end, the kick wheel
+room(f1,{"id":"gk1_stack","name":"The Pot Stacks","rect":[-87.5,-23,20,18],"laws":["brittle"],"lamps":[]})
+room(f1,{"id":"gk1_rack","name":"The Rack Pipes","rect":[-60,-23,24,8],"pillars":False,"no_jump":True,"lamps":[]})
+room(f1,{"id":"gk1_kick","name":"The Kick Wheel","rect":[-31.5,-23,22,18],"lamps":[[10,-8]]})
+link(f1,zl("gk1_w4","gk1_tally","gk1_stack",-11.5,x=-87.5))
+link(f1,xl("gk1_w5","gk1_stack","gk1_rack",-74.75,z=-23,door={"opens_on":["foe:gk1_pa","foe:gk1_pb"],"hint":"Not while the stacks are minded."}))
+link(f1,xl("gk1_w6","gk1_rack","gk1_kick",-45.25,z=-23))
+link(f1,zl("gk1_cut","gk1_kick","gk1_cull",-11.5,x=-31.5,door={"opens_on":["room:gk1_kick"],"hint":"Barred from the far side."}))
+ent(f1,foe("gk1_pa","brute","gk1_stack",[-3,-2],2.4,1.5,name="Pot Carrier",role="striker"))
+ent(f1,foe("gk1_pb","pyre","gk1_stack",[3,2],1.2,0.95,name="Kiln Hand",role="striker"))
+ent(f1,foe("gk1_hound","keeper","gk1_kick",[-5,0],1.7,1.3,name="The Wheel Minder",chase=True))
+ent(f1,{"id":"gk1_kchest","type":"chest","gold":180,"room":"gk1_kick","pos":[8.6,6],"yaw":-90,"mats":{"cinder":2,"ember_ore":1}})
+drop(f1,"pieces","gk1_lever")
+piece(f1,{"id":"gk1_rackp","type":"shards","role":"test","room":"gk1_rack","pos":[-9,0],"rect":[-60,-23,20,8],"lines":[1.7,4.7,7.7,13.5,16.5]})
+piece(f1,{"id":"gk1_lever","type":"lever","role":"free","room":"gk1_kick","pos":[8,-6],"label":"The yard bar"})
+get(f1,"links","gk1_n1")["door"]["hint"]="Two bars. One is worked from the kick wheel, past both runs of pipes; one is held at the long bench."
+
+# ---- floor 2: the cane racks, a gong that hangs in the middle of the pipes, the lehr and what is behind it
+room(f2,{"id":"gk2_cane","name":"The Cane Racks","rect":[-99.5,-23,20,18],"lamps":[[-9,-8]]})
+room(f2,{"id":"gk2_gap","name":"The Gong Pipes","rect":[-66,-23,36,18],"pillars":False,"no_jump":True,"lamps":[]})
+room(f2,{"id":"gk2_lehr","name":"The Lehr","rect":[-31.5,-23,22,18],"lamps":[[10,7.5]]})
+room(f2,{"id":"gk2_hid","name":"The Master's Colours","rect":[-31.5,-43,16,12],"lamps":[]})
+link(f2,zl("gk2_w4","gk2_crown","gk2_cane",-11.5,x=-99.5,door={"opens_on":["foe:gk2_crowner"],"hint":"Not while the crown is spun."}))
+link(f2,xl("gk2_w5","gk2_cane","gk2_gap",-86.75,z=-23,door={"opens_on":["foe:gk2_ka","foe:gk2_kb"],"hint":"Not while the canes are pulled."}))
+link(f2,xl("gk2_w6","gk2_gap","gk2_lehr",-45.25,z=-23,door={"opens_on":["piece:gk2_gong2"],"hint":"It answers to the gong among the pipes."}))
+link(f2,zl("gk2_cut","gk2_lehr","gk2_marver",-11.5,x=-31.5,door={"opens_on":["room:gk2_lehr"],"hint":"Barred from the far side."}))
+link(f2,zl("gk2_hide","gk2_lehr","gk2_hid",-34.5,x=-31.5,door={"opens_on":["piece:gk2_other"],"hint":"A door nobody uses. The glass men by it hold their rods four ways."}))
+ent(f2,foe("gk2_ka","keeper","gk2_cane",[-3,-2],1.7,1.3,name="Cane Puller"))
+ent(f2,foe("gk2_kb","seer","gk2_cane",[3,2],1.4,0.8,name="Glass Seer",role="hexer"))
+ent(f2,{"id":"gk2_lchest","type":"chest","gold":210,"room":"gk2_lehr","pos":[8.6,6],"yaw":-90,"mats":{"ember_ore":2,"cinder":1}})
+ent(f2,{"id":"gk2_hchest","type":"chest","gold":420,"vault":True,"room":"gk2_hid","pos":[0,-4.6],"mats":{"ember_ore":5,"cinder":4}})
+piece(f2,{"id":"gk2_cross","type":"shards","role":"twist","room":"gk2_gap","pos":[-17,0],"rect":[-66,-23,32,18],"lines":[1.7,4.7,7.7,24.3,27.3,30.3]})
+piece(f2,{"id":"gk2_gong2","type":"deflect","role":"twist","room":"gk2_gap","pos":[-4,-7.6],"label":"The statue","spots":[[0,2.5]],"targets":[[5.5,-7.9,1.9]],"interval":1.2})
+piece(f2,{"id":"gk2_bar","type":"lever","role":"free","room":"gk2_lehr","pos":[8,-6],"label":"The lehr bar"})
+piece(f2,{"id":"gk2_other","type":"sign_lock","role":"free","side":True,"secret":True,"room":"gk2_lehr","pos":[0,-8.6],"clue":"statues","order":"RDLU","statues":[[-7,-7.8],[-4.3,-7.8],[4.3,-7.8],[7,-7.8]]})
+n=get(f2,"links","gk2_n1")["door"]
+n["opens_on"]=["piece:gk2_lever","piece:gk2_bar"]
+n["hint"]="Two bars. One is worked from the middle of the pipe walk, one from the lehr, past the crown glass and the gong."
+
+# ---- floor 3: the flue, a paper walk over the kiln pit straight after it, the damper
+get(f3,"rooms","gk3_west")["name"]="The Flue Foot"
+room(f3,{"id":"gk3_flue","name":"The Flue","rect":[-87.5,-25.5,8,23],"pillars":False,"no_jump":True,"lamps":[]})
+room(f3,{"id":"gk3_walk","name":"The Pit Walk","rect":[-65,-29,26,20],"floor":False,"strips":[{"rect":[-75.75,-29,4.5,20]},{"rect":[-54.25,-29,4.5,20]}],"nav":[[-10.75,-2],[10.75,-2]],"lamps":[[-12,9]]})
+room(f3,{"id":"gk3_pit","name":"The Kiln Pit","rect":[-65,-29,26,20],"y":-4,"wall":14.1,"lamps":[]})
+room(f3,{"id":"gk3_damp","name":"The Damper","rect":[-34.5,-24.5,24,21],"laws":["brittle"],"lamps":[]})
+link(f3,zl("gk3_w4","gk3_west","gk3_flue",-11.5,x=-87.5))
+link(f3,xl("gk3_w5","gk3_flue","gk3_walk",-80.75,z=-31))
+link(f3,{"id":"gk3_f1","a":"gk3_walk","b":"gk3_pit","kind":"fall","at":[-65,-23.05]})
+link(f3,{"id":"gk3_c1","a":"gk3_pit","b":"gk3_walk","floors":[{"rect":[-66,-20.95,15,3.74],"y":0,"y2":-4,"axis":"x"},{"rect":[-74.6,-20.95,0.5,0.5],"y":0,"flat":True},{"rect":[-76.5,-31,0.5,0.5],"y":0,"flat":True}]})
+link(f3,xl("gk3_w6","gk3_walk","gk3_damp",-49.25,z=-31))
+link(f3,zl("gk3_cut","gk3_damp","gk3_smoke",-11.5,x=-32,door={"opens_on":["room:gk3_damp"],"hint":"Barred from the far side."}))
+ent(f3,foe("gk3_stoker","brute","gk3_pit",[4,-4],2.6,1.5,name="The Pit Stoker",role="striker",chase=True))
+ent(f3,{"id":"gk3_pchest","type":"chest","gold":230,"room":"gk3_pit","pos":[11.5,-8],"mats":{"cinder":3}})
+ent(f3,foe("gk3_da","keeper","gk3_damp",[-3,-2],1.9,1.3,name="Damper Hand"))
+ent(f3,foe("gk3_db","seer","gk3_damp",[4,3],1.5,0.85,name="Glass Seer",role="hexer"))
+drop(f3,"pieces","gk3_damper")
+piece(f3,{"id":"gk3_fluep","type":"shards","role":"test","room":"gk3_flue","pos":[0,9.5],"rect":[-87.5,-23.5,8,13],"lines":[1.7,4.7,7.7,10.7],"pattern":[0,1,2,3],"stagger":0.3})
+piece(f3,{"id":"gk3_paper","type":"falling_floor","role":"test","room":"gk3_walk","pos":[-10.75,-2],"rect":[-65,-31,17,12],"tear":0.48,"map":PIT})
+piece(f3,{"id":"gk3_damper","type":"lever","role":"free","room":"gk3_damp","pos":[9,-7],"label":"The damper"})
+get(f3,"links","gk3_n1")["door"]["hint"]="Two bars. One is the damper's, past the flue and the pit walk; one is held at the slag pit."
+get(f3,"rooms","gk3_wicks")["pillars"]=False
+piece(f3,{"id":"gk3_veil","type":"shards","role":"twist","room":"gk3_wicks","pos":[-9,0],"rect":[30.5,0,20,18],"lines":[10.0]})
+b=get(f3,"rooms","gk3_kiln")["laws"][0]
+b["guard"]=5.4
+get(f3,"ents","gk3_blower")["hp"]=4.8
+
+kiln={"name":"The Glass Kiln","level":24,"needs":{"blade":24,"guard":20,"agility":16},"strikes":"ember","par":1300,"fall_hurt":0.15,
  "entrance":{"at":[-33,-160],"yaw":0},"reward":{"gold":1200},"return":["brittle","dark","oath"],"theme":{"kit":"glass","wall":10.5},"floors":[f1,f2,f3]}
 
 test={"name":"The Glass Test Hall","level":24,"par":300,"entrance":{"test":True,"at":[-10,16],"yaw":0},"reward":{"gold":25},"theme":{"kit":"glass","wall":7},
@@ -168,20 +247,14 @@ def hall_text(id,h):
     return '\n'.join(out)
 
 s=open(P).read()
-# drop earlier versions of ours
-for id in ('glass_kiln','test_glass'):
-    s=re.sub(r'  "%s": \{\n.*?\n  \},?\n'%id,'',s,flags=re.S)
-s=s.rstrip()
-if s.endswith('  },\n }\n}'): s=s[:-len('  },\n }\n}')]+'  }\n }\n}'
-assert s.endswith('  }\n }\n}'), repr(s[-30:])
-# glass_kiln goes before the test halls, test_glass last
-s=s.replace('  "test_move": {', hall_text('glass_kiln',kiln)+',\n  "test_move": {',1)
-s=s[:-len('\n }\n}')]+',\n'+hall_text('test_glass',test)+'\n }\n}\n'
-if '"shards":' not in s.split('"halls"')[0]:
-    s=s.replace('  "plate": "It wants weight. It does not ask whose."','  "plate": "It wants weight. It does not ask whose.",\n  "shards": "Glass in the air is a thrust: it cannot be turned. Go through it."',1)
+# each of ours is replaced where it stands (the joined file keeps the halls for players before the test halls)
+for id,h in (('glass_kiln',kiln),('test_glass',test)):
+    m=re.search(r'  "%s": \{\n.*?\n  \}(,?)\n'%id,s,flags=re.S)
+    assert m, id
+    s=s[:m.start()]+hall_text(id,h)+m.group(1)+'\n'+s[m.end():]
 fl=s.split('\n')[1]
 for k in ('lines','thick','stagger','dash','cut'):
-    if '"%s"'%k not in fl: fl=fl.replace('"posts"]','"posts", "%s"]'%k)
+    if '"%s"'%k not in fl: fl=fl[:fl.rindex(']')]+', "%s"]'%k+fl[fl.rindex(']')+1:]
 s=s.replace(s.split('\n')[1],fl,1)
 json.loads(s)
 open(P,'w').write(s)
