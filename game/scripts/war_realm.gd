@@ -23,8 +23,8 @@ const O := Rules.ONLINE
 const C := Rules.CAMP
 const R := Rules.RAID
 const VERSION := 1
-## The Delf, whose ledges go high (land.gd, which a server without the game has no other need of).
-const HIGH := {"x": 16800, "z": -2800, "r": 5400}
+## The Delf, the lookout in Gibbet Wood the King's keep and the drowned hamlet, which go high (land.gd, which a server without the game has no other need of).
+const HIGH := [{"x": 16800, "z": -2800, "r": 5400}, {"x": -14000, "z": -6000, "r": 4000}, {"x": 18000, "z": -22000, "r": 4000}, {"x": -18000, "z": 14000, "r": 4000}]
 const FIGHT := ["swing", "block", "dodge", "deflect", "shoot"]
 ## What a member may ask of clan.gd.
 const ORDERS := ["put", "take", "raise", "mend", "patch", "work", "trust", "claim", "unclaim", "leave", "quit", "out", "build", "down", "swap", "plan", "forget", "stamp", "drop"]
@@ -351,14 +351,15 @@ func feet(id: String, m: Dictionary) -> Dictionary:
 
 
 ## How high above the ground somebody is, of what they say: for longer than a jump lasts only where there is something to
-## stand on that the realm knows of, the Delf's ledges and what clans have built. Else a sword would never reach them.
+## stand on that the realm knows of, the high places (HIGH) and what clans have built. Else a sword would never reach them.
 func _height(f: Dictionary, up: int) -> int:
 	if up <= int(Rules.FIGHT.up):
 		f.aloft = -1
 		return up
 	var at := Vector2(f.x, f.z)
-	if at.distance_to(Vector2(HIGH.x, HIGH.z)) < HIGH.r:
-		return up
+	for h in HIGH:
+		if at.distance_to(Vector2(h.x, h.z)) < h.r:
+			return up
 	if int(f.aloft) < 0:
 		f.aloft = sim.tick
 	for cid in _rings:

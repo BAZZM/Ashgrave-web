@@ -100,7 +100,8 @@ const WORLD_FOG := Color("#6E7470")      # the ramp mixes 10% of this into the d
 ## village and meadow: darker (10% and 18%) so a fighter reads at 1.45 times the ground or more in the real duel (flat today: 1.12;
 ## measured with tools/g3_measure.py).
 const TINT_GRAIN := {"forest": Color("#566253"), "ashlands": Color("#605C5B"), "village": Color("#596635"), "meadow": Color("#4A5831"),
-	"spa": Color("#596635"), "dale": Color("#476432"), "moor": Color("#5C4A56")}
+	"spa": Color("#596635"), "dale": Color("#476432"), "moor": Color("#5C4A56"),
+	"strid": Color("#3C5640")}
 
 static var _tex := {}
 static var _card_mesh: ArrayMesh

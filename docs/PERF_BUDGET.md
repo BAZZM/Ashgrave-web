@@ -451,7 +451,7 @@ found textures flat at 8 MB and the rest in vertex buffers (31 to 43 MB), in two
 - **Every desktop figure held its own joined mesh with the six build shapes.** A mesh with shapes costs each instance
   seven times the vertex data plus its own working copies, and seven foes in one outfit were seven such meshes. The
   phone tier already baked the build into the mesh and shared a dressed outfit ready-made (`mj_figure.gd` `_made`).
-  Now every tier does (`_lean`); the desktop keeps its spring bones and ink hull and holds the last 24 outfits
+  Now every tier does (`_lean`); the desktop keeps its spring bones and ink hull and holds the last 18 outfits
   (`MADE_MAX_DESK`; the phone 3). `--mjshapes` gives the old way, to compare.
 - **Every outfit piece read stayed packed for the session**, its meshes and shapes in video memory whether or not
   anyone wore it. Now only the body stays read on any tier; a piece is read for the figure that wears it and let go
@@ -514,11 +514,11 @@ was left as it was. Phone tier (Safe, 844x390 at ratio 2), [malloc in use MB, vi
 | land-meadow | 65.9, 22.2, 158 | 66, 24, 190 | 70, 24.5, 200 |
 | land-forest | 62.7, 17.1, 144 | 64, 20, 145 | 67, 20, 180 |
 | land-marsh | 63.2, 18, 173 | 64, 20, 190 | 68, 20, 220 |
-| land-quarry | 63.3, 17.7, 175 | 65, 20, 230 | 68, 20, 230 |
+| land-quarry | 63.3, 17.7, 175 | 65, 20, 230 | 68, 20, 230; **71, 20, 230 from 23 Dec** (owner, 70.5 read with the Strid Woods beside it) |
 | land-ruins | 70.3, 22.3, 119 | 72, 25.5, 120 | 76, 25.5, 150; **76, 25.5, 165 from 20 Dec** (owner, 162 draws read) |
 | land-ashlands | 68.8, 19.9, 107 | 70, 25, 110 | 74, 25, 140; **74, 25, 155 from 20 Dec** (owner, 151 read) |
 | duel-solo | 71.2, 23, 211 | 73, 25, 320 | 76, 25, 320; **78, 25, 320 from 20 Dec** (owner, 77.2 read) |
-| tower | 59.7, 15, 161 | 61, 15.5, 170 | 64, 17, 210; **66, 17, 210 from 20 Dec** (owner, 64.3 read) |
+| tower | 59.7, 15, 161 | 61, 15.5, 170 | 64, 17, 210; **66, 17, 210 from 20 Dec** (owner, 64.3 read); **67, 17, 210 from 23 Dec** (owner, 66.6 read) |
 | duel-pack | 66.5, 18.7, 196 | 67, 19.5, 220 | 71, 21, 250; **73, 21, 250 from 20 Dec** (owner, 71.1 read) |
 
 The wasm memory size limit stays at 116 MB (115 read).
@@ -1144,7 +1144,7 @@ Phone tier only; the desktop draws as before. Before: the combined build 3719006
 
 ## The hero's outgrown outfits (23 Dec 2026)
 
-A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 24 on desktop).
+A dressed figure's joined mesh is kept ready-made by what it wears and its build (`mj_figure.gd` `_made`, 18 on desktop).
 Every level the hero gains changes that build, so each level stored another hero, and six rounds of the tower held six of
 them that were never worn again. Only the hero's last two are kept now (`_made_me`). `perf-soak` on the combined build:
 video peak 57.3 before, 53.2 MB after.
@@ -1199,8 +1199,26 @@ skinned mesh in the scene, drawn or not, and by then 31 dressed figures stood ro
 lines (a mesh as large again) and, since the wild foes got ink shadows, a third of that size each. Now a figure not drawn
 for a second gives those meshes up (`mj_figure.gd` `rest`) and has them again the frame it is seen: one past the nearest
 MOST, or off the screen and more than 25 m away (`rig_visual.gd` `_seen`). A villager's ink line left out at a distance
-does the same. In the budget check the fight stop reads 62.4 MB (59.2 when no other region was visited first). Code that reads a figure's `MJMerged` mesh must
+does the same. In the budget check the fight stop reads 62.4 MB (59.2 when no other region was visited first). The larger canvas item
+buffer (`item_buffer_size`, a crash fix) then cost 2 to 3 MB at every stop, so since the same evening every figure but
+the player's leaves its ink line out past 18 m (times its size), not only villagers: 62.5 MB. Code that reads a figure's `MJMerged` mesh must
 allow for null.
 
 A figure at the lens of the camera behind a walking hero is not drawn at all (`rig_visual.gd` `_at_lens`), and a quest's
 boss on the land is walked round, not through (`overworld_hero.gd` `_in_boss`).
+
+### What the tower lets go of on phones (23 Dec 2026)
+
+The tower is the tightest phone stop: 65.8, 66.0 and 65.7 MB of malloc in three runs against a limit of 66. As it opens,
+`world.gd` drops the land's kit meshes and materials (`Kit.shed`, `Mats.shed`: a named material stands in the library under two
+keys, so both go) and the lettering drawn so far (`forget_glyphs`). The land makes them again. Also: a place's script must hold no
+`static var` (a script with one is never unloaded), and a place should draw into one chunk, not one per wall: the King's keep cost
+17 draws less in Kingsrubble (169 to 152) that way and with fewer materials on phones.
+
+### The long test's video peak and orphans (23 Dec 2026)
+
+`perf-soak` read 58.7 MB of video against 57 on dev 4b3d1b8. The buffers rise over the first three cycles and then stay: it is the
+kept ready-made outfits filling up. With `MADE_MAX_DESK` 18 in place of 24 the peak over four cycles went from 59.1 to 53.7 MB,
+for about three more outfits dressed a cycle. Its orphan count leaves out the bare bodies `rig_visual.gd` keeps out of the tree on
+purpose (five nodes per body type, at most one of each), which read as growth when a new type was first met in a late cycle. A cycle is now
+read once the town is dressed (up to 150 s): a figure half dressed has pieces out of the tree. Two cycles read 0 orphans each.

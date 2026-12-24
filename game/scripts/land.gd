@@ -15,6 +15,18 @@ const START := Vector3(0, 0, 34)
 const DELF := Vector2(168, -28)
 const DELF_Y := 2.2
 const DELF_R := 34.0
+## The treetop lookout in Gibbet Wood (overworld_canopy.gd): the same three.
+const CANOPY := Vector2(-140, -60)
+const CANOPY_Y := 1.6
+const CANOPY_R := 31.0
+## The King's keep in Kingsrubble (overworld_crown.gd): the same three.
+const CROWN := Vector2(180, -220)
+const CROWN_Y := 1.8
+const CROWN_R := 33.0
+## The drowned hamlet in Mirefen (overworld_mire.gd): the same three.
+const MIRE := Vector2(-180, 140)
+const MIRE_Y := 0.35
+const MIRE_R := 32.0
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -34,7 +46,19 @@ const SPA_R := 38.0
 const MOOR_Z := 104.0
 const MOOR_RISE := 13.0
 ## The Wharr: down from the fells, past the town's north side and out to the east. Water within about 5 m of the line.
-const WHARR := [Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22)]
+## The Strid Woods (23 Dec 2026, docs/STRID.md): the corner north of EAST_Z, up the Wharr from Toffley, as far east as
+## STRID_X and north as STRID_Z. Boltby Priory stands on level ground within PRIORY_R of PRIORY; the Strid is where the
+## river squeezes through rock at STRID. What stands there is built by overworld_strid.gd.
+const STRID_X := 350.0
+const STRID_Z := -205.0
+const PRIORY := Vector2(292, -122)
+const PRIORY_R := 26.0
+const STRID := Vector2(245.5, -92)
+## Saltcote (23 Dec 2026, docs/SALTCOTE.md): the mill town on the Wharr's north bank in Wharrdale, level ground within
+## SALT_R of SALT. No region of its own: it is Wharrdale with a town on it, built by overworld_salt.gd.
+const SALT := Vector2(406, -22)
+const SALT_R := 28.0
+const WHARR := [Vector2(236, -212), Vector2(240, -150), Vector2(244, -110), Vector2(250, -60), Vector2(262, -22), Vector2(290, 8), Vector2(340, 20), Vector2(400, 10), Vector2(462, 22)]
 
 const ROADS := [
 	[Vector2(0, 20), Vector2(0, -210)],
@@ -52,6 +76,13 @@ const ROADS := [
 	# Brook Street over the packhorse bridge to Verbeia's altar; the path up past the baths to the stones on the moor top.
 	[Vector2(126, -14), Vector2(160, 24), Vector2(205, 46), Vector2(250, 56), Vector2(296, 60), Vector2(330, 62), Vector2(366, 66), Vector2(388, 96), Vector2(390, 128)],
 	[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28)],
+	# The Strid Woods: the pilgrims' road from Verbeia's altar to the priory, the path down to the Strid and on up the
+	# bank to Barden Tower, and the track into the Valley of Desolation.
+	[Vector2(328, -28), Vector2(318, -70), Vector2(300, -100), Vector2(292, -114)],
+	[Vector2(284, -122), Vector2(266, -104), Vector2(254, -92), Vector2(256, -130), Vector2(262, -168)],
+	[Vector2(298, -128), Vector2(312, -146), Vector2(322, -160)],
+	# Saltcote: the mill road from Verbeia's altar along the north bank, through the town's main street to the mill gate.
+	[Vector2(328, -28), Vector2(352, -24), Vector2(380, -22), Vector2(406, -22), Vector2(406, -4)],
 	[Vector2(330, 62), Vector2(322, 98), Vector2(318, 120), Vector2(330, 160), Vector2(343, 172)],
 ]
 
@@ -91,6 +122,7 @@ const BIOMES := {
 	"ashlands": {"name": "The Ashlands", "ground": Color("#504D4C"), "fog": Color("#4A3A36"), "key": Color("#DDD5D0"), "amb_k": 1.7, "amb": Color("#666565"), "foe": "pyre", "aid": "tender"},
 	"spa": {"name": "Toffley", "ground": Color("#66703C"), "fog": Color("#9A968C"), "key": Color("#FFE6C0"), "amb": Color("#8C99AA"), "foe": ""},
 	"dale": {"name": "Wharrdale", "ground": Color("#52703A"), "fog": Color("#8A968C"), "key": Color("#F2E8C6"), "amb": Color("#7E93A0"), "foe": "", "beast": "deer"},
+	"strid": {"name": "The Strid Woods", "ground": Color("#3E5A3C"), "fog": Color("#6E8478"), "key": Color("#E6EBD2"), "amb": Color("#6E8C82"), "foe": "sohei", "alt": "bellman", "beast": "deer"},
 	"moor": {"name": "Baht'at Moor", "ground": Color("#5C4A56"), "fog": Color("#7C7684"), "key": Color("#E8DCD6"), "amb": Color("#77708A"), "foe": "hatless", "alt": "slinger", "beast": "deer"},
 }
 
@@ -100,7 +132,7 @@ const BIOMES := {
 static var booky := {}
 const BOOKY_NAMES := ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"]
 const HEAL := {"meadow": Color("#6E8A3E"), "forest": Color("#4E7A3A"), "marsh": Color("#5C6E3A"), "quarry": Color("#6E6A48"),
-	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86")}
+	"ruins": Color("#5C6A4C"), "ashlands": Color("#5E5C48"), "moor": Color("#7A5E86"), "strid": Color("#4E7A46")}
 const NOTICE := [11.0, 8.0, 5.0, 0.0]
 const LEASH := [30.0, 22.0, 15.0, 0.0]
 
@@ -197,6 +229,27 @@ const PLACES := [
 	{"id": "apostles", "type": "spot", "pos": Vector2(346, 180), "label": "The Twelve Gobshites", "r": 8.0},
 	{"id": "skirtful", "type": "spot", "pos": Vector2(420, 176), "label": "Skirtful of Stones", "r": 5.0},
 	{"id": "missus", "type": "npc", "pos": Vector2(414, 170), "label": "Rombald's Missus", "r": 3.0},
+	# Saltcote (docs/SALTCOTE.md): the east's workshop town. Every craft's station in one mill yard, a fence, a rest fire.
+	{"id": "salt_fire", "type": "brazier", "pos": Vector2(410, -16), "label": "Mill Yard Fire", "r": 3.0},
+	{"id": "salt_anvil", "type": "station", "skill": "smithing", "pos": Vector2(394, -12), "label": "Mill Forge", "r": 2.5},
+	{"id": "salt_vats", "type": "station", "skill": "alchemy", "pos": Vector2(418, -10), "label": "Dye Vats", "r": 2.5},
+	{"id": "salt_bench", "type": "station", "skill": "fletching", "pos": Vector2(420, -26), "label": "Bobbin Bench", "r": 2.5},
+	{"id": "salt_range", "type": "station", "skill": "cooking", "pos": Vector2(392, -32), "label": "Canteen Range", "r": 2.5},
+	{"id": "salt_store", "type": "store", "pos": Vector2(398, -26), "label": "The Tally Shop", "r": 3.0},
+	{"id": "titus", "type": "npc", "pos": Vector2(402, -10), "label": "Titus Brass", "r": 2.5},
+	{"id": "nell", "type": "npc", "pos": Vector2(415, -13), "label": "Nell the Dyer", "r": 2.5},
+	{"id": "baz", "type": "npc", "pos": Vector2(414, -30), "label": "Shuttle Baz", "r": 2.5},
+	{"id": "mill", "type": "spot", "pos": Vector2(406, 0), "label": "Saltcote Mill", "r": 5.0},
+	{"id": "weir", "type": "spot", "pos": Vector2(388, 4), "label": "The Weir", "r": 4.0},
+	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
+	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
+	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},
+	{"id": "prior", "type": "npc", "pos": Vector2(288, -112), "label": "Prior Moon", "r": 2.5},
+	{"id": "agnes", "type": "npc", "pos": Vector2(303, -121), "label": "Sister Agnes", "r": 2.5},
+	{"id": "kyle", "type": "npc", "pos": Vector2(258.5, -97.5), "label": "Our Kyle", "r": 2.5},
+	{"id": "strid", "type": "spot", "pos": Vector2(252, -92), "label": "The Strid", "r": 4.0},
+	{"id": "barden", "type": "spot", "pos": Vector2(262, -174), "label": "Barden Tower", "r": 6.0},
+	{"id": "desolation", "type": "spot", "pos": Vector2(324, -164), "label": "Valley of Desolation", "r": 5.0},
 ]
 
 ## Ballusbag's terraces: rows of joined houses, [front from, front to, depth, houses]. They stand behind the front line,
@@ -256,7 +309,7 @@ static func canal_point(p: Vector2) -> Vector2:
 
 ## Distance to the Wharr's line. Far from it: 9999.
 static func wharr_dist(x: float, z: float) -> float:
-	if x < 232.0 or z > 42.0 or z < -122.0:
+	if x < 232.0 or z > 42.0 or z < -222.0:
 		return 9999.0
 	var p := Vector2(x, z)
 	var best := 9999.0
@@ -347,7 +400,9 @@ static func biome(x: float, z: float) -> String:
 	var wz := z + 9.0 * sin(x * 0.055 + 2.0) + 5.0 * sin(x * 0.15)
 	if Vector2(x, z).distance_to(VILLAGE) < VILLAGE_R:
 		return "village"
-	if wx > EAST_X + 14.0 and wz > EAST_Z - 16.0:
+	if wx > EAST_X + 14.0 and wz <= EAST_Z - 16.0:
+		return "strid"
+	if wx > EAST_X + 14.0:
 		if Vector2(x, z).distance_to(SPA) < SPA_R:
 			return "spa"
 		return "moor" if wz > MOOR_Z else "dale"
@@ -375,14 +430,21 @@ static func height_in(x: float, z: float, b: String) -> float:
 	if b == "quarry":
 		h += 1.4 * sin(x * 0.12) * sin(z * 0.1) + 0.8
 		h = lerpf(DELF_Y, h, smoothstep(DELF_R, DELF_R + 12.0, Vector2(x, z).distance_to(DELF)))
+	elif b == "forest":
+		h = lerpf(CANOPY_Y, h, smoothstep(CANOPY_R, CANOPY_R + 12.0, Vector2(x, z).distance_to(CANOPY)))
+	elif b == "ruins":
+		h = lerpf(CROWN_Y, h, smoothstep(CROWN_R, CROWN_R + 12.0, Vector2(x, z).distance_to(CROWN)))
 	elif b == "marsh":
 		h = 0.35 + (h - 1.3) * 0.2
+		h = lerpf(MIRE_Y, h, smoothstep(MIRE_R, MIRE_R + 12.0, Vector2(x, z).distance_to(MIRE)))
 	elif b == "ashlands":
 		h += 0.5 * sin(x * 0.2 + z * 0.13)
 
 	if x > EAST_X:
 		h += moor_lift(x, z)
 		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
+		h = lerpf(1.1, h, smoothstep(SALT_R - 8.0, SALT_R + 10.0, Vector2(x, z).distance_to(SALT)))
+		h = lerpf(1.2, h, smoothstep(PRIORY_R - 8.0, PRIORY_R + 12.0, Vector2(x, z).distance_to(PRIORY)))
 	h = lerpf(0.8, h, smoothstep(VILLAGE_R - 14.0, VILLAGE_R + 16.0, Vector2(x, z).distance_to(VILLAGE)))
 	h = lerpf(0.8, h, smoothstep(6.0, 30.0, Vector2(x, z).distance_to(TOWER_GATE)))
 
@@ -474,7 +536,7 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 
 
 static func in_bounds(x: float, z: float) -> bool:
-	return x > X_MIN and x < X_MAX and z > Z_MIN and z < Z_MAX and (x < EAST_X or z > EAST_Z)
+	return x > X_MIN and x < X_MAX and z > Z_MIN and z < Z_MAX and (x < EAST_X or z > EAST_Z or (x < STRID_X and z > STRID_Z))
 
 
 static func fish_at(x: float, z: float) -> String:

@@ -1363,6 +1363,33 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+// The high places after the Delf: [check, what it is, its moves, where the camera is asked from (view_bot.gd: x0,z0,x1,z1,step,top)].
+for (const [id, what, moves, at] of [
+  ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],
+  ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
+  ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
+]) {
+  scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
+    const word = id.toUpperCase();
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('bot');
+    c.stopRe = new RegExp(`^${word} done`);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--${id}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 120);
+    const notes = errorNotes([c]);
+    const rows = c.lines.filter((l) => new RegExp(`^${word} \\w+ ok=`).test(l));
+    notes.push(...(r === 'ok' ? rows : [`no ${word} done within 120s (${r})`]));
+    const v = await ctx.client('view');
+    v.stopRe = /^VIEW done/;
+    await v.start(ctx.base, ['--autoplay=gather', '--quality=full', `--view-test=${at}`], [relay.url]);
+    const s = await waitUntil([v], () => v.find(/^VIEW done/), 120);
+    const m = /views=(\d+) hid=(\d+) lens=(\d+)/.exec(v.find(/^VIEW done/) || '');
+    notes.push(...errorNotes([v]), m ? m[0] : `no VIEW done (${s})`);
+    const seen = !!m && +m[1] > 500 && +m[2] <= m[1] * 0.02 && +m[3] === 0;
+    return { ok: rows.length === moves && rows.every((l) => / ok=true/.test(l)) && seen && c.errors.length + v.errors.length === 0, notes };
+  });
+}
+
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
   const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };
@@ -2082,7 +2109,8 @@ const BUDGET = {
       name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
-        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, 64, 500]])),
+        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, 500]])),
+      // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68 (62.6 to 64.6 read with the Strid Woods beside it).
     },
     {
       // The phone tier keeps its per-stop limits: the reading plus a little, set from three runs (docs/PERF_BUDGET.md).
@@ -2107,8 +2135,8 @@ const BUDGET = {
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
         'title': [77, 27, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
-        'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
-        'duel-solo': [78, 25, 320], 'tower': [66, 17, 210], 'duel-pack': [73, 21, 250],
+        'land-marsh': [68, 20, 220], 'land-quarry': [71, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
+        'duel-solo': [78, 25, 320], 'tower': [67, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },
   ],
@@ -2771,6 +2799,31 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
   }
   return { ok, notes };
 }, true);
+
+// The same bot on the Strid Woods' four and Saltcote's four (toffq_bot.gd `SETS`), with one Toffley quest marked done.
+for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests']]) {
+  scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
+    const notes = [];
+    let ok = true;
+    for (const pick of [0, 1]) {
+      const relay = await ctx.newRelay();
+      const c = await ctx.client('full');
+      c.quality = 'full';
+      c.stopRe = /^TOFFQ DONE /;
+      await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`], [relay.url]);
+      const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+      const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+      const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=4\/4 fails=0$/);
+      ok = ok && good;
+      notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+      notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+      notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|duel|walked|DONE)/.test(l)));
+      await c.close();
+      if (!good) break;
+    }
+    return { ok, notes };
+  }, true);
+}
 
 // Act 2, part one, from Act 1 finished (game/scripts/overworld_bot.gd, `--questbot=act2`). The main line and the
 // nine side quests are played through the real talk, kill, reach and bring hooks; the tower's relics and Wardens are

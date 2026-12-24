@@ -873,7 +873,7 @@ func surface() -> String:
 	var b := Land.biome(x, z)
 	if b in ["village", "spa", "quarry", "ruins"]:
 		return "stone"
-	if b in ["forest", "ashlands", "moor"] or Land.road_dist(x, z) < ROAD_WIDTH + 0.6:
+	if b in ["forest", "ashlands", "moor", "strid"] or Land.road_dist(x, z) < ROAD_WIDTH + 0.6:
 		return "dirt"
 	return "grass"
 
@@ -1005,6 +1005,16 @@ func _camera(delta: float) -> void:
 	want.y = maxf(want.y, Land.height(want.x, want.z) + 1.0)
 	if _on or _air:
 		want.y = maxf(want.y, float(ow.terrain.top_under(want.x, want.z, want.y)) + 1.0)  # not in the roof the hero is on
+		if _on:
+			# Down one side of a roof with the camera on the other: high enough to see over the ridge between.
+			var from := ow.hero_pos + Vector3(0, 0.8, 0)
+			var over := want.y
+			for k: float in [0.35, 0.55, 0.75, 0.9]:
+				var p := from.lerp(want, k)
+				var top: float = ow.terrain.top_under(p.x, p.z, want.y)
+				if top > p.y - 0.4:
+					over = maxf(over, from.y + (top + 0.4 - from.y) / k)
+			want.y = minf(over, want.y + 2.2)
 	elif not showcase:
 		want.y = minf(want.y, maxf(float(ow.terrain.eave_over(want.x, want.z)) - 0.7, ow.hero_pos.y + 1.9))  # beside a house: under its eaves, not in them
 	# The cel title: low behind the heir and looking up, so roofs, keep and moon fill the view under the name.

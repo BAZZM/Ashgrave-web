@@ -3,6 +3,7 @@ const Mats := preload("res://scripts/mats.gd")
 ## ---- What the camera sees here (debug; `node tools/check.js --probe "--autoplay=gather --view-test=x0,z0,x1,z1,step"`):
 ## stands the hero on every open spot of a rectangle of the land, turns the camera to eight sides, and asks the triangles
 ## that are really drawn (every mesh of the chunks, not the shapes in solids.gd) what lies between the lens and the hero.
+## A sixth number stands it on what is highest there under that height instead: decks, ledges and roofs.
 ## Prints "VIEW hid" (little of the hero can be seen), "VIEW lens" (something close fills the screen) and "VIEW under"
 ## (the lens is in the ground) with the spot, the heading in degrees and the mesh, at most SHOWN of each, then "VIEW done".
 
@@ -38,7 +39,15 @@ func run() -> void:
 				var z := bz
 				while z < minf(bz + TILE, a[3]):
 					var p := Vector3(x, 0, z)
-					if not Land.is_water(x, z) and not ow.terrain._blocked(p):
+					if a.size() > 5:
+						var top: float = ow.terrain.top_under(x, z, a[5])
+						ow.mover._on = top > ow.walk_y(x, z) + 1.5 and not ow.terrain._blocked(p, 0.0, top)
+						if ow.mover._on:
+							ow.mover._feet = top
+							p.y = top
+							for i in 8:
+								_look_from(p, i * PI / 4.0, tally)
+					elif not Land.is_water(x, z) and not ow.terrain._blocked(p):
 						p.y = ow.walk_y(x, z)
 						for i in 8:
 							_look_from(p, i * PI / 4.0, tally)

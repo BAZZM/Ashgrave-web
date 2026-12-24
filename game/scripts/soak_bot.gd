@@ -213,11 +213,22 @@ func readings() -> String:
 	var win := DisplayServer.window_get_size()
 	return "win=%dx%d gt=%d heap=%d peak=%d js=%d oc=%d nc=%d orphan=%d res=%d tex=%d buf=%d vid=%d static=%d dc=%d prim=%d meshkit=%d kit=%d chunks=%s save=%d caps=%d slain=%d" % [
 		win.x, win.y, int(game_s), _heap(), peak_heap, _js_heap(), _mon(Performance.OBJECT_COUNT), _mon(Performance.OBJECT_NODE_COUNT),
-		_mon(Performance.OBJECT_ORPHAN_NODE_COUNT), _mon(Performance.OBJECT_RESOURCE_COUNT),
+		_mon(Performance.OBJECT_ORPHAN_NODE_COUNT) - _templates(), _mon(Performance.OBJECT_RESOURCE_COUNT),
 		_mon(Performance.RENDER_TEXTURE_MEM_USED), _mon(Performance.RENDER_BUFFER_MEM_USED), _mon(Performance.RENDER_VIDEO_MEM_USED),
 		_mon(Performance.MEMORY_STATIC), _mon(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), _mon(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 		MeshKit._cache.size(), Kit._meshes.size() + Mats.count("kit|"), str(chunks.size()) if chunks is Dictionary else "-", save_len,
 		Run.captions.size(), (Run.data.slain as Array).size()] + _mallinfo()
+
+
+## The bare bodies rig_visual.gd keeps out of the tree on purpose, one per body type and never more: counted as orphans, the
+## first skeleton rogue met in a late cycle read as a leak.
+func _templates() -> int:
+	if not ResourceLoader.has_cached("res://scripts/rig_visual.gd"):
+		return 0
+	var n := 0
+	for body: Node in (load("res://scripts/rig_visual.gd") as GDScript).get(&"_bare_of").values():
+		n += 1 + body.find_children("*", "", true, false).size()
+	return n
 
 
 ## dlmalloc's own figures (" mfp=... mused=... mfree=..."), from window.__agm, which tools/check.js adds to the page:
@@ -377,6 +388,12 @@ func _main() -> void:
 			_fail("no land after tower")
 			return
 		await _wait(3.0)
+		# As in _survey_line: read once the town is dressed. A figure half dressed has pieces out of the tree.
+		if ResourceLoader.has_cached("res://scripts/mj_figure.gd"):
+			var fig := load("res://scripts/mj_figure.gd") as GDScript
+			if not await _until(func() -> bool: return not bool(fig.call(&"busy")), 150.0):
+				print("SOAK note cycle %d: figures still dressing after 150 s" % cycle)
+			await _frames(30)
 		await _frames(3)
 		print("SOAK cycle=%d %s results=%s" % [cycle, readings(), ",".join(_results)])
 		if _pin:

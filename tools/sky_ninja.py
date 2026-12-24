@@ -2,7 +2,7 @@
 """Draws the skylines of Ballusbag and Gibbet Wood in the theme (docs/ART_BIBLE_CEL.md section 10): cedars in mist, bent
 pines, tiled roofs, pagodas and road gates in place of peaked houses, bare trees and gallows.
 
-    python3 tools/sky_ninja.py      writes art/sky_village.webp and art/sky_forest.webp
+    python3 tools/sky_ninja.py      writes art/sky_village.webp, art/sky_forest.webp and art/sky_strid.webp
 
 The clouds are those of the village painting (tools/sky_prep.py made it; CLOUDS is its last version before this one, read
 from git). Greys only: the game gives every tone its region's colour (look.gd)."""
@@ -139,10 +139,40 @@ def forest(img, rnd):
         near.cedar(x, 372, rnd.uniform(230, 280), rnd)
 
 
+def strid(img, rnd):
+    """The Strid Woods: wooded hills folding down to the river in mist, the priory's broken gable among cedars, a pagoda
+    on the far ridge and a road gate (23 Dec 2026: the region borrowed the quarry's painting, cranes and all)."""
+    far = Layer(img, 0x62)
+    far.poly([(0, 286), (120, 244), (230, 268), (330, 222), (420, 250), (540, 276), (660, 230), (780, 262), (880, 238), (1024, 280), (1024, H), (0, H)])
+    far.pagoda(336, 226, 22, 3)
+    for tone, y, n, lo, hi in ((0x4C, 300, 52, 30, 62), (0x36, 322, 36, 60, 110)):
+        t = Layer(img, tone)
+        t.ground(y, 7, rnd)
+        for i in range(n):
+            x = (i+rnd.uniform(.1, .9))*W/n
+            if tone != 0x36 or not 560 < x < 700:
+                t.cedar(x, y+8, rnd.uniform(lo, hi), rnd)
+        if tone == 0x36:
+            # The priory: a gable with its great pointed window open to the sky, and a run of broken wall.
+            x, y0 = 630, 330
+            t.poly([(x-34, y0), (x-34, y0-58), (x-26, y0-58), (x-26, y0-70), (x-12, y0-84), (x, y0-104), (x+12, y0-84), (x+26, y0-70), (x+30, y0-52), (x+34, y0-52), (x+34, y0)])
+            t.poly([(x+34, y0), (x+34, y0-40), (x+52, y0-40), (x+52, y0-30), (x+70, y0-30), (x+70, y0-44), (x+84, y0-44), (x+84, y0-18), (x+104, y0-18), (x+104, y0)])
+            Layer(img, 0x97).poly([(x-13, y0-22), (x-13, y0-58), (x-7, y0-72), (x, y0-82), (x+7, y0-72), (x+13, y0-58), (x+13, y0-22)])
+            t.poly([(x-1.2, y0-22), (x-1.2, y0-80), (x+1.2, y0-80), (x+1.2, y0-22)])
+    near = Layer(img, 0x0E)
+    near.ground(360, 3, rnd)
+    near.gate(250, 360, 58)
+    near.pine(96, 364, 150, 1)
+    near.pine(820, 364, 176, -1)
+    near.pine(470, 366, 92, -1)
+    for x in (4, 930, 1012):
+        near.cedar(x, 372, rnd.uniform(210, 260), rnd)
+
+
 def main():
     light = clouds()
     dark = light.transpose(Image.FLIP_LEFT_RIGHT).point([int(min(0x94, 0x2B+max(0, v-0x5C)*.85)) for v in range(256)])
-    for name, base, draw in (("village", light, village), ("forest", dark, forest)):
+    for name, base, draw in (("village", light, village), ("forest", dark, forest), ("strid", light, strid)):
         img = base.convert("RGB")
         draw(img, random.Random(44))
         out = ROOT/"art"/f"sky_{name}.webp"

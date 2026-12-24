@@ -19,7 +19,10 @@ const FLOOD_S := 3.0  # ...and for how long
 const VIVID := Vector2(0.45, 0.72)  # chroma from which a colour starts to keep itself, and keeps itself most
 const RED := Vector2(0.14, 0.32)  # and the same for a true red (red over the larger of green and blue): scarf, gates, ropes
 const KEEP := 0.85
-const INK := Vector3(0.97, 0.99, 1.06)  # the grey is a cold ink, not a neutral one
+## The grey is an ink wash, not a neutral grey: indigo ink in the darks, warm paper in the lights (a sumi-e painting's two
+## tones). A neutral grey made the pale stone of the Priory and Kingsrubble look like unpainted blocks.
+const INK := Vector3(0.84, 0.93, 1.26)
+const PAPER := Vector3(1.07, 1.0, 0.84)
 const WASH := Color(0.27, 0.28, 0.32)  # the phone tier's grey, and how much of the picture it takes at no colour at all
 const WASH_MOST := 0.6
 const N := 16
@@ -99,7 +102,7 @@ func _table(sat: float) -> void:
 			var c := _base[i]
 			var s := lerpf(sat, 1.0, _keep[i]) if sat < 1.0 else sat
 			var grey := c.x * 0.299 + c.y * 0.587 + c.z * 0.114
-			var ink := INK * grey if sat < 1.0 else Vector3(grey, grey, grey)
+			var ink := INK.lerp(PAPER, smoothstep(0.22, 0.7, grey)) * grey if sat < 1.0 else Vector3(grey, grey, grey)
 			var o := ink + (c - ink) * s
 			px[p * 3] = clampi(roundi(o.x * 255.0), 0, 255)
 			px[p * 3 + 1] = clampi(roundi(o.y * 255.0), 0, 255)

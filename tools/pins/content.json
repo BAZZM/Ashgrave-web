@@ -2701,6 +2701,54 @@
    "weak": "storm",
    "winded_time": 1.1
   },
+  "make_wild bellman": {
+   "break_max": 100.0,
+   "break_per_parry": 26.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "OVER windup=1.15 damage=30.94 recover=0.35 heavy"
+    ],
+    [
+     "OVER windup=1.25 damage=30.94 recover=0.35 heavy feint"
+    ],
+    [
+     "THRUST windup=0.95 damage=23.8 recover=0.35",
+     "OVER windup=0.8 damage=30.94 recover=0.35 heavy"
+    ]
+   ],
+   "display_name": "Bell Novice",
+   "enraged_combos": [
+    [
+     "OVER windup=0.9 damage=30.94 recover=0.35 heavy",
+     "OVER windup=0.8 damage=30.94 recover=0.35 heavy"
+    ]
+   ],
+   "idle_gap": 0.9,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+    "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+    "over": {
+     "blade": [1.2, 0.035],
+     "cape": 1.0,
+     "focus": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "rune_color": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "runes": true
+    },
+    "scale": 1.1,
+    "style": "duelist"
+   },
+   "max_hp": 434.7,
+   "ranged": true,
+   "resist": "ember",
+   "side_damage": 24.752,
+   "speed": 1.15,
+   "stagger_time": 1.25,
+   "title": "caster",
+   "weak": "storm",
+   "winded_time": 1.1
+  },
   "make_wild bonesetter": {
    "break_max": 100.0,
    "break_per_parry": 26.0,
@@ -3283,6 +3331,57 @@
    "title": "archer",
    "weak": "frost",
    "winded_time": 1.1
+  },
+  "make_wild sohei": {
+   "break_max": 100.0,
+   "break_per_parry": 26.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "OVER windup=1.3 damage=47.25 recover=0.35 heavy"
+    ],
+    [
+     "LEFT windup=1.1 damage=31.5 recover=0.35"
+    ],
+    [
+     "RIGHT windup=1.1 damage=31.5 recover=0.35"
+    ],
+    [
+     "LEFT windup=1.1 damage=31.5 recover=0.35",
+     "OVER windup=1.0 damage=47.25 recover=0.35 heavy"
+    ],
+    [
+     "THRUST windup=1.2 damage=37.8 recover=0.35"
+    ]
+   ],
+   "display_name": "Priory Sohei",
+   "enraged_combos": [
+    [
+     "RIGHT windup=1.0 damage=31.5 recover=0.35",
+     "LEFT windup=0.8 damage=31.5 recover=0.35",
+     "OVER windup=1.0 damage=47.25 recover=0.35 heavy"
+    ],
+    [
+     "LEFT windup=1.1 damage=31.5 recover=0.35 heavy feint"
+    ]
+   ],
+   "idle_gap": 1.3,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+    "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+    "scale": 1.2,
+    "style": "duelist"
+   },
+   "max_hp": 486.0,
+   "ranged": false,
+   "resist": "ember",
+   "side_damage": 37.8,
+   "speed": 0.88,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "storm",
+   "winded_time": 1.5
   },
   "make_wild sutra": {
    "break_max": 100.0,
@@ -7286,11 +7385,14 @@
   "quarry": ["brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute"],
   "ruins": ["seer", "seer", "seer", "keeper", "keeper", "keeper", "keeper", "keeper", "keeper", "keeper"],
   "spa": ["", "", "", "", "", "", "", "", "", ""],
+  "strid": ["bellman", "bellman", "bellman", "sohei", "sohei", "sohei", "sohei", "sohei", "sohei", "sohei"],
   "village": ["", "", "", "", "", "", "", "", "", ""]
  },
  "land_region_of_foe": [
   ["thrall", "The Pale Acres"],
   ["hatless", "Baht'at Moor"],
+  ["sohei", "The Strid Woods"],
+  ["bellman", "The Strid Woods"],
   ["slinger", "Baht'at Moor"],
   ["bandit", "Gibbet Wood"],
   ["wight", "Mirefen"],
@@ -7452,6 +7554,27 @@
     "bell_wraith": {
      "kind": "mob",
      "pools": ["grave", "mire"]
+    },
+    "bellman": {
+     "entries": [
+      {
+       "chance": 0.15,
+       "id": "bell_bronze",
+       "rarity": "uncommon"
+      },
+      {
+       "chance": 0.05,
+       "id": "choir_needles",
+       "rarity": "rare"
+      },
+      {
+       "chance": 0.5,
+       "id": "cinder",
+       "rarity": "common"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ruin", "mire"]
     },
     "bonesetter": {
      "entries": [
@@ -7946,6 +8069,27 @@
      "kind": "mob",
      "pools": ["outlaw", "beast"]
     },
+    "sohei": {
+     "entries": [
+      {
+       "chance": 0.15,
+       "id": "broken_blade",
+       "rarity": "uncommon"
+      },
+      {
+       "chance": 0.35,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.03,
+       "one_of": ["ronin_kabuto", "fox_mask", "ronin_plate", "fox_wraps", "ronin_tate", "fox_fan"],
+       "rarity": "rare"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["ruin", "sworn"]
+    },
     "sutra": {
      "entries": [
       {
@@ -8020,6 +8164,15 @@
      "pools": ["sworn"],
      "signature": [
       ["oathkeeper", "rare"]
+     ]
+    },
+    "white_doe": {
+     "gold": 320,
+     "kind": "boss",
+     "pools": ["ruin", "beast"],
+     "signature": [
+      ["choir_needles", "rare"],
+      ["crown_shard", "rare"]
      ]
     },
     "wickkeeper": {
@@ -8902,6 +9055,148 @@
      "drops": [
       {
        "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "bellman": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bogroot",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bell_bronze",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "drowned_rosary",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "bogroot",
        "n": 1,
        "rarity": "common"
       }
@@ -14317,6 +14612,132 @@
      "gold": 0
     }
    ],
+   "sohei": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "sutra": [
     {
      "drops": [
@@ -15420,6 +15841,198 @@
      "gold": 0
     }
    ],
+   "white_doe": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "red_thread",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "red_thread",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "crown_shard",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_fork",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 320
+    },
+    {
+     "drops": [
+      {
+       "id": "choir_needles",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 320
+    }
+   ],
    "wickkeeper": [
     {
      "drops": [
@@ -15801,7 +16414,15 @@
   "toff_cure",
   "toff_rascals",
   "toff_rings",
-  "toff_skirt"
+  "toff_skirt",
+  "strid_bet",
+  "strid_vows",
+  "strid_window",
+  "strid_doe",
+  "salt_ale",
+  "salt_dye",
+  "salt_brew",
+  "salt_graft"
  ],
  "quests": {
   "a1_bone": {
@@ -18358,6 +18979,262 @@
     }
    ]
   },
+  "salt_ale": {
+   "accept": "I'll sniff it out.",
+   "act": 2,
+   "decline": "I'm no grass.",
+   "finish": [
+    {
+     "else": "Baz winks at thee from the rows. Titus sniffs the air and pretends he can't.",
+     "if": [
+      ["flag:salt_ale=grass", "Baz's barrels went in the river. The pike have been singing filthy songs ever since."]
+     ]
+    }
+   ],
+   "giver": "titus",
+   "journal": {
+    "else": "You found Shuttle Baz's barrels in the weir and told Titus Brass it was the river. Baz slipped you two tonics.",
+    "if": [
+     ["flag:salt_ale=grass", "You grassed Shuttle Baz to Titus Brass for extra garlic. The pike got the ale."]
+    ]
+   },
+   "name": "No Ale in Saltcote",
+   "offer": [
+    "Welcome to Saltcote, pilgrim. A model town. Clean homes, clean hearts, and not one drop of ale since I raised the first chimney.",
+    "Yet at night summat bubbles by the weir, like the Wyrm of the Wharr with wind. My weavers come in reeking of hops and singing.",
+    "Heaven sees all. Sadly Heaven won't tell me nowt. Go to the weir, then have a word with that Shuttle Baz. Fucking weavers."
+   ],
+   "order": 900,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 150,
+    "xp": {
+     "agility": 220
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "weir",
+     "say": [
+      "Under the wheel: three barrels, roped in the race to keep cool. One's chalked PROPERTY OF BAZ. TOUCH IT AND DIE."
+     ],
+     "text": "Look round the weir below Saltcote Mill for signs of brewing.",
+     "track": "Search the weir"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Who sent thee? Brass? That sanctimonious chimney-wanker? Aye, it's me brew. Me grandad got the recipe off a drowned god.",
+      "Tha can grass me, or tha can keep thi gob shut and I'll see thee right. Choose careful, sunshine. I know where tha sleeps."
+     ],
+     "text": "Have a word with Shuttle Baz in the workers' rows.",
+     "to": "baz",
+     "track": "Talk to Shuttle Baz"
+    },
+    {
+     "choices": [
+      ["It's Baz. Barrels in the weir.", "grass"],
+      ["Just the river gurgling.", "quiet"]
+     ],
+     "do": "choose",
+     "reply": {
+      "grass": [
+       "Praise be. Truth shines like a new-swept mill floor. Here's thi silver, well, thi garlic.",
+       "Them barrels go in the Wharr at dawn. I shall pour them out myself. Slowly. With a cup. For science."
+      ],
+      "quiet": [
+       "Gurgling. Aye. Rivers do that. I'll tell the Almighty He can stand down, then.",
+       "...If I find one hop, ONE, I'll nail somebody's bollocks to the clocking-in board. Bless thee."
+      ]
+     },
+     "say": ["Well? I've prayed on it, fasted on it, and had a pork pie over it. Who is defiling my dry and holy town?"],
+     "text": "Tell Titus Brass who is brewing, or keep it to yourself.",
+     "to": "titus",
+     "track": "Report to Titus, or don't"
+    }
+   ]
+  },
+  "salt_brew": {
+   "accept": "I'll get cooking.",
+   "act": 2,
+   "decline": "I've seen nowt, I'm doing nowt.",
+   "finish": ["First cup's thine. It tastes of trout and victory. Mostly trout."],
+   "giver": "baz",
+   "journal": "You cooked the mash for Shuttle Baz's secret brew and caught Titus Brass's hat spying at the weir.",
+   "name": "Secret Brew",
+   "offer": [
+    {
+     "else": "Now then, me old mucker. Tha kept thi trap shut, or tha never knew owt. Either road, I need a hand.",
+     "if": [
+      [
+       "flag:salt_ale=grass",
+       "Oh, look. It's Judas. Tha owes me three barrels, tha snidey get. Tha can start by fetching me new mash."
+      ]
+     ]
+    },
+    "Secret Brew takes three grilled trout and two roast meats. Cooked, mind. Canteen Range is there for a reason.",
+    "The old lore says Gog the Thirsty drank the sea dry for want of a butty. I'm not having that in my shed."
+   ],
+   "order": 920,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 220,
+    "mats": {
+     "meal_pike": 3
+    },
+    "xp": {
+     "alchemy": 120,
+     "cooking": 320
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "meal_meat": 2,
+      "meal_trout": 3
+     },
+     "say": [
+      "Get in. In the barrel wi' the lot, trout an' all. Don't pull that face. Now go check the weir's clear of Brass."
+     ],
+     "text": "Cook 3 grilled trout and 2 roast meats and bring them to Baz.",
+     "to": "baz",
+     "track": "Bring 3 trout, 2 roast meat"
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "say": ["No Brass. Just his hat bob-bob-bobbing behind a bush, pretending very hard to be a duck."],
+     "text": "Check the weir for Titus Brass while Baz stirs.",
+     "track": "Keep watch at the weir"
+    },
+    {
+     "do": "talk",
+     "say": ["His hat? HIS HAT? Ha! The holy bastard's after a free pint. I knew it. Gods help us, we've got a customer."],
+     "text": "Tell Baz what you saw at the weir.",
+     "to": "baz",
+     "track": "Report back to Baz"
+    }
+   ]
+  },
+  "salt_dye": {
+   "accept": "I'll fill your vats.",
+   "act": 2,
+   "decline": "Dye it yourself.",
+   "finish": ["Banners are up. Brass cried, said it were dust, and buggered off indoors."],
+   "giver": "nell",
+   "journal": "You filled Nell the Dyer's vats and rinsed her cloth at the weir. You are still blue to the elbows.",
+   "name": "Three Colours",
+   "offer": [
+    "Now then, love. Brass wants three banners for Founder's Day: indigo, red and pine. Me vats are empty as his soul.",
+    "Indigo's bogroot, don't ask how. Red's marigold, boiled till it's angry. Green's pine, the whole bloody log.",
+    "Three bogroot, four marigold, four pine logs. The Sky Weaver dyed the first dusk wi' less, but she weren't on piece rate."
+   ],
+   "order": 910,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 250,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "alchemy": 300,
+     "foraging": 150
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "bogroot": 3,
+      "marigold": 4,
+      "pine_log": 4
+     },
+     "say": [
+      "Ooh, lovely. Stand back, it spits. Now take this hank and rinse it at t'weir afore it eats through me apron."
+     ],
+     "text": "Bring Nell 3 bogroot, 4 marigold and 4 pine logs.",
+     "to": "nell",
+     "track": "Bring 3 bogroot, 4 marigold, 4 pine"
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "say": [
+      "The Wharr runs indigo, then red, then green. Somewhere downstream a heron is having the worst day of its life."
+     ],
+     "text": "Rinse the dyed cloth in the race at the weir.",
+     "track": "Rinse the cloth at the weir"
+    },
+    {
+     "do": "talk",
+     "say": ["Look at that! Proper colour. Tha's blue to the elbows, mind. That's on thee till Whitsun, you daft sod."],
+     "text": "Take the rinsed cloth back to Nell in the mill yard.",
+     "to": "nell",
+     "track": "Return to Nell"
+    }
+   ]
+  },
+  "salt_graft": {
+   "accept": "Clock me in.",
+   "act": 2,
+   "decline": "I'm on the sick.",
+   "finish": ["Take this robe. It's sooted by my own chimney, so it's practically a relic. Wash it and I'll dock thee."],
+   "giver": "titus",
+   "journal": "You did a full shift for Titus Brass in the mill yard: nails, rivets and arrows. He paid in garlic and a Soot Robe.",
+   "name": "A Day's Graft",
+   "offer": [
+    "Idle hands are the Devil's loom, pilgrim. In Saltcote a soul is weighed by its shift, and thine weighs less than a fart.",
+    "Four copper nails and three iron rivets off the Mill Forge. After that, thirty arrows. Bobbin Bench makes 'em.",
+    "Graft till the hooter and the Great Weaver smiles on thee. I'll do one better and fucking pay thee. Amen."
+   ],
+   "order": 930,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 700,
+    "item": "soot_robe",
+    "xp": {
+     "fletching": 220,
+     "smithing": 320
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "copper_nails": 4,
+      "iron_rivets": 3
+     },
+     "say": ["Straight nails. True rivets. I could weep. Now arrows: the crows on my chimney are mocking the Lord."],
+     "text": "Forge 4 copper nails and 3 iron rivets and bring them to Titus Brass.",
+     "to": "titus",
+     "track": "Bring 4 nails, 3 rivets"
+    },
+    {
+     "do": "bring",
+     "mats": {
+      "arrow": 30
+     },
+     "say": ["Thirty. Counted and blessed. Begone, crows, ye black-arsed heathens! ...Right. Hooter's gone. Wages."],
+     "text": "Fletch arrows at the Bobbin Bench and bring Titus Brass 30.",
+     "to": "titus",
+     "track": "Bring 30 arrows"
+    }
+   ]
+  },
   "side_bread": {
    "accept": "I will bring the trout.",
    "act": 2,
@@ -18886,6 +19763,236 @@
      "text": "Tell Warden Isolde: post the tally, or hold it over the Fence.",
      "to": "ranger",
      "track": "Post the tally or hold it"
+    }
+   ]
+  },
+  "strid_bet": {
+   "accept": "Hold my flask.",
+   "act": 2,
+   "decline": "Jump it yourself.",
+   "finish": ["I owe thee. Proper. In writing. Can't write, mind."],
+   "giver": "kyle",
+   "journal": "Our Kyle bet you a sack of garlic you would not jump the Strid. He owes you a sack of garlic. He has none.",
+   "name": "Bet You Won't",
+   "offer": [
+    "Oi. Oi, you. See that? The Strid. One stride. One. Me nan could do it, and she's been dead since Lent.",
+    "Bet you won't. Bet you a whole sack o' garlic you bottle it. Go on. Don't look at t'water, it looks back.",
+    "River's ate a prince, two monks and a lad called Shaz. That's lore, that. Now jump it, you massive wet wipe."
+   ],
+   "order": 800,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "xp": {
+     "agility": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "strid",
+     "say": [
+      "It is a stride. It is also the whole river stood on its side, muttering your name. You step back. Feels like plenty."
+     ],
+     "text": "Go out to the Strid and jump the stride-wide cleft, if you dare.",
+     "track": "Jump the Strid"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "You did it? Fuck off. You actually did it. Right. Funny story about that garlic.",
+      "I haven't got any. I've never had any. I had one clove in 2 A.D. and a heron had it off me."
+     ],
+     "text": "Go back to Our Kyle and claim your garlic.",
+     "to": "kyle",
+     "track": "Collect off Our Kyle"
+    }
+   ]
+  },
+  "strid_doe": {
+   "accept": "I'll go to the tower.",
+   "act": 2,
+   "decline": "I'm not hunting a ghost deer.",
+   "finish": [
+    {
+     "else": "No hoofprints by the altar. I still put out water. Daft, that.",
+     "if": [
+      ["flag:strid_doe=spared", "She came last night. Lay down by the altar. Snored. A spirit deer. Snoring."]
+     ]
+    }
+   ],
+   "giver": "prior",
+   "journal": {
+    "else": "You laid the White Doe of Barden to rest. The Prior still leaves water by the altar.",
+    "if": [
+     [
+      "flag:strid_doe=spared",
+      "You broke the jade's hold on the White Doe and let her walk home. She lies by the altar at night, snoring."
+     ]
+    ]
+   },
+   "name": "The White Doe",
+   "offer": [
+    "For three hundred winters a white doe has walked from Barden to my door each night, and lain by the altar till dawn.",
+    "Legend says she walked with a lady who lost her nine brothers to the sword. She's mourned with us ever since.",
+    "Now she comes no more. She stands at the tower, her eyes gone jade, goring owt that breathes. Summat's got in her. Go."
+   ],
+   "order": 830,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 400,
+    "mats": {
+     "cinder": 3
+    },
+    "xp": {
+     "slaying": 380,
+     "sorcery": 200
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["white_doe"],
+     "need": 1,
+     "say": [
+      "The Doe folds to her knees in the bracken. The jade burns low, and under it, her own eyes. Watching. Asking."
+     ],
+     "text": "Face the White Doe of Barden, by Barden Tower.",
+     "track": "Face the White Doe"
+    },
+    {
+     "choices": [
+      ["Let her go.", "spared"],
+      ["End it.", "struck"]
+     ],
+     "do": "choose",
+     "reply": {
+      "spared": ["Then she walks. Tonight she'll lie by the altar again, and I'll not say a word, not one. ...Fucking lovely."],
+      "struck": ["Then she rests. The hymn will be long, and there'll be an empty spot by t'altar. It were kindly done."]
+     },
+     "say": [
+      "She is beaten but not gone. Do we let her walk home, or lay her down for good? Choose, lad. Choose, lass. Choose."
+     ],
+     "text": "Tell Prior Moon what to do about the doe.",
+     "to": "prior",
+     "track": "Decide the Doe's fate"
+    }
+   ]
+  },
+  "strid_vows": {
+   "accept": "Consider them humbled.",
+   "act": 2,
+   "decline": "Not my monastery.",
+   "finish": ["Vespers is at six. Bring nowt, say nowt, don't touch the biscuits."],
+   "giver": "agnes",
+   "journal": "You humbled Sister Agnes's fallen monks. One of them left a pan soaking, which was the worst sin of the lot.",
+   "name": "Vows, Broken",
+   "offer": [
+    "Stand up straight. Some of my lads have broke their vows. Celibacy, silence, and the one about not eating the Prior's biscuits.",
+    "Now they're prowling t'woods with blades and a hand bell, chanting owd hymns backwards. The yews are filing complaints.",
+    "Put three Sohei and two Bell Novices on their arses. Not dead-dead. Humbled. Go on, sharpish."
+   ],
+   "order": 810,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 260,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "guard": 120,
+     "slaying": 320
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["sohei", "bellman"],
+     "need": 5,
+     "say": [
+      "The last one drops his bell and it rings by itself, once, for the dead. 'Tell Sister,' he gurgles, 'I still did me chores.'"
+     ],
+     "text": "Put down 5 fallen monks of the priory, Sohei or Bell Novices, in the Strid Woods.",
+     "track": "Humble 5 fallen monks"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Still did his chores, did he? He left the pan soaking since Michaelmas. Liar AND a fallen angel.",
+      "Good work. Don't get cocky. You swing like a fart in a font."
+     ],
+     "text": "Report to Sister Agnes at the priory.",
+     "to": "agnes",
+     "track": "Report to Sister Agnes"
+    }
+   ]
+  },
+  "strid_window": {
+   "accept": "I'll fetch it all.",
+   "act": 2,
+   "decline": "Sounds like a glazier's job.",
+   "finish": ["The east window is whole. At dawn it throws a dragon on the floor, and the novices keep stepping round it."],
+   "giver": "prior",
+   "journal": "You fetched oak, iron and a hermit's blessing for the priory's east window. The Prior called the hermit a word, then breathed.",
+   "name": "The Empty Window",
+   "offer": [
+    "Sit. Breathe. The east window was once glass, and in it a dragon of saints and a saint of dragons. Now it is sky.",
+    "I would mend it before the snow. Oak for the frame, iron ore for the leading. Four of one, three of t'other.",
+    "And a hermit's blessing, from the falls in the Valley of Desolation, so the bastard doesn't fall out again. Pardon me."
+   ],
+   "order": 820,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 240,
+    "mats": {
+     "ember_ore": 2
+    },
+    "xp": {
+     "foraging": 120,
+     "smithing": 260
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "iron_ore": 3,
+      "oak_log": 4
+     },
+     "say": ["Very good. Very still wood. Very quiet iron. Now the blessing. Don't let the hermit sell you owt."],
+     "text": "Bring Prior Moon 4 oak logs and 3 iron ore at Boltby Priory.",
+     "to": "prior",
+     "track": "Bring 4 oak, 3 iron ore"
+    },
+    {
+     "do": "reach",
+     "place": "desolation",
+     "say": [
+      "A voice in the spray: 'Blessings on thy window, blessings on thy lead, and tell that bald sod he owes me a candle.'"
+     ],
+     "text": "Fetch the hermit's blessing from the falls in the Valley of Desolation.",
+     "track": "Get the hermit's blessing"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "He said what about a candle? ...That wizened, goat-bothering, waterfall-squatting TWAT.",
+      "...Forgive me. The mountain is patient. So am I. The window is mended. Bless you, child."
+     ],
+     "text": "Carry the blessing back to Prior Moon.",
+     "to": "prior",
+     "track": "Return to Prior Moon"
     }
    ]
   },
@@ -23295,6 +24402,16 @@
      "key": "Color(1.0, 0.902, 0.7529, 1.0)",
      "name": "Toffley"
     },
+    "strid": {
+     "alt": "bellman",
+     "amb": "Color(0.4314, 0.549, 0.5098, 1.0)",
+     "beast": "deer",
+     "foe": "sohei",
+     "fog": "Color(0.4314, 0.5176, 0.4706, 1.0)",
+     "ground": "Color(0.2431, 0.3529, 0.2353, 1.0)",
+     "key": "Color(0.902, 0.9216, 0.8235, 1.0)",
+     "name": "The Strid Woods"
+    },
     "village": {
      "amb": "Color(0.5294, 0.5843, 0.6588, 1.0)",
      "foe": "",
@@ -23323,7 +24440,13 @@
     "Vector2(99.0, 55.0)"
    ],
    "CANAL_K": 1.5,
+   "CANOPY": "Vector2(-140.0, -60.0)",
+   "CANOPY_R": 31.0,
+   "CANOPY_Y": 1.6,
    "CHUNK": 40.0,
+   "CROWN": "Vector2(180.0, -220.0)",
+   "CROWN_R": 33.0,
+   "CROWN_Y": 1.8,
    "DELF": "Vector2(168.0, -28.0)",
    "DELF_R": 34.0,
    "DELF_Y": 2.2,
@@ -23347,6 +24470,19 @@
      "level": 4,
      "name": "Gibbet Wood Bandit",
      "scale": 1.15,
+     "style": "duelist"
+    },
+    "bellman": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "arche": 5,
+     "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "dmg": 1.7,
+     "drop": "hide",
+     "hp": 0.7,
+     "level": 18,
+     "name": "Bell Novice",
+     "ranged": "caster",
+     "scale": 1.1,
      "style": "duelist"
     },
     "bonesetter": {
@@ -23513,6 +24649,20 @@
      "scale": 1.15,
      "style": "duelist"
     },
+    "sohei": {
+     "accent": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "arche": 3,
+     "body": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "dmg": 1.5,
+     "drop": "hide",
+     "hp": 1.0,
+     "level": 18,
+     "name": "Priory Sohei",
+     "resist": "ember",
+     "scale": 1.2,
+     "style": "duelist",
+     "weak": "storm"
+    },
     "sutra": {
      "accent": "Color(0.949, 0.851, 0.549, 1.0)",
      "arche": 4,
@@ -23583,7 +24733,8 @@
     "meadow": "Color(0.4314, 0.5412, 0.2431, 1.0)",
     "moor": "Color(0.4784, 0.3686, 0.5255, 1.0)",
     "quarry": "Color(0.4314, 0.4157, 0.2824, 1.0)",
-    "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)"
+    "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)",
+    "strid": "Color(0.3059, 0.4784, 0.2745, 1.0)"
    },
    "HOUSES": [
     "Vector2(-26.0, 0.0)",
@@ -23600,6 +24751,9 @@
    "LAKE_R": 38.0,
    "LEASH": [30.0, 22.0, 15.0, 0.0],
    "LOCK_X": -70.0,
+   "MIRE": "Vector2(-180.0, 140.0)",
+   "MIRE_R": 32.0,
+   "MIRE_Y": 0.35,
    "MOOR_RISE": 13.0,
    "MOOR_Z": 104.0,
    "NODES": {
@@ -24082,8 +25236,147 @@
      "pos": "Vector2(414.0, 170.0)",
      "r": 3.0,
      "type": "npc"
+    },
+    {
+     "id": "salt_fire",
+     "label": "Mill Yard Fire",
+     "pos": "Vector2(410.0, -16.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "salt_anvil",
+     "label": "Mill Forge",
+     "pos": "Vector2(394.0, -12.0)",
+     "r": 2.5,
+     "skill": "smithing",
+     "type": "station"
+    },
+    {
+     "id": "salt_vats",
+     "label": "Dye Vats",
+     "pos": "Vector2(418.0, -10.0)",
+     "r": 2.5,
+     "skill": "alchemy",
+     "type": "station"
+    },
+    {
+     "id": "salt_bench",
+     "label": "Bobbin Bench",
+     "pos": "Vector2(420.0, -26.0)",
+     "r": 2.5,
+     "skill": "fletching",
+     "type": "station"
+    },
+    {
+     "id": "salt_range",
+     "label": "Canteen Range",
+     "pos": "Vector2(392.0, -32.0)",
+     "r": 2.5,
+     "skill": "cooking",
+     "type": "station"
+    },
+    {
+     "id": "salt_store",
+     "label": "The Tally Shop",
+     "pos": "Vector2(398.0, -26.0)",
+     "r": 3.0,
+     "type": "store"
+    },
+    {
+     "id": "titus",
+     "label": "Titus Brass",
+     "pos": "Vector2(402.0, -10.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "nell",
+     "label": "Nell the Dyer",
+     "pos": "Vector2(415.0, -13.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "baz",
+     "label": "Shuttle Baz",
+     "pos": "Vector2(414.0, -30.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "mill",
+     "label": "Saltcote Mill",
+     "pos": "Vector2(406.0, 0.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "weir",
+     "label": "The Weir",
+     "pos": "Vector2(388.0, 4.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "priory",
+     "label": "Boltby Priory",
+     "pos": "Vector2(292.0, -122.0)",
+     "r": 6.0,
+     "type": "spot"
+    },
+    {
+     "id": "cloister",
+     "label": "Cloister Fire",
+     "pos": "Vector2(300.0, -116.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "prior",
+     "label": "Prior Moon",
+     "pos": "Vector2(288.0, -112.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "agnes",
+     "label": "Sister Agnes",
+     "pos": "Vector2(303.0, -121.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "kyle",
+     "label": "Our Kyle",
+     "pos": "Vector2(258.5, -97.5)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "strid",
+     "label": "The Strid",
+     "pos": "Vector2(252.0, -92.0)",
+     "r": 4.0,
+     "type": "spot"
+    },
+    {
+     "id": "barden",
+     "label": "Barden Tower",
+     "pos": "Vector2(262.0, -174.0)",
+     "r": 6.0,
+     "type": "spot"
+    },
+    {
+     "id": "desolation",
+     "label": "Valley of Desolation",
+     "pos": "Vector2(324.0, -164.0)",
+     "r": 5.0,
+     "type": "spot"
     }
    ],
+   "PRIORY": "Vector2(292.0, -122.0)",
+   "PRIORY_R": 26.0,
    "ROADS": [
     ["Vector2(0.0, 20.0)", "Vector2(0.0, -210.0)"],
     ["Vector2(0.0, 16.0)", "Vector2(60.0, -3.0)", "Vector2(100.0, -3.0)", "Vector2(126.0, -14.0)"],
@@ -24113,6 +25406,22 @@
      "Vector2(390.0, 128.0)"
     ],
     ["Vector2(330.0, 62.0)", "Vector2(322.0, 30.0)", "Vector2(322.0, 4.0)", "Vector2(328.0, -28.0)"],
+    ["Vector2(328.0, -28.0)", "Vector2(318.0, -70.0)", "Vector2(300.0, -100.0)", "Vector2(292.0, -114.0)"],
+    [
+     "Vector2(284.0, -122.0)",
+     "Vector2(266.0, -104.0)",
+     "Vector2(254.0, -92.0)",
+     "Vector2(256.0, -130.0)",
+     "Vector2(262.0, -168.0)"
+    ],
+    ["Vector2(298.0, -128.0)", "Vector2(312.0, -146.0)", "Vector2(322.0, -160.0)"],
+    [
+     "Vector2(328.0, -28.0)",
+     "Vector2(352.0, -24.0)",
+     "Vector2(380.0, -22.0)",
+     "Vector2(406.0, -22.0)",
+     "Vector2(406.0, -4.0)"
+    ],
     [
      "Vector2(330.0, 62.0)",
      "Vector2(322.0, 98.0)",
@@ -24122,12 +25431,17 @@
     ]
    ],
    "ROAD_COLOR": "Color(0.5412, 0.4588, 0.3216, 1.0)",
+   "SALT": "Vector2(406.0, -22.0)",
+   "SALT_R": 28.0,
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
    "SPA": "Vector2(330.0, 62.0)",
    "SPA_R": 38.0,
    "STALLS": ["Vector2(-7.0, -2.0)", "Vector2(7.0, -2.0)", "Vector2(-7.0, -10.0)", "Vector2(7.0, -10.0)"],
    "START": "Vector3(0.0, 0.0, 34.0)",
    "STONES_Z": -150.0,
+   "STRID": "Vector2(245.5, -92.0)",
+   "STRID_X": 350.0,
+   "STRID_Z": -205.0,
    "TERRACES": [
     ["Vector2(11.0, -9.5)", "Vector2(11.0, 0.4)", -6.0, 3],
     ["Vector2(25.5, 12.1)", "Vector2(37.5, 8.3)", 6.0, 3],
@@ -24152,6 +25466,8 @@
    "WATER_Y": -0.55,
    "WHARF": "Vector2(26.0, 92.0)",
    "WHARR": [
+    "Vector2(236.0, -212.0)",
+    "Vector2(240.0, -150.0)",
     "Vector2(244.0, -110.0)",
     "Vector2(250.0, -60.0)",
     "Vector2(262.0, -22.0)",
@@ -24167,6 +25483,17 @@
   },
   "overworld_places": {
    "NPC_LOOKS": {
+    "agnes": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "over": {
+      "cape": 0.6,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.05,
+     "style": "knight"
+    },
     "alchemist": {
      "accent": "Color(0.4, 0.9, 0.5, 1.0)",
      "body": "Color(0.3, 0.4, 0.32, 1.0)",
@@ -24175,6 +25502,17 @@
       "focus": "Color(0.4, 1.0, 0.5, 1.0)"
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "baz": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.4118, 0.4627, 0.5608, 1.0)",
+     "over": {
+      "cape": 0.5,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.97,
      "style": "duelist"
     },
     "butterfield": {
@@ -24282,6 +25620,17 @@
      "scale": 0.96,
      "style": "duelist"
     },
+    "kyle": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.5,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.92,
+     "style": "duelist"
+    },
     "maryjane": {
      "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
      "body": "Color(0.2275, 0.2745, 0.4588, 1.0)",
@@ -24314,6 +25663,17 @@
      "scale": 0.94,
      "style": "duelist"
     },
+    "nell": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.4,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.95,
+     "style": "duelist"
+    },
     "oswin": {
      "accent": "Color(0.7882, 0.6353, 0.2941, 1.0)",
      "body": "Color(0.6588, 0.6235, 0.5412, 1.0)",
@@ -24324,6 +25684,17 @@
      "scale": 1.12,
      "style": "knight"
     },
+    "prior": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 1.1,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.02,
+     "style": "duelist"
+    },
     "ranger": {
      "accent": "Color(0.6, 0.45, 0.2, 1.0)",
      "body": "Color(0.26, 0.34, 0.22, 1.0)",
@@ -24332,6 +25703,17 @@
       "cape": 0.9
      },
      "scale": 1.05,
+     "style": "duelist"
+    },
+    "titus": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 1.0,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.08,
      "style": "duelist"
     },
     "tyler": {
@@ -25326,7 +26708,9 @@
     "a3_after"
    ],
    "NPCS": {
+    "agnes": "Sister Agnes",
     "alchemist": "Sister Wren",
+    "baz": "Shuttle Baz",
     "butterfield": "Butterfield",
     "daz": "Daz the Pedlar",
     "dunn": "Ledger Dunn",
@@ -25337,12 +26721,16 @@
     "hobb": "Old Hobb",
     "kayleigh": "Kayleigh",
     "ketch": "Brother Ketch",
+    "kyle": "Our Kyle",
     "maryjane": "Mary Jane",
     "missus": "Rombald's Missus",
     "nan": "Nan Harrow",
+    "nell": "Nell the Dyer",
     "oswin": "Keeper Oswin",
+    "prior": "Prior Moon",
     "ranger": "Warden Isolde",
     "smith": "Brannoc the Smith",
+    "titus": "Titus Brass",
     "tyler": "Tyler",
     "villager": "Villager",
     "wesley": "Wesley"
