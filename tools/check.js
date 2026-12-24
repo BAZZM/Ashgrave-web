@@ -1372,7 +1372,7 @@ for (const [id, what, moves, at] of [
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
   ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
-  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 39, '500,-44,584,36,3,20'],
+  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 40, '500,-44,584,36,3,20'],
   ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
