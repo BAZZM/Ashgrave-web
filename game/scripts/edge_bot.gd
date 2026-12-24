@@ -128,7 +128,10 @@ func _walks() -> void:
 		await bots._ar_frame()
 	_say("cath_follows", walk._state == "with", "state=%s" % walk._state)
 	await _along([Land.WITHENS + Vector2(4, 16), Land.WITHENS + Vector2(4, 30)], 12.0)
-	for k in 30:
+	# Her seconds in the dark are the clock's own, not the robot's steps: wait for them, however fast the frames come.
+	for k in 900:
+		if walk._state == "wait":
+			break
 		bots._ar_step(DT, Vector2.ZERO)
 		await bots._ar_frame()
 	_say("cath_lost", walk._state == "wait" and Land.edge_lit(Vector2(walk._cath.position.x, walk._cath.position.z), Run.data.edge_lamps), "state=%s at=%.1f,%.1f" % [walk._state, walk._cath.position.x, walk._cath.position.z])

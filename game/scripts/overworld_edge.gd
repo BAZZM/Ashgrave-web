@@ -161,8 +161,32 @@ static func _withens(chunk: Dictionary, o: Array) -> void:
 		var w: Array = RUIN[i]
 		var x := c.x + float(w[0])
 		var z := c.y + float(w[1])
-		Toff._box(o, Vector3(x, g - 0.3, z), Vector3(w[2], float(w[4]) + 0.3, w[3]), Toff.GRIT if i % 2 == 0 else Toff.GRIT.darkened(0.12), 0.0, SOOT)
+		# A wall that has been falling for two hundred years: laid in short lengths, each broken off at its own height,
+		# the stone darker toward the top where the weather has had it longest. What stops a body is the whole wall.
+		var along_x: bool = float(w[2]) > float(w[3])
+		var run: float = w[2] if along_x else w[3]
+		var n := maxi(int(run / 1.1), 1)
+		for k in n:
+			var f := (k + 0.5) / n
+			var rag := 0.5 + 0.5 * sin(float(i) * 2.3 + float(k) * 1.9) * cos(float(k) * 0.7 + float(i))
+			var hh := float(w[4]) * (0.62 + 0.38 * rag)
+			if i == 0:
+				# The north wall keeps its gable: it climbs to a point over the middle, with the window's gap in it.
+				hh = float(w[4]) * 0.8 + 3.0 * maxf(0.0, 1.0 - absf(f - 0.5) * 3.2)
+				if absf(f - 0.5) < 0.06:
+					hh = 1.1
+			var off := (f - 0.5) * run
+			var at := Vector3(x + (off if along_x else 0.0), g - 0.3, z + (0.0 if along_x else off))
+			var size := Vector3(run / n + 0.04 if along_x else float(w[2]), hh + 0.3, float(w[3]) if along_x else run / n + 0.04)
+			Toff._box(o, at, size, Toff.GRIT.darkened(0.06 * (k % 3)), 0.0, SOOT)
+		if i == 0:
+			# The lintel still spans the window, high in the gable.
+			Toff._box(o, Vector3(x, g + float(w[4]) * 0.8 + 1.7, z), Vector3(2.6, 0.45, float(w[3]) + 0.1), Toff.GRIT_LIT, 0.0, SOOT)
 		chunk.solids.append(Solids.box(x, z, 0.0, w[2], w[3], -INF, g + float(w[4])))
+	# What came down lies where it fell, inside the walls and out.
+	for r: Array in [[-3.2, -2.2, 0.9, 30], [1.2, -3.4, 0.7, 110], [-4.4, 0.8, 0.6, 200], [7.6, -0.4, 0.8, 70], [-7.4, -4.6, 0.7, 250], [2.6, 0.6, 0.5, 320]]:
+		var rp := c + Vector2(r[0], r[1])
+		Toff._rock(o, Vector3(rp.x, Land.height(rp.x, rp.y) - 0.1, rp.y), Vector3(r[2] * 1.5, r[2] * 0.7, r[2]), deg_to_rad(r[3]), Toff.GRIT.darkened(0.1), int(r[3]))
 	Toff._box(o, Vector3(c.x + 1.6, g - 0.05, c.y + 4.2), Vector3(2.6, 0.35, 0.7), Toff.GRIT_LIT, 0.4)
 	Toff._box(o, Vector3(c.x + 3.0, g - 0.05, c.y - 3.6), Vector3(1.6, 0.25, 1.1), SOOT)
 	for t: Array in TREES:
