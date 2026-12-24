@@ -1236,3 +1236,17 @@ kept ready-made outfits filling up. With `MADE_MAX_DESK` 18 in place of 24 the p
 for about three more outfits dressed a cycle. Its orphan count leaves out the bare bodies `rig_visual.gd` keeps out of the tree on
 purpose (five nodes per body type, at most one of each), which read as growth when a new type was first met in a late cycle. A cycle is now
 read once the town is dressed (up to 150 s): a figure half dressed has pieces out of the tree. Two cycles read 0 orphans each.
+
+## Shared words in the data (24 Dec 2026)
+
+The JSON parser gives every text in a file a buffer of its own, at four bytes a letter: each quest step's "do", "say"
+and "if", each foe's "level" and "weak". `content.gd` `_typed` now keeps one copy of any text of 24 letters or fewer
+(`_one`) and hands it to every table that uses it. Nothing a caller reads changes; the pins are untouched.
+
+Measured on the page with the budget check's own counter, all of `game/data/*.json` once read: 3.19 MB before, 2.60 MB
+after (0.58 MB less on both tiers, at every stop). The biggest holders after it: `rig.json` and `quests_act3.json`
+(about 0.4 MB each), `items`, `foes`, `loot` (0.25 to 0.3 each); a new area's quest file is about 0.08 MB.
+
+If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
+part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)
+for the journal, the story's lore list and `overworld_booky.gd`, which go through every quest.
