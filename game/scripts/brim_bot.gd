@@ -126,7 +126,7 @@ func _climbs() -> void:
 		if road[-1].x > Land.BRIM_X and road[-1].y > Land.EAST_Z:
 			await _road(r, road)
 	for pl in Land.PLACES:
-		if pl.pos.x < Land.BRIM_X:
+		if pl.pos.x < Land.BRIM_X or pl.pos.y < Land.EAST_Z:
 			continue
 		await _go(pl.pos)
 		var spots := 0
