@@ -144,6 +144,31 @@ WEAR = {
                      scale=1.0, dyes="skin:B4BDBD cloth_soot:"+SOOT, default_build=dict(lean=.6)),
     "slinger": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
                      scale=1.0, default_build=dict(lean=.7)),
+    # Brimstone Rocks (docs/BRIMSTONE.md): a pick-man the colour of the grit, a crow in ink black with a bone beak, and the
+    # bear that slipped its chain and still carries it.
+    "cragrat": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="pickaxe", offhand="", scale=.96,
+                     dyes="cloth_slate:5A4F4A cloth_navy:3A3436 robe_charcoal:2E2A30 leather:6B5540 ember:E0B040 cloth_soot:"+SOOT,
+                     default_build=dict(lean=.6, thick_arms=.3)),
+    "crowlad": suit("raven", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short", "arms_raven",
+                    "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="wakizashi", offhand="", scale=1.0,
+                    dyes="cloth_slate:2A2C38 cloth_navy:1E2029 iron_black:3A3D4A blood_dark:B3342A cloth_bone:CFC4A8",
+                    default_build=dict(lean=.7, narrow_waist=.3)),
+    "dancing_bear": whole("komainu_brute", "gaz", feet="tabi_waraji", under="", hands="", weapon="kusarigama", offhand="", scale=1.15,
+                          dyes="skin:5A4234 leather:4A3426 cloth_navy:7A2A22 bone_ivory:D8CDB4 iron_dark:3A3438 blood_dark:B3342A",
+                          default_build=dict(bulk=1.5, heavy=1.3, broad=1.4, thick_arms=1.4)),
+    # Malhollow (docs/MALHOLLOW.md): a drummer in limestone plate, a fox-masked lurker pale as the pavement, and the falcon
+    # of the cove in storm blue, white and gold.
+    "drumlad": whole("oni_gravemaul", "brute", SLEEVE, weapon="gravemaul", offhand="", scale=1.08,
+                     dyes="robe_charcoal:3A4150 iron_dark:B9B5A8 iron_grey:D9D5C8 leather:5A4A3C blood_dark:B3342A cloth_soot:"+SOOT,
+                     default_build=dict(bulk=1.0, heavy=.6, broad=1.0, thick_arms=.9)),
+    "gryker": whole("fox", "bandit", feet="tabi_waraji", under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=1.0,
+                    dyes="cloth_navy:8E8C84 cloth_slate:A9A69A iron_dark:5A5C60 blood_dark:4F7470 cloth_soot:6E6C66 robe_charcoal:77756E "
+                         "cloth_bone:E8E2D2",
+                    default_build=dict(lean=.9, narrow_waist=.3)),
+    "peregrine": suit("karasu_lesser4", "torso_raven", "shoulder_l_raven", "shoulder_r_raven", "skirt_raven", "sleeves_raven_short",
+                      "arms_raven", "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", offhand="", scale=1.25,
+                      dyes="cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
+                      default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
     # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
     "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
@@ -223,6 +248,14 @@ TOWN = {
     "npc_butterfield": ("shop", "", BELLS, "cloth_navy:C9BFA8 cloth_slate:4E8272 cloth_bone:4E8272"),
     "npc_wesley": ("elder", "kasa", BELLS, "cloth_bone:8C8468 cloth_slate:43654C cloth_navy:2C4234"),
     "npc_missus": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"), "cloth_slate:69768F cloth_navy:7A302A cloth_bone:A9A493 skin:7D838C"),
+    # Brimstone Rocks: the scribe of the Writing Desk in paper and ink, the lad who runs the Crow Road, the wise woman of
+    # the springs. Malhollow: the shepherd under his straw cape, the queen of the foss with the moon at her back, the climber.
+    "npc_scrawl": ("elder", "zukin", BELLS, "cloth_bone:CFC4A8 cloth_slate:2E3038 cloth_navy:20222E"),
+    "npc_nipper": ("farmer", "hachimaki", SHORT, "cloth_slate:6A5A48 cloth_navy:3A3436 cloth_bone:B3342A"),
+    "npc_shipton": ("weaver", "kerchief", BELLS, "cloth_slate:4A3A4E cloth_navy:2E2634 cloth_bone:8E8A84"),
+    "npc_shep": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:A9A493 cloth_navy:5A5348 cloth_bone:B9B08E"),
+    "npc_jenny": ("weaver", "", (*BELLS, "back_seer_moon"), "cloth_slate:9FC4C0 cloth_navy:4E8272 cloth_bone:EFE7D2 leather:D9DEE0 hair:D9DEE0"),
+    "npc_tup": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:7A4A3A cloth_navy:33303A cloth_bone:E8E2D2"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -232,6 +265,12 @@ NEW_FACES = {
     "npc_wesley": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.5), scale=.96),
     "npc_missus": dict(pieces=["head_face_base__villager2"], scale=1.0,
                        default_build=dict(bulk=1.3, heavy=1.1, broad=1.1, thick_arms=1.2)),
+    "npc_scrawl": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.7), scale=.97),
+    "npc_nipper": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.6), scale=.84),
+    "npc_shipton": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.5, bulk=.3), scale=.9),
+    "npc_shep": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.3), scale=.98),
+    "npc_jenny": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, narrow_waist=.5), scale=1.06),
+    "npc_tup": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.4, thick_arms=.5), scale=.98),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
