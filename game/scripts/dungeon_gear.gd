@@ -5,12 +5,19 @@ extends RefCounted
 const Loot := preload("res://scripts/loot.gd")
 
 ## The chance of a piece: from an ordinary foe, an elite, a chest, and a second one with the piece every clear gives.
+## A hall with fewer chests or foes than the others names its own in dungeons.json `drops` (any of these keys), so that
+## every hall gives four to five pieces a clear (docs/GEAR_EFFECTS.md, "Drops").
 const CHANCE := {foe = 0.02, elite = 0.2, chest = 0.2, clear = 1.0, second = 0.35}
+
+
+static func chance(hall_row: Dictionary, from: String) -> float:
+	return float((hall_row.get("drops", {}) as Dictionary).get(from, CHANCE[from]))
 
 
 ## Roll for a piece of `hall`'s gear, put it in the bag and say so. The caller saves.
 static func find(run: Node3D, hall: String, from: String) -> void:
-	var d := Loot.roll_theme(hall, float(CHANCE[from]))
+	var row: Variant = run.get(&"hall")
+	var d := Loot.roll_theme(hall, chance(row if row is Dictionary else {}, from))
 	if d.is_empty():
 		return
 	print("HALL GEAR %s %s from %s" % [hall, d.id, from])

@@ -1322,6 +1322,7 @@
    "fall_hurt": 0.12,
    "entrance": {"quest": "hall_pine", "at": [-38, 134], "yaw": 0},
    "reward": {"gold": 230, "item": "pine_shears"},
+   "drops": {"chest": 0.3},
    "return": ["regrow", "wind", "oath"],
    "theme": {"kit": "pine", "wall": 10.5},
    "floors": [
@@ -1499,6 +1500,7 @@
    "fall_hurt": 0.15,
    "entrance": {"quest": "hall_drum", "at": [150, -78], "yaw": 0},
    "reward": {"gold": 480, "item": "thunder_mallet"},
+   "drops": {"chest": 0.3},
    "return": ["no_dodge", "oath", "wind"],
    "theme": {"kit": "drum", "wall": 10.5},
    "floors": [
