@@ -247,6 +247,7 @@ func _cut_through(p: Vector3) -> void:
 ## Cut for good.
 func _end() -> void:
 	_down = false
+	ent["label"] = ""  # cut through: its name no longer hangs over the empty doorway
 	_solid.on = false
 	if _body != null:
 		var tw := create_tween()
