@@ -285,7 +285,9 @@ func draw(s: Vector2) -> void:
 		var pp: Dictionary = h._pops[i]
 		if pp.age < 0.0:
 			continue
-		h._text(pp.text, Vector2(s.x * 0.5, s.y * 0.4 - pp.age * 70.0), 26, Color(0.6, 1.0, 0.65, clampf(1.6 - pp.age, 0.0, 1.0)))
+		# A loss (an arrow's "-12 health") is red: in the green of a gain it read as a reward.
+		var pc := Color(1.0, 0.45, 0.4) if ": -" in str(pp.text) else Color(0.6, 1.0, 0.65)
+		h._text(pp.text, Vector2(s.x * 0.5, s.y * 0.4 - pp.age * 70.0), 26, Color(pc.r, pc.g, pc.b, clampf(1.6 - pp.age, 0.0, 1.0)))
 	if h._banner_age < 3.0 and h._banner != "":
 		var ba := clampf(minf(h._banner_age * 2.0, 3.0 - h._banner_age), 0.0, 1.0)
 		h._text(h._banner, Vector2(s.x * 0.5, s.y * 0.24), 60, Color(GOLD.r, GOLD.g, GOLD.b, ba))
