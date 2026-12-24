@@ -1197,6 +1197,8 @@ func _rebuild() -> void:
 		var drawn := _drawn(p, list, cord if i < mine else ow.clan.Clan.CORDS[whose[i - mine].cord])
 		if def.kind == "edge" and String(drawn[0][0]).begins_with("piece_"):
 			walls[drawn[0][1]] = true
+			for bx in _walk().parts(self, p).slice(0, 3):  # its fighting step's deck and posts go with it, the stairs stay
+				walls[bx[1]] = true
 		for bx in drawn:
 			var key: String = bx[0] if i < mine or bx[0] != "cord" else "cord_" + String(whose[i - mine].cord)
 			if not groups.has(key):
@@ -1237,10 +1239,14 @@ func _rebuild() -> void:
 		mmi.material_override = Kit.baked_mat() if model else fine[1] if not fine.is_empty() else _mat(key)
 		if model:
 			mmi.material_overlay = _pieces.line()
-			for j in xfs.size():
-				if walls.has(xfs[j]):
-					_stretches.append([mm, j, xfs[j], false])
+		for j in xfs.size():
+			if walls.has(xfs[j]):
+				_stretches.append([mm, j, xfs[j], false])
 		_root.add_child(mmi)  # (groups is empty when _root is null)
+	# With the hero's back to a wall the camera stands in it or in its fighting step: they thin out before the lens, as all
+	# else on the land does (overworld_terrain.gd _finish_chunk).
+	if _root != null and Kit.dressed():
+		Kit.dress().thin_near(_root)
 
 
 ## The two cells an edge stands between.

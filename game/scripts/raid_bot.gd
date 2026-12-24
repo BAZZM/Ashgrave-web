@@ -255,7 +255,7 @@ func _away() -> void:
 	var bowman: Dictionary = raid.sim.players[up_there[0]] if up_there.size() == 1 else {}
 	var off := Vector2(bowman.x - post.at.x, bowman.z - post.at.y).length() if not bowman.is_empty() and not post.is_empty() else -1.0
 	var lifted: float = (raid._figs[up_there[0]] as Node3D).get_meta("lift", 0.0) if up_there.size() == 1 and raid._figs.has(up_there[0]) else -1.0
-	_say("post", up_there.size() == 1 and raid.rules.crew[up_there[0]].bow and int(bowman.up) == 220 and int(bowman.up) > int(raid.Rules.FIGHT.up) and off >= 0.0 and off <= 200.0
+	_say("post", up_there.size() == 1 and raid.rules.crew[up_there[0]].bow and int(bowman.up) == 290 and int(bowman.up) > int(raid.Rules.FIGHT.up) and off >= 0.0 and off <= 200.0
 		and Vector2(post.at - raid.rules._mid).length() < 1000.0 and lifted > 0.0, "up=%s off=%.0f drawn=%.1f" % [bowman.get("up", -1), off, lifted])
 
 	# The cannon, with the guards gone.

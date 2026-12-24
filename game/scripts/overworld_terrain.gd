@@ -1069,6 +1069,10 @@ const CAM_OVER := 2.6
 const EAVES := 0.7
 
 
+## How far along clear_line last met a wall somebody built, when asked with the eaves.
+var camp_wall := 1.0
+
+
 ## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
 ## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
 ## inside it. 1 when nothing is in the way. eaves: how far past its walls a roof counts; 0 also leaves out
@@ -1078,6 +1082,9 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 	var l2 := d.length_squared()
 	var o2 := Vector2(from.x, from.z)
 	var best: float = 1.0 if ow.build == null or eaves <= 0.0 else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
+	var camp := best
+	if eaves > 0.0:
+		camp_wall = best
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
 	if l2 < 0.01:
@@ -1139,6 +1146,8 @@ func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 			var t1 := ts - sqrt(hs / l2)
 			if t1 > 0.0 and t1 < best:
 				best = t1
+	if best == camp and best < 0.2:
+		return maxf(best - 0.025, 0.06)  # the hero's back is to a camp's wall: before it, not in it
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
 
 

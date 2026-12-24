@@ -201,7 +201,7 @@ const CAMP := {
 	# they have arrows; whoever climbs up to them finds a sword. `on` false puts them back on the ground with the others.
 	# The step is `under` below the wall's top (overworld_clan_walk.gd), `in` from the wall's middle line; walls lower than
 	# `least` have none, and it is gone once the stretch has less than `whole` percent of its health. They stay `hold` near it.
-	"post": {"on": true, "under": 100, "in": 90, "least": 300, "whole": 80, "hold": 200},
+	"post": {"on": true, "under": 30, "in": 90, "least": 300, "whole": 90, "hold": 200},
 	# how far they see (not through a wall) and hear, how far from the camp's middle they chase, how far out only `out` go for a stranger, ticks until they calm down
 	"see": 1800, "hear": 500, "leash": 3800, "yard": 1700, "calm": 150, "stroll": 22, "out": 4,
 	# the hero takes `rob` things every `rob_every` ticks, from this near

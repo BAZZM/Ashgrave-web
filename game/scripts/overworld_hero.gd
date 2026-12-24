@@ -1005,9 +1005,11 @@ func _camera(delta: float) -> void:
 		kick = _dash_age / FOV_DASH_IN if _dash_age < FOV_DASH_IN else 1.0 - (_dash_age - FOV_DASH_IN) / FOV_DASH_OUT
 	var d := 3.3 if showcase else lerpf(CAM_DIST, CAM_DIST_SPRINT, sprint) + minf(lift() * CAM_AIR_BACK, CAM_AIR_MAX)
 	var want := ow.hero_pos + lean + back * d + Vector3(0, 1.35 if showcase else 3.3 - Look.cam_drop() + _aside * ASIDE_UP, 0)
+	var tight := false  # a camp's wall is nearer at the hero's back than the camera comes: it looks through it
 	if not showcase:
 		# Pulled in before a house or the town wall: nearer but as high, so it looks down over the hero instead of up its back.
 		var k: float = ow.terrain.clear_line(ow.hero_pos, want)
+		tight = ow.terrain.camp_wall < _least(want)
 		# A cliff of real ground behind the hero (Malhollow's plateau, Gordle Scar's walls) is a wall too: the camera would
 		# stand inside it, or be lifted to its top and look down through rock. It stays on the hero's side of the rise.
 		# (Looked for after the least distance is kept, and stronger than it: nearer than usual beats inside the rock.)
@@ -1050,7 +1052,7 @@ func _camera(delta: float) -> void:
 		var at: Vector3 = ow.cam.position
 		var k: float = ow.terrain.clear_line(ow.hero_pos, at, 0.0)
 		if Kit.dressed():
-			Kit.dress().look_through(k < _least(at))
+			Kit.dress().look_through(tight or k < _least(at))
 		k = maxf(k, _least(at))
 		if k < 1.0:
 			ow.cam.position = Vector3(lerpf(ow.hero_pos.x, at.x, k), at.y, lerpf(ow.hero_pos.z, at.z, k))
