@@ -296,5 +296,29 @@ func draw_map(h: WorldHud, p: Rect2) -> void:
 			"shrine": h.draw_circle(c, 6.0, JADE)
 			"chest": h.draw_rect(Rect2(c - Vector2(6, 5), Vector2(12, 10)), Color(0.9, 0.7, 0.2))
 			"stairs", "exit": h.draw_rect(Rect2(c - Vector2(12, 3), Vector2(24, 6)), GOLD)
+	# The name of every room entered, along its top edge: a room not yet found (a secret one too) has none.
+	for r: Dictionary in dg.plan.rooms.values():
+		if not r.data.has("name") or not dg.has_fact("room:" + str(r.id)):
+			continue
+		var rr := Rect2((r.rect as Rect2).position * k + off, (r.rect as Rect2).size * k)
+		# Drawn here, not by h._text: the cel look turns that to ink, which does not read on a room's dark ground.
+		# In two lines where one is wider than the room; a room under another has its name along the foot.
+		var lines := PackedStringArray([str(r.data.name)])
+		var fit := maxf(rr.size.x - 8.0, 40.0)
+		var cut := lines[0].find(" ", lines[0].length() / 2 - 1)
+		if h._font.get_string_size(lines[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > fit and cut > 0:
+			lines = PackedStringArray([lines[0].substr(0, cut), lines[0].substr(cut + 1)])
+		var w := 0.0
+		for line in lines:
+			w = maxf(w, h._font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x)
+		var z := clampf(fit / w, 0.62, 1.0)
+		var col := Color(0.94, 0.91, 0.82, 1.0 if r.id == dg.room else 0.8)
+		var top := rr.position.y + 17.0 if float(r.y) >= 0.0 else rr.end.y - 6.0 - 16.0 * z * (lines.size() - 1)
+		for i in lines.size():
+			var lw: float = h._font.get_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			h.draw_set_transform(Vector2(rr.get_center().x, top + 16.0 * z * i), 0.0, Vector2(z, z))
+			h.draw_string_outline(h._font, Vector2(-lw * 0.5, 0), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.08, 0.08, 0.12, col.a))
+			h.draw_string(h._font, Vector2(-lw * 0.5, 0), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, col)
+		h.draw_set_transform(Vector2.ZERO)
 	h.draw_circle(Vector2(dg.hero_pos.x, dg.hero_pos.z) * k + off, 7.0 + sin(_clock * 5.0), Color.WHITE)
 	RunLog.draw_words(h, _log_at(), "COPIED" if _clock - _copied < 2.0 else RunLog.WORDS)
