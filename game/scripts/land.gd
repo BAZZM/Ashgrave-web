@@ -27,6 +27,17 @@ const CROWN_R := 33.0
 const MIRE := Vector2(-180, 140)
 const MIRE_Y := 0.35
 const MIRE_R := 32.0
+## The Cinder Stair in the Ashlands (overworld_cinder.gd): the same three.
+const CINDER := Vector2(48, -200)
+const CINDER_Y := 1.4
+const CINDER_R := 24.0
+## The Proving Ground in the Pale Acres (overworld_prove.gd): the same three.
+const PROVE := Vector2(26, -62)
+const PROVE_Y := 1.35
+const PROVE_R := 20.0
+## The cache on each high place, by its chest's id: where it is and what a quest calls it (quests.gd, step `open`).
+const HEIGHTS := {"prove_cache": [PROVE, "The Proving Ground"], "delf_cache": [DELF, "The Delf"], "canopy_cache": [CANOPY, "The lookout in Gibbet Wood"],
+	"mire_cache": [MIRE, "The drowned hamlet"], "crown_cache": [CROWN, "The King's keep"], "cinder_cache": [CINDER, "The Cinder Stair"]}
 const TOWER := Vector2(0, -236)
 const TOWER_GATE := Vector2(0, -212)
 const LAKE := Vector2(126, 132)
@@ -439,6 +450,9 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(MIRE_Y, h, smoothstep(MIRE_R, MIRE_R + 12.0, Vector2(x, z).distance_to(MIRE)))
 	elif b == "ashlands":
 		h += 0.5 * sin(x * 0.2 + z * 0.13)
+		h = lerpf(CINDER_Y, h, smoothstep(CINDER_R, CINDER_R + 12.0, Vector2(x, z).distance_to(CINDER)))
+	elif b == "meadow":
+		h = lerpf(PROVE_Y, h, smoothstep(PROVE_R, PROVE_R + 12.0, Vector2(x, z).distance_to(PROVE)))
 
 	if x > EAST_X:
 		h += moor_lift(x, z)

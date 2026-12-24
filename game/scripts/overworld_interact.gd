@@ -250,6 +250,10 @@ func interact() -> void:
 				Run.add_mat(m, int(mats[m]))
 				held = "%d %s, %s" % [mats[m], String(Craft.MATS[m].name).to_lower(), held]
 			Run.captions.append("The chest holds %s." % held)
+			if int(e.get("agility", 0)) > 0:  # a cache on a high place: the climb to it was worth something too
+				Run.train("agility", int(e.agility))
+				Run.captions.append("The way up taught your feet something.")
+			Quests.sync()  # a quest may have been waiting for this chest (step `open`)
 			(e.node as Node3D).queue_free()
 			for k in ow._chunks:
 				ow._chunks[k].ents.erase(e)

@@ -228,6 +228,7 @@ A superset of today's `QUESTS` entries (Q:9); existing quests stay valid. JSON, 
   - `quests.json` `npc_show`: `{"npc": conditions}`. An NPC whose conditions fail is not drawn, has no name or mark over it and cannot be talked to.
   - Flags the duel writes: `ending` (`finish`, `spare`, `throne`, `flood`) by the Regent's and the Usurper's duel; `flooded` (`maren` or `self`: whose hand held the sluice; it is never unset, where `ending` is rewritten by each later climb); `<spare_flag>` (`spare` or `kill`) for a foe met with `Run.encounter.spare_flag`. `throne` (`true`) as before.
   - `quests_act3.json` may also hold `endings`: `{"spare": {"say": "the line over the duel", "after": ["captions for the walk out"]}}` with keys `finish`, `spare`, `throne`, `flood_maren`, `flood_self` (defaults in `story.gd` `ENDINGS`), and a foe's barks may hold `spare`.
+- **High places (23 Dec 2026):** step `{"do": "open", "chest": "<id>"}` is a state check like `find`: it passes once the chest of that id on the land has been opened (`Run.data.ow_opened`), so a chest opened before the quest counts. The ids are the caches of `land.gd` `HEIGHTS`, which also tells the ember trail where to lead. Condition `opened:<id>` reads the same. A cache pays Agility XP when opened (`add_chest`'s `agility`).
 - **Saves only grow:** `Run.data.quests[id]` stays `{step, count, done}` (Q:190). Shipped quests never gain, lose or reorder steps. One new default key: `lore`. The loader drops unknown keys (R:89).
 
 ## 10. Decisions for the owner

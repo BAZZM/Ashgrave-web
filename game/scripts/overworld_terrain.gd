@@ -22,6 +22,8 @@ const STEP_DELF := 8
 const STEP_CANOPY := 20
 const STEP_CROWN := 21
 const STEP_MIRE := 22
+const STEP_CINDER := 24
+const STEP_PROVE := 25
 const STEP_TOWN := 7
 const STEP_TOFF := 9
 const STEP_STRID := 31
@@ -474,6 +476,10 @@ func _do_step(step: Array) -> void:
 			_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_MIRE:
 			(load("res://scripts/overworld_mire.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_PROVE:
+			(load("res://scripts/overworld_prove.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_CINDER:
+			(load("res://scripts/overworld_cinder.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_TOFF:
 			_toff().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
@@ -520,6 +526,10 @@ func _step_ground() -> void:
 		steps.append([STEP_CROWN])
 	if centre.distance_to(Land.MIRE) < Land.MIRE_R + Land.CHUNK:
 		steps.append([STEP_MIRE])
+	if centre.distance_to(Land.CINDER) < Land.CINDER_R + Land.CHUNK:
+		steps.append([STEP_CINDER])
+	if centre.distance_to(Land.PROVE) < Land.PROVE_R + Land.CHUNK:
+		steps.append([STEP_PROVE])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
 		steps.append([STEP_TOFF])
 	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
@@ -582,7 +592,7 @@ func _step_row(cz: int) -> void:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
 			continue
 		if p.x > Land.EAST_X and not (_strid() if p.y < Land.EAST_Z else _toff()).open(p):
 			continue
@@ -851,7 +861,8 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 
 
 ## A chest at pos. mats: what it holds besides the garlic and the cinder, {id: count}.
-func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}) -> void:
+## `agility`: Agility XP for reaching it, for a cache on a high place.
+func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}, agility := 0) -> void:
 	var n := Node3D.new()
 	n.position = pos
 	n.rotation.y = spin
@@ -865,7 +876,7 @@ func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: 
 		var band := BoxMesh.new()
 		band.size = Vector3(0.14, 0.76, 0.76)
 		Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
-	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
+	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats, "agility": agility})
 	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 
 
