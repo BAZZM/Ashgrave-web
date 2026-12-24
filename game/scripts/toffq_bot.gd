@@ -36,10 +36,13 @@ const SETS := {
 		"land": [300, 500, 200, 340, "edge"],
 		# Ways round the street's east row, tried when the route runs into its back walls: by the foot of the street.
 		"round": [[Vector2(318, 326), Vector2(302, 321), Vector2(296, 315)], [Vector2(296, 315), Vector2(302, 321), Vector2(318, 326)]]},
+	# The Three Nabs: no boss. The three races are not run here (nab_dot, nab_bob, nab_joss).
+	"nab": {"order": ["nab_clock", "nab_rustlers", "nab_tea"], "boss": "", "place": "",
+		"land": [504, 616, 216, 336, "nab"]},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
-	"edge_bull": {"paid": -200}}
+	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"

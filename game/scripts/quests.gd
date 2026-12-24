@@ -5,7 +5,7 @@ extends RefCounted
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
 ## docs/story/ACT2.md), quests_act3.json (Act 3, docs/story/ACT3_PLAN.md; the game runs without the file),
 ## quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
-## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) quests_salt.json (Saltcote, docs/SALTCOTE.md) quests_brim.json (Brimstone Rocks, docs/BRIMSTONE_CONTENT.md) quests_cove.json (Malhollow, docs/MALHOLLOW_CONTENT.md) and quests_edge.json (Howarth Edge, docs/HOWARTH_CONTENT.md); quests.json holds the
+## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) quests_salt.json (Saltcote, docs/SALTCOTE.md) quests_brim.json (Brimstone Rocks, docs/BRIMSTONE_CONTENT.md) quests_cove.json (Malhollow, docs/MALHOLLOW_CONTENT.md) quests_edge.json (Howarth Edge, docs/HOWARTH_CONTENT.md) and quests_nab.json (The Three Nabs, docs/NABS_CONTENT.md); quests.json holds the
 ## NPC names, the main line, the villagers' small talk and `npc_show` (who stands in the world, by condition).
 ## The schema is docs/STORY_BIBLE.md section 9; what Act 3 added to it is listed in docs/story/ACT3_PLAN.md
 ## section 4 and above the functions here (opt, all, step_to, npc_shown). This file only runs them.
@@ -38,7 +38,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
 		merged.merge(Content.dict(f, "quests"))
 	merged.merge(opt(ACT3, "quests"))
 	return merged
@@ -302,6 +302,8 @@ static func _state_ok(st: Dictionary) -> bool:
 		"win": return cond("tier:%d" % int(st.tier))
 		"clear": return cond("cleared:" + str(st.hall))
 		"open": return cond("opened:" + str(st.chest))
+		# The clock only sends the next runner not yet beaten (nab_race.gd), so one beaten before the quest counts.
+		"race": return (Run.data.get("nab_race", {}).get("beat", []) as Array).has(st.rival)
 	return false
 
 
@@ -321,7 +323,7 @@ static func sync() -> void:
 		if q.get("auto", false) and not started(id) and requires_met(q):
 			_begin(id)
 			Run.captions.append("%s: %s" % [q.name, step(id).text])
-		if active(id) and step(id).do in ["find", "win", "clear", "open"] and _state_ok(step(id)):
+		if active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):
@@ -346,7 +348,7 @@ static func _advance(id: String, choice := "") -> Array:
 	if int(qs.step) >= QUESTS[id].steps.size():
 		return said + _complete(id)
 	Run.save()
-	if step(id).do in ["find", "win", "clear", "open"] and _state_ok(step(id)):
+	if step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
 		said.append_array(_advance(id))
 	return said
 
@@ -451,7 +453,7 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge"]:
+	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
@@ -467,7 +469,7 @@ static func act(action: String) -> Array:
 			var first: Array = [step(id).text]
 			# A veteran already holds the relic or has beaten the tier: those steps pass at once, and what they
 			# say goes to the captions, not into Maren's mouth. The box shows the step the player is now on.
-			while active(id) and step(id).do in ["find", "win", "clear", "open"] and _state_ok(step(id)):
+			while active(id) and step(id).do in ["find", "win", "clear", "open", "race"] and _state_ok(step(id)):
 				for line in _advance(id):
 					Run.captions.append(line)
 				first = [step(id).text] if active(id) else []
@@ -501,6 +503,12 @@ static func act(action: String) -> Array:
 				"choose:edge_ghost:glass":
 					Run.data.gold += 300
 					Run.captions.append("Currer pays you 300 garlic for keeping the draught and the dead outside.")
+				"choose:nab_tea:shared":
+					Run.add_mat("tonic", 2)
+					Run.captions.append("Dot bottles what's left of the pot: two tonics, still twitching.")
+				"choose:nab_tea:sold":
+					Run.data.gold += 250
+					Run.captions.append("Walkers will pay owt for a hot mug. Your cut is 250 garlic.")
 				"choose:salt_ale:grass":
 					Run.data.gold += 200
 					Run.captions.append("Titus Brass counts you out 200 garlic extra, and prays over every one.")

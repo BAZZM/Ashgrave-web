@@ -1,0 +1,471 @@
+{
+ "quests": {
+  "nab_clock": {
+   "name": "Clocking On",
+   "act": 2,
+   "order": 1130,
+   "giver": "tick",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Tha wants to run t'Three Nabs? Nobody runs it till they've walked it. House rule. My rule.",
+    "Whern Nab, Pen Nab, under Batty Arches, up Ingle Nab and back to t'clock. Touch each cairn.",
+    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs."
+   ],
+   "accept": "I'll walk the round.",
+   "decline": "Walking's for sheep.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "tick",
+     "text": "Hear Tick Clegg out about the round.",
+     "track": "Talk to Tick",
+     "say": [
+      "Right. Boots on. I'll be here, winding summat."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "whern",
+     "text": "Walk up to the cairn on Whern Nab.",
+     "track": "Get to Whern Nab",
+     "say": [
+      "First cairn. Somebody's left a throwing star and half a parkin in it."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "pen",
+     "text": "Carry on to the cairn on Pen Nab.",
+     "track": "Get to Pen Nab",
+     "say": [
+      "Pen Nab. The steep 'un. Thi calves would like a word."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "arches",
+     "text": "Go under the middle of Batty Arches.",
+     "track": "Pass under Batty Arches",
+     "say": [
+      "Under the arches. You shout. The viaduct shouts back, ruder."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "ingle",
+     "text": "Climb to the cairn on Ingle Nab.",
+     "track": "Get to Ingle Nab",
+     "say": [
+      "Third Nab. From here the inn looks tiny and the beer looks necessary."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tick",
+     "text": "Walk back and tell Tick you've done the round.",
+     "track": "Back to Tick",
+     "say": [
+      "All three, and nobody had to fetch thee. I've seen worse. I've timed worse."
+     ]
+    }
+   ],
+   "finish": [
+    "Now tha knows t'way. Dot'll race thee. Press t'clock when tha's ready."
+   ],
+   "reward": {
+    "gold": 650,
+    "xp": {
+     "agility": 700,
+     "foraging": 300
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You walked the Three Nabs for Tick Clegg. No horses were summoned."
+  },
+  "nab_dot": {
+   "name": "Dot's Round",
+   "act": 2,
+   "order": 1140,
+   "giver": "dot",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ],
+    "quest:nab_clock"
+   ],
+   "offer": [
+    "So you've walked it. Lovely. I walked it once. Then I got competitive.",
+    "Race me. Press the clock at the inn, then cairns, arches, cairn, clock. Keep out the bogs.",
+    "I'm the slow one, they say. They say it from behind me."
+   ],
+   "accept": "You're on.",
+   "decline": "I've a bad knee.",
+   "steps": [
+    {
+     "do": "race",
+     "rival": "dot",
+     "text": "Beat Dot Fleet round the Three Nabs. Press the inn clock to start.",
+     "track": "Beat Dot round the Nabs",
+     "say": [
+      "Tick clicks his watch. \"New 'un beats Dot.\" Dot says the sun was in her eyes. It's raining."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "dot",
+     "text": "Talk to Dot after the race.",
+     "track": "Talk to Dot",
+     "say": [
+      "Fair do's. You've got legs. Bob'll want a go at them now."
+     ]
+    }
+   ],
+   "finish": [
+    "Here. Don't spend it all on parkin. Spend some."
+   ],
+   "reward": {
+    "gold": 750,
+    "xp": {
+     "agility": 850,
+     "guard": 300
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You beat Dot Fleet round the Three Nabs. Dot blames the weather."
+  },
+  "nab_bob": {
+   "name": "Bob's Round",
+   "act": 2,
+   "order": 1150,
+   "giver": "bob",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ],
+    "quest:nab_dot"
+   ],
+   "offer": [
+    "Tha beat Dot. I've beaten Dot. Me nan's beaten Dot, and me nan's a gatepost.",
+    "I run like a stag. A big, loud, handsome stag. Press t'clock and watch me arse disappear."
+   ],
+   "accept": "Watch mine instead.",
+   "decline": "Keep your arse.",
+   "steps": [
+    {
+     "do": "race",
+     "rival": "bob",
+     "text": "Beat Bob Cragg round the Three Nabs. Press the inn clock to start.",
+     "track": "Beat Bob round the Nabs",
+     "say": [
+      "Bob arrives second, purple, and explaining that he let you."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "bob",
+     "text": "Talk to Bob after the race.",
+     "track": "Talk to Bob",
+     "say": [
+      "I let thee. Ask anyone. Don't ask Tick. Joss is next, God help thi shins."
+     ]
+    }
+   ],
+   "finish": [
+    "Tek it. It were me winnings. I'd counted 'em early."
+   ],
+   "reward": {
+    "gold": 900,
+    "xp": {
+     "agility": 1100,
+     "guard": 400
+    },
+    "mats": {
+     "tonic": 2,
+     "ember_ore": 3
+    }
+   },
+   "journal": "You beat Bob Cragg round the Three Nabs. He says he let you. Tick's watch says otherwise."
+  },
+  "nab_joss": {
+   "name": "Joss's Round",
+   "act": 2,
+   "order": 1160,
+   "giver": "joss",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ],
+    "quest:nab_bob"
+   ],
+   "offer": [
+    "Dot. Bob. Aye.",
+    "Fell champion nine year. Learnt off an old shinobi who learnt off a hare.",
+    "Clock. Round. Clock. Don't talk to me on t'way."
+   ],
+   "accept": "See you at the clock.",
+   "decline": "Not today.",
+   "steps": [
+    {
+     "do": "race",
+     "rival": "joss",
+     "text": "Beat Joss Tarn round the Three Nabs. Press the inn clock to start.",
+     "track": "Beat Joss round the Nabs",
+     "say": [
+      "Tick drops the watch. Joss touches the clock second and stares at it for a long while."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "joss",
+     "text": "Talk to Joss after the race.",
+     "track": "Talk to Joss",
+     "say": [
+      "Huh. Nine year. Well. Somebody had to, and I'm glad it weren't Bob."
+     ]
+    }
+   ],
+   "finish": [
+    "Champion's purse. And t'other stuff. I've nowt left to run for, so I'll have to start enjoying it."
+   ],
+   "reward": {
+    "gold": 1400,
+    "xp": {
+     "agility": 1600,
+     "guard": 600,
+     "slaying": 400
+    },
+    "mats": {
+     "cinder": 6,
+     "crown_shard": 2
+    }
+   },
+   "journal": "You beat Joss Tarn round the Three Nabs. Champion of the fells, till Tuesday at least."
+  },
+  "nab_rustlers": {
+   "name": "Counting Sheep",
+   "act": 2,
+   "order": 1170,
+   "giver": "tick",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "I time runners. I also count sheep. Somebody's been making t'second job very quick.",
+    "Rustlers on t'fells, and boggarts in t'bogs having what's left.",
+    "See off four of either. I'd go meself, but who'd hold t'watch?"
+   ],
+   "accept": "I'll see to them.",
+   "decline": "Count faster.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "rustler",
+      "boggart"
+     ],
+     "need": 4,
+     "text": "See off 4 Sheep Rustlers or Bog Boggarts on the fells.",
+     "track": "See off 4 rustlers or boggarts",
+     "say": [
+      "That's four. A ewe looks you dead in the eye and offers no thanks whatsoever."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tick",
+     "text": "Tell Tick the fells are quieter.",
+     "track": "Tell Tick",
+     "say": [
+      "Four. In good time, an' all. I had t'watch on thee."
+     ]
+    }
+   ],
+   "finish": [
+    "Here's thi cut. T'sheep had a whip-round. They didn't. I did."
+   ],
+   "reward": {
+    "gold": 750,
+    "xp": {
+     "slaying": 750,
+     "agility": 600
+    },
+    "mats": {
+     "wolf_fang": 3,
+     "tonic": 2
+    }
+   },
+   "journal": "You saw off four rustlers and boggarts for Tick. The sheep remain unimpressed."
+  },
+  "nab_tea": {
+   "name": "Runner's Tea",
+   "act": 2,
+   "order": 1180,
+   "giver": "tick",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Nobody runs on an empty belly. Well, Bob does, and you've heard him.",
+    "I brew a runner's tea. Two roast meats, three marigold, two bogroot. Yes, meat. It's a strong tea.",
+    "Fetch us the makings and I'll show you what goes in the pot."
+   ],
+   "accept": "I'll fetch it.",
+   "decline": "Meat in tea? No.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "tick",
+     "mats": {
+      "meal_meat": 2,
+      "marigold": 3,
+      "bogroot": 2
+     },
+     "text": "Bring Tick Clegg 2 roast meat, 3 marigold and 2 bogroot.",
+     "track": "Bring Tick the makings",
+     "say": [
+      "Smashing. It's brewing. The spoon's standing up on its own, which is how you know."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "tick",
+     "choices": [
+      [
+       "Share it out. A mug each.",
+       "shared"
+      ],
+      [
+       "Flog it at the inn door.",
+       "sold"
+      ]
+     ],
+     "reply": {
+      "shared": [
+       "Three mugs, three runners. Joss nods. Bob cries. Have a bottle for the road."
+      ],
+      "sold": [
+       "Sold the lot to a party of walkers. They've gone up Pen Nab backwards. Your cut."
+      ]
+     },
+     "text": "Tell Tick what to do with the runner's tea.",
+     "track": "Share the tea, or sell it",
+     "say": [
+      "There's a full pot. Share it with the lads, or flog it to walkers? Your meat, your call."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:nab_tea=shared",
+       "Bob wants the recipe. He's not having it. He can't even spell pot."
+      ]
+     ],
+     "else": "Walkers keep coming back for more. Some of 'em sideways."
+    }
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "agility": 600,
+     "cooking": 700
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:nab_tea=shared",
+      "You brewed runner's tea with Tick and shared it round. Bob cried."
+     ]
+    ],
+    "else": "You brewed runner's tea with Tick and flogged it to walkers. Some have not come down."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {
+  "tick": {
+   "if": [
+    [
+     "quest:nab_joss",
+     "New champion. I've had to find a fresh page in t'book. Took an hour."
+    ]
+   ],
+   "else": "Clock's right. It's everything else that's slow."
+  },
+  "dot": {
+   "if": [
+    [
+     "quest:nab_dot",
+     "Rematch any time. Any time it's not raining. So, never."
+    ]
+   ],
+   "else": "Stretch first. I knew a lad who didn't. He's still bent."
+  },
+  "bob": {
+   "if": [
+    [
+     "quest:nab_bob",
+     "I had a stone in me boot. A big 'un. A boulder, really."
+    ]
+   ],
+   "else": "See these calves? Don't touch. Admire."
+  },
+  "joss": {
+   "if": [
+    [
+     "quest:nab_joss",
+     "Aye. Champion. Don't let it go to thi head, it's extra weight."
+    ]
+   ],
+   "else": "Aye."
+  }
+ }
+}

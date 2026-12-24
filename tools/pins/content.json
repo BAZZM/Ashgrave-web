@@ -2800,6 +2800,64 @@
    "weak": "storm",
    "winded_time": 1.1
   },
+  "make_wild boggart": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=0.95 damage=43.2 recover=0.35",
+     "RIGHT windup=0.7 damage=43.2 recover=0.35"
+    ],
+    [
+     "OVER windup=1.1 damage=60.48 recover=0.35 heavy"
+    ],
+    [
+     "RIGHT windup=1.0 damage=43.2 recover=0.35 feint",
+     "LEFT windup=0.6 damage=43.2 recover=0.35"
+    ],
+    [
+     "THRUST windup=1.0 damage=51.84 recover=0.35",
+     "OVER windup=0.8 damage=56.16 recover=0.35"
+    ],
+    [
+     "LEFT windup=0.9 damage=43.2 recover=0.35",
+     "LEFT windup=0.7 damage=43.2 recover=0.35",
+     "RIGHT windup=0.6 damage=43.2 recover=0.35"
+    ]
+   ],
+   "display_name": "Bog Boggart",
+   "enraged_combos": [
+    [
+     "RIGHT windup=0.8 damage=43.2 recover=0.35",
+     "LEFT windup=0.6 damage=43.2 recover=0.35",
+     "THRUST windup=0.7 damage=51.84 recover=0.35",
+     "OVER windup=0.8 damage=60.48 recover=0.35 heavy"
+    ],
+    [
+     "OVER windup=1.0 damage=56.16 recover=0.35 feint",
+     "RIGHT windup=0.6 damage=43.2 recover=0.35",
+     "LEFT windup=0.55 damage=43.2 recover=0.35"
+    ]
+   ],
+   "idle_gap": 1.1,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.6235, 0.8471, 0.6275, 1.0)",
+    "body": "Color(0.2431, 0.2902, 0.2196, 1.0)",
+    "scale": 1.3,
+    "style": "brute"
+   },
+   "max_hp": 648.0,
+   "ranged": false,
+   "resist": "frost",
+   "side_damage": 34.56,
+   "speed": 1.1,
+   "stagger_time": 1.25,
+   "title": "",
+   "weak": "ember",
+   "winded_time": 1.1
+  },
   "make_wild bonesetter": {
    "break_max": 100.0,
    "break_per_parry": 26.0,
@@ -3567,6 +3625,66 @@
    "stagger_time": 1.25,
    "title": "",
    "weak": "storm",
+   "winded_time": 1.1
+  },
+  "make_wild rustler": {
+   "break_max": 100.0,
+   "break_per_parry": 34.0,
+   "break_time": 2.4,
+   "combos": [
+    [
+     "LEFT windup=0.9 damage=26.4 recover=0.35",
+     "RIGHT windup=0.6 damage=26.4 recover=0.35"
+    ],
+    [
+     "RIGHT windup=0.9 damage=26.4 recover=0.35",
+     "LEFT windup=0.6 damage=26.4 recover=0.35"
+    ],
+    [
+     "LEFT windup=1.0 damage=26.4 recover=0.35 feint"
+    ],
+    [
+     "RIGHT windup=1.0 damage=26.4 recover=0.35 feint"
+    ],
+    [
+     "THRUST windup=0.95 damage=31.68 recover=0.35",
+     "LEFT windup=0.6 damage=26.4 recover=0.35"
+    ],
+    [
+     "LEFT windup=0.85 damage=26.4 recover=0.35",
+     "RIGHT windup=0.55 damage=26.4 recover=0.35",
+     "LEFT windup=0.55 damage=26.4 recover=0.35"
+    ]
+   ],
+   "display_name": "Sheep Rustler",
+   "enraged_combos": [
+    [
+     "RIGHT windup=0.8 damage=26.4 recover=0.35",
+     "LEFT windup=0.5 damage=26.4 recover=0.35",
+     "RIGHT windup=0.5 damage=26.4 recover=0.35",
+     "THRUST windup=0.7 damage=31.68 recover=0.35"
+    ],
+    [
+     "OVER windup=1.0 damage=34.32 recover=0.35 feint",
+     "LEFT windup=0.55 damage=26.4 recover=0.35"
+    ]
+   ],
+   "idle_gap": 0.8,
+   "kind": "wild",
+   "look": {
+    "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
+    "body": "Color(0.3529, 0.3216, 0.251, 1.0)",
+    "scale": 1.15,
+    "style": "duelist"
+   },
+   "max_hp": 351.0,
+   "ranged": false,
+   "resist": "ember",
+   "side_damage": 21.12,
+   "speed": 1.22,
+   "stagger_time": 1.2,
+   "title": "",
+   "weak": "frost",
    "winded_time": 1.1
   },
   "make_wild seer": {
@@ -8140,6 +8258,7 @@
   "marsh": ["hexer", "hexer", "hexer", "wight", "wight", "wight", "wight", "wight", "wight", "wight"],
   "meadow": ["thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall", "thrall"],
   "moor": ["slinger", "slinger", "slinger", "hatless", "hatless", "hatless", "hatless", "hatless", "hatless", "hatless"],
+  "nab": ["boggart", "boggart", "boggart", "rustler", "rustler", "rustler", "rustler", "rustler", "rustler", "rustler"],
   "quarry": ["brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute", "brute"],
   "ruins": ["seer", "seer", "seer", "keeper", "keeper", "keeper", "keeper", "keeper", "keeper", "keeper"],
   "spa": ["", "", "", "", "", "", "", "", "", ""],
@@ -8156,6 +8275,8 @@
   ["drumlad", "Malhollow"],
   ["gryker", "Malhollow"],
   ["gytrash", "Howarth Edge"],
+  ["rustler", "The Three Nabs"],
+  ["boggart", "The Three Nabs"],
   ["barguest", "Howarth Edge"],
   ["slinger", "Baht'at Moor"],
   ["bandit", "Gibbet Wood"],
@@ -8372,6 +8493,32 @@
      ],
      "kind": "mob",
      "pools": ["ruin", "mire"]
+    },
+    "boggart": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.35,
+       "id": "bone",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.2,
+       "id": "wolf_fang",
+       "rarity": "uncommon"
+      },
+      {
+       "chance": 0.02,
+       "one_of": ["shogun_kabuto", "raven_mask", "shogun_plate", "raven_shroud", "shogun_tate", "raven_fan"],
+       "rarity": "rare"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["beast", "grave"]
     },
     "bonesetter": {
      "entries": [
@@ -9030,6 +9177,27 @@
       ["oath_ring", "rare"],
       ["wolf_pelt", "rare"]
      ]
+    },
+    "rustler": {
+     "entries": [
+      {
+       "chance": 0.5,
+       "id": "hide",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.35,
+       "id": "iron_ore",
+       "rarity": "common"
+      },
+      {
+       "chance": 0.15,
+       "id": "wolf_fang",
+       "rarity": "uncommon"
+      }
+     ],
+     "kind": "mob",
+     "pools": ["beast", "sworn"]
     },
     "seer": {
      "entries": [
@@ -10382,6 +10550,148 @@
       {
        "id": "bogroot",
        "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
+   "boggart": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 2,
        "rarity": "common"
       }
      ],
@@ -16354,6 +16664,137 @@
      "gold": 240
     }
    ],
+   "rustler": [
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 0
+    },
+    {
+     "drops": [],
+     "gold": 0
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 0
+    }
+   ],
    "seer": [
     {
      "drops": [
@@ -18647,7 +19088,13 @@
   "edge_lamps",
   "edge_hounds",
   "edge_ghost",
-  "edge_bull"
+  "edge_bull",
+  "nab_clock",
+  "nab_dot",
+  "nab_bob",
+  "nab_joss",
+  "nab_rustlers",
+  "nab_tea"
  ],
  "quests": {
   "a1_bone": {
@@ -22068,6 +22515,336 @@
      "text": "Return to Sister Wren in Ballusbag.",
      "to": "alchemist",
      "track": "Return to Sister Wren"
+    }
+   ]
+  },
+  "nab_bob": {
+   "accept": "Watch mine instead.",
+   "act": 2,
+   "decline": "Keep your arse.",
+   "finish": ["Tek it. It were me winnings. I'd counted 'em early."],
+   "giver": "bob",
+   "journal": "You beat Bob Cragg round the Three Nabs. He says he let you. Tick's watch says otherwise.",
+   "name": "Bob's Round",
+   "offer": [
+    "Tha beat Dot. I've beaten Dot. Me nan's beaten Dot, and me nan's a gatepost.",
+    "I run like a stag. A big, loud, handsome stag. Press t'clock and watch me arse disappear."
+   ],
+   "order": 1150,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
+    "quest:nab_dot"
+   ],
+   "reward": {
+    "gold": 900,
+    "mats": {
+     "ember_ore": 3,
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 1100,
+     "guard": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "race",
+     "rival": "bob",
+     "say": ["Bob arrives second, purple, and explaining that he let you."],
+     "text": "Beat Bob Cragg round the Three Nabs. Press the inn clock to start.",
+     "track": "Beat Bob round the Nabs"
+    },
+    {
+     "do": "talk",
+     "say": ["I let thee. Ask anyone. Don't ask Tick. Joss is next, God help thi shins."],
+     "text": "Talk to Bob after the race.",
+     "to": "bob",
+     "track": "Talk to Bob"
+    }
+   ]
+  },
+  "nab_clock": {
+   "accept": "I'll walk the round.",
+   "act": 2,
+   "decline": "Walking's for sheep.",
+   "finish": ["Now tha knows t'way. Dot'll race thee. Press t'clock when tha's ready."],
+   "giver": "tick",
+   "journal": "You walked the Three Nabs for Tick Clegg. No horses were summoned.",
+   "name": "Clocking On",
+   "offer": [
+    "Tha wants to run t'Three Nabs? Nobody runs it till they've walked it. House rule. My rule.",
+    "Whern Nab, Pen Nab, under Batty Arches, up Ingle Nab and back to t'clock. Touch each cairn.",
+    "No smoke bombs, no shadow steps, no summoning a horse. Ninja or not, tha uses thi legs."
+   ],
+   "order": 1130,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 650,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 700,
+     "foraging": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": ["Right. Boots on. I'll be here, winding summat."],
+     "text": "Hear Tick Clegg out about the round.",
+     "to": "tick",
+     "track": "Talk to Tick"
+    },
+    {
+     "do": "reach",
+     "place": "whern",
+     "say": ["First cairn. Somebody's left a throwing star and half a parkin in it."],
+     "text": "Walk up to the cairn on Whern Nab.",
+     "track": "Get to Whern Nab"
+    },
+    {
+     "do": "reach",
+     "place": "pen",
+     "say": ["Pen Nab. The steep 'un. Thi calves would like a word."],
+     "text": "Carry on to the cairn on Pen Nab.",
+     "track": "Get to Pen Nab"
+    },
+    {
+     "do": "reach",
+     "place": "arches",
+     "say": ["Under the arches. You shout. The viaduct shouts back, ruder."],
+     "text": "Go under the middle of Batty Arches.",
+     "track": "Pass under Batty Arches"
+    },
+    {
+     "do": "reach",
+     "place": "ingle",
+     "say": ["Third Nab. From here the inn looks tiny and the beer looks necessary."],
+     "text": "Climb to the cairn on Ingle Nab.",
+     "track": "Get to Ingle Nab"
+    },
+    {
+     "do": "talk",
+     "say": ["All three, and nobody had to fetch thee. I've seen worse. I've timed worse."],
+     "text": "Walk back and tell Tick you've done the round.",
+     "to": "tick",
+     "track": "Back to Tick"
+    }
+   ]
+  },
+  "nab_dot": {
+   "accept": "You're on.",
+   "act": 2,
+   "decline": "I've a bad knee.",
+   "finish": ["Here. Don't spend it all on parkin. Spend some."],
+   "giver": "dot",
+   "journal": "You beat Dot Fleet round the Three Nabs. Dot blames the weather.",
+   "name": "Dot's Round",
+   "offer": [
+    "So you've walked it. Lovely. I walked it once. Then I got competitive.",
+    "Race me. Press the clock at the inn, then cairns, arches, cairn, clock. Keep out the bogs.",
+    "I'm the slow one, they say. They say it from behind me."
+   ],
+   "order": 1140,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
+    "quest:nab_clock"
+   ],
+   "reward": {
+    "gold": 750,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 850,
+     "guard": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "race",
+     "rival": "dot",
+     "say": ["Tick clicks his watch. \"New 'un beats Dot.\" Dot says the sun was in her eyes. It's raining."],
+     "text": "Beat Dot Fleet round the Three Nabs. Press the inn clock to start.",
+     "track": "Beat Dot round the Nabs"
+    },
+    {
+     "do": "talk",
+     "say": ["Fair do's. You've got legs. Bob'll want a go at them now."],
+     "text": "Talk to Dot after the race.",
+     "to": "dot",
+     "track": "Talk to Dot"
+    }
+   ]
+  },
+  "nab_joss": {
+   "accept": "See you at the clock.",
+   "act": 2,
+   "decline": "Not today.",
+   "finish": ["Champion's purse. And t'other stuff. I've nowt left to run for, so I'll have to start enjoying it."],
+   "giver": "joss",
+   "journal": "You beat Joss Tarn round the Three Nabs. Champion of the fells, till Tuesday at least.",
+   "name": "Joss's Round",
+   "offer": [
+    "Dot. Bob. Aye.",
+    "Fell champion nine year. Learnt off an old shinobi who learnt off a hare.",
+    "Clock. Round. Clock. Don't talk to me on t'way."
+   ],
+   "order": 1160,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
+    "quest:nab_bob"
+   ],
+   "reward": {
+    "gold": 1400,
+    "mats": {
+     "cinder": 6,
+     "crown_shard": 2
+    },
+    "xp": {
+     "agility": 1600,
+     "guard": 600,
+     "slaying": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "race",
+     "rival": "joss",
+     "say": ["Tick drops the watch. Joss touches the clock second and stares at it for a long while."],
+     "text": "Beat Joss Tarn round the Three Nabs. Press the inn clock to start.",
+     "track": "Beat Joss round the Nabs"
+    },
+    {
+     "do": "talk",
+     "say": ["Huh. Nine year. Well. Somebody had to, and I'm glad it weren't Bob."],
+     "text": "Talk to Joss after the race.",
+     "to": "joss",
+     "track": "Talk to Joss"
+    }
+   ]
+  },
+  "nab_rustlers": {
+   "accept": "I'll see to them.",
+   "act": 2,
+   "decline": "Count faster.",
+   "finish": ["Here's thi cut. T'sheep had a whip-round. They didn't. I did."],
+   "giver": "tick",
+   "journal": "You saw off four rustlers and boggarts for Tick. The sheep remain unimpressed.",
+   "name": "Counting Sheep",
+   "offer": [
+    "I time runners. I also count sheep. Somebody's been making t'second job very quick.",
+    "Rustlers on t'fells, and boggarts in t'bogs having what's left.",
+    "See off four of either. I'd go meself, but who'd hold t'watch?"
+   ],
+   "order": 1170,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 750,
+    "mats": {
+     "tonic": 2,
+     "wolf_fang": 3
+    },
+    "xp": {
+     "agility": 600,
+     "slaying": 750
+    }
+   },
+   "steps": [
+    {
+     "do": "kill",
+     "foes": ["rustler", "boggart"],
+     "need": 4,
+     "say": ["That's four. A ewe looks you dead in the eye and offers no thanks whatsoever."],
+     "text": "See off 4 Sheep Rustlers or Bog Boggarts on the fells.",
+     "track": "See off 4 rustlers or boggarts"
+    },
+    {
+     "do": "talk",
+     "say": ["Four. In good time, an' all. I had t'watch on thee."],
+     "text": "Tell Tick the fells are quieter.",
+     "to": "tick",
+     "track": "Tell Tick"
+    }
+   ]
+  },
+  "nab_tea": {
+   "accept": "I'll fetch it.",
+   "act": 2,
+   "decline": "Meat in tea? No.",
+   "finish": [
+    {
+     "else": "Walkers keep coming back for more. Some of 'em sideways.",
+     "if": [
+      ["flag:nab_tea=shared", "Bob wants the recipe. He's not having it. He can't even spell pot."]
+     ]
+    }
+   ],
+   "giver": "tick",
+   "journal": {
+    "else": "You brewed runner's tea with Tick and flogged it to walkers. Some have not come down.",
+    "if": [
+     ["flag:nab_tea=shared", "You brewed runner's tea with Tick and shared it round. Bob cried."]
+    ]
+   },
+   "name": "Runner's Tea",
+   "offer": [
+    "Nobody runs on an empty belly. Well, Bob does, and you've heard him.",
+    "I brew a runner's tea. Two roast meats, three marigold, two bogroot. Yes, meat. It's a strong tea.",
+    "Fetch us the makings and I'll show you what goes in the pot."
+   ],
+   "order": 1180,
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "reward": {
+    "gold": 700,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 600,
+     "cooking": 700
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "bogroot": 2,
+      "marigold": 3,
+      "meal_meat": 2
+     },
+     "say": ["Smashing. It's brewing. The spoon's standing up on its own, which is how you know."],
+     "text": "Bring Tick Clegg 2 roast meat, 3 marigold and 2 bogroot.",
+     "to": "tick",
+     "track": "Bring Tick the makings"
+    },
+    {
+     "choices": [
+      ["Share it out. A mug each.", "shared"],
+      ["Flog it at the inn door.", "sold"]
+     ],
+     "do": "choose",
+     "reply": {
+      "shared": ["Three mugs, three runners. Joss nods. Bob cries. Have a bottle for the road."],
+      "sold": ["Sold the lot to a party of walkers. They've gone up Pen Nab backwards. Your cut."]
+     },
+     "say": ["There's a full pot. Share it with the lads, or flog it to walkers? Your meat, your call."],
+     "text": "Tell Tick what to do with the runner's tea.",
+     "to": "tick",
+     "track": "Share the tea, or sell it"
     }
    ]
   },
@@ -27702,6 +28479,9 @@
    }
   },
   "land": {
+   "ARCH_A": "Vector2(546.0, 268.0)",
+   "ARCH_B": "Vector2(590.0, 268.0)",
+   "ARCH_GATE": "Vector2(568.0, 268.0)",
    "BASIN": "Vector2(24.0, 74.0)",
    "BASIN_AXES": "Vector2(12.0, 4.0)",
    "BIOMES": {
@@ -27795,6 +28575,16 @@
      "key": "Color(0.9098, 0.8627, 0.8392, 1.0)",
      "name": "Baht'at Moor"
     },
+    "nab": {
+     "alt": "boggart",
+     "amb": "Color(0.4941, 0.549, 0.5882, 1.0)",
+     "beast": "deer",
+     "foe": "rustler",
+     "fog": "Color(0.5569, 0.5882, 0.549, 1.0)",
+     "ground": "Color(0.3373, 0.3765, 0.2431, 1.0)",
+     "key": "Color(0.949, 0.9255, 0.8157, 1.0)",
+     "name": "The Three Nabs"
+    },
     "quarry": {
      "aid": "bonesetter",
      "amb": "Color(0.4667, 0.4431, 0.4314, 1.0)",
@@ -27841,6 +28631,11 @@
      "name": "Ballusbag"
     }
    },
+   "BOGS": [
+    ["Vector2(566.0, 244.0)", 7.0],
+    ["Vector2(584.0, 286.0)", 6.0],
+    ["Vector2(556.0, 300.0)", 6.5]
+   ],
    "BOOKY_NAMES": ["WELL BOOKY", "A BIT BOOKY", "LESS BOOKY", "FUCKING CHILLINGGGGG"],
    "BRIDGE": "Rect2(66.0, -6.0, 28.0, 6.0)",
    "BRIDGES": [
@@ -27932,6 +28727,20 @@
      "ranged": "caster",
      "scale": 1.1,
      "style": "duelist"
+    },
+    "boggart": {
+     "accent": "Color(0.6235, 0.8471, 0.6275, 1.0)",
+     "arche": 4,
+     "body": "Color(0.2431, 0.2902, 0.2196, 1.0)",
+     "dmg": 2.4,
+     "drop": "hide",
+     "hp": 1.5,
+     "level": 30,
+     "name": "Bog Boggart",
+     "resist": "frost",
+     "scale": 1.3,
+     "style": "brute",
+     "weak": "ember"
     },
     "bonesetter": {
      "accent": "Color(0.9412, 0.7843, 0.4706, 1.0)",
@@ -28144,6 +28953,20 @@
      "strikes": "ember",
      "style": "boss"
     },
+    "rustler": {
+     "accent": "Color(0.702, 0.2039, 0.1647, 1.0)",
+     "arche": 2,
+     "body": "Color(0.3529, 0.3216, 0.251, 1.0)",
+     "dmg": 2.2,
+     "drop": "hide",
+     "hp": 1.3,
+     "level": 27,
+     "name": "Sheep Rustler",
+     "resist": "ember",
+     "scale": 1.15,
+     "style": "duelist",
+     "weak": "frost"
+    },
     "seer": {
      "accent": "Color(0.749, 0.6, 1.0, 1.0)",
      "arche": 4,
@@ -28247,6 +29070,9 @@
    },
    "GATES": [-1.5708, -0.3896, -2.9442, 2.0217, 0.7069, 1.0721],
    "GATE_HALF": 0.1,
+   "HAWTON": "Vector2(524.0, 302.0)",
+   "HAWTON_R": 16.0,
+   "HAWTON_Y": 13.6,
    "HEAL": {
     "ashlands": "Color(0.3686, 0.3608, 0.2824, 1.0)",
     "brim": "Color(0.4549, 0.4706, 0.2431, 1.0)",
@@ -28256,6 +29082,7 @@
     "marsh": "Color(0.3608, 0.4314, 0.2275, 1.0)",
     "meadow": "Color(0.4314, 0.5412, 0.2431, 1.0)",
     "moor": "Color(0.4784, 0.3686, 0.5255, 1.0)",
+    "nab": "Color(0.4863, 0.6039, 0.3059, 1.0)",
     "quarry": "Color(0.4314, 0.4157, 0.2824, 1.0)",
     "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)",
     "strid": "Color(0.3059, 0.4784, 0.2745, 1.0)"
@@ -28303,6 +29130,13 @@
    "MIRE_Y": 0.35,
    "MOOR_RISE": 13.0,
    "MOOR_Z": 104.0,
+   "NABS": [
+    ["Vector2(538.0, 236.0)", 24.0, 15.0, "Whern Nab"],
+    ["Vector2(594.0, 232.0)", 21.0, 18.0, "Pen Nab"],
+    ["Vector2(598.0, 306.0)", 23.0, 13.0, "Ingle Nab"]
+   ],
+   "NAB_CLOCK": "Vector2(519.0, 296.0)",
+   "NAB_ROUND": ["Vector2(538.0, 236.0)", "Vector2(594.0, 232.0)", "Vector2(568.0, 268.0)", "Vector2(598.0, 306.0)"],
    "NODES": {
     "ashbloom": {
      "charges": 1,
@@ -28985,6 +29819,76 @@
      "type": "spot"
     },
     {
+     "id": "nab_fire",
+     "label": "Hawton Hearth",
+     "pos": "Vector2(527.0, 304.5)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "tick",
+     "label": "Tick",
+     "pos": "Vector2(521.5, 298.5)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "nab_clock",
+     "label": "The Clocking Inn",
+     "pos": "Vector2(519.0, 296.0)",
+     "r": 3.5,
+     "type": "spot"
+    },
+    {
+     "id": "dot",
+     "label": "Dot",
+     "pos": "Vector2(519.5, 310.5)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "bob",
+     "label": "Bob",
+     "pos": "Vector2(524.5, 310.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "joss",
+     "label": "Joss",
+     "pos": "Vector2(530.5, 309.0)",
+     "r": 2.5,
+     "type": "npc"
+    },
+    {
+     "id": "whern",
+     "label": "Whern Nab",
+     "pos": "Vector2(538.0, 236.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "pen",
+     "label": "Pen Nab",
+     "pos": "Vector2(594.0, 232.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "ingle",
+     "label": "Ingle Nab",
+     "pos": "Vector2(598.0, 306.0)",
+     "r": 5.0,
+     "type": "spot"
+    },
+    {
+     "id": "arches",
+     "label": "Batty Arches",
+     "pos": "Vector2(568.0, 268.0)",
+     "r": 6.0,
+     "type": "spot"
+    },
+    {
      "id": "desk",
      "label": "The Writing Desk",
      "pos": "Vector2(500.0, -4.0)",
@@ -29140,6 +30044,14 @@
      "Vector2(300.0, 262.0)",
      "Vector2(300.0, 318.0)",
      "Vector2(322.0, 330.0)"
+    ],
+    [
+     "Vector2(322.0, 330.0)",
+     "Vector2(380.0, 331.0)",
+     "Vector2(440.0, 328.0)",
+     "Vector2(490.0, 320.0)",
+     "Vector2(516.0, 308.0)",
+     "Vector2(524.0, 302.0)"
     ],
     ["Vector2(328.0, -28.0)", "Vector2(318.0, -70.0)", "Vector2(300.0, -100.0)", "Vector2(292.0, -114.0)"],
     [
@@ -29303,6 +30215,17 @@
      "scale": 0.97,
      "style": "duelist"
     },
+    "bob": {
+     "accent": "Color(0.8235, 0.2275, 0.1647, 1.0)",
+     "body": "Color(0.1725, 0.2078, 0.3412, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.1,
+     "style": "duelist"
+    },
     "branwell": {
      "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
      "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
@@ -29355,6 +30278,17 @@
       "plume": false
      },
      "scale": 1.0,
+     "style": "duelist"
+    },
+    "dot": {
+     "accent": "Color(0.851, 0.4549, 0.1686, 1.0)",
+     "body": "Color(0.2627, 0.3961, 0.298, 1.0)",
+     "over": {
+      "cape": 0.3,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.93,
      "style": "duelist"
     },
     "dunn": {
@@ -29439,6 +30373,17 @@
       "plume": false
      },
      "scale": 0.95,
+     "style": "duelist"
+    },
+    "joss": {
+     "accent": "Color(0.9373, 0.9059, 0.8235, 1.0)",
+     "body": "Color(0.2902, 0.2667, 0.3451, 1.0)",
+     "over": {
+      "cape": 0.4,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 1.02,
      "style": "duelist"
     },
     "kayleigh": {
@@ -29590,6 +30535,17 @@
       "plume": false
      },
      "scale": 0.92,
+     "style": "duelist"
+    },
+    "tick": {
+     "accent": "Color(0.851, 0.6431, 0.2549, 1.0)",
+     "body": "Color(0.4549, 0.3922, 0.298, 1.0)",
+     "over": {
+      "cape": 0.7,
+      "half_cape": false,
+      "plume": false
+     },
+     "scale": 0.96,
      "style": "duelist"
     },
     "titus": {
@@ -30610,11 +31566,13 @@
     "agnes": "Sister Agnes",
     "alchemist": "Sister Wren",
     "baz": "Shuttle Baz",
+    "bob": "Bob Cragg",
     "branwell": "Branwell",
     "butterfield": "Butterfield",
     "cath": "Cath",
     "currer": "Currer Bell",
     "daz": "Daz the Pedlar",
+    "dot": "Dot Fleet",
     "dunn": "Ledger Dunn",
     "elder": "Elder Maren",
     "ellis": "Ellis Bell",
@@ -30623,6 +31581,7 @@
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
     "jenny": "Queen Jenny",
+    "joss": "Joss Tarn",
     "kayleigh": "Kayleigh",
     "ketch": "Brother Ketch",
     "kyle": "Our Kyle",
@@ -30638,6 +31597,7 @@
     "shep": "Shep Arkwright",
     "shipton": "Mam Shipton",
     "smith": "Brannoc the Smith",
+    "tick": "Tick Clegg",
     "titus": "Titus Brass",
     "tup": "Mad Tup",
     "tyler": "Tyler",

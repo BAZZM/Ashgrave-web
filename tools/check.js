@@ -1426,6 +1426,19 @@ scenario('walk', "a clan camp's height: the stairs, the fighting step behind sto
   return { ok, notes };
 });
 
+// The Three Nabs have no climb either: the test is the fell race (nab_bot.gd, docs/NABS.md).
+scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, a cairn out of turn and a stopped clock count for nothing, the round is run mark by mark and won against Dot with the best time kept and Agility paid, and the road and places are reached', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^NAB done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--nab-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^NAB \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no NAB done within 240s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 23 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
 scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
   const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };
@@ -2842,7 +2855,7 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
 }, true);
 
 // The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
-for (const [set, what, count = 4] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3]]) {
+for (const [set, what, count = 4] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3]]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;

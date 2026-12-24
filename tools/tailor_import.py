@@ -192,6 +192,16 @@ WEAR = {
                       dyes="skin:1E1C22 robe_charcoal:16151A cloth_soot:101014 iron_dark:3A3840 iron_grey:5A5860 leather:2A262C "
                            "bone_ivory:CFC4A8 blood_dark:FFB347 ember:FFB347",
                       default_build=dict(bulk=1.1, heavy=.7, broad=1.1, thick_arms=1.0)),
+    # The Three Nabs (docs/NABS.md): a sheep rustler in fell green with a stolen fleece's cream, and the boggart of the
+    # peat, moss and bog water from mask to foot.
+    "rustler": whole("slinger_hood", "bandit", feet="tabi_waraji", under=SHINS, hands="", weapon="wakizashi", offhand="", scale=1.0,
+                     dyes="cloth_navy:3E4A30 cloth_slate:56603E robe_charcoal:2E3426 leather:6B5540 cloth_bone:E8E2D2 blood_dark:B3342A "
+                          "cloth_soot:"+SOOT,
+                     default_build=dict(lean=.7, narrow_waist=.2)),
+    "boggart": whole("komainu_brute", "brute", SLEEVE, weapon="gravemaul", offhand="", scale=1.1,
+                     dyes="skin:3E4A38 robe_charcoal:2E2A26 cloth_soot:26241F iron_dark:4A5440 iron_grey:6E7A3E leather:3A3428 "
+                          "bone_ivory:B9B5A8 blood_dark:9FD8A0 ember:9FD8A0",
+                     default_build=dict(bulk=1.0, heavy=.9, broad=.9, thick_arms=.8)),
     # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
     "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
@@ -294,6 +304,12 @@ TOWN = {
     "npc_acton": ("weaver", "kerchief", BELLS, "cloth_slate:77808C cloth_navy:3A4150 cloth_bone:EFE7D2"),
     "npc_branwell": ("shop", "", BELLS, "cloth_navy:7A302A cloth_slate:3A3436 cloth_bone:B08A3E hair:A3442B"),
     "npc_cath": ("weaver", "", BELLS, "cloth_slate:DCE4EA cloth_navy:B9C8D4 cloth_bone:F2EFE4 leather:D9DEE0 skin:C8D4DE hair:E8ECEF"),
+    # Hawton: the timekeeper in inn-keeper's brown with a paper-white apron, and the three runners in short kit, each with
+    # a headband of their own colour (Dot's red, Bob's indigo, Joss's gold).
+    "npc_tick": ("shop", "", BELLS, "cloth_navy:6A5A48 cloth_slate:3A3436 cloth_bone:EFE7D2"),
+    "npc_dot": ("farmer", "hachimaki", SHORT, "cloth_slate:D9D2BE cloth_navy:5A5348 cloth_bone:B3342A hair:3A2A2A"),
+    "npc_bob": ("farmer", "hachimaki", SHORT, "cloth_slate:8C8468 cloth_navy:3A3436 cloth_bone:2C3557"),
+    "npc_joss": ("farmer", "hachimaki", SHORT, "cloth_slate:4E5A4C cloth_navy:2A2C38 cloth_bone:E0B040"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -320,6 +336,10 @@ NEW_FACES = {
     "npc_acton": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.4, narrow_waist=.3), scale=.93),
     "npc_branwell": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.97),
     "npc_cath": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.6), scale=.98),
+    "npc_tick": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_white__hobb"], default_build=dict(heavy=.6, broad=.3), scale=.98),
+    "npc_dot": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.4), scale=.9),
+    "npc_bob": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.7), scale=1.0),
+    "npc_joss": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.9, thick_arms=.2), scale=1.04),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by

@@ -1,0 +1,150 @@
+extends "res://scripts/edge_bot.gd"
+## ---- The Three Nabs' pictures and walks (docs/NABS.md, overworld_nab.gd, nab_race.gd), beside Howarth Edge's (edge_bot.gd,
+## whose moves it uses) and the Delf's (delf_bot.gd, which loads this). `--autoplay=gather --delf-test --nab-shot=N` holds
+## picture N. `--nab-test` instead proves the hills can be walked up, a bog slows a runner, runs the round against the
+## rival and wins, checks a cairn out of turn does not count, that a stopped clock counts for nothing and that foes leave
+## a runner be, walks the road and looks at every place, printing "NAB <name> ok=..." and "NAB done".
+
+## [name, camera, looking at, hero, hero's turn in degrees], heights over the ground under each.
+const NAB_PICS := [
+	["green", Vector3(534, 4.0, 314), Vector3(516, 2.5, 296), Vector2(524, 301), 40.0],
+	["clock", Vector3(526, 2.4, 300), Vector3(518, 2.2, 295), Vector2(521.5, 296.5), 60.0],
+	["arches", Vector3(560, 3.0, 292), Vector3(568, 6.0, 268), Vector2(566, 280), 0.0],
+	["whern", Vector3(528, 3.5, 248), Vector3(540, 1.5, 236), Vector2(536, 239), -40.0],
+	["pen_view", Vector3(600, 5.0, 226), Vector3(560, -8.0, 280), Vector2(593, 235), 150.0],
+	["bog", Vector3(574, 3.0, 252), Vector3(566, 0.0, 244), Vector2(569, 247), 40.0],
+	["over", Vector3(540, 110, 338), Vector3(562, 0, 268), Vector2(524, 301), 0.0],
+	["ingle", Vector3(588, 3.5, 318), Vector3(600, 1.5, 306), Vector2(596, 309), -40.0],
+]
+
+
+func _say(name: String, ok: bool, kv := "") -> void:
+	print("NAB %s ok=%s %s" % [name, ok, kv])
+
+
+func run() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--nab-shot="):
+			var s: Array = NAB_PICS[int(a.trim_prefix("--nab-shot="))]
+			await _view(s)
+			return
+	await _nab_walks()
+	print("NAB done")
+	ow.get_tree().quit()
+
+
+func _view(s: Array) -> void:
+	await _go(s[3], deg_to_rad(s[4]))
+	for i in 20:
+		bots._ar_step(DT, Vector2.ZERO)
+	_no_foes()
+	if Array(OS.get_cmdline_user_args()).has("--nab-run"):
+		(ow.get_node("NabRace") as Node).clock()
+	var from: Vector3 = s[1]
+	var to: Vector3 = s[2]
+	from.y += Land.walk_height(from.x, from.z)
+	to.y += Land.walk_height(to.x, to.z)
+	ow.hud.visible = false
+	while true:
+		ow.sky._day = 0.25
+		ow.mover._cam_done = true
+		ow.cam.position = from
+		ow.cam.look_at(to)
+		ow.cam.fov = 62.0
+		await bots._ar_frame()
+
+
+## Run to `to` with the race's clock stepped by the robot's own steps, so the time is the walk's and not the frames'.
+func _run_to(to: Vector2, limit: float, race: Node) -> bool:
+	var t := 0.0
+	while t < limit:
+		var v: Vector2 = to - Vector2(ow.hero_pos.x, ow.hero_pos.z)
+		if v.length() < 1.2:
+			race.tick(DT)
+			return true
+		ow.cam_yaw = atan2(-v.x, -v.y)
+		bots._ar_step(DT, Vector2(0, -1))
+		race.tick(DT)
+		t += DT
+		if int(t / DT) % 4 == 0:
+			await bots._ar_frame()
+	return false
+
+
+func _wait(frames: int) -> void:
+	for k in frames:
+		bots._ar_step(DT, Vector2.ZERO)
+		await bots._ar_frame()
+
+
+func _nab_walks() -> void:
+	await _go(Land.NAB_CLOCK + Vector2(2.0, 1.0))
+	var race: Node = ow.get_node_or_null("NabRace")
+	_say("race", race != null)
+	if race == null:
+		return
+	Run.data["nab_race"] = {"best": 0.0, "beat": []}
+	# Every hill can be walked up from the green, and its cairn stands on top.
+	for n: Array in Land.NABS:
+		await _go(Land.HAWTON + Vector2(14.0, -20.0))
+		var up := await _along([n[0] + Vector2(-1.5, 0.0)], 40.0)
+		_say("up_" + String(n[3]).to_snake_case(), up and ow.hero_pos.y > Land.HAWTON_Y + float(n[2]) * 0.8, "y=%.1f at=%.1f,%.1f" % [ow.hero_pos.y, ow.hero_pos.x, ow.hero_pos.z])
+	# A bog slows a runner: the same six seconds of running cover less ground in it than beside it.
+	var bog: Array = Land.BOGS[0]
+	var far := [0.0, 0.0]
+	for k in 2:
+		var from: Vector2 = bog[0] + Vector2(-float(bog[1]) + 1.0, 0.0 if k == 0 else float(bog[1]) + 6.0)
+		await _go(from, -PI * 0.5)
+		var t := 0.0
+		while t < 1.2:
+			ow.cam_yaw = -PI * 0.5
+			bots._ar_step(DT, Vector2(0, -1))
+			t += DT
+		far[k] = ow.hero_pos.x - from.x
+	_say("bog_slows", far[0] > 1.0 and far[0] < far[1] * 0.75, "in_bog=%.1f beside=%.1f" % [far[0], far[1]])
+	# A cairn out of turn does not count, and a clock stopped early counts for nothing.
+	await _go(Land.NAB_CLOCK + Vector2(2.0, 1.0))
+	race.clock()
+	_say("clock_runs", race.running and ow.get_meta("racing", false) and race._fig != null, "rival=%d" % race.rival)
+	await _go(Land.NAB_ROUND[1] + Vector2(-1.5, 0.0))
+	await _wait(10)
+	_say("out_of_turn", race.next == 0, "next=%d" % race.next)
+	await _go(Land.NAB_CLOCK + Vector2(2.0, 1.0))
+	race.clock()
+	_say("stopped", not race.running and not ow.get_meta("racing", false) and (Run.data.nab_race.beat as Array).is_empty() and float(Run.data.nab_race.best) == 0.0)
+	# The round, on foot at a run, against Dot: every mark in turn, home before her, the best time kept.
+	var before := Run.skill_xp("agility")
+	race.manual = true
+	race.clock()
+	var line: Array = []
+	for p: Vector2 in Land.NAB_ROUND:
+		line.append(p + Vector2(-1.5, 0.0))
+	line.append(Land.NAB_CLOCK + Vector2(1.0, 0.5))
+	var marks := 0
+	for i in line.size():
+		_no_foes()
+		var got := await _run_to(line[i], 60.0, race)
+		marks += int(got and (race.next == i + 1 or not race.running))
+	race.manual = false
+	await _wait(10)
+	var s: Dictionary = Run.data.nab_race
+	_say("round", marks == line.size() and not race.running, "marks=%d t=%.1f" % [marks, race.t])
+	_say("beat_dot", (s.beat as Array).has("dot") and float(s.best) > 20.0 and float(s.best) < race._len / 7.0, "best=%.1f hers=%.1f" % [float(s.best), race._len / 7.0])
+	_say("agility_paid", Run.skill_xp("agility") > before, "xp=%d" % (Run.skill_xp("agility") - before))
+	_say("next_rival", race.against() == 1)
+	for r in Land.ROADS.size():
+		var road: Array = Land.ROADS[r]
+		if road[-1].y > Land.Z_MAX and road[-1].x > Land.EDGE_X:
+			await _road(r, road)
+	for pl in Land.PLACES:
+		if pl.pos.y < Land.Z_MAX or pl.pos.x < Land.EDGE_X:
+			continue
+		await _go(pl.pos)
+		var spots := 0
+		for i in 48:
+			var q: Vector2 = pl.pos + Vector2.from_angle(TAU * i / 16.0) * (1.4 + 0.3 * int(i / 16.0))
+			if ow.mover.is_free(Vector3(q.x, 0, q.y)):
+				_put(q, -INF, pl.pos - q)
+				bots._ar_step(DT, Vector2.ZERO, true)
+				spots += int(ow.near.get("id", "") == pl.id)
+		_say("place_" + String(pl.id), spots > 0, "spots=%d/48" % spots)

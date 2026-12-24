@@ -155,10 +155,10 @@ func _walks() -> void:
 	Run.data.quests.erase("edge_ghost")
 	for r in Land.ROADS.size():
 		var road: Array = Land.ROADS[r]
-		if road[-1].y > Land.Z_MAX:
+		if road[-1].y > Land.Z_MAX and road[-1].x < Land.EDGE_X:
 			await _road(r, road)
 	for pl in Land.PLACES:
-		if pl.pos.y < Land.Z_MAX:
+		if pl.pos.y < Land.Z_MAX or pl.pos.x > Land.EDGE_X:
 			continue
 		await _go(pl.pos)
 		var spots := 0

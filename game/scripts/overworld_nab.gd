@@ -16,7 +16,7 @@ const REED := Color("#6E7A3E")
 const LIME := Color("#B9B5A8")
 
 ## ---- Hawton's houses, [x, z, quarter turns, width, depth, height]: the inn first, then the cottages round the green.
-const HOUSES := [[512.0, 297.0, 1, 10.0, 7.0, 5.6], [510.5, 311.5, 1, 6.6, 6.0, 5.0], [536.0, 291.0, 0, 7.0, 6.0, 5.0], [538.0, 311.0, 2, 7.0, 6.0, 5.0]]
+const HOUSES := [[512.0, 297.0, 1, 10.0, 7.0, 5.6], [508.5, 319.5, 1, 6.6, 6.0, 5.0], [536.0, 291.0, 0, 7.0, 6.0, 5.0], [538.0, 311.0, 2, 7.0, 6.0, 5.0]]
 ## ---- The viaduct: how many arches, how high the deck's underside stands over ARCH_A's ground, the piers' size.
 const ARCHES := 5
 const DECK := 11.0

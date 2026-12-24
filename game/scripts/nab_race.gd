@@ -10,7 +10,7 @@ const Kit := preload("res://scripts/overworld_kit.gd")
 
 ## Who runs, in order, and their pace in metres a second along the line (a run is 9.5, a sprint 12.5; the hills, the
 ## bogs and the turns cost the hero some of that).
-const RIVALS := [["dot", 7.2], ["bob", 8.4], ["joss", 9.6]]
+const RIVALS := [["dot", 7.0], ["bob", 8.2], ["joss", 9.2]]
 const NEAR := 4.5           # how close counts as rounding a cairn or the arch
 const GIVE_UP := 240.0      # seconds: a round left this long is over
 const FAR := 190.0          # further from Hawton than this, the round is abandoned
@@ -26,6 +26,7 @@ var _fig_d := 0.0
 var _beacon: MeshInstance3D
 var _line: Array = []
 var _len := 0.0
+var manual := false
 
 
 func _ready() -> void:
@@ -79,6 +80,12 @@ func clock() -> void:
 
 
 func _process(delta: float) -> void:
+	if not manual:
+		tick(delta)
+
+
+## One step of the clock. The test robot, which walks faster than the frames come, calls it itself (`manual`).
+func tick(delta: float) -> void:
 	if not running:
 		return
 	t += delta
@@ -94,9 +101,7 @@ func _process(delta: float) -> void:
 		if here.distance_to(to) < NEAR:
 			next += 1
 			Sfx.ui("spell_ward")
-			var ahead := _fig_d / float(RIVALS[rival][1]) - t  # seconds the rival has in hand at this point of the line
-			var mine := _along(next)
-			ahead = (_fig_d - mine) / float(RIVALS[rival][1])
+			var ahead := (_fig_d - _along(next)) / float(RIVALS[rival][1])  # seconds the rival has in hand at this mark
 			Run.captions.append("%s at %s. %s is %s. %s" % [_mark(next - 1), _time(t), _name(rival),
 				("%.0f s ahead" % ahead) if ahead > 0.5 else (("%.0f s behind" % -ahead) if ahead < -0.5 else "level with you"),
 				("Next: %s." % _mark(next)) if next < Land.NAB_ROUND.size() else "Now back to the clock."])
