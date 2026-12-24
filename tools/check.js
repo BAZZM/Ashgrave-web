@@ -15,7 +15,7 @@
 // AG_QUALITY=safe|full plays every client at that level, SOAK_CYCLES=N lengthens `perf-soak`.
 //
 // Options: --jobs=N (scenarios run at once, default 1), --verbose (print every game
-// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --shots=DIR (probe).
+// console line), --viewport=WxH (default 320x180), --dpr=N (device pixel ratio, default 1), --timeout=SECONDS (probe length), --until=REGEX (end the probe at this line), --shots=DIR (probe).
 //
 // Needs Playwright with Chromium (as smoke.js) and, for the relay,
 // `npm install` in tools/ (aedes and ws). Uses software WebGL, so the game runs
@@ -53,9 +53,10 @@ async function loadRelayPackages() {
   }
 }
 
-const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, list: false };
+const opts = { dpr: 1, jobs: 1, rig: false, verbose: false, viewport: '320x180', timeout: 300, probe: null, until: null, list: false };
 const names = [];
-for (let i = 2; i < process.argv.length; i++) {
+// Required by another tool (tools/dungeon_log.js), the arguments are that tool's.
+for (let i = 2; require.main === module && i < process.argv.length; i++) {
   const a = process.argv[i];
   if (a === '--verbose') opts.verbose = true;
   else if (a === '--list') opts.list = true;
@@ -66,6 +67,7 @@ for (let i = 2; i < process.argv.length; i++) {
   else if (a.startsWith('--shots=')) opts.shots = a.slice(8);
   else if (a.startsWith('--viewport=')) opts.viewport = a.slice(11);
   else if (a.startsWith('--timeout=')) opts.timeout = Number(a.slice(10));
+  else if (a.startsWith('--until=')) opts.until = new RegExp(a.slice(8));
   else if (a.startsWith('--dpr=')) opts.dpr = Number(a.slice(6));
   else if (a.startsWith('-')) { console.error(`unknown option ${a}`); process.exit(2); }
   else names.push(a);
@@ -364,7 +366,7 @@ class Client {
       this.lines.push(text);
       const wasDone = this.done;
       if (this.stopRe && this.stopRe.test(text)) this.done = true;
-      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^SOAK/.test(text) ? 50000 : 200)}`);
+      if (opts.verbose && !/^Blocked call to navigator\.vibrate|^The AudioContext/.test(text)) console.log(`  [${this.label} ${((Date.now() - this.t0) / 1000).toFixed(0)}s] ${text.slice(0, /^(SOAK|GROUP)/.test(text) ? 50000 : 200)}`);
       // Noise that is the browser's business: an unreachable relay, and vibration before a tap.
       if (wasDone) return;
       if (/^WebSocket connection to|^Blocked call to navigator\.vibrate/.test(text)) return;
@@ -453,8 +455,8 @@ async function waitUntil(clients, done, seconds) {
 const scenarios = [];
 // `--quick`: the checks that catch most breakage in about 5 minutes (load, fights, the pins, download size, two-player,
 // the figures and the fallback look). Names given with --quick are run as well.
-const QUICK = ['load', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'pin-content', 'pin-figures',
-  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic'];
+const QUICK = ['load', 'hall-find', 'duel-win', 'duel-loss', 'duel-deflect', 'duel-lock', 'duel-slam', 'duel-pack', 'duel-group', 'duel-group-heal', 'duel-group-hex', 'pin-content', 'pin-figures',
+  'pin-hud', 'pin-scenes', 'budget', 'pvp', 'rig', 'classic', 'hall-test', 'gear'];
 function scenario(name, describe, run, slow = false) { scenarios.push({ name, describe, run, slow }); }
 
 function errorNotes(clients) {
@@ -488,11 +490,11 @@ async function solo(ctx, { args, finish, fail, seconds, verify, heroIsRig }) {
     const bad = hl.find((l) => !/ hero=rig\b/.test(l));
     if (!hl.length || bad) { ok = false; notes.push(`the hero is not the rig: ${bad || 'no LAND/WORLD line'}`); }
   }
-  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, 150)}`));
+  notes.push(...c.lines.filter((l) => GAME_LINE.test(l)).slice(-3).map((l) => `saw: ${l.slice(0, /^GROUP/.test(l) ? 1200 : 150)}`));
   return { ok, notes };
 }
 
-const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK)/;
+const GAME_LINE = /^(LAND|WORLD|HERO|TOUR|RESULT|GROUP|GATHER|PVP|ACT1|ACT2|QSAVE|WAR|ENDING|SPAREFLAG|A3CHECK|HALL)/;
 const lineOf = (lines, re) => lines.find((l) => re.test(l));
 
 // ---- 1. load
@@ -538,6 +540,23 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   args: ['--autoplay=x', '--wild=bandit', '--equip=hunters_bow,ember_bolt', '--skills=20'], finish: /^RESULT /, seconds: 150,
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
+
+scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then duels where a bot bleeds, burns, mends, takes a blow on a paper double and wards, and where thorns, a mirror, a snare and a keen edge do their work', async (ctx) => {
+  const wants = [
+    [['--autoplay=gather', '--gear-test'], /^GEARTEST DONE/, (lines) => {
+      const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
+      return bad.length ? bad.slice(0, 4).join(' | ') : (lines.some((l) => /^GEARTEST DONE fails=0$/.test(l)) && lines.filter((l) => /^GEARTEST ok/.test(l)).length > 30 ? null : 'the rules did not all run');
+    }],
+    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.9', '--equip=unwritten_pair,heron_kasa,heron_robe,heron_lily', '--fx=bleed,double,frost_ward'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX mended=(?!0\.0 )\S+ bled=[1-9].* doubles=[1-9].* warded=[1-9]/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.6', '--fx=thorns,mirror,snare,keen,steady,shock'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX .* (thorned=(?!0\.0 )\S+ .*|snared=[1-9]\d* .*|keen=[1-9])/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+    [['--autoplay=perfect', '--wild=thirteenth', '--skills=18', '--fx=mirror'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX .* mirrored=(?!0\.0 )\S+/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+  ];
+  const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));
+  return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
+});
 
 scenario('duel-deflect', 'a bot sends an archer\'s arrows back (perfect deflects) and wins', (ctx) => solo(ctx, {
   args: ['--autoplay=perfect', '--wild=poacher', '--skills=20'], finish: /^RESULT /, seconds: 150,
@@ -595,10 +614,136 @@ scenario('duel-pack', 'a duel against several foes at once runs to a result', (c
   args: ['--autoplay=x', '--wild=thrall', '--pack=2', '--skills=20'], finish: /^RESULT /, seconds: 180,
 }));
 
+// A group fight (duel_group.gd, docs/GROUP_FIGHTS.md): every member strikes, the bot answers flanks' blades toward them and
+// sends shots back. Tick combat, so that the bot's timing does not hang on the frame rate; then the same on the plain clock,
+// with a flank weak enough to die of its own arrow, and four foes held to two by a law. `flank=` counts the flanks' beats alone.
+function groupLine(lines) {
+  const l = lineOf(lines, /^GROUP /);
+  if (!l) return null;
+  const pairs = (key) => Object.fromEntries((new RegExp(`(?:^| )${key}=(\\S+)`).exec(l) || ['', ''])[1].split(',').filter((x) => x.includes(':')).map((x) => x.split(':')).map(([k, v]) => [k, Number(v)]));
+  const from = /(?: )from=(\S+)/.exec(l)[1].split(',').map((x) => Number(x.split(':')[1]));
+  const num = (key) => Number(new RegExp(` ${key}=([\\d.]+)`).exec(l)[1]);
+  return { line: l, from, flank: pairs('flank'), num, mend: pairs('mend'), landed: pairs('landed'), cut: pairs('cut'), mire: pairs('mire'), plays: pairs('plays') };
+}
+// Steps of a group scenario: [name, args, want(g, lines) -> what is wrong or null]; the bot plays each to a result.
+async function groupRuns(ctx, runs) {
+  const notes = [];
+  for (const [name, args, want] of runs) {
+    const res = await solo(ctx, { args: [...(args.some((a) => a.startsWith('--autoplay=')) ? [] : ['--autoplay=x']), ...args], finish: /^RESULT /, seconds: 150,
+      verify: (lines) => {
+        const g = groupLine(lines);
+        if (!g) return 'no GROUP line';
+        const foes = /foes=(\d+)/.exec(lineOf(lines, /^RESULT /));
+        return want(g, lines) || (/ result=win /.test(g.line) && Number(foes[1]) !== g.from.length ? `won, but ${foes[1]} kills banked of ${g.from.length}` : null);
+      } });
+    notes.push(...res.notes.map((n) => `${name}: ${n}`));
+    if (!res.ok) return { ok: false, notes };
+  }
+  return { ok: true, notes };
+}
+scenario('duel-group', 'a mixed party fights at once: every member strikes, a flank is parried, a shot is sent back, a flank dies of one, a law caps the party, a fallen foe is revived', async (ctx) => {
+  const runs = [
+    ['mixed', ['--party=striker:brute,archer:poacher,striker:brute', '--skills=12', '--combat=tick', '--tickseed=5'], (g) =>
+      (g.from.length !== 3 || g.from.some((n) => n < 1) ? 'a member of the party never struck' : null)
+      || (g.flank.parry + g.flank.perfect < 1 ? 'no flank blade was parried' : null)
+      || (g.flank.deflect < 1 ? 'no flank shot was deflected' : null)
+      || (g.num('mingap') < 0.5 ? 'two beats landed too close together' : null)],
+    ['shot kill', ['--party=keeper,poacher', '--skills=20', '--flankhp=0.02'], (g) => (g.num('shotkills') < 1 ? 'no flank died of its own shot' : null)],
+    ['law', ['--party=thrall,thrall,thrall', '--skills=20', '--law=party:2'], (g) => (g.from.length !== 2 ? 'the party law was not kept' : null)],
+    ['revive', ['--party=thrall,poacher,thrall', '--skills=12', '--revive=0', '--combat=tick', '--tickseed=5'], (g, lines) => (lines.some((l) => /^REVIVED 0/.test(l)) ? null : 'the first foe to fall never stood up again')],
+  ];
+  return groupRuns(ctx, runs);
+});
+
+// The healer (duel_roles.gd): a chant left alone heals; one is broken by the sidearm, which flies at the healer by itself; one by
+// turning on the healer and cutting it.
+scenario('duel-group-heal', 'a healer mends its ally; the sidearm breaks a chant; so does turning on the healer', (ctx) => {
+  const tick = ['--combat=tick', '--tickseed=3', '--law=play_first:0.5'];
+  return groupRuns(ctx, [
+    ['mended', ['--party=brute,mender', '--skills=8', '--botheal=0', ...tick], (g) => (g.mend.done < 1 || g.mend.healed < 1 ? 'no mend was completed' : null)],
+    ['sidearm', ['--party=brute,mender', '--skills=12', '--botheal=1', '--equip=throwing_knives', ...tick], (g) =>
+      (g.mend.broken < 1 ? 'no chant was broken' : null) || (g.mend.done > 0 ? 'a mend was completed all the same' : null)],
+    ['faced', ['--party=brute,mender', '--skills=12', '--botheal=1', ...tick], (g) =>
+      (g.num('switches') < 1 ? 'the bot never turned on the healer' : null) || (g.mend.broken < 1 ? 'no chant was broken' : null)],
+  ]);
+});
+
+// The hexer: each seal, landed alone (`--seal=`), does what it says, and one is cut by a swipe down.
+scenario('duel-group-hex', 'each seal lands and does its work: Bind refuses the sealed parry, Mire stops the dodge refill, Veil hides the guides; a seal is cut', (ctx) => {
+  const run = (seal, ...args) => [`--seal=${seal}`, '--party=gaz,hexer', '--skills=30', '--combat=tick', '--tickseed=3', '--law=seal_rest:1', ...args];
+  return groupRuns(ctx, [
+    ['bind', run('bind', '--botseal=1', '--botforget'), (g) => (g.landed.bind < 1 ? 'Bind never landed' : null) || (g.num('refused') < 1 ? 'the sealed parry was not refused' : null)],
+    ['mire', run('mire', '--botseal=1', '--botspend'), (g) => (g.landed.mire < 1 ? 'Mire never landed' : null)
+      || (g.mire.short < 1 ? 'the hero was never short of a dodge under Mire' : null) || (g.mire.refill > 0 ? 'dodges refilled under Mire' : null)],
+    ['veil', run('veil', '--botseal=1'), (g, lines) => (g.landed.veil < 1 ? 'Veil never landed' : null) || (lines.some((l) => /^VEILED /.test(l)) ? null : 'the guides were not told to hide')],
+    ['cut', run('veil'), (g) => (g.cut.veil < 1 ? 'no seal was cut' : null) || (g.landed.veil > 0 ? 'a seal landed on a bot that cuts them all' : null)],
+  ]);
+});
+
 scenario('duel-tower', 'a tower guardian duel (floor 1) runs to a result', (ctx) => solo(ctx, {
   args: ['--autoplay=x', '--kind=guardian', '--floor=1'], finish: /^RESULT /, seconds: 180,
   verify: expectResult(/^RESULT \w+ The Cinder Warden /),
 }));
+
+// The camera fit (duel_fit.gd): every foe stands whole on the screen, its head and headgear under the name panel.
+// The first client starts a duel with the Abbess, then faces each foe in turn (`--fit-tour`, duel_bot.gd), at 16:9, and
+// is resized to a narrow window on the last; the second is a tall window from the start. FIT_SHOTS=DIR keeps a picture
+// of each (FIT_VIEW=WxH sets the first client's window and drops the second, FIT_KEYS=a,b,c its foes, FIT_CLOSE=a,b the
+// foes also shot close, FIT_ARGS how the duel is reached in place of --autoplay=idle --wild=, for one in the world).
+const FIT_FOES = ('abbess,king,jamsheed,guardian1,guardian2,guardian3,guardian4,guardian5,gaz,precentor,raider,' +
+  'brute,keeper,seer,pyre,wight,bandit,hexer,thrall,poacher,mender,herbalist,chanter,bonesetter,sutra,tender,elite1,elite2,elite3,elite4,elite5').split(',');
+scenario('duel-fit', 'every tall foe stands whole on the screen in a duel: head under the name panel, feet in view; an ordinary one keeps the normal framing', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  const shots = process.env.FIT_SHOTS;
+  const size = (s, d) => { const [width, height] = (s || d).split('x').map(Number); return { width, height, dpr: 1 }; };
+  const keys = process.env.FIT_KEYS ? process.env.FIT_KEYS.split(',') : FIT_FOES;
+  const close = (process.env.FIT_CLOSE ?? 'abbess,king,jamsheed,guardian4,wight').split(',').filter((k) => keys.includes(k));
+  const runs = [['wide', size(process.env.FIT_VIEW, '640x360'), keys, { width: 817, height: 645 }],
+    ['narrow', size(null, '390x844'), ['abbess', 'king', 'jamsheed', 'thrall'], null]];
+  if (process.env.FIT_VIEW) runs.pop();
+  for (const [label, view, foes, then] of runs) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(label, view);
+    const how = process.env.FIT_ARGS ? process.env.FIT_ARGS.split(' ') : ['--autoplay=idle', `--wild=${foes[0]}`];
+    await c.start(ctx.base, [...how, `--fit-tour=${foes.join(',')}`, ...(label === 'wide' && close.length ? [`--fit-close=${close.join(',')}`] : []), `--fit-hold=${shots ? 6 : 0.3}`], [relay.url]);
+    let taken = 0;
+    const end = Date.now() + 600 * 1000;
+    while (Date.now() < end && !c.find(/^FITTOUR done/) && !c.errors.length) {
+      await sleep(250);
+      if (!shots) continue;
+      const due = c.lines.filter((l) => /^(FITCHECK \S+ shot=home|FITVIEW) /.test(l));
+      while (taken < due.length) {
+        const [, key, shot] = /foe=(\w+) shot=(\w+)/.exec(due[taken++]);
+        await sleep(600);
+        fs.mkdirSync(shots, { recursive: true });
+        await c.page.screenshot({ path: path.join(shots, `${key}-${view.width}x${view.height}${shot === 'home' ? '' : `-${shot}`}.png`) }).catch(() => {});
+      }
+    }
+    if (then && !c.errors.length) {
+      await c.page.setViewportSize(then);
+      await waitUntil([c], () => c.find(/^FITTOUR resized/), 90);
+    }
+    notes.push(...errorNotes([c]));
+    const lines = c.lines.filter((l) => /^FITCHECK /.test(l));
+    const want = foes.length + (label === 'wide' ? 5 * close.length : 0) + (then ? 1 : 0);
+    if (lines.length !== want) { ok = false; notes.push(`${label}: wanted ${want} FITCHECK lines, saw ${lines.length}`); }
+    const bad = [];
+    lines.forEach((l, i) => {
+      const kv = Object.fromEntries(l.split(' ').slice(1).map((p) => p.split('=')));
+      // Under the panel (or, in the finisher, the cinematic bar) by most of the margin (3% of the screen; the fit aims at
+      // all of it), feet on the screen; and no step back for a foe of ordinary height. A punch only has to clear it.
+      const margin = kv.shot === 'punch' ? 0.02 : 0.025;
+      const good = Number(kv.height) > 1 && Number(kv.top_px) >= Number(kv.panel_px) + margin * Number(kv.screen_px) &&
+        Number(kv.feet_px) <= Number(kv.screen_px) && (kv.foe !== 'wight' || Number(kv.cam_tall) === 0);
+      if (!good) { ok = false; bad.push(l); }
+      if (kv.shot === 'home') notes.push(`${good ? 'ok ' : 'BAD'} ${label}${then && i === lines.length - 1 ? ' resized' : ''}: ${l.slice(9)}`);
+    });
+    notes.push(`${label}: ${lines.length - bad.length} of ${lines.length} shots whole${bad.map((l) => `\n        BAD ${l}`).join('')}`);
+    await c.close();
+  }
+  return { ok, notes };
+}, true);
 
 // ---- 2b. tower walls (world_bot.gd): the tower opens directly (--shot-when=towermap
 // with no --shot only routes the land to the tower) and the bot works in logic steps.
@@ -1043,6 +1188,28 @@ scenario('agility', 'world movement: run, sprint, turns, dash and its limits mat
   return { ok: ok && c.errors.length === 0, notes };
 }, true);
 
+// ---- 4b1. the hero stands straight after a win: `--autoplay=gather --facing-test=WEAPON` (game/scripts/facing_bot.gd).
+// The spinning killing blows (twin blades, greatsword) turn the skeleton's root bone; cut short by the next clip, the
+// turn stayed on the hero for good.
+scenario('duel-facing', 'after each weapon family\'s killing blow the hero stands, and then walks, facing straight ahead', async (ctx) => {
+  const one = async ([weapon, family]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(family);
+    c.stopRe = /^FACING (done|fail)/;
+    await c.start(ctx.base, ['--autoplay=gather', `--facing-test=${weapon}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^FACING (done|fail)/), 180);
+    const notes = errorNotes([c]);
+    if (r !== 'ok') notes.push(`${family}: no FACING done within 180s (${r})`);
+    const fail = c.find(/^FACING fail/);
+    if (fail) notes.push(fail);
+    const m = c.lines.map((l) => /^FACING \w+ family=(\w+) cut=(\d+) stood=(\d+) walked=(\d+) swept=(\d+)/.exec(l)).find(Boolean);
+    if (m) notes.push(`${m[1]}: turned ${m[2]} deg as the duel ends, ${m[3]} after standing, ${m[4]} after walking, ${m[5]} at worst after a blow cut short (at most 2 wanted from standing on)`);
+    return { ok: r === 'ok' && !fail && !!m && m[1] === family && [3, 4, 5].every((i) => Number(m[i]) <= 2), notes };
+  };
+  const all = await Promise.all([['iron_longsword', 'longsword'], ['twin_fangs', 'twin'], ['pyre_greatsword', 'greatsword']].map(one));
+  return { ok: all.every((a) => a.ok), notes: all.flatMap((a) => a.notes) };
+});
+
 // ---- 4b2. the running jump: `--autoplay=gather --jump-test` (game/scripts/jump_bot.gd). The land
 // keeps its obstacles; the movement code is stepped by hand, so the numbers are game time.
 scenario('build', 'home building: a one-cell house goes up by the rules (costs, refusals), blocks, lets the hero in by its door, survives a save and comes down for its materials', async (ctx) => {
@@ -1091,7 +1258,7 @@ scenario('raid', 'raids on a clan camp: with nobody home the wall falls, the vau
   if (r !== 'ok') { notes.push(`no RAID done within 180s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^RAID \w+ ok=/.test(l));
   notes.push(...rows, ...c.lines.filter((l) => /^RAID text/.test(l)));
-  return { ok: rows.length === 13 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // The shared war (war_host.gd, war_online.gd): its server and three players as native processes on the web build's own pack, with
@@ -1107,12 +1274,13 @@ async function sharedWar(play) {
   fs.copyFileSync(bin, exe);
   fs.chmodSync(exe, 0o755);
   const pack = path.join(ROOT, fs.readdirSync(ROOT).find((f) => /^game_\w+\.wasm$/.test(f)));
+  const robots = path.join(ROOT, fs.readdirSync(ROOT).find((f) => /^robots_\w+\.wasm$/.test(f)));  // (perf.gd _mount_robots)
   const port = 20000 + Math.floor(Math.random() * 20000);
   const all = [];
   const run = (label, args) => {
     const home = path.join(dir, label);
     fs.mkdirSync(home);
-    const p = spawn(exe, ['--headless', '--main-pack', pack, ...args], { env: { ...process.env, HOME: home, XDG_DATA_HOME: home, XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home } });
+    const p = spawn(exe, ['--headless', '--main-pack', pack, ...args], { env: { ...process.env, AG_ROBOTS: robots, HOME: home, XDG_DATA_HOME: home, XDG_CONFIG_HOME: home, XDG_CACHE_HOME: home } });
     p.text = '';
     p.over = new Promise((done) => p.on('exit', done));
     for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { p.text += d; });
@@ -1195,6 +1363,127 @@ scenario('delf', 'the Delf: every ledge is reached by its own jump, the walkway 
   const rows = c.lines.filter((l) => /^DELF \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// The high places after the Delf: [check, what it is, its moves, where the camera is asked from (view_bot.gd: x0,z0,x1,z1,step,top)].
+for (const [id, what, moves, at] of [
+  ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],
+  ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
+  ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
+  ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
+  ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
+  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 40, '500,-44,584,36,3,20'],
+  ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
+]) {
+  scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
+    const word = id.toUpperCase();
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('bot');
+    c.stopRe = new RegExp(`^${word} done`);
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--${id}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 120);
+    const notes = errorNotes([c]);
+    const rows = c.lines.filter((l) => new RegExp(`^${word} \\w+ ok=`).test(l));
+    notes.push(...(r === 'ok' ? rows : [`no ${word} done within 120s (${r})`]));
+    const v = await ctx.client('view');
+    v.stopRe = /^VIEW done/;
+    await v.start(ctx.base, ['--autoplay=gather', '--quality=full', `--view-test=${at}`], [relay.url]);
+    const s = await waitUntil([v], () => v.find(/^VIEW done/), 120);
+    const m = /views=(\d+) hid=(\d+) lens=(\d+)/.exec(v.find(/^VIEW done/) || '');
+    notes.push(...errorNotes([v]), m ? m[0] : `no VIEW done (${s})`);
+    const seen = !!m && +m[1] > 500 && +m[2] <= m[1] * 0.02 && +m[3] === 0;
+    return { ok: rows.length === moves && rows.every((l) => / ok=true/.test(l)) && seen && c.errors.length + v.errors.length === 0, notes };
+  });
+}
+
+// Howarth Edge has no climb: its test is the lanterns, the mist and the ghost's walk home (edge_bot.gd, docs/HOWARTH.md).
+scenario('edge', 'Howarth Edge: every lantern lights and stays lit, the lit way is unbroken and the mist lies off it, Cath waits, follows, is lost in the dark, found again and seen to the window, and the roads and places are reached', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^EDGE done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--edge-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^EDGE \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no EDGE done within 240s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 28 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// Height in a clan's camp (walk_bot.gd): stone walls first, then iron-bound ones, which stand higher and have a third stair.
+scenario('walk', "a clan camp's height: the stairs, the fighting step behind stone and iron-bound walls, the wall's top and the watchtower's steps are climbed, the step is walked under, a sword does not reach up it, and it falls with its wall", async (ctx) => {
+  const relay = await ctx.newRelay();
+  const notes = [];
+  let ok = true;
+  for (const [wall, moves] of [['palisade', 11], ['rampart', 12], ['bastion', 13]]) {
+    const c = await ctx.client(wall);
+    c.stopRe = /^WALK (done|fail)/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--walk', `--walk-wall=${wall}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 120);
+    const rows = c.lines.filter((l) => /^WALK \w+ ok=/.test(l));
+    notes.push(...errorNotes([c]), ...(r === 'ok' ? rows.map((l) => `${wall}: ${l}`) : [`${wall}: no WALK done within 120s (${r})`]), ...c.lines.filter((l) => /^WALK fail/.test(l)));
+    ok = ok && r === 'ok' && rows.length === moves && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0;
+  }
+  return { ok, notes };
+});
+
+// The Three Nabs have no climb either: the test is the fell race (nab_bot.gd, docs/NABS.md).
+scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, a cairn out of turn and a stopped clock count for nothing, the round is run mark by mark and won against Dot with the best time kept and Agility paid, the Long Round is started at its post, stopped by an early clock and run by the road with its seven marks in any order, and the road and places are reached', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^NAB done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--nab-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 480);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^NAB \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no NAB done within 480s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 29 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
+scenario('view', 'the land camera against what is really drawn: at the Cow and Calf, Toffley\'s gate and Ballusbag nothing close fills the screen, and the hero is hidden in under 2% of views', async (ctx) => {
+  const spots = { crag: '374,134,398,158,3', gate: '286,48,310,72,3', town: '-48,-6,48,42,4' };
+  const notes = [];
+  let ok = true;
+  await Promise.all(Object.entries(spots).map(async ([name, at]) => {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(name);
+    c.stopRe = /^VIEW done/;
+    await c.start(ctx.base, ['--autoplay=gather', `--view-test=${at}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(/^VIEW done/), 150);
+    notes.push(...errorNotes([c]));
+    const m = /views=(\d+) hid=(\d+) lens=(\d+) under=(\d+) steep=(\d+)/.exec(c.find(/^VIEW done/) || '');
+    const good = r === 'ok' && !!m && +m[1] > 200 && +m[2] <= m[1] * 0.02 && +m[3] === 0 && +m[4] === 0 && +m[5] === 0 && c.errors.length === 0;
+    notes.push(`${good ? 'ok ' : 'BAD'} ${name}: ${m ? m[0] : `no VIEW done (${r})`}`);
+    if (!good) notes.push(...c.lines.filter((l) => /^VIEW (hid|lens|under|steep)/.test(l)).slice(0, 12));
+    ok = ok && good;
+  }));
+  return { ok, notes };
+});
+
+scenario('map', 'the maps: the picture agrees with the land, strangers and foes show only near, a hidden camp stays hidden, and the flag, zoom, drag and corner map sizes work', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^MAP done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--map-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^MAP done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no MAP done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^MAP \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 12 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('hints', 'one-time hints on the land: each comes when it is of use and goes for good once the thing is done; free land is pointed out; one put aside stays away, one ignored comes twice, and the switch turns all off and starts them over', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HINT done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--hints-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^HINT done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no HINT done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^HINT \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
@@ -1609,7 +1898,9 @@ const SOAK_LIMITS = {
   js: 10 * 1048576, pss_renderer: 20 * 1048576,
   // absolute ceilings over the whole run (wasm heap; Godot video memory at the check's 320x180 viewport)
   // 16 Dec 2026: video 30 -> 27.5 by the rule (25.4 read + 2, rounded up to 0.5) once figures share one mesh an outfit.
-  peakHeap: 128 * 1048576, peakVid: 27.5 * 1048576,
+  // 23 Dec 2026, the owner's choice: video 27.5 -> 57 and heap 128 -> 168 for the town, land and cast redrawn in Blender (54.4 and
+  // 165.6 read; flat over 20 standing rounds, so not a leak). The growth limits above are as they were.
+  peakHeap: 168 * 1048576, peakVid: 57 * 1048576,
   // the title on an iPhone-shaped page (844x390 CSS pixels at devicePixelRatio 3): Godot video memory
   phoneVid: 48 * 1048576,
 };
@@ -1676,6 +1967,21 @@ function soakVerdict(lines) {
   return { bad, notes };
 }
 
+// Playwright has the browser keep the body of every file a page fetches, in the page's own process, up to about 200 MB
+// (measured 23 Dec 2026: 1,000 fetches of 300 KB, 257 MB with Playwright and level, 90 MB in the same browser without it).
+// No player has that. Filled to its limit before the first reading, it stands still, and pss_renderer shows the game's own growth.
+// True once it is filled; false fails the scenario, so that it can never pass by silently again.
+async function fillNetworkLog(page) {
+  const isPack = "performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\\/game_[0-9a-f]+\\.wasm/.test(n))";
+  const pack = await page.waitForFunction(isPack, null, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+  if (!pack) return false;
+  return page.evaluate(async (url) => {
+    let got = 0;
+    for (let i = 0; i < 70; i++) got += (await (await fetch(url, { cache: 'no-store' })).arrayBuffer()).byteLength;
+    return got > 250e6;
+  }, pack).catch(() => false);
+}
+
 scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cycle and peaks under the limits in docs/PERF_BUDGET.md', async (ctx) => {
   const relay = await ctx.newRelay();
   // First the title on a phone-shaped page at devicePixelRatio 3: the canvas and full-size buffers.
@@ -1697,13 +2003,15 @@ scenario('perf-soak', 'memory soak: 5+ cycles of the real journey; growth per cy
   const cycles = Math.max(5, Number(process.env.SOAK_CYCLES) || 5);
   const limitS = 3600 * Math.ceil(cycles / 5);
   await c.start(ctx.base, ['--soak', `--soak-cycles=${cycles}`], [relay.url]);
+  const filled = await fillNetworkLog(c.page);
   const r = await waitUntil([c], () => c.find(/^SOAK (done|fail)/), limitS);
   const notes = errorNotes([c]);
+  if (!filled) notes.push('FAIL: the browser\'s store of fetched files was not filled first (fillNetworkLog)');
   if (r !== 'ok') notes.push(`no SOAK done within ${limitS}s (${r})`);
   if (c.find(/^SOAK fail/)) notes.push(c.find(/^SOAK fail/));
   const v = soakVerdict(c.lines);
   if (process.env.SOAK_LOG) fs.writeFileSync(process.env.SOAK_LOG, c.lines.join('\n'));
-  return { ok: phoneOk && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
+  return { ok: phoneOk && filled && r === 'ok' && !c.find(/^SOAK fail/) && v.bad.length === 0 && c.errors.length === 0, notes: [...phoneNotes, ...notes, ...v.notes, ...v.bad.map((b) => `FAIL: ${b}`)] };
 }, true);
 
 // ---- 4b'. the desktop add-on (desk_<hash>.wasm; docs/PERF_BUDGET.md, "Two tiers"): on the desktop tier in a look that
@@ -1831,7 +2139,10 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, deskTotal: 19.75 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.05 },
+  // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
+  // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
+  // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
   // Music and ambience beds (audio/, tools/audio/CONTRACT.md): streamed by the page after start, so not in `total`. A player
   // fetches one format, so the limit is per format: every .ogg together, and every .m4a together (raw MB; they do not gzip).
   audio: { perFormat: 7.0 },
@@ -1847,7 +2158,8 @@ const BUDGET = {
       name: 'desktop (full) 817x645', view: { width: 817, height: 645, dpr: 1, audio: true }, quality: 'full', heap: 256,
       // stop: [malloc in use MB, Godot video MB, draw calls]
       phases: Object.fromEntries(['title', 'land-village', 'land-meadow', 'land-forest', 'land-marsh', 'land-quarry', 'land-ruins',
-        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, 64, 500]])),
+        'land-ashlands', 'duel-solo', 'tower', 'duel-pack'].map((p) => [p, [128, p === 'land-quarry' ? 68 : 64, 500]])),
+      // 23 Dec 2026 (owner, card: "Raise it to 68 MB"): the quarry stop's video ceiling is 68 (62.6 to 64.6 read with the Strid Woods beside it).
     },
     {
       // The phone tier keeps its per-stop limits: the reading plus a little, set from three runs (docs/PERF_BUDGET.md).
@@ -1871,9 +2183,9 @@ const BUDGET = {
       // 162 and ashlands 151 draws, duel-solo 77.2 and tower 64.3 MB. Draws there +15, those two malloc limits +2 MB; title video 26 to 27 (26.3 read); duel-pack 71 to 73 (71.1 read).
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
-        'title': [77, 27, 230], 'land-village': [69, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [67, 20, 180],
-        'land-marsh': [68, 20, 220], 'land-quarry': [68, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
-        'duel-solo': [78, 25, 320], 'tower': [66, 17, 210], 'duel-pack': [73, 21, 250],
+        'title': [77, 27, 230], 'land-village': [71, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [68, 20, 180],
+        'land-marsh': [70, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
+        'duel-solo': [78, 25, 320], 'tower': [68, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },
   ],
@@ -1892,11 +2204,23 @@ function downloadSizes() {
   if (pack) files.add(pack);
   for (const m of html.matchAll(/src="(loading\/[\w.-]+)"/g)) files.add(m[1]);  // the loading splash and logo (tools/build.py), when there are any
   const desk = (/var DESK="(desk_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
-  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, packFile: pack || null, deskFile: desk || null, missing: [] };
+  const land = (/var LAND="(land_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
+  const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, land: 0, halls: 0, packFile: pack || null, deskFile: desk || null, hallsFile: (/var HALLS="(halls_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null, missing: [] };
+  out.eastFile = (/var EAST="(east_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null;
+  out.east = 0;
+  if (out.eastFile && fs.existsSync(path.join(ROOT, out.eastFile))) out.east = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.eastFile)), { level: 6 }).length;
+  else out.missing.push(out.eastFile || "the east's pack (east_*.wasm)");
+  if (out.hallsFile && fs.existsSync(path.join(ROOT, out.hallsFile))) out.halls = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.hallsFile)), { level: 6 }).length;
+  else out.missing.push(out.hallsFile || 'the halls pack (halls_*.wasm)');
   if (desk) {
     const fp = path.join(ROOT, desk);
     if (fs.existsSync(fp)) out.addon = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
     else out.missing.push(desk);
+  }
+  if (land) {
+    const fp = path.join(ROOT, land);
+    if (fs.existsSync(fp)) out.land = zlib.gzipSync(fs.readFileSync(fp), { level: 6 }).length;
+    else out.missing.push(land);
   }
   for (const f of files) {
     const fp = path.join(ROOT, f);
@@ -1954,7 +2278,10 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line(d.engine / M <= BUDGET.download.engine, 'download, the engine e452-part*.wasm (gzip)', (d.engine / M).toFixed(2), BUDGET.download.engine.toFixed(2), 'MB');
   line(d.total / M <= BUDGET.download.total, `download, phone tier: every file but the add-on (gzip; ${(d.raw / M).toFixed(1)} MB raw)`, (d.total / M).toFixed(2), BUDGET.download.total.toFixed(2), 'MB');
   line(d.addon / M <= BUDGET.download.addon, `download, desktop add-on ${d.deskFile || '(none)'} (gzip)`, (d.addon / M).toFixed(2), BUDGET.download.addon.toFixed(2), 'MB');
-  line((d.total + d.addon) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file and the add-on (gzip)', ((d.total + d.addon) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
+  line(d.land / M <= BUDGET.download.land, 'download, the map pieces only the desktop tier fetches, land_*.wasm (gzip)', (d.land / M).toFixed(2), BUDGET.download.land.toFixed(2), 'MB');
+  line((d.total + d.addon + d.land) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file, the add-on and the map pieces (gzip)', ((d.total + d.addon + d.land) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
+  line(d.halls / M <= BUDGET.download.halls, `streamed later, the dungeon halls ${d.hallsFile || '(none)'} (gzip)`, (d.halls / M).toFixed(3), BUDGET.download.halls.toFixed(2), 'MB');
+  line(d.east / M <= BUDGET.download.east, `fetched in the background, the east land's far places ${d.eastFile || '(none)'} (gzip)`, (d.east / M).toFixed(3), BUDGET.download.east.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');
@@ -1962,9 +2289,9 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   const artDir = path.join(ROOT, 'art');
   const stills = fs.existsSync(artDir) ? fs.readdirSync(artDir).filter((f) => f.endsWith('.webp')).reduce((n, f) => n + fs.statSync(path.join(artDir, f)).size, 0) : 0;
   line(stills / M <= BUDGET.stills, 'streamed later, cutscene stills and portraits art/*.webp (raw)', (stills / M).toFixed(2), BUDGET.stills.toFixed(2), 'MB');
-  // BUDGET_ONLY=download stops here (no browser); BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
+  // BUDGET_ONLY=download stops here (no browser), BUDGET_ONLY=phone reads the phone tier alone; BUDGET_PRINT=1 also prints each run's readings in the shape of BUDGET.
   if (process.env.BUDGET_ONLY === 'download') return { ok, notes };
-  for (const run of BUDGET.runs) {
+  for (const run of BUDGET.runs.filter((x) => process.env.BUDGET_ONLY !== 'phone' || x.quality === 'safe')) {
     const relay = await ctx.newRelay();
     const c = await ctx.client(run.name, run.view);
     c.quality = run.quality;
@@ -2001,6 +2328,277 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
     if (bad.length) { ok = false; notes.push(`FAIL: ${run.name}: ${bad.length} reading(s) over the limit (marked ! above): ${bad.slice(0, 4).join('; ')}${bad.length > 4 ? '; ...' : ''}`); }
   }
   return { ok, notes };
+}, true);
+
+// ---- 4e2. the dungeon halls (docs/DUNGEONS.md, "Technical contract"; game/scripts/dungeon_bot.gd)
+
+// The steepest a hall's camera may look, degrees below level.
+const MAX_PITCH = 55;
+
+// One hall from its first floor to its clear by the hall robot. `rooms` must all be in its record, and `lines` printed; `also` is given everything it printed.
+function hallRun(ctx, id, { args = [], rooms = [], lines = [], seconds = 420, draws = 200, also = null }) {
+  return solo(ctx, {
+    args: ['--autoplay=dungeon', `--hall=${id}`, ...args], finish: /^HALL (DONE|FAILED)/, fail: /^HALL FAILED/, seconds,
+    verify: (all) => {
+      if (also) also(all);
+      for (const r of rooms) if (!lineOf(all, new RegExp(`^HALL room=${r} `))) return `no record of room ${r}`;
+      for (const re of lines) if (!lineOf(all, re)) return `no line matching ${re}`;
+      const stuck = lineOf(all, /^UNSTUCK/);
+      if (stuck) return `the hero was in a wall: ${stuck}`;
+      // Indoors the hero runs as fast as on the land, and the camera never looks down from the ceiling (docs/DUNGEONS.md, "Movement").
+      const [, top, land] = /top=([\d.]+) land=([\d.]+)/.exec(lineOf(all, /^HALL speed /)) || [];
+      if (!(Math.abs(top - land) <= 0.1)) return `the hero's top speed in the hall was ${top} m/s, on the land it is ${land}`;
+      const cams = all.map((l) => /^HALL cam pitch=(-?\d+) at=(\w+)/.exec(l)).filter(Boolean);
+      if (!cams.some((m) => m[2] === 'back_wall')) return 'no camera sample at the start room\'s back wall';
+      const steep = cams.find((m) => Number(m[1]) > MAX_PITCH);
+      if (steep) return `the camera looks ${steep[1]} degrees down at ${steep[2]}, more than ${MAX_PITCH}`;
+      const d = Number((/draws=(\d+)/.exec(lineOf(all, /^HALL DONE/)) || [])[1]);
+      return d > draws ? `${d} draw calls in a frame, more than ${draws}` : '';
+    },
+  });
+}
+
+scenario('hall-test', 'the test hall, both floors: lever door, a duel on a beam, the fall and the way back, plate door, a duel with no dodging and no flask, the exit; and a reload goes back to the shrine rested at', async (ctx) => {
+  const r = await hallRun(ctx, 'test_hall', {
+    args: ['--skills=8'], rooms: ['yard', 'gallery', 'pit', 'landing', 'cell', 'narrow'], seconds: 240,
+    lines: [/^HALL room=gallery .*falls=1 /, /^HALL EVENT duel_fall .*foe/, /^HALL IN test_hall floor=2 /, /^HALL CLEAR test_hall .*first=true seals=.*vaults/],
+  });
+  if (!r.ok) return r;
+  // By hand, saving on: floor 2's shrine is rested at with E, then the page is loaded again without arguments.
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-reload');
+  await c.start(ctx.base, ['--hall=test_hall', '--hall-floor=2'], [relay.url]);
+  const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+  const saved = () => c.page.evaluate(() => ((JSON.parse(localStorage.getItem('ashgrave_save_v1') || '{}').halls || {}).runs || {}).test_hall || {});
+  const notes = [];
+  if (!(await until(/^HALL IN test_hall floor=2 .*shrine=- /, 60))) notes.push('--hall --hall-floor=2 did not enter the hall');
+  else {
+    await sleep(1500);
+    for (let i = 0; i < 12 && (await saved()).at !== 'shrine'; i++) {
+      await c.page.keyboard.press('e');
+      await sleep(700);
+    }
+    if ((await saved()).at !== 'shrine') notes.push('the shrine was not rested at (it is in reach from the start of the floor)');
+    else {
+      c.lines.length = 0;
+      await c.page.goto(`${ctx.base}/index.html?relay=${encodeURIComponent(relay.url)}`);
+      if (!(await until(/^HALL IN test_hall floor=2 .*shrine=shrine /, 60))) notes.push('a reload did not go back to the hall at its shrine');
+    }
+  }
+  notes.push(...errorNotes([c]));
+  await c.close();
+  return { ok: notes.length === 0, notes: [...r.notes, ...notes, 'a reload goes back to the shrine: ' + (notes.length ? 'NO' : 'yes')] };
+});
+
+// The halls' own pack (docs/PERF_BUDGET.md, "The halls' pack"; game/scripts/descent.gd), as a player meets it: from an entrance on the land,
+// with the first fetch refused.
+scenario('hall-pack', 'the halls\' pack: the land fetches nothing of it; E at an entrance fetches it and enters the hall; a fetch that fails says so, E tries again and ESC goes back to the land', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-pack');
+  c.quality = 'safe';
+  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, ow_x: 72, ow_z: 16.5, skills: { blade: 5000, guard: 5000, agility: 5000 } });  // enough for the door
+  const notes = [];
+  const asked = [];
+  let refuse = true;
+  const goto = c.start.bind(c);
+  const launch = goto(ctx.base, [], [relay.url]);
+  while (!c.page) await sleep(50);
+  c.page.on('request', (r) => { if (/halls_/.test(r.url())) asked.push(Date.now()); });
+  await c.page.route(/halls_[0-9a-f]+\.wasm/, (route) => (refuse ? route.fulfill({ status: 404, body: '' }) : route.continue()));
+  await launch;
+  const mode = () => c.page.evaluate(() => { for (const k of Object.keys(localStorage)) { try { const o = JSON.parse(localStorage.getItem(k)); if (o && o.mode && o.run) return o.mode; } catch (e) {} } return ''; }).catch(() => '');
+  const until = async (done, s, key) => { const end = Date.now() + s * 1000; while (Date.now() < end) { if (await done()) return true; if (key) await c.page.keyboard.press(key); await sleep(700); } return false; };
+  const failed = () => c.lines.filter((l) => /^HALL FAILED the halls' files/.test(l)).length;
+  if (!(await until(async () => (await mode()) === 'title', 60))) notes.push('the title did not come');
+  if (asked.length) notes.push('the pack was fetched at the title');
+  await c.page.keyboard.press('Enter');
+  if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('the land did not start');
+  await sleep(2000);
+  if (asked.length) notes.push('the pack was fetched on the land');
+  if (!(await until(() => failed() === 1, 40, 'e'))) notes.push('a refused fetch was not told');
+  if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, 'hall-pack-failed.png') });
+  await sleep(500);
+  await c.page.keyboard.press('Escape');
+  if (!(await until(async () => (await mode()) === 'land', 40))) notes.push('ESC did not go back to the land');
+  await sleep(1500);
+  if (!(await until(() => failed() === 2, 40, 'e'))) notes.push('a second refused fetch was not told');
+  refuse = false;
+  await sleep(500);
+  await c.page.keyboard.press('e');
+  if (!(await until(() => c.find(/^HALL IN still_water floor=1 /), 60))) notes.push('E did not fetch it again and enter the hall');
+  if (asked.length !== 3) notes.push(`${asked.length} fetches, want 3`);
+  notes.push(...errorNotes([{ label: c.label, errors: c.errors.filter((e) => !/404/.test(e)) }]));
+  await c.close();
+  return { ok: notes.length === 0, notes: notes.length ? notes : ['nothing fetched on the land; refused twice and told; back to the land; then the hall'] };
+});
+
+scenario('hall-find', 'a new hero is told of the first hall by Old Hobb, finds its mark on the map, follows the embers to it on foot, is refused at the door for want of skill, and goes down once it has the levels', (ctx) => solo(ctx, {
+  args: ['--autoplay=gather', '--find-bot'], finish: /^(HALL IN still_water|FIND FAILED|HALL FAILED)/, fail: /FAILED/, seconds: 240,
+  verify: (all) => {
+    for (const re of [/^FIND start known=false mark=! done=false/, /^FIND told quest=Find the red gate .* known=true /, /^FIND refused prompt=NEEDS BLADE 4, AGILITY 3$/, /^FIND door prompt=ENTER label=Hall of Still Water .*level 4.* step=Clear .* map=true/]) {
+      if (!lineOf(all, re)) return `no line matching ${re}`;
+    }
+    return '';
+  },
+}));
+
+// The movement pieces (docs/DUNGEONS.md, "Movement pieces"). Each crossing is failed on its first try and crossed on its second
+// (--answer=miss,perfect), so both ends of every piece are played: the fall, the climb back, and the crossing.
+scenario('hall-move', 'the hall of movement pieces, four floors: logs, a swinging weight, paper floors and wind, each fallen from once and then crossed, the skill side ways solved, no level-90 wall opened', async (ctx) => {
+  const all = ['log_easy', 'log_hard', 'paper_easy', 'paper_hard', 'wind_easy', 'wind_hard'];
+  return hallRun(ctx, 'test_move', {
+    args: ['--skills=8', '--answer=miss,perfect'], rooms: ['log', 'broken', 'low1a', 'low1b', 'paper', 'torn', 'low2a', 'low2b', 'gale', 'storm', 'low3a', 'low3b', 'end3'], seconds: 300,
+    lines: [...all.map((p) => new RegExp(`^HALL piece=${p} .*result=fell tries=1 `)), ...all.map((p) => new RegExp(`^HALL piece=${p} .*result=crossed tries=2 `)),
+      ...['roots', 'sump', 'wall', 'forge'].map((p) => new RegExp(`^HALL piece=${p} .*result=solved`)), /src=weight/, /^HALL CLEAR test_move .*vaults/],
+  });
+});
+
+scenario('hall-combat', 'the combat pieces and room laws (docs/DUNGEONS.md): every piece solved, every law fought under; then again with wrong answers first, so that each fail path is played and got past', async (ctx) => {
+  const solved = ['sign_shown', 'sign_lan', 'sign_stat', 'sign_foe', 'shot_one', 'shot_two', 'line_one', 'line_two', 'gate_one', 'gate_two', 'bells_one', 'bells_two', 'shade']
+    .map((id) => new RegExp(`^HALL piece=${id} .*result=solved `));
+  const rooms = ['s_yard', 's_lan', 's_stat', 's_guard', 'd_one', 'd_two', 'l_one', 'l_two', 'g_one', 'g_two', 'b_one', 'b_two', 'w_dark', 'w_wind', 'w_seal', 'w_quiet', 'w_near', 'w_ink'];
+  const clean = await hallRun(ctx, 'test_combat', { args: ['--skills=12'], rooms, lines: solved, seconds: 420 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_combat', {
+    args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 480,
+    lines: [...solved, /^HALL piece=bells_two .*result=rose /, /^HALL piece=sign_lan .*result=ambush /, /^HALL piece=wake_a .*result=woken /, /^HALL piece=shot_two .*result=reset .*why=order/,
+      /^HALL piece=shot_one .*missed=1 /, /^HALL piece=line_two .*result=out .*why=order/, /^HALL piece=gate_one .*result=dropped /, /^HALL piece=wake_g .*result=woken /],
+  });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
+scenario('hall-pine', 'the root knot and the law regrow (docs/DUNGEONS.md, "Court of the Old Pine"): a knot, a pair, a kept one and a loud one cut; a foe that mends; then with wrong cuts first, so that a loud root wakes its sleeper', async (ctx) => {
+  const rooms = ['tp_a', 'tp_b', 'tp_c', 'tp_d'];
+  const solved = ['tp_one', 'tp_left', 'tp_right', 'tp_kept', 'tp_loud'].map((p) => new RegExp(`^HALL EVENT piece_solved .*"${p}"`));
+  const clean = await hallRun(ctx, 'test_pine', { args: ['--skills=10'], rooms, lines: [...solved, /^HALL EVENT duel_mend /, /^HALL CLEAR test_pine /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_pine', { args: ['--skills=12', '--hallmiss=3'], rooms, seconds: 420,
+    lines: [...solved, /^HALL piece=tp_loud type=knot result=ambush /, /^HALL CLEAR test_pine /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes.map((n) => 'with wrong cuts first: ' + n)] };
+});
+
+// The war drums and the law of the kept beat (docs/DUNGEONS.md, "The Hollow Drum"; dungeon_piece_drum.gd, duel_laws.gd `tempo`).
+scenario('hall-drum', 'the drum test hall: plain drums, quickening drums and call-and-answer drums met beat for beat, a duel under the drum\'s beat; then again with wrong answers first (early, late, wrong side), and the misses wake what was listening', async (ctx) => {
+  const solved = ['td_one', 'td_two', 'td_three'].map((id) => new RegExp(`^HALL piece=${id} type=drum result=solved `));
+  const rooms = ['td_plain', 'td_echo', 'td_law'];
+  const clean = await hallRun(ctx, 'test_drum', { args: ['--skills=14'], rooms, lines: [...solved, /^HALL room=td_law .*laws=tempo /, /^HALL CLEAR test_drum /], seconds: 300 });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_drum', {
+    args: ['--skills=20', '--hallmiss=3'], rooms, seconds: 360,
+    lines: [...solved, /^HALL piece=td_one .*result=reset .*why=wrong/, /^HALL piece=td_two .*result=reset .*why=early/, /^HALL piece=td_three .*result=reset .*why=late/, /^HALL piece=td_heard .*result=woken /],
+  });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
+// The Glass Kiln's own piece and law (docs/DUNGEONS.md, "The Glass Kiln"), in the small hall test_glass.
+scenario('hall-glass', 'the shard gallery and the law brittle: the gallery crossed by dodging through its sheets and a duel fought under the law; then with the first two sheets let through, so that the hero is cut, set back and crosses on a later try', async (ctx) => {
+  const rooms = ['tg_yard', 'tg_pipes', 'tg_end'];
+  const clean = await hallRun(ctx, 'test_glass', { args: ['--skills=24'], rooms, seconds: 300,
+    lines: [/^HALL piece=tg_shards type=shards result=crossed tries=1 first=1 /, /^HALL piece=tg_shards .*grade=(perfect|ok) /, /^HALL room=tg_end .*laws=brittle /, /^HALL CLEAR test_glass /] });
+  if (!clean.ok) return clean;
+  const missed = await hallRun(ctx, 'test_glass', { args: ['--skills=24', '--hallmiss=2'], rooms, seconds: 300,
+    lines: [/^HALL piece=tg_shards .*grade=hit /, /^HALL piece=tg_shards type=shards result=hit /, /^HALL piece=tg_shards type=shards result=crossed tries=3 /, /^HALL CLEAR test_glass /] });
+  return { ok: missed.ok, notes: [...clean.notes, ...missed.notes] };
+});
+
+// The halls for players, each from its door to its clear by the perfect robot at the hall's own level. Every hall of the data
+// whose entrance is not a test one, and the first three by name, so that one not built yet says so. Long: full run only.
+const HALLS_DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'game', 'data', 'dungeons.json'), 'utf8')).halls;
+const PLAYER_HALLS = [...new Set(['still_water', 'lantern_vault', 'paper_keep', ...Object.keys(HALLS_DATA).filter((h) => !(HALLS_DATA[h].entrance || {}).test)])];
+for (const id of PLAYER_HALLS) {
+  scenario(`hall-${id}`, `the hall ${id}, every floor, played to its clear by the perfect robot at the hall's level`, async (ctx) => {
+    const hall = HALLS_DATA[id];
+    if (!hall) return { ok: true, skipped: true, notes: [`no hall ${id} in game/data/dungeons.json yet: nothing to play`] };
+    let seen = [];
+    const r = await hallRun(ctx, id, {
+      args: ['--hall-level=own', '--seed=1'], seconds: 2400,
+      lines: [new RegExp(`^HALL CLEAR ${id} `), ...hall.floors.map((f, n) => new RegExp(`^HALL SUM floor=${n + 1} `))],
+      also: (lines) => { seen = lines; },
+    });
+    // Under-floors and side rooms need not be entered: a room missed is told, not failed.
+    const missed = hall.floors.flatMap((f, n) => f.rooms.filter((q) => !lineOf(seen, new RegExp(`^HALL room=${q.id} .*floor=${n + 1} `))).map((q) => `${n + 1}:${q.id}`));
+    if (missed.length) r.notes.push(`rooms not entered: ${missed.join(', ')}`);
+    r.notes.push(...seen.filter((l) => /^HALL (SUM|RETRY)/.test(l)));
+    // One hall, its last floor, as if cleared once before: it keeps the first law of its data's `return`.
+    if (r.ok && id === 'still_water') {
+      const law = hall.return[0];
+      const again = await hallRun(ctx, id, { args: ['--hall-level=own', '--seed=1', '--hall-floor=3', '--hall-return=1'], seconds: 900,
+        lines: [new RegExp(`^HALL CLEAR ${id} .*first=false .*law=${law}$`), new RegExp(`^HALL room=.* laws=\\S*${law}`)] });
+      return { ok: again.ok, notes: [...r.notes, 'again, with its law of return:', ...again.notes] };
+    }
+    return r;
+  }, true);
+}
+
+// The balance log (tools/dungeon_log.js, dungeon_log.gd): a table comes out of a robot's run, jitter and wrong tries reach it,
+// and a person can copy a run: from the map of a hall, and from the words shown on the land after a clear.
+scenario('hall-log', 'the balance log: tools/dungeon_log.js makes its tables of the test halls; a person copies the run log from the hall\'s map and after a clear, the last ten are kept, and the copied text goes through the same table', async (ctx) => {
+  const notes = [];
+  const bad = (t) => notes.push(`FAIL: ${t}`);
+  const out = fs.mkdtempSync(path.join(require('os').tmpdir(), 'hall-log-'));
+  const tool = (args) => new Promise((resolve) => require('child_process').execFile(process.execPath, [path.join(__dirname, 'dungeon_log.js'), ...args], { maxBuffer: 1 << 26 }, (e, text, err) => resolve({ code: e ? e.code || 1 : 0, text, err })));
+  for (const [hall, model, wants] of [
+    ['test_hall', 'perfect', [/\| perfect \| 1\/1 \|/, /^\| 1 gallery \| perfect \|.*\| beam \|/m, /^\| lever \| lever \| free \| perfect \| 1 \| 100% \|/m]],
+    ['test_log', 'new', [/^\| 1 bench \| new \|/m, /^\| swing \| logfake_swing \| taught \| new \| 1 \| \d+% \|.*margin -?\d+/m, /^\| order \| logfake_order \|/m]]]) {
+    const r = await tool(['--hall', hall, '--models', model, '--seeds', '1', '--out', out, '--copy', 'none', '--timeout', '300']);
+    if (r.code !== 0) bad(`dungeon_log.js on ${hall} ended with ${r.code}: ${r.err.slice(-300)}`);
+    for (const re of wants) if (!re.test(r.text)) bad(`${hall}: no table line like ${re}`);
+    if (!fs.readdirSync(out).some((f) => f.endsWith(`-${hall}.json`))) bad(`${hall}: no raw file`);
+    notes.push(...r.err.split('\n').filter((l) => /seed 1:/.test(l)));
+  }
+  // By hand: a save in front of the exit of test_log's last floor, with ten clears kept already.
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('hall-copy', { width: 1280, height: 720, dpr: 1 });
+  const row = (floor, room, more) => ({ floor, room, at: 0, t: 40, dmg: 12, falls: 1, tries: 2, flasks: 1, ...more });
+  c.seed = JSON.stringify({ tutorial_done: true, version: 1, xpc: 1, halls: { here: 'test_log', done: {}, log: { test_log: Array.from({ length: 10 }, (_, i) => `HALL LOG test_log t=${100 + i} cleared=1 level=5 hp=130 build=1 day=2026-01-01\nfloor room t dmg falls tries flasks duels lost laws pieces\n1 bench 40 0 0 1 0 0 0 - -`) },
+    runs: { test_log: { floor: 2, at: '', t: 95, facts: { 'piece:swing2': true, 'room:last': true }, gone: [], spared: [], pieces: {}, rows: [row(1, 'bench', { duels: 1, lost: 1, laws: 'beam,oath', pieces: { swing: { type: 'logfake_swing', fails: 2, ok: 1, t: 33 } } }), row(1, 'ring')] } } } });
+  await c.start(ctx.base, [], [relay.url]);
+  const until = async (re, s) => (await waitUntil([c], () => c.find(re), s)) === 'ok';
+  const copied = () => c.page.evaluate(() => window.__hallLog || '');
+  if (!(await until(/^HALL IN test_log floor=2 /, 90))) bad('the seeded save did not wake in the hall');
+  else {
+    // Past the title, open the map and press the words (dungeon_hud.gd _log_at).
+    for (let i = 0; i < 12 && !(await copied()); i++) {
+      await sleep(1500);
+      if (i < 2) await c.page.mouse.click(640, 430);
+      else {
+        await c.page.keyboard.press('m');
+        await sleep(1200);
+        if (process.env.HALL_SHOTS) await c.page.screenshot({ path: path.join(process.env.HALL_SHOTS, 'hall-log-map.png') });
+        await c.page.mouse.click(200, 650);
+        await sleep(800);
+        if (!(await copied())) await c.page.keyboard.press('Escape');
+      }
+    }
+    const first = await copied();
+    if (!/^HALL LOG test_log t=9\d+ cleared=0 /.test(first)) bad(`the map did not copy the run going on: "${first.slice(0, 80)}"`);
+    if ((first.match(/^HALL LOG /gm) || []).length !== 11) bad(`the copy from the map holds ${(first.match(/^HALL LOG /gm) || []).length} runs, wanted this one and ten`);
+    if (!/^1 +bench +40 +12 +1 +2 +1 +1 +1 +beam,oath +swing\/logfake_swing\/2\/1\/33$/m.test(first)) bad('the copied row is not the row of the save');
+    // Out by the exit, which is in reach, and the words on the land.
+    await c.page.evaluate(() => { window.__hallLog = ''; });
+    await c.page.keyboard.press('m');
+    for (let i = 0; i < 12 && !c.find(/^HALL CLEAR /); i++) { await sleep(900); if (i % 2) await c.page.keyboard.press('Escape'); await c.page.keyboard.press('e'); }
+    if (!c.find(/^HALL CLEAR test_log /)) bad('E at the exit did not clear the hall');
+    await sleep(6000);
+    if (process.env.HALL_SHOTS) await c.page.screenshot({ path: path.join(process.env.HALL_SHOTS, 'hall-log-land.png') });
+    for (let i = 0; i < 6 && !(await copied()); i++) { await c.page.mouse.click(640, 144); await sleep(900); }
+    const text = await copied();
+    // Writing is the page's own right after a press; reading it back is only this check's.
+    await c.page.context().grantPermissions(['clipboard-read'], { origin: ctx.base });
+    const board = await c.page.evaluate(() => navigator.clipboard.readText().catch((e) => String(e)));
+    if (board.trim() !== text.trim()) bad(`the clipboard does not hold the log: "${board.slice(0, 80)}"`);
+    if (!/^HALL LOG test_log t=\d+ cleared=1 /.test(text)) bad(`the words after the clear did not copy it: "${text.slice(0, 80)}"`);
+    if ((text.match(/^HALL LOG /gm) || []).length !== 10) bad('more or fewer than ten clears are kept');
+    const file = path.join(out, 'human.txt');
+    fs.writeFileSync(file, text || first);
+    const raw = fs.readdirSync(out).find((f) => f.endsWith('-test_log.json'));
+    const both = await tool(['--paste', file, '--raw', path.join(out, raw || 'none')]);
+    if (!/^\| human \| 10\/10 \|/m.test(both.text) || !/^\| new \| [01]\/1 \|/m.test(both.text)) bad(`the pasted log is not beside the robot's: ${both.err.slice(-200)}`);
+  }
+  notes.push(...errorNotes([c]));
+  await c.close();
+  fs.rmSync(out, { recursive: true, force: true });
+  return { ok: !notes.some((n) => /^FAIL|script error/.test(n)), notes };
 }, true);
 
 // ---- 4f. behaviour pins for the Stage 4 refactors (game/scripts/pin_bot.gd, `--pin=`; pinned texts in tools/pins/)
@@ -2230,6 +2828,56 @@ scenario('act1', 'quest bot plays Act 1 start to finish: every quest started and
   }
   return { ok, notes };
 }, true);
+
+// Toffley's five quests on the Act 2 test save (game/scripts/toffq_bot.gd): walked, talked and fought for real, the
+// bring materials granted. Twice: the desktop tier with the first choices, the phone tier (?quality=safe, the east
+// land in boxes) with the second.
+scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game save, on both tiers: real walks and duels, rewards paid, Rombald stands on open ground only while wanted', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [pick, quality, crag] of [[0, 'full', 'models'], [1, 'safe', 'boxes']]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client(quality);
+    c.quality = quality;
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=toff', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=5\/5 fails=0$/) && !!c.find(new RegExp(`^TOFFQ rombald .* crag=${crag}$`));
+    ok = ok && good;
+    notes.push(`${quality}, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|rombald|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
+// The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
+for (const [set, what, count = 4] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3], ['nab', 'three of the Three Nabs\' side quests (the races are the `nab` check\'s)', 3]]) {
+  scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
+    const notes = [];
+    let ok = true;
+    for (const pick of [0, 1]) {
+      const relay = await ctx.newRelay();
+      const c = await ctx.client('full');
+      c.quality = 'full';
+      c.stopRe = /^TOFFQ DONE /;
+      await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`], [relay.url]);
+      const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+      const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+      const good = r === 'ok' && !bad.length && !!c.find(new RegExp(`^TOFFQ DONE quests=${count}/${count} fails=0$`));
+      ok = ok && good;
+      notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+      notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+      notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|duel|walked|DONE)/.test(l)));
+      await c.close();
+      if (!good) break;
+    }
+    return { ok, notes };
+  }, true);
+}
 
 // Act 2, part one, from Act 1 finished (game/scripts/overworld_bot.gd, `--questbot=act2`). The main line and the
 // nine side quests are played through the real talk, kill, reach and bring hooks; the tower's relics and Wardens are
@@ -2778,7 +3426,11 @@ async function main() {
       await c.start(page.url, opts.probe.split(/\s+/).filter(Boolean), [relay.url]);
       const end = Date.now() + opts.timeout * 1000;
       for (let n = 0; Date.now() < end; n++) {
+        if (opts.until) { if (c.find(opts.until)) break; await sleep(500); continue; }
         await sleep(Number(process.env.PROBE_SHOT_MS) || 20000);  // PROBE_SHOT_MS: picture interval
+        // PROBE_KEYS=p,,Escape: a key pressed before each picture in turn (none where empty), for a paused or menu frame.
+        const key = (process.env.PROBE_KEYS || '').split(',')[n];
+        if (key) { await c.page.keyboard.press(key).catch(() => {}); await sleep(1500); }
         if (opts.shots) await c.page.screenshot({ path: path.join(opts.shots, `probe-${String(n).padStart(2, '0')}.png`) }).catch(() => {});
       }
       console.log('relay counts', relay.counts, 'errors', c.errors);
@@ -2829,3 +3481,5 @@ if (require.main === module) {
   if (opts.list) { for (const s of scenarios) console.log(`${s.name.padEnd(11)} ${s.describe}`); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0), (e) => { console.error(e); process.exit(1); });
 }
+
+module.exports = { ROOT, loadRelayPackages, startStatic, startRelay, Client, waitUntil, sleep };

@@ -55,8 +55,9 @@ static func stops(s: Array, x: float, z: float, feet: float) -> bool:
 	return s[6] < feet + HEAD and top_at(s, x, z) > feet + STEP
 
 
-## How far along from a to b (0 to 1) the line enters s, seen from above; 2 when it misses or starts inside.
-static func enter(s: Array, a: Vector2, b: Vector2) -> float:
+## How far along from a to b (0 to 1) the line enters s, seen from above; 2 when it misses or starts inside. `more` is added
+## to every side of s.
+static func enter(s: Array, a: Vector2, b: Vector2, more := 0.0) -> float:
 	if s[5] == 0.0:
 		return 2.0
 	var o := Vector2((a.x - s[0]) * s[2] - (a.y - s[1]) * s[3], (a.x - s[0]) * s[3] + (a.y - s[1]) * s[2])
@@ -64,7 +65,7 @@ static func enter(s: Array, a: Vector2, b: Vector2) -> float:
 	var t0 := -INF
 	var t1 := INF
 	for i in 2:
-		var h: float = s[4 + i]
+		var h: float = s[4 + i] + more
 		if absf(v[i]) < 0.0001:
 			if absf(o[i]) > h:
 				return 2.0

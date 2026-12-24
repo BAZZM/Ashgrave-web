@@ -1,9 +1,10 @@
 {
   "name": "ashgrave-tools",
   "private": true,
-  "description": "Dependencies for tools/check.js (a local MQTT relay)",
+  "description": "Dependencies for tools/check.js (a local MQTT relay) and tools/low_figures.mjs",
   "dependencies": {
     "aedes": "^1.2.0",
+    "meshoptimizer": "^1.3.0",
     "ws": "^8.22.2"
   }
 }

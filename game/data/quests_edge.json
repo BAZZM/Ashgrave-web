@@ -1,0 +1,433 @@
+{
+ "quests": {
+  "edge_oil": {
+   "name": "Oil for the Lanterns",
+   "act": 2,
+   "order": 1080,
+   "giver": "acton",
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "offer": [
+    "Sit down, love, you're letting t'cold in. I fill the moor lanterns. Somebody has to, and it's never our Branwell.",
+    "Can's bone dry. Without oil it's all mist out there, and t'things in it have been at the bins.",
+    "Fetch us three cinderfish, three bogroot and four pine logs. I'll boil 'em down. Don't sniff it."
+   ],
+   "accept": "I'll fetch it.",
+   "decline": "Light your own lamps.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "acton",
+     "mats": {
+      "cinderfish": 3,
+      "bogroot": 3,
+      "pine_log": 4
+     },
+     "text": "Bring Acton Bell 3 cinderfish, 3 bogroot and 4 pine logs.",
+     "track": "Bring stuff for lamp oil",
+     "say": [
+      "Grand. Stand back. Last batch took Currer's eyebrows, and she's still not mentioned it. Ominous."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "acton",
+     "text": "Speak to Acton Bell once the oil has boiled.",
+     "track": "Talk to Acton",
+     "say": [
+      "There. Thick, black and stinks like a tanner's arse. Perfect. Every lantern's brimming."
+     ]
+    }
+   ],
+   "finish": [
+    "You did that without moaning once. I noticed. I notice everything, me."
+   ],
+   "reward": {
+    "gold": 650,
+    "xp": {
+     "alchemy": 700,
+     "foraging": 350
+    },
+    "mats": {
+     "tonic": 3
+    }
+   },
+   "journal": "You fetched the makings of lamp oil for Acton Bell. It smells like a tanner's arse and burns a treat."
+  },
+  "edge_lamps": {
+   "name": "Light the Way",
+   "act": 2,
+   "order": 1090,
+   "giver": "currer",
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "offer": [
+    "You've legs, a face and nowt to do. Excellent. The Wuthering has sat on that moor since Sunday, the bastard.",
+    "Stone lanterns run from here to Top Withens. Walk up to one and it takes a light. The mist hates that.",
+    "Light five, then the lot. Then go and look at the farm. Precisely in that order. Don't bloody improvise."
+   ],
+   "accept": "Consider them lit.",
+   "decline": "I'm scared of the dark.",
+   "steps": [
+    {
+     "do": "lamps",
+     "n": 5,
+     "text": "Light 5 of the lanterns on the moor.",
+     "track": "Light 5 lanterns",
+     "say": [
+      "Five lanterns burning. Behind you the mist mutters summat unrepeatable and backs off."
+     ]
+    },
+    {
+     "do": "lamps",
+     "n": 10,
+     "text": "Light all 10 of the lanterns on the moor.",
+     "track": "Light all 10 lanterns",
+     "say": [
+      "Ten out of ten. A line of gold from Howarth to the farm, and the Wuthering sulking either side."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "withens",
+     "text": "Follow the lanterns to Top Withens.",
+     "track": "Get to Top Withens",
+     "say": [
+      "A roofless farm and a bent thorn. Somebody, very close and very cold, says: let me in."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "currer",
+     "text": "Tell Currer Bell the way is lit.",
+     "track": "Tell Currer",
+     "say": [
+      "Ten lit, farm seen, nobody dead who wasn't already. That is a bloody good afternoon."
+     ]
+    }
+   ],
+   "finish": [
+    "I shall put you in a poem. A short one. You're dismissed."
+   ],
+   "reward": {
+    "gold": 800,
+    "xp": {
+     "agility": 700,
+     "sorcery": 500
+    },
+    "mats": {
+     "ember_ore": 3,
+     "tonic": 2
+    }
+   },
+   "journal": "You lit the moor lanterns for Currer Bell, all the way to Top Withens. Something there asked to come in."
+  },
+  "edge_hounds": {
+   "name": "Dogs in the Mist",
+   "act": 2,
+   "order": 1100,
+   "giver": "branwell",
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "offer": [
+    "I was painting my masterpiece out there. A dog looked at me. I say dog. Eyes like two wet lamps.",
+    "I left the easel, the paints and most of my dignity. Gytrash, they're called. The big 'un's a Barguest.",
+    "Kill five, would you? I'd do it meself, only I'm a sensitive soul and also shitting it."
+   ],
+   "accept": "Stay here, you big jessie.",
+   "decline": "Fight your own dogs.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "gytrash",
+      "barguest"
+     ],
+     "need": 5,
+     "text": "Put down 5 Gytrash or Barguests on the moor.",
+     "track": "Put down 5 spectral hounds",
+     "say": [
+      "The last hound comes apart into mist and a smell of wet dog. The smell stays."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "branwell",
+     "text": "Tell Branwell the dogs are dealt with.",
+     "track": "Tell Branwell",
+     "say": [
+      "Five? I'd have done six. In a painting. Which I shall now not start, out of respect."
+     ]
+    }
+   ],
+   "finish": [
+    "Here. It were for me tab, but the landlord can whistle."
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "slaying": 750,
+     "guard": 400
+    },
+    "mats": {
+     "wolf_fang": 3,
+     "tonic": 2
+    }
+   },
+   "journal": "You put down five spectral hounds for Branwell. He has told the Black Bull it was nine, and him."
+  },
+  "edge_ghost": {
+   "name": "Let Me In",
+   "act": 2,
+   "order": 1110,
+   "giver": "ellis",
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"],
+    "quest:edge_lamps"
+   ],
+   "offer": [
+    "Tha lit the lamps. Good. Now she can see her road. There's a lass up at Top Withens. Cath. Dead, like.",
+    "Every night she wants to come to our window. But she'll not cross the dark, and t'dogs know it.",
+    "Go up and fetch her down, lantern to lantern. Walk steady. She's been stood up enough."
+   ],
+   "accept": "I'll walk her home.",
+   "decline": "I don't do ghosts.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "withens",
+     "text": "Go to Cath at Top Withens.",
+     "track": "Find Cath at Top Withens",
+     "say": [
+      "A pale lass by the thorn, barefoot. \"Let me in,\" she says. Then: \"Well? Shift, then.\""
+     ]
+    },
+    {
+     "do": "escort",
+     "place": "window",
+     "text": "Walk Cath from lantern to lantern to the parsonage window.",
+     "track": "Walk Cath to the window",
+     "say": [
+      "She presses both hands to the parsonage glass and breathes on it. Nowt mists up."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "ellis",
+     "choices": [
+      [
+       "Open the window. Let her in.",
+       "in"
+      ],
+      [
+       "Leave it shut. She stays out.",
+       "glass"
+      ]
+     ],
+     "reply": {
+      "in": [
+       "Up goes the sash. In she comes, sits by t'fire and nicks Currer's chair. Brave lass."
+      ],
+      "glass": [
+       "The sash stays down. She gives thee a long look, then breathes a rude word on the glass."
+      ]
+     },
+     "text": "Tell Ellis Bell whether Cath comes in.",
+     "track": "Decide at the window",
+     "say": [
+      "Well. There she is. Our Currer says the dead let the heat out. I say it's her turn. Thee choose."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:edge_ghost=in",
+       "She's stopping. She's had t'best chair since Tuesday and nobody dares say owt."
+      ]
+     ],
+     "else": "She still knocks. I turn me face to t'wall. It's not a good sound, that."
+    }
+   ],
+   "reward": {
+    "gold": 1200,
+    "xp": {
+     "sorcery": 900,
+     "guard": 500,
+     "agility": 400
+    },
+    "mats": {
+     "cinder": 6,
+     "crown_shard": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:edge_ghost=in",
+      "You walked Cath home and let her in. She has nicked the best chair."
+     ]
+    ],
+    "else": "You walked Cath to the window and left her at the glass. She still knocks."
+   }
+  },
+  "edge_bull": {
+   "name": "Last Orders",
+   "act": 2,
+   "order": 1120,
+   "giver": "branwell",
+   "requires": [
+    "quest:a1_stair",
+    ["quest:toff_hat", "quest:toff_cure", "quest:toff_rascals", "quest:toff_rings", "quest:toff_skirt"]
+   ],
+   "offer": [
+    "A genius cannot create on an empty stomach. Or a sober one. The Black Bull has cut me off on both.",
+    "Fetch me two roast meats, a pike stew and a tonic. The tonic's medicinal. The medicine is for my thirst.",
+    "Then we'll repair to the Bull, and you shall watch a great man eat."
+   ],
+   "accept": "Fine. One last meal.",
+   "decline": "Get a job.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "branwell",
+     "mats": {
+      "meal_meat": 2,
+      "meal_pike": 1,
+      "tonic": 1
+     },
+     "text": "Bring Branwell 2 roast meat, 1 pike stew and 1 tonic.",
+     "track": "Bring Branwell his supper",
+     "say": [
+      "You absolute saint. I shall paint you. Badly, and from memory, but I shall."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "bull",
+     "text": "Go to the Black Bull.",
+     "track": "Get to the Black Bull",
+     "say": [
+      "The landlord sees you come in, sees who you're with, and slaps a slate on the bar like a dead fish."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "branwell",
+     "choices": [
+      [
+       "Here's 200 for your slate.",
+       "paid",
+       [
+        "gold>=200"
+       ]
+      ],
+      [
+       "Pay your own slate, pal.",
+       "tab"
+      ]
+     ],
+     "reply": {
+      "paid": [
+       "My patron! My Medici! Here, I were saving this to pawn. Don't tell our Currer."
+      ],
+      "tab": [
+       "Cruel. Cruel and tight. Van Gogh never had to put up wi' this. Who's he? Exactly."
+      ]
+     },
+     "text": "Decide whether to pay Branwell's slate.",
+     "track": "Settle up, or don't",
+     "say": [
+      "Slight matter of the slate. Two hundred garlic. A trifle, to a person of your obvious quality."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:edge_bull=paid",
+       "Slate's clear. I've started a new one to celebrate."
+      ]
+     ],
+     "else": "I shall wash pots. An artist. Washing pots. Tell no one."
+    }
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "cooking": 800,
+     "foraging": 350
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:edge_bull=paid",
+      "You fed Branwell and cleared his slate at the Black Bull. He has already started another."
+     ]
+    ],
+    "else": "You fed Branwell and left him his slate. He is washing pots, artistically."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {
+  "currer": {
+   "if": [
+    [
+     "quest:edge_lamps",
+     "I can see the farm from my desk. It's ruining my concentration. Ta."
+    ]
+   ],
+   "else": "If you must stand there, stand there quietly. Some of us are rhyming for our lives."
+  },
+  "ellis": {
+   "if": [
+    [
+     "quest:edge_ghost",
+     {
+      "if": [
+       [
+        "flag:edge_ghost=in",
+        "She snores. Didn't know they could."
+       ]
+      ],
+      "else": "Wind's up. That's not wind."
+     }
+    ]
+   ],
+   "else": "Indoors is for folk what's scared of weather. And our Currer."
+  },
+  "acton": {
+   "if": [
+    [
+     "quest:edge_oil",
+     "Wicks trimmed, cans full. Sit a minute. Tha looks like tha needs it."
+    ]
+   ],
+   "else": "Quiet's not the same as soft. Ask the last dog that tried the back door."
+  },
+  "branwell": {
+   "if": [
+    [
+     "quest:edge_bull",
+     "Between masterpieces. Have been since I were nineteen."
+    ]
+   ],
+   "else": "Three sisters, all geniuses. And then there's me, holding up this bar. Somebody must."
+  }
+ }
+}

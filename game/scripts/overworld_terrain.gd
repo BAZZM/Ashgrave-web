@@ -19,7 +19,19 @@ const STEP_BRIDGE := 4
 const STEP_BATCH := 5
 const STEP_WATER := 6
 const STEP_DELF := 8
+const STEP_CANOPY := 20
+const STEP_CROWN := 21
+const STEP_MIRE := 22
+const STEP_CINDER := 24
+const STEP_PROVE := 25
 const STEP_TOWN := 7
+const STEP_TOFF := 9
+const STEP_STRID := 31
+const STEP_SALT := 32
+const STEP_BRIM := 41
+const STEP_COVE := 42
+const STEP_EDGE := 43
+const STEP_NAB := 44
 const TABLES := {
 	"meadow": [["tree", 0.07], ["tnode", 0.035], ["rock", 0.02], ["rnode", 0.014], ["herb", 0.05], ["foe", 0.03], ["beast", 0.022]],
 	"forest": [["tree", 0.58], ["tnode", 0.1], ["herb", 0.03], ["foe", 0.04], ["rock", 0.02], ["beast", 0.02]],
@@ -27,6 +39,13 @@ const TABLES := {
 	"quarry": [["rock", 0.28], ["rnode", 0.13], ["foe", 0.045], ["dead", 0.02]],
 	"ruins": [["wall", 0.22], ["rock", 0.08], ["rnode", 0.05], ["herb", 0.04], ["foe", 0.07], ["chest", 0.014], ["dead", 0.05], ["tnode", 0.03]],
 	"ashlands": [["dead", 0.14], ["rock", 0.1], ["tnode", 0.05], ["rnode", 0.04], ["herb", 0.035], ["foe", 0.06]],
+	"dale": [["tree", 0.3], ["tnode", 0.06], ["herb", 0.06], ["rock", 0.02], ["beast", 0.03]],
+	"strid": [["tree", 0.24], ["rock", 0.04], ["tnode", 0.05], ["herb", 0.05], ["foe", 0.03], ["beast", 0.02]],
+	"cove": [["rock", 0.1], ["tree", 0.04], ["rnode", 0.04], ["herb", 0.04], ["foe", 0.05], ["beast", 0.02]],
+	"brim": [["rock", 0.16], ["tree", 0.05], ["rnode", 0.05], ["herb", 0.03], ["foe", 0.05]],
+	"moor": [["rock", 0.12], ["dead", 0.03], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.04], ["beast", 0.015]],
+	"nab": [["rock", 0.05], ["herb", 0.06], ["rnode", 0.02], ["foe", 0.03], ["beast", 0.03]],
+	"edge": [["rock", 0.07], ["dead", 0.04], ["rnode", 0.03], ["herb", 0.05], ["foe", 0.05]],
 }
 
 var ow: Overworld
@@ -105,6 +124,8 @@ func _update_chunks(build_all := false) -> void:
 			var k2: Vector2i = _queue.pop_front()
 			if not _in_range(k2, c):
 				continue
+			if (k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 and not east():
+				continue  # its builders are still on their way (east()): it is asked for again next frame
 			_job = _start_chunk(k2)
 		# Obstacles are only known once a chunk is whole, and _blocked looks one chunk
 		# around the hero, so those are never left for later.
@@ -234,7 +255,7 @@ func _ground_arrays_tex(origin: Vector2) -> Array:
 				rd = minf(rd, p.distance_to(a + d * t))
 			var wd := minf(Land.water_dist(x, z) - 5.0, Land.lake_dist(x, z) - Land.LAKE_R + 3.0)
 			uv[i] = Vector2(smoothstep(4.2, 1.4, rd) if rd < 4.2 else 0.0, smoothstep(3.0, 0.0, wd) if wd < 3.0 else 0.0)
-			uv2[i] = Vector2(0.0 if b in ["village", "meadow"] else 1.0, 1.0 if b == "ashlands" else 0.0)
+			uv2[i] = Vector2(0.0 if b in ["village", "meadow", "spa", "dale"] else 1.0, 1.0 if b == "ashlands" else 0.0)
 			verts[i] = Vector3(x, Land.height_in(x, z, b), z)
 			i += 1
 	return [verts, cols, uv, uv2]
@@ -285,9 +306,12 @@ func _step_water() -> void:
 	_job.chunk.water = Kit._part(_job.root, _water_mesh(origin), Vector3.ZERO, TexKit.water(TexKit.GRAIN, TexKit.world_pal()))
 
 
-## BOOOKINESS rose: re-colour the loaded ground (one chunk a frame, through _follow_quality). Trees follow as chunks reload.
+## BOOOKINESS rose: re-colour the loaded ground and heal what stands on it (land/heal.gd), one chunk a frame through
+## _follow_quality, the nearest first. The other trees follow as chunks reload.
 func recolour() -> void:
 	_recolour = ow._chunks.keys()
+	var at := Vector2(ow.hero.position.x, ow.hero.position.z) / Land.CHUNK - Vector2(0.5, 0.5)
+	_recolour.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return at.distance_squared_to(a) > at.distance_squared_to(b))
 
 
 ## Put a chunk's ground and water (if any) into the current look.
@@ -345,6 +369,8 @@ func _follow_quality(build_all: bool) -> void:
 		var kr: Vector2i = _recolour.pop_back()
 		if ow._chunks.has(kr) and ow._chunks[kr].has("ground") and is_instance_valid(ow._chunks[kr].ground):
 			_apply_look(ow._chunks[kr], bool(ow._chunks[kr].get("tex", false)))
+			if ow._chunks[kr].has("heal") and Kit.dressed():
+				Kit.heal().show(ow._chunks[kr], ow._chunks[kr].heal.node.get_parent())
 	var want_any := want or _trees_textured()  # the textures are held while ground or trees use them (debug flags can split the two)
 	if _remesh.is_empty():
 		if _tex_state and not want_any:
@@ -381,7 +407,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 	var job := {"k": k, "origin": origin, "root": root, "chunk": {"root": root, "ents": [], "obstacles": [], "solids": [], "origin": origin, "trees": []}, "multi": {}, "parts": {}, "rng": rng,
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
-	if not Land.in_bounds(clampf(centre.x, -Land.X_MAX - 30, Land.X_MAX + 30), centre.y) and absf(centre.x) > Land.X_MAX + 30:
+	if centre.x < Land.X_MIN - 30.0 or centre.x > Land.X_MAX + 30.0:
 		job.steps = []
 	return job
 
@@ -406,6 +432,10 @@ func _run_job(deadline: int) -> bool:
 func _finish_chunk() -> void:
 	var job := _job
 	_job = {}
+	if Kit.dressed():
+		for n in job.root.get_children():
+			if n != job.chunk.get("ground") and n != job.chunk.get("water") and n != job.chunk.get("verge"):
+				Kit.dress().thin_near(n)
 	(job.root as Node3D).visible = true
 	ow._chunks[job.k] = job.chunk
 	if bool(job.chunk.get("tex", false)) != _textured():
@@ -428,6 +458,11 @@ func _do_step(step: Array) -> void:
 			ow.places._add_place(chunk, step[1])
 		STEP_BRIDGE:
 			var br: Rect2 = Land.BRIDGES[int(step[1])]
+			if br.position.x > Land.EAST_X:
+				return  # the Wharr's stone bridge: overworld_toff.gd
+			if Kit.dressed() and br.size.y > br.size.x:
+				Kit.town().bridge(self, br)
+				return
 			var deck := BoxMesh.new()
 			deck.size = Vector3(br.size.x, 0.4, br.size.y)
 			Kit._part(root, deck, Vector3(br.get_center().x, 0.55, br.get_center().y), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
@@ -441,6 +476,36 @@ func _do_step(step: Array) -> void:
 			ow.places._add_town(chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_DELF:
 			(load("res://scripts/overworld_delf.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_CANOPY:
+			(load("res://scripts/overworld_canopy.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_CROWN:
+			(load("res://scripts/overworld_crown.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_COVE:
+			if _cove() != null:
+				_cove().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_EDGE:
+			if _edge() != null:
+				_edge().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_NAB:
+			if _nab() != null:
+				_nab().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_BRIM:
+			if _brim() != null:
+				_brim().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_SALT:
+			if _salt() != null:
+				_salt().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_STRID:
+			if _strid() != null:
+				_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_MIRE:
+			(load("res://scripts/overworld_mire.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_PROVE:
+			(load("res://scripts/overworld_prove.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_CINDER:
+			(load("res://scripts/overworld_cinder.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+		STEP_TOFF:
+			_toff().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BATCH:
 			_step_batch()
 		STEP_WATER:
@@ -455,7 +520,7 @@ func _step_ground() -> void:
 	_tex_state = _tex_state or textured or _trees_textured()
 	_job.chunk.tex = textured
 	_job.chunk.ground = Kit._part(root, _ground_mesh(origin, textured), Vector3.ZERO, _ground_material(textured))
-	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0:
+	if Land.river_dist(centre.x, centre.y) < 44.0 or Land.canal_dist(centre.x, centre.y) < 34.0 or Land.lake_dist(centre.x, centre.y) < Land.LAKE_R + 30.0 or Land.wharr_dist(centre.x, minf(centre.y, 41.0)) < 44.0:
 		if textured and TexKit.water_ready():
 			_job.steps.append([STEP_WATER])  # its own step: about a thousand height lookups, kept off the ground step
 		else:
@@ -479,7 +544,128 @@ func _step_ground() -> void:
 		steps.append([STEP_TOWN])
 	if centre.distance_to(Land.DELF) < Land.DELF_R + Land.CHUNK:
 		steps.append([STEP_DELF])
+	if centre.distance_to(Land.CANOPY) < Land.CANOPY_R + Land.CHUNK:
+		steps.append([STEP_CANOPY])
+	if centre.distance_to(Land.CROWN) < Land.CROWN_R + Land.CHUNK:
+		steps.append([STEP_CROWN])
+	if centre.distance_to(Land.MIRE) < Land.MIRE_R + Land.CHUNK:
+		steps.append([STEP_MIRE])
+	if centre.distance_to(Land.CINDER) < Land.CINDER_R + Land.CHUNK:
+		steps.append([STEP_CINDER])
+	if centre.distance_to(Land.PROVE) < Land.PROVE_R + Land.CHUNK:
+		steps.append([STEP_PROVE])
+	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.EAST_Z:
+		steps.append([STEP_TOFF])
+	if rect.grow(Land.SALT_R + 14.0).has_point(Land.SALT):
+		steps.append([STEP_SALT])
+	if origin.x + Land.CHUNK > Land.EAST_X and origin.y < Land.EAST_Z:
+		steps.append([STEP_STRID])
+	if origin.x + Land.CHUNK > Land.BRIM_X:
+		steps.append([STEP_BRIM])
+	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+		steps.append([STEP_EDGE])
+	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+		steps.append([STEP_NAB])
+	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
+		steps.append([STEP_COVE])
 	steps.append([STEP_BATCH])
+
+
+## The east's far places (the Strid Woods, Saltcote, Brimstone Rocks, Malhollow) are built by scripts in a pack of their own
+## (tools/build.py EAST_FILES), which the page fetches as the game starts. True once it is mounted; a chunk that needs it waits
+## (_update_chunks). Off the web the files are in the one pack; a run without them (the shared war's server on the core pack)
+## builds that land bare.
+static var _east := -1
+static var _east_ask := 0
+static func east() -> bool:
+	if _east == 1 or _east == 2:
+		return true
+	if ResourceLoader.exists("res://scripts/overworld_brim.gd"):
+		_east = 1
+		return true
+	if not OS.has_feature("web"):
+		_east = 2
+		return true
+	var now := Time.get_ticks_msec()
+	if now < _east_ask:
+		return false
+	_east_ask = now + 150
+	var said := str(JavaScriptBridge.eval("(window.__ag && window.__ag.east) ? window.__ag.east() : 'none'", true))
+	if said == "none":
+		_east = 2  # a page that names no such pack
+		return true
+	if said == "ok":
+		if ProjectSettings.load_resource_pack("/east.pck", false) and ResourceLoader.exists("res://scripts/overworld_brim.gd"):
+			_east = 1
+			Perf.set(&"_scripts", PackedStringArray())  # it lists the scripts whose text it lets go of once: these are new
+	return _east == 1
+
+
+## Whether a far place's builder leaves `p` free for scatter; with no builder (east()) it does.
+static func _is_open(s: GDScript, p: Vector2) -> bool:
+	return s == null or bool(s.call(&"open", p))
+
+
+## The east land's buildings and rocks (overworld_toff.gd), loaded when a chunk of that land is first built.
+static var _toff_script: GDScript
+
+
+static var _salt_script: GDScript
+
+
+## Saltcote's buildings (overworld_salt.gd), loaded when a chunk near the town is first built.
+static func _salt() -> GDScript:
+	if _salt_script == null and east() and _east == 1:
+		_salt_script = load("res://scripts/overworld_salt.gd")
+	return _salt_script
+
+
+static var _strid_script: GDScript
+static var _brim_script: GDScript
+static var _cove_script: GDScript
+
+
+## Malhollow's cliffs, gorge and people (overworld_cove.gd), loaded when a chunk of that corner is first built.
+static func _cove() -> GDScript:
+	if _cove_script == null and east() and _east == 1:
+		_cove_script = load("res://scripts/overworld_cove.gd")
+	return _cove_script
+
+
+## Hawton, the cairns and Batty Arches (overworld_nab.gd), loaded when a chunk of that land is first built.
+static var _nab_script: GDScript
+static func _nab() -> GDScript:
+	if _nab_script == null and east() and _east == 1:
+		_nab_script = load("res://scripts/overworld_nab.gd")
+	return _nab_script
+
+
+## Howarth's street, the moor's lanterns and Top Withens (overworld_edge.gd), loaded when a chunk of that land is first built.
+static var _edge_script: GDScript
+static func _edge() -> GDScript:
+	if _edge_script == null and east() and _east == 1:
+		_edge_script = load("res://scripts/overworld_edge.gd")
+	return _edge_script
+
+
+## Brimstone Rocks' towers, camp and springs (overworld_brim.gd), loaded when a chunk of that land is first built.
+static func _brim() -> GDScript:
+	if _brim_script == null and east() and _east == 1:
+		_brim_script = load("res://scripts/overworld_brim.gd")
+	return _brim_script
+
+
+## The Strid Woods' buildings and rocks (overworld_strid.gd), loaded when a chunk of that corner is first built.
+static func _strid() -> GDScript:
+	if _strid_script == null and east() and _east == 1:
+		_strid_script = load("res://scripts/overworld_strid.gd")
+	return _strid_script
+
+
+static func _toff() -> GDScript:
+	if _toff_script == null:
+		_toff_script = load("res://scripts/overworld_toff.gd")
+	return _toff_script
 
 
 ## One row of the five by five grid of scatter cells. Rows must run in order: they share
@@ -501,11 +687,23 @@ func _step_row(cz: int) -> void:
 		if not Land.in_bounds(p.x, p.y):
 			continue
 		var b := Land.biome(p.x, p.y)
-		if b == "village" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
+		if b == "village" or b == "spa" or Land.road_dist(p.x, p.y) < 3.6 or Land.on_bridge(p.x, p.y) or p.distance_to(Land.WHARF) < 13.5:
 			continue
 		if absf(p.distance_to(Land.VILLAGE) - Land.WALL_R) < 2.5 or absf(p.x - Land.LOCK_X) < 8.0 and absf(p.y - 72.0) < 9.0:
 			continue
-		if p.distance_to(Land.DELF) < Land.DELF_R:
+		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R or p.distance_to(Land.CINDER) < Land.CINDER_R or p.distance_to(Land.PROVE) < Land.PROVE_R:
+			continue
+		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff(), p):
+			continue
+		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _is_open(_salt(), p):
+			continue
+		if p.x > Land.BRIM_X - 8.0 and not _is_open(_brim(), p):
+			continue
+		if p.x > Land.EAST_X and p.y > Land.Z_MAX - 10.0 and not _is_open(_edge(), p):
+			continue
+		if p.x > Land.EDGE_X - 4.0 and p.y > Land.Z_MAX - 10.0 and not _is_open(_nab(), p):
+			continue
+		if p.x > Land.STRID_X - 8.0 and p.y < Land.EAST_Z and not _is_open(_cove(), p):
 			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue
@@ -542,6 +740,8 @@ func _step_batch() -> void:
 	var root: Node3D = _job.root
 	if Kit.dressed():
 		Kit.dress().finish(_job)
+		Kit.spots().wayside(self, _job)
+		Kit.heal().finish(_job)
 	var multi: Dictionary = _job.multi
 	# The phone tier (quality.gd `clutter_m`): the scatter (trees, rocks, bushes) of a chunk whose centre is further than
 	# this from the camera is not drawn; houses, walls and places stay, so the skyline keeps its shape. The batch is placed
@@ -565,7 +765,7 @@ func _step_batch() -> void:
 		if clutter > 0.0:
 			mmi.position = shift
 			mmi.visibility_range_end = clutter
-		mmi.material_override = data[2]
+		mmi.material_override = Kit.near_mat(mm.mesh, data[2])
 		mmi.material_overlay = Kit.tree_hull(mm.mesh)
 		if tk != "":
 			var tm: Material = TexKit.tree_cards_mat() if tk == "cards" else TexKit.tree_mat(tk)
@@ -585,7 +785,7 @@ func _step_batch() -> void:
 		_fill(g)
 		var pmi := MultiMeshInstance3D.new()
 		pmi.multimesh = pm
-		pmi.material_override = g.mat
+		pmi.material_override = Kit.near_mat(g.mesh, g.mat)
 		pmi.material_overlay = Kit.tree_hull(g.mesh)
 		if not g.shadow:
 			pmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -660,7 +860,7 @@ func _scatter(multi: Dictionary, mesh_key: String, mat_key: String, tint: Color,
 	var basis := Basis(Vector3.UP, spin).scaled(Vector3(size, size * squash, size))
 	multi[key][0].append(Transform3D(basis, Vector3(p.x, Land.height(p.x, p.y) - 0.05, p.y)))
 	var col := Look.tint(tint, {"bark": "bark", "leaf": "leaf", "reed": "leaf", "stone": "stone"}.get(mat_key, "prop"), false, Land.biome(p.x, p.y)) if Look.on() else tint
-	multi[key][1].append(col.lerp(Mats.CEL_ASH, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
+	multi[key][1].append(col.lerp(Mats.CEL_LEAF, Kit.LEAF_LIFT) if mat_key == "leaf" and Kit.dressed() else col)
 
 
 ## Which of a kind's `n` shapes stands at `p` in the cel look on the desktop tier (`first`, then "1", "2": overworld_dress.gd
@@ -672,13 +872,20 @@ func _variant(p: Vector2, n: int, first := "") -> String:
 
 func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: String, p: Vector2, spin: float, size: float, rng: RandomNumberGenerator) -> void:
 	var pos := Vector3(p.x, Land.height(p.x, p.y), p.y)
+	if kind in ["tree", "dead", "rock"] and Kit.dressed() and Kit.spots().taken(p):
+		# The rolls it would have made, so that what the chunk places next is the same on every tier.
+		for i in {"tree": 0 if Land.tree_at(p.x, p.y) == "pine" else 1, "dead": 0, "rock": 2}[kind]:
+			rng.randf()
+		return
 	match kind:
 		"tree":
 			var pine := Land.tree_at(p.x, p.y) == "pine"
 			var leaf := Color(0.12, 0.28, 0.16) if pine else Color(0.2, 0.42, 0.16).lerp(Color(0.34, 0.45, 0.14), rng.randf())
 			if Kit.dressed():
 				# The cel look, desktop tier: trunk and crown are one mesh, so one batch (and one ink line) for each shape of tree.
-				_scatter(multi, ("pine" if pine else "oak") + _variant(p, 2 if pine else 3, "0"), "leaf", leaf, p, spin, size)
+				var tree := ("pine" if pine else "oak") + _variant(p, 2 if pine else 3, "0")
+				if not Kit.heal().takes(chunk, tree, leaf, p, spin, size):
+					_scatter(multi, tree, "leaf", leaf, p, spin, size)
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.55 * size))
 				return
 			_scatter(multi, "trunk", "bark", Color(0.3, 0.2, 0.12), p, spin, size, 1.0, "bark_pine" if pine else "bark_dec")
@@ -697,15 +904,23 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 					_scatter(multi, "oak", "leaf", Color(0.26, 0.42, 0.16), p, spin, size, 1.0, "leaf_broad")
 				chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 				return
-			_scatter(multi, "dead" + _variant(p, 3), "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
+			var shape := _variant(p, 3)
+			if Kit.dressed() and shape != "1":
+				_scatter(multi, "dead" + shape, "leaf", Color(0.2, 0.34, 0.22), p, spin, size)  # two in three are twisted pines there
+			else:
+				_scatter(multi, "dead" + shape, "bark", Color(0.16, 0.13, 0.12) if b != "marsh" else Color(0.25, 0.24, 0.18), p, spin, size, 1.0, "bark_dec")
 			chunk.obstacles.append(Vector3(p.x, p.y, 0.5 * size))
 		"rock":
 			var tint := Color(0.22, 0.19, 0.19) if b in ["ashlands", "ruins"] else Color(0.45, 0.43, 0.4)
-			var shape := "rock" + _variant(p, 2)
+			# Slabs of gritstone in the Delf and its like; round mossy boulders elsewhere.
+			var shape := "rock" + _variant(p, 3) if b in ["quarry", "moor"] or not Kit.dressed() else "wild_rock_" + _variant(p, 3, "3")
 			tint = tint.darkened(rng.randf() * 0.2)
+			var sc := size * (1.0 if shape == "wild_rock_3" else 1.3)
 			var squash := rng.randf_range(0.7, 1.6)
-			_scatter(multi, shape, "stone", tint, p, spin, size * 1.3, squash)
-			chunk.solids.append(Solids.boulder(p.x, p.y, 1.2 * size, pos.y - 0.05, (1.9 if shape == "rock1" else 1.25) * size * 1.3 * squash))
+			_scatter(multi, shape, "stone", tint, p, spin, sc, squash)
+			chunk.solids.append(Solids.boulder(p.x, p.y, (1.8 if shape == "wild_rock_3" else 1.2) * size, pos.y - 0.05, (1.9 if shape == "rock1" else 1.25) * sc * squash))
+		"reed" when Kit.dressed():
+			_inst(Kit.spots().drawn_mesh("wild_reeds"), null, Transform3D(Basis(Vector3.UP, spin).scaled(Vector3.ONE * size), pos), false)
 		"reed":
 			for i in 4:
 				_scatter(multi, "reed", "reed", Color(0.36, 0.44, 0.22), p + Vector2(rng.randf_range(-1.5, 1.5), rng.randf_range(-1.5, 1.5)), spin, size)
@@ -736,6 +951,7 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 			var f: Dictionary = Land.FOES[wild]
 			chunk.ents.append({"id": eid, "type": "foe", "kind": "wild", "wild": wild, "biome": b, "pos": pos, "home": pos,
 				"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})
+			_add_party(chunk, eid, wild, b, pos)
 		"beast":
 			if not Run.respawn_due(eid):
 				return
@@ -752,18 +968,22 @@ func _place(chunk: Dictionary, multi: Dictionary, kind: String, b: String, eid: 
 
 
 ## A chest at pos. mats: what it holds besides the garlic and the cinder, {id: count}.
-func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}) -> void:
+## `agility`: Agility XP for reaching it, for a cache on a high place.
+func add_chest(chunk: Dictionary, eid: String, pos: Vector3, spin: float, gold: int, mats := {}, agility := 0) -> void:
 	var n := Node3D.new()
 	n.position = pos
 	n.rotation.y = spin
 	chunk.root.add_child(n)
-	var box := BoxMesh.new()
-	box.size = Vector3(1.1, 0.7, 0.7)
-	Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
-	var band := BoxMesh.new()
-	band.size = Vector3(0.14, 0.76, 0.76)
-	Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
-	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats})
+	if Kit.dressed():
+		Kit.spots().add(n, [["chest", Transform3D.IDENTITY]])
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(1.1, 0.7, 0.7)
+		Kit._part(n, box, Vector3(0, 0.35, 0), Kit.mat("wood", Color(0.34, 0.22, 0.12)))
+		var band := BoxMesh.new()
+		band.size = Vector3(0.14, 0.76, 0.76)
+		Kit._part(n, band, Vector3(0, 0.36, 0), Kit.mat("goldtrim", Color(0.9, 0.7, 0.3), 0.3))
+	chunk.ents.append({"id": eid, "type": "chest", "pos": pos, "label": "Old chest", "height": 1.5, "node": n, "gold": gold, "mats": mats, "agility": agility})
 	chunk.obstacles.append(Vector3(pos.x, pos.z, 0.7))
 
 
@@ -787,7 +1007,7 @@ func _add_node(chunk: Dictionary, eid: String, node_id: String, pos: Vector3, si
 				var tk := "node_pine" if node_id == "pine" else "node_oak"
 				var tm: Material = TexKit.tree_mat(tk) if _trees_textured() else null
 				full.append(_inst(Kit.mesh(tk), tm if tm != null else Kit.baked_mat(), part_xf(at, Vector3.ZERO, Vector3.ZERO, Vector3.ONE * size), true, tk if tm != null else ""))
-			empty.append(_inst(Kit.mesh("stump"), bark, at))
+			empty.append(_inst(Kit.spots().drawn_mesh("wild_stump"), null, at) if Kit.dressed() else _inst(Kit.mesh("stump"), bark, at))
 		"mining":
 			radius = 1.1
 			# Rock and ore crystals are one mesh with two surfaces (two draws instead of six).
@@ -825,6 +1045,8 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 	if Land.lake_dist(p.x, p.y) < Land.LAKE_R + 10.0:
 		to_water = (Land.LAKE - p).normalized()
 		reach = 5.0
+	if Land.wharr_dist(p.x, p.y) < 12.0:
+		to_water = (Land.wharr_point(p) - p).normalized()
 	var spot := p + to_water * reach
 	var n := Node3D.new()
 	n.position = Vector3(spot.x, Land.WATER_Y + 0.05, spot.y)
@@ -843,20 +1065,26 @@ func _add_fishing(chunk: Dictionary, eid: String, p: Vector2) -> void:
 
 ## What stands less than this over the hero's feet is below the camera's line (it rides 3.3 up).
 const CAM_OVER := 2.6
+## How far a roof reaches past the walls, and room for the lens.
+const EAVES := 0.7
 
 
 ## How far along the line from the hero to the camera (0 to 1) it runs before a building (an obstacle of 2 m or more:
 ## houses, terraces, the keep, the church) or the town wall outside its gates: the camera stops in front of it instead of
-## inside it. 1 when nothing is in the way.
-func clear_line(from: Vector3, to: Vector3) -> float:
+## inside it. 1 when nothing is in the way. eaves: how far past its walls a roof counts; 0 also leaves out
+## what the player built, which gives way to the camera by itself.
+func clear_line(from: Vector3, to: Vector3, eaves := EAVES) -> float:
 	var d := Vector2(to.x - from.x, to.z - from.z)
 	var l2 := d.length_squared()
 	var o2 := Vector2(from.x, from.z)
-	var best: float = 1.0 if ow.build == null else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
+	var best: float = 1.0 if ow.build == null or eaves <= 0.0 else ow.build.sight(o2, Vector2(to.x, to.z), from.y + 2.0)
 	# A clan's camp is small, so its walls may bring the camera nearer than the town's do.
 	var least := 0.3 if best >= 1.0 else 0.14
-	if l2 < 0.01 or o2.distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and o2.distance_to(Land.WHARF) > 20.0:
-		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)  # only the town and the wharf: elsewhere the loop over every chunk's obstacles each frame is not worth it
+	if l2 < 0.01:
+		return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
+	# Round obstacles only in the towns and at the wharf: elsewhere they are trees, which thin out before the lens.
+	var town: bool = o2.distance_to(Land.VILLAGE) < Land.WALL_R + 12.0 or o2.distance_to(Land.WHARF) < 20.0 or o2.distance_to(Land.SPA) < Land.SPA_R + 8.0
+	var span := sqrt(l2) + EAVES
 	# The town wall: the camera stays on the hero's side of it.
 	var oc := Vector2(from.x, from.z) - Land.VILLAGE
 	var inside := oc.length() < Land.WALL_R
@@ -869,7 +1097,13 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 		var gate := false
 		for g in Land.GATES:
 			gate = gate or absf(angle_difference(atan2(at.y, at.x), float(g))) < Land.GATE_HALF * 0.8
-		if tw > 0.0 and tw < best and not gate:
+		if (oc.length() > rr) == inside and qb * (1.0 if inside else -1.0) > 0.0:
+			tw = 0.0  # the hero stands against it, nearer than the camera may come
+			at = oc
+			least = 0.1
+			for g in Land.GATES:
+				gate = gate or absf(angle_difference(atan2(at.y, at.x), float(g))) < Land.GATE_HALF * 0.8
+		if tw >= 0.0 and tw < best and not gate:
 			best = tw
 	var c := _chunk_of(from)
 	for dx in [-1, 0, 1]:
@@ -877,7 +1111,7 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 			var ch: Variant = ow._chunks.get(c + Vector2i(dx, dz))
 			if ch == null:
 				continue
-			for o in ch.obstacles:
+			for o in ch.obstacles if town else []:
 				if float(o.z) < 2.0:
 					continue
 				var to_o := Vector2(o.x - from.x, o.y - from.z)
@@ -888,20 +1122,89 @@ func clear_line(from: Vector3, to: Vector3) -> float:
 					if t0 > 0.0 and t0 < best:
 						best = t0
 			for s in ch.solids:
-				if s[7] + s[8] > from.y + CAM_OVER:
-					best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z)))
+				if s[7] + s[8] > from.y + CAM_OVER and absf(from.x - s[0]) < s[9] + span and absf(from.z - s[1]) < s[9] + span:
+					var wall: float = Solids.enter(s, o2, Vector2(to.x, to.z))
+					best = minf(best, wall)
+					if wall < 0.3:
+						least = minf(least, 0.12)  # the hero's back is to a house: close behind them rather than in it
+					if s[8] > 0.0 and eaves > 0.0:
+						# A roof reaches past its walls: the camera stopped, or stood beside the house, with its eaves across the view.
+						best = minf(best, Solids.enter(s, o2, Vector2(to.x, to.z), eaves))
+	# The trade signs over the three counters hang as high as the line runs.
+	for at_ in _signs():
+		var to_s: Vector2 = at_ - o2
+		var ts := to_s.dot(d) / l2
+		var hs := 0.6 - (to_s - d * ts).length_squared()
+		if hs > 0.0:
+			var t1 := ts - sqrt(hs / l2)
+			if t1 > 0.0 and t1 < best:
+				best = t1
 	return 1.0 if best >= 1.0 else maxf(best - 0.06, least)
+
+
+## Where the signs of the smith, the trader and the Tally Post hang (overworld_dress.gd _counter), seen from above.
+static var _sign_at: Array = []
+static func _signs() -> Array:
+	if _sign_at.is_empty():
+		for pl in Land.PLACES:
+			if pl.type in ["smith", "task", "store"]:
+				var toward: Vector2 = (Land.VILLAGE - pl.pos).normalized()
+				var hang := Basis(Vector3.UP, atan2(-toward.x, -toward.y)) * Vector3(1.95, 0, 0.35)
+				_sign_at.append(pl.pos + toward * 1.2 + Vector2(hang.x, hang.z))
+	return _sign_at
+
+
+## Every solid shape within `far` of p, for a fight's place (duel_stage.gd _clearing).
+func solids_round(p: Vector3, far: float) -> Array:
+	var out: Array = []
+	for k in ow._chunks:
+		for s in ow._chunks[k].solids:
+			if Vector2(p.x - s[0], p.z - s[1]).length() < far + s[9]:
+				out.append(s)
+	return out
+
+
+## Whether one of `solids` or the town wall stands before `to` for a fight's camera at `from` (or holds the camera): what
+## rises over a fighter's knees, and is not a roof high over the line.
+func hides(solids: Array, from: Vector3, to: Vector3) -> bool:
+	var a := Vector2(from.x, from.z)
+	var b := Vector2(to.x, to.z)
+	var foot := Land.walk_height(to.x, to.z)
+	for s in solids:
+		if s[7] + s[8] > foot + 0.9 and s[6] < foot + 2.2 and (Solids.enter(s, a, b, 0.2) <= 1.0 or Solids.top_at(s, a.x, a.y) != -INF):
+			return true
+	if absf(a.distance_to(Land.VILLAGE) - Land.WALL_R) < 10.0:
+		for i in 9:
+			var p := a.lerp(b, i / 8.0)
+			if Land.wall_hit(p.x, p.y):
+				return true
+	return false
+
+
+## The lowest edge of a roof over (x, z), its overhang counted, or INF: the camera beside a house stays below it.
+func eave_over(x: float, z: float) -> float:
+	var best := INF
+	for s in _solids_near(Vector3(x, 0, z)):
+		if s[8] > 0.0 and s[7] < best:
+			var dx: float = x - s[0]
+			var dz: float = z - s[1]
+			if absf(dx * s[2] - dz * s[3]) < s[4] + EAVES and absf(dx * s[3] + dz * s[2]) < s[5] + EAVES:
+				best = s[7]
+	return best
 
 
 ## Whether a body may not be at p. min_r: round obstacles smaller than this radius are ignored (a jump passes over them;
 ## overworld_hero.gd). feet: how high the body is, for what it stands on or passes over (solids.gd); left out, it stands on
 ## the ground at p. over_water: water does not stop it (a body in the air).
 func _blocked(p: Vector3, min_r := 0.0, feet := NAN, over_water := false) -> bool:
-	if not Land.in_bounds(p.x, p.z) or not over_water and Land.is_water(p.x, p.z):
+	if not Land.in_bounds(p.x, p.z):
+		return true
+	# Water stops a body on foot, unless a stone in it is under its feet (the Wharr's stepping stones).
+	if not over_water and Land.is_water(p.x, p.z) and (is_nan(feet) or top_under(p.x, p.z, feet) == -INF):
 		return true
 	if Land.wall_hit(p.x, p.z) and (is_nan(feet) or Land.height(p.x, p.z) + Land.WALL_TOP > feet + Solids.STEP):
 		return true
-	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 17.5:
+	if Vector2(p.x, p.z).distance_to(Land.TOWER) < 20.0:  # as far as the light in its gate, which only ENTER goes through
 		return true
 	for s in _solids_near(p):
 		if Solids.top_at(s, p.x, p.z) == -INF:
@@ -1024,3 +1327,24 @@ func _turn(e: Dictionary, to: Vector3, dist: float, look: float) -> Vector3:
 				e.side = s
 				return v
 	return Vector3.ZERO
+
+
+## The rest of a land foe's party (groups.json `parties.land`): they stand behind it, near enough to join its fight
+## (overworld_duels.gd). Its own dice, from the foe's id: the chunk's go on as they did, so nothing else in it moves.
+func _add_party(chunk: Dictionary, eid: String, lead: String, b: String, pos: Vector3) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("party" + eid)
+	# The phone tier has no memory for more standing figures (docs/PERF_BUDGET.md): there a party is the foe's neighbours
+	# alone, as before; the desktop tier stands the designed party (healers and all) beside it.
+	if Run.quality_level() != "full" or Run._handheld():
+		return
+	var with := Land.party_for(b, lead, Run.combat_level(), dice.randf())
+	for i in with.size():
+		var id: String = eid + "cd"[i]
+		var p := pos + Vector3(-3.6 if i == 0 else 3.4, 0, -2.6 - 0.8 * i)
+		if Land.is_water(p.x, p.z) or not Run.respawn_due(id):
+			continue
+		p.y = Land.walk_height(p.x, p.z)
+		var f: Dictionary = Land.FOES[with[i]]
+		chunk.ents.append({"id": id, "type": "foe", "kind": "wild", "wild": with[i], "biome": b, "pos": p, "home": p, "party": eid,
+			"label": "%s  Lv %d" % [f.name, f.level], "height": 2.2 * float(f.scale), "node": null})

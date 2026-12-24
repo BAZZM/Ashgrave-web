@@ -117,7 +117,7 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 			var desc := "   •   ".join(PackedStringArray(drops))
 			_line(h, desc, Vector2(right, y + 109), 19, BONE, col, a)
 	else:
-		var reason := "Bloodline %d takes up the sword." % Run.data.bloodline if d.was_in_tower else "You return to Ballusbag."
+		var reason := "Bloodline %d takes up the sword." % Run.data.bloodline if d.was_in_tower else str(rw.get("lost_line", "You return to Ballusbag."))
 		_line(h, reason, Vector2(right, y + 48), 21, BONE, col, a)
 		_line(h, "Your skills and gear endure." if d.was_in_tower else "Nothing is lost.", Vector2(right, y + 82), 19, MUTED, col, a)
 
@@ -141,4 +141,4 @@ func draw(h, s: Vector2, win: bool, age: float) -> void:
 	for i in 2:
 		_line(h, tip[i + 1], Vector2(right + inset, y + 215 + 29 * i), 19, BONE, col - inset, fade)
 	if age > 0.8:
-		_line(h, "CLICK OR PRESS ENTER TO CONTINUE" if h._desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, top + 561), 21, BONE, w - 52, 0.88, true)
+		_line(h, "PRESS A TO CONTINUE" if load("res://scripts/look.gd").pad() else "CLICK OR PRESS ENTER TO CONTINUE" if h._desk() else "TAP TO CONTINUE", Vector2(s.x * 0.5, top + 561), 21, BONE, w - 52, 0.88, true)

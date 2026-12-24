@@ -77,7 +77,7 @@ func _shown() -> String:
 
 
 func _hones(id: String) -> bool:
-	return id != "" and _shop() and not h.sell_mode and id == Run.data.equipped.weapon and Run.upgrade_level(id) < Items.UPGRADE_MAX
+	return id != "" and _shop() and not h.sell_mode and Run.data.equipped.get(Items.slot_of(id), "") == id and _can_grow(id)
 
 
 func _job_rect() -> Rect2:
@@ -130,7 +130,7 @@ func _stock(g: String) -> Array:
 			if g == "sell":
 				if owned and Run.data.equipped.get(slot, "") != id and not Items.STARTING.values().has(id):
 					out.append(id)
-			elif SLOT_GROUP[slot] == g and (owned or slot == "weapon" or not Items.info(id).get("loot", false)):
+			elif SLOT_GROUP[slot] == g and (owned or slot == "weapon" or Items.tier(id) >= 4 or not Items.info(id).get("loot", false)):
 				out.append(id)
 	return out
 
@@ -344,7 +344,7 @@ func _price(id: String, slot: String, at: Vector2) -> void:
 	elif slot != "" and Run.data.inventory.has(id):
 		return
 	elif slot != "" and Items.info(id).get("loot", false):
-		h._text("find it", at + Vector2(0, 35), 15, Color(1, 1, 1, 0.7))
+		h._text("find it" if Craft.recipe_for_item(id).is_empty() else "forge it", at + Vector2(0, 35), 15, Color(1, 1, 1, 0.7))
 		return
 	var short: bool = not h.sell_mode and int(Run.data.gold) < n
 	h._text(InkUi.count(n), at + Vector2(0, 35), 15, Color(1.0, 0.62, 0.55) if short else Color.WHITE)
@@ -370,8 +370,8 @@ func _draw_slip(id: String) -> void:
 		return
 	if id == "":
 		InkUi.words(h, h._font, "The trader" if _till() else "The smith" if _shop() else "Your bag", Vector2(x, y + 42), 30)
-		var tip := "Tap a thing to read about it, and again to deal." if Look.touch() else "Point at a thing to read about it. Click to deal."
-		InkUi.words(h, h._font, note if note != "" else tip if _shop() or _till() else ("Tap a thing to read about it, and again to put it on." if Look.touch() else "Point at a thing to read about it. Click to put it on."), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
+		var tip := "Tap a thing to read about it, and again to deal." if Look.touch() else "Point at a thing to read about it. A deals." if Look.pad() else "Point at a thing to read about it. Click to deal."
+		InkUi.words(h, h._font, note if note != "" else tip if _shop() or _till() else ("Tap a thing to read about it, and again to put it on." if Look.touch() else "Point at a thing to read about it. A puts it on." if Look.pad() else "Point at a thing to read about it. Click to put it on."), Vector2(x, y + 70), 17, DIM_INK, r.size.x - 40)
 		InkUi.words(h, h._font, "" if _till() else _sets(), Vector2(x, y + 98), 15, DIM_INK, r.size.x - 40)
 		return
 	var verb := _verb(id)
@@ -388,9 +388,11 @@ func _draw_slip(id: String) -> void:
 	if note != "":
 		InkUi.words(h, h._font, note, Vector2(x, y + 98), 17, Color("#A8341F"), room)
 	elif hones:
-		InkUi.words(h, h._font, "Each hone adds 15% to its cuts.", Vector2(x, y + 98), 17, DIM_INK, room)
+		InkUi.words(h, h._font, ("Next: %s." if _garlic_hones(id) else "Fuse a spare into it for %s.") % _gain_words(id), Vector2(x, y + 98), 17, DIM_INK, room)
 	elif _shop() and slot != "" and not Run.data.inventory.has(id) and Items.info(id).get("loot", false):
-		InkUi.words(h, h._font, "Only found: %s." % str(Items.info(id).get("drops", "the land's foes")), Vector2(x, y + 98), 17, Color("#A8341F"), room)
+		var how := Craft.recipe_for_item(id)
+		var whence := str(Items.info(id).get("drops", "the land's foes"))
+		InkUi.words(h, h._font, "Only found: %s." % whence if how.is_empty() else "Forge at Smithing %d, or found: %s." % [how.level, whence], Vector2(x, y + 98), 17, Color("#A8341F"), room)
 	elif slot != "" and Run.data.equipped.get(slot, "") == id:
 		var worn := "Worn now."
 		if slot == "weapon":
@@ -416,9 +418,9 @@ func _draw_slip(id: String) -> void:
 
 func _draw_hone(id: String, lvl: int) -> void:
 	var need := Items.combine_smithing(lvl)
-	var able := [int(Run.data.gold) >= Items.upgrade_price(id, lvl), Run.spares(id) > 0 and Run.skill("smithing") >= need]
-	var say := ["HONE  %d" % Items.upgrade_price(id, lvl), "COMBINE  %d SPARE" % Run.spares(id)]
-	for i in 2:
+	var able := [_garlic_hones(id) and int(Run.data.gold) >= Items.upgrade_price(id, lvl), Run.fuse_with(id) != "" and Run.skill("smithing") >= need]
+	var say := ["HONE  %d" % Items.upgrade_price(id, lvl), "FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need]
+	for i in range(0 if _garlic_hones(id) else 1, 2):
 		var a := _act_rect(i)
 		InkUi.stroke(h, a, InkUi.RED if able[i] else DIM_INK, 5 + i, 1.0, "bag ")
 		h._text(say[i], a.get_center() + Vector2(-6, 6), 17, Color.WHITE, true, 146)
@@ -426,8 +428,8 @@ func _draw_hone(id: String, lvl: int) -> void:
 
 func _about(id: String, slot: String) -> String:
 	if slot != "":
-		var recipe := Craft.recipe_for_item(id) if _shop() and not Run.data.inventory.has(id) else {}
-		return Items.describe(id) + ("" if recipe.is_empty() else ".  Or forge it at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level])
+		var recipe := Craft.recipe_for_item(id) if _shop() and not Run.data.inventory.has(id) and not Items.info(id).get("loot", false) else {}
+		return Items.describe(id, Run.upgrade_level(id)) + ("" if recipe.is_empty() else ".  Or forge it at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level])
 	if id == "flask":
 		return "Heals 45%% in a fight. You can hold %d." % Items.MAX_FLASKS
 	var m: Dictionary = Craft.MATS[id]

@@ -112,7 +112,7 @@ static func mesh(key: String) -> Mesh:
 		_meshes[key] = _crest(key.get_slice("_", 2))
 		return _meshes[key]
 	if _head.is_empty():
-		_data = FileAccess.get_file_as_bytes(FILE_LOW if Look.lean() else FILE)
+		_data = FileAccess.get_file_as_bytes(FILE if not Look.lean() and Run.Quality.addon() else FILE_LOW)
 		var top := _data.decode_u32(0)
 		_head = JSON.parse_string(_data.slice(4, 4 + top).get_string_from_utf8())
 		_data = _data.slice(4 + top)

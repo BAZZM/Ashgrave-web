@@ -20,6 +20,12 @@ const WEAPON := {
 	"longsword": {swing = 0.10, chain = 0.04, riposte = 1.25, chip = 0.0, freeze = 1.0, shake = 1.0, finish = 0.16},
 	"twin": {swing = 0.07, chain = 0.07, riposte = 1.0, chip = 0.0, freeze = 0.7, shake = 0.8, finish = 0.14},
 	"greatsword": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.3, freeze = 1.6, shake = 1.5, finish = 0.22},
+	# Three more families (23 Dec), each with one rule of its own, read with .get so the first three need no new keys:
+	# first: times the first cut of every opening ("REACH"); bind: share of B1.gain_cut a cut adds to the posture of
+	# a foe that is not open ("BIND": the guard can be broken by attacking); surge: times every gain of the surge meter.
+	"polearm": {swing = 0.13, chain = 0.03, riposte = 1.1, chip = 0.15, freeze = 1.25, shake = 1.2, finish = 0.2, first = 1.6},
+	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 1.0},
+	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.5},
 }
 ## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
 ## cut adds; chain times the family's `chain`.
@@ -35,6 +41,112 @@ const GAP := {free = 2.0, max = 8.0, dmg = 0.25, posture = 0.08}
 ## The drop attack: landing within `reach` of a land foe, `min` units or more below where the jump or fall began, opens the
 ## fight with this share of its posture gone: `share` plus `per_unit` for each unit past `min`, at most `most`.
 const DROP := {min = 2.5, reach = 2.4, share = 0.3, per_unit = 0.03, most = 0.65}
+
+## A fight with more than one foe (duel_group.gd, docs/GROUP_FIGHTS.md): [at the start of progress, at its end], eased by
+## the party's mean level over READ.wild_levels. Duel.laws can override any of them by name. Seconds are game seconds.
+const GROUP := {
+	## no two beats land closer than this
+	gap_min = [0.8, 0.6],
+	## most beats winding up at once, the mark's blow counted
+	pending_max = [2, 2],
+	## after this many beats in a row the whole group rests...
+	phrase_max = [4, 6],
+	## ...for this long
+	breath = [2.2, 1.6],
+	## flank beats that may land while the mark stands open
+	open_cover = [1, 2],
+	## flank beats: times the foe's side_damage
+	flank_dmg = [2.6, 2.6],
+	## ...but never more than this share of the hero's full health in one blow (before GAP)
+	flank_most = 0.18,
+	flasks = 2,                  # flasks the hero may drink in one group fight (owner to judge; a big number = no limit)
+	## every blow of a group, for each level the foe is above the hero past GAP.free: this much more on top of GAP.dmg
+	gap_dmg = 0.2,
+	## a flank's shot sent back perfectly hurts it this many times more than READ.deflect_mult alone
+	flank_return = 1.6,
+	## a parried flank waits this much longer before its next beat
+	flank_stagger = [1.2, 0.8],
+	## a parried flank beat: share of a parry's posture that goes to the mark
+	flank_posture = [0.35, 0.35],
+	## seconds a flank waits after a beat before it wants the next: [from, to] at each end
+	rest = [[0.8, 1.6], [0.5, 1.1]],
+	## ...and before its first, or after it was the mark
+	open_after = [0.4, 0.2],
+	## the mark, about to begin a combo, waits at most this long for a flank that is ready and would have no room
+	yield_max = [1.0, 0.6],
+	## how long each kind of flank beat winds up (divided by the foe's speed)
+	wind_blade = [1.3, 1.0],
+	wind_shot = [1.4, 1.1],
+	wind_hex = [1.5, 1.15],
+	## a heavy flank blow: slower and harder
+	heavy_wind = 1.2,
+	heavy_dmg = 1.3,
+	## a tell already up waits at most this much longer for its place; more, and it goes down and comes up again
+	push_max = 0.5,
+
+	# ---- Roles (duel_roles.gd) ----
+	## archer: covering fire lands this long after the mark's guard drops
+	cover_in = [0.45, 0.3],
+	## healer: the chant's length, the share of the ally's health it heals, the rest after one, and it chants only for an
+	## ally below this share of its health
+	mend_time = [2.6, 2.4],
+	mend_heal = [0.5, 0.4],
+	mend_rest = [1.5, 1.5],
+	mend_from = 0.9,
+	## ...and it steadies the ally: this share of its posture damage is left
+	mend_calm = 0.2,
+	## ...while the chant runs, the ally it is for takes this share of the posture damage: break the chant first
+	mend_guard = 0.3,
+	## each chant that heals makes the healer's next one heal this share as much, so that no fight goes on for ever
+	mend_fade = 0.75,
+	## ...with nobody to mend, how often it throws a jab when asked, and the jab's weight
+	jab_chance = [0.5, 0.65],
+	jab_dmg = 0.6,
+	## hexer: how long each seal lasts, how much longer a mired dodge takes, and the rest between seals
+	bind_time = [5.0, 6.0],
+	mire_time = [4.5, 7.0],
+	mire_slow = [1.25, 1.5],
+	veil_time = [3.5, 5.0],
+	seal_rest = [6.0, 3.0],
+	## set plays: the first may come this long into the fight, the rest between two, and the longest the mark waits for one
+	play_first = [2.0, 1.0],
+	play_rest = [4.0, 2.5],
+	play_hold = [2.0, 1.4],
+	## a hexer saves its seal this long for a play that is due
+	play_save = 4.0,
+}
+## What a dungeon's gear does (items.json `effect`; docs/GEAR_EFFECTS.md), at rank I, II and III: rank I as found, one more
+## for each fuse at the smith. Solo fights only. Pieces worn together add up.
+## mending: share of full health healed a second, a piece; fire_ward, frost_ward: share taken off a blow of that element,
+## a piece; double: a paper double takes a landed blow, ready as the fight begins, and this much of the next is made a
+## second, a piece; bleed: share of each cut dealt again over `bleed_time`; burn: how much harder an ember blade burns;
+## chill: seconds more of a frost blade's chill; quake: how much more posture a cut breaks.
+## snare: how much longer a winded foe stays open; shock: how much harder a storm blade's perfect-parry bolt strikes;
+## keen: how much more a cut does to a foe whose guard is broken; thorns: share of a blow that lands on the hero dealt
+## back, a piece; steady: share less the shield pays for a blocked blow, a piece; mirror: share of a perfectly parried
+## blow dealt back, a piece. What is dealt back is a side blow: never the last one.
+const EFFECTS := {
+	mending = [0.0008, 0.0011, 0.0014],
+	fire_ward = [0.08, 0.12, 0.16],
+	frost_ward = [0.08, 0.12, 0.16],
+	double = [0.011, 0.014, 0.017],
+	bleed = [0.10, 0.15, 0.20],
+	burn = [0.25, 0.5, 0.75],
+	chill = [1.0, 2.0, 3.0],
+	quake = [0.35, 0.5, 0.65],
+	snare = [0.10, 0.15, 0.20],
+	shock = [0.25, 0.5, 0.75],
+	keen = [0.15, 0.22, 0.30],
+	thorns = [0.08, 0.12, 0.16],
+	steady = [0.08, 0.12, 0.16],
+	mirror = [0.15, 0.22, 0.30],
+}
+## The most the worn pieces can add up to.
+const EFFECT_MOST := {mending = 0.004, double = 0.04, fire_ward = 0.5, frost_ward = 0.5, thorns = 0.5, steady = 0.5, mirror = 0.9}
+const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
+## What a fuse adds to a piece of armour's own defence, health and shield (its set's bonus stays as it is).
+const FUSE_ARMOUR := 0.1
+
 ## What the gear screen says about a trait.
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 

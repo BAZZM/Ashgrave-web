@@ -58,14 +58,17 @@ static func mesh(key: String) -> Mesh:
 		"trunk": m = MeshKit.lathe([[0.34, 0.0], [0.23, 0.4], [0.18, 2.2], [0.1, 3.0], [0.0, 3.1]], 7)
 		# The cel look's own trees and rocks on the desktop tier (overworld_dress.gd): a scattered tree is trunk and crown in one mesh there.
 		"oak0", "oak1", "oak2", "pine0", "pine1": m = dress().tree(key, Color(0.46, 0.46, 0.46), Color.WHITE)
-		"dead", "dead1", "dead2" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
-		"rock", "rock1" when dressed(): m = dress().rock(key)
+		"dead1" when dressed(): m = dress().tree(key, Color.WHITE, Color.WHITE)
+		# Drawn in Blender (tools/land_parts.py): pines bent by the wind, and gritstone.
+		"dead", "dead2", "rock", "rock1", "rock2" when dressed():
+			m = spots().drawn_mesh({"dead": "pine_wind", "dead2": "pine_low", "rock": "rock_grit_1", "rock1": "rock_grit_2", "rock2": "rock_grit_3"}[key], true)
+		"wild_rock_1", "wild_rock_2", "wild_rock_3": m = spots().drawn_mesh(key, true)
 		"oak": m = MeshKit.lathe([[0.0, 1.8], [1.5, 2.3], [2.0, 3.4], [1.6, 4.6], [0.7, 5.3], [0.0, 5.5]], 8)
 		"pine": m = MeshKit.lathe([[0.0, 1.3], [1.6, 1.5], [0.9, 3.0], [1.2, 3.1], [0.55, 4.7], [0.75, 4.8], [0.0, 6.6]], 7)
 		"dead": m = MeshKit.lathe([[0.32, 0.0], [0.2, 1.0], [0.15, 3.0], [0.2, 3.3], [0.05, 4.8], [0.0, 4.9]], 6)
 		"stump": m = MeshKit.lathe([[0.36, 0.0], [0.3, 0.5], [0.0, 0.52]], 7)
 		"rock": m = MeshKit.lathe([[0.0, 0.0], [1.0, 0.05], [0.92, 0.6], [0.5, 1.1], [0.0, 1.25]], 6)
-		"ore": m = MeshKit.lathe([[0.0, 0.0], [0.2, 0.15], [0.0, 0.42]], 4)
+		"ore": m = MeshKit.lathe([[0.1, 0.0], [0.21, 0.09], [0.2, 0.24], [0.11, 0.35], [0.0, 0.38]], 7)  # a round nugget, no diamond
 		"reed": m = MeshKit.lathe([[0.05, 0.0], [0.035, 1.3], [0.07, 1.45], [0.0, 1.7]], 4)
 		"herb": m = MeshKit.lathe([[0.0, 0.0], [0.05, 0.05], [0.03, 0.34], [0.17, 0.42], [0.0, 0.5]], 6)
 		"roof": m = MeshKit.lathe([[5.6, 0.0], [0.0, 2.9]], 4)
@@ -75,6 +78,15 @@ static func mesh(key: String) -> Mesh:
 		# A gable roof: a closed triangular prism, ridge along z, base at y -0.5 (overworld_places.gd _home).
 		"gable":
 			m = PrismMesh.new()
+		# A nine-sided drum one unit high and, at the foot, one across; the thin one narrows upwards (overworld_canopy.gd).
+		"drum", "drum_thin":
+			var dr := CylinderMesh.new()
+			dr.top_radius = 0.5 if key == "drum" else 0.42
+			dr.bottom_radius = 0.5
+			dr.height = 1.0
+			dr.radial_segments = 9
+			dr.rings = 0
+			m = dr
 		"block":
 			var bk := BoxMesh.new()
 			bk.size = Vector3.ONE
@@ -99,7 +111,7 @@ static func mesh(key: String) -> Mesh:
 		"node_oak", "node_pine":
 			var pine := key == "node_pine"
 			if dressed():
-				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_ASH, LEAF_LIFT))
+				m = dress().tree("pine0" if pine else "oak0", Look.tint(Color(0.3, 0.2, 0.12), "bark"), Look.tint(Color(0.3, 0.5, 0.14), "leaf").lerp(Mats.CEL_LEAF, LEAF_LIFT))
 			else:
 				m = MeshKit.merge([[
 					[mesh("trunk"), Transform3D.IDENTITY, Look.tint(Color(0.3, 0.2, 0.12), "bark")],
@@ -132,6 +144,18 @@ static func mesh(key: String) -> Mesh:
 	MeshKit.keep_arrays = keep
 	_meshes[key] = m
 	return m
+
+
+## The land is left behind (world.gd, on phones): its shapes and materials go, but for what something still wears. They
+## are made again when a chunk next asks.
+static func shed() -> void:
+	_meshes.clear()
+	MeshKit._arrays.clear()
+	for k in MeshKit._cache.keys():
+		var m: Mesh = MeshKit._cache[k]
+		if m == null or m.get_reference_count() <= 2:
+			MeshKit._cache.erase(k)
+	Mats.shed("kit|")
 
 
 ## A deer or boar in one mesh: hide (surface 0) and, for the deer, antlers (surface 1).
@@ -170,7 +194,8 @@ const LEAF_LIFT := 0.42
 
 
 static func dressed() -> bool:
-	return Look.cel() and not Look.lean()
+	# What draws it is in the two add-ons (tools/build.py DESK_FILES and LAND_DIR).
+	return Look.cel() and not Look.lean() and Run.Quality.addon() and Run.Quality.land()
 
 
 static func dress() -> GDScript:
@@ -179,9 +204,43 @@ static func dress() -> GDScript:
 	return _dress
 
 
+## The cel look's town drawn on that tier (overworld_cel_town.gd), loaded the same way.
+static var _town: GDScript
+
+
+static func town() -> GDScript:
+	if _town == null:
+		_town = load("res://scripts/overworld_cel_town.gd")
+	return _town
+
+
+## The marked places' own shapes on that tier (overworld_spots.gd), loaded the same way.
+static var _spots: GDScript
+
+
+static func spots() -> GDScript:
+	if _spots == null:
+		_spots = load("res://scripts/overworld_spots.gd")
+	return _spots
+
+
+## What BOOOKINESS does to the land (land/heal.gd, in the land add-on), loaded the same way.
+static var _heal: GDScript
+
+
+static func heal() -> GDScript:
+	if _heal == null:
+		_heal = load("res://land/heal.gd")
+	return _heal
+
+
 ## The ink line of one of those trees, or null: any other mesh takes the props' line from Look._ink.
 static func tree_hull(m: Mesh) -> Material:
 	return _dress.tree_hull(m) if _dress != null else null
+
+
+static func near_mat(m: Mesh, own: Material) -> Material:
+	return _dress.near_mat(m, own) if _dress != null else own
 
 
 static func _part(parent: Node3D, m: Mesh, pos: Vector3, material: Material, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:

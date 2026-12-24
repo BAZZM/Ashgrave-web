@@ -4,7 +4,7 @@ extends RefCounted
 const SAVE_PATH := "user://save.json"
 const FLOORS := 5
 
-const BUILD := 30
+const BUILD := 31
 
 ## Boons are bought with cinders (buy_boon; the BOONS screen of world_hud_skills.gd). An old save's still count.
 const BOONS := {
@@ -34,6 +34,8 @@ static var resumed := false
 
 const Quality := preload("res://scripts/quality.gd")
 const Loot := preload("res://scripts/loot.gd")
+const Tune := preload("res://scripts/combat_tune.gd")
+const Rules := preload("res://scripts/combat_rules.gd")
 ## Set for this session only by ?quality=safe|full on the page address (or --quality=safe as a user arg):
 ## it wins over the saved level and is never saved.
 static var quality_override := ""
@@ -207,7 +209,7 @@ static func defaults() -> Dictionary:
 	return {
 		"bloodline": 1, "loop": 0, "floor": 1, "level": 1, "xp": 0,
 		"best_floor": 1, "kills": 0, "boons": {},
-		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false,
+		"tutorial_done": false, "assist": true, "sound": true, "buttons": false, "gesture_hint": false, "calm": false, "train": {},
 
 		"version": SAVE_VERSION, "gold": 0, "cinders": 0,
 		"inventory": Items.STARTING.values().filter(func(x): return x != ""),
@@ -236,7 +238,11 @@ static func defaults() -> Dictionary:
 
 		"rival": {},
 
+		"hints": {},
+
 		"bk": {},
+
+		"bk_slip": {},
 
 		"xpc": 2,
 	}
@@ -284,6 +290,8 @@ static func ensure_loaded() -> void:
 			for k in parsed:
 				if data.has(k) and typeof(parsed[k]) == typeof(data[k]) or k in INT_KEYS or k in FLOAT_KEYS:
 					data[k] = parsed[k]
+			if parsed.get("halls") is Dictionary:
+				data["halls"] = parsed.halls  # see halls(): not in defaults()
 		else:
 			_keep_bad(from_file)
 	# A test start (--start=act2): its own save is kept from one launch to the next, and made anew when there is none,
@@ -328,6 +336,7 @@ static var test_start := ""
 static var test_level := 0
 static var test_fresh := false
 static var _ts_read := false
+static var _scratch := false
 
 
 static func test_script() -> GDScript:
@@ -347,6 +356,11 @@ static func test_start_read() -> void:
 			lv = a.substr(14)
 		elif a == "--start-fresh":
 			test_fresh = true
+		elif a == "--padtest" and not OS.has_feature("web"):
+			# The gamepad's self-test (desk_test.gd) plays a new game in a file of its own.
+			_scratch = true
+			for p in [SAVE_PATH, TMP_PATH, BAD_PATH]:
+				DirAccess.remove_absolute(_path(p))
 	if v == "" and OS.has_feature("web"):
 		var q: Variant = JavaScriptBridge.eval("(function(){var p=new URLSearchParams(location.search);return [p.get('start')||'',p.get('level')||'',p.get('fresh')||''].join('|')})()", true)
 		if q is String and q.count("|") == 2:
@@ -369,7 +383,7 @@ static func test_seed() -> void:
 	var own: Variant = JSON.parse_string(own_text) if own_text.begins_with("{") else null
 	data = defaults()
 	if own is Dictionary:
-		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm"]:
+		for k in ["settings", "assist", "sound", "buttons", "gesture_hint", "calm", "train"]:
 			if own.has(k) and typeof(own[k]) == typeof(data[k]):
 				data[k] = own[k].duplicate(true) if own[k] is Dictionary else own[k]
 	test_script().call(&"fill", test_start, test_level)
@@ -381,6 +395,8 @@ static func _key() -> String:
 
 
 static func _path(p: String) -> String:
+	if _scratch:
+		return p.replace("user://save", "user://pad_save")
 	return p if test_start == "" else p.replace("user://save", "user://war_save" if test_start == "war" else "user://test_save")
 
 
@@ -432,6 +448,14 @@ static func _migrate() -> void:
 			if r is String and v is Array and (v as Array).size() == 2 and typeof(v[0]) in [TYPE_INT, TYPE_FLOAT] and typeof(v[1]) in [TYPE_INT, TYPE_FLOAT]:
 				bk[r] = [maxi(int(v[0]), 0), maxi(int(v[1]), 0)]
 	data.bk = bk
+	# How far a calmed region has slipped (overworld_booky.gd _row): anything else there is dropped, and it has not slipped.
+	var slips := {}
+	if data.get("bk_slip") is Dictionary:
+		for r in data.bk_slip:
+			var v: Variant = data.bk_slip[r]
+			if r is String and v is Array and (v as Array).size() == 4 and (v as Array).all(func(x: Variant) -> bool: return typeof(x) in [TYPE_INT, TYPE_FLOAT]):
+				slips[r] = [clampi(int(v[0]), 0, 2), maxf(float(v[1]), 0.0), int(v[2]), int(v[3])]
+	data.bk_slip = slips
 
 
 static func add_item(id: String) -> void:
@@ -443,6 +467,29 @@ static func add_item(id: String) -> void:
 ## Spare copies of a weapon you own, waiting to be combined at the smith (Loot.grant puts them here).
 static func spares(id: String) -> int:
 	return int((data.get("spares", {}) as Dictionary).get(id, 0))
+
+
+## The spare a piece can be fused with: its own first, else any spare of the same dungeon's gear; "" for none.
+static func fuse_with(id: String) -> String:
+	if spares(id) > 0:
+		return id
+	var from := Items.theme(id)
+	if from != "" and data.get("spares") is Dictionary:
+		for other: String in data.spares:
+			if Items.theme(other) == from and spares(other) > 0:
+				return other
+	return ""
+
+
+## How many spares that is, of every kind it takes.
+static func fuse_count(id: String) -> int:
+	var from := Items.theme(id)
+	if from == "" or not (data.get("spares") is Dictionary):
+		return spares(id)
+	var n := 0
+	for other: String in data.spares:
+		n += spares(other) if Items.theme(other) == from else 0
+	return n
 
 
 static func add_spare(id: String, n := 1) -> void:
@@ -550,6 +597,7 @@ static func stats() -> Dictionary:
 		"spell_mult": 1.0 + 0.03 * (skill("sorcery") - 1),
 		"mana_rate": 4.5 * (1.0 + 0.01 * (skill("sorcery") - 1)),
 		"defence": float(guard),
+		"fx": {},
 	}
 	if perk("b1"):
 		st.damage *= 1.1
@@ -563,9 +611,10 @@ static func stats() -> Dictionary:
 		st.surge_rate *= 1.25
 	for slot in ["helm", "armour", "shield", "ring"]:
 		var a: Dictionary = Items.info(data.equipped[slot])
-		st.max_hp += float(a.get("hp", 0))
-		st.defence += float(a.get("def", 0))
-		st.shield_max += float(a.get("shield", 0))
+		var fused := 1.0 + float(Tune.FUSE_ARMOUR) * upgrade_level(data.equipped[slot])
+		st.max_hp += float(a.get("hp", 0)) * fused
+		st.defence += float(a.get("def", 0)) * fused
+		st.shield_max += float(a.get("shield", 0)) * fused
 		st.parry_window += float(a.get("window", 0.0))
 		st.dodge_max += int(a.get("dodge", 0))
 		st.dodge_regen *= float(a.get("dodge_regen", 1.0))
@@ -573,6 +622,19 @@ static func stats() -> Dictionary:
 		st.leech += float(a.get("leech", 0))
 		if a.has("perfect_block"):
 			st.perfect_block = float(a.perfect_block)
+	# What dungeon gear does (Tune.EFFECTS), each piece at its own rank.
+	for slot in ["weapon", "helm", "armour", "shield"]:
+		var worn := str(data.equipped[slot])
+		var what := str(Items.info(worn).get("effect", ""))
+		if what != "":
+			st.fx[what] = Rules.effect_sum(what, float(st.fx.get(what, 0.0)), Rules.effect(what, upgrade_level(worn) + 1))
+	# A whole set's own numbers (items.json `sets` `stats`), over the bonus it shares with the set it is `like`.
+	var counts := set_counts()
+	for id in counts:
+		if int(counts[id]) >= 3:
+			var more: Dictionary = Items.SETS[id].get("stats", {})
+			for k in more:
+				st[k] += more[k]
 	return st
 
 const INT_KEYS := ["bloodline", "loop", "floor", "level", "xp", "best_floor", "kills", "gold", "cinders", "version", "potions", "unlocked", "stamp", "pvp_w", "pvp_l", "xpc"]
@@ -742,8 +804,15 @@ static func is_slain(id: String) -> bool:
 	return data.slain.has(id) or data.tower_slain.has(id)
 
 
+## Three pieces of a set, counting the later sets that are `like` it (items.json `sets`), so a hero who changes one piece
+## at a time for the next tier keeps the bonus.
 static func set_bonus(set_id: String) -> bool:
-	return int(set_counts().get(set_id, 0)) >= 3
+	var n := 0
+	var counts := set_counts()
+	for id in counts:
+		if id == set_id or str(Items.SETS[id].get("like", "")) == set_id:
+			n += int(counts[id])
+	return n >= 3
 
 
 ## A kill's reward. Its loot is rolled on the foe's table (loot.gd); with `ground` (a land fight, whose host lays the loot
@@ -832,6 +901,10 @@ static func _loot(table: String, out: Dictionary, ground: bool) -> void:
 
 static func on_lose() -> void:
 	Quests.touch()
+	if hall() != "":
+		captions.append("You wake, sore but whole.")
+		save()
+		return
 	if data.in_tower:
 		captions.append(Story.heir_letter(int(data.bloodline)))
 		data.bloodline += 1
@@ -861,7 +934,38 @@ static func new_heir() -> void:
 	save()
 
 
+## The dungeon halls (docs/DUNGEONS.md): everything they save, under one key that is absent until a hall is first entered
+## (so a new save is what it was). dungeon_save.gd, loaded with a hall, says what is in it.
+static func halls() -> Dictionary:
+	if not (data.get("halls") is Dictionary):
+		data["halls"] = {}
+	return data.halls
+
+
+## The hall the hero stands in, "" for none.
+static func hall() -> String:
+	var h: Variant = data.get("halls")
+	return str(h.get("here", "")) if h is Dictionary else ""
+
+
+## A test's `--hall=<id>` not acted on yet (descent.gd clears it).
+static var hall_arg := true
+
+
+## Whether the game goes to a hall now (asked by the land as it starts): the save says so, or, once, `--hall=<id>` does.
+static func hall_boot() -> bool:
+	return hall() != "" or (hall_arg and args_ask(["--hall="]))
+
+
+## The halls' scripts, data and scene are a pack of their own (halls_<hash>.wasm). True once it is here; the desktop
+## build's one pack always holds it.
+static func halls_here() -> bool:
+	return FileAccess.file_exists("res://data/dungeons.json")
+
+
 static func home_scene() -> String:
+	if hall_boot():
+		return "res://scenes/hall.tscn" if halls_here() and not (hall_arg and args_ask(["--hall="])) else "res://scenes/descent.tscn"
 	return "res://scenes/world.tscn" if data.in_tower else "res://scenes/overworld.tscn"
 
 

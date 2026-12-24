@@ -52,10 +52,12 @@ Their logic now lives in part scripts:
 | File | Responsible for | Track |
 |---|---|---|
 | `duel.gd` | Scene root, class `Duel`. All duel state the HUD reads, setup from gear and stats, the player's state and timers, every input (`input_swipe`, dodge, block, super, ranged, spell, potion), parry and slash rules and combos, damage both ways, element effects, spare/throne endings, rewards, result and handing back to the host. | Battle |
-| `duel_enemy.gd` | The enemy's state machine (intro, idle, windup with feints, strike, recover, open, finisher), combo choice, tutorial pacing, how a strike resolves against dodge/block/guard, and the side foes' attacks in a pack. | Battle |
+| `duel_enemy.gd` | The enemy's state machine (intro, idle, windup with feints, strike, recover, open, finisher), combo choice, tutorial pacing, how a strike resolves against dodge/block/guard. | Battle |
+| `duel_group.gd` | The conductor of a fight with more than one foe: the beat list, its fairness rules (`Tune.GROUP`, `Duel.laws`), the flanks' blows, answers and deaths, the `GROUP` line. Loaded only by such a fight. `docs/GROUP_FIGHTS.md`. | Battle |
 | `duel_stage.gd` | Placing the duel in the world (ground height from the host, reparenting fighters in and out), seating side foes, switching target. | Battle |
 | `duel_pvp.gd` | The player-vs-player turn protocol over the relay: turns, attack/result/ping/dead messages, leaving. Message format must stay compatible across builds. | Battle |
 | `duel_fx.gd` | Duel camera (moves, shake, sway), hit sparks, hitstop and slow motion (`_slow`, `_hitstop`, `_restore_time`), phone vibration. | Battle (feel pass); Visual for hit effects |
+| `duel_fit.gd` | How tall the foe stands, and the camera shots moved back and up until all of it shows under the name panel (`duel.gd` `fit_camera`; `check.js` `duel-fit`). Static functions, no node. | Battle |
 | `duel_bot.gd` | Duel test bots (solo and PvP) and screenshot timing for `--shot`. | Shared (tooling) |
 | `hud.gd` | Duel HUD: bars, tells, buttons, swipe input, result screen. Reads many `Duel` fields. | Battle |
 | `arena.gd` | Backdrop of the standalone duel scene (`duel.tscn`). | Visual |
@@ -69,6 +71,12 @@ Their logic now lives in part scripts:
 | `world_hud_explore.gd` | The title and the exploring screen: labels over figures, place and purse, buttons, stick, prompt, gathering, xp pops, banner, quest tracker, caption, dash. | Shared |
 | `world_hud_talk.gd`, `world_hud_gear.gd`, `world_hud_craft.gd`, `world_hud_skills.gd`, `world_hud_journal.gd`, `world_hud_players.gd`, `world_hud_map.gd` | One screen each (conversation; bag and smith; crafting station and trader; skills and perks; quest journal; players online; land and tower map with Unstuck and Quality): its layout, taps and drawing. Parts hold the HUD as `h` and no state of their own beyond layout caches. | Shared |
 | `tiers.gd` | Tower tier layouts, themes and entities as data. | World |
+| `dungeon.gd`, `dungeon_plan.gd`, `dungeon_build.gd`, `dungeon_hud.gd`, `dungeon_save.gd` | The dungeon halls (scene `hall.tscn`), loaded only when one is entered: the scene and its rules, a floor as maths, its look, its HUD, its save. `docs/DUNGEONS.md`, "Technical contract". | Dungeons |
+| `dungeon_piece.gd`, `dungeon_piece_*.gd` | The puzzle pieces: the interface, and one script a type. | Dungeons |
+| `dungeon_gate.gd`, `dungeon_gate_look.gd` | The halls' entrances on the land (loaded with it), and what one looks like (loaded near one). | Dungeons |
+| `descent.gd` | The wait on the way down: fetches the halls' pack the first time (scene `descent.tscn`). | Dungeons |
+| `dungeon_bot.gd` | The hall robot, `--autoplay=dungeon --hall=<id>`. | Dungeons |
+| `duel_laws.gd` | Room laws: a hall's room changing a duel's rules. Loaded only by a duel whose host set `laws`. | Dungeons |
 | `land.gd` | The land as data and functions: biomes, river, lake, roads, heights, colours, places, foes. | World (heights/colours: Smoothness, Visual) |
 | `content.gd` | Reads the content data files (`game/data/*.json`: items, crafting, skills, foes, quests) once each and hands them out read-only. See `docs/CONTENT_DATA.md`. | Shared |
 | `quests.gd` | Quest steps, NPC talk, kill/reach hooks. Runs the quests of `game/data/quests_*.json`. | World |

@@ -1,0 +1,322 @@
+{
+ "quests": {
+  "strid_bet": {
+   "name": "Bet You Won't",
+   "act": 2,
+   "order": 800,
+   "giver": "kyle",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Oi. Oi, you. See that? The Strid. One stride. One. Me nan could do it, and she's been dead since Lent.",
+    "Bet you won't. Bet you a whole sack o' garlic you bottle it. Go on. Don't look at t'water, it looks back.",
+    "River's ate a prince, two monks and a lad called Shaz. That's lore, that. Now jump it, you massive wet wipe."
+   ],
+   "accept": "Hold my flask.",
+   "decline": "Jump it yourself.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "strid",
+     "text": "Go out to the Strid and jump the stride-wide cleft, if you dare.",
+     "track": "Jump the Strid",
+     "say": [
+      "It is a stride. It is also the whole river stood on its side, muttering your name. You step back. Feels like plenty."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "kyle",
+     "text": "Go back to Our Kyle and claim your garlic.",
+     "track": "Collect off Our Kyle",
+     "say": [
+      "You did it? Fuck off. You actually did it. Right. Funny story about that garlic.",
+      "I haven't got any. I've never had any. I had one clove in 2 A.D. and a heron had it off me."
+     ]
+    }
+   ],
+   "finish": [
+    "I owe thee. Proper. In writing. Can't write, mind."
+   ],
+   "reward": {
+    "xp": {
+     "agility": 300
+    }
+   },
+   "journal": "Our Kyle bet you a sack of garlic you would not jump the Strid. He owes you a sack of garlic. He has none."
+  },
+  "strid_vows": {
+   "name": "Vows, Broken",
+   "act": 2,
+   "order": 810,
+   "giver": "agnes",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Stand up straight. Some of my lads have broke their vows. Celibacy, silence, and the one about not eating the Prior's biscuits.",
+    "Now they're prowling t'woods with blades and a hand bell, chanting owd hymns backwards. The yews are filing complaints.",
+    "Put three Sohei and two Bell Novices on their arses. Not dead-dead. Humbled. Go on, sharpish."
+   ],
+   "accept": "Consider them humbled.",
+   "decline": "Not my monastery.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "sohei",
+      "bellman"
+     ],
+     "need": 5,
+     "text": "Put down 5 fallen monks of the priory, Sohei or Bell Novices, in the Strid Woods.",
+     "track": "Humble 5 fallen monks",
+     "say": [
+      "The last one drops his bell and it rings by itself, once, for the dead. 'Tell Sister,' he gurgles, 'I still did me chores.'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "agnes",
+     "text": "Report to Sister Agnes at the priory.",
+     "track": "Report to Sister Agnes",
+     "say": [
+      "Still did his chores, did he? He left the pan soaking since Michaelmas. Liar AND a fallen angel.",
+      "Good work. Don't get cocky. You swing like a fart in a font."
+     ]
+    }
+   ],
+   "finish": [
+    "Vespers is at six. Bring nowt, say nowt, don't touch the biscuits."
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "slaying": 320,
+     "guard": 120
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": "You humbled Sister Agnes's fallen monks. One of them left a pan soaking, which was the worst sin of the lot."
+  },
+  "strid_window": {
+   "name": "The Empty Window",
+   "act": 2,
+   "order": 820,
+   "giver": "prior",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "Sit. Breathe. The east window was once glass, and in it a dragon of saints and a saint of dragons. Now it is sky.",
+    "I would mend it before the snow. Oak for the frame, iron ore for the leading. Four of one, three of t'other.",
+    "And a hermit's blessing, from the falls in the Valley of Desolation, so the bastard doesn't fall out again. Pardon me."
+   ],
+   "accept": "I'll fetch it all.",
+   "decline": "Sounds like a glazier's job.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "prior",
+     "mats": {
+      "oak_log": 4,
+      "iron_ore": 3
+     },
+     "text": "Bring Prior Moon 4 oak logs and 3 iron ore at Boltby Priory.",
+     "track": "Bring 4 oak, 3 iron ore",
+     "say": [
+      "Very good. Very still wood. Very quiet iron. Now the blessing. Don't let the hermit sell you owt."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "desolation",
+     "text": "Fetch the hermit's blessing from the falls in the Valley of Desolation.",
+     "track": "Get the hermit's blessing",
+     "say": [
+      "A voice in the spray: 'Blessings on thy window, blessings on thy lead, and tell that bald sod he owes me a candle.'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "prior",
+     "text": "Carry the blessing back to Prior Moon.",
+     "track": "Return to Prior Moon",
+     "say": [
+      "He said what about a candle? ...That wizened, goat-bothering, waterfall-squatting TWAT.",
+      "...Forgive me. The mountain is patient. So am I. The window is mended. Bless you, child."
+     ]
+    }
+   ],
+   "finish": [
+    "The east window is whole. At dawn it throws a dragon on the floor, and the novices keep stepping round it."
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "smithing": 260,
+     "foraging": 120
+    },
+    "mats": {
+     "ember_ore": 2
+    }
+   },
+   "journal": "You fetched oak, iron and a hermit's blessing for the priory's east window. The Prior called the hermit a word, then breathed."
+  },
+  "strid_doe": {
+   "name": "The White Doe",
+   "act": 2,
+   "order": 830,
+   "giver": "prior",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:toff_hat",
+     "quest:toff_cure",
+     "quest:toff_rascals",
+     "quest:toff_rings",
+     "quest:toff_skirt"
+    ]
+   ],
+   "offer": [
+    "For three hundred winters a white doe has walked from Barden to my door each night, and lain by the altar till dawn.",
+    "Legend says she walked with a lady who lost her nine brothers to the sword. She's mourned with us ever since.",
+    "Now she comes no more. She stands at the tower, her eyes gone jade, goring owt that breathes. Summat's got in her. Go."
+   ],
+   "accept": "I'll go to the tower.",
+   "decline": "I'm not hunting a ghost deer.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "white_doe"
+     ],
+     "need": 1,
+     "text": "Face the White Doe of Barden, by Barden Tower.",
+     "track": "Face the White Doe",
+     "say": [
+      "The Doe folds to her knees in the bracken. The jade burns low, and under it, her own eyes. Watching. Asking."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "prior",
+     "choices": [
+      [
+       "Let her go.",
+       "spared"
+      ],
+      [
+       "End it.",
+       "struck"
+      ]
+     ],
+     "reply": {
+      "spared": [
+       "Then she walks. Tonight she'll lie by the altar again, and I'll not say a word, not one. ...Fucking lovely."
+      ],
+      "struck": [
+       "Then she rests. The hymn will be long, and there'll be an empty spot by t'altar. It were kindly done."
+      ]
+     },
+     "text": "Tell Prior Moon what to do about the doe.",
+     "track": "Decide the Doe's fate",
+     "say": [
+      "She is beaten but not gone. Do we let her walk home, or lay her down for good? Choose, lad. Choose, lass. Choose."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:strid_doe=spared",
+       "She came last night. Lay down by the altar. Snored. A spirit deer. Snoring."
+      ]
+     ],
+     "else": "No hoofprints by the altar. I still put out water. Daft, that."
+    }
+   ],
+   "reward": {
+    "gold": 400,
+    "xp": {
+     "slaying": 380,
+     "sorcery": 200
+    },
+    "mats": {
+     "cinder": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:strid_doe=spared",
+      "You broke the jade's hold on the White Doe and let her walk home. She lies by the altar at night, snoring."
+     ]
+    ],
+    "else": "You laid the White Doe of Barden to rest. The Prior still leaves water by the altar."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {
+  "The White Doe of Barden": {
+   "intro": "A lass's voice: 'Go home.'",
+   "again": "Thee again. Go HOME.",
+   "enrage": "NINE BROTHERS SCREAM!",
+   "death": "...Is it morning?"
+  }
+ },
+ "idle": {
+  "prior": {
+   "if": [
+    [
+     "quest:strid_doe",
+     "Still waters. Still mind. Still no bloody candle back off that hermit."
+    ]
+   ],
+   "else": "Welcome, traveller. Be as the pond. And shut that gate, you're letting the sodding draught in."
+  },
+  "agnes": {
+   "if": [
+    [
+     "quest:strid_vows",
+     "Good lad. Lass. Whatever. Now do fifty on your knuckles."
+    ]
+   ],
+   "else": "Posture! Shoulders back! I've seen better stances on a sack o' spuds."
+  },
+  "kyle": {
+   "if": [
+    [
+     "quest:strid_bet",
+     "Bet you won't do it twice. Go on. Go on, though."
+    ]
+   ],
+   "else": "Go on, jump it. It's nowt. I'm not doing it, I've got a bad knee and a good brain."
+  }
+ }
+}

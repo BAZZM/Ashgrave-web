@@ -89,7 +89,19 @@ var _notice_caption := false
 var _q_deaths := 0
 
 
+## The test robots are not in the pack players load (tools/build.py is_robot). The page hands them over as robots.pck when it
+## is given game arguments; a native run on the web's pack (tools/check.js war-online) names the file in AG_ROBOTS. Done here,
+## before any scene is up. In the desktop build they are in its one pack.
+func _mount_robots() -> void:
+	if OS.get_cmdline_user_args().is_empty():
+		return
+	for f in ["robots.pck", "/robots.pck"] if OS.has_feature("web") else [OS.get_environment("AG_ROBOTS")]:
+		if f != "" and FileAccess.file_exists(f) and ProjectSettings.load_resource_pack(f, false):
+			return
+
+
 func _ready() -> void:
+	_mount_robots()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
 	# Every HUD reads touches, and project.godot asks the engine to make one from each mouse click. The engine drops that
@@ -147,6 +159,8 @@ func _ready() -> void:
 		if a.begins_with("--pin="):
 			add_child(load("res://scripts/pin_bot.gd").new())
 			break
+	if "--gear-test" in args:  # dungeon gear's rules (tools/check.js gear), debug only
+		add_child(load("res://scripts/gear_bot.gd").new())
 	if on:
 		_enable()
 	elif logging:
@@ -478,7 +492,7 @@ func _crumb_data() -> Dictionary:
 		else:
 			d.mode = "tower"
 			d.tier = int(sc.get("tier"))
-			d.place = "Tier %d" % d.tier
+			d.place = "Tier %d" % d.tier if not sc.has_method("hud_sub") else sc.place_name()
 	if Run.is_duel(duel):
 		d.mode = "duel"
 		var def: Variant = duel.get("def")
