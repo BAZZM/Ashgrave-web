@@ -453,7 +453,7 @@
    "requires": ["cleared:still_water", "!cleared:root_court"],
    "offer": [],
    "steps": [
-    {"do": "reach", "place": "hall_root_court", "text": "Old Hobb has heard of a red gate with a pine growing through it. Its mark is on your map.", "track": "Find the red gate under the old pine", "say": ["A red gate with a root through it. The root was here first and it is not moving."]},
+    {"do": "reach", "place": "hall_root_court", "text": "Old Hobb has heard of a red gate with a pine growing through it. Its mark is on your map.", "track": "Find the red gate in the pine", "say": ["A red gate with a root through it. The root was here first and it is not moving."]},
     {"do": "clear", "hall": "root_court", "text": "Go down into the Court of the Old Pine and come out again. The door asks for Blade 7 and Agility 6.", "track": "Clear the Court of the Old Pine", "say": []}
    ],
    "finish": ["The pine is still growing. The gardener has stopped."],

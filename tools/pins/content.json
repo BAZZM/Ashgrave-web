@@ -21006,7 +21006,7 @@
      "place": "hall_root_court",
      "say": ["A red gate with a root through it. The root was here first and it is not moving."],
      "text": "Old Hobb has heard of a red gate with a pine growing through it. Its mark is on your map.",
-     "track": "Find the red gate under the old pine"
+     "track": "Find the red gate in the pine"
     },
     {
      "do": "clear",
