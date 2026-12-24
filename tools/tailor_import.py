@@ -144,6 +144,19 @@ WEAR = {
                      scale=1.0, dyes="skin:B4BDBD cloth_soot:"+SOOT, default_build=dict(lean=.6)),
     "slinger": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="sling", offhand="",
                      scale=1.0, default_build=dict(lean=.7)),
+    # The Strid Woods (docs/STRID.md): monks who broke their vows, in paper-white robes under an indigo cowl, the novice
+    # with the bell, and the White Doe of Barden, a spirit in white and jade.
+    "sohei": whole("slinger_hood", "precentor", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="naginata", offhand="", scale=1.04,
+                   dyes="cloth_bone:B9B09A cloth_slate:E2DAC5 cloth_navy:2C3557 robe_charcoal:2C3557 cloth_soot:D9D2BE blood_dark:B3342A "
+                        "ember:E0B040 iron_grey:8C93A0",
+                   default_build=dict(broad=.4, lean=.2)),
+    "bellman": whole("thrall_kasa", "hexer", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="bell_staff", offhand="", scale=.98,
+                     dyes="cloth_bone:CFC4A8 cloth_slate:B9B09A cloth_navy:2C3557 cloth_soot:A79F8B blood_dark:B3342A leather:6B5540",
+                     default_build=dict(lean=.8, narrow_waist=.2)),
+    "white_doe": whole("fox", "widow", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="charm_staff", offhand="", scale=1.2,
+                       dyes="robe_charcoal:E8E6DC cloth_soot:D4D6CE cloth_bone:F2EFE4 cloth_slate:BFD9CC cloth_navy:8FBFAE blood_dark:3FE0B0 "
+                            "ember:3FE0B0 iron_grey:C8D4DE leather:D9DEE0 bone_ivory:F2EFE4",
+                       default_build=dict(lean=.9, narrow_waist=.6)),
     # Brimstone Rocks (docs/BRIMSTONE.md): a pick-man the colour of the grit, a crow in ink black with a bone beak, and the
     # bear that slipped its chain and still carries it.
     "cragrat": whole("slinger_hood", "slinger", feet="tabi_waraji", under=SHINS, hands="", weapon="pickaxe", offhand="", scale=.96,
@@ -236,6 +249,14 @@ TOWN = {
     "npc_butterfield": ("shop", "", BELLS, "cloth_navy:C9BFA8 cloth_slate:4E8272 cloth_bone:4E8272"),
     "npc_wesley": ("elder", "kasa", BELLS, "cloth_bone:8C8468 cloth_slate:43654C cloth_navy:2C4234"),
     "npc_missus": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"), "cloth_slate:69768F cloth_navy:7A302A cloth_bone:A9A493 skin:7D838C"),
+    # The Strid Woods: the prior in paper white and indigo, his drill sergeant, the lad at the Strid. Saltcote: the mill's
+    # master in sober black and brass, the dyer in her own indigo, the weaver who brews on the quiet.
+    "npc_prior": ("elder", "kasa", BELLS, "cloth_bone:E2DAC5 cloth_slate:2C3557 cloth_navy:20263F"),
+    "npc_agnes": ("shop", "hachimaki", BELLS, "cloth_navy:2C3557 cloth_slate:D9D2BE cloth_bone:B3342A"),
+    "npc_kyle": ("farmer", "", SHORT, "cloth_slate:5F6A4E cloth_navy:3A3436 cloth_bone:B3342A"),
+    "npc_titus": ("elder", "", BELLS, "cloth_bone:2A2C38 cloth_slate:B08A3E cloth_navy:20222E"),
+    "npc_nell": ("weaver", "kerchief", BELLS, "cloth_slate:3A4675 cloth_navy:262C49 cloth_bone:B3342A"),
+    "npc_baz": ("smith", "smithcloth", ("legs_town_wraps",), "cloth_slate:6A6258 cloth_navy:33303A cloth_bone:CFC4A8"),
     # Brimstone Rocks: the scribe of the Writing Desk in paper and ink, the lad who runs the Crow Road, the wise woman of
     # the springs. Malhollow: the shepherd under his straw cape, the queen of the foss with the moon at her back, the climber.
     "npc_scrawl": ("elder", "zukin", BELLS, "cloth_bone:CFC4A8 cloth_slate:2E3038 cloth_navy:20222E"),
@@ -253,6 +274,12 @@ NEW_FACES = {
     "npc_wesley": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.5), scale=.96),
     "npc_missus": dict(pieces=["head_face_base__villager2"], scale=1.0,
                        default_build=dict(bulk=1.3, heavy=1.1, broad=1.1, thick_arms=1.2)),
+    "npc_prior": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(heavy=.4, broad=.3), scale=1.02),
+    "npc_agnes": dict(pieces=["head_face_base__task"], default_build=dict(broad=.6, thick_arms=.5), scale=1.02),
+    "npc_kyle": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.7), scale=.9),
+    "npc_titus": dict(pieces=["head_civ_face_beard_dark__smith", "hair_civ_balding_dark__smith"], default_build=dict(heavy=.8, broad=.5), scale=1.06),
+    "npc_nell": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.2), scale=.95),
+    "npc_baz": dict(pieces=["head_face_base__ketch", "hair_civ_balding_dark__ketch"], default_build=dict(lean=.5), scale=.98),
     "npc_scrawl": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.7), scale=.97),
     "npc_nipper": dict(pieces=["head_face_base__villager0", "hair_civ_crop_dark__villager0"], default_build=dict(lean=.6), scale=.84),
     "npc_shipton": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.5, bulk=.3), scale=.9),
