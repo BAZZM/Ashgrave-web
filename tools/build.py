@@ -148,6 +148,9 @@ def packed_bytes(path: Path) -> bytes:
     data = path.read_bytes()
     if path.suffix == ".gd" and "--keep-comments" not in sys.argv:
         return strip_comments(data.decode("utf-8")).encode("utf-8")
+    if path.suffix == ".json" and path.parent == GAME / "data":
+        # Content tables go in without their layout (the same values in the same order): about 5 KB less to download.
+        return json.dumps(json.loads(data), separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     return data
 
 
