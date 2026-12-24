@@ -20,6 +20,12 @@ const WEAPON := {
 	"longsword": {swing = 0.10, chain = 0.04, riposte = 1.25, chip = 0.0, freeze = 1.0, shake = 1.0, finish = 0.16},
 	"twin": {swing = 0.07, chain = 0.07, riposte = 1.0, chip = 0.0, freeze = 0.7, shake = 0.8, finish = 0.14},
 	"greatsword": {swing = 0.15, chain = 0.03, riposte = 1.0, chip = 0.3, freeze = 1.6, shake = 1.5, finish = 0.22},
+	# Three more families (23 Dec), each with one rule of its own, read with .get so the first three need no new keys:
+	# first: times the first cut of every opening ("REACH"); bind: share of B1.gain_cut a cut adds to the posture of
+	# a foe that is not open ("BIND": the guard can be broken by attacking); surge: times every gain of the surge meter.
+	"polearm": {swing = 0.13, chain = 0.03, riposte = 1.1, chip = 0.15, freeze = 1.25, shake = 1.2, finish = 0.2, first = 1.6},
+	"chain": {swing = 0.09, chain = 0.05, riposte = 1.0, chip = 0.0, freeze = 0.85, shake = 0.9, finish = 0.16, bind = 1.0},
+	"staff": {swing = 0.11, chain = 0.03, riposte = 1.0, chip = 0.0, freeze = 0.9, shake = 0.9, finish = 0.18, surge = 2.5},
 }
 ## A weapon's `trait` (items.json): riposte times the counter; leech heals this much a cut; sunder times the posture a
 ## cut adds; chain times the family's `chain`.

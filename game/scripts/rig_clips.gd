@@ -41,6 +41,26 @@ const MOVESETS := {
 		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.767, 0.833], "r": [0.833, 1.633]},
 		3: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6]},
 	},
+	# A polearm thrusts where a sword would cut across: the two-handed stab on both side cuts, the chop from above.
+	"polearm": {
+		0: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6]},
+		1: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6]},
+		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.767, 0.833], "r": [0.833, 1.633]},
+		3: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1]},
+	},
+	# The chain and sickle is thrown out on its chain for the two side cuts (Throw: wound back at 0.40, the hand out in
+	# front at 0.70); the cuts from above and below stay the one-handed ones (ATTACK).
+	"chain": {
+		0: {"clip": &"Throw", "w": [0.0, 0.40], "s": [0.40, 0.70], "r": [0.70, 1.3667]},
+		1: {"clip": &"Throw", "w": [0.0, 0.40], "s": [0.40, 0.70], "r": [0.70, 1.3667]},
+	},
+	# A staff is swung in both hands.
+	"staff": {
+		0: {"clip": GREAT_SLICE, "w": [1.1, 0.47], "s": [0.47, 0.40], "r": [0.40, 0.0]},
+		1: {"clip": GREAT_SLICE, "w": [0.0, 0.367], "s": [0.367, 0.42], "r": [0.42, 1.1]},
+		2: {"clip": GREAT_CHOP, "w": [0.0, 0.767], "s": [0.767, 0.833], "r": [0.833, 1.633]},
+		3: {"clip": GREAT_STAB, "w": [0.0, 0.333], "s": [0.333, 0.433], "r": [0.433, 1.6]},
+	},
 }
 ## The killing blow by family (RigVisual "finisher"): the clip, the contact second it reaches in `duration`, and the
 ## speed of the rest. The longsword's falls back to the chop where the diagonal is missing.
@@ -48,6 +68,9 @@ const FINISHERS := {
 	"longsword": {"clip": &"1H_Melee_Attack_Slice_Diagonal", "from": 0.30, "key": 0.40, "rest": 0.8},
 	"twin": {"clip": &"2H_Melee_Attack_Spinning", "from": 0.0, "key": 0.60, "rest": 1.0},
 	"greatsword": {"clip": &"2H_Melee_Attack_Spin", "from": 0.55, "key": 0.72, "rest": 1.1},
+	"polearm": {"clip": &"2H_Melee_Attack_Spin", "from": 0.55, "key": 0.72, "rest": 1.1},
+	"staff": {"clip": &"2H_Melee_Attack_Spinning", "from": 0.0, "key": 0.60, "rest": 1.0},
+	"chain": {"clip": &"2H_Melee_Attack_Spinning", "from": 0.0, "key": 0.60, "rest": 1.0},
 }
 ## The clips above, for mj_figure.gd to keep from anims_slim.glb (it keeps only the clips the KayKit library has).
 const EXTRA := ["Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab",

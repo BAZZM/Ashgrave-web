@@ -1127,7 +1127,7 @@ func _buffer(kind: String, v := Vector2.ZERO, dir := 0) -> void:
 
 
 func _add_surge(amount: float) -> void:
-	super_meter = minf(super_meter + amount * surge_rate, 100.0)
+	super_meter = minf(super_meter + amount * surge_rate * float(_wf().get("surge", 1.0)), 100.0)
 	if super_meter >= 100.0 and teach_id == "":
 		teach("surge", "SURGE IS FULL. PRESS F." if hud._desk() else "SURGE IS FULL. TAP IT.")
 
@@ -1252,6 +1252,11 @@ func input_swipe(v: Vector2) -> void:
 				tlog("crush %s %.2f" % [letter, chip])
 				_damage_enemy(chip)
 				posture.e_gain(float(Tune.B1.gain_cut) * 0.5)
+			elif float(_wf().get("bind", 0.0)) > 0.0:
+				# A chain wraps the guard: no damage, but the foe's posture fills as if the cut had landed (Tune.WEAPON bind).
+				hud.float_text("BIND", enemy.get_clash_point(), Color(0.55, 0.85, 0.8))
+				tlog("bind %s" % letter)
+				posture.e_gain(float(Tune.B1.gain_cut) * float(_wf().bind) * (float(Tune.TRAITS.sunder) if w_trait == "sunder" else 1.0))
 			else:
 				hud.float_text("GUARDED", enemy.get_clash_point(), Color(0.75, 0.75, 0.8))
 				teach("guarded", "GUARDED. PARRY FIRST, THEN CUT.")
@@ -1365,6 +1370,10 @@ func _slash_hit(v: Vector2, letter: String, anim_dir: int, named := "") -> void:
 	var dmg := slash_damage * Rules.chain_mult(family, w_trait, hit_combo, not pvp.is_empty())
 	if open_reason == "broken":
 		dmg *= 1.25
+	if hit_combo == 0 and named == "" and float(wf.get("first", 1.0)) != 1.0:
+		# A polearm's reach: the first cut of every opening (Tune.WEAPON first).
+		dmg *= float(wf.first)
+		hud.float_text("REACH", enemy.get_clash_point() + Vector3(0, 0.6, 0), Color(0.95, 0.9, 0.75))
 	slash_seq.append(letter)
 	var bonus := named
 	if named != "":
