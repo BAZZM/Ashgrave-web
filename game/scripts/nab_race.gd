@@ -201,6 +201,30 @@ func clock() -> void:
 func _process(delta: float) -> void:
 	if not manual:
 		tick(delta)
+	if not running:
+		_warm()
+
+
+## The rivals' figures are made while the hero is still walking up to the clock, out of sight, so that the one who sets
+## off is in her own clothes and not the plain body a figure wears while it is being dressed. Let go again far from Hawton.
+var _figs := {}
+func _warm() -> void:
+	var d := Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.HAWTON)
+	if d > 140.0 and not _figs.is_empty():
+		for who: String in _figs:
+			(_figs[who] as Node).queue_free()
+		_figs.clear()
+	elif d < 60.0:
+		for far: bool in [false, true]:
+			_make(RIVALS[against(far)][0])
+
+
+func _make(who: String) -> Node3D:
+	if not _figs.has(who):
+		var fig: Node3D = FighterVisual.add_foe(self, "npc_" + who, ow.places.Look.npc(ow.places.NPC_LOOKS.get(who, ow.places.NPC_LOOKS.values()[0]), who))
+		fig.position = Vector3(Land.NAB_CLOCK.x, Land.walk_height(Land.NAB_CLOCK.x, Land.NAB_CLOCK.y) - 30.0, Land.NAB_CLOCK.y)  # under the green until wanted
+		_figs[who] = fig
+	return _figs[who]
 
 
 ## One step of the clock. The test robot, which walks faster than the frames come, calls it itself (`manual`).
@@ -245,11 +269,21 @@ func _read_out() -> void:
 	if long:
 		var names: Array = []
 		for i: int in _left:
-			names.append(str(LONG[i][1]).trim_prefix("the "))
-		then = ("Left: " + ", ".join(names)) if not names.is_empty() else "All seven. Back to the clock"
+			names.append(["Whern", "Pen", "Ingle", "Arches", "Withens", "Lantern", "Cow & Calf"][i])
+		then = ("%d left: %s" % [names.size(), ", ".join(names)]) if not names.is_empty() else "All seven. Back to the clock"
 	else:
 		then = ("Next: %s" % _mark(next)) if next < Land.NAB_ROUND.size() else "Back to the clock"
 	ow.set_meta("race_lines", [first, then])
+	# The same for the maps (world_hud_mini.gd, world_hud_map.gd): where the marks still to take are.
+	var marks: Array = []
+	if long:
+		for i: int in _left:
+			marks.append(LONG[i][0])
+	elif next < Land.NAB_ROUND.size():
+		marks.append(Land.NAB_ROUND[next])
+	if marks.is_empty():
+		marks.append(Land.NAB_CLOCK)
+	ow.set_meta("race_marks", marks)
 
 
 ## The Long Round's step: any mark not yet taken counts when the runner comes by it.
@@ -310,12 +344,14 @@ func _end() -> void:
 		b.visible = false
 	ow.set_meta("racing", false)
 	ow.set_meta("race_lines", [])
+	ow.set_meta("race_marks", [])
 	ow.set_meta("laden", false)
 	if _sack != null:
 		_sack.queue_free()
 		_sack = null
 	if _fig != null:
-		_fig.queue_free()
+		_fig.position.y -= 30.0
+		(_fig as FighterVisual).set_walk(0.0)
 		_fig = null
 
 
@@ -341,7 +377,7 @@ static func _time(s: float) -> String:
 
 func _rival_on() -> void:
 	var who: String = RIVALS[rival][0]
-	_fig = FighterVisual.add_foe(self, "npc_" + who, ow.places.Look.npc(ow.places.NPC_LOOKS.get(who, ow.places.NPC_LOOKS.values()[0]), who))
+	_fig = _make(who)
 	var a: Vector2 = _line[0] + Vector2(0.0, 1.6)
 	_fig.position = Vector3(a.x, Land.walk_height(a.x, a.y), a.y)
 
