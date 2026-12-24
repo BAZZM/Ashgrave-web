@@ -55,7 +55,10 @@ func draw(s: Vector2) -> void:
 	h._box(_hints())
 	h._text("HINTS: OFF" if Run.data.settings.get("hints_off", false) else "HINTS: ON", _hints().get_center() + Vector2(0, 7), 18, Color.WHITE)
 	var w := (p.size.x - 96.0) * 0.5
-	var step := (p.size.y - 136.0) / 6.0
+	var step := (p.size.y - 166.0) / 6.0
+	# The weapon in hand: its family's own rule (Tune.FAMILY_TIPS), under both columns.
+	var fam := str(Items.info(str(Run.data.equipped.get("weapon", ""))).get("family", ""))
+	h._text("YOUR " + str(load("res://scripts/combat_tune.gd").FAMILY_TIPS.get(fam, "")), Vector2(p.position.x + 32, p.end.y - 16), 17, Color("#FF8551"), false, p.size.x - 64)
 	for col in 2:
 		var x := p.position.x + 32 + col * (w + 32)
 		var y := p.position.y + 86

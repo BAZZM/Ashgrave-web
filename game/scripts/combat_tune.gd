@@ -148,6 +148,16 @@ const EFFECT_FEEL := {bleed_time = 4.0, bleed_step = 0.5, mend_say = 4.0}
 const FUSE_ARMOUR := 0.1
 
 ## What the gear screen says about a trait.
+## What each family's own rule is, in a line, for the MOVES page and a duel's pause page (the words that float up in a
+## fight are REACH, BIND and CRUSH).
+const FAMILY_TIPS := {
+	"longsword": "LONGSWORD: the counter after a perfect parry hits harder.",
+	"twin": "TWIN BLADES: chains build fastest, and a combo's last cut hits 1.5x.",
+	"greatsword": "GREATSWORD: CRUSH. Part of every cut goes through a guard.",
+	"polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
+	"chain": "CHAIN AND SICKLE: BIND. A cut on a guarding foe does no damage but fills its posture.",
+	"staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.5x faster.",
+}
 const TRAIT_WORDS := {riposte = "Harder counters", leech = "Cuts heal", sunder = "Breaks guards", chain = "Chains build fast"}
 
 const B1 := {

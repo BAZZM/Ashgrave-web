@@ -97,8 +97,8 @@ SET_ICONS.update({
     "blowpipe": (["wpn_naginata"], 80, 0, -45),
     "glass_thread": (["wpn_kusarigama"], 20, 0, -40),
     "punty_rod": (["wpn_bell_staff"], 80, 0, -45),
-    "watch_glaive": (["wpn_naginata"], 80, 0, -45),
-    "moon_reaper": (["wpn_naginata"], 80, 0, -45),
+    "watch_glaive": (["wpn_naginata+"], 80, 0, -45),
+    "moon_reaper": (["wpn_naginata+"], 80, 0, -45),
     "pine_splitter": (["wpn_pole_axe"], 80, 0, -45),
     "hook_and_chain": (["wpn_kusarigama"], 20, 0, -40),
     "kingfisher_leash": (["wpn_kusarigama"], 20, 0, -40),
@@ -108,11 +108,14 @@ SET_ICONS.update({
     "jade_seal_staff": (["wpn_charm_staff"], 80, 0, -45),
 })
 FAT = {"wpn_katana": (1.9, -9), "wpn_naginata": (2.0, .55), "wpn_nodachi": (1.9, -9), "wpn_wakizashi": (1.7, -9), "wpn_tanto": (1.5, -9), "wpn_lantern_crook": (1.5, .3), "wpn_kanabo": (1.4, -9), "wpn_pole_axe": (1.6, -9), "wpn_charm_staff": (1.8, -9), "wpn_bell_staff": (1.8, -9)}  # long blades: drawn this much thicker, from this height up
+WHOLE = 1.7     # how much thicker a pole drawn whole is
 DYES = json.loads((ROOT / "models/mod_wear.json").read_text())["item_dyes"]
 
 
 def load(name, dyes={}):
     """Triangles (n, 3, 3), corner normals (n, 3, 3) and colours (n, 3; sRGB) of one part."""
+    whole = name.endswith("+")  # "wpn_naginata+": the whole pole, not only the blade (a glaive must not read as a knife)
+    name = name.rstrip("+")
     b = (PARTS / (name + ".glb")).read_bytes()
     size = struct.unpack("<I", b[12:16])[0]
     j, blob = json.loads(b[20:20 + size]), b[28 + size:]
@@ -141,7 +144,7 @@ def load(name, dyes={}):
             colours.append(np.repeat([srgb], len(idx), 0))
     tris, normals, colours = np.concatenate(tris), np.concatenate(normals), np.concatenate(colours)
     if name in FAT:
-        thick, low = FAT[name]
+        thick, low = FAT[name] if not whole else (WHOLE, -9)
         keep = tris[..., 1].min(1) > low
         tris, normals, colours = tris[keep] * [thick, 1, thick], normals[keep], colours[keep]
     return tris, normals, colours
