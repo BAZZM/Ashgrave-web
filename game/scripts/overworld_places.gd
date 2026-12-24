@@ -35,6 +35,11 @@ const NPC_LOOKS := {
 	"shep": {"style": "duelist", "scale": 1.0, "body": Color("#74644C"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.7}},
 	"jenny": {"style": "duelist", "scale": 0.95, "body": Color("#43654C"), "accent": Color("#3FE0B0"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
 	"tup": {"style": "duelist", "scale": 0.96, "body": Color("#4A4458"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"currer": {"style": "duelist", "scale": 1.0, "body": Color("#2C3557"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.9}},
+	"ellis": {"style": "duelist", "scale": 1.02, "body": Color("#43654C"), "accent": Color("#D23A2A"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
+	"acton": {"style": "duelist", "scale": 0.93, "body": Color("#69768F"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
+	"branwell": {"style": "duelist", "scale": 1.0, "body": Color("#74644C"), "accent": Color("#D9742B"), "over": {"plume": false, "half_cape": false, "cape": 0.4}},
+	"cath": {"style": "duelist", "scale": 0.95, "body": Color("#C9D3DC"), "accent": Color("#9FD8E8"), "over": {"plume": false, "half_cape": false, "cape": 1.1}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [
@@ -290,7 +295,7 @@ func _add_place(chunk: Dictionary, pl: Dictionary) -> void:
 			# finds it shown: nothing of it is drawn or held in memory before then.
 			var make := func() -> void:
 				var nv := FighterVisual.add_foe(n, "npc_" + String(pl.id), Look.npc(NPC_LOOKS[pl.id], pl.id))
-				var town := Vector2(444, -132) if p.x > 350.0 and p.y < -76.0 else Land.BRIM if p.x > Land.BRIM_X else Land.SALT if p.distance_to(Land.SALT) < Land.SALT_R else Land.PRIORY if p.y < Land.EAST_Z else Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
+				var town := Land.HOWARTH if p.y > Land.Z_MAX else Vector2(444, -132) if p.x > 350.0 and p.y < -76.0 else Land.BRIM if p.x > Land.BRIM_X else Land.SALT if p.distance_to(Land.SALT) < Land.SALT_R else Land.PRIORY if p.y < Land.EAST_Z else Land.SPA if p.x > Land.EAST_X else Land.VILLAGE  # they look toward their own town
 				nv.rotation.y = atan2(- (town.x - p.x), - (town.y - p.y))
 			if Quests.npc_shown(String(pl.id)):
 				make.call()

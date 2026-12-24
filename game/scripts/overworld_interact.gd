@@ -31,6 +31,8 @@ func _check_surroundings(delta: float) -> void:
 	var foe_close := false
 	var now := Time.get_ticks_msec()
 	var camped: bool = ow.clan != null and ow.clan.home(ow.hero_pos)
+	# Howarth Edge: the hounds of the mist will not come for a hero who stands in lantern light (Land.edge_lit).
+	var lamplit: bool = ow.hero_pos.z > Land.Z_MAX and ow.hero_pos.x > Land.EAST_X and Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", []))
 	for e in ow.ents:
 		var d: float = Vector2(e.pos.x - ow.hero_pos.x, e.pos.z - ow.hero_pos.z).length()
 		if e.type == "foe":
@@ -55,7 +57,7 @@ func _check_surroundings(delta: float) -> void:
 				calm_d = d
 				calm_foe = e
 			var was: Vector3 = e.pos
-			if not camped and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
+			if not camped and not lamplit and d < float(Land.NOTICE[calm]) and home_d < float(Land.LEASH[calm]) and ow._bot not in ["gather", "pvp_a", "pvp_b"]:
 				var to: Vector3 = (ow.hero_pos - e.pos)
 				to.y = 0
 				var way: Vector3 = ow.terrain.steer(e, ow.hero_pos, (CHASE - CHASE_CALM * calm) * delta)
@@ -224,6 +226,10 @@ func interact() -> void:
 				"idol": Run.captions.append("The Idol: a god-sized rock on a neck you could nearly hug. Nobody with sense stands under it.")
 				"needle": Run.captions.append("The Needle. One thin finger of gritstone, giving the sky the finger.")
 				"cove": Run.captions.append("Malhollow Cove. A white wall as high as the sky's knees, and a beck sneaking out from under it.")
+				"parsonage": Run.captions.append("The Parsonage. Three lamps burning, ink on the step, and someone inside swearing in rhyme.")
+				"window": Run.captions.append("The parsonage window. Small frosty finger marks on the glass. On the outside.")
+				"bull": Run.captions.append("The Black Bull. Sticky floor, warm fire, and a slate with Branwell's name running onto the wall.")
+				"withens": Run.captions.append("Top Withens. A roofless farm, a bent thorn, and a wind that sounds like somebody asking.")
 				"foss": Run.captions.append("Jenny's Foss. A little waterfall, a green pool, and a cave behind that smells of royalty and frogs.")
 				"scar": Run.captions.append("Gordle Scar. Somebody split the hill with an axe and never said sorry.")
 				"pavement": Run.captions.append("The Pavement. Cracked white slabs and deep grykes. Watch thi ankles, and the sky.")
@@ -241,9 +247,9 @@ func interact() -> void:
 		"brazier":
 			if int(Run.data.potions) < 2:
 				Run.data.potions = 2
-				Run.captions.append("You rest at the baths. Bastard cold. Your flasks are refilled." if e.id == "baths" else "You rest by the Cloister Fire. A monk tuts. Your flasks are refilled." if e.id == "cloister" else "You rest at the Mill Yard Fire. The hooter goes off. Your flasks are refilled." if e.id == "salt_fire" else "You rest at the Hermits' Fire. A hermit farts serenely. Your flasks are refilled." if e.id == "brim_fire" else "You rest at the Shepherd's Fire. Shep tops up your brew with summat. Your flasks are refilled." if e.id == "cove_fire" else "You rest by the hearth. Your flasks are refilled.")
+				Run.captions.append("You rest at the baths. Bastard cold. Your flasks are refilled." if e.id == "baths" else "You rest by the Cloister Fire. A monk tuts. Your flasks are refilled." if e.id == "cloister" else "You rest at the Mill Yard Fire. The hooter goes off. Your flasks are refilled." if e.id == "salt_fire" else "You rest at the Hermits' Fire. A hermit farts serenely. Your flasks are refilled." if e.id == "brim_fire" else "You rest at the Shepherd's Fire. Shep tops up your brew with summat. Your flasks are refilled." if e.id == "cove_fire" else "You rest at Howarth Hearth. Summat scratches at the door. Your flasks are refilled." if e.id == "edge_fire" else "You rest by the hearth. Your flasks are refilled.")
 			else:
-				Run.captions.append("The plunge pool is bastard cold. You feel no different, and lighter of dignity." if e.id == "baths" else "The Cloister Fire crackles in Latin. Meals cooked on a fire give extra health in your next fight." if e.id == "cloister" else "The Mill Yard Fire is warm, and no doubt docked from someone's wages. Meals give extra health in your next fight." if e.id == "salt_fire" else "The Hermits' Fire smells of eggs and wisdom. Meals cooked on a fire give extra health in your next fight." if e.id == "brim_fire" else "The Shepherd's Fire stews the tea black. Meals cooked on a fire give extra health in your next fight." if e.id == "cove_fire" else "The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
+				Run.captions.append("The plunge pool is bastard cold. You feel no different, and lighter of dignity." if e.id == "baths" else "The Cloister Fire crackles in Latin. Meals cooked on a fire give extra health in your next fight." if e.id == "cloister" else "The Mill Yard Fire is warm, and no doubt docked from someone's wages. Meals give extra health in your next fight." if e.id == "salt_fire" else "The Hermits' Fire smells of eggs and wisdom. Meals cooked on a fire give extra health in your next fight." if e.id == "brim_fire" else "The Shepherd's Fire stews the tea black. Meals cooked on a fire give extra health in your next fight." if e.id == "cove_fire" else "Howarth Hearth spits like a Bell sister. Meals cooked on a fire give extra health in your next fight." if e.id == "edge_fire" else "The hearth is warm. Meals cooked on a fire give extra health in your next fight.")
 			# Cinders are spent here: the hearth kindles boons (world_hud_skills.gd, the "boons" screen).
 			if ow._bot == "" and (int(Run.data.cinders) > 0 or not (Run.data.boons as Dictionary).is_empty()):
 				ow.hud.open("boons")

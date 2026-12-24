@@ -1,7 +1,7 @@
 extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
-## `--questbot=strid`, `salt`, `brim` and `cove` walk the Strid Woods', Saltcote's, Brimstone Rocks' and Malhollow's four the same way (`SETS`).
+## `--questbot=strid`, `salt`, `brim`, `cove` and `edge` walk the Strid Woods', Saltcote's, Brimstone Rocks', Malhollow's and Howarth Edge's the same way (`SETS`).
 ## Each quest is taken from its giver, every step done through the game's own hooks, and the reward read back from
 ## the save. The hero walks the roads by the real movement code (overworld_guide.gd's route), presses E at people and
 ## fights real duels with nothing cut from the foe or added to the hero. The shortcuts: the materials a bring step
@@ -12,7 +12,10 @@ const DT := 1.0 / 60.0
 ## boss: the quest foe one quest stands at `place`; land: where a kill step's wild foes are (x0, x1, z0, z1, region).
 const SETS := {
 	"toff": {"order": ["toff_hat", "toff_cure", "toff_rascals", "toff_rings", "toff_skirt"], "boss": "rombald",
-		"place": "cowcalf", "land": [238, 420, 100, 200, "moor"]},
+		"place": "cowcalf", "land": [238, 420, 100, 200, "moor"],
+		# A way into the town from the moor behind it, tried when a straight walk ends against the backs of the houses:
+		# in by the lantern gate and round to the Grove.
+		"round": [[Vector2(322, 98), Vector2(333, 84), Vector2(330, 63)]]},
 	"strid": {"order": ["strid_bet", "strid_vows", "strid_window", "strid_doe"], "boss": "white_doe", "place": "barden",
 		"land": [220, 350, -205, -60, "strid"],
 		# Ways round the priory, tried when the route runs into its walls: from the falls, and from Barden by the Strid.
@@ -28,9 +31,15 @@ const SETS := {
 	# `cliff`: the routes do not climb, so a walk between the foot and the top of the Cove is skipped (the hero is set down).
 	"cove": {"order": ["cove_flock", "cove_foss", "cove_scar", "cove_bird"], "boss": "peregrine", "place": "pavement",
 		"land": [350, 620, -205, -76, "cove"], "cliff": true},
+	# Howarth Edge: no boss. The lamps and the escort are not walked yet (edge_lamps, edge_ghost).
+	"edge": {"order": ["edge_oil", "edge_hounds", "edge_bull"], "boss": "", "place": "",
+		"land": [300, 500, 200, 340, "edge"],
+		# Ways round the street's east row, tried when the route runs into its back walls: by the foot of the street.
+		"round": [[Vector2(318, 326), Vector2(302, 321), Vector2(296, 315)], [Vector2(296, 315), Vector2(302, 321), Vector2(318, 326)]]},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
-const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200}}
+const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
+	"edge_bull": {"paid": -200}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"

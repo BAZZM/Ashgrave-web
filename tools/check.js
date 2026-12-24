@@ -1396,6 +1396,19 @@ for (const [id, what, moves, at] of [
   });
 }
 
+// Howarth Edge has no climb: its test is the lanterns, the mist and the ghost's walk home (edge_bot.gd, docs/HOWARTH.md).
+scenario('edge', 'Howarth Edge: every lantern lights and stays lit, the lit way is unbroken and the mist lies off it, Cath waits, follows, is lost in the dark, found again and seen to the window, and the roads and places are reached', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^EDGE done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--edge-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^EDGE \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no EDGE done within 240s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 28 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Height in a clan's camp (walk_bot.gd): stone walls first, then iron-bound ones, which stand higher and have a third stair.
 scenario('walk', "a clan camp's height: the stairs, the fighting step behind stone and iron-bound walls, the wall's top and the watchtower's steps are climbed, the step is walked under, a sword does not reach up it, and it falls with its wall", async (ctx) => {
   const relay = await ctx.newRelay();
@@ -2829,7 +2842,7 @@ scenario('toff-quests', 'quest bot plays Toffley\'s five quests on a mid-game sa
 }, true);
 
 // The same bot on the Strid Woods' four, Saltcote's, Brimstone Rocks' and Malhollow's (toffq_bot.gd `SETS`), with their gate quests marked done.
-for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought']]) {
+for (const [set, what, count = 4] of [['strid', 'the Strid Woods\' four side quests, the White Doe fought'], ['salt', 'Saltcote\'s four side quests'], ['brim', 'Brimstone Rocks\' four side quests, the Dancing Bear fought'], ['cove', 'Malhollow\'s four side quests, the Peregrine fought'], ['edge', 'three of Howarth Edge\'s side quests (the lanterns and the ghost are the `edge` check\'s)', 3]]) {
   scenario(`${set}-quests`, `quest bot plays ${what} on a mid-game save: real walks and turn-ins, rewards paid, both choices`, async (ctx) => {
     const notes = [];
     let ok = true;
@@ -2841,7 +2854,7 @@ for (const [set, what] of [['strid', 'the Strid Woods\' four side quests, the Wh
       await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`], [relay.url]);
       const r = await waitUntil([c], () => c.find(c.stopRe), 600);
       const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
-      const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=4\/4 fails=0$/);
+      const good = r === 'ok' && !bad.length && !!c.find(new RegExp(`^TOFFQ DONE quests=${count}/${count} fails=0$`));
       ok = ok && good;
       notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
       notes.push(...errorNotes([c]), ...bad.slice(0, 6));

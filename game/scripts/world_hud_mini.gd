@@ -64,6 +64,9 @@ func shown() -> bool:
 		return true
 	if w.war != null:
 		return false
+	# Deep in the Wuthering of Howarth Edge there is no map to go by: only the lanterns (docs/HOWARTH.md).
+	if Look._a_mist > 0.04:
+		return false
 	return w.build == null or not w.build.active or not Look.touch()
 
 

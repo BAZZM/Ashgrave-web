@@ -92,7 +92,23 @@ static func _typed(v: Variant, floats: Dictionary, as_float: bool) -> Variant:
 				return Vector2(v["$vec2"][0], v["$vec2"][1])
 			var d := {}
 			for k in v:
-				d[k] = _typed(v[k], floats, floats.has(k))
+				d[_one(k)] = _typed(v[k], floats, floats.has(k))
 			d.make_read_only()
 			return d
+		TYPE_STRING:
+			return _one(v) if (v as String).length() <= SHARE else v
 	return v
+
+
+## The one kept copy of a short text. The parser gives every "do", "say" and "level" in a file a buffer of its own, at
+## four bytes a letter; tables that share them hold a third less memory (docs/PERF_BUDGET.md, "Shared words in the data").
+const SHARE := 24
+static var _words := {}
+static func _one(w: Variant) -> Variant:
+	if not (w is String):
+		return w
+	var had: Variant = _words.get(w)
+	if had != null:
+		return had
+	_words[w] = w
+	return w

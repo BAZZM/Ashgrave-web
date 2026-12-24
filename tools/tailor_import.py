@@ -182,6 +182,16 @@ WEAR = {
                       "arms_raven", "legs_raven", arms="", legs="", feet="tabi_waraji", hands="", weapon="naginata", offhand="", scale=1.25,
                       dyes="cloth_slate:5E6E8A cloth_navy:35405A iron_black:2A3040 blood_dark:E0B040 cloth_bone:E8E2D2 ember:F0C040",
                       default_build=dict(lean=.6, narrow_waist=.4, broad=.3)),
+    # Howarth Edge (docs/HOWARTH.md): the moor's black hounds, soot from mask to foot with a lamp's ember for eyes; the
+    # Barguest is the big one that drags its chain.
+    "gytrash": whole("komainu_brute", "bandit", feet="tabi_waraji", under=SHINS, hands="", weapon="tanto", offhand="tanto", scale=.98,
+                     dyes="skin:1E1C22 cloth_navy:16151A cloth_slate:24222A robe_charcoal:16151A cloth_soot:101014 leather:2A262C "
+                          "iron_dark:2E2C34 bone_ivory:CFC4A8 blood_dark:FFB347 ember:FFB347 cloth_bone:3A3840",
+                     default_build=dict(lean=.9, narrow_waist=.5)),
+    "barguest": whole("komainu_brute", "brute", SLEEVE, weapon="kusarigama", offhand="", scale=1.14,
+                      dyes="skin:1E1C22 robe_charcoal:16151A cloth_soot:101014 iron_dark:3A3840 iron_grey:5A5860 leather:2A262C "
+                           "bone_ivory:CFC4A8 blood_dark:FFB347 ember:FFB347",
+                      default_build=dict(bulk=1.1, heavy=.7, broad=1.1, thick_arms=1.0)),
     # The four masters of the dungeon halls (docs/DUNGEONS.md), each in its hall's theme.
     "heron": suit("poacher_kasa", "torso_kitsune_do", SLEEVES, HAKAMA, arms="kitsune", legs="kitsune", feet="tabi_waraji",
                   under=SHINS, hands="", weapon="naginata", offhand="", scale=1.1, default_build=dict(lean=.8, narrow_waist=.4),
@@ -277,6 +287,13 @@ TOWN = {
     "npc_shep": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:A9A493 cloth_navy:5A5348 cloth_bone:B9B08E"),
     "npc_jenny": ("weaver", "", (*BELLS, "back_seer_moon"), "cloth_slate:9FC4C0 cloth_navy:4E8272 cloth_bone:EFE7D2 leather:D9DEE0 hair:D9DEE0"),
     "npc_tup": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:7A4A3A cloth_navy:33303A cloth_bone:E8E2D2"),
+    # Howarth: the three sisters in parsonage grey with ink-black sashes (the eldest writes, the middle one walks the moor,
+    # the youngest keeps the house), their brother in a painter's stained red, and Cath, who is all the colour of mist.
+    "npc_currer": ("weaver", "", BELLS, "cloth_slate:5A5C66 cloth_navy:20222E cloth_bone:E2DAC5 hair:2A2226"),
+    "npc_ellis": ("weaver", "", (*BELLS, "back_poacher_mino"), "cloth_slate:4E5A4C cloth_navy:2A2C38 cloth_bone:A9A493 hair:2A2226"),
+    "npc_acton": ("weaver", "kerchief", BELLS, "cloth_slate:77808C cloth_navy:3A4150 cloth_bone:EFE7D2"),
+    "npc_branwell": ("shop", "", BELLS, "cloth_navy:7A302A cloth_slate:3A3436 cloth_bone:B08A3E hair:A3442B"),
+    "npc_cath": ("weaver", "", BELLS, "cloth_slate:DCE4EA cloth_navy:B9C8D4 cloth_bone:F2EFE4 leather:D9DEE0 skin:C8D4DE hair:E8ECEF"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -298,6 +315,11 @@ NEW_FACES = {
     "npc_shep": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.3), scale=.98),
     "npc_jenny": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, narrow_waist=.5), scale=1.06),
     "npc_tup": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.4, thick_arms=.5), scale=.98),
+    "npc_currer": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.5), scale=.9),
+    "npc_ellis": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, broad=.2), scale=1.0),
+    "npc_acton": dict(pieces=["head_face_base__villager2"], default_build=dict(lean=.4, narrow_waist=.3), scale=.93),
+    "npc_branwell": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.97),
+    "npc_cath": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.6), scale=.98),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
