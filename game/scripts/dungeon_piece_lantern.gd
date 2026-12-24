@@ -256,8 +256,9 @@ func _place_fire() -> void:
 		return
 	_fire.visible = _fire_on and dg.duel == null and (_flame > 0.0 or (dg.room == room and not solved()))
 	if _fire.visible:
-		var tip: Vector3 = dg.hero.call(&"debug_tip") if dg.hero.has_method(&"debug_tip") else Vector3.ZERO
-		_fire.position = tip if tip.y > 0.2 else Vector3(0.4, 1.2, -0.3)
+		# The rig's own mark at the blade's tip (rig_visual.gd `_tip`; a frame behind the bone, which a glow may be).
+		var tip := dg.hero.get(&"_tip") as Node3D
+		_fire.position = dg.hero.to_local(tip.global_position) if tip != null and tip.is_inside_tree() else Vector3(0.4, 1.2, -0.3)
 
 
 ## `snuff`: the id of a foe of several stands (duel_laws.gd): each time it breaks off, it puts out these lanterns and the
