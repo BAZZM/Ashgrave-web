@@ -118,6 +118,8 @@ func _update_chunks(build_all := false) -> void:
 			var k2: Vector2i = _queue.pop_front()
 			if not _in_range(k2, c):
 				continue
+			if (k2.x + 1) * Land.CHUNK > Land.STRID_X - 8.0 and not east():
+				continue  # its builders are still on their way (east()): it is asked for again next frame
 			_job = _start_chunk(k2)
 		# Obstacles are only known once a chunk is whole, and _blocked looks one chunk
 		# around the hero, so those are never left for later.
@@ -473,13 +475,17 @@ func _do_step(step: Array) -> void:
 		STEP_CROWN:
 			(load("res://scripts/overworld_crown.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_COVE:
-			_cove().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+			if _cove() != null:
+				_cove().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_BRIM:
-			_brim().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+			if _brim() != null:
+				_brim().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_SALT:
-			_salt().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+			if _salt() != null:
+				_salt().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_STRID:
-			_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
+			if _strid() != null:
+				_strid().build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_MIRE:
 			(load("res://scripts/overworld_mire.gd") as GDScript).build(ow, chunk, Rect2(_job.origin, Vector2(Land.CHUNK, Land.CHUNK)))
 		STEP_TOFF:
@@ -541,6 +547,41 @@ func _step_ground() -> void:
 	steps.append([STEP_BATCH])
 
 
+## The east's far places (the Strid Woods, Saltcote, Brimstone Rocks, Malhollow) are built by scripts in a pack of their own
+## (tools/build.py EAST_FILES), which the page fetches as the game starts. True once it is mounted; a chunk that needs it waits
+## (_update_chunks). Off the web the files are in the one pack; a run without them (the shared war's server on the core pack)
+## builds that land bare.
+static var _east := -1
+static var _east_ask := 0
+static func east() -> bool:
+	if _east == 1 or _east == 2:
+		return true
+	if ResourceLoader.exists("res://scripts/overworld_brim.gd"):
+		_east = 1
+		return true
+	if not OS.has_feature("web"):
+		_east = 2
+		return true
+	var now := Time.get_ticks_msec()
+	if now < _east_ask:
+		return false
+	_east_ask = now + 150
+	var said := str(JavaScriptBridge.eval("(window.__ag && window.__ag.east) ? window.__ag.east() : 'none'", true))
+	if said == "none":
+		_east = 2  # a page that names no such pack
+		return true
+	if said == "ok":
+		if ProjectSettings.load_resource_pack("/east.pck", false) and ResourceLoader.exists("res://scripts/overworld_brim.gd"):
+			_east = 1
+			Perf.set(&"_scripts", PackedStringArray())  # it lists the scripts whose text it lets go of once: these are new
+	return _east == 1
+
+
+## Whether a far place's builder leaves `p` free for scatter; with no builder (east()) it does.
+static func _is_open(s: GDScript, p: Vector2) -> bool:
+	return s == null or bool(s.call(&"open", p))
+
+
 ## The east land's buildings and rocks (overworld_toff.gd), loaded when a chunk of that land is first built.
 static var _toff_script: GDScript
 
@@ -550,7 +591,7 @@ static var _salt_script: GDScript
 
 ## Saltcote's buildings (overworld_salt.gd), loaded when a chunk near the town is first built.
 static func _salt() -> GDScript:
-	if _salt_script == null:
+	if _salt_script == null and east() and _east == 1:
 		_salt_script = load("res://scripts/overworld_salt.gd")
 	return _salt_script
 
@@ -562,21 +603,21 @@ static var _cove_script: GDScript
 
 ## Malhollow's cliffs, gorge and people (overworld_cove.gd), loaded when a chunk of that corner is first built.
 static func _cove() -> GDScript:
-	if _cove_script == null:
+	if _cove_script == null and east() and _east == 1:
 		_cove_script = load("res://scripts/overworld_cove.gd")
 	return _cove_script
 
 
 ## Brimstone Rocks' towers, camp and springs (overworld_brim.gd), loaded when a chunk of that land is first built.
 static func _brim() -> GDScript:
-	if _brim_script == null:
+	if _brim_script == null and east() and _east == 1:
 		_brim_script = load("res://scripts/overworld_brim.gd")
 	return _brim_script
 
 
 ## The Strid Woods' buildings and rocks (overworld_strid.gd), loaded when a chunk of that corner is first built.
 static func _strid() -> GDScript:
-	if _strid_script == null:
+	if _strid_script == null and east() and _east == 1:
 		_strid_script = load("res://scripts/overworld_strid.gd")
 	return _strid_script
 
@@ -612,13 +653,13 @@ func _step_row(cz: int) -> void:
 			continue
 		if p.distance_to(Land.DELF) < Land.DELF_R or p.distance_to(Land.CANOPY) < Land.CANOPY_R or p.distance_to(Land.CROWN) < Land.CROWN_R or p.distance_to(Land.MIRE) < Land.MIRE_R:
 			continue
-		if p.x > Land.EAST_X and not (_strid() if p.y < Land.EAST_Z else _toff()).open(p):
+		if p.x > Land.EAST_X and not _is_open(_strid() if p.y < Land.EAST_Z else _toff(), p):
 			continue
-		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _salt().open(p):
+		if p.distance_to(Land.SALT) < Land.SALT_R + 14.0 and not _is_open(_salt(), p):
 			continue
-		if p.x > Land.BRIM_X - 8.0 and not _brim().open(p):
+		if p.x > Land.BRIM_X - 8.0 and not _is_open(_brim(), p):
 			continue
-		if p.x > Land.STRID_X - 8.0 and p.y < Land.EAST_Z and not _cove().open(p):
+		if p.x > Land.STRID_X - 8.0 and p.y < Land.EAST_Z and not _is_open(_cove(), p):
 			continue
 		if p.distance_to(Land.TOWER) < 26.0 or p.distance_to(Land.TOWER_GATE) < 12.0:
 			continue

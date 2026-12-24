@@ -2090,7 +2090,7 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.05 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
@@ -2157,6 +2157,10 @@ function downloadSizes() {
   const desk = (/var DESK="(desk_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   const land = (/var LAND="(land_[0-9a-f]+\.wasm)"/.exec(html) || [])[1];
   const out = { pack: 0, engine: 0, total: 0, raw: 0, addon: 0, land: 0, halls: 0, packFile: pack || null, deskFile: desk || null, hallsFile: (/var HALLS="(halls_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null, missing: [] };
+  out.eastFile = (/var EAST="(east_[0-9a-f]+\.wasm)"/.exec(html) || [])[1] || null;
+  out.east = 0;
+  if (out.eastFile && fs.existsSync(path.join(ROOT, out.eastFile))) out.east = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.eastFile)), { level: 6 }).length;
+  else out.missing.push(out.eastFile || "the east's pack (east_*.wasm)");
   if (out.hallsFile && fs.existsSync(path.join(ROOT, out.hallsFile))) out.halls = zlib.gzipSync(fs.readFileSync(path.join(ROOT, out.hallsFile)), { level: 6 }).length;
   else out.missing.push(out.hallsFile || 'the halls pack (halls_*.wasm)');
   if (desk) {
@@ -2228,6 +2232,7 @@ scenario('budget', 'download size (gzip) per tier and, at fixed stops at 817x645
   line(d.land / M <= BUDGET.download.land, 'download, the map pieces only the desktop tier fetches, land_*.wasm (gzip)', (d.land / M).toFixed(2), BUDGET.download.land.toFixed(2), 'MB');
   line((d.total + d.addon + d.land) / M <= BUDGET.download.deskTotal, 'download, desktop tier: every file, the add-on and the map pieces (gzip)', ((d.total + d.addon + d.land) / M).toFixed(2), BUDGET.download.deskTotal.toFixed(2), 'MB');
   line(d.halls / M <= BUDGET.download.halls, `streamed later, the dungeon halls ${d.hallsFile || '(none)'} (gzip)`, (d.halls / M).toFixed(3), BUDGET.download.halls.toFixed(2), 'MB');
+  line(d.east / M <= BUDGET.download.east, `fetched in the background, the east land's far places ${d.eastFile || '(none)'} (gzip)`, (d.east / M).toFixed(3), BUDGET.download.east.toFixed(2), 'MB');
   const au = audioSizes();
   for (const f of ['ogg', 'm4a']) {
     line(au[f] / M <= BUDGET.audio.perFormat, `streamed later, music and beds audio/**/*.${f} (raw)`, (au[f] / M).toFixed(2), BUDGET.audio.perFormat.toFixed(2), 'MB');

@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "BonsaiBadmen44"
 WHEN = (2026, 1, 1, 0, 0, 0)
-SITE = ["index.html", "index.png", "engine452*.js", "e452-part*.wasm", "game_*.wasm", "desk_*.wasm", "land_*.wasm", "loading/*", "audio/**/*", "models/*", "models/low/*", "art/*.webp"]
+SITE = ["index.html", "index.png", "engine452*.js", "e452-part*.wasm", "game_*.wasm", "desk_*.wasm", "land_*.wasm", "halls_*.wasm", "east_*.wasm", "loading/*", "audio/**/*", "models/*", "models/low/*", "art/*.webp"]
 PACKED = {".js", ".wasm", ".html", ".glb", ".json"}  # sent squeezed: the page's own files, which are not squeezed yet
 CLOUDFLARED = "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe"
 

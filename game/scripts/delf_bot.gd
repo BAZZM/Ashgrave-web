@@ -68,6 +68,8 @@ func _climb(name: String, from: Vector2, top: float, d: Vector2, run_: float, tw
 
 func run() -> void:
 	Engine.time_scale = 1.0
+	while not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")):
+		await ow.get_tree().process_frame  # the far places' builders come in a pack of their own (east())
 	if Array(OS.get_cmdline_user_args()).any(func(x: String) -> bool: return x.begins_with("--toff")):
 		await (load("res://scripts/toff_bot.gd") as GDScript).new(bots, ow).run()  # the east land's pictures and climbs
 		return

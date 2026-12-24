@@ -441,6 +441,20 @@ branch, fe62c12, so the two merge clean). Like for like the halls add 0.3 MB: 0.
 nodes, 0.08 the bosses and items in `foes.json`, `items.json`, `loot.json`, `rig.json` and `art.json`, 0.05 the lines in `run.gd`, 0.10 those in the HUD, the land
 and `perf.gd`.
 
+## The east's pack (24 Dec 2026)
+
+`east_<hash>.wasm` (tools/build.py `EAST_FILES`) holds the scripts that build the east land's far places: the Strid Woods,
+Saltcote, Brimstone Rocks and Malhollow. It is not part of the first download. The page starts fetching it as it opens, on
+every tier, and `overworld_terrain.gd` `east()` mounts it; a chunk that needs one of its builders (any east of
+`Land.STRID_X - 8`) waits for it and is built the frame it arrives, so a hero who starts or lands there sees bare ground
+for a moment at worst. If the fetch fails the page tries again every five seconds. Off the web the files are in the one
+pack. `budget` reads its size ("fetched in the background", limit 0.05 MB gzip).
+
+The core pack is full (2.60 MB). A new region's builder script goes in `EAST_FILES`, loaded only through
+`overworld_terrain.gd`'s loaders, which return null until the pack is here; nothing in the core pack may `preload` a
+file of it (the files in it may preload each other and the core). The test robots wait for it (`delf_bot.gd` `run`).
+`overworld_toff.gd` stays in the core: the map (`land_map.gd`) reads Toffley's shapes.
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the
