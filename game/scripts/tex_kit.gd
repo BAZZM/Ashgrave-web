@@ -101,7 +101,7 @@ const WORLD_FOG := Color("#6E7470")      # the ramp mixes 10% of this into the d
 ## measured with tools/g3_measure.py).
 const TINT_GRAIN := {"forest": Color("#566253"), "ashlands": Color("#605C5B"), "village": Color("#596635"), "meadow": Color("#4A5831"),
 	"spa": Color("#596635"), "dale": Color("#476432"), "moor": Color("#5C4A56"),
-	"strid": Color("#3C5640"), "brim": Color("#705C34"), "cove": Color("#6C7C6C")}
+	"strid": Color("#3C5640"), "brim": Color("#705C34"), "cove": Color("#6C7C6C"), "edge": Color("#4E4654")}
 
 static var _tex := {}
 static var _card_mesh: ArrayMesh

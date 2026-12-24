@@ -66,7 +66,8 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # The east land's far places: a pack of their own, east_<hash>.wasm, which the page fetches in the background on every tier as
 # the game starts (overworld_terrain.gd `east()`; docs/PERF_BUDGET.md, "The east's pack"). A new region's builder script goes here,
 # not in the core pack, which is full. Only overworld_terrain.gd may load these, and only through `_east_script`.
-EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd")
+EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
+              "scripts/overworld_edge.gd", "scripts/edge_walk.gd")
 HALL_GATES = "data/hall_gates.json"  # made here from dungeons.json (hall_gates): all that the land reads
 SHIPPED_TEXTURES = {"packed/terrain_a", "packed/terrain_b", "packed/ripple", "packed/trees"}
 RIG_DIRS = ("assets/rig/", "assets/kaykit/")  # the rig, and the KayKit probe's imports (lane p1, --looktest=wide|close|...)

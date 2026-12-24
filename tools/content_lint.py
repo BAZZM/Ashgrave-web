@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "rig", "art", "cutscenes", "loot", "groups", "dungeons"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "rig", "art", "cutscenes", "loot", "groups", "dungeons"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -22,8 +22,8 @@ ACT3_MAIN = {"a2_bell", "a3_taken", "a3_raid", "a3_glass", "a3_rite", "a3_ledger
 RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "coal", "belt", "focus"}  # rig_looks.gd CINDER_AT
 RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
-            "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup"]
-STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open"}
+            "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup", "currer", "ellis", "acton", "branwell", "cath"]
+STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
 CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
@@ -85,7 +85,7 @@ def main():
         if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
             err("%s.json: \"$float\" must be a list of key names" % name)
         walk(d[name], "", name)
-    quest_files = FILES[5:15]
+    quest_files = FILES[5:16]
     if (DATA / (ACT3 + ".json")).exists():
         quest_files = quest_files + [ACT3]
         try:
@@ -230,6 +230,7 @@ def main():
     for qid in quests["main"]:
         if qid not in all_quests and not (qid in ACT3_MAIN and ACT3 not in quest_files):
             err("quests: main has %s, which is not a quest" % qid)
+    land_places = set(re.findall(r'^\t\{"id": "(\w+)"', (DATA.parent / "scripts" / "land.gd").read_text(), re.M))
     for name in quest_files:
         for qid, q in d[name]["quests"].items():
             at = "%s: %s" % (name, qid)
@@ -257,6 +258,10 @@ def main():
                     for sk, lv in d["dungeons"]["halls"][hall].get("needs", {}).items():
                         if "%s %d" % (sk.capitalize(), lv) not in s.get("text", ""):
                             err("%s: does not say that the door asks for %s %d" % (st, sk.capitalize(), lv))
+                if s.get("do") == "lamps" and not (type(s.get("n")) is int and 1 <= s["n"] <= 10):
+                    err("%s: lamps wants n, a whole number from 1 to 10" % st)
+                if s.get("do") == "escort" and s.get("place") not in land_places:
+                    err("%s: escort: place %r is not a place of land.gd" % (st, s.get("place")))
                 if s.get("do") == "open" and s.get("chest") not in CACHES:
                     err("%s: chest %r is not a cache on a high place" % (st, s.get("chest")))
                 if "to" in s and s["to"] not in npcs:

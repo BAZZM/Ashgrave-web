@@ -33,7 +33,7 @@ const LAMP := {"a": [2.2, 6.5], "c": [4.5, 13.0]}
 const SPOT := {"village": Color("#B9893A"), "meadow": Color("#8C9A4A"), "forest": Color("#4F6B4A"), "marsh": Color("#3F7A78"),
 	"quarry": Color("#A0603A"), "ruins": Color("#6A6488"), "ashlands": Color("#C4521E"),
 	"spa": Color("#B9893A"), "dale": Color("#7A9A4A"), "moor": Color("#7A5E86"),
-	"strid": Color("#43654C"), "brim": Color("#D9A441"), "cove": Color("#8796B0")}
+	"strid": Color("#43654C"), "brim": Color("#D9A441"), "cove": Color("#8796B0"), "edge": Color("#6E5E7E")}
 
 ## Cinderlight, hand-set per region (docs/ART_BIBLE.md section 2). ground: the soot the land is made of; shade: canopies and
 ## whatever stands against the sky; stone: rock and built stone; accent: the one hue the region is allowed besides ember,
@@ -53,6 +53,7 @@ const CINDER := {
 	"strid": {"ground": Color("#303C32"), "shade": Color("#131A18"), "stone": Color("#3E4448"), "accent": Color("#6FBF8E"), "fog": Color("#26322F"), "sky": Color("#46545A"), "lift": 0.95},
 	"brim": {"ground": Color("#52472F"), "shade": Color("#211E18"), "stone": Color("#454C5C"), "accent": Color("#E8C24A"), "fog": Color("#383123"), "sky": Color("#5C5860"), "lift": 1.1},
 	"cove": {"ground": Color("#575E59"), "shade": Color("#1E2628"), "stone": Color("#74787C"), "accent": Color("#A9C4EA"), "fog": Color("#38414C"), "sky": Color("#697486"), "lift": 1.15},
+	"edge": {"ground": Color("#423E49"), "shade": Color("#19181D"), "stone": Color("#3F4047"), "accent": Color("#FFB347"), "fog": Color("#3A3842"), "sky": Color("#525462"), "lift": 0.9},
 }
 ## Cinderlight inside the Ashgrave: each tier is the pyre seen through something. stone, the tier's own light, smoke, and
 ## the flat light in the air. Tier 4 stands open under the lit cloud.
@@ -81,6 +82,7 @@ const CEL := {
 	"strid": {"ground": Color("#43654C"), "shade": Color("#23443E"), "stone": Color("#69768F"), "fog": Color("#849EA0"), "top": Color("#2C3557"), "cloud": Color("#EFE7D2"), "glow": 0.6},
 	"brim": {"ground": Color("#9C8146"), "shade": Color("#43654C"), "stone": Color("#69768F"), "fog": Color("#B3A584"), "top": Color("#2C3557"), "cloud": Color("#EFE7D2"), "glow": 0.7},
 	"cove": {"ground": Color("#AFC0AC"), "shade": Color("#3D6658"), "stone": Color("#C9CBC2"), "fog": Color("#AEBCCD"), "top": Color("#3A466C"), "cloud": Color("#EFE7D2"), "glow": 0.7},
+	"edge": {"ground": Color("#6E5E7E"), "shade": Color("#2E3A46"), "stone": Color("#4C5060"), "fog": Color("#8E8C98"), "top": Color("#2C3048"), "cloud": Color("#C9C8D2"), "glow": 0.6},
 }
 ## Kit keys with a colour of their own in the cel look: paper-pale walls between indigo timber, under indigo tiles.
 const CEL_KIT := {"plaster": Color("#DDD3BA"), "wood": Color("#232A47"), "thatch": Color("#3B4A78"), "bark_solo": Color("#2A2F45"),
@@ -111,6 +113,7 @@ static var _a_fog := Color("#302D29")
 static var _a_sky := Color("#4C4E56")
 static var _a_lift := 1.0
 static var _a_first := true
+static var _a_mist := 0.0
 static var _focus := 0.0
 static var _touch := -1
 static var _hand := -1
@@ -570,7 +573,13 @@ static func _env_cel(e: Environment, sun: DirectionalLight3D, ow: Node3D, tdir: 
 		e.fog_density = maxf(e.fog_density, 0.006)  # the moor stays misty however calm it gets
 	if b == "strid":
 		e.fog_density = maxf(e.fog_density, 0.006)  # river mist off the Wharr
-	e.fog_sky_affect = 0.0
+	if b == "edge" or _a_mist > 0.001:
+		# The Wuthering (docs/HOWARTH.md): thick on the moor of Howarth Edge, drawn back where a lantern is lit.
+		var deep: bool = b == "edge" and not Land.edge_lit(Vector2(ow.hero_pos.x, ow.hero_pos.z), Run.data.get("edge_lamps", []))
+		_a_mist = lerpf(_a_mist, 0.065 if deep else (0.011 if b == "edge" else 0.0), 0.03)
+		e.fog_density = maxf(e.fog_density, _a_mist)
+	# In the thick of it the sky goes too: nothing to steer by but the lanterns.
+	e.fog_sky_affect = clampf((_a_mist - 0.011) * 24.0, 0.0, 0.92)
 	return {"top": _a_sky, "horizon": _a_fog, "glow": Mats.CEL_SPIRIT, "moon_dir": MOON_DIR, "moon_on": 1.0, "glow_dir": (tdir + Vector3(0, 0.16, 0)).normalized(),
 		"glow_power": 10.0, "glow_amount": _a_lift * (0.3 + 0.9 * pow(near, 1.5)), "cloud_amount": 0.85,
 		"cloud": _booky(pal.cloud, b, Color("#5B4A8C"), 0.5, Color("#F2F5FA"), 0.6)}
@@ -598,6 +607,7 @@ const SKY_ART := {
 	"strid": {"file": "sky_ruins", "top": Color("#807F7B"), "h": 0.5},
 	"brim": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # Wharrdale's, next door: no third painting in memory
 	"cove": {"file": "sky_meadow", "top": Color("#B6B5B2"), "h": 0.5},  # the same painting as Wharrdale's and Brimstone's
+	"edge": {"file": "sky_marsh", "top": Color("#5B5A59"), "h": 0.5},  # the moor's own: it runs on south
 }
 ## Paintings the desktop tier alone has (it is where Run.Quality.land() is true): a phone keeps the borrowed one above,
 ## which its neighbour has loaded already, so a third 8 MB texture never stands at a border (tools/sky_ninja.py).
@@ -1018,6 +1028,7 @@ const AIR := {
 	"strid": ["#5F8F5A", "#43654C", "#EFE7D2"],
 	"brim": ["#D9A441", "#EFE7D2", "#FFB347"],
 	"cove": ["#EFE7D2", "#AEBCCD", "#DDE8FF"],
+	"edge": ["#7A5E86", "#C9C8D2", "#69768F"],
 }
 
 

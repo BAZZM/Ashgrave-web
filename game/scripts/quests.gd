@@ -5,7 +5,7 @@ extends RefCounted
 ## that shipped first), quests_act1.json (Act 1, from docs/story/ACT1.md), quests_act2.json (Act 2 part one,
 ## docs/story/ACT2.md), quests_act3.json (Act 3, docs/story/ACT3_PLAN.md; the game runs without the file),
 ## quests_side.json (side quests, docs/story/SIDE_QUESTS.md) and quests_cast.json (the
-## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) quests_salt.json (Saltcote, docs/SALTCOTE.md) quests_brim.json (Brimstone Rocks, docs/BRIMSTONE_CONTENT.md) and quests_cove.json (Malhollow, docs/MALHOLLOW_CONTENT.md); quests.json holds the
+## new cast of the lore brief, docs/story/CAST.md) quests_toff.json (Toffley and Baht'at Moor, docs/TOFFLEY.md) quests_strid.json (the Strid Woods, docs/STRID.md) quests_salt.json (Saltcote, docs/SALTCOTE.md) quests_brim.json (Brimstone Rocks, docs/BRIMSTONE_CONTENT.md) quests_cove.json (Malhollow, docs/MALHOLLOW_CONTENT.md) and quests_edge.json (Howarth Edge, docs/HOWARTH_CONTENT.md); quests.json holds the
 ## NPC names, the main line, the villagers' small talk and `npc_show` (who stands in the world, by condition).
 ## The schema is docs/STORY_BIBLE.md section 9; what Act 3 added to it is listed in docs/story/ACT3_PLAN.md
 ## section 4 and above the functions here (opt, all, step_to, npc_shown). This file only runs them.
@@ -38,7 +38,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge"]:
 		merged.merge(Content.dict(f, "quests"))
 	merged.merge(opt(ACT3, "quests"))
 	return merged
@@ -451,7 +451,7 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove"]:
+	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
@@ -491,6 +491,16 @@ static func act(action: String) -> Array:
 					Run.data.gold -= 200
 					Run.add_mat("wolf_pelt", 1)
 					Run.captions.append("Queen Jenny vanishes your 200 garlic up her sleeve and slings you a wolf pelt.")
+				"choose:edge_bull:paid":
+					Run.data.gold -= 200
+					Run.add_mat("ember_glass", 1)
+					Run.captions.append("Branwell's slate gets 200 garlic lighter. He coughs up a lump of ember glass.")
+				"choose:edge_ghost:in":
+					Run.add_mat("ember_glass", 2)
+					Run.captions.append("Cath warms her hands, and leaves two lumps of ember glass on the sill.")
+				"choose:edge_ghost:glass":
+					Run.data.gold += 300
+					Run.captions.append("Currer pays you 300 garlic for keeping the draught and the dead outside.")
 				"choose:salt_ale:grass":
 					Run.data.gold += 200
 					Run.captions.append("Titus Brass counts you out 200 garlic extra, and prays over every one.")
@@ -518,6 +528,21 @@ static func on_kill(foe: String) -> void:
 static func on_reach(place: String) -> void:
 	for id in ids():
 		if active(id) and step(id).do == "reach" and step(id).place == place:
+			for line in _advance(id):
+				Run.captions.append(line)
+			if active(id):
+				Run.captions.append("%s: %s" % [QUESTS[id].name, step(id).text])
+	sync()
+
+
+## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
+## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to).
+static func step_event(kind: String, value: Variant) -> void:
+	for id in ids():
+		if not active(id) or step(id).do != kind:
+			continue
+		var st := step(id)
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)):
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):

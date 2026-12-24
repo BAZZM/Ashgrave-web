@@ -415,7 +415,7 @@ func _waypoints() -> Array:
 	for b in ["meadow", "forest", "marsh", "quarry", "ruins", "ashlands"]:
 		seen[b] = null
 	var z := Land.Z_MIN + 20.0
-	while z < Land.Z_MAX - 20.0:
+	while z < Land.Z_FAR - 20.0:
 		var x := Land.X_MIN + 20.0
 		while x < Land.X_MAX - 20.0:
 			var b := Land.biome(x, z)
@@ -810,7 +810,7 @@ func _survey() -> void:
 	_land().begin()
 	var spots := {"village": Land.START}
 	var z := Land.Z_MIN + 20.0
-	while z < Land.Z_MAX - 20.0:
+	while z < Land.Z_FAR - 20.0:
 		var x := Land.X_MIN + 20.0
 		while x < Land.X_MAX - 20.0:
 			var b := Land.biome(x, z)
