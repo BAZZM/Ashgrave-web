@@ -86,7 +86,7 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 			t._add_node(chunk, "delf_" + String(o[0]), o[0], Vector3(at.x, g + o[3], at.y), 1.0)
 	var cache := c + Vector2(CACHE.x, CACHE.z)
 	if rect.has_point(cache) and not Run.data.ow_opened.has(CACHE_ID):
-		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.5, 300, {"ember_ore": 3})
+		t.add_chest(chunk, CACHE_ID, Vector3(cache.x, g + CACHE.y, cache.y), PI * 0.5, 300, {"ember_ore": 3}, 120)
 	for i in FOES.size():
 		var at: Vector2 = c + FOES[i]
 		var id := "delf_foe%d" % i

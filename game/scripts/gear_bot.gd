@@ -85,7 +85,7 @@ func _drops() -> void:
 		seen[d.id] = true
 		Loot.grant(d)
 	_is("all six pieces drop", seen.size() == 6, seen.keys())
-	for hall: String in ["still_water", "lantern_vault", "paper_keep", "twelve"]:
+	for hall: String in ["still_water", "root_court", "lantern_vault", "hollow_drum", "paper_keep", "twelve", "glass_kiln"]:
 		var slots := {}
 		for table: Dictionary in [Items.WEAPONS, Items.ARMOUR]:
 			for id: String in table:

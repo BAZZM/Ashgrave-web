@@ -171,6 +171,9 @@ static func goal() -> Dictionary:
 			return _at_place(str(st.place), id)
 		"clear":
 			return _at_place("hall_" + str(st.hall), id)
+		"open":
+			var high: Array = Land.HEIGHTS.get(str(st.chest), [])
+			return {} if high.is_empty() else {"quest": id, "pos": high[0], "label": str(high[1]), "r": 10.0}
 		"kill":
 			return _foe(str(st.foes[0]), id) if not (st.foes as Array).is_empty() else {}
 		"find", "win":

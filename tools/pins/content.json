@@ -3790,6 +3790,52 @@
   "style": "hero"
  },
  "items": {
+  "annealed_coat": {
+   "describe": "Mirror I: a perfect parry sends 15% back, 24 defence, +45 health, dodge refills faster, Glass set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.498, 0.8157, 0.7686, 1.0)",
+    "body": "Color(0.2078, 0.2863, 0.298, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.95,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.498, 0.8157, 0.7686, 1.0)",
+    "body": "Color(0.2078, 0.2863, 0.298, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.95,
+     "shield_kind": "heater",
+     "slim": true
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 24,
+    "dodge_regen": 1.45,
+    "drops": "The Glass Kiln",
+    "effect": "mirror",
+    "hp": 45,
+    "loot": true,
+    "name": "Annealed Coat",
+    "price": 3000,
+    "set": "glass",
+    "slot": "armour",
+    "theme": "glass_kiln",
+    "tier": 5
+   },
+   "slot": "armour",
+   "upgrade_price": [1800, 3600]
+  },
   "antler_helm": {
    "describe": "Frost ward I: 8% off frost blows, 17 defence, +25 health, Cairn set",
    "exists": true,
@@ -3929,6 +3975,54 @@
    "slot": "weapon",
    "upgrade_price": [1440, 2880]
   },
+  "bark_coat": {
+   "describe": "Thorns I: 8% of a blow goes back, 10 defence, +22 health, dodge refills faster, Old Pine set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.7882, 0.7255, 0.5412, 1.0)",
+    "body": "Color(0.3098, 0.4196, 0.2706, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.95,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.7882, 0.7255, 0.5412, 1.0)",
+    "body": "Color(0.3098, 0.4196, 0.2706, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 0.95,
+     "cape": 0.0,
+     "half_cape": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 10,
+    "dodge_regen": 1.1,
+    "drops": "Court of the Old Pine",
+    "effect": "thorns",
+    "hp": 22,
+    "loot": true,
+    "name": "Bark Coat",
+    "price": 650,
+    "set": "pine",
+    "slot": "armour",
+    "theme": "root_court",
+    "tier": 2
+   },
+   "slot": "armour",
+   "upgrade_price": [390, 780]
+  },
   "barrow_cleaver": {
    "describe": "Heavy cuts, 155% damage, Grave, Breaks guards",
    "exists": true,
@@ -4023,6 +4117,52 @@
    },
    "slot": "weapon",
    "upgrade_price": [600, 1200]
+  },
+  "blowers_mask": {
+   "describe": "Mirror I: a perfect parry sends 15% back, 15 defence, +10 health, wider parry, Glass set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 15,
+    "drops": "The Glass Kiln",
+    "effect": "mirror",
+    "hp": 10,
+    "loot": true,
+    "name": "Blower's Mask",
+    "price": 2600,
+    "set": "glass",
+    "slot": "helm",
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": 0.05
+   },
+   "slot": "helm",
+   "upgrade_price": [1560, 3120]
   },
   "brazier_lid": {
    "describe": "Fire ward I: 8% off fire blows, 11 defence, 80 shield, normal perfect block, Wickkeeper set",
@@ -4290,6 +4430,136 @@
    },
    "slot": "weapon",
    "upgrade_price": [960, 1920]
+  },
+  "drum_coat": {
+   "describe": "Steady I: blocking costs 8% less guard, 23 defence, +65 health, dodge refills slower, Drum set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.7882, 0.6353, 0.2902, 1.0)",
+    "body": "Color(0.5569, 0.1647, 0.1451, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.1,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.7882, 0.6353, 0.2902, 1.0)",
+    "body": "Color(0.5569, 0.1647, 0.1451, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "bulk": 1.1,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 23,
+    "dodge_regen": 0.85,
+    "drops": "The Hollow Drum",
+    "effect": "steady",
+    "hp": 65,
+    "loot": true,
+    "name": "Lacquered Drum Coat",
+    "price": 1700,
+    "set": "drum",
+    "slot": "armour",
+    "theme": "hollow_drum",
+    "tier": 4
+   },
+   "slot": "armour",
+   "upgrade_price": [1020, 2040]
+  },
+  "drumhead": {
+   "describe": "Steady I: blocking costs 8% less guard, 20 defence, 125 shield, tight perfect block, Drum set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "tower"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 20,
+    "drops": "The Hollow Drum",
+    "effect": "steady",
+    "loot": true,
+    "name": "The Drumhead",
+    "perfect_block": 0.14,
+    "price": 1500,
+    "set": "drum",
+    "shield": 125,
+    "slot": "shield",
+    "theme": "hollow_drum",
+    "tier": 4
+   },
+   "slot": "shield",
+   "upgrade_price": [900, 1800]
+  },
+  "drummers_jingasa": {
+   "describe": "Steady I: blocking costs 8% less guard, 13 defence, +12 health, +1 dodge, Drum set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 13,
+    "dodge": 1,
+    "drops": "The Hollow Drum",
+    "effect": "steady",
+    "hp": 12,
+    "loot": true,
+    "name": "Drummer's Jingasa",
+    "price": 1300,
+    "set": "drum",
+    "slot": "helm",
+    "theme": "hollow_drum",
+    "tier": 4
+   },
+   "slot": "helm",
+   "upgrade_price": [780, 1560]
   },
   "duelists_hood": {
    "describe": "5 defence, wider parry, Duelist set",
@@ -4713,6 +4983,153 @@
    "slot": "weapon",
    "upgrade_price": [540, 1080]
   },
+  "gathering_iron": {
+   "describe": "Heavy cuts, 205% damage, Ember, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.6,
+    "damage": 2.05,
+    "drops": "The Glass Kiln",
+    "effect": "keen",
+    "element": "ember",
+    "family": "greatsword",
+    "lock": 0.365,
+    "loot": true,
+    "name": "The Gathering Iron",
+    "price": 3100,
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": 0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [1860, 3720]
+  },
+  "glass_fangs": {
+   "describe": "Fast cuts, 110% damage, Ember, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.0,
+    "damage": 1.1,
+    "drops": "The Glass Kiln",
+    "effect": "keen",
+    "element": "ember",
+    "family": "twin",
+    "lock": 0.14,
+    "loot": true,
+    "name": "Glass Fangs",
+    "price": 3000,
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": -0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1800, 3600]
+  },
+  "graft_knife": {
+   "describe": "Balanced, 118% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.05,
+    "damage": 1.18,
+    "drops": "Court of the Old Pine",
+    "effect": "snare",
+    "element": "grave",
+    "family": "longsword",
+    "lock": 0.24,
+    "loot": true,
+    "name": "Grafting Knife",
+    "price": 750,
+    "theme": "root_court",
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "weapon",
+   "upgrade_price": [450, 900]
+  },
   "gravecutter": {
    "describe": "Balanced, 115% damage, Grave, Harder counters",
    "exists": true,
@@ -5031,6 +5448,55 @@
    "slot": "armour",
    "upgrade_price": [336, 672]
   },
+  "hide_knife": {
+   "describe": "Balanced, 138% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.1,
+    "damage": 1.38,
+    "drops": "The Hollow Drum",
+    "effect": "shock",
+    "element": "storm",
+    "family": "longsword",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Hide Knife",
+    "price": 1500,
+    "theme": "hollow_drum",
+    "tier": 4,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [900, 1800]
+  },
   "hook_and_chain": {
    "describe": "Binds the guard, 90% damage",
    "exists": true,
@@ -5244,6 +5710,55 @@
    "slot": "shield",
    "upgrade_price": [1500, 3000]
   },
+  "kiln_edge": {
+   "describe": "Balanced, 155% damage, Ember, Keen I: 15% more to a broken guard",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.7, 0.95, 0.9, 1.0)",
+     "rune_color": "Color(1.0, 0.45, 0.1, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.05,
+    "damage": 1.55,
+    "drops": "The Glass Kiln",
+    "effect": "keen",
+    "element": "ember",
+    "family": "longsword",
+    "lock": 0.23,
+    "loot": true,
+    "name": "Kiln Edge",
+    "price": 3000,
+    "theme": "glass_kiln",
+    "tier": 5,
+    "window": 0.03
+   },
+   "slot": "weapon",
+   "upgrade_price": [1800, 3600]
+  },
   "kingfisher_leash": {
    "describe": "Binds the guard, 100% damage, Frost",
    "exists": true,
@@ -5290,6 +5805,48 @@
    },
    "slot": "weapon",
    "upgrade_price": [600, 1200]
+  },
+  "knot_board": {
+   "describe": "Thorns I: 8% of a blow goes back, 8 defence, 60 shield, normal perfect block, Old Pine set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 8,
+    "drops": "Court of the Old Pine",
+    "effect": "thorns",
+    "loot": true,
+    "name": "Knotwood Board",
+    "perfect_block": 0.24,
+    "price": 600,
+    "set": "pine",
+    "shield": 60,
+    "slot": "shield",
+    "theme": "root_court",
+    "tier": 2
+   },
+   "slot": "shield",
+   "upgrade_price": [360, 720]
   },
   "last_word": {
    "describe": "Heavy cuts, 198% damage, Bleed I: cuts bleed for 10% more",
@@ -5432,6 +5989,51 @@
    },
    "slot": "weapon",
    "upgrade_price": [600, 1200]
+  },
+  "moss_kasa": {
+   "describe": "Thorns I: 8% of a blow goes back, 7 defence, wider parry, Old Pine set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "half_cape": true,
+     "plume": false,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 7,
+    "drops": "Court of the Old Pine",
+    "effect": "thorns",
+    "loot": true,
+    "name": "Moss Kasa",
+    "price": 560,
+    "set": "pine",
+    "slot": "helm",
+    "theme": "root_court",
+    "tier": 2,
+    "window": 0.02
+   },
+   "slot": "helm",
+   "upgrade_price": [336, 672]
   },
   "moth_sickles": {
    "describe": "Fast cuts, 84% damage, Ember, Burn I: burns 25% harder",
@@ -5608,6 +6210,55 @@
    },
    "slot": "helm",
    "upgrade_price": [780, 1560]
+  },
+  "pine_shears": {
+   "describe": "Fast cuts, 80% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 0.9,
+    "damage": 0.8,
+    "drops": "Court of the Old Pine",
+    "effect": "snare",
+    "element": "grave",
+    "family": "twin",
+    "lock": 0.155,
+    "loot": true,
+    "name": "Grandfather's Shears",
+    "price": 750,
+    "theme": "root_court",
+    "tier": 2,
+    "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [450, 900]
   },
   "pine_splitter": {
    "describe": "Long reach, 150% damage, Breaks guards",
@@ -6185,6 +6836,55 @@
    "slot": "weapon",
    "upgrade_price": [360, 720]
   },
+  "root_maul": {
+   "describe": "Heavy cuts, 155% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.62, 0.78, 0.5, 1.0)",
+     "rune_color": "Color(0.4, 1.0, 0.5, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.45,
+    "damage": 1.55,
+    "drops": "Court of the Old Pine",
+    "effect": "snare",
+    "element": "grave",
+    "family": "greatsword",
+    "lock": 0.345,
+    "loot": true,
+    "name": "Root Maul",
+    "price": 800,
+    "theme": "root_court",
+    "tier": 2,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [480, 960]
+  },
   "shadow_tether": {
    "describe": "Binds the guard, 125% damage, Chains build fast",
    "exists": true,
@@ -6453,6 +7153,48 @@
    "slot": "weapon",
    "upgrade_price": [720, 1440]
   },
+  "the_pane": {
+   "describe": "Mirror I: a perfect parry sends 15% back, 17 defence, 60 shield, wide perfect block, Glass set",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.1, 0.085],
+     "blade_tint": "Color(0.86, 0.88, 0.92, 1.0)",
+     "shield_kind": "buckler"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "def": 17,
+    "drops": "The Glass Kiln",
+    "effect": "mirror",
+    "loot": true,
+    "name": "The Pane",
+    "perfect_block": 0.36,
+    "price": 2800,
+    "set": "glass",
+    "shield": 60,
+    "slot": "shield",
+    "theme": "glass_kiln",
+    "tier": 5
+   },
+   "slot": "shield",
+   "upgrade_price": [1680, 3360]
+  },
   "throwing_knives": {
    "describe": "3 shots a fight. Interrupts a windup",
    "exists": true,
@@ -6491,6 +7233,104 @@
    },
    "slot": "ranged",
    "upgrade_price": [150, 300]
+  },
+  "thunder_mallet": {
+   "describe": "Heavy cuts, 185% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": false,
+     "blade": [1.5, 0.14],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 1.5,
+    "damage": 1.85,
+    "drops": "The Hollow Drum",
+    "effect": "shock",
+    "element": "storm",
+    "family": "greatsword",
+    "lock": 0.35,
+    "loot": true,
+    "name": "Thunder Mallet",
+    "price": 1600,
+    "theme": "hollow_drum",
+    "tier": 4,
+    "window": 0.05
+   },
+   "slot": "weapon",
+   "upgrade_price": [960, 1920]
+  },
+  "thunder_sticks": {
+   "describe": "Fast cuts, 93% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "exists": true,
+   "hero_look": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 2.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "hero_look_upgraded": {
+    "accent": "Color(0.15, 0.3, 0.75, 1.0)",
+    "body": "Color(0.62, 0.65, 0.72, 1.0)",
+    "over": {
+     "back_blade": true,
+     "blade": [0.82, 0.06],
+     "blade_tint": "Color(0.78, 0.66, 1.0, 1.0)",
+     "rune_color": "Color(0.75, 0.6, 1.0, 1.0)",
+     "rune_power": 7.0,
+     "runes": true,
+     "shield_kind": "heater"
+    },
+    "style": "hero"
+   },
+   "info": {
+    "break_mult": 0.95,
+    "damage": 0.93,
+    "drops": "The Hollow Drum",
+    "effect": "shock",
+    "element": "storm",
+    "family": "twin",
+    "lock": 0.145,
+    "loot": true,
+    "name": "Thunder Sticks",
+    "price": 1500,
+    "theme": "hollow_drum",
+    "tier": 4,
+    "window": -0.04
+   },
+   "slot": "weapon",
+   "upgrade_price": [900, 1800]
   },
   "tower_shield": {
    "describe": "14 defence, 105 shield, tight perfect block, Warden set",
@@ -7079,6 +7919,15 @@
     "grit_club",
     "quarry_picks",
     "capstone",
+    "graft_knife",
+    "pine_shears",
+    "root_maul",
+    "hide_knife",
+    "thunder_sticks",
+    "thunder_mallet",
+    "kiln_edge",
+    "glass_fangs",
+    "gathering_iron",
     "unwritten_pair",
     "watch_glaive",
     "moon_reaper",
@@ -7104,7 +7953,10 @@
     "wickkeepers_hood",
     "heron_kasa",
     "page_mask",
-    "antler_helm"
+    "antler_helm",
+    "moss_kasa",
+    "drummers_jingasa",
+    "blowers_mask"
    ]
   ],
   [
@@ -7120,7 +7972,10 @@
     "cairn_plate",
     "heron_robe",
     "soot_robe",
-    "folded_robe"
+    "folded_robe",
+    "bark_coat",
+    "drum_coat",
+    "annealed_coat"
    ]
   ],
   [
@@ -7130,6 +7985,9 @@
     "brazier_lid",
     "writ_fan",
     "kerbstone",
+    "knot_board",
+    "drumhead",
+    "the_pane",
     "heater",
     "buckler",
     "tower_shield",
@@ -7593,6 +8451,15 @@
      "kind": "mob",
      "pools": ["ash", "forge"]
     },
+    "glassblower": {
+     "gold": 480,
+     "kind": "boss",
+     "pools": ["ash", "forge"],
+     "signature": [
+      ["cinder_vial", "rare"],
+      ["kiln_edge", "rare"]
+     ]
+    },
     "gryker": {
      "entries": [
       {
@@ -8015,6 +8882,15 @@
      "kind": "mob",
      "pools": ["ruin"]
     },
+    "shears": {
+     "gold": 110,
+     "kind": "boss",
+     "pools": ["grave", "beast"],
+     "signature": [
+      ["rook_feather", "uncommon"],
+      ["pine_shears", "uncommon"]
+     ]
+    },
     "slinger": {
      "entries": [
       {
@@ -8113,6 +8989,15 @@
      "kind": "mob",
      "pools": ["grave"]
     },
+    "thunderhide": {
+     "gold": 220,
+     "kind": "boss",
+     "pools": ["forge", "beast"],
+     "signature": [
+      ["cinder_vial", "rare"],
+      ["thunder_mallet", "rare"]
+     ]
+    },
     "unwritten": {
      "gold": 280,
      "kind": "boss",
@@ -8192,6 +9077,18 @@
      "a": "Color(0.3725, 0.8471, 0.9412, 1.0)",
      "rarity": "rare"
     },
+    "gathering_iron": {
+     "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
+     "rarity": "rare"
+    },
+    "glass_fangs": {
+     "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
+     "rarity": "rare"
+    },
+    "graft_knife": {
+     "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
+     "rarity": "rare"
+    },
     "gravecutter": {
      "a": "Color(0.2902, 0.5608, 0.3529, 1.0)",
      "rarity": "uncommon"
@@ -8204,11 +9101,19 @@
      "a": "Color(0.3725, 0.5255, 0.7098, 1.0)",
      "rarity": "uncommon"
     },
+    "hide_knife": {
+     "a": "Color(0.5412, 0.4235, 0.7843, 1.0)",
+     "rarity": "rare"
+    },
     "iron_longsword": {
      "rarity": "common"
     },
     "jade_seal_staff": {
      "a": "Color(0.2471, 0.8784, 0.6902, 1.0)",
+     "rarity": "rare"
+    },
+    "kiln_edge": {
+     "a": "Color(0.498, 0.8157, 0.7686, 1.0)",
      "rarity": "rare"
     },
     "kingfisher_leash": {
@@ -8235,6 +9140,10 @@
      "a": "Color(0.702, 0.0706, 0.1059, 1.0)",
      "rarity": "rare"
     },
+    "pine_shears": {
+     "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
+     "rarity": "rare"
+    },
     "pine_splitter": {
      "a": "Color(0.2627, 0.3961, 0.298, 1.0)",
      "rarity": "rare"
@@ -8259,12 +9168,24 @@
      "a": "Color(0.2275, 0.2, 0.1882, 1.0)",
      "rarity": "uncommon"
     },
+    "root_maul": {
+     "a": "Color(0.4314, 0.5608, 0.3529, 1.0)",
+     "rarity": "rare"
+    },
     "shadow_tether": {
      "a": "Color(0.1725, 0.2078, 0.3412, 1.0)",
      "rarity": "rare"
     },
     "stormcleaver": {
      "a": "Color(0.4824, 0.302, 0.8588, 1.0)",
+     "rarity": "rare"
+    },
+    "thunder_mallet": {
+     "a": "Color(0.5412, 0.4235, 0.7843, 1.0)",
+     "rarity": "rare"
+    },
+    "thunder_sticks": {
+     "a": "Color(0.5412, 0.4235, 0.7843, 1.0)",
      "rarity": "rare"
     },
     "twin_fangs": {
@@ -11051,6 +11972,198 @@
       }
      ],
      "gold": 0
+    }
+   ],
+   "glassblower": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "kiln_edge",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "kiln_edge",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "kiln_edge",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 480
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 480
     }
    ],
    "gryker": [
@@ -14893,6 +16006,198 @@
      "gold": 0
     }
    ],
+   "shears": [
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_fang",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "grave_dust",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "pine_shears",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "rook_feather",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "pine_shears",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "grave_dust",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "bone",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "pine_shears",
+       "n": 1,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "warden_bell",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 110
+    },
+    {
+     "drops": [
+      {
+       "id": "barrow_cleaver",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 110
+    }
+   ],
    "slinger": [
     {
      "drops": [
@@ -15787,6 +17092,208 @@
      "gold": 0
     }
    ],
+   "thunderhide": [
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wolf_pelt",
+       "n": 1,
+       "rarity": "rare"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "thunder_mallet",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 220
+    },
+    {
+     "drops": [
+      {
+       "id": "broken_blade",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "raw_meat",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "hide",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 220
+    }
+   ],
    "unwritten": [
     {
      "drops": [
@@ -16661,7 +18168,12 @@
   "hall_forest",
   "hall_ruins",
   "hall_moor",
+  "hall_pine",
+  "hall_drum",
+  "hall_glass",
+  "high_prove",
   "cast_beds",
+  "high_five",
   "cast_bells",
   "cast_page",
   "cast_hush",
@@ -19340,6 +20852,39 @@
     }
    ]
   },
+  "hall_drum": {
+   "act": 4,
+   "auto": true,
+   "finish": ["It is quiet under there now. You notice how loud it was only when it stops."],
+   "giver": "hobb",
+   "journal": "Under the drum the houses taught time: every blow has its beat, and the beat can be learnt.",
+   "name": "Somebody Is Still Drumming",
+   "offer": [],
+   "order": 595,
+   "requires": ["cleared:lantern_vault", "!cleared:hollow_drum"],
+   "reward": {
+    "gold": 110,
+    "xp": {
+     "slaying": 160
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_hollow_drum",
+     "say": ["The gate hums against the hand. Whoever is drumming has not stopped to eat in a long while."],
+     "text": "Something is drumming under the ground. Find the red gate it comes from. Its mark is on your map.",
+     "track": "Find the red gate that drums"
+    },
+    {
+     "do": "clear",
+     "hall": "hollow_drum",
+     "say": [],
+     "text": "Go down into The Hollow Drum and come out again. The door asks for Blade 13 and Guard 13.",
+     "track": "Clear The Hollow Drum"
+    }
+   ]
+  },
   "hall_forest": {
    "act": 4,
    "auto": true,
@@ -19373,6 +20918,39 @@
     }
    ]
   },
+  "hall_glass": {
+   "act": 4,
+   "auto": true,
+   "finish": ["The furnace is out. The glass he made is still the clearest thing you have seen."],
+   "giver": "hobb",
+   "journal": "Under the ash the houses taught breaking: everything hard has a place where it gives.",
+   "name": "A Light Under the Ash",
+   "offer": [],
+   "order": 596,
+   "requires": ["cleared:twelve", "!cleared:glass_kiln"],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "slaying": 380
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_glass_kiln",
+     "say": ["The charm on this door is glass, and warm. Nobody has fed that fire, and it has not gone out."],
+     "text": "A furnace is still lit under a red gate. Its mark is on your map.",
+     "track": "Find the red gate with the lit furnace"
+    },
+    {
+     "do": "clear",
+     "hall": "glass_kiln",
+     "say": [],
+     "text": "Go down into The Glass Kiln and come out again. The door asks for Blade 24, Guard 20 and Agility 16.",
+     "track": "Clear The Glass Kiln"
+    }
+   ]
+  },
   "hall_moor": {
    "act": 4,
    "auto": true,
@@ -19403,6 +20981,39 @@
      "say": [],
      "text": "Go down into The Twelve Below and come out again. The door asks for Blade 20, Guard 18 and Agility 10.",
      "track": "Clear The Twelve Below"
+    }
+   ]
+  },
+  "hall_pine": {
+   "act": 4,
+   "auto": true,
+   "finish": ["The pine is still growing. The gardener has stopped."],
+   "giver": "hobb",
+   "journal": "Under the old pine the houses taught patience: what is cut grows back, so cut it where it matters.",
+   "name": "The Garden Nobody Weeds",
+   "offer": [],
+   "order": 594,
+   "requires": ["cleared:still_water", "!cleared:root_court"],
+   "reward": {
+    "gold": 60,
+    "xp": {
+     "slaying": 90
+    }
+   },
+   "steps": [
+    {
+     "do": "reach",
+     "place": "hall_root_court",
+     "say": ["A red gate with a root through it. The root was here first and it is not moving."],
+     "text": "Old Hobb has heard of a red gate with a pine growing through it. Its mark is on your map.",
+     "track": "Find the red gate in the pine"
+    },
+    {
+     "do": "clear",
+     "hall": "root_court",
+     "say": [],
+     "text": "Go down into the Court of the Old Pine and come out again. The door asks for Blade 7 and Agility 6.",
+     "track": "Clear the Court of the Old Pine"
     }
    ]
   },
@@ -19481,6 +21092,118 @@
      "text": "Tell Old Hobb what is down the hole.",
      "to": "hobb",
      "track": "Tell Old Hobb about the hole"
+    }
+   ]
+  },
+  "high_five": {
+   "accept": "I will stand on all five.",
+   "act": 4,
+   "decline": "Not now.",
+   "finish": [
+    "You have stood in more places than anyone I have met. Most of the vale is still down here. Remember that it is."
+   ],
+   "giver": "ranger",
+   "journal": "Six places in the vale stand higher than its troubles. You have stood on every one of them.",
+   "name": "Five High Places",
+   "offer": [
+    "My teacher kept a list of five places she had stood where nobody else had. We learned it before she let us near a blade.",
+    "The top ledge of the Delf. The lookout in Gibbet Wood. The bell loft of the drowned hamlet in Mirefen. The King's keep in Kingsrubble. The needle over the Cinder Stair in the Ashlands.",
+    "She left a chest on each. Open all five. Then come and tell me the needle can be done."
+   ],
+   "order": 601,
+   "requires": ["quest:high_prove"],
+   "reward": {
+    "cinders": 1,
+    "gold": 400,
+    "xp": {
+     "agility": 800
+    }
+   },
+   "steps": [
+    {
+     "chest": "delf_cache",
+     "do": "open",
+     "say": ["The quarry is very quiet from up here. It was never the stone that made the noise."],
+     "text": "Climb the ledges of the Delf, east of Ballusbag, and open the chest on the top ledge.",
+     "track": "Open the chest on top of the Delf"
+    },
+    {
+     "chest": "canopy_cache",
+     "do": "open",
+     "say": ["The whole wood, and one road through it. One warden looks like enough from here. It is not."],
+     "text": "Climb the giant pines of Gibbet Wood, in the west, to the lookout and open the chest there.",
+     "track": "Open the chest at the Gibbet Wood lookout"
+    },
+    {
+     "chest": "mire_cache",
+     "do": "open",
+     "say": ["The bell is cracked. Nobody up here would have been warned of anything."],
+     "text": "Climb the drowned hamlet in the west of Mirefen to its bell loft and open the chest there.",
+     "track": "Open the chest in the hamlet's bell loft"
+    },
+    {
+     "chest": "crown_cache",
+     "do": "open",
+     "say": ["A king stood here to look at what was his. It is a good place to look at what is not."],
+     "text": "Climb the King's keep in Kingsrubble, in the north-east, and open the chest at the top.",
+     "track": "Open the chest on top of the King's keep"
+    },
+    {
+     "chest": "cinder_cache",
+     "do": "open",
+     "say": ["The watch fire is lit. Nobody has been up here to light it."],
+     "text": "Climb the Cinder Stair in the Ashlands, east of the Tower Road, leap to the needle and open the chest there.",
+     "track": "Open the chest on the needle"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Five. She managed four, and left the needle for somebody younger. She meant me.",
+      "I never made that leap. Do not tell the bandits it can be done. They will start looking up."
+     ],
+     "text": "Return to Warden Isolde at the end of the forest road.",
+     "to": "ranger",
+     "track": "Return to Warden Isolde"
+    }
+   ]
+  },
+  "high_prove": {
+   "accept": "I will climb it.",
+   "act": 4,
+   "decline": "Not now.",
+   "finish": ["Keep what was in the chest. It was left for whoever got there."],
+   "giver": "ranger",
+   "journal": "Warden Isolde learned to climb in a school's yard in the Pale Acres. The school is gone. The posts still stand.",
+   "name": "Before the Trees",
+   "offer": [
+    "I did not learn to count trees first. I learned to fall off posts, in a yard in the Pale Acres, north of Ballusbag and east of the Tower Road.",
+    "The school is gone. The yard is not. Climb it to the nest in the blossom tree and open what my teacher left there."
+   ],
+   "order": 600,
+   "requires": ["quest:poach"],
+   "reward": {
+    "gold": 40,
+    "xp": {
+     "agility": 150
+    }
+   },
+   "steps": [
+    {
+     "chest": "prove_cache",
+     "do": "open",
+     "say": ["Copper, oak and dried flowers. Somebody packed this for a pupil who did not come back for it."],
+     "text": "Climb the Proving Ground in the Pale Acres, north of Ballusbag and east of the Tower Road, and open the chest in the nest of the blossom tree.",
+     "track": "Open the chest in the blossom tree"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "You went up the posts in order. Everyone does, the first time.",
+      "She taught that the ground is only one of the places to stand. Most people never look for the others."
+     ],
+     "text": "Return to Warden Isolde at the end of the forest road.",
+     "to": "ranger",
+     "track": "Return to Warden Isolde"
     }
    ]
   },
@@ -22101,6 +23824,69 @@
     "tab": "weapon"
    },
    {
+    "buy": 750,
+    "id": "graft_knife",
+    "sell": 300,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 750,
+    "id": "pine_shears",
+    "sell": 300,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 800,
+    "id": "root_maul",
+    "sell": 320,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1500,
+    "id": "hide_knife",
+    "sell": 600,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1500,
+    "id": "thunder_sticks",
+    "sell": 600,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 1600,
+    "id": "thunder_mallet",
+    "sell": 640,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3000,
+    "id": "kiln_edge",
+    "sell": 1200,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3000,
+    "id": "glass_fangs",
+    "sell": 1200,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
+    "buy": 3100,
+    "id": "gathering_iron",
+    "sell": 1240,
+    "starting": false,
+    "tab": "weapon"
+   },
+   {
     "buy": 2600,
     "id": "unwritten_pair",
     "sell": 1040,
@@ -22349,6 +24135,69 @@
     "buy": 2500,
     "id": "kerbstone",
     "sell": 1000,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 560,
+    "id": "moss_kasa",
+    "sell": 224,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 650,
+    "id": "bark_coat",
+    "sell": 260,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 600,
+    "id": "knot_board",
+    "sell": 240,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 1300,
+    "id": "drummers_jingasa",
+    "sell": 520,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 1700,
+    "id": "drum_coat",
+    "sell": 680,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 1500,
+    "id": "drumhead",
+    "sell": 600,
+    "starting": false,
+    "tab": "shield"
+   },
+   {
+    "buy": 2600,
+    "id": "blowers_mask",
+    "sell": 1040,
+    "starting": false,
+    "tab": "helm"
+   },
+   {
+    "buy": 3000,
+    "id": "annealed_coat",
+    "sell": 1200,
+    "starting": false,
+    "tab": "armour"
+   },
+   {
+    "buy": 2800,
+    "id": "the_pane",
+    "sell": 1120,
     "starting": false,
     "tab": "shield"
    },
@@ -22608,8 +24457,14 @@
     "double": [0.011, 0.014, 0.017],
     "fire_ward": [0.08, 0.12, 0.16],
     "frost_ward": [0.08, 0.12, 0.16],
+    "keen": [0.15, 0.22, 0.3],
     "mending": [0.0008, 0.0011, 0.0014],
-    "quake": [0.35, 0.5, 0.65]
+    "mirror": [0.15, 0.22, 0.3],
+    "quake": [0.35, 0.5, 0.65],
+    "shock": [0.25, 0.5, 0.75],
+    "snare": [0.1, 0.15, 0.2],
+    "steady": [0.08, 0.12, 0.16],
+    "thorns": [0.08, 0.12, 0.16]
    },
    "EFFECT_FEEL": {
     "bleed_step": 0.5,
@@ -22620,7 +24475,10 @@
     "double": 0.04,
     "fire_ward": 0.5,
     "frost_ward": 0.5,
-    "mending": 0.004
+    "mending": 0.004,
+    "mirror": 0.9,
+    "steady": 0.5,
+    "thorns": 0.5
    },
    "FUSE_ARMOUR": 0.1,
    "GAP": {
@@ -23765,6 +25623,20 @@
   },
   "items": {
    "ARMOUR": {
+    "annealed_coat": {
+     "def": 24,
+     "dodge_regen": 1.45,
+     "drops": "The Glass Kiln",
+     "effect": "mirror",
+     "hp": 45,
+     "loot": true,
+     "name": "Annealed Coat",
+     "price": 3000,
+     "set": "glass",
+     "slot": "armour",
+     "theme": "glass_kiln",
+     "tier": 5
+    },
     "antler_helm": {
      "def": 17,
      "drops": "The Twelve Below",
@@ -23777,6 +25649,34 @@
      "slot": "helm",
      "theme": "twelve",
      "tier": 5
+    },
+    "bark_coat": {
+     "def": 10,
+     "dodge_regen": 1.1,
+     "drops": "Court of the Old Pine",
+     "effect": "thorns",
+     "hp": 22,
+     "loot": true,
+     "name": "Bark Coat",
+     "price": 650,
+     "set": "pine",
+     "slot": "armour",
+     "theme": "root_court",
+     "tier": 2
+    },
+    "blowers_mask": {
+     "def": 15,
+     "drops": "The Glass Kiln",
+     "effect": "mirror",
+     "hp": 10,
+     "loot": true,
+     "name": "Blower's Mask",
+     "price": 2600,
+     "set": "glass",
+     "slot": "helm",
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": 0.05
     },
     "brazier_lid": {
      "def": 11,
@@ -23815,6 +25715,48 @@
      "slot": "armour",
      "theme": "twelve",
      "tier": 5
+    },
+    "drum_coat": {
+     "def": 23,
+     "dodge_regen": 0.85,
+     "drops": "The Hollow Drum",
+     "effect": "steady",
+     "hp": 65,
+     "loot": true,
+     "name": "Lacquered Drum Coat",
+     "price": 1700,
+     "set": "drum",
+     "slot": "armour",
+     "theme": "hollow_drum",
+     "tier": 4
+    },
+    "drumhead": {
+     "def": 20,
+     "drops": "The Hollow Drum",
+     "effect": "steady",
+     "loot": true,
+     "name": "The Drumhead",
+     "perfect_block": 0.14,
+     "price": 1500,
+     "set": "drum",
+     "shield": 125,
+     "slot": "shield",
+     "theme": "hollow_drum",
+     "tier": 4
+    },
+    "drummers_jingasa": {
+     "def": 13,
+     "dodge": 1,
+     "drops": "The Hollow Drum",
+     "effect": "steady",
+     "hp": 12,
+     "loot": true,
+     "name": "Drummer's Jingasa",
+     "price": 1300,
+     "set": "drum",
+     "slot": "helm",
+     "theme": "hollow_drum",
+     "tier": 4
     },
     "duelists_hood": {
      "def": 5,
@@ -23955,6 +25897,33 @@
      "slot": "shield",
      "theme": "twelve",
      "tier": 5
+    },
+    "knot_board": {
+     "def": 8,
+     "drops": "Court of the Old Pine",
+     "effect": "thorns",
+     "loot": true,
+     "name": "Knotwood Board",
+     "perfect_block": 0.24,
+     "price": 600,
+     "set": "pine",
+     "shield": 60,
+     "slot": "shield",
+     "theme": "root_court",
+     "tier": 2
+    },
+    "moss_kasa": {
+     "def": 7,
+     "drops": "Court of the Old Pine",
+     "effect": "thorns",
+     "loot": true,
+     "name": "Moss Kasa",
+     "price": 560,
+     "set": "pine",
+     "slot": "helm",
+     "theme": "root_court",
+     "tier": 2,
+     "window": 0.02
     },
     "oath_ring": {
      "leech": 4,
@@ -24106,6 +26075,20 @@
      "theme": "lantern_vault",
      "tier": 3
     },
+    "the_pane": {
+     "def": 17,
+     "drops": "The Glass Kiln",
+     "effect": "mirror",
+     "loot": true,
+     "name": "The Pane",
+     "perfect_block": 0.36,
+     "price": 2800,
+     "set": "glass",
+     "shield": 60,
+     "slot": "shield",
+     "theme": "glass_kiln",
+     "tier": 5
+    },
     "tower_shield": {
      "def": 14,
      "name": "Warden's Tower Shield",
@@ -24179,8 +26162,14 @@
     "double": "Paper double",
     "fire_ward": "Fire ward",
     "frost_ward": "Frost ward",
+    "keen": "Keen",
     "mending": "Mending",
-    "quake": "Quake"
+    "mirror": "Mirror",
+    "quake": "Quake",
+    "shock": "Shock",
+    "snare": "Snare",
+    "steady": "Steady",
+    "thorns": "Thorns"
    },
    "EFFECT_WORDS": {
     "bleed": "cuts bleed for %d%% more",
@@ -24189,8 +26178,14 @@
     "double": "takes a blow for you every %d s",
     "fire_ward": "%d%% off fire blows",
     "frost_ward": "%d%% off frost blows",
+    "keen": "%d%% more to a broken guard",
     "mending": "heals %.1f%% a minute",
-    "quake": "breaks guards %d%% faster"
+    "mirror": "a perfect parry sends %d%% back",
+    "quake": "breaks guards %d%% faster",
+    "shock": "its parry bolt strikes %d%% harder",
+    "snare": "a winded foe stays open %d%% longer",
+    "steady": "blocking costs %d%% less guard",
+    "thorns": "%d%% of a blow goes back"
    },
    "ELEMENT_COLORS": {
     "ember": "Color(1.0, 0.45, 0.1, 1.0)",
@@ -24225,6 +26220,14 @@
       "defence": 14
      }
     },
+    "drum": {
+     "desc": "A broken guard restores half the shield. +6 defence",
+     "like": "warden",
+     "name": "Drum",
+     "stats": {
+      "defence": 6
+     }
+    },
     "duelist": {
      "desc": "Perfect dodges land a free hit",
      "name": "Duelist"
@@ -24234,6 +26237,15 @@
      "like": "duelist",
      "name": "Fox",
      "stats": {
+      "dodge_max": 1
+     }
+    },
+    "glass": {
+     "desc": "Perfect dodges land a free hit. +1 dodge, +6 defence",
+     "like": "duelist",
+     "name": "Glass",
+     "stats": {
+      "defence": 6,
       "dodge_max": 1
      }
     },
@@ -24251,6 +26263,14 @@
      "name": "Paper",
      "stats": {
       "dodge_max": 1
+     }
+    },
+    "pine": {
+     "desc": "Perfect dodges land a free hit. +5 defence",
+     "like": "duelist",
+     "name": "Old Pine",
+     "stats": {
+      "defence": 5
      }
     },
     "raven": {
@@ -24428,6 +26448,51 @@
      "tier": 3,
      "window": -0.05
     },
+    "gathering_iron": {
+     "break_mult": 1.6,
+     "damage": 2.05,
+     "drops": "The Glass Kiln",
+     "effect": "keen",
+     "element": "ember",
+     "family": "greatsword",
+     "lock": 0.365,
+     "loot": true,
+     "name": "The Gathering Iron",
+     "price": 3100,
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": 0.04
+    },
+    "glass_fangs": {
+     "break_mult": 1.0,
+     "damage": 1.1,
+     "drops": "The Glass Kiln",
+     "effect": "keen",
+     "element": "ember",
+     "family": "twin",
+     "lock": 0.14,
+     "loot": true,
+     "name": "Glass Fangs",
+     "price": 3000,
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": -0.03
+    },
+    "graft_knife": {
+     "break_mult": 1.05,
+     "damage": 1.18,
+     "drops": "Court of the Old Pine",
+     "effect": "snare",
+     "element": "grave",
+     "family": "longsword",
+     "lock": 0.24,
+     "loot": true,
+     "name": "Grafting Knife",
+     "price": 750,
+     "theme": "root_court",
+     "tier": 2,
+     "window": 0.02
+    },
     "gravecutter": {
      "break_mult": 1.0,
      "damage": 1.15,
@@ -24472,6 +26537,21 @@
      "tier": 2,
      "window": 0.03
     },
+    "hide_knife": {
+     "break_mult": 1.1,
+     "damage": 1.38,
+     "drops": "The Hollow Drum",
+     "effect": "shock",
+     "element": "storm",
+     "family": "longsword",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Hide Knife",
+     "price": 1500,
+     "theme": "hollow_drum",
+     "tier": 4,
+     "window": 0.03
+    },
     "hook_and_chain": {
      "break_mult": 1.2,
      "damage": 0.9,
@@ -24507,6 +26587,21 @@
      "tier": 4,
      "trait": "leech",
      "window": 0.05
+    },
+    "kiln_edge": {
+     "break_mult": 1.05,
+     "damage": 1.55,
+     "drops": "The Glass Kiln",
+     "effect": "keen",
+     "element": "ember",
+     "family": "longsword",
+     "lock": 0.23,
+     "loot": true,
+     "name": "Kiln Edge",
+     "price": 3000,
+     "theme": "glass_kiln",
+     "tier": 5,
+     "window": 0.03
     },
     "kingfisher_leash": {
      "break_mult": 1.25,
@@ -24593,6 +26688,21 @@
      "trait": "leech",
      "window": 0.03
     },
+    "pine_shears": {
+     "break_mult": 0.9,
+     "damage": 0.8,
+     "drops": "Court of the Old Pine",
+     "effect": "snare",
+     "element": "grave",
+     "family": "twin",
+     "lock": 0.155,
+     "loot": true,
+     "name": "Grandfather's Shears",
+     "price": 750,
+     "theme": "root_court",
+     "tier": 2,
+     "window": -0.04
+    },
     "pine_splitter": {
      "break_mult": 1.5,
      "damage": 1.5,
@@ -24677,6 +26787,21 @@
      "trait": "chain",
      "window": -0.05
     },
+    "root_maul": {
+     "break_mult": 1.45,
+     "damage": 1.55,
+     "drops": "Court of the Old Pine",
+     "effect": "snare",
+     "element": "grave",
+     "family": "greatsword",
+     "lock": 0.345,
+     "loot": true,
+     "name": "Root Maul",
+     "price": 800,
+     "theme": "root_court",
+     "tier": 2,
+     "window": 0.05
+    },
     "shadow_tether": {
      "break_mult": 1.4,
      "damage": 1.25,
@@ -24701,6 +26826,36 @@
      "price": 1200,
      "tier": 3,
      "window": 0.05
+    },
+    "thunder_mallet": {
+     "break_mult": 1.5,
+     "damage": 1.85,
+     "drops": "The Hollow Drum",
+     "effect": "shock",
+     "element": "storm",
+     "family": "greatsword",
+     "lock": 0.35,
+     "loot": true,
+     "name": "Thunder Mallet",
+     "price": 1600,
+     "theme": "hollow_drum",
+     "tier": 4,
+     "window": 0.05
+    },
+    "thunder_sticks": {
+     "break_mult": 0.95,
+     "damage": 0.93,
+     "drops": "The Hollow Drum",
+     "effect": "shock",
+     "element": "storm",
+     "family": "twin",
+     "lock": 0.145,
+     "loot": true,
+     "name": "Thunder Sticks",
+     "price": 1500,
+     "theme": "hollow_drum",
+     "tier": 4,
+     "window": -0.04
     },
     "twin_fangs": {
      "break_mult": 0.9,
@@ -24940,6 +27095,9 @@
    "CANOPY_R": 31.0,
    "CANOPY_Y": 1.6,
    "CHUNK": 40.0,
+   "CINDER": "Vector2(48.0, -200.0)",
+   "CINDER_R": 24.0,
+   "CINDER_Y": 1.4,
    "COVE": "Vector2(450.0, -140.0)",
    "COVE_R": 38.0,
    "COVE_TOP": 24.0,
@@ -25297,6 +27455,14 @@
     "quarry": "Color(0.4314, 0.4157, 0.2824, 1.0)",
     "ruins": "Color(0.3608, 0.4157, 0.298, 1.0)",
     "strid": "Color(0.3059, 0.4784, 0.2745, 1.0)"
+   },
+   "HEIGHTS": {
+    "canopy_cache": ["Vector2(-140.0, -60.0)", "The lookout in Gibbet Wood"],
+    "cinder_cache": ["Vector2(48.0, -200.0)", "The Cinder Stair"],
+    "crown_cache": ["Vector2(180.0, -220.0)", "The King's keep"],
+    "delf_cache": ["Vector2(168.0, -28.0)", "The Delf"],
+    "mire_cache": ["Vector2(-180.0, 140.0)", "The drowned hamlet"],
+    "prove_cache": ["Vector2(26.0, -62.0)", "The Proving Ground"]
    },
    "HOUSES": [
     "Vector2(-26.0, 0.0)",
@@ -26051,6 +28217,9 @@
    ],
    "PRIORY": "Vector2(292.0, -122.0)",
    "PRIORY_R": 26.0,
+   "PROVE": "Vector2(26.0, -62.0)",
+   "PROVE_R": 20.0,
+   "PROVE_Y": 1.35,
    "ROADS": [
     ["Vector2(0.0, 20.0)", "Vector2(0.0, -210.0)"],
     ["Vector2(0.0, 16.0)", "Vector2(60.0, -3.0)", "Vector2(100.0, -3.0)", "Vector2(126.0, -14.0)"],

@@ -541,7 +541,7 @@ scenario('duel-gear', 'a bot with bow, spell and skills beats a bandit', (ctx) =
   verify: expectResult(/^RESULT win Gibbet Wood Bandit /),
 }));
 
-scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then a duel each where a bot bleeds, burns, mends, takes a blow on a paper double and wards', async (ctx) => {
+scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a hall\'s drops and its door\'s skills by the rules; then duels where a bot bleeds, burns, mends, takes a blow on a paper double and wards, and where thorns, a mirror, a snare and a keen edge do their work', async (ctx) => {
   const wants = [
     [['--autoplay=gather', '--gear-test'], /^GEARTEST DONE/, (lines) => {
       const bad = lines.filter((l) => /^GEARTEST FAIL/.test(l));
@@ -549,6 +549,10 @@ scenario('gear', 'dungeon gear (docs/GEAR_EFFECTS.md): ranks, fusing, spares, a 
     }],
     [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.9', '--equip=unwritten_pair,heron_kasa,heron_robe,heron_lily', '--fx=bleed,double,frost_ward'], /^GEARFX /,
       (lines) => (lines.some((l) => /^GEARFX mended=(?!0\.0 )\S+ bled=[1-9].* doubles=[1-9].* warded=[1-9]/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+    [['--autoplay=x', '--wild=abbess', '--skills=14', '--botmiss=0.6', '--fx=thorns,mirror,snare,keen,steady,shock'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX .* (thorned=(?!0\.0 )\S+ .*|snared=[1-9]\d* .*|keen=[1-9])/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
+    [['--autoplay=perfect', '--wild=thirteenth', '--skills=18', '--fx=mirror'], /^GEARFX /,
+      (lines) => (lines.some((l) => /^GEARFX .* mirrored=(?!0\.0 )\S+/.test(l)) ? null : lines.filter((l) => /^GEARFX/.test(l)).join() || 'no GEARFX line')],
   ];
   const runs = await Promise.all(wants.map(([args, finish, verify]) => solo(ctx, { args, finish, seconds: 200, verify })));
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
@@ -1366,6 +1370,8 @@ for (const [id, what, moves, at] of [
   ['canopy', 'the lookout in Gibbet Wood', 12, '-172,-80,-114,-34,2,18'],
   ['crown', "the King's keep in Kingsrubble", 11, '156,-242,206,-192,2,21'],
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
+  ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
+  ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
   ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 28, '500,-44,584,36,3,20'],
   ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
 ]) {
@@ -2135,7 +2141,7 @@ const BUDGET = {
       name: 'phone (safe) 844x390@2', view: { width: 844, height: 390, dpr: 2, audio: true }, quality: 'safe', heap: 116,
       phases: {
         'title': [77, 27, 230], 'land-village': [71, 23.5, 300], 'land-meadow': [70, 24.5, 200], 'land-forest': [68, 20, 180],
-        'land-marsh': [69, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
+        'land-marsh': [70, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
         'duel-solo': [78, 25, 320], 'tower': [68, 17, 210], 'duel-pack': [73, 21, 250],
       },
     },

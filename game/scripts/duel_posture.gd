@@ -157,7 +157,7 @@ func p_gain(amount: float) -> void:
 ## Blocking: the shield pays in full, as it always has.
 func p_block(amount: float) -> void:
 	_p_idle = 0.0
-	d.shield = maxf(d.shield - amount, 0.0)
+	d.shield = maxf(d.shield - amount * (1.0 - float(d.gear_fx.get("steady", 0.0))), 0.0)
 
 
 ## Percent of a full bar (used for the parried player in a duel between players).

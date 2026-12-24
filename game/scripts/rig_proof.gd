@@ -38,6 +38,9 @@ const KITS := {
 	"wick_set": "wick_trimmer/wickkeepers_hood/soot_robe/brazier_lid", "wick_twin": "moth_sickles/wickkeepers_hood/soot_robe/brazier_lid", "wick_great": "long_lamp/wickkeepers_hood/soot_robe/brazier_lid",
 	"paper_set": "red_margin/page_mask/folded_robe/writ_fan", "paper_twin": "unwritten_pair/page_mask/folded_robe/writ_fan", "paper_great": "last_word/page_mask/folded_robe/writ_fan",
 	"cairn_set": "grit_club/antler_helm/cairn_plate/kerbstone", "cairn_twin": "quarry_picks/antler_helm/cairn_plate/kerbstone", "cairn_great": "capstone/antler_helm/cairn_plate/kerbstone",
+	"pine_set": "graft_knife/moss_kasa/bark_coat/knot_board", "pine_twin": "pine_shears/moss_kasa/bark_coat/knot_board", "pine_great": "root_maul/moss_kasa/bark_coat/knot_board",
+	"drum_set": "hide_knife/drummers_jingasa/drum_coat/drumhead", "drum_twin": "thunder_sticks/drummers_jingasa/drum_coat/drumhead", "drum_great": "thunder_mallet/drummers_jingasa/drum_coat/drumhead",
+	"glass_set": "kiln_edge/blowers_mask/annealed_coat/the_pane", "glass_twin": "glass_fangs/blowers_mask/annealed_coat/the_pane", "glass_great": "gathering_iron/blowers_mask/annealed_coat/the_pane",
 	"pyreknight": "pyre_greatsword/watchers_helm/wardens_plate/tower_shield//frost_bind@2", "storm": "stormcleaver/plain_sallet/worn_plate/buckler//ward@2",
 }
 const ROWS := {

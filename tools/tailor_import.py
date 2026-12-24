@@ -195,6 +195,18 @@ WEAR = {
     "thirteenth": whole("emperor_king", "emperor", SLEEVE, weapon="nodachi", offhand="", scale=1.2,
                         default_build=dict(bulk=.6, broad=.9, heavy=.6, thick_arms=.6),
                         dyes="iron_black:4F565C robe_charcoal:333A44 iron_grey:7C847F verdigris:69768F bone_ivory:A9AEA6 leather:4A5148 cloth_soot:2A2F38"),
+    # The masters of the three newer halls: the gardener, the drummer and the glassblower.
+    "shears": whole("town_kasa", "poacher", SLEEVE, feet="tabi_waraji", under=SHINS, hands="", weapon="twin_kama", offhand="twin_kama",
+                    scale=1.22, default_build=dict(bulk=.9, broad=1.0, thick_arms=.9, heavy=.4),
+                    dyes="cloth_slate:4F6B45 cloth_navy:2E3A2B cloth_bone:C9B98A leather:6B4A2E iron_grey:8FA08A iron_dark:3F4A3A blood_dark:B3342A "
+                         "cloth_soot:252C22 verdigris:6E8F5A robe_charcoal:2E3A2B ember:9FE870 skin:8C9A78"),
+    "thunderhide": whole("oni_gaz", "gaz", under="", hands="", weapon="kanabo", offhand="kanabo", scale=1.25,
+                         default_build=dict(bulk=1.5, heavy=1.2, broad=1.4, thick_arms=1.4),
+                         dyes="skin:6F6A8C cloth_slate:8E2A25 cloth_navy:2A2230 cloth_bone:D8C08A leather:7A4A2A iron_grey:C9A24A iron_dark:8E2A25 "
+                              "blood_dark:C9A24A cloth_soot:221C26 verdigris:8A6CC8 robe_charcoal:2A2230 ember:BFA0FF"),
+    "glassblower": whole("oni_furnace", "pyre", SLEEVE, weapon="pole_axe", offhand="", scale=1.18, default_build=dict(lean=.3, broad=.6),
+                         dyes="cloth_slate:7FB8B0 cloth_navy:243338 cloth_bone:DDEBE6 leather:3A4A4C iron_grey:BFE0DA iron_dark:4E7A7A blood_dark:E0662A "
+                              "cloth_soot:1E2A2E verdigris:7FD0C4 robe_charcoal:243338 ember:FF8A3A iron_black:35494C"),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
     "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,
@@ -304,6 +316,12 @@ HALLS = {
     "twelve": (("keeper", "hexer", "seer"), {},
                "cloth_slate:69768F cloth_navy:39424E cloth_bone:A9AEA6 leather:59604F iron_grey:7C847F iron_dark:4F565C "
                "blood_dark:69768F cloth_soot:2A2F38 verdigris:69768F robe_charcoal:39424E ember:3FE0B0"),
+    "root_court": (("wight", "bandit", "thrall", "poacher", "brute"), {},
+     "cloth_slate:4F6B45 cloth_navy:2E3A2B cloth_bone:C9B98A leather:6B4A2E iron_grey:8FA08A iron_dark:3F4A3A blood_dark:B3342A cloth_soot:252C22 verdigris:6E8F5A robe_charcoal:2E3A2B ember:9FE870"),
+    "hollow_drum": (("brute", "hatless", "hexer", "slinger", "keeper"), {},
+     "cloth_slate:8E2A25 cloth_navy:2A2230 cloth_bone:D8C08A leather:7A4A2A iron_grey:C9A24A iron_dark:8E2A25 blood_dark:C9A24A cloth_soot:221C26 verdigris:8A6CC8 robe_charcoal:2A2230 ember:BFA0FF"),
+    "glass_kiln": (("pyre", "keeper", "brute", "seer"), {},
+     "cloth_slate:7FB8B0 cloth_navy:243338 cloth_bone:DDEBE6 leather:3A4A4C iron_grey:BFE0DA iron_dark:4E7A7A blood_dark:E0662A cloth_soot:1E2A2E verdigris:7FD0C4 robe_charcoal:243338 ember:FF8A3A"),
 }
 
 

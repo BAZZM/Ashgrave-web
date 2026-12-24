@@ -23,7 +23,9 @@ RIG_SLOTS = {"weapon", "offhand", "shield", "helm", "mantle", "back", "cloak", "
 RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin", "villager0", "villager1", "villager2", "smith", "store", "task",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
             "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup"]
-STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear"}
+STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open"}
+# The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
+CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 ROLES = ("striker", "archer", "healer", "hexer", "captain")  # docs/GROUP_FIGHTS.md
 bad = []
@@ -255,6 +257,8 @@ def main():
                     for sk, lv in d["dungeons"]["halls"][hall].get("needs", {}).items():
                         if "%s %d" % (sk.capitalize(), lv) not in s.get("text", ""):
                             err("%s: does not say that the door asks for %s %d" % (st, sk.capitalize(), lv))
+                if s.get("do") == "open" and s.get("chest") not in CACHES:
+                    err("%s: chest %r is not a cache on a high place" % (st, s.get("chest")))
                 if "to" in s and s["to"] not in npcs:
                     err("%s: to %r is not an npc" % (st, s["to"]))
                 for pair in s.get("to_if", []):
@@ -665,6 +669,12 @@ def quest_foes(foes, mats, lt):
         if "as" in f:
             if f["as"] not in foes.get("roaming", {}):
                 err("%s: as %r is not a roaming boss" % (at, f["as"]))
+            continue
+        if "like" in f:
+            if f["like"] not in foes["wild"]:
+                err("%s: like %r is not a wild foe" % (at, f["like"]))
+            if not isinstance(f.get("name"), str):
+                err("%s has no name" % at)
             continue
         for k in ("name", "style"):
             if not isinstance(f.get(k), str):
