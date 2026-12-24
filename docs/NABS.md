@@ -42,7 +42,7 @@ It has **no climb and no boss**. What it has is a race.
 
 The pennant post on the green (place `nab_post`) starts a second race on the same clock.
 
-- The runner carries a sack of coal from the inn's cellar (the overworld's `laden`: `overworld_hero.gd` runs at 0.62 of
+- The runner carries a sack of coal from the inn's cellar, drawn on the back (`nab_race.gd` `_sack_on`) (the overworld's `laden`: `overworld_hero.gd` runs at 0.62 of
   the usual speed under it), so the ground chosen matters.
 - Seven marks, taken in **any order** (`LONG`): the three cairns, the middle arch, Top Withens, the parsonage lantern
   in Howarth and the Cow and Calf on Baht'at Moor. Then the clock. Every mark not yet taken has a red beam over it.
@@ -65,6 +65,7 @@ has been).
 
 ## Open
 
-- The sack of coal is not drawn on the runner's back.
+- A rival's figure is a second copy of the runner standing on the green, and for its first seconds it shows the plain
+  body while its clothes are put on.
 - Other players' times are not shown. A board of best times at the inn would want the online side.
 - The viaduct and cairns are code shapes. Names are working names.

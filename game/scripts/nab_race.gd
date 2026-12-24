@@ -7,6 +7,7 @@ extends Node3D
 ## "racing", read by overworld_interact.gd). A node overworld_nab.gd adds to the land once; in the east's pack.
 
 const Kit := preload("res://scripts/overworld_kit.gd")
+const Paint := preload("res://scripts/mats.gd")  # by path: a script in the east's pack cannot name the class
 
 ## Who runs, in order, and their pace in metres a second along the line (a run is 9.5, a sprint 12.5; the hills, the
 ## bogs and the turns cost the hero some of that).
@@ -105,6 +106,7 @@ func post() -> void:
 	_len = _long_len
 	_left = range(LONG.size())
 	ow.set_meta("laden", true)
+	_sack_on()
 	for b: MeshInstance3D in _beams:
 		b.visible = true
 	_begin()
@@ -112,6 +114,59 @@ func post() -> void:
 	Run.captions.append("The Long Round. A sack of coal on your back and seven marks, in any order you like: the three cairns, the arch, Top Withens, the parsonage lantern in Howarth, the Cow and Calf. Then the clock. %s sets off by the road.%s" % [
 		_name(rival), (" Your best: %s." % _time(best)) if best > 0.0 else ""])
 	print("NAB long start rival=%s len=%.0f" % [RIVALS[rival][0], _len])
+
+
+## The Long Round's sack of coal, on the runner's back: a full hessian sack, its neck tied with red cord, a few coals showing.
+var _sack: Node3D
+func _sack_on() -> void:
+	if _sack != null or ow.hero == null:
+		return
+	_sack = Node3D.new()
+	_sack.name = "CoalSack"
+	var body := MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.3
+	cap.height = 0.86
+	cap.radial_segments = 10
+	cap.rings = 3
+	body.mesh = cap
+	body.material_override = Paint.std({"albedo_color": Color("#9A7A4E"), "roughness": 0.95}, "nab_sack")
+	body.scale = Vector3(1.0, 1.0, 0.8)
+	_sack.add_child(body)
+	for k in 2:
+		var tie := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.24, 0.05, 0.2) if k == 0 else Vector3(0.05, 0.5, 0.05)
+		tie.mesh = box
+		tie.material_override = Paint.std({"albedo_color": Color("#B3342A"), "roughness": 0.9}, "nab_cord")
+		tie.position = Vector3(0.0, 0.42, 0.0) if k == 0 else Vector3(0.17 , 0.05, -0.2)
+		_sack.add_child(tie)
+	# Two stitched seams round it and the gathered neck above the cord, so it reads as a sack from behind.
+	for k in 3:
+		var seam := MeshInstance3D.new()
+		var band := CylinderMesh.new()
+		band.top_radius = 0.305 if k < 2 else 0.1
+		band.bottom_radius = 0.305 if k < 2 else 0.16
+		band.height = 0.035 if k < 2 else 0.16
+		band.radial_segments = 10
+		band.rings = 1
+		seam.mesh = band
+		seam.material_override = Paint.std({"albedo_color": Color("#5E4A30") if k < 2 else Color("#9A7A4E"), "roughness": 0.95}, "nab_seam%d" % int(k == 2))
+		seam.position = Vector3(0.0, [-0.14, 0.12, 0.5][k], 0.0)
+		seam.scale = Vector3(1.0, 1.0, 0.8)
+		_sack.add_child(seam)
+	for k in 3:
+		var coal := MeshInstance3D.new()
+		var lump := BoxMesh.new()
+		lump.size = Vector3(0.13, 0.11, 0.12)
+		coal.mesh = lump
+		coal.material_override = Paint.std({"albedo_color": Color("#1E1C22"), "roughness": 0.8}, "nab_coal")
+		coal.position = Vector3(-0.1 + 0.1 * k, 0.6, 0.02 * k)
+		coal.rotation = Vector3(0.4 * k, 0.7 * k, 0.3)
+		_sack.add_child(coal)
+	_sack.position = Vector3(0.0, 1.5, 0.5)
+	_sack.rotation.x = -0.3
+	ow.hero.add_child(_sack)
 
 
 func _begin() -> void:
@@ -238,6 +293,9 @@ func _end() -> void:
 		b.visible = false
 	ow.set_meta("racing", false)
 	ow.set_meta("laden", false)
+	if _sack != null:
+		_sack.queue_free()
+		_sack = null
 	if _fig != null:
 		_fig.queue_free()
 		_fig = null

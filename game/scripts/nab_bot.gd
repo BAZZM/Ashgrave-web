@@ -10,11 +10,12 @@ const NAB_PICS := [
 	["green", Vector3(534, 4.0, 314), Vector3(516, 2.5, 296), Vector2(524, 301), 40.0],
 	["clock", Vector3(526, 2.4, 300), Vector3(518, 2.2, 295), Vector2(521.5, 296.5), 60.0],
 	["arches", Vector3(560, 3.0, 292), Vector3(568, 6.0, 268), Vector2(566, 280), 0.0],
-	["whern", Vector3(528, 3.5, 248), Vector3(540, 1.5, 236), Vector2(536, 239), -40.0],
+	["whern", Vector3(533.5, 2.6, 241), Vector3(539.6, 1.4, 236), Vector2(537, 238.5), -40.0],
 	["pen_view", Vector3(600, 5.0, 226), Vector3(560, -8.0, 280), Vector2(593, 235), 150.0],
 	["bog", Vector3(574, 3.0, 252), Vector3(566, 0.0, 244), Vector2(569, 247), 40.0],
 	["over", Vector3(540, 110, 338), Vector3(562, 0, 268), Vector2(524, 301), 0.0],
-	["ingle", Vector3(588, 3.5, 318), Vector3(600, 1.5, 306), Vector2(596, 309), -40.0],
+	["ingle", Vector3(593.5, 2.6, 311), Vector3(599.6, 1.4, 306), Vector2(597, 308.5), -40.0],
+	["sack", Vector3(529.5, 2.0, 316.5), Vector3(529, 1.2, 312), Vector2(529, 312), 20.0],
 ]
 
 
@@ -40,6 +41,8 @@ func _view(s: Array) -> void:
 	_no_foes()
 	if Array(OS.get_cmdline_user_args()).has("--nab-run"):
 		(ow.get_node("NabRace") as Node).clock()
+	if Array(OS.get_cmdline_user_args()).has("--nab-long"):
+		(ow.get_node("NabRace") as Node).post()
 	var from: Vector3 = s[1]
 	var to: Vector3 = s[2]
 	from.y += Land.walk_height(from.x, from.z)
