@@ -42,7 +42,8 @@ bool cut_away(vec3 p, vec2 px) {
 	vec3 way = cut_eye - from;
 	float len = length(way);
 	float along = dot(p - from, way) / max(len, 0.01);
-	if (along > 0.9 && len > 1.0) {
+	// From half a pace off the hero: a gate's pane or a lamp he stands right behind goes too.
+	if (along > 0.45 && len > 1.0) {
 		hide = max(hide, 1.0 - smoothstep(0.85, 1.05, length(p - from - way / len * along)));
 	}
 	vec2 q = floor(mod(px, 4.0));

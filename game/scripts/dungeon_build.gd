@@ -287,6 +287,19 @@ func see_through(hero: Vector3, eye: Vector3, back: Vector3, cuts: Dictionary, o
 		_out_of_sight()
 
 
+## The same for a duel's own camera: the posts and lintels on its line to the foe it looks at, and all that stands nearer
+## to it than the hero does.
+func see_duel(foe: Vector3, eye: Vector3, hero: Vector3) -> void:
+	var n := Vector2(eye.x - hero.x, eye.z - hero.z).normalized()
+	for m in ["solid", "hull"]:
+		var sm: ShaderMaterial = _look_mats()[m]
+		sm.set_shader_parameter("cut_a", Vector4(n.x, n.y, n.dot(Vector2(hero.x, hero.z)) + 0.7, 1.0))
+		sm.set_shader_parameter("cut_b", Vector4(0.0, 1.0, 0.0, 0.0))
+		sm.set_shader_parameter("cut_hero", Vector4(foe.x, minf(foe.y, hero.y), foe.z, 1.0))
+		sm.set_shader_parameter("cut_eye", eye)
+		sm.set_shader_parameter("cut_back", n)
+
+
 ## Doors and pieces of rooms behind shut doors, or further than FAR from the hero in another room, are not drawn: the rule
 ## dungeon.gd has for figures (_in_sight), for the fittings. Asked again every few frames.
 const FAR := 32.0
