@@ -353,6 +353,7 @@ const PLACES := [
 	{"id": "tick", "type": "npc", "pos": Vector2(524.5, 299.5), "label": "Tick", "r": 2.5},
 	{"id": "nab_clock", "type": "spot", "pos": Vector2(522, 295.5), "label": "The Clocking Inn", "r": 3.5},
 	{"id": "nab_post", "type": "spot", "pos": Vector2(518, 303), "label": "The Long Round's post", "r": 2.6},
+	{"id": "nab_board", "type": "spot", "pos": Vector2(531.5, 302.4), "label": "The times board", "r": 2.2},
 	{"id": "dot", "type": "npc", "pos": Vector2(519.5, 310.5), "label": "Dot", "r": 2.5},
 	{"id": "bob", "type": "npc", "pos": Vector2(524.5, 310), "label": "Bob", "r": 2.5},
 	{"id": "joss", "type": "npc", "pos": Vector2(530.5, 309), "label": "Joss", "r": 2.5},

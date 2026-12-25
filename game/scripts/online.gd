@@ -9,6 +9,7 @@ extends Node
 ##
 ## Topics:  <WORLD>/p/<id>  a player's state, published a few times a second
 ##          <WORLD>/c/<id>  messages addressed to one player
+##          <WORLD>/t/<id>  a player's best race times, kept by the relay (retained) for whoever comes later
 
 signal message(from_id: String, data: Dictionary)
 
@@ -44,6 +45,9 @@ var my_name := ""
 
 ## id -> last state heard, plus `seen` (local ticks in ms).
 var players := {}
+## id -> {n, a, b}: best times on the fell races heard from the relays (nab_race.gd reads and cleans them).
+var times := {}
+var times_rev := 0
 
 var _links: Array[Link] = []
 var _override := ""
@@ -126,6 +130,12 @@ func publish_state(state: Dictionary) -> void:
 	_seq += 1
 	state.q = _seq
 	_publish(WORLD + "/p/" + my_id, state)
+
+
+## Leaves this player's race times with the relays. False when no relay is live to take them.
+func post_times(data: Dictionary) -> bool:
+	data.n = my_name
+	return _publish(WORLD + "/t/" + my_id, data, 49)
 
 
 func send_to(id: String, data: Dictionary) -> void:
@@ -246,13 +256,16 @@ func _subscribe(link: Link, topic: String, pid: int) -> void:
 	link.ws.send(_packet(130, body))
 
 
-func _publish(topic: String, data: Dictionary) -> void:
+func _publish(topic: String, data: Dictionary, head := 48) -> bool:
 	var body := _str(topic)
 	body.append_array(JSON.stringify(data).to_utf8_buffer())
-	var packet := _packet(48, body)
+	var packet := _packet(head, body)
+	var out := false
 	for link in _links:
 		if link.state == LIVE:
 			link.ws.send(packet)
+			out = true
+	return out
 
 
 func _parse(link: Link, now: int) -> void:
@@ -282,6 +295,7 @@ func _parse(link: Link, now: int) -> void:
 					link.pinged_at = now
 					_subscribe(link, WORLD + "/p/+", 1)
 					_subscribe(link, WORLD + "/c/" + my_id, 2)
+					_subscribe(link, WORLD + "/t/+", 3)
 				else:
 					_fail(link, now)
 					return
@@ -340,7 +354,11 @@ func _incoming(topic: String, data: Dictionary, now: int) -> void:
 	var parts := topic.split("/")
 	if parts.size() < 4:
 		return
-	if parts[2] == "p":
+	if parts[2] == "t":
+		if parts[3].length() <= ID_MAX and (times.has(parts[3]) or times.size() < MAX_PLAYERS) and data.get("n") is String:
+			times[parts[3]] = {"n": String(data.n).left(16), "a": float(data.get("a", 0.0)) if _is_num(data.get("a")) else 0.0, "b": float(data.get("b", 0.0)) if _is_num(data.get("b")) else 0.0}
+			times_rev += 1
+	elif parts[2] == "p":
 		var id := parts[3]
 		if id == my_id or id == "" or id.length() > ID_MAX:
 			return

@@ -66,6 +66,7 @@ func _ready() -> void:
 	_long = [_line[0]] + LONG_LINE + [_line[0]]
 	for i in _long.size() - 1:
 		_long_len += (_long[i] as Vector2).distance_to(_long[i + 1])
+	_board_up()
 	for m: Array in LONG:
 		var b := MeshInstance3D.new()
 		b.mesh = box
@@ -203,6 +204,7 @@ func _process(delta: float) -> void:
 		tick(delta)
 	if not running:
 		_warm()
+	_share(delta)
 
 
 ## The rivals' figures are made while the hero is still walking up to the clock, out of sight, so that the one who sets
@@ -326,6 +328,8 @@ func _finish() -> void:
 		("You beat %s by %.0f s." % [_name(rival), theirs - t]) if won else ("%s was in %.0f s before you." % [_name(rival), t - theirs])])
 	print("NAB finish t=%.1f rival=%s theirs=%.1f won=%s best=%.1f" % [t, who, theirs, won, float(s[key])])
 	_end()
+	_shared = -1.0
+	_chalk()
 	Run.save()
 	if won:
 		Quests.step_event("race", who)
@@ -400,3 +404,171 @@ func _rival_run(delta: float) -> void:
 	_fig.position = Vector3(p.x, Land.walk_height(p.x, p.y), p.y)
 	_fig.rotation.y = lerp_angle(_fig.rotation.y, atan2(-way.x, -way.y), clampf(delta * 8.0, 0.0, 1.0))
 	(_fig as FighterVisual).set_walk(1.0 if _fig_d < _len else 0.0)
+
+
+# ---------------------------------------------------------------- the times board
+
+## The times board on Hawton's green: both rounds, fastest first, chalked on paper. On it are the inn's three runners, the
+## hero, and every other player whose times the relays have kept (online.gd `times`: each player leaves their best with the
+## relays, which hand them to whoever comes later) or that this save has heard before (`heard` in the save's `nab_race`,
+## so the board is not empty offline). Nothing checks a stranger's time but FLOOR: it is a village board, not a record book.
+const BOARD := Vector2(531.5, 300.6)
+const ROWS := 7
+const FLOOR := [22.0, 70.0]   # no round is run faster than this: a time under it is not chalked up
+const HEARD := 30             # other players' times kept in the save
+const SHARE_EVERY := 120.0
+const PITCH := 0.27           # a row of the board, in metres
+
+var _cols: Array = []         # per round: [names, times, the hero's red bar]
+var _shared := -1.0
+var _rev := -1
+
+
+func _board_up() -> void:
+	var at := Vector3(BOARD.x, Land.walk_height(BOARD.x, BOARD.y), BOARD.y)
+	var ink := Kit.mat("nab_board_ink", Color("#2A2622"))
+	var paper := Kit.mat("nab_board_paper", Color("#D6CAAC"))
+	var red := Kit.mat("nab_board_red", Color("#C23A2A"))
+	for b: Array in [[Vector3(-2.85, 1.6, 0), Vector3(0.16, 3.2, 0.16), ink], [Vector3(2.85, 1.6, 0), Vector3(0.16, 3.2, 0.16), ink],
+			[Vector3(0, 1.9, 0), Vector3(5.7, 2.5, 0.08), ink], [Vector3(0, 1.9, 0.05), Vector3(5.5, 2.3, 0.02), paper],
+			[Vector3(0, 3.3, 0.1), Vector3(6.2, 0.12, 0.7), red], [Vector3(0, 1.9, 0.062), Vector3(0.03, 2.2, 0.01), ink]]:
+		var m := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = b[1]
+		m.mesh = box
+		m.material_override = b[2]
+		m.position = at + (b[0] as Vector3)
+		add_child(m)
+	for k in 2:
+		var x := -1.38 + 2.76 * k
+		_text(at + Vector3(x, 2.98, 0.07), ["THE ROUND", "THE LONG ROUND"][k], 0, Color("#C23A2A"), 44)
+		var bar := MeshInstance3D.new()
+		var strip := BoxMesh.new()
+		strip.size = Vector3(2.6, PITCH * 0.86, 0.01)
+		bar.mesh = strip
+		bar.material_override = red
+		bar.visible = false
+		add_child(bar)
+		_cols.append([_text(at + Vector3(x - 1.22, 2.66, 0.075), "", -1, Color("#2A2622"), 36),
+			_text(at + Vector3(x + 1.22, 2.66, 0.075), "", 1, Color("#2A2622"), 36), bar, at + Vector3(x, 2.66 - PITCH * 0.5, 0.066)])
+	_chalk()
+
+
+func _text(at: Vector3, words: String, side: int, col: Color, size: int) -> Label3D:
+	var l := Label3D.new()
+	l.text = words
+	l.font = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
+	l.font_size = size
+	l.pixel_size = 0.0058
+	l.outline_size = 0
+	l.modulate = col
+	l.shaded = false
+	l.double_sided = false
+	l.horizontal_alignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][side + 1]
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.line_spacing = PITCH / l.pixel_size - l.font.get_height(size)
+	l.position = at
+	add_child(l)
+	return l
+
+
+## A round's list, fastest first: rows of [name, seconds, whose] where whose is "me", "inn" or a player's id.
+func table(far: bool) -> Array:
+	var rows: Array = []
+	for i in RIVALS.size():
+		rows.append([_name(i), LONG_TIMES[i] if far else _short_len / float(RIVALS[i][1]), "inn"])
+	var s := save()
+	var mine := float(s.get("long_best" if far else "best", 0.0))
+	if mine > 0.0:
+		rows.append([Online.my_name if Online.my_name != "" else "You", mine, "me"])
+	var others: Dictionary = s.get("heard", {})
+	for id: String in others:
+		var h: Array = others[id]
+		var t2 := float(h[2 if far else 1])
+		if id != Online.my_id and t2 >= FLOOR[int(far)]:
+			rows.append([str(h[0]), t2, id])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]))
+	return rows
+
+
+## Takes in what the relays have told since the last look, then writes both lists on the board.
+func _chalk() -> void:
+	_rev = Online.times_rev
+	var s := save()
+	if not (s.get("heard") is Dictionary):
+		s["heard"] = {}
+	var heard: Dictionary = s.heard
+	for id: String in Online.times:
+		var d: Dictionary = Online.times[id]
+		var a := float(d.a) if float(d.a) >= FLOOR[0] and float(d.a) < GIVE_UP else 0.0
+		var b := float(d.b) if float(d.b) >= FLOOR[1] and float(d.b) < LONG_GIVE_UP else 0.0
+		if id != Online.my_id and (a > 0.0 or b > 0.0) and str(d.n).strip_edges() != "":
+			heard[id] = [str(d.n).strip_edges().left(16), a, b]
+	while heard.size() > HEARD:
+		var worst := ""
+		for id: String in heard:
+			if worst == "" or _rank(heard[id]) > _rank(heard[worst]):
+				worst = id
+		heard.erase(worst)
+	for k in _cols.size():
+		var rows := table(k == 1)
+		var names := ""
+		var times2 := ""
+		var bar: MeshInstance3D = _cols[k][2]
+		bar.visible = false
+		var shown := 0
+		for i in rows.size():
+			var me: bool = rows[i][2] == "me"
+			if shown >= ROWS or (shown == ROWS - 1 and not me and _mine_after(rows, i)):
+				continue
+			names += "%d  %s\n" % [i + 1, str(rows[i][0]).left(13)]
+			times2 += _time(rows[i][1]) + "\n"
+			if me:
+				bar.visible = true
+				bar.position = (_cols[k][3] as Vector3) - Vector3(0.0, PITCH * shown, 0.0)
+			shown += 1
+		(_cols[k][0] as Label3D).text = names
+		(_cols[k][1] as Label3D).text = times2
+
+
+static func _rank(h: Array) -> float:
+	return (float(h[1]) if float(h[1]) > 0.0 else 999.0) + (float(h[2]) if float(h[2]) > 0.0 else 999.0)
+
+
+func _mine_after(rows: Array, i: int) -> bool:
+	for j in range(i + 1, rows.size()):
+		if rows[j][2] == "me":
+			return true
+	return false
+
+
+## E at the board: where the hero stands on each round, and how many players' times are on it.
+func board() -> void:
+	_chalk()
+	var say: Array = []
+	for far: bool in [false, true]:
+		var rows := table(far)
+		var at := 0
+		for i in rows.size():
+			if rows[i][2] == "me":
+				at = i + 1
+		say.append("%s: %s" % ["The Long Round" if far else "The Round", ("you stand %d of %d" % [at, rows.size()]) if at > 0 else "no time of yours yet"])
+	var n := (save().get("heard", {}) as Dictionary).size()
+	Run.captions.append("%s. %s" % [". ".join(say), ("%d other runner%s chalked up." % [n, "" if n == 1 else "s"]) if n > 0 else
+		("No other runner's time has reached Hawton yet." if Online.connected else "Other runners' times come in when you are online.")])
+
+
+## Leaves the hero's bests with the relays, again every so often (a relay may join late or forget), and re-chalks the
+## board when the relays have told something new.
+func _share(delta: float) -> void:
+	if _rev != Online.times_rev and not running:
+		_chalk()
+	_shared -= delta
+	if _shared > 0.0:
+		return
+	_shared = 5.0
+	var s := save()
+	if float(s.get("best", 0.0)) <= 0.0 and float(s.get("long_best", 0.0)) <= 0.0:
+		return
+	if Online.post_times({"a": snappedf(float(s.get("best", 0.0)), 0.1), "b": snappedf(float(s.get("long_best", 0.0)), 0.1)}):
+		_shared = SHARE_EVERY

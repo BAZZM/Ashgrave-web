@@ -31472,6 +31472,13 @@
      "type": "spot"
     },
     {
+     "id": "nab_board",
+     "label": "The times board",
+     "pos": "Vector2(531.5, 302.39999)",
+     "r": 2.2,
+     "type": "spot"
+    },
+    {
      "id": "dot",
      "label": "Dot",
      "pos": "Vector2(519.5, 310.5)",
