@@ -166,6 +166,9 @@ const RAID := {
 		{"w": "iron_longsword", "r": "hunters_bow", "wear": ["duelists_hood", "duelists_leathers"]},
 		{"w": "wardens_brand", "wear": ["duelists_hood", "worn_plate"]},
 	],
+	# the hero's health against them and against a rival camp's guards (each of them has HP_MAX): 100 until 25 Dec 2026, when the
+	# owner agreed camp raids should be easier
+	"hero_hp": 160,
 	"crew": 2, "names": ["Hollow Reed", "Two Knots", "Ash Heron", "Old Bell", "Wren", "Salt Moth", "Low Lantern"],
 	# how well they answer a blow (percent), how many go for one defender at a time, and from how far.
 	# `beat`: two or more on one person fight as a group, all at once on one beat line, like the main game's groups
