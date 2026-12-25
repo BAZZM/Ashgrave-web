@@ -4348,7 +4348,7 @@
    "upgrade_price": [930, 1860]
   },
   "bell_staff": {
-   "describe": "Surge fills 2.5x faster, 85% damage, Storm",
+   "describe": "Surge fills 2.2x faster, 85% damage, Storm",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4532,7 +4532,7 @@
    "upgrade_price": [450, 900]
   },
   "brush_staff": {
-   "describe": "Surge fills 2.5x faster, 105% damage, Bleed I: cuts bleed for 10% more",
+   "describe": "Surge fills 2.2x faster, 105% damage, Bleed I: cuts bleed for 10% more",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4759,7 +4759,7 @@
    "upgrade_price": [570, 1140]
   },
   "charm_staff": {
-   "describe": "Surge fills 2.5x faster, 75% damage, Ember",
+   "describe": "Surge fills 2.2x faster, 75% damage, Ember",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -4852,7 +4852,7 @@
    "upgrade_price": [960, 1920]
   },
   "dowsing_staff": {
-   "describe": "Surge fills 2.5x faster, 105% damage, Quake I: breaks guards 35% faster",
+   "describe": "Surge fills 2.2x faster, 105% damage, Quake I: breaks guards 35% faster",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6234,7 +6234,7 @@
    "upgrade_price": [480, 960]
   },
   "jade_seal_staff": {
-   "describe": "Surge fills 2.5x faster, 95% damage, Frost, Cuts heal",
+   "describe": "Surge fills 2.2x faster, 95% damage, Frost, Cuts heal",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7145,7 +7145,7 @@
    "upgrade_price": [480, 960]
   },
   "punty_rod": {
-   "describe": "Surge fills 2.5x faster, 105% damage, Ember, Keen I: 15% more to a broken guard",
+   "describe": "Surge fills 2.2x faster, 105% damage, Ember, Keen I: 15% more to a broken guard",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7607,7 +7607,7 @@
    "upgrade_price": [390, 780]
   },
   "reed_staff": {
-   "describe": "Surge fills 2.5x faster, 75% damage, Frost, Chill I: chills 1 s longer",
+   "describe": "Surge fills 2.2x faster, 75% damage, Frost, Chill I: chills 1 s longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -7882,7 +7882,7 @@
    "upgrade_price": [480, 960]
   },
   "rooted_staff": {
-   "describe": "Surge fills 2.5x faster, 75% damage, Grave, Snare I: a winded foe stays open 10% longer",
+   "describe": "Surge fills 2.2x faster, 75% damage, Grave, Snare I: a winded foe stays open 10% longer",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8200,7 +8200,7 @@
    "upgrade_price": [510, 1020]
   },
   "storm_baton": {
-   "describe": "Surge fills 2.5x faster, 95% damage, Storm, Shock I: its parry bolt strikes 25% harder",
+   "describe": "Surge fills 2.2x faster, 95% damage, Storm, Shock I: its parry bolt strikes 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8294,7 +8294,7 @@
    "upgrade_price": [720, 1440]
   },
   "taper_staff": {
-   "describe": "Surge fills 2.5x faster, 85% damage, Ember, Burn I: burns 25% harder",
+   "describe": "Surge fills 2.2x faster, 85% damage, Ember, Burn I: burns 25% harder",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -27328,7 +27328,7 @@
     "greatsword": "GREATSWORD: CRUSH. Part of every cut goes through a guard.",
     "longsword": "LONGSWORD: the counter after a perfect parry hits harder.",
     "polearm": "POLEARM: REACH. The first cut of each opening hits 1.6x. CRUSH: a little goes through a guard.",
-    "staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.5x faster.",
+    "staff": "STAFF: weak cuts, but every cut and parry fills the surge 2.2x faster.",
     "twin": "TWIN BLADES: chains build fastest, and a combo's last cut hits 1.5x."
    },
    "FUSE_ARMOUR": 0.1,
@@ -27477,7 +27477,7 @@
    },
    "WEAPON": {
     "chain": {
-     "bind": 1.0,
+     "bind": 0.85,
      "chain": 0.05,
      "chip": 0.0,
      "finish": 0.16,
@@ -27521,7 +27521,7 @@
      "freeze": 0.9,
      "riposte": 1.0,
      "shake": 0.9,
-     "surge": 2.5,
+     "surge": 2.2,
      "swing": 0.11
     },
     "twin": {
