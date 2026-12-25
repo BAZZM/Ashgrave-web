@@ -118,6 +118,8 @@ static func about(w: Overworld, reach: float) -> Array:
 		mine = w.raid._mine
 		for f: Array in w.raid._view.get("f", []):
 			out.append(["mate", Vector2(float(f[1]), float(f[2])) * 0.01, MATE, str(f[0])])
+		for f: Array in w.raid._view.get("h", []):
+			out.append(["mate", Vector2(float(f[1]), float(f[2])) * 0.01, FOE, "%s, %d garlic" % [f[0], f[3]]])
 	for id: String in w.raid.sim.players:
 		var q: Dictionary = w.raid.sim.players[id]
 		var at := Vector2(float(q.x), float(q.z)) * 0.01

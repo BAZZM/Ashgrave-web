@@ -214,6 +214,15 @@ const CAMP := {
 	# the hero's cannon: how far it shoots, how near the hand must be, the pace when pulled, seconds to load
 	"range": 2800, "gun_reach": 320, "gun_pace": 0.55, "load": 5.0,
 }
+## War names and prices on heads (war_fame.gd): looks and garlic only, nobody fights the better for them. `deeds`: renown for
+## downing somebody, for every `per` goods got home, a wall shot down, a raiders' cannon spiked, a banner pulled down and a
+## price collected. `names`: the least renown for each war name. `price`: a head has one from `from` downs in a row without
+## going down, `each` garlic more for every further one, `most` at most; whoever downs them is paid it.
+const FAME := {
+	"deeds": {"down": 2, "home": 1, "wall": 5, "spike": 10, "banner": 25, "price": 5}, "per": 10,
+	"names": [[0, "Nameless"], [15, "Footpad"], [40, "Night Walker"], [90, "Red Sleeve"], [180, "Gate Breaker"], [320, "Storm Hand"], [500, "Moon Shadow"]],
+	"price": {"from": 3, "each": 10, "most": 100},
+}
 ## The shared war (war_realm.gd, on whoever's machine runs war_host.gd). Centimetres and ticks unless it says so.
 const ONLINE := {
 	"port": 8044, "seats": 24,
