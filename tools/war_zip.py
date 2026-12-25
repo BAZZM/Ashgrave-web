@@ -57,7 +57,7 @@ if exist "cloudflared.exe" (
 PLAY = HEAD + r""""%~dp0BonsaiBadmen44.exe" -- --offline --figures=mod --start=war
 """ + FOOT
 
-README = """CLAN WAR WITH FRIENDS (first online test)
+README = """CLAN WAR WITH FRIENDS (online test)
 
 YOU, ON THIS PC
 1. Extract the whole ZIP into a new folder.
@@ -95,6 +95,10 @@ C clan page     M map             NAME (top) changes what people call you
   an arrow from the vault. A cannon hits a tower when it is nearer than the walls.
 - Raiders and guards all attack at once, but their blows come one after another. The numbers show the order: guard, dodge or
   deflect each as it reaches the line, and strike in the breath after five.
+- War names: goods got home, walls shot down, cannons spiked and banners pulled down earn you a name that everybody sees over
+  your head (Footpad, Night Walker, Red Sleeve, and on). Lose your banner and you fall back a name. A name is only a name.
+- A price on your head: down three players in a row without going down yourself and there is garlic on your head, more with
+  each one. Everybody sees where you are on the map. Whoever downs you is paid it.
 - Leave during a fight and your fighter stands there another 15 seconds. Camps can be raided while their owners are away.
 
 What you gather is trusted from each player's own game, so play with people you trust.

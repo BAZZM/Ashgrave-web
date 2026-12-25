@@ -107,6 +107,9 @@ func run() -> void:
 		if foe.hp < hp:
 			break
 	_say("feet", follows and held_feet and foe.hp < hp, "follows=%s held=%s foe=%d" % [follows, held_feet, foe.hp])
+	# The hero has more health than the raiders, who keep the war's own.
+	var mine: Dictionary = raid.sim.players[raid.ME]
+	_say("health", raid.sim.full(mine) == int(raid.Rules.RAID.hero_hp) and raid.sim.full(foe) == int(raid.Rules.HP_MAX) and raid.sim.full(mine) > raid.sim.full(foe), "hero=%d raider=%d" % [raid.sim.full(mine), raid.sim.full(foe)])
 
 	# A bot in the hero's place, against one raider: it wins one of three.
 	var won := false

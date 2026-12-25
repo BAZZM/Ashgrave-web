@@ -188,9 +188,9 @@ func step() -> Array:
 	_siege_tick(ev)
 	for id: String in ids:
 		var p: Dictionary = players[id]
-		if int(p.hp) < Rules.HP_MAX and in_town(p):
+		if int(p.hp) < full(p) and in_town(p):
 			# Ballusbag is safe: a hurt player is whole again there.
-			p.hp = Rules.HP_MAX
+			p.hp = full(p)
 		if int(p.wanted) > 0 and tick >= int(p.wanted):
 			_unmark(id, p, "expired", ev)
 		line += "%s:%d,%d,%d;" % [id, p.x, p.z, p.hp]
@@ -625,6 +625,11 @@ static func piece_at(f: Dictionary, pc: Dictionary) -> Dictionary:
 		"cell":
 			return {"x": int(pc.a) * CELL + CELL / 2, "z": int(pc.b) * CELL + CELL / 2}
 	return {"x": int(f.x), "z": int(f.z)}
+
+
+## A player's health when whole: HP_MAX, unless whoever runs the sim gave them more (`full`; raid_sim.gd does for the hero).
+static func full(p: Dictionary) -> int:
+	return int(p.get("full", Rules.HP_MAX))
 
 
 static func hp_max(k: String, tier: String) -> int:
@@ -1658,7 +1663,7 @@ func _hurt(id: String, dmg: int, by: String, ev: Array) -> void:
 				p.z = int(f.z) + int(d[1]) * off
 				e.to = "banner"
 				break
-	p.hp = Rules.HP_MAX
+	p.hp = full(p)
 	p.quiver = maxi(int(p.quiver), int(Rules.SHOT.quiver))
 	p.slow = 0
 	p.prot = tick + int(Rules.SPAWN.prot)
