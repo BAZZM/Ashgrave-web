@@ -19,6 +19,7 @@ const Sim := preload("res://scripts/war_sim.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const Clan := preload("res://scripts/clan.gd")
 const Ward := preload("res://scripts/ward.gd")
+const Fame := preload("res://scripts/war_fame.gd")
 const O := Rules.ONLINE
 const C := Rules.CAMP
 const R := Rules.RAID
@@ -153,6 +154,8 @@ func _parties_tick() -> void:
 		var party: RefCounted = _parties[id]
 		var cid: String = party.at
 		for e: Dictionary in party.think():
+			if e.e == "raid_spiked":
+				_deed(String(e.get("p", "")), "spike")
 			match e.e:
 				"raid_seized":
 					_tell("o_seized", {"clan": cid, "by": clans[id].name, "square": e.square})
@@ -184,16 +187,21 @@ func _end_party(id: String, left: bool) -> void:
 
 
 ## A shot leaves for a wall: whoever fired it.
-func fire(at: Vector2i, cid: String, key: String) -> void:
+func fire(at: Vector2i, cid: String, key: String, by := "") -> void:
 	var m := _aim_of(cid, key)
-	_balls.append([sim.tick + int(R.fly), cid, key])
+	_balls.append([sim.tick + int(R.fly), cid, key, by])
 	_tell("o_fired", {"x0": at.x, "z0": at.y, "x": m.x, "z": m.y, "clan": cid})
 	if _bands.has(cid):
 		_bands[cid].alarm()
 
 
-func banner_down(cid: String, _by: String, called: String) -> void:
+func banner_down(cid: String, by: String, called: String) -> void:
 	_tell("o_fallen", {"clan": cid, "name": clans[cid].name, "by": called, "who": clans[cid].members.keys()})
+	_deed(by, "banner")
+	for m in clans[cid].members:
+		if folk.has(m) and Fame.rank(folk[m].fame) > 0:
+			folk[m].fame = Fame.fallen(folk[m].fame)
+			_tell("o_named", {"p": m, "rank": Fame.rank(folk[m].fame), "up": false})
 	# What somebody put in while the banner was coming down lies where the vault stood.
 	if Clan.stored(clans[cid]) > 0:
 		drop("", _vault(clans[cid]).x, _vault(clans[cid]).y, clans[cid].vault.items.duplicate())
@@ -226,7 +234,7 @@ func _spikes(id: String) -> RefCounted:
 func enter(id: String, called: String, w: String, r: String, wear: Array) -> Vector2i:
 	if not folk.has(id):
 		var b: Dictionary = sim.bank
-		folk[id] = {"clan": "", "x": int(b.x), "z": int(b.z), "carry": {}, "seen": [], "power": int(Clan.POWER.start), "owe": {}}
+		folk[id] = {"clan": "", "x": int(b.x), "z": int(b.z), "carry": {}, "seen": [], "power": int(Clan.POWER.start), "owe": {}, "fame": 0, "home": 0, "streak": 0, "due": 0}
 	var f: Dictionary = folk[id]
 	var there: bool = sim.players.has(id)  # still standing where they left a fight
 	for cid in clans:
@@ -965,12 +973,12 @@ func _hands_tick() -> void:
 					works.erase(id)
 			"banner":
 				works.erase(id)
-				banner_down(w.of, "", p.name)
+				banner_down(w.of, id, p.name)
 			"load":
 				works.erase(id)
 				var hit := target(at, p.clan)
 				if not hit.is_empty():
-					fire(at, hit[0], hit[1])
+					fire(at, hit[0], hit[1], id)
 	for g in guns:
 		var id: String = guns[g].by
 		if id == "" or guns[g].has("raid"):
@@ -1026,6 +1034,8 @@ func _balls_tick() -> void:
 		var m := _mid_of(b[2])
 		_changed(b[1])
 		_tell("o_wall", {"clan": b[1], "key": b[2], "x": m.x, "z": m.y, "health": left, "down": left <= 0, "built": what != ""})
+		if left <= 0 and b.size() > 3:
+			_deed(b[3], "wall")
 
 
 ## Watchtowers shoot at strangers near them, somebody of the clan at home or not. Nobody is shot at on their own clan's land.
@@ -1065,12 +1075,18 @@ func _goods_tick() -> void:
 				piles.erase(pl)
 				_add(f.carry, pl.goods)
 				_tell("o_got", {"p": id, "goods": pl.goods})
+		if int(f.due) > 0 and f.owe.is_empty():
+			# A price collected is paid into the bag wherever they stand.
+			f.owe_n = maxi(int(f.get("owe_n", 0)) + 1, clock)
+			f.owe = {"n": f.owe_n, "goods": {"garlic": f.due}}
+			f.due = 0
 		if f.carry.is_empty() or works.has(id):
 			continue
 		var s: Dictionary = clans.get(f.clan, {})
 		if not s.is_empty() and Ward.inside(s, Vector2(f.x, f.z) * 0.01):
 			Clan.act(s, {"do": "won", "goods": f.carry}, clock)
 			_tell("o_home", {"p": id, "goods": f.carry, "to": "vault"})
+			_deed(id, "home", _count(f.carry))
 			f.carry = {}
 			rev += 1
 		elif sim.in_town(sim.players[id]) and f.owe.is_empty():
@@ -1078,7 +1094,15 @@ func _goods_tick() -> void:
 			f.owe_n = maxi(int(f.get("owe_n", 0)) + 1, clock)
 			f.owe = {"n": f.owe_n, "goods": f.carry}
 			_tell("o_home", {"p": id, "goods": f.carry, "to": "bag"})
+			_deed(id, "home", _count(f.carry))
 			f.carry = {}
+
+
+static func _count(goods: Dictionary) -> int:
+	var n := 0
+	for m in goods:
+		n += int(goods[m])
+	return n
 
 
 static func _add(to: Dictionary, goods: Dictionary) -> void:
@@ -1189,8 +1213,42 @@ func _second() -> void:
 	_raids()
 
 
+## A deed for somebody's war name (war_fame.gd); nothing for the game's own people.
+func _deed(id: String, deed: String, n := 1) -> void:
+	if not folk.has(id):
+		return
+	var f: Dictionary = folk[id]
+	var was := Fame.rank(f.fame)
+	f.fame = int(f.fame) + Fame.worth(deed, n, int(f.home))
+	if deed == "home":
+		f.home = int(f.home) + n
+	if Fame.rank(f.fame) != was:
+		_tell("o_named", {"p": id, "rank": Fame.rank(f.fame), "up": true})
+
+
+## Who downed whom: the one's row of downs grows and may put a price on their head, the other's ends and theirs is paid.
+func _prices(e: Dictionary) -> void:
+	var by: Dictionary = folk.get(e.by, {})
+	var f: Dictionary = folk.get(e.p, {})
+	if not by.is_empty() and e.by != e.p:
+		by.streak = int(by.streak) + 1
+		_deed(e.by, "down")
+		if Fame.price(by.streak) > Fame.price(by.streak - 1):
+			_tell("o_price", {"p": e.by, "name": by.name, "price": Fame.price(by.streak)})
+	if f.is_empty():
+		return
+	var n := Fame.price(f.streak)
+	f.streak = 0
+	if n > 0:
+		if not by.is_empty() and e.by != e.p:
+			by.due = int(by.due) + n
+			_deed(e.by, "price")
+		_tell("o_paid", {"p": e.p, "name": f.name, "by": by.get("name", ""), "price": n})
+
+
 func _down(e: Dictionary) -> void:
 	works.erase(e.p)
+	_prices(e)
 	if sim.players.has(e.by):
 		sim.players[e.by].kills = []
 	for cid in _bands:
@@ -1260,6 +1318,9 @@ func view(id: String) -> Dictionary:
 		out.f = clans[f.clan].members.keys().filter(func(m): return m != id and folk.has(m) and folk[m].on).map(func(m): return [folk[m].name, folk[m].x, folk[m].z])
 	if not f.owe.is_empty():
 		out.b = [f.owe.n, f.owe.goods]
+	# A head with a price on it is on everybody's map.
+	out.h = folk.keys().filter(func(m): return m != id and folk[m].on and Fame.price(folk[m].streak) > 0).map(func(m): return [folk[m].name, folk[m].x, folk[m].z, Fame.price(folk[m].streak)])
+	out.n = [f.fame, f.home]
 	for q: String in sim.players:
 		var p: Dictionary = sim.players[q]
 		if q != id and me.distance_to(Vector2(p.x, p.z)) > near:
@@ -1270,6 +1331,8 @@ func view(id: String) -> Dictionary:
 		if folk.has(q):
 			s.wear = folk[q].wear
 			s.yaw = folk[q].get("yaw", 0)
+			s.fame = Fame.rank(folk[q].fame)
+			s.price = Fame.price(folk[q].streak)
 		else:
 			for b in _bands:
 				if _bands[b].crew.has(q):
@@ -1294,8 +1357,10 @@ func view(id: String) -> Dictionary:
 
 ## Whether an event is this player's to hear of: near them, or about them or their clan.
 func hears(id: String, e: Dictionary) -> bool:
-	if e.e in ["o_say", "o_took", "o_got", "o_home"]:
+	if e.e in ["o_say", "o_took", "o_got", "o_home", "o_named"]:
 		return e.p == id
+	if e.e in ["o_price", "o_paid"]:
+		return true
 	var f: Dictionary = folk[id]
 	if e.get("clan", "") == f.clan and f.clan != "" or id in e.get("who", []) or e.e in ["o_fallen"]:
 		return true
@@ -1338,7 +1403,7 @@ func to_dict() -> Dictionary:
 	for id in folk:
 		var f: Dictionary = folk[id]
 		keep[id] = {"name": f.name, "clan": f.clan, "x": f.x, "z": f.z, "carry": f.carry, "seen": f.seen, "power": f.power, "owe": f.owe, "owe_n": f.get("owe_n", 0),
-			"run": f.get("run", ""), "done": f.get("done", 0), "nos": f.get("nos", [])}
+			"run": f.get("run", ""), "done": f.get("done", 0), "nos": f.get("nos", []), "fame": f.fame, "home": f.home, "streak": f.streak, "due": f.due}
 	# Raiders do not outlast a stop: what they were carrying off is back where they took it.
 	var all := clans.duplicate()
 	for b in _parties:
@@ -1371,7 +1436,8 @@ func from_dict(d: Dictionary) -> bool:
 		folk[id] = {"name": String(f.name), "clan": String(f.clan) if clans.has(f.clan) and clans[f.clan].members.has(id) else "", "x": int(f.x), "z": int(f.z), "carry": _whole(f.carry),
 			"seen": f.seen, "on": false, "gone": 0, "wear": ["", ""], "epoch": 0, "at": 0, "got": 0, "room": 0.0, "push": [], "fought": -100000,
 			"power": clampi(int(f.get("power", Clan.POWER.start)), 0, int(Clan.POWER.most)), "owe": {}, "owe_n": int(f.get("owe_n", 0)), "kit": [],
-			"run": String(f.get("run", "")), "done": int(f.get("done", 0)), "nos": f.get("nos", [])}
+			"run": String(f.get("run", "")), "done": int(f.get("done", 0)), "nos": f.get("nos", []),
+			"fame": maxi(int(f.get("fame", 0)), 0), "home": maxi(int(f.get("home", 0)), 0), "streak": maxi(int(f.get("streak", 0)), 0), "due": maxi(int(f.get("due", 0)), 0)}
 		if not f.get("owe", {}).is_empty():
 			folk[id].owe = {"n": int(f.owe.n), "goods": _whole(f.owe.goods)}
 	lost = d.get("lost", {})

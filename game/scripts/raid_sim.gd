@@ -142,6 +142,9 @@ func join(id: String, called: String, at: Vector2i, weapon: String, bow: String)
 	sim.step()
 	_ready(id, HOME, Sim.SPEED)
 	sim.players[id].quiver = int(Rules.SHOT.most)
+	# Against the game's own raiders and guards the hero has more health than they do (`hero_hp`); between players it stays even.
+	sim.players[id].full = int(R.hero_hp)
+	sim.players[id].hp = int(R.hero_hp)
 
 
 ## A raid takes nobody's own garlic: what is at stake is the vault.

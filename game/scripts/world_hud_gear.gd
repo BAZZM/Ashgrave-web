@@ -162,8 +162,29 @@ func press(pos: Vector2) -> void:
 			return
 
 
+## Garlic leaves the purse only on a second press of the same thing (gear bought, a blade honed): the first press asks.
+## With a mouse the thing under the pointer is already the picked one, so a single click used to buy it. BUY_CONFIRM
+## false gives the old way back. The bag's own first tap on a touch screen already reads before it acts (_asks).
+const BUY_CONFIRM := true
+var _sure := ""
+func _asks() -> bool:
+	return BUY_CONFIRM
+
+
+## True when `what` was asked about by the last press: go on and spend. False: asked now, say so and wait.
+func _agreed(what: String, ask: String) -> bool:
+	if not _asks() or _sure == what:
+		_sure = ""
+		return true
+	_sure = what
+	h._say(ask)
+	return false
+
+
 func _use(id: String) -> void:
 	var tab := h.tab if Items.slot_of(id) == "" else Items.slot_of(id)
+	if _sure != id:
+		_sure = ""
 	if h.screen == "shop" and h.sell_mode:
 		if not Run.data.inventory.has(id) or Run.data.equipped.get(tab, "") == id or Items.STARTING.values().has(id):
 			h._say("The smith buys spare gear from your pack.")
@@ -201,6 +222,8 @@ func _use(id: String) -> void:
 			var other := "" if recipe.is_empty() else " Forge at %s %d." % [Craft.SKILLS[recipe.skill].name, recipe.level]
 			h._say("Needs %d more garlic.%s" % [price - int(Run.data.gold), other])
 			return
+		if not _agreed(id, "%s for %d garlic? Press again to buy." % [Items.info(id).name, price]):
+			return
 		Run.data.gold -= price
 		Run.add_item(id)
 		Run.equip(id)
@@ -227,6 +250,8 @@ func _use(id: String) -> void:
 
 func _forge(id: String, combine: bool) -> void:
 	var lvl := Run.upgrade_level(id)
+	if combine or _sure != "hone " + id:
+		_sure = ""
 	if combine:
 		var need := Items.combine_smithing(lvl)
 		var feed := Run.fuse_with(id)
@@ -249,6 +274,8 @@ func _forge(id: String, combine: bool) -> void:
 				else:
 					hint = "Tally Post job  %d/%d  •  Pays %d garlic." % [task.have, task.need, task.gold]
 			h._say("Need %d more garlic. %s" % [cost - int(Run.data.gold), hint])
+			return
+		if not _agreed("hone " + id, "Hone %s for %d garlic? Press again." % [Items.info(id).name, cost]):
 			return
 		Run.data.gold -= cost
 	Run.data.upgrades[id] = lvl + 1

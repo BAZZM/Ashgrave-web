@@ -7,6 +7,7 @@ extends SceneTree
 const Realm := preload("res://scripts/war_realm.gd")
 const Rules := preload("res://scripts/war_rules.gd")
 const Clan := preload("res://scripts/clan.gd")
+const Fame := preload("res://scripts/war_fame.gd")
 
 var r: RefCounted
 var heard := {}
@@ -301,12 +302,29 @@ func _initialize() -> void:
 	_step(400)
 	_ok("robbed", Clan.stored(r.clans[cb]) == 0 and r.folk.a.carry.get("oak_log", 0) == 50, r.folk.a.carry)
 	_ok("to the banner", _walk("a", _mid(qb) + Vector2i(-100, 0)), r.offer("a"))
+	r.folk.b.fame = 45
 	r.use("a")
 	_step(int(Rules.RAID.banner) + 5)
+	_ok("b's name falls", r.folk.b.fame == 15 and heard.has("o_named"), r.folk.b.fame)
 	_ok("banner down", not r.clans.has(cb) and heard.has("o_fallen") and r.folk.b.clan == "" and r.lost.has("b"))
 	_ok("home", _walk("a", _mid(qa) + Vector2i(1200, 0)) and _walk("a", _mid(qa) + Vector2i(500, 0)), [r.folk.a.x, r.folk.a.z])
 	_step(3)
 	_ok("goods in a's vault", Clan.stored(r.clans[ca]) == 50 and heard.has("o_home"), r.clans[ca].vault.items)
+	# War names and prices (war_fame.gd): a banner and fifty goods got home make a name; three downs in a row a price.
+	_ok("a war name for it", r.folk.a.fame >= 30 and Fame.rank(r.folk.a.fame) >= 1 and heard.has("o_named") and r.view("a").n[1] == 50, [r.folk.a.fame, r.folk.a.home])
+	var had: int = r.folk.a.fame
+	r.folk.b.fame = 100
+	for i in 3:
+		r._prices({"p": "c", "by": "b"})
+	_step(1)
+	_ok("a price on b's head", r.folk.b.streak == 3 and heard.has("o_price") and heard.o_price[0].price == 10 and r.view("a").h.size() == 1 and r.folk.b.fame == 106, [r.folk.b, r.view("a").h])
+	r._prices({"p": "b", "by": "a"})
+	_step(12)
+	_ok("paid to who downs them", r.folk.b.streak == 0 and r.folk.a.owe.get("goods", {}).get("garlic", 0) == 10 and r.folk.a.due == 0 and heard.has("o_paid") and r.folk.a.fame == had + 7 and r.view("a").h.is_empty(), r.folk.a)
+	_ok("a name falls with the banner", Fame.fallen(100) == 40 and Fame.fallen(45) == 15 and Fame.fallen(10) == 0 and Fame.price(2) == 0 and Fame.price(40) == 100)
+	var kept: RefCounted = _make()
+	kept.from_dict(r.to_dict())
+	_ok("names are kept", kept.folk.a.fame == had + 7 and kept.folk.a.home == 50 and kept.folk.b.fame == 106)
 	# A killing: b waits by a's gate and strikes c.
 	_walk("c", _mid(qa) + Vector2i(3000, 0))
 	_walk("b", _mid(qa) + Vector2i(3120, 0))

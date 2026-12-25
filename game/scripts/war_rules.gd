@@ -166,6 +166,9 @@ const RAID := {
 		{"w": "iron_longsword", "r": "hunters_bow", "wear": ["duelists_hood", "duelists_leathers"]},
 		{"w": "wardens_brand", "wear": ["duelists_hood", "worn_plate"]},
 	],
+	# the hero's health against them and against a rival camp's guards (each of them has HP_MAX): 100 until 25 Dec 2026, when the
+	# owner agreed camp raids should be easier
+	"hero_hp": 160,
 	"crew": 2, "names": ["Hollow Reed", "Two Knots", "Ash Heron", "Old Bell", "Wren", "Salt Moth", "Low Lantern"],
 	# how well they answer a blow (percent), how many go for one defender at a time, and from how far.
 	# `beat`: two or more on one person fight as a group, all at once on one beat line, like the main game's groups
@@ -210,6 +213,16 @@ const CAMP := {
 	"near": 55.0, "away": 70.0, "seen": 45.0,
 	# the hero's cannon: how far it shoots, how near the hand must be, the pace when pulled, seconds to load
 	"range": 2800, "gun_reach": 320, "gun_pace": 0.55, "load": 5.0,
+}
+## War names and prices on heads (war_fame.gd): looks and garlic only, nobody fights the better for them. `deeds`: renown for
+## downing somebody, for every `per` goods got home, a wall shot down, a raiders' cannon spiked, a banner pulled down and a
+## price collected. `names`: the least renown for each war name. `price`: a head has one from `from` downs in a row without
+## going down, `each` garlic more for every further one, `most` at most; whoever downs them is paid it. `finish`: the name
+## from which tier IV and V armour is drawn war-forged (models/mod_wear.json `finishes`), a look alone.
+const FAME := {
+	"deeds": {"down": 2, "home": 1, "wall": 5, "spike": 10, "banner": 25, "price": 5}, "per": 10,
+	"names": [[0, "Nameless"], [15, "Footpad"], [40, "Night Walker"], [90, "Red Sleeve"], [180, "Gate Breaker"], [320, "Storm Hand"], [500, "Moon Shadow"]],
+	"price": {"from": 3, "each": 10, "most": 100}, "finish": 3,
 }
 ## The shared war (war_realm.gd, on whoever's machine runs war_host.gd). Centimetres and ticks unless it says so.
 const ONLINE := {

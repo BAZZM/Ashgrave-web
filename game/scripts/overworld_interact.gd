@@ -210,14 +210,10 @@ func interact() -> void:
 			return
 		"spot":
 			match e.id:
-				"nab_clock":
+				"nab_clock", "nab_post", "nab_board":
 					var race: Node = ow.get_node_or_null("NabRace")
 					if race != null:
-						race.clock()
-				"nab_post":
-					var far: Node = ow.get_node_or_null("NabRace")
-					if far != null:
-						far.post()
+						race.call(str(e.id).trim_prefix("nab_"))
 				"circle":
 					if int(Run.data.potions) < 2:
 						Run.data.potions = 2

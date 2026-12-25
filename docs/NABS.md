@@ -75,6 +75,23 @@ with a second talk to Tick.
 The marks still to take are red on the corner map and the full map (the overworld's `race_marks`). The rivals' figures
 are made, out of sight, while the hero is within 60 m of Hawton (`_warm`), so the one who sets off is already dressed.
 
+## The times board
+
+A board on Hawton's green (place `nab_board`, drawn and chalked by `nab_race.gd`) lists both rounds fastest first: the
+inn's three runners, the hero (a red bar) and other players. E reads out where the hero stands.
+
+Other players' times come with no server of ours. A player's bests are left with the relays the game already uses as a
+retained message on `<WORLD>/t/<id>` (`online.gd` `post_times`, `{n, a, b}`: name, the round, the Long Round; sent again
+every two minutes while a race time exists); a relay hands every kept message to whoever subscribes later, so two
+players need never be online together. `nab_race.gd` takes them from `Online.times`, drops a time under `FLOOR` (no one
+runs the round in under 22 s or the Long Round in under 70 s) and keeps the 30 best it has heard in the save
+(`nab_race.heard`), so the board is not empty offline. Builds before this one neither send nor hear the topic.
+
+What this is not: a record book. The public relays may forget kept messages when they restart, each relay has its own
+copy, and nothing stops someone sending a made-up time above the floor. A board that can be trusted needs a small
+server of our own that runs the race's rules (the owner has not approved one). The check is `nab-board`; it was run
+against the local test relay only, not the three public ones.
+
 ## Open
 
 

@@ -460,13 +460,13 @@ func draw(h: WorldHud) -> void:
 	for id: String in sim.players:
 		var p: Dictionary = sim.players[id]
 		var busy: bool = p.act != "" or int(p.bt) >= 0 or id == lock or (id == me and lock != "")
-		if int(p.hp) >= Rules.HP_MAX and not busy:
+		if int(p.hp) >= sim.full(p) and not busy:
 			continue
 		var wp := _where(id) + Vector3(0, 2.25, 0)
 		if wp.distance_to(ow.hero_pos) > NEAR or ow.cam.is_position_behind(wp):
 			continue
 		var c := ow.cam.unproject_position(wp)
-		var frac := clampf(float(p.hp) / Rules.HP_MAX, 0.0, 1.0)
+		var frac := clampf(float(p.hp) / sim.full(p), 0.0, 1.0)
 		h.draw_rect(Rect2(c.x - 27, c.y - 4, 54, 8), Color(0, 0, 0, 0.6))
 		h.draw_rect(Rect2(c.x - 25, c.y - 2, 50.0 * frac, 4), Color(0.9, 0.25, 0.2) if frac < 0.34 else (Color(0.5, 0.9, 0.5) if id == me else Color(0.95, 0.8, 0.3)))
 		if p.act == "stag":

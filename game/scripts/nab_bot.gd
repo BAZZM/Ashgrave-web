@@ -16,6 +16,7 @@ const NAB_PICS := [
 	["over", Vector3(540, 110, 338), Vector3(562, 0, 268), Vector2(524, 301), 0.0],
 	["ingle", Vector3(593.5, 2.6, 311), Vector3(599.6, 1.4, 306), Vector2(597, 308.5), -40.0],
 	["sack", Vector3(529.5, 2.0, 316.5), Vector3(529, 1.2, 312), Vector2(529, 312), 20.0],
+	["board", Vector3(531.5, 2.6, 306.5), Vector3(531.5, 2.0, 300.6), Vector2(536.5, 305), -60.0],
 ]
 
 
@@ -28,6 +29,11 @@ func run() -> void:
 		if a.begins_with("--nab-shot="):
 			var s: Array = NAB_PICS[int(a.trim_prefix("--nab-shot="))]
 			await _view(s)
+			return
+		if a.begins_with("--nab-board="):
+			await _board(a.trim_prefix("--nab-board="))
+			print("NAB done")
+			ow.get_tree().quit()
 			return
 	await _nab_walks()
 	print("NAB done")
@@ -72,6 +78,51 @@ func _run_to(to: Vector2, limit: float, race: Node, every := 4) -> bool:
 		if int(t / DT) % every == 0:
 			await bots._ar_frame()
 	return false
+
+
+## The times board between two players who are never online together: "a" leaves times with the relay and goes; "b" comes
+## later, hears them from the relay alone and finds them chalked up in the right places, with a time no one could run left off.
+func _board(who: String) -> void:
+	await _go(Vector2(531.5, 304.4), 0.0)
+	await _wait(30)
+	var race: Node = ow.get_node_or_null("NabRace")
+	var s: Dictionary = race.save()
+	if who == "a":
+		s["best"] = 29.0
+		s["long_best"] = 150.0
+		race._shared = -1.0
+		var sent := false
+		for k in 900:
+			await _wait(1)
+			if race._shared > 6.0:
+				sent = true
+				break
+		await _wait(40)
+		_say("board_sent", sent, "name=%s" % Online.my_name)
+		return
+	s["best"] = 36.0
+	for k in 900:
+		await _wait(1)
+		if Online.times.size() > 0:
+			break
+	Online._incoming(Online.WORLD + "/t/cheat", {"n": "Cheat", "a": 2.0, "b": 3.0}, 0)
+	await _wait(20)
+	var short: Array = race.table(false)
+	var far: Array = race.table(true)
+	var names := func(rows: Array) -> String:
+		var out: Array = []
+		for r: Array in rows:
+			out.append("%s %.1f" % [r[0], r[1]])
+		return ", ".join(out)
+	_say("board_heard", short.size() == 5 and float(short[0][1]) == 29.0 and not (short[0][2] in ["me", "inn"]), names.call(short))
+	_say("board_mine", short[3][2] == "me" and float(short[3][1]) == 36.0)
+	_say("board_long", far.size() == 4 and float(far[2][1]) == 150.0 and far[2][2] == short[0][2], names.call(far))
+	_say("board_no_cheat", not names.call(short).contains("Cheat") and not names.call(far).contains("Cheat"))
+	_say("board_kept", (s.get("heard", {}) as Dictionary).size() == 1)
+	var chalk: String = (race._cols[0][0] as Label3D).text
+	_say("board_chalked", chalk.contains(str(short[0][0]).left(13)) and (race._cols[0][2] as MeshInstance3D).visible, chalk.replace("\n", " | "))
+	race.board()
+	_say("board_read", str(Run.captions[-1]).contains("you stand 4 of 5") and str(Run.captions[-1]).contains("1 other runner"), str(Run.captions[-1]))
 
 
 func _wait(frames: int) -> void:
