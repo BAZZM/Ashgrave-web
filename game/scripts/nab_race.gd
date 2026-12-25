@@ -320,6 +320,13 @@ func _finish() -> void:
 	var best := float(s.get(key, 0.0))
 	if best <= 0.0 or t < best:
 		s[key] = t
+	if int(s.get("wk", 0)) != week():
+		s["wk"] = week()
+		s["wk_a"] = 0.0
+		s["wk_b"] = 0.0
+	var wkey := "wk_b" if long else "wk_a"
+	if float(s[wkey]) <= 0.0 or t < float(s[wkey]):
+		s[wkey] = t
 	Run.train("agility", (LONG_XP if long else XP) * (2 if won else 1))
 	var who: String = ("long_" if long else "") + str(RIVALS[rival][0])
 	if won and not (s.beat as Array).has(who):
@@ -413,13 +420,18 @@ func _rival_run(delta: float) -> void:
 ## relays, which hand them to whoever comes later) or that this save has heard before (`heard` in the save's `nab_race`,
 ## so the board is not empty offline). Nothing checks a stranger's time but FLOOR: it is a village board, not a record book.
 const BOARD := Vector2(531.5, 300.6)
-const ROWS := 7
+const ROWS := 6
 const FLOOR := [22.0, 70.0]   # no round is run faster than this: a time under it is not chalked up
 const HEARD := 30             # other players' times kept in the save
 const SHARE_EVERY := 120.0
 const PITCH := 0.27           # a row of the board, in metres
 
+const FOOT := ["All time.  The oldest line in Tick's book is a child's, home over the three nabs.",
+	"This week.  The slate is wiped every Monday."]
+
 var _cols: Array = []         # per round: [names, times, the hero's red bar]
+var weekly := false           # which page the board shows: E turns it
+var _foot: Label3D
 var _shared := -1.0
 var _rev := -1
 
@@ -431,7 +443,7 @@ func _board_up() -> void:
 	var red := Kit.mat("nab_board_red", Color("#C23A2A"))
 	for b: Array in [[Vector3(-2.85, 1.6, 0), Vector3(0.16, 3.2, 0.16), ink], [Vector3(2.85, 1.6, 0), Vector3(0.16, 3.2, 0.16), ink],
 			[Vector3(0, 1.9, 0), Vector3(5.7, 2.5, 0.08), ink], [Vector3(0, 1.9, 0.05), Vector3(5.5, 2.3, 0.02), paper],
-			[Vector3(0, 3.3, 0.1), Vector3(6.2, 0.12, 0.7), red], [Vector3(0, 1.9, 0.062), Vector3(0.03, 2.2, 0.01), ink]]:
+			[Vector3(0, 3.3, 0.1), Vector3(6.2, 0.12, 0.7), red], [Vector3(0, 2.08, 0.062), Vector3(0.03, 1.84, 0.01), ink], [Vector3(0, 1.1, 0.062), Vector3(5.2, 0.02, 0.01), ink]]:
 		var m := MeshInstance3D.new()
 		var box := BoxMesh.new()
 		box.size = b[1]
@@ -451,7 +463,13 @@ func _board_up() -> void:
 		add_child(bar)
 		_cols.append([_text(at + Vector3(x - 1.22, 2.66, 0.075), "", -1, Color("#2A2622"), 36),
 			_text(at + Vector3(x + 1.22, 2.66, 0.075), "", 1, Color("#2A2622"), 36), bar, at + Vector3(x, 2.66 - PITCH * 0.5, 0.066)])
+	_foot = _text(at + Vector3(0.0, 1.05, 0.07), "", 0, Color("#2A2622"), 24)
 	_chalk()
+
+
+## The week a time counts for: weeks turn at midnight on Monday (UTC).
+static func week() -> int:
+	return int((Time.get_unix_time_from_system() - 345600.0) / 604800.0)
 
 
 func _text(at: Vector3, words: String, side: int, col: Color, size: int) -> Label3D:
@@ -473,18 +491,22 @@ func _text(at: Vector3, words: String, side: int, col: Color, size: int) -> Labe
 
 
 ## A round's list, fastest first: rows of [name, seconds, whose] where whose is "me", "inn" or a player's id.
-func table(far: bool) -> Array:
+func table(far: bool, this_week := false) -> Array:
 	var rows: Array = []
 	for i in RIVALS.size():
 		rows.append([_name(i), LONG_TIMES[i] if far else _short_len / float(RIVALS[i][1]), "inn"])
 	var s := save()
 	var mine := float(s.get("long_best" if far else "best", 0.0))
+	if this_week:
+		mine = float(s.get("wk_b" if far else "wk_a", 0.0)) if int(s.get("wk", 0)) == week() else 0.0
 	if mine > 0.0:
 		rows.append([Online.my_name if Online.my_name != "" else "You", mine, "me"])
 	var others: Dictionary = s.get("heard", {})
 	for id: String in others:
 		var h: Array = others[id]
 		var t2 := float(h[2 if far else 1])
+		if this_week:
+			t2 = float(h[5 if far else 4]) if h.size() > 5 and int(h[3]) == week() else 0.0
 		if id != Online.my_id and t2 >= FLOOR[int(far)]:
 			rows.append([str(h[0]), t2, id])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) < float(b[1]))
@@ -503,7 +525,9 @@ func _chalk() -> void:
 		var a := float(d.a) if float(d.a) >= FLOOR[0] and float(d.a) < GIVE_UP else 0.0
 		var b := float(d.b) if float(d.b) >= FLOOR[1] and float(d.b) < LONG_GIVE_UP else 0.0
 		if id != Online.my_id and (a > 0.0 or b > 0.0) and str(d.n).strip_edges() != "":
-			heard[id] = [str(d.n).strip_edges().left(16), a, b]
+			var wa := float(d.get("wa", 0.0))
+			var wb := float(d.get("wb", 0.0))
+			heard[id] = [str(d.n).strip_edges().left(16), a, b, int(d.get("w", 0)), wa if wa >= a and a > 0.0 else 0.0, wb if wb >= b and b > 0.0 else 0.0]
 	while heard.size() > HEARD:
 		var worst := ""
 		for id: String in heard:
@@ -511,7 +535,7 @@ func _chalk() -> void:
 				worst = id
 		heard.erase(worst)
 	for k in _cols.size():
-		var rows := table(k == 1)
+		var rows := table(k == 1, weekly)
 		var names := ""
 		var times2 := ""
 		var bar: MeshInstance3D = _cols[k][2]
@@ -529,6 +553,7 @@ func _chalk() -> void:
 			shown += 1
 		(_cols[k][0] as Label3D).text = names
 		(_cols[k][1] as Label3D).text = times2
+	_foot.text = FOOT[int(weekly)]
 
 
 static func _rank(h: Array) -> float:
@@ -542,19 +567,20 @@ func _mine_after(rows: Array, i: int) -> bool:
 	return false
 
 
-## E at the board: where the hero stands on each round, and how many players' times are on it.
+## E at the board turns it to its other page (all time, this week) and says where the hero stands on that page.
 func board() -> void:
+	weekly = not weekly
 	_chalk()
 	var say: Array = []
 	for far: bool in [false, true]:
-		var rows := table(far)
+		var rows := table(far, weekly)
 		var at := 0
 		for i in rows.size():
 			if rows[i][2] == "me":
 				at = i + 1
 		say.append("%s: %s" % ["The Long Round" if far else "The Round", ("you stand %d of %d" % [at, rows.size()]) if at > 0 else "no time of yours yet"])
 	var n := (save().get("heard", {}) as Dictionary).size()
-	Run.captions.append("%s. %s" % [". ".join(say), ("%d other runner%s chalked up." % [n, "" if n == 1 else "s"]) if n > 0 else
+	Run.captions.append("%s %s. %s" % ["This week." if weekly else "All time.", ". ".join(say), ("%d other runner%s chalked up." % [n, "" if n == 1 else "s"]) if n > 0 else
 		("No other runner's time has reached Hawton yet." if Online.connected else "Other runners' times come in when you are online.")])
 
 
@@ -570,5 +596,6 @@ func _share(delta: float) -> void:
 	var s := save()
 	if float(s.get("best", 0.0)) <= 0.0 and float(s.get("long_best", 0.0)) <= 0.0:
 		return
-	if Online.post_times({"a": snappedf(float(s.get("best", 0.0)), 0.1), "b": snappedf(float(s.get("long_best", 0.0)), 0.1)}):
+	if Online.post_times({"a": snappedf(float(s.get("best", 0.0)), 0.1), "b": snappedf(float(s.get("long_best", 0.0)), 0.1),
+			"w": int(s.get("wk", 0)), "wa": snappedf(float(s.get("wk_a", 0.0)), 0.1), "wb": snappedf(float(s.get("wk_b", 0.0)), 0.1)}):
 		_shared = SHARE_EVERY

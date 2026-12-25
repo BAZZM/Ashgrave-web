@@ -356,7 +356,10 @@ func _incoming(topic: String, data: Dictionary, now: int) -> void:
 		return
 	if parts[2] == "t":
 		if parts[3].length() <= ID_MAX and (times.has(parts[3]) or times.size() < MAX_PLAYERS) and data.get("n") is String:
-			times[parts[3]] = {"n": String(data.n).left(16), "a": float(data.get("a", 0.0)) if _is_num(data.get("a")) else 0.0, "b": float(data.get("b", 0.0)) if _is_num(data.get("b")) else 0.0}
+			var row := {"n": String(data.n).left(16)}
+			for k: String in ["a", "b", "w", "wa", "wb"]:
+				row[k] = float(data[k]) if _is_num(data.get(k)) else 0.0
+			times[parts[3]] = row
 			times_rev += 1
 	elif parts[2] == "p":
 		var id := parts[3]

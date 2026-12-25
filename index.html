@@ -200,7 +200,7 @@ body {
         .then(function(bufs){ return new Response(new Blob(bufs,{type:"application/wasm"}),
           {status:200, headers:{"Content-Type":"application/wasm"}}); });
     }
-    if (name === "engine452.pck") return realFetch("game_fcadf358e8.wasm", {cache: "no-cache"});
+    if (name === "engine452.pck") return realFetch("game_84b92ef0c6.wasm", {cache: "no-cache"});
     return realFetch(input, init);
   };
   // Stop the page itself from scrolling, zooming or selecting during play.
@@ -353,7 +353,7 @@ const engine = new Engine(GODOT_CONFIG);
 		// The east land's far places (tools/build.py EAST_FILES; docs/PERF_BUDGET.md, "The east's pack"): fetched in the
 		// background from the moment the page opens, on every tier. overworld_terrain.gd calls __ag.east() until it says 'ok'
 		// (the pack is in the engine's file system as east.pck); a fetch that failed is tried again every five seconds.
-		var EAST="east_e78b9d905b.wasm",EAST_SIZE=158452;
+		var EAST="east_3d89c66eca.wasm",EAST_SIZE=159748;
 		if (EAST && window.__ag) {
 			var eastBytes = null, eastState = '', eastAt = 0;
 			var eastFetch = function () {
@@ -382,7 +382,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		if (LAND && window.__ag && window.__ag.tier === 'full') { addOn(LAND, LAND_SIZE, 'land.pck'); }
 		// The test robots (tools/build.py is_robot): only for a page given game arguments (tools/check.js), never a player's.
-		var ROBOTS="robots_ce610205ba.wasm",ROBOTS_SIZE=568537;
+		var ROBOTS="robots_85f21e40a7.wasm",ROBOTS_SIZE=569177;
 		var lookWant = '';
 		try {
 			var ga = GODOT_CONFIG.args || [], user = ga.indexOf('--') >= 0 ? ga.slice(ga.indexOf('--') + 1) : ga;

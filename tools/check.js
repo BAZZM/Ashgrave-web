@@ -1441,7 +1441,7 @@ scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, 
 
 // The fell races' times board between players who never meet: one leaves times with the relay (a retained message) and
 // closes the game; the next opens it afterwards and must find them chalked up from the relay alone.
-scenario('nab-board', 'the fell races\' times board: one player leaves their best times with the relay and goes, a second arrives later and finds them on the board in the right places beside their own and the inn\'s runners, a time no one could run is left off, and the heard times are kept in the save', async (ctx) => {
+scenario('nab-board', 'the fell races\' times board: one player leaves their best times with the relay and goes, a second arrives later and finds them on the board in the right places beside their own and the inn\'s runners, a time no one could run is left off, the heard times are kept in the save, and the board\'s other page lists this week\'s times alone', async (ctx) => {
   const relay = await ctx.newRelay();
   const notes = [];
   const rows = [];
@@ -1457,7 +1457,7 @@ scenario('nab-board', 'the fell races\' times board: one player leaves their bes
     if (c.errors.length) rows.push('error');
     await c.close();
   }
-  return { ok: rows.length === 8 && rows.every((l) => / ok=true/.test(l)), notes };
+  return { ok: rows.length === 10 && rows.every((l) => / ok=true/.test(l)), notes };
 });
 
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.

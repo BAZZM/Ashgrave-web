@@ -87,6 +87,11 @@ players need never be online together. `nab_race.gd` takes them from `Online.tim
 runs the round in under 22 s or the Long Round in under 70 s) and keeps the 30 best it has heard in the save
 (`nab_race.heard`), so the board is not empty offline. Builds before this one neither send nor hear the topic.
 
+E turns the board between two pages. "All time" is the above, with a line at its foot: the oldest line in Tick's book
+is a child's, home over the three nabs (the main story's walked-out strand speaks of it). "This week" lists only times
+run since Monday 00:00 UTC (`week()`; the save's `nab_race.wk`, `wk_a`, `wk_b`; `w`, `wa`, `wb` in the message), with
+the inn's runners, so a new player has a board to place on.
+
 What this is not: a record book. The public relays may forget kept messages when they restart, each relay has its own
 copy, and nothing stops someone sending a made-up time above the floor. A board that can be trusted needs a small
 server of our own that runs the race's rules (the owner has not approved one). The check is `nab-board`; it was run
