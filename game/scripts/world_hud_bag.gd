@@ -167,7 +167,14 @@ func hover(pos: Vector2) -> void:
 	if _group() != "lineage":
 		var id := _at(pos)
 		if id != "":
+			if id != h.pick:
+				_sure = ""
 			h.pick = id
+
+
+## A touch screen's first tap only picks and reads, so its second tap is the yes; a mouse's first click asks.
+func _asks() -> bool:
+	return BUY_CONFIRM and not Look.touch()
 
 
 func press(pos: Vector2) -> void:
@@ -244,7 +251,7 @@ func _verb(id: String) -> String:
 	if _shop() and (id == "flask" or not Run.data.inventory.has(id)):
 		if id == "flask":
 			return "BUY  %d" % Items.FLASK_PRICE
-		return "BUY  %d" % int(Items.info(id).price) if Run.can_use(id) and not Items.info(id).get("loot", false) else ""
+		return ("SURE?  %d" if _sure == id else "BUY  %d") % int(Items.info(id).price) if Run.can_use(id) and not Items.info(id).get("loot", false) else ""
 	if slot == "":
 		return ""
 	if Run.data.equipped.get(slot, "") == id:
@@ -419,7 +426,7 @@ func _draw_slip(id: String) -> void:
 func _draw_hone(id: String, lvl: int) -> void:
 	var need := Items.combine_smithing(lvl)
 	var able := [_garlic_hones(id) and int(Run.data.gold) >= Items.upgrade_price(id, lvl), Run.fuse_with(id) != "" and Run.skill("smithing") >= need]
-	var say := ["HONE  %d" % Items.upgrade_price(id, lvl), "FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need]
+	var say := [("SURE?  %d" if _sure == "hone " + id else "HONE  %d") % Items.upgrade_price(id, lvl), "FUSE  %d SPARE" % Run.fuse_count(id) if Run.skill("smithing") >= need else "FUSE  SMITHING %d" % need]
 	for i in range(0 if _garlic_hones(id) else 1, 2):
 		var a := _act_rect(i)
 		InkUi.stroke(h, a, InkUi.RED if able[i] else DIM_INK, 5 + i, 1.0, "bag ")
