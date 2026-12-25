@@ -100,6 +100,9 @@ static func _clock(chunk: Dictionary, o: Array) -> void:
 	for k in 7:
 		Toff._box(o, lp + Vector3(0.0, 1.5 + 0.44 * k, 0.32), Vector3(0.05, 0.3, 0.46), Toff.RED if k % 2 == 0 else Toff.PAPER)
 	chunk.obstacles.append(Vector3(518.0, 303.0, 0.4))
+	# The times board (nab_race.gd draws and chalks it): only its footing is here.
+	for k in 5:
+		chunk.obstacles.append(Vector3(529.1 + 1.2 * k, 300.6, 0.6))
 	# The start line: two poles and a cord of red pennants over the road out of the green.
 	for side: float in [-1.0, 1.0]:
 		var p := Toff._at(Land.NAB_CLOCK.x + 3.0, Land.NAB_CLOCK.y + 2.6 * side - 2.4)

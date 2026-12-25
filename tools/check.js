@@ -1372,7 +1372,7 @@ for (const [id, what, moves, at] of [
   ['mire', 'the drowned hamlet in Mirefen', 13, '-208,118,-152,160,2,18'],
   ['cinder', 'the Cinder Stair in the Ashlands', 13, '20,-228,76,-176,2,18'],
   ['prove', 'the Proving Ground in the Pale Acres', 13, '2,-84,50,-40,1,15'],
-  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 40, '500,-44,584,36,3,20'],
+  ['brim', 'the rock towers of Brimstone Rocks (the Crow Road, the rope bridge, the Needle, roads and places)', 41, '500,-44,584,36,3,20'],
   ['cove', "Malhollow (Gordle Scar's ledges, the cliff that cannot be walked up, the stair, roads and places)", 26, '420,-186,480,-126,1.5,26'],
 ]) {
   scenario(id, `${what}: every ledge is reached by its own jump, the ways across hold, the cache opens once, a drop opens a fight, and the camera sees the hero up there`, async (ctx) => {
@@ -1436,7 +1436,28 @@ scenario('nab', 'the Three Nabs: every hill is walked up, a bog slows a runner, 
   const notes = errorNotes([c]);
   const rows = c.lines.filter((l) => /^NAB \w+ ok=/.test(l));
   notes.push(...(r === 'ok' ? rows : [`no NAB done within 480s (${r})`]));
-  return { ok: r === 'ok' && rows.length === 29 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: r === 'ok' && rows.length === 30 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+// The fell races' times board between players who never meet: one leaves times with the relay (a retained message) and
+// closes the game; the next opens it afterwards and must find them chalked up from the relay alone.
+scenario('nab-board', 'the fell races\' times board: one player leaves their best times with the relay and goes, a second arrives later and finds them on the board in the right places beside their own and the inn\'s runners, a time no one could run is left off, and the heard times are kept in the save', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const notes = [];
+  const rows = [];
+  for (const who of ['a', 'b']) {
+    const c = await ctx.client(who);
+    c.stopRe = /^NAB done/;
+    await c.start(ctx.base, ['--autoplay=gather', '--delf-test', `--nab-board=${who}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 150);
+    notes.push(...errorNotes([c]));
+    const got = c.lines.filter((l) => /^NAB \w+ ok=/.test(l));
+    rows.push(...got);
+    notes.push(...(r === 'ok' ? got : [`${who}: no NAB done within 150s (${r})`]));
+    if (c.errors.length) rows.push('error');
+    await c.close();
+  }
+  return { ok: rows.length === 8 && rows.every((l) => / ok=true/.test(l)), notes };
 });
 
 // Places where the camera once stood in a wall, a stall, a gate post or a crag. A single rock may still pass before the hero.
