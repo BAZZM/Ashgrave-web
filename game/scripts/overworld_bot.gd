@@ -796,7 +796,7 @@ func _process(_delta: float) -> void:
 				_q2_main()
 			elif questbot == "act3":
 				_q3_main()
-			elif questbot in ["toff", "strid", "salt", "brim", "cove", "edge", "nab"]:
+			elif questbot in ["toff", "strid", "salt", "brim", "cove", "edge", "nab", "road"]:
 				_toffq = (load("res://scripts/toffq_bot.gd") as GDScript).new(self, ow)
 				_toffq.set_name = questbot
 				_toffq.run()
@@ -1403,7 +1403,7 @@ func _qb_audit() -> void:
 				if _qb_rows(l, 22, 716.0) > 3:
 					_qb_text_fail("caption", l, "ending %s %s" % [k, part])
 				n += 1
-	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, Story.Toff, Story.Strid, Story.Salt, Story.Brim, Story.Cove, Story.Edge, Story.Nab, act3]:
+	for tbl in [Story.Act1, Story.Act2, Story.Side, Story.Cast, Story.Toff, Story.Strid, Story.Salt, Story.Brim, Story.Cove, Story.Edge, Story.Nab, Story.Road, act3]:
 		for npc in tbl.idle:
 			for l in _qb_lines_of(tbl.idle[npc]):
 				_qb_check_line(l, false, "idle " + npc)

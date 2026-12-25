@@ -2,6 +2,10 @@ extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
 ## `--questbot=strid`, `salt`, `brim`, `cove` and `edge` walk the Strid Woods', Saltcote's, Brimstone Rocks', Malhollow's and Howarth Edge's the same way (`SETS`).
+## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
+## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
+## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
+## Queen Jenny, then the hero is set down on top of the Cove, and back at Jenny's to leave.
 ## Each quest is taken from its giver, every step done through the game's own hooks, and the reward read back from
 ## the save. The hero walks the roads by the real movement code (overworld_guide.gd's route), presses E at people and
 ## fights real duels with nothing cut from the foe or added to the hero. The shortcuts: the materials a bring step
@@ -39,6 +43,16 @@ const SETS := {
 	# The Three Nabs: no boss. The three races are not run here (nab_dot, nab_bob, nab_joss).
 	"nab": {"order": ["nab_clock", "nab_rustlers", "nab_tea"], "boss": "", "place": "",
 		"land": [504, 616, 216, 336, "nab"]},
+	# The walked-out: no boss, no kills. seed: quests marked done before the walk; before: flags set when that quest is
+	# next; shared: its givers have other quests to offer, so a mark may stay over them; climb: a place the routes cannot
+	# get up to, and the place walked to under it.
+	"road": {"order": ["rd_stones", "rd_roll", "rd_wages", "rd_count", "rd_run", "rd_water", "rd_window", "rd_home"],
+		"boss": "", "place": "", "land": [],
+		"seed": ["a2_flood", "a2_bell", "a3_glass", "a3_rite", "a3_ledger", "a3_court", "a3_after"],
+		"before": {"rd_home": {"ending": "spare"}}, "shared": true, "climb": {"shep": "jenny"},
+		# Out of Saltcote, tried when the walk home ends against the back of the mill or at the river: up the passage to
+		# the street, along the mill road and over the bridge by Toffley.
+		"round": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62)]]},
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
@@ -55,6 +69,7 @@ var _bad: Array = []  # what went wrong in the quest in hand
 var _walked := 0.0
 var _jumps := 0
 var _wild_fights := 0
+var _up := ""  # the place a `climb` set the hero down on, until they go elsewhere
 
 
 func _init(owner_bots, owner_world) -> void:
@@ -168,16 +183,30 @@ func _walk(to: Vector2, stop: float) -> bool:
 	return _xz(ow.hero_pos).distance_to(to) <= stop
 
 
+func _set_down(id: String) -> void:
+	var to := _place(id)
+	print("TOFFQ climb skipped, set down at %s" % id)
+	bots._ar_put(Vector3(to.x + 3.0, 0, to.y))
+	await bots._ar_ready(ow.hero_pos)
+
+
 ## Walk to a place or a person. A walk that fails is a fault, and the hero is then set down there so the rest is checked.
 func _go(id: String, stop := 6.0) -> void:
+	if _up != "" and _up != id:
+		await _set_down(SETS[set_name].climb[_up])
+		_up = ""
+	if SETS[set_name].get("climb", {}).has(id):
+		if _up != id:
+			await _go(SETS[set_name].climb[id], stop)
+			await _set_down(id)
+			_up = id
+		return
 	var to := _place(id)
 	# The crag stands between the road below it and the moor behind: a player goes round its east end, and the routes
 	# (overworld_guide.gd) know water and walls, not rock.
 	var here := _xz(ow.hero_pos)
 	if SETS[set_name].get("cliff", false) and absf(Land.walk_height(here.x, here.y) - Land.walk_height(to.x, to.y)) > 8.0:
-		print("TOFFQ climb skipped, set down at %s" % id)
-		bots._ar_put(Vector3(to.x + 3.0, 0, to.y))
-		await bots._ar_ready(ow.hero_pos)
+		await _set_down(id)
 		return
 	if range(33).any(func(i: int) -> bool: return CRAG.has_point(here.lerp(to, i / 32.0))):
 		var round_: Array = [Vector2(422, 134), Vector2(422, 163)]
@@ -343,6 +372,10 @@ func _paid(id: String, before: Dictionary) -> void:
 
 func _quest(id: String) -> void:
 	var q: Dictionary = Quests.QUESTS[id]
+	var flags: Dictionary = SETS[set_name].get("before", {}).get(id, {})
+	if not flags.is_empty():
+		Run.data.flags.merge(flags, true)
+		Quests.touch()
 	_need(Quests.offerable(id), "%s is offered on this save" % id)
 	var has_boss: bool = q.steps.any(func(st: Dictionary) -> bool: return st.do == "kill" and boss in st.foes)
 	if has_boss:
@@ -393,7 +426,8 @@ func _quest(id: String) -> void:
 			return
 		print("TOFFQ step %s %d/%d done" % [id, cur + 1, q.steps.size()])
 	_need(bots._qb_state(id) == 99, "%s is done" % id)
-	var more: bool = SETS[set_name].order.any(func(o: String) -> bool: return Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
+	var ask: Array = Quests.ids() if SETS[set_name].get("shared", false) else SETS[set_name].order
+	var more: bool = ask.any(func(o: String) -> bool: return Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
 	_need(Quests.marker(q.giver) == "" or more or q.giver == "maryjane" or q.giver == "hetty", "%s leaves no mark over %s" % [id, q.giver])
 	if has_boss:
 		await _absent("after he is beaten")
@@ -408,6 +442,9 @@ func run() -> void:
 		Quests.touch()
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
+		Quests.touch()
+	for id: String in SETS[set_name].get("seed", []):
+		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}
 		Quests.touch()
 	_g = (load("res://scripts/overworld_guide.gd") as GDScript).new(Node3D.new())
 	print("TOFFQ start test=%s combat=%d pick=%d quality=%s" % [Run.test_start, Run.combat_level(), bots._qb_pick, Run.quality_level()])

@@ -90,9 +90,13 @@ func lead_to(key: String) -> void:
 
 # ---------------------------------------------------------------- where the story points
 
-## The quest the trail follows: the first open main-line quest, else the first one that can be taken, else the
-## head of the tracker. "" when there is nothing to follow.
+## The quest the trail follows: the open main-line quest that moved last this session (so a strand the player has just
+## taken up, such as the road east, is followed until the tower's line moves again), else the first open one in the
+## main line's order, else the first one that can be taken, else the head of the tracker. "" when there is nothing to follow.
 static func quest() -> String:
+	for id in Quests.recent:
+		if Quests.MAIN.has(id) and Quests.active(id):
+			return id
 	for id in Quests.MAIN:
 		if Quests.active(id):
 			return id
