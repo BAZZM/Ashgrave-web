@@ -90,6 +90,9 @@ func _board(who: String) -> void:
 	if who == "a":
 		s["best"] = 29.0
 		s["long_best"] = 150.0
+		s["wk"] = race.week()
+		s["wk_a"] = 31.0
+		s["wk_b"] = 0.0
 		race._shared = -1.0
 		var sent := false
 		for k in 900:
@@ -121,8 +124,15 @@ func _board(who: String) -> void:
 	_say("board_kept", (s.get("heard", {}) as Dictionary).size() == 1)
 	var chalk: String = (race._cols[0][0] as Label3D).text
 	_say("board_chalked", chalk.contains(str(short[0][0]).left(13)) and (race._cols[0][2] as MeshInstance3D).visible, chalk.replace("\n", " | "))
+	Online._incoming(Online.WORLD + "/t/old", {"n": "Old", "a": 33.0, "b": 0.0, "w": race.week() - 1, "wa": 33.0, "wb": 0.0}, 0)
+	s["wk"] = race.week()
+	s["wk_a"] = 38.0
 	race.board()
-	_say("board_read", str(Run.captions[-1]).contains("you stand 4 of 5") and str(Run.captions[-1]).contains("1 other runner"), str(Run.captions[-1]))
+	var wk: Array = race.table(false, true)
+	_say("board_week", race.weekly and wk.size() == 5 and float(wk[1][1]) == 31.0 and wk[3][2] == "me" and float(wk[3][1]) == 38.0 and race.table(true, true).size() == 3, names.call(wk))
+	_say("board_week_read", str(Run.captions[-1]).begins_with("This week.") and str(Run.captions[-1]).contains("you stand 4 of 5"), str(Run.captions[-1]))
+	race.board()
+	_say("board_read", not race.weekly and str(Run.captions[-1]).contains("you stand 5 of 6") and str(Run.captions[-1]).contains("2 other runners"), str(Run.captions[-1]))
 
 
 func _wait(frames: int) -> void:
