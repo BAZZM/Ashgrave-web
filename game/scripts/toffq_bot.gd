@@ -443,6 +443,8 @@ func run() -> void:
 	if set_name == "cove":  # its gate: any one Brimstone quest
 		Run.data.quests["brim_road"] = {"step": Quests.QUESTS["brim_road"].steps.size(), "count": 0, "done": true}
 		Quests.touch()
+	while set_name == "road" and not Quests.road(true):
+		await ow.get_tree().process_frame  # its quests come in the east's pack (quests.gd road())
 	for id: String in SETS[set_name].get("seed", []):
 		Run.data.quests[id] = {"step": Quests.QUESTS[id].steps.size(), "count": 0, "done": true}
 		Quests.touch()

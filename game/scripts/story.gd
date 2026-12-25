@@ -15,7 +15,6 @@ static var Brim: Dictionary = Content.file("quests_brim")
 static var Cove: Dictionary = Content.file("quests_cove")
 static var Edge: Dictionary = Content.file("quests_edge")
 static var Nab: Dictionary = Content.file("quests_nab")
-static var Road: Dictionary = Content.file("quests_road")
 
 const INSCRIPTIONS := {
 	1: ["Here the oath was first spoken. Here it is still owed.", "Ash keeps what fire forgets.", "Your father's name is on this gate. So is his father's."],
@@ -128,7 +127,7 @@ static func lore_entry(id: String) -> Dictionary:
 		return {"name": "Inscription: %s" % Tiers.THEMES.get(t, {}).get("name", "the tower"), "text": pool[n % pool.size()]}
 	if id.begins_with("relic"):
 		return RELICS.get(int(id.substr(5)), {"name": id, "text": ""})
-	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Toff.lore, Strid.lore, Salt.lore, Brim.lore, Cove.lore, Edge.lore, Nab.lore, Road.lore]:
+	for src in [Act1.lore, Act2.lore, Quests.opt(Quests.ACT3, "lore"), Side.lore, Cast.lore, Toff.lore, Strid.lore, Salt.lore, Brim.lore, Cove.lore, Edge.lore, Nab.lore, Quests.opt(Quests.ROAD, "lore")]:
 		if src.has(id):
 			return src[id]
 	return {"name": id, "text": ""}

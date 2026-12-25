@@ -455,6 +455,10 @@ The core pack is full (2.60 MB). A new region's builder script goes in `EAST_FIL
 file of it (the files in it may preload each other and the core). The test robots wait for it (`delf_bot.gd` `run`).
 `overworld_toff.gd` stays in the core: the map (`land_map.gd`) reads Toffley's shapes.
 
+25 Dec 2026: the pack also holds one data file, `data/quests_road.json` (the walked-out, docs/story/ROAD_EAST.md; 8 KB
+gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
+new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
+
 ## Figures share one mesh on every tier (16 Dec 2026)
 
 `perf-soak` had failed since Build 28: peak video memory 47.5 to 49.3 MB against the 30 MB ceiling. The soak plays the

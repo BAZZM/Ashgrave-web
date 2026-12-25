@@ -24,6 +24,7 @@ static var ACT3 := "quests_act3"
 ## What an item reward pays when the heir already holds the item (OWNER_QUESTIONS (a)6).
 static var OWNED_PAYS := 200
 
+const ROAD := "quests_road"
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -38,7 +39,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
 		merged.merge(Content.dict(f, "quests"))
 	merged.merge(opt(ACT3, "quests"))
 	return merged
@@ -53,8 +54,28 @@ static func opt(name: String, key: String) -> Dictionary:
 	return v if v is Dictionary else {}
 
 
+## The walked-out (quests_road.json, docs/story/ROAD_EAST.md) is in the east's pack, not the core one, which is full
+## (tools/build.py EAST_FILES): its quests join QUESTS once that pack is here and the first stair is done, which is when
+## the first of them can be taken. Until then a save that holds one keeps it, and it is neither tracked nor offered.
+## `force` (the test robots): do not wait for the first stair. True once they are in.
+static var _road := false
+static func road(force := false) -> bool:
+	if _road:
+		return true
+	if not force and not cond("quest:a1_stair"):
+		return false
+	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + ROAD + ".json"):
+		return false
+	_road = true
+	QUESTS.merge(Content.dict(ROAD, "quests"))
+	_sorted = []
+	rev += 1
+	return true
+
+
 ## Quest ids in play order (the `order` field, default 100).
 static func ids() -> Array:
+	road()
 	if _sorted.is_empty():
 		_sorted = QUESTS.keys()
 		_sorted.sort_custom(func(a, b): return int(QUESTS[a].get("order", 100)) < int(QUESTS[b].get("order", 100)))
@@ -457,7 +478,7 @@ static func idle_lines(npc: String) -> Array:
 	var l3 := lines(opt(ACT3, "idle").get(npc, ""))
 	if not l3.is_empty():
 		return l3
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road"]:
+	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
 		var l := lines(Content.dict(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l

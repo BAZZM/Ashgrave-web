@@ -3,6 +3,11 @@
 Written 25 Dec 2026 (thread "Link new areas to the main story"). The design is Claude's; the owner has not yet read it.
 Data: `game/data/quests_road.json` (ids `rd_*`). Check: `node tools/check.js road-quests`.
 
+The file is in the east's pack (`tools/build.py` `EAST_FILES`), because the core pack is full. `Quests.road()` adds its
+quests to `Quests.QUESTS` once that pack is here and `a1_stair` is done, which is when the first can be taken; a new game
+and the title hold none of it in memory. Anything that looks one up by id before then must ask `Quests.QUESTS.has(id)`
+(`Quests.active` and `started` already do).
+
 ## Why
 
 Toffley, the Strid Woods, Saltcote, Brimstone Rocks, Malhollow, Howarth Edge and the Three Nabs had side quests only, so
