@@ -424,6 +424,13 @@ func _snapshot(m: Dictionary) -> void:
 			sim.players.erase(who)
 			_trail.erase(who)
 			_off(who)
+	# The war-forged finish is worn, here and in the story, while the war name is high enough for it.
+	var fin := "war_forged" if sim.players.has(id) and int(sim.players[id].get("fame", 0)) >= int(Rules.FAME.finish) else ""
+	if sim.players.has(id) and String(Run.data.settings.get("finish", "")) != fin:
+		Run.data.settings["finish"] = fin
+		ow.refresh_hero()
+		if fin != "":
+			Run.captions.append("Your name is known: tier IV and V armour you wear is war-forged, red lacquer and brass.")
 	# Goods brought to Ballusbag, told of until this game has said it has them.
 	var owed: Array = m.get("b", [])
 	if not owed.is_empty() and int(owed[0]) > int(Run.data.settings.get("war_got", 0)):
@@ -607,13 +614,13 @@ func _show(delta: float) -> void:
 		if d > HIDE:
 			_off(who)
 			continue
-		var wear := "%s %s" % [p.w, p.get("wear", [])]
+		var wear := "%s %s %s" % [p.w, p.get("wear", []), int(p.get("fame", 0)) >= int(Rules.FAME.finish)]
 		if _figs.has(who) and _worn[who] != wear:
 			_off(who)
 		if not _figs.has(who):
 			if d > SHOW:
 				continue
-			_figs[who] = _dress({"w": p.w, "wear": _fits(p.get("wear", []))})
+			_figs[who] = _dress({"w": p.w, "wear": _fits(p.get("wear", [])), "fin": int(p.get("fame", 0)) >= int(Rules.FAME.finish)})
 			_worn[who] = wear
 		var fig: FighterVisual = _figs[who]
 		var v := Vector2(b[1] - a[1], b[2] - a[2])

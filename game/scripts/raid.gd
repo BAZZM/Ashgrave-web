@@ -619,6 +619,8 @@ func _dress(c: Dictionary) -> FighterVisual:
 	if c.get("bow", false):
 		eq.shield = "yumi"  # what the left hand carries (models/mod_wear.json `shields`)
 	var cfg := Items.hero_look(eq, {eq.weapon: 0})
+	if c.get("fin", false):
+		eq.finish = "war_forged"
 	cfg["eq"] = eq
 	cfg["lvl"] = 0
 	fig.configure(cfg)

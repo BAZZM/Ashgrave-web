@@ -217,11 +217,12 @@ const CAMP := {
 ## War names and prices on heads (war_fame.gd): looks and garlic only, nobody fights the better for them. `deeds`: renown for
 ## downing somebody, for every `per` goods got home, a wall shot down, a raiders' cannon spiked, a banner pulled down and a
 ## price collected. `names`: the least renown for each war name. `price`: a head has one from `from` downs in a row without
-## going down, `each` garlic more for every further one, `most` at most; whoever downs them is paid it.
+## going down, `each` garlic more for every further one, `most` at most; whoever downs them is paid it. `finish`: the name
+## from which tier IV and V armour is drawn war-forged (models/mod_wear.json `finishes`), a look alone.
 const FAME := {
 	"deeds": {"down": 2, "home": 1, "wall": 5, "spike": 10, "banner": 25, "price": 5}, "per": 10,
 	"names": [[0, "Nameless"], [15, "Footpad"], [40, "Night Walker"], [90, "Red Sleeve"], [180, "Gate Breaker"], [320, "Storm Hand"], [500, "Moon Shadow"]],
-	"price": {"from": 3, "each": 10, "most": 100},
+	"price": {"from": 3, "each": 10, "most": 100}, "finish": 3,
 }
 ## The shared war (war_realm.gd, on whoever's machine runs war_host.gd). Centimetres and ticks unless it says so.
 const ONLINE := {

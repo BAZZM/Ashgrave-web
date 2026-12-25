@@ -1760,15 +1760,18 @@ func _outfit_pieces() -> Array:
 	_dyed = {}
 	var own: Dictionary = t.get("item_dyes", {})
 	var items: Variant = t.get("items", {})
+	# A finish (`finishes` in the table: a name, the items it shows on) is a dye an armour is given, earned in the clan war.
+	var fin := str(Run.data.settings.get("finish", "") if _is_me() else eq.get("finish", ""))
 	if items is Dictionary:
 		for item_slot in eq:
 			var w: Variant = (items as Dictionary).get(str(eq[item_slot]))
 			if w is Dictionary:
+				var dye := fin if str(eq[item_slot]) in t.get("finishes", {}).get(fin, []) else str(eq[item_slot])
 				for sl in w:
 					by_slot[sl] = _as_list(w[sl])
-					if own.has(str(eq[item_slot])):
+					if own.has(dye):
 						for pc in by_slot[sl]:
-							_dyed[pc] = str(eq[item_slot])
+							_dyed[pc] = dye
 				why.append(str(eq[item_slot]))
 	if _is_me():
 		Lineage.dress(by_slot, eq, _try_on)

@@ -402,7 +402,7 @@
   "kiln_edge": "katana", "glass_fangs": "tanto", "gathering_iron": "pole_axe",
   "wading_spear": "naginata", "eel_line": "kusarigama", "reed_staff": "charm_staff", "pruning_pole": "pole_axe", "ivy_snare": "kusarigama", "rooted_staff": "charm_staff", "long_snuffer": "naginata", "censer_chain": "kusarigama", "taper_staff": "bell_staff", "bearers_pole": "pole_axe", "rattle_chain": "kusarigama", "storm_baton": "bell_staff", "ruling_pen": "naginata", "red_ribbon": "kusarigama", "brush_staff": "charm_staff", "menhir_pike": "pole_axe", "plumb_line": "kusarigama", "dowsing_staff": "charm_staff", "blowpipe": "naginata", "glass_thread": "kusarigama", "punty_rod": "bell_staff",
   "watch_glaive": "naginata", "moon_reaper": "naginata", "pine_splitter": "pole_axe", "hook_and_chain": "kusarigama", "kingfisher_leash": "kusarigama", "shadow_tether": "kusarigama", "charm_staff": "charm_staff", "bell_staff": "bell_staff", "jade_seal_staff": "charm_staff"},
- "item_dyes": {
+ "item_dyes": {"war_forged": {"iron_dark": "7A1E16", "iron_black": "7A1E16", "iron_grey": "C9A24A", "blood_dark": "E8DFC8", "cloth_slate": "6B1A14", "cloth_navy": "171213", "leather": "171213", "robe_charcoal": "141012"}, 
   "wading_spear": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},
   "eel_line": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},
   "reed_staff": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},
@@ -471,5 +471,6 @@
   "heron_blade": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},
   "reed_cutters": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"},
   "weir_breaker": {"steel": "A9C6DE", "cloth_bone": "DCE9F2", "iron_grey": "9DB2C8", "leather": "2C3557", "robe_charcoal": "2C3557", "iron_dark": "4A668C", "blood_dark": "D23A2A"}
- }
+ },
+ "finishes": {"war_forged": ["ronin_kabuto", "ronin_plate", "shogun_kabuto", "shogun_plate", "fox_mask", "fox_wraps", "raven_mask", "raven_shroud"]}
 }
