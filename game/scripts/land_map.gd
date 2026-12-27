@@ -44,7 +44,7 @@ static var _mids := {}
 
 ## The land the picture covers.
 static func bounds() -> Rect2:
-	return Rect2(Land.X_MIN, Land.Z_MIN, Land.X_MAX - Land.X_MIN, Land.Z_FAR - Land.Z_MIN)
+	return Rect2(Land.X_MIN, Land.Z_MIN, Land.SHIP.x + 40.0 - Land.X_MIN, Land.Z_FAR - Land.Z_MIN)
 
 
 ## Metres to a dot of the picture.

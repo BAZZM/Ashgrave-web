@@ -1,0 +1,194 @@
+{
+ "quests": {
+  "sea_hour": {
+   "name": "One More Hour",
+   "act": 2,
+   "order": 1190,
+   "giver": "peg",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "See yon? That's the Midnight. Ninja cruiser. Longest secret in the Nowt Sea, and she's parked where everyone can see her.",
+    "She's took folk aboard all day. There's trouble down the coast and they're coming out in owt that floats. Now there's a kite going round her. A little paper one. It won't go away.",
+    "Captain wants strong arms and won't say why. I row. Tha pushes. Fair?"
+   ],
+   "accept": "Row me out.",
+   "decline": "I get seasick.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "cruiser",
+     "text": "Take Peg's boat from the end of the jetty and climb the Midnight's stair to her deck.",
+     "track": "Get aboard the Midnight",
+     "say": [
+      "A deck as long as a street, a castle on it, and seven griffins asleep in the middle of the road."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "halyard",
+     "text": "Find Captain Halyard at the foot of the castle.",
+     "track": "Talk to Captain Halyard",
+     "say": [
+      "You came. Good. Look up. Two seats in that kite, and I count seven heads.",
+      "No flags, no horn, no way to talk to us. It has been round us eleven times. That is not an attack. That is somebody asking.",
+      "Watch the deck. I think they are trying to drop us a word."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "note",
+     "place": "cruiser",
+     "text": "Watch the kite. Something will be dropped on the deck: catch it before the wind does.",
+     "track": "Read what the kite drops",
+     "say": [
+      "Halyard reads it twice, folds it very small and puts it inside the coat."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "halyard",
+     "text": "Ask Captain Halyard what the Midnight will do.",
+     "track": "Ask the Captain",
+     "say": [
+      "My orders say nothing lands here. My orders were not looking up when they were written.",
+      "Those griffins cost more than this ship. Verna will tell you so. Put every one of them over the side.",
+      "I'll turn her into the wind and give them all the speed she has. Clear me a deck."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "griffins",
+     "place": "cruiser",
+     "text": "Push all seven griffins overboard before the kite runs out of wind. Walk into one to shove it, or press E for a big heave.",
+     "track": "Clear the deck of griffins",
+     "say": [
+      "The deck is clear. Verna is counting heads in the water and swearing at each by name."
+     ]
+    },
+    {
+     "do": "sea",
+     "what": "landed",
+     "place": "cruiser",
+     "text": "The kite is coming in over the stern. Get hold of it before it runs out of ship.",
+     "track": "Catch the kite",
+     "say": [
+      "It stops. For a moment nobody on the whole ship says anything. Then everybody does."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "binh",
+     "text": "Speak to the one who flew it.",
+     "track": "Talk to the flier",
+     "say": [
+      "I am Binh. A major, until this morning. This is Lan. These five are ours. Please, let them have some water first.",
+      "I had never landed on a ship. I had never seen one so close. But I had one hour of wind and seven people, so I did not think about it long.",
+      "You moved all of that, for us. I saw it from up there. I will tell them about it when they are old enough to believe me."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "halyard",
+     "text": "Go back to Captain Halyard. The crew are passing a hat round.",
+     "track": "See the Captain about the hat",
+     "say": [
+      "The crew are passing a hat for them. New coats, a roof, somewhere to start. Nobody has to. Everybody has.",
+      "There'll be questions about the griffins. I shall say I looked the other way. I did, too. I was looking at the kite."
+     ],
+     "choices": [
+      [
+       "Put in 200 garlic.",
+       "gave",
+       [
+        "gold>=200"
+       ]
+      ],
+      [
+       "Shake Binh's hand instead.",
+       "hand"
+      ]
+     ],
+     "reply": {
+      "gave": [
+       "That's a month of rent and a decent pan. They'll not know who it was from. I will."
+      ],
+      "hand": [
+       "You've a good grip. The whole ship saw what it was for."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "They're ship's company now, all seven. Peg will find them a place ashore, and I have put the kite where we can all see it.",
+    "Take your pay. And if anyone asks, the griffins were like that when you got here."
+   ],
+   "reward": {
+    "gold": 1200,
+    "xp": {
+     "agility": 900,
+     "guard": 600
+    },
+    "mats": {
+     "tonic": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:sea_hour=gave",
+      "You shoved seven griffins off the ninja cruiser Midnight so that Major Binh could land a paper kite with Lan and five children in it. You put 200 garlic in the hat."
+     ]
+    ],
+    "else": "You shoved seven griffins off the ninja cruiser Midnight so that Major Binh could land a paper kite with Lan and five children in it, and you shook the Major's hand."
+   }
+  }
+ },
+ "npcs": {
+  "peg": "Peg Coble",
+  "halyard": "Captain Halyard",
+  "verna": "Verna Mews",
+  "binh": "Major Binh"
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {
+  "peg": {
+   "if": [
+    [
+     "quest:sea_hour",
+     "Them bairns have named me boat. It were called Boat. Now it's called Admiral Biscuit."
+    ],
+    [
+     "quest:a1_stair",
+     "Sea's that way. Tha can't miss it. Folk have tried."
+    ]
+   ],
+   "else": "Nowt out there for thee yet. Get thi knees brown first."
+  },
+  "halyard": {
+   "if": [
+    [
+     "quest:sea_hour",
+     "There was a letter about the griffins. I have framed it. It is very rude."
+    ]
+   ],
+   "else": "Mind the edge. We don't do railings. It was a point of principle, and then it was a budget."
+  },
+  "verna": {
+   "if": [
+    [
+     "quest:sea_hour",
+     "All seven came back. Big Brenda bit the cook. I'd do it again tomorrow. Don't tell Brenda."
+    ],
+    [
+     "active:sea_hour",
+     "They can swim. They can FLY. They just can't be arsed. So shove low, shove hard, and mind the end with the opinions."
+    ]
+   ],
+   "else": "Seven griffins, one shovel. Ask me what I do all day."
+  },
+  "binh": "The little one asks every morning if we may go round again. I tell him: we have landed. This is what it was for."
+ }
+}

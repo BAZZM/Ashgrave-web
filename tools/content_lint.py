@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "quests_sea", "rig", "art", "cutscenes", "loot", "groups", "dungeons"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -24,7 +24,7 @@ RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin",
             "hobb", "ketch", "dunn", "tyler", "kayleigh", "daz",
             "hetty", "maryjane", "butterfield", "wesley", "missus", "prior", "agnes", "kyle", "titus", "nell", "baz", "scrawl", "nipper", "shipton", "shep", "jenny", "tup", "currer", "ellis", "acton", "branwell", "cath",
             "tick", "dot", "bob", "joss"]
-STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race"}
+STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race", "sea"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
 CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
@@ -86,7 +86,7 @@ def main():
         if not (isinstance(fl, list) and all(isinstance(k, str) for k in fl)):
             err("%s.json: \"$float\" must be a list of key names" % name)
         walk(d[name], "", name)
-    quest_files = FILES[5:18]
+    quest_files = FILES[5:19]
     if (DATA / (ACT3 + ".json")).exists():
         quest_files = quest_files + [ACT3]
         try:
@@ -227,7 +227,7 @@ def main():
                 err("%s: quest %s is also in %s" % (name, qid, all_quests[qid]))
             all_quests[qid] = name
         lore |= set(d[name].get("lore", {}))
-    npcs = quests["npcs"]
+    npcs = {**quests["npcs"], **d["quests_road"].get("npcs", {}), **d["quests_sea"].get("npcs", {})}  # the last two come with the east's pack
     for who in quests.get("npc_show", {}):
         if who not in npcs:
             err("quests: npc_show names %s, which is not in npcs" % who)
@@ -266,6 +266,8 @@ def main():
                     err("%s: lamps wants n, a whole number from 1 to 10" % st)
                 if s.get("do") == "escort" and s.get("place") not in land_places:
                     err("%s: escort: place %r is not a place of land.gd" % (st, s.get("place")))
+                if s.get("do") == "sea" and s.get("what") not in ("note", "griffins", "landed"):
+                    err("%s: sea: %r is not something sea_deck.gd says has happened" % (st, s.get("what")))
                 if s.get("do") == "race" and s.get("rival") not in ("dot", "bob", "joss", "long_dot", "long_bob", "long_joss"):
                     err("%s: race: rival %r is not one of dot, bob, joss" % (st, s.get("rival")))
                 if s.get("do") == "open" and s.get("chest") not in CACHES:

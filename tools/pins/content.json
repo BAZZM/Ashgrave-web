@@ -30885,6 +30885,7 @@
     }
    },
    "NOTICE": [11.0, 8.0, 5.0, 0.0],
+   "NOT_HERE": ["flag:sea_drawn=1"],
    "PLACES": [
     {
      "id": "smith",
@@ -31528,6 +31529,61 @@
      "type": "spot"
     },
     {
+     "id": "quay_fire",
+     "label": "Quay Fire",
+     "pos": "Vector2(626.0, 262.0)",
+     "r": 3.0,
+     "type": "brazier"
+    },
+    {
+     "id": "quay",
+     "label": "Robbin' Hood's Quay",
+     "pos": "Vector2(636.0, 268.0)",
+     "r": 4.0,
+     "type": "spot",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "peg",
+     "label": "Peg Coble",
+     "pos": "Vector2(633.0, 265.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "cruiser",
+     "label": "The Midnight",
+     "pos": "Vector2(697.0, 279.0)",
+     "r": 7.0,
+     "type": "spot",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "halyard",
+     "label": "Captain Halyard",
+     "pos": "Vector2(704.5, 278.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "verna",
+     "label": "Verna Mews",
+     "pos": "Vector2(703.5, 286.0)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
+     "id": "binh",
+     "label": "Major Binh",
+     "pos": "Vector2(694.40002, 261.5)",
+     "r": 2.5,
+     "type": "npc",
+     "when": ["flag:sea_drawn=1"]
+    },
+    {
      "id": "desk",
      "label": "The Writing Desk",
      "pos": "Vector2(500.0, -4.0)",
@@ -31645,6 +31701,7 @@
    "PROVE": "Vector2(26.0, -62.0)",
    "PROVE_R": 20.0,
    "PROVE_Y": 1.35,
+   "QUAY": "Vector2(632.0, 268.0)",
    "ROADS": [
     ["Vector2(0.0, 20.0)", "Vector2(0.0, -210.0)"],
     ["Vector2(0.0, 16.0)", "Vector2(60.0, -3.0)", "Vector2(100.0, -3.0)", "Vector2(126.0, -14.0)"],
@@ -31691,6 +31748,16 @@
      "Vector2(490.0, 320.0)",
      "Vector2(516.0, 308.0)",
      "Vector2(524.0, 302.0)"
+    ],
+    [
+     "Vector2(524.0, 302.0)",
+     "Vector2(540.0, 305.0)",
+     "Vector2(549.0, 291.0)",
+     "Vector2(562.0, 285.0)",
+     "Vector2(574.0, 276.0)",
+     "Vector2(592.0, 275.0)",
+     "Vector2(606.0, 268.0)",
+     "Vector2(638.0, 268.0)"
     ],
     ["Vector2(328.0, -28.0)", "Vector2(318.0, -70.0)", "Vector2(300.0, -100.0)", "Vector2(292.0, -114.0)"],
     [
@@ -31747,6 +31814,8 @@
    "SCAR_END": -182.0,
    "SCAR_HALF": 7.0,
    "SCAR_Y": 1.5,
+   "SHIP": "Vector2(702.0, 268.0)",
+   "SHIP_DECK": 9.0,
    "SHORE_COLOR": "Color(0.3529, 0.3216, 0.2196, 1.0)",
    "SPA": "Vector2(330.0, 62.0)",
    "SPA_R": 38.0,

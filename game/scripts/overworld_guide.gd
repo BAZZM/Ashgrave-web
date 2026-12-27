@@ -118,6 +118,8 @@ static func _at_place(id: String, quest_id: String, label := "") -> Dictionary:
 	var pl := _place(id)
 	if pl.is_empty():
 		return {}
+	if pl.pos.x > 650.0 and float(Run.data.ow_x) < 650.0:
+		pl = _place("quay")  # aboard the Midnight: first to the boat
 	return {"quest": quest_id, "pos": pl.pos, "label": label if label != "" else str(pl.label), "r": float(pl.get("r", 3.0))}
 
 
@@ -171,7 +173,7 @@ static func goal() -> Dictionary:
 					if not src.is_empty():
 						return src
 			return _npc(Quests.step_to(st), id)
-		"reach", "escort":
+		"reach", "escort", "sea":
 			return _at_place(str(st.place), id)
 		"race":
 			return _at_place("nab_post" if str(st.rival).begins_with("long_") else "nab_clock", id)
