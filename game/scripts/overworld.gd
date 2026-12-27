@@ -84,8 +84,10 @@ var loot: Variant
 var sfx: Sfx
 ## Jamsheed (jamsheed.gd) while he is about, else null. Not a node: loaded on a region change's roll or by --jamsheed=now.
 var jam: RefCounted
-## Neil the Seal (neil.gd, in the east's pack), once that pack is here.
+## Neil the Seal (neil.gd, in the east's pack) while he has something to do, else null: his script is let go of, and
+## `neil_rest` says when to load it again: at the time `until`, or with the hero within `near` of `at`.
 var neil: RefCounted
+var neil_rest := {"until": 0.0, "at": Vector2.INF, "near": 0.0, "told": -1}
 ## War mode (war.gd), or null in the story. Its scripts are loaded only when War is picked on the title (war_pick) or
 ## by `--autoplay=war`; the scene is loaded again for it, with a fresh character and the story save left alone.
 var war: RefCounted
@@ -616,8 +618,9 @@ func _process(delta: float) -> void:
 		_booky_t = 0.0
 		booky.refresh()
 		if neil != null:
-			neil.tick()
-		elif terrain.east() and ResourceLoader.exists("res://scripts/neil.gd"):
+			if not neil.tick():
+				neil = null
+		elif (Time.get_unix_time_from_system() >= neil_rest.until or neil_rest.at.distance_to(Vector2(hero_pos.x, hero_pos.z)) < neil_rest.near) and terrain.east() and ResourceLoader.exists("res://scripts/neil.gd"):
 			neil = load("res://scripts/neil.gd").new(self)
 	_save_t += delta
 	if _save_t > 5.0:

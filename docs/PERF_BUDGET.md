@@ -462,6 +462,8 @@ new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
 loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
 rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
+His script is loaded only while he has something to do (the hero within 140 m, or a new slot): kept, it cost the phone tier
+0.2 MB at every stop, and the forest has less than that to spare (dev reads 67.2 to 67.9 of 68).
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

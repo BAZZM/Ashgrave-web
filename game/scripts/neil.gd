@@ -8,7 +8,9 @@ extends RefCounted
 ## it stands him, gives him the FIGHT prompt and the mark on the map, and runs the duel. neil_figure.gd is his body.
 ## NEILSEAL ARMOUR (items.json `neilseal_*`): every win gives a piece, one the hero does not have while there is one.
 ##
-## overworld.gd makes one of these once the pack is here and ticks it once a second. Test: `--neil=here` (or `?neil=here`)
+## overworld.gd makes one of these once the pack is here and ticks it once a second, until tick() says there is nothing to
+## do (the hero is far off, or has beaten him); then it lets go of all this, which a phone has no memory to spare for, and
+## makes a new one when `neil_rest` says so. Test: `--neil=here` (or `?neil=here`)
 ## lays him down by the hero, `--neil=x,z` at a spot, `--neil=slot:N` where slot N has him. Check: `neil` (neil_bot.gd).
 
 const ID := "neil"
@@ -17,10 +19,11 @@ const SLOT := 1200
 const HEARD := 95.0
 ## He does not leave for his next spot while the hero is this near.
 const HOLD := 60.0
+## Further off than this he needs no script; nearer than WAKE he does again.
+const REST := 170.0
+const WAKE := 140.0
 ## Open ground he needs round him.
 const ROOM := 2.6
-
-static var _told := -1
 
 var ow: Overworld
 var at := Vector2.INF
@@ -87,10 +90,12 @@ static func fits(p: Vector2) -> bool:
 	return high - low < 1.1
 
 
-## Once a second, while the land runs and no duel is on (overworld.gd).
-func tick() -> void:
-	if off() or ow.war != null or ow.duel != null or not ow.started:
-		return
+## Once a second, while the land runs and no duel is on (overworld.gd). False: nothing to do until `ow.neil_rest`.
+func tick() -> bool:
+	if off() or ow.war != null:
+		return _rest(INF)
+	if ow.duel != null or not ow.started:
+		return true
 	if bot != null:
 		bot.tick()
 	_age += 1
@@ -107,9 +112,9 @@ func tick() -> void:
 	if now != slot and not (_down and me.distance_to(at) < HOLD):
 		_move(now, me)
 	if _beaten():
-		return
-	if _told != slot and Run.data.tutorial_done and _age > 12:
-		_told = slot
+		return bot != null or _rest((slot + 1) * float(SLOT))
+	if ow.neil_rest.told != slot and Run.data.tutorial_done and _age > 12:
+		ow.neil_rest.told = slot
 		Run.captions.append("Word on the road: Neil the Seal is asleep somewhere in %s." % Land.BIOMES[Land.biome(at.x, at.y)].name)
 	if not _down and ow.mover.chunks_ready(Vector3(at.x, 0.0, at.y)):
 		_lie_down()
@@ -119,6 +124,18 @@ func tick() -> void:
 		Run.captions.append("Snoring, loud enough to feel in your boots. It comes from the %s." % way)
 	if _down:
 		_offer()
+	if me.distance_to(at) > REST and ow.neil_rest.told == slot and bot == null:
+		if _down:
+			_stand(false)
+		return _rest((slot + 1) * float(SLOT), at)
+	return true
+
+
+func _rest(until: float, near := Vector2.INF) -> bool:
+	ow.neil_rest.merge({"until": until, "at": near, "near": WAKE}, true)
+	if ow._bot != "":
+		print("NEIL rest slot=%d far=%s" % [slot, near != Vector2.INF])
+	return false
 
 
 func _beaten() -> bool:
