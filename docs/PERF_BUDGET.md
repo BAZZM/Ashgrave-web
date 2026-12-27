@@ -448,7 +448,7 @@ Saltcote, Brimstone Rocks and Malhollow. It is not part of the first download. T
 every tier, and `overworld_terrain.gd` `east()` mounts it; a chunk that needs one of its builders (any east of
 `Land.STRID_X - 8`) waits for it and is built the frame it arrives, so a hero who starts or lands there sees bare ground
 for a moment at worst. If the fetch fails the page tries again every five seconds. Off the web the files are in the one
-pack. `budget` reads its size ("fetched in the background", limit 0.05 MB gzip).
+pack. `budget` reads its size ("fetched in the background", limit 0.07 MB gzip).
 
 The core pack is full (2.60 MB). A new region's builder script goes in `EAST_FILES`, loaded only through
 `overworld_terrain.gd`'s loaders, which return null until the pack is here; nothing in the core pack may `preload` a
@@ -458,6 +458,10 @@ file of it (the files in it may preload each other and the core). The test robot
 25 Dec 2026: the pack also holds one data file, `data/quests_road.json` (the walked-out, docs/story/ROAD_EAST.md; 8 KB
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
+
+27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
+loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
+rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 

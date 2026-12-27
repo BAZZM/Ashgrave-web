@@ -135,6 +135,12 @@ Test arguments: `--questfoe=gaz,king` (or `all`) stands those rows whatever the 
 taking Spare where asked; `--boss-view=S` and `--boss-hold=S` hold for pictures. `node tools/check.js bosses` is the
 scenario (BOSS_SHOTS=DIR saves the pictures).
 
+`still: true` keeps a foe from turning to face the hero as they come near.
+
+**Neil the Seal (`neil.json`).** `foe` is a row of this kind and `table` a loot table (below). `neil.gd` puts both in
+with `foes.json` and `loot.json` when he is met, and writes `at` itself: his spot is random and changes with the clock.
+The file is in the east's pack. Its `one_of` is cut to the pieces of the set the hero still lacks before each win.
+
 ## Group fights (`groups.json`)
 
 Fights with more than one foe (`docs/GROUP_FIGHTS.md`). Read by `duel_roles.gd` (`plays`), `land.gd` `party_for` and

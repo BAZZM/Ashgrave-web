@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "game" / "data"
-FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons"]
+FILES = ["items", "crafting", "skills", "foes", "quests", "quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", "quests_road", "rig", "art", "cutscenes", "loot", "groups", "dungeons", "neil"]
 # Act 3 (docs/story/ACT3_PLAN.md): its quest file is read when it is there (the game runs without it), and until it is,
 # the Act 3 ids of quests.json `main` point at nothing yet.
 ACT3 = "quests_act3"
@@ -102,6 +102,10 @@ def main():
             err("%s: not a file tools/content_lint.py knows; add it to FILES" % p.name)
     if bad:
         return report()
+    # Neil the Seal (neil.gd) puts his own row and table in with these when he is met; his body is neil_figure.gd, not the rig's.
+    # He has no place of his own, so the check of places is given one.
+    d["foes"]["quest"]["neil"] = dict(d["neil"]["foe"], place=next(iter(d["foes"]["quest"].values()))["place"])
+    d["loot"]["tables"]["neil"] = d["neil"]["table"]
 
     items, craft, skills, foes, quests = d["items"], d["crafting"], d["skills"], d["foes"], d["quests"]
     tables = ["weapons", "armour", "ranged", "spells"]
@@ -348,7 +352,7 @@ def rig(r, items, foes):
         part(h["ranged"].get(iid), "hero.ranged." + iid)
     for k in ("back_blade", "spell", "coal"):
         part(h.get(k), "hero." + k)
-    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
+    want = list(foes["wild"]) + list(foes.get("roaming", {})) + [k for k, f in foes.get("quest", {}).items() if "as" not in f and k != "neil"] + ["%s%d" % (k, t) for k in ("guardian", "elite", "lesser") for t in range(1, 6)] + ["npc_" + n for n in RIG_NPCS]
     for key in want:
         if key not in r["figures"]:
             err("rig: figures has no row for %s" % key)

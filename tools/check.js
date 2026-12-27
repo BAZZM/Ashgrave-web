@@ -1811,6 +1811,52 @@ scenario('bosses', 'the quest foes of Act 3: each of the six stands at its place
   return { ok, notes };
 }, true);
 
+// ---- 4b5. Neil the Seal (neil.gd, data/neil.json; neil_bot.gd for his places and his clock, boss_bot.gd for the fight).
+// He lies down by the hero, FIGHT starts his duel, the win lays a piece of NEILSEAL ARMOUR on the ground and he is gone;
+// he stays away while the slot lasts and lies somewhere else in the next. NEIL_SHOTS=DIR takes his pictures.
+scenario('neil', 'Neil the Seal: 144 slots each have him on open ground all over the land; he stands, FIGHT starts his duel, the win drops a piece of his armour; he is away until the next slot and then somewhere else', async (ctx) => {
+  const shots = process.env.NEIL_SHOTS || '';
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('neil', shots ? { width: 817, height: 645, dpr: 1 } : undefined);
+  if (shots) c.look = 'cel';
+  c.stopRe = /^NEILBOT end/;
+  const args = ['--start=act3', '--autoplay=gather', '--neil=here', '--neil-bot', '--boss-bot=neil'];
+  if (shots) args.push('--boss-hold=5', '--boss-view=5');
+  await c.start(ctx.base, args, [relay.url]);
+  let taken = 0;
+  const end = Date.now() + 240 * 1000;
+  while (Date.now() < end && !c.find(/^NEILBOT end/) && !c.errors.length) {
+    await sleep(250);
+    const due = shots ? c.lines.filter((l) => /^(BOSS (shot|view)|NEILBOT next standing)/.test(l)) : [];
+    if (taken < due.length) {
+      await sleep(1500);
+      fs.mkdirSync(shots, { recursive: true });
+      await c.page.screenshot({ path: path.join(shots, `neil-${++taken}.png`) }).catch(() => {});
+    }
+  }
+  const a = parseBoss(c.lines);
+  const of = (what) => ((a[what] || {}).neil || [])[0] || {};
+  const [me, du, dn] = [of('meet'), of('duel'), of('done')];
+  const survey = lineOf(c.lines, /^NEILBOT survey/) || 'no survey';
+  const away = lineOf(c.lines, /^NEILBOT away/) || 'no line';
+  const next = lineOf(c.lines, /^NEILBOT next/) || 'no line';
+  const loot = lineOf(c.lines, /^LOOT .*neilseal_/) || 'no line';
+  const rows = [
+    ['two days of slots', 'bad=0, 8 regions or more', survey, /bad=0 /.test(survey) && Number((/regions=(\d+)/.exec(survey) || [])[1]) >= 8],
+    ['he stands, FIGHT on him', 'near=q_neil_* prompt=FIGHT standing=1', `near=${me.near} prompt=${me.prompt} standing=${me.standing}`, String(me.near).startsWith('q_neil_') && me.prompt === 'FIGHT' && me.standing === '1'],
+    ['his own duel', 'Neil_the_Seal guardian slams>=1', `${du.name} ${du.kind} slams=${du.slams} hp=${du.hp}`, du.name === 'Neil_the_Seal' && du.kind === 'guardian' && Number(du.slams) >= 1],
+    ['won: gone, a kill', 'left=0 kills=1', `left=${dn.left} kills=${dn.kills}`, dn.left === '0' && dn.kills === '1'],
+    ['a piece of NEILSEAL ARMOUR', 'LOOT ... neilseal_*', loot, /neilseal_/.test(loot)],
+    ['away for the rest of the slot', 'standing=0', away, /standing=0$/.test(away)],
+    ['somewhere else in the next', 'standing=1 moved>=20', next, /standing=1 /.test(next) && Number((/moved=(\d+)/.exec(next) || [])[1]) >= 20],
+  ];
+  const notes = errorNotes([c]);
+  await c.close();
+  const ok = notes.length === 0 && rows.every((r) => r[3]);
+  for (const [label, spec, got, good] of rows) notes.push(`${good ? 'ok ' : 'BAD'} ${label}: ${got}  (spec ${spec})`);
+  return { ok, notes };
+}, true);
+
 // ---- 4c. world agility on the real paths: `--autoplay=gather --agility-real`. Nothing is cleared;
 // the hero is put in a tree, a rock, a house and the tower base, slid along a house wall, dashed at
 // obstacles, run through a duel next to an obstacle, and the manual Unstuck is tried. Slices of
@@ -2162,7 +2208,8 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.05 },
+  // 27 Dec 2026 (Neil the Seal): the east's pack 0.05 -> 0.07; his scripts, body and armour's icons are in it (0.055 read). Not part of the first download.
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
