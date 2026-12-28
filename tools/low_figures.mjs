@@ -139,7 +139,7 @@ const at = path.join(LOW, 'index.json');
 const old = fs.existsSync(at) ? JSON.parse(fs.readFileSync(at, 'utf8')) : {};
 if (process.argv.includes('--check')) {
   const late = files.filter((f) => !old[f] || old[f].of !== hash(fs.readFileSync(path.join(DIR, f))));
-  const gone = Object.keys(old).filter((f) => !files.includes(f));
+  const gone = Object.keys(old).filter((f) => /^mod_/.test(f) && !files.includes(f));  // the weapons' are tools/low_weapons.py's
   console.log(late.length + gone.length ? `${late.length} pieces need a light copy, ${gone.length} are gone: run node tools/low_figures.mjs (${[...late, ...gone].slice(0, 8).join(', ')})` : `up to date: ${files.length} pieces`);
   process.exit(late.length + gone.length ? 1 : 0);
 }
@@ -147,6 +147,7 @@ const { MeshoptSimplifier: simp } = await import('meshoptimizer');
 await simp.ready;
 fs.mkdirSync(LOW, { recursive: true });
 const index = {};
+for (const f of Object.keys(old)) if (!/^mod_/.test(f)) index[f] = old[f];  // the lighter weapons (tools/low_weapons.py) stay
 const sum = [0, 0, 0, 0];
 for (const f of files) {
   const b = fs.readFileSync(path.join(DIR, f));

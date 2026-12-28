@@ -1254,3 +1254,11 @@ after (0.58 MB less on both tiers, at every stop). The biggest holders after it:
 If this room is used up too, the next step is to hold a region's quest file as text and read it when the hero is in that
 part of the land or has one of its quests open. That needs a short row per quest kept always (title, giver, order, lore)
 for the journal, the story's lore list and `overworld_booky.gd`, which go through every quest.
+
+### Lighter weapons on phones (28 Dec)
+
+A weapon's every material is a surface and a draw call. Three Ruin knights in view, each with a pole axe (5 surfaces)
+and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 of 165. `tools/low_weapons.py` writes
+`models/low/wpn_pole_axe.glb` and `wpn_shield_keeper_tall.glb` with 2 surfaces each (small parts take the colour of the
+part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
+those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
