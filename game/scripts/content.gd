@@ -68,7 +68,9 @@ static func _read(name: String) -> Dictionary:
 	for k in raw.get("$float", []):
 		floats[k] = true
 	raw.erase("$float")
-	return _typed(raw, floats, false)
+	var t: Dictionary = _typed(raw, floats, false)
+	_alikes = {}
+	return t
 
 
 ## JSON as the engine parses it (every number a float) to the game's types, read-only all the way down.
@@ -81,7 +83,7 @@ static func _typed(v: Variant, floats: Dictionary, as_float: bool) -> Variant:
 			for x in v:
 				a.append(_typed(x, floats, as_float))
 			a.make_read_only()
-			return a
+			return _alike(a, a)
 		TYPE_DICTIONARY:
 			if v.size() == 1 and v.has("$color"):
 				var c: Variant = v["$color"]
@@ -94,10 +96,25 @@ static func _typed(v: Variant, floats: Dictionary, as_float: bool) -> Variant:
 			for k in v:
 				d[_one(k)] = _typed(v[k], floats, floats.has(k))
 			d.make_read_only()
-			return d
+			return _alike(d, d.values())
 		TYPE_STRING:
 			return _one(v) if (v as String).length() <= SHARE else v
 	return v
+
+
+## The one kept copy of a small table or list in a file: a colour, a drop's odds, a pose. All are read-only, so alike ones can
+## be the same one. Only those that hold no other table are looked up (docs/PERF_BUDGET.md, "Shared words in the data").
+static var _alikes := {}
+static func _alike(v: Variant, held: Array) -> Variant:
+	if held.size() > 12:
+		return v
+	for x in held:
+		if x is Array or x is Dictionary:
+			return v
+	var k := var_to_bytes(v)
+	if not _alikes.has(k):
+		_alikes[k] = v
+	return _alikes[k]
 
 
 ## The one kept copy of a short text. The parser gives every "do", "say" and "level" in a file a buffer of its own, at

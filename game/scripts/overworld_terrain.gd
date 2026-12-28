@@ -408,7 +408,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if centre.x < Land.X_MIN - 30.0 or centre.x > Land.X_MAX + 30.0:
-		job.steps = []
+		job.steps = [[STEP_NAB]] if centre.x > 0.0 else []  # out at sea: only the sea
 	return job
 
 

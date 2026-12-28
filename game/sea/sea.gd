@@ -2,19 +2,23 @@ extends Node3D
 
 ## The ninja cruiser Midnight, Robbin' Hood's Quay and the boat between them, with the people who stand there and the quest
 ## One More Hour (docs/NINJA_CRUISER.md; its words are data/quests_sea.json). Put in the land by sea_gate.gd and taken down by
-## it. The decks, jetty and stair are ground (land.gd `deck`), so walking needs nothing from here; what stands on them is in the
+## it. Fishing is sea_fish.gd's, riding a griffin sea_fly.gd's and the other ship sea_rival.gd's. The decks, jetty and stair are ground (land.gd `deck`), so walking needs nothing from here; what stands on them is in the
 ## way through `solids`. What moves on the deck (the griffins, the kite) is sea_deck.gd's.
 
 const Solids := preload("res://scripts/solids.gd")
 const Kit := preload("res://scripts/overworld_kit.gd")
 const Parts := preload("res://sea/sea_kit.gd")
 const Deck := preload("res://sea/sea_deck.gd")
+const Fish := preload("res://sea/sea_fish.gd")
+const Fly := preload("res://sea/sea_fly.gd")
+const Rival := preload("res://sea/sea_rival.gd")
 
 const QUEST := "sea_hour"
 const D := Land.SHIP_DECK
 ## Where the boat lies at either end, and the way it is rowed between them.
 const BERTHS := {"quay": Vector3(654.0, 0, 272.0), "ship": Vector3(683.5, 0, 306.5)}
 const ROW_S := 7.0
+const HERRING := 7
 ## Where people stand: [who, place, turn].
 const CREW := [["peg", Vector2(633, 265), 1.2], ["halyard", Vector2(704.5, 278), 1.57], ["verna", Vector2(703.5, 286), 1.9]]
 const ASHORE := Vector2(628.5, 272.0)   # the family, once they have a place on land
@@ -22,6 +26,9 @@ const HANDS := [Vector2(692, 276), Vector2(691, 262), Vector2(705, 249)]
 
 var ow: Node3D
 var deck: Node3D
+var fish: Node3D
+var fly: Node3D
+var rival: Node3D
 var ents: Array = []
 var solids: Array = []
 var manual := false        # a robot steps this itself (tick)
@@ -35,12 +42,15 @@ var _to := Vector3.ZERO
 var _look := 0.0
 var _hung: Variant = null  # the chunk that holds `ents` now
 var _aboard := false
+var _over := false         # on the Illumination's deck
+var _whistle: Dictionary = {}
 var _family: Node3D
 var _home := false         # the family is ashore
 var _paid := false
 
 
 func _ready() -> void:
+	_teach()
 	var ship := Node3D.new()
 	ship.position = Vector3(Land.SHIP.x, 0, Land.SHIP.y)
 	add_child(ship)
@@ -87,13 +97,32 @@ func _ready() -> void:
 	deck = Deck.new()
 	deck.sea = self
 	add_child(deck)
+	fish = Fish.new()
+	fish.sea = self
+	add_child(fish)
+	fly = Fly.new()
+	fly.sea = self
+	add_child(fly)
 	_home = done()
 	_house()
+	_watch()
+
+
+## The captain of the Illumination joins the tables of foes and loot, whose files are in the full core pack (as sea_kit.gd's
+## people join rig.json's): copies with her in them take their places.
+static func _teach() -> void:
+	for t: Array in [["foes", "quest", "foe"], ["loot", "tables", "loot"]]:
+		var file: Dictionary = Content.file(t[0])
+		if not (file[t[1]] as Dictionary).has("npc_maud"):
+			file = file.duplicate()
+			file[t[1]] = (file[t[1]] as Dictionary).merged(Quests.opt("quests_sea", t[2]))
+			Content._files[t[0]] = file
 
 
 ## The pack may be let go of: nothing of it is left in the chunks.
 func leave() -> void:
 	_unhang()
+	fly.leave()
 	for k: String in ["race_lines", "race_marks"]:
 		ow.remove_meta(k)
 	if _row >= 0.0:
@@ -131,9 +160,13 @@ static func done() -> bool:
 	return Quests.cond("quest:" + QUEST)
 
 
-## The number of the step the quest stands at: -1 not taken, 99 done.
+## The number of the step a quest of the sea stands at: -1 not taken, 99 done.
+static func stage(id: String) -> int:
+	return 99 if Quests.cond("quest:" + id) else int(Quests.state(id).get("step", 0)) if Quests.active(id) else -1
+
+
 static func at() -> int:
-	return 99 if done() else int(Quests.state(QUEST).get("step", 0)) if Quests.active(QUEST) else -1
+	return stage(QUEST)
 
 
 static func passed(what: String) -> void:
@@ -160,6 +193,10 @@ func tick(delta: float) -> void:
 	else:
 		_boat.position.y = Land.WATER_Y + 0.05 * sin(ow._t * 1.3)
 	deck.tick(delta)
+	fish.tick(delta)
+	fly.tick(delta)
+	if rival != null:
+		rival.tick(delta)
 
 
 ## What stands here belongs to the chunk the hero is in, so that the land's own code finds it wherever they are aboard; what is
@@ -168,11 +205,11 @@ func _hang() -> void:
 	var c: Vector2i = ow.terrain._chunk_of(ow.hero_pos)
 	for k: Vector2i in ow._chunks:
 		var ch: Dictionary = ow._chunks[k]
-		if not ch.has("sea"):
-			ch["sea"] = true
-			for s: Array in solids:
+		if int(ch.get("sea", 0)) < solids.size():
+			for s: Array in solids.slice(int(ch.get("sea", 0))):
 				if ow.terrain._chunk_of(Vector3(s[0], 0, s[1])) == k:
 					ch.solids.append(s)
+			ch["sea"] = solids.size()
 	var here: Variant = ow._chunks.get(c)
 	if here != null and (_hung == null or not is_same(here, _hung)):
 		_unhang()
@@ -188,13 +225,34 @@ func _unhang() -> void:
 	_hung = null
 
 
-## Things that follow the quest and not the clock.
+## `ents` has changed.
+func _relist() -> void:
+	if _hung != null:
+		_unhang()
+		_hang()
+
+
+## Things that follow the quests and not the clock.
 func _watch() -> void:
-	var on: bool = ow.hero_pos.x > 684.0 and ow.hero_pos.y > 6.0
-	if on != _aboard:
+	if fly.on:
+		return
+	var far: bool = ow.hero_pos.x > 700.0 and ow.hero_pos.z < 190.0
+	var on: bool = ow.hero_pos.x > 684.0 and ow.hero_pos.y > 6.0 and not far
+	if on != _aboard or far != _over:
 		_aboard = on
-		if on:
-			ow.hud.announce("The Midnight", 2600)
+		_over = far
+		if on or far:
+			ow.hud.announce("The Midnight" if on else "The Illumination", 2600)
+	if rival == null and stage("sea_wings") == 99:
+		rival = Rival.new()
+		rival.sea = self
+		add_child(rival)
+		solids.append_array(rival.solids)
+	if stage("sea_catch") == 0 and Run.mat("herring") >= HERRING:
+		passed("herring")
+	_derek(far)
+	deck.verbs()
+	fish.verbs()
 	var side := "ship" if ow.hero_pos.x > 670.0 else "quay"
 	if _row < 0.0 and side != _boat_at:  # come another way (fast travel, a fall): the boat is where you are
 		_boat_at = side
@@ -236,6 +294,47 @@ func _house() -> void:
 		_unhang()
 		_hang()
 	ow._collect_ents()
+
+
+## Once he is the hero's to ride he is where they are: at once on the other ship (there is no other way off it), and for a
+## whistle on the quay.
+func _derek(far: bool) -> void:
+	if not fly.trusted():
+		return
+	var g: Dictionary = deck.flock[0]
+	if g.state != "stand":
+		return
+	var here := "far" if far else "ship" if ow.hero_pos.x > 670.0 else "quay"
+	if here == "far" and fly.side != "far":
+		fly.side = "far"
+		deck._put(g, Vector3(722, 7.0, 127), PI)
+		deck._again()
+	elif here == "ship" and fly.side != "ship":
+		fly.side = "ship"
+		deck._fly_home(g)
+		deck._gone(g)
+	var want: bool = here == "quay" and fly.side != "quay"
+	if want and _whistle.is_empty():
+		_whistle = _spot("sea_whistle", Vector2(643.0, 269.4), "WHISTLE", _call_derek)
+		_whistle.label = "Whistle for Derek"
+		_relist()
+	elif not want and not _whistle.is_empty():
+		if _hung != null:
+			_hung.ents.erase(_whistle)
+		ents.erase(_whistle)
+		_whistle = {}
+		ow._collect_ents()
+
+
+func _call_derek() -> void:
+	var g: Dictionary = deck.flock[0]
+	if g.state != "stand":
+		return
+	Sfx.ui("bell")
+	Run.captions.append("You whistle. Out on the ship, somebody sighs like a bellows.")
+	fly.side = "quay"
+	deck._gone(g)
+	deck._fly_home(g, Vector3(646.5, 1.2, 269.3))
 
 
 # ---------------------------------------------------------------- the boat
