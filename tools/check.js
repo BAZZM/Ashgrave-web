@@ -606,9 +606,9 @@ scenario('procs', 'a weapon\'s procs (docs/GEAR_EFFECTS.md, "Procs"): every one 
   runs.push(versus);
   return { ok: runs.every((r) => r.ok), notes: runs.flatMap((r) => r.notes) };
 });
-// Every single boss's trick between its blows (docs/BOSS_ACTS.md), answered rightly by the robot, and six answered wrongly.
+// Every single boss's trick between its blows (docs/BOSS_ACTS.md), answered rightly by the robot, and nine answered wrongly.
 // A fight stops at the first line that says how it went; one with no line by its end failed. Two at a time.
-scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance and the stoop, each answered; six answered wrongly', async (ctx) => {
+scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, the bow, the stuck maul, the bolts, the Regent\'s orders, the tide, the breath, the verse, the grave, the ledger, the rocks, the dance, the stoop, the snore, the lights and the big finish, each answered; nine answered wrongly', async (ctx) => {
   const tower = (n) => ['--kind=guardian', `--floor=${n}`, '--skills=25'];
   const wild = (id, lv = 30) => [`--wild=${id}`, `--skills=${lv}`];
   const runs = [
@@ -616,6 +616,8 @@ scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, th
     ['breath', 'right', wild('gaz')], ['ledger', 'right', wild('jamsheed')], ['dance', 'right', wild('dancing_bear')], ['stoop', 'right', wild('peregrine', 40)],
     ['legged', 'right', wild('rombald'), 'perfect'], ['verse', 'right', [...wild('precentor'), '--botmiss=0']], ['grave', 'right', wild('king', 35)],
     ['tide', 'wrong', [...wild('abbess', 45), '--botmiss=0.97']],
+    ['snore', 'right', [...tower(1), '--act=snore']], ['lights', 'right', [...tower(1), '--act=lights']], ['flash', 'right', [...tower(1), '--act=flash']],
+    ['snore', 'wrong', [...tower(1), '--act=snore']], ['lights', 'wrong', [...tower(1), '--act=lights']], ['flash', 'wrong', [...tower(1), '--act=flash']],
     ['toll', 'wrong', tower(1)], ['bow', 'wrong', tower(2)], ['bolts', 'wrong', tower(4)], ['says', 'wrong', tower(5)], ['breath', 'wrong', wild('gaz')], ['dance', 'wrong', wild('dancing_bear')],
   ];
   const rows = [];
@@ -626,7 +628,7 @@ scenario('boss-acts', 'the bosses\' own tricks (docs/BOSS_ACTS.md): the toll, th
       const want = new RegExp(`^ACT ${act} ${how}\\b`);
       let r;
       for (let go = 0; go < 2; go++) {  // the fight's own dice can end it before the trick comes: once more
-        const own = makeContext(ctx.base);  // closed with its fight: nineteen pages left open slow the last ones down
+        const own = makeContext(ctx.base);  // closed with its fight: two dozen pages left open slow the last ones down
         try { r = await solo(own.ctx, { args: [`--autoplay=${bot || 'x'}`, '--botmiss=0.2', ...args, `--acts=${how}`], finish: new RegExp(`${want.source}|^RESULT `), seconds: 90, verify: (lines) => (lines.some((l) => want.test(l)) ? null : 'no such line') }); } finally { await own.cleanup(); }
         if (r.ok) break;
       }
@@ -2475,7 +2477,8 @@ const BUDGET = {
   // House's four modelled pieces. The pack is fetched only when a hall is first entered.
   // 28 Dec 2026, owner's yes ("Yes for both", 12:19 UTC): the first download 2.60 -> 2.75 MB (PR 190) and the halls 0.30 -> 0.36 MB (PRs 200 and 201). The east 0.22: the cities thread's raise (DECISIONS.md).
   // 28 Dec 2026 (the merge with PRs 191, 195, 197 and the bands): the east 0.22 -> 0.25 (0.230 read). Claude's pick; background fetch.
-  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.00, deskTotal: 19.90, halls: 0.36, east: 0.25, sea: 0.80 },
+  // 28 Dec 2026 (PR 199's wayside oddities modelled in Blender with PR 208's roof creatures): the land pack 1.00 -> 1.25 (1.143 read), desktop total 19.90 -> 20.15. Desktop tier only. Claude's pick.
+  download: { pack: 2.75, engine: 9.00, total: 11.90, addon: 8.00, land: 1.25, deskTotal: 20.15, halls: 0.36, east: 0.25, sea: 0.80 },
   // 27 Dec 2026: sea_<hash>.wasm (the ninja cruiser Midnight, its griffins and quay, and since 28 Dec the wool barge and the kraken: 0.80) is fetched on every tier the first time a hero comes
   // near the Nowt Sea, so it is not in `total`. 0.55 for one modelled ship and what stands on it (0.46). docs/PERF_BUDGET.md, "The sea's pack".
   // 28 Dec 2026 (the cities, PR 191): the east's pack 0.07 -> 0.14; the seven east quest files moved into it from the core pack.
@@ -3325,6 +3328,53 @@ scenario('towns-quests', 'quest bot walks the six quests of Hawton\'s Tup Mart a
       (set !== 'sign' || !!c.find(/^TOFFQ choice city_how_edition sign$/));
     ok = ok && good;
     notes.push(`${set}, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ` (no TOFFQ DONE line within ${seconds}s)` : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
+// Round five of the cities (quests_city.json): Saltcote's Dye Wharf, both choices.
+scenario('wharf-quests', 'quest bot walks the three quests of Saltcote\'s Dye Wharf on a mid-game save, both choices', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const pick of [0, 1]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('full');
+    c.quality = 'full';
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=wharf', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=3\/3 fails=0$/) &&
+      !!c.find(new RegExp(`^TOFFQ choice city_wharf_stripes ${pick ? 'charge' : 'move'}$`));
+    ok = ok && good;
+    notes.push(`pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
+// Round five of the cities (quests_city.json): Toffley's Lido Bank, both choices.
+scenario('lido-quests', 'quest bot walks the three quests of Toffley\'s Lido Bank on a mid-game save, both choices', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const pick of [0, 1]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('full');
+    c.quality = 'full';
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', '--questbot=lido', '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), 600);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(/^TOFFQ DONE quests=3\/3 fails=0$/);
+    ok = ok && good;
+    notes.push(`lido, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ' (no TOFFQ DONE line within 600s)' : ''}`);
     notes.push(...errorNotes([c]), ...bad.slice(0, 6));
     notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|duel|walked|DONE)/.test(l)));
     await c.close();

@@ -80,7 +80,10 @@ const WELLS := Vector2(268, 58)
 const BROOK := Vector2(386, 60)
 const CHAPEL := Vector2(368, -40)
 const TENTER := Vector2(442, -38)
-const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1]]
+## The third quarters, on the Wharr's two banks (docs/CITIES.md, "Round five"): Toffley's Lido Bank and Saltcote's Dye Wharf.
+const LIDO := Vector2(286, 22)
+const DYEWHARF := Vector2(442, 4)
+const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1], [LIDO, 11.0, 0.8], [DYEWHARF, 14.0, 0.8]]
 const BRIM_X := 460.0
 const BRIM := Vector2(540, -4)
 const BRIM_R := 46.0
@@ -204,6 +207,10 @@ const ROADS := [
 	# the rim road up to the Tup Mart's ring.
 	[Vector2(300, 300), Vector2(288.5, 300), Vector2(280.5, 295.5)],
 	[Vector2(500, 315.385), Vector2(500.5, 305.5)],
+	# Lido Bank's (docs/CITIES.md): from the bridge's foot along the Wharr, between the water and the manor's bank.
+	[Vector2(322, 30), Vector2(316.4, 26.8), Vector2(314.6, 23), Vector2(300, 23.8), Vector2(293.6, 23.6)],
+	# The Dye Wharf's (docs/CITIES.md, "Round five"): down from the crag road's fork, round the elflamp by it.
+	[Vector2(436, -22), Vector2(434.8, -16), Vector2(438, -7), Vector2(440, 0)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -380,6 +387,9 @@ const PLACES := [
 	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
 	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
 	{"id": "toff_board", "type": "board", "pos": Vector2(400.5, 64.7), "label": "Brook Street Notices", "r": 2.5},
+	{"id": "lido", "type": "spot", "pos": Vector2(281.8, 25.0), "label": "The Lido Plunge", "r": 4.0},
+	{"id": "olive", "type": "npc", "face": Vector2(294, 26), "pos": Vector2(290.9, 22.0), "label": "Olive Plunkett", "r": 2.5},
+	{"id": "horace", "type": "npc", "face": Vector2(294, 26), "pos": Vector2(293.5, 20.2), "label": "Horace Parkin", "r": 2.5},
 	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
 	{"id": "chapel", "type": "spot", "pos": Vector2(366, -44.6), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
 	{"id": "enoch", "type": "npc", "pos": Vector2(371.4, -43.8), "label": "Brother Enoch", "r": 2.5},
@@ -393,6 +403,9 @@ const PLACES := [
 	# Where the cities' three fights are (docs/CITIES.md, "The three fights"); each foe stands a few steps off its place.
 	{"id": "chair_rank", "type": "spot", "pos": Vector2(294, 79), "label": "The Bath-chair Rank", "r": 3.5},
 	{"id": "knock_rest", "type": "spot", "pos": Vector2(457, -59), "label": "The Knocker's Rest", "r": 3.5},
+	{"id": "wharf_vats", "type": "spot", "pos": Vector2(448.6, 4.0), "label": "The Dye Wharf", "r": 3.5},
+	{"id": "mordant", "type": "npc", "face": Vector2(440, 0), "pos": Vector2(444.2, 3.5), "label": "Dolly Mordant", "r": 2.5},
+	{"id": "bywater", "type": "npc", "face": Vector2(440, 0), "pos": Vector2(435.8, 5.2), "label": "Walt Bywater", "r": 2.5},
 	{"id": "mayoring", "type": "spot", "pos": Vector2(408, 104), "label": "The Mayor-making", "r": 4.0},
 	# PROVISIONAL (round three, docs/CITIES.md): Hawton's Tup Mart and Inkpen Yard; the builder's positions replace these.
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.

@@ -274,6 +274,7 @@ func interact() -> void:
 				"chair_rank": Run.captions.append("A bath chair, a red blanket and a tin cup. The wheels have been oiled for speed.")
 				"knock_rest": Run.captions.append("A rack of poles, longest at the back. The slate says 3, 3, 3, 3 and 3.")
 				"mayoring": Run.captions.append("A ballot box and a throne on a pallet. The banner says VOTE. It doesn't say for whom. It doesn't need to.")
+				"wharf_vats": Run.captions.append("Three vats, three gutters, three stripes down the Wharr. The fish have started taking sides.")
 				"desolation": Run.captions.append("The Valley of Desolation. A waterfall, dead pines and a hermit who reckons it's quite homely.")
 		"station":
 			ow.hud.open_craft(e.skill)

@@ -70,7 +70,7 @@ HALL_FILES = ("scripts/dungeon", "scripts/duel_laws.gd", "scenes/hall.tscn", "da
 # once the pack is here. arms_wear.gd is loaded by run.gd `wear()`.
 EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "scripts/overworld_brim.gd", "scripts/overworld_cove.gd",
               "scripts/overworld_edge.gd", "scripts/edge_walk.gd", "scripts/overworld_nab.gd", "scripts/nab_race.gd", "scripts/war_tales.gd",
-              "scripts/world_hud_journal.gd", "scripts/world_hud_tally.gd", "scripts/world_hud_lands.gd", "scripts/scroll_slips.gd", "data/faces.json", "data/scroll.json",  # the quest page and the tally: world_hud.gd `_scroll_here()`
+              "scripts/world_hud_journal.gd", "scripts/world_hud_lands.gd",  # the scroll: world_hud.gd `_scroll_here()`; its tally (world_hud_tally.gd) and words (faces.json, scroll.json) are core, where there is room
               "scripts/neil.gd", "scripts/neil_figure.gd", "scripts/foreman_figure.gd", "scripts/neil_help.gd", "data/neil.json", "data/quests_neil.json", "art/icon_neilseal_hood.webp", "art/icon_neilseal_armour.webp", "art/icon_neilseal_shield.webp",
               "scripts/arms_wear.gd",  # generated armour (docs/ARMS.md): run.gd `wear()` is null until the pack is here
               "scripts/elflamps.gd",  # the lamp trees of every road; loaded by overworld.gd
@@ -79,15 +79,14 @@ EAST_FILES = ("scripts/overworld_strid.gd", "scripts/overworld_salt.gd", "script
               "scripts/sea_gate.gd",  # the Nowt Sea's water, and what fetches SEA_FILES
               "scripts/overworld_tcity.gd", "scripts/overworld_scity.gd", "scripts/overworld_hcity.gd", "scripts/overworld_board.gd", "data/quests_toff.json", "data/quests_strid.json", "data/quests_salt.json", "data/quests_brim.json",
               "data/quests_cove.json", "data/quests_edge.json", "data/quests_nab.json", "data/quests_city.json", "data/quests_elf.json",  # quests.gd EAST
-              "scripts/overworld_high.gd",  # who lives at the top of each climb (their quests: LAND_FILES)
               "scripts/overworld_shots.gd",  # overworld.gd `shots`: bows and spells on the land (its bows' tricks, overworld_bows.gd, are core: no room here)
               "scripts/butts.gd", "scripts/butts_board.gd", "data/quests_butts.json",  # the archery ground: overworld_shots.gd `butts`
               "scripts/duel_bows.gd",  # the same tricks in a duel
               "scripts/roof_shots.gd",  # overworld_shots.gd in the tower and the halls: world_hud.gd `roof`
               "data/quests_road.json", "data/quests_sea.json")  # the walked-out and the sea: quests.gd `road()` reads them once the pack is here
-# What else goes in the land's pack, which only the desktop tier fetches: the quests of who lives at the top of each climb
-# (overworld_high.gd draws them on that tier alone, and the east's pack has no room for their words).
-LAND_FILES = ("data/quests_high.json", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json")  # and the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
+# What else goes in the land's pack, which only the desktop tier fetches: who lives at the top of each climb
+# with their quests (overworld_high.gd draws them on that tier alone), the lines the scroll says in play (overworld.gd `slips`),
+LAND_FILES = ("data/quests_high.json", "scripts/overworld_high.gd", "scripts/scroll_slips.gd", "scripts/homecoming.gd", "data/homecoming.json", "scripts/world_hud_famous.gd", "data/famous.json")  # the scroll's page of famous things, and who comes to live in Ballusbag, with their banners (scroll_slips.gd)
 # The ninja cruiser Midnight and all that happens aboard: a pack of its own, sea_<hash>.wasm, which the page fetches on every tier
 # the first time a hero comes near that coast (scripts/sea_gate.gd; docs/PERF_BUDGET.md, "The sea's pack").
 SEA_DIR = "sea/"

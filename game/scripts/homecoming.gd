@@ -22,6 +22,7 @@ const ROW_X := 2.8
 const ROW := [9.0, 4.5, 0.0, -10.0, -14.5, -19.0]
 const HIGH := 5.2
 const CLOTH := Vector2(1.0, 3.1)
+const FAR := 130.0  # metres: farther off the row is not drawn
 const RIG := {"base": "rogue", "own_head": true, "face": 0.6, "skin": 1, "fire": "none", "head": 0.82, "bulk": 1.0, "tall": 0.98, "hunch": 6.0, "arm": 1.05,
 	"clash": 1.1, "parts": []}  # what the figure is before its clothes have come
 
@@ -42,10 +43,12 @@ func _init(owner_world: Overworld) -> void:
 	name = "Homecoming"
 	figures()
 	ow.add_child(self)
-	var i := 0
-	for b: String in Booky.REGIONS:
-		_pole(pole_at(i))
-		i += 1
+	var first := pole_at(0)
+	var at := Vector3(first.x, Land.walk_height(first.x, first.y), first.y)
+	_mesh(func(st: SurfaceTool) -> void:  # all of the row's bare poles in one
+		for i in Booky.REGIONS.size():
+			var p := pole_at(i)
+			_pole(st, Vector3(p.x, Land.walk_height(p.x, p.y), p.y) - at, signf(p.x)), at)
 	look()
 
 
@@ -158,17 +161,16 @@ func _mesh(make: Callable, at: Vector3) -> MeshInstance3D:
 	mi.mesh = st.commit()
 	mi.material_override = Kit.baked_mat()
 	mi.position = at
+	mi.visibility_range_end = FAR
 	add_child(mi)
 	return mi
 
 
-func _pole(p: Vector2) -> void:
-	var out := signf(p.x)
-	_mesh(func(st: SurfaceTool) -> void:
-		Town._box(st, Vector3(0, 0.2, 0), Vector3(0.5, 0.4, 0.5), Color("#69768F"))
-		Town._box(st, Vector3(0, HIGH * 0.5, 0), Vector3(0.11, HIGH, 0.11), Color("#4A3226"))
-		Town._box(st, Vector3(out * CLOTH.x * 0.5, HIGH - 0.25, 0), Vector3(CLOTH.x + 0.2, 0.07, 0.07), Color("#4A3226"))
-		Town._box(st, Vector3(0, HIGH + 0.08, 0), Vector3(0.2, 0.16, 0.2), Color("#D9A441")), Vector3(p.x, Land.walk_height(p.x, p.y), p.y))
+func _pole(st: SurfaceTool, at: Vector3, out: float) -> void:
+	Town._box(st, at + Vector3(0, 0.2, 0), Vector3(0.5, 0.4, 0.5), Color("#69768F"))
+	Town._box(st, at + Vector3(0, HIGH * 0.5, 0), Vector3(0.11, HIGH, 0.11), Color("#4A3226"))
+	Town._box(st, at + Vector3(out * CLOTH.x * 0.5, HIGH - 0.25, 0), Vector3(CLOTH.x + 0.2, 0.07, 0.07), Color("#4A3226"))
+	Town._box(st, at + Vector3(0, HIGH + 0.08, 0), Vector3(0.2, 0.16, 0.2), Color("#D9A441"))
 
 
 ## A tall cloth on the side away from the road, its land's sign in paper on both faces; it swings about its pole.

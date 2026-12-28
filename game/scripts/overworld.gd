@@ -654,7 +654,7 @@ func _process(delta: float) -> void:
 		if slips != null:
 			if duel == null:
 				slips.look()
-		elif not Look.lean() and hud._scroll_here():  # the phone tier has no memory to spare for it
+		elif not Look.lean() and hud._scroll_here() and Run.Quality.land():  # the phone tier has no memory to spare for it
 			slips = (load("res://scripts/scroll_slips.gd") as GDScript).new(self)
 		if neil != null:
 			if not neil.tick():

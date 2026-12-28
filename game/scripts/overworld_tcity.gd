@@ -1,5 +1,5 @@
 extends RefCounted
-## ---- Toffley's new quarters: Wells Road and Brook Street (docs/CITIES.md). In the east's pack; overworld_terrain.gd loads it for chunks near its pads
+## ---- Toffley's new quarters: Wells Road, Brook Street and Lido Bank (docs/CITIES.md). In the east's pack; overworld_terrain.gd loads it for chunks near its pads
 ## (STEP_TCITY) and calls build() once a chunk.
 ## Made as overworld_salt.gd makes Saltcote, with overworld_toff.gd's shapes: one mesh a chunk with its colours in the
 ## vertices, one more for lit panes and lanterns. Both tiers get the same solids; the desktop tier (Kit.dressed) adds the
@@ -48,12 +48,26 @@ const WELL := Vector2(405.6, 60.4)
 ## Lanterns on ropes over the street: x, from the shops' upper walls to a pole on the south side.
 const STRINGS := [380.6, 387.0, 393.4]
 
+## ---- Lido Bank (docs/CITIES.md, "Round five"), in a frame of its own (_bank): u along the river, v away from it, from Land.LIDO.
+const LIDO_TURN := -13.5
+const POOL_AT := Vector2(-1.5, -0.4)
+const POOL_R := Vector2(5.0, 3.1)
+const SPOUT := 0.4  # where the trough comes in, along the pool
+const STRIPES := [Color("#2B3868"), Color("#94382C"), Color("#A07C35")]  # what Saltcote's three vats put in the river
+## The changing huts, the screen's panels and the deckchairs: [u, v, turn in degrees (0: facing away from the river)].
+const HUTS := [[-9.6, 4.6, 143.0], [-6.9, 5.9, 160.0], [-4.0, 6.6, 172.0], [-1.1, 6.6, 184.0], [1.8, 6.0, 197.0]]
+const SCREENS := [[-5.9, -5.3, 14.0], [-3.6, -5.6, 0.0], [-1.3, -5.6, 0.0], [1.3, -5.6, 0.0], [3.6, -5.2, -16.0]]
+const CHAIRS := [[5.3, 2.7, 215.0], [6.5, 1.8, 235.0]]
+const WATCH := Vector2(4.8, -3.0)
+const STAND_AT := Vector2(9.4, -5.7)
+
 ## Lantern posts: [x, z, turn in degrees of the arm].
 const LAMPS := [[257.6, 52.4, 90], [279.6, 54.4, 90], [287.4, 55.2, 90], [272.6, 62.0, -90], [281.4, 63.2, -90], [290.2, 63.8, -90], [251.6, 60.8, -90],
-	[395.8, 65.2, 90], [404.4, 56.4, 180]]
+	[395.8, 65.2, 90], [404.4, 56.4, 180], [274.3, 21.9, 20], [291.6, 27.7, 200], [305.4, 20.8, -90]]
 ## Pines bent like bonsai: [x, z, size, turn in degrees, model of the desktop tier].
 const PINES := [[268.2, 37.6, 1.3, 30, "pine_tall"], [253.4, 50.6, 1.0, 200, "pine_low"], [283.6, 50.6, 1.0, 80, "pine_wind"], [251.0, 66.0, 1.1, 140, "pine_wind"],
-	[271.4, 71.4, 0.9, 250, "pine_low"], [289.6, 77.0, 1.2, 320, "pine_low"], [404.8, 69.6, 1.2, 60, "pine_low"], [371.4, 53.8, 1.1, 160, "pine_wind"], [383.0, 76.0, 1.1, 300, "pine_low"]]
+	[271.4, 71.4, 0.9, 250, "pine_low"], [289.6, 77.0, 1.2, 320, "pine_low"], [404.8, 69.6, 1.2, 60, "pine_low"], [371.4, 53.8, 1.1, 160, "pine_wind"], [383.0, 76.0, 1.1, 300, "pine_low"],
+	[271.5, 24.3, 1.2, 200, "pine_wind"], [289.5, 31.5, 1.0, 40, "pine_low"], [279.0, 14.2, 0.9, 300, "pine_low"]]
 ## Where two of the cities' fights are (docs/CITIES.md, "The three fights"): the parked bath chair of `chair_rank`, and the platform and the
 ## ballot box of `mayoring`. The foes stand clear of them.
 const CHAIR := Vector2(296.4, 81.0)
@@ -63,14 +77,16 @@ const BALLOT := Vector2(408, 104)
 const SETTS := [[261.6, 51.6, 12.8, 2.6], [259.6, 64.3, 3.2, 7.8], [258.6, 61.6, 5.8, 2.6], [273.2, 62.4, 7.8, 6.6], [374.0, 53.7, 19.5, 4.2], [377.0, 58.2, 25.0, 5.6], [396.8, 51.4, 6.8, 5.6], [388.0, 64.2, 7.6, 3.6],
 	[266.0, 54.2, 4.0, 1.4], [260.0, 59.1, 3.2, 2.5], [275.0, 60.2, 3.2, 2.2], [377.4, 63.9, 10.4, 1.9], [402.0, 58.6, 2.5, 4.8], [374.0, 45.2, 19.5, 2.1], [374.9, 58.3, 2.1, 2.4], [376.2, 60.7, 0.8, 1.6]]
 ## Worn paving along a road's line: [from, to, width].
-const RUNS := [[Vector2(252.6, 56.2), Vector2(290.4, 59.5), 3.6], [Vector2(367.0, 65.5), Vector2(375.8, 61.1), 4.8]]
+const RUNS := [[Vector2(252.6, 56.2), Vector2(290.4, 59.5), 3.6], [Vector2(367.0, 65.5), Vector2(375.8, 61.1), 4.8],
+	[Vector2(319.4, 28.4), Vector2(315.0, 24.0), 3.2], [Vector2(314.8, 23.8), Vector2(291.6, 23.6), 2.6], [Vector2(277.1, 24.0), Vector2(289.0, 26.8), 2.4], [Vector2(291.7, 19.1), Vector2(290.2, 25.7), 2.2]]
 ## Small things of the desktop tier (overworld_dress.gd `prop`): [kind, x, z, turn in degrees].
 const PROPS := [["bench", 274.0, 67.6, 40], ["bench", 280.2, 66.4, 280], ["toro", 263.0, 53.0, 0], ["toro", 273.4, 53.8, 0], ["toro", 258.6, 62.4, 0], ["toro", 264.6, 62.4, 0],
 	["barrel", 279.8, 73.4, 0], ["crate", 280.6, 74.4, 20], ["bench", 262.4, 42.4, 60], ["bench", 273.8, 42.6, 300],
 	["barrel", 376.6, 54.2, 0], ["crate", 379.0, 54.3, 8], ["sack", 387.0, 54.2, 0], ["sack", 387.7, 54.1, 50], ["barrel", 391.6, 54.2, 0], ["crate", 392.6, 54.4, 15],
 	["barrel", 403.0, 52.2, 0], ["crate", 396.9, 52.0, 12], ["sack", 381.0, 68.2, 20], ["crate", 376.6, 68.2, 20], ["crate", 377.3, 69.0, 50], 
 	["cart", 383.6, 71.6, 70], ["crate", 401.8, 70.6, 10], ["crate", 402.4, 71.8, 40], ["sack", 402.4, 69.6, 0],
-	["barrel", 376.8, 46.9, 0], ["crate", 384.7, 46.8, 10], ["sack", 388.4, 47.0, 0], ["sack", 389.1, 46.8, 60], ["bench", 392.4, 46.7, 180]]
+	["barrel", 376.8, 46.9, 0], ["crate", 384.7, 46.8, 10], ["sack", 388.4, 47.0, 0], ["sack", 389.1, 46.8, 60], ["bench", 392.4, 46.7, 180],
+	["toro", 277.6, 17.0, 0], ["toro", 293.2, 17.6, 0], ["bench", 278.0, 23.6, 150], ["barrel", 279.0, 27.4, 0], ["crate", 284.7, 29.2, 20]]
 
 
 ## Whether scatter may stand at `p` (the pads themselves are kept clear by overworld_terrain.gd).
@@ -84,6 +100,7 @@ static func build(_ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	var lamps := Toff._new()
 	_wells(chunk, rect, o, lamps)
 	_brook(chunk, rect, o, lamps)
+	_lido(chunk, rect, o, lamps)
 	for l in LAMPS:
 		if rect.has_point(Vector2(l[0], l[1])):
 			_lamp_post(chunk, o, lamps, _frame(l[0], l[1], l[2]))
@@ -449,12 +466,13 @@ static func _setts(rect: Rect2, o: Array) -> void:
 			return
 		var h := absf(sin(p.x * 12.9 + p.y * 78.2) * 43.7)
 		h -= floorf(h)
-		var y := Land.height(p.x, p.y)
+		var up := Vector3(Land.height(p.x - 1.0, p.y) - Land.height(p.x + 1.0, p.y), 2.0, Land.height(p.x, p.y - 1.0) - Land.height(p.x, p.y + 1.0)).normalized()
+		var g := Transform3D(Basis(Quaternion(Vector3.UP, up)), Toff._at(p.x, p.y) + Vector3.UP * minf(0.1, (1.0 - up.y) * 20.0))  # it lies to the slope, and over what the ground's triangles make of it
 		if fine:
-			Toff._box(o, Vector3(p.x, y - 0.15, p.y), Vector3(w + 0.4, 0.16, d + 0.4), EARTH, yaw + 0.3 * (h - 0.5), EARTH.lerp(Toff.TURF, 0.5 * h if edge else 0.1 * h))
+			Toff._block(o, _at(g, 0, -0.15, 0) * Transform3D(Basis(Vector3.UP, yaw + 0.3 * (h - 0.5)), Vector3.ZERO), w + 0.4, 0.16, d + 0.4, EARTH, 1.0, EARTH.lerp(Toff.TURF, 0.5 * h if edge else 0.1 * h))
 			if h < (0.2 if edge else 0.04):
 				return
-		Toff._box(o, Vector3(p.x, y - 0.12, p.y), Vector3(w - 0.09, 0.145 + 0.02 * h, d - 0.08), Toff.SLATE.darkened(0.25), yaw + 0.05 * (h - 0.5), Toff.SLATE.lerp(Toff.GRIT_LIT, 0.5 * h))
+		Toff._block(o, _at(g, 0, -0.12, 0) * Transform3D(Basis(Vector3.UP, yaw + 0.05 * (h - 0.5)), Vector3.ZERO), w - 0.09, 0.145 + 0.02 * h, d - 0.08, Toff.SLATE.darkened(0.25), 1.0, Toff.SLATE.lerp(Toff.GRIT_LIT, 0.5 * h))
 	for q in SETTS:
 		var nx := maxi(1, int(round(float(q[2]) / (1.6 if fine else 5.0))))
 		var nz := maxi(1, int(round(float(q[3]) / (1.2 if fine else 3.0))))
@@ -1115,3 +1133,313 @@ static func _ballot(chunk: Dictionary, o: Array, f: Transform3D) -> void:
 	Toff._block(o, _at(f, 0, 0.88, 0.22), 0.3, 0.24, 0.02, Toff.PAPER)
 	Toff._block(o, _at(f, 0, 0.95, 0.235), 0.1, 0.1, 0.02, Toff.RED)
 	_post_at(chunk, f.origin, 0.4)
+
+
+# ---------------------------------------------------------------- Lido Bank
+
+## A frame of Lido Bank: u along the river (it runs down +u), v away from it, on the ground there; `turn` in degrees from facing away from the river.
+static func _bank(u: float, v: float, turn := 0.0) -> Transform3D:
+	var p := Vector2(u, v).rotated(deg_to_rad(-LIDO_TURN)) + Land.LIDO
+	return _frame(p.x, p.y, LIDO_TURN + turn)
+
+
+static func _lido(chunk: Dictionary, rect: Rect2, o: Array, lamps: Array) -> void:
+	var here := func(u: float, v: float) -> bool:
+		var p := _bank(u, v).origin
+		return rect.has_point(Vector2(p.x, p.z))
+	if here.call(POOL_AT.x, POOL_AT.y):
+		_pool(chunk, o, lamps)
+	for i in HUTS.size():
+		var h: Array = HUTS[i]
+		if here.call(h[0], h[1]):
+			_hut(chunk, o, lamps, _bank(h[0], h[1], h[2]), i)
+	if here.call(STAND_AT.x, STAND_AT.y):
+		_bandstand(chunk, o, lamps, _bank(STAND_AT.x, STAND_AT.y, -14.0))
+	for i in SCREENS.size():
+		if here.call(SCREENS[i][0], SCREENS[i][1]):
+			_screen(chunk, o, _bank(SCREENS[i][0], SCREENS[i][1], SCREENS[i][2]), i)
+	for i in CHAIRS.size():
+		if here.call(CHAIRS[i][0], CHAIRS[i][1]):
+			_deckchair(chunk, o, _bank(CHAIRS[i][0], CHAIRS[i][1], CHAIRS[i][2]), i)
+	if here.call(WATCH.x, WATCH.y):
+		_watch(chunk, o, _bank(WATCH.x, WATCH.y, 250.0))
+
+
+## The plunge pool: an oval of coping stones one steps over, water to the shins, what the river brings in laid on it in three stripes; the
+## trough that feeds it with its wheel in the river, and the torii of the diving stage at the upstream end.
+static func _pool(chunk: Dictionary, o: Array, lamps: Array) -> void:
+	var fine: bool = Kit.dressed()
+	var f := _bank(POOL_AT.x, POOL_AT.y)
+	var a := POOL_R.x
+	var b := POOL_R.y
+	var n := 26 if fine else 14
+	for i in n:
+		var t := TAU * (i + 0.5) / n
+		var way := Vector2(-a * sin(t), b * cos(t))
+		var g := f * Transform3D(Basis(Vector3.UP, atan2(-way.y, way.x)), Vector3(a * cos(t), 0, b * sin(t)))
+		var l := way.length() * TAU / n
+		Toff._block(o, _at(g, 0, -0.5, 0), l + 0.14, 0.9 + 0.03 * (i % 3), 0.72, Toff.SLATE.darkened(0.06 * (i % 2)), 0.96, Toff.GRIT_LIT.lerp(Toff.PAPER, 0.1 * (i % 4)))
+		_solid(chunk, g, 0, 0, l, 0.6, -INF, 0.38)
+	# The water, ring by ring; the stripes start under the trough's lip, side by side, and trail off down the pool.
+	var y := 0.26
+	var deep := SPA.lerp(Toff.INDIGO, 0.45)
+	var rings := [0.0, 0.5, 0.8, 0.98] if fine else [0.0, 0.98]
+	for k in rings.size() - 1:
+		for i in n:
+			var c := deep.lerp(SPA.lightened(0.12), [0.0, 0.35, 0.8][k] if fine else 0.3)
+			var p: Array = []
+			for q in [[k, i], [k, i + 1], [k + 1, i + 1], [k + 1, i]]:
+				var t := TAU * float(q[1]) / n
+				p.append(f * Vector3(a * cos(t) * float(rings[q[0]]), y, b * sin(t) * float(rings[q[0]])))
+			Toff._quad(o, p[0], p[1], p[2], p[3], Vector3.UP, c, f * Vector3(0, -3, 0))
+	var m := 16 if fine else 8
+	for s in 3:
+		var last: Array = []
+		for i in m + 1:
+			var on := func(t: float) -> Vector3:
+				return Vector3(SPOUT + 0.34 * (s - 1) + 0.6 * t + (2.6 + 0.5 * s) * t * t, y + 0.012, -b + 0.55 + (3.4 - 0.55 * s) * sin(t * 1.9) + 0.16 * sin(t * 9.0 + s))
+			var t := float(i) / m
+			var side: Vector3 = ((on.call(t + 0.02) as Vector3) - (on.call(t - 0.02) as Vector3)).cross(Vector3.UP).normalized() * (0.17 + 0.1 * sin(PI * t)) * (1.0 - 0.75 * t * t)
+			var row := [f * ((on.call(t) as Vector3) - side), f * ((on.call(t) as Vector3) + side)]
+			if i > 0:
+				Toff._quad(o, last[0], last[1], row[1], row[0], Vector3.UP, STRIPES[s], f * Vector3(0, -3, 0))
+			last = row
+	# The trough on its trestles, from the wheel's top to the pool, and what runs in it.
+	var w0 := Vector3(SPOUT, 1.75, -b - 4.7)
+	var w1 := Vector3(SPOUT, 1.05, -b + 0.35)
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, f * (w0 + Vector3(s * 0.42, 0.1, 0)), f * (w1 + Vector3(s * 0.42, 0.1, 0)), 0.16, OAK)
+	Toff._bar(o, f * (w0 - Vector3.UP * 0.08), f * (w1 - Vector3.UP * 0.08), 0.2, OAK_LIT)
+	for s in 3:
+		var x := 0.23 * (s - 1)
+		Toff._bar(o, f * (w0 + Vector3(x, 0.02, 0)), f * (w1 + Vector3(x, 0.02, 0.1)), 0.22, STRIPES[s])
+		var p := w1 + Vector3(x, 0.02, 0.1)
+		for q in [Vector3(1.05 * x, -0.12, 0.26), Vector3(1.15 * x, -0.42, 0.45), Vector3(1.3 * x, y - w1.y - 0.12, 0.56)]:  # over the lip
+			var to: Vector3 = w1 + q + Vector3(0, 0, 0.1)
+			Toff._bar(o, f * p, f * to, 0.2, (STRIPES[s] as Color).lightened(0.14))
+			p = to
+	for t in [0.12, 0.5, 0.86]:
+		var c := w0.lerp(w1, t)
+		for s in [-1.0, 1.0]:
+			Toff._bar(o, f * Vector3(c.x + s * 0.75, -1.2 if t < 0.2 else -0.3, c.z), f * Vector3(c.x + s * 0.4, c.y + 0.3, c.z), 0.14, Toff.INK)
+		Toff._bar(o, f * (c + Vector3(-0.62, -0.18, 0)), f * (c + Vector3(0.62, -0.18, 0)), 0.13, Toff.INK)
+	var hub := f * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(SPOUT - 0.2, 0.15, -b - 6.1))
+	var spokes := 12 if fine else 8
+	for i in spokes:
+		var u := Vector2.from_angle(TAU * i / spokes) * 1.75
+		var v := Vector2.from_angle(TAU * (i + 1) / spokes) * 1.75
+		for x in [-0.4, 0.4]:
+			Toff._bar(o, hub * Vector3(x, u.y, u.x), hub * Vector3(x, v.y, v.x), 0.12, Toff.INK)
+			Toff._bar(o, hub * Vector3(x, 0, 0), hub * Vector3(x, u.y, u.x), 0.08, OAK)
+		Toff._block(o, hub * Transform3D(Basis(Vector3.RIGHT, -TAU * i / spokes), Vector3(0, u.y, u.x)), 0.9, 0.08, 0.5, OAK_LIT if i % 3 else Toff.RED)
+	Toff._bar(o, hub * Vector3(-1.0, 0, 0), hub * Vector3(1.0, 0, 0), 0.2, Toff.INK)
+	for x in [-0.95, 0.95]:
+		for s in [-1.0, 1.0]:
+			Toff._bar(o, hub * Vector3(x, -2.2, s * 0.9), hub * Vector3(x, 0.25, 0), 0.17, Toff.INK)
+	_stage(chunk, o, lamps, f)
+
+
+## The diving stage: a deck on red legs with stairs up its back, its board run out through a small torii that stands in the water.
+static func _stage(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D) -> void:
+	var x := -POOL_R.x + 1.3
+	for s in [-1.0, 1.0]:
+		var p := _at(f, x, -0.3, s * 1.45)
+		Toff._block(o, p, 0.62, 0.95, 0.62, Toff.INK, 0.9)
+		Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, -s * 0.045), Vector3(x, 0.0, s * 1.45)), 0.34, 4.6, 0.34, Toff.RED, 0.86)
+		_post_at(chunk, p.origin, 0.25)
+		# The lintel in two lifts to each side, so that it curls.
+		Toff._bar(o, f * Vector3(x, 4.62, 0), f * Vector3(x, 4.7, s * 1.35), 0.38, Toff.INK)
+		Toff._bar(o, f * Vector3(x, 4.7, s * 1.3), f * Vector3(x, 5.05, s * 2.45), 0.34, Toff.INK)
+		Toff._bar(o, f * Vector3(x, 4.36, 0), f * Vector3(x, 4.44, s * 2.0), 0.26, Toff.RED)
+		_lantern(o, lamps, f * Vector3(x, 3.02, s * 1.02), 0.2)
+	Toff._block(o, _at(f, x, 3.72, 0), 0.2, 0.24, 3.7, Toff.RED)
+	Toff._block(o, _at(f, x, 3.9, 0), 0.26, 0.56, 0.62, Toff.INK)
+	Toff._block(o, _at(f, x, 3.96, 0), 0.32, 0.44, 0.46, Toff.PAPER)
+	# The deck and the board, and what of the ground is left for the stairs to climb.
+	var top := 2.1
+	for i in 5:
+		Toff._block(o, _at(f, x - 2.75 + 0.5 * i, top - 0.14, 0), 0.47, 0.14, 2.3, OAK_LIT if i % 2 else OAK_LIT.darkened(0.12))
+	_solid(chunk, f, x - 1.75, 0, 2.5, 2.3, top - 0.25, top)
+	Toff._block(o, _at(f, x + 0.7, top - 0.06, 0), 3.4, 0.1, 0.72, Toff.PAPER.darkened(0.12))
+	Toff._block(o, _at(f, x + 2.3, top - 0.05, 0), 0.24, 0.11, 0.74, Toff.RED)
+	_solid(chunk, f, x + 0.7, 0, 3.4, 0.8, top - 0.2, top)
+	for u in [x - 2.8, x - 0.75]:
+		for s in [-1.0, 1.0]:
+			Toff._block(o, _at(f, u, -0.4, s * 1.0), 0.2, top + 0.3, 0.2, Toff.RED)
+			_post_at(chunk, f * Vector3(u, 0, s * 1.0), 0.12)
+			Toff._block(o, _at(f, u, top, s * 1.08), 0.12, 0.95, 0.12, Toff.INK)
+	for s in [-1.0, 1.0]:
+		for h in [0.5, 0.88]:
+			Toff._bar(o, f * Vector3(x - 2.85, top + h, s * 1.08), f * Vector3(x - 0.7, top + h, s * 1.08), 0.08, Toff.RED)
+		Toff._bar(o, f * Vector3(x - 2.8, 0.2, s), f * Vector3(x - 0.75, top - 0.3, s), 0.11, Toff.INK)
+	for i in 5:
+		var u := x - 3.3 - 0.5 * i
+		var h := top - 0.35 * (i + 1)
+		Toff._block(o, _at(f, u, h - 0.12, 0), 0.5, 0.12, 1.5, OAK_LIT)
+		_solid(chunk, f, u, 0, 0.5, 1.5, -INF, h)
+	for s in [-1.0, 1.0]:
+		Toff._bar(o, f * Vector3(x - 5.7, 0.15, s * 0.78), f * Vector3(x - 2.9, top - 0.05, s * 0.78), 0.2, Toff.INK)
+
+
+## A changing hut, its door to +z: striped boards, split cloth, its number in brush strokes, a curled roof. They are not the same height.
+static func _hut(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D, i: int) -> void:
+	var h := 2.45 + 0.28 * ((i * 2) % 3)
+	var w := 1.8
+	var tone: Color = [Toff.INDIGO.lightened(0.08), Toff.SLATE, Toff.RED.darkened(0.15), Toff.SLATE, Toff.INDIGO.lightened(0.08)][i]
+	Toff._block(o, _at(f, 0, -0.8, 0), w + 0.4, 0.98, w + 0.4, Toff.SLATE.darkened(0.15), 1.0, Toff.GRIT_LIT)
+	Toff._block(o, _at(f, 0, 0.18, 0), w, h - 0.18, w, PLASTER, 0.97)
+	_solid(chunk, f, 0, 0, w, w, -INF, h, 0.9)
+	var n := 5 if Kit.dressed() else 3
+	for s in [0, 1, 3]:
+		var e := _side(f, s)
+		for k in n:
+			if k % 2 == 0 and not (s == 0 and k == 2 and n == 5):
+				Toff._block(o, _at(e, w * ((k + 0.5) / n - 0.5) * 0.98, 0.18, w * 0.5 - 0.03), w / n - 0.02, h - 0.24, 0.07, tone, 0.98)
+	Toff._block(o, _at(f, 0, 0.18, w * 0.5 - 0.02), 1.0, 1.95, 0.1, Toff.INK)
+	_cloth(o, _at(f, 0, 2.05, w * 0.5 + 0.12), 0.98, 1.15, 2, [Toff.PAPER, Toff.PAPER.darkened(0.07)] if i != 1 else [Toff.INDIGO, Toff.INDIGO.lightened(0.1)])
+	for k in i + 1:  # one to five, as strokes
+		Toff._bar(o, f * Vector3(-0.26, 1.72 - 0.15 * k, w * 0.5 + 0.17), f * Vector3(0.26, 1.75 - 0.15 * k, w * 0.5 + 0.17), 0.055, Toff.INK if i != 1 else Toff.PAPER)
+	if i % 2 == 0:
+		_lantern(o, lamps, f * Vector3(0.72, 1.55, w * 0.5 + 0.2), 0.15)
+	_sweep(o, _at(f, 0, h, 0), w + 1.2, w + 1.2, 1.25 + 0.2 * (i % 2), 0.0 if i % 2 else 0.8, 0.5)
+	if i % 2:
+		_finial(o, f * Vector3(0, h + 1.4, 0), 0.4)
+
+
+## A panel of the timber screen between the bathers and the river, 2.3 wide: woven laths, or cloth with a wave on it.
+static func _screen(chunk: Dictionary, o: Array, f: Transform3D, i: int) -> void:
+	for s in [-1.0, 1.0]:
+		Toff._block(o, _at(f, s * 1.15, -0.8, 0), 0.17, 3.05, 0.17, Toff.INK)
+		Toff._block(o, _at(f, s * 1.15, 2.25, 0), 0.26, 0.2, 0.26, TILE_LIT, 0.2)
+	for y in [0.18, 1.95]:
+		Toff._block(o, _at(f, 0, y, 0), 2.3, 0.12, 0.12, Toff.INK)
+	if i % 2:
+		Toff._block(o, _at(f, 0, 0.3, 0), 2.1, 1.65, 0.04, Toff.PAPER.darkened(0.06))
+		for s in [-0.035, 0.035]:
+			var last := Vector3.ZERO
+			for k in 13:  # the river, as one brush stroke
+				var p := Vector3(-0.95 + 0.155 * k, 0.78 + 0.2 * sin(k * 0.95) * (1.0 - 0.05 * k) + 0.03 * k, s)
+				if k > 0:
+					Toff._bar(o, f * last, f * p, 0.17 - 0.011 * k, Toff.INDIGO)
+				last = p
+			Toff._lathe(o, f * Vector3(0.62, 1.3, s), [[0.0, 0.0], [0.17, 0.1], [0.17, 0.24], [0.0, 0.34]], 8, [Toff.RED], 0.3)
+	else:
+		var n := 9 if Kit.dressed() else 4
+		for k in n:
+			Toff._block(o, _at(f, 2.2 * ((k + 0.5) / n - 0.5), 0.3, 0.03 * (k % 2)), 2.2 / n - 0.05, 1.65, 0.05, [OAK, OAK_LIT, STRAW.darkened(0.25)][k % 3])
+	_solid(chunk, f, 0, 0, 2.3, 0.14, -INF, 1.9)
+
+
+## The bandstand: an eight-sided floor, red posts, a pagoda's two roofs. The band has gone; its instruments have not.
+static func _bandstand(chunk: Dictionary, o: Array, lamps: Array, f: Transform3D) -> void:
+	var fine: bool = Kit.dressed()
+	var r := 2.2
+	var turn := PI / 8.0  # a side, not a corner, to the front
+	Toff._lathe(o, f.origin, [[r + 0.4, -2.4], [r + 0.4, 0.16], [r + 0.1, 0.18], [r + 0.1, 0.36], [0.0, 0.36]], 16 if fine else 8, [Toff.SLATE.darkened(0.12), Toff.GRIT_LIT, Toff.INK, OAK_LIT])
+	for k in 4:
+		_solid(chunk, f * Transform3D(Basis(Vector3.UP, PI * 0.25 * k), Vector3.ZERO), 0, 0, (r + 0.1) * 2.0, (r + 0.1) * 0.8, -INF, 0.36)
+	Toff._block(o, _at(f, 0, -0.6, r + 0.5), 1.7, 0.72, 0.9, Toff.SLATE, 1.0, Toff.GRIT_LIT)  # its step
+	_solid(chunk, f, 0, r + 0.5, 1.7, 0.7, -INF, 0.12)
+	var on := func(k: int, rad: float, y: float) -> Vector3:
+		return f * Vector3(sin(PI * 0.25 * k + turn) * rad, y, cos(PI * 0.25 * k + turn) * rad)
+	for k in 8:
+		var p: Vector3 = on.call(k, r, 0.36)
+		Toff._block(o, Transform3D(f.basis, p), 0.22, 2.6, 0.22, Toff.RED, 0.94)
+		Toff._block(o, Transform3D(f.basis, p), 0.36, 0.22, 0.36, Toff.INK)
+		_post_at(chunk, p, 0.13)
+		Toff._bar(o, on.call(k, r, 2.86), on.call(k + 1, r, 2.86), 0.2, Toff.INK)
+		if k != 7:  # the side one goes in by
+			for y in [0.72, 1.12]:
+				Toff._bar(o, on.call(k, r, y), on.call(k + 1, r, y), 0.08, Toff.RED if y > 1.0 else Toff.INK)
+			var mid := ((on.call(k, r, 0) as Vector3) + (on.call(k + 1, r, 0) as Vector3)) * 0.5
+			var out := mid - f.origin
+			chunk.solids.append(Solids.box(mid.x, mid.z, atan2(out.x, out.z), 1.5, 0.08, -INF, f.origin.y + 1.1))
+		if k % 2:
+			_lantern(o, lamps, on.call(k, r + 0.45, 2.2), 0.18)
+	_eight(o, f, 2.95, 1.7, r + 1.15, 1.0, turn)
+	Toff._lathe(o, f.origin, [[1.05, 4.1], [1.05, 4.75], [0.0, 4.75]], 8, [Toff.PAPER, Toff.INK])
+	for k in 8:
+		Toff._bar(o, on.call(k, 1.06, 4.05), on.call(k, 1.06, 4.8), 0.12, Toff.RED)
+	_eight(o, f, 4.7, 1.6, 1.95, 0.0, turn)
+	_finial(o, f * Vector3(0, 6.2, 0), 0.7)
+	# The big drum on its side, with the band's fish on it; a tuba stood on its bell; stands with the one tune on each.
+	var d := f * Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.85, 1.02, -0.9))
+	var drum := Toff._new()
+	Toff._lathe(drum, Vector3.ZERO, [[0.0, -0.3], [0.62, -0.3], [0.66, -0.24], [0.62, 0.0], [0.66, 0.24], [0.62, 0.3], [0.0, 0.3]], 14 if fine else 8, [Toff.PAPER, Toff.BRASS, Toff.RED, Toff.RED, Toff.BRASS, Toff.PAPER])
+	Toff._add(o, drum, d)
+	Toff._bar(o, d * Vector3(-0.3, 0.32, 0.0), d * Vector3(0.22, 0.32, 0.0), 0.16, Toff.INK)
+	Toff._bar(o, d * Vector3(0.2, 0.32, 0.0), d * Vector3(0.36, 0.32, -0.16), 0.08, Toff.INK)
+	Toff._bar(o, d * Vector3(0.2, 0.32, 0.0), d * Vector3(0.36, 0.32, 0.16), 0.08, Toff.INK)
+	_post_at(chunk, d.origin, 0.4)
+	Toff._lathe(o, f * Vector3(1.0, 0.36, -0.8), [[0.46, 0.0], [0.3, 0.12], [0.15, 0.4], [0.11, 0.8], [0.2, 0.95], [0.2, 1.15], [0.0, 1.2]], 10 if fine else 6, [Toff.BRASS, Toff.BRASS, Toff.BRASS.darkened(0.15)])
+	Toff._bar(o, f * Vector3(1.14, 0.9, -0.8), f * Vector3(1.38, 1.0, -0.8), 0.1, Toff.BRASS)
+	Toff._bar(o, f * Vector3(1.38, 0.95, -0.8), f * Vector3(1.38, 1.5, -0.8), 0.1, Toff.BRASS)
+	Toff._bar(o, f * Vector3(1.38, 1.46, -0.8), f * Vector3(1.05, 1.5, -0.7), 0.08, Toff.BRASS)
+	_post_at(chunk, f * Vector3(1.0, 0, -0.8), 0.35)
+	for x in [-0.1, 1.45]:
+		var g := f * Transform3D(Basis(Vector3.UP, -0.4 * x), Vector3(x, 0.36, 0.35))
+		Toff._bar(o, g.origin, g * Vector3(0, 1.0, 0), 0.05, Toff.INK)
+		Toff._block(o, g * Transform3D(Basis(Vector3.RIGHT, -0.4), Vector3(0, 0.95, 0)), 0.46, 0.36, 0.03, Toff.PAPER)
+
+
+## An eight-sided roof from its eaves (y0, out to r) up to r1, steep at the top, its corners drawn up into horns.
+static func _eight(o: Array, f: Transform3D, y0: float, h: float, r: float, r1: float, turn: float) -> void:
+	var bands := 4 if Kit.dressed() else 2
+	var spot := func(k: float, t: float) -> Vector3:
+		var corner := absf(fposmod(k, 1.0) - 0.5) * 2.0  # 1 at a corner, 0 half way along a side
+		var a := PI * 0.25 * k + turn
+		var lift := 0.42 * pow(corner, 2.0) * (1.0 - t) * (1.0 - t)
+		var rad := lerpf(r, r1, t) * (lerpf(0.93, 1.0, corner) + 0.06 * corner * (1.0 - t))
+		return f * Vector3(sin(a) * rad, y0 + h * (0.25 * t + 0.75 * t * t) + lift, cos(a) * rad)
+	var mid := f * Vector3(0, y0 - 0.5, 0)
+	for k in 16:
+		var u := k * 0.5
+		var out: Vector3 = (spot.call(u + 0.25, 0.0) as Vector3) - f * Vector3(0, y0, 0)
+		for i in bands:
+			var t := float(i) / bands
+			var t1 := float(i + 1) / bands
+			Toff._quad(o, spot.call(u, t), spot.call(u + 0.5, t), spot.call(u + 0.5, t1), spot.call(u, t1), out + Vector3.UP * r, TILE if (i + k / 2) % 2 else TILE.lerp(TILE_LIT, 0.35), mid)
+			if k % 2 == 0:
+				Toff._bar(o, spot.call(u, t), spot.call(u, t1), 0.15, TILE_LIT)
+		var a: Vector3 = spot.call(u, 0.0)
+		var b: Vector3 = spot.call(u + 0.5, 0.0)
+		Toff._quad(o, a, b, b - Vector3.UP * 0.16, a - Vector3.UP * 0.16, out, TILE_LIT, mid)
+		Toff._tri(o, a - Vector3.UP * 0.16, b - Vector3.UP * 0.16, f * Vector3(0, y0 + 0.1, 0), Vector3.DOWN, Toff.INK.lightened(0.04), mid + Vector3.UP * 3.0)
+		if k % 2 == 0:
+			Toff._bar(o, a, a + (a - (spot.call(u, 0.25) as Vector3)).normalized() * 0.34 + Vector3.UP * 0.16, 0.12, TILE_LIT)
+
+
+## A deckchair, its sitter's feet to +z; striped, as the bathers are.
+static func _deckchair(chunk: Dictionary, o: Array, f: Transform3D, i: int) -> void:
+	for s in [-0.36, 0.36]:
+		Toff._bar(o, f * Vector3(s, 0.0, 0.62), f * Vector3(s, 1.12, -0.58), 0.07, OAK_LIT)
+		Toff._bar(o, f * Vector3(s * 0.9, 0.0, -0.55), f * Vector3(s * 0.9, 0.66, 0.5), 0.07, OAK)
+	for k in 5:
+		var x := 0.13 * (k - 2)
+		var c: Color = STRIPES[(k / 2 + i) % 3] if k % 2 == 0 else Toff.PAPER
+		var a := f * Vector3(x, 1.06, -0.54)
+		var b := f * Vector3(x, 0.32, -0.02)
+		for q in [[a, b], [b, f * Vector3(x, 0.6, 0.46)]]:
+			for s in [1.0, -1.0]:
+				var side := f.basis.x * 0.065
+				Toff._quad(o, q[0] - side, q[0] + side, q[1] + side, q[1] - side, f.basis * Vector3(0, 1, 0.4) * s, c, f * Vector3(0, 0.6 - 3.0 * s, 0))
+	_post_at(chunk, f.origin, 0.35)
+
+
+## The lifeguard's high chair, its back to the river's side: a ladder, a parasol of oiled paper, a ring nobody has thrown.
+static func _watch(chunk: Dictionary, o: Array, f: Transform3D) -> void:
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			Toff._bar(o, f * Vector3(x * 0.62, -0.3, z * 0.62), f * Vector3(x * 0.38, 2.0, z * 0.36), 0.13, Toff.PAPER.darkened(0.1))
+	for i in 4:
+		Toff._bar(o, f * Vector3(-0.56 + 0.04 * i, 0.35 + 0.42 * i, 0.56 - 0.05 * i), f * Vector3(0.56 - 0.04 * i, 0.35 + 0.42 * i, 0.56 - 0.05 * i), 0.09, Toff.RED)
+	Toff._block(o, _at(f, 0, 1.96, 0), 0.95, 0.12, 0.9, Toff.PAPER)
+	Toff._block(o, f * Transform3D(Basis(Vector3.RIGHT, -0.14), Vector3(0, 2.05, -0.4)), 0.9, 0.85, 0.09, Toff.RED)
+	Toff._bar(o, f * Vector3(0.0, 2.0, -0.5), f * Vector3(0.0, 4.3, -0.42), 0.08, Toff.INK)
+	Toff._lathe(o, f * Vector3(0, 3.7, -0.42), [[1.35, 0.0], [0.75, 0.32], [0.0, 0.56]], 12, [Toff.RED, Toff.PAPER])
+	Toff._lathe(o, f * Vector3(0, 3.69, -0.42), [[1.35, 0.0], [0.0, 0.5]], 12, [Toff.INK.lightened(0.08)])
+	for k in 10:  # the ring, hung on its side
+		var a := Vector2.from_angle(TAU * k / 10.0) * 0.36
+		var b := Vector2.from_angle(TAU * (k + 1.05) / 10.0) * 0.36
+		Toff._bar(o, f * Vector3(0.66, 1.25 + a.y, a.x), f * Vector3(0.66, 1.25 + b.y, b.x), 0.17, Toff.RED if k % 5 < 2 else Toff.PAPER)
+	_post_at(chunk, f.origin, 0.65)
