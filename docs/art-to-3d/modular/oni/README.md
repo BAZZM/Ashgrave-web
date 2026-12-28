@@ -450,4 +450,4 @@ More pieces of the wayside pack (`way_*`, packed by `tools/way_parts.py`), each 
 | Howarth Edge's stone lanterns | `way_lamp`, `way_lamp_fire`, `way_lamp_cloth` (the home one's) |
 | The fell race's coal sack | `way_sack` |
 
-About 14,000 triangles in all. No `_low`: phones keep the boxes.
+About 14,000 triangles in all. No `_low`: phones keep the boxes. Picture: `qc_mark_game.jpg`.
