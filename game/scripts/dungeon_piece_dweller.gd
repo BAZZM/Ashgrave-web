@@ -123,6 +123,11 @@ func _become(state: String) -> void:
 			Run.halls()["met"] = {}
 		Run.halls().met[id] = int(dg.Save.done(dg.id).get("clears", 0))
 	var gift := _pay() if state == "done" else ""
+	if state == "done":
+		# Kept for good, for the scroll's page of hall folk: this one was helped.
+		if not (Run.halls().get("paid") is Dictionary):
+			Run.halls()["paid"] = {}
+		Run.halls().paid[id] = 1
 	print("HALL dweller=%s state=%s ask=%s talks=%d%s%s" % [id, state, _ask().kind, _talks, " failed=1" if _failed else "", " gift=" + gift if gift != "" else ""])
 	store()
 	if state == "done":
