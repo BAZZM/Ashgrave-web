@@ -35,6 +35,13 @@ const WAYS := [
 	["moor", "The moor road", "ULDRU", [[403, 134.5, 169], [427, 144.4, -90], [416.2, 161.6, 28], [396.2, 181.4, -152], [368.7, 187.2, 28]]],
 ]
 
+## Nora's lamp: a sapling in Ballusbag, once her seed is planted (quests_elf.json, elf_wick; its flag says at which spot).
+## A row like those of WAYS, after the last of them; it is lit, saved and drawn the same, and is on no road.
+const SEED := 12
+const SEED_ROW := ["seed", "Nora's lamp", "UUDDLRLR"]
+const SEED_AT := {"gate": [40, 7.5, -157], "hearth": [-5, 15, 35]}
+const SEED_SIZE := 0.62
+
 const REACH := 3.4        # how near the trunk its sign can be drawn
 const SAFE_R := 9.0       # no foe comes for a hero this near a lit one
 const POOL := 4.6         # the light on the ground
@@ -77,6 +84,7 @@ var _began := 0
 var _beat := 0
 var _bad := 0.0
 var _all := false
+var _sown := "?"            # where Nora's seed is planted, as last seen
 var _signs := 0             # strokes seen (the robot's count)
 
 
@@ -90,8 +98,15 @@ func _init(world: Overworld) -> void:
 
 # ---------------------------------------------------------------- what is lit
 
+static func way_of(way: int) -> Array:
+	if way < SEED:
+		return WAYS[way]
+	var at_: Variant = SEED_AT.get(str(Run.data.flags.get("elf_wick", "")))
+	return SEED_ROW + [[at_] if at_ != null else []]
+
+
 static func row(way: int) -> Array:
-	return (Run.data.get("elflamps", {}) as Dictionary).get(WAYS[way][0], [])
+	return (Run.data.get("elflamps", {}) as Dictionary).get(way_of(way)[0], [])
 
 
 ## A saved number comes back from the browser as a float.
@@ -114,8 +129,8 @@ func _stands(p: Vector2) -> bool:
 func count(way: int) -> Array:
 	var n := 0
 	var of := 0
-	for i in (WAYS[way][3] as Array).size():
-		var t: Array = WAYS[way][3][i]
+	for i in (way_of(way)[3] as Array).size():
+		var t: Array = way_of(way)[3][i]
 		if lit(way, i):
 			n += 1
 			of += 1
@@ -136,6 +151,15 @@ func safe(p: Vector3) -> bool:
 
 func frame(delta: float) -> void:
 	var here := Vector2(ow.hero_pos.x, ow.hero_pos.z)
+	var sown := str(Run.data.flags.get("elf_wick", ""))
+	if sown != _sown:
+		if _sown != "?" and sown != "":  # planted just now: the land about it is built already
+			var p := Vector2(SEED_AT[sown][0], SEED_AT[sown][1])
+			var ch: Dictionary = ow._chunks.get(ow.terrain._chunk_of(Vector3(p.x, 0, p.y)), {})
+			if ch.has("elf"):
+				ch.obstacles.append(Vector3(p.x, p.y, GIRTH))
+		_sown = sown
+		_spot = Vector2.INF
 	_solid()
 	if here.distance_to(_spot) > 12.0:
 		_gather(here)
@@ -189,8 +213,8 @@ func _solid() -> void:
 			continue
 		ch.elf = true
 		var box := Rect2(ch.origin, Vector2(Land.CHUNK, Land.CHUNK))
-		for w: Array in WAYS:
-			for t: Array in w[3]:
+		for w in SEED + 1:
+			for t: Array in way_of(w)[3]:
 				if box.has_point(Vector2(t[0], t[1])) and _stands(Vector2(t[0], t[1])):
 					ch.obstacles.append(Vector3(t[0], t[1], GIRTH))
 
@@ -228,7 +252,7 @@ func stroke(d: String) -> void:
 	if at.is_empty():
 		return
 	_signs += 1
-	var sign_: String = WAYS[at.way][2]
+	var sign_: String = way_of(at.way)[2]
 	if d != sign_[drawn]:
 		drawn = 0
 		_bad = 1.0
@@ -251,7 +275,7 @@ func _cast() -> void:
 	var now: Array = row(way).duplicate()
 	if not _has(now, e.number):
 		now.append(e.number)
-	Run.data.elflamps[WAYS[way][0]] = now
+	Run.data.elflamps[way_of(way)[0]] = now
 	Run.train("sorcery", XP_TREE)
 	var key := "%d:%d" % [way, e.number]
 	if not _fly.is_empty():
@@ -265,28 +289,33 @@ func _cast() -> void:
 	_glow[key] = -9.0  # dark until the light has come
 	_spot = Vector2.INF  # it is no longer one to light
 	var c := count(way)
-	print("ELFLAMP lit way=%s n=%d of=%d" % [WAYS[way][0], c[0], c[1]])
+	print("ELFLAMP lit way=%s n=%d of=%d" % [way_of(way)[0], c[0], c[1]])
 	if c[0] < c[1]:
-		Run.captions.append("The elflamp wakes. %s: %d of %d lit." % [WAYS[way][1], c[0], c[1]])
+		Run.captions.append("The elflamp wakes. %s: %d of %d lit." % [way_of(way)[1], c[0], c[1]])
 	else:
 		_finish(way)
+	Quests.sync()  # a quest may have been waiting for it (step `elf`)
 	Run.save()
 
 
 ## The last of a road: the light runs along it. Paid once, whatever is built or cleared there later.
 func _finish(way: int) -> void:
 	_run = {"way": way, "t": -FLY - 0.5}
-	var paid: Array = Run.data.elflamps.get("paid", [])
-	if WAYS[way][0] in paid:
+	if way == SEED:  # hers: the light runs out from it through every lamp there is
+		ow.hud.announce("Nora's lamp is lit")
+		Sfx.ui("quest")
 		return
-	paid.append(WAYS[way][0])
+	var paid: Array = Run.data.elflamps.get("paid", [])
+	if way_of(way)[0] in paid:
+		return
+	paid.append(way_of(way)[0])
 	Run.data.elflamps["paid"] = paid
-	var pay: int = PAY_TREE * (WAYS[way][3] as Array).size()
+	var pay: int = PAY_TREE * (way_of(way)[3] as Array).size()
 	Run.data.gold += pay
 	Run.train("sorcery", XP_WAY)
-	ow.hud.announce("%s is lit" % WAYS[way][1])
+	ow.hud.announce("%s is lit" % way_of(way)[1])
 	Sfx.ui("quest")
-	Run.captions.append("Every elflamp on %s is lit. Folk who walk it leave you %d garlic. %d of %d roads." % [WAYS[way][1], pay, paid.size(), WAYS.size()])
+	Run.captions.append("Every elflamp on %s is lit. Folk who walk it leave you %d garlic. %d of %d roads." % [way_of(way)[1], pay, paid.size(), WAYS.size()])
 	if paid.size() == WAYS.size():
 		Run.data.gold += PAY_ALL
 		Run.captions.append("There is not a dark road left in the land. %d garlic, and nobody will ever let you pay for a pint again." % PAY_ALL)
@@ -331,13 +360,13 @@ func input(event: InputEvent) -> bool:
 func draw(h: WorldHud) -> void:
 	if at.is_empty():
 		return
-	var sign_: String = WAYS[at.way][2]
+	var sign_: String = way_of(at.way)[2]
 	var s := h.size
 	var gap := 74.0
 	var wide := gap * sign_.length() + 44.0
 	var mid := Vector2(s.x * 0.5 + sin(_bad * 34.0) * 9.0 * _bad, s.y * 0.7)
 	InkUi.slip(h, Rect2(mid - Vector2(wide * 0.5, 48.0), Vector2(wide, 96.0)))
-	h._text("%s's sign" % WAYS[at.way][1], mid + Vector2(0, -64), 20, Color.WHITE)
+	h._text(("%s's sign" % way_of(at.way)[1]) if at.way != SEED else "Nora's sign", mid + Vector2(0, -64), 20, Color.WHITE)
 	for i in sign_.length():
 		var p := mid + Vector2((i - (sign_.length() - 1) * 0.5) * gap, 0)
 		if i < drawn:
@@ -357,6 +386,15 @@ func _arrow(h: WorldHud, p: Vector2, d: String, r: float, col: Color) -> void:
 		h.draw_colored_polygon(pts, col)
 
 
+## Whether an open quest wants a road lit: its trees are on the map before the first of them is.
+static func _asked(key: String) -> bool:
+	return Quests.ids().any(func(id: String) -> bool: return Quests.active(id) and Quests.step(id).get("way", "") == key)
+
+
+static func _size(n: Array) -> float:
+	return SEED_SIZE if n[0] == SEED else 1.0
+
+
 ## Whether any is lit (the map's key).
 func begun() -> bool:
 	return _all or WAYS.any(func(w: Array) -> bool: return not (Run.data.get("elflamps", {}) as Dictionary).get(w[0], []).is_empty())
@@ -364,11 +402,11 @@ func begun() -> bool:
 
 ## On the land's map: every road's trees near which the hero has lit at least one, lit ones jade and dark ones ink.
 func marks(pen: Variant, area: Rect2, to_map: Callable) -> void:
-	for w in WAYS.size():
-		if not _all and row(w).is_empty():
+	for w in SEED + 1:
+		if not _all and row(w).is_empty() and not _asked(way_of(w)[0]):
 			continue
-		for i in (WAYS[w][3] as Array).size():
-			var p: Vector2 = to_map.call(WAYS[w][3][i][0], WAYS[w][3][i][1])
+		for i in (way_of(w)[3] as Array).size():
+			var p: Vector2 = to_map.call(way_of(w)[3][i][0], way_of(w)[3][i][1])
 			if area.has_point(p):
 				pen.dot(p, 4.2, InkUi.INK)
 				pen.dot(p, 2.8, InkUi.JADE if lit(w, i) else Color("#8C857A"))
@@ -382,8 +420,8 @@ func _gather(here: Vector2) -> void:
 	var far := _far()
 	_near = []
 	ents = []
-	for w in WAYS.size():
-		var list: Array = WAYS[w][3]
+	for w in SEED + 1:
+		var list: Array = way_of(w)[3]
 		for i in list.size():
 			var p := Vector2(list[i][0], list[i][1])
 			if p.distance_to(here) > far or not _stands(p):
@@ -405,7 +443,7 @@ func _gather(here: Vector2) -> void:
 		_lights = _batch(light_mesh(), _light_mat(), _near.size(), true)[1]
 		_halos = _batch(halo_mesh(), _halo_mat(), _near.size() * DROPS.size(), true)[1]
 		for n in _near.size():
-			var xf := Transform3D(Basis(Vector3.UP, _near[n][3]), _near[n][2] - Vector3(0, 0.12, 0))
+			var xf := Transform3D(Basis(Vector3.UP, _near[n][3]).scaled(Vector3.ONE * _size(_near[n])), _near[n][2] - Vector3(0, 0.12, 0))
 			trees[1].set_instance_transform(n, xf)
 			_lights.set_instance_transform(n, xf)
 			for d in DROPS.size():
@@ -450,8 +488,8 @@ func _shine(n: Array) -> float:
 	if not lit(n[0], n[1]):
 		return 0.0
 	var k := clampf(float(_glow.get("%d:%d" % [n[0], n[1]], 1.0)), 0.0, 1.0)
-	if not _run.is_empty() and _run.way == n[0]:
-		var first: Array = WAYS[n[0]][3][0]
+	if not _run.is_empty() and _run.way in [n[0], SEED]:
+		var first: Array = way_of(_run.way)[3][0]
 		var gone: float = _run.t * RUN - Vector2(first[0], first[1]).distance_to(Vector2(n[2].x, n[2].z))
 		k += clampf(1.0 - absf(gone) / 14.0, 0.0, 1.0)
 	return k
@@ -479,8 +517,8 @@ func _pools() -> void:
 	for n: Array in _near:
 		if not lit(n[0], n[1]) or not _fly.is_empty() and _fly.key == "%d:%d" % [n[0], n[1]]:
 			continue
-		var mid := Vector2(n[2].x, n[2].z) + Vector2(sin(n[3]), cos(n[3])) * 1.7
-		for ring: Array in [[POOL, 0.4], [POOL * 0.6, 0.36]]:
+		var mid := Vector2(n[2].x, n[2].z) + Vector2(sin(n[3]), cos(n[3])) * 1.7 * _size(n)
+		for ring: Array in [[POOL * _size(n), 0.4], [POOL * _size(n) * 0.6, 0.36]]:
 			var tint := Color(InkUi.JADE, float(ring[1]) * _thick(n[2]))
 			var rim: Array = []
 			for part: float in [0.0, 0.5, 1.0]:

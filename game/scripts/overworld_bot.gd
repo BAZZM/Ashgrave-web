@@ -798,7 +798,7 @@ func _process(_delta: float) -> void:
 				_q2_main()
 			elif questbot == "act3":
 				_q3_main()
-			elif questbot in ["toff", "strid", "salt", "city", "brim", "cove", "edge", "nab", "road", "neil"]:
+			elif questbot in ["toff", "strid", "salt", "city", "brim", "cove", "edge", "nab", "road", "neil", "elf"]:
 				_toffq = (load("res://scripts/toffq_bot.gd") as GDScript).new(self, ow)
 				_toffq.set_name = questbot
 				_toffq.run()
@@ -1370,6 +1370,7 @@ func _qb_audit() -> void:
 	var hud: WorldHud = ow.hud
 	var n := 0
 	var jw := hud._panel().size.x - 88.0
+	Quests.act3(true)
 	for id in Quests.ids():
 		var q: Dictionary = Quests.QUESTS[id]
 		for l in _qb_lines_of(q.get("offer", [])) + _qb_lines_of(q.get("finish", [])):
@@ -1942,7 +1943,7 @@ func _qb_end() -> void:
 	var done := 0
 	var total := 0
 	for id in Quests.ids():
-		if int(Quests.QUESTS[id].get("act", 0)) == 1:
+		if int(Quests.QUESTS[id].get("act", 0)) == 1 and id != "elf_lamps":  # a side quest of the act; `--questbot=elf` plays it
 			total += 1
 			if _qb_state(id) == 99:
 				done += 1
@@ -2269,6 +2270,10 @@ func _q3_flag_is(k: String, allowed: Array) -> void:
 
 
 func _q3_main() -> void:
+	for i in 900:
+		if Quests.act3(true):  # in the east's pack, which may still be on its way
+			break
+		await _ar_frame()
 	Engine.set_meta("qb_t0", Time.get_ticks_msec())
 	Engine.set_meta("qb_fails", 0)
 	var kind := "a2"

@@ -20636,6 +20636,8 @@
   "a3_sluice",
   "a3_court",
   "a3_after",
+  "elf_lamps",
+  "elf_wick",
   "side_bread",
   "side_mine",
   "side_thralls",
@@ -20659,7 +20661,14 @@
   "cast_page",
   "cast_hush",
   "cast_glowy",
-  "cast_cart"
+  "cast_cart",
+  "high_brenda",
+  "high_hoots",
+  "high_gary",
+  "high_cock",
+  "high_geoff",
+  "high_whistle",
+  "high_table"
  ],
  "quests": {
   "a1_bone": {
@@ -22746,6 +22755,152 @@
     }
    ]
   },
+  "elf_lamps": {
+   "accept": "I will light the road.",
+   "act": 1,
+   "decline": "Not now.",
+   "finish": ["So that's one road done, and there's eleven more. ...Eleven. Happen that's what the bill meant."],
+   "giver": "hobb",
+   "journal": "The parish paid for eleven street lamps and got a forest. The tower road's trees are lit, and their sign says up, up, and down again.",
+   "name": "Eleven Lamps",
+   "offer": [
+    "Goin' up tower road in the dark, pet? There's meant to be lamps. Parish paid for eleven. I've seen the bill.",
+    "What we got were trees. Big pale daft things wi' baubles on, up every road in the land. Nobody's ever explained it to me.",
+    "They used to light for bright wrists. Go and wake one. Stand under it, draw its sign, and mind thi eyebrows."
+   ],
+   "order": 480,
+   "requires": ["quest:a1_thirty_first"],
+   "reward": {
+    "gold": 60,
+    "xp": {
+     "sorcery": 60
+    }
+   },
+   "steps": [
+    {
+     "do": "elf",
+     "n": 1,
+     "say": ["It lights as if it had been holding its breath. Somewhere behind you an owl falls off something."],
+     "text": "Stand under one of the pale trees on the road to the tower, north of the town gate, and draw its sign.",
+     "track": "Light a tree on the tower road",
+     "way": "tower"
+    },
+    {
+     "do": "elf",
+     "n": 6,
+     "say": [
+      "The sign is cut in the last trunk too, at a child's height. Up, up, and down again. Whoever planted these wanted folk back."
+     ],
+     "text": "Light every elflamp on the road to the tower. They all take the same sign. The map shows them.",
+     "track": "Light the tower road",
+     "way": "tower"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "I can see me own feet! I've been buryin' folk by guesswork, me.",
+      "Up, up, and down, is it? Thirty went up that road, and not a one were told the last bit."
+     ],
+     "text": "Tell Old Hobb that the tower road is lit.",
+     "to": "hobb",
+     "track": "Return to Old Hobb"
+    }
+   ]
+  },
+  "elf_wick": {
+   "accept": "I will ask to see the order.",
+   "act": 2,
+   "decline": "Not now.",
+   "finish": [
+    "Eleven, they paid for. Fifty-nine, she planted, and thine makes sixty. I only ever counted beds, me. She counted lights."
+   ],
+   "giver": "hobb",
+   "journal": "Nora Wick turned an order for eleven lamps into elven ones, so that the children walked east could light their own way home.",
+   "name": "One Letter Short",
+   "offer": [
+    "I've been thinkin' about thi lamps. Nora Wick put 'em in. Parish lamplighter. Little woman, big spade.",
+    "The winter she died, the lot went out. Same night. I dug her bed meself and couldn't see what I were doin'.",
+    "Ledger Dunn's got the order in that book of his. Light the Gibbet Wood road on thi way, or he'll charge thee for trippin'."
+   ],
+   "order": 481,
+   "requires": ["quest:elf_lamps", "quest:a1_stair"],
+   "reward": {
+    "cinders": 1,
+    "gold": 300,
+    "xp": {
+     "sorcery": 300
+    }
+   },
+   "steps": [
+    {
+     "do": "elf",
+     "n": 4,
+     "say": [
+      "This sign is cut low down as well, with small thumbprints pressed in the bark beside it. No two are the same size."
+     ],
+     "text": "Light every elflamp on the road west to Gibbet Wood.",
+     "track": "Light the Gibbet Wood road",
+     "way": "gibbet"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Nora Wick. Here y'are, la. The parish wants ELEVEN street lamps. Now read what she wrote on the bill.",
+      "ELVEN street lamps. One letter short. She rubbed out an E and charged 'em for a forest. Best fiddle in the whole book, that.",
+      "Never kept a penny. And there's expenses. Tea in Toffley, one cup and one small milk, every month for forty years. Who's the milk for?"
+     ],
+     "text": "Ask Ledger Dunn, on the Gibbet Wood road, for the parish's order for the lamps.",
+     "to": "dunn",
+     "track": "Ask Dunn for the order"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Nora? Corner table. Always a bairn with her, sleeves down, and some uncle sulking outside with the cart.",
+      "She had them draw on my tablecloth. Up, down, left. 'That's thi road home, love. Do it under a tree and it'll light for thee.'",
+      "So any that ran could find the way back in the dark. My good LINEN. I never washed it. Tell anyone and I'll deny it in writing."
+     ],
+     "text": "Ask Hetty Fancy, at the tea house in Toffley, who had the milk.",
+     "to": "hetty",
+     "track": "Ask Hetty about the milk"
+    },
+    {
+     "choices": [
+      ["By the gate they were walked out of.", "gate"],
+      ["By the hearth they were owed.", "hearth"]
+     ],
+     "do": "choose",
+     "reply": {
+      "gate": ["The gate. So it's the last thing they see. Or the first, coming back. ...It's flour. In my eye. It's FLOUR."],
+      "hearth": ["By the fire, like family. High time somebody laid them a place. ...It's flour. In my eye. It's FLOUR."]
+     },
+     "say": ["She left this in the sugar. A seed. I've been stirring round it ever since. Where will you put it?"],
+     "text": "Tell Hetty Fancy where Nora's last seed should go.",
+     "to": "hetty",
+     "track": "Choose a place for the seed"
+    },
+    {
+     "do": "elf",
+     "n": 1,
+     "say": [
+      "Up, up, down, down, left, right, left, right. It is nobody's road. It is just a very good sign. Every lamp in the land answers it."
+     ],
+     "text": "Nora's seed is planted in Ballusbag, and it has not waited to be watered. Stand under it and draw its sign.",
+     "track": "Light Nora's lamp in Ballusbag",
+     "way": "seed"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Forty year she walked beside 'em, wi' a pocket full o' seeds. And I thought she just liked gardenin'.",
+      "They went out 'cause the carts came in. A bairn in a cart can't stop and draw on a tree."
+     ],
+     "text": "Tell Old Hobb who the lamps were for.",
+     "to": "hobb",
+     "track": "Return to Old Hobb"
+    }
+   ]
+  },
   "forge": {
    "act": 1,
    "finish": [
@@ -23023,6 +23178,90 @@
     }
    ]
   },
+  "high_brenda": {
+   "accept": "I'll jump.",
+   "act": 4,
+   "decline": "I'd rather take the stairs.",
+   "finish": ["Flapping would have helped. You did not flap. We will work on the flapping."],
+   "giver": "brenda",
+   "journal": "Sensei Brenda, a hen, had you jump out of her tree and climb back. She gave you a feather. Not one of hers.",
+   "name": "Flying Lesson",
+   "offer": [
+    "Sit. Not there, that's an egg. Sensei Brenda. Forty years at the top of this tree and never once fallen out of it.",
+    "You climb well enough. Climbing is half. The half the old masters never wrote down is the going down.",
+    "Lesson one. Off the edge and all the way to the grass. No stopping on a post for a think."
+   ],
+   "order": 2610,
+   "reward": {
+    "gold": 300,
+    "mats": {
+     "rook_feather": 1
+    },
+    "xp": {
+     "agility": 500
+    }
+   },
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "brenda_drop",
+     "say": ["You went down like a sack of turnips. I have seen worse. I have seen the sack."],
+     "text": "Step off Sensei Brenda's nest in the Proving Ground and fall all the way to the grass, landing on nothing on the way down.",
+     "track": "Jump from the nest to the grass"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Back up, are you? That was lesson two, and nobody told you. Most never come back up. That is how I know who is a pupil."
+     ],
+     "text": "Climb back up to Sensei Brenda in the blossom tree.",
+     "to": "brenda",
+     "track": "Climb back to Sensei Brenda"
+    }
+   ]
+  },
+  "high_cock": {
+   "accept": "Hold still.",
+   "act": 4,
+   "decline": "I don't touch royal property.",
+   "finish": ["Forecast: something other than ash, eventually. You heard it here first. You heard it here only."],
+   "giver": "cock",
+   "journal": "You jumped at the King's weathercock until he came unstuck. He has found out about the sea.",
+   "name": "A Change in the Weather",
+   "offer": [
+    "Ash. Later, more ash. Outlook: ash.",
+    "I am His Majesty's Weather. I have pointed north-north-west since the King stopped asking. The truth is I am stuck. Nobody has oiled me since the coronation.",
+    "Give me a turn, would you? You can't reach from down there. Nobody can. You will have to jump for it. Three good ones."
+   ],
+   "order": 2640,
+   "reward": {
+    "gold": 500,
+    "mats": {
+     "ember_ore": 2
+    },
+    "xp": {
+     "agility": 700
+    }
+   },
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "cock_spin",
+     "say": ["I'm going! I'm GOING! Oh, that is a great deal of view."],
+     "text": "Jump beside the Royal Weathercock on the King's keep three times, to knock him round.",
+     "track": "Jump at the weathercock three times"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "There is a sea. There's a SEA! Four hundred years and nobody said. I've been forecasting for half a country."
+     ],
+     "text": "Ask the Royal Weathercock what he can see.",
+     "to": "cock",
+     "track": "Ask the weathercock what he sees"
+    }
+   ]
+  },
   "high_five": {
    "accept": "I will stand on all five.",
    "act": 4,
@@ -23095,6 +23334,191 @@
     }
    ]
   },
+  "high_gary": {
+   "accept": "I'll tell Barry.",
+   "act": 4,
+   "decline": "Tell him yourself.",
+   "finish": [
+    "Ta, cock. Here. This dropped out me mouth in a storm, year of the short king, and I've been minding it since."
+   ],
+   "giver": "gary",
+   "journal": "Gary the gargoyle is on his break on top of the Delf. You told his brother the weathercock he is not dead. Their mother is a drainpipe.",
+   "name": "Gary's Break",
+   "offer": [
+    "Don't mind me. I'm on me break.",
+    "Gary. Gargoyle. Came off a roof in the big wind, landed up here, and nobody's put us back. So I've took it as leave.",
+    "Four hundred year spouting rainwater out me gob. You'd want a sit down an' all. Do us a favour. Our Barry's still on the job, top of the King's keep in Kingsrubble. Brass. Spins. Thinks he's the weather. Tell him I'm not dead."
+   ],
+   "order": 2630,
+   "reward": {
+    "gold": 400,
+    "mats": {
+     "ember_glass": 1
+    },
+    "xp": {
+     "agility": 600
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": [
+      "GARY? Gary's ALIVE? North-north-west! Sorry. Force of habit.",
+      "Tell him mother is furious. Mother is a drainpipe. She does not show it, but you can tell."
+     ],
+     "text": "Climb the King's keep in Kingsrubble and tell the weathercock that Gary is not dead.",
+     "to": "cock",
+     "track": "Tell the weathercock about Gary"
+    },
+    {
+     "do": "talk",
+     "say": ["Furious. Aye, that's her. Never says owt, just drips at you."],
+     "text": "Go back to Gary on top of the Delf.",
+     "to": "gary",
+     "track": "Return to Gary"
+    }
+   ]
+  },
+  "high_geoff": {
+   "accept": "Two trout. Right.",
+   "act": 4,
+   "decline": "That's not how fishing works.",
+   "finish": [
+    {
+     "else": "Take the pike. And the other pike. It was a big boot.",
+     "if": [
+      [
+       "flag:high_geoff=wait",
+       "Take these. I found them on the bank this morning. Don't tell anyone, I've a reputation."
+      ]
+     ]
+    }
+   ],
+   "giver": "geoff",
+   "journal": {
+    "else": "You fished off a loft with Long Geoff, a heron, and caught a boot with a pike in it.",
+    "if": [
+     ["flag:high_geoff=wait", "You fished off a loft with Long Geoff, a heron, and caught nothing, properly."]
+    ]
+   },
+   "name": "The Long Line",
+   "offer": [
+    "Shh. You'll frighten the fish.",
+    "They're down there. I'm up here. That is the art of it. Any fool can fish off a bank. It takes patience to fish off a loft.",
+    "Forty yard of line and nowt on the end of it. Fetch us two raw trout for bait. Aye, fish, for bait, to catch fish. It's called investment."
+   ],
+   "order": 2650,
+   "reward": {
+    "gold": 350,
+    "mats": {
+     "pike": 2
+    },
+    "xp": {
+     "agility": 400,
+     "fishing": 500
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "trout": 2
+     },
+     "say": ["Lovely. On they go. Down she goes. Any minute now. Any hour."],
+     "text": "Bring Long Geoff 2 raw trout, up in the loft of the drowned hamlet in Mirefen.",
+     "to": "geoff",
+     "track": "Bring Long Geoff 2 raw trout"
+    },
+    {
+     "choices": [
+      ["Wait. Properly.", "wait"],
+      ["Give it a jiggle.", "jiggle"]
+     ],
+     "do": "choose",
+     "reply": {
+      "jiggle": ["You've caught a boot. There's a pike in the boot. Strictly the boot caught the pike. I'll allow it."],
+      "wait": ["Six hours. Not a touch. Beautiful. Best day's fishing I've had since the flood."]
+     },
+     "say": ["Now we wait. Unless you fancy giving it a jiggle. The purists don't hold with jiggling."],
+     "text": "Tell Long Geoff whether to wait or to jiggle the line.",
+     "to": "geoff",
+     "track": "Wait, or jiggle the line"
+    }
+   ]
+  },
+  "high_hoots": {
+   "accept": "I'll find them.",
+   "act": 4,
+   "decline": "I don't do sums.",
+   "finish": [
+    {
+     "else": "The wood's books are closed. The wolf took it badly. He has started his own wood.",
+     "if": [
+      [
+       "flag:high_hoots=staff",
+       "The wood's books are closed. The wolf has asked about a pension. I have said I will look into it. I will not."
+      ]
+     ]
+    }
+   ],
+   "giver": "hoots",
+   "journal": {
+    "else": "You balanced Gibbet Wood's books for Mr Hoots, an owl. The wolf was struck off.",
+    "if": [
+     [
+      "flag:high_hoots=staff",
+      "You balanced Gibbet Wood's books for Mr Hoots, an owl. The wolf stays on the staff."
+     ]
+    ]
+   },
+   "name": "Chartered",
+   "offer": [
+    "Ah. A client. Mind the ledger, it's holding the roof up.",
+    "Mr Hoots, Chartered. I keep the books for Gibbet Wood. Every pine, every rook, every thing that goes bump. It all has to balance.",
+    "It does not balance. I am two rook feathers and two pine logs short, and the year ends at dusk. Every year ends at dusk. I am an owl."
+   ],
+   "order": 2620,
+   "reward": {
+    "gold": 500,
+    "mats": {
+     "iron_ore": 2
+    },
+    "xp": {
+     "agility": 400,
+     "woodcutting": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "pine_log": 2,
+      "rook_feather": 2
+     },
+     "say": ["Two and two. Balanced to the feather. I could weep. I shan't, it smudges."],
+     "text": "Bring Mr Hoots 2 rook feathers and 2 pine logs, up on the lookout in Gibbet Wood.",
+     "to": "hoots",
+     "track": "Bring Mr Hoots the shortfall"
+    },
+    {
+     "choices": [
+      ["Leave him in. He turns up.", "staff"],
+      ["Strike him. Wolves aren't staff.", "struck"]
+     ],
+     "do": "choose",
+     "reply": {
+      "staff": ["Kept on. He has never missed a night, which is more than I can say for the bats."],
+      "struck": ["Struck. I shall tell him by letter. He can't read. That is rather the point of a letter."]
+     },
+     "say": [
+      "One small matter before I sign. There is a wolf entered under 'staff'. Nobody recalls hiring him. Do I leave him in?"
+     ],
+     "text": "Tell Mr Hoots what to do about the wolf in his ledger.",
+     "to": "hoots",
+     "track": "Rule on the wolf"
+    }
+   ]
+  },
   "high_prove": {
    "accept": "I will climb it.",
    "act": 4,
@@ -23132,6 +23556,133 @@
      "text": "Return to Warden Isolde at the end of the forest road.",
      "to": "ranger",
      "track": "Return to Warden Isolde"
+    }
+   ]
+  },
+  "high_table": {
+   "accept": "I'll ask them all.",
+   "act": 4,
+   "decline": "That's a lot of climbing.",
+   "finish": ["Sit down. I've poured six. You'll have to drink Barry's, he's brass."],
+   "giver": "whistle",
+   "journal": "You asked a hen, an owl, a heron, a gargoyle and a weathercock to tea with a kettle. None of them could come. All of them said how they take it.",
+   "name": "The High Table",
+   "offer": [
+    "I've been thinking, love. All of us sat up on us own roofs like lemons. Brenda in her tree. That owl. Gary. Geoff. Barry going round and round.",
+    "Nobody visits. Well. You do.",
+    "Go round and tell them: tea at Mrs Whistle's, at dusk. They'll say they can't come. They can't. One of them's a weathercock. Ask anyway. It's the asking."
+   ],
+   "order": 2670,
+   "requires": [
+    "quest:high_brenda",
+    "quest:high_hoots",
+    "quest:high_gary",
+    "quest:high_cock",
+    "quest:high_geoff",
+    "quest:high_whistle"
+   ],
+   "reward": {
+    "gold": 1500,
+    "mats": {
+     "ember_glass": 2,
+     "meal_cinder": 1
+    },
+    "xp": {
+     "agility": 2500
+    }
+   },
+   "steps": [
+    {
+     "do": "talk",
+     "say": ["I do not leave the nest. Tell her I will have mine up here. Tell her strong. Tell her I will know."],
+     "text": "Invite Sensei Brenda, in the blossom tree of the Proving Ground, to tea.",
+     "to": "brenda",
+     "track": "Invite Sensei Brenda"
+    },
+    {
+     "do": "talk",
+     "say": ["Tea is deductible. I shall attend in spirit and claim it in full."],
+     "text": "Invite Mr Hoots, on the lookout in Gibbet Wood, to tea.",
+     "to": "hoots",
+     "track": "Invite Mr Hoots"
+    },
+    {
+     "do": "talk",
+     "say": ["Can't. Got a bite. Might have a bite. Tell her milk, no sugar, and send it down the line."],
+     "text": "Invite Long Geoff, in the loft of the drowned hamlet in Mirefen, to tea.",
+     "to": "geoff",
+     "track": "Invite Long Geoff"
+    },
+    {
+     "do": "talk",
+     "say": ["I'm on me break. ... Go on, then. I can't move, mind. Fetch us one back."],
+     "text": "Invite Gary, on top of the Delf, to tea.",
+     "to": "gary",
+     "track": "Invite Gary"
+    },
+    {
+     "do": "talk",
+     "say": ["I ACCEPT! I can't come. I accept anyway! Put me down as present. Wind permitting."],
+     "text": "Invite the Royal Weathercock, on the King's keep in Kingsrubble, to tea.",
+     "to": "cock",
+     "track": "Invite the weathercock"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "Nobody's coming, are they. No.",
+      "But they all said how they take it. That's a tea party, love. That's most of one."
+     ],
+     "text": "Go back to Mrs Whistle at the top of the Cinder Stair.",
+     "to": "whistle",
+     "track": "Return to Mrs Whistle"
+    }
+   ]
+  },
+  "high_whistle": {
+   "accept": "I'll fetch them.",
+   "act": 4,
+   "decline": "I'm more of a water person.",
+   "finish": ["Take a couple for the road. Don't shake them. I mean it."],
+   "giver": "whistle",
+   "journal": "Mrs Whistle, a kettle, keeps the only tea room in the Ashlands at the top of the Cinder Stair. You had a brew. It was a bit ashy.",
+   "name": "A Proper Brew",
+   "offer": [
+    "Sit down, love, you look shattered. Everybody does by this step.",
+    "Mrs Whistle. I've been on the boil since the Ashlands caught light and I've never once gone off. It's the one good thing about the place. No need for a fire.",
+    "What I've not got is owt to put in. Three hearthbloom and an ashbloom and I'll do you a brew you'll remember. Highest tea room in the land. Only tea room in the Ashlands, mind. It's a low bar."
+   ],
+   "order": 2660,
+   "reward": {
+    "gold": 450,
+    "mats": {
+     "tonic": 2
+    },
+    "xp": {
+     "agility": 600,
+     "cooking": 400
+    }
+   },
+   "steps": [
+    {
+     "do": "bring",
+     "mats": {
+      "ashbloom": 1,
+      "marigold": 3
+     },
+     "say": ["In they go. Now let it mash. No. Longer. You young ones never let it mash."],
+     "text": "Bring Mrs Whistle 3 hearthbloom and 1 ashbloom, at the top of the Cinder Stair in the Ashlands.",
+     "to": "whistle",
+     "track": "Bring Mrs Whistle the makings"
+    },
+    {
+     "do": "talk",
+     "say": [
+      "There. Get that down you. It's a bit ashy. Everything's a bit ashy. You stop tasting it after the first hundred years."
+     ],
+     "text": "Let it mash, then ask Mrs Whistle for your tea.",
+     "to": "whistle",
+     "track": "Ask Mrs Whistle for your tea"
     }
    ]
   },
@@ -32284,6 +32835,7 @@
     "3": "A Keeper",
     "4": "THE UNDER-HALLS"
    },
+   "CHECKED": ["find", "win", "clear", "open", "race", "elf", "feat"],
    "EAST": [
     "quests_toff",
     "quests_strid",
@@ -32295,6 +32847,7 @@
     "quests_road",
     "quests_city"
    ],
+   "ELF": "quests_elf",
    "MAIN": [
     "a1_thirty_first",
     "oath",
@@ -32332,8 +32885,10 @@
     "baz": "Shuttle Baz",
     "bob": "Bob Cragg",
     "branwell": "Branwell",
+    "brenda": "Sensei Brenda",
     "butterfield": "Butterfield",
     "cath": "Cath",
+    "cock": "The Royal Weathercock",
     "currer": "Currer Bell",
     "daz": "Daz the Pedlar",
     "dot": "Dot Fleet",
@@ -32342,10 +32897,13 @@
     "ellis": "Ellis Bell",
     "enoch": "Brother Enoch",
     "fisher": "Old Tam",
+    "gary": "Gary",
     "gaz_npc": "Big Gaz Cindermouth",
+    "geoff": "Long Geoff",
     "gideon": "Alderman Proud",
     "hetty": "Hetty Fancy",
     "hobb": "Old Hobb",
+    "hoots": "Mr Hoots, Chartered",
     "jenny": "Queen Jenny",
     "joss": "Joss Tarn",
     "kayleigh": "Kayleigh",
@@ -32373,6 +32931,7 @@
     "tyler": "Tyler",
     "villager": "Villager",
     "wesley": "Wesley",
+    "whistle": "Mrs Whistle",
     "winnie": "Winnie Tatters"
    },
    "NPC_SHOW": {
