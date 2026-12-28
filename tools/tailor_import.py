@@ -232,12 +232,12 @@ WEAR = {
                         dyes="cloth_slate:2A2226 cloth_navy:1B1719 cloth_bone:FFD9A0 leather:6A3A26 iron_grey:BFEFE6 iron_dark:6B2E1E blood_dark:FF8A3A "
                              "cloth_soot:171416 verdigris:9FE8DC robe_charcoal:231C20 ember:FF8A3A iron_black:2A2226 skin:B5533A"),
     # Auntie Dashi, the Broth Master of the Midnight Noodle House: a cook's kerchief and shawl over the weaver's long robe in
-    # the house's indigo, the bell mace for a ladle and a pot lid on the other arm. Existing pieces only.
+    # the house's indigo, her ladle (a stockpot on a pole, wpn_dashi_ladle.glb) and a pot lid on the other arm. Existing pieces only.
     "dashi": dict(pieces=["head_face_base", "head_town_kerchief", "torso_town_weaver", "skirt_town_weaver", "sleeves_town_weaver", SLEEVE,
                           "neck_civ_shawl_blood", "legs_town_wraps", "feet_tabi_waraji"],
                   dyes=dict(pair.split(":") for pair in "skin:C89A78 cloth_slate:2C3557 cloth_navy:1E2440 cloth_bone:E8E2D2 cloth_soot:1E2440 blood_dark:E2402E "
                             "robe_charcoal:2C3557 leather:6B4A2E iron_grey:C9A24A iron_dark:3A3438 ember:FF8A3A".split()),
-                  weapon="warden_bell_mace", offhand="shield_bandit_round", scale=1.3, default_build=dict(bulk=1.3, heavy=1.0, broad=1.0, thick_arms=1.0)),
+                  weapon="dashi_ladle", offhand="shield_bandit_round", scale=1.3, default_build=dict(bulk=1.3, heavy=1.0, broad=1.0, thick_arms=1.0)),
     # The hero's starting clothes, on offer: only `?outfit=start` wears them (mod_wear.json has what the hero wears).
     "start": whole("heir_face", "start", "hair_heir_locks", feet="tabi_waraji", under=SHINS, hands="", default_build=dict(lean=.3, broad=.2)),
     "lesser1": suit("ashigaru", "torso_kitsune_do", "skirt_oni_kusazuri", arms="kitsune", legs="kitsune", feet="tabi_waraji", scale=1.0,

@@ -18,19 +18,21 @@ func setup(_dungeon, _data: Dictionary) -> void:
 	_cat = Node3D.new()
 	_cat.position = Vector3(0.1, 0.82, 0.02)
 	add_child(_cat)
-	var fur: Material = dg.build.mat("wood")
-	var body := SphereMesh.new()
-	body.radius = 0.5
-	body.height = 1.0
-	body.radial_segments = 10
-	body.rings = 5
-	var b: MeshInstance3D = dg.build.mesh(body, _cat, Vector3(0, 0.13, 0), fur)
-	b.scale = Vector3(0.62, 0.3, 0.42)
-	var h: MeshInstance3D = dg.build.mesh(body, _cat, Vector3(0.27, 0.12, 0.13), fur)
-	h.scale = Vector3(0.2, 0.17, 0.2)
-	boxes(_cat, [[Vector3(0.05, 0.08, 0.03), Vector3(0.3, 0.22, 0.07), 12.0], [Vector3(0.05, 0.08, 0.03), Vector3(0.3, 0.22, 0.19), -12.0],
-		[Vector3(0.36, 0.05, 0.06), Vector3(-0.1, 0.05, 0.22), 0.0, 20.0], [Vector3(0.2, 0.05, 0.06), Vector3(0.14, 0.05, 0.24), 0.0, -23.0]], fur)
-	boxes(_cat, [[Vector3(0.012, 0.012, 0.06), Vector3(0.365, 0.13, 0.085)], [Vector3(0.012, 0.012, 0.06), Vector3(0.365, 0.13, 0.175)]], ink())
+	# The modelled cat on the desktop tier (game/halls/hall_cat_asleep.glb); the built one where it is not there.
+	if not dg.build.models(_cat, [["hall_cat_asleep", Transform3D(Basis(Vector3.UP, 0.4), Vector3(0, 0.0, 0))]]):
+		var fur: Material = dg.build.mat("wood")
+		var body := SphereMesh.new()
+		body.radius = 0.5
+		body.height = 1.0
+		body.radial_segments = 10
+		body.rings = 5
+		var b: MeshInstance3D = dg.build.mesh(body, _cat, Vector3(0, 0.13, 0), fur)
+		b.scale = Vector3(0.62, 0.3, 0.42)
+		var h: MeshInstance3D = dg.build.mesh(body, _cat, Vector3(0.27, 0.12, 0.13), fur)
+		h.scale = Vector3(0.2, 0.17, 0.2)
+		boxes(_cat, [[Vector3(0.05, 0.08, 0.03), Vector3(0.3, 0.22, 0.07), 12.0], [Vector3(0.05, 0.08, 0.03), Vector3(0.3, 0.22, 0.19), -12.0],
+			[Vector3(0.36, 0.05, 0.06), Vector3(-0.1, 0.05, 0.22), 0.0, 20.0], [Vector3(0.2, 0.05, 0.06), Vector3(0.14, 0.05, 0.24), 0.0, -23.0]], fur)
+		boxes(_cat, [[Vector3(0.012, 0.012, 0.06), Vector3(0.365, 0.13, 0.085)], [Vector3(0.012, 0.012, 0.06), Vector3(0.365, 0.13, 0.175)]], ink())
 	dg.plan.solids.append({"id": id, "rect": Rect2(position.x - 0.8, position.z - 0.5, 2.8, 1.0), "y": position.y, "h": 1.1, "on": true})
 
 
