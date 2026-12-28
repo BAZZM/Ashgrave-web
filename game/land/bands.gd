@@ -195,11 +195,12 @@ class Camp extends Node3D:
 		var words := Label3D.new()
 		words.text = str(band.sign)
 		words.font = Brush.font()
-		words.font_size = 96
-		words.pixel_size = 0.0019
+		# 64, not 96: a face at 96 takes a 1024 sheet of video memory to itself (2 MB), at 64 a 512 one. Same size on the board.
+		words.font_size = 64
+		words.pixel_size = 0.00285
 		words.outline_size = 0
 		words.modulate = Bands.INK
-		words.line_spacing = -8.0
+		words.line_spacing = -5.3
 		words.position = Vector3(0, 1.35, 0.1)
 		sign.add_child(words)
 		_prop(str(band.prop), wood)

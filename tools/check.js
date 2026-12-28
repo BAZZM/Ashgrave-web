@@ -1492,7 +1492,7 @@ for (const [id, what, moves, at] of [
 }
 
 // Who lives at the top of each climb (overworld_high.gd, high_bot.gd): six to find, seven quests, two feats.
-scenario('high', 'the nine who live at the top of the climbs (six in the old land; a cow, a goat and a snail in the east) are drawn and in reach up there, and their eleven quests play: a fall from the nest counts only to the grass, three jumps turn the weathercock, each takes what it asked for, and the tea party needs all six', async (ctx) => {
+scenario('high', 'the nine who live at the top of the climbs (six in the old land; a cow, a goat and a snail in the east) are drawn and in reach up there, and their eleven quests play: a fall from the nest counts only to the grass, three jumps turn the weathercock, each takes what it asked for, and the tea party needs all six; townsfolk tell a rumour of each once, and it is listed for the scroll until the creature is met', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^HIGH done/;
@@ -1500,7 +1500,7 @@ scenario('high', 'the nine who live at the top of the climbs (six in the old lan
   const r = await waitUntil([c], () => c.find(c.stopRe), 260);
   const rows = c.lines.filter((l) => /^HIGH \w+ ok=/.test(l));
   const notes = [...errorNotes([c]), ...(r === 'ok' ? rows : [`no HIGH done within 260s (${r})`, ...rows])];
-  return { ok: rows.length === 23 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 25 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // Howarth Edge has no climb: its test is the lanterns, the mist and the ghost's walk home (edge_bot.gd, docs/HOWARTH.md).
@@ -1675,6 +1675,32 @@ scenario('hints', 'one-time hints on the land: each comes when it is of use and 
   const rows = c.lines.filter((l) => /^HINT \w+ ok=/.test(l));
   notes.push(...rows);
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('tally', 'the scroll: kills, makes and garlic are counted where they happen, every foe and recipe in the data has its row, every page draws, and the quest page puts open quests first and FOLLOW leads the trail and lets it go; the page of lands has a leaf and goals for each, and a finished land is settled; FAMOUS draws every thing and every weapon, stamps what is seen and leads to what comes first', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^TALLY done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--tally-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^TALLY done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no TALLY done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^TALLY \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 17 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
+scenario('home', 'who comes to live in Ballusbag: nobody in a fresh land, somebody once their land is LESS BOOKY and its banner at the top, each told of once, on free ground and out of the way of the lamps; a talk is their own, another the next time, and gives a gift once', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^HOME done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--home-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^HOME done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no HOME done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^HOME \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 8 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('shots', 'shots on the land: strength grows with the draw and the weapon, arrows stick and are picked up, a trunk stops them; a wound goes into the duel; slipping out needs the Agility, and they come after; archers and casters shoot back, a ward or a step aside answers; the starter bow is given once, and each bow with a trick does it, on the land and in a duel; another player\'s arrows are seen, hurt nobody and cannot be picked up', async (ctx) => {
@@ -2464,7 +2490,8 @@ const BUDGET = {
   audio: { perFormat: 7.0 },
   // Cutscene stills (art/*.webp at the site root, game/scripts/cutscene.gd): fetched only while a cutscene shows them, so
   // not in `total` either. 15 stills at 1280 wide, quality 70, were 1.40 MB (6 Dec 2026).
-  stills: 2.0,
+  // 28 Dec 2026: 2.0 -> 2.4 for the scroll's 32 pictures of famous things (150 KB; world_hud_famous.gd), each fetched when its page is opened.
+  stills: 2.4,
   runs: [
     {
       // The desktop tier (10 Dec 2026, owner: "one that can use what's needed"): one roomy ceiling for every stop instead
@@ -2502,7 +2529,7 @@ const BUDGET = {
         'title': [77, 27, 230], 'land-village': [72, 23.5, 300], 'land-meadow': [71, 24.5, 200], 'land-forest': [68, 20, 180],
         'land-marsh': [70, 20, 220], 'land-quarry': [73, 20, 230], 'land-ruins': [76, 25.5, 165], 'land-ashlands': [74, 25, 155],
         'duel-solo': [78, 25, 320], 'tower': [69, 17, 210], 'duel-pack': [73, 21, 250],
-        'land-toffley': [56, 25.5, 290], 'land-saltcote': [58, 26.5, 330],  // 28 Dec 2026: Brook Street and Tenter Fields, two readings each + the 19 Dec rule
+        'land-toffley': [62, 25.5, 290], 'land-saltcote': [64, 26.5, 330],  // 28 Dec 2026: Brook Street and Tenter Fields; 57.7 and 60.4 read on the joined build once far_mesh.gd kept one copy, + the 19 Dec rule
       },
     },
   ],
@@ -3665,7 +3692,7 @@ scenario('quest-save', 'saves from earlier builds keep their quest progress step
 }, true);
 
 // ---- test starts (docs/TEST_START.md): --start=act2|act3 plays on a save of its own, made at that point of the story.
-scenario('test-start', 'a test start (--start=act2, then act3) makes its own mid-game save, resumes it on a reload, and leaves the player\'s own save byte for byte as it was', async (ctx) => {
+scenario('test-start', 'a test start (--start=act2, then act3) makes its own mid-game save, resumes it on a reload with all that the places of the land keep in it (race times, lamps, posts, oddities...), and leaves the player\'s own save byte for byte as it was', async (ctx) => {
   const notes = [];
   const own = fs.readFileSync(path.join(ROOT, 'tools', 'fixtures', fs.readdirSync(path.join(ROOT, 'tools', 'fixtures')).filter((n) => /^(old|played)-.*\.json$/.test(n)).sort()[0]), 'utf8');
   const relay = await ctx.newRelay();
@@ -3692,8 +3719,18 @@ scenario('test-start', 'a test start (--start=act2, then act3) makes its own mid
     if (questOpen && !(t.quests[questOpen] && !t.quests[questOpen].done)) notes.push(`${label}: ${questOpen} has not started in the test save`);
   };
   await stage('act2', 'act2', 'made', 25, 'a1_stair', null);
+  // What the places of the land keep of their own is in no table of run.gd's: every such key must come back from a reload
+  // and be saved again (28 Dec 2026: eight of them were dropped on every load).
+  const kept = { way: { done: ['sauna'], kettle: 2 }, survey: { teeth: 1 }, nab_race: { best: 61.5, beat: ['dot'] }, edge_lamps: [0, 3], feats: ['brenda'],
+    elflamps: { tower: [0, 1], told: 1 }, butts: { best: 74, paid: 1 }, war_name: { n: 16, home: 2 } };
+  const old = (await read())[1];
+  await c.page.addInitScript(([k, was]) => { if (!sessionStorage.kept) { sessionStorage.kept = 1; localStorage.setItem('ashgrave_test_save_v1', JSON.stringify({ ...JSON.parse(was), ...k })); } }, [kept, old]);
   await c.page.reload();
   await stage('act2 again', 'act2', 'resumed', 25, 'a1_stair', null);
+  const again = JSON.parse((await read())[1]);
+  if (again.stamp === JSON.parse(old).stamp) notes.push('act2 again: nothing was saved after the reload');
+  const same = (a, b) => (a && b && typeof a === 'object' ? Object.keys(a).every((k) => same(a[k], b[k])) : a === b);
+  for (const k of Object.keys(kept)) if (!same(kept[k], again[k])) notes.push(`act2 again: the save's ${k} is lost by a reload: ${JSON.stringify(again[k])}`);
   if (count(/^TEST START act2:0 made/) !== 1) notes.push('act2 again: the test save was made a second time');
   await c.page.goto(c.page.url().replace('--start%3Dact2', '--start%3Dact3'));
   await stage('act3', 'act3', 'made', 35, 'a2_letter', 'a3_taken');

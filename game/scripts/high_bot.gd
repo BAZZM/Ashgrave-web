@@ -94,8 +94,47 @@ func run() -> void:
 		if a.begins_with("--high-shot="):
 			await _picture(int(a.trim_prefix("--high-shot=")))
 			return
+		if a == "--high-rumour":  # a picture of a rumour being told: the first villager's
+			while not Quests.high():
+				await bots._ar_frame()
+			for i in 200:
+				await bots._ar_frame()
+			ow.hud.talk({"name": "Villager", "lines": Quests.talk("villager").lines, "choices": []})
+			return
 	var gold0: int = Run.data.gold
 	_say("quests", Quests.high() and Quests.QUESTS.has("high_table") and Quests.NPCS.get("gary", "") == "Gary", "n=%d" % Quests.QUESTS.size())
+	# The rumours (land/rumours.gd): each teller says theirs once, it is then heard and on the scroll's list of its
+	# land, the place it names is that land's, and it is dropped once the creature's own quest is begun.
+	var rum: GDScript = load("res://land/rumours.gd")
+	var rows: Dictionary = rum.call(&"rows")
+	var bad: Array = []
+	for id: String in rows:
+		var r: Dictionary = rows[id]
+		var at: Vector2 = rum.call(&"where", id)
+		if Land.biome(at.x, at.y) != str(r.land):
+			bad.append("%s lies in %s" % [id, Land.biome(at.x, at.y)])
+		if str(r.say).length() > 35 or str(r.more).length() > 75:
+			bad.append("%s is too long for the scroll" % id)
+		for by: String in r.by:
+			if not Quests.NPCS.has(by):
+				bad.append("%s: nobody is called %s" % [id, by])
+	var mini: GDScript = load("res://scripts/world_hud_mini.gd")
+	mini.set("pin", Vector2.INF)
+	var first: Array = _talk("villager").lines
+	var pinned: bool = mini.get("pin") == rum.call(&"where", "brenda")
+	var second: Array = _talk("villager").lines
+	var third: Array = _talk("villager").lines
+	var listed: Array = rum.call(&"heard", "meadow")
+	var flags0: Dictionary = Run.data.flags.duplicate()
+	Run.data.quests["high_geoff"] = {"step": 0}
+	var met: Array = rum.call(&"tell", "fisher")
+	Run.data.quests.erase("high_geoff")
+	var tam: Array = rum.call(&"tell", "fisher")
+	_say("rumours", bad.is_empty() and rows.size() == 9 and first == [rows.brenda.line] and pinned and second == [rows.whistle.line] and not third.has(rows.brenda.line) and not third.has(rows.whistle.line)
+			and listed.size() == 1 and listed[0].id == "brenda" and listed[0].chest == "prove_cache" and not met.has(rows.geoff.line) and tam == [rows.geoff.line] and (rum.call(&"heard", "marsh") as Array).size() == 1,
+			"bad=%s first=%s pinned=%s listed=%s met=%s tam=%s" % [bad, first, pinned, listed, met, tam])
+	mini.set("pin", Vector2.INF)
+	Run.data.flags = flags0
 	# Each of them: drawn, named, and the one in reach from where the hero stands up there.
 	for w: Array in H.WHO:
 		var e: Dictionary = await _visit(w[0])
@@ -255,6 +294,10 @@ func run() -> void:
 	# They still move after the land of the others has unloaded (a freed creature once stopped every one of them):
 	# Sir Reginald, his race won, goes on through the tape.
 	var live: Dictionary = high.get("_live")
+	var came := 0
+	for w: Array in H.WHO:
+		if Sfx._streams.has("high_" + str(w[0])):
+			came += 1
 	var gone := 0
 	for k: String in live:
 		if not is_instance_valid((live[k] as Dictionary).get("n")):
@@ -264,6 +307,12 @@ func run() -> void:
 	var body: Variant = (live.get("reg", {}) as Dictionary).get("body")
 	var through: float = (body as Node3D).position.z if is_instance_valid(body) else -1.0
 	_say("alive", through > H.REG_TAPE, "z=%.2f gone=%d left=%d" % [through, gone, (high.get("_live") as Dictionary).size()])
+	# Their voices (land/high_voice.gd): each of the nine has one, and coming up to them has already played some.
+	var mute: Array = []
+	for w: Array in H.WHO:
+		if not bool((load("res://land/high_voice.gd") as GDScript).call(&"say", str(w[0]), 3.0)):
+			mute.append(w[0])
+	_say("voice", mute.is_empty() and came > 0, "mute=%s heard on the way up=%d" % [mute, came])
 	_say("idle", not Quests.idle_lines("whistle").is_empty() and str(Quests.idle_lines("whistle")[0]).contains("seven"), str(Quests.idle_lines("whistle")))
 	print("HIGH done")
 	ow.get_tree().quit()

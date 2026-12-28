@@ -467,6 +467,17 @@ file of it (the files in it may preload each other and the core). The test robot
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 
+28 Dec 2026: and the three pages of the scroll, `world_hud_journal.gd` (moved out of the core pack, which paid for the
+counting that had to go into it) and `world_hud_lands.gd` and `world_hud_tally.gd`, each compiled the first time it is looked at, with
+`data/faces.json` and `data/scroll.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
+being unrolled.  Their pictures (`art/face_*.webp`, `art/land_*.webp`) are fetched one by one as a
+page shows them and let go when the scroll closes. The people a calmed land sends to Ballusbag and their banners (`homecoming.gd`,
+`data/homecoming.json`) are in the land's pack: desktop tier only, twelve more figures do not fit on a phone. So is the scroll's page FAMOUS (`world_hud_famous.gd`,
+`data/famous.json`): on phones the scroll has three pages. Its 32 pictures are `art/famous_*.webp`, fetched as the page shows them; the limit on
+those streamed pictures went from 2.0 to 2.4 MB for them.
+Later that day, with the river quarters in, the east's pack was full again: `world_hud_tally.gd`, `faces.json` and `scroll.json` went back to the core pack, which
+has had room since its limit became 2.75, and the desktop tier's own `overworld_high.gd` and `scroll_slips.gd` to the land's pack.
+
 27 Dec 2026: Neil the Seal is in it too (`neil.gd`, `neil_figure.gd`, `data/neil.json` and the three icons of his armour),
 loaded by `overworld.gd` once the pack is here. The pack reads 0.055 MB and its limit went from 0.05 to 0.07. His armour's
 rows in `items.json`, `art.json` and `mod_wear.json` are core; the core pack reads 2.598 of 2.60 MB.

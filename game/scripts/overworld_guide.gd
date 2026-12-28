@@ -114,10 +114,28 @@ static func _story_at() -> String:
 
 # ---------------------------------------------------------------- where the story points
 
-## The quest the trail follows: the open main-line quest that moved last this session (so a strand the player has just
+## The player's own choice of quest for the trail (the quest page's FOLLOW, `settings.follow`): it holds until that quest is
+## done; asked for again it is let go. `guide`: the land's trail, which wakes and leaves any detour for it.
+static func choose(id: String, guide: RefCounted = null) -> void:
+	var same := str(Run.data.settings.get("follow", "")) == id
+	Run.data.settings["follow"] = "" if same else id
+	if guide != null and not same:
+		guide.job = ""
+		guide.hall = ""
+		guide.asked = ""
+		guide.on = true
+		Run.data.settings["guide"] = true
+	Quests.touch()
+	Run.save()
+
+
+## The quest the trail follows: the one the player chose (choose), else the open main-line quest that moved last this session (so a strand the player has just
 ## taken up, such as the road east, is followed until the tower's line moves again), else the first open one in the
 ## main line's order, else the first one that can be taken, else the head of the tracker. "" when there is nothing to follow.
 static func quest() -> String:
+	var f := str(Run.data.settings.get("follow", ""))
+	if Quests.active(f) or Quests.QUESTS.has(f) and Quests.offerable(f):
+		return f
 	for id in Quests.recent:
 		if Quests.MAIN.has(id) and Quests.active(id):
 			return id
@@ -179,9 +197,10 @@ static func _mat(mat: String, quest_id: String) -> Dictionary:
 	return {}
 
 
-## {quest, pos, label, r[, foe]} for the story's next spot (or quest `of`'s), or {} when there is none on the land.
-static func goal(of := "") -> Dictionary:
-	var id := of if of != "" else quest()
+## {quest, pos, label, r[, foe]} for the story's next spot (or quest `id`'s), or {} when there is none on the land.
+static func goal(id := "") -> Dictionary:
+	if id == "":
+		id = quest()
 	if id == "":
 		return {}
 	if not Quests.started(id):
