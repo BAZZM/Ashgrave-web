@@ -3,14 +3,6 @@ extends Node3D
 
 const Look := preload("res://scripts/look.gd")  # debug art-direction looks (--look=a|b|c); off without the argument
 
-const OverworldTerrain := preload("res://scripts/overworld_terrain.gd")
-const OverworldPlaces := preload("res://scripts/overworld_places.gd")
-const OverworldSky := preload("res://scripts/overworld_sky.gd")
-const OverworldHero := preload("res://scripts/overworld_hero.gd")
-const OverworldInteract := preload("res://scripts/overworld_interact.gd")
-const OverworldRemote := preload("res://scripts/overworld_remote.gd")
-const OverworldDuels := preload("res://scripts/overworld_duels.gd")
-const OverworldTravel := preload("res://scripts/overworld_travel.gd")
 
 
 var is_land := true
@@ -56,20 +48,20 @@ var _looktest: Variant = null  # debug: "--looktest=MODE" (wide|close|compare|sw
 var _looktest_seek := -1.0
 var _looktest_hide := ""
 
-var terrain: OverworldTerrain
-var places: OverworldPlaces
-var sky: OverworldSky
-var mover: OverworldHero
+var terrain: Node
+var places: Node
+var sky: Node
+var mover: Node
 ## The states (clan.gd) of the clans whose land is near and keeps strangers out (ward.gd). Empty until there are other clans.
 var wards: Array = []
-var interaction: OverworldInteract
-var remotes: OverworldRemote
-var duels: OverworldDuels
+var interaction: Node
+var remotes: Node
+var duels: Node
 ## The test robots (overworld_bot.gd), or null. A player's session has no arguments, so the script is never compiled
 ## there; every use of `bots` outside a branch that an argument of BOT_ARGS opens asks `bots != null` first.
 var bots: Node
 const BOT_ARGS := ["--autoplay=", "--golden=", "--questbot=", "--agility", "--shot=", "--g3duel=", "--build-test", "--clan-test", "--delf-test", "--ward-test", "--raid-test", "--war-bot=", "--region-test=", "--view-test=", "--cleanse-test", "--map-test", "--hints-test", "--shots-test"]
-var travel: OverworldTravel
+var travel: Node
 ## Home building (overworld_build.gd): loaded only when the save holds pieces or the player first builds (builder),
 ## so a player who never builds pays nothing for it in memory.
 var build: RefCounted
@@ -111,16 +103,16 @@ func _ready() -> void:
 	if "--looktest=tex" in OS.get_cmdline_user_args():
 		add_child((load("res://scripts/tex_looktest.gd") as GDScript).new())
 		return
-	terrain = OverworldTerrain.new(self)
-	places = OverworldPlaces.new(self)
-	sky = OverworldSky.new(self)
-	mover = OverworldHero.new(self)
-	interaction = OverworldInteract.new(self)
-	remotes = OverworldRemote.new(self)
-	duels = OverworldDuels.new(self)
+	terrain = (load("res://scripts/overworld_terrain.gd") as GDScript).new(self)
+	places = (load("res://scripts/overworld_places.gd") as GDScript).new(self)
+	sky = (load("res://scripts/overworld_sky.gd") as GDScript).new(self)
+	mover = (load("res://scripts/overworld_hero.gd") as GDScript).new(self)
+	interaction = (load("res://scripts/overworld_interact.gd") as GDScript).new(self)
+	remotes = (load("res://scripts/overworld_remote.gd") as GDScript).new(self)
+	duels = (load("res://scripts/overworld_duels.gd") as GDScript).new(self)
 	if Run.args_ask(BOT_ARGS):
 		bots = (load("res://scripts/overworld_bot.gd") as GDScript).new(self)
-	travel = OverworldTravel.new(self)
+	travel = (load("res://scripts/overworld_travel.gd") as GDScript).new(self)
 	for part: Node in [terrain, places, sky, mover, interaction, remotes, duels, bots, travel]:
 		if part != null:
 			add_child(part)
@@ -611,7 +603,7 @@ func _process(delta: float) -> void:
 		raid.frame(delta)
 	if shots != null:
 		shots.tick(delta)
-	elif Engine.get_process_frames() % 30 == 0 and OverworldTerrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
+	elif Engine.get_process_frames() % 30 == 0 and terrain.east() and ResourceLoader.exists("res://scripts/overworld_shots.gd"):
 		shots = (load("res://scripts/overworld_shots.gd") as GDScript).new(self)
 	interaction._tick_gather(delta)
 	interaction._check_surroundings(delta)

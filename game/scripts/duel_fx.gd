@@ -133,7 +133,7 @@ func _update_camera(delta: float) -> void:
 		var p := _cam_pos + Fit.BACK * _leap
 		if _clamp_ground and d.host != null:
 			var wp := d.to_global(p)
-			var floor_y := d.stage._ground(wp) + float(Tune.B1.fin_ground_clear)
+			var floor_y: float = d.stage._ground(wp) + float(Tune.B1.fin_ground_clear)
 			if wp.y < floor_y:
 				p.y += floor_y - wp.y
 		d.cam.position = p

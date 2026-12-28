@@ -26,7 +26,7 @@ pack is here the land plays as before. It is off in War mode and during raids, w
 ## Bows
 
 Rows of `items.json` `ranged`. The trick wants a full draw and an aim of the player's own; a half draw is a plain arrow. In a duel only
-`power` and `shots` count.
+`power`, `shots` and the trick count (next section).
 
 | Bow | Power, draw, speed | At full draw | Where from |
 |---|---|---|---|
@@ -41,6 +41,24 @@ Rows of `items.json` `ranged`. The trick wants a full draw and an aim of the pla
 The tricks are `overworld_bows.gd`, loaded when the first such arrow is loosed. A new bow is a row (`power`, `draw`, `speed`, `drop`,
 `trick`, `desc`, `wood`, `limbs`, `charm`), a line in `rig.json` `ranged`, `hero_look`, an icon and a source; a new trick is a branch there.
 Bows take no rank from fusing at the smith and no edge (agreed with the weapon looks thread, 28 Dec).
+
+## In a duel
+
+A duel has no draw to hold, so there the trick wakes **when the arrow breaks a blow** (or a chant or a hex, in a group). A shot at a foe
+that stands is a plain arrow with a plain arrow's harm, as before. Shares are of that plain harm (7 x `power` x the archery skill):
+
+| Bow | When its arrow breaks a blow |
+|---|---|
+| Three-Crow | the two spare crows do 0.45 each, to the foes at the side first |
+| Heron Longbow | 0.75 to the foe, 0.56 to the one behind it |
+| Lantern | 0.5 to the foe, which burns 2 s as from an ember blade, 0.4 to every other |
+| Bell-Ringer's | the foe looks round for 1.2 s instead of 0.9, and those not yet winding up wait 1.2 s longer |
+| Changeling | the blow lands on its own side: 0.9 to a foe beside it, or to itself when it is alone |
+
+A hint says so once, in the first fight with such a bow after the one that teaches the sidearm. Rules and numbers are `duel_bows.gd` (the east's pack; loaded at the first such shot). No trick does the foe faced more harm than a plain
+arrow would, so with 3 to 5 shots a fight a boss is as hard as before. Measured with `--botshoot --botmiss=0.25`, four seeds each, against
+the Grey Heron, the Abbess, Big Gaz and the King: all won with every bow, the fights 0 to 25% shorter than with the Hunter's Bow for the
+first (the weakest), 0 to 12% for the rest. A bow's arrow is also seen in the air in every duel now, one foe or several.
 
 ## Foes
 

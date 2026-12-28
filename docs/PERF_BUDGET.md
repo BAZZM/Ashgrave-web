@@ -1308,3 +1308,23 @@ foe there has caught the robot. The limits are left alone.
 
 The debug tools behind `--perfdump`, `--worlddump`, `--worldlive` and `--terrainbench` moved from `perf.gd`, which every session holds,
 to `perf_bot.gd` in the robots' pack.
+
+## Scripts that name each other (28 Dec 2026)
+
+Two scripts that name each other keep their parsed text in memory for good. `duel.gd` preloaded `duel_fx.gd`, whose variable is typed
+`Duel`; `overworld.gd` and its eight helpers did the same. The engine holds the parser's tree of a script as long as another script's
+parser holds it, and in a circle nobody lets go first: such a script costs four to eight times what it costs alone.
+
+**The rule: only one of the two may name the other.** The small one may be typed with the big one's class (`var d: Duel`). The big one
+holds it as a plain `Node` (or `Control`), makes it with `(load("res://scripts/duel_fx.gd") as GDScript).new(self)`, and reaches its
+constants through the variable (`fx.Fx`). No `const X := preload(...)` of a script that names the big one back, and no variable of its type.
+A value read through such a variable has no type, so `:=` becomes `: float =` and so on.
+
+Loading the land's, the duel's and the tower's scripts took 47.9 MB in the native engine and takes 11.7 now. On the phone tier, malloc in
+use, MB, read side by side (the branch without this work, then with it): title 70.8 to 46.5, village 69.7 to 45.1, forest 67.5 to 42.9,
+quarry 73.0 to 48.6, ruins 72.1 to 48.2, a duel 73.6 to 49.3, tower 68.2 to 44.2, a pack duel 72.0 to 47.7. The desktop tier, which read
+103 to 107 at the quarry, reads 80. The limits are left alone, so there is room again.
+
+Two phone readings still sit at their limits and are not memory in use. The quarry's video memory reads 20.7 of 20 when a foe there catches the
+robot first (the duel's pictures are then still loaded) and 16.0 when none does, with this work and without. The ruins' draws read 154 to
+172 of 165 from run to run.
