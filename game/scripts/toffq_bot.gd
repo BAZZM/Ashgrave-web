@@ -2,7 +2,8 @@ extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
 ## `--questbot=strid`, `salt`, `brim`, `cove` and `edge` walk the Strid Woods', Saltcote's, Brimstone Rocks', Malhollow's and Howarth Edge's the same way (`SETS`).
-## `--questbot=city` walks the nine city lines of Toffley and Saltcote (the seven homecomings are not walked).
+## `--questbot=city` walks the nine city lines of Toffley and Saltcote; `--questbot=home` the seven homecomings;
+## `--questbot=charter --pick=2` the Charter's third choice alone, the city lines it waits on marked done.
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
 ## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
@@ -37,6 +38,10 @@ const SETS := {
 			[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(406, -22)],
 			# From the Tenter Fields to Baz in the rows: by the mill road, not through the shops' backs. And back.
 			[Vector2(443.5, -31), Vector2(436, -22), Vector2(418, -22), Vector2(414, -26.5)], [Vector2(414, -26.5), Vector2(418, -22), Vector2(436, -22), Vector2(443.5, -31)]]},
+	"home": {"order": ["city_home_toff", "city_home_strid", "city_home_salt", "city_home_brim", "city_home_cove",
+		"city_home_edge", "city_home_nab"], "boss": "", "place": "", "land": [], "seed": HOME_SEED, "round": HOME_ROUND},
+	"charter": {"order": ["city_charter"], "boss": "", "place": "", "land": [],
+		"seed": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter", "city_stage"], "round": HOME_ROUND},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
@@ -62,6 +67,42 @@ const SETS := {
 		# Out of Saltcote, tried when the walk home ends against the back of the mill or at the river: up the passage to
 		# the street, along the mill road and over the bridge by Toffley.
 		"round": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62)]]},
+}
+## The homecomings (quests_city.json): the whole of each older east line is marked done first, so that its giver has
+## only the homecoming left to offer.
+const HOME_SEED := ["toff_hat", "toff_cure", "toff_rascals", "toff_rings", "toff_skirt", "strid_bet", "strid_vows",
+	"strid_window", "strid_doe", "salt_ale", "salt_dye", "salt_brew", "salt_graft", "brim_road", "brim_ink", "brim_well",
+	"brim_bear", "cove_flock", "cove_foss", "cove_scar", "cove_bird", "edge_oil", "edge_lamps", "edge_ghost", "edge_hounds",
+	"edge_bull", "nab_clock", "nab_dot", "nab_bob", "nab_joss", "nab_rustlers", "nab_tea", "nab_long"]
+## The homecomings' ways, by where they end (a `round` that is a table is read by destination): the roads between the
+## two cities and out to the Cove, Howarth and Brimstone Rocks, and into the yards the routes (which know only water
+## and walls, not houses) run at from the wrong side.
+const HOME_ROUND := {
+	# From Winnie, south of the market stall; from Brimstone Rocks, by the crag road, the mill road and Toffley.
+	"guildhall": [[Vector2(381, 62), Vector2(391.6, 62)],
+		[Vector2(498, -2), Vector2(466, -14), Vector2(436, -22), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4),
+			Vector2(322, 30), Vector2(330, 62), Vector2(366, 66), Vector2(376, 61), Vector2(391.6, 62)]],
+	"scrawl": [[Vector2(376, 61), Vector2(366, 66), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24),
+		Vector2(406, -22), Vector2(436, -22), Vector2(466, -14), Vector2(498, -2)]],
+	# The Charter: from Brook Street to the mill yard by Toffley's road and the mill road, and back.
+	"titus": [[Vector2(376, 61), Vector2(366, 66), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24),
+		Vector2(406, -22), Vector2(406, -8)]],
+	"gideon": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62),
+		Vector2(366, 66), Vector2(376, 61)]],
+	# Down the passage from Titus to the mill road, and in from the south.
+	"baz": [[Vector2(406, -8), Vector2(406, -22), Vector2(418, -22), Vector2(414, -26.5)]],
+	# Out of Wells Road by the Toffley road, then the mill road, the drove road and the beck path.
+	"jenny": [[Vector2(272, 57), Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24),
+		Vector2(406, -22), Vector2(436, -22), Vector2(440, -60), Vector2(446, -96), Vector2(446, -130), Vector2(480, -116), Vector2(505, -108)]],
+	# Chapel Rise's lane, Toffley, and the packhorse way over the moor top.
+	"currer": [[Vector2(368, -42), Vector2(368, -23), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62),
+		Vector2(366, 66), Vector2(388, 96), Vector2(390, 128), Vector2(422, 134), Vector2(422, 163), Vector2(346, 204), Vector2(316, 238), Vector2(300, 262)]],
+	# Out of the dojo by its gate, by Toffley's road and the mill road, and up to the weir from the mill's west end.
+	"weir": [[Vector2(261.5, 66), Vector2(261.5, 61), Vector2(268, 60), Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(322, 4),
+		Vector2(328, -28), Vector2(352, -24), Vector2(390, -10), Vector2(387, -4)]],
+	# In by the dojo's gate; from Saltcote's weir, by the river road first.
+	"sensei": [[Vector2(268, 60), Vector2(261.5, 61), Vector2(261.5, 66)],
+		[Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62), Vector2(296, 60), Vector2(268, 60), Vector2(261.5, 61), Vector2(261.5, 66)]],
 }
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
@@ -224,7 +265,8 @@ func _go(id: String, stop := 6.0) -> void:
 		for p: Vector2 in round_:
 			await _walk(p, 3.0)
 	var there: bool = await _walk(to, stop)
-	for way: Array in SETS[set_name].get("round", []):
+	var rounds: Variant = SETS[set_name].get("round", [])
+	for way: Array in (rounds.get(id, []) if rounds is Dictionary else rounds):
 		if there:
 			break
 		for p: Vector2 in way:
@@ -423,6 +465,11 @@ func _quest(id: String) -> void:
 					held[m] = Run.mat(m)
 				var before := _snap(q.reward)
 				await bots._qb_talk(npc)
+				# The choice the pick asks for is the one the save holds (`--pick=2` takes a third where there is one).
+				if st.do == "choose" and st.choices.all(func(c: Array) -> bool: return c.size() < 3):
+					var want := str(st.choices[mini(bots._qb_pick, st.choices.size() - 1)][1])
+					_need(str(Run.data.flags.get(id, "")) == want, "%s took the choice %s (holds %s)" % [id, want, Run.data.flags.get(id, "")])
+					print("TOFFQ choice %s %s" % [id, Run.data.flags.get(id, "")])
 				for m in held:
 					_need(Run.mat(m) == int(held[m]) - int(st.mats[m]), "%s: %d %s handed over" % [id, st.mats[m], m])
 				if last and not Quests.active(id):

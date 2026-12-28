@@ -2903,6 +2903,31 @@ for (const [set, what, count = 4, seconds = 600] of [['strid', 'the Strid Woods\
   }, true);
 }
 
+// The seven homecomings of the two cities (quests_city.json), each older east line marked done, with both choices;
+// then the Charter's third choice alone, on a save with the eight other city lines done.
+scenario('home-quests', 'quest bot walks the two cities\' seven homecomings on a mid-game save, both choices, and takes the Charter\'s third', async (ctx) => {
+  const notes = [];
+  let ok = true;
+  for (const [set, pick, count, seconds] of [['home', 0, 7, 1500], ['home', 1, 7, 1500], ['charter', 2, 1, 600]]) {
+    const relay = await ctx.newRelay();
+    const c = await ctx.client('full');
+    c.quality = 'full';
+    c.stopRe = /^TOFFQ DONE /;
+    await c.start(ctx.base, ['--autoplay=gather', `--questbot=${set}`, '--start=act2', `--pick=${pick}`], [relay.url]);
+    const r = await waitUntil([c], () => c.find(c.stopRe), seconds);
+    const bad = c.lines.filter((l) => /^ACT1 FAIL /.test(l));
+    const good = r === 'ok' && !bad.length && !!c.find(new RegExp(`^TOFFQ DONE quests=${count}/${count} fails=0$`)) &&
+      (set !== 'charter' || !!c.find(/^TOFFQ choice city_charter torn$/));
+    ok = ok && good;
+    notes.push(`${set}, pick ${pick}: ${good ? 'ok' : 'FAILED'}${r === 'timeout' ? ` (no TOFFQ DONE line within ${seconds}s)` : ''}`);
+    notes.push(...errorNotes([c]), ...bad.slice(0, 6));
+    notes.push(...c.lines.filter((l) => /^TOFFQ (start|quest|choice|climb|duel|walked|DONE)/.test(l)));
+    await c.close();
+    if (!good) break;
+  }
+  return { ok, notes };
+}, true);
+
 // Act 2, part one, from Act 1 finished (game/scripts/overworld_bot.gd, `--questbot=act2`). The main line and the
 // nine side quests are played through the real talk, kill, reach and bring hooks; the tower's relics and Wardens are
 // set by hand. Text fit is audited, quest starts and finishes are logged in order, and each choice must show its
