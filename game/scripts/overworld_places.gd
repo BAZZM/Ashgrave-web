@@ -56,6 +56,8 @@ const NPC_LOOKS := {
 	"tupp": {"style": "duelist", "scale": 1.06, "body": Color("#4E5A4C"), "accent": Color("#B3342A"), "over": {"plume": false, "half_cape": false, "cape": 0.8}},
 	"inkpen": {"style": "duelist", "scale": 0.94, "body": Color("#5A5C66"), "accent": Color("#B3342A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
 	"bran": {"style": "duelist", "scale": 0.97, "body": Color("#B9B09A"), "accent": Color("#7A302A"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"olive": {"style": "duelist", "scale": 1.02, "body": Color("#B3342A"), "accent": Color("#EFE7D2"), "over": {"plume": false, "half_cape": false, "cape": 0.3}},
+	"horace": {"style": "duelist", "scale": 1.04, "body": Color("#2F4A3C"), "accent": Color("#D9A441"), "over": {"plume": false, "half_cape": false, "cape": 0.6}},
 	"villager": {"style": "duelist", "scale": 0.92, "body": Color(0.5, 0.42, 0.34), "accent": Color(0.55, 0.3, 0.2), "over": {"plume": false, "half_cape": false}},
 }
 const WALK_LOOPS := [

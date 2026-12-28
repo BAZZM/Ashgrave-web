@@ -2252,6 +2252,301 @@
     ],
     "else": "You unseated Alderman Pomfret, elected mayor of both towns by himself. Now he sweeps the pair of them."
    }
+  },
+  "city_lido_deep": {
+   "name": "The Deep End",
+   "act": 2,
+   "order": 1215,
+   "giver": "olive",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "HALT. No running. No splashing. No drowning without a ticket. Olive Plunkett, ninth dan in the Art of Saving Lives. Never lost a bather.",
+    "Never been IN, neither. A true master does not enter the water. That's not fear, that's technique. Stop looking at me like that.",
+    "But me whistle's gone in the deep end, and nobody's ever come back from the deep end. Nobody's ever been. Fetch it. I'll be here. Well back."
+   ],
+   "accept": "I'll fetch your whistle.",
+   "decline": "Blow on your fingers.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "lido",
+     "text": "Go into the deep end of the Lido on Toffley's river bank and find Olive's whistle.",
+     "track": "Brave the deep end",
+     "say": [
+      "You think of your loved ones, step off the edge and stop. It comes up to your shins. The whistle is by your left boot. So is a small, bored fish."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "olive",
+     "mats": {
+      "oak_log": 3
+     },
+     "text": "Bring Olive 3 oak logs for a longer rescue pole.",
+     "track": "Bring 3 oak logs",
+     "say": [
+      "You LIVED. Right. I need a longer pole, so I can save folk from further off. That'll do. That reaches from here to the tea house.",
+      "Now then. I've to put it on the sign. How deep does it go?"
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "olive",
+     "choices": [
+      [
+       "Shins, Olive. It's shin-deep.",
+       "shins"
+      ],
+      [
+       "No bottom. Don't go near.",
+       "abyss"
+      ]
+     ],
+     "reply": {
+      "shins": [
+       "SHINS? Twelve year I've stood back from SHINS? ...Here's two hundred garlic. This talk never happened. I'm going to go and lie down. On land."
+      ],
+      "abyss": [
+       "I KNEW it. I could feel it looking at me. Take these two tonics, tha's seen things. I'll put NO BOTTOM on the sign. In red."
+      ]
+     },
+     "text": "Tell Olive how deep the deep end is.",
+     "track": "Tell Olive the depth",
+     "say": [
+      "Out with it. I've a brush and a pot of red. How deep?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_lido_deep=shins",
+       "Olive has been in, up to the ankle, with a rope round her and four men on the other end of it."
+      ]
+     ],
+     "else": "The sign says NO BOTTOM. Takings have doubled. Folk will pay owt to stand in an abyss."
+    }
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "agility": 450,
+     "guard": 250
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_lido_deep=shins",
+      "You fetched Olive Plunkett's whistle from the deep end and told her it was shin-deep. She's still lying down."
+     ]
+    ],
+    "else": "You fetched Olive Plunkett's whistle from the deep end and told her it had no bottom. It's on the sign now."
+   }
+  },
+  "city_lido_tune": {
+   "name": "The Other Tune",
+   "act": 2,
+   "order": 1220,
+   "giver": "horace",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Parp. Sorry. Reflex. Horace Parkin, bandmaster, Toffley Lido Silver Band. There were eleven of us. Then I picked the tune.",
+    "'Slow March for a Drowned Pig'. Forty verses, no chorus. It clears a pool in three minutes. I've seen an otter leave.",
+    "I need another. Go and listen to this town, properly, and fetch us back whatever it hums when it thinks nobody's in."
+   ],
+   "accept": "I'll find you a tune.",
+   "decline": "I'd rather hear the pig.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "pump",
+     "text": "Listen to the Pump Pagoda on Wells Road.",
+     "track": "Listen to the pump",
+     "say": [
+      "EEEE-donk. EEEE-donk. The goldfish nods along, dead on the beat, with the face of somebody who has heard nothing else for a year."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "sensei",
+     "text": "Ask Sensei Ackroyd whether he knows a tune.",
+     "track": "Ask Sensei for a tune",
+     "say": [
+      "A tune? Aye. Took me forty year, that. Sit down. Listen. ... ... ... ... ... There. Four minute and a bit, and not one wrong note.",
+      "Tha breathed in the middle. I'll let it go."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "horace",
+     "choices": [
+      [
+       "The pump. EEEE-donk.",
+       "pump"
+      ],
+      [
+       "The Sensei's. It's silence.",
+       "silence"
+      ]
+     ],
+     "reply": {
+      "pump": [
+       "EEEE-donk. ...EEEE-DONK. By heck, tha can DANCE to that. Two pensioners are. Here, 250 garlic out of the hat, and one of their teeth."
+      ],
+      "silence": [
+       "Nowt? For four minutes? I'm better at it than the pig already! Here, a lump of ember glass. It was in the tuba. That explains the tuba."
+      ]
+     },
+     "text": "Give Horace his second tune.",
+     "track": "Give Horace a tune",
+     "say": [
+      "Go on, then. Hum it. No, don't tell me. Yes, do. What's it to be?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_lido_tune=pump",
+       "The Lido now swims to EEEE-donk. Ada Pumphrey is demanding royalties for her pump."
+      ]
+     ],
+     "else": "The silence went down a storm. They made him play it twice. The otter's back."
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "sorcery": 400,
+     "foraging": 300
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_lido_tune=pump",
+      "You gave Horace Parkin a second tune: the squeak of Toffley's pump. It's a hit."
+     ]
+    ],
+    "else": "You gave Horace Parkin a second tune: four minutes of nothing, by Sensei Ackroyd. It's his best."
+   }
+  },
+  "city_lido_stripes": {
+   "name": "A Stick of Rock",
+   "act": 2,
+   "order": 1230,
+   "giver": "olive",
+   "requires": [
+    "quest:a1_stair",
+    "quest:city_lido_deep"
+   ],
+   "offer": [
+    "Nobody panic. I'm panicking, but that's me job. A gentleman went in this morning, plain. He's come out like a stick of rock.",
+    "Blue, red and mustard. Dead even. He sat down by the deckchairs and his wife's not been able to find him since.",
+    "It's in the river, and it's from up Saltcote way. Have a look, then go and see who's leaking. I'd go meself, but there's a bridge. Over WATER."
+   ],
+   "accept": "I'll find the leak.",
+   "decline": "Stripes suit him.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "lido",
+     "text": "Look at the colours running into the Lido.",
+     "track": "Inspect the striped water",
+     "say": [
+      "Three ribbons come down the trough: blue, red, mustard. They don't mix. They queue. This is still Yorkshire."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Look for the same colours at the Weir in Saltcote.",
+     "track": "Check the river at the Weir",
+     "say": [
+      "Here they are again, side by side, three abreast. The heron is striped to the knee and does not wish to discuss it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nell",
+     "text": "Ask Nell the Dyer whose colours they are.",
+     "track": "Question Nell the Dyer",
+     "say": [
+      "That's never my indigo. I'd know my indigo. That's yon new Dye Wharf. Three vats, one river, and not a soul asked the river.",
+      "They'll say it's self-cleaning. So's a cat. I'd still not bathe in one."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "olive",
+     "choices": [
+      [
+       "Complain. Loudly. In writing.",
+       "complain"
+      ],
+      [
+       "Sell it. It's a spa treatment.",
+       "spa"
+      ]
+     ],
+     "reply": {
+      "complain": [
+       "'Dear Sirs, your river is on my bathers.' Lovely. I've drawn a whistle on it, so they'll hear. Have two cinderfish. They were trout this morning."
+      ],
+      "spa": [
+       "The Saltcote Triple Stripe. Three garlic a go. Tartan's two goes, second one sideways. ...350 garlic already! Tha's wasted as a ninja."
+      ]
+     },
+     "text": "Tell Olive what to do about the stripes.",
+     "track": "Settle the stripes",
+     "say": [
+      "The Dye Wharf. I see. Well, he's still by the deckchairs, and there's a queue forming. Do I write to them, or do I charge?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_lido_stripes=complain",
+       "The letter's gone to the Dye Wharf by river. It'll be a nice colour when it gets there."
+      ]
+     ],
+     "else": "All of Toffley is striped, and calls it wellness. One man has gone tartan and won't sit down."
+    }
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "alchemy": 500,
+     "agility": 300
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_lido_stripes=complain",
+      "The Lido's bathers came out striped. You traced it to Saltcote's Dye Wharf and had Olive complain, loudly."
+     ]
+    ],
+    "else": "The Lido's bathers came out striped. You traced it to Saltcote's Dye Wharf and had Olive charge for it."
+   }
   }
  },
  "lore": {},
@@ -2427,6 +2722,40 @@
     ]
    ],
    "else": "I'm a painter, a poet and a regular at every inn. In that order. Some days."
+  },
+  "olive": {
+   "if": [
+    [
+     "flag:city_lido_stripes=spa",
+     "Triple Stripe, three garlic. Tartan's extra. Don't lean on the paintwork, sir, that's a customer."
+    ],
+    [
+     "flag:city_lido_stripes=complain",
+     "No reply from the Dye Wharf yet. The trout are getting brighter. I take that as a no."
+    ],
+    [
+     "flag:city_lido_deep=shins",
+     "No running. No splashing. And no saying 'shins'. I can hear thee thinking it."
+    ],
+    [
+     "quest:city_lido_deep",
+     "See the sign? NO BOTTOM. That lad's been stood in it an hour. Brave lad."
+    ]
+   ],
+   "else": "No running. No bombing. No heavy petting of the carp."
+  },
+  "horace": {
+   "if": [
+    [
+     "flag:city_lido_tune=pump",
+     "EEEE-donk! Altogether now! ...It's just me. EEEE-donk!"
+    ],
+    [
+     "quest:city_lido_tune",
+     "Shh. I'm playing. This is the loud bit."
+    ]
+   ],
+   "else": "Requests? I take requests. I play the pig, mind, but I do take them."
   }
  }
 }

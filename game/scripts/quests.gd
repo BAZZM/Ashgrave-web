@@ -677,6 +677,24 @@ static func act(action: String) -> Array:
 				"choose:city_how_edition:sign":
 					Run.add_mat("ember_glass", 2)
 					Run.captions.append("The sisters pay you off in two lumps of ember glass to leave.")
+				"choose:city_lido_deep:shins":
+					Run.data.gold += 200
+					Run.captions.append("Olive pays you 200 garlic to forget the word 'shins'.")
+				"choose:city_lido_deep:abyss":
+					Run.add_mat("tonic", 2)
+					Run.captions.append("Two tonics from Olive, for having looked into the abyss.")
+				"choose:city_lido_tune:pump":
+					Run.data.gold += 250
+					Run.captions.append("Horace tips the hat out: 250 garlic and a tooth. You leave the tooth.")
+				"choose:city_lido_tune:silence":
+					Run.add_mat("ember_glass", 1)
+					Run.captions.append("Horace shakes a lump of ember glass out of the tuba for you.")
+				"choose:city_lido_stripes:complain":
+					Run.add_mat("cinderfish", 2)
+					Run.captions.append("Olive hands you two cinderfish, blue, red and mustard.")
+				"choose:city_lido_stripes:spa":
+					Run.data.gold += 350
+					Run.captions.append("Your cut of the Triple Stripe: 350 garlic.")
 				"choose:salt_ale:grass":
 					Run.data.gold += 200
 					Run.captions.append("Titus Brass counts you out 200 garlic extra, and prays over every one.")

@@ -79,7 +79,7 @@ const BROOK := Vector2(386, 60)
 const CHAPEL := Vector2(368, -40)
 const TENTER := Vector2(442, -38)
 ## The third quarters, on the Wharr's two banks (docs/CITIES.md, "Round five"): Toffley's Lido Bank and Saltcote's Dye Wharf.
-const LIDO := Vector2(303, 24)
+const LIDO := Vector2(286, 22)
 const DYEWHARF := Vector2(430, 3)
 const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1], [LIDO, 11.0, 0.8], [DYEWHARF, 11.0, 0.8]]
 const BRIM_X := 460.0
@@ -205,6 +205,8 @@ const ROADS := [
 	# the rim road up to the Tup Mart's ring.
 	[Vector2(300, 300), Vector2(288.5, 300), Vector2(280.5, 295.5)],
 	[Vector2(500, 315.385), Vector2(500.5, 305.5)],
+	# Lido Bank's (docs/CITIES.md): from the bridge's foot along the Wharr, between the water and the manor's bank.
+	[Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4), Vector2(293.6, 23.2)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -379,6 +381,9 @@ const PLACES := [
 	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
 	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
 	{"id": "toff_board", "type": "board", "pos": Vector2(400.5, 64.7), "label": "Brook Street Notices", "r": 2.5},
+	{"id": "lido", "type": "spot", "pos": Vector2(281.8, 25.0), "label": "The Lido Plunge", "r": 4.0},
+	{"id": "olive", "type": "npc", "face": Vector2(293.8, 28.0), "pos": Vector2(290.3, 23.9), "label": "Olive Plunkett", "r": 2.5},
+	{"id": "horace", "type": "npc", "face": Vector2(298, 25), "pos": Vector2(294.5, 22.5), "label": "Horace Parkin", "r": 2.5},
 	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
 	{"id": "chapel", "type": "spot", "pos": Vector2(366, -44.6), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
 	{"id": "enoch", "type": "npc", "pos": Vector2(371.4, -43.8), "label": "Brother Enoch", "r": 2.5},

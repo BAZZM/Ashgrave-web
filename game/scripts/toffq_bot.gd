@@ -6,6 +6,7 @@ extends RefCounted
 ## `--questbot=charter --pick=2` the Charter's third choice alone, the city lines it waits on marked done.
 ## `--questbot=towns` walks the six quests of Hawton's Tup Mart and Howarth's Inkpen Yard; `--questbot=sign --pick=2` the pirate
 ## edition's third choice alone, the two it waits on marked done.
+## `--questbot=lido` walks the three quests of Toffley's Lido Bank.
 ## `--questbot=fights` walks the cities' three fights, on a save with the nine city lines done; the pick also says who has the Charter.
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
@@ -49,6 +50,8 @@ const SETS := {
 	"towns": {"order": ["city_haw_lot", "city_haw_flock", "city_haw_bid", "city_how_proof", "city_how_pillar", "city_how_edition"],
 		"boss": "", "place": "", "land": [], "round": TOWNS_ROUND},
 	"sign": {"order": ["city_how_edition"], "boss": "", "place": "", "land": [], "seed": ["city_how_proof", "city_how_pillar"], "round": TOWNS_ROUND},
+	# Toffley's Lido Bank (docs/CITIES.md, "Round five").
+	"lido": {"order": ["city_lido_deep", "city_lido_tune", "city_lido_stripes"], "boss": "", "place": "", "land": [], "round": LIDO_ROUND},
 	# The cities' three fights: `bosses` says which foe each quest stands, and where. The Charter's outcome goes with the pick.
 	"fights": {"order": ["city_chair", "city_knock", "city_mayor"], "boss": "", "place": "", "land": [],
 		"bosses": {"city_chair": ["chair_bandit", "chair_rank"], "city_knock": ["knocker_up", "knock_rest"], "city_mayor": ["mayor_both", "mayoring"]},
@@ -144,11 +147,25 @@ const FIGHTS_ROUND := {
 	"mayoring": [[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62), Vector2(366, 66), Vector2(388, 96)],
 		[Vector2(376, 61), Vector2(366, 66), Vector2(388, 96)]],
 }
+## Lido Bank's ways, by where they end: off the bridge road along the river, to Wells Road and the dojo's gate by the Toffley road and back, and
+## over the bridge to Saltcote's weir (from the mill's west end) and Nell.
+const LIDO_IN := [Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4), Vector2(293.6, 23.2)]
+const LIDO_ROUND := {
+	"olive": [LIDO_IN, [Vector2(330, 62), Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4), Vector2(293.6, 23.2)],
+		[Vector2(406, -8), Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4)]],
+	"lido": [LIDO_IN],
+	"horace": [[Vector2(261.5, 66), Vector2(261.5, 61), Vector2(268, 60), Vector2(296, 60), Vector2(330, 62), Vector2(322, 30), Vector2(316.6, 26.2), Vector2(313.4, 23.4), Vector2(300, 23.4)]],
+	"pump": [[Vector2(300, 23.4), Vector2(313.4, 23.4), Vector2(316.6, 26.2), Vector2(322, 30), Vector2(330, 62), Vector2(296, 60), Vector2(268, 57)]],
+	"sensei": [[Vector2(268, 60), Vector2(261.5, 61), Vector2(261.5, 66)]],
+	"weir": [[Vector2(300, 23.4), Vector2(313.4, 23.4), Vector2(316.6, 26.2), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(390, -10), Vector2(387, -4)]],
+	"nell": [[Vector2(387, -4), Vector2(390, -10), Vector2(406, -22), Vector2(406, -8)]],
+}
 ## Garlic a choice pays on top of the quest's reward (quests.gd `act`).
 const CHOICE_GOLD := {"salt_ale": {"grass": 200}, "brim_well": {"paid": -150}, "cove_foss": {"paid": -200},
 	"edge_bull": {"paid": -200}, "nab_tea": {"sold": 250},
 	"city_haw_lot": {"fee": 200}, "city_haw_flock": {"found": 200}, "city_haw_bid": {"sack": 350}, "city_how_proof": {"tell": 200},
-	"city_how_pillar": {"back": 150}, "city_how_edition": {"sell": 400}}
+	"city_how_pillar": {"back": 150}, "city_how_edition": {"sell": 400},
+	"city_lido_deep": {"shins": 200}, "city_lido_tune": {"pump": 250}, "city_lido_stripes": {"spa": 350}}
 const CRAG := Rect2(388, 141, 26, 20)  # the Cow, both tiers
 
 var set_name := "toff"
