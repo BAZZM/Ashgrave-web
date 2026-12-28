@@ -503,6 +503,7 @@
   "tip": 1.35,
   "butt": 0.88
  },
+ "dashi_ladle": {"grip": [0, 0, 0], "axis": [0, 1, 0], "tip": 1.19, "butt": 0.97},
  "naginata": {
   "grip": [
    0,
