@@ -943,6 +943,22 @@ func _survey_line(name: String) -> void:
 ## `--survey-dump` (debug): at each stop, what the tree's meshes weigh in vertex and index bytes, heaviest first, by mesh
 ## and by the chunk they stand in; and the hero's place. For finding what fills a stop's video memory.
 func _survey_dump(name: String, sc: Node) -> void:
+	# The fonts' kept letters: each size drawn holds sheets of its own in video memory.
+	for f: Variant in [load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else null, ThemeDB.fallback_font]:
+		if f is FontFile:
+			var sizes: Array = []
+			var kb := 0
+			for i in (f as FontFile).get_cache_count():
+				for sz: Vector2i in (f as FontFile).get_size_cache_list(i):
+					var n := (f as FontFile).get_texture_count(i, sz)
+					var one := 0
+					for t in n:
+						var img := (f as FontFile).get_texture_image(i, sz, t)
+						if img != null:
+							one += img.get_data().size() / 1024
+					kb += one
+					sizes.append("%dpx+%d:%dx%dKB" % [sz.x, sz.y, n, one])
+			print("SURVEYDUMP %s font %s %dKB %s" % [name, (f as FontFile).resource_path.get_file(), kb, " ".join(sizes)])
 	var by_mesh := {}
 	var by_place := {}
 	var seen := {}

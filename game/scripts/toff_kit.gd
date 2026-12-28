@@ -50,10 +50,16 @@ static func _commit(chunk: Dictionary, o: Array, mat: Material, solid: bool) -> 
 	if inked:
 		arr[Mesh.ARRAY_CUSTOM0] = (o[3] as PackedVector3Array).to_byte_array().to_float32_array()
 		flags = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
-	var mi := MeshInstance3D.new()
-	mi.mesh = m
+	var mi: MeshInstance3D
+	if solid and not inked and float(Run.Quality.value(Run.quality_level(), "clutter_m", 0.0)) > 0.0:
+		# The phone tier: the mesh is held only while the camera is near it (far_mesh.gd).
+		mi = (load("res://scripts/far_mesh.gd") as GDScript).new()
+		mi.set("arrays", arr)
+	else:
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, flags)
+		mi = MeshInstance3D.new()
+		mi.mesh = m
 	mi.material_override = mat
 	if inked:
 		mi.material_overlay = Mats.shaded("celhull", {"width": 0.03, "far_k": 4.0}, "look|hull|props")
