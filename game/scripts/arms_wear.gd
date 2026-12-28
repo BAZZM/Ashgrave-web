@@ -20,6 +20,9 @@ const PRICE := [250, 550, 800, 1400, 2500]
 const GRADE := {"common": [0.85, 0.92, 0], "uncommon": [0.9, 0.97, 1], "rare": [0.94, 1.0, 1], "epic": [0.97, 1.03, 2], "legend": [1.0, 1.06, 2]}
 ## No defence, health or shield passes the tier's best fixed piece by more than this: with five ranks a legend is then 14% past it with its two.
 const MOST := {"legend": 1.06}
+## An epic or a legend is worth finding whatever it is made from: what its base has of a stat counts as no less than this share of
+## the tier's best fixed piece (a hall's own bases are weaker than the Shogun's; a rare on a strong base beat a legend on a weak one).
+const LEAST := {"epic": 0.92, "legend": 0.98}
 
 ## What the maker did to it: how likely, words for its name, what the slip says, then what it does: a stat times this, `+stat` added,
 ## an effect of Tune.EFFECTS added (`fx`).
@@ -94,7 +97,9 @@ static func forge(seed_: int, level: int, opts := {}) -> Dictionary:
 		"ranks": Arms.RARITY[rar].ranks, "price": roundi(PRICE[tier - 1] * float(Arms.RARITY[rar].price) * r.randf_range(0.9, 1.1))}
 	for k: String in ["def", "hp", "shield"]:
 		var add := float(q.get("+" + k, 0.0)) * tier
-		var n := minf(float(from.get(k, 0)) * much * float(q.get(k, 1.0)) + add, maxf(best(slot, tier, k) * float(MOST.get(rar, 1.0)), add))
+		var had := float(from.get(k, 0))
+		had = maxf(had, best(slot, tier, k) * float(LEAST.get(rar, 0.0))) if had > 0.0 else 0.0
+		var n := minf(had * much * float(q.get(k, 1.0)) + add, maxf(best(slot, tier, k) * float(MOST.get(rar, 1.0)), add))
 		if n > 0.0:
 			row[k] = snappedf(n, 0.1)
 	for k: String in ["dodge", "dodge_regen", "window", "perfect_block"]:
