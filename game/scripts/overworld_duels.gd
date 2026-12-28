@@ -63,7 +63,7 @@ func _start_duel(e: Dictionary, drop := 0.0) -> void:
 	# fight the player picks. The first fight of a save is one-on-one, so the scripted tutorial (duel.gd `tutorial`) is never skipped.
 	var quest: bool = e.type == "qfoe"
 	var pool: Array = ow.ents if not quest and Land.calm_level(e.get("biome", "")) < 3 and Run.data.tutorial_done else []
-	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
+	var near: Array = pool.filter(func(o): return o.type == "foe" and o != e and not o.has("band") and o.node != null and (o.pos as Vector3).distance_to(e.pos) < 11.0)
 	# Up to two join: those of its own party (groups.json) first, then the nearest; one healer is enough for any fight.
 	var party := str(e.get("party", e.get("id", "")))
 	near.sort_custom(func(x, y):

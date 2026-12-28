@@ -183,7 +183,7 @@
 		},
 		"inspectors": {
 			"name": "THE EMBER INSPECTORATE",
-			"region": "ashlands", "at": [-30, -140], "turn": 3.0,
+			"region": "ashlands", "at": [-18, -132], "turn": 3.0,
 			"cloth": "#E0B23A", "mon": "#1B2438", "crest": "stripes",
 			"sign": "NO ENTRY\nWITHOUT FORM 44", "prop": "barrier",
 			"who": [
