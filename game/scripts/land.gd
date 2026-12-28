@@ -364,6 +364,15 @@ const PLACES := [
 	{"id": "salt_cross", "type": "spot", "pos": Vector2(446.3, -30.6), "label": "Saltcote Market Cross", "r": 3.5},
 	{"id": "ottoline", "type": "npc", "pos": Vector2(445.2, -27), "label": "Ottoline Brass", "r": 2.5},
 	{"id": "salt_board", "type": "board", "pos": Vector2(450.3, -32.4), "label": "Market Cross Notices", "r": 2.5},
+	# PROVISIONAL (round three, docs/CITIES.md): Hawton's Tup Mart and Inkpen Yard; the builder's positions replace these.
+	{"id": "mart", "type": "spot", "pos": Vector2(497, 296), "label": "Hawton Tup Mart", "r": 4.0},
+	{"id": "eddie", "type": "npc", "pos": Vector2(500, 293), "label": "Fast Eddie Gavel", "r": 2.5},
+	{"id": "pens", "type": "spot", "pos": Vector2(492, 300), "label": "The Prize Pens", "r": 3.5},
+	{"id": "tupp", "type": "npc", "pos": Vector2(494, 297), "label": "Marigold Tupp", "r": 2.5},
+	{"id": "press", "type": "spot", "pos": Vector2(272, 290), "label": "The Moor Press", "r": 4.0},
+	{"id": "inkpen", "type": "npc", "pos": Vector2(275, 288), "label": "Mrs Inkpen", "r": 2.5},
+	{"id": "easel", "type": "spot", "pos": Vector2(268, 295), "label": "Bran's Studio", "r": 3.5},
+	{"id": "bran", "type": "npc", "pos": Vector2(270, 293), "label": "Our Bran", "r": 2.5},
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},

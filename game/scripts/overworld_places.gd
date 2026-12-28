@@ -5,6 +5,10 @@ const Kit := preload("res://scripts/overworld_kit.gd")
 const Look := preload("res://scripts/look.gd")  # art-direction looks (--look=a Cinderlight); off without the argument
 const Mats := preload("res://scripts/mats.gd")  # every material and shader is made and kept there
 const NPC_LOOKS := {
+	"eddie": {"style": "duelist", "scale": 0.95, "body": Color(0.4, 0.38, 0.44), "accent": Color(0.6, 0.45, 0.3), "over": {"plume": false}},  # PROVISIONAL: the clothes lane's look replaces it
+	"tupp": {"style": "duelist", "scale": 0.95, "body": Color(0.4, 0.38, 0.44), "accent": Color(0.6, 0.45, 0.3), "over": {"plume": false}},  # PROVISIONAL: the clothes lane's look replaces it
+	"inkpen": {"style": "duelist", "scale": 0.95, "body": Color(0.4, 0.38, 0.44), "accent": Color(0.6, 0.45, 0.3), "over": {"plume": false}},  # PROVISIONAL: the clothes lane's look replaces it
+	"bran": {"style": "duelist", "scale": 0.95, "body": Color(0.4, 0.38, 0.44), "accent": Color(0.6, 0.45, 0.3), "over": {"plume": false}},  # PROVISIONAL: the clothes lane's look replaces it
 	"elder": {"style": "sentinel", "scale": 0.95, "body": Color(0.5, 0.48, 0.52), "accent": Color(0.75, 0.75, 0.9), "over": {"cape": 1.1, "wings": false}},
 	"alchemist": {"style": "duelist", "scale": 0.95, "body": Color(0.3, 0.4, 0.32), "accent": Color(0.4, 0.9, 0.5), "over": {"focus": Color(0.4, 1.0, 0.5), "cape": 0.9}},
 	"fisher": {"style": "duelist", "scale": 0.95, "body": Color(0.4, 0.42, 0.46), "accent": Color(0.3, 0.5, 0.7), "over": {"plume": false}},
