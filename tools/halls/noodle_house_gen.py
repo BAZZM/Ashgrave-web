@@ -139,7 +139,7 @@ f3={"start":{"room":"nh3_rest","pos":[0,5],"yaw":0},"theme":{"tint":"cellar"},
   {"id":"nh3_pour","type":"pour","role":"taught","room":"nh3_blind","pos":[0,-6],"label":"The ladle","bowls":[[0.6,1.8],[0.75,2.4]],"blind":True,"tick":0.3},
   {"id":"nh3_final","type":"pour","role":"test","room":"nh3_last","pos":[-5,-6],"label":"The last ladle","bowls":[[0.5,1.5],[0.8,2.4],[0.65,1.2]],"slide":0.5,"blind":True,"tick":0.3}]}
 
-house={"name":"The Midnight Noodle House","level":28,"par":1300,"fall_hurt":0.15,
+house={"name":"The Midnight Noodle House","level":28,"needs":{"blade":28,"guard":24,"agility":20},"strikes":"ember","par":1300,"fall_hurt":0.15,
  "entrance":{"at":[12,40],"yaw":0},"reward":{"gold":1500},"return":["steam","dark","oath"],"theme":{"kit":"noodle","wall":10.5},"floors":[f1,f2,f3]}
 
 test={"name":"The Noodle Test Hall","level":28,"par":300,"entrance":{"test":True,"at":[-14,16],"yaw":0},"reward":{"gold":25},"theme":{"kit":"noodle","wall":7},
@@ -186,10 +186,10 @@ for id,h in (('noodle_house',house),('test_noodle',test)):
     else:
         i=s.index('  "test_glass": {')
         s=s[:i]+hall_text(id,h)+',\n'+s[i:]
-if '"pour":' not in s:
+if "pour" not in json.loads(s)["lessons"]:
     k='"lessons": {\n'
     i=s.index(k)+len(k)
-    j=s.index('\n  }',i)
+    j=s.index('\n }',i)
     s=s[:j]+',\n  "pour": "A pour is a held guard. Let go at the line, not after it."'+s[j:]
 fl=s.split('\n')[1]
 for k in ('bowls','slide','tick','long','warn','depth'):

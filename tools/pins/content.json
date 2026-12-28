@@ -9693,6 +9693,14 @@
       ["ember_glass", "rare"]
      ]
     },
+    "dashi": {
+     "gold": 560,
+     "kind": "boss",
+     "pools": ["ash", "forge"],
+     "signature": [
+      ["cinder_vial", "rare"]
+     ]
+    },
     "drumlad": {
      "entries": [
       {
@@ -12727,6 +12735,188 @@
       }
      ],
      "gold": 420
+    }
+   ],
+   "dashi": [
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "wardens_plate",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 2,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "lung_pipe",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "uncommon"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_glass",
+       "n": 1,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      }
+     ],
+     "gold": 560
+    },
+    {
+     "drops": [
+      {
+       "id": "ember_ore",
+       "n": 2,
+       "rarity": "uncommon"
+      },
+      {
+       "id": "iron_ore",
+       "n": 1,
+       "rarity": "common"
+      },
+      {
+       "id": "cinder_vial",
+       "n": 1,
+       "rarity": "rare"
+      }
+     ],
+     "gold": 560
     }
    ],
    "drumlad": [

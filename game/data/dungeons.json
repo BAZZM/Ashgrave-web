@@ -17,7 +17,8 @@
   "plate": "It wants weight. It does not ask whose.",
   "knot": "It guards like a living thing. Break the guard, then finish it, as you would a foe.",
   "drum": "A beat is a blow with no blade in it. Meet it from its side.",
-  "shards": "Glass in the air is a thrust: it cannot be turned. Go through it."
+  "shards": "Glass in the air is a thrust: it cannot be turned. Go through it.",
+  "pour": "A pour is a held guard. Let go at the line, not after it."
  },
  "halls": {
   "test_hall": {
@@ -74,8 +75,7 @@
       {"id": "plate", "type": "plate", "room": "cell", "pos": [-2.5, 0]}
      ]
     }
-   ],
-  "pour": "A pour is a held guard. Let go at the line, not after it."
+   ]
   },
   "still_water": {
    "name": "Hall of Still Water",
@@ -1941,6 +1941,8 @@
   "noodle_house": {
    "name": "The Midnight Noodle House",
    "level": 28,
+   "needs": {"blade": 28, "guard": 24, "agility": 20},
+   "strikes": "ember",
    "par": 1300,
    "fall_hurt": 0.15,
    "entrance": {"at": [12, 40], "yaw": 0},

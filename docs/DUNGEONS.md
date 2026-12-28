@@ -840,3 +840,51 @@ loose, as a person would, and dodges at its player's moment; `--hallmiss=<n>` le
 
 Everything here is glass: every cut that lands does `cut` (1.4) times its harm, and every blow the hero takes `hurt` (1.4) times. Asked through
 `value("cut")` and `value("hurt")` only; under `stands` the cut is still held to the stand's share.
+
+## The Midnight Noodle House
+
+`noodle_house`, level 28, a ninja clan's cellar kitchen under Ballusbag; its door is a trapdoor under a red gate in the town's square at (12, 40).
+The door asks for Blade 28, Guard 24 and Agility 20; blows in it are `ember`. Kit `noodle` (`dungeon_dress.gd KITS`): cedar boards and counters,
+indigo door curtains with the clan's brush ring, red paper lanterns, shelves of bowls, stockpots over their fires, noodles hung to dry, menu boards.
+Floor 2 takes the tint `dine` (red lacquer) and floor 3 `cellar` (wet stone and green cloth). Its verb is the **held guard, let go**. The owner
+asked on 28 Dec for places that may be "quite funny and slightly out of place as long as they look good": the hall is played straight, the names
+and notes are not. Gear, drops and a rumour quest are the gear thread's; the reward is garlic only until it has a set.
+
+| Floor | Rooms | What is there |
+|---|---|---|
+| 1 The Kitchen | 8 | The Back Door (shrine), The Prep Line, **The Pass** (the first ladle: two standing bowls), The Dish Pit and its washer, The Dry Store, a duel room named No Blades at the Counter, The Range with the sous-chef, and **Staff Only**: the secret room behind a sign lock, where the house cat sleeps on the rice sacks under a note (`nap`) |
+| 2 The Dining Floor | 8 | The Coat Check, **The Slurping Gallery**, **The Conveyor** (a sliding row of three bowls), Table for One and its one regular, The Order Bell (bells), The Ticket Rail (a sign lock: the ticket is the order), The Serving Hatch (a bolt to turn onto a gong), The Top Table with the head waiter |
+| 3 The Stock Cellar | 9 | The Cellar Steps, The Salt Store, **The Stock That Never Stops** (a balance log over the vat; the Stockpot is the floor under it), The Bone Room, **The Steam Hatch** (the blind ladle), **Last Orders** (blind and sliding together), The Noodle Loft, and The Great Pot, where Auntie Dashi waits |
+
+Foes are the house's staff under their own names (Line Cook, Pot Boy, Noodle Puller, The Dishwasher, the Sous-Chef, the Head Waiter): existing
+kinds and existing pieces, named by the row's `name`. The master is **Auntie Dashi, the Broth Master** (`foes.json` `dashi`, `like` the keeper;
+figure in `models/mod_manifest.json` and `rig.json`): cook's blues, a white cap, a stockpot on a pole for a ladle. She fights in three stands.
+The layout is written by `tools/halls/noodle_house_gen.py`, which replaces the hall's and `test_noodle`'s rows where they stand.
+`return`: `steam`, `dark`, `oath`.
+
+### The piece `pour` (`dungeon_piece_pour.gd`; verb: the held guard, let go)
+
+A counter with a stockpot, a bamboo spout and a row of bowls. HOLD (SPACE, a held click, a held touch) and broth runs into the bowl under the
+spout; LET GO as it comes to the brush line. The window is the duel's parry window for a blow as long as that bowl's fill. Short of the line the
+bowl is tipped back; over it the broth scalds (`dmg`) and the bowl is poured again. Every bowl at its line solves it.
+
+| Data | Default | |
+|---|---|---|
+| `bowls` | | `[[line, seconds], ...]`: where each bowl's line is (0.3 to 0.9 of the bowl) and how long the broth takes to reach it |
+| `slide` | 0 | metres a second the bowls travel; a bowl is poured only under the spout, and one that passes unpoured comes round again as a miss |
+| `blind` | false | lids and steam: the broth is not seen. It drips in counts (`tick` seconds, 0.3) and the slip by each bowl has a stroke for each drip |
+| `dmg` | 0.03 | share of full health a scald takes |
+| `tries` | 3 | scalds until `noise:<id>` is set, once |
+
+The robot pours by `bot_hint`; `--hallmiss=N` runs the first N pours over. Log lines: `bowl` (with `grade` and the miss in ms), `short`, `spilt`
+(`why`), `solved`. Lesson `pour`. Check: `hall-noodle` (the small hall `test_noodle`).
+
+### The piece `nap`
+
+The house cat on its sacks, and a note. Nothing is solved; LOOK reads the note, a second look the `stir` line. The robot leaves it be.
+
+### The law `steam`
+
+The pots boil over on a beat: every `every` seconds (9) steam hides the foe's tell for `long` seconds (2.4) and thins; a thin line of the tell
+is left and the blade is still heard. A lid rattles `warn` seconds (1.0) before, and the word comes up. Blows, windows and damage are unchanged:
+only what is seen. `duel_laws.gd` `LAWS.steam`, `steam_k()`.
