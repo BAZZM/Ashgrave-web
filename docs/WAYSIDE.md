@@ -22,7 +22,7 @@ The second set asks the hero to do something:
 
 | id | Where | What to do | Ends with |
 |---|---|---|---|
-| `cheese` | Pen Nab's brink (589, 239) | The Hawton cheese roll. E lets the cheese go; it runs downhill at `ROLL` (8.6 m/s; a run is 9.5) for `ROLL_FOR` seconds; get within 1.7 m. Can be run again. | 300 garlic, Agility; 40 garlic after |
+| `cheese` | Pen Nab's brink, off the race's line (600, 226) | The Hawton cheese roll. E lets the cheese go; it runs downhill at `ROLL` (8.6 m/s; a run is 9.5) for `ROLL_FOR` seconds; get within 1.7 m. Can be run again. | 300 garlic, Agility; 40 garlic after |
 | `stones` | Brimstone, south-east (566, 52) | Brother Plumb's ninth stone: after E, do not move more than half a metre for `HOLD` (8 s), or the pile falls. | 200 garlic, Guard |
 | `hop` | Malhollow plateau (486, -188) | Hopscotch judged by a see-through lad: step on squares 1 to 5 in order; a later square sends you back to one. | 150 garlic, Agility |
 | `crow` | Howarth's moor (436, 304) | A crow on a scarecrow asks three riddles; the answer is the stone you stand by (boot, bell, bottle). | Tonic, 250 garlic |

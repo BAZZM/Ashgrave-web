@@ -22,7 +22,7 @@ const SITES := {
 	"post": [Vector2(372, 304), "edge", "A postman, going round", 4.6],
 	"snorkel": [Vector2(584, 293.5), "nab", "Something in the bog", 3.2],
 	"tea": [Vector2(552, 262), "nab", "A tea table", 3.6],
-	"cheese": [Vector2(589, 239), "nab", "A cheese on the brink", 3.0],
+	"cheese": [Vector2(600, 226), "nab", "A cheese on the brink", 3.0],
 	"stones": [Vector2(566, 52), "brim", "A man and nine stones", 3.4],
 	"hop": [Vector2(486, -188), "cove", "Squares on the limestone", 3.0],
 	"crow": [Vector2(436, 304), "edge", "A scarecrow with a crow", 3.0],
