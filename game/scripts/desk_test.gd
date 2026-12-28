@@ -189,6 +189,29 @@ func _run() -> void:
 				_btn(JOY_BUTTON_RIGHT_STICK, false)
 				await _wait(0.3)
 		_say("a tap of the right stick ends building", not bld.active)
+	# The bow, the spell and the flask outside a duel.
+	var arms: Variant = w.get("shots")
+	if arms != null:
+		await _wait(3.0)
+		Run.data.equipped["spell"] = "ward"
+		Run.data.equipped["ranged"] = "hunters_bow"
+		Run.data.mats["arrow"] = 5
+		Run.data.potions = 2
+		_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+		await _wait(0.6)
+		var drawn: float = arms.held
+		await _tap(JOY_BUTTON_RIGHT_SHOULDER)
+		_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+		await _wait(0.2)
+		_say("RT draws the bow (%.1f), RB with it casts" % drawn, drawn > 0.0 and arms.warded and str(hud.get("screen")) == "")
+		arms.lost = arms._max * 0.5
+		arms._hurt_t = w._t
+		_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+		await _wait(0.2)
+		_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+		await _wait(0.2)
+		_say("LT drinks a flask when hurt", int(Run.data.potions) == 1 and arms.lost < arms._max * 0.1)
+		arms.lost = 0.0
 	# A duel with the nearest foe on the land: the pad's duel buttons.
 	var foe: Variant = null
 	for e in w.get("ents"):
