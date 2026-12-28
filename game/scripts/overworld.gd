@@ -76,6 +76,7 @@ var build: RefCounted
 ## The clan (overworld_clan.gd), loaded the same way: when the save holds one or its page is first opened (clans).
 var clan: RefCounted
 var booky: RefCounted
+var slips: RefCounted
 var _booky_t := 0.0
 ## Compile the pickup pool along with its first drop. An empty landscape
 ## needs neither the scene nodes nor the code for dressing and pooling them.
@@ -614,6 +615,11 @@ func _process(delta: float) -> void:
 	if _booky_t > 1.0:
 		_booky_t = 0.0
 		booky.refresh()
+		if slips != null:
+			if duel == null:
+				slips.look()
+		elif not Look.lean() and hud._scroll_here():  # the phone tier has no memory to spare for it
+			slips = (load("res://scripts/scroll_slips.gd") as GDScript).new()
 	_save_t += delta
 	if _save_t > 5.0:
 		_save_t = 0.0

@@ -1517,7 +1517,7 @@ scenario('tally', 'the scroll: kills, makes and garlic are counted where they ha
   if (r !== 'ok') { notes.push(`no TALLY done within 120s (${r})`); return { ok: false, notes }; }
   const rows = c.lines.filter((l) => /^TALLY \w+ ok=/.test(l));
   notes.push(...rows);
-  return { ok: rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {

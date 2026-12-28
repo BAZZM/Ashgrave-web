@@ -54,6 +54,20 @@ func run() -> void:
 	Run._note_bag()
 	_say("garlic", _n("did", "garlic") == 70, str(Run.data.tally.get("did")))
 	_say("held", Run.data.inventory.all(func(id: String) -> bool: return _n("held", id) == 1))
+	# Slips: each mark is told of once, and a land's line on the first step into it.
+	Run.data.tally = {"foe": {"thrall": 9}, "been": {"forest": 2}}
+	var slips: RefCounted = (load("res://scripts/scroll_slips.gd") as GDScript).new()
+	Run.captions.clear()
+	Run.tally("foe", "thrall")
+	Run.tally("foe", "guardian1")
+	Run.tally("been", "forest")
+	Run.tally("been", "moor")
+	slips.look()
+	var told := Run.captions.size()
+	Run.tally("foe", "thrall")
+	slips.look()
+	_say("slips", told == 3 and Run.captions.size() == 3, str(Run.captions))
+	Run.captions.clear()
 	# The page holds a row for all the data has: each foe, each recipe, each thing gathered.
 	hud.open("quests")
 	var j: RefCounted = hud.journal
