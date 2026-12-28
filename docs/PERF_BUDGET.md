@@ -1262,3 +1262,4 @@ and a tall shield (3), took the phone's ruins stop from about 120 draws to 173 o
 `models/low/wpn_pole_axe.glb` and `wpn_shield_keeper_tall.glb` with 2 surfaces each (small parts take the colour of the
 part they sit on) and names them in `models/low/index.json`, so phones alone fetch them; `tools/low_figures.mjs` keeps
 those entries. Measured on the same view: 157 draws without, 145 with (twice). Another heavy weapon: a row in its `MERGE`.
+The Ruin Seers' lantern crook (5 surfaces to 2, the light kept as its own) is there for the same reason.

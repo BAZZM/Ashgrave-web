@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The phone tier's lighter weapons: models/low/wpn_*.glb with fewer surfaces, and their names in models/low/index.json.
 
-Three Ruin knights in view cost the phone tier 24 surfaces for a pole axe (5) and a tall shield (3) each; every surface
-is a draw call. Here the small parts take the colour of the part they sit on (MERGE: the surface kept, then those folded
+Three Ruin knights in view cost the phone tier 24 surfaces for a pole axe (5) and a tall shield (3) each, and three Ruin Seers 15 for
+their lantern crooks; every surface is a draw call. Here the small parts take the colour of the part they sit on (MERGE: the surface kept, then those folded
 into it), so the phone draws 2 and 2. The desktop tier never reads these (mj_figure.gd `_fetch_file` asks for the light
 copy on phones only). A phone hero's dyed pole axe loses the colours of the folded parts.
 
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent / "models"
 MERGE = {
     "wpn_pole_axe.glb": [["robe_charcoal", "cloth_bone", "blood_dark"], ["steel", "iron_grey"]],
     "wpn_shield_keeper_tall.glb": [["robe_charcoal", "leather"], ["iron_grey"]],
+    "wpn_lantern_crook.glb": [["robe_charcoal", "iron_grey", "blood_dark", "bone_ivory"], ["ember"]],  # the Ruin Seers': the light stays its own
 }
 
 
