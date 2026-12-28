@@ -72,7 +72,7 @@ func shown() -> bool:
 
 func centre() -> Vector2:
 	var r: float = SIZES[size_name()][0]
-	return Vector2(h.size.x - 36.0 - r, 118.0 + r)
+	return Vector2(h.size.x - maxf(36.0, Look.side) - r, 118.0 + r)
 
 
 ## A tap on it opens the full map. Not in a fight, where the right of the screen is for blows.

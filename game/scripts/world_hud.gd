@@ -283,6 +283,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
+	if offset_left != 0.0:
+		event = make_input_local(event)
 	if screen != "" and _part("keys").input(event):
 		return
 	if screen == "map" and world.is_land and map.input(event):
@@ -533,7 +535,28 @@ func _say(text: String) -> void:
 	_note_age = 0.0
 
 
+## The whole screen, for a wash behind a page: this HUD itself is narrower while a page is open (_fit_side).
+func _whole() -> Rect2:
+	return Rect2(-offset_left, 0.0, size.x + 2.0 * offset_left, size.y)
+
+
+var _side_due := 0
+
+
+## A page keeps clear of an iPhone's camera cut-out (Look.side): the whole HUD draws in from both sides while one is open.
+## Exploring it stays full width, since its labels stand over things in the world.
+func _fit_side() -> void:
+	if Time.get_ticks_msec() > _side_due:
+		_side_due = Time.get_ticks_msec() + 500
+		Look.measure_side(get_viewport_rect().size.x)
+	var want := Look.side if screen != "" and screen != "talk" else 0.0
+	if want != offset_left:
+		offset_left = want
+		offset_right = -want
+
+
 func _process(delta: float) -> void:
+	_fit_side()
 	_clock += delta
 	_unstuck_wait = maxf(_unstuck_wait - delta, 0.0)
 	_note_age += delta
@@ -740,10 +763,10 @@ func _close_button(cr: Rect2) -> void:
 func _shade(s: Vector2) -> Rect2:
 	var p := _panel()
 	if Look.cel():
-		draw_rect(Rect2(Vector2.ZERO, s), Color(explore.InkUi.INK, 0.5))
+		draw_rect(_whole(), Color(explore.InkUi.INK, 0.5))
 		_sheet(p, true)
 		return p
-	draw_rect(Rect2(Vector2.ZERO, s), Color(0, 0, 0, 0.78))
+	draw_rect(_whole(), Color(0, 0, 0, 0.78))
 	_box(p)
 	return p
 
@@ -753,7 +776,7 @@ func _draw() -> void:
 	_paper = false
 	_dark.clear()
 	if not Look.cinder():  # the look darkens the frame's edge itself (Look._veil)
-		draw_texture_rect(_vignette, Rect2(Vector2.ZERO, s), false)
+		draw_texture_rect(_vignette, _whole(), false)
 	if not world.started:
 		explore.draw_title(s)
 		return
