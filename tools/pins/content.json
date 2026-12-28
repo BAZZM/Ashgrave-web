@@ -6104,7 +6104,7 @@
    "upgrade_price": [420, 840]
   },
   "hunters_bow": {
-   "describe": "4 shots a fight. Interrupts a windup",
+   "describe": "4 shots a fight, breaks a windup. On the land: hold R, let go",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -6133,11 +6133,14 @@
     "style": "hero"
    },
    "info": {
+    "draw": 1,
+    "drop": 12,
     "name": "Hunter's Bow",
     "power": 3.2,
     "price": 620,
     "shots": 4,
-    "slot": "ranged"
+    "slot": "ranged",
+    "speed": 48
    },
    "slot": "ranged",
    "upgrade_price": [372, 744]
@@ -8385,7 +8388,7 @@
    "upgrade_price": [1680, 3360]
   },
   "throwing_knives": {
-   "describe": "3 shots a fight. Interrupts a windup",
+   "describe": "3 shots a fight, breaks a windup. On the land: hold R, let go",
    "exists": true,
    "hero_look": {
     "accent": "Color(0.15, 0.3, 0.75, 1.0)",
@@ -8414,11 +8417,14 @@
     "style": "hero"
    },
    "info": {
+    "draw": 0.3,
+    "drop": 12,
     "name": "Throwing Knives",
     "power": 2.0,
     "price": 220,
     "shots": 3,
-    "slot": "ranged"
+    "slot": "ranged",
+    "speed": 32
    },
    "slot": "ranged",
    "upgrade_price": [150, 300]
@@ -26978,18 +26984,24 @@
    "MAX_FLASKS": 3,
    "RANGED": {
     "hunters_bow": {
+     "draw": 1,
+     "drop": 12,
      "name": "Hunter's Bow",
      "power": 3.2,
      "price": 620,
      "shots": 4,
-     "slot": "ranged"
+     "slot": "ranged",
+     "speed": 48
     },
     "throwing_knives": {
+     "draw": 0.3,
+     "drop": 12,
      "name": "Throwing Knives",
      "power": 2.0,
      "price": 220,
      "shots": 3,
-     "slot": "ranged"
+     "slot": "ranged",
+     "speed": 32
     }
    },
    "SETS": {

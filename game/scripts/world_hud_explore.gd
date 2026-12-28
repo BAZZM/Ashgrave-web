@@ -365,6 +365,8 @@ func draw(s: Vector2) -> void:
 						at - dir * r * 0.6 - side * r * 0.8]), o[0])
 	if world.get("hints") != null:
 		world.hints.draw(h)
+	if world.get("shots") != null:
+		world.shots.draw(h)
 	if bld != null and h._can_build() and war == null:
 		bld.wheel.draw(h)
 

@@ -115,8 +115,8 @@
   "oath_ring": {"name": "Oath Ring", "slot": "ring", "set": "", "leech": 4, "price": 250}
  },
  "ranged": {
-  "throwing_knives": {"name": "Throwing Knives", "slot": "ranged", "shots": 3, "power": 2.0, "price": 220},
-  "hunters_bow": {"name": "Hunter's Bow", "slot": "ranged", "shots": 4, "power": 3.2, "price": 620}
+  "throwing_knives": {"name": "Throwing Knives", "slot": "ranged", "shots": 3, "power": 2.0, "draw": 0.3, "speed": 32.0, "drop": 12.0, "price": 220},
+  "hunters_bow": {"name": "Hunter's Bow", "slot": "ranged", "shots": 4, "power": 3.2, "draw": 1.0, "speed": 48.0, "drop": 12.0, "price": 620}
  },
  "spells": {
   "ember_bolt": {"name": "Ember Bolt", "slot": "spell", "desc": "Heavy fire damage and a long burn", "price": 420},

@@ -32,6 +32,7 @@ const HINTS := [
 	["raise", "clan", "Your vault can pay for a stronger wall: press {C}, then RAISE WALLS.", "Your vault can pay for a stronger wall: tap CLAN, then RAISE WALLS."],
 	["build", "build", "There is room to build inside your walls. Press {B}.", "There is room to build inside your walls. Tap BUILD."],
 	["drop", "moves", "Drop on a foe from up here and the fight starts with them reeling.", ""],
+	["bow", "moves", "Hold {R}, aim, and let go. Hit them before they reach you.", "Hold BOW, drag to aim, and let go. Hit them before they reach you."],
 	["twice", "moves", "Jump again in the air to reach the next ledge.", ""],
 	["climb", "moves", "Red rope marks a way up. Run at it, then jump with {SPACE}.", "Red rope marks a way up. Run at it, then tap JUMP."],
 	["clan", "clan", "Land out here can be yours. Press {C} to found a clan: it is free.", "Land out here can be yours. Tap CLAN to found one: it is free."],
@@ -170,6 +171,8 @@ func _wanted(id: String) -> bool:
 			return _high(42.0) and ow.mover.on_top()
 		"drop":
 			return _high(42.0) and ow.mover.on_top() and ow.mover.lift() >= 2.5 and _foe_below()
+		"bow":
+			return ow.shots != null and ow.shots.ammo() > 0 and ow.ents.any(func(e: Dictionary) -> bool: return e.type == "foe" and e.node != null and (e.pos as Vector3).distance_to(ow.hero_pos) < 26.0)
 		"clan":
 			return not _held() and _laden() >= LADEN and Vector2(ow.hero_pos.x, ow.hero_pos.z).distance_to(Land.VILLAGE) > Land.WALL_R + 12.0 and ow.near.is_empty()
 	return false
@@ -199,6 +202,8 @@ func _done(id: String) -> bool:
 			return ow.mover.air_jump_count > 0
 		"drop":
 			return shown and not ow.mover.on_top() and not ow.mover.airborne()
+		"bow":
+			return ow.shots != null and ow.shots.loosed > 0
 		"clan":
 			return _held() or ow.hud._parts.has("clan")
 	return false

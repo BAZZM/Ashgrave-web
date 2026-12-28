@@ -124,14 +124,15 @@ func duel_done(won: bool, d) -> void:
 			var v: FighterVisual = e.node
 			v.set_tell(Color.BLACK, 0.1)
 			v.play(&"idle")
-			e.pos = e.home
+			e.pos = e.home if d.result != "fled" else Vector3(v.global_position.x, Land.walk_height(v.global_position.x, v.global_position.z), v.global_position.z)
 			v.position = e.pos
 	if qfoes != null:
 		qfoes.duel_done(won, _duel_ents)
+	var were := _duel_ents
 	_duel_ents = []
 	ow._collect_ents()
 	ow.hero.play(&"idle")
-	if won:
+	if won or d.result == "fled":
 		_keep_fight_facing()
 		ow.hero_pos = ow.hero.global_position
 	else:
@@ -146,6 +147,8 @@ func duel_done(won: bool, d) -> void:
 	ow.mover.reset_motion()
 	ow.mover._update_camera(1.0)
 	last_fight_t = ow._t
+	if ow.shots != null:
+		ow.shots.duel_done(d, were)
 	Run.data.ow_x = ow.hero_pos.x
 	Run.data.ow_z = ow.hero_pos.z
 	Run.save()

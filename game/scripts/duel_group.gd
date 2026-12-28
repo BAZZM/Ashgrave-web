@@ -353,6 +353,10 @@ func tick(delta: float) -> void:
 		if b.is_empty() or b.phase != "windup":
 			continue
 		pend += 1
+		if b.kind == "shot" and b.left <= d.fx.FLIGHT and not b.has("loosed"):
+			b.loosed = true
+			(o.node as FighterVisual).play(&"cast" if b.shot == "cast" else &"shoot", 0, 0.05)
+			d.fx.shot_flies((o.node as FighterVisual).get_clash_point(), d.player.get_clash_point(), b.shot)
 		if not b.rung and b.need != "" and b.left <= window_of(b) + EPS:
 			b.rung = true
 			d.sfx.play(String(Tune.READ.ting_sound), float(Tune.READ.ting_db) - 2.0, 0.02, float(Tune.READ.ting_pitch))
@@ -669,8 +673,7 @@ func _strike_as(row: Dictionary) -> void:
 	var node: FighterVisual = row.node
 	match b.kind:
 		"shot":
-			node.play(&"cast" if b.shot == "cast" else &"shoot", 0, 0.05)
-			d.fx.shot_flies(node.get_clash_point(), d.player.get_clash_point(), b.shot)
+			pass  # it left just before (_process)
 		"hex":
 			node.play(&"cast", 0, 0.05)
 		_:

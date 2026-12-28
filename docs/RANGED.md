@@ -1,0 +1,54 @@
+# Shots on the land, and slipping out of a duel
+
+Asked for by the owner on 28 December 2026: arrows that can be seen going through the air as in Minecraft, with strength from the
+weapon and the stats; damage before a duel begins; ducking out of a fight with enough Agility, and being pursued; foes with ranged
+and magic attacks that can be seen. The numbers below are Claude's and have not been played by a person.
+
+All of it is `game/scripts/overworld_shots.gd` (`Overworld.shots`), in the east's pack because the core pack is full. Until that
+pack is here the land plays as before. It is off in War mode and during raids, whose bows are `war_sim.gd`'s.
+
+## The hero
+
+| | Mouse and keys | Touch | Gamepad |
+|---|---|---|---|
+| Draw, aim, loose | hold R or the right button, let go | hold BOW, drag, let go | hold RT, let go |
+| Spell | F | SPELL | none yet |
+| Flask, when hurt | Q | the health bar | none yet |
+
+- **Strength** is `7 x power x ranged_mult x (1 + 0.15 x rank)`: the duel's own number (`ranged_mult` is Archery and boons), times
+  the weapon's rank. A draw of `k` gives `(k² + 2k) / 3` of it and a slower, lower shot; under 0.15 nothing is loosed.
+- Half as much again on the head, and on a foe that has not seen the hero.
+- `draw` (seconds), `speed` and `drop` are on the weapon's row in `items.json`.
+- An arrow sticks where it lands for 25 s and can be picked up. Knives come back by themselves, one in 2.5 s.
+- Ember Bolt and Frost Bind (which slows) fly; Ward takes the next shot, or goes into the duel. One charge refills in about 12 s.
+- The SHOOT prompt on an animal keeps its old chance; the arrow is now seen going.
+
+## Foes
+
+Archers (`"ranged": "archer"` in `foes.json`), casters (`"caster"`) and, when the hero stands where a blade cannot reach, everyone
+who is hunting (a stone). `FOE` in the script has each one's share of the foe's blow, speed, fall, warning and reach. Each shot has a
+warning (the lit figure and the sound), at least 0.7 s after anyone else's, and only along a clear line. A dash, a step aside, a trunk
+or a wall answers it; armour can glance it. Spells lean after the hero for a second. Not in the first fight of a save, inside one's
+own camp, in Howarth's lantern light or in a race, and never from the foes of a calmed region.
+
+A foe that is hit, and those within 9 units of it, hunt the hero for 14 s at 8.8 units a second (the hero runs at 9.5).
+
+## Into the duel, and out of it
+
+- Wounds on both sides are where the duel starts (`in_duel`). The hero begins with a tenth of their health at the least.
+- Out of a fight the hero mends after 6 s with nobody hunting; a foe is whole again once it has calmed down.
+- A foe killed on the land pays as a duel's kill does, into Archery.
+- Shot down on the land is a duel lost: the hearth in Ballusbag.
+- **Slip away** (X, or the plate under the hero's): Agility as high as the highest foe's level, and 2 more for each foe beyond the
+  first. It costs a dodge; a blow about to land finds the hero's back at 0.6 of its weight. The foes keep the health they had, stand for
+  1.6 s, then hunt for 18 s; caught, the duel goes on with both sides' wounds. Only from the land's own foes: not the
+  tower, the halls, quest foes, bosses or other players.
+
+In a duel, bow shots are arrows in flight too. A foe's leaves 0.2 s before its blow lands (`duel_fx.gd` `FLIGHT`): the picture only,
+no window has moved.
+
+## Looking at it
+
+`node tools/check.js shots`, or `--probe "--autoplay=gather --shots-test --shots-show=draw"` (`foes`, `cast`, `slip`), which holds each
+moment still for three seconds. The rules alone run in seconds with a native Godot:
+`godot --headless --path game --fixed-fps 60 --disable-render-loop -- --autoplay=gather --shots-test`.

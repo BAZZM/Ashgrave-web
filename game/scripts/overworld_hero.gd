@@ -538,6 +538,8 @@ func _move_hero(delta: float) -> void:
 		keys = WorldHud.move_keys(ow.stick)
 		if ow.raid != null:
 			keys *= ow.raid.pace()
+		if ow.shots != null:
+			keys *= ow.shots.pace()
 	_f_moved = 0.0
 	_f_want = 0.0
 	var n := clampi(ceili(delta / (1.0 / 60.0 if scripted else MAX_STEP)), 1, 120)

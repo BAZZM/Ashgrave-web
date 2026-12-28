@@ -65,6 +65,8 @@ where work is integrated, and that file says who owns which files.
     `look_through`; desktop tier): a new material on the land must be a `StandardMaterial3D` to take part.
   - `game/scripts/ward.gd` — a clan's ward: what stops strangers crossing the walls of its home square at any height until a
     stretch or the banner is down. Rules on clan.gd's plain state; the hero asks it for every state in `Overworld.wards`.
+  - `game/scripts/overworld_shots.gd` — bows, spells and stones on the land that can be seen flying, both ways; wounds that go into the duel; slipping out of a
+    duel and the hunt after it. In the east's pack; every number is at its head. `docs/RANGED.md`; check `shots` (`shots_bot.gd`).
   - `game/scripts/overworld_hints.gd` — one-time guidance on the land: a table of hints, when each is of use (`_wanted`) and when it is
     learnt (`_done`). Save keys `hints` and `settings.hints_off`; switched on the MOVES page. Off for the test robots (`--hints` turns it on). Check: `hints`.
   - `game/scripts/overworld_drain.gd` — BOOOKINESS drains the colour of the whole land view (a colour table on desktop, a grey wash on phones).

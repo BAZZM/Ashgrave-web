@@ -283,6 +283,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == "" and world.started and _can_build() and _build_input(event):
 		return
+	if screen == "" and world.started and world.get("shots") != null and world.shots.input(self, event):
+		return
 	if screen != "" and _part("keys").input(event):
 		return
 	if screen == "map" and world.is_land and map.input(event):

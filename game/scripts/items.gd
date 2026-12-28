@@ -166,7 +166,7 @@ static func describe(id: String, level := 0) -> String:
 	if SPELLS.has(id):
 		return d.desc
 	if RANGED.has(id):
-		return "%d shots a fight. Interrupts a windup" % d.shots
+		return "%d shots a fight, breaks a windup. On the land: hold %s, let go" % [d.shots, "the seal" if (load("res://scripts/look.gd") as GDScript).call(&"touch") else "R"]
 	if WEAPONS.has(id):
 		parts.append(FAMILIES[d.family].word)
 		parts.append("%d%% damage" % int(round(float(d.damage) * 100.0)))
