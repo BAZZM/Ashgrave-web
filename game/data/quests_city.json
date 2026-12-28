@@ -1,1 +1,1481 @@
-{"quests": {}, "lore": {}, "barks": {}, "idle": {}}
+{
+ "quests": {
+  "city_waters": {
+   "name": "Blue Water",
+   "act": 2,
+   "order": 960,
+   "giver": "ada",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Two garlic a sip. Three if you pull that face. The waters of Toffley cure gout, grief and, until Tuesday, not being blue.",
+    "It comes out of my pump the colour of a drowned man's lips. A city does not serve indigo water. Saltcote dyes. Saltcote is upstream. I rest my case.",
+    "Look at the pump, then march to them Tenter Fields and shake that Tenterhook man till summat falls off."
+   ],
+   "accept": "I'll look at your pump.",
+   "decline": "Drink it yourself.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "pump",
+     "text": "Look at the spa water in the Pump Pagoda on Wells Road.",
+     "track": "Inspect the Pump Pagoda",
+     "say": [
+      "The water runs faintly blue. A goldfish in the basin is blue too, and seems thrilled about it."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "tenter",
+     "text": "Go to the Tenter Fields in Saltcote and see what goes into the river.",
+     "track": "Look round the Tenter Fields",
+     "say": [
+      "Cloth drips indigo off every frame, straight into a gutter, straight into a drain marked RIVER. Somebody has drawn a face on it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "silas",
+     "text": "Have it out with Silas Tenterhook about the gutter.",
+     "track": "Question Silas Tenterhook",
+     "say": [
+      "My gutter? My gutter goes to the river. What the river does after that is the river's business. I'm not its mother.",
+      "Besides, blue's a premium colour. Folk pay extra. Tell yon starched besom she's been getting it free."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "ada",
+     "choices": [
+      [
+       "It's Silas and his gutter.",
+       "silas"
+      ],
+      [
+       "Blame the river. It's a river.",
+       "river"
+      ]
+     ],
+     "reply": {
+      "silas": [
+       "I KNEW it. I shall send him a bill. By the sip. He has drunk, by my reckoning, forty thousand sips."
+      ],
+      "river": [
+       "The river. THE RIVER. Very well. I shall write to it, in my sternest hand, and throw the letter in."
+      ]
+     },
+     "text": "Tell Ada Pumphrey whose fault the blue water is.",
+     "track": "Report to Ada",
+     "say": [
+      "Well? Whose neck do I wring? And do not say God. I have tried God. He does not answer his post."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_waters=silas",
+       "Ada has sent Silas a bill for forty thousand sips. Silas has sent it back, dyed."
+      ]
+     ],
+     "else": "Ada has posted a stiff letter to the river. The river has not replied, which she calls typical."
+    }
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "alchemy": 250,
+     "agility": 100
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_waters=silas",
+      "You traced Toffley's blue spa water to Silas Tenterhook's gutter. Ada is billing him by the sip."
+     ]
+    ],
+    "else": "You told Ada Pumphrey the river turned her spa water blue. She has written to it."
+   }
+  },
+  "city_ways": {
+   "name": "The Silent Ways",
+   "act": 2,
+   "order": 961,
+   "giver": "sensei",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Sithee. Forty year I were a shadow. Killed nobody worth mentioning. Now I teach the Seven Silent Ways of Minding Your Own Business.",
+    "A city's full of folk. Folk want to tell thee about their knees. Tha needs training, or tha'll be stood there till Whitsun.",
+    "Four places round town. Get to each without anybody asking how tha is. Go on. I'll not watch. That's the First Way."
+   ],
+   "accept": "Teach me, Sensei.",
+   "decline": "I like a chat, me.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "crosses",
+     "text": "Get to the Three Crosses without being spoken to.",
+     "track": "Creep to the Three Crosses",
+     "say": [
+      "SECOND WAY: walk like tha's got summat in the oven. Nobody stops a soul with summat in the oven."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "manor",
+     "text": "Slip up to Olicana Manor unseen.",
+     "track": "Sneak to Olicana Manor",
+     "say": [
+      "THIRD WAY: if a neighbour appears, become very interested in a wall. Stay there. Walls ask nowt."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "verbeia",
+     "text": "Vanish down to Verbeia's Altar by the river.",
+     "track": "Vanish to Verbeia's Altar",
+     "say": [
+      "FOURTH WAY: the goddess herself asks how tha's keeping. Say 'middling' and keep moving. Never, ever 'not so bad, actually'."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "guildhall",
+     "text": "Finish at the Guildhall, where the gossip is thickest.",
+     "track": "Pass the Guildhall unbothered",
+     "say": [
+      "FIFTH WAY: an alderman starts on about signs. Tha is already gone. A faint puff of smoke and the smell of pie."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "sensei",
+     "text": "Report to Sensei Ackroyd at the dojo.",
+     "track": "Return to Sensei Ackroyd",
+     "say": [
+      "Not one how-do? Bloody hell. The Sixth Way is not telling folk how well tha did, so don't.",
+      "Seventh Way I can't teach. It's pretending tha's not in when t'rent man knocks. Some are born with it."
+     ]
+    }
+   ],
+   "finish": [
+    "Get thee gone. Quietly. No, don't wave."
+   ],
+   "reward": {
+    "gold": 180,
+    "xp": {
+     "agility": 320,
+     "guard": 100
+    }
+   },
+   "journal": "You learnt the Silent Ways of Minding Your Own Business off Sensei Ackroyd and crossed Toffley without one chat about knees."
+  },
+  "city_market": {
+   "name": "The Market Stamp",
+   "act": 2,
+   "order": 962,
+   "giver": "winnie",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Now then, duck. I hear tha's after a city. Don't ask how. I hear everything. I hear what tha had for tea, and it were a poor do.",
+    "City needs a market. Market needs a charter stamp. Stamp's been sat in Olicana Manor since some lord used it to crack walnuts.",
+    "Fetch it. And have a word wi' Hetty on the way, she's been stamping summat with it. I'll sell thee what for half price."
+   ],
+   "accept": "I'll fetch your stamp.",
+   "decline": "I'm not your errand lad.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "manor",
+     "text": "Search Olicana Manor for the charter stamp.",
+     "track": "Search Olicana Manor",
+     "say": [
+      "A drawer of walnut shells, one glove, and a ring of pastry where a stamp ought to be. Somebody has been baking with it."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "hetty",
+     "text": "Ask Hetty Fancy about the stamp at the tea house.",
+     "track": "Ask Hetty about the stamp",
+     "say": [
+      "One does not STEAL a royal stamp. One borrows it, to press a crest into shortbread. It sells for double.",
+      "Take it, then. It's a bit buttery. If anyone asks, it was like that when you found it, you nosy sod."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "winnie",
+     "text": "Take the buttery stamp to Winnie Tatters on Brook Street.",
+     "track": "Give Winnie the stamp",
+     "say": [
+      "Oh, she's LICKED it. Never mind. A stamp's a stamp. Now, who goes on the first market licence? Think hard."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "winnie",
+     "choices": [
+      [
+       "Stalls for anyone who turns up.",
+       "open"
+      ],
+      [
+       "Stalls for Winnie's mates only.",
+       "mates"
+      ]
+     ],
+     "reply": {
+      "open": [
+       "Anyone? Tha'll have a man selling one shoe. ...Fine. I'll charge him double for being daft."
+      ],
+      "mates": [
+       "Good answer. Me mates is everyone as owes me money. So, everyone. Sorted."
+      ]
+     },
+     "text": "Decide who gets a stall on Brook Street's new market.",
+     "track": "Decide who gets stalls",
+     "say": [
+      "So. Who gets to trade? Folk off the road, or folk I can lean on?"
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_market=open",
+       "Brook Street is stalls end to end. A man is selling one shoe. It is doing brisk trade."
+      ]
+     ],
+     "else": "Brook Street is full of Winnie's mates, and Winnie is collecting off the lot."
+    }
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "foraging": 220,
+     "cooking": 100
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_market=open",
+      "You got Brook Street its market stamp, buttery from Hetty, and opened the stalls to all comers."
+     ]
+    ],
+    "else": "You got Brook Street its market stamp, buttery from Hetty, and gave the stalls to Winnie's mates."
+   }
+  },
+  "city_hall": {
+   "name": "Counting Toffley",
+   "act": 2,
+   "order": 963,
+   "giver": "gideon",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Splendid! A volunteer! I have ordered nine signs reading CITY OF TOFFLEY. They are in my shed. They were not cheap.",
+    "The Charter asks for a bell, a school, a market and a hall. My hall is nearly half built. The scaffolding has its own pension.",
+    "Go and count Toffley. Every civic marvel. I have pre-filled the total: forty. You need only agree with it."
+   ],
+   "accept": "I'll count the marvels.",
+   "decline": "Count them yourself.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "pump",
+     "text": "Count the Pump Pagoda as a civic marvel.",
+     "track": "Count the Pump Pagoda",
+     "say": [
+      "One pagoda. Three tiers. Gideon has counted each tier as a building, and the drip as a fountain."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "dojo",
+     "text": "Count Toffley Dojo.",
+     "track": "Count the dojo",
+     "say": [
+      "One dojo, listed as a University. A straw post in the yard is entered as Professor of Being Hit."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "crosses",
+     "text": "Count the Three Crosses.",
+     "track": "Count the Three Crosses",
+     "say": [
+      "Three crosses, listed as three cathedrals. A sheep nearby is down as the Bishop."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "guildhall",
+     "text": "Count the Guildhall, such as it is.",
+     "track": "Count the Guildhall",
+     "say": [
+      "Half a hall. You add up what's there and get six. Gideon's form says forty. The form has been rounded up, violently."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "gideon",
+     "choices": [
+      [
+       "It's six. Six things.",
+       "six"
+      ],
+      [
+       "Forty it is, Alderman.",
+       "forty"
+      ]
+     ],
+     "reply": {
+      "six": [
+       "Six? SIX? Put 'six, and very big ones'. Honesty. Ugh. My mother warned me about it."
+      ],
+      "forty": [
+       "I knew you were a person of vision. Sign here, and here, and here on the sheep."
+      ]
+     },
+     "text": "Tell Alderman Proud how many marvels Toffley has.",
+     "track": "Give Gideon the count",
+     "say": [
+      "The total, please. And bear in mind that the signs are already painted."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_hall=six",
+       "Gideon has written 'six' very, very large, so it takes up the room of forty."
+      ]
+     ],
+     "else": "Forty civic marvels, one of which is a sheep. Gideon has had it framed."
+    }
+   ],
+   "reward": {
+    "gold": 250,
+    "xp": {
+     "smithing": 200,
+     "agility": 100
+    },
+    "mats": {
+     "iron_rivets": 3
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_hall=six",
+      "You counted Toffley for the Charter and got six. Alderman Proud has written it very large."
+     ]
+    ],
+    "else": "You counted Toffley for the Charter and let Alderman Proud have his forty marvels, sheep and all."
+   }
+  },
+  "city_bell": {
+   "name": "A Cracked Bell",
+   "act": 2,
+   "order": 964,
+   "giver": "enoch",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Peace, pilgrim. God is a weaver, and He is behind on the order. Thirty year He's owed me a bell. Look at yon frame. Empty as a Monday.",
+    "A city wants a bell. Word is the Priory in the Strid Woods has a cracked one they can't abide. Sounds like a pan being sat on.",
+    "Go and beg it. Prior Moon's a calm man. It's unnatural. After that, the Mill Forge can stitch the crack."
+   ],
+   "accept": "I'll fetch you a bell.",
+   "decline": "God can fetch it.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "priory",
+     "text": "Find the cracked bell at Boltby Priory in the Strid Woods.",
+     "track": "Find the Priory's cracked bell",
+     "say": [
+      "In the grass: one bell, one crack, one novice asleep inside it. The bell snores when the wind gets in."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "prior",
+     "text": "Ask Prior Moon for the cracked bell.",
+     "track": "Ask Prior Moon for the bell",
+     "say": [
+      "Take it. Be as the bell: empty, silent, full of spiders. It went CLONK at matins for nine years. I nearly said a word.",
+      "Mind, it'll want mending. Two rivets and a couple of copper nails. Carry it gently. Or don't. I'm past caring."
+     ]
+    },
+    {
+     "do": "bring",
+     "to": "enoch",
+     "mats": {
+      "iron_rivets": 2,
+      "copper_nails": 2
+     },
+     "text": "Bring Brother Enoch 2 iron rivets and 2 copper nails to stitch the bell.",
+     "track": "Bring 2 rivets, 2 nails",
+     "say": [
+      "Riveted. Hung. Hearken: BONNNK. ...It's not heaven. It's more a bucket with ambitions. But it's OURS."
+     ]
+    }
+   ],
+   "finish": [
+    "Saltcote has a bell. It goes BONNNK at six and the whole Rise says 'oh, for fuck's sake', which Enoch counts as prayer."
+   ],
+   "reward": {
+    "gold": 280,
+    "xp": {
+     "smithing": 320,
+     "agility": 80
+    }
+   },
+   "journal": "You begged a cracked bell off Boltby Priory and had it riveted for Brother Enoch's chapel. It goes BONNNK."
+  },
+  "city_school": {
+   "name": "Three on the Roof",
+   "act": 2,
+   "order": 965,
+   "giver": "pegg",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Sit up. No, you, the big one. Three of my class are up on the mill roof again, and it isn't even roof week.",
+    "I teach letters, sums and how to fall off a building quietly. They've only done the first two thirds.",
+    "Try the mill, then the weir, then the Market Cross, where the little sods sell back what they've nicked."
+   ],
+   "accept": "I'll round them up.",
+   "decline": "Not my litter.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "mill",
+     "text": "Look for Miss Pegg's three at Saltcote Mill.",
+     "track": "Search the mill roof",
+     "say": [
+      "A slate on the gutter says MISS PEGG IS A OWL. A small voice above says 'an owl', and another says shurrup."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Look for them by the weir.",
+     "track": "Look by the weir",
+     "say": [
+      "Three sets of wet footprints, one paper boat and a bottle of Baz's brew, unopened. Miracles happen."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "salt_cross",
+     "text": "Catch them at Saltcote Market Cross.",
+     "track": "Catch them at the Cross",
+     "say": [
+      "All three, flogging roof slates as 'antique dye bricks'. They try the smoke bomb. It is a bag of flour."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "pegg",
+     "choices": [
+      [
+       "Put them in detention.",
+       "detention"
+      ],
+      [
+       "Give them a prize for enterprise.",
+       "prize"
+      ]
+     ],
+     "reply": {
+      "detention": [
+       "Detention. Good. They'll copy 'I will not sell the roof' a hundred times, and learn to spell roof at last."
+      ],
+      "prize": [
+       "A PRIZE? ...Well. The accounts were immaculate. One gold star between three, and they can fight for it."
+      ]
+     },
+     "text": "Tell Miss Pegg what to do with the three.",
+     "track": "Decide their fate",
+     "say": [
+      "Now then. What's to be done with them? And mind, they're listening behind the door."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_school=detention",
+       "Three children are writing lines. One has already flogged the chalk."
+      ]
+     ],
+     "else": "The gold star changed hands twice before tea. It's currently worth four garlic."
+    }
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "agility": 250,
+     "foraging": 150
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_school=detention",
+      "You fetched Miss Pegg's three off the slates and into detention. The Ragged School lives."
+     ]
+    ],
+    "else": "You caught Miss Pegg's three selling the roof and had them given a prize for it."
+   }
+  },
+  "city_tenter": {
+   "name": "On Tenterhooks",
+   "act": 2,
+   "order": 966,
+   "giver": "silas",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Tha's heard of being on tenterhooks? That's me. Named for us. We invented it. I've a letter from nobody confirming it.",
+    "Cloth's going off me frames on a night. Summat comes down off the Rocks, little and crag-shaped, and helps itself.",
+    "Bray three on 'em, rats or crow lads, whichever's daft enough. Then come tell me I can sleep."
+   ],
+   "accept": "I'll see to the thieves.",
+   "decline": "Sleep with one eye open.",
+   "steps": [
+    {
+     "do": "kill",
+     "foes": [
+      "cragrat",
+      "crowlad"
+     ],
+     "need": 3,
+     "text": "Put down 3 Crag Rats or Crow Lads out on Brimstone Rocks.",
+     "track": "Defeat 3 rats or crow lads",
+     "say": [
+      "The last one drops a length of indigo and a note: 'for me mam'. You feel bad for nearly a full second."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "silas",
+     "text": "Tell Silas Tenterhook his cloth is safe.",
+     "track": "Report to Silas",
+     "say": [
+      "Three of the buggers? And the cloth? Indigo, forty yard? Oh, I could kiss thee. I shan't. It comes off blue.",
+      "That's me off tenterhooks. First time since the old King. Feels horrible. I don't know what to do wi' me hands."
+     ]
+    }
+   ],
+   "finish": [
+    "Silas has hung a sign on the frames: THIEVES WILL BE HELPED. He meant summat else."
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "slaying": 280,
+     "guard": 100
+    },
+    "mats": {
+     "hide": 2
+    }
+   },
+   "journal": "You saw off the night thieves from the Tenter Fields. Silas Tenterhook is off his own tenterhooks and hates it."
+  },
+  "city_stage": {
+   "name": "All the Parts",
+   "act": 2,
+   "order": 967,
+   "giver": "ottoline",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Darling! You've a face. Not a good one, but it's a face. Saltcote must be a city, so it can have a theatre, so I can be in it.",
+    "Daddy says theatre is sin with chairs. Daddy sells the chairs. I need a cast: a drunk, a dyer and a woman who'll sell tickets.",
+    "Baz, Nell, and that Winnie on Brook Street. Promise them anything. Not lead. Lead's taken."
+   ],
+   "accept": "I'll find your cast.",
+   "decline": "I don't do tights.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "baz",
+     "text": "Ask Shuttle Baz to be in the play.",
+     "track": "Sign up Shuttle Baz",
+     "say": [
+      "Act? I've been acting innocent since I were five. What's me part? A drunk? Stretch. Go on, then."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "nell",
+     "text": "Ask Nell the Dyer to do the costumes.",
+     "track": "Sign up Nell",
+     "say": [
+      "Costumes? Aye. Everything'll be indigo. I've a surplus. A king, a queen, a horse: all blue."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "winnie",
+     "text": "Ask Winnie Tatters to sell the tickets.",
+     "track": "Sign up Winnie",
+     "say": [
+      "Tickets? Already sold forty. For a play as don't exist. Tha'd better write one, duck, or I'm refunding nowt."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "ottoline",
+     "choices": [
+      [
+       "A tragedy. Everybody dies.",
+       "tragedy"
+      ],
+      [
+       "A comedy about a bell.",
+       "comedy"
+      ]
+     ],
+     "reply": {
+      "tragedy": [
+       "YES. I die last, very slowly, facing the front. Somebody fetch beetroot for the blood."
+      ],
+      "comedy": [
+       "A comedy. I shall be hilarious. Devastatingly. You may laugh now to practise."
+      ]
+     },
+     "text": "Tell Ottoline which play Saltcote gets.",
+     "track": "Choose the play with Ottoline",
+     "say": [
+      "Now, the play. Tragedy, so I may perish? Or comedy, so I may be adored? Either way I'm in all of it."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_stage=tragedy",
+       "Rehearsals for The Death of Ottoline have begun. She has died eleven times so far, all of them long."
+      ]
+     ],
+     "else": "Rehearsals for The Bell That Went Bonk have begun. Enoch has walked out twice."
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "agility": 220,
+     "alchemy": 120
+    },
+    "mats": {
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_stage=tragedy",
+      "You cast Saltcote's first play, a tragedy in which Ottoline Brass dies at great length."
+     ]
+    ],
+    "else": "You cast Saltcote's first play, a comedy about a bell, starring mostly Ottoline Brass."
+   }
+  },
+  "city_charter": {
+   "name": "The Charter",
+   "act": 2,
+   "order": 968,
+   "giver": "gideon",
+   "requires": [
+    "quest:a1_stair",
+    [
+     "quest:city_waters",
+     "quest:city_ways"
+    ],
+    [
+     "quest:city_waters",
+     "quest:city_market"
+    ],
+    [
+     "quest:city_waters",
+     "quest:city_hall"
+    ],
+    [
+     "quest:city_ways",
+     "quest:city_market"
+    ],
+    [
+     "quest:city_ways",
+     "quest:city_hall"
+    ],
+    [
+     "quest:city_market",
+     "quest:city_hall"
+    ],
+    [
+     "quest:city_bell",
+     "quest:city_school"
+    ],
+    [
+     "quest:city_bell",
+     "quest:city_tenter"
+    ],
+    [
+     "quest:city_bell",
+     "quest:city_stage"
+    ],
+    [
+     "quest:city_school",
+     "quest:city_tenter"
+    ],
+    [
+     "quest:city_school",
+     "quest:city_stage"
+    ],
+    [
+     "quest:city_tenter",
+     "quest:city_stage"
+    ]
+   ],
+   "offer": [
+    "It's HERE. The King's Charter. One. Sealed. Says a place with a bell, a school, a market and a hall may call itself CITY.",
+    "Toffley has the class. Saltcote has a bell that goes bonk. Frankly it's a formality, but the form wants Brass's mark too.",
+    "Go and hear what that soot-faced hymn-bellower has to say, then bring the decision to me. I trust you to agree."
+   ],
+   "accept": "I'll settle it.",
+   "decline": "Not on my head.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "titus",
+     "text": "Hear Titus Brass out in the mill yard.",
+     "track": "Hear Titus Brass out",
+     "say": [
+      "A CITY? I built this town so there'd be no ale, no dice and no aldermen. Now my own daughter wants a stage.",
+      "...But a city gets to tax the river. Praise be. Tell yon pudding it's ours, or tell him nowt and I'll pray at him."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "gideon",
+     "choices": [
+      [
+       "Toffley is the city.",
+       "toffley"
+      ],
+      [
+       "Saltcote is the city.",
+       "saltcote"
+      ],
+      [
+       "Tear it in half.",
+       "torn"
+      ]
+     ],
+     "reply": {
+      "toffley": [
+       "Unveil the signs! All nine! Ring the... we haven't a bell. Somebody hit the pump with a spoon."
+      ],
+      "saltcote": [
+       "Saltcote. SALTCOTE. I've nine signs in my shed and you've given it to the chimneys. I need to sit in the dark."
+      ],
+      "torn": [
+       "You tore it. You tore the KING'S CHARTER. ...I've got the half that says CIT. That's most of it. I'll take it."
+      ]
+     },
+     "text": "Give Alderman Proud the decision: who gets the Charter?",
+     "track": "Decide the Charter",
+     "say": [
+      "Well? One charter, two towns. Choose, and choose as though my shed depended on it, which it does."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_charter=toffley",
+       "Toffley is a CITY. Saltcote rings its bell all night out of spite."
+      ],
+      [
+       "flag:city_charter=saltcote",
+       "Saltcote is a CITY. Titus has already taxed the river, and Gideon is painting out signs."
+      ]
+     ],
+     "else": "Both gates are up. One says CIT, one says Y. Folk walk between them to get the full word."
+    }
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "agility": 300,
+     "smithing": 200
+    },
+    "mats": {
+     "cinder": 3,
+     "tonic": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_charter=toffley",
+      "You gave the King's Charter to Toffley. It is a city, and it will not shut up about it."
+     ],
+     [
+      "flag:city_charter=saltcote",
+      "You gave the King's Charter to Saltcote, the city with a bonking bell and no ale."
+     ]
+    ],
+    "else": "You tore the King's Charter in half. CIT stands over one town and Y over the other."
+   }
+  },
+  "city_home_toff": {
+   "name": "A Pitch for the Missus",
+   "act": 2,
+   "order": 980,
+   "giver": "missus",
+   "requires": [
+    "quest:a1_stair",
+    "quest:toff_skirt"
+   ],
+   "offer": [
+    "Ey up, little 'un. I'm sick of chucking rocks for nowt. I hear Brook Street's got stalls. I want one.",
+    "Best quality rocks. Artisan. Hand-chucked. Go see that Winnie woman, and tell her I'm eight yard tall and very patient."
+   ],
+   "accept": "I'll get you a pitch.",
+   "decline": "Chuck off.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "winnie",
+     "text": "Ask Winnie Tatters for a stall on Brook Street.",
+     "track": "Ask Winnie for a pitch",
+     "say": [
+      "A giantess? Selling rocks? Tha's having a laugh. ...How big? Right. She can have two pitches and owt else she likes."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "guildhall",
+     "text": "Nail the Missus's licence up at the Guildhall.",
+     "track": "Post the licence at the Guildhall",
+     "say": [
+      "You nail up PITCH: ONE GIANTESS. The scaffolding shudders. Somewhere up the moor somebody shouts 'IS THAT ME?'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "missus",
+     "text": "Tell Rombald's Missus she has a pitch.",
+     "track": "Tell the Missus",
+     "say": [
+      "Two pitches! I'll sell rocks off one and sit on t'other. Come here, I'll give thee a squeeze. Mind thi ribs."
+     ]
+    }
+   ],
+   "finish": [
+    "Toffley's market now sells rocks by the skirtful. Nobody has asked for a refund. Nobody dares."
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "guard": 200
+    },
+    "mats": {
+     "copper_ore": 3
+    }
+   },
+   "journal": "You got Rombald's Missus a market pitch on Brook Street. Artisan rocks, hand-chucked."
+  },
+  "city_home_strid": {
+   "name": "Seed Bread",
+   "act": 2,
+   "order": 981,
+   "giver": "agnes",
+   "requires": [
+    "quest:a1_stair",
+    "quest:strid_doe"
+   ],
+   "offer": [
+    "Posture! Good. Listen. Priory's baked more seed bread than my lads can stand. It's dense. Novices have broke teeth and vows on it.",
+    "I hear Saltcote's got a ragged school full of bairns with nowt in them. Run it over. Tell that Pegg it's a gift, not a weapon."
+   ],
+   "accept": "I'll deliver it.",
+   "decline": "Carry your own bread.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "school",
+     "text": "Take the Priory's seed bread to the Ragged School in Saltcote.",
+     "track": "Take bread to the Ragged School",
+     "say": [
+      "You set the loaf down. The table bows. A small child says 'is it for eating or for hitting with?'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "pegg",
+     "text": "Hand the bread over to Miss Pegg.",
+     "track": "Hand it to Miss Pegg",
+     "say": [
+      "Seed bread. From monks. We'll use the crust for slates and the middle for supper. Tell her thank you, in joined-up writing."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "agnes",
+     "text": "Tell Sister Agnes the bread was welcomed.",
+     "track": "Report to Sister Agnes",
+     "say": [
+      "They ATE it? All of it? Right. Tell the Prior. He owes me two garlic and an apology to the bread."
+     ]
+    }
+   ],
+   "finish": [
+    "The Ragged School now has bread on Fridays and the strongest jaws in Wharrdale."
+   ],
+   "reward": {
+    "gold": 180,
+    "xp": {
+     "cooking": 250
+    },
+    "mats": {
+     "meal_trout": 2
+    }
+   },
+   "journal": "You carried the Priory's seed bread to Miss Pegg's school. It survived. So did most of the teeth."
+  },
+  "city_home_salt": {
+   "name": "A Stall for the Brew",
+   "act": 2,
+   "order": 982,
+   "giver": "baz",
+   "requires": [
+    "quest:a1_stair",
+    "quest:salt_graft"
+   ],
+   "offer": [
+    "Psst. City's coming. City means a market. Market means a stall, and a stall means me brew, legal, wi' a little awning.",
+    "Scout us a spot at t'Market Cross. Then think on: does Brass hear about it, or not? Choose like tha's fond of thi knees."
+   ],
+   "accept": "I'll scout you a pitch.",
+   "decline": "Brew in your shed.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "salt_cross",
+     "text": "Scout a pitch for Baz at the Market Cross.",
+     "track": "Scout the Market Cross",
+     "say": [
+      "Best spot's behind the cross, out of sight of the mill windows. Somebody has already chalked BAZ'S on it. Baz has."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "titus",
+     "choices": [
+      [
+       "It's a tonic stall. Honest.",
+       "tonic"
+      ],
+      [
+       "It's ale, Titus. Good ale.",
+       "ale"
+      ]
+     ],
+     "reply": {
+      "tonic": [
+       "Tonic. For the bowels. Praise be, a clean trade at last. I'll take a cup... for inspection."
+      ],
+      "ale": [
+       "ALE? At a CROSS? ...How much a cup? I shall need to condemn it daily. Personally. With a mug."
+      ]
+     },
+     "text": "Tell Titus Brass what Baz's stall is selling.",
+     "track": "Tell Titus about the stall",
+     "say": [
+      "A new stall at the Cross, pilgrim. It smells of hops and lies. What, in the Almighty's name, is it selling?"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "baz",
+     "text": "Let Shuttle Baz know he's trading.",
+     "track": "Tell Baz he's in business",
+     "say": [
+      "He's WHAT? He wants a cup? Ha! First customer's the bloke what banned it. Get in. Get IN."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_home_salt=tonic",
+       "Baz's Honest Tonic is doing a roaring trade. Titus inspects it hourly."
+      ]
+     ],
+     "else": "Titus condemns Baz's ale every night at six, one mug at a time."
+    }
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "alchemy": 250
+    },
+    "mats": {
+     "meal_pike": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_home_salt=tonic",
+      "You got Baz a stall at the Market Cross, selling ale under the name of tonic."
+     ]
+    ],
+    "else": "You got Baz a stall at the Market Cross and told Titus it was ale. Titus is now a regular."
+   }
+  },
+  "city_home_brim": {
+   "name": "Rubbings for the Wall",
+   "act": 2,
+   "order": 983,
+   "giver": "scrawl",
+   "requires": [
+    "quest:a1_stair",
+    "quest:brim_bear"
+   ],
+   "offer": [
+    "Hush. I've took rubbings off every rude word on t'Rocks. Ancient. Holy. One's just a drawing of a knob, but a very early one.",
+    "Toffley's Guildhall has a bare wall and no taste. Get 'em hung. Let folk learn their heritage."
+   ],
+   "accept": "I'll get them hung.",
+   "decline": "Hang them yourself.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "guildhall",
+     "text": "Take Scrawl's rubbings to the Guildhall wall.",
+     "track": "Take rubbings to the Guildhall",
+     "say": [
+      "The bare wall is the only finished bit. You unroll the first rubbing. Two passing nuns do not know where to look."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "gideon",
+     "text": "Ask Alderman Proud to hang the rubbings.",
+     "track": "Show them to the Alderman",
+     "say": [
+      "Ancient? From the gods? Then it's not filth, it's CULTURE. Cities have culture. Hang the big knob in the middle."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "scrawl",
+     "text": "Tell Brother Scrawl his work is on show.",
+     "track": "Report to Brother Scrawl",
+     "say": [
+      "In the MIDDLE? Oh. Oh, I've come over all unnecessary. Twelve years on one word, and they've hung me willy."
+     ]
+    }
+   ],
+   "finish": [
+    "Toffley's first gallery is open. Admission one garlic. Children half, but they have to shut one eye."
+   ],
+   "reward": {
+    "gold": 220,
+    "xp": {
+     "fletching": 220,
+     "alchemy": 100
+    },
+    "mats": {
+     "cinder": 2
+    }
+   },
+   "journal": "You hung Brother Scrawl's holy rubbings in Toffley's Guildhall. It is culture now."
+  },
+  "city_home_cove": {
+   "name": "The Blind Tasting",
+   "act": 2,
+   "order": 984,
+   "giver": "jenny",
+   "requires": [
+    "quest:a1_stair",
+    "quest:cove_bird"
+   ],
+   "offer": [
+    "Kneel. A mortal tells me some starched article in Toffley sells pump water as if it were summat. My Foss is older than her whole spa.",
+    "Challenge her. Blind tasting. Her puddle against mine. If she wins, I shall flood her. Gently. From underneath."
+   ],
+   "accept": "I'll set up the tasting.",
+   "decline": "Leave the woman be.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "ada",
+     "text": "Challenge Ada Pumphrey to a blind tasting.",
+     "track": "Challenge Ada",
+     "say": [
+      "A QUEEN? Of a waterfall? My water has a certificate. Very well. Blindfold me. Charge is two garlic a sip, royalty or not."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "pump",
+     "text": "Draw a cup from the pump for the tasting.",
+     "track": "Draw a cup at the pump",
+     "say": [
+      "You fill a cup. It is faintly blue. You stand it beside Jenny's flask of Foss, which has a small frog in it."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "ada",
+     "choices": [
+      [
+       "The Foss water wins.",
+       "foss"
+      ],
+      [
+       "The pump water wins.",
+       "pump"
+      ]
+     ],
+     "reply": {
+      "foss": [
+       "Impossible. It had a FROG in it. ...It was rather good, the frog. Do not tell her I said that."
+      ],
+      "pump": [
+       "Naturally. Blue is the flavour of quality. Send that damp monarch my regards and my invoice."
+      ]
+     },
+     "text": "Be the judge: tell Ada which water wins.",
+     "track": "Judge the tasting",
+     "say": [
+      "I have sipped both and lost all feeling in my tongue. You judge. Choose with the gravity of a city."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "jenny",
+     "text": "Take the result back to Queen Jenny.",
+     "track": "Report to Queen Jenny",
+     "say": [
+      "Is that so? Hm. The court accepts the verdict. The court being me and a frog, and the frog's abroad."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_home_cove=foss",
+       "Ada now buys Foss water by the barrel and sells it as Vintage Pump."
+      ]
+     ],
+     "else": "Jenny says the judge was bought. She may be right. Nobody got paid, mind."
+    }
+   ],
+   "reward": {
+    "gold": 260,
+    "xp": {
+     "foraging": 250
+    },
+    "mats": {
+     "cinderfish": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_home_cove=foss",
+      "You judged Queen Jenny's Foss water finer than Toffley's blue pump water."
+     ]
+    ],
+    "else": "You judged Toffley's blue pump water finer than Queen Jenny's Foss. Brave."
+   }
+  },
+  "city_home_edge": {
+   "name": "The Sisters' Play",
+   "act": 2,
+   "order": 985,
+   "giver": "currer",
+   "requires": [
+    "quest:a1_stair",
+    "quest:edge_bull"
+   ],
+   "offer": [
+    "Stop. We've written a play. All three of us. Acton says it's mostly mine, Ellis says it's mostly weather, and Ellis is right.",
+    "Saltcote's getting a theatre, I hear. Take it to that Ottoline. Do not let her play the heroine. She'll want to play the moor."
+   ],
+   "accept": "I'll take it to her.",
+   "decline": "Post it.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "ottoline",
+     "text": "Take the parsonage sisters' play to Ottoline Brass.",
+     "track": "Give Ottoline the script",
+     "say": [
+      "Three sisters! A moor! A dead girl at a window! Darling, I shall play the girl. And the window. And the moor."
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "chapel",
+     "text": "Find a stage: try the Chapel of the Quiet Shuttle.",
+     "track": "Try the chapel for a stage",
+     "say": [
+      "A plain hall, good boards, one cracked bell. Brother Enoch says yes if the dead girl comes on in a decent frock."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "currer",
+     "text": "Tell Currer Bell the play has a home.",
+     "track": "Report to Currer Bell",
+     "say": [
+      "In a CHAPEL. With a frock. And that woman doing the weather. ...It's the best news I've had all bloody year. Don't tell Ellis."
+     ]
+    }
+   ],
+   "finish": [
+    "The Howarth sisters open in Saltcote at Whitsun. Branwell has asked for a part, and been given a door."
+   ],
+   "reward": {
+    "gold": 240,
+    "xp": {
+     "agility": 200,
+     "cooking": 100
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": "You carried the parsonage sisters' play to Saltcote's theatre, which is a chapel with a woman shouting in it."
+  },
+  "city_home_nab": {
+   "name": "The Road Race",
+   "act": 2,
+   "order": 986,
+   "giver": "tick",
+   "requires": [
+    "quest:a1_stair",
+    "quest:nab_long"
+   ],
+   "offer": [
+    "Now then, legs. I've had an idea, which is rare. Toffley to Saltcote, road race. Two cities, one clock. My clock.",
+    "Snag: some retired shinobi on Wells Road says runners are noisy. Go and soften the old bugger, then walk the course."
+   ],
+   "accept": "I'll sort the course.",
+   "decline": "Run your own errands.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "sensei",
+     "text": "Ask Sensei Ackroyd to put up with a road race.",
+     "track": "Talk to Sensei Ackroyd",
+     "say": [
+      "A race? Past me dojo? Folk CHEERING? I left the shadow trade to get away from that. ...Do they have to clap?"
+     ]
+    },
+    {
+     "do": "reach",
+     "place": "weir",
+     "text": "Walk the course as far as the weir at Saltcote.",
+     "track": "Walk the course to the weir",
+     "say": [
+      "Downhill, one bridge, one heron. You note where a runner might fall in, which is everywhere."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "sensei",
+     "choices": [
+      [
+       "They'll run in silence.",
+       "silent"
+      ],
+      [
+       "They'll cheer. Deal with it.",
+       "loud"
+      ]
+     ],
+     "reply": {
+      "silent": [
+       "Silent runners. In socks. By gum, that's beautiful. I might enter. Nobody'd know."
+      ],
+      "loud": [
+       "Right. Then I shall use the Third Way on the whole crowd and be very interested in a wall all day."
+      ]
+     },
+     "text": "Settle the noise with Sensei Ackroyd.",
+     "track": "Settle the noise",
+     "say": [
+      "Well? Will there be shouting? Think before tha answers. I still know where the throwing stars are."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "tick",
+     "text": "Tell Tick Clegg the race is on.",
+     "track": "Report to Tick",
+     "say": [
+      "It's on? Champion. I'll wind the clock twice. First city-to-city race in t'Ridings, and nobody's daft enough to stop us."
+     ]
+    }
+   ],
+   "finish": [
+    {
+     "if": [
+      [
+       "flag:city_home_nab=silent",
+       "The first race runs in total silence, in socks. Tick can't tell who's winning."
+      ]
+     ],
+     "else": "The first race will be loud. Sensei Ackroyd has bought a very interesting wall."
+    }
+   ],
+   "reward": {
+    "gold": 320,
+    "xp": {
+     "agility": 350
+    },
+    "mats": {
+     "meal_meat": 2
+    }
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:city_home_nab=silent",
+      "You set up Tick's Toffley to Saltcote road race, to be run in silence and socks."
+     ]
+    ],
+    "else": "You set up Tick's Toffley to Saltcote road race, cheering and all."
+   }
+  }
+ },
+ "lore": {},
+ "barks": {},
+ "idle": {
+  "ada": {
+   "if": [
+    [
+     "flag:city_charter=toffley",
+     "A city. One now charges three garlic a sip. Civic rates."
+    ],
+    [
+     "quest:city_waters",
+     "Still blue. Now sold as Sapphire Water. Do not tell a soul it's the same muck."
+    ]
+   ],
+   "else": "Two garlic a sip. Looking at the pump is one. You've been looking."
+  },
+  "sensei": {
+   "if": [
+    [
+     "quest:city_ways",
+     "Don't ask how I am. Tha passed. Act like it."
+    ]
+   ],
+   "else": "Shh. I'm not here. Flat cap's invisible. Forty year o' practice."
+  },
+  "winnie": {
+   "if": [
+    [
+     "quest:city_market",
+     "Stalls are full. I've sold the pavement twice. Lovely."
+    ]
+   ],
+   "else": "I know tha's brassic. I know tha had a fight. I'll sell thee the rest for two garlic."
+  },
+  "gideon": {
+   "if": [
+    [
+     "flag:city_charter=toffley",
+     "CITY OF TOFFLEY. Say it with me. No, slower. Savour the CITY."
+    ],
+    [
+     "quest:city_charter",
+     "We do not discuss the Charter. The signs are in the shed, facing the wall."
+    ],
+    [
+     "quest:city_hall",
+     "The Guildhall's coming on lovely. We've added a second scaffold."
+    ]
+   ],
+   "else": "Have you seen my signs? Would you like to? I've nine. Ten if you count the spare."
+  },
+  "enoch": {
+   "if": [
+    [
+     "quest:city_bell",
+     "BONNNK. Hear that? He's listening. He's wincing, but listening."
+    ]
+   ],
+   "else": "God is at His loom, lad. Dropped a stitch. That's this week."
+  },
+  "pegg": {
+   "if": [
+    [
+     "quest:city_school",
+     "All present. One's on the ceiling, but that's still present."
+    ]
+   ],
+   "else": "Spell 'ninja'. No? Then sit down. And fall off that stool quietly."
+  },
+  "silas": {
+   "if": [
+    [
+     "quest:city_tenter",
+     "Cloth's all there. Counted it nine times. Can't stop. Make me stop."
+    ]
+   ],
+   "else": "Don't lean on the frames. They're on tenterhooks. So am I."
+  },
+  "ottoline": {
+   "if": [
+    [
+     "quest:city_stage",
+     "Rehearsal at seven. You're the back half of a horse."
+    ]
+   ],
+   "else": "Don't look at me like that. Look at me like THIS. Better. Now applaud."
+  }
+ }
+}

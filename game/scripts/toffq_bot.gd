@@ -2,6 +2,7 @@ extends RefCounted
 ## Toffley's five quests, played on the mid-game test save (tools/check.js scenario `toff-quests`):
 ## `--autoplay=gather --questbot=toff --start=act2 [--pick=N]`. Loaded by overworld_bot.gd only for that argument.
 ## `--questbot=strid`, `salt`, `brim`, `cove` and `edge` walk the Strid Woods', Saltcote's, Brimstone Rocks', Malhollow's and Howarth Edge's the same way (`SETS`).
+## `--questbot=city` walks the nine city lines of Toffley and Saltcote (the seven homecomings are not walked).
 ## `--questbot=road` walks the walked-out, the eight story quests through the east (docs/story/ROAD_EAST.md). Its
 ## shortcuts, all in its `SETS` entry: the story quests they wait on (and Wren's a2_flood, offered ahead of theirs) are
 ## marked done; the tower's ending is set to "spare" only when rd_home is next; and the walk to Shep goes on foot as far as
@@ -28,6 +29,12 @@ const SETS := {
 		# Ways round the mill, tried when the route runs into it: out of the passage and round its west end to the weir,
 		# and back from the weir to the yard.
 		"round": [[Vector2(406, -8), Vector2(390, -10), Vector2(387, -4)], [Vector2(387, -4), Vector2(390, -10), Vector2(404, -12)]]},
+	# The two cities' nine lines (docs/CITIES.md). city_tenter's thieves come down off Brimstone Rocks, the nearest foes.
+	"city": {"order": ["city_waters", "city_ways", "city_market", "city_hall", "city_bell", "city_school", "city_tenter",
+		"city_stage", "city_charter"], "boss": "", "place": "", "land": [466, 540, -60, 40, "brim"],
+		# Out of Saltcote round the mill and by the bridge to Toffley, and the other way about.
+		"round": [[Vector2(406, -22), Vector2(352, -24), Vector2(328, -28), Vector2(322, 4), Vector2(322, 30), Vector2(330, 62)],
+			[Vector2(330, 62), Vector2(322, 30), Vector2(322, 4), Vector2(328, -28), Vector2(352, -24), Vector2(406, -22)]]},
 	"brim": {"order": ["brim_road", "brim_ink", "brim_well", "brim_bear"], "boss": "dancing_bear", "place": "idol",
 		"land": [466, 620, -60, 200, "brim"],
 		# Ways through the towers, tried when the route runs into one: from the springs past the Bear's rock to the Idol, and back.
@@ -428,6 +435,8 @@ func _quest(id: String) -> void:
 	_need(bots._qb_state(id) == 99, "%s is done" % id)
 	var ask: Array = Quests.ids() if SETS[set_name].get("shared", false) else SETS[set_name].order
 	var more: bool = ask.any(func(o: String) -> bool: return Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
+	# A homecoming (quests_city.json) may open the moment a line ends, and marks its giver.
+	more = more or Quests.ids().any(func(o: String) -> bool: return o.begins_with("city_home_") and Quests.QUESTS[o].giver == q.giver and Quests.offerable(o))
 	_need(Quests.marker(q.giver) == "" or more or q.giver == "maryjane" or q.giver == "hetty", "%s leaves no mark over %s" % [id, q.giver])
 	if has_boss:
 		await _absent("after he is beaten")
