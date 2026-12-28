@@ -667,11 +667,16 @@ static func _cove() -> GDScript:
 	return _cove_script
 
 
-## Whether a chunk with this middle is near one of the six high places, where overworld_high.gd (the east's pack) has
-## someone to stand at the top.
+## Where the east land's three stand (overworld_high.gd `WHO`: the Cow, Brimstone's Idol, the limestone over Gordle Scar).
+const HIGH_EAST := [Vector2(399.2, 152.0), Vector2(555.5, -23.0), Vector2(556.5, -186.0)]
+## Whether a chunk with this middle is near one of the six high places or those three, where overworld_high.gd (the
+## east's pack) has someone to stand at the top.
 static func _tops(centre: Vector2) -> bool:
 	for id: String in Land.HEIGHTS:
 		if centre.distance_to(Land.HEIGHTS[id][0]) < 31.0 + Land.CHUNK:
+			return true
+	for at: Vector2 in HIGH_EAST:
+		if centre.distance_to(at) < Land.CHUNK:
 			return true
 	return false
 
