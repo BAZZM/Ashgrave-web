@@ -134,6 +134,8 @@ static func build(ow: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 	if rect.has_point(Vector2(POOLS[0][0], POOLS[0][1])):
 		_springs(chunk, o, water)
 	Toff._commit(chunk, o, Kit.baked_mat(), true)
+	if Run.Quality.land() and ResourceLoader.exists("res://land/wayside.gd"):
+		load("res://land/wayside.gd").chunk(ow, chunk, rect, "brim")  # the wayside oddities (desktop tier)
 	Toff._commit(chunk, water, Kit.mat("brim_water", Color.WHITE, 0.3, 0.15, true), false)
 
 
