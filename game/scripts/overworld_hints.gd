@@ -6,7 +6,10 @@ extends RefCounted
 ## Kept in the save: `hints` {id: how often it was shown, or DONE} and settings.hints_off. Not made for the test robots
 ## (`--hints` makes it for them too), nor in War mode or the shared war.
 
-const Clan := preload("res://scripts/clan.gd")
+## Loaded only when asked for: a hero with no clan never pays for its rules (docs/PERF_BUDGET.md, "The east's pack").
+static var Clan: GDScript:
+	get:
+		return load("res://scripts/clan.gd")
 ## The places made for climbing: [middle, level ground, overworld_<name>.gd, whose ROPES say where its climbs begin].
 const HIGH := [[Land.DELF, Land.DELF_Y, "delf"], [Land.CANOPY, Land.CANOPY_Y, "canopy"], [Land.CROWN, Land.CROWN_Y, "crown"], [Land.MIRE, Land.MIRE_Y, "mire"], [Land.CINDER, Land.CINDER_Y, "cinder"], [Land.PROVE, Land.PROVE_Y, "prove"], [Land.BRIM, Land.BRIM_Y, "brim"], [Land.SCAR, Land.SCAR_Y, "cove"]]
 const InkUi := preload("res://scripts/ink_ui.gd")
@@ -332,7 +335,7 @@ func input(event: InputEvent) -> bool:
 func draw(h: WorldHud) -> void:
 	_rect = Rect2()
 	if not free.is_empty():
-		var c := (Vector2(free[0], free[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE
+		var c: Vector2 = (Vector2(free[0], free[1]) + Vector2(0.5, 0.5)) * Clan.SQUARE
 		_mark(h, Vector3(c.x, ow.walk_y(c.x, c.y) + 3.0, c.y), "Free land  ")
 	if on.is_empty() or _raid() and h._banner_age < 1.5:
 		return

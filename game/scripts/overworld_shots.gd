@@ -132,7 +132,8 @@ func pace() -> float:
 
 
 func _free() -> bool:
-	return ow.started and not ow._leaving and not _down and ow.duel == null and ow.hud.screen == "" and not off()
+	return ow.started and not ow._leaving and not _down and ow.duel == null and ow.hud.screen == "" and not off()  \
+			and (ow.elflamps == null or ow.elflamps.at.is_empty())
 
 
 # ---------------------------------------------------------------- the hero's hands

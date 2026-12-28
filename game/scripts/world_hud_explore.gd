@@ -363,6 +363,8 @@ func draw(s: Vector2) -> void:
 				var r: float = 17.0 * k * float(o[1])
 				h.draw_colored_polygon(PackedVector2Array([at + dir * r, at - dir * r * 0.6 + side * r * 0.8, at - dir * r * 0.15,
 						at - dir * r * 0.6 - side * r * 0.8]), o[0])
+	if world.get("elflamps") != null:
+		world.elflamps.draw(h)
 	if world.get("hints") != null:
 		world.hints.draw(h)
 	if world.get("shots") != null:

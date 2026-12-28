@@ -694,6 +694,14 @@ func _event(e: Dictionary) -> void:
 		heard.call(e)
 	var me: bool = e.get("p", "") == id
 	var ours: bool = _mine != "" and e.get("clan", "") == _mine
+	# One player downed by another (the realm's `pk`): the blade in hand loses a step of its edge, and the one who did
+	# it is left a whetstone (Tune.HONE; docs/GEAR_EFFECTS.md, "Rank and edge").
+	if e.e == "downed" and e.get("pk", false):
+		if me and Run.blunt():
+			Run.captions.append("Downed by a player: your blade has lost a step of its edge.")
+		elif e.get("by", "") == id:
+			Run.add_whetstones(1)
+			Run.captions.append("You downed a player. A whetstone is left: the smith hones with it.")
 	if not (me and e.e in ["swing", "aim", "block", "dodge", "deflect"]):  # those were shown as they were begun
 		if e.e == "downed" and not me and _figs.has(e.p):
 			fight.event(e)

@@ -1124,7 +1124,11 @@ func _hurt(dmg: float, dir: int, cause := "") -> void:
 			Run.data.gold -= stake
 			Run.data.pvp_l += 1
 			reward.lost_gold = stake
-			Online.send_to(pvp.id, {"k": "dead", "gold": stake})
+			# Downed by a player's attack (a staked duel, not one for honour): the blade in hand loses a step of its edge,
+			# and the winner is left a whetstone (Tune.HONE). Older builds do not read `edge`.
+			var dulled: bool = pvp.zone and Run.blunt()
+			reward.lost_edge = dulled
+			Online.send_to(pvp.id, {"k": "dead", "gold": stake, "edge": dulled})
 		_end("lose")
 	else:
 		p_timer = maxf(p_timer, 0.36) if p_state == PState.HIT and posture.p_stunned else 0.36

@@ -410,7 +410,7 @@ func _start_chunk(k: Vector2i) -> Dictionary:
 		"steps": [[STEP_GROUND]], "next": 0, "usec": 0}
 	var centre := origin + Vector2(Land.CHUNK, Land.CHUNK) * 0.5
 	if centre.x < Land.X_MIN - 30.0 or centre.x > Land.X_MAX + 30.0:
-		job.steps = []
+		job.steps = [[STEP_NAB]] if centre.x > 0.0 else []  # out at sea: only the sea
 	return job
 
 
@@ -573,7 +573,7 @@ func _step_ground() -> void:
 		steps.append([STEP_BRIM])
 	if origin.x + Land.CHUNK > Land.EAST_X and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
 		steps.append([STEP_EDGE])
-	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0:
+	if origin.x + Land.CHUNK > Land.EDGE_X - 4.0 and origin.y + Land.CHUNK > Land.Z_MAX - 10.0 or centre.x > 560.0:  # the Three Nabs; and the sea all down the east
 		steps.append([STEP_NAB])
 	if origin.x + Land.CHUNK > Land.STRID_X and origin.y < Land.EAST_Z:
 		steps.append([STEP_COVE])

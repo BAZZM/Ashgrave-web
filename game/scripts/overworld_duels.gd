@@ -173,6 +173,8 @@ func _keep_fight_facing() -> void:
 
 func _pvp_done(won: bool, d) -> void:
 	ow.hero.play(&"idle")
+	if won and int(d.reward.get("whetstone", 0)) > 0:
+		Run.captions.append("%s's blade lost its edge to you. A whetstone is left: the smith hones with it." % d.pvp.name)
 	if won or not d.pvp.zone:
 		_keep_fight_facing()
 	ow.hero.rotation = Vector3(0, ow.hero_yaw, 0)
@@ -187,7 +189,7 @@ func _pvp_done(won: bool, d) -> void:
 		ow.hero_yaw = 0.0  # up the square, with the camera behind: it does not swing round to the way they fell
 		ow.cam_yaw = 0.0
 		ow.hero.rotation = Vector3.ZERO
-		Run.captions.append("You wake by the hearth. %s took %d of your garlic." % [d.pvp.name, int(d.reward.get("lost_gold", 0))])
+		Run.captions.append("You wake by the hearth. %s took %d of your garlic%s." % [d.pvp.name, int(d.reward.get("lost_gold", 0)), ", and your blade has lost a step of its edge" if d.reward.get("lost_edge", false) else ""])
 	ow.hero_pos.y = Land.walk_height(ow.hero_pos.x, ow.hero_pos.z)
 	ow.hero.position = ow.hero_pos
 	_land_free("duel")
