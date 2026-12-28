@@ -532,13 +532,13 @@ def dragon():
 
 # ---------------------------------------------------------------- the griffins
 
-GRIFFIN = {"griffin": ("body", 50), "griffin_head": ("head", 50), "griffin_tail": ("tail", 50), "wing": ("wing_in", 34), "wing_tip": ("wing_out", 34)}
+GRIFFIN = {"griffin": ("body", 75), "griffin_head": ("head", 75), "griffin_tail": ("tail", 75), "wing": ("wing_in", 60), "wing_tip": ("wing_out", 60)}
 
 
 def griffins():
     """Derek and his flock (docs/art-to-3d/modular/tools/oni/griffin_pieces.py makes them): body, head, tail, and each wing in two
     halves, so that sea_deck.gd can turn and beat them. The wing is the right one, held out along +x from its shoulder."""
-    return {k: finish(modelled("griffin_" + f), crease, False) for k, (f, crease) in GRIFFIN.items()}
+    return {k: finish(modelled("griffin_" + f), crease, False, (64, 8)) for k, (f, crease) in GRIFFIN.items()}
 
 
 def modelled(name):
@@ -1276,9 +1276,9 @@ def cosy():
 
 # ---------------------------------------------------------------- packing
 
-def finish(part, crease=42.0, ink=True):
-    """Weld, smooth what bends less than `crease` degrees, order by colour. Returns (runs, pos, nor, ink dirs, index)."""
-    v = np.round(np.array(part.v, float) * 128) / 128
+def finish(part, crease=42.0, ink=True, fine=(128, 16)):
+    """Weld, smooth what bends less than `crease` degrees, order by colour. `fine`: parts of a metre, and of a normal, that are kept. Returns (runs, pos, nor, ink dirs, index)."""
+    v = np.round(np.array(part.v, float) * fine[0]) / fine[0]
     cols = np.array(part.c)
     a, b, c = v[:, 0], v[:, 1], v[:, 2]
     n = np.cross(b - a, c - a)
@@ -1310,7 +1310,7 @@ def finish(part, crease=42.0, ink=True):
     nor /= np.maximum(np.linalg.norm(nor, axis=1, keepdims=True), 1e-9)
     ln = np.linalg.norm(push, axis=1, keepdims=True)
     push = np.where(ln > 0.2, push / np.maximum(ln, 1e-9), nor)
-    nor, push = np.round(nor * 16) / 16, np.round(push * 8) / 8
+    nor, push = np.round(nor * fine[1]) / fine[1], np.round(push * 8) / 8
     col = cols.reshape(-1)
     names = sorted(set(col.tolist()))
     ci = np.array([names.index(x) for x in col])
