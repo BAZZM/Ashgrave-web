@@ -776,5 +776,134 @@
    ],
    "else": "Can't stop. Well. Can't tell if I've stopped. That's the trouble with pace like mine."
   }
+ },
+ "rumours": {
+  "brenda": {
+   "land": "meadow",
+   "by": [
+    "villager"
+   ],
+   "who": "brenda",
+   "chest": "prove_cache",
+   "until": [
+    "started:high_brenda"
+   ],
+   "say": "A hen takes pupils",
+   "more": "At the very top of the Proving Ground, on a nest. She fails people.",
+   "line": "Our Colin went up the Proving Ground to learn the sword. Came down saying a hen had failed him. She's at the very top, on a nest, taking pupils."
+  },
+  "hoots": {
+   "land": "forest",
+   "by": [
+    "dunn"
+   ],
+   "who": "hoots",
+   "chest": "canopy_cache",
+   "until": [
+    "started:high_hoots"
+   ],
+   "say": "Sums in Gibbet Wood",
+   "more": "Something clicks an abacus all night, up the lookout in the pines.",
+   "line": "Summat's doin' sums up the lookout in Gibbet Wood, la. Clickin' all night. An abacus. There's one book in this wood and it's mine. Go and tell it."
+  },
+  "gary": {
+   "land": "quarry",
+   "by": [
+    "daz"
+   ],
+   "who": "gary",
+   "chest": "delf_cache",
+   "until": [
+    "started:high_gary"
+   ],
+   "say": "A gargoyle with no church",
+   "more": "Sat at the very top of the Delf. Says he is on his break.",
+   "line": "Tried to flog a hat to a gargoyle, top of the Delf. No church under him, nowt. Says he's on his break. I don't do refunds and he doesn't do work."
+  },
+  "cock": {
+   "land": "ruins",
+   "by": [
+    "tyler"
+   ],
+   "who": "cock",
+   "chest": "crown_cache",
+   "until": [
+    "started:high_cock"
+   ],
+   "say": "The weathercock is lying",
+   "more": "On the King's keep. North-north-west, whatever the wind says.",
+   "line": "Weathercock on the King's keep says north-north-west. Has done since me nan was little. Wind's all over today. He's not even tryin'."
+  },
+  "geoff": {
+   "land": "marsh",
+   "by": [
+    "fisher"
+   ],
+   "who": "geoff",
+   "chest": "mire_cache",
+   "until": [
+    "started:high_geoff"
+   ],
+   "say": "Forty years, not one fish",
+   "more": "A heron fishes off the loft of the drowned hamlet in Mirefen.",
+   "line": "A heron fishes from the loft of the drowned hamlet in Mirefen. Forty years I have watched him. Not one fish. I do not know whether to pity him or take notes."
+  },
+  "whistle": {
+   "land": "ashlands",
+   "by": [
+    "kayleigh",
+    "villager"
+   ],
+   "who": "whistle",
+   "chest": "cinder_cache",
+   "until": [
+    "started:high_whistle"
+   ],
+   "say": "A tea room up the Cinder Stair",
+   "more": "At the very top. A kettle runs it. The scones are 'a lot'.",
+   "line": "There's a tea room up the top of the Cinder Stair. I'm not havin' you on. A kettle runs it. Me mam says the scones are 'a lot'."
+  },
+  "daisy": {
+   "land": "moor",
+   "by": [
+    "wesley"
+   ],
+   "who": "daisy",
+   "chest": "cowcalf_chest",
+   "until": [
+    "started:high_daisy"
+   ],
+   "say": "There is a cow on the Cow",
+   "more": "Right on top of the rock on Baht'at Moor. Nobody carried her.",
+   "line": "Sithee. Tha knows t'rock they call t'Cow. Well, there's a cow on it. Reight on top. An' nobody's ownin' up to carryin' her."
+  },
+  "billy": {
+   "land": "brim",
+   "by": [
+    "silas"
+   ],
+   "who": "billy",
+   "chest": "brim_idol_chest",
+   "until": [
+    "started:high_billy"
+   ],
+   "say": "The goat who went up fine",
+   "more": "Three winters on top of Brimstone's Idol. It is the coming down.",
+   "line": "There's a goat on top of Brimstone's Idol. Three winters. I count him every morning from here. One. Always one. He went up fine. It's the down."
+  },
+  "reg": {
+   "land": "cove",
+   "by": [
+    "pegg"
+   ],
+   "who": "reg",
+   "chest": "scar_chest",
+   "until": [
+    "started:high_reg"
+   ],
+   "say": "A race with one runner",
+   "more": "A mile race on the Malhollow plateau. One snail. Unbeaten.",
+   "line": "They run a mile race on the Malhollow plateau. One runner. A snail. Unbeaten. Spell 'unbeaten'. No? He can, and he takes all afternoon over it."
+  }
  }
 }

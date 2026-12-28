@@ -207,7 +207,15 @@ func announce(text: String, keep := 0) -> void:
 	_banner_age = 0.0
 
 
+## The quest page and the tally are in the pack that comes in the background (tools/build.py EAST_FILES).
+func _scroll_here() -> bool:
+	return bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) and ResourceLoader.exists("res://scripts/world_hud_journal.gd")
+
+
 func open(which: String) -> void:
+	if which == "quests" and not _scroll_here():
+		Run.captions.append("Your scroll is still being unrolled. Try again in a moment.")
+		return
 	if which != screen and which != "talk":
 		Sfx.ui("ui_open")
 	screen = which

@@ -30,6 +30,7 @@ const WHO := [
 	["reg", "Sir Reginald Slow", Vector2(556.5, -186.0), Land.COVE_TOP, Vector3.ZERO, Vector2(0.0, 5.0), 0.85, true],
 ]
 ## How long a pacer stands by Sir Reginald, how near, how little they may stir, and how far he gets in that time.
+const VOICE := "res://land/high_voice.gd"
 const REG_WAIT := 15.0
 const REG_NEAR := 3.5
 const REG_STIR := 0.35
@@ -578,8 +579,18 @@ func _process(delta: float) -> void:
 		if not (is_instance_valid(n) and n is Node3D):
 			_live.erase(id)
 			continue
-		if (n as Node3D).global_position.distance_squared_to(hero) < 70.0 * 70.0:
+		var d2 := (n as Node3D).global_position.distance_squared_to(hero)
+		if d2 < 70.0 * 70.0:
 			_move(id, p, delta)
+		# Its voice (land/high_voice.gd): once as the hero comes up to it, and when it is spoken to.
+		var talking: bool = ow.hud != null and ow.hud.screen == "talk" and ow.near.get("id", "") == id
+		if d2 > 16.0 * 16.0:
+			p["heard"] = false
+		elif (d2 < 9.0 * 9.0 and not p.get("heard", false)) or (talking and not p.get("spoke", false)):
+			p["heard"] = true
+			if ResourceLoader.exists(VOICE):
+				(load(VOICE) as GDScript).call(&"say", id, sqrt(d2))
+		p["spoke"] = talking
 	var mover: Variant = ow.get("mover")
 	if mover != null:
 		tick(hero, bool(mover.on_top()), delta)

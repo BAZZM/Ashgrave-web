@@ -658,6 +658,9 @@ static func _ink_normals(m: ArrayMesh) -> ArrayMesh:
 # NEAR animate every frame and the rest every second frame (with the time they skipped, so nothing runs slow); beyond
 # the nearest MOST a figure is not drawn. Full: 6 and 18. Safe: 4 (the heir and a pack of three) and 12.
 const NEAR := {true: 6, false: 4}
+## Safe (the phone tier) draws nobody further than this from the camera: a figure that far is a few pixels on a phone, and
+## each one drawn holds a bent copy of its meshes in video memory (the land's quarry stop read over its 20 MB with nine).
+const SAFE_FAR := 36.0
 const MOST := {true: 18, false: 12}
 static var _rank_frame := -1
 static var _rank_now: Array = []
@@ -690,7 +693,7 @@ func _lod(delta: float) -> bool:
 	_rank(d2)
 	if is_instance_valid(_mj) and not _me:
 		_mj.call(&"street_lod", d2 / maxf(scale.y * scale.y, 1.0))  # a big foe keeps its ink line for longer
-	var drawn := d2 <= _cut_most and not _at_lens(cam)
+	var drawn := d2 <= _cut_most and not _at_lens(cam) and (d2 <= SAFE_FAR * SAFE_FAR or _me or Run.quality_allows("models"))
 	if _rig.visible != drawn:
 		_rig.visible = drawn
 	_seen(drawn, delta)

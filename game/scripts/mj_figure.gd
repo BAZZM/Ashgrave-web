@@ -446,7 +446,7 @@ static func _read_manifest() -> void:
 			_man_pieces[file.trim_suffix(".glb")] = rows[alike]
 	if (man as Dictionary).get("outfits") is Dictionary:
 		for o: String in man.outfits:
-			if man.outfits[o] is Dictionary:
+			if man.outfits[o] is Dictionary and not (Run.quality_level() == "safe" and o.begins_with("npc_home_")):  # they never come to a phone (homecoming.gd)
 				_man_outfits[o] = JSON.stringify(man.outfits[o], "", false, true).to_utf8_buffer()
 	_man_read = true
 	_bytes["mod_manifest.json"] = PackedByteArray()  # read

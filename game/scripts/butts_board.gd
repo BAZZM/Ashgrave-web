@@ -4,6 +4,9 @@ extends Node3D
 ## online.gd `post_times` leaves one kept message a player, with their best score in it as `y`. Scores heard are kept in the save
 ## (`butts.heard`), so the board is not empty offline. Nothing checks a stranger's score but MOST. Its wood is part of butts.gd's mesh.
 
+const Look := preload("res://scripts/look.gd")
+const LookUi := preload("res://scripts/look_ui.gd")
+
 const AT := Vector2(-9.6, -2.6)  # across the field, metres past the line
 const YAW := 1.05
 const ROWS := 6
@@ -37,18 +40,29 @@ func _ready() -> void:
 	_chalk()
 
 
+## The ground is taken down when the hero is far from it (butts.gd), but a font keeps every letter it has drawn. On the
+## phone tier they are let go with the board (LookUi.forget_glyphs), as when a screen closes.
+func _exit_tree() -> void:
+	if _names != null:
+		LookUi.forget_glyphs(_names.font)
+
+
 func _text(at: Vector3, words: String, side: HorizontalAlignment, col: Color, size: int) -> Label3D:
 	var l := Label3D.new()
 	l.text = words
 	l.font = load("res://fonts/cinzel-700.woff2") if ResourceLoader.exists("res://fonts/cinzel-700.woff2") else ThemeDB.fallback_font
-	l.font_size = size
-	l.pixel_size = 0.0058
+	# A size of letters nobody else draws costs the phone tier a sheet of them in video memory (1.4 MB for this board's
+	# three, kept for as long as the land is): there the board is written in the HUD's own sizes, scaled to the same height.
+	# The desktop tier: a sheet is 0.5 MB for each size from 33 to 64, so the rows are written at the title's size.
+	var px := LookUi.atlas_size(size) if Look.lean() else (44 if size > 32 else size)
+	l.font_size = px
+	l.pixel_size = 0.0058 * size / px
 	l.outline_size = 0
 	l.modulate = col
 	l.double_sided = false
 	l.horizontal_alignment = side
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	l.line_spacing = PITCH / l.pixel_size - l.font.get_height(size)
+	l.line_spacing = PITCH / l.pixel_size - l.font.get_height(px)
 	l.position = at
 	add_child(l)
 	return l

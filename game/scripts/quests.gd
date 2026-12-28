@@ -141,8 +141,8 @@ static func road(force := false) -> bool:
 	return true
 
 
-## Who lives at the top of each climb, and their quests (quests_high.json and overworld_high.gd, both in
-## the land's pack: the desktop tier only: a phone never has them). Asked until the east's pack is here.
+## Who lives at the top of each climb, and their quests (quests_high.json; overworld_high.gd draws them: both in
+## the land's pack, so a phone never has them). Asked until the east's pack is here.
 static var _high := 0
 static func high() -> bool:
 	if _high != 0:
@@ -183,11 +183,11 @@ static func _recent(id: String) -> void:
 	recent.push_front(id)
 
 
-## Up to three open quests for the tracker: the ones that advanced this session (latest first), then the
+## Up to three open quests for the tracker: the one followed (overworld_guide.gd), the ones that advanced this session (latest first), then the
 ## main line in order, then the rest in the defined order.
 static func tracker_ids() -> Array:
 	var out: Array = []
-	var pools: Array = [recent, MAIN, ids()]
+	var pools: Array = [[str(Run.data.settings.get("follow", ""))], recent, MAIN, ids()]
 	for pool in pools:
 		for id in pool:
 			if active(id) and not out.has(id):
@@ -568,8 +568,12 @@ static func talk(npc: String) -> Dictionary:
 		if active(id) and QUESTS[id].giver == npc:
 			out.lines = [progress(id)]
 			return out
-	# 4. Nothing asked: an idle line from data, then the villagers' small talk.
-	out.lines = idle_lines(npc)
+	# 4. Nothing asked: a rumour of the heights if they have one left (land/rumours.gd), an idle line from data, then
+	# the villagers' small talk.
+	if _high == 1:
+		out.lines = (load("res://land/rumours.gd") as GDScript).call(&"tell", npc)
+	if out.lines.is_empty():
+		out.lines = idle_lines(npc)
 	if out.lines.is_empty() and npc == "villager":
 		out.lines = [SMALL_TALK[randi() % SMALL_TALK.size()]]
 	return out

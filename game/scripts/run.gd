@@ -254,6 +254,8 @@ static func defaults() -> Dictionary:
 
 		"bk_slip": {},
 
+		"tally": {},
+
 		"xpc": 2,
 	}
 
@@ -325,6 +327,7 @@ static func ensure_loaded() -> void:
 		title_seen = true
 		resumed = true
 	Story.backfill_lore()
+	_purse = int(data.gold)
 	Quests.sync()
 
 
@@ -836,9 +839,35 @@ static func gain_mastery(sword_damage: int) -> void:
 		captions.append("%s mastery %d of 5." % [Items.info(id).name, mastery_level(id)])
 
 
+## One more for the tally (world_hud_tally.gd): `kind` is foe, clean (a foe beaten with no hit taken), fell (who beat the
+## hero), got (gathered), beast, made or did. A kind or an id needs no list anywhere: the page reads what is here.
+static func tally(kind: String, id: String, n := 1) -> void:
+	if n > 0:
+		var t: Dictionary = data.tally.get_or_add(kind, {})
+		t[id] = int(t.get(id, 0)) + n
+
+
+## Who an encounter is against, as the tally and the loot tables name them: a foe's id, or guardian3 for a tower foe.
+static func foe_key(enc: Dictionary) -> String:
+	var kind := str(enc.get("kind", "guardian"))
+	return str(enc.get("wild", kind + str(int(data.floor)) if kind in ["lesser", "elite", "guardian"] else kind))
+
+
+## What passes through the bag is noted as the game is saved: every thing ever owned, and garlic earned (never spent).
+static var _purse := -1
+static func _note_bag() -> void:
+	if _purse >= 0:
+		tally("did", "garlic", int(data.gold) - _purse)
+	_purse = int(data.gold)
+	var held: Dictionary = data.tally.get_or_add("held", {})
+	for id in data.inventory:
+		held[id] = 1
+
+
 static func save() -> void:
 	if no_save:
 		return
+	_note_bag()
 	data.stamp = now()
 	var t := now()
 	for id in data.respawn.keys():
@@ -992,6 +1021,8 @@ static func set_bonus(set_id: String) -> bool:
 static func on_win(bonus_gold: int, ground := false) -> Dictionary:
 	var path = load("res://scripts/heir_lineage.gd")
 	var before: int = path.trophies(data)
+	encounter["as"] = foe_key(encounter)  # before the win moves the tower's floor on
+	tally("foe", encounter["as"])
 	var result := _apply_win(bonus_gold, ground)
 	var earned: int = path.trophies(data) & ~before
 	if earned:
