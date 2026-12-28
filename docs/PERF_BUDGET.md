@@ -459,10 +459,11 @@ file of it (the files in it may preload each other and the core). The test robot
 gzip, which the core had no room for). `Quests.road()` reads it once the pack is here and the first stair is done, so a
 new game pays nothing for it in memory. The pack reads 0.042 of its 0.05 MB.
 
-28 Dec 2026: and the two pages of the scroll, `world_hud_journal.gd` (moved out of the core pack, which paid for the
+28 Dec 2026: and the three pages of the scroll, `world_hud_journal.gd` (moved out of the core pack, which paid for the
 counting that had to go into it) and `world_hud_lands.gd` and `world_hud_tally.gd`, each compiled the first time it is looked at, with
-`data/faces.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
-being unrolled. The pack reads 0.055 MB; its limit went to 0.07.
+`data/faces.json` and `data/scroll.json`. `world_hud.gd` `_scroll_here()` mounts the pack for them; until it is here J says the scroll is still
+being unrolled. The pack's limit went to 0.07 MB. Their pictures (`art/face_*.webp`, `art/land_*.webp`) are fetched one by one as a
+page shows them and let go when the scroll closes.
 
 ## Figures share one mesh on every tier (16 Dec 2026)
 
