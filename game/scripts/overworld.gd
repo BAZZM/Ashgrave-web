@@ -95,6 +95,8 @@ static var war_left := false
 var guide: RefCounted
 ## One-time guidance (overworld_hints.gd): loaded once the land is played, unless it is turned off.
 var hints: RefCounted
+## The trees by the roads that are lit with magic (elflamps.gd, in the east's pack), once the land is played and the pack is here.
+var elflamps: RefCounted
 
 
 func _ready() -> void:
@@ -532,6 +534,8 @@ func _collect_ents() -> void:
 		ents.append_array(_chunks[k].ents)
 	if build != null:
 		ents.append_array(build.ents)
+	if elflamps != null:
+		ents.append_array(elflamps.ents)
 	if clan != null:
 		ents = ents.filter(clan.keep)
 		ents.append_array(clan.ents)
@@ -561,6 +565,10 @@ func _process(delta: float) -> void:
 		mover._update_camera(delta)
 		sky._tick_weather(delta)
 		return
+	if elflamps != null:
+		elflamps.frame(delta)
+	elif started and terrain.east() and ResourceLoader.exists("res://scripts/elflamps.gd"):
+		elflamps = load("res://scripts/elflamps.gd").new(self)
 	if not started or hud.screen != "" or _leaving:
 		hero.set_walk(0.0)
 		if bots != null:
@@ -673,6 +681,8 @@ func prompt() -> String:
 		return build.prompt()
 	if clan != null and clan.planting:
 		return clan.prompt()
+	if elflamps != null and not elflamps.at.is_empty():
+		return ""
 	return interaction.prompt()
 
 

@@ -1409,6 +1409,19 @@ scenario('edge', 'Howarth Edge: every lantern lights and stays lit, the lit way 
   return { ok: r === 'ok' && rows.length === 28 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+// The lamp trees of the country roads (elflamp_bot.gd, docs/ELFLAMPS.md).
+scenario('elflamps', 'the elflamps: every tree by the twelve roads can be stood at with its road clear, a sign is drawn with keys, swipes and the stick, a wrong stroke begins it again, a lit one is saved, pays Sorcery and keeps foes off, a whole road pays once and all of them pay for the lot', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^ELF done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--delf-test', '--elf-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 240);
+  const notes = errorNotes([c]);
+  const rows = c.lines.filter((l) => /^ELF \w+ ok=/.test(l));
+  notes.push(...(r === 'ok' ? rows : [`no ELF done within 240s (${r})`]));
+  return { ok: r === 'ok' && rows.length === 14 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 // Height in a clan's camp (walk_bot.gd): stone walls first, then iron-bound ones, which stand higher and have a third stair.
 scenario('walk', "a clan camp's height: the stairs, the fighting step behind timber, stone and iron-bound walls, the wall's top and the watchtower's steps are climbed, the step is walked under, a sword does not reach up it, and it falls with its wall", async (ctx) => {
   const relay = await ctx.newRelay();
@@ -2162,7 +2175,8 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.05 },
+  // 28 Dec 2026: the east's pack 0.05 -> 0.07 (the elflamps, elflamps.gd). Fetched in the background, not part of the first download.
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.
