@@ -352,6 +352,7 @@ func _tick_gather(delta: float) -> void:
 	if def.skill != "foraging" and randf() >= chance:
 		return
 	Run.add_mat(def.mat, 1)
+	Run.tally("got", def.mat)
 	Sfx.ui("pickup")
 	Run.train(def.skill, int(def.xp))
 	e.charges -= 1
@@ -386,6 +387,7 @@ func _task_talk() -> void:
 		Run.captions.append("Tallyman: \"Bring down three of the %ss in %s. There is %d garlic in it.\"" % [f.name, where, Run.data.task.gold])
 	elif int(task.have) >= int(task.need):
 		Run.data.gold += int(task.gold)
+		Run.tally("did", "hunts")
 		Sfx.ui("coin")
 		Run.train("slaying", int(task.xp))
 		var hr: String = ow.booky.foe_region(task.foe)
@@ -449,6 +451,7 @@ func _shoot(e: Dictionary) -> void:
 	Run.train("archery", 34 if e.beast == "deer" else 46)
 	Run.add_mat("raw_meat", 1)
 	Run.add_mat("hide", 1 + (randi() % 2))
+	Run.tally("beast", e.beast)
 	Sfx.ui("pickup")
 	Run.xp_log.append("Raw meat and hide")
 	Run.set_respawn(e.id, 120000)

@@ -91,11 +91,11 @@ static func _recent(id: String) -> void:
 	recent.push_front(id)
 
 
-## Up to three open quests for the tracker: the ones that advanced this session (latest first), then the
+## Up to three open quests for the tracker: the one followed (overworld_guide.gd), the ones that advanced this session (latest first), then the
 ## main line in order, then the rest in the defined order.
 static func tracker_ids() -> Array:
 	var out: Array = []
-	var pools: Array = [recent, MAIN, ids()]
+	var pools: Array = [[str(Run.data.settings.get("follow", ""))], recent, MAIN, ids()]
 	for pool in pools:
 		for id in pool:
 			if active(id) and not out.has(id):

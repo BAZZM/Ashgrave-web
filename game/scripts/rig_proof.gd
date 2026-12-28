@@ -22,6 +22,8 @@ extends Node3D
 ##                  with `--proof-n=12` the heir, 3 foes, 4 villagers and 4 players, all animating, seen by the land
 ##                  camera. `--proof-mann` for mannequins, `--proof-fullrate` to animate every figure every frame.
 ##                  Prints `PROOF crowd ...` (how many figure-frames animated, sat out or were not drawn).
+##   proof-faces    head and shoulders of each of `--proof-figs=`, one after another, for the tally's pictures: each is printed
+##                  as `FACE <name> <neck x> <neck y> <png in base64>` on a magenta ground, then `FACES done` (tools/tally_faces.py).
 ##   proof-props    the land's structures and street props in a row (overworld_spots.gd, overworld_dress.gd).
 ## Every scene prints `PROOF ready NAME` when its picture can be taken, and `PROOF tris ...` with what is drawn.
 
@@ -206,6 +208,8 @@ func setup(mode: String, _seek: float) -> void:
 			var tall := 2.9 * widest if String(_args.get("pose", "idle")) == "idle" else 3.9 * widest
 			var dist := maxf(half / (tan(deg_to_rad(15.0)) * view.x / view.y), 0.56 * tall / tan(deg_to_rad(15.0)))
 			_aim(STAGE + Vector3(0, 0.62 * tall, dist), STAGE + Vector3(0, 0.46 * tall, 0), 30.0)
+		"proof-faces":
+			_faces()
 		"proof-props":  # the land's and the streets' props in a row: `--proof-keys=arch,well --proof-gap=3 --proof-tall=4`
 			_stage()
 			var keys := String(_args.get("keys", "arch")).split(",")
@@ -274,6 +278,40 @@ func setup(mode: String, _seek: float) -> void:
 		tris += own
 		draws += own_draws
 	print("PROOF tris scene=%s figures=%d triangles=%d meshes=%d" % [mode, rigs.size(), tris, draws])
+
+
+## One figure at a time, so that a whole cast needs no more memory than one of it.
+func _faces() -> void:
+	_backdrop(STAGE)
+	for wall in find_children("*", "MeshInstance3D", true, false):
+		((wall as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(1, 0, 1)
+	for nm in String(_args.get("figs", "thrall")).split(","):
+		var r := _add(nm, STAGE, PI + 0.42)
+		for i in 600:
+			await get_tree().process_frame
+			if i > 8 and _is_dressed(r):
+				break
+		r.call("play", &"idle")
+		for i in 3:
+			_tick(r, 0.4)
+			await get_tree().process_frame
+		var k := float(fig(nm).get("scale", 1.0))
+		var sk: Skeleton3D = r.get("_sk")
+		var head := Vector3.ZERO
+		for i in 6:  # the first readings can be of a body that has not settled into its pose
+			head = sk.to_global(sk.get_bone_global_pose(sk.find_bone("head")).origin)
+			_aim(to_local(head) + Vector3(0, -0.05, 5.6) * k, to_local(head) + Vector3(0, 0.14, 0) * k, 26.0)
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		var side := img.get_height()
+		var left := (img.get_width() - side) / 2
+		img = img.get_region(Rect2i(left, 0, side, side))
+		var neck := _cam.unproject_position(head) * side / get_viewport().get_visible_rect().size.y
+		print("FACE %s %d %d %s" % [nm, int(neck.x) - left, int(neck.y), Marshalls.raw_to_base64(img.save_png_to_buffer())])
+		rigs.erase(r)
+		r.queue_free()
+	print("FACES done")
 
 
 func _add(which: String, pos: Vector3, yaw: float, frozen := true) -> Node3D:

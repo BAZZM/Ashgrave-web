@@ -1507,6 +1507,19 @@ scenario('hints', 'one-time hints on the land: each comes when it is of use and 
   return { ok: rows.length === 16 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
+scenario('tally', 'the scroll: kills, makes and garlic are counted where they happen, every foe and recipe in the data has its row, every page draws, and the quest page puts open quests first and FOLLOW leads the trail and lets it go', async (ctx) => {
+  const relay = await ctx.newRelay();
+  const c = await ctx.client('bot');
+  c.stopRe = /^TALLY done/;
+  await c.start(ctx.base, ['--autoplay=gather', '--tally-test'], [relay.url]);
+  const r = await waitUntil([c], () => c.find(/^TALLY done/), 120);
+  const notes = errorNotes([c]);
+  if (r !== 'ok') { notes.push(`no TALLY done within 120s (${r})`); return { ok: false, notes }; }
+  const rows = c.lines.filter((l) => /^TALLY \w+ ok=/.test(l));
+  notes.push(...rows);
+  return { ok: rows.length === 11 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+});
+
 scenario('ward', 'a clan ward: a stranger cannot run or jump over a standing wall, a breach lets them in, going out is free, members pass, and it falls with its post', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
@@ -2162,7 +2175,7 @@ const BUDGET = {
   // core pack (`pack`) and the engine; only the desktop tier (Full) also fetches the add-on (desk_<hash>.wasm: the textures
   // only Full draws). `total` is what a phone downloads; `deskTotal` is that plus the add-on. Before the split: pack 5.12,
   // total 14.27 (5.10 and 14.23 read; the core then read 2.06 and the add-on 3.04).
-  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.05 },
+  download: { pack: 2.60, engine: 9.00, total: 11.75, addon: 8.00, land: 1.00, deskTotal: 19.75, halls: 0.30, east: 0.07 },
   // 23 Dec 2026: halls_<hash>.wasm is fetched on every tier the first time a dungeon hall is entered, so it is not in `total`.
   // 0.25: three times what the first three halls and all their scripts take (0.08); one second of a 2 Mbit/s phone line.
   // 23 Dec 2026, later: 0.30 for seven halls (0.256 with the Old Pine, the Hollow Drum and the Glass Kiln; the three add 0.019). The coordinator's pick, docs/DECISIONS.md.

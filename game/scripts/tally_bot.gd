@@ -1,0 +1,113 @@
+extends RefCounted
+## ---- The scroll's check (tools/check.js scenario `tally`): `--autoplay=gather --tally-test`. The counts (Run.tally) from the
+## places that make them, a save from before there were any, the page listing all the data holds, and the quest page's order,
+## FOLLOW and spots. Prints "TALLY <name> ok=" lines and "TALLY done".
+
+var bots
+var ow
+
+
+func _init(owner_bots, owner_world) -> void:
+	bots = owner_bots
+	ow = owner_world
+
+
+func _say(name: String, ok: bool, kv := "") -> void:
+	print("TALLY %s ok=%s %s" % [name, ok, kv])
+
+
+func _n(kind: String, id: String) -> int:
+	return int((Run.data.tally.get(kind, {}) as Dictionary).get(id, 0))
+
+
+func _beat(enc: Dictionary) -> void:
+	Run.encounter = enc
+	Run.on_win(0)
+	Run.encounter = {}
+
+
+func run() -> void:
+	var hud: WorldHud = ow.hud
+	for i in 600:
+		if hud._scroll_here():
+			break
+		await ow.get_tree().process_frame
+	# Counting. The tower's floor moves on with its last guardian: the one beaten is the one counted.
+	Run.data.tally = {}
+	_beat({"id": "a", "wild": "thrall"})
+	_beat({"id": "b", "wild": "thrall"})
+	_beat({"id": "c", "wild": "gaz"})
+	_beat({"kind": "jamsheed"})
+	Run.data.floor = 5
+	_beat({"id": "t5_guardian", "kind": "guardian"})
+	_say("foes", _n("foe", "thrall") == 2 and _n("foe", "gaz") == 1 and _n("foe", "jamsheed") == 1 and _n("foe", "guardian5") == 1, str(Run.data.tally.foe))
+	for m in Craft.MATS:
+		Run.data.mats[m] = 99
+	for sk in Craft.SKILLS:
+		Run.data.skills[sk] = Craft.xp_for(60)
+	Craft.make(Craft.RECIPES[0])
+	_say("made", _n("made", Craft.RECIPES[0].name) == int(Craft.RECIPES[0].out.n), str(Run.data.tally.get("made")))
+	Run._purse = int(Run.data.gold)
+	Run.data.gold += 70
+	Run._note_bag()
+	Run.data.gold -= 50
+	Run._note_bag()
+	_say("garlic", _n("did", "garlic") == 70, str(Run.data.tally.get("did")))
+	_say("held", Run.data.inventory.all(func(id: String) -> bool: return _n("held", id) == 1))
+	# The page holds a row for all the data has: each foe, each recipe, each thing gathered.
+	hud.open("quests")
+	var j: RefCounted = hud.journal
+	hud.tab = "tally"
+	var t: RefCounted = j.tally()
+	var foes: Dictionary = Content.file("foes")
+	var listed: int = t.rows("FOES").size() + t.rows("BOSSES").size()
+	var want: int = foes.wild.size() + foes.quest.size() + foes.roaming.size() + 3 * Run.FLOORS
+	_say("lists", listed == want and t.rows("MADE").size() == Craft.RECIPES.size(), "foes=%d of %d" % [listed, want])
+	Run.tally("got", "bone", 3)
+	_say("unknown", t.rows("GATHERED").any(func(r: Dictionary) -> bool: return r.id == "bone" and r.n == 3))
+	var over := 0
+	var out := PackedStringArray()
+	for sec: String in t.SECTIONS:
+		hud.pick = sec
+		for pg in t._pages():
+			hud.page = pg
+			for at: Vector2 in j.spots():
+				if not hud._panel().has_point(at):
+					over += 1
+			hud.queue_redraw()
+			await RenderingServer.frame_post_draw
+		out.append("%s:%d" % [sec, t.rows(sec).size()])
+	_say("pages", over == 0, " ".join(out))
+	hud.pick = "FOES"
+	hud.page = 0
+	j.press(t._cell(0).get_center())
+	_say("points", hud.pick.begins_with("FOES:"), hud.pick)
+	# The quest page: what is open comes first, and FOLLOW leads the trail and the tracker, and lets go again.
+	hud.tab = ""
+	Run.data.settings.erase("follow")
+	Run.data.quests = {}
+	Run.data.flags = {}
+	for id in Quests.ids().slice(0, 12):
+		Run.data.quests[id] = {"step": 0, "count": 0, "done": true}
+	Quests.touch()
+	Quests.recent.clear()
+	var open: Array = j._open_now()
+	for id: String in open.slice(0, 2):
+		Quests._begin(id)
+	j._refresh()
+	_say("order", j._entries[0].get("head", "") == "UNDER WAY" and j._entries[1].has("quest"), "%s pages=%d" % [j._entries[0], j._pages.size()])
+	var G: GDScript = load("res://scripts/overworld_guide.gd")
+	var trail: String = G.quest()
+	var other := ""
+	for i in j._pages[0]:
+		if j._entries[i].has("quest") and j._entries[i].quest != trail:
+			j.press(j._follow_rect(j._card_rect(i)).get_center())
+			other = j._entries[i].quest
+			break
+	var led: bool = G.quest() == other and str(Run.data.settings.follow) == other
+	var first: bool = not Quests.active(other) or Quests.tracker_ids()[0] == other
+	G.follow(other)
+	_say("follow", other != "" and led and first and G.quest() == trail, "from=%s to=%s" % [trail, other])
+	Run.data.settings["follow"] = "no_such_quest"
+	_say("gone", G.quest() == trail)
+	print("TALLY done")

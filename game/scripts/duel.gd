@@ -1947,9 +1947,11 @@ func _end(outcome: String) -> void:
 		reward.ending = _ending
 		reward.heir = _heir_gone
 	elif pvp.is_empty():
+		Run.tally("fell", Run.foe_key(_enc))  # before the fall leaves the tower's floor
 		Run.on_lose()
 	if pvp.is_empty():
 		Run.oil_spend()
+		_tally(outcome == "win")
 
 	var gains := {
 		"blade": int(stats.sword_dmg * 0.6) + (int(reward.get("kill_xp", 0)) if outcome == "win" and pvp.is_empty() else 0),
@@ -1991,6 +1993,17 @@ func _end(outcome: String) -> void:
 				proceed("")
 			else:
 				get_tree().quit())
+
+
+## For the tally: what the hero did and, of a foe fought alone, the fastest win and the ones with no hit taken.
+func _tally(won: bool) -> void:
+	for k: String in ["parries", "perfect", "dodges", "execs"]:
+		Run.tally("did", k, int(stats[k]))
+	if won and slain.size() == 1:
+		var who := str(slain[0].enc.get("as", ""))
+		var best: Dictionary = Run.data.tally.get_or_add("best", {})
+		best[who] = snappedf(minf(float(best.get(who, 1e6)), stats.time), 0.1)
+		Run.tally("clean", who, int(stats.hits_taken == 0))
 
 
 ## The last guardian is down: Run.data.flags.ending says how (finish, spare, throne or flood), for the epilogue
