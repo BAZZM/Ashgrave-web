@@ -5,7 +5,10 @@
   "gary": "Gary",
   "cock": "The Royal Weathercock",
   "geoff": "Long Geoff",
-  "whistle": "Mrs Whistle"
+  "whistle": "Mrs Whistle",
+  "daisy": "Daisy",
+  "billy": "Old Billy",
+  "reg": "Sir Reginald Slow"
  },
  "quests": {
   "high_brenda": {
@@ -458,6 +461,211 @@
     }
    },
    "journal": "You asked a hen, an owl, a heron, a gargoyle and a weathercock to tea with a kettle. None of them could come. All of them said how they take it."
+  },
+  "high_daisy": {
+   "name": "Named After Her",
+   "act": 4,
+   "order": 2680,
+   "giver": "daisy",
+   "offer": [
+    "Mind the edge. Daisy. I'm the Cow.",
+    "No, love. THE Cow. Of the Cow and Calf. Folk think it's the rock. I were stood here first, and the rock's been under me ever since. The Calf's that little 'un down there. He is a rock. We don't speak.",
+    "Thing is, there's no grass up here. Not a blade. Fetch us three hearthblooms and I'll tell thee how I got up."
+   ],
+   "accept": "Three hearthblooms.",
+   "decline": "You're a cow on a rock.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "daisy",
+     "mats": {
+      "marigold": 3
+     },
+     "text": "Bring Daisy 3 hearthbloom, on top of the Cow at the Cow and Calf, above Toffley. Hearthbloom is picked in the meadows of the old land.",
+     "track": "Bring Daisy 3 hearthbloom",
+     "say": [
+      "Ooh. Now then. Hold on. I chew every one forty times. It's why I'm still here and the rock's worn down."
+     ]
+    }
+   ],
+   "finish": [
+    "How did I get up? Same road as thee. Bit by bit, and complaining. First prize, that rosette. Fourteen year running. There's never been another entry."
+   ],
+   "reward": {
+    "gold": 350,
+    "xp": {
+     "agility": 600
+    },
+    "mats": {
+     "tonic": 1
+    }
+   },
+   "journal": "Daisy, a cow, lives on top of the Cow at the Cow and Calf. It is named after her. You brought her hearthbloom. She did not say how she got up."
+  },
+  "high_milk": {
+   "name": "Milk, No Sugar",
+   "act": 4,
+   "order": 2690,
+   "giver": "daisy",
+   "requires": [
+    "quest:high_daisy",
+    "quest:high_whistle",
+    "quest:high_geoff"
+   ],
+   "offer": [
+    "Tha's been up the Cinder Stair. There's a kettle up there been pouring tea black for forty year. I heard it off a crow. Black! It's not right.",
+    "Take her this. Fresh this morning. Don't ask how I filled the jug. I've hooves. It took a while.",
+    "And there's a heron in Mirefen takes his with milk and never gets any. Tell him it's coming."
+   ],
+   "accept": "I'll carry the milk.",
+   "decline": "I'm not a milkman.",
+   "steps": [
+    {
+     "do": "talk",
+     "to": "whistle",
+     "text": "Carry Daisy's milk to Mrs Whistle, at the top of the Cinder Stair in the Ashlands.",
+     "track": "Take the milk to Mrs Whistle",
+     "say": [
+      "Milk? From a cow? On a rock?",
+      "Well. I'm a kettle on a needle, love. Who am I to talk. Put it by the cups. Oh, that's gone a lovely colour."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "geoff",
+     "text": "Tell Long Geoff, in the loft of the drowned hamlet in Mirefen, that his tea has milk in it now.",
+     "track": "Tell Long Geoff about the milk",
+     "say": [
+      "Milk, no sugar. I said. Years, I've said. Somebody listens.",
+      "Send it down the line. Not that line. That's the fishing one."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "daisy",
+     "text": "Go back to Daisy on top of the Cow.",
+     "track": "Return to Daisy",
+     "say": [
+      "A lovely colour, she said? She did? Well. I'll not pretend I'm not pleased."
+     ]
+    }
+   ],
+   "finish": [
+    "That's every roof in the land with milk in its tea, and me responsible. Fifteen year running, I reckon. Here, and don't say it came from a cow."
+   ],
+   "reward": {
+    "gold": 700,
+    "xp": {
+     "agility": 1200
+    },
+    "mats": {
+     "ember_glass": 1,
+     "meal_cinder": 1
+    }
+   },
+   "journal": "You carried Daisy's milk from the Cow and Calf to a kettle on the Cinder Stair, and told a heron. Tea on the roofs is no longer black."
+  },
+  "high_billy": {
+   "name": "Don't Look Down",
+   "act": 4,
+   "order": 2700,
+   "giver": "billy",
+   "offer": [
+    "Don't. Don't go near that edge. Not for thy sake. For mine. I see thee by it and me knees go.",
+    "Billy. Mountain guide, thirty year. I do it from the bottom, with a pointing stick. Up there, left a bit, mind that. Never been up owt in me life. Then a sandwich blew up here, and I'd paid for it.",
+    "I've sent folk to two caches I never saw. One on the Eagle's perch. One on the Needle, that only a running jump gets to. Go and see if they're where I've always pointed. Me name's on it."
+   ],
+   "accept": "I'll check your routes.",
+   "decline": "Get down first.",
+   "steps": [
+    {
+     "do": "open",
+     "chest": "brim_eagle_chest",
+     "text": "Open the chest on the Eagle's perch at Brimstone Rocks: along the Crow Road and over the rope bridge.",
+     "track": "Open the chest on the Eagle's perch",
+     "say": [
+      "On the perch, where a goat at the bottom always said it was."
+     ]
+    },
+    {
+     "do": "open",
+     "chest": "brim_needle_chest",
+     "text": "Open the chest on the Needle at Brimstone Rocks. Only a sprinting jump reaches it.",
+     "track": "Open the chest on the Needle",
+     "say": [
+      "And on the Needle. He has never seen either. He has a good stick."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "billy",
+     "text": "Go back to Old Billy, flat on top of the Idol.",
+     "track": "Return to Old Billy",
+     "say": [
+      "Both? Both where I pointed?",
+      "I'm as surprised as thee. Don't tell the clients I said that."
+     ]
+    }
+   ],
+   "finish": [
+    "Graded it meself, that route. Very Difficult, Baa. I'll come down when the wind drops. It's not dropped since Tuesday. It were a cheese sandwich."
+   ],
+   "reward": {
+    "gold": 500,
+    "xp": {
+     "agility": 900
+    },
+    "mats": {
+     "ember_ore": 3
+    }
+   },
+   "journal": "Old Billy, a goat and a mountain guide, is stuck on top of the Idol at Brimstone Rocks, afraid of heights. His two caches were where he had always pointed from the bottom."
+  },
+  "high_reg": {
+   "name": "The Malhollow Mile",
+   "act": 4,
+   "order": 2710,
+   "giver": "reg",
+   "offer": [
+    "Don't distract me. I'm leading.",
+    "Sir Reginald Slow. The Malhollow Mile. We set off the spring before last, forty of us. I don't like to talk about the thrush.",
+    "That's the tape. Just there. I need a pacer for the finish. Stand by me. No running. No hopping about. Stand, and be slow with me, till I say."
+   ],
+   "accept": "I'll pace you.",
+   "decline": "I haven't got two years.",
+   "steps": [
+    {
+     "do": "feat",
+     "feat": "reg_wait",
+     "text": "Stand still beside Sir Reginald Slow, on the limestone above Gordle Scar in Malhollow, until he says. Do not move.",
+     "track": "Stand still beside Sir Reginald",
+     "say": [
+      "There. Feel that? That were a surge. I had another gear all along."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "reg",
+     "text": "Speak to Sir Reginald Slow at the tape.",
+     "track": "Speak to Sir Reginald",
+     "say": [
+      "Am I through? Is that tape on me? I daren't look round. It took me a week to look round last time."
+     ]
+    }
+   ],
+   "finish": [
+    "First! Out of one. They can't take it off me. That's the purse, there. It's sat at the finish two year, so it's gone a bit damp."
+   ],
+   "reward": {
+    "gold": 600,
+    "xp": {
+     "agility": 1000
+    },
+    "mats": {
+     "ember_glass": 1
+    }
+   },
+   "journal": "Sir Reginald Slow, a snail, won the Malhollow Mile after two years, with you stood beside him doing nothing. He says you were a great help."
   }
  },
  "lore": {},
@@ -536,6 +744,37 @@
     ]
    ],
    "else": "Mind the step. Well. Steps."
+  },
+  "daisy": {
+   "if": [
+    [
+     "quest:high_milk",
+     "Moo. I only say it for visitors. It's expected."
+    ],
+    [
+     "quest:high_daisy",
+     "Forty chews. I'm on thirty-one. Don't talk to me."
+    ]
+   ],
+   "else": "It's named after me, tha knows. Ask anybody. Not the Calf."
+  },
+  "billy": {
+   "if": [
+    [
+     "quest:high_billy",
+     "Is it still windy? Don't tell me. Aye, tell me. No, don't."
+    ]
+   ],
+   "else": "Don't look down. I'm not. I'm looking at this bit of rock. It's a grand bit of rock."
+  },
+  "reg": {
+   "if": [
+    [
+     "quest:high_reg",
+     "I'm doing a lap of honour. Back by autumn."
+    ]
+   ],
+   "else": "Can't stop. Well. Can't tell if I've stopped. That's the trouble with pace like mine."
   }
  }
 }

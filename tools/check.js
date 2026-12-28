@@ -1397,15 +1397,15 @@ for (const [id, what, moves, at] of [
 }
 
 // Who lives at the top of each climb (overworld_high.gd, high_bot.gd): six to find, seven quests, two feats.
-scenario('high', 'the six who live at the top of the climbs are drawn and in reach up there, and their seven quests play: a fall from the nest counts only to the grass, three jumps turn the weathercock, each takes what it asked for, and the tea party needs all six', async (ctx) => {
+scenario('high', 'the nine who live at the top of the climbs (six in the old land; a cow, a goat and a snail in the east) are drawn and in reach up there, and their eleven quests play: a fall from the nest counts only to the grass, three jumps turn the weathercock, each takes what it asked for, and the tea party needs all six', async (ctx) => {
   const relay = await ctx.newRelay();
   const c = await ctx.client('bot');
   c.stopRe = /^HIGH done/;
   await c.start(ctx.base, ['--autoplay=gather', '--quality=full', '--delf-test', '--high'], [relay.url]);
-  const r = await waitUntil([c], () => c.find(c.stopRe), 150);
+  const r = await waitUntil([c], () => c.find(c.stopRe), 260);
   const rows = c.lines.filter((l) => /^HIGH \w+ ok=/.test(l));
-  const notes = [...errorNotes([c]), ...(r === 'ok' ? rows : [`no HIGH done within 150s (${r})`, ...rows])];
-  return { ok: rows.length === 15 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
+  const notes = [...errorNotes([c]), ...(r === 'ok' ? rows : [`no HIGH done within 260s (${r})`, ...rows])];
+  return { ok: rows.length === 22 && rows.every((l) => / ok=true/.test(l)) && c.errors.length === 0, notes };
 });
 
 // Howarth Edge has no climb: its test is the lanterns, the mist and the ghost's walk home (edge_bot.gd, docs/HOWARTH.md).

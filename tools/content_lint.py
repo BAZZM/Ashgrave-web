@@ -27,7 +27,7 @@ RIG_NPCS = ["gaz_npc", "elder", "alchemist", "fisher", "ranger", "nan", "oswin",
             "ada", "sensei", "winnie", "gideon", "enoch", "pegg", "silas", "ottoline"]
 STEP_KINDS = {"talk", "bring", "kill", "reach", "choose", "find", "win", "clear", "open", "lamps", "escort", "race", "sea", "neil", "elf", "feat"}
 # The chests a step `open` may name: the caches on the high places (land.gd HEIGHTS).
-CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache"}
+CACHES = {"prove_cache", "delf_cache", "canopy_cache", "mire_cache", "crown_cache", "cinder_cache", "brim_eagle_chest", "brim_needle_chest"}
 STATS = {"max_hp", "speed", "idle_gap", "winded_time", "stagger_time", "break_time", "break_max", "break_per_parry"}
 ROLES = ("striker", "archer", "healer", "hexer", "captain")  # docs/GROUP_FIGHTS.md
 bad = []

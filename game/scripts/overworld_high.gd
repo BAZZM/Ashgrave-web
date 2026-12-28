@@ -1,7 +1,8 @@
 extends Node3D
 
 ## Who lives at the top of each climb: a hen, an owl, a gargoyle, a weathercock, a heron and a kettle, one beside
-## the chest on the last ledge of the six high places (overworld_prove.gd, _canopy, _delf, _crown, _mire, _cinder).
+## the chest on the last ledge of the six high places (overworld_prove.gd, _canopy, _delf, _crown, _mire, _cinder);
+## and in the east land a cow on the Cow, a goat on Brimstone's Idol and a snail on the limestone over Gordle Scar.
 ## Each is a person to talk to (an "npc" in its chunk's ents, so the quests of game/data/quests_high.json run on them
 ## as on anyone), drawn here from round shapes, with no rigged figure. Two of the quests ask for a feat that only this
 ## script can see: stepping off Brenda's nest and falling to the grass (`brenda_drop`), and jumping at the weathercock
@@ -22,7 +23,18 @@ const WHO := [
 	["cock", "The Royal Weathercock", Land.CROWN, Land.CROWN_Y, Vector3(-15.8, 17.5, -12.8), Vector2(-18.0, -15.0), 2.7],
 	["geoff", "Long Geoff", Land.MIRE, Land.MIRE_Y, Vector3(-19.5, 15.2, 5.5), Vector2(-21.5, 7.5), 2.2],
 	["whistle", "Mrs Whistle", Land.CINDER, Land.CINDER_Y, Vector3(-17.5, 15.4, -6.8), Vector2(-18.7, -8.0), 1.5],
+	# The east land's three. An eighth item: they sit on whatever is highest under them once their chunk is whole (the
+	# Cow's summit is a model on the desktop tier and boxes without it), from the height here until then.
+	["daisy", "Daisy", Vector2(399.2, 152.0), 7.6, Vector3(0, 12.8, 0), Vector2(3.0, -2.0), 1.9, true],
+	["billy", "Old Billy", Land.BRIM, Land.BRIM_Y, Vector3(15.5, 18.0, -19.0), Vector2(8.0, -24.5), 1.3, true],
+	["reg", "Sir Reginald Slow", Vector2(556.5, -186.0), Land.COVE_TOP, Vector3.ZERO, Vector2(0.0, 5.0), 0.85, true],
 ]
+## How long a pacer stands by Sir Reginald, how near, how little they may stir, and how far he gets in that time.
+const REG_WAIT := 15.0
+const REG_NEAR := 3.5
+const REG_STIR := 0.35
+const REG_CREEP := 0.45
+const REG_TAPE := 1.0
 ## Brenda's nest: its middle from Land.PROVE, half its width, its top over the ground.
 const NEST := Vector3(2.5, 12.4, -12.2)
 const NEST_HALF := 2.3
@@ -58,6 +70,11 @@ var _cock_up := false
 var _cock_n := 0
 var _cock_to := 0.0  # where the weathercock is turning to (he starts stuck, north-north-west)
 var _cock_at := 0.0
+var _seats: Array = []  # the east's three, as their chunks' ents: sat on what is under them (_seat)
+var _seat_t := 0.0
+var _reg_t := 0.0  # how long the pacer has stood by Sir Reginald
+var _reg_at := Vector3.ZERO
+var _reg_said := 0
 
 
 ## Called by overworld_terrain.gd for a chunk near one of the six places.
@@ -80,7 +97,10 @@ static func build(land: Node3D, chunk: Dictionary, rect: Rect2) -> void:
 		n.rotation.y = atan2(mid.x - at.x, mid.y - at.y) + (PI if w[0] == "geoff" else 0.0)
 		chunk.root.add_child(n)
 		high.call("_make", str(w[0]), n)
-		chunk.ents.append({"id": w[0], "type": "npc", "pos": n.position, "label": w[1], "height": w[6], "node": n, "r": 2.5})
+		var ent := {"id": w[0], "type": "npc", "pos": n.position, "label": w[1], "height": w[6], "node": n, "r": 2.5}
+		chunk.ents.append(ent)
+		if w.size() > 7:
+			(high.get("_seats") as Array).append(ent)
 
 
 ## Where one of them stands (the test robot, and anything that wants to send the hero there).
@@ -91,6 +111,14 @@ static func spot(id: String) -> Vector3:
 			var off: Vector3 = w[4]
 			return Vector3(c.x + off.x, float(w[3]) + off.y, c.y + off.z)
 	return Vector3.ZERO
+
+
+## Where one of them is now (the east's three are moved onto what is under them), or its place in the table.
+func at_now(id: String) -> Vector3:
+	var p: Dictionary = _live.get(id, {})
+	if p.get("n") is Node3D and is_instance_valid(p.n):
+		return (p.n as Node3D).position
+	return spot(id)
 
 
 ## A part's paint: a colour, baked into the vertices of its creature's one mesh (`_bake`), or, with a glow, a material
@@ -182,6 +210,9 @@ func _make(id: String, n: Node3D) -> void:
 		"cock": _weathercock(n, parts)
 		"geoff": _geoff(n, parts)
 		"whistle": _whistle(n, parts)
+		"daisy": _daisy(n, parts)
+		"billy": _billy(n, parts)
+		"reg": _reg(n, parts)
 	_bake()
 	_live[id] = parts
 
@@ -404,10 +435,139 @@ func _whistle(n: Node3D, parts: Dictionary) -> void:
 	parts["steam"] = steam
 
 
+## A black and white cow lying on the summit of the Cow, in a red rosette, chewing. It is named after her.
+func _daisy(n: Node3D, parts: Dictionary) -> void:
+	var white: Variant = _mat("bone", BONE)
+	var ink: Variant = _mat("ink", INK, 0.4)
+	var pink: Variant = _mat("cheek", Color("#D98A8A"), 0.9)
+	var horn: Variant = _mat("horn", Color("#D9C7A6"), 0.6)
+	var body := _sub(n, Vector3(0, 0.42, -0.1))
+	_b(body, Vector3.ZERO, Vector3(0.95, 0.8, 1.6), white)
+	_b(body, Vector3(0.0, 0.0, 0.5), Vector3(0.9, 0.78, 0.8), white)
+	# Her patches: flat black rounds laid on her sides and back.
+	for q: Array in [[0.36, 0.14, 0.3, 0.2, 0.46, 0.6], [-0.38, 0.1, -0.2, 0.2, 0.4, 0.7], [0.1, 0.36, -0.4, 0.6, 0.14, 0.5], [-0.2, 0.33, 0.45, 0.4, 0.14, 0.44], [0.36, 0.02, -0.5, 0.2, 0.36, 0.4]]:
+		_b(body, Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]), ink)
+	# Legs folded under, the fore ones forward; the udder; the tail (it swishes).
+	for s in [-1.0, 1.0]:
+		_b(body, Vector3(s * 0.3, -0.3, 0.86), Vector3(0.2, 0.18, 0.56), white)
+		_b(body, Vector3(s * 0.3, -0.33, 1.14), Vector3(0.16, 0.12, 0.16), ink)
+		_b(body, Vector3(s * 0.42, -0.28, -0.36), Vector3(0.24, 0.26, 0.66), white)
+	_b(body, Vector3(0.24, -0.3, -0.1), Vector3(0.3, 0.2, 0.36), pink)
+	var tail := _sub(body, Vector3(0, 0.2, -0.78))
+	_k(tail, Vector3(0, -0.2, -0.08), Vector3(0.05, 0.5, 0.05), white, Vector3(-18, 0, 0))
+	_b(tail, Vector3(0, -0.46, -0.16), Vector3(0.12, 0.2, 0.12), ink)
+	var head := _sub(body, Vector3(0, 0.44, 0.98))
+	_b(head, Vector3.ZERO, Vector3(0.5, 0.48, 0.56), white)
+	_b(head, Vector3(0.16, 0.1, 0.0), Vector3(0.24, 0.3, 0.4), ink)
+	_b(head, Vector3(0, -0.12, 0.3), Vector3(0.4, 0.3, 0.3), pink)
+	for s in [-1.0, 1.0]:
+		_b(head, Vector3(s * 0.08, -0.08, 0.44), Vector3(0.05, 0.07, 0.03), ink)
+		_c(head, Vector3(s * 0.2, 0.2, -0.06), Vector3(0.09, 0.26, 0.09), horn, Vector3(0, 0, -s * 40.0))
+		_b(head, Vector3(s * 0.32, 0.08, -0.1), Vector3(0.26, 0.1, 0.16), white if s < 0.0 else ink, Vector3(0, 0, s * 20.0))
+	_eyes(head, Vector3(0, 0.07, 0.24), 0.17, 0.05, 0.1)
+	_b(head, Vector3(0, 0.26, 0.02), Vector3(0.2, 0.1, 0.2), white)
+	var jaw := _sub(head, Vector3(0, -0.24, 0.26))
+	_b(jaw, Vector3.ZERO, Vector3(0.3, 0.1, 0.26), _mat("cheek_dark", Color("#C47474"), 0.9))
+	# First prize, 14 years running. There were no other entries.
+	_d(body, Vector3(0.0, 0.2, 0.86), Vector3(0.2, 0.03, 0.2), _mat("red", RED, 0.8), Vector3(90, 0, 0))
+	_d(body, Vector3(0.0, 0.2, 0.88), Vector3(0.1, 0.03, 0.1), _mat("gold", Color("#E8C352"), 0.3), Vector3(90, 0, 0))
+	for s in [-1.0, 1.0]:
+		_k(body, Vector3(s * 0.05, 0.04, 0.87), Vector3(0.06, 0.22, 0.015), _mat("red", RED, 0.8), Vector3(0, 0, s * 14.0))
+	# The jug she fills, somehow.
+	_put("thin", n, Vector3(-0.75, 0.16, 0.5), Vector3(0.26, 0.32, 0.26), _mat("bone", BONE), Vector3(180, 0, 0))
+	_d(n, Vector3(-0.75, 0.3, 0.5), Vector3(0.2, 0.03, 0.2), _mat("milk", Color("#FFFDF6"), 0.5))
+	_k(n, Vector3(-0.9, 0.18, 0.5), Vector3(0.04, 0.16, 0.05), _mat("bone", BONE))
+	parts["head"] = head
+	parts["jaw"] = jaw
+	parts["tail"] = tail
+	parts["body"] = body
+
+
+## A goat flat on his front in the very middle of the Idol, in a red helmet, a rope round him twice. He shakes.
+func _billy(n: Node3D, parts: Dictionary) -> void:
+	var coat: Variant = _mat("goat", Color("#CFC6B4"), 0.95)
+	var dark: Variant = _mat("goat_dark", Color("#8C8474"), 0.95)
+	var horn: Variant = _mat("horn", Color("#5A5148"), 0.6)
+	var red: Variant = _mat("red", RED, 0.8)
+	var body := _sub(n, Vector3(0, 0.2, 0))
+	_b(body, Vector3.ZERO, Vector3(0.6, 0.36, 1.0), coat)
+	# All four legs out sideways, holding on to a flat rock.
+	for s in [-1.0, 1.0]:
+		for z in [0.3, -0.32]:
+			_k(body, Vector3(s * 0.48, -0.1, z), Vector3(0.5, 0.09, 0.1), coat, Vector3(0, s * (12.0 if z > 0.0 else -14.0), 0))
+			_b(body, Vector3(s * 0.74, -0.12, z + (0.06 if z > 0.0 else -0.07)), Vector3(0.1, 0.08, 0.12), _mat("ink", INK, 0.4))
+	_c(body, Vector3(0, 0.08, -0.5), Vector3(0.1, 0.2, 0.08), coat, Vector3(-60, 0, 0))
+	for i in 2:
+		_d(body, Vector3(0, 0.0, -0.08 + i * 0.1), Vector3(0.66, 0.05, 0.4), red, Vector3(90, 0, 0))
+	var head := _sub(body, Vector3(0, 0.1, 0.58))
+	_b(head, Vector3.ZERO, Vector3(0.3, 0.28, 0.4), coat)
+	_b(head, Vector3(0, -0.04, 0.2), Vector3(0.2, 0.18, 0.2), dark)
+	_c(head, Vector3(0, -0.12, 0.2), Vector3(0.08, 0.24, 0.06), coat, Vector3(170, 0, 0))
+	for s in [-1.0, 1.0]:
+		_c(head, Vector3(s * 0.1, 0.16, -0.12), Vector3(0.07, 0.3, 0.07), horn, Vector3(-50, 0, -s * 14.0))
+		_b(head, Vector3(s * 0.2, 0.0, -0.08), Vector3(0.18, 0.06, 0.1), dark, Vector3(0, 0, s * 30.0))
+	# Eyes as wide as they go.
+	_eyes(head, Vector3(0, 0.05, 0.16), 0.1, 0.03, 0.11)
+	_b(head, Vector3(0, 0.12, -0.02), Vector3(0.33, 0.2, 0.36), red)
+	_k(head, Vector3(0, 0.1, 0.17), Vector3(0.26, 0.02, 0.1), red, Vector3(10, 0, 0))
+	# The pointing stick he guides with from the bottom, the coil he has never uncoiled, and what is left of the sandwich.
+	_k(n, Vector3(0.9, 0.03, 0.2), Vector3(0.035, 0.035, 1.5), _mat("timber", TIMBER, 0.9), Vector3(0, 24, 0))
+	for i in 3:
+		_d(n, Vector3(-0.95, 0.04 + i * 0.07, -0.2), Vector3(0.46 - i * 0.04, 0.07, 0.46 - i * 0.04), red)
+	_d(n, Vector3(-0.95, 0.06, -0.2), Vector3(0.24, 0.3, 0.24), _mat("ink", INK, 0.4))
+	_k(n, Vector3(0.3, 0.03, 1.0), Vector3(0.2, 0.05, 0.2), _mat("bread", Color("#D9B77A"), 0.9), Vector3(0, 30, 0))
+	_k(n, Vector3(0.3, 0.06, 1.0), Vector3(0.21, 0.015, 0.21), _mat("moss", MOSS, 1.0), Vector3(0, 30, 0))
+	parts["head"] = head
+	parts["body"] = body
+
+
+## A snail in a racing stripe and a number, two fingers from the tape of the Malhollow Mile. He is leading.
+func _reg(n: Node3D, parts: Dictionary) -> void:
+	var skin: Variant = _mat("snail", Color("#D9A066"), 0.7)
+	var shell: Variant = _mat("shell", Color("#8A5A3C"), 0.6)
+	var red: Variant = _mat("red", RED, 0.8)
+	var bone: Variant = _mat("bone", BONE)
+	# The finish: two posts and the tape, and the purse that has sat there two years.
+	for s in [-1.0, 1.0]:
+		_k(n, Vector3(s * 0.55, 0.2, REG_TAPE), Vector3(0.05, 0.4, 0.05), _mat("timber", TIMBER, 0.9))
+		_b(n, Vector3(s * 0.55, 0.42, REG_TAPE), Vector3(0.09, 0.09, 0.09), _mat("brass", BRASS, 0.35))
+	_k(n, Vector3(0, 0.16, REG_TAPE), Vector3(1.1, 0.05, 0.012), red)
+	_b(n, Vector3(0.75, 0.1, REG_TAPE + 0.3), Vector3(0.2, 0.2, 0.2), _mat("tweed", TWEED, 1.0))
+	_d(n, Vector3(0.75, 0.2, REG_TAPE + 0.3), Vector3(0.1, 0.04, 0.1), _mat("gold", Color("#E8C352"), 0.3))
+	# The course, chalked on the limestone behind him: a long way back.
+	for i in 6:
+		_k(n, Vector3(-0.5 if i % 2 == 0 else 0.5, 0.012, -0.4 - i * 0.7), Vector3(0.05, 0.012, 0.3), bone)
+	var body := _sub(n, Vector3.ZERO)
+	_b(body, Vector3(0, 0.07, 0.05), Vector3(0.2, 0.13, 0.66), skin)
+	_b(body, Vector3(0, 0.14, 0.32), Vector3(0.16, 0.2, 0.16), skin)
+	_b(body, Vector3(0, 0.3, -0.06), Vector3(0.2, 0.44, 0.44), shell)
+	for s in [-1.0, 1.0]:
+		_d(body, Vector3(s * 0.1, 0.3, -0.06), Vector3(0.3, 0.02, 0.3), _mat("shell_dark", Color("#5E3B28"), 0.6), Vector3(0, 0, 90))
+		_d(body, Vector3(s * 0.112, 0.3, -0.06), Vector3(0.15, 0.02, 0.15), shell, Vector3(0, 0, 90))
+		# His number: seven. Out of forty.
+		_k(body, Vector3(s * 0.125, 0.3, -0.06), Vector3(0.012, 0.13, 0.13), bone)
+		_k(body, Vector3(s * 0.134, 0.33, -0.06), Vector3(0.012, 0.02, 0.07), _mat("ink", INK, 0.4))
+		_k(body, Vector3(s * 0.134, 0.29, -0.045), Vector3(0.012, 0.08, 0.02), _mat("ink", INK, 0.4), Vector3(-20, 0, 0))
+	_d(body, Vector3(0, 0.3, -0.06), Vector3(0.455, 0.05, 0.455), red, Vector3(0, 0, 90))
+	var stalks := _sub(body, Vector3(0, 0.22, 0.34))
+	for s in [-1.0, 1.0]:
+		_k(stalks, Vector3(s * 0.045, 0.08, 0.02), Vector3(0.018, 0.17, 0.018), skin, Vector3(14, 0, -s * 14.0))
+		_b(stalks, Vector3(s * 0.066, 0.17, 0.04), Vector3(0.05, 0.05, 0.05), bone)
+		_b(stalks, Vector3(s * 0.066, 0.172, 0.06), Vector3(0.024, 0.024, 0.02), _mat("ink", INK, 0.4))
+	# A sweatband. He takes it seriously.
+	_d(body, Vector3(0, 0.19, 0.32), Vector3(0.17, 0.03, 0.17), red)
+	parts["body"] = body
+	parts["stalks"] = stalks
+
+
 func _process(delta: float) -> void:
 	if ow == null or not (ow.get("hero_pos") is Vector3):
 		return
 	_t += delta
+	_seat_t -= delta
+	if _seat_t <= 0.0:
+		_seat_t = 1.0
+		_seat()
 	var hero: Vector3 = ow.hero_pos
 	for id: String in _live.keys():
 		var p: Dictionary = _live[id]
@@ -419,7 +579,7 @@ func _process(delta: float) -> void:
 			_move(id, p, delta)
 	var mover: Variant = ow.get("mover")
 	if mover != null:
-		tick(hero, bool(mover.on_top()))
+		tick(hero, bool(mover.on_top()), delta)
 
 
 ## What moves on each of them. Small and slow: they have been up here a long time.
@@ -454,6 +614,26 @@ func _move(id: String, p: Dictionary, delta: float) -> void:
 			(p.head as Node3D).rotation.y = sin(_t * 0.33) * 0.4
 			(p.line as Node3D).rotation.z = sin(_t * 0.8) * 0.02
 			(p.line as Node3D).position.y = sin(_t * 1.7) * 0.03
+		"daisy":
+			# Chewing goes round, not up and down.
+			(p.jaw as Node3D).position.x = sin(_t * 3.4) * 0.035
+			(p.jaw as Node3D).position.y = -0.24 + absf(cos(_t * 3.4)) * 0.02
+			(p.head as Node3D).rotation.y = sin(_t * 0.21) * 0.3
+			(p.tail as Node3D).rotation.z = pow(maxf(sin(_t * 0.9), 0.0), 6.0) * 0.9 * sin(_t * 7.0)
+			(p.body as Node3D).scale.y = 1.0 + sin(_t * 1.1) * 0.015
+		"billy":
+			# He shakes, and looks at the edge, and wishes he had not.
+			(p.body as Node3D).position.x = sin(_t * 31.0) * 0.006
+			(p.body as Node3D).rotation.y = sin(_t * 27.0) * 0.008
+			(p.head as Node3D).rotation.y = clampf(sin(_t * 0.6) * 1.6, -0.7, 0.7)
+			(p.head as Node3D).rotation.x = -0.1 if absf(sin(_t * 0.6)) > 0.45 else 0.12
+		"reg":
+			# Flat out: as far as the pacing has got him, and through the tape once it is won.
+			var z := REG_TAPE + 0.25 if Quests.cond("quest:high_reg") else REG_CREEP * clampf(_reg_t / REG_WAIT, 0.0, 1.0) + (REG_CREEP if Quests.QUESTS.has("high_reg") and Quests.active("high_reg") and not _waits("high_reg", "reg_wait") else 0.0)
+			(p.body as Node3D).position.z = lerpf((p.body as Node3D).position.z, z, clampf(delta * 0.5, 0.0, 1.0))
+			(p.body as Node3D).scale.z = 1.0 + sin(_t * 1.5) * 0.05
+			(p.stalks as Node3D).rotation.z = sin(_t * 0.9) * 0.12
+			(p.stalks as Node3D).rotation.x = sin(_t * 0.6) * 0.1
 		"whistle":
 			(p.lid as Node3D).position.y = 0.25 + absf(sin(_t * 13.0)) * 0.018
 			(p.lid as Node3D).rotation.z = sin(_t * 17.0) * 0.04
@@ -464,6 +644,22 @@ func _move(id: String, p: Dictionary, delta: float) -> void:
 				var s: MeshInstance3D = steam[i]
 				s.position = Vector3(0.52 + f * 0.12 + sin((_t + i) * 2.0) * 0.04 * f, 0.92 + f * 0.9, sin((_t + i * 2.0) * 1.3) * 0.06 * f)
 				s.scale = Vector3.ONE * (0.07 + f * 0.16) * (1.0 - f * f)
+
+
+## The east's three stand on the highest thing under them, which is there only once their chunk is whole.
+func _seat() -> void:
+	for i in range(_seats.size() - 1, -1, -1):
+		var e: Dictionary = _seats[i]
+		var n: Variant = e.get("node")
+		if not (n is Node3D and is_instance_valid(n)):
+			_seats.remove_at(i)
+			continue
+		var p: Vector3 = (n as Node3D).position
+		var ground := Land.height(p.x, p.z)
+		var top: float = maxf(ground, float(ow.terrain.top_under(p.x, p.z, 1000.0)))
+		if absf(top - p.y) > 0.02 and (top > ground + 0.5 or e.id == "reg"):
+			(n as Node3D).position.y = top
+			e["pos"] = (n as Node3D).position
 
 
 func _waits(quest: String, feat: String) -> bool:
@@ -480,7 +676,30 @@ func _done(feat: String) -> void:
 
 
 ## The two feats, from where the hero's feet are and whether a ledge holds them (called each frame; the robot calls it too).
-func tick(hero: Vector3, held: bool) -> void:
+func tick(hero: Vector3, held: bool, dt := 0.0) -> void:
+	if _waits("high_reg", "reg_wait"):
+		var by := at_now("reg")
+		if Vector2(hero.x - by.x, hero.z - by.z).length() > REG_NEAR:
+			_reg_t = 0.0
+			_reg_said = 0
+		elif _reg_t <= 0.0:
+			_reg_t = 0.001
+			_reg_at = hero
+		elif hero.distance_to(_reg_at) > REG_STIR:
+			_reg_t = 0.001
+			_reg_at = hero
+			if _reg_said > 0:
+				Run.captions.append("Sir Reginald Slow: \"You've gone off too fast. From the top.\"")
+			_reg_said = 0
+		else:
+			_reg_t += dt
+			var say := int(_reg_t / (REG_WAIT / 3.0))
+			if say > _reg_said and say < 3:
+				_reg_said = say
+				Run.captions.append(["Sir Reginald Slow: \"Steady. Steady. Don't peak early.\"", "Sir Reginald Slow: \"This is the hard part. This is where the other thirty-nine went wrong.\""][say - 1])
+			if _reg_t >= REG_WAIT:
+				_reg_t = 0.0
+				_done("reg_wait")
 	if _waits("high_brenda", "brenda_drop"):
 		var nest := Vector3(Land.PROVE.x + NEST.x, Land.PROVE_Y + NEST.y, Land.PROVE.y + NEST.z)
 		if absf(hero.x - nest.x) < NEST_HALF and absf(hero.z - nest.z) < NEST_HALF and hero.y > nest.y - 0.4:
