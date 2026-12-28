@@ -73,6 +73,105 @@ work in fights against foes only: `Duel.gear_fx` is empty in a duel with another
 
 A blow has an element when its foe `strikes` with one (`foes.json`), or, in a hall, when the hall does (`dungeons.json`).
 
+## Procs
+
+An effect is a flat number, always on. A proc is a small rule on a weapon: WHEN something happens in the fight, IF this
+holds, DO that. A weapon's row carries `procs`, up to three `{"id", "rank"}` (rank 1 to 3); `Run.stats().procs` is the blade
+in hand's. They work beside its `effect`, in fights against foes only: never against a player, where `gear_fx` is emptied too.
+
+- `game/scripts/procs.gd`: the table and the rules, no nodes. `fire(state, event, ctx)` answers with the deeds to do.
+- `game/scripts/duel_procs.gd`: tells it what happened in a duel and does the deeds. Made only when the weapon has procs.
+- Caps are `Tune.PROC` (`combat_tune.gd`).
+
+What the player sees: the proc's name floats up in its colour when it fires (at most every 1.6 s each), stacks are pips under
+the hero's bars, and the pause page lists the weapon's procs.
+
+### The words a rule is made of
+
+| | |
+|---|---|
+| WHEN | `start`, `cut`, `guard` (a cut on a closed guard), `parry`, `perfect`, `deflect`, `dodge`, `hurt`, `open` (an opening begins), `break` (a guard is broken), `exec`, `kill`, `surge`, `flask`, `low` (health falls past 35%) |
+| IF | `tags`: `combo`, `riposte`, `ender` (either), `heavy`, `low`, `hale` (80% or more), `weak`, `resist`, `burn`, `bleed`, `chill`, `shock`; `n`, `nth`, `from`: which cut of the chain; `first`: seconds into the fight; `dry`: seconds unhurt; `full` stacks; `chance` |
+| DO, kept by the rules | `hit` (this cut), `next` (so many cuts), `might` (cuts, for seconds), `window` (parry window), `harm` (blows taken) |
+| DO, done by the duel | `heal`, `pay`, `guard`, `surge`, `dodge`, `ward`, `posture`, `strike`, `shock`, `burn`, `chill`, `bleed`, `rupture`, `clear`, `hold` |
+| MORE | `gain` a stack, `per` stack, `spend` them all, `cd` a cooldown |
+| Stacks | `most`, `hurt` (how many a blow costs), `decay` (seconds until one fades), `keep` (to the next fight, until the page is closed) |
+
+"Shocked" is a state of its own: five seconds after a storm blade's perfect parry or a proc's bolt. It does nothing alone;
+Storm Tinder asks for it.
+
+### The guards
+
+- At most three procs a weapon. Together they give one cut at most +100%, a blow taken 25% either way, the parry window
+  0.05 s, an opening 0.8 s, a cut's bleed 20% (with the Bleed effect's share counted in).
+- Healing comes from a pool of 5% of full health that fills at 0.4% a second, less what Mending already gives.
+- Bolts, steam and a rupture are side blows and a proc's fire burns at half an ember blade's: none is ever the last blow.
+- The same buff asked for twice is renewed, not doubled. A price in health stops at 10%.
+- A deed can cause another event (posture that breaks a guard) but never the one it came from (`within`), so chains end.
+
+### The table
+
+Numbers at rank III; ranks I and II are about half and three quarters of them (`n` in the table). A family in brackets is the only one that rolls it.
+
+| Name | Id | Prefix | Rank III |
+|---|---|---|---|
+| Answering Steel | `answering_steel` | Answering | Perfect parry: next cut +40% |
+| Borrowed Thunder | `borrowed_thunder` | Thundering | Perfect parry: a bolt for 80% of a cut, and shock |
+| Kettle Smoke | `kettle_smoke` | Smoking | Perfect parry: the foe burns for 4s |
+| Moon Debt | `moon_debt` | Moonlit | Perfect parries lend 3 moons: a combo repays +20% each |
+| Drum Count | `drum_count` | Drumming | Each parry: cuts +5%, up to 5; a blow taken ends it |
+| Still Pond | `still_pond` | Still | Unhurt for 6s: a parry widens your window 0.04s |
+| Mountain Reply | `mountain_reply` | Stubborn | Heavy blow parried: +12 posture, +20% guard |
+| Arrow Tithe | `arrow_tithe` | Tithing | Shot turned back: +16 surge, next cut +25% |
+| Straw Proxy | `straw_proxy` | Strawbound | 7 parries unhurt: a straw proxy takes the next blow |
+| Third Bell | `third_bell` | Ringing | Every third cut of a chain +35% |
+| River Run | `river_run` | Running | From a chain's 4th cut, each holds the foe open 0.2s |
+| Snow Load | `snow_load` | Drifting | Nine cuts pile up snow; the next brings it down: +100% |
+| Red Ledger | `red_ledger` | Reddened | A combo's last cut bleeds for 20% of itself |
+| Called Debt | `called_debt` | Reckoning | Combo on a bleeding foe: all its bleed at once, +50% |
+| Crooked Coin | `crooked_coin` | Crooked | Three cuts in twenty land +90% |
+| Winter Lacquer | `winter_lacquer` | Lacquered | A combo's last cut chills for 4s |
+| Kiln Memory | `kiln_memory` | Fired | A cut on a chilled foe sets it alight for 3s |
+| Steam Knife | `steam_knife` | Steaming | Burning and chilled: steam for 100% of a cut, chill ends |
+| Storm Tinder | `storm_tinder` | Tindered | Cuts on a burning, shocked foe +30% |
+| Thin Ice | `thin_ice` | Brittle | Cuts on a chilled foe: +2 posture |
+| Contrary Wind | `contrary_wind` | Contrary | Cuts on a foe that resists this blade +30% |
+| Cracked Gate | `cracked_gate` | Gatebreaking | Break a guard: cuts +20% for 6s |
+| Quiet Verdict | `quiet_verdict` | Verdict | Execution: +35 surge, heals 4% |
+| Merit Beads | `merit_beads` | Beaded | Perfect parry: a bead; execution or kill: each heals 1% |
+| Tally Cord | `tally_cord` | Tallying | Kills tie 5 knots, cuts +3% each; a blow unties one |
+| Last Candle | `last_candle` | Candlelit | Below 35% health: cuts +30% |
+| Paper Heart | `paper_heart` | Paperhearted | Falling below 35% health: heals 5%, +50% guard |
+| Dry Robe | `dry_robe` | Unstained | Above 80% health: cuts +10% |
+| First Snow | `first_snow` | Early | The first 10s of a fight: cuts +20% |
+| Heron Step | `heron_step` | Stepping | Dodge a blow: next cut +25% |
+| Shed Skin | `shed_skin` | Shedding | Hurt: a dodge back, blows -16% for 4s |
+| Red Bargain | `red_bargain` | Bargaining | Each opening costs 2% health: cuts +16% for 4s |
+| Glass Oath | `glass_oath` | Oathbound | Cuts +14%, but blows on you +10% |
+| Spilled Sake | `spilled_sake` | Drunken | Flask: cuts +40% for 6s, parry window narrower |
+| Temple Fire | `temple_fire` | Templefire | Surge spent: the foe burns 4s, next 3 cuts +25% |
+| Second Answer | `second_answer` | Twiceborn | (longsword) After a riposte, the next 2 cuts +30% |
+| Two Crows | `two_crows` | Crowing | (twin) From a chain's 5th cut, each lands again for 30% |
+| Falling Temple | `falling_temple` | Toppling | (greatsword) Execution: the next 2 cuts +60% |
+| Long Hello | `long_hello` | Far | (polearm) First cut of an opening +30%, and a dodge back |
+| Tight Leash | `tight_leash` | Leashed | (chain) Each bind: the next cut +10%, up to 5 binds |
+| Long Sutra | `long_sutra` | Chanting | (staff) Parry: +4 surge. Surge spent: +40% guard |
+| Full Swathe | `full_swathe` | Swathing | (scythe) Every third cut +40%, and it bleeds 20% |
+
+Merit Beads' beads also give 5 surge each. Pairs meant to be found: Winter Lacquer chills, Kiln Memory lights the chilled, Steam
+Knife spends both; Red Ledger or a Bleed blade feeds Called Debt; Borrowed Thunder and Kettle Smoke make Storm Tinder's foe;
+Glass Oath's price is softened by Shed Skin; Red Bargain's leads down to Last Candle.
+
+### Measured
+
+MEASURED
+### Adding one
+
+One row in `procs.gd` `TABLE`: name (two words at most), prefix (one), families, weight, col, `n`, rules, slip (under 60
+characters at every rank). A new deed is a line in `duel_procs.gd`; a new event is one `procs.on("...")` where it happens.
+`node tools/check.js procs` fires every row from a scripted list and holds the slips to their length. `--procs=third_bell:3,moon_debt:1`
+gives a duel robot procs whatever it wears; it prints `PROCS id=fires ...` at the end.
+
 ## Fusing
 
 At the smith, for Smithing 3 and then 8. Every weapon, helm, armour and shield takes a spare of itself. A hall's piece takes

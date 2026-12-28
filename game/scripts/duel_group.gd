@@ -688,6 +688,8 @@ func _strike_as(row: Dictionary) -> void:
 			d.dodge_charges = minf(d.dodge_charges + 1.0, d.dodge_max)
 			d.hud.banner("PERFECT DODGE", Color(0.6, 0.9, 1.0), 0.6)
 		_answered(b, "dodge")
+		if d.procs != null:
+			d.procs.on("dodge")
 		return
 	var dir := AttackDef.Dir.RIGHT if float(row.side) > 0.0 else AttackDef.Dir.LEFT
 	d.hit_by = row.def
@@ -794,6 +796,8 @@ func _parry(b: Dictionary, v: Vector2) -> void:
 			hurt(row, d.slash_damage * 2.5 * Rules.element_mult("storm", row.def.weak, row.def.resist), "storm")
 		if Run.perk("g3"):
 			hurt(row, d.slash_damage * Rules.riposte_mult("perk"), "riposte")
+	if d.procs != null:
+		d.procs.parried(perfect, b.shot if b.kind == "shot" else "", b.heavy)
 	if frozen() or d.result != "":
 		return
 	var gain := d.def.break_per_parry * float(Tune.B1.gain_perfect if perfect else Tune.B1.gain_parry) * num("flank_posture")
