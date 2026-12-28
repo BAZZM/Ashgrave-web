@@ -387,3 +387,8 @@ In the game: `tools/sea_parts.py --griffins` writes them into the sea's pack; `g
 
 Made by `tools/oni/neil_pieces.py` for the joints of `game/scripts/neil_figure.gd`, each part with its joint at the origin: `neil_body` (1894 triangles), `neil_chest` (968), `neil_head` (1141), `neil_jaw` (238), `neil_flipper` (426, his +X side; mirrored for the other) and `neil_rope` (872, on the chest's joint). The materials `n_hide` and `n_tell` are the ones that light up in a fight. No `_low`: phones keep the plain shapes. Picture: `qc_neil_game.jpg`.
 In the game: `tools/neil_parts.py` writes them into the desktop's map pack (`game/land/neil.bin`), and `game/land/neil_parts.gd` hangs them.
+
+### Doreen the kraken and the wool barge (`kraken_*`, batch 18)
+
+Made by `tools/oni/kraken_pieces.py` for `game/sea/sea_wool.gd`, each where the part of the same name stood: `kraken_doreen` (3783 triangles; bun, two oars, fins, glasses, a knitted patch), `kraken_jumper` (840), `kraken_arm` (1361; its tip goes once round the needle), `kraken_sleeve` (476; white and grey, the game dyes it), `kraken_barge` (1489; deck flat at 1.3, 16 by 12) and `kraken_glow` (140, her lamps). Picture: `qc_kraken_game.jpg`.
+In the game: `tools/sea_parts.py --kraken` writes them into the sea's pack. No `_low`: phones get the same ones.
