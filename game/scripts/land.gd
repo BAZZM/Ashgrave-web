@@ -72,6 +72,13 @@ const SALT_R := 28.0
 ## Brimstone Rocks (23 Dec 2026, docs/BRIMSTONE.md): the land east of BRIM_X, the game's Brimham Rocks. The rock towers
 ## stand on level ground (BRIM_Y) within BRIM_R of BRIM; the Wharr bends south round them along the moor's foot and leaves
 ## by the east edge. What stands there is built by overworld_brim.gd.
+## The cities' new quarters (docs/CITIES.md): level ground as [middle, radius, height]. Toffley's Wells Road and Brook
+## Street, Saltcote's Chapel Rise and Tenter Fields. Built by overworld_tcity.gd and overworld_scity.gd.
+const WELLS := Vector2(268, 58)
+const BROOK := Vector2(386, 60)
+const CHAPEL := Vector2(368, -40)
+const TENTER := Vector2(442, -38)
+const PADS := [[WELLS, 20.0, 1.0], [BROOK, 20.0, 1.0], [CHAPEL, 16.0, 1.1], [TENTER, 16.0, 1.1]]
 const BRIM_X := 460.0
 const BRIM := Vector2(540, -4)
 const BRIM_R := 46.0
@@ -99,6 +106,12 @@ const ARCH_B := Vector2(590, 268)
 const ARCH_GATE := Vector2(568, 268)
 const NAB_ROUND := [Vector2(538, 236), Vector2(594, 232), Vector2(568, 268), Vector2(598, 306)]
 const BOGS := [[Vector2(566, 244), 7.0], [Vector2(584, 286), 6.0], [Vector2(556, 300), 6.5]]
+## The Nowt Sea (27 Dec 2026, docs/NINJA_CRUISER.md): the land's east side ends in it all the way down (`shore`). QUAY is where
+## the road from Hawton comes down to it; SHIP is the middle of the ninja cruiser Midnight, moored off it with her bow north.
+## Her deck, the stair up her side, the landing stage and the jetty are ground here (`deck`), drawn by game/sea/.
+const QUAY := Vector2(632, 268)
+const SHIP := Vector2(702, 268)
+const SHIP_DECK := 9.0
 const STREET_X := 300.0
 const STREET_TOP := 262.0
 const STREET_END := 318.0
@@ -151,6 +164,8 @@ const ROADS := [
 	[Vector2(390, 128), Vector2(422, 134), Vector2(422, 163), Vector2(346, 204), Vector2(316, 238), Vector2(300, 262), Vector2(300, 318), Vector2(322, 330)],
 	# The Three Nabs: the rim road from the foot of Howarth's street along the moor's south edge to Hawton.
 	[Vector2(322, 330), Vector2(380, 331), Vector2(440, 328), Vector2(490, 320), Vector2(516, 308), Vector2(524, 302)],
+	# The way down from Hawton to the quay, round the bogs and under the last of Batty Arches.
+	[Vector2(524, 302), Vector2(540, 305), Vector2(549, 291), Vector2(562, 285), Vector2(574, 276), Vector2(592, 275), Vector2(606, 268), Vector2(638, 268)],
 	# The Strid Woods: the pilgrims' road from Verbeia's altar to the priory, the path down to the Strid and on up the
 	# bank to Barden Tower, and the track into the Valley of Desolation.
 	[Vector2(328, -28), Vector2(318, -70), Vector2(300, -100), Vector2(292, -114)],
@@ -168,6 +183,12 @@ const ROADS := [
 	[Vector2(436, -22), Vector2(440, -60), Vector2(446, -96), Vector2(446, -130), Vector2(450, -166)],
 	[Vector2(446, -130), Vector2(480, -116), Vector2(505, -108), Vector2(540, -118), Vector2(560, -128)],
 	[Vector2(446, -130), Vector2(412, -131), Vector2(396, -138), Vector2(396, -192), Vector2(425, -195), Vector2(450, -191)],
+	# Brook Street's market quarter (docs/CITIES.md): from the Cow and Calf road's bend, between the arcade and the guildhall.
+	[Vector2(366, 66), Vector2(376, 61), Vector2(401, 61)],
+	# Saltcote's new quarters (docs/CITIES.md): Chapel Rise's lane up from the mill road to the chapel door, and the way from the crag
+	# road's fork into the market square of the Tenter Fields.
+	[Vector2(368, -22.86), Vector2(368, -42.4)],
+	[Vector2(436, -22), Vector2(443.5, -31)],
 ]
 
 ## The canal (docs: plans/SKIPTON_PLAN.md, phase 1): a cut from Mirefen's edge, past the lock, through the
@@ -259,6 +280,7 @@ const NODES := {
 	"ashbloom": {"skill": "foraging", "level": 40, "mat": "ashbloom", "xp": 140, "charges": 1, "verb": "PICK", "label": "Ashbloom", "tool": ""},
 }
 
+const NOT_HERE := ["flag:sea_drawn=1"]
 const PLACES := [
 	{"id": "smith", "type": "smith", "pos": Vector2(-14, 8), "label": "The Smith", "r": 4.0},
 	{"id": "anvil", "type": "station", "skill": "smithing", "pos": Vector2(-19, 13), "label": "Anvil", "r": 2.0},
@@ -329,6 +351,26 @@ const PLACES := [
 	{"id": "baz", "type": "npc", "pos": Vector2(414, -30), "label": "Shuttle Baz", "r": 2.5},
 	{"id": "mill", "type": "spot", "pos": Vector2(406, 0), "label": "Saltcote Mill", "r": 5.0},
 	{"id": "weir", "type": "spot", "pos": Vector2(388, 4), "label": "The Weir", "r": 4.0},
+	# The cities' new quarters (docs/CITIES.md). Toffley: Wells Road in the west, Brook Street in the east.
+	{"id": "pump", "type": "spot", "pos": Vector2(268, 50.3), "label": "The Pump Pagoda", "r": 4.0},
+	{"id": "ada", "type": "npc", "pos": Vector2(272.9, 52.7), "label": "Ada Pumphrey", "r": 2.5},
+	{"id": "dojo", "type": "spot", "pos": Vector2(260.4, 69.6), "label": "Toffley Dojo", "r": 4.5},
+	{"id": "sensei", "type": "npc", "pos": Vector2(263.0, 67.2), "label": "Sensei Ackroyd", "r": 2.5},
+	{"id": "toff_fire", "type": "brazier", "pos": Vector2(277, 65.6), "label": "Wells Road Hearth", "r": 3.0},
+	{"id": "brook_store", "type": "store", "pos": Vector2(383.75, 55.4), "label": "Brook Street Arcade", "r": 3.0},
+	{"id": "brook_anvil", "type": "station", "skill": "smithing", "pos": Vector2(399.2, 55.2), "label": "Arcade Forge", "r": 2.5},
+	{"id": "winnie", "type": "npc", "pos": Vector2(381.7, 66.2), "label": "Winnie Tatters", "r": 2.5},
+	{"id": "guildhall", "type": "spot", "pos": Vector2(391.6, 66.4), "label": "Toffley Guildhall", "r": 4.0},
+	{"id": "gideon", "type": "npc", "pos": Vector2(388, 66.6), "label": "Alderman Proud", "r": 2.5},
+	# Saltcote: Chapel Rise in the west, the Tenter Fields in the east.
+	{"id": "chapel", "type": "spot", "pos": Vector2(366, -44.6), "label": "Chapel of the Quiet Shuttle", "r": 4.0},
+	{"id": "enoch", "type": "npc", "pos": Vector2(371.4, -43.8), "label": "Brother Enoch", "r": 2.5},
+	{"id": "school", "type": "spot", "pos": Vector2(375.4, -37.2), "label": "The Ragged School", "r": 3.5},
+	{"id": "pegg", "type": "npc", "pos": Vector2(377.6, -35.4), "label": "Miss Pegg", "r": 2.5},
+	{"id": "tenter", "type": "spot", "pos": Vector2(449.1, -37.2), "label": "The Tenter Fields", "r": 5.0},
+	{"id": "silas", "type": "npc", "pos": Vector2(449.3, -44.2), "label": "Silas Tenterhook", "r": 2.5},
+	{"id": "salt_cross", "type": "spot", "pos": Vector2(446.3, -30.6), "label": "Saltcote Market Cross", "r": 3.5},
+	{"id": "ottoline", "type": "npc", "pos": Vector2(445.2, -27), "label": "Ottoline Brass", "r": 2.5},
 	# The Strid Woods (docs/STRID.md): the ruined priory and its people, the river's squeeze, the tower and the falls.
 	{"id": "priory", "type": "spot", "pos": Vector2(292, -122), "label": "Boltby Priory", "r": 6.0},
 	{"id": "cloister", "type": "brazier", "pos": Vector2(300, -116), "label": "Cloister Fire", "r": 3.0},
@@ -361,6 +403,15 @@ const PLACES := [
 	{"id": "pen", "type": "spot", "pos": Vector2(594, 232), "label": "Pen Nab", "r": 5.0},
 	{"id": "ingle", "type": "spot", "pos": Vector2(598, 306), "label": "Ingle Nab", "r": 5.0},
 	{"id": "arches", "type": "spot", "pos": Vector2(568, 268), "label": "Batty Arches", "r": 6.0},
+	# The Nowt Sea: game/sea/ stands these up (the `when` never holds), but for the fire; the guide and the map read them here.
+	{"id": "quay_fire", "type": "brazier", "pos": Vector2(626, 262), "label": "Quay Fire", "r": 3.0},
+	{"id": "quay", "type": "spot", "pos": Vector2(636, 268), "label": "Robbin' Hood's Quay", "r": 4.0, "when": NOT_HERE},
+	{"id": "peg", "type": "npc", "pos": Vector2(633, 265), "label": "Peg Coble", "r": 2.5, "when": NOT_HERE},
+	{"id": "cruiser", "type": "spot", "pos": Vector2(697, 279), "label": "The Midnight", "r": 7.0, "when": NOT_HERE},
+	{"id": "halyard", "type": "npc", "pos": Vector2(704.5, 278), "label": "Captain Halyard", "r": 2.5, "when": NOT_HERE},
+	{"id": "verna", "type": "npc", "pos": Vector2(703.5, 286), "label": "Verna Mews", "r": 2.5, "when": NOT_HERE},
+	{"id": "binh", "type": "npc", "pos": Vector2(694.4, 261.5), "label": "Major Binh", "r": 2.5, "when": NOT_HERE},
+	{"id": "maud", "type": "npc", "pos": Vector2(722, 137), "label": "Captain Flash Maud", "r": 2.5, "when": NOT_HERE},
 	{"id": "desk", "type": "spot", "pos": Vector2(500, -4), "label": "The Writing Desk", "r": 4.0},
 	{"id": "brim_fire", "type": "brazier", "pos": Vector2(497, 3), "label": "Hermits' Fire", "r": 3.0},
 	{"id": "scrawl", "type": "npc", "pos": Vector2(502.5, -1), "label": "Brother Scrawl", "r": 2.5},
@@ -506,7 +557,7 @@ const WALL_TOP := 3.1
 static func is_water(x: float, z: float) -> bool:
 	if on_bridge(x, z):
 		return false
-	if water_dist(x, z) > 10.0 and lake_dist(x, z) > LAKE_R + 4.0:
+	if x < 616.0 and water_dist(x, z) > 10.0 and lake_dist(x, z) > LAKE_R + 4.0:
 		return false
 	return height(x, z) < WATER_Y + 0.15
 
@@ -532,6 +583,8 @@ static func biome(x: float, z: float) -> String:
 		return "cove" if wx > STRID_X + 6.0 else "strid"
 	if wx > EAST_X + 14.0 and wz > Z_MAX + 14.0:
 		return "nab" if wx > EDGE_X + 4.0 else "edge"
+	if x > 640.0 and z > 90.0:
+		return "nab"  # the Midnight's bow, and the Illumination
 	if wx > BRIM_X + 6.0:
 		return "brim"
 	if wx > EAST_X + 14.0:
@@ -580,6 +633,9 @@ static func height_in(x: float, z: float, b: String) -> float:
 		h = lerpf(1.0, h, smoothstep(SPA_R - 12.0, SPA_R + 14.0, Vector2(x, z).distance_to(SPA)))
 		h = lerpf(1.1, h, smoothstep(SALT_R - 8.0, SALT_R + 10.0, Vector2(x, z).distance_to(SALT)))
 		h = lerpf(1.2, h, smoothstep(PRIORY_R - 8.0, PRIORY_R + 12.0, Vector2(x, z).distance_to(PRIORY)))
+		if z > EAST_Z and z < MOOR_Z:
+			for pad: Array in PADS:
+				h = lerpf(pad[2], h, smoothstep(float(pad[1]) - 6.0, float(pad[1]) + 10.0, Vector2(x, z).distance_to(pad[0])))
 		if x > STRID_X and z < EAST_Z:
 			h = lerpf(SCAR_Y, h, smoothstep(0.0, 8.0, maxf(scar_off(x, z), z - COVE_Z - 12.0)))
 			if absf(x - STAIR_X) < STAIR_HALF:
@@ -599,7 +655,34 @@ static func height_in(x: float, z: float, b: String) -> float:
 
 	h = lerpf(-1.9, h, smoothstep(3.0, 9.0, water_dist(x, z)))
 	h = lerpf(-2.1, h, smoothstep(LAKE_R - 6.0, LAKE_R + 3.0, lake_dist(x, z)))
+	if x > 580.0:
+		# The quay's valley: a way down through the last of the high ground, then the shore.
+		var way := lerpf(HAWTON_Y - 0.6, 1.2, smoothstep(586.0, 621.0, x))
+		h = lerpf(h, way, (1.0 - smoothstep(13.0, 27.0, absf(z - QUAY.y))) * smoothstep(580.0, 592.0, x))
+		h = lerpf(h, -3.0, smoothstep(0.0, 10.0, x - shore(z)))
+		if x > QUAY.x:
+			h = maxf(h, deck(x, z))
 	return h
+
+
+## Where the land begins to fall into the Nowt Sea.
+static func shore(z: float) -> float:
+	return 624.0 + 3.0 * sin(z * 0.05) + 2.0 * sin(z * 0.13) + 17.0 * (1.0 - smoothstep(11.0, 16.0, absf(z - QUAY.y)))
+
+
+## The boards over the sea at a spot, -9 where there are none: the jetty, the Midnight's deck, her landing stage and stair.
+static func deck(x: float, z: float) -> float:
+	var p := Vector2(x, z) - SHIP
+	if p.y < -90.0:  # the Illumination, north of her once she has come (game/sea/sea_rival.gd)
+		return 7.0 if p.y > -160.0 and p.y < -96.0 and absf(p.x - 20.0) < minf(8.5, p.y * 0.6 + 97.0) and Run.data.flags.has("sea_glare") else -9.0
+	if absf(p.x + 54.0) < 10.0 and absf(p.y) < 2.2:
+		return 1.2
+	var t := (p.y + 60.0) / 120.0
+	if t > 0.0 and t < 1.0 and absf(p.x) < 13.0 * minf(1.0, pow(t / 0.26, 0.6)) * (1.0 - 0.16 * pow(maxf(0.0, (t - 0.86) / 0.14), 2.0)) or absf(p.x + 14.0) < 1.6 and absf(p.y - 7.2) < 1.3:
+		return SHIP_DECK
+	if absf(p.x + 14.3) < 1.4 and p.y > 8.0 and p.y < 32.0:
+		return lerpf(SHIP_DECK, 0.6, (p.y - 8.0) / 24.0)
+	return 0.4 if absf(p.x + 16.5) < 4.5 and absf(p.y - 34.5) < 3.5 else -9.0
 
 
 static func walk_height(x: float, z: float) -> float:
@@ -647,6 +730,8 @@ static func ground_color_with(x: float, z: float, b: String, segs: Array) -> Col
 	if rd < 3.2:
 		c = c.lerp(ROAD_COLOR, smoothstep(3.2, 1.2, rd))
 	var wd := minf(water_dist(x, z) - 5.0, lake_dist(x, z) - LAKE_R + 3.0)
+	if x > 610.0:
+		wd = minf(wd, shore(z) - x)
 	if wd < 3.0:
 		c = c.lerp(SHORE_COLOR, smoothstep(3.0, 0.0, wd))
 	return Look.tint(c, "ground", false, b)
@@ -685,7 +770,7 @@ static func party_for(b: String, lead: String, hero: int, roll: float) -> Array:
 
 
 static func in_bounds(x: float, z: float) -> bool:
-	return x > X_MIN and x < X_MAX and z > Z_MIN and (z < Z_MAX or (x > EAST_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
+	return x > X_MIN and (x < X_MAX or (x < 742.0 and z > 100.0)) and z > Z_MIN and (z < Z_MAX or (x > EAST_X and z < Z_FAR)) and (x < EAST_X or z > STRID_Z)
 
 
 ## How far the moor has fallen toward Howarth's valley at a spot: none on the moor top, the whole of it at the valley floor.

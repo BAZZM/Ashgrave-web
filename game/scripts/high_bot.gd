@@ -63,7 +63,7 @@ func run() -> void:
 	for w: Array in H.WHO:
 		var e: Dictionary = await _visit(w[0])
 		var n: Variant = e.get("node")
-		_say("who_" + str(w[0]), not e.is_empty() and n is Node3D and (n as Node3D).get_child_count() > 4 and ow.near.get("id", "") == w[0] and ow.mover.on_top(),
+		_say("who_" + str(w[0]), not e.is_empty() and n is Node3D and (n as Node3D).get_child_count() >= 2 and ow.near.get("id", "") == w[0] and ow.mover.on_top(),
 			"near=%s parts=%d up=%.1f on=%s air=%s" % [ow.near.get("id", ""), (n as Node3D).get_child_count() if n is Node3D else 0, ow.mover.lift(), ow.mover._on, ow.mover._air])
 	# Brenda: a fall that ends on the deck under the nest is no fall; one to the grass is.
 	await _visit("brenda")

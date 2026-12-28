@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://scripts/toff_plan.gd"
 
 ## The east land's buildings and rocks (docs/TOFFLEY.md): Toffley the spa town, the Wharr's bridge and stepping stones,
 ## Whitewell Baths, the Cow and Calf, the carved stones and the circle on Baht'at Moor. The land itself (bounds, river,
@@ -28,25 +28,13 @@ const TILE := Color("#3A4775")
 
 ## ---- The Cow and Calf. Their tops are over FOOT, the ground where the climb begins; the hill rises behind them.
 const FOOT := 6.7
-## [x, z, width, depth, top over FOOT]. The Cow: four ledges, 3 to 16 up. The Calf: two halves, split.
-const COW := [[391.0, 143.0, 8.0, 6.4, 2.9], [399.6, 143.4, 9.2, 7.2, 6.0], [400.5, 152.0, 23.0, 10.4, 11.0], [404.6, 152.6, 13.0, 9.2, 16.0]]
-const CALF := [[374.0, 136.6, 5.6, 8.6, 5.9], [379.0, 137.0, 3.7, 7.6, 5.0]]
+## COW and CALF, ROWS, TEAHOUSE, MANOR, BATHS and TARN are toff_plan.gd's: the map reads them too.
 ## Red rope down the face where each climb begins: [x, z, foot, top].
 const ROPES := [[389.0, 139.6, -0.4, 2.9], [394.8, 141.4, 2.9, 6.0], [399.0, 146.6, 6.0, 11.0], [397.9, 152.0, 11.0, 16.0], [379.6, 141.2, 1.0, 5.0]]
 const CHEST := Vector3(407.0, 16.0, 153.0)
 const CHEST_ID := "cowcalf_chest"
 
-## ---- Toffley's rows, as Land.TERRACES ([front from, front to, depth, houses], doors to the street), with whether they are
-## gritstone (south of the Grove) or timber (north of it): the Grove's north and south sides, Brook Street's two, the green's back and the moor lane.
-const ROWS := [[Vector2(297.6, 55.4), Vector2(302.6, 55.7), -5.5, 1, false], [Vector2(309.0, 56.1), Vector2(317.6, 56.6), -5.5, 2, false],
-	[Vector2(351.8, 59.4), Vector2(365.0, 60.8), -5.5, 3, false], [Vector2(333.4, 56.8), Vector2(330.0, 43.2), 5.0, 3, false],
-	[Vector2(324.2, 55.6), Vector2(321.2, 43.6), -5.0, 3, false], [Vector2(297.4, 65.4), Vector2(307.2, 66.0), 5.5, 2, true],
-	[Vector2(336.6, 67.8), Vector2(350.0, 69.2), 5.5, 3, true], [Vector2(353.0, 69.6), Vector2(362.4, 70.6), 5.5, 2, true],
-	[Vector2(309.4, 80.4), Vector2(321.0, 80.4), 5.5, 3, true], [Vector2(330.8, 77.6), Vector2(328.2, 90.4), -5.0, 3, true]]
-const TEAHOUSE := Vector2(345.0, 47.6)
-## The manor: a hall between two cross wings, [x, z, width, wall height, depth, rise]; earth banks round it, open to the south.
-const MANOR := [[303.0, 33.4, 7.4, 5.6, 7.0, 2.6], [297.0, 34.2, 4.8, 6.4, 8.6, 2.6], [309.0, 34.2, 4.8, 6.4, 8.6, 2.6]]
-## [from, to] along each bank's crest.
+## ---- Toffley. The earth banks round the manor, open to the south: [from, to] along each one's crest.
 const BANKS := [[Vector2(292.0, 27.6), Vector2(292.0, 46.4)], [Vector2(313.6, 28.0), Vector2(313.6, 45.4)], [Vector2(292.0, 27.2), Vector2(313.6, 27.2)],
 	[Vector2(292.0, 46.8), Vector2(301.6, 46.8)], [Vector2(310.2, 46.0), Vector2(313.6, 46.0)]]
 const CROSSES := [[336.8, 34.4, 3.6], [340.0, 32.9, 4.4], [343.2, 34.4, 3.3]]
@@ -73,13 +61,8 @@ const STONES := [[351.7, 12.3, 1.7], [352.4, 14.8, 1.5], [351.8, 17.4, 1.6], [35
 const STONE_TOP := 0.1
 
 ## ---- The moor.
-const BATHS := Vector2(307.6, 128.2)
 const POOL := Rect2(309.4, 117.6, 5.8, 4.6)
-## The Tarn lies along the hill: its middle, the way it runs, half its length and half its width, its water.
-const TARN := Vector2(290.4, 138.4)
-const TARN_DIR := Vector2(0.72, -0.694)
-const TARN_L := 6.8
-const TARN_W := 3.5
+## The Tarn's water.
 const TARN_Y := 7.55
 const RING_R := 7.0
 ## The carved stones: [x, z, width, depth, top over the ground, turn in degrees].

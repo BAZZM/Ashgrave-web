@@ -1,0 +1,315 @@
+{
+ "quests": {
+  "neil_lump": {
+   "name": "The Lump",
+   "act": 2,
+   "order": 660,
+   "giver": "daz",
+   "requires": [
+    "quest:a1_stair"
+   ],
+   "offer": [
+    "Lit one. You ever park your cart by a hill, have a quick kip, and wake up wi' no hill and no cart?",
+    "It rolled over. The HILL did. Flat as a bannock, me cart. Forty hats. Then it got up and shuffled off, eyes shut, snorin'.",
+    "Find it for us. Don't wake it. Just see if it's got owt on it I could sell."
+   ],
+   "accept": "I'll find your hill.",
+   "decline": "Not now, Daz.",
+   "steps": [
+    {
+     "do": "neil",
+     "text": "Find Neil the Seal asleep and stand by him. He is the red mark on your map, and moves every twenty minutes.",
+     "track": "Find the lump that snores",
+     "say": [
+      "He is talking in his sleep: 'Gate four. Heave. Gate five. Heave.'",
+      "A paper comes loose from the rope round his neck. Somebody has written on it, small and neat."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "daz",
+     "text": "Show Daz the Pedlar the paper from the rope.",
+     "track": "Take the paper to Daz",
+     "say": [
+      "A seal. Up here. Wi' a rope on, like a parcel. And his name's on the label: 'Nights: Neil.'",
+      "That's no charm, that. I've seen charms, I've sold charms. That's a ROTA.",
+      "Nun's handwritin', an' all. Take it Sister Wren. Say I found it. No. Say I didn't."
+     ]
+    }
+   ],
+   "finish": [
+    "Forty hats, lit one. If he's got a gaffer, I've got a bill."
+   ],
+   "reward": {
+    "gold": 120,
+    "xp": {
+     "agility": 120
+    }
+   },
+   "journal": "The hill that flattened Daz's cart is a seal called Neil. He works in his sleep, and the papers on his rope are a rota."
+  },
+  "neil_nights": {
+   "name": "Nights: Neil",
+   "act": 2,
+   "order": 661,
+   "giver": "alchemist",
+   "requires": [
+    "quest:neil_lump"
+   ],
+   "offer": [
+    "Where did you get this? No. I know where. It is my handwriting. I was nine.",
+    "My order cut cisterns into the tower to drown the pyre. I tell people that. Nobody has ever asked me who carried the water up.",
+    "Go to the Drowned Bell and read the stone by the bell rope. Then ask Old Tam what goes past his lake at night. I will wait here and be ashamed."
+   ],
+   "accept": "I will read it.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "reach",
+     "place": "bell",
+     "text": "Go to the Drowned Bell in Mirefen and read the stone by the bell rope.",
+     "track": "Read the stone at the Bell",
+     "say": [
+      "Cut in the stone, deep and square: 'Ring three times the hour. He will get up.'",
+      "Under it, low down, in a child's scratching: 'Sorry Neil.'"
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "fisher",
+     "text": "Ask Old Tam at the lake what goes past at night.",
+     "track": "Ask Old Tam at the lake",
+     "say": [
+      "The big fellow. He comes by with his eyes shut. My father threw him a pike, and I throw him one. We did not put it about.",
+      "Twenty minutes in one place, and then up and on. I have timed him against the kettle. An animal looking for a bed does not do that. That is a round."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "alchemist",
+     "text": "Return to Sister Wren in Ballusbag.",
+     "track": "Return to Sister Wren",
+     "say": [
+      "He came up the river after herring, small as a dog. My abbess had a wheel to turn and no ox that could swim. She gave him the rope, and she gave me the bell.",
+      "Three pulls an hour, all night, so that he should not sleep. The order called it a vigil. Neil did not call it anything. He got up."
+     ]
+    }
+   ],
+   "finish": [
+    "Then the Bell sank and nobody rang. He lay down where he was. He has been asleep ever since, and he is still doing his rounds.",
+    "I have told you what my order did with spades. I did not tell you about Neil. You may think about why."
+   ],
+   "reward": {
+    "gold": 160,
+    "xp": {
+     "alchemy": 300
+    },
+    "lore": [
+     "neil_rota"
+    ]
+   },
+   "journal": "The Sisters made Neil haul water to drown the pyre, and Wren, at nine, rang the bell that kept him awake. He still walks his round asleep."
+  },
+  "neil_shift": {
+   "name": "Night Shift",
+   "act": 2,
+   "order": 662,
+   "giver": "fisher",
+   "requires": [
+    "quest:neil_nights"
+   ],
+   "offer": [
+    "He went by last night, and he was thin. He turned his head at the pike and did not take it. He is too tired to eat in his sleep.",
+    "Somebody will have to wake him. He will think you have come to ring him back to the wheel, and he will not be glad of it.",
+    "Bring me five trout and I will smoke them the way he likes. Then wake him, and stand your ground until he has had his say."
+   ],
+   "accept": "I will bring the trout.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "fisher",
+     "mats": {
+      "trout": 5
+     },
+     "text": "Bring Old Tam 5 raw trout to smoke for Neil.",
+     "track": "Bring Tam 5 raw trout",
+     "say": [
+      "Good fish. Keep them downwind of him until you are ready. He is asleep, but his nose is not."
+     ]
+    },
+    {
+     "do": "kill",
+     "foes": [
+      "neil"
+     ],
+     "need": 1,
+     "text": "Wake Neil the Seal, the red mark on your map, and hold your ground until he lies down again.",
+     "track": "Wake Neil and stand firm",
+     "say": [
+      "He eats all five trout lying on his back. Then his whole coat splits down the middle.",
+      "He climbs out of it, shiny and new, and goes back to sleep. He seems to want you to have the old one."
+     ]
+    },
+    {
+     "do": "talk",
+     "to": "fisher",
+     "text": "Tell Old Tam that Neil has eaten.",
+     "track": "Tell Old Tam he has eaten",
+     "say": [
+      "Five. Then he was hungry. And he cast his coat for you. They do that when they are fed and rested. It does him no harm, and it turns a blade.",
+      "The coat comes off by itself. It is the rope that does not."
+     ]
+    }
+   ],
+   "finish": [
+    "My father used to say the tower took everybody's sons. He never counted Neil. I think we should count Neil."
+   ],
+   "reward": {
+    "gold": 200,
+    "xp": {
+     "fishing": 250
+    },
+    "mats": {
+     "meal_trout": 3
+    }
+   },
+   "journal": "Neil woke, fought, ate five trout and cast his coat. NEILSEAL ARMOUR is what he sheds, and he is none the worse for it."
+  },
+  "neil_rope": {
+   "name": "Let Him Lie",
+   "act": 2,
+   "order": 663,
+   "giver": "alchemist",
+   "requires": [
+    "quest:neil_shift"
+   ],
+   "offer": [
+    "So he eats again. Good. I have one more thing to ask, and you will hear both halves of it.",
+    "The rope is tied with my order's knot. It slips for bogroot water and for nothing else. I can make the water. I can loose him.",
+    "Or I can ring him. With Neil on the wheel I could fill every cistern in that tower. I have thought of it each night this week. Bring me three bogroot."
+   ],
+   "accept": "I will bring it.",
+   "decline": "Not now.",
+   "steps": [
+    {
+     "do": "bring",
+     "to": "alchemist",
+     "mats": {
+      "bogroot": 3
+     },
+     "text": "Bring Sister Wren 3 bogroot for the knot.",
+     "track": "Bring Wren 3 bogroot",
+     "say": [
+      "Three. It makes one jar. The jar does not care what I use it for, so one of us will have to."
+     ]
+    },
+    {
+     "do": "choose",
+     "to": "alchemist",
+     "text": "Settle with Sister Wren what becomes of Neil's rope.",
+     "track": "Settle it with Sister Wren",
+     "say": [
+      "I was nine, and I was told to ring. I am not nine now. Tell me what you would do."
+     ],
+     "choices": [
+      [
+       "Take the rope off him.",
+       "free"
+      ],
+      [
+       "Leave it on. Let nobody wake him.",
+       "keep"
+      ],
+      [
+       "Ring him. We need the wheel.",
+       "ring"
+      ]
+     ],
+     "reply": {
+      "free": [
+       "Yes. Pour it on the knot, not on him. If he opens an eye, tell him the shift is over. He has waited long enough to hear it."
+      ],
+      "keep": [
+       "He has worn it since he was a pup. You may be right that he would miss it. Then take him this instead of the jar.",
+       "It is a new paper, in my best hand. It says LET HIM LIE. Tie it where the rota was."
+      ],
+      "ring": [
+       "No. ...There. I wanted to hear how it sounded in another mouth. It sounds like my abbess.",
+       "Take the jar and loose him. Go now, while I am still ashamed of us both."
+      ]
+     }
+    },
+    {
+     "do": "neil",
+     "text": "Find Neil asleep, the red mark on your map, and do what you settled with Sister Wren.",
+     "track": "Find Neil asleep",
+     "say": {
+      "if": [
+       [
+        "flag:neil_rope=keep",
+        [
+         "You tie the new paper where the rota hung. He stops muttering.",
+         "'Gate nine,' he says, and breathes out for a very long time. 'Gate shut.'"
+        ]
+       ]
+      ],
+      "else": [
+       "The knot slips. The rope falls off him, and the old papers blow away over the grass.",
+       "'Gate nine,' he says, and breathes out for a very long time. 'Gate shut.'"
+      ]
+     }
+    },
+    {
+     "do": "talk",
+     "to": "fisher",
+     "text": "Tell Old Tam at the lake how it went.",
+     "track": "Tell Old Tam how it went",
+     "say": {
+      "if": [
+       [
+        "flag:neil_rope=keep",
+        [
+         "He came by at dawn, and for once he was quiet. No gates. I read his paper. I would not mind one of those on my own door.",
+         "I threw him his pike. He ate it. He did not wake up to do it, but he smiled."
+        ]
+       ]
+      ],
+      "else": [
+       "He came by at dawn with his eyes open. Sixty years, and I had not known they were brown. He went off down the river, toward the salt water.",
+       "I thought that was the last of him, and I was glad, and I did not enjoy it. By noon he was back. He was asleep on my net."
+      ]
+     }
+    }
+   ],
+   "finish": [
+    "He still shifts himself every twenty minutes. Nobody rings. I think he likes to wake up to a different view.",
+    "Fight him if you like. He seems to look forward to it now. Only let him finish the dream first."
+   ],
+   "reward": {
+    "gold": 300,
+    "xp": {
+     "vitality": 300
+    },
+    "item": "neilseal_shield"
+   },
+   "journal": {
+    "if": [
+     [
+      "flag:neil_rope=keep",
+      "Neil keeps his rope, with a new paper on it: LET HIM LIE. He has stopped counting gates. He still moves. He likes the view."
+     ]
+    ],
+    "else": "Neil's rope is off. He went to look at the sea and came back by noon. He still moves every twenty minutes. He likes the view."
+   }
+  }
+ },
+ "lore": {
+  "neil_rota": {
+   "name": "Nights: Neil",
+   "text": "A paper from the seal's rope, in a child's hand: 'Nights: Neil. Rests: none.' Someone has added a small drawing of a fish, and crossed it out."
+  }
+ },
+ "barks": {},
+ "idle": {}
+}

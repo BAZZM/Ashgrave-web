@@ -425,6 +425,8 @@ func _draw_land(s: Vector2) -> void:
 			pen.dot(c, 9.0, InkUi.PAPER)
 			pen.dot(c, 6.5, InkUi.RED if m.ok else Color("#8C857A"))
 		words.append([m.label, m.pos, 25.0, 15, Color("#A8341F") if m.ok else InkUi.INK])
+	if w.get("elflamps") != null:
+		w.elflamps.marks(pen, a, _map_point)
 	# A race's marks still to take (nab_race.gd).
 	for race_at: Vector2 in w.get_meta("race_marks", []):
 		var rc := _map_point(race_at.x, race_at.y)
@@ -504,6 +506,8 @@ func _draw_key(pen: Variant, seen: Dictionary, goal: String) -> void:
 		["player", "Players near: %d" % seen.player, Mini.PLAYER], ["foe", "Foes near: %d" % seen.foe, Mini.FOE]]
 	if h.world.get("raid") != null:
 		rows.insert(7, ["mate", "Clan: %d" % seen.mate, Mini.MATE])
+	if h.world.get("elflamps") != null and h.world.elflamps.begun():
+		rows.append(["trail", "Elflamp, lit", InkUi.JADE])
 	for row: Array in rows:
 		var at := Vector2(x, y)
 		match row[0]:

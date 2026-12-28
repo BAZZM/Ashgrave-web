@@ -203,7 +203,7 @@ func _test() -> void:
 	_say("stepping_stones", ow.hero_pos.z <= 9.5 and ow.mover.dunk_count == dunk, "at=%.1f,%.1f dunks=%d t=%.1f" % [ow.hero_pos.x, ow.hero_pos.z, ow.mover.dunk_count - dunk, t])
 	# Every place of the land: free ground within reach of it, where its prompt comes up.
 	for pl in Land.PLACES:
-		if pl.pos.x < Land.EAST_X:
+		if pl.pos.x < Land.EAST_X or pl.get("when") == Land.NOT_HERE:  # the last are the cruiser's, checked by `sea`
 			continue
 		await _go(pl.pos)
 		var got := ""

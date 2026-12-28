@@ -50,7 +50,7 @@ func _tick_remote(delta: float) -> void:
 			ow._remote[id] = {"id": id, "type": "player", "pos": target, "node": v, "label": "", "height": 2.4, "eq": ""}
 			changed = true
 		var e: Dictionary = ow._remote[id]
-		var eq_key := JSON.stringify(p.get("eq", {})) + str(p.get("up", 0))
+		var eq_key := JSON.stringify(p.get("eq", {})) + str(p.get("up", 0)) + "/" + str(p.get("ke", 0))
 		if e.eq != eq_key and p.get("eq") is Dictionary:
 			e.eq = eq_key
 			var eq: Dictionary = Items.STARTING.duplicate()
@@ -61,6 +61,7 @@ func _tick_remote(delta: float) -> void:
 			var c := Items.hero_look(eq, {eq.weapon: int(p.get("up", 0))})
 			c["eq"] = eq  # a rig maps gear by item; the primitive figure ignores it
 			c["lvl"] = int(p.get("up", 0))
+			c["edge"] = int(p.get("ke", 0))  # their blade's honed edge: seen in its steel
 			(e.node as FighterVisual).configure(c)
 		e.label = "%s  Lv %d  (%d-%d)" % [String(p.get("n", "?")).left(16), int(p.get("cl", 1)), int(p.get("w", 0)), int(p.get("l", 0))]
 		e.busy = p.get("d", false)
@@ -100,7 +101,7 @@ func _tick_remote(delta: float) -> void:
 
 func _my_state() -> Dictionary:
 	var st := {"x": snappedf(ow.hero_pos.x, 0.01), "z": snappedf(ow.hero_pos.z, 0.01), "yw": snappedf(ow.hero_yaw, 0.01),
-		"cl": Run.combat_level(), "eq": Run.data.equipped, "up": Run.upgrade_level(Run.data.equipped.weapon),
+		"cl": Run.combat_level(), "eq": Run.data.equipped, "up": Run.upgrade_level(Run.data.equipped.weapon), "ke": Run.edge(Run.data.equipped.weapon),
 		"w": Run.data.pvp_w, "l": Run.data.pvp_l, "d": ow.duel != null, "tw": false, "zone": ow.in_zone()}
 	if ow.mover.airborne() or ow.mover.aloft():
 		st.h = snappedf(ow.mover.lift(), 0.1)  # an extra key: older builds ignore it

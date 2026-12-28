@@ -1,0 +1,116 @@
+# The two cities: Toffley and Saltcote grow
+
+Owner, 28 Dec 2026: "keep going and expand the cities and develop all quests". The reading taken: the east's two
+towns grow into cities (new quarters, more people, more to do), and every quest line of the east gets more to it,
+with the cities as the place those lines come home to. The design below is Claude's; the owner has not read it.
+
+Theme: Medieval Ninja Magic told in a dry northern voice. Ink, indigo, slate, paper, pine, one red and one brass
+accent. Not colourful, not boxy: eaves that curl, lantern posts, cloth that hangs, roofs of different heights.
+
+## The one story both cities share
+
+Each town wants to be called a CITY. The King's old rule says a city needs four things: a bell, a school, a market
+and a hall. Toffley has the money and none of the graft; Saltcote has the graft and Titus Brass. There is one
+charter. The quests of both places build towards who gets it (`city_charter`, the last quest: Toffley, Saltcote,
+or tear it in half so both may write "CIT" and "Y" over their gates).
+
+A second thread runs under it: Saltcote's dye turns the Wharr blue and Toffley's spa water comes out of the pump
+indigo. Ada blames Silas. Silas blames the river.
+
+## Ground (already in `land.gd`: `Land.PADS`, level ground)
+
+| Quarter | Town | Middle | Radius | What it is |
+|---|---|---|---|---|
+| Wells Road (`Land.WELLS`) | Toffley, west | (268, 58) | 20 | The spa quarter: the Pump Pagoda, a crescent of tall houses, the dojo and its yard |
+| Brook Street (`Land.BROOK`) | Toffley, east | (386, 60) | 20 | The market quarter: a lantern-hung arcade of shops, the guildhall, a forge |
+| Chapel Rise (`Land.CHAPEL`) | Saltcote, west | (368, -40) | 16 | The chapel with its bell frame, the ragged school, two short rows |
+| Tenter Fields (`Land.TENTER`) | Saltcote, east | (442, -38) | 16 | Lines of tenter frames hung with dyed cloth, the market cross, dyers' sheds |
+
+The ground is level inside the radius less 6 m and eases out over 16 m. Scatter (trees, rocks, foes) is kept off a
+pad and 6 m round it; a quarter plants its own trees. Roads that are there already: Ballusbag to Toffley runs through
+Wells Road ((250,56) to (296,60)); Toffley to the Cow and Calf clips Brook Street's south-west ((366,66) to (388,96));
+Toffley to Saltcote runs along Chapel Rise's south edge ((352,-24) to (380,-22)); Saltcote to Malhollow runs up Tenter
+Fields' west side ((436,-22) to (440,-60)). Keep buildings 3.6 m off every road line. The Wharr is well clear of all four.
+
+Brook Street has a road of its own, a spur off the Cow and Calf road's bend: (366,66), (376,61), (401,61). Both Toffley quarters are
+walked by `--autoplay=gather --delf-test --tcity-test` (`tcity_bot.gd`: "TCITY done: N ok, 0 FAIL") and photographed by
+`--tcity-shot=0..12`.
+
+## Places and people (rows already in `land.gd` PLACES and `quests.json` npcs; a builder may move a `pos` inside its own quarter)
+
+| id | type | Where | Who or what |
+|---|---|---|---|
+| `pump` | spot | Wells Road | The Pump Pagoda: a three-tier pagoda over the spa pump. The water runs faintly blue. |
+| `ada` | npc | Wells Road | Ada Pumphrey, Keeper of the Waters. Starched, furious, charges by the sip. |
+| `dojo` | spot | Wells Road | Toffley Dojo: a walled yard, straw posts, a low hall. |
+| `sensei` | npc | Wells Road | Sensei Ackroyd, a retired shinobi in a flat cap who teaches the Seven Silent Ways of Minding Your Own Business. |
+| `toff_fire` | brazier | Wells Road | Wells Road Hearth: a rest fire (fast travel). |
+| `brook_store` | store | Brook Street | Brook Street Arcade: a shop. |
+| `brook_anvil` | station (smithing) | Brook Street | Arcade Forge. |
+| `winnie` | npc | Brook Street | Winnie Tatters, queen of the market, knows everything and sells half of it. |
+| `guildhall` | spot | Brook Street | Toffley Guildhall: the hall a city needs. Half built. The scaffolding is the oldest part. |
+| `gideon` | npc | Brook Street | Alderman Proud (Gideon), who has already ordered the CITY OF TOFFLEY signs. |
+| `chapel` | spot | Chapel Rise | Chapel of the Quiet Shuttle: a plain hall, a bell frame beside it with no bell in it. |
+| `enoch` | npc | Chapel Rise | Brother Enoch, lay preacher and loom-tuner. Believes God is a weaver and is behind on the order. |
+| `school` | spot | Chapel Rise | The Ragged School: one room, a yard, a slate by the door. |
+| `pegg` | npc | Chapel Rise | Miss Pegg, schoolmistress. Teaches letters, sums and how to fall off a roof quietly. |
+| `tenter` | spot | Tenter Fields | The Tenter Fields: rows of frames, cloth in indigo, slate and one red length. |
+| `silas` | npc | Tenter Fields | Silas Tenterhook, master of the fields. The origin of the phrase, he says. |
+| `salt_cross` | spot | Tenter Fields | Saltcote Market Cross: a stone cross on steps, stalls round it. |
+| `ottoline` | npc | Tenter Fields | Ottoline Brass, Titus's daughter. Wants a city so it can have a theatre so she can be in it. |
+
+## Who builds what
+
+- **Fable (lead)**: `land.gd` pads and rows, `overworld_terrain.gd` steps (`STEP_TCITY` 33, `STEP_SCITY` 34), quest
+  plumbing (`quests.gd` `EAST`), this file, the merge, the checks, the pull request.
+- **Lane A**: `game/scripts/overworld_tcity.gd` (Wells Road and Brook Street) and its reach robot `tcity_bot.gd`.
+- **Lane B**: `game/scripts/overworld_scity.gd` (Chapel Rise and Tenter Fields) and its reach robot `scity_bot.gd`.
+- **Lane C**: `game/data/quests_city.json` (the quests below) and its walk in `toffq_bot.gd` `SETS` (`city`).
+- **Lane D**: clothes for the eight new people (`tools/tailor_import.py`, `game/scripts/overworld_places.gd` `NPC_LOOKS`).
+
+## Lane B as built (Saltcote)
+
+`overworld_scity.gd`: every position is in the tables at its top; the shapes are `overworld_toff.gd`'s and `overworld_salt.gd`'s.
+Two short roads in `land.gd`: Chapel Rise's lane (368,-22.86) to (368,-42.4), and (436,-22) to (443.5,-31) into the market square.
+The one red thing is a length on the tall frame at the fields' far end, the one brass thing the shuttle on the chapel's ridge.
+A run of tenter frames stops a body from crossing it; the lanes between, the gap across the middle and the tall frame do not.
+Reach: `node tools/check.js --probe "--autoplay=gather --delf-test --scity-test" --timeout=240` (all lines `ok`; also with
+`--quality=safe`). Pictures: `--scity-shot=N` in its place, with `--booky=2 --quality=full`, `--viewport=1280x720 --shots=DIR`: 0 chapel,
+1 Chapel Rise, 2 bell frame, 3 school, 4 rows, 5 the fields, 6 between the cloth, 7 market, 8 sheds, 9 and 10 from above, 11 the tall frame.
+
+## The quests (`quests_city.json`, ids `city_*`, all `act` 2, all behind `quest:a1_stair`)
+
+City lines (9):
+
+| id | Giver | What |
+|---|---|---|
+| `city_waters` | ada | The pump runs blue. Reach the pump, then the Tenter Fields, talk to Silas; choose whose fault it is. |
+| `city_ways` | sensei | The Silent Ways: reach four places in Toffley unseen (plain reach steps), each with a line of his teaching. |
+| `city_market` | winnie | A market needs a charter stamp, and the stamp is in Olicana Manor (`manor`). Fetch, talk, choose. |
+| `city_hall` | gideon | Count Toffley for the charter: reach `pump`, `dojo`, `guildhall`, `teahouse`. He has rounded up. |
+| `city_bell` | enoch | Saltcote needs a bell. The Priory has a cracked one (`priory`, talk to `prior`), the Mill Forge can mend it. |
+| `city_school` | pegg | Three of her class are on the mill roof again: reach `mill`, `weir`, `salt_cross`; a choice at the end. |
+| `city_tenter` | silas | Cloth goes missing off the frames at night: kill foes (ones the land already has near Saltcote), then talk. |
+| `city_stage` | ottoline | A theatre for Saltcote: she needs a cast. Talk to `baz`, `nell`, `winnie`; choose the play. |
+| `city_charter` | gideon | Needs any three of the Toffley four and any three of the Saltcote four. Talk to `titus`; choose Toffley, Saltcote, or tear it. |
+
+Homecomings (7): one short quest for each older east line, open after that line's last quest, that brings its
+ending into a city. Each is two to four steps of talk, reach or choose, and none needs a fight.
+
+| id | After | Idea |
+|---|---|---|
+| `city_home_toff` | Toffley and the moor (`quests_toff.json`) | Rombald's Missus wants a market pitch on Brook Street. |
+| `city_home_strid` | the Strid (`quests_strid.json`) | Sister Agnes sends the Priory's seed bread to the Ragged School. |
+| `city_home_salt` | Saltcote (`quests_salt.json`) | Baz's brew gets a stall at the Market Cross, or Titus hears of it. |
+| `city_home_brim` | Brimstone (`quests_brim.json`) | Brother Scrawl's rock rubbings for the Guildhall's bare wall. |
+| `city_home_cove` | Malhollow (`quests_cove.json`) | Jenny's Foss water against Ada's pump water: a blind tasting. |
+| `city_home_edge` | Howarth Edge (`quests_edge.json`) | The parsonage sisters' play for Ottoline's theatre. |
+| `city_home_nab` | the Three Nabs (`quests_nab.json`) | Tick wants a Toffley to Saltcote road race; Sensei Ackroyd objects to the noise. |
+
+Rules for the words: lines under about 185 letters (the talk box holds five rows), journal text about three rows,
+northern voice, swearing as the other east files use it, no new items unless `items.json` already has a fitting one,
+rewards in garlic (`gold`), xp and mats that exist. `order` 960 and up for the city lines; the homecomings 1200 and up, after every older east quest.
+
+As built: `city_hall` counts the crosses, not the tea house (a reach step needs a `spot`); `city_tenter`'s thieves are Brimstone's
+Crag Rats and Crow Lads (Wharrdale has no foes of its own); the charter's "any three of four" is six either-or pairs a town.
+Not walked by the robot yet: the seven homecomings and the charter's third choice.

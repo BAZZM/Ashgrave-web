@@ -25,6 +25,9 @@ static var ACT3 := "quests_act3"
 static var OWNED_PAYS := 200
 
 const ROAD := "quests_road"
+const NEIL := "quests_neil"
+## The east land's quest files, all in the east's pack (tools/build.py EAST_FILES): see road().
+const EAST := ["quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab", ROAD, "quests_city"]
 static var QUESTS: Dictionary = _build()
 static var _sorted: Array = []
 ## Bumped whenever quest state changes; the HUD rebuilds its cached journal and tracker text on it.
@@ -39,7 +42,7 @@ static var NPC_SHOW: Dictionary = opt("quests", "npc_show")
 
 static func _build() -> Dictionary:
 	var merged := {}
-	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
+	for f in ["quests_core", "quests_act1", "quests_act2", "quests_side", "quests_cast"]:
 		merged.merge(Content.dict(f, "quests"))
 	return merged
 
@@ -57,8 +60,8 @@ static func opt(name: String, key: String) -> Dictionary:
 ## fourth relic is held (a2_letter asks for it, a3_taken for a2_letter). So they join QUESTS then, or at once on a save
 ## that already holds one of them or an ending: a phone has that much more room until late in the story. Its three small
 ## tables (lore, barks, endings) are kept from the start, without the rest of the file. `force`: the test robots.
-## The file is in the east's pack, not the core one, which is full (tools/build.py EAST_FILES): until that pack is here
-## there is nothing of Act 3, and false is the answer, to be asked again.
+## The file may be in the core pack or in the east's (tools/build.py EAST_FILES, should the core need its 15 KB): in the
+## east's there is nothing of Act 3 until that pack is here, and false is the answer, to be asked again.
 static var _a3_in := false
 static var _a3_small := {}
 static func act3(force := false) -> bool:
@@ -76,8 +79,11 @@ static func act3(force := false) -> bool:
 	return true
 
 
-## Whether Act 3's file can be read: asking is what has the east's pack mounted once the page has fetched it.
+## Whether Act 3's file can be read. When it is not in the core pack, asking is what has the east's pack mounted once
+## the page has fetched it.
 static func _a3_there() -> bool:
+	if FileAccess.file_exists(Content.DIR + ACT3 + ".json"):
+		return true
 	return bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) and FileAccess.file_exists(Content.DIR + ACT3 + ".json")
 
 
@@ -117,7 +123,10 @@ static func road(force := false) -> bool:
 	if not bool((load("res://scripts/overworld_terrain.gd") as GDScript).call(&"east")) or not FileAccess.file_exists(Content.DIR + ROAD + ".json"):
 		return false
 	_road = true
-	QUESTS.merge(Content.dict(ROAD, "quests"))
+	for f: String in EAST + ["quests_sea"]:
+		QUESTS.merge(opt(f, "quests"))
+		NPCS = NPCS.merged(opt(f, "npcs"))
+	QUESTS.merge(opt(NEIL, "quests"))  # Neil the Seal's own story (docs/story/NEIL.md), in the same pack
 	_sorted = []
 	rev += 1
 	return true
@@ -554,8 +563,8 @@ static func idle_lines(npc: String) -> Array:
 		var lh := lines(Content.dict("quests_high", "idle").get(npc, ""))
 		if not lh.is_empty():
 			return lh
-	for f in ["quests_act2", "quests_side", "quests_cast", "quests_toff", "quests_strid", "quests_salt", "quests_brim", "quests_cove", "quests_edge", "quests_nab"]:
-		var l := lines(Content.dict(f, "idle").get(npc, ""))
+	for f in ["quests_act2", "quests_side", "quests_cast"] + EAST + ["quests_sea"]:
+		var l := lines(opt(f, "idle").get(npc, ""))
 		if not l.is_empty():
 			return l
 	return lines(Content.dict("quests_act1", "idle").get(npc, ""))
@@ -647,13 +656,13 @@ static func on_reach(place: String) -> void:
 ## Howarth Edge's two step kinds, completed by the land's own code: step_event("lamps", how many of the moor's
 ## lanterns are lit, all told) and step_event("escort", the place's id Cath has been walked to). The Three Nabs' one:
 ## step_event("race", the rival beaten round the fell race). The high places' one: step_event("feat", its id), a small
-## deed only overworld_high.gd can see (kept in the save's `feats`).
+## deed only overworld_high.gd can see (kept in the save's `feats`). The Nowt Sea's: step_event("sea", what was done aboard). Neil the Seal's: step_event("neil", true), the hero beside him asleep (neil.gd).
 static func step_event(kind: String, value: Variant) -> void:
 	for id in ids():
 		if not active(id) or step(id).do != kind:
 			continue
 		var st := step(id)
-		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or (kind == "feat" and str(st.feat) == str(value)):
+		if (kind == "lamps" and int(value) >= int(st.n)) or (kind == "escort" and st.place == str(value)) or (kind == "race" and str(st.rival) == str(value)) or (kind == "feat" and str(st.feat) == str(value)) or (kind == "sea" and st.what == value) or kind == "neil":
 			for line in _advance(id):
 				Run.captions.append(line)
 			if active(id):

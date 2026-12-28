@@ -51,8 +51,8 @@ const WATER := Color("#7FB4D8")
 var ow: Node3D
 var _t := 0.0
 var _live := {}  # id -> {"n": the creature, and the parts of it that move}
-var _ball_mesh: Mesh
-var _cone_mesh: Mesh
+var _shapes := {}  # the five shapes (_shape)
+var _bag := {}  # while one of them is made: the piece of it (a node) -> its parts, [mesh, where, colour]
 var _armed := false  # the hero has stood in the nest and not yet come to rest lower down
 var _cock_up := false
 var _cock_n := 0
@@ -93,36 +93,70 @@ static func spot(id: String) -> Vector3:
 	return Vector3.ZERO
 
 
-func _mat(key: String, color: Color, rough := 0.9, glow := 0.0) -> StandardMaterial3D:
-	return Kit.mat("high_" + key, color, rough, glow, true)
+## A part's paint: a colour, baked into the vertices of its creature's one mesh (`_bake`), or, with a glow, a material
+## of its own for a part that is drawn by itself.
+func _mat(key: String, color: Color, _rough := 0.9, glow := 0.0) -> Variant:
+	if glow <= 0.0:
+		return color
+	return Kit.mat("high_" + key, color, 0.6, glow, true)
 
 
-func _ball() -> Mesh:
-	if _ball_mesh == null:
-		_ball_mesh = MeshKit.lathe([[0.0, -0.5], [0.2, -0.46], [0.37, -0.34], [0.47, -0.17], [0.5, 0.0], [0.47, 0.17], [0.37, 0.34], [0.2, 0.46], [0.0, 0.5]], 12)
-	return _ball_mesh
+## The five shapes everything here is made of, kept so that MeshKit.merge can join them: a ball, a cone, a block, a
+## drum and a drum that narrows, each one unit across and high.
+func _shape(key: String) -> Mesh:
+	if not _shapes.has(key):
+		var keep := MeshKit.keep_arrays
+		MeshKit.keep_arrays = true
+		match key:
+			"ball": _shapes[key] = MeshKit.lathe([[0.0, -0.5], [0.2, -0.46], [0.37, -0.34], [0.47, -0.17], [0.5, 0.0], [0.47, 0.17], [0.37, 0.34], [0.2, 0.46], [0.0, 0.5]], 12)
+			"cone": _shapes[key] = MeshKit.lathe([[0.0, 0.0], [0.5, 0.0], [0.42, 0.12], [0.0, 1.0]], 9)
+			"block": _shapes[key] = MeshKit.lathe([[0.0, -0.5], [0.7071, -0.5], [0.7071, 0.5], [0.0, 0.5]], 4)
+			"drum": _shapes[key] = MeshKit.lathe([[0.0, -0.5], [0.5, -0.5], [0.5, 0.5], [0.0, 0.5]], 9)
+			"thin": _shapes[key] = MeshKit.lathe([[0.0, -0.5], [0.5, -0.5], [0.42, 0.5], [0.0, 0.5]], 9)
+		MeshKit.keep_arrays = keep
+	return _shapes[key]
 
 
-func _cone() -> Mesh:
-	if _cone_mesh == null:
-		_cone_mesh = MeshKit.lathe([[0.5, 0.0], [0.42, 0.12], [0.0, 1.0]], 9)
-	return _cone_mesh
+## One part of `p`: into the bag for its mesh when its paint is a colour, else a node of its own (returned).
+func _put(key: String, p: Node3D, at: Vector3, size: Vector3, m: Variant, rot: Vector3) -> MeshInstance3D:
+	var turn := Basis.from_euler(Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z)))
+	if m is Color:
+		if not _bag.has(p):
+			_bag[p] = []
+		# The block's four sides are made cornerwise: an eighth of a turn squares it up.
+		var own := Basis(Vector3.UP, PI * 0.25) if key == "block" else Basis.IDENTITY
+		(_bag[p] as Array).append([_shape(key), Transform3D(turn * Basis.from_scale(size) * own, at), m])
+		return null
+	return Kit._part(p, _shape(key), at, m, rot, size)
 
 
-func _b(p: Node3D, at: Vector3, size: Vector3, m: Material, rot := Vector3.ZERO) -> MeshInstance3D:
-	return Kit._part(p, _ball(), at, m, rot, size)
+## Every bagged part becomes one mesh per moving piece, under one material that shows the vertices' colours.
+func _bake() -> void:
+	# Its own roughness, so that it is not the very material the land's trees wear (Mats.std gives one object for the
+	# same properties), which fades out from 4.6 m off the lens: these are small and want looking at closely.
+	var paint := Kit.mat("high_paint", Color.WHITE, 0.86, 0.0, true)
+	for p: Node3D in _bag:
+		var mi := MeshInstance3D.new()
+		mi.mesh = MeshKit.merge([_bag[p]], true)
+		mi.material_override = paint
+		p.add_child(mi)
+	_bag.clear()
 
 
-func _c(p: Node3D, at: Vector3, size: Vector3, m: Material, rot := Vector3.ZERO) -> MeshInstance3D:
-	return Kit._part(p, _cone(), at, m, rot, size)
+func _b(p: Node3D, at: Vector3, size: Vector3, m: Variant, rot := Vector3.ZERO) -> MeshInstance3D:
+	return _put("ball", p, at, size, m, rot)
 
 
-func _k(p: Node3D, at: Vector3, size: Vector3, m: Material, rot := Vector3.ZERO) -> MeshInstance3D:
-	return Kit._part(p, Kit.mesh("block"), at, m, rot, size)
+func _c(p: Node3D, at: Vector3, size: Vector3, m: Variant, rot := Vector3.ZERO) -> MeshInstance3D:
+	return _put("cone", p, at, size, m, rot)
 
 
-func _d(p: Node3D, at: Vector3, size: Vector3, m: Material, rot := Vector3.ZERO) -> MeshInstance3D:
-	return Kit._part(p, Kit.mesh("drum"), at, m, rot, size)
+func _k(p: Node3D, at: Vector3, size: Vector3, m: Variant, rot := Vector3.ZERO) -> MeshInstance3D:
+	return _put("block", p, at, size, m, rot)
+
+
+func _d(p: Node3D, at: Vector3, size: Vector3, m: Variant, rot := Vector3.ZERO) -> MeshInstance3D:
+	return _put("drum", p, at, size, m, rot)
 
 
 func _sub(p: Node3D, at: Vector3) -> Node3D:
@@ -148,14 +182,15 @@ func _make(id: String, n: Node3D) -> void:
 		"cock": _weathercock(n, parts)
 		"geoff": _geoff(n, parts)
 		"whistle": _whistle(n, parts)
+	_bake()
 	_live[id] = parts
 
 
 ## A white hen on a straw nest, in a black headband with a red knot. She has two eggs and no time for you.
 func _brenda(n: Node3D, parts: Dictionary) -> void:
-	var white := _mat("hen", BONE, 0.95)
-	var red := _mat("red", RED, 0.8)
-	var straw := _mat("straw", STRAW, 1.0)
+	var white: Variant = _mat("hen", BONE, 0.95)
+	var red: Variant = _mat("red", RED, 0.8)
+	var straw: Variant = _mat("straw", STRAW, 1.0)
 	_d(n, Vector3(0, 0.1, 0), Vector3(1.25, 0.2, 1.25), straw)
 	_d(n, Vector3(0, 0.2, 0), Vector3(1.0, 0.12, 1.0), _mat("straw_in", STRAW.darkened(0.25), 1.0))
 	for i in 7:
@@ -186,10 +221,10 @@ func _brenda(n: Node3D, parts: Dictionary) -> void:
 
 ## A horned owl on a perch, in gold-rimmed glasses, beside the ledger of Gibbet Wood.
 func _hoots(n: Node3D, parts: Dictionary) -> void:
-	var brown := _mat("owl", OWL, 0.95)
-	var pale := _mat("owl_pale", OWL_PALE, 0.95)
-	var timber := _mat("timber", TIMBER, 0.9)
-	var gold := _mat("brass", BRASS, 0.35, 0.15)
+	var brown: Variant = _mat("owl", OWL, 0.95)
+	var pale: Variant = _mat("owl_pale", OWL_PALE, 0.95)
+	var timber: Variant = _mat("timber", TIMBER, 0.9)
+	var gold: Variant = _mat("brass", BRASS, 0.35)
 	_k(n, Vector3(0, 0.5, 0), Vector3(0.1, 1.0, 0.1), timber)
 	_k(n, Vector3(0, 1.0, 0), Vector3(0.8, 0.08, 0.08), timber)
 	_k(n, Vector3(0, 0.03, 0), Vector3(0.5, 0.06, 0.5), timber)
@@ -224,9 +259,9 @@ func _hoots(n: Node3D, parts: Dictionary) -> void:
 
 ## A stone gargoyle sat with his legs over the edge of the Delf, moss on one shoulder. Water still comes out of him.
 func _gary(n: Node3D, parts: Dictionary) -> void:
-	var stone := _mat("stone", STONE, 1.0)
-	var dark := _mat("stone_dark", STONE.darkened(0.3), 1.0)
-	var moss := _mat("moss", MOSS, 1.0)
+	var stone: Variant = _mat("stone", STONE, 1.0)
+	var dark: Variant = _mat("stone_dark", STONE.darkened(0.3), 1.0)
+	var moss: Variant = _mat("moss", MOSS, 1.0)
 	_b(n, Vector3(0, 0.42, 0), Vector3(0.78, 0.84, 0.66), stone)
 	_b(n, Vector3(0, 0.3, 0.16), Vector3(0.6, 0.5, 0.5), stone)
 	for s in [-1.0, 1.0]:
@@ -254,22 +289,20 @@ func _gary(n: Node3D, parts: Dictionary) -> void:
 
 ## His Majesty's Weather: a brass cockerel in a small crown on an iron vane. He turns on `spin`.
 func _weathercock(n: Node3D, parts: Dictionary) -> void:
-	var iron := _mat("iron", IRON, 0.6)
-	var brass := _mat("brass", BRASS, 0.35, 0.15)
-	var red := _mat("red", RED, 0.8)
+	var iron: Variant = _mat("iron", IRON, 0.6)
+	var brass: Variant = _mat("brass", BRASS, 0.35)
+	var red: Variant = _mat("red", RED, 0.8)
 	_d(n, Vector3(0, 0.06, 0), Vector3(0.5, 0.12, 0.5), iron)
 	_k(n, Vector3(0, 0.85, 0), Vector3(0.07, 1.7, 0.07), iron)
 	_b(n, Vector3(0, 1.0, 0), Vector3(0.18, 0.18, 0.18), brass)
-	_k(n, Vector3(0, 1.22, 0), Vector3(1.0, 0.035, 0.035), iron)
-	_k(n, Vector3(0, 1.22, 0), Vector3(0.035, 0.035, 1.0), iron)
 	# The four ends: north is the red one. They do not turn with him; -rotation keeps them true to the land.
 	var card := _sub(n, Vector3(0, 1.22, 0))
 	card.rotation.y = -n.rotation.y
+	_k(card, Vector3.ZERO, Vector3(1.0, 0.035, 0.035), iron)
+	_k(card, Vector3.ZERO, Vector3(0.035, 0.035, 1.0), iron)
 	for i in 4:
 		var a := i * PI * 0.5
 		_k(card, Vector3(sin(a) * 0.56, 0.0, -cos(a) * 0.56), Vector3(0.12, 0.12, 0.03) if i % 2 == 0 else Vector3(0.03, 0.12, 0.12), red if i == 0 else brass)
-	for m: MeshInstance3D in [n.get_child(3), n.get_child(4)]:
-		m.rotation.y = -n.rotation.y
 	var spin := _sub(n, Vector3(0, 1.72, 0))
 	_k(spin, Vector3(0, 0, 0.05), Vector3(0.04, 0.04, 1.2), iron)
 	_c(spin, Vector3(0, 0, 0.62), Vector3(0.14, 0.24, 0.05), iron, Vector3(90, 0, 0))
@@ -282,10 +315,10 @@ func _weathercock(n: Node3D, parts: Dictionary) -> void:
 	_eyes(spin, Vector3(0, 0.6, 0.31), 0.075, 0.035)
 	for i in 4:
 		_c(spin, Vector3(0, 0.3, -0.2), Vector3(0.05, 0.5 - i * 0.05, 0.16), brass, Vector3(-28.0 - i * 24.0, 0, 0))
-	_d(spin, Vector3(0, 0.68, 0.26), Vector3(0.15, 0.05, 0.15), _mat("gold", Color("#E8C352"), 0.3, 0.3))
+	_d(spin, Vector3(0, 0.68, 0.26), Vector3(0.15, 0.05, 0.15), _mat("gold", Color("#E8C352"), 0.3))
 	for i in 5:
 		var a := i * TAU / 5.0
-		_c(spin, Vector3(sin(a) * 0.06, 0.7, 0.26 + cos(a) * 0.06), Vector3(0.04, 0.08, 0.04), _mat("gold", Color("#E8C352"), 0.3, 0.3))
+		_c(spin, Vector3(sin(a) * 0.06, 0.7, 0.26 + cos(a) * 0.06), Vector3(0.04, 0.08, 0.04), _mat("gold", Color("#E8C352"), 0.3))
 	# Stuck north-north-west until he is knocked round; free and wandering once his quest is done.
 	_cock_at = -PI * 0.125 - n.rotation.y
 	_cock_to = _cock_at
@@ -295,10 +328,10 @@ func _weathercock(n: Node3D, parts: Dictionary) -> void:
 
 ## A grey heron in a flat cap on one leg, with a rod out over the edge and a very long line.
 func _geoff(n: Node3D, parts: Dictionary) -> void:
-	var grey := _mat("heron", HERON, 0.95)
-	var pale := _mat("bone", BONE)
-	var leg := _mat("ember", EMBER, 0.5)
-	var ink := _mat("ink", INK, 0.4)
+	var grey: Variant = _mat("heron", HERON, 0.95)
+	var pale: Variant = _mat("bone", BONE)
+	var leg: Variant = _mat("ember", EMBER, 0.5)
+	var ink: Variant = _mat("ink", INK, 0.4)
 	_k(n, Vector3(0.06, 0.4, 0), Vector3(0.035, 0.8, 0.035), leg)
 	_k(n, Vector3(0.06, 0.02, 0.07), Vector3(0.16, 0.03, 0.2), leg)
 	_k(n, Vector3(-0.08, 0.7, 0.05), Vector3(0.035, 0.3, 0.035), leg, Vector3(40, 0, 0))
@@ -309,8 +342,8 @@ func _geoff(n: Node3D, parts: Dictionary) -> void:
 		_b(body, Vector3(s * 0.16, 0.02, -0.08), Vector3(0.08, 0.3, 0.66), _mat("heron_wing", HERON.darkened(0.25), 0.95), Vector3(-24, 0, 0))
 	_c(body, Vector3(0, -0.02, -0.3), Vector3(0.2, 0.36, 0.06), ink, Vector3(-120, 0, 0))
 	var neck := _sub(body, Vector3(0, 0.14, 0.3))
-	Kit._part(neck, Kit.mesh("drum_thin"), Vector3(0, 0.2, 0.05), pale, Vector3(14, 0, 0), Vector3(0.1, 0.44, 0.1))
-	Kit._part(neck, Kit.mesh("drum_thin"), Vector3(0, 0.52, 0.06), pale, Vector3(-12, 0, 0), Vector3(0.085, 0.3, 0.085))
+	_put("thin", neck, Vector3(0, 0.2, 0.05), Vector3(0.1, 0.44, 0.1), pale, Vector3(14, 0, 0))
+	_put("thin", neck, Vector3(0, 0.52, 0.06), Vector3(0.085, 0.3, 0.085), pale, Vector3(-12, 0, 0))
 	var head := _sub(neck, Vector3(0, 0.7, 0.07))
 	_b(head, Vector3.ZERO, Vector3(0.16, 0.15, 0.24), pale)
 	_c(head, Vector3(0, -0.01, 0.1), Vector3(0.06, 0.42, 0.05), leg, Vector3(96, 0, 0))
@@ -323,7 +356,7 @@ func _geoff(n: Node3D, parts: Dictionary) -> void:
 	var rod := _sub(n, Vector3(0.2, 0.95, 0.1))
 	rod.rotation_degrees = Vector3(-24, 6, 0)
 	_k(rod, Vector3(0, 0, 1.5), Vector3(0.03, 0.03, 3.0), _mat("timber", TIMBER, 0.9))
-	_d(rod, Vector3(0.03, 0, 0.3), Vector3(0.1, 0.05, 0.1), _mat("brass", BRASS, 0.35, 0.15), Vector3(0, 0, 90))
+	_d(rod, Vector3(0.03, 0, 0.3), Vector3(0.1, 0.05, 0.1), _mat("brass", BRASS, 0.35), Vector3(0, 0, 90))
 	var line := _sub(rod, Vector3(0, 0, 3.0))
 	line.rotation_degrees = Vector3(24, 0, 0)
 	_k(line, Vector3(0, -7.4, 0), Vector3(0.014, 14.8, 0.014), pale)
@@ -335,9 +368,9 @@ func _geoff(n: Node3D, parts: Dictionary) -> void:
 
 ## A cast-iron kettle with a face, on the boil on a low table, with cups set out: six of them once all are asked.
 func _whistle(n: Node3D, parts: Dictionary) -> void:
-	var iron := _mat("iron", IRON, 0.6)
-	var timber := _mat("timber", TIMBER, 0.9)
-	var bone := _mat("bone", BONE)
+	var iron: Variant = _mat("iron", IRON, 0.6)
+	var timber: Variant = _mat("timber", TIMBER, 0.9)
+	var bone: Variant = _mat("bone", BONE)
 	_k(n, Vector3(0, 0.3, 0), Vector3(1.5, 0.07, 0.95), timber)
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
@@ -347,7 +380,7 @@ func _whistle(n: Node3D, parts: Dictionary) -> void:
 	var pot := _sub(n, Vector3(0, 0.64, 0))
 	_b(pot, Vector3.ZERO, Vector3(0.64, 0.52, 0.64), iron)
 	_d(pot, Vector3(0, -0.23, 0), Vector3(0.4, 0.06, 0.4), iron)
-	Kit._part(pot, Kit.mesh("drum_thin"), Vector3(0.36, 0.06, 0), iron, Vector3(0, 0, -52), Vector3(0.12, 0.34, 0.12))
+	_put("thin", pot, Vector3(0.36, 0.06, 0), Vector3(0.12, 0.34, 0.12), iron, Vector3(0, 0, -52))
 	for s in [-1.0, 1.0]:
 		_k(pot, Vector3(0, 0.36, s * 0.21), Vector3(0.04, 0.32, 0.04), iron, Vector3(-s * 22.0, 0, 0))
 		_b(pot, Vector3(s * 0.12, 0.06, 0.27), Vector3(0.11, 0.13, 0.06), bone)
@@ -357,7 +390,7 @@ func _whistle(n: Node3D, parts: Dictionary) -> void:
 	_k(pot, Vector3(0, -0.07, 0.31), Vector3(0.12, 0.02, 0.02), _mat("red", RED, 0.8))
 	var lid := _sub(pot, Vector3(0, 0.25, 0))
 	_d(lid, Vector3.ZERO, Vector3(0.34, 0.05, 0.34), iron)
-	_b(lid, Vector3(0, 0.06, 0), Vector3(0.09, 0.09, 0.09), _mat("brass", BRASS, 0.35, 0.15))
+	_b(lid, Vector3(0, 0.06, 0), Vector3(0.09, 0.09, 0.09), _mat("brass", BRASS, 0.35))
 	var cups := 6 if Quests.cond("quest:high_table") else 2
 	for i in cups:
 		var at := Vector3(-0.6 + (i % 3) * 0.2, 0.37, 0.3 if i < 3 else -0.28)

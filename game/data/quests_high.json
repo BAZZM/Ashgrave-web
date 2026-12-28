@@ -11,7 +11,7 @@
   "high_brenda": {
    "name": "Flying Lesson",
    "act": 4,
-   "order": 620,
+   "order": 2610,
    "giver": "brenda",
    "offer": [
     "Sit. Not there, that's an egg. Sensei Brenda. Forty years at the top of this tree and never once fallen out of it.",
@@ -57,7 +57,7 @@
   "high_hoots": {
    "name": "Chartered",
    "act": 4,
-   "order": 630,
+   "order": 2620,
    "giver": "hoots",
    "offer": [
     "Ah. A client. Mind the ledger, it's holding the roof up.",
@@ -142,7 +142,7 @@
   "high_gary": {
    "name": "Gary's Break",
    "act": 4,
-   "order": 640,
+   "order": 2630,
    "giver": "gary",
    "offer": [
     "Don't mind me. I'm on me break.",
@@ -189,7 +189,7 @@
   "high_cock": {
    "name": "A Change in the Weather",
    "act": 4,
-   "order": 650,
+   "order": 2640,
    "giver": "cock",
    "offer": [
     "Ash. Later, more ash. Outlook: ash.",
@@ -235,7 +235,7 @@
   "high_geoff": {
    "name": "The Long Line",
    "act": 4,
-   "order": 660,
+   "order": 2650,
    "giver": "geoff",
    "offer": [
     "Shh. You'll frighten the fish.",
@@ -319,7 +319,7 @@
   "high_whistle": {
    "name": "A Proper Brew",
    "act": 4,
-   "order": 670,
+   "order": 2660,
    "giver": "whistle",
    "offer": [
     "Sit down, love, you look shattered. Everybody does by this step.",
@@ -370,7 +370,7 @@
   "high_table": {
    "name": "The High Table",
    "act": 4,
-   "order": 680,
+   "order": 2670,
    "giver": "whistle",
    "requires": [
     "quest:high_brenda",

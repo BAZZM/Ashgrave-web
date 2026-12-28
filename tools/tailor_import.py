@@ -30,7 +30,7 @@ SWINGS = {"skirt_town_shop": "skirt_civ_gown_charcoal", "skirt_town_weaver": "sk
 FRONT = {"spine": (.10, 1.03, 1.27, .155)}  # what is drawn on the front of these stays stiff
 STIFF = {"torso_oni_do": FRONT, "torso_furnace_do": FRONT, "torso_regent_do": FRONT}
 BARE = {"gaz_band": [], "raider_wrap": []}  # the chest shows above these
-HERO = ("ronin", "shogun", "fox", "raven")
+HERO = ("ronin", "shogun", "fox", "raven", "neilseal")
 
 
 def follow(name):
@@ -314,6 +314,29 @@ TOWN = {
     "npc_dot": ("farmer", "hachimaki", SHORT, "cloth_slate:D9D2BE cloth_navy:5A5348 cloth_bone:B3342A hair:3A2A2A"),
     "npc_bob": ("farmer", "hachimaki", SHORT, "cloth_slate:8C8468 cloth_navy:3A3436 cloth_bone:2C3557"),
     "npc_joss": ("farmer", "hachimaki", SHORT, "cloth_slate:4E5A4C cloth_navy:2A2C38 cloth_bone:E0B040"),
+    # The Nowt Sea: the coxswain under straw against the spray, the cruiser's captain in navy and brass, the keeper of her
+    # griffins in leather brown with a red band, the Major in a flier's sand and green, and the crew, hooded in indigo.
+    "npc_peg": ("farmer", "kasa", (*SHORT, "back_poacher_mino"), "cloth_slate:4E6E86 cloth_navy:33303A cloth_bone:D23A2A"),
+    "npc_halyard": ("elder", "hachimaki", BELLS, "cloth_bone:27304F cloth_slate:D9A441 cloth_navy:1B2140"),
+    "npc_verna": ("smith", "hachimaki", ("legs_town_wraps",), "cloth_slate:8A5A34 cloth_navy:33303A cloth_bone:D23A2A"),
+    "npc_binh": ("shop", "", BELLS, "cloth_navy:B9A57A cloth_slate:43654C cloth_bone:EFE7D2"),
+    "npc_hand": ("farmer", "zukin", SHORT, "cloth_slate:2C3557 cloth_navy:1B2140 cloth_bone:D23A2A"),
+    # The Illumination: a captain in every colour the lamps come in, and a crew that cannot hide in what it wears.
+    "npc_maud": ("elder", "kasa", BELLS, "cloth_bone:D23A2A cloth_slate:E8B23A cloth_navy:1F7A6B hair:B8482C"),
+    "npc_spark": ("farmer", "hachimaki", SHORT, "cloth_slate:E8B23A cloth_navy:B3342A cloth_bone:EFE7D2"),
+    # The two cities (docs/CITIES.md). Toffley: the Keeper of the Waters starched to paper, the old shinobi in his cap and
+    # pine, the market's queen in her shawls, the Alderman in claret and brass. Saltcote: the preacher in ink with white
+    # bands, the schoolmistress, the master dyer with indigo to the wrists, the mill's daughter dressed for a part.
+    "npc_ada": ("weaver", "kerchief", BELLS, "cloth_slate:B9C0C6 cloth_navy:2C3557 cloth_bone:EFE7D2 leather:B08A3E"),
+    "npc_sensei": ("elder", "smithcloth", BELLS, "cloth_bone:45544A cloth_slate:2A2C38 cloth_navy:30323C"),
+    "npc_winnie": ("weaver", "kerchief", (*BELLS, "back_rombald_mino"),
+                   "cloth_slate:54404E cloth_navy:2C3557 cloth_bone:8E8A84 leather:4E5A4C iron_grey:69768F"),
+    "npc_gideon": ("elder", "", BELLS, "cloth_bone:5A3438 cloth_slate:B08A3E cloth_navy:2A2530"),
+    "npc_enoch": ("elder", "", BELLS, "cloth_bone:262730 cloth_slate:D9D2BE cloth_navy:1B1C24"),
+    "npc_pegg": ("weaver", "", BELLS, "cloth_slate:3E5248 cloth_navy:2A2C38 cloth_bone:EFE7D2 blood_dark:B3342A hair:2A2226"),
+    "npc_silas": ("smith", "smithcloth", ("legs_town_wraps", "hands_guardian2_wraps"),
+                  "cloth_slate:4A5578 cloth_navy:262C49 cloth_bone:A9A493 leather:4A3F38 cloth_white:262E5C"),
+    "npc_ottoline": ("weaver", "", BELLS, "cloth_slate:E2DAC5 cloth_navy:7A302A cloth_bone:B08A3E blood_dark:9A3A30 hair:6A3424"),
 }
 # Faces, hair and builds of those who had no outfit before TOWN dressed them.
 NEW_FACES = {
@@ -344,6 +367,21 @@ NEW_FACES = {
     "npc_dot": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.8, narrow_waist=.4), scale=.9),
     "npc_bob": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.7), scale=1.0),
     "npc_joss": dict(pieces=["head_civ_face_beard_dark__daz", "hair_civ_crop_dark__daz"], default_build=dict(lean=.9, thick_arms=.2), scale=1.04),
+    "npc_peg": dict(pieces=["head_face_base__nan"], default_build=dict(broad=.4, thick_arms=.4), scale=.95),
+    "npc_halyard": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.5, lean=.2), scale=1.05),
+    "npc_verna": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.4, thick_arms=.5), scale=1.0),
+    "npc_binh": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
+    "npc_hand": dict(pieces=["head_face_base__villager0"], default_build=dict(lean=.6, broad=.2), scale=.97),
+    "npc_maud": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(broad=.5, thick_arms=.4), scale=1.04),
+    "npc_spark": dict(pieces=["head_face_base__villager1", "hair_civ_crop_dark__villager1"], default_build=dict(lean=.6), scale=.96),
+    "npc_ada": dict(pieces=["head_face_base__task"], default_build=dict(broad=.3, narrow_waist=.2), scale=.98),
+    "npc_sensei": dict(pieces=["head_civ_face_beard_white__elder"], default_build=dict(lean=.6), scale=.9),
+    "npc_winnie": dict(pieces=["head_face_base__nan"], default_build=dict(heavy=.8, bulk=.5), scale=.93),
+    "npc_gideon": dict(pieces=["head_civ_face_beard_grey_short__hobb", "hair_civ_balding_white__hobb"], default_build=dict(heavy=1.2, bulk=.8, broad=.5), scale=1.02),
+    "npc_enoch": dict(pieces=["head_face_base__dunn", "hair_civ_crop_dark__dunn"], default_build=dict(lean=.9), scale=1.04),
+    "npc_pegg": dict(pieces=["head_face_base__kayleigh", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.6, narrow_waist=.4), scale=.95),
+    "npc_silas": dict(pieces=["head_civ_face_beard_grey_short__hobb"], default_build=dict(broad=.6, thick_arms=.6), scale=1.0),
+    "npc_ottoline": dict(pieces=["head_face_base__villager2", "hair_cast_plaits__kayleigh"], default_build=dict(lean=.4, narrow_waist=.5), scale=.96),
 }
 
 # A dungeon hall's own version of the foes met in it: the same clothes in the hall's colours, and the hat it is known by
