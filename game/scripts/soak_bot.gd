@@ -455,11 +455,12 @@ func _finish_duel() -> String:
 	return str(d.result) if is_instance_valid(d) else "done"
 
 
-func _foe_near(ow: Overworld, from: Vector3) -> Dictionary:
+## `of`: only a foe of that region's own (a band's members, game/land/bands.gd, are of "band" and all come to the fight).
+func _foe_near(ow: Overworld, from: Vector3, of := "") -> Dictionary:
 	var best := {}
 	var bd := 1e9
 	for e in ow.ents:
-		if e.type == "foe":
+		if e.type == "foe" and (of == "" or str(e.get("biome", "")) == of):
 			var dist: float = (e.pos as Vector3).distance_to(from)
 			if dist < bd:
 				bd = dist
@@ -856,8 +857,15 @@ func _survey() -> void:
 	var ow2 := _land()
 	_put(ow2, spots.get("meadow", Land.START))
 	await _wait(1.0)
+	# The sky first: the robot has just jumped here from the Ashlands, whose painting fades into this region's over some
+	# seconds (look.gd, SKY_FADE_MS) with both held meanwhile (1.2 MB of video memory), and the fade stands still while
+	# a duel is open. A slow machine began the duel mid-fade and a quick one after it (28 Dec 2026).
+	var look_ := load("res://scripts/look.gd") as GDScript
+	await _until(func() -> bool: return _in_duel() or (str(look_.get("_sky_next_file")) == "" and str(look_.get("_sky_file")) == str(look_.get("_sky_cand"))), 15.0)
 	ow2 = _land()
-	var e := _foe_near(ow2, spots.get("meadow", Land.START)) if ow2 != null and not _in_duel() else {}
+	# One of the Meadows' own foes: the Brothers camp by this spot since the bands, and the three of them made this stop
+	# a second duel-pack (450 to 550 draws on desktop against this stop's 500; a band's fight is not measured by any stop).
+	var e := _foe_near(ow2, spots.get("meadow", Land.START), "meadow") if ow2 != null and not _in_duel() else {}
 	if _in_duel() or not e.is_empty():
 		if not _in_duel():
 			_put(ow2, (e.pos as Vector3) + Vector3(7, 0, 0))
@@ -868,6 +876,10 @@ func _survey() -> void:
 			await _wait(6.0)
 			if _in_duel():
 				await _survey_line("duel-solo")
+				# Said, not failed: the wait for the figures can outlast the fight, and the reading is then of the land or of
+				# the next fight (up to 5 MB of video apart). Look for this line before blaming a change for the stop.
+				if not _in_duel() or _scene().duel.stats.time < 6.0:
+					print("SURVEY note duel-solo: the first fight was over before the reading")
 		await _finish_duel()
 	else:
 		print("SURVEY skip duel-solo (no foe)")
